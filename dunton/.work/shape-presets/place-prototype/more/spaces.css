@@ -1,0 +1,84 @@
+/* Spaces and Profiles (more/spaces.js). Uses the tokens on :root. */
+.spmenu{max-height:calc(100% - 110px);overflow:auto}
+.sprow{padding:7px 10px}
+.sprow .tick,.mi .tick{width:15px;flex:none;text-align:center;color:var(--primary);font-size:13px}
+.sprow .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:7px}
+.sprow .nm.sub{color:var(--muted)}
+.sprow .cnt{margin-left:auto;font-size:12px;color:var(--subtle);white-space:nowrap}
+.sprow.cur .nm{font-weight:600}
+.pdot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none;display:inline-block}
+.menu .pgrp{font-size:11.5px;color:var(--subtle);padding:6px 10px 2px 35px}
+input.rename{width:170px;min-width:0;height:24px;border:1px solid var(--primary);border-radius:6px;background:var(--pop);padding:0 6px;font-weight:600;font-size:13px;outline:none}
+.ident input.rename{width:100%;font-size:15px;height:28px}
+.plate input.rename{width:140px}
+
+/* Sheets */
+.sheet .fline{font-size:13.5px;color:var(--muted);margin:0 0 10px}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.tchip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line2);border-radius:999px;background:var(--card);font-size:12.5px}
+.fld{display:flex;flex-direction:column;gap:4px;margin:0 0 6px;font-size:12.5px;color:var(--muted);font-weight:500}
+.fld input,.fld select,.optbody select{height:36px;border:1px solid var(--line2);border-radius:9px;background:var(--pop);padding:0 10px;font-size:14px;color:var(--fg);outline:none;min-width:0}
+.optbody select{height:28px;font-size:12.5px;padding:0 6px;margin-right:4px}
+.fld input:focus,.fld select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--wash)}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ferr{font-size:12.5px;color:var(--primary);margin-top:6px}
+.flab{font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--subtle);margin:12px 0 6px}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:block;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--card)}
+button.opt{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px}
+button.opt .two{display:flex;flex-direction:column;gap:2px}
+.opt.on{border-color:var(--primary);box-shadow:0 0 0 3px var(--wash)}
+.opt small{display:block;font-size:12.5px;color:var(--muted);line-height:1.45}
+.optb{display:flex;align-items:center;gap:10px;border:none;background:none;padding:0;width:100%;text-align:left}
+.optbody{padding:2px 0 0 26px}
+.rd{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line2);flex:none;position:relative;margin-top:2px;background:var(--pop)}
+.opt.on .rd{border-color:var(--primary)}
+.opt.on .rd::after{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--primary)}
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.col2{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.col2.after{border-color:var(--tray-ink);background:var(--tray-ground);color:var(--tray-ink)}
+.col2 .flab{margin-top:0}
+.col2.after .flab{color:var(--tray-ink)}
+.col2 ul{padding-left:16px;font-size:13px;line-height:1.6}
+.btn.danger{color:var(--primary)}
+.btn.primary.danger{background:var(--primary);color:var(--on-primary)}
+.btn[disabled]{opacity:.5;cursor:default}
+
+/* Sub-space setup */
+.subrow .fstate{margin-left:auto;font-size:12px;color:var(--subtle);white-space:nowrap;padding-left:10px}
+.subrow .fstate.own{color:var(--review-ink);background:var(--review-ground);border-radius:999px;padding:1px 8px}
+.subfoot{display:flex;align-items:center;gap:8px;padding:6px 10px 8px;justify-content:space-between}
+
+/* Project page foot */
+.pfoot{display:flex;gap:8px;margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+.pspaces{margin:-4px 0 12px}
+.tdone{color:var(--subtle);text-decoration:line-through}
+
+/* Lock when away */
+.lockscr{height:100%;min-height:420px;display:grid;place-items:center;background:var(--raised)}
+.lockcard{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:28px 32px;background:var(--pop);border:1px solid var(--line2);border-radius:14px;max-width:340px}
+.lockcard b{font-size:17px}
+.lockcard p{color:var(--muted)}
+.lockico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--chrome-ground);color:var(--chrome-ink)}
+.lockico svg{width:20px;height:20px}
+
+/* Northwind Mail sign-in, and the Profile card */
+.nwm{position:relative;min-height:100%;background:#F4F6FA;color:#1D2433;font-family:Arial,sans-serif;padding:48px 24px}
+.nwm-form{max-width:360px;margin:0 auto;background:#fff;border:1px solid #DCE1EA;border-radius:8px;padding:28px;display:flex;flex-direction:column;gap:12px}
+.nwm-logo{font-weight:700;color:#3D5A80}
+.nwm h1{font-size:22px;font-weight:600}
+.nwm label{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.nwm input{height:36px;border:1px solid #C9D0DC;border-radius:6px;padding:0 10px}
+.nwm-btn{height:38px;border:none;border-radius:6px;background:#3D5A80;color:#fff;font-weight:600}
+.nwm p{font-size:13px;color:#5B6475}
+.sicard{position:absolute;top:16px;right:16px;width:340px;max-width:calc(100% - 32px);background:var(--pop);color:var(--fg);border:1px solid var(--line2);border-radius:12px;padding:14px 16px;box-shadow:0 14px 40px #33291F2E;font-family:'IBM Plex Sans',sans-serif;display:flex;flex-direction:column;gap:6px}
+.sicard>b{font-size:14.5px}
+.sicard>p{font-size:13px;color:var(--muted)}
+.sistack{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.sistack .btn{width:100%;white-space:normal;height:auto;min-height:34px;padding:6px 12px}
+.sicard .fld{margin:0}
+@media (max-width: 720px){
+  .fgrid,.cols2{grid-template-columns:1fr}
+  .sicard{position:static;width:auto;max-width:none;margin:16px 0 0}
+}
+.plate small,.plate b{grid-column:2}

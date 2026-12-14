@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dunton:dpps:0.1:schema:run",
+  "title": "DPPS Run manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "project_id",
+    "title",
+    "objective",
+    "status",
+    "base_project_revision",
+    "engine",
+    "isolation",
+    "capabilities",
+    "created_at",
+    "updated_at",
+    "created_by"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/schema_version"
+    },
+    "run_id": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+    },
+    "project_id": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 50000
+    },
+    "definition_of_done": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "queued",
+        "preparing",
+        "working",
+        "blocked",
+        "reviewing",
+        "completed",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "base_project_revision": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/revision"
+    },
+    "engine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adapter",
+        "runtime"
+      ],
+      "properties": {
+        "adapter": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "runtime": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "provider": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "version": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "binding_id": {
+          "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+        },
+        "external_session_id": {
+          "type": "string",
+          "maxLength": 2048
+        }
+      }
+    },
+    "isolation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "none",
+            "scoped",
+            "copy",
+            "worktree",
+            "container",
+            "vm",
+            "remote",
+            "browser_context"
+          ]
+        },
+        "root_alias": {
+          "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/slug"
+        },
+        "working_path": {
+          "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/relative_path"
+        },
+        "browser_profile_binding_id": {
+          "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/capability_request"
+      }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "resource_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/entity_ref"
+          },
+          "uniqueItems": true
+        },
+        "root_aliases": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/slug"
+          },
+          "uniqueItems": true
+        },
+        "instructions_path": {
+          "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/relative_path"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 20000
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_cost": {
+          "type": "number",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_duration_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "deadline_at": {
+          "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+        }
+      }
+    },
+    "created_at": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+    },
+    "updated_at": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+    },
+    "started_at": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+    },
+    "completed_at": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+    },
+    "created_by": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/actor"
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "summary": {
+          "type": "string",
+          "maxLength": 50000
+        },
+        "validation": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 10000
+          }
+        },
+        "result_path": {
+          "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/relative_path"
+        },
+        "changes_path": {
+          "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/relative_path"
+        },
+        "artifact_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/entity_ref"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "extensions": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/extensions"
+    }
+  }
+}

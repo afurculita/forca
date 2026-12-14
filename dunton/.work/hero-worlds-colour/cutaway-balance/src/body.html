@@ -1,0 +1,214 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- coloured pencil: pigment only sits on the tooth of the paper, in long directional strokes -->
+    <filter id="pencilL" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03 0.85" numOctaves="3" seed="4" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -4.2 2.35" result="a"/>
+      <feComposite in="SourceGraphic" in2="a" operator="in" result="g"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="9" result="w"/>
+      <feDisplacementMap in="g" in2="w" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="pencil" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03 0.85" numOctaves="3" seed="6" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -4.2 2.75" result="a"/>
+      <feComposite in="SourceGraphic" in2="a" operator="in" result="g"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="9" result="w"/>
+      <feDisplacementMap in="g" in2="w" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="pencilH" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03 0.85" numOctaves="3" seed="8" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -4.2 3.15" result="a"/>
+      <feComposite in="SourceGraphic" in2="a" operator="in" result="g"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="9" result="w"/>
+      <feDisplacementMap in="g" in2="w" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- a fine nib: the ink line wavers a little -->
+    <filter id="nib" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="2" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- the cut: walls and floors sliced through, warm stone with 45° hatching -->
+    <pattern id="secHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="7" height="7" fill="#DCAE8C"/><rect width="1.4" height="7" fill="#2A2018" fill-opacity=".78"/>
+    </pattern>
+    <pattern id="earthHatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="14" height="14" fill="#DDB585"/><rect width="1.1" height="14" fill="#2A2018" fill-opacity=".26"/><circle cx="7" cy="4" r="1.1" fill="#2A2018" fill-opacity=".22"/>
+    </pattern>
+    <pattern id="roofHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+      <rect width="6" height="6" fill="#D8573A"/><rect width="1.2" height="6" fill="#2A2018" fill-opacity=".55"/>
+    </pattern>
+  </defs>
+</svg>
+
+<header class="top-bar">
+  <a class="mark" href="#" aria-label="dunton, home"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true" stroke-width="2.4" stroke-linecap="round"><path d="M22 12.5A7.5 7.5 0 0 0 14.15 11.79" stroke="#3ECFB2"/><path d="M14.15 11.79A7.5 7.5 0 0 0 10 18.5" stroke="#FFC945"/><path d="M10 18.5A7.5 7.5 0 0 0 14.15 25.21" stroke="#FF6B4A"/><path d="M14.15 25.21A7.5 7.5 0 0 0 22 24.5" stroke="#8B5CF6"/><path d="M22 4v23" stroke="#33291F"/></svg>dunton</a>
+  <a class="dl" href="#add">Add to Chrome</a>
+</header>
+
+<main>
+<!-- 1. Hero: the words on plain cream, one bounded section drawing of the house beside them -->
+<section class="hero arrive" id="hero" aria-labelledby="hero-title">
+  <div class="copy">
+    <h1 id="hero-title"><span>Tabs are windows.</span> <span>Projects are the house.</span></h1>
+    <p class="lede">A browser where tabs come and go, and your Projects stay for weeks.</p>
+    <a class="cta" href="#add"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Add to Chrome</a>
+    <a class="wait" href="#add">Mac browser: join the waitlist</a>
+  </div>
+
+  <div class="pic-col">
+    <div class="pic" id="heroPic">
+      <div class="art" aria-hidden="true">
+        <svg id="heroBack" class="layer" viewBox="690 0 900 1000" preserveAspectRatio="xMidYMid meet"></svg>
+        <svg id="heroFront" class="layer" viewBox="690 0 900 1000" preserveAspectRatio="xMidYMid meet"></svg>
+        <svg id="heroSmoke" class="layer" viewBox="690 0 900 1000" preserveAspectRatio="xMidYMid meet"></svg>
+        <img class="drop" id="artB" alt="">
+        <img class="drop" id="artA" alt="">
+      </div>
+    </div>
+    <div class="control">
+      <div class="label">
+        <label for="dial">The cut</label>
+        <input id="dial" type="range" min="0" max="1" step="0.01" value="0" aria-describedby="dial-cap">
+        <output for="dial" id="dialOut">0.00</output>
+      </div>
+      <p class="caption mono" id="dial-cap">Fig. 1 — 07:30. The street front. Every window is lit, like a tab.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. The real thing: the real window on a paper sheet; the world only at its edges, the desk and a lamp -->
+<section class="s2" id="real-thing" aria-labelledby="s2-title">
+  <div class="art" aria-hidden="true"><svg id="s2art" class="layer"></svg></div>
+  <div class="inner">
+    <div class="head">
+      <h2 id="s2-title">Not a picture. The real window.</h2>
+      <p class="invite mono" id="invite"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v11M2.5 7.5 7 12l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Click anything. Accept a suggestion, or come back after 23 days.</p>
+    </div>
+    <figure class="sheet" id="deskSheet">
+      <svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.2" stroke-linecap="round" opacity=".75"/></g></svg>
+      <iframe id="real" title="The Dunton browser, showing the House Project" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe>
+    </figure>
+    <p class="fig mono" id="s2-fig">Fig. 2 — 10:40, late morning. The real Dunton window, on the House Project desk under the roof.</p>
+  </div>
+</section>
+
+<!-- 3. Four feature rows: the crop leads; three of them carry one small drawing each -->
+<section class="features" id="features" aria-label="What Dunton does">
+  <article class="row" id="f1">
+    <div class="wrap">
+      <div class="text">
+        <p class="kicker mono">No. 01 · 12:10</p>
+        <h3>Projects, not tabs.</h3>
+        <p class="body">Tabs come and go. A Project keeps its pages, notes and open questions for weeks.</p>
+        <div class="spot" id="spotCabinet" style="--spw:200px;--spa:240/290" aria-hidden="true"><svg class="layer"></svg><img class="drop" data-slot="e" alt=""></div>
+      </div>
+      <figure>
+        <div class="scene"><div class="sheet" style="--sw:300px;--swm:270px"><svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.1" stroke-linecap="round" opacity=".72"/></g></svg>
+          <div class="crop" data-r="17,138,248,454"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: Projects and Kept" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div></div>
+        <figcaption class="fig mono">Fig. 3 — Noon in the Projects room. The Projects list and what is Kept, from the real window.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <article class="row flip" id="f2">
+    <div class="wrap">
+      <div class="text">
+        <p class="kicker mono">No. 02 · 13:30</p>
+        <h3>Come back to it.</h3>
+        <p class="body">Away three weeks? Dunton shows what changed and what is next.</p>
+      </div>
+      <figure>
+        <div class="scene"><div class="sheet" style="--sw:470px"><svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.1" stroke-linecap="round" opacity=".72"/></g></svg>
+          <div class="crop" data-r="803,84,350,206"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: the return summary" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div></div>
+        <figcaption class="fig mono">Fig. 4 — Early afternoon, back from three weeks away. The return summary, from the real window.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <article class="row" id="f3">
+    <div class="wrap">
+      <div class="text">
+        <p class="kicker mono">No. 03 · 15:00</p>
+        <h3>Steward suggests. You decide.</h3>
+        <p class="body">Steward tidies and proposes. Nothing is written until you accept.</p>
+        <div class="spot" id="spotTrays" style="--spw:220px;--spa:250/200" aria-hidden="true"><svg class="layer"></svg><img class="drop" data-slot="g" alt=""></div>
+      </div>
+      <figure>
+        <div class="scene"><div class="sheet" style="--sw:470px"><svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.1" stroke-linecap="round" opacity=".72"/></g></svg>
+          <div class="crop" data-r="803,288,350,222"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: Steward's suggestions" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div></div>
+        <figcaption class="fig mono">Fig. 5 — Afternoon in Steward's room. Suggestions in the tray, waiting for a yes, from the real window.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <article class="row flip" id="f4">
+    <div class="wrap">
+      <div class="text">
+        <p class="kicker mono">No. 04 · 17:30</p>
+        <h3>Receipts. Your files.</h3>
+        <p class="body">Every save leaves a receipt. A Project is a folder of plain files on your disk.</p>
+      </div>
+      <figure>
+        <div class="scene drawer-scene" style="--sw:500px">
+          <div class="sheet"><svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.1" stroke-linecap="round" opacity=".72"/></g></svg>
+            <div class="crop" data-r="803,612,350,108"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: a receipt" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+          <div class="spot drawer" id="spotDrawer" aria-hidden="true"><svg class="layer"></svg><img class="drop" data-slot="h" alt=""></div>
+        </div>
+        <figcaption class="fig mono">Fig. 6 — Late afternoon in the cellar. A receipt in its drawer, from the real window.</figcaption>
+      </figure>
+    </div>
+  </article>
+</section>
+
+<!-- 4. The hidden delight: the front step at dusk, the porch light -->
+<section class="porch" id="porch" aria-labelledby="porch-title">
+  <div class="wrap">
+    <div class="find">
+      <p class="kicker mono" id="porch-title">A brass switch by the front door.</p>
+      <p class="find-line">Leave the light on for when you come back.</p>
+      <button type="button" id="delight" aria-pressed="false">Leave the light on</button>
+      <p class="fig mono" id="porch-cap" aria-live="polite">Fig. 7 — 18:10, dusk. The front step. The porch light is off.</p>
+    </div>
+    <div class="spot door" id="spotDoor" style="--spw:250px;--spa:300/340" aria-hidden="true"><svg id="porchArt" class="layer"></svg><svg id="porchLight" class="layer lightlayer"></svg><img class="drop" data-slot="i" alt=""></div>
+  </div>
+</section>
+
+<!-- 5. Questions: one deep plane, cream type; the heading sticks while the answers scroll -->
+<div class="slab" aria-hidden="true"></div>
+<section class="faq" id="faq" aria-labelledby="faq-title">
+  <div class="wrap">
+    <div class="stick"><h2 id="faq-title">Questions.</h2></div>
+    <div class="answers">
+      <div class="qa"><h3>Chrome or Mac?</h3><p>Dunton for Chrome comes first, as an extension. Dunton Browser for Mac comes later, on the same Projects.</p></div>
+      <div class="qa"><h3>Where do my Projects live?</h3><p>A Project is a folder of plain files you own. It works offline. The cloud is optional, and Dunton asks each time.</p></div>
+      <div class="qa"><h3>What does Dunton read?</h3><p>Only what you capture, when you capture it. Dunton never reads your history, cookies, passwords or form values.</p></div>
+      <div class="qa"><h3>Will Steward change things on its own?</h3><p>No. Steward never writes without your yes, and every write gets a receipt.</p></div>
+      <div class="qa"><h3>Do I give up tabs?</h3><p>No. Tabs still work as tabs. A Project just keeps what matters.</p></div>
+    </div>
+  </div>
+</section>
+<div class="slab" aria-hidden="true"></div>
+
+<!-- 6. Closing: the words on plain cream, then the house at night as one bounded band -->
+<section class="close-s" id="add" aria-labelledby="close-title">
+  <div class="inner">
+    <p class="close" id="close-title">Let the tabs go. Keep the work.</p>
+    <div class="acts">
+      <a class="cta" href="#add"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Add to Chrome</a>
+      <a class="wait" href="#add">Mac browser: join the waitlist</a>
+    </div>
+  </div>
+  <div class="band" id="closeBand" aria-hidden="true"><div class="art"><svg id="closeArt" class="layer"></svg><img class="drop" data-slot="d" alt=""></div></div>
+  <div class="slab" aria-hidden="true"></div>
+  <p class="fig mono band-cap">Fig. 8 — 20:40, evening, from across the street. The tabs are shut. Every room is lit.</p>
+</section>
+</main>
+
+<!-- 7. Footer, small and quiet, on the plain page -->
+<footer class="foot">
+  <div class="brand"><a class="mark" href="#" aria-label="dunton, home"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true" stroke-width="2.4" stroke-linecap="round"><path d="M22 12.5A7.5 7.5 0 0 0 14.15 11.79" stroke="#3ECFB2"/><path d="M14.15 11.79A7.5 7.5 0 0 0 10 18.5" stroke="#FFC945"/><path d="M10 18.5A7.5 7.5 0 0 0 14.15 25.21" stroke="#FF6B4A"/><path d="M14.15 25.21A7.5 7.5 0 0 0 22 24.5" stroke="#8B5CF6"/><path d="M22 4v23" stroke="#33291F"/></svg>dunton</a><p class="mono" style="margin:10px 0 0;color:#6b5d4d">A browser for projects that last weeks.</p></div>
+  <div><h4>Product</h4><ul><li><a href="#add">Add to Chrome</a></li><li><a href="#add">Mac waitlist</a></li><li><a href="#real-thing">The real window</a></li></ul></div>
+  <div><h4>Projects</h4><ul><li><a href="#f1">How Projects work</a></li><li><a href="#f4">Receipts and files</a></li><li><a href="#faq">Questions</a></li></ul></div>
+  <div><h4>Dunton</h4><ul><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li><li><a href="#">Contact</a></li></ul></div>
+  <p class="legal">© 2026 Dunton. Chrome is a trademark of Google LLC. Illustrations: coloured pencil and ink.</p>
+</footer>

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dunton:dpps:0.1:schema:event",
+  "title": "DPPS Event record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "project_id",
+    "occurred_at",
+    "type",
+    "actor",
+    "payload"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/schema_version"
+    },
+    "event_id": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+    },
+    "project_id": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+    },
+    "occurred_at": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+    },
+    "type": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)+$"
+    },
+    "actor": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/actor"
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/entity_ref"
+      },
+      "uniqueItems": true
+    },
+    "payload": {
+      "type": "object"
+    },
+    "run_id": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+    },
+    "device_id": {
+      "type": "string",
+      "maxLength": 512
+    },
+    "causation_id": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+    },
+    "correlation_id": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "previous_hash": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/hash"
+    },
+    "event_hash": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/hash"
+    },
+    "extensions": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/extensions"
+    }
+  }
+}

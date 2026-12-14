@@ -1,0 +1,1234 @@
+{
+ "competitor": "zen",
+ "checkedAt": "2026-10-28",
+ "versionSeen": "1.22b",
+ "sources": [
+  {
+   "id": "s1",
+   "url": "https://zen-browser.app/release-notes/",
+   "title": "Zen release notes",
+   "kind": "release-notes"
+  },
+  {
+   "id": "s2",
+   "url": "https://github.com/zen-browser/desktop/releases",
+   "title": "Zen desktop GitHub releases",
+   "kind": "repo"
+  },
+  {
+   "id": "s3",
+   "url": "https://docs.zen-browser.app/user-manual",
+   "title": "Zen docs user manual index",
+   "kind": "docs"
+  },
+  {
+   "id": "s4",
+   "url": "https://zen-browser.app/",
+   "title": "Zen homepage",
+   "kind": "docs"
+  },
+  {
+   "id": "s5",
+   "url": "https://en.wikipedia.org/wiki/Zen_Browser",
+   "title": "Zen Browser (Wikipedia)",
+   "kind": "press"
+  },
+  {
+   "id": "s6",
+   "url": "https://docs.zen-browser.app/user-manual/compact-mode",
+   "title": "Zen docs: Compact Mode",
+   "kind": "docs"
+  },
+  {
+   "id": "s7",
+   "url": "https://docs.zen-browser.app/user-manual/glance",
+   "title": "Zen docs: Glance",
+   "kind": "docs"
+  },
+  {
+   "id": "s8",
+   "url": "https://docs.zen-browser.app/user-manual/split-view",
+   "title": "Zen docs: Split View",
+   "kind": "docs"
+  }
+ ],
+ "features": [
+  {
+   "name": "Workspaces (Spaces)",
+   "category": "spaces-and-profiles",
+   "summary": "Group tabs by project into Spaces and switch between them, each with its own pinned tabs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s3",
+    "s4",
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "Create a new Space via the sidebar + button; open tabs; switch Spaces and see tab lists differ."
+  },
+  {
+   "name": "Space themes and icons",
+   "category": "spaces-and-profiles",
+   "summary": "Give each Space a name, icon and colour/gradient theme.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4",
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Space switching shortcuts",
+   "category": "spaces-and-profiles",
+   "summary": "Switch to Space N with default macOS shortcuts.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.18b",
+   "sinceDate": "2026-01",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Press the Switch-to-Space-N shortcut and check the active Space name changes."
+  },
+  {
+   "name": "Spaces menu in macOS menu bar",
+   "category": "spaces-and-profiles",
+   "summary": "Switch Spaces from the native menu bar.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.18b",
+   "sinceDate": "2026-01",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open the Spaces menu in the macOS menu bar via accessibility and list entries."
+  },
+  {
+   "name": "Swipe between Spaces",
+   "category": "spaces-and-profiles",
+   "summary": "Swipe on the trackpad to change Space; swiping was improved.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.19.12b",
+   "sinceDate": "2026-05",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Create new Space shortcut",
+   "category": "spaces-and-profiles",
+   "summary": "Keyboard shortcut option to create a new Space.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.19.12b",
+   "sinceDate": "2026-05",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Faster Space creation",
+   "category": "spaces-and-profiles",
+   "summary": "Space creation flow is quicker.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.22b",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Per-window Space restore",
+   "category": "spaces-and-profiles",
+   "summary": "Session restore remembers each window's Space.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.18b",
+   "sinceDate": "2026-01",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open two windows on different Spaces, quit and relaunch, check each window's Space."
+  },
+  {
+   "name": "Unload all Spaces except current",
+   "category": "spaces-and-profiles",
+   "summary": "Context menu item frees memory by unloading other Spaces.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.19.3b",
+   "sinceDate": "2026-03",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Space Routing",
+   "category": "spaces-and-profiles",
+   "summary": "Route links and domains to specific Spaces automatically.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.21b",
+   "sinceDate": "2026-06",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Add a route via 'Add Route for Domain' then open that domain's link and see which Space opens."
+  },
+  {
+   "name": "Add Route for Domain",
+   "category": "spaces-and-profiles",
+   "summary": "Context menu item to add a Space route for a domain.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.21.4b",
+   "sinceDate": "2026-06",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "--space command-line option",
+   "category": "spaces-and-profiles",
+   "summary": "Launch Zen into a chosen Space from the command line.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.23.3b",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Run the zen binary with --space <name> and check the active Space."
+  },
+  {
+   "name": "Containers (per-Space container tabs)",
+   "category": "spaces-and-profiles",
+   "summary": "Use Firefox containers for isolated logins; container management UI improved and reorderable.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.21.9b",
+   "sinceDate": "2026-07",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open Settings > Containers, add one, open a tab in it."
+  },
+  {
+   "name": "Essentials",
+   "category": "tabs-and-windows",
+   "summary": "A shared set of always-visible pinned tabs across all Spaces.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Drag a tab into Essentials; switch Spaces; it remains."
+  },
+  {
+   "name": "Pinned tabs per Space",
+   "category": "tabs-and-windows",
+   "summary": "Pin tabs separately in each Space.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Edit pinned tab",
+   "category": "tabs-and-windows",
+   "summary": "Context menu item to edit a pinned tab's URL/title.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.21.4b",
+   "sinceDate": "2026-06",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Reset pinned tab",
+   "category": "tabs-and-windows",
+   "summary": "Return a pinned tab to its original URL; modifier-hover duplicates it in the background.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.19.3b",
+   "sinceDate": "2026-03",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Vertical tab sidebar",
+   "category": "tabs-and-windows",
+   "summary": "Tabs live in a vertical sidebar, left or right.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4",
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "Launch Zen and confirm the sidebar tab list is visible."
+  },
+  {
+   "name": "Tab folders",
+   "category": "tabs-and-windows",
+   "summary": "Nestable tab folders in the sidebar.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": "2025-08",
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Live folders (GitHub, RSS)",
+   "category": "tabs-and-windows",
+   "summary": "Folders that auto-populate from GitHub issues, pull requests and RSS feeds.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.19b",
+   "sinceDate": "2026-02",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Live folder draft-PR filter",
+   "category": "tabs-and-windows",
+   "summary": "Filter draft GitHub pull requests in a live folder.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.21.11b",
+   "sinceDate": "2026-08",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Move to folder",
+   "category": "tabs-and-windows",
+   "summary": "Context menu item to move a tab into a folder.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.19.9b",
+   "sinceDate": "2026-04",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Folder and tab icon picker",
+   "category": "ui-and-accessibility",
+   "summary": "Pick emoji/icons for folders and tabs; improved picker.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.19b",
+   "sinceDate": "2026-02",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Custom tab icons",
+   "category": "ui-and-accessibility",
+   "summary": "Set a custom icon on a tab.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.18b",
+   "sinceDate": "2026-01",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Rename any tab",
+   "category": "tabs-and-windows",
+   "summary": "Rename tabs inline.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.18b",
+   "sinceDate": "2026-01",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Collapse all pinned tabs",
+   "category": "tabs-and-windows",
+   "summary": "Click the Space name to collapse pinned tabs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.18b",
+   "sinceDate": "2026-01",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Clear Tabs button",
+   "category": "tabs-and-windows",
+   "summary": "Sidebar button closes all unpinned tabs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.17.4b",
+   "sinceDate": "2025-10",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Close to most recently used tab",
+   "category": "tabs-and-windows",
+   "summary": "Closing a tab focuses the last-used tab (option).",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.18b",
+   "sinceDate": "2026-01",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Duplicate tab shortcut",
+   "category": "tabs-and-windows",
+   "summary": "Keyboard shortcut to duplicate a tab.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.19.7b",
+   "sinceDate": "2026-04",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Close-buttons on hover and tab separator",
+   "category": "ui-and-accessibility",
+   "summary": "Tab close buttons show on hover; separator between pinned and regular.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.17.8b",
+   "sinceDate": "2025-11",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Ctrl+Tab cycling options",
+   "category": "tabs-and-windows",
+   "summary": "Choose Ctrl+Tab cycling over Essentials/regular and pending tabs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.17.7b",
+   "sinceDate": "2025-11",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Back navigation closes opener-spawned tab",
+   "category": "tabs-and-windows",
+   "summary": "Swipe back closes a tab opened from another tab.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.17.7b",
+   "sinceDate": "2025-11",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Window Sync",
+   "category": "tabs-and-windows",
+   "summary": "Keep open windows synchronised with each other (experimental).",
+   "status": "beta",
+   "plan": "free",
+   "sinceVersion": "1.18b",
+   "sinceDate": "2026-01",
+   "sources": [
+    "s1",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Sidebar resizable while hidden",
+   "category": "ui-and-accessibility",
+   "summary": "Resize the sidebar even when hidden.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.23b",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Compact Mode",
+   "category": "ui-and-accessibility",
+   "summary": "Hide the sidebar and toolbars until hover for a wider page.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4",
+    "s6"
+   ],
+   "needsLogin": false,
+   "probeHint": "Toggle compact mode via toolbar button; confirm sidebar hides and reveals on hover at the edge."
+  },
+  {
+   "name": "Compact mode toolbar toggle",
+   "category": "ui-and-accessibility",
+   "summary": "Toolbar button to toggle compact mode.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.17b",
+   "sinceDate": "2025-10",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Compact sidebar stays open near edge",
+   "category": "ui-and-accessibility",
+   "summary": "Sidebar stays open near the window edge in compact mode.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.21.11b",
+   "sinceDate": "2026-08",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Drag window from page top",
+   "category": "ui-and-accessibility",
+   "summary": "Move the window by dragging empty space at the top of a page.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.21.11b",
+   "sinceDate": "2026-08",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Glance",
+   "category": "tabs-and-windows",
+   "summary": "Preview a link in a modal over the current tab, then close, expand or split it.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4",
+    "s7"
+   ],
+   "needsLogin": false,
+   "probeHint": "Modifier-click a link; check a Glance overlay appears and its expand button opens a tab."
+  },
+  {
+   "name": "Open Link in Glance",
+   "category": "tabs-and-windows",
+   "summary": "Context-menu item to open a link in Glance.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.17.7b",
+   "sinceDate": "2025-11",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Split View",
+   "category": "tabs-and-windows",
+   "summary": "Show up to four tabs side by side in one window.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4",
+    "s8"
+   ],
+   "needsLogin": false,
+   "probeHint": "Select two tabs, use 'Split tabs'; check two pages show side by side."
+  },
+  {
+   "name": "Drag tab to split",
+   "category": "tabs-and-windows",
+   "summary": "Drag a tab to the window edge/centre to split; hold over another tab 1s to split.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.19b",
+   "sinceDate": "2026-02",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Alt-click tab to split",
+   "category": "tabs-and-windows",
+   "summary": "Alt/Option+click a tab to split with the selected tab.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.19.9b",
+   "sinceDate": "2026-04",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Un-split tabs",
+   "category": "tabs-and-windows",
+   "summary": "Context menu item to un-split.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.19.4b",
+   "sinceDate": "2026-03",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Zen Mods",
+   "category": "developer-and-extensions",
+   "summary": "Install community mods that restyle or extend the browser UI.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s3",
+    "s4",
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Boosts",
+   "category": "developer-and-extensions",
+   "summary": "Per-site customisation: colours, fonts, styles, zap elements, auto dark mode.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.20b",
+   "sinceDate": "2026-05",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Type 'New Boost' in the URL bar and create one for a page."
+  },
+  {
+   "name": "Boosts focus feature",
+   "category": "developer-and-extensions",
+   "summary": "Boosts gain a focus feature.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.23.4b",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "CSS live editing",
+   "category": "developer-and-extensions",
+   "summary": "Edit browser CSS live for customisation.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Firefox extension support",
+   "category": "developer-and-extensions",
+   "summary": "Run Firefox add-ons and import from other browsers.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open about:addons and install an extension."
+  },
+  {
+   "name": "URL bar commands",
+   "category": "navigation-and-search",
+   "summary": "Command palette in the URL bar: themes, new Space, reopen tab, duplicate tab, expand view.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.22.2b",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Focus URL bar, type 'New space' and run."
+  },
+  {
+   "name": "Command bar tab and folder search",
+   "category": "navigation-and-search",
+   "summary": "URL bar searches tabs and folders; backtick+space limits to Space.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.22.3b",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Search for typed URL/domain",
+   "category": "navigation-and-search",
+   "summary": "Search-engine result offered for typed domains.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.18.6b",
+   "sinceDate": "2026-02",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Copy URL button",
+   "category": "navigation-and-search",
+   "summary": "URL bar button copies page URL.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.17b",
+   "sinceDate": "2025-10",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Unified site panel",
+   "category": "ui-and-accessibility",
+   "summary": "Control center combining permissions, security, add-ons and quick actions.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.17b",
+   "sinceDate": "2025-10",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Theme picker with monochrome/algorithms",
+   "category": "ui-and-accessibility",
+   "summary": "Colour themes with monochrome options and colour algorithms.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.17.13b",
+   "sinceDate": "2025-12",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Squircle UI refresh",
+   "category": "ui-and-accessibility",
+   "summary": "Refreshed chrome with squircle design.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.22b",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Context menu declutter",
+   "category": "ui-and-accessibility",
+   "summary": "Preference to declutter context menus.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.18b",
+   "sinceDate": "2026-01",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Multiple sidebar media controls",
+   "category": "media-and-drm",
+   "summary": "Sidebar shows controls for several playing media.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.21.11b",
+   "sinceDate": "2026-08",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Picture-in-Picture",
+   "category": "media-and-drm",
+   "summary": "Watch video in a separate floating window.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open a video, click the PiP toggle; a floating window appears."
+  },
+  {
+   "name": "HDR video on Windows",
+   "category": "media-and-drm",
+   "summary": "HDR playback on Windows.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.21.9b",
+   "sinceDate": "2026-07",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Hardware AV1 for WebRTC",
+   "category": "media-and-drm",
+   "summary": "Hardware AV1 decoding in calls.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.23b",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Enhanced Tracking Protection",
+   "category": "privacy-and-blocking",
+   "summary": "Firefox ETP with stronger fingerprinting protection in Standard mode.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.20b",
+   "sinceDate": "2026-05",
+   "sources": [
+    "s1",
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open about:preferences#privacy and check ETP level."
+  },
+  {
+   "name": "Stateless bounce tracking protection",
+   "category": "privacy-and-blocking",
+   "summary": "Bounce Tracking Protection enabled in ETP Strict.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.17.7b",
+   "sinceDate": "2025-11",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Notification blocking for flagged sites",
+   "category": "privacy-and-blocking",
+   "summary": "Auto-blocks notifications from Safe Browsing-flagged sites.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.19.4b",
+   "sinceDate": "2026-03",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "uBlock Origin onboarding offer",
+   "category": "privacy-and-blocking",
+   "summary": "Onboarding asks about enabling ad blocking.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.22.1b",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Cookie-clear exemptions",
+   "category": "privacy-and-blocking",
+   "summary": "Per-site exemption from clearing cookies on shutdown.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.21.15b",
+   "sinceDate": "2026-08",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Zen PDF viewer with merge",
+   "category": "reading-and-capture",
+   "summary": "Merge multiple PDFs, including by dragging into the PDF sidebar.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.20b",
+   "sinceDate": "2026-05",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Translations",
+   "category": "reading-and-capture",
+   "summary": "On-device full-page translation including iframes.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.21.15b",
+   "sinceDate": "2026-08",
+   "sources": [
+    "s1",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Library",
+   "category": "notes-and-library",
+   "summary": "Library of media, downloads, closed tabs and history with filters.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.23b",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Press Opt+Shift+L and check Library opens."
+  },
+  {
+   "name": "Open library command",
+   "category": "notes-and-library",
+   "summary": "Command palette action opens Library.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.23.2b",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Bookmarks",
+   "category": "notes-and-library",
+   "summary": "Bookmark management with sidebar integration.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Sync via Mozilla account",
+   "category": "sync-and-portability",
+   "summary": "Sync Spaces, folders and tabs through a Mozilla account.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.22b",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Sync normal tabs",
+   "category": "sync-and-portability",
+   "summary": "Optionally sync regular (non-pinned) tabs across devices.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.22.1b",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Sync only pinned tabs in workspaces",
+   "category": "sync-and-portability",
+   "summary": "Option to sync only pinned tabs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.18.5b",
+   "sinceDate": "2026-02",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Shareable links for Spaces, folders and splits",
+   "category": "sharing-and-collaboration",
+   "summary": "Share Spaces, folders and split views via link.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.22.1b",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Local profile backups",
+   "category": "sync-and-portability",
+   "summary": "Back up profiles on macOS; restorable across platforms.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.21.15b",
+   "sinceDate": "2026-08",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Open at startup on macOS",
+   "category": "platform-and-distribution",
+   "summary": "Launch at login option on macOS.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.22.2b",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Desktop platforms",
+   "category": "platform-and-distribution",
+   "summary": "Windows, macOS, Linux (Flatpak, AppImage, tarball); x86_64 and ARM64; Firefox-based, free and open source.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4",
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "--blank-window argument",
+   "category": "automation",
+   "summary": "Command-line flag to open a blank window.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.18.6b",
+   "sinceDate": "2026-02",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Keyboard shortcuts",
+   "category": "ui-and-accessibility",
+   "summary": "Customisable keyboard shortcuts.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "macOS native look (Tahoe)",
+   "category": "ui-and-accessibility",
+   "summary": "Tahoe look and feel, native popovers and status panel.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.17b",
+   "sinceDate": "2025-10",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Fullscreen globe-F on macOS",
+   "category": "ui-and-accessibility",
+   "summary": "Globe-F full-screen shortcut.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.21.9b",
+   "sinceDate": "2026-07",
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Custom wallpapers/themes gradients",
+   "category": "ui-and-accessibility",
+   "summary": "Colour gradient and texture theming.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+/* Runs & leases · D "Hatch and sentence" (Opus). One Run signal per surface (UX build 2, OA5): the bar is one plain
+   tint inside the page card (--dn-run-ground, as the kit's .dk-lease); the hatch is only the tab's glyph (the frame). */
+
+/* ── the Run access bar (frame chrome, lease-bar hook) ── */
+.fr-lease:has(.rld-bar) { display: flex; align-items: stretch; min-width: 0; }
+.fr-lease > .fr-hook:has(> .rld-bar) { display: flex; flex: 1 1 0; min-width: 0; }
+.rld-bar { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; min-height: 40px; padding: 4px 8px 4px 12px; box-sizing: border-box;
+  background: var(--dn-run-ground); color: var(--foreground); font: 400 var(--dn-text-body)/1.35 var(--dn-font-ui); }
+.rld-bar .rld-bar-say { flex: 1; min-width: 0; padding: 6px 4px; overflow: hidden; border: 0; border-radius: var(--dn-r-control); background: none; color: inherit;
+  font: inherit; text-align: left; white-space: nowrap; text-overflow: ellipsis; }
+.rld-bar button.rld-bar-say { cursor: pointer; }
+.rld-bar button.rld-bar-say:hover { text-decoration: underline; text-underline-offset: 3px; }
+.rld-bar .rld-bar-say b { font-weight: 600; }
+.rld-bar .dk-plate { display: inline-flex; vertical-align: -3px; }
+.rld-bar .rld-bar-btn { flex: none; height: 32px; padding: 0 14px; }
+.rld-bar [data-end] { font-weight: 600; }
+
+/* the hatch glyph: a small key to the texture, drawn in ink (never a signal) */
+.rld-glyph { display: inline-block; flex: none; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; box-sizing: border-box;
+  border: 1.5px solid currentColor; border-radius: 2px; background: repeating-linear-gradient(135deg, currentColor 0 1.5px, transparent 1.5px 4px); }
+.rld-glyph.is-ended { opacity: 0.4; }
+
+
+/* ── shared text ── */
+:is([data-view="50-run-context"], [data-view="51-lease-grant"], [data-view="52-lease-audit"], [data-view="53-brokered-actions"])[data-variant="d"] {
+  .rld { color: var(--foreground); font: 400 var(--dn-text-body)/1.45 var(--dn-font-ui); }
+  .rld:has(> .dk-panel) { height: 100%; }
+  .rld p { margin: 0; }
+  .rld-meta { color: var(--muted-foreground); font-size: 12px; }
+  .rld-meta .dk-plate { font-size: 12px; vertical-align: -3px; }
+  .rld-note { color: var(--foreground); }
+  .rld-targets { margin: 0; padding: 0; list-style: none; }
+  .rld-targets li { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .rld-ic { display: inline-block; flex: none; width: 15px; height: 15px; margin-right: 6px; vertical-align: -3px; }
+  .rld-mini { height: 26px; padding: 0 8px; }
+  button:focus-visible, [tabindex="-1"]:focus-visible { outline: 2px solid var(--ring, var(--foreground)); outline-offset: 2px; }
+  [tabindex="-1"]:focus:not(:focus-visible), h2[tabindex="-1"]:focus { outline: none; }
+
+  /* ── the Run panel (50, 52, 53) ── */
+  .rld-panel { display: flex; flex-direction: column; gap: 16px; }
+  .rld-h3 { margin: 0; font: 600 var(--dn-text-body)/1.35 var(--dn-font-ui); }
+  .rld-h4 { margin: 6px 0 0; font: 600 13px/1.35 var(--dn-font-ui); }
+  .rld-sec { display: flex; flex-direction: column; gap: 6px; }
+  .rld-run { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .rld-run:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .rld-say .dk-plate { vertical-align: -3px; }
+  .rld-end { align-self: flex-start; margin-top: 4px; font-weight: 600; }
+  .rld-quiet { font-size: var(--dn-text-body); }
+  .rld-sum { font-weight: 500; }
+  /* the kit's log row in a 360 px panel: time · verb · object on one line, the outcome under the object */
+  .rld-log .dk-log-row { grid-template-columns: 44px auto minmax(0, 1fr); }
+  .rld-log .dk-log-outcome { grid-column: 2 / -1; }
+  .rld-scope .dk-seg { font-weight: 400; }
+  .rld-pic { padding: 6px; border-radius: var(--dn-r-control);
+    background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--dn-run-ink) 30%, transparent) 0 4px, transparent 4px 9px); }
+  .rld-pic .dn-content-region { display: block; overflow: hidden; border-radius: var(--dn-r-inner); }
+  .rld-pic.is-big .dn-content-region { height: 300px; }
+  .rld-warn { display: flex; align-items: baseline; font-weight: 600; }
+  .rld-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rld-acts .dk-btn { height: 34px; }
+  .rld-earlier { margin-top: 8px; }
+  .rld-pasts { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .rld-past { display: flex; flex-direction: column; gap: 2px; }
+  .rld-pastbtn { display: flex; align-items: baseline; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .rld-pastbtn .rld-glyph { align-self: center; }
+  .rld-pastbtn:hover span { text-decoration: underline; text-underline-offset: 3px; }
+  .rld-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; color: var(--muted-foreground); }
+
+  /* ── the grant ask (51): a notice under its tab, the sidebar's width (the frame places it) ── */
+  .rld-dlg { display: flex; flex-direction: column; gap: 8px; z-index: 30; box-sizing: border-box; }
+  .rld-dlg-h { margin: 0; }
+  .rld-dlg-run { color: var(--muted-foreground); }
+  .rld-terms { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+  .rld-terms .rld-t { margin: 8px 0 0; color: var(--muted-foreground); }
+  .rld-pick { justify-content: space-between; width: 100%; min-width: 0; gap: 4px; padding: 0 8px; }
+  .rld-pick > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .rld-dlg .dk-btn-pair { margin-top: 8px; }
+}

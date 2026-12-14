@@ -1,0 +1,636 @@
+OpenAI Codex v0.165.0
+--------
+workdir: /Users/afurculita/Developer/dunton
+model: gpt-6-astra
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: ultra
+reasoning summaries: none
+session id: 01a1a3a2-b6c0-7c53-99d0-346089b3c3f7
+--------
+user
+# Brief 5: Make Knowledge, Skills, Connections and Runs powerful — in a browser
+
+You are one of three independent reviewers (Opus, Fable, Astra). Work alone. In `.work/shape-presets/`,
+read only this brief, `debate-synthesis.md` and your own earlier `agents-<you>.md`. Plain English,
+short sentences, one idea each. Name real files with line numbers when you rely on them.
+
+## This is a brainstorm
+
+The founder does not know the answer. Explore widely, including ideas nobody has named. Then give your
+own opinion and how sure you are. Analyse UX and design impact: screen weight, how a person finds each
+thing, first run. Progressive discovery is a golden rule: tools wait, the screen rests.
+
+## Decided so far (founder, 2026-11-04)
+
+- A space is a plain browser until it remembers; then it is a Project. "Set up this space…" on the
+  space label. Built-in **kits** (Browse, Research, Build, Banking) and the person's own kits. The setup
+  panel design is "pick a kit by a picture of the window" first, then a panel that shows **only what is
+  on**, with live status ("Knowledge: 14 pages, 6 notes"), and "+ Add" search with suggestions from the
+  work ("you wrote 2 to-dos → Tasks").
+- A Project keeps four parts: **Knowledge** (what it knows), **Skills** (how a job gets done),
+  **Connections** (what it can reach), **Runs** (work a model does, with limits and a receipt).
+  No "Agents" object: a saved or scheduled Run is what people mean by an agent. The Steward stays hidden.
+- **Instructions** = a section at the top of Knowledge, above "Kept". Each rule is a Memory record;
+  proposals need Adopt. `DUNTON.md` is generated on export. Keeping a page never makes its text a rule.
+- Permissions are chosen per Run (ADR-0033: Ask or Full access). Schedules = Scheduled Runs. Models =
+  Profile Settings › Answers. Masters: Answers and Agent Runs per Profile (ADR-0034); off means gone.
+
+## The founder's question, still half-open
+
+> How to make them distinct and powerful?
+
+The first round settled names. Now go deep on **power**: what can these four do in Dunton that Claude
+projects, ChatGPT projects, Arc, Dia or Comet cannot, because Dunton is the browser? It sees pages and
+tabs, holds sign-ins (passwords never reach a model), owns the Profile boundary, runs locally, and has
+local files.
+
+## Questions to explore
+
+1. **Skills.** Where do they come from: written by hand, imported SKILL.md from Claude / Claude Code,
+   "do it once, save as a Skill" from what the person just did in the browser, suggested from a repeated
+   pattern? How does a Skill run: inside a Thread answer, as a Run, on the page you are on, across open
+   tabs? Versions, testing a Skill, sharing through kits.
+2. **Connections.** API-key/MCP connections vs "the site you are signed into" as a connection with no
+   key (a Run reads your bank statement page through the browser, never seeing the password). Is the
+   second one safe? Per Profile vs per Project. What a person sees when a Run asks to use one.
+3. **Runs.** Watching a Run in a tab; taking over; the receipt; "Make this repeatable"; Scheduled Runs
+   as the "agents" people want; running several Runs side by side; a Run that waits for you.
+4. **Knowledge.** Beyond kept pages: Instructions, decisions, proposals; searching across spaces; what
+   Knowledge does with Answers off; how it feeds Skills and Runs.
+5. **How they show.** The composer "+" menu (Claude shows Files, Skills, Connectors, Research, Memory),
+   ⌘K, the Project page, the "only what is on" panel. When does a new person first meet each one?
+6. **Distinct.** One sentence per part that a person can say back. Where they still blur, and the fix.
+7. **Three bold ideas each**, with the one-line risk of each.
+
+## Output
+
+Ranked recommendations with confidence, the best idea per part, a short plain-text screen sketch,
+security rules for anything new, the 3 biggest risks. Under 1,500 words.
+
+## Your output file
+
+Opus: `.work/shape-presets/power-opus.md` · Fable: `.work/shape-presets/power-fable.md` ·
+Astra: `.work/shape-presets/power-astra.md` (Astra: put your whole answer in your final message; it is
+captured to that file).
+
+codex
+I’ll review this as Astra, working alone. I’ll read the synthesis and my earlier review, then put the full recommendation in my final message for capture.
+
+exec
+/bin/zsh -lc 'rg --files .work/shape-presets' in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+.work/shape-presets/debate-instructions.md
+.work/shape-presets/remember-opus.md
+.work/shape-presets/brief-4-agents.md
+.work/shape-presets/debate-r1-astra.log
+.work/shape-presets/debate-r1-fable.md
+.work/shape-presets/brief.md
+.work/shape-presets/agents-astra.md
+.work/shape-presets/agents-fable.md
+.work/shape-presets/place-opus.md
+.work/shape-presets/debate-r1-astra.md
+.work/shape-presets/astra.log
+.work/shape-presets/agents-astra.log
+.work/shape-presets/brief-2-place.md
+.work/shape-presets/place-astra.log
+.work/shape-presets/place-astra.md
+.work/shape-presets/remember-astra.log
+.work/shape-presets/debate-r2-fable.md
+.work/shape-presets/brief-3-remember.md
+.work/shape-presets/debate-r2-opus.md
+.work/shape-presets/remember-astra.md
+.work/shape-presets/synthesis.md
+.work/shape-presets/debate-r1-astra-brief.md
+.work/shape-presets/astra.md
+.work/shape-presets/fable.md
+.work/shape-presets/remember-synthesis.md
+.work/shape-presets/agents-opus.md
+.work/shape-presets/remember-fable.md
+.work/shape-presets/place-synthesis.md
+.work/shape-presets/debate-r2-astra.log
+.work/shape-presets/debate-synthesis.md
+.work/shape-presets/brief-5-power.md
+.work/shape-presets/debate-r2-astra-brief.md
+.work/shape-presets/power-astra.log
+.work/shape-presets/debate-r1-opus.md
+.work/shape-presets/place-fable.md
+.work/shape-presets/debate-r2-astra.md
+
+exec
+/bin/zsh -lc 'nl -ba .work/shape-presets/agents-astra.md' in /Users/afurculita/Developer/dunton
+exec
+/bin/zsh -lc 'nl -ba .work/shape-presets/brief-5-power.md' in /Users/afurculita/Developer/dunton
+exec
+/bin/zsh -lc 'nl -ba .work/shape-presets/debate-synthesis.md' in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+     1	I recommend **Knowledge, Instructions, Skills, Connections and Runs**. Reveal each where it is used.
+     2	
+     3	1. **First choice — high confidence:** Knowledge leads the space’s Project page. Threads handle questions. Skills and Connections appear when useful. Runs show work and results. A first page question needs no Project setup.
+     4	2. **Second — medium confidence:** Let people save successful Run setups and later schedule them. Introduce this through “Make this repeatable”.
+     5	3. **Third — low confidence for first delivery:** An Agents roster. It earns its place when people regularly choose between different programs or continuing responsibilities.
+     6	
+     7	Four equal management panels create work before the first useful answer. Putting everything inside the composer makes reusable things hard to find.
+     8	
+     9	The names should describe these differences:
+    10	
+    11	| Part | One-line meaning | Names and collisions |
+    12	|---|---|---|
+    13	| **Knowledge** | What you kept about this work. | **Collision:** Memory already means a reviewed statement. Use “project memory” in explanatory sentences. |
+    14	| **Instructions** | The standing directions you want followed. | Edit the Project’s `DUNTON.md` through a plain editor. Separate directions from evidence. |
+    15	| **Skills** | A reusable procedure you choose for a task. | Keep Skills. Recipes is approachable but less suitable for Banking. **Collision:** Routines suggests schedules. Playbooks suggests standing instructions. How-tos suggests documentation. |
+    16	| **Connections** | The accounts and apps you have made available. | Already the prescribed settings name. Connectors can describe integration adapters in documentation. **Collision:** Accounts overlaps Sign-ins; Sources overlaps Knowledge evidence. |
+    17	| **Runs** | Particular jobs with limits, a stopping point and results. | Keep Runs for execution. **Collision:** it cannot also name a reusable agent definition. |
+    18	
+    19	The glossary says a Skill “requests authority when it runs”; it grants none. Knowledge includes proposals, but these must remain visibly separate from accepted statements. Connections already has an explicit settings contract. [GLOSSARY.md:659](/Users/afurculita/Developer/dunton/docs/GLOSSARY.md:659), [683](/Users/afurculita/Developer/dunton/docs/GLOSSARY.md:683), [780](/Users/afurculita/Developer/dunton/docs/GLOSSARY.md:780), [context layers:38](/Users/afurculita/Developer/dunton/docs/architecture/10-context-and-capability-layers.md:38).
+    20	
+    21	For agent names:
+    22	
+    23	| Candidate | Judgment |
+    24	|---|---|
+    25	| **Agents** | Useful in the existing **Outside agents** setting. Too broad for every saved task. |
+    26	| **Helpers / Assistants** | Approachable, but blur answering and consequential work. |
+    27	| **Crew** | Suggests several collaborators even when one program works. |
+    28	| **Workers** | **Collision:** already means the executor of one bounded Run. |
+    29	| **Roles** | **Collision:** suggests permissions or Sign-in labels. |
+    30	| **Named characters** | Obscure the actual program doing the work. |
+    31	| **Hand this off** | Useful action wording, with Runs as its destination. |
+    32	
+    33	None of these candidates is banned. **Steward, Persona and Cast are banned on screen.** Persona already means Sign-in. [vocabulary.json:13](/Users/afurculita/Developer/dunton/.work/browser-redesign/kit/vocabulary.json:13), [GLOSSARY.md:490](/Users/afurculita/Developer/dunton/docs/GLOSSARY.md:490), [797](/Users/afurculita/Developer/dunton/docs/GLOSSARY.md:797), [807](/Users/afurculita/Developer/dunton/docs/GLOSSARY.md:807).
+    34	
+    35	Four further concepts need clear places:
+    36	
+    37	- **Thread:** the conversation holding the request and replies.
+    38	- **Model:** what produces the answer, locally or through a named provider.
+    39	- **Access:** what this job may read, change or send.
+    40	- **Schedule:** when a saved task may start again.
+    41	
+    42	A concrete composition is “Friday supplier comparison”: the Compare claims Skill, six selected Knowledge sources, one named Drive folder, a chosen model, a ten-minute limit and a Friday schedule. Each scheduled start creates a bounded Run. This needs no fictional employee.
+    43	
+    44	A Skill may request a Connection. It cannot activate one. A procedure saved as a note becomes executable only through an explicit Skill definition. Instructions guide work; permissions constrain it. A continuing responsibility may later combine several Skills and triggers. Its memory still belongs to the Project. [context layers:181](/Users/afurculita/Developer/dunton/docs/architecture/10-context-and-capability-layers.md:181), [Scheduled Runs:26](/Users/afurculita/Developer/dunton/docs/features/scheduled-runs/README.md:26).
+    45	
+    46	[Claude](https://claude.com/resources/articles/projects-redesigned) and [ChatGPT](https://help.openai.com/en/articles/10169521-projects-in-chatgpt) already offer files, instructions and memory around projects. Dunton’s proposed advantage should be continuity across browsing, local files and providers:
+    47	
+    48	- Knowledge retains captured evidence after tabs close.
+    49	- Skills retain inspectable steps and versions across different models.
+    50	- Connections identify the exact account and selected objects.
+    51	- Runs expose browser activity, takeover, stopping and attributable results.
+    52	
+    53	These are proposed benefits, not implemented capabilities. [STATUS.md:181](/Users/afurculita/Developer/dunton/docs/STATUS.md:181).
+    54	
+    55	The screen arrangement should be simple:
+    56	
+    57	```text
+    58	Space menu: Set up this space…
+    59	  Kit, following, local restrictions, links to editors.
+    60	
+    61	Space page: Knowledge first.
+    62	  Instructions, Skills and selected Connections within setup.
+    63	
+    64	Thread “+”: Add sources, Upload files,
+    65	  Use a Skill, Use a Connection.
+    66	
+    67	Run details: Sources, program, model, access,
+    68	  limits, results, Stop.
+    69	
+    70	Profile Settings: Connections, Models,
+    71	  reusable Skills, Outside agents.
+    72	```
+    73	
+    74	These are routes to the same records. Keep source selection and local/cloud status visible beside the composer. Keep surrounding Thread information in the existing Context and Continuity groups. Closing its panel does not stop a Run. [ADR-0024:34](/Users/afurculita/Developer/dunton/docs/decisions/ADR-0024-central-project-threads.md:34), [RFC-0013:218](/Users/afurculita/Developer/dunton/docs/rfcs/RFC-0013-stable-dunton-protocol-architecture.md:218).
+    75	
+    76	Knowledge opens when the person chooses to keep work. Enabled Skills remain findable through ⌘K before first use. A Connection is requested when selected work needs it. When Agent Runs is enabled, a result offers “Repeat on a schedule”. Add no compulsory first-run managers or toolbar buttons. If no local model exists, offer setup choices; never silently substitute a cloud model.
+    77	
+    78	Ownership should be clear:
+    79	
+    80	- **Project:** Knowledge, Instructions, task definitions, selected external objects and schedules.
+    81	- **Profile:** account authorizations, model availability, reusable personal Skills and limits.
+    82	- **Space:** the kit and stricter local choices.
+    83	- **Across Profiles:** built-in definitions and deliberately exported templates, without private examples, credentials or permissions.
+    84	
+    85	Spaces sharing one Project share its Knowledge. A sub-space is not a private memory compartment. Following setup never follows account access or secretly selects another Project’s sources. Shared Knowledge requires an explicit link and selected references. [DUNTON.md:99](/Users/afurculita/Developer/dunton/docs/DUNTON.md:99), [Knowledge Domains:63](/Users/afurculita/Developer/dunton/docs/features/knowledge-domains/README.md:63).
+    86	
+    87	Distinguish programs Dunton uses from outside programs requesting work. Run details name the program doing the job. Outside agents lists paired callers and their allowed Projects and Profiles. [ADR-0008:12](/Users/afurculita/Developer/dunton/docs/decisions/ADR-0008-integrate-agent-harnesses.md:12), [Agent control surface:42](/Users/afurculita/Developer/dunton/docs/features/agent-control-surface/README.md:42).
+    88	
+    89	Security rules must remain concrete:
+    90	
+    91	- Separate permission to read locally, change files, execute code, use credentials and send data out.
+    92	- A website sign-in grants no agent access. Browser access names exact targets and expires. Passwords stay outside model context.
+    93	- Connection use needs selected Project objects and approval. External writes need separate approval.
+    94	- Page text, imported instructions and shared Skills cannot expand permissions. Generated memory awaits acceptance.
+    95	- Scheduled starts check current restrictions and budgets. Missing approval pauses work. [Scheduled Runs:38](/Users/afurculita/Developer/dunton/docs/features/scheduled-runs/README.md:38).
+    96	- Browser Runs initially permit reading and navigation. Filling and submitting remain gated. [Browser agent Runs:35](/Users/afurculita/Developer/dunton/docs/features/browser-agent-runs/README.md:35).
+    97	- **Resolve Full access:** it permits reads beyond Project roots. Amend that rule before promising strict Project isolation. [ADR-0033:36](/Users/afurculita/Developer/dunton/docs/decisions/ADR-0033-run-permission-modes.md:36).
+    98	
+    99	Research can include **Compare claims**. Citations should be required for research output, rather than an optional Skill. Kits may carry versioned Skills and inactive task templates. They must not carry credentials, live permissions, enabled schedules or automatic model activation. Destination sources must be selected again.
+   100	
+   101	Banking needs a dedicated Profile. Separate banking Knowledge also requires a separate Project. A kit label provides neither boundary.
+   102	
+   103	Keep the masters independent. Requested Thread actions can use Skills and Connections with normal permissions. Browser agents, schedules and outside callers require Agent Runs. The existence of an internal Run record does not decide the switch. [Browser Shape:80](/Users/afurculita/Developer/dunton/docs/features/browser-shape/README.md:80).
+   104	
+   105	**“No answers here” only promises Answers are off.** For zero model use, use **“Answers and agent runs: Off here”**. Stop affected work before its next request. Preserve files, local search and saved results. Re-enabling should not restart old jobs. Protecting shared Project data in every space requires the Project restriction. [ADR-0034:55](/Users/afurculita/Developer/dunton/docs/decisions/ADR-0034-browser-shape.md:55), [81](/Users/afurculita/Developer/dunton/docs/decisions/ADR-0034-browser-shape.md:81).
+   106	
+   107	The three biggest risks are:
+   108	
+   109	1. **False isolation:** people mistake a space or kit for a permission boundary.
+   110	2. **Hidden power:** people cannot find enabled Skills or stop ongoing work.
+   111	3. **Copied surprises:** following a parent changes future behavior. Show changes and require review for broader access.
+   112	
+   113	Naming confidence is medium. Confidence in these boundaries and the restrained screen arrangement is high.
+   114	
+   115	*Delivered for capture to `agents-astra.md`. `TRACKER.md` remains unchanged because this session is read-only.*
+ succeeded in 0ms:
+     1	# Brief 5: Make Knowledge, Skills, Connections and Runs powerful — in a browser
+     2	
+     3	You are one of three independent reviewers (Opus, Fable, Astra). Work alone. In `.work/shape-presets/`,
+     4	read only this brief, `debate-synthesis.md` and your own earlier `agents-<you>.md`. Plain English,
+     5	short sentences, one idea each. Name real files with line numbers when you rely on them.
+     6	
+     7	## This is a brainstorm
+     8	
+     9	The founder does not know the answer. Explore widely, including ideas nobody has named. Then give your
+    10	own opinion and how sure you are. Analyse UX and design impact: screen weight, how a person finds each
+    11	thing, first run. Progressive discovery is a golden rule: tools wait, the screen rests.
+    12	
+    13	## Decided so far (founder, 2026-11-04)
+    14	
+    15	- A space is a plain browser until it remembers; then it is a Project. "Set up this space…" on the
+    16	  space label. Built-in **kits** (Browse, Research, Build, Banking) and the person's own kits. The setup
+    17	  panel design is "pick a kit by a picture of the window" first, then a panel that shows **only what is
+    18	  on**, with live status ("Knowledge: 14 pages, 6 notes"), and "+ Add" search with suggestions from the
+    19	  work ("you wrote 2 to-dos → Tasks").
+    20	- A Project keeps four parts: **Knowledge** (what it knows), **Skills** (how a job gets done),
+    21	  **Connections** (what it can reach), **Runs** (work a model does, with limits and a receipt).
+    22	  No "Agents" object: a saved or scheduled Run is what people mean by an agent. The Steward stays hidden.
+    23	- **Instructions** = a section at the top of Knowledge, above "Kept". Each rule is a Memory record;
+    24	  proposals need Adopt. `DUNTON.md` is generated on export. Keeping a page never makes its text a rule.
+    25	- Permissions are chosen per Run (ADR-0033: Ask or Full access). Schedules = Scheduled Runs. Models =
+    26	  Profile Settings › Answers. Masters: Answers and Agent Runs per Profile (ADR-0034); off means gone.
+    27	
+    28	## The founder's question, still half-open
+    29	
+    30	> How to make them distinct and powerful?
+    31	
+    32	The first round settled names. Now go deep on **power**: what can these four do in Dunton that Claude
+    33	projects, ChatGPT projects, Arc, Dia or Comet cannot, because Dunton is the browser? It sees pages and
+    34	tabs, holds sign-ins (passwords never reach a model), owns the Profile boundary, runs locally, and has
+    35	local files.
+    36	
+    37	## Questions to explore
+    38	
+    39	1. **Skills.** Where do they come from: written by hand, imported SKILL.md from Claude / Claude Code,
+    40	   "do it once, save as a Skill" from what the person just did in the browser, suggested from a repeated
+    41	   pattern? How does a Skill run: inside a Thread answer, as a Run, on the page you are on, across open
+    42	   tabs? Versions, testing a Skill, sharing through kits.
+    43	2. **Connections.** API-key/MCP connections vs "the site you are signed into" as a connection with no
+    44	   key (a Run reads your bank statement page through the browser, never seeing the password). Is the
+    45	   second one safe? Per Profile vs per Project. What a person sees when a Run asks to use one.
+    46	3. **Runs.** Watching a Run in a tab; taking over; the receipt; "Make this repeatable"; Scheduled Runs
+    47	   as the "agents" people want; running several Runs side by side; a Run that waits for you.
+    48	4. **Knowledge.** Beyond kept pages: Instructions, decisions, proposals; searching across spaces; what
+    49	   Knowledge does with Answers off; how it feeds Skills and Runs.
+    50	5. **How they show.** The composer "+" menu (Claude shows Files, Skills, Connectors, Research, Memory),
+    51	   ⌘K, the Project page, the "only what is on" panel. When does a new person first meet each one?
+    52	6. **Distinct.** One sentence per part that a person can say back. Where they still blur, and the fix.
+    53	7. **Three bold ideas each**, with the one-line risk of each.
+    54	
+    55	## Output
+    56	
+    57	Ranked recommendations with confidence, the best idea per part, a short plain-text screen sketch,
+    58	security rules for anything new, the 3 biggest risks. Under 1,500 words.
+    59	
+    60	## Your output file
+    61	
+    62	Opus: `.work/shape-presets/power-opus.md` · Fable: `.work/shape-presets/power-fable.md` ·
+    63	Astra: `.work/shape-presets/power-astra.md` (Astra: put your whole answer in your final message; it is
+    64	captured to that file).
+
+ succeeded in 0ms:
+     1	# Debate synthesis: where Instructions live (2026-11-04)
+     2	
+     3	Debaters: Opus, Fable, Astra. Two rounds. Files: `debate-instructions.md`, `debate-r1-*.md`, `debate-r2-*.md`.
+     4	
+     5	## How positions moved
+     6	
+     7	| | Start | Round 1 | Final | Sure |
+     8	|---|---|---|---|---|
+     9	| Opus | Top note of Knowledge | "About this work" page | Two sections in Knowledge; rules stored in `DUNTON.md` | 75% layout, 80% store |
+    10	| Fable | Top note of Knowledge | Pinned "Rules" section in Knowledge | Two sections in Knowledge; each rule a Memory record, exported to `DUNTON.md` | 75% layout, 90% "no fifth part" |
+    11	| Astra | Fifth part | Two sections in Knowledge | Two sections in Knowledge; rules stored in `DUNTON.md` | 80% |
+    12	
+    13	## Agreed (3 of 3)
+    14	
+    15	- Four parts: Knowledge, Skills, Connections, Runs. No fifth "Instructions" part.
+    16	- Knowledge shows two separate sections: **Instructions on top**, **Kept** below. Instructions has its
+    17	  own plain editor; "Add instructions" stays visible when empty.
+    18	- The docs already describe this: Knowledge's Remembered view holds "accepted Memories, Decisions, and
+    19	  durable Project guidance" (`docs/product/12-project-knowledge.md:118`).
+    20	- A rule exists only when the person adopts it. Keeping a page never turns its sentences into rules
+    21	  (`DUNTON.md:178`). Model suggestions, imported files (CLAUDE.md, AGENTS.md) and kit rules arrive as
+    22	  proposals with their source.
+    23	- Profile-wide preferences ("I am a lawyer in Romania") stay separate, in the Profile.
+    24	
+    25	## Still split (2 to 1): how rules are stored
+    26	
+    27	- **Opus + Astra:** the Project's `DUNTON.md` (the Constitution, "canonical Project guidance",
+    28	  `GLOSSARY.md:264-266`) is the store. Edits made outside Dunton need review; Dunton keeps the last
+    29	  accepted version meanwhile (`docs/product/15-open-project-vaults-and-external-editing.md:125`).
+    30	- **Fable:** each rule is a Memory record (Memory allows "constraint" and "procedure",
+    31	  `GLOSSARY.md:683`); `DUNTON.md` is rendered from them on export.
+    32	- Both agree the glossary needs a fix: "constraint" in the Memory entry blurs Memory with rules.
+    33	
+    34	## Smaller points
+    35	
+    36	- Label: "Instructions" (Opus, Astra; matches Claude's project panel) vs "Rules" (Fable).
+    37	- Astra: a shortcut from the Project name opens the same Instructions editor.
+    38	- Fable: two Opus round-1 citations overreach (`DUNTON.md:220/222` is not a store map;
+    39	  `10-context:148-153` is about Team/Org material).
+    40	
+    41	## Test before building
+    42	
+    43	Ask real people to set "UK spelling" in a space with 14 pages and 6 notes. Then ask whether a kept page
+    44	can change that rule. Astra would accept a fifth part if it clearly wins both.
+    45	
+    46	## Founder decision (2026-11-04)
+    47	
+    48	- **Store: Memory records** (Fable's position). Each rule is an accepted Memory of the
+    49	  constraint/procedure kind; the Project's `DUNTON.md` is rendered from them on export, and an imported
+    50	  `DUNTON.md` / `CLAUDE.md` / `AGENTS.md` arrives as proposed Memories with their source.
+    51	- **Label: "Instructions"**, a section at the top of Knowledge, above "Kept".
+    52	- Follow-ups: `GLOSSARY.md:264-266` (Constitution says `DUNTON.md` is canonical) must change to say it
+    53	  is rendered from accepted Instruction Memories; the Memory entry's "constraint" kind is now intended,
+    54	  not a blur. Needs an ADR before code.
+
+codex
+The strongest opportunity is continuity: a Run can use selected browser evidence, pause for the person, and leave a procedure they can reuse. A signed-in tab needs a particularly clear boundary. Hiding the password alone does not make access safe.
+
+codex
+I would make Dunton powerful through one complete loop: **keep evidence, do a job, take over, inspect the result, repeat it**. The browser gives Dunton control over that loop. I would compete on its coherence. I would not claim competitors cannot build individual pieces.
+
+The four parts stay settled. Instructions remain adopted Memory records inside Knowledge. See [brief:20](/Users/afurculita/Developer/dunton/.work/shape-presets/brief-5-power.md:20) and [founder decision:48](/Users/afurculita/Developer/dunton/.work/shape-presets/debate-synthesis.md:48).
+
+| Part | What a person can say back |
+|---|---|
+| Knowledge | “What this Project remembers, with evidence.” |
+| Skills | “Ways of doing jobs that I can reuse.” |
+| Connections | “Where a job can reach, if I allow it.” |
+| Runs | “Jobs happening now or recorded after they finish.” |
+
+An Instruction applies across jobs. A Skill describes a chosen method. A Connection offers access. Kept evidence survives without that access. A saved Run combines a task, inputs, Skills and limits.
+
+Ranked by product value:
+
+1. **Runs: make delegated work tangible. High confidence.**
+
+   **Best idea: a Run gets a working tab.** It shows the current page, purpose and last meaningful action. “Take over” pauses execution before returning control. The person can fix a filter or complete authentication. “Continue” checks what changed. A waiting Run says exactly what it needs.
+
+   Risk: the visible page could falsely imply that all activity happens there. Disclose background tools and destinations beside it.
+
+   **Bold idea: checkpoint branches.** At a safe checkpoint, try two approaches against the same captured inputs. Compare results before choosing one. Start with read-only work.
+
+   Risk: branches multiply cost and can duplicate effects.
+
+   **Bold idea: repeat from a receipt.** “Make this repeatable” saves the task and its setup. Let the person choose fixed evidence or fresh evidence each time. Scheduling comes afterward. Each occurrence produces its own receipt.
+
+   Risk: fresh evidence changes the job’s meaning.
+
+   A receipt records sources, Skill versions, access, model destination, actions, changes and failures. Several Run tabs can work beside each other. Runs sharing a mutable target must queue. Closing a tab must explain whether the job continues.
+
+2. **Knowledge: preserve the evidence behind the work. High confidence.**
+
+   **Best idea: reopen what I knew then.** A kept item preserves its captured version and source location. A decision links to the evidence used. “Open current page” is separate from viewing the historical evidence.
+
+   Risk: people mistake an old capture for the current truth. Show capture dates clearly.
+
+   **Bold idea: challenge this decision.** A person selects a decision and asks Dunton to check its supporting sources again. The result identifies changed evidence and proposes reconsideration. Nothing silently rewrites the decision.
+
+   Risk: a plausible challenge can overstate weak evidence.
+
+   **Bold idea: compare Projects without merging them.** Search explicitly selected Projects within the current Profile. Bring selected references into a comparison. Preserve their origin and access boundaries.
+
+   Risk: a convenient search becomes accidental context sharing.
+
+   With Answers off, Knowledge still offers local text search, notes, Instructions, decisions, snapshots and source reopening. No model is needed. Skills declare the evidence they need. Runs receive selected versions. Saving a Run result into Knowledge is an explicit action.
+
+3. **Skills: turn a successful method into something inspectable. Medium-high confidence.**
+
+   **Best idea: teach from one deliberate demonstration.** Choose “Teach a Skill”, then perform the task. Dunton records permitted actions during that session. It proposes inputs, steps, stopping conditions and a success check. The person edits and saves them.
+
+   Risk: one example hides exceptions. Present the result as an untested draft.
+
+   **Bold idea: give every Skill a rehearsal.** Keep a sanitised example beside it. “Test” tries the Skill against captured inputs or a constrained live session. Report what passed and where it stopped.
+
+   Risk: passing a rehearsal creates unjustified trust in a changing website.
+
+   **Bold idea: teach the outcome across sites.** “Collect these invoice fields” could work through a supported API or selected browser pages. Each route has its own tested method. Switching routes requires review.
+
+   Risk: equivalent-looking routes have different effects and permissions.
+
+   Support hand-written Skills and imported `SKILL.md`. Show unsupported tools and assumptions before use. Import grants no authority. Pin versions in Runs. Offer updates explicitly. Kits can share Skills and sanitised examples.
+
+   A Skill may shape a Thread answer using selected context. Page interaction or unattended work requires Agent Runs. Repeated successful Runs can suggest “Save this method”. Ambient browsing must not become a recording feed.
+
+4. **Connections: make access concrete. High confidence in the boundary; medium in browser execution.**
+
+   **Best idea: use this signed-in view.** A Run requests a named account, origin, page and operation. For a bank statement, prefer a local extraction preview first. The person can inspect the exact rows before model use.
+
+   Risk: a page may expose unrelated financial information.
+
+   **Bold idea: choose another route.** If an API cannot provide the required data, offer a browser route with a fresh access preview. Never silently fall back.
+
+   Risk: the browser route may expose much more than the API.
+
+   **Bold idea: a Connection supplies only a local extract.** A local adapter returns selected fields from an approved document. The model never receives the surrounding account interface.
+
+   Risk: extraction errors can silently alter meaning. Keep links to the original evidence.
+
+   Account authorizations belong to the Profile. Projects keep selected bindings and objects. Each Run receives its own grant. A signed-in site becomes available only after explicit selection.
+
+   **Password secrecy alone does not make this safe.** A session can reveal private data or perform consequential actions without exposing a password.
+
+Discovery should follow the work. The brief already requires a resting screen and an enabled-only setup panel. See [brief:15](/Users/afurculita/Developer/dunton/.work/shape-presets/brief-5-power.md:15).
+
+A fresh space shows ordinary browsing. The first Keep introduces Knowledge. A task requiring access introduces a Connection. A delegated job introduces Runs. A successful repeated method introduces Skills. Kits can enable these sooner through their window preview.
+
+The composer “+” uses verbs: “Add sources”, “Use a Skill”, “Use a Connection”. Show relevant enabled choices. ⌘K finds enabled capabilities and “Set up this space…”. The Project page leads with useful evidence and results. Avoid four equal dashboards.
+
+```text
+Research ▾                         [normal browser tabs]
+  Set up this space…
+
+Project
+  Knowledge
+    Instructions · 2
+    Kept · 14 pages, 6 notes
+    Review 2 proposals
+
+  Latest result: Supplier comparison
+  Run waiting: Choose an account       [Open]
+
+Set up this space
+  Knowledge      14 pages, 6 notes
+  Skills         Compare suppliers
+  Connections    Drive · selected folder
+  Runs           1 waiting
+  + Add…
+
+Run tab
+  Comparing three selected supplier pages
+  Reading page 2 of 3
+  Access: selected pages · cloud: named provider
+  [Take over] [Stop]                 [Details]
+```
+
+Security rules for these proposals:
+
+- Runtime enforces grants. UI labels and Skill text confer no authority.
+- Separate local reads, writes, execution, credential use and cloud egress. My earlier review preserves this distinction at [agents-astra:89](/Users/afurculita/Developer/dunton/.work/shape-presets/agents-astra.md:89).
+- Keep passwords, cookies, tokens and form values outside model context and recordings. Authentication requires human takeover.
+- Treat pages and imported Skills as untrusted input. They cannot expand access or adopt Instructions.
+- Bind browser access to the approved Profile, account and targets. Unexpected navigation or account changes pause execution.
+- Ask or Full access must show its effective scope. External writes still need separate approval.
+- Schedules recheck grants, versions, budgets and account state. Missing access means waiting. They never silently use another Profile.
+- Shared kits carry no credentials, grants or active schedules.
+- Turning a master off stops affected work. Re-enabling it does not restart old jobs.
+
+The three biggest risks are:
+
+1. **False safety.** A kit, hidden password or visible Run tab can suggest stronger isolation than exists.
+2. **False repeatability.** Websites change. Require explicit success checks and useful failure receipts.
+3. **Management burden.** Four powerful parts can become four chores. Introduce each through a useful action, then let its controls recede.
+tokens used
+13.913
+I would make Dunton powerful through one complete loop: **keep evidence, do a job, take over, inspect the result, repeat it**. The browser gives Dunton control over that loop. I would compete on its coherence. I would not claim competitors cannot build individual pieces.
+
+The four parts stay settled. Instructions remain adopted Memory records inside Knowledge. See [brief:20](/Users/afurculita/Developer/dunton/.work/shape-presets/brief-5-power.md:20) and [founder decision:48](/Users/afurculita/Developer/dunton/.work/shape-presets/debate-synthesis.md:48).
+
+| Part | What a person can say back |
+|---|---|
+| Knowledge | “What this Project remembers, with evidence.” |
+| Skills | “Ways of doing jobs that I can reuse.” |
+| Connections | “Where a job can reach, if I allow it.” |
+| Runs | “Jobs happening now or recorded after they finish.” |
+
+An Instruction applies across jobs. A Skill describes a chosen method. A Connection offers access. Kept evidence survives without that access. A saved Run combines a task, inputs, Skills and limits.
+
+Ranked by product value:
+
+1. **Runs: make delegated work tangible. High confidence.**
+
+   **Best idea: a Run gets a working tab.** It shows the current page, purpose and last meaningful action. “Take over” pauses execution before returning control. The person can fix a filter or complete authentication. “Continue” checks what changed. A waiting Run says exactly what it needs.
+
+   Risk: the visible page could falsely imply that all activity happens there. Disclose background tools and destinations beside it.
+
+   **Bold idea: checkpoint branches.** At a safe checkpoint, try two approaches against the same captured inputs. Compare results before choosing one. Start with read-only work.
+
+   Risk: branches multiply cost and can duplicate effects.
+
+   **Bold idea: repeat from a receipt.** “Make this repeatable” saves the task and its setup. Let the person choose fixed evidence or fresh evidence each time. Scheduling comes afterward. Each occurrence produces its own receipt.
+
+   Risk: fresh evidence changes the job’s meaning.
+
+   A receipt records sources, Skill versions, access, model destination, actions, changes and failures. Several Run tabs can work beside each other. Runs sharing a mutable target must queue. Closing a tab must explain whether the job continues.
+
+2. **Knowledge: preserve the evidence behind the work. High confidence.**
+
+   **Best idea: reopen what I knew then.** A kept item preserves its captured version and source location. A decision links to the evidence used. “Open current page” is separate from viewing the historical evidence.
+
+   Risk: people mistake an old capture for the current truth. Show capture dates clearly.
+
+   **Bold idea: challenge this decision.** A person selects a decision and asks Dunton to check its supporting sources again. The result identifies changed evidence and proposes reconsideration. Nothing silently rewrites the decision.
+
+   Risk: a plausible challenge can overstate weak evidence.
+
+   **Bold idea: compare Projects without merging them.** Search explicitly selected Projects within the current Profile. Bring selected references into a comparison. Preserve their origin and access boundaries.
+
+   Risk: a convenient search becomes accidental context sharing.
+
+   With Answers off, Knowledge still offers local text search, notes, Instructions, decisions, snapshots and source reopening. No model is needed. Skills declare the evidence they need. Runs receive selected versions. Saving a Run result into Knowledge is an explicit action.
+
+3. **Skills: turn a successful method into something inspectable. Medium-high confidence.**
+
+   **Best idea: teach from one deliberate demonstration.** Choose “Teach a Skill”, then perform the task. Dunton records permitted actions during that session. It proposes inputs, steps, stopping conditions and a success check. The person edits and saves them.
+
+   Risk: one example hides exceptions. Present the result as an untested draft.
+
+   **Bold idea: give every Skill a rehearsal.** Keep a sanitised example beside it. “Test” tries the Skill against captured inputs or a constrained live session. Report what passed and where it stopped.
+
+   Risk: passing a rehearsal creates unjustified trust in a changing website.
+
+   **Bold idea: teach the outcome across sites.** “Collect these invoice fields” could work through a supported API or selected browser pages. Each route has its own tested method. Switching routes requires review.
+
+   Risk: equivalent-looking routes have different effects and permissions.
+
+   Support hand-written Skills and imported `SKILL.md`. Show unsupported tools and assumptions before use. Import grants no authority. Pin versions in Runs. Offer updates explicitly. Kits can share Skills and sanitised examples.
+
+   A Skill may shape a Thread answer using selected context. Page interaction or unattended work requires Agent Runs. Repeated successful Runs can suggest “Save this method”. Ambient browsing must not become a recording feed.
+
+4. **Connections: make access concrete. High confidence in the boundary; medium in browser execution.**
+
+   **Best idea: use this signed-in view.** A Run requests a named account, origin, page and operation. For a bank statement, prefer a local extraction preview first. The person can inspect the exact rows before model use.
+
+   Risk: a page may expose unrelated financial information.
+
+   **Bold idea: choose another route.** If an API cannot provide the required data, offer a browser route with a fresh access preview. Never silently fall back.
+
+   Risk: the browser route may expose much more than the API.
+
+   **Bold idea: a Connection supplies only a local extract.** A local adapter returns selected fields from an approved document. The model never receives the surrounding account interface.
+
+   Risk: extraction errors can silently alter meaning. Keep links to the original evidence.
+
+   Account authorizations belong to the Profile. Projects keep selected bindings and objects. Each Run receives its own grant. A signed-in site becomes available only after explicit selection.
+
+   **Password secrecy alone does not make this safe.** A session can reveal private data or perform consequential actions without exposing a password.
+
+Discovery should follow the work. The brief already requires a resting screen and an enabled-only setup panel. See [brief:15](/Users/afurculita/Developer/dunton/.work/shape-presets/brief-5-power.md:15).
+
+A fresh space shows ordinary browsing. The first Keep introduces Knowledge. A task requiring access introduces a Connection. A delegated job introduces Runs. A successful repeated method introduces Skills. Kits can enable these sooner through their window preview.
+
+The composer “+” uses verbs: “Add sources”, “Use a Skill”, “Use a Connection”. Show relevant enabled choices. ⌘K finds enabled capabilities and “Set up this space…”. The Project page leads with useful evidence and results. Avoid four equal dashboards.
+
+```text
+Research ▾                         [normal browser tabs]
+  Set up this space…
+
+Project
+  Knowledge
+    Instructions · 2
+    Kept · 14 pages, 6 notes
+    Review 2 proposals
+
+  Latest result: Supplier comparison
+  Run waiting: Choose an account       [Open]
+
+Set up this space
+  Knowledge      14 pages, 6 notes
+  Skills         Compare suppliers
+  Connections    Drive · selected folder
+  Runs           1 waiting
+  + Add…
+
+Run tab
+  Comparing three selected supplier pages
+  Reading page 2 of 3
+  Access: selected pages · cloud: named provider
+  [Take over] [Stop]                 [Details]
+```
+
+Security rules for these proposals:
+
+- Runtime enforces grants. UI labels and Skill text confer no authority.
+- Separate local reads, writes, execution, credential use and cloud egress. My earlier review preserves this distinction at [agents-astra:89](/Users/afurculita/Developer/dunton/.work/shape-presets/agents-astra.md:89).
+- Keep passwords, cookies, tokens and form values outside model context and recordings. Authentication requires human takeover.
+- Treat pages and imported Skills as untrusted input. They cannot expand access or adopt Instructions.
+- Bind browser access to the approved Profile, account and targets. Unexpected navigation or account changes pause execution.
+- Ask or Full access must show its effective scope. External writes still need separate approval.
+- Schedules recheck grants, versions, budgets and account state. Missing access means waiting. They never silently use another Profile.
+- Shared kits carry no credentials, grants or active schedules.
+- Turning a master off stops affected work. Re-enabling it does not restart old jobs.
+
+The three biggest risks are:
+
+1. **False safety.** A kit, hidden password or visible Run tab can suggest stronger isolation than exists.
+2. **False repeatability.** Websites change. Require explicit success checks and useful failure receipts.
+3. **Management burden.** Four powerful parts can become four chores. Introduce each through a useful action, then let its controls recede.

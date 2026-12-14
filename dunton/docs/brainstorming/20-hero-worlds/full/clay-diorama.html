@@ -1,0 +1,1025 @@
+<!doctype html>
+<html lang="en" data-mode="boot">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dunton · Clay diorama</title>
+<meta name="description" content="Dunton is a browser for projects that last weeks. A macro photograph of a plasticine diorama, with one control that racks focus from loose tabs to your Projects. The studio light moves through a day as you scroll.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+/* The real browser posts its own height. The listener lives in <head> so no message is lost while the body parses (round 2 found a race). */
+addEventListener('message', function (e) {
+  if (!e.data || e.data.type !== 'dunton-real-browser:height') return;
+  var frames = document.querySelectorAll('iframe.rb');
+  for (var i = 0; i < frames.length; i++) if (frames[i].contentWindow === e.source) frames[i].style.height = e.data.height + 'px';
+});
+</script>
+<style>
+:root {
+  --magenta: #E4599B; --teal: #3ECFB2; --sun: #FFC945; --coral: #FF6B4A;
+  --violet: #8B5CF6; --dusk: #5A3FA6; --night: #2B2140; --cream: #FFF7EC; --ink: #33291F;
+  --f: 1;
+  --head: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --gut: clamp(20px, 4.4vw, 64px);
+  --wrap: 1180px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--sun); color: var(--ink); overflow-x: clip; }
+body { font: 400 17px/1.5 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.kicker { margin: 0 0 14px; font: 500 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; opacity: .82; }
+.mono { font: 400 12.5px/1.6 var(--mono); letter-spacing: .02em; }
+.wrap { max-width: var(--wrap); margin: 0 auto; }
+section, footer { position: relative; }
+h2 { margin: 0; font: 700 clamp(38px, 5vw, 76px)/0.98 var(--head); letter-spacing: -0.035em; }
+h3 { margin: 0; font: 700 clamp(28px, 2.8vw, 42px)/1.02 var(--head); letter-spacing: -0.03em; }
+
+/* ---------- Clay edge between sections: a rolled lip of the next sheet ---------- */
+.lip { position: absolute; z-index: 3; left: -40px; right: -40px; top: -24px; height: 50px; border-radius: 999px; background-color: var(--lip, var(--cream));
+  box-shadow: inset 0 5px 4px rgba(255,255,255,.34), inset 0 -9px 12px rgba(51,41,31,.24), 0 -16px 28px -14px rgba(51,41,31,.5); transform: rotate(-.3deg); pointer-events: none; }
+.lip::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background-image: var(--clay-tex, none); background-size: 256px 256px; opacity: .55; mix-blend-mode: soft-light; }
+
+/* ---------- Buttons ---------- */
+.cta { pointer-events: auto; display: inline-flex; align-items: center; gap: 10px; padding: 15px 24px 15px 20px; border-radius: 999px;
+  background: var(--ink); color: var(--cream); font: 600 16px/1 var(--body); text-decoration: none;
+  box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 10px 24px -12px rgba(51,41,31,.6); transition: transform 160ms ease; }
+.cta:hover { transform: translateY(-1px); }
+.cta svg { width: 18px; height: 18px; }
+.cta2 { pointer-events: auto; font: 500 12.5px/1.4 var(--mono); letter-spacing: .02em; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; opacity: .85; }
+.cta2:hover { opacity: 1; }
+.ctas { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.cta:focus-visible, .cta2:focus-visible, .focus-range:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.on-dark .cta { background: var(--cream); color: var(--ink); }
+.on-dark .cta:focus-visible, .on-dark .cta2:focus-visible, .on-dark a:focus-visible, .on-dark button:focus-visible { outline-color: var(--cream); }
+
+/* ---------- Hero ---------- */
+.hero { position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; background: var(--sun); }
+.stage { position: absolute; inset: 0; touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+.stage > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+#gl, #still, .photo { opacity: 0; transition: opacity 900ms ease; pointer-events: none; }
+html[data-mode="gl"] #gl, html[data-mode="svg"] #still, html[data-mode="photo"] .photo { opacity: 1; }
+html[data-mode="gl"] #still, html[data-mode="gl"] .photo, html[data-mode="photo"] #gl, html[data-mode="photo"] #still,
+html[data-mode="svg"] #gl, html[data-mode="svg"] .photo { display: none; }
+
+/* No-WebGL still: the same picture, focus done with CSS blur. */
+#still .far { filter: blur(calc((1 - var(--f)) * 7px)); }
+#still .near { filter: blur(calc(var(--f) * 12px)); }
+/* Drop-in photograph: one still plus a depth-blur layer. */
+.photo img { position: absolute; inset: -2%; width: 104%; height: 104%; object-fit: cover; object-position: 60% 62%; }
+.photo .p-base { filter: blur(3px); }
+.photo .p-far { filter: blur(calc((1 - var(--f)) * 9px)); -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 60%, transparent 80%); mask-image: linear-gradient(to bottom, #000 0%, #000 60%, transparent 80%); }
+.photo .p-near { filter: blur(calc(var(--f) * 14px)); -webkit-mask-image: linear-gradient(to bottom, transparent 62%, #000 82%); mask-image: linear-gradient(to bottom, transparent 62%, #000 82%); }
+
+.brand { position: absolute; z-index: 3; top: 26px; left: var(--gut); font: 700 22px/1 var(--head); letter-spacing: -0.02em; text-decoration: none; }
+.copy { position: absolute; z-index: 2; left: var(--gut); top: clamp(92px, 15vh, 150px); max-width: min(46vw, 640px); pointer-events: none; }
+h1 { margin: 0; font: 700 clamp(54px, 7.6vw, 128px)/0.9 var(--head); letter-spacing: -0.04em; }
+.lede { margin: 26px 0 30px; max-width: 30ch; font: 400 clamp(17px, 1.4vw, 21px)/1.45 var(--body); }
+
+.control { position: absolute; z-index: 2; left: var(--gut); bottom: 30px; display: flex; align-items: center; gap: 14px;
+  font: 400 12px/1.4 var(--mono); letter-spacing: .02em; color: var(--ink); }
+.control .end { opacity: .78; }
+.control .cap { margin-left: 18px; opacity: .78; min-width: 34ch; }
+.focus-range { -webkit-appearance: none; appearance: none; width: 168px; height: 24px; margin: 0; background: transparent; cursor: pointer; touch-action: none; }
+.focus-range::-webkit-slider-runnable-track { height: 2px; background: rgba(51,41,31,.42); border-radius: 2px; }
+.focus-range::-moz-range-track { height: 2px; background: rgba(51,41,31,.42); }
+.focus-range::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px var(--cream); }
+.focus-range::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px var(--cream); }
+.hero .fig { position: absolute; z-index: 2; right: var(--gut); bottom: 34px; margin: 0; opacity: .72; text-align: right; }
+
+/* ---------- Section 2: the real browser in a clay window (coral paper) ---------- */
+.real { --lip: var(--coral); background: var(--coral); padding: clamp(96px, 12vw, 160px) var(--gut) clamp(80px, 9vw, 130px); }
+.real .sub { margin: 18px auto 0; font: 400 clamp(17px, 1.3vw, 20px)/1.5 var(--body); }
+.real .sub span { display: block; max-width: 46ch; }
+.clay-window { position: relative; max-width: var(--wrap); margin: clamp(56px, 6vw, 84px) auto 0; }
+.clay-window .hood { position: relative; z-index: 2; height: 44px; margin: 0 -26px -18px; border-radius: 26px 26px 18px 18px; background-color: var(--magenta);
+  box-shadow: inset 0 4px 3px rgba(255,255,255,.35), inset 0 -8px 10px rgba(90,20,50,.28), 0 18px 20px -14px rgba(90,30,20,.55); }
+.clay-window .frame { position: relative; padding: clamp(10px, 1.7vw, 22px); border-radius: 30px; background-color: var(--cream);
+  box-shadow: inset 0 4px 3px rgba(255,255,255,.9), inset 0 -10px 14px rgba(140,100,60,.22), inset 6px 0 10px rgba(140,100,60,.08),
+    0 34px 44px -22px rgba(90,30,20,.55), 0 10px 14px -6px rgba(90,30,20,.3); }
+.clay-window .glass { position: relative; border-radius: 16px; overflow: hidden; background: #f4ece0; }
+.clay-window .glass::after { content: ''; position: absolute; inset: 0; border-radius: 16px; pointer-events: none;
+  box-shadow: inset 0 6px 10px rgba(80,55,30,.28), inset 0 0 0 1px rgba(80,55,30,.18); }
+.clay-window iframe { display: block; width: 100%; height: 760px; border: 0; }
+.clay-window .sill { position: relative; z-index: 2; height: 30px; margin: -10px -40px 0; border-radius: 12px 12px 22px 22px; background-color: var(--teal);
+  box-shadow: inset 0 4px 3px rgba(255,255,255,.3), inset 0 -8px 10px rgba(10,80,70,.25), 0 20px 22px -14px rgba(90,30,20,.6); }
+.sill i { position: absolute; bottom: 24px; border-radius: 50%; box-shadow: inset -4px -6px 8px rgba(0,0,0,.18), inset 3px 4px 4px rgba(255,255,255,.35), 0 4px 4px -2px rgba(0,0,0,.25); }
+.sill i:nth-child(1) { left: 7%; width: 34px; height: 30px; background: var(--sun); }
+.sill i:nth-child(2) { left: calc(7% + 26px); width: 24px; height: 22px; background: var(--violet); }
+.sill i:nth-child(3) { right: 9%; width: 30px; height: 27px; background: var(--magenta); }
+.clay-tex { background-image: var(--clay-tex, none); background-size: 256px 256px; background-blend-mode: soft-light; }
+.invite { display: flex; align-items: center; gap: 12px; max-width: var(--wrap); margin: 34px auto 0; }
+.invite .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ink); flex: none; }
+.invite.nudge .dot { animation: nudge 900ms cubic-bezier(.3,1.6,.4,1) 1; }
+.invite.nudge span { animation: nudge-x 900ms cubic-bezier(.3,1.6,.4,1) 1; }
+@keyframes nudge { 0%,100% { transform: scale(1); } 40% { transform: scale(1.8); } }
+@keyframes nudge-x { 0%,100% { transform: translateX(0); } 40% { transform: translateX(8px); } }
+.fig b { font-weight: 500; }
+
+/* ---------- Four rows (teal paper, afternoon) ---------- */
+.rows { --lip: var(--teal); background: var(--teal); padding: clamp(90px, 11vw, 150px) var(--gut) clamp(60px, 7vw, 100px); }
+.row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(28px, 4vw, 72px); align-items: center; max-width: 1280px; margin: 0 auto; padding: clamp(44px, 5vw, 72px) 0; }
+.row:nth-child(even) { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); }
+.row:nth-child(even) .text { order: 2; }
+.row .text p { margin: 16px 0 0; max-width: 34ch; font-size: clamp(16px, 1.25vw, 19px); line-height: 1.5; }
+.scene { position: relative; margin: 0; padding: 14px; border-radius: 28px; background-color: var(--cream);
+  box-shadow: inset 0 4px 3px rgba(255,255,255,.9), inset 0 -10px 14px rgba(140,100,60,.2), 0 34px 44px -22px rgba(10,70,60,.5), 0 10px 14px -6px rgba(10,70,60,.25); }
+.pic { position: relative; aspect-ratio: 3 / 2; border-radius: 18px; overflow: hidden; background: var(--sweep, var(--sun)); isolation: isolate; }
+.pic > svg, .pic > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pic > img.gl { opacity: 0; transition: opacity 700ms ease; }
+.pic > img.gl.on { opacity: 1; }
+.pic::after { content: ''; position: absolute; inset: 0; border-radius: 18px; pointer-events: none; box-shadow: inset 0 5px 10px rgba(60,40,20,.25), inset 0 0 0 1px rgba(60,40,20,.12); }
+.crop { position: absolute; right: 5%; bottom: 7%; width: var(--cw, 58%); aspect-ratio: var(--ar, 3 / 1); overflow: hidden; border-radius: 10px; background: #f4ece0;
+  border: 3px solid var(--cream); box-shadow: 0 22px 34px -16px rgba(20,10,0,.6), 0 6px 10px -6px rgba(20,10,0,.35); transform: rotate(var(--tilt, -1.4deg)); z-index: 2; }
+.row:nth-child(even) .crop { --tilt: 1.2deg; }
+.crop iframe { position: absolute; left: 0; top: 0; width: 1232px; height: 820px; border: 0; transform-origin: 0 0; pointer-events: none; }
+.scene figcaption { margin: 12px 4px 0; opacity: .78; }
+
+/* ---------- Hidden delight (violet paper, early evening) ---------- */
+.delight { --lip: var(--violet); background: var(--violet); color: var(--cream); padding: clamp(90px, 11vw, 150px) var(--gut); }
+.delight .card { max-width: var(--wrap); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 4vw, 72px); align-items: start; }
+.delight .card p { margin: 14px 0 22px; max-width: 34ch; }
+.delight button { font: 500 12.5px/1.4 var(--mono); letter-spacing: .02em; color: var(--cream); background: transparent; border: 1px solid rgba(255,247,236,.7); border-radius: 999px; padding: 10px 16px; cursor: pointer; }
+.delight button:hover { background: rgba(255,247,236,.12); }
+.slab-wrap { position: relative; display: none; }
+.delight.open .slab-wrap { display: block; }
+.slab-skin { position: relative; border-radius: 26px; overflow: hidden; box-shadow: 0 30px 40px -20px rgba(20,10,40,.7), 0 8px 12px -8px rgba(20,10,40,.5); }
+.slab { display: block; width: 100%; aspect-ratio: 16 / 9; background-color: var(--coral); cursor: pointer; touch-action: manipulation; }
+.slab-skin::after { content: ''; position: absolute; inset: 0; border-radius: 26px; pointer-events: none; background-image: var(--clay-tex, none); background-size: 256px 256px; background-blend-mode: soft-light;
+  box-shadow: inset 0 8px 6px rgba(255,255,255,.32), inset 0 -16px 20px rgba(110,30,10,.34), inset 10px 0 14px rgba(110,30,10,.12), inset -10px 0 14px rgba(255,255,255,.1); }
+.slab-skin::after { mix-blend-mode: soft-light; }
+.slab-wrap .tools { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 12px; }
+.slab-wrap .tools span { opacity: .8; }
+
+/* ---------- Questions (dusk paper) ---------- */
+.faq { --lip: var(--dusk); background: var(--dusk); color: var(--cream); padding: clamp(96px, 12vw, 160px) var(--gut); }
+.faq .grid { max-width: var(--wrap); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 4vw, 72px); align-items: start; }
+.faq h2 { position: sticky; top: 40px; align-self: start; }
+.faq h2 small { display: block; margin-top: 18px; font: 400 12.5px/1.6 var(--mono); letter-spacing: .02em; opacity: .75; }
+.faq dl { margin: 0; }
+.faq dt { font: 600 clamp(20px, 1.7vw, 26px)/1.25 var(--body); letter-spacing: -0.01em; padding-top: 34px; border-top: 1px solid rgba(255,247,236,.28); }
+.faq dt:first-child { padding-top: 0; border-top: 0; }
+.faq dd { margin: 10px 0 34px; max-width: 52ch; font-size: clamp(16px, 1.25vw, 19px); line-height: 1.55; opacity: .92; }
+
+/* ---------- Closing (night) ---------- */
+.close { --lip: var(--night); background: var(--night); color: var(--cream); padding: clamp(96px, 12vw, 160px) var(--gut) clamp(90px, 10vw, 140px); overflow: hidden; }
+.close .pic { aspect-ratio: auto; position: absolute; inset: 0; border-radius: 0; opacity: .92; }
+.close .pic::after { display: none; }
+.close .pic > svg, .close .pic > img { object-position: 50% 60%; }
+.close .shade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(43,33,64,.62), rgba(43,33,64,.1) 40%, rgba(43,33,64,.55)); pointer-events: none; }
+.close .wrap { position: relative; z-index: 1; min-height: 62vh; display: flex; flex-direction: column; justify-content: flex-end; }
+.close h2 { max-width: 16ch; margin: 10px 0 34px; text-shadow: 0 2px 24px rgba(43,33,64,.6); }
+.close .ctas { margin-bottom: 8px; }
+
+/* ---------- Footer ---------- */
+footer { background: var(--ink); color: var(--cream); padding: 56px var(--gut) 34px; }
+footer .cols { max-width: var(--wrap); margin: 0 auto; display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 28px; }
+footer h4 { margin: 0 0 12px; font: 500 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 15px; }
+footer a { text-decoration: none; opacity: .9; }
+footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
+footer .legal { max-width: var(--wrap); margin: 44px auto 0; padding-top: 22px; border-top: 1px solid rgba(255,247,236,.18); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; opacity: .7; }
+footer .brand-foot { font: 700 22px/1 var(--head); letter-spacing: -0.02em; }
+footer .brand-foot + p { margin: 12px 0 0; max-width: 30ch; font-size: 14.5px; opacity: .75; }
+
+@media (max-width: 860px) {
+  .row, .delight .card, .faq .grid { grid-template-columns: minmax(0, 1fr); }
+  .row:nth-child(even) .text { order: 0; }
+  .faq h2 { position: static; }
+  footer .cols { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  .copy { max-width: none; right: 20px; top: 76px; }
+  h1 { font-size: clamp(50px, 14vw, 76px); }
+  .lede { margin: 16px 0 20px; font-size: 16.5px; max-width: 28ch; }
+  .cta { padding: 13px 20px 13px 17px; font-size: 15px; }
+  .control { left: 16px; right: 16px; bottom: 22px; flex-wrap: wrap; gap: 6px 12px; justify-content: center; }
+  .control .cap { margin: 0; width: 100%; min-width: 0; text-align: center; order: -1; }
+  .focus-range { flex: 1; max-width: 220px; }
+  .hero .fig { display: none; }
+  .clay-window .hood { margin: 0 -8px -14px; height: 34px; }
+  .clay-window .sill { margin: -8px -12px 0; }
+  .clay-window .frame { border-radius: 22px; }
+  .scene { padding: 10px; border-radius: 20px; }
+  .pic { border-radius: 12px; }
+  .lip { height: 36px; top: -18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #gl, #still, .photo, .pic > img.gl { transition: none; }
+  .cta { transition: none; }
+  .invite.nudge .dot, .invite.nudge span { animation: none; }
+}
+</style>
+<noscript><style>html[data-mode="boot"] #still { opacity: 1; } .control { display: none; }</style></noscript>
+</head>
+<body>
+
+<!-- Shared clay drawing: the island, drawn once, used by the hero still and by every section still when WebGL is off. -->
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="sv-sweep" cx="62%" cy="72%" r="75%"><stop offset="0" stop-color="#FFD873"/><stop offset=".6" stop-color="#FFC945"/><stop offset="1" stop-color="#D99A26"/></radialGradient>
+    <radialGradient id="sv-sweep-coral" cx="55%" cy="60%" r="75%"><stop offset="0" stop-color="#FF8A6E"/><stop offset=".6" stop-color="#FF6B4A"/><stop offset="1" stop-color="#C94A2F"/></radialGradient>
+    <radialGradient id="sv-sweep-teal" cx="55%" cy="60%" r="75%"><stop offset="0" stop-color="#6ADDC6"/><stop offset=".6" stop-color="#3ECFB2"/><stop offset="1" stop-color="#239C85"/></radialGradient>
+    <radialGradient id="sv-sweep-violet" cx="55%" cy="60%" r="75%"><stop offset="0" stop-color="#A585F8"/><stop offset=".6" stop-color="#8B5CF6"/><stop offset="1" stop-color="#5E3BB8"/></radialGradient>
+    <radialGradient id="sv-sweep-dusk" cx="50%" cy="55%" r="75%"><stop offset="0" stop-color="#7A5BC7"/><stop offset=".6" stop-color="#5A3FA6"/><stop offset="1" stop-color="#2B2140"/></radialGradient>
+    <radialGradient id="sv-sh"><stop offset="0" stop-color="#33291F" stop-opacity=".45"/><stop offset="1" stop-color="#33291F" stop-opacity="0"/></radialGradient>
+    <radialGradient id="sv-dome" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EADCC6"/></radialGradient>
+    <radialGradient id="sv-vig" cx="50%" cy="50%" r="75%"><stop offset=".55" stop-color="#33291F" stop-opacity="0"/><stop offset="1" stop-color="#33291F" stop-opacity=".28"/></radialGradient>
+    <g id="clay-island">
+      <ellipse cx="1060" cy="748" rx="560" ry="130" fill="url(#sv-sh)"/>
+      <ellipse cx="1060" cy="720" rx="440" ry="90" fill="url(#sv-sh)"/>
+      <path d="M640,640 A420,108 0 0 0 1480,640 L1480,694 A420,108 0 0 1 640,694 Z" fill="#8B5CF6"/>
+      <path d="M646,606 A414,104 0 0 0 1474,606 L1474,646 A414,104 0 0 1 646,646 Z" fill="#FFF7EC"/>
+      <path d="M652,578 A408,100 0 0 0 1468,578 L1468,610 A408,100 0 0 1 652,610 Z" fill="#FF6B4A"/>
+      <ellipse cx="1060" cy="578" rx="408" ry="100" fill="#3ECFB2"/>
+      <ellipse cx="1060" cy="570" rx="380" ry="84" fill="#5FDCC2" opacity=".55"/>
+      <ellipse cx="900" cy="590" rx="150" ry="28" fill="url(#sv-sh)"/>
+      <rect x="815" y="452" width="180" height="140" rx="16" fill="#FF6B4A"/>
+      <path d="M790,462 L905,372 L1020,462 Z" fill="#E4599B" stroke="#E4599B" stroke-width="18" stroke-linejoin="round"/>
+      <rect x="945" y="370" width="30" height="60" rx="8" fill="#FFF7EC"/>
+      <rect x="838" y="510" width="44" height="82" rx="10" fill="#8B5CF6"/>
+      <rect x="910" y="492" width="56" height="48" rx="10" fill="#FFF7EC"/><rect x="919" y="500" width="38" height="32" rx="6" fill="#3ECFB2"/>
+      <ellipse cx="1190" cy="548" rx="140" ry="26" fill="url(#sv-sh)"/>
+      <rect x="1085" y="470" width="200" height="74" rx="14" fill="#8B5CF6"/>
+      <path d="M1088,474 A97,100 0 0 1 1282,474 Z" fill="url(#sv-dome)"/>
+      <rect x="1084" y="466" width="202" height="16" rx="8" fill="#FFF7EC"/>
+      <rect x="1166" y="496" width="38" height="48" rx="10" fill="#3ECFB2"/>
+      <ellipse cx="1335" cy="628" rx="90" ry="20" fill="url(#sv-sh)"/>
+      <rect x="1280" y="490" width="112" height="138" rx="14" fill="#8B5CF6"/>
+      <rect x="1296" y="516" width="80" height="88" rx="12" fill="#33291F"/>
+      <rect x="1298" y="516" width="22" height="88" rx="11" fill="#FFF7EC"/><rect x="1352" y="516" width="22" height="88" rx="11" fill="#FFF7EC"/>
+      <path d="M1274,494 a62,24 0 0 1 124,0 Z" fill="#E4599B"/>
+      <circle cx="1080" cy="640" r="30" fill="#E4599B"/><rect x="1076" y="640" width="8" height="34" rx="4" fill="#FFF7EC"/>
+      <circle cx="742" cy="600" r="24" fill="#FFC945"/>
+    </g>
+    <path id="clay-tab" d="M-170,0 Q-140,0 -140,-30 L-140,-140 Q-140,-170 -110,-170 L110,-170 Q140,-170 140,-140 L140,-30 Q140,0 170,0 Z"/>
+  </defs>
+</svg>
+
+<header class="hero" id="hero">
+  <div class="stage" id="stage">
+    <canvas id="gl" role="img" aria-label="A macro photograph of a plasticine diorama: a clay island with a coral house, a violet booth and a domed lab, with loose clay tabs scattered in the foreground."></canvas>
+
+    <div class="photo" aria-hidden="true">
+      <img class="p-base" alt=""><img class="p-far" alt=""><img class="p-near" alt="">
+    </div>
+
+    <svg id="still" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A plasticine diorama: a clay island with a coral house, a violet booth and a domed lab, loose clay tabs in the foreground.">
+      <rect width="1600" height="1000" fill="url(#sv-sweep)"/>
+      <g class="far"><use href="#clay-island"/></g>
+      <g class="near">
+        <use href="#clay-tab" transform="translate(250 930) rotate(-8) scale(1 .5)" fill="#E4599B"/>
+        <use href="#clay-tab" transform="translate(610 985) rotate(5) scale(1 .5)" fill="#3ECFB2"/>
+        <use href="#clay-tab" transform="translate(1020 960) rotate(-4) scale(1 .5)" fill="#FFF7EC"/>
+        <use href="#clay-tab" transform="translate(1400 940) rotate(9) scale(1 .5)" fill="#FF6B4A"/>
+      </g>
+      <rect width="1600" height="1000" fill="url(#sv-vig)"/>
+    </svg>
+  </div>
+
+  <a class="brand" href="#">Dunton</a>
+  <div class="copy">
+    <h1>Make your work stick.</h1>
+    <p class="lede">Dunton is a browser for projects that last weeks. Tabs come and go; your Projects stay.</p>
+    <div class="ctas">
+      <a class="cta" href="#close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add to Chrome</a>
+      <a class="cta2" href="#close">Mac browser: join the waitlist</a>
+    </div>
+  </div>
+
+  <div class="control">
+    <span class="end" aria-hidden="true">loose tabs</span>
+    <input class="focus-range" id="focus" type="range" min="0" max="1" step="0.01" value="1" aria-label="Focus, from loose tabs to Projects" aria-valuetext="Projects in focus">
+    <span class="end" aria-hidden="true">Projects</span>
+    <span class="cap" id="cap">Drag across the picture to pull focus.</span>
+  </div>
+  <p class="fig mono"><b>Fig. 1</b> — Morning. Sunflower paper, softbox on.</p>
+</header>
+
+<section class="real" id="real">
+  <div class="lip" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="kicker">Fig. 2 — Late morning. The paper swaps to coral.</p>
+    <h2>Away a week? It’s all still here.</h2>
+    <p class="sub"><span>Every Project keeps its tabs, notes and receipts right where you left them. This is the real browser, set in a clay window.</span></p>
+  </div>
+  <div class="clay-window">
+    <div class="hood clay-tex"></div>
+    <div class="frame clay-tex">
+      <div class="glass"><iframe class="rb" id="rb" title="The Dunton browser, showing the House Project" src="../../19-identity-prototypes/real-browser.html?theme=light" loading="lazy"></iframe></div>
+    </div>
+    <div class="sill clay-tex"><i></i><i></i><i></i></div>
+  </div>
+  <p class="invite mono" id="invite"><i class="dot" aria-hidden="true"></i><span>Click inside. It is the real browser, not a picture: come back after 23 days, accept a suggestion, end the session.</span></p>
+</section>
+
+<section class="rows" id="rows">
+  <div class="lip" aria-hidden="true"></div>
+
+  <article class="row">
+    <div class="text">
+      <p class="kicker">No. 01</p>
+      <h3>Projects, not tabs.</h3>
+      <p>Tabs come and go. A Project keeps its pages, notes and open questions for weeks.</p>
+    </div>
+    <figure class="scene">
+      <div class="pic" style="--sweep: var(--coral)">
+        <svg viewBox="520 330 960 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="0" y="0" width="1600" height="1000" fill="url(#sv-sweep-coral)"/><use href="#clay-island"/></svg>
+        <img class="gl" data-still="e" alt="The clay island seen from above on coral paper: the house, the booth and the lab in a ring." aria-hidden="true">
+        <div class="crop" style="--cw: 27%; --ar: 248 / 330" data-x="33" data-y="136" data-w="248" data-h="330"><iframe class="rb" src="../../19-identity-prototypes/real-browser.html?theme=light" title="Crop of the Dunton browser: the Projects list and the Kept list" tabindex="-1" loading="lazy"></iframe></div>
+      </div>
+      <figcaption class="mono"><b>Fig. 3</b> — Noon, from above. The Projects list and the Kept list, in the real browser.</figcaption>
+    </figure>
+  </article>
+
+  <article class="row">
+    <div class="text">
+      <p class="kicker">No. 02</p>
+      <h3>Come back to it.</h3>
+      <p>Away three weeks? Dunton shows what changed and what is next.</p>
+    </div>
+    <figure class="scene">
+      <div class="pic" style="--sweep: var(--teal)">
+        <svg viewBox="600 390 880 587" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="0" y="0" width="1600" height="1000" fill="url(#sv-sweep-teal)"/><use href="#clay-island"/></svg>
+        <img class="gl" data-still="f" alt="The clay island seen low from the booth side, on teal paper." aria-hidden="true">
+        <div class="crop" style="--cw: 60%; --ar: 348 / 116" data-x="840" data-y="177" data-w="348" data-h="116"><iframe class="rb" src="../../19-identity-prototypes/real-browser.html?theme=light" title="Crop of the Dunton browser: the return summary" tabindex="-1" loading="lazy"></iframe></div>
+      </div>
+      <figcaption class="mono"><b>Fig. 4</b> — Afternoon, low, from the booth. The return summary after 23 days away.</figcaption>
+    </figure>
+  </article>
+
+  <article class="row">
+    <div class="text">
+      <p class="kicker">No. 03</p>
+      <h3>Steward suggests. You decide.</h3>
+      <p>Steward tidies and proposes. Nothing is written until you accept.</p>
+    </div>
+    <figure class="scene">
+      <div class="pic" style="--sweep: var(--teal)">
+        <svg viewBox="960 380 540 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="0" y="0" width="1600" height="1000" fill="url(#sv-sweep-teal)"/><use href="#clay-island"/></svg>
+        <img class="gl" data-still="g" alt="The domed clay lab, close, on teal paper." aria-hidden="true">
+        <div class="crop" style="--cw: 60%; --ar: 348 / 236" data-x="840" data-y="278" data-w="348" data-h="236"><iframe class="rb" src="../../19-identity-prototypes/real-browser.html?theme=light" title="Crop of the Dunton browser: Steward suggestions with accept and dismiss" tabindex="-1" loading="lazy"></iframe></div>
+      </div>
+      <figcaption class="mono"><b>Fig. 5</b> — The lab, close. Two suggestions waiting, with accept and dismiss.</figcaption>
+    </figure>
+  </article>
+
+  <article class="row">
+    <div class="text">
+      <p class="kicker">No. 04</p>
+      <h3>Receipts. Your files.</h3>
+      <p>Every save leaves a receipt. A Project is a folder of plain files on your disk.</p>
+    </div>
+    <figure class="scene">
+      <div class="pic" style="--sweep: var(--violet)">
+        <svg viewBox="700 330 540 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="0" y="0" width="1600" height="1000" fill="url(#sv-sweep-violet)"/><use href="#clay-island"/></svg>
+        <img class="gl" data-still="h" alt="The coral clay house from behind, chimney smoking, on violet paper." aria-hidden="true">
+        <div class="crop" style="--cw: 60%; --ar: 348 / 140" data-x="840" data-y="580" data-w="348" data-h="140"><iframe class="rb" src="../../19-identity-prototypes/real-browser.html?theme=light" title="Crop of the Dunton browser: a receipt" tabindex="-1" loading="lazy"></iframe></div>
+      </div>
+      <figcaption class="mono"><b>Fig. 6</b> — Early evening, behind the house. Receipt 0142: twelve sources saved.</figcaption>
+    </figure>
+  </article>
+</section>
+
+<section class="delight on-dark" id="delight">
+  <div class="lip" aria-hidden="true"></div>
+  <div class="card">
+    <div>
+      <p class="kicker">Spare clay</p>
+      <h3>A lump left over from the shoot.</h3>
+      <p>Press it. It takes a thumbprint and keeps it, which is all a Project does, really. Nothing is scored. Nothing is saved.</p>
+      <button type="button" id="delight-open" aria-expanded="false" aria-controls="slab-wrap">Press the clay</button>
+    </div>
+    <div class="slab-wrap" id="slab-wrap">
+      <div class="slab-skin"><canvas class="slab" id="slab" width="1120" height="630" role="img" aria-label="A slab of coral clay. Click or tap to press a thumbprint into it."></canvas></div>
+      <div class="tools mono"><span id="slab-note">Press anywhere.</span><button type="button" id="slab-smooth">Smooth it over</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="faq on-dark" id="questions">
+  <div class="lip" aria-hidden="true"></div>
+  <div class="grid">
+    <h2>Questions.<small>Fig. 7 — Dusk. Violet paper, the softbox dimmed.</small></h2>
+    <dl>
+      <dt>Which browser is this for?</dt>
+      <dd>Dunton for Chrome comes first, as an extension. Dunton Browser for Mac comes later, on the same Projects.</dd>
+      <dt>Where does my work live?</dt>
+      <dd>A Project is a folder of plain files you own. It works offline. The cloud is optional and asked for each time.</dd>
+      <dt>What does Dunton read?</dt>
+      <dd>Only what you capture. Capture is explicit. Dunton never reads your history, cookies, passwords or form values.</dd>
+      <dt>Can Steward change things on its own?</dt>
+      <dd>No. Steward never writes without your yes. Every write gets a receipt.</dd>
+      <dt>Do I lose my tabs?</dt>
+      <dd>No. Tabs still work as tabs. A Project just keeps what matters.</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="close on-dark" id="close">
+  <div class="lip" aria-hidden="true"></div>
+  <div class="pic" style="--sweep: var(--dusk)" aria-hidden="true">
+    <svg viewBox="300 250 1300 867" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="1600" height="1000" fill="url(#sv-sweep-dusk)"/><use href="#clay-island"/></svg>
+    <img class="gl" data-still="i" alt="">
+  </div>
+  <div class="shade" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="kicker">Fig. 8 — Night. The softbox is off. The island is still there.</p>
+    <h2>Tabs come and go. Your Projects stay.</h2>
+    <div class="ctas">
+      <a class="cta" href="#close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add to Chrome</a>
+      <a class="cta2" href="#close">Mac browser: join the waitlist</a>
+    </div>
+  </div>
+</section>
+
+<footer class="on-dark">
+  <div class="cols">
+    <div>
+      <div class="brand-foot">Dunton</div>
+      <p>A browser for projects that last weeks. Your Projects are plain files on your disk.</p>
+    </div>
+    <div><h4>Product</h4><ul><li><a href="#close">Add to Chrome</a></li><li><a href="#close">Mac browser waitlist</a></li><li><a href="#questions">Questions</a></li></ul></div>
+    <div><h4>Trust</h4><ul><li><a href="#">Privacy</a></li><li><a href="#">Receipts</a></li><li><a href="#">Works offline</a></li></ul></div>
+    <div><h4>Company</h4><ul><li><a href="#">About</a></li><li><a href="#">Contact</a></li><li><a href="#">Press</a></li></ul></div>
+  </div>
+  <div class="legal mono"><span>© 2026 Dunton. All rights reserved.</span><span>Terms · Privacy · No tracking on this page.</span></div>
+</footer>
+
+<script>
+/* ---------- Shared: clay fingerprint texture (bump map for WebGL, soft-light overlay for CSS clay) ---------- */
+window.__makeClayCanvas = function (size, seed) {
+  size = size || 512; var s = seed || 7;
+  function rnd() { s = (s * 16807) % 2147483647; return s / 2147483647; }
+  var c = document.createElement('canvas'); c.width = c.height = size; var g = c.getContext('2d');
+  g.fillStyle = '#808080'; g.fillRect(0, 0, size, size);
+  for (var i = 0; i < 70; i++) {
+    var x = rnd() * size, y = rnd() * size, r = size * (0.04 + rnd() * 0.12), v = rnd() < 0.5 ? 255 : 0;
+    var gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(' + v + ',' + v + ',' + v + ',0.10)'); gr.addColorStop(1, 'rgba(' + v + ',' + v + ',' + v + ',0)');
+    g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  g.lineWidth = size / 400;
+  for (var k = 0; k < 7; k++) {
+    var cx = rnd() * size, cy = rnd() * size, rings = 12 + (rnd() * 10 | 0);
+    g.save(); g.translate(cx, cy); g.rotate(rnd() * Math.PI); g.scale(1, 0.62 + rnd() * 0.25);
+    for (var q = 0; q < rings; q++) {
+      var rad = size * 0.008 + q * size * 0.0062, a0 = rnd() * 1.4, span = Math.PI * (1.0 + rnd() * 0.9), w = q % 2 ? 255 : 0;
+      g.strokeStyle = 'rgba(' + w + ',' + w + ',' + w + ',' + (0.2 * (1 - q / rings) + 0.05) + ')';
+      g.beginPath(); g.arc(0, 0, rad, a0, a0 + span); g.stroke();
+    }
+    g.restore();
+  }
+  var im = g.getImageData(0, 0, size, size), d = im.data;
+  for (var p = 0; p < d.length; p += 4) { var n = (rnd() - 0.5) * 9; d[p] += n; d[p + 1] += n; d[p + 2] += n; }
+  g.putImageData(im, 0, 0);
+  return c;
+};
+document.documentElement.style.setProperty('--clay-tex', 'url(' + window.__makeClayCanvas(256, 11).toDataURL() + ')');
+
+/* ---------- The one control: focus, 0 (loose tabs sharp) → 1 (Projects sharp). The page rests at 1. ---------- */
+(function () {
+  var root = document.documentElement, range = document.getElementById('focus'), stage = document.getElementById('stage'), cap = document.getElementById('cap');
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var readyResolve; var ready = new Promise(function (r) { readyResolve = r; });
+  var introRaf = 0, introOn = false;
+  var H = window.__hero = {
+    f: 1, reduced: reduced, frozen: false, ready: ready, mode: 'boot', stills: null,
+    set: function (v) { cancelIntro(); setF(v); if (H._draw) H._draw(); },
+    settle: function () { cancelIntro(); H.frozen = true; if (H._draw) H._draw(); },
+    _markReady: function (mode) { if (H.mode !== 'boot' && H.mode !== 'svg') return; H.mode = mode; root.dataset.mode = mode; readyResolve(mode); startIntro(); }
+  };
+  function setF(v) {
+    v = Math.max(0, Math.min(1, +v)); H.f = v;
+    root.style.setProperty('--f', v.toFixed(3));
+    if (+range.value !== v) range.value = v;
+    var state = v < 0.34 ? 0 : v > 0.66 ? 2 : 1;
+    range.setAttribute('aria-valuetext', ['Loose tabs in focus', 'Between the tabs and the Projects', 'Projects in focus'][state]);
+    var text = ['Loose tabs: what a week of browsing leaves on the desk.', 'Drag across the picture to pull focus.', 'Drag across the picture to pull focus.'][state];
+    if (cap.textContent !== text) cap.textContent = text;
+  }
+  function cancelIntro() { introOn = false; cancelAnimationFrame(introRaf); }
+  function introDone() { if (H._introDone) H._introDone(); }
+  var introStarted = false;
+  function startIntro() {
+    if (introStarted || H.frozen) return; introStarted = true;
+    if (reduced) { setF(1); introDone(); return; }
+    /* One arrival: the picture is a touch soft, then pulls sharp on the Projects and rests. */
+    setF(0.62); introOn = true; var t0 = performance.now() + 500, dur = 2400;
+    (function step(now) {
+      if (!introOn) return;
+      var t = Math.max(0, Math.min(1, (now - t0) / dur));
+      setF(0.62 + 0.38 * (0.5 - 0.5 * Math.cos(Math.PI * t)));
+      if (t < 1) introRaf = requestAnimationFrame(step); else { introOn = false; introDone(); }
+    })(performance.now());
+  }
+  range.addEventListener('input', function () { cancelIntro(); setF(range.value); });
+  var drag = null;
+  stage.addEventListener('pointerdown', function (e) { if (e.button > 0) return; cancelIntro(); drag = { x: e.clientX, f: H.f, id: e.pointerId }; });
+  window.addEventListener('pointermove', function (e) { if (!drag || e.pointerId !== drag.id) return; setF(drag.f + (e.clientX - drag.x) / (stage.clientWidth * 0.5)); });
+  window.addEventListener('pointerup', function () { drag = null; });
+  window.addEventListener('pointercancel', function () { drag = null; });
+  setF(1);
+
+  /* Drop-in art: a still in ../art/ replaces the code illustration. */
+  function probe(src) {
+    return new Promise(function (res) {
+      var im = new Image(), t = setTimeout(function () { res(null); }, 2500);
+      im.onload = function () { clearTimeout(t); res(src); }; im.onerror = function () { clearTimeout(t); res(null); }; im.src = src;
+    });
+  }
+  var portrait = matchMedia('(max-aspect-ratio: 9/10)').matches;
+  window.__heroBoot = (async function () {
+    var src = portrait ? await probe('../art/clay-diorama-a-portrait.jpg') : null;
+    if (!src) src = await probe('../art/clay-diorama-a.jpg');
+    if (src) {
+      var imgs = document.querySelectorAll('.photo img');
+      imgs.forEach(function (im) { im.src = src; });
+      await imgs[0].decode().catch(function () {});
+      H._markReady('photo'); return 'photo';
+    }
+    return 'gl';
+  })();
+  H._fail = function () { if (H.mode === 'boot') { H._markReady('svg'); } };
+  setTimeout(function () { if (H.mode === 'boot') H._markReady('svg'); }, 20000);
+
+  /* The no-WebGL still reframes for portrait screens. */
+  var still = document.getElementById('still');
+  function frameStill() { still.setAttribute('viewBox', innerWidth / innerHeight < 0.9 ? '640 120 900 880' : '0 0 1600 1000'); }
+  frameStill(); addEventListener('resize', frameStill);
+
+  /* ---------- Section stills: drop-in art first, else the hero renderer's one-off snapshots, else the SVG clay. ---------- */
+  var stillImgs = document.querySelectorAll('img.gl[data-still]');
+  stillImgs.forEach(function (im) {
+    probe('../art/clay-diorama-' + im.dataset.still + '.jpg').then(function (src) { if (src) { im.dataset.art = '1'; im.src = src; im.classList.add('on'); } });
+  });
+  function applyStills(s) {
+    stillImgs.forEach(function (im) {
+      if (im.dataset.art || !s[im.dataset.still]) return;
+      im.onload = function () { im.classList.add('on'); }; im.src = s[im.dataset.still];
+    });
+  }
+  addEventListener('hero:stills', function (e) { applyStills(e.detail); });
+
+  /* ---------- Row crops: the same real browser, scaled and translated to the region that matters. ---------- */
+  var crops = document.querySelectorAll('.crop');
+  function fitCrops() {
+    crops.forEach(function (c) {
+      var s = c.clientWidth / +c.dataset.w, fr = c.firstElementChild;
+      fr.style.transform = 'scale(' + s.toFixed(4) + ') translate(' + -c.dataset.x + 'px, ' + -c.dataset.y + 'px)';
+    });
+  }
+  fitCrops(); addEventListener('resize', fitCrops);
+  if ('ResizeObserver' in window) { var ro = new ResizeObserver(fitCrops); crops.forEach(function (c) { ro.observe(c); }); }
+
+  /* ---------- Section 2 invite: one nudge, a second after it scrolls into view, unless someone already touched it. ---------- */
+  var invite = document.getElementById('invite'), touched = false, nudged = false;
+  var win = document.querySelector('.clay-window');
+  win.addEventListener('pointerdown', function () { touched = true; }, true);
+  addEventListener('blur', function () { touched = true; });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (en) {
+    if (!en[0].isIntersecting || nudged) return; nudged = true;
+    setTimeout(function () { if (!touched && !reduced) invite.classList.add('nudge'); }, 1000);
+  }, { threshold: 0.35 }).observe(win);
+
+  /* ---------- Hidden delight: a spare slab of clay that takes thumbprints. 2D canvas, drawn only on press. ---------- */
+  var delight = document.getElementById('delight'), openBtn = document.getElementById('delight-open'), slab = document.getElementById('slab'), note = document.getElementById('slab-note');
+  var g2 = slab.getContext('2d'), prints = 0, seed = 3;
+  function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function clearSlab() {
+    g2.clearRect(0, 0, slab.width, slab.height); prints = 0; note.textContent = 'Press anywhere.';
+    var im = g2.createImageData(slab.width, slab.height), d = im.data;
+    for (var i = 0; i < d.length; i += 4) { var n = (rnd() - 0.5) * 14; d[i] = 255 + n; d[i + 1] = 107 + n; d[i + 2] = 74 + n; d[i + 3] = 255; }
+    g2.putImageData(im, 0, 0);
+  }
+  function press(x, y) {
+    var r = 78 + rnd() * 26, rot = rnd() * Math.PI, sy = 0.76 + rnd() * 0.2;
+    g2.save(); g2.translate(x, y); g2.rotate(rot); g2.scale(1, sy);
+    var dent = g2.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.3);
+    dent.addColorStop(0, 'rgba(90,25,10,.46)'); dent.addColorStop(0.7, 'rgba(90,25,10,.16)'); dent.addColorStop(1, 'rgba(90,25,10,0)');
+    g2.fillStyle = dent; g2.beginPath(); g2.ellipse(0, 0, r * 1.3, r * 1.3, 0, 0, Math.PI * 2); g2.fill();
+    var lip = g2.createRadialGradient(r * 0.35, r * 0.4, r * 0.8, r * 0.35, r * 0.4, r * 1.4);
+    lip.addColorStop(0, 'rgba(255,230,210,0)'); lip.addColorStop(0.72, 'rgba(255,230,210,.4)'); lip.addColorStop(1, 'rgba(255,230,210,0)');
+    g2.fillStyle = lip; g2.beginPath(); g2.ellipse(0, 0, r * 1.45, r * 1.45, 0, 0, Math.PI * 2); g2.fill();
+    g2.lineWidth = 3;
+    for (var q = 0; q < 13; q++) {
+      var rad = 8 + q * (r / 14), a0 = rnd() * 1.2, span = Math.PI * (1.1 + rnd() * 0.7);
+      g2.strokeStyle = 'rgba(70,15,5,' + (0.34 * (1 - q / 13) + 0.08) + ')';
+      g2.beginPath(); g2.arc(0, 0, rad, a0, a0 + span); g2.stroke();
+    }
+    g2.restore();
+    prints++; note.textContent = prints === 1 ? 'One print. It stays.' : prints + ' prints. They stay.';
+  }
+  openBtn.addEventListener('click', function () {
+    var open = delight.classList.toggle('open'); openBtn.setAttribute('aria-expanded', String(open));
+    openBtn.textContent = open ? 'Put the clay away' : 'Press the clay';
+    if (open && !prints) clearSlab();
+  });
+  slab.addEventListener('pointerdown', function (e) {
+    var b = slab.getBoundingClientRect(); press((e.clientX - b.left) / b.width * slab.width, (e.clientY - b.top) / b.height * slab.height);
+  });
+  document.getElementById('slab-smooth').addEventListener('click', clearSlab);
+})();
+</script>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
+</script>
+<script type="module">
+const H = window.__hero;
+main().catch(() => H._fail());
+
+async function main() {
+  if ((await window.__heroBoot) !== 'gl') return;
+  const THREE = await import('three');
+  const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+  const { RoundedBoxGeometry } = await import('three/addons/geometries/RoundedBoxGeometry.js');
+
+  const canvas = document.getElementById('gl');
+  const probeCtx = document.createElement('canvas').getContext('webgl2');
+  if (!probeCtx) { H._fail(); return; }
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.VSMShadowMap;
+
+  const C = { magenta: 0xE4599B, teal: 0x3ECFB2, sun: 0xFFC945, coral: 0xFF6B4A, violet: 0x8B5CF6, dusk: 0x5A3FA6, cream: 0xFFF7EC, ink: 0x33291F };
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.45;
+
+  // ---------- Textures ----------
+  const fpTex = new THREE.CanvasTexture(window.__makeClayCanvas(512, 7));
+  fpTex.wrapS = fpTex.wrapT = THREE.RepeatWrapping; fpTex.repeat.set(1.2, 1.2);
+  // Hand-mixed clay: a mottle map multiplies every clay colour, so no surface is one flat tone.
+  const mottle = document.createElement('canvas'); mottle.width = mottle.height = 256;
+  { const g = mottle.getContext('2d'); let s = 5; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    g.fillStyle = '#f3efea'; g.fillRect(0, 0, 256, 256);
+    const tints = ['rgba(255,255,255,.55)', 'rgba(225,205,185,.5)', 'rgba(222,220,240,.35)', 'rgba(255,240,215,.45)', 'rgba(205,190,180,.4)'];
+    for (let i = 0; i < 90; i++) {
+      const x = rnd() * 256, y = rnd() * 256, r = 10 + rnd() * 48, gr = g.createRadialGradient(x, y, 0, x, y, r);
+      const t = tints[i % tints.length]; gr.addColorStop(0, t); gr.addColorStop(1, t.replace(/[\d.]+\)$/, '0)'));
+      g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+    for (let i = 0; i < 2600; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,.09)' : 'rgba(120,90,70,.07)'; g.fillRect(rnd() * 256, rnd() * 256, 1.5, 1.5); } }
+  const mottleTex = new THREE.CanvasTexture(mottle); mottleTex.wrapS = mottleTex.wrapT = THREE.RepeatWrapping; mottleTex.colorSpace = THREE.SRGBColorSpace;
+  const paper = document.createElement('canvas'); paper.width = paper.height = 256;
+  { const g = paper.getContext('2d'), im = g.createImageData(256, 256); for (let i = 0; i < im.data.length; i += 4) { const v = 128 + (Math.random() - .5) * 40; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); }
+  const paperTex = new THREE.CanvasTexture(paper); paperTex.wrapS = paperTex.wrapT = THREE.RepeatWrapping; paperTex.repeat.set(30, 30);
+  // Light falloff on the paper: brightest where the island sits, darker towards the edges of the sweep.
+  const pool = document.createElement('canvas'); pool.width = 1024; pool.height = 1024;
+  // UV v runs front (0) to wall top (1), and three.js reads v=0 at the bottom row of the image: the island sits at v≈0.25, so the pool is centred at y=768.
+  { const g = pool.getContext('2d'), gr = g.createRadialGradient(512, 768, 30, 512, 768, 260);
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.4, '#f8f3ec'); gr.addColorStop(0.75, '#d6c6b4'); gr.addColorStop(1, '#a8937e');
+    g.fillStyle = gr; g.fillRect(0, 0, 1024, 1024); }
+  const poolTex = new THREE.CanvasTexture(pool); poolTex.colorSpace = THREE.SRGBColorSpace;
+  const blobCanvas = document.createElement('canvas'); blobCanvas.width = blobCanvas.height = 128;
+  { const g = blobCanvas.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(51,41,31,1)'); gr.addColorStop(.45, 'rgba(51,41,31,.55)'); gr.addColorStop(1, 'rgba(51,41,31,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }
+  const blobTex = new THREE.CanvasTexture(blobCanvas); blobTex.colorSpace = THREE.SRGBColorSpace;
+
+  const mats = new Map();
+  const clay = (hex) => {
+    if (!mats.has(hex)) mats.set(hex, new THREE.MeshPhysicalMaterial({ color: hex, map: mottleTex, roughness: 0.66, roughnessMap: mottleTex, bumpMap: fpTex, bumpScale: 2.4,
+      sheen: 0.4, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xfff3e2), clearcoat: 0.04, clearcoatRoughness: 0.65 }));
+    return mats.get(hex);
+  };
+  const lumpify = (g, amp, fr = 0.9, seed = 0) => {
+    const p = g.attributes.position, n = g.attributes.normal;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      const v = Math.sin(x * fr * 1.3 + seed) * Math.sin(z * fr * 1.1 + seed * 2.1) * 0.6 + Math.sin((x + z) * fr * 2.7 + y * fr * 1.9 + seed * 3.3) * 0.4;
+      p.setXYZ(i, x + n.getX(i) * v * amp, y + n.getY(i) * v * amp, z + n.getZ(i) * v * amp);
+    }
+    p.needsUpdate = true; return g;
+  };
+  const mesh = (geo, hex, parent, pos = [0, 0, 0], rot = [0, 0, 0]) => {
+    const m = new THREE.Mesh(geo, clay(hex)); m.position.set(...pos); m.rotation.set(...rot);
+    m.castShadow = m.receiveShadow = true; parent.add(m); return m;
+  };
+  const blob = (parent, w, d, op, pos, rotY = 0) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, opacity: op, depthWrite: false }));
+    m.position.set(...pos); m.rotation.y = rotY; m.renderOrder = 1; parent.add(m); return m;
+  };
+  const rbox = (w, h, d, r = 0.16, seg = 4) => new RoundedBoxGeometry(w, h, d, seg, r);
+  const pill = (r, h, rr, dome = 0) => {
+    const pts = [new THREE.Vector2(0, 0)];
+    for (let i = 0; i <= 6; i++) { const a = -Math.PI / 2 + i / 6 * Math.PI / 2; pts.push(new THREE.Vector2(r - rr + Math.cos(a) * rr, rr + Math.sin(a) * rr)); }
+    for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI / 2; pts.push(new THREE.Vector2(r - rr + Math.cos(a) * rr, h - rr + Math.sin(a) * rr)); }
+    if (dome) { pts.push(new THREE.Vector2(r * 0.66, h + dome * 0.7)); pts.push(new THREE.Vector2(r * 0.33, h + dome * 0.95)); }
+    pts.push(new THREE.Vector2(0, h + dome));
+    return new THREE.LatheGeometry(pts, 96);
+  };
+
+  // ---------- Paper sweep (seamless backdrop) ----------
+  const sweepMat = new THREE.MeshStandardMaterial({ color: C.sun, map: poolTex, roughness: 0.92, bumpMap: paperTex, bumpScale: 0.25, side: THREE.DoubleSide });
+  {
+    const geo = new THREE.PlaneGeometry(220, 1, 1, 160), p = geo.attributes.position;
+    const floorLen = 70, R = 16, arc = Math.PI * R / 2, wall = 80, total = floorLen + arc + wall;
+    for (let i = 0; i < p.count; i++) {
+      const s = (p.getY(i) + 0.5) * total; let y, z;
+      if (s < floorLen) { y = 0; z = 55 - s; }
+      else if (s < floorLen + arc) { const a = (s - floorLen) / R; y = R - Math.cos(a) * R; z = -15 - Math.sin(a) * R; }
+      else { y = R + (s - floorLen - arc); z = -15 - R; }
+      p.setXYZ(i, p.getX(i), y, z);
+    }
+    geo.computeVertexNormals();
+    const sweep = new THREE.Mesh(geo, sweepMat);
+    sweep.receiveShadow = true; scene.add(sweep);
+  }
+
+  // ---------- The island workshop, pressed down onto the paper ----------
+  const island = new THREE.Group(); island.position.set(0.6, -0.14, -3.0); island.scale.setScalar(0.82); scene.add(island);
+  blob(scene, 17, 11.5, 0.62, [0.9, 0.02, -2.6]);
+  blob(scene, 12.5, 8.5, 0.55, [0.6, 0.025, -2.9]);
+  let y = 0;
+  [[6.1, 0.5, C.violet], [5.95, 0.42, C.cream], [5.85, 0.3, C.coral]].forEach(([r, h, c], i) => {
+    mesh(lumpify(pill(r, h, 0.16), 0.13, 0.8, i * 2), c, island, [0, y, 0]); y += h - 0.04;
+  });
+  mesh(lumpify(pill(5.75, 0.36, 0.2, 0.22), 0.11, 0.9, 9), C.teal, island, [0, y, 0]);
+  const top = y + 0.4;
+
+  // House (kitchen flooring): coral walls, magenta roof, cream chimney.
+  const house = new THREE.Group(); house.position.set(-2.3, top, -0.9); house.rotation.y = 0.42; island.add(house);
+  blob(house, 4.0, 3.6, 0.55, [0, 0.03, 0]);
+  mesh(lumpify(rbox(2.4, 1.85, 2.1, 0.22), 0.04, 1.6, 1), C.coral, house, [0, 0.92, 0]);
+  { const s = new THREE.Shape(); s.moveTo(-1.5, 0); s.lineTo(1.5, 0); s.lineTo(0, 1.3); s.lineTo(-1.5, 0);
+    const g = new THREE.ExtrudeGeometry(s, { depth: 2.2, bevelEnabled: true, bevelThickness: 0.14, bevelSize: 0.14, bevelSegments: 5, curveSegments: 4 });
+    g.translate(0, 0, -1.1); mesh(g, C.magenta, house, [0, 1.84, 0]); }
+  mesh(rbox(0.44, 1.05, 0.44, 0.12), C.cream, house, [0.62, 2.5, -0.35]);
+  mesh(rbox(0.58, 0.98, 0.14, 0.1), C.violet, house, [-0.42, 0.52, 1.06]);
+  mesh(rbox(0.66, 0.58, 0.12, 0.1), C.cream, house, [0.52, 1.08, 1.06]);
+  mesh(rbox(0.46, 0.4, 0.12, 0.08), C.teal, house, [0.52, 1.08, 1.1]);
+  mesh(rbox(0.12, 0.58, 0.66, 0.06), C.cream, house, [1.21, 1.08, 0.2]);
+  const chimneyTop = new THREE.Vector3(0.62, 3.1, -0.35);
+
+  // Booth (interviews): violet, ink opening, cream curtains, magenta awning.
+  const booth = new THREE.Group(); booth.position.set(3.0, top, 1.3); booth.rotation.y = -0.38; island.add(booth);
+  blob(booth, 2.6, 2.4, 0.5, [0, 0.03, 0]);
+  mesh(lumpify(rbox(1.55, 2.15, 1.35, 0.2), 0.03, 1.8, 3), C.violet, booth, [0, 1.07, 0]);
+  mesh(rbox(1.08, 1.2, 0.1, 0.12), C.ink, booth, [0, 1.12, 0.64]);
+  mesh(new THREE.CapsuleGeometry(0.17, 0.86, 6, 14), C.cream, booth, [-0.36, 1.12, 0.72]);
+  mesh(new THREE.CapsuleGeometry(0.17, 0.86, 6, 14), C.cream, booth, [0.36, 1.12, 0.72]);
+  mesh(new THREE.CylinderGeometry(0.26, 0.26, 1.75, 20, 1, false, 0, Math.PI), C.magenta, booth, [0, 1.98, 0.7], [0, 0, Math.PI / 2]);
+  mesh(new THREE.SphereGeometry(0.22, 20, 14), C.sun, booth, [0, 2.32, 0]);
+
+  // Lab (product work): violet drum, cream band, cream dome.
+  const lab = new THREE.Group(); lab.position.set(1.5, top, -2.5); lab.rotation.y = -0.2; island.add(lab);
+  blob(lab, 4.0, 4.0, 0.5, [0, 0.03, 0]);
+  mesh(lumpify(new THREE.CylinderGeometry(1.48, 1.55, 0.95, 64, 2), 0.04, 1.4, 5), C.violet, lab, [0, 0.47, 0]);
+  mesh(new THREE.TorusGeometry(1.5, 0.13, 14, 64), C.cream, lab, [0, 0.95, 0], [Math.PI / 2, 0, 0]);
+  mesh(lumpify(new THREE.SphereGeometry(1.42, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2), 0.04, 1.3, 6), C.cream, lab, [0, 0.95, 0]);
+  mesh(rbox(0.6, 0.72, 0.2, 0.1), C.teal, lab, [0, 0.38, 1.48]);
+  mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.7, 8), C.ink, lab, [0.35, 2.55, 0.2]);
+  mesh(new THREE.SphereGeometry(0.16, 16, 12), C.sun, lab, [0.35, 2.92, 0.2]);
+
+  // Small garden: two lollipop trees, a few pebbles on the path.
+  [[-0.2, 2.9, C.magenta, 0.55], [-4.6, 1.6, C.sun, 0.48], [4.4, -1.4, C.coral, 0.42]].forEach(([x, z, c, r]) => {
+    const t = new THREE.Group(); t.position.set(x, top, z); island.add(t);
+    blob(t, r * 3.2, r * 3.2, 0.45, [0, 0.03, 0]);
+    mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.8, 10), C.cream, t, [0, 0.4, 0]);
+    mesh(lumpify(new THREE.SphereGeometry(r, 28, 20), 0.05, 3, x), c, t, [0, 0.8 + r * 0.8, 0]);
+  });
+  for (let i = 0; i < 6; i++) {
+    const pb = mesh(new THREE.SphereGeometry(0.2, 16, 10), C.cream, island, [-1.2 + i * 0.12 + Math.sin(i * 2) * 0.15, top - 0.04, 4.6 - i * 0.62]);
+    pb.scale.set(1 + (i % 2) * 0.3, 0.32, 0.9);
+  }
+
+  // Chimney smoke: the one ambient loop (three cotton puffs).
+  const puffs = [0, 1, 2].map((i) => {
+    const m = new THREE.Mesh(lumpify(new THREE.SphereGeometry(0.4, 24, 16), 0.06, 4, i), new THREE.MeshPhysicalMaterial({ color: C.cream, roughness: 0.95, sheen: 0.8, sheenColor: new THREE.Color(0xffffff), transparent: true }));
+    house.add(m); return m;
+  });
+  function smoke(t) {
+    puffs.forEach((m, i) => {
+      const ph = ((t / 9) + i / 3) % 1;
+      m.position.set(chimneyTop.x + ph * 0.7, chimneyTop.y + 0.2 + ph * 2.4, chimneyTop.z - ph * 0.3);
+      m.scale.setScalar(0.32 + ph * 0.7); m.material.opacity = Math.sin(Math.PI * Math.min(1, ph * 1.15)) * 0.72;
+    });
+  }
+  smoke(3.2);
+
+  // ---------- Loose clay tabs in the foreground (eight, so the soft end reads as a few things on a desk, not clutter) ----------
+  const tabShape = (w, h) => {
+    const s = new THREE.Shape(), r = 0.34, f = 0.24;
+    s.moveTo(-w / 2 - f, 0); s.quadraticCurveTo(-w / 2, 0, -w / 2, f); s.lineTo(-w / 2, h - r); s.quadraticCurveTo(-w / 2, h, -w / 2 + r, h);
+    s.lineTo(w / 2 - r, h); s.quadraticCurveTo(w / 2, h, w / 2, h - r); s.lineTo(w / 2, f); s.quadraticCurveTo(w / 2, 0, w / 2 + f, 0); s.lineTo(-w / 2 - f, 0);
+    return s;
+  };
+  const tabGeo = new THREE.ExtrudeGeometry(tabShape(2.3, 1.3), { depth: 0.2, bevelEnabled: true, bevelThickness: 0.13, bevelSize: 0.12, bevelSegments: 6, curveSegments: 18 });
+  tabGeo.center(); tabGeo.rotateX(-Math.PI / 2); lumpify(tabGeo, 0.035, 2.2, 4);
+  const tabs = new THREE.Group(); scene.add(tabs);
+  const tabDefs = [
+    [-9.6, 3.6, 0.35, C.magenta, C.cream], [-6.2, 5.1, -0.55, C.teal, C.ink], [-2.8, 3.1, 0.18, C.cream, C.coral],
+    [0.9, 5.2, 0.62, C.coral, C.cream], [4.1, 2.9, -0.28, C.violet, C.sun], [7.5, 4.6, 0.45, C.teal, C.magenta],
+    [-4.0, 7.3, 1.0, C.coral, C.teal], [2.8, 7.5, -0.85, C.magenta, C.sun],
+  ];
+  const tabCenter = new THREE.Vector3();
+  tabDefs.forEach(([x, z, yaw, c, dot], i) => {
+    const t = new THREE.Group(); t.position.set(x, 0.23, z); t.rotation.set(Math.sin(i * 3.1) * 0.06, yaw, Math.cos(i * 2.3) * 0.07); tabs.add(t);
+    blob(tabs, 3.6, 2.6, 0.42, [x, 0.03, z + 0.05], yaw);
+    const m = new THREE.Mesh(tabGeo, clay(c)); m.castShadow = m.receiveShadow = true; t.add(m);
+    mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.1, 24), dot, t, [-0.62, 0.24, 0.05]);
+    mesh(new THREE.CapsuleGeometry(0.07, 0.72, 4, 10), dot === C.ink ? C.cream : C.ink, t, [0.32, 0.22, 0.05], [0, 0, Math.PI / 2]);
+    tabCenter.add(t.position);
+  });
+  tabCenter.multiplyScalar(1 / tabDefs.length);
+
+  // ---------- Studio light: one softbox with real falloff, a shadow key, a warm fill, environment ----------
+  const key = new THREE.DirectionalLight(0xfff4e6, 1.9); key.position.set(-16, 30, 18); key.target.position.set(0.6, 0, 0);
+  key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 12; key.shadow.blurSamples = 20; key.shadow.bias = -0.0004;
+  Object.assign(key.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 5, far: 90 });
+  scene.add(key, key.target);
+  const spot = new THREE.SpotLight(0xfff1dc, 1500, 0, 0.5, 0.75, 2); spot.position.set(-9, 27, 13); spot.target.position.set(0.6, 1, -3);
+  scene.add(spot, spot.target);
+  const hemi = new THREE.HemisphereLight(0xfff7ec, 0xffc945, 0.5); scene.add(hemi);
+  const rim = new THREE.DirectionalLight(0xffe2c4, 0.6); rim.position.set(18, 14, -20); scene.add(rim);
+  const lightDefaults = { keyI: key.intensity, keyC: key.color.getHex(), keyP: key.position.clone(), spotI: spot.intensity, spotC: spot.color.getHex(),
+    hemiI: hemi.intensity, hemiC: hemi.color.getHex(), hemiG: hemi.groundColor.getHex(), rimI: rim.intensity, rimC: rim.color.getHex(), env: scene.environmentIntensity };
+  function dusk(on) {
+    if (on) {
+      key.intensity = 0.9; key.color.setHex(0xffb27a); key.position.set(-34, 7, 16);
+      spot.intensity = 420; spot.color.setHex(0xffc9a0);
+      hemi.intensity = 0.4; hemi.color.setHex(0x8B5CF6); hemi.groundColor.setHex(0x3a2a5a);
+      rim.intensity = 1.3; rim.color.setHex(0xB9A2FF); scene.environmentIntensity = 0.16;
+    } else {
+      key.intensity = lightDefaults.keyI; key.color.setHex(lightDefaults.keyC); key.position.copy(lightDefaults.keyP);
+      spot.intensity = lightDefaults.spotI; spot.color.setHex(lightDefaults.spotC);
+      hemi.intensity = lightDefaults.hemiI; hemi.color.setHex(lightDefaults.hemiC); hemi.groundColor.setHex(lightDefaults.hemiG);
+      rim.intensity = lightDefaults.rimI; rim.color.setHex(lightDefaults.rimC); scene.environmentIntensity = lightDefaults.env;
+    }
+  }
+
+  // ---------- Camera: fixed, long lens, lens-shifted framing. At the soft end it tilts down to the tabs, so 0 is its own picture. ----------
+  const camera = new THREE.PerspectiveCamera(15, 1, 8, 260);
+  const focusFar = new THREE.Vector3(1.3, 2.0, -3.4);
+  let zNear = 40, zFar = 46;
+  const heroSpec = (aspect) => {
+    const portrait = aspect < 0.9, f = H.f, e = f * f * (3 - 2 * f), soft = 1 - e;
+    let dist = 46, fov = 17;
+    if (portrait) { dist = 74; fov = 2 * THREE.MathUtils.radToDeg(Math.atan((6.4 / aspect) / dist)); }
+    return { target: [0.6, 1.4 - soft * 1.0, -3.0 + soft * 2.6], el: (portrait ? 32 : 30) + soft * 6, az: -0.15, dist, fov,
+      sx: portrait ? 0 : -0.17, sy: portrait ? -0.1 : 0.06 };
+  };
+  function frame(w, h, spec) {
+    const aspect = w / h; spec = spec || heroSpec(aspect);
+    const el = THREE.MathUtils.degToRad(spec.el), az = spec.az, t = new THREE.Vector3(...spec.target);
+    camera.fov = spec.fov; camera.aspect = aspect;
+    camera.position.set(t.x + spec.dist * Math.sin(az) * Math.cos(el), t.y + spec.dist * Math.sin(el), t.z + spec.dist * Math.cos(az) * Math.cos(el));
+    camera.lookAt(t);
+    camera.setViewOffset(w, h, (spec.sx || 0) * w, (spec.sy || 0) * h, w, h);
+    camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    const vz = (p) => -p.clone().applyMatrix4(camera.matrixWorldInverse).z;
+    zNear = vz(tabCenter); zFar = vz(spec.focus ? new THREE.Vector3(...spec.focus) : focusFar);
+  }
+
+  // ---------- Post: depth of field (half-res gather), then grade, grain, vignette ----------
+  const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quadScene = new THREE.Scene();
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quadScene.add(quad);
+  const vert = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+  const cocFn = `
+    uniform float uNear, uFar, uFocus, uBand, uRampN, uRampF;
+    float viewDist(float d){ return (uNear * uFar) / ((uFar - uNear) * d - uFar) * -1.0; }
+    float coc(float z){ float dz = z - uFocus; float r = dz < 0.0 ? uRampN : uRampF; return clamp((abs(dz) - uBand) / r, 0.0, 1.0); }`;
+  const dofMat = new THREE.ShaderMaterial({
+    uniforms: { tColor: { value: null }, tDepth: { value: null }, uPx: { value: new THREE.Vector2() }, uMax: { value: 14 },
+      uNear: { value: camera.near }, uFar: { value: camera.far }, uFocus: { value: 46 }, uBand: { value: 3 }, uRampN: { value: 3 }, uRampF: { value: 4 } },
+    vertexShader: vert, depthTest: false, depthWrite: false,
+    fragmentShader: `varying vec2 vUv; uniform sampler2D tColor, tDepth; uniform vec2 uPx; uniform float uMax; ${cocFn}
+      void main(){
+        float cz = viewDist(texture2D(tDepth, vUv).x); float cs = coc(cz) * uMax;
+        vec3 col = texture2D(tColor, vUv).rgb; float tot = 1.0; float nearHits = 0.0; float rad = 0.6;
+        for (int i = 0; i < 400; i++) {
+          if (rad >= uMax) break;
+          float a = float(i) * 2.39996323;
+          vec2 tc = vUv + vec2(cos(a), sin(a)) * uPx * rad;
+          vec3 sc = texture2D(tColor, tc).rgb; float sz = viewDist(texture2D(tDepth, tc).x); float ss = coc(sz) * uMax;
+          if (sz > cz) ss = min(ss, cs * 2.0);
+          float m = smoothstep(rad - 0.5, rad + 0.5, ss);
+          float hl = 1.0 + m * smoothstep(0.85, 1.6, dot(sc, vec3(0.3, 0.59, 0.11))) * 2.0;
+          col += mix(col / tot, sc, m) * hl; tot += hl;
+          if (sz < cz - 0.6) nearHits += m;
+          rad += 0.6 / rad;
+        }
+        gl_FragColor = vec4(col / tot, clamp(cs / 1.2 + nearHits / tot * 3.0, 0.0, 1.0));
+      }`,
+  });
+  const compMat = new THREE.ShaderMaterial({
+    uniforms: { tSharp: { value: null }, tBlur: { value: null }, uRes: { value: new THREE.Vector2() }, uCenter: { value: new THREE.Vector2(0.6, 0.52) } },
+    vertexShader: vert, depthTest: false, depthWrite: false,
+    fragmentShader: `varying vec2 vUv; uniform sampler2D tSharp, tBlur; uniform vec2 uRes, uCenter;
+      float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+      void main(){
+        vec3 s = texture2D(tSharp, vUv).rgb; vec4 b = texture2D(tBlur, vUv);
+        vec3 c = mix(s, b.rgb, smoothstep(0.04, 0.5, b.a));
+        vec2 q = vUv - uCenter; q.x *= uRes.x / uRes.y;
+        c *= mix(vec3(0.76, 0.69, 0.63), vec3(1.0), smoothstep(1.2, 0.22, length(q)));
+        gl_FragColor = vec4(c, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        vec3 o = gl_FragColor.rgb;
+        o = mix(o, o * o * (3.0 - 2.0 * o), 0.12);
+        o += (1.0 - o) * vec3(0.015, 0.008, 0.0);
+        o += (hash(gl_FragCoord.xy) - 0.5) * 0.05;
+        gl_FragColor = vec4(o, 1.0);
+      }`,
+  });
+
+  let rtS = null, rtD = null, W = 0, Hh = 0;
+  function setTargets(w, h, dpr) {
+    renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
+    rtS && rtS.dispose(); rtD && rtD.dispose();
+    const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    const depthTexture = new THREE.DepthTexture(pw, ph); depthTexture.type = THREE.UnsignedIntType;
+    rtS = new THREE.WebGLRenderTarget(pw, ph, { type: THREE.HalfFloatType, depthTexture });
+    const dw = Math.ceil(w / 2), dh = Math.ceil(h / 2);
+    rtD = new THREE.WebGLRenderTarget(dw, dh, { type: THREE.HalfFloatType, depthBuffer: false });
+    dofMat.uniforms.uPx.value.set(1 / dw, 1 / dh);
+    dofMat.uniforms.uMax.value = Math.max(9, Math.min(17, 14 * Math.min(w, h * 1.4) / 900));
+    compMat.uniforms.uRes.value.set(w, h);
+  }
+  function resize() {
+    const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+    if (w === W && h === Hh && rtS) return; W = w; Hh = h;
+    setTargets(w, h, dpr);
+  }
+  function passes(f) {
+    const e = f * f * (3 - 2 * f), u = dofMat.uniforms;
+    u.uFocus.value = zNear + (zFar - zNear) * e; u.uBand.value = 1.6 + 2.0 * e;
+    u.uRampN.value = 2.6; u.uRampF.value = 3.6 + 1.0 * e;
+    renderer.setRenderTarget(rtS); renderer.render(scene, camera);
+    u.tColor.value = rtS.texture; u.tDepth.value = rtS.depthTexture;
+    quad.material = dofMat; renderer.setRenderTarget(rtD); renderer.render(quadScene, quadCam);
+    compMat.uniforms.tSharp.value = rtS.texture; compMat.uniforms.tBlur.value = rtD.texture;
+    quad.material = compMat; renderer.setRenderTarget(null); renderer.render(quadScene, quadCam);
+  }
+  function draw() {
+    resize();
+    compMat.uniforms.uCenter.value.set(W > Hh ? 0.6 : 0.5, 0.52);
+    frame(W, Hh, null);
+    passes(H.f);
+  }
+
+  // ---------- Section stills: five one-off snapshots from the same renderer, taken once at idle. No second scene, no GPU time after. ----------
+  const labWorld = [0.6 + 1.5 * 0.82, -0.14 + (top + 1.1) * 0.82, -3.0 - 2.5 * 0.82];
+  const houseWorld = [0.6 - 2.3 * 0.82, -0.14 + (top + 1.3) * 0.82, -3.0 - 0.9 * 0.82];
+  const shots = {
+    // sx shifts the view so the subject sits left of centre; the product crop lives bottom-right.
+    e: { sweep: C.coral, target: [0.6, 1.0, -3.0], el: 56, az: 0.28, dist: 44, fov: 16, sx: 0.16, sy: -0.04 },
+    f: { sweep: C.teal, target: [0.6, 1.5, -3.0], el: 13, az: -1.05, dist: 48, fov: 16, sx: 0.2 },
+    g: { sweep: C.teal, target: labWorld, focus: labWorld, el: 26, az: 0.55, dist: 28, fov: 15, sx: 0.2 },
+    h: { sweep: C.violet, target: houseWorld, focus: houseWorld, el: 21, az: 2.1, dist: 26, fov: 15, sx: 0.22 },
+    i: { sweep: C.dusk, target: [0.6, 1.6, -3.0], el: 17, az: 0.12, dist: 50, fov: 16, dusk: true },
+  };
+  function makeStills() {
+    if (H.stills) return;
+    const out = {}, w = 1200, h = 800;
+    smoke(3.2);
+    try {
+      setTargets(w, h, 1);
+      compMat.uniforms.uCenter.value.set(0.5, 0.5);
+      for (const k in shots) {
+        const s = shots[k];
+        sweepMat.color.setHex(s.sweep); dusk(!!s.dusk);
+        frame(w, h, s); passes(1);
+        out[k] = canvas.toDataURL('image/jpeg', 0.86);
+      }
+    } finally {
+      sweepMat.color.setHex(C.sun); dusk(false);
+      W = 0; dirty = true; draw(); lastF = H.f;
+    }
+    H.stills = out;
+    window.dispatchEvent(new CustomEvent('hero:stills', { detail: out }));
+  }
+  H._introDone = () => { setTimeout(() => { try { makeStills(); } catch (e) { /* stills are optional; the SVG clay stays */ } }, 350); };
+
+  // ---------- Loop: render only on change, plus the smoke while on screen; stopped when the hero is off screen ----------
+  let visible = true, raf = 0, lastF = -1, dirty = true;
+  addEventListener('resize', () => { dirty = true; kick(); });
+  function loop(now) {
+    raf = 0;
+    if (!visible || document.hidden) return;
+    const animate = !H.reduced && !H.frozen;
+    if (animate) smoke(now / 1000);
+    if (animate || H.f !== lastF || dirty) { draw(); lastF = H.f; dirty = false; }
+    raf = requestAnimationFrame(loop);
+  }
+  function kick() { if (!raf && visible) raf = requestAnimationFrame(loop); }
+  new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) kick(); else { cancelAnimationFrame(raf); raf = 0; } }).observe(canvas);
+  document.addEventListener('visibilitychange', kick);
+  H._draw = () => { if (H.frozen) smoke(3.2); draw(); lastF = H.f; };
+
+  try { draw(); } catch (err) { H._fail(); return; }
+  H._markReady('gl');
+  kick();
+}
+</script>
+</body>
+</html>

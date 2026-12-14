@@ -1,0 +1,863 @@
+{
+ "competitor": "helium",
+ "checkedAt": "2026-10-28",
+ "versionSeen": "0.16.2.1",
+ "sources": [
+  {
+   "id": "s1",
+   "url": "https://github.com/imputnet/helium",
+   "title": "imputnet/helium README",
+   "kind": "repo"
+  },
+  {
+   "id": "s2",
+   "url": "https://helium.computer",
+   "title": "Helium homepage",
+   "kind": "docs"
+  },
+  {
+   "id": "s3",
+   "url": "https://github.com/imputnet/helium-macos/releases",
+   "title": "helium-macos releases (0.17.2.1-0.20.1.1)",
+   "kind": "release-notes"
+  },
+  {
+   "id": "s4",
+   "url": "https://github.com/imputnet/helium-macos/releases?page=3",
+   "title": "helium-macos releases page 3 (0.14.5.1-0.15.5.1)",
+   "kind": "release-notes"
+  },
+  {
+   "id": "s5",
+   "url": "https://github.com/imputnet/helium-macos/releases?page=4",
+   "title": "helium-macos releases page 4 (0.12.5.1-0.14.4.1)",
+   "kind": "release-notes"
+  },
+  {
+   "id": "s6",
+   "url": "file:///Users/afurculita/Developer/dunton/docs/research/2026-08-20-helium-duckduckgo-and-dunton-bangs.md",
+   "title": "Dunton note: Helium, DuckDuckGo and bangs",
+   "kind": "docs"
+  }
+ ],
+ "features": [
+  {
+   "name": "Ad and tracker blocking (uBlock Origin fork)",
+   "category": "privacy-and-blocking",
+   "summary": "Built-in Helium-specific uBlock Origin fork blocks ads, trackers, cookie banners and third-party cookies by default.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Load an ad-heavy test page; check ad elements absent and helium://extensions shows uBlock."
+  },
+  {
+   "name": "uBlock Origin updates bundled",
+   "category": "privacy-and-blocking",
+   "summary": "Bundled uBO is updated per release (1.71.0, 1.73.0, 1.75.0).",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.17.2.1",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s3",
+    "s4",
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "CNAME uncloaking",
+   "category": "privacy-and-blocking",
+   "summary": "Blocking also covers CNAME-cloaked trackers.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Fingerprinting noise",
+   "category": "privacy-and-blocking",
+   "summary": "Adds noise to some web APIs to interfere with fingerprinting.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Fingerprinting protection settings",
+   "category": "privacy-and-blocking",
+   "summary": "Settings page for fingerprinting protection.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.14.8.1",
+   "sinceDate": "2026-07",
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "No telemetry or background requests",
+   "category": "privacy-and-blocking",
+   "summary": "No data collection, browser ads or background requests without consent.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Run with a network monitor at idle and list outbound hosts."
+  },
+  {
+   "name": "HTTPS enforcement",
+   "category": "privacy-and-blocking",
+   "summary": "Enforces HTTPS and supports passkeys.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "DNS-over-HTTPS default",
+   "category": "privacy-and-blocking",
+   "summary": "DoH re-enabled by default with updated providers.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.15.4.1",
+   "sinceDate": "2026-08",
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Global Privacy Control toggle",
+   "category": "privacy-and-blocking",
+   "summary": "Settings toggle for GPC and a network settings UI.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.15.3.1",
+   "sinceDate": "2026-08",
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "TLS ClientHello splitting flag",
+   "category": "privacy-and-blocking",
+   "summary": "Experimental flag to split the TLS ClientHello.",
+   "status": "beta",
+   "plan": "free",
+   "sinceVersion": "0.15.4.1",
+   "sinceDate": "2026-08",
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "QUIC v2 flag",
+   "category": "privacy-and-blocking",
+   "summary": "Flag to force QUIC v2 for HTTP/3.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.15.4.1",
+   "sinceDate": "2026-08",
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Ignore system proxy flag",
+   "category": "privacy-and-blocking",
+   "summary": "Flag to ignore the system proxy.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.15.5.1",
+   "sinceDate": "2026-08",
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Proxy server flags",
+   "category": "privacy-and-blocking",
+   "summary": "--proxy-server and --proxy-bypass-list flags.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.19.4.1",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Launch with --proxy-server=... and check traffic goes through it."
+  },
+  {
+   "name": "Anonymized Chrome Web Store requests",
+   "category": "privacy-and-blocking",
+   "summary": "Extension-store requests are anonymised through Helium's proxy service.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Crash reporting (opt-in)",
+   "category": "privacy-and-blocking",
+   "summary": "Crash reports with a dialog and a preference.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.14.6.1",
+   "sinceDate": "2026-07",
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Chrome nags suppressed",
+   "category": "ui-and-accessibility",
+   "summary": "Chrome promotional nags suppressed in all locales.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.19.3.1",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Google resources removed",
+   "category": "privacy-and-blocking",
+   "summary": "Google promo resources and Gemini branding removed from DevTools.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.18.2.1",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Unused AI resources removed",
+   "category": "privacy-and-blocking",
+   "summary": "Unused AI and experimental resources stripped.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.19.3.1",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Global !bangs",
+   "category": "navigation-and-search",
+   "summary": "13,000+ !bangs processed locally and routed directly to sites.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s6"
+   ],
+   "needsLogin": false,
+   "probeHint": "Type '!w octopus' in the omnibox; page navigates to Wikipedia search."
+  },
+  {
+   "name": "Search engines incl. Startpage, Brave, Kagi image search",
+   "category": "navigation-and-search",
+   "summary": "Extra search engines; Startpage and Brave Search added; Kagi/Google image-search params.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.14.9.1",
+   "sinceDate": "2026-07",
+   "sources": [
+    "s4",
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Search engine validation",
+   "category": "navigation-and-search",
+   "summary": "Search engines without %s placeholder are rejected.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.13.2.1",
+   "sinceDate": "2026-06",
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Vertical tabs",
+   "category": "tabs-and-windows",
+   "summary": "Vertical tab strip with floating/collapsed states and hover-expand.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s3",
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "Switch layout to vertical tabs in helium://settings; confirm tabs list in sidebar."
+  },
+  {
+   "name": "Split view",
+   "category": "tabs-and-windows",
+   "summary": "Split view including stacked option and drag-and-drop with 500ms delay.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s3",
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "Drag a tab onto the page; check two panes."
+  },
+  {
+   "name": "Stacked split view",
+   "category": "tabs-and-windows",
+   "summary": "Stacked split option and context menu.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.17.2.1",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Tab groups",
+   "category": "tabs-and-windows",
+   "summary": "Tab groups with hover cards and polished UI in all layouts.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.13.4.1",
+   "sinceDate": "2026-06",
+   "sources": [
+    "s2",
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "MRU tab switching",
+   "category": "tabs-and-windows",
+   "summary": "Most-recently-used tab cycling.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Tab hibernation",
+   "category": "tabs-and-windows",
+   "summary": "Idle tabs hibernate to save memory and battery; hibernate-others option.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.13.2.1",
+   "sinceDate": "2026-06",
+   "sources": [
+    "s2",
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Lazy-loaded restored tabs",
+   "category": "tabs-and-windows",
+   "summary": "Restored tabs load lazily.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.17.2.1",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Mute tab context option",
+   "category": "tabs-and-windows",
+   "summary": "Tab context menu mutes tabs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.18.3.1",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Copy URLs from tab context menu",
+   "category": "tabs-and-windows",
+   "summary": "Copy tab URLs from context menu; quick link copying.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.13.2.1",
+   "sinceDate": "2026-06",
+   "sources": [
+    "s2",
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "BackToOpener",
+   "category": "tabs-and-windows",
+   "summary": "Back returns to opener tab; enabled by default.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.17.2.1",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Four layout options",
+   "category": "ui-and-accessibility",
+   "summary": "Four layouts with customisable toolbars and colour themes.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open helium://settings layout section and cycle layouts."
+  },
+  {
+   "name": "Frameless (zen) mode",
+   "category": "ui-and-accessibility",
+   "summary": "Frameless mode for focused browsing; hover-reveal chrome.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.13.1.1",
+   "sinceDate": "2026-06",
+   "sources": [
+    "s2",
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Option to hide window buttons",
+   "category": "ui-and-accessibility",
+   "summary": "Hide native window buttons.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.20.1.1",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Immersive fullscreen on macOS",
+   "category": "ui-and-accessibility",
+   "summary": "macOS immersive fullscreen.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.17.2.2",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Sidebar/vertical tab polish",
+   "category": "ui-and-accessibility",
+   "summary": "Hover-expand in frameless mode, corner and bounce fixes.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.20.1.1",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Hide page actions flag",
+   "category": "ui-and-accessibility",
+   "summary": "Flag to hide all page actions.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.18.2.1",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Real zoom indicator and presets",
+   "category": "ui-and-accessibility",
+   "summary": "Zoom indicator (hideable) and more zoom presets.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.14.6.1",
+   "sinceDate": "2026-07",
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Customisable shortcuts",
+   "category": "ui-and-accessibility",
+   "summary": "Customisable keyboard shortcuts; additional shortcut actions.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Force Paste",
+   "category": "ui-and-accessibility",
+   "summary": "Force-paste command and menu item.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.14.6.1",
+   "sinceDate": "2026-07",
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Chrome/system themes with Helium colours",
+   "category": "ui-and-accessibility",
+   "summary": "Chrome and system themes work with Helium colours.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.19.3.1",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Chromium extensions",
+   "category": "developer-and-extensions",
+   "summary": "Supports Chromium extensions with import from other Chromium browsers.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Install an MV3 extension from the Web Store."
+  },
+  {
+   "name": "Extension proxy service",
+   "category": "developer-and-extensions",
+   "summary": "Helium's service proxies extension-store traffic.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Web app installation",
+   "category": "developer-and-extensions",
+   "summary": "Install sites as web apps.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Screenshot feature",
+   "category": "reading-and-capture",
+   "summary": "Built-in screenshot enabled.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.13.4.1",
+   "sinceDate": "2026-06",
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Native translation option",
+   "category": "reading-and-capture",
+   "summary": "Translate option in the context menu.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.13.4.1",
+   "sinceDate": "2026-06",
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Simplified context menu",
+   "category": "ui-and-accessibility",
+   "summary": "Context menu simplified, Google items removed.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.13.4.1",
+   "sinceDate": "2026-06",
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Declutter pages",
+   "category": "reading-and-capture",
+   "summary": "Removes most clutter and noise from web pages.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Import from other browsers",
+   "category": "sync-and-portability",
+   "summary": "First-launch onboarding imports data from the current browser.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open helium://setup."
+  },
+  {
+   "name": "Private sync vault (groundwork)",
+   "category": "sync-and-portability",
+   "summary": "Private sync profile repository; local/custom/disabled sync backends; encrypted vault protocol.",
+   "status": "beta",
+   "plan": "free",
+   "sinceVersion": "0.18.3.1",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s3",
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Automatic updates (Sparkle)",
+   "category": "platform-and-distribution",
+   "summary": "Auto-updates on macOS and Windows via Sparkle; Chromium security updates shipped promptly.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Platforms",
+   "category": "platform-and-distribution",
+   "summary": "macOS, Linux, Windows; free and open source; no paid tiers; self-hostable services; beta.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Chromium base updates",
+   "category": "platform-and-distribution",
+   "summary": "Ungoogled Chromium base; 0.20.1.1 on Chromium 156.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.20.1.1",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Setup experience",
+   "category": "platform-and-distribution",
+   "summary": "First-launch setup at helium://setup.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Lockdown Mode support",
+   "category": "privacy-and-blocking",
+   "summary": "ImageIO XPC service allowed for macOS Lockdown Mode.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.17.2.1",
+   "sinceDate": "2026-09",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Native frame materials (experimental)",
+   "category": "ui-and-accessibility",
+   "summary": "Experimental macOS native frame materials.",
+   "status": "beta",
+   "plan": "free",
+   "sinceVersion": "0.14.4.1",
+   "sinceDate": "2026-07",
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Bookmark bar visibility options",
+   "category": "notes-and-library",
+   "summary": "Bookmark bar visibility settings.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "0.14.3.1",
+   "sinceDate": "2026-07",
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  }
+ ]
+}

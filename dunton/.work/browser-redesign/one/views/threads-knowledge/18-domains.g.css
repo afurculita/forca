@@ -1,0 +1,34 @@
+/* Astra · Shared Knowledge is one reading column; no second navigation rail. */
+[data-view="18-domains"][data-variant="g"] { overflow: auto; min-width: 0; color: var(--foreground); }
+[data-view="18-domains"][data-variant="g"] .dg { box-sizing: border-box; width: 100%; max-width: 704px; margin: 0 auto; padding: 32px; font: 400 15px/1.5 var(--dn-font-ui); overflow-wrap: anywhere; }
+[data-view="18-domains"][data-variant="g"] h1 { margin: 0; font: 600 27px/1.2 var(--dn-font-display); letter-spacing: -.01em; }
+[data-view="18-domains"][data-variant="g"] h1:focus { outline: none; }
+[data-view="18-domains"][data-variant="g"] p { margin: 14px 0; }
+[data-view="18-domains"][data-variant="g"] header { margin-bottom: 24px; }
+[data-view="18-domains"][data-variant="g"] .dg-meta { color: var(--muted-foreground); font-size: 13px; margin: 6px 0; }
+[data-view="18-domains"][data-variant="g"] .dg-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 24px; }
+[data-view="18-domains"][data-variant="g"] .dg-actions .dk-btn { height: auto; min-height: 36px; white-space: normal; text-align: left; max-width: 100%; }
+[data-view="18-domains"][data-variant="g"] .dg-scope { display: flex; align-items: center; gap: 8px; margin: 0 0 20px; }
+[data-view="18-domains"][data-variant="g"] .dg-field { display: flex; flex-direction: column; gap: 7px; margin: 18px 0; font-weight: 500; }
+[data-view="18-domains"][data-variant="g"] input,
+[data-view="18-domains"][data-variant="g"] textarea { box-sizing: border-box; width: 100%; max-width: 100%; border: 1px solid var(--border); border-radius: var(--dn-r-control); background: var(--background); color: var(--foreground); font: 400 14px/1.5 var(--dn-font-ui); padding: 10px 12px; }
+[data-view="18-domains"][data-variant="g"] textarea { resize: vertical; min-height: 92px; }
+[data-view="18-domains"][data-variant="g"] .dg-facts { margin: 20px 0; }
+[data-view="18-domains"][data-variant="g"] .dg-facts > div { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+[data-view="18-domains"][data-variant="g"] dt { color: var(--muted-foreground); }
+[data-view="18-domains"][data-variant="g"] dd { margin: 0; }
+[data-view="18-domains"][data-variant="g"] .dg-results { padding: 0; margin: 20px 0; list-style: none; }
+[data-view="18-domains"][data-variant="g"] .dg-results li { padding: 14px 0; border-bottom: 1px solid var(--border); }
+[data-view="18-domains"][data-variant="g"] .dg-results .dk-btn { display: block; height: auto; padding: 0; border: 0; font-weight: 600; white-space: normal; text-align: left; }
+[data-view="18-domains"][data-variant="g"] .dg-results p { margin: 5px 0; }
+[data-view="18-domains"][data-variant="g"] .dg-lines { padding-left: 20px; margin: 10px 0; }
+[data-view="18-domains"][data-variant="g"] .dg-lines li { margin: 12px 0; }
+[data-view="18-domains"][data-variant="g"] .dg-lines small { display: block; color: var(--muted-foreground); font-size: 13px; }
+@container dn-slot (max-width: 640px) {
+  [data-view="18-domains"][data-variant="g"] .dg { padding: 24px 20px; }
+  [data-view="18-domains"][data-variant="g"] h1 { font-size: 24px; }
+  [data-view="18-domains"][data-variant="g"] .dg-facts > div { grid-template-columns: 112px minmax(0, 1fr); gap: 12px; }
+}
+[data-view="18-domains"][data-variant="g"] .dg-record-picker label { display: flex; align-items: flex-start; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+[data-view="18-domains"][data-variant="g"] .dg-record-picker input { width: 17px; height: 17px; flex: 0 0 17px; margin: 3px 0 0; padding: 0; }
+[data-view="18-domains"][data-variant="g"] .dg-record-picker small { display: block; font-size: 13px; color: var(--muted-foreground); }

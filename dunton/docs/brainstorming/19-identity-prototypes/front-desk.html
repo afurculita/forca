@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dunton Front Desk</title>
+<script>document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- tokens ---------- */
+:root{
+  --paper:#F3EBDD; --paper-2:#EADFCB; --card:#FBF6EC; --ink:#2A211B; --ink-2:#5A4A3E; --rule:#D3C2A8;
+  --wood:#8E5E3B; --wood-2:#6F4529; --slot-in:#3A271B; --brass:#C9A24E; --brass-2:#E3C67F; --brass-ink:#6B4E12;
+  --carbon-paper:#C9D2E8; --stamp:#A3342B;
+  --k-green:#2F6B4F; --k-amber:#94590A; --k-blue:#2D6FB0; --k-navy:#2D4A7A; --k-red:#A3342B; --k-grey:#6E6259; --k-indigo:#4A4691; --k-plum:#7A3E6E;
+  --on-c:#FFFFFF; --focus:#1F5FBF;
+  --fob-house:#2F6B4F; --fob-int:#9A3128; --fob-prod:#2D4A7A; --fob-ink:#FBF3E4;
+  --shadow:0 1px 0 rgba(42,33,27,.08),0 10px 28px -14px rgba(42,33,27,.45);
+  --display:'Young Serif',Georgia,serif; --body:'Figtree',system-ui,sans-serif; --mono:'Courier Prime','Courier New',monospace;
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --paper:#1B1512; --paper-2:#241C17; --card:#2C231D; --ink:#F2E7D6; --ink-2:#CDBDA8; --rule:#4C3C30;
+  --wood:#5E3F2A; --wood-2:#4A3121; --slot-in:#120D0A; --brass:#C9A24E; --brass-2:#9C7C34; --brass-ink:#E8CB86;
+  --carbon-paper:#2F3A57; --stamp:#EE8277;
+  --k-green:#74C29A; --k-amber:#E3A84A; --k-blue:#7FB5EC; --k-navy:#A3B8E8; --k-red:#EE8277; --k-grey:#ADA095; --k-indigo:#B3AEF2; --k-plum:#DB9DCD;
+  --on-c:#1A1310; --focus:#9CC3FF;
+  --shadow:0 1px 0 rgba(0,0,0,.3),0 12px 30px -14px rgba(0,0,0,.8);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.1;margin:0 0 .5em;letter-spacing:-.01em}
+p{margin:0 0 1em}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono)}
+.eyebrow{font:700 13px/1 var(--mono);letter-spacing:.06em;color:var(--ink-2);margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:999px;font-weight:600;text-decoration:none;line-height:1.2}
+.btn.ghost{background:transparent;color:var(--ink)}
+.stamp{display:inline-block;font:700 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--stamp);border:2px solid currentColor;padding:5px 8px;border-radius:4px;transform:rotate(-4deg)}
+.cardstock{background:var(--card);border:1px solid var(--rule);border-radius:6px;box-shadow:7px 7px 0 var(--carbon-paper),var(--shadow)}
+.ruled{background-image:repeating-linear-gradient(to bottom,transparent 0 31px,var(--rule) 31px 32px)}
+
+/* ---------- part labels ---------- */
+.partbar{background:var(--ink);color:var(--paper);font:13px/1.4 var(--mono);padding:8px 0}
+.partbar .wrap{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+.partbar a{color:var(--paper)}
+.partlabel{display:flex;align-items:center;gap:12px;font:700 13px/1 var(--mono);color:var(--ink-2);margin:0 0 18px}
+.partlabel::after{content:"";flex:1;height:1px;background:var(--rule)}
+
+/* ---------- header ---------- */
+.site-head{padding:22px 0}
+.site-head .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.mark{display:flex;align-items:center;gap:10px;font:26px/1 var(--display);text-decoration:none}
+.mark i{width:30px;height:30px;border-radius:50%;background:var(--fob-house);border:3px solid var(--brass);display:grid;place-items:center;font:14px/1 var(--display);font-style:normal;color:var(--fob-ink)}
+.site-head nav{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto;font-weight:500}
+.site-head nav a{text-decoration:none}
+.site-head nav a:hover{text-decoration:underline}
+.theme-btn{border:1px solid var(--rule);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px}
+
+/* ---------- hero ---------- */
+.hero{padding:28px 0 72px}
+.hero h1{font-size:clamp(40px,5.6vw,76px);max-width:15ch}
+.hero .lede{font-size:clamp(17px,1.5vw,20px);max-width:58ch;color:var(--ink-2)}
+.hero .lede b{color:var(--ink);font-weight:600}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:32px;margin-top:34px;align-items:start}
+.wall{background:var(--wood);border-radius:10px;padding:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;box-shadow:inset 0 -6px 0 var(--wood-2),var(--shadow)}
+.wall-cap{grid-column:1/-1;display:flex;justify-content:space-between;font:700 12px/1 var(--mono);color:#F6E7CD;letter-spacing:.06em;padding:2px 2px 0}
+.slot{position:relative;height:310px;border:0;padding:0;background:var(--slot-in);border-radius:5px;box-shadow:inset 0 14px 0 rgba(0,0,0,.28);overflow:hidden;text-align:center}
+.slot .hook{position:absolute;top:24px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--brass)}
+.slot .hang{position:absolute;top:24px;left:0;right:0;display:flex;flex-direction:column;align-items:center;transition:transform .55s cubic-bezier(.3,.7,.2,1),opacity .4s}
+.slot .ring{width:26px;height:26px;border:3px solid var(--brass);border-radius:50%;margin-top:4px}
+.slot .fob{--fs:84px;width:var(--fs);height:var(--fs);border-radius:50%;background:var(--fob);border:4px solid var(--brass-2);display:grid;place-items:center;font:calc(var(--fs)*.46)/1 var(--display);color:var(--fob-ink);margin-top:-4px}
+.slot .key{width:10px;height:46px;background:var(--brass);clip-path:polygon(0 0,100% 0,100% 62%,170% 62%,100% 70%,100% 78%,160% 78%,100% 86%,100% 100%,0 100%);margin-top:-2px}
+.slot .note{position:absolute;right:10px;bottom:72px;padding:5px 7px;white-space:nowrap;background:#F7EEDC;color:#3B2E24;font:700 10px/1.2 var(--mono);border-radius:2px;transform:rotate(5deg);text-align:left;box-shadow:2px 2px 0 rgba(0,0,0,.25);transition:transform .45s,opacity .3s}
+.slot .plate{position:absolute;left:8px;right:8px;bottom:8px;background:var(--brass);color:#2A211B;border-radius:3px;padding:6px 8px;text-align:left;line-height:1.15}
+.slot .plate b{display:block;font:17px/1.1 var(--display);font-weight:400}
+.slot .plate small{font-size:12px}
+.slot .out{position:absolute;top:96px;left:0;right:0;opacity:0;transition:opacity .3s .25s}
+.slot .out .stamp{color:#F0B4AA;background:rgba(0,0,0,.2)}
+.slot[aria-expanded=true] .hang{transform:translateY(240px);opacity:0}
+.slot[aria-expanded=true] .note{transform:translate(-30px,40px) rotate(-8deg);opacity:0}
+.slot[aria-expanded=true] .out{opacity:1}
+.slot:hover .hang{transform:translateY(6px)}
+.slot[aria-expanded=true]:hover .hang{transform:translateY(240px)}
+.stage{min-height:340px}
+.stage-empty{height:100%;min-height:340px;border:2px dashed var(--rule);border-radius:10px;display:grid;place-items:center;text-align:center;color:var(--ink-2);padding:24px}
+.stage-empty p{max-width:30ch;margin:0}
+.stage-open{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+.mini{background:var(--card);border:1px solid var(--rule);border-radius:10px;overflow:hidden;box-shadow:var(--shadow);animation:rise .45s ease-out}
+.mini-top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--paper-2);border-bottom:1px solid var(--rule);font-size:13px}
+.mfob{width:24px;height:24px;border-radius:50%;background:var(--fob);border:2px solid var(--brass);color:var(--fob-ink);display:grid;place-items:center;font:12px/1 var(--display);flex:none}
+.maddr{margin-left:auto;font:12px/1 var(--mono);color:var(--ink-2);background:var(--card);border:1px solid var(--rule);padding:4px 8px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+.mini-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);min-height:250px}
+.mini-side{padding:10px;border-right:1px solid var(--rule);list-style:none;margin:0}
+.mini-side li{position:relative;font-size:12.5px;line-height:1.3;padding:7px 8px 7px 12px;background:var(--paper);border-radius:4px;margin-bottom:6px}
+.mini-side li::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;border-radius:4px 0 0 4px;background:var(--c,var(--rule))}
+.mini-side li em{display:block;font:11px/1.3 var(--mono);font-style:normal;color:var(--ink-2)}
+.mini-page{padding:14px}
+.mini-page .bar{height:8px;border-radius:4px;background:var(--paper-2);margin-bottom:8px}
+.mini-page .bar.t{height:14px;width:80%;background:var(--rule)}
+.slip{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:16px 18px 18px;box-shadow:7px 7px 0 var(--carbon-paper),var(--shadow);transform-origin:top center;animation:unfold .7s cubic-bezier(.2,.8,.2,1)}
+.slip h3{font-size:24px;margin:0 0 4px}
+.slip .form{font:14px/1.5 var(--mono);margin:10px 0}
+.slip .row{display:flex;gap:8px;border-bottom:1px solid var(--rule);padding:4px 0}
+.slip .row span:first-child{color:var(--ink-2);min-width:64px}
+.checks{list-style:none;padding:0;margin:10px 0;font:14px/1.6 var(--mono)}
+.checks li::before{content:"☑ ";color:var(--k-green)}
+.slip .detail{font-size:15px}
+.slip .next{font:700 14px/1.4 var(--mono);border-top:2px solid var(--ink);padding-top:8px;margin-top:10px}
+@keyframes unfold{from{transform:perspective(900px) rotateX(-85deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes rise{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- sections ---------- */
+.sec{padding:84px 0;border-top:1px solid var(--rule)}
+.sec h2{font-size:clamp(32px,3.6vw,50px)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+.copy p{font-size:18px;color:var(--ink-2);max-width:52ch}
+.copy p b{color:var(--ink)}
+.checkout{padding:22px 24px;font:15px/1.5 var(--mono);max-width:520px}
+.checkout .hd{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:6px}
+.checkout .hd b{font:22px/1 var(--display);font-weight:400}
+.checkout dl{display:grid;grid-template-columns:110px 1fr;margin:0;gap:0}
+.checkout dt,.checkout dd{margin:0;padding:6px 0;border-bottom:1px solid var(--rule)}
+.checkout dt{color:var(--ink-2)}
+.checkout .floor{margin-top:14px;padding:10px 12px;border:2px solid var(--stamp);border-radius:4px;color:var(--ink)}
+.checkout .floor b{color:var(--stamp)}
+.checkout .sig{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.rings{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.keyring{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:20px;text-align:center}
+.keyring .bigring{width:96px;height:96px;margin:0 auto -18px;border:6px solid var(--brass);border-radius:50%}
+.keyring .fobs{display:flex;justify-content:center;gap:8px;position:relative}
+.keyring .f{width:58px;height:58px;border-radius:50%;background:var(--fob);border:3px solid var(--brass-2);color:var(--fob-ink);display:grid;place-items:center;font:24px/1 var(--display)}
+.keyring h3{font-size:24px;margin:16px 0 4px}
+.keyring p{font-size:14px;color:var(--ink-2);margin:0}
+.away-slip{max-width:520px;padding:22px 24px}
+.ledger-file{background:var(--slot-in);color:#EFE3CF;border-radius:10px;padding:0;overflow:hidden;box-shadow:var(--shadow)}
+.ledger-file .fhd{display:flex;justify-content:space-between;gap:10px;padding:10px 16px;background:rgba(255,255,255,.07);font:13px/1.3 var(--mono);color:#D8C8AE}
+.ledger-file pre{margin:0;padding:16px;font:14px/1.75 var(--mono);overflow-x:auto;white-space:pre}
+.ledger-file .k{color:#E7C67A}.ledger-file .w{color:#9CC9B0}.ledger-file .a{color:#F2A094}
+.dl-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px}
+.tagcard{position:relative;display:block;text-decoration:none;background:var(--card);border:1px solid var(--rule);border-radius:10px 10px 10px 10px;padding:30px 18px 18px;box-shadow:var(--shadow)}
+.tagcard::before{content:"";position:absolute;top:10px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:3px solid var(--brass);background:var(--paper)}
+.tagcard b{display:block;font:22px/1.2 var(--display);font-weight:400;margin-top:6px}
+.tagcard span{font-size:14px;color:var(--ink-2)}
+.tagcard:hover{transform:translateY(-2px)}
+.site-foot{padding:40px 0 64px;border-top:1px solid var(--rule);font-size:14px;color:var(--ink-2)}
+.site-foot .wrap{display:flex;gap:16px 32px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- browser part ---------- */
+.part2{background:var(--paper-2);padding:64px 0 90px;border-top:4px double var(--rule)}
+.part2 h2{font-size:clamp(30px,3vw,42px)}
+.part2 .intro{max-width:70ch;color:var(--ink-2)}
+.real-browser{display:block;width:100%;height:800px;border:0}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--k-red);margin-right:6px;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.slip .stamp{float:right;margin-top:-4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- colour meanings (one rule per attribute value) ---------- */
+[data-colour=where] [data-zone=tray]{--c:var(--k-green)}
+[data-colour=where] [data-zone=review]{--c:var(--k-amber)}
+[data-colour=where] [data-zone=receipt]{--c:var(--k-navy)}
+[data-colour=where] [data-zone=status]{--c:var(--k-red)}
+[data-colour=where] [data-zone=chrome]{--c:var(--k-grey)}
+[data-colour=state] [data-state=new]{--c:var(--k-blue)}
+[data-colour=state] [data-state=proposed]{--c:var(--k-amber)}
+[data-colour=state] [data-state=committed]{--c:var(--k-green)}
+[data-colour=state] [data-state=written]{--c:var(--k-indigo)}
+[data-colour=state] [data-state=running]{--c:var(--k-red)}
+[data-colour=state] [data-state=declined]{--c:var(--k-grey)}
+[data-colour=who] [data-actor=you]{--c:var(--k-green)}
+[data-colour=who] [data-actor=steward]{--c:var(--k-navy)}
+[data-colour=who] [data-actor=source]{--c:var(--k-amber)}
+[data-colour=who] [data-actor=other]{--c:var(--k-plum)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){
+  .bw-body{grid-template-columns:240px minmax(0,1fr)}
+  .desk{grid-column:1/-1;border-left:0;border-top:1px solid var(--rule)}
+  .dl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:900px){
+  .hero-grid,.two,.stage-open{grid-template-columns:minmax(0,1fr)}
+  .two{gap:32px}
+}
+@media (max-width:700px){
+  .wrap{padding:0 16px}
+  .bw-body{grid-template-columns:minmax(0,1fr)}
+  .side{border-right:0;border-bottom:1px solid var(--rule)}
+  .slot{height:220px}
+  .slot .fob{--fs:56px}
+  .slot .key{height:30px}
+  .slot .note{bottom:58px;right:6px;font-size:9px}
+  .slot .plate small{display:none}
+  .slot[aria-expanded=true] .hang{transform:translateY(190px)}
+  .slot .plate b{font-size:14px}.slot .plate small{font-size:11px}
+  .slot .out{top:70px}
+  .wall{gap:8px;padding:10px}
+  .rings{grid-template-columns:minmax(0,1fr)}
+  .dl-grid{grid-template-columns:minmax(0,1fr)}
+  .site-head nav{display:none}
+  .mini-body{grid-template-columns:minmax(0,1fr)}
+  .mini-page{display:none}
+  .checkout dl{grid-template-columns:92px 1fr}
+  .ledger-file pre{font-size:12px}
+  .sec{padding:60px 0}
+  .bw-top .addr{order:5;flex-basis:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .slot:hover .hang{transform:none}
+  .live{opacity:1}
+}
+</style>
+</head>
+<body>
+
+<div class="partbar"><div class="wrap"><span>Identity prototype · <b>The Front Desk</b></span><span>Part 1 · the site &nbsp;·&nbsp; <a href="#browser">Part 2 · the browser ↓</a></span></div></div>
+
+<header class="site-head"><div class="wrap">
+  <a class="mark" href="#top" aria-label="Dunton home"><i aria-hidden="true">D</i>Dunton</a>
+  <nav aria-label="Site"><a href="#keys">Keys stay here</a><a href="#keyring">Keyrings</a><a href="#away">While you were out</a><a href="#ledger">The ledger</a><a href="#download">Download</a></nav>
+  <button class="theme-btn" type="button" aria-pressed="false"><span>Night desk</span></button>
+</div></header>
+
+<main id="top">
+<div class="wrap"><p class="partlabel">PART 1 · THE SITE</p></div>
+
+<section class="hero" aria-labelledby="h1"><div class="wrap">
+  <p class="eyebrow">DUNTON · A BROWSER FOR WORK THAT LASTS WEEKS</p>
+  <h1 id="h1">The front desk of your working life.</h1>
+  <p class="lede">A tab is not the work. A tab is one temporary view into the work. <b>Dunton keeps the work</b>: every Project gets a numbered slot with its key, its notes, and a ledger of what changed while you were out.</p>
+  <div class="hero-grid">
+    <div class="wall" role="group" aria-label="Wall of Project slots">
+      <div class="wall-cap" aria-hidden="true"><span>PERSONAL KEYRING</span><span>3 SLOTS</span></div>
+      <button class="slot" type="button" data-p="house" aria-expanded="false" aria-controls="stage" style="--fob:var(--fob-house)">
+        <span class="hook" aria-hidden="true"></span>
+        <span class="hang" aria-hidden="true"><span class="ring"></span><span class="fob">01</span><span class="key"></span></span>
+        <span class="note" aria-hidden="true">3 NOTES</span>
+        <span class="out" aria-hidden="true"><span class="stamp">Key out</span></span>
+        <span class="plate"><b>House</b><small>kitchen flooring</small></span>
+        <span class="sr">Pull key 01, House</span>
+      </button>
+      <button class="slot" type="button" data-p="interviews" aria-expanded="false" aria-controls="stage" style="--fob:var(--fob-int)">
+        <span class="hook" aria-hidden="true"></span>
+        <span class="hang" aria-hidden="true"><span class="ring"></span><span class="fob">02</span><span class="key"></span></span>
+        <span class="note" aria-hidden="true">1 NOTE</span>
+        <span class="out" aria-hidden="true"><span class="stamp">Key out</span></span>
+        <span class="plate"><b>Interviews</b><small>Acme prep</small></span>
+        <span class="sr">Pull key 02, Interviews</span>
+      </button>
+      <button class="slot" type="button" data-p="product" aria-expanded="false" aria-controls="stage" style="--fob:var(--fob-prod)">
+        <span class="hook" aria-hidden="true"></span>
+        <span class="hang" aria-hidden="true"><span class="ring"></span><span class="fob">03</span><span class="key"></span></span>
+        <span class="note" aria-hidden="true">4 NOTES</span>
+        <span class="out" aria-hidden="true"><span class="stamp">Key out</span></span>
+        <span class="plate"><b>Product work</b><small>SDK evaluation</small></span>
+        <span class="sr">Pull key 03, Product work</span>
+      </button>
+    </div>
+    <div class="stage" id="stage" aria-live="polite">
+      <div class="stage-empty"><p><b>Pull a key.</b> The slot opens into that Project, live, and the note left in it unfolds into the brief.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec" id="keys" aria-labelledby="h-keys"><div class="wrap two">
+  <div class="copy">
+    <p class="eyebrow">01 · KEYS STAY HERE</p>
+    <h2 id="h-keys">Steward borrows a key. It never keeps one.</h2>
+    <p>Steward is the night clerk: it works while you are away and leaves tidy notes. To touch a Project it checks the key out on a card that says <b>exactly what it may open and when the key comes back</b>.</p>
+    <p>Steward proposes. You sign. When the key comes back, the ledger gets a line.</p>
+  </div>
+  <div class="checkout cardstock" role="figure" aria-label="Checkout card number 0143">
+    <div class="hd"><b>Checkout card</b><span>No. 0143</span></div>
+    <dl>
+      <dt>Key</dt><dd>01 · House</dd>
+      <dt>Borrowed by</dt><dd>Steward</dd>
+      <dt>For</dt><dd>Run 14 · compare 2 quotes</dd>
+      <dt>May open</dt><dd>House ▸ Quotes (read, file)<br>flooringguide.com, 2 supplier sites (read)<br>House ▸ Drafts (write, never send)</dd>
+      <dt>Back by</dt><dd>20:00 today, or when the run ends</dd>
+    </dl>
+    <div class="floor"><b>Still always asks:</b> payments, passwords, captchas.</div>
+    <div class="sig"><span>Signed · you · 18:40</span><span class="stamp">Out 18:40</span></div>
+  </div>
+</div></section>
+
+<section class="sec" id="keyring" aria-labelledby="h-ring"><div class="wrap two">
+  <div class="rings">
+    <div class="keyring"><div class="bigring" aria-hidden="true"></div>
+      <div class="fobs" aria-hidden="true"><span class="f" style="--fob:var(--fob-house)">01</span><span class="f" style="--fob:var(--fob-int)">02</span><span class="f" style="--fob:var(--fob-prod)">03</span></div>
+      <h3>Personal</h3><p>3 slots · own logins, cookies, history</p></div>
+    <div class="keyring"><div class="bigring" aria-hidden="true"></div>
+      <div class="fobs" aria-hidden="true"><span class="f" style="--fob:#5B4A7A">01</span><span class="f" style="--fob:#6B5A2E">02</span></div>
+      <h3>Work</h3><p>2 slots · own logins, cookies, history</p></div>
+  </div>
+  <div class="copy">
+    <p class="eyebrow">02 · ONE KEYRING PER GUEST</p>
+    <h2 id="h-ring">Identities never share a ring.</h2>
+    <p>Each Profile is its own guest at the desk, with its own keyring. A key from Personal never fits a lock in Work. Your bank login stays on one ring; your work email stays on the other.</p>
+    <p>Steward working for Personal <b>cannot see a single Work key</b>. Not even the slot numbers.</p>
+  </div>
+</div></section>
+
+<section class="sec" id="away" aria-labelledby="h-away"><div class="wrap two">
+  <div class="copy">
+    <p class="eyebrow">03 · WHILE YOU WERE OUT</p>
+    <h2 id="h-away">Come back after three weeks. Read one slip.</h2>
+    <p>Projects last days to months, and you leave them for a while. When you take a key back, the slip in the slot tells you what moved, what is stuck, and what waits for your signature.</p>
+    <p>No feed to scroll. <b>3 changes, 1 blocker, 2 suggestions</b>, and the next step you wrote yourself before you left.</p>
+  </div>
+  <div class="slip away-slip ruled" role="figure" aria-label="While you were out slip for House">
+    <span class="stamp">Received 23 Oct</span>
+    <h3>While you were out</h3>
+    <div class="form"><div class="row"><span>For</span><span>you</span></div><div class="row"><span>Slot</span><span>01 · House</span></div><div class="row"><span>Away</span><span>23 days</span></div></div>
+    <ul class="checks"><li>3 changes</li><li>1 blocker</li><li>2 suggestions waiting</li></ul>
+    <p class="detail">The oak quote came in 11% lower on 4 Oct. Run 14 is comparing both quotes. It stopped at a supplier password and is waiting for you.</p>
+    <p class="next">Next: compare the two finalist quotes</p>
+  </div>
+</div></section>
+
+<section class="sec" id="ledger" aria-labelledby="h-ledger"><div class="wrap two">
+  <div class="copy">
+    <p class="eyebrow">04 · THE LEDGER</p>
+    <h2 id="h-ledger">Every key out, every key in. In plain text.</h2>
+    <p>Every write makes a receipt. Receipts go in one file per Project, on your disk, in plain text. Open it in any editor. Search it with grep. Delete it and it is gone.</p>
+    <p>Your data lives in <b>files you own</b>, not in our database.</p>
+  </div>
+  <div class="ledger-file" role="figure" aria-label="ledger.md file excerpt">
+    <div class="fhd"><span>~/Dunton/Personal/House/ledger.md</span><span>7 lines</span></div>
+<pre>2026-09-30 10:02  <span class="k">KEY OUT</span>  Steward · back by 12:00
+2026-09-30 10:41  <span class="w">WRITTEN</span>  Receipt 0139 · 3 sources saved
+2026-09-30 11:58  <span class="k">KEY IN </span>  Steward · 1 run · 0 asks
+2026-10-04 08:15  <span class="w">NEW    </span>  Quote: oak plank, 11% lower
+2026-10-04 09:20  <span class="w">WRITTEN</span>  Receipt 0142 · 12 sources saved
+2026-10-23 18:40  <span class="k">KEY OUT</span>  Steward · Run 14 · back by 20:00
+2026-10-23 18:41  <span class="a">ASKED  </span>  password on supplier site</pre>
+  </div>
+</div></section>
+
+<section class="sec" id="download" aria-labelledby="h-dl"><div class="wrap">
+  <p class="eyebrow">05 · TAKE YOUR KEY</p>
+  <h2 id="h-dl">Get your desk.</h2>
+  <p class="copy" style="color:var(--ink-2);font-size:18px;max-width:60ch">Dunton is Chromium underneath, so your sites work. Version 0.19 · 23 Oct 2026. Your slots and ledgers stay on your disk.</p>
+  <div class="dl-grid">
+    <a class="tagcard" href="#download"><span>macOS 14 or newer</span><b>Mac</b><span>Apple silicon and Intel</span></a>
+    <a class="tagcard" href="#download"><span>Windows 11</span><b>Windows</b><span>x64 and Arm</span></a>
+    <a class="tagcard" href="#download"><span>.deb · .rpm · AppImage</span><b>Linux</b><span>x64</span></a>
+    <a class="tagcard" href="#download"><span>Staying on Chrome?</span><b>Extension</b><span>Same slots, same ledger</span></a>
+  </div>
+</div></section>
+</main>
+
+<footer class="site-foot"><div class="wrap">
+  <span><b style="font-family:var(--display);font-weight:400;font-size:18px;color:var(--ink)">Dunton</b> · The desk is yours. Steward only works the night shift.</span>
+  <span>Privacy · Ledger format · Changelog · Contact</span>
+</div></footer>
+
+<section class="part2" id="browser" aria-labelledby="h-bw"><div class="wrap">
+  <p class="partlabel">PART 2 · THE BROWSER</p>
+  <h2 id="h-bw">House is open on the desk.</h2>
+  <p class="intro">The real thing. Same House Project, in Dunton's own design. Focus a suggestion and press Enter to accept it.</p>
+  <iframe class="real-browser" src="real-browser.html" title="Dunton Browser, interactive demo" loading="lazy"></iframe>
+</div></section>
+
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const root=document.documentElement;
+
+/* theme */
+const rb=$('iframe.real-browser');
+function setTheme(t){root.dataset.theme=t;$$('.theme-btn').forEach(b=>{b.setAttribute('aria-pressed',String(t==='dark'));b.querySelector('span').textContent=t==='dark'?'Day desk':'Night desk';});rb.src="real-browser.html?theme="+t;}
+setTheme(root.dataset.theme||'light');
+$$('.theme-btn').forEach(b=>b.addEventListener('click',()=>setTheme(root.dataset.theme==='dark'?'light':'dark')));
+
+/* labels: every colour also has text + glyph */
+const ZL={tray:'▭ tray',review:'△ review',receipt:'≡ receipt',status:'◉ status',chrome:'▔ chrome'};
+const AL={you:'● you',steward:'◐ Steward',source:'↗ source',other:'○ other Profile'};
+
+/* ---------- hero toy ---------- */
+const HERO={
+  house:{n:'01',name:'House',fob:'var(--fob-house)',addr:'flooringguide.com/kitchens/oak-vs-vinyl',
+    items:[['committed','tray','you','Oak vs vinyl durability'],['new','tray','source','Quote: oak plank, 11% lower'],['proposed','review','steward','File 4 Saturday captures'],['running','status','steward','Run 14 · comparing 2 quotes']],
+    away:'23 days',checks:['3 changes','1 blocker','2 suggestions waiting'],
+    detail:'The oak quote came in 11% lower on 4 Oct. Run 14 is comparing both quotes and stopped at a supplier password.',next:'compare the two finalist quotes'},
+  interviews:{n:'02',name:'Interviews',fob:'var(--fob-int)',addr:'acme.example/careers/staff-engineer',
+    items:[['committed','tray','you','Acme job post · saved'],['committed','tray','you','Notes: 4 STAR stories'],['proposed','review','steward','Draft: 3 questions for the panel'],['written','receipt','you','Receipt 0087 · 5 sources']],
+    away:'6 days',checks:['1 change','0 blockers','1 suggestion waiting'],
+    detail:'Acme moved the panel to Thursday. Steward drafted three questions for it; they wait under the bell.',next:'rehearse the scaling story out loud'},
+  product:{n:'03',name:'Product work',fob:'var(--fob-prod)',addr:'docs.sdk-b.dev/changelog',
+    items:[['committed','tray','you','SDK A vs SDK B · rate limits'],['new','tray','source','SDK B 3.2 changelog'],['written','receipt','steward','Run 9 · read 2 changelogs · done'],['proposed','review','steward','Add auth notes to comparison']],
+    away:'2 days',checks:['4 changes','0 blockers','1 suggestion waiting'],
+    detail:'Both SDKs shipped releases. Run 9 read the changelogs. SDK B fixed the auth bug you flagged.',next:'try the SDK B auth flow'}
+};
+const stage=$('#stage'), emptyStage=stage.innerHTML;
+$$('.slot').forEach(btn=>btn.addEventListener('click',()=>{
+  const wasOut=btn.getAttribute('aria-expanded')==='true';
+  $$('.slot').forEach(b=>{b.setAttribute('aria-expanded','false');b.querySelector('.sr').textContent='Pull key '+HERO[b.dataset.p].n+', '+HERO[b.dataset.p].name;});
+  if(wasOut){stage.innerHTML=emptyStage;return;}
+  btn.setAttribute('aria-expanded','true');
+  const p=HERO[btn.dataset.p];
+  btn.querySelector('.sr').textContent='Return key '+p.n+', '+p.name;
+  stage.innerHTML=`<div class="stage-open">
+    <div class="mini" data-colour="where" style="--fob:${p.fob}">
+      <div class="mini-top"><span class="mfob">${p.n}</span><b>${p.name}</b><span class="maddr">${p.addr}</span></div>
+      <div class="mini-body"><ul class="mini-side">${p.items.map(([s,z,a,t])=>`<li data-state="${s}" data-zone="${z}" data-actor="${a}">${s==='running'?'<span class="live" aria-hidden="true"></span>':''}${esc(t)}<em>${ZL[z]} · ${AL[a]}</em></li>`).join('')}</ul>
+      <div class="mini-page" aria-hidden="true"><div class="bar t"></div><div class="bar"></div><div class="bar" style="width:90%"></div><div class="bar" style="width:70%"></div><br><div class="bar"></div><div class="bar" style="width:84%"></div></div></div>
+    </div>
+    <div class="slip ruled"><span class="stamp">Received</span><h3>While you were out</h3>
+      <div class="form"><div class="row"><span>Slot</span><span>${p.n} · ${p.name}</span></div><div class="row"><span>Away</span><span>${p.away}</span></div></div>
+      <p class="sr">Welcome back to ${p.name} · away ${p.away} · ${p.checks.join(' · ')}</p>
+      <ul class="checks">${p.checks.map(c=>`<li>${c}</li>`).join('')}</ul>
+      <p class="detail">${p.detail}</p><p class="next">Next: ${p.next}</p></div>
+  </div>`;
+}));
+
+/* ---------- the real browser ---------- */
+window.addEventListener('message',e=>{if(e.data&&e.data.type==='dunton-real-browser:height'&&e.source===rb.contentWindow)rb.style.height=e.data.height+'px';});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+[      0ms] pid=1040
+[    203ms] gpui view class=GPUIView superview class=NSView contentView frame w=1000 h=701
+[   2939ms] T1 content CGSize { width: 1000.0, height: 701.0 } web frame x=260 y=0 w=740 h=701
+[   2939ms] T1 firstResponder=GPUIView isKey=false appActive=false visible=false page=[ready|active=BODY|val=|hasFocus=false|sel=alpha|scrollY=0]
+[   2939ms] SHOT 01-hosting-window.png -o -l 10697
+could not create image from window
+  harness: screencapture -o -l 10697 -> shots/01-hosting-window.png rc=1
+[   4510ms] SHOT 01b-hosting-region.png -W 10697
+could not create image from rect
+  harness: screencapture -R 374,216,980,719 (window 10697) -> shots/01b-hosting-region.png rc=1
+[   7136ms] T1 after resize content w=1300 h=851 web frame x=260 y=0 w=1040 h=851 -> width_ok=true height_ok=true
+[   7136ms] SHOT 02-resized-window.png -o -l 10697
+could not create image from window
+  harness: screencapture -o -l 10697 -> shots/02-resized-window.png rc=1
+[   8703ms] T2 hitTest at overlay-over-page point -> Some("NSKVONotifying_WKWebView")
+[   8703ms] SHOT 03-overlay-region.png -W 10697
+could not create image from rect
+  harness: screencapture -R 374,66,1274,866 (window 10697) -> shots/03-overlay-region.png rc=1
+[  10291ms] T3 popup open_window ok=true
+[  11444ms] T3 child frame x=924 y=626 w=280 h=140 parent frame x=364 y=175 w=1300 h=883 child level=0 parent isKey=false child isKey=false
+[  11444ms] SHOT 04-child-popup-region.png -W 10697
+could not create image from rect
+  harness: screencapture -R 374,66,1274,866 (window 10697) -> shots/04-child-popup-region.png rc=1
+[  13856ms] T3 after parent move by (-120,-80): child moved by (-120,-80) tracks=true
+[  13856ms] SHOT 05-child-popup-after-move.png -W 10697
+could not create image from rect
+  harness: screencapture -R 254,146,1274,866 (window 10697) -> shots/05-child-popup-after-move.png rc=1
+[  15736ms] T4.0 firstResponder=GPUIView isKey=false appActive=false visible=false page=[ready|active=BODY|val=|hasFocus=false|sel=alpha|scrollY=0] | gpui typed="" gpui_focused=true
+[  15738ms] gpui: field mouse_down -> focus (fix_focus=false)
+[  15945ms] gpui: key_down "a"
+[  15947ms] gpui: key_down "b"
+[  15948ms] gpui: key_down "c"
+[  16470ms] T4.a click GPUI field + type abc: firstResponder=GPUIView isKey=false appActive=false visible=false page=[ready|active=BODY|val=|hasFocus=false|sel=alpha|scrollY=0] | gpui typed="abc" gpui_focused=true
+[  16992ms] gpui: key_down "x"
+[  16992ms] gpui: key_down "y"
+[  16993ms] gpui: key_down "z"
+[  17725ms] T4.b click page input + type xyz: firstResponder=GPUIView isKey=false appActive=false visible=false page=[ready|active=BODY|val=|hasFocus=false|sel=alpha|scrollY=0] | gpui typed="abcxyz" gpui_focused=true
+[  17725ms] gpui: field mouse_down -> focus (fix_focus=false)
+[  18036ms] gpui: key_down "d"
+[  18769ms] T4.c click GPUI field again + type d: firstResponder=GPUIView isKey=false appActive=false visible=false page=[ready|active=BODY|val=|hasFocus=false|sel=alpha|scrollY=0] | gpui typed="abcxyzd" gpui_focused=true
+[  19077ms] T4.d makeFirstResponder(web)=true: firstResponder=NSKVONotifying_WKWebView isKey=false appActive=false visible=false page=[ready|active=BODY|val=|hasFocus=false|sel=alpha|scrollY=0] | gpui typed="abcxyzd" gpui_focused=true
+[  19386ms] T4.e makeFirstResponder(gpui view)=true: firstResponder=GPUIView isKey=false appActive=false visible=false page=[ready|active=BODY|val=|hasFocus=false|sel=alpha|scrollY=0] | gpui typed="abcxyzd" gpui_focused=true
+[  19909ms] gpui: key_down "e"
+[  20434ms] T4.f [fix on] click page input + type e: firstResponder=GPUIView isKey=false appActive=false visible=false page=[ready|active=BODY|val=|hasFocus=false|sel=alpha|scrollY=0] | gpui typed="abcxyzde" gpui_focused=true
+[  20437ms] gpui: field mouse_down -> focus (fix_focus=true)
+[  20752ms] gpui: key_down "e"
+[  21486ms] T4.g [fix on] click GPUI field + type e: firstResponder=GPUIView isKey=false appActive=false visible=false page=[ready|active=BODY|val=|hasFocus=false|sel=alpha|scrollY=0] | gpui typed="abcxyzdee" gpui_focused=true
+[  21486ms] SHOT 06-after-focus-tests.png -W 10697
+could not create image from rect
+  harness: screencapture -R 254,146,1274,866 (window 10697) -> shots/06-after-focus-tests.png rc=1
+[  24661ms] IDLE_START ps(time,rss_kb)=[0:00.38 108768] renders=14 paints=14
+  harness: ps time,rss(kb),%cpu =   0:00.38 108768   0.0
+[  29936ms] IDLE_T5 ps(time,rss_kb)=[0:00.38 108768] renders=14 paints=14
+  harness: ps time,rss(kb),%cpu =   0:00.38 108768   0.0

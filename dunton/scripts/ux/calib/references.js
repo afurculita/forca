@@ -1,0 +1,3 @@
+// Written by scripts/ux/measure.cjs --calib on 2026-10-30T14:26Z. Do not edit by hand.
+// Per width: territory = the replica's chrome share (the frame-at-rest low); heft = the replica's window Heft at rest.
+DuntonHeft.references = {"territory":{"onerow":0.058,"strip":0.098,"sidebar":0.181,"vtabs":0.241},"heft":{"onerow":3.6,"strip":5.9,"sidebar":4.9,"vtabs":11.7},"byWidth":{"960":{"territory":{"onerow":0.074,"strip":0.126,"sidebar":0.271,"vtabs":0.336},"heft":{"onerow":3.6,"strip":5.9,"sidebar":4.9,"vtabs":11.7}},"1440":{"territory":{"onerow":0.058,"strip":0.098,"sidebar":0.181,"vtabs":0.241},"heft":{"onerow":3.6,"strip":5.9,"sidebar":4.9,"vtabs":11.7}}},"at":"2026-10-30T14:26Z","heftVersion":3};

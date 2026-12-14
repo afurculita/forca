@@ -1,0 +1,96 @@
+competitor	name	status	summary
+arc	Arc Max AI (Tidy tabs, titles, ChatGPT shortcut, link previews)	deprecated	Narrow opt-in AI helpers; Ask on Page removed 2025-08-28.
+arc	Arc Search mobile AI (Browse for Me)	deprecated	iOS/Android AI disabled and sign-in lost on 2026-11-23.
+ardia	AI chat and agent (deferred)	announced	Dia-style Chat, skills, apps and agent are deferred on purpose; 59 rows.
+aside	Multi-provider model picker	ga	Pick model/provider (OpenAI, Gemini, Grok, DeepSeek, OpenRouter) per task.
+aside	Bring your own subscription or API key	ga	Use your ChatGPT or Claude subscription or an API key.
+aside	Search and Ask modes in task input	ga	Task box has Search and Ask modes besides running tasks.
+aside	@-mention context in task input	ga	Add tabs/files/context to a task with @.
+aside	Side panel chat with page context	ga	Side panel keeps page context while switching tabs.
+aside	Image generation in chat	ga	Chat can generate images.
+aside	Recent tasks and chat history	ga	List of past tasks and chats with new-chat option.
+brave	Leo tab organizer / tab focus	ga	Leo groups tabs by topic or gathers them into a new window and can focus on selected tab content.
+brave	Leo page chat (summarize/translate/analyze)	ga	Ask Leo about the current page, summarize, rewrite, translate.
+brave	Leo documents (PDF, Google Docs/Sheets)	ga	Analyze PDFs, Google Docs and Sheets; PDF text extraction at upload.
+brave	Leo image and file attachments	ga	Upload, paste or drag images and files into Leo; lightbox preview; full-page screenshot with preview dialog.
+brave	Leo @-mentions for tabs, history, bookmarks	ga	Attach tabs, history and bookmarks to a conversation by typing @; multiple tab contexts per chat.
+brave	Leo Skills	ga	Reusable named prompts the user defines and invokes.
+brave	Leo Task UI	ga	Leo chat shows tasks/steps for tool-using answers.
+brave	Leo search-enhanced answers and inline results	ga	Uses Brave Search for current answers with inline citations and search results.
+brave	Leo temporary chats	ga	Chats not saved to history and deleted on close.
+brave	Leo conversation history and search	ga	Local history at brave://leo-ai; search, share and copy whole conversation.
+brave	Leo model picker (Mixtral, Claude, Llama, DeepSeek R1, Gemma, Ocelot)	ga	Choose model per conversation with capability descriptions; automatic default model.
+brave	Leo Premium	plan-gated	Paid tier with more models and higher limits; account used for verification only.
+brave	Leo Bring Your Own Model (BYOM) incl. Ollama autodiscovery	ga	Use local or remote OpenAI-compatible models; tool support for BYOM; Ollama list auto-discovery.
+brave	Leo code execution tool with charts	ga	Leo can run code and create charts in answers.
+brave	Leo math rendering	ga	Renders mathematical equations in answers.
+brave	Leo video transcripts and YouTube context	ga	Leo uses video transcripts as page context.
+browseros	Chat mode (ask about page)	ga	Chat about the current page for Q&A, summary, extraction and translation.
+browseros	Bring your own LLM	ga	Use OpenAI-compatible, Azure OpenAI, AWS Bedrock, Gemini, OpenRouter and other providers with your own keys.
+browseros	ChatGPT Pro/Plus and GitHub Copilot subscription login	ga	Use existing ChatGPT or Copilot subscriptions via OAuth as model providers.
+browseros	Local models (Ollama, LM Studio)	ga	Run the agent with local models.
+browseros	Voice input in chat bar	ga	Dictate prompts in the chat bar.
+browseros	Custom agent prompts	ga	Personalize agent behavior with custom prompts.
+browseros	Agent conversation history	ga	Agent conversations are saved automatically.
+chrome	Gemini side panel	ga	Persistent Gemini chat across tabs; dock or pop out.
+chrome	Current-tab context	ga	Uses current tab by default.
+chrome	Multi-tab context (up to 10)	ga	Add tabs with @ or Add tabs button.
+chrome	Share current tab by default setting	ga	Controls default sharing in new chats.
+chrome	Gemini Live	ga	Talk while you browse.
+chrome	Media understanding	ga	Ask about audio/video already played.
+chrome	Model switcher and recent chats	ga	Switch models, view recent chats.
+claude-for-chrome	Cowork side panel (saved, synced sessions)	plan-gated	Side-panel sessions are saved to history and sync across web, Claude Desktop and mobile; skills, plugins, connectors work.
+claude-for-chrome	Classic side panel	ga	Older side-panel experience, switchable from the three-dot menu.
+claude-for-chrome	Image upload and screen-region capture	ga	Upload images or capture screen regions to point at elements.
+claude-for-chrome	Contextual prompt suggestions	ga	Suggested prompts based on the site you are viewing.
+claude-for-chrome	All public Claude models	ga	Model choice includes all public models.
+comet	Sidebar assistant	ga	Ask about any page; highlight text for instant explanation.
+comet	Ask button	ga	Contextual info about open pages.
+comet	Multi-tab context / cross-tab synthesis	ga	Compare and summarize across open tabs.
+comet	Voice mode	ga	Talk to assistant.
+comet	Deep Research	ga	Research with sources.
+comet	Model Council	plan-gated	Multi-model deliberation.
+comet	Mobile voice assistant	beta	Hands-free mobile assistant.
+dia	AI chat in URL bar / sidebar	ga	Chat with page, tabs and history from an always-available chat.
+dia	Chat with tabs	ga	Mention tabs or attach pages to chat context.
+dia	Page attachments in chat	ga	Attach pages inline to a chat.
+dia	Ask on Page with tool tours	ga	Sample queries on sites with connected tools.
+dia	Streaming first answer block immediately	ga	Answers begin streaming at once.
+dia	Adaptive deliberation by question complexity	ga	Simple questions answered directly; hard ones get deeper research.
+dia	Chat send-now / queue / stop controls	ga	Interrupt immediately or queue follow-ups.
+dia	Faster Chat starts (preloaded tools)	ga	Built-in tools preloaded for sooner answers.
+dia	Reports across tabs and apps	ga	Reports from tabs, Slack, Notion, Calendar.
+edge	Copilot in Edge (chat, redesigned new tab page)	ga	Chat with Copilot about the page; new tab page combines chat, search and navigation.
+edge	Page summarization	ga	Copilot condenses pages and answers questions about them.
+edge	Multi-tab reasoning (compare across tabs)	ga	Copilot compares and summarizes open tabs with permission.
+edge	Copilot Vision	ga	Hands-free help using what is on screen, with permission.
+edge	Copilot Voice	ga	Voice conversation; now on mobile.
+edge	Study and Learn mode, Copilot quizzes	ga	Guided study sessions, quizzes and flashcards from page content.
+edge	Writing assistant	regional	Drafts, rewrites and tone changes where you type; US only.
+edge	Podcasts from tabs	regional	Turns tabs into an audio podcast; English only.
+edge	Image Creator	ga	Generates images from text.
+fellou	Page-context chat and multi-page comparison	ga	Ask about the current page and compare multiple pages.
+fellou	Multi-LLM orchestration	ga	Uses several models behind tasks.
+firefox	Smart Window	regional	Opt-in AI window type with an assistant that answers about pages, searches the web and can act on tabs; model choice.
+firefox	Smart Window web search with citations	regional	Assistant answers current questions with inline sources via Exa, no results page.
+firefox	Smart Window model selection and new tab address bar	regional	Choose the AI model; New Tab gets an address bar.
+firefox	Smart Window resume conversation starters	regional	Resume prior conversations with starters.
+firefox	Planned Smart Window controls	announced	Planned: resurface recent sessions and user control over which tabs are shared.
+firefox	AI chatbot sidebar	ga	Sidebar chatbot with provider choice (incl. Copilot); Summarize now sends page address.
+firefox	AI Controls	ga	Settings to choose or disable AI features; Manage AI quick action.
+genspark	On-device model	announced	Vendor-claimed on-device/offline model (unverified).
+openwork	Any-model support (50+ providers, BYO key)	ga	Use your own API keys for Anthropic, OpenAI, Google and others, built on OpenCode.
+openwork	Sign in with ChatGPT	ga	Use a ChatGPT subscription as the model provider instead of an API key.
+openwork	Local models (Ollama, OpenAI-compatible servers)	ga	Run chats against a local Ollama or any OpenAI-compatible endpoint.
+openwork	Model picker with pinned and recent models	ga	Composer picker lists pinned, recent and per-provider models.
+openwork	OpenWork Models (managed models via AI Gateway)	plan-gated	Teams get managed models (for example GPT-6.1 Terra, Kimi K3.1 Pro, DeepSeek V4.1 Flash) without own keys.
+openwork	Auto model with usage wall	ga	A free Auto model mode with a usage notice that prompts sign-in when the limit is hit.
+openwork	Show model reasoning toggle	ga	Optionally request readable model reasoning in chats (off by default).
+openwork	Native dictation (macOS, Windows)	ga	Dictate into the composer with native voice input.
+opera-neon	Neon Chat	ga	Chat agent that works within a Task.
+opera-neon	Neon Research (deep research)	plan-gated	Deep research with sources.
+opera	Opera AI (Ask AI)	ga	Free built-in assistant, rebuilt on Neon Chat Agent in R3; Ask AI button top right, chat panel on right.
+opera	Opera AI Tab Island awareness and YouTube Q&A	ga	Assistant answers within one Tab Island and about playing video.
+opera	AI Image Generator	ga	Create images from text prompts.
+opera	Tab Commands (AI tab organization)	ga	Natural-language commands to close, group or organize tabs.
+safari	Siri AI integration (OS level)	beta	macOS 27 brings Siri AI built on next-gen Apple Intelligence; beta, English first; Safari-specific scope unclear.

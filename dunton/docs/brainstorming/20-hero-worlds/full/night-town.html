@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton Night Town</title>
+<meta name="description" content="Dunton is a browser where every Project is a home that keeps its lights on, however long you're away.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --mag: #E4599B; --teal: #3ECFB2; --sun: #FFC945; --coral: #FF6B4A; --vio: #8B5CF6;
+  --cream: #FFF7EC; --ink: #33291F; --dusk: #5934C4; --night: #241A55; --deep: #1E1650; --road: #38306A;
+  --gutter: clamp(16px, 6.5vw, 96px);
+  /* Paper tooth: fractal noise, multiplied. Mottle: slow pigment pooling, soft-light. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .15 0 0 0 0 .1 0 0 0 -1.5 .95'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.009' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.6 0 0 0 -.3 1.6 0 0 0 -.3 1.6 0 0 0 -.3 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+html { overflow-x: hidden; }
+body { background: var(--night); color: var(--ink); font: 400 17px/1.55 'IBM Plex Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; }
+h1, h2, h3 { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -.04em; margin: 0; font-variation-settings: 'opsz' 96; }
+h1 .dot, h2 .dot, h3 .dot { color: var(--sun); }
+.btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 24px 15px 19px; border-radius: 999px; background: var(--sun); color: var(--ink); font: 600 16px/1 'IBM Plex Sans', sans-serif; text-decoration: none; box-shadow: 0 3px 0 rgba(36,26,85,.55); transition: transform .2s ease; }
+.btn:hover { transform: translateY(-1px); }
+.btn:focus-visible, .bar a:focus-visible, .alt:focus-visible, footer a:focus-visible, .card button:focus-visible { outline: 3px solid var(--sun); outline-offset: 4px; }
+.btn svg { width: 18px; height: 18px; }
+.ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 28px; }
+.alt { font-size: 15px; color: rgba(255,247,236,.9); text-decoration: underline; text-decoration-color: rgba(255,247,236,.45); text-underline-offset: 5px; }
+.alt:hover { text-decoration-color: var(--sun); }
+.wrap { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; }
+/* A painted horizon: every section starts with a wobbly strip in the colour of the one above. */
+.horizon { position: absolute; z-index: 2; top: -1px; left: 0; right: 0; height: 34px; pointer-events: none; }
+.horizon svg { display: block; width: 100%; height: 100%; }
+.paper { position: absolute; inset: 0; pointer-events: none; }
+.paper::before { content: ''; position: absolute; inset: 0; background-image: var(--grain); background-size: 220px; mix-blend-mode: multiply; opacity: .72; }
+.paper::after { content: ''; position: absolute; inset: 0; background-image: var(--mottle); background-size: 640px; mix-blend-mode: soft-light; opacity: .5; }
+
+/* ---------- 1. hero: dusk ---------- */
+.hero { position: relative; height: 100vh; height: 100svh; min-height: 640px; overflow: hidden; background: var(--cream); color: var(--cream); }
+.scene { position: absolute; inset: 0; animation: arrive 2s cubic-bezier(.2,.7,.2,1) both; }
+.scene > * { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.scene .night { background: linear-gradient(180deg, #1E1650 0%, #33267E 40%, #45379A 66%, #2C236E 100%); mix-blend-mode: multiply; opacity: 0; transition: opacity .45s ease; pointer-events: none; }
+.scene .top { pointer-events: none; touch-action: none; }
+.scene .top .hit { pointer-events: all; cursor: grab; touch-action: none; }
+.scene .top .clockctl { outline: none; }
+.scene .top .clockctl:focus-visible .ring { opacity: 1; }
+.scene .grain { pointer-events: none; background-image: var(--grain); background-size: 220px; mix-blend-mode: multiply; opacity: .72; }
+.scene .grain::after { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: var(--mottle); background-size: 640px; mix-blend-mode: soft-light; opacity: .5; }
+.scene .lit { transition: opacity 1.1s ease; }
+.scene .cloud { animation: drift 48s ease-in-out infinite alternate; will-change: transform; }
+.paused .cloud { animation-play-state: paused; }
+.scene canvas { display: none; }
+.photo .scene .art, .photo .scene .cloud, .photo .scene .top, .photo .scene .grain { display: none; }
+.photo .scene canvas { display: block; }
+@keyframes arrive { from { opacity: 0; } }
+@keyframes drift { from { transform: translateX(-1.1%); } to { transform: translateX(1.1%); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
+.bar { position: absolute; z-index: 3; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 22px var(--gutter); }
+.word { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 600 21px/1 'Bricolage Grotesque', sans-serif; letter-spacing: -.02em; }
+.word svg { width: 22px; height: 22px; }
+.bar .mono { text-decoration: none; opacity: .85; }
+.copy { position: absolute; z-index: 2; left: var(--gutter); top: clamp(96px, 15.5vh, 150px); max-width: min(560px, 44vw); }
+.copy > * { animation: rise 1.2s cubic-bezier(.2,.7,.2,1) both; }
+.copy > :nth-child(2) { animation-delay: .15s; } .copy > :nth-child(3) { animation-delay: .3s; } .copy > :nth-child(4) { animation-delay: .45s; }
+h1 { font-size: clamp(54px, 7.6vw, 120px); line-height: .9; }
+.lede { font-size: clamp(17px, 1.35vw, 20px); line-height: 1.5; max-width: 30ch; margin: 22px 0 0; color: rgba(255,247,236,.94); }
+.cap { margin: 22px 0 0; color: rgba(255,247,236,.86); display: flex; align-items: center; gap: 10px; }
+.cap b { font-weight: 500; color: var(--sun); }
+.cap .mini { display: none; width: 44px; height: 44px; flex: none; cursor: grab; touch-action: none; outline: none; border-radius: 50%; }
+.cap .mini:focus-visible { box-shadow: 0 0 0 3px var(--sun); }
+.photo .cap .mini { display: block; }
+
+/* ---------- 2. evening: inside the House ---------- */
+.inside { position: relative; overflow: hidden; background: #9E3369; color: var(--cream); padding: clamp(96px, 11vw, 150px) 16px clamp(80px, 9vw, 128px); }
+.inside .wall { position: absolute; inset: 0; width: 100%; height: 100%; }
+.inside .head { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto clamp(48px, 5vw, 72px); }
+.inside h2 { font-size: clamp(42px, 5.4vw, 80px); line-height: .94; margin-top: 16px; }
+.inside .eyebrow { opacity: .88; }
+.window { position: relative; z-index: 1; width: min(1200px, calc(100% - 28px)); margin: 0 auto; }
+.window .invite { display: flex; align-items: center; gap: 12px; margin: 0 0 28px 6px; color: var(--sun); }
+.window .invite i { display: inline-block; width: 28px; height: 1px; background: currentColor; }
+.window .pane { position: relative; }
+.window .spill { position: absolute; inset: -74px -96px -46px; background: #C04B7E; border-radius: 46px; filter: url(#edgeBig); opacity: .75; }
+.window .frame { position: absolute; inset: -26px -18px -16px; background: var(--cream); filter: url(#edge); }
+.window .frame::after { content: ''; position: absolute; inset: 9px 6px 5px; border: 3px solid #E9D9C3; }
+.window iframe { position: relative; display: block; width: 100%; height: 720px; border: 0; background: var(--cream); }
+.window .sill { position: relative; height: 18px; margin: 16px -40px 0; background: var(--cream); filter: url(#edge); box-shadow: 0 9px 0 #6E1F4C; }
+.window .box { position: relative; display: block; width: min(560px, 74%); height: auto; margin: 4px auto 0; }
+.window figcaption { margin: 34px auto 0; max-width: 62ch; text-align: center; opacity: .9; line-height: 1.7; }
+.window.nudge .invite { animation: beckon .9s ease 1; }
+.window.nudge .pane { animation: lift .9s ease 1; }
+@keyframes beckon { 0%, 100% { transform: translateX(0); } 35% { transform: translateX(10px); } 70% { transform: translateX(-4px); } }
+@keyframes lift { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-6px); } }
+.photo.inside .wall { display: none; }
+.photo.inside { background: linear-gradient(rgba(36,26,85,.42), rgba(36,26,85,.42)), var(--photo) center / cover no-repeat; }
+
+/* ---------- 3. the night deepens: four windows, four hours ---------- */
+.rows { position: relative; overflow: hidden; background: #4A2CAD; color: var(--cream); padding: clamp(88px, 10vw, 150px) var(--gutter) clamp(96px, 11vw, 160px); }
+.rows .skyart { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rows .list { display: grid; gap: clamp(80px, 10vw, 160px); }
+.row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+.row:nth-child(even) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.row:nth-child(even) .text { order: 2; }
+.row .kicker { color: var(--sun); display: flex; gap: 14px; align-items: baseline; }
+.row .kicker span + span { color: rgba(255,247,236,.6); }
+.row h3 { font-size: clamp(32px, 3.6vw, 52px); line-height: 1; margin: 16px 0 0; }
+.row p { max-width: 34ch; margin: 18px 0 0; color: rgba(255,247,236,.9); }
+.frame { position: relative; margin: 0; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 3px; background: var(--deep); }
+.frame[data-tall] { aspect-ratio: 1 / 1; }
+.rows .paper::after { display: none; }
+.frame .fscene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.frame .crop { position: absolute; overflow: hidden; background: var(--cream); }
+.frame .crop iframe { position: absolute; left: 0; top: 0; width: 1200px; height: 800px; border: 0; pointer-events: none; transform-origin: 0 0; background: var(--cream); }
+.frame.photo .fscene { display: none; }
+.frame.photo { background: var(--photo) center / cover no-repeat; }
+
+/* ---------- 4. the small hours: one hidden delight ---------- */
+.delight { position: relative; overflow: hidden; background: var(--deep); color: var(--cream); padding: clamp(80px, 9vw, 128px) var(--gutter); }
+.delight .wrap { display: grid; gap: 36px; }
+.card { background: rgba(255,247,236,.06); border: 1px solid rgba(255,247,236,.18); border-radius: 16px; padding: 28px 28px 26px; max-width: 420px; }
+.card .kicker { color: var(--sun); }
+.card h3 { font-size: clamp(26px, 2.4vw, 34px); line-height: 1.05; margin: 12px 0 0; }
+.card p { margin: 12px 0 0; color: rgba(255,247,236,.86); }
+.card button { margin-top: 20px; padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(255,247,236,.5); background: transparent; color: var(--cream); font: 500 14px/1 'IBM Plex Sans', sans-serif; cursor: pointer; }
+.card button:hover { border-color: var(--sun); color: var(--sun); }
+.terrace { display: none; }
+.delight.open .terrace { display: block; }
+.terrace svg { display: block; width: 100%; height: auto; border-radius: 3px; }
+.terrace .w { cursor: pointer; outline: none; }
+.terrace .w .on { opacity: 0; transition: opacity .6s ease; }
+.terrace .w.lit .on { opacity: 1; }
+.terrace .w:focus-visible .pane { stroke: var(--sun); stroke-width: 4; }
+.terrace .tcap { margin: 18px 0 0; display: flex; gap: 18px; align-items: center; color: rgba(255,247,236,.8); }
+.terrace .tcap b { color: var(--sun); font-weight: 500; }
+.terrace .tcap button { background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; padding: 0; }
+.delight.photo .terrace svg { background: var(--photo) center / cover no-repeat; }
+
+/* ---------- 5. before dawn: questions ---------- */
+.faq { position: relative; background: linear-gradient(180deg, var(--night), #2E2A70); color: var(--cream); padding: clamp(88px, 10vw, 140px) var(--gutter) clamp(96px, 11vw, 150px); }
+.faq .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
+.faq .sticky { position: sticky; top: 36px; }
+.faq h2 { font-size: clamp(40px, 5vw, 72px); line-height: .94; margin-top: 14px; }
+.faq .eyebrow { opacity: .85; }
+.faq dl { margin: 0; display: grid; gap: clamp(36px, 4vw, 56px); }
+.faq dt { font: 600 clamp(22px, 2vw, 28px)/1.2 'Bricolage Grotesque', sans-serif; letter-spacing: -.02em; }
+.faq dd { margin: 12px 0 0; max-width: 54ch; color: rgba(255,247,236,.86); }
+.photo.faq { background: linear-gradient(rgba(36,26,85,.55), rgba(36,26,85,.55)), var(--photo) center / cover no-repeat; }
+
+/* ---------- 6. dawn: closing ---------- */
+.close { position: relative; height: 86vh; min-height: 560px; overflow: hidden; background: var(--night); color: var(--cream); }
+.close .scene { animation: none; }
+.close .copy2 { position: absolute; z-index: 2; left: var(--gutter); top: clamp(84px, 13vh, 140px); max-width: 960px; }
+.close h2 { font-size: clamp(44px, 5.8vw, 92px); line-height: .92; text-shadow: 0 1px 0 rgba(36,26,85,.25); }
+.close .ctas { margin-top: 32px; }
+.photo.close .scene { display: none; }
+.photo.close { background: var(--photo) right bottom / cover no-repeat; }
+
+/* ---------- 7. footer ---------- */
+footer { position: relative; background: #1A1240; color: rgba(255,247,236,.75); padding: 64px var(--gutter) 40px; }
+footer .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+footer h4 { margin: 0 0 6px; color: var(--sun); font-weight: 500; }
+footer a { display: block; margin-top: 10px; font-size: 15px; color: var(--cream); text-decoration: none; opacity: .85; }
+footer a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+footer .legal { margin-top: 44px; padding-top: 20px; border-top: 1px solid rgba(255,247,236,.15); font-size: 13px; line-height: 1.7; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+
+/* Portrait and squarish screens: the copy sits in the sky, the town below (art is reframed by viewBox in JS). */
+@media (max-aspect-ratio: 29/20) {
+  .copy { top: 92px; right: var(--gutter); max-width: 600px; }
+  h1 { font-size: clamp(54px, 13.5vw, 112px); }
+  .lede { max-width: 34ch; margin-top: 18px; }
+  .ctas { margin-top: 22px; }
+  .cap { margin-top: 18px; }
+  .close .copy2 { right: var(--gutter); }
+  .close h2 { font-size: clamp(36px, 10.5vw, 92px); }
+}
+@media (max-width: 880px) {
+  .row { grid-template-columns: 1fr; gap: 28px; }
+  .row:nth-child(even) { grid-template-columns: 1fr; }
+  .row:nth-child(even) .text { order: 0; }
+  .frame[data-tall] { aspect-ratio: 4 / 5; }
+  .faq .wrap { grid-template-columns: 1fr; }
+  .faq .sticky { position: static; }
+}
+@media (max-width: 600px) {
+  .window .frame { inset: -16px -10px -10px; }
+  .window .spill { inset: -40px -30px -30px; }
+  .window .sill { margin: 12px -18px 0; }
+  .window .invite { margin-left: 0; }
+  footer .cols { grid-template-columns: 1fr; gap: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene, .copy > *, .scene .cloud, .window.nudge .invite, .window.nudge .pane { animation: none; }
+  .scene .lit, .scene .night, .terrace .w .on { transition: none; }
+}
+.settled *, .settled *::before, .settled *::after { animation: none !important; transition: none !important; }
+</style>
+<script>
+/* The real product mock sizes itself and posts its height; listen before the iframe can load. */
+addEventListener('message', e => {
+  const f = document.getElementById('browser'), m = e.data;
+  if (f && e.source === f.contentWindow && m && m.type === 'dunton-real-browser:height' && Number.isFinite(m.height) && m.height > 0) f.style.height = Math.ceil(m.height) + 'px';
+});
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- The medium. Town buildings: wobbly hand-cut edges (displacement), then streaky pigment (soft-light). Fixed user-space region so lit windows can share the same warp. -->
+    <filter id="gouache" filterUnits="userSpaceOnUse" x="-420" y="380" width="2440" height="640" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="2" seed="7" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="7" xChannelSelector="R" yChannelSelector="G" result="cut"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.011 0.1" numOctaves="2" seed="11" result="streak"/>
+      <feColorMatrix in="streak" type="matrix" values="1.3 0 0 0 -.15  1.3 0 0 0 -.15  1.3 0 0 0 -.15  0 0 0 0 1" result="grey"/>
+      <feComposite in="grey" in2="cut" operator="in" result="greyIn"/>
+      <feBlend in="greyIn" in2="cut" mode="soft-light"/>
+    </filter>
+    <filter id="warp" filterUnits="userSpaceOnUse" x="760" y="480" width="720" height="440" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="2" seed="7" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="gouacheBox" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="3" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="6" xChannelSelector="R" yChannelSelector="G" result="cut"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.009 0.09" numOctaves="2" seed="5" result="streak"/>
+      <feColorMatrix in="streak" type="matrix" values="1.3 0 0 0 -.15  1.3 0 0 0 -.15  1.3 0 0 0 -.15  0 0 0 0 1" result="grey"/>
+      <feComposite in="grey" in2="cut" operator="in" result="greyIn"/>
+      <feBlend in="greyIn" in2="cut" mode="soft-light"/>
+    </filter>
+    <filter id="gouacheSoft" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="3" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="6" xChannelSelector="R" yChannelSelector="G" result="cut"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.004 0.03" numOctaves="2" seed="5" result="streak"/>
+      <feColorMatrix in="streak" type="matrix" values=".6 0 0 0 .2  .6 0 0 0 .2  .6 0 0 0 .2  0 0 0 0 1" result="grey"/>
+      <feComposite in="grey" in2="cut" operator="in" result="greyIn"/>
+      <feBlend in="greyIn" in2="cut" mode="soft-light"/>
+    </filter>
+    <filter id="edge" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="9" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="edgeBig" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="2" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="34" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<main>
+<!-- 1. Dusk. The hero. -->
+<section class="hero" id="hero" aria-labelledby="hero-title">
+  <div class="scene" id="sceneA" role="img" aria-label="A gouache painting of a small town street at dusk: a magenta cottage, a teal studio with a round window and a sunflower workshop, a stone viaduct behind, and a street clock on the right."></div>
+  <header class="bar">
+    <a class="word" href="#" aria-label="Dunton home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V21H3z" fill="#FFC945"/><rect x="10" y="13" width="4" height="8" fill="#33291F"/></svg>Dunton</a>
+    <a class="mono" href="#inside">How it works</a>
+  </header>
+  <div class="copy">
+    <h1 id="hero-title">Your work<br>waits up<span class="dot">.</span></h1>
+    <p class="lede">Dunton is a browser where every Project is a home that keeps its lights on, however long you're away.</p>
+    <div class="ctas">
+      <a class="btn" href="#" data-download><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 6.5v7M6.5 10h7"/></svg>Add to Chrome</a>
+      <a class="alt" href="#">Mac browser: join the waitlist</a>
+    </div>
+    <p class="cap mono"><svg class="mini" id="mini" viewBox="-32 -32 64 64" role="slider" tabindex="-1" aria-label="Days away" aria-valuemin="0" aria-valuemax="21" aria-valuenow="0" aria-valuetext="0 days away"></svg><span>Turn the street clock &middot; <b id="dnum">00</b> days away</span></p>
+  </div>
+</section>
+
+<!-- 2. Evening. The real thing, framed in the House window. -->
+<section class="inside" id="inside" aria-labelledby="inside-title">
+  <div class="horizon" data-c="#38306A" aria-hidden="true"></div>
+  <div class="wall" id="wall" aria-hidden="true"></div>
+  <div class="paper" aria-hidden="true"></div>
+  <div class="head">
+    <p class="eyebrow mono">Fig. 2 &mdash; 9 pm. The House, lit</p>
+    <h2 id="inside-title">Step inside.<br>It's all here<span class="dot">.</span></h2>
+  </div>
+  <figure class="window" id="window">
+    <p class="invite mono"><i aria-hidden="true"></i>This is the real thing. Click anything.</p>
+    <div class="pane">
+      <div class="spill" aria-hidden="true"></div>
+      <div class="frame" aria-hidden="true"></div>
+      <iframe id="browser" src="../../19-identity-prototypes/real-browser.html?theme=light" title="The Dunton browser, open on the House Project" loading="lazy"></iframe>
+    </div>
+    <div class="sill" aria-hidden="true"></div>
+    <svg class="box" id="box" viewBox="0 0 560 84" aria-hidden="true"></svg>
+    <figcaption class="mono">The House Project &middot; Kitchen flooring. Every tab kept, and the next step waiting where you left it.</figcaption>
+  </figure>
+</section>
+
+<!-- 3. The night deepens. Four windows, four hours. -->
+<section class="rows" id="rows" aria-label="What Dunton does">
+  <div class="horizon" data-c="#9E3369" aria-hidden="true"></div>
+  <div class="skyart" id="rowsky" aria-hidden="true"></div>
+  <div class="paper" aria-hidden="true"></div>
+  <div class="wrap list" id="rowlist"></div>
+</section>
+
+<!-- 4. The small hours. One hidden delight. -->
+<section class="delight" id="delight" aria-labelledby="delight-title">
+  <div class="horizon" data-c="#16103F" aria-hidden="true"></div>
+  <div class="paper" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="card">
+      <p class="kicker mono">3 am &mdash; a small thing</p>
+      <h3 id="delight-title">Leave a light on<span class="dot">.</span></h3>
+      <p>Nine dark windows on the far terrace. Light them for whoever is still working. Nothing is scored.</p>
+      <button type="button" id="terrace-open" aria-expanded="false" aria-controls="terrace">Open the terrace</button>
+    </div>
+    <div class="terrace" id="terrace">
+      <svg id="terrace-art" viewBox="0 0 1200 420" role="group" aria-label="A dark terrace of three houses. Each window lights when pressed."></svg>
+      <p class="tcap mono"><span><b id="litn">0</b> of 9 lit</span><button type="button" id="terrace-reset">Put them out</button></p>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Before dawn. Questions. -->
+<section class="faq" id="faq" aria-labelledby="faq-title">
+  <div class="horizon" data-c="#1E1650" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="sticky">
+      <p class="eyebrow mono">5 am &mdash; questions</p>
+      <h2 id="faq-title">Short answers,<br>honest ones<span class="dot">.</span></h2>
+    </div>
+    <dl>
+      <div><dt>Which browser is this for?</dt><dd>Dunton for Chrome comes first, as an extension. Dunton Browser for Mac comes later, on the same Projects.</dd></div>
+      <div><dt>Where does my work live?</dt><dd>A Project is a folder of plain files you own. It works offline. The cloud is optional, and asked for each time.</dd></div>
+      <div><dt>What does Dunton read?</dt><dd>Capture is explicit. Dunton never reads your history, cookies, passwords or form values.</dd></div>
+      <div><dt>Can Steward change things on its own?</dt><dd>No. Steward never writes without your yes. Every write gets a receipt.</dd></div>
+      <div><dt>Do I lose my tabs?</dt><dd>Tabs still work as tabs. A Project just keeps what matters.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- 6. Dawn. The closing. -->
+<section class="close" id="close" aria-labelledby="close-title">
+  <div class="horizon" data-c="#2E2A70" aria-hidden="true"></div>
+  <div class="scene" id="sceneB" role="img" aria-label="The same street at dawn, three weeks later. Every Project window is still lit."></div>
+  <div class="copy2">
+    <p class="mono">6 am &mdash; three weeks later</p>
+    <h2 id="close-title">Come back in the morning.<br>The lights stayed on<span class="dot">.</span></h2>
+    <div class="ctas">
+      <a class="btn" href="#" data-download><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 6.5v7M6.5 10h7"/></svg>Add to Chrome</a>
+      <a class="alt" href="#">Mac browser: join the waitlist</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- 7. Footer. -->
+<footer>
+  <div class="horizon" data-c="#38306A" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="cols">
+      <div><h4 class="mono">Product</h4><a href="#">Add to Chrome</a><a href="#">Mac browser waitlist</a><a href="#">What's new</a></div>
+      <div><h4 class="mono">Learn</h4><a href="#inside">How it works</a><a href="#rows">Projects and Steward</a><a href="#faq">Questions</a></div>
+      <div><h4 class="mono">Company</h4><a href="#">About</a><a href="#">Privacy</a><a href="#">Contact</a></div>
+    </div>
+    <p class="legal"><span>&copy; 2026 Dunton. A browser for projects that last weeks.</span><span>Your Projects are plain files on your disk. Nothing leaves without asking.</span></p>
+  </div>
+</footer>
+
+<script>
+(() => {
+'use strict';
+const MAX = 21;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const GLASS = '#2E2370', SUN = '#FFC945', SUN_HI = '#FFE39A', SUN_LO = '#F2A23A', CREAM = '#FFF7EC', INK = '#33291F';
+
+/* ---------- small painting kit ---------- */
+function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const f = p => p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+const poly = pts => 'M' + pts.map(f).join('L') + 'Z';
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+function mix(a, b, t) {
+  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+  const ch = s => Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t);
+  return '#' + ((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1);
+}
+/* A hand-cut edge: subdivide every side and nudge each point. */
+function wob(pts, R, amp = 1.5, step = 22) {
+  const out = [];
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i], q = pts[(i + 1) % pts.length];
+    const k = Math.max(1, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / step));
+    for (let j = 0; j < k; j++) out.push([p[0] + (q[0] - p[0]) * j / k + (R() - .5) * amp * 2, p[1] + (q[1] - p[1]) * j / k + (R() - .5) * amp * 2]);
+  }
+  return poly(out);
+}
+const box = (x, y, w, h, fill, R, amp = 1.4, extra = '') => `<path d="${wob([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], R, amp)}" fill="${fill}"${extra}/>`;
+function blob(pts) {
+  const n = pts.length, m = i => [(pts[i][0] + pts[(i + 1) % n][0]) / 2, (pts[i][1] + pts[(i + 1) % n][1]) / 2];
+  let d = 'M' + f(m(n - 1));
+  for (let i = 0; i < n; i++) d += 'Q' + f(pts[i]) + ' ' + f(m(i));
+  return d + 'Z';
+}
+/* Dry brush: a few thin bristle marks with pointed ends and broken coverage. */
+function brush(x, y, len, th, color, R, op = .8) {
+  let s = '';
+  const n = Math.max(3, Math.round(th / 3));
+  for (let i = 0; i < n; i++) {
+    const yy = y + (i / (n - 1) - .5) * th + (R() - .5) * 1.5;
+    const xa = x + R() * len * .18, xb = x + len - R() * len * .22, h = 1.6 + R() * 2.6;
+    const steps = Math.max(3, Math.round((xb - xa) / 40)), top = [], bot = [];
+    for (let k = 0; k <= steps; k++) {
+      const xx = xa + (xb - xa) * k / steps, hh = h * Math.pow(Math.max(0, Math.sin(Math.PI * k / steps)), .45);
+      top.push([xx, yy - hh / 2 + (R() - .5) * 1.1]); bot.unshift([xx, yy + hh / 2 + (R() - .5) * 1.1]);
+    }
+    s += `<path d="${poly(top.concat(bot))}" fill="${color}" opacity="${(op * (.45 + R() * .55)).toFixed(2)}"/>`;
+  }
+  return s;
+}
+function wave(y, ph, x) { return y + Math.sin(x * .0045 + ph) * 7 + Math.sin(x * .013 + ph * 2) * 2.5; }
+/* Flat sky bands with wavy painted edges, from a list of [y, colour] (top to bottom). */
+function bands(list, R, x0 = -420, x1 = 2020, bottom = 1200) {
+  let s = '';
+  list.forEach(([y, c]) => {
+    const ph = R() * 6.28, pts = [];
+    for (let x = x0; x <= x1; x += 60) pts.push([x, wave(y, ph, x)]);
+    s += `<path d="M${x0} ${bottom}L${pts.map(f).join('L')}L${x1} ${bottom}Z" fill="${c}"/>`;
+  });
+  return s;
+}
+function stars(R, n, x0, x1, y0, y1, avoid) {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = x0 + R() * (x1 - x0), y = y0 + R() * (y1 - y0);
+    if (avoid && Math.hypot(x - avoid[0], y - avoid[1]) < avoid[2]) continue;
+    s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1.1 + R() * 1.5).toFixed(2)}" fill="#FFF3D6" opacity="${(.45 + R() * .55).toFixed(2)}"/>`;
+  }
+  return s;
+}
+const moon = (x, y, r, op) => `<path d="M${x} ${y - r}A${r} ${r} 0 1 0 ${x} ${y + r}A${r * .63} ${r} 0 0 1 ${x} ${y - r}Z" fill="#FFF3D6" opacity="${op}"/>`;
+
+/* ---------- the sky: violet above, the warm dusk shares the whole horizon ---------- */
+const DUSK = [[-2400, '#3A2390'], [-760, '#46299F'], [-240, '#5532BF'], [120, '#6D4ADA'], [330, '#9C7FE6'], [392, '#D9A3CD'], [436, '#F6ADA8'], [476, '#FFBE8E'], [514, '#FFD79E'], [550, '#BDE7D6'], [582, '#3ECFB2'], [626, '#34B9A2']];
+const DAWN = [[-2400, '#4B3AA6'], [-760, '#6555C2'], [-240, '#8A7AD6'], [100, '#B9A3E6'], [300, '#EBB6CF'], [380, '#FFB4A0'], [430, '#FFC58F'], [480, '#FFDCA6'], [530, '#FFEBC2'], [570, '#BDEBDB'], [600, '#7FDCC6'], [626, '#5ECBB3']];
+function sky(R, list) {
+  let s = bands(list, R);
+  // pigment variation: a few long dry strokes a shade off the band beneath
+  for (let i = 0; i < 14; i++) {
+    const y = -980 + R() * 1500, x = -300 + R() * 1900, b = list.filter(q => q[0] <= y).pop() || list[0];
+    s += brush(x, y, 220 + R() * 360, 8 + R() * 16, mix(b[1], R() < .5 ? '#FFFFFF' : '#1C1050', .05 + R() * .04), R, .5);
+  }
+  return s;
+}
+function clouds(R, dawn) {
+  const one = (cx, cy, len, h, c1, c2, c3) => {
+    const pts = [];
+    for (let k = 0; k < 20; k++) {
+      const a = k / 20 * Math.PI * 2, up = Math.sin(a) < 0;
+      pts.push([cx + Math.cos(a) * len / 2 * (.92 + R() * .12), cy + Math.sin(a) * h * (up ? 1 + .45 * Math.abs(Math.sin(a * 3 + R())) : .5)]);
+    }
+    return `<path d="${blob(pts)}" fill="${c1}"/>` + brush(cx - len * .42, cy + h * .3, len * .84, 9, c2, R, .95) + brush(cx - len * .3, cy - h * .45, len * .55, 10, c3, R, .8);
+  };
+  const c = dawn ? ['#FFD3C0', '#FFE9B8', '#F3BFD8'] : ['#EFB3C7', '#FFD79E', '#D7C0F7'];
+  return `<g filter="url(#gouacheBox)">${one(1130, 248, 380, 18, c[0], c[1], c[2])}${one(560, 150, 230, 11, c[0], c[1], c[2])}</g>`;
+}
+
+/* ---------- the town ---------- */
+const G = 760;
+function frameArt(o, R) {
+  if (o.kind === 'circle') return `<circle cx="${o.cx}" cy="${o.cy}" r="${o.r + 6}" fill="${CREAM}"/><circle cx="${o.cx}" cy="${o.cy}" r="${o.r}" fill="${GLASS}"/>`;
+  if (o.kind === 'poly') return `<path d="${wob(o.pts, R, .5, 10)}" fill="${GLASS}" stroke="${CREAM}" stroke-width="3" stroke-linejoin="round"/>`;
+  const { x, y, w, h, cols, rows } = o;
+  let s = box(x - 5, y - 5, w + 10, h + 10, CREAM, R, .7) + `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${GLASS}"/>`;
+  for (let c = 1; c < cols; c++) s += `<rect x="${x + c * w / cols - 2}" y="${y}" width="4" height="${h}" fill="${CREAM}"/>`;
+  for (let r = 1; r < rows; r++) s += `<rect x="${x}" y="${y + r * h / rows - 2}" width="${w}" height="4" fill="${CREAM}"/>`;
+  return s + box(x - 9, y + h + 4, w + 18, 7, '#F3E3CF', R, .6);
+}
+function litArt(o, R) {
+  let s = '';
+  if (o.kind === 'circle') {
+    s += `<circle cx="${o.cx}" cy="${o.cy}" r="${o.r}" fill="${SUN}"/><circle cx="${o.cx - 5}" cy="${o.cy - 5}" r="${o.r * .62}" fill="${SUN_HI}"/>`;
+  } else if (o.kind === 'poly') {
+    s += `<path d="${poly(o.pts)}" fill="${SUN}"/>`;
+  } else {
+    const { x, y, w, h, cols, rows } = o, cw = w / cols, rh = h / rows;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const l = x + c * cw + (c ? 2 : 0), rr = x + (c + 1) * cw - (c < cols - 1 ? 2 : 0), t = y + r * rh + (r ? 2 : 0), b = y + (r + 1) * rh - (r < rows - 1 ? 2 : 0);
+      const pw = rr - l, ph = b - t;
+      s += box(l, t, pw, ph, SUN, R, .35);
+      s += box(l + 1.5, t + 1.5, pw * (.5 + R() * .25), ph * (.45 + R() * .25), SUN_HI, R, .5);
+      if (r === rows - 1) s += box(l, t + ph * .78, pw, ph * .22, SUN_LO, R, .3, ' opacity=".9"');
+    }
+    const dark = '#C2512E';
+    if (o.obj === 'lamp') s += `<path d="${poly([[x + w * .56, y + h * .36], [x + w * .84, y + h * .36], [x + w * .92, y + h * .58], [x + w * .48, y + h * .58]])}" fill="${dark}"/><rect x="${x + w * .69}" y="${y + h * .58}" width="2.5" height="${h * .3}" fill="${dark}"/><rect x="${x + w * .6}" y="${y + h * .86}" width="${w * .24}" height="3" fill="${dark}"/>`;
+    if (o.obj === 'plant') s += `<path d="${poly([[x + w * .6, y + h * .8], [x + w * .82, y + h * .8], [x + w * .78, y + h * .98], [x + w * .64, y + h * .98]])}" fill="${dark}"/><path d="${blob([[x + w * .71, y + h * .8], [x + w * .5, y + h * .62], [x + w * .6, y + h * .5], [x + w * .71, y + h * .58], [x + w * .86, y + h * .46], [x + w * .9, y + h * .66]])}" fill="#2C8C78"/>`;
+    if (o.obj === 'mug') s += `<rect x="${x + w * .2}" y="${y + h * .62}" width="9" height="11" fill="${dark}"/><rect x="${x + w * .5}" y="${y + h * .5}" width="${w * .3}" height="${h * .36}" fill="${dark}" opacity=".85"/>`;
+  }
+  // light falling out of the window: a pale patch on the pavement, broken reflections in the wet street
+  if (o.kind === 'rect' && o.y + o.h > 680) s += `<path d="${wob([[o.x + 4, G + 1], [o.x + o.w - 4, G + 1], [o.x + o.w + 18, G + 28], [o.x - 18, G + 28]], R, 1.2, 14)}" fill="${SUN}" opacity=".3"/>`;
+  if (o.reflect) {
+    const cx = o.kind === 'circle' ? o.cx : o.x + o.w / 2, ww = o.kind === 'circle' ? o.r * 1.8 : o.w;
+    for (let j = 0; j < 5; j++) {
+      const yy = 812 + j * 17 + (R() - .5) * 3, wj = ww * (.85 - j * .13);
+      s += `<path d="${wob([[cx - wj / 2, yy], [cx + wj / 2, yy], [cx + wj / 2 - 2, yy + 4.5], [cx - wj / 2 + 2, yy + 4.5]], R, .8, 10)}" fill="${j % 2 ? SUN_HI : SUN}" opacity="${(.62 - j * .1).toFixed(2)}"/>`;
+    }
+  }
+  return s;
+}
+function town(R, wins) {
+  let s = '';
+  // viaduct behind everything: a dark silhouette; the teal horizon shows through the arches
+  let vd = '';
+  for (let ax = -400; ax < 2020; ax += 150) vd += `M${ax} 740L${ax} 668A52 52 0 0 1 ${ax + 104} 668L${ax + 104} 740Z`;
+  s += box(-420, 604, 2440, 136, '#2E2270', R, 1) + `<path d="${vd}" fill="#2FA892"/>` + box(-420, 578, 2440, 28, '#3A2B86', R, 1.2) + box(-420, 604, 2440, 7, '#241A55', R, .8);
+  for (let ax = -400; ax < 2020; ax += 150) s += box(ax - 46, 611, 42, 129, '#2E2270', R, .8) + box(ax - 50, 660, 50, 8, '#3A2B86', R, .6);
+  // left terraces: a few wide, muted houses; their windows stay dark (they are not Projects)
+  const tc = ['#2B6E78', '#A8485F', '#5A4A9E', '#B8563F'];
+  for (let x = -440, i = 0; x < 752; i++) {
+    const w = Math.min(752 - x, 160 + R() * 70), top = 664 + R() * 26, c = tc[i % tc.length];
+    if (i % 2 === 0) s += `<path d="${wob([[x - 5, top + 2], [x + w / 2, top - 30], [x + w + 5, top + 2]], R, 1.2)}" fill="${mix(c, '#2A1F5E', .38)}"/>`;
+    else s += box(x - 4, top - 8, w + 8, 10, mix(c, CREAM, .28), R, .8);
+    s += box(x, top, w, G - top, c, R, 1.3);
+    s += brush(x + 8, top + 30, w - 16, 10, mix(c, '#FFFFFF', .1), R, .45);
+    if (w > 60) { s += box(x + 22, top + 20, 16, 22, '#2A1F5E', R, .6) + box(x + w - 38, top + 20, 16, 22, '#2A1F5E', R, .6); s += box(x + w / 2 - 9, G - 38, 18, 38, mix(c, '#2A1F5E', .5), R, .6); }
+    x += w;
+  }
+  // far right block behind the clock: one quiet silhouette
+  s += box(1452, 616, 400, 144, '#3A2A7A', R) + box(1448, 606, 410, 12, '#4A3A95', R, .8);
+
+  // THE HOUSE: magenta gabled cottage
+  s += box(786, 590, 202, 170, '#E4599B', R, 1.3);
+  s += brush(796, 616, 180, 12, '#F074AE', R, .55) + brush(800, 700, 170, 14, '#CF4A8A', R, .5) + brush(794, 656, 120, 10, '#F27DB3', R, .4);
+  s += box(786, 744, 202, 16, '#B23374', R, 1);
+  s += box(946, 466, 22, 80, '#C8453A', R, 1) + box(941, 460, 32, 9, CREAM, R, .6);
+  s += `<path d="${wob([[760, 600], [887, 450], [1014, 600]], R, 1.4, 18)}" fill="#FF6B4A"/>`;
+  s += `<path d="${wob([[887, 452], [1012, 598], [972, 598], [887, 500]], R, 1.2, 18)}" fill="#E8553C" opacity=".85"/>`;
+  s += brush(840, 540, 90, 10, '#FF8A6C', R, .6);
+  s += `<path d="M764 597L887 452L1010 597" fill="none" stroke="${CREAM}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s += box(868, 666, 42, 94, '#1F9A86', R, .8) + `<rect x="864" y="662" width="50" height="5" fill="${CREAM}"/><circle cx="902" cy="714" r="3" fill="${SUN}"/>` + box(860, 754, 58, 8, CREAM, R, .6);
+  // THE STUDIO (Interviews): teal, round porthole
+  s += box(1020, 600, 172, 160, '#3ECFB2', R, 1.3);
+  s += brush(1028, 626, 150, 12, '#62DCC3', R, .55) + brush(1030, 718, 140, 12, '#30B39C', R, .5);
+  s += box(1012, 588, 188, 15, CREAM, R, .8) + box(1020, 746, 172, 14, '#2A9E8B', R, .9);
+  s += box(1150, 683, 34, 77, '#FF6B4A', R, .8) + `<rect x="1146" y="679" width="42" height="5" fill="${CREAM}"/>`;
+  s += `<path d="${poly([[1158, 572], [1176, 572], [1173, 588], [1161, 588]])}" fill="#C8573F"/><path d="${blob([[1167, 573], [1152, 556], [1162, 548], [1167, 558], [1180, 546], [1184, 562]])}" fill="#1F7E6E"/>`;
+  // THE WORKSHOP (Product work): sunflower, sawtooth skylight roof in violet slate
+  s += box(1210, 590, 232, 170, '#FFC945', R, 1.3);
+  s += brush(1218, 600, 214, 12, '#FFD86E', R, .6) + brush(1220, 730, 210, 14, '#EDB233', R, .5);
+  s += box(1210, 744, 232, 16, '#D69A2E', R, .9);
+  for (let k = 0; k < 3; k++) { const x0 = 1206 + k * 80; s += `<path d="${wob([[x0, 593], [x0, 524], [x0 + 80, 593]], R, 1, 14)}" fill="#8B5CF6"/><path d="${wob([[x0 + 40, 560], [x0 + 80, 593], [x0 + 56, 593]], R, .8, 14)}" fill="#7449E8"/>`; }
+  s += box(1302, 654, 48, 106, '#1F9A86', R, .8) + `<path d="M1306 660L1346 756M1346 660L1306 756" stroke="${CREAM}" stroke-width="3" opacity=".8"/>`;
+
+  const W = [
+    { kind: 'rect', x: 806, y: 642, w: 50, h: 60, cols: 2, rows: 2, obj: 'lamp', reflect: true },
+    { kind: 'rect', x: 873, y: 522, w: 28, h: 36, cols: 1, rows: 2 },
+    { kind: 'rect', x: 930, y: 642, w: 50, h: 60, cols: 2, rows: 2, reflect: true },
+    { kind: 'rect', x: 1036, y: 690, w: 98, h: 46, cols: 3, rows: 1, obj: 'mug', reflect: true },
+    { kind: 'circle', cx: 1106, cy: 646, r: 24, reflect: true },
+    { kind: 'poly', pts: [[1211, 548], [1224, 558], [1224, 589], [1211, 589]] },
+    { kind: 'rect', x: 1228, y: 618, w: 62, h: 96, cols: 2, rows: 3, reflect: true },
+    { kind: 'poly', pts: [[1291, 548], [1304, 558], [1304, 589], [1291, 589]] },
+    { kind: 'rect', x: 1304, y: 624, w: 44, h: 22, cols: 3, rows: 1 },
+    { kind: 'poly', pts: [[1371, 548], [1384, 558], [1384, 589], [1371, 589]] },
+    { kind: 'rect', x: 1362, y: 618, w: 62, h: 96, cols: 2, rows: 3, obj: 'plant', reflect: true },
+  ];
+  W.forEach(o => { s += frameArt(o, R); wins.push(o); });
+  // flower box under the House window
+  s += box(800, 710, 62, 13, '#FF6B4A', R, .7);
+  for (let i = 0; i < 7; i++) s += `<circle cx="${805 + i * 8.5}" cy="${707 - R() * 3}" r="${4 + R() * 1.5}" fill="${['#2C8C78', '#3ECFB2'][i % 2]}"/>`;
+  for (let i = 0; i < 4; i++) s += `<circle cx="${809 + i * 15}" cy="${703 - R() * 3}" r="3" fill="${[SUN, CREAM, SUN, '#FFFFFF'][i]}"/>`;
+
+  // pavement, kerb, a wet street with a few quiet cobble rows
+  s += box(-420, G, 2440, 30, '#C7B8D6', R, 1) + brush(-200, G + 14, 1900, 10, '#D8CCE3', R, .5);
+  s += box(-420, 788, 2440, 9, '#8E7FB5', R, .8) + box(-420, 796, 2440, 330, '#38306A', R, .8);
+  for (let r = 0, y = 812; y < 890; r++, y += 16 + r)
+    for (let x = -420 + (r % 2) * 22; x < 2020; x += 44)
+      s += `<ellipse cx="${(x + R() * 4).toFixed(1)}" cy="${y.toFixed(1)}" rx="${(13 + R() * 3).toFixed(1)}" ry="${(4 + R() * 1.2 + r * .3).toFixed(1)}" fill="${['#433A7A', '#312A62', '#3E3572'][(R() * 3) | 0]}"/>`;
+  for (let i = 0; i < 8; i++) s += brush(-300 + R() * 1900, 820 + R() * 70, 140 + R() * 220, 6, ['#3ECFB2', '#FFBE8E', '#F0A0B2'][i % 3], R, .4);
+  return s;
+}
+
+/* ---------- the street clock (the control) ---------- */
+const handDay = d => d / MAX * 330, handHour = d => 200 + d / MAX * 100;
+function dial(cx, cy, s) {
+  const r = 50 * s;
+  let t = `<circle cx="${cx}" cy="${cy}" r="${62 * s}" fill="${INK}"/><circle cx="${cx}" cy="${cy}" r="${56 * s}" fill="#FF6B4A"/><circle class="face" cx="${cx}" cy="${cy}" r="${r}" fill="${CREAM}"/>`;
+  for (let k = 0; k <= MAX; k++) {
+    const a = handDay(k) * Math.PI / 180, long = k % 7 === 0, r1 = r - (long ? 13 : 7) * s, r2 = r - 4 * s;
+    t += `<line x1="${(cx + Math.sin(a) * r1).toFixed(2)}" y1="${(cy - Math.cos(a) * r1).toFixed(2)}" x2="${(cx + Math.sin(a) * r2).toFixed(2)}" y2="${(cy - Math.cos(a) * r2).toFixed(2)}" stroke="${INK}" stroke-width="${(long ? 3.4 : 2) * s}" stroke-linecap="round"/>`;
+  }
+  return t;
+}
+function hands(cx, cy, s) {
+  return `<g class="hand-h" data-cx="${cx}" data-cy="${cy}"><path d="M${cx} ${cy + 6 * s}L${cx} ${cy - 24 * s}" stroke="${INK}" stroke-width="${5.5 * s}" stroke-linecap="round"/></g>` +
+    `<g class="hand-d" data-cx="${cx}" data-cy="${cy}"><path d="M${cx} ${cy + 10 * s}L${cx} ${cy - 41 * s}" stroke="#E4599B" stroke-width="${4.2 * s}" stroke-linecap="round"/></g>` +
+    `<circle cx="${cx}" cy="${cy}" r="${5.5 * s}" fill="#FF6B4A"/><circle cx="${cx}" cy="${cy}" r="${2 * s}" fill="${INK}"/>`;
+}
+function streetClock(R, live) {
+  const cx = 1520, cy = 470;
+  const a11y = live ? 'tabindex="0" role="slider" aria-label="Street clock: days away. Turn it, or use the arrow keys." aria-valuemin="0" aria-valuemax="21" aria-valuenow="0" aria-valuetext="0 days away"' : 'aria-hidden="true"';
+  const body = box(1512, 536, 16, 336, INK, R, .6) + box(1503, 528, 34, 11, '#FF6B4A', R, .5) + box(1505, 860, 30, 9, '#FF6B4A', R, .5) +
+    `<path d="${wob([[1498, 868], [1542, 868], [1552, 906], [1488, 906]], R, .8, 12)}" fill="${INK}"/>` +
+    `<path d="M1520 406L1520 414" stroke="${INK}" stroke-width="7"/><circle cx="1520" cy="400" r="7" fill="${CREAM}"/>` + dial(cx, cy, 1);
+  return `<g class="clockctl" ${a11y}><circle class="hit" cx="${cx}" cy="${cy}" r="88" fill="transparent"/><g filter="url(#gouacheBox)">${body}</g>${hands(cx, cy, 1)}` +
+    `<circle class="ring" cx="${cx}" cy="${cy}" r="72" fill="none" stroke="${SUN}" stroke-width="3.5" stroke-dasharray="7 7" opacity="0"/></g>`;
+}
+
+/* ---------- build one scene (the dusk hero, or the dawn closing) ---------- */
+function build(host, live, dawn) {
+  const R = rng(20261023);
+  const wins = [];
+  const skyArt = sky(R, dawn ? DAWN : DUSK), townArt = town(R, wins), cloudArt = clouds(R, dawn);
+  const starArt = stars(R, 24, 0, 1600, 0, 400, [1400, 170, 70]) + stars(R, 16, 700, 1600, -1000, 0);
+  const order = wins.map(o => ({ o, x: o.kind === 'circle' ? o.cx : o.kind === 'poly' ? o.pts[0][0] : o.x + o.w / 2 })).sort((a, b) => a.x - b.x);
+  let lit = '';
+  order.forEach((w, i) => { w.thr = 1 + Math.round(i * (MAX - 1) / (order.length - 1)); lit += `<g class="lit" data-thr="${w.thr}" style="opacity:0">${litArt(w.o, R)}</g>`; });
+  host.innerHTML =
+    `<svg class="art" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g>${skyArt}</g><g filter="url(#gouache)">${townArt}</g></svg>` +
+    `<svg class="cloud" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${cloudArt}</svg>` +
+    `<canvas class="ph-base" aria-hidden="true"></canvas><div class="night"></div><canvas class="ph-lit" aria-hidden="true"></canvas>` +
+    `<svg class="top" preserveAspectRatio="xMidYMid slice">` +
+      `<g class="stars" opacity="0" aria-hidden="true">${starArt}</g>` +
+      `<g class="moon" aria-hidden="true" opacity=".55">${moon(1400, 170, 30, 1)}</g>` +
+      `<g filter="url(#warp)" aria-hidden="true">${lit}</g>${streetClock(R, live)}</svg>` +
+    `<div class="grain"></div>`;
+  return {
+    host, live, dawn,
+    svgs: [...host.querySelectorAll('svg')],
+    night: host.querySelector('.night'), stars: host.querySelector('.stars'), moon: host.querySelector('.moon'),
+    lit: [...host.querySelectorAll('.lit')].map(el => ({ el, thr: +el.dataset.thr })),
+    clock: host.querySelector('.clockctl'), face: host.querySelector('.face'),
+    base: host.querySelector('.ph-base'), litCv: host.querySelector('.ph-lit'),
+  };
+}
+
+/* Art direction per screen shape: the world is ~1600x905; pick the crop instead of squashing.
+   Portrait: a shorter view (1180 tall), so the town fills the lower two fifths instead of a thin band. */
+function frame(sc) {
+  const w = sc.host.clientWidth, h = sc.host.clientHeight;
+  if (!w || !h) return;
+  const a = w / h;
+  let vw, vh, x0;
+  if (a >= 1.45) { if (a >= 16 / 9) { vw = 1500; vh = vw / a; } else { vh = 840; vw = vh * a; } x0 = 1600 - vw; }
+  else { vh = 1180; vw = vh * a; x0 = 1590 - vw; }
+  const vb = `${x0.toFixed(1)} ${(905 - vh).toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`;
+  sc.svgs.forEach(s => s.setAttribute('viewBox', vb));
+}
+
+const hero = document.getElementById('hero'), closeEl = document.getElementById('close'), inside = document.getElementById('inside');
+const A = build(document.getElementById('sceneA'), true, false);
+const B = build(document.getElementById('sceneB'), false, true);
+const mini = document.getElementById('mini');
+mini.innerHTML = dial(0, 0, .5) + hands(0, 0, .5);
+const dnum = document.getElementById('dnum');
+let days = reduce ? 9 : 0, photo = null;
+
+function paint(sc, d) {
+  const n = d / MAX;
+  sc.night.style.opacity = sc.dawn ? '0' : ((photo && sc === A ? .45 : .72) * Math.pow(n, .85)).toFixed(3);
+  sc.stars.setAttribute('opacity', sc.dawn ? '0' : smooth(.22, .85, n).toFixed(3));
+  sc.moon.setAttribute('opacity', sc.dawn ? '.3' : (.55 + .45 * n).toFixed(3));
+  sc.lit.forEach(w => { w.el.style.opacity = d >= w.thr - .001 ? '1' : '0'; });
+  sc.host.querySelectorAll('.hand-d').forEach(g => g.setAttribute('transform', `rotate(${handDay(d).toFixed(2)} ${g.dataset.cx} ${g.dataset.cy})`));
+  sc.host.querySelectorAll('.hand-h').forEach(g => g.setAttribute('transform', `rotate(${handHour(d).toFixed(2)} ${g.dataset.cx} ${g.dataset.cy})`));
+}
+function setDays(v) {
+  days = clamp(v, 0, MAX);
+  paint(A, days);
+  mini.querySelectorAll('.hand-d').forEach(g => g.setAttribute('transform', `rotate(${handDay(days).toFixed(2)} 0 0)`));
+  mini.querySelectorAll('.hand-h').forEach(g => g.setAttribute('transform', `rotate(${handHour(days).toFixed(2)} 0 0)`));
+  const n = Math.round(days), text = n === 1 ? '1 day away' : n + ' days away';
+  [A.clock, mini].forEach(el => { el.setAttribute('aria-valuenow', String(n)); el.setAttribute('aria-valuetext', text); });
+  dnum.textContent = String(n).padStart(2, '0');
+  if (photo) drawPhoto();
+}
+
+/* Turning: angle around the face, unwrapped, 330 degrees = 21 days. A tap moves one day on. */
+function bindDial(el, faceOf) {
+  let drag = null;
+  const ang = (e, c) => Math.atan2(e.clientX - c[0], -(e.clientY - c[1])) * 180 / Math.PI;
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault(); stopArrival(); el.focus({ preventScroll: true });
+    const r = faceOf().getBoundingClientRect(), c = [r.left + r.width / 2, r.top + r.height / 2];
+    drag = { c, a: ang(e, c), moved: 0, x: e.clientX, y: e.clientY };
+    try { el.setPointerCapture(e.pointerId); } catch (err) { /* capture is best effort */ }
+  });
+  el.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const a = ang(e, drag.c); let da = a - drag.a;
+    if (da > 180) da -= 360; if (da < -180) da += 360;
+    drag.a = a; drag.moved += Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y); drag.x = e.clientX; drag.y = e.clientY;
+    setDays(days + da / 330 * MAX);
+  });
+  const end = () => { if (!drag) return; setDays(drag.moved < 6 ? (days >= MAX - .5 ? 0 : Math.floor(days + .5) + 1) : Math.round(days)); drag = null; };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  el.addEventListener('keydown', e => {
+    const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 7, PageDown: -7 }[e.key];
+    if (step) { e.preventDefault(); stopArrival(); setDays(Math.round(days) + step); }
+    else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); stopArrival(); setDays(e.key === 'Home' ? 0 : MAX); }
+  });
+}
+bindDial(A.clock, () => A.face);
+bindDial(mini, () => mini);
+
+/* One arrival: the town fades up from the paper, then the clock walks two days on and the first window lights. */
+let arrival = 0;
+function stopArrival() { if (arrival) { cancelAnimationFrame(arrival); arrival = 0; } }
+function startArrival() {
+  if (reduce) return;
+  const t0 = performance.now() + 1400;
+  const step = now => {
+    const t = (now - t0) / 1800;
+    if (t >= 1) { arrival = 0; setDays(2); return; }
+    if (t > 0) setDays(2 * (1 - Math.pow(1 - t, 3)));
+    arrival = requestAnimationFrame(step);
+  };
+  arrival = requestAnimationFrame(step);
+}
+
+/* ---------- painted horizons between sections ---------- */
+document.querySelectorAll('.horizon').forEach((el, i) => {
+  const R = rng(900 + i), ph = R() * 6.28, pts = [];
+  for (let x = 0; x <= 1600; x += 50) pts.push([x, 14 + Math.sin(x * .006 + ph) * 7 + Math.sin(x * .017 + ph * 2) * 3]);
+  el.innerHTML = `<svg viewBox="0 0 1600 34" preserveAspectRatio="none"><path d="M0 -10L1600 -10L${pts.slice().reverse().map(f).join('L')}Z" fill="${el.dataset.c}" filter="url(#edge)"/></svg>`;
+});
+
+/* ---------- section 2: the House wall, painted to the section's size ---------- */
+function paintWall() {
+  const W = inside.clientWidth, H = inside.clientHeight, R = rng(77);
+  let s = `<rect width="${W}" height="${H}" fill="#9E3369"/>`;
+  for (let y = 64; y < H + 40; y += 38) {
+    s += box(-30, y, W + 60, 38, mix('#A6386F', '#92305E', R()), R, 1.2) + box(-30, y + 33, W + 60, 5, '#7A2452', R, .8, ' opacity=".6"');
+    if (R() < .7) s += brush(R() * W * .7 - 60, y + 16, 200 + R() * 420, 10, R() < .5 ? '#B5467F' : '#88295A', R, .45);
+  }
+  s += box(-30, -30, W + 60, 86, '#FF6B4A', R, 1.5);
+  for (let x = -14; x < W + 30; x += 30) s += `<circle cx="${x}" cy="${56 + R() * 2}" r="15" fill="${R() < .5 ? '#E8553C' : '#F15F44'}"/>`;
+  s += box(-30, 70, W + 60, 12, '#5F1F45', R, 1, ' opacity=".7"');
+  document.getElementById('wall').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="none"><g filter="url(#gouacheSoft)">${s}</g></svg>`;
+}
+(function flowerBox() {
+  const R = rng(5);
+  let s = '';
+  for (let i = 0; i < 22; i++) s += `<path d="${blob([[30 + i * 23, 46], [18 + i * 23 + R() * 6, 20 + R() * 10], [36 + i * 23, 8 + R() * 10], [50 + i * 23, 28 + R() * 8]])}" fill="${['#2C8C78', '#3ECFB2', '#237A69'][i % 3]}"/>`;
+  for (let i = 0; i < 15; i++) { const x = 34 + i * 35 + R() * 10, y = 12 + R() * 16, c = [SUN, CREAM, '#FF6B4A', SUN, '#F7A8C8'][i % 5]; for (let k = 0; k < 5; k++) { const a = k / 5 * 6.283; s += `<circle cx="${(x + Math.cos(a) * 6).toFixed(1)}" cy="${(y + Math.sin(a) * 6).toFixed(1)}" r="4.6" fill="${c}"/>`; } s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="${c === SUN ? '#C2512E' : SUN}"/>`; }
+  s += box(14, 44, 532, 36, '#FF6B4A', R, 1.2) + brush(26, 58, 500, 10, '#FF8A6C', R, .6) + box(14, 74, 532, 6, '#C8453A', R, .8);
+  document.getElementById('box').innerHTML = `<g filter="url(#gouacheBox)">${s}</g>`;
+})();
+
+/* The window invites a click. If nobody touches it for about a second after it scrolls into view, it nudges once. */
+const windowFig = document.getElementById('window'), browserFrame = document.getElementById('browser');
+let touched = false, nudged = false;
+['pointerdown', 'focusin'].forEach(ev => windowFig.addEventListener(ev, () => { touched = true; }, true));
+window.addEventListener('blur', () => { if (document.activeElement === browserFrame) touched = true; });
+if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting && !nudged) { nudged = true; setTimeout(() => { if (!touched && !reduce) windowFig.classList.add('nudge'); }, 1000); }
+}), { threshold: .5 }).observe(windowFig.querySelector('.invite')); // the label is small, so "in view" works on phones too
+
+/* ---------- section 3: four windows at four hours, each holding a crop of the real browser ---------- */
+const MOCK = '../../19-identity-prototypes/real-browser.html?theme=light';
+const ROWS = [
+  { n: '01', hour: '9 pm', title: 'Projects, not tabs.', body: 'Tabs come and go. A Project keeps its pages, notes and open questions for weeks.', crop: [17, 140, 248, 440], wall: '#E4599B', roof: '#FF6B4A', sky: [[0, '#5532BF'], [90, '#8B6CE0'], [150, '#F0A6B4'], [186, '#FFC98F']], obj: 'flowers', alt: 'The House window at nine in the evening, showing the Projects and Kept lists.' },
+  { n: '02', hour: 'Midnight', title: 'Come back to it.', body: 'Away three weeks? Dunton shows what changed and what is next.', crop: [823, 69, 350, 212], wall: '#2FB59C', roof: CREAM, sky: [[0, '#1E1650'], [120, '#2C2070'], [180, '#3A2A8A']], obj: 'plant', night: 'high', alt: 'The studio window at midnight, showing the return summary: away 23 days, 3 changes, 1 blocker.' },
+  { n: '03', hour: '3 am', title: 'Steward suggests. You decide.', body: 'Steward tidies and proposes. Nothing is written until you accept.', crop: [823, 285, 350, 215], wall: '#D7A43C', roof: '#8B5CF6', sky: [[0, '#16103F'], [120, '#241A55'], [184, '#2C236E']], obj: 'lantern', night: 'low', alt: 'The workshop window at three in the morning, showing two Steward suggestions waiting with accept and dismiss.' },
+  { n: '04', hour: '5 am', title: 'Receipts. Your files.', body: 'Every save leaves a receipt. A Project is a folder of plain files on your disk.', crop: [823, 580, 350, 150], wall: '#EADBC9', roof: '#FF6B4A', sky: [[0, '#3B2A80'], [80, '#6B5BC0'], [136, '#D9A3CD'], [170, '#FFB98A'], [196, '#FFD79E']], obj: 'slip', alt: 'A cream kitchen window at five in the morning, first light in the sky, showing a receipt: 12 sources saved to Kitchen Flooring.' },
+];
+const FW = 1200, FH = 900, SKYH = 170;
+function windowScene(r, R) {
+  const [, , cw, ch] = r.crop, ratio = cw / ch;
+  // the opening: fit the crop's shape inside a generous box, centred on the wall
+  const maxH = FH - SKYH - 90;
+  let ow = Math.min(820, maxH * ratio), oh = ow / ratio;
+  if (oh > maxH) { oh = maxH; ow = oh * ratio; }
+  const ox = (FW - ow) / 2, oy = SKYH + (FH - SKYH - oh) / 2 - 12;
+  let s = bands(r.sky, R, -40, FW + 40, FH);
+  if (r.night) s += stars(R, 40, 0, FW, 0, SKYH - 30) + moon(r.night === 'high' ? 980 : 180, r.night === 'high' ? 70 : 140, 26, .8);
+  s += `<g filter="url(#gouacheSoft)">`;
+  s += box(-30, SKYH, FW + 60, FH - SKYH + 40, r.wall, R, 1.6);
+  for (let i = 0; i < 6; i++) s += brush(R() * FW * .7 - 60, SKYH + 40 + R() * (FH - SKYH - 60), 240 + R() * 420, 12, mix(r.wall, R() < .5 ? '#FFFFFF' : '#2A1F5E', .1), R, .4);
+  s += box(-30, SKYH - 26, FW + 60, 34, r.roof, R, 1.5) + box(-30, SKYH + 6, FW + 60, 8, mix(r.roof, '#2A1F5E', .45), R, .8, ' opacity=".7"');
+  // the frame around the opening, a sill below
+  s += box(ox - 22, oy - 22, ow + 44, oh + 44, CREAM, R, 1) + box(ox - 10, oy - 10, ow + 20, oh + 20, '#E9D9C3', R, .6);
+  s += box(ox - 40, oy + oh + 22, ow + 80, 16, CREAM, R, .9) + box(ox - 34, oy + oh + 38, ow + 68, 8, mix(r.wall, '#2A1F5E', .5), R, .8, ' opacity=".7"');
+  const sy = oy + oh + 22;
+  if (r.obj === 'flowers') {
+    s += box(ox + 20, sy - 14, Math.min(220, ow * .5), 16, '#FF6B4A', R, .8);
+    for (let i = 0; i < 9; i++) s += `<circle cx="${ox + 30 + i * 22}" cy="${sy - 18 - R() * 6}" r="${7 + R() * 3}" fill="${['#2C8C78', '#3ECFB2'][i % 2]}"/>`;
+    for (let i = 0; i < 5; i++) s += `<circle cx="${ox + 38 + i * 40}" cy="${sy - 26 - R() * 6}" r="5" fill="${[SUN, CREAM, SUN, '#FFFFFF', '#F7A8C8'][i]}"/>`;
+  } else if (r.obj === 'plant') {
+    const px = ox + ow - 70;
+    s += `<path d="${poly([[px - 22, sy - 44], [px + 22, sy - 44], [px + 16, sy], [px - 16, sy]])}" fill="#C8573F"/><path d="${blob([[px, sy - 44], [px - 40, sy - 80], [px - 18, sy - 110], [px, sy - 86], [px + 26, sy - 118], [px + 40, sy - 70]])}" fill="#1F7E6E"/>`;
+  } else if (r.obj === 'lantern') {
+    const lx = ox - 70, ly = oy + 30;
+    s += `<path d="M${lx} ${ly - 60}L${lx} ${ly}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>` + box(lx - 20, ly, 40, 56, INK, R, .8) + box(lx - 13, ly + 8, 26, 40, SUN, R, .5) + box(lx - 8, ly + 12, 12, 16, SUN_HI, R, .5);
+  } else if (r.obj === 'slip') {
+    const px = ox + ow - 150;
+    s += `<g transform="rotate(-6 ${px} ${sy})">` + box(px, sy - 60, 110, 56, '#FFFFFF', R, .9) + `<path d="M${px + 14} ${sy - 44}H${px + 86}M${px + 14} ${sy - 32}H${px + 70}M${px + 14} ${sy - 20}H${px + 80}" stroke="${INK}" stroke-width="3" opacity=".55"/></g>`;
+  }
+  s += '</g>';
+  return { svg: `<svg class="fscene" viewBox="0 0 ${FW} ${FH}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s}</svg>`, ox, oy, ow, oh };
+}
+const rowlist = document.getElementById('rowlist');
+rowlist.innerHTML = ROWS.map((r, i) => {
+  const R = rng(300 + i), sc = windowScene(r, R), [cx, cy, cw, ch] = r.crop;
+  return `<article class="row">
+    <div class="text"><p class="kicker mono"><span>No. ${r.n}</span><span>${r.hour}</span></p><h3>${r.title.replace(/\.$/, '<span class="dot">.</span>')}</h3><p>${r.body}</p></div>
+    <figure class="frame" data-slot="${['e', 'f', 'g', 'h'][i]}"${cw < ch ? ' data-tall' : ''} role="img" aria-label="${r.alt}">${sc.svg}
+      <div class="crop" data-ox="${sc.ox.toFixed(1)}" data-oy="${sc.oy.toFixed(1)}" data-ow="${sc.ow.toFixed(1)}" data-oh="${sc.oh.toFixed(1)}" data-cx="${cx}" data-cy="${cy}" data-cw="${cw}">
+        <iframe src="${MOCK}" title="" aria-hidden="true" tabindex="-1" loading="lazy"></iframe>
+      </div>
+    </figure>
+  </article>`;
+}).join('');
+const crops = [...document.querySelectorAll('.crop')];
+/* The scene is sliced to the frame (xMidYMid slice); place the crop where the painted opening lands, whatever the frame's shape. */
+function fitCrops() {
+  crops.forEach(c => {
+    const fr = c.parentElement, W = fr.clientWidth, H = fr.clientHeight;
+    if (!W || !H) return;
+    const s = Math.max(W / FW, H / FH), offX = (W - FW * s) / 2, offY = (H - FH * s) / 2;
+    const d = c.dataset, ow = +d.ow * s;
+    c.style.left = (offX + d.ox * s).toFixed(1) + 'px'; c.style.top = (offY + d.oy * s).toFixed(1) + 'px';
+    c.style.width = ow.toFixed(1) + 'px'; c.style.height = (d.oh * s).toFixed(1) + 'px';
+    c.firstElementChild.style.transform = `scale(${(ow / +d.cw).toFixed(4)}) translate(${-d.cx}px, ${-d.cy}px)`;
+  });
+}
+const rows = document.getElementById('rows');
+function paintRowSky() {
+  const W = rows.clientWidth, H = rows.clientHeight, R = rng(31);
+  const list = ['#3E2A96', '#352387', '#2C1D74', '#251A62', '#1F1652', '#1A1348', '#16103F'];
+  let s = `<rect width="${W}" height="${H}" fill="${list[0]}"/>`;
+  list.forEach((c, i) => {
+    if (!i) return;
+    const y = H * i / list.length, ph = R() * 6.28, pts = [];
+    for (let x = -40; x <= W + 40; x += 60) pts.push([x, y + Math.sin(x * .004 + ph) * 9 + Math.sin(x * .011 + ph * 2) * 3]);
+    s += `<path d="M-40 ${H + 40}L${pts.map(f).join('L')}L${W + 40} ${H + 40}Z" fill="${c}"/>`;
+  });
+  for (let i = 0; i < 5; i++) s += brush(R() * W * .8 - 60, R() * H, 200 + R() * 400, 8 + R() * 12, mix(list[(R() * list.length) | 0], '#FFFFFF', .05), R, .3);
+  // stars gather as the night deepens down the page
+  let st = '';
+  for (let i = 0; i < 110; i++) st += `<circle cx="${(R() * W).toFixed(1)}" cy="${(H * Math.sqrt(R())).toFixed(1)}" r="${(1 + R() * 1.4).toFixed(2)}" fill="#FFF3D6" opacity="${(.3 + R() * .6).toFixed(2)}"/>`;
+  document.getElementById('rowsky').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="none">${s}${st}</svg>`;
+}
+
+/* ---------- section 4: the terrace. Nine dark windows; each lights when pressed. ---------- */
+const delight = document.getElementById('delight'), terraceArt = document.getElementById('terrace-art'), litn = document.getElementById('litn');
+(function terrace() {
+  const R = rng(44);
+  let s = bands([[0, '#1E1650'], [120, '#2A1F6A'], [250, '#4A2CAD']], R, -40, 1240, 420) + stars(R, 30, 0, 1200, 0, 220) + moon(1040, 70, 22, .7);
+  s += `<g filter="url(#gouacheSoft)">`;
+  const hc = ['#2B6E78', '#A8485F', '#5A4A9E'];
+  let k = 0, wins = '';
+  for (let h = 0; h < 3; h++) {
+    const x = 200 + h * 280, w = 240, top = 110 + (h % 2) * 24, c = hc[h];
+    s += `<path d="${wob([[x - 6, top + 2], [x + w / 2, top - 46], [x + w + 6, top + 2]], R, 1.2)}" fill="${mix(c, '#2A1F5E', .38)}"/>` + box(x, top, w, 360 - top, c, R, 1.4) + brush(x + 10, top + 40, w - 20, 10, mix(c, '#FFFFFF', .1), R, .45);
+    s += box(x + w / 2 - 14, 312, 28, 48, mix(c, '#2A1F5E', .5), R, .6);
+    for (let r = 0; r < 3; r++) {
+      const wx = x + 36 + r * 68, wy = top + 36, ww = 40, wh = 52;
+      wins += `<g class="w" tabindex="0" role="button" aria-pressed="false" aria-label="Window ${k + 1}" data-i="${k}">` + box(wx - 5, wy - 5, ww + 10, wh + 10, CREAM, R, .7) + `<rect class="pane" x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="${GLASS}" stroke="none"/>` +
+        `<g class="on">` + box(wx, wy, ww, wh, SUN, R, .4) + box(wx + 3, wy + 3, ww * .55, wh * .5, SUN_HI, R, .5) + box(wx, wy + wh * .78, ww, wh * .22, SUN_LO, R, .3, ' opacity=".9"') + `</g></g>`;
+      k++;
+    }
+  }
+  s += box(-40, 360, 1280, 24, '#C7B8D6', R, 1) + box(-40, 384, 1280, 60, '#38306A', R, .8) + '</g>';
+  terraceArt.innerHTML = s + wins;
+})();
+const tw = [...terraceArt.querySelectorAll('.w')], litCaption = litn.parentElement;
+function countLit() {
+  const n = tw.filter(w => w.classList.contains('lit')).length;
+  litCaption.innerHTML = n === tw.length ? '<b>Every light on.</b> Come back whenever.' : `<b>${n}</b> of ${tw.length} lit`;
+}
+function toggleWindow(w) { w.classList.toggle('lit'); w.setAttribute('aria-pressed', String(w.classList.contains('lit'))); countLit(); }
+tw.forEach(w => {
+  w.addEventListener('click', () => toggleWindow(w));
+  w.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleWindow(w); } });
+});
+const terraceOpen = document.getElementById('terrace-open');
+terraceOpen.addEventListener('click', () => {
+  const open = delight.classList.toggle('open');
+  terraceOpen.setAttribute('aria-expanded', String(open));
+  terraceOpen.textContent = open ? 'Close the terrace' : 'Open the terrace';
+  if (open) tw[0].focus({ preventScroll: true });
+});
+document.getElementById('terrace-reset').addEventListener('click', () => { tw.forEach(w => { w.classList.remove('lit'); w.setAttribute('aria-pressed', 'false'); }); countLit(); });
+
+/* ---------- drop-in art: ../art/night-town-*.jpg replace the code illustration when present ---------- */
+const SLOT = '../art/night-town-';
+const load = n => new Promise(res => { const i = new Image(); i.onload = () => res(i.naturalWidth ? i : null); i.onerror = () => res(null); i.src = SLOT + n + '.jpg'; });
+const portraitMQ = matchMedia('(max-aspect-ratio: 29/20)');
+let slots = null;
+function litLayer(a, b) {
+  const w = Math.min(1600, a.naturalWidth), h = Math.round(w * a.naturalHeight / a.naturalWidth);
+  const ca = document.createElement('canvas'), cb = document.createElement('canvas');
+  ca.width = cb.width = w; ca.height = cb.height = h;
+  const xa = ca.getContext('2d'), xb = cb.getContext('2d');
+  xa.drawImage(a, 0, 0, w, h); xb.drawImage(b, 0, 0, w, h);
+  try {
+    // window masks: where the lit still is clearly brighter than the dark one
+    const da = xa.getImageData(0, 0, w, h).data, db = xb.getImageData(0, 0, w, h);
+    const p = db.data;
+    for (let i = 0; i < p.length; i += 4) {
+      const diff = (.3 * p[i] + .59 * p[i + 1] + .11 * p[i + 2]) - (.3 * da[i] + .59 * da[i + 1] + .11 * da[i + 2]);
+      p[i + 3] = Math.round(255 * clamp((diff - 14) / 36, 0, 1));
+    }
+    xb.putImageData(db, 0, 0);
+    // the windows' horizontal extent, so the reveal walks across the windows rather than the whole picture
+    let x0 = -1, x1 = -1;
+    for (let x = 0; x < w; x++) { let n = 0; for (let y = 0; y < h; y++) if (p[(y * w + x) * 4 + 3] > 128) n++; if (n > h * .004) { if (x0 < 0) x0 = x; x1 = x; } }
+    return x0 < 0 ? { cv: cb, masked: true, x0: 0, x1: 1 } : { cv: cb, masked: true, x0: x0 / w, x1: (x1 + 1) / w };
+  } catch (err) {
+    return { cv: cb, masked: false, x0: 0, x1: 1 }; // pixels unreadable (e.g. file://): the lit still wipes in whole, left to right
+  }
+}
+function applyPhotos() {
+  if (!slots) return;
+  const pairs = portraitMQ.matches ? [[slots.ap, slots.bp], [slots.a, slots.b]] : [[slots.a, slots.b]];
+  const pair = pairs.find(p => p[0]);
+  if (pair) {
+    const key = pair[0].src;
+    if (!photo || photo.key !== key) photo = { key, a: pair[0], lit: pair[1] ? litLayer(pair[0], pair[1]) : null };
+    hero.classList.add('photo');
+  } else { photo = null; hero.classList.remove('photo'); }
+  mini.setAttribute('tabindex', photo ? '0' : '-1');
+  A.clock.setAttribute('tabindex', photo ? '-1' : '0');
+  const setBg = (el, img) => { if (img) { el.style.setProperty('--photo', `url("${img.src}")`); el.classList.add('photo'); } };
+  setBg(closeEl, portraitMQ.matches && slots.kp ? slots.kp : slots.k);
+  setBg(inside, slots.c);
+  setBg(delight, slots.i);
+  setBg(document.getElementById('faq'), slots.j);
+  document.querySelectorAll('.frame[data-slot]').forEach(fr => setBg(fr, slots[fr.dataset.slot]));
+  setDays(days);
+}
+function drawPhoto() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2); // pixel ratio capped at 2
+  const cw = Math.round(hero.clientWidth * dpr), ch = Math.round(hero.clientHeight * dpr);
+  [A.base, A.litCv].forEach(c => { if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; } });
+  const img = photo.a, s = Math.max(cw / img.naturalWidth, ch / img.naturalHeight), iw = img.naturalWidth * s, ih = img.naturalHeight * s, dx = cw - iw, dy = ch - ih;
+  A.base.getContext('2d').drawImage(img, dx, dy, iw, ih);
+  const x = A.litCv.getContext('2d');
+  x.clearRect(0, 0, cw, ch);
+  if (!photo.lit || days <= 0) return;
+  const soft = 40 * dpr, edge = dx + iw * (photo.lit.x0 + (photo.lit.x1 - photo.lit.x0) * days / MAX) + (days >= MAX ? soft : 0);
+  x.drawImage(photo.lit.cv, dx, dy, iw, ih);
+  x.globalCompositeOperation = 'destination-in';
+  const g = x.createLinearGradient(edge - soft, 0, edge + .01, 0);
+  g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, cw, ch);
+  x.globalCompositeOperation = 'source-over';
+}
+const SLOTS = ['a', 'b', 'c', 'a-portrait', 'b-portrait', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'k-portrait'];
+Promise.all(SLOTS.map(load)).then(imgs => {
+  slots = {};
+  SLOTS.forEach((n, i) => { slots[n] = imgs[i]; });
+  slots.ap = slots['a-portrait']; slots.bp = slots['b-portrait']; slots.kp = slots['k-portrait'];
+  applyPhotos();
+});
+
+/* ---------- layout, visibility, start ---------- */
+let rq = 0;
+function layout() { rq = 0; frame(A); frame(B); paintWall(); paintRowSky(); fitCrops(); if (slots) applyPhotos(); }
+window.addEventListener('resize', () => { if (!rq) rq = requestAnimationFrame(layout); });
+let wq = 0, wallH = 0, rowsH = 0;
+if ('ResizeObserver' in window) {
+  new ResizeObserver(() => { if (inside.clientHeight !== wallH && !wq) wq = requestAnimationFrame(() => { wq = 0; wallH = inside.clientHeight; paintWall(); }); }).observe(inside);
+  let rq2 = 0;
+  new ResizeObserver(() => { if (rows.clientHeight !== rowsH && !rq2) rq2 = requestAnimationFrame(() => { rq2 = 0; rowsH = rows.clientHeight; paintRowSky(); fitCrops(); }); }).observe(rows);
+  const cro = new ResizeObserver(fitCrops);
+  crops.forEach(c => cro.observe(c.parentElement));
+}
+if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('paused', !e.isIntersecting))).observe(hero);
+layout();
+paint(B, MAX);
+setDays(days);
+startArrival();
+
+/* Test hook (deterministic captures): set the value, settle all motion now, open the terrace, light a window. */
+window.__hero = {
+  set(v) { stopArrival(); setDays(+v); },
+  settle() { stopArrival(); document.documentElement.classList.add('settled'); },
+  get value() { return days; },
+  openTerrace() { if (!delight.classList.contains('open')) terraceOpen.click(); },
+  light(i) { const w = tw[i]; if (w && !w.classList.contains('lit')) toggleWindow(w); },
+  nudge() { windowFig.classList.add('nudge'); },
+};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,367 @@
+/* ═══════════════════════════════════════════════════════════════
+   DUNTON DESIGN SYSTEM — Tokens
+   "The survey" — contours crossed by meridians; a five-bright
+   instrument identity for a project-native browser.
+
+   Authored in the Anthropic Claude Design canvas from the committed
+   product DNA (apps/dunton/docs/design-system/project-context.md)
+   and synthesized via /designing-with-claude (Fresh mode).
+   Source of truth: apps/dunton/DESIGN.md.
+
+   THREE first-class themes (all hit the same WCAG 2.1 AA bar):
+     :root / .light            → "Cream" — warm cream (the ratified HERO / default; never #FFF)
+     .dark / [data-theme=dark] → "Ink"   — warm desaturated inks (#141311→#343128, never #000)
+     .paper / [data-theme=paper] → "Paper" — deeper warm sepia reading theme
+
+   ACCENT — chart magenta. On survey sheets, magenta overprint marks
+   what has been added since the last survey — exactly what Dunton
+   contributes. The bright (#E4599B) carries emphasis, citations, and
+   active states; PRIMARY is its deep cut (#B23374), which fills CTAs
+   under cream ink at AA. The shadcn `accent` slot is the magenta
+   hover WASH (chrome-zone ground); the true accent lives in --dn-accent.
+
+   ZONES own hues (fill / ground / ink / hair per zone):
+     chrome = magenta · tray = teal · review = sunflower ·
+     receipt = coral · status = violet
+   Orientation is carried by color family — never by edge bars.
+
+   Radius: 0.625rem (10px card). Full bezel scale in --dn-r-*
+   (shell 14 → card 10 → control 8 → inner 6 → pill; receipt tape 3px
+   is deliberately outside the bezel scale — printed matter, not chrome).
+   Depth: one light source above; warm shadows; dark adds a 1px inner
+   top highlight (lighter = closer). Glass is HYBRID: chrome zones only,
+   content surfaces always opaque.
+   Motion: "the needle, with play" — springy settle + pop for stamps
+   and confetti at the save peak. Reduced motion always honored.
+   ═══════════════════════════════════════════════════════════════ */
+
+@import './fonts.css';
+
+/* ─── CREAM — light / default (the founder-ratified hero) ─── */
+:root,
+.light {
+  color-scheme: light;
+
+  --background: hsl(35 100% 96%);
+  --foreground: hsl(30 24% 16%);
+  --card: hsl(47 100% 98%);
+  --card-foreground: hsl(30 24% 16%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(30 24% 16%);
+  --primary: hsl(329 55% 45%);
+  --primary-foreground: hsl(37 100% 97%);
+  --secondary: hsl(39 88% 94%);
+  --secondary-foreground: hsl(30 24% 16%);
+  --muted: hsl(38 69% 90%);
+  --muted-foreground: hsl(32 19% 35%);
+  --accent: hsl(333 80% 94%);
+  --accent-foreground: hsl(330 57% 42%);
+  --destructive: hsl(5 55% 45%);
+  --destructive-foreground: hsl(37 100% 97%);
+  --success: hsl(141 46% 34%);
+  --success-foreground: hsl(37 100% 97%);
+  --warning: hsl(39 72% 31%);
+  --warning-foreground: hsl(37 100% 97%);
+  --border: hsl(30 24% 16% / 0.1);
+  --input: hsl(30 24% 16% / 0.1);
+  --border-strong: hsl(30 24% 16% / 0.2);
+  --ring: hsl(329 55% 45%);
+  --chart-1: hsl(332 72% 62%);
+  --chart-2: hsl(168 60% 53%);
+  --chart-3: hsl(43 100% 64%);
+  --chart-4: hsl(11 100% 65%);
+  --chart-5: hsl(258 90% 66%);
+  --radius: 0.625rem;
+
+  /* Dunton signature — the magenta system */
+  --dn-accent: hsl(332 72% 62%);
+  --dn-accent-text: hsl(329 55% 45%);
+  --dn-on-accent: hsl(339 79% 9%);
+  --dn-accent-dim: hsl(332 72% 62% / 0.14);
+  --dn-accent-hair: hsl(332 72% 62% / 0.38);
+
+  /* Signature surfaces */
+  --dn-surface-source: hsl(44 100% 92%); /* quoted source ground (P2) */
+  --dn-text-subtle: hsl(33 19% 38%);
+  --dn-contour-ink: hsl(30 24% 16% / 0.07); /* survey-paper panel ground */
+  --dn-signal-delta: hsl(169 68% 28%);
+
+  /* Zones — chrome magenta · tray teal · review sunflower · receipt coral · status violet */
+  --dn-zone-chrome: hsl(332 72% 62%);
+  --dn-zone-chrome-ground: hsl(333 80% 94%);
+  --dn-zone-chrome-ink: hsl(330 57% 42%);
+  --dn-zone-chrome-hair: hsl(332 72% 62% / 0.4);
+  --dn-zone-tray: hsl(168 60% 53%);
+  --dn-zone-tray-ground: hsl(161 58% 92%);
+  --dn-zone-tray-ink: hsl(169 71% 23%);
+  --dn-zone-tray-hair: hsl(169 68% 28% / 0.4);
+  --dn-zone-review: hsl(43 100% 64%);
+  --dn-zone-review-ground: hsl(45 100% 89%);
+  --dn-zone-review-ink: hsl(43 85% 26%);
+  --dn-zone-review-hair: hsl(43 85% 33% / 0.42);
+  --dn-zone-receipt: hsl(11 100% 65%);
+  --dn-zone-receipt-ground: hsl(17 100% 93%);
+  --dn-zone-receipt-ink: hsl(12 74% 37%);
+  --dn-zone-receipt-hair: hsl(12 62% 52% / 0.4);
+  --dn-zone-status: hsl(258 90% 66%);
+  --dn-zone-status-ground: hsl(256 92% 95%);
+  --dn-zone-status-ink: hsl(255 58% 50%);
+  --dn-zone-status-hair: hsl(258 90% 66% / 0.42);
+  --dn-status-cta: hsl(256 68% 57%);
+  --dn-status-cta-foreground: hsl(37 100% 97%);
+
+  /* Illustration + marks (monoline, 1.75 stroke) */
+  --dn-ill-line: hsl(30 25% 23%);
+
+  /* Depth — one light source, above; warm soft shadows */
+  --shadow-sm: 0 1px 2px hsl(35 27% 12% / 0.08);
+  --shadow-md:
+    0 2px 8px hsl(35 27% 12% / 0.1), 0 20px 48px hsl(35 27% 12% / 0.18);
+  --shadow-lg:
+    0 6px 20px hsl(35 27% 12% / 0.14), 0 28px 64px hsl(35 27% 12% / 0.22);
+
+  /* Glass — HYBRID: chrome zones only; content surfaces stay opaque */
+  --dn-glass-panel: hsl(47 100% 98% / 0.92);
+  --dn-glass-edge: hsl(30 24% 16% / 0.08);
+  --dn-glass-blur: 16px;
+  --dn-grain: 0.04; /* panel grain alpha — papery, not sterile */
+
+  --sidebar-background: hsl(47 100% 98%);
+  --sidebar-foreground: hsl(30 24% 16%);
+  --sidebar-primary: hsl(329 55% 45%);
+  --sidebar-primary-foreground: hsl(37 100% 97%);
+  --sidebar-accent: hsl(333 80% 94%);
+  --sidebar-accent-foreground: hsl(330 57% 42%);
+  --sidebar-border: hsl(30 24% 16% / 0.1);
+  --sidebar-ring: hsl(329 55% 45%);
+
+  /* Shape — "instrument bezel": radii nest inward; tape is printed matter */
+  --dn-r-shell: 14px;
+  --dn-r-card: 10px;
+  --dn-r-control: 8px;
+  --dn-r-inner: 6px;
+  --dn-r-tape: 3px;
+  --dn-r-pill: 999px;
+
+  /* Motion — "the needle, with play": springy settle + pop at the peak */
+  --ease-needle: cubic-bezier(0.3, 1.42, 0.36, 1);
+  --ease-pop: cubic-bezier(0.34, 1.7, 0.5, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 0.7, 0.1);
+  --duration-fast: 120ms; /* tap: hover/press */
+  --duration-default: 200ms; /* quick: reveals */
+  --duration-slow: 300ms; /* move: rows/zones */
+  --dn-duration-morph: 440ms; /* HUD open + layout morph */
+  --dn-duration-peak: 700ms; /* receipt peak */
+  --dn-duration-celebrate: 900ms; /* confetti burst */
+
+  /* HUD geometry (architecture-bound) + density (comfortable defaults) */
+  --dn-control-h: 32px;
+  --dn-control-h-sm: 28px; /* a11y floor: never below 28px */
+  --dn-row-pad-y: 10px;
+  --dn-row-gap: 8px;
+  --dn-panel-pad: 16px;
+  --dn-zone-gap: 14px;
+  --dn-hud-sidebar-w: 360px;
+  --dn-hud-float-w: 380px;
+  --dn-hud-float-h: 480px;
+  --dn-hud-drawer-h: 40vh;
+}
+
+/* ─── INK — dark, warm desaturated (never #000; lighter = closer) ─── */
+.dark,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --background: hsl(40 8% 7%);
+  --foreground: hsl(48 22% 91%);
+  --card: hsl(45 8% 10%);
+  --card-foreground: hsl(48 22% 91%);
+  --popover: hsl(43 9% 15%);
+  --popover-foreground: hsl(48 22% 91%);
+  --primary: hsl(329 55% 45%);
+  --primary-foreground: hsl(37 100% 97%);
+  --secondary: hsl(48 8% 12%);
+  --secondary-foreground: hsl(48 22% 91%);
+  --muted: hsl(30 7% 5%);
+  --muted-foreground: hsl(41 9% 63%);
+  --accent: hsl(329 37% 13%);
+  --accent-foreground: hsl(331 77% 69%);
+  --destructive: hsl(9 100% 73%);
+  --destructive-foreground: hsl(45 8% 10%);
+  --success: hsl(137 38% 65%);
+  --success-foreground: hsl(45 8% 10%);
+  --warning: hsl(43 100% 64%);
+  --warning-foreground: hsl(45 8% 10%);
+  --border: hsl(48 22% 91% / 0.09);
+  --input: hsl(48 22% 91% / 0.09);
+  --border-strong: hsl(48 22% 91% / 0.17);
+  --ring: hsl(331 77% 69%);
+  --chart-1: hsl(332 72% 62%);
+  --chart-2: hsl(168 60% 53%);
+  --chart-3: hsl(43 100% 64%);
+  --chart-4: hsl(11 100% 65%);
+  --chart-5: hsl(258 90% 66%);
+
+  --dn-accent: hsl(332 72% 62%);
+  --dn-accent-text: hsl(331 77% 69%);
+  --dn-on-accent: hsl(339 79% 9%);
+  --dn-accent-dim: hsl(332 72% 62% / 0.15);
+  --dn-accent-hair: hsl(332 72% 62% / 0.34);
+
+  --dn-surface-source: hsl(33 16% 11%);
+  --dn-text-subtle: hsl(42 7% 55%);
+  --dn-contour-ink: hsl(48 22% 91% / 0.055);
+  --dn-signal-delta: hsl(168 60% 53%);
+
+  --dn-zone-chrome-ground: hsl(329 37% 13%);
+  --dn-zone-chrome-ink: hsl(331 77% 69%);
+  --dn-zone-chrome-hair: hsl(332 72% 62% / 0.36);
+  --dn-zone-tray-ground: hsl(165 48% 11%);
+  --dn-zone-tray-ink: hsl(167 65% 66%);
+  --dn-zone-tray-hair: hsl(168 60% 53% / 0.34);
+  --dn-zone-review-ground: hsl(40 48% 12%);
+  --dn-zone-review-ink: hsl(43 100% 74%);
+  --dn-zone-review-hair: hsl(43 100% 64% / 0.34);
+  --dn-zone-receipt-ground: hsl(14 52% 13%);
+  --dn-zone-receipt-ink: hsl(13 100% 75%);
+  --dn-zone-receipt-hair: hsl(11 100% 65% / 0.34);
+  --dn-zone-status-ground: hsl(254 37% 16%);
+  --dn-zone-status-ink: hsl(255 100% 82%);
+  --dn-zone-status-hair: hsl(258 90% 66% / 0.38);
+  --dn-status-cta: hsl(255 73% 60%);
+  --dn-status-cta-foreground: hsl(37 100% 97%);
+
+  --dn-ill-line: hsl(41 9% 63%);
+
+  /* Dark depth — inner top highlight: lighter = closer */
+  --shadow-sm:
+    0 1px 0 hsl(48 22% 91% / 0.04) inset, 0 1px 2px hsl(0 0% 0% / 0.25);
+  --shadow-md:
+    0 1px 0 hsl(48 22% 91% / 0.05) inset, 0 4px 12px hsl(0 0% 0% / 0.28),
+    0 24px 56px hsl(0 0% 0% / 0.42);
+  --shadow-lg:
+    0 1px 0 hsl(48 22% 91% / 0.06) inset, 0 8px 24px hsl(0 0% 0% / 0.4),
+    0 32px 72px hsl(0 0% 0% / 0.5);
+
+  --dn-glass-panel: hsl(45 8% 9% / 0.94);
+  --dn-glass-edge: hsl(48 22% 91% / 0.08);
+  --dn-grain: 0.05;
+
+  --sidebar-background: hsl(45 8% 10%);
+  --sidebar-foreground: hsl(48 22% 91%);
+  --sidebar-primary: hsl(329 55% 45%);
+  --sidebar-primary-foreground: hsl(37 100% 97%);
+  --sidebar-accent: hsl(329 37% 13%);
+  --sidebar-accent-foreground: hsl(331 77% 69%);
+  --sidebar-border: hsl(48 22% 91% / 0.09);
+  --sidebar-ring: hsl(331 77% 69%);
+}
+
+/* ─── PAPER — deeper warm sepia reading theme (accent retunes) ─── */
+.paper,
+[data-theme='paper'] {
+  color-scheme: light;
+
+  --background: hsl(41 38% 85%);
+  --foreground: hsl(36 25% 16%);
+  --card: hsl(40 48% 90%);
+  --card-foreground: hsl(36 25% 16%);
+  --popover: hsl(41 58% 94%);
+  --popover-foreground: hsl(36 25% 16%);
+  --primary: hsl(330 57% 39%);
+  --primary-foreground: hsl(37 100% 97%);
+  --secondary: hsl(41 41% 87%);
+  --secondary-foreground: hsl(36 25% 16%);
+  --muted: hsl(41 33% 81%);
+  --muted-foreground: hsl(37 19% 31%);
+  --accent: hsl(333 42% 90%);
+  --accent-foreground: hsl(330 57% 39%);
+  --destructive: hsl(8 57% 42%);
+  --destructive-foreground: hsl(37 100% 97%);
+  --success: hsl(128 34% 33%);
+  --success-foreground: hsl(37 100% 97%);
+  --warning: hsl(41 76% 28%);
+  --warning-foreground: hsl(37 100% 97%);
+  --border: hsl(36 25% 16% / 0.12);
+  --input: hsl(36 25% 16% / 0.12);
+  --border-strong: hsl(36 25% 16% / 0.22);
+  --ring: hsl(330 57% 39%);
+  --chart-1: hsl(332 59% 56%);
+  --chart-2: hsl(168 60% 53%);
+  --chart-3: hsl(43 100% 64%);
+  --chart-4: hsl(11 100% 65%);
+  --chart-5: hsl(258 90% 66%);
+
+  --dn-accent: hsl(332 59% 56%);
+  --dn-accent-text: hsl(330 57% 39%);
+  --dn-on-accent: hsl(339 79% 9%);
+  --dn-accent-dim: hsl(330 56% 42% / 0.12);
+  --dn-accent-hair: hsl(330 56% 42% / 0.32);
+
+  --dn-surface-source: hsl(42 52% 85%);
+  --dn-text-subtle: hsl(39 21% 32%);
+  --dn-contour-ink: hsl(36 25% 16% / 0.08);
+  --dn-signal-delta: hsl(169 69% 25%);
+
+  --dn-zone-chrome-ground: hsl(333 42% 90%);
+  --dn-zone-chrome-ink: hsl(330 57% 39%);
+  --dn-zone-chrome-hair: hsl(330 56% 42% / 0.36);
+  --dn-zone-tray-ground: hsl(147 30% 88%);
+  --dn-zone-tray-ink: hsl(167 61% 23%);
+  --dn-zone-tray-hair: hsl(168 61% 26% / 0.38);
+  --dn-zone-review-ground: hsl(46 67% 84%);
+  --dn-zone-review-ink: hsl(43 75% 25%);
+  --dn-zone-review-hair: hsl(41 76% 28% / 0.4);
+  --dn-zone-receipt-ground: hsl(22 65% 88%);
+  --dn-zone-receipt-ink: hsl(12 66% 35%);
+  --dn-zone-receipt-hair: hsl(10 57% 42% / 0.38);
+  --dn-zone-status-ground: hsl(257 43% 90%);
+  --dn-zone-status-ink: hsl(253 48% 44%);
+  --dn-zone-status-hair: hsl(254 49% 55% / 0.4);
+  --dn-status-cta: hsl(254 53% 51%);
+  --dn-status-cta-foreground: hsl(37 100% 97%);
+
+  --dn-ill-line: hsl(36 23% 29%);
+
+  --dn-glass-panel: hsl(40 48% 90% / 0.95);
+  --dn-glass-edge: hsl(36 27% 16% / 0.09);
+  --dn-grain: 0.05;
+
+  --sidebar-background: hsl(40 48% 90%);
+  --sidebar-foreground: hsl(36 25% 16%);
+  --sidebar-primary: hsl(330 57% 39%);
+  --sidebar-primary-foreground: hsl(37 100% 97%);
+  --sidebar-accent: hsl(333 42% 90%);
+  --sidebar-accent-foreground: hsl(330 57% 39%);
+  --sidebar-border: hsl(36 25% 16% / 0.12);
+  --sidebar-ring: hsl(330 57% 39%);
+}
+
+/* ─── Density — comfortable (default) vs compact ─── */
+[data-density='compact'] {
+  --dn-control-h: 28px;
+  --dn-control-h-sm: 28px;
+  --dn-row-pad-y: 6px;
+  --dn-row-gap: 5px;
+  --dn-panel-pad: 12px;
+  --dn-zone-gap: 10px;
+}
+
+/* ─── Reduced-motion floor — needle and pop collapse; pulses still ─── */
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  .light,
+  .dark,
+  [data-theme='dark'],
+  .paper,
+  [data-theme='paper'] {
+    --duration-fast: 1ms;
+    --duration-default: 1ms;
+    --duration-slow: 1ms;
+    --dn-duration-morph: 1ms;
+    --dn-duration-peak: 1ms;
+    --dn-duration-celebrate: 1ms;
+    --ease-needle: linear;
+    --ease-pop: linear;
+  }
+}

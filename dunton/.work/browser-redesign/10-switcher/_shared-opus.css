@@ -1,0 +1,102 @@
+/* 10 · Project switcher · Opus variants (D, E, F) — shared frame, identity marks, attention glyphs, keys.
+   Loaded after ../kit/dunton.css. Each variant file holds only what makes it different. */
+
+/* ── Identity mark: the Profile letter on a tint wash. Always shown next to the Profile name. ── */
+.op-mark {
+  --tint: var(--chart-1);
+  --s: 22px;
+  display: inline-grid; place-items: center; flex: none;
+  width: var(--s); height: var(--s);
+  border-radius: calc(var(--s) * 0.28);
+  font: 650 calc(var(--s) * 0.54) / 1 var(--dn-font-display);
+  color: color-mix(in oklab, var(--tint) 42%, var(--foreground));
+  background: color-mix(in oklab, var(--tint) 22%, var(--card));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tint) 58%, transparent);
+}
+.op-cross { display: inline-flex; align-items: center; gap: 4px; flex: none; color: var(--muted-foreground); }
+.op-cross svg { width: 14px; height: 14px; }
+
+/* ── Attention glyphs: five states only. Decision breaks the pattern (Von Restorff). ── */
+.op-att { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: var(--dn-r-inner); color: var(--muted-foreground); }
+.op-att svg { width: 16px; height: 16px; }
+.op-att[data-att='working'] { color: var(--foreground); }
+.op-att[data-att='result'] { color: var(--dn-zone-tray-ink); }
+.op-att[data-att='decision'] { color: var(--dn-zone-review-ink); background: var(--dn-zone-review-ground); box-shadow: inset 0 0 0 1px var(--dn-zone-review-hair); }
+.op-att[data-att='unknown'] { color: var(--dn-text-subtle); }
+
+/* ── Keys ── */
+.op-kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 5px; font: 500 12px/1 var(--dn-font-mono); color: var(--muted-foreground); background: var(--card); box-shadow: inset 0 0 0 1px var(--border-strong), 0 1px 0 var(--border-strong); }
+.op-keys { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.op-keyrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 12px; color: var(--muted-foreground); }
+
+/* ── Buttons ── */
+.op-btn { display: inline-flex; align-items: center; gap: 8px; height: var(--dn-control-h); padding: 0 12px; border-radius: var(--dn-r-control); border: 1px solid var(--border-strong); background: var(--card); color: var(--foreground); font-weight: 500; white-space: nowrap; transition: background var(--duration-fast); }
+.op-btn:hover { background: var(--secondary); }
+.op-btn:active { transform: translateY(1px); }
+.op-btn.primary { background: var(--primary); border-color: transparent; color: var(--primary-foreground); }
+.op-btn.primary:hover { background: color-mix(in oklab, var(--primary) 88%, white); }
+.op-btn .op-kbd { height: 18px; min-width: 18px; background: transparent; color: inherit; box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 35%, transparent); }
+
+/* ── Window frame: a conventional browser (tab strip + toolbar), so Jakob's Law holds. ── */
+.op-win { position: relative; display: flex; flex-direction: column; height: 100%; min-width: 0; background: var(--card); }
+.op-strip { display: flex; align-items: flex-end; gap: 8px; height: 44px; padding: 0 10px 0 14px; background: var(--muted); flex: none; min-width: 0; }
+.op-strip > .dn-traffic, .op-strip > .op-plate { align-self: center; }
+.op-tabs { display: flex; align-items: flex-end; gap: 2px; flex: 1 1 auto; min-width: 0; overflow: hidden; }
+.op-tab { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; flex: 0 1 210px; min-width: 44px; border-radius: 9px 9px 0 0; color: var(--muted-foreground); font-size: 13px; position: relative; }
+.op-tab .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.op-tab.pinned { flex: none; width: 42px; min-width: 42px; padding: 0; justify-content: center; }
+.op-tab.on { background: var(--card); color: var(--foreground); box-shadow: 0 -1px 0 var(--border) inset; }
+.op-tab:not(.on):not(:first-child)::before { content: ''; position: absolute; left: -1px; top: 10px; bottom: 10px; width: 1px; background: var(--border-strong); }
+.op-tab .thr { font: 500 12px/1 var(--dn-font-mono); color: var(--dn-text-subtle); flex: none; }
+.op-newtab { display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 2px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--muted-foreground); flex: none; align-self: center; }
+
+/* The space plate: which space and which Profile this Window is on, in words and mark. Last thing dropped. */
+.op-plate { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px 0 4px; flex: none; max-width: 300px; border: 1px solid var(--border-strong); border-radius: var(--dn-r-control); background: var(--card); color: var(--foreground); font-size: 13px; }
+.op-plate .op-mark { --s: 22px; }
+.op-plate b { font-weight: 600; white-space: nowrap; }
+.op-plate .sp { color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.op-plate:hover { background: var(--secondary); }
+
+.op-tool { display: flex; align-items: center; gap: 6px; height: 46px; padding: 0 12px; flex: none; background: var(--card); border-bottom: 1px solid var(--border); min-width: 0; }
+.op-ib { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--muted-foreground); }
+.op-ib:hover { background: var(--secondary); color: var(--foreground); }
+.op-ib svg, .op-newtab svg { width: 16px; height: 16px; }
+.op-url { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; height: 32px; padding: 0 12px; margin: 0 6px; border-radius: var(--dn-r-control); background: var(--background); box-shadow: inset 0 0 0 1px var(--border); font-size: 13px; color: var(--muted-foreground); }
+.op-url svg { width: 14px; height: 14px; flex: none; }
+.op-url .u { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.op-url .u b { color: var(--foreground); font-weight: 500; }
+.op-run { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border-radius: var(--dn-r-control); font-size: 13px; color: var(--muted-foreground); white-space: nowrap; flex: none; }
+.op-run .dn-num { color: var(--foreground); }
+.op-run .op-att { width: 16px; height: 16px; }
+.op-run .op-att svg { width: 12px; height: 12px; }
+
+.op-page { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; background: #fff; }
+
+/* Resolver-picked cross-Profile route: announced, with undo. Never shown for a direct, labelled choice. */
+.op-notice { display: flex; align-items: center; gap: 14px; padding: 10px 14px; flex: none; background: var(--dn-zone-review-ground); color: var(--foreground); border-bottom: 1px solid var(--dn-zone-review-hair); min-width: 0; }
+.op-notice p { margin: 0; flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 1.4; }
+.op-notice p b { font-weight: 600; }
+.op-notice .op-btn { height: 30px; }
+
+/* Neutral stand-in page for sites the kit has no page for (other companies' pages: their own look). */
+.op-plain { height: 100%; overflow: hidden; background: #fff; color: #1f2328; font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+.op-plain-nav { display: flex; align-items: center; gap: 10px; padding: 14px 32px; border-bottom: 1px solid #e6e6ef; font-size: 13px; color: #4b4f63; }
+.op-plain-nav b { color: #111; font-size: 15px; }
+.op-plain-body { max-width: 860px; margin: 0 auto; padding: 36px 32px; }
+.op-plain-body h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
+.op-plain-body .u { color: #6b6f80; font-size: 13px; margin: 0 0 28px; }
+.op-plain-body .ln { height: 12px; border-radius: 6px; background: #eef0f4; margin: 14px 0; }
+.op-plain-body .ln:nth-child(3n) { width: 72%; }
+.op-plain-body .blk { height: 220px; border-radius: 10px; background: #f1f2f6; margin: 24px 0; }
+
+/* New-space Project Home stand-in (first space just created). */
+.op-home { height: 100%; overflow: auto; background: var(--background); color: var(--foreground); display: grid; place-content: center; text-align: left; padding: 40px; }
+.op-home h1 { font: 400 44px/1.1 var(--dn-font-display); margin: 8px 0 10px; letter-spacing: -0.01em; }
+.op-home p { margin: 0 0 6px; color: var(--muted-foreground); font-size: 14px; }
+
+/* Matched letters while filtering. */
+.op-hit { background: transparent; color: inherit; text-decoration: underline; text-decoration-color: var(--dn-accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}

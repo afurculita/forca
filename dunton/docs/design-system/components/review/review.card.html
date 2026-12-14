@@ -1,0 +1,28 @@
+<!-- @dsCard group="Components" viewport="700x430" name="Draft Review &amp; Writes" subtitle="QuoteBlock · ClaimCard · DiffBlock · ConfirmCard · ReceiptCard — P2 and diff-before-write" -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>#root{padding:16px}</style></head><body><div id="root"></div>
+<script type="text/babel">
+const {QuoteBlock,ClaimCard,DiffBlock,ConfirmCard,ReceiptCard}=window.HudsonDesignSystem_109aa6;
+function Sheet(){
+  return <div style={{display:'flex',gap:16}}>
+    <div style={{flex:1,display:'flex',flexDirection:'column',gap:12}}>
+      <QuoteBlock quote="Rigid core rates a residential wear layer of 20 mil or higher." cite={{index:4,title:'Wear layer guide',origin:'flooringsupply.com'}} onOpen={()=>{}}/>
+      <div>
+        <ClaimCard status="supported" claim="LVP lands at $3.10–4.80/sq ft across the three retailer listings." citations={[1,5,6]} onOpenCitation={()=>{}}/>
+        <ClaimCard status="unverified" claim="Underfloor heating compatibility is unverified for the shortlisted rigid-core lines." citations={[3]} onOpenCitation={()=>{}}/>
+        <ClaimCard status="contradicted" claim="SDK A benchmarks fastest for cold starts." detail="The benchmark favoring SDK A comes from SDK A's own blog." citations={[2,5]} onOpenCitation={()=>{}}/>
+      </div>
+    </div>
+    <div style={{flex:1,display:'flex',flexDirection:'column',gap:12}}>
+      <DiffBlock target="Brief · Kitchen Flooring — Summary" summary="+12 sources" lines={[{kind:'ctx',text:'Comparing LVP and engineered oak for the kitchen.'},{kind:'del',text:'No pricing gathered yet.'},{kind:'add',text:'LVP lands at $3.10–4.80/sq ft across three retailers.'},{kind:'add',text:'Open: underfloor heating compatibility.'}]}/>
+      <ConfirmCard title="Save to Kitchen Flooring" writes={[{icon:'plus',text:'12 sources with quotes'},{icon:'pencil',text:'Summary — 4 paragraphs'},{icon:'plus',text:'2 open questions'}]} onConfirm={()=>{}} onCancel={()=>{}}/>
+      <ReceiptCard counts="12 sources · 1 summary · 2 open questions" brief="Kitchen Flooring" time="21:42 · notion.so/kitchen-flooring" animate={false}/>
+    </div>
+  </div>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Sheet/>);
+</script></body></html>

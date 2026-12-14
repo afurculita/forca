@@ -1,0 +1,15 @@
+/* Dunton elevation — one light source, top. The HUD floats over a host page; elevation is real, not decorative. Light: warm soft shadows; dark: lighter = closer. */
+:root{
+--shadow-raise:0 1px 2px rgba(38,32,22,.08);
+--shadow-panel:0 2px 8px rgba(38,32,22,.1),0 20px 48px rgba(38,32,22,.18);
+--shadow-overlay:0 6px 20px rgba(38,32,22,.14),0 28px 64px rgba(38,32,22,.22);
+/* glass-blur: chrome zones only (hybrid vibrancy); grain-alpha: paper grain strength */
+--glass-blur:16px; /* @kind other */
+--grain-alpha:.04; /* @kind other */
+}
+[data-theme="dark"]{
+--shadow-raise:0 1px 0 rgba(245,243,236,.04) inset,0 1px 2px rgba(0,0,0,.25);
+--shadow-panel:0 1px 0 rgba(245,243,236,.05) inset,0 4px 12px rgba(0,0,0,.28),0 24px 56px rgba(0,0,0,.42);
+--shadow-overlay:0 1px 0 rgba(245,243,236,.06) inset,0 8px 24px rgba(0,0,0,.4),0 32px 72px rgba(0,0,0,.5);
+--grain-alpha:.05; /* @kind other */
+}

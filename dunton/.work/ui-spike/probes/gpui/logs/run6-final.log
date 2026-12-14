@@ -1,0 +1,47 @@
+[      0ms] pid=29618
+[    283ms] gpui view class=GPUIView superview class=NSView contentView frame w=1000 h=700
+[   3825ms] T1 content CGSize { width: 1000.0, height: 700.0 } web frame x=260 y=0 w=740 h=700
+[   3825ms] T1 firstResponder=GPUIView isKey=false appActive=false visible=true page=[ready|active=BODY|val=|hasFocus=false|sel=alpha|scrollY=0]
+[   3825ms] SHOT 01-hosting-window.png -o -l 10875
+  harness: screencapture -o -l 10875 -> shots/01-hosting-window.png rc=0
+[  14322ms] SHOT 01b-hosting-region.png -W 10875
+  harness: screencapture -R 812,470,1000,732 (window 10875) -> shots/01b-hosting-region.png rc=0
+[  26046ms] T1 after resize content w=1300 h=850 web frame x=260 y=0 w=1040 h=850 -> width_ok=true height_ok=true
+[  26049ms] SHOT 02-resized-window.png -o -l 10875
+  harness: screencapture -o -l 10875 -> shots/02-resized-window.png rc=0
+[  36617ms] T2 hitTest at overlay-over-page point -> Some("NSKVONotifying_WKWebView")
+[  36617ms] SHOT 03-overlay-region.png -W 10875
+  harness: screencapture -R 812,320,1300,882 (window 10875) -> shots/03-overlay-region.png rc=0
+[  40982ms] T3 popup open_window ok=true
+[  42139ms] T3 child frame x=1372 y=888 w=280 h=140 parent frame x=812 y=438 w=1300 h=882 child level=0 parent isKey=false child isKey=false
+[  42139ms] SHOT 04-child-popup-region.png -W 10875
+  harness: screencapture -R 812,320,1300,882 (window 10875) -> shots/04-child-popup-region.png rc=0
+[  43909ms] T3 after parent move by (-120,-80): child moved by (-120,-80) tracks=true
+[  43910ms] SHOT 05-child-popup-after-move.png -W 10875
+  harness: screencapture -R 692,400,1300,882 (window 10875) -> shots/05-child-popup-after-move.png rc=0
+[  54900ms] T4.0 firstResponder=GPUIView isKey=true appActive=true visible=true page=[ready|active=BODY|val=|hasFocus=false|sel=alpha|scrollY=0] | gpui typed="" gpui_focused=true
+[  54901ms] gpui: field mouse_down -> focus (fix_focus=false)
+[  55114ms] gpui: key_down "a"
+[  55115ms] gpui: key_down "b"
+[  55115ms] gpui: key_down "c"
+[  55648ms] T4.a click GPUI field + type abc: firstResponder=GPUIView isKey=true appActive=true visible=true page=[ready|active=BODY|val=|hasFocus=false|sel=alpha|scrollY=0] | gpui typed="abc" gpui_focused=true
+[  56913ms] T4.b click page input + type xyz: firstResponder=NSKVONotifying_WKWebView isKey=true appActive=true visible=true page=[ready|active=q|val=xyz|hasFocus=true|sel=alpha|scrollY=0] | gpui typed="abc" gpui_focused=true
+[  56914ms] gpui: field mouse_down -> focus (fix_focus=false)
+[  57964ms] T4.c click GPUI field again + type d: firstResponder=NSKVONotifying_WKWebView isKey=true appActive=true visible=true page=[ready|active=q|val=xyzd|hasFocus=true|sel=alpha|scrollY=0] | gpui typed="abc" gpui_focused=true
+[  58279ms] T4.d makeFirstResponder(web)=true: firstResponder=NSKVONotifying_WKWebView isKey=true appActive=true visible=true page=[ready|active=q|val=xyzd|hasFocus=true|sel=alpha|scrollY=0] | gpui typed="abc" gpui_focused=true
+[  58588ms] T4.e makeFirstResponder(gpui view)=true: firstResponder=GPUIView isKey=true appActive=true visible=true page=[ready|active=q|val=xyzd|hasFocus=false|sel=alpha|scrollY=0] | gpui typed="abc" gpui_focused=true
+[  59638ms] T4.f [fix on] click page input + type e: firstResponder=NSKVONotifying_WKWebView isKey=true appActive=true visible=true page=[ready|active=q|val=xyzde|hasFocus=true|sel=alpha|scrollY=0] | gpui typed="abc" gpui_focused=true
+[  59639ms] gpui: field mouse_down -> focus (fix_focus=true)
+[  59956ms] gpui: key_down "e"
+[  60689ms] T4.g [fix on] click GPUI field + type e: firstResponder=GPUIView isKey=true appActive=true visible=true page=[ready|active=q|val=xyzde|hasFocus=false|sel=alpha|scrollY=0] | gpui typed="abce" gpui_focused=true
+[  60691ms] SHOT 06-after-focus-tests.png -W 10875
+  harness: screencapture -R 692,400,1300,882 (window 10875) -> shots/06-after-focus-tests.png rc=0
+[  73045ms] IDLE_START ps(time,rss_kb)=[0:01.85 106976] renders=12 paints=12
+  harness: ps time,rss(kb),%cpu =   0:01.85 106976   2.0
+[  78331ms] IDLE_T5 ps(time,rss_kb)=[0:01.94 106656] renders=12 paints=12
+  harness: idle t+5s ps time,rss(kb) =   0:01.94 106656
+  harness: idle t+65s ps time,rss(kb) =   0:02.76 113552
+[ 148719ms] IDLE_END ps(time,rss_kb)=[0:02.76 113280] renders=14 paints=14 (+2 renders, +2 paints in 70s)
+  harness: ps time,rss(kb),%cpu = 
+[ 148719ms] DONE quitting
+harness: app 29618 exited

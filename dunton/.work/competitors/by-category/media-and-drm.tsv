@@ -1,0 +1,23 @@
+competitor	name	status	summary
+ardia	Picture-in-Picture	ga	PiP with auto-PiP on tab switch, document PiP, throw to corner, stash.
+ardia	Mini player for media tabs	ga	Pinned media tab mini player with skip controls.
+ardia	Cast	beta	Google Cast.
+ardia	H.264 and AAC codecs	ga	Proprietary codecs included.
+ardia	DRM via WebKit fallback	beta	Netflix-class streaming sites open in WebKit; Widevine in Chromium blocked on Google.
+aside	Widevine DRM	ga	Widevine CDM shipped for DRM playback.
+brave	Playlist	ga	Save video/audio from pages into playlists for offline playback.
+crest	Picture in Picture and media controls	ga	Sidebar media controls and PiP including auto-PiP; mute tabs from icon.
+crest	FairPlay protected video via WebKit	ga	Protected video switches pages to WebKit automatically.
+firefox	JPEG XL images	ga	JPEG XL support.
+firefox	Hardware AV1 and HDR	ga	Hardware AV1 calls; HDR video on Windows.
+opera	Video Popout	ga	Floating video over other pages.
+opera	Lucid Mode	ga	One-click video/image enhancement.
+opera	Volume Booster	ga	Raise tab volume up to 5x.
+opera	Music Player (Spotify, Deezer, more)	ga	Music and podcasts in the sidebar.
+safari	Multi-display video genlock	ga	Video stays synced across multi-display chains on macOS.
+safari	4K HDR video	ga	4K HDR playback for YouTube, Netflix and Apple TV+.
+vivaldi	Pop-out Video	ga	Floating video window.
+zen	Multiple sidebar media controls	ga	Sidebar shows controls for several playing media.
+zen	Picture-in-Picture	ga	Watch video in a separate floating window.
+zen	HDR video on Windows	ga	HDR playback on Windows.
+zen	Hardware AV1 for WebRTC	ga	Hardware AV1 decoding in calls.

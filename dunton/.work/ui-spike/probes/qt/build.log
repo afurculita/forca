@@ -1,0 +1,8 @@
+[1/10] Automatic MOC and UIC for target QtProbe
+[2/9] Running AUTOMOC file extraction for target QtProbe
+[3/4] Building OBJCXX object CMakeFiles/QtProbe.dir/main.mm.o
+/Users/afurculita/Developer/dunton/.work/ui-spike/probes/qt/src/main.mm:248:5: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  248 |     gLog->open(QIODevice::WriteOnly | QIODevice::Truncate);
+      |     ^~~~~~~~~~ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+1 warning generated.
+[4/4] Linking CXX executable QtProbe.app/Contents/MacOS/QtProbe

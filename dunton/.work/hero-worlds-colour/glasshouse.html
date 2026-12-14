@@ -1,0 +1,1323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton — Glasshouse</title>
+<meta name="description" content="Dunton is a browser for projects that last weeks. Tabs come and go; your Projects stay.">
+<!--
+  Glasshouse: a Victorian glasshouse where Projects grow in labelled beds.
+  Medium: leaded stained glass and a painted interior (brick floor, potting benches, terracotta, ferns).
+  The one control is the sun (07:00 to 19:00). Light from each pane crosses the floor and keeps its lead lines.
+  Built from parts in ./glasshouse/src by ./glasshouse/build.cjs. Do not hand-edit this file.
+
+  Drop-in stills: each scene first tries art/glasshouse-<slot>.jpg and shows it instead of the code art.
+    a           hero at 07:00, the end window and the brick floor, 2400x1500 (keep the top-left third quiet whitewash)
+    b           hero at 19:00, same view, long amber light, 2400x1500 (the sun crossfades a into b)
+    a-portrait  hero at 07:00 for phones, 1200x2600 (top 45% quiet whitewash)
+    b-portrait  hero at 19:00 for phones, 1200x2600
+    c           the real thing: the House bench under the clerestory, 2400x1950 (centre left clear for the window)
+    e           No. 01, seed trays in labelled beds, 1600x1200 (right 45% quiet)
+    f           No. 02, the House bed in leaf, 1600x1200 (left 65% quiet)
+    g           No. 03, buds and Steward's cuttings, 1600x1200 (left 62% quiet)
+    h           No. 04, the seed drawer, 1600x1200 (centre 74% quiet)
+    i           the delight: the misted garden door, 2400x840
+    j           questions vignette: a small lancet in bud, 800x1000
+    d           closing: full bloom at 19:00, 2400x1350 (top-left quiet)
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --magenta:#E4599B; --teal:#3ECFB2; --sun:#FFC945; --coral:#FF6B4A; --violet:#8B5CF6;
+  --cream:#FFF7EC; --ink:#33291F; --ink-2:#4a3e31; --lead:#2A2420; --iron:#22332d; --sheen:#7a6e62;
+  --head:'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --body:'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --mono:'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --gutter:clamp(16px,3vw,40px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--iron);color:var(--ink)}
+body{font:400 16px/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+.mono{font-family:var(--mono);font-size:12px;line-height:1.5;letter-spacing:.02em}
+
+/* ---------- shared art plumbing ---------- */
+.art{position:absolute;inset:0;overflow:hidden;isolation:isolate}
+.art svg.layer{position:absolute;inset:0;width:100%;height:100%;display:block}
+.drop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;display:none;z-index:1}
+.drop.on{display:block}
+/* sections meet on a lead came: two leads with a row of cut glass between */
+.came{position:absolute;left:0;right:0;bottom:-11px;height:22px;z-index:7;pointer-events:none;
+  background:
+    linear-gradient(var(--sheen),var(--sheen)) 0 2px/100% 1px no-repeat,
+    linear-gradient(var(--sheen),var(--sheen)) 0 19px/100% 1px no-repeat,
+    linear-gradient(var(--lead),var(--lead)) 0 0/100% 5px no-repeat,
+    linear-gradient(var(--lead),var(--lead)) 0 100%/100% 5px no-repeat,
+    repeating-linear-gradient(90deg,var(--lead) 0 4px,#1f9c89 4px 62px,var(--lead) 62px 66px,#ffc945 66px 104px,var(--lead) 104px 108px,#e4553a 108px 170px,
+      var(--lead) 170px 174px,#6b45cf 174px 214px,var(--lead) 214px 218px,#2c45a3 218px 286px,var(--lead) 286px 290px,#e4599b 290px 330px,
+      var(--lead) 330px 334px,#70ae53 334px 392px,var(--lead) 392px 396px,#e0972a 396px 432px)}
+
+/* paper plates: cream enamel labels with an inset lead line */
+.plate{position:relative;background:var(--cream);border-radius:4px;
+  box-shadow:inset 0 0 0 5px var(--cream),inset 0 0 0 6.5px var(--lead),0 16px 34px -20px rgba(20,30,24,.7)}
+.fig{margin:0;color:var(--ink);background:var(--cream);padding:6px 10px;border-radius:3px;display:inline-block;max-width:62ch;box-shadow:0 0 0 1px rgba(42,36,32,.25)}
+
+.cta{display:inline-flex;align-items:center;gap:10px;padding:14px 22px 14px 18px;border-radius:999px;background:var(--ink);color:var(--cream);
+  font:600 16px/1 var(--body);text-decoration:none;transition:transform .2s ease, background .2s ease}
+.cta svg{width:18px;height:18px}
+.cta:hover{transform:translateY(-1px);background:#463a2d}
+.cta:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.wait{display:inline-block;margin-top:14px;font:500 14px/1.3 var(--body);text-decoration:none;border-bottom:1px solid rgba(51,41,31,.5);padding-bottom:2px}
+.wait:focus-visible,.masthead a:focus-visible,footer a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+/* ---------- masthead ---------- */
+.masthead{position:absolute;z-index:8;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px var(--gutter)}
+.mark{display:inline-flex;align-items:center;gap:7px;font:300 27px/1 var(--head);letter-spacing:-.01em;text-decoration:none;color:var(--ink);font-variation-settings:'opsz' 48}
+.mark svg{width:28px;height:28px;flex:none}
+.masthead .mark{background:var(--cream);padding:5px 14px 7px 8px;border-radius:999px;box-shadow:0 0 0 1.5px var(--lead)}
+.masthead .dl{font:500 14px/1 var(--body);text-decoration:none;color:var(--ink);background:var(--cream);padding:8px 12px;border-radius:999px;box-shadow:0 0 0 1.5px var(--lead)}
+
+/* ---------- 1. hero: the end window, the sun ---------- */
+.hero{position:relative;display:flow-root;overflow:hidden;height:100svh;min-height:640px;max-height:1100px}
+#heroArt{will-change:auto}
+.sign{z-index:5;margin:clamp(100px,15vh,150px) 0 0 var(--gutter);width:min(700px,calc(100% - 2 * var(--gutter)));padding:clamp(22px,3vw,38px) clamp(20px,3vw,40px) clamp(22px,2.8vw,32px)}
+.sign::before,.sign::after{content:"";position:absolute;bottom:100%;width:3px;height:420px;background:repeating-linear-gradient(180deg,var(--lead) 0 7px,transparent 7px 10px)}
+.sign::before{left:24%}.sign::after{left:86%}
+h1{margin:0;font:700 clamp(40px,4.9vw,80px)/.98 var(--head);letter-spacing:-.035em;font-variation-settings:'opsz' 96;text-wrap:balance}
+h1 span{white-space:nowrap}
+.lede{margin:clamp(12px,2vh,20px) 0 0;max-width:36ch;font:400 clamp(16px,1.3vw,19px)/1.45 var(--body);color:var(--ink-2)}
+.sign .cta{margin-top:clamp(16px,2.6vh,26px)}
+.sign .wait{display:table;margin:12px 0 0}
+
+.control{position:absolute;z-index:5;left:var(--gutter);bottom:clamp(30px,5vh,56px);display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:calc(100% - 2 * var(--gutter))}
+.label{display:flex;align-items:center;gap:12px;background:var(--cream);border-radius:3px;padding:8px 14px;box-shadow:0 0 0 1.5px var(--lead)}
+.label label{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.label output{font:500 13px/1 var(--mono);min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.caption{margin:0;max-width:48ch;color:var(--ink);background:var(--cream);padding:6px 10px;border-radius:3px;box-shadow:0 0 0 1px rgba(42,36,32,.25)}
+
+input[type=range]{-webkit-appearance:none;appearance:none;width:clamp(150px,14vw,210px);height:32px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--ink);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-10px;border-radius:50%;background:var(--sun);border:2px solid var(--ink)}
+input[type=range]::-moz-range-track{height:2px;background:var(--ink)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--sun);border:2px solid var(--ink)}
+input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
+
+/* arrival: once, then rest */
+.arrive #heroArt{animation:rise 1.6s cubic-bezier(.2,.7,.2,1) backwards}
+.arrive .sign{animation:hang 1.2s .25s cubic-bezier(.2,.7,.2,1) backwards}
+.arrive .control{animation:up .9s 1.2s cubic-bezier(.2,.7,.2,1) backwards}
+/* the one ambient loop: the hanging basket turns a little on its chain */
+.basket{transform-box:view-box;animation:sway 7s ease-in-out infinite alternate}
+.paused .basket{animation-play-state:paused}
+@keyframes rise{from{opacity:0;transform:scale(1.012)}}
+@keyframes hang{from{opacity:0;transform:translateY(-22px)}}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+@keyframes sway{from{transform:rotate(-.9deg)}to{transform:rotate(.9deg)}}
+
+/* ---------- sheets: paper laid in the art ---------- */
+.sheet{position:relative;padding:9px;background:var(--cream);border-radius:3px;box-shadow:0 0 0 1.5px var(--lead),0 22px 40px -22px rgba(20,24,20,.75)}
+
+/* ---------- 2. the real thing: the House bench ---------- */
+.s2{position:relative;padding:clamp(120px,16vh,170px) var(--gutter) clamp(150px,19vh,220px)}
+.s2 .inner{position:relative;z-index:4;max-width:1180px;margin:0 auto}
+.s2 .head{display:inline-block;padding:22px 28px 20px}
+h2{margin:0;font:650 clamp(36px,4.4vw,66px)/1.02 var(--head);letter-spacing:-.03em;max-width:14ch}
+.invite{display:inline-flex;align-items:center;gap:8px;margin:14px 0 0;padding:6px 10px;border-radius:3px;background:rgba(255,201,69,0);box-shadow:0 0 0 1px rgba(42,36,32,.3);transition:background .5s ease}
+.invite.lit{background:var(--sun)}
+.s2 .sheet{margin:clamp(26px,4vh,40px) 0 0;isolation:isolate}
+.s2 .sheet iframe{display:block;width:100%;height:720px;border:0;border-radius:2px;background:var(--cream)}
+.s2 .fig{margin-top:22px}
+.nudge{animation:nudge 1.1s cubic-bezier(.3,.7,.3,1) 1}
+@keyframes nudge{28%{transform:translateY(-9px) rotate(-.5deg)}58%{transform:translateY(2px) rotate(.15deg)}100%{transform:none}}
+
+/* ---------- 3. four feature rows: the weeks ---------- */
+.features{position:relative}
+.features .rows{position:relative;z-index:4;max-width:1240px;margin:0 auto;padding:clamp(110px,14vh,160px) var(--gutter) clamp(80px,10vh,120px)}
+.row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,80px);align-items:center;margin:0 0 clamp(90px,13vh,150px)}
+.row:last-child{margin-bottom:0}
+.row.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.row.flip .text{order:2}
+.row .text{padding:clamp(22px,2.6vw,34px) clamp(22px,2.6vw,34px) clamp(24px,2.8vw,36px)}
+.kicker{margin:0 0 14px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2)}
+h3{margin:0;font:650 clamp(30px,3.2vw,48px)/1.04 var(--head);letter-spacing:-.025em}
+.row .text p.body{margin:16px 0 0;max-width:34ch;font:400 clamp(17px,1.3vw,19px)/1.5 var(--body);color:var(--ink-2)}
+.row figure{margin:0}
+.scene{position:relative;display:flex;align-items:center;padding:clamp(30px,4vw,56px) clamp(22px,3.4vw,50px);min-height:clamp(330px,31vw,450px);border-radius:6px;
+  box-shadow:0 0 0 9px var(--lead),0 0 0 10.5px var(--sheen),0 0 0 14px var(--lead),0 30px 50px -26px rgba(0,0,0,.6)}
+.scene .art{border-radius:6px}
+.scene .sheet{z-index:4;width:var(--sw,62%);margin:0 0 0 auto;padding:7px;transform:rotate(var(--rot,0deg))}
+.scene.left .sheet{margin:0 auto 0 0}
+.scene.mid .sheet{margin:auto}
+.crop{position:relative;overflow:hidden;width:100%;border-radius:2px}
+.crop iframe{position:absolute;left:0;top:0;width:1180px;height:830px;border:0;transform-origin:0 0;pointer-events:none}
+.row figcaption{margin-top:26px}
+
+/* ---------- 4. the hidden delight: the misted pane ---------- */
+.door{position:relative;height:clamp(460px,42vw,600px)}
+.find{position:absolute;z-index:5;right:clamp(16px,6vw,96px);bottom:clamp(64px,8vw,110px);width:min(320px,calc(100% - 32px));padding:18px 20px 20px}
+.find p{margin:0}
+.find p + p{margin-top:6px;font-size:15px;color:var(--ink-2)}
+#delight{margin-top:14px;font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;background:transparent;color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:9px 14px;cursor:pointer}
+#delight:hover,#delight[aria-pressed=true]{background:var(--sun)}
+#delight:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#door-cap{position:absolute;z-index:5;left:var(--gutter);bottom:clamp(64px,8vw,110px);max-width:min(44ch,calc(100% - 32px))}
+#wipe{transition:stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1)}
+.mist-off #mistLayer{opacity:1}
+
+/* ---------- 5. questions: the heading sticks ---------- */
+.faq-s{position:relative}
+.faq{position:relative;z-index:4;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(28px,5vw,80px);max-width:1180px;margin:0 auto;padding:clamp(110px,14vh,170px) var(--gutter) clamp(110px,14vh,160px)}
+.stick{position:sticky;top:40px;align-self:start}
+.stick .plate{padding:20px 26px 22px;display:inline-block}
+.vign{position:relative;margin-top:30px;width:min(230px,100%);aspect-ratio:4/5}
+.stick .fig{margin-top:14px;max-width:36ch}
+.answers{padding:clamp(10px,2vw,22px) clamp(24px,3.4vw,48px)}
+.qa{border-top:1px solid rgba(51,41,31,.22);padding:32px 0 60px}
+.qa:first-child{border-top:0}
+.qa:last-child{padding-bottom:30px}
+.qa h3{font:600 clamp(21px,1.7vw,25px)/1.25 var(--head);letter-spacing:-.01em;margin:0 0 10px}
+.qa p{margin:0;max-width:44ch;font-size:18px;line-height:1.55;color:var(--ink-2)}
+
+/* ---------- 6. closing: full bloom ---------- */
+.close-s{position:relative;overflow:hidden;min-height:96svh;padding:clamp(110px,16vh,170px) 0 150px}
+.close-s .sign{margin-top:0}
+p.close{margin:0;max-width:15ch;font:650 clamp(40px,5vw,80px)/1.02 var(--head);letter-spacing:-.03em}
+.close-s .cta{margin-top:28px}
+.close-s .fig{position:absolute;z-index:5;left:var(--gutter);bottom:clamp(50px,7vw,90px);max-width:min(56ch,calc(100% - 32px))}
+
+/* ---------- 7. footer ---------- */
+footer{background:var(--iron);color:#e9e1d2}
+footer .in{max-width:1180px;margin:0 auto;padding:clamp(56px,8vh,90px) var(--gutter) 40px;display:grid;grid-template-columns:2fr repeat(3,1fr);gap:28px;font-size:14px}
+footer .mark{color:var(--cream)}
+footer h4{margin:0 0 10px;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#cfc4b2}
+footer ul{list-style:none;margin:0;padding:0}
+footer li{margin:0 0 7px}
+footer a{text-decoration:none;color:#e9e1d2}
+footer a:hover{color:#fff;text-decoration:underline}
+footer a:focus-visible{outline-color:var(--cream)}
+footer .legal{grid-column:1/-1;margin:20px 0 0;padding-top:18px;border-top:1px solid rgba(233,225,210,.22);color:#cfc4b2;font-size:13px}
+
+.settled *, .settled *::before{animation:none !important}
+@media (prefers-reduced-motion: reduce){ *{animation:none !important;transition:none !important} }
+
+@media (max-width:760px){
+  .sign{margin-top:74px;width:calc(100% - 32px);margin-left:16px;padding:20px 20px 22px}
+  h1{font-size:clamp(34px,10vw,44px)}
+  .lede{font-size:16px}
+  .row,.row.flip{grid-template-columns:minmax(0,1fr);gap:26px}
+  .row.flip .text{order:0}
+  .scene .sheet{width:var(--swm,90%)}
+  .faq{grid-template-columns:minmax(0,1fr);gap:16px}
+  .stick{top:0;z-index:3;padding:12px 0 8px}
+  .stick .plate{display:block}
+  .vign,.stick .fig{display:none}
+  .answers{padding:6px 20px}
+  footer .in{grid-template-columns:repeat(3,minmax(0,1fr))}
+  footer .brand{grid-column:1/-1}
+  .caption{font-size:11px}
+  .find{left:16px;right:16px;width:auto;bottom:20px}
+  #door-cap{bottom:auto;top:24px}
+  .close-s .sign{margin-top:0}
+}
+
+</style>
+<script>
+/* Listen before the iframe can load: the real browser posts its height as soon as it renders. */
+addEventListener('message', function(e){
+  var f = document.getElementById('real');
+  if (!f || e.source !== f.contentWindow || !e.data || e.data.type !== 'dunton-real-browser:height') return;
+  var h = Number(e.data.height);
+  if (h > 0 && h < 4000) { f.style.height = Math.ceil(h) + 'px'; if (window.__placeSheet) window.__placeSheet(); }
+});
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- gouache body: opaque paint with a hand-cut edge -->
+    <filter id="bodyF" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="8" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation=".45"/>
+    </filter>
+    <!-- a thin glaze for shadows: wobbled edge, a few blooms -->
+    <filter id="washS" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="8" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation=".8" result="soft"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="3" seed="13" result="bloom"/>
+      <feColorMatrix in="bloom" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 1.45" result="bloomA"/>
+      <feComposite in="soft" in2="bloomA" operator="in"/>
+    </filter>
+    <!-- streaks and seeds inside the glass -->
+    <filter id="glassTex" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.075" numOctaves="3" seed="7"/>
+      <feColorMatrix type="matrix" values="0.6 0.6 0.6 0 -0.4  0.6 0.6 0.6 0 -0.4  0.6 0.6 0.6 0 -0.4  0 0 0 0 1"/>
+    </filter>
+    <!-- slow mottling in brick, wood and whitewash -->
+    <filter id="mottle" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0045" numOctaves="3" seed="12"/>
+      <feColorMatrix type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 0 1"/>
+    </filter>
+    <!-- brush strokes: long streaks along the stroke of the brush -->
+    <filter id="streak" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.003 0.06" numOctaves="3" seed="31"/>
+      <feColorMatrix type="matrix" values="0.4 0.4 0.4 0 0.1  0.4 0.4 0.4 0 0.1  0.4 0.4 0.4 0 0.1  0 0 0 0 1"/>
+    </filter>
+    <!-- light through glass, thrown on a surface: the glass colours kept, the dark lead dropped, edges barely softened -->
+    <filter id="projS" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="1.7" result="s"/>
+      <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.2 2.2 2.2 0 -1.15" result="a"/>
+      <feColorMatrix in="s" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0"/>
+      <feComposite in2="a" operator="in"/>
+      <feGaussianBlur stdDeviation="1.6"/>
+    </filter>
+    <!-- condensation on the door glass -->
+    <filter id="mistF" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="40" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="2.4"/></filter>
+    <pattern id="grain" patternUnits="userSpaceOnUse" width="360" height="360"><image id="grainImg" width="360" height="360"/></pattern>
+  </defs>
+</svg>
+
+<header class="masthead">
+  <a class="mark" href="#" aria-label="dunton, home"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M22 12.5a7.5 7.5 0 1 0 0 12" pathLength="4" stroke="#3ECFB2" stroke-width="3" stroke-dasharray="1 3"/><path d="M22 12.5a7.5 7.5 0 1 0 0 12" pathLength="4" stroke="#FFC945" stroke-width="3" stroke-dasharray="1 3" stroke-dashoffset="-1"/><path d="M22 12.5a7.5 7.5 0 1 0 0 12" pathLength="4" stroke="#FF6B4A" stroke-width="3" stroke-dasharray="1 3" stroke-dashoffset="-2"/><path d="M22 12.5a7.5 7.5 0 1 0 0 12" pathLength="4" stroke="#8B5CF6" stroke-width="3" stroke-dasharray="1 3" stroke-dashoffset="-3"/><path d="M22 4v23" stroke="#33291F" stroke-width="3" stroke-linecap="round"/></svg>dunton</a>
+  <a class="dl" href="#add">Add to Chrome</a>
+</header>
+
+<main>
+<!-- 1. Hero: 07:30, week 1 -->
+<section class="hero arrive" id="hero" aria-labelledby="hero-title">
+  <div class="art" aria-hidden="true">
+    <svg id="heroArt" class="layer" viewBox="0 0 1600 1000" preserveAspectRatio="xMaxYMid slice"></svg>
+    <img class="drop" id="artB" alt="">
+    <img class="drop" id="artA" alt="">
+  </div>
+  <div class="sign plate">
+    <h1 id="hero-title"><span>Tabs come and go.</span> <span>Projects grow.</span></h1>
+    <p class="lede">A browser where tabs come and go, and your Projects stay for weeks.</p>
+    <a class="cta" href="#add"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Add to Chrome</a>
+    <a class="wait" href="#add">Mac browser: join the waitlist</a>
+  </div>
+  <div class="control">
+    <div class="label">
+      <label for="dial">Sun</label>
+      <input id="dial" type="range" min="7" max="19" step="0.25" value="7.5" aria-describedby="dial-cap" aria-valuetext="07:30">
+      <output for="dial" id="dialOut">07:30</output>
+    </div>
+    <p class="caption mono" id="dial-cap">Fig. 1 — <span id="capTime">07:30</span>. Week one, seedlings on the bench. Move the sun: the light of each pane crosses the brick floor, lead lines and all.</p>
+  </div>
+  <div class="came" aria-hidden="true"></div>
+</section>
+
+<!-- 2. The real thing: 10:40, on the House bench -->
+<section class="s2" id="real-thing" aria-labelledby="s2-title">
+  <div class="art" aria-hidden="true">
+    <svg id="s2art" class="layer"></svg>
+    <img class="drop" data-slot="c" alt="">
+  </div>
+  <div class="inner">
+    <div class="head plate">
+      <h2 id="s2-title">Not a picture. The real window.</h2>
+      <p class="invite mono" id="invite"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v11M2.5 7.5 7 12l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Click anything. Accept a suggestion, or come back after 23 days.</p>
+    </div>
+    <figure class="sheet" style="margin-left:0;margin-right:0">
+      <iframe id="real" title="The Dunton browser, showing the House Project" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe>
+    </figure>
+    <p class="fig mono">Fig. 2 — 10:40, week one. The real Dunton window, propped on the House bench under the clerestory.</p>
+  </div>
+  <div class="came" aria-hidden="true"></div>
+</section>
+
+<!-- 3. Four feature rows: the weeks go by -->
+<section class="features" id="features" aria-label="What Dunton does">
+  <div class="art" aria-hidden="true"><svg id="featArt" class="layer"></svg></div>
+  <div class="rows">
+  <article class="row" id="f1">
+    <div class="text plate">
+      <p class="kicker mono">No. 01 · 12:10</p>
+      <h3>Projects, not tabs.</h3>
+      <p class="body">Tabs come and go. A Project keeps its pages, notes and open questions for weeks.</p>
+    </div>
+    <figure>
+      <div class="scene" style="--sw:42%;--swm:62%;--rot:.8deg">
+        <div class="art" aria-hidden="true"><svg id="sc1" class="layer" viewBox="0 0 800 600" preserveAspectRatio="xMinYMid slice"></svg><img class="drop" data-slot="e" alt=""></div>
+        <div class="sheet"><div class="crop" data-r="17,138,248,454"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: Projects and Kept" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+      </div>
+      <figcaption class="fig mono">Fig. 3 — Week two. Seedlings in the labelled beds. The Projects list and what is Kept, from the real window.</figcaption>
+    </figure>
+  </article>
+
+  <article class="row flip" id="f2">
+    <div class="text plate">
+      <p class="kicker mono">No. 02 · 13:30</p>
+      <h3>Come back to it.</h3>
+      <p class="body">Away three weeks? Dunton shows what changed and what is next.</p>
+    </div>
+    <figure>
+      <div class="scene left" style="--sw:64%;--rot:-.7deg">
+        <div class="art" aria-hidden="true"><svg id="sc2" class="layer" viewBox="0 0 800 600" preserveAspectRatio="xMaxYMid slice"></svg><img class="drop" data-slot="f" alt=""></div>
+        <div class="sheet"><div class="crop" data-r="803,84,350,206"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: the return summary" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+      </div>
+      <figcaption class="fig mono">Fig. 4 — Week five. The House bed came into leaf while you were away. The return summary, from the real window.</figcaption>
+    </figure>
+  </article>
+
+  <article class="row" id="f3">
+    <div class="text plate">
+      <p class="kicker mono">No. 03 · 15:00</p>
+      <h3>Steward suggests. You decide.</h3>
+      <p class="body">Steward tidies and proposes. Nothing is written until you accept.</p>
+    </div>
+    <figure>
+      <div class="scene left" style="--sw:62%;--rot:.6deg">
+        <div class="art" aria-hidden="true"><svg id="sc3" class="layer" viewBox="0 0 800 600" preserveAspectRatio="xMaxYMid slice"></svg><img class="drop" data-slot="g" alt=""></div>
+        <div class="sheet"><div class="crop" data-r="803,288,350,222"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: Steward's suggestions" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+      </div>
+      <figcaption class="fig mono">Fig. 5 — Week seven, in bud. Steward's cuttings wait in the trug for a yes, from the real window.</figcaption>
+    </figure>
+  </article>
+
+  <article class="row flip" id="f4">
+    <div class="text plate">
+      <p class="kicker mono">No. 04 · 17:30</p>
+      <h3>Receipts. Your files.</h3>
+      <p class="body">Every save leaves a receipt. A Project is a folder of plain files on your disk.</p>
+    </div>
+    <figure>
+      <div class="scene mid" style="--sw:74%;--rot:-1.2deg">
+        <div class="art" aria-hidden="true"><svg id="sc4" class="layer" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice"></svg><img class="drop" data-slot="h" alt=""></div>
+        <div class="sheet"><div class="crop" data-r="803,612,350,108"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: a receipt" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+      </div>
+      <figcaption class="fig mono">Fig. 6 — Week nine, first flowers. The seed drawer: a receipt, from the real window.</figcaption>
+    </figure>
+  </article>
+  </div>
+  <div class="came" aria-hidden="true"></div>
+</section>
+
+<!-- 4. The hidden delight: the misted door -->
+<section class="door" id="door" aria-labelledby="door-title">
+  <div class="art" aria-hidden="true">
+    <svg id="doorArt" class="layer" viewBox="0 0 1600 560" preserveAspectRatio="xMinYMid slice"></svg>
+    <img class="drop" data-slot="i" alt="">
+  </div>
+  <p class="fig mono" id="door-cap">Fig. 7 — 18:10, week ten. The garden door, misted from the inside.</p>
+  <div class="find plate">
+    <p class="mono" id="door-title">The glass in the garden door has misted over.</p>
+    <p>Wipe a pane and look out. It mists again on its own.</p>
+    <button type="button" id="delight" aria-pressed="false">Wipe the pane</button>
+  </div>
+  <div class="came" aria-hidden="true"></div>
+</section>
+
+<!-- 5. Questions: 18:40 -->
+<section class="faq-s" aria-labelledby="faq-title">
+  <div class="art" aria-hidden="true"><svg id="faqArt" class="layer"></svg></div>
+  <div class="faq" id="faq">
+    <div class="stick">
+      <div class="plate"><h2 id="faq-title">Questions.</h2></div>
+      <div class="vign"><div class="art" aria-hidden="true"><svg id="vignArt" class="layer" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice"></svg><img class="drop" data-slot="j" alt=""></div></div>
+      <p class="fig mono">Fig. 8 — 18:40, week eleven. The small window over the potting bench, in bud.</p>
+    </div>
+    <div class="answers plate">
+      <div class="qa"><h3>Chrome or Mac?</h3><p>Dunton for Chrome comes first, as an extension. Dunton Browser for Mac comes later, on the same Projects.</p></div>
+      <div class="qa"><h3>Where do my Projects live?</h3><p>A Project is a folder of plain files you own. It works offline. The cloud is optional, and Dunton asks each time.</p></div>
+      <div class="qa"><h3>What does Dunton read?</h3><p>Only what you capture, when you capture it. Dunton never reads your history, cookies, passwords or form values.</p></div>
+      <div class="qa"><h3>Will Steward change things on its own?</h3><p>No. Steward never writes without your yes, and every write gets a receipt.</p></div>
+      <div class="qa"><h3>Do I give up tabs?</h3><p>No. Tabs still work as tabs. A Project just keeps what matters.</p></div>
+    </div>
+  </div>
+  <div class="came" aria-hidden="true"></div>
+</section>
+
+<!-- 6. Closing: 19:00, full bloom -->
+<section class="close-s" id="add" aria-labelledby="close-title">
+  <div class="art" aria-hidden="true">
+    <svg id="closeArt" class="layer" viewBox="0 0 1600 1000" preserveAspectRatio="xMaxYMid slice"></svg>
+    <img class="drop" data-slot="d" alt="">
+  </div>
+  <div class="sign plate">
+    <p class="close" id="close-title">Let the tabs go. Keep the work.</p>
+    <a class="cta" href="#add"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Add to Chrome</a>
+    <a class="wait" href="#add">Mac browser: join the waitlist</a>
+  </div>
+  <p class="fig mono">Fig. 9 — 19:00, week twelve. Full bloom. The tabs are gone; the Projects grew.</p>
+  <div class="came" aria-hidden="true"></div>
+</section>
+</main>
+
+<!-- 7. Footer -->
+<footer>
+  <div class="in">
+    <div class="brand"><a class="mark" href="#" aria-label="dunton, home"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M22 12.5a7.5 7.5 0 1 0 0 12" pathLength="4" stroke="#3ECFB2" stroke-width="3" stroke-dasharray="1 3"/><path d="M22 12.5a7.5 7.5 0 1 0 0 12" pathLength="4" stroke="#FFC945" stroke-width="3" stroke-dasharray="1 3" stroke-dashoffset="-1"/><path d="M22 12.5a7.5 7.5 0 1 0 0 12" pathLength="4" stroke="#FF6B4A" stroke-width="3" stroke-dasharray="1 3" stroke-dashoffset="-2"/><path d="M22 12.5a7.5 7.5 0 1 0 0 12" pathLength="4" stroke="#8B5CF6" stroke-width="3" stroke-dasharray="1 3" stroke-dashoffset="-3"/><path d="M22 4v23" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round"/></svg>dunton</a><p class="mono" style="margin:10px 0 0;color:#cfc4b2">A browser for projects that last weeks.</p></div>
+    <div><h4>Product</h4><ul><li><a href="#add">Add to Chrome</a></li><li><a href="#add">Mac waitlist</a></li><li><a href="#real-thing">The real window</a></li></ul></div>
+    <div><h4>Projects</h4><ul><li><a href="#f1">How Projects work</a></li><li><a href="#f4">Receipts and files</a></li><li><a href="#faq">Questions</a></li></ul></div>
+    <div><h4>Dunton</h4><ul><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li><li><a href="#">Contact</a></li></ul></div>
+    <p class="legal">© 2026 Dunton. Chrome is a trademark of Google LLC. Illustrations: leaded glass and gouache.</p>
+  </div>
+</footer>
+<script>
+(function(){
+'use strict';
+var NS = 'http://www.w3.org/2000/svg';
+var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+var C = {magenta:'#E4599B', teal:'#3ECFB2', sun:'#FFC945', coral:'#FF6B4A', violet:'#8B5CF6', cream:'#FFF7EC', ink:'#33291F'};
+var LEAD = '#2A2420', SHEEN = '#7a6e62', IRON = '#22332d', IRON2 = '#36503f';
+/* glass: Dunton's five brights as pot metal, deepened and broken, three cuts of each so neighbours never match */
+var G = {
+  ultra:['#22378c','#2b44a0','#3450b0'], cobalt:['#2f5fb8','#3a6cc4','#4679cf'],
+  teal:['#15897a','#1f9c89','#2cb29b'], aqua:['#5fd0bb','#76dac6','#92e2d1'],
+  leaf:['#1c6a4c','#237858','#2b8763'], moss:['#5f9e45','#70ae53','#82bd61'],
+  sun:['#f4b52c','#ffc945','#ffd567'], ochre:['#d4861d','#e0972a','#eaa83d'],
+  coral:['#e4553a','#ff6b4a','#ff825f'], terra:['#b8532f','#c76238','#d27143'],
+  ruby:['#a2302e','#b53b33'], magenta:['#c84285','#e4599b','#ea72aa'],
+  violet:['#6b45cf','#8b5cf6','#9b73f6'], plum:['#553896','#6444aa'],
+  clear:['#e6ead8','#edeedf','#e0e6d6'], wash:['#dce9dd','#e3ede0','#d6e6dc','#e7eee2','#dfeadf']
+};
+var BRICK = ['#97462f','#a4523a','#8a412d','#ad5b3e','#954e38','#b4633f'];
+var WOOD = ['#8a5a36','#966540','#7d5131','#a06e45'];
+var POT = ['#c8643a','#d27345','#bd5a33','#cc6b3f'];
+var LEAF = ['#1f6e4f','#2a8060','#3c8f52','#5a9e45','#247a5c'];
+var BLOOM = ['#E4599B','#FF6B4A','#FFC945','#8B5CF6','#ff8a5c','#f06aa8'];
+var PID = 0;
+
+function el(tag, attrs, parent){
+  var e = document.createElementNS(NS, tag);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function grp(parent, attrs){ return el('g', attrs || {}, parent); }
+function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function smooth(a, b, x){ x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+function fx(v){ return v.toFixed(1); }
+function fx3(v){ return v.toFixed(3); }
+function pt(p){ return fx(p[0]) + ' ' + fx(p[1]); }
+function pick(k, r){ var a = G[k] || [k]; return a[Math.floor(r() * a.length)]; }
+function any(a, r){ return a[Math.floor(r() * a.length)]; }
+function curve(pts){ /* open Catmull-Rom through the points */
+  var d = 'M' + pt(pts[0]);
+  for (var i = 0; i < pts.length - 1; i++){
+    var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    d += ' C' + fx(p1[0] + (p2[0] - p0[0]) / 6) + ' ' + fx(p1[1] + (p2[1] - p0[1]) / 6) + ' ' + fx(p2[0] - (p3[0] - p1[0]) / 6) + ' ' + fx(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + pt(p2);
+  }
+  return d;
+}
+function rect(x, y, w, h){ return 'M' + fx(x) + ' ' + fx(y) + ' H' + fx(x + w) + ' V' + fx(y + h) + ' H' + fx(x) + ' Z'; }
+function circ(cx, cy, r){ return 'M' + fx(cx - r) + ' ' + fx(cy) + ' a' + fx(r) + ' ' + fx(r) + ' 0 1 0 ' + fx(2 * r) + ' 0 a' + fx(r) + ' ' + fx(r) + ' 0 1 0 ' + fx(-2 * r) + ' 0Z'; }
+function arch(x, y, w, h){ return 'M' + fx(x) + ' ' + fx(y + h) + ' L' + fx(x) + ' ' + fx(y + w / 2) + ' A' + fx(w / 2) + ' ' + fx(w / 2) + ' 0 0 1 ' + fx(x + w) + ' ' + fx(y + w / 2) + ' L' + fx(x + w) + ' ' + fx(y + h) + ' Z'; }
+function poly(pts){ return 'M' + pts.map(pt).join(' L') + 'Z'; }
+function under(pts, x0, x1, yb){ return curve(pts) + ' L' + x1 + ' ' + yb + ' L' + x0 + ' ' + yb + ' Z'; }
+/* a leaf from its base toward angle a (radians): length len, half-width w */
+function leafD(x, y, len, w, a){
+  var ca = Math.cos(a), sa = Math.sin(a);
+  function P(u, v){ return [x + u * ca - v * sa, y + u * sa + v * ca]; }
+  return 'M' + pt(P(0, 0)) + ' C' + pt(P(len * .25, w * 1.25)) + ' ' + pt(P(len * .72, w * .95)) + ' ' + pt(P(len, 0)) +
+    ' C' + pt(P(len * .72, -w * .95)) + ' ' + pt(P(len * .25, -w * 1.25)) + ' ' + pt(P(0, 0)) + 'Z';
+}
+function along(x, y, a, d){ return [x + Math.cos(a) * d, y + Math.sin(a) * d]; }
+
+/* ---------- surfaces: grain and mottle laid over paint ---------- */
+var tile = "<svg xmlns='http://www.w3.org/2000/svg' width='360' height='360'><filter id='p' x='0' y='0' width='100%' height='100%'>" +
+  "<feTurbulence type='fractalNoise' baseFrequency='.09' numOctaves='4' seed='4' stitchTiles='stitch' result='n'/>" +
+  "<feDiffuseLighting in='n' lighting-color='#fff' surfaceScale='1.6' result='l'><feDistantLight azimuth='225' elevation='58'/></feDiffuseLighting>" +
+  "<feComponentTransfer><feFuncR type='linear' slope='.3' intercept='.74'/><feFuncG type='linear' slope='.3' intercept='.73'/><feFuncB type='linear' slope='.3' intercept='.72'/></feComponentTransfer>" +
+  "</filter><rect width='100%' height='100%' filter='url(#p)'/></svg>";
+document.getElementById('grainImg').setAttribute('href', 'data:image/svg+xml,' + encodeURIComponent(tile));
+function surface(g, x, y, w, h, k){
+  k = k == null ? 1 : k;
+  el('rect', {x:x, y:y, width:w, height:h, fill:'url(#grain)', style:'mix-blend-mode:multiply', opacity:fx3(.6 * k)}, g);
+  el('rect', {x:x, y:y, width:w, height:h, filter:'url(#mottle)', style:'mix-blend-mode:soft-light', opacity:fx3(.5 * k)}, g);
+}
+function streaks(g, x, y, w, h, op, rot){
+  var s = el('rect', {x:x, y:y, width:w, height:h, filter:'url(#streak)', style:'mix-blend-mode:soft-light', opacity:op}, g);
+  if (rot) s.setAttribute('transform', 'rotate(' + rot + ' ' + fx(x + w / 2) + ' ' + fx(y + h / 2) + ')');
+  return s;
+}
+function paint(par){ return grp(par, {filter:'url(#bodyF)'}); }
+function glaze(par, op, col){ return grp(par, {filter:'url(#washS)', style:'mix-blend-mode:multiply', opacity:op, fill:col || '#3a3f8a'}); }
+
+/* ---------- leaded glass ---------- */
+/* an irregular grid of cuts: tilted rows, slanted joints, so no two panes are the same */
+function grid(r, ix, iy, iw, ih, ch, cw){
+  var lines = [{a:iy - 400, b:iy - 400}], x0 = ix - 30, x1 = ix + iw + 30, y = iy + ch * (.6 + r() * .5);
+  while (y < iy + ih - ch * .45){ var tilt = (r() - .5) * ch * .3; lines.push({a:y + tilt, b:y - tilt}); y += ch * (.8 + r() * .45); }
+  lines.push({a:iy + ih + 400, b:iy + ih + 400});
+  function yAt(L, x){ return L.a + (L.b - L.a) * (x - x0) / (x1 - x0); }
+  var cells = [], d = '', i, j;
+  for (i = 1; i < lines.length - 1; i++) d += 'M' + fx(x0) + ' ' + fx(lines[i].a) + ' L' + fx(x1) + ' ' + fx(lines[i].b);
+  for (i = 0; i < lines.length - 1; i++){
+    var T = lines[i], B = lines[i + 1], cuts = [[x0, x0]], xx = ix + cw * (.3 + r() * .7);
+    while (xx < ix + iw - cw * .35){ var s = (r() - .5) * cw * .35; cuts.push([xx + s, xx - s]); xx += cw * (.75 + r() * .6); }
+    cuts.push([x1, x1]);
+    for (j = 0; j < cuts.length - 1; j++){
+      var L = cuts[j], R = cuts[j + 1];
+      cells.push({
+        d:'M' + fx(L[0]) + ' ' + fx(yAt(T, L[0])) + ' L' + fx(R[0]) + ' ' + fx(yAt(T, R[0])) + ' L' + fx(R[1]) + ' ' + fx(yAt(B, R[1])) + ' L' + fx(L[1]) + ' ' + fx(yAt(B, L[1])) + 'Z',
+        cx:(L[0] + R[0] + L[1] + R[1]) / 4, cy:Math.max(iy, Math.min(iy + ih, (yAt(T, (L[0] + R[0]) / 2) + yAt(B, (L[1] + R[1]) / 2)) / 2))
+      });
+      if (j > 0) d += 'M' + fx(L[0]) + ' ' + fx(yAt(T, L[0])) + ' L' + fx(L[1]) + ' ' + fx(yAt(B, L[1]));
+    }
+  }
+  cells.d = d;
+  return cells;
+}
+/*
+  One leaded panel (arched, or square with o.square). A border of small panes in two colours; inside, bands cut by
+  the grid, subject shapes leaded around their edges, painted line work, streaks and seeds, then the lead on top:
+  steady width, round joints, a faint sheen down the middle of each came.
+*/
+function panel(parent, o){
+  var r = rng(o.seed || 1), id = 'gp' + (PID++), n = 0, x = o.x, y = o.y, w = o.w, h = o.h, bw = o.bw || 14, lw = o.lw || 6;
+  var shape = o.square ? function(a, b, c, e){ return rect(a, b, c, e); } : arch;
+  var defs = el('defs', {}, parent);
+  function clip(d){ var c = el('clipPath', {id:id + 'c' + (n++)}, defs); el('path', {d:d}, c); return 'url(#' + c.id + ')'; }
+  var ix = x + bw, iy = y + bw, iw = w - 2 * bw, ih = h - 2 * bw, inner = shape(ix, iy, iw, ih);
+  var root = grp(parent, {'clip-path':clip(shape(x, y, w, h)), id:id + 'r'});
+  var mid = shape(x + bw / 2, y + bw / 2, w - bw, h - bw), sg = o.seg || 30;
+  el('path', {d:mid, fill:'none', stroke:G[o.border][1], 'stroke-width':bw + 2}, root);
+  el('path', {d:mid, fill:'none', stroke:G[o.border2][G[o.border2].length - 1], 'stroke-width':bw + 2, 'stroke-dasharray':sg + ' ' + sg}, root);
+  var glass = grp(root, {'clip-path':clip(inner)});
+  var cells = grid(r, ix, iy, iw, ih, o.cellH || 62, o.cellW || 66);
+  var mask = el('mask', {id:id + 'm', maskUnits:'userSpaceOnUse', x:x - 20, y:y - 20, width:w + 40, height:h + 40}, defs);
+  el('rect', {x:x - 20, y:y - 20, width:w + 40, height:h + 40, fill:'#fff'}, mask);
+  var lead = '', rings = [];
+  o.bands.forEach(function(b){
+    var bg = grp(glass, {'clip-path':clip(b.d)});
+    cells.forEach(function(c){ el('path', {d:c.d, fill:pick(b.glass, r)}, bg); });
+    if (b.edge) lead += b.edge;
+  });
+  (o.shapes || []).forEach(function(s){
+    if (s.ring){
+      var q = s.ring, rm = (q[2] + q[3]) / 2, sl = Math.PI * 2 * rm / q[4];
+      el('circle', {cx:fx(q[0]), cy:fx(q[1]), r:fx(rm), fill:'none', stroke:G[s.glass][1], 'stroke-width':fx(q[3] - q[2])}, glass);
+      el('circle', {cx:fx(q[0]), cy:fx(q[1]), r:fx(rm), fill:'none', stroke:G[s.glass2][1], 'stroke-width':fx(q[3] - q[2]), 'stroke-dasharray':fx3(sl) + ' ' + fx3(sl)}, glass);
+      el('circle', {cx:fx(q[0]), cy:fx(q[1]), r:fx(q[3] + lw / 2), fill:'#000'}, mask);
+      lead += circ(q[0], q[1], q[3]) + circ(q[0], q[1], q[2]);
+      rings.push([q[0], q[1], rm, q[3] - q[2], sl]);
+      return;
+    }
+    el('path', {d:s.d, fill:pick(s.glass, r)}, glass);
+    el('path', {d:s.d, fill:'#000', stroke:'#000', 'stroke-width':lw}, mask);
+    lead += s.d;
+  });
+  if (o.paint) el('path', {d:o.paint, fill:'none', stroke:'#2b211b', 'stroke-width':o.paintW || 3, 'stroke-linecap':'round', 'stroke-linejoin':'round', opacity:.8}, glass);
+  el('rect', {x:x, y:y, width:w, height:h, filter:'url(#glassTex)', style:'mix-blend-mode:overlay', opacity:o.tex == null ? .5 : o.tex}, glass);
+  for (var i = 0; i < (o.seeds == null ? 14 : o.seeds); i++) el('circle', {cx:fx(ix + r() * iw), cy:fx(iy + r() * ih), r:fx(.8 + r() * 1.5), fill:'#fff', opacity:fx3(.16 + r() * .24)}, glass);
+  var out = {cells:cells, ref:'#' + id + 'r', root:root};
+  if (o.dim) out.dim = el('rect', {x:x, y:y, width:w, height:h, fill:'#1d2340', opacity:0}, glass);
+  if (o.lit) cells.forEach(function(c){ c.lit = el('path', {d:c.d, fill:'#fff2cc', style:'mix-blend-mode:screen', opacity:0}, glass); });
+  var Lg = grp(root, {fill:'none', 'stroke-linecap':'round', 'stroke-linejoin':'round'});
+  var mk = 'url(#' + mask.id + ')';
+  el('path', {d:cells.d, stroke:LEAD, 'stroke-width':lw, mask:mk}, Lg);
+  el('path', {d:lead + inner, stroke:LEAD, 'stroke-width':lw}, Lg);
+  rings.forEach(function(q){ el('circle', {cx:fx(q[0]), cy:fx(q[1]), r:fx(q[2]), stroke:LEAD, 'stroke-width':fx(q[3] + 2), 'stroke-dasharray':fx3(lw * .8) + ' ' + fx3(q[4] - lw * .8), 'stroke-dashoffset':fx3(lw * .4)}, Lg); });
+  el('path', {d:mid, stroke:LEAD, 'stroke-width':bw + 3, 'stroke-linecap':'butt', 'stroke-dasharray':fx3(lw * .8) + ' ' + fx3(sg - lw * .8), 'stroke-dashoffset':fx3(lw * .4)}, Lg);
+  el('path', {d:cells.d, stroke:SHEEN, 'stroke-width':fx(lw * .24), opacity:.5, mask:mk}, Lg);
+  el('path', {d:lead + inner, stroke:SHEEN, 'stroke-width':fx(lw * .24), opacity:.5}, Lg);
+  el('path', {d:shape(x, y, w, h), stroke:LEAD, 'stroke-width':lw * 2}, Lg);
+  return out;
+}
+/* light through glass, thrown onto a surface: the glass itself, skewed into place, lead gaps left dark. Screen only lightens. */
+function thrown(par, ref, clipUrl){
+  var w = grp(par, {filter:'url(#projS)', style:'mix-blend-mode:screen', opacity:0});
+  if (clipUrl) w.setAttribute('clip-path', clipUrl);
+  var u = el('use', {href:ref}, w);
+  return {set:function(m, op){
+    if (!m || op <= .003){ w.setAttribute('opacity', 0); return; }
+    u.setAttribute('transform', 'matrix(' + m.map(fx3).join(' ') + ')'); w.setAttribute('opacity', fx3(op));
+  }};
+}
+/* glass that throws light onto a horizontal plane yP below it: the sun's height lengthens it, its bearing shears it */
+function floorMatrix(yP, fy, sh, vpx, spread){
+  var s = 1 + (spread == null ? .3 : spread) * fy;
+  return [s, 0, -sh * s, -fy, s * sh * yP + vpx * (1 - s), yP * (1 + fy)];
+}
+function clipPath(defs, d){ var c = el('clipPath', {id:'k' + (PID++)}, defs); el('path', {d:d}, c); return 'url(#' + c.id + ')'; }
+
+
+/* ---------- painted things: pots, plants, ferns, benches, brick ---------- */
+/* a terracotta pot standing on yb; returns the soil line */
+function pot(L, cx, yb, w, h, r){
+  var rim = h * .24, bw = w * .72, top = yb - h;
+  el('path', {d:'M' + fx(cx - w / 2) + ' ' + fx(top + rim) + ' L' + fx(cx + w / 2) + ' ' + fx(top + rim) + ' L' + fx(cx + bw / 2) + ' ' + fx(yb) + ' L' + fx(cx - bw / 2) + ' ' + fx(yb) + 'Z', fill:any(POT, r)}, L.body);
+  el('path', {d:rect(cx - w * .55, top, w * 1.1, rim), fill:'#d9814f'}, L.body);
+  el('path', {d:'M' + fx(cx + w * .12) + ' ' + fx(top + rim) + ' L' + fx(cx + w / 2) + ' ' + fx(top + rim) + ' L' + fx(cx + bw / 2) + ' ' + fx(yb) + ' L' + fx(cx + bw * .1) + ' ' + fx(yb) + 'Z'}, L.shade);
+  el('path', {d:rect(cx - w * .55, top + rim - 2.5, w * 1.1, 4)}, L.shade);
+  el('path', {d:'M' + fx(cx - w * .36) + ' ' + fx(top + rim + 5) + ' L' + fx(cx - bw * .32) + ' ' + fx(yb - 4), stroke:'#f0a477', 'stroke-width':fx(Math.max(1.4, w * .05)), 'stroke-linecap':'round', fill:'none', opacity:.8}, L.body);
+  el('ellipse', {cx:fx(cx), cy:fx(top + 2), rx:fx(w * .48), ry:fx(Math.max(2, h * .06)), fill:'#4a3426'}, L.body);
+  return top + 2;
+}
+function seedling(L, x, y, s, r){
+  var tx = x + (r() - .5) * 5 * s, ty = y - (10 + r() * 7) * s;
+  el('path', {d:'M' + fx(x) + ' ' + fx(y) + ' Q' + fx(x + (r() - .5) * 6 * s) + ' ' + fx((y + ty) / 2) + ' ' + fx(tx) + ' ' + fx(ty), stroke:'#4f8a37', 'stroke-width':fx(2 * s), fill:'none', 'stroke-linecap':'round'}, L.stem);
+  el('path', {d:leafD(tx, ty, 9 * s, 3.4 * s, -2.7 + r() * .3), fill:any(['#7cbf52', '#8fcb5c', '#6aae46'], r)}, L.leaf);
+  el('path', {d:leafD(tx, ty, 9 * s, 3.4 * s, -.5 + r() * .3), fill:any(['#7cbf52', '#8fcb5c', '#6aae46'], r)}, L.leaf);
+}
+function flower(L, x, y, s, col, r){
+  var n = 5 + Math.floor(r() * 2), a0 = r() * 6.28;
+  for (var i = 0; i < n; i++) el('path', {d:leafD(x, y, 11 * s, 5 * s, a0 + i / n * 6.283), fill:col}, L.bloom);
+  el('path', {d:circ(x, y, 3.6 * s), fill:col === '#FFC945' ? '#5a3a1c' : '#ffd567'}, L.bloom);
+}
+/* a potted plant at one of four stages: seed, leaf, bud, bloom */
+function plant(L, x, y, s, stage, r){
+  if (stage === 'seed'){ for (var k = 0; k < 3; k++) seedling(L, x + (k - 1) * 7 * s, y, s * (.8 + r() * .3), r); return; }
+  var h = (stage === 'leaf' ? 40 : 52) * s * (.85 + r() * .3), pts = [[x, y]], i;
+  for (i = 1; i <= 4; i++) pts.push([x + (r() - .5) * 10 * s, y - h * i / 4]);
+  el('path', {d:curve(pts), stroke:'#3f7a34', 'stroke-width':fx(2.4 * s), fill:'none', 'stroke-linecap':'round'}, L.stem);
+  var nl = stage === 'leaf' ? 7 : 6;
+  for (i = 0; i < nl; i++){
+    var u = .18 + .78 * i / nl, p = pts[Math.min(3, Math.floor(u * 4))], q = pts[Math.min(4, Math.floor(u * 4) + 1)], f = u * 4 % 1;
+    var px = p[0] + (q[0] - p[0]) * f, py = p[1] + (q[1] - p[1]) * f, side = i % 2 ? 1 : -1;
+    el('path', {d:leafD(px, py, (17 - 6 * u) * s, 5.5 * s, side > 0 ? -.45 - r() * .4 : -2.7 + r() * .4), fill:any(LEAF, r)}, L.leaf);
+  }
+  var top = pts[4];
+  if (stage === 'bud'){
+    [[0, 0], [-8, 10], [9, 16]].forEach(function(o, j){
+      var bx = top[0] + o[0] * s, by = top[1] + o[1] * s;
+      el('path', {d:leafD(bx, by + 6 * s, 10 * s, 3.6 * s, -1.57 + (r() - .5) * .5), fill:any(BLOOM, r)}, L.bloom);
+      el('path', {d:leafD(bx, by + 7 * s, 6 * s, 3 * s, -1.57), fill:'#3c8f52'}, L.leaf);
+    });
+  } else if (stage === 'bloom'){
+    flower(L, top[0], top[1], s * 1.1, any(BLOOM, r), r);
+    flower(L, top[0] - 11 * s, top[1] + 14 * s, s * .8, any(BLOOM, r), r);
+    flower(L, top[0] + 12 * s, top[1] + 20 * s, s * .85, any(BLOOM, r), r);
+  }
+}
+/* a fern frond from (x,y): the midrib curls by bend per step, pinnae shorten toward the tip */
+function fern(L, x, y, len, a, bend, r, col, s){
+  s = s || 1;
+  var n = 14, step = len / n, px = x, py = y, rib = [[x, y]], i;
+  for (i = 1; i <= n; i++){
+    a += bend; px += Math.cos(a) * step; py += Math.sin(a) * step; rib.push([px, py]);
+    var u = i / n, pl = len * .2 * Math.sin(Math.PI * Math.min(1, u * 1.15)) + 3, pw = pl * .26;
+    el('path', {d:leafD(px, py, pl, pw, a - 1.15), fill:col}, L.fern);
+    el('path', {d:leafD(px, py, pl, pw, a + 1.15), fill:col}, L.fern);
+  }
+  el('path', {d:curve(rib), stroke:'#1f4f33', 'stroke-width':fx(2 * s), fill:'none', 'stroke-linecap':'round', opacity:.8}, L.stem);
+}
+/* a white-painted wooden label pushed into the soil */
+function tag(L, x, y, r, s){
+  s = s || 1; var a = (r() - .5) * 14;
+  var g = grp(L.body, {transform:'rotate(' + fx(a) + ' ' + fx(x) + ' ' + fx(y) + ')'});
+  el('path', {d:'M' + fx(x - 4 * s) + ' ' + fx(y) + ' L' + fx(x - 4 * s) + ' ' + fx(y - 22 * s) + ' L' + fx(x) + ' ' + fx(y - 26 * s) + ' L' + fx(x + 4 * s) + ' ' + fx(y - 22 * s) + ' L' + fx(x + 4 * s) + ' ' + fx(y) + 'Z', fill:'#f3ead6'}, g);
+  el('path', {d:'M' + fx(x) + ' ' + fx(y - 20 * s) + ' l0 ' + fx(11 * s), stroke:'#3a2f25', 'stroke-width':fx(1.3 * s), 'stroke-linecap':'round', 'stroke-dasharray':fx(2.5 * s) + ' ' + fx(1.6 * s)}, g);
+}
+/* a slatted potting bench */
+function bench(L, x0, x1, top, fl, r){
+  var legs = [x0 + 24, x0 + (x1 - x0) * .5, x1 - 24];
+  legs.forEach(function(x){ el('path', {d:rect(x - 8, top + 22, 16, fl - top - 22), fill:'#6a4429'}, L.body); });
+  el('path', {d:rect(x0, fl - 44, x1 - x0, 10), fill:'#835634'}, L.body);
+  el('path', {d:rect(x0 - 6, top - 9, x1 - x0 + 12, 10), fill:'#b07d4f'}, L.body);
+  el('path', {d:rect(x0, top, x1 - x0, 24), fill:any(WOOD, r)}, L.body);
+  for (var x = x0 + 90 + r() * 40; x < x1 - 40; x += 120 + r() * 60) el('path', {d:'M' + fx(x) + ' ' + fx(top + 1) + ' v22', stroke:'#5b3a22', 'stroke-width':2, opacity:.7}, L.body);
+  el('path', {d:rect(x0, top + 16, x1 - x0, 8)}, L.shade);
+  legs.forEach(function(x){ el('path', {d:rect(x + 2, top + 24, 6, fl - top - 24)}, L.shade); });
+}
+/* brick courses on a wall */
+function bricks(par, r, x0, y0, x1, y1, ch, cw, cols){
+  var by = {}, k, y, x;
+  for (y = y0, k = 0; y < y1; y += ch, k++){
+    for (x = x0 - (k % 2 ? cw / 2 : 0); x < x1; x += cw){
+      var c = any(cols || BRICK, r); (by[c] = by[c] || []).push(rect(x + 1.2, y + 1.2, cw - 2.4, ch - 2.4));
+    }
+  }
+  el('path', {d:rect(x0, y0, x1 - x0, y1 - y0), fill:'#c9a17a'}, par);
+  for (k in by) el('path', {d:by[k].join(''), fill:k}, par);
+}
+/* brick paving in one-point perspective: courses of equal depth, joints running to the vanishing point */
+function brickFloor(par, r, vp, y0, y1, x0, x1){
+  var A = (y0 - vp[1]) * 20, kx = .085, by = {}, z, k = 0;
+  el('path', {d:rect(x0, y0, x1 - x0, y1 - y0 + 10), fill:'#b48d6a'}, par);
+  for (z = 20; ; z -= .5, k++){
+    var ya = vp[1] + A / z, yb = vp[1] + A / (z - .5); if (ya > y1) break;
+    var g = .05, yt = ya + (yb - ya) * g, ybt = yb - (yb - ya) * g, sa = (yt - vp[1]) * kx, sb = (ybt - vp[1]) * kx;
+    var X = Math.floor((x0 - vp[0]) / sb) - 2, Xe = Math.ceil((x1 - vp[0]) / sa) + 2, off = k % 2 ? .5 : 0;
+    for (var u = X; u < Xe; u++){
+      var a = u + off + .04, b = u + off + 1 - .04, c = any(BRICK, r);
+      (by[c] = by[c] || []).push(poly([[vp[0] + a * sa, yt], [vp[0] + b * sa, yt], [vp[0] + b * sb, ybt], [vp[0] + a * sb, ybt]]));
+    }
+  }
+  for (var key in by) el('path', {d:by[key].join(''), fill:key}, par);
+}
+function vineOn(L, vine, r, bloom){
+  el('path', {d:curve(vine), stroke:'#3f6b2e', 'stroke-width':3.4, fill:'none'}, L.stem);
+  for (var i = 1; i < vine.length - 1; i++){
+    var v = vine[i], w = vine[i + 1], flat = Math.abs(w[1] - v[1]) < Math.abs(w[0] - v[0]);
+    for (var k = 0; k < 3; k++){
+      var f = k / 3, lx = v[0] + (w[0] - v[0]) * f, ly = v[1] + (w[1] - v[1]) * f;
+      el('path', {d:leafD(lx, ly, 24 + r() * 10, 8, (k % 2 ? -.5 : -2.6) + (r() - .5) * .6 + (flat ? 1.4 : 0)), fill:any(LEAF, r)}, L.leaf);
+      if (bloom && k === 1) flower(L, lx + (r() - .5) * 14, ly + 6, 1.2, any(BLOOM, r), r);
+      else if (!bloom && k === 1 && i % 3 === 0) el('path', {d:leafD(lx, ly, 9, 3, -1.2), fill:'#ff825f'}, L.bloom);
+    }
+  }
+}
+function layers(par){
+  var L = {body:paint(par)};
+  L.shade = grp(par, {fill:'#2b2a5a', opacity:.3, style:'mix-blend-mode:multiply'});
+  L.stem = grp(par, {'stroke-linejoin':'round'});
+  L.fern = paint(par); L.leaf = paint(par); L.bloom = paint(par);
+  return L;
+}
+
+/* ---------- the glass in the end wall: a potted plant growing toward the sun ---------- */
+function bigWindowSpec(P){
+  var ix = P.x + 16, iy = P.y + 16, iw = P.w - 32, ih = P.h - 32, x0 = ix - 30, x1 = ix + iw + 30, yb = iy + ih + 30;
+  function hill(y, a, ph){ var pts = []; for (var x = x0; x <= x1 + 1; x += (x1 - x0) / 6) pts.push([x, y + Math.sin(x * .02 + ph) * a]); return pts; }
+  var h2 = hill(iy + 300, 14, 1), h3 = hill(iy + 400, 12, 3), h4 = hill(iy + 492, 6, 5);
+  var cx = ix + iw / 2, stem = [[cx, iy + 470], [cx - 6, iy + 390], [cx + 4, iy + 300], [cx - 10, iy + 210], [cx - 20, iy + 150]];
+  var shapes = [
+    {ring:[ix + iw - 74, iy + 104, 26, 42, 10], glass:'sun', glass2:'ochre'},
+    {d:circ(ix + iw - 74, iy + 104, 23), glass:'sun'},
+    {d:'M' + fx(cx - 66) + ' ' + fx(iy + 474) + ' H' + fx(cx + 66) + ' L' + fx(cx + 52) + ' ' + fx(iy + ih + 4) + ' H' + fx(cx - 52) + 'Z', glass:'terra'},
+    {d:rect(cx - 74, iy + 452, 148, 24), glass:'coral'}
+  ];
+  [[1, 432, -2.55, 66], [2, 404, -.55, 70], [2, 350, -2.7, 64], [3, 300, -.4, 62], [3, 250, -2.5, 56], [4, 196, -.6, 50]].forEach(function(l, i){
+    var p = stem[l[0]], q = [p[0] + (i % 2 ? 4 : -3), iy + l[1] - 0];
+    shapes.push({d:leafD(q[0], q[1], l[3], l[3] * .3, l[2]), glass:i % 2 ? 'moss' : 'leaf'});
+  });
+  function bloom(fx0, fy0, rad, g){
+    for (var i = 0; i < 6; i++) shapes.push({d:leafD(fx0, fy0, rad, rad * .42, i / 6 * 6.283 + .3), glass:g});
+    shapes.push({d:circ(fx0, fy0, rad * .3), glass:'sun'});
+  }
+  bloom(cx - 20, iy + 140, 44, 'magenta');
+  bloom(cx + 92, iy + 232, 34, 'coral');
+  bloom(cx - 104, iy + 268, 32, 'violet');
+  return {
+    bands:[
+      {d:rect(x0, iy - 60, x1 - x0, ih + 120), glass:'ultra'},
+      {d:under(h2, x0, x1, yb), glass:'teal', edge:curve(h2)},
+      {d:under(h3, x0, x1, yb), glass:'aqua', edge:curve(h3)},
+      {d:under(h4, x0, x1, yb), glass:'ochre', edge:curve(h4)}
+    ],
+    shapes:shapes,
+    paint:curve(stem) + ' M' + fx(cx + 2) + ' ' + fx(iy + 300) + ' Q' + fx(cx + 50) + ' ' + fx(iy + 280) + ' ' + fx(cx + 92) + ' ' + fx(iy + 232) +
+      ' M' + fx(cx - 4) + ' ' + fx(iy + 340) + ' Q' + fx(cx - 60) + ' ' + fx(iy + 320) + ' ' + fx(cx - 104) + ' ' + fx(iy + 268),
+    paintW:5
+  };
+}
+function lancetSpec(P, g){
+  g = g || {};
+  var ix = P.x + 12, iy = P.y + 12, iw = P.w - 24, ih = P.h - 24, x0 = ix - 30, x1 = ix + iw + 30, yb = iy + ih + 30, cx = ix + iw / 2;
+  function hill(y, a){ return [[x0, y + a], [cx, y - a], [x1, y + a]]; }
+  var h2 = hill(iy + ih * .38, 8), h3 = hill(iy + ih * .62, 6), h4 = hill(iy + ih * .84, 5);
+  var shapes = [{ring:[cx, iy + iw * .62, iw * .16, iw * .3, 8], glass:g.ring || 'coral', glass2:'sun'}, {d:circ(cx, iy + iw * .62, iw * .14), glass:'sun'}];
+  for (var i = 0; i < 5; i++) shapes.push({d:leafD(cx, iy + ih * (.42 + i * .11), iw * .36, iw * .11, i % 2 ? -.6 : -2.55), glass:i % 2 ? 'moss' : 'leaf'});
+  return {
+    bands:[
+      {d:rect(x0, iy - 60, x1 - x0, ih + 120), glass:g.sky || 'violet'},
+      {d:under(h2, x0, x1, yb), glass:'aqua', edge:curve(h2)},
+      {d:under(h3, x0, x1, yb), glass:'teal', edge:curve(h3)},
+      {d:under(h4, x0, x1, yb), glass:'ochre', edge:curve(h4)}
+    ],
+    shapes:shapes, paint:'M' + fx(cx) + ' ' + fx(iy + ih) + ' L' + fx(cx) + ' ' + fx(iy + ih * .4), paintW:3
+  };
+}
+function ironColumn(par, x, y0, y1){
+  el('path', {d:rect(x - 9, y0, 18, y1 - y0), fill:IRON}, par);
+  el('path', {d:'M' + fx(x - 3) + ' ' + y0 + ' V' + y1, stroke:IRON2, 'stroke-width':3}, par);
+  el('path', {d:rect(x - 14, y0, 28, 14) + rect(x - 15, y1 - 18, 30, 18), fill:IRON}, par);
+}
+function bracket(par, x, y, w, dir){
+  /* a cast-iron spandrel: a quarter arch from column to beam with a ring in its corner */
+  var ex = x + dir * w;
+  el('path', {d:'M' + fx(x) + ' ' + fx(y + w) + ' Q' + fx(x) + ' ' + fx(y) + ' ' + fx(ex) + ' ' + fx(y) + ' L' + fx(x) + ' ' + fx(y) + 'Z', fill:'none', stroke:IRON, 'stroke-width':7}, par);
+  el('circle', {cx:fx(x + dir * w * .28), cy:fx(y + w * .28), r:fx(w * .14), fill:'none', stroke:IRON, 'stroke-width':5}, par);
+}
+
+/* ---------- the glasshouse: hero (week one) and closing (full bloom) ---------- */
+var GH = {P:{x:900, y:170, w:420, h:580}, L:{x:1400, y:300, w:130, h:450}, yB:790, VP:[1110, 470], X0:-220, X1:1820, Y0:-760, Y1:1300};
+function glasshouse(svg, o){
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  var r = rng(o.seed || 7), P = GH.P, LP = GH.L, yB = GH.yB, X0 = GH.X0, X1 = GH.X1, Y0 = GH.Y0, Y1 = GH.Y1;
+  var defs = el('defs', {}, svg), bloom = o.stage === 'bloom', portrait = !!o.portrait;
+  var back = grp(svg);
+  /* whitewashed glazing: the panes are painted against the summer sun */
+  el('path', {d:rect(X0, Y0, X1 - X0, yB - Y0), fill:'#dbe7dc'}, back);
+  var ww = paint(back), cw = 112, ch = 136, x, y;
+  for (y = 160 - ch * 7; y < 760; y += ch) for (x = X0; x < X1; x += cw) el('path', {d:rect(x, y, cw, ch), fill:y < 150 ? any(['#dce8e8', '#e2ece9', '#d7e5e4'], r) : pick('wash', r)}, ww);
+  streaks(back, X0, Y0, X1 - X0, yB - Y0, .4);
+  var bars = '';
+  for (x = X0; x < X1; x += cw) bars += 'M' + x + ' ' + Y0 + ' V' + yB;
+  for (y = 160 - ch * 7; y < 760; y += ch) bars += 'M' + X0 + ' ' + y + ' H' + X1;
+  el('path', {d:bars, stroke:'#7d978a', 'stroke-width':4, fill:'none', opacity:.75}, back);
+  /* the roof: two curved ribs with cast rings between them */
+  var iron = grp(back, {fill:'none'});
+  el('path', {d:'M40 160 A770 760 0 0 1 1580 160', stroke:IRON, 'stroke-width':24}, iron);
+  el('path', {d:'M40 160 A770 760 0 0 1 1580 160', stroke:IRON2, 'stroke-width':4, transform:'translate(0 -6)'}, iron);
+  el('path', {d:'M96 160 A714 700 0 0 1 1524 160', stroke:IRON, 'stroke-width':10}, iron);
+  for (var i = 1; i < 30; i++){
+    var a = Math.PI * i / 30, rx = 742, ry = 730;
+    el('circle', {cx:fx(810 - Math.cos(a) * rx), cy:fx(160 - Math.sin(a) * ry), r:12, stroke:IRON, 'stroke-width':4}, iron);
+  }
+  el('path', {d:rect(X0, 144, X1 - X0, 22), fill:IRON, stroke:'none'}, iron);
+  el('path', {d:'M' + X0 + ' 150 H' + X1, stroke:IRON2, 'stroke-width':3}, iron);
+  [40, 660, 1350, 1580].forEach(function(cx){ ironColumn(back, cx, 160, yB); bracket(back, cx, 166, 86, -1); bracket(back, cx, 166, 86, 1); });
+  /* the end window and the lancet, each in a heavy iron surround */
+  el('path', {d:arch(P.x - 12, P.y - 12, P.w + 24, P.h + 24), fill:IRON}, back);
+  el('path', {d:arch(LP.x - 9, LP.y - 9, LP.w + 18, LP.h + 18), fill:IRON}, back);
+  var win = panel(back, Object.assign({x:P.x, y:P.y, w:P.w, h:P.h, bw:16, lw:6, cellH:58, cellW:62, border:'ruby', border2:'sun', seed:3, lit:true, dim:true}, bigWindowSpec(P)));
+  var lan = panel(back, Object.assign({x:LP.x, y:LP.y, w:LP.w, h:LP.h, bw:12, lw:5, cellH:48, cellW:40, border:'ultra', border2:'aqua', seed:5, lit:true, dim:true}, lancetSpec(LP)));
+  /* the dwarf wall and the brick floor */
+  var wall = paint(back);
+  el('path', {d:rect(X0, 740, X1 - X0, 13), fill:'#d3b98c'}, wall);
+  bricks(wall, r, X0, 753, X1, yB, 12.4, 38);
+  var fl = paint(back);
+  brickFloor(fl, r, GH.VP, yB, Y1, X0, X1);
+  var fg0 = defs.appendChild(el('linearGradient', {id:'fshade' + PID, x1:0, y1:0, x2:0, y2:1}));
+  el('stop', {offset:0, 'stop-color':'#1d1f4a', 'stop-opacity':.74}, fg0); el('stop', {offset:.35, 'stop-color':'#2b2a5a', 'stop-opacity':.52}, fg0); el('stop', {offset:1, 'stop-color':'#2b2a5a', 'stop-opacity':.34}, fg0);
+  el('path', {d:rect(X0, yB, X1 - X0, Y1 - yB), fill:'url(#' + fg0.id + ')', style:'mix-blend-mode:multiply'}, back);
+  surface(back, X0, Y0, X1 - X0, Y1 - Y0, .9);
+  /* the hour: one glaze over the room, drawn before any light */
+  var tint = el('path', {d:rect(X0, Y0, X1 - X0, Y1 - Y0), fill:'#8e9bd8', opacity:.2, style:'mix-blend-mode:multiply'}, svg);
+  /* light: the windows themselves, thrown on the floor; same panes, same order, lead gaps left dark */
+  var floorClip = clipPath(defs, rect(X0, yB + 2, X1 - X0, Y1 - yB));
+  var poolW = thrown(svg, win.ref, floorClip), poolL = thrown(svg, lan.ref, floorClip);
+
+  /* ---------- the things in the room ---------- */
+  var front = grp(svg), L = layers(front);
+  /* left: the potting bench, a row of pots with labels */
+  bench(L, -60, 620, 676, yB, r);
+  var stage = bloom ? 'bloom' : 'seed';
+  [[60, 62, 56], [150, 70, 62], [246, 58, 52], [336, 72, 64], [438, 62, 56], [534, 68, 60]].forEach(function(p, j){
+    var soil = pot(L, p[0], 667, p[1], p[2], r);
+    plant(L, p[0], soil, bloom ? 1.25 : 1.6, stage, r);
+    if (j % 2 === 0) tag(L, p[0] + p[1] * .3, soil + 2, r, 1.2);
+  });
+  /* a stack of empty pots on the low shelf */
+  [[90, 52, 40], [150, 52, 40], [520, 52, 40]].forEach(function(p){ pot(L, p[0], 745, p[1], p[2], r); });
+  /* right: the raised fern bed under the lancet */
+  bricks(L.body, r, 1310, 792, X1, 880, 11.6, 34);
+  el('path', {d:rect(1304, 782, X1 - 1304, 12), fill:'#d3b98c'}, L.body);
+  el('path', {d:rect(1310, 862, X1 - 1310, 18)}, L.shade);
+  [[1400, 790, 300, -1.9, .05], [1440, 790, 330, -1.55, .07], [1500, 790, 280, -1.2, .09], [1560, 790, 320, -1.75, -.06], [1620, 790, 300, -1.35, .06], [1360, 790, 240, -2.3, .08], [1690, 790, 260, -1.1, .1]].forEach(function(f, j){
+    fern(L, f[0], f[1], f[2], f[3], f[4] * .3, r, any(['#1f6e4f', '#2a8060', '#3c8f52'], r), 1.1);
+  });
+  if (bloom) [[1420, 660], [1480, 610], [1530, 700], [1600, 640], [1660, 700]].forEach(function(p){ flower(L, p[0], p[1], 1.6, any(BLOOM, r), r); });
+  /* climbers up the iron columns and along the beam */
+  vineOn(L, [[1350, 790], [1338, 700], [1362, 610], [1340, 520], [1362, 430], [1340, 340], [1360, 250], [1344, 180], [1300, 170], [1220, 182], [1140, 168], [1060, 184]], r, bloom);
+  vineOn(L, [[660, 676], [648, 600], [672, 520], [650, 430], [670, 340], [652, 250], [668, 180], [720, 168], [800, 182], [870, 170]], r, bloom);
+  vineOn(L, [[40, 676], [52, 590], [30, 500], [50, 410], [32, 320], [48, 230], [40, 176], [110, 170], [200, 184], [290, 168]], r, bloom);
+  /* the hanging basket, the one thing that moves: it turns a little on its chain */
+  var bk = grp(svg, {'class':'basket', style:'transform-origin:1470px 166px'}), BL = layers(bk);
+  el('path', {d:'M1470 166 L1446 226 M1470 166 L1494 226 M1470 166 L1470 226', stroke:LEAD, 'stroke-width':2, fill:'none'}, BL.stem);
+  [[1440, 236, 150, 1.75, -.05], [1458, 240, 190, 1.55, .02], [1486, 238, 170, 1.3, .05], [1500, 232, 120, .9, .06], [1430, 232, 110, 2.2, -.06]].forEach(function(f){ fern(BL, f[0], f[1], f[2], f[3], f[4], r, any(['#3c8f52', '#5a9e45', '#2a8060'], r), .9); });
+  el('path', {d:'M1424 226 Q1470 284 1516 226 Z', fill:'#5b7a3a'}, BL.body);
+  el('path', {d:'M1424 226 Q1470 284 1516 226 M1432 238 H1508 M1446 254 H1494 M1470 226 V268', stroke:LEAD, 'stroke-width':2.2, fill:'none'}, BL.stem);
+  if (bloom) flower(BL, 1470, 236, 1.4, '#E4599B', r);
+  /* foreground: a big fern at the corner, and on phones a cluster of pots on the floor */
+  var fx0 = portrait ? 1545 : 1640, fy0 = portrait ? 1250 : 1010;
+  [[-2.2, 360, .05], [-1.9, 420, .06], [-2.6, 300, .08], [-1.6, 330, -.04]].forEach(function(f){ fern(L, fx0, fy0, f[1], f[0], f[2], r, any(['#1a5a40', '#1f6e4f'], r), 1.5); });
+  if (portrait) [[730, 980, 70, 64], [800, 1000, 58, 52], [868, 978, 66, 60]].forEach(function(p, j){
+    var soil = pot(L, p[0], p[1], p[2], p[3], r); plant(L, p[0], soil, bloom ? 1.4 : 1.8, stage, r); if (j !== 1) tag(L, p[0] + 14, soil + 2, r, 1.3);
+  });
+  surface(front, X0, Y0, X1 - X0, Y1 - Y0, .55);
+
+  /* the sun, 07:00 to 19:00, as t from 0 to 1 */
+  function mix(a, b, u){ var A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16), out = 0; for (var s = 16; s >= 0; s -= 8){ var ca = A >> s & 255, cb = B >> s & 255; out = out << 8 | Math.round(ca + (cb - ca) * u); } return '#' + (out | 0x1000000).toString(16).slice(1); }
+  return {set:function(t){
+    var e = Math.sin(Math.PI * t), az = 2 * t - 1;
+    var fy = .14 + .28 * (1 - e), sh = -az * fy * .55;
+    poolW.set(floorMatrix(yB, fy, sh, GH.VP[0]), .86 + .14 * e);
+    poolL.set(floorMatrix(yB, fy, sh, GH.VP[0]), .8 + .2 * e);
+    /* the panes nearest the sun wake first */
+    var sx = P.x + P.w * (.1 + .8 * t), sy = P.y + P.h * (.75 - .55 * e);
+    win.cells.forEach(function(c){ var dx = c.cx - sx, dy = c.cy - sy; c.lit.setAttribute('opacity', fx3(.03 + .08 * e + .42 * Math.exp(-(dx * dx + dy * dy) / 16000))); });
+    lan.cells.forEach(function(c){ c.lit.setAttribute('opacity', fx3(.04 + .1 * e)); });
+    var d = .3 * (1 - smooth(0, .35, t)) + .12 * smooth(.85, 1, t);
+    win.dim.setAttribute('opacity', fx3(d)); lan.dim.setAttribute('opacity', fx3(d));
+    var col = t < .5 ? mix('#8e9bd8', '#fff3dc', smooth(0, .5, t)) : mix('#fff3dc', '#f2a067', smooth(.5, 1, t));
+    tint.setAttribute('fill', col);
+    tint.setAttribute('opacity', fx3(t < .5 ? .24 - .2 * smooth(0, .5, t) : .04 + .24 * smooth(.5, 1, t)));
+  }};
+}
+/* wide screens see the whole end wall; portrait screens see the window low, with the whitewashed roof above for the words */
+function frameGH(svg){
+  var b = svg.getBoundingClientRect(), a = b.width / Math.max(1, b.height);
+  if (a < .9){
+    var s = b.width / 867, H = b.height / s;
+    svg.setAttribute('viewBox', fx(1110 - 433.5) + ' ' + fx(790 - .76 * H) + ' 867 ' + fx(H));
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    return true;
+  }
+  svg.setAttribute('viewBox', '0 0 1600 1000');
+  svg.setAttribute('preserveAspectRatio', 'xMaxYMid slice');
+  return false;
+}
+
+
+/* ---------- a row of square leaded lights, all in one group so light can be thrown from it once ---------- */
+var LIGHTS = [
+  {sky:'cobalt', mid:'aqua', low:'leaf', motif:'sun'}, {sky:'violet', mid:'teal', low:'moss', motif:'flower', col:'coral'},
+  {sky:'ultra', mid:'aqua', low:'ochre', motif:'leaf'}, {sky:'teal', mid:'sun', low:'leaf', motif:'flower', col:'magenta'},
+  {sky:'cobalt', mid:'moss', low:'ochre', motif:'flower', col:'violet'}, {sky:'violet', mid:'aqua', low:'leaf', motif:'sun'}
+];
+function squareLight(par, x, y, s, k, seed){
+  var D = LIGHTS[k % LIGHTS.length], ix = x + 10, iy = y + 10, iw = s - 20, cx = ix + iw / 2, cy = iy + iw / 2;
+  var shapes = [];
+  if (D.motif === 'sun') shapes.push({ring:[cx, cy - iw * .08, iw * .14, iw * .27, 10], glass:'sun', glass2:'ochre'}, {d:circ(cx, cy - iw * .08, iw * .12), glass:'sun'});
+  else if (D.motif === 'leaf') [0, 1, 2, 3].forEach(function(i){ shapes.push({d:leafD(cx, cy + iw * .3, iw * .34, iw * .1, -2.5 + i * .62), glass:i % 2 ? 'moss' : 'leaf'}); });
+  else { for (var i = 0; i < 6; i++) shapes.push({d:leafD(cx, cy - iw * .06, iw * .22, iw * .09, i / 6 * 6.283 + .2), glass:D.col}); shapes.push({d:circ(cx, cy - iw * .06, iw * .07), glass:'sun'}); }
+  var h1 = [[ix - 30, iy + iw * .62], [cx, iy + iw * .56], [ix + iw + 30, iy + iw * .64]], h2 = [[ix - 30, iy + iw * .82], [cx, iy + iw * .78], [ix + iw + 30, iy + iw * .84]];
+  return panel(par, {x:x, y:y, w:s, h:s, square:true, bw:10, lw:4, cellH:iw / 3.2, cellW:iw / 3, border:k % 2 ? 'ruby' : 'ultra', border2:k % 2 ? 'sun' : 'aqua', seg:18, seed:seed + k, seeds:5, tex:.4,
+    bands:[{d:rect(ix - 30, iy - 30, iw + 60, iw + 60), glass:D.sky}, {d:under(h1, ix - 30, ix + iw + 30, iy + iw + 30), glass:D.mid, edge:curve(h1)}, {d:under(h2, ix - 30, ix + iw + 30, iy + iw + 30), glass:D.low, edge:curve(h2)}],
+    shapes:shapes});
+}
+/* fit an svg's user space to its box in CSS pixels, then draw */
+function fitPx(svg){ var b = svg.getBoundingClientRect(), W = Math.round(b.width), H = Math.round(b.height); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); return [W, H]; }
+function clear(svg){ while (svg.firstChild) svg.removeChild(svg.firstChild); }
+function relBox(node, host){ var a = node.getBoundingClientRect(), b = host.getBoundingClientRect(); return {x:a.left - b.left, y:a.top - b.top, w:a.width, h:a.height}; }
+
+/* ---------- 2. the House bench under the clerestory, in pixels ---------- */
+function drawS2(){
+  var svg = document.getElementById('s2art'), sec = document.getElementById('real-thing'); clear(svg);
+  var WH = fitPx(svg), W = WH[0], H = WH[1], S = relBox(sec.querySelector('.sheet'), sec), r = rng(41), defs = el('defs', {}, svg);
+  var top = S.y + S.h, fl = Math.min(H - 10, top + 150), phone = W < 760;
+  var back = grp(svg);
+  el('path', {d:rect(0, 0, W, top), fill:'#dbe7dc'}, back);
+  var ww = paint(back), cw = 112, ch = 136, x, y;
+  for (y = -20; y < top; y += ch) for (x = -20; x < W; x += cw) el('path', {d:rect(x, y, cw, ch), fill:pick('wash', r)}, ww);
+  streaks(back, 0, 0, W, top, .4);
+  var bars = ''; for (x = -20; x < W; x += cw) bars += 'M' + x + ' 0 V' + top; for (y = -20; y < top; y += ch) bars += 'M0 ' + y + ' H' + W;
+  el('path', {d:bars, stroke:'#7d978a', 'stroke-width':3, fill:'none', opacity:.7}, back);
+  /* the clerestory: square lights in a cast-iron rail along the top */
+  var s = phone ? 96 : 132, n = Math.ceil(W / (s + 18)) + 1, x0 = (W - n * (s + 18)) / 2, cy = 26;
+  el('path', {d:rect(0, cy - 14, W, s + 28), fill:IRON}, back);
+  var row = grp(back, {id:'clere' + PID}), rowId = row.id;
+  for (var k = 0; k < n; k++) squareLight(row, x0 + k * (s + 18) + 9, cy, s, k, 50);
+  el('path', {d:'M0 ' + (cy - 6) + ' H' + W + ' M0 ' + (cy + s + 6) + ' H' + W, stroke:IRON2, 'stroke-width':2.5}, back);
+  /* the bench, its shelf, the floor */
+  var B = paint(back);
+  bricks(B, r, 0, fl, W, H + 20, 14, 44);
+  el('path', {d:rect(0, fl, W, H - fl), fill:'#2b2a5a', opacity:.3, style:'mix-blend-mode:multiply'}, back);
+  surface(back, 0, 0, W, H, .9);
+  /* 10:40: the clerestory throws its squares onto the bench top */
+  /* the bench top, in the shade of the window, then the clerestory's squares lying on it */
+  el('path', {d:rect(-10, top - 4, W + 20, 34), fill:'#6f4a2c'}, paint(back));
+  var benchClip = clipPath(defs, rect(0, top - 2, W, 32));
+  /* on the bench top the squares lie flat: squashed to the depth of the board, sheared by the sun */
+  var kb = 30 / s;
+  thrown(svg, '#' + rowId, benchClip).set([1, 0, -.5, kb, .5 * cy + 30, top - kb * cy], .85);
+  var front = grp(svg), L = layers(front);
+  el('path', {d:rect(-10, top + 30, W + 20, 36), fill:any(WOOD, r)}, L.body);
+  for (x = 60 + r() * 60; x < W; x += 150 + r() * 80) el('path', {d:'M' + fx(x) + ' ' + fx(top + 31) + ' v34', stroke:'#5b3a22', 'stroke-width':2, opacity:.7}, L.body);
+  el('path', {d:rect(-10, top + 56, W + 20, 10)}, L.shade);
+  [40, W * .5, W - 40].forEach(function(x){ el('path', {d:rect(x - 9, top + 66, 18, fl - top - 66), fill:'#6a4429'}, L.body); });
+  /* pots beside the window if there is room, and under the bench */
+  if (!phone && S.x > 90){
+    [[S.x * .5, 74, 66, 'leaf'], [W - S.x * .5, 80, 70, 'bud']].forEach(function(p){ var soil = pot(L, p[0], top + 2, p[1], p[2], r); plant(L, p[0], soil, 1.8, p[3], r); tag(L, p[0] + 18, soil + 2, r, 1.4); });
+    fern(L, S.x * .5 - 10, top - 200, 160, -2.4, .12, r, '#2a8060', 1.2);
+  }
+  for (x = 70; x < W - 40; x += phone ? 110 : 170){ var soil = pot(L, x, fl, 56, 48, r); plant(L, x, soil, 1.3, x % 3 ? 'seed' : 'leaf', r); }
+  surface(front, 0, 0, W, H, .5);
+}
+
+/* ---------- 3. the fernery behind the rows: deep green, the weeks going by as you scroll ---------- */
+function drawFeat(){
+  var svg = document.getElementById('featArt'); clear(svg);
+  var WH = fitPx(svg), W = WH[0], H = WH[1], r = rng(61), back = grp(svg);
+  el('path', {d:rect(0, 0, W, H), fill:'#1d5d4d'}, back);
+  var g = paint(back);
+  /* broad vertical bands of glass in shadow, then the iron between them */
+  var bw = W < 760 ? 130 : 220;
+  for (var x = -40, k = 0; x < W; x += bw, k++) el('path', {d:rect(x, 0, bw, H), fill:any(['#1d5d4d', '#20665a', '#1a5646', '#226b55'], r)}, g);
+  streaks(back, 0, 0, W, H, .5, 90);
+  for (x = -40; x < W; x += bw) el('path', {d:rect(x - 5, 0, 10, H), fill:IRON}, back);
+  /* fronds from both edges, staggered down the page */
+  var L = layers(svg), side = 0;
+  for (var y = 140; y < H - 100; y += 260 + r() * 120, side++){
+    var left = side % 2 === 0, ex = left ? -20 : W + 20, u = y / H;
+    for (var j = 0; j < 4; j++) fern(L, ex, y + j * 40, 260 + r() * 160, (left ? -.55 : -2.6) + (r() - .5) * .5, (left ? .05 : -.05) + (r() - .5) * .04, r, any(['#123f33', '#2a7a5e', '#3c8f52', '#17493a'], r), 1.4);
+    /* lower down the season turns: buds, then flowers on the climbers */
+    if (u > .4) for (var f = 0; f < 4; f++){
+      var fxp = left ? 40 + r() * 140 : W - 40 - r() * 140, fyp = y + (r() - .3) * 160;
+      if (u > .7) flower(L, fxp, fyp, 1.7, any(BLOOM, r), r);
+      else el('path', {d:leafD(fxp, fyp, 16, 6, -1.57), fill:any(BLOOM, r)}, L.bloom);
+    }
+  }
+  surface(svg, 0, 0, W, H, .8);
+}
+
+/* ---------- framed scenes: a leaded light behind, a bench in front, the light thrown on the bench ---------- */
+function room(svg, o){
+  var r = rng(o.seed), defs = el('defs', {}, svg), back = grp(svg);
+  el('path', {d:rect(-20, -20, 840, 640), fill:'#dbe7dc'}, back);
+  el('path', {d:rect(-20, -20, 840, o.glassB + 40), fill:IRON}, back);
+  var row = grp(back, {id:'scl' + (PID++)}), s = o.size || 180;
+  for (var k = 0; k * (s + 12) < 820; k++) squareLight(row, 8 + k * (s + 12), o.glassB - s - 6, s, k + o.seed, o.seed);
+  var wall = paint(back);
+  bricks(wall, r, -20, o.glassB + 10, 840, o.top, 13, 40);
+  el('path', {d:rect(-20, o.glassB, 840, 12), fill:'#d3b98c'}, wall);
+  bricks(paint(back), r, -20, o.top + 80, 840, 620, 15, 46, ['#7e3f2c', '#8a462f', '#733a29', '#90503a']);
+  el('path', {d:rect(-20, o.top - 30, 840, 30), fill:'#6f4a2c'}, paint(back));
+  surface(back, -20, -20, 840, 640, .9);
+  var clipB = clipPath(defs, rect(-20, o.top - 30, 840, 30));
+  thrown(svg, '#' + row.id, clipB).set(floorMatrix(o.top - 30, .1, o.shear || -.3, 400, .05), .8);
+  var front = grp(svg), L = layers(front);
+  el('path', {d:rect(-20, o.top, 840, 34), fill:any(WOOD, r)}, L.body);
+  el('path', {d:rect(-20, o.top + 26, 840, 8)}, L.shade);
+  [60, 400, 740].forEach(function(x){ el('path', {d:rect(x - 9, o.top + 34, 18, 120), fill:'#6a4429'}, L.body); });
+  o.things(L, r);
+  surface(front, -20, -20, 840, 640, .5);
+  return L;
+}
+function drawScenes(){
+  /* No. 01, week two: seed trays in labelled beds */
+  room(document.getElementById('sc1'), {seed:3, glassB:250, top:430, size:170, things:function(L, r){
+    [['House', 20, 40], ['Interviews', 160, 40], ['Product work', 300, 40]].forEach(function(t, i){
+      var x0 = t[1], tw = 128;
+      el('path', {d:rect(x0, 384, tw, 30), fill:'#8a5a36'}, L.body);
+      el('path', {d:rect(x0 + 4, 380, tw - 8, 8), fill:'#4a3426'}, L.body);
+      for (var c = 0; c < 6; c++) for (var q = 0; q < 2; q++) seedling(L, x0 + 14 + c * 20 + q * 9, 384 - q * 3, 1.3, r);
+      var lx = x0 + tw / 2, g = grp(L.bloom, {transform:'rotate(' + (i - 1) * 3 + ' ' + lx + ' 420)'});
+      el('path', {d:rect(lx - 46, 396, 92, 22), fill:'#f6eedd'}, g);
+      el('path', {d:'M' + (lx - 2) + ' 418 v22', stroke:'#f6eedd', 'stroke-width':5}, g);
+      el('text', {x:lx, y:411.5, 'text-anchor':'middle', 'font-family':'IBM Plex Mono, monospace', 'font-size':11.5, fill:'#33291F'}, g).textContent = t[0];
+    });
+    var soil = pot(L, 470, 400, 70, 62, r); plant(L, 470, soil, 1.6, 'seed', r);
+  }});
+  /* No. 02, week five: the House bed came into leaf */
+  room(document.getElementById('sc2'), {seed:9, glassB:240, top:440, size:160, shear:.3, things:function(L, r){
+    var soil;
+    [[560, 84, 76], [650, 70, 64], [735, 90, 80], [470, 64, 58]].forEach(function(p){ soil = pot(L, p[0], 440, p[1], p[2], r); plant(L, p[0], soil, 2.6, 'leaf', r); });
+    tag(L, 590, 368, r, 1.6);
+    /* a watering can on the bench */
+    el('path', {d:'M600 438 L606 392 H664 L670 438 Z', fill:'#3a8f86'}, L.body);
+    el('path', {d:'M664 404 L716 372 L720 378 L670 414 Z M612 392 Q636 360 660 392', fill:'none', stroke:'#2d736b', 'stroke-width':6}, L.stem);
+  }});
+  /* No. 03, week seven: buds, and Steward's cuttings waiting in the trug */
+  room(document.getElementById('sc3'), {seed:15, glassB:250, top:440, size:170, shear:.25, things:function(L, r){
+    var soil;
+    [[700, 86, 78], [610, 70, 62]].forEach(function(p){ soil = pot(L, p[0], 440, p[1], p[2], r); plant(L, p[0], soil, 2.8, 'bud', r); });
+    el('path', {d:'M450 440 L470 404 H560 L580 440 Z', fill:'#a87548'}, L.body);
+    el('path', {d:'M470 404 Q515 350 560 404', fill:'none', stroke:'#7d5131', 'stroke-width':6}, L.stem);
+    for (var i = 0; i < 5; i++){ var x = 478 + i * 18; el('path', {d:'M' + x + ' 410 L' + (x + 10) + ' 360', stroke:'#3f7a34', 'stroke-width':2.2}, L.stem); el('path', {d:leafD(x + 10, 362, 18, 6, -1.2 - i * .1), fill:any(LEAF, r)}, L.leaf); }
+    el('path', {d:'M520 430 l40 -18 M524 436 l40 -8', stroke:'#c9c2b4', 'stroke-width':5, 'stroke-linecap':'round'}, L.stem);
+  }});
+  /* No. 04, week nine: the seed drawer, a card in every drawer */
+  room(document.getElementById('sc4'), {seed:21, glassB:230, top:450, size:150, shear:-.2, things:function(L, r){
+    el('path', {d:rect(-20, 330, 840, 120), fill:'#7d5131'}, L.body);
+    for (var c = 0; c < 10; c++) for (var q = 0; q < 2; q++){
+      var x = -10 + c * 84, y = 340 + q * 54;
+      el('path', {d:rect(x, y, 76, 46), fill:any(['#966540', '#8a5a36', '#a06e45'], r)}, L.body);
+      el('path', {d:rect(x + 22, y + 8, 32, 14), fill:'#f3ead6'}, L.body);
+      el('path', {d:circ(x + 38, y + 32, 4), fill:'#d3b98c'}, L.body);
+    }
+    [[40, 'bloom'], [130, 'bud'], [680, 'bloom'], [770, 'bloom']].forEach(function(p){ var soil = pot(L, p[0], 330, 64, 56, r); plant(L, p[0], soil, 2.2, p[1], r); });
+  }});
+}
+
+/* ---------- 4. the misted garden door ---------- */
+function drawDoor(){
+  var svg = document.getElementById('doorArt'), r = rng(77), defs = el('defs', {}, svg);
+  var back = grp(svg);
+  el('path', {d:rect(-40, -40, 1700, 640), fill:'#dbe7dc'}, back);
+  var ww = paint(back);
+  for (var y = -40; y < 470; y += 136) for (var x = -40; x < 1700; x += 112) el('path', {d:rect(x, y, 112, 136), fill:pick('wash', r)}, ww);
+  streaks(back, -40, -40, 1700, 520, .4);
+  var bars = ''; for (x = -40; x < 1700; x += 112) bars += 'M' + x + ' -40 V470'; for (y = -40; y < 470; y += 136) bars += 'M-40 ' + y + ' H1700';
+  el('path', {d:bars, stroke:'#7d978a', 'stroke-width':4, fill:'none', opacity:.75}, back);
+  var wall = paint(back);
+  el('path', {d:rect(-40, 462, 1700, 12), fill:'#d3b98c'}, wall);
+  bricks(wall, r, -40, 474, 1700, 600, 13, 40);
+  /* the garden outside, drawn once and used twice: sharp where wiped, misted elsewhere */
+  var gd = el('g', {id:'garden'}, defs), G2 = layers(gd);
+  el('path', {d:rect(160, 40, 600, 160), fill:'#4679cf'}, G2.body);
+  el('path', {d:rect(160, 160, 600, 60), fill:'#76dac6'}, G2.body);
+  el('path', {d:under([[140, 230], [300, 200], [460, 226], [620, 196], [780, 222]], 140, 780, 480), fill:'#237858'}, G2.body);
+  el('path', {d:'M400 480 L440 300 L480 300 L560 480 Z', fill:'#e0972a'}, G2.body);
+  for (var i = 0; i < 9; i++){
+    var sx = 180 + i * 66 + (r() - .5) * 20, sy = 250 + r() * 70, c = any(BLOOM, r);
+    el('path', {d:'M' + fx(sx) + ' 480 L' + fx(sx) + ' ' + fx(sy), stroke:'#2b8763', 'stroke-width':5}, G2.stem);
+    el('path', {d:leafD(sx, sy + 70, 30, 10, -.5) + leafD(sx, sy + 110, 30, 10, -2.6), fill:'#3c8f52'}, G2.leaf);
+    flower(G2, sx, sy, 2.6, c, r);
+  }
+  el('path', {d:circ(680, 90, 30), fill:'#ffd567'}, G2.bloom);
+  /* a transom of square lights over the whole wall */
+  el('path', {d:rect(-40, -6, 1700, 124), fill:IRON}, back);
+  var tr = grp(back);
+  for (var k = 0; k < 16; k++) squareLight(tr, 6 + k * 106, 8, 96, k + 2, 70);
+  /* the door: two leaves of three panes each */
+  var panes = '';
+  [[200, 144], [480, 144]].forEach(function(d){ for (var q = 0; q < 3; q++) panes += rect(d[0], d[1] + q * 112, 240, 104); });
+  var clip = clipPath(defs, panes);
+  var outside = grp(svg, {'clip-path':clip});
+  el('use', {href:'#garden'}, outside);
+  var mask = el('mask', {id:'wipeMask', maskUnits:'userSpaceOnUse', x:0, y:0, width:1600, height:560}, defs);
+  el('rect', {x:0, y:0, width:1600, height:560, fill:'#fff'}, mask);
+  var wipe = el('path', {id:'wipe', d:'M260 290 C 320 230, 400 230, 430 280 S 520 340, 580 290 S 660 250, 690 300', fill:'none', stroke:'#000', 'stroke-width':120, 'stroke-linecap':'round', 'stroke-linejoin':'round', pathLength:1, 'stroke-dasharray':'1 1', 'stroke-dashoffset':1}, mask);
+  var mist = grp(svg, {'clip-path':clip, id:'mistLayer'}), mm = grp(mist, {mask:'url(#wipeMask)'});
+  el('use', {href:'#garden', filter:'url(#mistF)'}, mm);
+  el('path', {d:rect(160, 120, 640, 360), fill:'#eef2ea', opacity:.72}, mm);
+  for (i = 0; i < 26; i++){ var dx = 205 + r() * 510, dy = 150 + r() * 260; el('path', {d:'M' + fx(dx) + ' ' + fx(dy) + ' q1 ' + fx(10 + r() * 30) + ' 0 ' + fx(16 + r() * 40), stroke:'#ffffff', 'stroke-width':fx(1.4 + r() * 1.4), opacity:.8, fill:'none', 'stroke-linecap':'round'}, mm); }
+  var fr = grp(svg, {fill:'none', stroke:IRON});
+  el('path', {d:rect(186, 130, 548, 350), 'stroke-width':20}, fr);
+  el('path', {d:'M460 130 V480 M200 252 H720 M200 364 H720', 'stroke-width':12}, fr);
+  el('path', {d:'M450 290 v34 M470 290 v34', stroke:'#c79a45', 'stroke-width':6, 'stroke-linecap':'round'}, fr);
+  var L = layers(svg);
+  [[860, 470, 90, 82, 'leaf'], [960, 470, 70, 64, 'bud'], [100, 470, 80, 74, 'bloom']].forEach(function(p){ var soil = pot(L, p[0], p[1], p[2], p[3], r); plant(L, p[0], soil, 2.6, p[4], r); });
+  surface(svg, -40, -40, 1700, 640, .7);
+  return wipe;
+}
+
+/* ---------- 5. questions: the potting-shed wall, a vine coming into bud ---------- */
+function drawFaq(){
+  var svg = document.getElementById('faqArt'); clear(svg);
+  var WH = fitPx(svg), W = WH[0], H = WH[1], r = rng(91);
+  bricks(paint(svg), r, -20, -10, W + 20, H + 20, 22, 66);
+  el('path', {d:rect(0, 0, W, H), fill:'#2b2a5a', opacity:.18, style:'mix-blend-mode:multiply'}, svg);
+  var L = layers(svg), vine = [], y;
+  for (y = H + 20; y > -40; y -= 90) vine.push([W - 60 + Math.sin(y * .01) * 30, y]);
+  el('path', {d:curve(vine), stroke:'#3f6b2e', 'stroke-width':4, fill:'none'}, L.stem);
+  vine.forEach(function(p, i){
+    el('path', {d:leafD(p[0], p[1], 34, 11, -2.6 + (r() - .5) * .6) + leafD(p[0], p[1] - 40, 32, 10, -.5 + (r() - .5) * .6), fill:any(LEAF, r)}, L.leaf);
+    if (i % 2) el('path', {d:leafD(p[0] + 6, p[1] - 20, 14, 5, -1.3), fill:any(BLOOM, r)}, L.bloom);
+  });
+  surface(svg, 0, 0, W, H, .8);
+}
+function drawVign(){
+  var svg = document.getElementById('vignArt'), r = rng(95);
+  bricks(paint(svg), r, -10, -10, 420, 520, 18, 54);
+  el('path', {d:arch(92, 46, 216, 420), fill:IRON}, svg);
+  panel(svg, Object.assign({x:104, y:58, w:192, h:396, bw:12, lw:5, cellH:46, cellW:40, border:'ruby', border2:'sun', seed:9}, lancetSpec({x:104, y:58, w:192, h:396}, {sky:'cobalt', ring:'magenta'})));
+  surface(svg, -10, -10, 420, 520, .7);
+}
+
+
+/* ---------- the hero and the closing: one glasshouse, two moments ---------- */
+var hero = document.getElementById('hero'), heroSvg = document.getElementById('heroArt'), closeSvg = document.getElementById('closeArt');
+var slider = document.getElementById('dial'), out = document.getElementById('dialOut'), capTime = document.getElementById('capTime');
+var heroScene = null, closeScene = null, heroPortrait = null, closePortrait = null;
+function build(){
+  var p = frameGH(heroSvg);
+  if (p !== heroPortrait){ heroPortrait = p; heroScene = glasshouse(heroSvg, {seed:7, stage:'seed', portrait:p}); apply(); }
+  var q = frameGH(closeSvg);
+  if (q !== closePortrait){ closePortrait = q; closeScene = glasshouse(closeSvg, {seed:7, stage:'bloom', portrait:q}); closeScene.set(1); }
+}
+function hhmm(h){ var m = Math.round(h * 60), s = ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); return s; }
+var cur = +slider.value, target = cur, raf = 0, live = true;
+function apply(){
+  if (heroScene) heroScene.set((cur - 7) / 12);
+  art((cur - 7) / 12);
+}
+function tick(){
+  raf = 0;
+  cur += (target - cur) * .14;
+  if (Math.abs(target - cur) < .004) cur = target;
+  apply();
+  if (cur !== target && live) raf = requestAnimationFrame(tick);
+}
+function setTarget(v, instant){
+  target = Math.min(19, Math.max(7, +v));
+  var t = hhmm(target); out.textContent = t; capTime.textContent = t; slider.setAttribute('aria-valuetext', t);
+  if (instant || reduce) { cur = target; apply(); return; }
+  if (!raf && live) raf = requestAnimationFrame(tick);
+}
+slider.addEventListener('input', function(){ setTarget(slider.value); });
+new IntersectionObserver(function(es){
+  live = es[0].isIntersecting;
+  hero.classList.toggle('paused', !live);
+  if (!live) { if (raf) cancelAnimationFrame(raf); raf = 0; cur = target; apply(); }
+}).observe(hero);
+hero.addEventListener('animationend', function(e){ if (e.target.classList && e.target.classList.contains('control')) hero.classList.remove('arrive'); });
+
+/* ---------- drop-in stills: art/glasshouse-*.jpg replace the code art for their scene ---------- */
+var ART = {};
+function probe(name){
+  return new Promise(function(res){ var i = new Image(); i.onload = function(){ res(i.src); }; i.onerror = function(){ res(null); }; i.src = 'art/glasshouse-' + name + '.jpg'; });
+}
+function art(w){
+  var a = document.getElementById('artA'), b = document.getElementById('artB');
+  if (ART.a && ART.b) { b.style.opacity = 1; a.style.opacity = (1 - w).toFixed(3); }
+  else if (ART.a) a.style.opacity = 1;
+  else if (ART.b) b.style.opacity = 1;
+}
+function useArt(img, src){ img.src = src; img.classList.add('on'); img.style.opacity = 1; img.alt = ''; }
+var portraitArt = matchMedia('(max-aspect-ratio: 4/5)').matches;
+Promise.all(['a', 'b', 'a-portrait', 'b-portrait'].map(probe)).then(function(r){
+  ART.a = (portraitArt && r[2]) || r[0]; ART.b = (portraitArt && r[3]) || r[1];
+  if (ART.a) useArt(document.getElementById('artA'), ART.a);
+  if (ART.b) useArt(document.getElementById('artB'), ART.b);
+  apply();
+});
+document.querySelectorAll('img[data-slot]').forEach(function(img){
+  probe(img.getAttribute('data-slot')).then(function(src){ if (src) useArt(img, src); });
+});
+
+/* ---------- crops: the same real browser, at its desktop width, scaled and moved to the part that matters ---------- */
+function placeCrops(){
+  document.querySelectorAll('.crop').forEach(function(c){
+    var r = c.getAttribute('data-r').split(',').map(Number), s = c.clientWidth / r[2];
+    c.style.height = fx(r[3] * s) + 'px';
+    c.querySelector('iframe').style.transform = 'translate(' + fx(-r[0] * s) + 'px,' + fx(-r[1] * s) + 'px) scale(' + s.toFixed(4) + ')';
+  });
+}
+/* the painted sections that are drawn in pixels follow their own size */
+var sized = [[document.getElementById('real-thing'), drawS2], [document.querySelector('.features'), drawFeat], [document.querySelector('.faq-s'), drawFaq]];
+var last = new Map(), pend = 0;
+function redraw(){
+  pend = 0;
+  sized.forEach(function(s){
+    var b = s[0].getBoundingClientRect(), k = Math.round(b.width) + 'x' + Math.round(b.height);
+    if (last.get(s[0]) !== k){ last.set(s[0], k); s[1](); }
+  });
+}
+function schedule(){ if (!pend) pend = requestAnimationFrame(redraw); }
+function placeSheets(){ placeCrops(); schedule(); }
+window.__placeSheet = placeSheets;
+if ('ResizeObserver' in window){ var ro = new ResizeObserver(schedule); sized.forEach(function(s){ ro.observe(s[0]); }); }
+addEventListener('resize', function(){ build(); placeCrops(); schedule(); });
+
+/* ---------- section 2: if nobody touches the window for a second, it nudges once ---------- */
+var nudgeOff = false;
+(function(){
+  var sheet = document.querySelector('.s2 .sheet'), inv = document.getElementById('invite'), touched = false, done = false, timer = 0;
+  function touch(){ touched = true; clearTimeout(timer); }
+  ['pointerenter', 'pointerdown', 'focusin'].forEach(function(ev){ sheet.addEventListener(ev, touch); });
+  addEventListener('blur', function(){ if (document.activeElement && document.activeElement.id === 'real') touch(); });
+  new IntersectionObserver(function(es){
+    if (!es[0].isIntersecting) { clearTimeout(timer); return; }
+    if (done || touched || nudgeOff) return;
+    timer = setTimeout(function(){
+      if (touched || done || nudgeOff) return;
+      done = true; inv.classList.add('lit');
+      if (!reduce) sheet.classList.add('nudge');
+    }, 1100);
+  }, {threshold:.4}).observe(sheet);
+  sheet.addEventListener('animationend', function(e){ if (e.animationName === 'nudge') sheet.classList.remove('nudge'); });
+})();
+
+/* ---------- the delight: wipe the misted pane, it mists again on its own ---------- */
+var wipe = drawDoor(), btn = document.getElementById('delight'), cap = document.getElementById('door-cap'), mistTimer = 0;
+function setWiped(on){
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  btn.textContent = on ? 'Let it mist' : 'Wipe the pane';
+  wipe.style.transition = on ? '' : 'stroke-dashoffset 6s ease-in';
+  wipe.setAttribute('stroke-dashoffset', on ? 0 : 1);
+  wipe.style.strokeDashoffset = on ? '0' : '1';
+  cap.textContent = on ? 'Fig. 7 — 18:10, week ten. A wiped pane: the garden outside, in flower.' : 'Fig. 7 — 18:10, week ten. The garden door, misted from the inside.';
+  clearTimeout(mistTimer);
+  if (on) mistTimer = setTimeout(function(){ setWiped(false); }, 9000);
+}
+btn.addEventListener('click', function(){ setWiped(btn.getAttribute('aria-pressed') !== 'true'); });
+
+/* ---------- draw once ---------- */
+drawScenes(); drawVign(); build();
+if (!reduce && !document.documentElement.classList.contains('settled')){
+  /* the one arrival: the sun comes up from seven to half past */
+  cur = 7; apply(); setTimeout(function(){ setTarget(7.5); }, 350);
+} else setTarget(7.5, true);
+placeCrops(); schedule();
+
+/* test-only hooks, for deterministic captures */
+window.__hero = {
+  set: function(v){ slider.value = v; setTarget(v, true); },
+  settle: function(){ nudgeOff = true; document.documentElement.classList.add('settled'); hero.classList.remove('arrive'); cur = target; apply(); placeSheets(); },
+  wipe: function(on){ setWiped(!!on); }
+};
+
+})();
+</script>
+</body>
+</html>

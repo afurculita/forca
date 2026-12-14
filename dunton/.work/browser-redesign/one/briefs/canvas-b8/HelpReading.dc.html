@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reading view</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/38a230dca76787804ca1b5f3dd2797b0">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Serif:wght@400&amp;family=IBM+Plex+Mono:wght@400&amp;display=swap">
+<style>body{margin:0}
+.hp-pg{position:absolute;left:0;right:0;top:95px;bottom:0;background:var(--pop);padding:34px 220px 0 64px;overflow:hidden}
+.hp-pg i{display:block;height:9px;border-radius:5px;background:var(--line);margin-bottom:12px}
+.hp-kick{font-size:12px;color:var(--subtle);margin-bottom:6px}
+.hp-pg h1{font-family:'IBM Plex Serif',serif;font-weight:400;font-size:30px;line-height:1.2;margin-bottom:16px;max-width:640px}
+.hp-ad{height:72px;border-radius:8px;background:var(--well);display:grid;place-items:center;color:var(--subtle);font-size:12px;margin-bottom:16px;max-width:720px}
+.hp-p{font-size:14px;line-height:1.6;margin:6px 0 14px;max-width:700px}
+.hp-link{color:#1F5FBF;text-decoration:underline}
+.hp-link.hot{background:#1F5FBF1A;border-radius:4px;outline:2px solid #1F5FBF55}
+.hp-addr{flex:1;min-width:240px;display:flex;align-items:center;gap:8px;height:34px;padding:0 4px 0 4px;border-radius:9px;background:var(--raised);border:1px solid var(--line);font-size:13px}
+.hp-addr .grow{flex:1;color:var(--muted)}
+.hp-pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--primary);background:var(--chrome-ground);color:var(--chrome-ink);font-size:12.5px;font-weight:500}
+.hp-pill.icon{padding:0 7px;border-color:transparent;background:none;color:var(--muted)}
+.hp-pill.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.hp-call{position:absolute;z-index:6;width:330px;background:var(--pop);border:1px solid var(--line2);border-radius:12px;padding:14px 16px;box-shadow:0 14px 40px #33291F24}
+.hp-call:before{content:'';position:absolute;top:-7px;right:44px;width:12px;height:12px;background:var(--pop);border-left:1px solid var(--line2);border-top:1px solid var(--line2);transform:rotate(45deg)}
+.hp-call b{display:block;font-size:14px;margin-bottom:2px}
+.hp-call p{font-size:13px;color:var(--muted)}
+.hp-acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.hp-acts .btn{height:32px;padding:0 12px;font-size:13px}
+.hp-small{font-size:11.5px;color:var(--subtle);margin-top:10px}
+.hp-read{position:absolute;left:0;right:0;top:95px;bottom:0;background:#FBF6EC;overflow:hidden}
+.hp-rbar{display:flex;align-items:center;gap:12px;padding:8px 20px;background:var(--raised);border-bottom:1px solid var(--line);font-size:13px}
+.hp-rbar b{font-weight:600}
+.hp-rbar .grow{flex:1}
+.hp-rbar label{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.hp-rbar .btn{height:28px;padding:0 10px;font-size:12.5px;white-space:nowrap}
+.hp-rbar label{white-space:nowrap}
+.hp-col{max-width:640px;margin:34px auto 0;font-family:'IBM Plex Serif',serif}
+.hp-col h1{font-weight:400;font-size:32px;line-height:1.2;margin-bottom:8px}
+.hp-col .by{font-family:'IBM Plex Sans',sans-serif;font-size:12.5px;color:var(--subtle);margin-bottom:20px}
+.hp-col p{font-size:17px;line-height:1.7;margin-bottom:14px}
+.hp-toast{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:7;background:var(--fg);color:var(--bg);border-radius:10px;padding:10px 14px;font-size:13px;display:flex;gap:14px;align-items:center;white-space:nowrap}
+.hp-toast button{border:none;background:none;color:#FFD7EA;font-weight:600;padding:0}
+.hp-gl{position:absolute;z-index:5;top:120px;right:28px;bottom:24px;width:62%;background:var(--pop);border:1px solid var(--line2);border-radius:14px;box-shadow:-10px 18px 50px #33291F38;display:flex;flex-direction:column;overflow:hidden}
+.hp-gh{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);background:var(--raised);font-size:13px}
+.hp-gh .grow{flex:1;color:var(--muted)}
+.hp-gh .btn{height:28px;padding:0 10px;font-size:12.5px}
+.hp-first{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--status-ground);color:var(--status-ink);font-size:13px;border-bottom:1px solid #5A36C926}
+.hp-first span{flex:1}
+.hp-first .btn{height:28px;padding:0 10px;font-size:12.5px}
+.hp-gb{padding:26px 34px;flex:1}
+.hp-gb h2{font-family:'IBM Plex Serif',serif;font-weight:400;font-size:24px;margin-bottom:14px}
+.hp-gb i{display:block;height:9px;border-radius:5px;background:var(--line);margin-bottom:12px}
+.hp-dim{position:absolute;left:0;right:0;top:95px;bottom:0;background:#33291F14;z-index:4}
+.hp-menu{position:absolute;z-index:6;background:var(--pop);border:1px solid var(--line2);border-radius:12px;box-shadow:0 14px 40px #33291F24;overflow:hidden}
+.hp-q{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border-radius:9px;background:var(--pop);border:1px solid var(--primary);box-shadow:0 0 0 3px var(--wash);flex:1;min-width:240px;font-size:13.5px}
+.hp-q .caret{width:1.5px;height:17px;background:var(--fg)}
+.hp-sr{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:9px}
+.hp-sr.focus{background:var(--wash)}
+.hp-sr .ico{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--raised);color:var(--primary);flex:none}
+.hp-sr .t{flex:1;min-width:0}
+.hp-sr .t b{display:block;font-weight:500}
+.hp-sr .t small{font-size:12.5px;color:var(--muted)}
+.hp-sr kbd{font:inherit;font-size:12px;color:var(--subtle)}
+.hp-sec{font-size:11.5px;font-weight:600;color:var(--subtle);text-transform:uppercase;letter-spacing:.04em;padding:10px 14px 4px}
+.hp-new{display:flex;align-items:center;gap:10px;margin:6px 8px 8px;padding:9px 12px;border-radius:9px;background:var(--status-ground);color:var(--status-ink);font-size:12.5px}
+.hp-new span{flex:1}
+.hp-new button{border:none;background:none;color:var(--status-ink);font-weight:600;padding:0}
+.hp-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line)}
+.hp-row .t{flex:1;min-width:0}
+.hp-row .t b{display:block;font-weight:500;font-size:13.5px}
+.hp-row .t small{font-size:12.5px;color:var(--muted)}
+.hp-sw{width:38px;height:22px;border-radius:999px;border:none;background:var(--line2);position:relative;padding:0;flex:none}
+.hp-sw:after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.hp-sw[aria-checked=true]{background:var(--primary)}
+.hp-sw[aria-checked=true]:after{left:19px}
+@media (prefers-reduced-motion: reduce){.hp-sw:after{transition:none}}
+.hp-link2{color:var(--primary);font-size:12.5px;font-weight:500;text-decoration:none}
+.lean{position:absolute;z-index:5;top:94px;left:120px;width:380px;background:var(--pop);border:1px solid var(--line2);border-radius:14px;padding:18px;box-shadow:0 14px 40px #33291F24}
+.lean h2{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:650;line-height:1.2}
+.lean .hero{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;margin-top:14px;border-radius:12px;border:1px solid #B2337426;background:var(--chrome-ground);padding:12px 14px}
+.lean .hero svg{color:var(--primary);flex:none;margin-top:2px}
+.lean .hero b{display:block;font-size:14px}
+.lean .hero small{display:block;font-size:12.5px;color:var(--chrome-ink)}
+.lean .hold{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-top:8px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px 14px}
+.lean .hold svg{color:var(--primary);flex:none}
+.lean .hold span{flex:1}
+.lean .hold b{font-weight:500}
+.lean .hold small{color:var(--muted);font-size:12.5px;margin-left:6px}
+.lean .add{width:100%;height:36px;margin-top:10px;border-radius:10px;border:1px dashed var(--line2);background:none;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px;font-weight:500}
+.lean .r2{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.lean .r2 span{flex:1}</style>
+</helmet>
+<div class="dn">
+<div class="win" style="position: relative">
+<div class="strip">
+<div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="tab on"><span class="fav"></span><span>Fresnel lens — how lighthouses reach the horizon</span></div>
+</div>
+<div class="bar">
+<button class="ib" aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3 5 8l5 5"></path></svg></button>
+<button class="ib" aria-label="Forward"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 3 5 5-5 5"></path></svg></button>
+<button class="ib" aria-label="Reload"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 3v2.5h-2.5"></path></svg></button>
+<button class="space" aria-label="Space: Lighthouse lenses, Profile Personal"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z"></path></svg><b>Lighthouse lenses</b><span class="sep">·</span><span>Personal</span></button>
+<div class="hp-addr"><button class="site" aria-label="Site settings"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1"></rect><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"></path></svg></button><span class="grow"><span class="host">lighthouse-heritage.org/fresnel-lens</span></span>
+<sc-if value="{{pillShown}}" hint-placeholder-val="{{ true }}"><button class="{{pillCls}}" aria-pressed="{{readingStr}}" aria-label="Reading view" onClick="{{toggleRead}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5c2-.7 4-.7 6 .8 2-1.5 4-1.5 6-.8v9c-2-.7-4-.7-6 .8-2-1.5-4-1.5-6-.8zM8 4.3v9.5"></path></svg><sc-if value="{{pillText}}" hint-placeholder-val="{{ true }}"><span>Reading view</span></sc-if></button></sc-if></div>
+</div>
+<sc-if value="{{notReading}}" hint-placeholder-val="{{ true }}"><div class="hp-pg" aria-hidden="true">
+<p class="hp-kick">Lighthouse Heritage · Long read</p>
+<h1>How the Fresnel lens let a lighthouse reach the horizon</h1>
+<div class="hp-ad">Advertisement</div>
+<i style="width: 94%"></i><i style="width: 88%"></i><i style="width: 91%"></i><i style="width: 60%"></i>
+<p class="hp-p">In 1822 Augustin Fresnel showed that a lens cut into rings could bend light as well as a solid glass one, at a fraction of the weight. See <span class="hp-link">the 1822 memoir</span>.</p>
+<i style="width: 90%"></i><i style="width: 84%"></i><i style="width: 70%"></i>
+</div></sc-if>
+<sc-if value="{{offer}}" hint-placeholder-val="{{ true }}"><div class="hp-call" style="top: 92px; right: 40px" role="dialog" aria-label="Reading view">
+<b>This is a long article</b><p>Reading view shows just the text and pictures, without ads and menus.</p>
+<div class="hp-acts"><button class="btn primary" onClick="{{toggleRead}}">Read it this way</button><button class="btn" onClick="{{notHere}}">Not on this site</button></div>
+<p class="hp-small">You see this note once. After that, Reading view is just the book button.</p></div></sc-if>
+<sc-if value="{{reading}}" hint-placeholder-val="{{ false }}"><div class="hp-read">
+<div class="hp-rbar"><b>Reading view</b><span class="grow"></span>
+<label><button class="hp-sw" role="switch" aria-checked="{{alwaysOn}}" aria-label="Always open this site’s articles in Reading view" onClick="{{toggleAlways}}"></button> Always use it on this site</label>
+<button class="btn" onClick="{{notHere}}">Not on this site</button><button class="btn" onClick="{{toggleRead}}">Back to the page · Esc</button></div>
+<div class="hp-col"><h1>How the Fresnel lens let a lighthouse reach the horizon</h1><p class="by">Lighthouse Heritage · 12 min read</p>
+<p>In 1822 Augustin Fresnel showed that a lens cut into rings could bend light as well as a solid glass one, at a fraction of the weight.</p>
+<p>Within a generation the rings had spread along every coast. A light that once reached a few miles now reached the horizon.</p>
+<p>The first big lens went to Cordouan, at the mouth of the Gironde.</p></div></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="hp-toast" role="status">Reading view won’t be offered on lighthouse-heritage.org.<button onClick="{{undo}}">Undo</button><span style="opacity: .75">To change it later: the lock, left of the address</span></div></sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"startReading":{"editor":"boolean","default":true},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { reading: !!props.startReading, seen: !!props.startReading, off: false, always: false }; }
+  renderVals() {
+    const s = this.state;
+    return {
+      reading: s.reading, notReading: !s.reading, readingStr: s.reading ? 'true' : 'false',
+      offer: !s.seen && !s.off, toast: s.off, pillShown: !s.off, pillText: !s.seen && !s.off,
+      pillCls: s.off ? 'hp-pill icon' : s.reading ? 'hp-pill on' : s.seen ? 'hp-pill icon' : 'hp-pill',
+      toggleRead: () => this.setState({ reading: !s.reading, seen: true }),
+      notHere: () => this.setState({ off: true, reading: false, seen: true }),
+      undo: () => this.setState({ off: false }),
+      alwaysOn: s.always ? 'true' : 'false', toggleAlways: () => this.setState({ always: !s.always })
+    };
+  }
+}
+</script>
+</body>
+</html>

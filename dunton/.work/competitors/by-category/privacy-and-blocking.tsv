@@ -1,0 +1,108 @@
+competitor	name	status	summary
+arc	Ad blocker (uBlock Origin)	ga	Optional built-in ad blocking.
+ardia	Built-in uBlock Origin	ga	Full uBlock Origin built in with cookie banners and regional lists.
+ardia	Google pings compiled out	ga	De-Googled Chromium; crash reports opt-in and redacted.
+ardia	Incognito window	ga	Cmd+Shift+N private window.
+ardia	Insecure-site warning and cert info	ga	Warnings and connection info.
+ardia	Passwords and autofill	ga	Chrome password manager with save prompt, cards, addresses, strong password suggestion.
+ardia	Touch ID passkeys	beta	WebAuthn passkeys with Touch ID; iCloud Keychain passkeys await Apple entitlement.
+ardia	Permissions (camera, mic, location, notifications, Bluetooth)	ga	Standard site permission prompts.
+aside	Password manager (Aside Vault)	ga	Agents sign in via autofill without seeing credentials; Secure Enclave backed.
+aside	Password autofill configuration	ga	Configure autofill behaviour.
+aside	Credential-use audit log	ga	Log of when credentials were used.
+aside	Local-first data storage	ga	Tasks, memory, data stored locally; not shared with LLM providers beyond context.
+aside	Sandboxed filesystem and network for agent	ga	Agent file/network access is sandboxed.
+aside	Updatable agent safety lists	ga	Component-updated lists for risky actors, amounts, captchas.
+aside	Ad blocker	ga	Per-profile built-in ad blocker.
+aside	Privacy and local data controls	ga	Settings to manage local data and privacy.
+aside	Post-quantum encryption of data	ga	Data protected with password and post-quantum encryption (vendor claim).
+brave	Shields (ads, trackers, fingerprinting, cookies)	ga	Blocks ads, trackers, fingerprinting and cross-site cookies with per-site adjustable levels.
+brave	Aggressive/Standard/Allow shield levels per site	ga	Choose how strict blocking is for each site.
+brave	Fingerprint randomization (farbling)	ga	Makes the browser look different to each site to resist fingerprinting.
+brave	Cookie consent notice blocking	ga	Hides or blocks cookie consent banners.
+brave	Custom filter lists and rules	ga	Add own adblock filter list URLs or custom rules; list descriptions shown.
+brave	Block Elements (element picker)	ga	Manually pick and block page elements, with configurable shortcut.
+brave	Adblock Only Mode	ga	Shields mode that only does ad blocking with a supplemental list.
+brave	HTTPS upgrade / HTTPS-only	ga	Upgrades connections to HTTPS and warns on insecure pages.
+brave	Strip image metadata on download/upload	ga	Removes EXIF-style metadata from images when downloading or uploading.
+brave	Private window with Tor	ga	Private windows routed through Tor to hide IP address.
+brave	Private windows inherit less-permissive permissions	ga	Private windows start with stricter site permission defaults.
+brave	Brave VPN and Firewall	plan-gated	System-wide VPN and firewall on desktop and mobile; Smart Proxy; Windows tray icon.
+brave	Email Aliases	ga	Masked email addresses forwarding to your inbox.
+brave	Local history retention setting	ga	Choose how long local browsing history is kept.
+brave	Disable Windows Recall for Brave windows	ga	Opt out of Windows Recall capturing Brave windows.
+browseros	Native credentials MCP API (neo)	ga	Credentials exposed to agents through a native MCP API without sending passwords to the model (as described in release).
+browseros	Local-only data and server	ga	Sessions, screenshots, history stay local; neo server listens on 127.0.0.1; no account or telemetry in neo.
+browseros	Ad blocking	ga	Built-in ad blocking, plus Manifest V2 extension support such as uBlock Origin.
+chrome	Precise location, mic, captions permissions	ga	Toggles for Gemini data access.
+chrome	Age and admin gating	ga	18+ for Live and auto browse; admin enablement for work accounts.
+claude-for-chrome	Per-site permissions	ga	Allow once, always allow on this site, or decline; review and revoke approved sites in settings.
+claude-for-chrome	Always-ask gates (downloads, sensitive input, authorizations)	ga	Even on always-allowed sites, Claude asks before downloads, sensitive data entry and granting authorizations.
+claude-for-chrome	Hard-blocked action categories	ga	Purchases, trades, account creation, card/ID data, untrusted downloads, permanent deletions and system file changes are refused.
+claude-for-chrome	Prompt-injection and exfiltration safety review	ga	Auto mode checks each action for prompt injection and data exfiltration; instructions in emails/web content are not followed.
+claude-for-chrome	Org allowlists and blocklists	plan-gated	Admins enable/disable the extension and restrict sites for the org.
+comet	Built-in AdBlock	ga	Ad blocking.
+comet	Password manager and autofill	ga	Keychain-backed passwords and payment autofill.
+crest	Content blocking (WebKit)	ga	Built-in ad/tracker blocking on WebKit pages; Chromium needs an extension.
+crest	Per-Space site permissions	ga	Site permissions and content blocking controlled per Space.
+crest	Crest Passwords	ga	Origin- and Space-matched credentials in Keychain; optional iCloud Keychain.
+dia	Sensitive-site exclusions for AI	ga	Chat does not read sensitive sites.
+edge	Microsoft Defender SmartScreen	ga	Blocks phishing sites and malicious downloads.
+edge	Scareware blocker	ga	Guards against fake warnings and tech-support scams.
+edge	Enhanced security mode	ga	Extra safeguards on unfamiliar sites.
+edge	Edge Secure Network	ga	Free VPN limiting IP tracking on public Wi-Fi.
+edge	InPrivate	ga	Clears history, cookies and form data at close.
+edge	Tracking prevention	ga	Basic/Balanced/Strict tracker blocking.
+firefox	Total Cookie Protection	ga	Isolates cookies per site by default.
+firefox	Automatic tracker blocking	ga	Blocks trackers; blocked-tracker count in address bar.
+firefox	Fingerprint blocking and Private Browsing	ga	Fingerprinting protection, private mode.
+firefox	Per-tab tracker blocking toggle in Private Browsing	ga	Temporarily disable blocking on a broken site.
+firefox	Free built-in VPN	ga	Built-in VPN.
+firefox	Local Network Access protections	ga	Sites must ask before reaching local-network devices.
+firefox	Cookie-clear exemptions	ga	Per-site exemption from clearing cookies on shutdown.
+firefox	Safe Browsing notification blocking	ga	Auto-block notifications from flagged sites.
+firefox	Password manager	ga	Free password manager; passwords in sidebar by default.
+genspark	Built-in ad blocking	ga	Suppresses banners, pop-ups and tracking scripts.
+helium	Ad and tracker blocking (uBlock Origin fork)	ga	Built-in Helium-specific uBlock Origin fork blocks ads, trackers, cookie banners and third-party cookies by default.
+helium	uBlock Origin updates bundled	ga	Bundled uBO is updated per release (1.71.0, 1.73.0, 1.75.0).
+helium	CNAME uncloaking	ga	Blocking also covers CNAME-cloaked trackers.
+helium	Fingerprinting noise	ga	Adds noise to some web APIs to interfere with fingerprinting.
+helium	Fingerprinting protection settings	ga	Settings page for fingerprinting protection.
+helium	No telemetry or background requests	ga	No data collection, browser ads or background requests without consent.
+helium	HTTPS enforcement	ga	Enforces HTTPS and supports passkeys.
+helium	DNS-over-HTTPS default	ga	DoH re-enabled by default with updated providers.
+helium	Global Privacy Control toggle	ga	Settings toggle for GPC and a network settings UI.
+helium	TLS ClientHello splitting flag	beta	Experimental flag to split the TLS ClientHello.
+helium	QUIC v2 flag	ga	Flag to force QUIC v2 for HTTP/3.
+helium	Ignore system proxy flag	ga	Flag to ignore the system proxy.
+helium	Proxy server flags	ga	--proxy-server and --proxy-bypass-list flags.
+helium	Anonymized Chrome Web Store requests	ga	Extension-store requests are anonymised through Helium's proxy service.
+helium	Crash reporting (opt-in)	ga	Crash reports with a dialog and a preference.
+helium	Google resources removed	ga	Google promo resources and Gemini branding removed from DevTools.
+helium	Unused AI resources removed	ga	Unused AI and experimental resources stripped.
+helium	Lockdown Mode support	ga	ImageIO XPC service allowed for macOS Lockdown Mode.
+openwork	Secure secret fields in chat	ga	Agents can ask for a key in a secure field that is not stored in chat history.
+opera	Ad Blocker	ga	Built-in ad blocker.
+opera	Free VPN	ga	No-account browser VPN.
+opera	VPN Pro	plan-gated	Paid VPN tier.
+safari	IDN lookalike display	ga	Address bar shows internationalised lookalike domains correctly.
+safari	Fingerprinting-script blocking	ga	Known fingerprinting scripts blocked from device-detail APIs and long-lived storage.
+safari	WebAuthn Signal API	ga	Sites update passkey providers about account changes.
+safari	iCloud Keychain and Passkeys	ga	Passwords, passkeys and cards sync via iCloud Keychain.
+safari	Intelligent Tracking Prevention	ga	On-device tracking prevention hides IP from trackers.
+safari	Privacy Report	ga	Per-site tracker snapshot and weekly summary.
+safari	Private Browsing locking	ga	Private windows lock when idle and strip tracking params.
+safari	Cross-site tracking prevention	ga	Block third-party cookies and cross-site tracking.
+safari	Pop-up blocking and cookies settings	ga	Manage cookies, block pop-ups, clear history.
+safari	HTTPS upgrade and phishing warnings	ga	Automatic HTTP-to-HTTPS upgrade; fraud warnings; per-tab process isolation.
+vivaldi	Ad Blocker	ga	Built-in ad blocker with stats and strict/document blocking.
+vivaldi	Tracker Blocker	ga	Blocks cross-site trackers.
+vivaldi	Hide cookie warnings	ga	Hides cookie banners.
+vivaldi	Private Window	ga	Private browsing window.
+vivaldi	Proton VPN for Vivaldi	ga	One-click VPN activation.
+vivaldi	Privacy dashboard on Start Page	ga	Start Page shows blocked trackers/ads statistics.
+zen	Enhanced Tracking Protection	ga	Firefox ETP with stronger fingerprinting protection in Standard mode.
+zen	Stateless bounce tracking protection	ga	Bounce Tracking Protection enabled in ETP Strict.
+zen	Notification blocking for flagged sites	ga	Auto-blocks notifications from Safe Browsing-flagged sites.
+zen	uBlock Origin onboarding offer	ga	Onboarding asks about enabling ad blocking.
+zen	Cookie-clear exemptions	ga	Per-site exemption from clearing cookies on shutdown.

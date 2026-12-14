@@ -1,0 +1,52 @@
+competitor	name	status	summary
+arc	Chrome extensions	ga	Supports Chrome extensions.
+ardia	Chrome Web Store extensions	ga	MV3 extensions with 'Add to Ardia', chrome.tabs, side panel, per-profile.
+ardia	DevTools	ga	Docked DevTools with device mode; Task Manager.
+aside	Site skills (Slack, Gmail, Notion, Google apps...)	ga	Built-in per-site skills usable from repl.
+aside	Skill install into coding agents	ga	Installs aside-browser skill into Codex, Claude Code, Cursor, OpenCode.
+aside	CLI exec	ga	Run a browser agent session from terminal.
+aside	CLI REPL (Playwright-style)	ga	Script real tabs with Playwright-style JS, 120s timeout.
+aside	CLI multi-account and login	ga	Sign CLI in/out; list and switch accounts.
+aside	CLI session visibility setting	ga	Choose whether CLI runs appear in browser chat list.
+aside	Chrome extension companion	announced	Chrome Web Store listing exists; relation to app unclear.
+brave	Brave Search API and MCP server	ga	Developer search API and MCP server.
+brave	Chrome Web Store extensions incl. Brave-hosted MV2	ga	Install Chrome extensions; selected MV2 extensions hosted by Brave.
+brave	Webcompat reporter	ga	Report broken sites with issue category.
+brave	Admin policies for Talk, News, etc.	ga	Enterprise policies to disable Brave features.
+browseros	Hosted mode and /v1 API for sessions (neo)	beta	Hosted API to read agent sessions and remotely drive neo, with live screencast.
+browseros	Manifest V2 extensions	ga	Chrome extensions including MV2 ones keep working.
+chrome	WebMCP	announced	Standard for structured site-agent interaction (announced).
+chrome	Standard Chrome features (tab groups, profiles, extensions, sync, Safe Browsing, PiP, Reading mode, Widevine)	ga	Core Chrome features are not individually sourced here; this row is an unverified placeholder for a baseline sweep.
+claude-for-chrome	Console, network and DOM debugging	ga	Claude reads console output, errors, network requests and DOM state to debug.
+comet	Chrome extension support	ga	Most Chrome extensions work.
+crest	Two engines: Chromium and WebKit	ga	Chromium (ungoogled base) by default; open any page or site in WebKit.
+crest	Per-site engine rules	ga	Choose engine for new pages, one page or a site; auto-switch to WebKit for protected video.
+crest	Chrome Web Store extensions	ga	Install extensions per Space with popups, side panels, shortcuts and native companions.
+crest	Extension tab groups as folders	ga	Extension-created tab groups appear as folders.
+crest	Developer toolbar and viewports	ga	Phone/desktop/custom viewport previews; Chromium DevTools or Web Inspector (Shift-Cmd-I).
+dia	Chrome extensions support	ga	Runs Chrome extensions; unpinned state syncs.
+edge	Chrome extensions	ga	Install from Edge Add-ons and Chrome Web Store.
+edge	Enterprise policies and management service	ga	Policies and update alerts.
+fellou	Custom agents with Eko 2.0	ga	Build agents in natural language and JavaScript with open-source Eko.
+fellou	No third-party extension ecosystem	ga	Reviews say third-party extensions are not supported.
+firefox	WebGPU on macOS	ga	WebGPU on Apple Silicon.
+firefox	DevTools updates	ga	JSON Lines viewer, rules reduced-motion emulation, local mode mapping.
+firefox	Firefox Labs	ga	Experimental features via about:labs.
+firefox	Extensions	ga	Add-on ecosystem; local files permission.
+helium	Chromium extensions	ga	Supports Chromium extensions with import from other Chromium browsers.
+helium	Extension proxy service	ga	Helium's service proxies extension-store traffic.
+helium	Web app installation	ga	Install sites as web apps.
+opera-neon	Neon MCP Connector	ga	Lets Claude, ChatGPT, n8n etc. drive live Neon session; free for agents on Free plan with Opera account.
+opera-neon	opera-browser-cli	ga	Open-source 38-command CLI wrapping opera-devtools; includes Do, Make, Research.
+safari	Describe an Extension	ga	Describe a page change in words to build a custom extension.
+safari	Web Inspector improvements	ga	Colour contrast checks, redirect hops in Network, grid-lanes badges, richer Timeline.
+safari	Extension improvements	ga	Better error reporting, gesture forwarding, move tabs into new windows.
+safari	Web platform features in Safari 27	ga	80 new web-platform features and 844 resolved issues in 27.0.
+safari	Extension command shortcuts	ga	Extension commands in menu bar with rebindable shortcuts.
+safari	Safari Extensions	ga	App Store extensions on Mac, iPhone and iPad.
+vivaldi	Extensions support (Chrome extensions)	ga	Use Chrome Web Store extensions.
+zen	Zen Mods	ga	Install community mods that restyle or extend the browser UI.
+zen	Boosts	ga	Per-site customisation: colours, fonts, styles, zap elements, auto dark mode.
+zen	Boosts focus feature	ga	Boosts gain a focus feature.
+zen	CSS live editing	ga	Edit browser CSS live for customisation.
+zen	Firefox extension support	ga	Run Firefox add-ons and import from other browsers.

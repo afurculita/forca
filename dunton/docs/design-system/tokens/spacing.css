@@ -1,0 +1,15 @@
+/* Dunton spacing & density. 4px base. Density axis: [data-density="compact"] on any ancestor. Defaults = comfortable. */
+:root{
+--sp-05:2px;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px;--sp-10:40px;--sp-12:48px;
+/* density-driven */
+--control-h:32px;         /* buttons, inputs, segmented */
+--control-h-sm:28px;      /* a11y floor: never below 28px */
+--row-pad-y:10px;         /* source rows, list rows */
+--row-gap:8px;
+--panel-pad:16px;         /* HUD panel padding */
+--zone-gap:14px;          /* between fixed zones */
+--hud-sidebar-w:360px;--hud-float-w:380px;--hud-float-h:480px;--hud-drawer-h:40vh;
+}
+[data-density="compact"]{
+--control-h:28px;--control-h-sm:28px;--row-pad-y:6px;--row-gap:5px;--panel-pad:12px;--zone-gap:10px;
+}

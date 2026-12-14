@@ -1,0 +1,7 @@
+[  0.0s] live-input start dry=1 out=/Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/logs/live-dry-20261112-111348
+[  0.0s] original input source: com.apple.keylayout.ABC; VoiceOver already on: 0
+[  0.0s] signal: stopping
+[  0.0s] cleanup: start
+[  1.0s] cleanup: input source now com.apple.keylayout.ABC (original com.apple.keylayout.ABC)
+[  1.0s] cleanup: VoiceOver state back to start (was_on=0, now=off)
+[  1.0s] cleanup: done; total 1 s; evidence in /Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/logs/live-dry-20261112-111348

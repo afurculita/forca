@@ -1,0 +1,4020 @@
+{
+ "features": [
+  {
+   "id": "ai-page-chat",
+   "name": "Chat about the current page",
+   "category": "ai-chat",
+   "summary": "Ask questions about, summarize or explain the page you are on.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "AI chat and agent (deferred)"
+    },
+    {
+     "competitor": "brave",
+     "name": "Leo page chat (summarize/translate/analyze)"
+    },
+    {
+     "competitor": "browseros",
+     "name": "Chat mode (ask about page)"
+    },
+    {
+     "competitor": "chrome",
+     "name": "Current-tab context"
+    },
+    {
+     "competitor": "comet",
+     "name": "Sidebar assistant"
+    },
+    {
+     "competitor": "comet",
+     "name": "Ask button"
+    },
+    {
+     "competitor": "dia",
+     "name": "AI chat in URL bar / sidebar"
+    },
+    {
+     "competitor": "edge",
+     "name": "Copilot in Edge (chat, redesigned new tab page)"
+    },
+    {
+     "competitor": "edge",
+     "name": "Page summarization"
+    },
+    {
+     "competitor": "opera-neon",
+     "name": "Neon Chat"
+    },
+    {
+     "competitor": "opera",
+     "name": "Opera AI (Ask AI)"
+    },
+    {
+     "competitor": "opera",
+     "name": "Opera AI Tab Island awareness and YouTube Q&A"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0024-central-project-threads.md (+ docs/features/README.md #4)",
+    "note": "Page Threads over an explicitly chosen page are planned (ADR-0024 and its provisional page-Threads note)."
+   },
+   "menuPattern": "ask .*(page|tab)|chat with (this )?(page|tab)"
+  },
+  {
+   "id": "ai-side-panel-assistant",
+   "name": "Persistent side-panel assistant across tabs",
+   "category": "ai-chat",
+   "summary": "A docked assistant that keeps its conversation and page context while you switch tabs.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Side panel chat with page context"
+    },
+    {
+     "competitor": "chrome",
+     "name": "Gemini side panel"
+    },
+    {
+     "competitor": "claude-for-chrome",
+     "name": "Cowork side panel (saved, synced sessions)"
+    },
+    {
+     "competitor": "claude-for-chrome",
+     "name": "Classic side panel"
+    },
+    {
+     "competitor": "firefox",
+     "name": "AI chatbot sidebar"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/README.md #5",
+    "note": "The Extension HUD and side panel centre the active Project Thread."
+   },
+   "menuPattern": "assistant|gemini|copilot|\\bleo\\b"
+  },
+  {
+   "id": "ai-multi-tab-chat",
+   "name": "Chat across several open tabs",
+   "category": "ai-chat",
+   "summary": "Compare or summarize more than one tab in a single conversation.",
+   "members": [
+    {
+     "competitor": "chrome",
+     "name": "Multi-tab context (up to 10)"
+    },
+    {
+     "competitor": "comet",
+     "name": "Multi-tab context / cross-tab synthesis"
+    },
+    {
+     "competitor": "dia",
+     "name": "Chat with tabs"
+    },
+    {
+     "competitor": "edge",
+     "name": "Multi-tab reasoning (compare across tabs)"
+    },
+    {
+     "competitor": "fellou",
+     "name": "Page-context chat and multi-page comparison"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0024-central-project-threads.md",
+    "note": "Threads take several explicitly selected resources as context."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-at-mention-context",
+   "name": "@-mention tabs, files or history to add context",
+   "category": "ai-chat",
+   "summary": "Type @ to attach tabs, bookmarks, history or pages to a prompt.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "@-mention context in task input"
+    },
+    {
+     "competitor": "brave",
+     "name": "Leo @-mentions for tabs, history, bookmarks"
+    },
+    {
+     "competitor": "dia",
+     "name": "Page attachments in chat"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0024-central-project-threads.md",
+    "note": "Explicit context selection is how Threads work; history and bookmarks need opt-in."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-default-tab-sharing",
+   "name": "Share the current tab by default",
+   "category": "ai-chat",
+   "summary": "A setting that sends the active tab to the assistant by default.",
+   "members": [
+    {
+     "competitor": "chrome",
+     "name": "Share current tab by default setting"
+    }
+   ],
+   "dunton": {
+    "status": "wont",
+    "ref": "AGENTS.md",
+    "note": "Dunton never shares a tab by default; capture and context are explicit."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-voice-conversation",
+   "name": "Spoken conversation with the assistant",
+   "category": "ai-chat",
+   "summary": "Talk to the assistant hands-free and hear answers.",
+   "members": [
+    {
+     "competitor": "chrome",
+     "name": "Gemini Live"
+    },
+    {
+     "competitor": "comet",
+     "name": "Voice mode"
+    },
+    {
+     "competitor": "comet",
+     "name": "Mobile voice assistant"
+    },
+    {
+     "competitor": "edge",
+     "name": "Copilot Voice"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No voice plan exists."
+   },
+   "menuPattern": "voice"
+  },
+  {
+   "id": "ai-voice-dictation",
+   "name": "Dictate prompts",
+   "category": "ai-chat",
+   "summary": "Speak into the prompt box instead of typing.",
+   "members": [
+    {
+     "competitor": "browseros",
+     "name": "Voice input in chat bar"
+    },
+    {
+     "competitor": "openwork",
+     "name": "Native dictation (macOS, Windows)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No dictation plan exists."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-model-picker",
+   "name": "Choose the model per chat",
+   "category": "ai-chat",
+   "summary": "Pick which model or provider answers, with recent or pinned choices.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Multi-provider model picker"
+    },
+    {
+     "competitor": "brave",
+     "name": "Leo model picker (Mixtral, Claude, Llama, DeepSeek R1, Gemma, Ocelot)"
+    },
+    {
+     "competitor": "chrome",
+     "name": "Model switcher and recent chats"
+    },
+    {
+     "competitor": "claude-for-chrome",
+     "name": "All public Claude models"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Smart Window model selection and new tab address bar"
+    },
+    {
+     "competitor": "openwork",
+     "name": "Model picker with pinned and recent models"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0017-provider-conversation-resources-and-tab-views.md",
+    "note": "Multi-provider choice is covered in principle by provider conversations."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-byo-api-key",
+   "name": "Bring your own API key or provider",
+   "category": "ai-chat",
+   "summary": "Use your own keys for many model providers.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Bring your own subscription or API key"
+    },
+    {
+     "competitor": "browseros",
+     "name": "Bring your own LLM"
+    },
+    {
+     "competitor": "openwork",
+     "name": "Any-model support (50+ providers, BYO key)"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0017-provider-conversation-resources-and-tab-views.md",
+    "note": "Multi-provider BYO key is in principle covered by F-01 and provider conversations."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-byo-subscription",
+   "name": "Sign in with a chat subscription as the model",
+   "category": "ai-chat",
+   "summary": "Use an existing ChatGPT, Claude or Copilot plan instead of paying per token.",
+   "members": [
+    {
+     "competitor": "browseros",
+     "name": "ChatGPT Pro/Plus and GitHub Copilot subscription login"
+    },
+    {
+     "competitor": "openwork",
+     "name": "Sign in with ChatGPT"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": "docs/research/2026-09-11-aside-analysis-and-dunton-implications.md",
+    "note": "Subscription-as-engine is not specified (parity map #28)."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-local-models",
+   "name": "Run chat on local models",
+   "category": "ai-chat",
+   "summary": "Use Ollama, LM Studio or an on-device model so prompts stay on the machine.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Leo Bring Your Own Model (BYOM) incl. Ollama autodiscovery"
+    },
+    {
+     "competitor": "browseros",
+     "name": "Local models (Ollama, LM Studio)"
+    },
+    {
+     "competitor": "genspark",
+     "name": "On-device model"
+    },
+    {
+     "competitor": "openwork",
+     "name": "Local models (Ollama, OpenAI-compatible servers)"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0024-central-project-threads.md",
+    "note": "Tier-0 local answers are the first Thread tier."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-managed-models-paid-tier",
+   "name": "Vendor-managed models and paid tier",
+   "category": "ai-chat",
+   "summary": "A paid or free-with-limits tier that supplies hosted models.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Leo Premium"
+    },
+    {
+     "competitor": "openwork",
+     "name": "OpenWork Models (managed models via AI Gateway)"
+    },
+    {
+     "competitor": "openwork",
+     "name": "Auto model with usage wall"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Dunton has no hosted-model plan; it is local-first with BYO providers."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-image-generation",
+   "name": "Generate images in chat",
+   "category": "ai-chat",
+   "summary": "Create images from a text prompt.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Image generation in chat"
+    },
+    {
+     "competitor": "edge",
+     "name": "Image Creator"
+    },
+    {
+     "competitor": "opera",
+     "name": "AI Image Generator"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": "docs/research/2026-09-11-aside-analysis-and-dunton-implications.md",
+    "note": "Rendering and generation scope of Threads is unspecified (parity map #29)."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-math-rendering",
+   "name": "Render math in answers",
+   "category": "ai-chat",
+   "summary": "Equations in answers display as typeset math.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Leo math rendering"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": "docs/research/2026-09-11-aside-analysis-and-dunton-implications.md",
+    "note": "Chat rendering scope is unspecified (parity map #29)."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-code-execution-charts",
+   "name": "Run code and draw charts in answers",
+   "category": "ai-chat",
+   "summary": "The assistant runs code and returns charts or computed results.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Leo code execution tool with charts"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No code-execution tool is planned for Threads."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-chat-history",
+   "name": "Chat history and resume",
+   "category": "ai-chat",
+   "summary": "Browse and continue past conversations.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Recent tasks and chat history"
+    },
+    {
+     "competitor": "brave",
+     "name": "Leo conversation history and search"
+    },
+    {
+     "competitor": "browseros",
+     "name": "Agent conversation history"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Smart Window resume conversation starters"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0024-central-project-threads.md",
+    "note": "Threads are durable Project records that can be resumed."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-temporary-chat",
+   "name": "Temporary chat that is not saved",
+   "category": "ai-chat",
+   "summary": "Start a chat that is deleted when closed.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Leo temporary chats"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Threads are recorded by design; an ephemeral mode is not planned."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-web-search-answers",
+   "name": "Answers with live web search and citations",
+   "category": "ai-chat",
+   "summary": "The assistant searches the web and cites sources inline.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Leo search-enhanced answers and inline results"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Smart Window web search with citations"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Sweep cites selected resources, not open web search."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-deep-research",
+   "name": "Deep research with sources and reports",
+   "category": "ai-chat",
+   "summary": "A long research task that returns a cited report.",
+   "members": [
+    {
+     "competitor": "comet",
+     "name": "Deep Research"
+    },
+    {
+     "competitor": "dia",
+     "name": "Reports across tabs and apps"
+    },
+    {
+     "competitor": "opera-neon",
+     "name": "Neon Research (deep research)"
+    },
+    {
+     "competitor": "fellou",
+     "name": "Deep Search with reports (Sparkpages)"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/README.md #6",
+    "note": "Sweep is a selected-resource Run that returns a cited draft."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-document-analysis",
+   "name": "Analyze PDFs and office documents",
+   "category": "ai-chat",
+   "summary": "Ask about PDFs, Google Docs or Sheets.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Leo documents (PDF, Google Docs/Sheets)"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0024-central-project-threads.md",
+    "note": "Project files can be selected as Thread context."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-attachments-and-screenshots",
+   "name": "Attach images and files; capture a screen region",
+   "category": "ai-chat",
+   "summary": "Drop images or files, or capture a region, into the chat.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Leo image and file attachments"
+    },
+    {
+     "competitor": "claude-for-chrome",
+     "name": "Image upload and screen-region capture"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0024-central-project-threads.md",
+    "note": "Selected attachments are valid Thread context."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-video-and-media-qa",
+   "name": "Ask about videos and played media",
+   "category": "ai-chat",
+   "summary": "Use video transcripts or played audio/video as context.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Leo video transcripts and YouTube context"
+    },
+    {
+     "competitor": "chrome",
+     "name": "Media understanding"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No media-context plan exists."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-screen-vision",
+   "name": "Assistant sees what is on screen",
+   "category": "ai-chat",
+   "summary": "Hands-free help based on the screen, with permission.",
+   "members": [
+    {
+     "competitor": "edge",
+     "name": "Copilot Vision"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No screen-vision plan exists."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-multi-model-council",
+   "name": "Several models answer together",
+   "category": "ai-chat",
+   "summary": "Multiple models deliberate or orchestrate behind one task.",
+   "members": [
+    {
+     "competitor": "comet",
+     "name": "Model Council"
+    },
+    {
+     "competitor": "fellou",
+     "name": "Multi-LLM orchestration"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No multi-model orchestration is planned."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-response-speed-tuning",
+   "name": "Fast, streaming and adaptive answers",
+   "category": "ai-chat",
+   "summary": "Answers stream at once, tools preload, and effort adapts to question difficulty.",
+   "members": [
+    {
+     "competitor": "dia",
+     "name": "Streaming first answer block immediately"
+    },
+    {
+     "competitor": "dia",
+     "name": "Adaptive deliberation by question complexity"
+    },
+    {
+     "competitor": "dia",
+     "name": "Faster Chat starts (preloaded tools)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Thread streaming and adaptive effort are not specified."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-show-reasoning",
+   "name": "Show model reasoning",
+   "category": "ai-chat",
+   "summary": "Optionally display the model reasoning in chat.",
+   "members": [
+    {
+     "competitor": "openwork",
+     "name": "Show model reasoning toggle"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified for Threads."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-study-mode",
+   "name": "Study and learn mode with quizzes",
+   "category": "ai-chat",
+   "summary": "Guided study sessions, quizzes and flashcards from page content.",
+   "members": [
+    {
+     "competitor": "edge",
+     "name": "Study and Learn mode, Copilot quizzes"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No study mode planned."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-writing-assistant",
+   "name": "Writing assistant where you type",
+   "category": "ai-chat",
+   "summary": "Draft, rewrite and change tone in any text field.",
+   "members": [
+    {
+     "competitor": "edge",
+     "name": "Writing assistant"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No writing assistant planned."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-tabs-to-podcast",
+   "name": "Turn tabs into a podcast",
+   "category": "ai-chat",
+   "summary": "Generate an audio summary from open tabs.",
+   "members": [
+    {
+     "competitor": "edge",
+     "name": "Podcasts from tabs"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No audio generation planned."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-search-and-ask-modes",
+   "name": "Search and Ask modes in the task box",
+   "category": "ai-chat",
+   "summary": "Pick whether the input box searches, asks or runs a task.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Search and Ask modes in task input"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0021-knowledge-aware-command-box-and-reviewed-changes.md",
+    "note": "The later command box routes local recall, search and chat."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-prompt-suggestions",
+   "name": "Contextual prompt suggestions",
+   "category": "ai-chat",
+   "summary": "Suggested prompts based on the site you are on.",
+   "members": [
+    {
+     "competitor": "claude-for-chrome",
+     "name": "Contextual prompt suggestions"
+    },
+    {
+     "competitor": "dia",
+     "name": "Ask on Page with tool tours"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No suggestions planned."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-dedicated-ai-window",
+   "name": "Dedicated AI window or mode",
+   "category": "ai-chat",
+   "summary": "An opt-in window type built around an assistant.",
+   "members": [
+    {
+     "competitor": "firefox",
+     "name": "Smart Window"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Dunton uses Project Threads, not a separate AI window."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-os-assistant",
+   "name": "OS-level assistant integration",
+   "category": "ai-chat",
+   "summary": "The system assistant is built into the browser.",
+   "members": [
+    {
+     "competitor": "safari",
+     "name": "Siri AI integration (OS level)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Platform-level; no Dunton plan."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-mobile-browse-for-me",
+   "name": "Mobile AI search summaries (Browse for Me)",
+   "category": "ai-chat",
+   "summary": "Mobile app that summarizes search results.",
+   "members": [
+    {
+     "competitor": "arc",
+     "name": "Arc Search mobile AI (Browse for Me)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Mobile is out of scope and the product was shut down."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "tabs-ai-grouping-cleanup",
+   "name": "AI tab grouping, tidying and commands",
+   "category": "tabs-and-windows",
+   "summary": "The assistant groups, names, closes or organizes tabs on request.",
+   "members": [
+    {
+     "competitor": "arc",
+     "name": "Arc Max AI (Tidy tabs, titles, ChatGPT shortcut, link previews)"
+    },
+    {
+     "competitor": "brave",
+     "name": "Leo tab organizer / tab focus"
+    },
+    {
+     "competitor": "opera",
+     "name": "Tab Commands (AI tab organization)"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Smart Window tab grouping"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0006-steward-and-isolated-workers.md",
+    "note": "The Steward proposes filing and cleanup for review."
+   },
+   "menuPattern": "organi[sz]e tabs|tidy tabs|tab commands|group (similar )?tabs"
+  },
+  {
+   "id": "tabs-duplicate-detection",
+   "name": "Duplicate tab detection",
+   "category": "tabs-and-windows",
+   "summary": "Detects duplicate tabs and closes them in one click.",
+   "members": [
+    {
+     "competitor": "firefox",
+     "name": "Smart Window duplicate tab detection"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No plan."
+   },
+   "menuPattern": "duplicate tabs"
+  },
+  {
+   "id": "tabs-ai-close-with-undo",
+   "name": "Assistant closes tabs with confirm and undo",
+   "category": "tabs-and-windows",
+   "summary": "The assistant can close tabs after confirmation.",
+   "members": [
+    {
+     "competitor": "firefox",
+     "name": "Smart Window closes tabs"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No plan; tab actions are not Run verbs yet."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "tabs-extension-groups-as-folders",
+   "name": "Extension tab groups appear as folders",
+   "category": "tabs-and-windows",
+   "summary": "Groups made by extensions show as folders in the sidebar.",
+   "members": [
+    {
+     "competitor": "crest",
+     "name": "Extension tab groups as folders"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Dunton for Chrome declares tabGroups but does not use it."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-browser-tasks",
+   "name": "Agent completes multi-step browser tasks",
+   "category": "ai-agent",
+   "summary": "Give a plain-language task and the agent clicks, types and navigates.",
+   "members": [
+    {
+     "competitor": "browseros",
+     "name": "Agent Mode (browser agent per tab)"
+    },
+    {
+     "competitor": "chrome",
+     "name": "Auto browse"
+    },
+    {
+     "competitor": "claude-for-chrome",
+     "name": "Chrome side panel agent"
+    },
+    {
+     "competitor": "comet",
+     "name": "Agentic tasks"
+    },
+    {
+     "competitor": "edge",
+     "name": "Browse with Copilot (formerly Copilot Actions)"
+    },
+    {
+     "competitor": "fellou",
+     "name": "Deep Action (multi-step web and desktop tasks)"
+    },
+    {
+     "competitor": "fellou",
+     "name": "Browser Use (scraping, form filling)"
+    },
+    {
+     "competitor": "genspark",
+     "name": "Super Agent in the page"
+    },
+    {
+     "competitor": "openwork",
+     "name": "Built-in browser tasks"
+    },
+    {
+     "competitor": "opera-neon",
+     "name": "Neon Do"
+    },
+    {
+     "competitor": "opera",
+     "name": "Browser Operator"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": "docs/research/2026-09-11-aside-analysis-and-dunton-implications.md",
+    "note": "No queued feature ships a general site-acting Run (parity map #1)."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-logged-in-session-access",
+   "name": "Agent acts inside your logged-in sessions",
+   "category": "ai-agent",
+   "summary": "The agent reuses your signed-in tabs and cookies.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Browser agent on logged-in sites"
+    },
+    {
+     "competitor": "browseros",
+     "name": "Use existing logins"
+    }
+   ],
+   "dunton": {
+    "status": "wont",
+    "ref": "AGENTS.md",
+    "note": "Boundary: no ambient logged-in-tab access; Runs get only granted context."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-isolated-profile",
+   "name": "Agent works in an isolated browsing profile",
+   "category": "ai-agent",
+   "summary": "The agent browses in a separate profile, away from your own data.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Brave AI browsing (agentic)"
+    },
+    {
+     "competitor": "claude-for-chrome",
+     "name": "Built-in browser in Cowork (alternative to Chrome)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No isolated agent profile is planned."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-permission-modes",
+   "name": "Permission modes (ask / auto / full access)",
+   "category": "ai-agent",
+   "summary": "Choose how often the agent must ask before acting.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Permission modes (Guard / Full access)"
+    },
+    {
+     "competitor": "claude-for-chrome",
+     "name": "Permission mode: Manually approve"
+    },
+    {
+     "competitor": "claude-for-chrome",
+     "name": "Permission mode: Automatically approve"
+    },
+    {
+     "competitor": "claude-for-chrome",
+     "name": "Permission mode: Skip all approvals"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0033-run-permission-modes.md",
+    "note": "ADR-0033: Ask by default; Full access is an explicit per-Run Grant."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-folder-scopes",
+   "name": "Task folder and action scopes",
+   "category": "ai-agent",
+   "summary": "Choose which folders and actions a task may touch.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Task mode with permissions and folders"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0033-run-permission-modes.md",
+    "note": "Run Grants scope local read and write."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-approval-gates",
+   "name": "Approval for sensitive actions",
+   "category": "ai-agent",
+   "summary": "Payments, posts and messages wait for confirmation.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Approval prompts for sensitive actions"
+    },
+    {
+     "competitor": "claude-for-chrome",
+     "name": "Always-ask gates (downloads, sensitive input, authorizations)"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/README.md #3",
+    "note": "Runtime policy and consent requires a separate approval for external writes."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-hard-blocked-actions",
+   "name": "Hard-blocked action categories",
+   "category": "ai-agent",
+   "summary": "Some actions (purchases, account creation) are never allowed.",
+   "members": [
+    {
+     "competitor": "claude-for-chrome",
+     "name": "Hard-blocked action categories"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0033-run-permission-modes.md",
+    "note": "ADR-0033 sets a fixed safety floor above Full access."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-per-site-permissions",
+   "name": "Per-site agent permissions",
+   "category": "ai-agent",
+   "summary": "Allow once, always, or deny the agent per site.",
+   "members": [
+    {
+     "competitor": "claude-for-chrome",
+     "name": "Per-site permissions"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/README.md #3",
+    "note": "Runtime policy and consent validates scope per grant."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-safety-lists-and-review",
+   "name": "Injection review and updatable safety lists",
+   "category": "ai-agent",
+   "summary": "Each action is checked for prompt injection; shipped lists flag risky actors and amounts.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Updatable agent safety lists"
+    },
+    {
+     "competitor": "claude-for-chrome",
+     "name": "Prompt-injection and exfiltration safety review"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": "docs/research/2026-09-11-aside-analysis-and-dunton-implications.md",
+    "note": "Policy exists but shipped threat lists do not (parity map #18)."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-sandbox",
+   "name": "Sandboxed filesystem and network for the agent",
+   "category": "ai-agent",
+   "summary": "Agent file and network access is confined.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Sandboxed filesystem and network for agent"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/README.md #3",
+    "note": "Runtime validates scope and egress independently."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-effort-levels",
+   "name": "Effort levels and fast mode",
+   "category": "ai-agent",
+   "summary": "Choose reasoning effort and model speed per task.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Reasoning effort levels"
+    },
+    {
+     "competitor": "aside",
+     "name": "Model speed setting (default/fast)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": "docs/research/2026-09-11-aside-analysis-and-dunton-implications.md",
+    "note": "Sweep is research only (parity map #2)."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-ultrabrowse",
+   "name": "Long-horizon proactive browsing",
+   "category": "ai-agent",
+   "summary": "A top-effort mode for long, deep browsing jobs.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Ultrabrowse"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": "docs/research/2026-09-11-aside-analysis-and-dunton-implications.md",
+    "note": "No act-on-site long-horizon mode (parity map #2)."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-live-status",
+   "name": "Live task status and progress view",
+   "category": "ai-agent",
+   "summary": "See screenshots, steps and a dashboard of running agent sessions.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Leo Task UI"
+    },
+    {
+     "competitor": "aside",
+     "name": "Live task status and artifacts folder"
+    },
+    {
+     "competitor": "browseros",
+     "name": "Cockpit dashboard on new tab (neo)"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/product/05-runs-review-and-merge.md",
+    "note": "Runs are reviewable with evidence."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-audit-and-replay",
+   "name": "Session ledger and replay",
+   "category": "ai-agent",
+   "summary": "Searchable list of every agent session and a step-by-step replay.",
+   "members": [
+    {
+     "competitor": "browseros",
+     "name": "Audit ledger (neo)"
+    },
+    {
+     "competitor": "browseros",
+     "name": "Session replay (neo)"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/product/05-runs-review-and-merge.md",
+    "note": "Run evidence and audit are part of the review surface."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-session-resume",
+   "name": "Resume an earlier agent session",
+   "category": "ai-agent",
+   "summary": "Continue a past session with a new prompt.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Session resume"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0024-central-project-threads.md",
+    "note": "Threads persist and continue."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-interrupt-and-stop",
+   "name": "Steer, pause, stop or archive a running agent",
+   "category": "ai-agent",
+   "summary": "Interrupt with a new prompt, pause, stop or delete a session.",
+   "members": [
+    {
+     "competitor": "dia",
+     "name": "Chat send-now / queue / stop controls"
+    },
+    {
+     "competitor": "aside",
+     "name": "Session steer"
+    },
+    {
+     "competitor": "aside",
+     "name": "Session stop, archive, delete"
+    },
+    {
+     "competitor": "comet",
+     "name": "Pause assistant"
+    },
+    {
+     "competitor": "fellou",
+     "name": "Real-time intervention"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/product/05-runs-review-and-merge.md",
+    "note": "Run lifecycle exists in the model; steer semantics are unspecified (parity map #3)."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-queue-followups",
+   "name": "Queue follow-up prompts while the agent runs",
+   "category": "ai-agent",
+   "summary": "Add a next prompt that runs after the current step.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Session queue"
+    },
+    {
+     "competitor": "openwork",
+     "name": "Queue follow-up messages"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": "docs/research/2026-09-11-aside-analysis-and-dunton-implications.md",
+    "note": "Steer vs queue semantics unspecified (parity map #3)."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-child-sessions",
+   "name": "Child sessions (subagents)",
+   "category": "ai-agent",
+   "summary": "The agent can spawn child sessions.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Child sessions (subagents)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "ADR-0006 has isolated Worker Runs but no nested sessions."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-background-runs",
+   "name": "Agent keeps working in the background",
+   "category": "ai-agent",
+   "summary": "Tasks run while you keep browsing, with notifications.",
+   "members": [
+    {
+     "competitor": "claude-for-chrome",
+     "name": "Background operation with notifications"
+    },
+    {
+     "competitor": "comet",
+     "name": "Background assistants"
+    },
+    {
+     "competitor": "fellou",
+     "name": "Shadow/background workspace (dynamic multitasking)"
+    },
+    {
+     "competitor": "genspark",
+     "name": "Autopilot mode"
+    },
+    {
+     "competitor": "openwork",
+     "name": "Workbot (background agent per member)"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0006-steward-and-isolated-workers.md",
+    "note": "Worker Runs execute in the native Runtime."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-plan-review",
+   "name": "Review and edit the plan before running",
+   "category": "ai-agent",
+   "summary": "The agent shows a step plan you approve first.",
+   "members": [
+    {
+     "competitor": "fellou",
+     "name": "Plan-first workflow with edit/approve"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/product/05-runs-review-and-merge.md",
+    "note": "Runs return reviewable outputs; plan review fits prepare/start (ADR-0031)."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-human-takeover",
+   "name": "Take over the agent browser and resume",
+   "category": "ai-agent",
+   "summary": "Pause the agent, sign in yourself, then resume.",
+   "members": [
+    {
+     "competitor": "fellou",
+     "name": "Login and CAPTCHA handling"
+    },
+    {
+     "competitor": "openwork",
+     "name": "Take over / Resume browser"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No takeover flow is specified."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-captcha-solving",
+   "name": "Agent solves CAPTCHAs",
+   "category": "ai-agent",
+   "summary": "The agent solves Turnstile CAPTCHAs.",
+   "members": [
+    {
+     "competitor": "browseros",
+     "name": "CAPTCHA solving for Turnstile (hosted)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not planned."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-file-upload-to-page",
+   "name": "Agent uploads files and saves pages as PDF",
+   "category": "ai-agent",
+   "summary": "Agent fills file inputs and saves pages as PDF.",
+   "members": [
+    {
+     "competitor": "browseros",
+     "name": "Tool set: file upload, save as PDF, fill tool"
+    },
+    {
+     "competitor": "claude-for-chrome",
+     "name": "File upload to page fields"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No page-acting Run yet."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-form-fill-from-tabs",
+   "name": "Suggest form data from open tabs and autofill",
+   "category": "ai-agent",
+   "summary": "Fill a form using values from other tabs and saved autofill.",
+   "members": [
+    {
+     "competitor": "firefox",
+     "name": "Smart Window form fill"
+    }
+   ],
+   "dunton": {
+    "status": "wont",
+    "ref": "AGENTS.md",
+    "note": "Boundary: never add form-value or ambient tab access."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-bundled-coding-agents",
+   "name": "Bundle coding agents inside the assistant",
+   "category": "ai-agent",
+   "summary": "Claude Code and Codex run as selectable agents in the assistant.",
+   "members": [
+    {
+     "competitor": "browseros",
+     "name": "Agent switcher with bundled Claude Code and Codex"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0008-integrate-agent-harnesses.md",
+    "note": "ADR-0008: integrate agent harnesses rather than rebuild them."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-computer-use",
+   "name": "Agent operates local apps (computer use)",
+   "category": "ai-agent",
+   "summary": "The agent controls desktop apps outside the browser.",
+   "members": [
+    {
+     "competitor": "fellou",
+     "name": "Computer Use (local apps and files)"
+    },
+    {
+     "competitor": "openwork",
+     "name": "Computer use"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Dunton Runs are scoped to Projects, not the whole desktop."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-local-files-workspace",
+   "name": "Agent works on local files and folders",
+   "category": "ai-agent",
+   "summary": "Browsing combined with reading, editing and creating files in a folder.",
+   "members": [
+    {
+     "competitor": "openwork",
+     "name": "Agent sessions on local files"
+    },
+    {
+     "competitor": "browseros",
+     "name": "Cowork (agent + local folder)"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0022-open-project-vaults-and-external-edit-reconciliation.md",
+    "note": "Open Project Vault and Coding Runs cover reviewed file work."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-site-skills",
+   "name": "Built-in knowledge of Gmail, Slack, Docs and similar sites",
+   "category": "ai-agent",
+   "summary": "Short commands work because the agent knows common apps.",
+   "members": [
+    {
+     "competitor": "claude-for-chrome",
+     "name": "Site knowledge for Slack, Calendar, Gmail, Docs, GitHub"
+    },
+    {
+     "competitor": "aside",
+     "name": "Site skills (Slack, Gmail, Notion, Google apps...)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": "docs/research/2026-09-11-aside-analysis-and-dunton-implications.md",
+    "note": "Lenses read; site skills act (parity map #12)."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-shopping-deals",
+   "name": "Find best deal on shopping sites",
+   "category": "ai-agent",
+   "summary": "A button compares prices on retail pages.",
+   "members": [
+    {
+     "competitor": "genspark",
+     "name": "Find Best Deal on retail sites"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No shopping assist planned."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-password-update",
+   "name": "Automatic password updates",
+   "category": "ai-agent",
+   "summary": "The assistant changes compromised passwords.",
+   "members": [
+    {
+     "competitor": "safari",
+     "name": "Automatic password updates"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Needs credential use; not planned."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-generated-artifacts",
+   "name": "Agent-made sites, reports and interactive apps",
+   "category": "ai-agent",
+   "summary": "The agent generates websites, videos, reports or interactive MCP Apps.",
+   "members": [
+    {
+     "competitor": "openwork",
+     "name": "MCP Apps (interactive artifacts in chat)"
+    },
+    {
+     "competitor": "opera-neon",
+     "name": "Neon Make"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No generation surface planned."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-credential-use-without-seeing",
+   "name": "Agent signs in without seeing credentials",
+   "category": "ai-agent",
+   "summary": "Passwords are used for sign-in but never shown to the model.",
+   "members": [
+    {
+     "competitor": "claude-for-chrome",
+     "name": "1Password sign-in"
+    },
+    {
+     "competitor": "aside",
+     "name": "Password manager (Aside Vault)"
+    },
+    {
+     "competitor": "browseros",
+     "name": "Native credentials MCP API (neo)"
+    },
+    {
+     "competitor": "openwork",
+     "name": "Secure secret fields in chat"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/architecture/05-permissions-security-and-egress.md",
+    "note": "The credential.use verb contract exists; no charter implements it (parity map #16)."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-credential-audit-log",
+   "name": "Credential-use audit log",
+   "category": "privacy-and-blocking",
+   "summary": "A log of when credentials were used.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Credential-use audit log"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/README.md #3",
+    "note": "Runtime audit is part of policy and consent."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-skills-and-plugins",
+   "name": "Skills, plugins and shared agent packages",
+   "category": "ai-agent",
+   "summary": "Install or write reusable skill files and plugin bundles for the agent.",
+   "members": [
+    {
+     "competitor": "browseros",
+     "name": "Skills (built-in and user-created)"
+    },
+    {
+     "competitor": "opera-neon",
+     "name": "Neon Skills and automation"
+    },
+    {
+     "competitor": "claude-for-chrome",
+     "name": "Skills, plugins and connectors in side panel"
+    },
+    {
+     "competitor": "openwork",
+     "name": "Skills"
+    },
+    {
+     "competitor": "openwork",
+     "name": "Library (skills, plugins, connectors in one place)"
+    },
+    {
+     "competitor": "openwork",
+     "name": "Agent Plugins / Claude-compatible plugins"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0014-forgehouse-crafts-and-profile-installs.md",
+    "note": "Forgehouse Crafts are reusable, installable capabilities."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "memory-passive-learning",
+   "name": "Memory learned passively from browsing",
+   "category": "ai-memory",
+   "summary": "The browser learns your preferences and sites from what you do.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Persistent memory"
+    },
+    {
+     "competitor": "dia",
+     "name": "Memory"
+    },
+    {
+     "competitor": "fellou",
+     "name": "Agentic memory"
+    }
+   ],
+   "dunton": {
+    "status": "wont",
+    "ref": "AGENTS.md",
+    "note": "Boundary: no ambient history access; memory comes from explicit capture."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "memory-user-controlled",
+   "name": "User-controlled long-term memory",
+   "category": "ai-memory",
+   "summary": "Remembered preferences and notes you can set, read and clear.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Leo memory and customization"
+    },
+    {
+     "competitor": "browseros",
+     "name": "Long-term local memory and SOUL.md"
+    },
+    {
+     "competitor": "edge",
+     "name": "Copilot Memory / long-term memory"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0018-project-knowledge-and-reviewable-automation.md",
+    "note": "Project Knowledge is a Project-scoped derived library; nothing account-wide."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "memory-layered-dreaming",
+   "name": "Layered memory with background consolidation",
+   "category": "ai-memory",
+   "summary": "Facts about people, companies and sites are promoted in a background pass.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Layered memory (L1, semantic, episodic) with Dreaming"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": "docs/research/2026-09-11-aside-analysis-and-dunton-implications.md",
+    "note": "Memory is Project-scoped; nothing personal and cross-Project (parity map #9, #10)."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "memory-search",
+   "name": "Search over memory",
+   "category": "ai-memory",
+   "summary": "Semantic search over saved memory.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Memory search"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0018-project-knowledge-and-reviewable-automation.md",
+    "note": "Local indexing of Project Knowledge is accepted later-stage."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "memory-editable-files",
+   "name": "Memory stored as editable files",
+   "category": "ai-memory",
+   "summary": "Memory is plain Markdown you can read and edit.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Memory files viewable/editable"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0022-open-project-vaults-and-external-edit-reconciliation.md",
+    "note": "The Project folder becomes an open vault of plain files."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "memory-cross-device-sync",
+   "name": "Memory syncs across devices",
+   "category": "ai-memory",
+   "summary": "Your memory follows you to other devices.",
+   "members": [
+    {
+     "competitor": "dia",
+     "name": "Memory cross-device sync"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Local-first; portable packages are the exit path, no sync plan."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "memory-personalization-from-apps",
+   "name": "Personalization from connected apps",
+   "category": "ai-memory",
+   "summary": "Opt-in answers tailored from your other apps.",
+   "members": [
+    {
+     "competitor": "chrome",
+     "name": "Personal Intelligence"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No cross-app personalization planned."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "memory-journeys-history-cards",
+   "name": "Journeys: history grouped into topic cards",
+   "category": "ai-memory",
+   "summary": "Browsing history grouped by topic with summaries to resume.",
+   "members": [
+    {
+     "competitor": "edge",
+     "name": "Journeys"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/rfcs/RFC-0018-transparent-observation-and-activity-log.md",
+    "note": "RFC-0018 proposes an opt-in browsing journal; still open for review."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "navigation-nl-history-search",
+   "name": "Natural-language history search",
+   "category": "navigation-and-search",
+   "summary": "Search browsing history in plain language.",
+   "members": [
+    {
+     "competitor": "firefox",
+     "name": "Smart Window natural-language history search"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0025-profile-bookmarks-and-library.md",
+    "note": "Library retrieval is gated behind a single content-indexing opt-in."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "automation-scheduled-runs",
+   "name": "Scheduled and recurring agent tasks",
+   "category": "automation",
+   "summary": "Run a prompt or task at set times or intervals.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Routines (scheduled tasks)"
+    },
+    {
+     "competitor": "browseros",
+     "name": "Scheduled tasks"
+    },
+    {
+     "competitor": "claude-for-chrome",
+     "name": "Scheduled tasks"
+    },
+    {
+     "competitor": "fellou",
+     "name": "Scheduled tasks"
+    },
+    {
+     "competitor": "openwork",
+     "name": "Automations (scheduled agent runs)"
+    },
+    {
+     "competitor": "openwork",
+     "name": "Interval schedules (every few hours)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": "docs/research/2026-09-11-aside-analysis-and-dunton-implications.md",
+    "note": "No feature specifies scheduled Runs (parity map #13)."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "automation-calendar-triggers",
+   "name": "Run before or after calendar meetings",
+   "category": "automation",
+   "summary": "Trigger an automation around Google Calendar events.",
+   "members": [
+    {
+     "competitor": "openwork",
+     "name": "Calendar-triggered automations (before/after meetings)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No calendar trigger planned."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "automation-daily-briefing",
+   "name": "Daily briefing",
+   "category": "automation",
+   "summary": "A scheduled summary of calendar, inbox and links.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Daily briefing"
+    },
+    {
+     "competitor": "comet",
+     "name": "Daily briefing"
+    },
+    {
+     "competitor": "dia",
+     "name": "Morning Brief"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/product/04-reentry-brief-and-attention-inbox.md",
+    "note": "The re-entry brief covers what changed per Project; a scheduled digest is not specified."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "automation-cloud-handoff",
+   "name": "Hand a running task to the cloud",
+   "category": "automation",
+   "summary": "Move a task to a cloud host.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Cloud handoff"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": "docs/research/2026-09-11-aside-analysis-and-dunton-implications.md",
+    "note": "In tension with local-first (W-08)."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "automation-proactive-nudges",
+   "name": "Nudges to schedule or connect an app",
+   "category": "automation",
+   "summary": "The agent offers to schedule a repeat or connect an app.",
+   "members": [
+    {
+     "competitor": "browseros",
+     "name": "Smart nudges"
+    },
+    {
+     "competitor": "browseros",
+     "name": "Schedule suggestion from conversation"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No proactive nudges planned."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "automation-workflow-builder",
+   "name": "Visual workflow and custom agent builder",
+   "category": "automation",
+   "summary": "Build repeatable automations in a graph editor or in natural language and code.",
+   "members": [
+    {
+     "competitor": "browseros",
+     "name": "Workflows (visual graph builder)"
+    },
+    {
+     "competitor": "fellou",
+     "name": "Custom agents with Eko 2.0"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0013-declarative-project-workshop.md",
+    "note": "The Workshop makes Project-local capabilities declarative; no graph editor is chartered."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "automation-workflow-recording",
+   "name": "Record steps and replay as a shortcut",
+   "category": "automation",
+   "summary": "Record what you do, then let the agent repeat it.",
+   "members": [
+    {
+     "competitor": "claude-for-chrome",
+     "name": "Workflow recording"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No recording planned."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "automation-saved-prompts",
+   "name": "Saved prompts and shortcuts",
+   "category": "automation",
+   "summary": "Name a prompt and call it with a slash or button.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Leo Skills"
+    },
+    {
+     "competitor": "browseros",
+     "name": "Custom agent prompts"
+    },
+    {
+     "competitor": "claude-for-chrome",
+     "name": "Shortcuts (saved prompts via /)"
+    },
+    {
+     "competitor": "dia",
+     "name": "Skills"
+    },
+    {
+     "competitor": "opera-neon",
+     "name": "Neon Cards"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0014-forgehouse-crafts-and-profile-installs.md",
+    "note": "Crafts cover reusable capabilities."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "automation-page-change-alerts",
+   "name": "Watch a page and get notified of changes",
+   "category": "automation",
+   "summary": "Alerts for price drops, restocks or other page changes.",
+   "members": [
+    {
+     "competitor": "firefox",
+     "name": "Smart Window /watch page changes"
+    },
+    {
+     "competitor": "safari",
+     "name": "Notify Me page-change alerts"
+    },
+    {
+     "competitor": "safari",
+     "name": "Website change notifications (legacy guide)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No watcher planned."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "automation-command-chains",
+   "name": "Command chains on a key or gesture",
+   "category": "automation",
+   "summary": "Custom action sequences bound to a shortcut.",
+   "members": [
+    {
+     "competitor": "vivaldi",
+     "name": "Command Chains"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No plan."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "automation-applescript-raycast",
+   "name": "AppleScript and launcher integration",
+   "category": "automation",
+   "summary": "Script windows, tabs and profiles from AppleScript or Raycast.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "AppleScript and Raycast"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No plan."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "automation-n8n",
+   "name": "Use the browser as the browser for n8n",
+   "category": "automation",
+   "summary": "Workflow tool drives the browser.",
+   "members": [
+    {
+     "competitor": "browseros",
+     "name": "n8n integration"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No plan."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-cli-exec",
+   "name": "CLI to run an agent task",
+   "category": "developer-and-extensions",
+   "summary": "Start a browser agent session from the terminal.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "CLI exec"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": "docs/research/2026-09-11-aside-analysis-and-dunton-implications.md",
+    "note": "Parity map #4."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-cli-repl",
+   "name": "CLI to script real tabs",
+   "category": "developer-and-extensions",
+   "summary": "Playwright-style scripting of live tabs from a terminal.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Ardia CLI"
+    },
+    {
+     "competitor": "aside",
+     "name": "CLI REPL (Playwright-style)"
+    },
+    {
+     "competitor": "opera-neon",
+     "name": "opera-browser-cli"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": "docs/research/2026-09-11-aside-analysis-and-dunton-implications.md",
+    "note": "Parity map #5."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-cli-accounts-visibility",
+   "name": "CLI account switching and session visibility",
+   "category": "developer-and-extensions",
+   "summary": "Sign in, switch accounts and choose whether CLI runs show in the browser.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "CLI multi-account and login"
+    },
+    {
+     "competitor": "aside",
+     "name": "CLI session visibility setting"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No CLI exists."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-skill-installer",
+   "name": "Install browser skill into coding agents",
+   "category": "developer-and-extensions",
+   "summary": "Adds a browser skill to Claude Code, Codex and Cursor.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Skill install into coding agents"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": "docs/research/2026-09-11-aside-analysis-and-dunton-implications.md",
+    "note": "Parity map #7."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-agent-browser-testing",
+   "name": "Coding agents verify work in the browser",
+   "category": "developer-and-extensions",
+   "summary": "Agents see, inspect, and test pages and read console, network and DOM.",
+   "members": [
+    {
+     "competitor": "crest",
+     "name": "Coding agents use Crest as browser"
+    },
+    {
+     "competitor": "safari",
+     "name": "Safari MCP"
+    },
+    {
+     "competitor": "claude-for-chrome",
+     "name": "Claude Code integration"
+    },
+    {
+     "competitor": "claude-for-chrome",
+     "name": "Console, network and DOM debugging"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0029-development-sessions-and-feature-verification-runs.md",
+    "note": "ADR-0029 Development Sessions and Feature Verification Runs."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-mcp-server-for-agents",
+   "name": "Browser exposed as an MCP server",
+   "category": "integrations",
+   "summary": "External agents drive the live browser through MCP.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "MCP server"
+    },
+    {
+     "competitor": "browseros",
+     "name": "BrowserOS as MCP server for external agents"
+    },
+    {
+     "competitor": "claude-for-chrome",
+     "name": "Claude Desktop connector (Chat, Cowork, Code)"
+    },
+    {
+     "competitor": "openwork",
+     "name": "OpenWork MCP for other agents"
+    },
+    {
+     "competitor": "opera-neon",
+     "name": "Neon MCP Connector"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": "docs/research/2026-09-11-aside-analysis-and-dunton-implications.md",
+    "note": "Bindings go Dunton to provider, not provider to browser (parity map #6)."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-webmcp",
+   "name": "WebMCP site-agent standard",
+   "category": "developer-and-extensions",
+   "summary": "Sites expose structured actions to browser agents.",
+   "members": [
+    {
+     "competitor": "chrome",
+     "name": "WebMCP"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not planned."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-remote-control-and-session-api",
+   "name": "Remote control and hosted session API",
+   "category": "integrations",
+   "summary": "Run sessions on another machine or read them through an API.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Remote control of other hosts"
+    },
+    {
+     "competitor": "browseros",
+     "name": "Hosted mode and /v1 API for sessions (neo)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": "docs/research/2026-09-11-aside-analysis-and-dunton-implications.md",
+    "note": "Parity map #8; desktop-companion covers pairing only."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-search-api-mcp",
+   "name": "Search API and MCP server for developers",
+   "category": "developer-and-extensions",
+   "summary": "A paid search API and MCP server.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Brave Search API and MCP server"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not planned."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-chrome-extension-companion",
+   "name": "Browser extension companion",
+   "category": "developer-and-extensions",
+   "summary": "A Chrome Web Store extension that links to the main app.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Chrome extension companion"
+    }
+   ],
+   "dunton": {
+    "status": "has",
+    "ref": "docs/STATUS.md",
+    "note": "Dunton for Chrome MVP is implemented."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-chromium-extensions",
+   "name": "Chrome Web Store extensions",
+   "category": "developer-and-extensions",
+   "summary": "Install Chrome extensions.",
+   "members": [
+    {
+     "competitor": "arc",
+     "name": "Chrome extensions"
+    },
+    {
+     "competitor": "ardia",
+     "name": "Chrome Web Store extensions"
+    },
+    {
+     "competitor": "brave",
+     "name": "Chrome Web Store extensions incl. Brave-hosted MV2"
+    },
+    {
+     "competitor": "comet",
+     "name": "Chrome extension support"
+    },
+    {
+     "competitor": "crest",
+     "name": "Chrome Web Store extensions"
+    },
+    {
+     "competitor": "dia",
+     "name": "Chrome extensions support"
+    },
+    {
+     "competitor": "edge",
+     "name": "Chrome extensions"
+    },
+    {
+     "competitor": "fellou",
+     "name": "No third-party extension ecosystem"
+    },
+    {
+     "competitor": "helium",
+     "name": "Chromium extensions"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Extensions support (Chrome extensions)"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "Inherited from the Chromium base once Dunton Browser exists."
+   },
+   "menuPattern": "^extensions$|manage extensions"
+  },
+  {
+   "id": "dev-mv2-extensions",
+   "name": "Manifest V2 extensions",
+   "category": "developer-and-extensions",
+   "summary": "Keep Manifest V2 extensions working.",
+   "members": [
+    {
+     "competitor": "browseros",
+     "name": "Manifest V2 extensions"
+    }
+   ],
+   "dunton": {
+    "status": "wont",
+    "ref": "docs/rfcs/RFC-0016-profile-owned-content-blocking.md",
+    "note": "RFC-0016: no MV2 restoration in the Dunton patch layer."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-firefox-addons",
+   "name": "Firefox add-ons",
+   "category": "developer-and-extensions",
+   "summary": "Run Firefox add-ons.",
+   "members": [
+    {
+     "competitor": "firefox",
+     "name": "Extensions"
+    },
+    {
+     "competitor": "zen",
+     "name": "Firefox extension support"
+    }
+   ],
+   "dunton": {
+    "status": "wont",
+    "ref": "docs/decisions/ADR-0001-use-chromium.md",
+    "note": "ADR-0001: Chromium base."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-safari-extensions",
+   "name": "Safari App Store extensions",
+   "category": "developer-and-extensions",
+   "summary": "Safari extensions with better errors and gesture forwarding.",
+   "members": [
+    {
+     "competitor": "safari",
+     "name": "Extension improvements"
+    },
+    {
+     "competitor": "safari",
+     "name": "Safari Extensions"
+    }
+   ],
+   "dunton": {
+    "status": "wont",
+    "ref": "docs/decisions/ADR-0001-use-chromium.md",
+    "note": "ADR-0001: Chromium base."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-ai-extension-generation",
+   "name": "Describe an extension in words",
+   "category": "developer-and-extensions",
+   "summary": "Build a custom page change from a description.",
+   "members": [
+    {
+     "competitor": "safari",
+     "name": "Describe an Extension"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Site Lenses are first-party only (ADR-0016)."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-extension-command-shortcuts",
+   "name": "Extension commands in menu with rebindable shortcuts",
+   "category": "developer-and-extensions",
+   "summary": "Extension actions appear in the menu bar.",
+   "members": [
+    {
+     "competitor": "safari",
+     "name": "Extension command shortcuts"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No plan."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-extension-store-privacy",
+   "name": "Anonymized extension-store requests",
+   "category": "developer-and-extensions",
+   "summary": "Store traffic is proxied so Google sees less.",
+   "members": [
+    {
+     "competitor": "helium",
+     "name": "Anonymized Chrome Web Store requests"
+    },
+    {
+     "competitor": "helium",
+     "name": "Extension proxy service"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "Helium baseline."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-devtools",
+   "name": "Developer tools and web inspector",
+   "category": "developer-and-extensions",
+   "summary": "DevTools with device mode, network and contrast checks.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "DevTools"
+    },
+    {
+     "competitor": "firefox",
+     "name": "DevTools updates"
+    },
+    {
+     "competitor": "safari",
+     "name": "Web Inspector improvements"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "Chromium DevTools inherited."
+   },
+   "menuPattern": "developer tools|web inspector|inspect element"
+  },
+  {
+   "id": "dev-viewport-previews",
+   "name": "Developer toolbar and viewport previews",
+   "category": "developer-and-extensions",
+   "summary": "Preview pages at phone, desktop and custom sizes.",
+   "members": [
+    {
+     "competitor": "crest",
+     "name": "Developer toolbar and viewports"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No plan."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-webcompat-reporter",
+   "name": "Report broken sites",
+   "category": "developer-and-extensions",
+   "summary": "Send a broken-site report with a category.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Webcompat reporter"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No plan."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-web-platform-features",
+   "name": "New web platform features (WebGPU etc.)",
+   "category": "developer-and-extensions",
+   "summary": "New engine capabilities as the browser updates.",
+   "members": [
+    {
+     "competitor": "firefox",
+     "name": "WebGPU on macOS"
+    },
+    {
+     "competitor": "safari",
+     "name": "Web platform features in Safari 27"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "Follows Chromium security rebase."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-experimental-features-page",
+   "name": "Experimental features page",
+   "category": "developer-and-extensions",
+   "summary": "A page to enable experimental features.",
+   "members": [
+    {
+     "competitor": "firefox",
+     "name": "Firefox Labs"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "chrome://flags is inherited."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-multi-engine",
+   "name": "Two engines with per-site rules",
+   "category": "developer-and-extensions",
+   "summary": "Open pages in Chromium or WebKit by rule.",
+   "members": [
+    {
+     "competitor": "crest",
+     "name": "Two engines: Chromium and WebKit"
+    },
+    {
+     "competitor": "crest",
+     "name": "Per-site engine rules"
+    }
+   ],
+   "dunton": {
+    "status": "wont",
+    "ref": "docs/decisions/ADR-0001-use-chromium.md",
+    "note": "ADR-0001: Chromium only."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-site-boosts",
+   "name": "Per-site style customization (Boosts)",
+   "category": "ui-and-accessibility",
+   "summary": "Change colours, fonts and style of a site.",
+   "members": [
+    {
+     "competitor": "zen",
+     "name": "Boosts"
+    },
+    {
+     "competitor": "zen",
+     "name": "Boosts focus feature"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": "docs/decisions/ADR-0016-site-lenses.md",
+    "note": "Site Lenses are first-party and reversible; user-authored styling is not planned."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-ui-mods-theming",
+   "name": "Community mods and live CSS editing",
+   "category": "ui-and-accessibility",
+   "summary": "Restyle the browser with mods or live CSS.",
+   "members": [
+    {
+     "competitor": "zen",
+     "name": "Zen Mods"
+    },
+    {
+     "competitor": "zen",
+     "name": "CSS live editing"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No plan."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-web-apps",
+   "name": "Install sites as web apps",
+   "category": "platform-and-distribution",
+   "summary": "Add a site as a standalone app.",
+   "members": [
+    {
+     "competitor": "helium",
+     "name": "Web app installation"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "Chromium feature inherited."
+   },
+   "menuPattern": "install .*(app|site)"
+  },
+  {
+   "id": "dev-admin-policies",
+   "name": "Enterprise and admin policies",
+   "category": "platform-and-distribution",
+   "summary": "Admins restrict or enable features and extensions.",
+   "members": [
+    {
+     "competitor": "openwork",
+     "name": "Agent permissions and organization policy"
+    },
+    {
+     "competitor": "chrome",
+     "name": "Age and admin gating"
+    },
+    {
+     "competitor": "claude-for-chrome",
+     "name": "Org allowlists and blocklists"
+    },
+    {
+     "competitor": "brave",
+     "name": "Admin policies for Talk, News, etc."
+    },
+    {
+     "competitor": "edge",
+     "name": "Enterprise policies and management service"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": "docs/research/2026-09-11-aside-analysis-and-dunton-implications.md",
+    "note": "Enterprise features are partial (parity map #31)."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-chrome-standard-features",
+   "name": "Standard Chrome features inherited",
+   "category": "platform-and-distribution",
+   "summary": "Tab groups, profiles, sync, Safe Browsing, PiP, Reading mode, Widevine.",
+   "members": [
+    {
+     "competitor": "chrome",
+     "name": "Standard Chrome features (tab groups, profiles, extensions, sync, Safe Browsing, PiP, Reading mode, Widevine)"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "Inherited from the Chromium base."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dev-launch-flags",
+   "name": "Command-line launch flags",
+   "category": "platform-and-distribution",
+   "summary": "Open a blank window or pass flags at start.",
+   "members": [
+    {
+     "competitor": "zen",
+     "name": "--blank-window argument"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "Chromium flags inherited."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "integ-connected-apps",
+   "name": "Connect third-party apps (OAuth / MCP connectors)",
+   "category": "integrations",
+   "summary": "Connect Gmail, Slack, Notion and many other apps for the assistant.",
+   "members": [
+    {
+     "competitor": "browseros",
+     "name": "Connect Apps (40+ apps via OAuth MCP)"
+    },
+    {
+     "competitor": "browseros",
+     "name": "Custom MCP servers (SSE)"
+    },
+    {
+     "competitor": "chrome",
+     "name": "Connected apps"
+    },
+    {
+     "competitor": "comet",
+     "name": "App connectors (400+ claimed)"
+    },
+    {
+     "competitor": "dia",
+     "name": "Connected apps"
+    },
+    {
+     "competitor": "dia",
+     "name": "Atlassian connections"
+    },
+    {
+     "competitor": "fellou",
+     "name": "Account integrations (Google, Notion, Reddit, X, Salesforce, LinkedIn)"
+    },
+    {
+     "competitor": "genspark",
+     "name": "MCP Store"
+    },
+    {
+     "competitor": "openwork",
+     "name": "MCP servers and connectors (OAuth)"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0024-central-project-threads.md",
+    "note": "Tier-2 granted tool and connector use; MCP via ADR-0008."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "integ-workspace-mail-docs",
+   "name": "Mail, calendar and office document access",
+   "category": "integrations",
+   "summary": "Read or write Gmail, Calendar, Drive and Microsoft 365 for the assistant.",
+   "members": [
+    {
+     "competitor": "arc",
+     "name": "Gmail and Calendar integrations"
+    },
+    {
+     "competitor": "chrome",
+     "name": "Workspace page access"
+    },
+    {
+     "competitor": "comet",
+     "name": "Gmail and Calendar connector"
+    },
+    {
+     "competitor": "edge",
+     "name": "Copilot data sources (email, files, calendar)"
+    },
+    {
+     "competitor": "openwork",
+     "name": "Google Workspace tools (Gmail drafts, Drive, Docs)"
+    },
+    {
+     "competitor": "openwork",
+     "name": "Microsoft 365 files (OneDrive, SharePoint, Word, Excel, PowerPoint)"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0024-central-project-threads.md",
+    "note": "Tier-2 connector use, per grant."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "integ-notion-slack-export",
+   "name": "Save findings to Notion or Slack",
+   "category": "integrations",
+   "summary": "Send results to Notion or Slack.",
+   "members": [
+    {
+     "competitor": "genspark",
+     "name": "Workflow integration with Notion and Slack via MCP"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0020-portable-interchange-and-destination-projections.md",
+    "note": "Destination Bindings make Notion a replaceable export."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "integ-chat-app-control",
+   "name": "Control and notify through Slack, Telegram, Discord",
+   "category": "integrations",
+   "summary": "Start tasks from chat apps and get notified.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Channels (Slack, Telegram, Discord)"
+    },
+    {
+     "competitor": "openwork",
+     "name": "Slack integration (Slack Assistant, send as bot)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": "docs/research/2026-09-11-aside-analysis-and-dunton-implications.md",
+    "note": "Parity map #14."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "integ-provider-in-sidebar",
+   "name": "ChatGPT and Gemini in the sidebar",
+   "category": "integrations",
+   "summary": "Provider chat sits in the browser beside the built-in assistant.",
+   "members": [
+    {
+     "competitor": "opera",
+     "name": "Browser AI with ChatGPT and Gemini access"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0017-provider-conversation-resources-and-tab-views.md",
+    "note": "Provider conversations are tab-capable Views."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "integ-sidebar-messengers-social",
+   "name": "Messengers, social and Google apps in the sidebar",
+   "category": "integrations",
+   "summary": "WhatsApp, Slack, X, Instagram and Google tools in a sidebar.",
+   "members": [
+    {
+     "competitor": "opera",
+     "name": "Integrated messengers"
+    },
+    {
+     "competitor": "opera",
+     "name": "Integrated social (X, Instagram, Bluesky)"
+    },
+    {
+     "competitor": "opera",
+     "name": "Google services integration"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No plan."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "integ-agentic-commerce",
+   "name": "Agentic commerce protocol",
+   "category": "integrations",
+   "summary": "Open standard for agents to shop.",
+   "members": [
+    {
+     "competitor": "chrome",
+     "name": "Universal Commerce Protocol support"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No plan."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "integ-cashback-rewards",
+   "name": "Rewards, tipping and cashback",
+   "category": "integrations",
+   "summary": "Earn tokens for ads, tip creators or get cashback.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Brave Rewards (BAT)"
+    },
+    {
+     "competitor": "opera",
+     "name": "Opera Cashback"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No plan."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "integ-crypto-wallet",
+   "name": "Built-in crypto wallet",
+   "category": "integrations",
+   "summary": "Self-custody wallet in the browser.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Brave Wallet"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No plan."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "integ-wallet-payments-ids",
+   "name": "Apple Pay, card autofill and ID from Wallet",
+   "category": "integrations",
+   "summary": "Pay and share ID documents through the system wallet.",
+   "members": [
+    {
+     "competitor": "safari",
+     "name": "Identity documents from Wallet"
+    },
+    {
+     "competitor": "safari",
+     "name": "Apple Pay and AutoFill cards"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No plan."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "integ-mail-client",
+   "name": "Built-in mail client",
+   "category": "integrations",
+   "summary": "Unified inbox inside the browser.",
+   "members": [
+    {
+     "competitor": "vivaldi",
+     "name": "Mail"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No plan."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "integ-rgb-lighting",
+   "name": "Keyboard lighting integration",
+   "category": "integrations",
+   "summary": "Razer Chroma lighting reacts to the browser.",
+   "members": [
+    {
+     "competitor": "vivaldi",
+     "name": "Razer Chroma"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Niche; no plan."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "integ-password-manager-apps",
+   "name": "Native messaging for external password managers",
+   "category": "integrations",
+   "summary": "1Password, Bitwarden and KeePass work through the browser.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Password manager apps"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "Chromium native messaging is inherited."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "integ-link-routing",
+   "name": "Route external links to a space by rule",
+   "category": "spaces-and-profiles",
+   "summary": "Matching external links open in a chosen space.",
+   "members": [
+    {
+     "competitor": "crest",
+     "name": "Link Routing"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md",
+    "note": "Profile-bound routing and RoutePlan are accepted."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-ad-blocking",
+   "name": "Built-in ad blocking",
+   "category": "privacy-and-blocking",
+   "summary": "Blocks ads using a bundled filter engine such as uBlock Origin.",
+   "members": [
+    {
+     "competitor": "arc",
+     "name": "Ad blocker (uBlock Origin)"
+    },
+    {
+     "competitor": "ardia",
+     "name": "Built-in uBlock Origin"
+    },
+    {
+     "competitor": "aside",
+     "name": "Ad blocker"
+    },
+    {
+     "competitor": "brave",
+     "name": "Shields (ads, trackers, fingerprinting, cookies)"
+    },
+    {
+     "competitor": "browseros",
+     "name": "Ad blocking"
+    },
+    {
+     "competitor": "comet",
+     "name": "Built-in AdBlock"
+    },
+    {
+     "competitor": "crest",
+     "name": "Content blocking (WebKit)"
+    },
+    {
+     "competitor": "genspark",
+     "name": "Built-in ad blocking"
+    },
+    {
+     "competitor": "helium",
+     "name": "Ad and tracker blocking (uBlock Origin fork)"
+    },
+    {
+     "competitor": "helium",
+     "name": "uBlock Origin updates bundled"
+    },
+    {
+     "competitor": "opera",
+     "name": "Ad Blocker"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Ad Blocker"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/rfcs/RFC-0016-profile-owned-content-blocking.md",
+    "note": "RFC-0016 (open): Profile-owned blocking with the Helium baseline."
+   },
+   "menuPattern": "ad ?block|shields|content block"
+  },
+  {
+   "id": "priv-blocking-levels",
+   "name": "Per-site blocking level",
+   "category": "privacy-and-blocking",
+   "summary": "Choose standard, strict or off for each site, or ad-only mode.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Aggressive/Standard/Allow shield levels per site"
+    },
+    {
+     "competitor": "brave",
+     "name": "Adblock Only Mode"
+    },
+    {
+     "competitor": "edge",
+     "name": "Tracking prevention"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Per-tab tracker blocking toggle in Private Browsing"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/rfcs/RFC-0016-profile-owned-content-blocking.md",
+    "note": "Policy sits at the Profile boundary."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-tracker-protection",
+   "name": "Cross-site tracker protection",
+   "category": "privacy-and-blocking",
+   "summary": "Block trackers, cross-site cookies and bounce tracking.",
+   "members": [
+    {
+     "competitor": "firefox",
+     "name": "Total Cookie Protection"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Automatic tracker blocking"
+    },
+    {
+     "competitor": "helium",
+     "name": "CNAME uncloaking"
+    },
+    {
+     "competitor": "safari",
+     "name": "Intelligent Tracking Prevention"
+    },
+    {
+     "competitor": "safari",
+     "name": "Cross-site tracking prevention"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Tracker Blocker"
+    },
+    {
+     "competitor": "zen",
+     "name": "Enhanced Tracking Protection"
+    },
+    {
+     "competitor": "zen",
+     "name": "Stateless bounce tracking protection"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/rfcs/RFC-0016-profile-owned-content-blocking.md",
+    "note": "Inherited Helium baseline plus Profile policy."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-fingerprint-protection",
+   "name": "Fingerprinting protection",
+   "category": "privacy-and-blocking",
+   "summary": "Add noise or block scripts that identify your browser.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Fingerprint randomization (farbling)"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Fingerprint blocking and Private Browsing"
+    },
+    {
+     "competitor": "helium",
+     "name": "Fingerprinting noise"
+    },
+    {
+     "competitor": "helium",
+     "name": "Fingerprinting protection settings"
+    },
+    {
+     "competitor": "safari",
+     "name": "Fingerprinting-script blocking"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "Helium fingerprinting noise is part of the baseline."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-cookie-banner-hiding",
+   "name": "Hide cookie consent banners",
+   "category": "privacy-and-blocking",
+   "summary": "Hides or blocks cookie warnings.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Cookie consent notice blocking"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Hide cookie warnings"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/rfcs/RFC-0016-profile-owned-content-blocking.md",
+    "note": "Filter lists in the blocking engine cover it."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-custom-filter-lists",
+   "name": "Custom filter lists and rules",
+   "category": "privacy-and-blocking",
+   "summary": "Add your own filter list URLs or rules.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Custom filter lists and rules"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "RFC-0016 does not specify custom lists."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-element-picker",
+   "name": "Block page elements manually",
+   "category": "privacy-and-blocking",
+   "summary": "Pick and block parts of a page.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Block Elements (element picker)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No plan."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-adblock-onboarding",
+   "name": "Ad blocker onboarding offer",
+   "category": "privacy-and-blocking",
+   "summary": "First-run prompt to enable ad blocking.",
+   "members": [
+    {
+     "competitor": "zen",
+     "name": "uBlock Origin onboarding offer"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "RFC-0016 plans a verified first-launch answer; the prompt itself is not specified."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-https-and-warnings",
+   "name": "HTTPS upgrade and insecure-site warnings",
+   "category": "privacy-and-blocking",
+   "summary": "Upgrade to HTTPS and warn on unsafe connections.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Insecure-site warning and cert info"
+    },
+    {
+     "competitor": "brave",
+     "name": "HTTPS upgrade / HTTPS-only"
+    },
+    {
+     "competitor": "helium",
+     "name": "HTTPS enforcement"
+    },
+    {
+     "competitor": "safari",
+     "name": "HTTPS upgrade and phishing warnings"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "Inherited Chromium and Helium behaviour."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-phishing-malware-protection",
+   "name": "Phishing, scareware and lookalike protection",
+   "category": "privacy-and-blocking",
+   "summary": "Warns about phishing sites, fake alerts and lookalike addresses.",
+   "members": [
+    {
+     "competitor": "edge",
+     "name": "Microsoft Defender SmartScreen"
+    },
+    {
+     "competitor": "edge",
+     "name": "Scareware blocker"
+    },
+    {
+     "competitor": "edge",
+     "name": "Enhanced security mode"
+    },
+    {
+     "competitor": "safari",
+     "name": "IDN lookalike display"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "Chromium Safe Browsing inherited."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-flagged-notification-blocking",
+   "name": "Block notifications from flagged sites",
+   "category": "privacy-and-blocking",
+   "summary": "Auto-block notification prompts from known-bad sites.",
+   "members": [
+    {
+     "competitor": "firefox",
+     "name": "Safe Browsing notification blocking"
+    },
+    {
+     "competitor": "zen",
+     "name": "Notification blocking for flagged sites"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "Chromium inherited."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-built-in-vpn",
+   "name": "Built-in VPN",
+   "category": "privacy-and-blocking",
+   "summary": "A VPN built into or bundled with the browser.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Brave VPN and Firewall"
+    },
+    {
+     "competitor": "edge",
+     "name": "Edge Secure Network"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Free built-in VPN"
+    },
+    {
+     "competitor": "opera",
+     "name": "Free VPN"
+    },
+    {
+     "competitor": "opera",
+     "name": "VPN Pro"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Proton VPN for Vivaldi"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No plan."
+   },
+   "menuPattern": "vpn|secure network"
+  },
+  {
+   "id": "priv-tor-window",
+   "name": "Private window over Tor",
+   "category": "privacy-and-blocking",
+   "summary": "Private windows routed through Tor.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Private window with Tor"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No plan."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-private-window",
+   "name": "Private window",
+   "category": "privacy-and-blocking",
+   "summary": "A window that forgets history and cookies when closed.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Incognito window"
+    },
+    {
+     "competitor": "edge",
+     "name": "InPrivate"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Private Window"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/rfcs/RFC-0007-project-scoped-ephemeral-browsing.md",
+    "note": "RFC-0007 accepts Project-scoped private and guest windows, gated on host proofs."
+   },
+   "menuPattern": "private (window|browsing)|incognito|inprivate"
+  },
+  {
+   "id": "priv-private-window-stricter-permissions",
+   "name": "Private windows start with stricter permissions",
+   "category": "privacy-and-blocking",
+   "summary": "Private windows inherit fewer site permissions.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Private windows inherit less-permissive permissions"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/rfcs/RFC-0007-project-scoped-ephemeral-browsing.md",
+    "note": "Same RFC."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-private-window-locking",
+   "name": "Lock private windows when idle",
+   "category": "privacy-and-blocking",
+   "summary": "Private windows lock and strip trackers.",
+   "members": [
+    {
+     "competitor": "safari",
+     "name": "Private Browsing locking"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No plan."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-site-permissions",
+   "name": "Site permission prompts",
+   "category": "privacy-and-blocking",
+   "summary": "Camera, mic, location and notification permissions per site or space.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Permissions (camera, mic, location, notifications, Bluetooth)"
+    },
+    {
+     "competitor": "crest",
+     "name": "Per-Space site permissions"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "Chromium inherited; per-Space scoping follows ADR-0012."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-local-network-protection",
+   "name": "Local network access protection",
+   "category": "privacy-and-blocking",
+   "summary": "Sites must ask before reaching the local network.",
+   "members": [
+    {
+     "competitor": "firefox",
+     "name": "Local Network Access protections"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "Chromium inherited."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-password-manager",
+   "name": "Built-in password manager and autofill",
+   "category": "privacy-and-blocking",
+   "summary": "Save and fill passwords and cards.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Passwords and autofill"
+    },
+    {
+     "competitor": "aside",
+     "name": "Password autofill configuration"
+    },
+    {
+     "competitor": "comet",
+     "name": "Password manager and autofill"
+    },
+    {
+     "competitor": "crest",
+     "name": "Crest Passwords"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Password manager"
+    },
+    {
+     "competitor": "safari",
+     "name": "iCloud Keychain and Passkeys"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "Chromium manager inherited by Dunton Browser; the extension never touches passwords."
+   },
+   "menuPattern": "passwords?|keychain"
+  },
+  {
+   "id": "priv-passkeys",
+   "name": "Passkeys and WebAuthn",
+   "category": "privacy-and-blocking",
+   "summary": "Sign in with passkeys, with sites able to update providers.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Touch ID passkeys"
+    },
+    {
+     "competitor": "safari",
+     "name": "WebAuthn Signal API"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "Chromium WebAuthn inherited."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-local-first-storage",
+   "name": "Local-first data and local-only processing",
+   "category": "privacy-and-blocking",
+   "summary": "Data and sessions stay on the device by default.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Local-first data storage"
+    },
+    {
+     "competitor": "aside",
+     "name": "Privacy and local data controls"
+    },
+    {
+     "competitor": "browseros",
+     "name": "Local-only data and server"
+    }
+   ],
+   "dunton": {
+    "status": "has",
+    "ref": "docs/decisions/ADR-0005-local-first-portable-folder.md",
+    "note": "Portable Project store under ~/.dunton is implemented."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-no-telemetry-degoogled",
+   "name": "No telemetry, de-Googled build",
+   "category": "privacy-and-blocking",
+   "summary": "No data collection or background calls; Google resources removed.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Google pings compiled out"
+    },
+    {
+     "competitor": "helium",
+     "name": "No telemetry or background requests"
+    },
+    {
+     "competitor": "helium",
+     "name": "Crash reporting (opt-in)"
+    },
+    {
+     "competitor": "helium",
+     "name": "Google resources removed"
+    },
+    {
+     "competitor": "helium",
+     "name": "Unused AI resources removed"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "Helium baseline."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-doh-default",
+   "name": "DNS-over-HTTPS by default",
+   "category": "privacy-and-blocking",
+   "summary": "Encrypted DNS enabled out of the box.",
+   "members": [
+    {
+     "competitor": "helium",
+     "name": "DNS-over-HTTPS default"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "Helium baseline."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-gpc",
+   "name": "Global Privacy Control toggle",
+   "category": "privacy-and-blocking",
+   "summary": "Send the GPC signal to sites.",
+   "members": [
+    {
+     "competitor": "helium",
+     "name": "Global Privacy Control toggle"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "Helium baseline."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-network-flags",
+   "name": "Network privacy flags (proxy, QUIC, TLS)",
+   "category": "privacy-and-blocking",
+   "summary": "Flags for proxies, QUIC v2 and TLS ClientHello splitting.",
+   "members": [
+    {
+     "competitor": "helium",
+     "name": "TLS ClientHello splitting flag"
+    },
+    {
+     "competitor": "helium",
+     "name": "QUIC v2 flag"
+    },
+    {
+     "competitor": "helium",
+     "name": "Ignore system proxy flag"
+    },
+    {
+     "competitor": "helium",
+     "name": "Proxy server flags"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "Helium flags inherited."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-lockdown-mode",
+   "name": "macOS Lockdown Mode support",
+   "category": "privacy-and-blocking",
+   "summary": "Works with the OS lockdown mode.",
+   "members": [
+    {
+     "competitor": "helium",
+     "name": "Lockdown Mode support"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "Helium baseline."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-post-quantum-encryption",
+   "name": "Post-quantum encryption of local data",
+   "category": "privacy-and-blocking",
+   "summary": "Local data encrypted with a password and post-quantum keys.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Post-quantum encryption of data"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No plan."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-strip-image-metadata",
+   "name": "Strip image metadata",
+   "category": "privacy-and-blocking",
+   "summary": "Remove EXIF data on upload or download.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Strip image metadata on download/upload"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No plan."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-history-retention",
+   "name": "Local history retention setting",
+   "category": "privacy-and-blocking",
+   "summary": "Choose how long history is kept.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Local history retention setting"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/rfcs/RFC-0018-transparent-observation-and-activity-log.md",
+    "note": "RFC-0018 Q-3 asks for configurable retention."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-disable-recall",
+   "name": "Opt out of Windows Recall",
+   "category": "privacy-and-blocking",
+   "summary": "Stop OS screen recall capturing browser windows.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Disable Windows Recall for Brave windows"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Windows only; no plan."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-email-aliases",
+   "name": "Masked email aliases",
+   "category": "privacy-and-blocking",
+   "summary": "Forwarding addresses that hide your real email.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Email Aliases"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No plan."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-cookie-clear-exemptions",
+   "name": "Per-site exemption from clearing cookies",
+   "category": "privacy-and-blocking",
+   "summary": "Keep cookies for chosen sites when clearing.",
+   "members": [
+    {
+     "competitor": "firefox",
+     "name": "Cookie-clear exemptions"
+    },
+    {
+     "competitor": "zen",
+     "name": "Cookie-clear exemptions"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "Chromium has per-site cookie exceptions."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-privacy-dashboard",
+   "name": "Privacy report and tracker dashboard",
+   "category": "privacy-and-blocking",
+   "summary": "See blocked trackers per site and over time.",
+   "members": [
+    {
+     "competitor": "safari",
+     "name": "Privacy Report"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Privacy dashboard on Start Page"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No plan."
+   },
+   "menuPattern": "privacy (report|dashboard)"
+  },
+  {
+   "id": "priv-popup-and-cookie-settings",
+   "name": "Pop-up blocking and cookie settings",
+   "category": "privacy-and-blocking",
+   "summary": "Block pop-ups and manage cookies.",
+   "members": [
+    {
+     "competitor": "safari",
+     "name": "Pop-up blocking and cookies settings"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "Chromium inherited."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-ai-sensitive-site-exclusions",
+   "name": "Keep AI away from sensitive sites",
+   "category": "privacy-and-blocking",
+   "summary": "The assistant never reads banking or other sensitive sites.",
+   "members": [
+    {
+     "competitor": "dia",
+     "name": "Sensitive-site exclusions for AI"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0034-browser-shape.md",
+    "note": "ADR-0034 (proposed) lets Profile policy limit AI; context is already explicit."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "priv-ai-feature-switches",
+   "name": "Switches to turn AI features off",
+   "category": "privacy-and-blocking",
+   "summary": "Settings to choose or disable AI features and data access.",
+   "members": [
+    {
+     "competitor": "firefox",
+     "name": "Planned Smart Window controls"
+    },
+    {
+     "competitor": "firefox",
+     "name": "AI Controls"
+    },
+    {
+     "competitor": "chrome",
+     "name": "Precise location, mic, captions permissions"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0034-browser-shape.md",
+    "note": "ADR-0034 (proposed): per-feature AI switches."
+   },
+   "menuPattern": null
+  }
+ ]
+}

@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton · Overprint Press</title>
+<meta name="description" content="Identity prototype: Dunton as an overprint press. Your work is the base plate; Steward prints on top in five removable inks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,800;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F3EEE3; --paper-2:#E8E0CF; --surface:#FFFCF5; --ink:#1B1A17; --ink-2:#4A463E; --rule:#1B1A1726; --rule-2:#1B1A1755;
+  --teal:#3ECFB2; --sun:#FFC945; --coral:#FF6B4A; --violet:#8B5CF6; --magenta:#E4599B;
+  --blend:multiply; --grain-op:.32; --grain-filter:none;
+  --disp:'Fraunces',Georgia,serif; --body:'Atkinson Hyperlegible',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#15140F; --paper-2:#211F19; --surface:#1B1A15; --ink:#F1EBDF; --ink-2:#C4BBAA; --rule:#F1EBDF24; --rule-2:#F1EBDF55;
+    --blend:screen; --grain-op:.14; --grain-filter:invert(1); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#15140F; --paper-2:#211F19; --surface:#1B1A15; --ink:#F1EBDF; --ink-2:#C4BBAA; --rule:#F1EBDF24; --rule-2:#F1EBDF55;
+  --blend:screen; --grain-op:.14; --grain-filter:invert(1); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--body);overflow-x:hidden}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono)}
+h1,h2,h3{font-family:var(--disp);font-weight:800;letter-spacing:-.015em;line-height:1.05;margin:0}
+h2{font-size:clamp(30px,4.4vw,50px)}
+p{margin:0}
+
+/* ---------- site-only print material ---------- */
+.riso{position:relative;isolation:isolate}
+.riso::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;opacity:var(--grain-op);filter:var(--grain-filter);mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+:root[data-theme="dark"] .riso::after{mix-blend-mode:screen}
+.hl{background:linear-gradient(var(--sun),var(--sun)) no-repeat 4px 88%/100% .36em;padding:0 .08em}
+:root[data-theme="dark"] .hl{background-image:linear-gradient(#FFC94566,#FFC94566)}
+.cbar{display:flex;align-items:center;gap:0;height:30px;margin:0 auto;max-width:1180px;padding:0 24px}
+.cbar i{display:block;width:22px;height:12px}
+.cbar .gap{flex:1;height:1px;background:var(--rule-2);margin:0 10px}
+.cbar svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.2;margin:0 8px}
+.dots{background-image:radial-gradient(var(--c,var(--teal)) 1.3px,transparent 1.6px);background-size:7px 7px}
+
+.partlabel{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;align-items:center;font:500 13px/1.3 var(--mono);padding:10px 24px;border-bottom:1.5px solid var(--ink);background:var(--paper-2)}
+.partlabel b{font-weight:600}
+.topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+.topbar .wrap{display:flex;align-items:center;gap:20px;height:58px}
+.wm{position:relative;font:900 26px/1 var(--disp);text-decoration:none;isolation:isolate}
+.wm::before,.wm::after{content:"Dunton";position:absolute;inset:0;z-index:-1;mix-blend-mode:var(--blend)}
+.wm::before{color:var(--teal);transform:translate(2px,1.5px)}
+.wm::after{color:var(--magenta);transform:translate(-1.5px,-1px);opacity:.8}
+.nav{display:flex;gap:18px;margin-left:auto;font-size:15px}
+.nav a{text-decoration:none;border-bottom:2px solid transparent}
+.nav a:hover{border-color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--ink);background:var(--surface);border-radius:999px;padding:8px 16px;font-weight:700;text-decoration:none;line-height:1.2}
+.btn.solid{background:var(--ink);color:var(--paper)}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:2px 2px 0 var(--coral)}
+
+/* hero */
+.hero{padding:56px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr);gap:40px;align-items:start}
+.eyebrow{font:500 13px/1.3 var(--mono);color:var(--ink-2);margin-bottom:16px;display:flex;gap:10px;align-items:center}
+.hero h1{font-size:clamp(42px,6vw,76px)}
+.lede{font-size:19px;margin-top:20px;color:var(--ink-2);max-width:34em}
+.lede strong{color:var(--ink)}
+.truth{margin-top:18px;font-family:var(--disp);font-weight:500;font-size:21px;line-height:1.35;border-left:4px solid var(--coral);padding-left:14px}
+.press{border:1.5px solid var(--ink);background:var(--surface);border-radius:6px;padding:12px}
+.hero-art{display:block;width:100%;height:auto;touch-action:pan-y;user-select:none}
+.hero-art .paper{fill:var(--paper)}
+.hero-art .k{color:var(--ink)}
+.hero-art .plate{mix-blend-mode:var(--blend);transition:opacity .35s}
+.hero-art .plate.lift{filter:drop-shadow(0 2px 3px #0003);cursor:grabbing}
+.f-disp{font-family:var(--disp);font-weight:800}.f-body{font-family:var(--body)}.f-mono{font-family:var(--mono)}
+.inks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.inkbtn{display:grid;grid-template-columns:26px 1fr;gap:2px 9px;align-items:center;text-align:left;border:1.5px solid var(--ink);background:var(--paper);border-radius:8px;padding:8px 10px;min-height:56px}
+.inkbtn .tin{grid-row:span 2;width:24px;height:24px;border-radius:50%;background:var(--p);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.inkbtn b{font-size:14px;line-height:1.2}
+.inkbtn small{font-size:12.5px;line-height:1.25;color:var(--ink-2)}
+.inkbtn[aria-pressed="false"]{border-style:dashed;background:transparent}
+.inkbtn[aria-pressed="false"] .tin{background:radial-gradient(var(--p) 1.2px,transparent 1.5px) 0 0/5px 5px}
+.inkbtn[aria-pressed="false"] b::after{content:" · off";font-weight:400;color:var(--ink-2)}
+.inkbtn.base{cursor:default;border-style:solid;background:var(--paper-2)}
+.caption{margin-top:12px;font-size:15px;min-height:3em}
+.tip{margin-top:8px;font:400 12.5px/1.4 var(--mono);color:var(--ink-2)}
+.proofbox{margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1.5px solid var(--ink);border-radius:8px;padding:10px 12px;background:var(--paper-2)}
+
+/* passes */
+.sec{padding:72px 0;scroll-margin-top:58px}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:end;margin-bottom:34px}
+.sec-head p{color:var(--ink-2);font-size:18px}
+.passes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;list-style:none;padding:0;margin:0}
+.pass{border:1.5px solid var(--ink);border-radius:6px;background:var(--surface);padding:12px 12px 16px}
+.pass svg{display:block;width:100%;height:auto;border-radius:3px}
+.pass svg .plate{transition:opacity .8s ease .15s}
+.pass h3{font-size:21px;margin:12px 0 6px;display:flex;align-items:center;gap:8px}
+.pass h3 .sw{width:16px;height:16px;border-radius:50%;background:var(--p);box-shadow:inset 0 0 0 1.5px var(--ink);flex:none}
+.pass .kicker{font:500 12px/1.3 var(--mono);color:var(--ink-2)}
+.pass p{font-size:15.5px;color:var(--ink-2)}
+.finale{margin-top:26px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;border-top:1.5px solid var(--ink);padding-top:18px;font-family:var(--disp);font-size:24px;font-weight:500}
+
+/* wet ink */
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.demo{border:1.5px solid var(--ink);border-radius:6px;padding:18px;background:var(--surface);position:relative}
+.demo h3{font-size:22px;margin-bottom:8px}
+.demo p{color:var(--ink-2);font-size:15.5px}
+.slip{margin-top:14px;font:500 13px/1.45 var(--mono);border-radius:4px;padding:10px 12px}
+.slip.wetslip{background:#FFC94540;border:1.5px dashed var(--ink-2);text-shadow:1.6px 1px 0 #FFC945aa}
+.slip.fixslip{background:var(--paper);border:1.5px solid var(--ink);display:flex;gap:8px;align-items:flex-start}
+.slip.fixslip svg{width:16px;height:16px;flex:none;stroke:var(--ink);fill:none;stroke-width:1.4;margin-top:2px}
+.slip.wiped{border:1.5px dashed var(--rule-2);color:var(--ink-2);background:linear-gradient(100deg,transparent 0 62%,#FF6B4A22 62% 70%,transparent 70%)}
+
+/* files */
+.tree{font:400 14.5px/1.85 var(--mono);background:var(--surface);border:1.5px solid var(--ink);border-radius:6px;padding:18px 20px;overflow-x:auto;margin:0;white-space:pre}
+.tree .p{display:inline-block;width:11px;height:11px;border-radius:2px;background:var(--p);box-shadow:inset 0 0 0 1px var(--ink);margin-right:8px;vertical-align:-1px}
+.tree .c{color:var(--ink-2)}
+.files{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:32px;align-items:start}
+.facts{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.facts li{border-top:1.5px solid var(--ink);padding-top:10px}
+.facts b{display:block;font-family:var(--disp);font-size:20px}
+
+/* download */
+.dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.dlcard{border:1.5px solid var(--ink);border-radius:6px;padding:22px;background:var(--surface);display:grid;gap:10px;align-content:start}
+.dlcard h3{font-size:26px}
+.dlcard .meta{font:400 13px/1.4 var(--mono);color:var(--ink-2)}
+.smallprint{margin-top:16px;font-size:15px;color:var(--ink-2)}
+footer.site-foot{padding:26px 0 40px;font-size:14px;color:var(--ink-2)}
+footer.site-foot .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+
+/* ---------- PART 2: the real browser ---------- */
+.part2{scroll-margin-top:58px;padding:30px 0 70px;border-top:1.5px solid var(--ink)}
+.part2 .intro{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;align-items:end;margin:22px 0 18px}
+.part2 .intro p{color:var(--ink-2);max-width:40em}
+.real-browser{display:block;width:100%;height:800px;border:0}
+
+@media (max-width:900px){
+  .hero .wrap,.sec-head,.files,.trio,.dl{grid-template-columns:minmax(0,1fr)}
+  .passes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nav a.opt{display:none}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .wrap{padding:0 16px}
+  .partlabel{padding:8px 16px}
+  .cbar{padding:0 16px}
+  .passes{grid-template-columns:minmax(0,1fr)}
+  .inks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nav{gap:12px}
+  .hero{padding-top:34px}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="reg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M0 12h24M12 0v24"/></symbol></svg>
+
+<div class="partlabel"><span><b>Part 1 · The site</b> — Dunton's marketing page, identity: Overprint Press</span><a href="#browser">Skip to Part 2 · The browser ↓</a></div>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="wm" href="#top" aria-label="Dunton, home">Dunton</a>
+    <nav class="nav" aria-label="Site">
+      <a class="opt" href="#passes">Passes</a>
+      <a class="opt" href="#files">Files</a>
+      <a class="opt" href="#download">Download</a>
+      <a href="#browser">Try it</a>
+    </nav>
+    <button class="btn" id="themeBtn" type="button" aria-pressed="false">Dark sheet</button>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero riso" aria-labelledby="h1">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow"><svg width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.3" aria-hidden="true"><use href="#reg"/></svg>A browser for projects that last days to months</p>
+      <h1 id="h1">Your work is the <span class="hl">base plate.</span></h1>
+      <p class="lede">Dunton keeps your tabs, notes and files in projects. <strong>Steward</strong>, the agent that lives in it, prints its help on top of your work in five inks. Each ink means one thing. Each one comes off.</p>
+      <p class="truth">A tab is not the work. A tab is one temporary view into the work.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:24px">
+        <a class="btn solid" href="#download">Download for macOS</a>
+        <a class="btn" href="#browser">Run the press ↓</a>
+      </div>
+    </div>
+    <div>
+      <div class="press">
+<svg id="heroArt" class="hero-art" viewBox="0 0 720 470" role="img" aria-labelledby="artTitle">
+<title id="artTitle">A print of the Dunton browser on the House project: your tabs in black, five colour plates of Steward's work on top.</title>
+<defs>
+  <symbol id="regA" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5" fill="none"/><path d="M0 12h24M12 0v24" fill="none"/></symbol>
+  <pattern id="htTeal" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="2.5" cy="2.5" r="1.6" fill="#3ECFB2"/></pattern>
+  <pattern id="htCoral" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2.5" cy="2.5" r="1.4" fill="#FF6B4A"/></pattern>
+  <pattern id="htViolet" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(75)"><circle cx="2" cy="2" r="1.1" fill="#8B5CF6"/></pattern>
+</defs>
+<rect class="paper" width="720" height="470" fill="#F3EEE3"/>
+<g class="k" color="#1B1A17" fill="currentColor">
+  <use href="#regA" x="10" y="10" width="24" height="24" stroke="currentColor" stroke-width="1.2"/>
+  <use href="#regA" x="686" y="436" width="24" height="24" stroke="currentColor" stroke-width="1.2"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="40" y="36" width="640" height="390" rx="12"/><circle cx="58" cy="56" r="4.5"/><circle cx="73" cy="56" r="4.5"/><circle cx="88" cy="56" r="4.5"/>
+  <g stroke-width="1.1"><rect x="112" y="46" width="70" height="20" rx="5"/><rect x="188" y="46" width="70" height="20" rx="5"/><rect x="264" y="46" width="70" height="20" rx="5"/><rect x="340" y="46" width="70" height="20" rx="5"/><rect x="416" y="46" width="70" height="20" rx="5"/><rect x="492" y="46" width="70" height="20" rx="5"/><rect x="568" y="46" width="44" height="20" rx="5"/></g>
+  <path d="M40 74H680M230 74V426" stroke-width="1.2"/>
+  <rect x="250" y="86" width="410" height="22" rx="11" stroke-width="1.1"/></g>
+  <g class="f-mono" font-size="8.5"><text x="119" y="59">flooringguide</text><text x="195" y="59">oak-quote.pdf</text><text x="271" y="59">vinyl-quote</text><text x="347" y="59">Re: subfloor</text><text x="423" y="59">acme · jobs</text><text x="499" y="59">sdk-docs</text><text x="577" y="59">+25</text>
+  <text x="56" y="98" font-size="9.5">Personal ▾</text><text x="264" y="101" font-size="9.5">flooringguide.com/oak-vs-vinyl</text></g>
+  <text x="56" y="125" class="f-disp" font-size="19">House</text>
+  <g class="f-body" font-size="10.5"><text x="70" y="150">Oak vs vinyl durability</text><text x="70" y="184">Quote: oak plank, 11% lower</text><text x="70" y="218">File 4 Saturday captures</text><text x="70" y="252">Draft: email to contractor</text><text x="70" y="286">Receipt 0142 · 12 sources</text><text x="70" y="320">Run 14 · 2 quotes</text><text x="70" y="354">Next: compare finalists</text></g>
+  <g fill="none" stroke="currentColor" stroke-width="1.1"><rect x="56" y="142" width="8" height="8"/><rect x="56" y="176" width="8" height="8"/><rect x="56" y="210" width="8" height="8"/><rect x="56" y="244" width="8" height="8"/><rect x="56" y="278" width="8" height="8"/><rect x="56" y="312" width="8" height="8"/><rect x="56" y="346" width="8" height="8"/></g>
+  <text x="256" y="152" class="f-disp" font-size="21">Oak vs vinyl, in a kitchen</text>
+  <g opacity=".85"><rect x="256" y="170" width="384" height="5"/><rect x="256" y="182" width="368" height="5"/><rect x="256" y="194" width="376" height="5"/><rect x="256" y="206" width="240" height="5"/><rect x="256" y="230" width="380" height="5"/><rect x="256" y="242" width="352" height="5"/><rect x="256" y="254" width="370" height="5"/><rect x="256" y="266" width="300" height="5"/><rect x="256" y="290" width="372" height="5"/><rect x="256" y="302" width="200" height="5"/></g>
+</g>
+<g class="plate" data-plate="teal" fill="#3ECFB2">
+  <use href="#regA" x="10" y="10" width="24" height="24" stroke="#3ECFB2" stroke-width="1.6"/><use href="#regA" x="686" y="436" width="24" height="24" stroke="#3ECFB2" stroke-width="1.6"/>
+  <rect x="50" y="139" width="174" height="16" fill="url(#htTeal)"/><rect x="50" y="173" width="174" height="16" fill="url(#htTeal)"/><rect x="50" y="343" width="174" height="16" fill="url(#htTeal)"/>
+  <rect x="56" y="142" width="8" height="8"/><rect x="56" y="176" width="8" height="8"/><rect x="56" y="346" width="8" height="8"/>
+  <rect x="112" y="67" width="70" height="4"/><rect x="188" y="67" width="70" height="4"/><rect x="264" y="67" width="70" height="4"/>
+  <rect x="146" y="108" width="76" height="20" rx="10"/><text x="156" y="122" class="f-mono" font-size="9" fill="#1B1A17">▭ tray · 3</text>
+</g>
+<g class="plate" data-plate="sun" fill="#FFC945">
+  <use href="#regA" x="10" y="10" width="24" height="24" stroke="#FFC945" stroke-width="1.6"/><use href="#regA" x="686" y="436" width="24" height="24" stroke="#FFC945" stroke-width="1.6"/>
+  <rect x="50" y="207" width="174" height="16"/><rect x="50" y="241" width="174" height="16"/>
+  <rect x="430" y="332" width="230" height="76" rx="6"/>
+  <g fill="#1B1A17"><text x="442" y="349" class="f-mono" font-size="8.5">◌ wet ink · Steward suggests</text><text x="442" y="367" class="f-body" font-size="12" font-weight="700">File 4 Saturday captures</text><text x="442" y="383" class="f-body" font-size="11">→ House ▸ Quotes</text><text x="442" y="399" class="f-mono" font-size="8">Enter fixes · Delete wipes</text></g>
+</g>
+<g class="plate" data-plate="coral" fill="#FF6B4A">
+  <use href="#regA" x="10" y="10" width="24" height="24" stroke="#FF6B4A" stroke-width="1.6"/><use href="#regA" x="686" y="436" width="24" height="24" stroke="#FF6B4A" stroke-width="1.6"/>
+  <path fill="url(#htCoral)" d="M256 332H406V398L398.5 406L391 398L383.5 406L376 398L368.5 406L361 398L353.5 406L346 398L338.5 406L331 398L323.5 406L316 398L308.5 406L301 398L293.5 406L286 398L278.5 406L271 398L263.5 406L256 398Z"/>
+  <rect x="256" y="332" width="150" height="20"/><rect x="56" y="278" width="8" height="8"/>
+  <g fill="#1B1A17"><text x="264" y="346" class="f-mono" font-size="9.5" font-weight="600">≡ Receipt 0142</text><text x="264" y="370" class="f-body" font-size="11" font-weight="700">12 sources saved</text><text x="264" y="385" class="f-body" font-size="11" font-weight="700">to Kitchen Flooring</text></g>
+</g>
+<g class="plate" data-plate="violet" fill="#8B5CF6">
+  <use href="#regA" x="10" y="10" width="24" height="24" stroke="#8B5CF6" stroke-width="1.6"/><use href="#regA" x="686" y="436" width="24" height="24" stroke="#8B5CF6" stroke-width="1.6"/>
+  <rect x="256" y="115" width="404" height="8" rx="4" fill="url(#htViolet)"/><rect x="256" y="115" width="250" height="8" rx="4"/>
+  <rect x="56" y="312" width="8" height="8"/><rect x="172" y="309" width="44" height="15" rx="7.5"/><text x="180" y="320" class="f-mono" font-size="8.5" fill="#1B1A17">▸ live</text>
+</g>
+<g class="plate" data-plate="magenta" fill="#E4599B">
+  <use href="#regA" x="10" y="10" width="24" height="24" stroke="#E4599B" stroke-width="1.6"/><use href="#regA" x="686" y="436" width="24" height="24" stroke="#E4599B" stroke-width="1.6"/>
+  <ellipse cx="196" cy="180" rx="31" ry="10.5" fill="none" stroke="#E4599B" stroke-width="2.2"/>
+  <circle cx="330" cy="50" r="4"/><circle cx="244" cy="233" r="2.6"/><circle cx="244" cy="245" r="2.6"/><circle cx="244" cy="257" r="2.6"/><circle cx="244" cy="269" r="2.6"/>
+  <rect x="560" y="137" width="100" height="20" rx="10"/><text x="571" y="151" class="f-mono" font-size="9.5" fill="#1B1A17">+ 3 changes</text>
+</g>
+</svg>
+      </div>
+      <div class="inks" role="group" aria-label="Print plates">
+        <button class="inkbtn base" type="button" aria-disabled="true" style="--p:var(--ink)"><span class="tin"></span><b>Black</b><small>Your tabs. Always printed.</small></button>
+        <button class="inkbtn" type="button" data-plate="teal" aria-pressed="true" style="--p:var(--teal)"><span class="tin"></span><b>Teal</b><small>What Steward filed</small></button>
+        <button class="inkbtn" type="button" data-plate="sun" aria-pressed="true" style="--p:var(--sun)"><span class="tin"></span><b>Sunflower</b><small>Suggestions, still wet</small></button>
+        <button class="inkbtn" type="button" data-plate="coral" aria-pressed="true" style="--p:var(--coral)"><span class="tin"></span><b>Coral</b><small>Writes, with receipts</small></button>
+        <button class="inkbtn" type="button" data-plate="violet" aria-pressed="true" style="--p:var(--violet)"><span class="tin"></span><b>Violet</b><small>Runs in progress</small></button>
+        <button class="inkbtn" type="button" data-plate="magenta" aria-pressed="true" style="--p:var(--magenta)"><span class="tin"></span><b>Magenta</b><small>Changed while away</small></button>
+      </div>
+      <p class="caption" id="caption" aria-live="polite"></p>
+      <p class="tip">Press tip: Shift-drag a plate, or Shift+arrow on its ink button, to bring it into register.</p>
+      <div class="proofbox" id="proofBox" hidden><span>All five plates sit on the crosshairs.</span><button class="btn solid" type="button" id="proofBtn">Pull a proof print (.svg)</button></div>
+    </div>
+  </div>
+</section>
+
+<div class="cbar" aria-hidden="true"><svg><use href="#reg"/></svg><i style="background:var(--ink)"></i><i style="background:var(--teal)"></i><i style="background:var(--sun)"></i><i style="background:var(--coral)"></i><i style="background:var(--violet)"></i><i style="background:var(--magenta)"></i><span class="gap"></span><i style="background:color-mix(in srgb,var(--ink) 75%,transparent)"></i><i style="background:color-mix(in srgb,var(--ink) 50%,transparent)"></i><i style="background:color-mix(in srgb,var(--ink) 25%,transparent)"></i><svg><use href="#reg"/></svg></div>
+
+<section class="sec riso" id="passes" aria-labelledby="passesH">
+  <div class="wrap">
+    <div class="sec-head"><h2 id="passesH">Six passes through the press.</h2><p>Dunton prints a project one ink at a time, each in register with the last. Black is yours. The other five are Steward's, and each one means a single thing: where its help landed.</p></div>
+    <ol class="passes">
+      <li class="pass" style="--p:var(--ink)"><div class="pass-art"></div><h3><span class="sw"></span>Your raw tabs</h3><p class="kicker">Pass 1 · black</p><p>31 tabs, 3 projects, no order yet. Nothing here is Steward's. This plate never comes off.</p></li>
+      <li class="pass" style="--p:var(--teal)"><div class="pass-art"></div><h3><span class="sw"></span>Steward files things</h3><p class="kicker">Pass 2 · teal · the tray</p><p>3 tabs and a quote go into House. Filed, never closed. The tab can go; the work stays.</p></li>
+      <li class="pass" style="--p:var(--sun)"><div class="pass-art"></div><h3><span class="sw"></span>Suggestions print wet</h3><p class="kicker">Pass 3 · sunflower · review</p><p>File 4 Saturday captures? Draft the subfloor email? Nothing is kept until you fix it.</p></li>
+      <li class="pass" style="--p:var(--coral)"><div class="pass-art"></div><h3><span class="sw"></span>Every write, a receipt</h3><p class="kicker">Pass 4 · coral · receipts</p><p>Receipt 0142: 12 sources saved to Kitchen Flooring. Each receipt has an undo.</p></li>
+      <li class="pass" style="--p:var(--violet)"><div class="pass-art"></div><h3><span class="sw"></span>Runs show their work</h3><p class="kicker">Pass 5 · violet · status</p><p>Run 14 is comparing 2 quotes. Watch it, or close the lid and come back.</p></li>
+      <li class="pass" style="--p:var(--magenta)"><div class="pass-art"></div><h3><span class="sw"></span>What changed while you were away</h3><p class="kicker">Pass 6 · magenta · chrome</p><p>Away 23 days: 3 changes, 1 blocker. Marked in the margin, never rewritten.</p></li>
+    </ol>
+    <div class="finale"><span>The finished print is the browser itself.</span><a class="btn solid" href="#browser">See it run ↓</a></div>
+  </div>
+</section>
+
+<section class="sec riso" aria-labelledby="wetH" style="background:var(--paper-2)">
+  <div class="wrap">
+    <div class="sec-head"><h2 id="wetH">Steward's ink stays wet until you say so.</h2><p>Steward proposes. You review. A proposal is printed but not fixed: you can read it, and nothing has been saved yet.</p></div>
+    <div class="trio">
+      <div class="demo"><h3>Wet</h3><p>A suggestion arrives in sunflower, slightly off register. Press Enter on it to fix it.</p><div class="slip wetslip">◌ proposed · Steward<br>File 4 Saturday captures → House ▸ Quotes</div></div>
+      <div class="demo"><h3>Fixed</h3><p>Accepted ink dries into your project and the press prints a coral receipt.</p><div class="slip fixslip"><svg aria-hidden="true"><use href="#reg"/></svg><span>Receipt 0143 · Filed 4 captures → House ▸ Quotes · undo</span></div></div>
+      <div class="demo"><h3>Wiped</h3><p>Press Delete and the sheet is clean again. Nothing was written, so there is no receipt.</p><div class="slip wiped">Wiped · Draft: email to contractor · undo</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec riso" id="files" aria-labelledby="filesH">
+  <div class="wrap">
+    <div class="sec-head"><h2 id="filesH">Under the ink, plain files.</h2><p>Every plate is a folder you can open. Markdown and JSON, on your disk, in a folder you own.</p></div>
+    <div class="files">
+<pre class="tree" aria-label="Folder layout of a Dunton project">~/Dunton/Personal/
+└─ House/
+   ├─ <span class="p" style="--p:var(--ink)"></span>project.md          <span class="c"># your notes, your Next: line</span>
+   ├─ <span class="p" style="--p:var(--teal)"></span>tray/               <span class="c"># 14 sources, filed</span>
+   ├─ <span class="p" style="--p:var(--sun)"></span>review/             <span class="c"># 2 proposals, still wet</span>
+   ├─ <span class="p" style="--p:var(--coral)"></span>receipts/0142.md    <span class="c"># 12 sources saved</span>
+   ├─ <span class="p" style="--p:var(--violet)"></span>runs/0014.log       <span class="c"># comparing 2 quotes</span>
+   └─ <span class="p" style="--p:var(--magenta)"></span>changes/since-30-sep.md
+├─ Interviews/Acme prep/
+└─ Product work/</pre>
+      <ul class="facts">
+        <li><b>Grep it, move it, back it up.</b>Any editor opens it. Any sync tool copies it.</li>
+        <li><b>Delete Dunton, keep the folder.</b>Your projects do not live inside the app.</li>
+        <li><b>Receipts are files too.</b>Each write Steward makes is one Markdown file you can read or revert.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec riso" id="download" aria-labelledby="dlH" style="background:var(--paper-2)">
+  <div class="wrap">
+    <div class="sec-head"><h2 id="dlH">Take a sheet home.</h2><p>Two ways in. Same projects, same Steward, same files.</p></div>
+    <div class="dl">
+      <div class="dlcard"><h3>Dunton for macOS</h3><p>The full browser: projects in the sidebar, Steward on the side, receipts for every write.</p><p class="meta">0.9 preview · macOS 14 or later · Apple silicon and Intel · 162 MB</p><a class="btn solid" href="#download" style="justify-self:start">Download the .dmg</a></div>
+      <div class="dlcard"><h3>Chrome extension</h3><p>Steward and the tray inside the Chrome you already use. Moves to Dunton when you do.</p><p class="meta">Chrome 131 or later · 2.1 MB · reads only the tabs you file</p><a class="btn" href="#download" style="justify-self:start">Add to Chrome</a></div>
+    </div>
+    <p class="smallprint">Free during the preview. No account needed. Your projects stay in ~/Dunton.</p>
+  </div>
+</section>
+
+<div class="cbar" aria-hidden="true"><svg><use href="#reg"/></svg><i style="background:var(--magenta)"></i><i style="background:var(--violet)"></i><i style="background:var(--coral)"></i><i style="background:var(--sun)"></i><i style="background:var(--teal)"></i><i style="background:var(--ink)"></i><span class="gap"></span><svg><use href="#reg"/></svg></div>
+<footer class="site-foot riso"><div class="wrap"><span>Dunton · printed in six passes, every one removable.</span><span class="mono">Black is yours. The rest is on top.</span></div></footer>
+
+<!-- ================= PART 2 ================= -->
+<section class="part2" id="browser" aria-labelledby="p2h">
+  <div class="partlabel" style="border-top:0"><span><b>Part 2 · The browser</b> — the real Dunton browser</span><span>House · Personal profile</span></div>
+  <div class="wrap">
+    <div class="intro"><h2 id="p2h" style="font-size:clamp(28px,3.6vw,40px)">The finished print.</h2><p>The real thing. Same House Project, in Dunton's own design. Focus a suggestion and press Enter to accept it.</p></div>
+    <iframe class="real-browser" src="real-browser.html" title="Dunton Browser, interactive demo" loading="lazy"></iframe>
+  </div>
+</section>
+</main>
+
+<div class="sr" aria-live="polite" id="live"></div>
+
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const say = t => { const l = $('#live'); l.textContent = ''; requestAnimationFrame(() => { l.textContent = t; }); };
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* theme */
+const html = document.documentElement, themeBtn = $('#themeBtn');
+const rb = $('iframe.real-browser');
+const setTheme = t => { html.dataset.theme = t; themeBtn.textContent = t === 'dark' ? 'Light sheet' : 'Dark sheet'; themeBtn.setAttribute('aria-pressed', String(t === 'dark')); rb.src = 'real-browser.html?theme=' + t; };
+setTheme(matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+themeBtn.addEventListener('click', () => setTheme(html.dataset.theme === 'dark' ? 'light' : 'dark'));
+
+/* ---------- hero press ---------- */
+const art = $('#heroArt');
+const PLATES = ['teal', 'sun', 'coral', 'violet', 'magenta'];
+const INFO = {
+  teal: ['Teal', 'what Steward filed into House'], sun: ['Sunflower', "Steward's 2 wet suggestions"],
+  coral: ['Coral', 'the receipt for 12 saved sources'], violet: ['Violet', 'Run 14 in progress'],
+  magenta: ['Magenta', 'the 3 changes since you left on 30 Sep']
+};
+const off = { teal: [2, -1], sun: [-3, 2], coral: [1, 3], violet: [-2, -2], magenta: [3, 1] };
+let moved = false;
+const plateEl = p => art.querySelector(`[data-plate="${p}"]`);
+const place = p => plateEl(p).setAttribute('transform', `translate(${off[p][0]} ${off[p][1]})`);
+PLATES.forEach(place);
+const inRegister = () => PLATES.every(p => off[p][0] === 0 && off[p][1] === 0);
+const checkRegister = () => { $('#proofBox').hidden = !(moved && inRegister()); };
+function caption() {
+  const offP = PLATES.filter(p => $(`.inkbtn[data-plate="${p}"]`).getAttribute('aria-pressed') === 'false');
+  const c = $('#caption');
+  if (!offP.length) { c.textContent = "All six passes printed: your tabs in black, five plates of Steward's work on top. Switch any plate off."; return; }
+  if (offP.length === 5) { c.textContent = 'Only black left. This is House exactly as you left it: your tabs, your notes, nothing added.'; return; }
+  c.textContent = `${offP.map(p => INFO[p][0]).join(', ')} off. You're seeing House without ${offP.map(p => INFO[p][1]).join(', ')}. Your black plate never moves.`;
+}
+caption();
+$$('.inkbtn[data-plate]').forEach(b => {
+  const p = b.dataset.plate;
+  b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on));
+    plateEl(p).style.opacity = on ? '1' : '0';
+    caption();
+  });
+  b.addEventListener('keydown', e => {
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (!e.shiftKey || !d) return;
+    e.preventDefault();
+    off[p] = [off[p][0] + d[0], off[p][1] + d[1]];
+    place(p); moved = true; checkRegister();
+    const [x, y] = off[p];
+    say(x === 0 && y === 0 ? `${INFO[p][0]} plate in register.` : `${INFO[p][0]} plate ${Math.abs(x)} ${x < 0 ? 'left' : 'right'}, ${Math.abs(y)} ${y < 0 ? 'up' : 'down'} of register.`);
+  });
+});
+let drag = null;
+const svgPt = e => new DOMPoint(e.clientX, e.clientY).matrixTransform(art.getScreenCTM().inverse());
+art.addEventListener('pointerdown', e => {
+  if (!e.shiftKey) return;
+  const g = e.target.closest('.plate');
+  if (!g || g.style.opacity === '0') return;
+  e.preventDefault();
+  const p = g.dataset.plate, pt = svgPt(e);
+  drag = { p, sx: pt.x, sy: pt.y, ox: off[p][0], oy: off[p][1] };
+  art.setPointerCapture(e.pointerId); g.classList.add('lift');
+});
+art.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const pt = svgPt(e);
+  off[drag.p] = [drag.ox + pt.x - drag.sx, drag.oy + pt.y - drag.sy];
+  place(drag.p);
+});
+const endDrag = () => {
+  if (!drag) return;
+  const p = drag.p, o = off[p];
+  off[p] = Math.hypot(o[0], o[1]) <= 2 ? [0, 0] : o.map(v => Math.round(v));
+  place(p); plateEl(p).classList.remove('lift');
+  moved = true; drag = null; checkRegister();
+  say(inRegister() ? 'All five plates in register. You can pull a proof print.' : `${INFO[p][0]} plate moved.`);
+};
+art.addEventListener('pointerup', endDrag);
+art.addEventListener('pointercancel', endDrag);
+$('#proofBtn').addEventListener('click', () => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const c = art.cloneNode(true);
+  c.removeAttribute('id'); c.removeAttribute('class');
+  c.setAttribute('xmlns', NS); c.setAttribute('width', '1440'); c.setAttribute('height', '940');
+  const st = document.createElementNS(NS, 'style');
+  st.textContent = '.plate{mix-blend-mode:multiply}.f-disp{font-family:Fraunces,Georgia,serif;font-weight:800}.f-body{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}.f-mono{font-family:"IBM Plex Mono",Menlo,monospace}';
+  c.prepend(st);
+  const t = document.createElementNS(NS, 'text');
+  t.setAttribute('x', '40'); t.setAttribute('y', '452'); t.setAttribute('font-size', '10'); t.setAttribute('class', 'f-mono'); t.setAttribute('fill', '#1B1A17');
+  const on = PLATES.filter(p => plateEl(p).style.opacity !== '0').length;
+  t.textContent = `Proof print · Dunton · House · black + ${on} plates, in register · 23 Oct 2026`;
+  c.append(t);
+  const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(c)], { type: 'image/svg+xml' }));
+  const a = document.createElement('a'); a.href = url; a.download = 'dunton-proof-print.svg';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  say('Proof print downloaded.');
+});
+
+/* ---------- pass cards: clone the press, print one more plate per pass ---------- */
+const passes = $$('.pass');
+passes.forEach((card, i) => {
+  const c = art.cloneNode(true);
+  c.removeAttribute('id'); c.setAttribute('aria-hidden', 'true'); c.removeAttribute('role');
+  c.querySelector('title')?.remove();
+  $$('.plate', c).forEach((g, j) => {
+    g.setAttribute('transform', 'translate(0 0)');
+    g.style.opacity = j < i - 1 ? '1' : '0';
+    if (j === i - 1) g.dataset.fresh = '1';
+  });
+  card.querySelector('.pass-art').append(c);
+});
+const printFresh = card => { const g = card.querySelector('[data-fresh]'); if (g) g.style.opacity = '1'; };
+if (reduced() || !('IntersectionObserver' in window)) passes.forEach(printFresh);
+else {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { printFresh(e.target); io.unobserve(e.target); } }), { threshold: .5 });
+  passes.forEach(p => io.observe(p));
+}
+
+/* ---------- the real browser ---------- */
+window.addEventListener('message', e => { if (e.data && e.data.type === 'dunton-real-browser:height' && e.source === rb.contentWindow) rb.style.height = e.data.height + 'px'; });
+})();
+</script>
+</body>
+</html>

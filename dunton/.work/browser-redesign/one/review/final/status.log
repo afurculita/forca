@@ -1,0 +1,67 @@
+latest.js: 66 variants · 47/47 views checked · 104 moments pending
+accepted      13-activation/d      band green
+blocked       06-threads/g         band green · Reach: ai.feature.threads/threads-unwanted · needs 4 reviews
+needs review  16-knowledge/g       band green · needs 2 reviews
+needs review  18-domains/g         band green · needs 2 reviews
+blocked       19-provider-binding/g band green · Reach: ai.feature.provider/provider-conversations-unwanted · needs 3 reviews
+needs review  02-frame/core        band green · needs 15 reviews
+accepted      43-isolation/d       band green
+blocked       08-shape/d           band amber · 1 blocks
+accepted      14-restore/d         band amber
+blocked       03-home/d            band amber · 1 blocks · needs 6 reviews
+blocked       07-command/d         band red · 2 blocks
+accepted      10-switcher/e        band amber
+blocked       11-spaces/b          band red · 2 blocks
+accepted      15-splits/d          band amber
+needs review  17-workbench/e       band green · needs 8 reviews
+accepted      01-default-browser/g band amber
+needs review  00-first-run/a       band green · needs 1 reviews
+accepted      42-profile-import/a  band green
+blocked       70-lens/g            band green · 1 blocks · needs 3 reviews
+accepted      05-extensions/a      band amber
+accepted      60-history/a         band amber
+accepted      63-bangs/a           band green
+accepted      04-browsing/d        band amber
+accepted      61-downloads/d       band amber
+blocked       62-library/d         band red · 9 blocks
+accepted      34-glance-archive/a  band amber
+accepted      30-window-glance/d   band amber
+needs review  31-inline-glance/d   band amber · needs 2 reviews
+accepted      32-glance-promotion/d band amber
+accepted      33-glance-close/d    band amber
+accepted      35-glance-overflow/d band amber
+accepted      12-create-profile/g  band amber
+accepted      40-space-binding/a   band amber
+accepted      41-profile-groups/d  band amber
+accepted      13-activation/a      band amber
+accepted      17e-health/a         band amber
+accepted      25-export-sync/a     band amber
+accepted      26-vault/a           band amber
+accepted      17d-run-review/d     band green
+accepted      24-route-rules/g     band green
+accepted      20-routeplan/d       band amber
+accepted      21-route-conflict/d  band amber
+accepted      22-external-link/d   band amber
+accepted      23-route-announce/d  band amber
+needs review  50-run-context/a     band amber · needs 1 reviews
+needs review  52-lease-audit/a     band amber · needs 1 reviews
+accepted      51-lease-grant/d     band amber
+needs review  53-brokered-actions/d band amber · needs 1 reviews
+accepted      18-domains/a         band amber
+accepted      19-provider-binding/a band amber
+accepted      06-threads/d         band amber
+accepted      16-knowledge/d       band amber
+needs review  02-frame/look:quiet-spine band green · needs 1 reviews
+needs review  02-frame/look:hairline-rail band amber · needs 1 reviews
+needs review  02-frame/look:frame-chip band amber · needs 1 reviews
+needs review  02-frame/look:02-d   band amber · needs 1 reviews
+needs review  02-frame/look:02-e   band amber · needs 1 reviews
+needs review  02-frame/look:02-f   band amber · needs 1 reviews
+needs review  24-route-rules/d     band green · needs 4 reviews
+blocked       61-downloads/a       band green · Reach: downloads.folder/folder-line
+blocked       62-library/a         band green · Reach: bookmarks.search/options
+needs review  70-lens/a            band green · needs 1 reviews
+blocked       25-export-sync/d     band red
+blocked       52-lease-audit/d     band red · Reach: ai.acts/ended-it, run.colour/run-bar · needs 1 reviews
+blocked       17-workbench/d       band amber · Reach: ai.project/sensitive
+needs review  17-workbench/f       band green · needs 3 reviews

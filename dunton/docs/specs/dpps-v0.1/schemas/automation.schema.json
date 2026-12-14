@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dunton:dpps:0.1:schema:automation",
+  "title": "DPPS automation collection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "automations"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/schema_version"
+    },
+    "project_id": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+    },
+    "automations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "automation_id",
+          "name",
+          "enabled",
+          "trigger",
+          "actions"
+        ],
+        "properties": {
+          "automation_id": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "trigger": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "manual",
+                  "schedule",
+                  "event",
+                  "resource_change",
+                  "condition"
+                ]
+              },
+              "cron": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "event_type": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "resource_pattern": {
+                "type": "string",
+                "maxLength": 2048
+              },
+              "condition": {
+                "type": "string",
+                "maxLength": 10000
+              }
+            }
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 10000
+            }
+          },
+          "actions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "rule",
+                    "skill",
+                    "run",
+                    "notify",
+                    "route",
+                    "capture",
+                    "update_status"
+                  ]
+                },
+                "skill_path": {
+                  "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/relative_path"
+                },
+                "runtime_binding_id": {
+                  "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+                },
+                "configuration": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/capability_request"
+            }
+          },
+          "created_at": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+          },
+          "updated_at": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+          },
+          "extensions": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/extensions"
+          }
+        }
+      }
+    },
+    "extensions": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/extensions"
+    }
+  }
+}

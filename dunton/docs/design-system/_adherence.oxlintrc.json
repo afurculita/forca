@@ -1,0 +1,607 @@
+{
+  "plugins": [
+    "react",
+    "import"
+  ],
+  "rules": {
+    "react/forbid-elements": [
+      "warn",
+      {
+        "forbid": []
+      }
+    ],
+    "no-restricted-imports": [
+      "warn",
+      {
+        "patterns": [
+          {
+            "group": [
+              "components/chrome/**",
+              "components/core/**",
+              "components/review/**",
+              "components/status/**",
+              "components/tray/**"
+            ],
+            "message": "Import design-system components from 'index.js', not component internals."
+          }
+        ]
+      }
+    ],
+    "no-restricted-syntax": [
+      "warn",
+      {
+        "selector": "Literal[value=/#[0-9a-fA-F]{3,8}\\b/]",
+        "message": "Raw hex color — use a design-system color token via var()."
+      },
+      {
+        "selector": "Literal[value=/\\b\\d+px\\b/]",
+        "message": "Raw px value — use a design-system spacing token via var()."
+      },
+      {
+        "selector": "Literal[value=/font-family\\s*:\\s*(?!['\\\"]?(?:Bricolage Grotesque|IBM Plex Sans|IBM Plex Mono))/i]",
+        "message": "Font not provided by the design system. Available: Bricolage Grotesque, IBM Plex Sans, IBM Plex Mono."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Badge'] > JSXAttribute > JSXIdentifier[name!=/^(?:tone|icon|children|key|ref|className|style|children)$/]",
+        "message": "<Badge> doesn't accept that prop. Declared props: tone, icon, children."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Badge'] > JSXAttribute[name.name='tone'] > Literal[value!=/^(?:neutral|accent|ok|warn|error|delta)$/]",
+        "message": "<Badge> tone must be one of 'neutral' | 'accent' | 'ok' | 'warn' | 'error' | 'delta'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Button'] > JSXAttribute > JSXIdentifier[name!=/^(?:variant|tone|size|icon|kbd|loading|full|disabled|type|onClick|children|key|ref|className|style|children)$/]",
+        "message": "<Button> doesn't accept that prop. Declared props: variant, tone, size, icon, kbd, loading, full, disabled, type, onClick, children."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Button'] > JSXAttribute[name.name='variant'] > Literal[value!=/^(?:primary|neutral|ghost|danger)$/]",
+        "message": "<Button> variant must be one of 'primary' | 'neutral' | 'ghost' | 'danger'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Button'] > JSXAttribute[name.name='tone'] > Literal[value!=/^(?:tray|review|receipt|status)$/]",
+        "message": "<Button> tone must be one of 'tray' | 'review' | 'receipt' | 'status'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Button'] > JSXAttribute[name.name='size'] > Literal[value!=/^(?:md|sm)$/]",
+        "message": "<Button> size must be one of 'md' | 'sm'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Button'] > JSXAttribute[name.name='type'] > Literal[value!=/^(?:button|submit)$/]",
+        "message": "<Button> type must be one of 'button' | 'submit'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Chip'] > JSXAttribute > JSXIdentifier[name!=/^(?:tone|icon|onAccept|onDismiss|children|key|ref|className|style|children)$/]",
+        "message": "<Chip> doesn't accept that prop. Declared props: tone, icon, onAccept, onDismiss, children."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Chip'] > JSXAttribute[name.name='tone'] > Literal[value!=/^(?:suggest|context)$/]",
+        "message": "<Chip> tone must be one of 'suggest' | 'context'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='ClaimCard'] > JSXAttribute > JSXIdentifier[name!=/^(?:claim|citations|status|detail|onOpenCitation|key|ref|className|style|children)$/]",
+        "message": "<ClaimCard> doesn't accept that prop. Declared props: claim, citations, status, detail, onOpenCitation."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='ClaimCard'] > JSXAttribute[name.name='status'] > Literal[value!=/^(?:supported|unverified|contradicted)$/]",
+        "message": "<ClaimCard> status must be one of 'supported' | 'unverified' | 'contradicted'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='ConfirmWrite'] > JSXAttribute > JSXIdentifier[name!=/^(?:icon|text|key|ref|className|style|children)$/]",
+        "message": "<ConfirmWrite> doesn't accept that prop. Declared props: icon, text."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='DiffLine'] > JSXAttribute > JSXIdentifier[name!=/^(?:kind|text|key|ref|className|style|children)$/]",
+        "message": "<DiffLine> doesn't accept that prop. Declared props: kind, text."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='DiffLine'] > JSXAttribute[name.name='kind'] > Literal[value!=/^(?:add|del|ctx)$/]",
+        "message": "<DiffLine> kind must be one of 'add' | 'del' | 'ctx'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='EmptyState'] > JSXAttribute > JSXIdentifier[name!=/^(?:illustration|title|body|action|width|key|ref|className|style|children)$/]",
+        "message": "<EmptyState> doesn't accept that prop. Declared props: illustration, title, body, action, width."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='HUDShell'] > JSXAttribute > JSXIdentifier[name!=/^(?:layout|glass|grain|header|footer|children|style|className|key|ref|className|style|children)$/]",
+        "message": "<HUDShell> doesn't accept that prop. Declared props: layout, glass, grain, header, footer, children, style, className."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='HUDShell'] > JSXAttribute[name.name='layout'] > Literal[value!=/^(?:sidebar|floating|drawer)$/]",
+        "message": "<HUDShell> layout must be one of 'sidebar' | 'floating' | 'drawer'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Icon'] > JSXAttribute > JSXIdentifier[name!=/^(?:name|size|strokeWidth|label|style|className|key|ref|className|style|children)$/]",
+        "message": "<Icon> doesn't accept that prop. Declared props: name, size, strokeWidth, label, style, className."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='IconButton'] > JSXAttribute > JSXIdentifier[name!=/^(?:name|label|size|variant|active|iconSize|disabled|onClick|key|ref|className|style|children)$/]",
+        "message": "<IconButton> doesn't accept that prop. Declared props: name, label, size, variant, active, iconSize, disabled, onClick."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='IconButton'] > JSXAttribute[name.name='size'] > Literal[value!=/^(?:sm|md)$/]",
+        "message": "<IconButton> size must be one of 'sm' | 'md'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='IconButton'] > JSXAttribute[name.name='variant'] > Literal[value!=/^(?:ghost|neutral)$/]",
+        "message": "<IconButton> variant must be one of 'ghost' | 'neutral'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Illustration'] > JSXAttribute > JSXIdentifier[name!=/^(?:name|width|label|style|className|key|ref|className|style|children)$/]",
+        "message": "<Illustration> doesn't accept that prop. Declared props: name, width, label, style, className."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Input'] > JSXAttribute > JSXIdentifier[name!=/^(?:icon|ariaLabel|placeholder|value|onChange|onKeyDown|autoFocus|trailing|style|key|ref|className|style|children)$/]",
+        "message": "<Input> doesn't accept that prop. Declared props: icon, ariaLabel, placeholder, value, onChange, onKeyDown, autoFocus, trailing, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='JobStage'] > JSXAttribute > JSXIdentifier[name!=/^(?:id|label|state|key|ref|className|style|children)$/]",
+        "message": "<JobStage> doesn't accept that prop. Declared props: id, label, state."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='JobStage'] > JSXAttribute[name.name='state'] > Literal[value!=/^(?:pending|active|done|error)$/]",
+        "message": "<JobStage> state must be one of 'pending' | 'active' | 'done' | 'error'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Kbd'] > JSXAttribute > JSXIdentifier[name!=/^(?:keys|children|key|ref|className|style|children)$/]",
+        "message": "<Kbd> doesn't accept that prop. Declared props: keys, children."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='QuoteCite'] > JSXAttribute > JSXIdentifier[name!=/^(?:index|title|origin|url|key|ref|className|style|children)$/]",
+        "message": "<QuoteCite> doesn't accept that prop. Declared props: index, title, origin, url."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='ReadyState'] > JSXAttribute > JSXIdentifier[name!=/^(?:variant|sources|project|brief|engine|onPick|key|ref|className|style|children)$/]",
+        "message": "<ReadyState> doesn't accept that prop. Declared props: variant, sources, project, brief, engine, onPick."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='ReadyState'] > JSXAttribute[name.name='variant'] > Literal[value!=/^(?:dotline|chips|block)$/]",
+        "message": "<ReadyState> variant must be one of 'dotline' | 'chips' | 'block'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='ReceiptCard'] > JSXAttribute > JSXIdentifier[name!=/^(?:counts|brief|time|url|onCopy|animate|key|ref|className|style|children)$/]",
+        "message": "<ReceiptCard> doesn't accept that prop. Declared props: counts, brief, time, url, onCopy, animate."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='SegmentedOption'] > JSXAttribute > JSXIdentifier[name!=/^(?:value|label|icon|title|key|ref|className|style|children)$/]",
+        "message": "<SegmentedOption> doesn't accept that prop. Declared props: value, label, icon, title."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='TraySource'] > JSXAttribute > JSXIdentifier[name!=/^(?:id|title|origin|favicon|icon|size|state|reason|sensitivity|redacted|duplicate|key|ref|className|style|children)$/]",
+        "message": "<TraySource> doesn't accept that prop. Declared props: id, title, origin, favicon, icon, size, state, reason, sensitivity, redacted, duplicate."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='TraySource'] > JSXAttribute[name.name='state'] > Literal[value!=/^(?:included|excluded)$/]",
+        "message": "<TraySource> state must be one of 'included' | 'excluded'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='SourceTray'] > JSXAttribute > JSXIdentifier[name!=/^(?:variant|sources|sweeping|onToggle|onRemove|onRedact|key|ref|className|style|children)$/]",
+        "message": "<SourceTray> doesn't accept that prop. Declared props: variant, sources, sweeping, onToggle, onRemove, onRedact."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='SourceTray'] > JSXAttribute[name.name='variant'] > Literal[value!=/^(?:list|grid|accordion)$/]",
+        "message": "<SourceTray> variant must be one of 'list' | 'grid' | 'accordion'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='StatusCard'] > JSXAttribute > JSXIdentifier[name!=/^(?:kind|title|body|detail|cta|onAction|secondary|compact|key|ref|className|style|children)$/]",
+        "message": "<StatusCard> doesn't accept that prop. Declared props: kind, title, body, detail, cta, onAction, secondary, compact."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='StatusCard'] > JSXAttribute[name.name='kind'] > Literal[value!=/^(?:offline|provider|revoked|missing|rate|outage)$/]",
+        "message": "<StatusCard> kind must be one of 'offline' | 'provider' | 'revoked' | 'missing' | 'rate' | 'outage'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Switch'] > JSXAttribute > JSXIdentifier[name!=/^(?:checked|onChange|label|disabled|key|ref|className|style|children)$/]",
+        "message": "<Switch> doesn't accept that prop. Declared props: checked, onChange, label, disabled."
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/index.js"
+      ],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ],
+  "x-omelette": {
+    "components": {
+      "Badge": {
+        "replaces": []
+      },
+      "Button": {
+        "replaces": []
+      },
+      "Chip": {
+        "replaces": []
+      },
+      "ClaimCard": {
+        "replaces": []
+      },
+      "ConfirmWrite": {
+        "replaces": []
+      },
+      "DiffLine": {
+        "replaces": []
+      },
+      "EmptyState": {
+        "replaces": []
+      },
+      "HUDShell": {
+        "replaces": []
+      },
+      "Icon": {
+        "replaces": []
+      },
+      "IconButton": {
+        "replaces": []
+      },
+      "Illustration": {
+        "replaces": []
+      },
+      "Input": {
+        "replaces": []
+      },
+      "JobStage": {
+        "replaces": []
+      },
+      "Kbd": {
+        "replaces": []
+      },
+      "QuoteCite": {
+        "replaces": []
+      },
+      "ReadyState": {
+        "replaces": []
+      },
+      "ReceiptCard": {
+        "replaces": []
+      },
+      "SegmentedOption": {
+        "replaces": []
+      },
+      "TraySource": {
+        "replaces": []
+      },
+      "SourceTray": {
+        "replaces": []
+      },
+      "StatusCard": {
+        "replaces": []
+      },
+      "Switch": {
+        "replaces": []
+      }
+    },
+    "tokens": [
+      "--accent",
+      "--accent-dim",
+      "--accent-hair",
+      "--accent-text",
+      "--bone-0",
+      "--bone-1",
+      "--bone-2",
+      "--bone-3",
+      "--bone-4",
+      "--bone-5",
+      "--btn-accent-fill",
+      "--btn-accent-ink",
+      "--btn-status-fill",
+      "--btn-status-ink",
+      "--contour-ink",
+      "--control-h",
+      "--control-h-sm",
+      "--ease-exit",
+      "--ease-linear",
+      "--ease-needle",
+      "--ease-pop",
+      "--focus-ring",
+      "--font-body",
+      "--font-display",
+      "--font-mono",
+      "--fs-body",
+      "--fs-body-lg",
+      "--fs-caption",
+      "--fs-display",
+      "--fs-display-lg",
+      "--fs-display-sm",
+      "--fs-heading",
+      "--fs-hero",
+      "--fs-micro",
+      "--fs-title",
+      "--glass-blur",
+      "--glass-edge",
+      "--glass-panel",
+      "--grain-alpha",
+      "--hair",
+      "--hair-strong",
+      "--hairline",
+      "--hud-drawer-h",
+      "--hud-float-h",
+      "--hud-float-w",
+      "--hud-sidebar-w",
+      "--ill-2",
+      "--ill-3",
+      "--ill-4",
+      "--ill-accent",
+      "--ill-line",
+      "--ink-0",
+      "--ink-1",
+      "--ink-2",
+      "--ink-3",
+      "--ink-4",
+      "--ink-5",
+      "--lh-body",
+      "--lh-read",
+      "--lh-snug",
+      "--lh-tight",
+      "--line-dim",
+      "--magenta-deep",
+      "--magenta-fill",
+      "--magenta-ink",
+      "--magenta-text",
+      "--mark-accent",
+      "--numeric",
+      "--on-accent",
+      "--on-chrome",
+      "--on-receipt",
+      "--on-review",
+      "--on-status",
+      "--on-tray",
+      "--pal-coral",
+      "--pal-magenta",
+      "--pal-sun",
+      "--pal-teal",
+      "--pal-violet",
+      "--panel-pad",
+      "--r-card",
+      "--r-control",
+      "--r-inner",
+      "--r-pill",
+      "--r-shell",
+      "--row-gap",
+      "--row-pad-y",
+      "--rule-accent",
+      "--shadow-overlay",
+      "--shadow-panel",
+      "--shadow-raise",
+      "--signal-delta",
+      "--signal-delta-dim",
+      "--signal-error",
+      "--signal-error-dim",
+      "--signal-ok",
+      "--signal-ok-dim",
+      "--signal-warn",
+      "--signal-warn-dim",
+      "--sp-05",
+      "--sp-1",
+      "--sp-10",
+      "--sp-12",
+      "--sp-2",
+      "--sp-3",
+      "--sp-4",
+      "--sp-5",
+      "--sp-6",
+      "--sp-8",
+      "--surface-generated",
+      "--surface-overlay",
+      "--surface-page",
+      "--surface-panel",
+      "--surface-raised",
+      "--surface-source",
+      "--surface-sunken",
+      "--t-celebrate",
+      "--t-morph",
+      "--t-move",
+      "--t-peak",
+      "--t-quick",
+      "--t-tap",
+      "--text-1",
+      "--text-2",
+      "--text-3",
+      "--text-body",
+      "--text-body-lg",
+      "--text-caption",
+      "--text-count",
+      "--text-display",
+      "--text-heading",
+      "--text-hero",
+      "--text-inverse",
+      "--text-label",
+      "--text-overline",
+      "--text-receipt",
+      "--text-title",
+      "--track-caps",
+      "--track-display",
+      "--zone-chrome",
+      "--zone-chrome-ground",
+      "--zone-chrome-hair",
+      "--zone-chrome-ink",
+      "--zone-gap",
+      "--zone-receipt",
+      "--zone-receipt-ground",
+      "--zone-receipt-hair",
+      "--zone-receipt-ink",
+      "--zone-review",
+      "--zone-review-ground",
+      "--zone-review-hair",
+      "--zone-review-ink",
+      "--zone-status",
+      "--zone-status-ground",
+      "--zone-status-hair",
+      "--zone-status-ink",
+      "--zone-tray",
+      "--zone-tray-ground",
+      "--zone-tray-hair",
+      "--zone-tray-ink"
+    ],
+    "tokenKinds": {
+      "--pal-magenta": "color",
+      "--pal-coral": "color",
+      "--pal-sun": "color",
+      "--pal-teal": "color",
+      "--pal-violet": "color",
+      "--ink-0": "color",
+      "--ink-1": "color",
+      "--ink-2": "color",
+      "--ink-3": "color",
+      "--ink-4": "color",
+      "--ink-5": "color",
+      "--bone-0": "color",
+      "--bone-1": "color",
+      "--bone-2": "color",
+      "--bone-3": "color",
+      "--bone-4": "color",
+      "--bone-5": "color",
+      "--magenta-fill": "color",
+      "--magenta-text": "font",
+      "--magenta-deep": "color",
+      "--magenta-ink": "color",
+      "--surface-page": "color",
+      "--surface-panel": "color",
+      "--surface-raised": "color",
+      "--surface-overlay": "color",
+      "--surface-sunken": "color",
+      "--surface-source": "color",
+      "--surface-generated": "color",
+      "--glass-panel": "color",
+      "--glass-edge": "color",
+      "--text-1": "font",
+      "--text-2": "font",
+      "--text-3": "font",
+      "--text-inverse": "font",
+      "--line-dim": "color",
+      "--accent": "color",
+      "--accent-text": "font",
+      "--on-accent": "color",
+      "--accent-dim": "color",
+      "--accent-hair": "color",
+      "--zone-chrome": "color",
+      "--zone-chrome-ground": "color",
+      "--zone-chrome-ink": "color",
+      "--zone-chrome-hair": "color",
+      "--on-chrome": "color",
+      "--zone-tray": "color",
+      "--zone-tray-ground": "color",
+      "--zone-tray-ink": "color",
+      "--zone-tray-hair": "color",
+      "--on-tray": "color",
+      "--zone-review": "color",
+      "--zone-review-ground": "color",
+      "--zone-review-ink": "color",
+      "--zone-review-hair": "color",
+      "--on-review": "color",
+      "--zone-receipt": "color",
+      "--zone-receipt-ground": "color",
+      "--zone-receipt-ink": "color",
+      "--zone-receipt-hair": "color",
+      "--on-receipt": "color",
+      "--zone-status": "color",
+      "--zone-status-ground": "color",
+      "--zone-status-ink": "color",
+      "--zone-status-hair": "color",
+      "--on-status": "color",
+      "--btn-accent-fill": "color",
+      "--btn-accent-ink": "color",
+      "--btn-status-fill": "color",
+      "--btn-status-ink": "color",
+      "--hair": "color",
+      "--hair-strong": "color",
+      "--rule-accent": "color",
+      "--contour-ink": "color",
+      "--signal-ok": "color",
+      "--signal-ok-dim": "color",
+      "--signal-warn": "color",
+      "--signal-warn-dim": "color",
+      "--signal-error": "color",
+      "--signal-error-dim": "color",
+      "--signal-delta": "color",
+      "--signal-delta-dim": "color",
+      "--focus-ring": "color",
+      "--ill-line": "color",
+      "--ill-accent": "color",
+      "--ill-2": "color",
+      "--ill-3": "color",
+      "--ill-4": "color",
+      "--mark-accent": "color",
+      "--font-display": "font",
+      "--font-body": "font",
+      "--font-mono": "font",
+      "--fs-micro": "spacing",
+      "--fs-caption": "spacing",
+      "--fs-body": "spacing",
+      "--fs-body-lg": "spacing",
+      "--fs-title": "spacing",
+      "--fs-heading": "spacing",
+      "--fs-display-sm": "spacing",
+      "--fs-display": "spacing",
+      "--fs-display-lg": "spacing",
+      "--fs-hero": "spacing",
+      "--lh-tight": "other",
+      "--lh-snug": "other",
+      "--lh-body": "other",
+      "--lh-read": "other",
+      "--track-caps": "spacing",
+      "--track-display": "spacing",
+      "--numeric": "other",
+      "--text-body": "font",
+      "--text-body-lg": "font",
+      "--text-label": "font",
+      "--text-caption": "font",
+      "--text-overline": "font",
+      "--text-count": "font",
+      "--text-receipt": "font",
+      "--text-title": "font",
+      "--text-heading": "font",
+      "--text-display": "font",
+      "--text-hero": "font",
+      "--sp-05": "spacing",
+      "--sp-1": "spacing",
+      "--sp-2": "spacing",
+      "--sp-3": "spacing",
+      "--sp-4": "spacing",
+      "--sp-5": "spacing",
+      "--sp-6": "spacing",
+      "--sp-8": "spacing",
+      "--sp-10": "spacing",
+      "--sp-12": "spacing",
+      "--control-h": "spacing",
+      "--control-h-sm": "spacing",
+      "--row-pad-y": "spacing",
+      "--row-gap": "spacing",
+      "--panel-pad": "spacing",
+      "--zone-gap": "spacing",
+      "--hud-sidebar-w": "spacing",
+      "--hud-float-w": "spacing",
+      "--hud-float-h": "spacing",
+      "--hud-drawer-h": "spacing",
+      "--r-shell": "spacing",
+      "--r-card": "spacing",
+      "--r-control": "spacing",
+      "--r-inner": "spacing",
+      "--r-pill": "spacing",
+      "--hairline": "spacing",
+      "--shadow-raise": "shadow",
+      "--shadow-panel": "shadow",
+      "--shadow-overlay": "shadow",
+      "--glass-blur": "other",
+      "--grain-alpha": "other",
+      "--ease-needle": "other",
+      "--ease-pop": "other",
+      "--ease-exit": "other",
+      "--ease-linear": "other",
+      "--t-tap": "other",
+      "--t-quick": "other",
+      "--t-move": "other",
+      "--t-morph": "other",
+      "--t-peak": "other",
+      "--t-celebrate": "other"
+    },
+    "fontFamilies": [
+      "Bricolage Grotesque",
+      "IBM Plex Mono",
+      "IBM Plex Sans"
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "label": "gpui-probe composition about:blank",
+  "app": "/Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/GPUIProbe.app",
+  "url": "about:blank",
+  "flags": [],
+  "settle_s": 30,
+  "window_s": 60,
+  "traced_s": 89.9,
+  "counts_in_window": {
+    "CVDisplayLinkCallback": 22
+  },
+  "note": "traced_s must exceed settle_s + window_s, or the window was cut short."
+}

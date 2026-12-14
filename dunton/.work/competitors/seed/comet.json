@@ -1,0 +1,429 @@
+{
+ "competitor": "comet",
+ "checkedAt": "2026-10-28",
+ "versionSeen": "152.0.7977.197 installed",
+ "sources": [
+  {
+   "id": "s1",
+   "url": "https://www.perplexity.ai/help-center/en/articles/11172798-getting-started-with-comet",
+   "title": "Getting started with Comet",
+   "kind": "help-center"
+  },
+  {
+   "id": "s2",
+   "url": "https://www.perplexity.ai/comet",
+   "title": "Comet product page",
+   "kind": "blog"
+  },
+  {
+   "id": "s3",
+   "url": "https://www.perplexity.ai/hub/blog/introducing-comet",
+   "title": "Introducing Comet",
+   "kind": "blog"
+  },
+  {
+   "id": "s4",
+   "url": "https://techcrunch.com/2025/10/02/perplexitys-comet-ai-browser-now-free-max-users-get-new-background-assistant/",
+   "title": "TechCrunch: Comet free, Max background assistant",
+   "kind": "press"
+  },
+  {
+   "id": "s5",
+   "url": "/Users/afurculita/Developer/dunton/docs/research/00-ai-browser-landscape/landscape.md",
+   "title": "Dunton landscape research (Comet section)",
+   "kind": "repo"
+  },
+  {
+   "id": "s6",
+   "url": "https://www.eesel.ai/blog/perplexity-comet-preise",
+   "title": "eesel Comet pricing (third party)",
+   "kind": "press"
+  }
+ ],
+ "features": [
+  {
+   "name": "Sidebar assistant",
+   "category": "ai-chat",
+   "summary": "Ask about any page; highlight text for instant explanation.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open assistant on a page; ask"
+  },
+  {
+   "name": "Summarize button",
+   "category": "reading-and-capture",
+   "summary": "Condense long content.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Click Summarize"
+  },
+  {
+   "name": "Ask button",
+   "category": "ai-chat",
+   "summary": "Contextual info about open pages.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Click Ask"
+  },
+  {
+   "name": "Multi-tab context / cross-tab synthesis",
+   "category": "ai-chat",
+   "summary": "Compare and summarize across open tabs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open 2 tabs; ask compare"
+  },
+  {
+   "name": "Personal Search (history)",
+   "category": "navigation-and-search",
+   "summary": "Comet Intelligence searches browsing history.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "Ask about earlier page"
+  },
+  {
+   "name": "Natural-language browser commands",
+   "category": "navigation-and-search",
+   "summary": "Manage tabs by command.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Ask \"close tabs about X\""
+  },
+  {
+   "name": "Perplexity default search",
+   "category": "navigation-and-search",
+   "summary": "Perplexity answer engine as primary search.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Search in address bar"
+  },
+  {
+   "name": "Voice mode",
+   "category": "ai-chat",
+   "summary": "Talk to assistant.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Agentic tasks",
+   "category": "ai-agent",
+   "summary": "Navigate, fill forms, book, shop, send email.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s3",
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "Ask assistant to do a task"
+  },
+  {
+   "name": "Pause assistant",
+   "category": "ai-agent",
+   "summary": "Pause running Comet Assistant.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Click pause"
+  },
+  {
+   "name": "Background assistants",
+   "category": "ai-agent",
+   "summary": "Run multiple tasks in background.",
+   "status": "plan-gated",
+   "plan": "Max",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4",
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Deep Research",
+   "category": "ai-chat",
+   "summary": "Research with sources.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Gmail and Calendar connector",
+   "category": "integrations",
+   "summary": "Email and calendar queries.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "Connect Gmail"
+  },
+  {
+   "name": "App connectors (400+ claimed)",
+   "category": "integrations",
+   "summary": "Third-party connectors; tier claims conflict.",
+   "status": "plan-gated",
+   "plan": "Pro/Max (conflicting)",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s6"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Model Council",
+   "category": "ai-chat",
+   "summary": "Multi-model deliberation.",
+   "status": "plan-gated",
+   "plan": "Max",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Comet Plus",
+   "category": "sharing-and-collaboration",
+   "summary": "Paid publisher content access, $5/mo.",
+   "status": "plan-gated",
+   "plan": "Comet Plus",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5",
+    "s6"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Chrome extension support",
+   "category": "developer-and-extensions",
+   "summary": "Most Chrome extensions work.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Install extension"
+  },
+  {
+   "name": "Built-in AdBlock",
+   "category": "privacy-and-blocking",
+   "summary": "Ad blocking.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Load ad page"
+  },
+  {
+   "name": "Import browser data",
+   "category": "sync-and-portability",
+   "summary": "Bookmarks, history, passwords, settings.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Settings > import"
+  },
+  {
+   "name": "Password manager and autofill",
+   "category": "privacy-and-blocking",
+   "summary": "Keychain-backed passwords and payment autofill.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Autofill login"
+  },
+  {
+   "name": "Default browser setting",
+   "category": "platform-and-distribution",
+   "summary": "Open links in Comet.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Settings > default browser"
+  },
+  {
+   "name": "Auto-update",
+   "category": "platform-and-distribution",
+   "summary": "Update on relaunch or via Settings > About.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Settings > About"
+  },
+  {
+   "name": "Page translation and bookmarks",
+   "category": "ui-and-accessibility",
+   "summary": "Standard Chromium features.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Platforms Mac Windows iOS Android",
+   "category": "platform-and-distribution",
+   "summary": "Available on all four.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Mobile voice assistant",
+   "category": "ai-chat",
+   "summary": "Hands-free mobile assistant.",
+   "status": "beta",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s6"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Free for all",
+   "category": "platform-and-distribution",
+   "summary": "Free worldwide since 2025-10.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": "2025-10",
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Daily briefing",
+   "category": "automation",
+   "summary": "Agent can brief you for the day.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  }
+ ]
+}

@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton · 17 workbench · B desk View</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<style>
+/* ==SHARED-CSS== */
+:root { --wb-pad: 16px; }
+.contour { background-image:
+  repeating-linear-gradient(0deg, var(--dn-contour-ink) 0 1px, transparent 1px 14px),
+  repeating-linear-gradient(90deg, var(--dn-contour-ink) 0 1px, transparent 1px 84px); }
+.win { height: 100vh; width: 100vw; display: grid; overflow: hidden; }
+
+/* Sidebar-only frame */
+.side { display: flex; flex-direction: column; min-width: 0; background: var(--sidebar-background, var(--background)); border-right: 1px solid var(--border); }
+.side-top { display: flex; align-items: center; gap: 10px; padding: 14px 12px 8px; }
+.space-pill { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--dn-r-control); background: var(--card); text-align: left; }
+.space-pill b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.space-pill small { color: var(--muted-foreground); white-space: nowrap; }
+.mark { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; font: 700 10px/1 var(--dn-font-ui); color: #fff; flex: none; }
+.pmark { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--foreground); font: 600 10px/1 var(--dn-font-display); flex: none; }
+.nav { display: flex; align-items: center; gap: 2px; padding: 2px 10px 8px; }
+.nav button { width: 28px; height: 28px; border: 0; border-radius: var(--dn-r-inner); background: transparent; color: var(--muted-foreground); }
+.nav button:hover { background: var(--muted); color: var(--foreground); }
+.addr { flex: 1; min-width: 0; height: 28px; margin-left: 4px; padding: 0 8px; border: 0; border-radius: var(--dn-r-inner); background: transparent; color: var(--muted-foreground); font: 500 12px/1 var(--dn-font-mono); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.addr:hover { background: var(--muted); color: var(--foreground); }
+.views { flex: 1; overflow: auto; padding: 4px 8px; }
+.vrow { display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; padding: 0 8px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); text-align: left; }
+.vrow:hover { background: var(--muted); }
+.vrow[aria-current='true'] { background: var(--card); box-shadow: var(--shadow-sm); }
+.vrow span.t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vrow .tag { font: 500 10px/1 var(--dn-font-mono); color: var(--muted-foreground); border: 1px solid var(--border); border-radius: 4px; padding: 2px 4px; }
+.vrow .pin { color: var(--muted-foreground); font-size: 11px; }
+.vsep { height: 1px; margin: 6px 8px; background: var(--border); }
+.rail { padding: 8px; border-top: 1px solid var(--border); display: grid; gap: 4px; }
+.rail-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 6px 8px; border: 1px solid transparent; border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); text-align: left; }
+.rail-item:hover { background: var(--muted); }
+.rail-item[aria-pressed='true'] { background: var(--accent); border-color: var(--dn-accent-hair); }
+.rail-item .t { flex: 1; min-width: 0; display: grid; }
+.rail-item .t b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rail-item .t small { color: var(--muted-foreground); font-family: var(--dn-font-mono); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.person { display: flex; align-items: center; gap: 8px; padding: 8px; color: var(--muted-foreground); font-size: 12px; }
+.person i { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--muted); color: var(--foreground); font: 600 10px/1 var(--dn-font-ui); font-style: normal; }
+kbd { font: 500 10px/1 var(--dn-font-mono); color: var(--muted-foreground); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 2px 4px; white-space: nowrap; }
+
+/* Page */
+.page { position: relative; min-width: 0; min-height: 0; background: #fff; overflow: hidden; }
+.page .gen { height: 100%; overflow: auto; background: #fff; color: #1f2328; font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+.page .gen header { display: flex; gap: 12px; align-items: center; padding: 14px 32px; border-bottom: 1px solid #e6e6ef; color: #4b4f63; font-size: 13px; }
+.page .gen main { max-width: 760px; margin: 0 auto; padding: 40px 32px; }
+.page .gen h1 { font-size: 28px; margin: 0 0 12px; }
+.page .gen p { color: #4b4f63; }
+.page .gen .ph { height: 14px; border-radius: 4px; background: #eef0f4; margin: 10px 0; }
+
+/* Workbench shared */
+.wb { display: flex; flex-direction: column; min-height: 0; color: var(--foreground); }
+.wb-head { display: grid; gap: 6px; padding: 14px var(--wb-pad) 12px; border-bottom: 1px solid var(--border); }
+.wb-title { display: flex; align-items: center; gap: 10px; }
+.wb-title h1 { margin: 0; font: 500 20px/1.15 var(--dn-font-display); letter-spacing: -0.01em; flex: 1; min-width: 0; }
+.wb-where { font-size: 12px; color: var(--muted-foreground); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.wb-where .mark { width: 14px; height: 14px; font-size: 8px; }
+.verdicts { display: flex; flex-wrap: wrap; gap: 4px 14px; font: 500 11px/1.4 var(--dn-font-mono); color: var(--muted-foreground); }
+.verdicts b { font-weight: 500; color: var(--foreground); }
+.verdicts .bad { color: var(--destructive); }
+.wb-body { flex: 1; min-height: 0; overflow: auto; padding: 4px var(--wb-pad) 12px; }
+.sec { padding: 12px 0 10px; border-bottom: 1px solid var(--border); }
+.sec:last-child { border-bottom: 0; }
+.sec-h { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; }
+.sec-h h2 { margin: 0; font: 600 13px/1.3 var(--dn-font-ui); }
+.sec-h .n { font: 500 11px/1 var(--dn-font-mono); color: var(--muted-foreground); }
+.sec-h .right { margin-left: auto; }
+.lnk { background: none; border: 0; padding: 0; color: var(--dn-accent-text, var(--primary)); font: 500 12px/1.4 var(--dn-font-ui); text-decoration: underline; text-decoration-color: var(--dn-accent-hair); text-underline-offset: 2px; }
+.lnk:hover { text-decoration-color: currentColor; }
+.lnk:disabled { color: var(--muted-foreground); text-decoration: none; cursor: default; }
+.brief { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.brief li { display: flex; align-items: baseline; gap: 10px; font-size: 13px; }
+.brief li .dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--foreground); transform: translateY(-2px); }
+.brief li .x { flex: 1; min-width: 0; }
+.brief li .x b { font-weight: 600; }
+.brief li .lnk { flex: none; }
+.meta { font: 400 11px/1.4 var(--dn-font-mono); color: var(--muted-foreground); }
+.meta b { font-weight: 500; }
+.card { display: grid; gap: 6px; padding: 10px 12px; border-radius: var(--dn-r-card); background: var(--card); box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
+.card + .card { margin-top: 8px; }
+.card .ct { display: flex; align-items: baseline; gap: 8px; }
+.card .ct b { font: 600 13px/1.35 var(--dn-font-ui); flex: 1; min-width: 0; }
+.state { font: 500 11px/1 var(--dn-font-mono); padding: 3px 6px; border-radius: 4px; white-space: nowrap; }
+.state.review { background: var(--dn-zone-review-ground); color: var(--dn-zone-review-ink); }
+.state.decision { background: var(--dn-zone-chrome-ground); color: var(--dn-zone-chrome-ink); }
+.state.status { background: var(--dn-zone-status-ground); color: var(--dn-zone-status-ink); }
+.state.tray { background: var(--dn-zone-tray-ground); color: var(--dn-zone-tray-ink); }
+.state.bad { background: var(--dn-zone-receipt-ground); color: var(--dn-zone-receipt-ink); }
+.state.plain { border: 1px solid var(--border); color: var(--muted-foreground); }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 2px; }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--dn-r-control); background: var(--card); color: var(--foreground); font: 500 12px/1 var(--dn-font-ui); white-space: nowrap; }
+.btn:hover { background: var(--muted); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+.btn.primary:hover { filter: brightness(1.08); background: var(--primary); }
+.btn.on { background: var(--accent); border-color: var(--dn-accent-hair); color: var(--accent-foreground); }
+.btn kbd { margin-left: 2px; }
+.btn.primary kbd { color: inherit; border-color: rgb(255 255 255 / .45); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.chip { height: 26px; padding: 0 9px; border: 1px solid var(--border); border-radius: var(--dn-r-pill); background: transparent; color: var(--foreground); font: 500 12px/1 var(--dn-font-ui); display: inline-flex; align-items: center; gap: 5px; }
+.chip .n { font: 500 11px/1 var(--dn-font-mono); color: var(--muted-foreground); }
+.chip[aria-pressed='true'] { background: var(--accent); border-color: var(--dn-accent-hair); color: var(--accent-foreground); }
+.chip[aria-pressed='true'] .n { color: inherit; }
+.klist { display: grid; margin: 0; padding: 0; list-style: none; }
+.krow { display: grid; grid-template-columns: 72px 1fr; gap: 2px 10px; padding: 7px 0; border-top: 1px solid var(--border); align-items: start; }
+.krow:first-child { border-top: 0; }
+.krow .kind { font: 500 11px/1.6 var(--dn-font-mono); color: var(--muted-foreground); }
+.krow .kind.proposal { color: var(--dn-zone-review-ink); }
+.krow .kt { font-size: 13px; line-height: 1.4; }
+.krow .km { grid-column: 2; }
+.trow { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--border); }
+.trow:first-child { border-top: 0; }
+.trow .t { flex: 1; min-width: 0; display: grid; }
+.trow .t b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trow .t small { font: 400 11px/1.4 var(--dn-font-mono); color: var(--muted-foreground); }
+.trow .state { align-self: start; }
+.empty { color: var(--muted-foreground); font-size: 12px; }
+
+/* Composer (what the model gets: chips) — never styled like the rail rows */
+.composer { border-top: 1px solid var(--border); padding: 8px var(--wb-pad) 10px; background: var(--background); display: grid; gap: 6px; }
+.scope { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font: 500 11px/1.4 var(--dn-font-mono); color: var(--muted-foreground); }
+.scope .sc { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 4px; background: var(--dn-zone-tray-ground); color: var(--dn-zone-tray-ink); font: 500 11px/1 var(--dn-font-ui); border: 1px dashed var(--dn-zone-tray-hair); }
+.scope .sc button { border: 0; background: none; padding: 0; color: inherit; font-size: 12px; line-height: 1; }
+.scope .add { height: 22px; padding: 0 8px; border: 1px dashed var(--border); border-radius: 4px; background: none; color: var(--muted-foreground); font: 500 11px/1 var(--dn-font-ui); }
+.composer textarea { width: 100%; min-height: 40px; max-height: 120px; resize: vertical; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--dn-r-control); background: var(--card); color: var(--foreground); font: 400 13px/1.45 var(--dn-font-ui); }
+.composer textarea:focus { outline: 2px solid var(--ring); outline-offset: 1px; }
+.found { font-size: 12px; color: var(--muted-foreground); }
+.found b { color: var(--foreground); font-weight: 500; }
+.handoff { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; position: relative; }
+.handoff .note { flex: 1; min-width: 120px; font: 400 11px/1.4 var(--dn-font-mono); color: var(--muted-foreground); text-align: right; }
+.menu { position: absolute; bottom: 34px; left: 0; z-index: 5; min-width: 260px; padding: 6px; border-radius: var(--dn-r-card); background: var(--popover); color: var(--popover-foreground); border: 1px solid var(--border); box-shadow: var(--shadow-lg); display: grid; gap: 2px; }
+.menu button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 8px; border: 0; border-radius: var(--dn-r-inner); background: none; color: inherit; text-align: left; font-size: 12px; }
+.menu button:hover, .menu button:focus-visible { background: var(--muted); }
+.menu button:disabled { color: var(--muted-foreground); cursor: not-allowed; }
+.menu button .t { flex: 1; min-width: 0; display: grid; }
+.menu button small { font: 400 11px/1.3 var(--dn-font-mono); color: var(--muted-foreground); }
+
+/* Sub-panels */
+.sub-head { display: flex; align-items: center; gap: 10px; padding: 10px var(--wb-pad); border-bottom: 1px solid var(--border); }
+.sub-head .back { height: 26px; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--dn-r-inner); background: var(--card); font: 500 12px/1 var(--dn-font-ui); color: var(--foreground); display: inline-flex; align-items: center; gap: 6px; }
+.sub-head h2 { margin: 0; font: 500 15px/1.2 var(--dn-font-display); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.runhead { padding: 12px 0 10px; border-bottom: 1px solid var(--border); display: grid; gap: 6px; }
+.runhead h3 { margin: 0; font: 500 16px/1.25 var(--dn-font-display); }
+.srcs { display: grid; gap: 3px; margin: 4px 0 0; padding: 0; list-style: none; }
+.srcs li { display: flex; align-items: center; gap: 8px; font: 400 12px/1.4 var(--dn-font-mono); color: var(--muted-foreground); min-width: 0; }
+.srcs li .s { color: var(--dn-accent-text); font-weight: 500; }
+.srcs li .u { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.finding { display: grid; gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.finding:focus-visible, .finding[data-focus='true'] { outline: 2px solid var(--ring); outline-offset: 4px; border-radius: 4px; }
+.finding .fh { display: flex; align-items: baseline; gap: 8px; }
+.finding .fh .no { font: 500 11px/1.6 var(--dn-font-mono); color: var(--muted-foreground); flex: none; }
+.finding .fh b { font: 500 13px/1.4 var(--dn-font-ui); flex: 1; min-width: 0; }
+.quote { position: relative; margin: 2px 0 0; padding: 8px 12px 8px 28px; border-radius: var(--dn-r-inner); background: var(--dn-surface-source); font-style: italic; font-size: 12.5px; line-height: 1.45; color: var(--foreground); }
+.quote::before { content: '“'; position: absolute; left: 9px; top: 2px; font: 300 26px/1 var(--dn-font-display); color: var(--muted-foreground); }
+.quote .cite { font: 500 11px/1 var(--dn-font-mono); font-style: normal; color: var(--dn-accent-text); margin-left: 6px; }
+.proposal { margin-top: 10px; padding: 12px; border-radius: var(--dn-r-card); background: var(--dn-zone-review-ground); color: var(--foreground); display: grid; gap: 8px; }
+.proposal .ph { display: flex; align-items: baseline; gap: 8px; }
+.proposal .ph .state { background: var(--card); color: var(--dn-zone-review-ink); }
+.proposal .ph b { font: 500 14px/1.35 var(--dn-font-display); flex: 1; }
+.proposal .effect { display: grid; grid-template-columns: 56px 1fr; gap: 3px 10px; font-size: 12px; }
+.proposal .effect dt { font: 500 11px/1.6 var(--dn-font-mono); color: var(--dn-zone-review-ink); }
+.proposal .effect dd { margin: 0; line-height: 1.45; }
+.proposal .quote { background: var(--card); }
+.proposal textarea { width: 100%; min-height: 60px; padding: 8px 10px; border: 1px solid var(--dn-zone-review-hair); border-radius: var(--dn-r-control); background: var(--card); color: var(--foreground); font: 400 13px/1.45 var(--dn-font-ui); }
+.tape { position: relative; margin: 8px 0; padding: 12px 14px 12px 16px; border-radius: var(--dn-r-tape); background: var(--card); border: 1px dashed var(--dn-zone-receipt-hair); font: 400 12px/1.5 var(--dn-font-mono); color: var(--foreground); display: grid; gap: 2px; }
+.tape .saved { font: 300 26px/1 var(--dn-font-display); letter-spacing: -0.01em; color: var(--foreground); margin-bottom: 4px; }
+.tape .stamp { position: absolute; right: 14px; top: 10px; width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--dn-accent); color: var(--dn-accent); display: grid; place-items: center; font: 300 22px/1 var(--dn-font-display); transform: rotate(-12deg); animation: pop var(--dn-duration-peak, 700ms) var(--ease-pop) both; }
+.tape .tl { color: var(--muted-foreground); }
+.tape .acts { margin-top: 6px; }
+@keyframes pop { from { transform: rotate(-30deg) scale(.4); opacity: 0; } to { transform: rotate(-12deg) scale(1); opacity: 1; } }
+.opt { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: var(--dn-r-control); background: var(--card); color: var(--foreground); text-align: left; font-size: 13px; }
+.opt + .opt { margin-top: 6px; }
+.opt[aria-checked='true'] { background: var(--accent); border-color: var(--dn-accent-hair); }
+.opt .rad { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--foreground); display: grid; place-items: center; flex: none; }
+.opt[aria-checked='true'] .rad::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--dn-accent-text); }
+.opt .t { flex: 1; display: grid; }
+.opt small { color: var(--muted-foreground); font-size: 11px; }
+.checks { display: grid; gap: 4px; font: 500 11px/1.5 var(--dn-font-mono); color: var(--muted-foreground); }
+.checks .ok { color: var(--success); }
+.checks b { color: var(--foreground); font-weight: 500; }
+.target { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--dn-r-card); background: var(--dn-surface-source); }
+.target .t { flex: 1; min-width: 0; display: grid; }
+.target .t b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.target .t small { font: 400 11px/1.4 var(--dn-font-mono); color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pick { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: var(--dn-r-control); background: var(--card); color: var(--foreground); text-align: left; }
+.pick + .pick { margin-top: 4px; }
+.pick[aria-checked='true'] { background: var(--accent); border-color: var(--dn-accent-hair); }
+.pick .box { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid var(--foreground); display: grid; place-items: center; flex: none; font-size: 10px; }
+.pick .t { flex: 1; min-width: 0; display: grid; }
+.pick .t b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pick .t small { font: 400 11px/1.3 var(--dn-font-mono); color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.banner { display: grid; gap: 6px; padding: 10px 12px; margin: 10px 0 0; border-radius: var(--dn-r-card); background: var(--dn-zone-status-ground); color: var(--foreground); }
+.banner.bad { background: var(--dn-zone-receipt-ground); }
+.banner .bh { display: flex; align-items: baseline; gap: 8px; }
+.banner .bh b { font: 500 13px/1.4 var(--dn-font-ui); flex: 1; }
+.banner .bh .state { background: var(--card); }
+.banner p { margin: 0; font-size: 12px; line-height: 1.5; }
+.banner p.safe { color: var(--muted-foreground); }
+.toast { font: 400 11px/1.5 var(--dn-font-mono); color: var(--dn-zone-tray-ink); padding: 6px 8px; border-radius: 4px; background: var(--dn-zone-tray-ground); }
+
+/* Summoned palette */
+.pal-back { position: fixed; inset: 0; z-index: 50; background: rgb(20 18 16 / .18); display: grid; place-items: start center; padding-top: 14vh; }
+.pal { width: min(620px, 92vw); border-radius: var(--dn-r-shell); background: var(--dn-glass-panel); backdrop-filter: blur(var(--dn-glass-blur)); -webkit-backdrop-filter: blur(var(--dn-glass-blur)); border: 1px solid var(--dn-glass-edge); box-shadow: var(--shadow-lg); overflow: hidden; }
+.pal input { width: 100%; height: 48px; padding: 0 16px; border: 0; border-bottom: 1px solid var(--border); background: transparent; color: var(--foreground); font: 400 15px/1 var(--dn-font-ui); }
+.pal input:focus { outline: none; }
+.pal .scopeline { padding: 6px 16px; font: 500 11px/1.4 var(--dn-font-mono); color: var(--muted-foreground); border-bottom: 1px solid var(--border); }
+.pal ul { list-style: none; margin: 0; padding: 6px; display: grid; gap: 2px; max-height: 320px; overflow: auto; }
+.pal li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--dn-r-control); font-size: 13px; }
+.pal li[aria-selected='true'] { background: var(--accent); color: var(--accent-foreground); }
+.pal li .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pal li small { font: 400 11px/1 var(--dn-font-mono); color: var(--muted-foreground); }
+.pal li[aria-selected='true'] small { color: inherit; }
+.sr-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; } }
+/* ==/SHARED-CSS== */
+
+/* B · desk View frame: the workbench is a View of its own, first in the space; ⌘J flips desk ↔ last page. */
+.win { grid-template-columns: 240px minmax(0, 1fr); }
+.desk-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 6px 8px; margin: 0 0 6px; border: 1px solid transparent; border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); text-align: left; }
+.desk-row:hover { background: var(--muted); }
+.desk-row[aria-current='true'] { background: var(--accent); border-color: var(--dn-accent-hair); }
+.desk-row .t { flex: 1; min-width: 0; display: grid; }
+.desk-row .t b { font: 600 13px/1.3 var(--dn-font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.desk-row .t small { font: 500 11px/1.4 var(--dn-font-mono); color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.desk { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--background); }
+.desk-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 24px; align-items: end; padding: 18px 28px 14px; border-bottom: 1px solid var(--border); }
+.desk-head h1 { margin: 0; font: 500 28px/1.1 var(--dn-font-display); letter-spacing: -0.015em; display: flex; align-items: center; gap: 12px; }
+.desk-head h1 .pmark { width: 26px; height: 26px; font-size: 13px; border-radius: 7px; }
+.desk-head .wb-where { font-size: 12px; }
+.desk-head .right { display: grid; gap: 6px; justify-items: end; }
+.desk-head .back { height: 28px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--dn-r-control); background: var(--card); color: var(--foreground); font: 500 12px/1 var(--dn-font-ui); display: inline-flex; align-items: center; gap: 8px; }
+.desk-head .back:hover { background: var(--muted); }
+.canvas { flex: 1; min-height: 0; overflow: auto; padding: 8px 28px 16px; display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr) minmax(260px, 320px); grid-template-areas: 'brief know thr'; gap: 0 32px; align-content: start; }
+.canvas > .col { min-width: 0; }
+.col.brief { grid-area: brief; } .col.know { grid-area: know; } .col.thr { grid-area: thr; }
+.canvas[data-panel] { grid-template-columns: minmax(300px, 380px) minmax(0, 720px); grid-template-areas: 'brief panel'; }
+.canvas .panel { grid-area: panel; min-width: 0; }
+.panel .sub-head { padding: 12px 0 10px; }
+.prose { margin: 0 0 10px; font: 400 16px/1.5 var(--dn-font-display); letter-spacing: -0.005em; }
+.prose b { font-weight: 600; }
+.prose .lnk { font: inherit; font-weight: 500; }
+.desk .composer { padding: 10px 28px 12px; }
+.desk .composer textarea { max-width: 820px; }
+.desk .sec-h h2 { font-size: 14px; }
+@media (max-width: 1180px) {
+  .win { grid-template-columns: 216px minmax(0, 1fr); }
+  .canvas { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'brief know' 'thr know'; gap: 0 24px; padding: 8px 20px 16px; }
+  .canvas[data-panel] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); grid-template-areas: 'brief panel'; }
+  .desk-head { padding: 14px 20px 12px; }
+  .desk-head h1 { font-size: 22px; }
+  .desk .composer { padding: 8px 20px 10px; }
+}
+</style>
+</head>
+<body>
+<div class="win" id="win"></div>
+<div id="pal-root"></div>
+<div class="sr-live" aria-live="polite" id="live"></div>
+
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script>
+// ==SHARED-JS==
+const H = DN.projects.find(p => p.id === 'halden');
+const S = {
+  space: 'studio-halden', view: 0, open: true, panel: 'home', kind: 'all', health: null, runFailed: false,
+  pickMode: null, sel: new Set(), scope: new Set(), text: '', menu: false, edit: false, decision: null,
+  receipt: null, proposal: 'open', kept: new Set(), toast: '', focus: 0, pal: false, palQ: '', palI: 0, saving: false,
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const space = () => DN.spaces.find(s => s.id === S.space);
+const profile = () => DN.profiles.find(p => p.id === space().profile);
+const project = () => DN.projects.find(p => p.id === space().project) || null;
+const views = () => DN.views[S.space];
+const active = () => views()[S.view];
+const live = t => { const el = document.getElementById('live'); if (el) el.textContent = t; };
+const profMark = (p, cls = 'mark') => `<span class="${cls}" style="background:var(--${p.tint})" aria-hidden="true">${p.mark}</span>`;
+const SITE_KIND = { figma: 'figma-flows', persona: 'persona-pricing', github: 'github-issue', gmail: 'gmail-inbox', idealista: 'idealista-listing' };
+const RUN_SOURCES = [
+  ['S1', 'withpersona.com/pricing'], ['S2', 'onfido.com/pricing (new page)'],
+  ['S3', 'onfido-pricing-2026.pdf'], ['S4', 'Halden KYC requirements v2.pdf'],
+];
+const FINDINGS = [
+  { t: 'Persona charges $1.50 per verification above 500 a month', st: 'supported', q: 'Volume pricing: $1.50 per verification after the first 500 each month.', c: 'S1', dup: 'Already in Knowledge · captured 24 Oct' },
+  { t: 'Onfido now lists a monthly plan with no minimum term', st: 'supported', q: 'Monthly plans. Cancel any time. Annual plans save 15%.', c: 'S2' },
+  { t: 'Both vendors offer EU data residency: Onfido in Frankfurt, Persona in Dublin', st: 'unverified', q: 'Data is stored in our Frankfurt region for EU customers.', c: 'S2' },
+];
+
+function pageHTML() {
+  const v = active();
+  const kind = SITE_KIND[v.site];
+  if (kind) return Sites.render(kind);
+  const site = DN.sites[v.site];
+  const thread = v.kind === 'thread';
+  return `<div class="gen"><header>${Proto.fav(v.site)} <b>${esc(site.name)}</b> <span>${esc(v.url)}</span></header>
+  <main><h1>${esc(v.title)}</h1><p>${thread ? 'A Thread with ' + esc(site.name) + '. 18 messages. Open in this View; the durable record stays in the Project.' : 'Page content from ' + esc(site.name) + '.'}</p>
+  <div class="ph" style="width:80%"></div><div class="ph" style="width:92%"></div><div class="ph" style="width:64%"></div><div class="ph" style="width:88%"></div><div class="ph" style="width:40%"></div></main></div>`;
+}
+
+function sidebarHTML(extraTop = '', showRail = true) {
+  const sp = space(), pr = profile(), vs = views();
+  const row = (v, i) => `<button class="vrow" role="tab" aria-current="${i === S.view && !V.deskShowing?.()}" data-view="${i}" title="${esc(v.title)}">${Proto.fav(v.site)}<span class="t">${esc(v.title)}</span>${v.kind === 'thread' ? '<span class="tag">Thread</span>' : ''}${v.pinned ? '<span class="pin" aria-label="pinned">⌖</span>' : ''}</button>`;
+  const pinned = vs.filter(v => v.pinned), rest = vs.filter(v => !v.pinned);
+  const p = project();
+  return `<aside class="side" aria-label="Sidebar">
+    <div class="side-top"><span class="dn-traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+      <button class="space-pill" title="Space ${esc(sp.name)} on Profile ${esc(pr.name)}" data-act="spaces">${profMark(pr)}<b>${esc(sp.name)}</b><small>· ${esc(pr.name)}</small></button></div>
+    <div class="nav"><button aria-label="Back" title="Back ⌘[">‹</button><button aria-label="Forward" title="Forward ⌘]">›</button><button aria-label="Reload" title="Reload ⌘R">↻</button>
+      <button class="addr" data-act="pal" title="Address · ⌘K opens the command box">${esc(active().url)}</button></div>
+    <div class="views" role="tablist" aria-label="Views">${extraTop}${pinned.map(v => row(v, vs.indexOf(v))).join('')}${pinned.length && rest.length ? '<div class="vsep"></div>' : ''}${rest.map(v => row(v, vs.indexOf(v))).join('')}</div>
+    ${showRail ? `<div class="rail">${railHTML(p)}</div>` : ''}
+    <div class="person"><i>${DN.person.initials}</i>${esc(DN.person.name)}</div>
+  </aside>`;
+}
+
+function railHTML(p) {
+  if (!p) return `<button class="rail-item" data-act="toggle" aria-pressed="${S.open}"><span class="pmark" aria-hidden="true">·</span><span class="t"><b>No Project here</b><small>Project Home</small></span><kbd>⌘J</kbd></button>`;
+  const needs = needsCount();
+  const sub = S.health === 'runtime' ? 'Runtime unavailable' : needs.join(' · ') || 'nothing waiting';
+  return `<button class="rail-item" data-act="toggle" aria-pressed="${S.open}" title="Workbench · ⌘J"><span class="pmark" aria-hidden="true">${p.name[0]}</span><span class="t"><b>${esc(p.name)}</b><small>${esc(sub)}</small></span><kbd>⌘J</kbd></button>`;
+}
+function needsCount() {
+  const out = [];
+  if (S.decision == null) out.push('1 decision');
+  if (S.runFailed) out.push('1 Run failed');
+  else if (S.proposal === 'open') out.push('1 review');
+  return out;
+}
+
+/* ---------- Workbench sections ---------- */
+function headHTML() {
+  const p = project(), sp = space(), pr = profile();
+  const rt = S.health === 'runtime'
+    ? `Runtime <b class="bad">unavailable since 15:04</b>`
+    : `Runtime <b>connected</b> · checked 15:19`;
+  const title = p ? esc(p.name) : 'No Project in this space';
+  return `<header class="wb-head"><div class="wb-title">${p ? `<span class="pmark" aria-hidden="true">${p.name[0]}</span>` : ''}<h1 id="wb-h" tabindex="-1">${title}</h1></div>
+    <div class="wb-where"><span>space <b>${esc(sp.name)}</b></span><span>on Profile ${profMark(pr)} <b>${esc(pr.name)}</b></span></div>
+    <div class="verdicts"><span>Browser core <b>ready</b></span><span>${rt}</span></div></header>`;
+}
+
+function briefHTML() {
+  const items = [];
+  if (S.runFailed) items.push(['Run r-412 <b>stopped</b> at 15:12 at source 3 of 4 · 2 findings kept as unverified', 'review', 'See what happened']);
+  else if (S.proposal === 'open') items.push(['Run r-412 “Compare Persona and Onfido pricing” <b>finished</b> at 15:12 · 3 findings · 1 proposal', 'review', 'Review']);
+  else items.push([`Run r-412 reviewed · ${S.proposal === 'accepted' ? '1 finding marked out of date' : S.proposal === 'edited' ? '1 proposal saved with your edit' : 'proposal rejected, finding kept'}`, null, null]);
+  if (S.decision == null) items.push(['<b>1 decision</b> still waiting · Persona or Onfido', 'decide', 'Decide']);
+  else items.push([`Decision recorded · <b>${esc(S.decision)}</b> · 15:21`, null, null]);
+  items.push(['6 Views open here · Working Set from Mon 23:48 can be restored', 'restore', 'Restore…']);
+  items.push(['Nothing is running in this Project', null, null]);
+  const dis = S.health === 'runtime' ? 'disabled title="Needs the Runtime"' : '';
+  return `<section class="sec" aria-labelledby="h-brief"><div class="sec-h"><h2 id="h-brief">Since you left</h2><span class="n">13:20 · 2 h ago</span></div>
+    <ul class="brief">${items.map(([x, act, lbl]) => `<li><span class="dot" aria-hidden="true"></span><span class="x">${x}</span>${act ? `<button class="lnk" data-act="${act}" ${act !== 'restore' ? dis : ''}>${lbl}</button>` : ''}</li>`).join('')}</ul>
+    <div class="meta" style="margin-top:8px">verified 15:19 · from Runtime receipts · attention: <b>decision required</b> · source: Thread “KYC vendor comparison”</div></section>`;
+}
+
+function needsHTML() {
+  const dis = S.health === 'runtime' ? 'disabled title="Needs the Runtime"' : '';
+  const cards = [];
+  if (S.decision == null) cards.push(`<div class="card"><div class="ct"><b>Pick a document-check vendor: Persona or Onfido</b><span class="state decision">decision</span></div>
+    <div class="meta">evidence: 2 findings · 1 open question · from Thread “KYC vendor comparison” · verified 15:19</div>
+    <div class="acts"><button class="btn primary" data-act="decide" ${dis}>Decide <kbd>D</kbd></button><button class="btn" data-view="5">Open the Thread</button></div></div>`);
+  if (S.runFailed) cards.push(`<div class="card"><div class="ct"><b>Run r-412 stopped at source 3 of 4</b><span class="state bad">failed</span></div>
+    <p class="meta" style="margin:0">onfido-pricing-2026.pdf could not be opened (file moved). 2 findings kept as unverified. Nothing was written to Knowledge.</p>
+    <div class="acts"><button class="btn primary" data-act="retry" ${dis}>Retry from source 3</button><button class="btn" data-act="review">Review the 2 findings</button></div></div>`);
+  else if (S.proposal === 'open') cards.push(`<div class="card"><div class="ct"><b>Run r-412 · Compare Persona and Onfido pricing</b><span class="state review">result ready</span></div>
+    <div class="meta">3 findings · 1 proposal to review · 4 sources · took 6 min · receipt rcpt-9a41 verified by Runtime</div>
+    <div class="acts"><button class="btn primary" data-act="review">Review <kbd>R</kbd></button></div></div>`);
+  return `<section class="sec" aria-labelledby="h-needs"><div class="sec-h"><h2 id="h-needs">Needs you</h2><span class="n">${cards.length}</span></div>${cards.join('') || '<p class="empty">Nothing waits for you. Threads and Knowledge are below.</p>'}</section>`;
+}
+
+function runningHTML() {
+  return `<section class="sec" aria-labelledby="h-run"><div class="sec-h"><h2 id="h-run">Running</h2><span class="n">0</span></div><p class="empty">No Run is working in this Project. A Run starts only from the Run workspace, with a grant.</p></section>`;
+}
+
+function knowledgeHTML() {
+  const kinds = ['decision', 'finding', 'note', 'question', 'memory', 'proposal'];
+  const count = k => DN.knowledge.filter(x => x.kind === k).length;
+  const list = S.kind === 'all' ? DN.knowledge : DN.knowledge.filter(x => x.kind === S.kind);
+  const chip = (id, label, n) => `<button class="chip" role="tab" aria-pressed="${S.kind === id}" data-kind="${id}">${label}<span class="n">${n}</span></button>`;
+  const rows = list.map(x => {
+    const outdated = x.kind === 'finding' && x.title.startsWith('Onfido') && (S.proposal === 'accepted' || S.proposal === 'edited');
+    const isProp = x.kind === 'proposal';
+    if (isProp && S.proposal !== 'open') return '';
+    return `<li class="krow"><span class="kind ${x.kind}">${x.kind}${isProp ? ' · review' : ''}</span><span class="kt">${esc(x.title)}${outdated ? ' <span class="state plain">out of date · 27 Oct</span>' : ''}</span>
+      <span class="km meta">${esc(x.meta)}${isProp ? ` · <button class="lnk" data-act="review">Review</button>` : ''}</span></li>`;
+  }).join('');
+  return `<section class="sec" aria-labelledby="h-know"><div class="sec-h"><h2 id="h-know">Project Knowledge</h2><span class="n">${H.counts.sources} sources · ${H.counts.decisions} decisions</span><button class="lnk right" data-act="open-knowledge">Open ›</button></div>
+    <div class="chips" role="tablist">${chip('all', 'All', DN.knowledge.length)}${kinds.map(k => chip(k, k === 'memory' ? 'Memory' : k[0].toUpperCase() + k.slice(1) + 's', count(k))).join('')}</div>
+    <ul class="klist">${rows || '<li class="empty">Nothing of this kind yet.</li>'}</ul></section>`;
+}
+
+function threadsHTML() {
+  const ts = DN.threads.filter(t => t.project === 'halden');
+  const provDown = S.health === 'provider';
+  return `<section class="sec" aria-labelledby="h-thr"><div class="sec-h"><h2 id="h-thr">Threads</h2><span class="n">${ts.length}</span></div>
+    ${provDown ? `<div class="banner" style="margin:0 0 8px"><div class="bh"><b>Claude is unavailable</b><span class="state status">503 · 15:18</span></div><p>Thread “KYC vendor comparison” is read-only until Claude answers again. Your 18 messages are kept. ChatGPT works.</p><p class="safe">Safe now: read the Thread, use the ChatGPT Thread, keep sources. <button class="lnk" data-act="retry-provider">Check again</button></p></div>` : ''}
+    ${ts.map((t, i) => {
+      const open = views().findIndex(v => v.kind === 'thread' && v.title === t.title);
+      const down = provDown && t.provider === 'claude';
+      return `<div class="trow">${Proto.fav(t.provider)}<span class="t"><b>${esc(t.title)}</b><small>${esc(DN.sites[t.provider].name)} · ${t.messages} messages · ${esc(t.last)}${down ? ' · read-only' : ''}</small></span>
+        ${open >= 0 ? `<button class="btn" data-view="${open}">Open View</button>` : `<button class="btn" data-act="open-thread" data-i="${i}">Open</button>`}</div>`;
+    }).join('')}</section>`;
+}
+
+function captureHTML() {
+  const v = active();
+  const dis = S.health === 'runtime' ? 'disabled title="Needs the Runtime"' : '';
+  return `<section class="sec" aria-labelledby="h-cap"><div class="sec-h"><h2 id="h-cap">Keep</h2><span class="n">explicit · nothing is read until you choose</span></div>
+    <div class="acts"><button class="btn primary" data-act="capture" ${dis}>Keep this page <kbd>⌘⇧S</kbd></button><button class="btn" data-act="picker" ${dis}>Choose exact Views…</button></div>
+    <div class="meta" style="margin-top:6px">this page: ${esc(v.title)} · ${esc(v.url)}</div></section>`;
+}
+
+function laterHTML() {
+  return `<section class="sec"><div class="sec-h"><h2>Also here</h2></div>
+    <div class="trow"><span class="t"><b>Export and destinations</b><small>none set up · opens Project export</small></span><button class="btn" data-act="later">Open</button></div>
+    <div class="trow"><span class="t"><b>Project files (Vault)</b><small>not set up · opens Open Project Vault</small></span><button class="btn" data-act="later">Open</button></div></section>`;
+}
+
+function healthHTML() {
+  if (S.health === 'runtime') return `<div class="banner" role="status"><div class="bh"><b>The Runtime stopped answering at 15:04</b><span class="state status">unavailable</span></div>
+    <p>Browsing works. Everything below is what the Runtime last confirmed, at 15:04.</p>
+    <p class="safe">Not possible until it is back: keep, decide, review, hand off to a Thread or Run. Nothing you did is lost.</p>
+    <div class="acts"><button class="btn primary" data-act="repair">Open repair</button><button class="btn" data-act="retry-runtime">Check again</button></div></div>`;
+  return '';
+}
+
+function receiptHTML(r) {
+  if (!r) return '';
+  return `<div class="tape" role="status" tabindex="-1" id="tape"><span class="stamp" aria-hidden="true">d</span><div class="saved">${esc(r.word)}</div>${r.lines.map(l => `<div>${l}</div>`).join('')}<div class="tl">${esc(r.tail)}</div>
+    <div class="acts">${r.acts || ''}<button class="btn" data-act="dismiss">Done</button></div></div>`;
+}
+
+function composerHTML() {
+  const p = project();
+  if (!p) return '';
+  const q = S.text.trim().toLowerCase();
+  const hits = q.length >= 3 ? DN.knowledge.filter(x => x.title.toLowerCase().includes(q)) : [];
+  const found = q.length >= 3 ? `<div class="found">${hits.length ? `In this Project: <b>${hits.length} match${hits.length > 1 ? 'es' : ''}</b> · ${esc(hits.slice(0, 2).map(h => h.title).join(' · '))}` : 'In this Project: no match'} · found locally, no model used</div>` : '';
+  const chips = [...S.scope].map(i => { const v = views()[i]; return `<span class="sc">${Proto.fav(v.site)}${esc(v.title.length > 26 ? v.title.slice(0, 25) + '…' : v.title)}<button data-unscope="${i}" aria-label="Remove ${esc(v.title)}">×</button></span>`; }).join('');
+  const dis = S.health === 'runtime' ? 'disabled title="Needs the Runtime"' : '';
+  const ts = DN.threads.filter(t => t.project === 'halden');
+  const menu = S.menu ? `<div class="menu" role="menu" id="thread-menu">${ts.map((t, i) => { const down = S.health === 'provider' && t.provider === 'claude'; return `<button role="menuitem" data-handoff="${i}" ${down ? 'disabled' : ''}>${Proto.fav(t.provider)}<span class="t"><b>${esc(t.title)}</b><small>${esc(DN.sites[t.provider].name)} · ${t.messages} messages${down ? ' · unavailable (503)' : ''}</small></span></button>`; }).join('')}
+    <button role="menuitem" data-handoff="new">${Proto.fav('claude')}<span class="t"><b>New Thread in this Project</b><small>provider chosen next</small></span></button></div>` : '';
+  return `<div class="composer"><div class="scope"><span>scope: <b>${esc(p.name)}</b> · the model gets:</span>${chips || '<span>nothing yet</span>'}<button class="add" data-act="scope">+ add sources</button></div>
+    <textarea id="ask" rows="1" placeholder="Ask about this Project… (nothing is sent until you choose a Thread or a Run)" aria-label="Ask about this Project">${esc(S.text)}</textarea>${found}
+    <div class="handoff"><button class="btn" data-act="menu" aria-expanded="${S.menu}" aria-controls="thread-menu" ${dis}>Continue in a Thread ▾</button><button class="btn" data-act="run" ${dis}>Set up a Run ›</button><span class="note">no Run starts from here</span>${menu}</div>
+    ${S.toast ? `<div class="toast" role="status">${S.toast}</div>` : ''}</div>`;
+}
+
+function homeHTML() {
+  const p = project();
+  if (!p) return `<div class="wb-body"><section class="sec"><div class="sec-h"><h2>No Project in this space</h2></div>
+    <p style="margin:0 0 8px;font-size:13px">Space <b>General</b> on Profile <b>Studio</b> has no Project. Browsing works as usual. Dunton does not guess a Project from your tabs, history or accounts.</p>
+    <div class="acts"><button class="btn primary" data-act="home">Open Project Home</button><button class="btn" data-act="choose">Choose a Project…</button></div></section>
+    <section class="sec"><div class="sec-h"><h2>Your Projects</h2></div>${DN.projects.filter(x => x.defaultSpace.startsWith('studio')).map(x => `<div class="trow"><span class="pmark" aria-hidden="true">${x.name[0]}</span><span class="t"><b>${esc(x.name)}</b><small>${esc(x.why)} · ${esc(x.last)}</small></span><button class="btn" data-space="${x.defaultSpace}">Go</button></div>`).join('')}</section></div>`;
+  return `<div class="wb-body">${healthHTML()}${receiptHTML(S.panel === 'home' ? S.receipt : null)}${briefHTML()}${needsHTML()}${runningHTML()}${knowledgeHTML()}${threadsHTML()}${captureHTML()}${laterHTML()}</div>${composerHTML()}`;
+}
+
+function reviewHTML() {
+  const failed = S.runFailed;
+  const fs = failed ? FINDINGS.slice(0, 2) : FINDINGS;
+  const findings = fs.map((f, i) => {
+    const kept = S.kept.has(i);
+    return `<article class="finding" tabindex="0" data-fi="${i}" data-focus="${S.focus === i}"><div class="fh"><span class="no">${i + 1} of ${fs.length}</span><b>${esc(f.t)}</b><span class="state ${failed ? 'plain' : f.st.startsWith('supported') ? 'tray' : 'plain'}">${failed ? 'unverified' : f.st}</span></div>${!failed && f.st === 'unverified' ? '<div class="meta">one source each · not yet checked against a second source</div>' : failed ? '<div class="meta">Run stopped before this could be checked</div>' : ''}
+      <blockquote class="quote">${esc(f.q)}<span class="cite">[${f.c}]</span></blockquote>
+      <div class="acts">${f.dup ? `<span class="meta">${f.dup}</span>` : kept ? `<span class="meta"><b>kept</b> · 1 finding saved · 15:21</span>` : `<button class="btn" data-keep="${i}" ${S.health === 'runtime' ? 'disabled' : ''}>Keep as finding <kbd>K</kbd></button><span class="meta">direct save · prints a receipt</span>`}</div></article>`;
+  }).join('');
+  let proposal = '';
+  if (!failed) {
+    if (S.proposal === 'open') proposal = `<div class="proposal" data-focus="${S.focus === 3}" tabindex="0" data-fi="3"><div class="ph"><span class="state">proposal · needs your review</span><b>Mark “Onfido requires a 12-month minimum contract” as out of date</b></div>
+      <dl class="effect"><dt>base</dt><dd>finding captured 22 Oct from onfido-pricing-2026.pdf [S3]</dd><dt>new</dt><dd><blockquote class="quote" style="margin:0">Monthly plans. Cancel any time. Annual plans save 15%.<span class="cite">[S2]</span></blockquote></dd><dt>effect</dt><dd>The finding stays in Knowledge, marked <b>out of date · 27 Oct</b>, linked to [S2]. Nothing is deleted.</dd></dl>
+      ${S.edit ? `<textarea id="edit" aria-label="Edit the proposal">Mark “Onfido requires a 12-month minimum contract” as out of date: onfido.com/pricing now lists monthly plans with no minimum term (checked 27 Oct).</textarea>` : ''}
+      <div class="acts">${S.edit ? `<button class="btn primary" data-act="accept-edit">Save edited</button><button class="btn" data-act="edit-cancel">Keep original text</button>` : `<button class="btn primary" data-act="accept" ${S.health === 'runtime' ? 'disabled' : ''}>Accept <kbd>A</kbd></button><button class="btn" data-act="edit">Edit <kbd>E</kbd></button><button class="btn" data-act="reject">Reject <kbd>R</kbd></button>`}<span class="meta" style="margin-left:auto">${S.health === 'runtime' ? 'needs the Runtime' : 'writes only on Accept'}</span></div></div>`;
+    else proposal = receiptHTML(S.receipt) || `<div class="proposal"><div class="ph"><span class="state">proposal</span><b>Rejected · finding kept as it was</b></div><div class="meta">r-412 · 15:21 · the Run's receipt records your choice</div></div>`;
+  }
+  return `<div class="wb-body"><div class="runhead"><div class="ct" style="display:flex;gap:8px;align-items:baseline"><h3 style="flex:1">Compare Persona and Onfido pricing</h3><span class="state ${failed ? 'bad' : 'review'}">${failed ? 'failed' : 'result ready'}</span></div>
+    <div class="meta">Run r-412 · ${failed ? 'stopped 15:12 at source 3 of 4' : 'finished 15:12 · 4 sources · 6 min'} · receipt rcpt-9a41 verified by Runtime</div>
+    ${failed ? `<div class="banner bad" style="margin:4px 0 0"><div class="bh"><b>Source 3 could not be opened</b><span class="state bad">failed</span></div><p>onfido-pricing-2026.pdf was moved after the grant. Sources 1 and 2 were read; findings from them are kept as unverified. No Knowledge was written.</p><div class="acts"><button class="btn primary" data-act="retry">Retry from source 3</button><button class="btn" data-act="home-panel">Back to workbench</button></div></div>` : ''}
+    <ul class="srcs">${RUN_SOURCES.map(([s, u], i) => `<li><span class="s">[${s}]</span><span class="u">${esc(u)}</span>${failed && i === 2 ? '<span class="state bad">not read</span>' : failed && i === 3 ? '<span class="state plain">not reached</span>' : ''}</li>`).join('')}</ul></div>
+    <h2 class="sec-h" style="margin:12px 0 0"><span style="font:600 13px/1.3 var(--dn-font-ui)">Findings</span><span class="n">${fs.length}</span><span class="n" style="margin-left:auto">↑↓ move · K keep · A E R on the proposal</span></h2>
+    ${findings}${proposal}</div>`;
+}
+
+function decideHTML() {
+  const opts = [['Persona', 'per-verification pricing · EU residency in Dublin'], ['Onfido', 'monthly plan now listed · EU residency in Frankfurt'], ['Not yet', 'keep the decision open; nothing is recorded']];
+  const pick = S.pickDecision || null;
+  if (S.receipt && S.panel === 'decide') return `<div class="wb-body">${receiptHTML(S.receipt)}</div>`;
+  return `<div class="wb-body"><div class="runhead"><h3>Pick a document-check vendor</h3><div class="meta">decision · asked since 21 Oct · source: Thread “KYC vendor comparison” · writes to ${esc(H.name)}</div></div>
+    <section class="sec"><div class="sec-h"><h2>Evidence in this Project</h2><span class="n">3</span></div>
+    <ul class="klist">${DN.knowledge.filter(x => x.kind === 'finding' || x.kind === 'question').map(x => `<li class="krow"><span class="kind">${x.kind}</span><span class="kt">${esc(x.title)}</span><span class="km meta">${esc(x.meta)}</span></li>`).join('')}</ul></section>
+    <section class="sec"><div class="sec-h"><h2>Your choice</h2></div><div role="radiogroup" aria-label="Vendor">${opts.map(([o, d]) => `<button class="opt" role="radio" aria-checked="${pick === o}" data-pick="${o}"><span class="rad" aria-hidden="true"></span><span class="t"><b>${o}</b><small>${d}</small></span></button>`).join('')}</div>
+    <textarea id="why" class="composer-like" style="width:100%;margin-top:8px;min-height:52px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--dn-r-control);background:var(--card);color:var(--foreground);font:400 13px/1.45 var(--dn-font-ui)" placeholder="Why (optional, kept with the decision)"></textarea>
+    <div class="acts" style="margin-top:8px"><button class="btn primary" data-act="record" ${pick && pick !== 'Not yet' ? '' : 'disabled'}>Record decision${pick && pick !== 'Not yet' ? ': ' + pick : ''}</button><button class="btn" data-act="home-panel">Keep open</button><span class="meta" style="margin-left:auto">Runtime writes it · you get a receipt</span></div></section></div>`;
+}
+
+function captureCardHTML() {
+  const v = active();
+  if (S.receipt && S.panel === 'capture') return `<div class="wb-body">${receiptHTML(S.receipt)}</div>`;
+  return `<div class="wb-body"><div class="runhead"><h3>Keep this page as a source</h3><div class="meta">in ${esc(H.name)} · one page · explicit</div></div>
+    <section class="sec"><div class="target">${Proto.fav(v.site)}<span class="t"><b>${esc(v.title)}</b><small>${esc(v.url)}</small></span><span class="state tray">source</span></div>
+    <dl class="effect" style="display:grid;grid-template-columns:72px 1fr;gap:4px 10px;font-size:12px;margin:10px 0 0"><dt class="meta">read</dt><dd style="margin:0">the title, the address and the text you can see on this page</dd><dt class="meta">not read</dt><dd style="margin:0">other Views, cookies, sign-in state, form values</dd><dt class="meta">result</dt><dd style="margin:0">1 source in Project Knowledge, linked to this address, with a receipt</dd></dl></section>
+    <section class="sec"><div class="checks"><span class="ok">✓ Browser core · page may be kept (not a sign-in or banking page)</span><span class="ok">✓ Runtime policy · sources allowed in this Project</span><span>· two checks, both must pass; neither trusts the other</span></div></section>
+    <div class="acts" style="padding-top:10px"><button class="btn primary" data-act="do-capture" ${S.saving ? 'disabled' : ''}>${S.saving ? 'Saving…' : 'Keep as source'}</button><button class="btn" data-act="home-panel">Not now</button></div></div>`;
+}
+
+function pickerHTML() {
+  const vs = views(), n = S.sel.size, cap = S.pickMode === 'capture';
+  return `<div class="wb-body"><div class="runhead"><h3>${cap ? 'Choose exact Views to keep' : 'Choose sources for the model'}</h3><div class="meta">${cap ? 'selecting is not capture · nothing is read until you confirm' : 'only what you pick here is sent · from this space’s Views'}</div></div>
+    <section class="sec">${vs.map((v, i) => `<button class="pick" role="checkbox" aria-checked="${S.sel.has(i)}" data-sel="${i}"><span class="box" aria-hidden="true">${S.sel.has(i) ? '✓' : ''}</span>${Proto.fav(v.site)}<span class="t"><b>${esc(v.title)}</b><small>${esc(v.url)}</small></span>${v.kind === 'thread' ? '<span class="state plain">Thread</span>' : ''}</button>`).join('')}</section>
+    <div class="acts" style="padding-top:10px"><button class="btn primary" data-act="${cap ? 'do-capture-many' : 'use-scope'}" ${n ? '' : 'disabled'}>${cap ? `Keep ${n} of ${vs.length} Views` : `Use ${n} as sources`}</button><button class="btn" data-act="home-panel">Cancel</button><span class="meta" style="margin-left:auto">${n} of ${vs.length} selected</span></div></div>`;
+}
+
+const PANEL_TITLE = { review: 'Review · Run r-412', decide: 'Decide', capture: 'Keep this page', picker: 'Choose Views' };
+function benchHTML(hideHead = false) {
+  const sub = S.panel !== 'home';
+  return `<div class="wb" role="region" aria-label="Project workbench">${hideHead ? '' : headHTML()}${sub ? `<div class="sub-head"><button class="back" data-act="home-panel">‹ Workbench <kbd>Esc</kbd></button><h2>${PANEL_TITLE[S.panel]}</h2></div>` : ''}
+    ${S.panel === 'review' ? reviewHTML() : S.panel === 'decide' ? decideHTML() : S.panel === 'capture' ? captureCardHTML() : S.panel === 'picker' ? pickerHTML() : homeHTML()}</div>`;
+}
+
+/* ---------- Palette ---------- */
+function paletteHTML() {
+  if (!S.pal) return '';
+  const p = project();
+  const items = [
+    { t: 'Open the workbench', k: '⌘J', act: 'toggle' }, { t: 'Keep this page in ' + (p ? p.name : 'a Project'), k: '⌘⇧S', act: 'capture' },
+    { t: 'Choose exact Views to keep', k: '', act: 'picker' }, { t: 'Review Run r-412', k: 'R', act: 'review' }, { t: 'Decide: Persona or Onfido', k: 'D', act: 'decide' },
+    { t: 'Restore a Working Set', k: '', act: 'restore' }, { t: 'Open Project Knowledge', k: '', act: 'open-knowledge' },
+  ].filter(i => !S.palQ || i.t.toLowerCase().includes(S.palQ.toLowerCase()));
+  if (S.palQ && !items.length) items.push({ t: `Find “${S.palQ}” in this Project (local, no model)`, k: '↩', act: 'find' });
+  if (S.palQ && /\./.test(S.palQ)) items.unshift({ t: `Go to ${S.palQ}`, k: '↩', act: 'go' });
+  S.palI = Math.min(S.palI, items.length - 1);
+  return `<div class="pal-back" data-act="pal-close"><div class="pal" role="dialog" aria-label="Command box"><input id="palq" placeholder="Type a command, an address, or words to find in this Project" value="${esc(S.palQ)}" autocomplete="off">
+    <div class="scopeline">in ${p ? esc(p.name) : 'no Project'} · typing never calls a model or reads a page</div>
+    <ul role="listbox">${items.map((i, n) => `<li role="option" aria-selected="${n === S.palI}" data-pal="${i.act}">${esc(i.t)}<span class="t"></span><small>${i.k}</small></li>`).join('')}</ul></div></div>`;
+}
+
+/* ---------- Actions ---------- */
+function act(name, el) {
+  const needRt = ['capture', 'picker', 'decide', 'accept', 'record', 'do-capture', 'retry'];
+  if (needRt.includes(name) && S.health === 'runtime') { S.toast = 'Needs the Runtime. Browsing still works.'; return render(); }
+  switch (name) {
+    case 'toggle': V.toggle(); break;
+    case 'home-panel': S.panel = 'home'; S.edit = false; S.receipt = null; S.toast = ''; break;
+    case 'review': S.panel = 'review'; S.focus = 0; S.receipt = null; V.ensureOpen(); break;
+    case 'decide': S.panel = 'decide'; S.pickDecision = null; S.receipt = null; V.ensureOpen(); break;
+    case 'capture': S.panel = 'capture'; S.receipt = null; S.saving = false; V.ensureOpen(); break;
+    case 'picker': S.panel = 'picker'; S.pickMode = 'capture'; S.sel = new Set(); V.ensureOpen(); break;
+    case 'scope': S.panel = 'picker'; S.pickMode = 'scope'; S.sel = new Set(S.scope); break;
+    case 'use-scope': S.scope = new Set(S.sel); S.panel = 'home'; break;
+    case 'do-capture': S.saving = true; render(); setTimeout(() => { S.saving = false; S.receipt = { word: 'saved', lines: [`1 source · ${esc(active().title)}`, `to ${esc(H.name)} · 15:21`], tail: 'rcpt-9a52 · Browser core ✓ · Runtime ✓', acts: `<button class="btn" data-act="open-knowledge">Open in Knowledge</button>` }; live('Saved. 1 source.'); render(); focusTape(); }, 420); return;
+    case 'do-capture-many': { const n = S.sel.size; S.panel = 'capture'; S.receipt = { word: 'saved', lines: [`${n} source${n > 1 ? 's' : ''} · ${[...S.sel].map(i => esc(views()[i].title)).join(' · ')}`, `to ${esc(H.name)} · 15:21`], tail: `rcpt-9a53 · ${n} of ${views().length} Views read · the rest untouched` }; live(`Saved. ${n} sources.`); break; }
+    case 'accept': S.proposal = 'accepted'; S.receipt = { word: 'marked', lines: ['1 finding · out of date · 27 Oct', '“Onfido requires a 12-month minimum contract” → linked to [S2]'], tail: 'r-412 · rcpt-9a54 · nothing deleted' }; live('Accepted. 1 finding marked out of date.'); break;
+    case 'edit': S.edit = true; render(); document.getElementById('edit')?.focus(); return;
+    case 'edit-cancel': S.edit = false; break;
+    case 'accept-edit': S.proposal = 'edited'; S.edit = false; S.receipt = { word: 'marked', lines: ['1 finding · out of date · 27 Oct · with your edit', 'text saved as you wrote it'], tail: 'r-412 · rcpt-9a55 · nothing deleted' }; live('Saved with your edit.'); break;
+    case 'reject': S.proposal = 'rejected'; S.receipt = null; live('Rejected. Finding kept.'); break;
+    case 'record': S.decision = S.pickDecision; S.receipt = { word: 'decided', lines: [`${esc(S.decision)} · document-check vendor`, `to ${esc(H.name)} · 15:21 · from Thread “KYC vendor comparison”`], tail: 'rcpt-9a56 · Decisions: 8' }; live(`Decision recorded: ${S.decision}.`); break;
+    case 'dismiss': S.receipt = null; if (S.panel !== 'review') S.panel = 'home'; break;
+    case 'menu': S.menu = !S.menu; break;
+    case 'run': S.menu = false; S.toast = `Opens the Run workspace with your text and ${S.scope.size} source${S.scope.size === 1 ? '' : 's'}. You grant the Run there; nothing starts from here.`; break;
+    case 'restore': S.toast = 'Opens the Working Set chooser (view 14). New Views are made from durable Resources; no sign-in or form state comes back.'; break;
+    case 'open-knowledge': S.toast = 'Opens Project Knowledge (view 16) for this Project.'; break;
+    case 'later': S.toast = 'Opens the dedicated route. Nothing is exported or synced from here.'; break;
+    case 'repair': S.toast = 'Opens Project health and recovery (17e).'; break;
+    case 'retry-runtime': S.toast = 'Checked 15:21 · still unavailable. Browsing works.'; break;
+    case 'retry-provider': S.health = null; S.toast = 'Claude answered at 15:21. Thread is live again.'; break;
+    case 'retry': S.runFailed = false; S.proposal = 'open'; S.panel = 'home'; S.toast = 'Run r-412 restarted from source 3 · 0 of 2 read. It appears under Running.'; break;
+    case 'home': case 'choose': S.toast = 'Opens Project Home.'; break;
+    case 'open-thread': { const t = DN.threads.filter(x => x.project === 'halden')[+el.dataset.i]; S.toast = `Opens Thread “${esc(t.title)}” as a View in this space.`; break; }
+    case 'pal': S.pal = true; S.palQ = ''; S.palI = 0; render(); document.getElementById('palq')?.focus(); return;
+    case 'pal-close': S.pal = false; break;
+    case 'spaces': S.toast = 'Opens the space switcher (view 10/11).'; break;
+  }
+  render();
+}
+function focusTape() { document.getElementById('tape')?.focus(); }
+function handoff(i) {
+  S.menu = false;
+  if (i === 'new') { S.toast = `New Thread in ${esc(H.name)} · your text and ${S.scope.size} sources attached · opens as a View.`; return render(); }
+  const t = DN.threads.filter(x => x.project === 'halden')[+i];
+  const idx = views().findIndex(v => v.kind === 'thread' && v.title === t.title);
+  S.toast = `Handed to Thread “${esc(t.title)}” (${DN.sites[t.provider].name}) · your text + ${S.scope.size} source${S.scope.size === 1 ? '' : 's'} · nothing else from the browser.`;
+  live(S.toast);
+  if (idx >= 0) { S.view = idx; V.afterHandoff?.(); }
+  render();
+}
+
+function bind(root) {
+  root.addEventListener('click', e => {
+    const t = e.target.closest('[data-act],[data-view],[data-kind],[data-pick],[data-sel],[data-keep],[data-handoff],[data-unscope],[data-pal],[data-space]');
+    if (!t) { if (S.menu) { S.menu = false; render(); } return; }
+    if (t.dataset.act === 'pal-close' && e.target !== t) return;
+    if (t.dataset.act) return act(t.dataset.act, t);
+    if (t.dataset.view != null) { S.view = +t.dataset.view; S.menu = false; V.onViewPick?.(); return render(); }
+    if (t.dataset.space) { S.space = t.dataset.space; S.view = 0; return render(); }
+    if (t.dataset.kind) { S.kind = t.dataset.kind; return render(); }
+    if (t.dataset.pick) { S.pickDecision = t.dataset.pick; return render(); }
+    if (t.dataset.sel != null) { const i = +t.dataset.sel; S.sel.has(i) ? S.sel.delete(i) : S.sel.add(i); return render(); }
+    if (t.dataset.keep != null) { S.kept.add(+t.dataset.keep); live('Kept. 1 finding saved.'); return render(); }
+    if (t.dataset.handoff != null) return handoff(t.dataset.handoff);
+    if (t.dataset.unscope != null) { S.scope.delete(+t.dataset.unscope); return render(); }
+    if (t.dataset.pal) { S.pal = false; const a = t.dataset.pal; if (a === 'go' || a === 'find') { S.toast = a === 'go' ? `Navigates to ${esc(S.palQ)} in this space.` : `Finds “${esc(S.palQ)}” in this Project, locally.`; return render(); } return act(a, t); }
+  });
+  root.addEventListener('input', e => {
+    if (e.target.id === 'ask') { S.text = e.target.value; const ta = e.target; const pos = ta.selectionStart; render(); const n = document.getElementById('ask'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }
+    if (e.target.id === 'palq') { S.palQ = e.target.value; S.palI = 0; const pos = e.target.selectionStart; render(); const n = document.getElementById('palq'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }
+  });
+}
+function bindKeys() {
+  document.addEventListener('keydown', e => {
+    const meta = e.metaKey || e.ctrlKey;
+    const inField = /^(INPUT|TEXTAREA)$/.test(e.target.tagName);
+    if (meta && e.key.toLowerCase() === 'k') { e.preventDefault(); return S.pal ? act('pal-close') : act('pal'); }
+    if (meta && e.key.toLowerCase() === 'j') { e.preventDefault(); return act('toggle'); }
+    if (meta && e.shiftKey && e.key.toLowerCase() === 's') { e.preventDefault(); return act('capture'); }
+    if (S.pal) {
+      const items = [...document.querySelectorAll('.pal li')];
+      if (e.key === 'ArrowDown') { e.preventDefault(); S.palI = Math.min(S.palI + 1, items.length - 1); render(); document.getElementById('palq')?.focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); S.palI = Math.max(S.palI - 1, 0); render(); document.getElementById('palq')?.focus(); }
+      else if (e.key === 'Enter') { e.preventDefault(); items[S.palI]?.click(); }
+      else if (e.key === 'Escape') { e.preventDefault(); act('pal-close'); }
+      return;
+    }
+    if (e.key === 'Escape') { e.preventDefault(); if (S.menu) { S.menu = false; return render(); } return V.escape(); }
+    if (inField) return;
+    if (S.panel === 'review') {
+      const max = S.runFailed ? 1 : S.proposal === 'open' ? 3 : 2;
+      if (e.key === 'ArrowDown') { e.preventDefault(); S.focus = Math.min(S.focus + 1, max); render(); document.querySelector('[data-focus="true"]')?.focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); S.focus = Math.max(S.focus - 1, 0); render(); document.querySelector('[data-focus="true"]')?.focus(); }
+      else if (e.key.toLowerCase() === 'k' && S.focus < 3 && !FINDINGS[S.focus].dup) { S.kept.add(S.focus); render(); }
+      else if (S.proposal === 'open' && !S.edit) { const k = e.key.toLowerCase(); if (k === 'a') act('accept'); else if (k === 'e') act('edit'); else if (k === 'r') act('reject'); }
+      return;
+    }
+    if (S.panel === 'home' && S.open && project()) {
+      const k = e.key.toLowerCase();
+      if (k === 'r' && S.proposal === 'open') act('review');
+      else if (k === 'd' && S.decision == null) act('decide');
+    }
+  });
+}
+
+function registerStates() {
+  Proto.states([
+    { id: 'default', label: 'Bound Project · re-entry' }, { id: 'review', label: 'Review Run r-412' }, { id: 'decide', label: 'Decision: Persona or Onfido' },
+    { id: 'capture', label: 'Keep this page' }, { id: 'saved', label: 'Saved · receipt' }, { id: 'runtime-down', label: 'Runtime unavailable' },
+    { id: 'run-failed', label: 'Run failed' }, { id: 'provider-down', label: 'Provider unavailable' }, { id: 'no-project', label: 'No Project in space' },
+  ], id => {
+    Object.assign(S, { space: 'studio-halden', view: 0, open: true, panel: 'home', kind: 'all', health: null, runFailed: false, pickMode: null, sel: new Set(), scope: new Set(), text: '', menu: false, edit: false, decision: null, receipt: null, proposal: 'open', kept: new Set(), toast: '', focus: 0, pal: false, pickDecision: null, saving: false });
+    if (id === 'review') S.panel = 'review';
+    if (id === 'decide') { S.panel = 'decide'; S.pickDecision = 'Persona'; }
+    if (id === 'capture') S.panel = 'capture';
+    if (id === 'saved') { S.panel = 'home'; S.receipt = { word: 'saved', lines: ['1 source · Onboarding v3 · Flows', `to ${H.name} · 15:21`], tail: 'rcpt-9a52 · Browser core ✓ · Runtime ✓', acts: '<button class="btn" data-act="open-knowledge">Open in Knowledge</button>' }; }
+    if (id === 'runtime-down') S.health = 'runtime';
+    if (id === 'run-failed') S.runFailed = true;
+    if (id === 'provider-down') { S.health = 'provider'; S.text = 'Which vendor fits the liveness rule?'; S.menu = true; S.scope = new Set([1, 2]); }
+    if (id === 'no-project') { S.space = 'studio-general'; S.view = 0; }
+    V.onState?.(id);
+    render();
+  });
+}
+// ==/SHARED-JS==
+
+/* B · desk View: S.open means the desk View is showing instead of the page. */
+let lastView = 0;
+const V = {
+  toggle() { S.open = !S.open; if (!S.open) S.panel = 'home'; render(); if (S.open) document.getElementById('wb-h')?.focus(); else live('Back on ' + active().title); },
+  ensureOpen() { S.open = true; },
+  escape() { if (S.panel !== 'home') { S.panel = 'home'; S.edit = false; S.receipt = null; return render(); } if (S.open) { S.open = false; render(); live('Back on the page.'); } },
+  onViewPick() { S.open = false; },
+  afterHandoff() { S.open = false; },
+  onState() {},
+  deskShowing() { return S.open; },
+};
+function briefProseHTML() {
+  const dis = S.health === 'runtime' ? 'disabled title="Needs the Runtime"' : '';
+  const run = S.runFailed ? `Run r-412 <button class="lnk" data-act="review">stopped at source 3 of 4</button>; 2 findings are kept as unverified.`
+    : S.proposal === 'open' ? `Run r-412 finished with <button class="lnk" data-act="review" ${dis}>3 findings and 1 proposal</button> to review.`
+    : `Run r-412 is reviewed.`;
+  const dec = S.decision == null ? `One decision still waits: <button class="lnk" data-act="decide" ${dis}>Persona or Onfido</button>.` : `You decided: <b>${esc(S.decision)}</b>.`;
+  return `<section class="sec" aria-labelledby="h-brief"><div class="sec-h"><h2 id="h-brief">Since you left</h2><span class="n">13:20 · 2 h ago</span></div>
+    <p class="prose">${run} ${dec} Nothing is running. 6 Views are open here; the Working Set from Mon 23:48 <button class="lnk" data-act="restore">can be restored</button>.</p>
+    <div class="meta">verified 15:19 · from Runtime receipts · attention: <b>decision required</b> · source: Thread “KYC vendor comparison”</div></section>`;
+}
+function deskHTML() {
+  const p = project();
+  const sub = S.panel !== 'home';
+  const head = `<header class="desk-head"><div><h1 id="wb-h" tabindex="-1">${p ? `<span class="pmark" aria-hidden="true">${p.name[0]}</span>${esc(p.name)}` : 'No Project in this space'}</h1>
+      <div class="wb-where" style="margin-top:6px"><span>space <b>${esc(space().name)}</b></span><span>on Profile ${profMark(profile())} <b>${esc(profile().name)}</b></span><span class="verdicts" style="margin-left:6px"><span>Browser core <b>ready</b></span><span>${S.health === 'runtime' ? 'Runtime <b class="bad">unavailable since 15:04</b>' : 'Runtime <b>connected</b> · checked 15:19'}</span></span></div></div>
+    <div class="right"><button class="back" data-act="toggle">${Proto.fav(views()[lastView].site)} Back to ${esc(views()[lastView].title.length > 28 ? views()[lastView].title.slice(0, 27) + '…' : views()[lastView].title)} <kbd>Esc</kbd></button><span class="meta">desk View · ⌘J flips back and forth</span></div></header>`;
+  if (!p) return `<section class="desk" role="region" aria-label="Project workbench">${head}<div class="canvas" style="grid-template-columns:minmax(0,560px);grid-template-areas:'brief'">${homeHTML().replace('<div class="wb-body">', '<div class="col brief">')}</div></section>`;
+  const panel = sub ? `<div class="panel"><div class="sub-head"><button class="back" data-act="home-panel">‹ Desk <kbd>Esc</kbd></button><h2>${PANEL_TITLE[S.panel]}</h2></div>${(S.panel === 'review' ? reviewHTML() : S.panel === 'decide' ? decideHTML() : S.panel === 'capture' ? captureCardHTML() : pickerHTML()).replace('<div class="wb-body">', '<div>')}</div>` : '';
+  return `<section class="desk" role="region" aria-label="Project workbench">${head}
+    <div class="canvas" ${sub ? 'data-panel' : ''}>
+      <div class="col brief">${healthHTML()}${receiptHTML(S.panel === 'home' ? S.receipt : null)}${briefProseHTML()}${needsHTML()}${runningHTML()}${captureHTML()}</div>
+      ${sub ? panel : `<div class="col know">${knowledgeHTML()}</div><div class="col thr">${threadsHTML()}${laterHTML()}</div>`}
+    </div>${composerHTML()}</section>`;
+}
+function deskRowHTML() {
+  const p = project();
+  if (!p) return `<button class="desk-row" aria-current="${S.open}" data-act="toggle"><span class="pmark" aria-hidden="true">·</span><span class="t"><b>No Project here</b><small>Project Home</small></span><kbd>⌘J</kbd></button>`;
+  const needs = needsCount();
+  return `<button class="desk-row" aria-current="${S.open}" data-act="toggle" title="Desk · ⌘J"><span class="pmark" aria-hidden="true">${p.name[0]}</span><span class="t"><b>Desk · ${esc(p.name)}</b><small>${S.health === 'runtime' ? 'Runtime unavailable' : esc(needs.join(' · ') || 'nothing waiting')}</small></span><kbd>⌘J</kbd></button>`;
+}
+function render() {
+  if (!S.open) lastView = S.view;
+  const win = document.getElementById('win');
+  win.innerHTML = sidebarHTML(deskRowHTML(), false) + (S.open ? deskHTML() : `<main class="page" aria-label="Page">${pageHTML()}</main>`);
+  document.getElementById('pal-root').innerHTML = paletteHTML();
+}
+bind(document.getElementById('win'));
+bind(document.getElementById('pal-root'));
+bindKeys();
+registerStates();
+</script>
+</body>
+</html>

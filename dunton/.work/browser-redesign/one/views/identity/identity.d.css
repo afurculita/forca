@@ -1,0 +1,141 @@
+/* Identity · D "One box is one Profile". Only a Profile box has an edge; everything else is lines and words. */
+[data-variant='d'][data-view='12-create-profile'], [data-variant='d'][data-view='40-space-binding'],
+[data-variant='d'][data-view='41-profile-groups'], [data-variant='d'][data-view='43-isolation'] { --idd-line: var(--border-strong); }
+
+[data-variant='d'] .idd { font: 400 14px/1.5 var(--dn-font-ui); color: var(--foreground); }
+[data-variant='d'] .idd-page { box-sizing: border-box; height: 100%; overflow: auto; padding: 32px max(24px, calc((100% - 720px) / 2)) 48px; }
+[data-variant='d'] .idd-meta { color: var(--muted-foreground); font-size: 13px; }
+[data-variant='d'] .idd-block { display: block; }
+[data-variant='d'] .idd h1 { margin: 0; font: 600 26px/1.2 var(--dn-font-display); }
+[data-variant='d'] .idd h1:focus, [data-variant='d'] .idd .idd-pick-h:focus, [data-variant='d'] .idd .idd-gone-h:focus { outline: none; }
+[data-variant='d'] .idd-h-sub { color: var(--muted-foreground); font-weight: 500; }
+[data-variant='d'] .idd-head { margin-bottom: 20px; }
+[data-variant='d'] .idd-head-row { display: flex; align-items: center; gap: 12px; }
+[data-variant='d'] .idd-head-row h1 { flex: 1; }
+[data-variant='d'] .idd-lead, [data-variant='d'] .idd-say { margin: 6px 0 14px; color: var(--muted-foreground); }
+[data-variant='d'] .idd-say { color: var(--foreground); }
+[data-variant='d'] .idd-under { margin: 10px 0 0; color: var(--muted-foreground); }
+[data-variant='d'] .idd-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0 0; }
+[data-variant='d'] .idd .dk-btn-pair { justify-content: flex-start; margin-top: 14px; }
+
+/* The box: the one bordered thing. Neutral edge, page background, no fill. */
+[data-variant='d'] .idd-box { margin: 0 auto 16px; padding: 4px 16px 12px; border: 1px solid var(--idd-line); border-radius: var(--dn-r-card); background: transparent; }
+[data-variant='d'] .idd-box.idd-dashed { border-style: dashed; border-width: 1.5px; }
+[data-variant='d'] .idd-box.idd-dashed .idd-ln, [data-variant='d'] .idd-box.idd-dashed .idd-say { color: var(--muted-foreground); }
+[data-variant='d'] .idd-box.idd-danger { border-color: var(--destructive); }
+[data-variant='d'] .idd-box.idd-locked { padding-bottom: 4px; }
+[data-variant='d'] .idd-bh { display: flex; align-items: center; gap: 10px; min-height: 48px; flex-wrap: wrap; }
+[data-variant='d'] .idd-bn { margin: 0; font: 600 15px/1.3 var(--dn-font-ui); min-width: 0; overflow-wrap: anywhere; }
+[data-variant='d'] .idd-acct { color: var(--muted-foreground); font-size: 13px; overflow-wrap: anywhere; }
+[data-variant='d'] .idd-bh-end { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+[data-variant='d'] .idd-lock { display: inline-flex; align-items: center; gap: 4px; color: var(--muted-foreground); }
+[data-variant='d'] .idd-truth { margin: 6px 0 4px; color: var(--muted-foreground); font-size: 13px; }
+
+/* Lines: plain rows inside a box. Hover is a tint on the button, never a box. */
+[data-variant='d'] .idd ul { list-style: none; margin: 0; padding: 0; }
+[data-variant='d'] .idd-line { display: flex; align-items: center; gap: 4px; }
+[data-variant='d'] .idd-lbtn, [data-variant='d'] .idd-pline, [data-variant='d'] .idd-pick-line, [data-variant='d'] .idd-gbtn {
+  display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; min-height: 40px; padding: 6px 8px; margin: 0 -8px;
+  border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); font: inherit; text-align: left; }
+[data-variant='d'] .idd-lbtn:hover, [data-variant='d'] .idd-pline:hover, [data-variant='d'] .idd-pick-line:hover, [data-variant='d'] .idd-gbtn:hover { background: var(--secondary); }
+[data-variant='d'] .idd-still:hover { background: transparent; }
+[data-variant='d'] .idd-ln, [data-variant='d'] .idd-pn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+[data-variant='d'] .idd-pline .idd-pn { white-space: nowrap; }
+[data-variant='d'] .idd-lbtn .idd-meta, [data-variant='d'] .idd-pline .idd-meta { flex: none; max-width: 50%; text-align: right; }
+[data-variant='d'] .idd-more { flex: none; }
+[data-variant='d'] .idd-pline-static { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; }
+[data-variant='d'] .idd-retired { margin: 4px 0; color: var(--muted-foreground); font-size: 13px; }
+[data-variant='d'] .idd-plist { margin-bottom: 8px; }
+[data-variant='d'] .idd-plist > li > .idd-box { margin: 6px 0 10px; }
+[data-variant='d'] .idd-gh { margin: 18px 0 4px; font: 600 13px/1.4 var(--dn-font-ui); color: var(--muted-foreground); }
+[data-variant='d'] .idd-gbtn { margin: 0 -8px; color: var(--muted-foreground); font-weight: 600; min-height: 36px; }
+[data-variant='d'] .idd-hit { padding: 0 0 6px 38px; color: var(--muted-foreground); }
+[data-variant='d'] .idd-find { min-width: 0; width: 220px; height: 34px; padding: 0 10px; border: 1px solid var(--input); border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); font: inherit; }
+[data-variant='d'] .idd-find-s { width: 180px; margin-left: 6px; }
+
+/* Inline confirms and plans: words and buttons, no box of their own. */
+[data-variant='d'] .idd-ask { display: block; padding: 6px 0 8px; }
+[data-variant='d'] .idd-ask p { margin: 4px 0; }
+[data-variant='d'] .idd-gone-h { margin: 6px 0 2px; font-weight: 600; }
+[data-variant='d'] .idd-gone { padding-left: 18px !important; list-style: disc !important; }
+[data-variant='d'] .idd-gone li { margin: 2px 0; }
+[data-variant='d'] .idd-dbtn { background: var(--destructive); color: var(--destructive-foreground); border-color: transparent; }
+[data-variant='d'] .idd-dlink { color: var(--destructive); }
+[data-variant='d'] .idd-del { margin: 8px 0 0; }
+[data-variant='d'] .idd-check { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; }
+[data-variant='d'] .idd-ticks { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 2px 12px; }
+[data-variant='d'] .idd-tick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-variant='d'] .idd-step { margin: 4px 0 0; font: 600 18px/1.3 var(--dn-font-ui); }
+[data-variant='d'] .idd-receipt { margin: 0 auto 14px; }
+[data-variant='d'] .idd-run { color: var(--foreground); }
+[data-variant='d'] .idd-resume { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0 2px; }
+[data-variant='d'] .idd-resume-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 auto 16px; }
+[data-variant='d'] .idd-resume-row .dk-btn, [data-variant='d'] .idd-resume-row .dk-btn .dk-mark { vertical-align: middle; }
+[data-variant='d'] .idd-defaults { margin: 0 auto 16px; }
+[data-variant='d'] .idd-defrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
+[data-variant='d'] .idd-types li { margin: 4px 0; }
+[data-variant='d'] .idd-crumb { margin: 0 auto 10px; }
+
+/* 43 section head and the microphone choice */
+[data-variant='d'] .idd-sec-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 2px 0 8px; }
+[data-variant='d'] .idd-sec-t { margin: 0; font: 600 15px/1.3 var(--dn-font-ui); }
+[data-variant='d'] .idd-sec-t .dk-link { font: inherit; }
+[data-variant='d'] .idd-defrow-label { cursor: pointer; }
+[data-variant='d'] .idd-defrow-label .dk-switch { flex: none; cursor: pointer; }
+[data-variant='d'] .idd-sec-h .idd-meta { margin: 0; flex-basis: 100%; }
+[data-variant='d'] .idd-secs li .idd-lbtn .idd-meta { max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-variant='d'] .idd-seg { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-height: 44px; }
+[data-variant='d'] .idd-site { font-weight: 600; margin-right: 6px; }
+[data-variant='d'] .idd-mic { color: var(--muted-foreground); margin-right: 4px; }
+[data-variant='d'] .idd-seg button[role='radio'] { height: 32px; padding: 0 12px; border: 1px solid var(--input); border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); font: inherit; }
+[data-variant='d'] .idd-seg button[aria-checked='true'] { border-color: var(--foreground); font-weight: 600; }
+[data-variant='d'] .idd-src { margin-left: auto; color: var(--muted-foreground); font-size: 13px; }
+
+/* The band (12) */
+[data-variant='d'] .idd-band { display: inline-flex; max-width: 100%; box-sizing: border-box; align-items: center; gap: 10px; flex-wrap: wrap; padding: 4px 12px; }
+[data-variant='d'] .idd-band-t { margin: 0; min-width: 0; }
+[data-variant='d'] .idd-stay .idd-ln { font-weight: 600; }
+[data-variant='d'] .idd-band-acts { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+
+/* The picker overlay: one surface, its edge is the only edge. */
+[data-variant='d'] .idd-pick { position: absolute; box-sizing: border-box; overflow: auto; padding: 12px 16px 14px; border: 1px solid var(--idd-line); border-radius: var(--dn-r-card); background: var(--background); box-shadow: var(--shadow-md); }
+[data-variant='d'] .idd-pick-h { margin: 0 0 6px; font: 600 15px/1.3 var(--dn-font-ui); }
+[data-variant='d'] .idd-pick-list { display: flex; flex-direction: column; margin: 4px 0; }
+[data-variant='d'] .idd-pick-line { margin: 0 -8px; }
+[data-variant='d'] .idd-pick-foot { margin: 8px 0 0; color: var(--muted-foreground); }
+[data-variant='d'] .idd-pick .idd-find { width: 100%; margin: 2px 0 6px; }
+[data-variant='d'] .idd-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 10px; }
+[data-variant='d'] .idd-kind { padding: 8px 10px; border: 1px solid var(--input); border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); font: inherit; text-align: left; }
+[data-variant='d'] .idd-kind[aria-checked='true'] { border-color: var(--foreground); font-weight: 600; }
+[data-variant='d'] .idd-namerow { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+[data-variant='d'] .idd-namerow > svg { margin-bottom: 8px; }
+[data-variant='d'] .idd-field { display: flex; flex-direction: column; gap: 2px; flex: 1 1 160px; min-width: 0; }
+[data-variant='d'] .idd-field span { font-size: 13px; color: var(--muted-foreground); }
+[data-variant='d'] .idd-field input, [data-variant='d'] .idd-field select { height: 34px; padding: 0 10px; border: 1px solid var(--input); border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); font: inherit; }
+[data-variant='d'] .idd-group { flex: 0 1 150px; }
+[data-variant='d'] .idd-gen { margin: 4px 0 0; }
+[data-variant='d'] .idd-err { margin: 6px 0 0; color: var(--destructive); }
+
+@container dn-slot (max-width: 640px) {
+  [data-variant='d'] .idd-page { padding: 20px 16px 32px; }
+  [data-variant='d'] .idd-lbtn, [data-variant='d'] .idd-pline { flex-wrap: wrap; }
+  [data-variant='d'] .idd-lbtn .idd-meta, [data-variant='d'] .idd-pline .idd-meta { max-width: none; text-align: left; }
+  [data-variant='d'] .idd-head-row { flex-wrap: wrap; }
+  [data-variant='d'] .idd-find { width: 100%; }
+}
+[data-variant='d'] .idd-pline, [data-variant='d'] .idd-gbtn { box-sizing: border-box; width: calc(100% + 16px); }
+/* 43 is a settings page: a narrower column, like System Settings (measured: 720 px was amber at 960). */
+[data-variant='d'] .idd-page.idd-narrow { padding-left: max(24px, calc((100% - 600px) / 2)); padding-right: max(24px, calc((100% - 600px) / 2)); }
+/* UX build 2 (P4): 41/d and 43/d sit on the internal-page template (core/pages.css); only our own pieces here. */
+[data-variant='d'] .idd-scroll { box-sizing: border-box; height: 100%; overflow: auto; }
+[data-variant='d'] .idd .dn-page-title h1 { flex: 0 1 auto; min-width: 0; font: 600 24px/1.2 var(--dn-font-display); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+[data-variant='d'] .idd .dn-page-title > .dk-mark { flex: none; }
+[data-variant='d'] .idd .dn-page-title .idd-find { width: auto; }
+[data-variant='d'] .idd .dn-page-status .dk-icon { vertical-align: -2px; }
+[data-variant='d'] .idd .idd-gh-first { margin-top: 0; }
+[data-variant='d'] .idd .dn-page-actions .idd-under { margin: 0; align-self: center; }
+[data-variant='d'] .idd .idd-crumb { margin: 0 0 8px; }
+[data-variant='d'] .idd .idd-crumb .dk-btn { margin-left: -8px; }
+/* FS14: the clear question is rows on the page, not a card; ticks stacked, the sentence under them. */
+[data-variant='d'] .idd-checks { display: grid; gap: 4px; margin: 4px 0 8px; }
+[data-variant='d'] .idd-checks .idd-check { margin: 0; }

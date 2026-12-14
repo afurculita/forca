@@ -1,0 +1,9 @@
+# AXWindows: 1; app children: 2; focused window: true
+AXWindow/AXStandardWindow actions=[AXRaise] frame=120,80,1100,812
+  AXGroup/AXUnknown focusable frame=120,112,1100,780
+  AXButton/AXCloseButton actions=[AXPress] frame=128,88,16,16
+  AXButton/AXFullScreenButton actions=[AXPress,AXZoomWindow,AXShowMenu] frame=174,88,16,16
+    AXGroup frame=175,89,14,14
+  AXButton/AXMinimizeButton actions=[AXPress] frame=151,88,16,16
+  AXStaticText frame=202,88,10,16
+# nodes printed: 7

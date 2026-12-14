@@ -1,0 +1,97 @@
+OpenAI Codex v0.164.0
+--------
+workdir: /Users/afurculita/Developer/dunton
+model: gpt-6-astra
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: ultra
+reasoning summaries: none
+session id: 01a1813d-0ea6-7020-afa0-dcf9190aafc6
+--------
+user
+Who you are: a blind accountant who uses a screen reader and only the keyboard, every day, in Safari and Chrome
+
+# Cold read: what do these words mean to you?
+
+You are using a web browser you have never seen before. Below are bits of its screens. Nobody has explained
+anything to you. Answer from first sight only. Do not read any files.
+
+Judge each candidate on its own, as if it were the only version you had ever seen.
+
+## Part A. Four versions of the same screens. In each version, X is a different word.
+
+Versions: X = **Sign-in** · X = **Sign-in set** · X = **Account** · X = **Login**
+
+Screen 1, in the browser's settings, on a page titled "Studio":
+
+```text
+X's (plural)          Work    Personal    + Add X
+```
+
+Screen 2, a small line under the address bar while you sign in to google.com:
+
+```text
+You're using your Personal X here.  Use another X?
+```
+
+Screen 3, when you right-click a link:
+
+```text
+Open in new tab
+Open as Work
+Open as Personal
+```
+
+For each version, answer:
+
+1. What is an X? One sentence.
+2. If you open a page "as Work", what is different from opening it normally?
+3. Would you be surprised to find your saved passwords and your history are the same in Work and Personal? (yes / no)
+4. Would you expect Work to be more private or harder to track? (yes / no)
+
+## Part B. Three versions of one button beside the address bar, on a news article.
+
+Versions: **Reader** · **Reader mode** · **Reading mode**
+
+For each version, answer:
+
+1. What happens when you press it? One sentence.
+2. Would you expect it to read the page aloud? (yes / no)
+3. Would you expect it to change the whole browser, or only this page?
+
+## Output (at most 30 lines)
+
+A short table per part, one row per version, then one line: which version you understood fastest, in each part.
+
+codex
+| Part A version | What is an X? | What “as Work” changes | Shared passwords and history surprise me? | Expect more privacy or less tracking? |
+|---|---|---|---|---|
+| **Sign-in** | A saved identity for signing into a website. | Uses my work identity on that site. | No | No |
+| **Sign-in set** | A collection of website sign-ins grouped together. | Uses the work group of website sign-ins. | No | No |
+| **Account** | A browser account with its own browsing data. | Opens using my work account and its data. | Yes | No |
+| **Login** | A saved username and password for a website. | Uses my work login for that site. | No | No |
+
+| Part B version | What happens when pressed? | Expect reading aloud? | Scope |
+|---|---|---|---|
+| **Reader** | Shows the article with less surrounding clutter, like Safari’s Reader. | No | Only this page |
+| **Reader mode** | Switches this page to a simpler article view. | No | Only this page |
+| **Reading mode** | Adjusts this page’s presentation to make the article easier to read. | No | Only this page |
+
+Fastest understood: **Account** in Part A; **Reader** in Part B, through familiarity with Safari.
+tokens used
+10.130
+| Part A version | What is an X? | What “as Work” changes | Shared passwords and history surprise me? | Expect more privacy or less tracking? |
+|---|---|---|---|---|
+| **Sign-in** | A saved identity for signing into a website. | Uses my work identity on that site. | No | No |
+| **Sign-in set** | A collection of website sign-ins grouped together. | Uses the work group of website sign-ins. | No | No |
+| **Account** | A browser account with its own browsing data. | Opens using my work account and its data. | Yes | No |
+| **Login** | A saved username and password for a website. | Uses my work login for that site. | No | No |
+
+| Part B version | What happens when pressed? | Expect reading aloud? | Scope |
+|---|---|---|---|
+| **Reader** | Shows the article with less surrounding clutter, like Safari’s Reader. | No | Only this page |
+| **Reader mode** | Switches this page to a simpler article view. | No | Only this page |
+| **Reading mode** | Adjusts this page’s presentation to make the article easier to read. | No | Only this page |
+
+Fastest understood: **Account** in Part A; **Reader** in Part B, through familiarity with Safari.

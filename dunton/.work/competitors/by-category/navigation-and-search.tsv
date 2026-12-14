@@ -1,0 +1,44 @@
+competitor	name	status	summary
+arc	Command Bar	ga	Spotlight-like search; pin, duplicate tabs, open history.
+arc	Instant Links	ga	Search results open directly as links.
+ardia	Command bar	ga	Cmd+L finds tabs, history, bookmarks, calculates and has doc.new-style shortcuts.
+ardia	!bangs in command bar	ga	DuckDuckGo-style bangs.
+ardia	Site search and search engine choice	ga	Tab-to-search, default engine choice (Google, Bing, DDG, etc.).
+ardia	History suggestions and inline autocomplete	ga	Frecency history, open-tab and bookmark suggestions.
+ardia	Host-only URL bar	ga	URL bar shows host with full URL on hover.
+ardia	Find in page and Find & Replace	ga	Cmd+F and replace in editable fields.
+aside	Bookmarks bar with shortcuts	ga	Bookmarks bar with app shortcuts (Notion, Figma, GitHub, Google, Slack).
+brave	Ask Brave Search in address bar	ga	'ask' keyword sends a question to Brave Search AI answers; rich results.
+brave	Address bar calculator	ga	Shows math results in address bar dropdown.
+brave	Brave Search	ga	Independent search index, no profiling.
+brave	Brave News	ga	Customizable feed on new tab page; OPML import/export; sidebar item.
+chrome	History search with Gemini	ga	Natural-language search of synced history.
+chrome	AI Mode from omnibox	ga	Ask AI Mode from address bar.
+comet	Personal Search (history)	ga	Comet Intelligence searches browsing history.
+comet	Natural-language browser commands	ga	Manage tabs by command.
+comet	Perplexity default search	ga	Perplexity answer engine as primary search.
+crest	Command palette	ga	Ranks most-used pages and tabs, completes sites, lists recent tabs, searches a site or asks an assistant with Tab.
+crest	Custom search engines and AI assistants in search	ga	Set default search per Space and for private windows; enable engines, assistants, websites.
+crest	Hover link preview	ga	Preview link destinations on hover.
+crest	Local address http handling	ga	Local addresses open over http.
+dia	Perplexity search integration	ga	Adopts Chrome Perplexity search integration.
+edge	Edge Search Bar	ga	Image search from desktop pictures.
+firefox	Address bar quick actions	ga	Type mute, labs, Pick a color, translations etc.
+firefox	Address bar calculator and unit converter	ga	Calculate and convert units in the URL bar.
+firefox	Firefox Suggest	ga	Wikipedia suggestions in several countries.
+firefox	Search open tabs	ga	Cmd+Shift+A search open tabs.
+firefox	Google Lens visual search	ga	Visual search via Lens.
+helium	Global !bangs	ga	13,000+ !bangs processed locally and routed directly to sites.
+helium	Search engines incl. Startpage, Brave, Kagi image search	ga	Extra search engines; Startpage and Brave Search added; Kagi/Google image-search params.
+helium	Search engine validation	ga	Search engines without %s placeholder are rejected.
+opera	Unit Converter	ga	Converts currencies, time zones and units.
+vivaldi	Speed Dials	ga	Start Page favorites.
+vivaldi	Mouse Gestures	ga	Browser actions via mouse movements.
+vivaldi	Keyboard shortcuts	ga	Most actions have editable shortcuts.
+vivaldi	Spatial Navigation	ga	Keyboard-only page navigation.
+vivaldi	Quick Commands	ga	Universal search over web, tabs, history, commands.
+vivaldi	Address field calculator	ga	Local calculator in address bar; result copied on Enter; not saved to history.
+zen	URL bar commands	ga	Command palette in the URL bar: themes, new Space, reopen tab, duplicate tab, expand view.
+zen	Command bar tab and folder search	ga	URL bar searches tabs and folders; backtick+space limits to Space.
+zen	Search for typed URL/domain	ga	Search-engine result offered for typed domains.
+zen	Copy URL button	ga	URL bar button copies page URL.

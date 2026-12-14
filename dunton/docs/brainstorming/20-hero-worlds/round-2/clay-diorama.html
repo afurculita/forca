@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en" data-mode="boot">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dunton · Clay diorama</title>
+<meta name="description" content="Dunton is a browser for projects that last weeks. Hero: a macro photograph of a plasticine diorama, with one control that racks focus from loose tabs to your Projects.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --magenta: #E4599B; --teal: #3ECFB2; --sun: #FFC945; --coral: #FF6B4A;
+  --violet: #8B5CF6; --cream: #FFF7EC; --ink: #33291F;
+  --f: 1;
+  --head: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--sun); color: var(--ink); }
+body { font: 400 17px/1.5 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+
+/* ---------- Hero ---------- */
+.hero { position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; background: var(--sun); }
+.stage { position: absolute; inset: 0; touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+.stage > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+#gl, #still, .photo { opacity: 0; transition: opacity 900ms ease; pointer-events: none; }
+html[data-mode="gl"] #gl, html[data-mode="svg"] #still, html[data-mode="photo"] .photo { opacity: 1; }
+html[data-mode="gl"] #still, html[data-mode="gl"] .photo, html[data-mode="photo"] #gl, html[data-mode="photo"] #still,
+html[data-mode="svg"] #gl, html[data-mode="svg"] .photo { display: none; }
+
+/* No-WebGL still: the same picture, focus done with CSS blur. */
+#still .far { filter: blur(calc((1 - var(--f)) * 7px)); }
+#still .near { filter: blur(calc(var(--f) * 12px)); }
+/* Drop-in photograph: one still plus a depth-blur layer. */
+.photo img { position: absolute; inset: -2%; width: 104%; height: 104%; object-fit: cover; object-position: 60% 62%; }
+.photo .p-base { filter: blur(3px); }
+.photo .p-far { filter: blur(calc((1 - var(--f)) * 9px)); -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 60%, transparent 80%); mask-image: linear-gradient(to bottom, #000 0%, #000 60%, transparent 80%); }
+.photo .p-near { filter: blur(calc(var(--f) * 14px)); -webkit-mask-image: linear-gradient(to bottom, transparent 62%, #000 82%); mask-image: linear-gradient(to bottom, transparent 62%, #000 82%); }
+
+.brand { position: absolute; z-index: 3; top: 26px; left: clamp(20px, 4.4vw, 64px); font: 700 22px/1 var(--head); letter-spacing: -0.02em; text-decoration: none; }
+.copy { position: absolute; z-index: 2; left: clamp(20px, 4.4vw, 64px); top: clamp(92px, 15vh, 150px); max-width: min(46vw, 640px); pointer-events: none; }
+h1 { margin: 0; font: 700 clamp(54px, 7.6vw, 128px)/0.9 var(--head); letter-spacing: -0.04em; }
+.lede { margin: 26px 0 30px; max-width: 30ch; font: 400 clamp(17px, 1.4vw, 21px)/1.45 var(--body); }
+.cta { pointer-events: auto; display: inline-flex; align-items: center; gap: 10px; padding: 15px 24px 15px 20px; border-radius: 999px;
+  background: var(--ink); color: var(--cream); font: 600 16px/1 var(--body); text-decoration: none;
+  box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 10px 24px -12px rgba(51,41,31,.6); transition: transform 160ms ease; }
+.cta:hover { transform: translateY(-1px); }
+.cta:focus-visible, .focus-range:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.cta svg { width: 18px; height: 18px; }
+
+.control { position: absolute; z-index: 2; left: clamp(20px, 4.4vw, 64px); bottom: 30px; display: flex; align-items: center; gap: 14px;
+  font: 400 12px/1.4 var(--mono); letter-spacing: .02em; color: var(--ink); }
+.control .end { opacity: .78; }
+.control .cap { margin-left: 18px; opacity: .78; }
+.focus-range { -webkit-appearance: none; appearance: none; width: 168px; height: 24px; margin: 0; background: transparent; cursor: pointer; touch-action: none; }
+.focus-range::-webkit-slider-runnable-track { height: 2px; background: rgba(51,41,31,.42); border-radius: 2px; }
+.focus-range::-moz-range-track { height: 2px; background: rgba(51,41,31,.42); }
+.focus-range::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px var(--cream); }
+.focus-range::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px var(--cream); }
+
+/* ---------- Section 2: the real browser in a clay window ---------- */
+.s2 { position: relative; background: var(--teal); padding: clamp(80px, 11vw, 150px) clamp(16px, 4.4vw, 64px) clamp(80px, 9vw, 130px); }
+.s2 h2, .s3 h2 { margin: 0 auto; max-width: 1180px; font: 700 clamp(38px, 5vw, 76px)/0.98 var(--head); letter-spacing: -0.035em; }
+.s2 .sub { margin: 18px auto 0; max-width: 1180px; font: 400 clamp(17px, 1.3vw, 20px)/1.5 var(--body); }
+.s2 .sub span { display: block; max-width: 46ch; }
+.clay-window { position: relative; max-width: 1180px; margin: clamp(56px, 6vw, 84px) auto 0; }
+.clay-window .hood { position: relative; z-index: 2; height: 44px; margin: 0 -26px -18px; border-radius: 26px 26px 18px 18px; background-color: var(--magenta);
+  box-shadow: inset 0 4px 3px rgba(255,255,255,.35), inset 0 -8px 10px rgba(90,20,50,.28), 0 18px 20px -14px rgba(20,60,50,.55); }
+.clay-window .frame { position: relative; padding: clamp(10px, 1.7vw, 22px); border-radius: 30px; background-color: var(--cream);
+  box-shadow: inset 0 4px 3px rgba(255,255,255,.9), inset 0 -10px 14px rgba(140,100,60,.22), inset 6px 0 10px rgba(140,100,60,.08),
+    0 34px 44px -22px rgba(16,70,60,.55), 0 10px 14px -6px rgba(16,70,60,.3); }
+.clay-window .glass { position: relative; border-radius: 16px; overflow: hidden; background: #f4ece0; }
+.clay-window .glass::after { content: ''; position: absolute; inset: 0; border-radius: 16px; pointer-events: none;
+  box-shadow: inset 0 6px 10px rgba(80,55,30,.28), inset 0 0 0 1px rgba(80,55,30,.18); }
+.clay-window iframe { display: block; width: 100%; height: 760px; border: 0; }
+.clay-window .sill { position: relative; z-index: 2; height: 30px; margin: -10px -40px 0; border-radius: 12px 12px 22px 22px; background-color: var(--coral);
+  box-shadow: inset 0 4px 3px rgba(255,255,255,.3), inset 0 -8px 10px rgba(110,30,10,.25), 0 20px 22px -14px rgba(16,70,60,.6); }
+.sill i { position: absolute; bottom: 24px; border-radius: 50%; box-shadow: inset -4px -6px 8px rgba(0,0,0,.18), inset 3px 4px 4px rgba(255,255,255,.35), 0 4px 4px -2px rgba(0,0,0,.25); }
+.sill i:nth-child(1) { left: 7%; width: 34px; height: 30px; background: var(--sun); }
+.sill i:nth-child(2) { left: calc(7% + 26px); width: 24px; height: 22px; background: var(--violet); }
+.sill i:nth-child(3) { right: 9%; width: 30px; height: 27px; background: var(--magenta); }
+.clay-tex { background-image: var(--clay-tex, none); background-size: 256px 256px; background-blend-mode: soft-light; }
+.fig { max-width: 1180px; margin: 34px auto 0; font: 400 12.5px/1.6 var(--mono); letter-spacing: .02em; }
+.fig b { font-weight: 500; }
+
+/* ---------- Section 3 ---------- */
+.s3 { background: var(--coral); padding: clamp(96px, 12vw, 170px) clamp(16px, 4.4vw, 64px) 56px; }
+.s3 h2 { max-width: 14ch; margin: 0 0 40px; }
+.s3 .foot { margin-top: clamp(90px, 10vw, 140px); display: flex; justify-content: space-between; font: 400 12px/1.4 var(--mono); }
+
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  .copy { max-width: none; right: 20px; top: 76px; }
+  h1 { font-size: clamp(50px, 14vw, 76px); }
+  .lede { margin: 16px 0 20px; font-size: 16.5px; max-width: 28ch; }
+  .cta { padding: 13px 20px 13px 17px; font-size: 15px; }
+  .control { left: 16px; right: 16px; bottom: 22px; flex-wrap: wrap; gap: 6px 12px; justify-content: center; }
+  .control .cap { margin: 0; width: 100%; text-align: center; order: -1; }
+  .focus-range { flex: 1; max-width: 220px; }
+  .clay-window .hood { margin: 0 -8px -14px; height: 34px; }
+  .clay-window .sill { margin: -8px -12px 0; }
+  .clay-window .frame { border-radius: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #gl, #still, .photo { transition: none; }
+  .cta { transition: none; }
+}
+</style>
+<noscript><style>html[data-mode="boot"] #still { opacity: 1; } .control { display: none; }</style></noscript>
+</head>
+<body>
+
+<header class="hero" id="hero">
+  <div class="stage" id="stage">
+    <canvas id="gl" role="img" aria-label="A macro photograph of a plasticine diorama: a clay island with a coral house, a violet booth and a domed lab, with loose clay tabs scattered in the foreground."></canvas>
+
+    <div class="photo" aria-hidden="true">
+      <img class="p-base" alt=""><img class="p-far" alt=""><img class="p-near" alt="">
+    </div>
+
+    <svg id="still" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A plasticine diorama: a clay island with a coral house, a violet booth and a domed lab, loose clay tabs in the foreground.">
+      <defs>
+        <radialGradient id="sv-sweep" cx="62%" cy="72%" r="75%"><stop offset="0" stop-color="#FFD873"/><stop offset=".6" stop-color="#FFC945"/><stop offset="1" stop-color="#E9A92C"/></radialGradient>
+        <radialGradient id="sv-sh"><stop offset="0" stop-color="#33291F" stop-opacity=".42"/><stop offset="1" stop-color="#33291F" stop-opacity="0"/></radialGradient>
+        <linearGradient id="sv-side" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".26"/></linearGradient>
+        <radialGradient id="sv-dome" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EADCC6"/></radialGradient>
+        <radialGradient id="sv-vig" cx="50%" cy="50%" r="75%"><stop offset=".55" stop-color="#33291F" stop-opacity="0"/><stop offset="1" stop-color="#33291F" stop-opacity=".28"/></radialGradient>
+      </defs>
+      <rect width="1600" height="1000" fill="url(#sv-sweep)"/>
+      <g class="far">
+        <ellipse cx="1060" cy="738" rx="520" ry="120" fill="url(#sv-sh)"/>
+        <path d="M640,640 A420,108 0 0 0 1480,640 L1480,694 A420,108 0 0 1 640,694 Z" fill="#8B5CF6"/>
+        <path d="M646,606 A414,104 0 0 0 1474,606 L1474,646 A414,104 0 0 1 646,646 Z" fill="#FFF7EC"/>
+        <path d="M652,578 A408,100 0 0 0 1468,578 L1468,610 A408,100 0 0 1 652,610 Z" fill="#FF6B4A"/>
+        <path d="M640,578 A420,214 0 0 0 1480,578 L1480,694 A420,214 0 0 1 640,694 Z" fill="url(#sv-side)" opacity=".0"/>
+        <ellipse cx="1060" cy="578" rx="408" ry="100" fill="#3ECFB2"/>
+        <ellipse cx="1060" cy="570" rx="380" ry="84" fill="#5FDCC2" opacity=".55"/>
+        <ellipse cx="900" cy="590" rx="150" ry="28" fill="url(#sv-sh)"/>
+        <rect x="815" y="452" width="180" height="140" rx="16" fill="#FF6B4A"/>
+        <path d="M790,462 L905,372 L1020,462 Z" fill="#E4599B" stroke="#E4599B" stroke-width="18" stroke-linejoin="round"/>
+        <rect x="945" y="370" width="30" height="60" rx="8" fill="#FFF7EC"/>
+        <rect x="838" y="510" width="44" height="82" rx="10" fill="#8B5CF6"/>
+        <rect x="910" y="492" width="56" height="48" rx="10" fill="#FFF7EC"/><rect x="919" y="500" width="38" height="32" rx="6" fill="#3ECFB2"/>
+        <ellipse cx="1190" cy="548" rx="140" ry="26" fill="url(#sv-sh)"/>
+        <rect x="1085" y="470" width="200" height="74" rx="14" fill="#8B5CF6"/>
+        <path d="M1088,474 A97,100 0 0 1 1282,474 Z" fill="url(#sv-dome)"/>
+        <rect x="1084" y="466" width="202" height="16" rx="8" fill="#FFF7EC"/>
+        <rect x="1166" y="496" width="38" height="48" rx="10" fill="#3ECFB2"/>
+        <ellipse cx="1335" cy="628" rx="90" ry="20" fill="url(#sv-sh)"/>
+        <rect x="1280" y="490" width="112" height="138" rx="14" fill="#8B5CF6"/>
+        <rect x="1296" y="516" width="80" height="88" rx="12" fill="#33291F"/>
+        <rect x="1298" y="516" width="22" height="88" rx="11" fill="#FFF7EC"/><rect x="1352" y="516" width="22" height="88" rx="11" fill="#FFF7EC"/>
+        <path d="M1274,494 a62,24 0 0 1 124,0 Z" fill="#E4599B"/>
+        <circle cx="1080" cy="640" r="30" fill="#E4599B"/><rect x="1076" y="640" width="8" height="34" rx="4" fill="#FFF7EC"/>
+        <circle cx="742" cy="600" r="24" fill="#FFC945"/>
+      </g>
+      <g class="near">
+        <g transform="translate(250 930) rotate(-8) scale(1 .5)"><path d="M-170,0 Q-140,0 -140,-30 L-140,-140 Q-140,-170 -110,-170 L110,-170 Q140,-170 140,-140 L140,-30 Q140,0 170,0 Z" fill="#E4599B"/></g>
+        <g transform="translate(610 985) rotate(5) scale(1 .5)"><path d="M-170,0 Q-140,0 -140,-30 L-140,-140 Q-140,-170 -110,-170 L110,-170 Q140,-170 140,-140 L140,-30 Q140,0 170,0 Z" fill="#3ECFB2"/></g>
+        <g transform="translate(1020 960) rotate(-4) scale(1 .5)"><path d="M-170,0 Q-140,0 -140,-30 L-140,-140 Q-140,-170 -110,-170 L110,-170 Q140,-170 140,-140 L140,-30 Q140,0 170,0 Z" fill="#FFF7EC"/></g>
+        <g transform="translate(1400 940) rotate(9) scale(1 .5)"><path d="M-170,0 Q-140,0 -140,-30 L-140,-140 Q-140,-170 -110,-170 L110,-170 Q140,-170 140,-140 L140,-30 Q140,0 170,0 Z" fill="#FF6B4A"/></g>
+        <g transform="translate(60 820) rotate(12) scale(.8 .4)"><path d="M-170,0 Q-140,0 -140,-30 L-140,-140 Q-140,-170 -110,-170 L110,-170 Q140,-170 140,-140 L140,-30 Q140,0 170,0 Z" fill="#8B5CF6"/></g>
+      </g>
+      <rect width="1600" height="1000" fill="url(#sv-vig)"/>
+    </svg>
+  </div>
+
+  <a class="brand" href="#">Dunton</a>
+  <div class="copy">
+    <h1>Make your work stick.</h1>
+    <p class="lede">Dunton is a browser for projects that last weeks. Tabs come and go; your Projects stay.</p>
+    <a class="cta" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download for Mac</a>
+  </div>
+
+  <div class="control">
+    <span class="end" aria-hidden="true">tabs</span>
+    <input class="focus-range" id="focus" type="range" min="0" max="1" step="0.01" value="1" aria-label="Focus, from loose tabs to Projects" aria-valuetext="Projects in focus">
+    <span class="end" aria-hidden="true">Projects</span>
+    <span class="cap">Drag across the picture to pull focus.</span>
+  </div>
+</header>
+
+<section class="s2" id="s2">
+  <h2>Away a week? It’s all still here.</h2>
+  <p class="sub"><span>Every Project keeps its tabs, notes and receipts right where you left them. This is the real browser.</span></p>
+  <div class="clay-window">
+    <div class="hood clay-tex"></div>
+    <div class="frame clay-tex">
+      <div class="glass"><iframe id="rb" title="The Dunton browser, showing the House Project" src="../../19-identity-prototypes/real-browser.html?theme=light" loading="lazy"></iframe></div>
+    </div>
+    <div class="sill clay-tex"><i></i><i></i><i></i></div>
+  </div>
+  <p class="fig"><b>Fig. 2</b>: the House Project, kitchen flooring, eight days later. The live Dunton browser, set in a clay window.</p>
+</section>
+
+<section class="s3" id="download">
+  <h2>Tabs come and go. Your Projects stay.</h2>
+  <a class="cta" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download for Mac</a>
+  <div class="foot"><span>Dunton</span><span>For macOS</span></div>
+</section>
+
+<script>
+/* ---------- Shared: clay fingerprint texture (bump map for WebGL, soft-light overlay for CSS clay) ---------- */
+window.__makeClayCanvas = function (size, seed) {
+  size = size || 512; var s = seed || 7;
+  function rnd() { s = (s * 16807) % 2147483647; return s / 2147483647; }
+  var c = document.createElement('canvas'); c.width = c.height = size; var g = c.getContext('2d');
+  g.fillStyle = '#808080'; g.fillRect(0, 0, size, size);
+  for (var i = 0; i < 70; i++) {
+    var x = rnd() * size, y = rnd() * size, r = size * (0.04 + rnd() * 0.12), v = rnd() < 0.5 ? 255 : 0;
+    var gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(' + v + ',' + v + ',' + v + ',0.10)'); gr.addColorStop(1, 'rgba(' + v + ',' + v + ',' + v + ',0)');
+    g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  g.lineWidth = size / 400;
+  for (var k = 0; k < 7; k++) {
+    var cx = rnd() * size, cy = rnd() * size, rings = 12 + (rnd() * 10 | 0);
+    g.save(); g.translate(cx, cy); g.rotate(rnd() * Math.PI); g.scale(1, 0.62 + rnd() * 0.25);
+    for (var q = 0; q < rings; q++) {
+      var rad = size * 0.008 + q * size * 0.0062, a0 = rnd() * 1.4, span = Math.PI * (1.0 + rnd() * 0.9), w = q % 2 ? 255 : 0;
+      g.strokeStyle = 'rgba(' + w + ',' + w + ',' + w + ',' + (0.2 * (1 - q / rings) + 0.05) + ')';
+      g.beginPath(); g.arc(0, 0, rad, a0, a0 + span); g.stroke();
+    }
+    g.restore();
+  }
+  var im = g.getImageData(0, 0, size, size), d = im.data;
+  for (var p = 0; p < d.length; p += 4) { var n = (rnd() - 0.5) * 9; d[p] += n; d[p + 1] += n; d[p + 2] += n; }
+  g.putImageData(im, 0, 0);
+  return c;
+};
+document.documentElement.style.setProperty('--clay-tex', 'url(' + window.__makeClayCanvas(256, 11).toDataURL() + ')');
+
+/* ---------- The one control: focus, 0 (loose tabs sharp) → 1 (Projects sharp) ---------- */
+(function () {
+  var root = document.documentElement, range = document.getElementById('focus'), stage = document.getElementById('stage');
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var readyResolve; var ready = new Promise(function (r) { readyResolve = r; });
+  var introRaf = 0, introOn = false;
+  var H = window.__hero = {
+    f: 1, reduced: reduced, frozen: false, ready: ready, mode: 'boot',
+    set: function (v) { cancelIntro(); setF(v); if (H._draw) H._draw(); },
+    settle: function () { cancelIntro(); H.frozen = true; if (H._draw) H._draw(); },
+    _markReady: function (mode) { if (H.mode !== 'boot' && H.mode !== 'svg') return; H.mode = mode; root.dataset.mode = mode; readyResolve(mode); startIntro(); }
+  };
+  function setF(v) {
+    v = Math.max(0, Math.min(1, +v)); H.f = v;
+    root.style.setProperty('--f', v.toFixed(3));
+    if (+range.value !== v) range.value = v;
+    range.setAttribute('aria-valuetext', v < 0.34 ? 'Loose tabs in focus' : v > 0.66 ? 'Projects in focus' : 'Between the tabs and the Projects');
+  }
+  function cancelIntro() { introOn = false; cancelAnimationFrame(introRaf); }
+  var introStarted = false;
+  function startIntro() {
+    if (introStarted || H.frozen) return; introStarted = true;
+    if (reduced) { setF(1); return; }
+    setF(0); introOn = true; var t0 = performance.now() + 700, dur = 3800;
+    (function step(now) {
+      if (!introOn) return;
+      var t = Math.max(0, Math.min(1, (now - t0) / dur));
+      setF(0.5 - 0.5 * Math.cos(Math.PI * t));
+      if (t < 1) introRaf = requestAnimationFrame(step); else introOn = false;
+    })(performance.now());
+  }
+  range.addEventListener('input', function () { cancelIntro(); setF(range.value); });
+  var drag = null;
+  stage.addEventListener('pointerdown', function (e) { if (e.button > 0) return; cancelIntro(); drag = { x: e.clientX, f: H.f, id: e.pointerId }; });
+  window.addEventListener('pointermove', function (e) { if (!drag || e.pointerId !== drag.id) return; setF(drag.f + (e.clientX - drag.x) / (stage.clientWidth * 0.5)); });
+  window.addEventListener('pointerup', function () { drag = null; });
+  window.addEventListener('pointercancel', function () { drag = null; });
+  setF(1);
+
+  /* Drop-in art: a still in ../art/ replaces the code illustration. */
+  function probe(src) {
+    return new Promise(function (res) {
+      var im = new Image(), t = setTimeout(function () { res(null); }, 2500);
+      im.onload = function () { clearTimeout(t); res(src); }; im.onerror = function () { clearTimeout(t); res(null); }; im.src = src;
+    });
+  }
+  var portrait = matchMedia('(max-aspect-ratio: 9/10)').matches;
+  window.__heroBoot = (async function () {
+    var src = portrait ? await probe('../art/clay-diorama-a-portrait.jpg') : null;
+    if (!src) src = await probe('../art/clay-diorama-a.jpg');
+    if (src) {
+      var imgs = document.querySelectorAll('.photo img');
+      imgs.forEach(function (im) { im.src = src; });
+      await imgs[0].decode().catch(function () {});
+      H._markReady('photo'); return 'photo';
+    }
+    return 'gl';
+  })();
+  H._fail = function () { if (H.mode === 'boot') { H._markReady('svg'); } };
+  setTimeout(function () { if (H.mode === 'boot') H._markReady('svg'); }, 20000);
+
+  /* The no-WebGL still reframes for portrait screens. */
+  var still = document.getElementById('still');
+  function frameStill() { still.setAttribute('viewBox', innerWidth / innerHeight < 0.9 ? '640 120 900 880' : '0 0 1600 1000'); }
+  frameStill(); addEventListener('resize', frameStill);
+
+  /* Section 2: size the real browser from its own height message. */
+  var rb = document.getElementById('rb');
+  addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'dunton-real-browser:height' && e.source === rb.contentWindow) rb.style.height = e.data.height + 'px';
+  });
+})();
+</script>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
+</script>
+<script type="module">
+const H = window.__hero;
+main().catch(() => H._fail());
+
+async function main() {
+  if ((await window.__heroBoot) !== 'gl') return;
+  const THREE = await import('three');
+  const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+  const { RoundedBoxGeometry } = await import('three/addons/geometries/RoundedBoxGeometry.js');
+
+  const canvas = document.getElementById('gl');
+  const probeCtx = document.createElement('canvas').getContext('webgl2');
+  if (!probeCtx) { H._fail(); return; }
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.VSMShadowMap;
+
+  const C = { magenta: 0xE4599B, teal: 0x3ECFB2, sun: 0xFFC945, coral: 0xFF6B4A, violet: 0x8B5CF6, cream: 0xFFF7EC, ink: 0x33291F };
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.5;
+
+  // ---------- Textures ----------
+  const fpTex = new THREE.CanvasTexture(window.__makeClayCanvas(512, 7));
+  fpTex.wrapS = fpTex.wrapT = THREE.RepeatWrapping; fpTex.repeat.set(1.2, 1.2);
+  const paper = document.createElement('canvas'); paper.width = paper.height = 256;
+  { const g = paper.getContext('2d'), im = g.createImageData(256, 256); for (let i = 0; i < im.data.length; i += 4) { const v = 128 + (Math.random() - .5) * 40; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); }
+  const paperTex = new THREE.CanvasTexture(paper); paperTex.wrapS = paperTex.wrapT = THREE.RepeatWrapping; paperTex.repeat.set(30, 30);
+  const blobCanvas = document.createElement('canvas'); blobCanvas.width = blobCanvas.height = 128;
+  { const g = blobCanvas.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(51,41,31,1)'); gr.addColorStop(.45, 'rgba(51,41,31,.55)'); gr.addColorStop(1, 'rgba(51,41,31,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }
+  const blobTex = new THREE.CanvasTexture(blobCanvas); blobTex.colorSpace = THREE.SRGBColorSpace;
+
+  const mats = new Map();
+  const clay = (hex) => {
+    if (!mats.has(hex)) mats.set(hex, new THREE.MeshPhysicalMaterial({ color: hex, roughness: 0.62, bumpMap: fpTex, bumpScale: 2.2,
+      sheen: 0.45, sheenRoughness: 0.55, sheenColor: new THREE.Color(0xfff3e2), clearcoat: 0.05, clearcoatRoughness: 0.6 }));
+    return mats.get(hex);
+  };
+  const lumpify = (g, amp, fr = 0.9, seed = 0) => {
+    const p = g.attributes.position, n = g.attributes.normal;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      const v = Math.sin(x * fr * 1.3 + seed) * Math.sin(z * fr * 1.1 + seed * 2.1) * 0.6 + Math.sin((x + z) * fr * 2.7 + y * fr * 1.9 + seed * 3.3) * 0.4;
+      p.setXYZ(i, x + n.getX(i) * v * amp, y + n.getY(i) * v * amp, z + n.getZ(i) * v * amp);
+    }
+    p.needsUpdate = true; return g;
+  };
+  const mesh = (geo, hex, parent, pos = [0, 0, 0], rot = [0, 0, 0]) => {
+    const m = new THREE.Mesh(geo, clay(hex)); m.position.set(...pos); m.rotation.set(...rot);
+    m.castShadow = m.receiveShadow = true; parent.add(m); return m;
+  };
+  const blob = (parent, w, d, op, pos, rotY = 0) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, opacity: op, depthWrite: false }));
+    m.position.set(...pos); m.rotation.y = rotY; m.renderOrder = 1; parent.add(m); return m;
+  };
+  const rbox = (w, h, d, r = 0.16, seg = 4) => new RoundedBoxGeometry(w, h, d, seg, r);
+  const pill = (r, h, rr, dome = 0) => {
+    const pts = [new THREE.Vector2(0, 0)];
+    for (let i = 0; i <= 6; i++) { const a = -Math.PI / 2 + i / 6 * Math.PI / 2; pts.push(new THREE.Vector2(r - rr + Math.cos(a) * rr, rr + Math.sin(a) * rr)); }
+    for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI / 2; pts.push(new THREE.Vector2(r - rr + Math.cos(a) * rr, h - rr + Math.sin(a) * rr)); }
+    if (dome) { pts.push(new THREE.Vector2(r * 0.66, h + dome * 0.7)); pts.push(new THREE.Vector2(r * 0.33, h + dome * 0.95)); }
+    pts.push(new THREE.Vector2(0, h + dome));
+    return new THREE.LatheGeometry(pts, 96);
+  };
+
+  // ---------- Paper sweep (seamless backdrop) ----------
+  {
+    const geo = new THREE.PlaneGeometry(220, 1, 1, 160), p = geo.attributes.position;
+    const floorLen = 70, R = 16, arc = Math.PI * R / 2, wall = 80, total = floorLen + arc + wall;
+    for (let i = 0; i < p.count; i++) {
+      const s = (p.getY(i) + 0.5) * total; let y, z;
+      if (s < floorLen) { y = 0; z = 55 - s; }
+      else if (s < floorLen + arc) { const a = (s - floorLen) / R; y = R - Math.cos(a) * R; z = -15 - Math.sin(a) * R; }
+      else { y = R + (s - floorLen - arc); z = -15 - R; }
+      p.setXYZ(i, p.getX(i), y, z);
+    }
+    geo.computeVertexNormals();
+    const sweep = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: C.sun, roughness: 0.92, bumpMap: paperTex, bumpScale: 0.25, side: THREE.DoubleSide }));
+    sweep.receiveShadow = true; scene.add(sweep);
+  }
+
+  // ---------- The island workshop ----------
+  const island = new THREE.Group(); island.position.set(0.6, 0, -3.0); island.scale.setScalar(0.82); scene.add(island);
+  blob(scene, 14.5, 9.5, 0.55, [0.6, 0.02, -2.8]);
+  let y = 0;
+  [[6.1, 0.5, C.violet], [5.95, 0.42, C.cream], [5.85, 0.3, C.coral]].forEach(([r, h, c], i) => {
+    mesh(lumpify(pill(r, h, 0.16), 0.13, 0.8, i * 2), c, island, [0, y, 0]); y += h - 0.04;
+  });
+  mesh(lumpify(pill(5.75, 0.36, 0.2, 0.22), 0.11, 0.9, 9), C.teal, island, [0, y, 0]);
+  const top = y + 0.4;
+
+  // House (kitchen flooring): coral walls, magenta roof, cream chimney.
+  const house = new THREE.Group(); house.position.set(-2.3, top, -0.9); house.rotation.y = 0.42; island.add(house);
+  blob(house, 4.0, 3.6, 0.55, [0, 0.03, 0]);
+  mesh(lumpify(rbox(2.4, 1.85, 2.1, 0.22), 0.04, 1.6, 1), C.coral, house, [0, 0.92, 0]);
+  { const s = new THREE.Shape(); s.moveTo(-1.5, 0); s.lineTo(1.5, 0); s.lineTo(0, 1.3); s.lineTo(-1.5, 0);
+    const g = new THREE.ExtrudeGeometry(s, { depth: 2.2, bevelEnabled: true, bevelThickness: 0.14, bevelSize: 0.14, bevelSegments: 5, curveSegments: 4 });
+    g.translate(0, 0, -1.1); mesh(g, C.magenta, house, [0, 1.84, 0]); }
+  mesh(rbox(0.44, 1.05, 0.44, 0.12), C.cream, house, [0.62, 2.5, -0.35]);
+  mesh(rbox(0.58, 0.98, 0.14, 0.1), C.violet, house, [-0.42, 0.52, 1.06]);
+  mesh(rbox(0.66, 0.58, 0.12, 0.1), C.cream, house, [0.52, 1.08, 1.06]);
+  mesh(rbox(0.46, 0.4, 0.12, 0.08), C.teal, house, [0.52, 1.08, 1.1]);
+  mesh(rbox(0.12, 0.58, 0.66, 0.06), C.cream, house, [1.21, 1.08, 0.2]);
+  const chimneyTop = new THREE.Vector3(0.62, 3.1, -0.35);
+
+  // Booth (interviews): violet, ink opening, cream curtains, magenta awning.
+  const booth = new THREE.Group(); booth.position.set(3.0, top, 1.3); booth.rotation.y = -0.38; island.add(booth);
+  blob(booth, 2.6, 2.4, 0.5, [0, 0.03, 0]);
+  mesh(lumpify(rbox(1.55, 2.15, 1.35, 0.2), 0.03, 1.8, 3), C.violet, booth, [0, 1.07, 0]);
+  mesh(rbox(1.08, 1.2, 0.1, 0.12), C.ink, booth, [0, 1.12, 0.64]);
+  mesh(new THREE.CapsuleGeometry(0.17, 0.86, 6, 14), C.cream, booth, [-0.36, 1.12, 0.72]);
+  mesh(new THREE.CapsuleGeometry(0.17, 0.86, 6, 14), C.cream, booth, [0.36, 1.12, 0.72]);
+  mesh(new THREE.CylinderGeometry(0.26, 0.26, 1.75, 20, 1, false, 0, Math.PI), C.magenta, booth, [0, 1.98, 0.7], [0, 0, Math.PI / 2]);
+  mesh(new THREE.SphereGeometry(0.22, 20, 14), C.sun, booth, [0, 2.32, 0]);
+
+  // Lab (product work): violet drum, cream band, cream dome.
+  const lab = new THREE.Group(); lab.position.set(1.5, top, -2.5); lab.rotation.y = -0.2; island.add(lab);
+  blob(lab, 4.0, 4.0, 0.5, [0, 0.03, 0]);
+  mesh(lumpify(new THREE.CylinderGeometry(1.48, 1.55, 0.95, 64, 2), 0.04, 1.4, 5), C.violet, lab, [0, 0.47, 0]);
+  mesh(new THREE.TorusGeometry(1.5, 0.13, 14, 64), C.cream, lab, [0, 0.95, 0], [Math.PI / 2, 0, 0]);
+  mesh(lumpify(new THREE.SphereGeometry(1.42, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2), 0.04, 1.3, 6), C.cream, lab, [0, 0.95, 0]);
+  mesh(rbox(0.6, 0.72, 0.2, 0.1), C.teal, lab, [0, 0.38, 1.48]);
+  mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.7, 8), C.ink, lab, [0.35, 2.55, 0.2]);
+  mesh(new THREE.SphereGeometry(0.16, 16, 12), C.sun, lab, [0.35, 2.92, 0.2]);
+
+  // Small garden: two lollipop trees, a few pebbles on the path.
+  [[-0.2, 2.9, C.magenta, 0.55], [-4.6, 1.6, C.sun, 0.48], [4.4, -1.4, C.coral, 0.42]].forEach(([x, z, c, r]) => {
+    const t = new THREE.Group(); t.position.set(x, top, z); island.add(t);
+    blob(t, r * 3.2, r * 3.2, 0.45, [0, 0.03, 0]);
+    mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.8, 10), C.cream, t, [0, 0.4, 0]);
+    mesh(lumpify(new THREE.SphereGeometry(r, 28, 20), 0.05, 3, x), c, t, [0, 0.8 + r * 0.8, 0]);
+  });
+  for (let i = 0; i < 6; i++) {
+    const pb = mesh(new THREE.SphereGeometry(0.2, 16, 10), C.cream, island, [-1.2 + i * 0.12 + Math.sin(i * 2) * 0.15, top - 0.04, 4.6 - i * 0.62]);
+    pb.scale.set(1 + (i % 2) * 0.3, 0.32, 0.9);
+  }
+
+  // Chimney smoke: the one ambient loop (three cotton puffs).
+  const puffs = [0, 1, 2].map((i) => {
+    const m = new THREE.Mesh(lumpify(new THREE.SphereGeometry(0.4, 24, 16), 0.06, 4, i), new THREE.MeshPhysicalMaterial({ color: C.cream, roughness: 0.95, sheen: 0.8, sheenColor: new THREE.Color(0xffffff), transparent: true }));
+    house.add(m); return m;
+  });
+  function smoke(t) {
+    puffs.forEach((m, i) => {
+      const ph = ((t / 9) + i / 3) % 1;
+      m.position.set(chimneyTop.x + ph * 0.7, chimneyTop.y + 0.2 + ph * 2.4, chimneyTop.z - ph * 0.3);
+      m.scale.setScalar(0.32 + ph * 0.7); m.material.opacity = Math.sin(Math.PI * Math.min(1, ph * 1.15)) * 0.72;
+    });
+  }
+  smoke(3.2);
+
+  // ---------- Loose clay tabs in the foreground ----------
+  const tabShape = (w, h) => {
+    const s = new THREE.Shape(), r = 0.34, f = 0.24;
+    s.moveTo(-w / 2 - f, 0); s.quadraticCurveTo(-w / 2, 0, -w / 2, f); s.lineTo(-w / 2, h - r); s.quadraticCurveTo(-w / 2, h, -w / 2 + r, h);
+    s.lineTo(w / 2 - r, h); s.quadraticCurveTo(w / 2, h, w / 2, h - r); s.lineTo(w / 2, f); s.quadraticCurveTo(w / 2, 0, w / 2 + f, 0); s.lineTo(-w / 2 - f, 0);
+    return s;
+  };
+  const tabGeo = new THREE.ExtrudeGeometry(tabShape(2.3, 1.3), { depth: 0.2, bevelEnabled: true, bevelThickness: 0.13, bevelSize: 0.12, bevelSegments: 6, curveSegments: 18 });
+  tabGeo.center(); tabGeo.rotateX(-Math.PI / 2); lumpify(tabGeo, 0.035, 2.2, 4);
+  const tabs = new THREE.Group(); scene.add(tabs);
+  const tabDefs = [
+    [-10.2, 3.4, 0.35, C.magenta, C.cream], [-6.6, 4.9, -0.55, C.teal, C.ink], [-3.0, 2.9, 0.18, C.cream, C.coral],
+    [0.7, 5.0, 0.62, C.coral, C.cream], [3.9, 2.7, -0.28, C.violet, C.sun], [7.3, 4.4, 0.45, C.teal, C.magenta],
+    [-4.4, 6.9, 1.0, C.coral, C.teal], [2.4, 7.1, -0.85, C.magenta, C.sun], [10.2, 6.6, 0.2, C.cream, C.violet], [-11.4, 6.8, -0.3, C.violet, C.magenta],
+  ];
+  const tabCenter = new THREE.Vector3();
+  tabDefs.forEach(([x, z, yaw, c, dot], i) => {
+    const t = new THREE.Group(); t.position.set(x, 0.23, z); t.rotation.set(Math.sin(i * 3.1) * 0.06, yaw, Math.cos(i * 2.3) * 0.07); tabs.add(t);
+    blob(tabs, 3.6, 2.6, 0.42, [x, 0.03, z + 0.05], yaw);
+    const m = new THREE.Mesh(tabGeo, clay(c)); m.castShadow = m.receiveShadow = true; t.add(m);
+    mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.1, 24), dot, t, [-0.62, 0.24, 0.05]);
+    mesh(new THREE.CapsuleGeometry(0.07, 0.72, 4, 10), dot === C.ink ? C.cream : C.ink, t, [0.32, 0.22, 0.05], [0, 0, Math.PI / 2]);
+    tabCenter.add(t.position);
+  });
+  tabCenter.multiplyScalar(1 / tabDefs.length);
+
+  // ---------- Studio light: softbox key, warm fill, environment ----------
+  const key = new THREE.DirectionalLight(0xfff4e6, 2.4); key.position.set(-16, 30, 18); key.target.position.set(0.6, 0, 0);
+  key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 12; key.shadow.blurSamples = 20; key.shadow.bias = -0.0004;
+  Object.assign(key.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 5, far: 90 });
+  scene.add(key, key.target);
+  scene.add(new THREE.HemisphereLight(0xfff7ec, 0xffc945, 0.7));
+  const rim = new THREE.DirectionalLight(0xffe2c4, 0.6); rim.position.set(18, 14, -20); scene.add(rim);
+
+  // ---------- Camera: fixed, long lens, lens-shifted framing ----------
+  const camera = new THREE.PerspectiveCamera(15, 1, 8, 260);
+  const focusFar = new THREE.Vector3(1.3, 2.0, -3.4);
+  let zNear = 40, zFar = 46;
+  function frame(w, h) {
+    const aspect = w / h, portrait = aspect < 0.9;
+    const el = THREE.MathUtils.degToRad(portrait ? 32 : 30), az = -0.15;
+    let dist = 46, fov = 17;
+    if (portrait) { dist = 74; fov = 2 * THREE.MathUtils.radToDeg(Math.atan((6.4 / aspect) / dist)); }
+    const target = new THREE.Vector3(0.6, 1.4, -3.0);
+    camera.fov = fov; camera.aspect = aspect;
+    camera.position.set(target.x + dist * Math.sin(az) * Math.cos(el), target.y + dist * Math.sin(el), target.z + dist * Math.cos(az) * Math.cos(el));
+    camera.lookAt(target);
+    if (portrait) camera.setViewOffset(w, h, 0, -0.1 * h, w, h); else camera.setViewOffset(w, h, -0.17 * w, 0.06 * h, w, h);
+    camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    const vz = (p) => -p.clone().applyMatrix4(camera.matrixWorldInverse).z;
+    zNear = vz(tabCenter); zFar = vz(focusFar);
+  }
+
+  // ---------- Post: depth of field (half-res gather), then grade, grain, vignette ----------
+  const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quadScene = new THREE.Scene();
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quadScene.add(quad);
+  const vert = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+  const cocFn = `
+    uniform float uNear, uFar, uFocus, uBand, uRampN, uRampF;
+    float viewDist(float d){ return (uNear * uFar) / ((uFar - uNear) * d - uFar) * -1.0; }
+    float coc(float z){ float dz = z - uFocus; float r = dz < 0.0 ? uRampN : uRampF; return clamp((abs(dz) - uBand) / r, 0.0, 1.0); }`;
+  const dofMat = new THREE.ShaderMaterial({
+    uniforms: { tColor: { value: null }, tDepth: { value: null }, uPx: { value: new THREE.Vector2() }, uMax: { value: 14 },
+      uNear: { value: camera.near }, uFar: { value: camera.far }, uFocus: { value: 46 }, uBand: { value: 3 }, uRampN: { value: 3 }, uRampF: { value: 4 } },
+    vertexShader: vert, depthTest: false, depthWrite: false,
+    fragmentShader: `varying vec2 vUv; uniform sampler2D tColor, tDepth; uniform vec2 uPx; uniform float uMax; ${cocFn}
+      void main(){
+        float cz = viewDist(texture2D(tDepth, vUv).x); float cs = coc(cz) * uMax;
+        vec3 col = texture2D(tColor, vUv).rgb; float tot = 1.0; float nearHits = 0.0; float rad = 0.6;
+        for (int i = 0; i < 400; i++) {
+          if (rad >= uMax) break;
+          float a = float(i) * 2.39996323;
+          vec2 tc = vUv + vec2(cos(a), sin(a)) * uPx * rad;
+          vec3 sc = texture2D(tColor, tc).rgb; float sz = viewDist(texture2D(tDepth, tc).x); float ss = coc(sz) * uMax;
+          if (sz > cz) ss = min(ss, cs * 2.0);
+          float m = smoothstep(rad - 0.5, rad + 0.5, ss);
+          float hl = 1.0 + m * smoothstep(0.85, 1.6, dot(sc, vec3(0.3, 0.59, 0.11))) * 2.0;
+          col += mix(col / tot, sc, m) * hl; tot += hl;
+          if (sz < cz - 0.6) nearHits += m;
+          rad += 0.6 / rad;
+        }
+        gl_FragColor = vec4(col / tot, clamp(cs / 1.2 + nearHits / tot * 3.0, 0.0, 1.0));
+      }`,
+  });
+  const compMat = new THREE.ShaderMaterial({
+    uniforms: { tSharp: { value: null }, tBlur: { value: null }, uRes: { value: new THREE.Vector2() } },
+    vertexShader: vert, depthTest: false, depthWrite: false,
+    fragmentShader: `varying vec2 vUv; uniform sampler2D tSharp, tBlur; uniform vec2 uRes;
+      float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+      void main(){
+        vec3 s = texture2D(tSharp, vUv).rgb; vec4 b = texture2D(tBlur, vUv);
+        vec3 c = mix(s, b.rgb, smoothstep(0.04, 0.5, b.a));
+        vec2 q = vUv - vec2(uRes.x > uRes.y ? 0.6 : 0.5, 0.52); q.x *= uRes.x / uRes.y;
+        c *= mix(vec3(0.74, 0.68, 0.62), vec3(1.0), smoothstep(1.1, 0.22, length(q)));
+        gl_FragColor = vec4(c, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        vec3 o = gl_FragColor.rgb;
+        o = mix(o, o * o * (3.0 - 2.0 * o), 0.12);
+        o += (1.0 - o) * vec3(0.015, 0.008, 0.0);
+        o += (hash(gl_FragCoord.xy) - 0.5) * 0.05;
+        gl_FragColor = vec4(o, 1.0);
+      }`,
+  });
+
+  let rtS = null, rtD = null, W = 0, Hh = 0;
+  function resize() {
+    const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+    if (w === W && h === Hh && rtS) return; W = w; Hh = h;
+    renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
+    rtS && rtS.dispose(); rtD && rtD.dispose();
+    const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    const depthTexture = new THREE.DepthTexture(pw, ph); depthTexture.type = THREE.UnsignedIntType;
+    rtS = new THREE.WebGLRenderTarget(pw, ph, { type: THREE.HalfFloatType, depthTexture });
+    const dw = Math.ceil(w / 2), dh = Math.ceil(h / 2);
+    rtD = new THREE.WebGLRenderTarget(dw, dh, { type: THREE.HalfFloatType, depthBuffer: false });
+    dofMat.uniforms.uPx.value.set(1 / dw, 1 / dh);
+    dofMat.uniforms.uMax.value = Math.max(9, Math.min(17, 14 * Math.min(w, h * 1.4) / 900));
+    compMat.uniforms.uRes.value.set(w, h);
+    frame(w, h);
+  }
+  function draw() {
+    resize();
+    const f = H.f, e = f * f * (3 - 2 * f), u = dofMat.uniforms;
+    u.uFocus.value = zNear + (zFar - zNear) * e; u.uBand.value = 1.6 + 2.0 * e;
+    u.uRampN.value = 2.6; u.uRampF.value = 3.6 + 1.0 * e;
+    renderer.setRenderTarget(rtS); renderer.render(scene, camera);
+    u.tColor.value = rtS.texture; u.tDepth.value = rtS.depthTexture;
+    quad.material = dofMat; renderer.setRenderTarget(rtD); renderer.render(quadScene, quadCam);
+    compMat.uniforms.tSharp.value = rtS.texture; compMat.uniforms.tBlur.value = rtD.texture;
+    quad.material = compMat; renderer.setRenderTarget(null); renderer.render(quadScene, quadCam);
+  }
+
+  // ---------- Loop: render only on change, plus the smoke while on screen ----------
+  let visible = true, raf = 0, lastF = -1, dirty = true;
+  addEventListener('resize', () => { dirty = true; kick(); });
+  function loop(now) {
+    raf = 0;
+    if (!visible || document.hidden) return;
+    const animate = !H.reduced && !H.frozen;
+    if (animate) smoke(now / 1000);
+    if (animate || H.f !== lastF || dirty) { draw(); lastF = H.f; dirty = false; }
+    raf = requestAnimationFrame(loop);
+  }
+  function kick() { if (!raf && visible) raf = requestAnimationFrame(loop); }
+  new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) kick(); else { cancelAnimationFrame(raf); raf = 0; } }).observe(canvas);
+  document.addEventListener('visibilitychange', kick);
+  H._draw = () => { if (H.frozen) smoke(3.2); draw(); lastF = H.f; };
+
+  try { draw(); } catch (err) { H._fail(); return; }
+  H._markReady('gl');
+  kick();
+}
+</script>
+</body>
+</html>

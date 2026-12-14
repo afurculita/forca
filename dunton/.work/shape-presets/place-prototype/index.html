@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<!-- Section map (read this instead of the file; find a section with grep "---- Name ----").
+  CSS (head): tokens on :root · guide · window · tabs/bar/address · menus, sheets, side · Reading view · layouts · phone.
+  more/*.css are linked at the end of <head>.
+  Main script (after harbour-art.js, onboarding.js):
+  One state object .......... KITS, TABS, READERS, LIB, ROWS, fresh() → S, cur(), asks(), readingFor(), toast(), closeFloating()
+  Spaces and Profiles ....... curSpace(), curProject(), spaceTabs(), switchSpace(id,tab), openProjectPage(), menuAt(id)
+  Hooks ..................... HOOKS, hook(name,fn), drawHooks(), firstHook(); the block comment lists every hook
+  Icons ..................... IC
+  Guide ..................... STEPS, prep(tab), guideGroups(), renderGuide()
+  Chrome .................... LAYOUTS, addrHTML() (the focused address is the box, more/newtab.js), spacePill(), vtabs(), renderChrome(), renderColumn(), renderBrowserMenu()
+  Pages as the sites serve .. pageArticle(), pageForum(), pageShop(), pagePlan()
+  Reading view .............. readerBar(), readArticle(), readThread(), readProduct(), readPlan(), renderReadSettings()
+  Make ...................... renderMake() (the tracker sheet)
+  Side panels ............... renderSide() (Summary; the chats and Library come from side hooks)
+  Menus ..................... renderMenus() (Browser menu, Aa, the lock menu, the link right-click), renderSheet()
+  Glance .................... GLANCES, renderGlance()
+  Reading view offer ........ renderReadOffer()
+  Render .................... renderView(), render()
+  Behaviour ................. scheduleOffer(), enterTab(), openReader(), closeReader(), openGlance(), ACT, TOASTS,
+                              document click/input/key/pointer handlers, window.Place (the onboarding's way in)
+  more/ files (loaded last, in order): spaces (space menu, Make Project, Profiles, Banking, LIVE), pages (other sites,
+  other sites), palette (Keep, the command rows), settings, setup, library, parts (Project page), then Builder 3:
+  pageactions (the one list of page actions, the tab hover card, split view, the page chat's answers),
+  helpers (Reading view layouts, select → Chat about this, glance split), runs (Runs, the Run bar, guards), walk (the founder's walk, E1–E2),
+  newtab (New Tab and Chat, ADR-0037: the one box in the address bar, ⌘T's three modes, Chat about this page),
+  looks (Window style: nine styles as data-wlook on <html>, chosen in Settings › Appearance; default 7 Harbour glass),
+  moments (the founder's picked motion: the end-of-line tide and rope, the New Tab lamp that fades with use).
+-->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton Place Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+/* Dunton Cream tokens, as on the canvas (kit.css). */
+:root{
+  --bg:#FFF7EC;--card:#FFFDF6;--raised:#FDF3E0;--pop:#FFFFFF;--well:#F7EAD3;
+  --fg:#33291F;--muted:#6B5B49;--subtle:#75644F;
+  --line:#33291F1A;--line2:#33291F33;
+  --primary:#B23374;--on-primary:#FFF9EF;--accent:#E4599B;--wash:#E4599B24;
+  --chrome-ground:#FCE4EF;--chrome-ink:#A62E6B;
+  --tray-ground:#DDF6EE;--tray-ink:#116656;
+  --review-ground:#FFF1C6;--review-ink:#7A5A0A;
+  --status-ground:#EDE7FE;--status-ink:#5A36C9;
+  --link:#1F5FBF;
+  --read-paper:#FBF6EC;--read-ink:#2E261E;--toast-link:#FFC0DC;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1E1914;--card:#251F19;--raised:#2B241D;--pop:#2F2820;--well:#16120E;
+  --fg:#F3E9DA;--muted:#C9B9A3;--subtle:#B3A28B;
+  --line:#F3E9DA1A;--line2:#F3E9DA33;
+  --primary:#E46AA6;--on-primary:#1E1914;--accent:#E4599B;--wash:#E4599B2E;
+  --chrome-ground:#3A2230;--chrome-ink:#F3A9CB;
+  --tray-ground:#173A33;--tray-ink:#8FE0CB;
+  --review-ground:#3D3216;--review-ink:#F2D58A;
+  --status-ground:#2B2448;--status-ink:#C5B5FF;
+  --link:#8DB6F5;--read-paper:#241E18;--read-ink:#EFE4D3;--toast-link:#A62E6B;
+}}
+:root[data-theme="dark"]{
+  --bg:#1E1914;--card:#251F19;--raised:#2B241D;--pop:#2F2820;--well:#16120E;
+  --fg:#F3E9DA;--muted:#C9B9A3;--subtle:#B3A28B;
+  --line:#F3E9DA1A;--line2:#F3E9DA33;
+  --primary:#E46AA6;--on-primary:#1E1914;--accent:#E4599B;--wash:#E4599B2E;
+  --chrome-ground:#3A2230;--chrome-ink:#F3A9CB;
+  --tray-ground:#173A33;--tray-ink:#8FE0CB;
+  --review-ground:#3D3216;--review-ink:#F2D58A;
+  --status-ground:#2B2448;--status-ink:#C5B5FF;
+  --link:#8DB6F5;--read-paper:#241E18;--read-ink:#EFE4D3;--toast-link:#A62E6B;
+}
+*{box-sizing:border-box}
+:where(body) p,:where(body) h1,:where(body) h2,:where(body) h3,:where(body) ul{margin:0}
+html,body{height:100%}
+body{margin:0;background:var(--well);color:var(--fg);font-family:'IBM Plex Sans',sans-serif;font-size:14px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit;color:inherit}
+.app{display:flex;gap:16px;height:100vh;padding:16px}
+
+/* Guide (outside the browser window) */
+.guide{width:260px;flex:none;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.guide h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:650;font-size:20px;line-height:1.15}
+.guide .lead{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.try{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:8px 10px;border:1px solid transparent;border-radius:10px;background:none}
+.try:hover{background:var(--wash)}
+.try.on{background:var(--card);border-color:var(--line2)}
+.try .n{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;background:var(--raised);border:1px solid var(--line2);color:var(--muted)}
+.try.done .n{background:var(--tray-ground);color:var(--tray-ink);border-color:transparent}
+.try b{display:block;font-weight:500;font-size:13px}
+.try small{display:block;font-size:12px;color:var(--subtle);line-height:1.35}
+.guide .ggrp{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--subtle);margin:10px 10px 0}
+.guide .foot{margin-top:auto;font-size:11.5px;color:var(--subtle);padding:8px 2px 0;border-top:1px solid var(--line)}
+.guide .foot button{border:none;background:none;color:var(--primary);padding:0;font-weight:500}
+
+/* Window */
+.win{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line2);border-radius:12px;overflow:hidden;position:relative}
+.strip{display:flex;align-items:flex-end;gap:4px;padding:10px 12px 0;background:var(--raised);border-bottom:1px solid var(--line);min-height:44px}
+.lights{display:flex;gap:7px;align-self:center;margin-right:10px}
+.lights i{width:12px;height:12px;border-radius:50%;background:var(--line2);display:block}
+.tab{display:flex;align-items:center;gap:8px;max-width:210px;min-width:0;padding:7px 12px;border:1px solid transparent;border-bottom:none;border-radius:8px 8px 0 0;background:none;color:var(--muted);font-size:13px;white-space:nowrap}
+.tab span{overflow:hidden;text-overflow:ellipsis}
+.tab.on{background:var(--bg);color:var(--fg);border-color:var(--line)}
+.fav{width:14px;height:14px;border-radius:3px;flex:none;background:var(--line2);display:grid;place-items:center;font-size:9px;font-weight:700;color:var(--bg)}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--bg);position:relative}
+.ib{width:32px;height:32px;display:grid;place-items:center;border:none;background:none;border-radius:8px;color:var(--muted)}
+.ib:hover{background:var(--wash)}
+.space{display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;border:1px solid var(--line2);border-radius:999px;background:var(--card);font-size:13px;white-space:nowrap}
+.space .dot{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.space b{font-weight:600}
+.space .sep{color:var(--subtle)}
+.space.open{border-color:var(--primary);box-shadow:0 0 0 3px var(--wash)}
+.addr{flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:34px;padding:0 4px;border-radius:9px;background:var(--raised);border:1px solid var(--line);font-size:13px;position:relative}
+.addr.focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--wash);background:var(--pop)}
+.site{display:flex;align-items:center;gap:5px;height:26px;padding:0 8px;border:none;border-radius:7px;background:var(--card);color:var(--muted);font-size:12px}
+.site:hover{background:var(--wash)}
+.addr input{flex:1;min-width:0;border:none;background:none;outline:none;height:100%;font-size:13px}
+.addr input::placeholder{color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--muted);font-size:12.5px;font-weight:500;white-space:nowrap}
+.pill.icon{padding:0 7px;border-color:transparent;background:none;color:var(--muted)}
+.pill.icon:hover{background:var(--wash)}
+.pill.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.content{flex:1;min-height:0;display:flex;position:relative;overflow:hidden}
+.view{flex:1;min-width:0;overflow:auto;position:relative}
+
+/* Buttons */
+.btn{height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--line2);background:var(--card);font-size:13.5px;font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--wash)}
+.btn.primary{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.small{height:28px;padding:0 10px;font-size:12.5px}
+.btn.ghost{border-color:transparent;background:none;color:var(--primary)}
+.link{border:none;background:none;padding:0;color:var(--primary);font-weight:500;font-size:inherit}
+.meta{font-size:12px;color:var(--subtle)}
+.onpage{border:none;background:none;padding:0 4px;border-radius:4px;color:var(--subtle);font-size:11.5px;text-decoration:underline;text-decoration-color:var(--line2);white-space:nowrap}
+.onpage:hover{color:var(--primary)}
+
+/* Original pages (what the site serves) */
+.pg{background:#FFFFFF;color:#2B2B2B;min-height:100%;padding:28px 220px 60px 64px;font-family:Georgia,'IBM Plex Serif',serif}
+:root[data-theme="dark"] .pg{background:#FFFFFF}
+.pg .nav{display:flex;gap:18px;font-family:Arial,sans-serif;font-size:12px;color:#555;border-bottom:1px solid #ddd;padding-bottom:10px;margin-bottom:22px}
+.pg .ad{height:80px;border-radius:6px;background:#F1F1F1;display:grid;place-items:center;color:#888;font-family:Arial,sans-serif;font-size:12px;margin:18px 0;max-width:720px}
+.pg h1{font-weight:400;font-size:32px;line-height:1.2;margin-bottom:14px;max-width:660px}
+.pg p{font-size:16px;line-height:1.7;margin:0 0 14px;max-width:680px}
+.pg .kick{font-family:Arial,sans-serif;font-size:12px;color:#777;margin-bottom:6px}
+.pg a.lk{color:#1F5FBF;text-decoration:underline;cursor:pointer;border-radius:3px;-webkit-user-select:none;user-select:none}
+.pg a.lk.holding{background:#1F5FBF1F;outline:2px solid #1F5FBF66}
+.pg .aside{position:absolute;right:28px;top:90px;width:170px;font-family:Arial,sans-serif;font-size:12px;color:#666;display:flex;flex-direction:column;gap:10px}
+.pg .aside i{display:block;height:110px;border-radius:6px;background:#F1F1F1}
+/* forum */
+.fm{background:#F4F1EA;min-height:100%;font-family:Georgia,serif;font-size:13.5px;color:#222}
+.fm .top{background:#B23374;color:#fff;padding:5px 10px;font-weight:bold;font-size:13px}
+.fm .body{padding:10px 14px}
+.fm .t{font-size:14px}
+.fm .t a{color:#000;text-decoration:none}
+.fm .sub{color:#828282;font-size:11px;margin:2px 0 14px}
+.fm .c{margin:0 0 12px;max-width:760px}
+.fm .c .h{color:#828282;font-size:11px}
+.fm .c .x{font-size:13px;margin-top:2px}
+/* shop */
+.sh{background:#fff;min-height:100%;font-family:Arial,sans-serif;color:#111;font-size:13px}
+.sh .hd{display:flex;gap:10px;align-items:center;background:#3B4A3F;color:#fff;padding:8px 14px}
+.sh .hd input{flex:1;height:30px;border-radius:4px;border:none;padding:0 8px;color:#111}
+.sh .promo{background:#FFE58F;padding:6px 14px;font-size:12px}
+.sh .main{display:grid;grid-template-columns:300px 1fr 220px;gap:20px;padding:16px 14px}
+.sh .img{height:300px;background:#F3F3F3;border-radius:6px;display:grid;place-items:center;color:#999}
+.sh .spons{border:1px solid #ddd;border-radius:6px;padding:8px;font-size:11px;color:#555;margin-bottom:10px}
+.sh .spons b{display:block;color:#9A5B2E;font-size:10px;margin-bottom:4px}
+/* planning */
+.pl{background:#EEF1F4;min-height:100%;font-family:Arial,sans-serif;font-size:12.5px;color:#1B1B1B}
+.pl .hd{background:#0B3D63;color:#fff;padding:10px 16px;display:flex;gap:20px}
+.pl .tabs{display:flex;gap:2px;padding:10px 16px 0}
+.pl .tabs span{background:#D7DEE5;padding:6px 10px;border-radius:4px 4px 0 0}
+.pl .tabs span.on{background:#fff;font-weight:bold}
+.pl .grid{display:grid;grid-template-columns:200px 1fr 220px;gap:12px;padding:0 16px 16px}
+.pl .box{background:#fff;border:1px solid #C9D2DB;padding:10px}
+.pl table{border-collapse:collapse;width:100%}
+.pl td{border:1px solid #DCE2E8;padding:5px 6px;vertical-align:top}
+.pl td:first-child{background:#F5F7F9;width:38%;font-weight:bold}
+.pl .map{height:180px;background:repeating-linear-gradient(45deg,#DDE5EC 0 10px,#E9EEF2 10px 20px)}
+
+/* Callout */
+.call{position:absolute;z-index:8;width:340px;background:var(--pop);border:1px solid var(--line2);border-radius:12px;padding:14px 16px;box-shadow:0 14px 40px #33291F2E;color:var(--fg);font-family:'IBM Plex Sans',sans-serif}
+.call:before{content:'';position:absolute;top:-7px;right:var(--arrow,44px);width:12px;height:12px;background:var(--pop);border-left:1px solid var(--line2);border-top:1px solid var(--line2);transform:rotate(45deg)}
+.call b{display:block;font-size:14px;margin-bottom:2px}
+.call p{font-size:13px;color:var(--muted)}
+.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.small{font-size:11.5px;color:var(--subtle);margin-top:10px}
+
+/* Menus and panels */
+.menu{position:absolute;z-index:9;width:310px;background:var(--pop);border:1px solid var(--line2);border-radius:12px;padding:6px;box-shadow:0 14px 40px #33291F2E}
+.menu h3{font-size:11.5px;font-weight:500;color:var(--subtle);padding:8px 10px 4px;letter-spacing:.04em;text-transform:uppercase}
+.mi{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:none;background:none;border-radius:8px;text-align:left;font-size:14px;color:var(--fg)}
+.mi:hover,.mi.hi{background:var(--wash)}
+.mi .k{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--subtle)}
+.mi .two{display:flex;flex-direction:column;gap:1px;min-width:0}
+.mi .two small{font-size:12px;color:var(--subtle)}
+.mi[disabled]{opacity:.55;cursor:default}
+.hr{height:1px;background:var(--line);margin:6px 4px}
+.sw{width:40px;height:24px;border-radius:999px;background:var(--line2);border:none;position:relative;flex:none;margin-left:auto}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--primary)}
+.sw.on::after{left:19px}
+.srow{display:flex;align-items:center;gap:12px;padding:9px 10px}
+.srow .two{display:flex;flex-direction:column;min-width:0}
+.srow .two small{font-size:12px;color:var(--subtle)}
+
+/* Setup panel */
+.setup{width:340px}
+.setup .top{padding:10px 10px 8px}
+.setup .top b{font-size:15px;font-weight:600;display:block}
+.part{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:1px solid var(--line);background:var(--card);border-radius:10px;text-align:left;margin-bottom:6px}
+.part:hover{background:var(--wash)}
+.part .two{display:flex;flex-direction:column;min-width:0}
+.part .two small{font-size:12px;color:var(--subtle)}
+.part .chev{margin-left:auto;color:var(--subtle)}
+.ico{width:28px;height:28px;border-radius:8px;flex:none;display:grid;place-items:center;background:var(--raised);color:var(--muted)}
+.setup .row{display:flex;gap:6px;flex-wrap:wrap;padding:4px 10px 8px}
+
+/* Sheet */
+.scrim{position:absolute;inset:0;background:#33291F38;display:grid;place-items:center;z-index:20}
+.sheet{width:640px;max-width:calc(100% - 40px);max-height:calc(100% - 40px);overflow:auto;background:var(--pop);border-radius:14px;border:1px solid var(--line2);padding:24px;box-shadow:0 20px 60px #33291F40}
+.sheet h2{font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:650;margin-bottom:4px}
+.sheet .lead{color:var(--muted);margin-bottom:16px}
+.kits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kit{display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px;border:1px solid var(--line2);border-radius:12px;background:var(--card)}
+.kit:hover{background:var(--wash)}
+.kit.on{border-color:var(--primary);box-shadow:0 0 0 3px var(--wash)}
+.kit b{font-size:15px}
+.kit ul{padding:0;display:flex;flex-direction:column;gap:3px}
+.kit li{list-style:none;font-size:12.5px;color:var(--muted);display:flex;gap:6px}
+.kit li:before{content:'·';color:var(--subtle)}
+.kit .cur{font-size:11.5px;color:var(--tray-ink);background:var(--tray-ground);border-radius:999px;padding:1px 8px;align-self:flex-start}
+.note{margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--raised);font-size:13px;color:var(--muted)}
+
+/* Address suggestions */
+.sugg{position:absolute;left:0;right:0;top:40px;z-index:9;background:var(--pop);border:1px solid var(--line2);border-radius:12px;padding:6px;box-shadow:0 14px 40px #33291F2E}
+.newline{display:flex;gap:10px;align-items:center;padding:8px 10px;margin:-2px -2px 6px;border-radius:9px;background:var(--status-ground);color:var(--status-ink);font-size:12.5px}
+.newline button{margin-left:auto;border:none;background:none;color:var(--status-ink);font-weight:600}
+.sugg .ret{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--subtle)}
+
+/* Side panel (answers, Library) */
+.side{width:380px;flex:none;border-left:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;min-height:0}
+.side.wide{width:min(860px,72%)}
+.side header{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.side header b{font-weight:600}
+.side header .grow{flex:1}
+.side .scroll{flex:1;overflow:auto;padding:14px 16px}
+.q{align-self:flex-end;margin-left:auto;max-width:85%;padding:9px 12px;border-radius:10px;background:var(--chrome-ground);font-size:14px;width:fit-content}
+.ans{margin-top:12px;font-size:14px}
+.ans p{margin-bottom:10px}
+.cite{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:5px;background:var(--status-ground);color:var(--status-ink);font-size:11px;font-weight:600;border:none;vertical-align:1px}
+.srcs{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.src{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--pop)}
+.src .cite{flex:none}
+.side .foot{padding:10px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--subtle)}
+.lsearch{display:flex;align-items:center;gap:8px;height:38px;margin:12px 16px 6px;padding:0 10px;border:1px solid var(--line2);border-radius:10px;background:var(--pop)}
+.lsearch input{flex:1;border:none;outline:none;background:none}
+.lsearch .k{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--subtle)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:4px 16px 8px}
+.chip{height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line2);background:var(--pop);font-size:12.5px;color:var(--muted)}
+.chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.grp{margin:10px 0 4px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--subtle)}
+.grp span{font-weight:400}
+.item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:8px;border:none;background:none;border-radius:8px}
+.item:hover,.item.sel{background:var(--wash)}
+.item .two{display:flex;flex-direction:column;min-width:0}
+.item .two small{font-size:12px;color:var(--subtle)}
+.ltable{width:100%;border-collapse:collapse;font-size:13px}
+.ltable th{text-align:left;font-weight:500;color:var(--subtle);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line)}
+.ltable td{padding:8px;border-bottom:1px solid var(--line)}
+.ltable tr.sel td{background:var(--wash)}
+.ltable tr{cursor:pointer}
+.dl{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;padding:10px;border:1px dashed var(--line2);border-radius:10px;background:none;text-align:left;color:var(--muted)}
+
+/* Reading view */
+.rv{min-height:100%;background:var(--read-paper);color:var(--read-ink)}
+.rv.white{--read-paper:#FFFFFF;--read-ink:#22201D}
+.rv.dark{--read-paper:#1C1A17;--read-ink:#EDE4D6}
+.rbar{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:10px;padding:8px 20px;background:var(--raised);border-bottom:1px solid var(--line);font-size:13px;color:var(--fg)}
+.rbar b{font-weight:600}
+.rbar .grow{flex:1}
+.layout{height:28px;padding:0 10px;border-radius:8px;border:1px solid var(--line2);background:var(--card);font-size:12.5px}
+.rbody{margin:0 auto;padding:36px 24px 80px;max-width:var(--rw,680px);font-family:'IBM Plex Serif',serif;font-size:var(--rs,18px);line-height:1.7}
+.rbody h1{font-family:'IBM Plex Serif',serif;font-weight:500;font-size:1.75em;line-height:1.2;margin-bottom:6px}
+.rbody .by{font-family:'IBM Plex Sans',sans-serif;font-size:13px;opacity:.7;margin-bottom:22px}
+.rbody p{margin:0 0 14px}
+.rbody a.lk{color:var(--link);cursor:pointer;-webkit-user-select:none;user-select:none}
+.rsec{font-family:'IBM Plex Sans',sans-serif;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;opacity:.65;margin:24px 0 8px;display:flex;gap:8px;align-items:center}
+.facts{display:grid;grid-template-columns:150px 1fr auto;gap:0;font-family:'IBM Plex Sans',sans-serif;font-size:14px;border-top:1px solid var(--line)}
+.facts>*{padding:7px 0;border-bottom:1px solid var(--line)}
+.facts .v{font-weight:500}
+.rprodhead{grid-template-columns:200px 1fr}
+.hidden-line{margin-top:22px;padding:10px 12px;border-radius:10px;background:var(--raised);color:var(--muted);font-family:'IBM Plex Sans',sans-serif;font-size:13px}
+.ccard{font-family:'IBM Plex Sans',sans-serif;font-size:14px;padding:10px 0;border-top:1px solid var(--line)}
+.ccard .h{display:flex;gap:8px;font-size:12px;opacity:.75}
+.ccard .h b{font-weight:600;opacity:1}
+.reply{margin-left:22px;border-left:2px solid var(--line2);padding-left:12px}
+.toggle{border:none;background:none;padding:2px 0;color:var(--primary);font-size:12.5px;font-weight:500}
+.linked{padding:14px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin:8px 0 6px}
+.bars{font-family:'IBM Plex Sans',sans-serif;font-size:13px;display:grid;grid-template-columns:30px 1fr 40px;gap:4px 8px;align-items:center;max-width:360px}
+.bars i{display:block;height:8px;border-radius:4px;background:var(--primary);opacity:.75}
+.sponsor{border:1px dashed var(--line2);border-radius:10px;padding:8px 12px;margin-top:8px;font-family:'IBM Plex Sans',sans-serif;font-size:13px;opacity:.8}
+
+/* Reading settings panel */
+.rset{position:absolute;right:16px;top:50px;z-index:10;width:400px;background:var(--pop);border:1px solid var(--line2);border-radius:14px;padding:14px;box-shadow:0 14px 40px #33291F33;color:var(--fg);font-family:'IBM Plex Sans',sans-serif;font-size:14px}
+.rset h3{font-size:15px;font-weight:600;margin-bottom:10px}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:10px;background:var(--raised);margin-bottom:12px}
+.lv button{border:none;background:none;border-radius:8px;padding:6px 8px;text-align:left;display:flex;flex-direction:column}
+.lv button small{font-size:11.5px;color:var(--subtle);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lv button.on{background:var(--pop);box-shadow:0 1px 3px #33291F22}
+.lv button .eff{font-size:11px;color:var(--primary)}
+.lbl{font-size:12px;color:var(--subtle);margin:6px 0 6px}
+.radios{display:flex;flex-direction:column;gap:2px}
+.radio{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;border:none;background:none;text-align:left}
+.radio:hover{background:var(--wash)}
+.radio i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line2);flex:none}
+.radio.on i{border:5px solid var(--primary)}
+.radio small{color:var(--subtle);font-size:12px;margin-left:auto}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.seg button{border:none;background:var(--card);padding:5px 10px;font-size:12.5px;border-right:1px solid var(--line2)}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--fg);color:var(--bg)}
+.lookrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.force{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--tray-ground);color:var(--tray-ink);font-size:13px}
+
+/* Arrange */
+.offer{max-width:560px;margin:48px auto;padding:22px 24px;background:var(--pop);border:1px solid var(--line2);border-radius:14px;box-shadow:0 14px 40px #33291F24;font-family:'IBM Plex Sans',sans-serif;color:var(--fg)}
+.offer h2{font-family:'Bricolage Grotesque',sans-serif;font-size:21px;font-weight:650;margin-bottom:6px}
+.offer p{color:var(--muted);font-size:14px}
+.who{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;margin:14px 0;font-size:13.5px}
+.who span{color:var(--subtle)}
+.work{display:flex;flex-direction:column;gap:6px;margin:14px 0;font-size:13.5px}
+.work div{display:flex;gap:8px;align-items:center;color:var(--subtle)}
+.work div.done{color:var(--fg)}
+.work div.done:before{content:'✓';color:var(--tray-ink);font-weight:700}
+.work div.now:before{content:'…';color:var(--primary);font-weight:700}
+.work div.wait:before{content:'·'}
+.keep{margin-top:24px;padding:14px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line2);font-family:'IBM Plex Sans',sans-serif;font-size:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.keep p{flex:1;min-width:240px}
+
+/* Glance */
+.glance-scrim{position:absolute;inset:0;z-index:15;background:#33291F33}
+.glance{position:absolute;z-index:16;left:50%;top:22px;bottom:22px;transform:translateX(-50%);width:min(760px,86%);background:#fff;color:#222;border-radius:14px;box-shadow:0 24px 70px #33291F55;display:flex;flex-direction:column;overflow:hidden}
+.glance .gh{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;background:var(--raised);color:var(--fg);border-bottom:1px solid var(--line);font-size:13px}
+.glance .gh .grow{flex:1;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.glance .gb{flex:1;overflow:auto;padding:28px 40px;font-family:Georgia,serif}
+.glance .gb h2{font-weight:400;font-size:26px;margin-bottom:10px}
+.glance .gb p{font-size:15px;line-height:1.7;margin-bottom:12px}
+.gexplain{position:absolute;z-index:17;left:50%;transform:translateX(-50%);bottom:40px;width:min(560px,80%);display:flex;gap:14px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--fg);color:var(--bg);font-size:13px;box-shadow:0 14px 40px #33291F55}
+.gexplain p{flex:1}
+.gexplain button{border:none;background:none;color:#FFC0DC;font-weight:600;white-space:nowrap}
+.ctx{position:absolute;z-index:18;width:230px;background:var(--pop);border:1px solid var(--line2);border-radius:10px;padding:5px;box-shadow:0 14px 40px #33291F33;font-family:'IBM Plex Sans',sans-serif}
+.ctx .mi{font-size:13.5px;padding:7px 10px}
+.holdring{position:absolute;z-index:14;width:26px;height:26px;pointer-events:none}
+
+/* Project page */
+.proj{min-height:100%;padding:32px 48px 60px;background:var(--bg)}
+.proj h1{font-family:'Bricolage Grotesque',sans-serif;font-size:32px;font-weight:650;margin-bottom:4px}
+.proj .lead{color:var(--muted);margin-bottom:22px}
+.pcols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.box h2{font-size:14px;font-weight:600;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.box h2 small{font-weight:400;color:var(--subtle);font-size:12px}
+.instr{background:var(--chrome-ground);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.instr h3{font-size:12.5px;font-weight:600;color:var(--chrome-ink);margin-bottom:6px}
+.instr li{list-style:none;font-size:13.5px;padding:3px 0;display:flex;gap:8px}
+.instr li:before{content:'—';color:var(--chrome-ink)}
+.instr ul{padding:0}
+.propose{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--pop);border:1px dashed var(--chrome-ink);font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.propose p{flex:1;min-width:180px}
+.krow{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.krow .meta{margin-left:auto}
+.prow{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--pop);margin-bottom:8px}
+.prow:hover{background:var(--wash)}
+.prow .two{display:flex;flex-direction:column}
+.prow .two small{font-size:12px;color:var(--subtle)}
+.prow .chev{margin-left:auto;color:var(--subtle)}
+.back{display:inline-flex;gap:6px;align-items:center;border:none;background:none;color:var(--primary);font-weight:500;padding:0;margin-bottom:10px}
+.ptitle{font-size:16px;font-weight:600}
+.psub{font-size:13px;color:var(--muted);margin-bottom:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--pop);margin-bottom:10px}
+.card b{display:block}
+.card ol{margin:8px 0 8px 18px;padding:0;font-size:13px;color:var(--muted)}
+.state{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:999px;background:var(--tray-ground);color:var(--tray-ink)}
+.state.draft{background:var(--review-ground);color:var(--review-ink)}
+.state.run{background:var(--status-ground);color:var(--status-ink)}
+.prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.prog i{display:block;height:100%;background:var(--status-ink);width:66%}
+.rcpt{display:grid;grid-template-columns:72px 1fr;gap:4px 10px;font-size:13px;margin:8px 0}
+.rcpt span{color:var(--subtle)}
+.offerline{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--tray-ground);color:var(--tray-ink);display:flex;gap:10px;align-items:center;font-size:13px}
+.offerline p{flex:1}
+.lab{font-size:11.5px;color:var(--subtle);letter-spacing:.05em;text-transform:uppercase;margin:12px 0 6px}
+
+/* Make */
+.make{min-height:100%;padding:24px 40px 60px;background:var(--bg)}
+.crumbs{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:12px}
+.crumbs button{border:none;background:none;padding:0;color:var(--primary);font-weight:500}
+.mgrid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:20px}
+.colpick{display:flex;flex-direction:column;gap:4px}
+.cp{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;border:none;background:none;text-align:left;font-size:13.5px}
+.cp:hover{background:var(--wash)}
+.cp i{width:16px;height:16px;border-radius:4px;border:2px solid var(--line2);display:grid;place-items:center;font-style:normal;font-size:11px;color:var(--on-primary);flex:none}
+.cp.on i{background:var(--primary);border-color:var(--primary)}
+.cp.lock{opacity:.7;cursor:default}
+.tgrid{display:grid;font-size:13px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--pop)}
+.tgrid>div{padding:7px 9px;border-bottom:1px solid var(--line);min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tgrid .th{background:var(--raised);font-weight:500;color:var(--muted);font-size:12px}
+.tgrid .srcc{color:var(--subtle);font-size:12px}
+.before{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line2)}
+.before b{display:block;margin-bottom:6px}
+.before li{font-size:13px;color:var(--muted);list-style:none;padding:2px 0;display:flex;gap:6px}
+.before li:before{content:'·'}
+.before ul{padding:0;margin-bottom:12px}
+
+/* Toast */
+.toast{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;padding:10px 14px;border-radius:10px;background:var(--fg);color:var(--bg);font-size:13px;z-index:30;max-width:80%}
+.toast button{border:none;background:none;color:var(--toast-link);font-weight:400;padding:0 2px;white-space:nowrap}
+.toast button.undo{font-weight:650}
+.toast .tsep{opacity:.5;margin:0 -8px}
+
+
+/* Onboarding: a day in the harbour (the picked Harbour world) */
+.ob{position:absolute;inset:0;z-index:60;overflow:hidden;background:#FFF7EC;color:#33291F;font-family:'IBM Plex Sans',sans-serif}
+.ob[hidden]{display:none}
+.ob .mono{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.02em}
+.ob-art{position:absolute;inset:0;overflow:hidden}
+.ob-cam{position:absolute;inset:0;transform-origin:34% 72%;transition:transform 2.6s cubic-bezier(.65,0,.25,1)}
+.ob-layer{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ob-sky,.ob-tint,.ob-dusk{transition:opacity 2.2s ease;will-change:opacity}
+.ob-tint,.ob-dusk{opacity:0}
+.ob-paper{position:absolute;inset:0;background-image:var(--paper);background-size:360px;mix-blend-mode:multiply;opacity:.5;pointer-events:none}
+.ob.arrive .ob-art{animation:obBloom 2s cubic-bezier(.5,0,.2,1) both}
+@keyframes obBloom{from{clip-path:circle(0% at 34% 74%)}to{clip-path:circle(150% at 34% 74%)}}
+.ob.closing{animation:obClose 1.25s cubic-bezier(.7,0,.3,1) forwards}
+@keyframes obClose{from{clip-path:circle(150% at var(--cx) var(--cy))}to{clip-path:circle(0% at var(--cx) var(--cy))}}
+.ob-ui{position:absolute;inset:0;pointer-events:none}
+.ob-ui>*{pointer-events:auto}
+.ob button{font:inherit;color:inherit;cursor:pointer}
+.ob-hero{position:absolute;left:clamp(24px,5%,64px);top:clamp(28px,8%,84px);max-width:600px}
+.ob-mark{display:flex;gap:8px;align-items:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:500;font-size:20px;margin:0 0 30px;animation:obRise .9s both}
+.ob-mark svg{width:26px;height:26px}
+.ob-h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:650;font-size:clamp(46px,7vw,100px);line-height:.92;letter-spacing:-.035em;margin:0 0 22px;display:flex;flex-direction:column}
+.ob-h1 span{display:block;animation:obRise 1.1s cubic-bezier(.2,.7,.2,1) both}
+.ob-h1 span:nth-child(2){animation-delay:.2s}
+@keyframes obRise{from{opacity:0;transform:translateY(26px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.ob-lead{font-size:18px;line-height:1.5;max-width:400px;color:#4a3e31;margin:0;animation:obRise 1s .4s both}
+.ob-acts{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:28px;animation:obRise 1s .55s both}
+.ob-cta{white-space:nowrap;height:46px;padding:0 22px;border-radius:999px;border:none;background:#33291F;color:#FFF7EC !important;font-weight:500;font-size:15px;display:inline-flex;gap:10px;align-items:center;box-shadow:0 8px 24px #33291F33;transition:transform .2s,box-shadow .2s,opacity .2s}
+.ob-cta:hover{transform:translateY(-1px);box-shadow:0 12px 30px #33291F44}
+.ob-cta:focus-visible,.ob-quiet:focus-visible,.ob-lay:focus-visible,.ob-src:focus-visible,.ob-an:focus-visible{outline:2px solid #B23374;outline-offset:3px}
+.ob-cta[disabled]{opacity:.3;cursor:default;transform:none;box-shadow:none}
+.ob-quiet{border:none;background:none;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#33291F55;font-size:14px;padding:6px 4px}
+.ob-end{max-width:700px}
+.ob-end .ob-h1{font-size:clamp(40px,5.4vw,78px)}
+.ob-h1:focus,.ob-sheet h2:focus{outline:none}
+.ob-h1.light{color:#FFF7EC;text-shadow:0 2px 34px #1E355780}
+.ob-cta.light{background:#FFF7EC;color:#33291F !important;box-shadow:0 10px 30px #1E355755}
+.ob-quiet.light{color:#FFF7EC;text-decoration-color:#FFF7EC88;text-shadow:0 1px 10px #1E3557,0 0 2px #1E3557}
+.ob-sum{background:#FFFCF6F2;border-radius:6px;padding:4px 20px;max-width:480px;box-shadow:0 18px 50px #1E355755;animation:obRise 1s .4s both}
+.ob-sum div{display:grid;grid-template-columns:140px 1fr;gap:12px;padding:12px 0;border-top:1px solid #33291F1F;font-size:14px}
+.ob-sum div:first-child{border-top:none}
+.ob-sum .mono{color:#75644F;font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.ob-sum b{font-weight:500}
+.ob-sheet{position:absolute;left:clamp(16px,4%,48px);top:50%;transform:translateY(-50%);width:min(500px,calc(100% - 32px));max-height:calc(100% - 64px);overflow:auto;background:#FFFCF6;border-radius:4px;padding:28px 30px 22px;box-shadow:0 30px 80px #1E355740,0 2px 6px #33291F1A;animation:obSheet .8s cubic-bezier(.2,.7,.2,1) both}
+@keyframes obSheet{from{opacity:0;transform:translateY(calc(-50% + 26px)) rotate(-.7deg)}to{opacity:1;transform:translateY(-50%)}}
+.still,.still *{animation:none !important}
+.ob-ink{position:absolute;left:7px;top:7px;width:calc(100% - 14px);height:calc(100% - 14px);pointer-events:none;overflow:visible}
+.ob-ink path{fill:none;stroke:#33291F;stroke-width:1.3;opacity:.7;stroke-dasharray:1;stroke-dashoffset:1;animation:obInk 1.5s .2s cubic-bezier(.6,0,.3,1) forwards}
+.still .ob-ink path{stroke-dashoffset:0}
+@keyframes obInk{to{stroke-dashoffset:0}}
+.ob-step{color:#75644F;margin:0 0 10px}
+.ob-step span{color:#B23374;font-weight:500}
+.ob-sheet h2{font-family:'Bricolage Grotesque',sans-serif;font-weight:650;font-size:30px;line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}
+.ob-p{color:#4a3e31;font-size:14.5px;margin:0 0 16px}
+.ob-fine{font-size:12.5px;color:#75644F;margin:12px 0 0}
+.ob-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px;padding-top:14px;border-top:1px dashed #33291F33}
+.ob-foot .ob-cta{height:36px;padding:0 18px;font-size:14px;background:var(--primary);color:var(--on-primary) !important;box-shadow:none}
+.ob-foot .ob-cta:hover{transform:none;box-shadow:none;filter:brightness(1.06)}
+.ob-lays{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ob-lay,.ob-src,.ob-an{border:1.5px solid #33291F26;border-radius:10px;background:#FFF7EC;text-align:left;transition:border-color .2s,transform .2s,box-shadow .2s,background .2s}
+.ob-lay{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:10px}
+.ob-lay:hover,.ob-src:hover,.ob-an:hover{transform:translateY(-2px);box-shadow:0 8px 20px #33291F1A}
+.ob-lay.on,.ob-src.on,.ob-an.on{border-color:#B23374;box-shadow:0 0 0 3px #E4599B2E;background:#FFFDF8}
+.ob-lay b{font-size:14px;font-weight:600;margin-top:8px}
+.ob-lay small,.ob .two small{font-size:12px;color:#75644F}
+.mini{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:6px;border:1.4px solid #33291F;background:#fff;overflow:hidden}
+.mini i{position:absolute;display:block}
+.mini-strip i:nth-child(1){left:0;top:0;width:100%;height:17%;background:#F2DFC2;border-bottom:1px solid #33291F33}
+.mini-strip i:nth-child(2){left:0;top:17%;width:100%;height:16%;background:#FDF3E0;border-bottom:1px solid #33291F33}
+.mini-strip i:nth-child(3){left:24%;top:20%;width:52%;height:10%;border-radius:9px;background:#fff;border:1px solid #33291F66}
+.mini-vtabs i:nth-child(1){left:0;top:0;width:100%;height:17%;background:#FDF3E0;border-bottom:1px solid #33291F33}
+.mini-vtabs i:nth-child(2){left:0;top:17%;width:25%;height:83%;background:repeating-linear-gradient(#F2DFC2 0 14%,#EBD3B0 14% 15%);border-right:1px solid #33291F33}
+.mini-vtabs i:nth-child(3){left:28%;top:4%;width:50%;height:10%;border-radius:9px;background:#fff;border:1px solid #33291F66}
+.mini-onerow i:nth-child(1){left:0;top:0;width:100%;height:19%;background:#FDF3E0;border-bottom:1px solid #33291F33}
+.mini-onerow i:nth-child(2){left:20%;top:4%;width:42%;height:11%;border-radius:9px;background:#fff;border:1px solid #33291F66}
+.mini-onerow i:nth-child(3){left:66%;top:5%;width:28%;height:9%;background:repeating-linear-gradient(90deg,#F2DFC2 0 22%,transparent 22% 26%)}
+.mini-sidebar i:nth-child(1){left:0;top:0;width:27%;height:100%;background:#F2DFC2;border-right:1px solid #33291F33}
+.mini-sidebar i:nth-child(2){left:3%;top:12%;width:21%;height:10%;border-radius:9px;background:#fff;border:1px solid #33291F66}
+.mini-sidebar i:nth-child(3){left:3%;top:30%;width:21%;height:46%;background:repeating-linear-gradient(#FFF7EC 0 18%,transparent 18% 25%)}
+.ob-lay.on .mini{border-color:#B23374}
+.gw{position:absolute;right:5%;top:12%;width:42%;aspect-ratio:16/10;filter:url(#nib);pointer-events:none;animation:obRise 1.1s .35s both}
+.gw-p{position:absolute;border:1.7px solid #33291F;background:#FFFCF6EB;border-radius:3px;transition:left .85s cubic-bezier(.7,0,.2,1),top .85s cubic-bezier(.7,0,.2,1),width .85s cubic-bezier(.7,0,.2,1),height .85s cubic-bezier(.7,0,.2,1),opacity .5s}
+.gw-p[data-p=tabs],.gw-p[data-p=side]{background:#F7EAD3EE}
+.gw-p[data-p=tool]{background:#FDF3E0EE}
+.gw-page i{position:absolute;left:8%;height:3%;background:#33291F;opacity:.5;border-radius:2px}
+.gw-page i.gw-img{width:58% !important;height:24% !important;background:#E4599B;opacity:.22}
+.gw-addr{border-radius:99px;background:#fff}
+.gw-ti{border-radius:4px;background:#FFF7EC}
+.gw-ti.on{background:#FCE4EF;border-color:#B23374}
+.gw-lights{position:absolute;display:flex;gap:5px;transition:left .85s cubic-bezier(.7,0,.2,1),top .85s cubic-bezier(.7,0,.2,1)}
+.gw-lights b{width:9px;height:9px;border-radius:50%;border:1.4px solid #33291F;background:#FFF7EC}
+.ob-srcs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.ob-src{display:flex;gap:10px;align-items:center;padding:9px 10px}
+.ob-src .tile{width:28px;height:28px;border-radius:8px;color:#fff;font-weight:700;display:grid;place-items:center;flex:none}
+.ob .two{display:flex;flex-direction:column;min-width:0}
+.ob-items{display:flex;flex-direction:column;border-top:1px solid #33291F1A}
+.ob-item{position:relative;display:flex;gap:12px;align-items:flex-start;padding:10px 2px;border-bottom:1px solid #33291F1A;cursor:pointer}
+.ob-item input{position:absolute;opacity:0;width:1px;height:1px}
+.ob-item .box{width:18px;height:18px;border-radius:5px;border:1.6px solid #33291F66;flex:none;margin-top:1px;display:grid;place-items:center;transition:background .15s}
+.ob-item.on .box{background:#B23374;border-color:#B23374}
+.ob-item.on .box::after{content:'✓';color:#fff;font-size:12px;font-weight:700;line-height:1}
+.ob-item input:focus-visible+.box{outline:2px solid #B23374;outline-offset:2px}
+.ob-item.locked{cursor:default}
+.ob-item .two{flex:1}
+.ob-item b{font-weight:500;font-size:14px}
+.ob-item .ob-bar{display:block;height:4px;border-radius:2px;background:#33291F14;margin-top:7px;overflow:hidden}
+.ob-item .ob-bar i{display:block;height:100%;background:#116656;transition:width .1s linear}
+.ob-item .cnt{margin-left:auto;font-size:12.5px;white-space:nowrap;padding-top:1px}
+.ob-ans{display:flex;flex-direction:column;gap:8px}
+.ob-an{display:flex;gap:12px;align-items:flex-start;padding:12px}
+.ob-an b{font-weight:600;font-size:14px}
+.ob-an .dot{width:18px;height:18px;border-radius:50%;border:2px solid #33291F55;flex:none;margin-top:1px;transition:border .15s}
+.ob-an.on .dot{border:6px solid #B23374}
+.ob-an em{font-style:normal;font-size:11px;padding:1px 7px;border-radius:99px;background:#DDF6EE;color:#116656;margin-left:6px;font-weight:500}
+.ob-cap{position:absolute;right:clamp(16px,3%,36px);bottom:16px;max-width:380px;margin:0;padding:8px 12px;background:#FFFCF6E6;border-radius:3px;color:#4a3e31;font-size:11.5px !important;line-height:1.5;pointer-events:none}
+.ob-key{font-size:13.5px;line-height:1.5;color:#4a3e31;max-width:420px;margin:14px 0 0;padding:6px 10px 6px 12px;border-left:2px solid #E4599B88;background:#FFFCF6D9;border-radius:0 3px 3px 0;animation:obRise 1s .48s both}
+.ob-skipwrap{display:inline-flex;flex-direction:column;align-items:flex-start;gap:0}
+.ob-skipwrap small{font-size:11.5px;color:#5b4c3c;padding:1px 4px;max-width:260px;background:#FFFCF6D9;border-radius:2px}
+.ob-foot-l{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;flex:1 1 auto;min-width:0}
+.ob-foot-r{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-left:auto}
+.ob-why{font-size:11.5px;color:#75644F}
+.ob-item{flex-wrap:wrap}
+.ob-macask{display:block;flex:1 0 calc(100% - 30px);margin:2px 0 0 30px;padding:10px 12px;border-radius:9px;background:#F2F0EE;border:1px solid #33291F22;font-size:12.5px;line-height:1.45;color:#33291F;box-shadow:0 6px 18px #33291F1A}
+.ob-macask b{display:block;font-size:11px;letter-spacing:.04em;color:#75644F;font-weight:600;margin-bottom:2px}
+.ob-macask.warn{background:#FFF1DE;border-color:#E8A33D66;box-shadow:none}
+.ob-macask .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;flex:none;min-height:0}
+.ob-mbtn{border:1px solid #33291F33;background:#fff;border-radius:6px;padding:4px 12px;font-size:12.5px}
+.ob-mbtn.primary{background:#2F7FD8;border-color:#2F7FD8;color:#fff !important}
+.ob-mbtn:focus-visible,.ob-change:focus-visible,.ob-handle:focus-visible{outline:2px solid #B23374;outline-offset:2px}
+.ob-ex{margin-top:10px}
+.ob-example{margin-top:8px;padding:12px 14px;border-radius:8px;background:#FFF7EC;border:1px dashed #33291F33;font-size:13px;line-height:1.5}
+.ob-example p{margin:0 0 6px}
+.ob-example .q{font-weight:600}
+.ob-example .src{font-size:11.5px;color:#75644F;margin:0}
+.ob-example .cite{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:4px;background:#FCE4EF;color:#B23374;font-size:10px;font-weight:600;vertical-align:1px}
+.ob-change{border:none;background:none;color:#B23374;font-size:12.5px;text-decoration:underline;text-underline-offset:3px;padding:0;justify-self:end}
+.ob-sum div{grid-template-columns:130px 1fr auto}
+.ob-fore{font-size:12.5px;line-height:1.5;color:#5b4c3c;margin:0;padding:12px 0;border-top:1px solid #33291F1F}
+.ob-cap-in{display:none}
+.ob-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ob-handle{fill:transparent;pointer-events:none}
+.ob-handle.live{pointer-events:all;cursor:grab}
+.ob-handle.live:active{cursor:grabbing}
+.ob-win,.ob-tag{transition:opacity 1.2s ease}
+.gw-l{position:absolute;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#33291F;background:#FFFCF6;padding:0 4px;border-radius:2px;white-space:nowrap;filter:none}
+.gw-move{transition:left .85s cubic-bezier(.7,0,.2,1),top .85s cubic-bezier(.7,0,.2,1)}
+.gw-name{position:absolute;left:0;top:calc(100% + 10px);margin:0;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#33291F;background:#FFFCF6E6;padding:3px 8px;border-radius:3px}
+.gw.previewing .gw-p{border-style:dashed}
+@media (max-width: 720px){
+  .ob-tag{display:none}
+  .ob-cap-in{display:none}
+  .ob-foot{flex-wrap:nowrap}
+  .ob-foot-l{flex:1 1 auto}
+  .ob-foot-r{flex:none}
+  .ob-sum div{grid-template-columns:1fr auto}
+  .ob-sum .mono{grid-column:1/-1}
+  .ob-sheet{left:12px;right:12px;width:auto;top:auto;bottom:12px;transform:none;max-height:calc(100dvh - 24px);overflow:auto;animation:obRise .7s both}
+  .gw,.ob-cap{display:none}
+  .ob-hero{left:20px;right:20px}
+  .ob-sum div{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion: reduce){.ob,.ob *{animation:none !important;transition:none !important}.ob-ink path{stroke-dashoffset:0}}
+
+/* Layouts: Tab strip (default), Vertical tabs, One row, Sidebar only */
+.lay{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:10px;background:var(--raised);margin-bottom:6px}
+.lay button{flex:1 1 auto;border:none;background:none;border-radius:7px;padding:5px 8px;font-size:12px;color:var(--muted);white-space:nowrap}
+.lay button.on{background:var(--pop);color:var(--fg);font-weight:500;box-shadow:0 1px 3px #33291F22}
+.row{flex:1;min-height:0;display:flex}
+.row>.content{flex:1;min-width:0}
+.col{flex:none;display:flex;flex-direction:column;gap:2px;background:var(--raised);border-right:1px solid var(--line);padding:8px 8px 10px;min-height:0;overflow:hidden}
+.col.vt{width:232px}
+.col.sb{width:256px;overflow:visible;position:relative;z-index:5}
+.col .head{display:flex;align-items:center;gap:2px;padding:2px 0 8px}
+.col .head .lights{margin-right:auto}
+.col .addr{flex:none;min-width:0;margin-bottom:6px;background:var(--card)}
+.col .addr .sugg{right:auto;width:560px}
+.newrow,.vtab{display:flex;align-items:center;gap:9px;width:100%;height:32px;padding:0 10px;border:none;background:none;border-radius:8px;font-size:13px;color:var(--muted);text-align:left;min-width:0}
+.newrow:hover,.vtab:hover{background:var(--wash)}
+.vtab span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vtab.on{background:var(--pop);color:var(--fg);box-shadow:0 1px 3px #33291F1F}
+.tlist{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.ident{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;padding:8px 10px;margin-bottom:6px;border:1px solid transparent;border-radius:10px;background:none;text-align:left}
+.ident:hover{background:var(--wash)}
+.ident.open{border-color:var(--primary);box-shadow:0 0 0 3px var(--wash);background:var(--pop)}
+.ident b{font-size:15px;font-weight:600;line-height:1.2}
+.ident small{font-size:12px;color:var(--subtle);display:flex;gap:6px;align-items:center}
+.ident small .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.bar.one{gap:6px;padding:7px 10px;background:var(--raised)}
+.bar.one .lights{margin-right:6px}
+.plate{display:inline-grid;grid-template-columns:auto auto;column-gap:7px;align-items:center;height:36px;padding:0 10px;border:1px solid var(--line2);border-radius:10px;background:var(--card);text-align:left;line-height:1.15}
+.plate .dot{grid-row:1/span 2;width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.plate small{font-size:11px;color:var(--subtle)}
+.plate b{font-size:13px;font-weight:600}
+.plate.open{border-color:var(--primary);box-shadow:0 0 0 3px var(--wash)}
+.otabs{flex:1;min-width:0;display:flex;align-items:center;gap:4px}
+.otabs .addr{flex:1 1 560px;min-width:300px;max-width:680px}
+.otabs .addr .sugg{right:auto;width:max(100%,560px)}
+.addr .site span{white-space:nowrap}
+.content:has(.side) .pcols{grid-template-columns:1fr}
+.otab{display:flex;align-items:center;gap:7px;flex:0 1 130px;min-width:44px;height:32px;padding:0 10px;border:none;border-radius:8px;background:none;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden}
+.otab:hover{background:var(--wash)}
+.otab span:last-child{overflow:hidden;text-overflow:ellipsis}
+@media (max-width: 1100px){
+  .app{flex-direction:column;height:auto;min-height:100vh}
+  .guide{width:auto;max-height:none}
+  .win{min-height:760px;overflow:auto}
+}
+@media (max-width: 720px){
+  .app{padding:16px}
+  .pg{padding:24px}
+  .pg .aside{display:none}
+  .pg .nav{flex-wrap:wrap;gap:6px 14px}
+  .pcols,.mgrid,.kits{grid-template-columns:minmax(0,1fr)}
+  .bar .ib[aria-label="Forward"],.bar .ib[aria-label="Reload"]{display:none}
+  .space{min-width:0;flex:0 1 auto;max-width:48%}
+  .space b{overflow:hidden;text-overflow:ellipsis}
+  .addr{min-width:120px}
+  .addr [data-act="addr-focus"]{overflow:hidden}
+  /* One row on a phone: the address and the tabs take a second line, the other tabs as icons (was wider than the window). */
+  .bar.one{flex-wrap:wrap}
+  .bar.one .lights{display:none}
+  .bar.one .plate{flex:1 1 auto;min-width:0}
+  .bar.one .plate b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .otabs{flex:1 1 100%;order:5;min-width:0}
+  .otabs .addr{flex:1 1 auto;min-width:0}
+  .otabs .addr .sugg{width:auto;right:0}
+  .otab{flex:none;min-width:36px;padding:0 9px}
+  .otab>span:not(.fav){display:none}
+}
+/* Sheets: the scrim's one column is the window's width, so a sheet's max-width holds on a narrow window. */
+.scrim{grid-template-columns:minmax(0,1fr)}
+.scrim>.sheet{justify-self:center}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+/* The space label's two halves (item 8): the space opens the space menu, the Profile opens Profiles. */
+.space{padding:0 4px}
+.space>button{display:flex;align-items:center;gap:8px;height:26px;padding:0 8px;border:none;background:none;border-radius:999px;min-width:0;color:inherit;font-size:13px}
+.space>button:hover,.plate>button:hover,.ident>button:hover{background:var(--wash)}
+.space .sep{margin:0 -6px}
+.space .pfhalf{color:var(--muted)}
+.plate{padding:2px 4px;column-gap:2px;height:auto;min-height:36px}
+.plate .dot{grid-column:1;margin-left:6px}
+.plate>button{border:none;background:none;padding:0 6px;border-radius:6px;text-align:left;min-width:0;line-height:1.15}
+.plate .sphalf{grid-column:2;grid-row:1;align-self:end}
+.plate .pfhalf{grid-column:2;grid-row:2;align-self:start}
+.ident{padding:4px 2px}
+.ident>button{display:flex;align-items:center;gap:7px;border:none;background:none;padding:3px 8px;border-radius:7px;text-align:left;min-width:0;max-width:100%}
+.ident .sphalf b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ident .sphalf .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.ident .idrow{display:flex;align-items:center;gap:7px;padding:0 8px}
+.ident .idrow .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+@media (max-width: 720px){
+  .space>button{padding:0 6px}
+  .space .sphalf{flex:1 1 auto;min-width:56px}
+  .space .sphalf b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .space .pfhalf{flex:0 1 auto;min-width:0;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;line-height:26px}
+  .rset{width:auto;left:8px !important;right:8px !important}
+  .rbar{flex-wrap:wrap;row-gap:6px;padding:8px 12px}
+  .addr .pill{font-size:0;gap:0;padding:0 7px;flex:none}   /* the chip keeps its icon only; the label would push past the window */
+  /* Phone: the tab column folds to icons; Sidebar only keeps its address and label, narrower. */
+  .col.vt{width:52px;padding:8px 6px}
+  .col.vt .vtab,.col.vt .newrow{justify-content:center;padding:0}
+  .col.vt .vtab>span:not(.fav),.col.vt .newrow span{display:none}
+  .col.sb{width:132px}
+  /* Phone: no page scrolls sideways. Long words break, rows of tabs and buttons wrap, fixed grid columns stack. */
+  .view{overflow-wrap:break-word}
+  .pfoot,.pl .hd,.pl .tabs{flex-wrap:wrap}
+  .pl .grid{grid-template-columns:1fr}
+  .col.sb .addr .sugg{width:calc(100vw - 56px)}
+  .proj{padding:24px 16px 48px}
+  .sh .main{grid-template-columns:1fr}
+  .facts{grid-template-columns:minmax(0,40%) minmax(0,1fr) auto}
+  .dlbtns{flex-wrap:wrap}
+  .acts .btn{white-space:normal;height:auto;min-height:34px;padding-top:6px;padding-bottom:6px}
+  .acts .btn.small{min-height:28px;padding-top:4px;padding-bottom:4px}
+  .rprodhead{grid-template-columns:1fr}
+}
+</style>
+<!-- The more/ files: one per area. Add yours here and in the script list at the bottom. -->
+<link rel="stylesheet" href="more/spaces.css">
+<link rel="stylesheet" href="more/pages.css">
+<link rel="stylesheet" href="more/palette.css">
+<link rel="stylesheet" href="more/settings.css">
+<link rel="stylesheet" href="more/setup.css">
+<link rel="stylesheet" href="more/library.css">
+<link rel="stylesheet" href="more/parts.css">
+<link rel="stylesheet" href="more/pageactions.css">
+<link rel="stylesheet" href="more/runs.css">
+<link rel="stylesheet" href="more/walk.css">
+<link rel="stylesheet" href="more/places.css">
+<link rel="stylesheet" href="more/switching.css">
+<link rel="stylesheet" href="more/newtab.css">
+<link rel="stylesheet" href="more/looks.css">
+<link rel="stylesheet" href="more/moments.css">
+<link rel="stylesheet" href="more/moments-more.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="wash" x="-12%" y="-25%" width="124%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.014" numOctaves="3" seed="3" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="20" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="1.1" result="soft"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.007" numOctaves="4" seed="11" result="bloom"/>
+      <feColorMatrix in="bloom" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.62" result="bloomA"/>
+      <feComposite in="soft" in2="bloomA" operator="in"/>
+    </filter>
+    <filter id="washSea" x="-12%" y="-25%" width="124%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="3" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="16" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="1.1" result="soft"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.0025 0.022" numOctaves="4" seed="17" result="bloom"/>
+      <feColorMatrix in="bloom" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.38" result="bloomA"/>
+      <feComposite in="soft" in2="bloomA" operator="in"/>
+    </filter>
+    <!-- wet-in-wet: pigment spreads into damp paper, soft blooms, hard-ish backrun rims -->
+    <filter id="wet" x="-20%" y="-60%" width="140%" height="220%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves="3" seed="5" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="64" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="7" result="soft"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.005 0.01" numOctaves="4" seed="21" result="bloom"/>
+      <feColorMatrix in="bloom" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.1 1.85" result="bloomA"/>
+      <feComposite in="soft" in2="bloomA" operator="in"/>
+    </filter>
+    <filter id="washS" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="8" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation=".5" result="soft"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="13" result="bloom"/>
+      <feColorMatrix in="bloom" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 1.4" result="bloomA"/>
+      <feComposite in="soft" in2="bloomA" operator="in"/>
+    </filter>
+    <!-- opaque paper under a glaze: same wobble, no bloom holes, so nearer planes hide farther ones -->
+    <filter id="bodyF" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="8" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation=".5"/>
+    </filter>
+    <filter id="nib" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="2" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation=".35"/>
+    </filter>
+  </defs>
+</svg>
+<div class="app">
+  <aside class="guide" id="guide"></aside>
+  <div class="win" id="win"><div id="frame" style="display:contents"></div><div id="ob" class="ob" hidden></div></div>
+</div>
+<script src="harbour-art.js"></script>
+<script src="onboarding.js"></script>
+<script>
+'use strict';
+/* ------------------------------------------------------------------ *
+ * One state object. Every click changes it, then render() redraws.     *
+ * ------------------------------------------------------------------ */
+const KITS = {
+  browse:  { name: 'Browse',  line: 'A plain browser.', keeps: ['Nothing is kept', 'History and bookmarks as usual'], asks: false },
+  research:{ name: 'Research',line: 'Keeps what you find and answers from it.', keeps: ['Knowledge: pages, notes, decisions and its Instructions', 'Files: a folder on this Mac', 'Chat and Summarise in the address bar'], asks: true },
+  build:   { name: 'Build',   line: 'Research, plus code.', keeps: ['Everything in Research', 'Code Environments', 'Development Sessions'], asks: true },
+  banking: { name: 'Banking', line: 'Kept apart and locked.', keeps: ['Its own Profile', 'Only the sites you list', 'Locks when you are away', 'Chat is off'], asks: false },
+  client:  { name: 'Client work', line: 'For one client: notes, files and tasks.', keeps: ['Knowledge, starting with a “Brief” note', 'Files', 'Tasks: 3 to start', 'Locks when you are away'], asks: true, profile: 'work' },
+};
+const LEVELS = ['site', 'space', 'profile'];
+const LEVEL_NAME = { site: 'This site', space: 'This space', profile: 'Everywhere' };
+const MODE_NAME = { follow: null, offer: 'Offer it', always: 'Always', never: 'Never' };
+
+const TABS = [
+  { id: 'article', title: 'Fresnel lens — how lighthouses reach…', host: 'lighthouse-heritage.example', path: '/fresnel-lens', fav: 'L', favBg: '#8A6A3B', layout: 'Article' },
+  { id: 'forum',   title: 'How the Fresnel lens… | Forum', host: 'forum.example', path: '/item?id=4108', fav: 'F', favBg: '#B23374', layout: 'Discussion' },
+  { id: 'shop',    title: 'Fresnel lens desk lamp — Shop', host: 'shop.example', path: '/fresnel-desk-lamp', fav: 'S', favBg: '#3B4A3F', layout: 'Product' },
+  { id: 'plan',    title: 'Application 24/0815 — Planning', host: 'planning.example', path: '/app/24-0815', fav: 'P', favBg: '#0B3D63', layout: null },
+  { id: 'project', title: 'Lighthouse lenses', host: null, path: null, fav: '●', favBg: '#E4599B', layout: null },
+  // The other spaces' tabs. `page` names the drawing when it is not the tab id; `ph` is the address placeholder.
+  { id: 'g-fresnel', page: 'article', title: 'Fresnel lens — how lighthouses reach the horizon', host: 'lighthouse-heritage.example', path: '/fresnel-lens', fav: 'L', favBg: '#8A6A3B', layout: 'Article' },
+  { id: 'g-cordouan', page: 'wiki', title: 'Cordouan lighthouse — Lumen', host: 'lumen-encyclopedia.example', path: '/p/Cordouan_Lighthouse', fav: 'W', favBg: '#6B6F5E' },
+  { id: 'g-optics', page: 'pdf', title: 'Optics of lighthouse lenses (PDF)', host: 'optics-archive.example', path: '/lenses.pdf', fav: 'O', favBg: '#7A4E2D' },
+  { id: 'g-inbox', page: 'inbox', title: 'Inbox', host: 'mail.example', path: '/inbox', fav: 'M', favBg: '#2F6B4F' },
+  { id: 'd-cutaway', page: 'drawing', title: 'Cutaway of a first-order lens', host: 'drawings.example', path: '/first-order-cutaway', fav: 'D', favBg: '#5B5F97' },
+  { id: 'd-prisms', page: 'drawing', title: 'Prism angles — worksheet', host: 'drawings.example', path: '/prism-angles', fav: 'D', favBg: '#5B5F97' },
+  { id: 't-memoir', page: 'memoir', title: 'Fresnel’s 1822 memoir (scan)', host: 'memoirs-archive.example', path: '/ark:/12148/memoire-1822', fav: 'G', favBg: '#6E2C2C' },
+  { id: 'thesis-project', page: 'project-page', title: 'Thesis', host: null, path: null, fav: '●', favBg: '#E4599B' },
+  { id: 's-optics', page: 'pdf', title: 'Optics of lighthouse lenses (PDF)', host: 'optics-archive.example', path: '/lenses.pdf', fav: 'O', favBg: '#7A4E2D' },
+  { id: 'b-accounts', page: 'bank', title: 'Accounts — Northwind Bank', host: 'online.northwindbank.example', path: '/accounts', fav: 'N', favBg: '#123C69' },
+  { id: 'w-start', page: 'newtab', title: 'New tab', host: null, path: null, fav: '+', favBg: '#9A8B78' },
+  { id: 'h-kickoff', page: 'brief', title: 'Kickoff notes — Harbor Co.', host: null, path: null, fav: 'H', favBg: '#1F6F78' },
+  { id: 'harbor-project', page: 'project-page', title: 'Harbor Co.', host: null, path: null, fav: '●', favBg: '#E4599B' },
+  { id: 'm-signin', page: 'signin', title: 'Sign in — Northwind Mail', host: 'mail.northwind.example', path: '/signin', fav: 'N', favBg: '#3D5A80' },
+];
+const READERS = ['article', 'forum', 'shop', 'plan'];   // pages that have a Reading view
+const pageOf = t => t.page || t.id;
+
+const LIB = [
+  { t: 'Optics of lighthouse lenses (PDF)', kind: 'File', chip: 'Files', group: 'here', space: 'Lighthouse lenses', from: 'optics-archive.example', when: '2 days ago' },
+  { t: 'Cordouan lighthouse — Lumen', kind: 'Page', chip: 'Pages', group: 'here', space: 'Lighthouse lenses', from: 'lumen-encyclopedia.example', when: '3 days ago' },
+  { t: 'Compare ring counts across the lens orders', kind: 'Note', chip: 'Notes & decisions', group: 'here', space: 'Lighthouse lenses', from: 'Your note', when: '4 days ago' },
+  { t: 'The talk ends at Cordouan', kind: 'Decision', chip: 'Notes & decisions', group: 'here', space: 'Lighthouse lenses', from: 'Your decision', when: '5 days ago' },
+  { t: 'Fresnel’s 1822 memoir (scan)', kind: 'File', chip: 'Files', group: 'other', space: 'Thesis › Sources', from: 'memoirs-archive.example', when: '3 weeks ago' },
+  { t: 'Lens orders 1–6, compared', kind: 'Run result', chip: 'Made', group: 'other', space: 'Thesis', from: 'A Run you kept', when: '2 weeks ago' },
+  { t: 'Why stepped lenses weigh less', kind: 'Chat', chip: 'Chats', group: 'other', space: 'Thesis', from: 'You asked', when: '2 weeks ago' },
+  { t: 'Lens supplier quote', kind: 'File', chip: 'Files', group: 'other', space: 'Harbor Co.', from: 'A download you attached', when: '1 month ago', profile: 'work' },
+  { t: 'Brief', kind: 'Note', chip: 'Notes & decisions', group: 'other', space: 'Harbor Co.', from: 'Started by the Client work kit', when: '1 month ago', profile: 'work' },
+  { t: 'Lighthouse Directory — lens list', kind: 'Bookmark', chip: 'Pages', group: 'none', space: '—', from: 'Folder: Travel', when: '2 months ago' },
+  { t: 'Fresnel lens kit for kids', kind: 'Bookmark', chip: 'Pages', group: 'none', space: '—', from: 'Collection: Gifts', when: '5 months ago' },
+];
+const MADE = { t: 'Lens orders', kind: 'Tracker', chip: 'Made', group: 'here', space: 'Lighthouse lenses', from: 'You made it', when: 'just now' };
+
+const ROWS = [
+  { order: '1st', focal: '920 mm', size: 'Room-sized', note: 'Biggest; the talk ends at Cordouan', src: 'optics-archive.example' },
+  { order: '2nd', focal: '700 mm', size: 'Room-sized', note: '—', src: 'optics-archive.example' },
+  { order: '3rd', focal: '500 mm', size: 'Taller than a person', note: 'Ask the museum for a photo', src: 'lighthouse-heritage.example' },
+  { order: '3½', focal: '375 mm', size: 'Person-high', note: '—', src: 'lighthouse-heritage.example' },
+  { order: '4th', focal: '250 mm', size: 'Waist-high', note: '—', src: 'optics-archive.example' },
+  { order: '5th–6th', focal: '188 / 150 mm', size: 'Desk-sized', note: 'Harbour lights', src: 'lighthouse-heritage.example' },
+];
+const COLS = [
+  { k: 'order', name: 'Order', lock: true },
+  { k: 'focal', name: 'Focal length' },
+  { k: 'size', name: 'Size' },
+  { k: 'note', name: 'Your note' },
+  { k: 'src', name: 'Source', lock: true },
+  { k: 'checked', name: 'Checked', lock: true },
+];
+
+function savedLayout() { try { const v = localStorage.getItem('dunton-place-layout'); return LAYOUTS.some(l => l[0] === v) ? v : 'strip'; } catch (e) { return 'strip'; } }
+function fresh() {
+  return {
+    layout: S0layout,
+    answers: S0answers,
+    imported: null,
+    tab: 'article',
+    kit: 'research',
+    reading: { profile: 'offer', space: 'follow', site: {} },  // site: host -> mode
+    look: { size: 18, paper: 'paper', width: 'narrow' },
+    helpersOff: {},             // host -> { glance: true }
+    seen: { readOffer: false, glance: false },
+    reader: {},                 // tabId -> true when Reading view is open
+    readOfferOpen: false,       // the one-time Reading view note
+    rset: false, rsetLevel: 'site',
+    menu: null,                 // 'space' | 'setup' | 'site' | 'add'
+    sheet: null,                // 'kits' | 'savekit'
+    kitPick: 'research',
+    addr: { focus: false, text: '' },
+    side: null,                 // { kind:'ask', q } | { kind:'sum' } | { kind:'lib' }
+    lib: { q: 'lens', chip: 'All', wide: false, sel: null },
+    glance: null,               // { explain:boolean }
+    ctx: null,                  // { x, y }
+    arrange: { plan: 'none' },  // none | offer | working | done
+    arrangeStep: 0,
+    keptArrangement: false,
+    thread: { article: false, open: { 1: true } },
+    shopHidden: true,
+    proj: { panel: null, rules: ['Always cite the source page.', 'UK spelling.', 'Written for a general audience.'], proposed: true, skillOffer: true },
+    make: null,                 // { cols:{}, refresh:'press', added:false }
+    madeAdded: false,
+    toast: null,
+    done: {},
+    // Profiles and spaces (11-04). S.kit is always the current space's kit and S.answers the current
+    // Profile's Answers; switchSpace() saves them into the space and Profile it leaves.
+    profile: 'personal', space: 'lenses',
+    profiles: {
+      personal: { name: 'Personal', group: null, answers: S0answers, last: 'lenses' },
+      work:     { name: 'Work', group: 'Clients', answers: 'off', last: 'harbor' },
+    },
+    spaces: {
+      general:  { name: 'General', profile: 'personal', project: null, parent: null, kit: 'browse', tabs: ['g-fresnel', 'g-cordouan', 'g-optics', 'g-inbox'], tab: 'g-fresnel' },
+      lenses:   { name: 'Lighthouse lenses', profile: 'personal', project: 'lenses', parent: null, kit: 'research', tabs: ['article', 'forum', 'shop', 'plan', 'project'], tab: 'article' },
+      drawings: { name: 'Lens drawings', profile: 'personal', project: 'lenses', parent: null, kit: 'research', tabs: ['d-cutaway', 'd-prisms'], tab: 'd-cutaway' },
+      thesis:   { name: 'Thesis', profile: 'personal', project: 'thesis', parent: null, kit: 'research', tabs: ['t-memoir', 'thesis-project'], tab: 't-memoir' },
+      sources:  { name: 'Sources', profile: 'personal', project: 'thesis', parent: 'thesis', kit: 'research', tabs: ['s-optics'], tab: 's-optics',
+                  follow: { knowledge: true, files: true, lock: true, security: false } },
+      bank:     { name: 'Bank', profile: 'personal', project: null, parent: null, kit: 'browse', tabs: ['b-accounts'], tab: 'b-accounts' },
+      'w-general': { name: 'General', profile: 'work', project: null, parent: null, kit: 'browse', tabs: ['w-start'], tab: 'w-start' },
+      harbor:   { name: 'Harbor Co.', profile: 'work', project: 'harbor', parent: null, kit: 'client', tabs: ['h-kickoff', 'harbor-project'], tab: 'h-kickoff' },
+    },
+    // What each Project keeps. Kept pages add to `pages`; `tab` is its Project page.
+    projects: {
+      lenses: { name: 'Lighthouse lenses', pages: 14, notes: 6, decisions: 3, tab: 'project' },
+      thesis: { name: 'Thesis', pages: 5, notes: 2, decisions: 1, tab: 'thesis-project' },
+      harbor: { name: 'Harbor Co.', pages: 0, notes: 1, decisions: 0, tab: 'harbor-project' },
+    },
+    kept: [],                   // pages, notes and decisions kept in this session (Library shows them)
+    agentRuns: false,           // Settings › Agent Runs; off at start (C15)
+  };
+}
+let S0layout = 'strip', S0answers = 'mac';
+let S = fresh();
+let toastTimer = null, arrangeTimer = null, holdTimer = null, offerTimer = null;
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tabOf = id => TABS.find(t => t.id === id);
+const cur = () => tabOf(S.tab);
+/* Answers in this space: the kit keeps things, the Profile has Answers on, the space does not say “No answers here”. */
+const answersInSpace = () => KITS[S.kit].asks && S.answers !== 'off' && !((S.spaces[S.space] || {}).sec || {}).noAnswers;
+/* One row of Settings › Answers (ask, sum, arrange, services); more/settings.js keeps them per Profile. */
+const ansOn = k => typeof prefsOf !== 'function' || prefsOf().ans[k] !== false;
+const asks = () => answersInSpace() && ansOn('ask');
+/* Library can be turned off for a Profile (Settings › General); then no menu, ⌘K row or link opens it. */
+const libOn = () => typeof prefsOf !== 'function' || prefsOf().lib !== false;
+
+/* Reading view: the most specific level that does not "follow" wins. */
+function readingFor(host) {
+  const site = S.reading.site[host] || 'follow';
+  if (site !== 'follow') return { mode: site, level: 'site' };
+  if (S.reading.space !== 'follow') return { mode: S.reading.space, level: 'space' };
+  return { mode: S.reading.profile, level: 'profile' };
+}
+function levelValue(level, host) {
+  if (level === 'site') return S.reading.site[host] || 'follow';
+  return S.reading[level];
+}
+
+function toast(text, action) {
+  S.toast = { text, action };
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { S.toast = null; render(); }, 5200);
+}
+function mark(step) { S.done[step] = true; }
+function closeFloating() { S.menu = null; S.ctx = null; S.rset = false; S.addr = { focus: false, text: '' }; }
+
+/* ---------------- Spaces and Profiles ---------------- */
+const curSpace = () => S.spaces[S.space];
+const curProject = () => S.projects[curSpace().project] || null;
+const spaceTabs = () => curSpace().tabs.map(tabOf);
+const spaceName = id => { const sp = S.spaces[id]; return sp.parent ? `${S.spaces[sp.parent].name} › ${sp.name}` : sp.name; };
+const spaceLabel = () => `${spaceName(S.space)} · ${S.profiles[S.profile].name}`;
+const profileAnswers = pid => pid === S.profile ? S.answers : S.profiles[pid].answers;
+const spacesOf = pid => Object.keys(S.spaces).filter(id => S.spaces[id].profile === pid);
+const spaceOfTab = tabId => Object.keys(S.spaces).find(id => S.spaces[id].tabs.includes(tabId)) || 'lenses';
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+function keptLine(pr) { return `${plural(pr.pages, 'page')}, ${plural(pr.notes, 'note')}, ${plural(pr.decisions, 'decision')}`; }
+/* Move to another space, maybe in another Profile. Saves the kit, the tab and the Answers of the one it leaves. */
+function switchSpace(id, tabId) {
+  const from = curSpace(); from.kit = S.kit; from.tab = S.tab; S.profiles[S.profile].answers = S.answers;
+  const to = S.spaces[id]; const fromPf = S.profile;
+  S.recent = [S.space, ...(S.recent || []).filter(x => x !== S.space && x !== id)].slice(0, 6);
+  S.space = id; S.profile = to.profile; S.kit = to.kit; S.answers = S.profiles[to.profile].answers;
+  if (fromPf !== to.profile) swapProfilePrefs(fromPf, to.profile);
+  S.profiles[to.profile].last = id; S.side = null; S.proj.panel = null;
+  HOOKS.space.forEach(fn => fn(id));
+  enterTab(tabId || (to.tabs.includes(to.tab) ? to.tab : to.tabs[0]));
+}
+/* What each Profile keeps for itself (item 6): Agent Runs and its rows, the overnight review, Reading view
+ * everywhere and its look, Glance. S holds the current Profile's values; moving Profile stores them and loads the other's. */
+const PF_KEYS = ['agentRuns', 'runRows', 'overnight', 'glanceAll', 'runsOpen'];
+function swapProfilePrefs(fromPf, toPf) {
+  S.pfPrefs = S.pfPrefs || {};
+  S.pfPrefs[fromPf] = { ...Object.fromEntries(PF_KEYS.map(k => [k, S[k]])), readProfile: S.reading.profile, look: { ...S.look } };
+  const to = S.pfPrefs[toPf] || { agentRuns: false, runRows: undefined, overnight: false, glanceAll: undefined, runsOpen: false, readProfile: 'offer', look: { size: 18, paper: 'paper', width: 'narrow' } };
+  PF_KEYS.forEach(k => { S[k] = to[k]; }); S.reading.profile = to.readProfile; S.look = { ...to.look };
+}
+/* The current Project's page, as a tab of this space (added when the space has none). */
+function openProjectPage(pid) {
+  // With an id (Library › Projects, item 1): go to a space of this Profile that holds that Project; when none does,
+  // its page opens as a tab of the space you are in.
+  if (typeof pid === 'string' && S.projects[pid]) {
+    const home = Object.keys(S.spaces).find(id => S.spaces[id].project === pid && S.spaces[id].profile === S.profile);
+    if (home && home !== S.space) switchSpace(home);
+    if (!home) { const pr = S.projects[pid]; const sp = curSpace(); if (!sp.tabs.includes(pr.tab)) sp.tabs.push(pr.tab); closeFloating(); enterTab(pr.tab); return true; }
+  }
+  const pr = curProject(); if (!pr) return false;
+  const sp = curSpace(); if (!sp.tabs.includes(pr.tab)) sp.tabs.push(pr.tab);
+  closeFloating(); enterTab(pr.tab); return true;
+}
+/* Place a floating menu under the element with this id, inside the window. */
+function menuAt(id, dx = 0, w = 310) {
+  const win = $('#win').getBoundingClientRect();
+  const el = document.getElementById(id); if (!el) return 'left:120px;top:96px';
+  const r = el.getBoundingClientRect(); const right = (r.left + r.right) / 2 - win.left > win.width / 2;
+  const left = right ? r.right - win.left - w : r.left - win.left + dx;
+  return `left:${Math.max(8, Math.min(left, win.width - w - 8))}px;top:${r.bottom - win.top + 8}px;right:auto`;
+}
+
+/* ---------------- Hooks: how the more/*.js files add surfaces ----------------
+ * A more/ file is a classic script loaded after this one (list it at the bottom of this file, CSS in <head>).
+ * It reads S and the helpers above, and adds behaviour by adding keys, never by replacing core functions:
+ *   ACT['my-act'] = el => {...}   a click on any element with data-act="my-act"; render() follows
+ *   TOASTS['my-act'] = 'text'     a placeholder click;   STEPS.push({ id, g: 'Group', t, s, go })  a guide step
+ * It adds drawing with hook(name, fn). Each render() calls every fn; return '' (or nothing) to pass:
+ *   view(tab) → the page area, by pageOf(tab)    side() → a side panel     menu() → a floating menu (menuAt)
+ *   sheet() → a sheet for S.sheet (Esc closes)    overlay() → over the window frame (a lock, a palette)
+ *   siteMenu(tab) → rows for the lock menu
+ *   project() → sections at the foot of the Project page   toolbar(layout) → buttons right of the address
+ *   browserMenu() → rows under Layout in the Browser menu   space(id) → after switchSpace() moved to a space
+ *   key(e) → return true when it handled the key (runs before the core keys)   after() → after drawing
+ *   siteTop(tab) → rows at the top of the lock menu    suggTop(q, tab) → rows the box shows for a dunton:// address
+ *   readerBar(tab) → buttons in the Reading view bar    linkMenu(ctx) → rows in a link's right-click menu
+ *   glanceHead(which) → buttons in the Glance header
+ *   settings(sec) → groups at the foot of a Settings section
+ *   column(layout) → rows above the tabs (under New Tab) in the Vertical tabs and Sidebar only column
+ *   spaceMenu() → rows in the space-label menu, above its Spaces section (Tab strip and One row read places here)
+ *   before() → before anything is drawn (more/newtab.js keeps each tab's draft)
+ *   addrBox(tab, variant) → the focused address: the one box (more/newtab.js); it floats over the one-line address
+ *   tabTag(tab) → a tag after a tab's title (“Draft”)    selbar(tab) → buttons in the selected-text bar
+ *   edge(phase, dir, arg) → a swipe past the end of the line: 'pull' (arg = finger travel; return true to take it,
+ *     the lane stays still), 'off', 'release' (arg = the end-of-line card opens)   ntOpen(mode) → ⌘T opened New Tab (n1, n2, n4) */
+const HOOKS = { view: [], side: [], menu: [], sheet: [], overlay: [], siteMenu: [], project: [], toolbar: [], browserMenu: [], space: [], key: [], after: [], siteTop: [], readerBar: [], linkMenu: [], glanceHead: [], settings: [], column: [], spaceMenu: [], suggTop: [], before: [], addrBox: [], tabTag: [], selbar: [], edge: [], ntOpen: [] };
+function hook(name, fn) { HOOKS[name].push(fn); }
+const drawHooks = (name, ...args) => HOOKS[name].map(fn => fn(...args) || '').join('');
+const firstHook = (name, ...args) => { for (const fn of HOOKS[name]) { const out = fn(...args); if (out) return out; } return ''; };
+
+/* ---------------- Icons ---------------- */
+const IC = {
+  back: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"></path></svg>',
+  fwd: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"></path></svg>',
+  reload: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 3v2.5h-2.5"></path></svg>',
+  lock: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"></rect><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"></path></svg>',
+  book: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2 3.5c2-1 4-1 6 .5 2-1.5 4-1.5 6-.5v9c-2-1-4-1-6 .5-2-1.5-4-1.5-6-.5z"></path><path d="M8 4v9"></path></svg>',
+  search: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"></circle><path d="m10.5 10.5 3 3"></path></svg>',
+  ask: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"></path></svg>',
+  sum: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 4h10M3 8h7M3 12h5"></path></svg>',
+  knowledge: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 2.5h7l3 3v8H3z"></path><path d="M10 2.5v3h3M5.5 8.5h5M5.5 11h3.5"></path></svg>',
+  file: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2 4.5h4l1.5 1.5H14v7H2z"></path></svg>',
+  plus: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8 3v10M3 8h10"></path></svg>',
+  shield: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 2 3 4v4c0 3 2.2 5 5 6 2.8-1 5-3 5-6V4z"></path></svg>',
+  kit: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"></rect><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"></rect><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"></rect><rect x="9" y="9" width="4.5" height="4.5" rx="1"></rect></svg>',
+  skill: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 4h2M3 8h2M3 12h2M7 4h6M7 8h6M7 12h6"></path></svg>',
+  conn: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 9.5 9.5 6.5M7 4.5l1-1a2.5 2.5 0 0 1 3.5 3.5l-1 1M9 11.5l-1 1A2.5 2.5 0 0 1 4.5 9l1-1"></path></svg>',
+  run: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M5 3.5v9l7-4.5z"></path></svg>',
+  code: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5.5 5-3 3 3 3M10.5 5l3 3-3 3"></path></svg>',
+  library: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 2.5v11M6 2.5v11M9 3l3.5 10"></path></svg>',
+  home: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2.5 7.5 8 3l5.5 4.5V13h-11z"></path></svg>',
+  close: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m4 4 8 8M12 4l-8 8"></path></svg>',
+  expand: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"></path></svg>',
+  table: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="3" width="11" height="10" rx="1.5"></rect><path d="M2.5 6.5h11M6.5 6.5V13"></path></svg>',
+  chev: '›',
+};
+
+/* ---------------- Guide ---------------- */
+const STEPS = [
+  { id: 'onboard', g: 'Start', t: 'Onboarding', s: 'A day in the harbour: your window, bringing things over, then Chat.', go: () => { prep('article'); window.Onboarding.open(); } },
+  { id: 'offer',   g: 'Reading and helpers', t: 'Read a long article', s: 'Stay on the first tab. Reading view offers itself once, beside the address.', go: () => { prep('article'); S.seen.readOffer = false; scheduleOffer(); } },
+  { id: 'rset',    g: 'Reading and helpers', t: 'Choose how Reading view behaves', s: 'In Reading view, press Aa: the look, then this site’s choice. Other sites and spaces live in Settings › Sites.', go: () => { prep('article'); S.seen.readOffer = true; S.reader.article = true; S.rset = true; } },
+  { id: 'glance',  g: 'Reading and helpers', t: 'Hold a link', s: 'Press and hold “See the 1822 memoir” for half a second (a force click on a trackpad does the same). Or right-click it.', go: () => { prep('article'); S.seen.readOffer = true; } },
+  { id: 'site',    g: 'Reading and helpers', t: 'Turn a helper off for one site', s: 'Click the lock at the start of the address.', go: () => { prep('article'); S.seen.readOffer = true; S.menu = 'site'; } },
+  { id: 'thread',  g: 'Reading and helpers', t: 'A forum discussion, read your way', s: 'The forum tab, then the book button.', go: () => { prep('forum'); S.seen.readOffer = true; S.reader.forum = true; } },
+  { id: 'product', g: 'Reading and helpers', t: 'A product page, read your way', s: 'The shop tab, then the book button.', go: () => { prep('shop'); S.seen.readOffer = true; S.reader.shop = true; } },
+  { id: 'arrange', g: 'Reading and helpers', t: 'A page no layout fits', s: 'The planning tab, then the book button: “Arrange this page”.', go: () => { prep('plan'); S.seen.readOffer = true; S.reader.plan = true; S.arrange.plan = 'offer'; } },
+  { id: 'setup',   g: 'This space', t: 'What this space keeps', s: 'Click “Lighthouse lenses” at the top, then “Set up this space…”.', go: () => { prep('article'); S.seen.readOffer = true; S.menu = 'setup'; } },
+  { id: 'kits',    g: 'This space', t: 'Change the kit', s: 'In the space panel, press Kit. A kit sets what is kept and how safe it is.', go: () => { prep('article'); S.seen.readOffer = true; S.sheet = 'kits'; S.kitPick = S.kit; } },
+  { id: 'project', g: 'Projects', t: 'The Project page and its parts', s: 'The last tab. Open Skills, Connections or Runs.', go: () => { prep('project'); } },
+  { id: 'make',    g: 'Projects', t: 'Make a tracker from a Run', s: 'Runs › the recorded Run › “Make a tracker”.', go: () => { prep('project'); S.proj.panel = 'runs'; } },
+  { id: 'library', g: 'Library', t: 'Library', s: 'Press ⌘K (Ctrl K) and pick Library, or pick it from the space menu.', go: () => { prep('article'); S.seen.readOffer = true; S.side = { kind: 'lib' }; } },
+];
+/* Start a guide step from a clean state, in the space that holds this tab. */
+function prep(tab) {
+  const done = S.done, seen = S.seen; S0layout = S.layout; S0answers = profileAnswers('personal');
+  S = fresh(); S.done = done; S.seen = { ...seen };
+  const sid = spaceOfTab(tab); const sp = S.spaces[sid];
+  S.space = sid; S.profile = sp.profile; S.kit = sp.kit; S.answers = S.profiles[sp.profile].answers; S.tab = tab;
+}
+let activeStep = 'onboard';
+/* Steps grouped by their `g`, groups in the order they first appear; numbers run through the list. */
+function guideGroups() {
+  const order = []; const by = {};
+  STEPS.forEach(st => { const g = st.g || 'More'; if (!by[g]) { by[g] = []; order.push(g); } by[g].push(st); });
+  let n = 0; return order.map(g => [g, by[g].map(st => ({ ...st, n: ++n }))]);
+}
+function renderGuide() {
+  $('#guide').innerHTML = `
+    <h1>Dunton, as a place</h1>
+    <div class="lay" role="radiogroup" aria-label="Layout">${LAYOUTS.map(([id, name]) => `<button role="radio" aria-checked="${S.layout === id}" class="${S.layout === id ? 'on' : ''}" data-act="layout" data-l="${id}">${name}</button>`).join('')}</div>
+    <p class="lead">One clickable prototype of the decisions from 3–4 Nov. Everything inside the window works. Pick a starting point, or just click around.</p>
+    ${guideGroups().map(([g, steps]) => `<h2 class="ggrp">${esc(g)}</h2>` + steps.map(st => `<button class="try${activeStep === st.id ? ' on' : ''}${S.done[st.id] ? ' done' : ''}" data-step="${st.id}"><span class="n">${S.done[st.id] ? '✓' : st.n}</span><span><b>${esc(st.t)}</b><small>${esc(st.s)}</small></span></button>`).join('')).join('')}
+    <div class="foot">Sample space “Lighthouse lenses”, Research kit, Personal Profile. Nothing leaves this page. <button data-act="reset">Start over</button></div>`;
+}
+
+/* ---------------- Chrome: one renderer per layout ----------------
+ * Every layout shares the same parts: the address (with the lock and the book),
+ * the space control, the tabs and the Browser menu. Only where they sit changes.
+ * No layout has a resting Library icon (11-04): Library opens from the space menu or ⌘K. */
+const LAYOUTS = [['strip', 'Tab strip'], ['vtabs', 'Vertical tabs'], ['onerow', 'One row'], ['sidebar', 'Sidebar only']];
+const lights = () => '<div class="lights"><i></i><i></i><i></i></div>';
+const navBtns = () => `<button class="ib" aria-label="Back">${IC.back}</button><button class="ib" aria-label="Forward">${IC.fwd}</button>`;
+const reloadBtn = () => `<button class="ib" aria-label="Reload">${IC.reload}</button>`;
+const menuBtn = () => `<button class="ib" id="menubtn" data-act="browser-menu" aria-label="Browser menu" style="font-weight:700;letter-spacing:1px">···</button>`;
+const spaceOpen = () => ['space', 'setup', 'add', 'subsetup', 'allspaces'].includes(S.menu);
+const favHTML = x => `<span class="fav" style="background:${x.favBg}">${x.fav}</span>`;
+
+function addrHTML(variant) {
+  const t = cur();
+  const r = t.host ? readingFor(t.host) : null;
+  const inReader = !!S.reader[t.id];
+  let right = '';
+  const pinned = typeof pinShown === 'function' && pinShown();   // the pin replaces the chip, never both (item 16)
+  if (t.host && !inReader && !pinned) {
+    const showLabelled = !S.seen.rvKnown;   // B+C (11-04): the chip keeps its words until used once or set to “Not on this site”
+    if (r.mode !== 'never' && READERS.includes(pageOf(t))) {
+      right = showLabelled
+        ? `<button class="pill" data-act="reader-open" id="bookpill">${IC.book} Reading view</button>`
+        : `<button class="pill icon" data-act="reader-open" title="Reading view" aria-label="Reading view" id="bookpill">${IC.book}</button>`;
+    }
+  } else if (t.host && inReader && !pinned) {
+    right = `<button class="pill on" data-act="reader-close" title="Back to the page" aria-label="Leave Reading view" id="bookpill">${IC.book}</button>`;
+  }
+  const rest = variant === 'sidebar'
+    ? `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.host || '')}</span>`
+    : `<span>${esc(t.host || '')}</span><span class="host" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.path || '')}</span>`;
+  // The focused address is the one box (more/newtab.js). It floats over this one-line address, so nothing moves.
+  const box = S.addr.focus ? firstHook('addrBox', t, variant) : '';
+  if (box) return `<div class="addr focus grow" id="addr">${box}</div>`;
+  const inner = t.host
+    ? `<button class="site" data-act="addr-focus" style="background:none;padding:0;flex:1;min-width:0;justify-content:flex-start;color:var(--fg);font-size:13px">${rest}</button>`
+    : `<button class="site" data-act="addr-focus" style="background:none;padding:0;flex:1;min-width:0;justify-content:flex-start;color:var(--muted);font-size:13px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.ph || addrPlaceholder())}</span></button>`;
+  return `<div class="addr" id="addr">
+      ${t.host ? `<button class="site" data-act="site-menu" id="sitebtn" aria-label="Site settings for ${esc(t.host)}">${IC.lock}</button>` : `<span class="site" style="background:none">${IC.search}</span>`}
+      ${inner}${right}</div>`;
+}
+/* Two placeholders only (item 7): Chat is named only where it works (this space, or this page). */
+const addrPlaceholder = () => asks() || (!!cur().host && typeof answersHere === 'function' && answersHere(cur())) ? 'Chat, search or type an address' : 'Search or type an address';
+const tabTag = x => firstHook('tabTag', x);
+/* The space label, `<space> · <Profile>`. The dot shows only in a Project space (it remembers).
+ * While S.renaming, the space half is a text field in place (Rename this space…). */
+const spaceDot = () => curProject() ? '<span class="dot"></span>' : '';
+const renameField = () => `<input id="renameIn" class="rename" value="${esc(curSpace().name)}" aria-label="Space name" autocomplete="off">`;
+/* The label has two halves (item 8): the space opens the space menu, the Profile opens Profiles. Space first, the dot before it. */
+const spaceHalf = (inner = `${spaceDot()}<b>${esc(spaceName(S.space))}</b>`) => `<button class="sphalf" data-act="space-menu" id="spacebtn" aria-haspopup="menu" aria-expanded="${spaceOpen()}" aria-label="${esc(spaceName(S.space))}: space menu">${inner}</button>`;
+const pfHalf = (inner = esc(S.profiles[S.profile].name)) => `<button class="pfhalf" data-act="profile-menu" id="pfbtn" aria-haspopup="menu" aria-expanded="${S.menu === 'profiles'}" aria-label="Profile ${esc(S.profiles[S.profile].name)}: Profiles">${inner}</button>`;
+function spacePill() {
+  if (S.renaming) return `<span class="space open">${spaceDot()}${renameField()}<span class="sep">·</span><span>${esc(S.profiles[S.profile].name)}</span></span>`;
+  return `<span class="space${spaceOpen() || S.menu === 'profiles' ? ' open' : ''}">${spaceHalf()}<span class="sep">·</span>${pfHalf()}</span>`;
+}
+function vtabs() {
+  return `<button class="newrow" data-act="new-tab">${IC.plus}<span>New Tab</span></button>
+    ${drawHooks('column', S.layout)}<div class="tlist" role="tablist">${spaceTabs().map(x => `<button role="tab" aria-selected="${x.id === S.tab}" class="vtab${x.id === S.tab ? ' on' : ''}" data-tab="${x.id}">${favHTML(x)}<span>${esc(x.title)}</span>${tabTag(x)}</button>`).join('')}</div>`;
+}
+function renderChrome() {
+  const L = S.layout;
+  if (L === 'strip') return `
+    <div class="strip">${lights()}
+      ${spaceTabs().map(x => `<button class="tab${x.id === S.tab ? ' on' : ''}" data-tab="${x.id}">${favHTML(x)}<span>${esc(x.title)}</span>${tabTag(x)}</button>`).join('')}
+      <button class="ib" data-act="new-tab" aria-label="New Tab" style="align-self:center">${IC.plus}</button>
+    </div>
+    <div class="bar">${navBtns()}${spacePill()}${addrHTML('bar')}${drawHooks('toolbar', L)}${reloadBtn()}${menuBtn()}</div>`;
+  if (L === 'vtabs') return `<div class="bar">${lights()}${navBtns()}${reloadBtn()}${spacePill()}${addrHTML('bar')}${drawHooks('toolbar', L)}${menuBtn()}</div>`;
+  if (L === 'onerow') return `
+    <div class="bar one">${lights()}${navBtns()}
+      ${S.renaming ? `<span class="plate open">${spaceDot()}${renameField()}<small>${esc(S.profiles[S.profile].name)}</small></span>` : `<span class="plate${spaceOpen() || S.menu === 'profiles' ? ' open' : ''}">${spaceDot()}${spaceHalf(`<b>${esc(spaceName(S.space))}</b>`)}${pfHalf(`<small>${esc(S.profiles[S.profile].name)}</small>`)}</span>`}
+      <div class="otabs">${spaceTabs().map(x => x.id === S.tab ? addrHTML('one') : `<button class="otab" data-tab="${x.id}" title="${esc(x.title)}">${favHTML(x)}<span>${esc(x.title)}</span>${tabTag(x)}</button>`).join('')}</div>
+      ${drawHooks('toolbar', L)}<button class="ib" data-act="new-tab" aria-label="New Tab">${IC.plus}</button>${menuBtn()}
+    </div>`;
+  return ''; // Sidebar only: everything lives in the column (renderColumn)
+}
+function renderColumn() {
+  if (S.layout === 'vtabs') return `<nav class="col vt" aria-label="Tabs">${vtabs()}</nav>`;
+  if (S.layout === 'sidebar') return `<nav class="col sb" aria-label="Sidebar">
+    <div class="head">${lights()}${navBtns()}${reloadBtn()}${menuBtn()}</div>
+    ${addrHTML('sidebar')}${drawHooks('toolbar', 'sidebar')}
+    ${S.renaming ? `<span class="ident open"><span class="idrow">${spaceDot()}${renameField()}</span><small>${esc(S.profiles[S.profile].name)}</small></span>` : `<span class="ident${spaceOpen() || S.menu === 'profiles' ? ' open' : ''}">${spaceHalf(`${spaceDot()}<b>${esc(spaceName(S.space))}</b>`)}${pfHalf(`<small>${esc(S.profiles[S.profile].name)}</small>`)}</span>`}
+    ${vtabs()}</nav>`;
+  return '';
+}
+function renderBrowserMenu(pos) {
+  return `<div class="menu" style="${pos}" id="browsermenu">
+    <button class="mi" data-act="new-tab">${IC.plus}<span>New Tab</span><span class="k">⌘T</span></button>
+    ${libOn() ? `<button class="mi" data-act="lib-open">${IC.library}<span>Library</span></button>` : ''}
+    <button class="mi" data-act="pal-open">${IC.search}<span>Commands</span><span class="k">⌘K</span></button>
+    <button class="mi" data-act="open-history">${IC.reload}<span>History</span><span class="k">⌘Y</span></button>
+    <button class="mi" data-act="open-downloads">${IC.file}<span>Downloads</span><span class="k">⌥⌘L</span></button>
+    <button class="mi" data-act="open-bookmarks">${IC.book}<span>Bookmarks</span></button>
+    <div class="hr"></div><h3>Layout</h3>
+    ${LAYOUTS.map(([id, name]) => `<button class="mi" role="menuitemradio" aria-checked="${S.layout === id}" data-act="layout" data-l="${id}"><span style="width:15px;text-align:center;color:var(--primary)">${S.layout === id ? '✓' : ''}</span><span>${name}</span></button>`).join('')}
+    ${drawHooks('browserMenu')}
+    <div class="hr"></div><button class="mi" data-act="open-settings"><span style="width:15px"></span><span>Settings</span><span class="k">⌘,</span></button>
+  </div>`;
+}
+
+/* ---------------- Pages as the sites serve them ---------------- */
+function pageArticle() {
+  return `<div class="pg" id="pg">
+    <div class="nav"><b>Lighthouse Heritage</b><span>Stories</span><span>Visit</span><span>Shop</span><span>Donate</span><span>Sign in</span></div>
+    <div class="kick">Lighthouse Heritage · Long read</div>
+    <h1>How the Fresnel lens let a lighthouse reach the horizon</h1>
+    <div class="ad">Advertisement</div>
+    <p>In 1822 Augustin Fresnel showed that a lens cut into rings could bend light as well as a solid glass one, at a fraction of the weight. <a class="lk" data-glance="memoir">See the 1822 memoir.</a></p>
+    <p>Within a generation the rings had spread along every coast. A light that once reached a few miles now reached the horizon, and keepers began to talk about their lens by its <a class="lk" data-glance="orders">order</a>, from the room-sized first order down to the harbour lights.</p>
+    <div class="ad">Advertisement · Subscribe for £1 a week</div>
+    <p>The first big lens went to Cordouan, at the mouth of the Gironde. It is still there, and it still turns. Visitors who climb the 301 steps can stand beside it.</p>
+    <p>What made the design work was not only the glass. The brass frame held each ring at the angle Fresnel had worked out, and the clockwork turned the whole lens so that each light had its own signature.</p>
+    <p>By the 1850s, the lens-makers of Paris were shipping lenses to every continent. Many of them are still in service, a century and a half later.</p>
+    <div class="aside"><b>Most read</b><i></i><span>The keepers of Bell Rock</span><i></i><span>Newsletter: sign up</span></div>
+  </div>`;
+}
+function pageForum() {
+  const cs = [
+    ['harbourlight', '5 hours ago', 'I restored a third-order lens. The brass frame weighs more than the glass, which surprised everyone.'],
+    ['kestrel', '4 hours ago', 'Did you have to re-seat the prisms? We lost two to frost cracks.'],
+    ['harbourlight', '4 hours ago', 'Yes, all of the upper ones. Old putty fails first.'],
+    ['mara_r', '5 hours ago', 'The bit about Cordouan is right, but the first trial lens was earlier, in 1822.'],
+    ['n_ferris', '3 hours ago', 'Anyone know a museum near London with a working first-order lens?'],
+  ];
+  return `<div class="fm"><div class="top">Forum &nbsp; latest · top · ask</div><div class="body">
+    <div class="t">▲ <a>How the Fresnel lens let a lighthouse reach the horizon</a> <span class="sub">(lighthouse-heritage.example)</span></div>
+    <div class="sub">mara_r · 6 hours ago · 186 comments</div>
+    ${cs.map((c, i) => `<div class="c" style="margin-left:${[0, 24, 48, 0, 0][i]}px"><div class="h">▲ ${c[0]} ${c[1]}</div><div class="x">${esc(c[2])}</div></div>`).join('')}
+    <div class="sub">… 181 more comments</div>
+  </div></div>`;
+}
+function pageShop() {
+  return `<div class="sh"><div class="hd"><b>Shop</b><input value="fresnel lamp"><span>Account</span><span>Basket</span></div>
+    <div class="promo">Free delivery on your first order · Join the member club today · Ends in 02:14:09</div>
+    <div class="main"><div class="img">Photo 1 of 6</div>
+      <div><div class="spons"><b>Sponsored</b>Brass nautical lamp, 3 colours — £39.99</div>
+        <h2 style="font-size:22px;font-weight:400;margin:0 0 6px">Fresnel lens desk lamp, brass</h2>
+        <div style="color:#3B6E8F">★★★★☆ 212 ratings</div><div style="font-size:26px;margin:8px 0">£84.00</div>
+        <div>In stock · arrives Friday 6 Nov · sold by Harbour Lighting</div>
+        <div class="spons" style="margin-top:12px"><b>Often bought with it</b>Edison bulb 4-pack · Lamp shade · Brass polish</div>
+        <ul style="padding-left:18px;line-height:1.7"><li>Lens: 120 mm glass Fresnel</li><li>Bulb: E27, LED up to 8 W</li><li>Height 38 cm · Weight 2.1 kg</li><li>Finish: brushed brass</li></ul>
+      </div>
+      <div><div class="spons"><b>Sponsored</b>Vintage ship lantern — £27.50</div><div class="spons"><b>Sponsored</b>Smart bulb, warm white — £12.99</div><div class="spons"><b>Newsletter</b>10% off when you sign up</div></div>
+    </div></div>`;
+}
+function pagePlan() {
+  return `<div class="pl"><div class="hd"><b>Planning portal</b><span>Search</span><span>Map</span><span>Weekly lists</span><span>Help</span></div>
+    <div class="tabs"><span class="on">Details</span><span>Documents</span><span>Comments</span><span>Constraints</span><span>Map</span><span>Related</span></div>
+    <div class="grid"><div class="box">MENU<br>Applications<br>Appeals<br>Enforcement<br>Planning policy<br>Building control</div>
+      <div class="box"><table>
+        <tr><td>Reference</td><td>24/0815</td></tr><tr><td>Alternative reference</td><td>PP-0098821</td></tr>
+        <tr><td>Application received</td><td>Fri 02 Oct 2026</td></tr><tr><td>Application validated</td><td>Fri 09 Oct 2026</td></tr>
+        <tr><td>Address</td><td>Keeper’s Cottage, Point Rd</td></tr><tr><td>Proposal</td><td>Single-storey rear extension</td></tr>
+        <tr><td>Status</td><td>Awaiting decision</td></tr><tr><td>Appeal status</td><td>Unknown</td></tr>
+        <tr><td>Determination deadline</td><td>Fri 18 Dec 2026</td></tr><tr><td>Comments close</td><td>Fri 20 Nov 2026</td></tr>
+      </table><p style="margin:10px 0 0">Documents (3): see the Documents tab. Heritage officer consulted 23 Oct 2026.</p></div>
+      <div class="box"><div class="map"></div><p>Related applications (2)</p><p>Nearby: 4 within 100 m</p></div>
+    </div></div>`;
+}
+
+/* ---------------- Reading view ---------------- */
+function lookStyle() { return `--rs:${S.look.size}px;--rw:${S.look.width === 'wide' ? '880px' : '680px'}`; }
+/* K3: Reading view · Article ▾ · Aa · Back to the page (Esc). The site choices live in Aa. */
+function readerBar(t, extra = '') {
+  return `<div class="rbar"><b>Reading view</b><button class="layout" id="rvlay" data-act="toast-layout">${esc((S.rvLay || {})[t.id] || t.layout || 'Arranged')} ▾</button>
+    ${extra}${drawHooks('readerBar', t)}<span class="grow"></span>
+    <button class="btn small" id="aabtn" data-act="rset" aria-label="Reading view settings" aria-haspopup="dialog" aria-expanded="${!!S.rset}" style="font-family:'IBM Plex Serif',serif">Aa</button>
+    <button class="btn small ghost" data-act="reader-close">Back to the page (Esc)</button></div>`;
+}
+function readArticle(t) {
+  return `<div class="rv ${S.look.paper}" style="${lookStyle()}">${readerBar(t)}<div class="rbody">
+    <h1>How the Fresnel lens let a lighthouse reach the horizon</h1><div class="by">Lighthouse Heritage · 12 min read</div>
+    <p>In 1822 Augustin Fresnel showed that a lens cut into rings could bend light as well as a solid glass one, at a fraction of the weight. <a class="lk" data-glance="memoir">See the 1822 memoir.</a></p>
+    <p>Within a generation the rings had spread along every coast. A light that once reached a few miles now reached the horizon, and keepers began to talk about their lens by its <a class="lk" data-glance="orders">order</a>, from the room-sized first order down to the harbour lights.</p>
+    <p>The first big lens went to Cordouan, at the mouth of the Gironde. It is still there, and it still turns. Visitors who climb the 301 steps can stand beside it.</p>
+    <p>What made the design work was not only the glass. The brass frame held each ring at the angle Fresnel had worked out, and the clockwork turned the whole lens so that each light had its own signature.</p>
+    <p>By the 1850s, the lens-makers of Paris were shipping lenses to every continent. Many of them are still in service, a century and a half later.</p>
+  </div></div>`;
+}
+function readThread(t) {
+  const full = S.thread.article;
+  const open1 = S.thread.open[1];
+  return `<div class="rv ${S.look.paper}" style="${lookStyle()}">${readerBar(t)}<div class="rbody" style="font-family:'IBM Plex Sans',sans-serif;font-size:calc(var(--rs) - 3px)">
+    <h1 style="font-family:'IBM Plex Serif',serif">How the Fresnel lens let a lighthouse reach the horizon</h1>
+    <div class="by">lighthouse-heritage.example · posted by mara_r 6 hours ago · 186 comments</div>
+    <div class="rsec">The article it links to <span class="grow"></span></div>
+    <div class="linked" style="font-family:'IBM Plex Serif',serif">
+      <p>In 1822 Augustin Fresnel showed that a lens cut into rings could bend light as well as a solid glass one, at a fraction of the weight.</p>
+      ${full ? `<p>Within a generation the rings had spread along every coast. A light that once reached a few miles now reached the horizon.</p><p>The first big lens went to Cordouan, at the mouth of the Gironde. It is still there, and it still turns.</p>` : ''}
+      <button class="toggle" data-act="thread-full">${full ? 'Show less ↑' : 'Read the whole article here ↓'}</button>
+    </div>
+    <div class="rsec">186 comments in 14 discussions <span style="flex:1"></span><button class="toggle" data-act="thread-collapse">Collapse all replies</button></div>
+    <div class="ccard"><div class="h"><b>harbourlight</b> 5 h ago <button class="onpage" data-act="onpage">on page</button></div><p>I restored a third-order lens. The brass frame weighs more than the glass, which surprised everyone.</p>
+      <button class="toggle" data-act="thread-toggle" data-n="1">${open1 ? '▾ 23 replies' : '▸ 23 replies hidden'}</button>
+      ${open1 ? `<div class="reply"><div class="ccard"><div class="h"><b>kestrel</b> 4 h ago <button class="onpage" data-act="onpage">on page</button></div><p>Did you have to re-seat the prisms? We lost two to frost cracks.</p></div>
+      <div class="ccard"><div class="h"><b>harbourlight</b> 4 h ago <button class="onpage" data-act="onpage">on page</button></div><p>Yes, all of the upper ones. Old putty fails first.</p></div></div>` : ''}
+    </div>
+    <div class="ccard"><div class="h"><b>mara_r</b> 5 h ago <button class="onpage" data-act="onpage">on page</button></div><p>The bit about Cordouan is right, but the first trial lens was earlier, in 1822.</p><button class="toggle" data-act="toast-replies">▸ 9 replies hidden</button></div>
+    <div class="ccard"><div class="h"><b>n_ferris</b> 3 h ago <button class="onpage" data-act="onpage">on page</button></div><p>Anyone know a museum near London with a working first-order lens?</p><button class="toggle" data-act="toast-replies">▸ 4 replies hidden</button></div>
+  </div></div>`;
+}
+function readProduct(t) {
+  const facts = [['Lens', '120 mm glass Fresnel'], ['Bulb', 'E27, LED up to 8 W'], ['Height', '38 cm'], ['Weight', '2.1 kg'], ['Finish', 'Brushed brass']];
+  const bars = [['5★', 62], ['4★', 21], ['3★', 8], ['2★', 4], ['1★', 5]];
+  return `<div class="rv ${S.look.paper}" style="${lookStyle()}">${readerBar(t)}<div class="rbody" style="font-family:'IBM Plex Sans',sans-serif;font-size:calc(var(--rs) - 3px)">
+    <div class="rprodhead" style="display:grid;gap:20px;align-items:start">
+      <div style="height:200px;border-radius:12px;background:var(--line);display:grid;place-items:center;font-size:12px;opacity:.7">Photo 1 of 6</div>
+      <div><h1 style="font-family:'IBM Plex Serif',serif">Fresnel lens desk lamp, brass</h1>
+      <div style="font-size:26px;font-weight:600;margin:4px 0">£84.00</div>
+      <div class="by" style="margin-bottom:0">In stock · arrives Friday 6 Nov · sold by Harbour Lighting</div></div>
+    </div>
+    <div class="rsec">Key facts</div>
+    <div class="facts">${facts.map(f => `<span>${f[0]}</span><span class="v">${f[1]}</span><button class="onpage" data-act="onpage">on page</button>`).join('')}</div>
+    <div class="rsec">What buyers say · 4.3 of 5 from 212 ratings</div>
+    <div class="bars">${bars.map(b => `<span>${b[0]}</span><i style="width:${b[1]}%"></i><span>${b[1]}%</span>`).join('')}</div>
+    <div class="ccard"><p>“The rings throw a lovely soft pattern on the ceiling.”</p><div class="h">★★★★★ · verified buyer · Oct <button class="onpage" data-act="onpage">on page</button></div></div>
+    <div class="ccard"><p>“Base wobbles on a soft desk.”</p><div class="h">★★★ · verified buyer · Sep <button class="onpage" data-act="onpage">on page</button></div></div>
+    ${S.shopHidden
+      ? `<div class="hidden-line">Hidden: 3 sponsored items, 2 “also bought” rows, a newsletter pop-up · <button class="link" data-act="shop-show">Show them</button></div>`
+      : `<div class="hidden-line">Shown as the shop placed them · <button class="link" data-act="shop-show">Hide them again</button>
+         <div class="sponsor">Sponsored · Brass nautical lamp, 3 colours — £39.99</div><div class="sponsor">Sponsored · Vintage ship lantern — £27.50</div><div class="sponsor">Sponsored · Smart bulb, warm white — £12.99</div><div class="sponsor">Often bought with it · Edison bulb 4-pack · Lamp shade · Brass polish</div><div class="sponsor">Newsletter · 10% off when you sign up</div></div>`}
+  </div></div>`;
+}
+function readPlan(t) {
+  const a = S.arrange.plan;
+  if (a === 'offer' || a === 'working') {
+    const steps = ['Finding the title', 'Finding the key facts', 'Finding the documents and dates', 'Laying it out'];
+    return `<div style="position:relative;min-height:100%">${pagePlan()}<div style="position:absolute;inset:0;background:#33291F33"></div>
+      <div style="position:absolute;inset:0;overflow:auto"><div class="offer">
+      ${a === 'offer' ? `
+        <h2>None of the reading layouts fit this page</h2>
+        <p>Dunton can arrange it for reading. It finds the title, the key facts, the documents and the dates, and shows the page’s own words in a clean layout. Nothing is rewritten, and each item links to where it is on the page.</p>
+        ${S.answers === 'off' ? `<div class="note">Arranging a page needs Chat, and it is off for this Profile. Turn it on in Settings › Chat.</div><div class="acts"><button class="btn" data-act="reader-close">Back to the page</button></div>` : `<div class="who"><span>Done by</span><b>The model on this Mac</b><span>What it reads</span><b>The text you can see on this page</b><span>What is kept</span><b>Nothing, unless you choose to use it again</b></div>
+        <div class="acts"><button class="btn primary" data-act="arrange-go">Arrange this page</button><button class="btn" data-act="reader-close">Back to the page</button></div>`}
+        <p class="small">Choose a different model in Settings › Chat. In Banking only the model on this Mac is used.</p>`
+      : `
+        <h2>Arranging this page…</h2>
+        <p>The model on this Mac is reading the text you can see. Nothing leaves this Mac.</p>
+        <div class="work">${steps.map((s, i) => `<div class="${i < S.arrangeStep ? 'done' : i === S.arrangeStep ? 'now' : 'wait'}">${s}</div>`).join('')}</div>
+        <div class="acts"><button class="btn" data-act="arrange-stop">Stop</button></div>`}
+      </div></div></div>`;
+  }
+  const facts = [['Status', 'Awaiting decision'], ['Decision due', '18 Dec 2026'], ['Address', 'Keeper’s Cottage, Point Rd'], ['Proposal', 'Single-storey rear extension'], ['Comments close', '20 Nov 2026']];
+  const docs = ['Site plan (PDF, 1.2 MB)', 'Design and access statement (PDF)', 'Heritage statement (PDF)'];
+  const hist = [['Application received', '2 Oct 2026'], ['Neighbours told', '9 Oct 2026'], ['Heritage officer asked for a statement', '23 Oct 2026']];
+  const tag = S.keptArrangement ? 'Arranged by Dunton · saved on this Mac' : 'Arranged by Dunton · the words are the page’s own';
+  return `<div class="rv ${S.look.paper}" style="${lookStyle()}">${readerBar(t)}<div class="rbody" style="font-family:'IBM Plex Sans',sans-serif;font-size:calc(var(--rs) - 3px)">
+    <div class="by" style="margin-bottom:6px">${tag}</div>
+    <h1 style="font-family:'IBM Plex Serif',serif">Planning application 24/0815: Keeper’s Cottage extension</h1>
+    <div class="rsec">Key facts</div>
+    <div class="facts">${facts.map(f => `<span>${f[0]}</span><span class="v">${f[1]}</span><button class="onpage" data-act="onpage">on page</button>`).join('')}</div>
+    <div class="rsec">Documents · 3</div>
+    <div class="facts" style="grid-template-columns:1fr auto">${docs.map(d => `<span>${d}</span><button class="onpage" data-act="onpage">on page</button>`).join('')}</div>
+    <div class="rsec">What happened so far</div>
+    <div class="facts">${hist.map(h => `<span>${h[1]}</span><span>${h[0]}</span><button class="onpage" data-act="onpage">on page</button>`).join('')}</div>
+    <div class="hidden-line">Left out: menus, the map and 2 “related” boxes · <button class="link" data-act="reader-close">Show them</button></div>
+    ${S.keptArrangement ? '' : `<div class="keep"><p>Use this arrangement on planning.example next time? It is saved on this Mac, and the page is not sent again.</p><button class="btn primary" data-act="arrange-keep">Use it next time</button><button class="btn" data-act="arrange-once">Just this once</button></div>`}
+  </div></div>`;
+}
+
+/* Aa (K3): the Look first, then this site's choice. Spaces and everywhere live in Settings › Sites (K6). */
+function renderReadSettings(pos) {
+  const t = cur(); const host = t.host;
+  const val = S.reading.site[host] || 'follow';
+  const above = readingAbove('space', host);
+  const opts = [['follow', 'Offer it', `as everywhere: ${MODE_NAME[above.mode].toLowerCase()}`], ['always', 'Always on this site', 'opens this way'], ['never', 'Not for this site', 'no book button']];
+  return `<div class="rset" style="${pos}" id="rset" role="dialog" aria-label="Reading view settings">
+    <h3>Reading view</h3>
+    <div class="lbl">Look · for every page</div>
+    <div class="lookrow">
+      <div class="seg"><button data-act="look-size" data-d="-1" aria-label="Smaller text">A−</button><button data-act="look-size" data-d="1" aria-label="Larger text">A+</button></div>
+      <div class="seg">${['paper', 'white', 'dark'].map(p => `<button class="${S.look.paper === p ? 'on' : ''}" data-act="look-paper" data-p="${p}" aria-pressed="${S.look.paper === p}">${p[0].toUpperCase() + p.slice(1)}</button>`).join('')}</div>
+      <div class="seg">${['narrow', 'wide'].map(p => `<button class="${S.look.width === p ? 'on' : ''}" data-act="look-width" data-p="${p}" aria-pressed="${S.look.width === p}">${p[0].toUpperCase() + p.slice(1)}</button>`).join('')}</div>
+    </div>
+    <div class="lbl" style="margin-top:14px">This site · ${esc(host)}</div>
+    <div class="radios" role="radiogroup" aria-label="Reading view on ${esc(host)}">${opts.map(([m, n, h]) => `<button role="radio" aria-checked="${m === val}" class="radio${m === val ? ' on' : ''}" data-act="rset-site" data-m="${m}"><i></i><span>${n}</span><small>${h}</small></button>`).join('')}</div>
+    <p class="meta" style="margin-top:10px"><button class="link" data-act="open-settings-sites">Other sites and spaces…</button></p>
+  </div>`;
+}
+function readingAbove(level, host) {
+  if (level === 'space' && S.reading.space !== 'follow') return { mode: S.reading.space };
+  return { mode: S.reading.profile };
+}
+
+/* ---------------- Make ---------------- */
+/* The tracker made from a Run (drawn by the Project page in more/parts.js while S.make is set). */
+function renderMake() {
+  const m = S.make;
+  const cols = COLS.filter(c => c.lock || m.cols[c.k]);
+  const gridCols = cols.map(c => c.k === 'note' ? 'minmax(0,1.6fr)' : c.k === 'src' ? 'minmax(0,1.3fr)' : 'minmax(0,1fr)').join(' ');
+  const cell = (r, c) => c.k === 'checked' ? '<div class="srcc">3 Nov</div>' : c.k === 'src' ? `<div class="srcc">${esc(r.src)}</div>` : `<div>${esc(r[c.k])}</div>`;
+  return `<div class="make">
+    <div class="crumbs"><button data-act="make-close">Lighthouse lenses</button><span>›</span><span>${m.added ? 'Lens orders' : 'Make'}</span></div>
+    <h1 style="font-family:'Bricolage Grotesque',sans-serif;font-size:28px;font-weight:650">${m.added ? 'Lens orders' : 'Make a tracker'}</h1>
+    <p class="lead" style="color:var(--muted);margin-bottom:18px">From the Run “Compare lens orders 1–6”, yesterday. Every value keeps the page it came from.</p>
+    <div class="mgrid">
+      <div>
+        <div class="lab" style="margin-top:0">Columns</div>
+        <div class="colpick">${COLS.map(c => `<button class="cp${c.lock || m.cols[c.k] ? ' on' : ''}${c.lock ? ' lock' : ''}" data-act="${c.lock ? 'noop' : 'make-col'}" data-k="${c.k}" ${c.lock ? 'aria-disabled="true"' : ''}><i>${c.lock || m.cols[c.k] ? '✓' : ''}</i>${c.name}</button>`).join('')}</div>
+        <p class="small">Order, Source and Checked are always kept.</p>
+        <div class="lab">Keeping it up to date</div>
+        <div class="radios">
+          <button class="radio${m.refresh === 'press' ? ' on' : ''}" data-act="make-refresh" data-v="press"><i></i>Only when I press Refresh</button>
+          <button class="radio${m.refresh === 'weekly' ? ' on' : ''}" data-act="make-refresh" data-v="weekly"><i></i>Every Monday morning${runsAllowed('sched') ? '' : '<small>Needs Agent Runs, in Settings</small>'}</button>
+        </div>
+        <p class="small">Refresh starts a Run with the Skill “Compare lens orders”. It asks you first, like any Run.</p>
+      </div>
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><b>Lens orders</b><span class="meta">${m.added ? `In this Project · ${m.refresh === 'weekly' ? 'refreshes Mondays' : 'refreshes when you press Refresh'}` : 'Preview · your 6 rows'}</span><span style="flex:1"></span><button class="btn small" data-act="toast-refresh">Refresh</button></div>
+        <div class="tgrid" style="grid-template-columns:${gridCols}">
+          ${cols.map(c => `<div class="th">${c.name}</div>`).join('')}
+          ${ROWS.map(r => cols.map(c => cell(r, c)).join('')).join('')}
+        </div>
+        ${m.added ? '' : `<div class="before"><b>Before you add it</b><ul><li>It shows 6 rows, stored in this Project’s folder on this Mac.</li><li>It can’t read pages or sites by itself.</li><li>Refresh starts a Run, which asks you first.</li></ul>
+          <div class="acts" style="margin-top:0"><button class="btn primary" data-act="make-add">Add to this Project</button><button class="btn" data-act="make-close">Cancel</button></div></div>`}
+      </div>
+    </div></div>`;
+}
+
+/* ---------------- Side panels ---------------- */
+function renderSide() {
+  const sd = S.side; if (!sd) return '';
+  const fromHook = firstHook('side'); if (fromHook) return fromHook;
+  if (sd.kind === 'sum') {
+    return `<aside class="side"><header>${IC.sum}<b>Summary of what this space kept</b><span class="grow"></span><button class="ib" data-act="side-close" aria-label="Close">${IC.close}</button></header>
+      <div class="scroll">
+        <div class="ans">
+          <p>· Fresnel’s rings bend light like a solid lens at a fraction of the weight <button class="cite">1</button></p>
+          <p>· Lenses are sorted into six orders, from room-sized to harbour lights <button class="cite">2</button></p>
+          <p>· Cordouan got the first big lens and still uses it <button class="cite">3</button></p>
+          <p>· Your decision: the talk ends at Cordouan <button class="cite">4</button></p>
+        </div>
+        <div class="srcs">
+          <div class="src"><span class="cite">1</span>How the Fresnel lens let a lighthouse reach the horizon · kept page</div>
+          <div class="src"><span class="cite">2</span>Optics of lighthouse lenses (PDF) · kept file</div>
+          <div class="src"><span class="cite">3</span>Cordouan lighthouse — Lumen · kept page</div>
+          <div class="src"><span class="cite">4</span>Decision · The talk ends at Cordouan</div>
+        </div>
+        <p class="small">Answered only from what this space kept. Done by the model on this Mac.</p>
+      </div></aside>`;
+  }
+  return '';   // Library: more/library.js (a side hook)
+}
+
+/* ---------------- Menus ---------------- */
+function renderMenus() {
+  const out = [];
+  const at = menuAt;
+  if (S.menu === 'browser') out.push(renderBrowserMenu(at('menubtn')));
+  if (S.rset && S.reader[S.tab]) out.push(renderReadSettings(at('aabtn', 0, 400)));
+  // The space-label menu lives in more/spaces.js (a menu hook).
+  // The setup panel, its Add search and the kit sheets live in more/setup.js (menu and sheet hooks).
+  if (S.menu === 'site') {
+    const t = cur(); const off = S.helpersOff[t.host] || {};
+    const r = readingFor(t.host);
+    const rs = r.mode === 'never' ? (r.level === 'site' ? 'Not for this site · you chose this' : `Off ${r.level === 'space' ? 'in this space' : 'everywhere'}`) : r.mode === 'always' ? 'Always opens this way' : 'Offered on long pages';
+    out.push(`<div class="menu" style="${at('sitebtn', -4)}" id="sitemenu" role="menu" aria-label="${esc(t.host)}">
+      <h3 style="text-transform:none;letter-spacing:0;font-size:13px;color:var(--fg);font-weight:600">${esc(t.host)}</h3>
+      ${drawHooks('siteTop', t)}<p class="meta" style="padding:0 10px 6px">${IC.lock} Connection is secure</p>
+      <div class="hr"></div><h3>Helpers on this site</h3>
+      ${pageOf(t) === 'bank' ? `<div class="srow">${IC.book}<span class="two"><span>Reading view: not offered on sensitive sites</span></span></div>` : `<div class="srow">${IC.book}<span class="two"><span>Reading view</span><small>${rs}</small></span><button class="sw${r.mode !== 'never' ? ' on' : ''}" data-act="site-reading" role="switch" aria-checked="${r.mode !== 'never'}" aria-label="Reading view on this site"></button></div>`}
+      <div class="srow">${IC.expand}<span class="two"><span>Hold a link to open it on top</span><small>${S.glanceAll === false ? 'Links open as normal tabs · off everywhere' : off.glance ? 'Links open as normal tabs' : S.seen.glance ? 'Used twice this week' : 'Called a Glance'}</small></span><button class="sw${off.glance ? '' : ' on'}" data-act="site-glance" role="switch" aria-checked="${!off.glance}" aria-label="Glance on this site"></button></div>
+      ${drawHooks('siteMenu', t)}
+      <div class="hr"></div><p class="meta" style="padding:4px 10px 8px">All sites: <button class="link" data-act="open-settings-sites">Settings › Sites</button></p></div>`);
+  }
+  if (S.ctx && !S.ctx.kind) out.push(`<div class="ctx" style="left:${S.ctx.x}px;top:${S.ctx.y}px">
+    <button class="mi" data-act="ctx-tab">Open link in new tab</button>
+    <button class="mi" data-act="ctx-glance">Open in a Glance</button>${drawHooks('linkMenu', S.ctx)}
+    <div class="hr"></div><button class="mi" data-act="ctx-copy">Copy link</button></div>`);
+  out.push(drawHooks('menu'));
+  return out.join('');
+}
+function renderSheet() { return S.sheet ? firstHook('sheet') : ''; }
+
+/* ---------------- Glance ---------------- */
+const GLANCES = {
+  memoir: { url: 'memoirs-archive.example › Mémoire sur la diffraction', h: 'Mémoire sur la diffraction de la lumière', p: ['Augustin Fresnel · 1822 · scan of the printed memoir.', 'Page 1 of 138. The memoir sets out how a lens built from rings, each with its own curve, can focus light like a solid lens.'] },
+  orders: { url: 'lumen-encyclopedia.example › Fresnel lens › Lighthouse lens sizes', h: 'Lighthouse lens sizes', p: ['Fresnel lighthouse lenses are ranked by order, by their focal length.', 'A first-order lens has a focal length of 920 mm and is taller than a person. Sixth-order lenses, at 150 mm, were used in harbours.'] },
+};
+function renderGlance() {
+  if (!S.glance) return '';
+  const g = GLANCES[S.glance.which];
+  return `<div class="glance-scrim" data-act="glance-close"></div>
+    <div class="glance" role="dialog" aria-label="Glance">
+      <div class="gh"><span class="grow">${esc(g.url)}</span>${drawHooks('glanceHead', S.glance.which)}<button class="btn small" data-act="glance-tab">Open as a tab</button><button class="ib" data-act="glance-close" aria-label="Close">${IC.close}</button></div>
+      <div class="gb"><h2>${esc(g.h)}</h2>${g.p.map(x => `<p>${esc(x)}</p>`).join('')}<div style="height:220px;border-radius:8px;background:#F1EDE4;margin-top:10px"></div></div>
+    </div>
+    ${S.glance.explain ? `<div class="gexplain"><p>Holding the link opened it on top of your page, so you keep your place. Esc closes it.</p><button data-act="glance-ok">Got it</button><button data-act="glance-no">Don’t open links this way</button></div>` : ''}`;
+}
+
+/* ---------------- Reading view offer (once) ---------------- */
+function renderReadOffer() {
+  if (S.tab !== 'article' || S.seen.readOffer || !S.readOfferOpen || S.reader.article) return '';
+  const pill = document.getElementById('bookpill'); const win = $('#win').getBoundingClientRect();
+  let pos = 'right:60px;top:96px';
+  if (pill) { const r = pill.getBoundingClientRect(); const c = (r.left + r.right) / 2 - win.left; const left = Math.max(8, Math.min(c - 340 + 30, win.width - 348)); pos = `left:${left}px;top:${r.bottom - win.top + 10}px;--arrow:${Math.max(14, Math.min(340 - 26, 340 - (c - left) - 6))}px`; }
+  return `<div class="call" style="${pos}" role="dialog" aria-label="Reading view">
+    <b>This is a long article</b><p>Reading view shows just the text and pictures, without ads and menus.</p>
+    <div class="acts"><button class="btn primary" data-act="offer-yes">Read it this way</button><button class="btn" data-act="offer-no">Not for this site</button></div>
+    <p class="small">You see this note once. After that, Reading view is just the book button.</p></div>`;
+}
+
+/* ---------------- Render ---------------- */
+function renderView() {
+  const t = cur(); const pg = pageOf(t);
+  const fromHook = firstHook('view', t); if (fromHook) return fromHook;
+  if (S.reader[t.id]) {
+    if (pg === 'article') return readArticle(t);
+    if (pg === 'forum') return readThread(t);
+    if (pg === 'shop') return readProduct(t);
+    if (pg === 'plan') return readPlan(t);
+  }
+  const page = { article: pageArticle, forum: pageForum, shop: pageShop, plan: pagePlan }[pg];
+  return page ? page() : '';
+}
+/* ---- Keyboard and focus (item 9) ----
+ * Every render() replaces the window's HTML, so focus is found again by the control's id or its data-act.
+ * A menu or sheet that opens takes focus (its first field, or its first row); when it closes, focus goes back to the
+ * control that opened it. Arrows, Home and End move through a menu; Tab stays inside a sheet. */
+function focusSel(el) {
+  if (!el || el === document.body || !el.closest('#win')) return null;
+  if (el.id) return `#${el.id}`;
+  if (!el.dataset || !el.dataset.act) return null;
+  return Object.entries(el.dataset).map(([k, v]) => `[data-${k.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}="${String(v).replace(/["\\]/g, '\\$&')}"]`).join('');
+}
+const openLayer = () => S.sheet ? `sheet:${S.sheet}` : S.pal ? 'pal' : S.menu ? `menu:${S.menu}` : S.rset ? 'rset' : S.ctx ? 'ctx' : null;
+const FOCUSABLE = 'input:not([type=hidden]):not([disabled]),select:not([disabled]),textarea:not([disabled]),button:not([disabled]),[tabindex]:not([tabindex="-1"])';
+function layerEl() {
+  if (S.sheet) return $('#frame .sheet') || $('#frame .lp-sheet') || $('#frame [role="dialog"]');
+  if (S.rset) return $('#rset');
+  const ms = [...document.querySelectorAll('#floating .menu,#floating .ctx')]; return ms[ms.length - 1] || null;
+}
+function placeFocus(before, fk) {
+  const now = openLayer();
+  if (now && now !== before && now !== 'pal') {
+    render.opener = render.opener && before ? render.opener : fk;   // a menu that leads to another keeps the first opener
+    const el = layerEl(); if (!el) return;
+    const field = el.querySelector('input:not([type=hidden]),select,textarea');
+    const first = S.sheet && field ? field : el.querySelector('.mi:not([disabled]),[role="menuitem"],button:not([disabled])');
+    if (first && !el.contains(document.activeElement)) first.focus({ preventScroll: true });
+    return;
+  }
+  if (!now && before) { const o = render.opener && $(render.opener); render.opener = null; if (o && (document.activeElement === document.body || !document.activeElement)) { o.focus({ preventScroll: true }); return; } }
+  if (fk && (!document.activeElement || document.activeElement === document.body)) { const el = $(fk); if (el) el.focus({ preventScroll: true }); }   // the address keeps its own rule (S.addr.focus)
+}
+/* A floating menu never runs past the bottom of the window (item 8). */
+function fitMenus() {
+  const win = $('#win').getBoundingClientRect();
+  document.querySelectorAll('#floating .menu').forEach(m => { const r = m.getBoundingClientRect(); const room = win.bottom - r.top - 8; if (r.height > room) { m.style.maxHeight = `${Math.max(160, room)}px`; m.style.overflowY = 'auto'; } });
+}
+function render() {
+  HOOKS.before.forEach(fn => fn());
+  const fk = focusSel(document.activeElement); const before = render.layer || null;
+  const libFocus = document.activeElement && document.activeElement.id === 'libq';
+  const scrollEl = $('#view'); const scrollTop = scrollEl ? scrollEl.scrollTop : 0;
+  const sameTab = render.lastTab === S.tab;
+  renderGuide();
+  const content = `<div class="content"><div class="view" id="view">${renderView()}</div>${renderSide()}</div>`;
+  $('#win').dataset.layout = S.layout;
+  $('#frame').innerHTML = `${renderChrome()}${S.layout === 'vtabs' || S.layout === 'sidebar' ? `<div class="row">${renderColumn()}${content}</div>` : content}
+    <div id="floating"></div>${renderSheet()}${renderGlance()}${drawHooks('overlay')}
+    ${S.toast ? `<div class="toast" role="status"><span>${esc(S.toast.text)}</span>${[].concat(S.toast.action || []).map((a, i) => `${i ? '<span class="tsep" aria-hidden="true">·</span>' : ''}<button data-act="${a.act}" class="${a.label === 'Undo' ? 'undo' : ''}">${esc(a.label)}</button>`).join('')}</div>` : ''}`;
+  $('#floating').innerHTML = renderMenus() + renderReadOffer();
+  if (sameTab) { const v = $('#view'); if (v) v.scrollTop = scrollTop; }
+  render.lastTab = S.tab;
+  if (libFocus) { const i = $('#libq'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+  fitMenus(); placeFocus(before, fk); render.layer = openLayer();
+  HOOKS.after.forEach(fn => fn());
+}
+
+/* ---------------- Behaviour ---------------- */
+function scheduleOffer() {
+  clearTimeout(offerTimer);
+  const t = cur();
+  if (t.id !== 'article' || S.seen.readOffer || S.reader.article) return;
+  if (readingFor(t.host).mode !== 'offer') return;
+  const wait = () => { if (S.tab !== 'article' || S.seen.readOffer) return; if (S.toast || window.Onboarding.isOpen()) { offerTimer = setTimeout(wait, 1500); return; } S.readOfferOpen = true; render(); };
+  offerTimer = setTimeout(wait, 1200);
+}
+function enterTab(id) {
+  S.tab = id; closeFloating(); S.readOfferOpen = false;
+  const t = cur();
+  if (t.host && !S.reader[id]) {
+    const r = readingFor(t.host);
+    if (r.mode === 'always') { S.reader[id] = true; if (id === 'plan') S.arrange.plan = S.keptArrangement ? 'done' : 'offer'; }
+  }
+  if (id === 'plan' && S.keptArrangement && S.reader.plan) S.arrange.plan = 'done';
+  scheduleOffer();
+}
+function openReader() {
+  const t = cur(); S.reader[t.id] = true; S.seen.readOffer = true; S.seen.rvKnown = true; S.readOfferOpen = false; closeFloating();
+  if (t.id === 'plan') S.arrange.plan = S.keptArrangement ? 'done' : 'offer';
+  if (t.id === 'forum') mark('thread'); if (t.id === 'shop') mark('product');
+  if (t.id === 'plan' && S.keptArrangement) toast('Your arrangement for planning.example. Nothing was sent to a model.');
+}
+function closeReader() { const t = cur(); S.reader[t.id] = false; S.rset = false; if (t.id === 'plan' && S.arrange.plan !== 'done') S.arrange.plan = 'none'; clearInterval(arrangeTimer); }
+function openGlance(which) {
+  if (S.glanceAll === false) { toast('Holding a link is off everywhere. Turn it on in Settings › Pages.', { act: 'open-settings-pages', label: 'Settings › Pages' }); return; }
+  const t = cur(); if (t.host && (S.helpersOff[t.host] || {}).glance) { toast('Holding a link is off on this site. Turn it on from the lock.'); return; }
+  closeFloating(); S.glance = { which, explain: !S.seen.glance, at: Date.now() }; mark('glance');
+}
+function setSiteReading(host, mode) { S.reading.site[host] = mode; }
+/* A site choice that a toast can undo. */
+function siteChoice(host, mode) { S.siteUndo = { host, prev: S.reading.site[host] }; setSiteReading(host, mode); }
+
+const ACT = {
+  reset: () => { S0layout = S.layout; S0answers = profileAnswers('personal'); S = fresh(); activeStep = 'onboard'; window.Onboarding.open(); },
+  'space-menu': () => { const was = S.menu; closeFloating(); S.menu = ['space', 'setup', 'add', 'subsetup', 'allspaces'].includes(was) ? null : 'space'; },
+  'profile-menu': () => { const was = S.menu; closeFloating(); S.menu = was === 'profiles' ? null : 'profiles'; },
+  'open-setup': () => { S.menu = 'setup'; mark('setup'); },
+  'open-kits': () => { S.menu = null; S.sheet = 'kits'; S.kitPick = S.kit; },
+  'kit-pick': el => { S.kitPick = el.dataset.k; },
+  'kit-use': () => { if (S.kitPick === 'banking' && S.kit !== 'banking') { S.sheet = 'bank-profile'; return; } const prev = S.kit; S.kit = S.kitPick; S.sheet = null; mark('kits'); if (prev !== S.kit) { S.menu = 'setup'; toast(`This space now uses ${KITS[S.kit].name}. Change it from Set up this space.`, { act: 'kit-undo', label: 'Undo' }); S.kitUndo = prev; } },
+  'kit-undo': () => { S.kit = S.kitUndo || 'research'; S.toast = null; },
+  'sheet-close': () => { S.sheet = null; },
+  layout: el => { S.layout = el.dataset.l; S.menu = null; try { localStorage.setItem('dunton-place-layout', S.layout); } catch (e) {} },
+  'browser-menu': () => { const was = S.menu; closeFloating(); S.menu = was === 'browser' ? null : 'browser'; },
+  'site-menu': () => { const was = S.menu; closeFloating(); S.menu = was === 'site' ? null : 'site'; },
+  'site-reading': () => { const t = cur(); const r = readingFor(t.host); siteChoice(t.host, r.mode === 'never' ? 'offer' : 'never'); mark('site'); if (r.mode !== 'never' && S.reader[t.id]) closeReader(); },
+  'site-glance': () => { const t = cur(); const o = S.helpersOff[t.host] || {}; o.glance = !o.glance; S.helpersOff[t.host] = o; mark('site'); },
+  'addr-focus': () => { closeFloating(); S.addr = { focus: true, text: '' }; },   // more/newtab.js takes this over: it opens the box
+  'side-close': () => { S.side = null; },
+  'reader-open': () => openReader(),
+  'reader-close': () => closeReader(),
+  'offer-yes': () => { openReader(); mark('offer'); },
+  'offer-no': () => { const t = cur(); siteChoice(t.host, 'never'); S.seen.readOffer = S.seen.rvKnown = true; S.readOfferOpen = false; mark('offer'); toast(`Reading view won’t be offered on ${t.host}. Change it from the lock.`, { act: 'site-undo', label: 'Undo' }); },
+  'site-always': () => { const t = cur(); siteChoice(t.host, 'always'); mark('rset'); toast(`${t.host} now always opens in Reading view. Change it with Aa.`, { act: 'site-undo', label: 'Undo' }); },
+  'site-never': () => { const t = cur(); siteChoice(t.host, 'never'); S.seen.rvKnown = true; closeReader(); mark('rset'); toast(`Reading view won’t be offered on ${t.host}. Change it from the lock.`, { act: 'site-undo', label: 'Undo' }); },
+  'site-undo': () => { const u = S.siteUndo; if (!u) return; if (u.prev) S.reading.site[u.host] = u.prev; else delete S.reading.site[u.host]; S.siteUndo = null; S.toast = null; },
+  rset: () => { S.rset = !S.rset; },
+  'rset-site': el => { const t = cur(); const m = el.dataset.m; if (m === 'follow') delete S.reading.site[t.host]; else S.reading.site[t.host] = m; if (m === 'never') { S.seen.rvKnown = true; S.rset = false; closeReader(); toast(`Reading view won’t be offered on ${t.host}. Change it from the lock.`, { act: 'site-undo', label: 'Undo' }); } mark('rset'); },
+  'look-size': el => { S.look.size = Math.max(14, Math.min(24, S.look.size + Number(el.dataset.d))); },
+  'look-paper': el => { S.look.paper = el.dataset.p; },
+  'look-width': el => { S.look.width = el.dataset.p; },
+  'toast-layout': () => toast(`Dunton chose the ${cur().layout ? cur().layout.toLowerCase() : 'arranged'} layout for this page. You can pick another here.`),
+  'thread-full': () => { S.thread.article = !S.thread.article; },
+  'thread-toggle': el => { S.thread.open[el.dataset.n] = !S.thread.open[el.dataset.n]; },
+  'thread-collapse': () => { S.thread.open = {}; },
+  'toast-replies': () => toast('Opens the replies in place, like the first comment.'),
+  onpage: () => toast('Takes you to that spot on the original page, highlighted.'),
+  'shop-show': () => { S.shopHidden = !S.shopHidden; },
+  'arrange-go': () => {
+    S.arrange.plan = 'working'; S.arrangeStep = 0; clearInterval(arrangeTimer);
+    arrangeTimer = setInterval(() => { S.arrangeStep++; if (S.arrangeStep >= 4) { clearInterval(arrangeTimer); S.arrange.plan = 'done'; mark('arrange'); } render(); }, 600);
+  },
+  'arrange-stop': () => { clearInterval(arrangeTimer); S.arrange.plan = 'offer'; },
+  'arrange-keep': () => { S.keptArrangement = true; mark('arrange'); toast('Saved on this Mac for planning.example. Next time it opens arranged, and nothing is sent.'); },
+  'arrange-once': () => { closeReader(); S.arrange.plan = 'none'; toast('Not kept. The page is as the site served it.'); },
+  'go-project': () => { openProjectPage(); },
+  'make-open': () => { S.make = { cols: { focal: true, size: true, note: true }, refresh: 'press', added: false }; },
+  'make-col': el => { S.make.cols[el.dataset.k] = !S.make.cols[el.dataset.k]; },
+  'make-refresh': el => { S.make.refresh = el.dataset.v; },
+  'make-add': () => { S.make.added = true; S.madeAdded = true; S.makeRefresh = S.make.refresh; mark('make'); toast('Added. “Lens orders” is on the Project page, and in Library under Made.', { act: 'make-undo', label: 'Undo' }); },
+  'make-undo': () => { S.madeAdded = false; if (S.make) S.make.added = false; S.toast = null; },
+  'make-close': () => { S.make = null; },
+  'open-made': () => { S.make = { cols: { focal: true, size: true, note: true }, refresh: S.makeRefresh || 'press', added: true }; },
+  'toast-refresh': () => toast('Refresh starts a Run with the Skill “Compare lens orders”. It asks you first.'),
+  'lib-open': () => { closeFloating(); S.side = { kind: 'lib' }; mark('library'); },
+  'lib-wide': () => { S.lib.wide = !S.lib.wide; },
+  'lib-chip': el => { S.lib.chip = el.dataset.c; },
+  'lib-sel': el => { S.lib.sel = S.lib.sel === el.dataset.t ? null : el.dataset.t; },
+  'glance-close': () => { if (S.glance && Date.now() - S.glance.at > 400) S.glance = null; },
+  'glance-ok': () => { S.seen.glance = true; S.glance.explain = false; },
+  'glance-no': () => { const t = cur(); S.seen.glance = true; S.glance = null; if (t.host) { const o = S.helpersOff[t.host] || {}; o.glance = true; S.helpersOff[t.host] = o; } S.glanceUndo = t.host; toast(`Holding a link won’t open it on top on ${t.host}. Change it from the lock.`, { act: 'glance-undo', label: 'Undo' }); },
+  'glance-undo': () => { const o = S.helpersOff[S.glanceUndo]; if (o) delete o.glance; S.glanceUndo = null; S.toast = null; },
+  'glance-tab': () => { S.glance = null; toast('Opened as a tab next to this one.'); },
+  'ctx-glance': () => { const w = S.ctx.which; S.ctx = null; openGlance(w); },
+  'ctx-tab': () => { S.ctx = null; toast('Opened in a new tab in the background.'); },
+  'ctx-copy': () => { S.ctx = null; toast('Link copied.'); },
+  noop: () => {},
+};
+const TOASTS = {
+  'toast-pages': 'Shows the 4 pages where you did this.',
+  'toast-code': 'Part of the Build kit.',
+  'toast-where': 'Shows the page or Run it came from.',
+};
+
+document.addEventListener('click', e => {
+  if (e.target.closest('#ob')) return; // the onboarding handles its own clicks
+  if (S.readOfferOpen && !e.target.closest('.call')) { S.readOfferOpen = false; S.seen.readOffer = true; if (!e.target.closest('[data-act],[data-step],[data-tab],a.lk')) { render(); return; } }
+  const stepBtn = e.target.closest('[data-step]');
+  if (stepBtn) { const st = STEPS.find(x => x.id === stepBtn.dataset.step); activeStep = st.id; clearTimeout(offerTimer); st.go(); render(); return; }
+  const tabBtn = e.target.closest('[data-tab]');
+  if (tabBtn) { enterTab(tabBtn.dataset.tab); render(); return; }
+  const lk = e.target.closest('a.lk');
+  if (lk) { e.preventDefault(); if (!suppressClick) toast('A plain click opens the link, as in any browser. Hold it to open it on top.'); suppressClick = false; render(); return; }
+  const a = e.target.closest('[data-act]');
+  if (a) {
+    if (a.dataset.act === 'sheet-close' && e.target.closest('[data-stop]') && a.classList.contains('scrim')) return;
+    const fn = ACT[a.dataset.act];
+    if (fn) fn(a); else if (TOASTS[a.dataset.act]) toast(TOASTS[a.dataset.act]);
+    render(); return;
+  }
+  if (!e.target.closest('.menu,.rset,.addr,.ctx,.call,.side,.sheet,.cmenu,.pchat,.pal,.askw')) {
+    if (S.menu || S.ctx || S.rset || S.addr.focus) { closeFloating(); render(); }
+  }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'libq') { S.lib.q = e.target.value; render(); }
+});
+document.addEventListener('keydown', e => {
+  if (window.Onboarding.isOpen()) return;
+  const menuEl = e.target.closest && e.target.closest('#floating .menu,#floating .ctx,#rset');
+  if (menuEl && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key) && !e.target.matches('input,textarea,select')) {
+    const items = [...menuEl.querySelectorAll('.mi:not([disabled]),button:not([disabled])')].filter(x => x.offsetParent);
+    const i = items.indexOf(e.target); const n = items.length; if (!n) return;
+    const to = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : e.key === 'ArrowDown' ? (i + 1) % n : (i - 1 + n) % n;
+    e.preventDefault(); items[to].focus(); return;
+  }
+  if (e.key === 'Tab' && S.sheet) {
+    const box = layerEl(); if (box) {
+      const f = [...box.querySelectorAll(FOCUSABLE)].filter(x => x.offsetParent);
+      if (f.length && (!box.contains(e.target) || (e.shiftKey ? e.target === f[0] : e.target === f[f.length - 1]))) { e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus(); return; }
+    }
+  }
+  if (HOOKS.key.some(fn => fn(e))) return;   // ⌘K (the palette) and the other shortcuts live in more/
+  if (e.key === 'Escape') {
+    if (S.glance) S.glance = null; else if (S.sheet) S.sheet = null; else if (S.menu || S.ctx || S.rset || S.addr.focus) closeFloating(); else if (S.reader[S.tab]) closeReader(); else if (S.side) S.side = null;
+    render(); return;
+  }
+});
+
+/* Hold a link for half a second to open a Glance. Right-click offers it too. */
+let suppressClick = false;
+document.addEventListener('pointerdown', e => {
+  const lk = e.target.closest('a.lk'); if (!lk || e.button !== 0) return;
+  lk.classList.add('holding');
+  clearTimeout(holdTimer);
+  holdTimer = setTimeout(() => { lk.classList.remove('holding'); suppressClick = true; openGlance(lk.dataset.glance); render(); }, 500);
+});
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => document.addEventListener(ev, e => {
+  if (ev === 'pointerleave' && e.target !== document) return;
+  clearTimeout(holdTimer); document.querySelectorAll('a.lk.holding').forEach(x => x.classList.remove('holding'));
+}, true));
+document.addEventListener('contextmenu', e => {
+  const lk = e.target.closest('a.lk'); if (!lk) return;
+  e.preventDefault(); const win = $('#win').getBoundingClientRect();
+  S.ctx = { x: e.clientX - win.left, y: e.clientY - win.top, which: lk.dataset.glance }; S.menu = null; render();
+});
+window.addEventListener('resize', () => render());
+
+/* The onboarding's way in: it reads the state, and hands back the person's choices. */
+window.Place = {
+  state: () => S,
+  render: () => { render(); scheduleOffer(); },
+  apply: ch => {
+    S.layout = ch.layout; S0layout = ch.layout; S.answers = ch.answers; S0answers = ch.answers; S.imported = ch.imported;
+    try { localStorage.setItem('dunton-place-layout', S.layout); } catch (e) {}
+    mark('onboard'); activeStep = 'offer';
+    const im = ch.imported; const books = im && im.bookmarks ? ` Your ${im.bookmarks.toLocaleString('en-GB')} bookmarks are in Library: the space menu, or ⌘K.` : '';
+    if (im && im.tabs) {   // land where the tabs came: your first space, a plain one (item 2)
+      landImported(im);
+      toast(`Your ${plural(im.tabs, 'tab')} ${im.tabs === 1 ? 'is' : 'are'} here.${books}`, books ? { act: 'lib-open', label: 'Open Library' } : undefined);
+    } else toast(`Welcome to Dunton.${books}`, books ? { act: 'lib-open', label: 'Open Library' } : undefined);
+    render();
+  },
+};
+/* The tabs brought over in the onboarding, as the plain space “Your first space” in Personal. */
+const IMPORTED = [['Tide tables — Harbour Office', 'tides.example', '#1F6F78'], ['Fish stew, the slow way — Recipes', 'cooking.example', '#9A5B2E'], ['Trains to the coast — Timetable', 'rail.example', '#3D5A80'],
+  ['Sea kayak hire — Prices', 'kayak.example', '#2E7D5B'], ['Weather this week', 'weather.example', '#5B7DB1'], ['Bell Rock lighthouse — Lumen', 'lumen-encyclopedia.example', '#6B6F5E'],
+  ['Shared album — Photos', 'photos.example', '#8A6A3B'], ['Inbox — Mail', 'mail.example', '#2F6B4F'], ['Events — Lens Society', 'lens-society.example', '#7A4E2D']];
+function landImported(im) {
+  const tabs = [];
+  for (let i = 0; i < im.tabs; i++) {
+    const [title, host, bg] = IMPORTED[i % IMPORTED.length]; const id = `im-${i}`;
+    if (!tabOf(id)) TABS.push({ id, page: 'imported', title, host, path: '/', fav: title[0], favBg: bg, from: im.from });
+    tabs.push(id);
+  }
+  S.spaces.first = { name: 'Your first space', profile: 'personal', project: null, parent: null, kit: 'browse', tabs, tab: tabs[0] };
+  switchSpace('first');
+}
+hook('view', t => pageOf(t) !== 'imported' ? '' : `<div class="wk"><div class="wk-top"><b>${esc(t.host)}</b></div><h1>${esc(t.title.split(' — ')[0])}</h1><p class="meta">A tab you brought over from ${esc(t.from || 'your old browser')}.</p></div>`);
+/* Start once the more/ files below have added their hooks. */
+document.addEventListener('DOMContentLoaded', () => {
+  S0layout = savedLayout(); S.layout = S0layout;
+  render();
+  window.Onboarding.open();
+});
+</script>
+<!-- The more/ files. Each adds hooks, ACT keys and guide STEPS; order matters only for the guide. -->
+<script src="more/spaces.js"></script>
+<script src="more/pages.js"></script>
+<script src="more/palette.js"></script>
+<script src="more/settings.js"></script>
+<script src="more/setup.js"></script>
+<script src="more/library.js"></script>
+<script src="more/parts.js"></script>
+<script src="more/pageactions.js"></script>
+<script src="more/helpers.js"></script>
+<script src="more/runs.js"></script>
+<script src="more/walk.js"></script>
+<script src="more/places.js"></script>
+<script src="more/switching.js"></script>
+<script src="more/newtab.js"></script>
+<script src="more/looks.js"></script>
+<script src="more/moments.js"></script>
+<script src="more/moments-more.js"></script>
+</body>
+</html>

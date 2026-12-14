@@ -1,0 +1,185 @@
+Apple > About This Mac
+Apple > App Store
+Apple > Force Quit Edge
+Apple > Force Quit…
+Apple > Lock Screen
+Apple > Log Out Furculita Alexandru
+Apple > Log Out Furculita Alexandru…
+Apple > Restart
+Apple > Restart…
+Apple > Shut Down
+Apple > Shut Down…
+Apple > Sleep
+Apple > System Information
+Apple > System Settings…
+Edge > About Microsoft Edge
+Edge > Delete Browsing Data…
+Edge > Hide Microsoft Edge
+Edge > Hide Others
+Edge > Import Browser Data…
+Edge > Microsoft Edge Extensions
+Edge > Quit Microsoft Edge
+Edge > Services
+Edge > Services > Activity Monitor
+Edge > Services > Allocations & Leaks
+Edge > Services > File Activity
+Edge > Services > Services Settings…
+Edge > Services > System Trace
+Edge > Services > Time Profile Active Application
+Edge > Services > Time Profile App Under Mouse
+Edge > Services > Time Profile Entire System
+Edge > Services > Toggle Instruments Recording
+Edge > Set Edge As Your Default Browser
+Edge > Settings…
+Edge > Show All
+Edge > Warn Before Quitting (⌘Q)
+Edit > AutoFill
+Edit > AutoFill > Contact…
+Edit > AutoFill > Credit Card…
+Edit > AutoFill > Passwords…
+Edit > Copy
+Edit > Cut
+Edit > Delete
+Edit > Emoji & Symbols
+Edit > Find on Page
+Edit > Find on Page > Find Next
+Edit > Find on Page > Find Previous
+Edit > Find on Page > Find…
+Edit > Find on Page > Jump to Selection
+Edit > Find on Page > Search the Web
+Edit > Find on Page > Use Selection to Find
+Edit > Paste
+Edit > Paste and Match Style
+Edit > Redo
+Edit > Select All
+Edit > Speech
+Edit > Speech > Start Speaking
+Edit > Speech > Stop Speaking
+Edit > Spelling and Grammar
+Edit > Spelling and Grammar > Check Document Now
+Edit > Spelling and Grammar > Check Grammar and Spelling
+Edit > Spelling and Grammar > Check Spelling When Entering Text
+Edit > Spelling and Grammar > Show Spelling and Grammar
+Edit > Start Dictation
+Edit > Substitutions
+Edit > Substitutions > Show Substitutions
+Edit > Substitutions > Smart Dashes
+Edit > Substitutions > Smart Quotes
+Edit > Substitutions > Text Replacement
+Edit > Transformations
+Edit > Transformations > Capitalize
+Edit > Transformations > Make Lowercase
+Edit > Transformations > Make Uppercase
+Edit > Undo
+Favourites > Bookmark All Tabs…
+Favourites > Bookmark This Tab…
+Favourites > Open Bookmarks Manager
+File > Close All
+File > Close Window
+File > New InPrivate Window
+File > New Tab
+File > New Window
+File > Open File…
+File > Open Location…
+File > Print Using System Dialogue…
+File > Print…
+File > Reopen Closed Tab
+File > Save Page As…
+File > Share
+File > Share > AirDrop
+File > Share > Email Link
+File > Share > Freeform
+File > Share > Journal
+File > Share > Messages
+File > Share > More
+File > Share > Notes
+File > Share > Reminders
+Help > Microsoft Edge Help
+Help > Send Feedback…
+Help > Update Microsoft Edge
+History > Back
+History > Example Domain
+History > Forward
+History > Home
+History > Recently Closed
+History > Recently Visited
+History > Show Full History
+Profiles > Manage Profile Settings
+Profiles > Profile 1
+Tab > Add Tab to New Split View
+Tab > Close Other Tabs
+Tab > Close Tabs to the Right
+Tab > Duplicate
+Tab > Duplicate Selected Tab
+Tab > Example Domain
+Tab > Group Selected Tab
+Tab > Group Tab
+Tab > Move Tab to New Window
+Tab > Mute Selected Site
+Tab > Mute Tab
+Tab > New Tab to the Right
+Tab > Pin Selected Tab
+Tab > Pin Tab
+Tab > Search Tabs…
+Tab > Select Next Tab
+Tab > Select Previous Tab
+Tab > Switch to Last Active Tab
+Tab > about:blank
+View > Actual Size
+View > Always Show Full URLs
+View > Always Show Toolbar in Full Screen
+View > Cast Media to Device…
+View > Developer
+View > Developer > Allow JavaScript from Apple Events
+View > Developer > Developer Tools…
+View > Developer > Inspect Elements
+View > Developer > JavaScript Console
+View > Developer > Open Inspect Page
+View > Developer > View Source
+View > Enter Full Screen
+View > Fit to Page
+View > Refresh This Page
+View > Rotate
+View > Show Favourites Bar
+View > Show Favourites Bar > Always
+View > Show Favourites Bar > Never
+View > Show Favourites Bar > Only on New Tabs
+View > Show Search Shortcuts
+View > Stop
+View > Zoom In
+View > Zoom Out
+Window > Arrange in Front
+Window > Bring All to Front
+Window > Centre
+Window > Downloads
+Window > Example Domain
+Window > Fill
+Window > Full-Screen Tile
+Window > Minimise
+Window > Minimise All
+Window > Move & Resize
+Window > Move & Resize > Arrange
+Window > Move & Resize > Bottom
+Window > Move & Resize > Bottom & Quarters
+Window > Move & Resize > Bottom & Top
+Window > Move & Resize > Bottom Left
+Window > Move & Resize > Bottom Right
+Window > Move & Resize > Halves
+Window > Move & Resize > Left
+Window > Move & Resize > Left & Quarters
+Window > Move & Resize > Left & Right
+Window > Move & Resize > Quarters
+Window > Move & Resize > Return to Previous Size
+Window > Move & Resize > Right
+Window > Move & Resize > Right & Left
+Window > Move & Resize > Right & Quarters
+Window > Move & Resize > Top
+Window > Move & Resize > Top & Bottom
+Window > Move & Resize > Top & Quarters
+Window > Move & Resize > Top Left
+Window > Move & Resize > Top Right
+Window > Name Window…
+Window > Remove Window from Set
+Window > Task Manager
+Window > Zoom
+Window > Zoom All

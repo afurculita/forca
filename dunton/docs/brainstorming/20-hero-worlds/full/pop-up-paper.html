@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dunton · Pop-up paper</title>
+<meta name="description" content="Dunton keeps your Projects for weeks. Tabs flutter. Projects stay. Starts as a Chrome extension.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Pop-up paper, round 3: the full page. One book on one desk. Scrolling turns its spreads; the book closes at the end.
+   Hero control: the pull tab sets how open the book is (0 closed → 1 fully open). */
+:root{
+  --mag:#E4599B; --teal:#3ECFB2; --sun:#FFC945; --coral:#FF6B4A; --vio:#8B5CF6; --cream:#FFF7EC; --ink:#33291F; --ink2:#5E4E3E;
+  --desk:#F6E9D5; --core:#FFF8EC; --eve:#EAD5B7; --cloth:#1F5A50;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .22 0 0 0 0 .12 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --fibre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .22' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .28 0 0 0 0 .15 0 0 0 .32 -.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --pad:clamp(20px,6vw,96px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--desk);color:var(--ink);-webkit-text-size-adjust:100%}
+body{font:400 17px/1.55 var(--body);background:var(--desk);overflow-x:clip}
+a{color:inherit}
+.cap{font:500 11.5px/1.45 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink2)}
+.kick{font:500 12px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--ink2)}
+h2{font:700 clamp(34px,4.1vw,62px)/.97 var(--display);letter-spacing:-.025em;margin-top:16px;max-width:15ch}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 24px;border-radius:12px;background:var(--ink);color:var(--cream);
+  font:600 16px/1 var(--body);text-decoration:none;box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 14px 26px -14px rgba(51,41,31,.7);transition:transform .25s ease}
+.btn svg{width:16px;height:16px}
+.btn:hover{transform:translateY(-2px)}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:30px}
+.alt{font:500 12px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;text-underline-offset:4px;color:var(--ink2)}
+a:focus-visible,button:focus-visible,.btn:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+section{position:relative;overflow-x:clip}
+/* cut-paper edge: the sheet above lies over this one, cut with scissors */
+.edge{position:absolute;left:0;top:-1px;width:100%;height:34px;display:block;pointer-events:none;z-index:2;
+  filter:drop-shadow(0 3px 2px rgba(70,40,12,.16)) drop-shadow(0 8px 10px rgba(70,40,12,.08))}
+.edge .ln{fill:none;stroke:var(--core);stroke-width:1.6;vector-effect:non-scaling-stroke}
+
+/* ---------- 1. Hero ---------- */
+.hero{position:relative;height:100svh;min-height:620px;overflow:hidden;background:var(--desk)}
+.lens{position:absolute;inset:0;transform:perspective(1700px) rotateX(5deg) scale(1.05);transform-origin:50% 78%}
+.art{position:absolute;inset:0;width:100%;height:100%;display:block}
+.art .plate *{vector-effect:non-scaling-stroke}
+.photo{position:absolute;inset:0;display:none;overflow:hidden}
+.photo img{position:absolute;inset:-2%;width:104%;height:104%;object-fit:cover;object-position:62% 60%}
+.photo #pb{opacity:0}
+.hero.has-photo .photo{display:block}
+.hero.has-photo .lens{visibility:hidden}
+.paperfx{position:absolute;inset:0;pointer-events:none;background-image:var(--fibre),var(--grain);mix-blend-mode:multiply;opacity:.24}
+.lightfx{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;
+  background:radial-gradient(120% 100% at 14% 4%,rgba(255,255,255,0) 0%,rgba(255,255,255,0) 44%,rgba(96,60,26,.22) 100%)}
+/* lens: a soft focus falloff toward the far page and the near desk edge */
+.dof{position:absolute;inset:0;pointer-events:none;-webkit-backdrop-filter:blur(2.4px);backdrop-filter:blur(2.4px);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.55) 9%,transparent 24%,transparent 90%,rgba(0,0,0,.6) 100%);
+  mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.55) 9%,transparent 24%,transparent 90%,rgba(0,0,0,.6) 100%)}
+.top{position:absolute;z-index:4;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:24px var(--pad)}
+.mark{font:700 22px/1 var(--display);letter-spacing:-.015em;text-decoration:none}
+.toplink{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:8px 0}
+.copy{position:absolute;z-index:4;left:var(--pad);top:calc(76px + 9vh);width:min(27vw,440px)}
+h1{font:700 clamp(44px,4.5vw,76px)/.93 var(--display);letter-spacing:-.03em;font-variation-settings:"opsz" 96}
+.lede{margin-top:24px;font:400 clamp(16px,1.2vw,19px)/1.5 var(--body);color:var(--ink2);max-width:27em}
+.ctl{position:absolute;z-index:4;left:0;top:0;transform:translate(-100%,-50%);display:flex;align-items:center;gap:14px;white-space:nowrap}
+#open{position:absolute;right:0;top:50%;opacity:0;width:1px;height:1px;pointer-events:none}
+.tabhit{position:absolute;z-index:4;touch-action:none;cursor:grab}
+.tabhit:active{cursor:grabbing}
+.hero.has-photo .tabhit{display:none}
+.hero.has-photo .ctl{left:auto!important;top:auto!important;right:var(--pad);bottom:6vh;transform:none}
+.hero.has-photo #open{position:static;opacity:1;width:170px;height:auto;pointer-events:auto;accent-color:var(--coral)}
+
+/* ---------- 2. The real thing: the House, opened like a dollhouse ---------- */
+.s2{background:var(--teal);padding:clamp(96px,14vh,160px) var(--pad) clamp(80px,12vh,140px)}
+.s2 .edge{color:var(--desk)}
+.s2::before,.faq::before,.feat::before{content:"";position:absolute;inset:0;background-image:var(--fibre),var(--grain);mix-blend-mode:multiply;opacity:.26;pointer-events:none}
+.s2.has-photo{background:var(--teal) center/cover no-repeat}
+.s2-in{position:relative;max-width:1220px;margin:0 auto}
+.s2 .kick{color:#17483F}
+.doll{margin:clamp(44px,8vh,80px) auto 0;position:relative}
+.doll-body{filter:drop-shadow(16px 20px 18px rgba(14,62,52,.34)) drop-shadow(2px 3px 2px rgba(14,62,52,.25))}
+.doll-roof{height:clamp(60px,8.5vw,128px);margin:0 -3%;background:var(--core);clip-path:polygon(50% 0,100% 100%,0 100%);position:relative}
+.doll-roof i{position:absolute;inset:3px 4px 0;background:var(--mag);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.doll-face{position:relative;background:var(--coral);padding:clamp(12px,2.4vw,34px);box-shadow:0 0 0 2px var(--core)}
+.doll-flap{position:absolute;right:100%;top:0;bottom:0;width:22%;transform-origin:100% 50%;transform:perspective(1500px) rotateY(66deg);
+  background:repeating-linear-gradient(90deg,#FCF1DF 0 16px,#F7E4C6 16px 32px);box-shadow:inset 0 0 0 2px var(--core),inset -10px 0 18px rgba(120,60,20,.18)}
+.doll-win{background:var(--cream);padding:8px;box-shadow:0 0 0 2px var(--core),inset 0 3px 8px rgba(110,40,10,.35)}
+#rb{display:block;width:100%;height:780px;border:0;background:var(--cream)}
+.doll-ground{height:18px;margin:0 -5%;background:var(--sun);box-shadow:0 0 0 2px var(--core)}
+.invite{display:flex;align-items:center;gap:10px;margin:0 0 14px;color:#17483F}
+.invite i{width:26px;height:1px;background:currentColor;transition:width .5s ease}
+.doll figcaption{margin-top:26px;color:#17483F}
+.s2.has-photo .doll-flap,.s2.has-photo .doll-roof,.s2.has-photo .doll-ground{visibility:hidden}
+.doll.nudge .doll-body{animation:nudge 1.1s cubic-bezier(.3,.7,.3,1) 1}
+.doll.nudge .doll-flap{animation:flap 1.1s cubic-bezier(.3,.7,.3,1) 1}
+.doll.nudge .invite i{width:60px}
+@keyframes nudge{0%,100%{transform:none}35%{transform:translateY(-9px)}65%{transform:translateY(1px)}}
+@keyframes flap{0%,100%{transform:perspective(1500px) rotateY(66deg)}40%{transform:perspective(1500px) rotateY(48deg)}}
+
+/* ---------- 3. Feature spreads: the next pages of the same book ---------- */
+.feat{background:linear-gradient(180deg,var(--desk) 0%,#F4E3CA 60%,#F1DDC1 100%);padding:clamp(80px,11vh,120px) var(--pad) clamp(40px,8vh,90px)}
+.feat .edge{color:var(--teal)}
+.feat-head{position:relative;max-width:1360px;margin:0 auto;text-align:center}
+.row{position:relative;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(28px,4vw,72px);align-items:center;max-width:1360px;margin:0 auto;padding:clamp(56px,10vh,110px) 0}
+.row.flip{grid-template-columns:minmax(0,8fr) minmax(0,4fr)}
+.row.flip .txt{order:2}
+.no{font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.row h3{font:700 clamp(30px,3.3vw,50px)/1 var(--display);letter-spacing:-.025em;margin-top:16px}
+.row .txt p{margin-top:18px;max-width:24em;color:var(--ink2);font-size:clamp(16px,1.25vw,19px)}
+.fig{position:relative;margin:0}
+.spread{position:relative;aspect-ratio:1000/620;perspective:2200px}
+.spread svg,.spread .spread-img{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.spread .spread-img{object-fit:cover;border-radius:4px}
+.spread .pop{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(.12);transition:transform 1s cubic-bezier(.2,.85,.25,1) .55s}
+.spread .pop.p2{transition-delay:.7s}.spread .pop.p3{transition-delay:.85s}
+.spread.turned .pop{transform:none}
+.leaf{position:absolute;left:50.6%;top:16.8%;width:44.2%;height:75.2%;transform-origin:0 50%;transform:rotateY(0deg);backface-visibility:hidden;
+  clip-path:polygon(0 0,93.7% 1.7%,100% 100%,0 96.1%);background:var(--leaf,var(--sun));transition:transform 1.15s cubic-bezier(.45,.05,.3,1),visibility 0s 1.15s}
+.leaf::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(58,33,8,.22),rgba(255,255,255,.1) 30%,rgba(58,33,8,.06)),var(--fibre);mix-blend-mode:multiply}
+.spread.turned .leaf{transform:rotateY(-178deg);visibility:hidden}
+.card{position:absolute;z-index:2;left:calc(var(--cx,var(--x)) * 1%);width:calc(var(--cw,var(--w)) * 1%);bottom:calc((620 - var(--b)) / 620 * 100%);
+  padding:5px;background:var(--core);border-radius:3px;transform-origin:50% 100%;transform:perspective(1100px) rotateX(84deg);opacity:0;
+  box-shadow:0 1px 0 #fff inset,14px 18px 22px -12px rgba(70,38,10,.42),2px 3px 3px rgba(70,38,10,.22);
+  transition:transform 1.05s cubic-bezier(.2,.9,.25,1) .5s,opacity .25s linear .5s}
+.spread.turned .card{transform:none;opacity:1}
+.crop{position:relative;overflow:hidden;border-radius:2px;background:var(--cream)}
+.crop iframe{position:absolute;left:0;top:0;width:1232px;height:820px;border:0;transform-origin:0 0;pointer-events:none}
+.fig figcaption{margin-top:20px;display:flex;justify-content:space-between;gap:16px}
+.fig figcaption span:last-child{white-space:nowrap}
+.flower-hit{position:absolute;z-index:3;left:84%;top:78%;width:6%;height:10%;border:0;background:transparent;border-radius:50%;cursor:pointer}
+.spread .flower{transform-box:fill-box;transform-origin:50% 50%;transition:transform 1.2s cubic-bezier(.2,.8,.2,1),opacity 1.2s ease}
+.spread .flower.hint{animation:hint 1.4s ease 2}
+.spread .flower.found{transform:translate(-30px,-60px) rotate(-30deg) scale(1.3);opacity:0}
+@keyframes hint{50%{transform:rotate(-14deg) scale(1.25)}}
+
+/* ---------- 4. The hidden delight ---------- */
+.find{max-width:1240px;margin:0 auto;padding:clamp(20px,4vh,40px) 0 clamp(70px,10vh,110px);display:flex;justify-content:center}
+.find-card{position:relative;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;max-width:520px;padding:20px 24px;background:var(--core);border-radius:4px;
+  box-shadow:0 1px 0 #fff inset,10px 14px 22px -14px rgba(70,38,10,.4),1px 2px 2px rgba(70,38,10,.16);transform:rotate(-1.2deg)}
+.find-card svg{width:58px;height:58px}
+.find-card .pf{opacity:.18;transition:opacity 1s ease .4s}
+.find-card.found .pf{opacity:1}
+.find-card p{font-size:15px;color:var(--ink2)}
+.find-card button{margin-top:8px;border:0;background:none;padding:0;font:500 11.5px/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+
+/* ---------- 5. Questions ---------- */
+.faq{background:var(--cream);padding:clamp(110px,16vh,180px) var(--pad) clamp(110px,16vh,180px)}
+.faq .edge{color:#F1DDC1}
+.faq-in{position:relative;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,84px);align-items:start}
+.faq-head{position:sticky;top:16vh}
+.faq-head p{margin-top:22px;color:var(--ink2);max-width:22em}
+.qa{display:flex;flex-direction:column;gap:clamp(56px,10vh,110px);padding-top:8px}
+.qa dt{font:700 clamp(22px,2vw,30px)/1.12 var(--display);letter-spacing:-.015em}
+.qa dt .no{display:block;margin-bottom:12px}
+.qa dd{margin-top:14px;color:var(--ink2);max-width:30em;font-size:clamp(16px,1.25vw,19px)}
+
+/* ---------- 6. Closing: the book closes ---------- */
+.close{background:var(--eve);height:230vh}
+.close .edge{color:var(--cream)}
+.close-stick{position:sticky;top:0;height:100svh;min-height:600px;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr);text-align:center;padding:clamp(70px,11vh,120px) var(--pad) 0}
+.close-stick::before{content:"";position:absolute;inset:0;background-image:var(--fibre),var(--grain);mix-blend-mode:multiply;opacity:.22;pointer-events:none}
+.lamp{position:absolute;inset:0;pointer-events:none;background:radial-gradient(70% 60% at 50% 72%,rgba(255,214,150,.0),rgba(80,46,18,.28) 100%);opacity:var(--dusk,0)}
+.close-copy{position:relative;z-index:2}
+.close h2{margin:0 auto;max-width:17ch}
+.close .cta{justify-content:center;margin-top:26px}
+.close-art{position:relative;min-height:0}
+.close-art svg,.close-art img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.close-art img{object-fit:contain}
+.close-art img[hidden]{display:none}
+#closing > rect:first-of-type{fill:transparent}
+.close-cap{position:absolute;z-index:2;left:0;right:0;bottom:18px}
+
+/* ---------- 7. Footer ---------- */
+.foot{position:relative;background:var(--ink);color:#E9DCC8;padding:clamp(70px,10vh,100px) var(--pad) 36px}
+.foot .edge{color:var(--eve)}
+.foot-in{position:relative;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:2fr repeat(3,1fr);gap:32px}
+.foot .mark{color:var(--cream)}
+.foot h4{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#A8957C;margin-bottom:14px}
+.foot ul{list-style:none;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.foot a{text-decoration:none}.foot a:hover{text-decoration:underline}
+.legal{max-width:1240px;margin:56px auto 0;padding-top:20px;border-top:1px solid rgba(233,220,200,.16);font:400 12.5px/1.6 var(--body);color:#A8957C}
+
+@media (max-width:760px),(max-aspect-ratio:4/5){
+  :root{--pad:20px}
+  .top{padding:18px 20px}
+  .copy{left:20px;right:20px;width:auto;top:72px}
+  h1{font-size:clamp(40px,11.5vw,60px)}
+  .lede{margin-top:16px}
+  .cta{margin-top:22px}
+  .lens{transform:perspective(1200px) rotateX(4deg) scale(1.04)}
+  .doll-flap{display:none}
+  .doll-face{padding:10px}
+  .doll-win{padding:4px}
+  .row,.row.flip,.faq-in{grid-template-columns:minmax(0,1fr)}
+  .row.flip .txt{order:0}
+  .row{gap:24px;padding:56px 0}
+  .fig{padding-top:64px}
+  .card{--cx:var(--xp);--cw:var(--wp)}
+  .faq-head{top:0;padding:14px 0 18px;background:var(--cream);z-index:2;box-shadow:0 10px 12px -12px rgba(70,38,10,.25)}
+  .faq-head p{display:none}
+  .foot-in{grid-template-columns:1fr 1fr}
+  .foot-in > div:first-child{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){ .btn{transition:none} }
+html.still *,html.still *::before,html.still *::after{transition:none!important;animation:none!important}
+</style>
+<script>
+/* Size the real browser frame from the height it posts. Registered first, because the frame may load before the page script. */
+addEventListener('message', e => {
+  if (!e.data || e.data.type !== 'dunton-real-browser:height') return;
+  const f = document.getElementById('rb');
+  if (!f || e.source !== f.contentWindow) return;
+  const h = Number(e.data.height);
+  if (h > 100 && h < 5000) f.style.height = Math.ceil(h) + 'px';
+});
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('still');
+</script>
+</head>
+<body>
+
+<header class="hero" id="hero">
+  <div class="lens">
+    <svg class="art" id="art" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img"
+         aria-label="A paper pop-up book, half open on a desk. Paper hills, clouds on sticks, and three paper buildings: a cottage, a studio and a domed lab."></svg>
+  </div>
+  <div class="photo" aria-hidden="true"><img id="pa" alt=""><img id="pb" alt=""></div>
+  <div class="dof" aria-hidden="true"></div>
+  <div class="paperfx" aria-hidden="true"></div>
+  <div class="lightfx" aria-hidden="true"></div>
+
+  <nav class="top" aria-label="Main">
+    <a class="mark" href="#">Dunton</a>
+    <a class="toplink" href="#get">Add to Chrome</a>
+  </nav>
+
+  <div class="copy">
+    <h1>Tabs flutter.<br>Projects stay.</h1>
+    <p class="lede">Dunton keeps each Project's pages, notes and open questions for weeks, standing right where you left them.</p>
+    <div class="cta">
+      <a class="btn" href="#get"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Add to Chrome</a>
+      <a class="alt" href="#get">Mac browser: join the waitlist</a>
+    </div>
+  </div>
+
+  <div class="ctl" id="ctl">
+    <label class="cap" for="open">Pull the tab to open the book</label>
+    <input id="open" type="range" min="0" max="1" step="any" value="0.6" aria-valuetext="Half open">
+  </div>
+  <div class="tabhit" id="tabhit" aria-hidden="true"></div>
+</header>
+
+<section class="s2" id="s2" aria-labelledby="s2h">
+  <svg class="edge" viewBox="0 0 1440 34" preserveAspectRatio="none" aria-hidden="true" data-seed="11"></svg>
+  <div class="s2-in">
+    <p class="kick">pp. 2–3 · The real thing</p>
+    <h2 id="s2h">Gone two weeks? The kitchen is right where you left it.</h2>
+    <figure class="doll" id="doll">
+      <p class="invite cap"><i aria-hidden="true"></i>Go on, click around. This is the real Dunton window.</p>
+      <div class="doll-body">
+        <div class="doll-roof" aria-hidden="true"><i></i></div>
+        <div class="doll-face">
+          <div class="doll-flap" aria-hidden="true"></div>
+          <div class="doll-win">
+            <iframe id="rb" title="The Dunton browser, open on the House Project" src="../../19-identity-prototypes/real-browser.html?theme=light"></iframe>
+          </div>
+        </div>
+        <div class="doll-ground" aria-hidden="true"></div>
+      </div>
+      <figcaption class="cap">Fig. 2 — The House Project, opened like a dollhouse.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="feat" id="feat" aria-label="What Dunton does">
+  <svg class="edge" viewBox="0 0 1440 34" preserveAspectRatio="none" aria-hidden="true" data-seed="29"></svg>
+  <div class="feat-head"><p class="kick">Turn the page</p></div>
+
+  <article class="row" aria-labelledby="f1">
+    <div class="txt">
+      <p class="no">No. 01</p>
+      <h3 id="f1">Projects, not tabs.</h3>
+      <p>Tabs come and go. A Project keeps its pages, notes and open questions for weeks.</p>
+    </div>
+    <figure class="fig">
+      <div class="spread" data-spread="0" style="--leaf:#FFC945">
+        <svg viewBox="0 0 1000 620" role="img" aria-label="A spread of the pop-up book: three paper buildings stand on a hill, loose paper tabs lie scattered on the facing page."></svg>
+        <div class="leaf" aria-hidden="true"></div>
+        <div class="card" style="--x:61;--w:23;--b:520;--xp:58;--wp:33"><div class="crop" inert data-crop="34,138,246,452"><iframe title="Dunton: the Projects list and the Kept list" tabindex="-1" src="../../19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+      </div>
+      <figcaption class="cap"><span>Fig. 3 — Projects and what they keep.</span><span>pp. 4–5</span></figcaption>
+    </figure>
+  </article>
+
+  <article class="row flip" aria-labelledby="f2">
+    <div class="txt">
+      <p class="no">No. 02</p>
+      <h3 id="f2">Come back to it.</h3>
+      <p>Away three weeks? Dunton shows what changed and what is next.</p>
+    </div>
+    <figure class="fig">
+      <div class="spread" data-spread="1" style="--leaf:#FFC945">
+        <svg viewBox="0 0 1000 620" role="img" aria-label="The next spread at dusk: a paper moon on a stick over the House, and a ribbon bookmark keeping the page."></svg>
+        <div class="leaf" aria-hidden="true"></div>
+        <div class="card" style="--x:55;--w:36;--b:488;--xp:34;--wp:62"><div class="crop" inert data-crop="846,80,334,210"><iframe title="Dunton: the return summary" tabindex="-1" src="../../19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+      </div>
+      <figcaption class="cap"><span>Fig. 4 — Welcome back, 23 days later.</span><span>pp. 6–7</span></figcaption>
+    </figure>
+  </article>
+
+  <article class="row" aria-labelledby="f3">
+    <div class="txt">
+      <p class="no">No. 03</p>
+      <h3 id="f3">Steward suggests. You decide.</h3>
+      <p>Steward tidies and proposes. Nothing is written until you accept.</p>
+    </div>
+    <figure class="fig">
+      <div class="spread" data-spread="2" style="--leaf:#FFF7EC">
+        <svg viewBox="0 0 1000 620" role="img" aria-label="A spread with a paper letter tray holding two slips, waiting."></svg>
+        <div class="leaf" aria-hidden="true"></div>
+        <div class="card" style="--x:54;--w:36;--b:470;--xp:34;--wp:62"><div class="crop" inert data-crop="846,288,334,214"><iframe title="Dunton: Steward suggestions with accept and dismiss" tabindex="-1" src="../../19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+        <button class="flower-hit" id="flowerHit" type="button" aria-label="A pressed flower, tucked in the page"></button>
+      </div>
+      <figcaption class="cap"><span>Fig. 5 — Two suggestions, waiting for you.</span><span>pp. 8–9</span></figcaption>
+    </figure>
+  </article>
+
+  <article class="row flip" aria-labelledby="f4">
+    <div class="txt">
+      <p class="no">No. 04</p>
+      <h3 id="f4">Receipts. Your files.</h3>
+      <p>Every save leaves a receipt. A Project is a folder of plain files on your disk.</p>
+    </div>
+    <figure class="fig">
+      <div class="spread" data-spread="3" style="--leaf:#3ECFB2">
+        <svg viewBox="0 0 1000 620" role="img" aria-label="A spread with a paper file box. A paper receipt curls out of it."></svg>
+        <div class="leaf" aria-hidden="true"></div>
+        <div class="card" style="--x:55;--w:37;--b:430;--xp:34;--wp:62"><div class="crop" inert data-crop="846,586,334,126"><iframe title="Dunton: a receipt" tabindex="-1" src="../../19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+      </div>
+      <figcaption class="cap"><span>Fig. 6 — A receipt, filed with the Project.</span><span>pp. 10–11</span></figcaption>
+    </figure>
+  </article>
+
+  <div class="find" id="find">
+    <div class="find-card" id="findCard">
+      <svg viewBox="0 0 60 60" aria-hidden="true"><g class="pf"><path d="M30 34 C31 44 36 50 44 55" fill="none" stroke="#3ECFB2" stroke-width="2.4" stroke-linecap="round"/>
+        <g fill="#E4599B" opacity=".85"><ellipse cx="30" cy="18" rx="6.5" ry="12"/><ellipse cx="30" cy="18" rx="6.5" ry="12" transform="rotate(72 30 30)"/><ellipse cx="30" cy="18" rx="6.5" ry="12" transform="rotate(144 30 30)"/><ellipse cx="30" cy="18" rx="6.5" ry="12" transform="rotate(216 30 30)"/><ellipse cx="30" cy="18" rx="6.5" ry="12" transform="rotate(288 30 30)"/></g>
+        <circle cx="30" cy="30" r="5" fill="#FFC945"/></g></svg>
+      <div>
+        <p id="findText">Someone pressed a flower between these pages and forgot it. It is still in there.</p>
+        <button type="button" id="findBtn">Show me where</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq" aria-labelledby="faqh">
+  <svg class="edge" viewBox="0 0 1440 34" preserveAspectRatio="none" aria-hidden="true" data-seed="47"></svg>
+  <div class="faq-in">
+    <div class="faq-head">
+      <p class="kick">pp. 12–13</p>
+      <h2 id="faqh">Questions.</h2>
+      <p>Short answers. If one is missing, write to us.</p>
+    </div>
+    <dl class="qa">
+      <div><dt><span class="no">Q. 01</span>Is Dunton a browser or an extension?</dt><dd>Both, in that order. Dunton for Chrome comes first, as an extension. Dunton Browser for Mac comes later, on the same Projects.</dd></div>
+      <div><dt><span class="no">Q. 02</span>Where do my Projects live?</dt><dd>A Project is a folder of plain files you own. It works offline. The cloud is optional, and Dunton asks each time.</dd></div>
+      <div><dt><span class="no">Q. 03</span>What does Dunton read?</dt><dd>Only what you capture. Capture is explicit. Dunton never reads your history, cookies, passwords or form values.</dd></div>
+      <div><dt><span class="no">Q. 04</span>Can Steward change things on its own?</dt><dd>No. Steward never writes without your yes. Every write gets a receipt.</dd></div>
+      <div><dt><span class="no">Q. 05</span>Do I have to give up tabs?</dt><dd>No. Tabs still work as tabs. A Project just keeps what matters.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="close" id="get" aria-labelledby="closeh">
+  <svg class="edge" viewBox="0 0 1440 34" preserveAspectRatio="none" aria-hidden="true" data-seed="61"></svg>
+  <div class="close-stick" id="closeStick">
+    <div class="lamp" aria-hidden="true"></div>
+    <div class="close-copy">
+      <h2 id="closeh">Close the book. It all stays where you left it.</h2>
+      <div class="cta">
+        <a class="btn" href="#get"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Add to Chrome</a>
+        <a class="alt" href="#get">Mac browser: join the waitlist</a>
+      </div>
+    </div>
+    <div class="close-art">
+      <svg id="closing" viewBox="560 150 1080 860" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The same pop-up book, closing for the evening."></svg>
+      <img id="dimg" alt="" hidden>
+    </div>
+    <p class="close-cap cap">Fig. 7 — The end of the book, for now.</p>
+  </div>
+</section>
+
+<footer class="foot">
+  <svg class="edge" viewBox="0 0 1440 34" preserveAspectRatio="none" aria-hidden="true" data-seed="83"></svg>
+  <div class="foot-in">
+    <div><a class="mark" href="#">Dunton</a><p class="cap" style="color:#A8957C;margin-top:14px">Projects that last weeks.</p></div>
+    <div><h4>Get it</h4><ul><li><a href="#get">Add to Chrome</a></li><li><a href="#get">Mac waitlist</a></li></ul></div>
+    <div><h4>Learn</h4><ul><li><a href="#s2">The real thing</a></li><li><a href="#faq">Questions</a></li></ul></div>
+    <div><h4>Legal</h4><ul><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li></ul></div>
+  </div>
+  <p class="legal">© 2026 Dunton. Your Projects are plain files on your own disk. Chrome is a trademark of Google LLC.</p>
+</footer>
+
+<script>
+(() => {
+'use strict';
+const C = { mag:'#E4599B', teal:'#3ECFB2', sun:'#FFC945', coral:'#FF6B4A', vio:'#8B5CF6', cream:'#FFF7EC', ink:'#33291F' };
+const CORE = '#FFF8EC';            // white cut core of the card stock
+const CLOTH = '#1F5A50', CLOTH_EDGE = '#143E37';
+const DEG = Math.PI / 180;
+const CAM = 12 * DEG;              // camera height above the desk plane
+const GUTTER = 560;                // the spine, in scene units
+const CLOUD_HINGE = 574;
+const clamp01 = x => Math.min(1, Math.max(0, x));
+const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const r1 = n => Math.round(n * 10) / 10;
+const litMatrix = b => `${b} 0 0 0 0 0 ${b} 0 0 0 0 0 ${b} 0 0 0 0 0 1 0`;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- shapes ---------- */
+function curveThrough(p) {          // Catmull-Rom through points, as cubic Beziers
+  let d = '';
+  for (let i = 0; i < p.length - 1; i++) {
+    const p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
+    const c1 = [r1(p1[0] + (p2[0] - p0[0]) / 6), r1(p1[1] + (p2[1] - p0[1]) / 6)];
+    const c2 = [r1(p2[0] - (p3[0] - p1[0]) / 6), r1(p2[1] - (p3[1] - p1[1]) / 6)];
+    d += ` C${c1} ${c2} ${p2}`;
+  }
+  return d;
+}
+function hillPath(base, pts) {
+  const last = pts[pts.length - 1];
+  return `M${pts[0][0]} ${base} L${pts[0]}${curveThrough(pts)} L${last[0]} ${base} Z`;
+}
+function puffPath(x0, x1, y0, h, n) {  // a row of paper puffs (clouds, bushes): flat bottom, arcs on top
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const lift = (i === 0 || i === n) ? 0 : h * 0.12;
+    pts.push([x0 + (x1 - x0) * t, y0 - h * Math.sin(Math.PI * t) * 0.72 - lift]);
+  }
+  let d = `M${r1(pts[0][0])} ${r1(pts[0][1])}`;
+  for (let i = 1; i < pts.length; i++) {
+    const [px, py] = pts[i - 1], [x, y] = pts[i];
+    const r = r1(Math.hypot(x - px, y - py) * 0.56);
+    d += ` A${r} ${r} 0 0 1 ${r1(x)} ${r1(y)}`;
+  }
+  return d + ' Z';
+}
+
+/* ---------- the hero plates: drawn standing, hinged on a line of the front page ---------- */
+const PLATES = [
+  { id:'cloud', hinge:CLOUD_HINGE, top:190, blur:1.8, shadow:.5, rise:o => smooth(.06, .6, o), body:() =>
+    [[880,318,150,58,4],[1176,262,196,72,5],[1396,338,132,52,4]].map(([cx, cy, w, h, n]) =>
+      `<g class="cl" data-sx="${cx}"><rect x="${cx - 1.6}" y="${cy - 6}" width="3.2" height="${CLOUD_HINGE - cy + 6}" fill="#B98552" stroke="none"/>` +
+      `<path d="${puffPath(cx - w / 2, cx + w / 2, cy, h, n)}" fill="${C.cream}"/></g>`).join('') },
+  { id:'far', hinge:592, blur:1.4, shadow:.8, top:396, rise:o => smooth(0, .5, o), body:() =>
+    `<path d="${hillPath(592, [[704,500],[760,452],[850,418],[950,446],[1040,500],[1100,514],[1160,482],[1260,412],[1370,396],[1450,428],[1497,452]])}" fill="${C.vio}"/>` },
+  { id:'mid', hinge:642, blur:.7, shadow:1, top:505, rise:o => smooth(.04, .56, o), body:() =>
+    `<path d="${hillPath(642, [[688,586],[740,532],[830,506],[930,540],[1010,600],[1080,622],[1180,602],[1262,546],[1370,516],[1450,532],[1512,572]])}" fill="${C.mag}"/>` },
+  { id:'studio', hinge:718, top:500, blur:0, shadow:1, rise:o => smooth(.2, .9, o), body:() => `
+    <path d="M1175 718 L1175 548 L1203 536 L1203 706 Z" fill="#6A3FD6"/>
+    <rect x="1035" y="548" width="140" height="170" fill="${C.vio}"/>
+    <path d="M1030 554 L1030 516 L1078 534 L1078 508 L1126 526 L1126 500 L1180 520 L1180 554 Z" fill="${C.sun}"/>
+    <circle cx="1105" cy="608" r="34" fill="${C.cream}"/><circle cx="1105" cy="608" r="24" fill="${C.teal}"/>
+    <rect x="1089" y="668" width="32" height="50" rx="3" fill="${C.sun}"/>` },
+  { id:'house', hinge:738, top:532, blur:0, shadow:1, rise:o => smooth(.26, .96, o), body:() => `
+    <rect x="898" y="560" width="18" height="46" fill="${C.mag}"/>
+    <path d="M930 738 L930 624 L962 608 L962 724 Z" fill="#EADBC0"/>
+    <rect x="790" y="622" width="140" height="116" fill="${C.cream}"/>
+    <path d="M946 626 L860 548 L892 532 L978 610 Z" fill="#D9503A"/>
+    <path d="M774 626 L860 548 L946 626 Z" fill="${C.coral}"/>
+    <rect x="808" y="652" width="24" height="24" fill="${C.teal}"/><rect x="888" y="652" width="24" height="24" fill="${C.teal}"/>
+    <rect x="846" y="686" width="28" height="52" rx="3" fill="${C.mag}"/>` },
+  { id:'lab', hinge:748, top:585, blur:0, shadow:1, rise:o => smooth(.3, 1, o), body:() => `
+    <path d="M1425 748 L1425 652 L1452 642 L1452 738 Z" fill="#EADBC0"/>
+    <path d="M1283 652 A67 67 0 0 1 1417 652 Z" fill="${C.teal}"/>
+    <rect x="1344" y="592" width="12" height="56" fill="${C.ink}"/>
+    <rect x="1275" y="652" width="150" height="96" fill="${C.cream}"/>
+    <rect x="1272" y="644" width="156" height="12" fill="${C.sun}"/>
+    <rect x="1334" y="698" width="32" height="50" rx="3" fill="${C.mag}"/>
+    <circle cx="1302" cy="690" r="10" fill="${C.teal}"/><circle cx="1398" cy="690" r="10" fill="${C.teal}"/>` },
+  { id:'front', hinge:812, top:734, blur:.3, shadow:1, rise:o => smooth(0, .48, o), body:() =>
+    `<path d="${hillPath(812, [[666,772],[732,748],[822,734],[912,752],[992,812]])}" fill="${C.coral}"/>` +
+    `<path d="${hillPath(812, [[1150,812],[1222,772],[1322,752],[1432,742],[1534,766]])}" fill="${C.coral}"/>` },
+  { id:'bush', hinge:868, top:830, blur:1.5, shadow:.8, rise:o => smooth(0, .4, o), body:() =>
+    `<path d="${puffPath(684, 806, 868, 50, 4)}" fill="${C.teal}"/>` +
+    `<path d="${puffPath(1002, 1074, 868, 34, 3)}" fill="${C.teal}"/>` +
+    `<path d="${puffPath(1424, 1530, 868, 44, 4)}" fill="${C.teal}"/>` },
+];
+
+function plateFilter(id, blur) {
+  return `<filter id="${id}" x="-20%" y="-45%" width="140%" height="190%" color-interpolation-filters="sRGB">` +
+    (blur ? `<feGaussianBlur in="SourceGraphic" stdDeviation="${blur}" result="src"/>` : '') +
+    `<feColorMatrix in="${blur ? 'src' : 'SourceGraphic'}" type="matrix" data-k="lit" values="${litMatrix(1)}" result="lit"/>` +
+    `<feGaussianBlur in="SourceAlpha" stdDeviation="4" data-k="sb" result="sb"/>` +
+    `<feOffset in="sb" dx="0" dy="0" data-k="so" result="so"/>` +
+    `<feFlood flood-color="#4A2A10" flood-opacity=".2" data-k="sf"/>` +
+    `<feComposite in2="so" operator="in" result="sh"/>` +
+    `<feGaussianBlur in="SourceAlpha" stdDeviation="1.1" result="cb"/>` +
+    `<feOffset in="cb" dx=".9" dy="1.3" result="co"/>` +
+    `<feFlood flood-color="#2B1A0B" flood-opacity=".3"/>` +
+    `<feComposite in2="co" operator="in" result="ct"/>` +
+    `<feMerge><feMergeNode in="sh"/><feMergeNode in="ct"/><feMergeNode in="lit"/></feMerge></filter>`;
+}
+
+/* ---------- the hero scene: desk, book, plates, pull tab, and the cover (lid) that closes over it ---------- */
+function buildScene(svg, P) {
+  const defs = [], out = [];
+  defs.push(
+    `<radialGradient id="${P}-desk" gradientUnits="userSpaceOnUse" cx="240" cy="20" r="1900"><stop offset="0" stop-color="#FFFAF1"/><stop offset=".5" stop-color="#F7EAD6"/><stop offset="1" stop-color="#E6D1B4"/></radialGradient>`,
+    `<linearGradient id="${P}-pageLight" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".26"/><stop offset=".45" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#5A3410" stop-opacity=".16"/></linearGradient>`,
+    `<linearGradient id="${P}-backLight" x1="0" y1="0" x2="1" y2=".7"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".22"/><stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#0E3C34" stop-opacity=".18"/></linearGradient>`,
+    `<linearGradient id="${P}-lean" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A2108" stop-opacity=".75"/><stop offset="1" stop-color="#3A2108" stop-opacity="0"/></linearGradient>`,
+    `<linearGradient id="${P}-crease" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A2108" stop-opacity=".38"/><stop offset="1" stop-color="#3A2108" stop-opacity="0"/></linearGradient>`,
+    `<linearGradient id="${P}-clothLight" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".16"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity=".22"/></linearGradient>`,
+    `<pattern id="${P}-weave" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 .5H5M.5 0V5" stroke="#FFFFFF" stroke-opacity=".05" stroke-width="1"/></pattern>`,
+    `<clipPath id="${P}-label"><polygon points="972,656 1228,656 1238,786 962,786"/></clipPath>`,
+    `<filter id="${P}-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="20"/></filter>`,
+    `<filter id="${P}-tight" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3"/></filter>`,
+    `<filter id="${P}-fback" x="-5%" y="-10%" width="115%" height="125%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/><feColorMatrix in="b" type="matrix" data-k="lit" values="${litMatrix(1)}"/></filter>`,
+    `<filter id="${P}-ftab" x="-40%" y="-20%" width="200%" height="150%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="b"/><feOffset in="b" dx="3" dy="4" result="o"/><feFlood flood-color="#2B1A0B" flood-opacity=".35"/><feComposite in2="o" operator="in" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`
+  );
+  PLATES.forEach(p => defs.push(plateFilter(`${P}-f-${p.id}`, p.blur)));
+
+  const coverFront = '684,552 1516,552 1568,906 632,906';
+  out.push(
+    `<rect x="-3000" y="-3000" width="8000" height="8000" fill="url(#${P}-desk)"/>`,
+    `<polygon points="${coverFront}" transform="translate(34 26)" fill="#4A2A0E" opacity=".34" filter="url(#${P}-soft)"/>`,
+    `<polygon points="${coverFront}" transform="translate(4 7)" fill="#2B1A0B" opacity=".45" filter="url(#${P}-tight)"/>`,
+    // back page: cover board, page, printed sky. It turns on the spine.
+    `<g id="${P}-backWrap" filter="url(#${P}-fback)"><g id="${P}-back">` +
+      `<linearGradient id="${P}-gut" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#0B3A31" stop-opacity=".46"/><stop offset="1" stop-color="#0B3A31" stop-opacity="0"/></linearGradient>` +
+      `<rect x="692" y="171" width="816" height="389" rx="5" fill="${CLOTH}"/>` +
+      `<rect x="696" y="175" width="808" height="385" rx="2" fill="#EADCC2"/>` +
+      `<rect x="700" y="179" width="800" height="381" fill="#FBF3E6"/>` +
+      `<rect x="706" y="185" width="788" height="375" fill="${C.teal}"/>` +
+      `<path d="${puffPath(760, 900, 300, 26, 4)}" fill="#FFFFFF" opacity=".16"/>` +
+      `<path d="${puffPath(1250, 1420, 236, 30, 5)}" fill="#FFFFFF" opacity=".14"/>` +
+      `<rect x="700" y="179" width="800" height="381" fill="url(#${P}-backLight)"/>` +
+      `<rect x="700" y="440" width="800" height="120" fill="url(#${P}-gut)"/>` +
+    `</g></g>`,
+    `<polygon points="${coverFront}" fill="${CLOTH}"/>`,
+    `<polygon points="632,906 1568,906 1565,918 635,918" fill="${CLOTH_EDGE}"/>`,
+    `<g id="${P}-tab"><g filter="url(#${P}-ftab)">` +
+      `<path d="M1330 772 H1376 V888 a10 10 0 0 1 -10 10 H1340 a10 10 0 0 1 -10 -10 Z M1346 878 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 Z" fill="${C.coral}" fill-rule="evenodd" stroke="${CORE}" stroke-width="2" paint-order="stroke"/>` +
+      `<path d="M1346 852 l7 6 l7 -6" fill="none" stroke="${C.cream}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>` +
+    `</g><path id="${P}-ring" d="M1322 846 H1384 V892 a14 14 0 0 1 -14 14 H1336 a14 14 0 0 1 -14 -14 Z" fill="none" stroke="${C.ink}" stroke-width="2" stroke-dasharray="5 4" opacity="0"/></g>`,
+    `<polygon points="650,890 1550,890 1553,902 647,902" fill="#F1E5CF"/>`,
+    `<path d="M649 894 H1551 M648 898 H1552" stroke="#D8C4A2" stroke-width=".8"/>`,
+    `<polygon points="700,560 1500,560 1550,890 650,890" fill="${C.sun}"/>`,
+    `<path d="M1040 890 C1050 842 1142 822 1120 782 C1108 758 1096 740 1100 722 L1112 722 C1112 740 1126 758 1142 782 C1168 828 1100 848 1114 890 Z" fill="${C.cream}" opacity=".92"/>`,
+    `<polygon points="700,560 1500,560 1550,890 650,890" fill="url(#${P}-pageLight)"/>`,
+    `<polygon points="700,560 1500,560 1507,604 694,604" fill="url(#${P}-crease)"/>`,
+    `<polygon id="${P}-leanShade" points="700,560 1500,560 1530,760 670,760" fill="url(#${P}-lean)" opacity="0"/>`
+  );
+  defs.push(`<linearGradient id="${P}-wash" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".2"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".86" stop-color="#3A2108" stop-opacity=".12"/><stop offset="1" stop-color="#3A2108" stop-opacity=".34"/></linearGradient>`);
+  PLATES.forEach(p => {
+    defs.push(`<mask id="${P}-m-${p.id}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-500" y="-500" width="3000" height="2000"><use href="#${P}-t-${p.id}"/></mask>`);
+    out.push(`<g class="plate" id="${P}-g-${p.id}" filter="url(#${P}-f-${p.id})"><g id="${P}-t-${p.id}" stroke="${CORE}" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke">${p.body()}</g>` +
+      `<rect id="${P}-w-${p.id}" x="650" width="900" y="0" height="1" fill="url(#${P}-wash)" mask="url(#${P}-m-${p.id})"/></g>`);
+  });
+  // the cover: closed, it lies on the pages; opening, it swings up on the spine and becomes the back page
+  out.push(`<g id="${P}-lid">` +
+    `<polygon points="684,552 1516,552 1566,894 634,894" fill="${CLOTH}"/>` +
+    `<polygon points="684,552 1516,552 1566,894 634,894" fill="url(#${P}-weave)"/>` +
+    `<polygon points="684,552 1516,552 1566,894 634,894" fill="url(#${P}-clothLight)"/>` +
+    `<polygon points="712,572 1488,572 1534,876 666,876" fill="none" stroke="${CORE}" stroke-opacity=".26" stroke-width="1.6"/>` +
+    `<polygon points="634,894 698,894 641,846" fill="${C.coral}"/><polygon points="1566,894 1502,894 1559,846" fill="${C.coral}"/>` +
+    `<polygon points="958,646 1242,646 1254,798 946,798" fill="#0F2F29" opacity=".35" transform="translate(2 3)"/>` +
+    `<polygon points="958,646 1242,646 1254,798 946,798" fill="${CORE}"/>` +
+    `<g clip-path="url(#${P}-label)"><rect x="940" y="640" width="320" height="170" fill="${C.teal}"/>` +
+      `<path d="${puffPath(1150, 1210, 690, 18, 3)}" fill="${C.cream}"/>` +
+      `<path d="${hillPath(800, [[956,760],[1010,738],[1080,752],[1150,730],[1244,748]])}" fill="${C.mag}"/>` +
+      `<path d="M1008 770 V748 L1024 734 L1040 748 V770 Z" fill="${C.coral}"/>` +
+      `<rect x="1076" y="740" width="34" height="34" fill="${C.vio}"/><path d="M1074 742 V728 L1092 734 V726 L1112 732 V742 Z" fill="${C.sun}"/>` +
+      `<path d="M1150 752 A22 22 0 0 1 1194 752 Z" fill="${C.cream}"/><rect x="1150" y="752" width="44" height="22" fill="${C.cream}"/>` +
+      `<path d="${hillPath(800, [[956,782],[1060,770],[1160,778],[1244,770]])}" fill="${C.sun}"/>` +
+    `</g>` +
+    `<polygon points="958,646 1242,646 1254,798 946,798" fill="none" stroke="#D9C6A6" stroke-width="1.2"/>` +
+    `</g>`,
+    `<path id="${P}-ribbon" d="M1404 892 L1424 892 L1428 968 L1415 954 L1402 968 Z" fill="${C.mag}" stroke="#B83F7A" stroke-width=".8"/>`,
+    `<rect id="${P}-tabmark" x="1304" y="878" width="98" height="146" fill="none"/>`,
+    `<rect id="${P}-capmark" x="1306" y="958" width="1" height="1" fill="none"/>`);
+
+  svg.innerHTML = `<defs>${defs.join('')}</defs>${out.join('')}`;
+
+  const q = s => svg.querySelector(s);
+  const back = q(`#${P}-back`), backWrap = q(`#${P}-backWrap`), backLit = q(`#${P}-fback [data-k=lit]`), lean = q(`#${P}-leanShade`), tab = q(`#${P}-tab`), ring = q(`#${P}-ring`);
+  const lid = q(`#${P}-lid`), ribbon = q(`#${P}-ribbon`);
+  const plates = PLATES.map(p => {
+    const f = `#${P}-f-${p.id}`;
+    return { ...p, g: q(`#${P}-g-${p.id}`), t: q(`#${P}-t-${p.id}`), w: q(`#${P}-w-${p.id}`), lit: q(`${f} [data-k=lit]`), sb: q(`${f} [data-k=sb]`), so: q(`${f} [data-k=so]`), sf: q(`${f} [data-k=sf]`) };
+  });
+  const clouds = [...svg.querySelectorAll('.cl')];
+
+  function render(o) {
+    // 0 → .22: the cover lifts off the pages. .2 → 1: the back page stands, the plates rise.
+    const ky = Math.cos(Math.PI / 2 * smooth(0, .22, o));
+    lid.style.display = ky > .004 ? '' : 'none';
+    lid.setAttribute('transform', `translate(0 552) scale(1 ${ky.toFixed(4)}) translate(0 -552)`);
+    ribbon.setAttribute('opacity', (1 - smooth(.02, .12, o)).toFixed(3));
+    const a = (14 + 88 * smooth(.2, 1, o)) * DEG;
+    back.setAttribute('transform', `translate(0 ${GUTTER}) scale(1 ${Math.sin(a - CAM).toFixed(4)}) translate(0 ${-GUTTER})`);
+    backWrap.style.opacity = smooth(.15, .22, o).toFixed(3);
+    backLit.setAttribute('values', litMatrix((0.8 + 0.2 * o).toFixed(3)));
+    const o2 = clamp01((o - .18) / .82);
+    lean.setAttribute('opacity', (0.42 * (1 - smooth(0, .85, o2))).toFixed(3));
+    const show = smooth(.14, .24, o).toFixed(3);
+    for (const p of plates) {
+      const th = p.rise(o2) * Math.PI / 2;
+      const k = Math.sin(th + CAM) / Math.cos(CAM);   // projected height of a hinged card, 1 when upright
+      const up = Math.sin(th);
+      p.g.style.opacity = show;
+      p.t.setAttribute('transform', `translate(0 ${p.hinge}) scale(1 ${k.toFixed(4)}) translate(0 ${-p.hinge})`);
+      const wh = Math.max(4, (p.hinge - p.top) * k);
+      p.w.setAttribute('y', (p.hinge - wh).toFixed(1)); p.w.setAttribute('height', wh.toFixed(1));
+      p.w.setAttribute('opacity', (0.45 + 0.55 * up).toFixed(3));
+      p.so.setAttribute('dx', (1 + 14 * up * p.shadow).toFixed(2));
+      p.so.setAttribute('dy', (-1 - 8 * up * p.shadow).toFixed(2));
+      p.sb.setAttribute('stdDeviation', (2 + 6 * up).toFixed(2));
+      p.sf.setAttribute('flood-opacity', (0.1 + 0.28 * up * p.shadow).toFixed(3));
+      p.lit.setAttribute('values', litMatrix((0.95 + 0.06 * up).toFixed(3)));
+    }
+    tab.setAttribute('transform', `translate(0 ${(22 + 88 * o).toFixed(2)})`);
+  }
+  function swayClouds(t) {
+    clouds.forEach((g, i) => {
+      const a = t == null ? 0 : Math.sin(t * 0.5 + i * 1.9) * 0.7;
+      g.setAttribute('transform', `rotate(${a.toFixed(3)} ${g.dataset.sx} ${CLOUD_HINGE})`);
+    });
+  }
+  return { render, swayClouds, ring, tabmark: q(`#${P}-tabmark`), capmark: q(`#${P}-capmark`) };
+}
+
+/* ---------- hero wiring ---------- */
+const hero = document.getElementById('hero');
+const svg = document.getElementById('art');
+const input = document.getElementById('open');
+const ctl = document.getElementById('ctl');
+const hit = document.getElementById('tabhit');
+const pa = document.getElementById('pa'), pb = document.getElementById('pb');
+const scene = buildScene(svg, 'h');
+const REST = 0.6;
+let open = REST, tween = 0, photoB = false;
+
+const words = o => o < .1 ? 'Closed' : o < .4 ? 'Opening' : o < .68 ? 'Half open' : o < .92 ? 'Mostly open' : 'Fully open';
+function setOpen(v) {
+  open = clamp01(v);
+  scene.render(open);
+  input.value = String(open);
+  input.setAttribute('aria-valuetext', words(open));
+  if (hero.classList.contains('has-photo')) {
+    pa.style.transform = `translateY(${((REST - open) * 14).toFixed(1)}px) scale(${(1 + open * 0.015).toFixed(4)})`;
+    if (photoB) { pb.style.opacity = smooth(.5, 1, open).toFixed(3); pb.style.transform = pa.style.transform; }
+  }
+}
+function cancelTween() { if (tween) { cancelAnimationFrame(tween); tween = 0; } }
+function arrive() {     // one arrival: the closed book opens to half, then rests
+  const from = 0, to = REST, dur = 3200, t0 = performance.now() + 500;
+  setOpen(from);
+  const step = now => {
+    const t = clamp01((now - t0) / dur);
+    setOpen(from + (to - from) * (1 - Math.pow(1 - t, 3)));
+    tween = t < 1 ? requestAnimationFrame(step) : 0;
+  };
+  tween = requestAnimationFrame(step);
+}
+
+/* framing: the book fills most of the hero, reframed per aspect, never squashed */
+function frame() {
+  const w = hero.clientWidth, h = hero.clientHeight, a = w / h;
+  let vb;
+  if (a >= 1.6) { const H = 800, W = H * a; vb = [1568 - 1.05 * W, 205, W, H]; }        // wide: the book bleeds a little off the right
+  else if (a >= 1.15) { const W = 1450, H = W / a; vb = [158, 1010 - H, W, H]; }       // squarer: desk above for the words
+  else { const W = 840, H = W / a; vb = [1100 - W / 2, 1000 - 0.97 * H, W, H]; }      // portrait: words above, the book below
+  svg.setAttribute('viewBox', vb.map(n => n.toFixed(1)).join(' '));
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  place();
+}
+function place() {
+  const hr = hero.getBoundingClientRect();
+  const t = scene.tabmark.getBoundingClientRect(), c = scene.capmark.getBoundingClientRect();
+  if (!t.width) return;
+  ctl.style.left = (c.left - hr.left) + 'px'; ctl.style.top = (c.top - hr.top) + 'px';
+  Object.assign(hit.style, { left: (t.left - hr.left) + 'px', top: (t.top - hr.top) + 'px', width: t.width + 'px', height: t.height + 'px' });
+}
+
+/* the control: drag the tab (mouse or touch), or arrow keys on the slider */
+let drag = null;
+hit.addEventListener('pointerdown', e => {
+  e.preventDefault(); cancelTween();
+  hit.setPointerCapture(e.pointerId);
+  drag = { y: e.clientY, o: open };
+});
+hit.addEventListener('pointermove', e => {
+  if (!drag) return;
+  // a full pull is the tab's travel on screen, never shorter than 120 px, so small phones stay calm
+  const travel = Math.max(120, 88 * scene.tabmark.getBoundingClientRect().height / 146);
+  setOpen(drag.o + (e.clientY - drag.y) / travel);
+});
+const endDrag = () => { drag = null; };
+hit.addEventListener('pointerup', endDrag);
+hit.addEventListener('pointercancel', endDrag);
+input.addEventListener('keydown', e => {
+  const steps = { ArrowRight:.05, ArrowUp:.05, ArrowLeft:-.05, ArrowDown:-.05, PageUp:.2, PageDown:-.2 };
+  let v = null;
+  if (e.key in steps) v = open + steps[e.key];
+  else if (e.key === 'Home') v = 0;
+  else if (e.key === 'End') v = 1;
+  if (v === null) return;
+  e.preventDefault(); cancelTween(); setOpen(v);
+});
+input.addEventListener('input', () => { cancelTween(); setOpen(parseFloat(input.value)); });
+input.addEventListener('focus', () => scene.ring.setAttribute('opacity', input.matches(':focus-visible') ? '1' : '0'));
+input.addEventListener('blur', () => scene.ring.setAttribute('opacity', '0'));
+
+/* one tiny ambient loop: the paper clouds sway on their sticks. Paused off screen. */
+let heroSeen = true, swayRaf = 0, frozen = false;
+function swayStep(now) { scene.swayClouds(now / 1000); swayRaf = requestAnimationFrame(swayStep); }
+function updateSway() {
+  const on = heroSeen && !document.hidden && !reduce && !frozen;
+  if (on && !swayRaf) swayRaf = requestAnimationFrame(swayStep);
+  if (!on && swayRaf) { cancelAnimationFrame(swayRaf); swayRaf = 0; }
+}
+new IntersectionObserver(([e]) => { heroSeen = e.isIntersecting; updateSway(); }).observe(hero);
+document.addEventListener('visibilitychange', updateSway);
+
+/* ---------- cut-paper edges between sections ---------- */
+document.querySelectorAll('svg.edge').forEach(el => {
+  let s = Number(el.dataset.seed) || 1;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const pts = [];
+  for (let i = 0; i <= 8; i++) pts.push([r1(i * 180), r1(8 + rnd() * 20)]);
+  const line = `M${pts[0]}${curveThrough(pts)}`;
+  el.innerHTML = `<path d="M0 0 L${pts[0]}${curveThrough(pts)} L1440 0 Z" fill="currentColor"/><path class="ln" d="${line}"/>`;
+});
+
+/* ---------- section 2: the invitation nudges once if nobody touches the window ---------- */
+const doll = document.getElementById('doll');
+let nudgeTimer = 0, touched = false;
+const touch = () => { touched = true; clearTimeout(nudgeTimer); };
+doll.addEventListener('pointerover', touch);
+doll.addEventListener('focusin', touch);
+new IntersectionObserver(([e], io) => {
+  if (!e.isIntersecting) return;
+  io.disconnect();
+  nudgeTimer = setTimeout(() => { if (!touched) doll.classList.add('nudge'); }, 1100);
+}, { threshold: .45 }).observe(doll);
+
+/* ---------- section 3: the spreads ---------- */
+const BOARD = CLOTH, BOARD_EDGE = CLOTH_EDGE;
+const PAGE_L = 'M80 112 Q290 90 494 106 L494 554 Q280 556 52 572 Z';
+const PAGE_R = 'M506 106 Q710 90 920 112 L948 572 Q720 556 506 554 Z';
+const stand = (inner, n) => `<g class="pop${n ? ' p' + n : ''}" filter="url(#K-pop)"><g stroke="${CORE}" stroke-width="2.2" stroke-linejoin="round" paint-order="stroke">${inner}</g></g>`;
+const flat = inner => `<g filter="url(#K-flat)"><g stroke="${CORE}" stroke-width="1.8" stroke-linejoin="round" paint-order="stroke">${inner}</g></g>`;
+const tabShape = (x, y, r, fill, s = 1) => `<path transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="M-35 15 L-29 -11 Q-27 -15 -23 -15 L23 -15 Q27 -15 29 -11 L35 15 Z" fill="${fill}"/>`;
+const SPREADS = [
+  { // No. 01 Projects, not tabs: three Projects stand; loose tabs lie about
+    L: `<rect x="0" y="0" width="520" height="620" fill="${C.teal}"/>` +
+       `<path d="${puffPath(330, 430, 190, 26, 3)}" fill="#FFFFFF" opacity=".18"/>` +
+       `<path d="${hillPath(600, [[40,470],[150,446],[290,458],[400,436],[500,450]])}" fill="${C.sun}"/>` +
+       `<path d="${hillPath(600, [[40,520],[200,508],[360,522],[500,510]])}" fill="#F7B23B"/>`,
+    R: `<rect x="480" y="0" width="520" height="620" fill="${C.cream}"/>` +
+       `<path d="M560 180 H700 M560 204 H660 M560 228 H690" stroke="#E7D6BB" stroke-width="5" stroke-linecap="round"/>`,
+    pop: () =>
+      stand(`<path d="${puffPath(170, 300, 214, 50, 4)}" fill="${C.cream}"/><rect x="233" y="200" width="3" height="250" fill="#B98552" stroke="none"/>`, 3) +
+      stand(`<rect x="110" y="398" width="84" height="64" fill="${C.cream}"/><path d="M98 400 L152 350 L206 400 Z" fill="${C.coral}"/><rect x="122" y="412" width="16" height="16" fill="${C.teal}"/><rect x="166" y="412" width="16" height="16" fill="${C.teal}"/><rect x="143" y="432" width="18" height="30" rx="2" fill="${C.mag}"/>`) +
+      stand(`<rect x="228" y="376" width="80" height="78" fill="${C.vio}"/><path d="M224 380 L224 354 L250 364 L250 348 L278 358 L278 342 L312 356 L312 380 Z" fill="${C.sun}"/><circle cx="268" cy="410" r="17" fill="${C.cream}"/><circle cx="268" cy="410" r="11" fill="${C.teal}"/>`, 2) +
+      stand(`<path d="M352 418 A42 42 0 0 1 436 418 Z" fill="${C.teal}"/><rect x="346" y="418" width="96" height="40" fill="${C.cream}"/><rect x="343" y="412" width="102" height="9" fill="${C.sun}"/><rect x="383" y="430" width="22" height="28" rx="2" fill="${C.mag}"/>`, 3) +
+      flat(tabShape(548, 528, -9, C.cream) + tabShape(905, 528, 14, C.mag) + tabShape(560, 470, 8, C.teal, .9) + tabShape(930, 438, -22, C.coral, .9)) +
+      `<g filter="url(#K-lift)">${`<g stroke="${CORE}" stroke-width="1.8" paint-order="stroke">${tabShape(960, 150, 28, C.sun, .85)}</g>`}</g>`
+  },
+  { // No. 02 Come back to it: dusk; the House waits; a ribbon keeps the page
+    L: `<rect x="0" y="0" width="520" height="620" fill="${C.vio}"/>` +
+       [[120,170],[180,240],[300,150],[380,220],[440,160],[250,280],[90,300]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="${C.cream}" opacity=".8"/>`).join('') +
+       `<path d="${hillPath(600, [[40,476],[170,452],[300,470],[420,448],[500,462]])}" fill="${C.teal}"/>`,
+    R: `<rect x="480" y="0" width="520" height="620" fill="#FFE7D6"/>` +
+       `<path d="${hillPath(600, [[506,520],[640,500],[780,512],[948,496]])}" fill="${C.coral}" opacity=".85"/>`,
+    pop: () =>
+      stand(`<rect x="204" y="190" width="3" height="270" fill="#B98552" stroke="none"/><circle cx="206" cy="190" r="40" fill="${C.cream}"/><circle cx="226" cy="178" r="34" fill="${C.vio}" stroke="none"/>`, 3) +
+      stand(`<rect x="292" y="392" width="110" height="80" fill="${C.cream}"/><path d="M278 394 L347 336 L416 394 Z" fill="${C.mag}"/><rect x="308" y="408" width="22" height="22" fill="${C.sun}"/><rect x="364" y="408" width="22" height="22" fill="${C.sun}"/><rect x="336" y="436" width="22" height="36" rx="2" fill="${C.coral}"/>`) +
+      `<path d="M494 92 C500 200 498 380 504 560 L508 612 L499 600 L490 612 L492 560 C488 380 488 200 484 92 Z" fill="${C.sun}" stroke="#D9A21E" stroke-width=".8" filter="url(#K-flat)"/>`
+  },
+  { // No. 03 Steward suggests. You decide: two slips wait in a paper tray. A pressed flower hides in the corner.
+    L: `<rect x="0" y="0" width="520" height="620" fill="${C.sun}"/>` +
+       `<path d="M60 160 H220 M60 186 H180" stroke="#F2B230" stroke-width="6" stroke-linecap="round"/>` +
+       `<path d="${hillPath(600, [[40,490],[180,474],[330,486],[500,470]])}" fill="#F2B230"/>`,
+    R: `<rect x="480" y="0" width="520" height="620" fill="${C.teal}"/>` +
+       `<path d="${puffPath(600, 720, 170, 28, 4)}" fill="#FFFFFF" opacity=".2"/>` +
+       `<g class="flower" id="flower"><path d="M870 517 C872 532 880 542 894 550" fill="none" stroke="#2BA892" stroke-width="2.4" stroke-linecap="round"/>` +
+       [0, 72, 144, 216, 288].map(r => `<ellipse cx="870" cy="503" rx="6" ry="11" transform="rotate(${r} 870 514)" fill="${C.mag}" opacity=".78"/>`).join('') +
+       `<circle cx="870" cy="514" r="4.5" fill="${C.sun}"/></g>`,
+    pop: () =>
+      stand(`<rect x="168" y="318" width="132" height="120" fill="${C.cream}" transform="rotate(-5 234 438)"/><path d="M186 344 H270 M186 364 H250" stroke="#E2CFAF" stroke-width="5" stroke-linecap="round" transform="rotate(-5 234 438)"/>`, 2) +
+      stand(`<rect x="262" y="334" width="124" height="104" fill="#F9C6DD" transform="rotate(5 324 438)"/><path d="M280 358 H360 M280 378 H340" stroke="#EBA3C4" stroke-width="5" stroke-linecap="round" transform="rotate(5 324 438)"/>`, 3) +
+      stand(`<path d="M132 482 L420 482 L404 420 L148 420 Z" fill="${C.vio}"/><path d="M148 420 L404 420 L398 410 L154 410 Z" fill="#6A3FD6"/>`) +
+      stand(`<path d="M64 482 L104 482 L110 446 L58 446 Z" fill="${C.coral}"/><path d="M84 446 C70 410 60 396 66 372 C82 392 88 414 84 446 C92 410 104 392 120 384 C118 410 100 430 84 446 Z" fill="#2BA892"/>`, 2)
+  },
+  { // No. 04 Receipts. Your files: a paper file box; a receipt curls out
+    L: `<rect x="0" y="0" width="520" height="620" fill="${C.mag}"/>` +
+       `<path d="M40 150 H500 M40 230 H500 M40 310 H500" stroke="#D44A8B" stroke-width="2" stroke-dasharray="3 9"/>` +
+       `<path d="${hillPath(600, [[40,494],[200,480],[360,490],[500,478]])}" fill="#C9437F"/>`,
+    R: `<rect x="480" y="0" width="520" height="620" fill="${C.cream}"/>` +
+       `<path d="${hillPath(600, [[506,512],[660,494],[800,506],[948,490]])}" fill="${C.vio}" opacity=".9"/>`,
+    pop: () =>
+      stand(`<path d="M258 352 L306 352 L322 216 L316 208 L310 216 L304 208 L298 216 L292 208 L286 216 L280 208 L274 216 Z" fill="${C.cream}"/><path d="M280 236 H312 M278 254 H302 M276 272 H308 M274 290 H300 M272 308 H304" stroke="#C9B898" stroke-width="2.4" stroke-linecap="round"/><path d="M270 328 H302" stroke="${C.coral}" stroke-width="3" stroke-linecap="round"/>`, 3) +
+      stand(`<rect x="160" y="336" width="210" height="40" fill="${C.sun}"/><rect x="196" y="326" width="56" height="14" rx="3" fill="${C.sun}"/><rect x="176" y="350" width="200" height="34" fill="${C.coral}"/>`, 2) +
+      stand(`<path d="M140 476 L400 476 L400 372 L140 372 Z" fill="${C.teal}"/><path d="M400 476 L438 458 L438 356 L400 372 Z" fill="#2BA892"/><rect x="238" y="402" width="64" height="24" rx="3" fill="${C.cream}"/>`)
+  }
+];
+function buildSpread(svgEl, k, s) {
+  const defs =
+    `<clipPath id="${k}-cl"><path d="${PAGE_L}"/></clipPath><clipPath id="${k}-cr"><path d="${PAGE_R}"/></clipPath>` +
+    `<linearGradient id="${k}-gl" x1="0" x2="1"><stop offset="0" stop-color="#3A2108" stop-opacity="0"/><stop offset="1" stop-color="#3A2108" stop-opacity=".32"/></linearGradient>` +
+    `<linearGradient id="${k}-gr" x1="1" x2="0"><stop offset="0" stop-color="#3A2108" stop-opacity="0"/><stop offset="1" stop-color="#3A2108" stop-opacity=".26"/></linearGradient>` +
+    `<linearGradient id="${k}-lt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".2"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#5A3410" stop-opacity=".14"/></linearGradient>` +
+    `<filter id="${k}-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="16"/></filter>` +
+    `<filter id="${k}-pop" x="-30%" y="-30%" width="170%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="b"/><feOffset in="b" dx="12" dy="6" result="o"/><feFlood flood-color="#3A1E08" flood-opacity=".3"/><feComposite in2="o" operator="in" result="s"/>` +
+      `<feGaussianBlur in="SourceAlpha" stdDeviation="1" result="cb"/><feOffset in="cb" dx="1" dy="1.5" result="co"/><feFlood flood-color="#2B1A0B" flood-opacity=".3"/><feComposite in2="co" operator="in" result="c"/><feMerge><feMergeNode in="s"/><feMergeNode in="c"/><feMergeNode in="SourceGraphic"/></feMerge></filter>` +
+    `<filter id="${k}-flat" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.2" result="b"/><feOffset in="b" dx="1.5" dy="2" result="o"/><feFlood flood-color="#2B1A0B" flood-opacity=".28"/><feComposite in2="o" operator="in" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter>` +
+    `<filter id="${k}-lift" x="-60%" y="-60%" width="260%" height="260%"><feGaussianBlur in="SourceAlpha" stdDeviation="7" result="b"/><feOffset in="b" dx="18" dy="26" result="o"/><feFlood flood-color="#2B1A0B" flood-opacity=".22"/><feComposite in2="o" operator="in" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+  svgEl.innerHTML = `<defs>${defs}</defs>` +
+    `<polygon points="66,104 934,104 970,594 30,594" transform="translate(16 18)" fill="#4A2A0E" opacity=".3" filter="url(#${k}-soft)"/>` +
+    `<polygon points="66,98 500,86 934,98 968,588 500,572 32,588" fill="${BOARD}"/>` +
+    `<polygon points="32,588 500,572 968,588 968,598 500,582 32,598" fill="${BOARD_EDGE}"/>` +
+    `<path d="M52 572 Q280 556 494 554 L494 563 Q280 567 44 583 Z" fill="#EFE2CB"/><path d="M48 577 Q280 561 494 558" fill="none" stroke="#D8C4A2" stroke-width=".8"/>` +
+    `<path d="M506 554 Q720 556 948 572 L956 583 Q720 567 506 563 Z" fill="#EFE2CB"/><path d="M506 558 Q720 561 952 577" fill="none" stroke="#D8C4A2" stroke-width=".8"/>` +
+    `<path d="${PAGE_L}" fill="${CORE}"/><path d="${PAGE_R}" fill="${CORE}"/>` +
+    `<g clip-path="url(#${k}-cl)">${s.L}<rect x="0" y="0" width="520" height="620" fill="url(#${k}-lt)"/><rect x="392" y="0" width="104" height="620" fill="url(#${k}-gl)"/></g>` +
+    `<g clip-path="url(#${k}-cr)">${s.R}<rect x="480" y="0" width="520" height="620" fill="url(#${k}-lt)"/><rect x="504" y="0" width="90" height="620" fill="url(#${k}-gr)"/></g>` +
+    `<path d="M500 96 L500 562" stroke="#3A2108" stroke-opacity=".3" stroke-width="1.2"/>` +
+    s.pop().replace(/url\(#K-/g, `url(#${k}-`);
+}
+const spreads = [...document.querySelectorAll('.spread')];
+spreads.forEach(el => buildSpread(el.querySelector('svg'), 's' + el.dataset.spread, SPREADS[+el.dataset.spread]));
+
+/* each crop is the same real browser, scaled and moved to show one region. Never redrawn. */
+const crops = [...document.querySelectorAll('.crop')].map(el => {
+  const [x, y, w, h] = el.dataset.crop.split(',').map(Number);
+  el.style.aspectRatio = `${w} / ${h}`;
+  return { el, f: el.querySelector('iframe'), x, y, w, h };
+});
+function fitCrops() { for (const c of crops) { const s = c.el.clientWidth / c.w; c.f.style.transform = `scale(${s.toFixed(4)}) translate(${-c.x}px, ${-c.y}px)`; } }
+if ('ResizeObserver' in window) { const ro = new ResizeObserver(fitCrops); crops.forEach(c => ro.observe(c.el)); }
+fitCrops();
+
+/* scroll turns the page: when a spread arrives, the last page turns over and the new pop-ups stand. Then it rests. */
+const turn = el => el.classList.add('turned');
+if (reduce) spreads.forEach(turn);
+else {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { turn(e.target); io.unobserve(e.target); } }), { threshold: .4 });
+  spreads.forEach(el => io.observe(el));
+}
+
+/* ---------- section 4: the pressed flower ---------- */
+const flower = document.getElementById('flower'), findCard = document.getElementById('findCard'), findText = document.getElementById('findText'), findBtn = document.getElementById('findBtn');
+const flowerHit = document.getElementById('flowerHit');
+flowerHit.addEventListener('click', () => {
+  flower.classList.add('found'); findCard.classList.add('found');
+  findText.textContent = 'Found it. Pressed flowers keep for years. So do Projects.';
+  findBtn.hidden = true; flowerHit.hidden = true;
+});
+findBtn.addEventListener('click', () => {
+  flower.closest('.spread').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+  flower.classList.remove('hint'); void flower.getBoundingClientRect(); flower.classList.add('hint');
+  findBtn.textContent = 'Near the bottom corner of a teal page';
+});
+
+/* ---------- section 6: scrolling closes the book ---------- */
+const closeSec = document.getElementById('get'), closeStick = document.getElementById('closeStick');
+const closingSvg = document.getElementById('closing');
+const closing = buildScene(closingSvg, 'c');
+closing.swayClouds(null);
+let closeO = 1;
+function onScroll() {
+  const r = closeSec.getBoundingClientRect();
+  const p = clamp01(-r.top / Math.max(1, r.height - innerHeight));
+  closeO = 1 - smooth(.08, .78, p);
+  closing.render(closeO);
+  const z = smooth(.1, 1, 1 - closeO), lerp = (a, b) => a + (b - a) * z;
+  closingSvg.setAttribute('viewBox', [lerp(560, 560), lerp(150, 452), lerp(1080, 1080), lerp(860, 600)].map(n => n.toFixed(1)).join(' '));
+  closeStick.style.setProperty('--dusk', smooth(0, 1, p).toFixed(3));
+}
+let scrollRaf = 0;
+addEventListener('scroll', () => { if (!scrollRaf) scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; onScroll(); }); }, { passive: true });
+onScroll();
+
+/* test hook: deterministic captures */
+window.__hero = {
+  set(v) { cancelTween(); setOpen(v); },
+  settle() {
+    cancelTween(); frozen = true; updateSway(); scene.swayClouds(null);
+    if (open < REST && !drag) setOpen(REST);
+    document.documentElement.classList.add('still');
+    spreads.forEach(turn); clearTimeout(nudgeTimer); onScroll();
+  },
+  get value() { return open; },
+  get closing() { return closeO; },
+  crops: () => crops.map(c => ({ title: c.f.title, rect: [c.x, c.y, c.w, c.h] }))
+};
+
+addEventListener('resize', frame);
+frame();
+if (reduce) setOpen(REST); else arrive();
+updateSway();
+if (document.fonts) document.fonts.ready.then(place);
+
+/* ---------- drop-in art: art/pop-up-paper-*.jpg replaces the code illustration when present ---------- */
+const ART = '../art/pop-up-paper-';
+const probe = name => new Promise(res => { const i = new Image(); i.onload = () => res(i.src); i.onerror = () => res(null); i.src = ART + name + '.jpg'; });
+(async () => {
+  const portrait = matchMedia('(max-aspect-ratio: 4/5)').matches;
+  const a = (portrait && await probe('a-portrait')) || await probe('a');
+  if (a) {
+    const b = (portrait && await probe('b-portrait')) || await probe('b');
+    pa.src = a;
+    if (b) { pb.src = b; photoB = true; }
+    hero.classList.add('has-photo');
+    document.querySelector('label[for=open]').textContent = 'Slide to open the book';
+    setOpen(open);
+  }
+  const c = await probe('c');
+  if (c) { const s2 = document.getElementById('s2'); s2.style.backgroundImage = `url("${c}")`; s2.classList.add('has-photo'); }
+  const d = await probe('d');
+  if (d) { const img = document.getElementById('dimg'); img.src = d; img.hidden = false; document.getElementById('closing').style.display = 'none'; }
+  for (const [i, name] of ['e', 'f', 'g', 'h'].entries()) {   // one still per feature spread; the product card stays on top
+    const src = await probe(name);
+    if (!src) continue;
+    const sp = spreads[i], img = document.createElement('img');
+    img.className = 'spread-img'; img.alt = ''; img.src = src;
+    sp.querySelector('svg').style.visibility = 'hidden';
+    sp.prepend(img);
+  }
+})();
+})();
+</script>
+</body>
+</html>

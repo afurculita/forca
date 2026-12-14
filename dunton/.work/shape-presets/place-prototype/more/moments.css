@@ -1,0 +1,56 @@
+/* Moments (more/moments.js): the end-of-line tide and rope, and the New Tab lamp.
+ * Three SVG layers over the window, never taking a click: under (water, lamplight) and ink blend into the page
+ * the way watercolour does (multiply on light, screen on dark); the rope and posts are plain. */
+.mofx{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.mofx.u,.mofx.o{mix-blend-mode:multiply}
+:root[data-scheme="dark"] .mofx.u,:root[data-scheme="dark"] .mofx.o{mix-blend-mode:screen}
+/* The edge sits over the page but under a side panel (35) and the end-of-line card (45); the lamp over the box. */
+.mofx.mo-edge{z-index:30}
+.mofx.mo-lamp{z-index:72}
+/* The note says what the end-of-line card will say, where the card will open. */
+.monote{position:absolute;z-index:46;display:flex;align-items:baseline;gap:6px;opacity:0;background:var(--pop);border:1px solid var(--line2);border-radius:9px;padding:6px 10px;font-size:12.5px;line-height:1.35;color:var(--fg);box-shadow:0 6px 18px #33291F1F;white-space:nowrap}
+.monote b{font-weight:600}
+.monote span{color:var(--muted)}
+.monote .lnk{border:0;background:none;padding:0;font:inherit;color:var(--primary);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+/* A2: the New Tab box is solid from its first frame, so the glass fade of styles 6–8 does not play on N2's box. */
+:root[data-wframe] .ntpal.wl-in{animation:none}
+
+/* ---------- The six picked moments (2026-11-07) ---------- */
+/* Keep, a citation's beam and Undo draw over everything for their 0.25–0.65s; a Profile's colour sits on the
+ * chrome (over its parts, under menus at 9). */
+.mofx.mo-keep,.mofx.mo-cite,.mofx.mo-undo{z-index:72}
+.mofx.mo-pf{z-index:6;overflow:hidden;contain:paint}   /* the bleed's circle grows past the chrome: it is clipped here and can never widen the page */
+.monote.motag{z-index:73;padding:5px 9px;pointer-events:none}
+/* keep-a, still form: the space label holds a soft fill for 1s. */
+.mo-keptfill{background:var(--well)!important;transition:none}
+/* cite-ab: the mark lives inside its source and scrolls with it. */
+.mo-cited{position:relative}
+.mocite{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;mix-blend-mode:multiply}
+.mocite.ondark{mix-blend-mode:screen}
+/* profile-a/b: the crossing card keeps its name and sign-in; the chrome's bleed is the colour. */
+.mvcross.mo-plain{background:none;border-color:transparent}
+/* run-a: the lantern's glass holds lamplight and “Ready” beside it, still, until the result is opened. */
+.molamp{fill:transparent;stroke:none}
+:is(.molit,.moready-b) .molamp{fill:#FFD45E}
+:root[data-scheme="dark"] :is(.molit,.moready-b) .molamp{fill:#F2B544}
+.moready{font-size:11.5px;font-weight:600;color:#7A5A0A;white-space:nowrap}
+:root[data-scheme="dark"] .moready{color:#FFD97A}
+.molit .moready{margin-left:auto}
+.molit .moready + em{margin-left:6px}
+.earned .molit em{display:none}   /* two places to a row: “Ready” takes the count's place */
+.earned .moready{flex:none;overflow:visible}
+.ib.moready-b{width:auto;display:inline-flex;align-items:center;gap:4px;padding:0 8px}
+.mo-lighting .molamp,.mo-lighting .moready{animation:moLight .2s cubic-bezier(.2,.7,.3,1) both}
+@keyframes moLight{from{opacity:0}}
+/* last-b: Low tide. The page fades in 0.12s; the hidden tab that holds the empty space never shows in a tab list. */
+:is(.tab,.vtab,.otab)[data-tab^="mo-empty-"]{display:none!important}
+.moempty{position:absolute;inset:0;min-height:260px}
+.mosea{position:absolute;left:0;top:0;pointer-events:none;mix-blend-mode:multiply}
+:root[data-scheme="dark"] .mosea{mix-blend-mode:screen}
+.moempty-w{position:absolute;left:0;right:0;top:50%;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;color:var(--muted)}
+.moempty-w b{font-family:'Bricolage Grotesque',sans-serif;font-size:17px;font-weight:600;color:var(--fg)}
+.btn.monew{border-color:var(--fg);color:var(--fg);font-weight:600}
+.mofade{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;background:var(--bg);animation:moFo .12s forwards}
+.mofade .view{height:100%;overflow:hidden}
+@keyframes moFo{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.mofade{display:none}.mo-lighting .molamp,.mo-lighting .moready{animation:none}}

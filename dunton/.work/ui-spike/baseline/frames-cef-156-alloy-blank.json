@@ -1,0 +1,14 @@
+{
+  "label": "CEF 156 cefsimple alloy native, about:blank",
+  "app": "/Users/afurculita/chromium-build/cef-std/cef_binary_156.0.26+g8ea0c73+chromium-156.0.8078.88_macosarm64/build/tests/cefsimple/Release/cefsimple.app",
+  "url": "about:blank",
+  "flags": [
+    "--use-native",
+    "--use-alloy-style"
+  ],
+  "settle_s": 30,
+  "window_s": 60,
+  "traced_s": 90.1,
+  "counts_in_window": {},
+  "note": "traced_s must exceed settle_s + window_s, or the window was cut short."
+}

@@ -1,0 +1,389 @@
+{
+ "competitor": "chrome",
+ "checkedAt": "2026-10-28",
+ "versionSeen": "156.0.8078.48",
+ "sources": [
+  {
+   "id": "s1",
+   "url": "https://support.google.com/chrome/answer/16283624",
+   "title": "Use Gemini in Chrome",
+   "kind": "help-center"
+  },
+  {
+   "id": "s2",
+   "url": "https://blog.google/products-and-platforms/products/chrome/gemini-3-auto-browse/",
+   "title": "Gemini 3 auto browse in Chrome",
+   "kind": "blog"
+  },
+  {
+   "id": "s3",
+   "url": "https://blog.google/products-and-platforms/products/chrome/gemini-in-chrome-android-auto-browse/",
+   "title": "Gemini in Chrome Android auto browse",
+   "kind": "blog"
+  },
+  {
+   "id": "s4",
+   "url": "/Users/afurculita/Developer/dunton/docs/research/00-ai-browser-landscape/feature-matrix.md",
+   "title": "Dunton feature matrix (Chrome row)",
+   "kind": "repo"
+  }
+ ],
+ "features": [
+  {
+   "name": "Gemini side panel",
+   "category": "ai-chat",
+   "summary": "Persistent Gemini chat across tabs; dock or pop out.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": "2026-01",
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "Click Ask Gemini in toolbar"
+  },
+  {
+   "name": "Current-tab context",
+   "category": "ai-chat",
+   "summary": "Uses current tab by default.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "Open page; ask"
+  },
+  {
+   "name": "Multi-tab context (up to 10)",
+   "category": "ai-chat",
+   "summary": "Add tabs with @ or Add tabs button.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "Type @ in Gemini chat"
+  },
+  {
+   "name": "Share current tab by default setting",
+   "category": "ai-chat",
+   "summary": "Controls default sharing in new chats.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "Settings"
+  },
+  {
+   "name": "Auto browse",
+   "category": "ai-agent",
+   "summary": "Multi-step actions on your behalf with confirms.",
+   "status": "plan-gated",
+   "plan": "Google AI Pro/Ultra (US)",
+   "sinceVersion": null,
+   "sinceDate": "2026-01",
+   "sources": [
+    "s1",
+    "s2",
+    "s3"
+   ],
+   "needsLogin": true,
+   "probeHint": "Enable Let Gemini browse for you"
+  },
+  {
+   "name": "Gemini Live",
+   "category": "ai-chat",
+   "summary": "Talk while you browse.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "Click Live"
+  },
+  {
+   "name": "Media understanding",
+   "category": "ai-chat",
+   "summary": "Ask about audio/video already played.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "Toggle in settings"
+  },
+  {
+   "name": "Connected apps",
+   "category": "integrations",
+   "summary": "Gmail, Calendar, YouTube, Maps, Shopping, Flights.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "Gemini settings > Connected apps"
+  },
+  {
+   "name": "Workspace page access",
+   "category": "integrations",
+   "summary": "Reads Docs via Workspace account.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "History search with Gemini",
+   "category": "navigation-and-search",
+   "summary": "Natural-language search of synced history.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s4"
+   ],
+   "needsLogin": true,
+   "probeHint": "Ask about earlier page"
+  },
+  {
+   "name": "Image transformation (Nano Banana)",
+   "category": "reading-and-capture",
+   "summary": "Edit page images by prompt.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "Right-click image"
+  },
+  {
+   "name": "Personal Intelligence",
+   "category": "ai-memory",
+   "summary": "Opt-in personalization from apps.",
+   "status": "announced",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Universal Commerce Protocol support",
+   "category": "integrations",
+   "summary": "Open agentic commerce standard.",
+   "status": "announced",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Model switcher and recent chats",
+   "category": "ai-chat",
+   "summary": "Switch models, view recent chats.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "Open chat menu"
+  },
+  {
+   "name": "Gemini icon in Mac menu bar",
+   "category": "ui-and-accessibility",
+   "summary": "Show Gemini in menu bar or tray.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "Settings > Gemini"
+  },
+  {
+   "name": "Keyboard shortcut to open Gemini",
+   "category": "ui-and-accessibility",
+   "summary": "Open via shortcut.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "Press shortcut"
+  },
+  {
+   "name": "Precise location, mic, captions permissions",
+   "category": "privacy-and-blocking",
+   "summary": "Toggles for Gemini data access.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "Settings"
+  },
+  {
+   "name": "Age and admin gating",
+   "category": "privacy-and-blocking",
+   "summary": "18+ for Live and auto browse; admin enablement for work accounts.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Gemini in Chrome on Android",
+   "category": "platform-and-distribution",
+   "summary": "Rolled out to US Android incl. auto browse for subscribers.",
+   "status": "regional",
+   "plan": "AI Pro/Ultra for auto browse",
+   "sinceVersion": null,
+   "sinceDate": "2026-06",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Chromebook Plus support",
+   "category": "platform-and-distribution",
+   "summary": "Gemini in Chrome on Chromebook Plus.",
+   "status": "regional",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Regional/language gating",
+   "category": "platform-and-distribution",
+   "summary": "Limited countries and ~60 languages.",
+   "status": "regional",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "AI Mode from omnibox",
+   "category": "navigation-and-search",
+   "summary": "Ask AI Mode from address bar.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": true,
+   "probeHint": "Type in omnibox"
+  },
+  {
+   "name": "AI tab grouping",
+   "category": "tabs-and-windows",
+   "summary": "AI suggests tab groups.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "WebMCP",
+   "category": "developer-and-extensions",
+   "summary": "Standard for structured site-agent interaction (announced).",
+   "status": "announced",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Standard Chrome features (tab groups, profiles, extensions, sync, Safe Browsing, PiP, Reading mode, Widevine)",
+   "category": "developer-and-extensions",
+   "summary": "Core Chrome features are not individually sourced here; this row is an unverified placeholder for a baseline sweep.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  }
+ ]
+}

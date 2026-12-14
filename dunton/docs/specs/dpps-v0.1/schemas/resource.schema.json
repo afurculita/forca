@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dunton:dpps:0.1:schema:resource",
+  "title": "DPPS Resource record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "resource_id",
+    "project_id",
+    "kind",
+    "title",
+    "state",
+    "locator",
+    "created_at",
+    "updated_at",
+    "created_by"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/schema_version"
+    },
+    "resource_id": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+    },
+    "project_id": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "web_page",
+        "local_file",
+        "directory",
+        "repository",
+        "app",
+        "external_object",
+        "conversation",
+        "note",
+        "artifact",
+        "dataset",
+        "image",
+        "pdf",
+        "media",
+        "other"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 20000
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "app",
+        "working",
+        "reference",
+        "waiting",
+        "evidence",
+        "output",
+        "transient",
+        "archived"
+      ]
+    },
+    "storage_mode": {
+      "type": "string",
+      "enum": [
+        "reference",
+        "snapshot",
+        "managed",
+        "generated",
+        "secret"
+      ]
+    },
+    "locator": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "url"
+          ],
+          "properties": {
+            "type": {
+              "const": "web"
+            },
+            "url": {
+              "type": "string",
+              "format": "uri",
+              "maxLength": 8192
+            },
+            "canonical_url": {
+              "type": "string",
+              "format": "uri",
+              "maxLength": 8192
+            },
+            "captured_at": {
+              "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+            },
+            "content_hash": {
+              "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/hash"
+            },
+            "snapshot_path": {
+              "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/relative_path"
+            },
+            "media_type": {
+              "type": "string",
+              "maxLength": 256
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "root_alias",
+            "relative_path"
+          ],
+          "properties": {
+            "type": {
+              "const": "file"
+            },
+            "root_alias": {
+              "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/slug"
+            },
+            "relative_path": {
+              "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/relative_path"
+            },
+            "content_hash": {
+              "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/hash"
+            },
+            "revision": {
+              "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/revision"
+            },
+            "media_type": {
+              "type": "string",
+              "maxLength": 256
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "relative_path",
+            "media_type"
+          ],
+          "properties": {
+            "type": {
+              "const": "artifact"
+            },
+            "relative_path": {
+              "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/relative_path"
+            },
+            "media_type": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "content_hash": {
+              "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/hash"
+            },
+            "revision": {
+              "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/revision"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "provider",
+            "external_type",
+            "external_id"
+          ],
+          "properties": {
+            "type": {
+              "const": "external"
+            },
+            "provider": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "external_type": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "external_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "url": {
+              "type": "string",
+              "format": "uri",
+              "maxLength": 8192
+            },
+            "revision": {
+              "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/revision"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "uri"
+          ],
+          "properties": {
+            "type": {
+              "const": "virtual"
+            },
+            "uri": {
+              "type": "string",
+              "format": "uri",
+              "maxLength": 8192
+            }
+          }
+        }
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "uniqueItems": true
+    },
+    "sensitivity": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/sensitivity"
+    },
+    "egress_policy": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/egress_policy"
+    },
+    "created_at": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+    },
+    "updated_at": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+    },
+    "deleted_at": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+    },
+    "created_by": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/actor"
+    },
+    "provenance": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/provenance"
+    },
+    "extensions": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/extensions"
+    }
+  }
+}

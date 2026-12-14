@@ -1,0 +1,25 @@
+<!-- @dsCard group="Brand" viewport="700x230" name="Survey Motifs In Use" subtitle="One idea, loosened up: hand-cut contours crossed by dashed meridians. Panel ground, bead datum rule, traverse rail, receipt stamp." -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../styles.css"><style>
+body{padding:18px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.v{border:1px solid var(--hair);border-radius:var(--r-card);padding:12px;display:flex;flex-direction:column;gap:10px;justify-content:space-between;min-height:150px}
+.m{font:500 11px/1.4 var(--font-mono);color:var(--text-2)}
+.cont{flex:1;border-radius:var(--r-inner);border:1px solid var(--hair);background:var(--surface-panel);position:relative;overflow:hidden}
+.cont::before{content:"";position:absolute;inset:0;background-color:var(--contour-ink);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='92' viewBox='0 0 132 92'%3E%3Cg fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M-8 24C12 6 30 14 52 24s44 16 66 2 22-8 30-12'/%3E%3Cpath d='M-8 52C14 34 34 44 56 52s42 14 62 0 20-6 30-10'/%3E%3Cpath d='M-8 80C12 62 32 72 54 80s44 12 64-2 22-4 30-8'/%3E%3Cpath d='M8 0v92M72 0v92' stroke-opacity='.5' stroke-dasharray='1 7'/%3E%3C/g%3E%3C/svg%3E") repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='92' viewBox='0 0 132 92'%3E%3Cg fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M-8 24C12 6 30 14 52 24s44 16 66 2 22-8 30-12'/%3E%3Cpath d='M-8 52C14 34 34 44 56 52s42 14 62 0 20-6 30-10'/%3E%3Cpath d='M-8 80C12 62 32 72 54 80s44 12 64-2 22-4 30-8'/%3E%3Cpath d='M8 0v92M72 0v92' stroke-opacity='.5' stroke-dasharray='1 7'/%3E%3C/g%3E%3C/svg%3E") repeat;-webkit-mask-size:132px 92px;mask-size:132px 92px}
+.datumwrap{position:relative;height:12px}
+.datum{position:absolute;left:0;right:0;top:4px;height:8px;background-image:radial-gradient(circle at 1.5px 1.5px,var(--hair-strong) 1.4px,transparent 1.5px),repeating-linear-gradient(90deg,var(--hair-strong) 0 1px,transparent 1px 14px);background-position:0 0,0 3px;background-repeat:repeat-x;background-size:7px 3px,14px 5px}
+.datum-org{position:absolute;left:0;top:0;width:2px;height:13px;border-radius:2px;background:var(--accent)}
+.rail{position:relative;height:14px}
+.base{position:absolute;left:0;right:0;top:6px;height:2px;background-image:repeating-linear-gradient(90deg,var(--hair-strong) 0 2px,transparent 2px 6px)}
+.run{position:absolute;left:0;top:6px;height:2px;width:52%;background:var(--accent)}
+.st{position:absolute;top:3px;width:8px;height:8px;transform:translateX(-50%);border-radius:99px;border:1.5px solid var(--hair-strong);background:var(--surface-page)}
+.st.on{border-color:var(--accent);background:var(--accent)}
+.nd{position:absolute;left:52%;top:0;bottom:0;width:1.5px;background:var(--accent);transform:translateX(-50%)}
+.tape{background:var(--zone-receipt-ground);border:1px solid var(--zone-receipt-hair);border-top-style:dashed;border-bottom-style:dashed;border-radius:3px;padding:8px 10px;font:400 11px/1.5 var(--font-mono);color:var(--text-2);position:relative;overflow:hidden}
+.tape b{font-weight:500;color:var(--text-1)}
+.tape svg{position:absolute;right:-6px;bottom:-10px;color:var(--zone-receipt);opacity:.16}
+</style></head><body>
+<div class="v"><div class="cont"></div><span class="m">panel ground — hand-cut contours crossed by dashed meridians, 5–7.5% per theme</span></div>
+<div class="v"><div style="flex:1;display:flex;flex-direction:column;justify-content:center"><div class="datumwrap"><span class="datum"></span><span class="datum-org"></span></div></div><span class="m">datum rule — beads + chain ticks opening on the origin meridian. never a plain border</span></div>
+<div class="v"><div style="flex:1;display:flex;flex-direction:column;justify-content:center"><div class="rail"><span class="base"></span><span class="run"></span><span class="st on" style="left:33%"></span><span class="st" style="left:66%"></span><span class="st" style="left:99%"></span><span class="nd"></span></div></div><span class="m">traverse rail — stations set behind, dotted ahead, the meridian at current position</span></div>
+<div class="v"><div class="tape">dunton — receipt<br>8 sources · 1 summary<br>→ <b>Kitchen Flooring</b><svg viewBox="0 0 32 32" width="72" height="72" fill="none"><path d="M22 4v23" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M22 12.5a7.5 7.5 0 1 0 0 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><span class="m">receipt tape — perforated edges, coral ground, the d as stamp. printed matter, not chrome</span></div>
+</body></html>

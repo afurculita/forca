@@ -1,0 +1,41 @@
+[probe-cef] DRIVE start: 37 steps
+[probe-cef] FOCUS page got focus
+[probe-cef] FOCUS page got focus
+[probe-cef] DRIVE activate: app active=0 main key=0
+[probe-cef] DRIVE front (orderFrontRegardless)
+[probe-cef] FOCUS [start] first responder=RenderWidgetHostViewCocoa app active=0 main key=0
+[probe-cef] FOCUS page got focus
+[probe-cef] PAGE window focus
+[probe-cef] DRIVE click 345,98 -> window 993 (main) hit=RenderWidgetHostViewCocoa
+[probe-cef] PAGE mousedown x=345 y=34 target=box clicks=1
+[probe-cef] PAGE input focus
+[probe-cef] DRIVE type "pg1" into window 993 first responder=RenderWidgetHostViewCocoa
+[probe-cef] PAGE keydown key=p value_before=""
+[probe-cef] PAGE keydown key=g value_before="p"
+[probe-cef] PAGE keydown key=1 value_before="pg"
+[probe-cef] FOCUS [after-page-click] first responder=RenderWidgetHostViewCocoa app active=1 main key=1
+[probe-cef] DRIVE click 360,32 -> window 993 (main) hit=GPUIView
+[probe-cef] FOCUS [gpui top-bar mousedown] window first responder = RenderWidgetHostViewCocoa
+[probe-gpui] GPUI_INPUT focus
+[probe-cef] DRIVE type "gp2" into window 993 first responder=RenderWidgetHostViewCocoa
+[probe-cef] PAGE keydown key=g value_before="pg1"
+[probe-cef] PAGE keydown key=p value_before="pg1g"
+[probe-cef] PAGE keydown key=2 value_before="pg1gp"
+[probe-cef] FOCUS [after-gpui-click] first responder=RenderWidgetHostViewCocoa app active=1 main key=1
+[probe-cef] DRIVE front (orderFrontRegardless)
+[probe-cef] DRIVE click 550,386 -> window 993 (main) hit=RenderWidgetHostViewCocoa
+[probe-cef] PAGE mousedown x=550 y=322 target=target clicks=2
+[probe-cef] PAGE input blur
+[probe-cef] DRIVE click 589,32 -> window 993 (main) hit=GPUIView
+[probe-cef] FOCUS [gpui top-bar mousedown] window first responder = RenderWidgetHostViewCocoa
+[probe-gpui] GPUI_MENU inline (deferred) open=true
+[probe-cef] DRIVE front (orderFrontRegardless)
+[probe-cef] DRIVE click 150,214 -> window 993 (main) hit=GPUIOverlayView
+[probe-gpui] GPUI_MENU picked "Bookmarks"
+[probe-cef] FOCUS [after-menu-click] first responder=RenderWidgetHostViewCocoa app active=1 main key=1
+[probe-cef] DRIVE front (orderFrontRegardless)
+[probe-cef] DRIVE resize to 800x600
+[probe-cef] DRIVE front (orderFrontRegardless)
+[probe-cef] DRIVE resize to 1300x900
+[probe-cef] DRIVE front (orderFrontRegardless)
+[probe-cef] DRIVE done

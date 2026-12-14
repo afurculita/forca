@@ -1,0 +1,32 @@
+# Astra · g · project-ops build · 2026-10-28
+
+Built the five views on API 1.1; 171 registered states. Browser checks are explicitly deferred to the separate checker. No git or browser-launch commands were used.
+
+Files: `13-activation.g.{js,css,paths.js}`, `17d-run-review.g.{js,css,paths.js}`, `17e-health.g.{js,css,paths.js}`, `25-export-sync.g.{js,css,paths.js}`, `26-vault.g.{js,css,paths.js}` in this folder; shared `views/_shared/astra.project-ops.css`.
+All five register `strip`, `vtabs`, `onerow`, `sidebar`. Pages scroll inside their slot; confirmations use dialog slots and local Tab containment. Run Grant remains a page step, as designed.
+
+Registered states:
+- `13-activation/g` (16): rest, new-view, first-use, general, last-active, default-space, choose-space, resolved, why, ambiguous, disposable, restricted, unavailable, repair, thread-unavailable, difficult.
+- `17d-run-review/g` (39): rest, handoff, sources, payload, permitted, egress-denied, shared-reference, grant, grant-denied, queued, running, reconnecting, reconnecting-r415, attention, canceled, revoked, expired, failed, validating, result, citation, knowledge, edit-proposal, save-confirm, write-pending, receipt, coding, evidence, stale-base, attachment-unavailable, merge-confirm, discard-confirm, merge-pending, browser-request, browser-denied, browser-expired, browser-revoked, permission, retry.
+- `17e-health/g` (31): rest, degraded, unavailable, incompatible, recovering, execution-unavailable, capture-denied, activity, receipt, pending, policy-allow, policy-ask, policy-deny, policy-rejected, policy-revoked, policy-expired, capture-review, capture-failed, retry-capture, run-attention, run-recovery, run-terminal, vault-conflict, vault-moved, vault-editor, vault-invalid, browser-access, find, many-failures, receipt-detail, future-observation.
+- `25-export-sync/g` (35): rest, scope, command, portable, manifest, location, target, connection, mapping, capabilities, preview, items, item, approval, export-approval, active, scheduled, paused, drift, conflict, comparison, moved, deleted, access-denied, import, peer, peer-unproven, receipt, partial, retire, retired, remote-delete, large-plan, pending, exported.
+- `26-vault/g` (50): rest, unavailable, read-only, no-root, locations, folder, search, glob, preview, image, compare, unsupported-pdf, unsupported-notebook, unsupported-office, unsupported-archive, unsupported-binary, unsupported-encoding, unsupported-large, watching, watch-approval, applied, discovered, adopt-approval, semantic, protected, conflict, merge, merge-review, merge-approval, stale-base, moved, folder-moved, missing, duplicate, invalid, unsupported-reconcile, editor-unavailable, editors, new-note, note-approval, review-approval, reviewed, paused, receipt, recovery, confirmation, handoff, pending, external, decision-comparison.
+
+Settings: only `ai.acts`, in `17d-run-review.g.paths.js`. `before-start`: Project Off via Run options (primary, pointer + keys); `during-work`: Profile Off via Run options; `turn-on-in-settings`: Browser menu → Settings → Acts, or ⌘, and keyboard search. No Off undo can turn it on outside Settings. The other four `.paths.js` files register empty inventories.
+Reach is unmeasured. Off paths have one step to the control, explicit effective value/source and matching wording. Core currently scores their safe Home redirect as InPlace=0 and lacks a palette backstop. Settings-only On uses the real `Acts` control, whose current name does not match a need phrase. R-4/R-6 below cover these scoring/wording blockers; no passing Reach or Cold result is claimed.
+
+Heft forecasts only, at 960 × 700; numbers are surface estimates, not sums with the frame:
+| View | Rest, Tab strip | Rest across four frames | Busiest state | Window busy forecast | Band / reason |
+| --- | --- | --- | --- | --- | --- |
+| 13 | ~6; 0 added after resume | ~5–9 | first-use page ~19; wrapped resolved band ~24 | ~32 | Page green; band amber to retain full destination, Profile and Undo |
+| 17d | ~22 enabled; 0 off | ~20–25 enabled | coding ~35 | ~43 | Amber: source scope, missing-authority boundary, code provenance and validation |
+| 17e | ~6 | ~5–8 | receipt-detail ~24 | ~32 | Green: actor, scope and confirmed outcome |
+| 25 | ~9 | ~9–12 | manifest ~30 | ~39 | Amber: included/excluded records and verification boundaries |
+| 26 | ~12 | ~12–14 | conflict ~31 | ~40 | Amber: three labelled versions, with full prose counted, and safe actions |
+The estimates keep page surfaces below 40, dialogs below 32 and assembled tasks below 45. They do not establish the frame replica +5 rule, measured bands, overflow, Reach, gone or felt acceptance.
+
+Departures forced by core data: first-use uses Q1 hiring, cross-Profile activation uses Halden staging; coding r-418 belongs to Async runtime/Tokio, not the notes' Halden passkey example. The source tray uses existing captured Project Knowledge, not fabricated captured Resource IDs. File/record names use available fixtures. Generated Run output is core-issued; original citation bytes are explicitly unavailable. No full source payload, exact diff, hash, permission receipt or remote comparison is invented.
+Not fully buildable yet: exact Run execution/merge/local acceptance, complete destination approval and 400-record stress list, full scoped activity catalog, bounded image/native editor/reveal handoffs, proven sync peer, read-only execution-window access indicator, and future observed-session health. Their registered states preserve work and expose the missing boundary. Unknown authority never enables a Run Start or code merge.
+
+Requests appended to `core/REQUESTS.md`: `R-project-ops-g-1` frozen Run/payload/code records; `-2` destination plans and scoped receipts; `-3` Vault/native data and activation rule; `-4` safe Off navigation Reach/backstops; `-5` exact read-only frame-access record; `-6` Settings-only On wording/scoring.
+Validation: all ten authored JS files passed `node --check`; registration checks found 171 unique states, valid checkpoints/slots and three settings moments. Independent in-memory render smoke covered all 171 states and unmount hooks with zero synchronous exceptions; it is not a browser or accessibility test. Final small idempotence/focus and label fixes passed fresh syntax checks. `verify`, `measure`, `reach`, `gone` were not run, as instructed; `core/files.js` is left to the checker.

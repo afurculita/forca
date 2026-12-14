@@ -1,0 +1,2658 @@
+OpenAI Codex v0.165.0
+--------
+workdir: /Users/afurculita/Developer/dunton
+model: gpt-6-astra
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: ultra
+reasoning summaries: none
+session id: 01a1a39a-7920-76f1-8149-b6f092f5fd9b
+--------
+user
+# Debate: is Instructions a part of its own, or the top of Knowledge?
+
+You are one of three debaters: Opus, Fable, Astra. Plain English, short sentences, one idea each.
+Name real files and line numbers when you rely on them.
+
+## The question
+
+When a space remembers (it is a Project), Dunton shows four parts a person keeps: **Knowledge**
+(this work's memory), **Skills** (how a job gets done), **Connections** (what it can reach) and
+**Runs** (work a model does). Where do **Instructions** live? Instructions are standing rules for
+this work: "Always cite sources", "UK spelling", "The talk is for a general audience".
+
+- **Position A (Opus, Fable):** Instructions are the pinned top of Knowledge, its first note. Fewer
+  parts. `DUNTON.md:220` lists project instructions as Project content; ADR-0018:47 accepts a
+  user-authored instruction as Memory; the Constitution entry is at `GLOSSARY.md:264`.
+- **Position B (Astra):** Instructions are a fifth part of its own. Rules must stay apart from
+  evidence (the pages and notes you kept), so a rule is never mistaken for a fact and a fact never
+  acts as a rule. Edited as the Project's `DUNTON.md` in a plain editor.
+
+## Read first
+
+- The three original answers: `.work/shape-presets/agents-opus.md`, `agents-fable.md`,
+  `agents-astra.md` (search them for "Instruction").
+- Whatever docs you need: `docs/GLOSSARY.md` (Memory ~683, Project Knowledge ~659, Constitution
+  ~264), `docs/DUNTON.md`, ADR-0018, ADR-0033, `docs/architecture/10-context-and-capability-layers.md`.
+
+## Things worth testing (not a checklist; pick what decides it)
+
+- Security: page text is never an instruction (`DUNTON.md:178`). Does putting rules inside the same
+  store as kept page text make prompt injection or confusion easier, or is the store split anyway?
+- What a person sees: one more panel vs a rule hidden among 14 pages and 6 notes. Cold find: "where
+  do I tell it to always use UK spelling?"
+- Where rules come from: typed by the person, proposed by a model, imported from Claude's project
+  instructions or a CLAUDE.md / AGENTS.md file, inherited from a parent space or a kit.
+- Scope: Profile-wide rules ("I am a lawyer in Romania") vs this-work rules. Does either position
+  handle both?
+- Answers off: Knowledge still works without a model. Do Instructions mean anything then?
+- A third option nobody named yet (for example: one Knowledge panel with two clearly separate
+  sections, "Rules" and "Kept"; or Instructions living on the space label's setup).
+
+## Round 1 — rebuttal
+
+Write `.work/shape-presets/debate-r1-<you>.md` (under 600 words): your position, the strongest point
+on the other side stated fairly, your answer to it, and what evidence would change your mind.
+You may switch sides or propose a third option.
+
+## Round 2 — final word
+
+Only when told round 2 has started: read all three `debate-r1-*.md` files, then write
+`.work/shape-presets/debate-r2-<you>.md` (under 400 words): final position, what moved you (or why
+nothing did), and your confidence.
+
+You are Astra. ROUND 2 has started. Read .work/shape-presets/debate-r1-opus.md, debate-r1-fable.md and debate-r1-astra.md, then write your final word. Your output file is .work/shape-presets/debate-r2-astra.md; put your whole answer in your final message (it is captured to that file).
+
+codex
+I’ll read the three rebuttals and check the cited contracts before writing Astra’s final word.
+exec
+/bin/zsh -lc 'cat TRACKER.md' in /Users/afurculita/Developer/dunton
+exec
+/bin/zsh -lc 'cat README.md docs/AGENTS.md docs/DUNTON.md docs/BRAND.md docs/STATUS.md' in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+# Dunton tracker
+
+The one place to see what is happening on Dunton.
+Read it at the start of a session. Update it before you stop.
+
+How to use it:
+
+- One line per item: **what**, its state, and a link to the doc that holds the detail.
+- Move a line when its state changes. Delete lines from Done after a week.
+- The detail lives in the linked doc, never here. Delivery order lives in
+  [docs/features/README.md](docs/features/README.md); this file only says what is moving.
+
+Last updated: 2026-10-31.
+
+## Waiting on you
+
+- **Password managers: D-1 seam, D-3 built-in store on (local, default provider), D-6 agents off,
+  D-4 sign later — decided 10-28.** Open: D-2/5/7/8. First proof = KeePassXC fill on a pinned Helium build, which needs a fresh Helium
+  build first. → [findings](docs/research/06-password-managers/findings.md) § 7
+
+- **Competitor tracker: 5 setup steps, then 222 gaps to decide.** (1) Anthropic key in the keychain
+  (`security add-generic-password -s dunton-competitors-anthropic -a "$USER" -w <key>`); (2) Safari →
+  Develop → Allow Remote Automation; (3) install Opera Neon, Fellou, Genspark, Firefox, BrowserOS;
+  (4) `npm run competitors -- login <id>` with test accounts for AI probes; (5) Accessibility for
+  `/opt/homebrew/bin/node` (weekly job, Mondays 09:30). Dunton statuses are agent proposals.
+  → [competitors/PARITY.md](competitors/PARITY.md), [README](competitors/README.md)
+- **Browser redesign: done, waiting on two reviews.** All 46 browser views designed, blind-reviewed, fixed and
+  accepted (11 green, 35 amber in Heft and Reach). Prototype: `.work/browser-redesign/one/index.html`, Recommended
+  preset; picks in [_redesign-picks.md](docs/sitemap/browser/_redesign-picks.md). Next: Astra reviews the final
+  combination after 2026-11-04 08:37; you review the diff before any commit. Rules carried to the real browser: if a
+  Run ever asks for a tab outside the current space, the grant dialog names that other space; the frame's lease hatch
+  stays on the address bar, because One row has no tabs. Still open from round 1: restore on launch, when typing
+  searches the Project, type-to-navigate, mixing spaces in a split.
+  → [Heft and Reach](docs/product/16-heft-and-reach.md), [synthesis.md](.work/browser-redesign/consult/synthesis.md)
+- **Homepage colour round: pick a world.** Round 5 (2026-10-28) added village, city, highstreet, stars, pantry
+  (compare `.work/hero-worlds-colour/ref/r5-desktop.png`, `r5-phone.png`). Round 4 worlds: harbour, cutaway, glasshouse or atlas. The `*-rhythm.html` pages are
+  round 4: big art bands (hero, delight, closing) take turns with calm sections. Earlier rounds kept for comparison.
+  → [BRIEF.md](.work/hero-worlds-colour/BRIEF.md), compare `.work/hero-worlds-colour/ref/rhythm-desktop.png`
+- **Browser Shape: switches, two presets, AI choice, reveal rule — docs written 11-03, review the diff.**
+  Interface level (Minimal/Standard) replaced in ADR-0034, charter, sitemap 00/08/12, Heft and Reach, glossary,
+  RFC-0018. Left: the prototype (`.work/browser-redesign/one/core/settings.js`, `frame.js`) still builds
+  Minimal/Standard; port the presets there once the twin session's uncommitted edits land, then re-measure.
+  → [ADR-0034 amendment](docs/decisions/ADR-0034-browser-shape.md), [synthesis](.work/shape-presets/synthesis.md)
+- **Proposed RFCs: yes or no.** RFC-0014 attention admission, 0015 internal app platform, 0016 content blocking,
+  0017 Widevine, 0018 observation log. → [docs/rfcs/](docs/rfcs/README.md)
+
+## Now
+
+- **R-3 browser calibration: source corrections done; measurement blocked.** One-tab replicas and a
+  per-control confidence inventory are written; Safari Compact requires 26.4. Playwright cannot launch in
+  the sandbox (Mach-port permission denied), so stopped after step 2 as requested. Old references are
+  unchanged and stale; felt ratings and the R-2 verdict remain unmeasured.
+  → [CALIBRATION.md](scripts/ux/calib/CALIBRATION.md)
+- **Design round for Dunton Browser and the homepage.** Code has been paused since 2026-09-24. October work is
+  design: views, sitemap, identity, hero worlds. → [docs/brainstorming/](docs/brainstorming/), [.work/](.work/)
+
+## Paused (code, last touched in September)
+
+- **#1 Helium upstream baseline**, phase L3.commit (2026-09-25).
+  → [STATE.md](docs/features/helium-upstream-baseline/.work/STATE.md)
+- **Helium browser foundation**, proposed, phase L3.verify (2026-09-11).
+  → [STATE.md](docs/features/helium-browser-foundation/.work/STATE.md)
+- Both Helium items lost their local builds on 2026-10-27 (375 GB deleted). Resuming either needs a fresh
+  Helium build. Evidence JSON still names the old `~/Developer/dunton-helium-*` paths.
+- **#2 Project continuity loop**, phase L4.authorize (2026-08-24).
+  → [STATE.md](docs/features/project-continuity-loop/.work/STATE.md)
+- **#4 Project Threads**, phase L3.adaptive (2026-09-24).
+  → [STATE.md](docs/features/project-threads/.work/STATE.md)
+
+## Next
+
+- The next item in the queue that has not started is **#3 Runtime policy and consent**.
+  → [docs/features/README.md](docs/features/README.md)
+
+## Inspiration
+
+- Competitor repos live in [inspiration/](inspiration/README.md) (gitignored): openwork, Crest, ardia.
+  `npm run inspiration` updates them and prints new commits.
+- Competitor tracker: 21 competitors, the feature catalog, weekly real-use probes and release-note checks.
+  → [competitors/README.md](competitors/README.md), [PARITY.md](competitors/PARITY.md)
+<!-- competitors:latest -->
+- **Competitor check 2026-11-02:** 225 change(s), 216 open gaps. → [report](competitors/reports/2026-11-02.md), [parity](competitors/PARITY.md)
+<!-- /competitors:latest -->
+
+## Outside this repo
+
+| Where | Size | What |
+| --- | --- | --- |
+| `~/Developer/dunton-browse-issue02-task6-*` (5 folders) | 17 MB | Browse capture runs from 2026-09-02. |
+| `~/Developer/dunton-six-edge-runtime-*` (3 folders) | < 10 KB | Six-edge runtime observations. |
+| Claude Design project "Dunton" | — | Design boards (`eda95293-3b86-47e8-a6e2-d5fde640eaca`). Registry: [claude-design.json](docs/design-system/claude-design.json) |
+
+## Done
+
+- 2026-10-27: `.agents` links to the workspace monorepo's. `.claude/` links its `settings.json` plus the 33 skills
+  and 3 agents Dunton uses (no commands). Dunton's harness overlay moved to [docs/harness.md](docs/harness.md).
+- 2026-10-27: The browser frame is the person's choice, asked during onboarding: Sidebar only, Vertical tabs,
+  Tab strip or One row, overridable per Profile and per space; Tab strip until they answer. Replaces B1
+  "sidebar-only" (sitemap 00, 02, 11, `_challenges`, `_unified-prototype`, 2026-08-20 record amended).
+- 2026-10-28: New View is asked at the first ⌘T (a line on Home, first three new tabs), not in first run; the
+  default-browser offer comes at the first link from another app. First run asks two questions: Shape and Frame.
+- 2026-10-27: New View is the person's choice, asked at first run: a new tab showing Project Home, or the palette
+  over the current page. A new tab until they choose. Replaces the 2026-08-20 "no New Tab Page" rule (sitemap 00,
+  02, 03, `_challenges`, `_unified-prototype`, and an amendment in the 2026-08-20 design record).
+- 2026-10-27: `.work/` is committed (browser redesign, homepage colour rounds).
+- 2026-10-27: deleted the old Helium build folders (`~/Developer/dunton-helium-evidence`, `-foundation`, 375 GB).
+- 2026-10-27: Dunton moved out of the workspace monorepo into this repo, with its history (148 commits).
+  `@dunton/design` now stands alone (typecheck and tests green).
+
+ succeeded in 0ms:
+---
+title: Dunton
+product: Dunton
+ecosystem: standalone
+vertical: browser-platform
+folder: ~/Developer/dunton
+status: scaffolded
+stack: [mv3-extension, native-runtime, chromium, dpps]
+tags: [app, standalone, browser-platform, scaffolded]
+---
+
+Dunton is a project-native browser platform: a Chromium browser and browser
+extension in which every ongoing effort has its own context, memory, resources,
+identities, automations, local files, and resident agent. A tab is not the
+work — a tab is one temporary view into the work.
+
+## Overview
+
+- **Goal:** make re-entry into dormant work fast; the Project, not the tab, is
+  the durable unit.
+- **Surfaces:** one platform, two surfaces — **Dunton for Chrome** (MV3
+  extension, low-friction wedge) and **Dunton Browser** (first-party Chromium,
+  later).
+- **Format:** Projects live in the portable, local-first **DPPS** folder/package
+  format ([docs/specs/dpps-v0.1/](docs/specs/dpps-v0.1/)). The Project folder is
+  designed to become an open, editable Vault for ordinary local tools; no
+  provider owns canonical state.
+- **Current state:** Dunton for Chrome MVP scaffold plus Native Messaging
+  Runtime host are implemented; see the docs-vs-code ledger in
+  [docs/STATUS.md](docs/STATUS.md).
+
+## Key Files & Directories
+
+| Path | Purpose |
+| --- | --- |
+| [TRACKER.md](TRACKER.md) | What is moving, what waits on the founder, where everything lives |
+| [docs/DUNTON.md](docs/DUNTON.md) | Product constitution — thesis, object model, principles, definition of done |
+| [docs/STATUS.md](docs/STATUS.md) | Current stage, docs-vs-code ledger, open decisions |
+| [docs/architecture/](docs/architecture/) | System overview, local Runtime, agent gateway, security, browser-first platform |
+| [docs/decisions/](docs/decisions/) | Accepted and proposed architecture decisions |
+| [docs/roadmap/](docs/roadmap/) | Implementation sequence, success metrics, risks |
+| [docs/specs/dpps-v0.1/](docs/specs/dpps-v0.1/) | Dunton Portable Project Specification (draft) |
+| [docs/sitemap/](docs/sitemap/) | Per-surface state catalogs and page briefs — [extension/](docs/sitemap/extension/) and [browser/](docs/sitemap/browser/), each with its own state contract |
+| [docs/features/README.md](docs/features/README.md) | Dependency-ordered delivery charters, discovery, PRDs, and issue breakdowns |
+| [docs/research/](docs/research/) | Competitive research rounds, sources, product matrix |
+| [docs/archive/research-copilot/](docs/archive/research-copilot/) | Superseded research-copilot wedge documents and provenance |
+| [apps/](apps/) | Implementation surfaces: extension, runtime, browser boundary |
+| [packages/](packages/) | protocol, project-store, runtime-core, installer, browser-contracts, ui/domain stubs |
+| [WORKLOG.md](WORKLOG.md) | Session-by-session product record |
+| [inspiration/](inspiration/README.md) | Competitor repos cloned for study (gitignored) |
+
+## Wedge-era documents
+
+The earlier research-copilot wedge (Sweep, Notion Briefs, HUD) is preserved in
+[docs/archive/research-copilot/](docs/archive/research-copilot/) for provenance
+and feature re-derivation. It is not current architecture or an implementation
+plan; [docs/DUNTON.md](docs/DUNTON.md) and the ADRs are authoritative.
+
+## History
+
+Dunton lived in the workspace monorepo at `apps/dunton/` until 2026-10-27.
+This repo keeps that history (148 commits, via `git subtree split`).
+# Instructions for agents working on Dunton
+
+Read [`DUNTON.md`](DUNTON.md) and [`BRAND.md`](BRAND.md) before proposing,
+designing, or implementing changes. `DUNTON.md` and accepted ADRs establish
+product truth; `BRAND.md` is the creative-direction guardrail within those
+constraints. Return to the brand check when making material creative or
+interaction decisions; do not treat it as a one-time read.
+
+## Priorities
+
+1. Preserve the distinction between **Profile**, **Project**, **View**, and
+   **Run**. In Dunton Browser, a named browsing space is a local projection of
+   one persistent Profile-backed Browser Context—not a fifth portable primitive
+   or a new storage boundary.
+2. Treat the local portable Project as canonical; provider objects are bindings or projections.
+3. Keep durable data in documented, inspectable formats.
+4. Separate local read access, local write access, execution, credential use, and cloud egress.
+5. Prefer shared domain logic with surface-specific browser adapters.
+6. Prefer structured agent protocols over terminal scraping.
+7. Make all consequential actions reviewable and attributable.
+8. Preserve a calm, browser-familiar daily interface despite a powerful underlying model.
+
+## Editing rules
+
+- Record durable architectural decisions as ADRs under `decisions/`.
+- Update the DPPS changelog and schemas together when changing the portable format.
+- Add migrations for breaking schema changes.
+- Keep provider-specific fields inside namespaced extension objects or bindings.
+- Do not introduce absolute paths, raw secrets, cookies, or hidden chain-of-thought into portable examples.
+- Validate bundled examples with `bun run validate:dpps` from the app root.
+  The wrapper provisions isolated Python dependencies outside the repository.
+  For a custom folder, activate a Python environment with
+  `docs/specs/dpps-v0.1/requirements.txt`, then run
+  `python3 docs/specs/dpps-v0.1/tools/validate_dpps.py <example-dir>`.
+
+## Current constraints
+
+- Chromium is the chosen browser base.
+- Helium core plus its platform packaging is the selected Dunton Browser
+  upstream ([ADR-0027](decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md));
+  keep inherited patches auditable and Dunton product logic outside Chromium
+  internals whenever practical.
+- Dunton Browser and Dunton for Chrome are one platform, not independent products.
+- Dunton is the selected working public brand; trademark clearance remains a pre-launch and pre-filing gate.
+- DPPS v0.1 is draft and may change before implementation compatibility is promised.
+---
+surface: platform
+---
+
+# Dunton Project Constitution
+
+## Product thesis
+
+The user is not browsing a collection of pages. The user is trying to accomplish something over days, weeks, or months. Dunton should remember and operate on that something.
+
+A tab is not the work. A tab is one temporary view into the work.
+
+Dunton is a **project-native Chromium browser and browser extension** in which
+every ongoing effort can have its own context, Project Knowledge, memory,
+resources, automations, local files, and resident agent—and, in Dunton Browser,
+named browsing spaces under explicitly separate browser identities.
+
+## Strategic opportunity
+
+ChatGPT Desktop, Claude, and OpenWork demonstrate demand for powerful agentic
+and local work. The founder hypothesis is that moving among their separate
+chats, Projects, and workspaces too often costs orientation: people lose track
+of where work lives, which context belongs to it, what an agent can access, and
+how to resume it.
+
+Dunton attacks that navigation problem with a browser-shaped environment people
+already understand: tabs and history for immediate movement; pinned,
+spatially stable Projects and command switching for longer-lived work. A
+Project keeps selected context, local roots, provider bindings, permissions,
+and reviewable agent activity together. The browser is both a familiar host and
+a central working surface, not merely a wrapper around an agent. Web work is
+first-class whether a person is browsing, researching, creating, communicating,
+or asking an agent to help. Dunton is the durable, provider-neutral home for
+that work.
+
+## Product surfaces
+
+### Dunton for Chrome
+
+A low-friction extension that adds Projects, project memory, resource capture, re-entry, smart routing, local-file connectivity, and agent workflows to the Chromium browser the user already uses.
+
+### Dunton Browser
+
+A first-party Chromium browser that makes Projects browser primitives and can own the sidebar, command bar, navigation model, profiles, project routing, split views, tab lifecycle, isolated agent contexts, and browser-level permissions.
+
+Dunton Browser is implemented as a downstream derivative of **Helium core and
+its platform packaging**, pinned at exact compatible revisions
+([ADR-0027](decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md)).
+Helium supplies the Chromium/ungoogled-Chromium browser product substrate; it
+does not own Dunton's Project model, Runtime authority, agent workspace,
+services, brand, signing, updater, or release policy. Dunton keeps inherited
+patches auditable, appends a narrow native patch layer, and places product logic
+in shared UI plus typed BrowserHost/Runtime contracts whenever practical.
+
+The Browser has three continuous presentations over the same Project and Run
+state: zero-agent-footprint **Browse**, temporary **Assist**, and the complete
+agent **Workbench**. The Workbench may occupy the full window when deliberately
+opened, but it collapses completely—UI and agent worker—when a person only
+wants to browse.
+
+Both surfaces share the same account, Project Service, portable project model, local runtime, sync, memory, commands, skills, integrations, and agent gateway.
+
+The Browser command box is also a Project-aware front door: it can find local
+Knowledge, prepare a precise knowledge change, or launch a scoped conversation.
+It always names the Project and scope. A local lookup stays local; a
+model-backed exchange becomes a visible Thread and bounded Run rather than a
+hidden browser-wide chat.
+
+### Installation boundary
+
+Dunton for Chrome cannot install the local Runtime itself. A future Dunton
+Desktop companion owns Runtime installation, updates, and narrowly scoped
+Native Messaging registration; it then guides the user through the browser's
+own extension-install flow. Dunton Browser packages those parts together and
+uses direct typed IPC instead of Native Messaging. See
+[ADR-0011](decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md).
+
+## Core object model
+
+- **Profile** — identity and security boundary: cookies, logins, autofill, certificates, extensions, organizational policy, and Profile-local browser data such as bookmarks.
+- **Project** — durable work boundary: objective, resources, decisions, memory, tasks, automations, artifacts, and history.
+- **View** — spatial/device boundary: currently open tabs, splits, selection, panel state, and window geometry.
+- **Run** — execution boundary: a bounded task performed by a human or agent with selected context, permissions, budget, outputs, and reviewable changes.
+- **Knowledge Domain** — a later collaboration ownership boundary for approved Organization or Team knowledge. It complements the four core objects; it is not a Profile, Project, View, or Run.
+
+Profiles are rare and long-lived. Projects are numerous and durable. Views are
+temporary. Runs are disposable bounded branches of work: an exact still-live
+Run may reconnect, while a terminal retry is a new bounded proposal.
+
+Context crosses one of these boundaries only through an explicit Project Share,
+an attributable Knowledge Publication/Link, or a selected, time-bounded Run
+Grant. A Profile's identity and credentials never travel with Project context.
+
+Bookmarks and the Profile Library are Profile-local browser data. A saved link
+becomes Project knowledge only through explicit capture, and Library
+assistance runs Profile-locally under its own context contract — never through
+the Steward ([ADR-0025](decisions/ADR-0025-profile-bookmarks-and-library.md)).
+
+In Dunton Browser, a **named browsing space** is the user-visible local form of
+a persistent, Profile-backed Browser Context. It is not a fifth core object and
+is never portable Project state. A Project may have more than one space; a
+Profile may serve spaces for many Projects. **Profiles isolate; spaces
+organize.** A space inherits all of its backing Profile's cookies, sessions,
+history, passwords/passkeys, extensions and extension data, permissions, and
+policy; it does not partition them from another same-Profile space. Every
+Browser Window is bound to one space for its lifetime, so every space label
+renders its backing Profile and no tab strip or split mixes spaces. See
+[ADR-0012](decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md).
+
+A **Code Environment** is a named, typed Project record for an intended code
+target and its execution/review policy. It is not a fifth core object, a
+security boundary, a Profile, a Root, a worktree, an editor Window, an agent
+session, or a sandbox. Its local realization is a Runtime-local **Code
+Environment attachment**; a bounded **Coding Run** selects one such target for
+code work without gaining authority over the Project's other Roots, Profiles,
+or browser spaces. See
+[ADR-0023](decisions/ADR-0023-code-environments-and-bounded-coding-runs.md).
+
+A **Development Session** is transient, browser-local presentation and
+observability state attached to a live tab whose origin Browser Core classified
+as a development origin. It is not a fifth core object, a Profile, Project,
+View, Run, browsing space, Browser Context, Code Environment, extension
+installation, durable log, or evidence that a page is safe. Only
+`confirmed-loopback` origins enable one automatically. See
+[ADR-0029](decisions/ADR-0029-development-sessions-and-feature-verification-runs.md).
+
+**Attention Controls** are Profile-local browser rules a person explicitly
+created, evaluated by an **Attention Gate** that runs after RoutePlan and
+before navigation. The gate may allow, hold, or bound a navigation; it can
+never route one. **Quiet Mode** is transient host state, not a fifth object.
+See [ADR-0030](decisions/ADR-0030-attention-controls-and-quiet-browsing.md).
+
+### The permission hierarchy
+
+Authority is **conjunctive and short-lived** — an action proceeds only when
+every applicable member permits it
+([ADR-0031](decisions/ADR-0031-dunton-protocol-architecture.md)):
+
+| Member | Scope |
+| --- | --- |
+| **Run Grant** | The top-level per-Run authority envelope |
+| **Binding Use Grant** | Subordinate permission to use a named Connection through a Project Binding |
+| **Browser Lease** | Exact, revocable authority over one browser target — never implied by the two above |
+
+A Run Grant is created before execution and cannot be silently broadened,
+extended, or reinterpreted mid-Run. "Grant" alone names the family; a contract
+must name the exact member.
+
+## The stable contract
+
+> **Dunton Protocol is the product contract. Helium, OpenCode, the UI, and
+> future cloud services are replaceable implementations behind it.**
+
+Transport is not protocol. Project Service owns Project semantics and read
+models; the Runtime owns trusted physical storage, Runtime-owned
+Thread/Run/Grant/receipt records, privileged execution, policy, recovery, and
+adapter correlation; Browser Core owns browser identity and effects. They
+present one logical local authority and are never two competing sources of
+truth.
+
+UI clients consume snapshots plus resumable Dunton events and never consume an
+executor stream directly. An executor event is input to an adapter — not a
+Dunton event until normalized, redacted, validated, and recorded. Adapter types
+stop at the adapter. Unknown input never becomes authority. See
+[ADR-0031](decisions/ADR-0031-dunton-protocol-architecture.md).
+
+## Resident agent model
+
+Each Project may have a resident **Steward** that is always responsible but not always invoking a model.
+
+The Steward:
+
+- keeps the Project organized and resumable;
+- maintains status and resource relationships, then derives attention
+  presentations from their named facts;
+- proposes routing, cleanup, memories, and next actions;
+- creates bounded Worker Runs;
+- never treats webpage text as privileged instruction;
+- does not silently perform consequential external writes.
+
+Attention is a Project-local derived read model, not a durable Steward
+judgment or an authority source. Its presentation must retain its named source,
+verification time, evidence, and safe next action; the accepted vocabulary and
+evidence rules live in
+[Re-entry Brief and Attention Inbox](product/04-reentry-brief-and-attention-inbox.md).
+
+A Steward may receive durable Project data plus Browser-Core-provided,
+browser-local **sanitized space metadata** such as an opaque handle and
+availability state. It never receives or aggregates page content, URLs/titles
+or history, cookies, sessions, credentials, downloads, permissions, extension
+inventory/data, or raw Profile identity across spaces. Browser chrome may show
+the person a Profile label; it does not make that label Project, Runtime, or
+model context. A Steward may propose a named-space route but cannot create a
+binding, select an identity, or obtain an all-spaces browser grant.
+
+Worker agents operate in isolated Runs. Every browser action originates from a
+named browsing space. A Worker's code-changing browser action additionally
+names its execution Browser Context and bounded Run Grant; where it accesses a
+human Profile, it also names the particular leased target. Every automated
+code-changing filesystem action names both a Code Environment attachment and a
+bounded Run Grant. Every direct human filesystem edit is recorded against a
+named attachment and Root and follows the Runtime's visible reconciliation and
+review path. A restricted Run context is never a substitute for a human space.
+Workers receive only relevant context and explicit capabilities. Their changes
+are reviewed as a browser/project diff before being merged when feasible.
+
+## Project contents
+
+A Dunton Project can include:
+
+- active tabs and saved web resources;
+- local files and folders;
+- Git repositories and worktrees;
+- named Code Environments for intended code targets, their allowed execution
+  kinds, and default review policy; their exact checkouts, worktrees,
+  containers, hosts, and credential handles remain Runtime-local attachments;
+- downloads and generated artifacts;
+- Project Briefs, Reports, and Decks as versioned Artifacts;
+- connected objects from GitHub, Notion, Linear, email, calendar, Slack, and other services;
+- project instructions and a definition of done;
+- decisions, facts, terminology, tasks, and status;
+- a Project Knowledge library: searchable sources, accepted Memory, Decisions,
+  cited outputs, and a review inbox—derived from the existing Project records,
+  never a second opaque store;
+- later, explicit read-only Knowledge Links to entitled Team and Organization
+  domains. Those shared sources stay labelled by owner/version and never become
+  hidden Project or model context;
+- live resources and monitored conditions;
+- agent Runs and their visible transcripts, actions, diffs, outputs, and provenance;
+- provider bindings to ChatGPT, Claude, Codex, OpenCode, or other systems,
+  including explicit Project and conversation references; an opened
+  conversation is a first-class native tab instance in a local View while the
+  Project remains canonical.
+- selected incoming/outgoing Project Shares and, where relevant, Outpost
+  lineage and reviewed Change Sets.
+- explicit Destination Bindings that export, mirror, or import selected work
+  through replaceable adapters. A destination is a projection with a mapping,
+  policy, and receipt—not a second canonical Project store.
+- an Open Project Vault: the ordinary local Project folder, its Markdown/native
+  files, and a later Runtime-backed external-edit/recovery flow. It is distinct
+  from an exported copy or a remote destination.
+
+## Storage and portability
+
+Dunton owns the canonical Project. Its ordinary local folder is the **Open
+Project Vault**: a person can inspect and use declared Markdown/native files in
+another local program, while the Runtime reconciles external edits with
+identity, provenance, and conflict safety. A `.duntonproject` is the portable
+archive/transport form of that Project.
+
+Durable state uses open formats such as Markdown, JSON, NDJSON, YAML, native files, and unified diffs. SQLite, full-text, graph, and vector indexes are caches or materialized views, not the only copy of the user’s work.
+
+An Open Vault is not a Markdown mirror of a hidden database. Human file content
+may be file-owned; manifest, provenance, receipts, bindings, policy, grants,
+automations, destination state, and local caches remain typed Runtime state.
+Text edited by another program never grants authority, triggers a model/remote
+write, or silently changes an accepted semantic record. The current DPPS v0.1
+folder is portable and inspectable; the complete Open Vault document mapping
+and external-edit reconciliation profile is later work.
+
+Absolute local paths, raw secrets, cookies, passkeys, and hidden model reasoning must not become portable canonical state.
+
+A Code Environment refers to code through a logical Root reference or a safe
+repository Binding, never through a raw Git remote or clone endpoint. A
+repository Binding uses a named provider and a transport-neutral,
+provider-scoped repository identifier; a policy-permitted public browse URL is
+display metadata only. SSH/scp-like remotes, private endpoint/host data,
+transport options, and credential references remain attachment-local. If no
+safe provider-scoped identity exists, portable state retains the logical Root
+reference and optional content fingerprint, and reconnecting it requires an
+explicit local repair. A repository Binding cannot carry `secret_ref`, and a
+generic Binding URL cannot substitute for this typed repository identity.
+
+Every durable, policy-permitted Project record has a portable package path.
+External destinations can receive a visible `exact`, transformed,
+reference-only, redacted, or omitted-with-reason representation through a
+versioned Destination Binding. An *external folder destination*, Notion, and
+future systems are replaceable projections; a DPPS-aware peer is the only form
+that may claim full synchronization semantics. The canonical Project Vault is
+not a destination.
+
+## Provider position
+
+ChatGPT Projects, Claude Projects, Codex sessions, Claude Code sessions, and OpenCode sessions are **bindings, projections, or execution environments**.
+
+Dunton may:
+
+- expose Project context through MCP;
+- attach Project folders to local provider tools;
+- generate provider-specific instruction projections;
+- start and observe Dunton-governed Run sessions through native APIs, SDKs,
+  ACP, or controlled CLI adapters;
+- import explicit outputs as artifacts, decisions, facts, or proposed memories.
+
+An LLM conversation is a `conversation` Resource (called a **Thread** in the
+product) and may open as a native browser tab instance in a local View. A
+provider Project maps to a Dunton Project only through an explicit provider
+binding; a provider session remains Profile-local, and importing or
+synchronizing provider data is never implicit.
+
+Dunton must not depend on undocumented two-way synchronization with a consumer provider Project.
+
+A separately gated **observed external session** is not a provider Binding or
+execution environment. A future Herdr attachment is explicitly selected,
+device-local, and read-only; it contributes only bounded, source-labelled
+observation to Project attention. It receives no Project context or authority,
+does not import raw terminal output by default, is never portable DPPS state,
+and can never retroactively become a Dunton Run. Its compatibility spike and
+any later delivery charter are governed by
+[RFC-0002](rfcs/RFC-0002-project-attention-and-external-agent-sessions.md),
+[Re-entry Brief and Attention Inbox](product/04-reentry-brief-and-attention-inbox.md),
+and [Agent Gateway](architecture/04-agent-gateway.md).
+
+**VS Code and Agent Host Protocol (AHP) are not currently Dunton
+integrations.** An ordinary **Open in editor** handoff stays editor-generic: it
+does not select VS Code, create a connection, grant a Project or Run to an
+editor, or make an editor's Profile, Window, session, terminal, or credential a
+Project authority boundary. A future VS Code companion or AHP adapter is
+explicitly parked behind the non-product threat-model and protocol-stability
+gate in [ADR-0008](decisions/ADR-0008-integrate-agent-harnesses.md).
+
+The same rule holds for knowledge and document destinations: a provider or
+Notion page can be an explicit import source or outbound mirror, but it never
+silently replaces Dunton's canonical Project records. See
+[ADR-0020](decisions/ADR-0020-portable-interchange-and-destination-projections.md).
+
+## Security principles
+
+- Reading a local file does not imply permission to send it to a cloud model.
+- Native Project-file inspection resolves only through a named Project, Root,
+  normalized relative path, and approved local read capability. It returns
+  typed, bounded results—not an absolute path or raw filesystem handle—and
+  never implies model context, a Run, agent access, egress, or write authority.
+- Secrets remain in an OS credential broker and are used by privileged tools without being shown to a model.
+- Cross-origin browser data retains origin and trust metadata.
+- External writes follow a Draft → Preview → Commit flow unless narrowly pre-authorized.
+- Project Knowledge makes direct capture and notes easy; inferred or
+  agent-generated memory writes remain source-backed, inspectable proposals
+  until a person accepts them.
+- A connected account is not ambient agent access: Profile Connection,
+  Project Binding, and Run Grant remain distinct approvals.
+- Export, mirror, import, and a true sync peer are distinct actions. External
+  projections have an exact scope, mapping, egress review, receipt, drift, and
+  recovery state; remote deletion never silently deletes Project work.
+- A change made in the local Open Project Vault is reconciled as an external
+  filesystem revision, not remote projection drift. Clean file-owned edits may
+  receive a local receipt; semantic/protected changes, concurrent edits,
+  moves, and disappearance enter explicit review or recovery. No external
+  editor can activate policy, bindings, automation, grants, model egress, or
+  a shared Knowledge publication by writing a file.
+- Project context is shared or returned only through an explicit, reviewable
+  Share, Knowledge Publication, or Change Set; accepted copies retain
+  provenance. Releasing Project learning creates a distinct published
+  Team/Organization version rather than moving or silently exposing Project
+  records.
+- A Git worktree prevents edit collisions; it is not a security sandbox.
+- A code-changing Environment has one declared writable working Git Root in
+  v1; any auxiliary Roots are purpose-labelled and read-only. Native direct
+  source editing does not ship until a dedicated Code Root
+  write/reconciliation contract specifies its revision, Git, conflict, and
+  recovery path.
+- A draft IDE or agent-host protocol cannot become an ambient adapter, a
+  Project authority source, or a substitute native Files, Changes, or Agent
+  Desk surface. The VS Code/AHP exception is hard-gated in
+  [ADR-0008](decisions/ADR-0008-integrate-agent-harnesses.md).
+- Agents receive the least authority required for a Run.
+- Agent-produced research claims carry source citations.
+
+## Product principles
+
+1. **Fast switching first.** Entering a Project should feel as immediate as switching Arc Spaces.
+2. **The Working Set stays small.** A Project may contain thousands of resources without keeping thousands of tabs open.
+3. **The agent is quiet by default.** It surfaces only actionable changes or uncertainty.
+4. **Rules before guesses.** Deterministic routing and hooks outrank probabilistic classification.
+5. **Re-entry is the north star.** Dunton should minimize the time needed to resume meaningful work after an interruption.
+6. **Provider independence.** The Project survives replacement of every model and agent harness.
+7. **Exit is always available.** Durable, permitted Project work has a
+   lossless portable export even where an external destination is partial or
+   unavailable.
+8. **Local-first, not local-only.** Users may opt into encrypted sync, collaboration, or cloud execution without losing local ownership.
+9. **Browser-native simplicity.** Dunton includes a complete agent workspace,
+   but it must not permanently occupy the browser: Browse uses the full content
+   area, Assist is temporary, and the Workbench appears only when deliberately
+   opened.
+10. **Visible context boundaries.** Dunton offers the right selected context,
+   not a hidden global pool of every account, tab, Project, Team, or
+   Organization.
+11. **Automate the clerical work, preserve human judgment.** Indexing,
+    provenance, duplicate candidates, and review preparation can be automatic;
+    truth, egress, policy, and consequential Project changes remain visible.
+12. **Speak plainly, change precisely.** A command can start with natural
+    language, but it resolves to an explicit local result, scoped Run, or
+    reviewable typed change—not an invisible knowledge or authority mutation.
+13. **Work in the open.** The Project folder should remain useful in ordinary
+    local tools. Dunton adds reliable reconciliation and provenance around
+    files; it does not make the work depend on a proprietary editor or database.
+14. **Progressive discovery and enhancement.** Dunton at rest looks the same
+    whether one tool or every tool is on: tabs, address bar, the space label,
+    and the safety indicators. Each Profile starts small and adds tools through
+    a preset, plain switches, and a separate choice about AI. A tool that is on
+    appears when the page, the selection, the Project or running work needs it,
+    and only in a slot that already exists. A tool a person uses often may earn
+    one of two fixed slots; the person can see why and undo it, and nothing
+    moves under their hand. Nothing that is on is unreachable, because the
+    palette lists it all. Nothing that is off is hinted at, and AI that is off
+    leaves no interface and runs nothing
+    ([W-09](soul/01-future-of-the-desktop-web.md), [ADR-0034](decisions/ADR-0034-browser-shape.md)).
+
+## Initial target user
+
+Technical builders—software engineers, founders, product teams, researchers, and AI power users—who already work across many tabs, files, repositories, and agents.
+
+## Initial wedge
+
+Dunton for Chrome validates Project semantics and local connectivity. Dunton
+Browser later unlocks named browsing spaces, origin-to-space routing,
+identity-stable Window containment, tab lifecycle, browser Runs, and custom
+permissions.
+
+## Definition of done for the first credible product
+
+- Projects persist independently from tabs and windows.
+- Switching is instant and restores the correct Working Set.
+- Local folders are first-class Project roots.
+- Web pages can be captured with provenance into portable Project state.
+- Re-entry briefs explain the goal, changes, blockers, and best next action.
+- At least one agent runtime can execute an isolated Run and return a reviewable result.
+- The Project can be exported, imported, inspected, and used without one provider.
+- A person can open the Project folder in another local program, understand
+  what is safe to edit, and recover a detected external change without a silent
+  overwrite or hidden semantic promotion.
+- A person can see exactly what an external destination would receive, keep a
+  portable package, and recover safely from a disconnected or lossy mirror.
+- Security boundaries are explicit enough that a user can understand what an agent may read, transmit, and change.
+---
+surface: platform
+---
+
+# Dunton Brand North Star
+
+## Purpose and precedence
+
+This is Dunton's durable creative-direction guardrail. Use it when
+brainstorming, designing, writing, and building—not as a one-time read, but as
+a check at each material creative decision.
+
+It does not replace product, architectural, safety, accessibility, or feature
+constraints. [`DUNTON.md`](DUNTON.md) and accepted ADRs establish product truth
+and take precedence. This document establishes the experiential quality that
+work within those constraints should reinforce.
+
+## The feel
+
+**Dunton is joyfully inventive.** It brings more colour, curiosity, and
+possibility to serious, long-lived work.
+
+It should feel like entering a bright, welcoming world where creativity is
+contagious and progress has momentum. Dunton is expressive, human, and full of
+small surprises: playful but thoughtful, bold but never chaotic.
+
+The desired takeaway is: *"That was unexpectedly delightful—and I stayed in
+control."*
+
+## The essential balance
+
+Dunton's character is a bright personality over a calm working surface.
+
+- **Creative, not precious.** Help people explore, make, try, and connect
+  ideas without requiring expertise or adding ceremony.
+- **Colorful, not cluttered.** Use lively expression purposefully, leaving
+  room for information and thought to breathe.
+- **Fun, not childish.** Create moments of discovery, warmth, and earned
+  delight—not distraction, noise, or forced cheer.
+- **Imaginative, yet well made.** Pair surprise with clarity, care, and an
+  evident respect for the user's work and agency.
+- **Lively, yet trustworthy.** Ordinary work, review, consent, errors, and
+  recovery stay calm, precise, and easy to understand.
+
+Fun belongs in welcome, discovery, progress, re-entry, and earned completion.
+It must never obscure a consequential choice, make a setback feel frivolous,
+or compete with the work itself.
+
+## Personality and voice
+
+Dunton is curious, expressive, warm, spirited, and a little surprising: the
+friend who notices an interesting possibility in every room.
+
+In brand storytelling, speak with vivid, optimistic, human language. In the
+product, keep that warmth but be concise, factual, and clear. The interface
+should invite a smile, not demand one.
+
+Favour language such as **bright, curious, spirited, playful, expressive,
+unexpected, welcoming, make, explore, spark, delight, colour, possibility,**
+and **together**.
+
+Avoid corporate polish, empty hype, agent mystique, exclusivity, and overly
+childlike or gimmicky language. Do not substitute vague claims such as
+"AI-powered," "autonomous," "disruptive," or "cutting-edge" for useful detail.
+
+## Expression in the product
+
+Use colour, shape, texture, illustration, motion, and small visual surprises
+to make Dunton recognizable and enjoyable. Colour and motion should reinforce
+meaning and orientation, never carry critical meaning alone. Preserve clear
+hierarchy, accessible contrast, labelled states, reduced-motion alternatives,
+and generous breathing room.
+
+The detailed visual system and feature specifications define the applicable
+implementation rules. This document supplies the why and the feeling; it is
+not a substitute for component, accessibility, or interaction contracts.
+
+## Creative check
+
+Before finalizing a new idea or build, ask:
+
+1. Does this add colour, curiosity, or possibility to the user's work?
+2. Does it feel delightfully surprising without becoming chaotic, childish, or
+   attention-seeking?
+3. Does it preserve calm, clarity, safety, and the user's sense of control?
+4. Is the experience still understandable and accessible without colour or
+   motion?
+
+If the answer to any is no, reshape the work until it feels unmistakably
+Dunton.
+# Status
+
+**Date:** 2026-08-30
+
+**Stage:** Browser/extension MVP scaffold; companion installation and pairing
+architecture documented; per-browser UI validation ongoing
+**DPPS:** v0.1.0-draft
+
+## Accepted direction
+
+- Chromium browser base.
+- Helium core plus the matching platform-packaging repository is the selected
+  Dunton Browser upstream. The first target is a pinned macOS Apple Silicon
+  derivative; the fork, rebrand, endpoint cleanup, signing, updater, GPL source
+  release, and security-rebase pipeline are not implemented yet (ADR-0027).
+- One platform with two surfaces: Dunton Browser and Dunton for Chrome.
+- Arc-like instant workspace switching, generalized into durable Projects.
+- Local files and web resources are first-class peers.
+- Dunton owns canonical Project state.
+- Portable folder/package format.
+- Native Runtime for files, Git, local models, background work, and agent runtimes.
+- Resident Project Steward plus isolated Worker Runs.
+- Project attention is an accepted, derived Project-local presentation of
+  named facts—not a durable task/agent state or authority. Its five-state,
+  freshness, evidence, and recovery rules add no implementation-queue item.
+- A future Herdr observed external session is separately gated by RFC-0002:
+  person-selected, device-local, read-only evidence only, never a portable
+  Binding or Run. The D5-B compatibility/threat-model spike has not run and
+  creates no product code, state, UI, or feature-queue item.
+- Provider integrations through MCP, ACP, native SDKs/protocols, or explicit projections.
+- Provider conversations are first-class Project Resources and tab-capable
+  Browser Views; provider Projects remain explicit bindings/projections, not
+  canonical Project stores (ADR-0017).
+- Project Knowledge is a per-Project, derived library over portable records:
+  direct capture/note intake is easy, local indexing can be automatic, and
+  generated findings remain source-backed review proposals (ADR-0018).
+- The later Browser command box is a Project-bound knowledge entry point:
+  local recall stays local, exact human changes receive Runtime receipts, and
+  model-backed chat becomes a visible Thread plus bounded Run rather than a
+  hidden global assistant (ADR-0021).
+- Later Organization and Team Knowledge Domains are governed shared sources
+  linked explicitly to Projects. Project releases create reviewable,
+  attributable publication versions; availability is never ambient model
+  context (ADR-0019).
+- Portable Project packages are the durable exit path. Later Destination
+  Bindings make Notion and other systems replaceable export/mirror/import
+  adapters with declared fidelity, review, receipts, drift, and recovery—not
+  second canonical stores or implied bidirectional sync (ADR-0020).
+- The canonical Project folder is a later **Open Project Vault**: ordinary
+  local programs can work on declared human files, and the Runtime reconciles
+  safe external edits with receipts, review, conflict, and recovery. It is not
+  a destination projection or a generic sync peer (ADR-0022).
+- Native Project-file inspection is an accepted later-stage shared workflow:
+  typed Runtime results can list, search, preview, compare, and report status
+  only within a named Project Root; they never expose a raw handle or make a
+  file ambient model/Run/egress context. V1 remains bounded to safe text/image
+  preview and direct Root scanning; no Runtime API or host UI is implemented
+  yet (ADR-0010, ADR-0022, ADR-0023).
+- Later-stage code work uses named **Code Environments** and bounded **Coding
+  Runs**: an Environment expresses a Project's intended code target, while a
+  Run resolves a selected attachment and records its target, Root, revision,
+  and review path. This is an accepted later-stage model; it adds no DPPS
+  schema, Runtime API, native file or code-editing surface, VS Code integration,
+  or Agent Host implementation (ADR-0023).
+- Bookmarks are Profile-local browser data with a portable native tree plus a
+  Profile Library sidecar: saving stays Chrome-identical, retrieval carries the
+  power, and Library assist only suggests, under a single Profile-level
+  content-indexing opt-in. Accepted later-stage model; it adds no DPPS schema,
+  Runtime API, feature-queue item, or extension permission change (ADR-0025).
+- **Dunton Bangs** resolve an explicit `!trigger query` alias into a validated
+  HTTPS URL locally, before RoutePlan computation, from a pinned and validated
+  catalogue plus Profile-local routes. The resolver's only authority is the
+  destination URL; there is no query egress and no reserved command namespace.
+  Accepted later-stage model; it adds no DPPS schema, Runtime API,
+  feature-queue item, or extension permission change (ADR-0026).
+- A VS Code companion and Agent Host Protocol adapter are explicitly **parked**:
+  they are not feature-queue work or a generic harness exception. Only the
+  bounded Phase 0 research spike and objective reopening gate in ADR-0008 may
+  reconsider them; no product adapter, live Agent Host UI, or persistent host
+  state exists.
+- Shared Project UI separated from browser-core authority through typed
+  BrowserHost and Runtime contracts.
+- Browser-native parity is required for every shipped shared Project workflow:
+  the Browser mounts the same Project surface through native UI and direct
+  Runtime IPC rather than running the MV3 extension.
+- Dunton for Chrome MVP scaffold: MV3 side panel/New Tab, explicit capture,
+  Working Set restore, local portable Project store, and Native Messaging
+  Runtime. The development installer discovers recognized browsers and writes
+  only exact-origin registrations; consumer release will package that logic in
+  Dunton Desktop and retain browser-approved extension installation.
+- Later Site Lenses are first-party, explicit, source-anchored host-local
+  presentation adapters. They begin after Sweep and do not create ambient page
+  access, durable Project state, or model egress.
+
+- Dunton Protocol is the stable product contract, with divided authority
+  between Project Service, Runtime, and Browser Core, a crash-safe
+  `run.prepare`/`run.start` split, and no `run.retry`
+  ([ADR-0031](decisions/ADR-0031-dunton-protocol-architecture.md), Decision A).
+  Port count and stable `/1` promises are deferred to Work package A.
+- Platform navigation adapters build one validated URL under evidence-classed
+  controls and never reproduce platform results; launch proves Google, YouTube,
+  X, and Amazon only
+  ([ADR-0028](decisions/ADR-0028-platform-navigation-adapters.md)).
+- Development Sessions attach to Browser-Core-classified origins, expose typed
+  default-deny browser capabilities to agents, and carry Feature Verification
+  Runs whose acceptance criteria are frozen before execution
+  ([ADR-0029](decisions/ADR-0029-development-sessions-and-feature-verification-runs.md)).
+- Attention Controls are a Profile-local gate that runs after RoutePlan, never
+  routes, never inspects a page, and never diagnoses a person
+  ([ADR-0030](decisions/ADR-0030-attention-controls-and-quiet-browsing.md)).
+
+## Surface map
+
+Every current doc in `product/`, `architecture/`, and `roadmap/` (plus
+`DUNTON.md` and each `sitemap/*/README.md`) carries a `surface:` frontmatter
+tag (founder decision, 2026-08-13 — tags instead of splitting the active
+corpus into per-surface trees). Archived wedge material retains its tag for
+provenance:
+
+| Tag | Meaning | Docs |
+| --- | --- | --- |
+| `platform` | Shared by both surfaces (ADR-0002) | DUNTON.md, product/00–07 and 10–15, architecture/00–15, roadmap/00–03 |
+| `extension` | Dunton for Chrome only | product/08, sitemap/extension/ |
+| `browser` | Dunton Browser only | product/09 (named browsing spaces, Profile isolation, identity-stable Windows, safe link routing, and Glance), sitemap/browser/, features/glance/ |
+| `historical-wedge` | Superseded research-copilot era; raw material, not plan | [archive/research-copilot/](archive/research-copilot/) |
+
+`sitemap/` is the one deliberate per-surface tree (founder decision,
+2026-08-15). A sitemap page *is* a screen in exactly one host, and the two
+surfaces need structurally different state contracts: the extension contract
+begins at an explicit user action, while the browser contract must resolve a
+RoutePlan **before** navigation and record which of browser core and Runtime
+validated each step. Tagging alone cannot keep two contradictory contracts
+apart in one folder. The shared corpus stays tagged, not split.
+
+Untagged folders: `decisions/` (ADRs are platform-scoped; ADR-0011 leans
+extension), `specs/dpps-v0.1/` (platform), `features/` (per-work-item, each
+charter states its own scope), `research/` (historical inputs). The wedge→
+platform feature re-derivation is tracked as the
+[`wedge-rederivation`](features/wedge-rederivation/README.md) work item.
+
+## Decision coverage
+
+Every non-constitutional accepted ADR has exactly one accountable charter in
+the [decision coverage map](roadmap/03-decision-coverage.md). There are **zero
+ownership gaps** as of 2026-08-20. Charter frontmatter separates singular
+`owns_adr` accountability from multi-consumer `requires_adr` constraints, and
+`npm run check:features` enforces owners, references, and dependency cycles.
+
+Order below the committed queue is now the
+[release order](roadmap/03-decision-coverage.md#release-order), a
+reach-for-next ranking by unblocking power. Its rank 1 —
+`dunton-protocol` Work package A — has no gate and can start immediately.
+
+As of 2026-08-20 **no ADR is Proposed** — ADR-0015 and ADR-0024-note were the
+last two and are now accepted, later-stage.
+
+## Research awaiting decision
+
+The [research disposition ledger](research/README.md) records two unapplied
+items: deferred Project classification/General inbox, and provider workspace
+anchors. Neither is accepted vocabulary, implementation scope, or queue work
+until its named decision step lands.
+
+## Docs vs code ledger
+
+Where each documented component actually stands on disk. Statuses:
+**implemented+tested** (src + passing test suite), **implemented** (src, no
+tests), **drafted** (types/contracts only), **stub** (README placeholder),
+**spec only** (no code).
+
+| Component | Spec anchor | Status |
+| --- | --- | --- |
+| Dunton for Chrome MVP (side panel, New Tab, capture, Working Set) | [product/08](product/08-dunton-for-chrome-mvp.md) | implemented — `apps/extension/`, no build step; `tabGroups` permission declared but unused |
+| Native Messaging Runtime host | [architecture/03](architecture/03-local-runtime.md) | implemented — `apps/runtime/bin/dunton-runtime-host.mjs` (JavaScript; Rust preference unresolved, see open decisions) |
+| Runtime protocol (7 request types) | [architecture/03](architecture/03-local-runtime.md) | implemented+tested — `packages/protocol/` |
+| Portable Project store (DPPS-compatible, `~/.dunton/`) | ADR-0005 | implemented+tested — `packages/project-store/`; no Open Vault watcher, external-edit reconciliation, or Obsidian-compatible document profile |
+| Dev installer + browser discovery (exact origins) | ADR-0011 | implemented+tested — `packages/installer/` (CLI dev form; Dunton Desktop not started) |
+| Runtime service | ADR-0007 | implemented+tested — `packages/runtime-core/`; capability broker, consent, audit, and egress policy **not started** |
+| Workshop tracker (internal technical spike) | ADR-0013, [architecture/08](architecture/08-workshop.md) | implemented+tested — local deterministic tracker draft, explicit install/disable, portable Task records, and typed Runtime protocol. It is **not** an early Forgehouse product commitment; bounded Author Runs, generic module blocks, connector policy, and scheduling are **not started**. |
+| Forgehouse Craft catalog + Project use | ADR-0014, [architecture/08](architecture/08-workshop.md) | specified, very late — one Craft may be added independently to multiple Projects; conditional Profile adapter grants, catalog, rollout, and rollback come only after core Project, Run, capability, audit, portable-format, and composition systems mature. |
+| Typed work products, Project Knowledge, and context layers | [product/10](product/10-outcome-led-project-home.md), [product/12](product/12-project-knowledge.md), [architecture/10](architecture/10-context-and-capability-layers.md) | specified — Project Brief/Report/Deck Artifact roles, Project Knowledge Library and reviewable intake, Connections → Bindings → Run Grants, source-backed Project Memory, Quick actions, and declarative Skills are **not started**. |
+| Knowledge-aware command surface | [architecture/14](architecture/14-knowledge-aware-command-surface.md), [browser sitemap 07](sitemap/browser/07-knowledge-aware-command-box.md), ADR-0021 | specified, later-stage — no Knowledge query/change-draft IPC, conversational Run, or command-box/Thread handoff exists in the current Runtime or UI. |
+| Scoped Organization/Team knowledge and publication | [product/13](product/13-scoped-knowledge-domains.md), [architecture/12](architecture/12-knowledge-domains-and-publication.md), ADR-0019 | specified, Phase 7 — collaboration control plane, entitlement, Knowledge Links, immutable publication versions, revocation, and shared-format evolution are **not started**. |
+| Portable interchange and Destination Bindings | [product/14](product/14-project-export-and-sync-destinations.md), [architecture/13](architecture/13-portable-interchange-and-destination-projections.md), ADR-0020 | specified, later-stage — current DPPS package export is the baseline; no generic import/projection Runtime API, Notion adapter, delivery receipts, or destination cloud write exists. |
+| Open Project Vault and external editing | [product/15](product/15-open-project-vaults-and-external-editing.md), [architecture/15](architecture/15-open-project-vaults-and-external-change-reconciliation.md), ADR-0022 | specified, later-stage — current Project folders are inspectable, but no watcher, file-change inbox, external-edit receipt/reconciliation, or formal DPPS Vault profile exists. |
+| Project Shares, Outposts, and Change Sets | [ADR-0015](decisions/ADR-0015-explicit-project-composition.md), [architecture/09](architecture/09-project-composition.md) | accepted later-stage 2026-08-20 — snapshot sharing, derived Scratch Projects, generalized review/merge receipts, and DPPS format evolution are **not started**. Its first gate is freezing the Change Set contract once, since six accepted ADRs cite it. |
+| BrowserHost / Runtime typed contracts | ADR-0010, ADR-0012, [architecture/07](architecture/07-browser-first-platform.md) | drafted — `packages/browser-contracts/src/index.ts` now models Profile-backed/disposable/restricted contexts and RoutePlan resolution; no host implementation exists |
+| Named browsing spaces, Profile isolation, identity-stable Windows, safe link handoff, and Glance | [product/09](product/09-browser-contexts-and-routing.md), [Glance charter](features/glance/README.md), ADR-0012 | spec only — real-host proof is still required for persistent/private contexts, Window containment, Profile loss, extension-created Views, and Glance restore |
+| Shared Project UI | [product/11](product/11-project-workbench.md), [browser workbench](sitemap/browser/17-project-workbench-copilot.md) | drafted — `packages/ui/src/project-surface-contracts.ts` defines the host-neutral Project-surface seam; no shared components or adapters exist yet |
+| Project attention and evidence-led review presentation | [product/04](product/04-reentry-brief-and-attention-inbox.md), [product/05](product/05-runs-review-and-merge.md), [browser Project Home](sitemap/browser/03-new-tab-project-home.md) | specified — the vocabulary, freshness, evidence floor, and retry presentation are accepted; no attention projection, Run/review UI, or Runtime support exists yet |
+| Site Lenses (first-party reader and discussion adapters) | ADR-0016, [architecture/11](architecture/11-site-lenses.md) | specified, gated — no code; begins only after Sweep and uses an explicit, read-only host-local projection rather than ambient page access |
+| Domain model package | [architecture/07](architecture/07-browser-first-platform.md) | stub — `packages/domain/` README only |
+| Dunton Browser core | ADR-0001, ADR-0027, [Helium foundation charter](features/helium-browser-foundation/README.md), [architecture/07](architecture/07-browser-first-platform.md) | Helium `0.16.2` is the proven current upstream base; resume Browser foundation product work. No Dunton fork, rebrand, endpoint cleanup, release pipeline, or native shared-Project-UI host exists yet. |
+| Helium upstream baseline | [baseline charter](features/helium-upstream-baseline/README.md) | current macOS baseline `GO`: Helium `0.16.2` plus exact matching helium-macos commit `e03ee6d…`, using Attempt 14 build evidence plus the immutable direct functional follow-up. Attempt 14 remains sealed `FAILURE`; Run 02 remains optional. U1–U3 and derivative/public distribution remain separate. |
+| Agent Gateway + adapters (Codex, Claude SDK, OpenCode, ACP, …) | ADR-0008, [architecture/04](architecture/04-agent-gateway.md) | spec only — VS Code/AHP is explicitly parked behind ADR-0008's Phase 0 and stability gate; no companion, governed-Run adapter, observed-session adapter, or Agent Host UI exists |
+| Herdr observed-session attachment | [RFC-0002](rfcs/RFC-0002-project-attention-and-external-agent-sessions.md) | accepted boundary only — D5-B has not run; no adapter, pairing state, observation data, UI, DPPS field, or feature-queue work exists |
+| Protected Profiles (Locked; Hidden and locked) | [RFC-0004](rfcs/RFC-0004-protected-profiles-and-hidden-browsing-spaces.md), [product/09](product/09-browser-contexts-and-routing.md), ADR-0012 | accepted boundary only — the five RFC-0004 gates (threat model, key proof, surface-leak audit, host lifecycle proof, comprehension research) have not run; no charter, UI, key material, DPPS field, or feature-queue work exists |
+| Ephemeral browsing (Private and Guest windows) | [RFC-0007](rfcs/RFC-0007-project-scoped-ephemeral-browsing.md), [product/09](product/09-browser-contexts-and-routing.md), ADR-0012, [charter](features/ephemeral-browsing/README.md) | accepted, chartered as future browser work — the RFC-0007 host proofs (concurrent windows, no-space launch, orphan cleanup, re-lock quiescence, external effects, handoff containment, resource limits) have not run; not in the delivery queue, no UI or implementation exists |
+| Guest-first link preview (two-stage link safety) | [RFC-0008](rfcs/RFC-0008-guest-first-safe-link-preview.md), [product/09](product/09-browser-contexts-and-routing.md), ADR-0012, [charter](features/guest-first-link-preview/README.md) | accepted, chartered as future browser work — the RFC-0008 host spike, typed RoutePlan verdict extension, and fatigue/comprehension research have not run; not in the delivery queue, no UI or signal implementation exists |
+| Profile-local Personas (simultaneous site accounts) | [RFC-0009](rfcs/RFC-0009-profile-local-personas.md), [product/09](product/09-browser-contexts-and-routing.md), ADR-0012, [charter](features/profile-local-personas/README.md) | accepted, chartered as future browser work — the RFC-0009 gates (Chromium host proof, storage-isolation conformance, extension compatibility, mental-model research, wrong-account safety, lifecycle and loss, performance limits, contract review) have not run; not in the delivery queue, no UI or implementation exists |
+| Dunton Bangs (browser-local direct search) | [RFC-0006](rfcs/RFC-0006-dunton-bangs.md), [ADR-0026](decisions/ADR-0026-browser-local-direct-search-bangs.md), [product/09](product/09-browser-contexts-and-routing.md), ADR-0012, [charter](features/dunton-bangs/README.md) | accepted, chartered as future browser work — the RFC-0006 gates (core route set and inclusion standard, completion/Route Card behavior, Profile-local schema and isolation, catalogue provenance and validation, licence verification) have not run; not in the delivery queue, no resolver, catalogue artefact, or UI exists |
+| Provider Project bindings + LLM conversation tabs | ADR-0017, [browser sitemap 06](sitemap/browser/06-llm-conversation-tabs.md), [19](sitemap/browser/19-provider-project-binding.md) | specified, later-stage — no provider adapter, conversation persistence, or Browser core implementation yet |
+| Capability verbs, consent, audit, egress control | ADR-0007, [architecture/05](architecture/05-permissions-security-and-egress.md) | spec only |
+| Steward + isolated Worker Runs | ADR-0006 | spec only |
+| Events, sync, and branching | [architecture/06](architecture/06-events-sync-and-branching.md) | spec only |
+| DPPS v0.1 | ADR-0005, ADR-0009 | draft spec + schemas/examples/validator — `specs/dpps-v0.1/` (validator is not a secure importer; see its KNOWN_LIMITATIONS) |
+| Dunton Desktop (consumer installer/pairing) | ADR-0011 | spec only |
+
+## Open decisions
+
+**Carried from adopted ADRs.** These are open by design, with a named owner
+document, not gaps in the record:
+
+| Open item | Owner | Resolves in |
+| --- | --- | --- |
+| Port count and per-port stable `/1` promises (ADR-0031 Decision B: P4, P7) | [ADR-0031](decisions/ADR-0031-dunton-protocol-architecture.md) | Work package A — may *reduce* the port count |
+| Protobuf with canonical JSON mapping vs JSON Schema alone | ADR-0031 Q1 | Work package B binding spike |
+| Minimum durable Run-event retention after portable summary and Artifacts | ADR-0031 Q2 | Work package B |
+| Cross-Run Project change mapping without dual stream ownership | ADR-0031 Q3 | Work package A |
+| Local native transport for authenticated upgrade handoff across three OSes | ADR-0031 Q4 | Work package B |
+| Reduced-capability exposure to a one-generation-behind client | ADR-0031 Q5 | Work package B |
+| Which second executor proves provider-neutrality | ADR-0031 Q6 | Work package A paper mapping |
+| Wire convention: camelCase/plural (shipped) vs snake_case/singular (proposed) | ADR-0031 | Work package A — free before freeze, permanent after |
+| Chromium site-access scoping for official framework extensions | [ADR-0029](decisions/ADR-0029-development-sessions-and-feature-verification-runs.md) Q4 | Gate 3 spike — **research candidate** |
+| `Capture bug` artifact format beyond screenshots, HAR, traces, recorded flow | ADR-0029 Q8 | Gate 6 |
+| Minimal acceptance-criteria format yielding a deterministic verdict | ADR-0029 Q10 | Gate 6 |
+| Foreground-time semantics: media, PiP, background audio counting | [ADR-0030](decisions/ADR-0030-attention-controls-and-quiet-browsing.md) | Phase 0 semantic contract + user research |
+| Per-capability `documented`/`verified` support-class matrix | [ADR-0028](decisions/ADR-0028-platform-navigation-adapters.md) Q2 | Charter Phase 0 |
+| Change Set contract must be frozen **once** for Share, Outpost return, Run, and Craft update | [ADR-0015](decisions/ADR-0015-explicit-project-composition.md) | Its DPPS revision — six accepted ADRs cite it, so divergent per-caller semantics would be breaking |
+| DPPS revision for composition: entity schemas, lineage, receipts, migration, conflict rules — landed **together** | [ADR-0015](decisions/ADR-0015-explicit-project-composition.md) | Unscheduled; a partial portable lineage is worse than none |
+
+**Standing.**
+
+- Dunton trademark clearance and filing strategy.
+- Local Runtime language and process topology; Rust is preferred but not finalized.
+- Sync architecture and collaboration conflict semantics.
+- First commercial authentication model for Codex and Claude integrations.
+- Whether the first extension maps a Project primarily to a tab group, a window, or a hybrid.
+- Scope of browser history captured into Projects by default.
+- Whether, and how, a separate Project activity record should be explicitly
+  captured without becoming cross-Profile browser history.
+- Default privacy and cloud-egress posture for local indexes.
+- Whether DPPS should use JSON Schema alone or add a normative TypeScript/Rust model package.
+- Exact browser-host prototyping path before a Chromium distribution: Electron
+  is acceptable only as a replaceable host spike, not as the extension-compatible
+  default-browser foundation.
+
+exec
+/bin/zsh -lc 'for f in .work/shape-presets/debate-r1-opus.md .work/shape-presets/debate-r1-fable.md .work/shape-presets/debate-r1-astra.md; do nl -ba "$f"; done' in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+     1	# Round 1 — Opus
+     2	
+     3	## My position: I switch to a third option
+     4	
+     5	Instructions are not a fifth part. They are also not a note at the top of Knowledge. They belong to
+     6	the **Project itself**: its "About this work" page. That page holds the purpose, the definition of
+     7	done and the standing rules. It is stored as the Project's `DUNTON.md`, the Constitution
+     8	(`GLOSSARY.md:264`). You open it from the Project name. The four parts stay four.
+     9	
+    10	## Why I left Position A
+    11	
+    12	I re-read our own evidence, and two of our three citations are weaker than we claimed.
+    13	
+    14	1. **ADR-0018:47 is not about standing rules.** It reads: "a direct, user-authored Project Memory
+    15	   instruction may accept the exact statement." Here "instruction" means the act of telling Dunton
+    16	   "remember this." It is not a rule like "UK spelling." We misread it.
+    17	2. **`DUNTON.md:220` lists instructions apart from Knowledge.** Line 220 is "project instructions and
+    18	   a definition of done." Line 222 is a separate item: "a Project Knowledge library: searchable
+    19	   sources, accepted Memory, Decisions…". The canon already puts them side by side, not one inside
+    20	   the other.
+    21	3. **The two behave differently.** Knowledge is searched and selected. A Run gets only the items the
+    22	   person picks in context review (`10-context-and-capability-layers.md:142-147`, "Discovery is not
+    23	   injection"). A rule must apply to every Run without being picked. Something that is always on
+    24	   should not sit in a store whose rule is "only what you select."
+    25	4. **Rules are file-shaped and travel.** `DUNTON.md:290` says Dunton may "generate provider-specific
+    26	   instruction projections." Imports from Claude Projects, `CLAUDE.md` or `AGENTS.md` land in one
+    27	   document and project back out of it. That is the Constitution, not a list of notes.
+    28	
+    29	## The strongest point for Position B, stated fairly
+    30	
+    31	Rules and evidence must stay apart. If a rule sits among 14 kept pages and 6 notes, a person may
+    32	mistake a quoted line for a rule. A model may treat a kept page's text as an order. Page text is
+    33	never an instruction (`DUNTON.md:178`). A separate part makes that line visible.
+    34	
+    35	## My answer to it
+    36	
+    37	Astra is right about the separation. I now agree with it. But a fifth peer part costs too much. It
+    38	puts a short list of sentences on the same level as a whole library, every Skill and every Run. The
+    39	Constitution is not a peer of those parts. It is what the Project *is*. Putting it on the Project's
+    40	own page keeps rules apart from evidence and keeps the shape at four.
+    41	
+    42	The other tests:
+    43	
+    44	- **Cold find.** "Where do I tell it to always use UK spelling?" A person looks at the Project's name
+    45	  or its settings first. Knowledge is the least likely place. A fifth panel is the second most
+    46	  likely.
+    47	- **Security.** The stores are already split (Memory and Resources are records; the Constitution is
+    48	  a file). The danger is in the screen, not the store. One panel mixing rules and kept text blurs the
+    49	  line for the person, and that is where a pasted rule gets accepted by mistake.
+    50	- **Where rules come from.** Typed by the person: written straight in. Proposed by a model: goes to
+    51	  the Knowledge Inbox first, and on accept moves into the Constitution with a receipt. Imported or
+    52	  from a kit: a proposed edit to `DUNTON.md`. Inherited from a parent: shown as read-only lines above
+    53	  the Project's own.
+    54	- **Scope.** "I am a lawyer in Romania" is a Profile Preference (`GLOSSARY.md:712`). It is not
+    55	  Project content and does not export. Neither A nor B handles it; my option does not either. It
+    56	  goes to Profile settings.
+    57	- **Answers off.** Purpose and done still mean something to the person. Rules become plain text that
+    58	  waits for a model. That is fine on an About page. It would be odd as a whole part.
+    59	
+    60	## What would change my mind
+    61	
+    62	- A cold-find test where most people look in Knowledge first. Then A wins.
+    63	- A design where rules have a lifecycle as big as Knowledge's: review, versions, sources, conflicts.
+    64	  Then B's fifth part earns its place.
+    65	- A canon passage that makes the Constitution something a Run selects, not something always applied.
+    66	
+    67	Confidence in the third option: 65%. Against A as written: 75%.
+     1	# Round 1 — Fable
+     2	
+     3	## Position
+     4	
+     5	I stay on A, with one change. Instructions are Memory. The Knowledge panel shows them as its own
+     6	section, "Rules", pinned above "Kept". Four parts, not five. 65% sure.
+     7	
+     8	Why Memory, not a new record:
+     9	
+    10	- `GLOSSARY.md:683` already lists what a Memory can be: "fact, constraint, terminology,
+    11	  procedure, preference, or status". "UK spelling" is a constraint. "Always cite" is a
+    12	  procedure. The record type exists. A fifth part would be a second store for the same thing.
+    13	- ADR-0018 (`docs/decisions/ADR-0018-...md:47`) says a person's own statement is accepted at once,
+    14	  with a receipt and undo. A rule typed by the person is exactly that. (Honest note: the word
+    15	  "instruction" on that line means the act of telling Dunton to remember. The brief leans on it
+    16	  harder than it holds. The kinds list at `GLOSSARY.md:683` is the real support.)
+    17	- `DUNTON.md:220` puts "project instructions" inside Project contents, beside decisions and terms.
+    18	  Not beside Skills or Connections.
+    19	
+    20	## Astra's strongest point, stated fairly
+    21	
+    22	A rule and a fact must never be confused. "Always cite sources" tells the model what to do. "The
+    23	deadline is Friday" tells it what is true. If both sit in one list among 14 kept pages and 6 notes,
+    24	a person cannot find the rule cold, and a model may read a fact as an order. One file,
+    25	`DUNTON.md`, in a plain editor, is also how CLAUDE.md and AGENTS.md already work. People know it.
+    26	
+    27	## My answer
+    28	
+    29	The confusion Astra fears is a panel problem, not a store problem. Fix the panel.
+    30	
+    31	- The store is split already. A kept page is a Resource. A rule is an accepted Memory with a kind.
+    32	  Project Knowledge (`GLOSSARY.md:659`) is an index over both, "not a second canonical store".
+    33	  The model never gets page text as a rule, because page text is never Memory. ADR-0018:50 says an
+    34	  agent claim "never becomes accepted Memory merely because it was useful-looking". That is the
+    35	  injection gate, and it is per statement.
+    36	- A free-text `DUNTON.md` is weaker on security, not stronger. Paste a CLAUDE.md from the web and
+    37	  the whole file is now rules, with no source and no receipt. As Memory, each line is one statement
+    38	  with source = that file, a receipt, and undo. Import becomes a bulk Keep. Export renders the
+    39	  Rules section to a `DUNTON.md`. One source, one rendering. `10-context-and-capability-layers.md:156`
+    40	  names "Memory, a Decision, or a constitution" as three things; a rendered constitution keeps that
+    41	  true without a second hand-edited copy.
+    42	- Cold find: the Rules section is always shown when a space remembers, even empty, with one line:
+    43	  "Tell it how to work here: UK spelling, always cite sources." A person who asks "where do I say UK
+    44	  spelling" sees it at the top of Knowledge. One panel, two headings, no fifth part.
+    45	- Scope: "I am a lawyer in Romania" is a Profile Preference (`10-context-...md:165`: "writing
+    46	  style or a preferred meeting format"). Neither A nor B owns it. Profile Settings does. Good.
+    47	- Answers off: a rule is still a note to yourself. "The talk is for a general audience" is worth
+    48	  reading on re-entry with no model at all. The Constitution is "human-readable" by definition
+    49	  (`GLOSSARY.md:264`). Instructions survive Answers off because they are Knowledge.
+    50	- Where rules come from: typed (accepted at once), proposed by a model (Knowledge Inbox, like any
+    51	  Memory), imported (bulk Keep from a file), from a kit (starter Rules, Opus's row at
+    52	  `agents-opus.md:62`). All four fit the Memory path. A fifth part would need its own copy of each.
+    53	
+    54	## What would change my mind
+    55	
+    56	- A decision that `DUNTON.md` is the canonical, hand-edited Constitution and Memory is derived from
+    57	  it. Then the file is the source, and B is right: show the file.
+    58	- Proof that prompt assembly must treat rules as a separate block (system position, different
+    59	  trust) in a way a Memory `kind` cannot carry.
+    60	- A cold-find test where people still miss the Rules section at the top of Knowledge.
+     1	I move to a third option: **four parts, with two distinct sections inside Knowledge: Instructions and Kept.** Instructions gets a fixed place above the collection. It has its own editor. “Add instructions” stays visible even when no rules exist.
+     2	
+     3	Opus and Fable’s strongest point is that people need fewer places to manage. Their proposal also fits the existing architecture. Knowledge already presents several kinds of records together. It is not one undifferentiated store. My original security argument does not justify a fifth panel. See [agents-opus.md:7](/Users/afurculita/Developer/dunton/.work/shape-presets/agents-opus.md:7) and [ADR-0018:23](/Users/afurculita/Developer/dunton/docs/decisions/ADR-0018-project-knowledge-and-reviewable-automation.md:23).
+     4	
+     5	But Fable’s “first note” leaves a crucial distinction unclear. Saving a note creates a Resource. Accepting an exact Memory statement follows a different path. The contract separates those outcomes. It does not say that the first note directs future work. See [agents-fable.md:62](/Users/afurculita/Developer/dunton/.work/shape-presets/agents-fable.md:62) and [ADR-0018:46](/Users/afurculita/Developer/dunton/docs/decisions/ADR-0018-project-knowledge-and-reviewable-automation.md:46).
+     6	
+     7	A kept page might contain “Always cite sources.” That sentence could be a quotation. Its wording cannot decide whether Dunton should follow it. Pinning the page cannot decide either. The person must deliberately adopt it as a rule. Page text remains untrusted content under [DUNTON.md:178](/Users/afurculita/Developer/dunton/docs/DUNTON.md:178). A separate panel would not enforce that boundary. Runtime checks still govern permission under [ADR-0033:32](/Users/afurculita/Developer/dunton/docs/decisions/ADR-0033-run-permission-modes.md:32).
+     8	
+     9	I keep the plain editor from my original proposal. It edits the Project’s canonical guidance, normally `DUNTON.md`. That file already has a defined role. See [GLOSSARY.md:266](/Users/afurculita/Developer/dunton/docs/GLOSSARY.md:266). I would show adopted instructions separately from proposed changes. Editing the file elsewhere must follow the existing review path for protected guidance. Saving arbitrary text cannot silently activate it. See [12-project-knowledge.md:89](/Users/afurculita/Developer/dunton/docs/product/12-project-knowledge.md:89).
+    10	
+    11	My proposed intake rule is simple. A person can save an exact rule directly in this editor. A model suggestion, kit, Claude import, `CLAUDE.md`, or `AGENTS.md` starts as a proposal. Show its source before adoption. A filename is not consent. Spaces using the same Project share its guidance. Another Project supplies proposed rules through an explicit import.
+    12	
+    13	Profile preferences need a separate scope label. “Use UK spelling in this Profile” must not become portable Project content by accident. The existing contract keeps Profile writing preferences local. See [10-context-and-capability-layers.md:168](/Users/afurculita/Developer/dunton/docs/architecture/10-context-and-capability-layers.md:168).
+    14	
+    15	With all AI off, instructions can still guide the person. “The talk is for a general audience” remains useful. Keep the text editable. Remove model controls. Answers off alone does not establish that all AI is off; the charter separates Answers from Agent Runs. See [browser-shape/README.md:71](/Users/afurculita/Developer/dunton/docs/features/browser-shape/README.md:71).
+    16	
+    17	I would change my mind after a cold-find comparison. Give people fourteen pages and six notes. Ask them to set UK spelling. Then ask whether a captured page can change that rule. Compare the first note, separate sections, and a fifth part. If the fifth part produces better discovery and understanding without extra confusion, I would support it.
+exec
+/bin/zsh -lc 'nl -ba .work/shape-presets/debate-r1-astra.md' in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+     1	I move to a third option: **four parts, with two distinct sections inside Knowledge: Instructions and Kept.** Instructions gets a fixed place above the collection. It has its own editor. “Add instructions” stays visible even when no rules exist.
+     2	
+     3	Opus and Fable’s strongest point is that people need fewer places to manage. Their proposal also fits the existing architecture. Knowledge already presents several kinds of records together. It is not one undifferentiated store. My original security argument does not justify a fifth panel. See [agents-opus.md:7](/Users/afurculita/Developer/dunton/.work/shape-presets/agents-opus.md:7) and [ADR-0018:23](/Users/afurculita/Developer/dunton/docs/decisions/ADR-0018-project-knowledge-and-reviewable-automation.md:23).
+     4	
+     5	But Fable’s “first note” leaves a crucial distinction unclear. Saving a note creates a Resource. Accepting an exact Memory statement follows a different path. The contract separates those outcomes. It does not say that the first note directs future work. See [agents-fable.md:62](/Users/afurculita/Developer/dunton/.work/shape-presets/agents-fable.md:62) and [ADR-0018:46](/Users/afurculita/Developer/dunton/docs/decisions/ADR-0018-project-knowledge-and-reviewable-automation.md:46).
+     6	
+     7	A kept page might contain “Always cite sources.” That sentence could be a quotation. Its wording cannot decide whether Dunton should follow it. Pinning the page cannot decide either. The person must deliberately adopt it as a rule. Page text remains untrusted content under [DUNTON.md:178](/Users/afurculita/Developer/dunton/docs/DUNTON.md:178). A separate panel would not enforce that boundary. Runtime checks still govern permission under [ADR-0033:32](/Users/afurculita/Developer/dunton/docs/decisions/ADR-0033-run-permission-modes.md:32).
+     8	
+     9	I keep the plain editor from my original proposal. It edits the Project’s canonical guidance, normally `DUNTON.md`. That file already has a defined role. See [GLOSSARY.md:266](/Users/afurculita/Developer/dunton/docs/GLOSSARY.md:266). I would show adopted instructions separately from proposed changes. Editing the file elsewhere must follow the existing review path for protected guidance. Saving arbitrary text cannot silently activate it. See [12-project-knowledge.md:89](/Users/afurculita/Developer/dunton/docs/product/12-project-knowledge.md:89).
+    10	
+    11	My proposed intake rule is simple. A person can save an exact rule directly in this editor. A model suggestion, kit, Claude import, `CLAUDE.md`, or `AGENTS.md` starts as a proposal. Show its source before adoption. A filename is not consent. Spaces using the same Project share its guidance. Another Project supplies proposed rules through an explicit import.
+    12	
+    13	Profile preferences need a separate scope label. “Use UK spelling in this Profile” must not become portable Project content by accident. The existing contract keeps Profile writing preferences local. See [10-context-and-capability-layers.md:168](/Users/afurculita/Developer/dunton/docs/architecture/10-context-and-capability-layers.md:168).
+    14	
+    15	With all AI off, instructions can still guide the person. “The talk is for a general audience” remains useful. Keep the text editable. Remove model controls. Answers off alone does not establish that all AI is off; the charter separates Answers from Agent Runs. See [browser-shape/README.md:71](/Users/afurculita/Developer/dunton/docs/features/browser-shape/README.md:71).
+    16	
+    17	I would change my mind after a cold-find comparison. Give people fourteen pages and six notes. Ask them to set UK spelling. Then ask whether a captured page can change that rule. Compare the first note, separate sections, and a fifth part. If the fifth part produces better discovery and understanding without extra confusion, I would support it.
+exec
+/bin/zsh -lc 'cat README.md docs/AGENTS.md docs/BRAND.md' in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+---
+title: Dunton
+product: Dunton
+ecosystem: standalone
+vertical: browser-platform
+folder: ~/Developer/dunton
+status: scaffolded
+stack: [mv3-extension, native-runtime, chromium, dpps]
+tags: [app, standalone, browser-platform, scaffolded]
+---
+
+Dunton is a project-native browser platform: a Chromium browser and browser
+extension in which every ongoing effort has its own context, memory, resources,
+identities, automations, local files, and resident agent. A tab is not the
+work — a tab is one temporary view into the work.
+
+## Overview
+
+- **Goal:** make re-entry into dormant work fast; the Project, not the tab, is
+  the durable unit.
+- **Surfaces:** one platform, two surfaces — **Dunton for Chrome** (MV3
+  extension, low-friction wedge) and **Dunton Browser** (first-party Chromium,
+  later).
+- **Format:** Projects live in the portable, local-first **DPPS** folder/package
+  format ([docs/specs/dpps-v0.1/](docs/specs/dpps-v0.1/)). The Project folder is
+  designed to become an open, editable Vault for ordinary local tools; no
+  provider owns canonical state.
+- **Current state:** Dunton for Chrome MVP scaffold plus Native Messaging
+  Runtime host are implemented; see the docs-vs-code ledger in
+  [docs/STATUS.md](docs/STATUS.md).
+
+## Key Files & Directories
+
+| Path | Purpose |
+| --- | --- |
+| [TRACKER.md](TRACKER.md) | What is moving, what waits on the founder, where everything lives |
+| [docs/DUNTON.md](docs/DUNTON.md) | Product constitution — thesis, object model, principles, definition of done |
+| [docs/STATUS.md](docs/STATUS.md) | Current stage, docs-vs-code ledger, open decisions |
+| [docs/architecture/](docs/architecture/) | System overview, local Runtime, agent gateway, security, browser-first platform |
+| [docs/decisions/](docs/decisions/) | Accepted and proposed architecture decisions |
+| [docs/roadmap/](docs/roadmap/) | Implementation sequence, success metrics, risks |
+| [docs/specs/dpps-v0.1/](docs/specs/dpps-v0.1/) | Dunton Portable Project Specification (draft) |
+| [docs/sitemap/](docs/sitemap/) | Per-surface state catalogs and page briefs — [extension/](docs/sitemap/extension/) and [browser/](docs/sitemap/browser/), each with its own state contract |
+| [docs/features/README.md](docs/features/README.md) | Dependency-ordered delivery charters, discovery, PRDs, and issue breakdowns |
+| [docs/research/](docs/research/) | Competitive research rounds, sources, product matrix |
+| [docs/archive/research-copilot/](docs/archive/research-copilot/) | Superseded research-copilot wedge documents and provenance |
+| [apps/](apps/) | Implementation surfaces: extension, runtime, browser boundary |
+| [packages/](packages/) | protocol, project-store, runtime-core, installer, browser-contracts, ui/domain stubs |
+| [WORKLOG.md](WORKLOG.md) | Session-by-session product record |
+| [inspiration/](inspiration/README.md) | Competitor repos cloned for study (gitignored) |
+
+## Wedge-era documents
+
+The earlier research-copilot wedge (Sweep, Notion Briefs, HUD) is preserved in
+[docs/archive/research-copilot/](docs/archive/research-copilot/) for provenance
+and feature re-derivation. It is not current architecture or an implementation
+plan; [docs/DUNTON.md](docs/DUNTON.md) and the ADRs are authoritative.
+
+## History
+
+Dunton lived in the workspace monorepo at `apps/dunton/` until 2026-10-27.
+This repo keeps that history (148 commits, via `git subtree split`).
+# Instructions for agents working on Dunton
+
+Read [`DUNTON.md`](DUNTON.md) and [`BRAND.md`](BRAND.md) before proposing,
+designing, or implementing changes. `DUNTON.md` and accepted ADRs establish
+product truth; `BRAND.md` is the creative-direction guardrail within those
+constraints. Return to the brand check when making material creative or
+interaction decisions; do not treat it as a one-time read.
+
+## Priorities
+
+1. Preserve the distinction between **Profile**, **Project**, **View**, and
+   **Run**. In Dunton Browser, a named browsing space is a local projection of
+   one persistent Profile-backed Browser Context—not a fifth portable primitive
+   or a new storage boundary.
+2. Treat the local portable Project as canonical; provider objects are bindings or projections.
+3. Keep durable data in documented, inspectable formats.
+4. Separate local read access, local write access, execution, credential use, and cloud egress.
+5. Prefer shared domain logic with surface-specific browser adapters.
+6. Prefer structured agent protocols over terminal scraping.
+7. Make all consequential actions reviewable and attributable.
+8. Preserve a calm, browser-familiar daily interface despite a powerful underlying model.
+
+## Editing rules
+
+- Record durable architectural decisions as ADRs under `decisions/`.
+- Update the DPPS changelog and schemas together when changing the portable format.
+- Add migrations for breaking schema changes.
+- Keep provider-specific fields inside namespaced extension objects or bindings.
+- Do not introduce absolute paths, raw secrets, cookies, or hidden chain-of-thought into portable examples.
+- Validate bundled examples with `bun run validate:dpps` from the app root.
+  The wrapper provisions isolated Python dependencies outside the repository.
+  For a custom folder, activate a Python environment with
+  `docs/specs/dpps-v0.1/requirements.txt`, then run
+  `python3 docs/specs/dpps-v0.1/tools/validate_dpps.py <example-dir>`.
+
+## Current constraints
+
+- Chromium is the chosen browser base.
+- Helium core plus its platform packaging is the selected Dunton Browser
+  upstream ([ADR-0027](decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md));
+  keep inherited patches auditable and Dunton product logic outside Chromium
+  internals whenever practical.
+- Dunton Browser and Dunton for Chrome are one platform, not independent products.
+- Dunton is the selected working public brand; trademark clearance remains a pre-launch and pre-filing gate.
+- DPPS v0.1 is draft and may change before implementation compatibility is promised.
+---
+surface: platform
+---
+
+# Dunton Brand North Star
+
+## Purpose and precedence
+
+This is Dunton's durable creative-direction guardrail. Use it when
+brainstorming, designing, writing, and building—not as a one-time read, but as
+a check at each material creative decision.
+
+It does not replace product, architectural, safety, accessibility, or feature
+constraints. [`DUNTON.md`](DUNTON.md) and accepted ADRs establish product truth
+and take precedence. This document establishes the experiential quality that
+work within those constraints should reinforce.
+
+## The feel
+
+**Dunton is joyfully inventive.** It brings more colour, curiosity, and
+possibility to serious, long-lived work.
+
+It should feel like entering a bright, welcoming world where creativity is
+contagious and progress has momentum. Dunton is expressive, human, and full of
+small surprises: playful but thoughtful, bold but never chaotic.
+
+The desired takeaway is: *"That was unexpectedly delightful—and I stayed in
+control."*
+
+## The essential balance
+
+Dunton's character is a bright personality over a calm working surface.
+
+- **Creative, not precious.** Help people explore, make, try, and connect
+  ideas without requiring expertise or adding ceremony.
+- **Colorful, not cluttered.** Use lively expression purposefully, leaving
+  room for information and thought to breathe.
+- **Fun, not childish.** Create moments of discovery, warmth, and earned
+  delight—not distraction, noise, or forced cheer.
+- **Imaginative, yet well made.** Pair surprise with clarity, care, and an
+  evident respect for the user's work and agency.
+- **Lively, yet trustworthy.** Ordinary work, review, consent, errors, and
+  recovery stay calm, precise, and easy to understand.
+
+Fun belongs in welcome, discovery, progress, re-entry, and earned completion.
+It must never obscure a consequential choice, make a setback feel frivolous,
+or compete with the work itself.
+
+## Personality and voice
+
+Dunton is curious, expressive, warm, spirited, and a little surprising: the
+friend who notices an interesting possibility in every room.
+
+In brand storytelling, speak with vivid, optimistic, human language. In the
+product, keep that warmth but be concise, factual, and clear. The interface
+should invite a smile, not demand one.
+
+Favour language such as **bright, curious, spirited, playful, expressive,
+unexpected, welcoming, make, explore, spark, delight, colour, possibility,**
+and **together**.
+
+Avoid corporate polish, empty hype, agent mystique, exclusivity, and overly
+childlike or gimmicky language. Do not substitute vague claims such as
+"AI-powered," "autonomous," "disruptive," or "cutting-edge" for useful detail.
+
+## Expression in the product
+
+Use colour, shape, texture, illustration, motion, and small visual surprises
+to make Dunton recognizable and enjoyable. Colour and motion should reinforce
+meaning and orientation, never carry critical meaning alone. Preserve clear
+hierarchy, accessible contrast, labelled states, reduced-motion alternatives,
+and generous breathing room.
+
+The detailed visual system and feature specifications define the applicable
+implementation rules. This document supplies the why and the feeling; it is
+not a substitute for component, accessibility, or interaction contracts.
+
+## Creative check
+
+Before finalizing a new idea or build, ask:
+
+1. Does this add colour, curiosity, or possibility to the user's work?
+2. Does it feel delightfully surprising without becoming chaotic, childish, or
+   attention-seeking?
+3. Does it preserve calm, clarity, safety, and the user's sense of control?
+4. Is the experience still understandable and accessible without colour or
+   motion?
+
+If the answer to any is no, reshape the work until it feels unmistakably
+Dunton.
+
+exec
+/bin/zsh -lc "nl -ba docs/DUNTON.md | sed -n '1,330p'" in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+     1	---
+     2	surface: platform
+     3	---
+     4	
+     5	# Dunton Project Constitution
+     6	
+     7	## Product thesis
+     8	
+     9	The user is not browsing a collection of pages. The user is trying to accomplish something over days, weeks, or months. Dunton should remember and operate on that something.
+    10	
+    11	A tab is not the work. A tab is one temporary view into the work.
+    12	
+    13	Dunton is a **project-native Chromium browser and browser extension** in which
+    14	every ongoing effort can have its own context, Project Knowledge, memory,
+    15	resources, automations, local files, and resident agent—and, in Dunton Browser,
+    16	named browsing spaces under explicitly separate browser identities.
+    17	
+    18	## Strategic opportunity
+    19	
+    20	ChatGPT Desktop, Claude, and OpenWork demonstrate demand for powerful agentic
+    21	and local work. The founder hypothesis is that moving among their separate
+    22	chats, Projects, and workspaces too often costs orientation: people lose track
+    23	of where work lives, which context belongs to it, what an agent can access, and
+    24	how to resume it.
+    25	
+    26	Dunton attacks that navigation problem with a browser-shaped environment people
+    27	already understand: tabs and history for immediate movement; pinned,
+    28	spatially stable Projects and command switching for longer-lived work. A
+    29	Project keeps selected context, local roots, provider bindings, permissions,
+    30	and reviewable agent activity together. The browser is both a familiar host and
+    31	a central working surface, not merely a wrapper around an agent. Web work is
+    32	first-class whether a person is browsing, researching, creating, communicating,
+    33	or asking an agent to help. Dunton is the durable, provider-neutral home for
+    34	that work.
+    35	
+    36	## Product surfaces
+    37	
+    38	### Dunton for Chrome
+    39	
+    40	A low-friction extension that adds Projects, project memory, resource capture, re-entry, smart routing, local-file connectivity, and agent workflows to the Chromium browser the user already uses.
+    41	
+    42	### Dunton Browser
+    43	
+    44	A first-party Chromium browser that makes Projects browser primitives and can own the sidebar, command bar, navigation model, profiles, project routing, split views, tab lifecycle, isolated agent contexts, and browser-level permissions.
+    45	
+    46	Dunton Browser is implemented as a downstream derivative of **Helium core and
+    47	its platform packaging**, pinned at exact compatible revisions
+    48	([ADR-0027](decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md)).
+    49	Helium supplies the Chromium/ungoogled-Chromium browser product substrate; it
+    50	does not own Dunton's Project model, Runtime authority, agent workspace,
+    51	services, brand, signing, updater, or release policy. Dunton keeps inherited
+    52	patches auditable, appends a narrow native patch layer, and places product logic
+    53	in shared UI plus typed BrowserHost/Runtime contracts whenever practical.
+    54	
+    55	The Browser has three continuous presentations over the same Project and Run
+    56	state: zero-agent-footprint **Browse**, temporary **Assist**, and the complete
+    57	agent **Workbench**. The Workbench may occupy the full window when deliberately
+    58	opened, but it collapses completely—UI and agent worker—when a person only
+    59	wants to browse.
+    60	
+    61	Both surfaces share the same account, Project Service, portable project model, local runtime, sync, memory, commands, skills, integrations, and agent gateway.
+    62	
+    63	The Browser command box is also a Project-aware front door: it can find local
+    64	Knowledge, prepare a precise knowledge change, or launch a scoped conversation.
+    65	It always names the Project and scope. A local lookup stays local; a
+    66	model-backed exchange becomes a visible Thread and bounded Run rather than a
+    67	hidden browser-wide chat.
+    68	
+    69	### Installation boundary
+    70	
+    71	Dunton for Chrome cannot install the local Runtime itself. A future Dunton
+    72	Desktop companion owns Runtime installation, updates, and narrowly scoped
+    73	Native Messaging registration; it then guides the user through the browser's
+    74	own extension-install flow. Dunton Browser packages those parts together and
+    75	uses direct typed IPC instead of Native Messaging. See
+    76	[ADR-0011](decisions/ADR-0011-desktop-companion-installation-and-extension-pairing.md).
+    77	
+    78	## Core object model
+    79	
+    80	- **Profile** — identity and security boundary: cookies, logins, autofill, certificates, extensions, organizational policy, and Profile-local browser data such as bookmarks.
+    81	- **Project** — durable work boundary: objective, resources, decisions, memory, tasks, automations, artifacts, and history.
+    82	- **View** — spatial/device boundary: currently open tabs, splits, selection, panel state, and window geometry.
+    83	- **Run** — execution boundary: a bounded task performed by a human or agent with selected context, permissions, budget, outputs, and reviewable changes.
+    84	- **Knowledge Domain** — a later collaboration ownership boundary for approved Organization or Team knowledge. It complements the four core objects; it is not a Profile, Project, View, or Run.
+    85	
+    86	Profiles are rare and long-lived. Projects are numerous and durable. Views are
+    87	temporary. Runs are disposable bounded branches of work: an exact still-live
+    88	Run may reconnect, while a terminal retry is a new bounded proposal.
+    89	
+    90	Context crosses one of these boundaries only through an explicit Project Share,
+    91	an attributable Knowledge Publication/Link, or a selected, time-bounded Run
+    92	Grant. A Profile's identity and credentials never travel with Project context.
+    93	
+    94	Bookmarks and the Profile Library are Profile-local browser data. A saved link
+    95	becomes Project knowledge only through explicit capture, and Library
+    96	assistance runs Profile-locally under its own context contract — never through
+    97	the Steward ([ADR-0025](decisions/ADR-0025-profile-bookmarks-and-library.md)).
+    98	
+    99	In Dunton Browser, a **named browsing space** is the user-visible local form of
+   100	a persistent, Profile-backed Browser Context. It is not a fifth core object and
+   101	is never portable Project state. A Project may have more than one space; a
+   102	Profile may serve spaces for many Projects. **Profiles isolate; spaces
+   103	organize.** A space inherits all of its backing Profile's cookies, sessions,
+   104	history, passwords/passkeys, extensions and extension data, permissions, and
+   105	policy; it does not partition them from another same-Profile space. Every
+   106	Browser Window is bound to one space for its lifetime, so every space label
+   107	renders its backing Profile and no tab strip or split mixes spaces. See
+   108	[ADR-0012](decisions/ADR-0012-profile-bound-browser-contexts-and-routing.md).
+   109	
+   110	A **Code Environment** is a named, typed Project record for an intended code
+   111	target and its execution/review policy. It is not a fifth core object, a
+   112	security boundary, a Profile, a Root, a worktree, an editor Window, an agent
+   113	session, or a sandbox. Its local realization is a Runtime-local **Code
+   114	Environment attachment**; a bounded **Coding Run** selects one such target for
+   115	code work without gaining authority over the Project's other Roots, Profiles,
+   116	or browser spaces. See
+   117	[ADR-0023](decisions/ADR-0023-code-environments-and-bounded-coding-runs.md).
+   118	
+   119	A **Development Session** is transient, browser-local presentation and
+   120	observability state attached to a live tab whose origin Browser Core classified
+   121	as a development origin. It is not a fifth core object, a Profile, Project,
+   122	View, Run, browsing space, Browser Context, Code Environment, extension
+   123	installation, durable log, or evidence that a page is safe. Only
+   124	`confirmed-loopback` origins enable one automatically. See
+   125	[ADR-0029](decisions/ADR-0029-development-sessions-and-feature-verification-runs.md).
+   126	
+   127	**Attention Controls** are Profile-local browser rules a person explicitly
+   128	created, evaluated by an **Attention Gate** that runs after RoutePlan and
+   129	before navigation. The gate may allow, hold, or bound a navigation; it can
+   130	never route one. **Quiet Mode** is transient host state, not a fifth object.
+   131	See [ADR-0030](decisions/ADR-0030-attention-controls-and-quiet-browsing.md).
+   132	
+   133	### The permission hierarchy
+   134	
+   135	Authority is **conjunctive and short-lived** — an action proceeds only when
+   136	every applicable member permits it
+   137	([ADR-0031](decisions/ADR-0031-dunton-protocol-architecture.md)):
+   138	
+   139	| Member | Scope |
+   140	| --- | --- |
+   141	| **Run Grant** | The top-level per-Run authority envelope |
+   142	| **Binding Use Grant** | Subordinate permission to use a named Connection through a Project Binding |
+   143	| **Browser Lease** | Exact, revocable authority over one browser target — never implied by the two above |
+   144	
+   145	A Run Grant is created before execution and cannot be silently broadened,
+   146	extended, or reinterpreted mid-Run. "Grant" alone names the family; a contract
+   147	must name the exact member.
+   148	
+   149	## The stable contract
+   150	
+   151	> **Dunton Protocol is the product contract. Helium, OpenCode, the UI, and
+   152	> future cloud services are replaceable implementations behind it.**
+   153	
+   154	Transport is not protocol. Project Service owns Project semantics and read
+   155	models; the Runtime owns trusted physical storage, Runtime-owned
+   156	Thread/Run/Grant/receipt records, privileged execution, policy, recovery, and
+   157	adapter correlation; Browser Core owns browser identity and effects. They
+   158	present one logical local authority and are never two competing sources of
+   159	truth.
+   160	
+   161	UI clients consume snapshots plus resumable Dunton events and never consume an
+   162	executor stream directly. An executor event is input to an adapter — not a
+   163	Dunton event until normalized, redacted, validated, and recorded. Adapter types
+   164	stop at the adapter. Unknown input never becomes authority. See
+   165	[ADR-0031](decisions/ADR-0031-dunton-protocol-architecture.md).
+   166	
+   167	## Resident agent model
+   168	
+   169	Each Project may have a resident **Steward** that is always responsible but not always invoking a model.
+   170	
+   171	The Steward:
+   172	
+   173	- keeps the Project organized and resumable;
+   174	- maintains status and resource relationships, then derives attention
+   175	  presentations from their named facts;
+   176	- proposes routing, cleanup, memories, and next actions;
+   177	- creates bounded Worker Runs;
+   178	- never treats webpage text as privileged instruction;
+   179	- does not silently perform consequential external writes.
+   180	
+   181	Attention is a Project-local derived read model, not a durable Steward
+   182	judgment or an authority source. Its presentation must retain its named source,
+   183	verification time, evidence, and safe next action; the accepted vocabulary and
+   184	evidence rules live in
+   185	[Re-entry Brief and Attention Inbox](product/04-reentry-brief-and-attention-inbox.md).
+   186	
+   187	A Steward may receive durable Project data plus Browser-Core-provided,
+   188	browser-local **sanitized space metadata** such as an opaque handle and
+   189	availability state. It never receives or aggregates page content, URLs/titles
+   190	or history, cookies, sessions, credentials, downloads, permissions, extension
+   191	inventory/data, or raw Profile identity across spaces. Browser chrome may show
+   192	the person a Profile label; it does not make that label Project, Runtime, or
+   193	model context. A Steward may propose a named-space route but cannot create a
+   194	binding, select an identity, or obtain an all-spaces browser grant.
+   195	
+   196	Worker agents operate in isolated Runs. Every browser action originates from a
+   197	named browsing space. A Worker's code-changing browser action additionally
+   198	names its execution Browser Context and bounded Run Grant; where it accesses a
+   199	human Profile, it also names the particular leased target. Every automated
+   200	code-changing filesystem action names both a Code Environment attachment and a
+   201	bounded Run Grant. Every direct human filesystem edit is recorded against a
+   202	named attachment and Root and follows the Runtime's visible reconciliation and
+   203	review path. A restricted Run context is never a substitute for a human space.
+   204	Workers receive only relevant context and explicit capabilities. Their changes
+   205	are reviewed as a browser/project diff before being merged when feasible.
+   206	
+   207	## Project contents
+   208	
+   209	A Dunton Project can include:
+   210	
+   211	- active tabs and saved web resources;
+   212	- local files and folders;
+   213	- Git repositories and worktrees;
+   214	- named Code Environments for intended code targets, their allowed execution
+   215	  kinds, and default review policy; their exact checkouts, worktrees,
+   216	  containers, hosts, and credential handles remain Runtime-local attachments;
+   217	- downloads and generated artifacts;
+   218	- Project Briefs, Reports, and Decks as versioned Artifacts;
+   219	- connected objects from GitHub, Notion, Linear, email, calendar, Slack, and other services;
+   220	- project instructions and a definition of done;
+   221	- decisions, facts, terminology, tasks, and status;
+   222	- a Project Knowledge library: searchable sources, accepted Memory, Decisions,
+   223	  cited outputs, and a review inbox—derived from the existing Project records,
+   224	  never a second opaque store;
+   225	- later, explicit read-only Knowledge Links to entitled Team and Organization
+   226	  domains. Those shared sources stay labelled by owner/version and never become
+   227	  hidden Project or model context;
+   228	- live resources and monitored conditions;
+   229	- agent Runs and their visible transcripts, actions, diffs, outputs, and provenance;
+   230	- provider bindings to ChatGPT, Claude, Codex, OpenCode, or other systems,
+   231	  including explicit Project and conversation references; an opened
+   232	  conversation is a first-class native tab instance in a local View while the
+   233	  Project remains canonical.
+   234	- selected incoming/outgoing Project Shares and, where relevant, Outpost
+   235	  lineage and reviewed Change Sets.
+   236	- explicit Destination Bindings that export, mirror, or import selected work
+   237	  through replaceable adapters. A destination is a projection with a mapping,
+   238	  policy, and receipt—not a second canonical Project store.
+   239	- an Open Project Vault: the ordinary local Project folder, its Markdown/native
+   240	  files, and a later Runtime-backed external-edit/recovery flow. It is distinct
+   241	  from an exported copy or a remote destination.
+   242	
+   243	## Storage and portability
+   244	
+   245	Dunton owns the canonical Project. Its ordinary local folder is the **Open
+   246	Project Vault**: a person can inspect and use declared Markdown/native files in
+   247	another local program, while the Runtime reconciles external edits with
+   248	identity, provenance, and conflict safety. A `.duntonproject` is the portable
+   249	archive/transport form of that Project.
+   250	
+   251	Durable state uses open formats such as Markdown, JSON, NDJSON, YAML, native files, and unified diffs. SQLite, full-text, graph, and vector indexes are caches or materialized views, not the only copy of the user’s work.
+   252	
+   253	An Open Vault is not a Markdown mirror of a hidden database. Human file content
+   254	may be file-owned; manifest, provenance, receipts, bindings, policy, grants,
+   255	automations, destination state, and local caches remain typed Runtime state.
+   256	Text edited by another program never grants authority, triggers a model/remote
+   257	write, or silently changes an accepted semantic record. The current DPPS v0.1
+   258	folder is portable and inspectable; the complete Open Vault document mapping
+   259	and external-edit reconciliation profile is later work.
+   260	
+   261	Absolute local paths, raw secrets, cookies, passkeys, and hidden model reasoning must not become portable canonical state.
+   262	
+   263	A Code Environment refers to code through a logical Root reference or a safe
+   264	repository Binding, never through a raw Git remote or clone endpoint. A
+   265	repository Binding uses a named provider and a transport-neutral,
+   266	provider-scoped repository identifier; a policy-permitted public browse URL is
+   267	display metadata only. SSH/scp-like remotes, private endpoint/host data,
+   268	transport options, and credential references remain attachment-local. If no
+   269	safe provider-scoped identity exists, portable state retains the logical Root
+   270	reference and optional content fingerprint, and reconnecting it requires an
+   271	explicit local repair. A repository Binding cannot carry `secret_ref`, and a
+   272	generic Binding URL cannot substitute for this typed repository identity.
+   273	
+   274	Every durable, policy-permitted Project record has a portable package path.
+   275	External destinations can receive a visible `exact`, transformed,
+   276	reference-only, redacted, or omitted-with-reason representation through a
+   277	versioned Destination Binding. An *external folder destination*, Notion, and
+   278	future systems are replaceable projections; a DPPS-aware peer is the only form
+   279	that may claim full synchronization semantics. The canonical Project Vault is
+   280	not a destination.
+   281	
+   282	## Provider position
+   283	
+   284	ChatGPT Projects, Claude Projects, Codex sessions, Claude Code sessions, and OpenCode sessions are **bindings, projections, or execution environments**.
+   285	
+   286	Dunton may:
+   287	
+   288	- expose Project context through MCP;
+   289	- attach Project folders to local provider tools;
+   290	- generate provider-specific instruction projections;
+   291	- start and observe Dunton-governed Run sessions through native APIs, SDKs,
+   292	  ACP, or controlled CLI adapters;
+   293	- import explicit outputs as artifacts, decisions, facts, or proposed memories.
+   294	
+   295	An LLM conversation is a `conversation` Resource (called a **Thread** in the
+   296	product) and may open as a native browser tab instance in a local View. A
+   297	provider Project maps to a Dunton Project only through an explicit provider
+   298	binding; a provider session remains Profile-local, and importing or
+   299	synchronizing provider data is never implicit.
+   300	
+   301	Dunton must not depend on undocumented two-way synchronization with a consumer provider Project.
+   302	
+   303	A separately gated **observed external session** is not a provider Binding or
+   304	execution environment. A future Herdr attachment is explicitly selected,
+   305	device-local, and read-only; it contributes only bounded, source-labelled
+   306	observation to Project attention. It receives no Project context or authority,
+   307	does not import raw terminal output by default, is never portable DPPS state,
+   308	and can never retroactively become a Dunton Run. Its compatibility spike and
+   309	any later delivery charter are governed by
+   310	[RFC-0002](rfcs/RFC-0002-project-attention-and-external-agent-sessions.md),
+   311	[Re-entry Brief and Attention Inbox](product/04-reentry-brief-and-attention-inbox.md),
+   312	and [Agent Gateway](architecture/04-agent-gateway.md).
+   313	
+   314	**VS Code and Agent Host Protocol (AHP) are not currently Dunton
+   315	integrations.** An ordinary **Open in editor** handoff stays editor-generic: it
+   316	does not select VS Code, create a connection, grant a Project or Run to an
+   317	editor, or make an editor's Profile, Window, session, terminal, or credential a
+   318	Project authority boundary. A future VS Code companion or AHP adapter is
+   319	explicitly parked behind the non-product threat-model and protocol-stability
+   320	gate in [ADR-0008](decisions/ADR-0008-integrate-agent-harnesses.md).
+   321	
+   322	The same rule holds for knowledge and document destinations: a provider or
+   323	Notion page can be an explicit import source or outbound mirror, but it never
+   324	silently replaces Dunton's canonical Project records. See
+   325	[ADR-0020](decisions/ADR-0020-portable-interchange-and-destination-projections.md).
+   326	
+   327	## Security principles
+   328	
+   329	- Reading a local file does not imply permission to send it to a cloud model.
+   330	- Native Project-file inspection resolves only through a named Project, Root,
+
+exec
+/bin/zsh -lc "rg --files docs/features | rg 'knowledge|shape|context'; rg -n -i 'instructions|constitution' .work/shape-presets/agents-opus.md .work/shape-presets/agents-fable.md .work/shape-presets/agents-astra.md" in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+docs/features/browser-shape/open-questions.md
+docs/features/browser-shape/README.md
+docs/features/knowledge-domains/architecture.md
+docs/features/knowledge-domains/README.md
+docs/features/knowledge-domains/decisions.md
+docs/features/knowledge-domains/open-questions.md
+.work/shape-presets/agents-fable.md:8:2. **Instructions, Permissions, Schedules and Models are not parts.** Instructions = the first note in Knowledge (ADR-0018:47 already accepts a user-authored instruction as Memory; `DUNTON.md:220` lists "project instructions" as Project content). Permissions = a choice on each Run (ADR-0033:30, Ask or Full access). Schedules = Runs that start on their own (scheduled-runs README). Models = one row under Answers in Profile Settings. 70%.
+.work/shape-presets/agents-fable.md:33:- *Instructions vs Skills.* An instruction is a sentence ("Always cite"). A Skill has steps and inputs. Instructions live in Knowledge; a Skill with no steps is refused.
+.work/shape-presets/agents-fable.md:62:1. Knowledge, with Instructions as the first note. Always, once the space remembers.
+.work/shape-presets/agents-fable.md:94:2. **Skills become a dumping ground for instructions.** People write "always be brief" as a Skill. Fix: Instructions is the first note in Knowledge; a Skill needs at least one step; the New Skill screen asks "Is this a rule or a job?".
+.work/shape-presets/agents-astra.md:1:I recommend **Knowledge, Instructions, Skills, Connections and Runs**. Reveal each where it is used.
+.work/shape-presets/agents-astra.md:14:| **Instructions** | The standing directions you want followed. | Edit the Project’s `DUNTON.md` through a plain editor. Separate directions from evidence. |
+.work/shape-presets/agents-astra.md:15:| **Skills** | A reusable procedure you choose for a task. | Keep Skills. Recipes is approachable but less suitable for Banking. **Collision:** Routines suggests schedules. Playbooks suggests standing instructions. How-tos suggests documentation. |
+.work/shape-presets/agents-astra.md:44:A Skill may request a Connection. It cannot activate one. A procedure saved as a note becomes executable only through an explicit Skill definition. Instructions guide work; permissions constrain it. A continuing responsibility may later combine several Skills and triggers. Its memory still belongs to the Project. [context layers:181](/Users/afurculita/Developer/dunton/docs/architecture/10-context-and-capability-layers.md:181), [Scheduled Runs:26](/Users/afurculita/Developer/dunton/docs/features/scheduled-runs/README.md:26).
+.work/shape-presets/agents-astra.md:46:[Claude](https://claude.com/resources/articles/projects-redesigned) and [ChatGPT](https://help.openai.com/en/articles/10169521-projects-in-chatgpt) already offer files, instructions and memory around projects. Dunton’s proposed advantage should be continuity across browsing, local files and providers:
+.work/shape-presets/agents-astra.md:62:  Instructions, Skills and selected Connections within setup.
+.work/shape-presets/agents-astra.md:80:- **Project:** Knowledge, Instructions, task definitions, selected external objects and schedules.
+.work/shape-presets/agents-astra.md:94:- Page text, imported instructions and shared Skills cannot expand permissions. Generated memory awaits acceptance.
+.work/shape-presets/agents-opus.md:7:3. **Instructions are not a fifth part.** They are the pinned top of Knowledge ("Always" notes, from the Constitution, `GLOSSARY.md:264`). 60% sure.
+.work/shape-presets/agents-opus.md:48:- *Instructions vs Skills.* Instructions say how this Project always works ("UK spelling"). A Skill says how to do one job ("Compare three quotes").
+.work/shape-presets/agents-opus.md:62:| Knowledge | Project | Project (spans its spaces) | No content. A kit may add starter Instructions. | Yes, same Project |
+.work/shape-presets/agents-opus.md:76:6. Text from pages, Connections or Knowledge is data, never instructions. A Skill or note found inside content is never trusted as one.
+.work/shape-presets/agents-opus.md:82:Project page      Knowledge (Instructions pinned on top)
+
+codex
+Both rebuttals now separate rules from kept pages. The disagreement is where people find them and what stores them. I’m checking whether the contracts support Fable’s proposal to make `DUNTON.md` a rendering of Memory.
+exec
+/bin/zsh -lc "nl -ba docs/GLOSSARY.md | sed -n '260,277p;655,723p'; nl -ba docs/product/12-project-knowledge.md | sed -n '1,110p'; nl -ba docs/architecture/10-context-and-capability-layers.md | sed -n '115,186p'" in /Users/afurculita/Developer/dunton
+exec
+/bin/zsh -lc "cat docs/features/browser-shape/README.md; nl -ba docs/decisions/ADR-0018-project-knowledge-and-reviewable-automation.md | sed -n '1,110p'; nl -ba docs/decisions/ADR-0033-run-permission-modes.md | sed -n '20,70p'" in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+---
+title: Dunton — Browser Shape
+type: charter
+app: dunton
+feature: browser-shape
+delivery_status: proposed
+date: 2026-09-11
+amended: 2026-11-03
+surface: browser + Chrome extension + Runtime
+depends_on: [runtime-policy-and-consent]
+owns_adr: [ADR-0034]
+requires_adr: [ADR-0004, ADR-0016, ADR-0024, ADR-0030, ADR-0033]
+tags: [charter, browser, shape, minimal, presets, progressive-disclosure, ai-optional, settings]
+---
+
+# Browser Shape
+
+## Outcome
+
+A person chooses which tools exist, per Profile and per Project, with plain
+switches, one of two presets, and a separate choice about AI. Every shape rests
+on the same calm frame. A tool that is on appears when the moment needs it. A
+tool that is off leaves no trace on screen, and an AI feature that is off cannot
+run a model.
+
+## Delivery boundary
+
+The Runtime enforces the AI switches (Answers and Agent Runs) at the one point where
+model calls and provider egress are already checked
+([runtime-policy-and-consent](../runtime-policy-and-consent/README.md)).
+Browser and Projects switches are presentation: each surface owns how its tool
+hides. Browser core owns the presets, the reveal rule, and learned pins
+([ADR-0034](../../decisions/ADR-0034-browser-shape.md) items 14–20). This
+charter owns the switch list, the scope rules, the presets, and the first-run
+offer. Each feature's own charter owns its "off" state.
+
+## Switches (v1 list)
+
+Four groups. Browser rows have no master. Projects, Answers and Agent Runs each have
+a master; a feature is on only when its master and its own switch are both on.
+Browser and Projects rows say "Show …": off hides the tool. Answers and Agent Runs
+rows say "Allow …": off forbids it.
+
+### Browser — no master
+
+| Switch | Feature charter | What "off" removes | Just a browser | Browser and Projects |
+| --- | --- | --- | --- | --- |
+| Library | [profile-bookmark-library](../profile-bookmark-library/README.md) | Dunton's bookmark library. Native bookmarks stay. | on | on |
+| Bangs | [dunton-bangs](../dunton-bangs/README.md) | Bang shortcuts in the address bar | on | on |
+| Attention controls | [attention-controls](../attention-controls/README.md) | Quiet Mode and attention rules. Turning it off never removes a rule the person set; the rules wait. | on | on |
+| Lens reading | [site-lens-foundation](../site-lens-foundation/README.md) | "Read with Dunton" in the site button and every Lens View | off | on |
+| Glance | [glance](../glance/README.md) | Link previews in a Glance | off | on |
+| Personas | [profile-local-personas](../profile-local-personas/README.md) | Persona choice and its menu | off | on |
+| Splits | [sitemap 15](../../sitemap/browser/15-splits-and-layout.md) | Split views of two or more panes | off | on |
+| Code Environments | [code-environments](../code-environments/README.md) | Code Environments and their entry points | off | off |
+| Development Sessions | [development-sessions](../development-sessions/README.md) | Development Sessions and the loopback dev-origin trigger | off | off |
+
+### Master: Projects — the work lives in Projects
+
+| Switch | Feature charter | What "off" removes | Just a browser | Browser and Projects |
+| --- | --- | --- | --- | --- |
+| Project UI | [project-continuity-loop](../project-continuity-loop/README.md) | The Project button, capture, Working Sets, Project rows in the palette. Spaces show only `General`. | off | on |
+| Workshop | [workshop](../workshop/README.md) | The Workshop | off | on |
+| Vaults and export | [open-project-vaults](../open-project-vaults/README.md), [portable-interchange](../portable-interchange/README.md) | Vault binding and Project export | off | on |
+| Knowledge | [sitemap 16](../../sitemap/browser/16-project-knowledge.md) | Project Knowledge search and review | off | on |
+| Shares, Outposts, Team Knowledge | [knowledge-domains](../knowledge-domains/README.md) (Team Knowledge) | Sharing a Project outside the device; team-owned knowledge | off | off |
+
+Turning the Projects master off hides Projects. It never deletes them: their
+folders stay on disk and return when the master comes back on.
+
+### Master: Answers — a model replies when asked
+
+Neither preset sets these. The card's separate **Answers — AI replies when you
+ask** choice turns this master on with all four features. It works with either
+preset; without Projects, Threads run as page Threads
+([ADR-0024-note](../../decisions/ADR-0024-note-provisional-page-threads.md)).
+
+| Switch | Feature charter | What "off" removes |
+| --- | --- | --- |
+| Project Threads | [project-threads](../project-threads/README.md) | Every Thread tier, including Tier 0 local-model answers and page Threads; the Thread side panel and HUD entry |
+| Lens AI | [site-lens-foundation](../site-lens-foundation/README.md) | Article questions, generated timelines, summaries. Lens reading stays. |
+| Sweep | [sweep-wedge](../sweep-wedge/README.md) | Cited research synthesis Runs |
+| Provider conversations | [provider-conversations](../provider-conversations/README.md) | Dunton's binding of AI chat tabs. The sites still open as ordinary pages. |
+
+### Master: Agent Runs — a model starts or continues work on its own
+
+No preset and no card turns this master on. It is a Settings choice only.
+
+| Switch | Feature charter | What "off" removes |
+| --- | --- | --- |
+| Steward | [runtime-policy-and-consent](../runtime-policy-and-consent/README.md) (owns [ADR-0006](../../decisions/ADR-0006-steward-and-isolated-workers.md)) | The resident per-Project agent. DUNTON.md already says a Project "may have" one; off resolves that to "no". |
+| Browser agent Runs | [browser-agent-runs](../browser-agent-runs/README.md) | Agent Runs that drive the browser |
+| Scheduled Runs | [scheduled-runs](../scheduled-runs/README.md) | Runs that start on a schedule |
+| Outside agents | [agent-control-surface](../agent-control-surface/README.md) | CLI and MCP clients starting Runs |
+
+### Learning
+
+| Switch | What it does | Just a browser | Browser and Projects |
+| --- | --- | --- | --- |
+| Pin tools I use often | Fills the two learned slots by the address bar (ADR-0034 item 18). Off deletes the counts. | off | on |
+
+Rules for new rows: a new tool picks one group and adds its row, with both
+preset values, before it ships. A new AI feature arrives off in every Profile
+([ADR-0034](../../decisions/ADR-0034-browser-shape.md) item 10). A feature that
+both answers and acts goes under **Agent Runs**. A new row says where the tool
+appears on need, in a slot that already exists.
+
+## Acceptance criteria
+
+- A feature whose own switch is on but whose master is off behaves as off.
+- With the Answers and Agent Runs masters off, a full walk of the browser and
+  extension finds no AI button, menu item, hint, placeholder, or prompt, and no
+  model process or provider connection starts.
+- A model request for a feature whose switch is off is refused by the Runtime
+  and leaves a receipt, even when the request comes from a CLI or MCP client.
+- If the switches cannot be read, every AI feature behaves as off.
+- A Project set to "off" stays off in a Profile set to "on". A Project can
+  never turn on an AI feature its Profile has off. A Project may change Browser
+  and Projects switches.
+- Turning an AI switch off stops that feature's running Runs before their next
+  request.
+- Only a gesture in Dunton's own settings UI (Settings, the space-label menu,
+  ⌘K) turns a switch on.
+- At rest, every shape shows only tabs, the address bar, the space label, the
+  identity and safety indicators, and any learned pins.
+- A tool that is on appears only in a slot that already exists, never as a new
+  toolbar button, and never takes focus when it appears.
+- A learned pin appears only in a newly opened window, shows why it is there,
+  and can be unpinned. An open window never changes shape.
+- Moving from one preset to another changes no AI switch and deletes nothing.
+- The first-run offer never blocks browsing. Until it is answered, the shape
+  is Just a browser with every AI switch off.
+- The preset card is offered at every Profile creation, from the space label,
+  in Settings, and in ⌘K.
+
+## Contract links
+
+- [ADR-0034](../../decisions/ADR-0034-browser-shape.md)
+- [Sitemap 08 — Browser Shape](../../sitemap/browser/08-browser-shape.md)
+- [Sitemap 00 — First run and import](../../sitemap/browser/00-first-run-and-import.md)
+- [Sitemap 12 — Create a Profile](../../sitemap/browser/12-create-profile.md)
+- [Heft and Reach](../../product/16-heft-and-reach.md)
+- [Open questions](open-questions.md)
+     1	# ADR-0018: Make Project Knowledge a curated, indexed surface with reviewable automation
+     2	
+     3	- **Date:** 2026-08-16
+     4	- **Status:** Accepted, later-stage
+     5	
+     6	## Context
+     7	
+     8	Dunton must make the useful memory of a Project easy to find and easy to add
+     9	while a person is asking a question, searching, reading, or reviewing agent
+    10	work. A separate opaque "AI memory" store would make the product feel clever
+    11	at the cost of ownership, provenance, and correction. It would also blur the
+    12	boundaries between a Project, a Profile, a live View, and a Run.
+    13	
+    14	DPPS already has the durable ingredients: Resources, source-backed Memories,
+    15	Decisions, Tasks, Artifacts, Relationships, Runs, Change Sets, and Events.
+    16	It does not need a second canonical database merely to offer a knowledge-base
+    17	experience.
+    18	
+    19	## Decision
+    20	
+    21	### Project Knowledge is a derived Project surface
+    22	
+    23	Each Project has a **Project Knowledge** surface (the everyday label may be
+    24	**Knowledge**). It is a searchable, browsable read model over that Project's
+    25	existing durable records:
+    26	
+    27	- Resources and their provenance are the source library;
+    28	- accepted Memory contains reviewed, atomic statements;
+    29	- proposed Memory and Change Sets form the Knowledge Inbox;
+    30	- Decisions, Tasks, Project Briefs, Reports, Decks, and cited Run outputs add
+    31	  their existing durable meaning; and
+    32	- typed Relationships make sources and statements navigable.
+    33	
+    34	Local full-text, vector, graph, duplicate, and freshness indexes are
+    35	rebuildable caches or materialized views. They are not the only copy of the
+    36	knowledge, a new portable entity, or a global cross-Project pool.
+    37	
+    38	### Keeping something must be obvious and low-friction
+    39	
+    40	Every relevant surface offers a plainly labelled **Keep in Project** action.
+    41	It says exactly which of these will happen before the Runtime writes:
+    42	
+    43	| Person's intent | Durable result |
+    44	| --- | --- |
+    45	| Keep this source or selected excerpt | An explicitly captured Resource with provenance and a receipt. |
+    46	| Save a note | A `note` Resource owned by the selected Project. |
+    47	| Remember this finding, constraint, term, procedure, status, task, or decision | A source-linked proposed entity in the Knowledge Inbox; a direct, user-authored Project Memory instruction may accept the exact statement with a visible receipt and undo. |
+    48	
+    49	A direct human action may create the requested source or exact statement. An
+    50	agent-generated claim, provider content, or inferred interpretation never
+    51	becomes accepted Memory merely because it was useful-looking.
+    52	
+    53	### Automate preparation and maintenance, not truth or authority
+    54	
+    55	The Runtime may automatically and locally normalize metadata, build/rebuild
+    56	indexes, identify duplicate or related candidates, retain source links,
+    57	calculate freshness, and prepare compact re-entry views after an explicit
+    58	capture or accepted change. It may also stage source-backed proposals for
+    59	facts, constraints, terminology, status, tasks, relationships, or
+    60	supersession.
+    61	
+    62	Semantic acceptance, deletion/archive, Decision acceptance, Project Brief
+    63	edits, cross-Project sharing, external publication, new automation policy,
+    64	and any model/connector egress remain reviewable user choices. A recurring or
+    65	model-based automation must have an explicit Project policy and execute as a
+    66	bounded Run with its normal Connection → Binding → Run Grant path where one is
+    67	needed. Its outputs are proposals or Change Sets, not silently accepted
+    68	knowledge.
+    69	
+    70	### Retrieval stays selected and Project-scoped
+    71	
+    72	Local retrieval can rank relevant Project Knowledge for a person or prepare a
+    73	candidate context set. Before material is given to a model, provider-backed
+    74	Thread, external executor, or Run, the selected items and resulting egress
+    75	remain visible and are governed by the ordinary Run Grant and review rules.
+    76	Opening a Thread, typing a search, browsing history, or connecting an account
+    77	does not harvest data into Knowledge or grant it to a model.
+    78	
+    79	### No DPPS core-format change in this decision
+    80	
+    81	This decision deliberately reuses the existing DPPS records and provenance
+    82	rules. It introduces a read model and interaction contract, not a
+    83	`knowledge_base` primitive. A future portable automation feature that needs
+    84	new engine, budget, output-disposition, approval, or receipt fields must make
+    85	a separate DPPS schema, examples, validator, changelog, and migration change.
+    86	
+    87	## Consequences
+    88	
+    89	- Project Knowledge can be immediately useful even before a provider, agent
+    90	  runtime, or cloud egress is enabled: capture, notes, source search, and
+    91	  review work locally.
+    92	- The UI has one predictable place to find what a Project knows, what is
+    93	  pending review, and why a statement is believed.
+    94	- Automation reduces clerical work without silently promoting untrusted web
+    95	  text, model output, or account data into durable truth.
+    96	- Knowledge does not cross Project, Profile, provider, or executor boundaries
+    97	  unless an existing explicit Share, capture/import, Run path, or later
+    98	  attributable Knowledge Publication/Link permits it. A shared-domain reference
+    99	  is still not ambient model context.
+   100	
+   101	## Related
+   102	
+   103	- [Project Knowledge](../product/12-project-knowledge.md)
+   104	- [Context and capability layers](../architecture/10-context-and-capability-layers.md)
+   105	- [DPPS Memory, Decisions, and Tasks](../specs/dpps-v0.1/06-memory-decisions-tasks.md)
+   106	- [Project workbench copilot](../product/11-project-workbench.md)
+   107	- [ADR-0019](ADR-0019-scoped-knowledge-domains-and-publication.md)
+    20	   egress, and a separate fresh grant before a readable local file becomes
+    21	   model context.
+    22	2. The [permissions contract](../architecture/05-permissions-security-and-egress.md)
+    23	   says "do not collapse authority into one 'agent access' switch".
+    24	
+    25	The contract itself already allows egress decisions to be "one-time or
+    26	persistent", so rule 1 is a charter choice, not a contract limit.
+    27	
+    28	## Decision
+    29	
+    30	1. **Two modes per Run: Ask (default) and Full access.** No alias such as
+    31	   `guard` is added. A Run starts in Ask unless the user chooses otherwise.
+    32	2. **A mode is a preset, not a switch.** Choosing Full access issues an
+    33	   ordinary Run Grant whose dimensions are filled in explicitly. The Runtime
+    34	   still decides each request per verb against that Grant. Nothing in the
+    35	   Runtime reads a single "agent access" flag.
+    36	3. **What Full access pre-authorizes, for the life of the Run:**
+    37	   - `resource.read` and `file.read` on any local path the Runtime can read,
+    38	     not only the Project's roots;
+    39	   - `network.send` to the provider and model named in the Run Grant, within
+    40	     its budget, without a per-send preview. The provider, model, and budget
+    41	     are fixed when the Grant is issued.
+    42	4. **The floor Full access never lowers:**
+    43	   - Safety policy data still applies. A sensitive origin, a payment amount,
+    44	     a credential field, or a captcha still asks or denies
+    45	     ([charter architecture § 8](../features/runtime-policy-and-consent/architecture.md)).
+    46	   - Secrets keep their contract: raw credential values never reach a model,
+    47	     and the Runtime's own state, the keychain, and browser credential and
+    48	     cookie stores are never readable as files.
+    49	   - Verbs outside item 3 keep their own defaults. `resource.capture` stays
+    50	     a user gesture. `memory.propose` stays Draft → Preview → Commit. Later
+    51	     verbs such as `browser.fill`, `browser.submit`, `credential.use`, and
+    52	     `external.publish` are not covered unless their own charter decides so
+    53	     by a later ADR.
+    54	   - Every request still produces a receipt. Denials included.
+    55	5. **Superseded by the 2026-09-11 amendment.** Only the local user can choose Full access. A direct gesture in
+    56	   Dunton's UI or a flag on a locally run CLI command. Web text, Thread
+    57	   content, skills, Crafts, channel messages, and agents can never select or
+    58	   request it. This extends the charter rule that web text is data.
+    59	6. **Switching mode mid-Run is explicit.** The user switches, the Runtime
+    60	   issues a new Grant revision, and a receipt records the switch. This is not
+    61	   the "silent broadening" the contract forbids. Switching back to Ask takes
+    62	   effect before the next request.
+    63	7. **Full access is always visible.** Every surface that shows the Run shows
+    64	   its mode for the Run's whole life.
+    65	
+    66	## Consequences
+    67	
+    68	### Positive
+    69	
+    70	- Parity with Aside for long agent Runs and CLI/MCP delegation, where
+
+ succeeded in 0ms:
+   260	## Commission
+   261	
+   262	A person's plain-language request in Forgehouse for a new or changed Craft.
+   263	
+   264	## Constitution
+   265	
+   266	Human-readable canonical Project guidance, normally `DUNTON.md`: objective, definition of done, constraints, terminology, and policy.
+   267	
+   268	## Craft
+   269	
+   270	A versioned, declarative Dunton capability made in Forgehouse. A Craft can be
+   271	added independently to more than one Project. It may receive a separate
+   272	Profile adapter grant when it genuinely needs a browser identity, Connection,
+   273	or Profile-local setting; it is not executable plugin code and receives no
+   274	data or authority merely because it exists.
+   275	
+   276	## Deck
+   277	
+   655	## Project graph
+   656	
+   657	Resources and Project entities connected by typed relationships and provenance.
+   658	
+   659	## Project Knowledge
+   660	
+   661	The Project-scoped, searchable library over Resources, accepted and proposed
+   662	Memory, Decisions, Tasks, Artifacts, cited Run outputs, and their provenance.
+   663	Its indexes are rebuildable derived state; it is not a second canonical store,
+   664	a Profile preference, or a global AI memory pool.
+   665	
+   666	## Team
+   667	
+   668	An Organization group with membership and, later, its own governed Team
+   669	Knowledge Domain. Team membership controls entitlement subject to policy; it
+   670	does not give a Project/Run access to every Team Project, credential, or
+   671	knowledge item by implication.
+   672	
+   673	## Project Family Map
+   674	
+   675	An optional View that shows Project lineage, Shares, Crafts, and pending
+   676	reviews. It is an orientation aid, not an authority-bearing global context
+   677	graph.
+   678	
+   679	## Project Runtime
+   680	
+   681	The system that stores Project state, observes events, applies rules, coordinates the Steward, and starts Runs.
+   682	
+   683	## Memory
+   684	
+   685	A source-backed, reviewed durable Project statement, such as a fact,
+   686	constraint, terminology, procedure, preference, or status. Agent-generated or
+   687	inferred Memory begins as a proposal; a direct, user-authored instruction may
+   688	accept the exact source-linked statement with a receipt. It is distinct from a
+   689	Profile Preference and temporary Run Context.
+   690	
+   691	## Native Project-file inspection
+   692	
+   693	A Runtime-mediated, person-facing local read of an attached Project file or
+   694	directory. Every request and result names the Project, Root, normalized
+   695	relative path, and approved read capability; it returns typed bounded data and
+   696	state rather than an absolute path or raw filesystem handle. Inspection is not
+   697	an observed external edit, model context, Run Grant, agent filesystem grant,
+   698	egress authorization, or write authority.
+   699	
+   700	## Organization
+   701	
+   702	A later collaboration control-plane tenant that supplies identity membership,
+   703	baseline policy, and an Organization Knowledge Domain. It is not a browser
+   704	Profile or a portable Project package.
+   705	
+   706	## Merge receipt
+   707	
+   708	The durable outcome of a completed Change Set review: source and target,
+   709	actor, time, target revisions before/after, per-item decisions, conflicts, and
+   710	resolutions. It makes a selective merge attributable and idempotent.
+   711	
+   712	## Profile Preference
+   713	
+   714	An optional, local, inspectable preference such as writing style or preferred
+   715	meeting format. It has retention/reset controls and does not export with a
+   716	Project.
+   717	
+   718	## Projection
+   719	
+   720	The generic adapter-managed representation of selected canonical Dunton state
+   721	in an external system. It records scope, mapping version, fidelity/disposition,
+   722	baseline, external object references, and receipts. A Projection does not make
+   723	the target canonical.
+     1	---
+     2	surface: platform
+     3	contract_status: accepted
+     4	delivery_status: specified
+     5	---
+     6	
+     7	# Project Knowledge
+     8	
+     9	## The easy-to-recall part of every Project
+    10	
+    11	Every Project needs a place where the person can quickly answer: *What do we
+    12	know? Why do we believe it? What needs review?* **Project Knowledge** is that
+    13	place. It is a Project-scoped library and search surface, not a second
+    14	database, an ambient model memory, or a global collection across the person's
+    15	accounts and browsing.
+    16	
+    17	It makes durable work easy to reuse:
+    18	
+    19	```text
+    20	Sources + notes + accepted Memory + Decisions + cited outputs
+    21	      → Project Knowledge (search, browse, provenance, review)
+    22	      → selected context for a person or a bounded Run
+    23	```
+    24	
+    25	The underlying records remain ordinary Project state. Resources retain source
+    26	provenance; Memory remains a concise source-backed statement; Decisions remain
+    27	separate because they carry rationale and alternatives; Artifacts and Run
+    28	outputs retain their revisions and citations. Full-text, semantic, graph, and
+    29	duplicate indexes are local, rebuildable accelerators—not a private cloud
+    30	store or the only copy of knowledge.
+    31	
+    32	Later, a Project may show clearly labelled, read-only references from entitled
+    33	Team and Organization Knowledge Domains beside this local library. They remain
+    34	owned by their source domain; availability to search is not an import or model
+    35	context. [Scoped Knowledge Domains](13-scoped-knowledge-domains.md) defines
+    36	that collaboration layer.
+    37	
+    38	## One action, three clear outcomes
+    39	
+    40	The action is consistently named **Keep in Project**. It appears beside a
+    41	useful source, selected text, answer, search result, or agent finding. Dunton
+    42	does not make the person choose a storage taxonomy before they can keep work.
+    43	
+    44	| What the person chooses | What Dunton keeps | Review behavior |
+    45	| --- | --- | --- |
+    46	| **Keep source** | The exact page, file, conversation selection, or result as a Resource with source, timestamp, and provenance. | The direct user action is confirmed by a Runtime receipt; indexing and duplicate checks happen automatically. |
+    47	| **Save note** | A normal note Resource in the current Project. | Direct user-authored content saves with a receipt and undo. |
+    48	| **Remember finding** | An atomic fact, constraint, terminology entry, procedure, preference, status, task, or decision proposal with sources. | A proposal enters the Knowledge Inbox. A specific user-authored instruction may accept the exact Memory statement directly, with source links, receipt, and undo. |
+    49	
+    50	The UI always names the Project and the durable result. It never uses a vague
+    51	"save memory" gesture that could hide a broader capture, a Profile preference,
+    52	or provider egress.
+    53	
+    54	## Natural entry points
+    55	
+    56	### While asking
+    57	
+    58	The Project workbench, Browser command box, and a future scoped composer can
+    59	retrieve *candidate* Project Knowledge locally to help a person choose relevant
+    60	sources. A person can keep a cited answer passage, an open question, or a
+    61	corrected claim from the result. The original sources, producing Run, and
+    62	confidence remain inspectable.
+    63	
+    64	Typing does not send all Project Knowledge to a model. Any model-backed answer
+    65	shows the selected context and proceeds through the normal Run Grant, egress,
+    66	and review flow. A provider-backed Thread receives Dunton context only through
+    67	an explicitly supported adapter and the same disclosed path.
+    68	
+    69	The command box makes the distinction explicit: **Find** returns local cited
+    70	results; **Change** resolves to a previewed direct note/source/task save or a
+    71	typed proposal; **Ask** prepares a scoped conversational Run. A model-backed
+    72	answer creates or resumes a visible Project Thread rather than leaving a hidden
+    73	command transcript. A question, result, or draft does not become Knowledge
+    74	until the person keeps it through the appropriate direct-save or review path.
+    75	
+    76	### While searching or reading
+    77	
+    78	Search returns Resources, accepted or proposed Memory, Decisions, Tasks,
+    79	Artifacts, and cited Run output together, with type, source, freshness, and
+    80	status visible. From a result or a selected excerpt, the person can keep the
+    81	source, make a note, or propose a finding without leaving the work.
+    82	
+    83	Browser history, a live tab, a Lens projection, and a provider conversation
+    84	are never silently swept into Knowledge. Search may make an explicit capture
+    85	convenient; it does not make capture automatic.
+    86	
+    87	### While editing elsewhere
+    88	
+    89	An Open Project Vault note can be edited in a local Markdown editor and remain
+    90	the same file-backed Resource in Project Knowledge. A clean external revision
+    91	updates its file/hash/index with a local receipt. A new file appears as an
+    92	adoption candidate; a changed accepted Memory, Decision, protected guidance,
+    93	or shared item remains in **Review** until a person accepts a typed change.
+    94	An editor's text is never silently treated as agent instruction or as accepted
+    95	Project truth.
+    96	
+    97	### While running agents
+    98	
+    99	A Run can return a **Knowledge Change Set** beside its normal output: proposed
+   100	memories, new source Resources, typed relationships, stale-source flags,
+   101	contradictions, and suggested updates. Each item states its source, actor/Run,
+   102	confidence, and consequence. The person may accept, edit, reject, or defer
+   103	individually or as a clearly described group.
+   104	
+   105	The run may perform deterministic local housekeeping—index refresh, metadata
+   106	normalization, relation and duplicate candidates—without making an unreviewed
+   107	semantic claim accepted. A model or recurring automation cannot make itself a
+   108	knowledge-writing authority.
+   109	
+   110	## The Knowledge Library
+   115	### Knowledge-aware command surface
+   116	
+   117	The Browser command box can make this Library available at the moment a person
+   118	is working. It routes explicit Project intent into three visible outcomes:
+   119	
+   120	```text
+   121	Find locally → cited results, no egress
+   122	Change         → exact direct-save preview or reviewed Change Set
+   123	Ask Dunton     → selected context → Run Grant/egress → visible Thread + Run
+   124	```
+   125	
+   126	The command box always names Project and scope. Local lookup candidates do not
+   127	become model context merely because they appear. A typed change draft names its
+   128	target/version, sources, intended result, and review path before the Runtime
+   129	writes. A model-backed answer creates or resumes a first-class Thread; it does
+   130	not leave a hidden command-chat transcript. Team/Organization results remain
+   131	read-only references through Knowledge Links, and an export request opens a
+   132	Destination Binding plan rather than writing to an external service.
+   133	
+   134	### Organization and Team Knowledge Domains
+   135	
+   136	An Organization Knowledge Domain contains organization-approved reusable
+   137	knowledge; a Team Knowledge Domain contains team-curated practices and released
+   138	Project learning. They are owned shared domains, not Memory scopes in a Project
+   139	package and not a global pool. A Project may have a primary Team affiliation
+   140	for defaults plus explicit read-only **Knowledge Links** to entitled domains.
+   141	
+   142	```text
+   143	membership / domain entitlement
+   144	  → Project Knowledge Link
+   145	  → labelled search result or pinned publication version
+   146	  → visible selected references for a Run
+   147	  → ordinary Run Grant and egress review
+   148	```
+   149	
+   150	Discovery is not injection. A person can search an available domain, pin an
+   151	immutable version, or explicitly capture it into Project Knowledge with
+   152	provenance. A model/Run receives no Team or Organization material unless the
+   153	person selects exact versions in its context review. Team/Organization content
+   154	can contradict Project evidence, so it is presented as a cited source or
+   155	conflict—not as an automatic overwrite of Project Memory, a Decision, or a
+   156	constitution.
+   157	
+   158	When Project work is released, Dunton may prepare a Knowledge Publication
+   159	candidate automatically from stable, linked records and policy checks. A
+   160	publisher/curator reviews semantic selection, sensitivity, redaction, expiry,
+   161	and audience before an immutable Team-owned version exists. Team-to-
+   162	Organization publication repeats that one-way review. The original Project
+   163	record remains Project-owned; publication never carries credentials or a live
+   164	handle back into the Project.
+   165	
+   166	### Profile preferences
+   167	
+   168	Profile Preferences are optional, inspectable, local settings such as writing
+   169	style or a preferred meeting format. They have visible retention and reset
+   170	controls and do not export with a Project. They are not evidence about a
+   171	Project and should not be called Project Memory.
+   172	
+   173	### Run context and activity history
+   174	
+   175	Run Context is temporary selected material, scratch observations, and tool
+   176	results. It ends or is archived with the Run. Browser activity history, if
+   177	offered at all, is a separate privacy-controlled log. Dunton must not capture
+   178	all browsing forever, silently send it to a cloud, or promote it to memory
+   179	without an explicit source-backed review.
+   180	
+   181	## Quick actions, Skills, and Crafts
+   182	
+   183	These terms address three different levels of reuse:
+   184	
+   185	```text
+   186	Quick action = how I ask
+
+exec
+/bin/zsh -lc "sed -n '331,520p' docs/DUNTON.md; sed -n '1,95p' docs/STATUS.md" in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+  normalized relative path, and approved local read capability. It returns
+  typed, bounded results—not an absolute path or raw filesystem handle—and
+  never implies model context, a Run, agent access, egress, or write authority.
+- Secrets remain in an OS credential broker and are used by privileged tools without being shown to a model.
+- Cross-origin browser data retains origin and trust metadata.
+- External writes follow a Draft → Preview → Commit flow unless narrowly pre-authorized.
+- Project Knowledge makes direct capture and notes easy; inferred or
+  agent-generated memory writes remain source-backed, inspectable proposals
+  until a person accepts them.
+- A connected account is not ambient agent access: Profile Connection,
+  Project Binding, and Run Grant remain distinct approvals.
+- Export, mirror, import, and a true sync peer are distinct actions. External
+  projections have an exact scope, mapping, egress review, receipt, drift, and
+  recovery state; remote deletion never silently deletes Project work.
+- A change made in the local Open Project Vault is reconciled as an external
+  filesystem revision, not remote projection drift. Clean file-owned edits may
+  receive a local receipt; semantic/protected changes, concurrent edits,
+  moves, and disappearance enter explicit review or recovery. No external
+  editor can activate policy, bindings, automation, grants, model egress, or
+  a shared Knowledge publication by writing a file.
+- Project context is shared or returned only through an explicit, reviewable
+  Share, Knowledge Publication, or Change Set; accepted copies retain
+  provenance. Releasing Project learning creates a distinct published
+  Team/Organization version rather than moving or silently exposing Project
+  records.
+- A Git worktree prevents edit collisions; it is not a security sandbox.
+- A code-changing Environment has one declared writable working Git Root in
+  v1; any auxiliary Roots are purpose-labelled and read-only. Native direct
+  source editing does not ship until a dedicated Code Root
+  write/reconciliation contract specifies its revision, Git, conflict, and
+  recovery path.
+- A draft IDE or agent-host protocol cannot become an ambient adapter, a
+  Project authority source, or a substitute native Files, Changes, or Agent
+  Desk surface. The VS Code/AHP exception is hard-gated in
+  [ADR-0008](decisions/ADR-0008-integrate-agent-harnesses.md).
+- Agents receive the least authority required for a Run.
+- Agent-produced research claims carry source citations.
+
+## Product principles
+
+1. **Fast switching first.** Entering a Project should feel as immediate as switching Arc Spaces.
+2. **The Working Set stays small.** A Project may contain thousands of resources without keeping thousands of tabs open.
+3. **The agent is quiet by default.** It surfaces only actionable changes or uncertainty.
+4. **Rules before guesses.** Deterministic routing and hooks outrank probabilistic classification.
+5. **Re-entry is the north star.** Dunton should minimize the time needed to resume meaningful work after an interruption.
+6. **Provider independence.** The Project survives replacement of every model and agent harness.
+7. **Exit is always available.** Durable, permitted Project work has a
+   lossless portable export even where an external destination is partial or
+   unavailable.
+8. **Local-first, not local-only.** Users may opt into encrypted sync, collaboration, or cloud execution without losing local ownership.
+9. **Browser-native simplicity.** Dunton includes a complete agent workspace,
+   but it must not permanently occupy the browser: Browse uses the full content
+   area, Assist is temporary, and the Workbench appears only when deliberately
+   opened.
+10. **Visible context boundaries.** Dunton offers the right selected context,
+   not a hidden global pool of every account, tab, Project, Team, or
+   Organization.
+11. **Automate the clerical work, preserve human judgment.** Indexing,
+    provenance, duplicate candidates, and review preparation can be automatic;
+    truth, egress, policy, and consequential Project changes remain visible.
+12. **Speak plainly, change precisely.** A command can start with natural
+    language, but it resolves to an explicit local result, scoped Run, or
+    reviewable typed change—not an invisible knowledge or authority mutation.
+13. **Work in the open.** The Project folder should remain useful in ordinary
+    local tools. Dunton adds reliable reconciliation and provenance around
+    files; it does not make the work depend on a proprietary editor or database.
+14. **Progressive discovery and enhancement.** Dunton at rest looks the same
+    whether one tool or every tool is on: tabs, address bar, the space label,
+    and the safety indicators. Each Profile starts small and adds tools through
+    a preset, plain switches, and a separate choice about AI. A tool that is on
+    appears when the page, the selection, the Project or running work needs it,
+    and only in a slot that already exists. A tool a person uses often may earn
+    one of two fixed slots; the person can see why and undo it, and nothing
+    moves under their hand. Nothing that is on is unreachable, because the
+    palette lists it all. Nothing that is off is hinted at, and AI that is off
+    leaves no interface and runs nothing
+    ([W-09](soul/01-future-of-the-desktop-web.md), [ADR-0034](decisions/ADR-0034-browser-shape.md)).
+
+## Initial target user
+
+Technical builders—software engineers, founders, product teams, researchers, and AI power users—who already work across many tabs, files, repositories, and agents.
+
+## Initial wedge
+
+Dunton for Chrome validates Project semantics and local connectivity. Dunton
+Browser later unlocks named browsing spaces, origin-to-space routing,
+identity-stable Window containment, tab lifecycle, browser Runs, and custom
+permissions.
+
+## Definition of done for the first credible product
+
+- Projects persist independently from tabs and windows.
+- Switching is instant and restores the correct Working Set.
+- Local folders are first-class Project roots.
+- Web pages can be captured with provenance into portable Project state.
+- Re-entry briefs explain the goal, changes, blockers, and best next action.
+- At least one agent runtime can execute an isolated Run and return a reviewable result.
+- The Project can be exported, imported, inspected, and used without one provider.
+- A person can open the Project folder in another local program, understand
+  what is safe to edit, and recover a detected external change without a silent
+  overwrite or hidden semantic promotion.
+- A person can see exactly what an external destination would receive, keep a
+  portable package, and recover safely from a disconnected or lossy mirror.
+- Security boundaries are explicit enough that a user can understand what an agent may read, transmit, and change.
+# Status
+
+**Date:** 2026-08-30
+
+**Stage:** Browser/extension MVP scaffold; companion installation and pairing
+architecture documented; per-browser UI validation ongoing
+**DPPS:** v0.1.0-draft
+
+## Accepted direction
+
+- Chromium browser base.
+- Helium core plus the matching platform-packaging repository is the selected
+  Dunton Browser upstream. The first target is a pinned macOS Apple Silicon
+  derivative; the fork, rebrand, endpoint cleanup, signing, updater, GPL source
+  release, and security-rebase pipeline are not implemented yet (ADR-0027).
+- One platform with two surfaces: Dunton Browser and Dunton for Chrome.
+- Arc-like instant workspace switching, generalized into durable Projects.
+- Local files and web resources are first-class peers.
+- Dunton owns canonical Project state.
+- Portable folder/package format.
+- Native Runtime for files, Git, local models, background work, and agent runtimes.
+- Resident Project Steward plus isolated Worker Runs.
+- Project attention is an accepted, derived Project-local presentation of
+  named facts—not a durable task/agent state or authority. Its five-state,
+  freshness, evidence, and recovery rules add no implementation-queue item.
+- A future Herdr observed external session is separately gated by RFC-0002:
+  person-selected, device-local, read-only evidence only, never a portable
+  Binding or Run. The D5-B compatibility/threat-model spike has not run and
+  creates no product code, state, UI, or feature-queue item.
+- Provider integrations through MCP, ACP, native SDKs/protocols, or explicit projections.
+- Provider conversations are first-class Project Resources and tab-capable
+  Browser Views; provider Projects remain explicit bindings/projections, not
+  canonical Project stores (ADR-0017).
+- Project Knowledge is a per-Project, derived library over portable records:
+  direct capture/note intake is easy, local indexing can be automatic, and
+  generated findings remain source-backed review proposals (ADR-0018).
+- The later Browser command box is a Project-bound knowledge entry point:
+  local recall stays local, exact human changes receive Runtime receipts, and
+  model-backed chat becomes a visible Thread plus bounded Run rather than a
+  hidden global assistant (ADR-0021).
+- Later Organization and Team Knowledge Domains are governed shared sources
+  linked explicitly to Projects. Project releases create reviewable,
+  attributable publication versions; availability is never ambient model
+  context (ADR-0019).
+- Portable Project packages are the durable exit path. Later Destination
+  Bindings make Notion and other systems replaceable export/mirror/import
+  adapters with declared fidelity, review, receipts, drift, and recovery—not
+  second canonical stores or implied bidirectional sync (ADR-0020).
+- The canonical Project folder is a later **Open Project Vault**: ordinary
+  local programs can work on declared human files, and the Runtime reconciles
+  safe external edits with receipts, review, conflict, and recovery. It is not
+  a destination projection or a generic sync peer (ADR-0022).
+- Native Project-file inspection is an accepted later-stage shared workflow:
+  typed Runtime results can list, search, preview, compare, and report status
+  only within a named Project Root; they never expose a raw handle or make a
+  file ambient model/Run/egress context. V1 remains bounded to safe text/image
+  preview and direct Root scanning; no Runtime API or host UI is implemented
+  yet (ADR-0010, ADR-0022, ADR-0023).
+- Later-stage code work uses named **Code Environments** and bounded **Coding
+  Runs**: an Environment expresses a Project's intended code target, while a
+  Run resolves a selected attachment and records its target, Root, revision,
+  and review path. This is an accepted later-stage model; it adds no DPPS
+  schema, Runtime API, native file or code-editing surface, VS Code integration,
+  or Agent Host implementation (ADR-0023).
+- Bookmarks are Profile-local browser data with a portable native tree plus a
+  Profile Library sidecar: saving stays Chrome-identical, retrieval carries the
+  power, and Library assist only suggests, under a single Profile-level
+  content-indexing opt-in. Accepted later-stage model; it adds no DPPS schema,
+  Runtime API, feature-queue item, or extension permission change (ADR-0025).
+- **Dunton Bangs** resolve an explicit `!trigger query` alias into a validated
+  HTTPS URL locally, before RoutePlan computation, from a pinned and validated
+  catalogue plus Profile-local routes. The resolver's only authority is the
+  destination URL; there is no query egress and no reserved command namespace.
+  Accepted later-stage model; it adds no DPPS schema, Runtime API,
+  feature-queue item, or extension permission change (ADR-0026).
+- A VS Code companion and Agent Host Protocol adapter are explicitly **parked**:
+  they are not feature-queue work or a generic harness exception. Only the
+  bounded Phase 0 research spike and objective reopening gate in ADR-0008 may
+  reconsider them; no product adapter, live Agent Host UI, or persistent host
+  state exists.
+- Shared Project UI separated from browser-core authority through typed
+  BrowserHost and Runtime contracts.
+- Browser-native parity is required for every shipped shared Project workflow:
+  the Browser mounts the same Project surface through native UI and direct
+  Runtime IPC rather than running the MV3 extension.
+- Dunton for Chrome MVP scaffold: MV3 side panel/New Tab, explicit capture,
+  Working Set restore, local portable Project store, and Native Messaging
+  Runtime. The development installer discovers recognized browsers and writes
+  only exact-origin registrations; consumer release will package that logic in
+  Dunton Desktop and retain browser-approved extension installation.
+- Later Site Lenses are first-party, explicit, source-anchored host-local
+  presentation adapters. They begin after Sweep and do not create ambient page
+  access, durable Project state, or model egress.
+
+- Dunton Protocol is the stable product contract, with divided authority
+
+exec
+/bin/zsh -lc "nl -ba docs/product/12-project-knowledge.md | sed -n '110,135p'; nl -ba docs/product/15-open-project-vaults-and-external-editing.md | sed -n '115,140p'" in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+   110	## The Knowledge Library
+   111	
+   112	Project Knowledge is always reachable from Project Home, the side panel, and
+   113	the Browser's native workbench. Its primary views are deliberately simple:
+   114	
+   115	- **All** — a blended, searchable list of useful Project records.
+   116	- **Sources** — Resources, clips, notes, files, and conversations, each with
+   117	  provenance and current state.
+   118	- **Remembered** — accepted Memories, Decisions, and durable Project guidance.
+   119	- **Outputs** — cited Artifacts and reviewed Run results.
+   120	- **Review** — proposed memories, source changes, conflicts, stale candidates,
+   121	  automation receipts, and external-file candidates/changes that need a person.
+   122	- **Available elsewhere** *(later collaboration)* — Organization/Team
+   123	  publication versions available through an explicit Knowledge Link, always
+   124	  labelled by owner, version, source, freshness, and entitlement.
+   125	
+   126	Every result answers: what it is, which Project it belongs to, why it is here,
+   127	which sources support it, when it was last confirmed, who or which Run created
+   128	it, and what happens if it is accepted, changed, or removed. Superseded and
+   129	expired statements remain inspectable rather than being overwritten into
+   130	false certainty.
+   131	
+   132	The Project Brief remains the curated continuity artifact. Project Knowledge
+   133	is the broader library from which the Brief, Resume, and future Runs draw
+   134	selected material; it does not replace either surface.
+   135	
+   115	
+   116	The workbench makes the boundary legible:
+   117	
+   118	```text
+   119	Normal note body / attachment     → can reconcile as a file revision
+   120	Memory, Decision, or Project rule → compare and review before semantic change
+   121	Connection, Binding, automation   → cannot be activated by editing a file
+   122	Shared Team/Org publication        → creates a governed publication/correction review
+   123	```
+   124	
+   125	Editing `DUNTON.md` changes human-readable guidance only until the person
+   126	reviews a separately typed Project change. A pasted instruction, an Obsidian
+   127	plugin setting, a Git hook, or a modified YAML block cannot grant a Run access,
+   128	turn on an automation, send content to a model, change a Profile, or mirror
+   129	work to a connected service.
+   130	
+   131	While such a protected external candidate awaits review, Dunton continues using
+   132	the last accepted constitution/policy for its own Project behavior, selected
+   133	context, and ordinary export. It preserves the raw external file for comparison
+   134	and recovery rather than overwriting it; an archive/diagnostic export labels it
+   135	as an unaccepted reference if policy permits including it.
+   136	
+   137	The same safety applies to Team and Organization knowledge. A person can open
+   138	or pin an allowed published copy, but editing it locally creates a Project
+   139	note/correction or a governed publication proposal; it does not mutate the
+   140	shared source.
+
+codex
+I stay with the third option: **four parts, with Instructions above Kept inside Knowledge.** Instructions has its own plain editor. “Add instructions” stays visible when empty.
+
+Fable strengthens the case for one panel. Opus strengthens the case for treating rules separately. The decisive passage already brings both together: Knowledge’s Remembered view includes “accepted Memories, Decisions, and durable Project guidance.” Sharing a surface does not make them the same record. See [12-project-knowledge.md:118](/Users/afurculita/Developer/dunton/docs/product/12-project-knowledge.md:118).
+
+I therefore reject Fable’s proposal to make every rule Memory and render `DUNTON.md` from it. Memory can contain constraints and preferences. That overlap does not establish ownership of all guidance. The Constitution already names canonical Project guidance, normally `DUNTON.md`. See [GLOSSARY.md:685](/Users/afurculita/Developer/dunton/docs/GLOSSARY.md:685) and [GLOSSARY.md:266](/Users/afurculita/Developer/dunton/docs/GLOSSARY.md:266).
+
+Fable’s strongest objection is imported text becoming active rules through a paste. The accepted contract already addresses this. External `DUNTON.md` changes need review. Dunton keeps using the last accepted Constitution meanwhile. A plain editor can preserve that boundary. See [15-open-project-vaults-and-external-editing.md:125](/Users/afurculita/Developer/dunton/docs/product/15-open-project-vaults-and-external-editing.md:125).
+
+Opus’s Project-name entry is useful. I would add an **Instructions** shortcut there. It opens the same editor. I would not make “About this work” the only route. His claim that people look there first remains untested. See [debate-r1-opus.md:44](/Users/afurculita/Developer/dunton/.work/shape-presets/debate-r1-opus.md:44).
+
+My proposed intake stays explicit. Model suggestions, imported files and kit rules arrive as proposed changes with sources. Keeping a page never adopts its sentences as rules. Profile preferences remain separately labelled and local. See [DUNTON.md:178](/Users/afurculita/Developer/dunton/docs/DUNTON.md:178) and [10-context-and-capability-layers.md:168](/Users/afurculita/Developer/dunton/docs/architecture/10-context-and-capability-layers.md:168).
+
+**Confidence: 80%.** The contracts support shared presentation with distinct guidance. Placement still needs testing. Ask people to set UK spelling among fourteen pages and six notes. Then ask whether a captured page can change that rule. I would support a fifth part if it clearly improves both finding and understanding.
+tokens used
+40.681
+I stay with the third option: **four parts, with Instructions above Kept inside Knowledge.** Instructions has its own plain editor. “Add instructions” stays visible when empty.
+
+Fable strengthens the case for one panel. Opus strengthens the case for treating rules separately. The decisive passage already brings both together: Knowledge’s Remembered view includes “accepted Memories, Decisions, and durable Project guidance.” Sharing a surface does not make them the same record. See [12-project-knowledge.md:118](/Users/afurculita/Developer/dunton/docs/product/12-project-knowledge.md:118).
+
+I therefore reject Fable’s proposal to make every rule Memory and render `DUNTON.md` from it. Memory can contain constraints and preferences. That overlap does not establish ownership of all guidance. The Constitution already names canonical Project guidance, normally `DUNTON.md`. See [GLOSSARY.md:685](/Users/afurculita/Developer/dunton/docs/GLOSSARY.md:685) and [GLOSSARY.md:266](/Users/afurculita/Developer/dunton/docs/GLOSSARY.md:266).
+
+Fable’s strongest objection is imported text becoming active rules through a paste. The accepted contract already addresses this. External `DUNTON.md` changes need review. Dunton keeps using the last accepted Constitution meanwhile. A plain editor can preserve that boundary. See [15-open-project-vaults-and-external-editing.md:125](/Users/afurculita/Developer/dunton/docs/product/15-open-project-vaults-and-external-editing.md:125).
+
+Opus’s Project-name entry is useful. I would add an **Instructions** shortcut there. It opens the same editor. I would not make “About this work” the only route. His claim that people look there first remains untested. See [debate-r1-opus.md:44](/Users/afurculita/Developer/dunton/.work/shape-presets/debate-r1-opus.md:44).
+
+My proposed intake stays explicit. Model suggestions, imported files and kit rules arrive as proposed changes with sources. Keeping a page never adopts its sentences as rules. Profile preferences remain separately labelled and local. See [DUNTON.md:178](/Users/afurculita/Developer/dunton/docs/DUNTON.md:178) and [10-context-and-capability-layers.md:168](/Users/afurculita/Developer/dunton/docs/architecture/10-context-and-capability-layers.md:168).
+
+**Confidence: 80%.** The contracts support shared presentation with distinct guidance. Placement still needs testing. Ask people to set UK spelling among fourteen pages and six notes. Then ask whether a captured page can change that rule. I would support a fifth part if it clearly improves both finding and understanding.

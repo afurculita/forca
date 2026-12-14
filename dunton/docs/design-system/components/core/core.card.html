@@ -1,0 +1,29 @@
+<!-- @dsCard group="Components" viewport="700x330" name="Core Controls" subtitle="Button · IconButton · Chip · Badge · Switch · Segmented · Input · Kbd" -->
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>#root{padding:16px}</style></head><body><div id="root"></div>
+<script type="text/babel">
+const {Button,IconButton,Chip,Badge,Switch,Segmented,Input,Kbd}=window.HudsonDesignSystem_109aa6;
+const rowStyle={display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'};
+const labStyle={font:'500 11px/1 var(--font-mono)',color:'var(--text-3)',width:70,flex:'none'};
+function Row({l,children}){return <div style={rowStyle}><span style={labStyle}>{l}</span>{children}</div>;}
+function Sheet(){
+  const [on,setOn]=React.useState(true);
+  const [seg,setSeg]=React.useState('sidebar');
+  const [q,setQ]=React.useState('');
+  return <div style={{display:'flex',flexDirection:'column',gap:12}}>
+    <Row l="button"><Button variant="primary" kbd="⌘⇧S">Sweep window</Button><Button icon="pencil">Edit tray</Button><Button variant="ghost">Keep editing</Button><Button variant="danger" icon="x" size="sm">Remove</Button><Button size="sm" loading>Dispatching</Button><Button disabled>Sweep window</Button></Row>
+    <Row l="zone tones"><Button tone="tray">Approve tray</Button><Button tone="review" icon="pencil">Edit quote</Button><Button tone="receipt" icon="check-check">File it</Button><Button tone="status" icon="refresh-cw">Retry</Button></Row>
+    <Row l="iconbutton"><IconButton name="rotate-ccw" label="Replay"/><IconButton name="eye-off" label="Redact" active={true}/><IconButton name="settings-2" label="Settings" variant="neutral"/><IconButton name="x" label="Close" disabled/></Row>
+    <Row l="chip"><Chip icon="radar" onAccept={()=>{}} onDismiss={()=>{}}>These sources look like Interviews / Acme prep</Chip><Chip tone="context" icon="clock">Resume: SDK comparison · 2 days ago</Chip></Row>
+    <Row l="badge"><Badge tone="accent">12 sources</Badge><Badge tone="neutral">48 KB</Badge><Badge tone="ok" icon="check">saved</Badge><Badge tone="warn" icon="lock">login page</Badge><Badge tone="error" icon="triangle-alert">write failed</Badge><Badge tone="delta" icon="git-compare">contradiction</Badge></Row>
+    <Row l="switch"><Switch checked={on} onChange={setOn} label="Auto-save exact source appends"/><Switch checked={false} label="Vibrancy" onChange={()=>{}}/></Row>
+    <Row l="segmented"><Segmented ariaLabel="HUD layout" value={seg} onChange={setSeg} options={[{value:'sidebar',icon:'panel-right',label:'Sidebar'},{value:'floating',icon:'picture-in-picture-2',label:'Floating'},{value:'drawer',icon:'panel-bottom',label:'Drawer'}]}/></Row>
+    <Row l="input"><div style={{width:280}}><Input icon="search" placeholder="Filter Briefs" ariaLabel="Filter Briefs" value={q} onChange={e=>setQ(e.target.value)} trailing={<Kbd>↩</Kbd>}/></div><Kbd keys={['⌘','⇧','S']}/></Row>
+  </div>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Sheet/>);
+</script></body></html>

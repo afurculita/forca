@@ -1,0 +1,26 @@
+/* Tweak panel: review tooling. Neutral greys only (no accent colour), outside the simulated window. */
+.dn-review { position: fixed; right: 12px; bottom: 12px; z-index: 2147483000; display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 8px; color: #f4efe6; font: 400 13px/1.35 var(--dn-font-ui); }
+html[data-shot] .dn-review { display: none; }
+.dn-review .tw-handle { height: 28px; padding: 0 12px; border: 0; border-radius: 8px; background: rgb(24 22 20 / 0.92); color: inherit; font: 500 12px/1 var(--dn-font-mono); box-shadow: 0 6px 24px rgb(0 0 0 / 0.25); }
+.dn-review .tw-sheet { width: 320px; max-height: min(80vh, 760px); overflow: auto; padding: 12px; border-radius: 12px; background: rgb(24 22 20 / 0.95); box-shadow: 0 10px 40px rgb(0 0 0 / 0.3); }
+.dn-review .tw-row { display: grid; grid-template-columns: 108px 1fr; align-items: center; gap: 8px; margin: 6px 0; }
+.dn-review .tw-row > span, .dn-review .tw-title { color: #c9c1b4; font-size: 12px; }
+.dn-review select, .dn-review input[type='search'] { width: 100%; height: 28px; border: 1px solid rgb(255 255 255 / 0.18); border-radius: 6px; background: #2a2724; color: inherit; font: inherit; }
+.dn-review select option { color: #1a1816; background: #f4efe6; }
+.dn-review .tw-view { margin: 10px 0 4px; }
+.dn-review .tw-title { display: block; margin-bottom: 2px; font-weight: 600; color: #f4efe6; font-size: 13px; }
+.dn-review .tw-layouts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 10px 0 6px; }
+.dn-review .tw-layouts [role='radio'] { display: grid; justify-items: center; gap: 3px; padding: 6px 2px; border: 1px solid rgb(255 255 255 / 0.14); border-radius: 6px; background: transparent; color: #c9c1b4; font: 500 12px/1.1 var(--dn-font-ui); }
+.dn-review .tw-layouts [role='radio'][aria-checked='true'] { background: #f4efe6; color: #1a1816; }
+.dn-review .tw-more summary, .dn-review .mt-details summary { cursor: pointer; margin: 6px 0; color: #c9c1b4; }
+.dn-review .tw-pair { display: flex; gap: 16px; margin: 6px 0; }
+.dn-review .tw-check { display: inline-flex; align-items: center; gap: 6px; }
+.dn-review .tw-note { margin: 4px 0; color: #c9c1b4; font-size: 12px; }
+.dn-review .dk-btn { margin: 6px 0; background: #2a2724; color: inherit; border-color: rgb(255 255 255 / 0.18); }
+.dn-review .tw-tour { margin-bottom: 8px; padding: 8px; border: 1px solid rgb(255 255 255 / 0.18); border-radius: 8px; }
+.dn-review .tw-tour p { margin: 4px 0; color: #f4efe6; }
+.dn-review .mt-parts { width: 100%; margin: 6px 0; border-collapse: collapse; font-size: 12px; }
+.dn-review .mt-parts caption { text-align: left; color: #f4efe6; padding: 4px 0; }
+.dn-review .mt-parts th { text-align: left; font-weight: 400; color: #c9c1b4; white-space: nowrap; padding-right: 6px; }
+.dn-review .mt-parts td:last-child { text-align: right; font-family: var(--dn-font-mono); }
+.dn-review .mt-bar { display: block; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #f4efe6 calc(var(--v) * 100%), rgb(255 255 255 / 0.12) 0); }

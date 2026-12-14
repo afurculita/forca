@@ -1,0 +1,72 @@
+/* Sidebar (the default layout, API.md § 5b): one column for navigation, address, identity and tabs (Arc habit).
+   A fixed top (head, address, identity block, New tab), a tab list that scrolls, a drag edge (no floor, ux8). */
+.dn-window[data-layout='sidebar'] { grid-template: 'side body' 1fr / var(--fr-side-w, 248px) minmax(0, 1fr); }
+.dn-window[data-layout='sidebar'] .fr-side { position: relative; flex-direction: column; align-items: stretch; gap: 0; min-height: 0; padding: 10px 8px 6px; overflow: hidden; }
+.dn-window[data-layout='sidebar'] .fr-side-top { display: flex; flex-direction: column; gap: 4px; flex: none; }
+.dn-window[data-layout='sidebar'] .fr-side-head { display: flex; align-items: center; gap: 2px; height: 30px; padding: 0 0 0 6px; }
+.dn-window[data-layout='sidebar'] .fr-side-head .dn-traffic { margin-right: auto; }
+.dn-window[data-layout='sidebar'] .fr-side-head [data-act='menu'] { color: var(--foreground); } /* the Browser menu at full ink, beside Reload (FF10) */
+/* Forward shows only when there is a page to go forward to (Edge's automatic Forward button), so the head at rest is
+   Back · Reload · ··· (UX build 5 · Q3: the Sidebar at rest back to green after FF10 added ··· and Library). */
+.dn-window[data-layout='sidebar'] .fr-side-head [data-act='nav-forward']:disabled { display: none; }
+.dn-window[data-layout='sidebar'] .fr-side .fr-address { flex: none; min-width: 0; margin: 4px 0; }
+/* address-end hooks (star, Keep, Reader mode) show with the pointer or focus in the address, as Arc's URL bar does; a hook
+   that shows an on state (aria-pressed) stays. The domain is always there, so where you are never hides (rest rule, § 11). */
+.dn-window[data-layout='sidebar'] .fr-side .fr-address > .fr-hook:not(:has([aria-pressed='true'])) { opacity: 0; }
+.dn-window[data-layout='sidebar'] .fr-side .fr-address:is(:hover, :focus-within) > .fr-hook { opacity: 1; }
+/* The site-settings icon follows the same rule (Arc's URL bar shows the bare domain at rest): it sits at the field's
+   right end with the hooks, so the domain starts at the edge and never moves when it shows. One hover or one Tab after the field (UX build 5 · Q3). */
+.dn-window[data-layout='sidebar'] .fr-side .fr-address > .dk-siteinfo { margin: 0 -6px 0 0; opacity: 0; }
+.dn-window[data-layout='sidebar'] .fr-side .fr-address:is(:hover, :focus-within) > .dk-siteinfo { opacity: 1; }
+
+/* Identity block (D1): the Project title over the "Profile · space" caption. The title is never cut: it wraps to two lines. */
+.fr-ident { display: flex; flex-direction: column; gap: 0; padding: 4px 0 6px; }
+.fr-title-row { display: flex; align-items: flex-start; gap: 2px; min-width: 0; }
+.fr-title { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; padding: 4px 6px; border: 0; border-radius: var(--dn-r-control, 6px); background: transparent; color: var(--foreground); font: 600 15px/1.25 var(--dn-font-ui); text-align: left; cursor: pointer; }
+.fr-title:hover { background: var(--accent); }
+.fr-title:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.fr-title-name { min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.fr-project-menu { flex: none; margin-top: 1px; opacity: 0; } /* the Project menu shows with the pointer or focus on its row (Arc), so the title row is one control at rest */
+.fr-title-row:hover .fr-project-menu, .fr-title-row:focus-within .fr-project-menu { opacity: 1; }
+/* A quiet count after the name ("1 decision", shell.status projectWaiting): it flows after the name like text and drops
+   under it when the column is narrow; the ··· keeps its place at the row's end. */
+.fr-title-row[data-count] { display: block; position: relative; padding-right: 30px; }
+.fr-title-row[data-count] .fr-title { display: inline-flex; max-width: 100%; vertical-align: top; }
+.fr-title-row[data-count] .fr-project-menu { position: absolute; top: 0; right: 0; }
+.fr-title-count { display: inline-block; vertical-align: top; margin: 0; padding: 6px 6px 4px; border: 0; border-radius: var(--dn-r-control, 6px); background: transparent; color: var(--muted-foreground); font: 400 13px/1.25 var(--dn-font-ui); white-space: nowrap; cursor: pointer; }
+.fr-title-count:hover { background: var(--accent); color: var(--foreground); }
+.fr-title-count:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.fr-caption { width: 100%; padding: 3px 6px; }
+.fr-caption .dk-plate { font-weight: 400; color: var(--muted-foreground); }
+.fr-caption .dk-plate b { font-weight: 500; color: var(--foreground); }
+.fr-ident .fr-run-plate { align-self: flex-start; margin: 2px 6px 0; }
+.dn-window[data-layout='sidebar'] .fr-health { justify-content: flex-start; }
+.dn-window[data-layout='sidebar'] .fr-newrow { margin-bottom: 2px; }
+
+/* Only the tab list scrolls (FD7). Pinned tabs first, a little space, then open tabs. */
+.dn-window[data-layout='sidebar'] .fr-side-list { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; margin: 0 -2px; padding: 0 2px; }
+.dn-window[data-layout='sidebar'] .fr-side .fr-tablist { flex-direction: column; overflow: visible; }
+.dn-window[data-layout='sidebar'] .fr-side .dk-tab { flex: none; max-width: none; height: 32px; }
+.dn-window[data-layout='sidebar'] .fr-side .dk-tab[data-pinned]:not(:has(+ [data-pinned])) { margin-bottom: 10px; }
+
+/* The drag edge (D3): 200–360 px. */
+.fr-side-edge { position: absolute; top: 0; right: 0; bottom: 0; z-index: 2; width: 6px; cursor: col-resize; }
+.fr-side-edge:hover, .fr-side-edge:focus-visible, .dn-window[data-side-drag] .fr-side-edge { outline: none; background: linear-gradient(to right, transparent 2px, var(--ring) 2px 4px, transparent 4px); }
+.dn-window[data-side-drag] { cursor: col-resize; user-select: none; }
+
+/* Hidden (⌃⌘S): the page takes the window; the left 8 px peek the column over the page, which never moves. */
+.fr-peek { display: none; }
+.dn-window[data-layout='sidebar'][data-side-hidden] { grid-template-columns: 0 minmax(0, 1fr); }
+.dn-window[data-layout='sidebar'][data-side-hidden] .fr-peek { display: block; position: absolute; top: 0; bottom: 0; left: 0; z-index: 24; width: 8px; }
+.dn-window[data-layout='sidebar'][data-side-hidden] .fr-side { visibility: hidden; }
+.dn-window[data-layout='sidebar'][data-side-hidden][data-side-peek] .fr-side { visibility: visible; position: absolute; top: 0; bottom: 0; left: 0; z-index: 25; width: var(--fr-side-w, 248px); background: var(--fr-chrome); box-shadow: var(--shadow-lg); border-radius: 0 10px 10px 0; }
+.dn-window[data-layout='sidebar'][data-side-hidden] .fr-body { margin-left: 8px; }
+
+.dn-window[data-layout='sidebar'] .fr-body { margin: 8px 8px 8px 0; border-radius: 10px; overflow: hidden; box-shadow: var(--shadow-page); }
+
+/* A split is one row with both favicons and both names stacked (FF8). */
+.dn-window[data-layout='sidebar'] .fr-side .fr-split-row { height: 44px; }
+.dn-window[data-layout='sidebar'] .fr-pair { display: grid; grid-template-rows: 1fr 1fr; }
+.dn-window[data-layout='sidebar'] .fr-pair-names { display: flex; flex-direction: column; gap: 2px; line-height: 1.2; }
+.dn-window[data-layout='sidebar'] .fr-pair-names > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dn-window[data-layout='sidebar'] .fr-pair-names > span + span::before { content: none; }

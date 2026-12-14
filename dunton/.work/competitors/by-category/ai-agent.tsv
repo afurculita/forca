@@ -1,0 +1,66 @@
+competitor	name	status	summary
+aside	Browser agent on logged-in sites	ga	Give a task in plain language and the agent works in your real signed-in sites.
+aside	Task mode with permissions and folders	ga	Choose what folders and actions a task may touch before it runs.
+aside	Permission modes (Guard / Full access)	ga	Guard asks before other folders; full-access removes asks.
+aside	Approval prompts for sensitive actions	ga	Payments, posts and messages wait for your confirm.
+aside	Ultrabrowse	plan-gated	Proactive browsing at the model highest thinking level for deep research.
+aside	Reasoning effort levels	ga	Pick effort from off to max per task.
+aside	Model speed setting (default/fast)	ga	Choose fast model variant per task.
+aside	Live task status and artifacts folder	ga	Shows screenshots and saves outputs to an artifacts folder during a task.
+aside	Session resume	ga	Continue an earlier session with a new prompt.
+aside	Session steer	ga	Interrupt current step with a new prompt.
+aside	Session queue	ga	Queue a follow-up to run after the current step.
+aside	Session stop, archive, delete	ga	Stop, archive, or delete sessions.
+aside	Child sessions (subagents)	ga	Agent can spawn child sessions.
+brave	Brave AI browsing (agentic)	beta	Leo completes multi-step tasks in a separate isolated browser profile with an alignment checker; opt-in flag, early testing.
+browseros	Agent Mode (browser agent per tab)	ga	Agent clicks, types, navigates and fills forms; rebuilt agent per tab in v0.32.0, agent v3 (about 54 tools) in v0.41.0.
+browseros	Agent switcher with bundled Claude Code and Codex	ga	Claude Code and Codex are bundled as agents in the assistant; redesigned new tab and composer.
+browseros	Smart nudges	ga	Cards offering to connect an app, do it manually, or schedule a task.
+browseros	Cockpit dashboard on new tab (neo)	ga	New tab shows each live AI session with current site and progress; task tab counts.
+browseros	Audit ledger (neo)	ga	Searchable list of every AI session by agent, status or site with timestamped steps and screenshots; sensitive fill values kept out.
+browseros	Session replay (neo)	ga	Replay each AI session like a video with scrubber and step timeline; password fields masked.
+browseros	Use existing logins	ga	Agent acts in sites where you are already signed in, using your profile.
+browseros	CAPTCHA solving for Turnstile (hosted)	beta	Solves Turnstile CAPTCHAs in hosted mode only.
+browseros	Tool set: file upload, save as PDF, fill tool	ga	Agent can upload files, save pages as PDF and fill forms.
+chrome	Auto browse	plan-gated	Multi-step actions on your behalf with confirms.
+claude-for-chrome	Chrome side panel agent	ga	Claude reads, clicks and navigates sites from a side panel in Chrome.
+claude-for-chrome	Permission mode: Manually approve	ga	Claude asks before each action (classic: approves a plan of sites first).
+claude-for-chrome	Permission mode: Automatically approve	ga	Claude reviews each action for safety and only asks when needed; default in Cowork panel.
+claude-for-chrome	Permission mode: Skip all approvals	ga	No prompts and no automatic review.
+claude-for-chrome	Background operation with notifications	ga	Claude keeps working when you switch tabs and notifies you when done or needing approval.
+claude-for-chrome	Built-in browser in Cowork (alternative to Chrome)	beta	Claude Cowork has its own browser inside Claude Desktop; choose preferred browser in settings.
+claude-for-chrome	Site knowledge for Slack, Calendar, Gmail, Docs, GitHub	ga	Built-in knowledge of these apps so short commands work.
+claude-for-chrome	File upload to page fields	ga	Claude uploads files such as receipts to the right form field.
+comet	Agentic tasks	ga	Navigate, fill forms, book, shop, send email.
+comet	Pause assistant	ga	Pause running Comet Assistant.
+comet	Background assistants	plan-gated	Run multiple tasks in background.
+crest	Coding agents use Crest as browser	ga	Claude Code, Codex and other agents drive Crest in chosen Spaces with per-agent approval and tab badges.
+edge	Browse with Copilot (formerly Copilot Actions)	plan-gated	Copilot selects, types and navigates in tabs for you.
+fellou	Deep Action (multi-step web and desktop tasks)	ga	Plans and executes complex tasks across multiple web apps and desktop.
+fellou	Plan-first workflow with edit/approve	ga	Shows a step-by-step plan you can review, edit and approve before execution.
+fellou	Real-time intervention	ga	Monitor, adjust or halt tasks at any step.
+fellou	Shadow/background workspace (dynamic multitasking)	ga	Tasks run in a backend workspace while you keep browsing; parallel multi-agent operations.
+fellou	Browser Use (scraping, form filling)	ga	Automates web workflows such as data scraping and form filling.
+fellou	Computer Use (local apps and files)	ga	Operates local apps and manages files with permission.
+fellou	Login and CAPTCHA handling	ga	Handles logins and CAPTCHAs on many sites and can pause for manual login.
+fellou	Deep Search with reports (Sparkpages)	ga	Multi-source research including logged-in accounts like Reddit and X, compiled into sourced reports.
+firefox	Smart Window duplicate tab detection	beta	Detects duplicate tabs and closes them in one click.
+firefox	Smart Window tab grouping	regional	Suggests related-tab groups and names for each.
+firefox	Smart Window closes tabs	regional	Assistant can close tabs with confirmation and undo.
+firefox	Smart Window form fill	regional	Suggests form-fill data from open tabs and saved autofill.
+genspark	Super Agent in the page	ga	AI works on the open page to search, summarize, fill forms, compare prices and build comparison tables.
+genspark	Autopilot mode	ga	Runs background tasks such as crawling pages, clicking, filling forms, and summarizing feeds.
+genspark	Find Best Deal on retail sites	ga	A button on shopping sites compares prices.
+openwork	Queue follow-up messages	ga	Queue follow-up prompts while the agent is still running.
+openwork	Agent sessions on local files	ga	The agent reads, edits and creates files in your workspace and shows live progress and artifacts.
+openwork	Workbot (background agent per member)	ga	A personal always-on background agent per team member with proactive actions and a workspace assistant.
+openwork	Computer use	ga	Agent operates your Mac or Windows apps (This PC), set up once in Settings.
+openwork	Built-in browser tasks	ga	Agent drives an Electron built-in browser using your signed-in context via DOM, images and WebMCP site tools.
+openwork	Take over / Resume browser	ga	Pause the agent's browser, sign in yourself, then resume.
+openwork	Agent permissions and organization policy	plan-gated	Org admins set roles and agent permission policy; desktop policies restrict models and app versions.
+openwork	MCP Apps (interactive artifacts in chat)	ga	Agents render interactive MCP Apps and dynamic artifacts inside the session.
+opera-neon	Neon Do	plan-gated	Agent opens/closes/acts across tabs in your logged-in session; pause or take over.
+opera-neon	Neon Make	plan-gated	Generates websites, games, videos, reports with source files; shareable URL.
+opera	Browser Operator	announced	Agent in Aria overlay that acts in the browser; 2025 Feature Preview, current status unconfirmed.
+safari	Automatic password updates	ga	Apple Intelligence signs in and changes compromised passwords on multiple sites to strong ones.
+safari	Safari MCP	ga	Lets coding agents see, inspect and test pages in Safari; enable in Settings > Developer.

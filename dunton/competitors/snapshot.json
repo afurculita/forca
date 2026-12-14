@@ -1,0 +1,6159 @@
+{
+  "checkedAt": "2026-11-09",
+  "competitors": {
+    "aside": {
+      "installed": "1.0.1022.1",
+      "latest": null,
+      "checkedAt": "2026-11-09",
+      "seen": {
+        "page:https://aside.com/changelog": [
+          "e394a01047e67337",
+          "9b2a2d426986d357",
+          "d0946d19c741d43f",
+          "735ac9c3f4604b77",
+          "270e2e9e4e84c49a",
+          "5a510b7e0f1ae39c",
+          "cd75ab905e9cb1a8",
+          "a937bd89bc6cc236",
+          "639747455c67b379",
+          "446f58805d65c20a",
+          "0db32023ba353d91",
+          "78b11350d82d323e",
+          "c132e22faf67e237",
+          "66f3d5a50b30e7f6",
+          "34fe4229446311c6",
+          "d6d7ee0f75f6f949",
+          "6aabc5abb942a11a",
+          "88c7f1b9eeab8c38",
+          "67d2b75a6175b9f0",
+          "f7e4fca0a058d268",
+          "f85568025729a6dd",
+          "f0167d5fb0519a61",
+          "4b222bfae12004ff",
+          "4e63970a42f27162",
+          "981727437ff57869",
+          "e20f6e91d5f90023",
+          "87d7c5714e36fc3c",
+          "7d4249ef9bd0f322",
+          "1ceb5c57850ced86",
+          "b1442800b2c34e44",
+          "8184682282382608",
+          "7c5086cdc7fbf54b",
+          "74d853815f2490d8",
+          "134856b097dfa6a2",
+          "56114c6f248e5e49",
+          "0dad3cbf8a51755e",
+          "9e2bcbe6037ba5df",
+          "77a658cc512584ce",
+          "d5c39a709ff5b403",
+          "b3d19e3375797ad5",
+          "ecd223538f6585e0",
+          "b9aa01142344ffc0",
+          "ef8ed74e0c29b7c6",
+          "001bd44be61c5660",
+          "a8bb3e8a82ab0b50",
+          "9273499a54397bae",
+          "9ec8d75fc20bfb5d",
+          "ec8004ddb9035ed6",
+          "75445e55b4e0fed4",
+          "bfcd8f00f7411470",
+          "187f0c127645f7f8",
+          "785fc4fad34a80e3",
+          "77a7c8ef1236e0c8",
+          "86ee5eeda2d2734a",
+          "e0eebca602e1a353",
+          "d9970b4118724ff3",
+          "1ee6ab692b5f089a",
+          "112db7d6ed96ef04",
+          "106ba8c39d393f91",
+          "d2c562036877fc52",
+          "634bce68a7a330c7",
+          "c93a7ff1ead08d6d",
+          "b2789b9596c7cc88",
+          "682f96529b24fd99",
+          "9996a177e2b3dbb2",
+          "762fe0fb595638ef",
+          "2a937f1a2cdf71a7",
+          "f9b1493518d4f2eb",
+          "fec94e23e2b6c570",
+          "1e21dd380a203a30",
+          "78e308db909de76c",
+          "958305d0479bb3d6",
+          "5e5be8f8751505e3",
+          "a280add81f44fbc6",
+          "70abfe01ce575887",
+          "6af15190e67248a1",
+          "551b9951850cb1b7",
+          "20920c242acbff86",
+          "eaecf790b297b960",
+          "b38c1850f965dca5",
+          "f8b8ed0a82f48d39",
+          "e20d521d5bf06e28",
+          "24ca3f4e6aab8c2b",
+          "331b4a9c931e3ac1",
+          "b0dc425756224acb",
+          "3ff0def1ad45c7fd",
+          "28f960eed8799d02",
+          "d0ba2812a631f746",
+          "ed68aeb1089bd5c9",
+          "395f0f105451c254",
+          "78d306b526d5403f",
+          "8f1d987236f4ef05",
+          "e9f2db76ab6fedfc",
+          "5a1698c1db74fbcd",
+          "94a407f00bdb0ea7",
+          "3cd3861a04fca776",
+          "41bf5d694951158a",
+          "856c68b3b96f2b64",
+          "3914f9c83aedcde2",
+          "01cc33f75ebf38df",
+          "32109f3a9659a6ba",
+          "2fe95ecf78820d4c",
+          "209e4792e023a186",
+          "7a1013b437f8a8ed",
+          "1ec45866de42d014",
+          "60599e2482f8a4eb",
+          "631d5d319e84f017",
+          "64c667bc88e2d327",
+          "a4ceed643571236a",
+          "624c220c84cb6d33",
+          "70e9cb30fb8f5164",
+          "8dd3029bd6204b5c",
+          "c78d385461f5b9b7",
+          "dda9fd21a70aa1cf",
+          "4d7baf95e6f8c382",
+          "aac690f39fbdf5f6",
+          "e24b1a4cb970b101",
+          "2a301db075c9bd5f",
+          "2c3f90f6f7253672",
+          "fd25756c62adf01b",
+          "2456ac0c47f8674d",
+          "238a12ec87880657",
+          "9b0015150e5d1fcc",
+          "dd718f0b84a7c467",
+          "1924bbaaf3f0b8a6",
+          "c1ffa1eb88e2daeb",
+          "060e84ed84b525d9",
+          "beaef19c3fc8dcf8",
+          "5ef758867ea4c632",
+          "5d358e7c6f1a32e4",
+          "76b233f7e22e7dc3",
+          "50e540da3c99dc72",
+          "15110dd29ca6e72b",
+          "45c0c690946b16a1",
+          "a6def827ff881574",
+          "8d2d68e03d33e137",
+          "605ebc35ef28ffc0",
+          "84790e82005f2763",
+          "fe8083397e429e5b",
+          "60d84bd984efd6a0",
+          "8c11a6aa2858b723",
+          "e81f2001aed54e6b",
+          "73fc5d29b7dddd7a",
+          "c77559ce8d05ec98",
+          "85364a4416c01fbc",
+          "e51e2e636c684a91",
+          "59fc667457f9ea3e",
+          "63c4a0864da7c63b",
+          "f66cb4bf0b383efe",
+          "5ccb1ae497919dc6",
+          "7134829d9a2bb904",
+          "09148b33f87d78af",
+          "360180f88246b939",
+          "737291e96f717252",
+          "8a907de82f39825c",
+          "ff9edd0630475ae2",
+          "e9a7a2cebe60c35f",
+          "f3c51f6f9b18e7d5",
+          "12a0436bca3f8224",
+          "f24f288b2d29907a",
+          "c98d92a482a49e9c",
+          "e3f826c9c5a2dbb5",
+          "eaf6704e29472bca",
+          "c09aa4401b21990b",
+          "592a75906fb97caf",
+          "9e1b727c85414211",
+          "9451dd42101b4015",
+          "0b51223b1a8a1a80",
+          "eb5c65c1ad02d6dd",
+          "b644cce6fe885d14",
+          "f45cf8295b70895f",
+          "46810e7ef46efb8b",
+          "2abc61addb96f442",
+          "d45d7d29a997c26d",
+          "d95e7b17bc15a685",
+          "22e71ace15745197",
+          "ca65f8c5c795e1fd",
+          "63373c321b86d36c",
+          "cd193f1ca77a2bae",
+          "1570df71e6281170",
+          "d295a8f3a94f3e95",
+          "b945f4455607d0e8",
+          "8be40f6a9c0ae015",
+          "9b60844bea1f8972",
+          "831f3162faab6fd7",
+          "dc220772f0682481",
+          "2188eccb05533430",
+          "90ca3781fc04f3b2",
+          "10ec8dfb399a986d",
+          "8552a3b8eb6cf15e",
+          "8c87dade9f9aa934",
+          "501600ce5d833bbf",
+          "876cbd6d51e67b6b",
+          "dc8380615b7592b2",
+          "0b912da4578623dc",
+          "e3d5cbf552dcf0e5",
+          "d8ba8dbb36d39d18",
+          "72ee87bde70448dc",
+          "43a82de8b6b50092",
+          "305d3e8a7a8a15a7",
+          "9e9e8588a59effac",
+          "9028fd5c536ef458",
+          "8a2b5b1e19bdac56",
+          "03333fdd4d6f5451",
+          "f5b0987308244046",
+          "db9a381799173c50",
+          "0a9de7a3e6bfb0b4",
+          "dfc9a7e6623f87e9",
+          "2dd9dd38f21d9da3",
+          "30dc36bc1a10e190",
+          "e452438da76d82a2",
+          "cbde520726291aa2",
+          "a8af24fc798aa2c9",
+          "b1a4b9721844145e",
+          "c35b6c1f6c9cd12c",
+          "2c65a9890d58af0e",
+          "309fbb1dc99ed32c",
+          "b647c6a2650953db",
+          "2c702928cd724bb6",
+          "7d07a3ccf8f7835c",
+          "c03c131bf674ca5d",
+          "2bd9f81f046ea136",
+          "5afe41fed3ef2523",
+          "193fe404843ca871",
+          "296c0dd527b4cdeb",
+          "bd2a3c569bd31927",
+          "2637350a8630b33f",
+          "f0aaf43ac200d791",
+          "31b9205a3d95a90d",
+          "7ca814d02342f814",
+          "c56b1571197b234a",
+          "b38f17cb5332a5d3",
+          "f9617c5a6325a4b9",
+          "70a8e96d752fafb6",
+          "992cd516d2636e8f",
+          "70ea7c14da195edd",
+          "3f45bda4da36c54a",
+          "29fedff42a31e868",
+          "62d1b410c7a3d747",
+          "5cecce19707d0933",
+          "c73ea9dbfa7dc58e",
+          "b69bac5933dc87de",
+          "1cc2f574ddb0f3cc",
+          "f86e5625713122c7",
+          "7b01d7d822110fa9",
+          "2060de1398234bca",
+          "fcc476ca5ae446fd",
+          "4d719474020c487a",
+          "2b5db13a6cc8f387",
+          "6c2b35759b82c36b",
+          "f58670ba9a8218b7",
+          "a17e8cf5dfa14abc",
+          "f0a7ce7a01c08b74",
+          "1be50b5796801ac7",
+          "f14847a53da5b978",
+          "29a7f81f69051d09",
+          "da9114f80cddd181",
+          "44c8e3d1ab407bbf",
+          "a85a28a09c1c9fd5",
+          "a7c332ffddede5ec",
+          "4b3d35fc824fbd05",
+          "77ed21b11e3cd5c6",
+          "976082fb3f184c79",
+          "a0d73e242b0de7d5",
+          "f580149e74ac023f",
+          "2107a51c9e927565",
+          "44e11a3547f10db4",
+          "c31ac4f2372371fc",
+          "a71b41af79e241de",
+          "c86d43b72991ee1d",
+          "82e357af7b3cc554",
+          "612406a8f79b9705",
+          "8612c6dd35391ced",
+          "d363bf2cc4888ecd",
+          "fe4b9f081ad32c58",
+          "8509558cda06e90d",
+          "5f9419e0d0cf4385",
+          "baba199c04438c19",
+          "9f6c8c7a792d2e3e",
+          "d8243b4789624731",
+          "43e012211a2d69d9",
+          "26e444bd0a1403cb",
+          "17c5ca9177bf069b",
+          "b6027e4d88c062be",
+          "f086beca96118434",
+          "5d8bf3b40e4fa43c",
+          "e6dbe56a55c7ce73",
+          "31cea6d4617773e1",
+          "aaa272fc48b3c97c",
+          "c5e1aef7c081562d",
+          "b35f02627eee3083",
+          "a71a6ff8e4657862",
+          "8763ee035f83be16",
+          "3bdf73afe09ee3c3",
+          "8442ecb120a92af7",
+          "c8259fcb38dbeba5",
+          "7ef2570a7d1e2025",
+          "6377e26a0379647a",
+          "e87a4a76181cdbde",
+          "70fd2da1acff3284",
+          "91767f0d5e7d8d6b",
+          "1ce33aedbfb6c1cf",
+          "043b8d998209e558",
+          "eda1c1fdf649e032",
+          "9abb4b4d7d36f7a7",
+          "fe4f60d9249a2181",
+          "ffdf061e8c7bb94c",
+          "4af63cf48d96f3bc",
+          "877f189bd2c31e7d",
+          "040313e54cca7d85",
+          "4a9750c4bf33c9d1",
+          "2411abc401cced41",
+          "2677f805d1629250",
+          "594433e78f02fd3e",
+          "c6a3e8717807ac82",
+          "096b57b839abc998",
+          "66606b4d905491a3",
+          "e5e4ad430cd8b004",
+          "0555011073d6b04e",
+          "0a7f5332b9fb9273",
+          "1cb0c71486eb37a0",
+          "11da39151cab3f84",
+          "77605119ab4f14bf",
+          "a3d3edd3c1f31c23",
+          "906323b0c04ad86e",
+          "4e2631f7c21f9c72",
+          "2cd123f0d0b53177",
+          "7d3c6cce459e549b",
+          "9a5bc9f828923b66",
+          "45ed879c3cac8fad",
+          "bf00c27e34ce5198",
+          "eef5df7bd745dc07",
+          "93f37779347098b4",
+          "dbe285169292f303",
+          "225f0936e6a81f2d",
+          "fbdf8975c1327a88",
+          "e4cac08527411448",
+          "3550a7e126777ec6",
+          "203e90e77cdbb912",
+          "a12fdf25105b1bf1",
+          "3a76133df5db4a60",
+          "5fcd9bc9031477ef",
+          "f7f1be0d9e7a14d8",
+          "c5c9604be8db4001",
+          "1b7ff68bb2ce0d4c",
+          "53f07514f30a9200",
+          "6e7713510b845f4e",
+          "22fd4ee3857ff454",
+          "f139b8747fdd83d2",
+          "2501e37d160febbe",
+          "9cfd55508f968d8e",
+          "b39214abdca446eb",
+          "8dc2e80a4d6d2d6f",
+          "90637d84c18cca5c",
+          "446c1d581679508c",
+          "f9c793e42473d470",
+          "69560fa34b1a04bc",
+          "cc87f57381b15988",
+          "d8991e82013002ea",
+          "cef6190e1b5f91b3",
+          "7865079653098dcd",
+          "a77c84bb80a1b77e",
+          "573a619935851170",
+          "5eb2e0070371a3db",
+          "82007739cb3a3ad8",
+          "c8f7d3d891c219c1",
+          "187c8cd3ccec9c8b",
+          "6d905911c356e2d4",
+          "de1ee632f7958c44",
+          "102d0cf46b135472",
+          "fe3f5f6fa387d791",
+          "ca821b19c94ff248",
+          "9e4bfcf4b2a191ef",
+          "02491c9c34fa36b5",
+          "302be6aa906582eb",
+          "d7c24752361a6dc7",
+          "da87e720d06999dd",
+          "6eeeb36bf65f3964",
+          "a6ca764c917d7967",
+          "2d0b2bae43c40390",
+          "0a40d4b34dca99a9",
+          "c73a87474ee04312",
+          "239b37532caa18af",
+          "c7eefa8dc74be1a8",
+          "6b8db9e81b3bc84e",
+          "082844dc105c8028",
+          "7b427d272450a025",
+          "99793572fef1256f",
+          "28669cafcf7ac419",
+          "f089425ab7392bdd",
+          "d53df054d3a40453",
+          "de82a866ad992bb7",
+          "0bee2f7de683ba37",
+          "207ca029c6ae9084",
+          "76d5bbecc34a04ee",
+          "ee543ea1c7daea9f",
+          "68cc2f5f6dddec3d",
+          "d5053f2c7efb1a25",
+          "aa059cdf6fe9989e",
+          "8a85de06195302bc",
+          "db34058b63e0d341",
+          "9df5fc29e6be8677",
+          "d73ac826439b05e3",
+          "ed8d484acb74068a",
+          "4b348a736bd0f60c",
+          "0defdd63b4b9a479",
+          "6107b1a7a66a1c8d",
+          "1750957385397bee",
+          "78c195c4de7a4d18",
+          "1c9bdc7a4371055a",
+          "a8a4d1c3f947723f",
+          "35703aeb253f0fd5",
+          "6fccbbb16574b664",
+          "697163a954c4d2c1",
+          "cdf6fe0967a856f7",
+          "dac0d3eaac546e6e",
+          "fae159d1e6e2f5f7",
+          "29dc2fb683013dd5",
+          "6390816d41aaae9d",
+          "5f8b55e3cfde52c3",
+          "f3401fafc577b414",
+          "a07133369f618934",
+          "c16860f6c0eef639",
+          "3b878ca8de9dc2d0",
+          "53b3cb67f035ccbe",
+          "cea3ac8a3232c2bc",
+          "43da4cd181708196",
+          "6a77fe6884c3d701",
+          "e95de69468f3ada6",
+          "2afda81a32cd6d80",
+          "76f09acb82939e26",
+          "a79eabd51034f53b",
+          "0bb9c6bd488487d7",
+          "c3e60d883513404f",
+          "ae8c331e993a4c27",
+          "ca1cfe132e3716e6",
+          "aad8901ce962c9dc",
+          "f673678da3b1e5c0",
+          "25e2cc17932ecefc",
+          "80efdaf61d96b220",
+          "bcb696b06bd5ea31",
+          "c7043482f4e2c24f",
+          "f077b5308739fce2",
+          "3915d9ae834865cf",
+          "673ecf400622b6fc",
+          "65f4a355741fc6f1",
+          "e7179a7a478f3df5",
+          "1ed3b316d61a47e0",
+          "7caec0421f411492",
+          "9a84ad756c4b83b4",
+          "d1fc88295a59ee17",
+          "be1aa6f0139a3cae",
+          "23a8eef3d99205fc",
+          "1a32dbfe5e599cbe",
+          "27b03cc0d2d42f59",
+          "eb001d210bd3d427",
+          "89434b01c0de7d0a",
+          "c5ffb4221b4e0185",
+          "ace30ba31a8541cd",
+          "e81fe96cc632499a",
+          "3db5291908775471",
+          "98ca6e2c669380d5",
+          "10a8fbce82920371",
+          "afae3562503140fe",
+          "5a514261db148e44",
+          "5d7f1ecc92213248",
+          "beb76680d7fd2011",
+          "b728f4f780091202",
+          "a3fddf303efd66de",
+          "15f82edbfaeb6a53",
+          "b81d8dc6a053d046",
+          "ca1270ee4c908354",
+          "2d19cc843a018899",
+          "7901b01fa13929bd",
+          "1c718222465169c5",
+          "95494be02ce09649",
+          "4fcf0b2580059002",
+          "bc6a5dd963ba0beb",
+          "1299c2320255da48",
+          "ae9adec2a7840dca",
+          "7ddaffe2babb813a",
+          "d6480ede4352c824",
+          "e8c4d94f6da6cda2",
+          "9435e181400ea079",
+          "23068419bb4abfcc",
+          "d0816463af006816",
+          "5878a2875bed38b1",
+          "c22e2f41bb692e66",
+          "6dce53d6b4abe15d",
+          "5cf6e9132cf72179",
+          "0577a3fdcb2483c3",
+          "266012365f4d859a",
+          "ee68ca86e1582833",
+          "c263951509b4ebeb",
+          "5da401b896952cea",
+          "3a329f3556530ff2",
+          "66ebefdc358273fa",
+          "cbbb726600ebd306",
+          "423a8d71a4065458",
+          "299a1a55e721b9b7",
+          "9ec6a9d2ea4f8b81",
+          "e217036868ea36a8",
+          "bba0b8575cae4703",
+          "a0931d18bf8424f5",
+          "d8b89233e3a6160c",
+          "56a2ab299a627bbf",
+          "954d8840b23ecd34",
+          "19c7744ddb49ad2c",
+          "e1951d6a7424a2e0",
+          "f1ea39adf1497c28",
+          "939257d8d5ccbf3f",
+          "0f1f312b12a790d5",
+          "cfb9cba476372e4d",
+          "13d25f42775b52b0",
+          "8ac5195a8d625593",
+          "cc550ebeeccb7d39",
+          "b7ac724e170ca145",
+          "27c92f75727989c2",
+          "6c56e1b871a50cbe",
+          "9955fc530065962a",
+          "555d9a0755563fb9",
+          "4029080dc02d382a",
+          "9d8148d0afd46921",
+          "fe7eb38a67cda41b",
+          "44be71941fbf9121",
+          "87173a8a625f7bd3",
+          "3b01e366c81756cf",
+          "cd598322df6380f6",
+          "864e2dd44f4fab17",
+          "98198ecddcedfbea",
+          "e3f313b72e497399",
+          "baaa78be171c19f5",
+          "6c1020f1d4ef892e",
+          "aba6377d184a6ac9",
+          "ddb978df69fefe84",
+          "0186450f628cdac6",
+          "7d65cd4ddb1d512f",
+          "c2db3ae6492c8609",
+          "43d936b3639cfe16",
+          "1cf78011cb8eafc2",
+          "7e89d64cc88ab87c",
+          "7430110fede1aeb0",
+          "086a147d0f0d5eb5",
+          "511b8e53f3f3c674",
+          "c1b267cbf5fba581",
+          "25fe6b28e3de6099",
+          "7b28fe0269d7738f",
+          "a4125aa28da0d3d2",
+          "fb12c8391ddda40a",
+          "9342770f3c4991d4",
+          "9e33613e6452649d",
+          "0892b1748202bf2c",
+          "3f340758f0b221fc",
+          "8821350ee27cb658",
+          "9cf3ce4044aa3a5f",
+          "a6a987c64a7f204c",
+          "419061f9c099f1fa",
+          "ea0e5aa4eb431e6c",
+          "bd1efebe3e87a55b",
+          "d3bf1c5494f4f4d5",
+          "f1413550000627db",
+          "a33908aa9a5013eb",
+          "e8c741095aeac4ea",
+          "0f6c6a32d419d4e8",
+          "48ce010e15e910f1",
+          "c60a05ad800833ad",
+          "29ae8c67f986df93",
+          "a33f97bd7849cb90",
+          "7e68a23851022300",
+          "cb575a6b94a597fc",
+          "1e26b76af178cef1",
+          "78d48b98033524fd",
+          "bf1c367882aa1bae",
+          "4574546a587d2380",
+          "37e325eb4b25ddc9",
+          "fdac5dd69abf7755",
+          "536429c93443e1bf",
+          "3a35d8abe8f08a3d",
+          "59a776cafb326eea",
+          "5f7d0c9f5b21a0c4",
+          "d2f362744e2a21d3",
+          "e954f9e3d6cecefd",
+          "fff833f3039d8189",
+          "940294689ec66e7c",
+          "e27e1aafcea9f2c4",
+          "3414359dfcfea423",
+          "ad056fec2906b349",
+          "5727340f64bf132b",
+          "033a055116ffe882",
+          "2aee31610863e039",
+          "bde5f0ee7232deba",
+          "e5ff10d2db7c1249",
+          "828f8ea3c9fabac9",
+          "59e562f3b258b8ff",
+          "4479251f41d988fb",
+          "63f44d6393f762ca",
+          "7bbfed1d1edaf427",
+          "cd15c58f4017e240",
+          "bc6d724404c244c7",
+          "7ff66dd7c00d6f83"
+        ]
+      },
+      "probes": {
+        "dev-cli-exec": {
+          "result": "skipped",
+          "detail": "needs a test account: npm run competitors -- login aside",
+          "evidence": "cli",
+          "probe": "aside-cli-task.mjs",
+          "at": "2026-11-09",
+          "version": "1.0.1022.1"
+        },
+        "agent-browser-tasks": {
+          "result": "skipped",
+          "detail": "needs a test account: npm run competitors -- login aside",
+          "evidence": "cli",
+          "probe": "aside-cli-task.mjs",
+          "at": "2026-11-09",
+          "version": "1.0.1022.1"
+        },
+        "priv-ad-blocking": {
+          "result": "fail",
+          "detail": "reached ads.pubmatic.com, static.criteo.net, acdn.adnxs.com",
+          "evidence": "page",
+          "probe": "ad-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "1.0.1022.1"
+        },
+        "drm-playback": {
+          "result": "fail",
+          "detail": "com.widevine.alpha: NotSupportedError: Unsupported keySystem or supportedConfigurations.",
+          "evidence": "page",
+          "probe": "drm-playback.mjs",
+          "at": "2026-11-09",
+          "version": "1.0.1022.1"
+        },
+        "priv-tracker-protection": {
+          "result": "fail",
+          "detail": "reached connect.facebook.net, static.hotjar.com, bat.bing.com",
+          "evidence": "page",
+          "probe": "tracker-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "1.0.1022.1"
+        },
+        "ai-page-chat": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "ai-side-panel-assistant": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "ai-voice-conversation": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "dev-chromium-extensions": {
+          "result": "present",
+          "detail": "Window > Extensions",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "dev-devtools": {
+          "result": "present",
+          "detail": "View > Developer > Developer Tools",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "cast": {
+          "result": "present",
+          "detail": "View > Cast…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "picture-in-picture": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "command-bar": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "find-in-page": {
+          "result": "present",
+          "detail": "Edit > Find",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "bookmarks": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "downloads": {
+          "result": "present",
+          "detail": "Window > Downloads",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "history-page": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "reading-list": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "dev-web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "priv-built-in-vpn": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "priv-password-manager": {
+          "result": "present",
+          "detail": "Edit > AutoFill > Passwords…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "priv-privacy-dashboard": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "priv-private-window": {
+          "result": "present",
+          "detail": "File > New Incognito window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "reader-mode": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "save-page-archive": {
+          "result": "present",
+          "detail": "File > Save Page As…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "screenshot-capture": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "translate-page": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "native-share-sheet": {
+          "result": "present",
+          "detail": "File > Share",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "disposable-sessions": {
+          "result": "present",
+          "detail": "File > New Incognito window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "profiles": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "space-switching": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "import-browser-data": {
+          "result": "present",
+          "detail": "Aside > Import Bookmarks and Settings…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "close-duplicate-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "duplicate-tab": {
+          "result": "present",
+          "detail": "Tab > Duplicate Tab",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "merge-windows": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "mute-tab": {
+          "result": "present",
+          "detail": "Tab > Mute Site",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "pinned-tabs": {
+          "result": "present",
+          "detail": "Tab > Pin Tab",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "reopen-closed-tabs": {
+          "result": "present",
+          "detail": "History > Recently Closed",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "split-view": {
+          "result": "present",
+          "detail": "Tab > Add tab to new split view",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "tab-groups": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "tab-search": {
+          "result": "present",
+          "detail": "Tab > Search Tabs…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "tabs-ai-grouping-cleanup": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "tabs-duplicate-detection": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "vertical-tabs": {
+          "result": "present",
+          "detail": "View > Collapse Vertical Tabs",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "fullscreen-modes": {
+          "result": "present",
+          "detail": "View > Enter Full Screen",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        },
+        "page-zoom": {
+          "result": "present",
+          "detail": "View > Actual Size",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.0.1022.1"
+        }
+      },
+      "probedAt": "2026-11-09",
+      "probeStatus": "probed"
+    },
+    "dia": {
+      "installed": "1.56.0",
+      "latest": "1.56.0",
+      "checkedAt": "2026-11-09",
+      "seen": {
+        "sparkle:https://releases.diabrowser.com/BoostBrowser-updates.xml": [
+          "New Version Available|1.54.2 (89247)",
+          "New Version Available|1.53.0 (88760)",
+          "New Version Available|1.52.0 (88431)"
+        ],
+        "page:https://www.diabrowser.com/release-notes/latest": [
+          "178dfc4c22d1f8ea",
+          "8dc616e0a700e22f",
+          "4e2cefe983d45cfb",
+          "f33fbcd06d4648b2",
+          "d707b1c11c62ae5a",
+          "6625f6f057756044",
+          "e65c665ad81473e1",
+          "f369cfce6fd31a35",
+          "9dfc304cd011c819",
+          "2bed93fba4a2f9f8",
+          "5431637bf9d0b8e4"
+        ]
+      },
+      "probes": {
+        "priv-ad-blocking": {
+          "result": "fail",
+          "detail": "reached ads.pubmatic.com, static.criteo.net, acdn.adnxs.com",
+          "evidence": "page",
+          "probe": "ad-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "1.56.0"
+        },
+        "drm-playback": {
+          "result": "pass",
+          "detail": "MediaKeys created for com.widevine.alpha",
+          "evidence": "page",
+          "probe": "drm-playback.mjs",
+          "at": "2026-11-09",
+          "version": "1.56.0"
+        },
+        "priv-tracker-protection": {
+          "result": "fail",
+          "detail": "reached connect.facebook.net, static.hotjar.com, bat.bing.com",
+          "evidence": "page",
+          "probe": "tracker-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "1.56.0"
+        },
+        "ai-page-chat": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "ai-side-panel-assistant": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "ai-voice-conversation": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "dev-chromium-extensions": {
+          "result": "present",
+          "detail": "Extensions > Manage Extensions…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "dev-devtools": {
+          "result": "present",
+          "detail": "View > Developer > Developer Tools",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "cast": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "picture-in-picture": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "command-bar": {
+          "result": "present",
+          "detail": "File > Open Command Bar",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "find-in-page": {
+          "result": "present",
+          "detail": "Edit > Find",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "bookmarks": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "downloads": {
+          "result": "present",
+          "detail": "Window > Downloads",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "history-page": {
+          "result": "present",
+          "detail": "History > Show History…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "reading-list": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "dev-web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "priv-built-in-vpn": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "priv-password-manager": {
+          "result": "present",
+          "detail": "Edit > AutoFill > Passwords…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "priv-privacy-dashboard": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "priv-private-window": {
+          "result": "present",
+          "detail": "File > New Incognito Window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "reader-mode": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "save-page-archive": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "screenshot-capture": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "translate-page": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "native-share-sheet": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "disposable-sessions": {
+          "result": "present",
+          "detail": "File > New Incognito Window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "profiles": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "space-switching": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "import-browser-data": {
+          "result": "present",
+          "detail": "Dia > Import from Another Browser…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "close-duplicate-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "duplicate-tab": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "merge-windows": {
+          "result": "present",
+          "detail": "Window > Merge All Windows",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "mute-tab": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "pinned-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "reopen-closed-tabs": {
+          "result": "present",
+          "detail": "File > Reopen Closed Tab",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "split-view": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "tab-groups": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "tab-search": {
+          "result": "present",
+          "detail": "Tabs > Search Tabs…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "tabs-ai-grouping-cleanup": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "tabs-duplicate-detection": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "vertical-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "fullscreen-modes": {
+          "result": "present",
+          "detail": "View > Enter Full Screen",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        },
+        "page-zoom": {
+          "result": "present",
+          "detail": "View > Zoom In",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.45.0"
+        }
+      },
+      "probedAt": "2026-11-09",
+      "probeStatus": "probed"
+    },
+    "arc": {
+      "installed": "1.172.1",
+      "latest": "1.172.1",
+      "checkedAt": "2026-11-09",
+      "seen": {
+        "sparkle:https://releases.arc.net/updates.xml": [
+          "New Version Available|1.170.0 (89123)",
+          "New Version Available|1.169.0 (88758)",
+          "New Version Available|1.168.0 (88413)"
+        ]
+      },
+      "probes": {
+        "priv-ad-blocking": {
+          "result": "pass",
+          "detail": "blocked ads.pubmatic.com, acdn.adnxs.com; reached static.criteo.net",
+          "evidence": "page",
+          "probe": "ad-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "1.172.1"
+        },
+        "drm-playback": {
+          "result": "pass",
+          "detail": "MediaKeys created for com.widevine.alpha",
+          "evidence": "page",
+          "probe": "drm-playback.mjs",
+          "at": "2026-11-09",
+          "version": "1.172.1"
+        },
+        "priv-tracker-protection": {
+          "result": "fail",
+          "detail": "reached static.hotjar.com, bat.bing.com; blocked connect.facebook.net",
+          "evidence": "page",
+          "probe": "tracker-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "1.172.1"
+        },
+        "ai-page-chat": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "ai-side-panel-assistant": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "ai-voice-conversation": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "dev-chromium-extensions": {
+          "result": "present",
+          "detail": "Extensions > Manage Extensions…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "dev-devtools": {
+          "result": "present",
+          "detail": "View > Developer > Developer Tools",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "cast": {
+          "result": "present",
+          "detail": "View > Cast",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "picture-in-picture": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "command-bar": {
+          "result": "present",
+          "detail": "File > Open Command Bar",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "find-in-page": {
+          "result": "present",
+          "detail": "Edit > Find",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "bookmarks": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "downloads": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "history-page": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "reading-list": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "dev-web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "priv-built-in-vpn": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "priv-password-manager": {
+          "result": "present",
+          "detail": "Edit > AutoFill > Passwords…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "priv-privacy-dashboard": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "priv-private-window": {
+          "result": "present",
+          "detail": "File > New Incognito Window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "reader-mode": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "save-page-archive": {
+          "result": "present",
+          "detail": "File > Save Page As",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "screenshot-capture": {
+          "result": "present",
+          "detail": "File > Capture Full Page",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "translate-page": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "native-share-sheet": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "disposable-sessions": {
+          "result": "present",
+          "detail": "File > New Incognito Window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "profiles": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "space-switching": {
+          "result": "present",
+          "detail": "Spaces > Next Space",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "import-browser-data": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "close-duplicate-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "duplicate-tab": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "merge-windows": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "mute-tab": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "pinned-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "reopen-closed-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "split-view": {
+          "result": "present",
+          "detail": "View > Add Split View",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "tab-groups": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "tab-search": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "tabs-ai-grouping-cleanup": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "tabs-duplicate-detection": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "vertical-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "fullscreen-modes": {
+          "result": "present",
+          "detail": "View > Enter/Exit Full Screen",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        },
+        "page-zoom": {
+          "result": "present",
+          "detail": "View > Zoom In",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.170.0"
+        }
+      },
+      "probedAt": "2026-11-09",
+      "probeStatus": "probed"
+    },
+    "comet": {
+      "installed": "155.0.8059.148",
+      "latest": null,
+      "checkedAt": "2026-11-09",
+      "seen": {
+        "page:https://www.perplexity.ai/changelog": [
+          "baddadd6d4b17fd6",
+          "d0371bbf0f9c9fbd",
+          "c5b53e3611380a38",
+          "e10bf1ab9194a71c",
+          "d6d37aba9b79a79d",
+          "f0cb9d0a85c081e6",
+          "bf5953eca983e1e4",
+          "fe364c0459c0eabf",
+          "f179028ea3c7755f",
+          "86490cfbec9a5716",
+          "360aaef017e61a8e",
+          "5fd4018adabc0adb",
+          "8a3e7363b052656e",
+          "f4cc1090a5610d16",
+          "a5d0d0a0d601185d",
+          "3198e8397f28d2ea"
+        ]
+      },
+      "probes": {
+        "priv-ad-blocking": {
+          "result": "pass",
+          "detail": "blocked ads.pubmatic.com, static.criteo.net, acdn.adnxs.com",
+          "evidence": "page",
+          "probe": "ad-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "155.0.8059.148"
+        },
+        "drm-playback": {
+          "result": "pass",
+          "detail": "MediaKeys created for com.widevine.alpha",
+          "evidence": "page",
+          "probe": "drm-playback.mjs",
+          "at": "2026-11-09",
+          "version": "155.0.8059.148"
+        },
+        "priv-tracker-protection": {
+          "result": "pass",
+          "detail": "blocked connect.facebook.net, static.hotjar.com, bat.bing.com",
+          "evidence": "page",
+          "probe": "tracker-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "155.0.8059.148"
+        },
+        "ai-page-chat": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "ai-side-panel-assistant": {
+          "result": "present",
+          "detail": "Assistant > Toggle Assistant",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "ai-voice-conversation": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "dev-chromium-extensions": {
+          "result": "present",
+          "detail": "Window > Extensions",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "dev-devtools": {
+          "result": "present",
+          "detail": "View > Developer > Developer Tools",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "cast": {
+          "result": "present",
+          "detail": "View > Cast…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "picture-in-picture": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "command-bar": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "find-in-page": {
+          "result": "present",
+          "detail": "Edit > Find",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "bookmarks": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "downloads": {
+          "result": "present",
+          "detail": "Window > Downloads",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "history-page": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "reading-list": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "dev-web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "priv-built-in-vpn": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "priv-password-manager": {
+          "result": "present",
+          "detail": "Edit > AutoFill > Passwords…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "priv-privacy-dashboard": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "priv-private-window": {
+          "result": "present",
+          "detail": "File > New Incognito Window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "reader-mode": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "save-page-archive": {
+          "result": "present",
+          "detail": "File > Save Page As…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "screenshot-capture": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "translate-page": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "native-share-sheet": {
+          "result": "present",
+          "detail": "File > Share",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "disposable-sessions": {
+          "result": "present",
+          "detail": "File > New Incognito Window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "profiles": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "space-switching": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "import-browser-data": {
+          "result": "present",
+          "detail": "Comet > Import from Another Browser",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "close-duplicate-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "duplicate-tab": {
+          "result": "present",
+          "detail": "Tab > Duplicate Tab",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "merge-windows": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "mute-tab": {
+          "result": "present",
+          "detail": "Tab > Mute Site",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "pinned-tabs": {
+          "result": "present",
+          "detail": "Tab > Pin Tab",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "reopen-closed-tabs": {
+          "result": "present",
+          "detail": "File > Reopen Closed Tab",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "split-view": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "tab-groups": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "tab-search": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "tabs-ai-grouping-cleanup": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "tabs-duplicate-detection": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "vertical-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "fullscreen-modes": {
+          "result": "present",
+          "detail": "View > Enter Full Screen",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        },
+        "page-zoom": {
+          "result": "present",
+          "detail": "View > Actual Size",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.0.7977.197"
+        }
+      },
+      "probedAt": "2026-11-09",
+      "probeStatus": "probed"
+    },
+    "chrome": {
+      "installed": "156.0.8078.80",
+      "latest": null,
+      "checkedAt": "2026-11-09",
+      "seen": {
+        "rss:https://blog.google/products/chrome/rss/": [
+          "https://blog.google/products-and-platforms/products/chrome/tips-for-school-and-studying/",
+          "https://blog.google/products-and-platforms/platforms/android/switch-password-managers/",
+          "https://blog.google/products-and-platforms/products/chrome/gemini-in-chrome-android-auto-browse/",
+          "https://blog.google/products-and-platforms/products/chrome/were-expanding-gemini-in-chrome-to-users-in-the-uk/",
+          "https://blog.google/products-and-platforms/products/chrome/autofill-ios-android-wallet/",
+          "https://blog.google/products-and-platforms/products/chrome/chrome-expands-latin-america/",
+          "https://blog.google/products-and-platforms/products/chrome/bringing-chrome-ai-to-android/",
+          "https://blog.google/products-and-platforms/products/chrome/approximate-location-chrome-on-android/",
+          "https://blog.google/products-and-platforms/products/chrome/chrome-expands-apac/",
+          "https://blog.google/products-and-platforms/products/search/ai-mode-chrome/",
+          "https://blog.google/products-and-platforms/products/chrome/skills-in-chrome/",
+          "https://blog.google/products-and-platforms/products/chrome/new-chrome-productivity-features/",
+          "https://blog.google/products-and-platforms/products/chrome/chrome-expands-india-new-zealand-canada/",
+          "https://blog.google/products-and-platforms/products/chrome/chrome-productivity-improvements/",
+          "https://blog.google/innovation-and-ai/products/google-ai-updates-january-2026/",
+          "https://blog.google/products-and-platforms/products/chrome/gemini-3-auto-browse/",
+          "https://blog.google/innovation-and-ai/products/google-ai-news-recap-2025/",
+          "https://blog.google/innovation-and-ai/models-and-research/google-labs/gentabs-gemini-3/",
+          "https://blog.google/products-and-platforms/products/chrome/autofill-improvements/",
+          "https://blog.google/products-and-platforms/products/chrome/our-favorite-chrome-extensions-of-2025/"
+        ],
+        "atom:https://chromereleases.googleblog.com/feeds/posts/default": [
+          "tag:blogger.com,1999:blog-8982037438137564684.post-8882538459146800196",
+          "tag:blogger.com,1999:blog-8982037438137564684.post-5890188056899485121"
+        ]
+      },
+      "probes": {
+        "priv-ad-blocking": {
+          "result": "fail",
+          "detail": "reached ads.pubmatic.com, static.criteo.net, acdn.adnxs.com",
+          "evidence": "page",
+          "probe": "ad-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "156.0.8078.80"
+        },
+        "drm-playback": {
+          "result": "pass",
+          "detail": "MediaKeys created for com.widevine.alpha",
+          "evidence": "page",
+          "probe": "drm-playback.mjs",
+          "at": "2026-11-09",
+          "version": "156.0.8078.80"
+        },
+        "priv-tracker-protection": {
+          "result": "fail",
+          "detail": "reached connect.facebook.net, static.hotjar.com, bat.bing.com",
+          "evidence": "page",
+          "probe": "tracker-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "156.0.8078.80"
+        },
+        "ai-page-chat": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "ai-side-panel-assistant": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "ai-voice-conversation": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "dev-chromium-extensions": {
+          "result": "present",
+          "detail": "Window > Extensions",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "dev-devtools": {
+          "result": "present",
+          "detail": "View > Developer > Developer Tools",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "cast": {
+          "result": "present",
+          "detail": "View > Cast…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "picture-in-picture": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "command-bar": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "find-in-page": {
+          "result": "present",
+          "detail": "Edit > Find",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "bookmarks": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "downloads": {
+          "result": "present",
+          "detail": "Window > Downloads",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "history-page": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "reading-list": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "dev-web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "priv-built-in-vpn": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "priv-password-manager": {
+          "result": "present",
+          "detail": "Edit > AutoFill > Passwords…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "priv-privacy-dashboard": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "priv-private-window": {
+          "result": "present",
+          "detail": "File > New Incognito window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "reader-mode": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "save-page-archive": {
+          "result": "present",
+          "detail": "File > Save Page As…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "screenshot-capture": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "translate-page": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "native-share-sheet": {
+          "result": "present",
+          "detail": "File > Share",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "disposable-sessions": {
+          "result": "present",
+          "detail": "File > New Incognito window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "profiles": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "space-switching": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "import-browser-data": {
+          "result": "present",
+          "detail": "Chrome > Import Bookmarks and Settings…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "close-duplicate-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "duplicate-tab": {
+          "result": "present",
+          "detail": "Tab > Duplicate Tab",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "merge-windows": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "mute-tab": {
+          "result": "present",
+          "detail": "Tab > Mute Site",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "pinned-tabs": {
+          "result": "present",
+          "detail": "Tab > Pin Tab",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "reopen-closed-tabs": {
+          "result": "present",
+          "detail": "History > Recently Closed",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "split-view": {
+          "result": "present",
+          "detail": "Tab > Add tab to new split view",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "tab-groups": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "tab-search": {
+          "result": "present",
+          "detail": "Tab > Search Tabs…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "tabs-ai-grouping-cleanup": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "tabs-duplicate-detection": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "vertical-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "fullscreen-modes": {
+          "result": "present",
+          "detail": "View > Enter Full Screen",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        },
+        "page-zoom": {
+          "result": "present",
+          "detail": "View > Actual Size",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.8078.73"
+        }
+      },
+      "probedAt": "2026-11-09",
+      "probeStatus": "probed"
+    },
+    "brave": {
+      "installed": "152.1.94.119",
+      "latest": "1.98.63",
+      "checkedAt": "2026-11-09",
+      "seen": {
+        "atom:https://github.com/brave/brave-browser/releases.atom": [
+          "tag:github.com,2008:Repository/110178895/v1.98.62",
+          "tag:github.com,2008:Repository/110178895/v1.99.53",
+          "tag:github.com,2008:Repository/110178895/v1.100.34"
+        ]
+      },
+      "probes": {
+        "priv-ad-blocking": {
+          "result": "pass",
+          "detail": "blocked ads.pubmatic.com, static.criteo.net, acdn.adnxs.com",
+          "evidence": "page",
+          "probe": "ad-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "152.1.94.119"
+        },
+        "drm-playback": {
+          "result": "fail",
+          "detail": "com.widevine.alpha: NotSupportedError: Unsupported keySystem or supportedConfigurations.",
+          "evidence": "page",
+          "probe": "drm-playback.mjs",
+          "at": "2026-11-09",
+          "version": "152.1.94.119"
+        },
+        "priv-tracker-protection": {
+          "result": "pass",
+          "detail": "blocked connect.facebook.net, static.hotjar.com, bat.bing.com",
+          "evidence": "page",
+          "probe": "tracker-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "152.1.94.119"
+        },
+        "ai-page-chat": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "ai-side-panel-assistant": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "ai-voice-conversation": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "dev-chromium-extensions": {
+          "result": "present",
+          "detail": "Window > Extensions",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "dev-devtools": {
+          "result": "present",
+          "detail": "View > Developer > Developer Tools",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "cast": {
+          "result": "present",
+          "detail": "View > Cast…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "picture-in-picture": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "command-bar": {
+          "result": "present",
+          "detail": "View > Quick Commands",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "find-in-page": {
+          "result": "present",
+          "detail": "Edit > Find",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "bookmarks": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "downloads": {
+          "result": "present",
+          "detail": "Window > Downloads",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "history-page": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "reading-list": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "dev-web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "priv-built-in-vpn": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "priv-password-manager": {
+          "result": "present",
+          "detail": "Edit > AutoFill > Passwords…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "priv-privacy-dashboard": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "priv-private-window": {
+          "result": "present",
+          "detail": "File > New Private Window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "reader-mode": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "save-page-archive": {
+          "result": "present",
+          "detail": "File > Save Page As…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "screenshot-capture": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "translate-page": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "native-share-sheet": {
+          "result": "present",
+          "detail": "File > Share",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "disposable-sessions": {
+          "result": "present",
+          "detail": "File > New Private Window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "profiles": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "space-switching": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "import-browser-data": {
+          "result": "present",
+          "detail": "Brave > Import Bookmarks and Settings…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "close-duplicate-tabs": {
+          "result": "present",
+          "detail": "Tab > Close duplicate tabs",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "duplicate-tab": {
+          "result": "present",
+          "detail": "Tab > Close duplicate tabs",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "merge-windows": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "mute-tab": {
+          "result": "present",
+          "detail": "Tab > Mute Site",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "pinned-tabs": {
+          "result": "present",
+          "detail": "Tab > Pin Tab",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "reopen-closed-tabs": {
+          "result": "present",
+          "detail": "History > Recently Closed",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "split-view": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "tab-groups": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "tab-search": {
+          "result": "present",
+          "detail": "Tab > Search Tabs…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "tabs-ai-grouping-cleanup": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "tabs-duplicate-detection": {
+          "result": "present",
+          "detail": "Tab > Close duplicate tabs",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "vertical-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "fullscreen-modes": {
+          "result": "present",
+          "detail": "View > Enter Full Screen",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        },
+        "page-zoom": {
+          "result": "present",
+          "detail": "View > Actual Size",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "152.1.94.119"
+        }
+      },
+      "probedAt": "2026-11-09",
+      "probeStatus": "probed"
+    },
+    "edge": {
+      "installed": "157.0.4341.42",
+      "latest": null,
+      "checkedAt": "2026-11-09",
+      "seen": {
+        "page:https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnote-stable-channel": [
+          "8469cc7ccba14157",
+          "ea0bce851001376a",
+          "3a58483dd5198ebb",
+          "8385d32506d9ded4",
+          "6a9c64335de1b824",
+          "3883805fd530ab06",
+          "448a038af6ee3b95",
+          "cce1b5e8709e0d8a",
+          "70a6eb2e67ffd5c1",
+          "6497a539297c40a8",
+          "7e89b30633454d8e",
+          "ecf016d9f731696d",
+          "674b309c7c0c3f0e",
+          "3383ca6247f27ec1",
+          "25b59b90325daeac",
+          "6788325fb8581037",
+          "521b2a43b25e5365",
+          "9066c73d07cb09a7",
+          "76d9e88c9f82cd86",
+          "fd08ce79961981b7",
+          "f46dcbab6bbe1e36",
+          "bd65857ffc75ebee",
+          "7c898a0eff87d133",
+          "e115ac6acf83425a",
+          "812b1b2b4f66882d",
+          "6d48319dc4bce81e",
+          "cb10b217fd6b0f70",
+          "d55ce9c6901d1536",
+          "d67c5ae2ccaece99",
+          "3f43f3d8f937fb30",
+          "a7c455b9468e45a3",
+          "224eba2de84f3949",
+          "806dcdda964f93f7",
+          "cd9c4c2cb265670e",
+          "c5901a6a10c2d287",
+          "279971dae7745156",
+          "d1437f69c06c211b",
+          "c33dd5b227f01ac8",
+          "670cc3bb2526c4b1",
+          "36ad07528c22e9ac",
+          "6778f2d4b5084916",
+          "fbfd0b86f7656840",
+          "28ff8afe0a056e1c",
+          "66f3cf3cdd0b5691",
+          "c3ca0128cf1b8136",
+          "f754d83215ceaea4",
+          "d305e5e366fc6881",
+          "9d2bbe66b530d5a2",
+          "b4799184aa57f775",
+          "e7a8917f5b6c5eb5",
+          "5517f5b6dfcfdbca",
+          "a62a462bc4eab4c7",
+          "7f138795ad4d33ad",
+          "d3172c24a732c687",
+          "cfbafbe6271495f7",
+          "605fc6973695d06d",
+          "1ca183753bf267b6",
+          "6388e5f7ce96f4b1",
+          "d0c46ad51ca6ba54",
+          "2b57f4186be2fd28",
+          "9898741dde9b6009",
+          "db8c1c4ce21cb955",
+          "31659f8dd11ec86c",
+          "b597d75a3c721fbb",
+          "ab6df8a427d15a88",
+          "aa8ccc058ea2ad3c",
+          "18d0e9b8873e73ed",
+          "b3b460b916ce9e5f",
+          "8080eb51b6263e80",
+          "429c43974475b93a",
+          "4196d7b8e084772e",
+          "1811f454bb2ce9c2",
+          "bf09dc79cf6690e1",
+          "ee9ac950f22dfbfe",
+          "c3752d92e11b4bf6",
+          "43ede544bbad8637",
+          "49cbe2f0a87c6511",
+          "09a140587528e18b",
+          "0cc89ff73dba3258",
+          "1b1b2024e6efec70",
+          "95a75301176a5865",
+          "64ee1e1ba923a1d7",
+          "cccff040b9032252",
+          "ef22ce4075ffdd1d"
+        ],
+        "rss:https://blogs.windows.com/msedgedev/feed/": [
+          "https://blogs.windows.com/msedgedev/?p=26276",
+          "https://blogs.windows.com/msedgedev/?p=26265",
+          "https://blogs.windows.com/msedgedev/?p=26261",
+          "https://blogs.windows.com/msedgedev/?p=26259",
+          "https://blogs.windows.com/msedgedev/?p=26254",
+          "https://blogs.windows.com/msedgedev/?p=26248",
+          "https://blogs.windows.com/msedgedev/?p=26242",
+          "https://blogs.windows.com/msedgedev/?p=26226",
+          "https://blogs.windows.com/msedgedev/?p=26212",
+          "https://blogs.windows.com/msedgedev/?p=26205"
+        ]
+      },
+      "probes": {
+        "priv-ad-blocking": {
+          "result": "fail",
+          "detail": "reached ads.pubmatic.com, static.criteo.net, acdn.adnxs.com",
+          "evidence": "page",
+          "probe": "ad-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "157.0.4341.42"
+        },
+        "drm-playback": {
+          "result": "pass",
+          "detail": "MediaKeys created for com.widevine.alpha",
+          "evidence": "page",
+          "probe": "drm-playback.mjs",
+          "at": "2026-11-09",
+          "version": "157.0.4341.42"
+        },
+        "priv-tracker-protection": {
+          "result": "fail",
+          "detail": "reached connect.facebook.net, static.hotjar.com, bat.bing.com",
+          "evidence": "page",
+          "probe": "tracker-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "157.0.4341.42"
+        },
+        "ai-page-chat": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "ai-side-panel-assistant": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "ai-voice-conversation": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "dev-chromium-extensions": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "dev-devtools": {
+          "result": "present",
+          "detail": "View > Developer > Developer Tools…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "cast": {
+          "result": "present",
+          "detail": "View > Cast Media to Device…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "picture-in-picture": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "command-bar": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "find-in-page": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "bookmarks": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "downloads": {
+          "result": "present",
+          "detail": "Window > Downloads",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "history-page": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "reading-list": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "dev-web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "priv-built-in-vpn": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "priv-password-manager": {
+          "result": "present",
+          "detail": "Edit > AutoFill > Passwords…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "priv-privacy-dashboard": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "priv-private-window": {
+          "result": "present",
+          "detail": "File > New InPrivate Window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "reader-mode": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "save-page-archive": {
+          "result": "present",
+          "detail": "File > Save Page As…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "screenshot-capture": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "translate-page": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "native-share-sheet": {
+          "result": "present",
+          "detail": "File > Share",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "disposable-sessions": {
+          "result": "present",
+          "detail": "File > New InPrivate Window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "profiles": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "space-switching": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "import-browser-data": {
+          "result": "present",
+          "detail": "Edge > Import Browser Data…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "close-duplicate-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "duplicate-tab": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "merge-windows": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "mute-tab": {
+          "result": "present",
+          "detail": "Tab > Mute Tab",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "pinned-tabs": {
+          "result": "present",
+          "detail": "Tab > Pin Tab",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "reopen-closed-tabs": {
+          "result": "present",
+          "detail": "File > Reopen Closed Tab",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "split-view": {
+          "result": "present",
+          "detail": "Tab > Add Tab to New Split View",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "tab-groups": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "tab-search": {
+          "result": "present",
+          "detail": "Tab > Search Tabs…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "tabs-ai-grouping-cleanup": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "tabs-duplicate-detection": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "vertical-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "fullscreen-modes": {
+          "result": "present",
+          "detail": "View > Enter Full Screen",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        },
+        "page-zoom": {
+          "result": "present",
+          "detail": "View > Actual Size",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "156.0.4314.42"
+        }
+      },
+      "probedAt": "2026-11-09",
+      "probeStatus": "probed"
+    },
+    "opera": {
+      "installed": "139.0",
+      "latest": null,
+      "checkedAt": "2026-11-09",
+      "seen": {
+        "rss:https://blogs.opera.com/desktop/feed/": [
+          "https://blogs.opera.com/desktop/?p=10581",
+          "https://blogs.opera.com/desktop/?p=10572",
+          "https://blogs.opera.com/desktop/?p=10567",
+          "https://blogs.opera.com/desktop/?p=10565",
+          "https://blogs.opera.com/desktop/?p=10556",
+          "https://blogs.opera.com/desktop/?p=10551",
+          "https://blogs.opera.com/desktop/?p=10543",
+          "https://blogs.opera.com/desktop/?p=10538",
+          "https://blogs.opera.com/desktop/?p=10534",
+          "https://blogs.opera.com/desktop/?p=10532"
+        ]
+      },
+      "probes": {
+        "priv-ad-blocking": {
+          "result": "error",
+          "detail": "ad-blocking.mjs timed out after 300s",
+          "evidence": "page",
+          "probe": "ad-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "139.0"
+        },
+        "drm-playback": {
+          "result": "error",
+          "detail": "drm-playback.mjs timed out after 150s",
+          "evidence": "page",
+          "probe": "drm-playback.mjs",
+          "at": "2026-11-09",
+          "version": "139.0"
+        },
+        "priv-tracker-protection": {
+          "result": "error",
+          "detail": "tracker-blocking.mjs timed out after 300s",
+          "evidence": "page",
+          "probe": "tracker-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "139.0"
+        },
+        "ai-page-chat": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "ai-side-panel-assistant": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "ai-voice-conversation": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "dev-chromium-extensions": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "dev-devtools": {
+          "result": "present",
+          "detail": "Developer > Developer Tools",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "cast": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "picture-in-picture": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "command-bar": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "find-in-page": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "bookmarks": {
+          "result": "present",
+          "detail": "Bookmarks > Bookmarks",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "downloads": {
+          "result": "present",
+          "detail": "View > Show Downloads",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "history-page": {
+          "result": "present",
+          "detail": "History > Show All History",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "reading-list": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "dev-web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "priv-built-in-vpn": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "priv-password-manager": {
+          "result": "present",
+          "detail": "Edit > AutoFill > Passwords…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "priv-privacy-dashboard": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "priv-private-window": {
+          "result": "present",
+          "detail": "File > New Private Window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "reader-mode": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "save-page-archive": {
+          "result": "present",
+          "detail": "File > Save Page As PDF…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "screenshot-capture": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "translate-page": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "native-share-sheet": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "disposable-sessions": {
+          "result": "present",
+          "detail": "File > New Private Window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "profiles": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "space-switching": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "import-browser-data": {
+          "result": "present",
+          "detail": "Opera > Import Bookmarks and Settings…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "close-duplicate-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "duplicate-tab": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "merge-windows": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "mute-tab": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "pinned-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "reopen-closed-tabs": {
+          "result": "present",
+          "detail": "History > Recently Closed",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "split-view": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "tab-groups": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "tab-search": {
+          "result": "present",
+          "detail": "View > Show Search Tabs",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "tabs-ai-grouping-cleanup": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "tabs-duplicate-detection": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "vertical-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "fullscreen-modes": {
+          "result": "present",
+          "detail": "View > Enter Full Screen",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        },
+        "page-zoom": {
+          "result": "present",
+          "detail": "View > Actual Size",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "135.0"
+        }
+      },
+      "probedAt": "2026-11-09",
+      "probeStatus": "probed"
+    },
+    "vivaldi": {
+      "installed": "8.2.4133.94",
+      "latest": "8.3.4191.30",
+      "checkedAt": "2026-11-09",
+      "seen": {
+        "sparkle:https://update.vivaldi.com/update/1.0/public/mac/appcast.xml": [
+          "8.2.4133.94|8.2.4133.94"
+        ],
+        "rss:https://vivaldi.com/feed/": [
+          "https://vivaldi.com/?p=993360",
+          "https://vivaldi.com/?p=992951",
+          "https://vivaldi.com/?p=992801",
+          "https://vivaldi.com/?p=991967",
+          "https://vivaldi.com/?p=992431",
+          "https://vivaldi.com/?p=991417",
+          "https://vivaldi.com/?p=991732",
+          "https://vivaldi.com/?p=991420",
+          "https://vivaldi.com/?p=991144",
+          "https://vivaldi.com/?p=990777"
+        ]
+      },
+      "probes": {
+        "priv-ad-blocking": {
+          "result": "error",
+          "detail": "launch failed: timed out waiting for a browser tab (fetch failed)",
+          "evidence": "page",
+          "probe": "ad-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "8.2.4133.94"
+        },
+        "drm-playback": {
+          "result": "error",
+          "detail": "launch failed: timed out waiting for a browser tab (fetch failed)",
+          "evidence": "page",
+          "probe": "drm-playback.mjs",
+          "at": "2026-11-09",
+          "version": "8.2.4133.94"
+        },
+        "priv-tracker-protection": {
+          "result": "error",
+          "detail": "launch failed: timed out waiting for a browser tab (fetch failed)",
+          "evidence": "page",
+          "probe": "tracker-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "8.2.4133.94"
+        },
+        "ai-page-chat": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "ai-side-panel-assistant": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "ai-voice-conversation": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "dev-chromium-extensions": {
+          "result": "present",
+          "detail": "Tools > Extensions",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "dev-devtools": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "cast": {
+          "result": "present",
+          "detail": "File > Cast...",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "picture-in-picture": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "command-bar": {
+          "result": "present",
+          "detail": "Tools > Quick Commands...",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "find-in-page": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "bookmarks": {
+          "result": "present",
+          "detail": "Bookmarks > Bookmarks",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "downloads": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "history-page": {
+          "result": "present",
+          "detail": "Tools > History",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "reading-list": {
+          "result": "present",
+          "detail": "File > Export > Export Reading List...",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "dev-web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "priv-built-in-vpn": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "priv-password-manager": {
+          "result": "present",
+          "detail": "File > Export > Export Passwords...",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "priv-privacy-dashboard": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "priv-private-window": {
+          "result": "present",
+          "detail": "File > New Private Window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "reader-mode": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "save-page-archive": {
+          "result": "present",
+          "detail": "File > Save Page As...",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "screenshot-capture": {
+          "result": "present",
+          "detail": "Tools > Capture",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "translate-page": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "native-share-sheet": {
+          "result": "present",
+          "detail": "File > Share",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "disposable-sessions": {
+          "result": "present",
+          "detail": "File > New Private Window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "profiles": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "space-switching": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "import-browser-data": {
+          "result": "present",
+          "detail": "File > Import from Applications or Files...",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "close-duplicate-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "duplicate-tab": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "merge-windows": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "mute-tab": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "pinned-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "reopen-closed-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "split-view": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "tab-groups": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "tab-search": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "tabs-ai-grouping-cleanup": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "tabs-duplicate-detection": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "vertical-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "fullscreen-modes": {
+          "result": "present",
+          "detail": "View > Enter Full Screen",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        },
+        "page-zoom": {
+          "result": "present",
+          "detail": "View > Page Zoom In",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "8.2.4133.94"
+        }
+      },
+      "probedAt": "2026-11-09",
+      "probeStatus": "probed"
+    },
+    "zen": {
+      "installed": "1.22b",
+      "latest": "1.24.1b",
+      "checkedAt": "2026-11-09",
+      "seen": {
+        "atom:https://github.com/zen-browser/desktop/releases.atom": [
+          "tag:github.com,2008:Repository/778556932/1.23.4b",
+          "tag:github.com,2008:Repository/778556932/1.23.3b",
+          "tag:github.com,2008:Repository/778556932/1.23.2b",
+          "tag:github.com,2008:Repository/778556932/1.23.1b",
+          "tag:github.com,2008:Repository/778556932/1.23b",
+          "tag:github.com,2008:Repository/778556932/1.22.3b",
+          "tag:github.com,2008:Repository/778556932/1.22.2b",
+          "tag:github.com,2008:Repository/778556932/1.22.1b",
+          "tag:github.com,2008:Repository/778556932/1.22b",
+          "tag:github.com,2008:Repository/778556932/1.21.16b"
+        ]
+      },
+      "probes": {
+        "priv-ad-blocking": {
+          "result": "fail",
+          "detail": "reached ads.pubmatic.com, static.criteo.net, acdn.adnxs.com",
+          "evidence": "page",
+          "probe": "ad-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "1.22b"
+        },
+        "drm-playback": {
+          "result": "pass",
+          "detail": "MediaKeys created for com.widevine.alpha",
+          "evidence": "page",
+          "probe": "drm-playback.mjs",
+          "at": "2026-11-09",
+          "version": "1.22b"
+        },
+        "priv-tracker-protection": {
+          "result": "fail",
+          "detail": "reached connect.facebook.net, static.hotjar.com, bat.bing.com",
+          "evidence": "page",
+          "probe": "tracker-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "1.22b"
+        },
+        "ai-page-chat": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "ai-side-panel-assistant": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "ai-voice-conversation": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "dev-chromium-extensions": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "dev-devtools": {
+          "result": "present",
+          "detail": "Tools > Browser Tools > Web Developer Tools",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "cast": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "picture-in-picture": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "command-bar": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "find-in-page": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "bookmarks": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "downloads": {
+          "result": "present",
+          "detail": "Tools > Downloads",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "history-page": {
+          "result": "present",
+          "detail": "History > Show All History",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "reading-list": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "dev-web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "priv-built-in-vpn": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "priv-password-manager": {
+          "result": "present",
+          "detail": "Edit > AutoFill > Passwords…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "priv-privacy-dashboard": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "priv-private-window": {
+          "result": "present",
+          "detail": "File > New Private Window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "reader-mode": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "save-page-archive": {
+          "result": "present",
+          "detail": "File > Save Page As…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "screenshot-capture": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "translate-page": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "native-share-sheet": {
+          "result": "present",
+          "detail": "File > Share",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "disposable-sessions": {
+          "result": "present",
+          "detail": "File > New Private Window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "profiles": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "space-switching": {
+          "result": "present",
+          "detail": "Spaces > Next Space",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "import-browser-data": {
+          "result": "present",
+          "detail": "File > Import From Another Browser…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "close-duplicate-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "duplicate-tab": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "merge-windows": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "mute-tab": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "pinned-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "reopen-closed-tabs": {
+          "result": "present",
+          "detail": "History > Recently Closed Tabs",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "split-view": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "tab-groups": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "tab-search": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "tabs-ai-grouping-cleanup": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "tabs-duplicate-detection": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "vertical-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "fullscreen-modes": {
+          "result": "present",
+          "detail": "View > Enter Full Screen",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        },
+        "page-zoom": {
+          "result": "present",
+          "detail": "View > Zoom > Actual Size",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "1.22b"
+        }
+      },
+      "probedAt": "2026-11-09",
+      "probeStatus": "probed"
+    },
+    "safari": {
+      "installed": "27.2",
+      "latest": null,
+      "checkedAt": "2026-11-09",
+      "seen": {
+        "rss:https://developer.apple.com/news/releases/rss/releases.rss": [],
+        "rss:https://webkit.org/feed/": [
+          "https://webkit.org/?p=18515",
+          "https://webkit.org/?p=18486",
+          "https://webkit.org/?p=18482",
+          "https://webkit.org/?p=18420",
+          "https://webkit.org/?p=18357",
+          "https://webkit.org/?p=18325",
+          "https://webkit.org/?p=18304",
+          "https://webkit.org/?p=18227"
+        ]
+      },
+      "probes": {
+        "priv-ad-blocking": {
+          "result": "error",
+          "detail": "launch failed: session not created: Could not create a session: You must enable 'Allow remote automation' in the Developer section of Safari Settings to control Safari via WebDriver.",
+          "evidence": "page",
+          "probe": "ad-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "27.2"
+        },
+        "drm-playback": {
+          "result": "error",
+          "detail": "launch failed: session not created: Could not create a session: You must enable 'Allow remote automation' in the Developer section of Safari Settings to control Safari via WebDriver.",
+          "evidence": "page",
+          "probe": "drm-playback.mjs",
+          "at": "2026-11-09",
+          "version": "27.2"
+        },
+        "priv-tracker-protection": {
+          "result": "error",
+          "detail": "launch failed: session not created: Could not create a session: You must enable 'Allow remote automation' in the Developer section of Safari Settings to control Safari via WebDriver.",
+          "evidence": "page",
+          "probe": "tracker-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "27.2"
+        }
+      },
+      "probedAt": "2026-11-09",
+      "probeStatus": "probed"
+    },
+    "helium": {
+      "installed": "0.16.2.1",
+      "latest": "0.21.1.1",
+      "checkedAt": "2026-11-09",
+      "seen": {
+        "atom:https://github.com/imputnet/helium-macos/releases.atom": [
+          "tag:github.com,2008:Repository/933200785/0.20.1.1",
+          "tag:github.com,2008:Repository/933200785/0.19.4.1",
+          "tag:github.com,2008:Repository/933200785/0.19.3.1",
+          "tag:github.com,2008:Repository/933200785/0.19.2.1",
+          "tag:github.com,2008:Repository/933200785/0.19.1.2",
+          "tag:github.com,2008:Repository/933200785/0.18.3.1",
+          "tag:github.com,2008:Repository/933200785/0.18.2.1",
+          "tag:github.com,2008:Repository/933200785/0.18.1.1",
+          "tag:github.com,2008:Repository/933200785/0.17.2.2",
+          "tag:github.com,2008:Repository/933200785/0.17.2.1"
+        ]
+      },
+      "probes": {
+        "priv-ad-blocking": {
+          "result": "pass",
+          "detail": "blocked ads.pubmatic.com, static.criteo.net, acdn.adnxs.com",
+          "evidence": "page",
+          "probe": "ad-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "0.16.2.1"
+        },
+        "drm-playback": {
+          "result": "fail",
+          "detail": "com.widevine.alpha: NotSupportedError: Unsupported keySystem or supportedConfigurations.",
+          "evidence": "page",
+          "probe": "drm-playback.mjs",
+          "at": "2026-11-09",
+          "version": "0.16.2.1"
+        },
+        "priv-tracker-protection": {
+          "result": "pass",
+          "detail": "blocked connect.facebook.net, static.hotjar.com, bat.bing.com",
+          "evidence": "page",
+          "probe": "tracker-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "0.16.2.1"
+        },
+        "ai-page-chat": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "ai-side-panel-assistant": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "ai-voice-conversation": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "dev-chromium-extensions": {
+          "result": "present",
+          "detail": "Window > Extensions",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "dev-devtools": {
+          "result": "present",
+          "detail": "View > Developer > Developer Tools",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "cast": {
+          "result": "present",
+          "detail": "View > Cast…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "picture-in-picture": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "command-bar": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "find-in-page": {
+          "result": "present",
+          "detail": "Edit > Find",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "bookmarks": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "downloads": {
+          "result": "present",
+          "detail": "Window > Downloads",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "history-page": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "reading-list": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "dev-web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "priv-built-in-vpn": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "priv-password-manager": {
+          "result": "present",
+          "detail": "Edit > AutoFill > Passwords…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "priv-privacy-dashboard": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "priv-private-window": {
+          "result": "present",
+          "detail": "File > New Incognito window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "reader-mode": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "save-page-archive": {
+          "result": "present",
+          "detail": "File > Save Page As…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "screenshot-capture": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "translate-page": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "native-share-sheet": {
+          "result": "present",
+          "detail": "File > Share",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "disposable-sessions": {
+          "result": "present",
+          "detail": "File > New Incognito window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "profiles": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "space-switching": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "import-browser-data": {
+          "result": "present",
+          "detail": "Helium > Import Bookmarks and Settings…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "close-duplicate-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "duplicate-tab": {
+          "result": "present",
+          "detail": "Tabs > Duplicate Tab",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "merge-windows": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "mute-tab": {
+          "result": "present",
+          "detail": "Tabs > Mute Site",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "pinned-tabs": {
+          "result": "present",
+          "detail": "Tabs > Pin Tab",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "reopen-closed-tabs": {
+          "result": "present",
+          "detail": "History > Recently Closed",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "split-view": {
+          "result": "present",
+          "detail": "Tabs > Add tab to new split view",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "tab-groups": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "tab-search": {
+          "result": "present",
+          "detail": "Tabs > Search Tabs…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "tabs-ai-grouping-cleanup": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "tabs-duplicate-detection": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "vertical-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "fullscreen-modes": {
+          "result": "present",
+          "detail": "View > Enter Full Screen",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        },
+        "page-zoom": {
+          "result": "present",
+          "detail": "View > Actual Size",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.16.2.1"
+        }
+      },
+      "probedAt": "2026-11-09",
+      "probeStatus": "probed"
+    },
+    "crest": {
+      "installed": "0.8.50",
+      "latest": "0.8.195",
+      "checkedAt": "2026-11-09",
+      "seen": {
+        "sparkle:https://raw.githubusercontent.com/pauljoda/Crest/updates/appcast.xml": [
+          "https://crestbrowser.com/"
+        ],
+        "atom:https://github.com/pauljoda/Crest/releases.atom": [
+          "tag:github.com,2008:Repository/1335443418/nightly-0.8.114-2026-10-26-1355-r355.1",
+          "tag:github.com,2008:Repository/1335443418/development-0.8.114-2026-10-25-1349-r349.1",
+          "tag:github.com,2008:Repository/1335443418/development-0.8.113-2026-10-25-1347-r347.1",
+          "tag:github.com,2008:Repository/1335443418/development-0.8.112-2026-10-25-1346-r346.1",
+          "tag:github.com,2008:Repository/1335443418/development-0.8.110-2026-10-25-1344-r344.1",
+          "tag:github.com,2008:Repository/1335443418/development-0.8.108-2026-10-25-1342-r342.1",
+          "tag:github.com,2008:Repository/1335443418/development-0.8.106-2026-10-25-1340-r340.1",
+          "tag:github.com,2008:Repository/1335443418/development-0.8.105-2026-10-25-1339-r339.1",
+          "tag:github.com,2008:Repository/1335443418/development-0.8.104-2026-10-25-1338-r338.1",
+          "tag:github.com,2008:Repository/1335443418/development-0.8.102-2026-10-25-1336-r336.1"
+        ]
+      },
+      "probes": {
+        "priv-ad-blocking": {
+          "result": "fail",
+          "detail": "reached ads.pubmatic.com, static.criteo.net, acdn.adnxs.com",
+          "evidence": "page",
+          "probe": "ad-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "0.8.50"
+        },
+        "drm-playback": {
+          "result": "fail",
+          "detail": "com.widevine.alpha: NotSupportedError: Unsupported keySystem or supportedConfigurations.",
+          "evidence": "page",
+          "probe": "drm-playback.mjs",
+          "at": "2026-11-09",
+          "version": "0.8.50"
+        },
+        "priv-tracker-protection": {
+          "result": "fail",
+          "detail": "reached connect.facebook.net, static.hotjar.com, bat.bing.com",
+          "evidence": "page",
+          "probe": "tracker-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "0.8.50"
+        },
+        "ai-page-chat": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "ai-side-panel-assistant": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "ai-voice-conversation": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "dev-chromium-extensions": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "dev-devtools": {
+          "result": "present",
+          "detail": "Develop > Show Web Inspector",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "cast": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "picture-in-picture": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "command-bar": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "find-in-page": {
+          "result": "present",
+          "detail": "Edit > Find",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "bookmarks": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "downloads": {
+          "result": "present",
+          "detail": "View > Show Downloads",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "history-page": {
+          "result": "present",
+          "detail": "View > Show History",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "reading-list": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "dev-web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "priv-built-in-vpn": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "priv-password-manager": {
+          "result": "present",
+          "detail": "Edit > AutoFill > Passwords…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "priv-privacy-dashboard": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "priv-private-window": {
+          "result": "present",
+          "detail": "File > New Private Window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "reader-mode": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "save-page-archive": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "screenshot-capture": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "translate-page": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "native-share-sheet": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "disposable-sessions": {
+          "result": "present",
+          "detail": "File > New Private Window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "profiles": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "space-switching": {
+          "result": "present",
+          "detail": "Spaces > Next Space",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "import-browser-data": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "close-duplicate-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "duplicate-tab": {
+          "result": "present",
+          "detail": "Tabs > Duplicate Tab",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "merge-windows": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "mute-tab": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "pinned-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "reopen-closed-tabs": {
+          "result": "present",
+          "detail": "Tabs > Reopen Closed Tab",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "split-view": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "tab-groups": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "tab-search": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "tabs-ai-grouping-cleanup": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "tabs-duplicate-detection": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "vertical-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "fullscreen-modes": {
+          "result": "present",
+          "detail": "View > Enter Full Screen",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        },
+        "page-zoom": {
+          "result": "present",
+          "detail": "Page > Actual Size",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.8.50"
+        }
+      },
+      "probedAt": "2026-11-09",
+      "probeStatus": "probed"
+    },
+    "ardia": {
+      "installed": "0.2.44",
+      "latest": "0.2.45",
+      "checkedAt": "2026-11-09",
+      "seen": {
+        "sparkle:https://ardia.dev/appcast.xml": [
+          "https://github.com/mantrakp04/ardia"
+        ],
+        "page:https://ardia.dev/release-notes": [
+          "b72ab6bf8db5e536",
+          "85a98031e1547337",
+          "6a0dd7a93f826c9b",
+          "4917371df0a95c72",
+          "48e81acc9813e8a6",
+          "47e1478219872b58",
+          "89e5c19fdfcf0f93",
+          "cb989ac878c28cda",
+          "908fc43ff1101318",
+          "1bb97fb422629e2b",
+          "72bc227c187e6cb8",
+          "39cd4bfafeb6031e",
+          "76199fa184e4fde0",
+          "8fc95032a27eb04e",
+          "5f4d5f3d0070b5a5",
+          "a51a5624d47c4be3",
+          "e0526a383acef27c",
+          "ec57a50b96ee6746",
+          "d8a703a458018be8",
+          "7e68fcc55e6efb50",
+          "63af63e1d83f471f",
+          "9320e91a1a5e192f",
+          "64f2c11e804fd8d6",
+          "30827579ebc258b4",
+          "3c0c97ddb436860d",
+          "7b4fb35e34e26626",
+          "d4c4015aeb9d0a79",
+          "6a1cb9bc2d4748af",
+          "d8f1ba86f78a9251",
+          "1d1ce5190e5a1a7c",
+          "130e11f69405e1b3",
+          "3f55ba735bc8c707",
+          "c14f06861229caeb",
+          "b61e4dc40948f3a2",
+          "d922977bb492eea6",
+          "aa5cd3c6055c6681",
+          "40386c6208f7792b",
+          "b0c3d2e01040880d",
+          "0ec8034c568e77de",
+          "762dd033b761511d",
+          "6dcc0672c9a8a391",
+          "b1d8f27358538a5f",
+          "8834c5e948b4e867",
+          "d6155e3bc493ea31",
+          "94abc9dd3014c0a0",
+          "5d1ab1d215042b04",
+          "997b6db54628cb46",
+          "0fe16257a3f4cf24",
+          "1bc9a68d1af11aa8",
+          "7a7b545d860d7d00",
+          "a0764592d739e83c",
+          "97e8486ff15595e2",
+          "d8409266c107575c",
+          "791cbb1c9c86a031",
+          "3eacabdaf5d108fb",
+          "7d639be6aa780826",
+          "a9b498481689f6a0",
+          "c3e34ffa37de1e87",
+          "12a5bbfe8a6ddfea",
+          "b85ee1f587142141",
+          "eb15a6f816146ce5",
+          "f59eb7e04985d487",
+          "1ab085424809a9fe",
+          "0406923d8d82002c",
+          "1937f847933337d9",
+          "1066894071fcd37f",
+          "31a80358952d66c3",
+          "ae131882b00a74ae",
+          "c3bcb388df3cb5ee",
+          "4ae9bb8d3547a222",
+          "80447b9fcb78a47b",
+          "b44c8300a5f1d52f",
+          "054382406c73b36d",
+          "85dca666fd208f8b",
+          "c7fa2d2997bccf5c",
+          "3e93d735c88d2750",
+          "ca35a12648fdae89",
+          "4fcd0940aa37b2e9",
+          "26650113e13b1a8d",
+          "8343c5f895e7f183",
+          "976df024069019d5",
+          "2db60f2062804d19",
+          "d7bbf7a9da370c28",
+          "f50f204f5643d54f",
+          "fda99c04a2b92448",
+          "7d70697ac41bd046",
+          "d4d26328add89624",
+          "f3aab456ff60d060",
+          "9a932a21f3e5387b",
+          "391b5b565e171607",
+          "c462c58b9e4f3542",
+          "4957037060d6125b",
+          "ac44d615267838bc",
+          "08e76c5738b17978",
+          "ca61e77a823cff5f",
+          "6e2c89df815b9b03",
+          "a4ee0c7b971a6528",
+          "9d64232b379e7ed5",
+          "68d46700a5cfd0b3",
+          "fc76c84954f9743a",
+          "e4253df78d544f3f",
+          "b794cc616a13c0af",
+          "55af716550b725c3",
+          "d7c78ea9877d60d9",
+          "c680833a57a2a55f",
+          "e99de978ed866fbb",
+          "801f8f6f4df9f63e",
+          "cd98d00359f1d0c8",
+          "e89a0ae104dde999",
+          "bd7b531b105e617b",
+          "bb298b4a7b93097b",
+          "a634182e5d29e322",
+          "bf939229fc445259",
+          "e96a47da8ffe6c1a",
+          "8a6699f266138200",
+          "2ad25ecae97cfd66",
+          "a6136e31163d6593",
+          "dde366c667e09c49",
+          "56a0caea478366f1",
+          "0c31b6dac2e5bc18",
+          "d6aa4d95fbd5ecf3",
+          "6f19f5b6f0e5a60c",
+          "e96b628ba36e03c0",
+          "b19dadc318bbba10",
+          "7fdcd889dc164c3f",
+          "89450532c5cb8e50",
+          "652fc2a08225b16d",
+          "9c34a4d4f496255e",
+          "9015796d6507c4c1",
+          "a016f6cd9ad82dd5",
+          "24d23f73772d9a17",
+          "eae780055983468b",
+          "5a25a062e3c86755",
+          "cfdfb30df762eb6e",
+          "1efe602940e5b1ac",
+          "5cbc43825a81380c",
+          "df33a17f48ca8e0c",
+          "311e00da45a01a82",
+          "68084e9758832258",
+          "8163199b58f86f9e",
+          "0be7fcc9ece0cfe6",
+          "90aad34a097dcad6",
+          "721004827f890c4e",
+          "7d052c0b0a146f02",
+          "4f01f9e7cce1600d",
+          "55d997070117a8c6",
+          "706a9c48ec4c4d79",
+          "87f470a5d226106c",
+          "494da2af1ec2f804",
+          "3d70b159c9decc16",
+          "b77bee08fd8764ce",
+          "125e1e0b4e72f220",
+          "fcdf7c5b4bc0db1d",
+          "1727c60f40c5e6fc",
+          "0514431ab1af17fe",
+          "546f2ae1ec84bd04",
+          "3db29395c808ad20",
+          "37dec585b30c8132",
+          "6a0ef3c4fa10b466",
+          "5ab128c031e41d9f",
+          "7137efaf8efd5a1c",
+          "36c2cdb0edc4076d",
+          "ba7920ac4dde81c5",
+          "c1a5acbedfb57891",
+          "4b054b64b795e7f6",
+          "1fb359ee8e0047a6",
+          "fa142aaf80393e1b",
+          "e52f87dea3971383",
+          "836185afeb800ce4",
+          "7e04be0daba126e5",
+          "ab035a969ce5031c",
+          "75222de524f56052",
+          "b31ad8c7f4de3397",
+          "4d763fd2985c0df5",
+          "e1cffb1df9931578",
+          "160eab6c2bbcdded",
+          "3928b0c5c717cbf1",
+          "134f172a61c540d7",
+          "a28b80de8ce43dde",
+          "915d1b41d78bfa5f",
+          "779ac0975d9a9380",
+          "12a5ac881483e8ea",
+          "5a8fef11515c6ba6",
+          "708dcf036453b67b",
+          "1a966c3e1694357f",
+          "d18d90c237f49a29",
+          "4d1140dcc0d3727d",
+          "20330cc6ab60d11b",
+          "c69c1714985bbd22",
+          "afca500facfba619",
+          "4816ac831e7ffa6a",
+          "c4e7c8668add2890",
+          "69b4d0f26d0e3755",
+          "6f8c5ab843604d04",
+          "ba6bec8a20b2375d",
+          "c29b42ac26f47a5f",
+          "429ac3ef7affd39b",
+          "e9a4f1d3288bda02",
+          "fcbd8091fb738b8d",
+          "d06a241d13e182f2",
+          "92539ed70360e1c1",
+          "eeca6a1fc73ce077",
+          "0555ad9faee848ff",
+          "a52f373d3f643494",
+          "c206233f6336f96f",
+          "13a681a7324f8454",
+          "22bce309316ff6b8",
+          "356ad677ffac90c6",
+          "c71a49cba8d7be03",
+          "9b9f926f187f5484",
+          "57abc941b286bc2d",
+          "6d9890b3baaee569",
+          "0b2510d1286b95c6",
+          "e07783a92272af39",
+          "5ad1d6bfba505c07",
+          "e92214cc2c4138c8",
+          "7207c5e2d3863259",
+          "80618173a08a16bd",
+          "072d427ed35ef8f0",
+          "a9a7186f435b7a5c",
+          "587c4857965371ba",
+          "44c7cb8efde0d815",
+          "2d252c5101ab1866",
+          "9a48f9975ae1d0df",
+          "f50a396c746a28f1",
+          "05bdd90ceb586c4c",
+          "c6d5ec416122869d",
+          "78fefd06f92f1283",
+          "5b78e288f71ceb1e",
+          "3aa6d99063527077",
+          "1d60fdeccab4c4a5",
+          "e57a26bcea8e7f8f",
+          "45b744bee93ca973",
+          "f41ee13c3eb8ff58",
+          "f7ada4278c3fdc35",
+          "7a787615724a69ef",
+          "4c9041895e896228",
+          "eebb872597d359f3",
+          "5b3445ba825485ef",
+          "fb8db228dd3489ef",
+          "0872d9e2f7875232",
+          "5c97fbae5a1c8c2f",
+          "905d70c5a93f8c4e",
+          "2567043986a6d92a",
+          "d6acc2d116d1221b",
+          "45894d20d654e2ef",
+          "df698e3e7888e2a5",
+          "651572e8a0de66d7",
+          "a7674136db7e34a4",
+          "3a2a92dd1e22e12a",
+          "23c5fb9f653bf0dd",
+          "d0a84e80103f20bd",
+          "82a96d5d3fff3aa4",
+          "76c5607a19379e39",
+          "8c447776bb1bd251",
+          "326aea169fb55a67",
+          "a35c6f13886d6280",
+          "7d21460bf325ac6c",
+          "0321da0ef2d62639",
+          "bba5f1c68b2c1345",
+          "2bdc8281ece916fc",
+          "a795e258d8d4af3f",
+          "815464378ae0dcb1",
+          "016c51b000c52906",
+          "29c6e67169fba54f",
+          "196f059d11715339",
+          "c7ac134073f645ef",
+          "0dd6d2da82c786db",
+          "1d5d859f3dc4e8ed",
+          "a57a2b684d8bb56a",
+          "5e4347a1025fc73e",
+          "34e7c7dccc196002",
+          "e4d07ff715f770cb",
+          "fe743aad504096ca",
+          "32811f42136cd05e",
+          "e38563359ff97bb0",
+          "40f2f177b74869bd",
+          "870fdf7ded54b375",
+          "35f46808d7cbf334",
+          "def517187a95bea6",
+          "82394fdd890bf268",
+          "2b92abadf0177c9e",
+          "23314a225b8ed6c9",
+          "35bc2a26cf4663e3",
+          "f7ac7d24bd05c5e9",
+          "0a80a2d403228aaa",
+          "7fdc7dac90f135aa",
+          "1dcdf0901f96fff0",
+          "fc68d91743836e3a",
+          "50c20f85f4e02d0d",
+          "fdd33386fb6ed72c",
+          "a8767e49deb11ed6",
+          "94afa5ef862c55da",
+          "ce258e0fcc6ec47d",
+          "e54d034ac4231c3f",
+          "04a4f5f6a88d7af6",
+          "3d70f69e56d0fd2b",
+          "8be4019809e7f56e",
+          "870a685f6b0f664b",
+          "ae9b42da71748de4",
+          "6c794f2619cca855",
+          "83df23405395ea25",
+          "82c612c50fafaba1",
+          "95e6b5039b4cd7f9",
+          "8b4beb5f80142356",
+          "a2ebb2b10768016f",
+          "f2707595757ba594",
+          "4eddcc3209793259",
+          "ee06329a91a30edf",
+          "d68a06994213783f",
+          "463767a89b9a12a3",
+          "e7b142e658365737",
+          "1fa6f6fda164f0e1",
+          "cfa6fcd7b0690c1e",
+          "fb3bec45a4896f8b",
+          "1aa0a8506ae462ef",
+          "76a58c7ffef1f645",
+          "d53d767da8c41c11",
+          "bfe971defcd4996d",
+          "baeceffea6e14639",
+          "8cf7be9d2b0aa331",
+          "cd1cf8920b44919d",
+          "0a1b0e88fc07ad22",
+          "1acd67a7c99bf91f",
+          "3816d224be78a304",
+          "fb0d3b8cd71b9cd8",
+          "9af0ba8ebb646cb9",
+          "912e23ecf7015605",
+          "669f92c2f5d1fe51",
+          "760f479caec2de8e",
+          "0f1e7c66ae306eff",
+          "82410483767ee708",
+          "8f6546a0107980c6",
+          "13ad9dca59ed8232",
+          "ec56f924c6923b17",
+          "d04fcde6b9d4d2a1",
+          "4896c4d8297c50eb",
+          "c340b50f9828ef00",
+          "da5c5071a5dde11e",
+          "442431d87652279c",
+          "d1d7c28f846c04f8",
+          "5f297f7f60f02d0e",
+          "fd05c6b3051f83f6",
+          "a02330c900605409",
+          "bf63b9dba5275d6f",
+          "599b62c5d47ad220",
+          "e38ad958f1cbcd9d",
+          "c25ee91bbb17aa84",
+          "3f9cc80b67029497",
+          "cc3cd47953d3c6c1",
+          "0950e5b4211ecf70",
+          "05dc65cfbd58a633",
+          "913240552fa850db",
+          "84c51af54ef8fdc1",
+          "9b49fbe368084885",
+          "1c247e1588c18205",
+          "f1901106781dea46",
+          "9d37f3f426f27657",
+          "38e7e829a1b6ece4",
+          "83f5d062282e1e4b",
+          "86ca36d8bb214784",
+          "93f3dbc5f125fb98",
+          "a63a37f9d908a342",
+          "c384e7998c57b394",
+          "7eb60c0cdb2191d7",
+          "c5756daabb293274",
+          "5c80b9b2302bccd4",
+          "2c2f00b6e02f314c",
+          "16f8c4f1e330fe63",
+          "8dc4facea0e55a81",
+          "3e55b1cbba0798c4",
+          "5d77e6cce70cf7d8",
+          "d8e578f8dc307728",
+          "5e1f85492e2909a3",
+          "9eb138565aa8f285",
+          "e58641d411409c9f",
+          "725c2eb0495a9155",
+          "5581d2a463a76dfe",
+          "8a333819b3e8f936",
+          "1408b7be9c0cdb0b",
+          "5725f214b8404421",
+          "77df360ead600012",
+          "6c909b0ba2e6f916",
+          "dc9a57df6315b1b4",
+          "b1e1d9d499301f4a",
+          "4dfc84af977da901",
+          "9e325aa5516c6b09",
+          "874dadd6bdd8695d",
+          "921cc95d9a018a6e",
+          "da1cb10675efdce2",
+          "b4a79ce62d745f80",
+          "6bec92730386c9b3",
+          "e2c6004aaad74297",
+          "5e454581df1064ec",
+          "d1d77643bd515562",
+          "cd85b274476a275d",
+          "26f7e689b92b7b6a",
+          "240713c12cb1b5f0",
+          "867f02a6e1a6e2fd",
+          "55eb2abb51eabfd9",
+          "10d17345a3195573",
+          "9db8965b74598a2c",
+          "9bdde5e4a2432b4c",
+          "423fbfd184bd086c",
+          "2aaf82aa8abc3768",
+          "950e6bda6b63518b",
+          "9080a49ad8e6b4db",
+          "3aed2ae03aa9d1aa",
+          "5e5e5016a7c0c691",
+          "314f85700fe507fd",
+          "536d0786e94f2ba0",
+          "462cff7f095804f3",
+          "58f79f0c63ac0f0d",
+          "9113bca2e7c39777",
+          "11f0f89da65db93b",
+          "50e2e020a417e7a7",
+          "ce4a68eb998fd699",
+          "0fae8de657249c77",
+          "76bdd71242522aea",
+          "3b0fcef717538ebf",
+          "495e0c24aeb9692b",
+          "c5c9fdd0a35580b4",
+          "890697bef9b5ee62",
+          "8d75aa5cd3b36bad",
+          "8e13519f3a48d961",
+          "8683a7baaf80f6f6",
+          "f384683bded3ec1b",
+          "750957fe05d36f95",
+          "7cd2ee1ca41712f3",
+          "561e8bde8c975fd3",
+          "1c8a136b0201014b",
+          "07e2c997998926be",
+          "a0fa449c5f4a2314",
+          "57607667c707a26b",
+          "d0e360e0baf2d9cd",
+          "e63542ab5c07927c",
+          "aa0fea77ea9cef42",
+          "907c9e5946808f79",
+          "6cf3de0efc382c08",
+          "170c681781234bf7",
+          "b20d48613ba0e21b",
+          "cdd103e50bf2f4f3",
+          "a469fe77833f1040",
+          "898538ce47d7f061",
+          "6e0769dc37477a13",
+          "3009b35bf073e477",
+          "b3ccc9bcbd77ca70",
+          "52d7cb04e18f5de1",
+          "048abfe91c068e65",
+          "adbd6ae420503c26",
+          "e9aa885f89591916",
+          "bb61ce13d44fd231",
+          "95416b2d38e0f747",
+          "83ab12dd208c94d1",
+          "8b44ed71a4362f9c",
+          "53c11c392663b432",
+          "454147a84b723741",
+          "a1446248c03ba70a",
+          "0db3dac593188a3b",
+          "ffe6cec2cfc27c5d",
+          "c00e6106b88989e8",
+          "6b68128446a3c1b4",
+          "ae287266bcaa028a",
+          "dae5c915f6e27cf5",
+          "895f137c4a3ba4c7",
+          "2b1b9b6694947821",
+          "c80cbe0a357a2d3a",
+          "8bec0686251d8896",
+          "418e780ad4546c1b",
+          "45c9cd03c475410b",
+          "d0e63a7c33fcddf1",
+          "38bb17b566119247",
+          "f5e37edf444a5db4",
+          "1642179e6115cc5a",
+          "df4f024e5cc1eeb3",
+          "9032f138d65025b9",
+          "02950021b9280cf1",
+          "66267c486f311f0c",
+          "f6fd2185052dfd37",
+          "57c7983c0768a3b2",
+          "e68ca66b8c8d9993",
+          "b235be233edfaa7c",
+          "7a2da3ee052ea3ea",
+          "ba17979d7bb54f90",
+          "b50edbdb706bfc27",
+          "71492806c3c71502",
+          "fef79ff6b55e1fe3",
+          "14ff96fa748bc3dc",
+          "ce1963fda1b432ca",
+          "ffc774406ec121d9",
+          "6690a0ad4f161859",
+          "bc904a646fcb87a6",
+          "7ac8f60f4e7db536",
+          "6333620fb941d657",
+          "e81f4bca30259bc2",
+          "8288c6366391b270",
+          "5b6ca271b035b4b1",
+          "a2a3194099fd1f92",
+          "2d2f4ee68bde9424",
+          "6359c6ec9603815e",
+          "5cdd8017a6e6c1a2",
+          "58aba9b955e16f5b",
+          "5b231f12466a5dc1",
+          "d90857ba4cc458a3",
+          "98817bfb5c0b8eee",
+          "8ee103f8ee68e03d",
+          "e78918cb7c4fbfc5",
+          "bdadf77095c7b785",
+          "1475693033940f5e",
+          "3ad79d73e72a709b",
+          "d52fe226910c32ed",
+          "06946d6e1454441a",
+          "28eaf57f639e53e7",
+          "9703bc3001db5151",
+          "dc4c21db34e6f247",
+          "ad44f5d30bc88724",
+          "2e7c939138fd5018",
+          "e5b244b24b242d65",
+          "41d73a71cb75bf64",
+          "0dff930fdb9ae31e",
+          "7fc4f2168e99203e",
+          "cba2c48e90ad09e4",
+          "4e4e8ed05132bffe",
+          "2a1a93008f185616",
+          "c61f2ee255abad49",
+          "a5a39f3302bf676a",
+          "7f4c49bb7874deea",
+          "b71b90c7783e8729",
+          "4bf22c24955c13e9",
+          "8488cd4401c4b1bc",
+          "969d122bf0e82d91",
+          "a8d2db13dabb4fb0",
+          "9ed5990ce012f5a2",
+          "6605f75088c19cb2",
+          "a8689c3f66436db3",
+          "b9e7abaaa62025e9",
+          "b3b1109ff8d0f1a9",
+          "f1e8f30b6e379d45",
+          "59a85e17dfb3a427",
+          "7967f3093bd14f49",
+          "331e69ac82875537",
+          "8649352b04eed4e3",
+          "80820e571ac2ca0a",
+          "8708c2826ec0a48f",
+          "e49680bee11b8291",
+          "135403e2ce3265cc",
+          "35296fbaabeb3442",
+          "694a10f5a2f18f8f",
+          "097773f35b800bac",
+          "392d2c9f1d7d4e2f",
+          "28cfa0d687013833",
+          "5031fb7b0a730e6d",
+          "7f5692a3c0e19948",
+          "5f444e12ba03e814",
+          "d46a92a073ffb637",
+          "3445bb2fe4ac0a04",
+          "4658325d9ee53885",
+          "4a6b5d652dd3ea61",
+          "e377d8d691db5b17",
+          "0a9898e5e6e078e8",
+          "1ce62eb5718ead44",
+          "384de80565e12871",
+          "4fd5b68440c05202",
+          "4a46526fbb200a28",
+          "b286d765ccea52e5",
+          "5dcf9fe253cfc219",
+          "5a2bf992d0dbe178",
+          "b46352e8a7246e8c",
+          "fe43af7c23fdc3e7",
+          "4da3ff1fae7e7dbc",
+          "ba9eeac262deb14f",
+          "07cfd6f7dd50986d",
+          "160fe48e29a3f1f0",
+          "37d36acc80e26db7",
+          "778314a24f6c9d09",
+          "97876ad150182358",
+          "82cdb1bf2d277b3b",
+          "0292b3dbafeddeac",
+          "488c9f6e92ff5ee7",
+          "e44f971d6866bb1c",
+          "2b1ba665b540e1a2",
+          "2019d53d12f00474",
+          "8420c7dc05580f85",
+          "dc709270919a65e9",
+          "fa0f0e66231beae1",
+          "e78b686b66a0a7e9",
+          "6e63da4eefb51744",
+          "065d420254daabbf",
+          "6ab77f9e865ea48f",
+          "edb5760e0c15e024",
+          "9b2876a259ffeece",
+          "87f3b0024539b5ba",
+          "593c7ceed6951e02",
+          "7c21fbe90454bfbd",
+          "b6ed5ad2c61cb324",
+          "5d7c814b24717d1d",
+          "fb59153b7409e0e0",
+          "0f073b175b6aa7ae",
+          "9f337a35f0ff2ad6",
+          "015140e4b4084c94"
+        ]
+      },
+      "probes": {
+        "ai-page-chat": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "ai-side-panel-assistant": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "ai-voice-conversation": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "dev-chromium-extensions": {
+          "result": "present",
+          "detail": "Extensions > Manage Extensions…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "dev-devtools": {
+          "result": "present",
+          "detail": "View > Developer > Developer Tools",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "cast": {
+          "result": "present",
+          "detail": "View > Cast…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "picture-in-picture": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "command-bar": {
+          "result": "present",
+          "detail": "File > Open Command Bar",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "find-in-page": {
+          "result": "present",
+          "detail": "Edit > Find",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "bookmarks": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "downloads": {
+          "result": "present",
+          "detail": "Window > Downloads",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "history-page": {
+          "result": "present",
+          "detail": "History > Show History…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "reading-list": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "dev-web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "priv-ad-blocking": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "priv-built-in-vpn": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "priv-password-manager": {
+          "result": "present",
+          "detail": "Edit > AutoFill > Passwords…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "priv-privacy-dashboard": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "priv-private-window": {
+          "result": "present",
+          "detail": "File > New Incognito Window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "reader-mode": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "save-page-archive": {
+          "result": "present",
+          "detail": "File > Save Page As…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "screenshot-capture": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "translate-page": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "native-share-sheet": {
+          "result": "present",
+          "detail": "File > Share",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "disposable-sessions": {
+          "result": "present",
+          "detail": "File > New Incognito Window",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "profiles": {
+          "result": "present",
+          "detail": "Window > Profiles",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "space-switching": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "import-browser-data": {
+          "result": "present",
+          "detail": "Ardia > Import from Another Browser…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "close-duplicate-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "duplicate-tab": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "merge-windows": {
+          "result": "present",
+          "detail": "Window > Merge All Windows",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "mute-tab": {
+          "result": "present",
+          "detail": "Tabs > Mute Site",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "pinned-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "reopen-closed-tabs": {
+          "result": "present",
+          "detail": "File > Reopen Closed Tab",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "split-view": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "tab-groups": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "tab-search": {
+          "result": "present",
+          "detail": "Tabs > Search Tabs…",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "tabs-ai-grouping-cleanup": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "tabs-duplicate-detection": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "vertical-tabs": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "web-apps": {
+          "result": "absent",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "fullscreen-modes": {
+          "result": "present",
+          "detail": "View > Enter Full Screen",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        },
+        "page-zoom": {
+          "result": "present",
+          "detail": "View > Zoom In",
+          "evidence": "menu",
+          "at": "2026-10-28",
+          "version": "0.2.39"
+        }
+      },
+      "probedAt": "2026-11-09",
+      "probeStatus": "probed"
+    },
+    "openwork": {
+      "installed": "0.18.63",
+      "latest": null,
+      "checkedAt": "2026-11-09",
+      "seen": {
+        "atom:https://github.com/different-ai/openwork/releases.atom": [
+          "tag:github.com,2008:Repository/1133911335/alpha-windows-latest",
+          "tag:github.com,2008:Repository/1133911335/v0.18.63",
+          "tag:github.com,2008:Repository/1133911335/v0.18.62",
+          "tag:github.com,2008:Repository/1133911335/v0.18.61",
+          "tag:github.com,2008:Repository/1133911335/v0.18.60",
+          "tag:github.com,2008:Repository/1133911335/v0.18.59",
+          "tag:github.com,2008:Repository/1133911335/v0.18.58",
+          "tag:github.com,2008:Repository/1133911335/v0.18.57",
+          "tag:github.com,2008:Repository/1133911335/v0.18.56",
+          "tag:github.com,2008:Repository/1133911335/v0.18.55"
+        ]
+      },
+      "probes": {},
+      "probedAt": "2026-11-09",
+      "probeStatus": "probed"
+    },
+    "opera-neon": {
+      "installed": "138.0",
+      "latest": null,
+      "checkedAt": "2026-11-09",
+      "seen": {
+        "page:https://www.operaneon.com/news": [
+          "ae530f788e80af8d",
+          "641e6225b3fa2afb",
+          "65f2ac957c0552cc",
+          "4e4e59fc06cff551",
+          "57424190fcad06ea",
+          "d467b5151e973846",
+          "1c6ac73d0e19532d",
+          "e2946696af43381f",
+          "0eed2802dbe2124e",
+          "509114243fbbf4d9",
+          "068d3bbe810f3d11",
+          "0014a4a7a2485a5a",
+          "cf95b21e5b51a968",
+          "72a3ca0a6a5c0bc9",
+          "a0933d27d6eb4cc6",
+          "65fae2616b035610",
+          "c4587b8c6d64d935",
+          "a16e6947556cbe2f",
+          "d847dd5519422994",
+          "c6ba4d5608f40df3",
+          "ea98711509a71ee4"
+        ],
+        "rss:https://blogs.opera.com/news/feed/": [
+          "https://blogs.opera.com/news/?p=5069"
+        ]
+      },
+      "probes": {
+        "priv-ad-blocking": {
+          "result": "pass",
+          "detail": "blocked ads.pubmatic.com, static.criteo.net, acdn.adnxs.com",
+          "evidence": "page",
+          "probe": "ad-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "138.0"
+        },
+        "drm-playback": {
+          "result": "pass",
+          "detail": "MediaKeys created for com.widevine.alpha",
+          "evidence": "page",
+          "probe": "drm-playback.mjs",
+          "at": "2026-11-09",
+          "version": "138.0"
+        },
+        "priv-tracker-protection": {
+          "result": "pass",
+          "detail": "blocked connect.facebook.net, static.hotjar.com; reached bat.bing.com",
+          "evidence": "page",
+          "probe": "tracker-blocking.mjs",
+          "at": "2026-11-09",
+          "version": "138.0"
+        }
+      },
+      "probedAt": "2026-11-09",
+      "probeStatus": "probed"
+    },
+    "fellou": {
+      "installed": null,
+      "latest": null,
+      "checkedAt": "2026-11-09",
+      "seen": {
+        "page:https://fellou.ai/": [
+          "c61fdee58c3efc7b",
+          "435e7ccbcde3e80a",
+          "01186aa8a1d99a67",
+          "08893960b91fd2fc",
+          "b06604853f0945e0",
+          "4873b6d7ede6b9e3",
+          "e801e3aaa7a05c1f",
+          "934f3c578afb4e24",
+          "77eb6f5eb21c481e",
+          "b0d361425d50e930",
+          "fec09243a02da2bb",
+          "c05ed832a905b750",
+          "901e5b79be591644",
+          "7f87d63210c09fc9",
+          "d13266a8ac99380c",
+          "43f175b6d6e4a5b0",
+          "72629e25776e72f4",
+          "871c80ffb8e4b0da",
+          "231774195a2b7de3",
+          "5d4fe023fc866215",
+          "3b4d3652bdd42e51",
+          "8f2aaac5deeb440f",
+          "8a0ce55af177f5ee",
+          "bba5be520e03ee93",
+          "c2963d464862345b",
+          "5b4f6661e0e2a3b6",
+          "221fd110b622f6aa",
+          "b53bd61c3bb62aee",
+          "4fef9cdda2eab05b",
+          "c346bf2efe385fd9",
+          "f98047d494ac9ab5",
+          "3e83c9a44e762c9d",
+          "78e4aa36e17bc787",
+          "0ebde2fa807036a2",
+          "6cc115fbfff597e9",
+          "d790b402d79ac1a7",
+          "6631820acc99fd54",
+          "b866b7d785127cc5",
+          "3b4aeeca27592772",
+          "bffd55c724affd29",
+          "979608eaee3767e2",
+          "0d076bb82a7098e9",
+          "464d050c05f3ce91",
+          "36a734f1b0ee585d",
+          "258c719bdeadd30c",
+          "4a7eba67e107a1cc",
+          "1dbc0654dc091c7f",
+          "679affb8c6516a02",
+          "b26ab3ed5460c07b",
+          "e4b4c1d4536e58c2",
+          "9967c24093a36e18",
+          "489d8b28c155b150",
+          "71c8a00b8d0b881f",
+          "e509a50d2faeea2a",
+          "b79c2eb10f4529cd",
+          "875374521e624288",
+          "94ed014e13b5a07b",
+          "dd6b9d3f7bd1ea91",
+          "fbab80e66d60fd48",
+          "aa24cea1ac560f26",
+          "33144025c79e2ba9",
+          "7a489278258c8ddc",
+          "fcb3ba8e2c311831",
+          "c0dcca64e81ea8e2",
+          "bed1942d332d947c",
+          "3f653f4405aa4d8c",
+          "8989bb64b575c2ae",
+          "d90ae6fae1e4e49f",
+          "7bd902ec48788f18",
+          "01b72925f0a31462",
+          "6f4045e46f07104f",
+          "c6370abbee2d32f2",
+          "13c37addb5b1b332",
+          "5a79a64f61d9f891",
+          "2e9726c020a88e69",
+          "9f0be952048946be",
+          "aef47312a5840bbc",
+          "5633421c8a46f89b",
+          "bae335849b74a059",
+          "822bb63287e0ff4d",
+          "de8a93c2e964f8c8",
+          "c625b69f1662391e",
+          "0b9aae1a83597803",
+          "0fe75922bae13614",
+          "4d5c543892b711d6",
+          "df2ce5882bb5a8f3",
+          "09c29f5b14eb832c",
+          "b67f60f93125e8a5",
+          "eb463f04709e682f",
+          "babe6ffa2ad7d31c",
+          "ac32b800010fa12c",
+          "24991f676bff512d",
+          "632e1167ee5402ca",
+          "9b1d40cacad5450f",
+          "a10547a86a9d4372",
+          "2ebb18394fc622a1",
+          "850bce00c61a03d8",
+          "d9cc33a1bd80647e",
+          "9c23bf6b534bb370",
+          "60433edc56cc69d3",
+          "cc2dbebb2a142d02",
+          "d7fe26c55cf5edbd",
+          "4420f7313bc7b062",
+          "c0e59399536370da"
+        ]
+      },
+      "probes": {},
+      "probedAt": "2026-11-09",
+      "probeStatus": "not installed at /Applications/Fellou.app"
+    },
+    "genspark": {
+      "installed": null,
+      "latest": null,
+      "checkedAt": "2026-11-09",
+      "seen": {
+        "page:https://www.genspark.ai/blog": [
+          "b3e2b1d6f5f8149e",
+          "c04e0ddacdffed20",
+          "f5fc258de5ee790c",
+          "c985e85336486673",
+          "8b59fd14158e204d",
+          "067eb79119631a35",
+          "e50ab9d8cf95349a",
+          "5b28d371c0ba87e0",
+          "7e1e02bd8d217569",
+          "17ba0714d610cfc5",
+          "20f76d29063555cd",
+          "b5ccf75456fdd350",
+          "8dc22390846b9acc",
+          "3b8d2198e07b2661",
+          "35fdf53c0be0c442",
+          "41a6d1c76d4f50f6",
+          "cd63d12abf1800a8",
+          "203b56f2cebe3e89",
+          "6b6814fe4ebd0f27",
+          "8f671f2fc5f5dc48",
+          "e271e36cdf008089",
+          "71b04f6dd7a519bf",
+          "ecd90c766cb4076b",
+          "3ade31c5e0ca0b03",
+          "ce683ae3cd16c69e",
+          "e803f72b3e27dd15",
+          "ecbf589f7c96b60f",
+          "1d7e9a68ffc49fc8",
+          "726e23d50f49c56b",
+          "85c69a3807c90583",
+          "bd2a6e9d70db3162",
+          "ff2f99b9e167c431",
+          "7e8181c1c8989846",
+          "18e003e1637d9f72",
+          "4a595b175a01a9b0",
+          "3186ccec4b91bf35",
+          "9b33058c0726d1cf",
+          "1c1e682e9a91fd97",
+          "08bfe94dbe22b7d5",
+          "9ae8bf75c5b4c4ad",
+          "a806d6ce3b230cb6",
+          "855fe88b4db1fc9d",
+          "c1664e5981bde897",
+          "ea59c1ef669c52d2",
+          "339b098ee551cf11",
+          "2b19b844d99fb25d",
+          "5f664f4c9b41212f",
+          "ed2269ea90667e73",
+          "38d72137651ac6ad",
+          "f853dcd3819f7f77",
+          "63ee47240ec372b8",
+          "e07f0a2bce3c6f23",
+          "144f449e27a62466",
+          "074da7219105e824",
+          "4fd4ca9a179c668f",
+          "f78f7c4743faa5af",
+          "ada0f46546d92ac7",
+          "99bba86dbb8f138f",
+          "92e52fbc9c23e6f3",
+          "859f7e0243432f72",
+          "40595c1ec490a0ea",
+          "dd7a814e82fbc223",
+          "03d749b2e9cb22a1",
+          "89ee4e52cb822397",
+          "650e07d5df66089c",
+          "f9c699789f8634f7",
+          "d77155b0edc4a224",
+          "ec89ad97a9b5afba",
+          "60121a564e876578",
+          "8327fd4bfea5cad2",
+          "4ef90c5c4d443f9f",
+          "bec5f9ec238ffb99",
+          "699edd23e07c3925",
+          "f45ea10d3336d841",
+          "d01846749c875b51",
+          "1c312a1cb725076a",
+          "8ea551242d83c426",
+          "64c64f7d23b1c2d2",
+          "57e8d64d5f6496aa",
+          "36533055ec5eaf73",
+          "e5fff47c4e6f7bed",
+          "f555cb251c17a73a",
+          "4105bb36132633ed",
+          "31c4d41fae7b1aa5",
+          "944d92450a7fc95b",
+          "42fa40f3280e4e1d",
+          "4d3c115d6f3785d3",
+          "f3f438e6638a9ead",
+          "53bb4ce35e056e68",
+          "3d9db9adcc2d131d",
+          "15e7f8862e0caa3b",
+          "c597993b7ebcf527",
+          "d6c1d7fcb854bb04",
+          "2ee5890f35cf6c54",
+          "d33932ffd51bf016",
+          "b944be974f8026a9"
+        ]
+      },
+      "probes": {},
+      "probedAt": "2026-11-09",
+      "probeStatus": "not installed at /Applications/Genspark.app"
+    },
+    "firefox": {
+      "installed": null,
+      "latest": null,
+      "checkedAt": "2026-11-09",
+      "seen": {
+        "page:https://www.firefox.com/en-US/firefox/notes/": [
+          "de5e3dd433d247cc",
+          "17469d3a70039328",
+          "4006003bb888ca3e",
+          "e9657831cc0244b4",
+          "2816f85fa7211793",
+          "3183d11b6901c5ec",
+          "dcb35c7ba61b3330",
+          "9970796270d155ec",
+          "e6f0c7891a7ca5e5",
+          "d152a2443beadbbd",
+          "c0f9cfeab5f5721f",
+          "f32ae6b621facfbf",
+          "44fdd54b790034f7",
+          "ea8ad07f3189e6c6",
+          "415b739b56236db3",
+          "44f552e884616d25",
+          "2ec9b092d55f9050",
+          "2ef57c893fccbc6c",
+          "75a2b76625c4f5ce",
+          "16ed4283c712dfcd",
+          "6fae4fa9d1eeb817",
+          "9fee1bbb16c7702f",
+          "764b53f34ec79571",
+          "de3ba7a065ba115a",
+          "ff0ae4d107e43d86",
+          "e6cd04e84a15ec6f",
+          "c49fa133156880e8",
+          "9dcd45492da3f5e7",
+          "f5594936524b7da3",
+          "cd4eb8c20f4e4781",
+          "42f13135c11613e9",
+          "c5c2a59d5a0a6f1d",
+          "179fe9095c767afb",
+          "8d726e5af950c98e",
+          "eacdef2f7c809698",
+          "af9dc639a44fddb7",
+          "2d4c9f1d6136a859",
+          "a7ebadb984157ebe",
+          "0a0030372bf79b1b",
+          "98ea34cdf19c3b0d",
+          "7dfc2b85b1c64277",
+          "870b9e6809c71fee",
+          "31a44b7f727c16e8",
+          "72349682372dae53",
+          "e27e7819766fc28b",
+          "ba9c74557066ad27",
+          "0e8438fa5c96f11f",
+          "aa4f43e928d2d6ab",
+          "e7596e0abb355599",
+          "2670d5bc0b5e7983",
+          "e2e67f8637a290d6",
+          "4fedc999f4a83a3c",
+          "2445709c069194c4",
+          "4a0f083dac8fd87d",
+          "d9c641c951ddf19b",
+          "5b3fddbfe588eeb6"
+        ]
+      },
+      "probes": {},
+      "probedAt": "2026-11-09",
+      "probeStatus": "not installed at /Applications/Firefox.app"
+    },
+    "browseros": {
+      "installed": null,
+      "latest": "0.52.0",
+      "checkedAt": "2026-11-09",
+      "seen": {
+        "atom:https://github.com/browseros-ai/BrowserOS/releases.atom": [
+          "tag:github.com,2008:Repository/985839104/claw-server/v0.0.87",
+          "tag:github.com,2008:Repository/985839104/ext-browserclaw/v0.2.52.0",
+          "tag:github.com,2008:Repository/985839104/ext-browserclaw/v0.2.51.0",
+          "tag:github.com,2008:Repository/985839104/claw-server/v0.0.84",
+          "tag:github.com,2008:Repository/985839104/ext-browserclaw/v0.2.48.0",
+          "tag:github.com,2008:Repository/985839104/browserclaw/v0.51.2.3",
+          "tag:github.com,2008:Repository/985839104/browserclaw/v0.51.2.4",
+          "tag:github.com,2008:Repository/985839104/claw-onboard/v0.0.19",
+          "tag:github.com,2008:Repository/985839104/claw-onboard/v0.0.18",
+          "tag:github.com,2008:Repository/985839104/ext-browserclaw/v0.2.41.0"
+        ],
+        "page:https://docs.browseros.com/browseros/changelog.md": [
+          "22d19d43eddb6765",
+          "aa9149064782007b",
+          "e3ef08d55cf7fffa",
+          "4df9546e850b342f",
+          "1ce588c827d08dd4",
+          "44e1ad7bfc9801d9",
+          "8b33e537e5ab9c1a",
+          "ded0643fbfcd6c7a",
+          "5d5230508a45c655",
+          "18e563ebea1bac37",
+          "4fa8b937a5f6c517",
+          "a69354c69e8ac92c",
+          "842d2b0502dc4d83",
+          "f8b0f78783dd8e04",
+          "156864078e0bbe48",
+          "568473cc211ee9dc",
+          "05d2b152fa506c1d",
+          "2cfd163edb919904",
+          "78df5847b55d5eda",
+          "ed6e281934ab1efd",
+          "c3bd2f98b0e443b4",
+          "8ace5056b0f3f096",
+          "e7bb231b743c946b",
+          "c1b9cc473f5ada03",
+          "212d5303694aaa8e",
+          "ade35b308973728c",
+          "189d22e47a6b1947",
+          "1e7ea31c368b27f4",
+          "d27122c67e929d70",
+          "48fc5a24286b5a5e",
+          "ef8e52e761ffafaf",
+          "393052868e1557d0",
+          "ac7b650eb67515ba",
+          "ef2da08dba962a4b",
+          "836f106ee3849727",
+          "304649b3322f8f22",
+          "08223528f8367647",
+          "f14d5afcff7d5caf",
+          "685a64edbac843a4",
+          "26de6ee28a3756e1",
+          "0f06d1d6a8ada4da",
+          "c06fd2ba7074ed68",
+          "e3baed7e273c3765",
+          "c0b206d77c2abc3e",
+          "304bdbb3b9659161",
+          "ccc2b6d4b3fe6544",
+          "dc0336d67f6b67d3",
+          "668b83a10e0826c5",
+          "7c37c115bb078efb",
+          "3bffcedb85d0c5d9",
+          "5e4d12ee160bac7f",
+          "dcd31d8bd22c1afa",
+          "e04870498955677d",
+          "32ef6487d11d12b2",
+          "98c86382ec7b670f",
+          "88e98154825e568c",
+          "4bc221daea21d82f",
+          "2d20c8764e41d0e1",
+          "b05c42690703eaf7",
+          "8233b6497dea4a08",
+          "d296976c835a0069",
+          "cba0274d6483f90a",
+          "c12ae22e36b32bd4",
+          "2525c90dff921f65",
+          "ad6b09035131f346",
+          "c1e831626430feae",
+          "c2f2368ebf43679e",
+          "a0f9940a420f557d",
+          "02685056bd3cdf60",
+          "e4eb17565292d4fc",
+          "b911a5705548100c",
+          "374eac97ba117740",
+          "84471650a417da0d",
+          "851f1c81042c1695",
+          "f1d954498c2b3d96",
+          "9006fc46565b5a77",
+          "2d433e31ee56f92d",
+          "716c7ce986c49ba8",
+          "9ca3eebb1ab9469c"
+        ]
+      },
+      "probes": {},
+      "probedAt": "2026-11-09",
+      "probeStatus": "not installed at /Applications/BrowserOS.app"
+    },
+    "claude-for-chrome": {
+      "installed": null,
+      "latest": null,
+      "checkedAt": "2026-11-09",
+      "seen": {
+        "page:https://support.claude.com/en/articles/12138966-release-notes": [
+          "7f5aa0a36c1ffa06",
+          "f604af18c5c2d32b",
+          "08ff12d9b64b4732",
+          "81448bea13c74f84",
+          "125c1da4a8ba0f0e",
+          "d0f008e9d2be4d5f",
+          "13dc57d540f2cd9f",
+          "010faaa6bf894e3e",
+          "0a8d96b8746712e0",
+          "99edf7e46a69fc73",
+          "bb0620a1d594cd9c",
+          "edb1cc10bf00eb35",
+          "4e0a1dffa144eebe",
+          "d6559aa1447d0177",
+          "abbc1f284ecdac24",
+          "5d9e034c9e713e1d",
+          "7438e1d747f3db30",
+          "fb1a99e51b0467b3",
+          "64272dc632f86c45",
+          "991da12c3ee8212a",
+          "6c6943faa1d70244",
+          "49d05f6146b36f9a",
+          "d69a33b3fa0d4617",
+          "91e7dfc176c204be",
+          "eabe0c03ed1a1760",
+          "63a80493f417bb77",
+          "548df72d548d607c",
+          "be7e355f591e4d06",
+          "9be3bbc3408d2cc6",
+          "e0a29607dda81c1e",
+          "94ac1821df3b631f",
+          "06686cf00fdd6a15",
+          "12c2281bd031d975",
+          "33199e38a0f9039e",
+          "2105cb18a280be5c",
+          "0af29dd6f2dc2adf",
+          "9032574ec432ce98",
+          "0623c6478682daed",
+          "f7c831d4d83c1a0c",
+          "14196f9b3b54b2fa",
+          "534a29414f4d0d7b",
+          "8778a6b431aa579d",
+          "52204c59a8b65e0f",
+          "7fef8e8ac884e352",
+          "48487848d7d502ec",
+          "8e18a72d1a90fcea",
+          "a6f08e306bd4e7df",
+          "40aeb4a775ff35b9",
+          "3b3d67647b6142b9",
+          "7f64f5ba86151266",
+          "d4129f767f615345",
+          "2d03f63ba5af7b21",
+          "8fd453d0960d71f6",
+          "b27d4c331d9443c5",
+          "dbe0b0dffcd8d0c2",
+          "9b34708158bf3e06",
+          "450dae13bd109e1d",
+          "197be2596aeaa40c",
+          "f0b99efd800b13f6",
+          "52a4b7537597ac28",
+          "dcc945b1e9401285",
+          "dd98ce16144319ec",
+          "59707401b70d95e3",
+          "57856f936b7cfc5b",
+          "6921e2d2daeaab8d",
+          "9dfdfe8089764b09",
+          "64992c1370311a97",
+          "a0962d0981bad058",
+          "26b9dbd91657008b",
+          "7ae33873ff01b6ad",
+          "a47b12a1254989de",
+          "be5759275f19cdd0",
+          "355a12dfea1c0529",
+          "d3075bb0c378584e",
+          "fc648d83b62bec79",
+          "8ba82fabe1381e08",
+          "6a669d4d0911f685",
+          "4247dfd1c7932ba3",
+          "e877db27a213089b",
+          "ebfceaa4144e79a4",
+          "919fce92e1c4d8c2",
+          "8eed496fa5730d8a",
+          "85662364a682e8a0",
+          "ceb85ff54046ce46",
+          "b1e7420982346e8e",
+          "f89318d211972f7f",
+          "2b92b6f334c026f3",
+          "586b4c0672a14bbc",
+          "1cdd504ed9201811",
+          "935ffc0ee95bbd8a",
+          "adc4b49ba4cd841b",
+          "d8b5606e8448e37c",
+          "11427200631aea30",
+          "82e6e34b22605f95",
+          "c26db6d1045f3a4f",
+          "039d4cbc95ad170e",
+          "25727f0f005542e1",
+          "1f345d424e44e925",
+          "209006e3290d8f58",
+          "a4fe673b8d7bde70",
+          "839251c9fc3b51f0",
+          "43c391fd3cfd99c3",
+          "9063a08dc95cd8e4",
+          "ac143adb94bee8a0",
+          "080fd0dfbc044405",
+          "9aafac49f3b5b823",
+          "7ce5aff4b9a0f63c",
+          "fb7e3cb453c11e0c",
+          "532ebb7cd67da723",
+          "63d1c47e0ffaff87",
+          "aba7b376cf460279",
+          "c7c7fddb3eecca19",
+          "02e037da8f3c3432",
+          "a1c58eeb669f54f8",
+          "ae0f06a0803b50ec",
+          "1294ad39f3f3db90",
+          "30dbb06f3c0d46cf",
+          "748d625f43e9aae5",
+          "c03aec05435ca873",
+          "bcea41f7665f82da",
+          "367a83afa3191a50",
+          "1bdeb2811b45d744",
+          "ec816e5a112c0fa0",
+          "745855c8c404c27c",
+          "fdf3e2513b7ed674",
+          "791096d07c28893a",
+          "eb5d8eb3c4de7749",
+          "dcac3d919a1eb7a0",
+          "4122fa771a3ed7c2",
+          "5f82221805a7f9ba",
+          "73e21c7ff8bdaf5d",
+          "6876f2f0a85b1648",
+          "e539cd327f617ec9",
+          "5574826cc546976c",
+          "fec759f295bc9840",
+          "893250cc5526bbe5",
+          "99769d8bf1deb88a",
+          "8bf94a457a6f30a2",
+          "15adf75ab033d1e7",
+          "a30aae4439f197d0",
+          "ff0b43010e893480",
+          "0a769cf52f7111c3",
+          "fde071272610a3af",
+          "7c7fbdace0a1dad5",
+          "b43837ec24e88661",
+          "87ab9d9c257cdd2f",
+          "8d66d788ac8b9730",
+          "5f354b8578fafb39",
+          "9a312ad5ab263caf",
+          "06d6282ab464edb8",
+          "bb659ba019762ade",
+          "7bea6b76817247e0",
+          "750ff16ecdebe08e",
+          "0567872e9a2dd23c",
+          "5944e0cc272c7ea8",
+          "d7cae1c92c050b4f",
+          "dfe987361f12778a",
+          "afd73a5925839cc8",
+          "76c3b82bdc87c312",
+          "b5b924d20dff4b15",
+          "6c45892640b46a73",
+          "3768166855d6e745",
+          "a075f7abffec7e3d",
+          "a95e991d3d0442fa",
+          "b19cae87e81e6f24",
+          "020df1e61536938e",
+          "dc61be6dbd84d0db",
+          "4e506fcfea2b23d3",
+          "90918cd63c78e491",
+          "e68a2be9cddb412e",
+          "453a48e8139de913",
+          "2a22dc66c806178d",
+          "573ddbd2df399f46",
+          "0ac67f36162b32d3",
+          "e56d339636527952",
+          "131aee31fbe50067",
+          "d5540fdfe17eb69c",
+          "214d893972fa8ad6",
+          "2c41548a9bd11233",
+          "20c07d70a61ff10a",
+          "ee8e3c60baea06c1",
+          "106791de511a9418",
+          "b3e67c79b55d9a68",
+          "18f623cec6ff59e1",
+          "a385c33fab867121",
+          "96660721b724126e",
+          "44c3c590e91b84a2",
+          "cb3a188f1126a469",
+          "41ff9df2415c8c03",
+          "dec008ecd2916273",
+          "1542096712ca7bdd",
+          "8067147ac7566f75",
+          "32524d8025596568",
+          "9a2f4ab27352fa63",
+          "7b1a8acf151375f9",
+          "1490d90b08aff85a",
+          "72a3967c91d19f24",
+          "6abbf63ddc2bee2d",
+          "d1686d8e1eda0ecb",
+          "aee547f63b4e76e0",
+          "30a5fa24c344c7b5"
+        ]
+      },
+      "probes": {},
+      "probedAt": "2026-11-09",
+      "probeStatus": "nothing to probe"
+    },
+    "dunton": {
+      "probes": {
+        "priv-ad-blocking": {
+          "result": "fail",
+          "detail": "reached ads.pubmatic.com, static.criteo.net, acdn.adnxs.com",
+          "evidence": "page",
+          "probe": "ad-blocking.mjs",
+          "at": "2026-11-09",
+          "version": null
+        },
+        "drm-playback": {
+          "result": "pass",
+          "detail": "MediaKeys created for com.widevine.alpha",
+          "evidence": "page",
+          "probe": "drm-playback.mjs",
+          "at": "2026-11-09",
+          "version": null
+        },
+        "priv-tracker-protection": {
+          "result": "fail",
+          "detail": "reached connect.facebook.net, static.hotjar.com, bat.bing.com",
+          "evidence": "page",
+          "probe": "tracker-blocking.mjs",
+          "at": "2026-11-09",
+          "version": null
+        }
+      },
+      "probedAt": "2026-11-09",
+      "probeStatus": "probed"
+    }
+  }
+}

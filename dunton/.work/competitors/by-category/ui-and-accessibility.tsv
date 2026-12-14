@@ -1,0 +1,95 @@
+competitor	name	status	summary
+arc	Boosts	ga	Customize site CSS/JS; Boosts 2.0 adds zap.
+ardia	Auto-hide sidebar / Focus Mode	ga	Cmd+S hides tabs; sidebar peeks on edge hover.
+ardia	Page zoom	ga	Cmd +/-/0 zoom.
+ardia	Gradient profile themes	ga	Up to three colours with grain and blur per profile.
+ardia	New Tab Page effects	ga	Metal-shader NTP with profile-colour theme.
+ardia	Liquid Glass pinned tiles	ga	Pinned tiles and onboarding with Liquid Glass.
+ardia	Light/Dark/Auto appearance	ga	System appearance control and app icons.
+ardia	Keyboard shortcut remapping	ga	Remap any action.
+ardia	Settings window	ga	Everyday settings up front, advanced behind toggle.
+ardia	Swipe navigation	ga	Two-finger back/forward swipe.
+aside	Math (TeX) rendering in chat	ga	Chat renders TeX math.
+aside	Troubleshooting for stuck tasks	ga	Help for waiting/stuck tasks, autofill, import issues.
+brave	Built-in translate	ga	Private page translation without Google.
+brave	Compact mode and ultra dark theme	ga	Compact UI density and an ultra dark theme.
+brave	Toolbar and theme side panels, rounded corners	ga	Customize toolbar and theme in settings; optional rounded content areas.
+brave	Configurable keyboard shortcuts and side panel shortcuts	ga	Rebind shortcuts incl. Force Paste, Block Elements, side panels.
+brave	Accessibility settings page	ga	Dedicated accessibility settings.
+browseros	Toolbar customization	ga	Hide Hub chat and toolbar labels.
+browseros	Conversational onboarding and first-run cockpit	ga	Chat-based first run with demo and no sign-in prompt.
+chrome	Gemini icon in Mac menu bar	ga	Show Gemini in menu bar or tray.
+chrome	Keyboard shortcut to open Gemini	ga	Open via shortcut.
+comet	Page translation and bookmarks	ga	Standard Chromium features.
+crest	Space banners / Crest Studio	ga	Design each Space's crest and sidebar background from templates, shapes, patterns, emblems and colours.
+crest	Rebindable shortcuts	ga	Mac shortcuts can be rebound.
+crest	Getting Started tab	ga	Interactive tab teaching tabs, pins, folders and Split View.
+crest	Look and Feel / Appearance	ga	Sidebar edge, borderless, tab shape/scale, pin layout, colours, sidebar translucency levels.
+crest	Setup flow	ga	Full-screen setup choosing heraldic or gradient look and importing.
+dia	Chat chimes (no headphone takeover)	ga	Chat and Morning Brief chimes no longer seize headphones.
+dia	Smoother sidebar/splitview transitions	ga	Less layout churn during transitions.
+dia	Tabs on top layout	ga	Option for tabs on top.
+dia	Keyboard shortcuts in external app dialogs	ga	Shortcut support for external app dialogs.
+edge	Copilot Mode retired, folded into Edge	ga	Separate Copilot Mode retired 2026-05-13; features live in Edge; priority access via Copilot in Edge Preview.
+edge	AI Theme Generator	ga	Creates a browser theme from a description.
+edge	Read aloud	ga	Listen to web pages, PDFs and documents.
+edge	Improved site permission UI	ga	Consistent permission prompts in omnibox, page info and settings.
+edge	Real-time video translation (retired)	deprecated	Retired in 155.
+edge	Sidebar apps	ga	Sidebar with tools such as Copilot, Drop, search.
+fellou	Fellou CE spatial interface (Z-axis, Fellou Home)	beta	Concept Edition with a spatial Z-axis layout and Fellou Home.
+firefox	New sidebar for everyone	ga	New sidebar enabled for all; old sidebar via pref until 2027.
+firefox	Compact mode and themes	ga	Built-in light/dark themes, compact density, visual refresh.
+firefox	Redesigned Settings	ga	Regrouped Settings.
+firefox	Custom New Tab wallpapers	ga	Wallpaper library.
+firefox	Zoom levels	ga	More fine-grained zoom.
+helium	Chrome nags suppressed	ga	Chrome promotional nags suppressed in all locales.
+helium	Four layout options	ga	Four layouts with customisable toolbars and colour themes.
+helium	Frameless (zen) mode	ga	Frameless mode for focused browsing; hover-reveal chrome.
+helium	Option to hide window buttons	ga	Hide native window buttons.
+helium	Immersive fullscreen on macOS	ga	macOS immersive fullscreen.
+helium	Sidebar/vertical tab polish	ga	Hover-expand in frameless mode, corner and bounce fixes.
+helium	Hide page actions flag	ga	Flag to hide all page actions.
+helium	Real zoom indicator and presets	ga	Zoom indicator (hideable) and more zoom presets.
+helium	Customisable shortcuts	ga	Customisable keyboard shortcuts; additional shortcut actions.
+helium	Force Paste	ga	Force-paste command and menu item.
+helium	Chrome/system themes with Helium colours	ga	Chrome and system themes work with Helium colours.
+helium	Simplified context menu	ga	Context menu simplified, Google items removed.
+helium	Native frame materials (experimental)	beta	Experimental macOS native frame materials.
+openwork	Keyboard shortcuts for sessions (Cmd/Ctrl+N, hints)	ga	Cmd/Ctrl+N starts a new session, and Cmd/Ctrl-held shows shortcut hints.
+openwork	Workbot command palette (Cmd+K)	beta	Cmd+K command palette inside Workbot.
+openwork	Pop-out computer view and floating browser	ga	Move the computer view and browser into their own windows to watch agent work.
+openwork	Mermaid diagram zoom/pan/fullscreen	beta	Zoom, pan and full-screen Mermaid diagrams (behind off-by-default flag).
+openwork	Window size and position restore	ga	Desktop window reopens with its previous size and position.
+openwork	Translated UI and READMEs	ga	App translations (Chinese, Japanese, etc.) are available.
+opera	Dynamic themes (Radiance, Orbit, Sonic) and sound	ga	Themes with sound.
+opera	Opera Themes	ga	Browser look, sound and feel.
+opera	Translate in Opera	ga	Page and text translation.
+safari	Simplified/Traditional Chinese text conversion	ga	Context menu converts selected text between scripts.
+safari	Liquid Glass design and compact tab bar	ga	Redesigned rounded tabs and sidebar in Safari 26 on macOS Tahoe.
+safari	Start page customisation	ga	Custom background, Reading List, Favorites, iCloud Tabs, Siri Suggestions on the start page.
+safari	Customise the Safari window	ga	Customise toolbar and window; keyboard shortcuts and gestures.
+vivaldi	Translate	ga	One-click page translation.
+vivaldi	Customizable UI and editable toolbars	ga	Move or remove most UI items.
+vivaldi	Themes and shareable themes	ga	Install/share themes; theme colors page with contrast visualization.
+vivaldi	Unified design and full-window theme flow	ga	Continuous surface; wallpapers with translucency/blur; new default themes.
+vivaldi	Six preset layouts	ga	Simple, Classic, Vertical Right/Left, Auto Hide, Bottom.
+vivaldi	UI auto-hide	ga	Hide menus and bars until needed.
+vivaldi	Narrow-window UI adaptation	ga	UI adapts better to narrow window widths.
+vivaldi	Page Zoom slider	ga	Status bar zoom slider.
+vivaldi	Follow Theme (auto light/dark)	announced	Automatic light/dark following; put behind flag for 8.3.
+zen	Folder and tab icon picker	ga	Pick emoji/icons for folders and tabs; improved picker.
+zen	Custom tab icons	ga	Set a custom icon on a tab.
+zen	Close-buttons on hover and tab separator	ga	Tab close buttons show on hover; separator between pinned and regular.
+zen	Sidebar resizable while hidden	ga	Resize the sidebar even when hidden.
+zen	Compact Mode	ga	Hide the sidebar and toolbars until hover for a wider page.
+zen	Compact mode toolbar toggle	ga	Toolbar button to toggle compact mode.
+zen	Compact sidebar stays open near edge	ga	Sidebar stays open near the window edge in compact mode.
+zen	Drag window from page top	ga	Move the window by dragging empty space at the top of a page.
+zen	Unified site panel	ga	Control center combining permissions, security, add-ons and quick actions.
+zen	Theme picker with monochrome/algorithms	ga	Colour themes with monochrome options and colour algorithms.
+zen	Squircle UI refresh	ga	Refreshed chrome with squircle design.
+zen	Context menu declutter	ga	Preference to declutter context menus.
+zen	Keyboard shortcuts	ga	Customisable keyboard shortcuts.
+zen	macOS native look (Tahoe)	ga	Tahoe look and feel, native popovers and status panel.
+zen	Fullscreen globe-F on macOS	ga	Globe-F full-screen shortcut.
+zen	Custom wallpapers/themes gradients	ga	Colour gradient and texture theming.

@@ -1,0 +1,9 @@
+/* Dunton shape — "instrument bezel": generous outer shell, tighter fused inner geometry, pills for live context. */
+:root{
+--r-shell:14px;   /* the HUD panel itself */
+--r-card:10px;    /* fused concept cards, status cards */
+--r-control:8px;  /* buttons, inputs, popovers */
+--r-inner:6px;    /* elements inside fused cards: favicons, swatches, kbd */
+--r-pill:999px;   /* chips, context capsules, count badges */
+--hairline:1px;
+}

@@ -1,0 +1,9 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>anim control</title>
+<style>
+  body { margin: 0; background: #fff; }
+  .ball { position: absolute; top: 40px; width: 80px; height: 80px; border-radius: 40px; background: #d33682;
+          animation: move 1.5s linear infinite alternate; }
+  @keyframes move { from { left: 0 } to { left: calc(100% - 80px) } }
+</style></head>
+<body><div class="ball"></div></body></html>

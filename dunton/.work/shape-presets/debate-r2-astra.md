@@ -1,0 +1,13 @@
+I stay with the third option: **four parts, with Instructions above Kept inside Knowledge.** Instructions has its own plain editor. “Add instructions” stays visible when empty.
+
+Fable strengthens the case for one panel. Opus strengthens the case for treating rules separately. The decisive passage already brings both together: Knowledge’s Remembered view includes “accepted Memories, Decisions, and durable Project guidance.” Sharing a surface does not make them the same record. See [12-project-knowledge.md:118](/Users/afurculita/Developer/dunton/docs/product/12-project-knowledge.md:118).
+
+I therefore reject Fable’s proposal to make every rule Memory and render `DUNTON.md` from it. Memory can contain constraints and preferences. That overlap does not establish ownership of all guidance. The Constitution already names canonical Project guidance, normally `DUNTON.md`. See [GLOSSARY.md:685](/Users/afurculita/Developer/dunton/docs/GLOSSARY.md:685) and [GLOSSARY.md:266](/Users/afurculita/Developer/dunton/docs/GLOSSARY.md:266).
+
+Fable’s strongest objection is imported text becoming active rules through a paste. The accepted contract already addresses this. External `DUNTON.md` changes need review. Dunton keeps using the last accepted Constitution meanwhile. A plain editor can preserve that boundary. See [15-open-project-vaults-and-external-editing.md:125](/Users/afurculita/Developer/dunton/docs/product/15-open-project-vaults-and-external-editing.md:125).
+
+Opus’s Project-name entry is useful. I would add an **Instructions** shortcut there. It opens the same editor. I would not make “About this work” the only route. His claim that people look there first remains untested. See [debate-r1-opus.md:44](/Users/afurculita/Developer/dunton/.work/shape-presets/debate-r1-opus.md:44).
+
+My proposed intake stays explicit. Model suggestions, imported files and kit rules arrive as proposed changes with sources. Keeping a page never adopts its sentences as rules. Profile preferences remain separately labelled and local. See [DUNTON.md:178](/Users/afurculita/Developer/dunton/docs/DUNTON.md:178) and [10-context-and-capability-layers.md:168](/Users/afurculita/Developer/dunton/docs/architecture/10-context-and-capability-layers.md:168).
+
+**Confidence: 80%.** The contracts support shared presentation with distinct guidance. Placement still needs testing. Ask people to set UK spelling among fourteen pages and six notes. Then ask whether a captured page can change that rule. I would support a fifth part if it clearly improves both finding and understanding.

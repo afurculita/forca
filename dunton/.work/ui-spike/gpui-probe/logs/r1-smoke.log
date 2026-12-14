@@ -1,0 +1,10 @@
+[probe-gpui] pid=21220 route=composition focus_fix=false url=file:///Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/GPUIProbe.app/Contents/Resources/probe.html
+[probe-cef] patched GPUIApplication: protocols(cr=0 control=0 cef=0) sendEvent added=1
+[probe-cef] root_cache_path=/tmp/gpui-probe-cef-4JfNqm helper=/Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/GPUIProbe.app/Contents/Frameworks/cefsimple Helper.app/Contents/MacOS/cefsimple Helper pump_max_ms=33
+[1112/095011.052801:ERROR:cef/libcef/browser/context.cc:161] The cache_path directory (/tmp/gpui-probe-cef-4JfNqm/default) is not a child of the root_cache_path directory (/private/tmp/gpui-probe-cef-4JfNqm)
+[1112/095011.053182:ERROR:cef/libcef/browser/context.cc:185] The cache_path is invalid. Defaulting to in-memory storage.
+[probe-cef] context initialized
+[probe-cef] CefInitialize ok
+[probe-gpui] creating CEF browser in "composition surface" parent=0x10c01792fc0 bounds=Bounds { origin: Point { x: 0px, y: 64px }, size: Size { 1100px × 716px } }
+[probe-cef] browser created id=1
+[probe-cef] browser view CefBrowserHostView 0x10c01796a40 in parent NSView 0x10c01792fc0 frame=1100x716

@@ -1,0 +1,78 @@
+/* Threads & Knowledge · D "Quiet rows, one About". No boxes inside the panel: spacing and weight only (nesting stays 1). */
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] {
+  --tk-pad: 16px;
+  font: 400 14px/1.45 var(--dn-font-ui); color: var(--foreground);
+}
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk { display: flex; flex-direction: column; min-height: 100%; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 10px 4px var(--tk-pad); }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-tabs { display: flex; gap: 4px; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-tabs button { height: 30px; padding: 0 10px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--muted-foreground); font: 500 14px/1 var(--dn-font-ui); }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-tabs button[aria-selected='true'] { background: var(--dn-selected-ground); color: var(--dn-selected-ink); font-weight: 600; } /* the kit's selected fill, as 17's tabs (fable-consistency: no underline) */
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-h { margin: 0; font: 600 15px/30px var(--dn-font-ui); }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-body { flex: 1; padding: 0 var(--tk-pad) 16px; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-search { margin: 6px 0 4px; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-q { box-sizing: border-box; width: 100%; height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); font: 400 14px/1 var(--dn-font-ui); }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-scope { margin: 2px 0; color: var(--muted-foreground); font-size: 13px; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-scope .dk-btn { color: var(--foreground); padding: 0 6px; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-keep { margin: 8px 0 4px; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-more { display: flex; align-items: center; gap: 4px; width: 100%; min-height: 36px; padding: 0; border: 0; background: none; color: var(--foreground); font: 500 14px/1.3 var(--dn-font-ui); text-align: left; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-more:hover { text-decoration: underline; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-list { margin: 2px 0 6px; padding: 0; list-style: none; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-li { position: relative; display: flex; align-items: flex-start; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-row { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px 6px; margin: 0 -6px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--foreground); font: inherit; text-align: left; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-row:hover, :is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-row:focus-visible { background: var(--secondary); }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-mark { flex: none; display: inline-grid; place-items: center; width: 16px; height: 20px; color: var(--muted-foreground); filter: grayscale(1); } /* grey: a mark says which app, it is not a status (fix round) */
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-check { flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-top: 2px; border: 1.5px solid var(--muted-foreground); border-radius: 4px; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-line { color: var(--muted-foreground); font-size: 13px; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-about { flex: none; align-self: center; height: 28px; padding: 0 8px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--dn-accent-text); font: 500 13px/1 var(--dn-font-ui); }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-li:not(:hover):not(:focus-within) .tk-about { visibility: hidden; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-g { margin: 12px 0 0; color: var(--muted-foreground); font: 500 13px/1.4 var(--dn-font-ui); }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-p { margin: 8px 0; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-muted { color: var(--muted-foreground); font-size: 13px; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-empty { padding-top: 12px; }
+/* About sheet */
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-back { margin: 4px 0 0 -10px; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-step { margin: 8px 0 0; color: var(--muted-foreground); font-size: 12px; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-ah { margin: 8px 0 2px; font: 600 18px/1.3 var(--dn-font-ui); overflow-wrap: anywhere; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-ah:focus { outline: none; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-kind { margin: 0 0 10px; color: var(--muted-foreground); }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-facts { margin: 10px 0; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-fact { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 5px 0; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-fact dt { color: var(--muted-foreground); font-size: 13px; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-fact dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-fact dd .dk-btn { margin-left: -10px; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-effect { margin: 12px 0 8px; font-size: 13px; color: var(--muted-foreground); }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-sheet .dk-btn-pair { justify-content: flex-start; margin-top: 8px; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-choice { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-choice .dk-btn { justify-content: flex-start; height: 40px; font-size: 14px; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-radios { margin: 8px 0; padding: 0; border: 0; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-radios label { display: block; padding: 6px 0; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-box { display: flex; align-items: flex-start; gap: 10px; min-height: 40px; padding: 6px 0; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-box input { margin-top: 3px; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-box.is-off { color: var(--muted-foreground); }
+@container dn-slot (max-width: 340px) {
+  :is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-fact { grid-template-columns: 1fr; gap: 0; }
+}
+/* Selection bar: sticky at the panel bottom, a rule above it (not a box). */
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-bar { position: sticky; bottom: 0; padding: 4px var(--tk-pad) 10px; background: inherit; background-color: var(--card); box-shadow: 0 -1px 0 var(--border); }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-bar .tk-effect { margin: 6px 0; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-bar-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-bar-row > span { margin-right: auto; font-weight: 500; }
+/* 06 page states: the same sheet, centred on the page */
+[data-view='06-threads'][data-variant='d'] .tk-page { height: 100%; overflow: auto; padding: 56px 24px; box-sizing: border-box; }
+[data-view='06-threads'][data-variant='d'] .tk-sheet-page { max-width: 560px; margin: 0 auto; }
+[data-view='06-threads'][data-variant='d'] .tk-sheet-page .tk-ah { font-size: 24px; }
+[data-view='06-threads'][data-variant='d'] .tk-pagefill { height: 100%; }
+[data-view='06-threads'][data-variant='d'] .tk-pagefill > * { height: 100%; }
+/* 06 command answer: under the address, over the page */
+[data-view='06-threads'][data-variant='d'] .tk-cmd { position: absolute; box-sizing: border-box; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--dn-r-card); background: var(--card); box-shadow: var(--shadow-md); }
+[data-view='06-threads'][data-variant='d'] .tk-cmd .tk-ah { margin-top: 0; font-size: 16px; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-gl { list-style: none; }
+/* the panel head: tabs, then ··· and ✕ together at the right (FD9) */
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-head > .tk-tabs { flex: 1; min-width: 0; }
+:is([data-view='06-threads'], [data-view='16-knowledge'], [data-view='18-domains'], [data-view='19-provider-binding'])[data-variant='d'] .tk-head { gap: 2px; }
+/* the reply box under a page answer: the field, then Send on the same line */
+[data-view='06-threads'][data-variant='d'] .tk-reply { display: flex; gap: 8px; align-items: center; margin: 12px 0 4px; }
+[data-view='06-threads'][data-variant='d'] .tk-reply .tk-search { flex: 1; min-width: 0; margin: 0; }

@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14 · Restore · B · Return ticket</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<style>
+  .win { display: grid; grid-template-columns: 264px 1fr; height: 100%; }
+  .side { display: flex; flex-direction: column; min-width: 0; background: var(--sidebar-background); border-right: 1px solid var(--sidebar-border); }
+  .side-top { display: flex; align-items: center; height: 44px; padding: 0 14px; flex: none; }
+  .space-pill { display: flex; align-items: center; gap: 8px; margin: 2px 10px 8px; padding: 6px 8px; min-height: var(--dn-control-h); border: 1px solid transparent; border-radius: var(--dn-r-control); background: transparent; text-align: left; width: calc(100% - 20px); }
+  .space-pill:hover { background: var(--sidebar-accent); }
+  .sp-name { font: 600 13px/1.2 var(--dn-font-ui); }
+  .sp-prof { font: 400 12px/1.2 var(--dn-font-ui); color: var(--muted-foreground); }
+  .side-scroll { flex: 1; min-height: 0; overflow: auto; padding: 0 10px 10px; }
+  .side-h { display: flex; align-items: baseline; justify-content: space-between; padding: 10px 6px 4px; font: 500 11px/1.2 var(--dn-font-ui); color: var(--dn-text-subtle); }
+  .vrow { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 32px; padding: 0 8px; border: 0; border-radius: var(--dn-r-inner); background: transparent; text-align: left; color: inherit; }
+  .vrow:hover { background: var(--sidebar-accent); }
+  .vrow[aria-current='true'] { background: var(--dn-accent-dim); box-shadow: inset 0 0 0 1px var(--dn-accent-hair); }
+  .vrow .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  .vrow .m { flex: none; font: 400 11px/1 var(--dn-font-mono); color: var(--dn-text-subtle); }
+  .side-foot { flex: none; padding: 8px 10px 12px; border-top: 1px solid var(--sidebar-border); font: 400 12px/1.4 var(--dn-font-ui); color: var(--muted-foreground); }
+  .pmark { display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 5px; background: var(--tint); color: #fff; font: 700 10px/1 var(--dn-font-ui); }
+  .pmark.lg { width: 24px; height: 24px; font-size: 12px; border-radius: 6px; }
+  .on { color: var(--muted-foreground); font-weight: 400; }
+  kbd { display: inline-block; padding: 1px 6px; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 4px; background: var(--background); font: 500 11px/1.5 var(--dn-font-mono); color: var(--dn-text-subtle); }
+
+  .stage { position: relative; min-width: 0; overflow: hidden; background-color: var(--background); background-image: repeating-linear-gradient(0deg, transparent 0 15px, var(--dn-contour-ink) 15px 16px), repeating-linear-gradient(90deg, transparent 0 83px, var(--dn-contour-ink) 83px 84px); }
+  .stage.page { background-image: none; }
+  .page-host { position: absolute; inset: 0; }
+  .home { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted-foreground); text-align: center; }
+  .home h1 { margin: 0 0 4px; font: 300 32px/1.1 var(--dn-font-display); color: var(--foreground); }
+
+  /* ---- Summoned palette on glass. Same list grammar as the switcher (B4). ---- */
+  .scrim { position: absolute; inset: 0; z-index: 4; display: grid; place-items: start center; padding: 36px 24px 24px; background: hsl(30 24% 16% / 0.18); }
+  .pal { display: flex; flex-direction: column; width: 100%; max-width: 780px; max-height: calc(100% - 20px); border-radius: var(--dn-r-shell); background: var(--dn-glass-panel); -webkit-backdrop-filter: blur(var(--dn-glass-blur)); backdrop-filter: blur(var(--dn-glass-blur)); border: 1px solid var(--dn-glass-edge); box-shadow: var(--shadow-lg); animation: pal-in var(--dn-duration-morph) var(--ease-needle) both; overflow: hidden; }
+  @keyframes pal-in { from { opacity: 0; transform: translateY(-8px) scale(.985); } to { opacity: 1; transform: none; } }
+  .pal-top { display: flex; align-items: baseline; gap: 12px; padding: 16px 18px 10px; }
+  .pal-top .ttl { font: 300 26px/1.1 var(--dn-font-display); white-space: nowrap; }
+  .pal-top .when { font: 400 12px/1.4 var(--dn-font-mono); color: var(--muted-foreground); }
+  .pal-top .sum { margin-left: auto; font: 400 12px/1.4 var(--dn-font-mono); color: var(--muted-foreground); white-space: nowrap; }
+  .pal-top .sum b { color: var(--foreground); font-weight: 500; }
+  .filter { display: flex; align-items: center; gap: 10px; margin: 0 18px; padding: 0 10px; min-height: 36px; border-radius: var(--dn-r-control); border: 1px solid var(--border); background: var(--card); }
+  .filter input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-size: 13px; }
+  .filter input::placeholder { color: var(--dn-text-subtle); }
+  .notice { margin: 10px 18px 0; padding: 8px 12px; border-radius: var(--dn-r-inner); background: var(--dn-zone-status-ground); color: var(--dn-zone-status-ink); font-size: 12.5px; }
+  .list { flex: 1; min-height: 0; overflow: auto; padding: 8px 10px 6px; }
+  .grp { margin: 4px 0 6px; }
+  .grp-h { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 33px; padding: 0 8px; border: 0; border-radius: var(--dn-r-control); background: transparent; text-align: left; color: inherit; }
+  .grp-h:hover { background: var(--muted); }
+  .grp-h .nm { flex: 1; min-width: 0; font: 600 13px/1.3 var(--dn-font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .grp-h .cnt { font: 400 12px/1 var(--dn-font-mono); color: var(--muted-foreground); }
+  .row { display: grid; grid-template-columns: 16px 16px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 31px; padding: 0 8px 0 30px; border: 0; border-radius: var(--dn-r-inner); background: transparent; text-align: left; color: inherit; }
+  .row:hover { background: var(--muted); }
+  .row:focus-visible { outline-offset: -2px; }
+  .row .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  .row .st { font: 400 11px/1.2 var(--dn-font-mono); color: var(--dn-text-subtle); white-space: nowrap; }
+  .row .st.signin { color: var(--warning); }
+  .row .st.lost { color: var(--dn-zone-receipt-ink); }
+  .row.off .t, .row.off .dn-fav { opacity: .42; }
+  .row[disabled] { opacity: .55; }
+  .chk { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--border-strong); font: 700 10px/1 var(--dn-font-ui); color: transparent; }
+  .chk.on { background: var(--dn-accent-dim); border-color: var(--dn-accent); color: var(--dn-accent-text); }
+  .chk.on::before { content: '✓'; }
+  .chk.part { border-color: var(--dn-accent); }
+  .chk.part::before { content: ''; width: 8px; height: 2px; background: var(--dn-accent-text); }
+  .chk.tick { background: var(--success); border-color: var(--success); color: var(--success-foreground); animation: pop var(--duration-default) var(--ease-pop) both; }
+  .chk.tick::before { content: '✓'; }
+  @keyframes pop { from { transform: scale(.6); } to { transform: none; } }
+  .lock { margin: 4px 8px 4px 30px; padding: 10px 12px; border-radius: var(--dn-r-inner); background: var(--card); border: 1px solid var(--border); font-size: 12.5px; line-height: 1.45; }
+  .lock .acts { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; }
+  .lnk { padding: 0; border: 0; background: none; color: var(--dn-accent-text); font: 500 12px/1.4 var(--dn-font-ui); text-decoration: underline; text-underline-offset: 2px; text-align: left; }
+  .honest { margin: 2px 18px 0; padding: 10px 0 0; border-top: 1px dashed var(--border-strong); display: grid; gap: 3px; font-size: 12px; line-height: 1.45; color: var(--muted-foreground); }
+  .honest .lost { color: var(--dn-zone-receipt-ink); }
+  .honest .signin { color: var(--warning); }
+  .pal-foot { display: flex; align-items: center; gap: 12px; padding: 12px 18px 14px; }
+  .verd { display: flex; flex: none; gap: 12px; font: 400 11px/1.4 var(--dn-font-mono); color: var(--dn-text-subtle); }
+  .verd span { white-space: nowrap; }
+  .pal-foot .sp { flex: 1; min-width: 0; }
+  .pal-foot .btn { flex: none; }
+  .verd .ok::before, .verd .bad::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 2px; background: var(--success); vertical-align: 1px; }
+  .verd .bad { color: var(--dn-zone-status-ink); }
+  .verd .bad::before { background: var(--dn-zone-status); }
+  .keys { margin-left: auto; font: 400 11px/1.4 var(--dn-font-ui); color: var(--dn-text-subtle); white-space: nowrap; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 14px; border-radius: var(--dn-r-control); border: 1px solid var(--border-strong); background: var(--card); color: inherit; font: 500 13px/1 var(--dn-font-ui); white-space: nowrap; }
+  .btn:hover { background: var(--muted); }
+  .btn:active { transform: translateY(1px); }
+  .btn.pri { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); font-weight: 600; font-size: 14px; min-height: 40px; padding: 0 18px; }
+  .btn.pri:hover { background: var(--primary); filter: brightness(1.08); }
+  .btn.pri kbd { background: hsl(0 0% 100% / .18); border-color: hsl(0 0% 100% / .35); color: inherit; }
+  .btn.quiet { border-color: transparent; color: var(--muted-foreground); }
+  .rail { position: relative; height: 16px; margin: 4px 18px 0; }
+  .rail .ahead { position: absolute; left: 0; right: 0; top: 7px; border-top: 2px dotted var(--border-strong); }
+  .rail .span { position: absolute; left: 0; top: 7px; height: 2px; background: var(--dn-accent); transition: width var(--duration-default) var(--ease-needle); }
+  .rail .mer { position: absolute; top: 0; width: 2px; height: 16px; background: var(--dn-accent); transition: left var(--duration-default) var(--ease-needle); }
+  .dest { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 18px; padding: 10px 12px; border-radius: var(--dn-r-control); background: var(--dn-zone-chrome-ground); color: var(--dn-zone-chrome-ink); font-size: 13px; }
+  .dest .into { font: 400 11px/1.2 var(--dn-font-mono); opacity: .8; }
+  .dest .dname { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--foreground); }
+  .seg { display: inline-flex; margin-left: auto; border: 1px solid var(--border-strong); border-radius: var(--dn-r-control); overflow: hidden; background: var(--card); }
+  .seg button { min-height: 28px; padding: 0 10px; border: 0; background: transparent; color: var(--foreground); font: 500 12px/1 var(--dn-font-ui); }
+  .seg button + button { border-left: 1px solid var(--border); }
+  .seg button[aria-pressed='true'] { background: var(--dn-accent-dim); color: var(--dn-accent-text); box-shadow: inset 0 0 0 1px var(--dn-accent-hair); }
+  .toast { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 5; display: grid; grid-template-columns: 1fr auto; gap: 2px 18px; align-items: center; min-width: 420px; max-width: calc(100% - 48px); padding: 10px 14px 10px 16px; border-radius: var(--dn-r-tape); background: var(--popover); color: var(--popover-foreground); border: 1px dashed var(--border-strong); box-shadow: var(--shadow-lg); animation: toast-in var(--dn-duration-peak) var(--ease-needle) both; }
+  @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  .toast .l1 { font: 500 13px/1.4 var(--dn-font-mono); }
+  .toast .l1 .stamp { color: var(--dn-accent-text); }
+  .toast .l2 { grid-column: 1; font: 400 12px/1.4 var(--dn-font-ui); color: var(--muted-foreground); }
+  .toast .l2 .signin { color: var(--warning); }
+  .toast .l2 .lost { color: var(--dn-zone-receipt-ink); }
+  .toast .btn { grid-row: 1 / span 2; grid-column: 2; min-height: 34px; }
+  .empty { padding: 10px 18px 6px; display: grid; gap: 6px; }
+  .empty .ill { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; border: 1.75px solid var(--border-strong); color: var(--dn-text-subtle); font: 300 30px/1 var(--dn-font-display); }
+  .empty p { margin: 0; font-size: 13px; color: var(--muted-foreground); max-width: 520px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; } }
+  @media (max-width: 1100px) { .win { grid-template-columns: 228px 1fr; } .scrim { padding: 20px 16px 16px; } .keys { display: none; } }
+</style>
+</head>
+<body>
+<div class="win">
+  <aside class="side" aria-label="Sidebar">
+    <div class="side-top"><span class="dn-traffic"><i></i><i></i><i></i></span></div>
+    <button class="space-pill" id="spacePill" type="button" aria-label="Current space"></button>
+    <div class="side-scroll" id="sideScroll"></div>
+    <div class="side-foot" id="sideFoot"></div>
+  </aside>
+  <main class="stage" id="stage" aria-label="Content"></main>
+</div>
+<div class="sr-only" aria-live="polite" id="live"></div>
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const P = Object.fromEntries(DN.profiles.map(p => [p.id, p]));
+  const S = Object.fromEntries(DN.spaces.map(s => [s.id, s]));
+  const PJ = Object.fromEntries(DN.projects.map(p => [p.id, p]));
+  const KIND = { figma: 'figma-flows', persona: 'persona-pricing', github: 'github-issue', idealista: 'idealista-listing', gmail: 'gmail-inbox' };
+  const NOTE = {
+    'linear.app/tessellate/issue/HAL-212': { kind: 'signin', st: 'sign-in needed', long: 'Linear signed you out while Dunton was closed. The page opens at its sign-in screen; Dunton never signs in for you.' },
+    'withpersona.com/pricing': { kind: 'lost', st: 'form text not kept', long: `${DN.lastSession.lost[0].title}: the page comes back, the text you typed does not. ${DN.lastSession.lost[0].why}.` },
+  };
+  const windows = DN.lastSession.windows.map((w, i) => { const space = S[w.space]; return { i, space, profile: P[space.profile], project: space.project ? PJ[space.project] : null, views: DN.views[w.space].map(v => ({ ...v, note: NOTE[v.url] ?? null })) }; });
+  const total = windows.reduce((n, w) => n + w.views.length, 0);
+  const workingSet = [...DN.views['studio-halden'].map(v => ({ ...v, under: 'studio' })), ...DN.views['halden-sso'].map(v => ({ ...v, under: 'halden' }))];
+  const mark = (p, lg) => `<span class="pmark${lg ? ' lg' : ''}" style="--tint:var(--${p.tint})" aria-hidden="true">${p.mark}</span>`;
+
+  const sel = new Set(); const key = (w, i) => `${w}:${i}`;
+  const selectAll = () => { sel.clear(); windows.forEach(w => w.views.forEach((_, i) => sel.add(key(w.i, i)))); };
+  let state = 'launch', locked = null, runtimeDown = false, notice = '', filter = '', timer = null, ticked = 0, undoTo = null, placement = 'this', captureSpace = false, liveIdx = 0;
+  const winOn = w => w.views.filter((_, i) => sel.has(key(w.i, i))).length;
+  const chosen = () => windows.filter(w => !(locked && w.profile.id === locked)).flatMap(w => w.views.map((v, i) => ({ w, v, i })).filter(x => sel.has(key(w.i, x.i))));
+  const matches = v => !filter || (v.title + ' ' + v.url + ' ' + DN.sites[v.site].name).toLowerCase().includes(filter.toLowerCase());
+
+  function sidebar(mode) {
+    const w0 = windows[0];
+    $('#spacePill').innerHTML = `${mark(w0.profile, true)}<span><span class="sp-name">${esc(w0.space.name)}</span><br><span class="sp-prof">${esc(w0.profile.name)} Profile · ${esc(w0.profile.account)}</span></span>`;
+    if (mode === 'done') {
+      $('#sideScroll').innerHTML = `<div class="side-h">Views <span class="dn-num">${w0.views.length}</span></div>` + w0.views.map((v, i) => `<button class="vrow" type="button" data-view="${i}" aria-current="${i === liveIdx}">${Proto.fav(v.site)}<span class="t">${esc(v.title)}</span>${v.pinned ? '<span class="m">pinned</span>' : ''}</button>`).join('') + `<div class="side-h">Other windows <span class="dn-num">${undoTo ? undoTo.wins - 1 : 0}</span></div>` + windows.slice(1).map(w => `<button class="vrow" type="button">${mark(w.profile)}<span class="t">${esc(w.space.name)} <span class="on">· ${esc(w.profile.name)}</span></span><span class="m">${w.views.length}</span></button>`).join('');
+      $('#sideFoot').innerHTML = `${esc(DN.person.name)} · ${esc(DN.now)}`;
+      return;
+    }
+    if (mode === 'project') {
+      const pin = w0.views[0];
+      $('#sideScroll').innerHTML = `<div class="side-h">Views <span class="dn-num">1</span></div><button class="vrow" type="button" aria-current="true">${Proto.fav(pin.site)}<span class="t">${esc(pin.title)}</span><span class="m">pinned</span></button><div class="side-h">Project <span class="dn-num">${esc(w0.project.name)}</span></div><button class="vrow" type="button" style="background:var(--dn-accent-dim);box-shadow:inset 0 0 0 1px var(--dn-accent-hair)"><span class="pmark" style="--tint:var(--dn-accent)">◫</span><span class="t">Working Set</span><span class="m">${state === 'empty' ? 'none' : workingSet.length}</span></button>`;
+      $('#sideFoot').innerHTML = `${esc(DN.person.name)} · ${esc(DN.now)}`;
+      return;
+    }
+    $('#sideScroll').innerHTML = `<div class="side-h">Views <span class="dn-num">0</span></div><div class="side-h" style="padding-top:14px">Last session <span class="dn-num">${esc(DN.lastSession.quit)}</span></div>` + windows.map(w => `<button class="vrow" type="button" data-sidewin="${w.i}">${mark(w.profile)}<span class="t">${esc(w.space.name)} <span class="on">· ${esc(w.profile.name)}</span></span><span class="m">${w.views.length}</span></button>`).join('');
+    $('#sideFoot').innerHTML = `Nothing open. <kbd>⇧⌘T</kbd> shows the last session again.`;
+  }
+
+  function groupHTML(w, mode) {
+    const isLocked = locked && w.profile.id === locked; const on = winOn(w), n = w.views.length;
+    const hchk = isLocked ? 'chk' : on === n ? 'chk on' : on ? 'chk part' : 'chk';
+    let k = 0;
+    const rows = w.views.map((v, i) => {
+      if (!matches(v)) return '';
+      const isOn = sel.has(key(w.i, i)); let chk = isOn ? 'chk on' : 'chk';
+      if (mode === 'restoring' && isOn && !isLocked) { k++; if (k <= (w._tick || 0)) chk = 'chk tick'; }
+      const st = v.note ? `<span class="st ${v.note.kind}" title="${esc(v.note.long)}">${v.note.st}</span>` : runtimeDown && v.kind === 'thread' ? `<span class="st">page only · Thread record waits</span>` : `<span class="st">${v.kind === 'thread' ? 'Thread tab' : 'ready'}</span>`;
+      return `<button class="row${isOn ? '' : ' off'}" type="button" role="checkbox" aria-checked="${isOn}" data-w="${w.i}" data-i="${i}" ${isLocked ? 'disabled' : ''}><span class="${chk}"></span>${Proto.fav(v.site)}<span class="t">${esc(v.title)}</span>${st}</button>`;
+    }).join('');
+    if (!rows && filter) return '';
+    const lock = isLocked ? `<div class="lock"><b>${esc(w.profile.name)} Profile is locked.</b> These ${n} Views wait. They do not open on another Profile.<div class="acts"><button class="lnk" type="button" data-act="unlock">Unlock ${esc(w.profile.name)}…</button><button class="lnk" type="button" data-act="elsewhere">Open these ${n} in Studio instead (signed out)</button></div></div>` : '';
+    return `<div class="grp"><button class="grp-h" type="button" data-win="${w.i}" ${isLocked ? 'disabled' : ''} aria-pressed="${on === n}"><span class="${hchk}"></span>${mark(w.profile)}<span class="nm">${esc(w.space.name)} <span class="on">· ${esc(w.profile.name)} Profile</span></span><span class="cnt">${mode === 'restoring' ? Math.min(w._tick || 0, on) + '/' + on : on === n ? n + ' Views' : on + ' of ' + n}</span><kbd>${w.i + 1}</kbd></button>${rows}${lock}</div>`;
+  }
+  function palLaunch(mode) {
+    const c = chosen(), n = c.length, wins = new Set(c.map(x => x.w.i)).size;
+    const done = windows.reduce((s, w) => s + Math.min(w._tick || 0, winOn(w)), 0);
+    const cta = n === total ? 'Bring it all back' : n ? `Bring back ${n}` : 'Nothing picked';
+    const lost = NOTE['withpersona.com/pricing'], sign = NOTE['linear.app/tessellate/issue/HAL-212'];
+    return `<div class="pal" role="dialog" aria-label="Last session">
+      <div class="pal-top"><span class="ttl">last session</span><span class="when">${esc(DN.lastSession.quit)}</span><span class="sum"><b>${n}</b> of ${total} Views · <b>${wins}</b> windows · 2 Profiles</span></div>
+      ${mode === 'restoring' ? `<div class="rail"><div class="ahead"></div><div class="span" style="width:${(done / n) * 100}%"></div><div class="mer" style="left:calc(${(done / n) * 100}% - 1px)"></div></div>` : `<label class="filter"><span aria-hidden="true" style="color:var(--dn-text-subtle);font-size:15px">⌕</span><input id="filter" type="text" placeholder="Type to filter the ${total} Views" value="${esc(filter)}" autocomplete="off"></label>`}
+      ${notice ? `<div class="notice">${esc(notice)}</div>` : ''}
+      <div class="list" id="list">${windows.map(w => groupHTML(w, mode)).join('') || '<p style="padding:12px 30px;color:var(--muted-foreground)">No View matches.</p>'}</div>
+      ${mode === 'restoring' ? '' : `<div class="honest"><div><span class="lost">Not kept: </span>${esc(lost.long)}</div><div><span class="signin">Sign-in: </span>${esc(sign.long)}</div><div>Everything else returns to its own space on its own Profile. No credential or Thread message is replayed.</div><div class="keys" style="margin:0"><kbd>↑↓</kbd> move · <kbd>space</kbd> toggle · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> whole window · <kbd>⌘↩</kbd> only this window · <kbd>esc</kbd> later (kept 30 days)</div></div>`}
+      <div class="pal-foot"><span class="verd"><span class="ok">browser core ready</span><span class="${runtimeDown ? 'bad' : 'ok'}">${runtimeDown ? 'Runtime unreachable' : 'Runtime ok'}</span></span>
+        ${mode === 'restoring' ? `<span class="sp dn-num" style="text-align:right;color:var(--muted-foreground)">${done} of ${n} back</span><button class="btn" type="button" data-act="stop">Stop · keep what opened <kbd>esc</kbd></button>` : `<span class="sp"></span><button class="btn quiet" type="button" data-act="later">Later</button><button class="btn pri" type="button" data-act="all" ${n ? '' : 'disabled'}>${cta} <kbd>↩</kbd></button>`}</div></div>`;
+  }
+  function palProject() {
+    const dest = S['studio-halden'], dp = P.studio, pj = PJ.halden;
+    const here = workingSet.filter(v => v.under === 'studio'), cross = workingSet.filter(v => v.under !== 'studio');
+    const row = v => `<div class="row" style="cursor:default"><span class="chk on"></span>${Proto.fav(v.site)}<span class="t">${esc(v.title)}</span><span class="st">${v.kind === 'thread' ? 'new Thread tab · no messages replayed' : 'new View'}</span></div>`;
+    const cta = captureSpace ? `Restore ${here.length} here · ${cross.length} in Halden SSO` : `Restore ${workingSet.length} into ${esc(dest.name)}`;
+    return `<div class="pal" role="dialog" aria-label="Working Set">
+      <div class="pal-top"><span class="ttl">working set</span><span class="when">${esc(pj.name)} · last capture 24 Oct</span><span class="sum"><b>${workingSet.length}</b> Resources · writes nothing</span></div>
+      <div class="dest"><span class="into">into</span><span class="dname">${mark(dp, true)}${esc(dest.name)} <span class="on">· ${esc(dp.name)} Profile · ${esc(dp.account)}</span></span><div class="seg" role="group" aria-label="Placement">${[['this', 'This window'], ['new', 'New window'], ['split', 'Split']].map(([k, l]) => `<button type="button" data-place="${k}" aria-pressed="${placement === k}">${l}</button>`).join('')}</div></div>
+      <div class="list"><div class="grp"><div class="grp-h">${mark(dp)}<span class="nm">Captured here</span><span class="cnt">${here.length}</span></div>${here.map(row).join('')}</div>
+        <div class="grp"><div class="grp-h">${mark(P.halden)}<span class="nm">Captured under ${esc(P.halden.name)}</span><span class="cnt">${cross.length}</span></div>${cross.map(row).join('')}
+        <div class="lock">${captureSpace ? `These ${cross.length} open in <b>Halden SSO · ${esc(P.halden.name)} Profile</b>, a new window. You chose it, so nothing is announced.` : `These ${cross.length} open here in <b>${esc(dp.name)}</b>, signed out. Dunton never switches Profile for you.`}<div class="acts"><button class="lnk" type="button" data-act="capture-space">${captureSpace ? 'Open them here instead (signed out)' : `Open these ${cross.length} in Halden SSO instead`}</button></div></div></div></div>
+      <div class="pal-foot"><span class="verd"><span class="ok">browser core ready</span><span class="ok">Runtime ok</span></span><span class="sp"></span><button class="btn quiet" type="button" data-act="later">Not now <kbd>esc</kbd></button><button class="btn pri" type="button" data-act="project-go">${cta} <kbd>↩</kbd></button></div></div>`;
+  }
+  function palEmpty() {
+    const pj = PJ.halden;
+    return `<div class="pal" role="dialog" aria-label="No Working Set" style="max-width:600px"><div class="pal-top"><span class="ttl">working set</span><span class="when">${esc(pj.name)}</span></div>
+      <div class="empty"><div class="ill" aria-hidden="true">◫</div><b>Nothing captured yet.</b><p>Views join a Project's Working Set only when you capture them, one gesture at a time <span style="white-space:nowrap">(<kbd>⌘⇧S</kbd>)</span>. Nothing in this Project was captured, so there is nothing to bring back.</p></div>
+      <div class="pal-foot"><button class="btn" type="button" data-act="reopen">Last session · ${esc(DN.lastSession.quit)} <kbd>⇧⌘T</kbd></button><span class="sp"></span><button class="btn pri" type="button" data-act="later">Open Project Home <kbd>↩</kbd></button></div></div>`;
+  }
+  function toastHTML() {
+    const { n, wins } = undoTo; const c = chosen();
+    const l2 = [c.some(x => x.v.note?.kind === 'signin') ? '<span class="signin">Linear asks you to sign in</span>' : '', c.some(x => x.v.note?.kind === 'lost') ? '<span class="lost">Persona form text not kept</span>' : '', wins < windows.length && state !== 'project-done' ? `${windows.length - wins} window${windows.length - wins > 1 ? 's' : ''} still in Last session` : ''].filter(Boolean).join(' · ');
+    return `<div class="toast" role="status"><div class="l1"><span class="stamp">back</span> · ${n} Views · ${wins} window${wins === 1 ? '' : 's'} · as they were</div>${l2 ? `<div class="l2">${l2}</div>` : ''}<button class="btn" type="button" data-act="undo">Undo <kbd>⌘Z</kbd></button></div>`;
+  }
+  function home() {
+    const w0 = windows[0];
+    return `<div class="home"><div><h1>${esc(w0.space.name)}</h1>${esc(w0.profile.name)} Profile · nothing open · <kbd>⌘K</kbd> to go somewhere</div></div>`;
+  }
+  function render() {
+    clearTimeout(timer);
+    const stage = $('#stage');
+    stage.classList.toggle('page', state === 'done');
+    if (state === 'done') { sidebar('done'); stage.innerHTML = `<div class="page-host">${Sites.render(KIND[windows[0].views[liveIdx].site] ?? 'persona-pricing')}</div>` + (undoTo ? toastHTML() : ''); return; }
+    if (state === 'later') { sidebar('launch'); stage.innerHTML = home(); return; }
+    if (state === 'project-set') { sidebar('project'); stage.innerHTML = home() + `<div class="scrim">${palProject()}</div>`; return; }
+    if (state === 'empty') { sidebar('project'); stage.innerHTML = home() + `<div class="scrim">${palEmpty()}</div>`; return; }
+    sidebar('launch');
+    stage.innerHTML = home() + `<div class="scrim">${palLaunch(state === 'restoring' ? 'restoring' : 'launch')}</div>`;
+    const f = $('#filter'); if (f && filter) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); }
+  }
+  function startRestore(onlyThis) {
+    if (onlyThis) windows.slice(1).forEach(w => w.views.forEach((_, i) => sel.delete(key(w.i, i))));
+    if (!chosen().length) return;
+    state = 'restoring'; notice = ''; filter = ''; windows.forEach(w => (w._tick = 0)); ticked = 0;
+    const step = () => { const w = windows.find(x => !(locked && x.profile.id === locked) && (x._tick || 0) < winOn(x)); if (!w) { timer = setTimeout(() => finish(false), 400); return; } w._tick = (w._tick || 0) + 1; ticked++; render(); timer = setTimeout(step, 95); };
+    render(); timer = setTimeout(step, 240);
+  }
+  function finish(stopped) { const c = chosen(); const n = stopped ? ticked : c.length; const wins = new Set(c.slice(0, n).map(x => x.w.i)).size; undoTo = { n, wins }; state = 'done'; liveIdx = 0; $('#live').textContent = `${n} Views back in ${wins} windows.`; render(); }
+  function undo() { if (state !== 'done' || !undoTo) return; const { n } = undoTo; undoTo = null; state = 'launch'; selectAll(); windows.forEach(w => (w._tick = 0)); notice = `Undone. ${n} Views closed. Nothing lost: the session is still here.`; render(); }
+  function toggleWin(i) { const w = windows[i]; if (locked && w.profile.id === locked) return; const all = winOn(w) === w.views.length; w.views.forEach((_, j) => all ? sel.delete(key(i, j)) : sel.add(key(i, j))); notice = ''; render(); }
+
+  document.addEventListener('input', e => { if (e.target.id === 'filter') { filter = e.target.value; render(); } });
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t || t.disabled) return; const act = t.dataset.act;
+    if (t.dataset.place) { placement = t.dataset.place; render(); return; }
+    if (t.dataset.i !== undefined && state !== 'restoring') { const k = key(+t.dataset.w, +t.dataset.i); sel.has(k) ? sel.delete(k) : sel.add(k); notice = ''; render(); return; }
+    if (t.dataset.win !== undefined) { toggleWin(+t.dataset.win); return; }
+    if (t.dataset.sidewin !== undefined) { state = 'launch'; render(); return; }
+    if (t.dataset.view !== undefined && state === 'done') { liveIdx = +t.dataset.view; render(); return; }
+    if (act === 'all') startRestore(false);
+    else if (act === 'later') { state = 'later'; render(); }
+    else if (act === 'reopen') { state = 'launch'; selectAll(); notice = ''; render(); }
+    else if (act === 'stop') finish(true);
+    else if (act === 'undo') undo();
+    else if (act === 'unlock') { locked = null; notice = 'Personal unlocked. Lisbon move is back in the list.'; render(); }
+    else if (act === 'elsewhere') { notice = 'Prototype: this would open 3 Views as new Views on Studio, signed out. You chose it, so nothing is announced.'; render(); }
+    else if (act === 'capture-space') { captureSpace = !captureSpace; render(); }
+    else if (act === 'project-go') { undoTo = { n: workingSet.length, wins: captureSpace ? 2 : 1 }; state = 'done'; liveIdx = 0; render(); }
+  });
+  document.addEventListener('keydown', e => {
+    const inInput = e.target.tagName === 'INPUT';
+    const inLaunch = ['launch', 'profile-locked', 'runtime-down'].includes(state);
+    if (e.key === 'Enter' && inLaunch) { e.preventDefault(); startRestore(e.metaKey); }
+    else if (e.key === 'Enter' && state === 'project-set') { e.preventDefault(); $('[data-act="project-go"]').click(); }
+    else if (e.key === 'Enter' && state === 'empty') { e.preventDefault(); state = 'later'; render(); }
+    else if (e.key === 'Escape') { e.preventDefault(); if (state === 'restoring') finish(true); else if (inLaunch || state === 'project-set' || state === 'empty') { if (filter) { filter = ''; render(); } else { state = 'later'; render(); } } }
+    else if (e.key === 'z' && e.metaKey) { e.preventDefault(); undo(); }
+    else if (e.key === 'T' && e.metaKey && e.shiftKey) { e.preventDefault(); state = 'launch'; selectAll(); notice = ''; render(); }
+    else if (/^[1-3]$/.test(e.key) && inLaunch && !inInput) { e.preventDefault(); toggleWin(+e.key - 1); }
+    else if (e.key === 'a' && e.metaKey && inLaunch) { e.preventDefault(); if (chosen().length === total) sel.clear(); else selectAll(); render(); }
+    else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && inLaunch) { const rows = [...document.querySelectorAll('.row:not([disabled]), .grp-h:not([disabled])')]; const at = rows.indexOf(document.activeElement); const next = rows[(at + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length]; if (next) { e.preventDefault(); next.focus(); } }
+    else if (e.key === ' ' && !inInput && (document.activeElement?.classList.contains('row') || document.activeElement?.classList.contains('grp-h'))) { e.preventDefault(); document.activeElement.click(); }
+  });
+
+  Proto.states([
+    { id: 'launch', label: 'Launch after quit' },
+    { id: 'partial', label: 'Partial: pick some Views' },
+    { id: 'restoring', label: 'Restoring (7 of 13)' },
+    { id: 'done', label: 'Done + undo' },
+    { id: 'profile-locked', label: 'Profile unavailable' },
+    { id: 'runtime-down', label: 'Runtime unavailable' },
+    { id: 'project-set', label: "Project's Working Set" },
+    { id: 'empty', label: 'No Working Set' },
+  ], id => {
+    clearTimeout(timer); locked = null; runtimeDown = false; notice = ''; filter = ''; undoTo = null; placement = 'this'; captureSpace = false; liveIdx = 0; selectAll(); windows.forEach(w => (w._tick = 0)); state = id;
+    if (id === 'partial') { sel.delete(key(0, 1)); sel.delete(key(0, 2)); windows[2].views.forEach((_, i) => sel.delete(key(2, i))); state = 'launch'; }
+    if (id === 'profile-locked') locked = 'personal';
+    if (id === 'runtime-down') runtimeDown = true;
+    if (id === 'done') undoTo = { n: total, wins: windows.length };
+    if (id === 'restoring') { let left = 7; windows.forEach(w => { w._tick = Math.min(winOn(w), left); left -= w._tick; }); ticked = 7; }
+    render();
+  });
+})();
+</script>
+</body>
+</html>

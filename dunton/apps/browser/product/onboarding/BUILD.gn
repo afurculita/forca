@@ -1,0 +1,41 @@
+import("//tools/grit/grit_rule.gni")
+
+grit("generated_resources") {
+  source = "resources.grd"
+  outputs = [
+    "grit/helium_onboarding_generated.h",
+    "grit/helium_onboarding_generated_map.cc",
+    "grit/helium_onboarding_generated_map.h",
+    "resources/helium_onboarding_generated.pak",
+  ]
+}
+
+source_set("localized_strings") {
+  sources = [ "helium_onboarding_localized_strings.h" ]
+}
+
+source_set("policy_navigation") {
+  sources = [
+    "native/dunton_policy_navigation.cc",
+    "native/dunton_policy_navigation.h",
+  ]
+  deps = [
+    "//base",
+    "//content/public/browser",
+    "//ui/base",
+    "//url",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [ "native/dunton_policy_navigation_unittest.cc" ]
+  deps = [
+    ":policy_navigation",
+    "//base",
+    "//content/public/browser",
+    "//testing/gtest",
+    "//ui/base",
+    "//url",
+  ]
+}

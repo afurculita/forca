@@ -1,0 +1,28 @@
+competitor	name	status	summary
+ardia	AppleScript and Raycast	ga	AppleScript dictionary for windows/tabs/profiles; Raycast extension.
+ardia	Ardia CLI	ga	apps/cli command-line tool (docs/cli.md).
+aside	Routines (scheduled tasks)	plan-gated	Recurring tasks at set times, each with own memory.
+aside	Daily briefing	ga	Scheduled daily summary.
+aside	Cloud handoff	plan-gated	Move a running task to the cloud.
+browseros	Scheduled tasks	ga	Run an agent prompt daily, every N hours or every N minutes in a hidden window; 10-minute timeout, 15 runs kept.
+browseros	Schedule suggestion from conversation	ga	Agent offers to schedule a recurring task after a suitable request.
+browseros	Workflows (visual graph builder)	beta	Build repeatable automations in a visual graph editor (v0.37.0; later status unconfirmed).
+browseros	Cowork (agent + local folder)	ga	Agent combines browsing with reading, writing, editing, searching and shell in one chosen sandboxed folder.
+claude-for-chrome	Scheduled tasks	ga	Run browser tasks daily, weekly, monthly or annually from the clock icon.
+claude-for-chrome	Shortcuts (saved prompts via /)	ga	Save a prompt and call it with / in chat; edit in settings or schedule it.
+claude-for-chrome	Workflow recording	ga	Record your steps, save them as a shortcut for Claude to repeat (classic panel only).
+comet	Daily briefing	ga	Agent can brief you for the day.
+crest	Link Routing	ga	Send matching external links to a chosen Space by rules (Is Exactly, domain).
+dia	Skills	ga	Reusable AI shortcuts (Summarize, Reply, PR Description, custom).
+dia	Morning Brief	ga	Daily brief of calendar, inbox, key links.
+fellou	Scheduled tasks	ga	Run workflows at set times or on a recurring basis via +New Schedule; monitoring and data pulls.
+firefox	Smart Window /watch page changes	regional	Watch pages for price drops or restocks with desktop notifications.
+openwork	Automations (scheduled agent runs)	ga	Schedule agent prompts to run on a desktop runner or in the cloud.
+openwork	Interval schedules (every few hours)	ga	Automations can run every few hours instead of only daily.
+openwork	Calendar-triggered automations (before/after meetings)	beta	Run automations a set time before or after Google Calendar meetings, optionally only with external attendees.
+opera-neon	Neon Cards	plan-gated	Reusable prompt add-ons; community Cards store.
+opera-neon	Neon Skills and automation	plan-gated	Skills/automation in paid tier.
+safari	Notify Me page-change alerts	ga	Tell Safari to watch a page for changes (price drops, restocks) and send a push notification.
+safari	Website change notifications (legacy guide)	ga	Guide lists getting notified when a website changes.
+vivaldi	Command Chains	ga	Custom workflows triggered by a key or gesture.
+zen	--blank-window argument	ga	Command-line flag to open a blank window.

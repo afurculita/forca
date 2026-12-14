@@ -1,0 +1,29 @@
+{
+  "schema": "dunton-browser-product/v1",
+  "baseline": {
+    "coreCommit": "b0cbc001d3798950f1eef654bd0e747c18fd6f43",
+    "packagingCommit": "e03ee6d666be4a82e37d91b431df7bddf615839e"
+  },
+  "identity": {
+    "productName": "Dunton",
+    "bundleName": "Dunton Browser",
+    "executableName": "Dunton",
+    "bundleIdentifier": "com.dunton.browser",
+    "profileDirectoryName": "Dunton",
+    "internalScheme": "dunton"
+  },
+  "policy": {
+    "privacy": "dunton://policy/privacy",
+    "terms": "dunton://policy/terms",
+    "support": "dunton://support"
+  },
+  "services": {
+    "heliumServicesEnabled": false,
+    "heliumServiceOrigin": null,
+    "automaticUpdatesEnabled": false,
+    "remoteOnboardingEnabled": false,
+    "remoteNonFreeAssetsEnabled": false
+  },
+  "forbiddenVisibleMarkers": ["Helium", "helium.computer", "services.helium.imput.net", "imput.net"],
+  "allowedCleanInstallClasses": ["loopback-test-fixture", "user-navigation", "certificate-or-revocation"]
+}

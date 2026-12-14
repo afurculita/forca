@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton Browser mock</title>
+<script>
+/* Theme before first paint. ?theme=light → Cream (:root), ?theme=dark → Ink ([data-theme=dark]).
+   No param → follow prefers-color-scheme. Token file defines both themes; this only picks one. */
+(function () {
+  var p = new URLSearchParams(location.search).get('theme');
+  var dark = p ? p === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+  try { if (window.self !== window.top) document.documentElement.setAttribute('data-embedded', '1'); }
+  catch (e) { document.documentElement.setAttribute('data-embedded', '1'); }
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Fallback for the @fontsource bare imports in fonts.css, which a browser cannot resolve from disk. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<!-- The single source of colour, radius, spacing and motion values. Never copy values from it. -->
+<link rel="stylesheet" href="../../../design/src/tokens.css">
+<!-- The design system's type scale (font stacks, --fs-*, --text-* shorthands). tokens.css has none. -->
+<link rel="stylesheet" href="../../design-system/tokens/typography.css">
+<style>
+/* ── 1. Alias layer ─────────────────────────────────────────────
+   The design-system components (docs/design-system/components/*) are written
+   against the DS vocabulary (--surface-panel, --text-1, --zone-*, --t-*).
+   The app tokens (design/src/tokens.css) use --dn-* and shadcn names.
+   These are pure aliases: no values live here. Accent names are NOT aliased
+   because tokens.css --accent is the shadcn wash; component CSS below uses --dn-accent* directly. */
+:root {
+  --surface-page: var(--background);
+  --surface-panel: var(--card);
+  --surface-raised: var(--secondary);
+  --surface-sunken: var(--muted);
+  --surface-overlay: var(--popover);
+  --text-1: var(--foreground);
+  --text-2: var(--muted-foreground);
+  --text-3: var(--dn-text-subtle);
+  --hair: var(--border);
+  --hair-strong: var(--border-strong);
+  --btn-accent-fill: var(--primary);
+  --btn-accent-ink: var(--primary-foreground);
+  --signal-ok: var(--success);
+  --signal-warn: var(--warning);
+  --signal-error: var(--destructive);
+  --signal-delta: var(--dn-signal-delta);
+  --signal-delta-dim: color-mix(in oklab, var(--dn-signal-delta) 8%, transparent);
+  --zone-chrome: var(--dn-zone-chrome);
+  --zone-tray: var(--dn-zone-tray);
+  --zone-review: var(--dn-zone-review);
+  --zone-receipt: var(--dn-zone-receipt);
+  --zone-receipt-ground: var(--dn-zone-receipt-ground);
+  --zone-receipt-ink: var(--dn-zone-receipt-ink);
+  --zone-receipt-hair: var(--dn-zone-receipt-hair);
+  --zone-status: var(--dn-zone-status);
+  --glass-panel: var(--dn-glass-panel);
+  --glass-edge: var(--dn-glass-edge);
+  --glass-blur: var(--dn-glass-blur);
+  --grain-alpha: var(--dn-grain);
+  --contour-ink: var(--dn-contour-ink);
+  --shadow-raise: var(--shadow-sm);
+  --shadow-panel: var(--shadow-md);
+  --shadow-overlay: var(--shadow-lg);
+  --r-shell: var(--dn-r-shell);
+  --r-card: var(--dn-r-card);
+  --r-control: var(--dn-r-control);
+  --r-inner: var(--dn-r-inner);
+  --r-tape: var(--dn-r-tape);
+  --r-pill: var(--dn-r-pill);
+  --t-tap: var(--duration-fast);
+  --t-quick: var(--duration-default);
+  --t-move: var(--duration-slow);
+  --t-morph: var(--dn-duration-morph);
+  --t-peak: var(--dn-duration-peak);
+  --t-celebrate: var(--dn-duration-celebrate);
+  --control-h: var(--dn-control-h);
+  --control-h-sm: var(--dn-control-h-sm);
+  --row-pad-y: var(--dn-row-pad-y);
+  --panel-pad: var(--dn-panel-pad);
+  --zone-gap: var(--dn-zone-gap);
+}
+
+/* ── 2. Page + demo controls (NOT product UI) ── */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  /* Standalone: a neutral backdrop for the window. Embedded: transparent, the host owns the backdrop. */
+  background: color-mix(in oklab, var(--background), var(--foreground) 7%);
+  color: var(--text-1);
+  font: var(--text-body);
+}
+html[data-embedded] body { background: transparent; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.stage { width: min(1200px, 100%); margin: 0 auto; padding: 16px 0 24px; display: flex; flex-direction: column; gap: 12px; }
+html[data-embedded] .stage { padding: 4px 0 8px; }
+
+.demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 8px; margin: 0 16px;
+  border: 1px dashed var(--hair-strong); border-radius: 6px; font: 400 12px/1.2 ui-monospace, Menlo, monospace; color: var(--text-2); }
+.demo-bar .demo-label { font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: 11px; color: var(--text-2); margin-right: 4px; }
+.demo-bar button { min-height: 28px; padding: 4px 9px; border: 1px solid var(--hair-strong); border-radius: 6px; background: transparent; color: var(--text-1); cursor: pointer; font: inherit; }
+.demo-bar button:hover { background: var(--hair); }
+.demo-bar button[aria-pressed="true"] { background: var(--text-1); color: var(--card); border-color: var(--text-1); }
+.demo-bar .sep { width: 1px; height: 18px; background: var(--hair-strong); }
+
+/* ── 3. The window: sidebar-only chrome (spec 2026-08-20). Content starts at y=0; traffic lights sit in the masthead. ── */
+.win { position: relative; margin: 0 16px; height: 720px; display: grid; grid-template-columns: 248px minmax(0, 1fr);
+  border-radius: var(--r-shell); overflow: hidden; border: 1px solid var(--glass-edge); box-shadow: var(--shadow-panel);
+  background: var(--surface-page); }
+
+.sb { display: flex; flex-direction: column; min-height: 0; background: var(--sidebar-background); color: var(--sidebar-foreground);
+  border-right: 1px solid var(--sidebar-border); }
+.sb-mast { padding: 12px 12px 10px; display: flex; flex-direction: column; gap: 10px; }
+.lights { display: flex; gap: 8px; }
+.lights i { width: 12px; height: 12px; border-radius: 99px; background: var(--hair-strong); }
+/* Provenance spine: Profile ▸ Space ▸ Origin, name AND icon, never colour alone. */
+.spine { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; font: var(--text-label); color: var(--text-1); min-width: 0; }
+.spine .seg { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.spine .sep { color: var(--text-3); display: inline-flex; }
+.spine .origin { font: 400 var(--fs-caption)/1.25 var(--font-mono); color: var(--text-2); }
+.mono-av { width: 18px; height: 18px; border-radius: 99px; display: grid; place-items: center; font: 600 10px/1 var(--font-body);
+  background: var(--dn-zone-chrome-ground); color: var(--dn-zone-chrome-ink); border: 1px solid var(--dn-zone-chrome-hair); }
+
+.sb-body { flex: 1; min-height: 0; overflow: auto; padding: 4px 8px 8px; display: flex; flex-direction: column; gap: 12px; }
+.kit-zone { display: flex; flex-direction: column; gap: 6px; flex: none; }
+.kit-zone > h3 { margin: 0; padding: 0 4px; font: 600 11px/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); display: flex; align-items: center; gap: 8px; }
+.kit-zone > h3 .n { font: 500 11px/1 var(--font-mono); color: var(--text-2); letter-spacing: 0; text-transform: none; }
+.kit-zone > h3 .sp { flex: 1; height: 1px; background: var(--hair); }
+
+.space { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; padding: 6px 8px; border: 1px solid transparent;
+  border-radius: var(--r-control); background: none; cursor: pointer; text-align: left; transition: background var(--t-tap) linear; }
+.space:hover { background: var(--hair); }
+.space b { font: var(--text-label); color: var(--text-1); }
+.space span { font: 400 var(--fs-caption)/1.25 var(--font-body); color: var(--text-2); }
+/* toggle-active = accent-wash fill + accent hairline (DESIGN.md interaction states) */
+.space[aria-current="true"] { background: var(--sidebar-accent); border-color: var(--dn-accent-hair); }
+.space[aria-current="true"] b { color: var(--sidebar-accent-foreground); }
+
+/* Rows follow tray/SourceRow (fused concept card). */
+.hud-src { display: flex; align-items: flex-start; gap: 10px; padding: 8px; border-radius: var(--r-card); position: relative;
+  border: 1px solid transparent; transition: background var(--t-tap) linear; }
+.hud-src:hover { background: var(--hair); }
+.hud-src[aria-current="page"] { background: var(--sidebar-accent); border-color: var(--dn-accent-hair); }
+.hud-src-fav { width: 26px; height: 26px; border-radius: var(--r-inner); background: var(--surface-sunken); border: 1px solid var(--hair);
+  display: grid; place-items: center; color: var(--text-3); flex: none; }
+.hud-src-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.hud-src-title { font: var(--text-label); color: var(--text-1); overflow-wrap: anywhere; }
+.hud-src-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font: 400 var(--fs-caption)/1.25 var(--font-mono);
+  font-variant-numeric: tabular-nums; color: var(--text-2); }
+.hud-src-meta i { font-style: normal; }
+.hud-src-meta .hud-badge { white-space: normal; height: auto; min-height: 20px; padding: 3px 8px; line-height: 1.25; max-width: 100%; }
+
+.tide { flex: none; height: 0; margin: 0 4px; border-top: 1px dashed var(--hair-strong); }
+.now-empty { margin: 0; padding: 2px 8px; font: var(--text-caption); color: var(--text-3); }
+
+.sb-foot { display: flex; gap: 2px; padding: 8px 10px; border-top: 1px solid var(--sidebar-border); }
+.icon-btn { width: var(--control-h-sm); height: var(--control-h-sm); display: grid; place-items: center; border: 0; border-radius: var(--r-control);
+  background: transparent; color: var(--text-2); cursor: pointer; transition: background var(--t-tap) linear, color var(--t-tap) linear; }
+.icon-btn:hover { background: var(--dn-accent-dim); color: var(--dn-accent-text); }
+
+/* core/Badge */
+.hud-badge { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 8px; border-radius: var(--r-pill); font: 500 var(--fs-micro)/1 var(--font-mono);
+  font-variant-numeric: tabular-nums; letter-spacing: .02em; border: 1px solid transparent; white-space: nowrap; }
+.hud-badge-neutral { background: var(--surface-sunken); color: var(--text-2); border-color: var(--hair); }
+.hud-badge-accent { background: var(--dn-accent-dim); color: var(--dn-accent-text); border-color: var(--dn-accent-hair); }
+.hud-badge-delta { background: var(--signal-delta-dim); color: var(--signal-delta); }
+
+/* ── 4. Viewport: the page owns the top; the HUD docks at the right (chrome/HUDShell, sidebar layout). ── */
+.vp { position: relative; min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 360px; }
+/* The host page is a third-party site: its own fixed look, as in templates/hud-prototype HostPage. */
+.host { min-width: 0; overflow: auto; background: #F2EFE8; color: #2B2822; font-family: Georgia, serif; padding: 28px 28px 32px; }
+.host .site { font: 600 11px/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: #6B6455; margin: 0 0 18px; }
+.host h1 { font: 700 26px/1.2 Georgia, serif; margin: 0 0 6px; max-width: 30ch; }
+.host .by { font: 400 12px/1.4 var(--font-body); color: #5E5848; margin: 0 0 14px; }
+.host p { font: 400 14px/1.65 Georgia, serif; color: #4C463A; margin: 8px 0; max-width: 62ch; }
+.host table { width: 100%; max-width: 560px; border-collapse: collapse; margin: 16px 0; font: 400 12.5px/1.45 var(--font-body); color: #4C463A; }
+.host th, .host td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid #E3DED2; vertical-align: top; }
+.host thead th { font-weight: 600; color: #2B2822; border-bottom-color: #CFC8B8; }
+.host tbody th { font-weight: 600; color: #2B2822; }
+
+/* chrome/HUDShell — sidebar layout, glass, grain, contour; datum rule closes the context zone */
+.hud-shell { position: relative; margin: 10px 10px 10px 0; display: flex; flex-direction: column; min-height: 0; background-color: var(--surface-panel);
+  border: 1px solid var(--glass-edge); border-radius: var(--r-shell); overflow: hidden; box-shadow: var(--shadow-panel);
+  transition: transform var(--t-morph) var(--ease-needle), opacity var(--t-quick) linear; }
+.hud-shell-glass { background-color: var(--glass-panel); backdrop-filter: blur(var(--glass-blur)) saturate(1.15); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.15); }
+.hud-shell-contour::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-color: var(--contour-ink);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='92' viewBox='0 0 132 92'%3E%3Cg fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M-8 24C12 6 30 14 52 24s44 16 66 2 22-8 30-12'/%3E%3Cpath d='M-8 52C14 34 34 44 56 52s42 14 62 0 20-6 30-10'/%3E%3Cpath d='M-8 80C12 62 32 72 54 80s44 12 64-2 22-4 30-8'/%3E%3Cpath d='M8 0v92M72 0v92' stroke-opacity='.5' stroke-dasharray='1 7'/%3E%3C/g%3E%3C/svg%3E") repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='92' viewBox='0 0 132 92'%3E%3Cg fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M-8 24C12 6 30 14 52 24s44 16 66 2 22-8 30-12'/%3E%3Cpath d='M-8 52C14 34 34 44 56 52s42 14 62 0 20-6 30-10'/%3E%3Cpath d='M-8 80C12 62 32 72 54 80s44 12 64-2 22-4 30-8'/%3E%3Cpath d='M8 0v92M72 0v92' stroke-opacity='.5' stroke-dasharray='1 7'/%3E%3C/g%3E%3C/svg%3E") repeat;
+  -webkit-mask-size: 132px 92px; mask-size: 132px 92px; }
+.hud-shell-grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--grain-alpha);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"); }
+.hud-shell-datum { flex: none; position: relative; z-index: 1; padding: 12px var(--panel-pad) 16px; }
+.hud-shell-datum::after { content: ""; position: absolute; left: var(--panel-pad); right: var(--panel-pad); bottom: 4px; height: 8px;
+  background-image: radial-gradient(circle at 1.5px 1.5px, var(--hair-strong) 1.4px, transparent 1.5px), repeating-linear-gradient(90deg, var(--hair-strong) 0 1px, transparent 1px 14px);
+  background-position: 0 0, 0 3px; background-repeat: repeat-x; background-size: 7px 3px, 14px 5px; }
+.hud-shell-datum::before { content: ""; position: absolute; left: var(--panel-pad); bottom: 2px; width: 2px; height: 13px; border-radius: 2px; background: var(--dn-accent); }
+.hud-shell-body { position: relative; z-index: 1; flex: 1; overflow: auto; padding: var(--panel-pad); display: flex; flex-direction: column; gap: var(--zone-gap); min-height: 0; }
+.win.is-away .hud-shell { transform: translateX(24px); opacity: 0; }
+.win.is-away .delta-new { visibility: hidden; }
+
+/* chrome/ReadyState — block variant */
+.hud-block { display: flex; flex-direction: column; gap: 7px; }
+.hud-block-r1 { display: flex; align-items: baseline; gap: 8px; }
+.hud-block-n { font: 300 34px/.95 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -.01em; color: var(--text-1); }
+.hud-block-cap { font: var(--text-caption); color: var(--text-2); }
+.hud-block-path { display: flex; align-items: center; gap: 5px; font: var(--text-label); color: var(--text-2); min-width: 0; }
+.hud-block-path b { font-weight: 500; color: var(--text-1); }
+.hud-block-path svg { color: var(--text-3); }
+.kit-action { font: 400 12px/1.35 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-3); margin-top: 8px; }
+.kit-action b { font-weight: 500; color: var(--text-2); }
+
+/* Signals — the C8-B "single digest strip" (templates/hud-catalog), used for the re-entry line */
+.cat-digest { display: flex; flex-direction: column; gap: 3px; background: var(--surface-raised); border: 1px solid var(--hair-strong); border-radius: var(--r-card);
+  padding: 8px 12px; font: 500 11px/1.4 var(--font-mono); color: var(--text-2); }
+.cat-digest b { color: var(--dn-accent-text); font-weight: 500; }
+.cat-digest .row1 { display: flex; align-items: center; gap: 7px; }
+
+/* core/Chip — suggestion tone. Wraps instead of truncating (see report). */
+.sg-list { display: flex; flex-direction: column; gap: 8px; }
+.sg { display: flex; flex-direction: column; gap: 5px; border-radius: var(--r-card); padding: 2px; }
+.sg:focus-visible { outline-offset: 1px; }
+.hud-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 2px 2px 12px; min-height: 28px; border-radius: 16px;
+  background: var(--dn-accent-dim); border: 1px solid var(--dn-accent-hair); color: var(--dn-accent-text); font: 500 var(--fs-caption)/1.3 var(--font-body); max-width: 100%; }
+.hud-chip-label { flex: 1; padding: 4px 0; display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.hud-chip-act { width: 24px; height: 24px; border-radius: 99px; display: grid; place-items: center; border: 0; background: transparent; color: inherit; cursor: pointer; flex: none;
+  transition: background var(--t-tap) linear, color var(--t-tap) linear; }
+.hud-chip-yes:hover { background: var(--btn-accent-fill); color: var(--btn-accent-ink); }
+.hud-chip-no:hover { background: var(--hair-strong); color: var(--text-1); }
+.sg-meta .keys { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; margin-left: auto; }
+.sg-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 0 4px; font: 400 var(--fs-micro)/1.3 var(--font-mono); color: var(--text-3); }
+kbd, .hud-kbd { display: inline-flex; align-items: center; height: 16px; padding: 0 4px; border-radius: 4px; background: var(--surface-sunken); border: 1px solid var(--hair);
+  font: 500 10px/1 var(--font-mono); color: var(--text-2); }
+
+/* Receipt line after accept — the receipt tape (review/ReceiptCard) at line size */
+.rcpt-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 7px 10px; background: var(--zone-receipt-ground);
+  border: 1px solid var(--zone-receipt-hair); border-top-style: dashed; border-bottom-style: dashed; border-radius: var(--r-tape);
+  font: var(--text-receipt); font-variant-numeric: tabular-nums; color: var(--text-1); }
+.rcpt-line svg { color: var(--zone-receipt-ink); }
+.rcpt-line.dismissed { background: transparent; border-color: var(--hair-strong); color: var(--text-2); }
+.rcpt-line.dismissed svg { color: var(--text-3); }
+.link-btn { border: 0; background: none; padding: 2px 4px; margin: -2px -4px; border-radius: var(--r-inner); font: inherit; color: var(--zone-receipt-ink);
+  text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.rcpt-line.dismissed .link-btn { color: var(--text-2); }
+.link-btn:hover { background: var(--hair); }
+
+/* chrome/JobProgress — the traverse rail */
+.hud-job { display: flex; flex-direction: column; gap: 8px; }
+.hud-job-stages { display: flex; gap: 6px; }
+.hud-job-stage { flex: 1; display: flex; align-items: center; gap: 5px; font: 500 var(--fs-caption)/1.25 var(--font-mono); letter-spacing: .02em; color: var(--text-3); min-width: 0; }
+.hud-job-stage[data-state="done"] { color: var(--text-2); }
+.hud-job-stage[data-state="active"] { color: var(--dn-accent-text); }
+.hud-job-dot { width: 6px; height: 6px; border-radius: 99px; background: currentColor; flex: none; }
+.hud-job-stage[data-state="active"] .hud-job-dot { animation: hud-pulse 1.2s ease-in-out infinite; }
+@keyframes hud-pulse { 0%, 100% { opacity: 1 } 50% { opacity: .3 } }
+.hud-job-rail { position: relative; height: 10px; }
+.hud-job-base { position: absolute; left: 0; right: 0; top: 4px; height: 2px; background-image: repeating-linear-gradient(90deg, var(--hair-strong) 0 2px, transparent 2px 6px); }
+.hud-job-run { position: absolute; left: 0; top: 4px; height: 2px; background: var(--dn-accent); }
+.hud-job-station { position: absolute; top: 1px; width: 8px; height: 8px; transform: translateX(-50%); border-radius: 99px; border: 1.5px solid var(--hair-strong); background: var(--surface-panel); }
+.hud-job-station[data-on="true"] { border-color: var(--dn-accent); background: var(--dn-accent); }
+.hud-job-needle { position: absolute; top: -2px; width: 10px; height: 14px; transform: translateX(-50%); animation: hud-pulse 1.2s ease-in-out infinite; }
+.hud-job-needle::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; background: var(--dn-accent); transform: translateX(-50%); }
+.hud-job-note { font: var(--text-receipt); color: var(--text-3); font-variant-numeric: tabular-nums; }
+.hud-job-note b { font-weight: 500; color: var(--text-2); }
+
+/* review/ReceiptCard — the receipt tape */
+.hud-receipt { position: relative; background: var(--zone-receipt-ground); border: 1px solid var(--zone-receipt-hair); border-top-style: dashed; border-bottom-style: dashed;
+  border-radius: var(--r-tape); padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; overflow: hidden; }
+.hud-receipt-top { display: flex; justify-content: space-between; gap: 10px; font: 400 var(--fs-micro)/1.2 var(--font-mono); letter-spacing: .05em; color: var(--zone-receipt-ink); }
+.hud-receipt-mark { display: flex; align-items: center; gap: 10px; color: var(--zone-receipt-ink); }
+.hud-receipt-title { font: 300 27px/1 var(--font-display); letter-spacing: -.01em; color: var(--text-1); }
+.hud-receipt-lines { display: flex; flex-direction: column; gap: 3px; font: var(--text-receipt); font-variant-numeric: tabular-nums; color: var(--text-2); position: relative; z-index: 1; }
+.hud-receipt-lines b { font-weight: 500; color: var(--text-1); }
+.hud-receipt-acts { display: flex; gap: 8px; align-items: center; position: relative; z-index: 1; }
+.hud-receipt-wm { position: absolute; right: -12px; bottom: -14px; color: var(--zone-receipt); opacity: .16; pointer-events: none; }
+.hud-receipt-in { animation: hud-receipt-in var(--t-peak) var(--ease-pop) both; }
+@keyframes hud-receipt-in { from { transform: scale(.9); opacity: 0 } to { transform: scale(1); opacity: 1 } }
+.hud-cf { position: absolute; top: -8px; width: 6px; height: 9px; border-radius: 1.5px; opacity: 0; pointer-events: none; animation: hud-cf-fall var(--t-celebrate) linear both; }
+@keyframes hud-cf-fall { 0% { opacity: 0; transform: translateY(-6px) rotate(0deg) } 10% { opacity: 1 } 100% { opacity: 0; transform: translateY(130px) rotate(300deg) } }
+.next-field { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px; font: var(--text-receipt); color: var(--text-1); }
+.next-field label { font-weight: 500; }
+.next-field input { width: 100%; height: var(--control-h-sm); padding: 0 8px; border: 1px solid var(--zone-receipt-hair); border-radius: var(--r-control);
+  background: var(--surface-panel); color: var(--text-1); font: var(--text-receipt); }
+
+/* core/Button — neutral, sm */
+.hud-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: var(--control-h); padding: 0 14px; border-radius: var(--r-control);
+  border: 1px solid transparent; font: var(--text-label); color: var(--text-1); background: transparent; cursor: pointer; white-space: nowrap;
+  transition: background var(--t-tap) linear, border-color var(--t-tap) linear, transform var(--t-tap) linear; }
+.hud-btn:active { transform: translateY(1px); }
+.hud-btn-neutral { background: var(--surface-raised); border-color: var(--dn-accent-hair); color: var(--dn-accent-text); box-shadow: var(--shadow-raise); }
+.hud-btn-neutral:hover { background: var(--dn-accent-dim); }
+.hud-btn-sm { height: var(--control-h-sm); padding: 0 10px; font: 500 var(--fs-caption)/1.2 var(--font-body); }
+
+/* Entrance — the prototype's kit-in (move duration, needle ease) and the pop for stamps */
+.kit-in { animation: kit-in var(--t-move) var(--ease-needle) both; }
+@keyframes kit-in { from { opacity: 0; transform: translateY(5px) } to { opacity: 1; transform: none } }
+.pop { animation: pop var(--t-move) var(--ease-pop) both; }
+@keyframes pop { from { transform: scale(.6); opacity: 0 } to { transform: scale(1); opacity: 1 } }
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-in, .pop, .hud-receipt-in, .hud-job-stage[data-state="active"] .hud-job-dot, .hud-job-needle { animation: none; }
+  .hud-cf { display: none; }
+  .hud-shell { transition: opacity 1ms linear; }
+  .win.is-away .hud-shell { transform: none; }
+}
+
+/* ── 5. Narrower windows ── */
+@media (max-width: 1000px) {
+  .win { height: auto; min-height: 640px; }
+  .vp { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
+  .host { overflow: visible; }
+  .hud-shell { margin: 0 10px 10px; }
+}
+@media (max-width: 700px) {
+  .stage { padding-top: 12px; }
+  .demo-bar, .win { margin: 0 12px; }
+  .win { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .sb { border-right: 0; border-bottom: 1px solid var(--sidebar-border); }
+  .sb-body { overflow: visible; }
+  .spaces-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .space { padding: 6px; }
+  .host { padding: 20px 16px 24px; }
+  .host h1 { font-size: 22px; }
+  .host table { font-size: 12px; }
+  .hud-shell { margin: 0 8px 8px; }
+}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="demo-bar" role="toolbar" aria-label="Demo controls">
+    <span class="demo-label">Demo controls</span>
+    <button type="button" id="btn-reentry">Simulate: come back after 23 days</button>
+    <button type="button" id="btn-end">End session</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="btn-cream" aria-pressed="false">Cream</button>
+    <button type="button" id="btn-ink" aria-pressed="false">Ink</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="btn-reset">Reset</button>
+  </div>
+
+  <div class="win" id="win" role="region" aria-label="Dunton Browser window (interactive mock)">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="sb-mast">
+        <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div class="spine" role="group" aria-label="Provenance: Profile Personal, Space House, Origin flooringguide.com">
+          <span class="seg"><span class="mono-av" aria-hidden="true">P</span>Personal</span>
+          <span class="sep" aria-hidden="true" data-icon="chevron-right" data-size="12"></span>
+          <span class="seg"><span data-icon="folder-open" data-size="14"></span>House</span>
+          <span class="sep" aria-hidden="true" data-icon="chevron-right" data-size="12"></span>
+          <span class="seg origin"><span data-icon="lock" data-size="12"></span>flooringguide.com</span>
+        </div>
+      </div>
+      <div class="sb-body">
+        <section class="kit-zone" aria-labelledby="h-projects">
+          <h3 id="h-projects">Projects<span class="sp"></span></h3>
+          <div class="spaces-list">
+            <button type="button" class="space" aria-current="true"><b>House</b><span>kitchen flooring</span></button>
+            <button type="button" class="space"><b>Interviews</b><span>Acme prep</span></button>
+            <button type="button" class="space"><b>Product work</b><span>SDK evaluation</span></button>
+          </div>
+        </section>
+
+        <section class="kit-zone" aria-labelledby="h-kept">
+          <h3 id="h-kept">Kept<span class="n">3</span><span class="sp"></span></h3>
+          <div class="hud-src" aria-current="page">
+            <span class="hud-src-fav" data-icon="globe" data-size="14"></span>
+            <span class="hud-src-main">
+              <span class="hud-src-title">Oak vs vinyl durability</span>
+              <span class="hud-src-meta"><span>flooringguide.com</span><span class="hud-badge hud-badge-neutral">committed · you</span></span>
+            </span>
+          </div>
+          <div class="hud-src">
+            <span class="hud-src-fav" data-icon="file-text" data-size="14"></span>
+            <span class="hud-src-main">
+              <span class="hud-src-title">Quote: oak plank, 11% lower</span>
+              <span class="hud-src-meta"><span>seen 4 Oct</span><span class="hud-badge hud-badge-delta delta-new" id="delta-new">new since last visit · source</span></span>
+            </span>
+          </div>
+          <div class="hud-src">
+            <span class="hud-src-fav" data-icon="pencil" data-size="14"></span>
+            <span class="hud-src-main">
+              <span class="hud-src-title" id="note-next">Next: compare the two finalist quotes</span>
+              <span class="hud-src-meta"><span>note</span></span>
+            </span>
+          </div>
+        </section>
+
+        <div class="tide" role="separator" aria-label="Tide line: kept above, now below"></div>
+
+        <section class="kit-zone" aria-labelledby="h-now">
+          <h3 id="h-now">Now<span class="n">0</span><span class="sp"></span></h3>
+          <p class="now-empty">Nothing loose. Every tab here is kept.</p>
+        </section>
+      </div>
+      <div class="sb-foot">
+        <button type="button" class="icon-btn" aria-label="Library" title="Library" data-icon="book-open" data-size="15"></button>
+        <button type="button" class="icon-btn" aria-label="History" title="History" data-icon="clock" data-size="15"></button>
+        <button type="button" class="icon-btn" aria-label="Settings" title="Settings" data-icon="settings-2" data-size="15"></button>
+      </div>
+    </aside>
+
+    <div class="vp">
+      <article class="host" aria-label="Page: flooringguide.com">
+        <p class="site">flooringguide.com</p>
+        <h1>Oak vs vinyl: which floor survives a kitchen?</h1>
+        <p class="by">Durability guide · 6 min read</p>
+        <p>Kitchens are hard on floors. Water near the sink, dropped pans, chair legs and grit from the back door all add up. Here is how solid or engineered oak compares with luxury vinyl plank after years of daily use.</p>
+        <table>
+          <caption class="sr-only">Oak and vinyl compared</caption>
+          <thead><tr><th scope="col"></th><th scope="col">Oak</th><th scope="col">Vinyl plank</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Standing water</th><td>Swells if left wet</td><td>Waterproof core</td></tr>
+            <tr><th scope="row">Scratches</th><td>Shows them; can be sanded</td><td>Wear layer resists them</td></tr>
+            <tr><th scope="row">Dents from drops</th><td>Dents on softer boards</td><td>Rigid core dents less</td></tr>
+            <tr><th scope="row">Refinishing</th><td>Yes, several times</td><td>No; replace planks</td></tr>
+            <tr><th scope="row">Feel underfoot</th><td>Warm, solid</td><td>Lighter, a little hollow</td></tr>
+          </tbody>
+        </table>
+        <p>Oak wins on feel and on how long it can last if you refinish it. Vinyl wins on water and on the price of a mistake. For a busy kitchen, the deciding question is usually how often the floor will get wet.</p>
+      </article>
+
+      <section class="hud-shell hud-shell-glass hud-shell-grain hud-shell-contour" id="hud" aria-label="Dunton">
+        <div class="hud-shell-datum">
+          <div class="hud-block" role="group" aria-label="Ready state">
+            <div class="hud-block-r1"><span class="hud-block-n">12</span><span class="hud-block-cap">sources in Kitchen Flooring</span></div>
+            <div class="hud-block-path"><b>House</b><span data-icon="chevron-right" data-size="12"></span><span>Kitchen Flooring</span></div>
+          </div>
+          <div class="kit-action" id="action-line" role="status" aria-live="polite">ready · saves to <b>Kitchen Flooring</b></div>
+        </div>
+        <div class="hud-shell-body" id="hud-body"></div>
+      </section>
+    </div>
+  </div>
+  <div class="sr-only" aria-live="polite" id="announce"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  /* Icon paths: components/core/Icon.jsx (Lucide subset, 1.75 stroke). */
+  var ICONS = {
+    'check': '<path d="M20 6 9 17l-5-5"/>',
+    'check-check': '<path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/>',
+    'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    'clock': '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    'chevron-right': '<path d="m9 18 6-6-6-6"/>',
+    'folder-open': '<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>',
+    'file-text': '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+    'globe': '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+    'lock': '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    'pencil': '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+    'book-open': '<path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/>',
+    'settings-2': '<path d="M14 17H5"/><path d="M19 7h-9"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>',
+    'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+    'radar': '<path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M12 18h.01"/><path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/>'
+  };
+  function icon(name, size, label) {
+    var a = label ? ' role="img" aria-label="' + esc(label) + '"' : ' aria-hidden="true"';
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" style="flex:none"' + a + '>' + ICONS[name] + '</svg>';
+  }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  document.querySelectorAll('[data-icon]').forEach(function (el) { el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon, +el.dataset.size || 14)); });
+
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  var NEXT_DEFAULT = 'compare the two finalist quotes';
+  var REENTRY = { lead: 'Welcome back to House', rest: 'away 23 days · 3 changes · 1 blocker · 2 suggestions waiting' };
+  function freshSuggestions() {
+    return [
+      { id: 'sg-file', text: 'File 4 Saturday captures → House ▸ Quotes', icon: 'folder-open', done: 'Filed 4 captures → House ▸ Quotes', status: 'waiting' },
+      { id: 'sg-email', text: 'Draft: email to contractor about subfloor', icon: 'pencil', done: 'Drafted email to contractor about subfloor → House', status: 'waiting' }
+    ];
+  }
+  var state = { phase: 'present', suggestions: freshSuggestions(), next: NEXT_DEFAULT, enter: false };
+
+  var hudBody = document.getElementById('hud-body');
+  var actionLine = document.getElementById('action-line');
+  var announce = document.getElementById('announce');
+  var win = document.getElementById('win');
+  var noteNext = document.getElementById('note-next');
+
+  function say(msg) { announce.textContent = ''; setTimeout(function () { announce.textContent = msg; }, 30); }
+  function zone(title, n, inner, delay) {
+    var cls = state.enter ? ' kit-in' : '';
+    var st = state.enter ? ' style="animation-delay:' + delay + 'ms"' : '';
+    return '<section class="kit-zone' + cls + '"' + st + '><h3>' + title + (n != null ? '<span class="n">' + n + '</span>' : '') + '<span class="sp"></span></h3>' + inner + '</section>';
+  }
+  function waitingCount() { return state.suggestions.filter(function (s) { return s.status === 'waiting'; }).length; }
+
+  function suggestionHTML(s) {
+    if (s.status === 'waiting') {
+      return '<div class="sg" tabindex="0" data-id="' + s.id + '" aria-keyshortcuts="Enter Delete" aria-label="Steward suggestion, waiting: ' + esc(s.text) + '. Enter accepts, Delete dismisses.">' +
+        '<span class="hud-chip"><span class="hud-chip-label">' + icon(s.icon, 13) + '<span>' + esc(s.text) + '</span></span>' +
+        '<button type="button" class="hud-chip-act hud-chip-yes" data-act="accept" aria-label="Accept suggestion: ' + esc(s.text) + '" title="Accept">' + icon('check', 13) + '</button>' +
+        '<button type="button" class="hud-chip-act hud-chip-no" data-act="dismiss" aria-label="Dismiss suggestion: ' + esc(s.text) + '" title="Dismiss">' + icon('x', 13) + '</button></span>' +
+        '<span class="sg-meta"><span>Steward suggestion · waiting</span><span class="keys" aria-hidden="true"><kbd>↩</kbd> accept <kbd>⌫</kbd> dismiss</span></span></div>';
+    }
+    var accepted = s.status === 'accepted';
+    return '<div class="rcpt-line' + (accepted ? ' pop' : ' dismissed') + '" data-id="' + s.id + '">' +
+      icon(accepted ? 'check-check' : 'x', 14, accepted ? 'Accepted' : 'Dismissed') +
+      '<span>' + (accepted ? esc(s.done) : 'Dismissed · ' + esc(s.text)) + '</span><span aria-hidden="true">·</span>' +
+      '<button type="button" class="link-btn" data-act="undo" aria-label="Undo: ' + esc(accepted ? s.done : 'dismiss ' + s.text) + '">undo</button></div>';
+  }
+
+  function render(focusId, focusUndo) {
+    if (state.phase === 'ended') { renderReceipt(); return; }
+    actionLine.innerHTML = 'ready · saves to <b>Kitchen Flooring</b>';
+    var w = waitingCount();
+    hudBody.innerHTML =
+      zone('Signals', null, '<div class="cat-digest" role="status"><span class="row1">' + icon('clock', 13) + '<b>' + REENTRY.lead + '</b></span><span>' + REENTRY.rest + '</span></div>', 0) +
+      zone('Suggestions', w + ' waiting', '<div class="sg-list">' + state.suggestions.map(suggestionHTML).join('') + '</div>', 70) +
+      zone('Run', null,
+        '<div class="hud-job"><div class="hud-job-stages">' +
+          '<div class="hud-job-stage" data-state="done">' + icon('check', 11) + '<span>read</span></div>' +
+          '<div class="hud-job-stage" data-state="active"><span class="hud-job-dot" aria-hidden="true"></span><span>compare</span></div>' +
+          '<div class="hud-job-stage" data-state="pending"><span class="hud-job-dot" aria-hidden="true"></span><span>cite</span></div></div>' +
+        '<div class="hud-job-rail" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" aria-label="Run 14 progress">' +
+          '<div class="hud-job-base"></div><div class="hud-job-run" style="width:50%"></div>' +
+          '<span class="hud-job-station" data-on="true" style="left:calc(33.3% - 2.7px)"></span><span class="hud-job-station" data-on="false" style="left:calc(66.6% - 5.3px)"></span><span class="hud-job-station" data-on="false" style="left:calc(100% - 8px)"></span>' +
+          '<div class="hud-job-needle" style="left:50%"></div></div>' +
+        '<div class="hud-job-note"><b>Run 14</b> · comparing 2 quotes · live</div></div>', 140) +
+      zone('Receipts', null,
+        '<div class="hud-receipt"><div class="hud-receipt-top"><span>dunton — receipt</span><span>0142</span></div>' +
+        '<div class="hud-receipt-lines"><span><b>12</b> sources saved</span><span>→ <b>Kitchen Flooring</b></span></div></div>', 210);
+    state.enter = false;
+    if (focusId) {
+      var row = hudBody.querySelector('[data-id="' + focusId + '"]');
+      var target = row && (focusUndo ? row.querySelector('[data-act="undo"]') : row);
+      if (target) target.focus();
+    }
+  }
+
+  function renderReceipt() {
+    var acc = state.suggestions.filter(function (s) { return s.status === 'accepted'; });
+    var w = waitingCount();
+    var cf = '';
+    var colors = ['--zone-chrome', '--zone-receipt', '--zone-review', '--zone-tray', '--zone-status'];
+    for (var i = 0; i < 10; i++) cf += '<i class="hud-cf" aria-hidden="true" style="left:' + (6 + i * 9.5) + '%;background:var(' + colors[i % 5] + ');animation-delay:' + ((i * 53) % 340) + 'ms"></i>';
+    actionLine.innerHTML = 'session closed · <b>receipted</b> 🎉';
+    hudBody.innerHTML = zone('Receipt', null,
+      '<div class="hud-receipt hud-receipt-in" role="status" aria-label="Session receipt">' + cf +
+        '<div class="hud-receipt-top"><span>dunton — receipt</span><span>0143</span></div>' +
+        '<div class="hud-receipt-mark">' + icon('check-check', 24, 'Saved') + '<span class="hud-receipt-title">saved!</span></div>' +
+        '<div class="hud-receipt-lines">' +
+          '<span>kept · <b>3</b> in House</span>' +
+          '<span>accepted · <b>' + acc.length + '</b>' + (acc.length ? ' — ' + acc.map(function (s) { return esc(s.done); }).join('; ') : '') + '</span>' +
+          '<span>still waiting · <b>' + w + '</b>' + (w ? ' — ' + state.suggestions.filter(function (s) { return s.status === 'waiting'; }).map(function (s) { return esc(s.text); }).join('; ') : '') + '</span>' +
+        '</div>' +
+        '<div class="next-field"><label for="next-input">Next:</label><input id="next-input" type="text" value="' + esc(state.next) + '" autocomplete="off"></div>' +
+        '<div class="hud-receipt-acts"><button type="button" class="hud-btn hud-btn-neutral hud-btn-sm" id="btn-back">' + icon('rotate-ccw', 13) + 'Back to House</button></div>' +
+        '<svg class="hud-receipt-wm" width="96" height="96" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M22 4v23" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M22 12.5a7.5 7.5 0 1 0 0 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
+      '</div>', 0);
+    var input = document.getElementById('next-input');
+    input.addEventListener('input', function () {
+      state.next = input.value;
+      noteNext.textContent = 'Next: ' + (input.value.trim() || '…');
+    });
+    document.getElementById('btn-back').addEventListener('click', function () { state.phase = 'present'; render(); say('Back in House.'); });
+  }
+
+  function act(id, what) {
+    var s = state.suggestions.find(function (x) { return x.id === id; });
+    if (!s) return;
+    if (what === 'accept' && s.status === 'waiting') { s.status = 'accepted'; render(id, true); say(s.done + '. Undo available.'); }
+    else if (what === 'dismiss' && s.status === 'waiting') { s.status = 'dismissed'; render(id, true); say('Dismissed: ' + s.text + '. Undo available.'); }
+    else if (what === 'undo') { s.status = 'waiting'; render(id, false); say('Undone. ' + s.text + ' is waiting again.'); }
+  }
+  hudBody.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var row = b.closest('[data-id]'); act(row.dataset.id, b.dataset.act);
+  });
+  hudBody.addEventListener('keydown', function (e) {
+    var row = e.target.closest('.sg'); if (!row || e.target !== row) return;
+    if (e.key === 'Enter') { e.preventDefault(); act(row.dataset.id, 'accept'); }
+    else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); act(row.dataset.id, 'dismiss'); }
+  });
+
+  /* Re-entry: the HUD morphs open (440ms, needle ease), zones settle in order (kit-in), the "new" badge pops. */
+  var reentryTimer = 0;
+  function reentry() {
+    clearTimeout(reentryTimer);
+    state.phase = 'present';
+    state.suggestions = freshSuggestions();
+    render();
+    win.classList.add('is-away');
+    say('Away for 23 days.');
+    reentryTimer = setTimeout(function () {
+      state.enter = true;
+      render();
+      win.classList.remove('is-away');
+      var d = document.getElementById('delta-new');
+      d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop');
+      say(REENTRY.lead + ' · ' + REENTRY.rest);
+    }, reduced.matches ? 60 : 650);
+  }
+  function endSession() { clearTimeout(reentryTimer); win.classList.remove('is-away'); state.phase = 'ended'; render(); say('Session receipt printed.'); }
+  function reset() {
+    clearTimeout(reentryTimer); win.classList.remove('is-away');
+    state = { phase: 'present', suggestions: freshSuggestions(), next: NEXT_DEFAULT, enter: false };
+    noteNext.textContent = 'Next: ' + NEXT_DEFAULT; render();
+  }
+  function setTheme(dark) {
+    if (dark) document.documentElement.setAttribute('data-theme', 'dark'); else document.documentElement.removeAttribute('data-theme');
+    document.getElementById('btn-ink').setAttribute('aria-pressed', String(dark));
+    document.getElementById('btn-cream').setAttribute('aria-pressed', String(!dark));
+  }
+  document.getElementById('btn-reentry').addEventListener('click', reentry);
+  document.getElementById('btn-end').addEventListener('click', endSession);
+  document.getElementById('btn-reset').addEventListener('click', reset);
+  document.getElementById('btn-cream').addEventListener('click', function () { setTheme(false); });
+  document.getElementById('btn-ink').addEventListener('click', function () { setTheme(true); });
+  setTheme(document.documentElement.getAttribute('data-theme') === 'dark');
+  if (!new URLSearchParams(location.search).get('theme')) {
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) { setTheme(e.matches); });
+  }
+  render();
+
+  /* Height for host iframes. Measures the stage, not the viewport, so the iframe can shrink as well as grow. */
+  var stage = document.getElementById('stage');
+  var lastH = 0;
+  function postHeight() {
+    if (window.parent === window) return;
+    var h = Math.ceil(stage.getBoundingClientRect().height);
+    if (h === lastH) return;
+    lastH = h;
+    window.parent.postMessage({ type: 'dunton-real-browser:height', height: h }, '*');
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(postHeight).observe(stage);
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', postHeight);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(postHeight);
+  postHeight();
+})();
+</script>
+</body>
+</html>

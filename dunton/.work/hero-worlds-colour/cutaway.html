@@ -1,0 +1,1927 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton — Cutaway</title>
+<meta name="description" content="Dunton is a browser for projects that last weeks. Tabs come and go; your Projects stay.">
+<!--
+  World: cutaway. The Project house, cut open floor by floor.
+  Medium: coloured pencil and ink on cream, an architect's section drawing. Every picture is drawn by the
+  script below, seeded, so it is the same on every load. Finished drawings are baked to bitmaps once.
+
+  Drop-in slots. Each scene first tries art/cutaway-<slot>.jpg; if it loads, it replaces the code art.
+    a           2400 x 1500   hero, the street front closed (cut 0.00)
+    b           2400 x 1500   hero, the house cut open (cut 1.00); a and b cross-fade with the cut
+    a-portrait  1170 x 2532   hero on phones, closed
+    b-portrait  1170 x 2532   hero on phones, open
+    c           2880 x 2200   the real thing: the main room under the roof, the House Project desk
+    e           2880 x 1700   No. 01, the Projects room
+    f           2880 x 1700   No. 02, the hall and the note on the door
+    g           2880 x 1700   No. 03, Steward's room and its trays
+    h           2880 x 1700   No. 04, the cellar and its drawers of plain files
+    i           2880 x 1300   the hidden delight: the front step at dusk
+    j           2880 x 2400   questions: the stairwell in the evening
+    d           2880 x 1800   closing: the house from the street, every room lit
+  The probes' ERR_FILE_NOT_FOUND messages are expected while the folder is empty.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --magenta:#E4599B; --teal:#3ECFB2; --sun:#FFC945; --coral:#FF6B4A; --violet:#8B5CF6;
+  --cream:#FFF7EC; --ink:#33291F; --ink-2:#4a3e31;
+  --head:'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --body:'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --mono:'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --gutter:clamp(16px,3vw,40px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#3a2c22;color:var(--ink)}
+body{font:400 16px/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+.mono{font-family:var(--mono);font-size:12px;line-height:1.5;letter-spacing:.02em}
+
+/* ---------- art plumbing ---------- */
+.art{position:absolute;inset:0;overflow:hidden;isolation:isolate;z-index:0}
+.art svg.layer{position:absolute;inset:0;width:100%;height:100%;display:block}
+.drop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;display:none;z-index:2}
+.drop.on{display:block}
+.paper{position:absolute;inset:0;z-index:3;background-image:var(--paper-tile);background-size:300px 300px;mix-blend-mode:multiply;opacity:.55;pointer-events:none}
+.has-art .paper{display:none}
+.room{position:relative;overflow:hidden}
+/* the cut between two floors: the slab sliced through, poché hatching between two firm ink lines */
+.slab{position:relative;z-index:6;height:24px;margin:-12px 0;pointer-events:none;
+  background:repeating-linear-gradient(-45deg,rgba(42,32,24,.8) 0 1.4px,transparent 1.4px 7px),#DCAE8C;
+  border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+
+/* ---------- paper: cards and sheets laid on the drawing, inked with a quick frame ---------- */
+.card,.sheet{position:relative;background:var(--cream);border-radius:3px}
+.card,.sheet{box-shadow:10px 16px 30px -14px rgba(38,30,70,.55),0 1px 0 rgba(51,41,31,.08)}
+.sheet-ink{position:absolute;left:-12px;top:-12px;width:calc(100% + 24px);height:calc(100% + 24px);pointer-events:none;overflow:visible;z-index:2}
+.tape{position:absolute;z-index:3;top:-11px;width:64px;height:22px;background:rgba(255,201,69,.78);mix-blend-mode:multiply;pointer-events:none;
+  clip-path:polygon(3% 8%,97% 0,100% 92%,0 100%)}
+.tape.t1{left:-14px;transform:rotate(-8deg)}
+.tape.t2{right:-14px;transform:rotate(7deg)}
+.pin{position:absolute;z-index:3;top:-7px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff9a82 0 22%,#FF6B4A 23% 62%,#b8452e 63%);box-shadow:2px 3px 3px rgba(40,20,10,.35);pointer-events:none}
+
+.cta{display:inline-flex;align-items:center;gap:10px;padding:14px 22px 14px 18px;border-radius:999px;background:var(--ink);color:var(--cream);
+  font:600 16px/1 var(--body);text-decoration:none;transition:transform .2s ease, background .2s ease}
+.cta svg{width:18px;height:18px}
+.cta:hover{transform:translateY(-1px);background:#463a2d}
+.cta:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.wait{display:inline-block;margin-top:14px;font:500 14px/1.3 var(--body);text-decoration:none;border-bottom:1px solid rgba(51,41,31,.45);padding-bottom:2px}
+.wait:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.fig{margin:0;color:var(--ink);background:var(--cream);padding:6px 10px;border-radius:3px;display:inline-block;max-width:62ch;box-shadow:0 6px 16px -10px rgba(38,30,70,.5)}
+
+/* ---------- header ---------- */
+.top-bar{position:absolute;z-index:8;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:20px var(--gutter)}
+.mark{display:inline-flex;align-items:center;gap:7px;font:300 27px/1 var(--head);letter-spacing:-.02em;text-decoration:none;font-variation-settings:'opsz' 48}
+.mark svg{width:28px;height:28px;flex:none}
+.mark:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:3px}
+.top-bar a.dl{font:500 14px/1 var(--body);text-decoration:none;background:var(--cream);padding:9px 14px;border-radius:999px;border:1px solid rgba(51,41,31,.3)}
+.top-bar a.dl:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+/* ---------- 1. hero: the street front, 07:30 ---------- */
+.hero{position:relative;height:100svh;min-height:640px;max-height:1200px;overflow:hidden}
+#heroFront{will-change:transform}
+#heroSmoke{will-change:transform}
+.copy{position:absolute;z-index:4;left:var(--gutter);top:clamp(104px,15vh,150px);width:min(700px,50vw)}
+h1{margin:0;font:700 clamp(40px,4.1vw,66px)/1.0 var(--head);letter-spacing:-.035em;font-variation-settings:'opsz' 96}
+h1 span{display:block}
+.lede{margin:clamp(14px,2.4vh,22px) 0 0;max-width:34ch;font:400 clamp(16px,1.35vw,20px)/1.45 var(--body);color:var(--ink-2)}
+.copy .cta{margin-top:clamp(18px,3vh,28px)}
+.copy .wait{display:table;margin:12px 0 0}
+
+.control{position:absolute;z-index:5;left:var(--gutter);bottom:clamp(28px,5vh,56px);display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:calc(100% - 32px)}
+.label{display:flex;align-items:center;gap:12px;background:var(--cream);border:1px solid rgba(51,41,31,.25);border-radius:3px;padding:8px 14px}
+.label label{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.label output{font:500 13px/1 var(--mono);min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.caption{margin:0;max-width:52ch;color:var(--ink);background:var(--cream);padding:6px 10px;border-radius:3px}
+
+input[type=range]{-webkit-appearance:none;appearance:none;width:clamp(150px,14vw,210px);height:32px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--ink);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-9px;border-radius:50%;background:var(--sun);border:2px solid var(--ink)}
+input[type=range]::-moz-range-track{height:2px;background:var(--ink)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--sun);border:2px solid var(--ink)}
+input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
+
+/* arrival: one, then rest */
+.arrive .copy > *{animation:up .9s cubic-bezier(.2,.7,.2,1) backwards}
+.arrive .copy .lede{animation-delay:.12s}.arrive .copy .cta,.arrive .copy .wait{animation-delay:.22s}
+.arrive .control{animation:up .9s 1.2s cubic-bezier(.2,.7,.2,1) backwards}
+/* the one ambient loop: the chimney smoke leans a little in the air */
+#heroSmoke{animation:lean 8s ease-in-out infinite alternate}
+.paused #heroSmoke{animation-play-state:paused}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+@keyframes lean{from{transform:translateX(-3px)}to{transform:translateX(4px)}}
+
+/* ---------- 2. the real thing: the main room under the roof ---------- */
+.s2{padding:clamp(150px,22vh,230px) var(--gutter) clamp(120px,16vh,170px)}
+.s2 .inner{position:relative;z-index:4;max-width:1100px;margin:0 auto}
+.s2 .head{display:inline-block;padding:22px 26px 20px;max-width:min(560px,100%)}
+h2{margin:0;font:650 clamp(36px,4.2vw,64px)/1.02 var(--head);letter-spacing:-.03em;max-width:14ch}
+.invite{display:inline-flex;align-items:center;gap:8px;margin:16px 0 0;padding:6px 10px;border-radius:3px;background:rgba(255,201,69,.25);transition:background .5s ease}
+.invite.lit{background:var(--sun)}
+.s2 .sheet{margin:30px 0 0;padding:10px}
+.s2 .sheet iframe{display:block;width:100%;height:720px;border:0;border-radius:2px;background:var(--cream)}
+.s2 .fig{margin-top:clamp(90px,10vw,130px)}
+.nudge{animation:nudge 1.1s cubic-bezier(.3,.7,.3,1) 1}
+@keyframes nudge{28%{transform:translateY(-9px) rotate(-.5deg)}58%{transform:translateY(2px) rotate(.15deg)}100%{transform:none}}
+
+/* ---------- 3. four floors, four feature rows ---------- */
+.features{position:relative}
+.row .wrap{position:relative;z-index:4;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,84px);align-items:center;
+  max-width:1240px;margin:0 auto;padding:clamp(120px,15vh,170px) var(--gutter) clamp(130px,16vh,180px);min-height:clamp(700px,92vh,900px)}
+.row.flip .wrap{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.row.flip .text{order:2}
+.text.card{padding:26px 30px 30px;max-width:440px}
+.kicker{margin:0 0 14px;letter-spacing:.06em;color:var(--ink-2)}
+h3{margin:0;font:650 clamp(32px,3.3vw,50px)/1.04 var(--head);letter-spacing:-.025em}
+.row .text p.body{margin:16px 0 0;max-width:34ch;font:400 clamp(17px,1.3vw,19px)/1.5 var(--body);color:var(--ink-2)}
+.row figure{margin:0}
+.scene{position:relative;display:flex;align-items:center;padding:clamp(30px,4vw,58px) clamp(22px,3.6vw,52px);min-height:clamp(330px,31vw,450px)}
+.scene .sheet{z-index:4;width:var(--sw,62%);margin:0 0 0 auto;padding:7px;transform:rotate(var(--rot,0deg))}
+.scene.left .sheet{margin:0 auto 0 0}
+.scene.mid .sheet{margin:auto}
+.crop{position:relative;overflow:hidden;width:100%;border-radius:2px}
+.crop iframe{position:absolute;left:0;top:0;width:1180px;height:830px;border:0;transform-origin:0 0;pointer-events:none}
+.row figcaption{margin-top:14px}
+
+/* ---------- 4. the hidden delight: the front step at dusk ---------- */
+.porch{min-height:clamp(560px,70vh,700px)}
+.find{position:absolute;z-index:5;left:max(var(--gutter),calc(50% - 600px));bottom:clamp(64px,9vh,100px);width:min(330px,calc(100% - 32px));padding:16px 18px 18px}
+.find p{margin:0}
+.find p + p{margin-top:6px;font-size:15px;color:var(--ink-2)}
+.find button{margin-top:12px;font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;background:transparent;color:var(--ink);border:1px solid var(--ink);border-radius:999px;padding:9px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.find button::before{content:"";width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;transition:background .3s ease}
+.find button[aria-pressed=true]::before{background:var(--sun)}
+.find button:hover{background:rgba(255,201,69,.35)}
+.find button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#porch-cap{position:absolute;z-index:5;left:max(var(--gutter),calc(50% - 600px));top:clamp(56px,8vh,90px);max-width:min(44ch,calc(100% - 32px))}
+.porch .lightlayer{opacity:0;transition:opacity .7s ease}
+.porch.lit .lightlayer{opacity:1}
+.porch .darklayer{transition:opacity .7s ease}
+.porch.lit .darklayer{opacity:.45}
+
+/* ---------- 5. questions: the stair, the heading sticks ---------- */
+.faq .wrap{position:relative;z-index:4;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(28px,6vw,96px);max-width:1180px;margin:0 auto;padding:clamp(120px,15vh,170px) var(--gutter) clamp(120px,15vh,170px)}
+.stick{position:sticky;top:88px;align-self:start}
+.stick .card{display:inline-block;padding:18px 24px 16px}
+.stick .fig{margin-top:14px;max-width:30ch}
+.answers{padding:8px 36px 10px}
+.qa{border-top:1px solid rgba(51,41,31,.22);padding:32px 0 60px}
+.qa:first-child{border-top:0}
+.qa h3{font:600 clamp(21px,1.7vw,25px)/1.25 var(--head);letter-spacing:-.01em;margin:0 0 10px}
+.qa p{margin:0;max-width:44ch;font-size:18px;line-height:1.55;color:var(--ink-2)}
+
+/* ---------- 6. closing: evening, every room lit ---------- */
+.close-s{min-height:94svh}
+.close-s .inner{position:absolute;z-index:4;left:max(var(--gutter),calc(50% - 640px));top:clamp(110px,16vh,170px);padding:30px 34px 30px;max-width:min(520px,calc(100% - 32px))}
+p.close{margin:0;max-width:13ch;font:650 clamp(40px,4.6vw,72px)/1.02 var(--head);letter-spacing:-.03em}
+.close-s .cta{margin-top:28px}
+.close-s .wait{display:table;margin:14px 0 0}
+.close-s .fig{position:absolute;z-index:4;left:max(var(--gutter),calc(50% - 640px));bottom:clamp(40px,6vw,80px)}
+
+/* ---------- 7. footer: the ground under the street ---------- */
+.foot{position:relative;padding:44px var(--gutter) 40px}
+.foot .art svg{position:absolute;inset:0;width:100%;height:100%}
+footer{position:relative;z-index:4;max-width:1180px;margin:0 auto;padding:30px 34px 22px;display:grid;grid-template-columns:2fr repeat(3,1fr);gap:28px;font-size:14px}
+footer h4{margin:0 0 10px;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+footer ul{list-style:none;margin:0;padding:0}
+footer li{margin:0 0 7px}
+footer a{text-decoration:none;color:var(--ink-2)}
+footer a:hover{color:var(--ink);text-decoration:underline}
+footer a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+footer .legal{grid-column:1/-1;margin:16px 0 0;padding-top:16px;border-top:1px solid rgba(51,41,31,.18);color:#6b5d4d;font-size:13px}
+
+.settled *, .settled *::before{animation:none !important}
+@media (prefers-reduced-motion: reduce){ *{animation:none !important;transition:none !important} }
+
+/* portrait and narrow screens: words on top, the house below them */
+@media (max-aspect-ratio: 29/20), (max-width: 860px){
+  .copy{left:16px;right:16px;width:auto;top:clamp(78px,10svh,104px)}
+  .control{left:16px;right:16px;bottom:18px}
+  .label{width:100%;justify-content:space-between}
+  input[type=range]{flex:1;width:auto;min-width:0}
+}
+@media (max-width:760px){
+  h1{font-size:clamp(36px,10.4vw,46px)}
+  .lede{font-size:16px;max-width:30ch}
+  .copy .cta{margin-top:16px}
+  .caption{font-size:11px}
+  .row .wrap,.row.flip .wrap{grid-template-columns:minmax(0,1fr);gap:26px;min-height:0}
+  .row.flip .text{order:0}
+  .scene .sheet{width:var(--swm,90%)}
+  .faq .wrap{grid-template-columns:minmax(0,1fr);gap:20px}
+  .stick{top:0;z-index:3;padding:10px 0 6px}
+  .stick .fig{display:none}
+  .answers{padding:4px 20px 4px}
+  .qa{padding:24px 0 34px}
+  .close-s .inner{left:16px;right:16px}
+  .close-s .fig{left:16px;right:16px;bottom:18px}
+  footer{grid-template-columns:repeat(3,minmax(0,1fr));padding:24px 20px 18px}
+  footer .brand{grid-column:1/-1}
+  .find{left:16px;right:16px;width:auto;bottom:18px}
+  #porch-cap{left:16px;top:22px}
+}
+</style>
+<script>
+/* Listen before the iframe can load: the real browser posts its height as soon as it renders. */
+addEventListener('message', function(e){
+  var f = document.getElementById('real');
+  if (!f || e.source !== f.contentWindow || !e.data || e.data.type !== 'dunton-real-browser:height') return;
+  var h = Number(e.data.height);
+  if (h > 0 && h < 4000) { f.style.height = Math.ceil(h) + 'px'; if (window.__placeSheet) window.__placeSheet(); }
+});
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- coloured pencil: pigment only sits on the tooth of the paper, in long directional strokes -->
+    <filter id="pencilL" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03 0.85" numOctaves="3" seed="4" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -4.2 2.35" result="a"/>
+      <feComposite in="SourceGraphic" in2="a" operator="in" result="g"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="9" result="w"/>
+      <feDisplacementMap in="g" in2="w" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="pencil" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03 0.85" numOctaves="3" seed="6" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -4.2 2.75" result="a"/>
+      <feComposite in="SourceGraphic" in2="a" operator="in" result="g"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="9" result="w"/>
+      <feDisplacementMap in="g" in2="w" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="pencilH" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03 0.85" numOctaves="3" seed="8" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -4.2 3.15" result="a"/>
+      <feComposite in="SourceGraphic" in2="a" operator="in" result="g"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="9" result="w"/>
+      <feDisplacementMap in="g" in2="w" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- a fine nib: the ink line wavers a little -->
+    <filter id="nib" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="2" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- the cut: walls and floors sliced through, warm stone with 45° hatching -->
+    <pattern id="secHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="7" height="7" fill="#DCAE8C"/><rect width="1.4" height="7" fill="#2A2018" fill-opacity=".78"/>
+    </pattern>
+    <pattern id="earthHatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="14" height="14" fill="#C98C55"/><rect width="1.1" height="14" fill="#2A2018" fill-opacity=".36"/><circle cx="7" cy="4" r="1.1" fill="#2A2018" fill-opacity=".32"/>
+    </pattern>
+    <pattern id="roofHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+      <rect width="6" height="6" fill="#D8573A"/><rect width="1.2" height="6" fill="#2A2018" fill-opacity=".55"/>
+    </pattern>
+  </defs>
+</svg>
+
+<header class="top-bar">
+  <a class="mark" href="#" aria-label="dunton, home"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true" stroke-width="2.4" stroke-linecap="round"><path d="M22 12.5A7.5 7.5 0 0 0 14.15 11.79" stroke="#3ECFB2"/><path d="M14.15 11.79A7.5 7.5 0 0 0 10 18.5" stroke="#FFC945"/><path d="M10 18.5A7.5 7.5 0 0 0 14.15 25.21" stroke="#FF6B4A"/><path d="M14.15 25.21A7.5 7.5 0 0 0 22 24.5" stroke="#8B5CF6"/><path d="M22 4v23" stroke="#33291F"/></svg>dunton</a>
+  <a class="dl" href="#add">Add to Chrome</a>
+</header>
+
+<main>
+<!-- 1. Hero: 07:30, the street front -->
+<section class="hero arrive" id="hero" aria-labelledby="hero-title">
+  <div class="art" aria-hidden="true">
+    <svg id="heroBack" class="layer" viewBox="0 0 1600 1000" preserveAspectRatio="xMaxYMax slice"></svg>
+    <svg id="heroFront" class="layer" viewBox="0 0 1600 1000" preserveAspectRatio="xMaxYMax slice"></svg>
+    <svg id="heroSmoke" class="layer" viewBox="0 0 1600 1000" preserveAspectRatio="xMaxYMax slice"></svg>
+    <div class="paper"></div>
+    <img class="drop" id="artB" alt="">
+    <img class="drop" id="artA" alt="">
+  </div>
+
+  <div class="copy">
+    <h1 id="hero-title"><span>Tabs are windows.</span> <span>Projects are the house.</span></h1>
+    <p class="lede">A browser where tabs come and go, and your Projects stay for weeks.</p>
+    <a class="cta" href="#add"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Add to Chrome</a>
+    <a class="wait" href="#add">Mac browser: join the waitlist</a>
+  </div>
+
+  <div class="control">
+    <div class="label">
+      <label for="dial">The cut</label>
+      <input id="dial" type="range" min="0" max="1" step="0.01" value="0" aria-describedby="dial-cap">
+      <output for="dial" id="dialOut">0.00</output>
+    </div>
+    <p class="caption mono" id="dial-cap">Fig. 1 — 07:30. The street front. Every window is lit, like a tab.</p>
+  </div>
+</section>
+
+<div class="slab" aria-hidden="true"></div>
+
+<!-- 2. The real thing: 10:40, the main room under the roof -->
+<section class="s2 room" id="real-thing" aria-labelledby="s2-title">
+  <div class="art" aria-hidden="true">
+    <svg id="s2art" class="layer"></svg>
+    <div class="paper"></div>
+    <img class="drop" data-slot="c" alt="">
+  </div>
+  <div class="inner">
+    <div class="head card"><svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.5" stroke-linecap="round" opacity=".85"/></g></svg>
+      <h2 id="s2-title">Not a picture. The real window.</h2>
+      <p class="invite mono" id="invite"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v11M2.5 7.5 7 12l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Click anything. Accept a suggestion, or come back after 23 days.</p>
+    </div>
+    <figure class="sheet" id="deskSheet" style="margin-left:0;margin-right:0">
+      <svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.6" stroke-linecap="round" opacity=".85"/></g></svg>
+      <iframe id="real" title="The Dunton browser, showing the House Project" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe>
+    </figure>
+    <p class="fig mono" id="s2-fig">Fig. 2 — 10:40, late morning. The real Dunton window, on the House Project desk under the roof.</p>
+  </div>
+</section>
+
+<div class="slab" aria-hidden="true"></div>
+
+<!-- 3. Four floors: noon to late afternoon -->
+<section class="features" id="features" aria-label="What Dunton does">
+  <article class="row room" id="f1" data-room="projects">
+    <div class="art" aria-hidden="true"><svg class="layer roomart"></svg><div class="paper"></div><img class="drop" data-slot="e" alt=""></div>
+    <div class="wrap">
+      <div class="text card"><svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></g></svg>
+        <p class="kicker mono">No. 01 · 12:10</p>
+        <h3>Projects, not tabs.</h3>
+        <p class="body">Tabs come and go. A Project keeps its pages, notes and open questions for weeks.</p>
+      </div>
+      <figure>
+        <div class="scene mid" style="--sw:44%;--swm:62%;--rot:.6deg">
+          <div class="sheet"><i class="tape t1"></i><i class="tape t2"></i><svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></g></svg>
+            <div class="crop" data-r="17,138,248,454"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: Projects and Kept" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+        </div>
+        <figcaption class="fig mono">Fig. 3 — Noon in the Projects room. The Projects list and what is Kept, from the real window.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <div class="slab" aria-hidden="true"></div>
+
+  <article class="row flip room" id="f2" data-room="hall">
+    <div class="art" aria-hidden="true"><svg class="layer roomart"></svg><div class="paper"></div><img class="drop" data-slot="f" alt=""></div>
+    <div class="wrap">
+      <div class="text card"><svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></g></svg>
+        <p class="kicker mono">No. 02 · 13:30</p>
+        <h3>Come back to it.</h3>
+        <p class="body">Away three weeks? Dunton shows what changed and what is next.</p>
+      </div>
+      <figure>
+        <div class="scene mid" style="--sw:62%;--swm:88%;--rot:-.8deg">
+          <div class="sheet"><i class="pin"></i><svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></g></svg>
+            <div class="crop" data-r="803,84,350,206"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: the return summary" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+        </div>
+        <figcaption class="fig mono">Fig. 4 — Early afternoon in the hall. The note on the door is the return summary, from the real window.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <div class="slab" aria-hidden="true"></div>
+
+  <article class="row room" id="f3" data-room="steward">
+    <div class="art" aria-hidden="true"><svg class="layer roomart"></svg><div class="paper"></div><img class="drop" data-slot="g" alt=""></div>
+    <div class="wrap">
+      <div class="text card"><svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></g></svg>
+        <p class="kicker mono">No. 03 · 15:00</p>
+        <h3>Steward suggests. You decide.</h3>
+        <p class="body">Steward tidies and proposes. Nothing is written until you accept.</p>
+      </div>
+      <figure>
+        <div class="scene mid" style="--sw:60%;--swm:86%;--rot:.5deg">
+          <div class="sheet"><svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></g></svg>
+            <div class="crop" data-r="803,288,350,222"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: Steward's suggestions" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+        </div>
+        <figcaption class="fig mono">Fig. 5 — Afternoon in Steward's room. Suggestions in the tray, waiting for a yes, from the real window.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <div class="slab" aria-hidden="true"></div>
+
+  <article class="row flip room" id="f4" data-room="cellar">
+    <div class="art" aria-hidden="true"><svg class="layer roomart"></svg><div class="paper"></div><img class="drop" data-slot="h" alt=""></div>
+    <div class="wrap">
+      <div class="text card"><svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></g></svg>
+        <p class="kicker mono">No. 04 · 17:30</p>
+        <h3>Receipts. Your files.</h3>
+        <p class="body">Every save leaves a receipt. A Project is a folder of plain files on your disk.</p>
+      </div>
+      <figure>
+        <div class="scene mid" style="--sw:66%;--swm:92%;--rot:-1deg">
+          <div class="sheet"><svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></g></svg>
+            <div class="crop" data-r="803,612,350,108"><iframe tabindex="-1" aria-hidden="true" scrolling="no" title="Crop of the real browser: a receipt" src="../../docs/brainstorming/19-identity-prototypes/real-browser.html?theme=light"></iframe></div></div>
+        </div>
+        <figcaption class="fig mono">Fig. 6 — Late afternoon in the cellar. A receipt in its drawer, from the real window.</figcaption>
+      </figure>
+    </div>
+  </article>
+</section>
+
+<div class="slab" aria-hidden="true"></div>
+
+<!-- 4. The hidden delight: 18:10, the front step -->
+<section class="porch room" id="porch" aria-labelledby="porch-title">
+  <div class="art" aria-hidden="true">
+    <svg id="porchArt" class="layer"></svg>
+    <svg id="porchLight" class="layer lightlayer"></svg>
+    <div class="paper"></div>
+    <img class="drop" data-slot="i" alt="">
+  </div>
+  <p class="fig mono" id="porch-cap" aria-live="polite">Fig. 7 — 18:10, dusk. The front step. The porch light is off.</p>
+  <div class="find card"><svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.3" stroke-linecap="round" opacity=".8"/></g></svg>
+    <p class="mono" id="porch-title">A brass switch by the front door.</p>
+    <p>Leave the light on for when you come back.</p>
+    <button type="button" id="delight" aria-pressed="false">Leave the light on</button>
+  </div>
+</section>
+
+<div class="slab" aria-hidden="true"></div>
+
+<!-- 5. Questions: 19:20, the stair -->
+<section class="faq room" id="faq" aria-labelledby="faq-title">
+  <div class="art" aria-hidden="true"><svg id="faqArt" class="layer"></svg><div class="paper"></div><img class="drop" data-slot="j" alt=""></div>
+  <div class="wrap">
+    <div class="stick">
+      <div class="card"><svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></g></svg><h2 id="faq-title">Questions.</h2></div>
+      <p class="fig mono">Fig. 8 — 19:20. The stair lamp is lit. Five questions on the way up.</p>
+    </div>
+    <div class="answers card"><svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></g></svg>
+      <div class="qa"><h3>Chrome or Mac?</h3><p>Dunton for Chrome comes first, as an extension. Dunton Browser for Mac comes later, on the same Projects.</p></div>
+      <div class="qa"><h3>Where do my Projects live?</h3><p>A Project is a folder of plain files you own. It works offline. The cloud is optional, and Dunton asks each time.</p></div>
+      <div class="qa"><h3>What does Dunton read?</h3><p>Only what you capture, when you capture it. Dunton never reads your history, cookies, passwords or form values.</p></div>
+      <div class="qa"><h3>Will Steward change things on its own?</h3><p>No. Steward never writes without your yes, and every write gets a receipt.</p></div>
+      <div class="qa"><h3>Do I give up tabs?</h3><p>No. Tabs still work as tabs. A Project just keeps what matters.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="slab" aria-hidden="true"></div>
+
+<!-- 6. Closing: 20:40, evening, every room lit -->
+<section class="close-s room" id="add" aria-labelledby="close-title">
+  <div class="art" aria-hidden="true"><svg id="closeArt" class="layer"></svg><div class="paper"></div><img class="drop" data-slot="d" alt=""></div>
+  <div class="inner card"><svg class="sheet-ink" aria-hidden="true"><g filter="url(#nib)"><path class="ink-path" fill="none" stroke="#33291F" stroke-width="1.5" stroke-linecap="round" opacity=".85"/></g></svg>
+    <p class="close" id="close-title">Let the tabs go. Keep the work.</p>
+    <a class="cta" href="#add"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Add to Chrome</a>
+    <a class="wait" href="#add">Mac browser: join the waitlist</a>
+  </div>
+  <p class="fig mono">Fig. 9 — 20:40, evening, from across the street. The tabs are shut. Every room is lit.</p>
+</section>
+</main>
+
+<div class="slab" aria-hidden="true"></div>
+
+<!-- 7. Footer, on the ground under the street -->
+<div class="foot room">
+  <div class="art" aria-hidden="true"><svg preserveAspectRatio="none"><rect width="100%" height="100%" fill="#B9773F"/><rect width="100%" height="100%" fill="url(#earthHatch)" opacity=".85"/></svg><div class="paper"></div></div>
+  <footer class="card">
+    <div class="brand"><a class="mark" href="#" aria-label="dunton, home"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true" stroke-width="2.4" stroke-linecap="round"><path d="M22 12.5A7.5 7.5 0 0 0 14.15 11.79" stroke="#3ECFB2"/><path d="M14.15 11.79A7.5 7.5 0 0 0 10 18.5" stroke="#FFC945"/><path d="M10 18.5A7.5 7.5 0 0 0 14.15 25.21" stroke="#FF6B4A"/><path d="M14.15 25.21A7.5 7.5 0 0 0 22 24.5" stroke="#8B5CF6"/><path d="M22 4v23" stroke="#33291F"/></svg>dunton</a><p class="mono" style="margin:10px 0 0;color:#6b5d4d">A browser for projects that last weeks.</p></div>
+    <div><h4>Product</h4><ul><li><a href="#add">Add to Chrome</a></li><li><a href="#add">Mac waitlist</a></li><li><a href="#real-thing">The real window</a></li></ul></div>
+    <div><h4>Projects</h4><ul><li><a href="#f1">How Projects work</a></li><li><a href="#f4">Receipts and files</a></li><li><a href="#faq">Questions</a></li></ul></div>
+    <div><h4>Dunton</h4><ul><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li><li><a href="#">Contact</a></li></ul></div>
+    <p class="legal">© 2026 Dunton. Chrome is a trademark of Google LLC. Illustrations: coloured pencil and ink.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+var NS = 'http://www.w3.org/2000/svg';
+/* the pencil tin: Dunton's five brights as pigments, deepened and broken the way pencils are */
+var P = {
+  ink:'#33291F', paper:'#FBF1E0', cream:'#FFF7EC',
+  magenta:'#E4599B', magD:'#B13A78', rose:'#F6AECD',
+  teal:'#3ECFB2', viridian:'#1E8C78', tealD:'#14665A', mint:'#A6EADB',
+  sun:'#FFC945', ochre:'#D9982A', sunL:'#FFE38E',
+  coral:'#FF6B4A', brick:'#B9462E', brickD:'#8A3322', peach:'#FFBFA8',
+  violet:'#8B5CF6', violetD:'#5D3DB8', lilac:'#CDBCFB', ultra:'#3B4BB5', ultraD:'#242C78', night:'#1D2366',
+  sky:'#86B4EC', skyL:'#CBE0F7',
+  wood:'#A2652F', woodL:'#D39B5B', woodD:'#6D4220',
+  stone:'#E5D2B0', stoneD:'#B89D77', lamp:'#FFE9A6', brass:'#D6A53A', leaf:'#3E9E64', leafD:'#226A48'
+};
+var BR = [P.magenta, P.teal, P.sun, P.coral, P.violet];
+var DEEP = [P.magD, P.viridian, P.ochre, P.brick, P.ultra];
+var LIT = [P.sunL, P.rose, P.mint, P.lilac, P.peach];
+var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function el(tag, attrs, parent){
+  var e = document.createElementNS(NS, tag);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function grp(parent, attrs){ return el('g', attrs || {}, parent); }
+function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function smooth(a, b, x){ x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+function fx(v){ return (Math.round(v * 10) / 10).toString(); }
+function pick(r, a){ return a[Math.floor(r() * a.length) % a.length]; }
+function R(x, y, w, h){ return 'M' + fx(x) + ' ' + fx(y) + 'h' + fx(w) + 'v' + fx(h) + 'h' + fx(-w) + 'Z'; }
+function poly(pts){ return 'M' + pts.map(function(p){ return fx(p[0]) + ' ' + fx(p[1]); }).join('L') + 'Z'; }
+function E(cx, cy, rx, ry){ ry = ry == null ? rx : ry; return 'M' + fx(cx - rx) + ' ' + fx(cy) + 'a' + fx(rx) + ' ' + fx(ry) + ' 0 1 0 ' + fx(2 * rx) + ' 0a' + fx(rx) + ' ' + fx(ry) + ' 0 1 0 ' + fx(-2 * rx) + ' 0Z'; }
+/* a window whose top corners round off like a browser tab: the page's one recurring shape */
+function TAB(x, y, w, h, rr){ var r = rr == null ? Math.min(w * .24, 14) : rr; return 'M' + fx(x) + ' ' + fx(y + h) + 'V' + fx(y + r) + 'Q' + fx(x) + ' ' + fx(y) + ' ' + fx(x + r) + ' ' + fx(y) + 'H' + fx(x + w - r) + 'Q' + fx(x + w) + ' ' + fx(y) + ' ' + fx(x + w) + ' ' + fx(y + r) + 'V' + fx(y + h) + 'Z'; }
+function leafPath(x, y, a, l, w){
+  var tx = x + Math.sin(a) * l, ty = y - Math.cos(a) * l, nx = Math.cos(a) * w, ny = Math.sin(a) * w, mx = (x + tx) / 2, my = (y + ty) / 2;
+  return 'M' + fx(x) + ' ' + fx(y) + 'Q' + fx(mx + nx) + ' ' + fx(my + ny) + ' ' + fx(tx) + ' ' + fx(ty) + 'Q' + fx(mx - nx) + ' ' + fx(my - ny) + ' ' + fx(x) + ' ' + fx(y) + 'Z';
+}
+/* mix a pencil colour with the paper: the soft first layer under the strokes */
+function tint(hex, k){
+  var a = parseInt(hex.slice(1), 16), b = parseInt(P.paper.slice(1), 16), o = '#';
+  [16, 8, 0].forEach(function(s){ var v = Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k); o += ('0' + v.toString(16)).slice(-2); });
+  return o;
+}
+
+/* ---------- the medium ---------- */
+/* One drawing level: a burnished tint, then pencil strokes on the paper tooth (rotated, so the strokes run on
+   a slant), then the ink. Later levels sit on top of earlier ones. */
+function level(parent, angle, press){
+  var g = grp(parent), L = {g:g, base:grp(g)};
+  var o = grp(g, {transform:'rotate(' + angle + ')', filter:'url(#' + (press || 'pencil') + ')'});
+  L.pen = grp(o, {transform:'rotate(' + (-angle) + ')'});
+  L.ink = inkGroup(g);
+  return L;
+}
+function pc(L, d, col, op, k){
+  el('path', {d:d, fill:tint(col, k == null ? .5 : k)}, L.base);
+  var p = el('path', {d:d, fill:col}, L.pen);
+  if (op != null && op !== 1) p.setAttribute('fill-opacity', op);
+  return p;
+}
+function pen(L, d, col, op){ return el('path', {d:d, fill:col, 'fill-opacity':op == null ? 1 : op}, L.pen); }
+function inkGroup(parent){ return el('g', {filter:'url(#nib)', fill:'none', stroke:P.ink, 'stroke-linecap':'round', 'stroke-linejoin':'round'}, parent); }
+function line(g, d, w, op){ if (!d) return null; return el('path', {d:d, 'stroke-width':w || 1.3, opacity:op == null ? .9 : op}, g); }
+function poche(g, d){ return el('path', {d:d, fill:'url(#secHatch)'}, g); }
+function flat(g, d, col, op){ return el('path', {d:d, fill:col, opacity:op == null ? 1 : op}, g); }
+function hatch(g, x0, y0, w, h, gap, wd, op){
+  var x1 = x0 + w, y1 = y0 + h, d = '';
+  for (var c = x0 + y0 + gap * .5; c < x1 + y1; c += gap){
+    var xa = Math.max(x0, c - y1), xb = Math.min(x1, c - y0);
+    if (xb > xa) d += 'M' + fx(xa) + ' ' + fx(c - xa) + 'L' + fx(xb) + ' ' + fx(c - xb);
+  }
+  line(g, d, wd || .7, op == null ? .45 : op);
+}
+
+/* ---------- small drawn things: s is the scale, base is the floor or shelf they stand on ---------- */
+function shelf(L, x, y, w, s){
+  var t = 5 + 2 * s;
+  pc(L, R(x, y, w, t), P.woodL, 1, .35);
+  line(L.ink, R(x, y, w, t) + 'M' + fx(x + 10 * s) + ' ' + fx(y + t) + 'l' + fx(8 * s) + ' ' + fx(12 * s) + 'M' + fx(x + w - 10 * s) + ' ' + fx(y + t) + 'l' + fx(-8 * s) + ' ' + fx(12 * s), .9, .8);
+}
+function books(L, x0, x1, base, hmax, r){
+  var x = x0, d = '';
+  while (x < x1 - 5){
+    var w = hmax * (.12 + r() * .13), h = hmax * (.6 + r() * .4), col = r() < .72 ? pick(r, BR) : pick(r, DEEP);
+    if (x + w > x1) break;
+    pc(L, R(x, base - h, w, h), col, 1, .28);
+    d += R(x, base - h, w, h) + 'M' + fx(x) + ' ' + fx(base - h + h * .14) + 'h' + fx(w) + 'M' + fx(x) + ' ' + fx(base - h * .16) + 'h' + fx(w);
+    x += w + (r() < .14 ? hmax * .1 : .5);
+  }
+  line(L.ink, d, .75, .75);
+}
+function boxFiles(L, x0, x1, base, h, r){
+  var x = x0, d = '';
+  while (x + h * .36 <= x1){
+    var w = h * (.3 + r() * .08), col = pick(r, BR);
+    pc(L, R(x, base - h, w, h), col, 1, .3);
+    pc(L, R(x + w * .18, base - h * .82, w * .64, h * .26), P.cream, 1, .1);
+    d += R(x, base - h, w, h) + R(x + w * .18, base - h * .82, w * .64, h * .26) + E(x + w / 2, base - h * .3, w * .14);
+    x += w + 1.2;
+  }
+  line(L.ink, d, .85, .8);
+}
+function plant(L, x, base, s, pot, r){
+  var ph = 26 * s, pw = 15 * s;
+  var potD = poly([[x - pw, base - ph], [x + pw, base - ph], [x + pw * .72, base], [x - pw * .72, base]]);
+  var stem = base - ph - 2 * s, d = '';
+  for (var i = 0; i < 7; i++){
+    var a = -1.15 + i * .38 + (r() - .5) * .2, l = (30 + r() * 22) * s, lp = leafPath(x, stem, a, l, l * .3);
+    pc(L, lp, i % 2 ? P.leaf : P.leafD, 1, .32);
+    d += lp;
+  }
+  pc(L, potD, pot || P.coral, 1, .3);
+  pc(L, R(x - pw - 2 * s, base - ph - 6 * s, 2 * pw + 4 * s, 7 * s), pot || P.coral, 1, .2);
+  line(L.ink, d, .8, .7);
+  line(L.ink, potD + R(x - pw - 2 * s, base - ph - 6 * s, 2 * pw + 4 * s, 7 * s), 1, .85);
+}
+function pendant(L, x, top, len, col, s){
+  var y = top + len, d = 'M' + fx(x - 20 * s) + ' ' + fx(y + 16 * s) + 'C' + fx(x - 18 * s) + ' ' + fx(y - 2 * s) + ' ' + fx(x + 18 * s) + ' ' + fx(y - 2 * s) + ' ' + fx(x + 20 * s) + ' ' + fx(y + 16 * s) + 'Z';
+  pc(L, E(x, y + 18 * s, 7 * s, 5 * s), P.lamp, 1, .05);
+  pc(L, d, col, 1, .3);
+  line(L.ink, 'M' + fx(x) + ' ' + fx(top) + 'V' + fx(y), .9, .7);
+  line(L.ink, d + E(x, y + 18 * s, 7 * s, 5 * s), 1, .85);
+}
+function bulb(L, x, top, len, s){
+  var y = top + len;
+  pc(L, E(x, y + 9 * s, 7 * s, 9 * s), P.lamp, 1, .05);
+  line(L.ink, 'M' + fx(x) + ' ' + fx(top) + 'V' + fx(y) + R(x - 3 * s, y - 3 * s, 6 * s, 5 * s) + E(x, y + 9 * s, 7 * s, 9 * s), .9, .8);
+}
+/* a framed picture: a tiny drawing of hills, or a pencilled plan */
+function picture(L, x, y, w, h, kind, frameCol){
+  var b = Math.max(3, Math.min(w, h) * .1);
+  pc(L, R(x, y, w, h), frameCol || P.woodL, 1, .3);
+  var ix = x + b, iy = y + b, iw = w - 2 * b, ih = h - 2 * b, d = R(x, y, w, h) + R(ix, iy, iw, ih);
+  if (kind === 'plan'){
+    pc(L, R(ix, iy, iw, ih), P.cream, 1, .05);
+    var pl = R(ix + iw * .15, iy + ih * .2, iw * .7, ih * .6) + 'M' + fx(ix + iw * .5) + ' ' + fx(iy + ih * .2) + 'v' + fx(ih * .35) + 'M' + fx(ix + iw * .15) + ' ' + fx(iy + ih * .55) + 'h' + fx(iw * .35);
+    el('path', {d:pl, fill:'none', stroke:P.ultra, 'stroke-width':1, opacity:.8}, L.ink);
+  } else {
+    pc(L, R(ix, iy, iw, ih), kind === 'sea' ? P.mint : P.skyL, 1, .1);
+    pc(L, E(ix + iw * .7, iy + ih * .32, Math.min(iw, ih) * .12), P.sun, 1, .1);
+    var hills = 'M' + fx(ix) + ' ' + fx(iy + ih * .7) + 'Q' + fx(ix + iw * .3) + ' ' + fx(iy + ih * .4) + ' ' + fx(ix + iw * .6) + ' ' + fx(iy + ih * .66) + 'T' + fx(ix + iw) + ' ' + fx(iy + ih * .58) + 'V' + fx(iy + ih) + 'H' + fx(ix) + 'Z';
+    pc(L, hills, kind === 'sea' ? P.ultra : P.leaf, 1, .2);
+  }
+  line(L.ink, d, .9, .8);
+}
+function winView(L, x, y, w, h, r){
+  var fr = Math.max(5, w * .08);
+  pc(L, TAB(x - fr, y - fr, w + 2 * fr, h + 2 * fr), P.cream, 1, .15);
+  pc(L, TAB(x, y, w, h), P.sky, 1, .45);
+  pc(L, E(x + w * .3, y + h * .78, w * .34, h * .26), P.leaf, 1, .3);
+  pc(L, E(x + w * .78, y + h * .3, w * .14, h * .06), P.cream, 1, .1);
+  var d = TAB(x - fr, y - fr, w + 2 * fr, h + 2 * fr) + TAB(x, y, w, h) + 'M' + fx(x + w / 2) + ' ' + fx(y) + 'V' + fx(y + h) + 'M' + fx(x) + ' ' + fx(y + h * .5) + 'H' + fx(x + w);
+  pc(L, R(x - fr * 1.6, y + h + fr, w + fr * 3.2, fr * .9), P.cream, 1, .2);
+  line(L.ink, d + R(x - fr * 1.6, y + h + fr, w + fr * 3.2, fr * .9), 1.1, .85);
+}
+function door(L, x, y, w, h, col){
+  pc(L, R(x, y, w, h), col, 1, .32);
+  var d = R(x, y, w, h), px = w * .14, pw = (w - 3 * px) / 2;
+  [[.06, .3], [.42, .22], [.7, .26]].forEach(function(p){
+    var a = R(x + px, y + h * p[0], pw, h * p[1]), b = R(x + 2 * px + pw, y + h * p[0], pw, h * p[1]);
+    pc(L, a, col, .5, .5); pc(L, b, col, .5, .5);
+    d += a + b;
+  });
+  line(L.ink, d, 1.1, .85);
+}
+function armchair(L, x, fl, s, col){
+  var back = 'M' + fx(x) + ' ' + fx(fl - 14 * s) + 'V' + fx(fl - 62 * s) + 'Q' + fx(x) + ' ' + fx(fl - 76 * s) + ' ' + fx(x + 14 * s) + ' ' + fx(fl - 76 * s) + 'H' + fx(x + 66 * s) + 'Q' + fx(x + 80 * s) + ' ' + fx(fl - 76 * s) + ' ' + fx(x + 80 * s) + ' ' + fx(fl - 62 * s) + 'V' + fx(fl - 14 * s) + 'Z';
+  var seat = R(x - 4 * s, fl - 34 * s, 88 * s, 20 * s), arm1 = R(x - 8 * s, fl - 48 * s, 16 * s, 34 * s), arm2 = R(x + 72 * s, fl - 48 * s, 16 * s, 34 * s);
+  pc(L, back, col, 1, .3); pc(L, seat, col, 1, .2); pc(L, arm1, col, 1, .15); pc(L, arm2, col, 1, .15);
+  pc(L, E(x + 40 * s, fl - 48 * s, 18 * s, 10 * s), P.sun, 1, .2);
+  line(L.ink, back + seat + arm1 + arm2 + E(x + 40 * s, fl - 48 * s, 18 * s, 10 * s) + 'M' + fx(x) + ' ' + fx(fl - 14 * s) + 'v' + fx(14 * s) + 'M' + fx(x + 80 * s) + ' ' + fx(fl - 14 * s) + 'v' + fx(14 * s), 1.1, .85);
+}
+function table(L, x, fl, w, h, s, col){
+  var t = 9 * s, top = R(x, fl - h, w, t);
+  pc(L, top, col || P.woodL, 1, .3);
+  var legs = R(x + 8 * s, fl - h + t, 7 * s, h - t) + R(x + w - 15 * s, fl - h + t, 7 * s, h - t);
+  pc(L, legs, col || P.wood, 1, .3);
+  line(L.ink, top + legs, 1.1, .85);
+}
+function drawerBank(L, x, y, w, h, cols, rows, col, r, open){
+  pc(L, R(x, y, w, h), col, 1, .32);
+  var d = R(x, y, w, h), cw = (w - 8) / cols, ch = (h - 8) / rows, brass = '', fronts = '';
+  for (var i = 0; i < cols; i++) for (var j = 0; j < rows; j++){
+    var cx = x + 4 + i * cw, cy = y + 4 + j * ch;
+    d += R(cx + 1.5, cy + 1.5, cw - 3, ch - 3);
+    fronts += R(cx + 1.5, cy + 1.5, cw - 3, ch - 3);
+    brass += R(cx + cw * .32, cy + ch * .22, cw * .36, ch * .2) + E(cx + cw / 2, cy + ch * .66, Math.max(1.6, Math.min(cw, ch) * .07));
+    d += R(cx + cw * .32, cy + ch * .22, cw * .36, ch * .2);
+  }
+  pen(L, fronts, col, .55);
+  pc(L, brass, P.brass, 1, .25);
+  line(L.ink, d, .85, .75);
+}
+function pigeonholes(L, x, y, w, h, cols, rows, r){
+  pc(L, R(x, y, w, h), P.woodL, 1, .3);
+  var cw = (w - 8) / cols, ch = (h - 8) / rows, d = R(x, y, w, h), inside = '';
+  for (var i = 0; i < cols; i++) for (var j = 0; j < rows; j++){
+    var cx = x + 4 + i * cw, cy = y + 4 + j * ch;
+    inside += R(cx + 1.5, cy + 1.5, cw - 3, ch - 3);
+    d += R(cx + 1.5, cy + 1.5, cw - 3, ch - 3);
+  }
+  pc(L, inside, P.woodD, .55, .45);
+  for (var a = 0; a < cols; a++) for (var b = 0; b < rows; b++){
+    var px = x + 4 + a * cw, py = y + 4 + b * ch, k = r();
+    if (k < .42){ // an envelope standing in the cubby
+      var e = R(px + cw * .14, py + ch * .36, cw * .72, ch * .5);
+      pc(L, e, k < .2 ? P.cream : pick(r, LIT), 1, .1);
+      d += e + 'M' + fx(px + cw * .14) + ' ' + fx(py + ch * .36) + 'l' + fx(cw * .36) + ' ' + fx(ch * .22) + 'l' + fx(cw * .36) + ' ' + fx(-ch * .22);
+    } else if (k < .7){ // rolled papers, ends towards us
+      for (var q = 0; q < 3; q++){ var rc = E(px + cw * (.28 + q * .22), py + ch * .7, Math.min(cw, ch) * .1); pc(L, rc, pick(r, BR), 1, .2); d += rc; }
+    } else if (k < .88){ // a little stack
+      var st = R(px + cw * .14, py + ch * .66, cw * .72, ch * .2);
+      pc(L, st, pick(r, BR), 1, .25); d += st + 'M' + fx(px + cw * .14) + ' ' + fx(py + ch * .76) + 'h' + fx(cw * .72);
+    }
+  }
+  line(L.ink, d, .85, .78);
+}
+function trays(L, x, base, w, s, cols){
+  var d = '', th = 12 * s, gap = 20 * s;
+  for (var i = 0; i < 3; i++){
+    var y = base - (i + 1) * gap;
+    var paper = R(x + 6 * s, y - 3 * s, w - 12 * s, 4 * s);
+    pc(L, paper, P.cream, 1, .05);
+    var t = 'M' + fx(x) + ' ' + fx(y) + 'h' + fx(w) + 'l' + fx(-4 * s) + ' ' + fx(th) + 'h' + fx(-w + 8 * s) + 'Z';
+    pc(L, t, cols[i % cols.length], 1, .25);
+    d += t + paper;
+  }
+  d += 'M' + fx(x + 6 * s) + ' ' + fx(base) + 'V' + fx(base - 3 * gap) + 'M' + fx(x + w - 6 * s) + ' ' + fx(base) + 'V' + fx(base - 3 * gap);
+  line(L.ink, d, 1, .85);
+}
+function bell(L, x, base, s){
+  var dome = 'M' + fx(x - 15 * s) + ' ' + fx(base - 5 * s) + 'C' + fx(x - 15 * s) + ' ' + fx(base - 26 * s) + ' ' + fx(x + 15 * s) + ' ' + fx(base - 26 * s) + ' ' + fx(x + 15 * s) + ' ' + fx(base - 5 * s) + 'Z';
+  pc(L, R(x - 18 * s, base - 5 * s, 36 * s, 5 * s), P.woodD, 1, .3);
+  pc(L, dome, P.brass, 1, .2);
+  line(L.ink, dome + R(x - 18 * s, base - 5 * s, 36 * s, 5 * s) + 'M' + fx(x) + ' ' + fx(base - 20 * s) + 'v' + fx(-6 * s) + E(x, base - 28 * s, 3 * s), 1, .85);
+}
+function teapot(L, x, base, s, col){
+  var b = E(x, base - 16 * s, 20 * s, 16 * s);
+  var spout = 'M' + fx(x + 16 * s) + ' ' + fx(base - 18 * s) + 'q' + fx(14 * s) + ' ' + fx(-2 * s) + ' ' + fx(18 * s) + ' ' + fx(-16 * s);
+  var hd = 'M' + fx(x - 18 * s) + ' ' + fx(base - 24 * s) + 'q' + fx(-14 * s) + ' ' + fx(6 * s) + ' ' + fx(-2 * s) + ' ' + fx(18 * s);
+  pc(L, b, col, 1, .25);
+  pc(L, E(x, base - 32 * s, 9 * s, 3 * s), col, 1, .25);
+  line(L.ink, b + spout + hd + E(x, base - 32 * s, 9 * s, 3 * s) + E(x, base - 37 * s, 2.5 * s), 1.1, .85);
+  el('path', {d:spout + hd, stroke:col, 'stroke-width':3 * s, fill:'none', opacity:.8}, L.pen);
+}
+function mug(L, x, base, s, col){
+  var m = R(x, base - 18 * s, 15 * s, 18 * s);
+  pc(L, m, col, 1, .25);
+  line(L.ink, m + 'M' + fx(x + 15 * s) + ' ' + fx(base - 14 * s) + 'q' + fx(8 * s) + ' ' + fx(1 * s) + ' ' + fx(0) + ' ' + fx(9 * s), 1, .85);
+}
+function jarPencils(L, x, base, s, r){
+  var j = R(x, base - 26 * s, 22 * s, 26 * s), d = '';
+  for (var i = 0; i < 5; i++){
+    var px = x + 3 * s + i * 4 * s, top = base - (40 + r() * 16) * s, p = poly([[px, base - 22 * s], [px + 3.2 * s, base - 22 * s], [px + 3.2 * s, top + 5 * s], [px + 1.6 * s, top], [px, top + 5 * s]]);
+    pc(L, p, BR[i], 1, .2); d += p;
+  }
+  pc(L, j, P.ultra, 1, .35);
+  line(L.ink, d, .7, .75); line(L.ink, j, 1, .85);
+}
+/* a swatch fan: floor and paint samples for the House Project */
+function swatchFan(L, x, base, s){
+  var cols = [P.woodL, P.ochre, P.coral, P.teal, P.violet, P.magenta], d = '';
+  cols.forEach(function(c, i){
+    var a = -58 + i * 18, g = grp(L.pen, {transform:'rotate(' + a + ' ' + fx(x) + ' ' + fx(base) + ')'});
+    var gb = grp(L.base, {transform:'rotate(' + a + ' ' + fx(x) + ' ' + fx(base) + ')'}), gi = grp(L.ink, {transform:'rotate(' + a + ' ' + fx(x) + ' ' + fx(base) + ')'});
+    var sw = R(x - 4.5 * s, base - 44 * s, 9 * s, 44 * s);
+    el('path', {d:sw, fill:tint(c, .25)}, gb); el('path', {d:sw, fill:c}, g);
+    line(gi, sw, .8, .8);
+  });
+  line(L.ink, E(x, base - 3 * s, 2.4 * s), 1, .9);
+}
+function deskLamp(L, x, base, s, col, dir){
+  dir = dir || -1;
+  var ex = x + dir * 10 * s, ey = base - 64 * s, hx = x + dir * 46 * s, hy = base - 92 * s;
+  var shade = 'M' + fx(hx) + ' ' + fx(hy) + 'l' + fx(dir * 26 * s) + ' ' + fx(10 * s) + 'l' + fx(-dir * 6 * s) + ' ' + fx(18 * s) + 'Z';
+  pc(L, E(x, base - 3 * s, 18 * s, 4 * s), col, 1, .3);
+  pc(L, shade, col, 1, .25);
+  el('path', {d:'M' + fx(x) + ' ' + fx(base - 4 * s) + 'L' + fx(ex) + ' ' + fx(ey) + 'L' + fx(hx) + ' ' + fx(hy), stroke:col, 'stroke-width':4 * s, fill:'none'}, L.pen);
+  line(L.ink, E(x, base - 3 * s, 18 * s, 4 * s) + shade + 'M' + fx(x) + ' ' + fx(base - 4 * s) + 'L' + fx(ex) + ' ' + fx(ey) + 'L' + fx(hx) + ' ' + fx(hy) + E(ex, ey, 2.4 * s), 1.1, .85);
+}
+function coat(L, x, y, s, col){
+  var c = 'M' + fx(x) + ' ' + fx(y) + 'C' + fx(x - 16 * s) + ' ' + fx(y + 4 * s) + ' ' + fx(x - 22 * s) + ' ' + fx(y + 30 * s) + ' ' + fx(x - 24 * s) + ' ' + fx(y + 92 * s) + 'L' + fx(x + 24 * s) + ' ' + fx(y + 92 * s) + 'C' + fx(x + 22 * s) + ' ' + fx(y + 30 * s) + ' ' + fx(x + 16 * s) + ' ' + fx(y + 4 * s) + ' ' + fx(x) + ' ' + fx(y) + 'Z';
+  pc(L, c, col, 1, .3);
+  line(L.ink, c + 'M' + fx(x) + ' ' + fx(y + 6 * s) + 'V' + fx(y + 92 * s) + 'M' + fx(x - 18 * s) + ' ' + fx(y + 50 * s) + 'h' + fx(10 * s), 1, .8);
+}
+function umbrella(L, x, base, s, col){
+  var u = poly([[x - 9 * s, base - 16 * s], [x + 9 * s, base - 16 * s], [x + 2 * s, base - 76 * s], [x - 2 * s, base - 76 * s]]);
+  pc(L, u, col, 1, .3);
+  line(L.ink, u + 'M' + fx(x) + ' ' + fx(base - 76 * s) + 'V' + fx(base - 92 * s) + 'q' + fx(9 * s) + ' ' + fx(-2 * s) + ' ' + fx(7 * s) + ' ' + fx(8 * s) + 'M' + fx(x) + ' ' + fx(base - 16 * s) + 'V' + fx(base - 6 * s), 1, .85);
+}
+function clock(L, cx, cy, r){
+  pc(L, E(cx, cy, r + 4), P.woodL, 1, .3); pc(L, E(cx, cy, r), P.cream, 1, .05);
+  var t = '';
+  for (var i = 0; i < 12; i++){ var a = i / 12 * 6.283; t += 'M' + fx(cx + Math.cos(a) * r * .8) + ' ' + fx(cy + Math.sin(a) * r * .8) + 'L' + fx(cx + Math.cos(a) * r * .92) + ' ' + fx(cy + Math.sin(a) * r * .92); }
+  line(L.ink, E(cx, cy, r + 4) + E(cx, cy, r) + t, 1, .85);
+  line(L.ink, 'M' + fx(cx) + ' ' + fx(cy) + 'L' + fx(cx) + ' ' + fx(cy - r * .62) + 'M' + fx(cx) + ' ' + fx(cy) + 'L' + fx(cx + r * .45) + ' ' + fx(cy + r * .2), 1.6, .9);
+}
+function crate(L, x, base, w, h, col){
+  var c = R(x, base - h, w, h), d = c;
+  for (var k = 1; k < 3; k++) d += 'M' + fx(x) + ' ' + fx(base - h * k / 3) + 'h' + fx(w);
+  pc(L, c, col || P.woodL, 1, .35);
+  line(L.ink, d + 'M' + fx(x) + ' ' + fx(base) + 'L' + fx(x + w) + ' ' + fx(base - h), .9, .75);
+}
+function jar(L, x, base, s, col){
+  var j = 'M' + fx(x - 9 * s) + ' ' + fx(base) + 'V' + fx(base - 22 * s) + 'Q' + fx(x - 9 * s) + ' ' + fx(base - 26 * s) + ' ' + fx(x - 6 * s) + ' ' + fx(base - 26 * s) + 'H' + fx(x + 6 * s) + 'Q' + fx(x + 9 * s) + ' ' + fx(base - 26 * s) + ' ' + fx(x + 9 * s) + ' ' + fx(base - 22 * s) + 'V' + fx(base) + 'Z';
+  pc(L, j, col, 1, .3);
+  pc(L, R(x - 7 * s, base - 31 * s, 14 * s, 5 * s), P.cream, 1, .1);
+  pc(L, R(x - 6 * s, base - 16 * s, 12 * s, 7 * s), P.cream, 1, .05);
+  line(L.ink, j + R(x - 7 * s, base - 31 * s, 14 * s, 5 * s) + R(x - 6 * s, base - 16 * s, 12 * s, 7 * s), .9, .8);
+}
+function ladder(L, x, base, h, s){
+  var lean = h * .16, d = 'M' + fx(x) + ' ' + fx(base) + 'L' + fx(x + lean) + ' ' + fx(base - h) + 'M' + fx(x + 26 * s) + ' ' + fx(base) + 'L' + fx(x + 26 * s + lean) + ' ' + fx(base - h);
+  for (var y = 22 * s; y < h - 6; y += 24 * s){ var f = y / h; d += 'M' + fx(x + lean * f) + ' ' + fx(base - y) + 'h' + fx(26 * s); }
+  el('path', {d:d, stroke:P.woodL, 'stroke-width':5 * s, fill:'none'}, L.pen);
+  line(L.ink, d, 1, .85);
+}
+/* a flight of stairs from (x0, y0) on the lower floor up to (x1, y1), with a runner, balusters and a rail */
+function flight(L, x0, y0, x1, y1, n, s, runner){
+  var dir = x1 > x0 ? 1 : -1, dx = (x1 - x0) / n, dy = (y0 - y1) / n, pts = [[x0, y0]], tread = '', bal = '';
+  for (var i = 0; i < n; i++){ var xa = x0 + dx * i, ya = y0 - dy * (i + 1); pts.push([xa, ya]); pts.push([xa + dx, ya]); }
+  var under = 18 * s;
+  var str = poly(pts.concat([[x1, y1 + under], [x0 + dx * .2, y0]]));
+  pc(L, str, P.woodL, 1, .35);
+  if (runner){ var rn = ''; for (var k = 0; k < n; k++){ var rx = x0 + dx * k, ry = y0 - dy * (k + 1); rn += R(Math.min(rx, rx + dx), ry, Math.abs(dx), 3.5 * s) + R(Math.min(rx, rx + 3 * s * dir), ry, 3 * s, dy); } pc(L, rn, runner, 1, .25); }
+  for (var b = 0; b < n; b++){ var bx = x0 + dx * (b + .5), by = y0 - dy * (b + 1); bal += 'M' + fx(bx) + ' ' + fx(by) + 'v' + fx(-38 * s); tread += 'M' + fx(x0 + dx * b) + ' ' + fx(by) + 'h' + fx(dx); }
+  var rail = 'M' + fx(x0 + dx * .5) + ' ' + fx(y0 - dy - 38 * s) + 'L' + fx(x1 - dx * .5) + ' ' + fx(y1 - 38 * s);
+  el('path', {d:rail, stroke:P.wood, 'stroke-width':4 * s, fill:'none'}, L.pen);
+  line(L.ink, str, 1, .85); line(L.ink, bal, .7, .7); line(L.ink, rail, 1.2, .85);
+}
+/* the cut through a timber: a box with a cross, the architect's habit */
+function cutTimber(g, x, y, w, h){ line(g, R(x, y, w, h) + 'M' + fx(x) + ' ' + fx(y) + 'L' + fx(x + w) + ' ' + fx(y + h) + 'M' + fx(x + w) + ' ' + fx(y) + 'L' + fx(x) + ' ' + fx(y + h), .9, .85); }
+function cloud(L, cx, cy, w, s){
+  var h = w * .32, d = 'M' + fx(cx - w / 2) + ' ' + fx(cy) + 'q' + fx(w * .02) + ' ' + fx(-h * .7) + ' ' + fx(w * .2) + ' ' + fx(-h * .62) + 'q' + fx(w * .08) + ' ' + fx(-h * .66) + ' ' + fx(w * .28) + ' ' + fx(-h * .4) + 'q' + fx(w * .16) + ' ' + fx(-h * .3) + ' ' + fx(w * .26) + ' ' + fx(h * .18) + 'q' + fx(w * .2) + ' ' + fx(0) + ' ' + fx(w * .26) + ' ' + fx(h * .84) + 'Z';
+  pc(L, d, P.cream, 1, .1);
+  pen(L, 'M' + fx(cx - w * .44) + ' ' + fx(cy - h * .12) + 'h' + fx(w * .9) + 'v' + fx(h * .12) + 'h' + fx(-w * .9) + 'Z', P.lilac, .7);
+  line(L.ink, d, 1, .55);
+}
+
+/* ---------- the Project house, in section (hero units: a 1600 x 1000 sheet) ---------- */
+var GL = 700;
+var FLOOR = {attic:[108, 300], f1:[314, 486], g:[500, 686], lg:[700, 840], cel:[854, 970]};
+function roofIn(x){ return 300 - (300 - 108) * (1 - Math.abs(x - 1200) / 304); }
+var ROOF_T = 30;
+var FACADE = 'M862 296 L1200 74 L1538 296 L1528 304 V700 H872 V304 Z';
+var BANDS = [[40, 306], [306, 494], [494, 706]];
+var CUT_X0 = 858, CUT_X1 = 1546;
+
+/* the rooms behind the street front: the whole house, sliced through */
+function houseSection(root, r, night){
+  var W = level(root, -28, 'pencil'), F = level(root, -30, 'pencil'), O = level(root, -26, 'pencilH'), ST = level(root, -30, 'pencil');
+  var S = grp(root), T = level(root, -28, 'pencil'), ink = inkGroup(root);
+  /* back walls, one colour per room */
+  pc(W, poly([[896, 300], [1200, 108], [1504, 300]]), P.sun, 1, .42);
+  pc(W, R(896, 314, 496, 172), P.teal, 1, .4);
+  pc(W, R(896, 500, 496, 186), P.coral, 1, .42);
+  pc(W, R(896, 700, 496, 140), P.violet, 1, .5);
+  pc(W, R(896, 854, 608, 116), P.brick, 1, .5);
+  pc(W, R(1400, 314, 104, 526), P.stone, 1, .3);
+  var st = '';
+  for (var x = 906; x < 1390; x += 22) st += R(x, 314, 8, 172);
+  pen(W, st, P.viridian, .32);
+  st = '';
+  for (x = 906; x < 1390; x += 22) st += R(x, 500, 8, 186);
+  pen(W, st, P.brick, .26);
+  /* cellar: brick arches on the back wall, lime-washed inside */
+  var arch = '';
+  for (x = 904; x < 1390; x += 162) arch += 'M' + (x + 8) + ' 970V912Q' + (x + 81) + ' 862 ' + (x + 154) + ' 912V970Z';
+  pc(W, arch, P.ochre, 1, .55);
+  line(W.ink, arch, .9, .6);
+  /* skirtings */
+  [[314, 486], [500, 686], [700, 840], [854, 970]].forEach(function(f){ pc(W, R(896, f[1] - 7, 496, 7), P.woodL, 1, .4); line(W.ink, 'M896 ' + (f[1] - 7) + 'H1392', .7, .55); });
+  line(W.ink, 'M896 300H1504', .8, .5);
+
+  /* attic: the main room under the roof, the House Project desk */
+  pc(F, E(1200, 198, 26), P.cream, 1, .2); pc(F, E(1200, 198, 20), P.sky, 1, .4);
+  line(F.ink, E(1200, 198, 26) + E(1200, 198, 20) + 'M1200 178V218M1180 198H1220', 1, .8);
+  table(F, 1112, 300, 176, 40, .6, P.woodL);
+  pc(F, R(1252, 266, 30, 34), P.wood, 1, .35); line(F.ink, R(1252, 266, 30, 34) + 'M1252 283h30', .8, .8);
+  books(F, 992, 1062, 300, 30, r);
+  plant(F, 1332, 300, .45, P.violet, r);
+  pc(F, R(1060, 296, 262, 4), P.magenta, 1, .2);
+  /* the chair at the desk */
+  var ch = R(1082, 274, 24, 5) + R(1082, 246, 5, 54) + R(1101, 279, 4, 21);
+  pc(F, ch, P.teal, 1, .3); line(F.ink, ch, .9, .85);
+  pc(O, R(1146, 222, 84, 36), P.cream, 1, .04);
+  line(O.ink, R(1146, 222, 84, 36) + 'M1154 232h30M1154 240h52M1154 248h40', .8, .8);
+  deskLamp(O, 1268, 260, .42, P.coral, -1);
+  mug(O, 1236, 260, .5, P.magenta);
+  bulb(O, 1200, 112, 36, .5);
+  var bask = R(1372, 284, 30, 16);
+  pc(O, 'M1376 286L1392 248L1398 250L1384 286Z M1386 286L1408 256L1412 259L1394 286Z', P.cream, 1, .1);
+  pc(O, bask, P.ochre, 1, .3);
+  line(O.ink, bask + 'M1376 286L1392 248L1398 250L1384 286Z M1386 286L1408 256L1412 259L1394 286Z', .8, .8);
+
+  /* first floor: the Projects room */
+  shelf(F, 910, 372, 224, .6); shelf(F, 910, 430, 224, .6);
+  boxFiles(O, 914, 1128, 372, 46, r);
+  books(O, 914, 1128, 430, 40, r);
+  pc(F, R(1160, 334, 150, 80), P.ochre, 1, .35);
+  var pins = R(1160, 334, 150, 80);
+  [[1170, 344, 30, 22, P.cream], [1208, 340, 34, 26, P.sunL], [1250, 346, 46, 20, P.cream], [1174, 374, 40, 28, P.rose], [1222, 376, 30, 24, P.cream], [1260, 372, 38, 30, P.mint]].forEach(function(c){
+    pc(O, R(c[0], c[1], c[2], c[3]), c[4], 1, .05); pins += R(c[0], c[1], c[2], c[3]);
+  });
+  line(F.ink, pins, .8, .8);
+  table(F, 1150, 486, 174, 36, .6, P.woodL);
+  pc(O, R(1166, 440, 42, 10), P.sun, 1, .25); pc(O, R(1214, 436, 48, 14), P.violet, 1, .3); pc(O, R(1268, 442, 40, 8), P.coral, 1, .25);
+  line(O.ink, R(1166, 440, 42, 10) + R(1214, 436, 48, 14) + R(1268, 442, 40, 8) + 'M1214 443h48', .8, .8);
+  pendant(O, 1238, 314, 12, P.magenta, .55);
+  var fl = 'M1360 486V392M1350 486h20';
+  line(F.ink, fl, 1, .85);
+  pc(F, 'M1346 392l14 -24l14 24Z', P.violet, 1, .3); line(F.ink, 'M1346 392l14 -24l14 24Z', 1, .85);
+
+  /* ground floor: the hall, a note pinned on the inner door */
+  door(F, 1188, 560, 66, 126, P.violet);
+  pc(O, R(1204, 582, 34, 24), P.cream, 1, .04);
+  line(O.ink, R(1204, 582, 34, 24) + 'M1209 590h22M1209 596h16', .8, .85);
+  pc(O, E(1221, 582, 2.6), P.coral, 1, .1);
+  pc(F, R(924, 532, 124, 6), P.wood, 1, .3); line(F.ink, R(924, 532, 124, 6), .8, .85);
+  coat(O, 948, 538, .56, P.magenta); coat(O, 990, 538, .5, P.teal); coat(O, 1030, 538, .52, P.sun);
+  pc(F, R(1062, 650, 24, 36), P.ultra, 1, .35); line(F.ink, R(1062, 650, 24, 36), .9, .85);
+  umbrella(O, 1068, 660, .5, P.coral); umbrella(O, 1080, 662, .44, P.teal);
+  picture(F, 1100, 540, 56, 42, 'hills', P.brass);
+  table(F, 1292, 686, 86, 44, .5, P.woodL);
+  pc(O, 'M1308 642q12 -10 24 0Z', P.teal, 1, .3); line(O.ink, 'M1308 642q12 -10 24 0Z', .8, .8);
+  pc(F, E(1334, 594, 23), P.brass, 1, .3); pc(F, E(1334, 594, 18), P.skyL, 1, .2);
+  line(F.ink, E(1334, 594, 23) + E(1334, 594, 18), .9, .85);
+  pendant(O, 1128, 500, 20, P.brass, .5);
+  var tiles = '';
+  for (x = 896; x < 1392; x += 12) if (((x - 896) / 12) % 2 === 0) tiles += R(x, 680, 12, 6);
+  flat(W.ink, tiles, P.ink, .5);
+
+  /* lower ground: Steward's room, its trays and pigeonholes */
+  pigeonholes(F, 1170, 714, 156, 66, 6, 3, r);
+  table(F, 1160, 840, 182, 32, .5, P.woodL);
+  trays(O, 1178, 808, 46, .5, [P.sun, P.coral, P.teal]);
+  bell(O, 1300, 808, .55);
+  teapot(O, 1256, 808, .44, P.magenta);
+  winView(F, 914, 716, 52, 40, r);
+  pc(F, R(962, 800, 124, 40), P.wood, 1, .35); line(F.ink, R(962, 800, 124, 40) + 'M1024 800V840', .9, .85);
+  deskLamp(O, 990, 800, .4, P.viridian, 1);
+  jar(O, 1050, 800, .55, P.sun); jar(O, 1068, 800, .5, P.magenta);
+  clock(F, 1110, 744, 15);
+
+  /* cellar: drawers of plain files */
+  drawerBank(F, 912, 902, 100, 68, 2, 3, P.viridian, r);
+  drawerBank(F, 1018, 902, 100, 68, 2, 3, P.ochre, r);
+  drawerBank(F, 1124, 902, 100, 68, 2, 3, P.viridian, r);
+  drawerBank(F, 1230, 902, 100, 68, 2, 3, P.ochre, r);
+  pc(O, R(1060, 936, 48, 20), P.ochre, 1, .2); pc(O, R(1066, 928, 36, 10), P.cream, 1, .04);
+  line(O.ink, R(1060, 936, 48, 20) + R(1066, 928, 36, 10), .8, .85);
+  bulb(O, 1124, 854, 18, .5); bulb(O, 1290, 854, 18, .5);
+  crate(O, 1340, 970, 44, 30, P.woodL);
+  shelf(F, 1334, 912, 54, .5); jar(O, 1346, 912, .42, P.magenta); jar(O, 1362, 912, .42, P.sun); jar(O, 1378, 912, .42, P.coral);
+
+  /* the stair, floor to floor, in its own bay */
+  flight(ST, 1404, 970, 1496, 854, 7, .5, null);
+  flight(ST, 1496, 840, 1404, 700, 8, .5, P.magenta);
+  flight(ST, 1404, 686, 1496, 500, 10, .5, P.magenta);
+  flight(ST, 1496, 486, 1408, 300, 10, .5, P.magenta);
+
+  /* the cut: walls, floors, roof, footings */
+  var cut = R(880, 300, 16, 696) + R(1504, 300, 16, 696) + R(880, 300, 640, 14) + R(880, 486, 640, 14) + R(880, 686, 640, 14) + R(880, 840, 640, 14) +
+    R(1392, 314, 8, 52) + R(1392, 500, 8, 56) + R(1392, 700, 8, 40) + R(1392, 854, 8, 30) + R(866, 970, 668, 26);
+  poche(S, cut);
+  var roofD = 'M846 ' + fx(roofIn(896) + 50 * .632 - ROOF_T) + 'L1200 ' + (108 - ROOF_T) + 'L1554 ' + fx(roofIn(1504) + 50 * .632 - ROOF_T) + 'V' + fx(roofIn(1504) + 50 * .632) + 'L1200 108L846 ' + fx(roofIn(896) + 50 * .632) + 'Z';
+  el('path', {d:roofD, fill:'url(#roofHatch)'}, S);
+  line(ink, cut + roofD, 1.5, .92);
+  /* the chimney through the roof, the ridge beam and purlins cut through */
+  var chim = R(1366, 104, 40, 116);
+  pc(T, chim, P.brick, 1, .4);
+  pc(T, R(1360, 98, 52, 10), P.stone, 1, .3);
+  pc(T, R(1372, 82, 12, 16) + R(1390, 86, 11, 12), P.coral, 1, .3);
+  var cc = '';
+  for (var cy = 116; cy < 220; cy += 9) cc += 'M1366 ' + cy + 'h40';
+  line(T.ink, chim + R(1360, 98, 52, 10) + R(1372, 82, 12, 16) + R(1390, 86, 11, 12), 1.1, .9);
+  line(T.ink, cc, .5, .3);
+  [990, 1092, 1308, 1410].forEach(function(px){ var y = roofIn(px); pc(T, R(px - 7, y, 14, 14), P.woodL, 1, .3); cutTimber(T.ink, px - 7, y, 14, 14); });
+  pc(T, R(1193, 108, 14, 16), P.woodL, 1, .3); cutTimber(T.ink, 1193, 108, 14, 16);
+  return {walls:W, objects:O};
+}
+
+/* lit windows, each a different colour, shaped like the tabs they stand for */
+var WINS = [
+  {x:1040, y:222, w:38, h:52, band:0}, {x:1322, y:222, w:38, h:52, band:0},
+  {x:920, y:344, w:84, h:116, band:1, box:1, sh:1}, {x:1050, y:344, w:84, h:116, band:1, box:1, sh:1}, {x:1180, y:344, w:84, h:116, band:1, box:1, sh:1}, {x:1426, y:344, w:50, h:116, band:1},
+  {x:920, y:548, w:84, h:106, band:2, sh:1}, {x:1040, y:548, w:84, h:106, band:2, sh:1}, {x:1426, y:556, w:50, h:100, band:2}
+];
+function windowsLit(L, r, cols, night){
+  var d = '';
+  WINS.forEach(function(w, i){
+    var c = cols[i % cols.length];
+    pc(L, TAB(w.x, w.y, w.w, w.h), c, 1, .06);
+    var cur = 'M' + w.x + ' ' + (w.y + 4) + 'q' + fx(w.w * .22) + ' ' + fx(w.h * .2) + ' ' + fx(w.w * .1) + ' ' + fx(w.h * .58) + 'L' + w.x + ' ' + fx(w.y + w.h * .62) + 'Z' +
+      'M' + (w.x + w.w) + ' ' + (w.y + 4) + 'q' + fx(-w.w * .22) + ' ' + fx(w.h * .2) + ' ' + fx(-w.w * .1) + ' ' + fx(w.h * .58) + 'L' + (w.x + w.w) + ' ' + fx(w.y + w.h * .62) + 'Z';
+    pen(L, cur, night ? P.coral : DEEP[i % 5], .55);
+    d += TAB(w.x, w.y, w.w, w.h) + 'M' + fx(w.x + w.w / 2) + ' ' + w.y + 'V' + (w.y + w.h) + 'M' + w.x + ' ' + fx(w.y + w.h * .45) + 'H' + (w.x + w.w);
+  });
+  pc(L, E(1200, 190, 30), night ? P.lamp : P.sun, 1, .06);
+  d += E(1200, 190, 30) + 'M1200 160V220M1170 190H1230M1179 169L1221 211M1221 169L1179 211';
+  /* the fanlight over the front door */
+  var fan = 'M1160 560A45 45 0 0 1 1250 560Z';
+  pc(L, fan, night ? P.lamp : P.sunL, 1, .06);
+  d += fan + 'M1205 560L1172 530M1205 560L1205 515M1205 560L1238 530';
+  /* the lantern by the door */
+  var lan = TAB(1264, 566, 16, 24, 5);
+  pc(L, lan, P.lamp, 1, .04);
+  d += lan + 'M1262 566h20M1272 560V548H1290V560';
+  line(L.ink, d, 1.1, .88);
+}
+function facade(root, r, night, bodyOnly){
+  var B = level(root, -32, 'pencil'), D = level(root, -26, 'pencil'), L = level(root, -30, 'pencilH');
+  pc(B, FACADE, P.coral, 1, .4);
+  /* brick courses and a few darker bricks */
+  var cr = '', dk = '';
+  for (var y = 305; y < 700; y += 9){
+    cr += 'M872 ' + y + 'H1528';
+    var off = ((y - 305) / 9) % 2 ? 13 : 0;
+    for (var x = 878 + off; x < 1524; x += 26){ cr += 'M' + x + ' ' + y + 'v9'; if (r() < .07) dk += R(x, y, 26, 9); }
+  }
+  for (y = 92; y < 296; y += 9){
+    var hw = (y - 74) / 222 * 338;
+    cr += 'M' + fx(1200 - hw + 8) + ' ' + y + 'H' + fx(1200 + hw - 8);
+    for (x = 1200 - hw + 14 + (((y - 92) / 9) % 2 ? 13 : 0); x < 1200 + hw - 10; x += 26){ cr += 'M' + fx(x) + ' ' + y + 'v9'; if (r() < .07) dk += R(x, y, 26, 9); }
+  }
+  pen(B, dk, P.brick, .55);
+  line(B.ink, cr, .55, .2);
+  /* stone: quoins, the gable coping, cornice, string course, plinth */
+  var stone = '';
+  for (y = 304; y < 660; y += 26){ var k = ((y - 304) / 26) % 2; stone += R(872, y, k ? 22 : 34, 13) + R(k ? 1506 : 1494, y, k ? 22 : 34, 13); }
+  stone += 'M862 296L1200 74L1538 296L1520 296L1200 88L880 296Z';
+  stone += R(856, 292, 688, 14) + R(866, 486, 668, 10) + R(872, 660, 656, 40);
+  pc(D, stone, P.stone, 1, .3);
+  var dent = '';
+  for (x = 862; x < 1540; x += 12) dent += R(x, 306, 6, 5);
+  pc(D, dent, P.stone, 1, .3);
+  line(D.ink, stone, .9, .8); line(D.ink, dent, .6, .6);
+  /* window surrounds, sills, shutters, window boxes */
+  var sur = '', sh = '', bx = '';
+  WINS.forEach(function(w){
+    sur += TAB(w.x - 7, w.y - 7, w.w + 14, w.h + 10) + R(w.x - 11, w.y + w.h + 2, w.w + 22, 7);
+    if (w.sh){ sh += R(w.x - 30, w.y, 20, w.h) + R(w.x + w.w + 10, w.y, 20, w.h); }
+    if (w.box) bx += R(w.x - 6, w.y + w.h + 9, w.w + 12, 12);
+  });
+  pc(D, sur, P.cream, 1, .2);
+  pc(D, sh, P.viridian, 1, .35);
+  pc(D, bx, P.brick, 1, .3);
+  var slats = '';
+  WINS.forEach(function(w){ if (!w.sh) return; for (var yy = w.y + 8; yy < w.y + w.h - 4; yy += 8) slats += 'M' + (w.x - 28) + ' ' + yy + 'h16M' + (w.x + w.w + 12) + ' ' + yy + 'h16'; });
+  line(D.ink, sur + sh + bx, 1, .85); line(D.ink, slats, .55, .5);
+  /* flowers in the window boxes */
+  var fl = '';
+  WINS.forEach(function(w){
+    if (!w.box) return;
+    for (var fx0 = w.x - 2; fx0 < w.x + w.w + 4; fx0 += 9){
+      var c = pick(r, [P.magenta, P.sun, P.violet, P.coral, P.cream]);
+      pc(L, E(fx0, w.y + w.h + 5 - r() * 6, 4.2), c, 1, .1);
+      fl += 'M' + fx0 + ' ' + (w.y + w.h + 9) + 'v-5';
+    }
+    pen(L, R(w.x - 4, w.y + w.h + 4, w.w + 8, 6), P.leaf, .8);
+  });
+  line(L.ink, fl, .6, .6);
+  /* the front door, its surround and keystone, the steps */
+  var dsur = 'M1148 686V560A57 57 0 0 1 1262 560V686Z', dk2 = 'M1196 506h18l-3 14h-12Z';
+  pc(D, dsur, P.stone, 1, .25); pc(D, dk2, P.stone, 1, .2);
+  door(D, 1160, 560, 90, 126, P.teal);
+  pc(L, E(1205, 610, 6) + R(1190, 640, 30, 6), P.brass, 1, .2);
+  line(L.ink, E(1205, 610, 6) + R(1190, 640, 30, 6) + E(1236, 628, 3), .9, .85);
+  var steps = R(1146, 686, 118, 7) + R(1138, 693, 134, 7);
+  pc(D, steps, P.stone, 1, .25);
+  line(D.ink, dsur + dk2 + steps, 1.1, .85);
+  /* the downpipe */
+  line(D.ink, 'M1520 300V700M1516 300h8M1514 400h12M1514 500h12M1514 600h12', 1.4, .75);
+  if (bodyOnly) return;
+  if (night){
+    var gz = grp(root, {style:'mix-blend-mode:multiply', opacity:.62});
+    var GZ = level(gz, 30, 'pencilH');
+    pc(GZ, FACADE, P.ultraD, 1, .35);
+  }
+  windowsLit(level(root, -28, 'pencilH'), r, night ? [P.lamp, P.sunL, P.peach, P.lamp, P.rose] : LIT, night);
+}
+/* the cut through the street front: one band per storey, the top storey first */
+function bandOpen(t){ return BANDS.map(function(b, i){ return smooth(i * .25, i * .25 + .5, t); }); }
+function cutGeometry(t){
+  var e = bandOpen(t), xs = e.map(function(v){ return CUT_X0 + (CUT_X1 - CUT_X0 + 12) * v; });
+  var clip = '', edge = '';
+  BANDS.forEach(function(b, i){ clip += R(xs[i], b[0], 1700 - xs[i], b[1] - b[0]); });
+  edge = 'M' + fx(xs[0]) + ' ' + BANDS[0][0] + 'V' + BANDS[0][1] + 'H' + fx(xs[1]) + 'V' + BANDS[1][1] + 'H' + fx(xs[2]) + 'V' + BANDS[2][1];
+  return {clip:clip, edge:edge, open:e};
+}
+
+/* the street at 07:30: sky, the town behind, a tree, a lamp, a bench, the ground cut through */
+function street(root, defs, r){
+  /* sky: pencil pressure eases off towards the words, down to the bare paper */
+  el('rect', {x:-900, y:-1900, width:3400, height:2700, fill:P.paper}, root);
+  var SK = level(root, -24, 'pencilL');
+  var hg = el('linearGradient', {id:'skyH', gradientUnits:'userSpaceOnUse', x1:420, y1:0, x2:1020, y2:0}, defs);
+  el('stop', {offset:0, 'stop-color':'#383838'}, hg); el('stop', {offset:1, 'stop-color':'#fff'}, hg);
+  var vg = el('linearGradient', {id:'skyT', gradientUnits:'userSpaceOnUse', x1:0, y1:-560, x2:0, y2:30}, defs);
+  el('stop', {offset:0, 'stop-color':'#000', 'stop-opacity':.72}, vg); el('stop', {offset:1, 'stop-color':'#000', 'stop-opacity':0}, vg);
+  var mk = el('mask', {id:'skyM', maskUnits:'userSpaceOnUse', x:-900, y:-1900, width:3400, height:2700}, defs);
+  el('rect', {x:-900, y:-1900, width:3400, height:2700, fill:'url(#skyH)'}, mk);
+  el('rect', {x:-900, y:-1900, width:3400, height:2700, fill:'url(#skyT)'}, mk);
+  SK.g.setAttribute('mask', 'url(#skyM)');
+  pc(SK, R(-900, -1900, 3400, 2600), P.sky, .9, .5);
+  pen(SK, R(900, -1900, 1600, 2060), P.ultra, .16);
+  var CL = level(root, -18, 'pencilL');
+  cloud(CL, 1010, 214, 150); cloud(CL, 1560, 64, 120); cloud(CL, 250, 590, 150); cloud(CL, 1240, -180, 170); cloud(CL, 860, -330, 130);
+  /* the town behind, pale */
+  var TW = level(root, -26, 'pencilL'), tw = '', win = '';
+  function town(x0, x1, seed){
+    var q = rng(seed), x = x0;
+    while (x < x1){
+      var w = 50 + q() * 50, h = 70 + q() * 90, top = GL - 30 - h, gable = q() < .55;
+      var hp = gable ? poly([[x, GL - 20], [x, top], [x + w / 2, top - w * .45], [x + w, top], [x + w, GL - 20]]) : R(x, top, w, h + 10);
+      pc(TW, hp, q() < .5 ? P.lilac : P.mint, 1, .5);
+      tw += hp;
+      for (var wy = top + 14; wy < GL - 50; wy += 30) for (var wx = x + 10; wx < x + w - 14; wx += 18) if (q() < .55) win += TAB(wx, wy, 8, 12, 3);
+      x += w + 4 + q() * 10;
+    }
+  }
+  town(-900, 740, 5); town(1560, 2500, 8);
+  pc(TW, win, P.sunL, 1, .2);
+  line(TW.ink, tw, .8, .45); line(TW.ink, win, .5, .4);
+  /* trees, a hedge, flowers, a lamp post, a bench, a bicycle */
+  var TR = level(root, -30, 'pencil');
+  function canopy(cx, cy, rad, seed){
+    var q = rng(seed), d = '';
+    for (var i = 0; i <= 14; i++){ var a = i / 14 * 6.283, rr = rad * (.86 + q() * .2); d += (i ? 'L' : 'M') + fx(cx + Math.cos(a) * rr) + ' ' + fx(cy + Math.sin(a) * rr * .9); }
+    return d + 'Z';
+  }
+  [[796, 572, 74, 3, 14], [1588, 604, 52, 4, 10], [96, 612, 58, 6, 10]].forEach(function(t){
+    var tr = R(t[0] - t[4] / 2, t[1], t[4], GL - t[1]), cn = canopy(t[0], t[1], t[2], t[3]);
+    pc(TR, tr, P.wood, 1, .35);
+    pc(TR, cn, P.leaf, 1, .4);
+    pen(TR, canopy(t[0] + t[2] * .2, t[1] + t[2] * .25, t[2] * .55, t[3] + 1), P.leafD, .7);
+    pen(TR, canopy(t[0] - t[2] * .3, t[1] - t[2] * .3, t[2] * .32, t[3] + 2), P.teal, .45);
+    line(TR.ink, tr + cn + 'M' + t[0] + ' ' + fx(t[1] + 10) + 'l-' + fx(t[2] * .3) + ' -' + fx(t[2] * .3) + 'M' + t[0] + ' ' + fx(t[1] + 20) + 'l' + fx(t[2] * .35) + ' -' + fx(t[2] * .25), 1, .8);
+  });
+  var hedge = 'M560 ' + GL + 'V672Q560 656 576 656H846Q862 656 862 672V' + GL + 'Z';
+  pc(TR, hedge, P.leafD, 1, .4);
+  var tul = '';
+  for (var tx = 572; tx < 856; tx += 13){ var c = pick(r, [P.magenta, P.coral, P.sun, P.violet]); pc(TR, 'M' + tx + ' 652q-5 -10 0 -14q5 4 5 0q5 4 0 14Z', c, 1, .2); tul += 'M' + (tx + 2) + ' 652v6'; }
+  line(TR.ink, hedge, 1, .8); line(TR.ink, tul, .6, .6);
+  var post = R(686, 520, 7, 180) + R(680, 690, 19, 10), lan = TAB(678, 486, 23, 30, 6);
+  pc(TR, post, P.ultraD, 1, .4); pc(TR, lan, P.lamp, 1, .05);
+  line(TR.ink, post + lan + 'M674 486h31M689 476v10M678 516h23', 1, .85);
+  var bench = R(452, 662, 104, 7) + R(452, 640, 104, 6) + R(460, 669, 6, 31) + R(542, 669, 6, 31);
+  pc(TR, bench, P.teal, 1, .3); line(TR.ink, bench, 1, .85);
+  var wheels = E(312, 676, 22) + E(384, 676, 22);
+  line(TR.ink, wheels + 'M312 676L338 650L372 650L384 676M338 650L352 676L372 650M352 676L312 676M336 644h10M372 650l-4 -14h10', 1.3, .85);
+  el('path', {d:'M312 676L338 650L372 650L384 676M338 650L352 676L372 650M352 676L312 676', stroke:P.coral, 'stroke-width':3.5, fill:'none'}, TR.pen);
+  pc(TR, R(380, 624, 24, 14), P.sun, 1, .3); line(TR.ink, R(380, 624, 24, 14), .9, .85);
+  /* the pavement and the ground, cut through */
+  var GR = level(root, -20, 'pencilL');
+  el('path', {d:R(-900, GL, 3400, 600), fill:'url(#earthHatch)'}, root.insertBefore(grp(root), GR.g));
+  pen(GR, R(-900, GL, 3400, 50), P.ochre, .5);
+  pen(GR, R(-900, GL + 50, 3400, 110), P.brick, .32);
+  pen(GR, R(-900, GL + 160, 3400, 400), P.violetD, .2);
+  var stones = '';
+  for (var i = 0; i < 70; i++){ var sx = -600 + r() * 2900, sy = GL + 20 + r() * 300; if (sx > 840 && sx < 1560) continue; stones += E(sx, sy, 4 + r() * 7, 3 + r() * 4); }
+  pc(GR, stones, P.stone, 1, .3);
+  line(GR.ink, stones, .7, .55);
+  var pave = R(-900, GL - 8, 3400, 8);
+  pc(GR, pave, P.stone, 1, .3);
+  line(GR.ink, 'M-900 ' + (GL - 8) + 'H880M1520 ' + (GL - 8) + 'H2500', .9, .7);
+  line(GR.ink, 'M-900 ' + GL + 'H2500', 1.8, .92);
+  var roots = 'M792 700q-10 30 -36 44M800 700q8 40 30 58M796 700q-2 30 -4 70';
+  line(GR.ink, roots, 1, .5);
+  var pipe = E(620, 792, 14);
+  poche(root, pipe); line(GR.ink, pipe + E(620, 792, 8), 1, .8);
+  /* the light well for Steward's window */
+  pc(GR, R(846, GL, 34, 66), P.skyL, 1, .3);
+  line(GR.ink, R(846, GL, 34, 66) + 'M846 ' + GL + 'v-26M856 ' + GL + 'v-26M866 ' + GL + 'v-26M876 ' + GL + 'v-26M842 ' + (GL - 22) + 'h40', 1, .8);
+}
+function heroBackDraw(svg){
+  var defs = el('defs', {}, svg), root = grp(svg), r = rng(11);
+  street(root, defs, r);
+  houseSection(root, rng(23), false);
+  return root;
+}
+function heroFrontDraw(svg){
+  var defs = el('defs', {}, svg);
+  var cp = el('clipPath', {id:'cutClip', clipPathUnits:'userSpaceOnUse'}, defs), cpath = el('path', {d:'M0 0Z'}, cp);
+  var op = el('clipPath', {id:'facClip', clipPathUnits:'userSpaceOnUse'}, defs);
+  el('path', {d:FACADE}, op);
+  var g = grp(svg, {'clip-path':'url(#cutClip)'}), fac = grp(g), live = grp(fac);
+  facade(live, rng(31), false);
+  var eg = grp(svg, {'clip-path':'url(#facClip)'});
+  var band = el('path', {d:'M0 0', fill:'none', stroke:'url(#secHatch)', 'stroke-width':14, 'stroke-linejoin':'miter'}, eg);
+  var edgeInk = el('path', {d:'M0 0', fill:'none', stroke:P.ink, 'stroke-width':2.4, filter:'url(#nib)'}, eg);
+  return {
+    fac:fac, live:live, edgeG:eg,
+    set:function(t){
+      var c = cutGeometry(t);
+      cpath.setAttribute('d', c.clip || 'M0 0Z');
+      band.setAttribute('d', c.edge); edgeInk.setAttribute('d', c.edge);
+      eg.setAttribute('opacity', Math.min(1, t * 10).toFixed(2));
+      return c;
+    }
+  };
+}
+function heroSmokeDraw(svg){
+  var ink = inkGroup(svg);
+  line(ink, 'M1378 80c-12 -16 10 -26 0 -42c-8 -14 14 -26 8 -42c-4 -12 10 -20 16 -30', 1.3, .55);
+  line(ink, 'M1396 84c8 -16 -6 -28 6 -44c10 -12 -2 -24 10 -36', 1.1, .45);
+}
+
+/* ---------- one floor of the house, drawn at the section's own pixel size, around its words and its window ---------- */
+function Room(svg, W, H, seed){
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  var root = grp(svg);
+  var D = {svg:svg, root:root, W:W, H:H, r:rng(seed), res:[], phone:W < 700};
+  D.u = Math.max(.74, Math.min(1.08, W / 1440));
+  D.wt = D.phone ? 10 : 22;
+  D.top = 12; D.fl = H - 12;
+  D.Wl = level(root, -28, 'pencil'); D.Sk = level(root, -24, 'pencilL'); D.Bk = level(root, -32, 'pencil');
+  D.Ob = level(root, -26, 'pencil'); D.Fr = level(root, -30, 'pencilH');
+  D.S = grp(root); D.Tp = level(root, -28, 'pencil'); D.ink = inkGroup(root);
+  return D;
+}
+function reserve(D, q, m){ m = m == null ? 10 : m; D.res.push({x:q.x - m, y:q.y - m, w:q.w + 2 * m, h:q.h + 2 * m}); }
+function free(D, x, y, w, h){
+  if (x < D.wt + 4 || x + w > D.W - D.wt - 4 || y < D.top + 4 || y + h > D.fl + 1) return false;
+  return D.res.every(function(q){ return x + w <= q.x || x >= q.x + q.w || y + h <= q.y || y >= q.y + q.h; });
+}
+function shell(D, col, k, sc, so){
+  var W = D.W, H = D.H, u = D.u;
+  pc(D.Wl, R(0, 0, W, H), col, 1, k);
+  if (sc){ var d = '', step = 36 * u; for (var x = D.wt + 12; x < W; x += step) d += R(x, 0, 12 * u, H); pen(D.Wl, d, sc, so); }
+  pc(D.Bk, R(0, D.top, W, 12 * u), P.cream, 1, .25);
+  pc(D.Bk, R(0, D.fl - 20 * u, W, 20 * u), P.woodL, 1, .35);
+  line(D.Bk.ink, 'M0 ' + fx(D.top + 12 * u) + 'H' + W + 'M0 ' + fx(D.fl - 20 * u) + 'H' + W, .9, .6);
+  poche(D.S, R(0, 0, D.wt, H) + R(W - D.wt, 0, D.wt, H));
+  line(D.ink, 'M' + D.wt + ' 0V' + H + 'M' + (W - D.wt) + ' 0V' + H, 1.8, .9);
+}
+/* fill the free wall and floor with small drawn things, never behind the words */
+var WALL = {
+  pic:{w:76, h:58, draw:function(D, x, y, w, h){ picture(D.Bk, x, y, w, h, pick(D.r, ['hills', 'sea', 'plan']), pick(D.r, [P.woodL, P.brass, P.cream])); }},
+  clock:{w:50, h:50, draw:function(D, x, y, w){ clock(D.Bk, x + w / 2, y + w / 2, w / 2 - 5); }},
+  shelf:{w:132, h:66, draw:function(D, x, y, w, h){ shelf(D.Bk, x, y + h - 8 * D.u, w, D.u); books(D.Ob, x + 6, x + w - 6, y + h - 8 * D.u, h - 12 * D.u, D.r); }},
+  win:{w:74, h:96, draw:function(D, x, y, w, h){ winView(D.Bk, x + 6, y + 6, w - 12, h - 18, D.r); }},
+  pins:{w:96, h:70, draw:function(D, x, y, w, h){
+    pc(D.Bk, R(x, y, w, h), P.ochre, 1, .4); var d = R(x, y, w, h), r = D.r;
+    for (var i = 0; i < 4; i++){ var px = x + 6 + (i % 2) * w * .48, py = y + 6 + Math.floor(i / 2) * h * .46, c = R(px, py, w * .42, h * .38); pc(D.Ob, c, pick(r, [P.cream, P.sunL, P.rose, P.mint]), 1, .05); pc(D.Fr, E(px + w * .21, py + 3, 2.6), pick(r, BR), 1, .1); d += c; }
+    line(D.Bk.ink, d, .8, .8);
+  }}
+};
+var FLOORK = {
+  plant:{w:58, h:100, draw:function(D, x, w){ plant(D.Ob, x + w / 2, D.fl - 4, D.u * 1.15, pick(D.r, [P.coral, P.violet, P.sun, P.ultra]), D.r); }},
+  chair:{w:104, h:84, draw:function(D, x){ armchair(D.Bk, x + 10, D.fl - 4, D.u, pick(D.r, [P.coral, P.magenta, P.teal, P.sun])); }},
+  side:{w:74, h:130, draw:function(D, x, w){ table(D.Bk, x + 6, D.fl - 4, w - 12, 58 * D.u, D.u); deskLamp(D.Ob, x + w / 2, D.fl - 4 - 58 * D.u, D.u * .8, pick(D.r, [P.violet, P.teal, P.magenta]), 1); }},
+  crates:{w:84, h:80, draw:function(D, x, w){ crate(D.Bk, x, D.fl - 4, w, 40 * D.u, P.woodL); crate(D.Bk, x + 10, D.fl - 4 - 40 * D.u, w - 20, 34 * D.u, P.ochre); }},
+  jars:{w:92, h:70, draw:function(D, x, w){ table(D.Bk, x, D.fl - 4, w, 34 * D.u, D.u, P.wood); for (var i = 0; i < 3; i++) jar(D.Ob, x + 18 + i * (w - 36) / 2, D.fl - 4 - 34 * D.u, D.u, pick(D.r, [P.magenta, P.sun, P.coral, P.violet, P.teal])); }},
+  boxes:{w:70, h:96, draw:function(D, x, w){ var r = D.r, y = D.fl - 4; for (var i = 0; i < 3; i++){ var c = pick(r, BR), b = R(x + i * 3, y - 30 * D.u, w - 6, 30 * D.u); pc(D.Bk, b, c, 1, .3); pc(D.Ob, R(x + w * .3 + i * 3, y - 22 * D.u, w * .34, 10 * D.u), P.cream, 1, .05); line(D.Bk.ink, b, .9, .85); y -= 30 * D.u; } }},
+  bike:{w:150, h:96, draw:function(D, x, w){ var s = D.u, b = D.fl - 4, w1 = E(x + 30 * s, b - 28 * s, 27 * s), w2 = E(x + 118 * s, b - 28 * s, 27 * s), fr = 'M' + fx(x + 30 * s) + ' ' + fx(b - 28 * s) + 'L' + fx(x + 62 * s) + ' ' + fx(b - 62 * s) + 'L' + fx(x + 104 * s) + ' ' + fx(b - 62 * s) + 'L' + fx(x + 118 * s) + ' ' + fx(b - 28 * s) + 'M' + fx(x + 62 * s) + ' ' + fx(b - 62 * s) + 'L' + fx(x + 76 * s) + ' ' + fx(b - 28 * s) + 'L' + fx(x + 104 * s) + ' ' + fx(b - 62 * s) + 'M' + fx(x + 76 * s) + ' ' + fx(b - 28 * s) + 'L' + fx(x + 30 * s) + ' ' + fx(b - 28 * s);
+    el('path', {d:fr, stroke:P.sun, 'stroke-width':5 * s, fill:'none'}, D.Ob.pen); pc(D.Ob, R(x + 96 * s, b - 92 * s, 30 * s, 18 * s), P.teal, 1, .3);
+    line(D.Ob.ink, w1 + w2 + fr + R(x + 96 * s, b - 92 * s, 30 * s, 18 * s) + 'M' + fx(x + 58 * s) + ' ' + fx(b - 70 * s) + 'h' + fx(14 * s) + 'M' + fx(x + 104 * s) + ' ' + fx(b - 62 * s) + 'l' + fx(-4 * s) + ' ' + fx(-12 * s) + 'h' + fx(12 * s), 1.2, .85); }},
+  bench:{w:150, h:70, draw:function(D, x, w){ var s = D.u, b = D.fl - 4, d = R(x, b - 40 * s, w, 8 * s) + R(x, b - 66 * s, w, 7 * s) + R(x + 10 * s, b - 32 * s, 7 * s, 32 * s) + R(x + w - 17 * s, b - 32 * s, 7 * s, 32 * s); pc(D.Ob, d, P.violet, 1, .3); pc(D.Fr, E(x + w * .3, b - 50 * s, 18 * s, 8 * s), P.sun, 1, .2); line(D.Ob.ink, d + E(x + w * .3, b - 50 * s, 18 * s, 8 * s), 1, .85); }},
+  pots:{w:96, h:80, draw:function(D, x, w){ var s = D.u, r = D.r; for (var i = 0; i < 3; i++){ var px = x + 16 * s + i * 30 * s, b = D.fl - 4, p = poly([[px - 11 * s, b - 24 * s], [px + 11 * s, b - 24 * s], [px + 8 * s, b], [px - 8 * s, b]]); pc(D.Ob, p, pick(r, [P.coral, P.ochre, P.brick]), 1, .3); for (var f = 0; f < 4; f++){ var fl = E(px + (f - 1.5) * 7 * s, b - (36 + r() * 18) * s, 5 * s); pc(D.Fr, fl, pick(r, [P.magenta, P.sun, P.violet, P.cream]), 1, .1); line(D.Fr.ink, fl, .6, .6); } pen(D.Ob, R(px - 9 * s, b - 34 * s, 18 * s, 10 * s), P.leaf, .9); line(D.Ob.ink, p, 1, .85); } }},
+  umb:{w:44, h:110, draw:function(D, x, w){ var s = D.u; pc(D.Bk, R(x + 6, D.fl - 4 - 46 * s, w - 12, 46 * s), P.ultra, 1, .35); line(D.Bk.ink, R(x + 6, D.fl - 4 - 46 * s, w - 12, 46 * s), 1, .85); umbrella(D.Ob, x + w * .4, D.fl - 4 - 30 * s, s, P.coral); umbrella(D.Ob, x + w * .62, D.fl - 4 - 28 * s, s * .9, P.sun); }}
+};
+var CAP = {clock:1, win:2, pic:3, pins:1, shelf:2, plant:2, chair:1, side:1, crates:2, jars:1, boxes:2, umb:1, bike:1, bench:1, pots:2};
+function decorate(D, wall, floor, density){
+  var r = D.r, u = D.u, x, n = {};
+  function ok(k){ n[k] = (n[k] || 0) + 1; return n[k] <= (CAP[k] || 2); }
+  if (floor && floor.length){
+    x = D.wt + 18 * u;
+    while (x < D.W - D.wt - 40 * u){
+      var kn = pick(r, floor), k = FLOORK[kn], w = k.w * u, h = k.h * u;
+      if (free(D, x, D.fl - h, w, h) && ok(kn)){ k.draw(D, x, w, h); reserve(D, {x:x, y:D.fl - h, w:w, h:h}, 4); x += w + (60 + r() * 120) * u; }
+      else x += 22 * u;
+    }
+  }
+  if (wall && wall.length){
+    for (var y = D.top + 40 * u; y < D.fl - 120 * u; y += 104 * u){
+      for (x = D.wt + 26 * u + r() * 30 * u; x < D.W - D.wt - 60 * u; x += 118 * u + r() * 40 * u){
+        if (r() > (density || .55)) continue;
+        var kn2 = pick(r, wall), kk = WALL[kn2], ww = kk.w * u, hh = kk.h * u, yy = y + (r() - .5) * 20 * u;
+        if (free(D, x, yy, ww, hh) && ok(kn2)){ kk.draw(D, x, yy, ww, hh); reserve(D, {x:x, y:yy, w:ww, h:hh}, 14 * u); }
+      }
+    }
+  }
+}
+function pendants(D, col, n){
+  var u = D.u, step = D.W / (n + 1);
+  for (var i = 1; i <= n; i++){
+    var x = step * i + (D.r() - .5) * 60 * u, len = (40 + D.r() * 50) * u;
+    if (free(D, x - 24 * u, D.top + 10, 48 * u, len + 40 * u)){ pendant(D.Ob, x, D.top + 12 * u, len, col, u); reserve(D, {x:x - 24 * u, y:D.top, w:48 * u, h:len + 40 * u}, 30 * u); }
+  }
+}
+function floorStrip(D, kind){
+  var W = D.W, y = D.fl - 6 * D.u, d = '';
+  if (kind === 'check'){ for (var x = 0, i = 0; x < W; x += 14 * D.u, i++) if (i % 2 === 0) d += R(x, y, 14 * D.u, 6 * D.u); flat(D.Bk.ink, d, P.ink, .55); return; }
+  pc(D.Bk, R(0, y, W, 6 * D.u), kind === 'stone' ? P.stoneD : P.wood, 1, .35);
+  for (x = 0; x < W; x += (kind === 'stone' ? 90 : 60) * D.u) d += 'M' + fx(x) + ' ' + fx(y) + 'v' + fx(6 * D.u);
+  line(D.Bk.ink, d, .7, .6);
+}
+
+/* 10:40 — the main room under the roof: the House Project desk, the real window standing on it */
+function drawMain(D, q){
+  var W = D.W, H = D.H, u = D.u, r = D.r, sh = q.sheet, hd = q.head, fg = q.fig;
+  reserve(D, sh, 12); reserve(D, hd, 12); reserve(D, fg, 12);
+  shell(D, P.sun, .48, P.ochre, .16);
+  var ry = Math.max(150, Math.min(sh.y - 44, H * .4)), rx = W * .5, rtop = -50, t = 30 * u + 16;
+  var slope = (ry - rtop) / (rx - D.wt);
+  function yIn(x){ return rtop + Math.abs(x - rx) * slope; }
+  /* sky above the roof, a little weather */
+  pc(D.Sk, 'M-10 -10H' + (W + 10) + 'V' + fx(yIn(W + 10) - t) + 'L' + fx(rx) + ' ' + fx(rtop - t) + 'L-10 ' + fx(yIn(-10) - t) + 'Z', P.sky, .9, .5);
+  [[.12, .3], [.86, .32], [.95, .1]].forEach(function(c){ var cx = W * c[0], cy = yIn(cx) - t - 34 * u; if (cy > 30 * u) cloud(D.Bk, cx, cy, 110 * u); });
+  /* light from the skylight falls across the back wall */
+  var sx = rx + (W - rx) * .3, sx2 = sx + Math.max(70, 120 * u);
+  pen(D.Sk, poly([[sx, yIn(sx)], [sx2, yIn(sx2)], [sx2 - 40 * u, sh.y + 40], [sx - 220 * u, sh.y + 40]]), P.cream, .55);
+  /* the roof, cut through: tiles and battens, purlins boxed and crossed */
+  var band = 'M-10 ' + fx(yIn(-10) - t) + 'L' + fx(rx) + ' ' + fx(rtop - t) + 'L' + fx(W + 10) + ' ' + fx(yIn(W + 10) - t) + 'V' + fx(yIn(W + 10)) + 'L' + fx(rx) + ' ' + fx(rtop) + 'L-10 ' + fx(yIn(-10)) + 'Z';
+  el('path', {d:band, fill:'url(#roofHatch)'}, D.S);
+  line(D.ink, band, 1.8, .92);
+  var tiles = '';
+  for (var x = -10; x < W + 10; x += 22 * u){ var y0 = yIn(x) - t; tiles += 'M' + fx(x) + ' ' + fx(y0) + 'q' + fx(11 * u) + ' ' + fx(-7 * u) + ' ' + fx(22 * u) + ' ' + fx(x < rx ? -22 * u * slope : 22 * u * slope); }
+  el('path', {d:tiles, fill:'none', stroke:P.coral, 'stroke-width':5 * u}, D.Tp.pen);
+  line(D.Tp.ink, tiles, .9, .7);
+  for (x = D.wt + 120 * u; x < W - D.wt - 60 * u; x += 210 * u){
+    if (Math.abs(x - rx) < 60 * u) continue;
+    var py = yIn(x) + 2;
+    pc(D.Tp, R(x - 10 * u, py, 20 * u, 22 * u), P.woodL, 1, .3); cutTimber(D.Tp.ink, x - 10 * u, py, 20 * u, 22 * u);
+  }
+  pc(D.Tp, R(rx - 11 * u, Math.max(-20, rtop), 22 * u, 26 * u), P.woodL, 1, .3);
+  /* the skylight in the slope */
+  var sky = poly([[sx, yIn(sx) - t], [sx2, yIn(sx2) - t], [sx2, yIn(sx2)], [sx, yIn(sx)]]);
+  pc(D.Tp, sky, P.skyL, 1, .2);
+  line(D.Tp.ink, sky + 'M' + fx((sx + sx2) / 2) + ' ' + fx(yIn((sx + sx2) / 2) - t) + 'V' + fx(yIn((sx + sx2) / 2)), 1.2, .9);
+  /* the round window in the gable wall, centre back */
+  var gap = sh.y - D.top - 40, rr = Math.min(64 * u, gap / 2 - 20), cy = D.top + 20 + gap / 2;
+  if (rr > 22 && free(D, rx - rr - 10, cy - rr - 10, 2 * rr + 20, 2 * rr + 20)){
+    pc(D.Bk, E(rx, cy, rr + 9 * u), P.cream, 1, .2); pc(D.Bk, E(rx, cy, rr), P.sky, 1, .4);
+    pc(D.Ob, E(rx + rr * .3, cy - rr * .2, rr * .32, rr * .13), P.cream, 1, .1);
+    line(D.Bk.ink, E(rx, cy, rr + 9 * u) + E(rx, cy, rr) + 'M' + fx(rx) + ' ' + fx(cy - rr) + 'V' + fx(cy + rr) + 'M' + fx(rx - rr) + ' ' + fx(cy) + 'H' + fx(rx + rr), 1.2, .85);
+    reserve(D, {x:rx - rr, y:cy - rr, w:2 * rr, h:2 * rr}, 16);
+  }
+  /* the desk: its top just below the window, its drawers, its legs */
+  var dx0 = Math.max(D.wt + 4, sh.x - 130 * u), dx1 = Math.min(W - D.wt - 4, sh.x + sh.w + 130 * u), dy = sh.y + sh.h - 4, dt = 16 * u;
+  var dtop = R(dx0, dy, dx1 - dx0, dt), apron = R(dx0 + 14 * u, dy + dt, dx1 - dx0 - 28 * u, 46 * u);
+  pc(D.Fr, dtop, P.woodL, 1, .3); pc(D.Bk, apron, P.wood, 1, .35);
+  var dd = dtop + apron, knobs = '', legs = '', nd = Math.max(2, Math.round((dx1 - dx0) / (260 * u)));
+  for (var i = 0; i < nd; i++){ var w0 = (dx1 - dx0 - 28 * u) / nd, ax = dx0 + 14 * u + i * w0; dd += R(ax + 6 * u, dy + dt + 6 * u, w0 - 12 * u, 34 * u); knobs += E(ax + w0 / 2, dy + dt + 23 * u, 4 * u); }
+  pc(D.Bk, knobs, P.brass, 1, .2);
+  var lt = dy + dt + 46 * u;
+  if (lt < D.fl - 20){ [dx0 + 18 * u, dx1 - 34 * u].forEach(function(lx){ legs += 'M' + fx(lx) + ' ' + fx(lt) + 'h' + fx(16 * u) + 'l' + fx(-3 * u) + ' ' + fx(D.fl - 4 - lt) + 'h' + fx(-10 * u) + 'Z'; }); pc(D.Bk, legs, P.wood, 1, .35); }
+  line(D.Fr.ink, dtop, 1.2, .9); line(D.Bk.ink, dd + knobs + legs, 1.1, .85);
+  reserve(D, {x:dx0, y:dy, w:dx1 - dx0, h:D.fl - dy}, 6);
+  /* things on the desk, either side of the window */
+  var lz = sh.x - dx0, rz = dx1 - sh.x - sh.w;
+  if (lz > 60 * u){ jarPencils(D.Fr, dx0 + 16 * u, dy, u * 1.1, r); if (lz > 110 * u) swatchFan(D.Fr, dx0 + 76 * u, dy, u * 1.1); }
+  if (rz > 60 * u){ deskLamp(D.Fr, sh.x + sh.w + rz * .55, dy, u * 1.25, P.coral, -1); mug(D.Fr, dx1 - 30 * u, dy, u * 1.1, P.teal); }
+  /* the rug under it all */
+  var rug = R(Math.max(D.wt, dx0 - 50 * u), D.fl - 9 * u, Math.min(W - 2 * D.wt, dx1 - dx0 + 100 * u), 9 * u);
+  pc(D.Fr, rug, P.magenta, 1, .25); line(D.Fr.ink, rug, .9, .8);
+  /* a tall bookcase on the left, a plan chest and a palm on the right */
+  var bx0 = D.wt + 14 * u, bx1 = sh.x - 18 * u;
+  if (bx1 - bx0 > 80 * u){
+    var btop = Math.max(hd.y + hd.h + 30, yIn(bx1) + 20, D.top + 30), bh = dy - btop;
+    if (bh > 160 * u){
+      pc(D.Bk, R(bx0, btop, bx1 - bx0, bh), P.wood, 1, .35);
+      line(D.Bk.ink, R(bx0, btop, bx1 - bx0, bh), 1.2, .85);
+      reserve(D, {x:bx0, y:btop, w:bx1 - bx0, h:bh}, 12);
+      for (var sy = btop + 96 * u; sy < btop + bh - 10; sy += 96 * u){ books(D.Ob, bx0 + 8 * u, bx1 - 8 * u, sy, 80 * u, r); shelf(D.Ob, bx0 + 4 * u, sy, bx1 - bx0 - 8 * u, u * .8); }
+    }
+  }
+  decorate(D, ['pic', 'pins', 'clock'], ['plant', 'boxes', 'plant'], .6);
+}
+
+/* 12:10 — the Projects room: a cabinet of Projects, the list pinned to its door */
+function drawProjects(D, q){
+  var W = D.W, u = D.u, r = D.r, sh = q.sheet;
+  reserve(D, q.text, 12); reserve(D, q.cap, 10);
+  shell(D, P.teal, .48, P.viridian, .15);
+  floorStrip(D, 'boards');
+  /* a high shelf of box files right across the room */
+  var sy = Math.min(q.text.y, sh.y) - 34 * u;
+  if (sy > D.top + 90 * u){
+    var bh = Math.min(86 * u, sy - D.top - 30 * u);
+    shelf(D.Bk, D.wt, sy, W - 2 * D.wt, u);
+    boxFiles(D.Ob, D.wt + 16 * u, W - D.wt - 16 * u, sy, bh, r);
+    reserve(D, {x:0, y:sy - bh, w:W, h:bh + 14 * u}, 6);
+  }
+  /* the tall cabinet: cubbies of folders round the pinned list, drawers below */
+  var cx = sh.x - 50 * u, cw = sh.w + 100 * u, cy = Math.max(D.top + 30, sh.y - 74 * u), ch = D.fl - 4 - cy;
+  pc(D.Bk, R(cx - 10 * u, cy - 16 * u, cw + 20 * u, 16 * u), P.wood, 1, .3);
+  var cub = sh.y + sh.h + 40 * u - cy;
+  pigeonholes(D.Bk, cx, cy, cw, Math.min(cub, ch - 40 * u), Math.max(3, Math.round(cw / (54 * u))), Math.max(3, Math.round(cub / (60 * u))), r);
+  var low = cy + cub, lh = D.fl - 4 - low - 14 * u;
+  if (lh > 50 * u) drawerBank(D.Bk, cx, low, cw, lh, 3, Math.max(1, Math.round(lh / (56 * u))), P.ochre, r);
+  pc(D.Bk, R(cx, D.fl - 18 * u, cw, 14 * u), P.woodD, 1, .35);
+  line(D.Bk.ink, R(cx - 10 * u, cy - 16 * u, cw + 20 * u, 16 * u) + R(cx, D.fl - 18 * u, cw, 14 * u), 1.1, .85);
+  reserve(D, {x:cx - 10 * u, y:cy - 16 * u, w:cw + 20 * u, h:D.fl - cy + 16 * u}, 10);
+  pendants(D, P.magenta, 3);
+  decorate(D, ['pic', 'win', 'clock', 'pins'], ['chair', 'plant', 'side'], .6);
+}
+
+/* 13:30 — the hall: the note pinned on the inner door */
+function drawHall(D, q){
+  var W = D.W, u = D.u, r = D.r, sh = q.sheet;
+  reserve(D, q.text, 12); reserve(D, q.cap, 10);
+  shell(D, P.coral, .48, P.brick, .12);
+  /* the dado: panelled below, papered above */
+  var dy = D.fl - 150 * u, pan = '';
+  pc(D.Bk, R(0, dy, W, D.fl - dy - 20 * u), P.brick, 1, .45);
+  for (var x = D.wt + 14 * u; x < W - D.wt - 70 * u; x += 96 * u) pan += R(x, dy + 18 * u, 80 * u, D.fl - dy - 58 * u);
+  pc(D.Ob, pan, P.coral, .6, .5);
+  pc(D.Fr, R(0, dy - 8 * u, W, 10 * u), P.cream, 1, .25);
+  line(D.Fr.ink, R(0, dy - 8 * u, W, 10 * u), .9, .8); line(D.Ob.ink, pan, .8, .55);
+  floorStrip(D, 'check');
+  /* the door: architrave, a lit transom over it, panels, the brass */
+  var dw = sh.w + 120 * u, dx = sh.x + sh.w / 2 - dw / 2, dtop = Math.max(D.top + 100 * u, sh.y - 96 * u), dbot = D.fl - 4, ar = 20 * u;
+  var arch = R(dx - ar, dtop - 76 * u, dw + 2 * ar, dbot - dtop + 76 * u);
+  pc(D.Fr, arch, P.cream, 1, .2);
+  var tr = 'M' + fx(dx) + ' ' + fx(dtop - 6 * u) + 'V' + fx(dtop - 40 * u) + 'Q' + fx(dx + dw / 2) + ' ' + fx(dtop - 86 * u) + ' ' + fx(dx + dw) + ' ' + fx(dtop - 40 * u) + 'V' + fx(dtop - 6 * u) + 'Z';
+  pc(D.Fr, tr, P.sunL, 1, .06);
+  var bars = '';
+  for (var i = 1; i < 6; i++) bars += 'M' + fx(dx + dw / 2) + ' ' + fx(dtop - 6 * u) + 'L' + fx(dx + dw * i / 6) + ' ' + fx(dtop - 40 * u - Math.sin(i / 6 * Math.PI) * 24 * u);
+  line(D.Fr.ink, arch + tr + bars, 1.1, .85);
+  var dr = grp(D.root);
+  var DL = level(dr, -30, 'pencil');
+  door(DL, dx, dtop, dw, dbot - dtop, P.violet);
+  var kx = dx + dw - 30 * u, ky = Math.min(dbot - 60 * u, sh.y + sh.h + 70 * u);
+  pc(DL, E(kx, ky, 9 * u) + R(kx - 5 * u, ky + 18 * u, 10 * u, 22 * u), P.brass, 1, .2);
+  line(DL.ink, E(kx, ky, 9 * u) + R(kx - 5 * u, ky + 18 * u, 10 * u, 22 * u) + E(kx, ky + 27 * u, 2 * u), 1, .85);
+  reserve(D, {x:dx - ar, y:dtop - 90 * u, w:dw + 2 * ar, h:dbot - dtop + 90 * u}, 12);
+  /* a lantern over the door */
+  var pl = dtop - 96 * u - D.top - 12 * u;
+  if (pl > 30) pendant(D.Ob, dx + dw / 2, D.top + 12 * u, pl - 30 * u, P.brass, u);
+  /* coats on their hooks, where the wall is free */
+  var hx = q.text.x, hy = q.text.y - 150 * u;
+  if (!free(D, hx, hy, 190 * u, 130 * u)){ hx = D.wt + 30 * u; }
+  if (free(D, hx, hy, 190 * u, 130 * u)){
+    pc(D.Bk, R(hx, hy, 190 * u, 9 * u), P.wood, 1, .3); line(D.Bk.ink, R(hx, hy, 190 * u, 9 * u), .9, .85);
+    coat(D.Ob, hx + 36 * u, hy + 9 * u, u * 1.1, P.magenta); coat(D.Ob, hx + 96 * u, hy + 9 * u, u, P.teal); coat(D.Ob, hx + 154 * u, hy + 9 * u, u * 1.05, P.sun);
+    reserve(D, {x:hx, y:hy, w:190 * u, h:130 * u}, 12);
+  }
+  decorate(D, ['pic', 'clock', 'pic'], ['umb', 'side', 'plant'], .55);
+}
+
+/* 15:00 — Steward's room: pigeonholes and trays, a suggestion waiting in the middle */
+function drawSteward(D, q){
+  var W = D.W, u = D.u, r = D.r, sh = q.sheet;
+  reserve(D, q.text, 12); reserve(D, q.cap, 10);
+  shell(D, P.violet, .54, P.violetD, .14);
+  floorStrip(D, 'boards');
+  /* the bureau: pigeonholes above, a writing top, drawers below */
+  var cx = sh.x - 56 * u, cw = sh.w + 112 * u, cy = Math.max(D.top + 30, sh.y - 70 * u), top = sh.y + sh.h + 44 * u;
+  pigeonholes(D.Bk, cx, cy, cw, top - cy, Math.max(4, Math.round(cw / (58 * u))), Math.max(3, Math.round((top - cy) / (58 * u))), r);
+  pc(D.Bk, R(cx - 10 * u, cy - 16 * u, cw + 20 * u, 16 * u), P.wood, 1, .3);
+  var bx = cx - 90 * u, bw = cw + 180 * u;
+  bx = Math.max(D.wt + 6, bx); bw = Math.min(W - D.wt - 6 - bx, bw);
+  var wt = R(bx, top, bw, 16 * u);
+  pc(D.Fr, wt, P.woodL, 1, .3);
+  var dtop = top + 16 * u, dh = D.fl - 4 - dtop - 16 * u;
+  if (dh > 40 * u) drawerBank(D.Bk, bx + 12 * u, dtop, bw - 24 * u, dh, Math.max(2, Math.round(bw / (150 * u))), Math.max(1, Math.round(dh / (60 * u))), P.wood, r);
+  line(D.Fr.ink, wt + R(cx - 10 * u, cy - 16 * u, cw + 20 * u, 16 * u), 1.1, .85);
+  /* on the writing top: the trays, a bell, the tea */
+  var lz = cx - bx, rz = bx + bw - cx - cw;
+  if (lz > 70 * u) trays(D.Fr, bx + 10 * u, top, Math.min(lz - 20 * u, 84 * u), u * 1.1, [P.sun, P.coral, P.teal]);
+  if (rz > 60 * u){ bell(D.Fr, cx + cw + rz * .35, top, u * 1.2); if (rz > 120 * u) teapot(D.Fr, cx + cw + rz * .74, top, u, P.magenta); }
+  reserve(D, {x:Math.min(bx, cx - 10 * u), y:cy - 16 * u, w:Math.max(bw, cw + 20 * u), h:D.fl - cy + 16 * u}, 10);
+  if (lz <= 70 * u && free(D, D.wt + 20 * u, D.fl - 140 * u, 140 * u, 140 * u)){
+    table(D.Bk, D.wt + 20 * u, D.fl - 4, 130 * u, 60 * u, u); trays(D.Fr, D.wt + 40 * u, D.fl - 4 - 60 * u, 90 * u, u * 1.1, [P.sun, P.coral, P.teal]);
+    reserve(D, {x:D.wt + 20 * u, y:D.fl - 140 * u, w:140 * u, h:140 * u}, 10);
+  }
+  pendants(D, P.viridian, 2);
+  decorate(D, ['clock', 'win', 'pic', 'shelf'], ['chair', 'plant', 'boxes'], .6);
+}
+
+/* 17:30 — the cellar: brick vaults, a card cabinet of plain files, one drawer open */
+function drawCellar(D, q){
+  var W = D.W, H = D.H, u = D.u, r = D.r, sh = q.sheet;
+  reserve(D, q.text, 12); reserve(D, q.cap, 10);
+  shell(D, P.brick, .48, null);
+  /* brick courses */
+  var cr = '';
+  for (var y = D.top + 14; y < D.fl; y += 15 * u){ cr += 'M0 ' + fx(y) + 'H' + W; var off = Math.round(y / (15 * u)) % 2 ? 22 * u : 0; for (var x = off; x < W; x += 44 * u) cr += 'M' + fx(x) + ' ' + fx(y) + 'v' + fx(15 * u); }
+  line(D.Wl.ink, cr, .5, .2);
+  /* the vaults: lime-washed arches, the brick above them in shadow */
+  var span = Math.max(260 * u, W / Math.max(2, Math.round(W / (380 * u)))), spr = D.top + 120 * u, crown = D.top + 26 * u, sp = '', lime = '';
+  for (x = 0; x < W; x += span){
+    sp += 'M' + fx(x) + ' ' + fx(D.top) + 'H' + fx(x + span) + 'V' + fx(spr) + 'Q' + fx(x + span / 2) + ' ' + fx(crown - (spr - crown)) + ' ' + fx(x) + ' ' + fx(spr) + 'Z';
+    lime += 'M' + fx(x + 6) + ' ' + fx(spr) + 'Q' + fx(x + span / 2) + ' ' + fx(crown - (spr - crown) + 14 * u) + ' ' + fx(x + span - 6) + ' ' + fx(spr) + 'V' + fx(D.fl) + 'H' + fx(x + 6) + 'Z';
+  }
+  pen(D.Sk, lime, P.sunL, .35);
+  pc(D.Bk, sp, P.brickD, 1, .5);
+  line(D.Bk.ink, sp, 1.1, .8);
+  /* a copper pipe along the springing line */
+  el('path', {d:'M0 ' + fx(spr + 10 * u) + 'H' + W, stroke:P.coral, 'stroke-width':6 * u, fill:'none'}, D.Ob.pen);
+  var br = '';
+  for (x = 60 * u; x < W; x += 180 * u) br += 'M' + fx(x) + ' ' + fx(spr + 4 * u) + 'v' + fx(12 * u);
+  line(D.Ob.ink, 'M0 ' + fx(spr + 7 * u) + 'H' + W + 'M0 ' + fx(spr + 13 * u) + 'H' + W + br, .8, .7);
+  /* bare bulbs at the crowns, a little light round each */
+  for (x = span / 2; x < W; x += span){
+    if (!free(D, x - 30 * u, D.top + 20, 60 * u, 90 * u)) continue;
+    pen(D.Sk, E(x, D.top + 86 * u, 110 * u, 80 * u), P.sunL, .45);
+    bulb(D.Fr, x, crown - 10 * u, 58 * u, u * 1.2);
+  }
+  floorStrip(D, 'stone');
+  /* the card cabinet round the receipt, one drawer pulled out under it */
+  var cx = sh.x - 64 * u, cw = sh.w + 128 * u, cy = Math.max(spr + 30 * u, sh.y - 96 * u), ch = D.fl - 4 - cy;
+  drawerBank(D.Bk, cx, cy, cw, ch, Math.max(3, Math.round(cw / (74 * u))), Math.max(3, Math.round(ch / (48 * u))), P.ochre, r);
+  pc(D.Bk, R(cx - 8 * u, cy - 14 * u, cw + 16 * u, 14 * u), P.wood, 1, .3); line(D.Bk.ink, R(cx - 8 * u, cy - 14 * u, cw + 16 * u, 14 * u), 1, .85);
+  var ox = sh.x + sh.w * .22, ow = sh.w * .56, oy = sh.y + sh.h + 4 * u;
+  var side = poly([[ox, oy], [ox + ow, oy], [ox + ow + 14 * u, oy + 12 * u], [ox - 14 * u, oy + 12 * u]]), front = R(ox - 14 * u, oy + 12 * u, ow + 28 * u, 34 * u);
+  pc(D.Fr, side, P.woodD, 1, .4); pc(D.Fr, front, P.woodL, 1, .3);
+  pc(D.Fr, R(ox + ow / 2 - 20 * u, oy + 18 * u, 40 * u, 10 * u) + E(ox + ow / 2, oy + 36 * u, 4 * u), P.brass, 1, .2);
+  line(D.Fr.ink, side + front + R(ox + ow / 2 - 20 * u, oy + 18 * u, 40 * u, 10 * u) + E(ox + ow / 2, oy + 36 * u, 4 * u), 1.1, .9);
+  reserve(D, {x:cx - 8 * u, y:cy - 14 * u, w:cw + 16 * u, h:D.fl - cy + 14 * u}, 10);
+  /* a ladder, crates, archive boxes, jars of last summer */
+  if (free(D, D.wt + 24 * u, D.fl - 230 * u, 70 * u, 230 * u)){ ladder(D.Bk, D.wt + 24 * u, D.fl - 4, 220 * u, u * 1.2); reserve(D, {x:D.wt + 24 * u, y:D.fl - 230 * u, w:70 * u, h:230 * u}, 8); }
+  decorate(D, ['win', 'shelf'], ['crates', 'jars', 'boxes'], .4);
+}
+
+/* 18:10 — the front step at dusk: the door, the lamp, the porch light off until you switch it on */
+function drawPorch(D, q, light){
+  var W = D.W, H = D.H, u = D.u, r = D.r;
+  reserve(D, q.find, 14); reserve(D, q.cap, 10);
+  pc(D.Wl, R(0, 0, W, H), P.coral, 1, .42);
+  var cr = '', dk = '';
+  for (var y = 6; y < H; y += 13 * u){ cr += 'M0 ' + fx(y) + 'H' + W; var off = Math.round(y / (13 * u)) % 2 ? 19 * u : 0; for (var x = off; x < W; x += 38 * u){ cr += 'M' + fx(x) + ' ' + fx(y) + 'v' + fx(13 * u); if (r() < .07) dk += R(x, y, 38 * u, 13 * u); } }
+  pen(D.Wl, dk, P.brick, .6);
+  line(D.Wl.ink, cr, .55, .22);
+  var cx = D.phone ? W * .5 : Math.max(W * .62, q.find.x + q.find.w + 260 * u), dw = (D.phone ? 132 : 158) * u, step = 18 * u;
+  var dbot = D.fl - 3 * step, dh = Math.min(330 * u, dbot - D.top - (D.phone ? 230 : 150) * u), dtop = dbot - dh, dx = cx - dw / 2;
+  /* the pavement and the three steps */
+  var pave = R(0, D.fl - 4, W, 8);
+  var steps = '';
+  for (var s = 0; s < 3; s++) steps += R(dx - 40 * u - s * 22 * u, dbot + s * step, dw + 80 * u + s * 44 * u, step);
+  pc(D.Ob, steps, P.stone, 1, .3);
+  line(D.Ob.ink, steps, 1.1, .85);
+  /* the stone surround, the fanlight, the keystone */
+  var sur = 'M' + fx(dx - 24 * u) + ' ' + fx(dbot) + 'V' + fx(dtop) + 'A' + fx(dw / 2 + 24 * u) + ' ' + fx(dw / 2 + 24 * u) + ' 0 0 1 ' + fx(dx + dw + 24 * u) + ' ' + fx(dtop) + 'V' + fx(dbot) + 'Z';
+  var fan = 'M' + fx(dx) + ' ' + fx(dtop) + 'A' + fx(dw / 2) + ' ' + fx(dw / 2) + ' 0 0 1 ' + fx(dx + dw) + ' ' + fx(dtop) + 'Z';
+  var key = R(cx - 12 * u, dtop - dw / 2 - 30 * u, 24 * u, 28 * u);
+  pc(D.Bk, sur, P.stone, 1, .25); pc(D.Bk, key, P.stone, 1, .2);
+  pc(D.Ob, fan, P.ultra, 1, .45);
+  var spokes = '';
+  for (var i = 1; i < 6; i++){ var a = Math.PI * i / 6; spokes += 'M' + fx(cx) + ' ' + fx(dtop) + 'L' + fx(cx - Math.cos(a) * dw / 2) + ' ' + fx(dtop - Math.sin(a) * dw / 2); }
+  line(D.Ob.ink, fan + spokes + E(cx, dtop, 12 * u, 6 * u), 1, .85);
+  door(D.Ob, dx, dtop, dw, dh, P.teal);
+  pc(D.Fr, E(cx, dtop + dh * .36, 13 * u) + R(cx - 26 * u, dtop + dh * .56, 52 * u, 11 * u) + E(dx + dw - 22 * u, dtop + dh * .52, 6 * u), P.brass, 1, .2);
+  line(D.Fr.ink, E(cx, dtop + dh * .36, 13 * u) + E(cx, dtop + dh * .36, 7 * u) + R(cx - 26 * u, dtop + dh * .56, 52 * u, 11 * u) + E(dx + dw - 22 * u, dtop + dh * .52, 6 * u), 1.1, .9);
+  line(D.Bk.ink, sur + key, 1.1, .85);
+  /* the porch lantern on its bracket */
+  var lx = dx + dw + 64 * u, ly = dtop - 10 * u, lan = TAB(lx - 15 * u, ly, 30 * u, 44 * u, 8 * u);
+  pc(D.Fr, lan, P.stoneD, 1, .3);
+  pc(D.Fr, R(lx - 19 * u, ly - 8 * u, 38 * u, 8 * u) + R(lx - 12 * u, ly + 44 * u, 24 * u, 7 * u), P.ultraD, 1, .4);
+  line(D.Fr.ink, lan + R(lx - 19 * u, ly - 8 * u, 38 * u, 8 * u) + R(lx - 12 * u, ly + 44 * u, 24 * u, 7 * u) + 'M' + fx(lx) + ' ' + fx(ly + 4) + 'V' + fx(ly + 40 * u) + 'M' + fx(lx) + ' ' + fx(ly - 8 * u) + 'V' + fx(ly - 26 * u) + 'H' + fx(dx + dw + 26 * u), 1.1, .9);
+  /* a bay tree each side, a doormat, the milk */
+  [cx - dw / 2 - 96 * u, cx + dw / 2 + 96 * u].forEach(function(tx, k){
+    var base = dbot + 2 * step, pot = poly([[tx - 26 * u, base - 46 * u], [tx + 26 * u, base - 46 * u], [tx + 18 * u, base], [tx - 18 * u, base]]);
+    var ball = E(tx, base - 112 * u, 40 * u, 38 * u), ball2 = E(tx - 8 * u, base - 120 * u, 22 * u, 18 * u);
+    pc(D.Fr, R(tx - 3 * u, base - 80 * u, 6 * u, 36 * u), P.wood, 1, .3);
+    pc(D.Fr, ball, P.leafD, 1, .35); pen(D.Fr, ball2, P.leaf, .8);
+    pc(D.Fr, pot, P.coral, 1, .25);
+    line(D.Fr.ink, pot + ball + R(tx - 3 * u, base - 80 * u, 6 * u, 36 * u) + R(tx - 30 * u, base - 50 * u, 60 * u, 6 * u), 1.1, .85);
+  });
+  var mat = R(cx - dw * .38, dbot - 5 * u, dw * .76, 5 * u);
+  pc(D.Fr, mat, P.ochre, 1, .3); line(D.Fr.ink, mat, .9, .8);
+  var mb = 'M' + fx(dx + dw + 4 * u) + ' ' + fx(dbot) + 'v' + fx(-20 * u) + 'q0 -6 4 -8v-5h6v5q4 2 4 8v20Z';
+  pc(D.Fr, mb, P.cream, 1, .05); line(D.Fr.ink, mb, .9, .85);
+  /* a window either side above, curtained */
+  var wy = D.phone ? D.top + 60 * u : D.top + 40 * u;
+  [dx - 230 * u, dx + dw + 140 * u].forEach(function(wx){
+    if (!free(D, wx - 12, wy - 12, 100 * u + 24, 130 * u + 24) || wy + 140 * u > dtop - dw / 2 - 30 * u + 200 * u) return;
+    pc(D.Bk, TAB(wx - 9 * u, wy - 9 * u, 100 * u + 18 * u, 130 * u + 16 * u), P.stone, 1, .25);
+    pc(D.Ob, TAB(wx, wy, 100 * u, 130 * u), P.ultra, 1, .4);
+    pen(D.Ob, 'M' + fx(wx) + ' ' + fx(wy + 6) + 'q' + fx(26 * u) + ' ' + fx(30 * u) + ' ' + fx(12 * u) + ' ' + fx(80 * u) + 'L' + fx(wx) + ' ' + fx(wy + 86 * u) + 'Z', P.magD, .8);
+    var wb = R(wx - 8 * u, wy + 140 * u, 116 * u, 14 * u), fl = '';
+    for (var f = 0; f < 9; f++){ var fc = E(wx - 2 * u + f * 13 * u, wy + 136 * u - r() * 6 * u, 5 * u); pc(D.Fr, fc, pick(r, [P.magenta, P.sun, P.violet, P.cream, P.coral]), 1, .1); fl += fc; }
+    pen(D.Ob, R(wx - 4 * u, wy + 132 * u, 108 * u, 8 * u), P.leaf, .9); pc(D.Fr, wb, P.ochre, 1, .3); line(D.Fr.ink, wb + fl, .8, .75);
+    line(D.Ob.ink, TAB(wx - 9 * u, wy - 9 * u, 118 * u, 146 * u) + TAB(wx, wy, 100 * u, 130 * u) + 'M' + fx(wx + 50 * u) + ' ' + fx(wy) + 'V' + fx(wy + 130 * u) + 'M' + fx(wx) + ' ' + fx(wy + 60 * u) + 'H' + fx(wx + 100 * u), 1, .85);
+  });
+  /* railings in front of the area */
+  var rl = '';
+  for (x = D.wt + 8; x < W - D.wt; x += 16 * u){ if (x > dx - 60 * u - 44 * u && x < dx + dw + 60 * u + 44 * u) continue; if (!free(D, x - 2, D.fl - 96 * u, 4, 96 * u)) continue; rl += 'M' + fx(x) + ' ' + fx(D.fl - 4) + 'V' + fx(D.fl - 90 * u) + 'l-4 6M' + fx(x) + ' ' + fx(D.fl - 90 * u) + 'l4 6'; }
+  if (rl){ el('path', {d:rl, stroke:P.ultraD, 'stroke-width':3, fill:'none'}, D.Fr.pen); line(D.Fr.ink, rl + 'M' + D.wt + ' ' + fx(D.fl - 30 * u) + 'H' + fx(dx - 104 * u) + 'M' + fx(dx + dw + 104 * u) + ' ' + fx(D.fl - 30 * u) + 'H' + (W - D.wt), 1, .8); }
+  pc(D.Ob, pave, P.stoneD, 1, .35);
+  /* a window above the door on a tall phone wall, the downpipe, the bench and the bicycle */
+  var top2 = dtop - dw / 2 - 40 * u;
+  if (D.phone && top2 - D.top > 190 * u && free(D, cx - 60 * u, top2 - 170 * u, 120 * u, 150 * u)){
+    pc(D.Bk, TAB(cx - 54 * u, top2 - 166 * u, 108 * u, 146 * u), P.stone, 1, .25); pc(D.Ob, TAB(cx - 45 * u, top2 - 157 * u, 90 * u, 128 * u), P.ultra, 1, .4);
+    pc(D.Fr, R(cx - 52 * u, top2 - 22 * u, 104 * u, 14 * u), P.brick, 1, .3);
+    line(D.Ob.ink, TAB(cx - 54 * u, top2 - 166 * u, 108 * u, 146 * u) + TAB(cx - 45 * u, top2 - 157 * u, 90 * u, 128 * u) + 'M' + fx(cx) + ' ' + fx(top2 - 157 * u) + 'V' + fx(top2 - 29 * u) + R(cx - 52 * u, top2 - 22 * u, 104 * u, 14 * u), 1, .85);
+    reserve(D, {x:cx - 60 * u, y:top2 - 170 * u, w:120 * u, h:170 * u}, 10);
+  }
+  var dpx = D.phone ? W - D.wt - 26 * u : Math.min(W - D.wt - 30 * u, dx + dw + 290 * u);
+  el('path', {d:'M' + fx(dpx) + ' 0V' + fx(D.fl - 10), stroke:P.ultraD, 'stroke-width':7 * u, fill:'none'}, D.Fr.pen);
+  line(D.Fr.ink, 'M' + fx(dpx - 4 * u) + ' 0V' + fx(D.fl - 10) + 'M' + fx(dpx + 4 * u) + ' 0V' + fx(D.fl - 10) + 'M' + fx(dpx - 8 * u) + ' 120h' + fx(16 * u) + 'M' + fx(dpx - 8 * u) + ' 300h' + fx(16 * u), .9, .8);
+  reserve(D, {x:dx - 150 * u, y:dtop - dw, w:dw + 300 * u, h:D.fl - dtop + dw}, 0);
+  reserve(D, {x:dpx - 12 * u, y:0, w:24 * u, h:H}, 20);
+  decorate(D, ['win'], ['bench', 'bike', 'pots'], .35);
+  /* dusk: one glaze over everything */
+  var gz = grp(D.root, {style:'mix-blend-mode:multiply', opacity:.55});
+  pc(level(gz, 30, 'pencilH'), R(0, 0, W, H), P.ultra, 1, .35);
+  /* the light layer: drawn after the glaze, opaque, faded in when the switch is on */
+  while (light.firstChild) light.removeChild(light.firstChild);
+  light.setAttribute('viewBox', '0 0 ' + W + ' ' + H); light.setAttribute('preserveAspectRatio', 'none');
+  var Lg = level(light, -26, 'pencilL'), Lh = level(light, -30, 'pencilH');
+  var pool = 'M' + fx(lx - 8 * u) + ' ' + fx(ly + 30 * u) + 'L' + fx(lx + 160 * u) + ' ' + fx(D.fl) + 'L' + fx(dx - 120 * u) + ' ' + fx(D.fl) + 'L' + fx(dx + dw * .5) + ' ' + fx(ly + 40 * u) + 'Z';
+  pen(Lg, pool, P.sunL, .45);
+  pen(Lg, E(lx, ly + 22 * u, 120 * u, 110 * u), P.sun, .4);
+  pc(Lh, lan, P.lamp, 1, .02);
+  pc(Lh, fan, P.sunL, 1, .05);
+  line(Lh.ink, lan + fan + spokes, 1, .8);
+}
+
+/* 19:20 — the stair: flights down the whole height, a runner, pictures going up the wall */
+function drawStair(D, q){
+  var W = D.W, H = D.H, u = D.u, r = D.r;
+  reserve(D, q.answers, 14); reserve(D, q.stick, 12);
+  shell(D, P.magenta, .54, P.magD, .14);
+  var x0 = D.wt + 24 * u, x1 = D.phone ? W - D.wt - 24 * u : Math.min(q.answers.x - 30 * u, W - D.wt - 24 * u);
+  var hs = Math.max(220 * u, Math.min(320 * u, (x1 - x0) * .7)), n = Math.max(6, Math.round(hs / (26 * u)));
+  var LND = grp(D.root);
+  for (var y = D.top + 70 * u, k = 0; y < D.fl - 20; y += hs, k++){
+    var yb = Math.min(D.fl - 4, y + hs), a = k % 2 ? x1 - 50 * u : x0 + 50 * u, b = k % 2 ? x0 + 50 * u : x1 - 50 * u;
+    flight(D.Ob, b, yb, a, y, n, u * 1.2, P.violet);
+    poche(D.S, R(k % 2 ? x0 - 10 * u : x1 - 60 * u, y - 2, 70 * u, 12 * u));
+    line(D.ink, R(k % 2 ? x0 - 10 * u : x1 - 60 * u, y - 2, 70 * u, 12 * u), 1.2, .85);
+  }
+  /* a tall landing window with the evening in it */
+  var wx = (x0 + x1) / 2 - 50 * u, wy = D.top + 80 * u;
+  for (var t = 0; t < 6; t++){
+    if (free(D, wx - 14, wy - 14, 100 * u + 28, 170 * u + 28)){
+      pc(D.Bk, TAB(wx - 10 * u, wy - 10 * u, 120 * u, 184 * u), P.cream, 1, .2);
+      pc(D.Bk, TAB(wx, wy, 100 * u, 170 * u), P.ultra, 1, .4);
+      pen(D.Bk, R(wx, wy + 120 * u, 100 * u, 50 * u), P.ochre, .6);
+      pc(D.Ob, E(wx + 70 * u, wy + 40 * u, 9 * u), P.lamp, 1, .05);
+      line(D.Bk.ink, TAB(wx - 10 * u, wy - 10 * u, 120 * u, 184 * u) + TAB(wx, wy, 100 * u, 170 * u) + 'M' + fx(wx + 50 * u) + ' ' + fx(wy) + 'V' + fx(wy + 170 * u) + 'M' + fx(wx) + ' ' + fx(wy + 85 * u) + 'H' + fx(wx + 100 * u), 1.1, .85);
+      reserve(D, {x:wx - 10 * u, y:wy - 10 * u, w:120 * u, h:184 * u}, 16);
+      break;
+    }
+    wy += hs * .7;
+  }
+  pendants(D, P.sun, D.phone ? 1 : 2);
+  decorate(D, ['pic', 'pic', 'clock'], ['plant'], .7);
+}
+
+/* 20:40 — evening, from across the street: the house shut, every room lit */
+function drawClose(D, q){
+  var W = D.W, H = D.H, u = D.u, r = D.r;
+  reserve(D, q.inner, 14); reserve(D, q.cap, 10);
+  pc(D.Wl, R(0, 0, W, H), P.ultra, 1, .38);
+  pen(D.Wl, R(0, 0, W, H * .55), P.night, .5);
+  /* the house: placed in the room the words leave */
+  var bx, by, bw, bh;
+  if (D.phone){ bx = 12; bw = W - 24; by = q.inner.y + q.inner.h + 24; bh = q.cap.y - 14 - by; }
+  else { bx = Math.max(W * .44, q.inner.x + q.inner.w + 40); bw = W - D.wt - 20 - bx; by = 30; bh = H - 50; }
+  var s = Math.max(.2, Math.min(bw / 1180, bh / 940)), tx = bx + bw / 2 - 1200 * s, ty = by + bh - 1000 * s, gl = ty + GL * s;
+  /* the moon */
+  var mx = D.phone ? W * .82 : Math.min(W - 90 * u, bx + bw * .9), my = D.phone ? Math.max(40, by - 10) : 110 * u;
+  if (free(D, mx - 40, my - 40, 80, 80)) pc(D.Bk, E(mx, my, 26 * u), P.lamp, 1, .05);
+  /* the ground, cut through */
+  el('path', {d:R(0, gl, W, H - gl), fill:'url(#earthHatch)'}, D.Sk.base);
+  pen(D.Sk, R(0, gl, W, 40 * s + 10), P.ochre, .5);
+  var hg = grp(D.root, {transform:'translate(' + fx(tx) + ' ' + fx(ty) + ') scale(' + s.toFixed(4) + ')'});
+  /* neighbours either side, and the street lamps */
+  var NB = level(hg, -28, 'pencil'), nb = '', nwin = [];
+  [[200, 560, 250], [560, 820, 320], [1580, 1840, 300], [1860, 2200, 230]].forEach(function(n){
+    var top = GL - n[2], d = poly([[n[0], GL], [n[0], top], [(n[0] + n[1]) / 2, top - 70], [n[1], top], [n[1], GL]]);
+    pc(NB, d, pick(r, [P.teal, P.violet, P.sun, P.magenta]), 1, .45); nb += d;
+    for (var wy = top + 30; wy < GL - 60; wy += 76) for (var wx = n[0] + 28; wx < n[1] - 50; wx += 70) nwin.push([wx, wy, r() < .7]);
+  });
+  line(NB.ink, nb, 1.4, .75);
+  houseSection(hg, rng(23), true);
+  facade(hg, rng(31), true, true);
+  var ST = level(hg, -30, 'pencil');
+  [[740, 470], [1660, 470]].forEach(function(p){ var post = R(p[0] - 5, p[1], 10, GL - p[1]); pc(ST, post, P.ultraD, 1, .4); line(ST.ink, post + 'M' + (p[0] - 18) + ' ' + p[1] + 'h36', 1.6, .85); });
+  line(ST.ink, 'M-1000 ' + GL + 'H3400', 2.2, .9);
+  /* dusk turns to night: one glaze, holes left where the rooms below ground are lit */
+  var gz = grp(D.root, {style:'mix-blend-mode:multiply', opacity:.6});
+  var hole = R(tx + 896 * s, ty + 700 * s, 608 * s, 270 * s);
+  el('path', {d:R(-10, -10, W + 20, H + 20) + hole, fill:P.ultraD, 'fill-rule':'evenodd', opacity:.7}, gz);
+  /* the lights, after the glaze */
+  var hl = grp(D.root, {transform:hg.getAttribute('transform')}), LT = level(hl, -28, 'pencilH');
+  windowsLit(LT, r, [P.lamp, P.sunL, P.peach, P.lamp, P.rose, P.mint], true);
+  var nw = '';
+  nwin.forEach(function(w){ if (w[2]){ var d = TAB(w[0], w[1], 30, 42, 8); pc(LT, d, pick(r, [P.lamp, P.sunL, P.peach]), 1, .04); nw += d; } });
+  line(LT.ink, nw, 1, .8);
+  [[740, 470], [1660, 470]].forEach(function(p){
+    var lan = TAB(p[0] - 14, p[1] - 40, 28, 38, 7);
+    pc(LT, lan, P.lamp, 1, .02); line(LT.ink, lan, 1.4, .9);
+    pen(LT, E(p[0], GL - 6, 120, 16), P.sunL, .5);
+  });
+  var mk = grp(D.root);
+  if (free(D, mx - 40, my - 40, 80, 80)){ var ML = level(mk, -20, 'pencilH'); pc(ML, E(mx, my, 26 * u), P.lamp, 1, .04); line(ML.ink, E(mx, my, 26 * u), 1, .6); }
+}
+
+/* ---------- the paper: a soft tooth under every drawing ---------- */
+var tile = "<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='p' x='0' y='0' width='100%' height='100%'>" +
+  "<feTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='3' seed='4' stitchTiles='stitch' result='n'/>" +
+  "<feDiffuseLighting in='n' lighting-color='#fff' surfaceScale='1.6' result='l'><feDistantLight azimuth='225' elevation='60'/></feDiffuseLighting>" +
+  "<feComponentTransfer><feFuncR type='linear' slope='.34' intercept='.7'/><feFuncG type='linear' slope='.34' intercept='.69'/><feFuncB type='linear' slope='.34' intercept='.67'/></feComponentTransfer>" +
+  "</filter><rect width='100%' height='100%' filter='url(#p)'/></svg>";
+document.documentElement.style.setProperty('--paper-tile', 'url("data:image/svg+xml,' + encodeURIComponent(tile) + '")');
+
+function $(s, c){ return (c || document).querySelector(s); }
+var hero = $('#hero'), heroBack = $('#heroBack'), heroFront = $('#heroFront'), heroSmoke = $('#heroSmoke'), copy = $('.copy', hero), control = $('.control', hero);
+var backRoot = heroBackDraw(heroBack), front = heroFrontDraw(heroFront);
+heroSmokeDraw(heroSmoke);
+var facLive = front.live;
+
+/* ---------- framing: wide screens see the street and the house, portrait screens the house under the words ---------- */
+function frameHero(){
+  var b = hero.getBoundingClientRect(), a = b.width / Math.max(1, b.height), vb, par;
+  if (a >= 1.45 && b.width > 860){ vb = '0 0 1600 1000'; par = 'xMaxYMax slice'; }
+  else {
+    var cb = copy.getBoundingClientRect(), ct = control.getBoundingClientRect();
+    var top = cb.bottom - b.top + 18, bottom = ct.top - b.top + 6;
+    var sc = Math.min((b.width - 20) / 740, Math.max(120, bottom - top) / 870);
+    var vw = b.width / sc, vh = b.height / sc, y0 = 940 - bottom / sc;
+    vb = fx(1200 - vw / 2) + ' ' + fx(y0) + ' ' + fx(vw) + ' ' + fx(vh); par = 'xMidYMid meet';
+  }
+  [heroBack, heroFront, heroSmoke].forEach(function(s){ s.setAttribute('viewBox', vb); s.setAttribute('preserveAspectRatio', par); });
+}
+
+/* ---------- baking: pencil filters are slow to repaint, so the hero's two drawings become bitmaps once ---------- */
+var DEFS = new XMLSerializer().serializeToString(document.querySelector('svg defs'));
+function ser(nodes){ var x = new XMLSerializer(); return Array.prototype.map.call(nodes, function(n){ return x.serializeToString(n); }).join(''); }
+function raster(markup, x, y, w, h, pw, ph){
+  return new Promise(function(done){
+    var src = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + [x, y, w, h].map(fx).join(' ') + '" width="' + pw + '" height="' + ph + '" preserveAspectRatio="none">' + DEFS + markup + '</svg>';
+    var url = URL.createObjectURL(new Blob([src], {type:'image/svg+xml'})), im = new Image();
+    im.onload = function(){
+      var c = document.createElement('canvas'); c.width = pw; c.height = ph;
+      c.getContext('2d').drawImage(im, 0, 0, pw, ph); URL.revokeObjectURL(url);
+      try { c.toBlob(function(bl){ done(bl ? URL.createObjectURL(bl) : null); }); } catch (e) { done(null); }
+    };
+    im.onerror = function(){ URL.revokeObjectURL(url); done(null); };
+    im.src = url;
+  });
+}
+function visible(svg){
+  var box = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, par = svg.getAttribute('preserveAspectRatio') || 'xMidYMid meet';
+  if (!box.width || !vb || !vb.width) return null;
+  var sc = (/slice/.test(par) ? Math.max : Math.min)(box.width / vb.width, box.height / vb.height), w = box.width / sc, h = box.height / sc;
+  var ax = /xMin/.test(par) ? 0 : /xMax/.test(par) ? 1 : .5, ay = /YMin/.test(par) ? 0 : /YMax/.test(par) ? 1 : .5, dpr = Math.min(2, devicePixelRatio || 1);
+  return {x:vb.x + (vb.width - w) * ax, y:vb.y + (vb.height - h) * ay, w:w, h:h, pw:Math.round(box.width * dpr), ph:Math.round(box.height * dpr), sc:sc, dpr:dpr};
+}
+var bk = {token:0, back:null, fac:null};
+function unbake(){
+  if (bk.back){ bk.back.remove(); bk.back = null; } backRoot.style.display = '';
+  if (bk.fac){ bk.fac.remove(); bk.fac = null; } facLive.style.display = '';
+}
+function bake(){
+  var v = visible(heroBack); if (!v) return Promise.resolve();
+  var tok = ++bk.token;
+  var a = raster(ser(heroBack.querySelectorAll(':scope > defs')) + ser(backRoot.childNodes), v.x, v.y, v.w, v.h, v.pw, v.ph).then(function(url){
+    if (!url || tok !== bk.token) return;
+    bk.back = el('image', {href:url, x:fx(v.x), y:fx(v.y), width:fx(v.w), height:fx(v.h), preserveAspectRatio:'none'}, heroBack);
+    heroBack.insertBefore(bk.back, backRoot); backRoot.style.display = 'none';
+  });
+  var k = Math.max(.8, Math.min(2.4, v.sc * v.dpr)), fx0 = 850, fy0 = 60, fw = 700, fh = 650;
+  var b = raster(ser(facLive.childNodes), fx0, fy0, fw, fh, Math.round(fw * k), Math.round(fh * k)).then(function(url){
+    if (!url || tok !== bk.token) return;
+    bk.fac = el('image', {href:url, x:fx0, y:fy0, width:fw, height:fh, preserveAspectRatio:'none'}, front.fac);
+    facLive.style.display = 'none';
+  });
+  return Promise.all([a, b]);
+}
+
+/* ---------- the cut: one control, one number ---------- */
+var dial = $('#dial'), out = $('#dialOut'), cap = $('#dial-cap'), SETTLE = .7, cur = 0, tween = 0;
+function words(t){
+  return t < .03 ? 'Fig. 1 — 07:30. The street front. Every window is lit, like a tab.'
+       : t < .5 ? 'Fig. 1 — 07:30. The front comes away from the roof down. Behind the windows, the rooms.'
+       : t < .97 ? 'Fig. 1 — 07:30. Floor by floor the House Project opens: the desk under the roof, the Projects room, the hall.'
+       : 'Fig. 1 — 07:30. The front is gone. The windows were only views; the rooms are the work.';
+}
+function setCut(t){
+  cur = t; front.set(t);
+  out.textContent = t.toFixed(2);
+  dial.setAttribute('aria-valuetext', t.toFixed(2) + (t < .03 ? ', the street front' : t > .97 ? ', the house open' : ', the house part open'));
+  cap.textContent = words(t);
+  art(t);
+}
+dial.addEventListener('input', function(){ cancelAnimationFrame(tween); tween = 0; setCut(+dial.value); });
+function arrive(){
+  if (reduce){ dial.value = SETTLE; setCut(SETTLE); return; }
+  var t0 = performance.now() + 500, dur = 2600;
+  tween = requestAnimationFrame(function step(now){
+    var p = Math.min(1, Math.max(0, (now - t0) / dur)), v = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, t = Math.round(v * SETTLE * 100) / 100;
+    dial.value = t; setCut(t);
+    if (p < 1 && tween) tween = requestAnimationFrame(step); else tween = 0;
+  });
+}
+control.addEventListener('animationend', function(){ hero.classList.remove('arrive'); });
+new IntersectionObserver(function(es){ hero.classList.toggle('paused', !es[0].isIntersecting); }).observe(hero);
+
+/* ---------- drop-in stills: art/cutaway-*.jpg replace the code art for their scene ---------- */
+var ART = {};
+function probe(name){
+  return new Promise(function(res){ var i = new Image(); i.onload = function(){ res(i.src); }; i.onerror = function(){ res(null); }; i.src = 'art/cutaway-' + name + '.jpg'; });
+}
+function art(t){
+  var a = $('#artA'), b = $('#artB');
+  if (ART.a && ART.b){ b.style.opacity = 1; a.style.opacity = (1 - t).toFixed(3); }
+  else if (ART.a) a.style.opacity = (1 - t).toFixed(3);
+  else if (ART.b) b.style.opacity = t.toFixed(3);
+}
+function useArt(img, src){ img.src = src; img.classList.add('on'); img.style.opacity = 1; }
+var portrait = matchMedia('(max-aspect-ratio: 4/5)').matches;
+Promise.all(['a', 'b', 'a-portrait', 'b-portrait'].map(probe)).then(function(r){
+  ART.a = (portrait && r[2]) || r[0]; ART.b = (portrait && r[3]) || r[1];
+  if (ART.a) useArt($('#artA'), ART.a);
+  if (ART.b) useArt($('#artB'), ART.b);
+  if (ART.a && ART.b) hero.querySelector('.art').classList.add('has-art');
+  art(cur);
+});
+document.querySelectorAll('img[data-slot]').forEach(function(img){
+  probe(img.getAttribute('data-slot')).then(function(src){ if (!src) return; useArt(img, src); img.closest('.art').classList.add('has-art'); });
+});
+
+/* ---------- paper sheets: a quick ink frame, corners overshooting ---------- */
+function inkFrame(sheet){
+  var svg = sheet.querySelector(':scope > .sheet-ink'); if (!svg) return;
+  var w = sheet.clientWidth + 24, h = sheet.clientHeight + 24, o = 12, e = 9;
+  svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+  svg.querySelector('.ink-path').setAttribute('d',
+    'M ' + (o - e) + ' ' + (o + 1) + ' L ' + (w - o + e) + ' ' + (o - 1) +
+    ' M ' + (w - o) + ' ' + (o - e) + ' L ' + (w - o + 1) + ' ' + (h - o + e) +
+    ' M ' + (w - o + e) + ' ' + (h - o) + ' L ' + (o - e) + ' ' + (h - o + 1) +
+    ' M ' + (o + 1) + ' ' + (h - o + e) + ' L ' + (o - 1) + ' ' + (o - e));
+}
+/* crops: the same real browser, at its desktop width, scaled and moved to the part that matters */
+function placeCrops(){
+  document.querySelectorAll('.crop').forEach(function(c){
+    var r = c.getAttribute('data-r').split(',').map(Number), s = c.clientWidth / r[2];
+    c.style.height = fx(r[3] * s) + 'px';
+    c.querySelector('iframe').style.transform = 'translate(' + fx(-r[0] * s) + 'px,' + fx(-r[1] * s) + 'px) scale(' + s.toFixed(4) + ')';
+  });
+}
+function placeSheets(){ placeCrops(); document.querySelectorAll('.sheet, .card').forEach(inkFrame); }
+
+/* ---------- the floors below: each drawn at its own size, around its words and its window ---------- */
+function rel(n, s){ var a = n.getBoundingClientRect(), b = s.getBoundingClientRect(); return {x:a.left - b.left, y:a.top - b.top, w:a.width, h:a.height}; }
+function rowQ(s){ return {text:rel($('.text', s), s), sheet:rel($('.scene .sheet', s), s), cap:rel($('figcaption', s), s)}; }
+var ROOMS = [
+  {s:'#real-thing', a:'#s2art', seed:41, draw:drawMain, q:function(s){ return {head:rel($('.head', s), s), sheet:rel($('#deskSheet', s), s), fig:rel($('#s2-fig', s), s)}; }},
+  {s:'#f1', a:'.roomart', seed:43, draw:drawProjects, q:rowQ},
+  {s:'#f2', a:'.roomart', seed:45, draw:drawHall, q:rowQ},
+  {s:'#f3', a:'.roomart', seed:47, draw:drawSteward, q:rowQ},
+  {s:'#f4', a:'.roomart', seed:49, draw:drawCellar, q:rowQ},
+  {s:'#porch', a:'#porchArt', seed:51, draw:function(D, q){ drawPorch(D, q, $('#porchLight')); }, q:function(s){ return {find:rel($('.find', s), s), cap:rel($('#porch-cap', s), s)}; }},
+  {s:'#faq', a:'#faqArt', seed:53, draw:drawStair, q:function(s){ return {stick:rel($('.stick .card', s), s), answers:rel($('.answers', s), s)}; }},
+  {s:'#add', a:'#closeArt', seed:55, draw:drawClose, q:function(s){ return {inner:rel($('.inner', s), s), cap:rel($(':scope > .fig', s), s)}; }}
+];
+function render(R, force){
+  var s = $(R.s), svg = $(R.a, s), W = s.clientWidth, H = s.clientHeight, key = W + 'x' + H;
+  if (!W || !H || (!force && R.key === key)) return;
+  R.key = key;
+  var D = Room(svg, W, H, R.seed);
+  R.draw(D, R.q(s));
+  bakeRoom(R, svg, D.root, W, H);
+}
+/* each finished floor becomes one bitmap, one after another, so scrolling never re-runs the pencil */
+var chain = Promise.resolve();
+function bakeRoom(R, svg, root, W, H){
+  var tok = R.tok = (R.tok || 0) + 1, dpr = Math.min(2, devicePixelRatio || 1);
+  chain = chain.then(function(){
+    if (tok !== R.tok) return;
+    return raster(ser(root.childNodes), 0, 0, W, H, Math.round(W * dpr), Math.round(H * dpr)).then(function(url){
+      if (!url || tok !== R.tok || !root.isConnected){ if (url) URL.revokeObjectURL(url); return; }
+      if (R.url) URL.revokeObjectURL(R.url);
+      R.url = url;
+      el('image', {href:url, x:0, y:0, width:W, height:H, preserveAspectRatio:'none'}, svg);
+      root.style.display = 'none';
+    });
+  });
+}
+function renderAll(force){ ROOMS.forEach(function(R, i){ setTimeout(function(){ render(R, force); }, i * 16); }); }
+var roomTimer = 0;
+if ('ResizeObserver' in window){
+  var ro = new ResizeObserver(function(){ placeSheets(); clearTimeout(roomTimer); roomTimer = setTimeout(function(){ renderAll(false); }, 160); });
+  ROOMS.forEach(function(R){ ro.observe($(R.s)); });
+  document.querySelectorAll('.sheet').forEach(function(s){ ro.observe(s); });
+}
+window.__placeSheet = placeSheets;
+
+/* ---------- section 2: if nobody touches the window for a second, it nudges once ---------- */
+var nudgeOff = false;
+(function(){
+  var sheet = $('#deskSheet'), inv = $('#invite'), touched = false, done = false, timer = 0;
+  function touch(){ touched = true; clearTimeout(timer); }
+  ['pointerenter', 'pointerdown', 'focusin'].forEach(function(ev){ sheet.addEventListener(ev, touch); });
+  addEventListener('blur', function(){ if (document.activeElement && document.activeElement.id === 'real') touch(); });
+  new IntersectionObserver(function(es){
+    if (!es[0].isIntersecting){ clearTimeout(timer); return; }
+    if (done || touched || nudgeOff) return;
+    timer = setTimeout(function(){
+      if (touched || done || nudgeOff) return;
+      done = true; inv.classList.add('lit');
+      if (!reduce) sheet.classList.add('nudge');
+    }, 1100);
+  }, {threshold:.4}).observe(sheet);
+  sheet.addEventListener('animationend', function(e){ if (e.animationName === 'nudge') sheet.classList.remove('nudge'); });
+})();
+
+/* ---------- the hidden delight: the porch light ---------- */
+(function(){
+  var porch = $('#porch'), btn = $('#delight'), pcap = $('#porch-cap');
+  btn.addEventListener('click', function(){
+    var on = btn.getAttribute('aria-pressed') !== 'true';
+    btn.setAttribute('aria-pressed', on);
+    porch.classList.toggle('lit', on);
+    pcap.textContent = on ? 'Fig. 7 — 18:10, dusk. The porch light is on. It stays on until you come back.' : 'Fig. 7 — 18:10, dusk. The front step. The porch light is off.';
+  });
+})();
+
+/* ---------- start ---------- */
+var bakeTimer = 0;
+addEventListener('resize', function(){
+  unbake(); frameHero(); placeSheets();
+  clearTimeout(bakeTimer); bakeTimer = setTimeout(bake, 300);
+});
+frameHero(); placeSheets(); setCut(0); arrive();
+setTimeout(bake, 60);
+renderAll(true);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ placeSheets(); unbake(); frameHero(); bake(); renderAll(true); });
+
+/* test-only hooks, for deterministic captures */
+window.__hero = {
+  set:function(v){ cancelAnimationFrame(tween); tween = 0; dial.value = v; setCut(v); },
+  settle:function(){ nudgeOff = true; cancelAnimationFrame(tween); tween = 0; document.documentElement.classList.add('settled'); hero.classList.remove('arrive'); dial.value = SETTLE; setCut(SETTLE); placeSheets(); }
+};
+
+})();
+</script>
+</body>
+</html>

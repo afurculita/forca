@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<grit latest_public_release="0" current_release="1">
+  <outputs>
+    <output filename="grit/helium_onboarding_generated.h" type="rc_header">
+      <emit emit_type="prepend"></emit>
+    </output>
+    <output filename="grit/helium_onboarding_generated_map.cc" type="resource_file_map_source" />
+    <output filename="grit/helium_onboarding_generated_map.h" type="resource_map_header" />
+    <output filename="resources/helium_onboarding_generated.pak" type="data_package" />
+  </outputs>
+  <release seq="1">
+    <includes>
+      <include name="IDR_HELIUM_ONBOARDING_INDEX_HTML" file="index.html" type="BINDATA" />
+      <include name="IDR_HELIUM_ONBOARDING_ONBOARDING_JS" file="onboarding.js" type="BINDATA" />
+      <include name="IDR_DUNTON_POLICY_PRIVACY_HTML" file="policy/privacy.html" type="BINDATA" />
+      <include name="IDR_DUNTON_POLICY_TERMS_HTML" file="policy/terms.html" type="BINDATA" />
+      <include name="IDR_DUNTON_POLICY_SUPPORT_HTML" file="policy/support.html" type="BINDATA" />
+      <include name="IDR_DUNTON_WEBUI_CSS" file="dunton-webui.css" type="BINDATA" />
+      <include name="IDR_DUNTON_BRICOLAGE_GROTESQUE_WOFF2" file="fonts/bricolage-grotesque-latin-wght-normal.woff2" type="BINDATA" />
+      <include name="IDR_DUNTON_IBM_PLEX_SANS_WOFF2" file="fonts/ibm-plex-sans-latin-wght-normal.woff2" type="BINDATA" />
+    </includes>
+  </release>
+</grit>

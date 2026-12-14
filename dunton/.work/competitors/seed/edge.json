@@ -1,0 +1,650 @@
+{
+ "competitor": "edge",
+ "checkedAt": "2026-10-28",
+ "versionSeen": "156.0.4314.42 installed; stable latest 156.0.4314.50",
+ "sources": [
+  {
+   "id": "s1",
+   "url": "https://explore.microsoft.com/en-us/edge/features",
+   "title": "Edge features",
+   "kind": "docs"
+  },
+  {
+   "id": "s2",
+   "url": "https://blogs.windows.com/msedgedev/2026/05/13/new-updates-to-edge-across-desktop-and-mobile/",
+   "title": "Edge May 13 2026 Copilot updates",
+   "kind": "blog"
+  },
+  {
+   "id": "s3",
+   "url": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnote-stable-channel",
+   "title": "Edge stable release notes",
+   "kind": "release-notes"
+  },
+  {
+   "id": "s4",
+   "url": "https://alternativeto.net/news/2025/10/microsoft-edge-expands-copilot-integration-with-actions-journeys-and-browser-history-access",
+   "title": "Edge Actions, Journeys (AlternativeTo)",
+   "kind": "press"
+  },
+  {
+   "id": "s5",
+   "url": "https://blogs.windows.com/msedgedev/?p=25538",
+   "title": "Edge Workspaces / vertical tabs (Windows Blog)",
+   "kind": "blog"
+  }
+ ],
+ "features": [
+  {
+   "name": "Copilot in Edge (chat, redesigned new tab page)",
+   "category": "ai-chat",
+   "summary": "Chat with Copilot about the page; new tab page combines chat, search and navigation.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": "2026-05",
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "Open Copilot in toolbar; needs Microsoft account."
+  },
+  {
+   "name": "Page summarization",
+   "category": "ai-chat",
+   "summary": "Copilot condenses pages and answers questions about them.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "Ask Copilot to summarize."
+  },
+  {
+   "name": "Multi-tab reasoning (compare across tabs)",
+   "category": "ai-chat",
+   "summary": "Copilot compares and summarizes open tabs with permission.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": "2026-05",
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Copilot Vision",
+   "category": "ai-chat",
+   "summary": "Hands-free help using what is on screen, with permission.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": "2026-05",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Copilot Voice",
+   "category": "ai-chat",
+   "summary": "Voice conversation; now on mobile.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": "2026-05",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Copilot data sources (email, files, calendar)",
+   "category": "integrations",
+   "summary": "Copilot draws on your emails, files and calendars.",
+   "status": "plan-gated",
+   "plan": "Microsoft 365 / enterprise",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Copilot Mode retired, folded into Edge",
+   "category": "ui-and-accessibility",
+   "summary": "Separate Copilot Mode retired 2026-05-13; features live in Edge; priority access via Copilot in Edge Preview.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": "2026-05",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Browse with Copilot (formerly Copilot Actions)",
+   "category": "ai-agent",
+   "summary": "Copilot selects, types and navigates in tabs for you.",
+   "status": "plan-gated",
+   "plan": "Microsoft 365 Premium (US)",
+   "sinceVersion": null,
+   "sinceDate": "2026-05",
+   "sources": [
+    "s2",
+    "s4"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Journeys",
+   "category": "ai-memory",
+   "summary": "Groups browsing history into topic cards with summaries and next steps; off by default.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": "2026-05",
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "Enable in edge://settings; new tab shows Journeys."
+  },
+  {
+   "name": "Copilot Memory / long-term memory",
+   "category": "ai-memory",
+   "summary": "Copilot references past chats and history with consent; editable and deletable.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": "2026-05",
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Study and Learn mode, Copilot quizzes",
+   "category": "ai-chat",
+   "summary": "Guided study sessions, quizzes and flashcards from page content.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": "2026-05",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Writing assistant",
+   "category": "ai-chat",
+   "summary": "Drafts, rewrites and tone changes where you type; US only.",
+   "status": "regional",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": "2026-05",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Podcasts from tabs",
+   "category": "ai-chat",
+   "summary": "Turns tabs into an audio podcast; English only.",
+   "status": "regional",
+   "plan": "free; extended with Microsoft 365",
+   "sinceVersion": null,
+   "sinceDate": "2026-05",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "AI Theme Generator",
+   "category": "ui-and-accessibility",
+   "summary": "Creates a browser theme from a description.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Image Creator",
+   "category": "ai-chat",
+   "summary": "Generates images from text.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Tab organization suggestions",
+   "category": "tabs-and-windows",
+   "summary": "AI suggests groupings, names and labels for tabs and Workspaces; toggle at edge://settings/privacy/services.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "155",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "edge://settings/privacy/services toggle."
+  },
+  {
+   "name": "Workspaces",
+   "category": "spaces-and-profiles",
+   "summary": "Group tabs by project; auto-save and cloud sync; shareable.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "Click Workspaces icon top left."
+  },
+  {
+   "name": "Vertical tabs",
+   "category": "tabs-and-windows",
+   "summary": "Side tab panel that collapses.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "Tab actions > Turn on vertical tabs."
+  },
+  {
+   "name": "Tab search",
+   "category": "tabs-and-windows",
+   "summary": "Find and switch between open tabs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Cmd+Shift+A."
+  },
+  {
+   "name": "Split screen",
+   "category": "tabs-and-windows",
+   "summary": "Two pages side by side within one tab.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "Toolbar split screen icon."
+  },
+  {
+   "name": "Sleeping tabs",
+   "category": "tabs-and-windows",
+   "summary": "Sleeps inactive tabs; default timer 15 min since 152.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "152",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "edge://settings/system/managePerformance."
+  },
+  {
+   "name": "Collections",
+   "category": "notes-and-library",
+   "summary": "Save research sessions and frequently used tabs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "Cmd+Shift+Y."
+  },
+  {
+   "name": "Reading mode / Immersive Reader",
+   "category": "reading-and-capture",
+   "summary": "Removes distractions; read aloud.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "Reading mode icon in address bar."
+  },
+  {
+   "name": "Read aloud",
+   "category": "ui-and-accessibility",
+   "summary": "Listen to web pages, PDFs and documents.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "Cmd+Shift+U."
+  },
+  {
+   "name": "PDF Reader (Adobe-powered)",
+   "category": "reading-and-capture",
+   "summary": "Read, annotate and summarize PDFs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open a PDF."
+  },
+  {
+   "name": "Drop",
+   "category": "sync-and-portability",
+   "summary": "Send files, links and notes between devices.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": true,
+   "probeHint": "Sidebar Drop."
+  },
+  {
+   "name": "Edge Search Bar",
+   "category": "navigation-and-search",
+   "summary": "Image search from desktop pictures.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Microsoft Defender SmartScreen",
+   "category": "privacy-and-blocking",
+   "summary": "Blocks phishing sites and malicious downloads.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "edge://settings/privacy."
+  },
+  {
+   "name": "Scareware blocker",
+   "category": "privacy-and-blocking",
+   "summary": "Guards against fake warnings and tech-support scams.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "edge://settings/privacy."
+  },
+  {
+   "name": "Enhanced security mode",
+   "category": "privacy-and-blocking",
+   "summary": "Extra safeguards on unfamiliar sites.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "edge://settings/privacy."
+  },
+  {
+   "name": "Edge Secure Network",
+   "category": "privacy-and-blocking",
+   "summary": "Free VPN limiting IP tracking on public Wi-Fi.",
+   "status": "ga",
+   "plan": "free; data cap",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "InPrivate",
+   "category": "privacy-and-blocking",
+   "summary": "Clears history, cookies and form data at close.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Cmd+Shift+N."
+  },
+  {
+   "name": "Tracking prevention",
+   "category": "privacy-and-blocking",
+   "summary": "Basic/Balanced/Strict tracker blocking.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "edge://settings/privacy."
+  },
+  {
+   "name": "Passkeys",
+   "category": "sync-and-portability",
+   "summary": "Passwordless sign-in.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Password generator and health",
+   "category": "sync-and-portability",
+   "summary": "Strong password suggestions and weak/reused report.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "edge://settings/passwords."
+  },
+  {
+   "name": "Enhanced Autofill (passports, licenses)",
+   "category": "sync-and-portability",
+   "summary": "Autofills extra document types on desktop.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "156",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "edge://settings/autofill."
+  },
+  {
+   "name": "Key icon credential panel with notes",
+   "category": "sync-and-portability",
+   "summary": "Address bar key icon shows credential details, copy actions and notes.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "156",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Click key icon on a login page."
+  },
+  {
+   "name": "Improved site permission UI",
+   "category": "ui-and-accessibility",
+   "summary": "Consistent permission prompts in omnibox, page info and settings.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "156",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Visit permission-requesting site."
+  },
+  {
+   "name": "Real-time video translation (retired)",
+   "category": "ui-and-accessibility",
+   "summary": "Retired in 155.",
+   "status": "deprecated",
+   "plan": "free",
+   "sinceVersion": "155",
+   "sinceDate": "2026-10",
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Sync across devices",
+   "category": "sync-and-portability",
+   "summary": "Sync favorites, passwords, history, extensions.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Chrome extensions",
+   "category": "developer-and-extensions",
+   "summary": "Install from Edge Add-ons and Chrome Web Store.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "edge://extensions"
+  },
+  {
+   "name": "Enterprise policies and management service",
+   "category": "developer-and-extensions",
+   "summary": "Policies and update alerts.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "edge://policy"
+  },
+  {
+   "name": "Sidebar apps",
+   "category": "ui-and-accessibility",
+   "summary": "Sidebar with tools such as Copilot, Drop, search.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s5"
+   ],
+   "needsLogin": false,
+   "probeHint": "Sidebar button."
+  }
+ ]
+}

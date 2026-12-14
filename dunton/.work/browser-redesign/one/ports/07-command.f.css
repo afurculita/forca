@@ -1,0 +1,17 @@
+/* 07 Command box · F Command line. One box: the panel, with the prompt line on the edge nearest the address.
+   The receipt prints out of the address like a till. Rows and cards: views/_shared/opus.command.css. */
+[data-view='07-command'][data-variant='f'] .of-panel, [data-view='07-command'][data-variant='f'] .of-till { position: absolute; z-index: 25; overflow: auto; color: var(--popover-foreground); font: 400 14px/1.35 var(--dn-font-ui); }
+[data-view='07-command'][data-variant='f'] .of-panel { padding: 0 6px 6px; border: 1px solid var(--border); border-radius: 0 0 12px 12px; background: var(--popover); box-shadow: var(--shadow-lg); }
+[data-view='07-command'][data-variant='f'] .of-panel.of-up { padding: 6px 6px 0; border-radius: 12px 12px 0 0; }
+[data-view='07-command'][data-variant='f'] .of-prompt { display: flex; align-items: baseline; gap: 10px; margin: 0 -6px 4px; padding: 9px 14px; border-bottom: 1px solid var(--border); font: 400 13px/1.45 var(--dn-font-ui); }
+[data-view='07-command'][data-variant='f'] .of-up .of-prompt { margin: 4px -6px 0; border-top: 1px solid var(--border); border-bottom: 0; }
+[data-view='07-command'][data-variant='f'] .of-word { flex: none; font: 600 14px/1 var(--dn-font-mono); color: var(--z-ink); }
+[data-view='07-command'][data-variant='f'] .of-says { min-width: 0; }
+[data-view='07-command'][data-variant='f'] .of-says b { font-weight: 600; }
+[data-view='07-command'][data-variant='f'] [data-zone='chrome'] { --z-ink: var(--dn-zone-chrome-ink); }
+[data-view='07-command'][data-variant='f'] [data-zone='tray'] { --z-ink: var(--dn-zone-tray-ink); }
+[data-view='07-command'][data-variant='f'] [data-zone='review'] { --z-ink: var(--dn-zone-review-ink); }
+[data-view='07-command'][data-variant='f'] [data-zone='status'] { --z-ink: var(--dn-zone-status-ink); }
+[data-view='07-command'][data-variant='f'] .of-proj { display: flex; align-items: center; gap: 8px; margin: 4px 4px 0; }
+[data-view='07-command'][data-variant='f'] .of-till .oc-tape { margin: 0; box-shadow: var(--shadow-lg); }
+[data-view='07-command'][data-variant='f'] .dk-menu { position: absolute; }

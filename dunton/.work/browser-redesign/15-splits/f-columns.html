@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton · 15 Splits · F Columns</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<link rel="stylesheet" href="_shared-opus.css">
+<style>
+/* F · Columns — like editor groups: each column is a small browser with its own tabs, back, forward and address,
+   and the divider runs through the chrome as well as the page. The lit column is the one your keys drive.
+   A column is never narrower than 480 px: a page that would need a narrower one joins a column's tabs instead. */
+.f-win { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--muted); }
+.f-title { display: flex; align-items: center; gap: 10px; height: 46px; flex: none; padding: 0 10px 0 14px; }
+.f-title .o-id { margin-left: 6px; }
+.f-cmd { display: flex; align-items: center; gap: 8px; flex: 0 1 360px; min-width: 34px; overflow: hidden; height: 30px; margin: 0 auto; padding: 0 6px 0 10px; border-radius: var(--dn-r-control); border: 1px solid var(--border); background: var(--background); color: var(--muted-foreground); font-size: 12.5px; }
+.f-cmd span { flex: 1; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.f-right { display: flex; align-items: center; gap: 6px; flex: none; }
+.f-colsbtn { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px 0 8px; border-radius: var(--dn-r-control); border: 1px solid var(--border); background: var(--card); color: var(--foreground); font-size: 12.5px; white-space: nowrap; }
+.f-colsbtn:hover { background: var(--background); }
+.f-joined { display: inline-flex; align-items: center; gap: 8px; color: var(--muted-foreground); font-size: 12.5px; white-space: nowrap; }
+.f-glyph { display: inline-flex; gap: 2px; width: 28px; height: 16px; flex: none; padding: 2px; border-radius: 4px; border: 1px solid var(--border-strong); }
+.f-glyph i { flex: 1 1 0; border-radius: 1.5px; background: var(--border-strong); }
+.f-glyph i.is-f { background: var(--dn-accent); }
+.f-cols { position: relative; flex: 1; min-height: 0; display: flex; padding: 0 6px 6px; }
+.f-col { position: relative; display: flex; flex-direction: column; flex: 0 0 auto; min-width: 0; transition: flex-basis var(--dn-duration-morph) var(--ease-needle); }
+.f-cols.is-dragging .f-col { transition: none; }
+.f-tabs { display: flex; align-items: flex-end; gap: 2px; height: 36px; flex: none; padding: 0 2px; }
+.f-tab { display: flex; align-items: center; gap: 7px; flex: 0 1 210px; min-width: 36px; height: 32px; padding: 0 4px 0 10px; border-radius: 10px 10px 0 0; color: var(--muted-foreground); font-size: 12.5px; user-select: none; transition: background var(--duration-fast); }
+.f-tab:hover { background: color-mix(in srgb, var(--card) 55%, transparent); }
+.f-tab.is-a { background: var(--card); color: var(--foreground); }
+.f-col.is-f .f-tab.is-a, .f-col.is-f .f-body { background: var(--dn-zone-chrome-ground); }
+.f-tab-t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.f-x { display: grid; place-items: center; width: 20px; height: 20px; flex: none; padding: 0; border: 0; border-radius: 5px; background: transparent; color: inherit; opacity: 0; }
+.f-x .o-i { width: 13px; height: 13px; }
+.f-tab, .f-cmd { container-type: inline-size; }
+@container (max-width: 74px) { .f-tab-t, .f-tab .o-tag { display: none; } }
+@container (max-width: 120px) { .f-cmd span, .f-cmd .o-kbd { display: none; } }
+.f-x:hover { background: var(--muted); }
+.f-tab:hover .f-x, .f-tab.is-a .f-x { opacity: 0.75; }
+.f-sep { flex: none; width: 1px; height: 18px; margin: 0 8px 7px; background: var(--border-strong); }
+.f-addtab { width: 28px; height: 28px; margin: 0 0 3px 2px; }
+.f-body { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: var(--dn-r-card); background: var(--card); transition: background var(--duration-default); }
+.f-body.is-first { border-top-left-radius: 0; }
+.f-nav { display: flex; align-items: center; gap: 2px; height: 44px; flex: none; padding: 0 6px; }
+.f-addr { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; height: 32px; margin: 0 4px; padding: 0 6px 0 10px; border-radius: var(--dn-r-control); border: 1px solid var(--border); background: var(--background); color: var(--muted-foreground); font-size: 13px; cursor: text; }
+.f-col.is-f .f-addr { border-color: var(--dn-zone-chrome-hair); background: var(--card); color: var(--foreground); }
+.f-addr .u { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.f-addr b { font-weight: 500; }
+.f-addr input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--foreground); font: inherit; }
+.f-page { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 0 6px 6px; border-radius: var(--dn-r-inner); overflow: hidden; box-shadow: 0 0 0 1px var(--border); }
+.f-div { position: relative; flex: 0 0 6px; z-index: 3; cursor: col-resize; outline: none; }
+.f-div::before { content: ''; position: absolute; inset: 0 -6px; }
+.f-div::after { content: ''; position: absolute; left: 1px; top: 50%; width: 4px; height: 40px; margin-top: -20px; border-radius: 2px; background: var(--dn-accent); opacity: 0; transition: opacity var(--duration-fast); }
+.f-div:hover::after, .f-cols.is-dragging .f-div::after, .f-div:focus-visible::after { opacity: 1; }
+.f-div:focus-visible::after { box-shadow: 0 0 0 2px var(--muted), 0 0 0 4px var(--ring); }
+.f-menu { top: 42px; right: 6px; }
+.f-drop { position: absolute; top: 36px; bottom: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 16px; border-radius: var(--dn-r-card); border: 1.5px dashed var(--dn-accent); background: var(--dn-accent-dim); color: var(--dn-accent-text); font-size: 14px; font-weight: 500; text-align: center; pointer-events: none; animation: o-pop var(--dn-duration-morph) var(--ease-needle); }
+.f-drop small { color: var(--muted-foreground); font-size: 12px; font-weight: 400; }
+.f-drop.is-no { border-color: var(--border-strong); background: color-mix(in srgb, var(--muted) 70%, transparent); color: var(--muted-foreground); }
+.f-ghost { position: absolute; z-index: 21; display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px 0 10px; border-radius: var(--dn-r-control); background: var(--card); box-shadow: var(--shadow-lg), 0 0 0 1px var(--border); font-size: 12.5px; transform: rotate(-2deg); pointer-events: none; }
+.f-ticks { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.f-ticks i { position: absolute; top: 40px; bottom: 16px; border-left: 1px dashed var(--dn-accent-hair); }
+.f-ticks i span { position: absolute; top: 0; left: 6px; padding: 2px 5px; border-radius: 4px; background: var(--card); color: var(--dn-accent-text); font: 500 11px/1 var(--dn-font-mono); }
+.f-read { position: absolute; top: 44%; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 14px; border-radius: var(--dn-r-card); box-shadow: var(--shadow-md); transform: translateX(-50%); white-space: nowrap; pointer-events: none; }
+.f-read b { font: 600 22px/1 var(--dn-font-mono); letter-spacing: -0.02em; }
+.f-read span { color: var(--muted-foreground); font-size: 12px; }
+@media (max-width: 1100px) { .f-cmd { flex-basis: 200px; } }
+</style>
+</head>
+<body>
+<div id="app" class="o-app"></div>
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script src="_shared-opus.js"></script>
+<script>
+(() => {
+  const O = Opus, app = document.getElementById('app');
+  const MIN = 480, GAP = 6, SNAPS = [1 / 3, 1 / 2, 2 / 3], SNAP_LABEL = ['⅓', '½', '⅔'];
+  let S = null, closed = [], drag = null, stackNoted = false;
+
+  const title = p => O.cur(p).title;
+  const colOf = (c = S.focus) => S.cols[c];
+  const act = c => c.tabs[c.a];
+  const mkCol = (keys, a = 0, r = 1) => ({ id: O.id(), tabs: keys.map(O.mk), a, r });
+  const avail = (n, W) => W - 2 * GAP - (n - 1) * GAP;
+  const fits = (n, W) => avail(n, W) / n >= MIN;
+  const norm = () => { const t = S.cols.reduce((s, c) => s + c.r, 0); S.cols.forEach(c => (c.r /= t)); };
+  const word = (c, n = S.cols.length) => (n === 1 ? 'page' : n === 2 ? ['left column', 'right column'][c] : ['left column', 'middle column', 'right column'][c]);
+  // Columns join into one when any of them would be narrower than MIN (unless the person asked for them anyway).
+  const joinedFor = (st, W) => !st.force && st.cols.length > 1 && st.cols.some(c => c.r * avail(st.cols.length, W) < MIN - 0.5);
+
+  function tabHTML(c, ci, ti, isA) {
+    const p = c.tabs[ti], e = O.cur(p), a = isA ?? ti === c.a;
+    return `<div class="f-tab ${a ? 'is-a' : ''}" role="tab" aria-selected="${a}" data-c="${ci}" data-t="${ti}" draggable="true" title="${O.esc(e.title)} · drag to another column, or ⌥-click to open beside">${O.fav(e.site)}<span class="f-tab-t">${O.esc(e.title)}</span>${e.thread ? '<span class="o-tag">Thread</span>' : ''}<button class="f-x" data-act="tclose" aria-label="Close ${O.esc(e.title)}">${O.icon('x')}</button></div>`;
+  }
+
+  function bodyHTML(st, ci, p, live, lit, first) {
+    const e = O.cur(p), w = word(ci, st.cols.length);
+    const note = p.note ? `<div class="o-note">${O.icon('undo')}<span>${p.note}</span><button class="o-btn" data-act="reload" data-c="${ci}">Reload</button></div>` : '';
+    return `<div class="f-body ${first ? 'is-first' : ''}">
+      <div class="f-nav">
+        <button class="o-ib" data-act="back" data-c="${ci}" aria-label="Back, ${w}" title="Back · ⌘[" ${p.i > 0 ? '' : 'disabled'}>${O.icon('back')}</button>
+        <button class="o-ib" data-act="fwd" data-c="${ci}" aria-label="Forward, ${w}" title="Forward · ⌘]" ${p.i < p.hist.length - 1 ? '' : 'disabled'}>${O.icon('fwd')}</button>
+        <button class="o-ib" data-act="reload" data-c="${ci}" aria-label="Reload, ${w}" title="Reload · ⌘R">${O.icon('reload')}</button>
+        <div class="f-addr" data-act="addr" data-c="${ci}" role="button" tabindex="0" aria-label="Address, ${w}: ${O.esc(e.url)}">${O.fav(e.site)}<span class="u">${O.urlHTML(e.url)}</span>${lit && live ? O.kbd('⌘L') : ''}</div>
+        <button class="o-ib" data-act="cmenu" data-c="${ci}" aria-label="Column menu" aria-haspopup="menu" aria-expanded="${!!(live && st.ui === 'menu' && st.focus === ci)}">${O.icon('more')}</button>
+      </div>
+      ${note}<div class="f-page" data-c="${ci}" role="region" aria-label="${O.esc(e.title)}, ${w}${lit ? ', focused' : ''}"><div data-slot="${p.id}"></div></div>
+    </div>`;
+  }
+
+  function frameHTML(st, live) {
+    const W = st.W, n = st.cols.length, joined = joinedFor(st, W), A = avail(n, W);
+    let cols;
+    if (joined || n === 1) {
+      const fc = st.cols[st.focus];
+      const tabs = st.cols.map((c, ci) => c.tabs.map((_, ti) => tabHTML(c, ci, ti, ci === st.focus && ti === c.a)).join('')).join('<span class="f-sep" aria-hidden="true" title="Column break"></span>');
+      cols = `<section class="f-col ${n > 1 ? 'is-f' : ''}" style="flex:1 1 auto" data-col="${st.focus}" aria-label="${joined ? 'Joined columns' : 'Page'}">
+        <div class="f-tabs" role="tablist" aria-label="Tabs">${tabs}<button class="o-ib f-addtab" data-act="newtab" data-c="${st.focus}" aria-label="New tab">${O.icon('plus')}</button></div>
+        ${bodyHTML(st, st.focus, act(fc), live, n > 1, st.cols[0] === fc && fc.a === 0)}</section>`;
+    } else {
+      cols = st.cols.map((c, ci) => {
+        const lit = ci === st.focus, w = Math.round(c.r * A), start = live ? st.lastW?.[c.id] ?? w : w;
+        return `<section class="f-col ${lit ? 'is-f' : ''}" style="flex-basis:${start}px" data-w="${w}" data-cid="${c.id}" data-col="${ci}" aria-label="${word(ci, n)}${lit ? ', focused' : ''}">
+          <div class="f-tabs" role="tablist" aria-label="Tabs in the ${word(ci, n)}">${c.tabs.map((_, ti) => tabHTML(c, ci, ti)).join('')}<button class="o-ib f-addtab" data-act="newtab" data-c="${ci}" aria-label="New tab in the ${word(ci, n)}">${O.icon('plus')}</button></div>
+          ${bodyHTML(st, ci, act(c), live, lit, c.a === 0)}</section>${ci < n - 1 ? `<div class="f-div" role="separator" tabindex="0" aria-orientation="vertical" data-d="${ci}" aria-label="Resize columns. Arrows move it, Shift jumps to a third or half, Enter makes them equal." aria-valuenow="${Math.round((c.r / (c.r + st.cols[ci + 1].r)) * 100)}" aria-valuemin="0" aria-valuemax="100" title="Drag to resize · ⌥ skips snapping · double-click for equal widths"></div>` : ''}`;
+      }).join('');
+    }
+    const glyph = `<span class="f-glyph" aria-hidden="true">${(joined ? [st.cols[st.focus]] : st.cols).map((c, ci) => `<i class="${(joined ? st.focus : ci) === st.focus && n > 1 ? 'is-f' : ''}" style="flex-grow:${joined ? 1 : c.r}"></i>`).join('')}</span>`;
+    const colsCtl = joined
+      ? `<span class="f-joined" title="${n} columns joined: the window is too narrow for ${n} columns of ${MIN} px">${glyph}Joined: too narrow</span><button class="o-btn" data-act="force">Side by side</button>`
+      : `<button class="f-colsbtn" data-act="cmenu" data-c="${st.focus}" aria-label="Columns: ${n}">${glyph}<span>${n === 1 ? 'One column' : n + ' columns'}</span></button>`;
+    return `<div class="f-win">
+      <header class="f-title"><span class="dn-traffic" aria-hidden="true"><i></i><i></i><i></i></span>${O.idChip(st.space)}
+        <button class="f-cmd" aria-label="Search or type a command">${O.icon('search')}<span>Search or type a command</span>${O.kbd('⌘K')}</button>
+        <div class="f-right">${colsCtl}<button class="o-ib" aria-label="Downloads">${O.icon('download')}</button><span class="o-avatar" aria-hidden="true">IR</span></div></header>
+      ${st.note ?? ''}
+      <main class="f-cols ${live && st.ui === 'drag' ? 'is-dragging' : ''}" aria-label="${joined || n === 1 ? 'Page' : n + ' columns'}">${cols}</main>
+    </div>`;
+  }
+
+  const visible = st => (joinedFor(st, st.W) || st.cols.length === 1 ? [act(st.cols[st.focus])] : st.cols.map(act));
+
+  function render() {
+    O.remember(S.cols.flatMap(c => c.tabs));
+    if (S.ui === 'cross') return renderCross();
+    S.W = app.clientWidth;
+    S.lastW = S.lastW ?? {};
+    app.innerHTML = frameHTML(S, true);
+    O.mount(app, visible(S));
+    requestAnimationFrame(() => requestAnimationFrame(() => app.querySelectorAll('.f-col[data-w]').forEach(el => (el.style.flexBasis = el.dataset.w + 'px'))));
+    app.querySelectorAll('.f-col[data-cid]').forEach(el => (S.lastW[el.dataset.cid] = +el.dataset.w));
+    const win = app.querySelector('.f-win'), main = app.querySelector('.f-cols');
+    if (S.ui === 'pick') {
+      const c = colOf();
+      O.picker(main, {
+        title: `Open beside ${O.short(title(act(c)))}`, exclude: visible(S).map(p => O.cur(p).key).filter(Boolean),
+        place: S.focus === S.cols.length - 1 && S.cols.length > 1 ? 'left:20px;top:44px' : 'right:20px;top:44px', verb: 'open beside', altVerb: 'on the left',
+        onPick: (k, alt) => openBeside(k, alt), onOther: k => cross(O.V[k].space, k), onClose: () => { S.ui = null; render(); },
+      });
+    }
+    if (S.ui === 'menu') { const body = app.querySelector(`.f-col[data-col="${S.focus}"] .f-body`) ?? app.querySelector('.f-body'); body.insertAdjacentHTML('beforeend', menuHTML()); }
+    if (S.ui === 'drag') main.insertAdjacentHTML('beforeend', ticksHTML());
+    if (S.ui === 'dragdemo') main.insertAdjacentHTML('beforeend', `<div class="f-drop" style="right:6px;width:calc(50% - 9px)">New column on the right<small>Pricing · Persona opens beside Onboarding v3 · 50 · 50. Keyboard: ${O.kbd('⌘\\')}</small></div><div class="f-ghost" style="right:30%;top:30%">${O.fav('persona')}<span>Pricing · Persona</span></div>`);
+    if (S.toast) { O.toast(win, S.toast.html, S.toast.actions ?? []); S.toast = null; }
+    if (S.focusDiv) { S.focusDiv = false; app.querySelector('.f-div')?.focus(); }
+  }
+
+  function renderCross() {
+    const [L, R] = O.desk(app);
+    S.W = L.clientWidth;
+    L.innerHTML = frameHTML(S, false);
+    O.mount(L, visible(S));
+    const r = { space: S.cross.sp, cols: [mkCol([S.cross.key])], focus: 0, W: R.clientWidth, note: O.crossNote(S.cross.sp, S.cross.copyOf) };
+    R.innerHTML = frameHTML(r, false);
+    O.mount(R, visible(r));
+  }
+
+  function ticksHTML() {
+    if (S.cols.length !== 2 || joinedFor(S, S.W)) return '';
+    const A = avail(2, S.W), x = s => GAP + s * A + GAP / 2, r = S.cols[0].r, a = Math.round(r * 100);
+    return `<div class="f-ticks" aria-hidden="true">${SNAPS.map((s, i) => `<i style="left:${x(s)}px"><span>${SNAP_LABEL[i]}</span></i>`).join('')}</div>
+      <div class="f-read o-glass" style="left:${x(r)}px" role="status"><b>${a} · ${100 - a}</b><span>${Math.round(r * A)} px and ${Math.round((1 - r) * A)} px · a column never goes under ${MIN} px</span></div>`;
+  }
+
+  function menuHTML() {
+    const c = colOf(), p = act(c), t = O.short(title(p)), n = S.cols.length;
+    const copies = S.copyOpen ? `<div class="o-sub" role="group" aria-label="Spaces">${O.copyTargets().map(x => `<button class="o-mi" role="menuitem" data-act="copyto" data-sp="${x.id}">${x.html}</button>`).join('')}</div>` : '';
+    const dir = S.focus === n - 1 && n > 1 ? -1 : 1;
+    return `<div class="f-menu o-pop o-glass" role="menu" aria-label="Column">
+      <div class="o-pop-h"><b>${n > 1 && !joinedFor(S, S.W) ? word(S.focus)[0].toUpperCase() + word(S.focus).slice(1) : 'This column'}</b><span>${c.tabs.length} ${c.tabs.length === 1 ? 'tab' : 'tabs'} · ${O.esc(O.idText(O.HOME))}</span></div>
+      <button class="o-mi" role="menuitem" data-act="move" data-d="${dir}">${O.icon('swap')}<span>Move “${O.esc(t)}” to the ${n > 1 ? 'other' : 'new'} column</span>${O.kbd(dir > 0 ? '⌃⌥⇧→' : '⌃⌥⇧←')}</button>
+      <button class="o-mi" role="menuitem" data-act="swapcols" ${n < 2 ? 'disabled' : ''}>${O.icon('split')}<span>Swap columns</span></button>
+      <button class="o-mi" role="menuitem" data-act="pick">${O.icon('plus')}<span>Open another page beside</span>${O.kbd('⌘\\')}</button>
+      <button class="o-mi" role="menuitem" data-act="equal" ${n < 2 ? 'disabled' : ''}>${O.icon('split')}<span>Equal widths</span>${O.kbd('⌃⌥=')}</button>
+      <button class="o-mi" role="menuitem" data-act="join" ${n < 2 ? 'disabled' : ''}>${O.icon('promote')}<span>Join into one column</span><small>keeps every tab</small></button>
+      <div class="o-hr"></div>
+      <button class="o-mi" role="menuitem" data-act="copy" aria-expanded="${!!S.copyOpen}">${O.icon('ext')}<span>Open a copy in another space</span><small>new Window</small></button>
+      ${copies}
+      <button class="o-mi" role="menuitem" data-act="tclosef">${O.icon('x')}<span>Close “${O.esc(t)}”</span>${O.kbd('⌘W')}</button>
+      <p class="o-pop-f">Columns belong to this Window on this Mac. They come back after a restart. They are never saved to the Project.</p>
+    </div>`;
+  }
+
+  // ── Actions ────────────────────────────────────────────────────────
+  function focusCol(ci, quiet) {
+    if (ci < 0 || ci >= S.cols.length) return;
+    S.focus = ci;
+    if (S.ui === 'menu') S.ui = null;
+    if (quiet) return;
+    render();
+    O.say(`${title(act(colOf()))}, ${word(ci)}, is focused. Back, forward and the address now apply to it.`);
+  }
+  // Take a View out of wherever it is (so it is never open twice); drop a column that empties.
+  function take(k) {
+    for (let ci = 0; ci < S.cols.length; ci++) {
+      const c = S.cols[ci], ti = c.tabs.findIndex(p => O.cur(p).key === k);
+      if (ti < 0 || (ci === S.focus && ti === c.a)) continue;
+      const p = c.tabs.splice(ti, 1)[0];
+      if (c.a >= c.tabs.length) c.a = Math.max(0, c.tabs.length - 1);
+      if (!c.tabs.length) { S.cols.splice(ci, 1); if (S.focus > ci) S.focus -= 1; norm(); }
+      return p;
+    }
+    return null;
+  }
+  function openBeside(k, left = false, forceNew = false) {
+    const p = typeof k === 'string' ? take(k) ?? O.mk(k) : { id: O.id(), hist: [{ site: null, url: k.addr, title: k.addr }], i: 0, zoom: null };
+    const n = S.cols.length;
+    S.ui = null;
+    if (n === 1 || forceNew || fits(n + 1, S.W)) {
+      const at = left ? S.focus : S.focus + 1;
+      S.cols.splice(at, 0, { id: O.id(), tabs: [p], a: 0, r: 1 / (n + 1) });
+      S.cols.forEach(c => (c.r = 1 / S.cols.length));
+      if (forceNew) S.force = true;
+      S.focus = at;
+      render();
+      O.say(`${title(p)} opened in a new column. ${S.cols.length} columns.`);
+      return;
+    }
+    const to = left ? Math.max(0, S.focus - 1) : S.focus === n - 1 ? S.focus - 1 : S.focus + 1, c = S.cols[to];
+    c.tabs.push(p); c.a = c.tabs.length - 1; S.focus = to;
+    if (!stackNoted) {
+      stackNoted = true;
+      const w = Math.floor(avail(n + 1, S.W) / (n + 1));
+      S.toast = { html: `Opened in the ${word(to)}'s tabs. A ${n === 2 ? 'third' : 'new'} column would be <span class="dn-num">${w} px</span>, under the ${MIN} px a page needs.`, actions: [{ label: `Use ${n + 1} columns anyway`, fn: () => { c.tabs.splice(c.tabs.indexOf(p), 1); c.a = Math.max(0, c.tabs.length - 1); S.focus = to; openBeside2(p); } }] };
+    }
+    render();
+  }
+  function openBeside2(p) { S.cols.push({ id: O.id(), tabs: [p], a: 0, r: 1 }); S.cols.forEach(c => (c.r = 1 / S.cols.length)); S.force = true; S.focus = S.cols.length - 1; render(); }
+  function moveTab(ci, ti, d) {
+    const c = S.cols[ci], to = ci + d;
+    if (!c || c.tabs.length === 0) return;
+    if (c.tabs.length === 1 && (to < 0 || to >= S.cols.length)) return;
+    const p = c.tabs.splice(ti, 1)[0];
+    c.a = Math.min(c.a, c.tabs.length - 1);
+    if (to < 0 || to >= S.cols.length) {
+      if (!fits(S.cols.length + 1, S.W) && !S.force) { c.tabs.splice(ti, 0, p); c.a = ti; S.toast = { html: `No room for another column: it would be under ${MIN} px.` }; S.ui = null; return render(); }
+      S.cols.splice(to < 0 ? 0 : S.cols.length, 0, { id: O.id(), tabs: [p], a: 0, r: 1 });
+      S.cols.forEach(x => (x.r = 1 / S.cols.length));
+      S.focus = to < 0 ? 0 : S.cols.length - 1;
+    } else {
+      const t = S.cols[to];
+      t.tabs.push(p); t.a = t.tabs.length - 1; S.focus = to;
+      if (!c.tabs.length) { S.cols.splice(ci, 1); if (S.focus > ci) S.focus -= 1; norm(); }
+    }
+    S.ui = null;
+    render();
+    O.say(`${title(p)} moved to the ${word(S.focus)}`);
+  }
+  function closeTab(ci, ti) {
+    const c = S.cols[ci], p = c.tabs[ti];
+    if (S.cols.length === 1 && c.tabs.length === 1) return;
+    c.tabs.splice(ti, 1);
+    if (c.a >= c.tabs.length || c.a > ti) c.a = Math.max(0, c.a - 1);
+    let gone = false;
+    if (!c.tabs.length) { S.cols.splice(ci, 1); gone = true; if (S.focus >= S.cols.length || S.focus > ci) S.focus = Math.max(0, S.focus - 1); norm(); }
+    closed.push({ p, ci, ti, gone, r: c.r });
+    const kept = act(colOf());
+    S.ui = null;
+    S.toast = { html: `Closed <b>${O.esc(title(p))}</b>. ${gone ? `It was the only tab in its column, so the column closed. ${O.esc(title(kept))} kept its place.` : `${O.esc(title(act(c)))} is showing in that column now.`}`, actions: [{ label: 'Reopen', kbd: '⌘⇧T', fn: reopen }] };
+    render();
+  }
+  function reopen() {
+    const x = closed.pop();
+    if (!x) return;
+    if (x.gone) { S.cols.splice(Math.min(x.ci, S.cols.length), 0, { id: O.id(), tabs: [x.p], a: 0, r: x.r || 0.5 }); norm(); S.focus = Math.min(x.ci, S.cols.length - 1); }
+    else { const c = S.cols[Math.min(x.ci, S.cols.length - 1)]; c.tabs.splice(x.ti, 0, x.p); c.a = x.ti; S.focus = S.cols.indexOf(c); }
+    S.ui = null;
+    render();
+    O.say('Reopened in its column');
+  }
+  function swapCols() { const i = S.focus, j = i === S.cols.length - 1 ? i - 1 : i + 1; if (j < 0) return; [S.cols[i], S.cols[j]] = [S.cols[j], S.cols[i]]; S.focus = j; S.ui = null; render(); O.say('Columns swapped'); }
+  function join() {
+    if (S.cols.length < 2) return;
+    const fc = colOf(), keep = act(fc), tabs = S.cols.flatMap(c => c.tabs);
+    S.cols = [{ id: fc.id, tabs, a: tabs.indexOf(keep), r: 1 }];
+    S.focus = 0; S.force = false; S.ui = null;
+    S.toast = { html: `Joined into one column. Every tab is still here. Drag a tab to the page edge, or ⌥-click it, to split again.` };
+    render();
+  }
+  function equal() { S.cols.forEach(c => (c.r = 1 / S.cols.length)); S.ui = null; render(); O.say('Equal widths'); }
+  function setRatio(r, focusDiv) {
+    const A = avail(2, S.W), lo = S.force ? 0.15 : MIN / A;
+    S.cols[0].r = O.clamp(r, lo, 1 - lo); S.cols[1].r = 1 - S.cols[0].r;
+    S.focusDiv = !!focusDiv;
+    render();
+  }
+  function cross(sp, key, copyOf) { S.ui = 'cross'; S.cross = { sp, key, copyOf }; render(); O.say(`Opened in a new Window, in ${O.idText(sp)}`); }
+  function step(d) { const p = act(colOf()); if (O.go(p, d)) render(); }
+  function navigate(ci, key) { const p = act(S.cols[ci]); O.push(p, O.entry(key)); focusCol(ci, true); render(); }
+  function editAddr(ci = S.focus) {
+    const a = app.querySelector(`.f-addr[data-c="${ci}"]`);
+    if (!a || a.querySelector('input')) return;
+    focusCol(ci, true);
+    const p = act(S.cols[ci]), e = O.cur(p);
+    app.querySelectorAll('.f-col').forEach(x => x.classList.toggle('is-f', +x.dataset.col === ci));
+    a.querySelector('.u').innerHTML = `<input value="${O.esc(e.url)}" aria-label="Address, ${word(ci)}">`;
+    const inp = a.querySelector('input');
+    inp.focus(); inp.select();
+    inp.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter') { const v = inp.value.trim(); if (v && v !== e.url) O.push(p, { site: null, url: v, title: v }); render(); }
+      if (ev.key === 'Escape') { ev.stopPropagation(); render(); }
+    });
+    inp.addEventListener('blur', () => setTimeout(() => inp.isConnected && render(), 0));
+  }
+
+  // ── Input ─────────────────────────────────────────────────────────
+  app.addEventListener('click', e => {
+    const el = e.target;
+    if (S.ui === 'cross') { if (el.closest('[data-act="putback"]')) { S.ui = null; S.cross = null; render(); O.say('Put back. The new Window closed.'); } return; }
+    const link = el.closest('[data-open]');
+    if (link) {
+      e.preventDefault();
+      const ci = +(link.closest('[data-c]')?.dataset.c ?? S.focus);
+      if (e.altKey) { focusCol(ci, true); openBeside(link.dataset.open); } else navigate(ci, link.dataset.open);
+      return;
+    }
+    const a = el.closest('[data-act]'), action = a?.dataset.act, ci = a?.dataset.c != null ? +a.dataset.c : S.focus;
+    if (S.ui === 'menu' && !el.closest('.f-menu') && action !== 'cmenu') { S.ui = null; render(); return; }
+    if (S.ui === 'dragdemo') { S.ui = null; }
+    switch (action) {
+      case 'tclose': { e.stopPropagation(); const t = a.closest('[data-t]'); return closeTab(+t.dataset.c, +t.dataset.t); }
+      case 'tclosef': return closeTab(S.focus, colOf().a);
+      case 'newtab': { const c = S.cols[ci]; c.tabs.push({ id: O.id(), hist: [{ site: null, url: 'dunton://new', title: 'New tab' }], i: 0, zoom: null }); c.a = c.tabs.length - 1; S.focus = ci; return render(); }
+      case 'back': S.focus = ci; return step(-1);
+      case 'fwd': S.focus = ci; return step(1);
+      case 'reload': { const p = act(S.cols[ci]); p.note = null; p.shown = null; S.focus = ci; return render(); }
+      case 'addr': return editAddr(ci);
+      case 'cmenu': S.focus = ci; S.ui = S.ui === 'menu' ? null : 'menu'; return render();
+      case 'force': S.force = true; return render();
+      case 'move': return moveTab(S.focus, colOf().a, +a.dataset.d);
+      case 'swapcols': return swapCols();
+      case 'pick': S.ui = 'pick'; return render();
+      case 'equal': return equal();
+      case 'join': return join();
+      case 'copy': S.copyOpen = !S.copyOpen; return render();
+      case 'copyto': { const p = act(colOf()); return cross(a.dataset.sp, O.cur(p).key ?? 'figma', title(p)); }
+    }
+    const tab = el.closest('[data-t]');
+    if (tab) {
+      const tc = +tab.dataset.c, ti = +tab.dataset.t;
+      if (e.altKey) { const k = O.cur(S.cols[tc].tabs[ti]).key; if (k && !(tc === S.focus && ti === S.cols[tc].a)) return openBeside(k); }
+      S.cols[tc].a = ti; S.focus = tc; S.ui = null;
+      return render();
+    }
+    if (S.ui === null && !el.closest('.f-cols')) render();
+  });
+  app.addEventListener('pointerdown', e => {
+    if (S.ui === 'cross') return;
+    const d = e.target.closest('.f-div');
+    if (d) {
+      S.ui = 'drag'; render();
+      O.drag(e, ev => {
+        const r0 = app.querySelector('.f-cols').getBoundingClientRect(), A = r0.width - 3 * GAP;
+        let r = (ev.clientX - r0.left - GAP - GAP / 2) / A;
+        if (!ev.altKey) r = O.snap(r, SNAPS, 16 / A);
+        setRatio(r);
+      }, () => { S.ui = null; render(); const a = Math.round(S.cols[0].r * 100); O.say(`Columns at ${a} and ${100 - a}`); });
+      return;
+    }
+    const pg = e.target.closest('.f-page[data-c], .f-nav');
+    if (pg && !e.target.closest('[data-act]')) { const ci = +(pg.dataset.c ?? pg.closest('.f-col').dataset.col); if (ci !== S.focus) focusCol(ci); }
+  });
+  app.addEventListener('dblclick', e => { if (e.target.closest('.f-div')) equal(); });
+  app.addEventListener('keydown', e => {
+    if (!e.target.closest?.('.f-div') || S.cols.length !== 2) return;
+    const now = S.cols[0].r;
+    let r = null;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      const dir = e.key === 'ArrowLeft' ? -1 : 1;
+      r = e.shiftKey ? (dir > 0 ? SNAPS.find(s => s > now + 0.005) : [...SNAPS].reverse().find(s => s < now - 0.005)) ?? now : now + dir * 0.02;
+    } else if (e.key === 'Home') r = 0; else if (e.key === 'End') r = 1; else if (e.key === 'Enter') r = 0.5;
+    if (r == null) return;
+    e.preventDefault();
+    setRatio(r, true);
+    const a = Math.round(S.cols[0].r * 100);
+    O.say(`${a} and ${100 - a}`);
+  });
+  // Drag a tab: onto another column's tabs or page (joins that column), or to a page edge (a new column, if it fits).
+  app.addEventListener('dragstart', e => { const t = e.target.closest?.('[data-t]'); if (!t) return; drag = { c: +t.dataset.c, t: +t.dataset.t }; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'dunton-tab'); });
+  app.addEventListener('dragover', e => {
+    const col = e.target.closest?.('.f-col');
+    if (!col || !drag) return;
+    e.preventDefault();
+    const r = col.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, ci = +col.dataset.col;
+    const zone = x > 0.7 ? 'right' : x < 0.3 ? 'left' : 'into';
+    const room = fits(S.cols.length + 1, S.W) || S.force;
+    let d = app.querySelector('.f-drop');
+    if (!d) { d = document.createElement('div'); app.querySelector('.f-cols').append(d); }
+    const key = `${ci}:${zone}`;
+    if (d.dataset.k === key) return;
+    d.dataset.k = key;
+    const host = app.querySelector('.f-cols').getBoundingClientRect();
+    const left = r.left - host.left + (zone === 'right' ? r.width * 0.5 : 0), w = zone === 'into' ? r.width : r.width * 0.5;
+    const newCol = zone !== 'into' && (S.cols.length === 1 || room);
+    d.className = 'f-drop' + (zone !== 'into' && !newCol ? ' is-no' : '');
+    d.style.cssText = `left:${left}px;width:${w}px`;
+    d.innerHTML = zone === 'into' ? `Add to the ${word(ci)}'s tabs` : newCol ? `New column on the ${zone}` : `No room for another column<small>Drop in the middle to add it to this column's tabs</small>`;
+  });
+  app.addEventListener('dragleave', e => { if (!e.relatedTarget?.closest?.('.f-cols')) app.querySelector('.f-drop')?.remove(); });
+  app.addEventListener('drop', e => {
+    const col = e.target.closest?.('.f-col');
+    const d = app.querySelector('.f-drop');
+    if (!col || !drag || !d) return;
+    e.preventDefault();
+    const [ci, zone] = d.dataset.k.split(':'), from = drag;
+    drag = null;
+    const p = S.cols[from.c].tabs[from.t];
+    if (zone === 'into') { if (+ci !== from.c) { const dir = +ci - from.c; S.focus = from.c; moveTab(from.c, from.t, dir); } else render(); return; }
+    if (d.classList.contains('is-no')) return render();
+    const src = S.cols[from.c];
+    if (src.tabs.length === 1 && S.cols.length > 1 && zone !== 'into') { /* moving a lone tab to an edge = reorder columns */ S.focus = from.c; return render(); }
+    src.tabs.splice(from.t, 1); src.a = Math.min(src.a, src.tabs.length - 1);
+    const at = zone === 'left' ? +ci : +ci + 1;
+    S.cols.splice(at, 0, { id: O.id(), tabs: [p], a: 0, r: 1 });
+    S.cols.forEach(x => (x.r = 1 / S.cols.length));
+    S.focus = at;
+    render();
+    O.say(`${title(p)} opened in a new column`);
+  });
+  app.addEventListener('dragend', () => { drag = null; app.querySelector('.f-drop')?.remove(); });
+
+  O.keys({
+    'meta+Backslash': () => { if (S.ui === 'cross') return; S.ui = S.ui === 'pick' ? null : 'pick'; render(); },
+    'ctrl+alt+ArrowLeft': () => focusCol(S.focus - 1), 'ctrl+alt+ArrowRight': () => focusCol(S.focus + 1),
+    'ctrl+alt+Digit1': () => focusCol(0), 'ctrl+alt+Digit2': () => focusCol(1), 'ctrl+alt+Digit3': () => focusCol(2),
+    'ctrl+alt+shift+ArrowLeft': () => moveTab(S.focus, colOf().a, -1), 'ctrl+alt+shift+ArrowRight': () => moveTab(S.focus, colOf().a, 1),
+    'ctrl+alt+Equal': equal,
+    'alt+meta+ArrowLeft': () => { const c = colOf(); c.a = (c.a - 1 + c.tabs.length) % c.tabs.length; render(); },
+    'alt+meta+ArrowRight': () => { const c = colOf(); c.a = (c.a + 1) % c.tabs.length; render(); },
+    'meta+KeyW': () => closeTab(S.focus, colOf().a), 'shift+meta+KeyT': reopen,
+    'meta+BracketLeft': () => step(-1), 'meta+BracketRight': () => step(1),
+    'meta+KeyL': () => editAddr(),
+    Escape: () => { if (S.ui === 'cross') return; if (S.ui) { S.ui = null; render(); } },
+  });
+
+  // ── States ────────────────────────────────────────────────────────
+  function preset(id) {
+    closed = []; stackNoted = false;
+    const base = (cols, focus = 0, extra = {}) => { S = { space: O.HOME, cols: cols.map(([k, a, r]) => mkCol(k, a, r)), focus, force: false, ui: null, W: app.clientWidth, lastW: {}, ...extra }; return S; };
+    const DEF = [[['figma', 'drive'], 0, 0.5], [['persona'], 0, 0.5]];
+    switch (id) {
+      case 'make': base([[['figma', 'persona', 'onfido', 'drive', 'linear', 'thread'], 0, 1]], 0, { ui: 'dragdemo' }); break;
+      case 'resize': { const r = 1 - MIN / avail(2, app.clientWidth); base([[['figma', 'drive'], 0, r], [['persona'], 0, 1 - r]], 0, { ui: 'drag' }); break; }
+      case 'three': {
+        base([[['figma', 'persona'], 1, 0.5], [['onfido', 'thread'], 1, 0.5]], 1);
+        stackNoted = true;
+        const w = Math.floor(avail(3, app.clientWidth) / 3);
+        S.toast = { html: `Opened in the right column's tabs. A third column would be <span class="dn-num">${w} px</span>, under the ${MIN} px a page needs.`, actions: [{ label: 'Use 3 columns anyway', fn: () => { const c = S.cols[1], p = c.tabs.pop(); c.a = 0; openBeside2(p); } }] };
+        break;
+      }
+      case 'thread': base([[['onfido'], 0, 0.58], [['thread'], 0, 0.42]], 1); break;
+      case 'menu': base(DEF, 1, { ui: 'menu', copyOpen: true }); break;
+      case 'cross': base(DEF, 0, { ui: 'cross', cross: { sp: 'personal-lisbon', key: 'personal-lisbon:0' } }); break;
+      case 'closed': {
+        base([[['figma', 'drive'], 0, 1]]);
+        closed = [{ p: O.mk('persona'), ci: 1, ti: 0, gone: true, r: 0.5 }];
+        S.toast = { html: 'Closed <b>Pricing · Persona</b>. It was the only tab in its column, so the column closed. Onboarding v3 · Flows kept its place.', actions: [{ label: 'Reopen', kbd: '⌘⇧T', fn: reopen }] };
+        break;
+      }
+      case 'restored': {
+        base([[['figma', 'drive'], 0, 0.5], [['notes', 'persona'], 0, 0.5]], 1);
+        S.cols[1].tabs[0].note = '<b>Came back after the restart.</b> Text typed into this form is not restored after a quit.';
+        S.toast = { html: `Restored 2 columns in <b>${O.esc(O.idText(O.HOME))}</b>, as you left them on ${O.esc(DN.lastSession.quit)}.` };
+        break;
+      }
+      default: base(DEF);
+    }
+  }
+  Proto.states([
+    { id: 'columns', label: 'Two columns · Figma and Persona' },
+    { id: 'make', label: 'Making a column (drag a tab, or ⌘\\)' },
+    { id: 'resize', label: 'Resizing with snap points' },
+    { id: 'three', label: 'Three pages, two columns' },
+    { id: 'thread', label: 'Thread beside Onfido' },
+    { id: 'menu', label: 'Column menu: move, join, copy, saving' },
+    { id: 'cross', label: 'Lisbon View opens its own Window, tiled' },
+    { id: 'closed', label: 'Column closed, Reopen offered' },
+    { id: 'restored', label: 'Restored after a restart' },
+  ], id => { preset(id); render(); });
+  addEventListener('resize', () => S && render());
+})();
+</script>
+</body>
+</html>

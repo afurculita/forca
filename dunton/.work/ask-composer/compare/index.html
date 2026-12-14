@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<!-- Where you type: variants (2026-11-05). One self-contained page: inline CSS and JS, Google Fonts only.
+  Brief: ../BRIEF.md. Tokens, fonts and chrome copied from ../../shape-presets/place-prototype/ (index.html,
+  more/places.*, more/parts.*, more/pageactions.*). Every variant shares the same parts (field, chips, `/` Skills,
+  `@` attach, model, mode, "What it can use", Scheduled Run row, address and search rows); only the place differs.
+  Section map: CSS (tokens · compare bar · window chrome · Project page · composer parts · per variant · phone)
+  · Script (data · schedule reading · state · composer parts · per variant · chrome · render · behaviour). -->
+<html lang="en-GB" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton · Where you type</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+/* ---- Tokens: Dunton Cream, as in the place prototype ---- */
+:root{
+  --bg:#FFF7EC;--card:#FFFDF6;--raised:#FDF3E0;--pop:#FFFFFF;--well:#F7EAD3;
+  --fg:#33291F;--muted:#6B5B49;--subtle:#75644F;
+  --line:#33291F1A;--line2:#33291F33;
+  --primary:#B23374;--on-primary:#FFF9EF;--accent:#E4599B;--wash:#E4599B24;
+  --chrome-ground:#FCE4EF;--chrome-ink:#A62E6B;
+  --tray-ground:#DDF6EE;--tray-ink:#116656;
+  --review-ground:#FFF1C6;--review-ink:#7A5A0A;
+  --status-ground:#EDE7FE;--status-ink:#5A36C9;
+  --link:#1F5FBF;--wait:#C27A12;--scrim:#33291F66;--shadow:#33291F2E;
+}
+:root[data-theme="dark"]{
+  --bg:#1E1914;--card:#251F19;--raised:#2B241D;--pop:#2F2820;--well:#16120E;
+  --fg:#F3E9DA;--muted:#C9B9A3;--subtle:#B3A28B;
+  --line:#F3E9DA1A;--line2:#F3E9DA33;
+  --primary:#E46AA6;--on-primary:#1E1914;--accent:#E4599B;--wash:#E4599B2E;
+  --chrome-ground:#3A2230;--chrome-ink:#F3A9CB;
+  --tray-ground:#173A33;--tray-ink:#8FE0CB;
+  --review-ground:#3D3216;--review-ink:#F2D58A;
+  --status-ground:#2B2448;--status-ink:#C5B5FF;
+  --link:#8DB6F5;--wait:#F2B544;--scrim:#0B0806A6;--shadow:#00000066;
+}
+*{box-sizing:border-box}
+p,h1,h2,h3,h4,ul{margin:0}
+html,body{height:100%}
+body{margin:0;background:var(--well);color:var(--fg);font-family:'IBM Plex Sans',sans-serif;font-size:14px;line-height:1.45;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+textarea:focus-visible,input:focus-visible{outline:none}
+kbd,.kk{font-family:'IBM Plex Mono',monospace;font-size:11.5px;padding:0 5px;border:1px solid var(--line2);border-radius:5px;background:var(--card);color:var(--muted);line-height:1.5}
+
+/* ---- The compare bar (outside the browser window) ---- */
+.cmp{flex:none;display:flex;flex-direction:column;gap:7px;padding:12px 16px 10px}
+.cmp-row{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.cmp h1{font-family:'Bricolage Grotesque',sans-serif;font-size:19px;font-weight:650;letter-spacing:-.01em}
+.cmp .grow{flex:1}
+.cmp .lbl{font-size:12.5px;color:var(--subtle)}
+.opts{display:flex;flex-wrap:wrap;gap:3px;padding:3px;border-radius:10px;background:var(--raised);border:1px solid var(--line)}
+.opts button{border:none;background:none;border-radius:7px;padding:5px 11px;font-size:13px;color:var(--muted);white-space:nowrap}
+.opts button b{font-weight:600;margin-right:4px}
+.opts button.on{background:var(--pop);color:var(--fg);font-weight:500;box-shadow:0 1px 3px #33291F22}
+.opts button.on b{color:var(--primary)}
+.opts.start button{white-space:normal;max-width:250px;text-align:left;line-height:1.3}
+.tog{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);white-space:nowrap}
+.sw{width:34px;height:20px;border-radius:999px;background:var(--line2);border:none;position:relative;flex:none;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--primary)}
+.sw.on::after{left:17px}
+.sw[disabled]{opacity:.6;cursor:default}
+.desc{font-size:13.5px;max-width:1180px}
+.desc b{font-weight:600}
+.hint{font-size:12.5px;color:var(--subtle);display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.sample{border:1px dashed var(--line2);background:var(--card);border-radius:999px;padding:2px 10px;font-size:12.5px;color:var(--fg)}
+.sample:hover{background:var(--wash);border-color:var(--primary)}
+
+/* ---- Window chrome (copied from the place prototype) ---- */
+.app{flex:1;min-height:0;display:flex;padding:0 16px 16px}
+.win{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line2);border-radius:12px;overflow:clip;position:relative}
+.strip{display:flex;align-items:flex-end;gap:4px;padding:10px 12px 0;background:var(--raised);border-bottom:1px solid var(--line);min-height:44px;flex:none}
+.lights{display:flex;gap:7px;align-self:center;margin-right:10px;flex:none}
+.lights i{width:12px;height:12px;border-radius:50%;background:var(--line2);display:block}
+.tab{display:flex;align-items:center;gap:8px;max-width:210px;min-width:0;padding:7px 12px;border:1px solid transparent;border-bottom:none;border-radius:8px 8px 0 0;background:none;color:var(--muted);font-size:13px;white-space:nowrap}
+.tab span{overflow:hidden;text-overflow:ellipsis}
+.tab.on{background:var(--bg);color:var(--fg);border-color:var(--line)}
+.fav{width:14px;height:14px;border-radius:3px;flex:none;background:var(--line2);display:grid;place-items:center;font-size:9px;font-weight:700;color:#FFF9EF}
+.fav.pj::after{content:'';width:5px;height:5px;border-radius:50%;background:#FFF9EF}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--bg);position:relative;flex:none}
+.bar.tall{align-items:flex-start}
+.bar.tall .lights{align-self:flex-start;margin-top:10px}
+.ib{width:32px;height:32px;display:grid;place-items:center;border:none;background:none;border-radius:8px;color:var(--muted);flex:none;padding:0}
+.ib:hover{background:var(--wash)}
+.space{display:flex;align-items:center;gap:8px;height:32px;padding:0 4px;border:1px solid var(--line2);border-radius:999px;background:var(--card);font-size:13px;white-space:nowrap;flex:none}
+.space>button{display:flex;align-items:center;gap:8px;height:26px;padding:0 8px;border:none;background:none;border-radius:999px;min-width:0;font-size:13px}
+.space>button:hover{background:var(--wash)}
+.space .dot,.ident .dot,.plate .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
+.space b{font-weight:600}
+.space .sep{color:var(--subtle);margin:0 -6px}
+.space .pf{color:var(--muted)}
+.addr{flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:34px;padding:0 4px;border-radius:9px;background:var(--raised);border:1px solid var(--line);font-size:13px;position:relative}
+.addr.focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--wash);background:var(--pop)}
+.site{display:flex;align-items:center;gap:5px;height:26px;padding:0 8px;border:none;border-radius:7px;background:var(--card);color:var(--muted);font-size:12px;flex:none}
+.addr input{flex:1;min-width:0;border:none;background:none;outline:none;height:100%;font-size:13px}
+.addr input::placeholder,.addr .ph{color:var(--muted)}
+.ahost{flex:1;min-width:0;display:flex;align-items:center;gap:7px;height:100%;border:none;background:none;padding:0 2px;text-align:left;font-size:13px;color:var(--fg);border-radius:6px}
+.ahost>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.draftm{flex:none;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--chrome-ground);color:var(--chrome-ink)}
+.ahost .dtext{color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--muted);font-size:12.5px;font-weight:500;white-space:nowrap;flex:none}
+.pill:hover{background:var(--wash)}
+.pill.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.row{flex:1;min-height:0;display:flex}
+.content{flex:1;min-width:0;min-height:0;display:flex;position:relative;overflow:clip}
+.pagecol{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+.view{flex:1;min-width:0;min-height:0;overflow:auto;position:relative}
+.btn{height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--line2);background:var(--card);font-size:13.5px;font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--wash)}
+.btn.primary{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.btn.small{height:28px;padding:0 10px;font-size:12.5px}
+.btn.ghost{border-color:transparent;background:none;color:var(--primary)}
+.link{border:none;background:none;padding:0;color:var(--primary);font-weight:500;font-size:inherit}
+.meta{font-size:12px;color:var(--subtle)}
+.col{flex:none;display:flex;flex-direction:column;gap:2px;background:var(--raised);border-right:1px solid var(--line);padding:8px 8px 10px;min-height:0;overflow:hidden}
+.col.vt{width:232px}
+.col.sb{width:256px;overflow:visible;position:relative;z-index:5;transition:width .18s ease}
+.col.sb.wide{width:460px;overflow-y:auto}
+.col.sb:has(.addr.focus){z-index:70}
+.col .head{display:flex;align-items:center;gap:2px;padding:2px 0 8px}
+.col .head .lights{margin-right:auto}
+.col .addr{flex:none;min-width:0;margin-bottom:6px;background:var(--card)}
+.col .addr.focus{background:var(--pop)}
+.newrow,.vtab{display:flex;align-items:center;gap:9px;width:100%;height:32px;padding:0 10px;border:none;background:none;border-radius:8px;font-size:13px;color:var(--muted);text-align:left;min-width:0;flex:none}
+.newrow:hover,.vtab:hover{background:var(--wash)}
+.vtab>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.vtab.on{background:var(--pop);color:var(--fg);box-shadow:0 1px 3px #33291F1F}
+.tlist{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.ident{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;padding:4px 2px;margin-bottom:6px;flex:none}
+.ident>button{display:flex;align-items:center;gap:7px;border:none;background:none;padding:3px 8px;border-radius:7px;text-align:left;min-width:0;max-width:100%}
+.ident>button:hover{background:var(--wash)}
+.ident b{font-size:15px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ident small{font-size:12px;color:var(--subtle)}
+.earned{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:2px 0 8px;margin:2px 0 6px;border-bottom:1px solid var(--line);flex:none}
+.earned button{display:flex;align-items:center;gap:7px;height:28px;padding:0 8px;border:none;background:none;border-radius:7px;font-size:12.5px;color:var(--muted);min-width:0}
+.earned button:hover{background:var(--wash);color:var(--fg)}
+.earned svg{width:13px;height:13px;flex:none}
+.earned span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.earned em{font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--subtle);margin-left:auto}
+.bar.one{gap:6px;padding:7px 10px;background:var(--raised)}
+.bar.one .lights{margin-right:6px}
+.plate{display:inline-grid;grid-template-columns:auto auto;column-gap:2px;align-items:center;min-height:36px;padding:2px 4px;border:1px solid var(--line2);border-radius:10px;background:var(--card);text-align:left;line-height:1.15;flex:none}
+.plate .dot{grid-row:1/span 2;grid-column:1;margin-left:6px}
+.plate>button{border:none;background:none;padding:0 6px;border-radius:6px;text-align:left;min-width:0;line-height:1.15;grid-column:2}
+.plate small{font-size:11px;color:var(--subtle)}
+.plate b{font-size:13px;font-weight:600}
+.otabs{flex:1;min-width:0;display:flex;align-items:center;gap:4px}
+.bar.tall .otabs{align-items:flex-start}
+.otabs .addr{flex:1 1 560px;min-width:300px;max-width:680px}
+.otab{display:flex;align-items:center;gap:7px;flex:0 1 130px;min-width:44px;height:32px;padding:0 10px;border:none;border-radius:8px;background:none;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden}
+.otab:hover{background:var(--wash)}
+.otab span:last-child{overflow:hidden;text-overflow:ellipsis}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);padding:10px 14px;border-radius:10px;background:var(--fg);color:var(--bg);font-size:13px;z-index:90;max-width:80%}
+
+/* ---- Pages: the Project page (as in parts.js) and sites as they serve themselves ---- */
+.proj{min-height:100%;padding:32px 48px 60px;background:var(--bg)}
+.proj .eyebrow{font-size:12.5px;color:var(--subtle);display:flex;gap:8px;align-items:center;margin-bottom:2px}
+.proj .eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.proj h1{font-family:'Bricolage Grotesque',sans-serif;font-size:32px;font-weight:650;margin-bottom:4px}
+.proj .lead{color:var(--muted);margin-bottom:22px}
+.lines{max-width:760px;margin:0 0 30px}
+.lrow{display:flex;align-items:baseline;gap:14px;width:100%;padding:12px 6px;border:none;border-bottom:1px solid var(--line);background:none;text-align:left;font-family:'IBM Plex Serif',serif;font-size:18.5px;line-height:1.4;color:var(--fg)}
+.lrow:first-child{border-top:1px solid var(--line)}
+.lrow:hover{background:var(--wash)}
+.lrow .k{margin-left:auto;flex:none;font-family:'IBM Plex Sans',sans-serif;font-size:12px;color:var(--subtle);display:inline-flex;gap:5px;align-items:center}
+.lfoot{display:flex;gap:14px;align-items:center;margin-top:10px;font-size:12.5px;color:var(--subtle);flex-wrap:wrap}
+.pcols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.box h2{font-size:14px;font-weight:600;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.box h2 small{font-weight:400;color:var(--subtle);font-size:12px}
+.instr{padding:0 0 10px;margin-bottom:6px}
+.instr h3{font-size:12.5px;font-weight:600;margin-bottom:6px}
+.instr ul{padding:0}
+.instr li{list-style:none;font-size:13.5px;padding:3px 0;display:flex;gap:8px}
+.instr li:before{content:'—';color:var(--subtle)}
+.krow{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.krow .meta{margin-left:auto;white-space:nowrap}
+.plprow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--pop);margin-bottom:8px;color:var(--fg)}
+.plprow:hover{background:var(--wash)}
+.plprow .ico{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--chrome-ground);color:var(--chrome-ink);flex:none}
+.plprow .two{display:flex;flex-direction:column;min-width:0}
+.plprow .two b{font-weight:600}
+.plprow .two small{font-size:12px;color:var(--subtle);line-height:1.35}
+.plprow em{font-style:normal;margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--subtle)}
+.pg{background:#FFFFFF;color:#2B2B2B;min-height:100%;padding:28px 64px 60px;font-family:Georgia,'IBM Plex Serif',serif}
+.pg .nav{display:flex;gap:18px;flex-wrap:wrap;font-family:Arial,sans-serif;font-size:12px;color:#555;border-bottom:1px solid #ddd;padding-bottom:10px;margin-bottom:22px}
+.pg .nav b{color:#222}
+.pg .kick{font-family:Arial,sans-serif;font-size:12px;color:#777;margin-bottom:6px}
+.pg h1{font-weight:400;font-size:32px;line-height:1.2;margin-bottom:14px;max-width:660px}
+.pg p{font-size:17px;line-height:1.6;max-width:660px;margin-bottom:14px}
+.pg .ad{height:80px;border-radius:6px;background:#F1F1F1;display:grid;place-items:center;color:#888;font-family:Arial,sans-serif;font-size:12px;margin:18px 0;max-width:660px}
+.pg .res{max-width:660px;margin-bottom:18px;font-family:Arial,sans-serif}
+.pg .res a{color:#1A4FA0;font-size:17px;text-decoration:none}
+.pg .res small{display:block;color:#3B6B3B;font-size:12.5px}
+.pg .res p{font-size:14px;color:#444;margin:2px 0 0}
+
+/* ---- Composer parts, shared by every variant ---- */
+.sugg{position:absolute;left:0;right:0;top:40px;z-index:70;background:var(--pop);border:1px solid var(--line2);border-radius:12px;padding:6px;box-shadow:0 14px 40px var(--shadow)}
+.sugg:empty{display:none}
+.col .addr .sugg{right:auto;width:560px}
+.otabs .addr .sugg{right:auto;width:max(100%,560px)}
+.frow{display:flex;align-items:flex-start;gap:6px;padding:4px 6px;min-width:0}
+.ficon{flex:none;width:22px;height:28px;display:grid;place-items:center;color:var(--muted)}
+.fwrap{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 6px}
+.fwrap textarea{flex:1 1 100%;min-width:0;width:100%;border:none;outline:none;background:none;resize:none;font-size:14.5px;line-height:1.5;padding:3px 0;color:var(--fg);overflow-y:hidden;display:block}
+.fwrap textarea::placeholder{color:var(--muted)}
+.tchip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 3px 0 8px;border-radius:7px;font-size:12.5px;font-weight:500;max-width:100%;min-width:0;margin-top:2px}
+.tchip svg{flex:none;width:13px;height:13px}
+.tchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tchip.sk{background:var(--chrome-ground);color:var(--chrome-ink)}
+.tchip.at{background:var(--raised);border:1px solid var(--line2);color:var(--fg)}
+.tchip .x{flex:none;border:none;background:none;width:20px;height:20px;border-radius:5px;display:grid;place-items:center;color:inherit;padding:0}
+.tchip .x:hover{background:var(--wash)}
+.needs{margin:0 8px 4px 34px;font-size:12.5px;color:var(--chrome-ink);display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
+.needs b{font-weight:600}
+.needs span{color:var(--muted)}
+.rows{display:flex;flex-direction:column;gap:2px;padding:2px}
+.mi{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:none;background:none;border-radius:8px;text-align:left;font-size:14px;color:var(--fg);min-width:0}
+.mi>svg{flex:none;color:var(--muted)}
+.mi:hover{background:var(--wash)}
+.mi.hi{background:var(--wash);box-shadow:inset 0 0 0 1.5px var(--primary)}
+.mi .two{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.mi .two>span{overflow-wrap:anywhere}
+.mi .two small{font-size:12px;color:var(--subtle);overflow-wrap:anywhere}
+.mi .ret{margin-left:auto;flex:none;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--subtle);visibility:hidden}
+.mi.hi .ret{visibility:visible}
+.mi.dis{opacity:.6;cursor:default}
+.mi .tick{margin-left:auto;flex:none;color:var(--primary);font-weight:600}
+.mi.sched{background:var(--status-ground)}
+.mi.sched.hi,.mi.sched:hover{box-shadow:inset 0 0 0 1.5px var(--status-ink)}
+.mi.sched>svg,.mi.sched .two span,.mi.sched .two small,.mi.sched .ret{color:var(--status-ink)}
+.mi.sched .two>span{font-weight:600}
+.tools{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:7px 6px 3px;border-top:1px solid var(--line)}
+.tb{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 9px;border:1px solid var(--line2);border-radius:999px;background:var(--card);font-size:12.5px;color:var(--fg);white-space:nowrap;min-width:0;max-width:100%}
+.tb:hover{background:var(--wash)}
+.tb[aria-expanded="true"]{border-color:var(--primary);box-shadow:0 0 0 2px var(--wash)}
+.tb svg{flex:none;color:var(--muted)}
+.tb .kk{padding:0 4px;font-size:11px}
+.tb .lab{overflow:hidden;text-overflow:ellipsis}
+.tb.full{background:var(--review-ground);color:var(--review-ink);border-color:transparent}
+.cost{font-size:11px;font-weight:600;padding:0 6px;border-radius:999px;background:var(--review-ground);color:var(--review-ink);flex:none}
+.scopel{border:none;background:none;font-size:12px;color:var(--muted);padding:2px 4px;min-width:0;flex:1 1 160px;text-align:left;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:5px}
+.scopel:hover{color:var(--fg)}
+.send{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+.send .kk{background:none;border-color:#FFF9EF66;color:inherit}
+.cmenu{position:fixed;z-index:100;background:var(--pop);border:1px solid var(--line2);border-radius:12px;padding:6px;box-shadow:0 14px 40px var(--shadow);overflow:auto}
+.cmenu h3{font-size:11.5px;font-weight:500;color:var(--subtle);padding:8px 10px 4px;letter-spacing:.04em;text-transform:uppercase}
+.cmenu .mtop{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--subtle);padding:4px 10px 2px}
+.cmenu .mempty{font-size:13px;color:var(--muted);padding:8px 10px}
+.state{display:inline-block;font-size:11px;padding:0 7px;border-radius:999px;background:var(--review-ground);color:var(--review-ink);font-weight:500;margin-left:4px}
+.scopec{font-size:13px;padding:12px 14px 6px}
+.scopec .sch{font-weight:600;font-size:14px}
+.scopec .sline{font-size:12.5px;color:var(--muted);margin:2px 0 8px}
+.scopec .sg{padding:9px 0;border-top:1px solid var(--line)}
+.scopec .sg h4{font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--subtle);margin:0 0 5px}
+.scopec .sr{display:flex;align-items:flex-start;gap:8px;padding:3px 0}
+.scopec .sr svg{flex:none;color:var(--muted);margin-top:2px}
+.scopec .sr .two{display:flex;flex-direction:column;min-width:0}
+.scopec .sr small{color:var(--subtle);font-size:12px}
+.scopec .mline{font-size:12px;color:var(--muted);margin-top:6px}
+.plseg{display:inline-flex;gap:2px;padding:3px;border-radius:9px;background:var(--raised);border:1px solid var(--line)}
+.plseg button{border:none;background:none;border-radius:6px;padding:5px 11px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.plseg button.on{background:var(--pop);color:var(--fg);box-shadow:0 1px 3px #33291F22;font-weight:500}
+.plseg button[disabled]{opacity:.5;cursor:default}
+/* The conversation: a question, its answer, where it came from */
+.conv{display:flex;flex-direction:column;gap:16px}
+.msg .q{margin-left:auto;max-width:88%;width:fit-content;padding:9px 12px;border-radius:10px;background:var(--chrome-ground);font-size:14px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.msg .qt{white-space:pre-wrap;overflow-wrap:anywhere;flex-basis:100%}
+.mchip{font-size:11.5px;font-weight:500;padding:1px 7px;border-radius:6px;background:var(--pop);color:var(--chrome-ink)}
+.ans{margin-top:10px;font-size:14px}
+.ans p{margin-bottom:8px}
+.cite{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:5px;background:var(--status-ground);color:var(--status-ink);font-size:11px;font-weight:600;border:none;vertical-align:1px}
+.srcs{margin-top:6px;display:flex;flex-direction:column;gap:5px}
+.src{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--pop)}
+.ameta{font-size:12px;color:var(--subtle);margin-top:6px}
+.schedc{display:flex;gap:10px;padding:12px 14px;border-radius:10px;background:var(--status-ground);color:var(--status-ink);font-size:13.5px}
+.schedc>svg{flex:none;margin-top:2px}
+.schedc b{font-weight:600}
+.schedc p{margin:2px 0}
+.schedc .s{opacity:.9;font-size:12.5px}
+.schedc .link{color:var(--status-ink);text-decoration:underline;margin-top:4px}
+
+/* ---- 1 and 7 · Grows in place: the composer opens as a layer from the address box ---- */
+.addr.grow{background:var(--pop)}
+.addr.grow .gbox{position:absolute;left:-1px;top:-1px;z-index:70;background:var(--pop);border:1px solid var(--primary);border-radius:10px;box-shadow:0 0 0 3px var(--wash),0 16px 40px var(--shadow);padding:2px;display:flex;flex-direction:column;overflow:auto}
+.addr.flow{height:auto;padding:0;border:none;background:none;box-shadow:none;align-self:stretch}
+.addr.flow .gbox{position:static;width:auto;border:1px solid var(--primary);border-radius:10px;box-shadow:0 0 0 3px var(--wash);background:var(--pop);padding:2px;display:flex;flex-direction:column;flex:1;min-width:0}
+.gbox .conv{max-height:280px;overflow:auto;padding:10px 10px 6px;border-top:1px solid var(--line)}
+.col .addr.flow{margin-bottom:8px}
+/* The answer panel for 1 */
+.side{position:absolute;right:0;top:0;bottom:0;z-index:35;width:380px;border-left:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;min-height:0;box-shadow:-16px 0 40px var(--shadow)}
+.side header,.askp header{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line);flex:none}
+.side header b,.askp header b{font-weight:600}
+.grow{flex:1}
+.side .scroll{flex:1;overflow:auto;padding:14px 16px}
+.side .foot{padding:10px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--subtle)}
+
+/* ---- 2 · Card over the page ---- */
+.card{position:fixed;z-index:80;background:var(--pop);border:1px solid var(--line2);border-radius:14px;box-shadow:0 22px 60px var(--shadow);display:flex;flex-direction:column;padding:7px;gap:2px;overflow:auto}
+.card>.frow{border:1px solid var(--primary);border-radius:10px;box-shadow:0 0 0 3px var(--wash);flex:none}
+.card .conv{max-height:40vh;overflow:auto;padding:10px 10px 14px;flex:none}
+
+/* ---- 3 · Drawer at the foot ---- */
+.drawer{position:absolute;left:0;right:0;bottom:0;z-index:35;overflow:auto;border-top:1px solid var(--line2);background:var(--card);box-shadow:0 -12px 30px var(--shadow);display:flex;flex-direction:column;max-height:64%;min-height:0}
+.drawer .inner{width:min(880px,100%);margin:0 auto;padding:0 16px}
+.dhead{display:flex;align-items:center;gap:8px;padding:6px 0 2px}
+.dhead b{font-size:13px;font-weight:600}
+.dconv{flex:1;min-height:0;overflow:auto;padding:6px 0 12px}
+.dfoot{flex:none;padding-bottom:12px !important}
+.dfoot .frow,.pfoot .frow,.ovfoot .frow{border:1px solid var(--primary);border-radius:10px;box-shadow:0 0 0 3px var(--wash);background:var(--pop)}
+.dfoot .frow.idle,.pfoot .frow.idle{border-color:var(--line2);box-shadow:none}
+
+/* ---- 4 · Big overlay ---- */
+.ovl{position:absolute;inset:0;z-index:50;background:var(--scrim);display:grid;place-items:center;padding:28px}
+.ovbox{width:min(820px,100%);height:min(680px,100%);background:var(--pop);border-radius:16px;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden;box-shadow:0 30px 80px var(--shadow)}
+.ovmain{display:flex;flex-direction:column;min-height:0;min-width:0;padding:6px 16px 14px}
+.ovhead{display:flex;align-items:center;gap:10px;padding:6px 0 8px;border-bottom:1px solid var(--line);flex:none}
+.ovhead b{font-family:'Bricolage Grotesque',sans-serif;font-size:17px;font-weight:650}
+.ovconv{flex:1;min-height:0;overflow:auto;padding:14px 2px}
+.ovfoot{flex:none}
+
+/* ---- 5 · Side panel ---- */
+.askp{position:absolute;right:0;top:0;bottom:0;z-index:35;overflow:auto;width:400px;border-left:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;min-height:0;box-shadow:-16px 0 40px var(--shadow)}
+.pconv{flex:1;min-height:0;overflow:auto;padding:14px 16px}
+.pfoot{flex:none;padding:8px 12px 12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.pfoot .rows{padding:0}
+
+/* ---- Friendly parts: what Enter does, your draft, starting points, Close in words ---- */
+textarea.cmp:placeholder-shown{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.enterl{font-size:12.5px;color:var(--muted);padding:6px 8px 2px;flex:1;min-width:0;line-height:1.7}
+.eline{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.eline .send{margin:0 4px 2px auto}
+.ew{border:none;background:none;padding:0 2px;font:inherit;color:var(--fg);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px;border-radius:4px}
+.ew:hover,.ew[aria-expanded="true"]{background:var(--wash);text-decoration-color:var(--primary)}
+.ew.on{color:var(--primary)}
+.enterl b{color:var(--fg);font-weight:600}
+.yourdraft{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--chrome-ink);padding:4px 8px 2px}
+.yourdraft b{font-weight:600}
+.rh{font-size:11.5px;font-weight:500;color:var(--subtle);padding:6px 10px 2px;letter-spacing:.04em;text-transform:uppercase}
+.mi.st .two>span{font-family:'IBM Plex Serif',serif;font-size:15px}
+.closeb{display:inline-flex;align-items:center;gap:6px;flex:none}
+.closeb kbd{font-size:10.5px}
+.tchip .x{width:22px;height:22px}
+/* ---- 7 · Sentence with slots (also a line on top of any variant) ---- */
+.sent{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:6px 8px 2px 34px;font-size:14px;color:var(--muted)}
+.slot{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 6px 0 9px;border:1px solid var(--line2);border-radius:8px;background:var(--card);font-weight:600;font-size:13.5px;color:var(--fg);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.slot:hover{background:var(--wash)}
+.slot[aria-expanded="true"]{border-color:var(--primary);box-shadow:0 0 0 2px var(--wash)}
+.slot.sched{background:var(--status-ground);color:var(--status-ink);border-color:transparent}
+.slot svg{flex:none;color:var(--subtle)}
+/* ---- Where you start: palette (N2, N3), New Tab page (N1), a draft tab (N4) ---- */
+.palw{position:absolute;inset:0;z-index:55;background:#33291F33}
+:root[data-theme="dark"] .palw{background:#0B080680}
+.pal{position:absolute;left:50%;top:11%;transform:translateX(-50%);width:min(720px,calc(100% - 24px));max-height:80%;overflow:auto;background:var(--pop);border:1px solid var(--line2);border-radius:16px;box-shadow:0 30px 80px var(--shadow);padding:8px;display:flex;flex-direction:column;gap:2px}
+.palhead{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:4px 6px 8px;font-size:12.5px;color:var(--subtle)}
+.palhead b{color:var(--fg);font-weight:600;font-size:13px}
+.pal>.frow,.ntcomp .frow{border:1px solid var(--primary);border-radius:10px;box-shadow:0 0 0 3px var(--wash);background:var(--pop)}
+.ntcomp .frow.idle,.ntcomp .frow:not(#fld){border-color:var(--line2);box-shadow:none}
+.ntpg{min-height:100%;padding:9vh 24px 60px;background:var(--bg);display:flex;justify-content:center}
+.ntpg.rest{align-items:center;padding-top:24px}
+.nteb.gone{display:none}
+.ntbox{width:min(760px,100%)}
+.nteb{font-size:12.5px;color:var(--subtle);display:flex;gap:8px;align-items:center;margin-bottom:4px}
+.nteb .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.ntpg h1{font-family:'Bricolage Grotesque',sans-serif;font-size:34px;font-weight:650;margin-bottom:4px}
+.ntlead{color:var(--muted);margin-bottom:18px}
+.ntcomp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 10px 30px #33291F14}
+.ntcomp textarea{font-size:17px}
+.ntconv{margin:10px 0 18px}
+.back3{margin-top:26px;border-top:1px solid var(--line);padding-top:16px}
+.back3 h2{font-size:15px;font-weight:600}
+.back3 ul{padding:0;margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.back3 li{list-style:none;display:flex;gap:10px;align-items:flex-start;font-size:13.5px}
+.back3 li svg{flex:none;color:var(--muted);margin-top:2px}
+.drpg{min-height:100%;background:var(--bg);display:flex;justify-content:center;padding:6vh 24px 60px}
+.drbox{width:min(72ch,100%)}
+.drbox .ntcomp{background:none;border:none;box-shadow:none;padding:0}
+.drbox .ntcomp .frow{border:none;box-shadow:none;background:none;border-bottom:1px solid var(--line2);border-radius:0}
+.drbox textarea{font-family:'IBM Plex Serif',serif;font-size:19px;line-height:1.6}
+.drbox .sent{padding-left:6px}
+.dtag{flex:none;font-size:10.5px;font-weight:600;padding:0 6px;border-radius:999px;background:var(--chrome-ground);color:var(--chrome-ink);margin-left:auto}
+
+/* ---- 8 · Finish this sentence; N4 carry; Answer as; Speak ---- */
+.sfbox{padding:4px 6px;border:1px solid var(--primary);border-radius:10px;box-shadow:0 0 0 3px var(--wash);background:var(--pop)}
+.sftop{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:2px 2px 4px}
+.sftop .link{font-size:12.5px;margin-left:auto}
+.sf{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;font-family:'IBM Plex Serif',serif;font-size:17px;line-height:1.5;padding:4px 4px 8px}
+.sf textarea.blank{flex:1 1 240px;min-width:0;border:none;border-bottom:2px dashed var(--primary);background:var(--wash);border-radius:6px 6px 0 0;padding:4px 8px;font:inherit;resize:none;overflow:hidden;color:var(--fg);outline:none}
+.sf textarea.blank:focus{background:var(--chrome-ground)}
+.sf textarea.blank::placeholder{color:var(--chrome-ink);opacity:.8}
+.aas{font-size:12px;font-weight:600;color:var(--subtle);text-transform:uppercase;letter-spacing:.05em}
+.chk{padding-left:20px;margin:4px 0 8px}
+.chk li{margin-bottom:4px}
+.tb.on{background:var(--chrome-ground);border-color:var(--primary);color:var(--chrome-ink)}
+.carry{position:fixed;z-index:100;width:340px;max-width:calc(100vw - 16px);background:var(--pop);border:1px solid var(--line2);border-radius:12px;box-shadow:0 14px 40px var(--shadow);padding:12px;display:flex;flex-direction:column;gap:6px;font-family:'IBM Plex Sans',sans-serif}
+.carry .cq{font-family:'IBM Plex Serif',serif;font-size:14px;color:var(--fg);border-left:3px solid var(--primary);padding-left:10px}
+.carry .acts{display:flex;flex-wrap:wrap;gap:6px}
+.carry .btn{white-space:normal;height:auto;min-height:28px;text-align:left}
+.contq{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 12px;margin:6px 0 14px;border:1px solid var(--primary);border-radius:10px;background:var(--chrome-ground);color:var(--fg)}
+.contq svg{flex:none;color:var(--chrome-ink)}
+.contq .two{display:flex;flex-direction:column}
+.contq small{color:var(--muted);font-size:12px}
+
+/* ---- Ask about this page ---- */
+.pchat{position:absolute;z-index:36;background:var(--card);display:flex;flex-direction:column;min-height:0;overflow:auto}
+.pchat.side{right:0;top:0;bottom:0;width:380px;border-left:1px solid var(--line);box-shadow:-16px 0 40px var(--shadow)}
+.pchat.float{right:16px;top:16px;width:340px;max-height:min(480px,calc(100% - 32px));border:1px solid var(--line2);border-radius:14px;box-shadow:0 24px 60px var(--shadow)}
+.pchat.float .pchead{cursor:grab;touch-action:none}
+.content.room .pagecol{margin-right:380px}
+.pchead{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--line);flex:none}
+.pchead .two{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+.pchead b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pchead>button{flex:none}
+.pchead b{font-weight:600}
+.pchead small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pchat .pconv{flex:1;min-height:80px}
+.pcpage .pchead{padding:0 0 10px;border:none}
+.pcpage .pconv{padding:6px 0 14px}
+.pcpage .pfoot{border-top:1px solid var(--line);padding:10px 0 0}
+.pcpage .pfoot .frow{border:1px solid var(--line2);border-radius:10px;background:var(--pop)}
+.pcpage .pfoot .frow#fld{border-color:var(--primary);box-shadow:0 0 0 3px var(--wash)}
+.hovc{position:fixed;z-index:95;width:280px;padding:10px 12px;background:var(--pop);border:1px solid var(--line2);border-radius:12px;box-shadow:0 14px 40px var(--shadow);display:flex;flex-direction:column;gap:2px}
+.hovc b{font-weight:600;font-size:13.5px}
+.hovc small{font-size:12px;color:var(--muted);margin-bottom:6px}
+.hovc .tb{align-self:flex-start}
+.hovc kbd{font-size:11px;margin-left:4px}
+
+/* ---- The first-time question (New Tab), the ⇧Enter tip ---- */
+.nltip{font-size:12px;color:var(--muted);padding:2px 10px 4px 34px}
+.askw{position:absolute;inset:0;z-index:58;background:#33291F33;display:grid;place-items:center;padding:16px}
+:root[data-theme="dark"] .askw{background:#0B080680}
+.askcard{width:min(780px,100%);max-height:100%;overflow:auto;background:var(--pop);border:1px solid var(--line2);border-radius:16px;box-shadow:0 30px 80px var(--shadow);padding:18px 18px 14px}
+.askk{font-size:12px;color:var(--subtle)}
+.askcard h2{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:650;margin:2px 0 12px}
+.askopts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.askopt{display:flex;flex-direction:column;gap:8px;text-align:left;padding:8px;border:1.5px solid var(--line2);border-radius:12px;background:var(--card);color:var(--fg);min-width:0}
+.askopt:hover{background:var(--wash)}
+.askopt.on{border-color:var(--primary);box-shadow:0 0 0 3px var(--wash)}
+.askopt .two{display:flex;flex-direction:column;gap:2px}
+.askopt b{font-weight:600;font-size:14px}
+.askopt small{font-size:12.5px;color:var(--muted);line-height:1.35}
+.askfoot{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.askfoot .meta{flex:1;min-width:200px}
+.mini{height:92px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.mtabs{display:flex;gap:3px;padding:4px 5px 0;background:var(--raised);border-bottom:1px solid var(--line)}
+.mtabs i{display:block;font-style:normal;font-size:8.5px;line-height:13px;height:13px;padding:0 5px;border-radius:4px 4px 0 0;background:var(--line);color:var(--muted);white-space:nowrap;overflow:hidden}
+.mtabs i.on{background:var(--bg);color:var(--fg)}
+.mtabs em{font-style:normal;color:var(--chrome-ink);background:var(--chrome-ground);border-radius:6px;padding:0 3px}
+.mpage{flex:1;position:relative;padding:8px 10px;display:flex;flex-direction:column;gap:5px}
+.mpage.c{align-items:center;justify-content:center}
+.mpage.col{padding:8px 22%}
+.mh{display:block;width:40%;height:7px;border-radius:3px;background:var(--fg);opacity:.75}
+.mbox{display:block;width:80%;height:14px;border:1.5px solid var(--primary);border-radius:5px;background:var(--pop)}
+.mline{display:block;width:70%;height:4px;border-radius:2px;background:var(--line2)}
+.mline.s{width:45%}
+.mpage.dim::before{content:'';position:absolute;inset:0;background:#33291F22}
+.mpal{position:absolute;left:18%;right:18%;top:20%;padding:6px;background:var(--pop);border-radius:6px;box-shadow:0 6px 16px var(--shadow);display:flex;flex-direction:column;gap:4px}
+.mpal .mbox{width:100%}
+.mslots{display:flex;gap:3px}
+.mslots i{display:block;width:22px;height:7px;border-radius:3px;background:var(--chrome-ground);border:1px solid var(--line2)}
+
+@media (max-width: 1180px){ .pcols{grid-template-columns:minmax(0,1fr)} }
+
+/* ---- Phone (390 wide): the compare bar shrinks, layouts fold as in the prototype, every variant has a phone form ---- */
+@media (max-width: 720px){
+  body{overflow:hidden;height:100vh}
+  .cmp{padding:10px 10px 8px;gap:6px;max-height:34vh;overflow:auto;border-bottom:1px solid var(--line2)}
+  .cmp h1{font-size:16px;width:100%}
+  .cmp .lbl,.cmp .grow{display:none}
+  .opts{width:100%}
+  .opts button{flex:1;padding:5px 4px;font-size:12px}
+  .opts.var button span,.opts.start button span{display:none}
+  .tog{font-size:12px;gap:5px}
+  .desc{font-size:12.5px}
+  .hint .kbdhint{display:none}
+  .app{padding:8px;flex:1;min-height:0}
+  .proj{padding:24px 16px 48px}
+  .proj h1{font-size:26px}
+  .lrow{font-size:16px}
+  .pg{padding:20px 18px}
+  .pg h1{font-size:24px}
+  .view{overflow-wrap:break-word}
+  .bar .ib[aria-label="Forward"],.bar .ib[aria-label="Reload"]{display:none}
+  .space{min-width:0;flex:0 1 auto;max-width:44%}
+  .space>button{padding:0 6px}
+  .space .sp{flex:1 1 auto;min-width:40px}
+  .space .sp b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .space .pf{flex:0 1 auto;min-width:0;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;line-height:26px}
+  .addr{min-width:110px}
+  .addr .askpill{font-size:0;gap:0;padding:0 7px}
+  .bar.one{flex-wrap:wrap}
+  .bar.one .lights{display:none}
+  .bar.one .plate{flex:1 1 auto;min-width:0}
+  .otabs{flex:1 1 100%;order:5;min-width:0}
+  .otabs .addr{flex:1 1 auto;min-width:0}
+  .otab{flex:none;min-width:36px;padding:0 9px}
+  .otab>span:not(.fav){display:none}
+  .strip .lights{display:none}
+  .col.vt{width:52px;padding:8px 6px}
+  .col.vt .vtab,.col.vt .newrow{justify-content:center;padding:0}
+  .col.vt .vtab>span:not(.fav),.col.vt .newrow span{display:none}
+  .col.vt .earned{grid-template-columns:1fr}
+  .col.vt .earned span,.col.vt .earned em{display:none}
+  .col.vt .earned button{justify-content:center;padding:0}
+  .col.sb{width:132px}
+  .col .addr .sugg{width:calc(100vw - 40px)}
+  .otabs .addr .sugg{width:auto;right:0}
+  .col.sb.wide{width:100%}
+  .row:has(.col.sb.wide) .content{display:none}
+  .col.sb .earned{grid-template-columns:1fr}
+  .pchat.side,.pchat.float{left:0 !important;right:0;top:auto !important;bottom:0;width:auto !important;max-height:none;border-left:none;border-radius:14px 14px 0 0}
+  .pchead{flex-wrap:wrap}
+  .pchead .two{flex-basis:100%}
+  .pchead .closeb kbd{display:none}
+  .side,.askp,.pchat{position:absolute;left:0;right:0;top:auto;bottom:0;width:auto;height:64%;z-index:40;border-left:none;border-top:1px solid var(--line2);border-radius:14px 14px 0 0;box-shadow:0 -16px 40px var(--shadow)}
+  .ovl{padding:0}
+  .ovbox{height:100%;border-radius:0;grid-template-columns:minmax(0,1fr)}
+  .ovmain{padding:6px 10px 10px}
+  .drawer .inner{padding:0 10px}
+  .tools .scopel{flex-basis:100%;order:9}
+  .tb .lab{max-width:150px}
+  .pal{top:8px;max-height:calc(100% - 16px)}
+  .ntpg,.drpg{padding:20px 12px 40px}
+  .ntpg h1{font-size:26px}
+  .sent{padding-left:8px}
+  .col.vt .dtag{display:none}
+  .askcard{padding:14px 12px 10px}
+  .askcard h2{font-size:17px}
+  .askopts{grid-template-columns:minmax(0,1fr);gap:8px}
+  .askopt{flex-direction:row;align-items:center}
+  .askopt .mini{width:116px;flex:none;height:74px}
+}
+</style>
+</head>
+<body>
+<header class="cmp" id="top"></header>
+<div class="app"><div class="win" id="win"></div></div>
+<div id="floating"></div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------------- Icons (from the prototype's IC, plus a few) ---------------- */
+const sv = (d, w = 15) => `<svg width="${w}" height="${w}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const IC = {
+  back: sv('<path d="M10 3 5 8l5 5"/>', 16), fwd: sv('<path d="m6 3 5 5-5 5"/>', 16),
+  reload: sv('<path d="M13 8a5 5 0 1 1-1.5-3.5M13 3v2.5h-2.5"/>', 16),
+  lock: sv('<rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>', 13),
+  search: sv('<circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/>', 14),
+  ask: sv('<path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/>'),
+  sum: sv('<path d="M3 4h10M3 8h7M3 12h5"/>'),
+  knowledge: sv('<path d="M3 2.5h7l3 3v8H3z"/><path d="M10 2.5v3h3M5.5 8.5h5M5.5 11h3.5"/>'),
+  file: sv('<path d="M2 4.5h4l1.5 1.5H14v7H2z"/>'),
+  plus: sv('<path d="M8 3v10M3 8h10"/>', 14),
+  shield: sv('<path d="M8 2 3 4v4c0 3 2.2 5 5 6 2.8-1 5-3 5-6V4z"/>'),
+  skill: sv('<path d="M3 4h2M3 8h2M3 12h2M7 4h6M7 8h6M7 12h6"/>'),
+  run: sv('<path d="M5 3.5v9l7-4.5z"/>'),
+  clock: sv('<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2 1.3"/>'),
+  mac: sv('<rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M6 13.5h4M8 11v2.5"/>'),
+  globe: sv('<circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5c1.6 1.6 2.3 3.5 2.3 5.5S9.6 11.9 8 13.5C6.4 11.9 5.7 10 5.7 8S6.4 4.1 8 2.5z"/>'),
+  go: sv('<path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/>'),
+  tab: sv('<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 6h12"/>'),
+  page: sv('<path d="M4 2.5h5.5L12 5v8.5H4z"/><path d="M9.5 2.5V5H12"/>'),
+  keep: sv('<path d="M4.5 2.5h7v11L8 11l-3.5 2.5z"/>'),
+  split: sv('<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M8 3v10"/>'),
+  expand: sv('<path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/>', 14),
+  x: sv('<path d="m4 4 8 8M12 4l-8 8"/>', 12),
+  chev: sv('<path d="m4.5 6.5 3.5 3.5 3.5-3.5"/>', 12),
+  mic: sv('<rect x="6" y="2" width="4" height="8" rx="2"/><path d="M3.5 8a4.5 4.5 0 0 0 9 0M8 12.5V14"/>'),
+  quote: sv('<path d="M3 6h4v4H4.5L3 12zM9 6h4v4h-2.5L9 12z"/>'),
+  pen: sv('<path d="M3 13l1-3.5L11 2.5l2.5 2.5L6.5 12z"/>'),
+  clip: sv('<path d="M10.5 5 6 9.5a1.4 1.4 0 0 0 2 2L13 6.5a2.8 2.8 0 0 0-4-4L4 7.5a4.2 4.2 0 0 0 6 6l3.5-3.5"/>'),
+};
+
+/* ---------------- Data: the space, its tabs, Skills, things to attach ---------------- */
+const VARIANTS = {
+  2: { name: 'Card over the page', good: 'Good at: one wide, steady box in every layout, with the answer in the same card.', cost: 'Costs: it hides part of the page while you write.' },
+  3: { name: 'Drawer at the foot', good: 'Good at: addresses stay quick, and a question gets the full page width with its answer right above it.', cost: 'Costs: the text jumps from the top to the foot once it turns into a question, and the drawer covers the foot of the page.' },
+  4: { name: 'Big overlay', good: 'Good at: the most room for long writing; Skills and pages come with / and @.', cost: 'Costs: the page is dimmed and out of reach, and getting there takes ⌘L twice or the “Chat…” row.' },
+  5: { name: 'Side panel', good: 'Good at: the question and the answer stay open beside your work.', cost: 'Costs: the panel lies over the right side of the page while it is open.' },
+  7: { name: 'Sentence with slots', by: 'Fable', good: 'Good at: the three hidden choices (what to do, who answers, about what) read as one plain sentence you change word by word.', cost: 'Costs: the sentence takes a line of its own, and it is one more new thing to read before typing.' },
+  9: { name: '7 + 8 together', good: 'Good at: the sentence on top says what Enter will do; pick a Skill in its first slot and your words become that Skill’s sentence with blanks.', cost: 'Costs: two new ideas at once, so a first-timer reads a little more before typing.' },
+  8: { name: 'Finish this sentence', by: 'Astra', good: 'Good at: a Skill explains itself as a sentence with blanks, and each blank takes as much as you want to write.', cost: 'Costs: every Skill needs a well-written starting sentence, and odd requests need “Write freely”.' },
+};
+const STARTS = {
+  n1: { name: 'Open a full page with a box to chat, search or go somewhere', good: 'Good at: ⌘T lands on a calm, big box with this Project’s own next steps and what changed while you were away.', cost: 'Costs: every ⌘T makes a tab, even when you change your mind.' },
+  n2: { name: 'Show the box over the page I’m on, then open a tab when I pick somewhere', good: 'Good at: no empty tabs; the page you were on stays in view, dimmed, while you decide.', cost: 'Costs: it covers the middle of the page, and an answer opens in a new tab you did not see coming.' },
+  n4: { name: 'Keep a draft I can leave and come back to', by: 'Fable and Astra', good: 'Good at: a long question gets its own quiet page and can wait; select text on any page to add it; a new tab offers to continue it.', cost: 'Costs: drafts pile up as tabs until you send or close them.' },
+};
+const CMDS = [['Chat about this page', 'Answers from this page · ⌃E', 'ask'], ['Keep this page', 'Keep it in Lighthouse lenses, with where it came from', 'keep'], ['Split with another tab', 'Show another tab beside this one', 'split'], ['Summarise this page', 'The main points, each with where it is', 'sum'], ['Open Runs', 'Jobs Dunton does for you, now or on a schedule', 'run'], ['Open Skills', 'Steps Dunton learned from you', 'skill'], ['Open Files', 'What this Project keeps on this Mac', 'file']];
+const ANSWER_AS = [['plain', 'Plain', 'Just the answer, in a few sentences'], ['comparison', 'A comparison', 'Side by side, one line for each'], ['checklist', 'A checklist', 'Short points you can tick off'], ['explanation', 'An explanation', 'Step by step, with the why']];
+const LAYOUTS = [['sidebar', 'Sidebar only'], ['vtabs', 'Vertical tabs'], ['strip', 'Tab strip'], ['onerow', 'One row']];
+const TABS = [
+  { id: 't1', title: 'Fresnel lens — how lighthouses work', host: 'lumenhistory.example', fav: 'L', favBg: '#8A6A3F', kind: 'article' },
+  { id: 't2', title: 'How the Fresnel lens… | Forum', host: 'lensforum.example', fav: 'F', favBg: '#A23C76', kind: 'forum' },
+  { id: 't3', title: 'Fresnel lens desk lamp — Shop', host: 'deskglow.example', fav: 'S', favBg: '#3F5A4C', kind: 'shop' },
+  { id: 't4', title: 'Application 24/0815 — Planning', host: 'planning.harbourtown.example', fav: 'P', favBg: '#2F4F7F', kind: 'plan' },
+  { id: 'proj', title: 'Lighthouse lenses', fav: '', favBg: 'var(--accent)', kind: 'project' },
+];
+const SKILLS = [
+  { id: 'week', sf: ['Summarise what Lighthouse lenses kept', { b: 'over which days, say this week' }, ', for', { b: 'who will read it' }, '.'], g: 'proj', name: 'Summarise the week', line: 'Sums up what this Project kept in the last seven days.', needs: 'Needs a week of kept pages', has: 'This week: 4 pages, 2 notes, 1 decision.' },
+  { id: 'compare', sf: ['Compare', { b: 'these sources' }, ', paying particular attention to', { b: 'what matters to you' }, '.'], g: 'proj', name: 'Compare lens orders', line: 'Makes a table of the lens orders from the pages you kept.', needs: 'Needs the lens-order pages you kept', has: '6 found in Knowledge.' },
+  { id: 'hours', sf: ['Check the opening hours of', { b: 'which museum' }, 'on', { b: 'which day' }, '.'], g: 'proj', name: 'Check a museum’s opening hours', line: 'Opens the museum’s site and reads the hours for a day you pick.', needs: 'Needs a day', has: 'Say which day in the box.', draft: true },
+  { id: 'cite', sf: ['Cite', { b: 'these pages' }, 'in UK style, under', { b: 'the paragraphs that use them' }, '.'], g: 'pf', name: 'Cite sources in UK style', line: 'Writes each citation under the paragraph that uses it.', needs: 'Needs the pages you cite, open or kept', has: '' },
+  { id: 'plain', sf: ['Rewrite', { b: 'this text' }, 'in plain English for', { b: 'who will read it' }, '.'], g: 'pf', name: 'Plain-English rewrite', line: 'Rewrites text in short, plain sentences.', needs: 'Needs some text', has: 'Paste it in the box, or attach a page with @.' },
+  { id: 'trip', sf: ['Plan a day out to', { b: 'where' }, 'on', { b: 'which date' }, ', keeping in mind', { b: 'anything that matters' }, '.'], g: 'pf', name: 'Plan a day out', line: 'Turns a place and a date into a timed plan.', needs: 'Needs a place and a date', has: '' },
+];
+const KEPT = [
+  { id: 'k1', label: 'Optics of lighthouse lenses (PDF)', sub: 'Kept 2 days ago' },
+  { id: 'k2', label: 'Cordouan lighthouse — Lumen', sub: 'Kept 3 days ago' },
+  { id: 'k3', label: 'Note · Compare the sizes across the lens orders', sub: 'Kept 4 days ago' },
+  { id: 'k4', label: 'Decision · The talk ends at Cordouan', sub: 'Kept 5 days ago' },
+];
+const FILES = [
+  { id: 'f1', label: 'lenses.pdf', sub: '2.1 MB · from optics-archive.example' },
+  { id: 'f2', label: 'talk-outline.pages', sub: '340 KB · you made it' },
+  { id: 'f3', label: 'cordouan-lens.jpg', sub: '1.6 MB · from archive.maritime-museum.example' },
+];
+const MODELS = [
+  { id: 'quick', name: 'On this Mac · quick', short: 'On this Mac, quick', line: 'Answers in a second or two. Nothing leaves this Mac.', icon: 'mac' },
+  { id: 'careful', name: 'On this Mac · careful', short: 'On this Mac, careful', line: 'Slower, and reads more closely. Nothing leaves this Mac.', icon: 'mac' },
+  { id: 'service', name: 'A service · for hard questions', short: 'A service, for hard questions', line: 'Sends the question and what it uses to the service you added. About 1p a question.', icon: 'globe', costs: true },
+];
+const MODES = [
+  { id: 'ask', name: 'Ask first', line: 'Stops and asks before it buys, sends, posts or deletes.' },
+  { id: 'full', name: 'Full access', line: 'Acts without stopping to ask. Each step is in the receipt.' },
+];
+const LONG_Q = 'I’m writing the museum talk for March. Which lighthouses in the talk still use their first lens, and what happened to the others?\nKeep it to five lines, UK spelling, and say where each fact came from.';
+const SAMPLES = [
+  ['A Scheduled Run', 'every friday at 4 summarise what this space kept'],
+  ['An address', 'north-light.example'],
+  ['A search', 'fresnel lens history'],
+  ['A long question', LONG_Q],
+];
+const LINES = [
+  { t: 'Summarise what Lighthouse lenses kept this week', kind: 'Ask', from: 'from your 14 pages and 6 notes' },
+  { t: 'Check the 3½ order against the museum’s photo', kind: 'Run', from: 'from your note “Compare the sizes across the lens orders”' },
+  { t: 'Compare lens orders 1–6 again', kind: 'Run', from: 'you ran it yesterday' },
+];
+
+/* ---------------- Reading a sentence as a schedule (copied from places.js) ----------------
+ * A day word and a time. “at 4” with no am/pm reads as 16:00. Today is Wed 4 Nov 2026. */
+const PL_NOW = new Date(2026, 10, 4, 15, 40);
+const PL_DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+const plCap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function plParse(raw) {
+  const t = raw.trim().toLowerCase();
+  if (!/^(every|each)\b/.test(t)) return null;
+  let day = null;
+  for (const d of PL_DAYS) if (new RegExp('\\b' + d + 's?\\b').test(t)) day = d;
+  if (/\bweekdays?\b/.test(t)) day = 'weekday';
+  if (!day && /\b(every|each) (day|morning|evening|night|afternoon)\b|\bdaily\b/.test(t)) day = 'day';
+  if (!day) return null;
+  const m = t.match(/\bat\s+(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\b/);
+  let h, min = 0;
+  if (m) {
+    h = +m[1]; min = m[2] ? +m[2] : 0;
+    if (h > 23 || min > 59) return null;
+    if (m[3] === 'pm' && h < 12) h += 12;
+    else if (m[3] === 'am' && h === 12) h = 0;
+    else if (!m[3]) { if (/evening|night|afternoon/.test(t) && h < 12) h += 12; else if (!/morning/.test(t) && h >= 1 && h <= 6) h += 12; }
+  } else if (/morning/.test(t)) h = 9; else if (/evening/.test(t)) h = 18; else if (/night/.test(t)) h = 21; else return null;
+  let task = raw.trim().replace(/^\s*(every|each)\b.*?\bat\s+\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm)?\s*,?\s*/i, '');
+  if (task === raw.trim()) task = raw.trim().replace(/^\s*(every|each)\s+\w+\s*,?\s*/i, '');
+  task = task.replace(/[.\s]+$/, '');
+  if (!task) return null;
+  return { day, h, min, task };
+}
+const plHHMM = p => `${String(p.h).padStart(2, '0')}:${String(p.min).padStart(2, '0')}`;
+const plDayWord = d => d === 'weekday' ? 'weekday' : d === 'day' ? 'day' : plCap(d);
+const plOnDay = (p, date) => { const w = date.getDay(); return p.day === 'day' || (p.day === 'weekday' && w > 0 && w < 6) || PL_DAYS[w] === p.day; };
+const plFmtDate = d => `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()]} ${d.getDate()} Nov`;
+function plNext(p) {
+  for (let i = 0; i < 8; i++) {
+    const d = new Date(PL_NOW); d.setDate(d.getDate() + i); d.setHours(p.h, p.min, 0, 0);
+    if (d > PL_NOW && plOnDay(p, d)) return `${plFmtDate(d)}, ${plHHMM(p)}`;
+  }
+  return '';
+}
+
+/* ---------------- State ---------------- */
+function fresh(keep = {}) {
+  return {
+    v: 9, layout: 'sidebar', dark: false, runsOn: true, start: 'n1', sentence: false, enterKey: 'enter', pcRoom: false, ...keep,
+    away: false, slashShow: false, ask: null, cmdFirst: false, selAll: false, nlShow: false, pc: null, hover: null,
+    tab: 'proj', nav: {}, order: TABS.map(t => t.id), extra: [], chats: {}, drafts: {}, ntSeq: 0,
+    text: '', skill: null, atts: [], blanks: [], free: false, scope: null, oneOff: false,
+    model: 'quick', mode: 'ask', as: 'plain', speaking: false,
+    tools: false,     // 1 and 7: the row of choices shows (⇧↵, / or @ pressed)
+    where: null,      // the live field: 'addr' | 'card' | 'drawer' | 'ovl' | 'panel' | 'pal' | 'nt'
+    moved: false,     // 3, 4, 5: the draft lives in the big field, not the address
+    drawer: false, ovl: false, panel: false, side: false, pal: null, carry: null, carryAt: 0,
+    menu: null, mq: '', mhi: 0, tok: null, menuAnchor: null, reopened: false,
+    hi: 0, sent: [], toast: null, focusTo: null, scrollConv: false, qSeq: 0,
+  };
+}
+let S = fresh();
+(function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (VARIANTS[h.get('v')]) S.v = +h.get('v');
+  if (LAYOUTS.some(l => l[0] === h.get('l'))) S.layout = h.get('l');
+  if (h.get('t')) S.dark = h.get('t') === 'dark';
+  if (h.get('r') === 'off') S.runsOn = false;
+  if (STARTS[h.get('n')]) S.start = h.get('n');
+  if (h.get('s') === 'on') S.sentence = true;
+  if (h.get('e') === 'cmd') S.enterKey = 'cmd';
+  if (h.get('p') === 'room') S.pcRoom = true;
+  if (h.get('away') === '3') S.away = true;
+})();
+const writeHash = () => history.replaceState(null, '', `#v=${S.v}&l=${S.layout}&t=${S.dark ? 'dark' : 'light'}&n=${S.start}${S.runsOn ? '' : '&r=off'}${S.sentence ? '&s=on' : ''}${S.enterKey === 'cmd' ? '&e=cmd' : ''}${S.pcRoom ? '&p=room' : ''}${S.away ? '&away=3' : ''}`);
+const settings = () => ({ v: S.v, layout: S.layout, dark: S.dark, runsOn: S.runsOn, start: S.start, sentence: S.sentence, enterKey: S.enterKey, pcRoom: S.pcRoom, away: S.away });
+
+/* Tabs: the five of the space, plus the ones you open. A New Tab page and a draft tab each hold their own draft. */
+const allTabs = () => S.order.map(id => { const t = TABS.find(x => x.id === id) || S.extra.find(x => x.id === id); return { ...t, ...(S.nav[id] || {}) }; });
+const findTab = id => allTabs().find(t => t.id === id);
+const curTab = () => findTab(S.tab);
+const ownsDraft = t => !!t && (t.kind === 'newtab' || t.kind === 'draft');
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const firstWords = s => { const w = s.trim().split(/\s+/); return w.slice(0, 6).join(' ') + (w.length > 6 ? '…' : ''); };
+function tabTitle(t) {
+  if (!ownsDraft(t)) return t.title;
+  const q = (S.chats[t.id] || []).find(m => m.text); if (q) return firstWords(q.text);
+  if (t.kind === 'draft') { const d = t.id === S.tab ? S.text : (S.drafts[t.id] || {}).text || ''; return d.trim() ? firstWords(d) : 'New chat'; }
+  return 'New Tab';
+}
+const isDraftTab = t => t.kind === 'draft' && !(S.chats[t.id] || []).length;
+const tabsNow = () => allTabs().map(t => ({ ...t, title: tabTitle(t), dtag: isDraftTab(t) }));
+const draftKey = t => ownsDraft(t) ? t.id : '_addr';
+function stash() { S.drafts[draftKey(curTab())] = { text: S.text, skill: S.skill, atts: [...S.atts], blanks: [...S.blanks], free: S.free, scope: S.scope, oneOff: S.oneOff }; }
+function unstash(id) { const d = S.drafts[draftKey(findTab(id))] || {}; S.text = d.text || ''; S.skill = d.skill || null; S.atts = [...(d.atts || [])]; S.blanks = [...(d.blanks || [])]; S.free = !!d.free; S.scope = d.scope || null; S.oneOff = !!d.oneOff; }
+function addTab(p) {
+  const id = 'n' + (++S.ntSeq);
+  S.extra.push({ id, fav: '+', favBg: 'var(--primary)', title: 'New Tab', ...p });
+  S.order.splice(S.order.indexOf(S.tab) + 1, 0, id);
+  stash(); S.tab = id; unstash(id); return id;
+}
+function removeTab(id) { S.order = S.order.filter(x => x !== id); S.extra = S.extra.filter(x => x.id !== id); delete S.drafts[id]; }
+function goTab(id) {
+  if (id === S.tab) return;
+  if (S.where === 'pc') leavePc();
+  stash(); S.tab = id; unstash(id);
+  S.menu = null; S.ovl = false; S.pal = null; S.tools = false; S.moved = false; S.carry = null;
+  if (ownsDraft(curTab())) { S.where = 'nt'; S.focusTo = { id: 'cmpIn' }; S.reopened = hasDraft(); }
+  else if (curTab().kind === 'pchat') { S.atts = [pageAtt(findTab(curTab().src))]; S.where = 'pc'; S.focusTo = { id: 'cmpIn' }; S.reopened = false; }
+  else { S.where = null; S.reopened = false; }
+  S.hi = defaultHi();
+}
+
+const skillOf = id => SKILLS.find(s => s.id === id);
+const words = t => t.trim() ? t.trim().split(/\s+/).length : 0;
+const isAddr = t => /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(:\d+)?(\/\S*)?$/i.test(t.trim());
+const isLong = () => { const t = S.text.trim(); return !!t && !isAddr(t) && (S.text.includes('\n') || words(t) >= 5 || (words(t) >= 2 && t.length > 40)); };
+const isQuestionish = () => isLong() || (words(S.text) >= 3 && /\?$/.test(S.text.trim()));
+const typed = () => !!(S.text.trim() || S.skill || S.atts.some(a => !a.thisPage) || S.blanks.some(b => b && b.trim()));   // at rest = nothing typed
+const hasDraft = () => !!(S.text.trim() || S.skill || S.atts.length || S.blanks.some(b => b && b.trim()));
+const BIGW = { 2: 'card', 8: 'card', 3: 'drawer', 4: 'ovl', 5: 'panel' };
+const inPlace = () => S.v === 7 || S.v === 9;
+const isCard = () => S.v === 2 || S.v === 8;
+const ownBig = () => S.where === BIGW[S.v] || S.moved;
+const toolsShown = () => {
+  if (S.where && S.where !== 'addr') return true;
+  return inPlace() && S.where === 'addr' && (S.v === 7 || S.v === 9 || S.tools || isLong() || !!S.skill || S.atts.length > 0);
+};
+const sentenceOn = () => S.where !== 'pc' && (S.v === 7 || S.v === 9 || S.sentence || curTab().kind === 'draft');
+const sfOn = () => !!S.skill && !S.free && ((S.v === 8 && ['card', 'nt', 'pal'].includes(S.where)) || (S.v === 9 && ['addr', 'nt', 'pal'].includes(S.where)));
+const sc = () => S.scope || (curTab().host || curTab().about ? 'page' : 'space');
+const target = () => S.where === 'pal' && S.pal && S.pal.opensIn === 'new' ? 'new' : 'this';
+const sendKeyName = () => S.enterKey === 'cmd' ? '⌘Enter' : 'Enter';
+function assemble() {
+  const sk = skillOf(S.skill); let bi = 0;
+  return sk.sf.map(x => typeof x === 'string' ? x : (S.blanks[bi++] || '').trim() || `[${x.b}]`).join(' ').replace(/\s+([,.])/g, '$1');
+}
+
+/* ---------------- The suggestion rows: starting points, commands, address, Scheduled Run, Ask, search ---------------- */
+function rowsList() {
+  if (S.where === 'pc' || sfOn()) return [];   // the page chat only asks
+  const t = S.text.trim(); const out = [];
+  const cmd = (S.where === 'pal' && S.pal && S.pal.from === 'k') || S.cmdFirst;
+  const cmdMatch = c => t.toLowerCase().split(/\s+/).every(w => c[0].toLowerCase().includes(w));
+  if (cmd) CMDS.forEach((c, i) => { if (!t || cmdMatch(c)) out.push('cmd' + i); });
+  const more = () => !cmd && words(t) <= 3 && !isAddr(t) ? CMDS.map((c, i) => cmdMatch(c) ? 'cmd' + i : null).filter(Boolean) : [];
+  if (!t) return out;
+  const tools = toolsShown(); const p = plParse(t);
+  if (isAddr(t)) out.push('go');
+  if (sentenceOn()) { if (p && !S.runsOn && !S.oneOff) out.push('schedoff'); return out.concat(more()); }
+  if (p) out.push(S.runsOn ? 'sched' : 'schedoff');
+  if (!tools && !isAddr(t)) out.push('ask');
+  if (S.v === 4 && S.where === 'addr' && !isAddr(t)) out.push('big');
+  if (!S.text.includes('\n') && words(t) <= 12 && !S.skill) out.push('web');
+  return out.concat(more());
+}
+function defaultHi() {
+  const r = rowsList();
+  const t = S.text.trim().toLowerCase(); const all = (S.where === 'pal' && S.pal && S.pal.from === 'k') || S.cmdFirst;
+  const i = r.findIndex(x => x === 'go' || x === 'sched' || (x.startsWith('cmd') && (all || (t && CMDS[+x.slice(3)][0].toLowerCase().startsWith(t))))); if (i >= 0) return i;
+  if (toolsShown() || !S.text.trim()) return -1;
+  return r.findIndex(x => x !== 'schedoff');
+}
+/* What Enter does when no row is picked. With the sentence line, the sentence decides. */
+function primary() {
+  const t = S.text.trim();
+  if (sentenceOn() && !S.oneOff && S.runsOn && plParse(t)) return 'sched';
+  if (sentenceOn() && sc() === 'web' && t && !S.skill && !isAddr(t)) return 'web';
+  return 'ask';
+}
+function rowHTML(id, i) {
+  const t = S.text.trim(); const hi = i === S.hi ? ' hi' : '';
+  const q = `“${esc(t.replace(/\n+/g, ' '))}”`;
+  const b = (cls, icon, main, subs, act = `data-act="row" data-i="${i}"`) => `<button class="mi${cls}${hi}" ${act} role="option" aria-selected="${i === S.hi}" tabindex="-1">${icon}<span class="two"><span>${main}</span>${subs.map(s => `<small>${s}</small>`).join('')}</span><span class="ret">↵</span></button>`;
+  if (id.startsWith('cmd')) { const c = CMDS[+id.slice(3)]; return b('', IC[c[2]], esc(c[0]), [esc(c[1])]); }
+  if (id === 'go') return b('', IC.go, `Go to ${esc(t.replace(/^https?:\/\//, ''))}`, [target() === 'new' ? 'Opens in a new tab' : 'Opens in this tab']);
+  if (id === 'sched') { const p = plParse(t); return b(' sched', IC.clock, 'Make this a Scheduled Run', [`Every ${plDayWord(p.day)} at ${plHHMM(p)} · first on ${plNext(p)} · “${esc(p.task)}”`, `In Lighthouse lenses, on this Mac. ${S.mode === 'full' ? 'Full access: it acts without asking.' : 'It asks before it acts.'}`]); }
+  if (id === 'schedoff') return b(' dis', IC.clock, 'Make this a Scheduled Run', ['Needs Agent Runs. Turn it on in Settings › Runs.']);
+  if (id === 'ask') return b('', IC.ask, S.v === 5 ? 'Chat about this space, in the panel' : S.v === 3 ? 'Chat about this space, at the foot' : 'Chat about this space', [q + ` · ${esc(MODELS.find(m => m.id === S.model).name)}`]);
+  if (id === 'big') return b('', IC.expand, 'Chat… in the big box', ['Room for long questions, Skills and pages · <kbd>⌘L</kbd>']);
+  return b('', IC.search, 'Search the web', [q]);
+}
+/* One quiet line, always: what Enter will do, in words. */
+function enterHTML(send) {
+  if (S.menu && !['scope', 'more'].includes(S.menu)) return `<div class="eline"><p class="enterl"><b>Enter</b> picks · <b>Esc</b> closes the list</p></div>`;
+  const r = rowsList(); const id = S.hi >= 0 && r[S.hi] ? r[S.hi] : primary(); const t = S.text.trim();
+  const dest = target() === 'new' ? 'in a new tab' : 'in this tab'; const K = `<b>${sendKeyName()}</b>`;
+  const md = MODELS.find(m => m.id === S.model); const sk = S.skill && skillOf(S.skill);
+  const as = S.as === 'plain' ? '' : ` · as ${ANSWER_AS.find(a => a[0] === S.as)[1].toLowerCase()}`;
+  const W = (wid, m, label, extra = '') => `<button class="ew" id="${wid}" data-act="menu" data-m="${m}" aria-haspopup="listbox" aria-expanded="${S.menu === m}">${esc(label)}${extra}</button>`;
+  const more = `${S.speaking ? ` · <button class="ew on" id="spkBtn" data-act="speak" aria-pressed="true">Listening · Pause</button>` : ''} · ${W('moreBtn', 'more', 'More…')}`;
+  const model = W('mdlBtn', 'model', md.short, md.costs ? ' <span class="cost">costs</span>' : '');
+  let s;
+  if (id.startsWith('cmd')) s = `<b>Enter</b>: ${esc(CMDS[+id.slice(3)][0])}`;
+  else if (id === 'go') s = `<b>Enter</b> opens ${esc(t.replace(/^https?:\/\//, ''))} ${dest}`;
+  else if (id === 'sched') { const p = plParse(t); s = `${K} makes a Scheduled Run · every ${plDayWord(p.day)} at ${plHHMM(p)}, first on ${plNext(p)}${more}`; }
+  else if (id === 'schedoff') s = `${K} says how to turn on Agent Runs`;
+  else if (id === 'web') s = `${K} searches the web ${dest}`;
+  else if (id === 'big') s = '<b>Enter</b> opens the big box';
+  else if (S.where === 'pc') s = `${K} ${W('skBtn', 'do', sk ? `runs “${sk.name}”` : 'sends')} · answered from ${W('pcAbout', 'pcabout', pcFrom())} · ${model}${as}${more}`;
+  else {
+    const verb = sk ? `runs “${sk.name}”` : S.sent.some(m => m.kind === 'ask') && ['card', 'drawer', 'ovl', 'panel'].includes(S.where) ? 'replies in this chat' : 'starts a chat';
+    const about = { page: 'this page', space: 'this space', web: 'the web' }[sc()];
+    s = sentenceOn() ? `${K} ${esc(verb)}${as}${more}`   // 7 and 9: the sentence above already holds the words
+      : `${K} ${W('skBtn', 'do', verb)} about ${W('scopeBtn', 'scope3', about)} · ${model}${S.mode === 'full' ? ' · Full access' : ''}${as}${target() === 'new' ? ' · the answer opens in a new tab' : ''}${more}`;
+  }
+  return `<div class="eline"><p class="enterl" aria-live="polite">${s}</p>${send ? `<button class="btn primary small send" id="sendBtn" data-act="send">Send <span class="kk">${S.enterKey === 'cmd' ? '⌘↵' : '↵'}</span></button>` : ''}</div>`;
+}
+/* At rest the box is one line. Rows come with typing, the Enter line with something to send. */
+function rowsPart() {
+  const r = rowsList(); if (!r.length) return '';
+  return `${r[0].startsWith('cmd') && !S.text.trim() ? '<p class="rh">Commands</p>' : ''}<div class="rows" role="listbox" aria-label="Suggestions">${r.map(rowHTML).join('')}</div>`;
+}
+const elinePart = send => typed() || (S.hi >= 0 && rowsList().length) ? enterHTML(send) : '';
+const rowsBlock = oneLine => rowsPart() + elinePart(!oneLine);
+
+/* ---------------- The field, its chips, the sentence line, the row of choices ---------------- */
+const KW = { tab: 'Tab', page: 'Page', file: 'File', quote: 'Quote' };
+const attWord = a => a.thisPage ? `${curTab().kind === 'pchat' ? 'Page' : 'This page'} · ${a.chip}` : a.chip === 'This tab' ? 'This tab' : `${KW[a.icon] || 'Page'} · ${a.chip}`;
+function chipsHTML() {
+  return S.atts.map((a, i) => a.thisPage ? '' : `<span class="tchip at" title="${esc(a.label)}">${IC[a.icon] || IC.clip}<span>${esc(attWord(a))}</span><button class="x" title="Remove" data-act="rm-att" data-i="${i}" aria-label="Remove ${esc(a.label)}">${IC.x}</button></span>`).join('');
+}
+function needsHTML() {
+  const sk = S.skill && skillOf(S.skill); if (!sk) return '';
+  return `<p class="needs"><b>${esc(sk.name)}</b> · ${esc(sk.needs)}${sk.has ? `<span>${esc(sk.has)}</span>` : ''}</p>`;
+}
+const addrPh = () => 'Chat, search or type an address';
+const KIND_W = { inplace: 'addr', card: 'card', drawer: 'drawer', ovl: 'ovl', panel: 'panel', pal: 'pal', nt: 'nt', dr: 'nt', pc: 'pc' };
+/* 7: the sentence with slots. What to do · who answers · about what. */
+function sentenceHTML() {
+  const t = S.text.trim(); const p = !S.oneOff && S.runsOn && plParse(t); const sk = S.skill && skillOf(S.skill); const md = MODELS.find(m => m.id === S.model);
+  const s1 = p ? `Every ${plDayWord(p.day)} at ${plHHMM(p)}` : sk ? sk.name : isAddr(t) ? 'Open' : 'Chat';
+  const ab = curTab().about;
+  const s3 = { page: ab ? `about “${ab}”` : 'about this page', space: 'about Lighthouse lenses', web: 'on the web' }[sc()];
+  const ex = m => `aria-haspopup="listbox" aria-expanded="${S.menu === m}"`;
+  return `<div class="sent" role="group" aria-label="What Enter will do, as a sentence"><button class="slot${p ? ' sched' : ''}" id="slot1" data-act="menu" data-m="do" ${ex('do')} title="What to do">${esc(s1)}${IC.chev}</button><span>·</span><button class="slot" id="slot2" data-act="menu" data-m="model" ${ex('model')} title="Who answers">${esc(md.short)}${md.costs ? '<span class="cost">costs</span>' : ''}${IC.chev}</button><span>·</span><button class="slot" id="slot3" data-act="menu" data-m="scope3" ${ex('scope3')} title="About what">${esc(s3)}${IC.chev}</button><span>:</span></div>`;
+}
+/* 8: a Skill as a sentence with blanks. Each blank takes whole paragraphs; Tab moves between them. */
+function sfHTML(kind) {
+  const sk = skillOf(S.skill); let bi = 0;
+  const parts = sk.sf.map(x => { if (typeof x === 'string') return `<span class="sfw">${esc(x)}</span>`; const i = bi++; return `<textarea class="cmp blank" data-w="${KIND_W[kind]}" id="blank${i}" rows="1" aria-label="${esc(x.b)}" placeholder="${esc(x.b)}">${esc(S.blanks[i] || '')}</textarea>`; }).join('');
+  return `<div class="sfbox" id="fld"><div class="sftop">${chipsHTML()}<button class="link" data-act="free">Write freely instead</button></div><div class="sf">${parts}</div></div>`;
+}
+function fieldHTML(kind, own = true) {
+  const w = KIND_W[kind]; const live = S.where === w; const sfx = live ? '' : '-' + kind;
+  const note = live && S.reopened && hasDraft() ? `<p class="yourdraft"><b>Your draft</b>, kept from before · <button class="link" data-act="clear-draft">Clear it</button></p>` : '';
+  if (live && sfOn()) return note + (sentenceOn() ? sentenceHTML() : '') + sfHTML(kind) + needsHTML();
+  const ph = !own ? 'Reply' : kind === 'pc' ? 'Chat about this page' : S.skill ? 'Add anything it should know, or press ↵' : addrPh();
+  const tip = !live ? '' : S.nlShow && S.enterKey === 'enter' && !S.text.includes('\n') ? '<p class="nltip" id="nltip">⇧Enter for a new line</p>' : S.slashShow ? '<p class="nltip" id="slashtip">/ for Skills</p>' : '';
+  return `${note}${live && sentenceOn() && typed() ? sentenceHTML() : ''}<div class="frow k-${kind}${own ? '' : ' idle'}" id="fld${sfx}"><span class="ficon">${kind === 'inplace' ? IC.search : IC.ask}</span><div class="fwrap">${own ? chipsHTML() : ''}<textarea class="cmp" data-w="${w}" id="cmpIn${sfx}" rows="1" aria-label="Chat, search or type an address" placeholder="${esc(ph)}" spellcheck="false" autocomplete="off">${own ? esc(S.text) : ''}</textarea></div></div>${tip}${own ? needsHTML() : ''}`;
+}
+const pcFrom = () => { const here = S.atts.some(a => a.thisPage), more = S.atts.filter(a => !a.thisPage).length; return here ? `this page${more ? ` and ${plural(more, 'more page')}` : ''}` : more ? plural(more, 'page') : 'this space'; };
+const pcScope = () => { const here = S.atts.some(a => a.thisPage), more = S.atts.filter(a => !a.thisPage).length;
+  return `Answered from ${here ? `this page${more ? ` and ${plural(more, 'more page')}` : ''}` : more ? plural(more, 'page') : 'what Lighthouse lenses kept'} · ${S.model === 'service' ? 'may go to the service you added' : 'nothing leaves this Mac'}`; };
+const scopeLine = () => S.where === 'pc' ? pcScope() : `What it can use: ${S.atts.length ? `${S.atts.length} added, ` : ''}${sc() === 'web' ? 'the web' : 'what Lighthouse lenses kept'} · ${S.model === 'service' ? 'may go to the service you added' : 'nothing leaves this Mac'}`;
+
+/* ---------------- Menus: Skills, pages, model, mode, Answer as, the sentence slots, the scope card ---------------- */
+let MENU = [];
+function attachList() {
+  const cur = curTab();
+  const tabItem = (t, here) => ({ id: 'tab:' + t.id, label: here ? `This tab · ${t.title}` : t.title, chip: here ? 'This tab' : t.title.length > 26 ? t.title.slice(0, 24) + '…' : t.title, sub: t.host || 'A page in Dunton', icon: 'tab' });
+  return [
+    { h: 'This tab', items: [tabItem({ ...cur, title: tabTitle(cur) }, true)] },
+    { h: 'Other tabs in this space', items: tabsNow().filter(t => t.id !== cur.id && !ownsDraft(t)).map(t => tabItem(t, false)) },
+    { h: 'Kept pages', items: KEPT.map(k => ({ ...k, chip: k.label.length > 26 ? k.label.slice(0, 24) + '…' : k.label, icon: 'page' })) },
+    { h: 'Files', items: [...FILES.map(f => ({ ...f, chip: f.label, icon: 'file' })), { id: 'fmac', label: 'Choose a file on this Mac…', chip: 'notes-from-the-archive.pdf', sub: 'It is copied into this Project’s folder', icon: 'file' }] },
+  ];
+}
+function menuGroups() {
+  const q = (S.mq || '').toLowerCase();
+  const hit = (...xs) => !q || xs.some(x => x.toLowerCase().includes(q));
+  const tick = on => on ? '<span class="tick">✓</span>' : '';
+  const skItem = s => ({ act: () => { S.oneOff = false; pickSkill(s.id); }, html: `${IC.skill}<span class="two"><span>${esc(s.name)}${s.draft ? '<span class="state">Draft</span>' : ''}</span><small>${esc(s.line)}</small></span>${tick(S.skill === s.id)}` });
+  if (S.menu === 'skills') {
+    const a = SKILLS.filter(s => s.g === 'proj' && hit(s.name, s.line)).map(skItem), b = SKILLS.filter(s => s.g === 'pf' && hit(s.name, s.line)).map(skItem);
+    return [{ h: 'Lighthouse lenses · Project Skills', items: a }, { h: 'In Personal, for every space', items: b, empty: !a.length && !b.length ? `No Skill matches “${esc(S.mq)}”.` : '' }];
+  }
+  if (S.menu === 'do') {
+    const p = S.runsOn && plParse(S.text.trim());
+    const items = [{ act: () => { S.skill = null; if (p) S.oneOff = true; closeMenu(); }, html: `${IC.ask}<span class="two"><span>Chat</span><small>${p ? 'Chat once, now, instead of every week' : 'Answers from what it can use'}</small></span>${tick(!S.skill && (!p || S.oneOff))}` }];
+    if (p) items.push({ act: () => { S.skill = null; S.oneOff = false; closeMenu(); }, html: `${IC.clock}<span class="two"><span>A Scheduled Run</span><small>Every ${plDayWord(p.day)} at ${plHHMM(p)}, first on ${esc(plNext(p))}</small></span>${tick(!S.skill && !S.oneOff)}` });
+    return [{ h: 'What to do', items }, { h: 'Lighthouse lenses · Project Skills', items: SKILLS.filter(s => s.g === 'proj').map(skItem) }, { h: 'In Personal, for every space', items: SKILLS.filter(s => s.g === 'pf').map(skItem) }];
+  }
+  if (S.menu === 'more') {
+    const as = ANSWER_AS.find(a => a[0] === S.as), mo = MODES.find(m => m.id === S.mode);
+    const go = (m, hi) => () => { S.menu = m; S.mq = ''; S.mhi = hi; S.menuAnchor = 'moreBtn'; S.focusTo = { id: 'moreBtn' }; };
+    return [{ h: 'More', items: [
+      { act: go('attach', 0), html: `${IC.clip}<span class="two"><span>Add a page</span><small>Or type @ in the box</small></span>` },
+      { act: go('as', ANSWER_AS.indexOf(as)), html: `${IC.sum}<span class="two"><span>Answer as · ${esc(as[1])}</span><small>Plain, a comparison, a checklist or an explanation</small></span>` },
+      { act: go('mode', MODES.indexOf(mo)), html: `${IC.shield}<span class="two"><span>Mode · ${esc(mo.name)}</span><small>${esc(mo.line)}</small></span>` },
+      { act: () => { S.speaking = !S.speaking; if (S.speaking) S.toast = 'Speak: what you say appears in the box as text you can edit. Dictation stays on this Mac. (This preview does not record.)'; closeMenu(); S.focusTo = { id: 'cmpIn' }; }, html: `${IC.mic}<span class="two"><span>${S.speaking ? 'Stop listening' : 'Speak'}</span><small>Say it instead of typing</small></span>` },
+      { act: go('scope', 0), html: `${IC.knowledge}<span class="two"><span>What it can use</span><small>${esc(scopeLine())}</small></span>` },
+    ] }];
+  }
+  if (S.menu === 'pcabout') {
+    const t = pcSrc(); const here = S.atts.some(a => a.thisPage);
+    return [{ h: 'Answered from', items: [
+      { act: () => { if (here) S.atts = S.atts.filter(a => !a.thisPage); else S.atts = [pageAtt(t), ...S.atts]; closeMenu(); }, html: `${IC.page}<span class="two"><span>This page</span><small>${esc(t.title)}</small></span>${tick(here)}` },
+      { act: () => { S.menu = 'attach'; S.mq = ''; S.mhi = 0; S.menuAnchor = 'pcAbout'; S.focusTo = { id: 'pcAbout' }; }, html: `${IC.plus}<span class="two"><span>Add a page</span><small>Or type @ in the box</small></span>` },
+    ] }];
+  }
+  if (S.menu === 'pcplace') {
+    const cur = curTab().kind === 'pchat' ? 'tab' : S.pc.place; const ph = innerWidth <= 720;
+    const lines = { side: ph ? 'At the bottom of the screen' : 'Beside the page, on the right', float: 'A small window over the page. Drag it by its top.', tab: 'The chat becomes a tab. It still answers from this page.' };
+    return [{ h: 'Show this chat', items: PLACES.filter(p => !(ph && p[0] === 'float')).map(([k, n]) => ({ act: () => pcPlace(k), html: `${IC[k === 'tab' ? 'tab' : k === 'float' ? 'expand' : 'page']}<span class="two"><span>${ph && k === 'side' ? 'At the bottom' : n}</span><small>${lines[k]}</small></span>${tick(cur === k)}` })) },
+      { h: '', items: [], empty: '<kbd>⌃E</kbd> opens and closes it' }];
+  }
+  if (S.menu === 'scope3') {
+    const t = curTab(); const opts = [...(t.host || t.about ? [['page', 'About this page', t.about || t.title]] : []), ['space', 'About Lighthouse lenses', 'What this Project kept: 14 pages, 6 notes, its Files'], ['web', 'On the web', 'Searches the web instead of asking']];
+    return [{ h: 'About what', items: opts.map(([k, n, l]) => ({ act: () => { S.scope = k; closeMenu(); }, html: `${IC[k === 'web' ? 'globe' : k === 'page' ? 'page' : 'knowledge']}<span class="two"><span>${esc(n)}</span><small>${esc(l)}</small></span>${tick(sc() === k)}` })) }];
+  }
+  if (S.menu === 'attach') {
+    const gs = attachList().map(g => ({ h: g.h, items: g.items.filter(it => hit(it.label, it.sub)).map(it => ({ act: () => toggleAtt(it), html: `${IC[it.icon]}<span class="two"><span>${esc(it.label)}</span><small>${esc(it.sub)}</small></span>${tick(S.atts.some(a => a.id === it.id))}` })) })).filter(g => g.items.length);
+    return gs.length ? gs : [{ h: '', items: [], empty: `Nothing here matches “${esc(S.mq)}”.` }];
+  }
+  if (S.menu === 'model') return [{ h: 'Who answers', items: MODELS.map(m => ({ act: () => { S.model = m.id; closeMenu(); }, html: `${IC[m.icon]}<span class="two"><span>${esc(m.name)}${m.costs ? ' <span class="cost">costs</span>' : ''}</span><small>${esc(m.line)}</small></span>${tick(S.model === m.id)}` })) }];
+  if (S.menu === 'as') return [{ h: 'Answer as', items: ANSWER_AS.map(([k, n, l]) => ({ act: () => { S.as = k; closeMenu(); }, html: `${IC.sum}<span class="two"><span>${n}</span><small>${l}</small></span>${tick(S.as === k)}` })) }];
+  if (S.menu === 'mode') return [{ h: 'Mode', items: MODES.map(m => {
+    const off = m.id === 'full' && !S.runsOn;
+    return { disabled: off, act: () => { if (off) return; S.mode = m.id; closeMenu(); }, html: `${IC.shield}<span class="two"><span>${m.name}</span><small>${off ? 'Only when Agent Runs is on. Turn it on in Settings › Runs.' : esc(m.line)}</small></span>${tick(S.mode === m.id)}` };
+  }) }];
+  return [];
+}
+function scopeCardHTML() {
+  const svc = S.model === 'service';
+  const from = [...S.atts.map(a => [IC[a.icon] || IC.clip, a.label, 'Added to this question']), [IC.knowledge, 'What Lighthouse lenses kept', '14 pages, 6 notes and 1 decision · Knowledge'], [IC.file, '6 Files', 'In this Project’s folder, on this Mac']];
+  const row = ([i, n, s]) => `<div class="sr">${i}<span class="two"><span>${esc(n)}</span><small>${esc(s)}</small></span></div>`;
+  return `<div class="cmenu scopec" id="cmenu" role="dialog" aria-label="What it can use"><p class="sch">What it can use</p><p class="sline">Everything it could see and touch. Nothing else.</p>
+    <div class="sg"><h4>Answers from</h4>${from.map(row).join('')}</div>
+    <div class="sg"><h4>Could reach</h4>${svc ? row([IC.globe, 'The service you added', 'Only for this question · about 1p']) : '<div class="sr"><span class="two"><span>Nothing outside this Mac</span></span></div>'}</div>
+    <div class="sg"><h4>Runs on</h4>${row([IC.mac, svc ? 'This Mac, and the service you added' : 'This Mac', MODELS.find(m => m.id === S.model).name])}</div>
+    <div class="sg"><h4>Mode</h4><div class="plseg" role="radiogroup" aria-label="Mode">${MODES.map(m => `<button role="radio" aria-checked="${S.mode === m.id}" class="${S.mode === m.id ? 'on' : ''}" data-act="setmode" data-m="${m.id}"${m.id === 'full' && !S.runsOn ? ' disabled' : ''}>${m.name}</button>`).join('')}</div>
+      <p class="mline">${!S.runsOn ? 'Full access only when Agent Runs is on (Settings › Runs). ' : ''}${esc(MODES.find(m => m.id === S.mode).line)}</p></div></div>`;
+}
+function menuHTML() {
+  MENU = []; if (!S.menu) return '';
+  if (S.menu === 'scope') return scopeCardHTML();
+  const top = { skills: `<span>Skills</span><span>· type to filter</span>`, attach: `<span>Add a page, a tab or a file</span><span>· type to filter</span>` }[S.menu];
+  let html = '', i = 0;
+  for (const g of menuGroups()) {
+    if (g.h && g.items.length) html += `<h3>${esc(g.h)}</h3>`;
+    for (const it of g.items) { MENU.push(it); html += `<button class="mi${i === S.mhi ? ' hi' : ''}${it.disabled ? ' dis' : ''}" role="option" aria-selected="${i === S.mhi}" ${it.disabled ? 'aria-disabled="true"' : ''} data-act="mpick" data-i="${i}" tabindex="-1">${it.html}</button>`; i++; }
+    if (g.empty) html += `<p class="mempty">${g.empty}</p>`;
+  }
+  return `<div class="cmenu" id="cmenu" role="listbox" aria-label="${S.menu}">${top ? `<div class="mtop">${top}</div>` : ''}${html}</div>`;
+}
+
+/* ---------------- The conversation ---------------- */
+function answerFor(m) {
+  const c = n => `<button class="cite" tabindex="-1">${n}</button>`;
+  let a;
+  if (m.page) {
+    const more = m.atts.filter(x => !x.thisPage);
+    a = { ps: [`${esc(m.page.first)} ${c(1)}`, more.length ? `The ${plural(more.length, 'page')} you added says the same, with dates ${c(2)}.` : 'That is all this page says about it. Add a page to compare.'], src: [`${m.page.title} · this page`, ...more.map(x => x.label)] };
+  } else if (m.skill === 'week' || /\bweek\b|kept/i.test(m.text)) a = { ps: [`This week Lighthouse lenses kept four pages, two notes and one decision ${c(1)}.`, 'The pages cover the Cordouan lens, the six lens orders and the Eddystone light.', `The decision: the talk ends at Cordouan ${c(2)}.`], src: ['What Lighthouse lenses kept this week · 7 things', 'Decision · The talk ends at Cordouan'] };
+  else if (m.skill === 'compare' || /compare|order/i.test(m.text)) a = { ps: [`A table of 6 rows: the focal length and size of each order ${c(1)}.`, 'Each row names the page it came from.', 'It is kept in Knowledge as “Lens orders 1–6”.'], src: ['6 lens-order pages · kept in Knowledge'] };
+  else if (m.skill === 'plain') a = { ps: [`Here it is in short sentences ${c(1)}.`, 'Each line keeps its source.'], src: [m.atts[0] ? m.atts[0].label : 'The text you gave'] };
+  else a = { ps: [`Cordouan still shines through the first-order lens it was given in 1854 ${c(1)}.`, `Most other towers swapped theirs for smaller lenses and electric lamps after 1950 ${c(2)}.`], src: ['Cordouan lighthouse — Lumen · kept page', 'Optics of lighthouse lenses (PDF) · kept file'] };
+  const as = m.as || 'plain';
+  const body = as === 'checklist' ? `<ul class="chk">${a.ps.map(p => `<li>${p}</li>`).join('')}</ul>` : a.ps.map(p => `<p>${p}</p>`).join('');
+  return { html: (as === 'plain' ? '' : `<p class="aas">As ${ANSWER_AS.find(x => x[0] === as)[1].toLowerCase()}</p>`) + body, src: a.src };
+}
+function convHTML(msgs = S.sent) {
+  return `<div class="conv">${msgs.map(m => {
+    if (m.kind === 'sched') return `<div class="schedc">${IC.clock}<div><b>Scheduled Run made</b><p>Every ${plDayWord(m.p.day)} at ${plHHMM(m.p)} · first on ${plNext(m.p)} · “${esc(m.p.task)}”</p><p class="s">In Lighthouse lenses, on this Mac. ${m.mode === 'full' ? 'Full access: it acts without asking.' : 'It asks before it acts.'}</p><button class="link" data-act="toast" data-m="Runs opens as a tab: dunton://runs.">Open in Runs</button></div></div>`;
+    const a = answerFor(m); const md = MODELS.find(x => x.id === m.model);
+    return `<div class="msg"><div class="q">${m.skill ? `<span class="mchip">Skill · ${esc(skillOf(m.skill).name)}</span>` : ''}${m.atts.map(x => `<span class="mchip">${esc(attWord(x))}</span>`).join('')}${m.text ? `<span class="qt">${esc(m.text)}</span>` : ''}</div>
+      <div class="ans">${a.html}<div class="srcs">${a.src.map((s, i) => `<div class="src"><span class="cite">${i + 1}</span>${esc(s)}</div>`).join('')}</div>
+      <p class="ameta">${esc(md.name)} · ${MODES.find(x => x.id === m.mode).name} · answered in ${m.model === 'careful' ? '9' : m.model === 'service' ? '4' : '2'} s${m.model === 'service' ? ' · about 1p' : ''}</p></div></div>`;
+  }).join('')}</div>`;
+}
+
+/* ---------------- Chrome: the four layouts (as in the prototype) ---------------- */
+const lights = () => '<div class="lights"><i></i><i></i><i></i></div>';
+const navBtns = () => `<button class="ib" aria-label="Back">${IC.back}</button><button class="ib" aria-label="Forward">${IC.fwd}</button>`;
+const reloadBtn = () => `<button class="ib" aria-label="Reload">${IC.reload}</button>`;
+const menuBtn = () => `<button class="ib" aria-label="Browser menu" style="font-weight:700;letter-spacing:1px">···</button>`;
+const favHTML = t => t.kind === 'project' ? `<span class="fav pj" style="background:var(--accent)"></span>` : `<span class="fav" style="background:${t.favBg}">${t.fav}</span>`;
+const dtag = x => x.dtag ? '<span class="dtag">Draft</span>' : '';
+const spacePill = () => `<span class="space"><button class="sp"><span class="dot"></span><b>Lighthouse lenses</b></button><span class="sep">·</span><button class="pf">Personal</button></span>`;
+const earned = () => `<div class="earned">${[['ask', 'Chats', 4], ['run', 'Runs', 2], ['skill', 'Skills', 3], ['file', 'Files', 6]].map(([i, n, c]) => `<button>${IC[i]}<span>${n}</span><em>${c}</em></button>`).join('')}</div>`;
+const vtabsHTML = () => `<button class="newrow" data-act="newtab" data-f="t">${IC.plus}<span>New Tab</span></button><div class="tlist" role="tablist">${tabsNow().map(x => `<button role="tab" aria-selected="${x.id === S.tab}" class="vtab${x.id === S.tab ? ' on' : ''}" data-act="tab" data-t="${x.id}">${favHTML(x)}<span>${esc(x.title)}</span>${dtag(x)}</button>`).join('')}</div>`;
+function addrHTML() {
+  const t = curTab();
+  if (inPlace() && S.where === 'addr') return `<div class="addr focus grow" id="addr"><div class="gbox" id="gbox">${fieldHTML('inplace')}${rowsBlock(false)}</div></div>`;
+  if (S.where === 'addr') return `<div class="addr focus" id="addr"><span class="site" style="background:none">${IC.search}</span><input id="addrIn" value="${esc(S.moved ? '' : S.text)}" placeholder="${esc(addrPh())}" autocomplete="off" spellcheck="false" aria-label="Address"><div class="sugg" id="sugg">${S.reopened && hasDraft() ? `<p class="yourdraft"><b>Your draft</b>, kept from before · <button class="link" data-act="clear-draft">Clear it</button></p>` : ''}${rowsBlock(true)}</div></div>`;
+  const draft = hasDraft() && !(S.where && S.where !== 'addr') && !ownsDraft(t);
+  const sk = S.skill && skillOf(S.skill);
+  const shown = draft ? `<span class="draftm">Your draft</span><span class="dtext">${esc((sk ? sk.name + ' · ' : '') + S.text.replace(/\n+/g, ' '))}</span>` : t.host ? `<span>${esc(t.host)}</span>` : ownsDraft(t) ? `<span>${esc(tabTitle(t))}</span>` : `<span class="ph">${esc(addrPh())}</span>`;
+  return `<div class="addr${S.where === 'card' ? ' focus' : ''}" id="addr">${t.host ? `<span class="site">${IC.lock}</span>` : `<span class="site" style="background:none">${IC.search}</span>`}<button class="ahost" data-act="addr-focus" id="addrBtn" aria-label="Address: ${esc(t.host || addrPh())}">${shown}</button>${S.v === 5 ? `<button class="pill askpill${S.panel ? ' on' : ''}" data-act="panel-toggle" id="askPill" aria-pressed="${S.panel}">${IC.ask}Chat</button>` : ''}</div>`;
+}
+function chromeHTML() {
+  const L = S.layout;
+  if (L === 'strip') return `<div class="strip">${lights()}${tabsNow().map(x => `<button class="tab${x.id === S.tab ? ' on' : ''}" data-act="tab" data-t="${x.id}">${favHTML(x)}<span>${esc(x.title)}</span>${dtag(x)}</button>`).join('')}<button class="ib" aria-label="New Tab" data-act="newtab" data-f="t" style="align-self:center">${IC.plus}</button></div>
+    <div class="bar">${navBtns()}${spacePill()}${addrHTML()}${reloadBtn()}${menuBtn()}</div>`;
+  if (L === 'vtabs') return `<div class="bar">${lights()}${navBtns()}${reloadBtn()}${spacePill()}${addrHTML()}${menuBtn()}</div>`;
+  if (L === 'onerow') return `<div class="bar one">${lights()}${navBtns()}<span class="plate"><span class="dot"></span><button><b>Lighthouse lenses</b></button><button><small>Personal</small></button></span>
+    <div class="otabs">${tabsNow().map(x => x.id === S.tab ? addrHTML() : `<button class="otab" data-act="tab" data-t="${x.id}" title="${esc(x.title)}">${favHTML(x)}<span>${esc(x.title)}</span>${dtag(x)}</button>`).join('')}</div><button class="ib" aria-label="New Tab" data-act="newtab" data-f="t">${IC.plus}</button>${menuBtn()}</div>`;
+  return '';
+}
+function columnHTML() {
+  if (S.layout === 'vtabs') return `<nav class="col vt" aria-label="Tabs">${earned()}${vtabsHTML()}</nav>`;
+  if (S.layout === 'sidebar') return `<nav class="col sb" aria-label="Sidebar"><div class="head">${lights()}${navBtns()}${reloadBtn()}${menuBtn()}</div>
+    ${addrHTML()}<span class="ident"><button><span class="dot"></span><b>Lighthouse lenses</b></button><button><small>Personal</small></button></span>${earned()}${vtabsHTML()}</nav>`;
+  return '';
+}
+
+/* ---------------- Pages ---------------- */
+function projectPage() {
+  const lines = LINES.filter(l => l.kind === 'Ask' || S.runsOn);
+  return `<div class="proj"><p class="eyebrow"><span class="dot"></span>Project · Personal</p><h1>Lighthouse lenses</h1>
+    <p class="lead">How Fresnel lenses changed coastal lighthouses, for a museum talk in March.</p>
+    <section class="lines" aria-label="Things you might do next">${lines.map(l => `<button class="lrow" data-act="line" data-t="${esc(l.t)}"><span>${esc(l.t)}</span><span class="k">${l.kind === 'Ask' ? IC.ask + 'Chat' : IC.run + l.kind}</span></button>`).join('')}
+      <div class="lfoot"><span>From what this Project kept this week.</span><button class="link">Not these</button></div></section>
+    <div class="pcols"><section class="box"><h2>${IC.knowledge} Knowledge <small>what this Project remembers</small></h2>
+      <div class="instr"><h3>Instructions · followed in every answer and Run</h3><ul><li>Always cite the source page.</li><li>UK spelling.</li><li>Written for a general audience.</li></ul></div>
+      ${KEPT.map(k => `<div class="krow"><span>${esc(k.label)}</span><span class="meta">${esc(k.sub.toLowerCase())}</span></div>`).join('')}</section>
+      <section>${[['ask', 'Chats', 'Chats are questions you asked, and what your Runs brought back.', 4], ['run', 'Runs', 'Runs are jobs Dunton does for you, now or on a schedule.', 2], ['skill', 'Skills', 'Skills are steps Dunton learned from you and can repeat.', 3], ['file', 'Files', 'Files are what this Project keeps on this Mac.', 6]].map(([i, n, l, c]) => `<button class="plprow"><span class="ico">${IC[i]}</span><span class="two"><b>${n}</b><small>${l}</small></span><em>${c}</em></button>`).join('')}</section></div>
+    <p class="meta" style="margin-top:16px">Private · a folder on this Mac</p></div>`;
+}
+const SITE = {
+  article: ['History of light · Lumen', 'Fresnel lens — how lighthouses work', ['A Fresnel lens bends light with rings of glass instead of one thick lens. Each ring keeps only the curved face that does the work, so the lens is far thinner and lighter.', 'The first one shone from the Cordouan tower in 1823. Within forty years most coastal lights in France used the same idea, sorted into “orders” by size.']],
+  forum: ['Lens Forum · Optics', 'How the Fresnel lens got its rings', ['<b>harbourglass:</b> Does anyone know why the outer rings are prisms and not plain lens sections?', '<b>c_thorne:</b> A plain lens edge cannot bend light far enough. The prisms bounce the stray light back into the beam.']],
+  shop: ['Deskglow · Lamps', 'Fresnel lens desk lamp', ['A small first-order shape in pressed glass, 28 cm tall. Warm light, two brightness steps.', '£64 · ships in 3 days.']],
+  plan: ['Harbourtown Council · Planning', 'Application 24/0815', ['Restoring the lantern room of the North Pier light, keeping the original fourth-order lens.', 'Comments close on Fri 20 Nov 2026.']],
+};
+function sitePage(t) {
+  if (t.kind === 'search') return `<div class="pg"><div class="nav"><b>Search</b><span>search.example</span></div><p class="kick">Results for “${esc(t.q)}”</p>${[['A short history of the Fresnel lens', 'lumenhistory.example', 'From Cordouan in 1823 to the six lens orders.'], ['Fresnel lens · Lens Forum', 'lensforum.example', 'Why the outer rings are prisms.'], ['Lighthouse lenses you can visit', 'coastwalks.example', 'Towers that still show their first lens.']].map(([a, h, p]) => `<div class="res"><a>${a}</a><small>${h}</small><p>${p}</p></div>`).join('')}</div>`;
+  if (t.kind === 'site') return `<div class="pg"><div class="nav"><b>${esc(t.host)}</b><span>Home</span><span>About</span></div><h1>${esc(t.host)}</h1><p>A made-up site, opened from the address bar.</p></div>`;
+  const [nav, h, ps] = SITE[t.kind];
+  return `<div class="pg"><div class="nav"><b>${nav}</b><span>Home</span><span>Topics</span><span>About</span></div><p class="kick">${esc(t.host)}</p><h1>${h}</h1>${ps.map(p => `<p>${p}</p>`).join('')}<div class="ad">Advertisement</div></div>`;
+}
+const back3HTML = () => `<section class="back3" aria-label="Back after 3 days"><h2>Back after 3 days</h2><p class="meta">You were last here on Sun 1 Nov.</p><ul>
+  <li>${IC.keep}<span>2 pages kept · Cordouan lighthouse — Lumen, Optics of lighthouse lenses (PDF)</span></li>
+  <li>${IC.run}<span>The Run “New Fresnel lens papers” found 1 PDF · Sat 31 Oct</span></li>
+  <li>${IC.ask}<span>This week’s summary is ready to read · Fri 30 Oct</span></li></ul></section>`;
+const otherDraft = () => S.extra.find(t => t.kind === 'draft' && t.id !== S.tab && !(S.chats[t.id] || []).length && (S.drafts[t.id] || {}).text);
+function ntPage(t) {
+  const msgs = S.chats[t.id] || []; const live = S.where === 'nt'; const dr = t.kind === 'draft';
+  const comp = `<div class="ntcomp">${fieldHTML(dr ? 'dr' : 'nt')}${live ? rowsBlock(false) : ''}</div>`;
+  if (dr) {
+    const od = !msgs.length && !hasDraft() && otherDraft();
+    const cont = od ? `<button class="contq" data-act="continue" data-t="${od.id}">${IC.pen}<span class="two"><span>Continue your chat</span><small>“${esc(tabTitle(od))}” · ${plural((S.drafts[od.id].atts || []).length, 'source')}</small></span></button>` : '';
+    return `<div class="drpg"><div class="drbox"><p class="nteb${msgs.length || typed() ? '' : ' gone'}"><span class="dot"></span>${msgs.length ? 'Your chat · Lighthouse lenses' : 'Your draft stays in this tab.'}</p>${cont}${msgs.length ? `<div class="ntconv">${convHTML(msgs)}</div>` : ''}${comp}</div></div>`;
+  }
+  return `<div class="ntpg${msgs.length ? '' : ' rest'}"><div class="ntbox">${msgs.length ? `<div class="ntconv">${convHTML(msgs)}</div>` : ''}${comp}${!msgs.length && S.away ? back3HTML() : ''}</div></div>`;
+}
+const pageHTML = () => { const t = curTab(); return t.kind === 'pchat' ? pcPage(t) : t.kind === 'project' ? projectPage() : ownsDraft(t) ? ntPage(t) : sitePage(t); };
+
+/* ---------------- The places each variant puts the composer (all float: nothing behind moves) ---------------- */
+const closeBtn = act => `<button class="btn small ghost closeb" data-act="${act}">Close <kbd>Esc</kbd></button>`;
+function answersSide() {
+  return `<aside class="side" aria-label="Chat · Lighthouse lenses"><header><b>Chat · Lighthouse lenses</b><span class="grow"></span>${closeBtn('close-side')}</header>
+    <div class="scroll" id="convScroll">${convHTML()}</div></aside>`;
+}
+function cardHTML() {
+  return `<div class="card" id="card" role="dialog" aria-label="Chat, search or type an address">${S.sent.length ? `<div class="conv-holder" id="convScroll" style="max-height:36vh;overflow:auto;padding:10px 10px 14px">${convHTML()}</div>` : ''}${fieldHTML('card')}${rowsBlock(false)}</div>`;
+}
+function drawerHTML() {
+  const live = S.where === 'drawer';
+  return `<section class="drawer" id="drawerBox" aria-label="Chat · Lighthouse lenses"><div class="inner dhead"><b>Chat · Lighthouse lenses</b><span class="meta">over the foot of the page</span><span class="grow"></span>${closeBtn('close-big')}</div>
+    ${S.sent.length ? `<div class="dconv" id="convScroll"><div class="inner">${convHTML()}</div></div>` : ''}
+    <div class="inner dfoot">${live ? rowsPart() : ''}${fieldHTML('drawer', ownBig())}${live ? elinePart(true) : ''}</div></section>`;
+}
+function ovlHTML() {
+  return `<div class="ovl" id="ovl"><div class="ovbox" role="dialog" aria-modal="true" aria-label="Chat · Lighthouse lenses">
+    <div class="ovmain"><div class="ovhead"><b>Chat · Lighthouse lenses</b><span class="meta">Project · Personal</span><span class="grow"></span>${closeBtn('close-big')}</div>
+      <div class="ovconv" id="convScroll">${S.sent.length ? convHTML() : ''}</div>
+      <div class="ovfoot">${rowsPart()}${fieldHTML('ovl')}${elinePart(true)}</div></div></div></div>`;
+}
+function panelHTML() {
+  const live = S.where === 'panel';
+  return `<aside class="askp" id="askpBox" aria-label="Chat · Lighthouse lenses"><header><b>Chat · Lighthouse lenses</b><span class="grow"></span>${closeBtn('close-big')}</header>
+    <div class="pconv" id="convScroll">${S.sent.length ? convHTML() : ''}</div>
+    <div class="pfoot">${live ? rowsPart() : ''}${fieldHTML('panel', ownBig())}${live ? elinePart(true) : ''}</div></aside>`;
+}
+/* Ask about this page: a chat whose context is one page. Side panel, floating, or its own tab. */
+const PLACES = [['side', 'Side panel'], ['float', 'Floating'], ['tab', 'Open in a new tab']];
+const shortT = s => s.length > 28 ? s.slice(0, 26) + '…' : s;
+const canPc = t => !!t && !ownsDraft(t) && t.kind !== 'pchat';
+const pcSrc = () => curTab().kind === 'pchat' ? findTab(curTab().src) : curTab();
+const pcShown = () => !!S.pc && S.pc.open && S.pc.tab === S.tab;
+const pageAtt = t => ({ id: 'this:' + t.id, label: `This page · ${t.title}`, chip: shortT(t.title), icon: 'page', thisPage: true });
+const pageFirst = t => { const ps = SITE[t.kind] ? SITE[t.kind][2] : [t.kind === 'project' ? 'How Fresnel lenses changed coastal lighthouses, for a museum talk in March.' : 'A made-up site, opened from the address bar.']; const x = ps[0].replace(/<[^>]+>/g, ''); return x.split(/(?<=\.)\s/)[0]; };
+function pcBody(src, kind) {
+  const msgs = S.chats['pc:' + src.id] || []; const live = S.where === 'pc'; const ph = innerWidth <= 720;
+  const place = kind === 'tab' ? 'Open in a new tab' : ph ? 'At the bottom' : PLACES.find(p => p[0] === S.pc.place)[1];
+  const head = `<header class="pchead"><span class="two"><b>Chat</b><small>About ${esc(shortT(src.title))}</small></span><button class="tb" id="pcPlaceBtn" data-act="menu" data-m="pcplace" aria-haspopup="menu" aria-expanded="${S.menu === 'pcplace'}" aria-label="Where this chat shows: ${place}">${esc(place)}${IC.chev}</button>${kind === 'tab' ? '' : closeBtn('pc-close')}</header>`;
+  const conv = `<div class="pconv" id="pcConv">${msgs.length ? convHTML(msgs) : ''}</div>`;
+  return head + conv + `<div class="pfoot">${fieldHTML('pc', live)}${live ? rowsBlock(false) : ''}</div>`;
+}
+function pcPanelHTML() {
+  const p = S.pc; const st = p.place === 'float' && p.x != null ? ` style="left:${p.x}px;top:${p.y}px"` : '';
+  return `<aside class="pchat ${p.place}" id="pcBox" aria-label="Chat about this page"${st}>${pcBody(curTab(), p.place)}</aside>`;
+}
+const pcPage = t => `<div class="drpg"><div class="drbox pcpage" id="pcBox">${pcBody(findTab(t.src), 'tab')}</div></div>`;
+function hoverHTML() {
+  const h = S.hover; if (!h) return ''; const t = findTab(h.id); if (!t) return '';
+  return `<div class="hovc" id="hovc" style="left:${Math.min(h.x, innerWidth - 290)}px;top:${h.y}px"><b>${esc(t.title)}</b><small>${esc(t.host || 'A page in this Project')}</small><button class="tb" data-act="pc-tab" data-t="${t.id}">${IC.ask}<span class="lab">Chat about this page</span><kbd>⌃E</kbd></button></div>`;
+}
+/* N2: the palette in the middle of the page. */
+function palHTML() {
+  return `<div class="palw" id="palw"><div class="pal" id="palBox" role="dialog" aria-modal="true" aria-label="Chat, search or open">${fieldHTML('pal')}${rowsBlock(false)}</div></div>`;
+}
+/* N4: select text on a page, and it can join your question. */
+function carryHTML() {
+  const c = S.carry; if (!c) return ''; const d = lastDraft();
+  return `<div class="carry" id="carry" role="dialog" aria-label="Add to your chat" style="left:${Math.max(8, Math.min(c.x, innerWidth - 348))}px;top:${Math.min(c.y, innerHeight - 190)}px"><p class="cq">“${esc(c.text.length > 160 ? c.text.slice(0, 158) + '…' : c.text)}”</p><p class="meta">From ${esc(c.host || 'this page')}</p>
+    <div class="acts"><button class="btn small primary" data-act="carry-add">${d ? `Add to your chat “${esc(tabTitle(d))}”` : 'Start a chat with this'}</button><button class="btn small ghost" data-act="carry-no">Not now</button></div></div>`;
+}
+const ASKED_KEY = 'dunton-askbox-start-asked', TIP_KEY = 'dunton-askbox-newline-tip', NOSKILL_KEY = 'dunton-askbox-chats-without-skill', SLASH_KEY = 'dunton-askbox-slash-tip';
+const stored = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* not stored: the tip may show again */ } };
+const asked = () => { try { return !!localStorage.getItem(ASKED_KEY); } catch (e) { return true; } };
+const tipCount = () => { try { return +(localStorage.getItem(TIP_KEY) || 0); } catch (e) { return 3; } };
+const MINI = {
+  n1: `<div class="mini" aria-hidden="true"><div class="mtabs"><i>Lighthouse…</i><i class="on">New Tab</i></div><div class="mpage c"><b class="mh"></b><span class="mbox"></span><span class="mline"></span><span class="mline s"></span></div></div>`,
+  n2: `<div class="mini" aria-hidden="true"><div class="mtabs"><i class="on">Lighthouse lenses</i><i>Fresnel…</i></div><div class="mpage dim"><span class="mline"></span><span class="mline"></span><span class="mline s"></span><span class="mpal"><span class="mbox"></span><span class="mline s"></span></span></div></div>`,
+  n4: `<div class="mini" aria-hidden="true"><div class="mtabs"><i>Lighthouse…</i><i class="on">New chat <em>Draft</em></i></div><div class="mpage col"><span class="mslots"><i></i><i></i><i></i></span><span class="mline"></span><span class="mline"></span><span class="mline s"></span></div></div>`,
+};
+const ASK_OPTS = ['n1', 'n2', 'n4'].map(k => [k, STARTS[k].name]);   // the same words as the Settings row
+function askHTML() {
+  const c = S.ask.choice;
+  return `<div class="askw" id="askw"><div class="askcard" role="dialog" aria-modal="true" aria-labelledby="askT"><h2 id="askT">When I open a new tab:</h2>
+    <div class="askopts" role="radiogroup" aria-label="When I open a new tab">${ASK_OPTS.map(([k, n]) => `<button role="radio" id="ask-${k}" aria-checked="${c === k}" class="askopt${c === k ? ' on' : ''}" data-act="ask-pick" data-k="${k}" tabindex="${c === k ? 0 : -1}">${MINI[k]}<span class="two"><b>${esc(n)}</b></span></button>`).join('')}</div>
+</div></div>`;
+}
+const lastDraft = () => [...S.extra].reverse().find(t => t.kind === 'draft' && !(S.chats[t.id] || []).length);
+
+/* ---------------- Render ---------------- */
+function topHTML() {
+  const V = VARIANTS[S.v]; const N = STARTS[S.start];
+  const keys = [['t', '⌘T', 'New Tab'], ['l', '⌘L', 'This tab’s address'], ['k', '⌘K', 'Commands']];
+  const seg = (cls, label, items, cur, act, idp) => `<div class="opts ${cls}" role="radiogroup" aria-label="${label}">${items.map(([k, n, b]) => `<button role="radio" id="${idp}${k}" aria-checked="${cur === k}" class="${cur === k ? 'on' : ''}" data-act="${act}" data-k="${k}">${b ? `<b>${b}</b><span>${esc(n)}</span>` : esc(n)}</button>`).join('')}</div>`;
+  return `<div class="cmp-row"><h1>Where you type · variants</h1>
+      ${seg('var', 'Variant', Object.entries(VARIANTS).map(([k, x]) => [k, x.name, k]), String(S.v), 'variant', 'opt-v')}
+      <span class="grow"></span><button class="btn small ghost" id="resetBtn" data-act="reset">Start over</button></div>
+    <div class="cmp-row"><span class="lbl">Settings · When I open a new tab:</span>${seg('start', 'When I open a new tab', Object.entries(STARTS).map(([k, x]) => [k, x.name, k.toUpperCase()]), S.start, 'start', 'st-')}
+      ${keys.map(([f, k, n]) => `<button class="sample" id="key-${f}" data-act="newtab" data-f="${f}"><kbd>${k}</kbd> ${n}</button>`).join('')}
+      <button class="btn small ghost" id="askAgain" data-act="ask-again">Show the first-time question again</button>
+      <span class="tog">Pretend I was away 3 days <button class="sw${S.away ? ' on' : ''}" id="awaySw" role="switch" aria-checked="${S.away}" aria-label="Pretend I was away 3 days" data-act="away"></button></span></div>
+    <div class="cmp-row"><span class="lbl">Chat about this page</span><button class="sample" id="key-e" data-act="pc-toggle"><kbd>⌃E</kbd> Chat about this page</button>
+      ${seg('pcr', 'Side panel', [['over', 'Side panel lies over the page'], ['room', 'Side panel makes room']], S.pcRoom ? 'room' : 'over', 'pcroom', 'pcr-')}
+      <span class="meta">“Makes room” narrows the page. It is the one place that breaks the no-layout-shift rule on purpose, so the layout-shift check skips it.</span></div>
+    <div class="cmp-row"><span class="lbl">Layout</span>${seg('lay', 'Layout', LAYOUTS, S.layout, 'layout', 'lay-')}
+      ${seg('th', 'Look', [['light', 'Light'], ['dark', 'Dark']], S.dark ? 'dark' : 'light', 'theme', 'th-')}
+      ${seg('ek', 'Which key sends', [['enter', 'Enter sends'], ['cmd', '⌘Enter sends']], S.enterKey, 'enterkey', 'ek-')}
+      <span class="tog">Agent Runs <button class="sw${S.runsOn ? ' on' : ''}" id="runsSw" role="switch" aria-checked="${S.runsOn}" aria-label="Agent Runs" data-act="runs"></button></span>
+      <span class="tog">Sentence line on top <button class="sw${S.v === 7 || S.v === 9 || S.sentence ? ' on' : ''}" id="sentSw" role="switch" aria-checked="${S.v === 7 || S.v === 9 || S.sentence}" aria-label="Sentence line on top" data-act="sentence"${S.v === 7 || S.v === 9 ? ' disabled title="Always on in this variant"' : ''}></button></span></div>
+    <p class="desc"><b>${S.v} · ${esc(V.name)}${V.by ? ` (from ${V.by})` : ''}.</b> ${esc(V.good)} ${esc(V.cost)}</p>
+    <p class="desc"><b>${S.start.toUpperCase()} · ${esc(N.name)}${N.by ? ` (from ${N.by})` : ''}.</b> ${esc(N.good)} ${esc(N.cost)}</p>
+    <p class="hint"><span>Try:</span>${SAMPLES.map(([n], i) => `<button class="sample" data-act="sample" data-i="${i}">${n}</button>`).join('')}<span class="kbdhint">or type in the address bar. Here, press <kbd>⌃</kbd> where it says <kbd>⌘</kbd> for T, L and K: the browser keeps ⌘T and ⌘L for itself.${S.v === 4 ? ' <kbd>⌘L</kbd> twice: the big box.' : S.v === 3 ? ' <kbd>⌘↵</kbd> moves it to the foot.' : ''}${S.start === 'n4' ? ' Select text on a site to add it to your chat.' : ''}</span></p>`;
+}
+function winHTML() {
+  const side = inPlace() && S.side && S.sent.length ? answersSide() : S.v === 5 && S.panel ? panelHTML() : '';
+  const room = S.pcRoom && pcShown() && S.pc.place === 'side' && innerWidth > 720;   // "makes room": the page narrows (the one exempt layout shift)
+  return `${chromeHTML()}<div class="row">${columnHTML()}<div class="content${room ? ' room' : ''}"><div class="pagecol"><div class="view" id="view">${pageHTML()}</div>${S.v === 3 && S.drawer ? drawerHTML() : ''}</div>${side}${pcShown() ? pcPanelHTML() : ''}</div></div>
+    ${S.v === 4 && S.ovl ? ovlHTML() : ''}${S.where === 'pal' && S.pal ? palHTML() : ''}${S.ask ? askHTML() : ''}${S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : ''}`;
+}
+const floatingHTML = () => (isCard() && S.where === 'card' ? cardHTML() : '') + menuHTML() + carryHTML() + hoverHTML();
+const redrawFloating = () => { $('#floating').innerHTML = floatingHTML(); place(); placeToast(); };
+let rendering = false, toastTimer = null;
+function focusOn(id, a, b) {
+  let el = document.getElementById(id); if (!el && id === 'cmpIn') el = document.getElementById('blank0'); if (!el) return;
+  el.focus({ preventScroll: true }); if (el.setSelectionRange) { const s = a == null ? el.value.length : a; el.setSelectionRange(s, b == null ? s : b); }
+}
+function render() {
+  rendering = true;
+  const ae = document.activeElement; const fid = ae && ae.id; let sel = null;
+  if (ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT') && ae.id) sel = [ae.selectionStart, ae.selectionEnd];
+  const keep = {}; ['view', 'convScroll', 'drawerBox', 'askpBox', 'card', 'palBox', 'gbox', 'pcConv'].forEach(id => { const el = document.getElementById(id); if (el) keep[id] = el.scrollTop; });
+  document.documentElement.dataset.theme = S.dark ? 'dark' : 'light';
+  $('#top').innerHTML = topHTML();
+  $('#win').innerHTML = winHTML();
+  $('#floating').innerHTML = floatingHTML();
+  for (const [id, v] of Object.entries(keep)) { const el = document.getElementById(id); if (el) el.scrollTop = v; }
+  autosize(); place(); autosize(); newlineTip();
+  if (S.scrollConv) { const c = S.where === 'pc' && $('#pcConv') ? $('#pcConv') : $('#convScroll') && S.where !== 'nt' ? $('#convScroll') : $('#view'); if (c) c.scrollTop = c.scrollHeight; S.scrollConv = false; }
+  if (S.focusTo) { const f = S.focusTo; S.focusTo = null; if (S.selAll) { S.selAll = false; focusOn(f.id, 0, 1e6); } else focusOn(f.id, f.caret); }
+  else if (fid) focusOn(fid, sel && sel[0], sel && sel[1]);
+  const h = $('#cmenu .mi.hi'); if (h) h.scrollIntoView({ block: 'nearest' });
+  place(); placeToast();   // last: after scrolling and focus have settled, so menus and toasts sit where things ended up
+  if (S.toast) { clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = null; render(); }, 3200); }
+  rendering = false;
+}
+const FIELD_MAX = { inplace: 240, card: 260, drawer: 200, ovl: 300, panel: 240, pal: 220, nt: 260, dr: 520, blank: 220 };
+function autosize() {
+  document.querySelectorAll('textarea.cmp').forEach(el => {
+    const fr = el.closest('.frow'); const kind = el.classList.contains('blank') ? 'blank' : ((fr && fr.className.match(/k-(\w+)/)) || [0, 'inplace'])[1];
+    el.style.height = 'auto'; const max = FIELD_MAX[kind] || 240;
+    el.style.height = Math.min(el.scrollHeight, max) + 'px'; el.style.overflowY = el.scrollHeight > max ? 'auto' : 'hidden';
+  });
+}
+/* Teach ⇧Enter once the text first wraps to a second line; three times only, then never.
+   Measured after place(), so the field has its final width. */
+function newlineTip() {
+  const el = $('#cmpIn');
+  if (!el || !S.text.trim() || S.nlShow || S.slashShow || S.enterKey !== 'enter' || S.text.includes('\n') || tipCount() >= 3) return;
+  const ph = el.placeholder; el.placeholder = '';   // a long placeholder must not count as a second line
+  const lines = (el.scrollHeight - 6) / parseFloat(getComputedStyle(el).lineHeight); el.placeholder = ph;
+  if (lines <= 1.5) return;
+  S.nlShow = true; try { localStorage.setItem(TIP_KEY, String(tipCount() + 1)); } catch (e) { /* not stored: it may show again */ }
+  const f = $('#fld'); if (f) { f.insertAdjacentHTML('afterend', '<p class="nltip" id="nltip">⇧Enter for a new line</p>'); place(); }
+}
+/* A toast never covers the open composer, its menu or its buttons: try spots around the window
+   and around the composer, keep the first one that touches none of them. It floats, so nothing moves. */
+const COMPOSER_PARTS = '.pchat,.pcpage .pfoot,#gbox,#card,.drawer,.ovbox,.askp,.pal,.ntcomp,.drbox .frow,.drbox .tools,#cmenu,#fld,.tools,.sugg,.askcard,.send,#cmpIn,#addrIn';
+function placeToast() {
+  const t = $('.toast'); if (!t) return;
+  const win = $('#win').getBoundingClientRect();
+  const W = $('#win');   // parts inside the window are clipped by it: only their visible piece counts
+  const parts = [...document.querySelectorAll(COMPOSER_PARTS)].map(e => { const r = e.getBoundingClientRect(); if (!W.contains(e)) return r; const top = Math.max(r.top, win.top), bottom = Math.min(r.bottom, win.bottom), left = Math.max(r.left, win.left), right = Math.min(r.right, win.right); return { top, bottom, left, right, width: Math.max(0, right - left), height: Math.max(0, bottom - top) }; }).filter(r => r.width && r.height);
+  t.style.transform = 'none'; t.style.bottom = 'auto'; t.style.left = '0px'; t.style.top = '0px';   // measure at full width, not squeezed by left:50%
+  const w = t.offsetWidth, h = t.offsetHeight, pad = 10;
+  const cx = win.left + (win.width - w) / 2, L = win.left + pad, Rt = win.right - w - pad, T = win.top + 46, B = win.bottom - h - pad;
+  const C = win.top + 3, A = win.top - h - 6;   // over the window's own top bar; then just above the window
+  const spots = [[cx, B], [Rt, B], [L, B], [cx, T], [Rt, T], [L, T], [Rt, C], [cx, C], [L, C], [cx, A], [Rt, A]];
+  parts.forEach(r => { spots.push([Math.min(Math.max(L, r.left + (r.width - w) / 2), Rt), r.bottom + 8], [Math.min(Math.max(L, r.left + (r.width - w) / 2), Rt), r.top - h - 8]); });
+  const over = ([x, y]) => parts.reduce((a, r) => a + Math.max(0, Math.min(x + w, r.right) - Math.max(x, r.left)) * Math.max(0, Math.min(y + h, r.bottom) - Math.max(y, r.top)), 0);
+  const inside = ([x, y]) => x >= 0 && x + w <= innerWidth && y >= 0 && y + h <= innerHeight;
+  const ok = spots.filter(inside); const best = ok.find(sp => !over(sp)) || ok.sort((a, b) => over(a) - over(b))[0] || [cx, B];
+  t.style.left = best[0] + 'px'; t.style.top = best[1] + 'px';
+}
+function place() {
+  const win = $('#win').getBoundingClientRect(); const phone = innerWidth <= 720;
+  const addr = $('#addr'); const a = addr && addr.getBoundingClientRect();
+  const g = $('#gbox');
+  if (g && inPlace() && a) {   // 1 and 7: grow down over what is below, and wider over the page edge when needed
+    const wide = typed() || !!S.menu; const room = win.right - a.left - 12;
+    let w = a.width + 2;
+    if (S.layout === 'sidebar') { if (wide || phone) w = Math.max(w, Math.min(640, room)); else w = Math.max(w, Math.min(300, room)); }
+    else w = Math.max(w, Math.min(560, room));
+    if (phone) { g.style.left = (win.left + 8 - a.left) + 'px'; w = win.width - 16; }   // a phone: the layer spans the window
+    g.style.width = w + 'px'; g.style.maxHeight = (Math.min(innerHeight, win.bottom) - a.top - 12) + 'px';
+  }
+  const pcb = $('#pcBox.side');
+  if (pcb && innerWidth > 720) {   // "lies over": keep off the page's text column when the margin is wide enough; else cover, quietly
+    const ct = $('.content').getBoundingClientRect();
+    const col = [...document.querySelectorAll('#view .pg > p, #view .pg > h1, #view .pg > .kick, #view .pg > .ad, #view .pg > .res, #view .proj > *, #view .ntbox, #view .drbox')].reduce((m, e) => Math.max(m, e.getBoundingClientRect().right), ct.left);
+    const room = ct.right - col - 16;
+    pcb.style.width = (S.pcRoom ? 380 : room >= 320 ? Math.min(420, room) : 360) + 'px';
+  }
+  const c = $('#card');
+  if (c && a) {               // 2 and 8: a wide card anchored to the address (beside the sidebar in Sidebar only)
+    const col = S.layout === 'sidebar' && !phone && $('.col.sb'); const cr = col && col.getBoundingClientRect();
+    const left = phone ? win.left + 8 : cr ? cr.right + 10 : a.left - 7; const top = a.top - 7;
+    c.style.left = left + 'px'; c.style.top = top + 'px';
+    c.style.width = (phone ? win.width - 16 : Math.min(760, win.right - left - 12)) + 'px';
+    c.style.maxHeight = (Math.min(innerHeight, win.bottom) - top - 10) + 'px';
+  }
+  const m = $('#cmenu');
+  if (m) {                    // menus: below the anchor if there is room, else above
+    const an = (S.menuAnchor && document.getElementById(S.menuAnchor)) || $('#fld') || $('#addr');
+    let r = an.getBoundingClientRect();
+    if (r.bottom > innerHeight || r.top < 0) { an.scrollIntoView({ block: 'nearest' }); r = an.getBoundingClientRect(); }   // the anchor scrolled out of its sheet: bring it back first
+    const W = Math.min(S.menu === 'scope' ? 340 : 380, innerWidth - 16);
+    const vh = innerHeight; const below = vh - r.bottom - 10, above = r.top - 10;
+    m.style.width = W + 'px'; m.style.left = Math.min(Math.max(8, r.left), innerWidth - W - 8) + 'px';
+    if (below >= 300 || below >= above) { m.style.top = (r.bottom + 4) + 'px'; m.style.bottom = 'auto'; m.style.maxHeight = Math.max(160, below - 4) + 'px'; }
+    else { m.style.bottom = (vh - r.top + 4) + 'px'; m.style.top = 'auto'; m.style.maxHeight = Math.max(160, above - 4) + 'px'; }
+  }
+}
+
+/* ---------------- Behaviour ---------------- */
+function clearDraft() { S.cmdFirst = false; S.nlShow = false; S.slashShow = false; S.text = ''; S.skill = null; S.atts = []; S.blanks = []; S.free = false; S.scope = null; S.oneOff = false; S.tools = false; S.moved = false; S.tok = null; S.reopened = false; S.hi = 0; }
+function closeMenu() { if (!S.menu) return; S.focusTo = { id: !S.menuAnchor || S.menuAnchor === 'fld' ? 'cmpIn' : S.menuAnchor }; S.menu = null; S.tok = null; }
+function moveBig(caret) {
+  const w = BIGW[S.v]; if (!w || w === 'card') return;
+  S.where = w; S.moved = true;
+  if (S.v === 3) S.drawer = true; if (S.v === 4) S.ovl = true; if (S.v === 5) S.panel = true;
+  S.focusTo = { id: 'cmpIn', caret }; S.hi = defaultHi();
+}
+function focusAddr() {
+  if (S.where === 'pc') leavePc();
+  S.menu = null; S.cmdFirst = false; S.reopened = hasDraft() && !ownsDraft(curTab());
+  if (ownsDraft(curTab()) && !inPlace()) { S.where = 'nt'; S.focusTo = { id: 'cmpIn' }; }
+  else if (isCard()) { S.where = 'card'; S.focusTo = { id: 'cmpIn' }; }
+  else if (inPlace()) { S.where = 'addr'; S.focusTo = { id: 'cmpIn' }; }
+  else if (S.moved && hasDraft()) moveBig(null);
+  else { S.where = 'addr'; S.moved = false; S.focusTo = { id: 'addrIn' }; }
+  S.hi = defaultHi();
+}
+function openWith(text) {
+  S.text = text; S.skill = null; S.atts = []; S.blanks = []; S.free = false; S.tok = null; S.menu = null; S.moved = false; S.tools = false; S.reopened = false; S.pal = null;
+  if (isCard()) { S.where = 'card'; S.focusTo = { id: 'cmpIn' }; }
+  else if (inPlace()) { S.where = 'addr'; S.focusTo = { id: 'cmpIn' }; }
+  else if (S.v === 4 ? text.includes('\n') : isQuestionish()) moveBig(null);
+  else { S.where = 'addr'; S.focusTo = { id: 'addrIn' }; }
+  S.hi = defaultHi();
+}
+function fillDraft(t) {
+  S.text = t; S.tok = null; S.reopened = false;
+  if (S.where === 'addr' && (S.v === 3 || S.v === 5) && isQuestionish()) return moveBig(null);
+  S.hi = defaultHi(); S.focusTo = { id: S.where === 'addr' && !inPlace() ? 'addrIn' : 'cmpIn' };
+}
+function stripTok() { if (!S.tok) return null; const c = S.tok.start; S.text = S.text.slice(0, S.tok.start) + S.text.slice(S.tok.end); S.tok = null; return c; }
+function pickSkill(id) { const c = stripTok(); S.skill = S.skill === id ? null : id; S.blanks = []; S.free = false;
+  if (S.skill && (S.v === 8 || S.v === 9) && S.text.trim()) { S.blanks[0] = S.text.trim(); S.text = ''; }   /* your words become the first blank; nothing is lost */
+  S.menu = null; S.tools = true; S.hi = defaultHi(); S.focusTo = { id: 'cmpIn', caret: c }; }
+function toggleAtt(it) { const c = stripTok(); const i = S.atts.findIndex(a => a.id === it.id); if (i >= 0) S.atts.splice(i, 1); else S.atts.push({ id: it.id, label: it.label, chip: it.chip, icon: it.icon }); S.menu = null; S.tools = true; S.hi = defaultHi(); S.focusTo = { id: 'cmpIn', caret: c }; }
+/* Open the page chat on this tab, with this page as its context. */
+function openPageChat() {
+  const t = curTab();
+  if (t.kind === 'pchat') { S.where = 'pc'; S.focusTo = { id: 'cmpIn' }; return; }
+  if (!canPc(t)) { S.toast = 'Open a page first, then chat about it.'; return; }
+  if (!S.pc || S.pc.tab !== t.id) S.pc = { open: true, place: S.pc ? S.pc.place : 'side', tab: t.id, x: null, y: null };
+  S.pc.open = true; S.menu = null; S.pal = null; S.ovl = false; S.drawer = false; S.hover = null;
+  if (S.pc.place === 'side') { S.side = false; S.panel = false; }
+  if (!S.atts.some(a => a.thisPage)) S.atts = [pageAtt(t), ...S.atts];
+  S.where = 'pc'; S.moved = false; S.hi = -1; S.focusTo = { id: 'cmpIn' };
+}
+/* Leaving the page chat with nothing typed: its page chip does not follow you into the address bar. */
+function leavePc() { if (!S.text.trim() && !S.skill) S.atts = S.atts.filter(a => !a.thisPage); }
+function pcPlace(k) {
+  S.menu = null;
+  if (curTab().kind === 'pchat') {   // from the chat's own tab back to its page
+    if (k === 'tab') return;
+    const me = S.tab, src = curTab().src; goTab(src); removeTab(me);
+    S.pc = { open: true, place: k, tab: src, x: null, y: null }; openPageChat(); return;
+  }
+  if (k === 'tab') { const src = curTab(); S.pc.open = false; addTab({ kind: 'pchat', src: src.id, title: 'Chat · ' + shortT(src.title), fav: src.fav || '?', favBg: src.favBg || 'var(--accent)' }); S.atts = [pageAtt(src)]; S.where = 'pc'; S.focusTo = { id: 'cmpIn' }; return; }
+  S.pc.place = k; if (k === 'side') { S.side = false; S.panel = false; }
+  S.where = 'pc'; S.focusTo = { id: 'pcPlaceBtn' };
+}
+function deliver(item) {
+  S.speaking = false;
+  if (S.where === 'pc') {   // the page chat: context chips stay for the next question
+    const src = pcSrc(); const keep = [...S.atts];
+    (S.chats['pc:' + src.id] = S.chats['pc:' + src.id] || []).push({ ...item, page: { title: src.title, first: pageFirst(src) } });
+    clearDraft(); S.atts = keep; S.menu = null; S.scrollConv = true; S.hi = -1; S.focusTo = { id: 'cmpIn' }; return;
+  }
+  if (S.where === 'nt') { (S.chats[S.tab] = S.chats[S.tab] || []).push(item); clearDraft(); S.menu = null; S.scrollConv = true; S.focusTo = { id: 'cmpIn' }; return; }
+  if (S.where === 'pal') {
+    const open = S.pal.opensIn; S.pal = null; S.menu = null; clearDraft();
+    if (item.kind === 'sched') { S.where = null; S.focusTo = { id: 'addrBtn' }; return; }
+    if (open === 'new') addTab({ kind: 'newtab' }); else S.nav[S.tab] = { kind: 'newtab', host: '' };
+    S.chats[S.tab] = [item]; S.where = 'nt'; S.focusTo = { id: 'cmpIn' }; return;
+  }
+  if (item.kind === 'ask' && sentenceOn() && sc() === 'page' && canPc(curTab())) {   // the sentence's "about this page" slot sends to the page chat
+    const atts = item.atts.filter(a => !a.thisPage); clearDraft(); S.where = null; openPageChat(); S.atts = [pageAtt(curTab()), ...atts]; return deliver({ ...item, atts: [...S.atts] });
+  }
+  if (pcShown() && S.pc.place === 'side' && (S.v === 3 || S.v === 5 || inPlace())) S.pc.open = false;   // one thing on the right at a time
+  if (S.v === 3) { S.drawer = true; S.where = 'drawer'; }
+  if (S.v === 4) { S.ovl = true; S.where = 'ovl'; }
+  if (S.v === 5) { S.panel = true; S.where = 'panel'; }
+  if (isCard()) S.where = 'card';
+  S.sent.push(item); clearDraft(); S.menu = null; S.scrollConv = true;
+  if (inPlace()) { S.side = true; S.where = null; S.focusTo = { id: 'addrBtn' }; } else S.focusTo = { id: 'cmpIn' };
+}
+function send() {
+  let t = S.text.trim();
+  if (sfOn()) {
+    const bl = skillOf(S.skill).sf.filter(x => typeof x !== 'string'); const miss = bl.findIndex((x, i) => !(S.blanks[i] || '').trim());
+    if (miss >= 0) { S.toast = `Fill “${bl[miss].b}”, or choose “Write freely instead”.`; S.focusTo = { id: 'blank' + miss }; return; }
+    t = assemble();
+  }
+  if (!t && !S.skill) { S.toast = 'Write something, or pick a Skill with /.'; return; }
+  if (!S.skill) store(NOSKILL_KEY, String(+(stored(NOSKILL_KEY) || 0) + 1));
+  deliver({ kind: 'ask', text: t, skill: S.skill, atts: [...S.atts], model: S.model, mode: S.mode, as: S.as });
+}
+function nav(p) { const nw = target() === 'new'; clearDraft(); if (nw) addTab({ kind: 'site' }); S.nav[S.tab] = p; S.where = null; S.menu = null; S.ovl = false; S.pal = null; S.focusTo = { id: 'addrBtn' }; }
+function doRow(id) {
+  const t = S.text.trim();
+  if (id === 'cmd0') { clearDraft(); S.where = null; S.pal = null; openPageChat(); return; }
+  if (id.startsWith('cmd')) { S.toast = `${CMDS[+id.slice(3)][0]}: done.`; S.pal = null; S.where = null; clearDraft(); S.focusTo = { id: 'addrBtn' }; return; }
+  if (id === 'go') return nav({ host: t.replace(/^https?:\/\//, '').replace(/\/.*$/, ''), title: t.replace(/^https?:\/\//, ''), kind: 'site' });
+  if (id === 'web') return nav({ host: 'search.example', title: `${t} — Search`, kind: 'search', q: t });
+  if (id === 'sched') { const p = plParse(t); S.toast = `Scheduled Run made. First on ${plNext(p)}.`; return deliver({ kind: 'sched', p, text: t, mode: S.mode }); }
+  if (id === 'schedoff') { S.toast = 'Agent Runs is off. Turn it on in Settings › Runs to make Scheduled Runs.'; return; }
+  if (id === 'big') return moveBig(null);
+  send();
+}
+/* ⌘T (and ⌘L, ⌘K where the start mode takes them). Returns false when the key is not taken. */
+function newTab(from) {
+  const n = S.start; if (S.where === 'pc') { leavePc(); S.where = null; } S.menu = null; S.ovl = false; S.carry = null; S.hover = null;
+  if (from === 't' && !asked() && !S.ask) { S.ask = { choice: n }; S.focusTo = { id: 'ask-' + n }; return true; }
+  if (from === 'l') { focusAddr(); if (!hasDraft()) { S.text = curTab().host || ''; S.selAll = !!S.text; } S.hi = defaultHi(); return true; }
+  if (from === 'k') { focusAddr(); S.cmdFirst = true; S.hi = defaultHi(); return true; }
+  if (from === 't' && (n === 'n1' || n === 'n4')) { addTab(n === 'n1' ? { kind: 'newtab' } : { kind: 'draft' }); S.where = 'nt'; S.focusTo = { id: 'cmpIn' }; S.hi = defaultHi(); return true; }
+  if (n === 'n2' && from === 't') { S.pal = { from, opensIn: 'new' }; S.where = 'pal'; S.reopened = hasDraft(); S.focusTo = { id: 'cmpIn' }; S.hi = defaultHi(); return true; }
+  return false;
+}
+function escape() {
+  if (S.menu) return closeMenu();
+  if (S.ask) { S.ask = null; return; }
+  if (S.hover) S.hover = null;
+  if (S.where === 'pc') { if (curTab().kind !== 'pchat') { S.pc.open = false; leavePc(); } S.where = null; S.focusTo = { id: 'addrBtn' }; return; }
+  S.cmdFirst = false; S.nlShow = false; S.slashShow = false;
+  if (S.carry) { S.carry = null; return; }
+  if (S.where === 'pal') { S.pal = null; S.where = null; S.focusTo = { id: 'addrBtn' }; return; }
+  if (S.where === 'nt') { S.where = null; S.tok = null; S.focusTo = { id: 'addrBtn' }; return; }
+  if (S.ovl) { S.ovl = false; S.where = null; S.focusTo = { id: 'addrBtn' }; return; }
+  if (S.where === 'drawer') { S.drawer = false; S.where = null; S.focusTo = { id: 'addrBtn' }; return; }
+  if (S.where === 'panel') { S.panel = false; S.where = null; S.focusTo = { id: 'addrBtn' }; return; }
+  if (S.where) { S.where = null; S.tok = null; S.focusTo = { id: 'addrBtn' }; return; }
+  if (pcShown()) { S.pc.open = false; return; }
+  if (S.side) { S.side = false; return; }
+  if (S.panel) { S.panel = false; return; }
+  if (S.drawer) { S.drawer = false; }
+}
+const quoteAtt = c => ({ id: 'q' + (++S.qSeq), label: `“${c.text}” · ${c.host || 'a page'}`, chip: `“${c.text.slice(0, 22)}…”`, icon: 'quote' });
+const ACT = {
+  variant: el => { const d = { text: S.text, skill: S.skill, atts: S.atts }; S = { ...fresh({ ...settings(), v: +el.dataset.k }), ...d }; S.focusTo = { id: 'opt-v' + el.dataset.k }; writeHash(); },
+  start: el => { S.start = el.dataset.k; if (S.where === 'pal') S.where = null; S.pal = null; S.carry = null; S.focusTo = { id: 'st-' + el.dataset.k }; writeHash(); },
+  layout: el => { S.layout = el.dataset.k; S.menu = null; S.focusTo = { id: 'lay-' + S.layout }; writeHash(); },
+  theme: el => { S.dark = el.dataset.k === 'dark'; S.focusTo = { id: 'th-' + el.dataset.k }; writeHash(); },
+  enterkey: el => { S.enterKey = el.dataset.k; S.focusTo = { id: 'ek-' + el.dataset.k }; writeHash(); },
+  runs: () => { S.runsOn = !S.runsOn; if (!S.runsOn && S.mode === 'full') S.mode = 'ask'; S.hi = defaultHi(); S.focusTo = { id: 'runsSw' }; writeHash(); },
+  sentence: () => { if (S.v === 7) return; S.sentence = !S.sentence; S.focusTo = { id: 'sentSw' }; writeHash(); },
+  reset: () => { S = fresh(settings()); },
+  sample: el => openWith(SAMPLES[+el.dataset.i][1]),
+  line: el => openWith(el.dataset.t),
+  newtab: el => { newTab(el.dataset.f || 't'); },
+  'addr-focus': () => focusAddr(),
+  tab: el => goTab(el.dataset.t),
+  row: el => doRow(rowsList()[+el.dataset.i]),
+  menu: el => { const m = el.dataset.m; if (S.menu === m) return closeMenu(); S.menu = m; S.mq = ''; S.tok = null; S.menuAnchor = el.id; S.mhi = m === 'model' ? MODELS.findIndex(x => x.id === S.model) : m === 'mode' ? MODES.findIndex(x => x.id === S.mode) : m === 'as' ? ANSWER_AS.findIndex(x => x[0] === S.as) : 0; S.focusTo = { id: el.id }; },
+  mpick: el => { const it = MENU[+el.dataset.i]; if (it && !it.disabled) it.act(); },
+  setmode: el => { S.mode = el.dataset.m; S.focusTo = { id: 'scopeBtn' }; },
+  'rm-skill': () => { S.skill = null; S.blanks = []; S.free = false; S.hi = defaultHi(); S.focusTo = { id: 'cmpIn' }; },
+  'rm-att': el => { S.atts.splice(+el.dataset.i, 1); S.hi = defaultHi(); S.focusTo = { id: 'cmpIn' }; },
+  'clear-draft': () => { clearDraft(); S.hi = defaultHi(); S.focusTo = { id: 'cmpIn' }; },
+  free: () => { if (S.skill && skillOf(S.skill).sf && !S.free) { S.text = assemble(); S.free = true; } S.focusTo = { id: 'cmpIn' }; },
+  speak: () => { S.speaking = !S.speaking; if (S.speaking) S.toast = 'Speak: what you say appears in the box as text you can edit. Dictation stays on this Mac. (This preview does not record.)'; S.focusTo = { id: 'spkBtn' }; },
+  send: () => { const r = rowsList(); if (S.hi >= 0 && r[S.hi]) doRow(r[S.hi]); else doRow(primary()); },
+  'close-big': () => { S.menu = null; if (S.v === 3) S.drawer = false; if (S.v === 4) S.ovl = false; if (S.v === 5) S.panel = false; S.where = null; S.focusTo = { id: 'addrBtn' }; },
+  'close-side': () => { S.side = false; },
+  'close-pal': () => { S.pal = null; S.where = null; S.focusTo = { id: 'addrBtn' }; },
+  continue: el => { const empty = S.tab; goTab(el.dataset.t); removeTab(empty); },
+  'carry-add': () => {
+    const c = S.carry; S.carry = null; const d = lastDraft();
+    if (d) { const dd = S.drafts[d.id] = S.drafts[d.id] || { text: '', atts: [] }; dd.atts = [...(dd.atts || []), quoteAtt(c)]; S.toast = `Added to “${tabTitle(d)}” · ${plural(dd.atts.length, 'source')}. Press ⌘T to continue it.`; }
+    else { addTab({ kind: 'draft' }); S.atts.push(quoteAtt(c)); S.where = 'nt'; S.focusTo = { id: 'cmpIn' }; }
+  },
+  'carry-no': () => { S.carry = null; },
+  'ask-pick': el => { S.ask.choice = el.dataset.k; ACT['ask-go'](); },   // one click chooses and opens
+  'ask-go': () => { S.start = S.ask.choice; S.ask = null; try { localStorage.setItem(ASKED_KEY, '1'); } catch (e) { /* private mode: ask again next time */ } writeHash(); newTab('t'); },
+  'ask-close': () => { S.ask = null; S.focusTo = { id: 'addrBtn' }; },
+  'ask-again': () => { try { localStorage.removeItem(ASKED_KEY); } catch (e) { /* nothing stored */ } S.ask = { choice: S.start }; S.focusTo = { id: 'ask-' + S.ask.choice }; },
+  'pc-toggle': () => { if (pcShown() && S.where === 'pc') escape(); else openPageChat(); },
+  'pc-close': () => { S.menu = null; if (S.where === 'pc') escape(); else S.pc.open = false; },
+  'pc-tab': el => { S.hover = null; goTab(el.dataset.t); openPageChat(); },
+  away: () => { S.away = !S.away; S.focusTo = { id: 'awaySw' }; writeHash(); },
+  pcroom: el => { S.pcRoom = el.dataset.k === 'room'; S.focusTo = { id: 'pcr-' + el.dataset.k }; writeHash(); },
+  'panel-toggle': () => { if (!S.panel && pcShown() && S.pc.place === 'side') S.pc.open = false; S.panel = !S.panel; if (S.panel) { S.where = 'panel'; S.moved = true; S.focusTo = { id: 'cmpIn' }; } else if (S.where === 'panel') S.where = null; },
+  'side-skill': el => { S.tok = null; S.oneOff = false; pickSkill(el.dataset.id); },
+  'side-att': el => { S.tok = null; const it = attachList().flatMap(g => g.items).find(x => x.id === el.dataset.id); if (it) toggleAtt(it); },
+  toast: el => { S.toast = el.dataset.m; },
+};
+document.addEventListener('click', e => {
+  if (S.hover && !e.target.closest('#hovc')) S.hover = null;
+  const el = e.target.closest('[data-act]');
+  if (el) {
+    const a = el.dataset.act;
+    if (!['mpick', 'menu', 'setmode'].includes(a) && S.menu) { S.menu = null; S.tok = null; }
+    if (ACT[a]) { ACT[a](el, e); render(); }
+    return;
+  }
+  if (e.target.id === 'ovl') { S.ovl = false; S.where = null; S.menu = null; render(); return; }
+  if (e.target.id === 'askw') { S.ask = null; render(); return; }
+  if (e.target.id === 'palw') { S.pal = null; S.where = null; S.menu = null; render(); return; }
+  let ch = false;
+  if (S.carry && !e.target.closest('#carry') && Date.now() - S.carryAt > 400) { S.carry = null; ch = true; }
+  const inside = e.target.closest('#addr,#card,#cmenu,.drawer,.ovbox,.askp,.side,.cmp,.pal,.ntcomp,#carry,.pchat,.pcpage');
+  if (S.menu && !e.target.closest('#cmenu')) { S.menu = null; S.tok = null; ch = true; }
+  if (!inside && (S.where === 'addr' || S.where === 'card')) { S.where = null; ch = true; }
+  if (ch) render();
+});
+/* N4: select text on a site, and it can join your question. Only the floating layer redraws, so the selection stays. */
+document.addEventListener('mouseup', e => {
+  if (S.start !== 'n4' || !e.target.closest || !e.target.closest('.pg')) return;
+  const s = getSelection(); const text = String(s || '').replace(/\s+/g, ' ').trim();
+  if (text.length < 4) return;
+  const r = s.getRangeAt(0).getBoundingClientRect();
+  S.carry = { text: text.slice(0, 400), host: curTab().host, x: r.left, y: r.bottom + 8 }; S.carryAt = Date.now();
+  $('#floating').innerHTML = floatingHTML(); place(); placeToast();
+});
+document.addEventListener('focusin', e => {
+  if (rendering) return; const el = e.target; if (!el.classList || !el.classList.contains('cmp')) return;
+  const w = el.dataset.w; if (S.where === w) return;
+  if (S.where === 'pc') leavePc();
+  if (w === 'pc') { openPageChat(); render(); return; }
+  S.where = w; if (['drawer', 'ovl', 'panel'].includes(w)) S.moved = true; S.hi = defaultHi();
+  S.focusTo = { id: el.classList.contains('blank') ? el.id : 'cmpIn' }; render();
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.classList && el.classList.contains('blank')) { S.blanks[+el.id.slice(5)] = el.value; S.reopened = false; render(); return; }
+  if (el.id !== 'cmpIn' && el.id !== 'addrIn') return;
+  S.text = el.value; S.reopened = false; const caret = el.selectionStart;
+  if (!S.slashShow && !S.nlShow && S.text.trim() && !S.skill && !S.text.includes('/') && +(stored(NOSKILL_KEY) || 0) >= 3 && !stored(SLASH_KEY)) { S.slashShow = true; store(SLASH_KEY, '1'); }
+  const m = S.text.slice(0, caret).match(/(?:^|\s)([/@])([^\s/@]*)$/);
+  if (m) {
+    const menu = m[1] === '/' ? 'skills' : 'attach';
+    if (S.menu !== menu || S.mq !== m[2]) S.mhi = 0;
+    S.menu = menu; S.mq = m[2]; S.tok = { start: caret - m[2].length - 1, end: caret }; S.menuAnchor = 'fld'; S.tools = true;
+    if (el.id === 'addrIn') moveBig(caret); else S.focusTo = { id: 'cmpIn', caret };
+  } else if (S.tok) { S.tok = null; if (S.menu === 'skills' || S.menu === 'attach') S.menu = null; }
+  if (el.id === 'addrIn' && S.where === 'addr' && (S.v === 3 || S.v === 5) && isQuestionish()) moveBig(caret);
+  S.hi = defaultHi();
+  render();
+});
+document.addEventListener('keydown', e => {
+  const id = e.target.id || ''; const blank = id.startsWith('blank'); const inField = id === 'cmpIn' || id === 'addrIn' || blank;
+  const mod = e.metaKey || e.ctrlKey; const k = (e.key || '').toLowerCase();
+  if (S.ask) {   // the first-time question: arrows choose, Enter opens, Esc closes
+    const ids = ASK_OPTS.map(o => o[0]); const i = ids.indexOf(S.ask.choice);
+    if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.key)) { e.preventDefault(); S.ask.choice = ids[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1) + ids.length) % ids.length]; S.focusTo = { id: 'ask-' + S.ask.choice }; render(); return; }
+    if (e.key === 'Enter' && e.target.closest && e.target.closest('.askopts')) { e.preventDefault(); ACT['ask-go'](); render(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); S.ask = null; render(); return; }
+    return;
+  }
+  if (e.ctrlKey && !e.metaKey && k === 'e') { e.preventDefault(); ACT['pc-toggle'](); render(); return; }   // ⌃E: Ask about this page (Chrome leaves ⌃E to the page)
+  if (mod && (k === 't' || k === 'k')) { if (newTab(k)) { e.preventDefault(); render(); } return; }
+  if (mod && k === 'l') {
+    e.preventDefault();
+    if (S.v === 4 && S.where === 'addr') moveBig(e.target.selectionStart != null ? e.target.selectionStart : null);   // 4: ⌘L again opens the big box
+    else newTab('l');
+    render(); return;
+  }
+  if (S.menu) {
+    const n = MENU.length;
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && n) { e.preventDefault(); S.mhi = (S.mhi + (e.key === 'ArrowDown' ? 1 : -1) + n) % n; if (inField) S.focusTo = { id, caret: e.target.selectionStart }; render(); return; }
+    if (e.key === 'Enter' && n && !e.shiftKey) { e.preventDefault(); const it = MENU[S.mhi]; if (it && !it.disabled) it.act(); render(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); closeMenu(); render(); return; }
+    if (e.key === 'Tab') { S.menu = null; S.tok = null; render(); return; }
+  }
+  if (!inField) { if (e.key === 'Escape' && (S.where || S.side || S.panel || S.drawer || S.ovl || S.carry || S.hover || pcShown())) { e.preventDefault(); escape(); render(); } return; }
+  const r = blank ? [] : rowsList(); const rid = S.hi >= 0 ? r[S.hi] : null;
+  if (e.key === 'Enter') {
+    if (id === 'addrIn') {   // the one-line address: Enter goes; ⇧↵ or ⌘↵ moves the text into the big box
+      e.preventDefault();
+      if (e.shiftKey || mod) { const c = e.target.selectionStart; if (e.shiftKey) S.text = S.text.slice(0, c) + '\n' + S.text.slice(e.target.selectionEnd); moveBig(c + (e.shiftKey ? 1 : 0)); }
+      else doRow(rid || primary());
+      render(); return;
+    }
+    if (e.shiftKey) { S.tools = true; return; }          // a new line, in both settings
+    const sends = S.enterKey === 'cmd' ? mod : true;      // Enter sends, or ⌘Enter sends (the page's setting)
+    if (!sends && !(rid && (rid === 'go' || rid.startsWith('st') || rid.startsWith('cmd')))) { S.tools = true; return; }   // Enter makes a paragraph
+    e.preventDefault(); doRow(rid || primary()); render(); return;
+  }
+  if (!blank && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && r.length && !S.text.includes('\n')) {
+    e.preventDefault(); const lo = (toolsShown() || !S.text.trim()) ? -1 : 0; let h = S.hi + (e.key === 'ArrowDown' ? 1 : -1);
+    if (h > r.length - 1) h = lo; if (h < lo) h = r.length - 1; S.hi = h; S.focusTo = { id, caret: e.target.selectionStart }; render(); return;
+  }
+  if (e.key === 'Escape') { e.preventDefault(); escape(); render(); return; }
+  if (!blank && e.key === 'Backspace' && e.target.selectionStart === 0 && e.target.selectionEnd === 0 && (S.atts.length || S.skill)) { e.preventDefault(); if (S.atts.length) S.atts.pop(); else S.skill = null; S.focusTo = { id, caret: 0 }; render(); }
+});
+/* The tab hover card: "Ask about this page" one click away. */
+let hoverTimer = null;
+document.addEventListener('mouseover', e => {
+  if (!e.target.closest) return;
+  if (e.target.closest('#hovc')) { clearTimeout(hoverTimer); return; }
+  const tb = e.target.closest('[data-act="tab"]'); clearTimeout(hoverTimer);
+  if (!tb) { if (S.hover) hoverTimer = setTimeout(() => { S.hover = null; redrawFloating(); }, 300); return; }
+  const t = findTab(tb.dataset.t); if (!canPc(t) || innerWidth <= 720 || S.menu) return;
+  hoverTimer = setTimeout(() => { const r = tb.getBoundingClientRect(); const down = S.layout === 'strip' || S.layout === 'onerow'; S.hover = { id: t.id, x: down ? r.left : r.right + 6, y: down ? r.bottom + 6 : r.top }; redrawFloating(); }, 400);
+});
+/* Floating: drag the chat by its top. Nothing behind it moves. */
+let drag = null;
+document.addEventListener('pointerdown', e => {
+  const h = e.target.closest && e.target.closest('.pchat.float .pchead'); if (!h || e.target.closest('button')) return;
+  const box = $('#pcBox'); const ct = $('.content').getBoundingClientRect(); const b = box.getBoundingClientRect();
+  drag = { dx: e.clientX - b.left, dy: e.clientY - b.top, ct, w: b.width, h: b.height }; e.preventDefault();
+});
+document.addEventListener('pointermove', e => {
+  if (!drag) return; const { ct, w, h } = drag;
+  const x = Math.min(Math.max(0, e.clientX - drag.dx - ct.left), ct.width - w), y = Math.min(Math.max(0, e.clientY - drag.dy - ct.top), Math.max(0, ct.height - h));
+  const box = $('#pcBox'); box.style.left = x + 'px'; box.style.top = y + 'px'; S.pc.x = Math.round(x); S.pc.y = Math.round(y);
+});
+document.addEventListener('pointerup', () => { if (drag) { drag = null; placeToast(); } });
+addEventListener('resize', () => { place(); placeToast(); });
+addEventListener('scroll', e => { if (!(e.target.closest && e.target.closest('#cmenu'))) place(); placeToast(); }, true);   // a focused field can scroll its column; the toast follows
+render();
+</script>
+</body>
+</html>

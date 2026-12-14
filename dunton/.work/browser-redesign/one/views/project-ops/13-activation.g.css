@@ -1,0 +1,6 @@
+/* Identity wraps; no destination or backing Profile is elided. */
+[data-view='13-activation'][data-variant='g'] .pg-destination-profile { display:block; font-size:13px; font-weight:400; }
+[data-view='13-activation'][data-variant='g'] .pg-activation-list { display:flex; flex-direction:column; align-items:flex-start; gap:8px; margin:16px 0; }
+[data-view='13-activation'][data-variant='g'] .pg-activation-list button { width:100%; }
+[data-view='13-activation'][data-variant='g'] .pg-band .pg-destination-profile { display:inline; margin-left:6px; }
+[data-view='13-activation'][data-variant='g'] .pg-band button { min-height:36px; white-space:normal; }

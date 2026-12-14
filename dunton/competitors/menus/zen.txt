@@ -1,0 +1,178 @@
+Apple > About This Mac
+Apple > App Store
+Apple > Force Quit Zen
+Apple > Force Quit…
+Apple > Lock Screen
+Apple > Log Out Furculita Alexandru
+Apple > Log Out Furculita Alexandru…
+Apple > Restart
+Apple > Restart…
+Apple > Shut Down
+Apple > Shut Down…
+Apple > Sleep
+Apple > System Information
+Apple > System Settings…
+Bookmarks > Bookmark All Tabs…
+Bookmarks > Bookmark Current Tab…
+Bookmarks > Bookmarks Toolbar
+Bookmarks > Bookmarks Toolbar > (Empty)
+Bookmarks > Manage Bookmarks
+Bookmarks > Mozilla Firefox
+Bookmarks > Mozilla Firefox > About Us
+Bookmarks > Mozilla Firefox > Customize Firefox
+Bookmarks > Mozilla Firefox > Get Help
+Bookmarks > Mozilla Firefox > Get Involved
+Bookmarks > Mozilla Firefox > Open All in Tabs
+Bookmarks > Other Bookmarks
+Bookmarks > Other Bookmarks > (Empty)
+Bookmarks > Search Bookmarks
+Bookmarks > Sync Bookmarks to Mobile
+Edit > AutoFill
+Edit > AutoFill > Contact…
+Edit > AutoFill > Credit Card…
+Edit > AutoFill > Passwords…
+Edit > Copy
+Edit > Cut
+Edit > Delete
+Edit > Emoji & Symbols
+Edit > Find Again
+Edit > Find in Page…
+Edit > Paste
+Edit > Redo
+Edit > Select All
+Edit > Start Dictation…
+Edit > Undo
+File > Close Tab
+File > Close Window
+File > Import From Another Browser…
+File > New Blank Window
+File > New Container Tab
+File > New Container Tab > Add new container
+File > New Container Tab > Banking
+File > New Container Tab > Manage containers
+File > New Container Tab > Personal
+File > New Container Tab > Shopping
+File > New Container Tab > Work
+File > New Private Window
+File > New Tab
+File > New Window
+File > Open File…
+File > Print…
+File > Save Page As…
+File > Share
+File > Share > AirDrop
+File > Share > Freeform
+File > Share > Journal
+File > Share > Mail
+File > Share > Messages
+File > Share > Notes
+File > Share > Reminders
+File > Work Offline
+Help > Get Help
+Help > More Troubleshooting Information
+Help > Report Broken Site
+Help > Report Deceptive Site…
+Help > Share Ideas and Feedback…
+Help > Switching to a New Device
+Help > Troubleshoot Mode…
+History > Clear Recent History…
+History > Example Domain
+History > Hidden Tabs
+History > Recently Closed Tabs
+History > Restore Previous Session
+History > Search History
+History > Show All History
+History > Tabs From Other Devices
+History > calendar.google.com/
+History > github.com/
+History > notion.com/
+Spaces > Change Icon…
+Spaces > Change Name…
+Spaces > Create Space
+Spaces > Edit Theme…
+Spaces > Next Space
+Spaces > Previous Space
+Tools > Browser Tools
+Tools > Browser Tools > Browser Console
+Tools > Browser Tools > Extensions for Developers
+Tools > Browser Tools > Eyedropper
+Tools > Browser Tools > Page Source
+Tools > Browser Tools > Remote Debugging
+Tools > Browser Tools > Responsive Design Mode
+Tools > Browser Tools > Task Manager
+Tools > Browser Tools > Web Developer Tools
+Tools > Downloads
+Tools > Edit PDF…
+Tools > Extensions and Themes
+Tools > Firefox View
+Tools > Page Info
+Tools > Sign In
+View > Appearance
+View > Appearance > Automatic
+View > Appearance > Dark
+View > Appearance > Light
+View > Appearance > Websites will use:
+View > Collapse Pinned Tabs
+View > Enter Full Screen
+View > Page Style
+View > Page Style > Basic Page Style
+View > Page Style > No Style
+View > Repair Text Encoding
+View > Sidebar
+View > Sidebar > Bookmarks
+View > Sidebar > History
+View > Sidebar > Passwords
+View > Sidebar > Synced Tabs
+View > Toolbars
+View > Toolbars > Customize Toolbar…
+View > Zoom
+View > Zoom > Actual Size
+View > Zoom > Zoom In
+View > Zoom > Zoom Out
+View > Zoom > Zoom Text Only
+Window > Center
+Window > Fill
+Window > Full Screen Tile
+Window > Full Screen Tile > Left of Screen
+Window > Full Screen Tile > Right of Screen
+Window > Minimize
+Window > Move & Resize
+Window > Move & Resize > Arrange
+Window > Move & Resize > Bottom
+Window > Move & Resize > Bottom & Quarters
+Window > Move & Resize > Bottom & Top
+Window > Move & Resize > Bottom Left
+Window > Move & Resize > Bottom Right
+Window > Move & Resize > Halves
+Window > Move & Resize > Left
+Window > Move & Resize > Left & Quarters
+Window > Move & Resize > Left & Right
+Window > Move & Resize > Quarters
+Window > Move & Resize > Return to Previous Size
+Window > Move & Resize > Right
+Window > Move & Resize > Right & Left
+Window > Move & Resize > Right & Quarters
+Window > Move & Resize > Top
+Window > Move & Resize > Top & Bottom
+Window > Move & Resize > Top & Quarters
+Window > Move & Resize > Top Left
+Window > Move & Resize > Top Right
+Window > Remove Window from Set
+Window > Zen Browser
+Window > Zoom
+Zen > About Zen
+Zen > Hide Others
+Zen > Hide Zen
+Zen > Quit Zen
+Zen > Services
+Zen > Services > Activity Monitor
+Zen > Services > Allocations & Leaks
+Zen > Services > File Activity
+Zen > Services > Services Settings…
+Zen > Services > System Trace
+Zen > Services > Time Profile Active Application
+Zen > Services > Time Profile App Under Mouse
+Zen > Services > Time Profile Entire System
+Zen > Services > Toggle Instruments Recording
+Zen > Settings…
+Zen > Show All

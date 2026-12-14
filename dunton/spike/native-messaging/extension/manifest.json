@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Dunton NM Spike",
+  "version": "0.0.1",
+  "description": "Phase-1 spike: Arc native messaging + browser-launched CLI probe.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmTFQ37q/ccAo8l4bMQeqV/qRKjFq30xhYZdchhQTCZTHzkgZh2iPiZc46/sN8D5s0IiqqemNSZsiFOrBVvG9wXiLItuMQfbHbVuAbnx4WFjvLEifBCHtrxL/gjwHKtqHwVD0VqYpoGcdpFrHN6GNfsXBz48G+v+6Xvsr4Gs6Uo7jSPTUvUDSL9B7uGW5qa/hPWkgq/S/z9rqCPzJrij/+EUhZIrIPZZfMh4iwOxXf4b/GvxXoD0jdNFslM6VU5bcmfuT2sYwtXnE+I8xG+9rokZKHXOchoZEVp0DJ0pZ58yprudt2ddKBeO6BNz6irH2BDfsU5BeA2RKeFZ30I1FFwIDAQAB",
+  "permissions": ["nativeMessaging", "storage"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Dunton spike — click to re-run" }
+}
