@@ -7,6 +7,7 @@ import type {
 import {
   DEFAULT_ROOM_RATIO,
   canAdoptRoomPane,
+  canTakeChatPane,
   chatRoomRightPane,
   chatRoomView,
   chatSideView,
@@ -161,6 +162,14 @@ describe('split helpers', () => {
     expect(canAdoptRoomPane(['a1'], false, ['a1', 'a2'])).toBe(true)
     expect(canAdoptRoomPane(['a1', 'dev-server'], false, ['a1'])).toBe(false)
     expect(canAdoptRoomPane([], true, [])).toBe(false)
+  })
+
+  it('keeps the chat in its pane only when that pane holds nothing but the room’s own', () => {
+    const own = new Set(['chatA', 'a1', 'roomB'])
+    const isOwn = (id: string) => own.has(id)
+    expect(canTakeChatPane(['chatA'], isOwn)).toBe(true)
+    expect(canTakeChatPane(['chatA', 'a1', 'roomB'], isOwn)).toBe(true)
+    expect(canTakeChatPane(['dev-server', 'chatA'], isOwn)).toBe(false)
   })
 
   it('keeps the chat between 25% and 70%', () => {
