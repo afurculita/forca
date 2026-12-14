@@ -90,13 +90,33 @@ type GroupsAndTabs = {
   unifiedTabsByWorktree: Readonly<Record<string, readonly Tab[]>>
 }
 
+/**
+ * The chat in the left pane of a workspace's room panes, room or not. The shared right pane shows
+ * only this chat's own tabs, so other rooms' tabs never mix in after a plain chat comes on screen.
+ */
+export type ChatSideView = ChatRoomView & { room: boolean }
+
 /** The room on screen in a workspace, or null when its left pane shows no room chat. */
 export function chatRoomView(
   state: GroupsAndTabs,
   data: ChatRoomData,
   worktreeId: string
 ): ChatRoomView | null {
-  return workspaceRoomView(
+  const side = chatSideView(state, data, worktreeId)
+  if (!side?.room) {
+    return null
+  }
+  const { chat, chatTabId, left, right } = side
+  return { worktreeId, chat, chatTabId, left, right }
+}
+
+/** The chat in the room panes' left pane, or null when that pane shows no chat. */
+export function chatSideView(
+  state: GroupsAndTabs,
+  data: ChatRoomData,
+  worktreeId: string
+): ChatSideView | null {
+  return workspaceSideView(
     state.groupsByWorktree[worktreeId] ?? [],
     state.unifiedTabsByWorktree[worktreeId] ?? [],
     data,
@@ -104,14 +124,19 @@ export function chatRoomView(
   )
 }
 
-function workspaceRoomView(
+/** A chat to the person: a native chat, or a terminal shown as one. A plain terminal is not. */
+function isShownAsChat(tab: Tab, data: ChatRoomData, chat: ChatKey): boolean {
+  return tab.contentType === 'agent-session' || tab.viewMode === 'chat' || isChatRoomOn(data, chat)
+}
+
+function workspaceSideView(
   groups: readonly TabGroup[],
   tabs: readonly Tab[],
   data: ChatRoomData,
   worktreeId: string
-): ChatRoomView | null {
+): ChatSideView | null {
   const panes = data.panes[worktreeId]
-  if (!panes) {
+  if (!panes || panes.left === panes.right) {
     return null
   }
   const left = groups.find((group) => group.id === panes.left)
@@ -120,10 +145,46 @@ function workspaceRoomView(
   }
   const chatTab = tabs.find((tab) => tab.id === left.activeTabId)
   const chat = chatTab ? chatKeyForTab(chatTab) : null
-  if (!chatTab || !chat || !isChatRoomOn(data, chat)) {
+  if (!chatTab || !chat || !isShownAsChat(chatTab, data, chat)) {
     return null
   }
-  return { worktreeId, chat, chatTabId: chatTab.id, left: panes.left, right: panes.right }
+  return {
+    worktreeId,
+    chat,
+    chatTabId: chatTab.id,
+    left: panes.left,
+    right: panes.right,
+    room: isChatRoomOn(data, chat)
+  }
+}
+
+/**
+ * The chat's own tab to show on the right when the one shown is not its own: after its tab
+ * closed, the neighbour of that tab in the strip (the next one, else the one before); else its
+ * last-used tab, else its last one. Null when it has none there.
+ */
+export function pickOwnSideTab(input: {
+  /** The right strip before the change, and the tab it showed. */
+  previousOrder: readonly string[]
+  previousActive: string | null
+  /** The chat's own tabs in the right strip now, in strip order. */
+  own: readonly string[]
+  lastTabId: string | null
+}): string | null {
+  const { previousOrder, previousActive, own, lastTabId } = input
+  if (previousActive && own.includes(previousActive)) {
+    return previousActive
+  }
+  const index = previousActive ? previousOrder.indexOf(previousActive) : -1
+  if (index >= 0) {
+    const after = previousOrder.slice(index + 1).find((id) => own.includes(id))
+    const before = previousOrder.slice(0, index).findLast((id) => own.includes(id))
+    const near = after ?? before
+    if (near) {
+      return near
+    }
+  }
+  return lastTabId && own.includes(lastTabId) ? lastTabId : (own.at(-1) ?? null)
 }
 
 /** Routing: a non-chat tab bound for a room's left pane goes to its right pane instead. */
@@ -135,7 +196,8 @@ export function chatRoomRightPane(
   if (input.isChat || !worktreeId || data.panes[worktreeId]?.left !== input.landing) {
     return undefined
   }
-  return workspaceRoomView(input.groups, input.tabs, data, worktreeId)?.right
+  const side = workspaceSideView(input.groups, input.tabs, data, worktreeId)
+  return side?.room ? side.right : undefined
 }
 
 /** The room's open tabs in the order the right strip shows them. */

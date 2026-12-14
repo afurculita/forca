@@ -9,11 +9,13 @@ import {
   canAdoptRoomPane,
   chatRoomRightPane,
   chatRoomView,
+  chatSideView,
   clampRoomRatio,
   foldRoomSplit,
   matchesTabSearch,
   newChatRoomEntry,
   parseChatRoomData,
+  pickOwnSideTab,
   rightNeighbourLeaf,
   roomSplitPath,
   roomTabSection,
@@ -75,6 +77,38 @@ describe('chatRoomView', () => {
     expect(chatRoomView(noRight, data, W)).toBeNull()
     const off = { ...data, rooms: { 'tab:chatA': { ...newChatRoomEntry(), on: false } } }
     expect(chatRoomView(state, off, W)).toBeNull()
+  })
+})
+
+describe('chatSideView', () => {
+  it('finds a plain chat in the left pane too, but not a plain terminal', () => {
+    const shownAsChat = { ...tab('chatB', 'L'), viewMode: 'chat' as const }
+    const plain = {
+      groupsByWorktree: { [W]: [group('L', 'chatB', ['chatA', 'chatB']), groups[1]!] },
+      unifiedTabsByWorktree: { [W]: [tabs[0]!, shownAsChat, tabs[2]!] }
+    }
+    expect(chatSideView(plain, data, W)).toMatchObject({ chat: 'tab:chatB', room: false })
+    expect(chatSideView({ ...plain, unifiedTabsByWorktree: { [W]: tabs } }, data, W)).toBeNull()
+    expect(chatSideView(state, data, W)).toMatchObject({ chat: 'tab:chatA', room: true })
+  })
+})
+
+describe('pickOwnSideTab', () => {
+  const order = ['a1', 'b1', 'a2', 'a3']
+  it('shows the next own tab after the one that closed, else the one before', () => {
+    const pick = (closed: string, own: string[]) =>
+      pickOwnSideTab({ previousOrder: order, previousActive: closed, own, lastTabId: null })
+    expect(pick('a2', ['a1', 'a3'])).toBe('a3')
+    expect(pick('a3', ['a1', 'a2'])).toBe('a2')
+    expect(pick('a2', ['a1'])).toBe('a1')
+  })
+
+  it('keeps an own tab that is still there, else the last-used, else the last', () => {
+    const base = { previousOrder: order, own: ['a1', 'a3'] }
+    expect(pickOwnSideTab({ ...base, previousActive: 'a3', lastTabId: null })).toBe('a3')
+    expect(pickOwnSideTab({ ...base, previousActive: null, lastTabId: 'a1' })).toBe('a1')
+    expect(pickOwnSideTab({ ...base, previousActive: null, lastTabId: 'gone' })).toBe('a3')
+    expect(pickOwnSideTab({ ...base, own: [], previousActive: 'a2', lastTabId: null })).toBeNull()
   })
 })
 

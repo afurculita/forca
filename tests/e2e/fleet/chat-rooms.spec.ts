@@ -253,3 +253,107 @@ test('two chat rooms in one workspace swap both sides and keep their tabs and wi
     server.close()
   }
 })
+
+/** The strip entry of a test page, found by its title. */
+function pageTabId(page: Page, worktreeId: string, title: string): Promise<string> {
+  return page.evaluate(
+    ({ worktreeId, title }) => {
+      const state = window.__store?.getState()
+      const browser = state?.browserTabsByWorktree[worktreeId]?.find((tab) => tab.title === title)
+      return (
+        state?.unifiedTabsByWorktree[worktreeId]?.find((tab) => tab.entityId === browser?.id)?.id ??
+        ''
+      )
+    },
+    { worktreeId, title }
+  )
+}
+
+test('the right side shows only the chat on the left: after a close, and for a plain chat', async ({
+  electronApp,
+  orcaPage
+}) => {
+  test.setTimeout(180_000)
+  await waitForSessionReady(orcaPage)
+  const hits = new Map<string, number>()
+  const { server, base } = await servePages(hits)
+  try {
+    const { worktreeId } = await waitForActivePaneHookDescriptor(orcaPage)
+    await enableNativeChatSetting(orcaPage)
+    const chatA = await makeChat(orcaPage, worktreeId, 'a')
+    await createTerminalTabFromMenu(orcaPage)
+    const chatB = await makeChat(orcaPage, worktreeId, 'b')
+    await createTerminalTabFromMenu(orcaPage)
+    const chatC = await makeChat(orcaPage, worktreeId, 'c')
+    await openPage(electronApp, worktreeId, chatA, `${base}/a1`)
+    await openPage(electronApp, worktreeId, chatA, `${base}/a2`)
+    await openPage(electronApp, worktreeId, chatB, `${base}/b1`)
+    await expect.poll(() => hits.get('/b1') ?? 0).toBe(1)
+
+    const show = (chat: Chat) =>
+      orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), chat.tabId)
+    const activate = async (title: string): Promise<void> => {
+      const id = await pageTabId(orcaPage, worktreeId, title)
+      await orcaPage.evaluate((tabId) => window.__store?.getState().activateTab(tabId), id)
+    }
+    await show(chatA)
+    await orcaPage.locator('[data-chat-room-open]:visible').click()
+    await expect(orcaPage.locator(`[data-chat-room-title-bar="${chatA.key}"]`)).toBeVisible()
+    await show(chatB)
+    await orcaPage.locator('[data-chat-room-open]:visible').click()
+    await expect(orcaPage.locator(`[data-chat-room-title-bar="${chatB.key}"]`)).toBeVisible()
+    const right = await orcaPage.evaluate(
+      ({ id, chatTabId }) =>
+        window.__store
+          ?.getState()
+          .groupsByWorktree[id]?.find((group) => !group.tabOrder.includes(chatTabId))?.id ?? '',
+      { id: worktreeId, chatTabId: chatA.tabId }
+    )
+    const strip = orcaPage.locator(`[data-tab-group-strip-id="${right}"]`)
+
+    // B's page is the pane's most recent tab before A's: view B, back to A, view A2, close A2.
+    await activate('Page B1')
+    await show(chatA)
+    await expect(strip).toContainText('Page A1')
+    await activate('Page A2')
+    await expect.poll(() => activeRightTitle(orcaPage, worktreeId, right)).toBe('Page A2')
+    const a2 = await pageTabId(orcaPage, worktreeId, 'Page A2')
+    await orcaPage.evaluate((id) => window.__store?.getState().closeUnifiedTab(id), a2)
+    // A's own page shows, not B's.
+    await expect.poll(() => activeRightTitle(orcaPage, worktreeId, right)).toBe('Page A1')
+    await expect(strip).toContainText('Page A1')
+    await expect(strip).not.toContainText('Page B1')
+
+    // Turned back into a chat, A still sees only its own page on the right.
+    await orcaPage
+      .locator(`[data-chat-room-title-bar="${chatA.key}"]`)
+      .getByRole('button', { name: 'Room actions' })
+      .click()
+    await orcaPage.getByRole('menuitem', { name: 'Turn back into a chat' }).click()
+    await expect(orcaPage.locator(`[data-chat-room-title-bar="${chatA.key}"]`)).toHaveCount(0)
+    await expect(strip).toContainText('Page A1')
+    await expect(strip).not.toContainText('Page B1')
+    await expect.poll(() => activeRightTitle(orcaPage, worktreeId, right)).toBe('Page A1')
+
+    // A plain chat with no tabs of its own: the right side folds away; B's page is not shown.
+    await show(chatC)
+    await expect(orcaPage.locator('[data-chat-room-folded]')).toHaveCount(1)
+    await expect(orcaPage.locator(`[data-tab-group-body-id="${right}"]`)).toHaveCount(0)
+    const pageBox = await orcaPage.evaluate(() =>
+      [...document.querySelectorAll('[data-browser-overlay-tab-id]')].map((element) => {
+        const rect = element.getBoundingClientRect()
+        return rect.width * rect.height
+      })
+    )
+    // Pages left in the folded pane draw nowhere.
+    expect(pageBox.every((area) => area === 0)).toBe(true)
+    await orcaPage.screenshot({ path: '/tmp/forca-fix2-plain-chat.png' })
+
+    // Back to room B: its own page again.
+    await show(chatB)
+    await expect.poll(() => activeRightTitle(orcaPage, worktreeId, right)).toBe('Page B1')
+    await expect(strip).not.toContainText('Page A1')
+  } finally {
+    server.close()
+  }
+})

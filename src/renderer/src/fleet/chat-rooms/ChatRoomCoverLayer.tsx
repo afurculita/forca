@@ -4,7 +4,7 @@ import { tabGroupBodyAnchorName } from '@/components/tab-group/retained-pane/tab
 import { useChatRooms } from './chat-room-store'
 import type { ChatRoomView } from './chat-room-model'
 import { useChatOpenTabIds } from './tab-owner-store'
-import { useChatRoomView, useFoldedChatRoom } from './use-chat-room-view'
+import { useChatRoomView, useFoldedChatSide } from './use-chat-room-view'
 import { ChatRoomAllTabs } from './ChatRoomAllTabs'
 
 /**
@@ -20,7 +20,7 @@ export function ChatRoomCoverLayer({
   isVisible: boolean
 }): React.JSX.Element | null {
   const view = useChatRoomView(worktreeId)
-  const folded = useFoldedChatRoom(worktreeId)
+  const folded = useFoldedChatSide(worktreeId)
   if (folded) {
     return <FoldedSideAnchor groupId={folded.right} />
   }

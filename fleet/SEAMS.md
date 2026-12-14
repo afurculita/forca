@@ -356,7 +356,9 @@ and clicks inside a chat by a document listener, so the tab code itself has no h
 | `src/renderer/src/components/native-chat/composer/NativeChatComposer.tsx`                    | Step 4: `<ChatRoomComposerTop composer={props} />` before `<NativeChatComposerPane>`, plus its import                                                                                       | Re-add it right above the composer pane. It notes the first message, starts a new chat in the default mode, and shows the room offer.    |
 
 Step 3 adds rooms (`chat-room-*.ts`, `ChatRoom*.tsx`). A room uses two real tab groups: the chat in the left
-pane and every room's tabs in the right pane, whose strip is filtered to the room on screen. Which chats are rooms,
+pane and every room's tabs in the right pane, whose strip is filtered to the chat in the left pane (a room or a plain
+chat, such as one turned back from a room). A new tab landing in the right pane belongs to that chat. After a close,
+when upstream picks another chat's tab there, the watcher shows the chat's nearest own tab instead. Which chats are rooms,
 each room's width, last tab and tree state, and each workspace's two panes are kept in `forca.chatRooms.rooms.v1`.
 Tabs are moved with `dropTabThroughLayoutOwner` (main owns the layout; a local `moveUnifiedTabToGroup` is drawn over),
 and new tabs bound for the left pane go right through `pickPaneForKind` in `fleet/pane-tab-kinds/pane-tab-kinds.ts`.
