@@ -249,6 +249,43 @@ test('two chat rooms in one workspace swap both sides and keep their tabs and wi
     expect(hits.get('/a2')).toBe(1)
     expect(hits.get('/b1')).toBe(1)
     expect(await guests(electronApp)).toEqual(pagesBefore)
+
+    // A page opened from a terminal in room A is room A's, not the terminal's.
+    await orcaPage.locator('[data-chat-room-all-tabs-button]').click()
+    await orcaPage.getByRole('button', { name: 'New terminal' }).click()
+    const activeRight = () =>
+      orcaPage.evaluate(
+        ({ id, right }) => {
+          const state = window.__store?.getState()
+          const group = state?.groupsByWorktree[id]?.find((entry) => entry.id === right)
+          const tab = state?.unifiedTabsByWorktree[id]?.find(
+            (entry) => entry.id === group?.activeTabId
+          )
+          return { id: tab?.id ?? '', kind: tab?.contentType ?? '' }
+        },
+        { id: worktreeId, right }
+      )
+    await expect.poll(async () => (await activeRight()).kind).toBe('terminal')
+    const terminalTabId = (await activeRight()).id
+    await openPage(
+      electronApp,
+      worktreeId,
+      { tabId: terminalTabId, terminalId: '', key: `tab:${terminalTabId}` },
+      `${base}/a3`
+    )
+    await expect(strip).toContainText('Page A3')
+    const a3 = await pageTabId(orcaPage, worktreeId, 'Page A3')
+    await expect
+      .poll(() =>
+        orcaPage.evaluate(
+          ({ id, tabId }) =>
+            JSON.parse(localStorage.getItem('forca.chatRooms.tabOwners.v1') ?? '{}')[id]?.links?.[
+              tabId
+            ]?.chat ?? null,
+          { id: worktreeId, tabId: a3 }
+        )
+      )
+      .toBe(chatA.key)
   } finally {
     server.close()
   }
