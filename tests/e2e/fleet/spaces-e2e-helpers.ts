@@ -12,10 +12,16 @@ import { dismissSetupScriptPrompts } from '../workspaces/sidebar/sidebar-setup-p
 
 const run = promisify(execFile)
 
+type ChatFilter = { space: string; kind: 'working' | 'done' }
+
 type SpacesHook = {
   store: {
-    getState: () => { setOn: (on: boolean) => void; current: string | null }
-    setState: (state: { docked: string[] | null }) => void
+    getState: () => {
+      setOn: (on: boolean) => void
+      current: string | null
+      chatFilter: ChatFilter | null
+    }
+    setState: (state: { docked?: string[] | null; chatFilter?: ChatFilter | null }) => void
   }
   sleepNow: (now: number) => Promise<string[]>
   swipe: (update: { kind: 'commit'; direction: 'back' | 'forward' }) => void

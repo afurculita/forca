@@ -9,6 +9,7 @@ import {
   type SpacesSaved
 } from './spaces-model'
 import { dropOnDock, unpinFromDock } from './dock-drag-model'
+import type { ChatFilter } from './space-chat-filter'
 
 const STORAGE_KEY = 'forca.spaces.v1'
 
@@ -25,6 +26,9 @@ type SpacesState = SpacesSaved & {
   /** Window only: the "All spaces" sheet is open. */
   sheetOpen: boolean
   setSheetOpen: (open: boolean) => void
+  /** Window only: the status badge's filter on the project on screen; switching project clears it. */
+  chatFilter: ChatFilter | null
+  setChatFilter: (filter: ChatFilter | null) => void
   /** Window only: the project whose Find icons review is open, from its right-click menu. */
   iconsFor: SpaceId | null
   setIconsFor: (id: SpaceId | null) => void
@@ -84,6 +88,8 @@ export const useSpaces = create<SpacesState>((set, get) => {
     setSwipe: (swipe) => set({ swipe }),
     sheetOpen: false,
     setSheetOpen: (sheetOpen) => set({ sheetOpen }),
+    chatFilter: null,
+    setChatFilter: (chatFilter) => set({ chatFilter }),
     iconsFor: null,
     setIconsFor: (iconsFor) => set({ iconsFor }),
     finderFocus: 0,
@@ -120,7 +126,11 @@ export const useSpaces = create<SpacesState>((set, get) => {
       if (current === space && !remember) {
         return
       }
-      set({ current: space, leftAt: nextLeftAt })
+      set({
+        current: space,
+        leftAt: nextLeftAt,
+        ...(current !== space ? { chatFilter: null } : {})
+      })
       if (remember) {
         update({ lastWorktree: { ...lastWorktree, [space]: worktreeId } })
       }

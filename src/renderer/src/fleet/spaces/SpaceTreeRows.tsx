@@ -15,6 +15,8 @@ import { WaitingBadge } from './SpaceDock'
 import { SpaceMenu } from './SpaceMenu'
 import { OrcaStatusBadge } from '../mascot/OrcaStatusBadge'
 import { useSpaceDraggable } from './SpaceDragContext'
+import { useSpaces } from './spaces-store'
+import { activeChatFilter, badgeFilterKind } from './space-chat-filter'
 
 function chatState(chats: readonly DashboardAgentRow[]): 'waiting' | 'working' | null {
   return chats.some((row) => isWaitingForYou(row.state))
@@ -84,40 +86,54 @@ export function ProjectRow({
 }): React.JSX.Element {
   const waiting = countWaiting(chats)
   const draggable = useSpaceDraggable(space, 'tree')
+  const chatFilter = useSpaces((state) => state.chatFilter)
+  const filter = current ? activeChatFilter(chatFilter, space.id) : null
+  const working = chats.filter((row) => row.state === 'working').length
+  const done = today.filter((row) => row.state === 'done').length
+  const setFilter = useSpaces.getState().setChatFilter
   return (
     <SpaceMenu space={space} spaceIds={spaceIds}>
-      <button
-        ref={draggable.ref}
-        {...draggable.listeners}
-        type="button"
-        tabIndex={-1}
-        data-forca-space-project-button
-        aria-expanded={open}
-        aria-current={current ? 'true' : undefined}
-        onClick={onClick}
+      <div
         className={cn(
           ROW,
-          'h-[30px] ps-1.5 pe-2 text-[13px] text-foreground/90',
+          'h-[30px] pe-2 text-[13px] text-foreground/90',
           current && 'bg-accent/70 font-semibold text-foreground',
           cursor && 'ring-1 ring-ring/70 ring-inset'
         )}
       >
-        <SpaceSquare space={space} size="row" />
-        <span className="min-w-0 flex-1 truncate">{space.name}</span>
-        {/* The current row has its status badge; its pin shows in the dock. */}
-        {pinned && !current ? (
-          <Pin aria-hidden className="size-3 shrink-0 text-muted-foreground/60" />
-        ) : null}
+        <button
+          ref={draggable.ref}
+          {...draggable.listeners}
+          type="button"
+          tabIndex={-1}
+          data-forca-space-project-button
+          aria-expanded={open}
+          aria-current={current ? 'true' : undefined}
+          onClick={onClick}
+          className="flex h-full min-w-0 flex-1 items-center gap-2 ps-1.5 text-left outline-none"
+        >
+          <SpaceSquare space={space} size="row" />
+          <span className="min-w-0 flex-1 truncate">{space.name}</span>
+          {/* The current row has its status badge; its pin shows in the dock. */}
+          {pinned && !current ? (
+            <Pin aria-hidden className="size-3 shrink-0 text-muted-foreground/60" />
+          ) : null}
+          {!current && hasWorking(chats) ? <AgentStateDot state="working" size="sm" /> : null}
+          <WaitingBadge count={waiting} inline />
+        </button>
         {current ? (
           <OrcaStatusBadge
-            working={chats.filter((row) => row.state === 'working').length}
-            done={today.filter((row) => row.state === 'done').length}
+            working={working}
+            done={done}
+            filter={filter}
+            onToggle={() => {
+              const kind = badgeFilterKind(working, done)
+              setFilter(filter || !kind ? null : { space: space.id, kind })
+            }}
+            onClear={() => setFilter(null)}
           />
-        ) : hasWorking(chats) ? (
-          <AgentStateDot state="working" size="sm" />
         ) : null}
-        <WaitingBadge count={waiting} inline />
-      </button>
+      </div>
     </SpaceMenu>
   )
 }
