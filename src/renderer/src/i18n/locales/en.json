@@ -35718,7 +35718,8 @@
       "room": {
         "hideTree": "Hide the tab tree",
         "showTree": "Show the tab tree",
-        "menu": "Room actions"
+        "menu": "Room actions",
+        "dividerHint": "Drag to resize. Double-click to reset."
       },
       "newPage": "New page",
       "newTerminal": "New terminal",
