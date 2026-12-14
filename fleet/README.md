@@ -85,6 +85,14 @@ between that release and the next one. The server build commit (a copy of our st
 only `package.json`'s version changed) goes to the fork branch `fleet-build`, and GitHub
 Actions runs upstream's own `orca-server-artifact.yml` on it.
 
+## Checking your own change
+
+Run `pnpm check:changed --base=HEAD` before you commit. It checks only your uncommitted edits
+and takes about a minute. Without `--base`, the check compares against upstream's `origin/main`,
+so it covers the whole fork: it takes about 9 minutes and reports problems in files you did not
+touch. Some checks scan the whole repo either way, so read which files a failure names before
+you treat it as yours.
+
 ## Daily automation
 
 An Orca automation runs `fleet/sync.sh` every morning. On a conflict, the agent resolves
