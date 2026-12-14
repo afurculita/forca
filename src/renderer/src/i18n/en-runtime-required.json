@@ -3325,14 +3325,19 @@
   "fleet": {
     "chatRooms": {
       "offer": {
+        "changes": "{{count}} change views",
         "changes_one": "a change view",
         "changes_other": "{{count}} change views",
+        "files": "{{count}} files",
         "files_one": "a file",
         "files_other": "{{count}} files",
+        "moved": "Moved {{count}} tabs into this room",
         "moved_one": "Moved {{count}} tab into this room",
         "moved_other": "Moved {{count}} tabs into this room",
+        "pages": "{{count}} pages",
         "pages_one": "a page",
         "pages_other": "{{count}} pages",
+        "terminals": "{{count}} terminals",
         "terminals_one": "a terminal",
         "terminals_other": "{{count}} terminals"
       },
