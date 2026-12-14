@@ -20,12 +20,19 @@ export type LocalTask = {
   createdAt: string
   updatedAt: string
   comments: LocalComment[]
+  /** Goal id (fleet/plans/task-projects.md). */
+  goal: string | null
+  /** The reason, when marked blocked by hand. */
+  blocked: string | null
+  /** forca-task:/// links of the tasks this one waits on. */
+  waitsOn: string[]
 }
 
 export const DEFAULT_LOCAL_STATUSES: TaskStatus[] = [
   { id: 'backlog', label: 'Backlog', category: 'todo' },
   { id: 'todo', label: 'To do', category: 'todo' },
   { id: 'doing', label: 'In progress', category: 'doing' },
+  { id: 'review', label: 'In review', category: 'doing' },
   { id: 'done', label: 'Done', category: 'done' }
 ]
 
@@ -33,6 +40,12 @@ export const DEFAULT_LOCAL_PRIORITIES = ['urgent', 'high', 'medium', 'low']
 
 function text(value: unknown): string | null {
   return typeof value === 'string' && value ? value : null
+}
+
+/** Task links, as people may write them by hand: a list, or one link. */
+export function taskLinks(value: unknown): string[] {
+  const list = Array.isArray(value) ? value : [value]
+  return [...new Set(list.filter((v): v is string => typeof v === 'string' && !!v.trim()))]
 }
 
 /** Reads one task from the app data JSON file, which people may edit by hand. */
@@ -54,6 +67,9 @@ export function normalizeLocalTask(value: unknown): LocalTask | null {
     due: text(raw.due),
     createdAt: text(raw.createdAt) ?? epoch,
     updatedAt: text(raw.updatedAt) ?? text(raw.createdAt) ?? epoch,
+    goal: text(raw.goal),
+    blocked: text(raw.blocked),
+    waitsOn: taskLinks(raw.waitsOn),
     comments: comments.flatMap((entry) => {
       const c = jsonRecord(entry)
       const id = text(c?.id)

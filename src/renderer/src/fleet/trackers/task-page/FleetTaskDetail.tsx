@@ -14,6 +14,7 @@ import type {
 import { errorText, type FleetTrackersClient } from '../fleet-trackers-client'
 import { FleetTaskComments } from './FleetTaskComments'
 import { FleetTaskFieldsRow } from './FleetTaskFieldsRow'
+import { FleetTaskPlanningRow } from './FleetTaskPlanning'
 import { forgetFleetTaskFields, useFleetTaskFields } from './use-fleet-task-fields'
 import { FleetTaskSummaryButton, useFleetTaskSummary } from './FleetTaskSummary'
 
@@ -169,6 +170,14 @@ export function FleetTaskDetail({
             busy={busy}
             onSave={(patch) => void save(patch)}
           />
+          {editable && can('planning') ? (
+            <FleetTaskPlanningRow
+              client={client}
+              task={task}
+              busy={busy}
+              onSave={(patch) => void save(patch)}
+            />
+          ) : null}
 
           {summary.panel}
 

@@ -17,6 +17,7 @@ import type {
   TrackerStatus,
   FleetTaskRef
 } from '../../../../shared/fleet/trackers/tracker-types'
+import type { FleetGoal, FleetGoalInput } from '../../../../shared/fleet/trackers/goal-types'
 
 export type FleetTrackersHostConfig = FleetTrackersConfig & {
   repoStoreAllowed: Record<string, boolean>
@@ -52,6 +53,9 @@ export function fleetTrackersClient(target: RuntimeClientTarget) {
       call<TaskComment>('addComment', { ref, bodyMarkdown }),
     fields: (adapter: TrackerAdapterId, sourceId: string) =>
       call<TrackerFields>('fields', { adapter, sourceId }),
+    goals: () => call<FleetGoal[]>('goals'),
+    saveGoal: (goal: FleetGoalInput) => call<FleetGoal>('saveGoal', { goal }),
+    removeGoal: (id: string) => call<{ ok: true }>('removeGoal', { id }),
     summarize: (ref: FleetTaskRef) =>
       callRuntimeRpc<{ summary: string; agentLabel?: string }>(
         target,

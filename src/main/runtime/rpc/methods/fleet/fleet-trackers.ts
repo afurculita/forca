@@ -7,6 +7,8 @@ import {
   FleetTrackerAsanaConnectParams,
   FleetTrackerCreateParams,
   FleetTrackerCustomConfigParams,
+  FleetTrackerGoalIdParams,
+  FleetTrackerSaveGoalParams,
   FleetTrackerLocalStoreParams,
   FleetTrackerRemoveCustomParams,
   FleetTrackerSearchParams,
@@ -27,13 +29,24 @@ import {
 } from '../../../../fleet/trackers/tracker-config-store'
 import { asanaRequest, asanaToken } from '../../../../fleet/trackers/asana/asana-client'
 import { canUseRepoStore } from '../../../../fleet/trackers/local/local-adapter'
-import { TrackerUserError } from '../../../../fleet/trackers/tracker-adapter'
+import { TrackerUserError, type TrackerAdapter } from '../../../../fleet/trackers/tracker-adapter'
+import type { TaskPatch } from '../../../../../shared/fleet/trackers/tracker-types'
+import { listGoals, removeGoal, saveGoal } from '../../../../fleet/trackers/goals/goal-store'
 import { summarizeFleetTask } from '../../../../fleet/trackers/summary/fleet-task-summary'
 
 const ACCESS_REFUSAL =
   "An agent's CLI cannot change this host's task trackers over a pairing. Change them in Orca Settings > Integrations."
 
 const repos = (context: Pick<RpcContext, 'runtime'>) => () => context.runtime.listRepos()
+
+/** Goals, blocked and waits-on reach only trackers that keep them, so nothing is silently dropped. */
+async function assertPlanning(adapter: TrackerAdapter, patch: TaskPatch): Promise<void> {
+  const planning =
+    patch.goalId !== undefined || patch.blockedReason !== undefined || patch.waitsOn !== undefined
+  if (planning && !(await adapter.describe()).capabilities.includes('planning')) {
+    unsupported('planning')
+  }
+}
 
 export const FLEET_TRACKER_METHODS = [
   defineMethod({
@@ -143,21 +156,39 @@ export const FLEET_TRACKER_METHODS = [
     name: 'fleetTrackers.update',
     ...notShared('workspace'),
     params: FleetTrackerUpdateParams,
-    handler: async ({ ref, patch }, context) =>
-      ((await trackerAdapter(ref.adapter, repos(context))).update ?? unsupported('update'))(
-        ref.sourceId,
-        ref.id,
-        patch
-      )
+    handler: async ({ ref, patch }, context) => {
+      const adapter = await trackerAdapter(ref.adapter, repos(context))
+      await assertPlanning(adapter, patch)
+      return (adapter.update ?? unsupported('update'))(ref.sourceId, ref.id, patch)
+    }
   }),
   defineMethod({
     name: 'fleetTrackers.create',
     ...notShared('workspace'),
     params: FleetTrackerCreateParams,
-    handler: async (params, context) =>
-      ((await trackerAdapter(params.adapter, repos(context))).create ?? unsupported('create'))(
-        params.task
-      )
+    handler: async (params, context) => {
+      const adapter = await trackerAdapter(params.adapter, repos(context))
+      await assertPlanning(adapter, params.task)
+      return (adapter.create ?? unsupported('create'))(params.task)
+    }
+  }),
+  defineMethod({
+    name: 'fleetTrackers.goals',
+    ...notShared('workspace'),
+    params: null,
+    handler: async () => listGoals()
+  }),
+  defineMethod({
+    name: 'fleetTrackers.saveGoal',
+    ...notShared('workspace'),
+    params: FleetTrackerSaveGoalParams,
+    handler: async ({ goal }) => saveGoal(goal)
+  }),
+  defineMethod({
+    name: 'fleetTrackers.removeGoal',
+    ...notShared('workspace'),
+    params: FleetTrackerGoalIdParams,
+    handler: async ({ id }) => removeGoal(id)
   }),
   defineMethod({
     name: 'fleetTrackers.comments',

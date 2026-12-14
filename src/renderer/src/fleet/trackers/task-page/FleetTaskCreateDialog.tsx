@@ -24,6 +24,8 @@ import {
   PrioritySelect,
   StatusSelect
 } from './FleetTaskFieldEditors'
+import { GoalSelect } from './FleetTaskPlanning'
+import { useFleetGoals } from './use-fleet-goals'
 
 export function FleetTaskCreateDialog({
   open,
@@ -33,6 +35,7 @@ export function FleetTaskCreateDialog({
   sourceId,
   sourceLabel,
   fields,
+  planning,
   onCreated
 }: {
   open: boolean
@@ -42,6 +45,8 @@ export function FleetTaskCreateDialog({
   sourceId: string
   sourceLabel: string
   fields: TrackerFields
+  /** The tracker keeps goals, so the form offers one. */
+  planning: boolean
   onCreated: (task: FleetTask) => void
 }): React.JSX.Element {
   const [title, setTitle] = useState('')
@@ -51,6 +56,8 @@ export function FleetTaskCreateDialog({
   const [priority, setPriority] = useState<string | null>(null)
   const [due, setDue] = useState<string | null>(null)
   const [labels, setLabels] = useState<string[]>([])
+  const [goalId, setGoalId] = useState<string | null>(null)
+  const goals = useFleetGoals(client, planning && open)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -62,6 +69,7 @@ export function FleetTaskCreateDialog({
     setPriority(null)
     setDue(null)
     setLabels([])
+    setGoalId(null)
     setError(null)
   }
 
@@ -76,7 +84,8 @@ export function FleetTaskCreateDialog({
       ...(assigneeId ? { assigneeId } : {}),
       ...(priority ? { priority } : {}),
       ...(due ? { due } : {}),
-      ...(labels.length > 0 ? { labels } : {})
+      ...(labels.length > 0 ? { labels } : {}),
+      ...(planning && goalId ? { goalId } : {})
     }
     try {
       const created = await client.create(adapter, task)
@@ -131,6 +140,9 @@ export function FleetTaskCreateDialog({
               onChange={setPriority}
             />
             <DueInput value={due} onChange={setDue} />
+            {planning ? (
+              <GoalSelect client={client} goals={goals} value={goalId} onChange={setGoalId} />
+            ) : null}
           </div>
           <LabelsEditor value={labels} suggestions={fields.labels} onChange={setLabels} />
           {error ? <p className="text-xs text-destructive">{error}</p> : null}

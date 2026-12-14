@@ -8,6 +8,7 @@ import {
   type TrackerSource,
   type TrackerStatus
 } from '../../shared/fleet/trackers/tracker-types'
+import type { FleetGoal } from '../../shared/fleet/trackers/goal-types'
 
 export function formatFleetTrackers(trackers: TrackerStatus[]): string {
   if (!trackers.length) {
@@ -32,8 +33,30 @@ export function formatFleetSources(sources: TrackerSource[]): string {
     .join('\n')
 }
 
+/** Goal, blocked and waits-on, for trackers that keep them. */
+function planningLines(task: FleetTaskSummary, goals: FleetGoal[]): string[] {
+  const planning = task.planning
+  if (!planning) {
+    return []
+  }
+  const waits = planning.waitsOn.map((wait) => {
+    const state = wait.done === true ? 'done' : wait.done === false ? 'not done' : 'unknown'
+    return `  ${wait.key ?? wait.ref.id} ${wait.title ?? ''} (${state})\n    ${fleetTaskUri(wait.ref)}`
+  })
+  return [
+    ...(planning.goalId
+      ? [
+          `Goal: ${goals.find((goal) => goal.id === planning.goalId)?.name ?? 'unknown'} (${planning.goalId})`
+        ]
+      : []),
+    ...(planning.blockedReason ? [`Blocked: ${planning.blockedReason}`] : []),
+    ...(waits.length ? ['Waits on:', ...waits] : []),
+    ...(planning.blocked && !planning.blockedReason ? ['Blocked: waiting on other tasks'] : [])
+  ]
+}
+
 function taskLine(task: FleetTaskSummary): string {
-  const status = task.status?.label ?? 'no status'
+  const status = `${task.status?.label ?? 'no status'}${task.planning?.blocked ? ', blocked' : ''}`
   const who = task.assignee ? `\t@${task.assignee.name}` : ''
   return `${task.key}\t${status}\t${task.title}${who}\n  ${fleetTaskUri(task.ref)}`
 }
@@ -46,7 +69,7 @@ export function formatFleetTaskPage(page: TaskPage): string {
   return [...page.tasks.map(taskLine), ...more].join('\n')
 }
 
-export function formatFleetTask(task: FleetTask): string {
+export function formatFleetTask(task: FleetTask, goals: FleetGoal[] = []): string {
   const lines = [
     `${task.key} ${task.title}`,
     `Task: ${fleetTaskUri(task.ref)}`,
@@ -56,6 +79,7 @@ export function formatFleetTask(task: FleetTask): string {
     ...(task.priority ? [`Priority: ${task.priority}`] : []),
     ...(task.due ? [`Due: ${task.due}`] : []),
     ...(task.labels.length ? [`Labels: ${task.labels.join(', ')}`] : []),
+    ...planningLines(task, goals),
     ...(task.updatedAt ? [`Updated: ${task.updatedAt}`] : [])
   ]
   if (task.descriptionMarkdown.trim()) {

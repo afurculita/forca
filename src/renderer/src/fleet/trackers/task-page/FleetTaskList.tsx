@@ -6,6 +6,8 @@ import type {
   TaskStatusCategory
 } from '../../../../../shared/fleet/trackers/tracker-types'
 import type { FleetTaskBrowser } from './use-fleet-task-browser'
+import { FleetTaskBadges } from './FleetTaskBadges'
+import { useFleetGoals } from './use-fleet-goals'
 
 export const CATEGORY_DOT: Record<TaskStatusCategory, string> = {
   todo: 'bg-muted-foreground/50',
@@ -23,6 +25,7 @@ export function FleetTaskList({
   onStart: (task: FleetTaskSummary) => void
 }): React.JSX.Element {
   const { trackers } = browser
+  const goals = useFleetGoals(browser.client, browserHasPlanning(browser))
   return (
     <>
       {browser.error ? <p className="text-xs text-destructive">{browser.error}</p> : null}
@@ -59,6 +62,7 @@ export function FleetTaskList({
                   <span className="min-w-0 flex-1 truncate text-sm text-foreground">
                     {task.title}
                   </span>
+                  <FleetTaskBadges task={task} goals={goals} />
                   <span className="hidden w-28 shrink-0 truncate text-xs text-muted-foreground sm:block">
                     {task.status?.label ?? ''}
                   </span>
@@ -86,4 +90,11 @@ export function FleetTaskList({
       </div>
     </>
   )
+}
+
+/** Whether the selected tracker keeps goals and blocked, so badges need the goals list. */
+export function browserHasPlanning(browser: FleetTaskBrowser): boolean {
+  return !!browser.trackers
+    .find((tracker) => tracker.id === browser.selection.adapter)
+    ?.capabilities.includes('planning')
 }

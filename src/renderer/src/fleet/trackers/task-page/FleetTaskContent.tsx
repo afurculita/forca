@@ -152,6 +152,7 @@ export function FleetTaskContent({
           sourceId={selection.sourceId}
           sourceLabel={sourceLabel}
           fields={fields}
+          planning={listCapabilities.includes('planning')}
           onCreated={(task) => {
             setCreating(false)
             forgetFleetTaskFields()
