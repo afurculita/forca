@@ -95,7 +95,9 @@ async function openPage(
   )
 }
 
-test('Room picked before the first message shows the room at once', async ({ orcaPage }) => {
+test('a new chat starts as a room, and Chat or Room can be picked before the first message', async ({
+  orcaPage
+}) => {
   await waitForSessionReady(orcaPage)
   // A terminal made now (after the first one is up), shown as a chat with no message yet.
   await waitForActivePaneHookDescriptor(orcaPage)
@@ -107,16 +109,29 @@ test('Room picked before the first message shows the room at once', async ({ orc
 
   const trigger = orcaPage.locator('[data-chat-room-start]')
   await expect(trigger).toBeVisible()
-  await expect(trigger).toHaveAttribute('data-chat-room-start', 'chat')
-  await trigger.click()
+  // The built-in default is Room: a new chat with no message becomes a room by itself.
+  await expect(trigger).toHaveAttribute('data-chat-room-start', 'room')
+  await expect.poll(() => isRoom(orcaPage, chat)).toBe(true)
+  await expect(orcaPage.getByText('Nothing open yet')).toBeVisible()
+
   const menu = orcaPage.locator('[data-chat-room-start-menu]')
+  const pick = async (name: RegExp): Promise<void> => {
+    await trigger.click()
+    await expect(menu).toBeVisible()
+    await menu.getByRole('menuitemradio', { name }).click()
+  }
+  await pick(/Chat/)
+  await expect.poll(() => isRoom(orcaPage, chat)).toBe(false)
+  await expect(trigger).toHaveAttribute('data-chat-room-start', 'chat')
+  await expect(orcaPage.getByText('Nothing open yet')).toHaveCount(0)
+
+  await trigger.click()
   await expect(menu).toBeVisible()
   // Let the menu's open animation finish, so the screenshot shows it fully drawn.
   await menu.evaluate((element) =>
     Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished))
   )
   await orcaPage.screenshot({ path: '/tmp/forca-step4-switch.png' })
-
   await menu.getByRole('menuitemradio', { name: /Room/ }).click()
   await expect.poll(() => isRoom(orcaPage, chat)).toBe(true)
   await expect(trigger).toHaveAttribute('data-chat-room-start', 'room')
@@ -177,7 +192,8 @@ test('a chat with 3 open tabs is offered a room once, and Undo turns it back', a
     })
     await toggleTerminalTabToChatView(orcaPage, { tabId: terminalId, worktreeId })
     await expect(orcaPage.getByText('I opened three pages.')).toBeVisible()
-    // An older conversation has no Chat/Room switch.
+    // A chat that already has messages keeps its mode under the Room default, and has no switch.
+    expect(await isRoom(orcaPage, chat)).toBe(false)
     await expect(orcaPage.locator('[data-chat-room-start]')).toHaveCount(0)
 
     const offer = orcaPage.locator('[data-chat-room-offer]')
