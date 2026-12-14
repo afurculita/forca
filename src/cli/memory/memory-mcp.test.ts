@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import type { HandlerContext } from '../dispatch/dispatch'
 import { memoryMcpAnswer } from './memory-mcp'
@@ -60,5 +62,13 @@ describe('orca memory mcp', () => {
       '1.0.0'
     )
     expect(reply).toMatchObject({ id: 4, result: { isError: true } })
+  })
+
+  it('imports nothing from the main process, which the CLI build does not ship', () => {
+    const files = ['memory-mcp.ts', 'memory-past-chats.ts', 'memory.ts']
+    for (const file of files) {
+      const source = readFileSync(join(__dirname, file), 'utf8')
+      expect(source, file).not.toMatch(/from '(\.\.\/)+main\//)
+    }
   })
 })
