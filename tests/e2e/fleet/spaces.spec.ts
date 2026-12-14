@@ -4,14 +4,16 @@ import { createServer, type Server } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { promisify } from 'node:util'
-import { expect, type ElectronApplication, type Page } from '@stablyai/playwright-test'
+import { expect, type ElectronApplication } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
 import { makeChatRoom } from './chat-room-hook'
 import {
   activeRepo,
   bottomLeft,
+  listedWorkspaces,
   makeSecondProject,
+  openFromSheet,
   reportAgent,
   shownSpace,
   turnSpacesOn
@@ -27,8 +29,9 @@ import {
   toggleTerminalTabToChatView
 } from '../agents/session-fixtures/native-chat-transcript-fixture'
 
-// Forca fork only (fleet/plans/spaces-rooms.md, step 5): spaces mode shows one project at a time,
-// the dock and ⌘ number switch spaces, and a room's page in a space you left goes to sleep.
+// Forca fork only (fleet/plans/spaces-rooms.md, step 5; fleet/plans/space-folders.md): spaces mode
+// shows one space at a time (Tabs, Chats, Folders), the dock, ⌘ number, the swipe and the All sheet
+// switch spaces, and a room's page in a space you left goes to sleep.
 
 const run = promisify(execFile)
 
@@ -259,19 +262,67 @@ const SEED: { group: string; projects: [string, SeedIcon | null][] }[] = [
   { group: '', projects: [['calculator', null]] }
 ]
 
-function treeProject(page: Page, id: string) {
-  return page.locator(`[data-forca-space-tree-project="${id}"] [data-forca-space-project-button]`)
-}
-
-test('spaces navigation: a tree by project group, a filter, keys, a short dock and the All sheet', async ({
+test('the sidebar lists only the folders and workspaces of the space on screen', async ({
   orcaPage
 }) => {
+  await waitForSessionReady(orcaPage)
+  const first = await activeRepo(orcaPage)
+  const second = await makeSecondProject(orcaPage, 'billing')
+  const notesPath = mkdtempSync(path.join(tmpdir(), 'forca-space-notes-'))
+  const notes = await orcaPage.evaluate(async (folderPath) => {
+    const state = window.__store?.getState()
+    const group = await state?.createProjectGroup('Notes', 'local')
+    const result = group
+      ? await state?.createFolderWorkspace(
+          { projectGroupId: group.id, name: 'Journal', folderPath },
+          { runtimeEnvironmentId: null }
+        )
+      : null
+    return { group: group?.id ?? '', folder: `folder:${result?.folderWorkspace.id ?? ''}` }
+  }, notesPath)
+  await turnSpacesOn(orcaPage)
+  await expect.poll(() => shownSpace(orcaPage)).toBe(first)
+
+  // One space on screen: its header, and under Folders only its own project and workspaces
+  // (the test repo's main checkout and its second worktree).
+  const overview = orcaPage.locator('[data-forca-space-overview]')
+  await expect(overview).toHaveCount(1)
+  await expect(overview).toHaveAttribute('data-forca-space-overview', first)
+  const members = orcaPage.locator('[data-forca-space-sidebar] [data-forca-space-member]')
+  await expect(members).toHaveCount(1)
+  await expect(members).toHaveAttribute('data-forca-space-member', first)
+  await expect.poll(() => listedWorkspaces(orcaPage)).toHaveLength(2)
+  for (const id of await listedWorkspaces(orcaPage)) {
+    expect(id.startsWith(`${first}::`)).toBe(true)
+  }
+  await expect(orcaPage.locator('[data-forca-space-sidebar]')).not.toContainText('billing')
+  await expect(orcaPage.locator('[data-forca-space-sidebar]')).not.toContainText('Journal')
+
+  // Another space: only its project and its one workspace.
+  await orcaPage.locator(`[data-forca-space-dock-square="${second}"]`).click()
+  await expect.poll(() => shownSpace(orcaPage)).toBe(second)
+  await expect(overview).toHaveAttribute('data-forca-space-overview', second)
+  await expect(members).toHaveCount(1)
+  await expect(members).toHaveAttribute('data-forca-space-member', second)
+  await expect.poll(() => listedWorkspaces(orcaPage)).toHaveLength(1)
+  expect((await listedWorkspaces(orcaPage))[0]?.startsWith(`${second}::`)).toBe(true)
+
+  // A folder group's space lists its folder workspace and no project.
+  await orcaPage.locator(`[data-forca-space-dock-square="${notes.group}"]`).click()
+  await expect.poll(() => shownSpace(orcaPage)).toBe(notes.group)
+  await expect(members).toHaveCount(0)
+  await expect.poll(() => listedWorkspaces(orcaPage)).toEqual([notes.folder])
+})
+
+test('spaces navigation: the All sheet and ⇧⌘P switch spaces, the dock is short', async ({
+  orcaPage
+}) => {
+  // Seeding eleven git projects and switching through the sheet outlasts the default budget.
   test.setTimeout(240_000)
   await waitForSessionReady(orcaPage)
   const first = await activeRepo(orcaPage)
   await reportAgent(orcaPage, 'working', 'Fix checkout tax rounding')
   const ids: Record<string, string> = {}
-  const groupIds: Record<string, string> = {}
   for (const { group, projects } of SEED) {
     for (const [name] of projects) {
       ids[name] = await makeSecondProject(orcaPage, name)
@@ -279,7 +330,7 @@ test('spaces navigation: a tree by project group, a filter, keys, a short dock a
     if (!group) {
       continue
     }
-    groupIds[group] = await orcaPage.evaluate(
+    await orcaPage.evaluate(
       async ({ group, members }) => {
         const state = window.__store?.getState()
         const created = await state?.createProjectGroup(group, 'local')
@@ -289,7 +340,6 @@ test('spaces navigation: a tree by project group, a filter, keys, a short dock a
             await window.__store?.getState().moveProjectToGroup(repo, created.id)
           }
         }
-        return created?.id ?? ''
       },
       { group, members: projects.map(([name]) => ids[name] ?? '') }
     )
@@ -306,38 +356,25 @@ test('spaces navigation: a tree by project group, a filter, keys, a short dock a
   )
   await turnSpacesOn(orcaPage)
   await expect.poll(() => shownSpace(orcaPage)).toBe(first)
-
-  // The tree: each group with its projects, in the user's order, "Not in a group" last.
-  await expect(orcaPage.locator('[data-forca-space-tree-group]')).toHaveCount(4)
-  await expect(orcaPage.locator('[data-forca-space-tree-group]').last()).toContainText(
-    'Not in a group'
-  )
-  await expect(orcaPage.locator('[data-forca-space-tree-project]')).toHaveCount(12)
-  await expect(
-    orcaPage.locator(
-      `[data-forca-space-tree-project="${ids.listio}"] [data-forca-space-icon="emoji"]`
-    )
-  ).toContainText('🧾')
-  // The project on screen is open, with today's chat under the workspace in use.
-  await expect(treeProject(orcaPage, first)).toHaveAttribute('aria-expanded', 'true')
   await expect(orcaPage.locator('[data-forca-space-today]')).toContainText(
     'Fix checkout tax rounding'
   )
 
-  // A click on a project switches to it; one is working, one waits for you.
+  // A card in the All sheet switches space; the header shows its icon. One is working, one waits.
   for (const [name, state, prompt] of [
     ['forca', 'working', 'Rebase on upstream'],
     ['deqo', 'waiting', 'Approve the schema change']
   ] as const) {
-    await treeProject(orcaPage, ids[name] ?? '').click()
-    await expect.poll(() => shownSpace(orcaPage)).toBe(ids[name])
+    await openFromSheet(orcaPage, ids[name] ?? '')
     await reportAgent(orcaPage, state, prompt)
   }
-  await treeProject(orcaPage, first).click()
-  await expect.poll(() => shownSpace(orcaPage)).toBe(first)
   await expect(
-    orcaPage.locator(`[data-forca-space-tree-project="${ids.deqo}"] [data-forca-space-waiting="1"]`)
-  ).toBeVisible()
+    orcaPage.locator(`[data-forca-space-overview="${ids.deqo}"] [data-forca-space-icon="emoji"]`)
+  ).toContainText('🧩')
+  await openFromSheet(orcaPage, first)
+  await expect(orcaPage.locator('[data-forca-space-needs-you]')).toContainText(
+    'Approve the schema change'
+  )
 
   // The dock: pinned projects, then busy ones, and nothing else.
   await orcaPage.evaluate(
@@ -351,64 +388,30 @@ test('spaces navigation: a tree by project group, a filter, keys, a short dock a
         squares.map((square) => square.getAttribute('data-forca-space-dock-square'))
       )
   await expect.poll(dock).toEqual([first, ids.listio, ids.deqo, ids.forca])
-  // Pinning from the tree's right-click menu adds it after the other pinned ones.
-  await treeProject(orcaPage, ids.storyjamas ?? '').click({ button: 'right' })
+  await expect(
+    orcaPage.locator(`[data-forca-space-dock-square="${ids.deqo}"] [data-forca-space-waiting="1"]`)
+  ).toBeVisible()
+  // Pinning from a sheet card's right-click menu adds it after the other pinned ones.
+  await orcaPage.locator('[data-forca-space-all-button]').click()
+  await orcaPage
+    .locator(
+      `[data-forca-space-sheet-section^="g:"] [data-forca-space-sheet-card="${ids.storyjamas}"]`
+    )
+    .click({ button: 'right' })
   await orcaPage.locator(`[data-forca-space-pin="${ids.storyjamas}"]`).click()
   await expect.poll(dock).toEqual([first, ids.listio, ids.storyjamas, ids.deqo, ids.forca])
+  await orcaPage.keyboard.press('Escape')
+  await expect(orcaPage.locator('[data-forca-space-sheet]')).toHaveCount(0)
   await expect(orcaPage.locator('[data-forca-space-all-button]')).toContainText('All 12')
   await orcaPage.mouse.move(600, 300)
   await orcaPage.locator('[data-forca-space-dock]').screenshot({ path: '/tmp/forca-nav-dock.png' })
-  await orcaPage
-    .locator('[data-sidebar-content-shell]')
-    .screenshot({ path: '/tmp/forca-nav-tree.png' })
 
-  // ⇧⌘P focuses the filter; the arrows move, ← folds a group (remembered), → opens it again.
-  const finder = orcaPage.locator('[data-forca-space-finder]')
+  // ⇧⌘P opens the All sheet, with its search box focused: recent and busy first, then each
+  // group's cards; chips and search filter it.
   await orcaPage.keyboard.press('ControlOrMeta+Shift+P')
-  await expect(finder).toBeFocused()
-  const products = groupIds.Products ?? ''
-  await orcaPage.keyboard.press('ArrowDown')
-  await expect(
-    orcaPage.locator(`[data-forca-space-tree-key="g:${products}"][data-cursor="true"]`)
-  ).toBeVisible()
-  await orcaPage.keyboard.press('ArrowLeft')
-  await expect(orcaPage.locator(`[data-forca-space-tree-project="${ids.listio}"]`)).toHaveCount(0)
-  await expect
-    .poll(() =>
-      orcaPage.evaluate(
-        () => JSON.parse(localStorage.getItem('forca.spaces.v1') ?? '{}').foldedGroups ?? []
-      )
-    )
-    .toContain(products)
-  await orcaPage.keyboard.press('ArrowRight')
-  await expect(treeProject(orcaPage, ids.listio ?? '')).toBeVisible()
-  await orcaPage.keyboard.press('ArrowDown')
-  await orcaPage.keyboard.press('ArrowRight')
-  await expect(treeProject(orcaPage, ids.listio ?? '')).toHaveAttribute('aria-expanded', 'true')
-  await orcaPage.keyboard.press('Enter')
-  await expect.poll(() => shownSpace(orcaPage)).toBe(ids.listio)
-
-  // Typing narrows the tree; Enter goes to the first match.
-  await treeProject(orcaPage, first).click()
-  await expect.poll(() => shownSpace(orcaPage)).toBe(first)
-  await orcaPage.keyboard.press('ControlOrMeta+Shift+P')
-  await expect(finder).toBeFocused()
-  // "or" is in forca, orca-fork, storyjamas, calculator and the test repo.
-  await orcaPage.keyboard.type('or')
-  await expect(orcaPage.locator('[data-forca-space-tree-project]')).toHaveCount(5)
-  await orcaPage
-    .locator('[data-sidebar-content-shell]')
-    .screenshot({ path: '/tmp/forca-nav-tree-filter.png' })
-  await finder.fill('story')
-  await expect(orcaPage.locator('[data-forca-space-tree-project]')).toHaveCount(1)
-  await orcaPage.keyboard.press('Enter')
-  await expect.poll(() => shownSpace(orcaPage)).toBe(ids.storyjamas)
-  await expect(finder).toHaveValue('')
-
-  // The All sheet: recent and busy first, then each group's cards; chips and search filter it.
-  await orcaPage.locator('[data-forca-space-all-button]').click()
   const sheet = orcaPage.locator('[data-forca-space-sheet]')
   await expect(sheet).toBeVisible()
+  await expect(sheet.locator('[data-forca-space-sheet-search]')).toBeFocused()
   // Find icons sits in the sheet's header.
   await expect(sheet.locator('[data-forca-space-sheet-actions] button')).toHaveCount(1)
   // The working dots spin forever; wait only for the sheet's opening animation.
@@ -424,8 +427,10 @@ test('spaces navigation: a tree by project group, a filter, keys, a short dock a
     '[data-forca-space-sheet-section^="g:"] [data-forca-space-sheet-card]'
   )
   await expect(groupCards).toHaveCount(12)
+  await expect(
+    sheet.locator(`[data-forca-space-sheet-card="${ids.listio}"] [data-forca-space-icon="emoji"]`)
+  ).toContainText('🧾')
   await expect(sheet.locator('[data-forca-space-sheet-section="recent"]')).toBeVisible()
-  await expect(sheet.locator('[data-forca-space-sheet-actions]')).toHaveCount(1)
   await orcaPage.screenshot({ path: '/tmp/forca-nav-sheet.png' })
   // Arrows move between cards.
   await orcaPage.keyboard.press('ArrowDown')

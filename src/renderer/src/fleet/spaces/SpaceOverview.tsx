@@ -69,6 +69,13 @@ export function SpaceOverview({
   return (
     <div
       data-forca-space-overview={space.id}
+      // Esc clears the status badge's chat filter, as it did in the old tree.
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && filter) {
+          event.preventDefault()
+          useSpaces.getState().setChatFilter(null)
+        }
+      }}
       className="worktree-sidebar-scrollbar relative flex min-h-0 flex-1 flex-col overflow-y-auto pb-2"
     >
       <div className="px-1.5 pt-1.5">
