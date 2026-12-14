@@ -33,6 +33,8 @@ export type SpacesSaved = {
   finishedAfterMs: number
   /** A two-finger swipe over the sidebar changes space. */
   swipeOn: boolean
+  /** Project groups folded in the spaces tree. */
+  foldedGroups: string[]
 }
 
 export const DEFAULT_SPACES: SpacesSaved = {
@@ -42,7 +44,8 @@ export const DEFAULT_SPACES: SpacesSaved = {
   sleepAfter: '30m',
   needsYou: true,
   finishedAfterMs: DAY_MS,
-  swipeOn: true
+  swipeOn: true,
+  foldedGroups: []
 }
 
 export function sleepAfterMs(value: SleepAfter): number | null {
@@ -60,7 +63,7 @@ function isSleepAfter(value: unknown): value is SleepAfter {
 /** Reads saved settings; anything missing or broken falls back to the default. */
 export function parseSpacesSaved(value: unknown): SpacesSaved {
   if (!isRecord(value)) {
-    return { ...DEFAULT_SPACES, lastWorktree: {} }
+    return { ...DEFAULT_SPACES, lastWorktree: {}, foldedGroups: [] }
   }
   const docked = Array.isArray(value.docked)
     ? value.docked.filter((id): id is string => typeof id === 'string')
@@ -84,7 +87,10 @@ export function parseSpacesSaved(value: unknown): SpacesSaved {
       typeof finished === 'number' && Number.isFinite(finished) && finished > 0
         ? finished
         : DEFAULT_SPACES.finishedAfterMs,
-    swipeOn: value.swipeOn !== false
+    swipeOn: value.swipeOn !== false,
+    foldedGroups: Array.isArray(value.foldedGroups)
+      ? value.foldedGroups.filter((id): id is string => typeof id === 'string')
+      : []
   }
 }
 
@@ -94,30 +100,6 @@ export function dockedSpaces(
   spaces: readonly SpaceId[]
 ): SpaceId[] {
   return [...(docked ?? spaces.slice(0, DEFAULT_DOCK_SIZE))]
-}
-
-/**
- * The dock, left to right: the spaces put there, then spaces with a running agent, then the
- * space on screen when it is in neither. ⌘1–9 follow this order.
- */
-export function dockOrder(args: {
-  spaces: readonly SpaceId[]
-  docked: readonly SpaceId[] | null
-  live: ReadonlySet<SpaceId>
-  current: SpaceId | null
-}): SpaceId[] {
-  const known = new Set(args.spaces)
-  const kept = dockedSpaces(args.docked, args.spaces).filter((id) => known.has(id))
-  const order = [...new Set(kept)]
-  for (const id of args.spaces) {
-    if (args.live.has(id) && !order.includes(id)) {
-      order.push(id)
-    }
-  }
-  if (args.current && known.has(args.current) && !order.includes(args.current)) {
-    order.push(args.current)
-  }
-  return order
 }
 
 /** The space a swipe moves to; null at either end of the dock (it does not wrap). */

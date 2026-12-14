@@ -1,9 +1,8 @@
-import React, { useState } from 'react'
-import { LayoutGrid, Pin } from 'lucide-react'
+import React from 'react'
+import { LayoutGrid, Pin, PinOff } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {
   ContextMenu,
   ContextMenuContent,
@@ -16,47 +15,24 @@ import { dockedSpaces } from './spaces-model'
 import { countWaiting, hasWorking, useDock, type SpaceInfo, type SpaceRows } from './space-data'
 import { switchToSpace } from './space-actions'
 import { SpaceChatRow, SectionLabel } from './SpaceRows'
-import { readableTextOn } from './space-colors'
 import { OrcaNote } from '../mascot/OrcaMascot'
+import { SpaceSquare } from './SpaceIcon'
 
-const SQUARE_SIZE = {
-  xs: 'size-4 rounded text-[8.5px]',
-  sm: 'size-5 rounded-[5px] text-[10px]',
-  md: 'size-6 rounded-[7px] text-[10.5px]',
-  lg: 'size-9 rounded-lg text-sm'
-} as const
-
-/** A space's coloured square with its first letter. */
-export function SpaceSquare({
-  space,
-  size = 'md',
-  className
+export function WaitingBadge({
+  count,
+  inline = false
 }: {
-  space: SpaceInfo
-  size?: keyof typeof SQUARE_SIZE
-  className?: string
-}): React.JSX.Element {
-  return (
-    <span
-      aria-hidden
-      data-forca-space-square=""
-      className={cn(
-        'grid shrink-0 place-items-center font-bold uppercase',
-        SQUARE_SIZE[size],
-        className
-      )}
-      style={{ background: space.color, color: readableTextOn(space.color) }}
-    >
-      {space.name.trim().charAt(0) || '·'}
-    </span>
-  )
-}
-
-function WaitingBadge({ count }: { count: number }): React.JSX.Element | null {
+  count: number
+  /** In a row or card rather than on a square's corner. */
+  inline?: boolean
+}): React.JSX.Element | null {
   return count > 0 ? (
     <span
       data-forca-space-waiting={count}
-      className="absolute -top-1.5 -right-1.5 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-agent-question px-1 text-[9px] leading-none font-semibold text-black ring-2 ring-worktree-sidebar"
+      className={cn(
+        'grid h-3.5 min-w-3.5 place-items-center rounded-full bg-agent-question px-1 text-[9px] leading-none font-semibold text-black',
+        inline ? 'relative' : 'absolute -top-1.5 -right-1.5 ring-2 ring-worktree-sidebar'
+      )}
     >
       {count}
     </span>
@@ -153,12 +129,7 @@ function DockSquare({
           </HoverCardTrigger>
         </ContextMenuTrigger>
         <ContextMenuContent>
-          <ContextMenuItem onSelect={() => useSpaces.getState().toggleDocked(spaceIds, space.id)}>
-            <Pin />
-            {docked
-              ? t('fleet.spaces.removeFromDock', 'Remove from dock')
-              : t('fleet.spaces.keepInDock', 'Keep in dock')}
-          </ContextMenuItem>
+          <PinMenuItem spaceIds={spaceIds} id={space.id} pinned={docked} />
         </ContextMenuContent>
       </ContextMenu>
       <HoverCardContent side="top" align="start" variant="row-details">
@@ -168,97 +139,29 @@ function DockSquare({
   )
 }
 
-/** "All": a grid of every space, with the count of chats waiting for you. */
-function AllSpaces({
-  spaces,
-  rows,
-  shown,
-  dockedIds
+/** Pin a space to the dock or unpin it, for right-click menus. */
+export function PinMenuItem({
+  spaceIds,
+  id,
+  pinned
 }: {
-  spaces: readonly SpaceInfo[]
-  rows: SpaceRows
-  shown: string | null
-  dockedIds: readonly string[]
+  spaceIds: readonly string[]
+  id: string
+  pinned: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-  const [open, setOpen] = useState(false)
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          data-forca-space-all-button
-          className="ms-auto flex h-6 shrink-0 items-center gap-1 rounded-md px-1.5 text-[11.5px] text-muted-foreground hover:bg-accent/60 hover:text-foreground"
-        >
-          <LayoutGrid aria-hidden className="size-3.5" />
-          {t('fleet.spaces.all', 'All')}
-        </button>
-      </PopoverTrigger>
-      <PopoverContent
-        side="top"
-        align="end"
-        collisionPadding={8}
-        className="w-72"
-        data-forca-space-all
-      >
-        <div className="px-1 pb-2 text-xs font-semibold">
-          {t('fleet.spaces.allSpaces', 'All spaces')}
-        </div>
-        <div className="grid grid-cols-3 gap-1.5">
-          {spaces.map((space) => {
-            const waiting = countWaiting(rows.get(space.id))
-            const docked = dockedIds.includes(space.id)
-            return (
-              <div key={space.id} className="group relative">
-                <button
-                  type="button"
-                  data-forca-space-card={space.id}
-                  onClick={() => {
-                    setOpen(false)
-                    switchToSpace(space.id)
-                  }}
-                  className={cn(
-                    'flex w-full min-w-0 flex-col items-center gap-1.5 rounded-lg border border-transparent px-1 pt-2.5 pb-2 hover:bg-accent/60',
-                    space.id === shown && 'border-border bg-accent/50'
-                  )}
-                >
-                  <span className="relative">
-                    <SpaceSquare space={space} size="lg" />
-                    <WaitingBadge count={waiting} />
-                  </span>
-                  <span className="w-full truncate text-center text-[11.5px]">{space.name}</span>
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={docked}
-                  title={
-                    docked
-                      ? t('fleet.spaces.removeFromDock', 'Remove from dock')
-                      : t('fleet.spaces.keepInDock', 'Keep in dock')
-                  }
-                  onClick={() =>
-                    useSpaces.getState().toggleDocked(
-                      spaces.map((entry) => entry.id),
-                      space.id
-                    )
-                  }
-                  className={cn(
-                    'absolute top-1 left-1 grid size-5 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground',
-                    docked ? 'opacity-80' : 'opacity-0 group-hover:opacity-80'
-                  )}
-                >
-                  <Pin aria-hidden className={cn('size-3', docked && 'fill-current')} />
-                </button>
-              </div>
-            )
-          })}
-        </div>
-      </PopoverContent>
-    </Popover>
+    <ContextMenuItem
+      data-forca-space-pin={id}
+      onSelect={() => useSpaces.getState().toggleDocked(spaceIds, id)}
+    >
+      {pinned ? <PinOff /> : <Pin />}
+      {pinned ? t('fleet.spaces.unpin', 'Unpin from dock') : t('fleet.spaces.pin', 'Pin to dock')}
+    </ContextMenuItem>
   )
 }
 
-/** The dock at the bottom of the sidebar: docked spaces, then spaces with a running agent. */
+/** The dock at the bottom of the sidebar: pinned spaces, then busy ones; "All" opens the sheet. */
 export function SpaceDock({
   spaces,
   rows,
@@ -270,6 +173,7 @@ export function SpaceDock({
   shown: string | null
   now: number
 }): React.JSX.Element {
+  const t = useTranslate()
   const order = useDock(rows)
   const savedDock = useSpaces((state) => state.docked)
   const spaceIds = spaces.map((space) => space.id)
@@ -300,7 +204,15 @@ export function SpaceDock({
           ) : null
         })}
       </div>
-      <AllSpaces spaces={spaces} rows={rows} shown={shown} dockedIds={dockedIds} />
+      <button
+        type="button"
+        data-forca-space-all-button
+        onClick={() => useSpaces.getState().setSheetOpen(true)}
+        className="ms-auto flex h-6 shrink-0 items-center gap-1 rounded-md px-1.5 text-[11.5px] whitespace-nowrap text-muted-foreground hover:bg-accent/60 hover:text-foreground"
+      >
+        <LayoutGrid aria-hidden className="size-3.5" />
+        {t('fleet.spaces.allCount', 'All {{count}}', { count: spaces.length })}
+      </button>
     </div>
   )
 }

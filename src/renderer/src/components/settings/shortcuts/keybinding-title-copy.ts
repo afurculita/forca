@@ -92,6 +92,8 @@ const STATIC_TITLE_COPY = {
     translate('keybindings.title.chatRoomToggleTree', 'Show or hide the room tab tree'),
   'fleet.agentPages': () =>
     translate('keybindings.title.fleetAgentPages', 'Show the pages agents are driving'),
+  'fleet.goToSpace': () =>
+    translate('keybindings.title.fleetGoToSpace', 'Go to project or workspace'),
   'tab.nextTerminal': () => translate('keybindings.title.tabNextTerminal', 'Next terminal tab'),
   'tab.previousTerminal': () =>
     translate('keybindings.title.tabPreviousTerminal', 'Previous terminal tab'),

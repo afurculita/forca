@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   DAY_MS,
-  dockOrder,
+  dockedSpaces,
   moveDocked,
   pagesToSleep,
   parseSpacesSaved,
@@ -20,7 +20,8 @@ describe('parseSpacesSaved', () => {
         sleepAfter: '2h',
         needsYou: false,
         finishedAfterMs: -1,
-        swipeOn: false
+        swipeOn: false,
+        foldedGroups: ['g1', 4]
       })
     ).toEqual({
       on: true,
@@ -29,7 +30,8 @@ describe('parseSpacesSaved', () => {
       sleepAfter: '30m',
       needsYou: false,
       finishedAfterMs: DAY_MS,
-      swipeOn: false
+      swipeOn: false,
+      foldedGroups: ['g1']
     })
     expect(parseSpacesSaved('junk')).toMatchObject({
       on: false,
@@ -49,23 +51,11 @@ describe('moveDocked', () => {
   })
 })
 
-describe('dockOrder', () => {
+describe('dockedSpaces', () => {
   const spaces = ['a', 'b', 'c', 'd', 'e', 'f', 'g']
 
-  it('shows docked spaces, then live ones, then the space on screen', () => {
-    expect(
-      dockOrder({ spaces, docked: ['c', 'gone', 'a'], live: new Set(['f', 'a']), current: 'g' })
-    ).toEqual(['c', 'a', 'f', 'g'])
-  })
-
   it('starts with the first five spaces until the person changes the dock', () => {
-    expect(dockOrder({ spaces, docked: null, live: new Set(), current: 'b' })).toEqual([
-      'a',
-      'b',
-      'c',
-      'd',
-      'e'
-    ])
+    expect(dockedSpaces(null, spaces)).toEqual(['a', 'b', 'c', 'd', 'e'])
     expect(toggleDocked(null, spaces, 'b')).toEqual(['a', 'c', 'd', 'e'])
     expect(toggleDocked(['a'], spaces, 'g')).toEqual(['a', 'g'])
   })

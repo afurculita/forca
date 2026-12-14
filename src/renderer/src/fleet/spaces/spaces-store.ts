@@ -21,6 +21,16 @@ type SpacesState = SpacesSaved & {
   /** Window only: a swipe over the sidebar in progress (1 = next space), for its slide. */
   swipe: { direction: 1 | -1; progress: number } | null
   setSwipe: (swipe: { direction: 1 | -1; progress: number } | null) => void
+  /** Window only: the "All spaces" sheet is open. */
+  sheetOpen: boolean
+  setSheetOpen: (open: boolean) => void
+  /** Window only: bumped to ask the tree's filter box to take focus. */
+  finderFocus: number
+  /** Window only: the tree's filter box is on screen to take that focus. */
+  finderShown: boolean
+  setFinderShown: (shown: boolean) => void
+  focusFinder: () => void
+  toggleFolded: (groupId: string) => void
   setOn: (on: boolean) => void
   toggleDocked: (spaces: readonly SpaceId[], id: SpaceId) => void
   moveDocked: (spaces: readonly SpaceId[], id: SpaceId, direction: 1 | -1) => void
@@ -36,7 +46,8 @@ type SpacesState = SpacesSaved & {
 
 function saved(state: SpacesState): SpacesSaved {
   const { on, docked, lastWorktree, sleepAfter, needsYou, finishedAfterMs, swipeOn } = state
-  return { on, docked, lastWorktree, sleepAfter, needsYou, finishedAfterMs, swipeOn }
+  const { foldedGroups } = state
+  return { on, docked, lastWorktree, sleepAfter, needsYou, finishedAfterMs, swipeOn, foldedGroups }
 }
 
 // One entry per setting and per space's last workspace, so windows saving at once keep each other's.
@@ -59,6 +70,20 @@ export const useSpaces = create<SpacesState>((set, get) => {
     asleep: new Set(),
     swipe: null,
     setSwipe: (swipe) => set({ swipe }),
+    sheetOpen: false,
+    setSheetOpen: (sheetOpen) => set({ sheetOpen }),
+    finderFocus: 0,
+    finderShown: false,
+    setFinderShown: (finderShown) => set({ finderShown }),
+    focusFinder: () => set({ finderFocus: get().finderFocus + 1 }),
+    toggleFolded: (groupId) => {
+      const folded = get().foldedGroups
+      update({
+        foldedGroups: folded.includes(groupId)
+          ? folded.filter((id) => id !== groupId)
+          : [...folded, groupId]
+      })
+    },
     setOn: (on) => update({ on }),
     toggleDocked: (spaces, id) => update({ docked: toggleDocked(get().docked, spaces, id) }),
     moveDocked: (spaces, id, direction) =>

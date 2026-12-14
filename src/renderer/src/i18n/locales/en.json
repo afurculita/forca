@@ -29660,7 +29660,8 @@
       "editorNavigateForward": "Navigate forward",
       "editorGoToSymbolInWorkspace": "Go to symbol in workspace",
       "chatRoomToggleTree": "Show or hide the room tab tree",
-      "fleetAgentPages": "Show the pages agents are driving"
+      "fleetAgentPages": "Show the pages agents are driving",
+      "fleetGoToSpace": "Go to project or workspace"
     },
     "group": {
       "global": "Global",
@@ -35854,7 +35855,26 @@
       },
       "needsYouMore": "+{{count}} more",
       "workingCount": "{{count}} working",
-      "doneCount": "{{count}} done"
+      "doneCount": "{{count}} done",
+      "unpin": "Unpin from dock",
+      "pin": "Pin to dock",
+      "allCount": "All {{count}}",
+      "noGroup": "Not in a group",
+      "finder": "Go to project or workspace…",
+      "finderEmpty": "No project or workspace matches",
+      "sheet": {
+        "workspaces_one": "{{count}} workspace",
+        "workspaces_other": "{{count}} workspaces",
+        "waiting": "{{count}} waiting on you",
+        "working": "Agent working",
+        "recent": "Recent & busy",
+        "filterAll": "All",
+        "filterBusy": "Busy",
+        "filterWaiting": "Needs you",
+        "filterPinned": "Pinned",
+        "search": "Find a project…",
+        "empty": "No projects match"
+      }
     },
     "sessionRecap": {
       "working": "Working…",
