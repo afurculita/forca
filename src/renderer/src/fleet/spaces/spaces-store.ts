@@ -15,12 +15,16 @@ type SpacesState = SpacesSaved & {
   current: SpaceId | null
   /** Window only: when each space was last left, for sleeping tabs. */
   leftAt: Record<SpaceId, number>
+  /** Window only: browser pages put to sleep, so the tree can mark them. */
+  asleep: ReadonlySet<string>
   setOn: (on: boolean) => void
   toggleDocked: (spaces: readonly SpaceId[], id: SpaceId) => void
   setSleepAfter: (value: SleepAfter) => void
   setNeedsYou: (on: boolean) => void
   /** The space on screen changed: note when the old one was left and the new one's workspace. */
   enter: (space: SpaceId, worktreeId: string | null, now: number) => void
+  markAsleep: (pageIds: readonly string[]) => void
+  markAwake: (pageIds: readonly string[]) => void
 }
 
 function saved(state: SpacesState): SpacesSaved {
@@ -38,6 +42,7 @@ export const useSpaces = create<SpacesState>((set, get) => {
     ...parseSpacesSaved(readLocalJson(STORAGE_KEY)),
     current: null,
     leftAt: {},
+    asleep: new Set(),
     setOn: (on) => update({ on }),
     toggleDocked: (spaces, id) => update({ docked: toggleDocked(get().docked, spaces, id) }),
     setSleepAfter: (sleepAfter) => update({ sleepAfter }),
@@ -56,6 +61,17 @@ export const useSpaces = create<SpacesState>((set, get) => {
       set({ current: space, leftAt: nextLeftAt })
       if (remember) {
         update({ lastWorktree: { ...lastWorktree, [space]: worktreeId } })
+      }
+    },
+    markAsleep: (pageIds) => {
+      if (pageIds.length > 0) {
+        set({ asleep: new Set([...get().asleep, ...pageIds]) })
+      }
+    },
+    markAwake: (pageIds) => {
+      const asleep = get().asleep
+      if (pageIds.some((id) => asleep.has(id))) {
+        set({ asleep: new Set([...asleep].filter((id) => !pageIds.includes(id))) })
       }
     }
   }

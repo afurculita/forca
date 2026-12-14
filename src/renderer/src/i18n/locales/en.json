@@ -35768,6 +35768,7 @@
       }
     },
     "spaces": {
+      "asleep": "Asleep",
       "oneAtATime": "One project at a time",
       "chats": "Chats",
       "noChatsHere": "No chats in this space",

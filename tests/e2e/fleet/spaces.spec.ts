@@ -1,22 +1,33 @@
 import { execFile } from 'node:child_process'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { createServer, type Server } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { promisify } from 'node:util'
-import { expect, type Page } from '@stablyai/playwright-test'
+import { expect, type ElectronApplication, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
 import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-active-pane'
+import { waitForActivePanePtyId } from '../terminal/input/terminal'
+import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
+import { execInTerminal } from '../terminal/layout/terminal-pane-operations'
 import { attachGitRepo } from '../golden-journeys/multi-window/multi-window-golden-steps'
 import { dismissSetupScriptPrompts } from '../workspaces/sidebar/sidebar-setup-prompt'
+import {
+  claudeTranscriptLines,
+  enableNativeChatSetting,
+  seedClaudeProviderSession,
+  toggleTerminalTabToChatView
+} from '../agents/session-fixtures/native-chat-transcript-fixture'
 
 // Forca fork only (fleet/plans/spaces-rooms.md, step 5): spaces mode shows one project at a time,
-// and the dock and ⌘ number switch spaces.
+// the dock and ⌘ number switch spaces, and a room's page in a space you left goes to sleep.
 
 const run = promisify(execFile)
 
 type SpacesHook = {
   store: { getState: () => { setOn: (on: boolean) => void; current: string | null } }
+  sleepNow: (now: number) => Promise<string[]>
 }
 
 declare global {
@@ -183,4 +194,187 @@ test('spaces: one project at a time, switched from the dock and ⌘ number', asy
     clip: await bottomLeft(orcaPage)
   })
   await orcaPage.keyboard.press('Escape')
+})
+
+function servePages(): Promise<{ server: Server; base: string }> {
+  const server = createServer((request, response) => {
+    const name = `Page ${(request.url ?? '/').slice(1).toUpperCase()}`
+    response.setHeader('content-type', 'text/html')
+    response.end(`<title>${name}</title><h1>${name}</h1><div style="height:4000px"></div>`)
+  })
+  return new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', () => {
+      const address = server.address()
+      const port = typeof address === 'object' && address ? address.port : 0
+      resolve({ server, base: `http://127.0.0.1:${port}` })
+    })
+  })
+}
+
+/** The test pages' webview guests: path to scroll position. */
+function guests(electronApp: ElectronApplication): Promise<Record<string, number>> {
+  return electronApp.evaluate(async ({ webContents }) => {
+    const result: Record<string, number> = {}
+    for (const contents of webContents.getAllWebContents()) {
+      const url = contents.getURL()
+      if (contents.getType() === 'webview' && url.startsWith('http://127.0.0.1')) {
+        result[new URL(url).pathname] = await contents.executeJavaScript('window.scrollY')
+      }
+    }
+    return result
+  })
+}
+
+test('a room page in a space you left goes to sleep and comes back; a running terminal keeps running', async ({
+  electronApp,
+  orcaPage
+}) => {
+  await waitForSessionReady(orcaPage)
+  const first = await activeRepo(orcaPage)
+  const { server, base } = await servePages()
+  try {
+    // A terminal that keeps writing: it must never stop.
+    const ticks = path.join(mkdtempSync(path.join(tmpdir(), 'forca-ticks-')), 'ticks.txt')
+    await waitForActivePaneHookDescriptor(orcaPage)
+    await createTerminalTabFromMenu(orcaPage)
+    const ptyId = await waitForActivePanePtyId(orcaPage)
+    await execInTerminal(orcaPage, ptyId, `while true; do echo tick >> '${ticks}'; sleep 0.2; done`)
+
+    // A chat that opened one long page, made into a room, with the page scrolled down.
+    await createTerminalTabFromMenu(orcaPage)
+    const { paneKey, worktreeId } = await waitForActivePaneHookDescriptor(orcaPage)
+    const terminalId = paneKey.split(':')[0] ?? ''
+    const tabId = await orcaPage.evaluate(
+      ({ worktreeId, terminalId }) =>
+        window.__store
+          ?.getState()
+          .unifiedTabsByWorktree[worktreeId]?.find(
+            (tab) => tab.contentType === 'terminal' && tab.entityId === terminalId
+          )?.id ?? '',
+      { worktreeId, terminalId }
+    )
+    const transcriptPath = path.join(mkdtempSync(path.join(tmpdir(), 'forca-sleep-')), 'chat.jsonl')
+    writeFileSync(
+      transcriptPath,
+      claudeTranscriptLines({
+        sessionId: 'e2e-sleep-session',
+        userText: 'Read the long page.',
+        assistantText: 'I opened it.'
+      })
+    )
+    await enableNativeChatSetting(orcaPage)
+    await seedClaudeProviderSession(orcaPage, {
+      paneKey,
+      worktreeId,
+      sessionId: 'e2e-sleep-session',
+      transcriptPath
+    })
+    await toggleTerminalTabToChatView(orcaPage, { tabId: terminalId, worktreeId })
+    // The agent opens one page; upstream keeps a page an agent drives awake for a while.
+    const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
+    const env = Object.fromEntries(
+      Object.entries(process.env).filter(([key]) => !key.startsWith('ORCA_'))
+    )
+    await run(
+      process.execPath,
+      [
+        path.join(process.cwd(), 'out', 'cli', 'index.js'),
+        'tab',
+        'create',
+        '--url',
+        `${base}/held`,
+        '--worktree',
+        `id:${worktreeId}`,
+        '--json'
+      ],
+      { env: { ...env, ORCA_USER_DATA_PATH: userDataPath, ORCA_TAB_ID: tabId } }
+    )
+    await orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), tabId)
+    await orcaPage.locator('[data-chat-room-open]:visible').click()
+    await expect(orcaPage.locator(`[data-chat-room-title-bar="tab:${tabId}"]`)).toBeVisible()
+    // You open a long page while the room is on screen, so it is the room's too.
+    await orcaPage.evaluate(
+      ({ worktreeId, url, chatTabId }) => {
+        const state = window.__store?.getState()
+        // The room's right pane: the group that does not hold the chat.
+        const targetGroupId = state?.groupsByWorktree[worktreeId]?.find(
+          (group) => !group.tabOrder.includes(chatTabId)
+        )?.id
+        state?.createBrowserTab(worktreeId, url, { activate: true, targetGroupId })
+      },
+      { worktreeId, url: `${base}/long`, chatTabId: tabId }
+    )
+    await expect.poll(async () => '/long' in (await guests(electronApp))).toBe(true)
+    await electronApp.evaluate(async ({ webContents }) => {
+      for (const contents of webContents.getAllWebContents()) {
+        if (contents.getType() === 'webview' && contents.getURL().endsWith('/long')) {
+          await contents.executeJavaScript('window.scrollTo(0, 900)')
+        }
+      }
+    })
+    await expect.poll(async () => (await guests(electronApp))['/long']).toBe(900)
+
+    // Leave the space. Before the sleep time nothing sleeps.
+    const second = await makeSecondProject(orcaPage, 'docs')
+    await turnSpacesOn(orcaPage)
+    await orcaPage.locator(`[data-forca-space-dock-square="${second}"]`).click()
+    await expect.poll(() => shownSpace(orcaPage)).toBe(second)
+    const later = 31 * 60_000
+    expect(await orcaPage.evaluate(() => window.__forcaSpaces?.sleepNow(Date.now()))).toEqual([])
+    // While the room's agent is working, nothing sleeps either.
+    const setChat = (state: 'working' | 'done') =>
+      orcaPage.evaluate(
+        ({ paneKey, worktreeId, state }) =>
+          window.__store
+            ?.getState()
+            .setAgentStatus(
+              paneKey,
+              { state, agentType: 'claude', prompt: 'Read' },
+              'Read',
+              undefined,
+              {
+                worktreeId
+              }
+            ),
+        { paneKey, worktreeId, state }
+      )
+    await setChat('working')
+    expect(
+      await orcaPage.evaluate((later) => window.__forcaSpaces?.sleepNow(Date.now() + later), later)
+    ).toEqual([])
+    // Once it is done, the page you opened drops its webview; the agent's page stays awake.
+    await setChat('done')
+    const slept = await orcaPage.evaluate(
+      (later) => window.__forcaSpaces?.sleepNow(Date.now() + later),
+      later
+    )
+    expect(slept).toHaveLength(1)
+    await expect.poll(async () => '/long' in (await guests(electronApp))).toBe(false)
+    expect('/held' in (await guests(electronApp))).toBe(true)
+
+    // The terminal is still writing.
+    const count = (): number => readFileSync(ticks, 'utf8').split('\n').length
+    const before = count()
+    await expect.poll(count, { timeout: 5_000 }).toBeGreaterThan(before + 2)
+
+    // The sleeping page shows a moon in the room's tree (seen in the peek of its space).
+    await orcaPage.mouse.move(600, 300)
+    await orcaPage.locator(`[data-forca-space-dock-square="${first}"]`).hover()
+    await expect(orcaPage.locator('[data-chat-room-tree-asleep]')).toBeVisible()
+    await orcaPage.screenshot({
+      path: '/tmp/forca-step5-asleep.png',
+      clip: await bottomLeft(orcaPage)
+    })
+    await orcaPage.mouse.move(600, 300)
+
+    // Coming back shows the room at once; the page loads again at the same URL and scroll.
+    await orcaPage.locator(`[data-forca-space-dock-square="${first}"]`).click()
+    await expect.poll(() => shownSpace(orcaPage)).toBe(first)
+    await expect(orcaPage.locator(`[data-chat-room-title-bar="tab:${tabId}"]`)).toBeVisible()
+    await expect
+      .poll(async () => (await guests(electronApp))['/long'], { timeout: 15_000 })
+      .toBe(900)
+  } finally {
+    server.close()
+  }
 })
