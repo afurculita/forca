@@ -63,6 +63,21 @@ export function linkTabOwner(
   return { ...state, [worktreeId]: { ...current, links: { ...current.links, [tabId]: link } } }
 }
 
+/**
+ * The chat a tab from `orca tab create` belongs to. Every terminal names itself (`ORCA_TAB_ID`),
+ * so a terminal a chat owns hands the new tab to that chat, unless the terminal is a chat itself.
+ */
+export function ownerThroughTerminal(
+  owners: WorkspaceTabOwners,
+  chat: ChatKey,
+  terminalIsChat: boolean
+): ChatKey {
+  if (terminalIsChat || !chat.startsWith('tab:')) {
+    return chat
+  }
+  return owners.links[chat.slice('tab:'.length)]?.chat ?? chat
+}
+
 /** Turns an owned tab's link into a closed record. Tabs with no owner are left alone. */
 export function closeOwnedTab(
   state: TabOwnersByWorkspace,
