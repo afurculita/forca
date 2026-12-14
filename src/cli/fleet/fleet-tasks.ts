@@ -21,7 +21,6 @@ import {
   type TrackerSource,
   type TrackerStatus
 } from '../../shared/fleet/trackers/tracker-types'
-import { refFromFleetTaskUri } from '../../shared/fleet/trackers/fleet-task-status-match'
 import {
   formatFleetComments,
   formatFleetSources,
@@ -30,6 +29,7 @@ import {
   formatFleetTrackers
 } from './fleet-tasks-format'
 import { FLEET_GOAL_HANDLERS, goalsOf, planningPatchFromFlags } from './fleet-tasks-goals'
+import { resolveTaskArg } from './fleet-task-arg'
 
 function trackerFlag(context: HandlerContext): TrackerAdapterId {
   const value = getRequiredStringFlag(context.flags, 'tracker').trim()
@@ -42,15 +42,8 @@ function trackerFlag(context: HandlerContext): TrackerAdapterId {
   return value
 }
 
-function taskRef(context: HandlerContext): FleetTaskRef {
-  const ref = refFromFleetTaskUri(getRequiredStringFlag(context.flags, 'task').trim())
-  if (!ref) {
-    throw new RuntimeClientError(
-      'invalid_argument',
-      '<task> must be a forca-task:/// link, as printed by `orca fleet-tasks list`.'
-    )
-  }
-  return ref
+function taskRef(context: HandlerContext): Promise<FleetTaskRef> {
+  return resolveTaskArg(context, getRequiredStringFlag(context.flags, 'task'), 'task')
 }
 
 async function readBody(context: HandlerContext, required: boolean): Promise<string | undefined> {
@@ -142,7 +135,7 @@ async function patchFromFlags(
       .map((label) => label.trim())
       .filter(Boolean)
   }
-  return { ...patch, ...(await planningPatchFromFlags(context)) }
+  return { ...patch, ...(await planningPatchFromFlags(context, sourceId)) }
 }
 
 /** Prints a task with its goal's name, which the task itself holds only as an id. */
@@ -181,7 +174,7 @@ export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
   },
   'fleet-tasks show': async (context) => {
     const response = await context.client.call<FleetTask>('fleetTrackers.get', {
-      ref: taskRef(context)
+      ref: await taskRef(context)
     })
     await printTask(context, response)
   },
@@ -197,7 +190,7 @@ export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
     await printTask(context, response)
   },
   'fleet-tasks update': async (context) => {
-    const ref = taskRef(context)
+    const ref = await taskRef(context)
     const patch = await patchFromFlags(context, ref.adapter, ref.sourceId)
     if (!Object.keys(patch).length) {
       throw new RuntimeClientError('invalid_argument', 'Nothing to change. Pass at least one flag.')
@@ -207,12 +200,12 @@ export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
   },
   'fleet-tasks comment list': async (context) => {
     const response = await context.client.call<TaskComment[]>('fleetTrackers.comments', {
-      ref: taskRef(context)
+      ref: await taskRef(context)
     })
     printResult(response, context.json, formatFleetComments)
   },
   'fleet-tasks comment add': async (context) => {
-    const ref = taskRef(context)
+    const ref = await taskRef(context)
     const bodyMarkdown = await readBody(context, true)
     const response = await context.client.call<TaskComment>('fleetTrackers.addComment', {
       ref,
@@ -223,7 +216,7 @@ export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
   'fleet-tasks summarize': async (context) => {
     const response = await context.client.call<{ summary: string; agentLabel?: string }>(
       'fleetTrackers.summarize',
-      { ref: taskRef(context) },
+      { ref: await taskRef(context) },
       { timeoutMs: 120_000 }
     )
     printResult(response, context.json, (result) => result.summary)

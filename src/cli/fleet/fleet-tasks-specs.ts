@@ -3,7 +3,7 @@ import type { CommandSpec } from '../discovery/command-spec'
 import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
 
 const TASK_NOTE =
-  '<task> is the forca-task:/// link that `orca fleet-tasks list` and `show` print for each task.'
+  '<task> is a forca-task:/// link, as `list` and `show` print, or a Local key like LOCAL-12. A key is looked up in --source <projectId>, or else the project the command runs in.'
 const EDIT_FLAGS = [
   'title',
   'body',
@@ -15,10 +15,11 @@ const EDIT_FLAGS = [
   'labels',
   'goal',
   'blocked',
-  'waits-on'
+  'waits-on',
+  'from'
 ]
 const PLANNING_NOTE =
-  'Local tasks only: --goal <name|id|none>, --blocked <reason|none>, --waits-on <task> (repeat it; "none" clears).'
+  'Local tasks only: --goal <name|id|none>, --blocked <reason|none>, --waits-on <task> (repeat it; "none" clears), --from <task|none> (the task this one came from). <task> may be a key like LOCAL-12.'
 
 export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
   {
@@ -51,7 +52,7 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     path: ['fleet-tasks', 'show'],
     summary: 'Read one task with its description',
     usage: 'orca fleet-tasks show <task> [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'task'],
+    allowedFlags: [...GLOBAL_FLAGS, 'task', 'source'],
     positionalArgs: ['task'],
     examples: ['orca fleet-tasks show forca-task:///local/<repoId>/3'],
     notes: [TASK_NOTE]
@@ -65,7 +66,8 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     repeatableFlags: ['waits-on'],
     examples: [
       'orca fleet-tasks create --tracker local --source <repoId> --title "Fix login"',
-      'orca fleet-tasks create --tracker local --source <repoId> --title "Billing" --goal "Launch v2"'
+      'orca fleet-tasks create --tracker local --source <repoId> --title "Billing" --goal "Launch v2"',
+      'orca fleet-tasks create --tracker local --source <repoId> --title "Verify: login on Safari" --labels verify --from LOCAL-4'
     ],
     notes: [PLANNING_NOTE]
   },
@@ -74,12 +76,13 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     summary: "Change a task's title, description, status, assignee, priority, due date or labels",
     usage:
       'orca fleet-tasks update <task> [--title <text>] [--body <text> | --body-file <path|->] [--status <name>] [--assignee <name|none>] [--priority <name|none>] [--due <YYYY-MM-DD|none>] [--labels <a,b>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'task', ...EDIT_FLAGS],
+    allowedFlags: [...GLOBAL_FLAGS, 'task', 'source', ...EDIT_FLAGS],
     repeatableFlags: ['waits-on'],
     positionalArgs: ['task'],
     examples: [
       'orca fleet-tasks update forca-task:///local/<repoId>/3 --status Done',
-      'orca fleet-tasks update forca-task:///local/<repoId>/3 --blocked "Needs the API key"'
+      'orca fleet-tasks update forca-task:///local/<repoId>/3 --blocked "Needs the API key"',
+      'orca fleet-tasks update LOCAL-3 --status "In progress"'
     ],
     notes: [
       TASK_NOTE,
@@ -91,7 +94,7 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     path: ['fleet-tasks', 'comment', 'list'],
     summary: "List a task's comments",
     usage: 'orca fleet-tasks comment list <task> [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'task'],
+    allowedFlags: [...GLOBAL_FLAGS, 'task', 'source'],
     positionalArgs: ['task'],
     notes: [TASK_NOTE]
   },
@@ -99,7 +102,7 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     path: ['fleet-tasks', 'comment', 'add'],
     summary: 'Add a comment to a task',
     usage: 'orca fleet-tasks comment add <task> (--body <text> | --body-file <path|->) [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'task', 'body', 'body-file'],
+    allowedFlags: [...GLOBAL_FLAGS, 'task', 'source', 'body', 'body-file'],
     positionalArgs: ['task'],
     examples: ['orca fleet-tasks comment add forca-task:///local/<repoId>/3 --body "Done in #42"'],
     notes: [TASK_NOTE]
@@ -108,7 +111,7 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     path: ['fleet-tasks', 'summarize'],
     summary: 'Write a short AI summary of a task and its comments',
     usage: 'orca fleet-tasks summarize <task> [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'task'],
+    allowedFlags: [...GLOBAL_FLAGS, 'task', 'source'],
     positionalArgs: ['task'],
     notes: [TASK_NOTE, 'Uses the agent and model chosen for branch names in Orca Settings.']
   },

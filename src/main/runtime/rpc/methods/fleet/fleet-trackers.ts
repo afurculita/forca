@@ -45,7 +45,10 @@ const repos = (context: Pick<RpcContext, 'runtime'>) => () => context.runtime.li
 /** Goals, blocked and waits-on reach only trackers that keep them, so nothing is silently dropped. */
 async function assertPlanning(adapter: TrackerAdapter, patch: TaskPatch): Promise<void> {
   const planning =
-    patch.goalId !== undefined || patch.blockedReason !== undefined || patch.waitsOn !== undefined
+    patch.goalId !== undefined ||
+    patch.blockedReason !== undefined ||
+    patch.waitsOn !== undefined ||
+    patch.cameFrom !== undefined
   if (planning && !(await adapter.describe()).capabilities.includes('planning')) {
     unsupported('planning')
   }

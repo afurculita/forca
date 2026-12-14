@@ -25,12 +25,12 @@ function task(id: string, s: TaskStatus, extra: Partial<FleetTaskSummary> = {}):
     url: null,
     createdAt: null,
     updatedAt: '2026-12-01T00:00:00Z',
-    planning: { goalId: null, blockedReason: null, waitsOn: [], blocked: false },
+    planning: { goalId: null, blockedReason: null, waitsOn: [], cameFrom: null, blocked: false },
     ...extra
   }
 }
 
-const blocked = { goalId: 'g1', blockedReason: 'key', waitsOn: [], blocked: true }
+const blocked = { goalId: 'g1', blockedReason: 'key', waitsOn: [], cameFrom: null, blocked: true }
 
 describe('overview sections', () => {
   it('puts each task in the first section that fits', () => {

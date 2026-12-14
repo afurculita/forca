@@ -24,7 +24,8 @@ const task: LocalTask = {
   ],
   goal: 'g-launch',
   blocked: 'Waiting on "infra": ticket #4 --> soon',
-  waitsOn: ['forca-task:///local/repo%201/3', 'forca-task:///asana/99/1200']
+  waitsOn: ['forca-task:///local/repo%201/3', 'forca-task:///asana/99/1200'],
+  from: 'forca-task:///local/repo%201/2'
 }
 
 describe('local task markdown', () => {
@@ -48,7 +49,8 @@ describe('local task markdown', () => {
       comments: [],
       goal: null,
       blocked: null,
-      waitsOn: []
+      waitsOn: [],
+      from: null
     })
     const handWritten = parseLocalTaskMarkdown(
       '---\ntitle: Ship\nblocked: needs a key\nwaits_on: forca-task:///local/r/2\n---\n',

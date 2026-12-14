@@ -14,6 +14,7 @@ const FRONT_MATTER_KEYS = [
   'goal',
   'blocked',
   'waits_on',
+  'from',
   'created',
   'updated'
 ] as const
@@ -48,6 +49,7 @@ export function serializeLocalTaskMarkdown(task: LocalTask): string {
     goal: task.goal,
     blocked: task.blocked,
     waits_on: task.waitsOn,
+    from: task.from,
     created: task.createdAt,
     updated: task.updatedAt
   }
@@ -139,7 +141,8 @@ export function parseLocalTaskMarkdown(text: string, fallbackId: number): LocalT
     comments,
     goal: asString(front.goal),
     blocked: asString(front.blocked),
-    waitsOn: taskLinks(front.waits_on)
+    waitsOn: taskLinks(front.waits_on),
+    from: asString(front.from)
   }
 }
 

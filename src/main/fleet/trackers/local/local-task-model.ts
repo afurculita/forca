@@ -26,6 +26,8 @@ export type LocalTask = {
   blocked: string | null
   /** forca-task:/// links of the tasks this one waits on. */
   waitsOn: string[]
+  /** forca-task:/// link of the task this one came from (fleet/plans/work-tracking.md). */
+  from: string | null
 }
 
 export const DEFAULT_LOCAL_STATUSES: TaskStatus[] = [
@@ -70,6 +72,7 @@ export function normalizeLocalTask(value: unknown): LocalTask | null {
     goal: text(raw.goal),
     blocked: text(raw.blocked),
     waitsOn: taskLinks(raw.waitsOn),
+    from: text(raw.from),
     comments: comments.flatMap((entry) => {
       const c = jsonRecord(entry)
       const id = text(c?.id)

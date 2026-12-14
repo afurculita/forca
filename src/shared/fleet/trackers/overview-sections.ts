@@ -1,6 +1,7 @@
 // Forca fork: sorts tasks into the Tasks overview's sections (fleet/plans/task-projects.md, phase 3).
 import type { FleetTaskSummary } from './tracker-types'
 import { statusRank } from './fleet-auto-status'
+import { isOpenDecision } from './work-kinds'
 
 export type OverviewFilter = { goalId: string | null; projectId: string | null }
 
@@ -33,7 +34,8 @@ const byRecent = (a: FleetTaskSummary, b: FleetTaskSummary) =>
   (b.updatedAt ?? '').localeCompare(a.updatedAt ?? '')
 
 /**
- * Each task lands in one section, the first that fits: needs you, blocked, in review,
+ * Each task lands in one section, the first that fits: needs you (an agent waiting, or an open
+ * decision), blocked, in review,
  * in progress, up next. Done tasks go to done recently.
  */
 export function overviewSections(
@@ -59,7 +61,7 @@ export function overviewSections(
     const rank = statusRank(task.status)
     if (rank === 4) {
       sections.doneRecently.push(task)
-    } else if (needsYou(task)) {
+    } else if (needsYou(task) || isOpenDecision(task)) {
       sections.needsYou.push(task)
     } else if (task.planning?.blocked) {
       sections.blocked.push(task)
