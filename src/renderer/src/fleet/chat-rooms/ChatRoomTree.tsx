@@ -35,7 +35,7 @@ function useChatTabForPane(worktreeId: string, paneKey: string): Tab | null {
 
 /**
  * Sidebar seam: under a room's chat row, its tabs grouped into Pages, Terminals, Changes and
- * Files. Draws nothing for a chat that is not a room.
+ * Files. Draws nothing for a chat that is not a room, or for a room with no tabs yet.
  */
 export function ChatRoomTree({
   worktreeId,
@@ -60,7 +60,7 @@ function ChatRoomTreeBody({
   worktreeId: string
   chatTab: Tab
   open: boolean
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const t = useTranslate()
   const labels = useRoomSectionLabels()
   const chat = chatKeyForTab(chatTab)
@@ -87,6 +87,10 @@ function ChatRoomTreeBody({
     if (chat) {
       useChatRooms.getState().setTreeOpen(chat, !open)
     }
+  }
+  // A room with no tabs has nothing to list, so the sidebar shows no "Room · 0 tabs" line.
+  if (owned.length === 0) {
+    return null
   }
   return (
     <div data-chat-room-tree={chat ?? ''} className="ms-5 mt-0.5 mb-1 flex flex-col">
