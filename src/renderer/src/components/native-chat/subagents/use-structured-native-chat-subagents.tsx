@@ -63,7 +63,15 @@ export function useStructuredNativeChatSubagents({
     target,
     paneKey,
     roster: controller.subagentRoster,
-    isVisible
+    isVisible,
+    stopSlot: (agentId) => (
+      <NativeChatStructuredSubagentStop
+        agentId={agentId}
+        paneKey={paneKey}
+        backgroundTasks={controller.backgroundTasks}
+        stop={stop}
+      />
+    )
   })
   const chip =
     isVisible && !cards.shown ? (
