@@ -1,6 +1,7 @@
 import { NativeChatTextAttachmentScope } from '../media/text/NativeChatTextAttachments'
 import { forwardRef } from 'react'
 import { NativeChatComposerPane } from './NativeChatComposerPane'
+import { ChatRoomComposerTop } from '@/fleet/chat-rooms/ChatRoomComposerTop'
 import type {
   NativeChatComposerHandle,
   NativeChatComposerProps
@@ -10,6 +11,8 @@ export const NativeChatComposer = forwardRef<NativeChatComposerHandle, NativeCha
   function NativeChatComposer(props, ref): React.JSX.Element {
     return (
       <NativeChatTextAttachmentScope enabled>
+        {/* Forca fork: notes the chat's first message, its default mode, and the room offer. */}
+        <ChatRoomComposerTop composer={props} />
         <NativeChatComposerPane {...props} ref={ref} />
       </NativeChatTextAttachmentScope>
     )

@@ -3324,6 +3324,18 @@
   },
   "fleet": {
     "chatRooms": {
+      "offer": {
+        "changes_one": "a change view",
+        "changes_other": "{{count}} change views",
+        "files_one": "a file",
+        "files_other": "{{count}} files",
+        "moved_one": "Moved {{count}} tab into this room",
+        "moved_other": "Moved {{count}} tabs into this room",
+        "pages_one": "a page",
+        "pages_other": "{{count}} pages",
+        "terminals_one": "a terminal",
+        "terminals_other": "{{count}} terminals"
+      },
       "tree": {
         "summary_one": "Room · {{count}} tab",
         "summary_other": "Room · {{count}} tabs"
