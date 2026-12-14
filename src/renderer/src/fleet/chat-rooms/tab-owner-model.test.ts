@@ -6,6 +6,7 @@ import {
   forgetChat,
   linkTabOwner,
   MAX_CLOSED_TABS_PER_WORKSPACE,
+  ownerThroughTerminal,
   parseTabOwners,
   workspaceOwners,
   type TabOwnersByWorkspace
@@ -49,6 +50,16 @@ describe('tab owner model', () => {
     expect(chatOpenTabIds(workspaceOwners(state, 'wt'), 'session:kept')).toEqual(['b2'])
     expect(chatOpenTabIds(workspaceOwners(state, 'wt'), 'session:gone')).toEqual([])
     expect(workspaceOwners(state, 'other').closed).toEqual([])
+  })
+
+  it("gives a tab opened from a room's terminal to the room, not to the terminal", () => {
+    const state = linkTabOwner({}, 'wt', 't1', { chat: 'session:room', by: 'user', at: 1 })
+    const owners = workspaceOwners(state, 'wt')
+    expect(ownerThroughTerminal(owners, 'tab:t1', false)).toBe('session:room')
+    // A terminal shown as a chat keeps what it opens; so do an unowned terminal and a native chat.
+    expect(ownerThroughTerminal(owners, 'tab:t1', true)).toBe('tab:t1')
+    expect(ownerThroughTerminal(owners, 'tab:t2', false)).toBe('tab:t2')
+    expect(ownerThroughTerminal(owners, 'session:s1', false)).toBe('session:s1')
   })
 
   it('keeps only the newest closed records', () => {
