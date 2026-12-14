@@ -78,17 +78,20 @@ Last updated: 2026-10-31.
   `npm run inspiration` updates them and prints new commits.
 - Competitor tracker: 21 competitors, the feature catalog, weekly real-use probes and release-note checks.
   → [competitors/README.md](competitors/README.md), [PARITY.md](competitors/PARITY.md)
+
 <!-- competitors:latest -->
-- **Competitor check 2026-11-09:** 431 change(s), 216 open gaps. → [report](competitors/reports/2026-11-09.md), [parity](competitors/PARITY.md)
+
+- **Competitor check 2026-11-23:** 880 change(s), 216 open gaps. → [report](competitors/reports/2026-11-23.md), [parity](competitors/PARITY.md)
+
 <!-- /competitors:latest -->
 
 ## Outside this repo
 
-| Where | Size | What |
-| --- | --- | --- |
-| `~/Developer/dunton-browse-issue02-task6-*` (5 folders) | 17 MB | Browse capture runs from 2026-09-02. |
-| `~/Developer/dunton-six-edge-runtime-*` (3 folders) | < 10 KB | Six-edge runtime observations. |
-| Claude Design project "Dunton" | — | Design boards (`eda95293-3b86-47e8-a6e2-d5fde640eaca`). Registry: [claude-design.json](docs/design-system/claude-design.json) |
+| Where                                                   | Size    | What                                                                                                                          |
+| ------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `~/Developer/dunton-browse-issue02-task6-*` (5 folders) | 17 MB   | Browse capture runs from 2026-09-02.                                                                                          |
+| `~/Developer/dunton-six-edge-runtime-*` (3 folders)     | < 10 KB | Six-edge runtime observations.                                                                                                |
+| Claude Design project "Dunton"                          | —       | Design boards (`eda95293-3b86-47e8-a6e2-d5fde640eaca`). Registry: [claude-design.json](docs/design-system/claude-design.json) |
 
 ## Done
 

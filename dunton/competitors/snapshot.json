@@ -1,10 +1,10 @@
 {
-  "checkedAt": "2026-11-09",
+  "checkedAt": "2026-12-07",
   "competitors": {
     "aside": {
-      "installed": "1.0.1022.1",
+      "installed": "2.0.2649.138",
       "latest": null,
-      "checkedAt": "2026-11-09",
+      "checkedAt": "2026-12-07",
       "seen": {
         "page:https://aside.com/changelog": [
           "e394a01047e67337",
@@ -615,40 +615,40 @@
           "detail": "needs a test account: npm run competitors -- login aside",
           "evidence": "cli",
           "probe": "aside-cli-task.mjs",
-          "at": "2026-11-09",
-          "version": "1.0.1022.1"
+          "at": "2026-11-23",
+          "version": "1.0.1116.2"
         },
         "agent-browser-tasks": {
           "result": "skipped",
           "detail": "needs a test account: npm run competitors -- login aside",
           "evidence": "cli",
           "probe": "aside-cli-task.mjs",
-          "at": "2026-11-09",
-          "version": "1.0.1022.1"
+          "at": "2026-11-23",
+          "version": "1.0.1116.2"
         },
         "priv-ad-blocking": {
           "result": "fail",
           "detail": "reached ads.pubmatic.com, static.criteo.net, acdn.adnxs.com",
           "evidence": "page",
           "probe": "ad-blocking.mjs",
-          "at": "2026-11-09",
-          "version": "1.0.1022.1"
+          "at": "2026-11-23",
+          "version": "1.0.1116.2"
         },
         "drm-playback": {
           "result": "fail",
           "detail": "com.widevine.alpha: NotSupportedError: Unsupported keySystem or supportedConfigurations.",
           "evidence": "page",
           "probe": "drm-playback.mjs",
-          "at": "2026-11-09",
-          "version": "1.0.1022.1"
+          "at": "2026-11-23",
+          "version": "1.0.1116.2"
         },
         "priv-tracker-protection": {
           "result": "fail",
           "detail": "reached connect.facebook.net, static.hotjar.com, bat.bing.com",
           "evidence": "page",
           "probe": "tracker-blocking.mjs",
-          "at": "2026-11-09",
-          "version": "1.0.1022.1"
+          "at": "2026-11-23",
+          "version": "1.0.1116.2"
         },
         "ai-page-chat": {
           "result": "absent",
@@ -923,13 +923,13 @@
           "version": "1.0.1022.1"
         }
       },
-      "probedAt": "2026-11-09",
+      "probedAt": "2026-11-23",
       "probeStatus": "probed"
     },
     "dia": {
       "installed": "1.56.0",
-      "latest": "1.56.0",
-      "checkedAt": "2026-11-09",
+      "latest": "1.60.1",
+      "checkedAt": "2026-12-07",
       "seen": {
         "sparkle:https://releases.diabrowser.com/BoostBrowser-updates.xml": [
           "New Version Available|1.54.2 (89247)",
@@ -956,7 +956,7 @@
           "detail": "reached ads.pubmatic.com, static.criteo.net, acdn.adnxs.com",
           "evidence": "page",
           "probe": "ad-blocking.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "1.56.0"
         },
         "drm-playback": {
@@ -964,7 +964,7 @@
           "detail": "MediaKeys created for com.widevine.alpha",
           "evidence": "page",
           "probe": "drm-playback.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "1.56.0"
         },
         "priv-tracker-protection": {
@@ -972,7 +972,7 @@
           "detail": "reached connect.facebook.net, static.hotjar.com, bat.bing.com",
           "evidence": "page",
           "probe": "tracker-blocking.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "1.56.0"
         },
         "ai-page-chat": {
@@ -1243,13 +1243,13 @@
           "version": "1.45.0"
         }
       },
-      "probedAt": "2026-11-09",
+      "probedAt": "2026-11-23",
       "probeStatus": "probed"
     },
     "arc": {
-      "installed": "1.172.1",
-      "latest": "1.172.1",
-      "checkedAt": "2026-11-09",
+      "installed": "1.173.1",
+      "latest": "1.176.1",
+      "checkedAt": "2026-12-07",
       "seen": {
         "sparkle:https://releases.arc.net/updates.xml": [
           "New Version Available|1.170.0 (89123)",
@@ -1259,28 +1259,28 @@
       },
       "probes": {
         "priv-ad-blocking": {
-          "result": "pass",
-          "detail": "blocked ads.pubmatic.com, acdn.adnxs.com; reached static.criteo.net",
+          "result": "error",
+          "detail": "launch failed: browserType.connectOverCDP: Timeout 30000ms exceeded.\nCall log:\n  - <ws preparing> retrieving websocket url from http://127.0.0.1:61437\n  - <ws connecting> ws://127.0.0.1:61437/devtools/browser/45baf466-8a77-4cae-99b4-997714788272\n  - <ws connected> ws://127.0.0.1:61437/devtools/browser/45baf466-8a77-4cae-99b4-997714788272\n",
           "evidence": "page",
           "probe": "ad-blocking.mjs",
-          "at": "2026-11-09",
-          "version": "1.172.1"
+          "at": "2026-11-23",
+          "version": "1.173.1"
         },
         "drm-playback": {
-          "result": "pass",
-          "detail": "MediaKeys created for com.widevine.alpha",
+          "result": "error",
+          "detail": "launch failed: browserType.connectOverCDP: Timeout 30000ms exceeded.\nCall log:\n  - <ws preparing> retrieving websocket url from http://127.0.0.1:61437\n  - <ws connecting> ws://127.0.0.1:61437/devtools/browser/45baf466-8a77-4cae-99b4-997714788272\n  - <ws connected> ws://127.0.0.1:61437/devtools/browser/45baf466-8a77-4cae-99b4-997714788272\n",
           "evidence": "page",
           "probe": "drm-playback.mjs",
-          "at": "2026-11-09",
-          "version": "1.172.1"
+          "at": "2026-11-23",
+          "version": "1.173.1"
         },
         "priv-tracker-protection": {
-          "result": "fail",
-          "detail": "reached static.hotjar.com, bat.bing.com; blocked connect.facebook.net",
+          "result": "error",
+          "detail": "launch failed: browserType.connectOverCDP: Timeout 30000ms exceeded.\nCall log:\n  - <ws preparing> retrieving websocket url from http://127.0.0.1:61437\n  - <ws connecting> ws://127.0.0.1:61437/devtools/browser/45baf466-8a77-4cae-99b4-997714788272\n  - <ws connected> ws://127.0.0.1:61437/devtools/browser/45baf466-8a77-4cae-99b4-997714788272\n",
           "evidence": "page",
           "probe": "tracker-blocking.mjs",
-          "at": "2026-11-09",
-          "version": "1.172.1"
+          "at": "2026-11-23",
+          "version": "1.173.1"
         },
         "ai-page-chat": {
           "result": "absent",
@@ -1549,13 +1549,13 @@
           "version": "1.170.0"
         }
       },
-      "probedAt": "2026-11-09",
+      "probedAt": "2026-11-23",
       "probeStatus": "probed"
     },
     "comet": {
       "installed": "155.0.8059.148",
       "latest": null,
-      "checkedAt": "2026-11-09",
+      "checkedAt": "2026-12-07",
       "seen": {
         "page:https://www.perplexity.ai/changelog": [
           "baddadd6d4b17fd6",
@@ -1582,15 +1582,15 @@
           "detail": "blocked ads.pubmatic.com, static.criteo.net, acdn.adnxs.com",
           "evidence": "page",
           "probe": "ad-blocking.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "155.0.8059.148"
         },
         "drm-playback": {
-          "result": "pass",
-          "detail": "MediaKeys created for com.widevine.alpha",
+          "result": "fail",
+          "detail": "com.widevine.alpha: NotSupportedError: Unsupported keySystem or supportedConfigurations.",
           "evidence": "page",
           "probe": "drm-playback.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "155.0.8059.148"
         },
         "priv-tracker-protection": {
@@ -1598,7 +1598,7 @@
           "detail": "blocked connect.facebook.net, static.hotjar.com, bat.bing.com",
           "evidence": "page",
           "probe": "tracker-blocking.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "155.0.8059.148"
         },
         "ai-page-chat": {
@@ -1872,13 +1872,13 @@
           "version": "152.0.7977.197"
         }
       },
-      "probedAt": "2026-11-09",
+      "probedAt": "2026-11-23",
       "probeStatus": "probed"
     },
     "chrome": {
-      "installed": "156.0.8078.80",
+      "installed": "158.0.8127.108",
       "latest": null,
-      "checkedAt": "2026-11-09",
+      "checkedAt": "2026-12-07",
       "seen": {
         "rss:https://blog.google/products/chrome/rss/": [
           "https://blog.google/products-and-platforms/products/chrome/tips-for-school-and-studying/",
@@ -1913,24 +1913,24 @@
           "detail": "reached ads.pubmatic.com, static.criteo.net, acdn.adnxs.com",
           "evidence": "page",
           "probe": "ad-blocking.mjs",
-          "at": "2026-11-09",
-          "version": "156.0.8078.80"
+          "at": "2026-11-23",
+          "version": "157.0.8103.79"
         },
         "drm-playback": {
           "result": "pass",
           "detail": "MediaKeys created for com.widevine.alpha",
           "evidence": "page",
           "probe": "drm-playback.mjs",
-          "at": "2026-11-09",
-          "version": "156.0.8078.80"
+          "at": "2026-11-23",
+          "version": "157.0.8103.79"
         },
         "priv-tracker-protection": {
           "result": "fail",
           "detail": "reached connect.facebook.net, static.hotjar.com, bat.bing.com",
           "evidence": "page",
           "probe": "tracker-blocking.mjs",
-          "at": "2026-11-09",
-          "version": "156.0.8078.80"
+          "at": "2026-11-23",
+          "version": "157.0.8103.79"
         },
         "ai-page-chat": {
           "result": "absent",
@@ -2204,13 +2204,13 @@
           "version": "156.0.8078.73"
         }
       },
-      "probedAt": "2026-11-09",
+      "probedAt": "2026-11-23",
       "probeStatus": "probed"
     },
     "brave": {
       "installed": "152.1.94.119",
       "latest": "1.98.63",
-      "checkedAt": "2026-11-09",
+      "checkedAt": "2026-12-07",
       "seen": {
         "atom:https://github.com/brave/brave-browser/releases.atom": [
           "tag:github.com,2008:Repository/110178895/v1.98.62",
@@ -2224,15 +2224,15 @@
           "detail": "blocked ads.pubmatic.com, static.criteo.net, acdn.adnxs.com",
           "evidence": "page",
           "probe": "ad-blocking.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "152.1.94.119"
         },
         "drm-playback": {
-          "result": "fail",
-          "detail": "com.widevine.alpha: NotSupportedError: Unsupported keySystem or supportedConfigurations.",
+          "result": "pass",
+          "detail": "MediaKeys created for com.widevine.alpha",
           "evidence": "page",
           "probe": "drm-playback.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "152.1.94.119"
         },
         "priv-tracker-protection": {
@@ -2240,7 +2240,7 @@
           "detail": "blocked connect.facebook.net, static.hotjar.com, bat.bing.com",
           "evidence": "page",
           "probe": "tracker-blocking.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "152.1.94.119"
         },
         "ai-page-chat": {
@@ -2517,13 +2517,13 @@
           "version": "152.1.94.119"
         }
       },
-      "probedAt": "2026-11-09",
+      "probedAt": "2026-11-23",
       "probeStatus": "probed"
     },
     "edge": {
-      "installed": "157.0.4341.42",
+      "installed": "158.0.4370.61",
       "latest": null,
-      "checkedAt": "2026-11-09",
+      "checkedAt": "2026-12-07",
       "seen": {
         "page:https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnote-stable-channel": [
           "8469cc7ccba14157",
@@ -2626,28 +2626,28 @@
       },
       "probes": {
         "priv-ad-blocking": {
-          "result": "fail",
-          "detail": "reached ads.pubmatic.com, static.criteo.net, acdn.adnxs.com",
+          "result": "error",
+          "detail": "page.evaluate: Target page, context or browser has been closed",
           "evidence": "page",
           "probe": "ad-blocking.mjs",
-          "at": "2026-11-09",
-          "version": "157.0.4341.42"
+          "at": "2026-11-23",
+          "version": "158.0.4370.33"
         },
         "drm-playback": {
-          "result": "pass",
-          "detail": "MediaKeys created for com.widevine.alpha",
+          "result": "error",
+          "detail": "page.goto: Target page, context or browser has been closed",
           "evidence": "page",
           "probe": "drm-playback.mjs",
-          "at": "2026-11-09",
-          "version": "157.0.4341.42"
+          "at": "2026-11-23",
+          "version": "158.0.4370.33"
         },
         "priv-tracker-protection": {
-          "result": "fail",
-          "detail": "reached connect.facebook.net, static.hotjar.com, bat.bing.com",
+          "result": "error",
+          "detail": "page.goto: Target page, context or browser has been closed",
           "evidence": "page",
           "probe": "tracker-blocking.mjs",
-          "at": "2026-11-09",
-          "version": "157.0.4341.42"
+          "at": "2026-11-23",
+          "version": "158.0.4370.33"
         },
         "ai-page-chat": {
           "result": "absent",
@@ -2918,13 +2918,13 @@
           "version": "156.0.4314.42"
         }
       },
-      "probedAt": "2026-11-09",
+      "probedAt": "2026-11-23",
       "probeStatus": "probed"
     },
     "opera": {
-      "installed": "139.0",
+      "installed": "140.0",
       "latest": null,
-      "checkedAt": "2026-11-09",
+      "checkedAt": "2026-12-07",
       "seen": {
         "rss:https://blogs.opera.com/desktop/feed/": [
           "https://blogs.opera.com/desktop/?p=10581",
@@ -2941,27 +2941,27 @@
       },
       "probes": {
         "priv-ad-blocking": {
-          "result": "error",
-          "detail": "ad-blocking.mjs timed out after 300s",
+          "result": "fail",
+          "detail": "reached ads.pubmatic.com, static.criteo.net, acdn.adnxs.com",
           "evidence": "page",
           "probe": "ad-blocking.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "139.0"
         },
         "drm-playback": {
-          "result": "error",
-          "detail": "drm-playback.mjs timed out after 150s",
+          "result": "pass",
+          "detail": "MediaKeys created for com.widevine.alpha",
           "evidence": "page",
           "probe": "drm-playback.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "139.0"
         },
         "priv-tracker-protection": {
-          "result": "error",
-          "detail": "tracker-blocking.mjs timed out after 300s",
+          "result": "fail",
+          "detail": "reached connect.facebook.net, static.hotjar.com, bat.bing.com",
           "evidence": "page",
           "probe": "tracker-blocking.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "139.0"
         },
         "ai-page-chat": {
@@ -3230,13 +3230,13 @@
           "version": "135.0"
         }
       },
-      "probedAt": "2026-11-09",
+      "probedAt": "2026-11-23",
       "probeStatus": "probed"
     },
     "vivaldi": {
       "installed": "8.2.4133.94",
-      "latest": "8.3.4191.30",
-      "checkedAt": "2026-11-09",
+      "latest": "8.3.4191.52",
+      "checkedAt": "2026-12-07",
       "seen": {
         "sparkle:https://update.vivaldi.com/update/1.0/public/mac/appcast.xml": [
           "8.2.4133.94|8.2.4133.94"
@@ -3260,7 +3260,7 @@
           "detail": "launch failed: timed out waiting for a browser tab (fetch failed)",
           "evidence": "page",
           "probe": "ad-blocking.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "8.2.4133.94"
         },
         "drm-playback": {
@@ -3268,7 +3268,7 @@
           "detail": "launch failed: timed out waiting for a browser tab (fetch failed)",
           "evidence": "page",
           "probe": "drm-playback.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "8.2.4133.94"
         },
         "priv-tracker-protection": {
@@ -3276,7 +3276,7 @@
           "detail": "launch failed: timed out waiting for a browser tab (fetch failed)",
           "evidence": "page",
           "probe": "tracker-blocking.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "8.2.4133.94"
         },
         "ai-page-chat": {
@@ -3547,13 +3547,13 @@
           "version": "8.2.4133.94"
         }
       },
-      "probedAt": "2026-11-09",
+      "probedAt": "2026-11-23",
       "probeStatus": "probed"
     },
     "zen": {
       "installed": "1.22b",
-      "latest": "1.24.1b",
-      "checkedAt": "2026-11-09",
+      "latest": "1.25.1b",
+      "checkedAt": "2026-12-07",
       "seen": {
         "atom:https://github.com/zen-browser/desktop/releases.atom": [
           "tag:github.com,2008:Repository/778556932/1.23.4b",
@@ -3574,7 +3574,7 @@
           "detail": "reached ads.pubmatic.com, static.criteo.net, acdn.adnxs.com",
           "evidence": "page",
           "probe": "ad-blocking.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "1.22b"
         },
         "drm-playback": {
@@ -3582,7 +3582,7 @@
           "detail": "MediaKeys created for com.widevine.alpha",
           "evidence": "page",
           "probe": "drm-playback.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "1.22b"
         },
         "priv-tracker-protection": {
@@ -3590,7 +3590,7 @@
           "detail": "reached connect.facebook.net, static.hotjar.com, bat.bing.com",
           "evidence": "page",
           "probe": "tracker-blocking.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "1.22b"
         },
         "ai-page-chat": {
@@ -3859,13 +3859,13 @@
           "version": "1.22b"
         }
       },
-      "probedAt": "2026-11-09",
+      "probedAt": "2026-11-23",
       "probeStatus": "probed"
     },
     "safari": {
       "installed": "27.2",
       "latest": null,
-      "checkedAt": "2026-11-09",
+      "checkedAt": "2026-12-07",
       "seen": {
         "rss:https://developer.apple.com/news/releases/rss/releases.rss": [],
         "rss:https://webkit.org/feed/": [
@@ -3885,7 +3885,7 @@
           "detail": "launch failed: session not created: Could not create a session: You must enable 'Allow remote automation' in the Developer section of Safari Settings to control Safari via WebDriver.",
           "evidence": "page",
           "probe": "ad-blocking.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "27.2"
         },
         "drm-playback": {
@@ -3893,7 +3893,7 @@
           "detail": "launch failed: session not created: Could not create a session: You must enable 'Allow remote automation' in the Developer section of Safari Settings to control Safari via WebDriver.",
           "evidence": "page",
           "probe": "drm-playback.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "27.2"
         },
         "priv-tracker-protection": {
@@ -3901,17 +3901,17 @@
           "detail": "launch failed: session not created: Could not create a session: You must enable 'Allow remote automation' in the Developer section of Safari Settings to control Safari via WebDriver.",
           "evidence": "page",
           "probe": "tracker-blocking.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "27.2"
         }
       },
-      "probedAt": "2026-11-09",
+      "probedAt": "2026-11-23",
       "probeStatus": "probed"
     },
     "helium": {
       "installed": "0.16.2.1",
-      "latest": "0.21.1.1",
-      "checkedAt": "2026-11-09",
+      "latest": "0.22.7.1",
+      "checkedAt": "2026-12-07",
       "seen": {
         "atom:https://github.com/imputnet/helium-macos/releases.atom": [
           "tag:github.com,2008:Repository/933200785/0.20.1.1",
@@ -3932,7 +3932,7 @@
           "detail": "blocked ads.pubmatic.com, static.criteo.net, acdn.adnxs.com",
           "evidence": "page",
           "probe": "ad-blocking.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "0.16.2.1"
         },
         "drm-playback": {
@@ -3940,7 +3940,7 @@
           "detail": "com.widevine.alpha: NotSupportedError: Unsupported keySystem or supportedConfigurations.",
           "evidence": "page",
           "probe": "drm-playback.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "0.16.2.1"
         },
         "priv-tracker-protection": {
@@ -3948,7 +3948,7 @@
           "detail": "blocked connect.facebook.net, static.hotjar.com, bat.bing.com",
           "evidence": "page",
           "probe": "tracker-blocking.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "0.16.2.1"
         },
         "ai-page-chat": {
@@ -4223,13 +4223,13 @@
           "version": "0.16.2.1"
         }
       },
-      "probedAt": "2026-11-09",
+      "probedAt": "2026-11-23",
       "probeStatus": "probed"
     },
     "crest": {
-      "installed": "0.8.50",
-      "latest": "0.8.195",
-      "checkedAt": "2026-11-09",
+      "installed": "0.12.0",
+      "latest": "0.12.15",
+      "checkedAt": "2026-12-07",
       "seen": {
         "sparkle:https://raw.githubusercontent.com/pauljoda/Crest/updates/appcast.xml": [
           "https://crestbrowser.com/"
@@ -4253,24 +4253,24 @@
           "detail": "reached ads.pubmatic.com, static.criteo.net, acdn.adnxs.com",
           "evidence": "page",
           "probe": "ad-blocking.mjs",
-          "at": "2026-11-09",
-          "version": "0.8.50"
+          "at": "2026-11-23",
+          "version": "0.10.24"
         },
         "drm-playback": {
           "result": "fail",
           "detail": "com.widevine.alpha: NotSupportedError: Unsupported keySystem or supportedConfigurations.",
           "evidence": "page",
           "probe": "drm-playback.mjs",
-          "at": "2026-11-09",
-          "version": "0.8.50"
+          "at": "2026-11-23",
+          "version": "0.10.24"
         },
         "priv-tracker-protection": {
           "result": "fail",
           "detail": "reached connect.facebook.net, static.hotjar.com, bat.bing.com",
           "evidence": "page",
           "probe": "tracker-blocking.mjs",
-          "at": "2026-11-09",
-          "version": "0.8.50"
+          "at": "2026-11-23",
+          "version": "0.10.24"
         },
         "ai-page-chat": {
           "result": "absent",
@@ -4537,17 +4537,15 @@
           "version": "0.8.50"
         }
       },
-      "probedAt": "2026-11-09",
+      "probedAt": "2026-11-23",
       "probeStatus": "probed"
     },
     "ardia": {
       "installed": "0.2.44",
-      "latest": "0.2.45",
-      "checkedAt": "2026-11-09",
+      "latest": "0.2.51",
+      "checkedAt": "2026-12-07",
       "seen": {
-        "sparkle:https://ardia.dev/appcast.xml": [
-          "https://github.com/mantrakp04/ardia"
-        ],
+        "sparkle:https://ardia.dev/appcast.xml": ["https://github.com/mantrakp04/ardia"],
         "page:https://ardia.dev/release-notes": [
           "b72ab6bf8db5e536",
           "85a98031e1547337",
@@ -5431,13 +5429,13 @@
           "version": "0.2.39"
         }
       },
-      "probedAt": "2026-11-09",
+      "probedAt": "2026-11-23",
       "probeStatus": "probed"
     },
     "openwork": {
       "installed": "0.18.63",
-      "latest": null,
-      "checkedAt": "2026-11-09",
+      "latest": "0.18.76",
+      "checkedAt": "2026-12-07",
       "seen": {
         "atom:https://github.com/different-ai/openwork/releases.atom": [
           "tag:github.com,2008:Repository/1133911335/alpha-windows-latest",
@@ -5453,13 +5451,13 @@
         ]
       },
       "probes": {},
-      "probedAt": "2026-11-09",
+      "probedAt": "2026-11-23",
       "probeStatus": "probed"
     },
     "opera-neon": {
       "installed": "138.0",
       "latest": null,
-      "checkedAt": "2026-11-09",
+      "checkedAt": "2026-12-07",
       "seen": {
         "page:https://www.operaneon.com/news": [
           "ae530f788e80af8d",
@@ -5484,9 +5482,7 @@
           "c6ba4d5608f40df3",
           "ea98711509a71ee4"
         ],
-        "rss:https://blogs.opera.com/news/feed/": [
-          "https://blogs.opera.com/news/?p=5069"
-        ]
+        "rss:https://blogs.opera.com/news/feed/": ["https://blogs.opera.com/news/?p=5069"]
       },
       "probes": {
         "priv-ad-blocking": {
@@ -5494,7 +5490,7 @@
           "detail": "blocked ads.pubmatic.com, static.criteo.net, acdn.adnxs.com",
           "evidence": "page",
           "probe": "ad-blocking.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "138.0"
         },
         "drm-playback": {
@@ -5502,7 +5498,7 @@
           "detail": "MediaKeys created for com.widevine.alpha",
           "evidence": "page",
           "probe": "drm-playback.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "138.0"
         },
         "priv-tracker-protection": {
@@ -5510,17 +5506,17 @@
           "detail": "blocked connect.facebook.net, static.hotjar.com; reached bat.bing.com",
           "evidence": "page",
           "probe": "tracker-blocking.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": "138.0"
         }
       },
-      "probedAt": "2026-11-09",
+      "probedAt": "2026-11-23",
       "probeStatus": "probed"
     },
     "fellou": {
       "installed": null,
       "latest": null,
-      "checkedAt": "2026-11-09",
+      "checkedAt": "2026-12-07",
       "seen": {
         "page:https://fellou.ai/": [
           "c61fdee58c3efc7b",
@@ -5630,13 +5626,13 @@
         ]
       },
       "probes": {},
-      "probedAt": "2026-11-09",
+      "probedAt": "2026-11-23",
       "probeStatus": "not installed at /Applications/Fellou.app"
     },
     "genspark": {
       "installed": null,
       "latest": null,
-      "checkedAt": "2026-11-09",
+      "checkedAt": "2026-12-07",
       "seen": {
         "page:https://www.genspark.ai/blog": [
           "b3e2b1d6f5f8149e",
@@ -5738,13 +5734,13 @@
         ]
       },
       "probes": {},
-      "probedAt": "2026-11-09",
+      "probedAt": "2026-11-23",
       "probeStatus": "not installed at /Applications/Genspark.app"
     },
     "firefox": {
       "installed": null,
       "latest": null,
-      "checkedAt": "2026-11-09",
+      "checkedAt": "2026-12-07",
       "seen": {
         "page:https://www.firefox.com/en-US/firefox/notes/": [
           "de5e3dd433d247cc",
@@ -5806,13 +5802,13 @@
         ]
       },
       "probes": {},
-      "probedAt": "2026-11-09",
+      "probedAt": "2026-11-23",
       "probeStatus": "not installed at /Applications/Firefox.app"
     },
     "browseros": {
       "installed": null,
-      "latest": "0.52.0",
-      "checkedAt": "2026-11-09",
+      "latest": "0.2.70.0",
+      "checkedAt": "2026-12-07",
       "seen": {
         "atom:https://github.com/browseros-ai/BrowserOS/releases.atom": [
           "tag:github.com,2008:Repository/985839104/claw-server/v0.0.87",
@@ -5909,13 +5905,13 @@
         ]
       },
       "probes": {},
-      "probedAt": "2026-11-09",
+      "probedAt": "2026-11-23",
       "probeStatus": "not installed at /Applications/BrowserOS.app"
     },
     "claude-for-chrome": {
       "installed": null,
       "latest": null,
-      "checkedAt": "2026-11-09",
+      "checkedAt": "2026-12-07",
       "seen": {
         "page:https://support.claude.com/en/articles/12138966-release-notes": [
           "7f5aa0a36c1ffa06",
@@ -6122,7 +6118,7 @@
         ]
       },
       "probes": {},
-      "probedAt": "2026-11-09",
+      "probedAt": "2026-11-23",
       "probeStatus": "nothing to probe"
     },
     "dunton": {
@@ -6132,7 +6128,7 @@
           "detail": "reached ads.pubmatic.com, static.criteo.net, acdn.adnxs.com",
           "evidence": "page",
           "probe": "ad-blocking.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": null
         },
         "drm-playback": {
@@ -6140,7 +6136,7 @@
           "detail": "MediaKeys created for com.widevine.alpha",
           "evidence": "page",
           "probe": "drm-playback.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": null
         },
         "priv-tracker-protection": {
@@ -6148,11 +6144,11 @@
           "detail": "reached connect.facebook.net, static.hotjar.com, bat.bing.com",
           "evidence": "page",
           "probe": "tracker-blocking.mjs",
-          "at": "2026-11-09",
+          "at": "2026-11-23",
           "version": null
         }
       },
-      "probedAt": "2026-11-09",
+      "probedAt": "2026-11-23",
       "probeStatus": "probed"
     }
   }
