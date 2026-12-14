@@ -38,6 +38,7 @@ export function SpaceSquare({
   return (
     <span
       aria-hidden
+      data-forca-space-square=""
       className={cn(
         'grid shrink-0 place-items-center font-bold uppercase',
         SQUARE_SIZE[size],

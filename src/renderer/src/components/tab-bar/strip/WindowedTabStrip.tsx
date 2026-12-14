@@ -2,6 +2,8 @@ import React, { useMemo, useState, type RefObject } from 'react'
 import { SortableContext } from '@dnd-kit/sortable'
 import { sameStringArray } from '@/runtime/web-session-tabs-sync/snapshots/state-equality-core'
 import { useActiveDragVisibleTabId } from '../../tab-group/drag/tab-drag-context'
+// Forca fork: the Huecode look's sliding glass lens under the active tab.
+import { useForcaTabLens } from '@/fleet/huecode/use-forca-tab-lens'
 import {
   buildTabStripSegments,
   useTabStripWindowState,
@@ -26,6 +28,7 @@ export function WindowedTabStrip({
   const count = sortableIds.length
   const { range, focusedSlotId } = useTabStripWindowState(stripRef, count, subscribeToStripResize)
   const activeDragVisibleTabId = useActiveDragVisibleTabId()
+  useForcaTabLens(stripRef, activeDragVisibleTabId !== null)
   const windowed = range !== null
   // Why keyed on sortableIds: they change only when tabs open, close or move, not on every tab write.
   const indexBySortableId = useMemo(
