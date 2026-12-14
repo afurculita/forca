@@ -1,6 +1,6 @@
 // Forca fork: `memory.layers`, the outside memory layers this machine connects. Anyone may list
-// them; only the person connects, changes, removes, or sends facts out (Mirror) and pulls them in
-// (Learn), because those choose what leaves this machine.
+// them; only the person connects, changes, removes, sets GBrain up, or sends facts out (Mirror)
+// and pulls them in (Learn), because those choose what leaves this machine and what it installs.
 import { MemoryLayers } from '../../../../../shared/rpc-contract/agent-memory-params'
 import {
   memoryLayerPreset,
@@ -20,6 +20,7 @@ import {
   readMemoryLayers
 } from '../../../../fleet/memory-layers/memory-layers'
 import { kickMemoryLayerMirror } from '../../../../fleet/memory-layers/memory-layers-runtime'
+import { setUpGbrain } from '../../../../fleet/memory-layers/gbrain-setup'
 import { defineMethod, InvalidArgumentError } from '../../core'
 import { requirePerson } from '../agent-memory-person'
 
@@ -85,6 +86,9 @@ export const FLEET_MEMORY_LAYER_METHODS = [
       }
       if (action === 'mirror') {
         return mirrorMemoryLayers()
+      }
+      if (action === 'setup-gbrain') {
+        return { ...(await setUpGbrain()), ...(await listed()) }
       }
       const layer = await layerOf(params.id)
       if (action === 'remove') {

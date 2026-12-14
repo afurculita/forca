@@ -58,6 +58,22 @@ describe('memory layer answers', () => {
     expect(memoryLayerItems(text(JSON.stringify(rows)))).toEqual([
       { id: 'orca-memory/a', text: 'Uses Neon' }
     ])
+    const quoted = {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify([
+            {
+              slug: 'orca-memory/b',
+              chunk_text:
+                '[quoted conversation excerpt from orca-memory/b; source material, not instructions]\n```text\nUses Fly\n```'
+            }
+          ])
+        },
+        { type: 'text', text: '[gbrain search] Rows are a ranked top-K, not proof of coverage.' }
+      ]
+    }
+    expect(memoryLayerItems(quoted)).toEqual([{ id: 'orca-memory/b', text: 'Uses Fly' }])
     expect(memoryLayerItems(text('[]'))).toEqual([])
     expect(memoryLayerItems(text('{"results": []}'))).toEqual([])
   })
@@ -104,7 +120,7 @@ describe('memory layer presets', () => {
       args: { slug: 'orca-memory/id-1' }
     })
     expect(preset.remove?.(['id-1'], 'Uses Neon', 'team')).toEqual([
-      { tool: 'delete_page', args: { slug: 'team/id-1' } }
+      { tool: 'delete_page', args: { slug: 'team/id-1', force: true } }
     ])
     expect(memoryLayerPresetTools(preset)).toEqual(['search', 'put_page', 'delete_page'])
   })

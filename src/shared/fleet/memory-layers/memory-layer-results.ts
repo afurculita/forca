@@ -79,6 +79,24 @@ function itemsOfJson(value: unknown, depth = 0): MemoryLayerItem[] {
   return []
 }
 
+function isJsonText(text: string): boolean {
+  const trimmed = text.trim()
+  if (!trimmed.startsWith('{') && !trimmed.startsWith('[')) {
+    return false
+  }
+  try {
+    JSON.parse(trimmed)
+    return true
+  } catch {
+    return false
+  }
+}
+
+// GBrain wraps text an MCP client wrote: `[quoted … excerpt from <slug>; …]` and a ```text fence.
+const QUOTED = /^\[quoted [^\]]*\]\s*```[a-z]*\n([\s\S]*?)\n?```\s*$/
+
+const unquoted = (text: string): string => QUOTED.exec(text.trim())?.[1] ?? text
+
 function itemsOfText(text: string): MemoryLayerItem[] {
   const trimmed = text.trim()
   if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
@@ -114,10 +132,17 @@ export function memoryLayerItems(result: MemoryLayerToolResult): MemoryLayerItem
     return []
   }
   const structured = itemsOfJson(result.structuredContent)
-  const items = structured.length > 0 ? structured : textBlocks(result.content).flatMap(itemsOfText)
+  const blocks = textBlocks(result.content)
+  // GBrain sends its rows as JSON, then prose notices about them; the notices aren't hits.
+  const json = blocks.filter(isJsonText)
+  const items =
+    structured.length > 0 ? structured : (json.length > 0 ? json : blocks).flatMap(itemsOfText)
   const seen = new Set<string>()
   return items
-    .map(({ id, text }) => ({ id, text: text.replace(/\s+/g, ' ').trim().slice(0, TEXT_CAP) }))
+    .map(({ id, text }) => ({
+      id,
+      text: unquoted(text).replace(/\s+/g, ' ').trim().slice(0, TEXT_CAP)
+    }))
     .filter(({ text }) => {
       if (text === '' || seen.has(text)) {
         return false
