@@ -32,17 +32,6 @@ function connectThrough(port: number, token: string, host: string): Promise<stri
   })
 }
 
-async function waitFor<T>(read: () => T | null | undefined): Promise<T> {
-  for (let attempt = 0; attempt < 50; attempt += 1) {
-    const value = read()
-    if (value) {
-      return value
-    }
-    await new Promise((resolve) => setTimeout(resolve, 100))
-  }
-  throw new Error('timed out')
-}
-
 describe.runIf(process.platform === 'darwin')('website filter keeper', () => {
   beforeAll(() => {
     process.env.HOME = home
@@ -80,7 +69,11 @@ describe.runIf(process.platform === 'darwin')('website filter keeper', () => {
     const blocked = await connectThrough(port ?? 0, token, 'not-listed.example.com')
     expect(blocked).toContain('x-proxy-error: blocked-by-allowlist')
     const blocks = join(home, '.orca', 'fleet-agent-network', 'blocks')
-    const name = await waitFor(() => readdirSync(blocks)[0])
+    const name = await vi.waitFor(() => {
+      const first = readdirSync(blocks)[0]
+      expect(first).toBeDefined()
+      return first ?? ''
+    })
     expect(JSON.parse(readFileSync(join(blocks, name), 'utf8'))).toMatchObject({
       sessionId: 'chat-1',
       host: 'not-listed.example.com',
@@ -90,18 +83,15 @@ describe.runIf(process.platform === 'darwin')('website filter keeper', () => {
     expect(await sessions.agentNetworkSessionCwd('chat-1')).toBe(home)
 
     // A second process finds the port taken by Forca and keeps it; when the first one goes away,
-    // the second takes the same port, so running agents keep their proxy address.
+    // the second takes the same port on its own, so running agents keep their proxy address.
     const { keeper: other } = await freshProcess()
     expect(await other.ensureAgentNetworkProxy()).toBe(port)
     expect(other.agentNetworkServerForTests()).toBeNull()
-    await new Promise<void>((resolve) =>
-      keeper.agentNetworkServerForTests()?.close(() => resolve())
-    )
-    await other.ensureAgentNetworkProxy()
-    expect(other.agentNetworkServerForTests()).not.toBeNull()
+    keeper.stopAgentNetworkProxyForTests()
+    await vi.waitFor(() => expect(other.agentNetworkServerForTests()).not.toBeNull())
     const again = await connectThrough(port ?? 0, token, 'docs.example.org')
     // Allowed by the user's list: past the filter (the dial may fail offline, never a 403/407).
     expect(again).not.toMatch(/^HTTP\/1.1 40[37]/)
-    other.agentNetworkServerForTests()?.close()
+    other.stopAgentNetworkProxyForTests()
   })
 })
