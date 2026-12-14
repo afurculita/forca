@@ -4,7 +4,9 @@ import type {
   NativeChatSubagentEntry,
   NativeChatSubagentState
 } from '../../native-chat/native-chat-types'
+import { isCommandToolName } from '../../native-chat/tools/native-chat-tool-activity'
 import { nativeChatTurnDiffs } from '../../native-chat/tools/native-chat-turn-diffs'
+import { shellCommandText, shellWrittenPaths } from './session-recap-shell-writes'
 import {
   SESSION_RECAP_MAIN_AGENT,
   type SessionRecapAgent,
@@ -72,6 +74,43 @@ function agentParents(messages: readonly NativeChatMessage[]): Map<string, strin
   return parents
 }
 
+/** One path spelled relative and one absolute name the same file when the absolute one ends with it. */
+function samePath(left: string, right: string): boolean {
+  return left === right || left.endsWith(`/${right}`) || right.endsWith(`/${left}`)
+}
+
+/** Files written by shell commands that no Edit or Write call already listed. Line counts are
+ *  unknown, so they stay 0 and the row shows no `+/-`. */
+function addShellWrittenFiles(
+  files: SessionRecapFile[],
+  messages: readonly NativeChatMessage[],
+  fileKey: (path: string) => string
+): void {
+  for (const message of messages) {
+    const agent = message.agentId ?? SESSION_RECAP_MAIN_AGENT
+    for (const block of message.blocks) {
+      if (block.type !== 'tool-call' || !isCommandToolName(block.name)) {
+        continue
+      }
+      const command = shellCommandText(block.input)
+      for (const path of command ? shellWrittenPaths(command) : []) {
+        const key = fileKey(path)
+        const known = files.find((file) => samePath(fileKey(file.path), key))
+        if (!known) {
+          files.push({ path, added: 0, removed: 0, deleted: false, agents: [agent] })
+          continue
+        }
+        if (path.startsWith('/') && !known.path.startsWith('/')) {
+          known.path = path
+        }
+        if (!known.agents.includes(agent)) {
+          known.agents.push(agent)
+        }
+      }
+    }
+  }
+}
+
 /** Files, line totals, subagents and the "now" line for the whole chat. */
 export function buildSessionRecapFacts(input: SessionRecapFactsInput): SessionRecapFacts {
   const keys = input.messages.map(() => WHOLE_CHAT)
@@ -96,6 +135,7 @@ export function buildSessionRecapFacts(input: SessionRecapFactsInput): SessionRe
       agents
     }
   })
+  addShellWrittenFiles(files, input.messages, input.fileKey ?? ((path) => path))
   return {
     files,
     added: diff?.added ?? 0,
