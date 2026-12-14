@@ -166,6 +166,17 @@ test('spaces: one project at a time, switched from the dock, ⌘ number and a si
   await expect(orcaPage.locator('[data-forca-space-sidebar]')).toContainText(
     'Fix checkout tax rounding'
   )
+  // Right-click on a chat row opens the same menu as in the normal sidebar.
+  await orcaPage
+    .locator('[data-forca-space-sidebar] [data-forca-space-chat]')
+    .filter({ hasText: 'Fix checkout tax rounding' })
+    .first()
+    .click({ button: 'right' })
+  const menu = orcaPage.locator('[role="menu"]').first()
+  await expect(menu).toBeVisible()
+  await expect(menu.locator('[role="menuitem"]').first()).toBeVisible()
+  await orcaPage.screenshot({ path: '/tmp/forca-space-chat-menu.png' })
+  await orcaPage.keyboard.press('Escape')
   await orcaPage.locator('[data-sidebar-content-shell]').screenshot({
     path: '/tmp/forca-step5-sidebar.png'
   })
