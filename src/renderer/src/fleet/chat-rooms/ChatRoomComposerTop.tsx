@@ -46,7 +46,9 @@ export function ChatRoomComposerTop({
   const started = useChatRoomStart((s) => chat !== null && s.started[chat] === true)
   const markStarted = useChatRoomStart((s) => s.markStarted)
   const mode = useChatRunDefault()
-  const hasRoomEntry = useChatRooms((s) => chat !== null && s.rooms[chat] !== undefined)
+  const hasRoomEntry = useChatRooms(
+    (s) => chat !== null && (s.rooms[chat] !== undefined || s.decided[chat] === true)
+  )
   useEffect(() => {
     if (chat && messageCount > 0) {
       markStarted(chat)

@@ -1,11 +1,10 @@
 import { useMemo } from 'react'
 import { useAppStore } from '@/store/index'
-import { useShallow } from '@/store/shallow'
 import type { TabGroupWorktreeSnapshot } from '@/components/tab-group/workspace-model/useTabGroupItemProjections'
 import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import {
-  chatSideView,
   foldRoomSplit,
+  leftPaneChat,
   sideHasOwnTab,
   type ChatRoomView,
   type ChatSideView
@@ -26,24 +25,28 @@ export function useChatRoomView(worktreeId: string): ChatRoomView | null {
   }, [side, worktreeId])
 }
 
-/** The chat in the left room pane, room or not, or null. Re-renders only when the answer changes. */
+/**
+ * The chat in the left room pane, room or not, or null. Re-renders only when the answer changes:
+ * it reads this workspace's panes and the one chat's room flag, not the whole saved room map.
+ */
 export function useChatSideView(worktreeId: string): ChatSideView | null {
-  const data = useChatRooms(useShallow((s) => ({ rooms: s.rooms, panes: s.panes })))
+  const panes = useChatRooms((s) => s.panes[worktreeId])
   const key = useAppStore((state) => {
-    const view = chatSideView(state, data, worktreeId)
-    return view
-      ? `${view.chat}\0${view.chatTabId}\0${view.left}\0${view.right}\0${view.room ? 1 : 0}`
-      : ''
+    const left = leftPaneChat(
+      state.groupsByWorktree[worktreeId] ?? [],
+      state.unifiedTabsByWorktree[worktreeId] ?? [],
+      panes
+    )
+    return left ? `${left.chat}\0${left.chatTabId}\0${left.shownAsChat ? 1 : 0}` : ''
   })
+  const [chat, chatTabId, shownAsChat] = key ? key.split('\0') : []
+  const room = useChatRooms((s) => !!chat && isChatKey(chat) && s.rooms[chat]?.on === true)
   return useMemo(() => {
-    if (!key) {
+    if (!panes || !chat || !isChatKey(chat) || !chatTabId || (shownAsChat !== '1' && !room)) {
       return null
     }
-    const [chat, chatTabId, left, right, room] = key.split('\0')
-    return chat && isChatKey(chat) && chatTabId && left && right
-      ? { worktreeId, chat, chatTabId, left, right, room: room === '1' }
-      : null
-  }, [key, worktreeId])
+    return { worktreeId, chat, chatTabId, left: panes.left, right: panes.right, room }
+  }, [chat, chatTabId, panes, room, shownAsChat, worktreeId])
 }
 
 /**

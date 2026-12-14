@@ -4,7 +4,7 @@ import type {
   TabGroup,
   TabGroupLayoutNode
 } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import { isChatKey, type ChatKey } from './tab-owner-model'
+import type { ChatKey } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
 
 /** How much of the width the chat takes in a room, as a share of the split. */
@@ -20,6 +20,8 @@ export type ChatRoomEntry = {
   lastTabId: string | null
   /** Whether the room's tabs unfold under its row in the sidebar. */
   treeOpen: boolean
+  /** A terminal chat's workspace, so its entry goes once its tab is gone from there. */
+  worktreeId?: string
 }
 
 /** The two panes rooms use in a workspace: the chat on the left, its tabs on the right. */
@@ -124,18 +126,17 @@ export function chatSideView(
   )
 }
 
-/** A chat to the person: a native chat, or a terminal shown as one. A plain terminal is not. */
-function isShownAsChat(tab: Tab, data: ChatRoomData, chat: ChatKey): boolean {
-  return tab.contentType === 'agent-session' || tab.viewMode === 'chat' || isChatRoomOn(data, chat)
-}
+/**
+ * The chat tab shown in a workspace's left room pane, before asking whether it is a room.
+ * `shownAsChat`: a native chat, or a terminal shown as one. A plain terminal counts only as a room.
+ */
+export type LeftPaneChat = { chat: ChatKey; chatTabId: string; shownAsChat: boolean }
 
-function workspaceSideView(
+export function leftPaneChat(
   groups: readonly TabGroup[],
   tabs: readonly Tab[],
-  data: ChatRoomData,
-  worktreeId: string
-): ChatSideView | null {
-  const panes = data.panes[worktreeId]
+  panes: ChatRoomPanes | undefined
+): LeftPaneChat | null {
   if (!panes || panes.left === panes.right) {
     return null
   }
@@ -145,16 +146,32 @@ function workspaceSideView(
   }
   const chatTab = tabs.find((tab) => tab.id === left.activeTabId)
   const chat = chatTab ? chatKeyForTab(chatTab) : null
-  if (!chatTab || !chat || !isShownAsChat(chatTab, data, chat)) {
+  if (!chatTab || !chat) {
+    return null
+  }
+  const shownAsChat = chatTab.contentType === 'agent-session' || chatTab.viewMode === 'chat'
+  return { chat, chatTabId: chatTab.id, shownAsChat }
+}
+
+function workspaceSideView(
+  groups: readonly TabGroup[],
+  tabs: readonly Tab[],
+  data: ChatRoomData,
+  worktreeId: string
+): ChatSideView | null {
+  const panes = data.panes[worktreeId]
+  const left = leftPaneChat(groups, tabs, panes)
+  const room = left !== null && isChatRoomOn(data, left.chat)
+  if (!panes || !left || (!left.shownAsChat && !room)) {
     return null
   }
   return {
     worktreeId,
-    chat,
-    chatTabId: chatTab.id,
+    chat: left.chat,
+    chatTabId: left.chatTabId,
     left: panes.left,
     right: panes.right,
-    room: isChatRoomOn(data, chat)
+    room
   }
 }
 
@@ -317,36 +334,4 @@ export function foldRoomSplit(
 export function matchesTabSearch(title: string, query: string): boolean {
   const needle = query.trim().toLowerCase()
   return needle.length === 0 || title.toLowerCase().includes(needle)
-}
-
-function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? Object.fromEntries(Object.entries(value))
-    : null
-}
-
-/** Reads saved rooms, dropping anything broken instead of failing. */
-export function parseChatRoomData(raw: unknown): ChatRoomData {
-  const record = asRecord(raw)
-  const rooms: ChatRoomData['rooms'] = {}
-  for (const [chat, value] of Object.entries(asRecord(record?.rooms) ?? {})) {
-    const entry = asRecord(value)
-    if (!isChatKey(chat) || !entry) {
-      continue
-    }
-    rooms[chat] = {
-      on: entry.on === true,
-      ratio: clampRoomRatio(typeof entry.ratio === 'number' ? entry.ratio : DEFAULT_ROOM_RATIO),
-      lastTabId: typeof entry.lastTabId === 'string' ? entry.lastTabId : null,
-      treeOpen: entry.treeOpen !== false
-    }
-  }
-  const panes: ChatRoomData['panes'] = {}
-  for (const [worktreeId, value] of Object.entries(asRecord(record?.panes) ?? {})) {
-    const entry = asRecord(value)
-    if (entry && typeof entry.left === 'string' && typeof entry.right === 'string') {
-      panes[worktreeId] = { left: entry.left, right: entry.right }
-    }
-  }
-  return { rooms, panes }
 }
