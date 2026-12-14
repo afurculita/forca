@@ -1021,6 +1021,7 @@
     "fleetTrackers.archivedWorkspaces",
     "fleetTrackers.asanaConnect",
     "fleetTrackers.asanaDisconnect",
+    "fleetTrackers.chatWork",
     "fleetTrackers.comments",
     "fleetTrackers.config",
     "fleetTrackers.create",

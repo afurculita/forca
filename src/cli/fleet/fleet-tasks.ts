@@ -28,6 +28,7 @@ import {
   formatFleetTaskPage,
   formatFleetTrackers
 } from './fleet-tasks-format'
+import { ORCA_AGENT_SESSION_ID_ENV } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import { FLEET_GOAL_HANDLERS, goalsOf, planningPatchFromFlags } from './fleet-tasks-goals'
 import { resolveTaskArg } from './fleet-task-arg'
 
@@ -138,6 +139,15 @@ async function patchFromFlags(
   return { ...patch, ...(await planningPatchFromFlags(context, sourceId)) }
 }
 
+/**
+ * The Orca chat running this command, so a Local task remembers the chats that worked on it and
+ * the chat's recap can show their goal (fleet/plans/work-tracking.md, phase C).
+ */
+function chatOf(adapter: string): Pick<TaskPatch, 'chatId'> {
+  const chatId = process.env[ORCA_AGENT_SESSION_ID_ENV]?.trim()
+  return adapter === 'local' && chatId ? { chatId } : {}
+}
+
 /** Prints a task with its goal's name, which the task itself holds only as an id. */
 async function printTask(
   context: HandlerContext,
@@ -185,7 +195,7 @@ export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
     const patch = await patchFromFlags(context, adapter, sourceId)
     const response = await context.client.call<FleetTask>('fleetTrackers.create', {
       adapter,
-      task: { ...patch, sourceId, title }
+      task: { ...patch, ...chatOf(adapter), sourceId, title }
     })
     await printTask(context, response)
   },
@@ -195,7 +205,10 @@ export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
     if (!Object.keys(patch).length) {
       throw new RuntimeClientError('invalid_argument', 'Nothing to change. Pass at least one flag.')
     }
-    const response = await context.client.call<FleetTask>('fleetTrackers.update', { ref, patch })
+    const response = await context.client.call<FleetTask>('fleetTrackers.update', {
+      ref,
+      patch: { ...patch, ...chatOf(ref.adapter) }
+    })
     await printTask(context, response)
   },
   'fleet-tasks comment list': async (context) => {

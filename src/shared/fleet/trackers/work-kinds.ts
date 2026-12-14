@@ -57,6 +57,24 @@ export function workLeftText(left: WorkLeft): string {
   return parts.length ? parts.join(' · ') : 'Nothing left'
 }
 
+/**
+ * A plan's progress in one line: "2 of 4 phases · 1 follow-up · 1 decision". A goal with no phases
+ * counts all its tasks instead: "3 of 7 done · 1 to verify".
+ */
+export function workProgressText(
+  tasks: readonly Pick<FleetTaskSummary, 'labels' | 'status'>[]
+): string {
+  const phases = tasks.filter((task) => workKind(task) === 'phase')
+  const doneOf = (list: typeof tasks) => list.filter((task) => !isOpenTask(task)).length
+  const head = phases.length
+    ? `${doneOf(phases)} of ${plural(phases.length, 'phase', 'phases')}`
+    : `${doneOf(tasks)} of ${tasks.length} done`
+  const left = workLeft(tasks)
+  // With no phases the head already counts plain tasks.
+  const rest = workLeftText({ ...left, phase: 0, other: phases.length ? left.other : 0 })
+  return rest === 'Nothing left' ? head : `${head} · ${rest}`
+}
+
 export type WorkTreeNode<T extends Task> = { task: T; children: WorkTreeNode<T>[] }
 
 const keyNumber = (task: Task) => Number(/(\d+)$/.exec(task.key ?? '')?.[1] ?? Number.MAX_VALUE)

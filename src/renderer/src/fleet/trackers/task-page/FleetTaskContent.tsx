@@ -47,14 +47,20 @@ export function FleetTaskContent({
   // An automatic move (or its undo) changes tasks while this page is open.
   useEffect(() => onFleetTasksChanged(reload), [reload])
 
-  // Cmd-J opens a task here, before or after this page is on screen.
+  // Cmd-J opens a task here, and a chat's recap a goal, before or after this page is on screen.
   useEffect(() => {
     const openRequested = (): void => {
-      const ref = takeFleetTaskOpenRequest()
-      if (ref) {
-        show(ref.adapter, ref.sourceId)
-        setOpenRef(ref)
+      const request = takeFleetTaskOpenRequest()
+      if (!request) {
+        return
       }
+      if (request.kind === 'task') {
+        show(request.ref.adapter, request.ref.sourceId)
+      } else {
+        setScope(request.scope)
+      }
+      // A goal's page shows only once no task is open over it.
+      setOpenRef(request.kind === 'task' ? request.ref : null)
     }
     openRequested()
     return onFleetTaskOpenRequest(openRequested)
