@@ -10,7 +10,6 @@ import {
   SUPPORTED_PROTOCOL_VERSIONS,
   type JSONRPCMessage
 } from '@modelcontextprotocol/sdk/types.js'
-import { waitForShutdown } from '../../main/mcp-servers/agent-files/mcp-http-bridge-protocol'
 import type { HandlerContext } from '../dispatch/dispatch'
 import { pastChatsText } from './memory-past-chats'
 
@@ -158,6 +157,18 @@ export async function memoryMcpAnswer(
 }
 
 /** Serves until the client closes stdin. */
+
+// Why: the CLI build ships only src/cli and src/shared, so this can't import main's copy.
+const waitForShutdown = (): Promise<void> =>
+  new Promise((resolve) => {
+    const done = (): void => {
+      process.stdin.off('end', done).off('close', done)
+      process.off('SIGINT', done).off('SIGTERM', done)
+      resolve()
+    }
+    process.stdin.once('end', done).once('close', done)
+    process.once('SIGINT', done).once('SIGTERM', done)
+  })
 export async function serveMemoryMcp(ctx: HandlerContext, version: string): Promise<void> {
   const stdio = new StdioServerTransport()
   stdio.onmessage = (message) => {
