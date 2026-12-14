@@ -36146,6 +36146,26 @@
       "saveFailed": "Could not change the sandbox.",
       "passFailed": "Could not turn the sandbox off for this chat.",
       "runOutsideOnce": "Run outside the sandbox once"
+    },
+    "agentNetwork": {
+      "invalidSite": "Use a host name like example.com, *.example.com or **.example.com.",
+      "duplicateSite": "This site is already in the list.",
+      "siteNotFound": "This site is no longer in the list.",
+      "unsupportedRepo": "This project's agents run on another machine, which keeps its own list.",
+      "saveFailed": "Could not save.",
+      "noSites": "No sites added yet.",
+      "removeSite": "Remove {{site}}",
+      "addSiteLabel": "Website to allow",
+      "addSite": "Add",
+      "title": "Limit websites (beta)",
+      "description": "Sandboxed agents reach only the sites below, package registries, GitHub and their own service. Other sites are blocked, and the chat offers \"Allow this site\". Applies to agents started after you change it.",
+      "projectSites": "Sites for this project",
+      "allSites": "Sites for all projects",
+      "defaults": "Always allowed ({{count}})",
+      "defaultsNote": "Plus each agent's own API and sign-in sites. A WebFetch(domain:…) deny rule blocks a site even if it is listed.",
+      "allowFailed": "Could not allow this site.",
+      "allowSite": "Allow this site",
+      "sitePlaceholder": "example.com"
     }
   },
   "projectSetup": {
