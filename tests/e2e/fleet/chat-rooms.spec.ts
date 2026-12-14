@@ -4,7 +4,12 @@ import { createServer, type Server } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { promisify } from 'node:util'
-import { expect, type ElectronApplication, type Page } from '@stablyai/playwright-test'
+import {
+  expect,
+  type ElectronApplication,
+  type Locator,
+  type Page
+} from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
 import { makeChatRoom } from './chat-room-hook'
@@ -191,13 +196,13 @@ test('two chat rooms in one workspace swap both sides and keep their tabs and wi
     await expect.poll(() => tabGroup(orcaPage, worktreeId, chatA.tabId)).toBe(left)
     expect(await tabGroup(orcaPage, worktreeId, chatB.tabId)).not.toBe(left)
     const strip = orcaPage.locator(`[data-tab-group-strip-id="${right}"]`)
-    await expect(strip).toContainText('Page A1')
-    await expect(strip).not.toContainText('Page B1')
+    await expectStripPage(orcaPage, strip, worktreeId, 'Page A1', true)
+    await expectStripPage(orcaPage, strip, worktreeId, 'Page B1', false)
     await expect.poll(() => roomRatio(orcaPage, worktreeId)).toBeCloseTo(0.38, 2)
 
     // An agent page opened while the room is on screen lands on its right and is the room's.
     await openPage(electronApp, worktreeId, chatA, `${base}/a2`)
-    await expect(strip).toContainText('Page A2')
+    await expectStripPage(orcaPage, strip, worktreeId, 'Page A2', true)
 
     // Room A gets a wider chat: the divider moves 2% per arrow key.
     const divider = roomDivider(orcaPage, left)
@@ -267,8 +272,8 @@ test('two chat rooms in one workspace swap both sides and keep their tabs and wi
     await makeChatRoom(orcaPage, chatB.key)
     const barB = orcaPage.locator(`[data-chat-room-tree-button="${chatB.key}"]`)
     await expect(barB).toBeVisible()
-    await expect(strip).toContainText('Page B1')
-    await expect(strip).not.toContainText('Page A1')
+    await expectStripPage(orcaPage, strip, worktreeId, 'Page B1', true)
+    await expectStripPage(orcaPage, strip, worktreeId, 'Page A1', false)
     await expect.poll(() => roomRatio(orcaPage, worktreeId)).toBeCloseTo(0.38, 2)
 
     // The chat stays between 25% and 70%; a double-click puts it back to 38%.
@@ -329,7 +334,7 @@ test('two chat rooms in one workspace swap both sides and keep their tabs and wi
       { tabId: terminalTabId, terminalId: '', key: `tab:${terminalTabId}` },
       `${base}/a3`
     )
-    await expect(strip).toContainText('Page A3')
+    await expectStripPage(orcaPage, strip, worktreeId, 'Page A3', true)
     const a3 = await pageTabId(orcaPage, worktreeId, 'Page A3')
     await expect
       .poll(() =>
@@ -362,6 +367,39 @@ function tabGroup(page: Page, worktreeId: string, tabId: string): Promise<string
 }
 
 /** The strip entry of a test page, found by its title. */
+/** Whether the strip shows a page. Found by tab id, since an agent-driven page is labelled by its
+ *  driver ("Agent · working on the page") instead of its title. */
+async function expectStripPage(
+  page: Page,
+  strip: Locator,
+  worktreeId: string,
+  title: string,
+  shown: boolean
+): Promise<void> {
+  await expect
+    .poll(async () => {
+      const ids = await page.evaluate(
+        ({ worktreeId, title }) => {
+          const state = window.__store?.getState()
+          const browser = state?.browserTabsByWorktree[worktreeId]?.find(
+            (tab) => tab.title === title
+          )
+          const unified = state?.unifiedTabsByWorktree[worktreeId]?.find(
+            (tab) => tab.entityId === browser?.id
+          )?.id
+          return [browser?.id, unified].filter((id): id is string => Boolean(id))
+        },
+        { worktreeId, title }
+      )
+      if (ids.length === 0) {
+        return 'hidden'
+      }
+      const count = await strip.locator(ids.map((id) => `[data-tab-id="${id}"]`).join(', ')).count()
+      return count > 0 ? 'shown' : 'hidden'
+    })
+    .toBe(shown ? 'shown' : 'hidden')
+}
+
 function pageTabId(page: Page, worktreeId: string, title: string): Promise<string> {
   return page.evaluate(
     ({ worktreeId, title }) => {
@@ -414,15 +452,15 @@ test('the right side shows only the chat on the left: after a close, and for a p
     // B's page is the pane's most recent tab before A's: view B, back to A, view A2, close A2.
     await activate('Page B1')
     await show(chatA)
-    await expect(strip).toContainText('Page A1')
+    await expectStripPage(orcaPage, strip, worktreeId, 'Page A1', true)
     await activate('Page A2')
     await expect.poll(() => activeRightTitle(orcaPage, worktreeId, right)).toBe('Page A2')
     const a2 = await pageTabId(orcaPage, worktreeId, 'Page A2')
     await orcaPage.evaluate((id) => window.__store?.getState().closeUnifiedTab(id), a2)
     // A's own page shows, not B's.
     await expect.poll(() => activeRightTitle(orcaPage, worktreeId, right)).toBe('Page A1')
-    await expect(strip).toContainText('Page A1')
-    await expect(strip).not.toContainText('Page B1')
+    await expectStripPage(orcaPage, strip, worktreeId, 'Page A1', true)
+    await expectStripPage(orcaPage, strip, worktreeId, 'Page B1', false)
 
     // Made a chat again, A still sees only its own page on the right.
     // Like the header's other actions, the room's ⋯ shows while the chat's pane has focus.
@@ -433,8 +471,8 @@ test('the right side shows only the chat on the left: after a close, and for a p
     await orcaPage.locator(`[data-chat-room-menu="${chatA.key}"]`).click()
     await orcaPage.getByRole('menuitem', { name: 'Make it a chat' }).click()
     await expect(orcaPage.locator(`[data-chat-room-tree-button="${chatA.key}"]`)).toHaveCount(0)
-    await expect(strip).toContainText('Page A1')
-    await expect(strip).not.toContainText('Page B1')
+    await expectStripPage(orcaPage, strip, worktreeId, 'Page A1', true)
+    await expectStripPage(orcaPage, strip, worktreeId, 'Page B1', false)
     await expect.poll(() => activeRightTitle(orcaPage, worktreeId, right)).toBe('Page A1')
 
     // A page opened beside the plain chat lands on the right, as the chat's, not next to it.
@@ -446,7 +484,7 @@ test('the right side shows only the chat on the left: after a close, and for a p
       },
       { id: worktreeId, url: `${base}/a4`, left }
     )
-    await expect(strip).toContainText('Page A4')
+    await expectStripPage(orcaPage, strip, worktreeId, 'Page A4', true)
     const a4 = await pageTabId(orcaPage, worktreeId, 'Page A4')
     expect(await tabGroup(orcaPage, worktreeId, a4)).toBe(right)
 
@@ -470,12 +508,12 @@ test('the right side shows only the chat on the left: after a close, and for a p
     // Back to room B: its own page again.
     await show(chatB)
     await expect.poll(() => activeRightTitle(orcaPage, worktreeId, right)).toBe('Page B1')
-    await expect(strip).not.toContainText('Page A1')
+    await expectStripPage(orcaPage, strip, worktreeId, 'Page A1', false)
 
     // Chat B's tab closes: its page has no living owner now, so it shows on chat A's side.
     await show(chatA)
     await orcaPage.evaluate((id) => window.__store?.getState().closeUnifiedTab(id), chatB.tabId)
-    await expect(strip).toContainText('Page B1')
+    await expectStripPage(orcaPage, strip, worktreeId, 'Page B1', true)
     await expect(orcaPage.locator('[data-chat-room-folded]')).toHaveCount(0)
   } finally {
     server.close()
