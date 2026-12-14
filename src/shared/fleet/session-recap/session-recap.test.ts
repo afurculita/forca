@@ -3,6 +3,7 @@ import type { NativeChatMessage } from '../../native-chat/native-chat-types'
 import { buildSessionRecapEvents } from './session-recap-events'
 import { buildSessionRecapFacts, sameSessionRecapFacts } from './session-recap-facts'
 import { buildSessionRecapPrompt, parseSessionRecapAnswer } from './session-recap-prompt'
+import { sessionRecapShownPath } from './session-recap-text'
 
 function message(id: string, fields: Partial<NativeChatMessage>): NativeChatMessage {
   return { id, role: 'assistant', blocks: [], timestamp: 0, source: 'transcript', ...fields }
@@ -134,5 +135,19 @@ describe('session recap prompt and answer', () => {
     expect(parseSessionRecapAnswer('All done!')).toBeNull()
     expect(parseSessionRecapAnswer('{"done":[]}')).toBeNull()
     expect(parseSessionRecapAnswer('{broken')).toBeNull()
+  })
+})
+
+describe('sessionRecapShownPath', () => {
+  it('shows paths inside the chat folder from that folder', () => {
+    expect(sessionRecapShownPath('/w/repo/src/a.ts', '/w/repo')).toBe('src/a.ts')
+  })
+
+  it('shows the home folder as ~ for paths outside the chat folder', () => {
+    expect(sessionRecapShownPath('/Users/me/dev/other/src/a.ts', '/w/repo')).toBe(
+      '~/dev/other/src/a.ts'
+    )
+    expect(sessionRecapShownPath('/home/me/x.ts', null)).toBe('~/x.ts')
+    expect(sessionRecapShownPath('/tmp/x.ts', null)).toBe('/tmp/x.ts')
   })
 })

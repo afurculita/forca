@@ -24,13 +24,14 @@ export function sessionRecapAgentColor(facts: SessionRecapFacts, agentId: string
   return index === -1 ? 1 : 2 + (index % 4)
 }
 
-/** "a/b/c.ts" inside `root`, else the path as given. */
+/** "a/b/c.ts" inside `root`; outside it, the path with the home folder as "~/". */
 export function sessionRecapShownPath(path: string, root: string | null): string {
-  if (!root) {
-    return path
+  const base = root ? (root.endsWith('/') ? root : `${root}/`) : null
+  if (base && path.startsWith(base)) {
+    return path.slice(base.length)
   }
-  const base = root.endsWith('/') ? root : `${root}/`
-  return path.startsWith(base) ? path.slice(base.length) : path
+  // A file outside the chat's folder: the home folder is noise, so it reads as ~/.
+  return path.replace(/^\/(?:Users|home)\/[^/]+\//, '~/')
 }
 
 export function sessionRecapMarkdown(
