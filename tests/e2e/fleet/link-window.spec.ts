@@ -7,6 +7,7 @@ import {
   getBrowserTabs,
   waitForSessionReady
 } from '../desktop/renderer-probes/store'
+import { sendOutsideLinksToLinkWindow } from './spaces-e2e-helpers'
 
 // Forca fork only: a link from another app opens the link window, and the picker sends it to a workspace.
 // Run after each upstream sync: it fails when an upstream change breaks one of the fork's hooks.
@@ -38,6 +39,8 @@ test('a link from another app opens the link window and is sent to the chosen wo
   orcaPage
 }, testInfo) => {
   await waitForSessionReady(orcaPage)
+  // Outside links open in the current space by default; this test is about the link window.
+  await sendOutsideLinksToLinkWindow(orcaPage)
   const { server, url } = await servePage()
 
   const openLink = async (link: string): Promise<Page> => {

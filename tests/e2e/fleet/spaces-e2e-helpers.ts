@@ -21,7 +21,11 @@ type SpacesHook = {
       current: string | null
       chatFilter: ChatFilter | null
     }
-    setState: (state: { docked?: string[] | null; chatFilter?: ChatFilter | null }) => void
+    setState: (state: {
+      docked?: string[] | null
+      chatFilter?: ChatFilter | null
+      linksIn?: 'space' | 'window'
+    }) => void
   }
   sleepNow: (now: number) => Promise<string[]>
   swipe: (update: { kind: 'commit'; direction: 'back' | 'forward' }) => void
@@ -32,6 +36,15 @@ declare global {
   interface Window {
     __forcaSpaces?: SpacesHook
   }
+}
+
+/** Links from other apps go to the link window instead of a tab in the current space (the
+ *  default). Waits until main has heard it, so the next link takes the new route. */
+export async function sendOutsideLinksToLinkWindow(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    window.__forcaSpaces?.store.setState({ linksIn: 'window' })
+    await window.api.fleet?.spaces?.setLinkHandler('window')
+  })
 }
 
 export async function makeSecondProject(page: Page, name: string): Promise<string> {
