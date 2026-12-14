@@ -25,6 +25,7 @@ import { switchToSpace } from './space-actions'
 import { SpaceDock, SpaceSquare } from './SpaceDock'
 import { SpaceFavorites } from './SpaceFavorites'
 import { openChat, SectionLabel, SpaceChatRow } from './SpaceRows'
+import { OrcaNote } from '../mascot/OrcaMascot'
 
 /** A minute clock for the rows' ages and for when finished chats leave Today. */
 function useMinuteClock(): number {
@@ -202,9 +203,7 @@ export function SpaceSidebar(): React.JSX.Element {
         {today.length > 0 ? (
           today.map((row) => <SpaceChatRow key={row.paneKey} row={row} now={now} />)
         ) : (
-          <div className="px-2 py-1 text-xs text-muted-foreground">
-            {t('fleet.spaces.noChats', 'No chats today')}
-          </div>
+          <OrcaNote pose="hello">{t('fleet.spaces.noChats', 'No chats today')}</OrcaNote>
         )}
         {worktrees.length > 1 && others.length > 0 ? (
           <>

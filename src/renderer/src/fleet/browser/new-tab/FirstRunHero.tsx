@@ -5,6 +5,7 @@ import { BrowserNewTabRow } from '@/components/browser-pane/new-tab/browser-new-
 import { newPinId, useFleetPins } from './pins-store'
 import { providerName } from './project-links-line'
 import type { ProjectLinks } from './project-links'
+import { OrcaMascot } from '../../mascot/OrcaMascot'
 
 const STARTER_KINDS: ReadonlySet<string> = new Set(['repository', 'pulls', 'actions'])
 
@@ -51,7 +52,8 @@ export function FirstRunHero({
   }
   return (
     <section className="flex flex-col gap-2">
-      <div className="px-4 pt-4 pb-2 text-center">
+      <div className="flex flex-col items-center px-4 pt-4 pb-2 text-center">
+        <OrcaMascot pose="hello" size={84} className="mb-2" />
         <p className="mb-1.5 text-base font-semibold text-foreground">
           {t('fleet.browserNewTab.firstRunTitle', 'Nothing here yet')}
         </p>

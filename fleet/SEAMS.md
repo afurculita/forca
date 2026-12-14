@@ -536,6 +536,16 @@ renames one of those, update the selector in `forca-look.css`.
 | `src/renderer/src/components/settings/appearance/AppearancePane.tsx` | Import plus `<ForcaLookSetting searchQuery={searchQuery} />` as the first child of the returned fragment           | Keep it first in the pane.                                            |
 | `src/renderer/src/components/tab-bar/strip/WindowedTabStrip.tsx`     | Import plus `useForcaTabLens(stripRef, activeDragVisibleTabId !== null)` right after `useActiveDragVisibleTabId()` | Call it wherever the strip's ref and the drag state are both in hand. |
 
+## Orca mascot
+
+The drawing and its poses are in `src/renderer/src/fleet/mascot/`. Forca's own screens use it directly: the
+browser New Tab first-run hero, the spaces sidebar's empty Today list, the dock's empty space card and the
+session recap's "Summary failed" line.
+
+| Upstream file                                                | Our change                                                                                                                            | If it conflicts                                                                                                       |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `src/renderer/src/components/onboarding/landing/Landing.tsx` | `<ForcaLandingBrand />` (from `@/fleet/mascot/`) replaces `<LandingBrand />`, and `LandingBrand` leaves the `./landing-layout` import | Keep upstream's start screen and swap the brand line again. If upstream changes `LandingBrand` itself, nothing to do. |
+
 ## Adding a new seam
 
 A commit that changes an upstream file adds its row here, in the same commit, and its message ends

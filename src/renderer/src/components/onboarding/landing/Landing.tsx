@@ -20,11 +20,12 @@ import { openProjectWindowCreateComposer } from '@/lib/workspace/creation/projec
 import { isProjectWindow } from '@/lib/workspace/ownership/window-ownership-client'
 import {
   LANDING_ACTION_BUTTON_CLASS,
-  LandingBrand,
   LandingShortcutList,
   type LandingShortcutItem
 } from './landing-layout'
 import { appStoreActions } from '@/store/actions'
+// Forca fork: a waving orca and the Forca name instead of Orca's logo tile.
+import { ForcaLandingBrand } from '@/fleet/mascot/ForcaLandingBrand'
 
 // Do not deep-link to /stargazers: GitHub 404s that page for users without repo write access.
 const ORCA_GITHUB_URL = 'https://github.com/stablyai/orca'
@@ -265,7 +266,7 @@ export default function Landing(): React.JSX.Element {
     <div className="absolute inset-0 flex items-center justify-center bg-background">
       <div className="w-full max-w-lg px-6">
         <div className="flex flex-col items-center gap-4 py-8">
-          <LandingBrand />
+          <ForcaLandingBrand />
 
           {preflightIssues.length > 0 && <PreflightBanner issues={preflightIssues} repos={repos} />}
 
