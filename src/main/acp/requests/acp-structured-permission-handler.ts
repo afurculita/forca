@@ -161,5 +161,5 @@ export function acpStructuredPermissionHandler(
       .handle('session/request_permission', request, context)
       .then((reply) => RequestPermissionResponseSchema.parse(reply))
   }
-  return withAcpAgentRules(session, answer)
+  return withAcpAgentRules(session, answer, () => prompts.withdrawalGeneration)
 }
