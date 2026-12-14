@@ -87,6 +87,8 @@ export type KeybindingActionId =
   | 'tab.openQuickCommandsMenu'
   | 'browser.find'
   | 'chat.find'
+  // Forca fork: a new AI title for the active chat.
+  | 'chat.retitle'
   | 'browser.back'
   | 'browser.forward'
   | 'browser.reload'
