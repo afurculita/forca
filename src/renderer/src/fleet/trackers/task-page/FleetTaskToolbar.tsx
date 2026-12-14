@@ -112,41 +112,54 @@ export function FleetTaskToolbar({
           </Button>
         </>
       )}
-      <div className="flex rounded-md border border-border p-0.5" role="group" aria-label="View">
-        <Button
-          variant={view === 'overview' ? 'secondary' : 'ghost'}
-          size="xs"
-          aria-label="Overview"
-          aria-pressed={view === 'overview'}
-          onClick={() => onViewChange('overview')}
-        >
-          <LayoutDashboard />
-        </Button>
-        <Button
-          variant={view === 'list' ? 'secondary' : 'ghost'}
-          size="xs"
-          aria-label="List view"
-          aria-pressed={view === 'list'}
-          onClick={() => onViewChange('list')}
-        >
-          <List />
-        </Button>
-        <Button
-          variant={view === 'board' ? 'secondary' : 'ghost'}
-          size="xs"
-          aria-label="Board view"
-          aria-pressed={view === 'board'}
-          onClick={() => onViewChange('board')}
-        >
-          <Kanban />
-        </Button>
-      </div>
+      <FleetViewToggle view={view} onChange={onViewChange} />
       {canCreate ? (
         <Button size="sm" disabled={!selection.sourceId} onClick={onNewTask}>
           <Plus />
           New task
         </Button>
       ) : null}
+    </div>
+  )
+}
+
+/** Overview, list or board; the Tasks page and each goal and project page use it. */
+export function FleetViewToggle({
+  view,
+  onChange
+}: {
+  view: FleetTaskView
+  onChange: (view: FleetTaskView) => void
+}): React.JSX.Element {
+  return (
+    <div className="flex rounded-md border border-border p-0.5" role="group" aria-label="View">
+      <Button
+        variant={view === 'overview' ? 'secondary' : 'ghost'}
+        size="xs"
+        aria-label="Overview"
+        aria-pressed={view === 'overview'}
+        onClick={() => onChange('overview')}
+      >
+        <LayoutDashboard />
+      </Button>
+      <Button
+        variant={view === 'list' ? 'secondary' : 'ghost'}
+        size="xs"
+        aria-label="List view"
+        aria-pressed={view === 'list'}
+        onClick={() => onChange('list')}
+      >
+        <List />
+      </Button>
+      <Button
+        variant={view === 'board' ? 'secondary' : 'ghost'}
+        size="xs"
+        aria-label="Board view"
+        aria-pressed={view === 'board'}
+        onClick={() => onChange('board')}
+      >
+        <Kanban />
+      </Button>
     </div>
   )
 }

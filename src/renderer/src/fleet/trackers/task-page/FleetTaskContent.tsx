@@ -11,10 +11,12 @@ import { errorText } from '../fleet-trackers-client'
 import { FleetTaskCreateDialog } from './FleetTaskCreateDialog'
 import { FleetTaskDetail } from './FleetTaskDetail'
 import { FleetTaskFilterBar } from './FleetTaskFilterBar'
-import { FleetTaskList } from './FleetTaskList'
+import { browserListData, FleetTaskList } from './FleetTaskList'
 import { FleetTaskToolbar, type FleetTaskView } from './FleetTaskToolbar'
 import { FleetTaskBoard } from './FleetTaskBoard'
 import { FleetTaskOverview } from '../overview/FleetTaskOverview'
+import { FleetScopePage } from '../scope/FleetScopePage'
+import type { FleetScopeRef } from '../../../../../shared/fleet/trackers/overview-types'
 import { useFleetTaskBrowser } from './use-fleet-task-browser'
 import { forgetFleetTaskFields, useFleetTaskFields } from './use-fleet-task-fields'
 import { onFleetTaskOpenRequest, takeFleetTaskOpenRequest } from './fleet-task-open-request'
@@ -31,6 +33,8 @@ export function FleetTaskContent({
 }): React.JSX.Element {
   const browser = useFleetTaskBrowser(target)
   const [openRef, setOpenRef] = useState<FleetTaskRef | null>(null)
+  // A goal's or project's page; a task opened from it comes back to it.
+  const [scope, setScope] = useState<FleetScopeRef | null>(null)
   const [creating, setCreating] = useState(false)
   const [startError, setStartError] = useState<string | null>(null)
   // The overview opens first unless the user last picked the list or the board.
@@ -109,6 +113,15 @@ export function FleetTaskContent({
           onStart={(task) => void start(task)}
           onChanged={browser.reload}
         />
+      ) : scope ? (
+        <FleetScopePage
+          key={`${scope.kind}:${scope.id}`}
+          client={browser.client}
+          scope={scope}
+          onBack={() => setScope(null)}
+          onOpen={setOpenRef}
+          onStart={(task) => void start(task)}
+        />
       ) : (
         <div className="flex min-h-0 flex-1 flex-col gap-3">
           <FleetTaskToolbar
@@ -119,13 +132,13 @@ export function FleetTaskContent({
             onViewChange={changeView}
           />
           {view === 'overview' ? (
-            <FleetTaskOverview client={browser.client} onOpen={setOpenRef} />
+            <FleetTaskOverview client={browser.client} onOpen={setOpenRef} onOpenScope={setScope} />
           ) : (
             <FleetTaskFilterBar browser={browser} fields={fields} />
           )}
           {view === 'board' ? (
             <FleetTaskBoard
-              browser={browser}
+              data={browserListData(browser)}
               fields={fields}
               canMove={listCapabilities.includes('update')}
               onOpen={(task) => setOpenRef(task.ref)}
@@ -147,7 +160,7 @@ export function FleetTaskContent({
           ) : null}
           {view !== 'list' ? null : (
             <FleetTaskList
-              browser={browser}
+              data={browserListData(browser)}
               onOpen={(task) => setOpenRef(task.ref)}
               onStart={(task) => void start(task)}
             />

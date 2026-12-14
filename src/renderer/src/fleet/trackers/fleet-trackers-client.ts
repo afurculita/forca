@@ -18,7 +18,11 @@ import type {
   FleetTaskRef
 } from '../../../../shared/fleet/trackers/tracker-types'
 import type { FleetGoal, FleetGoalInput } from '../../../../shared/fleet/trackers/goal-types'
-import type { FleetOverview } from '../../../../shared/fleet/trackers/overview-types'
+import type {
+  FleetOverview,
+  FleetScope,
+  FleetScopeRef
+} from '../../../../shared/fleet/trackers/overview-types'
 
 export type FleetTrackersHostConfig = FleetTrackersConfig & {
   repoStoreAllowed: Record<string, boolean>
@@ -57,6 +61,7 @@ export function fleetTrackersClient(target: RuntimeClientTarget) {
     archivedWorkspaces: (ids: string[]) => call<string[]>('archivedWorkspaces', { ids }),
     goals: () => call<FleetGoal[]>('goals'),
     overview: () => call<FleetOverview>('overview'),
+    scope: (scope: FleetScopeRef) => call<FleetScope>('scope', scope),
     saveGoal: (goal: FleetGoalInput) => call<FleetGoal>('saveGoal', { goal }),
     removeGoal: (id: string) => call<{ ok: true }>('removeGoal', { id }),
     summarize: (ref: FleetTaskRef) =>
