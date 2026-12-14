@@ -27,6 +27,10 @@ const TEXT_KEYS = [
 ]
 const LIST_KEYS = ['results', 'memories', 'facts', 'episodes', 'items', 'data', 'nodes']
 // Supermemory's text form: `- <id> [87%] <text> (document: <docId>)`.
+// Cognee's: a count first (`3 memories found (…)`), then `[source] <text>`, maybe `refs: …` lines.
+const COUNT_LINE = /^\d+ memor(?:y|ies) found\b/i
+const REFS_LINE = /^refs:/i
+const SOURCE_TAG = /^\[[^\]]+\]\s+/
 const SCORED_LINE = /^-\s+(\S+)\s+\[\d+%\]\s+(.+?)(?:\s+\(document:[^)]*\))?$/
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -91,7 +95,10 @@ function itemsOfText(text: string): MemoryLayerItem[] {
     if (scored) {
       return [{ id: scored[1], text: scored[2] }]
     }
-    const body = line.replace(/^[-*\u2022]\s+/, '')
+    if (COUNT_LINE.test(line) || REFS_LINE.test(line)) {
+      return []
+    }
+    const body = line.replace(/^[-*\u2022]\s+/, '').replace(SOURCE_TAG, '')
     return body === '' ? [] : [{ id: null, text: body }]
   })
 }
