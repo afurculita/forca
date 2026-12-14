@@ -360,6 +360,10 @@ pane and every room's tabs in the right pane, whose strip is filtered to the cha
 chat, such as one turned back from a room). A new tab landing in the right pane belongs to that chat. After a close,
 when upstream picks another chat's tab there, the watcher shows the chat's nearest own tab instead. Which chats are rooms,
 each room's width, last tab and tree state, and each workspace's two panes are kept in `forca.chatRooms.rooms.v1`.
+Every full window shares one localStorage, so the rooms, owners, start, chips-style and spaces stores save through
+`src/renderer/src/fleet/shared-local-json/`: a save re-reads the stored value and writes back only this window's
+changed entries (per room, per tab link, per setting), the `storage` event pulls other windows' saves in, and a
+waiting save is written at once on `pagehide`.
 Tabs are moved with `dropTabThroughLayoutOwner` (main owns the layout; a local `moveUnifiedTabToGroup` is drawn over),
 and new tabs bound for the left pane go right through `pickPaneForKind` in `fleet/pane-tab-kinds/pane-tab-kinds.ts`.
 The step 1 watcher links a new tab that lands in the right pane to the room on screen. A room takes the pane to its

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { useShallow } from '@/store/shallow'
-import { readLocalJson, writeLocalJson } from '../browser/new-tab/local-json'
+import { createSharedLocalJson } from '../shared-local-json/shared-local-json'
 import {
   chatClosedTabs,
   chatOpenTabIds,
@@ -30,9 +30,16 @@ type TabOwnerState = {
   forgetChat: (chat: ChatKey) => void
 }
 
-let saveTimer: ReturnType<typeof setTimeout> | null = null
+// One entry per tab link and per workspace's closed list, so windows saving at once keep each
+// other's. Why the delay: closing a group closes many tabs at once; one write covers them.
+const saved = createSharedLocalJson({
+  key: STORAGE_KEY,
+  parse: parseTabOwners,
+  split: (path) => path.length <= 1 || (path.length === 2 && path[1] === 'links'),
+  delayMs: 500
+})
 
-/** Forca fork: the chat each tab belongs to, kept in this window's localStorage. */
+/** Forca fork: the chat each tab belongs to, kept in localStorage (shared by every window). */
 export const useChatTabOwners = create<TabOwnerState>((set, get) => {
   const update = (next: (state: TabOwnersByWorkspace) => TabOwnersByWorkspace): void => {
     const current = get().byWorkspace
@@ -41,16 +48,10 @@ export const useChatTabOwners = create<TabOwnerState>((set, get) => {
       return
     }
     set({ byWorkspace: updated })
-    // Why a short delay: closing a group closes many tabs at once; one write covers them.
-    if (saveTimer === null) {
-      saveTimer = setTimeout(() => {
-        saveTimer = null
-        writeLocalJson(STORAGE_KEY, get().byWorkspace)
-      }, 500)
-    }
+    saved.save()
   }
   return {
-    byWorkspace: parseTabOwners(readLocalJson(STORAGE_KEY)),
+    byWorkspace: saved.load(),
     link: (worktreeId, tabId, chat, by, at = Date.now()) =>
       update((state) => linkTabOwner(state, worktreeId, tabId, { chat, by, at })),
     close: (worktreeId, closed) => update((state) => closeOwnedTab(state, worktreeId, closed)),
@@ -58,6 +59,11 @@ export const useChatTabOwners = create<TabOwnerState>((set, get) => {
     forgetChat: (chat) => update((state) => forgetChat(state, chat))
   }
 })
+
+saved.connect(
+  () => useChatTabOwners.getState().byWorkspace,
+  (byWorkspace) => useChatTabOwners.setState({ byWorkspace })
+)
 
 /** The chat that owns a tab, or null. For code outside React. */
 export function getChatTabOwner(worktreeId: string, tabId: string): TabOwnerLink | null {

@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { readLocalJson, writeLocalJson } from '../browser/new-tab/local-json'
+import { createSharedLocalJson } from '../shared-local-json/shared-local-json'
 import {
   moveDocked,
   parseSpacesSaved,
@@ -39,14 +39,21 @@ function saved(state: SpacesState): SpacesSaved {
   return { on, docked, lastWorktree, sleepAfter, needsYou, finishedAfterMs, swipeOn }
 }
 
+// One entry per setting and per space's last workspace, so windows saving at once keep each other's.
+const shared = createSharedLocalJson({
+  key: STORAGE_KEY,
+  parse: parseSpacesSaved,
+  split: (path) => path.length === 0 || (path.length === 1 && path[0] === 'lastWorktree')
+})
+
 /** Forca fork: spaces mode and its options, kept in localStorage. */
 export const useSpaces = create<SpacesState>((set, get) => {
   const update = (change: Partial<SpacesState>): void => {
     set(change)
-    writeLocalJson(STORAGE_KEY, saved(get()))
+    shared.save()
   }
   return {
-    ...parseSpacesSaved(readLocalJson(STORAGE_KEY)),
+    ...shared.load(),
     current: null,
     leftAt: {},
     asleep: new Set(),
@@ -89,3 +96,8 @@ export const useSpaces = create<SpacesState>((set, get) => {
     }
   }
 })
+
+shared.connect(
+  () => saved(useSpaces.getState()),
+  (value) => useSpaces.setState(value)
+)

@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { readLocalJson, writeLocalJson } from '../browser/new-tab/local-json'
+import { createSharedLocalJson } from '../shared-local-json/shared-local-json'
 
 /** "line": a count and the first open tabs. "full": every tab under a header. */
 export type ChatChipsStyle = 'line' | 'full'
@@ -11,11 +11,22 @@ type ChatChipsStyleState = {
   setStyle: (style: ChatChipsStyle) => void
 }
 
-/** Forca fork: how the list of a chat's tabs looks, kept in this window's localStorage. */
+const saved = createSharedLocalJson<ChatChipsStyle>({
+  key: STORAGE_KEY,
+  parse: (raw) => (raw === 'full' ? 'full' : 'line'),
+  split: () => false
+})
+
+/** Forca fork: how the list of a chat's tabs looks, kept in localStorage (shared by every window). */
 export const useChatChipsStyle = create<ChatChipsStyleState>((set) => ({
-  style: readLocalJson(STORAGE_KEY) === 'full' ? 'full' : 'line',
+  style: saved.load(),
   setStyle: (style) => {
-    writeLocalJson(STORAGE_KEY, style)
     set({ style })
+    saved.save()
   }
 }))
+
+saved.connect(
+  () => useChatChipsStyle.getState().style,
+  (style) => useChatChipsStyle.setState({ style })
+)
