@@ -36998,6 +36998,36 @@
     },
     "landing": {
       "title": "Forca"
+    },
+    "commandCards": {
+      "dismiss": "Hide this card",
+      "command": "Command",
+      "liveOutput": "Live output",
+      "output": "Output",
+      "noOutputFile": "This agent does not share live output for background commands.",
+      "noOutput": "No output yet.",
+      "result": "Result",
+      "running": "Running",
+      "waiting": "Waiting",
+      "done": "Done",
+      "failed": "Failed",
+      "stopped": "Stopped",
+      "ended": "Ended"
+    },
+    "subagentCards": {
+      "dismiss": "Hide this card",
+      "now": "Running now",
+      "latest": "Latest message",
+      "result": "Result",
+      "noMessage": "Nothing said yet.",
+      "open": "Open full transcript",
+      "summarizing": "Haiku is summarizing…",
+      "working": "Running",
+      "idle": "Waiting",
+      "completed": "Done",
+      "failed": "Failed",
+      "stopped": "Stopped",
+      "unverifiable": "Unknown"
     }
   },
   "projectSetup": {

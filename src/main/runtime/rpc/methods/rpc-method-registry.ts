@@ -32,6 +32,7 @@ import { FLEET_SESSION_RECAP_METHODS } from './fleet/fleet-session-recap'
 // Forca fork: "Find icons" for projects.
 import { FLEET_ICONS_METHODS } from './fleet/fleet-icons'
 import { FLEET_SUBAGENT_SUMMARY_METHODS } from './fleet/fleet-subagent-summary'
+import { FLEET_COMMAND_OUTPUT_METHODS } from './fleet/fleet-command-output'
 import { COMPUTER_METHODS } from './computer/computer'
 import { AUTOMATION_METHODS } from './automations/automations'
 import { AUTOMATIC_WORK_METHODS } from './automations/automatic-work'
@@ -167,6 +168,7 @@ const SERVICE_RPC_METHODS = [
   ...FLEET_SESSION_RECAP_METHODS,
   ...FLEET_ICONS_METHODS,
   ...FLEET_SUBAGENT_SUMMARY_METHODS,
+  ...FLEET_COMMAND_OUTPUT_METHODS,
   ...COMPUTER_METHODS,
   ...AUTOMATIC_WORK_METHODS,
   ...SKILL_METHODS,
