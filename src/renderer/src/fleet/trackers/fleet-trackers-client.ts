@@ -53,6 +53,7 @@ export function fleetTrackersClient(target: RuntimeClientTarget) {
       call<TaskComment>('addComment', { ref, bodyMarkdown }),
     fields: (adapter: TrackerAdapterId, sourceId: string) =>
       call<TrackerFields>('fields', { adapter, sourceId }),
+    archivedWorkspaces: (ids: string[]) => call<string[]>('archivedWorkspaces', { ids }),
     goals: () => call<FleetGoal[]>('goals'),
     saveGoal: (goal: FleetGoalInput) => call<FleetGoal>('saveGoal', { goal }),
     removeGoal: (id: string) => call<{ ok: true }>('removeGoal', { id }),

@@ -1010,6 +1010,7 @@
     "host.wsl.listDistros",
     "fleetKeybindings.reload",
     "fleetTrackers.addComment",
+    "fleetTrackers.archivedWorkspaces",
     "fleetTrackers.asanaConnect",
     "fleetTrackers.asanaDisconnect",
     "fleetTrackers.comments",

@@ -9,6 +9,7 @@ import {
   FleetTrackerCustomConfigParams,
   FleetTrackerGoalIdParams,
   FleetTrackerSaveGoalParams,
+  FleetTrackerWorkspaceIdsParams,
   FleetTrackerLocalStoreParams,
   FleetTrackerRemoveCustomParams,
   FleetTrackerSearchParams,
@@ -170,6 +171,16 @@ export const FLEET_TRACKER_METHODS = [
       const adapter = await trackerAdapter(params.adapter, repos(context))
       await assertPlanning(adapter, params.task)
       return (adapter.create ?? unsupported('create'))(params.task)
+    }
+  }),
+  defineMethod({
+    // Archived workspaces leave the renderer's list; this tells an archive from a delete.
+    name: 'fleetTrackers.archivedWorkspaces',
+    ...notShared('workspace'),
+    params: FleetTrackerWorkspaceIdsParams,
+    handler: async ({ ids }, context) => {
+      const store = context.runtime.requireStore()
+      return ids.filter((id) => store.getWorktreeMeta(id)?.isArchived === true)
     }
   }),
   defineMethod({

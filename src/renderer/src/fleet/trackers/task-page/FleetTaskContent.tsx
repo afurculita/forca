@@ -17,6 +17,7 @@ import { FleetTaskBoard } from './FleetTaskBoard'
 import { useFleetTaskBrowser } from './use-fleet-task-browser'
 import { forgetFleetTaskFields, useFleetTaskFields } from './use-fleet-task-fields'
 import { onFleetTaskOpenRequest, takeFleetTaskOpenRequest } from './fleet-task-open-request'
+import { onFleetTasksChanged } from '../work/fleet-task-change-events'
 
 const VIEW_KEY = 'forca.fleetTasks.view'
 
@@ -34,7 +35,10 @@ export function FleetTaskContent({
   const [view, setView] = useState<FleetTaskView>(() =>
     localStorage.getItem(VIEW_KEY) === 'board' ? 'board' : 'list'
   )
-  const { selection, show } = browser
+  const { selection, show, reload } = browser
+
+  // An automatic move (or its undo) changes tasks while this page is open.
+  useEffect(() => onFleetTasksChanged(reload), [reload])
 
   // Cmd-J opens a task here, before or after this page is on screen.
   useEffect(() => {
