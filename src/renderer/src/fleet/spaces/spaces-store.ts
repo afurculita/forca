@@ -17,6 +17,9 @@ type SpacesState = SpacesSaved & {
   leftAt: Record<SpaceId, number>
   /** Window only: browser pages put to sleep, so the tree can mark them. */
   asleep: ReadonlySet<string>
+  /** Window only: a swipe over the sidebar in progress (1 = next space), for its slide. */
+  swipe: { direction: 1 | -1; progress: number } | null
+  setSwipe: (swipe: { direction: 1 | -1; progress: number } | null) => void
   setOn: (on: boolean) => void
   toggleDocked: (spaces: readonly SpaceId[], id: SpaceId) => void
   setSleepAfter: (value: SleepAfter) => void
@@ -43,6 +46,8 @@ export const useSpaces = create<SpacesState>((set, get) => {
     current: null,
     leftAt: {},
     asleep: new Set(),
+    swipe: null,
+    setSwipe: (swipe) => set({ swipe }),
     setOn: (on) => update({ on }),
     toggleDocked: (spaces, id) => update({ docked: toggleDocked(get().docked, spaces, id) }),
     setSleepAfter: (sleepAfter) => update({ sleepAfter }),

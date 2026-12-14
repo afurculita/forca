@@ -15,6 +15,8 @@ import {
   FLEET_CHAT_ROOM_CHANNELS,
   type FleetTabOwnerEvent
 } from '../../shared/fleet/chat-rooms/tab-owner-ids'
+import { FLEET_SPACE_SWIPE_CHANNELS } from '../../shared/fleet/spaces/space-swipe'
+import type { HistorySwipeUpdate } from '../../shared/history-swipe/history-swipe-gesture'
 
 const channels = FLEET_LINK_CHANNELS
 
@@ -36,6 +38,14 @@ export const fleetApi: FleetApi = {
       const handler = (_event: IpcRendererEvent, event: FleetTabOwnerEvent): void => listener(event)
       ipcRenderer.on(FLEET_CHAT_ROOM_CHANNELS.tabOwner, handler)
       return () => ipcRenderer.removeListener(FLEET_CHAT_ROOM_CHANNELS.tabOwner, handler)
+    }
+  },
+  spaces: {
+    onSwipe: (listener) => {
+      const handler = (_event: IpcRendererEvent, update: HistorySwipeUpdate): void =>
+        listener(update)
+      ipcRenderer.on(FLEET_SPACE_SWIPE_CHANNELS.swipe, handler)
+      return () => ipcRenderer.removeListener(FLEET_SPACE_SWIPE_CHANNELS.swipe, handler)
     }
   },
   browserProfiles: {

@@ -28,6 +28,7 @@ const run = promisify(execFile)
 type SpacesHook = {
   store: { getState: () => { setOn: (on: boolean) => void; current: string | null } }
   sleepNow: (now: number) => Promise<string[]>
+  swipe: (update: { kind: 'commit'; direction: 'back' | 'forward' }) => void
 }
 
 declare global {
@@ -117,7 +118,7 @@ async function turnSpacesOn(page: Page): Promise<void> {
   await expect(page.locator('[data-forca-space-sidebar]')).toBeVisible()
 }
 
-test('spaces: one project at a time, switched from the dock and ⌘ number', async ({
+test('spaces: one project at a time, switched from the dock, ⌘ number and a sidebar swipe', async ({
   electronApp,
   orcaPage
 }) => {
@@ -194,6 +195,14 @@ test('spaces: one project at a time, switched from the dock and ⌘ number', asy
     clip: await bottomLeft(orcaPage)
   })
   await orcaPage.keyboard.press('Escape')
+
+  // A committed swipe over the sidebar (what main sends for a two-finger swipe there) moves on.
+  await orcaPage.evaluate(() =>
+    window.__forcaSpaces?.swipe({ kind: 'commit', direction: 'forward' })
+  )
+  await expect.poll(() => shownSpace(orcaPage)).toBe(second)
+  await orcaPage.evaluate(() => window.__forcaSpaces?.swipe({ kind: 'commit', direction: 'back' }))
+  await expect.poll(() => shownSpace(orcaPage)).toBe(first)
 })
 
 function servePages(): Promise<{ server: Server; base: string }> {

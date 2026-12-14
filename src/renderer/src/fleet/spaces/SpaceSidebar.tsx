@@ -7,6 +7,7 @@ import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-a
 import { CompactAgentRow } from '@/components/sidebar/workspace-card/activity/worktree-card-compact-agent-row'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
+import { FLEET_SPACE_SWIPE_ATTR } from '../../../../shared/fleet/spaces/space-swipe'
 import type { Worktree } from '../../../../shared/worktree/types'
 import { isWaitingForYou } from './spaces-model'
 import { useSpaces } from './spaces-store'
@@ -124,6 +125,7 @@ export function SpaceSidebar(): React.JSX.Element {
   const now = useMinuteClock()
   const finishedAfterMs = useSpaces((state) => state.finishedAfterMs)
   const needsYouOn = useSpaces((state) => state.needsYou)
+  const swipe = useSpaces((state) => state.swipe)
   const activeWorktreeId = useAppStore((state) => state.activeWorktreeId)
   const worktreesByRepo = useAppStore((state) => state.worktreesByRepo)
   const shown = spaces.find((space) => space.id === shownId) ?? null
@@ -137,9 +139,14 @@ export function SpaceSidebar(): React.JSX.Element {
   const others = [...worktrees]
     .filter((worktree) => !worktree.isPinned)
     .sort((a, b) => b.lastActivityAt - a.lastActivityAt)
+  const slide = swipe ? swipe.direction * -Math.min(swipe.progress, 1) * 28 : 0
 
   return (
-    <div data-forca-space-sidebar={shownId ?? ''} className="relative flex min-h-0 flex-1 flex-col">
+    <div
+      {...{ [FLEET_SPACE_SWIPE_ATTR]: '' }}
+      data-forca-space-sidebar={shownId ?? ''}
+      className="relative flex min-h-0 flex-1 flex-col"
+    >
       {shown ? (
         <div
           aria-hidden
@@ -149,7 +156,14 @@ export function SpaceSidebar(): React.JSX.Element {
           }}
         />
       ) : null}
-      <div className="relative min-h-0 flex-1 overflow-y-auto px-1.5 pb-2 scrollbar-sleek">
+      <div
+        className="relative min-h-0 flex-1 overflow-y-auto px-1.5 pb-2 scrollbar-sleek"
+        style={
+          slide
+            ? { transform: `translateX(${slide}px)`, opacity: 1 - Math.abs(slide) / 80 }
+            : undefined
+        }
+      >
         <SpaceFavorites />
         {needsYouOn ? <NeedsYou rows={rows} shown={shownId} spaces={spaces} now={now} /> : null}
         {shown ? (
