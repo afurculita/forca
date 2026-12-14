@@ -19,8 +19,9 @@ Decisions (user, 2026-12-13):
   Sleeping pages reuse upstream's Memory Saver path (it already drops a hidden page's webview and
   keeps its history and scroll), and keep upstream's protections, such as a page an agent drove in
   the last 30 minutes.
-- Step 6 built 2026-12-14: Settings → Workspaces, the Chats & rooms group on the Chat UI page, and
-  the onboarding Workspaces step (onboarding version 5). Spaces mode stays off for people who already
+- Step 6 built 2026-12-14: Settings → Spaces (first called Workspaces; renamed 2026-12-14 to match
+  "Words"), the Chats & rooms group on the Chat UI page, and
+  the onboarding Spaces step (onboarding version 5). Spaces mode stays off for people who already
   use Forca; new people pick in onboarding, where "One project at a time" is picked first.
 - Keep the name "Room", even though bot groups also have a room (2026-12-13). In code ours is
   a chat room (`ChatRoom…`), so the two never mix.
@@ -35,8 +36,13 @@ the tree, in Arc spaces").
 
 ## Words
 
-- **Space**: one project shown alone in the sidebar, with its own colour, like a space in Arc.
-  A project's workspaces (worktrees) and their chats sit inside its space.
+Use these three words the same way everywhere (UI, settings, docs):
+
+- **Project**: a repo (upstream's `Repo`), or a folder group with no repo.
+- **Workspace**: upstream's worktree or folder workspace. The word is upstream's and stays as it is.
+- **Space**: one project shown alone in the sidebar (spaces mode), with its own colour, like a
+  space in Arc. A project's workspaces and their chats sit inside its space. The Settings page
+  is **Spaces**, and it lists every project, because each project is a space.
 - **Chat**: an agent chat run as today. The tabs it opens are listed as chips at the end of the
   conversation.
 - **Room**: a chat that owns its tabs. The chat sits on the left, and its pages, terminals,
@@ -204,7 +210,7 @@ keep their webviews.
 
 ### 6. Onboarding
 
-- Add a new step, "Workspaces", after "Look", with two cards: "One at a time" (default) and "All
+- Add a new step, "Spaces" (first called "Workspaces"), after "Look", with two cards: "One at a time" (default) and "All
   in one list". Each card has a moving preview.
 - When "One at a time" is picked, the step shows the projects as coloured chips. Clicking a chip
   changes its colour.
@@ -215,7 +221,7 @@ keep their webviews.
 
 ### 7. Settings
 
-- A new **Workspaces** page:
+- A new **Spaces** page (first called Workspaces):
   - Sidebar style, as two small cards.
   - The space list: colour, drag order, shortcut, and "In dock".
   - "Swipe over the sidebar" and "⌘1–⌘9", each with an on/off switch.
@@ -306,7 +312,7 @@ screenshot check in the running app.
    - Proof: swiping over the sidebar changes the space. Swiping over a page still goes back.
      With the sleep time set to 1 minute, a room's page in a space you left drops its webview,
      and a running terminal keeps running.
-6. **Settings and onboarding.** The Workspaces page, the Chats & rooms group, search entries, and
+6. **Settings and onboarding.** The Spaces page, the Chats & rooms group, search entries, and
    the onboarding step with the version 5 remap.
    - Proof: a saved onboarding at version 4, step 2 resumes on the right step.
 

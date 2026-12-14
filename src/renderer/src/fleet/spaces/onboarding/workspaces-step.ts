@@ -3,7 +3,7 @@ import { translate } from '@/i18n/i18n'
 import { setSpacesOn } from '../space-actions'
 import type { SidebarStyle } from '../settings/SidebarStyleCards'
 
-/** Forca fork: the onboarding Workspaces step's card, applied on Continue. */
+/** Forca fork: the onboarding Spaces step's card, applied on Continue. */
 export const useWorkspacesStepPick = create<{
   pick: SidebarStyle
   setPick: (pick: SidebarStyle) => void
@@ -13,7 +13,7 @@ export const useWorkspacesStepPick = create<{
   setPick: (pick) => set({ pick })
 }))
 
-/** Continue on the Workspaces step: turn spaces mode on or off. It saves no step progress. */
+/** Continue on the Spaces step: turn spaces mode on or off. It saves no step progress. */
 export function commitFleetWorkspacesStep(): { ok: true } {
   setSpacesOn(useWorkspacesStepPick.getState().pick === 'spaces')
   return { ok: true }
@@ -33,6 +33,6 @@ export const fleetWorkspacesStepCopy = {
 
 export const fleetWorkspacesStepTooltip = {
   get value() {
-    return translate('fleet.spaces.onboarding.tooltip', 'Workspaces')
+    return translate('fleet.spaces.onboarding.tooltip', 'Spaces')
   }
 }
