@@ -114,6 +114,7 @@ function SessionRecapStripBody(props: SessionRecapStripProps): React.JSX.Element
         open={open}
         onToggle={toggle}
         footer={footer}
+        onShowAll={(tab) => setPanel({ open: true, tab })}
       />
       {away && recap.config ? (
         <SessionRecapAwayCard
@@ -146,7 +147,8 @@ export function SessionRecapStripView({
   waitingOnUser,
   open,
   onToggle,
-  footer
+  footer,
+  onShowAll
 }: {
   facts: SessionRecapFacts
   summary: SessionRecapSummary | null
@@ -154,6 +156,7 @@ export function SessionRecapStripView({
   open: boolean
   onToggle: () => void
   footer: SessionRecapFooterProps
+  onShowAll?: (tab: SessionRecapPanelTab) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const state = sessionRecapState(facts, waitingOnUser)
@@ -184,7 +187,14 @@ export function SessionRecapStripView({
           )}
         />
       </button>
-      {open ? <SessionRecapDetails facts={facts} summary={summary} footer={footer} /> : null}
+      {open ? (
+        <SessionRecapDetails
+          facts={facts}
+          summary={summary}
+          footer={footer}
+          onShowAll={onShowAll}
+        />
+      ) : null}
     </div>
   )
 }
