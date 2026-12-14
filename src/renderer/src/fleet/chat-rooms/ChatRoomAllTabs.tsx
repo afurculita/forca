@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
@@ -39,9 +39,12 @@ export function ChatRoomAllTabs({
   const tabs = useAppStore((state) => state.unifiedTabsByWorktree[view.worktreeId])
   const pages = useAppStore((state) => state.browserTabsByWorktree[view.worktreeId])
   const close = (): void => useChatRooms.getState().setAllTabsFor(null)
+  const rootRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
+    // Capture phase, so upstream's own Esc handlers do not see it; only Esc pressed in this view.
     const onKey = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') {
+      const root = rootRef.current
+      if (event.key === 'Escape' && event.target instanceof Node && root?.contains(event.target)) {
         event.preventDefault()
         event.stopPropagation()
         useChatRooms.getState().setAllTabsFor(null)
@@ -67,8 +70,19 @@ export function ChatRoomAllTabs({
   const shown = cards.filter(
     (card) => matchesTabSearch(card.title, query) || matchesTabSearch(card.detail, query)
   )
+  const pick = (card: Card): void => selectChatRoomTab(view.worktreeId, view.chatTabId, card.tab.id)
+  // The cards in the order they are drawn: by section, then strip order.
+  const top = ROOM_TAB_SECTIONS.flatMap((section) =>
+    shown.filter((card) => card.section === section)
+  )[0]
   return (
     <div
+      ref={rootRef}
+      onKeyDown={(event) => {
+        if (rootRef.current && moveCardFocus(rootRef.current, event.key, event.target)) {
+          event.preventDefault()
+        }
+      }}
       data-chat-room-all-tabs=""
       role="dialog"
       aria-label={t('fleet.chatRooms.allTabs.title', 'All tabs in this room')}
@@ -79,6 +93,12 @@ export function ChatRoomAllTabs({
           autoFocus
           value={query}
           onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && top && !event.nativeEvent.isComposing) {
+              event.preventDefault()
+              pick(top)
+            }
+          }}
           placeholder={t('fleet.chatRooms.allTabs.search', 'Find a tab in this room…')}
           aria-label={t('fleet.chatRooms.allTabs.search', 'Find a tab in this room…')}
           className={cn(
@@ -112,7 +132,7 @@ export function ChatRoomAllTabs({
                   key={card.tab.id}
                   card={card}
                   active={card.tab.id === activeTabId}
-                  onPick={() => selectChatRoomTab(view.worktreeId, view.chatTabId, card.tab.id)}
+                  onPick={() => pick(card)}
                 />
               ))}
             </div>
@@ -153,12 +173,12 @@ function AllTabsCard({
     >
       <button
         type="button"
+        data-chat-room-card-button=""
         onClick={onPick}
         className={cn('flex w-full flex-col text-left', ROOM_FOCUS_RING)}
       >
         <div className="h-16 w-full overflow-hidden bg-muted/50 px-2 py-1.5 font-mono text-3xs text-muted-foreground">
-          <div className="truncate">{card.detail}</div>
-          <div className="mt-1 truncate text-xs font-medium text-foreground">{card.title}</div>
+          <div className="line-clamp-3 break-all">{card.detail}</div>
         </div>
         <div className="flex items-center gap-1.5 px-2 py-1.5 pr-7 text-xs text-foreground">
           <Icon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
@@ -184,4 +204,52 @@ function AllTabsCard({
       </button>
     </div>
   )
+}
+
+const CARD_BUTTON = '[data-chat-room-card-button]'
+
+/**
+ * Arrow keys between cards: left and right step through them in order, up and down go to the
+ * nearest card above or below. Down from the search box goes to the first card.
+ */
+function moveCardFocus(root: HTMLElement, key: string, target: EventTarget): boolean {
+  const cards = [...root.querySelectorAll<HTMLElement>(CARD_BUTTON)]
+  if (!(target instanceof HTMLElement) || cards.length === 0) {
+    return false
+  }
+  if (target instanceof HTMLInputElement) {
+    if (key !== 'ArrowDown') {
+      return false
+    }
+    cards[0]?.focus()
+    return true
+  }
+  const index = cards.indexOf(target)
+  if (index === -1) {
+    return false
+  }
+  let next: HTMLElement | undefined
+  if (key === 'ArrowRight' || key === 'ArrowLeft') {
+    next = cards[index + (key === 'ArrowRight' ? 1 : -1)]
+  } else if (key === 'ArrowDown' || key === 'ArrowUp') {
+    const from = target.getBoundingClientRect()
+    const down = key === 'ArrowDown'
+    let best = Number.POSITIVE_INFINITY
+    for (const card of cards) {
+      const box = card.getBoundingClientRect()
+      const dy = down ? box.top - from.bottom : from.top - box.bottom
+      if (card === target || dy < -1) {
+        continue
+      }
+      const score = dy * 1000 + Math.abs(box.left - from.left)
+      if (score < best) {
+        best = score
+        next = card
+      }
+    }
+  } else {
+    return false
+  }
+  next?.focus()
+  return next !== undefined
 }
