@@ -29,6 +29,7 @@ import {
   formatFleetTaskPage,
   formatFleetTrackers
 } from './fleet-tasks-format'
+import { FLEET_GOAL_HANDLERS, goalsOf, planningPatchFromFlags } from './fleet-tasks-goals'
 
 function trackerFlag(context: HandlerContext): TrackerAdapterId {
   const value = getRequiredStringFlag(context.flags, 'tracker').trim()
@@ -141,10 +142,20 @@ async function patchFromFlags(
       .map((label) => label.trim())
       .filter(Boolean)
   }
-  return patch
+  return { ...patch, ...(await planningPatchFromFlags(context)) }
+}
+
+/** Prints a task with its goal's name, which the task itself holds only as an id. */
+async function printTask(
+  context: HandlerContext,
+  response: Parameters<typeof printResult<FleetTask>>[0]
+): Promise<void> {
+  const goals = response.result.planning?.goalId && !context.json ? await goalsOf(context) : []
+  printResult(response, context.json, (task) => formatFleetTask(task, goals))
 }
 
 export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
+  ...FLEET_GOAL_HANDLERS,
   'fleet-tasks trackers': async (context) => {
     const response = await context.client.call<TrackerStatus[]>('fleetTrackers.status')
     printResult(response, context.json, formatFleetTrackers)
@@ -172,7 +183,7 @@ export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
     const response = await context.client.call<FleetTask>('fleetTrackers.get', {
       ref: taskRef(context)
     })
-    printResult(response, context.json, formatFleetTask)
+    await printTask(context, response)
   },
   'fleet-tasks create': async (context) => {
     const adapter = trackerFlag(context)
@@ -183,7 +194,7 @@ export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
       adapter,
       task: { ...patch, sourceId, title }
     })
-    printResult(response, context.json, formatFleetTask)
+    await printTask(context, response)
   },
   'fleet-tasks update': async (context) => {
     const ref = taskRef(context)
@@ -192,7 +203,7 @@ export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
       throw new RuntimeClientError('invalid_argument', 'Nothing to change. Pass at least one flag.')
     }
     const response = await context.client.call<FleetTask>('fleetTrackers.update', { ref, patch })
-    printResult(response, context.json, formatFleetTask)
+    await printTask(context, response)
   },
   'fleet-tasks comment list': async (context) => {
     const response = await context.client.call<TaskComment[]>('fleetTrackers.comments', {
