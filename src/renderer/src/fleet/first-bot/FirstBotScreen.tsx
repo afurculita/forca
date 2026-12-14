@@ -14,6 +14,7 @@ import { BOT_MASCOT_URLS } from '@/components/bots/bot-mascots'
 import { openCreatedBot } from '@/components/bots/bot-create-open'
 import { botCreateErrorMessage } from '@/components/bots/bot-presentation'
 import { useNewBotAgentMenu } from '@/components/bots/use-bot-agent-choices'
+import { appStoreActions } from '@/store/actions'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { BOT_NAME_MAX_LENGTH } from '../../../../shared/bot-types'
 import { BOT_PURPOSE_MAX_LENGTH } from '../../../../shared/bots/bot-proposal'
@@ -92,6 +93,11 @@ export function FirstBotScreen(): JSX.Element {
                 : null
 
   const skip = (): void => closeFirstBotScreen(true)
+  // App tours wait while this screen is open, so two first-run guides never show at once.
+  useEffect(() => {
+    appStoreActions.setContextualToursBlockingSurfaceVisible(true)
+    return () => appStoreActions.setContextualToursBlockingSurfaceVisible(false)
+  }, [])
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
       if (event.key === 'Escape' && !creating) {
@@ -127,7 +133,7 @@ export function FirstBotScreen(): JSX.Element {
     statuses[FREE_KEY]?.visible === false
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-background/70 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-background/70 p-4 backdrop-blur-sm">
       <div
         role="dialog"
         aria-modal="true"
