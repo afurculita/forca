@@ -36,7 +36,7 @@ export function WorkspacesStep(): React.JSX.Element {
             i18n={i18n}
             defaults={t(
               'fleet.spaces.onboarding.changeLater',
-              'You can change this later in <em>Settings → Workspaces</em>.'
+              'You can change this later in <em>Settings → Spaces</em>.'
             )}
             components={{ em: <span className="font-medium text-foreground" /> }}
           />

@@ -402,7 +402,7 @@ upstream renames them, links clicked in a chat stop getting an owner; update the
 
 Step 5 of `fleet/plans/spaces-rooms.md`. The code is in `src/renderer/src/fleet/spaces/`. Spaces mode and
 its options are kept in `localStorage` (`forca.spaces.v1`); it is off until turned on from the sidebar's
-"Workspace options" menu ("One project at a time"), Settings → Workspaces, or the onboarding step. A space is a project (`Repo`); its colour is
+"Workspace options" menu ("One project at a time"), Settings → Spaces, or the onboarding step. A space is a project (`Repo`); its colour is
 `Repo.badgeColor`. Chats come from upstream's agent status projection (`projection.list(worktreeId)`), drawn
 with upstream's `CompactAgentRow`. Spaces start with the chat rooms (`registerFleetSpaces()` inside
 `registerFleetChatRoomOwners()`), so they need no seam of their own.
@@ -423,9 +423,9 @@ renames one of these, `pnpm tc:web` fails in `space-sleep.ts`.
 
 ## Spaces and chat rooms: Settings and onboarding
 
-Step 6 of `fleet/plans/spaces-rooms.md`. Settings → Workspaces (`src/renderer/src/fleet/spaces/settings/`),
+Step 6 of `fleet/plans/spaces-rooms.md`. Settings → Spaces (`src/renderer/src/fleet/spaces/settings/`),
 the Chats & rooms group on the Chat UI page (`src/renderer/src/fleet/chat-rooms/settings/`), and the
-onboarding Workspaces step (`src/renderer/src/fleet/spaces/onboarding/`). The step shares step number 3
+onboarding Spaces step (`src/renderer/src/fleet/spaces/onboarding/`). The step shares step number 3
 with integrations, the way `agent_surface` shares 1 with `agent`, so saved step numbers and telemetry keep
 their meaning. Onboarding is version 5; a version-4 save keeps its step number.
 

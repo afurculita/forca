@@ -4,8 +4,8 @@ import { waitForSessionReady } from '../desktop/renderer-probes/store'
 import { chooseOnboardingAgentSurface } from '../desktop/renderer-probes/onboarding-navigation'
 import { dismissSetupScriptPrompts } from '../workspaces/sidebar/sidebar-setup-prompt'
 
-// Forca fork only (fleet/plans/spaces-rooms.md, step 6): Settings → Workspaces, the Chats & rooms
-// rows on the Chat UI page, and the onboarding Workspaces step.
+// Forca fork only (fleet/plans/spaces-rooms.md, step 6): Settings → Spaces, the Chats & rooms
+// rows on the Chat UI page, and the onboarding Spaces step.
 
 type SpacesSnapshot = { on: boolean; sleepAfter: string }
 
@@ -59,7 +59,7 @@ async function settle(page: Page, selector: string): Promise<void> {
     .catch(() => undefined)
 }
 
-test('settings: Workspaces turns spaces mode on and off, and sets the sleep time', async ({
+test('settings: Spaces turns spaces mode on and off, and sets the sleep time', async ({
   orcaPage
 }) => {
   await waitForSessionReady(orcaPage)
@@ -70,7 +70,7 @@ test('settings: Workspaces turns spaces mode on and off, and sets the sleep time
   await openSettings(orcaPage, 'appearance')
   await orcaPage
     .locator('[data-settings-sidebar]')
-    .getByRole('button', { name: 'Workspaces', exact: true })
+    .getByRole('button', { name: 'Spaces', exact: true })
     .click()
   const list = orcaPage.locator('[data-forca-sidebar-style="list"]')
   const oneAtATime = orcaPage.locator('[data-forca-sidebar-style="spaces"]')
@@ -90,7 +90,10 @@ test('settings: Workspaces turns spaces mode on and off, and sets the sleep time
 
   await orcaPage.setViewportSize({ width: 1280, height: 1000 })
   await settle(orcaPage, '[data-forca-spaces-options]')
-  await orcaPage.screenshot({ path: '/tmp/forca-step6-settings.png' })
+  await expect(orcaPage.locator('#workspaces-sleep-after')).toContainText(
+    'Put tabs to sleep after leaving a space'
+  )
+  await orcaPage.screenshot({ path: '/tmp/forca-fix3-settings.png' })
 
   await closeSettings(orcaPage)
   await expect(orcaPage.locator('[data-forca-space-sidebar]')).toBeVisible()
@@ -99,7 +102,7 @@ test('settings: Workspaces turns spaces mode on and off, and sets the sleep time
   await openSettings(orcaPage, 'appearance')
   await orcaPage
     .locator('[data-settings-sidebar]')
-    .getByRole('button', { name: 'Workspaces', exact: true })
+    .getByRole('button', { name: 'Spaces', exact: true })
     .click()
   await list.click()
   await expect.poll(async () => (await spaces(orcaPage))?.on).toBe(false)
@@ -131,7 +134,7 @@ test('settings: Chats & rooms picks how new chats start', async ({ orcaPage }) =
 test.describe('onboarding', () => {
   test.use({ dismissOnboarding: false })
 
-  test('the Workspaces step after Look picks spaces mode', async ({ orcaPage }) => {
+  test('the Spaces step after Look picks spaces mode', async ({ orcaPage }) => {
     await chooseOnboardingAgentSurface(orcaPage)
     const modal = orcaPage.locator('[data-onboarding-modal]')
     const heading = modal.getByRole('heading').first()
@@ -145,6 +148,7 @@ test.describe('onboarding', () => {
     // "One project at a time" is picked for a new person.
     const oneAtATime = modal.locator('[data-forca-sidebar-style="spaces"]')
     await expect(oneAtATime).toHaveAttribute('aria-checked', 'true')
+    await expect(modal).toContainText('Settings → Spaces')
     await modal.locator('[data-forca-sidebar-style="list"]').click()
     await oneAtATime.click()
     await settle(orcaPage, '[data-onboarding-modal]')
