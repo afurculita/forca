@@ -8,8 +8,7 @@ import {
   type TaskComment,
   type TaskPatch,
   type TaskQuery,
-  type TrackerCapability,
-  type WaitsOnTask
+  type TrackerCapability
 } from '../../../../shared/fleet/trackers/tracker-types'
 import { refFromFleetTaskUri } from '../../../../shared/fleet/trackers/fleet-task-status-match'
 import { TrackerUserError, type TrackerAdapter } from '../tracker-adapter'
@@ -21,6 +20,7 @@ import {
   type LocalTask
 } from './local-task-model'
 import { appDataTaskStore, repoTaskStore, type LocalTaskStore } from './local-task-stores'
+import { fromLink, linkedTask, linksOf, waitsOnLinks, type WaitsLookup } from './local-task-links'
 import { pageOf, matchesQuery } from '../tracker-query'
 
 const CAPABILITIES: TrackerCapability[] = [
@@ -33,11 +33,6 @@ const CAPABILITIES: TrackerCapability[] = [
   'fields',
   'planning'
 ]
-
-const MAX_WAITS_ON = 20
-
-/** What each waited-on link points to, by link. */
-type WaitsLookup = Map<string, WaitsOnTask>
 
 /** Only a repo whose files live on this host can keep tasks in its own folder. */
 export function canUseRepoStore(repo: Repo): boolean {
@@ -68,19 +63,12 @@ function statusOf(id: string) {
 }
 
 function planningOf(task: LocalTask, waits: WaitsLookup): FleetTaskSummary['planning'] {
-  const waitsOn = task.waitsOn.map(
-    (link): WaitsOnTask =>
-      waits.get(link) ?? {
-        ref: refFromFleetTaskUri(link) ?? { adapter: 'local', sourceId: '', id: link },
-        key: null,
-        title: null,
-        done: null
-      }
-  )
+  const waitsOn = task.waitsOn.map((link) => linkedTask(link, waits))
   return {
     goalId: task.goal,
     blockedReason: task.blocked,
     waitsOn,
+    cameFrom: task.from ? linkedTask(task.from, waits) : null,
     blocked: task.blocked !== null || waitsOn.some((wait) => wait.done !== true)
   }
 }
@@ -128,17 +116,9 @@ function applyPatch(task: LocalTask, patch: TaskPatch, now: string, self: string
     ...(patch.goalId !== undefined ? { goal: patch.goalId } : {}),
     ...(patch.blockedReason !== undefined ? { blocked: patch.blockedReason?.trim() || null } : {}),
     ...(patch.waitsOn !== undefined ? { waitsOn: waitsOnLinks(self, patch.waitsOn) } : {}),
+    ...(patch.cameFrom !== undefined ? { from: fromLink(self, patch.cameFrom) } : {}),
     updatedAt: now
   }
-}
-
-/** Distinct links, never the task itself. */
-function waitsOnLinks(self: string, refs: NonNullable<TaskPatch['waitsOn']>): string[] {
-  const links = [...new Set(refs.map(fleetTaskUri))].filter((link) => link !== self)
-  if (links.length > MAX_WAITS_ON) {
-    throw new TrackerUserError(`A task can wait on at most ${MAX_WAITS_ON} tasks.`)
-  }
-  return links
 }
 
 export function createLocalAdapter(listRepos: () => Repo[]): TrackerAdapter {
@@ -181,7 +161,7 @@ export function createLocalAdapter(listRepos: () => Repo[]): TrackerAdapter {
       }
       return list
     }
-    for (const link of new Set(tasks.flatMap((task) => task.waitsOn))) {
+    for (const link of new Set(tasks.flatMap(linksOf))) {
       const ref = refFromFleetTaskUri(link)
       if (ref?.adapter !== 'local') {
         continue
@@ -200,7 +180,7 @@ export function createLocalAdapter(listRepos: () => Repo[]): TrackerAdapter {
     fleetTaskUri({ adapter: 'local', sourceId, id: String(id) })
   /** The saved task, with what it waits on looked up after the write. */
   const fullTask = async (sourceId: string, task: LocalTask): Promise<FleetTask> => {
-    const own = task.waitsOn.length ? await (await storeFor(sourceId)).list() : []
+    const own = linksOf(task).length ? await (await storeFor(sourceId)).list() : []
     return toTask(sourceId, task, await resolveWaits(sourceId, own, [task]))
   }
 
@@ -267,7 +247,8 @@ export function createLocalAdapter(listRepos: () => Repo[]): TrackerAdapter {
             comments: [],
             goal: null,
             blocked: null,
-            waitsOn: []
+            waitsOn: [],
+            from: null
           }
           const save = applyPatch(blank, input, now, selfLink(input.sourceId, id))
           return { save, result: save }

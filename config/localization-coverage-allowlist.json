@@ -1,5 +1,14 @@
 [
   {
+    "filePath": "src/renderer/src/fleet/trackers/scope/WorkTree.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/task-page/FleetTaskLinks.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/task-page/KindSelect.tsx"
+  },
+  {
     "filePath": "src/renderer/src/fleet/trackers/overview/OverviewSectionList.tsx"
   },
   {
