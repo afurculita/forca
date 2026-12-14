@@ -1,6 +1,9 @@
 // Forca fork: what a sandboxed agent may read and write (fleet/plans/agent-rules-sandbox.md, phase 2).
 // Pure: the caller passes the paths it knows; the worktree and its git folders are found at launch.
 import { posix } from 'node:path'
+import { agentSandboxTag, sessionIdFromAgentSandboxTag } from './agent-sandbox-tag'
+
+export { agentSandboxTag, sessionIdFromAgentSandboxTag }
 
 /** Network rules: `open`, or only through Forca's website filter (phase 2, step 5). */
 export type AgentSandboxNetwork = { kind: 'open' } | { kind: 'proxy' }
@@ -122,18 +125,6 @@ export function sandboxRealPath(path: string): string {
     }
   }
   return normalized
-}
-
-/** A tag safe inside the profile's string and a log predicate. */
-export function agentSandboxTag(sessionId: string | null): string {
-  const id = (sessionId ?? '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80)
-  return `FORCA_SBX_${id || 'terminal'}`
-}
-
-/** The session id a denial tag names, or null for a terminal's or another app's tag. */
-export function sessionIdFromAgentSandboxTag(tag: string): string | null {
-  const match = /^FORCA_SBX_([A-Za-z0-9_-]+)$/.exec(tag)
-  return match && match[1] !== 'terminal' ? match[1] : null
 }
 
 /** A path as an anchored Seatbelt regex prefix; null when it can't be written safely. */
