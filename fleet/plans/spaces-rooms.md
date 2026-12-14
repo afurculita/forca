@@ -49,7 +49,7 @@ the tree, in Arc spaces").
 - **No owner link**: nothing records which chat opened a tab. The nearest thing is
   `fleet/browser/new-tab/agent-links-store.ts`. It records which links agents opened in each
   workspace, but not which chat opened them.
-- **Agent-opened pages**: `orca browser tab create` (`src/cli/browser/browser-tab.ts`) calls the
+- **Agent-opened pages**: `orca tab create` (`src/cli/browser/browser-tab.ts`) calls the
   `browser.tabCreate` RPC. Native chats carry `ORCA_AGENT_SESSION_ID` in their environment. Chats
   run in a terminal carry `ORCA_TAB_ID`. Either one can name the owner.
 - **New chat**: the `tab.newAgent` shortcut, `launchAgentInNewTabWithOutcome`, and the tab-bar
@@ -218,14 +218,14 @@ keep their webviews.
 
 Each one must be checked against `src/shared/keybindings/definitions-core-1..4.ts` before use.
 
-| Action                        | Key                          | Note                                                          |
-| ----------------------------- | ---------------------------- | ------------------------------------------------------------- |
-| Next / previous space         | swipe on sidebar             | new; the rest of the window keeps back/fwd                    |
-| Space by number               | `⌘1–⌘9`                      | existing `workspace.selectByIndex`, dock order in spaces mode |
-| Next / previous tab in a room | `⌃Tab` / `⌃⇧Tab`             | existing keys, kept inside the room                           |
-| All-tabs view                 | free key, first choice `⌥⌘A` | new                                                           |
-| Open or close the room's tree | free key, first choice `⌥⌘T` | new                                                           |
-| New room                      | `⇧` + the new-chat key       | new                                                           |
+| Action                        | Key                    | Note                                                           |
+| ----------------------------- | ---------------------- | -------------------------------------------------------------- |
+| Next / previous space         | swipe on sidebar       | new; the rest of the window keeps back/fwd                     |
+| Space by number               | `⌘1–⌘9`                | existing `workspace.selectByIndex`, dock order in spaces mode  |
+| Next / previous tab in a room | `⌃Tab` / `⌃⇧Tab`       | existing keys, kept inside the room                            |
+| All-tabs view                 | none yet               | `⌥⌘A` is taken; the grid button in the room's strip opens it   |
+| Open or close the room's tree | `⌥⇧⌘T`                 | new (`chatRoom.toggleTree`); `⌥⌘T` is upstream's new agent tab |
+| New room                      | `⇧` + the new-chat key | new                                                            |
 
 The mockup uses these keys too.
 
@@ -270,7 +270,7 @@ screenshot check in the running app.
 
 1. **Owner link.** The fork store, owner ids on `browser.tabCreate`, and owners for tabs opened
    from a chat.
-   - Proof: an agent runs `orca browser tab create`, and the tab's owner is that chat. Close the
+   - Proof: an agent runs `orca tab create`, and the tab's owner is that chat. Close the
      tab and the closed record is still there.
 2. **Chips at the end of a chat.** One line and full list, reopening a closed tab, and the side
    pane.

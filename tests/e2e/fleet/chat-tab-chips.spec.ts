@@ -36,6 +36,15 @@ function servePages(): Promise<{ server: Server; base: string }> {
   })
 }
 
+function tabGroupId(page: Page, worktreeId: string, tabId: string): Promise<string> {
+  return page.evaluate(
+    ({ worktreeId, tabId }) =>
+      window.__store?.getState().unifiedTabsByWorktree[worktreeId]?.find((tab) => tab.id === tabId)
+        ?.groupId ?? '',
+    { worktreeId, tabId }
+  )
+}
+
 function ownedTabIds(page: Page, worktreeId: string, chat: string): Promise<string[]> {
   return page.evaluate(
     ({ key, worktreeId, chat }) => {
@@ -108,7 +117,7 @@ test('a chat lists its tabs as chips, and a closed chip opens its tab again', as
     }
     const chat = `tab:${chatTabId}`
     await expect.poll(() => ownedTabIds(orcaPage, worktreeId, chat)).toHaveLength(2)
-    const [firstId] = await ownedTabIds(orcaPage, worktreeId, chat)
+    const [firstId, secondId] = await ownedTabIds(orcaPage, worktreeId, chat)
     await orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), chatTabId)
 
     const list = orcaPage.locator('[data-fleet-chat-tab-chips]')
@@ -118,6 +127,15 @@ test('a chat lists its tabs as chips, and a closed chip opens its tab again', as
     await expect(list).toContainText('2 tabs · 2 open')
     await list.scrollIntoViewIfNeeded()
     await orcaPage.screenshot({ path: '/tmp/forca-step2-chips.png' })
+
+    // "Show beside the chat" moves a page out of the chat's pane through main, which owns the
+    // layout. A move made only in this window is drawn over by main's next frame, so it must stay.
+    const chatGroupId = await tabGroupId(orcaPage, worktreeId, chatTabId)
+    const secondChip = list.locator(`[data-chat-tab-chip="${secondId}"]`)
+    expect(await tabGroupId(orcaPage, worktreeId, secondId ?? '')).toBe(chatGroupId)
+    await secondChip.getByRole('button').first().click()
+    await expect.poll(() => tabGroupId(orcaPage, worktreeId, secondId ?? '')).not.toBe(chatGroupId)
+    expect(await tabGroupId(orcaPage, worktreeId, secondId ?? '')).not.toBe('')
 
     // Close the first page with its chip's ×: the one-line list hides it behind "+1 more".
     const first = list.locator(`[data-chat-tab-chip="${firstId}"]`)
@@ -147,6 +165,11 @@ test('a chat lists its tabs as chips, and a closed chip opens its tab again', as
       { worktreeId, tabId: (await chips.first().getAttribute('data-chat-tab-chip')) ?? '' }
     )
     expect(reopenedUrl).toBe(`${base}/one`)
+
+    // Main has drawn the close and the reopen since; a page moved only in this window would be back
+    // in the chat's pane by now. It stays beside the chat.
+    expect(await tabGroupId(orcaPage, worktreeId, secondId ?? '')).not.toBe(chatGroupId)
+    expect(await tabGroupId(orcaPage, worktreeId, chatTabId)).toBe(chatGroupId)
   } finally {
     server.close()
   }

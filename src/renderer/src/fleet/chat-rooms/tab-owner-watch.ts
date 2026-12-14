@@ -1,4 +1,5 @@
 import { useAppStore } from '@/store/index'
+import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-entries'
 import type { AppState } from '@/store/types'
 import type { FleetTabOwnerEvent } from '../../../../shared/fleet/chat-rooms/tab-owner-ids'
 import { chatHasTabs, type ChatKey } from './tab-owner-model'
@@ -63,7 +64,7 @@ function onTabsChanged(state: AppState, previous: AppState): void {
     return
   }
   const owners = useChatTabOwners.getState()
-  for (const [worktreeId, tabs] of Object.entries(state.unifiedTabsByWorktree)) {
+  for (const [worktreeId, tabs] of ownWorkspaceEntries(state.unifiedTabsByWorktree)) {
     const before = previous.unifiedTabsByWorktree[worktreeId]
     // A workspace seen for the first time is loading, not opening tabs.
     if (tabs === before || before === undefined) {

@@ -8,27 +8,46 @@ import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-typ
 import type { ChatKey, ClosedOwnedTab } from './tab-owner-model'
 import { canReopen } from './chat-chips-model'
 import { useChatTabOwners } from './tab-owner-store'
+import { dropTabLikeDrag, findTab, whenTabsLand } from './workspace-tabs'
 
 // An opened tab can reach the strip a moment later, for example from a remote host.
 const NEW_TAB_WAIT_MS = 10_000
-
-function findTab(state: AppState, worktreeId: string, tabId: string): Tab | undefined {
-  return (state.unifiedTabsByWorktree[worktreeId] ?? []).find((tab) => tab.id === tabId)
-}
 
 /** The pane beside the chat: an existing neighbour pane, or none yet. */
 function sidePane(state: AppState, chatTab: Tab): string | null {
   return sideGroupPlacement(state, chatTab.worktreeId, chatTab.groupId)?.existingSibling ?? null
 }
 
-/** Moves a tab out of the chat's pane into the pane beside it, making a split when there is none. */
-function moveBesideChat(state: AppState, chatTab: Tab, tabId: string): void {
-  const side = sidePane(state, chatTab)
-  // A neighbour pane limited to other tab kinds refuses the move; a new split takes it instead.
-  if (side && state.moveUnifiedTabToGroup(tabId, side, { activate: true })) {
+/**
+ * Moves a tab out of the chat's pane into the pane beside it, making a split when there is none,
+ * then brings it to the front there. Goes through main, which owns the layout.
+ */
+function moveBesideChat(chatTab: Tab, tabId: string): void {
+  const worktreeId = chatTab.worktreeId
+  const split = (): void =>
+    dropTabLikeDrag(worktreeId, {
+      kind: 'split',
+      tabId,
+      groupId: chatTab.groupId,
+      direction: 'right'
+    })
+  const side = sidePane(useAppStore.getState(), chatTab)
+  if (!side) {
+    split()
     return
   }
-  state.dropUnifiedTab(tabId, { groupId: chatTab.groupId, splitDirection: 'right' })
+  // A neighbour pane limited to other tab kinds refuses the move; a new split takes it instead.
+  dropTabLikeDrag(worktreeId, { kind: 'move', tabId, groupId: side }, split)
+  whenTabsLand(
+    (state) => findTab(state, worktreeId, tabId)?.groupId !== chatTab.groupId,
+    () => {
+      const tab = findTab(useAppStore.getState(), worktreeId, tabId)
+      if (tab && tab.groupId !== chatTab.groupId) {
+        useAppStore.getState().activateTab(tabId, { worktreeId })
+        useAppStore.getState().focusGroup(worktreeId, tab.groupId)
+      }
+    }
+  )
 }
 
 /**
@@ -47,7 +66,7 @@ export function showTabBesideChat(worktreeId: string, chatTabId: string, tabId: 
     state.focusGroup(worktreeId, tab.groupId)
     return
   }
-  moveBesideChat(state, chatTab, tabId)
+  moveBesideChat(chatTab, tabId)
 }
 
 /** Closes an open tab the same way its strip's × does. */
@@ -114,9 +133,8 @@ export function reopenClosedChip(
   onNextNewTab(worktreeId, record.kind, before, (tab) => {
     owners.link(worktreeId, tab.id, chat, record.by, record.openedAt ?? record.closedAt)
     owners.dropClosed(worktreeId, record.tabId)
-    const now = useAppStore.getState()
     if (tab.groupId === chatTab.groupId) {
-      moveBesideChat(now, chatTab, tab.id)
+      moveBesideChat(chatTab, tab.id)
     }
   })
   const side = sidePane(state, chatTab)

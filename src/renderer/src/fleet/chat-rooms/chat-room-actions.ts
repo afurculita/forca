@@ -2,14 +2,9 @@ import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
-import {
-  applyTabDropAsToday,
-  dropTabThroughLayoutOwner,
-  setGroupRatioThroughLayoutOwner
-} from '@/runtime/workspace-layout/commands/tab-group-layout-owner-commands'
+import { setGroupRatioThroughLayoutOwner } from '@/runtime/workspace-layout/commands/tab-group-layout-owner-commands'
 import { openNewTerminalTabInWorkspace } from '@/store/terminals/tabs/creation/terminal-active-workspace-creation'
 import { translate } from '@/i18n/i18n'
-import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import {
   DEFAULT_ROOM_RATIO,
   chatRoomView,
@@ -25,10 +20,7 @@ import { useChatRooms } from './chat-room-store'
 import { chatOpenTabIds, workspaceOwners, type ChatKey } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
-
-function findTab(state: AppState, worktreeId: string, tabId: string): Tab | undefined {
-  return (state.unifiedTabsByWorktree[worktreeId] ?? []).find((tab) => tab.id === tabId)
-}
+import { dropTabLikeDrag, findOwnTab, findTab, whenTabsLand } from './workspace-tabs'
 
 /** The room on screen in a workspace right now. */
 export function currentChatRoomView(worktreeId: string): ChatRoomView | null {
@@ -51,12 +43,9 @@ export function roomTabIds(worktreeId: string, chat: ChatKey, right: string): st
   return roomTabsInStripOrder(group, ids)
 }
 
-// Main owns the layout and answers a move with a frame; give up waiting after this.
-const MOVE_WAIT_MS = 3_000
-
 /**
- * Moves tabs to a group the way a drag does: through main, which owns the layout, or locally when
- * main does not take it. Calls `done` once every tab is there (or the wait runs out).
+ * Moves tabs to a group the way a drag does: through main, which owns the layout. Calls `done`
+ * once every tab is there (or the wait runs out).
  */
 function moveTabsToGroup(
   worktreeId: string,
@@ -64,31 +53,13 @@ function moveTabsToGroup(
   done: () => void
 ): void {
   for (const move of moves) {
-    const drop = { kind: 'move' as const, tabId: move.tabId, groupId: move.groupId }
-    if (!dropTabThroughLayoutOwner(worktreeId, drop)) {
-      applyTabDropAsToday(worktreeId, drop)
-    }
+    dropTabLikeDrag(worktreeId, { kind: 'move', tabId: move.tabId, groupId: move.groupId })
   }
-  const landed = (state: AppState): boolean =>
-    moves.every((move) => findTab(state, worktreeId, move.tabId)?.groupId === move.groupId)
-  if (landed(useAppStore.getState())) {
-    done()
-    return
-  }
-  let timer: ReturnType<typeof setTimeout> | null = null
-  const finish = (): void => {
-    stop()
-    if (timer !== null) {
-      clearTimeout(timer)
-    }
-    done()
-  }
-  const stop = useAppStore.subscribe((state) => {
-    if (landed(state)) {
-      finish()
-    }
-  })
-  timer = setTimeout(finish, MOVE_WAIT_MS)
+  whenTabsLand(
+    (state) =>
+      moves.every((move) => findTab(state, worktreeId, move.tabId)?.groupId === move.groupId),
+    done
+  )
 }
 
 function livePanes(state: AppState, worktreeId: string): ChatRoomPanes | null {
@@ -177,13 +148,12 @@ export function setChatRoomMode(chat: ChatKey, on: boolean): void {
     rooms.setAllTabsFor(null)
     return
   }
-  const state = useAppStore.getState()
-  for (const [worktreeId, tabs] of Object.entries(state.unifiedTabsByWorktree)) {
-    const chatTab = tabs.find((tab) => chatKeyForTab(tab) === chat)
-    if (chatTab) {
-      arrangeChatRoom(worktreeId, chatTab.id)
-      return
-    }
+  const found = findOwnTab(
+    useAppStore.getState().unifiedTabsByWorktree,
+    (tab) => chatKeyForTab(tab) === chat
+  )
+  if (found) {
+    arrangeChatRoom(found.worktreeId, found.tab.id)
   }
 }
 
