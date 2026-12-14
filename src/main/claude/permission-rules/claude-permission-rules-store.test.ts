@@ -46,9 +46,9 @@ describe('claudePermissionRulesPath', () => {
 })
 
 describe('changeClaudePermissionRule', () => {
-  it('creates the .claude folder and the file on the first add', () => {
+  it('creates the .claude folder and the file on the first add', async () => {
     const path = claudePermissionRulesPath('project-local', { repoPath: root })
-    const result = changeClaudePermissionRule(path, {
+    const result = await changeClaudePermissionRule(path, {
       list: 'allow',
       action: 'add',
       rule: 'Bash(npm test:*)'
@@ -57,27 +57,43 @@ describe('changeClaudePermissionRule', () => {
     expect(readFileSync(path, 'utf8')).toBe(
       `${JSON.stringify({ permissions: { allow: ['Bash(npm test:*)'] } }, null, 2)}\n`
     )
-    expect(readClaudePermissionRulesFile(path).rules.allow).toEqual(['Bash(npm test:*)'])
+    expect((await readClaudePermissionRulesFile(path)).rules.allow).toEqual(['Bash(npm test:*)'])
   })
 
-  it('never writes a file that does not parse', () => {
+  it('keeps both of two changes made at once', async () => {
+    const path = join(root, 'settings.json')
+    await Promise.all([
+      changeClaudePermissionRule(path, { list: 'allow', action: 'add', rule: 'Read' }),
+      changeClaudePermissionRule(path, { list: 'deny', action: 'add', rule: 'WebFetch' })
+    ])
+    expect((await readClaudePermissionRulesFile(path)).rules).toMatchObject({
+      allow: ['Read'],
+      deny: ['WebFetch']
+    })
+  })
+
+  it('never writes a file that does not parse', async () => {
     const path = join(root, 'settings.json')
     writeFileSync(path, '{ "model": ')
-    const result = changeClaudePermissionRule(path, { list: 'deny', action: 'add', rule: 'Bash' })
+    const result = await changeClaudePermissionRule(path, {
+      list: 'deny',
+      action: 'add',
+      rule: 'Bash'
+    })
     expect(result).toMatchObject({ ok: false, reason: 'invalid-json' })
     expect(readFileSync(path, 'utf8')).toBe('{ "model": ')
-    expect(readClaudePermissionRulesFile(path).status).toBe('invalid-json')
+    expect((await readClaudePermissionRulesFile(path)).status).toBe('invalid-json')
   })
 
-  it('writes through a linked settings file and keeps the link', () => {
+  it('writes through a linked settings file and keeps the link', async () => {
     const real = join(root, 'dotfiles', 'settings.json')
     mkdirSync(join(root, 'dotfiles'))
     writeFileSync(real, '{"model":"opus"}\n')
     const link = join(root, 'settings.json')
     symlinkSync(real, link)
-    expect(changeClaudePermissionRule(link, { list: 'ask', action: 'add', rule: 'Edit' }).ok).toBe(
-      true
-    )
+    expect(
+      (await changeClaudePermissionRule(link, { list: 'ask', action: 'add', rule: 'Edit' })).ok
+    ).toBe(true)
     expect(lstatSync(link).isSymbolicLink()).toBe(true)
     expect(JSON.parse(readFileSync(real, 'utf8'))).toEqual({
       model: 'opus',
@@ -87,13 +103,13 @@ describe('changeClaudePermissionRule', () => {
 })
 
 describe('readClaudeManagedPermissionRules', () => {
-  it('is null when there is no managed file', () => {
-    expect(readClaudeManagedPermissionRules(join(root, 'managed-settings.json'))).toBeNull()
+  it('is null when there is no managed file', async () => {
+    expect(await readClaudeManagedPermissionRules(join(root, 'managed-settings.json'))).toBeNull()
   })
 
-  it('reads the managed rules when the file exists', () => {
+  it('reads the managed rules when the file exists', async () => {
     const path = join(root, 'managed-settings.json')
     writeFileSync(path, JSON.stringify({ permissions: { deny: ['WebFetch'] } }))
-    expect(readClaudeManagedPermissionRules(path)?.rules.deny).toEqual(['WebFetch'])
+    expect((await readClaudeManagedPermissionRules(path))?.rules.deny).toEqual(['WebFetch'])
   })
 })
