@@ -17,6 +17,7 @@ import { countWaiting, hasWorking, useDock, type SpaceInfo, type SpaceRows } fro
 import { switchToSpace } from './space-actions'
 import { SpaceChatRow, SectionLabel } from './SpaceRows'
 import { readableTextOn } from './space-colors'
+import { OrcaNote } from '../mascot/OrcaMascot'
 
 const SQUARE_SIZE = {
   xs: 'size-4 rounded text-[8.5px]',
@@ -88,9 +89,7 @@ function SpacePeek({
           ))}
         </>
       ) : (
-        <div className="px-2 py-2 text-xs text-muted-foreground">
-          {t('fleet.spaces.noChatsHere', 'No chats in this space')}
-        </div>
+        <OrcaNote pose="hello">{t('fleet.spaces.noChatsHere', 'No chats in this space')}</OrcaNote>
       )}
     </div>
   )

@@ -21,6 +21,7 @@ import {
   SessionRecapFilesPill,
   useSessionRecapAge
 } from './SessionRecapParts'
+import { OrcaMascot } from '../mascot/OrcaMascot'
 
 export function SessionRecapAwayCard({
   away,
@@ -75,8 +76,11 @@ export function SessionRecapAwayCard({
           {t('fleet.sessionRecap.awayWriting', 'Writing a catch-up…')}
         </div>
       ) : away.error ? (
-        <div className="mt-1 text-destructive">
-          {t('fleet.sessionRecap.failed', 'Summary failed: {{error}}', { error: away.error })}
+        <div className="mt-1 flex items-center gap-2 text-destructive">
+          <OrcaMascot pose="stuck" size={22} still />
+          <span className="min-w-0">
+            {t('fleet.sessionRecap.failed', 'Summary failed: {{error}}', { error: away.error })}
+          </span>
         </div>
       ) : null}
       <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
