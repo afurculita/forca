@@ -5,14 +5,14 @@ import { cn } from '@/lib/class-names'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import WorktreeContextMenu from '@/components/sidebar/workspace-actions/context-menu/WorktreeContextMenu'
-import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 import type { SpaceWorkspace } from './space-workspaces'
 import { isWaitingForYou } from './spaces-model'
 import { countWaiting, hasWorking, type SpaceInfo } from './space-data'
 import { SpaceSquare } from './SpaceIcon'
-import { PinMenuItem, WaitingBadge } from './SpaceDock'
+import { WaitingBadge } from './SpaceDock'
+import { SpaceMenu } from './SpaceMenu'
 import { OrcaStatusBadge } from '../mascot/OrcaStatusBadge'
 import { useSpaceDraggable } from './SpaceDragContext'
 
@@ -92,45 +92,40 @@ export function ProjectRow({
   const waiting = countWaiting(chats)
   const draggable = useSpaceDraggable(space, 'tree')
   return (
-    <ContextMenu>
-      <ContextMenuTrigger asChild>
-        <button
-          ref={draggable.ref}
-          {...draggable.listeners}
-          type="button"
-          tabIndex={-1}
-          data-forca-space-project-button
-          aria-expanded={open}
-          aria-current={current ? 'true' : undefined}
-          onClick={onClick}
-          className={cn(
-            ROW,
-            'h-[30px] ps-1.5 pe-2 text-[13px] text-foreground/90',
-            current && 'bg-accent/70 font-semibold text-foreground',
-            cursor && 'ring-1 ring-ring/70 ring-inset'
-          )}
-        >
-          <SpaceSquare space={space} size="row" />
-          <span className="min-w-0 flex-1 truncate">{space.name}</span>
-          {/* The current row has its status badge; its pin shows in the dock. */}
-          {pinned && !current ? (
-            <Pin aria-hidden className="size-3 shrink-0 text-muted-foreground/60" />
-          ) : null}
-          {current ? (
-            <OrcaStatusBadge
-              working={chats.filter((row) => row.state === 'working').length}
-              done={today.filter((row) => row.state === 'done').length}
-            />
-          ) : hasWorking(chats) ? (
-            <AgentStateDot state="working" size="sm" />
-          ) : null}
-          <WaitingBadge count={waiting} inline />
-        </button>
-      </ContextMenuTrigger>
-      <ContextMenuContent>
-        <PinMenuItem spaceIds={spaceIds} id={space.id} pinned={pinned} />
-      </ContextMenuContent>
-    </ContextMenu>
+    <SpaceMenu space={space} spaceIds={spaceIds}>
+      <button
+        ref={draggable.ref}
+        {...draggable.listeners}
+        type="button"
+        tabIndex={-1}
+        data-forca-space-project-button
+        aria-expanded={open}
+        aria-current={current ? 'true' : undefined}
+        onClick={onClick}
+        className={cn(
+          ROW,
+          'h-[30px] ps-1.5 pe-2 text-[13px] text-foreground/90',
+          current && 'bg-accent/70 font-semibold text-foreground',
+          cursor && 'ring-1 ring-ring/70 ring-inset'
+        )}
+      >
+        <SpaceSquare space={space} size="row" />
+        <span className="min-w-0 flex-1 truncate">{space.name}</span>
+        {/* The current row has its status badge; its pin shows in the dock. */}
+        {pinned && !current ? (
+          <Pin aria-hidden className="size-3 shrink-0 text-muted-foreground/60" />
+        ) : null}
+        {current ? (
+          <OrcaStatusBadge
+            working={chats.filter((row) => row.state === 'working').length}
+            done={today.filter((row) => row.state === 'done').length}
+          />
+        ) : hasWorking(chats) ? (
+          <AgentStateDot state="working" size="sm" />
+        ) : null}
+        <WaitingBadge count={waiting} inline />
+      </button>
+    </SpaceMenu>
   )
 }
 

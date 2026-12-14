@@ -1,7 +1,13 @@
 import { expect, type Locator, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
-import { activeRepo, makeSecondProject, shownSpace, turnSpacesOn } from './spaces-e2e-helpers'
+import {
+  activeRepo,
+  bottomLeft,
+  makeSecondProject,
+  shownSpace,
+  turnSpacesOn
+} from './spaces-e2e-helpers'
 
 // Forca fork only (fleet/plans/spaces-rooms.md, "Navigating many spaces"): the dock is reordered
 // by dragging, projects drop onto it from the tree and the sheet, and a square dragged off unpins.
@@ -68,6 +74,12 @@ async function startDrag(page: Page, from: Locator): Promise<void> {
   await page.mouse.move(start.x + 10, start.y - 4, { steps: 3 })
 }
 
+/** Lets go; dnd-kit swallows clicks for 50 ms after a drop, so wait that out. */
+async function drop(page: Page): Promise<void> {
+  await page.mouse.up()
+  await page.waitForTimeout(100)
+}
+
 async function moveTo(page: Page, point: { x: number; y: number }): Promise<void> {
   await page.mouse.move(point.x, point.y, { steps: 12 })
 }
@@ -90,7 +102,7 @@ test('spaces dock: drag to reorder, drop from the tree or sheet to pin, drag off
   await startDrag(orcaPage, square(orcaPage, ids.vauly ?? ''))
   await moveTo(orcaPage, slot0)
   await expect(square(orcaPage, ids.vauly ?? '')).toHaveAttribute('data-placeholder', 'true')
-  await orcaPage.mouse.up()
+  await drop(orcaPage)
   const reordered = [ids.vauly, first, ids.listio, ids.deqo]
   await expect.poll(() => dockOrder(orcaPage)).toEqual(reordered)
   await expect.poll(() => savedDock(orcaPage)).toEqual(reordered)
@@ -114,7 +126,7 @@ test('spaces dock: drag to reorder, drop from the tree or sheet to pin, drag off
   const ghost = await orcaPage.locator('[data-forca-space-drag-ghost]').boundingBox()
   expect(Math.abs((ghost?.x ?? 0) + 12 - slot1.x)).toBeLessThan(6)
   await orcaPage.screenshot({ path: '/tmp/forca-dock-drag.png' })
-  await orcaPage.mouse.up()
+  await drop(orcaPage)
   await expect
     .poll(() => dockOrder(orcaPage))
     .toEqual([ids.vauly, ids.ideas, first, ids.listio, ids.deqo])
@@ -126,7 +138,7 @@ test('spaces dock: drag to reorder, drop from the tree or sheet to pin, drag off
     'Unpin from dock'
   )
   await expect(square(orcaPage, ids.deqo ?? '')).toHaveCount(0)
-  await orcaPage.mouse.up()
+  await drop(orcaPage)
   await expect.poll(() => dockOrder(orcaPage)).toEqual([ids.vauly, ids.ideas, first, ids.listio])
 
   // A card in the All spaces sheet drops onto the dock behind it; the sheet fades meanwhile.
@@ -142,11 +154,95 @@ test('spaces dock: drag to reorder, drop from the tree or sheet to pin, drag off
   await expect(sheet).toHaveAttribute('data-dragging', 'true')
   await moveTo(orcaPage, slot0)
   await expect(orcaPage.locator('[data-forca-space-drag-hint="slot"]')).toBeVisible()
-  await orcaPage.mouse.up()
+  await drop(orcaPage)
   await expect(sheet).not.toHaveAttribute('data-dragging', 'true')
   await expect
     .poll(() => dockOrder(orcaPage))
     .toEqual([ids.lab, ids.vauly, ids.ideas, first, ids.listio])
   await orcaPage.keyboard.press('Escape')
   await expect(sheet).toHaveCount(0)
+
+  // The right-click menu: the same items on a dock square, a tree row and a sheet card.
+  const menuItems = [
+    'open',
+    'new-chat',
+    'move-left',
+    'move-right',
+    'icon',
+    'color',
+    'settings',
+    'reveal',
+    'copy-path'
+  ]
+  await orcaPage.mouse.move(600, 300)
+  await square(orcaPage, ids.ideas ?? '').click({ button: 'right' })
+  const menu = orcaPage.locator(`[data-forca-space-menu="${ids.ideas}"]`)
+  await expect(menu).toBeVisible()
+  for (const name of menuItems) {
+    await expect(menu.locator(`[data-forca-space-menu-item="${name}"]`)).toBeVisible()
+  }
+  await expect(menu.locator(`[data-forca-space-pin="${ids.ideas}"]`)).toContainText(
+    'Unpin from Dock'
+  )
+  await orcaPage.screenshot({ path: '/tmp/forca-dock-menu.png', clip: await bottomLeft(orcaPage) })
+  // Move Left swaps it with its left neighbour, and is greyed out at the left end.
+  await menu.locator('[data-forca-space-menu-item="move-left"]').click()
+  await expect
+    .poll(() => dockOrder(orcaPage))
+    .toEqual([ids.lab, ids.ideas, ids.vauly, first, ids.listio])
+  await square(orcaPage, ids.lab ?? '').click({ button: 'right' })
+  await expect(
+    orcaPage.locator(
+      `[data-forca-space-menu="${ids.lab}"] [data-forca-space-menu-item="move-left"]`
+    )
+  ).toHaveAttribute('data-disabled', '')
+  // Change Colour picks a swatch from its submenu; the square takes it at once.
+  await orcaPage
+    .locator(`[data-forca-space-menu="${ids.lab}"] [data-forca-space-menu-item="color"]`)
+    .hover()
+  const colors = orcaPage.locator('[data-forca-space-menu-colors]')
+  await expect(colors).toBeVisible()
+  await colors.locator('button[aria-pressed="false"]').nth(2).click()
+  await expect
+    .poll(() =>
+      orcaPage.evaluate(
+        (id) => window.__store?.getState().repos.find((repo) => repo.id === id)?.badgeColor,
+        ids.lab ?? ''
+      )
+    )
+    .not.toBe(undefined)
+  await orcaPage.keyboard.press('Escape')
+
+  // A tree row's menu has the same items; an unpinned project offers Pin to Dock, no moves.
+  await orcaPage
+    .locator(`[data-forca-space-tree-project="${ids.forca}"] [data-forca-space-project-button]`)
+    .click({ button: 'right' })
+  const treeMenu = orcaPage.locator(`[data-forca-space-menu="${ids.forca}"]`)
+  await expect(treeMenu.locator(`[data-forca-space-pin="${ids.forca}"]`)).toContainText(
+    'Pin to Dock'
+  )
+  await expect(treeMenu.locator('[data-forca-space-menu-item="move-left"]')).toHaveCount(0)
+  // Change Icon… opens Find icons for just this project.
+  await treeMenu.locator('[data-forca-space-menu-item="icon"]').click()
+  const finder = orcaPage.locator('[data-forca-find-icons]')
+  await expect(finder).toBeVisible()
+  await expect(finder.locator('[data-forca-icon-row]')).toHaveCount(1)
+  await expect(finder.locator(`[data-forca-icon-row="${ids.forca}"]`)).toBeVisible()
+  await expect(finder.locator('[data-forca-icon-include]')).toHaveCount(0)
+  await orcaPage.keyboard.press('Escape')
+  await expect(finder).toHaveCount(0)
+
+  // And a sheet card's.
+  await orcaPage.locator('[data-forca-space-all-button]').click()
+  await orcaPage
+    .locator(
+      `[data-forca-space-sheet-section^="g:"] [data-forca-space-sheet-card="${ids.storyjamas}"]`
+    )
+    .click({ button: 'right' })
+  await expect(
+    orcaPage.locator(
+      `[data-forca-space-menu="${ids.storyjamas}"] [data-forca-space-menu-item="settings"]`
+    )
+  ).toBeVisible()
+  await orcaPage.keyboard.press('Escape')
 })

@@ -25,6 +25,9 @@ type SpacesState = SpacesSaved & {
   /** Window only: the "All spaces" sheet is open. */
   sheetOpen: boolean
   setSheetOpen: (open: boolean) => void
+  /** Window only: the project whose Find icons review is open, from its right-click menu. */
+  iconsFor: SpaceId | null
+  setIconsFor: (id: SpaceId | null) => void
   /** Window only: bumped to ask the tree's filter box to take focus. */
   finderFocus: number
   /** Window only: the tree's filter box is on screen to take that focus. */
@@ -81,6 +84,8 @@ export const useSpaces = create<SpacesState>((set, get) => {
     setSwipe: (swipe) => set({ swipe }),
     sheetOpen: false,
     setSheetOpen: (sheetOpen) => set({ sheetOpen }),
+    iconsFor: null,
+    setIconsFor: (iconsFor) => set({ iconsFor }),
     finderFocus: 0,
     finderShown: false,
     setFinderShown: (finderShown) => set({ finderShown }),

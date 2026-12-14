@@ -37,6 +37,10 @@ type Geometry = { firstCenter: number; pitch: number; slots: number }
 /** Window only: the drag in progress, so the dock shows where the project would land. */
 export const useDockDrag = create<{ drag: DockDrag | null }>(() => ({ drag: null }))
 
+function endDrag(): void {
+  useDockDrag.setState({ drag: null })
+}
+
 const DOCK = '[data-forca-space-dock]'
 const SQUARE = '[data-forca-space-dock-square]'
 // How far past the dock's edge a dock square still counts as over the dock.
@@ -203,7 +207,7 @@ export function SpaceDragContext({ children }: { children: React.ReactNode }): R
 
   const onDragEnd = (): void => {
     const current = useDockDrag.getState().drag
-    useDockDrag.setState({ drag: null })
+    endDrag()
     if (!current?.target) {
       return
     }
@@ -221,10 +225,12 @@ export function SpaceDragContext({ children }: { children: React.ReactNode }): R
     <DndContext
       sensors={sensors}
       autoScroll={false}
+      // Focus put back on a square after a drop would open its peek with no pointer over it.
+      accessibility={{ restoreFocus: false }}
       onDragStart={onDragStart}
       onDragMove={onDragMove}
       onDragEnd={onDragEnd}
-      onDragCancel={() => useDockDrag.setState({ drag: null })}
+      onDragCancel={endDrag}
     >
       {children}
       {createPortal(
