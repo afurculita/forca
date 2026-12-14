@@ -1,4 +1,5 @@
 import { useAppStore } from '@/store/index'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import type { AppState } from '@/store/types'
 import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-entries'
 import {
@@ -97,12 +98,14 @@ export async function sleepLeftSpaces(now = Date.now()): Promise<string[]> {
   return slept
 }
 
-/** Checks now and then; a page that has its webview again is awake. */
+/** Checks now and then while the window is shown; a page that has its webview again is awake. */
 export function registerSpaceSleep(): () => void {
-  const timer = setInterval(() => {
-    const asleep = [...useSpaces.getState().asleep]
-    useSpaces.getState().markAwake(asleep.filter((pageId) => webviewRegistry.has(pageId)))
-    void sleepLeftSpaces()
-  }, CHECK_EVERY_MS)
-  return () => clearInterval(timer)
+  return installWindowVisibilityInterval({
+    run: () => {
+      const asleep = [...useSpaces.getState().asleep]
+      useSpaces.getState().markAwake(asleep.filter((pageId) => webviewRegistry.has(pageId)))
+      void sleepLeftSpaces()
+    },
+    intervalMs: CHECK_EVERY_MS
+  })
 }
