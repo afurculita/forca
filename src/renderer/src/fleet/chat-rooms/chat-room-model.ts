@@ -96,18 +96,29 @@ export function chatRoomView(
   data: ChatRoomData,
   worktreeId: string
 ): ChatRoomView | null {
+  return workspaceRoomView(
+    state.groupsByWorktree[worktreeId] ?? [],
+    state.unifiedTabsByWorktree[worktreeId] ?? [],
+    data,
+    worktreeId
+  )
+}
+
+function workspaceRoomView(
+  groups: readonly TabGroup[],
+  tabs: readonly Tab[],
+  data: ChatRoomData,
+  worktreeId: string
+): ChatRoomView | null {
   const panes = data.panes[worktreeId]
   if (!panes) {
     return null
   }
-  const groups = state.groupsByWorktree[worktreeId] ?? []
   const left = groups.find((group) => group.id === panes.left)
   if (!left?.activeTabId || !groups.some((group) => group.id === panes.right)) {
     return null
   }
-  const chatTab = (state.unifiedTabsByWorktree[worktreeId] ?? []).find(
-    (tab) => tab.id === left.activeTabId
-  )
+  const chatTab = tabs.find((tab) => tab.id === left.activeTabId)
   const chat = chatTab ? chatKeyForTab(chatTab) : null
   if (!chatTab || !chat || !isChatRoomOn(data, chat)) {
     return null
@@ -124,15 +135,7 @@ export function chatRoomRightPane(
   if (input.isChat || !worktreeId || data.panes[worktreeId]?.left !== input.landing) {
     return undefined
   }
-  const view = chatRoomView(
-    {
-      groupsByWorktree: { [worktreeId]: input.groups },
-      unifiedTabsByWorktree: { [worktreeId]: input.tabs }
-    },
-    data,
-    worktreeId
-  )
-  return view?.right
+  return workspaceRoomView(input.groups, input.tabs, data, worktreeId)?.right
 }
 
 /** The room's open tabs in the order the right strip shows them. */

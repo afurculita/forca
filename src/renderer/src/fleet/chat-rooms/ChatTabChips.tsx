@@ -13,6 +13,7 @@ import { chatKeyForTab } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
 import { useIsChatRoom } from './chat-room-store'
 import { openAsRoomTrailing } from './ChatRoomEntryPoints'
+import { findOwnTab } from './workspace-tabs'
 
 type ChatTabRef = { tabId: string; worktreeId: string }
 
@@ -29,16 +30,12 @@ function terminalChatTab(element: HTMLElement): ChatTabRef | null {
   if (!id) {
     return null
   }
-  for (const [worktreeId, tabs] of Object.entries(useAppStore.getState().unifiedTabsByWorktree)) {
-    const tab = tabs.find(
-      (candidate) =>
-        candidate.id === id || (candidate.contentType === 'terminal' && candidate.entityId === id)
-    )
-    if (tab) {
-      return { tabId: tab.id, worktreeId }
-    }
-  }
-  return null
+  const found = findOwnTab(
+    useAppStore.getState().unifiedTabsByWorktree,
+    (candidate) =>
+      candidate.id === id || (candidate.contentType === 'terminal' && candidate.entityId === id)
+  )
+  return found ? { tabId: found.tab.id, worktreeId: found.worktreeId } : null
 }
 
 /**

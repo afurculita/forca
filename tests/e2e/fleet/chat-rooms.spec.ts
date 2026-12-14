@@ -137,6 +137,7 @@ test('two chat rooms in one workspace swap both sides and keep their tabs and wi
   electronApp,
   orcaPage
 }) => {
+  // Two chats, four pages from the CLI, and a dozen room switches each waiting on main's frames.
   test.setTimeout(180_000)
   await waitForSessionReady(orcaPage)
   const hits = new Map<string, number>()
