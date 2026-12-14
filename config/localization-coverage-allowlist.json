@@ -1,5 +1,17 @@
 [
   {
+    "filePath": "src/renderer/src/fleet/trackers/overview/OverviewSectionList.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/overview/ProgressCard.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/scope/FleetScopePage.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/trackers/scope/GoalEditor.tsx"
+  },
+  {
     "filePath": "src/renderer/src/fleet/trackers/overview/FleetTaskOverview.tsx"
   },
   {

@@ -7,8 +7,7 @@ import type {
   TaskStatus,
   TrackerFields
 } from '../../../../../shared/fleet/trackers/tracker-types'
-import { browserHasPlanning, CATEGORY_DOT } from './FleetTaskList'
-import type { FleetTaskBrowser } from './use-fleet-task-browser'
+import { CATEGORY_DOT, type TaskListData } from './FleetTaskList'
 import { FleetTaskBadges } from './FleetTaskBadges'
 import { useFleetGoals } from './use-fleet-goals'
 
@@ -37,14 +36,14 @@ function withoutKey(map: Record<string, string>, key: string): Record<string, st
 }
 
 export function FleetTaskBoard({
-  browser,
+  data,
   fields,
   canMove,
   onOpen,
   onStart,
   onMove
 }: {
-  browser: FleetTaskBrowser
+  data: Pick<TaskListData, 'tasks' | 'client' | 'planning'>
   fields: TrackerFields
   canMove: boolean
   onOpen: (task: FleetTaskSummary) => void
@@ -54,8 +53,8 @@ export function FleetTaskBoard({
   // Moved cards show in their new column at once; the list reload confirms it.
   const [moved, setMoved] = useState<Record<string, string>>({})
   const [dropTarget, setDropTarget] = useState<string | null>(null)
-  const tasks = browser.tasks
-  const goals = useFleetGoals(browser.client, browserHasPlanning(browser))
+  const tasks = data.tasks
+  const goals = useFleetGoals(data.client, data.planning)
   const columns = boardColumns(fields, tasks)
   const statusOf = (task: FleetTaskSummary): string =>
     moved[taskKey(task)] ?? task.status?.id ?? OTHER.id
