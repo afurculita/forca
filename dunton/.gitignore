@@ -34,3 +34,7 @@ competitors/evidence/
 .work/browser-redesign/one/ledger/heft.jsonl
 .work/browser-redesign/one/ledger/archive/
 .work/browser-redesign/one/review/shots/
+
+# Local-only scratch: Claude project notes and leftover agent worktrees. Never shared. (2026-12-14)
+.local/
+.work/old-worktrees/
