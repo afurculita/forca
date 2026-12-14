@@ -1,0 +1,207 @@
+/*
+ * Forca fork: the orca mascot's motion (OrcaMascot.tsx). Every loop has a fixed count and then
+ * rests, because an endless animation keeps the window presenting frames and costs battery.
+ */
+[data-forca-orca] [data-o-move='wave'] {
+  transform-box: view-box;
+  transform-origin: 148px 128px;
+  animation: forca-orca-wave 1.1s ease-in-out 3;
+}
+
+[data-forca-orca] [data-o-move='bob'] {
+  animation: forca-orca-bob 1.6s ease-in-out 3;
+}
+
+[data-forca-orca] [data-o-move='tap'],
+[data-forca-orca] [data-o-move='tap-late'] {
+  animation: forca-orca-tap 0.5s ease-in-out 6 alternate;
+}
+
+[data-forca-orca] [data-o-move='tap-late'] {
+  animation-delay: 0.25s;
+}
+
+[data-forca-orca] [data-o-move='spin'] {
+  transform-box: view-box;
+  transform-origin: 100px 160px;
+  animation: forca-orca-spin 1.6s linear 2;
+}
+
+[data-forca-orca] [data-o-move='dot'] {
+  animation: forca-orca-dot 1.2s ease-in-out 3;
+}
+
+[data-forca-orca] [data-o-move='dot']:nth-of-type(2) {
+  animation-delay: 0.2s;
+}
+
+[data-forca-orca] [data-o-move='dot']:nth-of-type(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes forca-orca-wave {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes forca-orca-bob {
+  0%,
+  100% {
+    transform: translateY(4px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes forca-orca-tap {
+  to {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes forca-orca-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes forca-orca-dot {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+[data-forca-orca][data-orca-still] [data-o-move],
+:root[data-reduce-effects] [data-forca-orca] [data-o-move],
+[data-animation-offscreen] [data-forca-orca] [data-o-move] {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-forca-orca] [data-o-move] {
+    animation: none !important;
+  }
+}
+
+/* The orca's colours, by part name (the design-system lint keeps raw colours out of components). */
+[data-forca-orca] [data-o-fill='blue'] {
+  fill: #1e5eca;
+}
+
+[data-forca-orca] [data-o-fill='cheek'] {
+  fill: #f4a1be;
+}
+
+[data-forca-orca] [data-o-fill='cream'] {
+  fill: #fff9f6;
+}
+
+[data-forca-orca] [data-o-fill='desk'] {
+  fill: #3a302c;
+}
+
+[data-forca-orca] [data-o-fill='drop'] {
+  fill: #7fb8ff;
+}
+
+[data-forca-orca] [data-o-fill='ink'] {
+  fill: #12100f;
+}
+
+[data-forca-orca] [data-o-fill='paper'] {
+  fill: #fffdfb;
+}
+
+[data-forca-orca] [data-o-fill='red'] {
+  fill: #f60e0b;
+}
+
+[data-forca-orca] [data-o-fill='thumb'] {
+  fill: #f2a7c2;
+}
+
+[data-forca-orca] [data-o-fill='white'] {
+  fill: #fff;
+}
+
+[data-forca-orca] [data-o-fill='yellow'] {
+  fill: #fcbe14;
+}
+
+[data-forca-orca] [data-o-stop='blush'] {
+  stop-color: #f8d9e4;
+}
+
+[data-forca-orca] [data-o-stop='body-low'] {
+  stop-color: #2a1a55;
+}
+
+[data-forca-orca] [data-o-stop='body-mid'] {
+  stop-color: #4a45c8;
+}
+
+[data-forca-orca] [data-o-stop='body-top'] {
+  stop-color: #2f6be0;
+}
+
+[data-forca-orca] [data-o-stop='coral'] {
+  stop-color: #ff5a3c;
+}
+
+[data-forca-orca] [data-o-stop='cream'] {
+  stop-color: #fff9f6;
+}
+
+[data-forca-orca] [data-o-stop='orange'] {
+  stop-color: #ff7a1a;
+}
+
+[data-forca-orca] [data-o-stop='red'] {
+  stop-color: #f60e0b;
+}
+
+[data-forca-orca] [data-o-stop='skin-deep'] {
+  stop-color: #ea93b3;
+}
+
+[data-forca-orca] [data-o-stop='skin-light'] {
+  stop-color: #f7b9cf;
+}
+
+[data-forca-orca] [data-o-stop='white'] {
+  stop-color: #fff;
+}
+
+[data-forca-orca] [data-o-stop='yellow'] {
+  stop-color: #fcbe14;
+}
+
+[data-forca-orca] [data-o-stroke='blue'] {
+  stroke: #1e5eca;
+}
+
+[data-forca-orca] [data-o-stroke='finger'] {
+  stroke: #d97fa3;
+}
+
+[data-forca-orca] [data-o-stroke='green'] {
+  stroke: #149553;
+}
+
+[data-forca-orca] [data-o-stroke='ink'] {
+  stroke: #12100f;
+}
+
+[data-forca-orca] [data-o-stroke='red'] {
+  stroke: #f60e0b;
+}
+
+[data-forca-orca] [data-o-stroke='yellow'] {
+  stroke: #fcbe14;
+}
