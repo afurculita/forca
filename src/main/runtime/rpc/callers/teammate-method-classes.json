@@ -1002,6 +1002,7 @@
     "host.wsl.isAvailable",
     "host.wsl.listDistros",
     "fleetKeybindings.reload",
+    "fleetSessionRecap.catchUp",
     "fleetSessionRecap.config",
     "fleetSessionRecap.get",
     "fleetSessionRecap.saveFacts",

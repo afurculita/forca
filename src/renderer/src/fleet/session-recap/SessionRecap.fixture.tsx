@@ -6,6 +6,9 @@ import type {
 import { SessionRecapStripView } from './SessionRecapStrip'
 import { SessionRecapPeekCard } from './ForcaSessionRecapPeek'
 import type { SessionRecapFooterProps } from './SessionRecapFooter'
+import { SessionRecapPanel, type SessionRecapPanelTab } from './SessionRecapPanel'
+import { SessionRecapAwayCard } from './SessionRecapAwayCard'
+import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
 
 const facts: SessionRecapFacts = {
   files: [
@@ -117,5 +120,98 @@ export const peekNoRecap = defineFixture({
     <div className="w-80 rounded-md border border-border p-3">
       <SessionRecapPeekCard title="Upgrade Electron" state="stopped" tool={null} record={null} />
     </div>
+  )
+})
+
+const call = (id: string, name: string, input: unknown, at: number, agentId?: string) => ({
+  id,
+  role: 'assistant' as const,
+  source: 'transcript' as const,
+  timestamp: at,
+  ...(agentId ? { agentId } : {}),
+  blocks: [{ type: 'tool-call' as const, name, input }]
+})
+const start = Date.parse('2026-12-14T10:02:00Z')
+const messages: NativeChatMessage[] = [
+  {
+    id: 'u1',
+    role: 'user',
+    source: 'transcript',
+    timestamp: start,
+    blocks: [{ type: 'text', text: 'The login page loops back to /login. Fix it and add tests.' }]
+  },
+  call('a1', 'Read', { file_path: 'src/auth/session-guard.ts' }, start + 60_000),
+  call('a2', 'Edit', { file_path: 'src/auth/session-guard.ts' }, start + 6 * 60_000),
+  {
+    id: 'a3',
+    role: 'assistant',
+    source: 'transcript',
+    timestamp: start + 8 * 60_000,
+    blocks: [
+      {
+        type: 'subagent-group',
+        groupId: 'g',
+        agents: [{ id: 't1', label: 'Write tests for the safe-URL check', state: 'working' }]
+      }
+    ]
+  },
+  call('s1', 'Bash', { command: 'pnpm vitest run src/auth' }, start + 12 * 60_000, 't1'),
+  {
+    id: 'a4',
+    role: 'assistant',
+    source: 'transcript',
+    timestamp: start + 14 * 60_000,
+    blocks: [{ type: 'text', text: 'Fixed the guard. Tests are running: 12 of 18 pass.' }]
+  }
+]
+
+const treeFacts: SessionRecapFacts = {
+  ...facts,
+  agents: [
+    ...facts.agents,
+    { id: 'n1', name: 'Explore', job: 'Read the vitest config', state: 'done', parent: 't1' }
+  ]
+}
+
+const panel = (tab: SessionRecapPanelTab) => (
+  <SessionRecapPanel
+    open
+    onOpenChange={() => {}}
+    initialTab={tab}
+    title="Fix login redirect loop"
+    facts={treeFacts}
+    summary={summary}
+    messages={messages}
+    footer={footer}
+  />
+)
+
+export const panelAgents = defineFixture({ width: 900, render: () => panel('agents') })
+export const panelFiles = defineFixture({ width: 900, render: () => panel('files') })
+export const panelTimeline = defineFixture({ width: 900, render: () => panel('timeline') })
+
+export const away = defineFixture({
+  width: 760,
+  render: () => (
+    <SessionRecapAwayCard
+      away={{
+        since: Date.now() - 14 * 60_000,
+        facts: { ...facts, files: facts.files.slice(0, 3), added: 131, removed: 21 },
+        prompts: 2,
+        catchUp: {
+          headline: 'Added the safe-URL check and started a test writer. 12 of 18 tests pass.',
+          done: [
+            'Only same-site paths are allowed in ?next=',
+            'Removed the unused isSafeUrl helper'
+          ]
+        },
+        writing: false,
+        error: null,
+        dismiss: () => {}
+      }}
+      awayMinutes={5}
+      setAwayMinutes={() => {}}
+      onShowChanges={() => {}}
+    />
   )
 })

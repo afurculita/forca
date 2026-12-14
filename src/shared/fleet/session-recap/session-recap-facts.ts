@@ -41,19 +41,35 @@ function clip(text: string, max: number): string {
   return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat
 }
 
-function recapAgent(entry: NativeChatSubagentEntry): SessionRecapAgent {
+function recapAgent(
+  entry: NativeChatSubagentEntry,
+  parents: ReadonlyMap<string, string>
+): SessionRecapAgent {
+  const parent = parents.get(entry.id)
   return {
     id: entry.id,
     name: entry.agentType?.trim() || entry.label,
     job: entry.label,
     state: STATE[entry.state],
-    ...(entry.lastMessage?.trim() ? { last: clip(entry.lastMessage, LAST_MAX) } : {})
+    ...(entry.lastMessage?.trim() ? { last: clip(entry.lastMessage, LAST_MAX) } : {}),
+    ...(parent ? { parent } : {})
   }
 }
 
 /** Which agent wrote each message: its subagent id, or `main` for the chat's own agent. */
 function messageAgents(messages: readonly NativeChatMessage[]): Map<string, string> {
   return new Map(messages.map((m) => [m.id, m.agentId ?? SESSION_RECAP_MAIN_AGENT]))
+}
+
+/** Which subagent started each subagent, from the parent its rows name. */
+function agentParents(messages: readonly NativeChatMessage[]): Map<string, string> {
+  const parents = new Map<string, string>()
+  for (const message of messages) {
+    if (message.agentId && message.parentAgentId && !parents.has(message.agentId)) {
+      parents.set(message.agentId, message.parentAgentId)
+    }
+  }
+  return parents
 }
 
 /** Files, line totals, subagents and the "now" line for the whole chat. */
@@ -63,6 +79,7 @@ export function buildSessionRecapFacts(input: SessionRecapFactsInput): SessionRe
     WHOLE_CHAT
   )
   const authorOf = messageAgents(input.messages)
+  const parents = agentParents(input.messages)
   const files: SessionRecapFile[] = (diff?.files ?? []).map((file) => {
     const agents: string[] = []
     for (const edit of file.edits) {
@@ -83,7 +100,7 @@ export function buildSessionRecapFacts(input: SessionRecapFactsInput): SessionRe
     files,
     added: diff?.added ?? 0,
     removed: diff?.removed ?? 0,
-    agents: Array.from(input.subagents, recapAgent),
+    agents: Array.from(input.subagents, (entry) => recapAgent(entry, parents)),
     now: input.now?.trim() ? clip(input.now, LAST_MAX) : null,
     working: input.working,
     partial: input.partial,

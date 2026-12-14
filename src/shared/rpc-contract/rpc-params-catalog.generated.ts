@@ -569,6 +569,7 @@ import {
   AgentSandboxSet
 } from './fleet/fleet-agent-rules-params'
 import {
+  FleetSessionRecapCatchUpParams,
   FleetSessionRecapConfigParams,
   FleetSessionRecapFactsParams,
   FleetSessionRecapIdParams,
@@ -1981,6 +1982,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'files.writeIfUnchanged': FileWriteIfUnchanged,
   'files.writeTerminalArtifact': TerminalArtifactFileWrite,
   'fleetKeybindings.reload': null,
+  'fleetSessionRecap.catchUp': FleetSessionRecapCatchUpParams,
   'fleetSessionRecap.config': null,
   'fleetSessionRecap.get': FleetSessionRecapIdParams,
   'fleetSessionRecap.saveFacts': FleetSessionRecapFactsParams,

@@ -2,7 +2,9 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import {
+  isSessionRecapAwayMinutes,
   isSessionRecapModel,
+  type SessionRecapAwayMinutes,
   type SessionRecapModel
 } from '../../fleet/session-recap/session-recap-types'
 
@@ -34,7 +36,8 @@ const facts = () =>
           name: text(400),
           job: text(2000),
           state: agentState(),
-          last: text(400).optional()
+          last: text(400).optional(),
+          parent: text(200).optional()
         })
       )
       .max(200),
@@ -73,6 +76,13 @@ export const FleetSessionRecapSummarizeParams = lazyZodSchema(() =>
 
 export const FleetSessionRecapConfigParams = lazyZodSchema(() =>
   z.object({
-    model: z.custom<SessionRecapModel>(isSessionRecapModel, 'Unknown recap model')
+    model: z.custom<SessionRecapModel>(isSessionRecapModel, 'Unknown recap model').optional(),
+    awayMinutes: z
+      .custom<SessionRecapAwayMinutes>(isSessionRecapAwayMinutes, 'Unknown away minutes')
+      .optional()
   })
+)
+
+export const FleetSessionRecapCatchUpParams = lazyZodSchema(() =>
+  z.object({ sessionId: sessionId(), events: text(20_000), facts: facts() })
 )

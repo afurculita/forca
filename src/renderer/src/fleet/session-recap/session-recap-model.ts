@@ -1,37 +1,42 @@
-// Forca fork: the recap model choice, read once per host and shared by every recap on screen.
+// Forca fork: the recap settings (model, minutes before the away card), read once and shared by
+// every recap on screen. A change shows at once everywhere and is saved on the host.
 import { useCallback, useEffect, useState } from 'react'
-import type { SessionRecapModel } from '../../../../shared/fleet/session-recap/session-recap-types'
+import {
+  DEFAULT_SESSION_RECAP_CONFIG,
+  type SessionRecapConfig
+} from '../../../../shared/fleet/session-recap/session-recap-types'
 import type { SessionRecapClient } from './session-recap-client'
 
-const listeners = new Set<(model: SessionRecapModel) => void>()
-let shared: SessionRecapModel | null = null
+const listeners = new Set<(config: SessionRecapConfig) => void>()
+let shared: SessionRecapConfig | null = null
 
-export function useSessionRecapModel(
+function publish(config: SessionRecapConfig): void {
+  shared = config
+  listeners.forEach((listener) => listener(config))
+}
+
+export function useSessionRecapConfig(
   client: SessionRecapClient
-): [SessionRecapModel | null, (model: SessionRecapModel) => void] {
-  const [model, setLocal] = useState<SessionRecapModel | null>(shared)
+): [SessionRecapConfig | null, (change: Partial<SessionRecapConfig>) => void] {
+  const [config, setLocal] = useState<SessionRecapConfig | null>(shared)
   useEffect(() => {
     listeners.add(setLocal)
     if (shared === null) {
       client
         .config()
-        .then((config) => {
-          shared = config.model
-          listeners.forEach((listener) => listener(config.model))
-        })
-        .catch(() => setLocal('haiku'))
+        .then(publish)
+        .catch(() => setLocal(DEFAULT_SESSION_RECAP_CONFIG))
     }
     return () => {
       listeners.delete(setLocal)
     }
   }, [client])
-  const choose = useCallback(
-    (next: SessionRecapModel) => {
-      shared = next
-      listeners.forEach((listener) => listener(next))
-      client.setConfig(next).catch(() => undefined)
+  const update = useCallback(
+    (change: Partial<SessionRecapConfig>) => {
+      publish({ ...(shared ?? DEFAULT_SESSION_RECAP_CONFIG), ...change })
+      client.setConfig(change).catch(() => undefined)
     },
     [client]
   )
-  return [model, choose]
+  return [config, update]
 }
