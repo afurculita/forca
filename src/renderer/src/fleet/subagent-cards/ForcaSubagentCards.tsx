@@ -21,6 +21,8 @@ type SubagentCardsProps = {
   paneKey: string
   roster: StructuredAgentSubagentRoster | undefined
   isVisible: boolean
+  /** The chat's own Stop for one subagent, drawn on its card while it runs. */
+  stopSlot?: (agentId: string) => React.ReactNode
   /** For fixtures: cards drawn open. */
   openIds?: ReadonlySet<string>
 }
@@ -69,6 +71,7 @@ export function useForcaSubagentCards(props: SubagentCardsProps): {
               paneKey={props.paneKey}
               now={now}
               defaultOpen={props.openIds?.has(entry.id) ?? false}
+              stop={props.stopSlot}
               onDismiss={() => setDismissed((previous) => new Set(previous).add(entry.id))}
             />
           ))}
@@ -89,6 +92,7 @@ function SubagentCard(props: {
   paneKey: string
   now: number
   defaultOpen: boolean
+  stop?: (agentId: string) => React.ReactNode
   onDismiss: () => void
 }) {
   const t = useTranslate()
@@ -143,7 +147,9 @@ function SubagentCard(props: {
             )}
           />
         </button>
-        {working || entry.state === 'idle' ? null : (
+        {working || entry.state === 'idle' ? (
+          <span className="shrink-0">{props.stop?.(entry.id)}</span>
+        ) : (
           <button
             type="button"
             onClick={props.onDismiss}
