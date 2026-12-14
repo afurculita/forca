@@ -41,9 +41,16 @@ it('shows the Haiku line collapsed and everything once opened', () => {
   }
   seedSubagentSummary(entry, 'Switched payments to credits. Running tests now.')
   render(
-    <ForcaSubagentCards target={{ kind: 'local' }} paneKey="p" roster={roster([entry])} isVisible />
+    <ForcaSubagentCards
+      target={{ kind: 'local' }}
+      paneKey="p"
+      roster={roster([entry])}
+      isVisible
+      stopSlot={(agentId) => <button type="button">{`Stop ${agentId}`}</button>}
+    />
   )
   expect(screen.getByText('BB credits payment switch')).toBeInTheDocument()
+  expect(screen.getByText('Stop topup')).toBeInTheDocument()
   expect(screen.getByText('Running · 17m')).toBeInTheDocument()
   expect(screen.getByText('Switched payments to credits. Running tests now.')).toBeInTheDocument()
   expect(screen.queryByText('Long latest message from the subagent.')).toBeNull()
