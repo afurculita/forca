@@ -5,6 +5,12 @@ import { WorktreeSplitSurface } from './TerminalWorktreeSplitSurface'
 import { selectParkedEquivalentMountTabIds } from '../workspace-mounting/startup-terminal-tab-hold'
 import { hasPendingBackgroundMounts } from '../workspace-mounting/activation-deferred-tab-admission'
 import type { TerminalController } from './use-terminal-controller'
+// Forca fork: space tabs in a side pane beside the workspace in use (fleet/browser/space-tabs).
+import { sidePanePlacement, useSpaceSidePane } from '@/fleet/browser/space-tabs/use-space-side-pane'
+import {
+  SpaceSidePaneChrome,
+  SpaceSidePaneReopen
+} from '@/fleet/browser/space-tabs/SpaceSidePaneChrome'
 
 export function TerminalSplitWorkspaceSurfaces({
   controller
@@ -32,6 +38,8 @@ export function TerminalSplitWorkspaceSurfaces({
   } = controller
   // Every browser guest has this and TerminalSurface as ancestors; both must allow compositing for remote control to receive frames.
   const retainBrowserGuestPaint = useAnyBrowserGuestNeedsPaint(!effectiveActiveLayout)
+  const spaceSidePane = useSpaceSidePane() // Forca fork
+  const sidePane = activeView === 'terminal' ? spaceSidePane : null
   if (!anyMountedWorktreeHasLayout) {
     return null
   }
@@ -48,13 +56,19 @@ export function TerminalSplitWorkspaceSurfaces({
       }`}
     >
       {workspaceSurfaces
-        .filter((workspace) => mountedWorktreeIdsRef.current.has(workspace.id))
+        .filter(
+          (workspace) =>
+            // Forca fork: the side pane's space folder shows even before it was ever opened.
+            workspace.id === sidePane?.homeId || mountedWorktreeIdsRef.current.has(workspace.id)
+        )
         .map((workspace) => {
           const layout = getEffectiveLayoutForWorktree(workspace.id)
           if (!layout) {
             return null
           }
-          const isVisible = activeView === 'terminal' && workspace.id === renderedActiveWorktreeId
+          const isVisible =
+            (activeView === 'terminal' && workspace.id === renderedActiveWorktreeId) ||
+            sidePane?.homeId === workspace.id // Forca fork: the side pane's surface shows too
           const shouldMeasureHiddenWorktree =
             !isVisible && measurableBackgroundWorktreeIdsRef.current.has(workspace.id)
           const shouldColdParkTerminalPanes =
@@ -69,6 +83,7 @@ export function TerminalSplitWorkspaceSurfaces({
               layout={layout}
               focusedGroupId={activeGroupIdByWorktree[workspace.id]}
               isVisible={isVisible}
+              placement={sidePanePlacement(workspace.id, renderedActiveWorktreeId, sidePane)}
               shouldMeasureHiddenWorktree={shouldMeasureHiddenWorktree}
               prewarmStage={
                 shouldMeasureHiddenWorktree
@@ -94,6 +109,7 @@ export function TerminalSplitWorkspaceSurfaces({
             />
           )
         })}
+      {sidePane ? <SpaceSidePaneChrome pane={sidePane} /> : <SpaceSidePaneReopen />}
       <NativeChatSurfaceHost
         activeWorktreeId={activeChatWorktreeId}
         isTerminalViewActive={activeView === 'terminal'}

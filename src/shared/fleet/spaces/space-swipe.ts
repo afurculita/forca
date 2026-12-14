@@ -1,4 +1,5 @@
 import type { HistorySwipeUpdate } from '../../history-swipe/history-swipe-gesture'
+import type { FleetSpaceFoldersApi } from './space-folders-ipc'
 
 /** Forca fork: a two-finger swipe over the spaces sidebar changes space instead of going back. */
 export const FLEET_SPACE_SWIPE_CHANNELS = {
@@ -13,7 +14,7 @@ export const FLEET_SPACE_SWIPE_ATTR = 'data-forca-space-swipe'
 
 export type FleetSpaceSwipeOver = { gestureId: number; over: boolean }
 
-export type FleetSpacesApi = {
+export type FleetSpacesApi = FleetSpaceFoldersApi & {
   onSwipe: (listener: (update: HistorySwipeUpdate) => void) => () => void
 }
 

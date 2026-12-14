@@ -1,5 +1,5 @@
 import React from 'react'
-import { ChevronDown, Folder, FolderGit2, Pin } from 'lucide-react'
+import { Folder, FolderGit2, Pin } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { cn } from '@/lib/class-names'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
@@ -30,40 +30,6 @@ function chatState(chats: readonly DashboardAgentRow[]): 'waiting' | 'working' |
 
 const ROW =
   'flex h-7 w-full min-w-0 items-center gap-2 rounded-md text-left outline-none hover:bg-accent/60'
-
-export function GroupRow({
-  name,
-  count,
-  folded,
-  cursor,
-  onToggle
-}: {
-  name: string
-  count: number
-  folded: boolean
-  cursor: boolean
-  onToggle: () => void
-}): React.JSX.Element {
-  return (
-    <button
-      type="button"
-      tabIndex={-1}
-      aria-expanded={!folded}
-      onClick={onToggle}
-      className={cn(
-        'mt-2 flex h-6 w-full min-w-0 items-center gap-1 rounded-md px-1.5 text-[10.5px] font-semibold tracking-wider text-muted-foreground/75 uppercase outline-none hover:text-foreground',
-        cursor && 'bg-accent/50 text-foreground'
-      )}
-    >
-      <ChevronDown
-        aria-hidden
-        className={cn('size-3 shrink-0 transition-transform', folded && '-rotate-90')}
-      />
-      <span className="min-w-0 truncate">{name}</span>
-      <span className="ms-auto font-normal tracking-normal tabular-nums opacity-70">{count}</span>
-    </button>
-  )
-}
 
 export function ProjectRow({
   space,
