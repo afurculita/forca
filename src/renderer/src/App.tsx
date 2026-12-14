@@ -10,6 +10,8 @@ import { BrowserExtensionInstallDialog } from './components/browser-pane/page-pr
 import { ForcaBrowserProfilesHost } from './fleet/browser/profiles/ForcaBrowserProfilesHost'
 // Forca fork: "All chats at a glance" (session recap E).
 import { ForcaSessionsOverviewHost } from './fleet/session-recap/FleetSessionsOverviewMenuItem'
+// Forca fork: the Huecode look (warm colours, four-colour ring, glass touches).
+import { ForcaLookHost } from './fleet/huecode/ForcaLookHost'
 import { BrowserPagePrompts } from './components/browser-pane/page-prompts/browser-page-prompts'
 import { LinkRoutingPreferenceDialogProvider } from './components/link-actions/link-routing-preference-dialog'
 import { SkillFreshnessNudge } from './components/skills/freshness/SkillFreshnessNudge'
@@ -179,6 +181,7 @@ function App(): React.JSX.Element {
                 {/* Forca fork: browser profile dialogs. */}
                 {desktop && <ForcaBrowserProfilesHost />}
                 <ForcaSessionsOverviewHost />
+                <ForcaLookHost />
               </LinkRoutingPreferenceDialogProvider>
             </ConfirmationDialogProvider>
             <PlainSshTerminalPanels />

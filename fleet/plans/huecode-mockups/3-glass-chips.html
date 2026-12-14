@@ -1,0 +1,492 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Forca — liquid glass chips</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        margin: 0;
+        background: var(--background, #fff);
+        color: var(--foreground, #171717);
+        font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+        font-size: 14px;
+        line-height: 1.45;
+      }
+      p.note {
+        margin: 4px 0 12px;
+        color: var(--muted-foreground, #737373);
+        font-size: 13px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 150px repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        align-items: stretch;
+        margin-bottom: 10px;
+      }
+      .lab {
+        font-size: 12px;
+        color: var(--muted-foreground, #737373);
+        padding-top: 6px;
+      }
+      .lab b {
+        display: block;
+        color: var(--foreground, #171717);
+        font-size: 13.5px;
+      }
+      .pane {
+        position: relative;
+        border-radius: var(--radius, 12px);
+        overflow: hidden;
+        padding: 18px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 66px;
+      }
+      .light {
+        background: #f3eae5;
+      }
+      .dark {
+        background: #14110f;
+      }
+      .big {
+        background: #faf4f2;
+        gap: 14px;
+      }
+      .big.dk {
+        background: #1a1614;
+      }
+      .strip {
+        display: flex;
+        gap: 7px;
+        padding: 9px 8px;
+        border-top: 1px solid rgba(0, 0, 0, 0.07);
+        border-radius: 0 0 12px 12px;
+        position: relative;
+        z-index: 1;
+      }
+      .dark .strip {
+        border-top-color: rgba(255, 255, 255, 0.07);
+      }
+
+      /* ---------- chip base ---------- */
+      .c {
+        --s: 26px;
+        position: relative;
+        width: var(--s);
+        height: var(--s);
+        border-radius: calc(var(--s) * 0.31);
+        display: grid;
+        place-items: center;
+        font:
+          700 calc(var(--s) * 0.46)/1 Outfit,
+          system-ui;
+        color: #fff;
+        isolation: isolate;
+        cursor: pointer;
+        transition: transform 0.45s cubic-bezier(0.34, 1.7, 0.5, 1);
+        --mx: 30%;
+        --my: 12%;
+      }
+      .c:hover {
+        transform: scale(1.09);
+      }
+      .c:active {
+        transform: scale(0.92);
+        transition-duration: 0.12s;
+      }
+      .c.l {
+        --s: 60px;
+      }
+      .c1 {
+        --a: 54 101 211;
+        --b: 162 111 212;
+      }
+      .c2 {
+        --a: 252 190 20;
+        --b: 246 14 11;
+      }
+      .c3 {
+        --a: 41 194 122;
+        --b: 30 94 202;
+      }
+      .c4 {
+        --a: 246 179 203;
+        --b: 246 14 11;
+      }
+      .c5 {
+        --a: 162 111 212;
+        --b: 237 159 185;
+      }
+
+      /* rim light: bright top-left edge, softer bottom-right edge */
+      .g::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        pointer-events: none;
+        z-index: 2;
+        background: linear-gradient(
+          150deg,
+          rgba(255, 255, 255, 0.95),
+          rgba(255, 255, 255, 0.15) 32%,
+          rgba(255, 255, 255, 0) 55%,
+          rgba(255, 255, 255, 0.6)
+        );
+        -webkit-mask:
+          linear-gradient(#000 0 0) content-box,
+          linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask:
+          linear-gradient(#000 0 0) content-box exclude,
+          linear-gradient(#000 0 0);
+      }
+      .l.g::after {
+        padding: 1.5px;
+      }
+      /* moving highlight that follows the pointer */
+      .g::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        z-index: 1;
+        background: radial-gradient(
+          circle at var(--mx) var(--my),
+          rgba(255, 255, 255, 0.75),
+          rgba(255, 255, 255, 0) 42%
+        );
+        mix-blend-mode: soft-light;
+      }
+      .c > span {
+        position: relative;
+        z-index: 3;
+      }
+
+      /* 0. today: glossy gradient */
+      .v0 {
+        background: linear-gradient(140deg, rgb(var(--a)), rgb(var(--b)));
+      }
+      .v0::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.55), transparent 45%);
+      }
+
+      /* 1. candy glass: coloured, see-through, light pools at the bottom */
+      .v1 {
+        background:
+          radial-gradient(
+            75% 45% at 50% 104%,
+            rgba(255, 255, 255, 0.6),
+            rgba(255, 255, 255, 0) 70%
+          ),
+          linear-gradient(165deg, rgb(var(--a) / 0.62), rgb(var(--b) / 0.88));
+        -webkit-backdrop-filter: blur(8px) saturate(1.7);
+        backdrop-filter: blur(8px) saturate(1.7);
+        box-shadow:
+          inset 0 -3px 6px -2px rgba(255, 255, 255, 0.35),
+          0 7px 14px -7px rgb(var(--b) / 0.85),
+          0 1px 2px rgba(0, 0, 0, 0.14);
+        text-shadow: 0 1px 1.5px rgb(var(--b) / 0.7);
+      }
+      .dark .v1,
+      .dk .v1 {
+        box-shadow:
+          inset 0 -3px 6px -2px rgba(255, 255, 255, 0.3),
+          0 7px 16px -6px rgb(var(--b) / 0.7),
+          0 0 0 0.5px rgba(255, 255, 255, 0.08);
+      }
+
+      /* 2. clear glass: mostly clear, colour sits in the bottom and in the letter */
+      .v2 {
+        background:
+          radial-gradient(85% 60% at 50% 112%, rgb(var(--a) / 0.55), rgb(var(--a) / 0) 72%),
+          linear-gradient(165deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.28));
+        -webkit-backdrop-filter: blur(10px) saturate(1.8);
+        backdrop-filter: blur(10px) saturate(1.8);
+        box-shadow:
+          inset 0 -1px 2px rgb(var(--b) / 0.3),
+          0 7px 14px -8px rgb(var(--b) / 0.7),
+          0 0 0 0.5px rgba(0, 0, 0, 0.06);
+      }
+      .v2 > span {
+        background: linear-gradient(160deg, rgb(var(--a)), rgb(var(--b)));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .dark .v2,
+      .dk .v2 {
+        background:
+          radial-gradient(85% 60% at 50% 112%, rgb(var(--a) / 0.6), rgb(var(--a) / 0) 72%),
+          linear-gradient(165deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05));
+        box-shadow:
+          inset 0 -1px 2px rgb(var(--b) / 0.4),
+          0 8px 16px -8px rgb(var(--b) / 0.8);
+      }
+      .dark .v2 > span,
+      .dk .v2 > span {
+        background: linear-gradient(160deg, #fff, rgb(var(--a)));
+        -webkit-background-clip: text;
+        background-clip: text;
+      }
+
+      /* 3. frosted over a live background (macOS "vibrancy": the desktop shows through) */
+      .wall {
+        position: absolute;
+        inset: -20px;
+        z-index: 0;
+      }
+      .wall i {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(14px);
+        opacity: 0.9;
+      }
+      .wall i:nth-child(1) {
+        width: 90px;
+        height: 90px;
+        background: #1e5eca;
+        left: 8%;
+        top: 10%;
+        animation: d1 9s ease-in-out infinite alternate;
+      }
+      .wall i:nth-child(2) {
+        width: 80px;
+        height: 80px;
+        background: #fcbe14;
+        left: 48%;
+        top: 30%;
+        animation: d2 11s ease-in-out infinite alternate;
+      }
+      .wall i:nth-child(3) {
+        width: 90px;
+        height: 90px;
+        background: #ed9fb9;
+        left: 70%;
+        top: 0;
+        animation: d1 8s ease-in-out infinite alternate-reverse;
+      }
+      .dark .wall i,
+      .dk .wall i {
+        opacity: 0.55;
+      }
+      @keyframes d1 {
+        to {
+          transform: translate(60px, 20px);
+        }
+      }
+      @keyframes d2 {
+        to {
+          transform: translate(-70px, -10px);
+        }
+      }
+      .vib .strip,
+      .vib.big > .c {
+        position: relative;
+        z-index: 1;
+      }
+      .vib .strip {
+        background: rgba(250, 244, 242, 0.35);
+        -webkit-backdrop-filter: blur(22px) saturate(1.6);
+        backdrop-filter: blur(22px) saturate(1.6);
+      }
+      .dark.vib .strip {
+        background: rgba(20, 17, 15, 0.45);
+      }
+      .v3 {
+        background:
+          radial-gradient(80% 55% at 50% 110%, rgb(var(--b) / 0.55), rgb(var(--b) / 0) 72%),
+          linear-gradient(165deg, rgb(var(--a) / 0.35), rgb(var(--b) / 0.45));
+        -webkit-backdrop-filter: blur(6px) saturate(2);
+        backdrop-filter: blur(6px) saturate(2);
+        box-shadow:
+          inset 0 -3px 6px -2px rgba(255, 255, 255, 0.35),
+          0 6px 14px -7px rgb(var(--b) / 0.8);
+        text-shadow: 0 1px 2px rgb(var(--b) / 0.8);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+      @media (max-width: 620px) {
+        .row {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <p class="note">
+      Dock chips in three glass styles, next to today's. Move your pointer over a row: the light on
+      the glass follows it. Click a chip to feel the spring.
+    </p>
+
+    <div class="row" data-row>
+      <div class="lab"><b>Today</b>Glossy gradient</div>
+      <div class="pane light">
+        <div class="strip">
+          <span class="c v0 c1"><span>F</span></span
+          ><span class="c v0 c2"><span>B</span></span
+          ><span class="c v0 c3"><span>S</span></span
+          ><span class="c v0 c4"><span>M</span></span
+          ><span class="c v0 c5"><span>R</span></span>
+        </div>
+      </div>
+      <div class="pane dark">
+        <div class="strip">
+          <span class="c v0 c1"><span>F</span></span
+          ><span class="c v0 c2"><span>B</span></span
+          ><span class="c v0 c3"><span>S</span></span
+          ><span class="c v0 c4"><span>M</span></span
+          ><span class="c v0 c5"><span>R</span></span>
+        </div>
+      </div>
+      <div class="pane big">
+        <span class="c l v0 c1"><span>F</span></span
+        ><span class="c l v0 c2"><span>B</span></span>
+      </div>
+    </div>
+
+    <div class="row" data-row>
+      <div class="lab">
+        <b>1 · Candy glass</b>Coloured and see-through. Light pools at the bottom.
+      </div>
+      <div class="pane light">
+        <div class="strip">
+          <span class="c g v1 c1"><span>F</span></span
+          ><span class="c g v1 c2"><span>B</span></span
+          ><span class="c g v1 c3"><span>S</span></span
+          ><span class="c g v1 c4"><span>M</span></span
+          ><span class="c g v1 c5"><span>R</span></span>
+        </div>
+      </div>
+      <div class="pane dark">
+        <div class="strip">
+          <span class="c g v1 c1"><span>F</span></span
+          ><span class="c g v1 c2"><span>B</span></span
+          ><span class="c g v1 c3"><span>S</span></span
+          ><span class="c g v1 c4"><span>M</span></span
+          ><span class="c g v1 c5"><span>R</span></span>
+        </div>
+      </div>
+      <div class="pane big">
+        <span class="c l g v1 c1"><span>F</span></span
+        ><span class="c l g v1 c2"><span>B</span></span>
+      </div>
+    </div>
+
+    <div class="row" data-row>
+      <div class="lab">
+        <b>2 · Clear glass</b>Mostly clear. Colour sits in the letter and glows at the bottom.
+      </div>
+      <div class="pane light">
+        <div class="strip">
+          <span class="c g v2 c1"><span>F</span></span
+          ><span class="c g v2 c2"><span>B</span></span
+          ><span class="c g v2 c3"><span>S</span></span
+          ><span class="c g v2 c4"><span>M</span></span
+          ><span class="c g v2 c5"><span>R</span></span>
+        </div>
+      </div>
+      <div class="pane dark">
+        <div class="strip">
+          <span class="c g v2 c1"><span>F</span></span
+          ><span class="c g v2 c2"><span>B</span></span
+          ><span class="c g v2 c3"><span>S</span></span
+          ><span class="c g v2 c4"><span>M</span></span
+          ><span class="c g v2 c5"><span>R</span></span>
+        </div>
+      </div>
+      <div class="pane big">
+        <span class="c l g v2 c1"><span>F</span></span
+        ><span class="c l g v2 c2"><span>B</span></span>
+      </div>
+    </div>
+
+    <div class="row" data-row>
+      <div class="lab">
+        <b>3 · Frosted, desktop shows through</b>The sidebar is real glass over your wallpaper
+        (macOS vibrancy). Chips are tinted glass on top.
+      </div>
+      <div class="pane light vib">
+        <div class="wall"><i></i><i></i><i></i></div>
+        <div class="strip">
+          <span class="c g v3 c1"><span>F</span></span
+          ><span class="c g v3 c2"><span>B</span></span
+          ><span class="c g v3 c3"><span>S</span></span
+          ><span class="c g v3 c4"><span>M</span></span
+          ><span class="c g v3 c5"><span>R</span></span>
+        </div>
+      </div>
+      <div class="pane dark vib">
+        <div class="wall"><i></i><i></i><i></i></div>
+        <div class="strip">
+          <span class="c g v3 c1"><span>F</span></span
+          ><span class="c g v3 c2"><span>B</span></span
+          ><span class="c g v3 c3"><span>S</span></span
+          ><span class="c g v3 c4"><span>M</span></span
+          ><span class="c g v3 c5"><span>R</span></span>
+        </div>
+      </div>
+      <div class="pane big vib">
+        <div class="wall"><i></i><i></i><i></i></div>
+        <span class="c l g v3 c1"><span>F</span></span
+        ><span class="c l g v3 c2"><span>B</span></span>
+      </div>
+    </div>
+
+    <div class="row" data-row>
+      <div class="lab"><b>Big, on dark</b>Candy, clear and frosted at large size.</div>
+      <div class="pane big dk">
+        <span class="c l g v1 c1"><span>F</span></span
+        ><span class="c l g v1 c2"><span>B</span></span>
+      </div>
+      <div class="pane big dk">
+        <span class="c l g v2 c3"><span>S</span></span
+        ><span class="c l g v2 c4"><span>M</span></span>
+      </div>
+      <div class="pane big dk vib">
+        <div class="wall"><i></i><i></i><i></i></div>
+        <span class="c l g v3 c5"><span>R</span></span
+        ><span class="c l g v3 c1"><span>F</span></span>
+      </div>
+    </div>
+
+    <script>
+      // The glass highlight follows the pointer, like a light source.
+      document.querySelectorAll('[data-row]').forEach((row) => {
+        const chips = row.querySelectorAll('.g')
+        row.addEventListener('pointermove', (e) => {
+          chips.forEach((c) => {
+            const r = c.getBoundingClientRect()
+            const x = Math.max(-40, Math.min(140, ((e.clientX - r.left) / r.width) * 100))
+            const y = Math.max(-40, Math.min(140, ((e.clientY - r.top) / r.height) * 100))
+            c.style.setProperty('--mx', x + '%')
+            c.style.setProperty('--my', y + '%')
+          })
+        })
+        row.addEventListener('pointerleave', () =>
+          chips.forEach((c) => {
+            c.style.removeProperty('--mx')
+            c.style.removeProperty('--my')
+          })
+        )
+      })
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1518 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Forca — Huecode style mockup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        margin: 0;
+        background: var(--background, #fff);
+        color: var(--foreground, #171717);
+        font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+        font-size: 14px;
+        line-height: 1.45;
+      }
+      h2 {
+        font-size: 15px;
+        margin: 26px 0 4px;
+        font-weight: 650;
+      }
+      p.note {
+        margin: 0 0 12px;
+        color: var(--muted-foreground, #737373);
+        font-size: 13px;
+      }
+      .switch {
+        display: inline-flex;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 999px;
+        background: var(--muted, #f5f5f5);
+        border: 1px solid var(--border, #e5e5e5);
+        margin: 4px 0 12px;
+      }
+      .switch button {
+        border: 0;
+        background: transparent;
+        color: var(--foreground, #171717);
+        font: inherit;
+        font-size: 13px;
+        padding: 5px 14px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      .switch button:hover {
+        background: var(--accent, #f5f5f5);
+        color: var(--accent-foreground, #171717);
+      }
+      .switch button.on {
+        background: var(--primary, #171717);
+        color: var(--primary-foreground, #fafafa);
+      }
+
+      /* ---------- shared palette (scoped names) ---------- */
+      .hc {
+        --hb: #1e5eca;
+        --hr: #f60e0b;
+        --hy: #fcbe14;
+        --hg: #149553;
+        --hp: #ed9fb9;
+        --hv: #a26fd4;
+        --hi: #12100f;
+        --hcream: #faf4f2;
+      }
+
+      /* ---------- window themes ---------- */
+      .win {
+        position: relative;
+        border-radius: 14px;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--fg);
+        border: 1px solid var(--bd);
+        box-shadow: 0 18px 50px -20px rgba(0, 0, 0, 0.35);
+        min-width: 720px;
+      }
+      .scrollx {
+        overflow-x: auto;
+        padding: 2px 2px 24px;
+      }
+      .win.today {
+        --bg: #fff;
+        --side: #fafafa;
+        --card: #fff;
+        --fg: #0a0a0a;
+        --mut: #737373;
+        --bd: #e5e5e5;
+        --hov: #f5f5f5;
+        --sel: #ededed;
+        --term: #fafafa;
+        --termfg: #262626;
+        --ok: #525252;
+        --path: #525252;
+        --track: #e5e5e5;
+        --pill: #f5f5f5;
+        --pillfg: #171717;
+        --btn: #171717;
+        --btnfg: #fafafa;
+        --seg: conic-gradient(#a3a3a3 0 70%, transparent 0);
+        --segline: #171717;
+        --segrect: linear-gradient(#d4d4d4, #d4d4d4);
+      }
+      .win.hl {
+        --bg: #faf4f2;
+        --side: #f3eae5;
+        --card: #fffdfb;
+        --fg: #12100f;
+        --mut: #7a6e69;
+        --bd: #e8dcd6;
+        --hov: #ece1db;
+        --sel: #fffdfb;
+        --term: #fffdfb;
+        --termfg: #2a2321;
+        --ok: #149553;
+        --path: #1e5eca;
+        --track: #e8dcd6;
+        --pill: #12100f;
+        --pillfg: #faf4f2;
+        --btn: #12100f;
+        --btnfg: #faf4f2;
+      }
+      .win.hd {
+        --bg: #1a1614;
+        --side: #14110f;
+        --card: #221c1a;
+        --fg: #f6eee9;
+        --mut: #a3968f;
+        --bd: #2e2724;
+        --hov: #26201e;
+        --sel: #2b2421;
+        --term: #110e0d;
+        --termfg: #e9dfda;
+        --ok: #3ccb7f;
+        --path: #6e9bff;
+        --track: #352d2a;
+        --pill: #f6eee9;
+        --pillfg: #12100f;
+        --btn: #f6eee9;
+        --btnfg: #12100f;
+      }
+      .win.hl,
+      .win.hd,
+      .hc-card {
+        --seg: conic-gradient(
+          from var(--a, 0deg),
+          #1e5eca 0 24%,
+          #f60e0b 0 40%,
+          #fcbe14 0 62%,
+          #149553 0 80%,
+          #f60e0b 0 88%,
+          #1e5eca 0
+        );
+        --segline: linear-gradient(90deg, #1e5eca 0 30%, #f60e0b 0 48%, #fcbe14 0 72%, #149553 0);
+        --segrect: var(--seg);
+      }
+
+      .bar {
+        height: 34px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 12px;
+        background: var(--side);
+        border-bottom: 1px solid var(--bd);
+      }
+      .dots {
+        display: flex;
+        gap: 7px;
+      }
+      .dots i {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #ff5f57;
+      }
+      .dots i:nth-child(2) {
+        background: #febc2e;
+      }
+      .dots i:nth-child(3) {
+        background: #28c840;
+      }
+      .wt {
+        font-size: 12px;
+        color: var(--mut);
+        margin-left: auto;
+        margin-right: auto;
+        transform: translateX(-30px);
+      }
+      .hl .wt,
+      .hd .wt {
+        font-family: Outfit, var(--font-sans, system-ui);
+        font-weight: 700;
+        font-size: 13px;
+        color: var(--fg);
+      }
+      .wt b {
+        display: inline-block;
+        width: 8px;
+        height: 3px;
+        border-radius: 2px;
+        background: #f43f7f;
+        vertical-align: middle;
+        margin-right: 1px;
+      }
+      .today .wt b {
+        display: none;
+      }
+
+      .body {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        min-height: 400px;
+      }
+      .side {
+        background: var(--side);
+        border-right: 1px solid var(--bd);
+        padding: 12px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        font-size: 13px;
+      }
+      .sec {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--mut);
+        margin: 12px 6px 4px;
+      }
+      .needs {
+        position: relative;
+        display: inline-flex;
+        align-self: flex-start;
+        align-items: center;
+        gap: 6px;
+        background: var(--pill);
+        color: var(--pillfg);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 11px;
+        border-radius: 999px;
+        margin: 12px 4px 0 20px;
+      }
+      .needs .n {
+        background: var(--mut);
+        color: #fff;
+        border-radius: 999px;
+        padding: 0 6px;
+        font-size: 11px;
+      }
+      .hl .needs .n,
+      .hd .needs .n {
+        background: #f60e0b;
+      }
+      .zaps {
+        position: absolute;
+        inset: -12px -19px;
+        pointer-events: none;
+        display: none;
+      }
+      .hl .zaps,
+      .hd .zaps,
+      .hc-card .zaps {
+        display: block;
+      }
+      .zaps svg {
+        position: absolute;
+        animation: wig 1.2s ease-in-out infinite;
+      }
+      .zaps .zl {
+        left: 0;
+        top: 2px;
+      }
+      .zaps .zr {
+        right: 0;
+        top: 2px;
+        animation-delay: 0.3s;
+      }
+      @keyframes wig {
+        0%,
+        100% {
+          transform: translateY(0) rotate(0);
+        }
+        50% {
+          transform: translateY(-2px) rotate(-6deg);
+        }
+      }
+
+      .space {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 6px;
+        border-radius: 8px;
+        font-weight: 600;
+        margin-top: 6px;
+      }
+      .space .cnt {
+        margin-left: auto;
+        color: var(--mut);
+        font-weight: 500;
+        font-size: 12px;
+      }
+      .chip {
+        position: relative;
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        overflow: hidden;
+        flex: none;
+      }
+      .today .chip {
+        border-radius: 5px;
+      }
+      .today .c1 {
+        background: #3b82f6;
+      }
+      .today .c2 {
+        background: #f97316;
+      }
+      .today .c3 {
+        background: #22c55e;
+      }
+      .today .c4 {
+        background: #ec4899;
+      }
+      .today .c5 {
+        background: #a855f7;
+      }
+      .hl .c1,
+      .hd .c1,
+      .hc-card .c1 {
+        background: linear-gradient(140deg, #3665d3, #a26fd4);
+      }
+      .hl .c2,
+      .hd .c2,
+      .hc-card .c2 {
+        background: linear-gradient(140deg, #fcbe14, #ff7a1a 45%, #f60e0b);
+      }
+      .hl .c3,
+      .hd .c3,
+      .hc-card .c3 {
+        background: linear-gradient(140deg, #29c27a, #149553 50%, #1e5eca);
+      }
+      .hl .c4,
+      .hd .c4,
+      .hc-card .c4 {
+        background: linear-gradient(140deg, #f6b3cb, #ed9fb9 40%, #f60e0b);
+      }
+      .hl .c5,
+      .hd .c5,
+      .hc-card .c5 {
+        background: linear-gradient(140deg, #a26fd4, #ed9fb9);
+      }
+      .hl .chip::after,
+      .hd .chip::after,
+      .hc-card .chip::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.55), transparent 45%);
+      }
+      .hl .chip,
+      .hd .chip {
+        font-family: Outfit, system-ui;
+      }
+
+      .agent {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 6px 5px 14px;
+        border-radius: 8px;
+        color: var(--fg);
+        opacity: 0.92;
+        cursor: default;
+      }
+      .agent:hover {
+        background: var(--hov);
+      }
+      .agent.on {
+        background: var(--sel);
+        opacity: 1;
+        font-weight: 550;
+      }
+      .hl .agent.on {
+        box-shadow:
+          0 1px 0 rgba(18, 16, 15, 0.06),
+          0 0 0 1px #e8dcd6;
+      }
+      .agent .t {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .st {
+        width: 14px;
+        height: 14px;
+        flex: none;
+        display: grid;
+        place-items: center;
+      }
+      .ring {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: var(--seg);
+        -webkit-mask: radial-gradient(
+          farthest-side,
+          transparent calc(100% - 2.6px),
+          #000 calc(100% - 2.2px)
+        );
+        mask: radial-gradient(
+          farthest-side,
+          transparent calc(100% - 2.6px),
+          #000 calc(100% - 2.2px)
+        );
+        animation: spin 1.6s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(1turn);
+        }
+      }
+      .wait {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #a3a3a3;
+      }
+      .hl .wait,
+      .hd .wait {
+        background: #fcbe14;
+        box-shadow: 0 0 0 3px rgba(252, 190, 20, 0.25);
+        animation: pulse 1.4s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        50% {
+          box-shadow: 0 0 0 6px rgba(252, 190, 20, 0);
+        }
+      }
+      .done {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #a3a3a3;
+        color: #fff;
+        font-size: 9px;
+        font-weight: 800;
+        display: grid;
+        place-items: center;
+      }
+      .hl .done,
+      .hd .done {
+        background: #149553;
+      }
+
+      .dock {
+        margin-top: auto;
+        display: flex;
+        gap: 6px;
+        padding: 10px 4px 0;
+        border-top: 1px solid var(--bd);
+      }
+      .dock .chip {
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        font-size: 12px;
+      }
+      .today .dock .chip {
+        border-radius: 7px;
+      }
+
+      main {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .tabs {
+        display: flex;
+        align-items: flex-end;
+        gap: 2px;
+        padding: 6px 8px 0;
+        border-bottom: 1px solid var(--bd);
+        background: var(--bg);
+      }
+      .tab {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12.5px;
+        padding: 7px 12px 9px;
+        border-radius: 8px 8px 0 0;
+        color: var(--mut);
+      }
+      .tab.on {
+        color: var(--fg);
+        background: var(--card);
+      }
+      .tab.on::after {
+        content: '';
+        position: absolute;
+        left: 8px;
+        right: 8px;
+        bottom: -1px;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--segline);
+      }
+      .hl .tab.on::after,
+      .hd .tab.on::after {
+        height: 3px;
+        left: 6px;
+        right: 6px;
+      }
+      .tab .chip {
+        width: 14px;
+        height: 14px;
+        border-radius: 4px;
+        font-size: 8px;
+      }
+      .tab .plus {
+        color: var(--mut);
+      }
+
+      .panes {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
+        gap: 10px;
+        padding: 10px;
+        background: var(--bg);
+      }
+      .pane {
+        position: relative;
+        background: var(--card);
+        border-radius: 10px;
+        border: 1px solid var(--bd);
+        padding: 12px 13px;
+        min-height: 250px;
+      }
+      .pane.term {
+        background: var(--term);
+        color: var(--termfg);
+        font-family: var(--font-mono, ui-monospace, Menlo, monospace);
+        font-size: 11.5px;
+        line-height: 1.65;
+      }
+      .pane.act {
+        border-color: transparent;
+      }
+      .pane.act::before {
+        content: '';
+        position: absolute;
+        inset: -1.5px;
+        border-radius: 11px;
+        padding: 1.5px;
+        background: var(--segrect);
+        -webkit-mask:
+          linear-gradient(#000 0 0) content-box,
+          linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask:
+          linear-gradient(#000 0 0) content-box exclude,
+          linear-gradient(#000 0 0);
+        pointer-events: none;
+      }
+      .hl .pane.act::before,
+      .hd .pane.act::before {
+        inset: -2.5px;
+        padding: 2.5px;
+        border-radius: 12px;
+        animation: turn 6s linear infinite;
+      }
+      @property --a {
+        syntax: '<angle>';
+        inherits: true;
+        initial-value: 0deg;
+      }
+      @keyframes turn {
+        to {
+          --a: 360deg;
+        }
+      }
+      .term .ok {
+        color: var(--ok);
+      }
+      .term .p {
+        color: var(--path);
+      }
+      .term .dim {
+        opacity: 0.55;
+      }
+      .cur {
+        display: inline-block;
+        width: 7px;
+        height: 13px;
+        background: var(--termfg);
+        vertical-align: -2px;
+        animation: blink 1s steps(1) infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+
+      .who {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        color: var(--mut);
+        margin-bottom: 6px;
+      }
+      .who .chip {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+      }
+      .msg {
+        font-size: 13px;
+        margin: 0 0 12px;
+      }
+      .ask {
+        border-radius: 10px;
+        padding: 11px 12px;
+        background: var(--hov);
+        font-size: 13px;
+      }
+      .hl .ask {
+        background: #fff4d6;
+        border: 1px solid #f7de8f;
+      }
+      .hd .ask {
+        background: #2b2414;
+        border: 1px solid #4a3c14;
+      }
+      .ask b {
+        display: block;
+        margin-bottom: 8px;
+      }
+      .btns {
+        display: flex;
+        gap: 8px;
+      }
+      .btn {
+        border: 0;
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        border-radius: 999px;
+        padding: 6px 13px;
+        background: var(--btn);
+        color: var(--btnfg);
+        cursor: pointer;
+      }
+      .btn.ghost {
+        background: transparent;
+        color: var(--fg);
+        box-shadow: inset 0 0 0 1px var(--bd);
+      }
+      .hl .btn:not(.ghost)::after,
+      .hd .btn:not(.ghost)::after {
+        content: ' →';
+      }
+
+      .status {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 7px 12px;
+        border-top: 1px solid var(--bd);
+        font-size: 12px;
+        color: var(--mut);
+        background: var(--side);
+      }
+      .status span {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .prog {
+        position: relative;
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        flex: none;
+      }
+      .prog .ring {
+        animation: none;
+      }
+      .prog::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: conic-gradient(transparent 0 var(--p), var(--track) 0);
+        -webkit-mask: radial-gradient(
+          farthest-side,
+          transparent calc(100% - 2.6px),
+          #000 calc(100% - 2.2px)
+        );
+        mask: radial-gradient(
+          farthest-side,
+          transparent calc(100% - 2.6px),
+          #000 calc(100% - 2.2px)
+        );
+      }
+
+      .toast {
+        position: absolute;
+        right: 16px;
+        bottom: 46px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-radius: 12px;
+        padding: 8px 14px 8px 8px;
+        box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.35);
+        font-size: 12.5px;
+        z-index: 2;
+      }
+      .toast .mini {
+        width: 44px;
+        height: 44px;
+        border-radius: 9px;
+        background: var(--hov);
+        display: grid;
+        place-items: center;
+      }
+      .today .toast .mini svg {
+        display: none;
+      }
+      .today .toast .mini::before {
+        content: '✓';
+        font-weight: 800;
+        color: #525252;
+      }
+      .toast small {
+        display: block;
+        color: var(--mut);
+        font-size: 11.5px;
+      }
+      .hl .toast b,
+      .hd .toast b {
+        font-family: Outfit, system-ui;
+        font-weight: 600;
+        font-size: 13.5px;
+      }
+
+      /* confetti */
+      .cf {
+        position: absolute;
+        width: 4px;
+        height: 12px;
+        border-radius: 3px;
+        pointer-events: none;
+        z-index: 5;
+      }
+
+      /* ---------- pieces ---------- */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 10px;
+      }
+      .hc-card {
+        position: relative;
+        background: #faf4f2;
+        color: #12100f;
+        border-radius: var(--radius, 12px);
+        padding: 16px;
+        min-height: 118px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+        --bd: #e8dcd6;
+        --track: #e8dcd6;
+        --card: #fffdfb;
+        --fg: #12100f;
+        --mut: #7a6e69;
+      }
+      .hc-card .lab {
+        font-size: 12px;
+        color: #7a6e69;
+      }
+      .hc-card .lab b {
+        display: block;
+        color: #12100f;
+        font-size: 13px;
+        font-family: Outfit, system-ui;
+        font-weight: 600;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin: 10px 0;
+      }
+      .demo-box {
+        position: relative;
+        height: 46px;
+        border-radius: 10px;
+        background: #fffdfb;
+      }
+      .demo-box::before {
+        content: '';
+        position: absolute;
+        inset: -2.5px;
+        border-radius: 12px;
+        padding: 2.5px;
+        background: var(--seg);
+        -webkit-mask:
+          linear-gradient(#000 0 0) content-box,
+          linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask:
+          linear-gradient(#000 0 0) content-box exclude,
+          linear-gradient(#000 0 0);
+        animation: turn 6s linear infinite;
+      }
+      .mtab {
+        position: relative;
+        display: inline-block;
+        background: #fffdfb;
+        border-radius: 8px 8px 0 0;
+        padding: 7px 14px 10px;
+        font-size: 12.5px;
+      }
+      .mtab::after {
+        content: '';
+        position: absolute;
+        left: 6px;
+        right: 6px;
+        bottom: 0;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--segline);
+      }
+      .pill {
+        position: relative;
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        background: #12100f;
+        color: #faf4f2;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 11px;
+        border-radius: 999px;
+      }
+      .pill .n {
+        background: #f60e0b;
+        color: #fff;
+        border-radius: 999px;
+        padding: 0 6px;
+        font-size: 11px;
+      }
+
+      .sw {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .sw div {
+        width: 92px;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid var(--border, #e5e5e5);
+        font-size: 11.5px;
+        background: var(--card, #fff);
+        color: var(--card-foreground, #171717);
+      }
+      .sw i {
+        display: block;
+        height: 44px;
+      }
+      .sw span {
+        display: block;
+        padding: 5px 7px;
+        line-height: 1.3;
+      }
+      .sw code {
+        font-family: var(--font-mono, ui-monospace, monospace);
+        font-size: 10.5px;
+        color: var(--muted-foreground, #737373);
+      }
+
+      .masc {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 10px;
+      }
+      .masc .hc-card {
+        align-items: center;
+        text-align: center;
+        min-height: 0;
+      }
+      .masc svg {
+        width: 170px;
+        height: 180px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- shared gradients + mascot drawings (our own figure, made for Forca) -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="g-trou" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1E5ECA" />
+          <stop offset=".6" stop-color="#3665D3" />
+          <stop offset="1" stop-color="#A26FD4" />
+        </linearGradient>
+        <linearGradient id="g-top" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#F60E0B" />
+          <stop offset=".55" stop-color="#FF7A1A" />
+          <stop offset="1" stop-color="#FCBE14" />
+        </linearGradient>
+        <linearGradient id="g-coat" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#FCBE14" />
+          <stop offset=".5" stop-color="#FF7A1A" />
+          <stop offset="1" stop-color="#F60E0B" />
+        </linearGradient>
+        <linearGradient id="g-skin" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#F7B9CF" />
+          <stop offset="1" stop-color="#EA93B3" />
+        </linearGradient>
+        <linearGradient id="g-blob" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#1E5ECA" />
+          <stop offset=".6" stop-color="#A26FD4" />
+          <stop offset="1" stop-color="#ED9FB9" />
+        </linearGradient>
+        <radialGradient id="g-gloss" cx=".3" cy=".25" r=".6">
+          <stop offset="0" stop-color="#fff" stop-opacity=".55" />
+          <stop offset="1" stop-color="#fff" stop-opacity="0" />
+        </radialGradient>
+
+        <symbol id="hand" viewBox="-17 -19 34 38">
+          <ellipse cx="0" cy="0" rx="13" ry="15" fill="url(#g-skin)" />
+          <ellipse cx="-12" cy="5" rx="5" ry="8" fill="#F2A7C2" transform="rotate(-20 -12 5)" />
+          <path d="M-4 -14v9M4 -14v9" stroke="#D97FA3" stroke-width="1.8" stroke-linecap="round" />
+        </symbol>
+
+        <!-- DONE: arms up inside a segmented ring -->
+        <symbol id="m-done" viewBox="0 0 200 220">
+          <g fill="none" stroke-width="9" transform="rotate(-90 100 112)">
+            <circle cx="100" cy="112" r="84" stroke="#1E5ECA" stroke-dasharray="150 378" />
+            <circle
+              cx="100"
+              cy="112"
+              r="84"
+              stroke="#F60E0B"
+              stroke-dasharray="95 433"
+              stroke-dashoffset="-150"
+            />
+            <circle
+              cx="100"
+              cy="112"
+              r="84"
+              stroke="#FCBE14"
+              stroke-dasharray="150 378"
+              stroke-dashoffset="-245"
+            />
+            <circle
+              cx="100"
+              cy="112"
+              r="84"
+              stroke="#149553"
+              stroke-dasharray="133 395"
+              stroke-dashoffset="-395"
+            />
+          </g>
+          <polygon points="86,128 101,128 78,198 52,198" fill="url(#g-trou)" />
+          <polygon points="99,128 114,128 148,198 122,198" fill="url(#g-trou)" />
+          <ellipse
+            cx="74"
+            cy="160"
+            rx="6"
+            ry="20"
+            fill="url(#g-gloss)"
+            transform="rotate(18 74 160)"
+          />
+          <rect x="44" y="194" width="38" height="11" rx="5" fill="#F60E0B" />
+          <rect x="44" y="203" width="38" height="4" rx="2" fill="#12100F" />
+          <rect x="118" y="194" width="38" height="11" rx="5" fill="#F60E0B" />
+          <rect x="118" y="203" width="38" height="4" rx="2" fill="#12100F" />
+          <path
+            d="M84 116 Q62 100 40 72"
+            stroke="url(#g-skin)"
+            stroke-width="11"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <path
+            d="M116 116 Q138 100 160 72"
+            stroke="url(#g-skin)"
+            stroke-width="11"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <use href="#hand" x="20" y="40" width="34" height="38" transform="rotate(-20 37 59)" />
+          <use href="#hand" x="146" y="40" width="34" height="38" transform="rotate(20 163 59)" />
+          <rect x="80" y="108" width="40" height="24" rx="9" fill="url(#g-top)" />
+          <rect x="80" y="108" width="40" height="24" rx="9" fill="url(#g-gloss)" />
+          <circle cx="100" cy="100" r="6.5" fill="#F2A7C2" />
+          <circle cx="100" cy="92" r="4.8" fill="#12100F" />
+        </symbol>
+
+        <!-- WORKING: big hands on the keyboard, zaps around -->
+        <symbol id="m-work" viewBox="0 0 200 200">
+          <g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="28,52 34,40 40,50 46,38" stroke="#149553" />
+            <line x1="30" y1="66" x2="46" y2="62" stroke="#FCBE14" />
+            <line x1="40" y1="28" x2="46" y2="18" stroke="#1E5ECA" />
+            <polyline points="154,38 160,50 166,40 172,52" stroke="#F60E0B" />
+            <line x1="154" y1="62" x2="170" y2="66" stroke="#FCBE14" />
+            <line x1="154" y1="18" x2="160" y2="28" stroke="#1E5ECA" />
+          </g>
+          <path d="M48 160 C48 98 70 72 100 72 C130 72 152 98 152 160 Z" fill="url(#g-blob)" />
+          <path d="M48 160 C48 98 70 72 100 72 C130 72 152 98 152 160 Z" fill="url(#g-gloss)" />
+          <path d="M56 108 C60 92 70 82 80 78 L84 100 Z" fill="#149553" />
+          <path d="M144 108 C140 92 130 82 120 78 L116 100 Z" fill="#149553" />
+          <rect x="92" y="96" width="16" height="3" rx="1.5" fill="#12100F" />
+          <circle cx="100" cy="64" r="7.5" fill="#F2A7C2" />
+          <path d="M92 58 a8 7 0 0 1 16 0 z" fill="#F60E0B" />
+          <rect x="52" y="126" width="96" height="42" rx="7" fill="#12100F" />
+          <g fill="none" stroke-width="3.5" transform="rotate(-90 100 147)">
+            <circle cx="100" cy="147" r="9" stroke="#1E5ECA" stroke-dasharray="16 41" />
+            <circle
+              cx="100"
+              cy="147"
+              r="9"
+              stroke="#F60E0B"
+              stroke-dasharray="11 46"
+              stroke-dashoffset="-16"
+            />
+            <circle
+              cx="100"
+              cy="147"
+              r="9"
+              stroke="#FCBE14"
+              stroke-dasharray="16 41"
+              stroke-dashoffset="-27"
+            />
+            <circle
+              cx="100"
+              cy="147"
+              r="9"
+              stroke="#149553"
+              stroke-dasharray="14 43"
+              stroke-dashoffset="-43"
+            />
+          </g>
+          <rect x="30" y="166" width="140" height="12" rx="5" fill="#3A302C" />
+          <path
+            d="M54 112 Q40 140 60 162"
+            stroke="url(#g-skin)"
+            stroke-width="11"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <path
+            d="M146 112 Q160 140 140 162"
+            stroke="url(#g-skin)"
+            stroke-width="11"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <rect
+            x="49"
+            y="150"
+            width="14"
+            height="5"
+            rx="2"
+            fill="#FCBE14"
+            transform="rotate(30 56 152)"
+          />
+          <rect
+            x="137"
+            y="150"
+            width="14"
+            height="5"
+            rx="2"
+            fill="#FCBE14"
+            transform="rotate(-30 144 152)"
+          />
+          <use href="#hand" x="46" y="150" width="34" height="38" transform="rotate(80 63 169)" />
+          <use
+            href="#hand"
+            x="120"
+            y="150"
+            width="34"
+            height="38"
+            transform="rotate(-80 137 169) scale(-1 1) translate(-274 0)"
+          />
+        </symbol>
+
+        <!-- WAITING FOR YOU: umbrella, one big hand up -->
+        <symbol id="m-wait" viewBox="0 0 200 220">
+          <g fill="none" stroke-width="8">
+            <path d="M40 70 A60 60 0 0 1 54.04 31.43" stroke="#1E5ECA" />
+            <path d="M54.04 31.43 A60 60 0 0 1 94.77 10.23" stroke="#149553" />
+            <path d="M94.77 10.23 A60 60 0 0 1 138.57 24.04" stroke="#FCBE14" />
+            <path d="M138.57 24.04 A60 60 0 0 1 160 70" stroke="#F60E0B" />
+            <path d="M36 70 H82" stroke="#1E5ECA" />
+            <path d="M82 70 H126" stroke="#FCBE14" />
+            <path d="M126 70 H164" stroke="#F60E0B" />
+          </g>
+          <path
+            d="M100 70 V138 q0 10 -8 10 q-7 0 -7 -7"
+            fill="none"
+            stroke="#12100F"
+            stroke-width="3.5"
+            stroke-linecap="round"
+          />
+          <polygon points="70,150 86,150 74,200 58,200" fill="url(#g-trou)" />
+          <polygon points="84,150 100,150 120,196 104,200" fill="url(#g-trou)" />
+          <path d="M52 196 h26 v12 h-30 a4 4 0 0 1 -4 -4 z" fill="#FCBE14" />
+          <rect x="44" y="206" width="34" height="4" rx="2" fill="#12100F" />
+          <path d="M100 194 l24 -4 l3 12 l-27 4 z" fill="#FCBE14" />
+          <path d="M100 204 l27 -4 l1 4 l-27 4 z" fill="#12100F" />
+          <path
+            d="M66 110 Q66 100 76 100 H96 Q104 100 106 110 L112 160 H60 Z"
+            fill="url(#g-coat)"
+          />
+          <path
+            d="M66 110 Q66 100 76 100 H96 Q104 100 106 110 L112 160 H60 Z"
+            fill="url(#g-gloss)"
+          />
+          <line
+            x1="86"
+            y1="112"
+            x2="100"
+            y2="150"
+            stroke="#12100F"
+            stroke-width="2"
+            stroke-linecap="round"
+            opacity=".7"
+          />
+          <path
+            d="M100 108 Q108 100 100 92"
+            stroke="url(#g-skin)"
+            stroke-width="10"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <use href="#hand" x="86" y="74" width="28" height="31" />
+          <path
+            d="M68 112 Q56 132 62 150"
+            stroke="url(#g-skin)"
+            stroke-width="10"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <use href="#hand" x="50" y="140" width="26" height="29" transform="rotate(180 63 154)" />
+          <circle cx="82" cy="92" r="6.5" fill="#F2A7C2" />
+          <circle cx="82" cy="84" r="4.8" fill="#12100F" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <p class="note" style="margin-top: 4px">
+      The same Forca window in three looks. Switch between them. Click <b>Celebrate</b> on the toast
+      to replay the "task done" moment.
+    </p>
+    <div class="switch" role="tablist">
+      <button data-t="today">Today</button>
+      <button data-t="hl" class="on">Huecode light</button>
+      <button data-t="hd">Huecode dark</button>
+    </div>
+
+    <div class="scrollx hc">
+      <div class="win hl" id="win">
+        <div class="bar">
+          <span class="dots"><i></i><i></i><i></i></span><span class="wt"><b></b>forca</span>
+        </div>
+        <div class="body">
+          <aside class="side">
+            <span class="needs">
+              <span class="zaps">
+                <svg class="zl" width="16" height="22" viewBox="0 0 16 22">
+                  <g stroke-width="2.4" stroke-linecap="round" fill="none">
+                    <line x1="3" y1="4" x2="8" y2="9" stroke="#FCBE14" />
+                    <line x1="2" y1="14" x2="9" y2="13" stroke="#F60E0B" />
+                  </g>
+                </svg>
+                <svg class="zr" width="16" height="22" viewBox="0 0 16 22">
+                  <g stroke-width="2.4" stroke-linecap="round" fill="none">
+                    <line x1="13" y1="4" x2="8" y2="9" stroke="#1E5ECA" />
+                    <line x1="14" y1="14" x2="7" y2="13" stroke="#149553" />
+                  </g>
+                </svg>
+              </span>
+              Needs you <span class="n">2</span>
+            </span>
+            <div class="sec">Spaces</div>
+            <div class="space"><span class="chip c1">F</span>forca<span class="cnt">3</span></div>
+            <div class="agent">
+              <span class="st"><span class="ring"></span></span
+              ><span class="t">Fix memory regex</span>
+            </div>
+            <div class="agent on">
+              <span class="st"><span class="ring"></span></span
+              ><span class="t">Agent tab · take the wheel</span>
+            </div>
+            <div class="agent">
+              <span class="st"><span class="wait"></span></span
+              ><span class="t">Linux build failed</span>
+            </div>
+            <div class="space"><span class="chip c2">B</span>blog<span class="cnt">1</span></div>
+            <div class="agent">
+              <span class="st"><span class="done">✓</span></span
+              ><span class="t">Lighthouse pass</span>
+            </div>
+            <div class="space"><span class="chip c3">S</span>server<span class="cnt">1</span></div>
+            <div class="agent">
+              <span class="st"><span class="wait"></span></span
+              ><span class="t">Approve deploy</span>
+            </div>
+            <div class="dock">
+              <span class="chip c1">F</span><span class="chip c2">B</span
+              ><span class="chip c3">S</span><span class="chip c4">M</span
+              ><span class="chip c5">R</span>
+            </div>
+          </aside>
+          <main>
+            <div class="tabs">
+              <div class="tab on"><span class="chip c1">F</span>Agent tab · take the wheel</div>
+              <div class="tab"><span class="chip c1">F</span>Terminal</div>
+              <div class="tab"><span class="chip c2">B</span>localhost:4321</div>
+              <div class="tab plus">+</div>
+            </div>
+            <div class="panes">
+              <section class="pane term act">
+                <div>
+                  <span class="dim">~/Developer/</span><span class="p">forca</span>
+                  <span class="dim">main</span>
+                </div>
+                <div>$ pnpm vitest agent-wheel</div>
+                <div><span class="ok">✓</span> hold starts when the agent moves</div>
+                <div><span class="ok">✓</span> your wheel takes control back</div>
+                <div><span class="ok">✓</span> lock clears when the tab closes</div>
+                <div><span class="ok">✓</span> two agents can't hold one tab</div>
+                <div class="dim">… 4 more</div>
+                <div>
+                  <b>Tests</b> <span class="ok">8 passed</span>
+                  <span class="dim">(8) · 412 ms</span>
+                </div>
+                <div>$ <span class="cur"></span></div>
+              </section>
+              <section class="pane chat">
+                <div class="who"><span class="chip c1">C</span>claude · just now</div>
+                <p class="msg">
+                  The take-the-wheel lock is in. All 8 tests pass. Next is the page pill and the
+                  name tag.
+                </p>
+                <div class="ask">
+                  <b>Run it end to end in the app?</b>
+                  <div class="btns">
+                    <button class="btn">Yes, run it</button><button class="btn ghost">Later</button>
+                  </div>
+                </div>
+              </section>
+            </div>
+            <div class="status">
+              <span
+                ><span class="prog" style="--p: 68%"><span class="ring"></span></span>Mac build ·
+                68%</span
+              >
+              <span
+                ><span class="st"><span class="ring"></span></span>2 agents working</span
+              >
+              <span style="margin-left: auto">2 waiting on you</span>
+            </div>
+          </main>
+        </div>
+        <div class="toast" id="toast">
+          <span class="mini"
+            ><svg width="40" height="40"><use href="#m-done" /></svg
+          ></span>
+          <span><b>Lighthouse pass is done</b><small>blog · score 98 → 100</small></span>
+          <button
+            class="btn ghost"
+            id="cel"
+            style="margin-left: 6px; padding: 4px 10px; font-size: 12px"
+          >
+            Celebrate
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <h2>The pieces</h2>
+    <p class="note">
+      Each one is small. Together they make the app feel alive. The code and terminal areas stay
+      calm.
+    </p>
+    <div class="grid hc">
+      <div class="hc-card">
+        <div class="row">
+          <span class="ring" style="width: 14px; height: 14px; display: block"></span
+          ><span class="ring" style="width: 22px; height: 22px; display: block"></span
+          ><span
+            class="ring"
+            style="
+              width: 34px;
+              height: 34px;
+              display: block;
+              -webkit-mask: radial-gradient(
+                farthest-side,
+                transparent calc(100% - 4.5px),
+                #000 calc(100% - 4px)
+              );
+              mask: radial-gradient(
+                farthest-side,
+                transparent calc(100% - 4.5px),
+                #000 calc(100% - 4px)
+              );
+            "
+          ></span>
+        </div>
+        <div class="lab">
+          <b>Agent is working</b>A segmented ring turns. Replaces the grey spinner.
+        </div>
+      </div>
+      <div class="hc-card">
+        <div class="row">
+          <span class="prog" style="--p: 25%; width: 28px; height: 28px"
+            ><span class="ring"></span
+          ></span>
+          <span class="prog" style="--p: 60%; width: 28px; height: 28px"
+            ><span class="ring"></span
+          ></span>
+          <span class="prog" style="--p: 92%; width: 28px; height: 28px"
+            ><span class="ring"></span
+          ></span>
+        </div>
+        <div class="lab"><b>Progress</b>Builds and long tasks fill the ring.</div>
+      </div>
+      <div class="hc-card">
+        <div class="demo-box"></div>
+        <div class="lab" style="margin-top: 12px">
+          <b>Pane an agent is driving</b>The outline slowly turns while the agent works in it.
+        </div>
+      </div>
+      <div class="hc-card">
+        <div><span class="mtab">Active tab</span></div>
+        <div class="lab"><b>Active tab</b>A four-colour underline instead of a black one.</div>
+      </div>
+      <div class="hc-card">
+        <div class="row" style="padding: 6px 18px">
+          <span class="pill"
+            ><span class="zaps">
+              <svg class="zl" width="16" height="22" viewBox="0 0 16 22">
+                <g stroke-width="2.4" stroke-linecap="round" fill="none">
+                  <line x1="3" y1="4" x2="8" y2="9" stroke="#FCBE14" />
+                  <line x1="2" y1="14" x2="9" y2="13" stroke="#F60E0B" />
+                </g>
+              </svg>
+              <svg class="zr" width="16" height="22" viewBox="0 0 16 22">
+                <g stroke-width="2.4" stroke-linecap="round" fill="none">
+                  <line x1="13" y1="4" x2="8" y2="9" stroke="#1E5ECA" />
+                  <line x1="14" y1="14" x2="7" y2="13" stroke="#149553" />
+                </g>
+              </svg> </span
+            >Needs you <span class="n">2</span></span
+          >
+        </div>
+        <div class="lab"><b>Needs you</b>Small zap marks wiggle so you notice without a sound.</div>
+      </div>
+      <div class="hc-card" id="cfcard">
+        <div class="row">
+          <span class="chip c1">F</span><span class="chip c2">B</span><span class="chip c3">S</span
+          ><span class="chip c4">M</span><span class="chip c5">R</span>
+        </div>
+        <div>
+          <button
+            class="btn"
+            id="cel2"
+            style="background: #12100f; color: #faf4f2; margin-bottom: 10px"
+          >
+            Celebrate
+          </button>
+        </div>
+        <div class="lab">
+          <b>Space colours + done moment</b>Glossy chips. A short burst of colour dashes when work
+          finishes.
+        </div>
+      </div>
+    </div>
+
+    <h2>Mascot, redrawn in this style</h2>
+    <p class="note">
+      Our own figure made for Forca: big hands, tiny head, gradient body. It is not the artist's
+      characters. One pose per state.
+    </p>
+    <div class="masc">
+      <div class="hc-card">
+        <svg viewBox="0 0 200 200"><use href="#m-work" /></svg>
+        <div class="lab"><b>Working</b>Empty chat while an agent runs</div>
+      </div>
+      <div class="hc-card">
+        <svg viewBox="0 0 200 220"><use href="#m-wait" /></svg>
+        <div class="lab"><b>Waiting for you</b>"Needs you" list, approvals</div>
+      </div>
+      <div class="hc-card">
+        <svg viewBox="0 0 200 220"><use href="#m-done" /></svg>
+        <div class="lab"><b>Done</b>Task finished, build passed</div>
+      </div>
+    </div>
+
+    <h2>Palette</h2>
+    <p class="note">Sampled from the Huecode images. Forca's brand pink stays for the logo.</p>
+    <div class="sw">
+      <div>
+        <i style="background: #faf4f2"></i><span>Cream<br /><code>#FAF4F2</code></span>
+      </div>
+      <div>
+        <i style="background: #1e5eca"></i><span>Blue<br /><code>#1E5ECA</code></span>
+      </div>
+      <div>
+        <i style="background: #f60e0b"></i><span>Red<br /><code>#F60E0B</code></span>
+      </div>
+      <div>
+        <i style="background: #fcbe14"></i><span>Yellow<br /><code>#FCBE14</code></span>
+      </div>
+      <div>
+        <i style="background: #149553"></i><span>Green<br /><code>#149553</code></span>
+      </div>
+      <div>
+        <i style="background: #ed9fb9"></i><span>Pink<br /><code>#ED9FB9</code></span>
+      </div>
+      <div>
+        <i style="background: #a26fd4"></i><span>Violet<br /><code>#A26FD4</code></span>
+      </div>
+      <div>
+        <i style="background: #12100f"></i><span>Ink<br /><code>#12100F</code></span>
+      </div>
+      <div>
+        <i style="background: #1a1614"></i><span>Warm dark<br /><code>#1A1614</code></span>
+      </div>
+    </div>
+
+    <script>
+      const win = document.getElementById('win')
+      const PAL = ['#1E5ECA', '#F60E0B', '#FCBE14', '#149553', '#ED9FB9']
+      function burst(host, from) {
+        if (host.classList.contains('today')) return
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+        const h = host.getBoundingClientRect(),
+          f = from.getBoundingClientRect()
+        const ox = f.left - h.left + f.width / 2,
+          oy = f.top - h.top + f.height / 2
+        for (let i = 0; i < 34; i++) {
+          const s = document.createElement('i')
+          s.className = 'cf'
+          s.style.background = PAL[i % PAL.length]
+          s.style.left = ox + 'px'
+          s.style.top = oy + 'px'
+          if (i % 3 === 0) {
+            s.style.height = '7px'
+          }
+          host.appendChild(s)
+          const ang = -Math.PI * (0.1 + Math.random() * 0.8)
+          const d = 60 + Math.random() * 120
+          const r0 = Math.random() * 180,
+            r1 = r0 + (Math.random() - 0.5) * 540
+          s.animate(
+            [
+              { transform: `translate(-50%,-50%) rotate(${r0}deg)`, opacity: 1 },
+              {
+                transform: `translate(${Math.cos(ang) * d}px, ${Math.sin(ang) * d + 40}px) rotate(${r1}deg)`,
+                opacity: 0
+              }
+            ],
+            { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.15,.7,.3,1)' }
+          ).onfinish = () => s.remove()
+        }
+      }
+      document.getElementById('cel').onclick = (e) => burst(win, e.currentTarget)
+      document.getElementById('cel2').onclick = (e) =>
+        burst(document.getElementById('cfcard'), e.currentTarget)
+      document.querySelectorAll('.switch button').forEach(
+        (b) =>
+          (b.onclick = () => {
+            document
+              .querySelectorAll('.switch button')
+              .forEach((x) => x.classList.toggle('on', x === b))
+            win.className = 'win ' + b.dataset.t
+            if (b.dataset.t !== 'today')
+              setTimeout(() => burst(win, document.getElementById('toast')), 150)
+          })
+      )
+    </script>
+  </body>
+</html>

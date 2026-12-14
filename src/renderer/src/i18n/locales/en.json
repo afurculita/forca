@@ -35981,6 +35981,11 @@
         "dialog": "answering a pop-up",
         "pdf": "saving a PDF"
       }
+    },
+    "look": {
+      "huecode": "Huecode colours",
+      "huecodeDescription": "Warm cream and dark backgrounds, a four-colour ring while agents work, glossy space chips and a tab highlight that slides.",
+      "group": "Forca look"
     }
   }
 }
