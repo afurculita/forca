@@ -81,6 +81,11 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
     ['fleetSessionRecap.'],
     async () => (await import('./fleet/fleet-session-recap')).FLEET_SESSION_RECAP_METHODS
   ),
+  // Forca fork: "Find icons" for projects.
+  prefixRpcMethodGroup(
+    ['fleetIcons.'],
+    async () => (await import('./fleet/fleet-icons')).FLEET_ICONS_METHODS
+  ),
   prefixRpcMethodGroup(
     ['computer.'],
     async () => (await import('./computer/computer')).COMPUTER_METHODS

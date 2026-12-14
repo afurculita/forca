@@ -35847,7 +35847,9 @@
         "sleepAfter": "Put tabs to sleep after leaving a space",
         "sleepAfterDescription": "Pages in a space you left let go of their memory. Terminals keep running.",
         "searchSleep": "sleep",
-        "searchMemory": "memory"
+        "searchMemory": "memory",
+        "lettersOnly": "Projects that show only a letter: {{count}}",
+        "allHaveIcons": "Every project has an icon."
       },
       "dock": {
         "waitingLabel_one": "{{name}}, {{count}} chat needs you",
@@ -35874,6 +35876,36 @@
         "filterPinned": "Pinned",
         "search": "Find a project…",
         "empty": "No projects match"
+      },
+      "icons": {
+        "button": "Find icons",
+        "kindLogo": "Logo",
+        "kindWebsite": "Website",
+        "kindGitHub": "GitHub",
+        "kindIcon": "Icon",
+        "kindEmoji": "Emoji",
+        "whyKeep": "Keeps the mark it has now.",
+        "whyLogo": "Found {{path}} in the project.",
+        "whyFavicon": "Favicon of {{host}}, the project’s website.",
+        "whyGitHub": "GitHub owner avatar ({{owner}}).",
+        "whyAi": "AI: {{reason}}",
+        "whyAiPlain": "Picked by AI from the README.",
+        "looking": "Looking inside the project…",
+        "waiting": "Waiting…",
+        "nothingAiFailed": "Nothing found. AI pick failed: {{error}}",
+        "nothing": "Nothing found.",
+        "choicesFor": "Icon for {{name}}",
+        "kindKeep": "Keep",
+        "progress": "Looked at {{done}} of {{total}} projects",
+        "applied": "Gave {{count}} projects an icon.",
+        "applyFailed": "Some icons could not be saved.",
+        "title": "Find icons",
+        "description": "A small agent looks inside each project for a logo, its website or its GitHub owner, then picks an icon that fits the README. Nothing changes until you press Apply.",
+        "includeWithIcons": "Include projects that have an icon",
+        "allHaveIcons": "Every project already has an icon.",
+        "cost": "The AI pick runs on Claude Haiku, about a tenth of a cent per project.",
+        "skip": "Skip for now",
+        "apply": "Apply {{count}} icons"
       }
     },
     "sessionRecap": {

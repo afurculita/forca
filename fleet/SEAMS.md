@@ -550,6 +550,18 @@ session recap's "Summary failed" line.
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `src/renderer/src/components/onboarding/landing/Landing.tsx` | `<ForcaLandingBrand />` (from `@/fleet/mascot/`) replaces `<LandingBrand />`, and `LandingBrand` leaves the `./landing-layout` import | Keep upstream's start screen and swap the brand line again. If upstream changes `LandingBrand` itself, nothing to do. |
 
+## Find icons: icon suggestions for projects
+
+`fleet/plans/spaces-rooms.md` (Find icons). Code: `src/renderer/src/fleet/spaces/icons/`,
+`src/shared/fleet/spaces-icons/`, `src/main/fleet/spaces-icons/`,
+`src/shared/rpc-contract/fleet/fleet-icons-params.ts` and `src/main/runtime/rpc/methods/fleet/fleet-icons.ts`.
+
+| Upstream file                                                                                                                                                                              | Our change                                                                                                                                       | If it conflicts                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| `src/main/runtime/rpc/methods/rpc-method-registry.ts`, `lazy-integration-rpc-method-groups.ts`                                                                                             | `FLEET_ICONS_METHODS` imported and spread after `FLEET_SESSION_RECAP_METHODS`; a lazy group for `fleetIcons.` after the `fleetSessionRecap.` one | Re-add the import, the spread and the group.      |
+| `src/main/runtime/rpc/callers/teammate-method-classes.json`                                                                                                                                | `fleetIcons.aiPick` under `refused`, before `fleetKeybindings.reload`                                                                            | Re-add the entry.                                 |
+| Generated: `src/shared/rpc-contract/rpc-params-catalog.generated.ts`, `src/renderer/src/i18n/locales/en.json` (`fleet.spaces.icons.*`, `fleet.spaces.settings.lettersOnly`/`allHaveIcons`) | Made by `pnpm run generate:rpc-params-catalog` and `pnpm run sync:localization-catalog`                                                          | Take upstream's file and run both commands again. |
+
 ## Adding a new seam
 
 A commit that changes an upstream file adds its row here, in the same commit, and its message ends
