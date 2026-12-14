@@ -11,10 +11,16 @@ import {
   type SandboxedLaunch
 } from '../../../shared/fleet/agent-sandbox/seatbelt-launch'
 import {
+  agentNetworkKindFromLaunch,
+  agentNetworkProxyEnv
+} from '../../../shared/fleet/agent-sandbox/agent-network-sites'
+import {
   agentSandboxSettingsNow,
   loadAgentSandboxSettings,
   takeAgentSandboxPass
 } from './agent-sandbox-store'
+import { agentNetworkProxyPortNow, ensureAgentNetworkProxy } from './agent-network-keeper'
+import { registerAgentNetworkSession } from './agent-network-sessions'
 
 type Env = Readonly<Record<string, string | undefined>>
 
@@ -23,8 +29,10 @@ const LOGIN_PATH = '/usr/bin/login'
 // The supervised owner's argv: 5 options, `--`, then the agent's command and args.
 const OWNER_COMMAND_INDEX = 6
 
-// Warm the switch as soon as a launcher loads this, so the first start already reads it.
+// Warm the switch as soon as a launcher loads this, so the first start already reads it. Every
+// process that starts agents also keeps the website filter up (see agent-network-keeper.ts).
 void loadAgentSandboxSettings().catch(() => undefined)
+void ensureAgentNetworkProxy().catch(() => undefined)
 
 /** Codex runs its own sandbox, and Seatbelt can't nest. */
 export function isCodexLaunch(command: string, args: readonly string[]): boolean {
@@ -43,16 +51,37 @@ export function agentSandboxActive(): boolean {
   return process.platform === 'darwin' && agentSandboxSettingsNow().enabled
 }
 
-function wrap(file: string, args: readonly string[], env: Env): SandboxedLaunch {
+type LaunchPlace = { cwd: string | null; agent: string | null }
+
+function wrap(
+  file: string,
+  args: readonly string[],
+  env: Env,
+  place: LaunchPlace
+): SandboxedLaunch {
   const sessionId = env[SESSION_ENV]?.trim() || null
+  const limitNetwork = agentSandboxSettingsNow().limitNetwork
   const policy = agentSandboxPolicy({
     home: env.HOME?.trim() || homedir(),
     tmpDir: env.TMPDIR?.trim() || tmpdir(),
     userDataPath: env.ORCA_USER_DATA_PATH?.trim() || process.env.ORCA_USER_DATA_PATH || null,
     env,
-    sessionId
+    sessionId,
+    limitNetwork
   })
-  return seatbeltLaunch(buildSeatbeltProfile(policy), file, args)
+  if (!limitNetwork) {
+    return seatbeltLaunch(buildSeatbeltProfile(policy), file, args)
+  }
+  const token = registerAgentNetworkSession({
+    sessionId,
+    cwd: place.cwd,
+    agent: place.agent
+  })
+  const port = agentNetworkProxyPortNow()
+  if (port === null) {
+    void ensureAgentNetworkProxy().catch(() => undefined)
+  }
+  return seatbeltLaunch(buildSeatbeltProfile(policy), file, args, agentNetworkProxyEnv(token, port))
 }
 
 function shouldWrap(command: string, args: readonly string[], env: Env): boolean {
@@ -67,6 +96,7 @@ type OwnerSpec = {
   command: string
   args: string[]
   env: NodeJS.ProcessEnv
+  cwd?: string
   supervised: boolean
 }
 
@@ -79,7 +109,10 @@ export function sandboxProviderSpawnSpec<T extends OwnerSpec>(spec: T): T {
   if (!shouldWrap(spec.command, agentArgs, spec.env)) {
     return spec
   }
-  const launch = wrap(spec.command, agentArgs, spec.env)
+  const launch = wrap(spec.command, agentArgs, spec.env, {
+    cwd: spec.cwd ?? null,
+    agent: agentNetworkKindFromLaunch(spec.command, agentArgs)
+  })
   return {
     ...spec,
     command: launch.file,
@@ -92,17 +125,22 @@ export function sandboxProviderSpawnSpec<T extends OwnerSpec>(spec: T): T {
 export function sandboxTerminalLaunch(
   launch: { file: string; args: string[] },
   agent: string | undefined,
-  env: Env
+  env: Env,
+  cwd?: string
 ): { file: string; args: string[] } {
   if (!agent || agent === 'codex' || !shouldWrap(launch.file, launch.args, env)) {
     return launch
   }
+  const place = { cwd: cwd ?? null, agent }
   if (launch.file === LOGIN_PATH) {
     // login -flpq <user> <program> <args…>
-    const inner = wrap(launch.args[2] ?? '', launch.args.slice(3), env)
-    return { file: LOGIN_PATH, args: [...launch.args.slice(0, 2), inner.file, ...inner.args] }
+    const inner = wrap(launch.args[2] ?? '', launch.args.slice(3), env, place)
+    return {
+      file: LOGIN_PATH,
+      args: [...launch.args.slice(0, 2), inner.file, ...inner.args]
+    }
   }
-  return wrap(launch.file, launch.args, env)
+  return wrap(launch.file, launch.args, env, place)
 }
 
 /** A shared server's folder when sandboxed: the chat's worktree, so each worktree gets its own

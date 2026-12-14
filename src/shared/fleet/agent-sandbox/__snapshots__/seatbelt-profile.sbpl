@@ -114,7 +114,7 @@
 (allow file-write* (literal "/dev/stdout") (literal "/dev/stderr") (regex #"^/dev/fd/[0-9]+$"))
 (allow pseudo-tty)
 (allow file-read* file-write* file-ioctl (literal "/dev/ptmx") (regex #"^/dev/ttys[0-9]+$"))
-; Network: open until the domain proxy lands.
+; Network: open; "Limit websites" is off.
 (allow network*)
 ; Read: the whole disk except denied paths.
 (allow file-read*)
@@ -140,7 +140,8 @@
   (subpath (param "DENY_READ_18"))
   (subpath (param "DENY_READ_19"))
   (subpath (param "DENY_READ_20"))
-  (subpath (param "DENY_READ_21")))
+  (subpath (param "DENY_READ_21"))
+  (subpath (param "DENY_READ_22")))
 ; Write: the worktree, its git folders, temp and the agent's own folders.
 (allow file-write*
   (subpath (param "WORKTREE_ROOT"))
@@ -219,7 +220,8 @@
   (subpath (param "DENY_READ_18"))
   (subpath (param "DENY_READ_19"))
   (subpath (param "DENY_READ_20"))
-  (subpath (param "DENY_READ_21")))
+  (subpath (param "DENY_READ_21"))
+  (subpath (param "DENY_READ_22")))
 ; No XPC services: they run outside this profile.
 (deny mach-lookup (xpc-service-name-prefix ""))
 ; F_MAKECOMPRESSED (80) and F_TRANSFEREXTENTS (110) change files through read-only descriptors.
