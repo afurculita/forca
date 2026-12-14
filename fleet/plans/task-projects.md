@@ -138,7 +138,7 @@ works while the right sidebar can show.
 | ----- | ------- |
 | 1     | done    |
 | 2     | done    |
-| 3     | planned |
+| 3     | done    |
 | 4     | planned |
 
 ### Phase 1 notes
@@ -162,3 +162,17 @@ works while the right sidebar can show.
   open task page refreshing. The PR moves (open, merged) are covered by the rules test, not the
   hidden app, which has no GitHub. Orca refreshes PR state only for workspaces on screen, so a merge
   done elsewhere moves the task once that workspace's card is visible.
+
+### Phase 3 notes
+
+- Overview is the Tasks page's first view unless the user last picked List or Board. It shows Local
+  tasks from every project; the tracker and project pickers above it only choose where New task
+  goes.
+- Each task sits in one section, the first that fits: Needs you, Blocked, In review, In progress,
+  Up next (most urgent, then nearest due date). Done this week starts folded.
+- Asana and Custom tasks linked to a workspace show under Needs you or In progress, by their linked
+  title; a goal or project filter hides them.
+- The Tasks page is one of the views where Orca ignores the "keep these PRs fresh" list, so the
+  overview queues a PR refresh (GitHub) for its workspaces on open and every 2 minutes. It reloads
+  every minute and after any automatic move.
+- No upstream seams.
