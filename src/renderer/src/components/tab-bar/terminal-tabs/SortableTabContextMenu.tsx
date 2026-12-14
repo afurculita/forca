@@ -16,6 +16,7 @@ import { CopyTabIdMenuItem } from '../pane-actions/CopyTabIdMenuItem'
 import { useAllowAutoClose } from './use-allow-auto-close'
 import { CloseSplitPaneMenuItem } from '../pane-actions/CloseSplitPaneMenuItem'
 import { TabColorPickerRow } from './TabColorPickerRow'
+import { RetitleWithAiMenuItem, chatTabOwner } from '@/fleet/chat-naming/RetitleWithAiMenuItem'
 
 type SortableTabContextMenuProps = {
   tab: Pick<TerminalTab, 'id' | 'worktreeId' | 'color'>
@@ -177,6 +178,14 @@ export function SortableTabContextMenu({
           {t('auto.components.tab.bar.SortableTabContextMenu.2f697b3c31', 'Change Title')}
           {renameShortcut ? <ContextMenuShortcut>{renameShortcut}</ContextMenuShortcut> : null}
         </ContextMenuItem>
+      ) : null}
+      {/* Forca fork: a new AI title for the chat. */}
+      {nativeChat ? (
+        <RetitleWithAiMenuItem
+          sessionId={nativeChat.sessionId}
+          menuKind="context"
+          owner={() => chatTabOwner(tab.worktreeId, unifiedTabId)}
+        />
       ) : null}
       <TabColorPickerRow
         selectedColor={tab.color}
