@@ -9,6 +9,21 @@ export function tabAgentState(
   statuses: ReadonlyMap<string, StatusEntry>,
   tab: Pick<Tab, 'id' | 'entityId'>
 ): AgentStatusState | null {
+  return newestTabStatus(statuses, tab)?.state ?? null
+}
+
+/** The pane key of the agent that last reported in a tab, so its sidebar row can be found. */
+export function tabAgentPaneKey(
+  statuses: ReadonlyMap<string, StatusEntry>,
+  tab: Pick<Tab, 'id' | 'entityId'>
+): string | null {
+  return newestTabStatus(statuses, tab)?.paneKey ?? null
+}
+
+function newestTabStatus(
+  statuses: ReadonlyMap<string, StatusEntry>,
+  tab: Pick<Tab, 'id' | 'entityId'>
+): StatusEntry | null {
   let newest: StatusEntry | null = null
   for (const entry of statuses.values()) {
     const matches =
@@ -19,7 +34,7 @@ export function tabAgentState(
       newest = entry
     }
   }
-  return newest?.state ?? null
+  return newest
 }
 
 /** The agent state of a chat tab, for the room's status dot. */
