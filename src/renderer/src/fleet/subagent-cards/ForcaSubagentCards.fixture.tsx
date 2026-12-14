@@ -1,6 +1,7 @@
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import type { StructuredAgentSubagentRoster } from '../../../../shared/agent-session/view/structured-agent-session-subagent-roster'
 import type { NativeChatSubagentEntry } from '../../../../shared/native-chat/native-chat-types'
+import { Button } from '@/components/ui/button'
 import { ForcaSubagentCards } from './ForcaSubagentCards'
 import { seedSubagentSummary } from './use-subagent-summary'
 
@@ -70,6 +71,12 @@ function cards(openIds?: ReadonlySet<string>) {
         roster={roster}
         isVisible
         openIds={openIds}
+        // The chat passes its own Stop; this one looks the same.
+        stopSlot={() => (
+          <Button type="button" variant="outline" size="xs">
+            Stop
+          </Button>
+        )}
       />
     </div>
   )
