@@ -46,6 +46,15 @@ describe('memory layer answers', () => {
     ])
   })
 
+  it('reads GBrain search rows by their chunk, and an empty list as no hits', () => {
+    const rows = [{ slug: 'orca-memory/a', title: 'Uses', chunk_text: 'Uses Neon', score: 0.6 }]
+    expect(memoryLayerItems(text(JSON.stringify(rows)))).toEqual([
+      { id: 'orca-memory/a', text: 'Uses Neon' }
+    ])
+    expect(memoryLayerItems(text('[]'))).toEqual([])
+    expect(memoryLayerItems(text('{"results": []}'))).toEqual([])
+  })
+
   it('gives errors no items, and their text', () => {
     const failed = { ...text('bad key'), isError: true }
     expect(memoryLayerItems(failed)).toEqual([])
@@ -79,6 +88,18 @@ describe('memory layer presets', () => {
     const custom = memoryLayerPreset('custom', { searchTool: 'find', queryArg: 'q' })
     expect(custom.recall('deploy', null)).toEqual({ tool: 'find', args: { q: 'deploy' } })
     expect(custom.add).toBeNull()
+  })
+
+  it('keeps GBrain facts as pages in their own folder', () => {
+    const preset = memoryLayerPreset('gbrain')
+    expect(preset.add?.('Uses Neon', 'id-1', null)).toMatchObject({
+      tool: 'put_page',
+      args: { slug: 'orca-memory/id-1' }
+    })
+    expect(preset.remove?.(['id-1'], 'Uses Neon', 'team')).toEqual([
+      { tool: 'delete_page', args: { slug: 'team/id-1' } }
+    ])
+    expect(memoryLayerPresetTools(preset)).toEqual(['search', 'put_page', 'delete_page'])
   })
 
   it('gives Graphiti the id Orca made, so delete can name it', () => {
