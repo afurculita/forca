@@ -1,0 +1,1016 @@
+{
+ "competitor": "brave",
+ "checkedAt": "2026-10-28",
+ "versionSeen": "1.94.119 (Chromium 152); changelog latest seen 1.98.60",
+ "sources": [
+  {
+   "id": "s1",
+   "url": "https://brave.com/features/",
+   "title": "Brave features overview",
+   "kind": "docs"
+  },
+  {
+   "id": "s2",
+   "url": "https://brave.com/leo/",
+   "title": "Brave Leo AI",
+   "kind": "docs"
+  },
+  {
+   "id": "s3",
+   "url": "https://raw.githubusercontent.com/brave/brave-browser/master/CHANGELOG_DESKTOP.md",
+   "title": "Brave desktop changelog",
+   "kind": "release-notes"
+  },
+  {
+   "id": "s4",
+   "url": "https://brave.com/blog/ai-browsing/",
+   "title": "Brave AI browsing (agentic) blog",
+   "kind": "blog"
+  },
+  {
+   "id": "s5",
+   "url": "https://brave.com/blog/brave-origin/",
+   "title": "Brave Origin",
+   "kind": "blog"
+  },
+  {
+   "id": "s6",
+   "url": "https://www.privacyguides.org/news/2026/06/07/brave-launches-paid-minimalist-brave-origin-browser/",
+   "title": "Brave launches paid Origin (Privacy Guides)",
+   "kind": "press"
+  }
+ ],
+ "features": [
+  {
+   "name": "Shields (ads, trackers, fingerprinting, cookies)",
+   "category": "privacy-and-blocking",
+   "summary": "Blocks ads, trackers, fingerprinting and cross-site cookies with per-site adjustable levels.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Click lion icon in address bar or open brave://settings/shields; load a test page with trackers and see blocked count."
+  },
+  {
+   "name": "Aggressive/Standard/Allow shield levels per site",
+   "category": "privacy-and-blocking",
+   "summary": "Choose how strict blocking is for each site.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Lion panel on a site: change Trackers & ads setting; reload and compare blocked count."
+  },
+  {
+   "name": "Fingerprint randomization (farbling)",
+   "category": "privacy-and-blocking",
+   "summary": "Makes the browser look different to each site to resist fingerprinting.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Visit a fingerprint test page with Shields up vs down; canvas hash differs between sessions."
+  },
+  {
+   "name": "Cookie consent notice blocking",
+   "category": "privacy-and-blocking",
+   "summary": "Hides or blocks cookie consent banners.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "brave://settings/shields/filters toggle 'Block cookie consent notices'; load a site with a banner."
+  },
+  {
+   "name": "Custom filter lists and rules",
+   "category": "privacy-and-blocking",
+   "summary": "Add own adblock filter list URLs or custom rules; list descriptions shown.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "brave://settings/shields/filters add list or custom rule; verify element blocked."
+  },
+  {
+   "name": "Block Elements (element picker)",
+   "category": "privacy-and-blocking",
+   "summary": "Manually pick and block page elements, with configurable shortcut.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.94",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Right-click > Block element(s); confirm element hidden after reload."
+  },
+  {
+   "name": "Adblock Only Mode",
+   "category": "privacy-and-blocking",
+   "summary": "Shields mode that only does ad blocking with a supplemental list.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.89",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "brave://settings/shields look for Adblock Only Mode option."
+  },
+  {
+   "name": "HTTPS upgrade / HTTPS-only",
+   "category": "privacy-and-blocking",
+   "summary": "Upgrades connections to HTTPS and warns on insecure pages.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "brave://settings/shields set 'Upgrade connections to HTTPS'; visit http:// site, URL becomes https."
+  },
+  {
+   "name": "Strip image metadata on download/upload",
+   "category": "privacy-and-blocking",
+   "summary": "Removes EXIF-style metadata from images when downloading or uploading.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.98",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Download an image with EXIF; inspect with exiftool."
+  },
+  {
+   "name": "Private window with Tor",
+   "category": "privacy-and-blocking",
+   "summary": "Private windows routed through Tor to hide IP address.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "File > New Private Window with Tor; visit check.torproject.org."
+  },
+  {
+   "name": "Private windows inherit less-permissive permissions",
+   "category": "privacy-and-blocking",
+   "summary": "Private windows start with stricter site permission defaults.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.98",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open private window and compare site permissions in page info."
+  },
+  {
+   "name": "Containers",
+   "category": "spaces-and-profiles",
+   "summary": "Isolates cookies/storage between groups of tabs without an extension; reorderable, mini icon, name on hover card.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.92",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "brave://settings/ Containers (or Griffin rollout); open two containers and check cookie isolation."
+  },
+  {
+   "name": "Temporary containers",
+   "category": "spaces-and-profiles",
+   "summary": "Containers that are discarded after use (command-line switch).",
+   "status": "beta",
+   "plan": "free",
+   "sinceVersion": "1.95",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Launch with the temporary containers switch from changelog; verify storage cleared."
+  },
+  {
+   "name": "Multiple profiles",
+   "category": "spaces-and-profiles",
+   "summary": "Separate browser profiles with own data.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Profile menu > Add profile; verify separate cookies."
+  },
+  {
+   "name": "Vertical tabs",
+   "category": "tabs-and-windows",
+   "summary": "Tab strip on the side with pinning and grouping; show/hide button; collapses.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Right-click tab strip > Use vertical tabs; screenshot shows side tab list."
+  },
+  {
+   "name": "Scrollable horizontal tab strip",
+   "category": "tabs-and-windows",
+   "summary": "Tab strip scrolls instead of shrinking tabs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.90",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "brave://settings/appearance 'Use scrollable tab strip'."
+  },
+  {
+   "name": "Tab groups",
+   "category": "tabs-and-windows",
+   "summary": "Group tabs and name/colour them.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Right-click tab > Add to new group; group chip appears."
+  },
+  {
+   "name": "Close all duplicate tabs",
+   "category": "tabs-and-windows",
+   "summary": "Menu and keyboard shortcut to close duplicate tabs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.95",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open the same URL in two tabs; run Close all duplicate tabs."
+  },
+  {
+   "name": "Tab search with context menu",
+   "category": "tabs-and-windows",
+   "summary": "Searchable tab list button with a context menu.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.93",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Cmd+Shift+A opens tab search; right-click the button."
+  },
+  {
+   "name": "Tab hover cards",
+   "category": "tabs-and-windows",
+   "summary": "Hover preview shows title, URL and container name.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.95",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Hover a tab and screenshot card."
+  },
+  {
+   "name": "Leo tab organizer / tab focus",
+   "category": "ai-chat",
+   "summary": "Leo groups tabs by topic or gathers them into a new window and can focus on selected tab content.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open Leo sidebar, ask to organize tabs; groups appear."
+  },
+  {
+   "name": "Leo page chat (summarize/translate/analyze)",
+   "category": "ai-chat",
+   "summary": "Ask Leo about the current page, summarize, rewrite, translate.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open Leo (brave://leo-ai or sidebar), ask 'Summarize this page'; response appears (needs network)."
+  },
+  {
+   "name": "Leo documents (PDF, Google Docs/Sheets)",
+   "category": "ai-chat",
+   "summary": "Analyze PDFs, Google Docs and Sheets; PDF text extraction at upload.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open a PDF tab and ask Leo for a summary."
+  },
+  {
+   "name": "Leo image and file attachments",
+   "category": "ai-chat",
+   "summary": "Upload, paste or drag images and files into Leo; lightbox preview; full-page screenshot with preview dialog.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Paste an image into Leo input and ask about it."
+  },
+  {
+   "name": "Leo @-mentions for tabs, history, bookmarks",
+   "category": "ai-chat",
+   "summary": "Attach tabs, history and bookmarks to a conversation by typing @; multiple tab contexts per chat.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "In Leo input type @ and screenshot attachment menu."
+  },
+  {
+   "name": "Leo Skills",
+   "category": "ai-chat",
+   "summary": "Reusable named prompts the user defines and invokes.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.85",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Leo input type / to list Skills; create one in Leo settings."
+  },
+  {
+   "name": "Leo Task UI",
+   "category": "ai-chat",
+   "summary": "Leo chat shows tasks/steps for tool-using answers.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.85",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Ask Leo a multi-step question and look for task cards."
+  },
+  {
+   "name": "Leo search-enhanced answers and inline results",
+   "category": "ai-chat",
+   "summary": "Uses Brave Search for current answers with inline citations and search results.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Ask Leo a current-events question; citations present."
+  },
+  {
+   "name": "Leo temporary chats",
+   "category": "ai-chat",
+   "summary": "Chats not saved to history and deleted on close.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.81",
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Start temporary chat from Leo menu; reopen and confirm gone."
+  },
+  {
+   "name": "Leo conversation history and search",
+   "category": "ai-chat",
+   "summary": "Local history at brave://leo-ai; search, share and copy whole conversation.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open brave://leo-ai and search a conversation."
+  },
+  {
+   "name": "Leo model picker (Mixtral, Claude, Llama, DeepSeek R1, Gemma, Ocelot)",
+   "category": "ai-chat",
+   "summary": "Choose model per conversation with capability descriptions; automatic default model.",
+   "status": "ga",
+   "plan": "free; premium for more models",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open Leo model dropdown and read list."
+  },
+  {
+   "name": "Leo Premium",
+   "category": "ai-chat",
+   "summary": "Paid tier with more models and higher limits; account used for verification only.",
+   "status": "plan-gated",
+   "plan": "Leo Premium",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Leo Bring Your Own Model (BYOM) incl. Ollama autodiscovery",
+   "category": "ai-chat",
+   "summary": "Use local or remote OpenAI-compatible models; tool support for BYOM; Ollama list auto-discovery.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "brave://settings/leo-ai add custom model pointing at local Ollama."
+  },
+  {
+   "name": "Leo code execution tool with charts",
+   "category": "ai-chat",
+   "summary": "Leo can run code and create charts in answers.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.89",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Ask Leo to chart sample data."
+  },
+  {
+   "name": "Leo math rendering",
+   "category": "ai-chat",
+   "summary": "Renders mathematical equations in answers.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.96",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Ask Leo for a formula."
+  },
+  {
+   "name": "Leo video transcripts and YouTube context",
+   "category": "ai-chat",
+   "summary": "Leo uses video transcripts as page context.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open YouTube video and ask Leo to summarize."
+  },
+  {
+   "name": "Leo memory and customization",
+   "category": "ai-memory",
+   "summary": "User-set preferences and memories Leo recalls across chats; manage memories menu; searchable; memory tool in chat.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.82",
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Main menu > Manage memories; add one and ask Leo."
+  },
+  {
+   "name": "Brave AI browsing (agentic)",
+   "category": "ai-agent",
+   "summary": "Leo completes multi-step tasks in a separate isolated browser profile with an alignment checker; opt-in flag, early testing.",
+   "status": "beta",
+   "plan": "free",
+   "sinceVersion": "1.93",
+   "sinceDate": "2026-05",
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "Enable brave://flags 'Brave's AI browsing'; click Agentic icon in Leo."
+  },
+  {
+   "name": "Ask Brave Search in address bar",
+   "category": "navigation-and-search",
+   "summary": "'ask' keyword sends a question to Brave Search AI answers; rich results.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.86",
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Type 'ask ' in omnibox and a question."
+  },
+  {
+   "name": "Address bar calculator",
+   "category": "navigation-and-search",
+   "summary": "Shows math results in address bar dropdown.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.95",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Type 2+2 in omnibox; result row shown."
+  },
+  {
+   "name": "Brave Search",
+   "category": "navigation-and-search",
+   "summary": "Independent search index, no profiling.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Default engine; search and observe search.brave.com."
+  },
+  {
+   "name": "Brave Search API and MCP server",
+   "category": "developer-and-extensions",
+   "summary": "Developer search API and MCP server.",
+   "status": "ga",
+   "plan": "free; paid API tiers",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Speedreader",
+   "category": "reading-and-capture",
+   "summary": "Strips clutter for focused reading; top-level toggle.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open article, click reader icon in address bar."
+  },
+  {
+   "name": "Wayback Machine integration",
+   "category": "reading-and-capture",
+   "summary": "Offers archived copy on 404 pages.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open a dead URL and see Wayback banner."
+  },
+  {
+   "name": "Reading list and bookmarks in sidebar",
+   "category": "notes-and-library",
+   "summary": "Sidebar with bookmarks, reading list and Brave features.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open sidebar; screenshot."
+  },
+  {
+   "name": "Bookmark attachments to Leo",
+   "category": "notes-and-library",
+   "summary": "Attach bookmarks into Leo conversations.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.85",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "In Leo type @ and pick bookmark."
+  },
+  {
+   "name": "Playlist",
+   "category": "media-and-drm",
+   "summary": "Save video/audio from pages into playlists for offline playback.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open Playlist icon on a media page; add item."
+  },
+  {
+   "name": "Brave Talk",
+   "category": "sharing-and-collaboration",
+   "summary": "Private video calls in browser; can be disabled by policy.",
+   "status": "ga",
+   "plan": "free; Talk Premium paid",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s3"
+   ],
+   "needsLogin": true,
+   "probeHint": "Open talk.brave.com and start a call."
+  },
+  {
+   "name": "Brave News",
+   "category": "navigation-and-search",
+   "summary": "Customizable feed on new tab page; OPML import/export; sidebar item.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.94",
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open new tab, enable Brave News; Settings > OPML."
+  },
+  {
+   "name": "Brave Rewards (BAT)",
+   "category": "integrations",
+   "summary": "Opt-in ads for BAT tokens and tipping creators.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": true,
+   "probeHint": "brave://rewards"
+  },
+  {
+   "name": "Brave Wallet",
+   "category": "integrations",
+   "summary": "Built-in self-custody wallet (EVM, Solana, Bitcoin, Zcash, Cardano) without extension.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "brave://wallet"
+  },
+  {
+   "name": "Brave VPN and Firewall",
+   "category": "privacy-and-blocking",
+   "summary": "System-wide VPN and firewall on desktop and mobile; Smart Proxy; Windows tray icon.",
+   "status": "plan-gated",
+   "plan": "Brave VPN",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s3"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Email Aliases",
+   "category": "privacy-and-blocking",
+   "summary": "Masked email addresses forwarding to your inbox.",
+   "status": "ga",
+   "plan": "free; more aliases may need account",
+   "sinceVersion": "1.94",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": true,
+   "probeHint": "brave://settings/ email aliases option."
+  },
+  {
+   "name": "Brave Sync",
+   "category": "sync-and-portability",
+   "summary": "Encrypted sync of bookmarks, passwords, tabs and more with sync chain code.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "brave://settings/braveSync/setup"
+  },
+  {
+   "name": "Chrome Web Store extensions incl. Brave-hosted MV2",
+   "category": "developer-and-extensions",
+   "summary": "Install Chrome extensions; selected MV2 extensions hosted by Brave.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "brave://extensions"
+  },
+  {
+   "name": "Built-in translate",
+   "category": "ui-and-accessibility",
+   "summary": "Private page translation without Google.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "Open foreign page and click translate icon."
+  },
+  {
+   "name": "Password manager, autofill, import",
+   "category": "sync-and-portability",
+   "summary": "Passwords, autofill and import from other browsers.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "brave://settings/passwords, brave://settings/importData"
+  },
+  {
+   "name": "Local history retention setting",
+   "category": "privacy-and-blocking",
+   "summary": "Choose how long local browsing history is kept.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.93",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "brave://settings/privacy"
+  },
+  {
+   "name": "Compact mode and ultra dark theme",
+   "category": "ui-and-accessibility",
+   "summary": "Compact UI density and an ultra dark theme.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.88",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "brave://settings/appearance"
+  },
+  {
+   "name": "Toolbar and theme side panels, rounded corners",
+   "category": "ui-and-accessibility",
+   "summary": "Customize toolbar and theme in settings; optional rounded content areas.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.85",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "brave://settings/appearance"
+  },
+  {
+   "name": "Configurable keyboard shortcuts and side panel shortcuts",
+   "category": "ui-and-accessibility",
+   "summary": "Rebind shortcuts incl. Force Paste, Block Elements, side panels.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "brave://settings/system/shortcuts"
+  },
+  {
+   "name": "Accessibility settings page",
+   "category": "ui-and-accessibility",
+   "summary": "Dedicated accessibility settings.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.78",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "brave://settings/accessibility"
+  },
+  {
+   "name": "PWAs in tabbed window",
+   "category": "tabs-and-windows",
+   "summary": "Open Progressive Web Apps in a tabbed window.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.80",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Install a PWA and open it."
+  },
+  {
+   "name": "Disable Windows Recall for Brave windows",
+   "category": "privacy-and-blocking",
+   "summary": "Opt out of Windows Recall capturing Brave windows.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.81",
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Windows only; none on macOS."
+  },
+  {
+   "name": "Brave Origin",
+   "category": "platform-and-distribution",
+   "summary": "Paid minimalist build with Shields only; strips Leo, Rewards, VPN and others; free on Linux.",
+   "status": "plan-gated",
+   "plan": "Origin $59.99 one-time",
+   "sinceVersion": null,
+   "sinceDate": "2026-06",
+   "sources": [
+    "s5",
+    "s6"
+   ],
+   "needsLogin": true,
+   "probeHint": "brave://settings/system Brave Origin section."
+  },
+  {
+   "name": "Webcompat reporter",
+   "category": "developer-and-extensions",
+   "summary": "Report broken sites with issue category.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Lion panel > Report a broken site."
+  },
+  {
+   "name": "Admin policies for Talk, News, etc.",
+   "category": "developer-and-extensions",
+   "summary": "Enterprise policies to disable Brave features.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "brave://policy"
+  },
+  {
+   "name": "Platforms: macOS, Windows, Linux, Android, iOS",
+   "category": "platform-and-distribution",
+   "summary": "Available on all major desktop and mobile platforms.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s1",
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  }
+ ]
+}

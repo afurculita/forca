@@ -1,0 +1,4862 @@
+{
+ "features": [
+  {
+   "id": "vertical-tabs",
+   "name": "Vertical tabs",
+   "category": "tabs-and-windows",
+   "summary": "Show open tabs as a list down the side of the window instead of a strip on top.",
+   "members": [
+    {
+     "competitor": "arc",
+     "name": "Vertical sidebar"
+    },
+    {
+     "competitor": "ardia",
+     "name": "Vertical sidebar tabs"
+    },
+    {
+     "competitor": "aside",
+     "name": "Vertical tabs"
+    },
+    {
+     "competitor": "brave",
+     "name": "Vertical tabs"
+    },
+    {
+     "competitor": "browseros",
+     "name": "Vertical tabs"
+    },
+    {
+     "competitor": "edge",
+     "name": "Vertical tabs"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Vertical tabs"
+    },
+    {
+     "competitor": "helium",
+     "name": "Vertical tabs"
+    },
+    {
+     "competitor": "opera",
+     "name": "Vertical tabs"
+    },
+    {
+     "competitor": "zen",
+     "name": "Vertical tab sidebar"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Listed as covered by the Helium browser foundation in the Aside parity map (row 22); not in the extension."
+   },
+   "menuPattern": "vertical tabs"
+  },
+  {
+   "id": "top-tab-strip-layout",
+   "name": "Tabs on top layout",
+   "category": "tabs-and-windows",
+   "summary": "Choose the classic horizontal tab strip at the top of the window.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Top tab strip layout"
+    },
+    {
+     "competitor": "dia",
+     "name": "Tabs on top layout"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton Browser inherits this ordinary browser behavior from Chromium/Helium and the charter lists it in the baseline suite; the Chrome extension relies on Chrome."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "scrollable-tab-strip",
+   "name": "Scrollable tab strip",
+   "category": "tabs-and-windows",
+   "summary": "The tab strip scrolls instead of shrinking tabs when many are open.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Scrollable horizontal tab strip"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Nothing in the Dunton docs plans a custom tab strip."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "pinned-tabs",
+   "name": "Pinned tabs and favorites",
+   "category": "tabs-and-windows",
+   "summary": "Pin tabs so they stay in a fixed place and survive restarts.",
+   "members": [
+    {
+     "competitor": "arc",
+     "name": "Pinned tabs and Favorites"
+    },
+    {
+     "competitor": "ardia",
+     "name": "Pinned tabs / Top Apps"
+    },
+    {
+     "competitor": "dia",
+     "name": "Favorites"
+    },
+    {
+     "competitor": "dia",
+     "name": "Pin tabs shortcut"
+    },
+    {
+     "competitor": "dia",
+     "name": "Arc-style pinned tabs"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Drag-to-pin tabs"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton Browser inherits this ordinary browser behavior from Chromium/Helium and the charter lists it in the baseline suite; the Chrome extension relies on Chrome."
+   },
+   "menuPattern": "^(un)?pin tab"
+  },
+  {
+   "id": "shared-essentials-tabs",
+   "name": "Shared Essentials tabs",
+   "category": "tabs-and-windows",
+   "summary": "A set of always-visible pinned tabs shared across all Spaces.",
+   "members": [
+    {
+     "competitor": "zen",
+     "name": "Essentials"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Dunton has no plan for tabs shared across Projects or Spaces."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "pinned-tabs-per-space",
+   "name": "Pinned tabs per Space",
+   "category": "tabs-and-windows",
+   "summary": "Each Space keeps its own separate set of pinned tabs.",
+   "members": [
+    {
+     "competitor": "zen",
+     "name": "Pinned tabs per Space"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Dunton Projects hold resources, but per-Space pinned tabs are not specified."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "pinned-tab-home-url",
+   "name": "Reset pinned tab to its home URL",
+   "category": "tabs-and-windows",
+   "summary": "A pinned or saved tab can be edited and returned to its original URL.",
+   "members": [
+    {
+     "competitor": "crest",
+     "name": "Sidebar with pins, saved tabs and folders"
+    },
+    {
+     "competitor": "crest",
+     "name": "Return to saved URL"
+    },
+    {
+     "competitor": "zen",
+     "name": "Edit pinned tab"
+    },
+    {
+     "competitor": "zen",
+     "name": "Reset pinned tab"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "collapse-pinned-tabs",
+   "name": "Collapse pinned tabs",
+   "category": "tabs-and-windows",
+   "summary": "Collapse the pinned section of the sidebar with one click.",
+   "members": [
+    {
+     "competitor": "zen",
+     "name": "Collapse all pinned tabs"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified; depends on a sidebar tab UI Dunton does not have."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "tab-auto-archive",
+   "name": "Auto-archive and clean up tabs",
+   "category": "tabs-and-windows",
+   "summary": "Old or untouched tabs are archived automatically and can be recovered later.",
+   "members": [
+    {
+     "competitor": "arc",
+     "name": "Auto-archive unpinned tabs"
+    },
+    {
+     "competitor": "ardia",
+     "name": "Clean Up Tabs"
+    },
+    {
+     "competitor": "crest",
+     "name": "Archive of closed tabs"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Dunton Steward may propose cleanup, but no charter covers tab auto-archive."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "clear-unpinned-tabs",
+   "name": "Close all unpinned tabs",
+   "category": "tabs-and-windows",
+   "summary": "One button closes every tab that is not pinned.",
+   "members": [
+    {
+     "competitor": "dia",
+     "name": "Close tabs button / Close All Tabs"
+    },
+    {
+     "competitor": "zen",
+     "name": "Clear Tabs button"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "tab-folders",
+   "name": "Tab folders",
+   "category": "tabs-and-windows",
+   "summary": "Organize tabs in nestable folders.",
+   "members": [
+    {
+     "competitor": "arc",
+     "name": "Folders"
+    },
+    {
+     "competitor": "zen",
+     "name": "Tab folders"
+    },
+    {
+     "competitor": "zen",
+     "name": "Move to folder"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Dunton groups work by Project and Working Set, not by tab folders."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "live-folders",
+   "name": "Live folders",
+   "category": "tabs-and-windows",
+   "summary": "Folders that fill themselves from a feed such as GitHub pull requests or RSS.",
+   "members": [
+    {
+     "competitor": "arc",
+     "name": "Live Folders"
+    },
+    {
+     "competitor": "dia",
+     "name": "Live Groups (GitHub PR)"
+    },
+    {
+     "competitor": "zen",
+     "name": "Live folders (GitHub, RSS)"
+    },
+    {
+     "competitor": "zen",
+     "name": "Live folder draft-PR filter"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No Dunton doc plans auto-populating folders."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "split-view",
+   "name": "Split view",
+   "category": "tabs-and-windows",
+   "summary": "Show two or more tabs side by side in one window.",
+   "members": [
+    {
+     "competitor": "arc",
+     "name": "Split View"
+    },
+    {
+     "competitor": "ardia",
+     "name": "Split view up to 3 panes"
+    },
+    {
+     "competitor": "aside",
+     "name": "Split tabs"
+    },
+    {
+     "competitor": "browseros",
+     "name": "Native split view"
+    },
+    {
+     "competitor": "crest",
+     "name": "Split View (2-4 pages)"
+    },
+    {
+     "competitor": "dia",
+     "name": "Split view"
+    },
+    {
+     "competitor": "edge",
+     "name": "Split screen"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Split View"
+    },
+    {
+     "competitor": "helium",
+     "name": "Split view"
+    },
+    {
+     "competitor": "helium",
+     "name": "Stacked split view"
+    },
+    {
+     "competitor": "openwork",
+     "name": "Split-view workflows"
+    },
+    {
+     "competitor": "opera",
+     "name": "Split Screen (up to 4 tabs)"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Tab Tiling"
+    },
+    {
+     "competitor": "zen",
+     "name": "Split View"
+    },
+    {
+     "competitor": "zen",
+     "name": "Drag tab to split"
+    },
+    {
+     "competitor": "zen",
+     "name": "Alt-click tab to split"
+    },
+    {
+     "competitor": "zen",
+     "name": "Un-split tabs"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "The Aside parity map (row 22) lists split views under the Helium browser foundation."
+   },
+   "menuPattern": "split ?(view|screen)|tab tiling"
+  },
+  {
+   "id": "tab-rename",
+   "name": "Rename tabs",
+   "category": "tabs-and-windows",
+   "summary": "Give a tab a custom name.",
+   "members": [
+    {
+     "competitor": "arc",
+     "name": "Tab renaming"
+    },
+    {
+     "competitor": "ardia",
+     "name": "Rename tab and custom icon"
+    },
+    {
+     "competitor": "zen",
+     "name": "Rename any tab"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "custom-tab-icons",
+   "name": "Custom tab icons and emoji",
+   "category": "tabs-and-windows",
+   "summary": "Pick an emoji or icon for a tab or folder.",
+   "members": [
+    {
+     "competitor": "opera",
+     "name": "Tab Emojis"
+    },
+    {
+     "competitor": "zen",
+     "name": "Folder and tab icon picker"
+    },
+    {
+     "competitor": "zen",
+     "name": "Custom tab icons"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "mini-link-window",
+   "name": "Mini window for quick links",
+   "category": "tabs-and-windows",
+   "summary": "Open a small separate window for one link, such as one opened from another app.",
+   "members": [
+    {
+     "competitor": "arc",
+     "name": "Little Arc"
+    },
+    {
+     "competitor": "ardia",
+     "name": "Little Ardia"
+    },
+    {
+     "competitor": "crest",
+     "name": "Quick Window"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Dunton plans safe link routing and Glance, but not a mini window."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "link-peek-preview",
+   "name": "Peek link preview (Glance)",
+   "category": "tabs-and-windows",
+   "summary": "Preview a link in an overlay on top of the current page and keep or close it.",
+   "members": [
+    {
+     "competitor": "arc",
+     "name": "Peek"
+    },
+    {
+     "competitor": "ardia",
+     "name": "Peek link preview"
+    },
+    {
+     "competitor": "crest",
+     "name": "Peek"
+    },
+    {
+     "competitor": "zen",
+     "name": "Glance"
+    },
+    {
+     "competitor": "zen",
+     "name": "Open Link in Glance"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/glance/README.md",
+    "note": "Glance is a Dunton Browser feature charter."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "tab-groups",
+   "name": "Tab groups",
+   "category": "tabs-and-windows",
+   "summary": "Group tabs under a name and colour.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Tab groups on drop"
+    },
+    {
+     "competitor": "brave",
+     "name": "Tab groups"
+    },
+    {
+     "competitor": "dia",
+     "name": "Tab groups"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Tab Groups"
+    },
+    {
+     "competitor": "helium",
+     "name": "Tab groups"
+    },
+    {
+     "competitor": "safari",
+     "name": "Tab Groups"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton Browser inherits this ordinary browser behavior from Chromium/Helium and the charter lists it in the baseline suite; the Chrome extension relies on Chrome."
+   },
+   "menuPattern": "(new |add .* to )?(new )?tab group"
+  },
+  {
+   "id": "tab-stacks",
+   "name": "Two-level tab stacks",
+   "category": "tabs-and-windows",
+   "summary": "Stack tabs into groups that contain further stacks.",
+   "members": [
+    {
+     "competitor": "vivaldi",
+     "name": "Tab Stacking"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-tab-grouping",
+   "name": "AI tab grouping",
+   "category": "tabs-and-windows",
+   "summary": "A model suggests which open tabs belong together and names the groups.",
+   "members": [
+    {
+     "competitor": "chrome",
+     "name": "AI tab grouping"
+    },
+    {
+     "competitor": "edge",
+     "name": "Tab organization suggestions"
+    },
+    {
+     "competitor": "firefox",
+     "name": "AI tab grouping (local model)"
+    },
+    {
+     "competitor": "opera",
+     "name": "Tab Islands"
+    },
+    {
+     "competitor": "safari",
+     "name": "AI automatic tab groups"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "The Steward proposes filing, but no charter covers AI tab grouping."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "agent-tab-groups",
+   "name": "Agent tabs separate from user tabs",
+   "category": "tabs-and-windows",
+   "summary": "An AI agent works in its own labelled tab group so the user can tell its tabs apart.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Agent tabs separate from user tabs"
+    },
+    {
+     "competitor": "browseros",
+     "name": "Agent tab group isolation (neo)"
+    },
+    {
+     "competitor": "claude-for-chrome",
+     "name": "Multi-tab work with tab group"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/browser-agent-runs/README.md",
+    "note": "Browser agent runs charter covers isolated agent work."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "close-duplicate-tabs",
+   "name": "Close duplicate tabs",
+   "category": "tabs-and-windows",
+   "summary": "Close every tab that shows the same page as another.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Close all duplicate tabs"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": "close duplicate"
+  },
+  {
+   "id": "tab-search",
+   "name": "Tab search",
+   "category": "tabs-and-windows",
+   "summary": "Search and jump to any open tab.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Tab search and switcher"
+    },
+    {
+     "competitor": "brave",
+     "name": "Tab search with context menu"
+    },
+    {
+     "competitor": "edge",
+     "name": "Tab search"
+    },
+    {
+     "competitor": "opera",
+     "name": "Search in Tabs"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Search open tabs"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton Browser inherits this ordinary browser behavior from Chromium/Helium and the charter lists it in the baseline suite; the Chrome extension relies on Chrome."
+   },
+   "menuPattern": "search tabs"
+  },
+  {
+   "id": "tab-hover-cards",
+   "name": "Tab hover cards",
+   "category": "tabs-and-windows",
+   "summary": "Hovering a tab shows its title, URL and a preview.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Tab hover cards"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton Browser inherits this ordinary browser behavior from Chromium/Helium and the charter lists it in the baseline suite; the Chrome extension relies on Chrome."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "active-tab-overflow-indicator",
+   "name": "Selected tab overflow indicator",
+   "category": "tabs-and-windows",
+   "summary": "Show the active tab icon when it has scrolled out of view.",
+   "members": [
+    {
+     "competitor": "dia",
+     "name": "Selected tab overflow indicator"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "mru-tab-switching",
+   "name": "Most-recently-used tab switching",
+   "category": "tabs-and-windows",
+   "summary": "Ctrl+Tab cycles tabs in the order you last used them.",
+   "members": [
+    {
+     "competitor": "helium",
+     "name": "MRU tab switching"
+    },
+    {
+     "competitor": "zen",
+     "name": "Ctrl+Tab cycling options"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton Browser inherits this ordinary browser behavior from Chromium/Helium and the charter lists it in the baseline suite; the Chrome extension relies on Chrome."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "close-to-last-used-tab",
+   "name": "Close to last-used tab",
+   "category": "tabs-and-windows",
+   "summary": "Closing a tab focuses the tab you used before it.",
+   "members": [
+    {
+     "competitor": "zen",
+     "name": "Close to most recently used tab"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "multi-select-tabs",
+   "name": "Multi-select tabs",
+   "category": "tabs-and-windows",
+   "summary": "Select several tabs and act on them together.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Multi-select tabs"
+    },
+    {
+     "competitor": "crest",
+     "name": "Multi-select organise"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton Browser inherits this ordinary browser behavior from Chromium/Helium and the charter lists it in the baseline suite; the Chrome extension relies on Chrome."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "reopen-closed-tabs",
+   "name": "Reopen closed tabs and windows",
+   "category": "tabs-and-windows",
+   "summary": "Bring back recently closed tabs or windows.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Reopen closed tabs and windows"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Recently Closed Tabs"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton Browser inherits this ordinary browser behavior from Chromium/Helium and the charter lists it in the baseline suite; the Chrome extension relies on Chrome."
+   },
+   "menuPattern": "reopen (last )?closed (tab|window)|recently closed"
+  },
+  {
+   "id": "merge-windows",
+   "name": "Merge all windows",
+   "category": "tabs-and-windows",
+   "summary": "Move every tab into one window.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Merge All Windows / move tab between windows"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton Browser inherits this ordinary browser behavior from Chromium/Helium and the charter lists it in the baseline suite; the Chrome extension relies on Chrome."
+   },
+   "menuPattern": "merge all windows"
+  },
+  {
+   "id": "shared-windows",
+   "name": "Shared windows across Spaces",
+   "category": "tabs-and-windows",
+   "summary": "Several Mac windows show the same Spaces and sidebar.",
+   "members": [
+    {
+     "competitor": "crest",
+     "name": "Shared windows"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Dunton ties each window to one Browser Context; shared windows are not planned."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "window-sync",
+   "name": "Window sync",
+   "category": "tabs-and-windows",
+   "summary": "Open windows keep their tabs in sync with each other.",
+   "members": [
+    {
+     "competitor": "zen",
+     "name": "Window Sync"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "tab-sleeping",
+   "name": "Tab sleeping and memory saver",
+   "category": "tabs-and-windows",
+   "summary": "Idle tabs are unloaded or frozen to save memory and battery.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Tab sleeping / battery saver"
+    },
+    {
+     "competitor": "edge",
+     "name": "Sleeping tabs"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Unload tabs"
+    },
+    {
+     "competitor": "helium",
+     "name": "Tab hibernation"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Tab Hibernation"
+    },
+    {
+     "competitor": "zen",
+     "name": "Unload all Spaces except current"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton Browser inherits this ordinary browser behavior from Chromium/Helium and the charter lists it in the baseline suite; the Chrome extension relies on Chrome."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "lazy-restored-tabs",
+   "name": "Lazy-loaded restored tabs",
+   "category": "tabs-and-windows",
+   "summary": "Restored tabs load only when you open them.",
+   "members": [
+    {
+     "competitor": "helium",
+     "name": "Lazy-loaded restored tabs"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton Browser inherits this ordinary browser behavior from Chromium/Helium and the charter lists it in the baseline suite; the Chrome extension relies on Chrome."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "quit-guard",
+   "name": "Warn before quitting with many tabs",
+   "category": "tabs-and-windows",
+   "summary": "Ask for confirmation before quitting with many tabs or active downloads.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Warn before quit with many tabs"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "web-apps",
+   "name": "Install sites as web apps",
+   "category": "tabs-and-windows",
+   "summary": "Install a site as an app with its own window or Dock icon.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "PWAs in tabbed window"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Websites as web apps"
+    },
+    {
+     "competitor": "safari",
+     "name": "Web apps"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "PWA install icon, open prompt, vivaldi://apps"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": "add to dock|install (page|site) as app|create shortcut"
+  },
+  {
+   "id": "mute-tab",
+   "name": "Mute tab or site",
+   "category": "tabs-and-windows",
+   "summary": "Silence a noisy tab from its menu.",
+   "members": [
+    {
+     "competitor": "helium",
+     "name": "Mute tab context option"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton Browser inherits this ordinary browser behavior from Chromium/Helium and the charter lists it in the baseline suite; the Chrome extension relies on Chrome."
+   },
+   "menuPattern": "mute (this )?(tab|site)"
+  },
+  {
+   "id": "copy-page-url",
+   "name": "Copy page or tab URL",
+   "category": "tabs-and-windows",
+   "summary": "Copy the URL of a page or of selected tabs with one click.",
+   "members": [
+    {
+     "competitor": "helium",
+     "name": "Copy URLs from tab context menu"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Copy link from tab menu"
+    },
+    {
+     "competitor": "zen",
+     "name": "Copy URL button"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "back-to-opener",
+   "name": "Back returns to opener tab",
+   "category": "tabs-and-windows",
+   "summary": "Pressing back in a tab opened from a link returns to or closes into the opener tab.",
+   "members": [
+    {
+     "competitor": "helium",
+     "name": "BackToOpener"
+    },
+    {
+     "competitor": "zen",
+     "name": "Back navigation closes opener-spawned tab"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "tab-tools",
+   "name": "Tab tools menu",
+   "category": "tabs-and-windows",
+   "summary": "A button or menu that collects tab-management actions.",
+   "members": [
+    {
+     "competitor": "vivaldi",
+     "name": "Tab Tools"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Tab Button"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "follower-tab",
+   "name": "Follower tab",
+   "category": "tabs-and-windows",
+   "summary": "A tab that follows the content of another tab.",
+   "members": [
+    {
+     "competitor": "vivaldi",
+     "name": "Follower Tab"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "session-save-restore",
+   "name": "Save and restore sessions",
+   "category": "tabs-and-windows",
+   "summary": "Save open tabs as a named session and restore it later.",
+   "members": [
+    {
+     "competitor": "vivaldi",
+     "name": "Session Management"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/project-continuity-loop/README.md",
+    "note": "Project continuity loop restores a chosen Working Set across restart."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "standard-tabs",
+   "name": "Standard tabs and new tab",
+   "category": "tabs-and-windows",
+   "summary": "Normal multi-tab browsing with keyboard switching.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Tabs and new tab"
+    }
+   ],
+   "dunton": {
+    "status": "has",
+    "ref": "docs/STATUS.md",
+    "note": "Dunton for Chrome runs inside Chrome, which provides normal tabs."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "duplicate-tab",
+   "name": "Duplicate tab",
+   "category": "tabs-and-windows",
+   "summary": "Make a copy of the current tab.",
+   "members": [
+    {
+     "competitor": "zen",
+     "name": "Duplicate tab shortcut"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton Browser inherits this ordinary browser behavior from Chromium/Helium and the charter lists it in the baseline suite; the Chrome extension relies on Chrome."
+   },
+   "menuPattern": "duplicate tab"
+  },
+  {
+   "id": "spaces-workspaces",
+   "name": "Spaces / workspaces",
+   "category": "spaces-and-profiles",
+   "summary": "Group tabs by purpose or project into named areas you can switch between.",
+   "members": [
+    {
+     "competitor": "arc",
+     "name": "Spaces"
+    },
+    {
+     "competitor": "ardia",
+     "name": "Spaces"
+    },
+    {
+     "competitor": "crest",
+     "name": "Spaces with isolated data"
+    },
+    {
+     "competitor": "edge",
+     "name": "Workspaces"
+    },
+    {
+     "competitor": "opera",
+     "name": "Workspaces"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Workspaces"
+    },
+    {
+     "competitor": "zen",
+     "name": "Workspaces (Spaces)"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/product/09-browser-contexts-and-routing.md",
+    "note": "Named browsing spaces are specified in product/09; Projects generalize Arc-style Spaces."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "space-switching",
+   "name": "Switch between Spaces",
+   "category": "spaces-and-profiles",
+   "summary": "Switch Space by shortcut, swipe, or menu, and reorder Spaces.",
+   "members": [
+    {
+     "competitor": "crest",
+     "name": "Space reorder and next/previous"
+    },
+    {
+     "competitor": "zen",
+     "name": "Space switching shortcuts"
+    },
+    {
+     "competitor": "zen",
+     "name": "Spaces menu in macOS menu bar"
+    },
+    {
+     "competitor": "zen",
+     "name": "Swipe between Spaces"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/product/09-browser-contexts-and-routing.md",
+    "note": "Instant Project switching is part of the accepted direction."
+   },
+   "menuPattern": "^spaces$|(next|previous) space"
+  },
+  {
+   "id": "space-creation",
+   "name": "Create a new Space quickly",
+   "category": "spaces-and-profiles",
+   "summary": "A shortcut and faster flow for creating a Space.",
+   "members": [
+    {
+     "competitor": "zen",
+     "name": "Create new Space shortcut"
+    },
+    {
+     "competitor": "zen",
+     "name": "Faster Space creation"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "space-appearance",
+   "name": "Space themes, icons and banners",
+   "category": "spaces-and-profiles",
+   "summary": "Give each Space its own name, icon, colour or banner.",
+   "members": [
+    {
+     "competitor": "zen",
+     "name": "Space themes and icons"
+    },
+    {
+     "competitor": "crest",
+     "name": "Space banners / Crest Studio"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "space-link-routing",
+   "name": "Route links to a Space",
+   "category": "spaces-and-profiles",
+   "summary": "Links and domains open automatically in a chosen Space.",
+   "members": [
+    {
+     "competitor": "arc",
+     "name": "Air Traffic Control"
+    },
+    {
+     "competitor": "zen",
+     "name": "Space Routing"
+    },
+    {
+     "competitor": "zen",
+     "name": "Add Route for Domain"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/product/09-browser-contexts-and-routing.md",
+    "note": "RoutePlan and safe link handoff are accepted in ADR-0012."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "space-launch-cli",
+   "name": "Launch into a Space from the command line",
+   "category": "spaces-and-profiles",
+   "summary": "A command-line option opens the browser in a chosen Space.",
+   "members": [
+    {
+     "competitor": "zen",
+     "name": "--space command-line option"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "per-window-space-restore",
+   "name": "Restore each window's Space",
+   "category": "spaces-and-profiles",
+   "summary": "Session restore remembers which Space each window used.",
+   "members": [
+    {
+     "competitor": "zen",
+     "name": "Per-window Space restore"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/product/09-browser-contexts-and-routing.md",
+    "note": "Identity-stable Windows are specified in product/09."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "profiles",
+   "name": "Browser profiles",
+   "category": "spaces-and-profiles",
+   "summary": "Separate logins, history, extensions and settings per profile.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Profiles"
+    },
+    {
+     "competitor": "aside",
+     "name": "Multiple profiles"
+    },
+    {
+     "competitor": "brave",
+     "name": "Multiple profiles"
+    },
+    {
+     "competitor": "dia",
+     "name": "Profiles"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Profile management"
+    },
+    {
+     "competitor": "safari",
+     "name": "Profiles"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "User Profiles"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/product/09-browser-contexts-and-routing.md",
+    "note": "Profile is a core Dunton primitive (ADR-0004, ADR-0012); the Chrome extension uses Chrome Profiles."
+   },
+   "menuPattern": "^profiles?$"
+  },
+  {
+   "id": "profile-switch-shortcuts",
+   "name": "Profile switch shortcuts",
+   "category": "spaces-and-profiles",
+   "summary": "Switch profile with keyboard shortcuts or swipes.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Profile switch shortcuts"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "profile-shared-data",
+   "name": "Share data between profiles",
+   "category": "spaces-and-profiles",
+   "summary": "Optionally share some data across profiles.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Share data between profiles"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Dunton keeps Profiles as isolation boundaries; sharing is not planned."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "containers",
+   "name": "Containers (isolated logins)",
+   "category": "spaces-and-profiles",
+   "summary": "Keep cookies and logins isolated between groups of tabs in one window.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Containers"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Containers"
+    },
+    {
+     "competitor": "zen",
+     "name": "Containers (per-Space container tabs)"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/profile-local-personas/README.md",
+    "note": "Profile-local Personas cover simultaneous site accounts (RFC-0009)."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "disposable-sessions",
+   "name": "Disposable and private Spaces",
+   "category": "spaces-and-profiles",
+   "summary": "Open a throwaway window or Space with temporary storage and no history.",
+   "members": [
+    {
+     "competitor": "crest",
+     "name": "Blank Window"
+    },
+    {
+     "competitor": "crest",
+     "name": "Private Spaces"
+    },
+    {
+     "competitor": "brave",
+     "name": "Temporary containers"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/ephemeral-browsing/README.md",
+    "note": "Private and Guest windows are specified in RFC-0007."
+   },
+   "menuPattern": "new private (window|tab)|private window|new incognito"
+  },
+  {
+   "id": "agent-profile-routing",
+   "name": "Profile routing of agent sessions",
+   "category": "spaces-and-profiles",
+   "summary": "Choose which profile or account an agent session uses, across windows.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Profile routing of agent sessions"
+    },
+    {
+     "competitor": "browseros",
+     "name": "Multi-window and multi-profile agent"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/product/09-browser-contexts-and-routing.md",
+    "note": "Parity map row 23 lists profile-bound routing as covered on paper."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "cli-default-profile",
+   "name": "Default profile for CLI",
+   "category": "spaces-and-profiles",
+   "summary": "Set which profile command-line tools use by default.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "CLI default profile"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "command-bar",
+   "name": "Command bar / palette",
+   "category": "navigation-and-search",
+   "summary": "One box to search tabs, history, bookmarks and run browser commands.",
+   "members": [
+    {
+     "competitor": "arc",
+     "name": "Command Bar"
+    },
+    {
+     "competitor": "ardia",
+     "name": "Command bar"
+    },
+    {
+     "competitor": "crest",
+     "name": "Command palette"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Quick Commands"
+    },
+    {
+     "competitor": "zen",
+     "name": "URL bar commands"
+    },
+    {
+     "competitor": "zen",
+     "name": "Command bar tab and folder search"
+    },
+    {
+     "competitor": "openwork",
+     "name": "Workbot command palette (Cmd+K)"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0021-knowledge-aware-command-box-and-reviewed-changes.md",
+    "note": "The command box is a knowledge-aware intent surface (ADR-0021), later stage."
+   },
+   "menuPattern": "command (bar|palette)|quick commands"
+  },
+  {
+   "id": "instant-links",
+   "name": "Instant links from search",
+   "category": "navigation-and-search",
+   "summary": "Search results open straight as links.",
+   "members": [
+    {
+     "competitor": "arc",
+     "name": "Instant Links"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "bangs",
+   "name": "Bangs (search shortcuts)",
+   "category": "navigation-and-search",
+   "summary": "Type !trigger and a query to search a specific site directly.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "!bangs in command bar"
+    },
+    {
+     "competitor": "helium",
+     "name": "Global !bangs"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0026-browser-local-direct-search-bangs.md",
+    "note": "Dunton Bangs are accepted in ADR-0026, later stage."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "search-engine-choice",
+   "name": "Search engine choice",
+   "category": "navigation-and-search",
+   "summary": "Pick the default engine and add custom engines, per Space or private window.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Site search and search engine choice"
+    },
+    {
+     "competitor": "crest",
+     "name": "Custom search engines and AI assistants in search"
+    },
+    {
+     "competitor": "helium",
+     "name": "Search engines incl. Startpage, Brave, Kagi image search"
+    },
+    {
+     "competitor": "helium",
+     "name": "Search engine validation"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton Browser inherits this ordinary browser behavior from Chromium/Helium and the charter lists it in the baseline suite; the Chrome extension relies on Chrome."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-search-in-address-bar",
+   "name": "AI answers from the address bar",
+   "category": "navigation-and-search",
+   "summary": "Ask an AI answer engine straight from the address bar.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Ask Brave Search in address bar"
+    },
+    {
+     "competitor": "chrome",
+     "name": "AI Mode from omnibox"
+    },
+    {
+     "competitor": "comet",
+     "name": "Perplexity default search"
+    },
+    {
+     "competitor": "dia",
+     "name": "Perplexity search integration"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0021-knowledge-aware-command-box-and-reviewed-changes.md",
+    "note": "Model-backed chat from the command box becomes a visible Thread (ADR-0021)."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "independent-search-index",
+   "name": "Own search index",
+   "category": "navigation-and-search",
+   "summary": "A privacy-first search engine run by the browser maker.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Brave Search"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Dunton is not planning a search service."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "news-feed",
+   "name": "News feed on start page",
+   "category": "navigation-and-search",
+   "summary": "A personal news feed on the new tab page.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Brave News"
+    },
+    {
+     "competitor": "opera",
+     "name": "Personal News"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "nl-history-search",
+   "name": "Natural-language history search",
+   "category": "navigation-and-search",
+   "summary": "Ask in plain words to find something you visited.",
+   "members": [
+    {
+     "competitor": "chrome",
+     "name": "History search with Gemini"
+    },
+    {
+     "competitor": "comet",
+     "name": "Personal Search (history)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Dunton avoids ambient browser-history access; only Project-bound recall is planned."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "nl-browser-commands",
+   "name": "Natural-language browser commands",
+   "category": "navigation-and-search",
+   "summary": "Tell the browser in plain words to manage tabs.",
+   "members": [
+    {
+     "competitor": "comet",
+     "name": "Natural-language browser commands"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0021-knowledge-aware-command-box-and-reviewed-changes.md",
+    "note": "Exact human changes through the command box get Runtime receipts."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "address-suggestions",
+   "name": "Address bar suggestions and autocomplete",
+   "category": "navigation-and-search",
+   "summary": "Suggest history, open tabs, bookmarks and sites as you type.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "History suggestions and inline autocomplete"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Firefox Suggest"
+    },
+    {
+     "competitor": "zen",
+     "name": "Search for typed URL/domain"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton Browser inherits this ordinary browser behavior from Chromium/Helium and the charter lists it in the baseline suite; the Chrome extension relies on Chrome."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "host-only-url-bar",
+   "name": "Host-only URL bar",
+   "category": "navigation-and-search",
+   "summary": "Show only the host in the address bar, full URL on hover.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Host-only URL bar"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "find-in-page",
+   "name": "Find in page",
+   "category": "navigation-and-search",
+   "summary": "Search text on the current page.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Find in page and Find & Replace"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton Browser inherits this ordinary browser behavior from Chromium/Helium and the charter lists it in the baseline suite; the Chrome extension relies on Chrome."
+   },
+   "menuPattern": "^find( in page)?$"
+  },
+  {
+   "id": "bookmarks",
+   "name": "Bookmarks",
+   "category": "notes-and-library",
+   "summary": "Save pages and keep them in a bookmark bar or manager.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Bookmarks bar with shortcuts"
+    },
+    {
+     "competitor": "ardia",
+     "name": "Bookmarks"
+    },
+    {
+     "competitor": "helium",
+     "name": "Bookmark bar visibility options"
+    },
+    {
+     "competitor": "opera",
+     "name": "Opera Bookmarks"
+    },
+    {
+     "competitor": "safari",
+     "name": "Favourites and bookmarks"
+    },
+    {
+     "competitor": "zen",
+     "name": "Bookmarks"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0025-profile-bookmarks-and-library.md",
+    "note": "Profile-local bookmarks with a Library sidecar are accepted in ADR-0025, later stage."
+   },
+   "menuPattern": "^bookmarks$"
+  },
+  {
+   "id": "address-bar-calculator",
+   "name": "Address bar calculator",
+   "category": "navigation-and-search",
+   "summary": "Type a sum in the address bar and see the result.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Address bar calculator"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Address bar calculator and unit converter"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Address field calculator"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "unit-converter",
+   "name": "Unit and currency converter",
+   "category": "navigation-and-search",
+   "summary": "Convert units, currencies and time zones from the address bar.",
+   "members": [
+    {
+     "competitor": "opera",
+     "name": "Unit Converter"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "os-image-search",
+   "name": "Image search from desktop",
+   "category": "navigation-and-search",
+   "summary": "A desktop search bar that searches by images.",
+   "members": [
+    {
+     "competitor": "edge",
+     "name": "Edge Search Bar"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "local-http-addresses",
+   "name": "Local addresses over http",
+   "category": "navigation-and-search",
+   "summary": "Local network addresses open over plain http.",
+   "members": [
+    {
+     "competitor": "crest",
+     "name": "Local address http handling"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "address-bar-actions",
+   "name": "Address bar quick actions",
+   "category": "navigation-and-search",
+   "summary": "Type a word like mute or translate to run an action.",
+   "members": [
+    {
+     "competitor": "firefox",
+     "name": "Address bar quick actions"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified; the command box is the closest planned surface."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "visual-search",
+   "name": "Visual search",
+   "category": "navigation-and-search",
+   "summary": "Search with an image of something on the page.",
+   "members": [
+    {
+     "competitor": "firefox",
+     "name": "Google Lens visual search"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "start-page",
+   "name": "Start page and speed dials",
+   "category": "navigation-and-search",
+   "summary": "A customizable new tab page with favorites, wallpapers or effects.",
+   "members": [
+    {
+     "competitor": "vivaldi",
+     "name": "Speed Dials"
+    },
+    {
+     "competitor": "safari",
+     "name": "Start page customisation"
+    },
+    {
+     "competitor": "ardia",
+     "name": "New Tab Page effects"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Custom New Tab wallpapers"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Dunton's New Tab shows Project re-entry, not speed dials or wallpapers."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "mouse-gestures",
+   "name": "Mouse gestures",
+   "category": "navigation-and-search",
+   "summary": "Run browser actions by moving the mouse in a pattern.",
+   "members": [
+    {
+     "competitor": "vivaldi",
+     "name": "Mouse Gestures"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "keyboard-shortcuts",
+   "name": "Rebindable keyboard shortcuts",
+   "category": "ui-and-accessibility",
+   "summary": "Change the keyboard shortcut of any browser action.",
+   "members": [
+    {
+     "competitor": "vivaldi",
+     "name": "Keyboard shortcuts"
+    },
+    {
+     "competitor": "ardia",
+     "name": "Keyboard shortcut remapping"
+    },
+    {
+     "competitor": "brave",
+     "name": "Configurable keyboard shortcuts and side panel shortcuts"
+    },
+    {
+     "competitor": "crest",
+     "name": "Rebindable shortcuts"
+    },
+    {
+     "competitor": "helium",
+     "name": "Customisable shortcuts"
+    },
+    {
+     "competitor": "zen",
+     "name": "Keyboard shortcuts"
+    },
+    {
+     "competitor": "openwork",
+     "name": "Keyboard shortcuts for sessions (Cmd/Ctrl+N, hints)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "spatial-navigation",
+   "name": "Spatial navigation",
+   "category": "navigation-and-search",
+   "summary": "Move around a page with arrow keys only.",
+   "members": [
+    {
+     "competitor": "vivaldi",
+     "name": "Spatial Navigation"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "link-hover-preview",
+   "name": "Link hover preview",
+   "category": "navigation-and-search",
+   "summary": "Hover a link to see where it leads.",
+   "members": [
+    {
+     "competitor": "crest",
+     "name": "Hover link preview"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified; Glance is a click-driven preview."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "site-customization",
+   "name": "Site customization (Boosts)",
+   "category": "ui-and-accessibility",
+   "summary": "Change a site's look with custom CSS or JavaScript.",
+   "members": [
+    {
+     "competitor": "arc",
+     "name": "Boosts"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Site Lenses are read-only, source-anchored adapters (ADR-0016), not user CSS or JS."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "auto-hide-ui",
+   "name": "Auto-hide sidebar and toolbars",
+   "category": "ui-and-accessibility",
+   "summary": "Hide the sidebar and bars until the pointer reaches the edge.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Auto-hide sidebar / Focus Mode"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "UI auto-hide"
+    },
+    {
+     "competitor": "zen",
+     "name": "Compact Mode"
+    },
+    {
+     "competitor": "zen",
+     "name": "Compact mode toolbar toggle"
+    },
+    {
+     "competitor": "zen",
+     "name": "Compact sidebar stays open near edge"
+    },
+    {
+     "competitor": "zen",
+     "name": "Sidebar resizable while hidden"
+    },
+    {
+     "competitor": "helium",
+     "name": "Sidebar/vertical tab polish"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "compact-ui-density",
+   "name": "Compact UI density",
+   "category": "ui-and-accessibility",
+   "summary": "Make the browser interface denser.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Compact mode and ultra dark theme"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Compact mode and themes"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "frameless-mode",
+   "name": "Frameless mode",
+   "category": "ui-and-accessibility",
+   "summary": "Hide window frame and native window buttons for focused browsing.",
+   "members": [
+    {
+     "competitor": "helium",
+     "name": "Frameless (zen) mode"
+    },
+    {
+     "competitor": "helium",
+     "name": "Option to hide window buttons"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "fullscreen-modes",
+   "name": "Immersive fullscreen",
+   "category": "ui-and-accessibility",
+   "summary": "macOS immersive full screen and Globe-F shortcut.",
+   "members": [
+    {
+     "competitor": "helium",
+     "name": "Immersive fullscreen on macOS"
+    },
+    {
+     "competitor": "zen",
+     "name": "Fullscreen globe-F on macOS"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": "enter full screen|exit full screen"
+  },
+  {
+   "id": "page-zoom",
+   "name": "Page zoom",
+   "category": "ui-and-accessibility",
+   "summary": "Zoom pages in and out with presets and an indicator.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Page zoom"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Zoom levels"
+    },
+    {
+     "competitor": "helium",
+     "name": "Real zoom indicator and presets"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Page Zoom slider"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton Browser inherits this ordinary browser behavior from Chromium/Helium and the charter lists it in the baseline suite; the Chrome extension relies on Chrome."
+   },
+   "menuPattern": "zoom (in|out)|actual size"
+  },
+  {
+   "id": "themes",
+   "name": "Themes and wallpapers",
+   "category": "ui-and-accessibility",
+   "summary": "Change browser colours, gradients, wallpapers and sounds.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Gradient profile themes"
+    },
+    {
+     "competitor": "helium",
+     "name": "Chrome/system themes with Helium colours"
+    },
+    {
+     "competitor": "opera",
+     "name": "Dynamic themes (Radiance, Orbit, Sonic) and sound"
+    },
+    {
+     "competitor": "opera",
+     "name": "Opera Themes"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Themes and shareable themes"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Unified design and full-window theme flow"
+    },
+    {
+     "competitor": "zen",
+     "name": "Theme picker with monochrome/algorithms"
+    },
+    {
+     "competitor": "zen",
+     "name": "Custom wallpapers/themes gradients"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-theme-generator",
+   "name": "AI theme generator",
+   "category": "ui-and-accessibility",
+   "summary": "Describe a theme and a model builds it.",
+   "members": [
+    {
+     "competitor": "edge",
+     "name": "AI Theme Generator"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "light-dark-appearance",
+   "name": "Light and dark appearance",
+   "category": "ui-and-accessibility",
+   "summary": "Follow the system light/dark setting or choose manually.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Light/Dark/Auto appearance"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Follow Theme (auto light/dark)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "native-macos-look",
+   "name": "Native macOS look (Liquid Glass)",
+   "category": "ui-and-accessibility",
+   "summary": "Use native macOS materials and design language.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Liquid Glass pinned tiles"
+    },
+    {
+     "competitor": "helium",
+     "name": "Native frame materials (experimental)"
+    },
+    {
+     "competitor": "safari",
+     "name": "Liquid Glass design and compact tab bar"
+    },
+    {
+     "competitor": "zen",
+     "name": "macOS native look (Tahoe)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "squircle-ui",
+   "name": "Squircle UI refresh",
+   "category": "ui-and-accessibility",
+   "summary": "Rounded squircle interface styling.",
+   "members": [
+    {
+     "competitor": "zen",
+     "name": "Squircle UI refresh"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "settings-page",
+   "name": "Redesigned settings",
+   "category": "ui-and-accessibility",
+   "summary": "Everyday settings up front, advanced behind.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Settings window"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Redesigned Settings"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "toolbar-customization",
+   "name": "Toolbar customization",
+   "category": "ui-and-accessibility",
+   "summary": "Add, remove or hide toolbar items and page actions.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Toolbar and theme side panels, rounded corners"
+    },
+    {
+     "competitor": "browseros",
+     "name": "Toolbar customization"
+    },
+    {
+     "competitor": "safari",
+     "name": "Customise the Safari window"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Customizable UI and editable toolbars"
+    },
+    {
+     "competitor": "helium",
+     "name": "Hide page actions flag"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "layout-presets",
+   "name": "Layout presets",
+   "category": "ui-and-accessibility",
+   "summary": "Choose a ready-made arrangement of tabs, sidebar and toolbar.",
+   "members": [
+    {
+     "competitor": "helium",
+     "name": "Four layout options"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Six preset layouts"
+    },
+    {
+     "competitor": "crest",
+     "name": "Look and Feel / Appearance"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "accessibility-settings",
+   "name": "Accessibility settings",
+   "category": "ui-and-accessibility",
+   "summary": "A dedicated page for accessibility options.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Accessibility settings page"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton Browser inherits this ordinary browser behavior from Chromium/Helium and the charter lists it in the baseline suite; the Chrome extension relies on Chrome."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "onboarding",
+   "name": "Onboarding and setup flow",
+   "category": "ui-and-accessibility",
+   "summary": "A guided first-run or Getting Started experience.",
+   "members": [
+    {
+     "competitor": "browseros",
+     "name": "Conversational onboarding and first-run cockpit"
+    },
+    {
+     "competitor": "crest",
+     "name": "Getting Started tab"
+    },
+    {
+     "competitor": "crest",
+     "name": "Setup flow"
+    },
+    {
+     "competitor": "helium",
+     "name": "Setup experience"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc beyond installer pairing."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "assistant-quick-access",
+   "name": "Quick access to the assistant",
+   "category": "ai-chat",
+   "summary": "Open the AI assistant from the menu bar or a keyboard shortcut.",
+   "members": [
+    {
+     "competitor": "chrome",
+     "name": "Gemini icon in Mac menu bar"
+    },
+    {
+     "competitor": "chrome",
+     "name": "Keyboard shortcut to open Gemini"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/extension-hud/README.md",
+    "note": "The extension HUD is user-summoned and sits fourth in the delivery queue."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "chat-sounds",
+   "name": "Chat chimes",
+   "category": "ui-and-accessibility",
+   "summary": "Sound cues for chat and brief events.",
+   "members": [
+    {
+     "competitor": "dia",
+     "name": "Chat chimes (no headphone takeover)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "transition-polish",
+   "name": "Smoother sidebar and split transitions",
+   "category": "ui-and-accessibility",
+   "summary": "Less layout jump when the sidebar or split view changes.",
+   "members": [
+    {
+     "competitor": "dia",
+     "name": "Smoother sidebar/splitview transitions"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "external-dialog-shortcuts",
+   "name": "Shortcuts in external app dialogs",
+   "category": "ui-and-accessibility",
+   "summary": "Keyboard shortcuts keep working in dialogs from other apps.",
+   "members": [
+    {
+     "competitor": "dia",
+     "name": "Keyboard shortcuts in external app dialogs"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "assistant-mode-merged",
+   "name": "Assistant mode folded into the browser",
+   "category": "ai-chat",
+   "summary": "The AI mode is part of the browser instead of a separate mode.",
+   "members": [
+    {
+     "competitor": "edge",
+     "name": "Copilot Mode retired, folded into Edge"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0034-browser-shape.md",
+    "note": "Browser Shape (proposed) sets an Interface level plus per-feature AI switches."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "read-aloud",
+   "name": "Read aloud",
+   "category": "ui-and-accessibility",
+   "summary": "Listen to web pages, PDFs and documents.",
+   "members": [
+    {
+     "competitor": "edge",
+     "name": "Read aloud"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "site-permissions-panel",
+   "name": "Site permissions panel",
+   "category": "privacy-and-blocking",
+   "summary": "One place to see and change a site's permissions and info.",
+   "members": [
+    {
+     "competitor": "edge",
+     "name": "Improved site permission UI"
+    },
+    {
+     "competitor": "zen",
+     "name": "Unified site panel"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Dunton's consent model covers Runs, not a per-site info panel."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "sidebar-web-panels",
+   "name": "Sidebar apps and web panels",
+   "category": "ui-and-accessibility",
+   "summary": "Pin any site or tool in a sidebar next to the page.",
+   "members": [
+    {
+     "competitor": "vivaldi",
+     "name": "Web Panels"
+    },
+    {
+     "competitor": "edge",
+     "name": "Sidebar apps"
+    },
+    {
+     "competitor": "firefox",
+     "name": "New sidebar for everyone"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Dunton's own side panel exists, but user-added web panels are not planned."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "spatial-interface",
+   "name": "Spatial (Z-axis) interface",
+   "category": "ui-and-accessibility",
+   "summary": "A concept interface that arranges work along a depth axis.",
+   "members": [
+    {
+     "competitor": "fellou",
+     "name": "Fellou CE spatial interface (Z-axis, Fellou Home)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "promo-nags-suppressed",
+   "name": "Promotional nags suppressed",
+   "category": "ui-and-accessibility",
+   "summary": "Remove vendor promotions and nags from the browser.",
+   "members": [
+    {
+     "competitor": "helium",
+     "name": "Chrome nags suppressed"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "Endpoint cleanup and rebrand are part of the Helium fork plan (ADR-0027)."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "force-paste",
+   "name": "Force paste",
+   "category": "ui-and-accessibility",
+   "summary": "Paste into fields that block pasting.",
+   "members": [
+    {
+     "competitor": "helium",
+     "name": "Force Paste"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "context-menu-declutter",
+   "name": "Simplified context menu",
+   "category": "ui-and-accessibility",
+   "summary": "Remove clutter and vendor items from the context menu.",
+   "members": [
+    {
+     "competitor": "helium",
+     "name": "Simplified context menu"
+    },
+    {
+     "competitor": "zen",
+     "name": "Context menu declutter"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "computer-view-popout",
+   "name": "Pop-out computer view and floating browser",
+   "category": "ai-agent",
+   "summary": "Move the agent's computer view and browser into floating windows.",
+   "members": [
+    {
+     "competitor": "openwork",
+     "name": "Pop-out computer view and floating browser"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "window-restore",
+   "name": "Window size and position restore",
+   "category": "ui-and-accessibility",
+   "summary": "Reopen the window where and how large it was.",
+   "members": [
+    {
+     "competitor": "openwork",
+     "name": "Window size and position restore"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ui-localization",
+   "name": "Translated interface",
+   "category": "ui-and-accessibility",
+   "summary": "The app interface is available in several languages.",
+   "members": [
+    {
+     "competitor": "openwork",
+     "name": "Translated UI and READMEs"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "chinese-text-conversion",
+   "name": "Simplified/Traditional Chinese conversion",
+   "category": "ui-and-accessibility",
+   "summary": "Convert selected Chinese text between scripts.",
+   "members": [
+    {
+     "competitor": "safari",
+     "name": "Simplified/Traditional Chinese text conversion"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "narrow-window-adaptation",
+   "name": "Narrow-window UI adaptation",
+   "category": "ui-and-accessibility",
+   "summary": "The interface adapts to narrow window widths.",
+   "members": [
+    {
+     "competitor": "vivaldi",
+     "name": "Narrow-window UI adaptation"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "tab-close-button-hover",
+   "name": "Close buttons on hover",
+   "category": "ui-and-accessibility",
+   "summary": "Tab close buttons appear on hover with separators.",
+   "members": [
+    {
+     "competitor": "zen",
+     "name": "Close-buttons on hover and tab separator"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "window-drag-from-page",
+   "name": "Drag window from page top",
+   "category": "ui-and-accessibility",
+   "summary": "Move the window by dragging empty space at the top of the page.",
+   "members": [
+    {
+     "competitor": "zen",
+     "name": "Drag window from page top"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "swipe-navigation",
+   "name": "Swipe navigation",
+   "category": "ui-and-accessibility",
+   "summary": "Two-finger swipe goes back and forward.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Swipe navigation"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "math-rendering-chat",
+   "name": "Math rendering in chat",
+   "category": "ai-chat",
+   "summary": "Chat answers render TeX math.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Math (TeX) rendering in chat"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Parity map row 29: rendering scope is unspecified."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "diagram-zoom",
+   "name": "Diagram zoom and pan in chat",
+   "category": "ai-chat",
+   "summary": "Zoom, pan and full-screen Mermaid diagrams in chat.",
+   "members": [
+    {
+     "competitor": "openwork",
+     "name": "Mermaid diagram zoom/pan/fullscreen"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "stuck-task-troubleshooting",
+   "name": "Stuck-task troubleshooting",
+   "category": "ai-agent",
+   "summary": "Help for tasks that are waiting or stuck.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Troubleshooting for stuck tasks"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "video-translation",
+   "name": "Real-time video translation",
+   "category": "reading-and-capture",
+   "summary": "Translate video audio live (retired by its maker).",
+   "members": [
+    {
+     "competitor": "edge",
+     "name": "Real-time video translation (retired)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "notes-pad",
+   "name": "Notes",
+   "category": "notes-and-library",
+   "summary": "Jot notes from the browser sidebar or search bar.",
+   "members": [
+    {
+     "competitor": "arc",
+     "name": "Notes / Notebook"
+    },
+    {
+     "competitor": "safari",
+     "name": "Quick Note"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Notes"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0018-project-knowledge-and-reviewable-automation.md",
+    "note": "Project Knowledge includes direct capture and note intake (ADR-0018), later stage."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "web-collections",
+   "name": "Collections and boards",
+   "category": "notes-and-library",
+   "summary": "Collect pages, screenshots and links into a board.",
+   "members": [
+    {
+     "competitor": "arc",
+     "name": "Easels"
+    },
+    {
+     "competitor": "edge",
+     "name": "Collections"
+    },
+    {
+     "competitor": "opera",
+     "name": "Pinboards"
+    }
+   ],
+   "dunton": {
+    "status": "has",
+    "ref": "docs/STATUS.md",
+    "note": "Explicit web-resource capture into a Project is part of the shipped Chrome MVP; drawing boards are not."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "project-workspaces",
+   "name": "Projects / task workspaces",
+   "category": "notes-and-library",
+   "summary": "Group sites, files, chats and instructions into one working unit.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Projects"
+    },
+    {
+     "competitor": "opera-neon",
+     "name": "Neon: Tasks"
+    }
+   ],
+   "dunton": {
+    "status": "has",
+    "ref": "docs/STATUS.md",
+    "note": "The portable Project store and Project Home are implemented and tested."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "local-files-agent",
+   "name": "Agent access to local files",
+   "category": "notes-and-library",
+   "summary": "The agent can work with files on your computer.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Files on your computer"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0022-open-project-vaults-and-external-edit-reconciliation.md",
+    "note": "Native Project-file inspection and the Open Project Vault are accepted later-stage (ADR-0022)."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "file-upload-panel",
+   "name": "Quick file upload panel",
+   "category": "notes-and-library",
+   "summary": "Pick files to upload from a side panel.",
+   "members": [
+    {
+     "competitor": "opera",
+     "name": "Easy Files"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "history-page",
+   "name": "History page",
+   "category": "notes-and-library",
+   "summary": "Browse and clear browsing history.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "History page and menu"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Dunton Browser will inherit Chromium history, but no doc says so."
+   },
+   "menuPattern": "^history$|show (all )?history"
+  },
+  {
+   "id": "history-statistics",
+   "name": "History with visual statistics",
+   "category": "notes-and-library",
+   "summary": "History view with charts.",
+   "members": [
+    {
+     "competitor": "vivaldi",
+     "name": "History with visual statistics"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "downloads",
+   "name": "Downloads manager",
+   "category": "notes-and-library",
+   "summary": "Download panel with progress, pause and resume.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Downloads panel"
+    },
+    {
+     "competitor": "crest",
+     "name": "Downloads with pause/resume"
+    },
+    {
+     "competitor": "safari",
+     "name": "Downloads"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton Browser inherits this ordinary browser behavior from Chromium/Helium and the charter lists it in the baseline suite; the Chrome extension relies on Chrome."
+   },
+   "menuPattern": "^downloads?$|show downloads"
+  },
+  {
+   "id": "library",
+   "name": "Library",
+   "category": "notes-and-library",
+   "summary": "One place for downloads, media, files and chats.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Library"
+    },
+    {
+     "competitor": "zen",
+     "name": "Library"
+    },
+    {
+     "competitor": "zen",
+     "name": "Open library command"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0025-profile-bookmarks-and-library.md",
+    "note": "The Profile Library sidecar is accepted in ADR-0025, later stage."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "reading-list",
+   "name": "Reading list",
+   "category": "notes-and-library",
+   "summary": "Save pages to read later.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Reading list and bookmarks in sidebar"
+    },
+    {
+     "competitor": "safari",
+     "name": "Reading List"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": "reading list"
+  },
+  {
+   "id": "attach-bookmarks-to-chat",
+   "name": "Attach bookmarks to chat",
+   "category": "ai-chat",
+   "summary": "Attach bookmarks to an AI conversation as context.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Bookmark attachments to Leo"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/project-threads/README.md",
+    "note": "Project Threads converse over explicitly selected context."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "dashboard",
+   "name": "Dashboard",
+   "category": "notes-and-library",
+   "summary": "A control centre with mail, calendar and notes.",
+   "members": [
+    {
+     "competitor": "vivaldi",
+     "name": "Dashboard"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "calendar",
+   "name": "Built-in calendar",
+   "category": "integrations",
+   "summary": "A private calendar inside the browser.",
+   "members": [
+    {
+     "competitor": "vivaldi",
+     "name": "Calendar"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "clean-link-copy",
+   "name": "Clean link copy",
+   "category": "sharing-and-collaboration",
+   "summary": "Copy a link with tracking parameters removed.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Clean link copy"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "native-share-sheet",
+   "name": "Native share sheet",
+   "category": "sharing-and-collaboration",
+   "summary": "Share pages or tabs through the macOS share picker.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Share sheet and Handoff"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Native macOS share picker"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": "^share$"
+  },
+  {
+   "id": "enterprise-seats-sso",
+   "name": "Teams, seats, SSO and roles",
+   "category": "sharing-and-collaboration",
+   "summary": "Invite teammates, set roles and sign in with SSO.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Enterprise controls"
+    },
+    {
+     "competitor": "dia",
+     "name": "Dia for Work (SSO and admin)"
+    },
+    {
+     "competitor": "openwork",
+     "name": "Members, RBAC, SSO and SCIM"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/knowledge-domains/README.md",
+    "note": "Organization and Team Knowledge Domains are accepted later-stage (ADR-0019); parity row 31 is partial."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "video-calls",
+   "name": "Built-in video calls",
+   "category": "sharing-and-collaboration",
+   "summary": "Private video calls inside the browser.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Brave Talk"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "paid-publisher-access",
+   "name": "Paid publisher content access",
+   "category": "sharing-and-collaboration",
+   "summary": "A subscription that unlocks publisher content.",
+   "members": [
+    {
+     "competitor": "comet",
+     "name": "Comet Plus"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "send-to-device",
+   "name": "Send tab or file to another device",
+   "category": "sharing-and-collaboration",
+   "summary": "Send links, files and notes between your devices.",
+   "members": [
+    {
+     "competitor": "firefox",
+     "name": "Send tab button"
+    },
+    {
+     "competitor": "edge",
+     "name": "Drop"
+    },
+    {
+     "competitor": "opera",
+     "name": "Flow"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "qr-code-share",
+   "name": "QR code sharing",
+   "category": "sharing-and-collaboration",
+   "summary": "Generate a QR code for a tab.",
+   "members": [
+    {
+     "competitor": "firefox",
+     "name": "QR code sharing"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "skills-marketplace-sharing",
+   "name": "Share skills and connectors with a team",
+   "category": "ai-agent",
+   "summary": "Publish skills and plugins to a team marketplace.",
+   "members": [
+    {
+     "competitor": "openwork",
+     "name": "Share skills and connectors with team (marketplaces)"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0014-forgehouse-crafts-and-profile-installs.md",
+    "note": "Forgehouse Crafts are reusable and installable (ADR-0014), very late."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ios-share-extension",
+   "name": "iOS share extension",
+   "category": "sharing-and-collaboration",
+   "summary": "Open links in the browser from the iOS share sheet.",
+   "members": [
+    {
+     "competitor": "crest",
+     "name": "Share extension"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "report-site-issue",
+   "name": "Report a website issue",
+   "category": "sharing-and-collaboration",
+   "summary": "Report a broken site from the page menu.",
+   "members": [
+    {
+     "competitor": "safari",
+     "name": "Report a Website Issue"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "shareable-space-links",
+   "name": "Shareable links for Spaces",
+   "category": "sharing-and-collaboration",
+   "summary": "Share a Space, folder or split view with a link.",
+   "members": [
+    {
+     "competitor": "zen",
+     "name": "Shareable links for Spaces, folders and splits"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/project-composition/README.md",
+    "note": "Project Shares are accepted later-stage (ADR-0015)."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "translate-page",
+   "name": "Page translation",
+   "category": "reading-and-capture",
+   "summary": "Translate a whole web page, often on-device.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Built-in translate"
+    },
+    {
+     "competitor": "comet",
+     "name": "Page translation and bookmarks"
+    },
+    {
+     "competitor": "opera",
+     "name": "Translate in Opera"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Translate"
+    },
+    {
+     "competitor": "ardia",
+     "name": "Translate (on-device)"
+    },
+    {
+     "competitor": "crest",
+     "name": "On-device translation (WebKit)"
+    },
+    {
+     "competitor": "crest",
+     "name": "On-device translation (Chromium)"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Full-page Translations"
+    },
+    {
+     "competitor": "helium",
+     "name": "Native translation option"
+    },
+    {
+     "competitor": "safari",
+     "name": "Translate webpage"
+    },
+    {
+     "competitor": "zen",
+     "name": "Translations"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": "^translate( to .*| this page)?$"
+  },
+  {
+   "id": "selected-text-popover",
+   "name": "Selected-text popover",
+   "category": "reading-and-capture",
+   "summary": "Search popover for selected text.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Selected-text popover"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "region-select-for-ai",
+   "name": "Lasso region select",
+   "category": "reading-and-capture",
+   "summary": "Select a page region to send to the agent.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Lasso region select"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Parity map row 21: partial, not specified."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "reader-mode",
+   "name": "Reader mode",
+   "category": "reading-and-capture",
+   "summary": "A distraction-free view of an article.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Speedreader"
+    },
+    {
+     "competitor": "crest",
+     "name": "Reader and page tools"
+    },
+    {
+     "competitor": "edge",
+     "name": "Reading mode / Immersive Reader"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Reader View"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Only site-specific Lenses (Wikipedia, Hacker News) are planned, not a generic reader."
+   },
+   "menuPattern": "reader (mode|view)|show reader|speedreader|immersive reader"
+  },
+  {
+   "id": "declutter-pages",
+   "name": "Declutter pages",
+   "category": "reading-and-capture",
+   "summary": "Remove clutter and noise from web pages.",
+   "members": [
+    {
+     "competitor": "helium",
+     "name": "Declutter pages"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "wayback-integration",
+   "name": "Wayback Machine integration",
+   "category": "reading-and-capture",
+   "summary": "Offer an archived copy on 404 pages.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Wayback Machine integration"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "image-transform-ai",
+   "name": "AI image editing on the page",
+   "category": "ai-chat",
+   "summary": "Edit page images by prompt.",
+   "members": [
+    {
+     "competitor": "chrome",
+     "name": "Image transformation (Nano Banana)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "page-summarization",
+   "name": "Summarize page or video",
+   "category": "ai-chat",
+   "summary": "Condense a page or video into a summary.",
+   "members": [
+    {
+     "competitor": "comet",
+     "name": "Summarize button"
+    },
+    {
+     "competitor": "genspark",
+     "name": "Video analysis and summaries"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/project-threads/README.md",
+    "note": "A Project Thread over selected context, and the Sweep research Run, cover summaries."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "save-page-archive",
+   "name": "Save page as archive",
+   "category": "reading-and-capture",
+   "summary": "Save a full page as MHTML or web archive.",
+   "members": [
+    {
+     "competitor": "crest",
+     "name": "MHTML and web archive saving"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Capture stores a resource, but no full-page archive format is specified."
+   },
+   "menuPattern": "save as|save page"
+  },
+  {
+   "id": "slide-decks",
+   "name": "Decks from context",
+   "category": "ai-chat",
+   "summary": "Turn context into slide decks.",
+   "members": [
+    {
+     "competitor": "dia",
+     "name": "Decks"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "multimodal-output",
+   "name": "Reports with charts, slides and files",
+   "category": "ai-chat",
+   "summary": "The agent produces reports, charts, slides, spreadsheets or code.",
+   "members": [
+    {
+     "competitor": "fellou",
+     "name": "Multimodal output (reports, charts, PPT, Excel, code)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "structured-extraction",
+   "name": "Structured data extraction",
+   "category": "ai-agent",
+   "summary": "Extract structured data from pages and dropped files.",
+   "members": [
+    {
+     "competitor": "fellou",
+     "name": "@Web structured extraction and file drag-drop analysis"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "ai-link-preview",
+   "name": "AI link preview",
+   "category": "reading-and-capture",
+   "summary": "Preview a link with an on-device AI summary.",
+   "members": [
+    {
+     "competitor": "firefox",
+     "name": "Link Previews"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified; Glance previews without AI summary."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "pdf-viewer-editor",
+   "name": "PDF viewer and editor",
+   "category": "reading-and-capture",
+   "summary": "Read, annotate, sign, merge and summarize PDFs.",
+   "members": [
+    {
+     "competitor": "edge",
+     "name": "PDF Reader (Adobe-powered)"
+    },
+    {
+     "competitor": "firefox",
+     "name": "PDF editor"
+    },
+    {
+     "competitor": "zen",
+     "name": "Zen PDF viewer with merge"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Chromium PDF viewing is not documented as inherited, and editing is not planned."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "screenshot-capture",
+   "name": "Screenshot and page capture",
+   "category": "reading-and-capture",
+   "summary": "Capture a full page or area as an image.",
+   "members": [
+    {
+     "competitor": "helium",
+     "name": "Screenshot feature"
+    },
+    {
+     "competitor": "opera",
+     "name": "Snapshot"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Capture"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Explicit capture exists for resources, but screenshots are not specified."
+   },
+   "menuPattern": "screenshot|capture"
+  },
+  {
+   "id": "rss-feed-reader",
+   "name": "RSS feed reader",
+   "category": "reading-and-capture",
+   "summary": "Read RSS feeds inside the browser.",
+   "members": [
+    {
+     "competitor": "vivaldi",
+     "name": "Feed Reader"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "live-text",
+   "name": "Live Text and Visual Look Up",
+   "category": "reading-and-capture",
+   "summary": "Copy or translate text in images and look up objects.",
+   "members": [
+    {
+     "competitor": "safari",
+     "name": "Live Text and Visual Look Up"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "picture-in-picture",
+   "name": "Picture-in-Picture / video pop-out",
+   "category": "media-and-drm",
+   "summary": "Watch a video in a floating window above other windows.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Picture-in-Picture"
+    },
+    {
+     "competitor": "crest",
+     "name": "Picture in Picture and media controls"
+    },
+    {
+     "competitor": "opera",
+     "name": "Video Popout"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Pop-out Video"
+    },
+    {
+     "competitor": "zen",
+     "name": "Picture-in-Picture"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton Browser inherits this ordinary browser behavior from Chromium/Helium and the charter lists it in the baseline suite; the Chrome extension relies on Chrome."
+   },
+   "menuPattern": "picture.in.picture|pop.?out video|video popout"
+  },
+  {
+   "id": "media-controls",
+   "name": "Media controls and mini player",
+   "category": "media-and-drm",
+   "summary": "Control playing media from the sidebar or a mini player.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Mini player for media tabs"
+    },
+    {
+     "competitor": "zen",
+     "name": "Multiple sidebar media controls"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton Browser inherits this ordinary browser behavior from Chromium/Helium and the charter lists it in the baseline suite; the Chrome extension relies on Chrome."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "cast",
+   "name": "Cast",
+   "category": "media-and-drm",
+   "summary": "Cast a tab or video to another screen.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Cast"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": "cast"
+  },
+  {
+   "id": "proprietary-codecs",
+   "name": "H.264 and AAC codecs",
+   "category": "media-and-drm",
+   "summary": "Play proprietary video and audio formats.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "H.264 and AAC codecs"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton Browser inherits this ordinary browser behavior from Chromium/Helium and the charter lists it in the baseline suite; the Chrome extension relies on Chrome."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "drm-playback",
+   "name": "DRM playback",
+   "category": "media-and-drm",
+   "summary": "Play protected streaming video such as Netflix.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "DRM via WebKit fallback"
+    },
+    {
+     "competitor": "aside",
+     "name": "Widevine DRM"
+    },
+    {
+     "competitor": "crest",
+     "name": "FairPlay protected video via WebKit"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/rfcs/RFC-0017-consent-gated-widevine-drm.md",
+    "note": "RFC-0017 (proposed) sets a consent-gated Widevine posture."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "playlist",
+   "name": "Playlist",
+   "category": "media-and-drm",
+   "summary": "Save video and audio from pages into a playlist.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Playlist"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "jpeg-xl",
+   "name": "JPEG XL images",
+   "category": "media-and-drm",
+   "summary": "Support the JPEG XL image format.",
+   "members": [
+    {
+     "competitor": "firefox",
+     "name": "JPEG XL images"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "hardware-av1",
+   "name": "Hardware AV1 decoding",
+   "category": "media-and-drm",
+   "summary": "Use hardware to decode AV1 video and calls.",
+   "members": [
+    {
+     "competitor": "firefox",
+     "name": "Hardware AV1 and HDR"
+    },
+    {
+     "competitor": "zen",
+     "name": "Hardware AV1 for WebRTC"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton Browser inherits this ordinary browser behavior from Chromium/Helium and the charter lists it in the baseline suite; the Chrome extension relies on Chrome."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "lucid-mode",
+   "name": "Lucid Mode",
+   "category": "media-and-drm",
+   "summary": "One-click video and image enhancement.",
+   "members": [
+    {
+     "competitor": "opera",
+     "name": "Lucid Mode"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "volume-booster",
+   "name": "Volume booster",
+   "category": "media-and-drm",
+   "summary": "Raise tab volume up to five times.",
+   "members": [
+    {
+     "competitor": "opera",
+     "name": "Volume Booster"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "sidebar-music-player",
+   "name": "Music player in sidebar",
+   "category": "media-and-drm",
+   "summary": "Play Spotify, Deezer and podcasts from the sidebar.",
+   "members": [
+    {
+     "competitor": "opera",
+     "name": "Music Player (Spotify, Deezer, more)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "multi-display-genlock",
+   "name": "Multi-display video sync",
+   "category": "media-and-drm",
+   "summary": "Keep video in sync across several displays.",
+   "members": [
+    {
+     "competitor": "safari",
+     "name": "Multi-display video genlock"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "hdr-video",
+   "name": "HDR video",
+   "category": "media-and-drm",
+   "summary": "Play 4K and HDR video.",
+   "members": [
+    {
+     "competitor": "safari",
+     "name": "4K HDR video"
+    },
+    {
+     "competitor": "zen",
+     "name": "HDR video on Windows"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton Browser inherits this ordinary browser behavior from Chromium/Helium and the charter lists it in the baseline suite; the Chrome extension relies on Chrome."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "browser-data-sync",
+   "name": "Sync across devices",
+   "category": "sync-and-portability",
+   "summary": "Sync tabs, bookmarks, settings and more between your devices.",
+   "members": [
+    {
+     "competitor": "browseros",
+     "name": "Sync to cloud (settings, agent history, scheduled tasks)"
+    },
+    {
+     "competitor": "crest",
+     "name": "iCloud sync"
+    },
+    {
+     "competitor": "dia",
+     "name": "Sync across devices"
+    },
+    {
+     "competitor": "edge",
+     "name": "Sync across devices"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Firefox Sync"
+    },
+    {
+     "competitor": "opera",
+     "name": "Opera Sync"
+    },
+    {
+     "competitor": "zen",
+     "name": "Sync via Mozilla account"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/architecture/06-events-sync-and-branching.md",
+    "note": "Events, sync and branching is a spec; optional encrypted sync is listed in the Helium charter."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "e2e-encrypted-sync",
+   "name": "End-to-end encrypted sync",
+   "category": "sync-and-portability",
+   "summary": "Sync that only you can decrypt.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "E2E encrypted sync via iCloud Drive"
+    },
+    {
+     "competitor": "brave",
+     "name": "Brave Sync"
+    },
+    {
+     "competitor": "helium",
+     "name": "Private sync vault (groundwork)"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Sync"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/architecture/06-events-sync-and-branching.md",
+    "note": "Sync architecture is specified, not built; encryption design is open."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "tabs-from-other-devices",
+   "name": "Tabs from other devices",
+   "category": "sync-and-portability",
+   "summary": "See and open tabs from your other devices, with Handoff.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Synced devices' tabs"
+    },
+    {
+     "competitor": "safari",
+     "name": "iCloud Tabs / Handoff"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "tab-sync-scope",
+   "name": "Choose what tab data syncs",
+   "category": "sync-and-portability",
+   "summary": "Sync only pinned tabs, or also normal tabs.",
+   "members": [
+    {
+     "competitor": "zen",
+     "name": "Sync normal tabs"
+    },
+    {
+     "competitor": "zen",
+     "name": "Sync only pinned tabs in workspaces"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "import-browser-data",
+   "name": "Import from other browsers",
+   "category": "sync-and-portability",
+   "summary": "Bring bookmarks, history, passwords and Spaces from another browser.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Import from other browsers"
+    },
+    {
+     "competitor": "aside",
+     "name": "Import browser data"
+    },
+    {
+     "competitor": "browseros",
+     "name": "Import logins and browser data"
+    },
+    {
+     "competitor": "comet",
+     "name": "Import browser data"
+    },
+    {
+     "competitor": "crest",
+     "name": "Import from many browsers"
+    },
+    {
+     "competitor": "dia",
+     "name": "Import from Arc"
+    },
+    {
+     "competitor": "helium",
+     "name": "Import from other browsers"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/research/2026-09-11-aside-analysis-and-dunton-implications.md",
+    "note": "Parity map row 24 expects the Helium/Chromium importer; to be verified on macOS."
+   },
+   "menuPattern": "^import( and export)?\\b|^import$"
+  },
+  {
+   "id": "password-manager",
+   "name": "Password manager",
+   "category": "sync-and-portability",
+   "summary": "Store and fill logins and show saved credentials.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Password manager, autofill, import"
+    },
+    {
+     "competitor": "edge",
+     "name": "Password generator and health"
+    },
+    {
+     "competitor": "edge",
+     "name": "Key icon credential panel with notes"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Password Manager"
+    }
+   ],
+   "dunton": {
+    "status": "wont",
+    "ref": "AGENTS.md",
+    "note": "Dunton never reads passwords or credentials; secrets stay behind the credential.use verb."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "passkeys",
+   "name": "Passkeys",
+   "category": "sync-and-portability",
+   "summary": "Passwordless sign-in.",
+   "members": [
+    {
+     "competitor": "edge",
+     "name": "Passkeys"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "autofill",
+   "name": "Autofill of documents and addresses",
+   "category": "sync-and-portability",
+   "summary": "Autofill extra data types such as passports and licenses.",
+   "members": [
+    {
+     "competitor": "edge",
+     "name": "Enhanced Autofill (passports, licenses)"
+    }
+   ],
+   "dunton": {
+    "status": "wont",
+    "ref": "AGENTS.md",
+    "note": "Dunton adds no form-value access to the extension; the browser autofill stays the host's."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "profile-backups",
+   "name": "Local profile backups",
+   "category": "sync-and-portability",
+   "summary": "Back up a profile locally and restore it.",
+   "members": [
+    {
+     "competitor": "firefox",
+     "name": "Local profile backups"
+    },
+    {
+     "competitor": "zen",
+     "name": "Local profile backups"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Data durability and backup tests are part of the Helium charter exit gates."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "import-ai-chats",
+   "name": "Import AI chats and sessions",
+   "category": "sync-and-portability",
+   "summary": "Import Claude conversations and Claude Code sessions.",
+   "members": [
+    {
+     "competitor": "openwork",
+     "name": "Session history and import of Claude chats / Claude Code sessions"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Provider conversations are bound as Resources, but chat import is not planned."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "migrate-from-cowork",
+   "name": "Migrate from another agent app",
+   "category": "sync-and-portability",
+   "summary": "Bring skills and settings from another agent app.",
+   "members": [
+    {
+     "competitor": "openwork",
+     "name": "Migrate from Claude Cowork"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "remote-cloud-sessions",
+   "name": "Remote and cloud sessions",
+   "category": "sync-and-portability",
+   "summary": "Run agent sessions in cloud sandboxes or on a remote host.",
+   "members": [
+    {
+     "competitor": "openwork",
+     "name": "Remote sessions and Cloud workspaces / OpenWork Web"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Parity map row 15: cloud handoff is in tension with local-first."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "arc-novelty",
+   "name": "Call Arc",
+   "category": "platform-and-distribution",
+   "summary": "A novelty feature for fun.",
+   "members": [
+    {
+     "competitor": "arc",
+     "name": "Call Arc"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "chromium-security-updates",
+   "name": "Chromium security updates",
+   "category": "platform-and-distribution",
+   "summary": "Track Chromium and ship security fixes quickly.",
+   "members": [
+    {
+     "competitor": "arc",
+     "name": "Chromium security updates"
+    },
+    {
+     "competitor": "dia",
+     "name": "Chromium engine updates"
+    },
+    {
+     "competitor": "helium",
+     "name": "Chromium base updates"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "A security-rebase pipeline with a 24-hour emergency target is in the Helium charter."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "product-lifecycle",
+   "name": "Product maintenance and discontinuation",
+   "category": "platform-and-distribution",
+   "summary": "Public status of a product in maintenance or being retired.",
+   "members": [
+    {
+     "competitor": "arc",
+     "name": "Maintenance mode"
+    },
+    {
+     "competitor": "arc",
+     "name": "Discontinuation"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "desktop-os-support",
+   "name": "Windows and Linux builds",
+   "category": "platform-and-distribution",
+   "summary": "Run on Windows and Linux as well as macOS.",
+   "members": [
+    {
+     "competitor": "arc",
+     "name": "Windows version"
+    },
+    {
+     "competitor": "dia",
+     "name": "Windows version"
+    },
+    {
+     "competitor": "genspark",
+     "name": "macOS and Windows availability"
+    },
+    {
+     "competitor": "helium",
+     "name": "Platforms"
+    },
+    {
+     "competitor": "openwork",
+     "name": "Desktop agent app (macOS, Windows, Linux)"
+    },
+    {
+     "competitor": "opera-neon",
+     "name": "Neon price and platforms"
+    },
+    {
+     "competitor": "zen",
+     "name": "Desktop platforms"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "The Helium charter adds Linux and Windows only after macOS is stable."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "macos-native-app",
+   "name": "macOS native app",
+   "category": "platform-and-distribution",
+   "summary": "A Mac app for Apple Silicon and older macOS versions.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "macOS app with auto-update"
+    },
+    {
+     "competitor": "dia",
+     "name": "macOS Apple Silicon app"
+    },
+    {
+     "competitor": "safari",
+     "name": "Safari for older macOS"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "The first Dunton Browser target is a pinned macOS Apple Silicon derivative."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "mobile-apps",
+   "name": "Mobile and tablet apps",
+   "category": "platform-and-distribution",
+   "summary": "Apps for iPhone, iPad, Android or Chromebook.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Platforms: macOS, Windows, Linux, Android, iOS"
+    },
+    {
+     "competitor": "chrome",
+     "name": "Gemini in Chrome on Android"
+    },
+    {
+     "competitor": "chrome",
+     "name": "Chromebook Plus support"
+    },
+    {
+     "competitor": "comet",
+     "name": "Platforms Mac Windows iOS Android"
+    },
+    {
+     "competitor": "crest",
+     "name": "Crest on iPhone and iPad"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "web-notifications",
+   "name": "Web notifications",
+   "category": "platform-and-distribution",
+   "summary": "Sites can show notifications.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Notifications"
+    },
+    {
+     "competitor": "crest",
+     "name": "Local service-worker notifications"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "default-browser",
+   "name": "Default browser",
+   "category": "platform-and-distribution",
+   "summary": "Set the app as the default browser.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Default browser and launch at login"
+    },
+    {
+     "competitor": "comet",
+     "name": "Default browser setting"
+    },
+    {
+     "competitor": "safari",
+     "name": "Default browser and homepage"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/product/09-browser-contexts-and-routing.md",
+    "note": "Safe link handoff in a default-browser role is part of product/09."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "launch-at-login",
+   "name": "Launch at login",
+   "category": "platform-and-distribution",
+   "summary": "Start the app when you log in.",
+   "members": [
+    {
+     "competitor": "firefox",
+     "name": "Launch at startup on macOS"
+    },
+    {
+     "competitor": "zen",
+     "name": "Open at startup on macOS"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "auto-update",
+   "name": "Automatic updates",
+   "category": "platform-and-distribution",
+   "summary": "Quiet updates with release notes.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Auto-updates (Sparkle)"
+    },
+    {
+     "competitor": "aside",
+     "name": "CLI self-update"
+    },
+    {
+     "competitor": "comet",
+     "name": "Auto-update"
+    },
+    {
+     "competitor": "dia",
+     "name": "Auto-update via Sparkle feed"
+    },
+    {
+     "competitor": "helium",
+     "name": "Automatic updates (Sparkle)"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton owns the updater, keys, feed and rollback (Helium charter)."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "distribution-packaging",
+   "name": "DMG and Homebrew distribution",
+   "category": "platform-and-distribution",
+   "summary": "Install through a signed DMG or Homebrew.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Homebrew and DMG"
+    },
+    {
+     "competitor": "crest",
+     "name": "Distribution and updates"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Signed, notarized alpha packaging is in the Helium charter."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "enterprise-policy",
+   "name": "Enterprise policy and MDM",
+   "category": "platform-and-distribution",
+   "summary": "Managed-browser policies and enterprise support cycles.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Enterprise MDM"
+    },
+    {
+     "competitor": "firefox",
+     "name": "Enterprise support cycles"
+    },
+    {
+     "competitor": "vivaldi",
+     "name": "Enterprise technical preview"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "open-source-licence",
+   "name": "Open source licence",
+   "category": "platform-and-distribution",
+   "summary": "Publish the source under an open licence.",
+   "members": [
+    {
+     "competitor": "ardia",
+     "name": "Open source (GPLv3)"
+    },
+    {
+     "competitor": "browseros",
+     "name": "Open-source Chromium browser (macOS, Windows, Linux)"
+    },
+    {
+     "competitor": "crest",
+     "name": "Open source (MPL-2.0)"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/decisions/ADR-0027-use-helium-as-dunton-browser-upstream.md",
+    "note": "GPL source release is part of the Helium fork plan (ADR-0027)."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "beta-channel",
+   "name": "Early access and beta channel",
+   "category": "platform-and-distribution",
+   "summary": "Try upcoming features before general release.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Early access program"
+    },
+    {
+     "competitor": "opera",
+     "name": "Early Bird beta channel inside browser"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "pricing-plans",
+   "name": "Pricing, plans and subscriptions",
+   "category": "platform-and-distribution",
+   "summary": "Free and paid tiers, credits and in-app plan management.",
+   "members": [
+    {
+     "competitor": "aside",
+     "name": "Subscription management"
+    },
+    {
+     "competitor": "comet",
+     "name": "Free for all"
+    },
+    {
+     "competitor": "dia",
+     "name": "Pro plan"
+    },
+    {
+     "competitor": "fellou",
+     "name": "Credit-based plans (Free 200/day, Premium, Team/Enterprise)"
+    },
+    {
+     "competitor": "genspark",
+     "name": "Credit plans (Free, Plus $24.99, Pro $249.99 per third party)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "No pricing model is documented."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "minimal-build-variant",
+   "name": "Minimal paid build",
+   "category": "platform-and-distribution",
+   "summary": "A paid minimalist build with only core protections.",
+   "members": [
+    {
+     "competitor": "brave",
+     "name": "Brave Origin"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "regional-gating",
+   "name": "Regional and language gating",
+   "category": "platform-and-distribution",
+   "summary": "Features limited to some countries and languages.",
+   "members": [
+    {
+     "competitor": "chrome",
+     "name": "Regional/language gating"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "chrome-only-support",
+   "name": "Chrome-only support",
+   "category": "platform-and-distribution",
+   "summary": "Works only on Google Chrome among Chromium browsers.",
+   "members": [
+    {
+     "competitor": "claude-for-chrome",
+     "name": "Chrome-only support"
+    }
+   ],
+   "dunton": {
+    "status": "has",
+    "ref": "docs/STATUS.md",
+    "note": "Dunton for Chrome ships as an MV3 extension; other Chromium hosts need per-browser validation."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "battery-performance",
+   "name": "Battery saver and performance",
+   "category": "platform-and-distribution",
+   "summary": "Extend laptop battery life and load faster.",
+   "members": [
+    {
+     "competitor": "opera",
+     "name": "Battery Saver"
+    },
+    {
+     "competitor": "safari",
+     "name": "Performance and battery"
+    }
+   ],
+   "dunton": {
+    "status": "planned",
+    "ref": "docs/features/helium-browser-foundation/README.md",
+    "note": "Dunton Browser inherits this ordinary browser behavior from Chromium/Helium and the charter lists it in the baseline suite; the Chrome extension relies on Chrome."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "self-hosting",
+   "name": "Self-hosting the control plane",
+   "category": "platform-and-distribution",
+   "summary": "Host the team control plane and web app yourself.",
+   "members": [
+    {
+     "competitor": "openwork",
+     "name": "Self-hosting (Den control plane, Helm for EKS/GKE/AKS)"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  },
+  {
+   "id": "arcade-game",
+   "name": "Built-in game",
+   "category": "platform-and-distribution",
+   "summary": "A built-in arcade game.",
+   "members": [
+    {
+     "competitor": "vivaldi",
+     "name": "Vivaldia game"
+    }
+   ],
+   "dunton": {
+    "status": "gap",
+    "ref": null,
+    "note": "Not specified in any Dunton doc."
+   },
+   "menuPattern": null
+  }
+ ]
+}

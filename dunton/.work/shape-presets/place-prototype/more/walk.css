@@ -1,0 +1,5 @@
+/* The founder's walk and the learning frames (more/walk.js). */
+.col2 .lf{font-size:13px;color:var(--muted);line-height:1.45}
+.gains{margin:0;padding-left:16px;font-size:13px;line-height:1.5;display:flex;flex-direction:column;gap:4px}
+.gains b{font-weight:600}
+@media (max-width: 720px){.cols2{grid-template-columns:1fr}}

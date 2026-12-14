@@ -1,0 +1,37 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- hand colouring: a wash laid over the engraving, slightly uneven, its edge not quite on the line -->
+    <filter id="washS" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="8" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation=".5" result="soft"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="13" result="bloom"/>
+      <feColorMatrix in="bloom" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.8 1.5" result="bloomA"/>
+      <feComposite in="soft" in2="bloomA" operator="in"/>
+    </filter>
+    <!-- the engraver's line: a burin that wavers a hair -->
+    <filter id="nib" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="2" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation=".25"/>
+    </filter>
+    <!-- graphite, for Steward's suggested lines on the cream spots -->
+    <filter id="lead" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 -.62" result="ga"/>
+      <feComposite in="SourceGraphic" in2="ga" operator="in"/>
+    </filter>
+    <!-- engraved hatching: cream on the night plates, ink on the cream spots -->
+    <pattern id="hatchL" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V6" stroke="#F3E6C4" stroke-width="1"/></pattern>
+    <pattern id="hatchD" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V5" stroke="#33291F" stroke-width=".8"/></pattern>
+    <!-- the ruled sky of a copper plate: fine level lines -->
+    <pattern id="ruleSky" width="12" height="5" patternUnits="userSpaceOnUse"><path d="M0 2.5H12" stroke="#F3E6C4" stroke-width=".6"/></pattern>
+    <!-- a shooting star's tail, head at x=0 -->
+    <linearGradient id="tailG" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#FFF4D6" stop-opacity="0"/><stop offset=".7" stop-color="#FFE7A6" stop-opacity=".55"/><stop offset="1" stop-color="#FFF4D6"/>
+    </linearGradient>
+    <linearGradient id="tailP" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#4E4C50" stop-opacity="0"/><stop offset="1" stop-color="#4E4C50"/>
+    </linearGradient>
+  </defs>
+</svg>

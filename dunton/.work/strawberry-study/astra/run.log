@@ -1,0 +1,1072 @@
+Reading prompt from stdin...
+OpenAI Codex v0.166.0
+--------
+workdir: /Users/afurculita/Developer/dunton
+model: gpt-6-astra
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: ultra
+reasoning summaries: none
+session id: 01a1a86a-99d7-7d82-9bca-60178b0193d5
+--------
+user
+You are Astra, one of five analysts. Lens: the cold, adversarial read. What in Strawberry is real and what is hype or demo-ware; trust and privacy (memory 'dreams', credits, a companion with a face, connected apps); where Dunton's design is already better and must not give ground; and a ranked steal list of what survives that scrutiny.
+Working directory is the dunton repo root. Read .work/strawberry-study/BRIEF.md first and follow it exactly. The ten attached images are the screenshots in inspiration/strawberry/ (chat-page.png first, then the timestamps in order). You cannot write files: your final message IS analysis.md, in the format the brief gives. Read only the files the brief lists.
+
+codex
+I’ll read the brief first, then assess the screenshots against Dunton’s contracts, separating visible evidence from claims the screens don’t prove.
+exec
+/bin/zsh -lc 'cat .work/strawberry-study/BRIEF.md' in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+# Study brief: what Dunton should learn from Strawberry Browser (2026-11-04)
+
+You are one of five analysts (two Opus, two Fable, one Astra). Each has a lens and writes alone; one
+person merges after. Go deep: this is a study, not a skim.
+
+## The founder's words (verbatim)
+
+"This is Strawberry Browser. Very much in the direction that I envision for Dunton, but still different.
+I like a lot of their ideas. Let's learn how they do it. We should steal a lot of them from them. Do a
+deep analysis on them. I like how Chats, Skills, Routines, agents, projects, files become first
+citizens in this browser. It can also make things."
+
+## The material
+
+Ten screenshots of Strawberry, dark theme, in `inspiration/strawberry/` (repo root
+`/Users/afurculita/Developer/dunton`). Look at every one at full size; the text is small. What they
+show, roughly:
+- `chat-page.png`: a chat with the companion "Ari" ("Evening chat with Alex"); a right panel with
+  General (the companion, Connect apps), Files ("Work in a folder"), Credits; a follow-up box.
+- `23.05.46`: Chat History (filters: Unread, Needs input, Archived, Routines, Companion).
+- `23.07.47`: Routines: Calendar / All routines / Run history; "Suggested for you" routines; a week
+  calendar; App triggers; an empty state with a video.
+- `23.08.00`: Library (My Workspace): Artifacts / Projects / Companion files / All files.
+- `23.08.43`: New tab: the companion's avatar, a prompt box ("I want to create a project for…"),
+  chips Create · Skills · Meetings · Apps · Help, "Some ideas for you", "Your first month in Strawberry".
+- `23.08.54`: Skills: My skills / Shared with me / Official Skills; Create Skill.
+- `23.09.04`: Apps: connected apps (GitHub, Google), Essentials, Productivity, Sales & CRM; Add Custom MCP.
+- `23.09.17`: Library › All files, with browser profiles and folders in one list.
+- `23.10.16`: Settings › Memory: "Dreams: every night, your companions go through the day's notes…".
+- `23.10.48`: Settings › AI Provider: "ChatGPT in Strawberry", allowance, accounts.
+- Everywhere: a left sidebar with a grid of pinned sites, then New Tab · Chat History · Routines ·
+  Library · Apps · Skills · Meetings, then Chats, then Tabs; tab-group folders across the top.
+
+You may also use what you know of Strawberry from your own knowledge; say when you do, and do not
+present a guess as an observation.
+
+## Dunton today (read only these, in parts)
+
+- `docs/decisions/LOG.md`, the 2026-11-04 Decisions section (~60 entries). It is the current design.
+- `docs/features/browser-shape/README.md` (the charter): skim the tables.
+- ADR titles to know they exist (read a section only if you need it): ADR-0013/0014 (Make, Crafts),
+  ADR-0025 (Library), ADR-0033 (Run permissions), ADR-0034 (browser shape, progressive discovery),
+  ADR-0035 (a Project's parts: Knowledge, Skills, Connections, Runs; no Agents object), ADR-0036
+  (signed-in sites as Connections, sensitive-site guards, making Skills).
+- The live prototype: https://claude.ai/artifact/WLoU8vbh2sU8U25ufipNBc (do not open its files; another
+  builder is editing them).
+
+In one paragraph: Dunton is a Mac browser for work that lasts weeks. Tabs come and go; what you keep
+stays, in spaces. A space can become a Project, which has Knowledge (with Instructions), Files,
+Skills, Connections and Runs, plus Chats (saved questions and answers). Answers can be off for a
+whole Profile; Agent Runs (anything that works on its own, including Scheduled Runs) is off by default
+and turned on only in Settings. The golden rule is progressive discovery: nothing heavy at rest, things
+offer themselves where they help. Never on screen: AI, Steward, Agents (except "Outside agents"),
+Thread, Sweep, Connectors, magic, workspace, "tools" for setup items.
+
+**The tension to face, not dodge.** Strawberry puts Chats, Skills, Routines, Apps, Library and
+Meetings in the sidebar at rest, and a companion with a face on the New tab. Dunton decided the
+opposite (quiet at rest, no persona). The founder now says he likes Strawberry's first-class objects.
+Say clearly which Dunton decisions each idea would change, and propose the version that gets the
+benefit with the least loss. Do not assume the old decisions win, and do not assume they lose.
+
+## Your lens
+
+Given in your prompt. Stay in it; the others cover the rest.
+
+## Output
+
+One file, `<your folder>/analysis.md`, at most 1,600 words:
+1. **In five lines**: what Strawberry gets right that Dunton lacks, and the one idea to steal first.
+2. **How they do it**: for each surface in your lens, what is on screen, what it implies about their
+   model, and why it works or does not. Cite the screenshot.
+3. **Steal list**, ranked, at most 10. Each: the idea · how it looks in Dunton, in Dunton's words ·
+   which Dunton decision or ADR it changes (or "none") · effort S/M/L.
+4. **Do not steal**: one line each, with why.
+5. **Questions for the founder**: at most 3, each a real either/or that changes the design.
+
+Write nowhere else. Do not edit any doc or prototype.
+
+exec
+/bin/zsh -lc 'cat docs/features/browser-shape/README.md' in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+---
+title: Dunton — Browser Shape
+type: charter
+app: dunton
+feature: browser-shape
+delivery_status: proposed
+date: 2026-09-11
+amended: 2026-11-04
+surface: browser + Chrome extension + Runtime
+depends_on: [runtime-policy-and-consent]
+owns_adr: [ADR-0034]
+requires_adr: [ADR-0004, ADR-0012, ADR-0016, ADR-0024, ADR-0030, ADR-0033, ADR-0035]
+tags: [charter, browser, shape, kits, space-setup, progressive-disclosure, ai-optional, settings]
+---
+
+# Browser Shape
+
+## Outcome
+
+A person chooses what each space has, and whether Dunton uses AI. A space is a
+plain browser until it remembers; then it is a Project. "Set up this space…"
+on the space label sets one space, usually from a kit. The Profile sets the AI
+limit. Every space rests on the same calm frame. Something that is on appears
+when the moment needs it. Something that is off leaves no trace on screen, and
+an AI feature that is off cannot run a model.
+
+## Delivery boundary
+
+The Runtime enforces the AI switches (Answers and Agent Runs) at the one point where
+model calls and provider egress are already checked
+([runtime-policy-and-consent](../runtime-policy-and-consent/README.md)).
+Space items are presentation: each surface owns how its item hides. Browser
+core owns "Set up this space…", kits, the reveal rule, and learned pins
+([ADR-0034](../../decisions/ADR-0034-browser-shape.md) amendment items 14–22).
+This charter owns the item list, the scope rules, the built-in kits, and the
+first-run offer. Each feature's own charter owns its "off" state. A Project's
+four parts are owned by
+[ADR-0035](../../decisions/ADR-0035-instructions-are-memory-and-project-parts.md).
+
+## What a space has (v1 list)
+
+There is no global Projects switch and no Profile-wide preset. Items live in
+one of three homes:
+
+- **Profile Settings** — what is the same in every space of the Profile, and
+  the two AI masters.
+- **Set up this space…** — what one space has. A kit fills it in one click.
+  The items are never called "tools" on screen.
+- **Where they are used** — Skills, Connections and Runs. They are not setup
+  items.
+
+Answers and Agent Runs each have a master; a feature is on only when its
+master and its own switch are both on. Answers and Agent Runs rows say
+"Allow …": off forbids it. Space items say what they show: off hides them.
+
+### Profile — set in Settings, the same in every space
+
+These hold Profile-local data, so a space cannot differ.
+
+| Switch | Feature charter | What "off" removes |
+| --- | --- | --- |
+| Library | [profile-bookmark-library](../profile-bookmark-library/README.md) | Dunton's bookmark library. Native bookmarks stay. |
+| Bangs | [dunton-bangs](../dunton-bangs/README.md) | Bang shortcuts in the address bar |
+| Attention controls | [attention-controls](../attention-controls/README.md) | Quiet Mode and attention rules. Turning it off never removes a rule the person set; the rules wait. |
+| Learned pins | ADR-0034 amendment item 20 | The two learned slots by the address bar. Off deletes the counts. |
+
+### This space — set in "Set up this space…"
+
+The kit columns are the built-in kits, confirmed by the founder on
+2026-11-04. A kit sets only what the space keeps and its security. **Banking**
+is Browse in its own Profile, because spaces in one Profile share cookies,
+passwords and extensions; it also limits the space to its sites, locks when
+away, and turns answers off.
+
+| Item | Feature charter | What "off" removes | Browse | Research | Build |
+| --- | --- | --- | --- | --- | --- |
+| Knowledge | [sitemap 16](../../sitemap/browser/16-project-knowledge.md) | Keep, Knowledge search and review. Turning it on makes the space a Project; turning it off deletes nothing. | off | on | on |
+| Workshop | [workshop](../workshop/README.md) | The Workshop. Only in a space that is a Project. | off | on | on |
+| Vaults and export | [open-project-vaults](../open-project-vaults/README.md), [portable-interchange](../portable-interchange/README.md) | Vault binding and Project export. Only in a space that is a Project. | off | on | on |
+| Personas | [profile-local-personas](../profile-local-personas/README.md) | Persona choice and its menu | off | on | on |
+| Code Environments | [code-environments](../code-environments/README.md) | Code Environments and their entry points | off | off | on |
+| Development Sessions | [development-sessions](../development-sessions/README.md) | Development Sessions and the loopback dev-origin trigger | off | off | on |
+| Shares, Outposts, Team Knowledge | [knowledge-domains](../knowledge-domains/README.md) (Team Knowledge) | Sharing a Project outside the device; team-owned knowledge | off | off | off |
+
+Shares, Outposts and Team Knowledge send data off the device, so no kit turns
+them on; they turn on one by one, per Project. A kit may also carry template
+content (note headings, starting tasks) and name suggested Skills. It never
+carries saved pages or notes, never carries a Connection, and never turns
+Agent Runs on. A person's own kit ("Save as a kit…") follows the same rules.
+
+A sub-space can follow its parent ("Same as <parent>"); changing one item stops
+only that item following. A new space can copy another space's setup once.
+
+### Helpers — offered on the page, never in a kit
+
+Founder, 2026-11-04. Helpers change how a page opens, not what a space keeps,
+so no kit sets them. Each offers itself when it helps, explains itself once,
+and switches off where it appears; the site menu (the lock) holds per-site
+choices.
+
+| Helper | Feature charter | Where it is set |
+| --- | --- | --- |
+| Reading view | [site-lens-foundation](../site-lens-foundation/README.md) | Profile default; a space or a site may override; the most specific wins ([ADR-0016](../../decisions/ADR-0016-site-lenses.md) amendment). |
+| Glance | [glance](../glance/README.md) | Profile, and per site in the lock menu. Opened by holding a link or force-clicking, or from the right-click menu. |
+| Splits | [sitemap 15](../../sitemap/browser/15-splits-and-layout.md) | Always available from a link's menu; nothing to set per space. |
+
+### Master: Answers — a model replies when asked
+
+No kit sets these. The separate **Answers — AI replies when you ask** choice
+(first run and Create Profile) turns this master on with all four features.
+In a space that is not a Project, Threads run as page Threads
+([ADR-0024-note](../../decisions/ADR-0024-note-provisional-page-threads.md)).
+Models are chosen here, in Profile Settings › Answers.
+
+| Switch | Feature charter | What "off" removes |
+| --- | --- | --- |
+| Project Threads | [project-threads](../project-threads/README.md) | Every Thread tier, including Tier 0 local-model answers and page Threads; the Thread side panel and HUD entry |
+| Lens AI | [site-lens-foundation](../site-lens-foundation/README.md) | Article questions, generated timelines, summaries. Lens reading stays. |
+| Sweep | [sweep-wedge](../sweep-wedge/README.md) | Cited research synthesis Runs |
+| Provider conversations | [provider-conversations](../provider-conversations/README.md) | Dunton's binding of AI chat tabs. The sites still open as ordinary pages. |
+
+### Master: Agent Runs — a model starts or continues work on its own
+
+No kit and no card turns this master on. It is a Settings choice only.
+
+| Switch | Feature charter | What "off" removes |
+| --- | --- | --- |
+| Steward | [runtime-policy-and-consent](../runtime-policy-and-consent/README.md) (owns [ADR-0006](../../decisions/ADR-0006-steward-and-isolated-workers.md)) | The resident per-Project agent. DUNTON.md already says a Project "may have" one; off resolves that to "no". |
+| Browser agent Runs | [browser-agent-runs](../browser-agent-runs/README.md) | Agent Runs that drive the browser |
+| Scheduled Runs | [scheduled-runs](../scheduled-runs/README.md) | Runs that start on a schedule |
+| Outside agents | [agent-control-surface](../agent-control-surface/README.md) | CLI and MCP clients starting Runs |
+
+### Where Skills, Connections and Runs appear
+
+A Project keeps four parts: Knowledge, Skills, Connections and Runs
+([ADR-0035](../../decisions/ADR-0035-instructions-are-memory-and-project-parts.md)).
+Only Knowledge is a setup item. The other three appear where they are used:
+⌘K, the Ask box, "Hand this off…" in page and Thread menus, and the Project
+page. Permissions are chosen per Run (Ask or Full access,
+[ADR-0033](../../decisions/ADR-0033-run-permission-modes.md)). Schedules are
+Scheduled Runs. There is no Agents list: a saved or scheduled Run is what
+people mean by an agent.
+
+Rules for new rows: a new item picks one home and adds its row, with each
+built-in kit's value, before it ships. A new AI feature arrives off in every
+Profile ([ADR-0034](../../decisions/ADR-0034-browser-shape.md) item 10). A
+feature that both answers and acts goes under **Agent Runs**. A new row says
+where the item appears on need, in a slot that already exists.
+
+## Acceptance criteria
+
+- A feature whose own switch is on but whose master is off behaves as off.
+- With the Answers and Agent Runs masters off, a full walk of the browser and
+  extension finds no AI button, menu item, hint, placeholder, or prompt, and no
+  model process or provider connection starts.
+- A model request for a feature whose switch is off is refused by the Runtime
+  and leaves a receipt, even when the request comes from a CLI or MCP client.
+- If the switches cannot be read, every AI feature behaves as off.
+- A Project or space set to "off" stays off in a Profile set to "on". Neither
+  can turn on an AI feature its Profile has off. A space may change its own
+  items.
+- Turning an AI switch off stops that feature's running Runs before their next
+  request.
+- Only a gesture in Dunton's own settings UI (Settings, the space-label menu,
+  ⌘K) turns a switch on.
+- At rest, every space shows only tabs, the address bar, the space label, the
+  identity and safety indicators, and any learned pins.
+- A space with no Project shows no Project title, control, menu, Home section
+  or ⌘K row. There is no global Projects switch.
+- Something that is on appears only in a slot that already exists, never as a
+  new toolbar button, and never takes focus when it appears.
+- A learned pin appears only in a newly opened window, shows why it is there,
+  and can be unpinned. An open window never changes shape.
+- Picking another kit for a space changes no AI switch and deletes nothing.
+- No kit, built-in or saved, carries a Connection, saved pages or notes, or
+  turns Agent Runs on.
+- Changing one item in a sub-space that follows its parent stops only that
+  item following.
+- No screen calls space items "tools".
+- The first-run offer never blocks browsing. Until it is answered, every space
+  is plain and every AI switch is off.
+- "Set up this space…" is on every space label and in ⌘K.
+
+## Contract links
+
+- [ADR-0034](../../decisions/ADR-0034-browser-shape.md)
+- [Sitemap 08 — Browser Shape](../../sitemap/browser/08-browser-shape.md)
+- [Sitemap 00 — First run and import](../../sitemap/browser/00-first-run-and-import.md)
+- [Sitemap 12 — Create a Profile](../../sitemap/browser/12-create-profile.md)
+- [Heft and Reach](../../product/16-heft-and-reach.md)
+- [Open questions](open-questions.md)
+
+exec
+/bin/zsh -lc "rg --files docs/decisions -g '*0013*' -g '*0014*' -g '*0025*' -g '*0033*' -g '*0034*' -g '*0035*' -g '*0036*'" in /Users/afurculita/Developer/dunton
+ succeeded in 1ms:
+docs/decisions/ADR-0013-declarative-project-workshop.md
+docs/decisions/ADR-0035-instructions-are-memory-and-project-parts.md
+docs/decisions/ADR-0014-forgehouse-crafts-and-profile-installs.md
+docs/decisions/ADR-0025-profile-bookmarks-and-library.md
+docs/decisions/ADR-0033-run-permission-modes.md
+docs/decisions/ADR-0034-browser-shape.md
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md
+
+exec
+/bin/zsh -lc "rg -n '"'^#|2026-11-04'"' docs/decisions/LOG.md" in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+1:# Decision and learning log
+10:## Decisions
+12:### 2026-11-04
+170:## Learnings
+172:### 2026-11-04
+
+exec
+/bin/zsh -lc "sed -n '10,169p' docs/decisions/LOG.md" in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+## Decisions
+
+### 2026-11-04
+
+- **"Reading view" is the name on screen**, not "Reader mode" (corrects the
+  10-28 rename; "Reader mode" is now banned). Prototype build 8.
+- **"Chats" replaces Thread** for the saved questions and answers of a space
+  (the list is Chats, one item is a chat; the action stays "Ask this space").
+  Why: the word people already know (ChatGPT, Claude say Chats). Build 8.
+- **Sweep is renamed "Summarise what this space kept"**: same switch; off
+  removes the address-bar row. Build 8.
+- **"Outside agents" keeps its name.** The ban on "Agents" covers Dunton's own
+  objects only (no Agents part in a Project); outside programs that act are
+  what the world calls agents. Build 8.
+- **One Project page, on ⌘J** and from the Project button; Home links to it;
+  the workbench drawer goes. Build 8.
+- **Open:** whether Research or Build in a plain space makes it a Project, or
+  any space can keep Knowledge. Being explored (Opus, Fable, Astra:
+  `.work/browser-redesign/one/briefs/storm-kits/`).
+- **What a page can do is shown by "B+C"** (founder pick from three options
+  built as real screens: [Dunton Page Actions](https://claude.ai/artifact/5i2CHzKYawqVeruRQmrcwD)).
+  At rest, the Reading view chip keeps its words ("Reading view") until it is
+  used once or set to "Not on this site"; then it is the book icon. Nothing
+  else at rest. The full "This page" list (Reading view · Keep this page ·
+  Split with… · Ask about this page · Summarise this page · Arrange this
+  page…) shows as a row when you click into the address bar, at the top of the
+  page's right-click menu, and in the lock menu. One list, written once; an
+  action that does not apply is left out, never greyed. Why: the founder
+  missed Reading view on a blog post because a one-time offer can be missed.
+  This amends ADR-0034 item 20 ("no try-this") for the Reading view chip only.
+  Rejected: a labelled resting "Page" menu (A).
+- **Tabs get a hover card** (founder liked Dia's): title, site, a status line
+  ("In Lighthouse lenses · not kept" / "Kept in …"), and worded buttons Keep ·
+  Split · Ask · More…; after ~500 ms of still hover; long-press sheet on phone.
+  A Run tab shows "A Run is working here" with View Run · Stop; a Banking tab
+  has no Ask. Brainstorm: `.work/shape-presets/page-actions-brainstorm/`.
+- **Ask knows the same page actions.** "Make this easier to read" opens
+  Reading view at once with Undo; Keep, Summarise and Arrange show a button and
+  wait. An answer offers an action only when it answers the question. With
+  Answers off, Ask, Summarise and Arrange vanish with no explanation; Reading
+  view, Keep and Split stay.
+- **The onboarding took a review round** (two Opus, two Fable, one Astra;
+  merged in `.work/shape-presets/place-prototype/review/merged.md`). One house
+  in the harbour is "your first space": the welcome boat delivers to it, your
+  tabs dock there, the Answers lamp rests on it. The picture answers the hand
+  (pointer = wind; the lamp turns by hand or arrow keys). The import is honest:
+  the Mac asks about passwords, Safari can need Full Disk Access, receipts say
+  only what came over, and you can go on while it runs. Every summary row has
+  "Change". Skip goes to the Answers question. Declined: a practice run inside
+  onboarding, a separate Profile house, naming "Project" in onboarding.
+- **The onboarding Answers question never blocks.** "Not now" leaves Answers
+  off (ADR-0034 item 22; it is still asked, never set silently).
+- **Everything the prototype missed gets built** (founder, 11-04: "include
+  them all extensively"). Gap list `review/gaps.md` (99 items). For the build,
+  30 conflicts were settled with defaults in `review/build-brief.md` § 3: the
+  ADR side wins where one exists (⌘K is the palette; Banking is a new Profile;
+  Harbor Co. lives in Work; Research = Knowledge and Files; "+ Add" is a search
+  with no Skills, Connections or Runs). Open for the founder: the Home line vs
+  "no try-this" (ADR-0034 item 20), Glance-off scope, where Tasks lives, the
+  reverse verb ("Stop remembering here…"), Settings section names.
+- **A separate clickable prototype holds this thread's decisions.** The
+  prototype session did not take in the written handoff, so the founder asked
+  for a prototype built only from the 11-03..11-04 Browser Shape work, apart
+  from the one prototype. File `.work/shape-presets/place-prototype/index.html`;
+  artifact [Dunton Place Prototype](https://claude.ai/artifact/WLoU8vbh2sU8U25ufipNBc).
+  It runs in all four layouts (Tab strip, Vertical tabs, One row, Sidebar
+  only), switched from the Browser menu (···) › Layout; no layout has a
+  resting Library icon, so History and Downloads sit in that menu.
+  Onboarding (founder request, 11-04) is staged in the picked Harbour world
+  as one day: welcome 07:30 → window 10:40 → bring over 13:30 (tabs arrive as
+  paper boats) → Answers 18:10 (choosing "on" winds the lighthouse lamp) →
+  dusk 20:40, then the harbour closes into the space button. Order follows
+  the build-7 decision (Answers last, naming the Profile). Open: on the Project page and in Library it says "Questions you asked" where
+  the canvas said "Threads", to keep the rule that Thread never appears on
+  screen. Founder to confirm.
+- **The Library has no resting icon in any layout.** The 11-04 Library
+  decision wins over the prototype's Sidebar floor icon (and the Vertical tabs
+  one build 7 added): it opens from the space-label menu or ⌘K, as a panel
+  beside the page. Prototype build 8; ADR-0025 amendment.
+- **All four layouts stay** (Tab strip, Vertical tabs, One row, Sidebar only)
+  and get the same review and fixes the Sidebar got. Onboarding asks the layout
+  that is the default for every space; a space or Profile can override it.
+  Prototype build 7 (`.work/browser-redesign/one/briefs/ux-build-7.md`).
+- **Onboarding keeps the Answers question and asks it last** (layout → bring
+  over → Answers), naming the Profile it applies to and how to change it later.
+  ADR-0034 item 22 (which replaced item 12). Prototype build 7.
+- **The Run colour is a person's setting** (Lavender, Sand, Sage, Slate;
+  Settings › Appearance, or right-click the Run bar). Prototype build 7.
+- **The one prototype gets today's decisions.** Handed to the prototype
+  session (workspace-0d) with a brief:
+  `.work/shape-presets/handoff-to-one-prototype.md`. Founder request.
+- **"Arrange this page" ships with the first Reading view release**, beside
+  the article layout, not after the hand-built site layouts. Why: only the
+  model arrangement makes Reading view universal; a built-in layout is just a
+  hand-written map of the same kind. ADR-0016 amendment; architecture/11.
+- **A Glance opens by holding a link (or a force click), or from the
+  right-click menu.** No modifier key: ⌘, ⇧, ⌥ and ⌃ clicks all already mean
+  something in browsers. Sitemap 31; glance README; product/09; canvas row 12.
+- **Kits set only what a space keeps and its security.** Reading view, Glance
+  and Splits left the kits (they are helpers, set per site or Profile).
+  Banking turns answers off. ADR-0034 item 16; charter; sitemap 08; open
+  question 9 resolved except suggested Skills.
+- **Reading view is set per Profile, per space and per site.** A good default
+  for the Profile; a space or a site may override it; the most specific wins.
+  Why: people read different sites in different ways (founder). Changes the
+  "Profile-local preference" line in [sitemap 70](../sitemap/browser/70-native-lens-views.md)
+  and [architecture/11](../architecture/11-site-lenses.md). ADR-0016 amendment;
+  canvas row 14.
+- **Reading view is universal, not only for articles.** Product pages,
+  discussion threads (with the original post shown at the top), and more.
+  Why: founder, "it should be universal".
+- **When no layout fits, a model arranges the page** on request. It returns a
+  map of the page's parts, not new prose: the page's own words, each with a
+  source anchor; what was left out is listed. A normal Run; the model on this
+  Mac by default and only that in Banking; never on sensitive routes. An
+  arrangement can be kept for a site by explicit choice, so later visits send
+  nothing to a model. Open: when it ships. ADR-0016 amendment; canvas rows
+  14–15.
+- **Helpers show up where they help.** The space panel holds only what the
+  space keeps (Knowledge with its Instructions, Files, and the four parts).
+  Ask and Summarise are typed in the address bar; the words Thread and Sweep
+  do not appear on screen. Reading view and Glance offer themselves on the
+  page once, switch off in place, and are undone from the site menu (the
+  lock). Why: founder could not tell what Thread, Sweep, Reader and Previews
+  were, or why they were on the panel. Canvas rows 12–13. The Glance key
+  was decided later the same day (see above).
+- **Make may later grow to designs, slides and documents**, like Claude's
+  Design. First version is Crafts only. ADR-0013/0014 amendments.
+- **Crafts keep their late timing.** "Make inside the Project" decides where,
+  not when. ADR-0013 amendment.
+- **ADR-0034 stays Proposed.**
+- **The browsing journal may offer "Teach a Skill?"** for a repeated pattern.
+  Offer only; no steps taken from the journal. ADR-0036 item 13; RFC-0018
+  decision 5.
+- **"Make" lives inside the Project**, opened on request, offered after a
+  useful Run ("Make a tracker"). A Craft holds and shows; Runs do the work.
+  Forgehouse stays off screen. Verb Make, noun Craft. ADR-0013/0014
+  amendments; canvas row 11.
+- **Library:** one Profile, every space; only things you kept, made or added
+  (unkept downloads stay out). One panel beside the work, opened from the
+  space-label menu or ⌘K; Expand widens it in place. The Downloads page stays,
+  with a "Search Downloads" line. ADR-0025 amendment; canvas row 9.
+- **Signed-in sites can be Connections** (read only, lent to one Run at a
+  time). **All three sensitive-site guards**: exact rows shown on this Mac,
+  local model only in Banking, ask page by page even in Full access.
+  **Skills come from both** "Save as a Skill" on a receipt and "Teach a
+  Skill". ADR-0036.
+- **A Project's parts are Knowledge, Skills, Connections, Runs.** No Agents
+  object; a saved or scheduled Run is what people call an agent.
+  Permissions are per Run (ADR-0033), Schedules are Scheduled Runs, Models
+  live in Profile Settings › Answers. ADR-0035; canvas row 10.
+- **Instructions are a section at the top of Knowledge**, each rule a Memory
+  record; proposals need Adopt. Chosen over the reviewers' majority for a
+  separate part. ADR-0035.
+- **Setup is called "Set up this space…" and offers kits** (Browse, Research,
+  Build, Banking, your own). Setup items are never called "tools". Panel
+  shape: only what is on, opened from kit previews (canvas row 8, C from D),
+  now narrowed by the helpers decision above.
+- **The canvas moved to the current account.** The old one is unreachable.
+
+
+exec
+/bin/zsh -lc "rg -n '"'^#|''^[0-9]+'"\\.' docs/decisions/ADR-0013-declarative-project-workshop.md docs/decisions/ADR-0014-forgehouse-crafts-and-profile-installs.md docs/decisions/ADR-0025-profile-bookmarks-and-library.md docs/decisions/ADR-0033-run-permission-modes.md docs/decisions/ADR-0034-browser-shape.md docs/decisions/ADR-0035-instructions-are-memory-and-project-parts.md docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md" in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:1:# ADR-0036: Signed-in sites as Connections, sensitive-site guards, and how Skills are made
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:6:## Context
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:41:## Decision
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:43:### Signed-in sites are Connections
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:45:1. **A Connection has two kinds.**
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:50:2. **A sign-in Connection is read-only.** It allows only the Stage 1 verbs:
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:54:3. **It works through a time-limited grant for one tab.** That grant is a
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:59:4. **The person picks the site first.** A sign-in Connection exists only after
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:62:5. **The password never reaches a model.** Nor do cookies, Profile storage or
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:65:6. **Account authorizations belong to the Profile.** A Project keeps only the
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:69:### All three guards on sensitive sites
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:74:7. **Exact-rows preview on this Mac.** Before any model sees page content from
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:78:8. **Banking uses only a model on this Mac.** A Banking space or Profile may
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:82:9. **Ask page by page, even in Full access.** On a sensitive site, the Run
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:86:10. **The guards add up.** In Banking, all three apply at once. No guard
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:89:### How Skills are made
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:91:11. **Save as a Skill, from a Run's receipt.** The specific values in the Run
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:93:12. **Teach a Skill.** The person shows the job once, on purpose. Recording
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:96:13. **Ordinary browsing is never recorded** to make a Skill. One exception, founder 2026-11-04: with the Browsing journal on (RFC-0018), the Steward may notice a repeated pattern and propose "Teach a Skill?", citing the journal entries. That proposal is only an offer. No steps are taken from the journal; recording starts only when the person starts teaching, and the result is an untested draft like any other.
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:97:14. **A new Skill starts as an untested draft.** This holds for both ways.
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:98:15. **An imported `SKILL.md` grants no authority.** It arrives as an untested
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:102:16. **A Run pins the Skill version it uses.** A later edit to the Skill never
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:104:17. **Making a Skill is model work.** Turning a receipt or a demonstration into
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:107:## Consequences
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:109:### Positive
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:120:### Negative
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:147:## Rejected options
+docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md:160:## Revisit when
+docs/decisions/ADR-0034-browser-shape.md:1:# ADR-0034: Browser Shape — Interface level and AI Feature Switches
+docs/decisions/ADR-0034-browser-shape.md:9:## Context
+docs/decisions/ADR-0034-browser-shape.md:35:## Decision
+docs/decisions/ADR-0034-browser-shape.md:41:1. **Browser Shape has two independent parts.** The **Interface level**
+docs/decisions/ADR-0034-browser-shape.md:45:2. **Two master switches, with one switch per AI feature under each.** AI
+docs/decisions/ADR-0034-browser-shape.md:55:3. **AI scope: the Profile sets the limit, a Project can only be stricter.**
+docs/decisions/ADR-0034-browser-shape.md:60:4. **Interface scope: the Profile sets the default, a Project may change it.**
+docs/decisions/ADR-0034-browser-shape.md:63:5. **Shape is resolved per browsing space.** A window is bound to one
+docs/decisions/ADR-0034-browser-shape.md:66:6. **Off means gone.** An AI feature that is off shows no button, menu item,
+docs/decisions/ADR-0034-browser-shape.md:70:7. **The Runtime enforces switches and fails closed.** Every model call and
+docs/decisions/ADR-0034-browser-shape.md:77:8. **Turning a switch on needs Dunton's own settings UI.** Only a direct
+docs/decisions/ADR-0034-browser-shape.md:81:9. **Off takes effect before the next request.** Runs of that feature stop,
+docs/decisions/ADR-0034-browser-shape.md:84:10. **An update never turns AI on.** An AI feature added by an update arrives
+docs/decisions/ADR-0034-browser-shape.md:86:11. **Minimal never hides identity or safety.** Minimal keeps the space label
+docs/decisions/ADR-0034-browser-shape.md:92:12. **First run offers three starting shapes beside a working browser.**
+docs/decisions/ADR-0034-browser-shape.md:105:13. **Run permission modes do not change.** Ask and Full access stay a per-Run
+docs/decisions/ADR-0034-browser-shape.md:108:## Amendment 2026-11-04 — places, space setup and kits
+docs/decisions/ADR-0034-browser-shape.md:132:14. **Projects are a place, never a mode.** This replaces items 1 and 4.
+docs/decisions/ADR-0034-browser-shape.md:140:15. **"Set up this space…".** The space-label menu item (also in ⌘K) opens
+docs/decisions/ADR-0034-browser-shape.md:147:16. **Kits.** A kit is a named starting set for a space. The built-in kits are
+docs/decisions/ADR-0034-browser-shape.md:159:17. **Following and copying.** A sub-space can follow its parent: each item
+docs/decisions/ADR-0034-browser-shape.md:164:18. **The setup panel.** First the person picks a kit by a small picture of
+docs/decisions/ADR-0034-browser-shape.md:169:19. **Every space rests on the same frame.** This replaces item 11. At rest
+docs/decisions/ADR-0034-browser-shape.md:174:20. **The reveal rule: context plus learned.** Kept from the 2026-11-03 draft
+docs/decisions/ADR-0034-browser-shape.md:198:21. **One exception to "off means gone".** This narrows item 6. When the
+docs/decisions/ADR-0034-browser-shape.md:202:22. **First run and migration.** This replaces item 12. First run asks no
+docs/decisions/ADR-0034-browser-shape.md:229:## Consequences
+docs/decisions/ADR-0034-browser-shape.md:231:### Positive
+docs/decisions/ADR-0034-browser-shape.md:242:### Negative
+docs/decisions/ADR-0034-browser-shape.md:255:## Revisit when
+docs/decisions/ADR-0035-instructions-are-memory-and-project-parts.md:1:# ADR-0035: Instructions are Memory; a Project's parts are Knowledge, Skills, Connections, Runs
+docs/decisions/ADR-0035-instructions-are-memory-and-project-parts.md:6:## Context
+docs/decisions/ADR-0035-instructions-are-memory-and-project-parts.md:45:## Decision
+docs/decisions/ADR-0035-instructions-are-memory-and-project-parts.md:47:1. **A Project keeps four parts.**
+docs/decisions/ADR-0035-instructions-are-memory-and-project-parts.md:57:2. **The on-screen words are exactly these.** "Connection" is the glossary
+docs/decisions/ADR-0035-instructions-are-memory-and-project-parts.md:61:3. **There is no Agents object.** A saved or scheduled Run is what people mean
+docs/decisions/ADR-0035-instructions-are-memory-and-project-parts.md:65:4. **Other things people expect are not parts.**
+docs/decisions/ADR-0035-instructions-are-memory-and-project-parts.md:70:5. **Skills, Connections and Runs appear where they are used.** That is ⌘K,
+docs/decisions/ADR-0035-instructions-are-memory-and-project-parts.md:76:6. **Instructions are a section of Knowledge, not a fifth part.** It sits at
+docs/decisions/ADR-0035-instructions-are-memory-and-project-parts.md:79:7. **Each Instruction is an accepted Memory record** of the constraint or
+docs/decisions/ADR-0035-instructions-are-memory-and-project-parts.md:81:8. **Proposed rules need Adopt.** A rule proposed by a model, by an imported
+docs/decisions/ADR-0035-instructions-are-memory-and-project-parts.md:84:9. **Keeping a page never makes its text a rule.** Text from a kept page, a
+docs/decisions/ADR-0035-instructions-are-memory-and-project-parts.md:86:10. **`DUNTON.md` is generated from accepted Instruction Memories.** Dunton
+docs/decisions/ADR-0035-instructions-are-memory-and-project-parts.md:92:11. **Profile-wide preferences stay in the Profile.** "I am a lawyer in
+docs/decisions/ADR-0035-instructions-are-memory-and-project-parts.md:95:## Consequences
+docs/decisions/ADR-0035-instructions-are-memory-and-project-parts.md:97:### Positive
+docs/decisions/ADR-0035-instructions-are-memory-and-project-parts.md:108:### Negative
+docs/decisions/ADR-0035-instructions-are-memory-and-project-parts.md:122:## Rejected options
+docs/decisions/ADR-0035-instructions-are-memory-and-project-parts.md:136:## Revisit when
+docs/decisions/ADR-0014-forgehouse-crafts-and-profile-installs.md:1:# ADR-0014: Forgehouse Crafts are reusable with direct Project use and conditional Profile grants
+docs/decisions/ADR-0014-forgehouse-crafts-and-profile-installs.md:6:## Context
+docs/decisions/ADR-0014-forgehouse-crafts-and-profile-installs.md:25:## Timing
+docs/decisions/ADR-0014-forgehouse-crafts-and-profile-installs.md:32:## Decision
+docs/decisions/ADR-0014-forgehouse-crafts-and-profile-installs.md:59:## Consequences
+docs/decisions/ADR-0014-forgehouse-crafts-and-profile-installs.md:61:### Positive
+docs/decisions/ADR-0014-forgehouse-crafts-and-profile-installs.md:72:### Trade-offs
+docs/decisions/ADR-0014-forgehouse-crafts-and-profile-installs.md:83:## Amendment 2026-11-04: Forgehouse stays off screen
+docs/decisions/ADR-0014-forgehouse-crafts-and-profile-installs.md:103:## Related
+docs/decisions/ADR-0033-run-permission-modes.md:1:# ADR-0033: Run permission modes — Ask and Full access
+docs/decisions/ADR-0033-run-permission-modes.md:7:## Context
+docs/decisions/ADR-0033-run-permission-modes.md:18:1. The [runtime-policy-and-consent](../features/runtime-policy-and-consent/README.md)
+docs/decisions/ADR-0033-run-permission-modes.md:22:2. The [permissions contract](../architecture/05-permissions-security-and-egress.md)
+docs/decisions/ADR-0033-run-permission-modes.md:28:## Decision
+docs/decisions/ADR-0033-run-permission-modes.md:30:1. **Two modes per Run: Ask (default) and Full access.** No alias such as
+docs/decisions/ADR-0033-run-permission-modes.md:32:2. **A mode is a preset, not a switch.** Choosing Full access issues an
+docs/decisions/ADR-0033-run-permission-modes.md:36:3. **What Full access pre-authorizes, for the life of the Run:**
+docs/decisions/ADR-0033-run-permission-modes.md:42:4. **The floor Full access never lowers:**
+docs/decisions/ADR-0033-run-permission-modes.md:55:5. **Superseded by the 2026-09-11 amendment.** Only the local user can choose Full access. A direct gesture in
+docs/decisions/ADR-0033-run-permission-modes.md:59:6. **Switching mode mid-Run is explicit.** The user switches, the Runtime
+docs/decisions/ADR-0033-run-permission-modes.md:63:7. **Full access is always visible.** Every surface that shows the Run shows
+docs/decisions/ADR-0033-run-permission-modes.md:66:## Consequences
+docs/decisions/ADR-0033-run-permission-modes.md:68:### Positive
+docs/decisions/ADR-0033-run-permission-modes.md:76:### Negative
+docs/decisions/ADR-0033-run-permission-modes.md:87:## Revisit when
+docs/decisions/ADR-0033-run-permission-modes.md:95:### Amendment (2026-09-11): Paired CLI and MCP clients
+docs/decisions/ADR-0013-declarative-project-workshop.md:1:# ADR-0013: Workshop capabilities are declarative and Project-local
+docs/decisions/ADR-0013-declarative-project-workshop.md:6:## Context
+docs/decisions/ADR-0013-declarative-project-workshop.md:19:## Decision
+docs/decisions/ADR-0013-declarative-project-workshop.md:47:## Consequences
+docs/decisions/ADR-0013-declarative-project-workshop.md:49:### Positive
+docs/decisions/ADR-0013-declarative-project-workshop.md:59:### Trade-offs
+docs/decisions/ADR-0013-declarative-project-workshop.md:68:## Amendment 2026-11-04: "Make" inside the Project
+docs/decisions/ADR-0013-declarative-project-workshop.md:88:## Related
+docs/decisions/ADR-0025-profile-bookmarks-and-library.md:1:# ADR-0025: Profile-local bookmarks, a Profile Library sidecar, and suggest-only Library assist
+docs/decisions/ADR-0025-profile-bookmarks-and-library.md:8:## Context
+docs/decisions/ADR-0025-profile-bookmarks-and-library.md:34:## Decision
+docs/decisions/ADR-0025-profile-bookmarks-and-library.md:36:### Bookmark, Folder, Collection, Project capture, and View remain distinct
+docs/decisions/ADR-0025-profile-bookmarks-and-library.md:55:### A BookmarkRecord is a sidecar, not a second bookmark tree
+docs/decisions/ADR-0025-profile-bookmarks-and-library.md:75:### Saving stays Chrome-identical; retrieval is where the power lives
+docs/decisions/ADR-0025-profile-bookmarks-and-library.md:100:### Library assist suggests, never decides — and is not the Steward
+docs/decisions/ADR-0025-profile-bookmarks-and-library.md:102:1. Assistance proposes; a person commits. Every proposal is one action to
+docs/decisions/ADR-0025-profile-bookmarks-and-library.md:104:2. Assistance writes only to the sidecar, and only on acceptance. It never
+docs/decisions/ADR-0025-profile-bookmarks-and-library.md:106:3. Assistance that needs only native fields and sidecar metadata (folder
+docs/decisions/ADR-0025-profile-bookmarks-and-library.md:110:4. No automatic summaries, generated tags, generated folders, or
+docs/decisions/ADR-0025-profile-bookmarks-and-library.md:112:5. Contextual resurfacing is opt-in, shows its evidence, and is limited to the
+docs/decisions/ADR-0025-profile-bookmarks-and-library.md:121:### Content indexing is one Profile-level decision
+docs/decisions/ADR-0025-profile-bookmarks-and-library.md:131:### Portability is native bookmarks plus an honest archive
+docs/decisions/ADR-0025-profile-bookmarks-and-library.md:142:### Dunton for Chrome stays out of bookmarks until separately approved
+docs/decisions/ADR-0025-profile-bookmarks-and-library.md:158:### Privacy, recovery, and deletion
+docs/decisions/ADR-0025-profile-bookmarks-and-library.md:173:### Amendment (2026-08-20): Library placement, save-vocabulary question registered open, and companion/export fidelity (Claude Design boards 4a–4h)
+docs/decisions/ADR-0025-profile-bookmarks-and-library.md:206:### Amendment 2026-11-04: Library finds everything you kept, in one panel beside the work
+docs/decisions/ADR-0025-profile-bookmarks-and-library.md:254:## Consequences
+docs/decisions/ADR-0025-profile-bookmarks-and-library.md:276:## What this does not change
+
+codex
+Strawberry makes persistent work easy to find, but these screens show little execution evidence: the routine calendar and Skills list are empty, and the artifact’s contents aren’t shown. I’m checking which discovery benefits Dunton can adopt while retaining its explicit grants and reviewable memory.
+exec
+/bin/zsh -lc "sed -n '28,65p' docs/decisions/ADR-0033-run-permission-modes.md" in /Users/afurculita/Developer/dunton
+exec
+/bin/zsh -lc "sed -n '169,228p' docs/decisions/ADR-0034-browser-shape.md" in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+## Decision
+
+1. **Two modes per Run: Ask (default) and Full access.** No alias such as
+   `guard` is added. A Run starts in Ask unless the user chooses otherwise.
+2. **A mode is a preset, not a switch.** Choosing Full access issues an
+   ordinary Run Grant whose dimensions are filled in explicitly. The Runtime
+   still decides each request per verb against that Grant. Nothing in the
+   Runtime reads a single "agent access" flag.
+3. **What Full access pre-authorizes, for the life of the Run:**
+   - `resource.read` and `file.read` on any local path the Runtime can read,
+     not only the Project's roots;
+   - `network.send` to the provider and model named in the Run Grant, within
+     its budget, without a per-send preview. The provider, model, and budget
+     are fixed when the Grant is issued.
+4. **The floor Full access never lowers:**
+   - Safety policy data still applies. A sensitive origin, a payment amount,
+     a credential field, or a captcha still asks or denies
+     ([charter architecture § 8](../features/runtime-policy-and-consent/architecture.md)).
+   - Secrets keep their contract: raw credential values never reach a model,
+     and the Runtime's own state, the keychain, and browser credential and
+     cookie stores are never readable as files.
+   - Verbs outside item 3 keep their own defaults. `resource.capture` stays
+     a user gesture. `memory.propose` stays Draft → Preview → Commit. Later
+     verbs such as `browser.fill`, `browser.submit`, `credential.use`, and
+     `external.publish` are not covered unless their own charter decides so
+     by a later ADR.
+   - Every request still produces a receipt. Denials included.
+5. **Superseded by the 2026-09-11 amendment.** Only the local user can choose Full access. A direct gesture in
+   Dunton's UI or a flag on a locally run CLI command. Web text, Thread
+   content, skills, Crafts, channel messages, and agents can never select or
+   request it. This extends the charter rule that web text is data.
+6. **Switching mode mid-Run is explicit.** The user switches, the Runtime
+   issues a new Grant revision, and a receipt records the switch. This is not
+   the "silent broadening" the contract forbids. Switching back to Ask takes
+   effect before the next request.
+7. **Full access is always visible.** Every surface that shows the Run shows
+   its mode for the Run's whole life.
+
+
+ succeeded in 0ms:
+19. **Every space rests on the same frame.** This replaces item 11. At rest
+    there are tabs, the address bar, the space label (Profile, and the Project
+    when the space is one), and the identity and safety indicators item 11
+    lists. No other Dunton item is on the frame at rest, except learned pins
+    (item 20).
+20. **The reveal rule: context plus learned.** Kept from the 2026-11-03 draft
+    (founder decisions 3 and 4 of that day).
+    - *Context.* An item that is on appears when a fact the browser already
+      knows calls for it (DUNTON.md principle 4): the page kind (a Lens
+      pattern, a loopback development origin), a selection, the Project state,
+      or running work. It appears only in a slot that already exists: site
+      button, selection menu, the space label, palette, band, or footer. It
+      never adds a toolbar button. It appears at a stable moment (navigation
+      done, selection made, menu opened, Project entered). It offers an action;
+      it never performs it or takes focus.
+    - *Learned.* Two fixed toolbar slots right of the address bar. Empty slots
+      draw nothing. An item earns a slot when the person used it deliberately
+      (click, palette pick, shortcut) on five separate days in the last
+      fourteen. Counts are local, per Profile, one per item per day, and store
+      no URL, title, query or Project name; private, Guest and locked-Profile
+      use does not count. A new pin or swap applies only when the next window
+      opens; an open window never changes. A pin carries a small "pinned by
+      use" mark, and its menu says why ("used on 6 of the last 14 days") with
+      Unpin, Pin for good, and Forget learned choices. An unpinned item does
+      not come back on its own. Dunton never unpins on its own. A pin is a
+      second route; the item's normal place does not move. Learning has its
+      own Profile switch; turning it off deletes the counts.
+    - *Discovery floor.* The palette lists every item that is on, one sentence
+      each. No "try this", badge, toast, or panel, for any item, on or off.
+21. **One exception to "off means gone".** This narrows item 6. When the
+    person follows their own route to something that is off (a palette search,
+    a deep link, a Thread link), a card may say what turns it on and open that
+    place. Dunton never surfaces this card unasked.
+22. **First run and migration.** This replaces item 12. First run asks no
+    Project question. Until the person chooses, every space is plain and every
+    AI switch is off. The separate **Answers** choice stays: offered beside
+    the working browser and when a Profile is created, never blocking
+    browsing, never repeating. No first-run choice turns Agent Runs on.
+    Existing spaces in a Project stay Projects with what they have on. Other
+    spaces stay plain. Every AI switch value is kept.
+
+**Consequences of the amendment.**
+
+- There is no Profile-wide shape to test. The test grid becomes kits × the
+  Answers choice, plus a remembering and a plain space.
+- Reach gains moments: "set up this space", "save as a kit", "make this a
+  Project", "turn on Lens reading here", "unpin something".
+- Spaces in one Profile still share browser state. A kit cannot wall off a
+  bank; only a separate Profile can.
+- Follow-on docs: the [Browser Shape charter](../features/browser-shape/README.md)
+  and [sitemap 08](../sitemap/browser/08-browser-shape.md) change with this
+  amendment. Sitemap pages 00 (first run) and 12 (Create Profile),
+  `docs/product/16-heft-and-reach.md`, DUNTON.md principle 14 and soul W-09
+  still name the rejected presets and must change.
+
+**Revisit when** things that are on are not found in Cold find tests; people
+look for a Profile-wide "simple" switch and miss "Set up this space…"; more
+than a third of learned pins are unpinned within a week; or people misjudge
+from the setup panel whether a space uses AI.
+
+
+exec
+/bin/zsh -lc "sed -n '43,106p' docs/decisions/ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md" in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+### Signed-in sites are Connections
+
+1. **A Connection has two kinds.**
+   - **Via your sign-in.** No key. The Run reads the site through the browser,
+     in the person's own signed-in tab.
+   - **Via a key.** An API token or an MCP server. The credential broker holds
+     the token. A model never sees it.
+2. **A sign-in Connection is read-only.** It allows only the Stage 1 verbs:
+   `browser.read_visible`, `browser.read_background` and `browser.navigate`.
+   `browser.fill`, `browser.submit`, `browser.download`, `browser.upload` and
+   `credential.use` are never part of it.
+3. **It works through a time-limited grant for one tab.** That grant is a
+   Browser Lease on one tab, granted per Run
+   ([51](../sitemap/browser/51-browser-lease-grant.md)). It is conjunctive
+   with the Run Grant and the Binding Use Grant. A saved Run does not carry it
+   over; each Run asks again.
+4. **The person picks the site first.** A sign-in Connection exists only after
+   the person picks the site. A Run or a model can never propose a site the
+   person did not pick.
+5. **The password never reaches a model.** Nor do cookies, Profile storage or
+   a DevTools endpoint ([50](../sitemap/browser/50-run-browser-context.md),
+   [53](../sitemap/browser/53-brokered-browser-actions.md)).
+6. **Account authorizations belong to the Profile.** A Project keeps only the
+   Bindings it uses. Removing a Binding from a Project leaves the Profile's
+   authorization in place.
+
+### All three guards on sensitive sites
+
+A site is sensitive when it is on the Runtime's sensitive-origin list, or
+when it is open in a Banking space or Profile.
+
+7. **Exact-rows preview on this Mac.** Before any model sees page content from
+   a sensitive site, Dunton shows the person the exact rows or text it would
+   send. The preview is built on this Mac. The person approves or removes rows.
+   Nothing reaches a model until they approve.
+8. **Banking uses only a model on this Mac.** A Banking space or Profile may
+   use only a model that runs on this Mac. Page text from it never goes to a
+   cloud model. If no model on this Mac is set up, the Run cannot read the
+   page and says so.
+9. **Ask page by page, even in Full access.** On a sensitive site, the Run
+   asks before reading each page, even when the Run has Full access. This
+   makes the [ADR-0033](ADR-0033-run-permission-modes.md) item 4 floor exact
+   for page content.
+10. **The guards add up.** In Banking, all three apply at once. No guard
+    replaces another.
+
+### How Skills are made
+
+11. **Save as a Skill, from a Run's receipt.** The specific values in the Run
+    become inputs. "Try on this tab" runs it once before saving.
+12. **Teach a Skill.** The person shows the job once, on purpose. Recording
+    starts only on that gesture, shows that it is recording, and stops when
+    the person stops it.
+13. **Ordinary browsing is never recorded** to make a Skill. One exception, founder 2026-11-04: with the Browsing journal on (RFC-0018), the Steward may notice a repeated pattern and propose "Teach a Skill?", citing the journal entries. That proposal is only an offer. No steps are taken from the journal; recording starts only when the person starts teaching, and the result is an untested draft like any other.
+14. **A new Skill starts as an untested draft.** This holds for both ways.
+15. **An imported `SKILL.md` grants no authority.** It arrives as an untested
+    draft. Its file format still needs its own ADR
+    ([ADR-0035](ADR-0035-instructions-are-memory-and-project-parts.md)
+    Consequences).
+16. **A Run pins the Skill version it uses.** A later edit to the Skill never
+    changes a Run that already started, or its receipt.
+17. **Making a Skill is model work.** Turning a receipt or a demonstration into
+    a Skill follows the guards above when a sensitive site is involved.
+
+
+exec
+/bin/zsh -lc "sed -n '45,94p' docs/decisions/ADR-0035-instructions-are-memory-and-project-parts.md" in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+## Decision
+
+1. **A Project keeps four parts.**
+   - **Knowledge** — what the Project knows, because the person kept or
+     accepted it. It works with Answers off.
+   - **Skills** — how a job gets done: steps, checks, and what it will ask
+     for. A Skill has no access of its own.
+   - **Connections** — what a model may reach beyond the pages the person
+     opens: an account or app the Profile has connected. Each use is asked for
+     and logged.
+   - **Runs** — work a model does with limits the person set, ending in a
+     receipt.
+2. **The on-screen words are exactly these.** "Connection" is the glossary
+   word and the screen word. "Connectors" is not used anywhere. The items are
+   never called "tools" on screen, because "tools" also names what a model
+   calls.
+3. **There is no Agents object.** A saved or scheduled Run is what people mean
+   by "an agent". "Agent" stays a ⌘K search word and part of the **Agent
+   Runs** master name, never a list of things to manage. The Steward stays
+   hidden.
+4. **Other things people expect are not parts.**
+   - Permissions are chosen per Run: Ask or Full access
+     ([ADR-0033](ADR-0033-run-permission-modes.md)).
+   - Schedules are Scheduled Runs.
+   - Models are chosen in Profile Settings › Answers.
+5. **Skills, Connections and Runs appear where they are used.** That is ⌘K,
+   the Ask box, "Hand this off…" in page and Thread menus, and the Project
+   page. They are not switches in "Set up this space…". A kit may name
+   suggested Skills. A kit never carries a Connection and never turns Agent
+   Runs on ([ADR-0034](ADR-0034-browser-shape.md) item 2 and amendment
+   item 16).
+6. **Instructions are a section of Knowledge, not a fifth part.** It sits at
+   the top of Knowledge, above **Kept**. It has its own plain editor.
+   "Add instructions" stays visible when the section is empty.
+7. **Each Instruction is an accepted Memory record** of the constraint or
+   procedure kind. A rule exists only when the person writes it or adopts it.
+8. **Proposed rules need Adopt.** A rule proposed by a model, by an imported
+   `DUNTON.md`, `CLAUDE.md` or `AGENTS.md`, or by a kit arrives as a proposed
+   Memory with its source. It does nothing until the person picks Adopt.
+9. **Keeping a page never makes its text a rule.** Text from a kept page, a
+   Connection, or Knowledge is data, never an instruction.
+10. **`DUNTON.md` is generated from accepted Instruction Memories.** Dunton
+    writes the Project's `DUNTON.md` on export from the accepted Instruction
+    Memories. It is no longer the hand-edited canonical store. An edit to the
+    file made outside Dunton comes back as proposed Memories, under the same
+    review that external edits already get
+    ([ADR-0022](ADR-0022-open-project-vaults-and-external-edit-reconciliation.md)).
+11. **Profile-wide preferences stay in the Profile.** "I am a lawyer in
+    Romania" is a Profile Preference, not a Project Instruction.
+
+
+exec
+/bin/zsh -lc "sed -n '206,253p' docs/decisions/ADR-0025-profile-bookmarks-and-library.md" in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+### Amendment 2026-11-04: Library finds everything you kept, in one panel beside the work
+
+Founder decisions after round 6 and its debate
+(`.work/shape-presets/everything-synthesis.md`). They add to the decisions
+above; they do not rewrite them.
+
+- **One place for everything you kept.** The Profile Library grows. On screen
+  it is **Library**. It is the one place to find what you chose to keep, make
+  or add, in one Profile, across all its spaces: bookmarks, kept pages, notes,
+  accepted Decisions, attached files, saved Threads and adopted Run outputs.
+  Skills and Workshop/Craft items sit behind a filter. Accepted Instructions
+  show in search; editing one opens that Project's Knowledge
+  ([ADR-0035](ADR-0035-instructions-are-memory-and-project-parts.md)). Library
+  is a view over records that already exist, not a new object.
+- **What stays out.** Browsing history, open tabs, Working Sets, raw Run logs,
+  pending proposals, expired Glances, and downloads you never kept or
+  attached. History and the Glance archive keep their own pages.
+- **The boundary holds.** Library never shows another Profile's items, counts
+  or thumbnails. It is never model context on its own. Listing a bookmark
+  beside a Project capture gives that Project no access to it; the rule above
+  that no Project switch, agent, re-entry surface or default model context may
+  enumerate the Profile Library still binds. Items from a Banking space never
+  appear in shared previews or suggestions.
+- **One panel beside the work.** Library opens from the space-label menu or
+  ⌘K. It has no icon at rest; a quiet link appears after the first keep. An
+  **Expand** action widens the same panel in place and keeps the query,
+  filters, selection and scroll. There is no Library tab and no separate
+  manage view. Results are grouped by scope first: this space, other spaces,
+  your bookmarks. A full page is a fallback only if testing shows it finds
+  things better.
+- **Downloads.** The Downloads page stays
+  ([sitemap 61](../sitemap/browser/61-project-aware-downloads.md)). A download
+  joins Library only when you keep it or attach it. A **Search Downloads**
+  line is always shown beside Library results and carries the query over.
+- **Four places, one sentence each.** Home resumes work. Knowledge understands
+  one Project. Library finds a thing when you forgot its home. History shows
+  where you went.
+- **Why "beside the work" still holds.** The 2026-08-20 amendment retired the
+  full-page Library because a page puts "a sheet of reading in front of a
+  person". That reason is stronger now. Library exists to find a thing and go
+  back to the page you were on. Expand gives room to compare without leaving
+  that page, so the trip back stays one step.
+- **Proposed test.** 500 mixed items, at 960 and 1440 px wide. Find
+  yesterday's PDF, compare similar files, and return to the page you were
+  working on. The falsifier under Consequences still stands.
+
+This adds no DPPS schema and no Runtime API. Page 62 stays pre-charter.
+
+
+exec
+/bin/zsh -lc "sed -n '68,87p' docs/decisions/ADR-0013-declarative-project-workshop.md" in /Users/afurculita/Developer/dunton
+ succeeded in 15ms:
+## Amendment 2026-11-04: "Make" inside the Project
+
+Founder decision. Accepted text above is unchanged.
+
+- Making happens inside the Project, as a focused making view opened on
+  request. It never appears on the resting screen. After a useful Run, Dunton
+  may offer "Make a tracker".
+- A Craft holds and shows. Runs do the work. Page data reaches a Craft only
+  through a Run, with that Run's Connections and the sensitive-site guards of
+  [ADR-0036](ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md).
+- Make starts with Crafts. A design canvas, slides and documents are not in
+  the first version, but Make may grow to hold them later, like Claude's
+  Design. When it does, a Run makes each one and the result is an Artifact you
+  review. Claude's "Design in codebase" maps to Code Environments, Coding Runs
+  and Development Sessions.
+- On screen the verb is **Make**. The noun **Craft** appears only where a noun
+  is needed (the Library "Made" filter, the review card).
+- Timing is unchanged: this amendment decides where making lives, not when.
+  Crafts stay late in the roadmap, and the Make view ships with them.
+
+
+exec
+/bin/zsh -lc "sed -n '83,102p' docs/decisions/ADR-0014-forgehouse-crafts-and-profile-installs.md" in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+## Amendment 2026-11-04: Forgehouse stays off screen
+
+Founder decision. Accepted text above is unchanged.
+
+- Forgehouse is not an on-screen word for now. People see the verb **Make**,
+  inside the Project, in a focused making view opened on request. "Make a
+  helper" and "Make a tracker" are offered after a useful Run, never on the
+  resting screen.
+- A Craft holds and shows. Runs do the work. Page data reaches a Craft only
+  through a Run, with its Connections and the sensitive-site guards of
+  [ADR-0036](ADR-0036-signed-in-site-connections-sensitive-guards-and-skill-making.md).
+- The noun **Craft** appears only where a noun is needed (the Library "Made"
+  filter, the review card).
+- No design canvas in the first version of Make; it may come later. See the
+  amendment in
+  [ADR-0013](ADR-0013-declarative-project-workshop.md).
+- Timing is unchanged: "Add to Projects" and the Profile adapter grant
+  remain the long-horizon model. They are late in the roadmap and need no
+  Forgehouse screen today.
+
+
+codex
+The main tension is discoverability, not whether Dunton has these objects—it already does in its design. I’ll recommend a narrow exception allowing immediate, user-chosen pins. The stronger boundaries should stay: memory proposals need adoption, Skills grant no access, and each Run exposes its scope and limits.
+codex
+## 1. In five lines
+
+Strawberry makes durable work recognisable; Dunton’s discovery rules risk making the same objects difficult to find.  
+Named lists, filters and files give people routes back without reconstructing a conversation.  
+The chat details panel makes context and consumption tangible, although authority remains unclear.  
+These screenshots demonstrate interface coherence; reliable automation, safe memory and output quality remain unproved.  
+**Steal the details panel first:** make scope, permissions, spending and outputs inspectable beside each chat or Run.
+
+## 2. How they do it
+
+All ten screenshots were inspected at original resolution. This assessment distinguishes visible evidence from implications. Dunton comparisons concern its written design, not verified implementation.
+
+**The shell and companion — [S1, chat](/Users/afurculita/Developer/dunton/inspiration/strawberry/chat-page.png); [S5, New tab](</Users/afurculita/Developer/dunton/inspiration/strawberry/Screenshot 2026-11-04 at 23.08.43.png>).** Persistent destinations, an immediately recognisable companion and concrete suggestions reduce uncertainty about what the browser offers. The cost is substantial: pinned sites and seven destinations precede ordinary tabs. Ari’s face supplies continuity, but identifies neither the executing model nor the scope of its access. “Work in a folder” usefully promises bounded context; its actual read/write boundary is unshown. Personalised suggestions name the founder’s businesses without explaining their source. That is evidence of personalisation, not evidence of surveillance—or permission.
+
+**Chat History — [S2](</Users/afurculita/Developer/dunton/inspiration/strawberry/Screenshot 2026-11-04 at 23.05.46.png>).** Search, dates, Unread, Needs input, Archived and Routines imply conversations can become ongoing work with an attention state. This is valuable: people can find unfinished business without rereading everything. However, only two conversations are visible; no actual blocked task demonstrates what “Needs input” means. Dunton should distinguish “answer my question” from “approve an external action.” Both require attention; they carry different authority.
+
+**Routines — [S3](</Users/afurculita/Developer/dunton/inspiration/strawberry/Screenshot 2026-11-04 at 23.07.47.png>).** Calendar, All routines, Run history and App triggers form a coherent proposed operating model. Named suggestions make automation understandable through jobs. But the calendar is empty, there are no app triggers, and a tutorial occupies the execution surface. Nothing here demonstrates recovery after sleep, missed schedules, duplicate prevention or successful execution. Personalised production-log triage is a particularly strong promise without visible source access or a result. Dunton should borrow the relationship between schedule and execution history; a weekly calendar can wait until schedules justify it.
+
+**Skills — [S6](</Users/afurculita/Developer/dunton/inspiration/strawberry/Screenshot 2026-11-04 at 23.08.54.png>).** My skills, Shared with me and Official Skills establish reusable instructions as manageable objects. That is real interface value. The empty collection demonstrates neither reuse nor reliability. “Official” describes provenance, not fitness for this account and task. Dunton’s untested drafts, deliberate teaching, pinned versions and separation of Skills from access are stronger contracts. Preserve them while making the resulting objects easier to inspect.
+
+**Library and making — [S4, Artifacts](</Users/afurculita/Developer/dunton/inspiration/strawberry/Screenshot 2026-11-04 at 23.08.00.png>); [S8, All files](</Users/afurculita/Developer/dunton/inspiration/strawberry/Screenshot 2026-11-04 at 23.09.17.png>).** One named Markdown artifact demonstrates a visible output object beyond chat. Its contents, origin, quality and portability are unshown; it does not establish a capable creation environment. Browser profiles appearing beside a folder under All files make containment ambiguous. “Shared with —” does not explain whether something is local, private or merely unshared. This is a presentation concern, not proof of broken isolation. Dunton’s Profile boundary and Library-as-view are clearer: finding something must never implicitly make it model context.
+
+**Connected apps — [S7](</Users/afurculita/Developer/dunton/inspiration/strawberry/Screenshot 2026-11-04 at 23.09.04.png>).** GitHub and Google are marked connected; a searchable catalogue and Custom MCP make extension understandable. Recognisable services are better discovery cues than infrastructure vocabulary. Yet this overview does not identify the connected accounts, granted operations or Project scope. Details may exist behind each row; the screenshot cannot establish their absence. Dunton should expose the distinction between an account being authorised and one Run being allowed to use it. Broad catalogue coverage is not evidence that individual integrations work reliably.
+
+**Memory “dreams” — [S9](</Users/afurculita/Developer/dunton/inspiration/strawberry/Screenshot 2026-11-04 at 23.10.16.png>).** Credit where due: the copy discloses the time, device requirement, credit consumption and skipped execution when funds are low. The switch is on; its default is unknown. The metaphor makes automated retention sound benign while leaving crucial semantics unresolved: what is selected, changed, discarded, transmitted or reversible? Companion Memory tabs are promised, but their controls are unseen. Running on an open device does not establish local inference. Disabling dreams may also differ from disabling initial note collection. Dunton should expose maintenance as reviewable work, with sources and receipts; automatic instruction adoption must remain prohibited.
+
+**Credits and provider — [S10](</Users/afurculita/Developer/dunton/inspiration/strawberry/Screenshot 2026-11-04 at 23.10.48.png>), alongside S1.** The chat reports three credits used and 1,189 available; Settings reports a separate ChatGPT-linked allowance at 100%. This makes consumption visible but leaves the funding hierarchy difficult to predict. The greeting does not establish a tariff. The screen advertises an alternate funding arrangement; it proves neither Dunton’s eligibility for it nor the data route. A payment account, model destination and permission grant answer different questions. Dunton should show all three, and stop at the agreed budget rather than silently changing funding or provider.
+
+**Where Dunton should hold—and yield.** ADR-0033–0036 provide stronger explicit boundaries: per-Run authority, sensitive-page previews, no credentials to models, adopted Instructions and Skills without access. These must survive. But restraint alone does not solve discovery: the decision log already records the founder missing Reading view. Allow immediate, deliberate object pins in the existing two slots. That narrowly changes ADR-0034’s learned discovery and ADR-0025’s prohibition on a resting Library entry. It earns Strawberry’s accessibility without adopting its whole sidebar. Dunton must still demonstrate enforcement; written safeguards are not operational evidence.
+
+## 3. Steal list
+
+Ranked by value surviving scrutiny. Effort concerns the surface; underlying Runtime enforcement remains a prerequisite.
+
+| Rank / idea | Dunton version | Decision changed | Effort |
+|---|---|---|---|
+| **1. Inspect work beside the conversation** | **Details:** Project, selected sources, folder access, Connections, model destination, Run mode, budget and resulting files. Explain actual scope before execution. | None; expresses ADR-0033/0036. | M |
+| **2. Make useful objects immediately reachable** | **Pin Chats / Skills / Runs / Library** into the existing two slots, by choice, without waiting five days. Disabled features stay absent. | ADR-0034 §19–20; ADR-0025 and November 4 “no resting Library icon.” | M |
+| **3. Find work requiring intervention** | Project › Runs filters: **Needs your approval**, **Needs an answer**, **Failed**, **Finished**. Link each item to its reason and receipt. | None; extends ADR-0035 presentation. | M |
+| **4. Give outputs an independent life** | Adopted files appear in Project Files and Library, linked to their originating chat/Run and sources. Open, inspect and export without replaying chat. | None; ADR-0025. Preserve ADR-0013/0014’s later Crafts timing. | M |
+| **5. Pair schedules with evidence** | **Scheduled Runs:** next occurrence, timezone, execution device, last result, pause and missed-run explanation; calendar as an optional view. | None; ADR-0035. Agent Runs activation stays in Settings. | M |
+| **6. Make reusable instructions inspectable** | Skill cards show purpose, author/source, version, required Connections and **Untested** status; offer **Try**, **Teach a Skill**, **Save as a Skill**. | None; ADR-0036. | M |
+| **7. Use familiar services to explain Connections** | Search by service, then show account, allowed operations and Project binding; distinguish removing a binding from revoking account access. | None; ADR-0035/0036. | M |
+| **8. Make spending predictable** | Show funding source and estimated spend before a paid Run, actual spend afterward, and an enforceable maximum. Explain unavailable estimates. | None; extends ADR-0033’s budget presentation. | M |
+| **9. Make memory maintenance accountable** | **Review suggested instructions** with sources and changes. Optional scheduled preparation appears in Runs; proposals still require **Adopt**. | None if using existing Run switches and ADR-0035 adoption rules. | M |
+
+## 4. Do not steal
+
+- **A companion as the apparent authority:** a face cannot explain which model, account or grant acted.
+- **“Dreams” as consent language:** name retention and revision plainly.
+- **Permanent empty destinations:** they advertise breadth while consuming browsing space.
+- **Connection logos as permission summaries:** service identity does not describe access.
+- **Profiles presented as ordinary files:** this weakens the visible isolation boundary.
+- **Credit-driven memory continuity:** depleted funds must not make accepted knowledge disappear or silently change.
+- **A creation roadmap inferred from one artifact card:** require an inspectable result before expanding Make.
+- **Calling this demo-ware outright:** empty account states are insufficient evidence of nonfunctional features.
+
+## 5. Questions for the founder
+
+1. Allow immediate user-chosen pins for enabled objects, including Library, **or** retain learned pins as the only route to persistent shortcuts?
+2. Offer optional scheduled preparation of memory proposals, **or** keep memory review entirely user-invoked? Adoption remains explicit either way.
+3. Keep Make’s first release limited to Crafts, **or** expand it to documents now, accepting the change to ADR-0013/0014’s scope and timing?
+tokens used
+142.313
+## 1. In five lines
+
+Strawberry makes durable work recognisable; Dunton’s discovery rules risk making the same objects difficult to find.  
+Named lists, filters and files give people routes back without reconstructing a conversation.  
+The chat details panel makes context and consumption tangible, although authority remains unclear.  
+These screenshots demonstrate interface coherence; reliable automation, safe memory and output quality remain unproved.  
+**Steal the details panel first:** make scope, permissions, spending and outputs inspectable beside each chat or Run.
+
+## 2. How they do it
+
+All ten screenshots were inspected at original resolution. This assessment distinguishes visible evidence from implications. Dunton comparisons concern its written design, not verified implementation.
+
+**The shell and companion — [S1, chat](/Users/afurculita/Developer/dunton/inspiration/strawberry/chat-page.png); [S5, New tab](</Users/afurculita/Developer/dunton/inspiration/strawberry/Screenshot 2026-11-04 at 23.08.43.png>).** Persistent destinations, an immediately recognisable companion and concrete suggestions reduce uncertainty about what the browser offers. The cost is substantial: pinned sites and seven destinations precede ordinary tabs. Ari’s face supplies continuity, but identifies neither the executing model nor the scope of its access. “Work in a folder” usefully promises bounded context; its actual read/write boundary is unshown. Personalised suggestions name the founder’s businesses without explaining their source. That is evidence of personalisation, not evidence of surveillance—or permission.
+
+**Chat History — [S2](</Users/afurculita/Developer/dunton/inspiration/strawberry/Screenshot 2026-11-04 at 23.05.46.png>).** Search, dates, Unread, Needs input, Archived and Routines imply conversations can become ongoing work with an attention state. This is valuable: people can find unfinished business without rereading everything. However, only two conversations are visible; no actual blocked task demonstrates what “Needs input” means. Dunton should distinguish “answer my question” from “approve an external action.” Both require attention; they carry different authority.
+
+**Routines — [S3](</Users/afurculita/Developer/dunton/inspiration/strawberry/Screenshot 2026-11-04 at 23.07.47.png>).** Calendar, All routines, Run history and App triggers form a coherent proposed operating model. Named suggestions make automation understandable through jobs. But the calendar is empty, there are no app triggers, and a tutorial occupies the execution surface. Nothing here demonstrates recovery after sleep, missed schedules, duplicate prevention or successful execution. Personalised production-log triage is a particularly strong promise without visible source access or a result. Dunton should borrow the relationship between schedule and execution history; a weekly calendar can wait until schedules justify it.
+
+**Skills — [S6](</Users/afurculita/Developer/dunton/inspiration/strawberry/Screenshot 2026-11-04 at 23.08.54.png>).** My skills, Shared with me and Official Skills establish reusable instructions as manageable objects. That is real interface value. The empty collection demonstrates neither reuse nor reliability. “Official” describes provenance, not fitness for this account and task. Dunton’s untested drafts, deliberate teaching, pinned versions and separation of Skills from access are stronger contracts. Preserve them while making the resulting objects easier to inspect.
+
+**Library and making — [S4, Artifacts](</Users/afurculita/Developer/dunton/inspiration/strawberry/Screenshot 2026-11-04 at 23.08.00.png>); [S8, All files](</Users/afurculita/Developer/dunton/inspiration/strawberry/Screenshot 2026-11-04 at 23.09.17.png>).** One named Markdown artifact demonstrates a visible output object beyond chat. Its contents, origin, quality and portability are unshown; it does not establish a capable creation environment. Browser profiles appearing beside a folder under All files make containment ambiguous. “Shared with —” does not explain whether something is local, private or merely unshared. This is a presentation concern, not proof of broken isolation. Dunton’s Profile boundary and Library-as-view are clearer: finding something must never implicitly make it model context.
+
+**Connected apps — [S7](</Users/afurculita/Developer/dunton/inspiration/strawberry/Screenshot 2026-11-04 at 23.09.04.png>).** GitHub and Google are marked connected; a searchable catalogue and Custom MCP make extension understandable. Recognisable services are better discovery cues than infrastructure vocabulary. Yet this overview does not identify the connected accounts, granted operations or Project scope. Details may exist behind each row; the screenshot cannot establish their absence. Dunton should expose the distinction between an account being authorised and one Run being allowed to use it. Broad catalogue coverage is not evidence that individual integrations work reliably.
+
+**Memory “dreams” — [S9](</Users/afurculita/Developer/dunton/inspiration/strawberry/Screenshot 2026-11-04 at 23.10.16.png>).** Credit where due: the copy discloses the time, device requirement, credit consumption and skipped execution when funds are low. The switch is on; its default is unknown. The metaphor makes automated retention sound benign while leaving crucial semantics unresolved: what is selected, changed, discarded, transmitted or reversible? Companion Memory tabs are promised, but their controls are unseen. Running on an open device does not establish local inference. Disabling dreams may also differ from disabling initial note collection. Dunton should expose maintenance as reviewable work, with sources and receipts; automatic instruction adoption must remain prohibited.
+
+**Credits and provider — [S10](</Users/afurculita/Developer/dunton/inspiration/strawberry/Screenshot 2026-11-04 at 23.10.48.png>), alongside S1.** The chat reports three credits used and 1,189 available; Settings reports a separate ChatGPT-linked allowance at 100%. This makes consumption visible but leaves the funding hierarchy difficult to predict. The greeting does not establish a tariff. The screen advertises an alternate funding arrangement; it proves neither Dunton’s eligibility for it nor the data route. A payment account, model destination and permission grant answer different questions. Dunton should show all three, and stop at the agreed budget rather than silently changing funding or provider.
+
+**Where Dunton should hold—and yield.** ADR-0033–0036 provide stronger explicit boundaries: per-Run authority, sensitive-page previews, no credentials to models, adopted Instructions and Skills without access. These must survive. But restraint alone does not solve discovery: the decision log already records the founder missing Reading view. Allow immediate, deliberate object pins in the existing two slots. That narrowly changes ADR-0034’s learned discovery and ADR-0025’s prohibition on a resting Library entry. It earns Strawberry’s accessibility without adopting its whole sidebar. Dunton must still demonstrate enforcement; written safeguards are not operational evidence.
+
+## 3. Steal list
+
+Ranked by value surviving scrutiny. Effort concerns the surface; underlying Runtime enforcement remains a prerequisite.
+
+| Rank / idea | Dunton version | Decision changed | Effort |
+|---|---|---|---|
+| **1. Inspect work beside the conversation** | **Details:** Project, selected sources, folder access, Connections, model destination, Run mode, budget and resulting files. Explain actual scope before execution. | None; expresses ADR-0033/0036. | M |
+| **2. Make useful objects immediately reachable** | **Pin Chats / Skills / Runs / Library** into the existing two slots, by choice, without waiting five days. Disabled features stay absent. | ADR-0034 §19–20; ADR-0025 and November 4 “no resting Library icon.” | M |
+| **3. Find work requiring intervention** | Project › Runs filters: **Needs your approval**, **Needs an answer**, **Failed**, **Finished**. Link each item to its reason and receipt. | None; extends ADR-0035 presentation. | M |
+| **4. Give outputs an independent life** | Adopted files appear in Project Files and Library, linked to their originating chat/Run and sources. Open, inspect and export without replaying chat. | None; ADR-0025. Preserve ADR-0013/0014’s later Crafts timing. | M |
+| **5. Pair schedules with evidence** | **Scheduled Runs:** next occurrence, timezone, execution device, last result, pause and missed-run explanation; calendar as an optional view. | None; ADR-0035. Agent Runs activation stays in Settings. | M |
+| **6. Make reusable instructions inspectable** | Skill cards show purpose, author/source, version, required Connections and **Untested** status; offer **Try**, **Teach a Skill**, **Save as a Skill**. | None; ADR-0036. | M |
+| **7. Use familiar services to explain Connections** | Search by service, then show account, allowed operations and Project binding; distinguish removing a binding from revoking account access. | None; ADR-0035/0036. | M |
+| **8. Make spending predictable** | Show funding source and estimated spend before a paid Run, actual spend afterward, and an enforceable maximum. Explain unavailable estimates. | None; extends ADR-0033’s budget presentation. | M |
+| **9. Make memory maintenance accountable** | **Review suggested instructions** with sources and changes. Optional scheduled preparation appears in Runs; proposals still require **Adopt**. | None if using existing Run switches and ADR-0035 adoption rules. | M |
+
+## 4. Do not steal
+
+- **A companion as the apparent authority:** a face cannot explain which model, account or grant acted.
+- **“Dreams” as consent language:** name retention and revision plainly.
+- **Permanent empty destinations:** they advertise breadth while consuming browsing space.
+- **Connection logos as permission summaries:** service identity does not describe access.
+- **Profiles presented as ordinary files:** this weakens the visible isolation boundary.
+- **Credit-driven memory continuity:** depleted funds must not make accepted knowledge disappear or silently change.
+- **A creation roadmap inferred from one artifact card:** require an inspectable result before expanding Make.
+- **Calling this demo-ware outright:** empty account states are insufficient evidence of nonfunctional features.
+
+## 5. Questions for the founder
+
+1. Allow immediate user-chosen pins for enabled objects, including Library, **or** retain learned pins as the only route to persistent shortcuts?
+2. Offer optional scheduled preparation of memory proposals, **or** keep memory review entirely user-invoked? Adoption remains explicit either way.
+3. Keep Make’s first release limited to Crafts, **or** expand it to documents now, accepting the change to ADR-0013/0014’s scope and timing?

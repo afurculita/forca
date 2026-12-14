@@ -1,0 +1,38 @@
+competitor	name	status	summary
+arc	Spaces	ga	Tab groupings with own themes and profiles.
+arc	Air Traffic Control	ga	Route external links to chosen space.
+ardia	Profiles	ga	Separate logins, history, extensions, colour per profile; swipe sidebar to switch.
+ardia	Profile switch shortcuts	ga	Ctrl+1-9 and swipe to switch; dock menu per-profile windows.
+ardia	Spaces	beta	Spaces with colour and rename (partial).
+ardia	Share data between profiles	ga	Optional shared data across profiles.
+aside	Multiple profiles	ga	Several profiles mapped to CLI account ids u0/u1.
+aside	Profile routing of agent sessions	ga	Choose which profile/account an agent session uses.
+aside	CLI default profile	ga	Set default profile for CLI commands.
+brave	Containers	ga	Isolates cookies/storage between groups of tabs without an extension; reorderable, mini icon, name on hover card.
+brave	Temporary containers	beta	Containers that are discarded after use (command-line switch).
+brave	Multiple profiles	ga	Separate browser profiles with own data.
+browseros	Multi-window and multi-profile agent	ga	Agent works across several windows and profiles.
+crest	Spaces with isolated data	ga	Each Space has its own cookies, site data, history, archive, tabs, extensions and permissions.
+crest	Space reorder and next/previous	ga	Reorder Spaces in Settings; Next/Previous Space wraps around.
+crest	Private Spaces	ga	Temporary storage, no history, restoration or sync; may require device authentication and relock.
+dia	Profiles	ga	Profiles (successor to Arc Spaces).
+edge	Workspaces	ga	Group tabs by project; auto-save and cloud sync; shareable.
+firefox	Profile management	ga	Multiple profiles with a profile manager.
+firefox	Containers	ga	Isolated logins in one window; reorderable.
+opera	Workspaces	ga	Separate sets of tab groups.
+safari	Profiles	ga	Separate history, extensions, Tab Groups, favourites and cookies (Personal, Work).
+vivaldi	Workspaces	ga	Organize tabs into switchable categories.
+vivaldi	User Profiles	ga	Several profiles in one installation.
+zen	Workspaces (Spaces)	ga	Group tabs by project into Spaces and switch between them, each with its own pinned tabs.
+zen	Space themes and icons	ga	Give each Space a name, icon and colour/gradient theme.
+zen	Space switching shortcuts	ga	Switch to Space N with default macOS shortcuts.
+zen	Spaces menu in macOS menu bar	ga	Switch Spaces from the native menu bar.
+zen	Swipe between Spaces	ga	Swipe on the trackpad to change Space; swiping was improved.
+zen	Create new Space shortcut	ga	Keyboard shortcut option to create a new Space.
+zen	Faster Space creation	ga	Space creation flow is quicker.
+zen	Per-window Space restore	ga	Session restore remembers each window's Space.
+zen	Unload all Spaces except current	ga	Context menu item frees memory by unloading other Spaces.
+zen	Space Routing	ga	Route links and domains to specific Spaces automatically.
+zen	Add Route for Domain	ga	Context menu item to add a Space route for a domain.
+zen	--space command-line option	ga	Launch Zen into a chosen Space from the command line.
+zen	Containers (per-Space container tabs)	ga	Use Firefox containers for isolated logins; container management UI improved and reorderable.

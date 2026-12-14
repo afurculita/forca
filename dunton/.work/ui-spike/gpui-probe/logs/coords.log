@@ -1,0 +1,12 @@
+[probe-gpui] pid=83332 route=composition focus_fix=true url=file:///Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/GPUIProbe.app/Contents/Resources/probe.html
+[probe-cef] patched GPUIApplication: protocols(cr=1 control=1 cef=1) sendEvent added=1
+[probe-cef] root_cache_path=/private/tmp/gpui-probe-cef-Kjc5vt helper=/Users/afurculita/Developer/dunton/.work/ui-spike/gpui-probe/GPUIProbe.app/Contents/Frameworks/cefsimple Helper.app/Contents/MacOS/cefsimple Helper pump_max_ms=33
+[probe-cef] context initialized
+[probe-cef] CefInitialize ok
+[probe-gpui] creating CEF browser in "composition surface" parent=0x1040165f780 bounds=Bounds { origin: Point { x: 0px, y: 64px }, size: Size { 1100px × 716px } }
+[probe-cef] browser created id=1
+[probe-cef] FOCUS page got focus
+[probe-cef] browser view CefBrowserHostView 0x10401665180 in parent NSView 0x1040165f780 frame=1100x716
+[probe-cef] FOCUS page got focus
+[probe-gpui] GPUI blurred: the page took keyboard focus
+[probe-gpui] GPUI blurred: the page took keyboard focus

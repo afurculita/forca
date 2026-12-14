@@ -1,0 +1,161 @@
+/* ═══════════════════════════════════════════════════════════════
+   DUNTON DESIGN SYSTEM — Tailwind v4 Theme Bridge
+
+   Maps CSS custom properties to Tailwind's --color-* namespace
+   so semantic classes (bg-primary, text-muted-foreground, etc.)
+   resolve correctly, and exposes the Dunton signature tokens
+   (zones, receipt, glass, needle motion) as utilities. Import this
+   in your app's global.css after importing tailwindcss.
+   ═══════════════════════════════════════════════════════════════ */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Dunton signature — magenta system + P2 source ground */
+  --color-dn-accent: var(--dn-accent);
+  --color-dn-accent-text: var(--dn-accent-text);
+  --color-dn-on-accent: var(--dn-on-accent);
+  --color-dn-accent-dim: var(--dn-accent-dim);
+  --color-dn-accent-hair: var(--dn-accent-hair);
+  --color-dn-source: var(--dn-surface-source);
+  --color-dn-subtle: var(--dn-text-subtle);
+  --color-dn-contour: var(--dn-contour-ink);
+  --color-dn-delta: var(--dn-signal-delta);
+  --color-dn-ill-line: var(--dn-ill-line);
+
+  /* Zones — chrome / tray / review / receipt / status */
+  --color-zone-chrome: var(--dn-zone-chrome);
+  --color-zone-chrome-ground: var(--dn-zone-chrome-ground);
+  --color-zone-chrome-ink: var(--dn-zone-chrome-ink);
+  --color-zone-tray: var(--dn-zone-tray);
+  --color-zone-tray-ground: var(--dn-zone-tray-ground);
+  --color-zone-tray-ink: var(--dn-zone-tray-ink);
+  --color-zone-review: var(--dn-zone-review);
+  --color-zone-review-ground: var(--dn-zone-review-ground);
+  --color-zone-review-ink: var(--dn-zone-review-ink);
+  --color-zone-receipt: var(--dn-zone-receipt);
+  --color-zone-receipt-ground: var(--dn-zone-receipt-ground);
+  --color-zone-receipt-ink: var(--dn-zone-receipt-ink);
+  --color-zone-status: var(--dn-zone-status);
+  --color-zone-status-ground: var(--dn-zone-status-ground);
+  --color-zone-status-ink: var(--dn-zone-status-ink);
+  --color-status-cta: var(--dn-status-cta);
+  --color-status-cta-foreground: var(--dn-status-cta-foreground);
+
+  --color-sidebar: var(--sidebar-background);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Instrument bezel — radii nest inward; tape = printed matter (3px) */
+  --radius-tape: var(--dn-r-tape);
+  --radius-sm: var(--dn-r-inner);
+  --radius-md: var(--dn-r-control);
+  --radius-lg: var(--dn-r-card);
+  --radius-xl: var(--dn-r-shell);
+
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+
+  --font-family-sans: var(--font-sans);
+  --font-family-mono: var(--font-mono);
+  --font-family-display: var(--font-display);
+
+  /* "The needle, with play" — springy settle; pop for stamps/confetti */
+  --ease-needle: var(--ease-needle);
+  --ease-pop: var(--ease-pop);
+  --ease-exit: var(--ease-exit);
+
+  --animate-accordion-down: accordion-down 0.2s var(--ease-needle);
+  --animate-accordion-up: accordion-up 0.2s var(--ease-exit);
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+}
+
+/* ─── Reduced-motion guarantee ─────────────────────────────────
+   Hard-rule per workspace accessibility contract: any surface
+   importing this design system honors prefers-reduced-motion.
+   Apps may still add app-level animations; this catches them.
+   ─────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ─── Scrollbar styling ────────────────────────────────────────
+   Workspace-wide thin, theme-aware scrollbar. Uses --border so
+   it follows the active theme automatically. Sits in @layer base
+   so any unlayered per-app override wins via cascade.
+   ─────────────────────────────────────────────────────────────── */
+@layer base {
+  ::-webkit-scrollbar {
+    width: 5px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 5px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+}

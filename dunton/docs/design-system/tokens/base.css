@@ -1,0 +1,9 @@
+/* Dunton base — minimal reset + a11y primitives. */
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font:var(--text-body);color:var(--text-1);background:var(--surface-page);font-variant-numeric:var(--numeric);-webkit-font-smoothing:antialiased}
+a{color:var(--accent-text);text-decoration:none}
+a:hover{color:var(--text-1);text-decoration:underline;text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;border-radius:var(--r-inner)}
+::selection{background:var(--accent-dim);color:var(--text-1)}
+kbd{font:500 var(--fs-micro)/1 var(--font-mono);padding:3px 5px;border-radius:var(--r-inner);background:var(--surface-sunken);border:1px solid var(--hair-strong);color:var(--text-2)}
+hr{border:0;border-top:1px solid var(--hair)}

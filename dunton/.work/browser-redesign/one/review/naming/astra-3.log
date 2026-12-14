@@ -1,0 +1,89 @@
+2026-10-28T06:37:11.059089Z ERROR codex_models_manager::manager: failed to refresh available models: request timed out
+OpenAI Codex v0.164.0
+--------
+workdir: /Users/afurculita/Developer/dunton
+model: gpt-6-astra
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: ultra
+reasoning summaries: none
+session id: 01a1813a-067f-7252-907b-013dd137e74d
+--------
+user
+Your lens: you localise software into 40 languages and design for screen readers; you reject names that break in translation or read badly aloud
+
+# Name two things in the Dunton browser
+
+The founder wants names that are simple and understood at once, by anyone. You are one of several namers
+working blind. Propose names; do not read any files.
+
+## Thing 1 (today called "Persona", which is jargon)
+
+A second set of site sign-ins inside one Profile. Each one has its own cookies and site storage, so you can be
+signed into two Google accounts (or two Slack workspaces) in the same Profile at the same time, side by side.
+History, bookmarks, saved passwords, extensions and settings stay shared with the Profile. Each one has a name,
+an icon and a colour that the person picks. A tab opens "as" one of them only when the person chooses it
+(for example from a link's menu: "Open as …"). Without one, a tab uses the Profile's normal sign-ins.
+It is not a separate Profile, not a private window, and not an anonymity tool.
+
+Where the name appears: the link menu ("Open as …"), the tab's small mark, the Profile's settings page (a list
+the person creates and renames), and one plain line in a sign-in prompt.
+
+## Thing 2 (today "Reading view")
+
+A clean version of an article: the page's text and pictures, re-set in calm type, without ads, menus or
+pop-ups, with a few controls for text size and theme. The person turns it on from a button by the address or a
+key, and turns it off the same way.
+
+## Words already taken (do not reuse or come close)
+
+Profile, space, Project, View (a Dunton object, like a tab), Thread, Run, Glance, Knowledge, Library, General,
+Home, Answers, Acts. No brand name in the label.
+
+## The bar
+
+- A newcomer from Chrome, a 65-year-old on a 13-inch laptop, and a screen-reader user understand it on first
+  sight, without a tooltip. If any of them would need a hint, the name fails.
+- One or two short everyday words. Works as a noun in a list and inside "Open as …" (thing 1).
+- Not misleading: thing 1 must not sound like more privacy or isolation than it gives.
+- Translates cleanly (avoid idioms and puns).
+
+## Output (at most 30 lines)
+
+For each thing: your top three names, best first. For each name: the exact UI line where it appears, what a
+newcomer would think it does in two seconds, and the one way it could mislead. End with your single pick for
+each thing.
+
+codex
+I’ll check how the labels sound aloud and what they imply about accounts, passwords and privacy.
+
+codex
+For thing 1, all three use the chosen name in the menu: **“Open as Work.”** None explains the sharing boundary unaided.
+
+1. **Sign-in set** — UI: “Sign-in sets: Work, Personal.” First thought: “Separate groups of website sign-ins.” Risk: may imply saved passwords are separate too.
+2. **Sign-ins** — UI: “Sign-ins: Work, Personal.” First thought: “Choose which website logins I use.” Risk: may sound like a password manager.
+3. **Account group** — UI: “Account groups: Work, Personal.” First thought: “Keep different accounts together.” Risk: may suggest linking accounts at their providers.
+
+For thing 2:
+
+1. **Reading mode** — UI: “Turn on reading mode.” First thought: “Make this page easier to read.” Risk: may suggest reading aloud.
+2. **Reading layout** — UI: “Use reading layout.” First thought: “Arrange the article for comfortable reading.” Risk: may suggest only changing typography.
+3. **Article reader** — UI: “Open article reader.” First thought: “Read the article in a dedicated interface.” Risk: “reader” can suggest speech, especially alongside a screen reader.
+
+My picks: **Sign-in set** and **Reading mode**.
+tokens used
+13.448
+For thing 1, all three use the chosen name in the menu: **“Open as Work.”** None explains the sharing boundary unaided.
+
+1. **Sign-in set** — UI: “Sign-in sets: Work, Personal.” First thought: “Separate groups of website sign-ins.” Risk: may imply saved passwords are separate too.
+2. **Sign-ins** — UI: “Sign-ins: Work, Personal.” First thought: “Choose which website logins I use.” Risk: may sound like a password manager.
+3. **Account group** — UI: “Account groups: Work, Personal.” First thought: “Keep different accounts together.” Risk: may suggest linking accounts at their providers.
+
+For thing 2:
+
+1. **Reading mode** — UI: “Turn on reading mode.” First thought: “Make this page easier to read.” Risk: may suggest reading aloud.
+2. **Reading layout** — UI: “Use reading layout.” First thought: “Arrange the article for comfortable reading.” Risk: may suggest only changing typography.
+3. **Article reader** — UI: “Open article reader.” First thought: “Read the article in a dedicated interface.” Risk: “reader” can suggest speech, especially alongside a screen reader.
+
+My picks: **Sign-in set** and **Reading mode**.

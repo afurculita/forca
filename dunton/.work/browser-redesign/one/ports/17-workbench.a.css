@@ -1,0 +1,5 @@
+/* 17 Workbench · A Sidecar. The frame's side panel (360 px) scrolls; the column keeps 16 px gutters. */
+[data-view='17-workbench'][data-variant='a'] .fw-a { padding: 16px 16px 20px; }
+[data-view='17-workbench'][data-variant='a'] .fw-back { display: flex; align-items: center; gap: 8px; }
+[data-view='17-workbench'][data-variant='a'] .fw-back [data-text='meta'] { color: var(--muted-foreground); font-size: 12px; }
+[data-view='17-workbench'][data-variant='a'] .fw-need .dk-btn { margin-left: auto; }

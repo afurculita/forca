@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dunton:dpps:0.1:schema:changes",
+  "title": "DPPS proposed Run changes",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "run_id",
+    "base_project_revision",
+    "proposed_at",
+    "status",
+    "entity_changes",
+    "file_changes",
+    "external_actions"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/schema_version"
+    },
+    "project_id": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+    },
+    "run_id": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+    },
+    "base_project_revision": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/revision"
+    },
+    "proposed_at": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/timestamp"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "proposed",
+        "partially_accepted",
+        "accepted",
+        "rejected",
+        "superseded"
+      ]
+    },
+    "entity_changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "operation",
+          "entity_ref"
+        ],
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "add",
+              "update",
+              "tombstone"
+            ]
+          },
+          "entity_ref": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/entity_ref"
+          },
+          "before_revision": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/revision"
+          },
+          "record_path": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/relative_path"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "accepted": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "file_changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "operation",
+          "root_alias",
+          "relative_path"
+        ],
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "create",
+              "modify",
+              "delete",
+              "rename"
+            ]
+          },
+          "root_alias": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/slug"
+          },
+          "relative_path": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/relative_path"
+          },
+          "new_relative_path": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/relative_path"
+          },
+          "base_revision": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/revision"
+          },
+          "result_revision": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/revision"
+          },
+          "patch_path": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/relative_path"
+          },
+          "snapshot_path": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/relative_path"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "accepted": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "external_actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action_id",
+          "description",
+          "status"
+        ],
+        "properties": {
+          "action_id": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/uuid"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "target": {
+            "type": "string",
+            "maxLength": 8192
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "ready_for_preview",
+              "approved",
+              "committed",
+              "rejected",
+              "failed"
+            ]
+          },
+          "preview_path": {
+            "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/relative_path"
+          }
+        }
+      }
+    },
+    "extensions": {
+      "$ref": "urn:dunton:dpps:0.1:schema:common#/$defs/extensions"
+    }
+  }
+}

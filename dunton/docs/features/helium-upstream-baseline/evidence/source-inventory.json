@@ -1,0 +1,179 @@
+{
+  "authority_classes": [
+    {
+      "derived_input_ids": [
+        "git:https://github.com/imputnet/helium.git@971d367d47ef82b3b6e3a4454aaf67e82c3e5f03",
+        "git:https://github.com/imputnet/helium-macos.git@88cfff0878eaf8891dd1c64f3c0db48778f7a25e"
+      ],
+      "evidence_artifact_ids": [
+        "current-source-pair-authority",
+        "current-source-pair-artifact-manifest",
+        "packaging-core-pin"
+      ],
+      "id": "latest-stable-source-pair",
+      "parser": "capture-task2-v1",
+      "selected_commit": "88cfff0878eaf8891dd1c64f3c0db48778f7a25e",
+      "status": "present"
+    },
+    {
+      "derived_input_ids": [
+        "closure:attempt-11:174-files",
+        "cipd:attempt-11:15-packages"
+      ],
+      "evidence_artifact_ids": [
+        "current-source-closure-summary",
+        "current-source-closure-manifest-summary"
+      ],
+      "id": "build-source-closure",
+      "parser": "capture-run01-closure-v1",
+      "selected_commit": "88cfff0878eaf8891dd1c64f3c0db48778f7a25e",
+      "status": "present"
+    },
+    {
+      "derived_input_ids": [],
+      "evidence_artifact_ids": [
+        "frozen-tree-patches",
+        "frozen-tree-licences-notices",
+        "frozen-tree-source-assets",
+        "frozen-tree-endpoints",
+        "current-scan-delta"
+      ],
+      "id": "selected-tree-classification",
+      "parser": "frozen-tree-scan-v1",
+      "selected_commit": "971d367d47ef82b3b6e3a4454aaf67e82c3e5f03",
+      "status": "present"
+    }
+  ],
+  "historical_baseline": {
+    "core_commit": "2cc325e3e21afa51b4a8bfbd2df56659102215cb",
+    "core_version": "0.15.6",
+    "disposition": "superseded-feasibility-evidence",
+    "packaging_commit": "6548abb812cecf5844882b45d60d619727df68c1",
+    "packaging_version": "0.15.6.1",
+    "snapshot_verdict": "GO"
+  },
+  "inputs": [
+    {
+      "evidence_artifact_id": "current-source-pair-authority",
+      "id": "git:https://github.com/imputnet/helium.git@971d367d47ef82b3b6e3a4454aaf67e82c3e5f03",
+      "revision": "971d367d47ef82b3b6e3a4454aaf67e82c3e5f03",
+      "role": "Helium core",
+      "source_url": "https://github.com/imputnet/helium.git"
+    },
+    {
+      "evidence_artifact_id": "current-source-pair-authority",
+      "id": "git:https://github.com/imputnet/helium-macos.git@88cfff0878eaf8891dd1c64f3c0db48778f7a25e",
+      "revision": "88cfff0878eaf8891dd1c64f3c0db48778f7a25e",
+      "role": "macOS packaging",
+      "source_url": "https://github.com/imputnet/helium-macos.git"
+    }
+  ],
+  "official_run_contract": {
+    "mode": "official-release",
+    "official_pgo": "not-claimed",
+    "portable_bundle_manifest": {
+      "app_executable_sha256": "0585db142494b72d052d223095a58be90268b0c51322e04e650ded45f6d9108e",
+      "artifact_id": "official-run-01-bundle-tree-manifest",
+      "entry_count": 329,
+      "format": "jsonl-tree-v1",
+      "info_plist_sha256": "55ee129bfa7387444d6bf9a94d140bf896e1623510354879df65d861c9851def",
+      "manifest_sha256": "3ed834488fbce9597c74281299de0de24b1b42bddf84c63ca2c16e93a071be3c"
+    },
+    "smoke": {
+      "credential_backend": "mock-in-memory-keychain",
+      "does_not_prove": [
+        "real macOS Keychain integration",
+        "credential persistence",
+        "default end-user launch behavior"
+      ],
+      "mode": "clean-profile-upstream-test-switch",
+      "proves": "startup, ordinary HTTPS navigation, tab lifecycle, natural shutdown",
+      "switch": "--use-mock-keychain"
+    }
+  },
+  "primary_metadata": [
+    {
+      "artifact_id": "helium-tag-refs",
+      "kind": "tag-refs",
+      "repository": "https://github.com/imputnet/helium.git"
+    },
+    {
+      "artifact_id": "helium-macos-tag-refs",
+      "kind": "tag-refs",
+      "repository": "https://github.com/imputnet/helium-macos.git"
+    },
+    {
+      "artifact_id": "helium-release-metadata",
+      "kind": "release-metadata",
+      "peeled_commit": "971d367d47ef82b3b6e3a4454aaf67e82c3e5f03",
+      "repository": "https://github.com/imputnet/helium.git",
+      "tag": "0.15.7",
+      "version": "0.15.7"
+    },
+    {
+      "artifact_id": "helium-macos-release-metadata-page-1",
+      "continuation_artifact_id": "helium-macos-release-metadata-page-2",
+      "kind": "release-metadata",
+      "peeled_commit": "88cfff0878eaf8891dd1c64f3c0db48778f7a25e",
+      "repository": "https://github.com/imputnet/helium-macos.git",
+      "tag": "0.15.7.1",
+      "version": "0.15.7.1"
+    }
+  ],
+  "schema_version": 1,
+  "selected_pair": {
+    "core": {
+      "commit": "971d367d47ef82b3b6e3a4454aaf67e82c3e5f03",
+      "repository": "https://github.com/imputnet/helium.git",
+      "tag": "0.15.7",
+      "tree": "dafcd8dfde816bf55ceb14e94e6e044f1718977f",
+      "version": "0.15.7"
+    },
+    "packaging": {
+      "commit": "88cfff0878eaf8891dd1c64f3c0db48778f7a25e",
+      "manifest_artifact_id": "packaging-core-pin",
+      "manifest_field": "submodule.helium-chromium",
+      "manifest_path": ".gitmodules",
+      "repository": "https://github.com/imputnet/helium-macos.git",
+      "tag": "0.15.7.1",
+      "tree": "4265722b32d244672a3cdc19b15baf735da2399d",
+      "version": "0.15.7.1"
+    }
+  },
+  "selected_pair_relation": {
+    "core_repository": "https://github.com/imputnet/helium.git",
+    "core_tag": "0.15.7",
+    "core_version": "0.15.7",
+    "packaging_manifest_artifact_id": "packaging-core-pin",
+    "packaging_repository": "https://github.com/imputnet/helium-macos.git",
+    "packaging_tag": "0.15.7.1",
+    "packaging_version": "0.15.7.1"
+  },
+  "unresolved_inputs": [],
+  "verified_dependency_facts": {
+    "chromium": {
+      "commit": "a96602f30358e9b5d256a0464e7e4d4bec223004",
+      "version": "151.0.7922.173"
+    },
+    "frozen_tree_scans": {
+      "accounted_exclusions": 30,
+      "assets": 32,
+      "endpoints": 1148,
+      "licences_and_notices": 4,
+      "patches": 348,
+      "unknowns": 3
+    }
+  },
+  "verified_source_closure": {
+    "artifact_id": "current-source-closure-summary",
+    "artifact_sha256": "bd4cf74cc53b828500d0f07ff43af963a4261558ee1903884848fa6b433b1222",
+    "cipd_package_count": 15,
+    "core_commit": "971d367d47ef82b3b6e3a4454aaf67e82c3e5f03",
+    "file_count": 174,
+    "manifest_summary_artifact_id": "current-source-closure-manifest-summary",
+    "manifest_summary_sha256": "50095d4df59dc2bfa59962ff02cbace3586e77dac6957f76ea71dca9be44f610",
+    "packaging_commit": "88cfff0878eaf8891dd1c64f3c0db48778f7a25e",
+    "retained_bytes": 1972181767,
+    "status": "PASS"
+  }
+}

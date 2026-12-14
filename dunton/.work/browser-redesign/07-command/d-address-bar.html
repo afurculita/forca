@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 · D · Address bar, grown in place</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<link rel="stylesheet" href="_shared-opus.css">
+<style>
+/* D · A resting address field in a Chrome/Edge-style toolbar. Focus grows it in place into one glass surface;
+   the Project is a keyword scope you enter with Tab (Chrome's own "Tab to search"). */
+.d-win { position: relative; height: 100vh; display: grid; grid-template-rows: 44px 52px minmax(0, 1fr); overflow: hidden; background: var(--background); }
+.d-strip { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 0 10px 0 16px; background: color-mix(in srgb, var(--foreground) 7%, var(--background)); }
+.d-ident { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 11px 0 5px; border-radius: var(--dn-r-control); border: 1px solid var(--border-strong); background: var(--card); font: 600 13px/1 var(--dn-font-ui); white-space: nowrap; }
+.d-ident small { font: 400 13px/1 var(--dn-font-ui); color: var(--muted-foreground); }
+.d-tabs { flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: flex-end; gap: 2px; }
+.d-tab { flex: 0 1 210px; min-width: 0; height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 10px 10px 0 0; font: 500 13px/1 var(--dn-font-ui); color: var(--muted-foreground); }
+.d-tab:hover { background: color-mix(in srgb, var(--foreground) 5%, transparent); }
+.d-tab.on { background: var(--card); color: var(--foreground); }
+.d-tab.pin { flex: none; width: 44px; justify-content: center; padding: 0; }
+.d-tab-t { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.d-tab-k { flex: none; padding: 3px 5px; border-radius: 4px; font: 500 12px/1 var(--dn-font-mono); background: color-mix(in srgb, var(--foreground) 7%, transparent); }
+.d-ib { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: var(--dn-r-control); background: transparent; color: var(--muted-foreground); }
+.d-ib:hover { background: color-mix(in srgb, var(--foreground) 6%, transparent); color: var(--foreground); }
+.d-ib[aria-disabled='true'] { opacity: 0.4; }
+
+.d-bar { position: relative; z-index: 20; display: flex; align-items: center; gap: 4px; padding: 0 12px; background: var(--card); box-shadow: 0 1px 0 var(--border); }
+#lead, #tail { display: contents; }
+.d-omni { position: relative; flex: 1 1 auto; min-width: 0; max-width: 1040px; height: 40px; margin: 0 auto 0 8px; }
+.d-surface { position: absolute; inset: 0; display: flex; flex-direction: column; border-radius: 10px; }
+.d-field { flex: none; height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 12px; border-radius: 10px; background: color-mix(in srgb, var(--foreground) 6%, var(--card)); cursor: text; }
+.d-field > .op-ic { color: var(--muted-foreground); }
+.d-rest { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 15px/1 var(--dn-font-ui); color: var(--muted-foreground); }
+.d-rest b { font-weight: 500; color: var(--foreground); }
+.d-inwrap { position: relative; flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center; }
+.d-input { width: 100%; padding: 0; border: 0; outline: 0; background: transparent; font: 400 19px/1.2 var(--dn-font-ui); color: var(--foreground); }
+.d-input::placeholder { color: var(--muted-foreground); }
+.d-ghost { position: absolute; left: 0; top: 50%; max-width: 100%; overflow: hidden; transform: translateY(-50%); white-space: pre; font: 400 19px/1.2 var(--dn-font-ui); pointer-events: none; }
+.d-ghost-pad { visibility: hidden; }
+.d-ghost-rest { color: var(--foreground); background: var(--dn-accent-dim); border-radius: 2px; }
+.d-proj { flex: none; max-width: 46%; display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 6px 0 9px; border: 0; border-radius: 7px; background: transparent; font: 500 13px/1 var(--dn-font-ui); color: var(--foreground); }
+.d-proj:hover { background: color-mix(in srgb, var(--foreground) 7%, transparent); }
+.d-proj .op-ic { color: var(--dn-accent-text); width: 16px; height: 16px; }
+.d-proj > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.d-proj .dn-num { font-size: 12px; color: var(--dn-accent-text); }
+
+/* Open: the field and its results become one glass surface, anchored where the address lives. */
+.d-omni[data-open] .d-surface { inset: -7px -8px auto -8px; max-height: calc(100vh - 56px); background: var(--dn-glass-panel); -webkit-backdrop-filter: blur(var(--dn-glass-blur)) saturate(1.25); backdrop-filter: blur(var(--dn-glass-blur)) saturate(1.25); border-radius: var(--dn-r-shell); box-shadow: 0 0 0 1px var(--dn-glass-edge), var(--shadow-lg); animation: d-grow var(--dn-duration-morph) var(--ease-needle) both; }
+.d-omni[data-open] .d-field { height: 54px; padding: 0 12px 0 12px; background: transparent; }
+.d-omni:not([data-open]) .d-inwrap, .d-omni[data-open] .d-rest, .d-omni:not([data-open]) .d-pop { display: none; }
+.d-pop { min-height: 0; overflow: auto; padding: 0 8px 10px; border-top: 1px solid var(--border); }
+@keyframes d-grow { from { clip-path: inset(0 0 calc(100% - 54px) 0 round 14px); } to { clip-path: inset(0 0 0 0 round 14px); } }
+
+.d-chip { flex: none; max-width: 52%; display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 11px 0 9px; border-radius: var(--dn-r-control); background: var(--z-ground); color: var(--z-ink); box-shadow: inset 0 0 0 1px var(--z-hair); font: 600 15px/1 var(--dn-font-ui); white-space: nowrap; overflow: hidden; }
+.d-chip .op-ic { width: 16px; height: 16px; }
+.d-chip-sep { font-weight: 400; }
+.d-chip-p { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 500; color: var(--foreground); }
+[data-zone='chrome'] { --z-ground: var(--dn-zone-chrome-ground); --z-ink: var(--dn-zone-chrome-ink); --z-hair: var(--dn-zone-chrome-hair); }
+[data-zone='tray'] { --z-ground: var(--dn-zone-tray-ground); --z-ink: var(--dn-zone-tray-ink); --z-hair: var(--dn-zone-tray-hair); }
+[data-zone='review'] { --z-ground: var(--dn-zone-review-ground); --z-ink: var(--dn-zone-review-ink); --z-hair: var(--dn-zone-review-hair); }
+[data-zone='status'] { --z-ground: var(--dn-zone-status-ground); --z-ink: var(--dn-zone-status-ink); --z-hair: var(--dn-zone-status-hair); }
+
+.d-bind { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 11px 12px 10px; font: 400 13px/1.3 var(--dn-font-ui); color: var(--muted-foreground); }
+.d-bind b { font-weight: 600; color: var(--foreground); }
+.d-bind > .op-ic { width: 16px; height: 16px; color: var(--dn-accent-text); }
+.d-bind-what { margin-left: auto; color: var(--z-ink); font-weight: 500; }
+.d-cardwrap { padding: 4px 4px 6px; }
+.d-pop .op-group:first-child .op-gh { padding-top: 10px; }
+
+.d-scrim { position: absolute; inset: 96px 0 0; z-index: 10; background: color-mix(in srgb, var(--foreground) 14%, transparent); animation: d-fade var(--dn-duration-morph) ease both; }
+@keyframes d-fade { from { opacity: 0; } }
+.d-page { position: relative; min-height: 0; overflow: hidden; }
+
+/* Receipt: printed under the Project chip, like Chrome's bookmark bubble under the star. */
+.d-receipt { position: absolute; top: calc(100% + 14px); right: -6px; z-index: 30; width: 400px; animation: d-print var(--dn-duration-peak) var(--ease-needle) both; }
+.d-receipt::before { content: ''; position: absolute; top: -8px; right: 70px; width: 14px; height: 14px; transform: rotate(45deg); background: var(--dn-zone-receipt-ground); }
+@keyframes d-print { from { clip-path: inset(0 0 100% 0); transform: translateY(-6px); } to { clip-path: inset(-20px -20px -40px -20px); transform: none; } }
+@media (max-width: 1100px) {
+  .d-tab { flex-basis: 150px; }
+  .d-bind-what { margin-left: 0; flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .d-omni[data-open] .d-surface, .d-receipt, .d-scrim { animation: none; } }
+</style>
+</head>
+<body>
+<div class="d-win">
+  <header class="d-strip">
+    <span class="dn-traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+    <button class="d-ident" type="button" id="ident"></button>
+    <div class="d-tabs" role="tablist" aria-label="Views" id="tabs"></div>
+    <button class="d-ib" type="button" aria-label="New View (⌘T)" id="newtab"></button>
+  </header>
+  <div class="d-bar">
+    <button class="d-ib" type="button" aria-label="Back" id="b-back"></button>
+    <button class="d-ib" type="button" aria-label="Forward" aria-disabled="true" id="b-fwd"></button>
+    <button class="d-ib" type="button" aria-label="Reload" id="b-reload"></button>
+    <div class="d-omni" id="omni">
+      <div class="d-surface">
+        <div class="d-field" id="field">
+          <span id="lead"></span>
+          <div class="d-rest" id="rest"></div>
+          <div class="d-inwrap"><span class="d-ghost" aria-hidden="true"><span class="d-ghost-pad" id="gpad"></span><span class="d-ghost-rest" id="grest"></span></span>
+            <input class="d-input" id="input" role="combobox" aria-expanded="false" aria-controls="pop" aria-autocomplete="list" autocomplete="off" spellcheck="false" aria-label="Address and command box"></div>
+          <span id="tail"></span>
+        </div>
+        <div class="d-pop" id="pop" role="listbox" aria-label="Results"></div>
+      </div>
+      <div class="d-receipt" id="receipt" hidden></div>
+    </div>
+    <button class="d-ib" type="button" aria-label="Downloads" id="b-dl"></button>
+    <button class="d-ib" type="button" aria-label="Menu" id="b-more"></button>
+  </div>
+  <main class="d-page" id="page"></main>
+  <div class="d-scrim" id="scrim" hidden></div>
+</div>
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script src="_shared-opus.js"></script>
+<script>
+(() => {
+  const { esc, icon, kbd, mark } = OP;
+  const $ = id => document.getElementById(id);
+  const input = $('input');
+  [['newtab', 'plus'], ['b-back', 'back'], ['b-fwd', 'fwd'], ['b-reload', 'reload'], ['b-dl', 'download'], ['b-more', 'more']].forEach(([id, ic]) => { $(id).innerHTML = icon(ic); });
+  let built = null;
+
+  function frame(c) {
+    built = c.space.id;
+    $('ident').innerHTML = `${mark(c.profile)}${esc(c.space.name)} <small>· ${esc(c.profile.name)}</small>`;
+    $('ident').setAttribute('aria-label', `Space ${c.space.name}, ${c.profile.name} Profile`);
+    $('tabs').innerHTML = c.views.map(v => `<div class="d-tab${v.active ? ' on' : ''}${v.pinned ? ' pin' : ''}" role="tab" aria-selected="${v.active}" title="${esc(v.title)}">${Proto.fav(v.site)}${v.pinned ? `<span class="sr-only">${esc(v.title)}</span>` : `<span class="d-tab-t">${esc(v.title)}</span>`}${v.kind === 'thread' ? '<span class="d-tab-k">Thread</span>' : ''}</div>`).join('');
+    $('page').innerHTML = Sites.render(c.page);
+  }
+
+  function compute(st) {
+    const m = OP.compute(st);
+    // Ordinary typing never reads the Project. One quiet row offers the scope; Tab enters it.
+    if (st.route === 'web' && m.c.project && st.text.trim()) {
+      m.groups.push({ rows: [{ type: 'route', always: true, icon: icon('project'), title: `Look in ${esc(m.c.project.name)}`, meta: '<span>Find, Change or Ask · nothing in the Project is read until you press Tab</span>', verb: 'Find in Project', key: 'Tab' }] });
+      m.rows = m.groups.flatMap(g => g.rows);
+    }
+    return m;
+  }
+
+  function render(st, m, a) {
+    const c = m.c;
+    if (built !== c.space.id) frame(c);
+    const omni = $('omni');
+    omni.toggleAttribute('data-open', st.open);
+    input.setAttribute('aria-expanded', String(st.open));
+    $('scrim').hidden = !st.open;
+    const lane = OP.LANES[m.lane];
+    const domain = c.active.url.split('/')[0];
+
+    // Leading slot: lock at rest, a search glyph on the web route, the Project keyword chip on the Project route.
+    if (!st.open) $('lead').innerHTML = icon('lock');
+    else if (st.route === 'web') $('lead').innerHTML = icon('find');
+    else $('lead').innerHTML = `<span class="d-chip" data-zone="${m.problem === 'noproject' ? 'chrome' : lane.zone}">${icon(m.lane === 'find' ? 'find' : m.lane === 'change' ? 'proposal' : 'thread')}${lane.name}<span class="d-chip-sep">in</span><span class="d-chip-p">${c.project ? esc(c.project.name) : 'no Project'}</span></span>`;
+    $('rest').innerHTML = `<b>${esc(domain)}</b>${esc(c.active.url.slice(domain.length))}`;
+    $('tail').innerHTML = st.open ? kbd('Esc')
+      : c.project ? `<button class="d-proj" type="button" data-proj aria-label="Project ${esc(c.project.name)}, open with ⌘K">${icon('project')}<span>${esc(c.project.name)}</span>${st.receipt ? '<span class="dn-num">rev 42</span>' : ''}${kbd('⌘ K')}</button>`
+      : `<button class="d-proj" type="button" data-proj><span class="op-quiet">No Project</span>${kbd('⌘ K')}</button>`;
+
+    if (input.value !== st.text) input.value = st.text;
+    input.placeholder = st.route === 'project' ? 'Find words, or start with decide:  note:  ask' : 'Search or type an address';
+    const comp = st.route === 'web' ? m.web.completion : '';
+    const showGhost = comp && st.text && comp.toLowerCase().startsWith(st.text.toLowerCase()) && comp.length > st.text.length;
+    $('gpad').textContent = showGhost ? st.text : '';
+    $('grest').textContent = showGhost ? comp.slice(st.text.length) : '';
+
+    if (st.open) {
+      let h = '';
+      if (st.route === 'project' && c.project) {
+        h += `<div class="d-bind" data-zone="${lane.zone}">${icon('project')}<b>${esc(c.project.name)}</b><span>·</span>${mark(c.profile)}<span>${esc(c.space.name)} space · ${esc(c.profile.name)} Profile</span><span class="d-bind-what">${m.problem === 'down' ? 'Runtime not answering' : lane.does}</span></div>`;
+      }
+      if (m.problem === 'noproject') h += `<div class="d-cardwrap" style="padding-top:12px">${OP.noProjectCard(c)}</div>`;
+      if (m.problem === 'down') h += `<div class="d-cardwrap">${OP.downCard(m.p.body)}</div>`;
+      if (m.problem === 'none') h += `<div class="d-cardwrap">${OP.noneCard(m.p.body, c.project)}</div>`;
+      if (m.change) h += `<div class="d-cardwrap">${OP.changeCard(m.change)}</div>`;
+      if (m.ask) h += `<div class="d-cardwrap">${OP.askCard(m.ask)}</div>`;
+      h += OP.groupsHTML(m.groups, st.sel);
+      if (m.empty) h += OP.grammarHTML();
+      if (st.route === 'web' && !st.text.trim()) h += `<p class="op-grammar">Type an address or a search. ${kbd('Tab')} looks in ${c.project ? esc(c.project.name) : 'a Project'} instead.</p>`;
+      $('pop').innerHTML = h;
+      input.setAttribute('aria-activedescendant', m.rows[st.sel] ? `op-r${st.sel}` : '');
+      document.getElementById(`op-r${st.sel}`)?.scrollIntoView({ block: 'nearest' });
+      if (document.activeElement !== input && !document.activeElement?.closest?.('.d-pop')) input.focus();
+      if (st.selectAll) { input.select(); st.selectAll = false; }
+    }
+    const rc = $('receipt');
+    rc.hidden = !(st.receipt && !st.open);
+    rc.innerHTML = rc.hidden ? '' : OP.receiptHTML(a.receiptModel());
+  }
+
+  const api = OP.app({
+    compute, render,
+    focus: a => { if (a.st.open) input.focus(); },
+    blur: () => input.blur(),
+    key(e, a) {
+      const st = a.st;
+      if (!st.open) return false;
+      if (e.key === 'Tab' && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        if (!e.shiftKey && st.route === 'web') a.set({ route: 'project', sel: 0 });
+        else if (e.shiftKey && st.route === 'project') a.set({ route: 'web', sel: 0 });
+        return true;
+      }
+      if (e.key === 'Backspace' && st.route === 'project' && input.selectionStart === 0 && input.selectionEnd === 0) { e.preventDefault(); a.set({ route: 'web', sel: 0 }); return true; }
+      return false;
+    },
+  });
+  input.addEventListener('input', () => api.type(input.value));
+  $('field').addEventListener('click', e => {
+    if (e.target.closest('[data-proj]')) return api.open('project');
+    if (!api.st.open) api.open('web', api.m.c.active.url, { selectAll: true });
+  });
+  $('scrim').addEventListener('click', () => api.close());
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,405 @@
+{
+ "competitor": "arc",
+ "checkedAt": "2026-10-28",
+ "versionSeen": "1.170.0 (2026-10-21, security-only); discontinued 2026-12-22 per vendor",
+ "sources": [
+  {
+   "id": "s1",
+   "url": "https://releases.arc.net/updates.xml",
+   "title": "Arc Sparkle update feed",
+   "kind": "release-notes"
+  },
+  {
+   "id": "s2",
+   "url": "https://en.wikipedia.org/wiki/Arc_(web_browser)",
+   "title": "Arc (web browser) - Wikipedia",
+   "kind": "press"
+  },
+  {
+   "id": "s3",
+   "url": "https://arc.net",
+   "title": "arc.net",
+   "kind": "blog"
+  },
+  {
+   "id": "s4",
+   "url": "/Users/afurculita/Developer/dunton/docs/research/00-ai-browser-landscape/feature-matrix.md",
+   "title": "Dunton feature matrix (Arc Max row)",
+   "kind": "repo"
+  }
+ ],
+ "features": [
+  {
+   "name": "Vertical sidebar",
+   "category": "tabs-and-windows",
+   "summary": "Sidebar holds search bar, tabs, bookmarks, audio controls.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Launch; observe sidebar"
+  },
+  {
+   "name": "Spaces",
+   "category": "spaces-and-profiles",
+   "summary": "Tab groupings with own themes and profiles.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Cmd+Ctrl+Left/Right switch space"
+  },
+  {
+   "name": "Pinned tabs and Favorites",
+   "category": "tabs-and-windows",
+   "summary": "Always-there tabs; unpinned tabs auto-expire.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Cmd+D pin"
+  },
+  {
+   "name": "Auto-archive unpinned tabs",
+   "category": "tabs-and-windows",
+   "summary": "Unpinned tabs archive after set time.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Settings > archive; Archive section"
+  },
+  {
+   "name": "Folders",
+   "category": "tabs-and-windows",
+   "summary": "Group tabs in folders.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "create folder via sidebar (not verified)"
+  },
+  {
+   "name": "Split View",
+   "category": "tabs-and-windows",
+   "summary": "Up to four tabs per window.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "Cmd+Shift+= or drag tab"
+  },
+  {
+   "name": "Tab renaming",
+   "category": "tabs-and-windows",
+   "summary": "Rename tabs.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Right-click tab > rename"
+  },
+  {
+   "name": "Command Bar",
+   "category": "navigation-and-search",
+   "summary": "Spotlight-like search; pin, duplicate tabs, open history.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Cmd+T"
+  },
+  {
+   "name": "Little Arc",
+   "category": "tabs-and-windows",
+   "summary": "Small window for quick links.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Little Arc window (shortcut not verified)"
+  },
+  {
+   "name": "Peek",
+   "category": "tabs-and-windows",
+   "summary": "Preview links in overlay.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Shift+click link"
+  },
+  {
+   "name": "Air Traffic Control",
+   "category": "spaces-and-profiles",
+   "summary": "Route external links to chosen space.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": "2023-01",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Settings > link routing"
+  },
+  {
+   "name": "Boosts",
+   "category": "ui-and-accessibility",
+   "summary": "Customize site CSS/JS; Boosts 2.0 adds zap.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": "2022-07",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Right-click > Boost this site"
+  },
+  {
+   "name": "Easels",
+   "category": "notes-and-library",
+   "summary": "Collect screenshots and URLs with drawing and sharing.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Create easel"
+  },
+  {
+   "name": "Notes / Notebook",
+   "category": "notes-and-library",
+   "summary": "Notes accessed from sidebar/search bar.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Create note"
+  },
+  {
+   "name": "Gmail and Calendar integrations",
+   "category": "integrations",
+   "summary": "Integration with Gmail and Google Calendar.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Instant Links",
+   "category": "navigation-and-search",
+   "summary": "Search results open directly as links.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": "2024-02",
+   "sources": [
+    "s2",
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "Use Instant Links in command bar"
+  },
+  {
+   "name": "Live Folders",
+   "category": "tabs-and-windows",
+   "summary": "Folders that auto-update (e.g. GitHub PRs).",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": "2024-04",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": true,
+   "probeHint": "none"
+  },
+  {
+   "name": "Call Arc",
+   "category": "platform-and-distribution",
+   "summary": "Call Arc feature for fun.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": "2024-05",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Arc Max AI (Tidy tabs, titles, ChatGPT shortcut, link previews)",
+   "category": "ai-chat",
+   "summary": "Narrow opt-in AI helpers; Ask on Page removed 2025-08-28.",
+   "status": "deprecated",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "Settings > Arc Max"
+  },
+  {
+   "name": "Ad blocker (uBlock Origin)",
+   "category": "privacy-and-blocking",
+   "summary": "Optional built-in ad blocking.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Settings > ad blocking"
+  },
+  {
+   "name": "Chrome extensions",
+   "category": "developer-and-extensions",
+   "summary": "Supports Chrome extensions.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "Install extension"
+  },
+  {
+   "name": "Chromium security updates",
+   "category": "platform-and-distribution",
+   "summary": "Weekly Chromium bumps only (1.168-1.170).",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": "1.170.0",
+   "sinceDate": null,
+   "sources": [
+    "s1"
+   ],
+   "needsLogin": false,
+   "probeHint": "about:version"
+  },
+  {
+   "name": "Maintenance mode",
+   "category": "platform-and-distribution",
+   "summary": "No new features since 2025; Atlassian owns.",
+   "status": "deprecated",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s4"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Arc Search mobile AI (Browse for Me)",
+   "category": "ai-chat",
+   "summary": "iOS/Android AI disabled and sign-in lost on 2026-11-23.",
+   "status": "deprecated",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2",
+    "s3"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Windows version",
+   "category": "platform-and-distribution",
+   "summary": "Windows 11 Apr 2024, Windows 10 Aug 2024.",
+   "status": "ga",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": "2024-04",
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  },
+  {
+   "name": "Discontinuation",
+   "category": "platform-and-distribution",
+   "summary": "Arc will be discontinued 2026-12-22 per Wikipedia citing 2026-10-22 announcement.",
+   "status": "announced",
+   "plan": "free",
+   "sinceVersion": null,
+   "sinceDate": null,
+   "sources": [
+    "s2"
+   ],
+   "needsLogin": false,
+   "probeHint": "none"
+  }
+ ]
+}

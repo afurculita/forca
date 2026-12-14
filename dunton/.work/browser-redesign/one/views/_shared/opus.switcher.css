@@ -1,0 +1,57 @@
+/* Opus shared styles for the 10 Project switcher ports (D, E, F): attention glyphs, the one line, the route band. */
+[data-view='10-switcher'] .op-att { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: var(--dn-r-inner); color: var(--muted-foreground); }
+[data-view='10-switcher'] .op-att svg { width: 16px; height: 16px; }
+[data-view='10-switcher'] .op-att[data-att='working'] { color: var(--foreground); }
+[data-view='10-switcher'] .op-att[data-att='result'] { color: var(--dn-zone-tray-ink); }
+[data-view='10-switcher'] .op-att[data-att='decision'] { color: var(--dn-zone-review-ink); background: var(--dn-zone-review-ground); box-shadow: inset 0 0 0 1px var(--dn-zone-review-hair); }
+[data-view='10-switcher'] .op-hit { background: transparent; color: inherit; text-decoration: underline 2px var(--dn-accent); text-underline-offset: 3px; }
+
+/* The one line: Spotlight-sized, big type, at most five answers. */
+[data-view='10-switcher'] .ol-panel { border-radius: var(--dn-r-shell); background: var(--card); box-shadow: var(--shadow-lg); overflow: hidden; animation: ol-pop var(--dn-duration-morph) var(--ease-needle); }
+@keyframes ol-pop { from { transform: translateY(-8px); } } /* translate only: a scaled frame would measure the text smaller than it is */
+[data-view='10-switcher'] .ol-line { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 20px; }
+[data-view='10-switcher'] .ol-line .dk-icon { color: var(--muted-foreground); }
+[data-view='10-switcher'] .ol-line input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 400 24px/1 var(--dn-font-display); letter-spacing: -0.01em; color: var(--foreground); }
+[data-view='10-switcher'] .ol-line input::placeholder { color: var(--muted-foreground); }
+[data-view='10-switcher'] .ol-list { padding: 4px 8px 8px; outline: none; }
+[data-view='10-switcher'] .ol-here { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0 20px 6px; font-size: 13px; color: var(--muted-foreground); }
+[data-view='10-switcher'] .ol-here b { color: var(--foreground); font-weight: 600; }
+[data-view='10-switcher'] .ol-here .dk-icon { color: var(--foreground); flex: none; }
+[data-view='10-switcher'] .ol-row { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 5px 12px; border-radius: var(--dn-r-card); cursor: pointer; }
+[data-view='10-switcher'] .ol-row:hover { background: var(--secondary); }
+[data-view='10-switcher'] .ol-row[aria-selected='true'] { background: var(--dn-accent-dim); } /* one selected style: a tint, no ring */
+[data-view='10-switcher'] .ol-row[data-off] { opacity: 0.5; cursor: not-allowed; }
+[data-view='10-switcher'] .ol-main { flex: 1; min-width: 0; }
+[data-view='10-switcher'] .ol-nm { font: 500 15px/1.25 var(--dn-font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-view='10-switcher'] .ol-sub { margin-top: 2px; font-size: 12px; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-view='10-switcher'] .ol-where { display: flex; align-items: center; gap: 8px; flex: none; font-size: 12px; color: var(--muted-foreground); white-space: nowrap; }
+[data-view='10-switcher'] .ol-where b { color: var(--foreground); font-weight: 600; }
+[data-view='10-switcher'] .ol-where em { font-style: normal; color: var(--foreground); } /* 10/e: the attention mark's words */
+[data-view='10-switcher'] .ol-plain .ol-nm { font-weight: 600; } /* 10/e: the Project is the bold name; space · Profile is the quiet caption */
+[data-view='10-switcher'] .ol-plain .ol-row-sub .ol-nm { font-weight: 400; } /* a Project's other space: a quiet line under the Project, its name said once */
+[data-view='10-switcher'] .ol-nm .ol-of { font: 400 14px/1.2 var(--dn-font-ui); color: var(--muted-foreground); }
+[data-view='10-switcher'] .ol-same { margin: 0 8px 8px; padding: 8px 14px; font-size: 13px; color: var(--muted-foreground); }
+[data-view='10-switcher'] .ol-same b { color: var(--foreground); }
+[data-view='10-switcher'] .ol-door { display: flex; align-items: center; gap: 12px; margin: 0 8px 8px; padding: 12px 16px; border-radius: var(--dn-r-card); background: color-mix(in oklab, var(--tint) 12%, var(--card)); }
+[data-view='10-switcher'] .ol-tx { min-width: 0; font-size: 13px; color: var(--muted-foreground); }
+[data-view='10-switcher'] .ol-tx b { color: var(--foreground); }
+[data-view='10-switcher'] .ol-big { display: block; font: 450 18px/1.25 var(--dn-font-display); color: var(--foreground); }
+[data-view='10-switcher'] .ol-msg { margin: 0 8px 8px; padding: 12px 16px; border-radius: var(--dn-r-card); background: var(--card); box-shadow: inset 0 0 0 1px var(--border); font-size: 13px; color: var(--muted-foreground); }
+[data-view='10-switcher'] .ol-msg h3 { margin: 0 0 4px; font: 450 18px/1.25 var(--dn-font-display); color: var(--foreground); }
+[data-view='10-switcher'] .ol-msg p { margin: 0 0 8px; }
+[data-view='10-switcher'] .ol-msg b { color: var(--foreground); }
+[data-view='10-switcher'] .ol-verd { display: flex; flex-wrap: wrap; gap: 16px; }
+[data-view='10-switcher'] .ol-verd span { display: inline-flex; align-items: center; gap: 6px; color: var(--success); }
+[data-view='10-switcher'] .ol-verd .bad { color: var(--destructive); }
+[data-view='10-switcher'] .ol-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+[data-view='10-switcher'] .ol-head { padding: 14px 22px 2px; }
+[data-view='10-switcher'] .ol-head h2 { margin: 0; font: 450 20px/1.25 var(--dn-font-display); }
+[data-view='10-switcher'] .ol-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted-foreground); }
+[data-view='10-switcher'] .ol-foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-height: 40px; padding: 6px 12px 6px 20px; font-size: 12px; color: var(--muted-foreground); }
+[data-view='10-switcher'] .ol-foot .dk-kbd { font-size: 12px; }
+
+/* Route band: a resolver-picked cross-Profile route, announced once, with Undo. */
+[data-view='10-switcher'] .op-band { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 14px; background: var(--dn-zone-review-ground); }
+[data-view='10-switcher'] .op-band p { flex: 1; min-width: 0; margin: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@container dn-slot (max-width: 640px) { [data-view='10-switcher'] .ol-where > span:first-child { display: none; } }
+@media (prefers-reduced-motion: reduce) { [data-view='10-switcher'] * { animation-duration: 1ms !important; transition-duration: 1ms !important; } }

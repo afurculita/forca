@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton Browser redesign</title>
+<link rel="stylesheet" href="kit/dunton.css">
+<style>
+  body { overflow: auto; padding: 32px 40px 80px; }
+  h1 { font: 300 40px/1.1 var(--dn-font-display); letter-spacing: -0.02em; margin: 0 0 6px; }
+  .lede { color: var(--muted-foreground); max-width: 760px; margin: 0 0 12px; font-size: 14px; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 28px; }
+  nav a { color: var(--dn-accent-text); text-decoration: none; font-weight: 500; }
+  section { margin: 0 0 48px; }
+  section > header { display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 16px; }
+  h2 { font: 600 22px/1.2 var(--dn-font-display); margin: 0; }
+  section > header span { color: var(--muted-foreground); font-size: 12px; }
+  section > header a { color: inherit; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .thumb { display: block; position: relative; aspect-ratio: 1440 / 900; overflow: hidden; border-radius: var(--dn-r-card); box-shadow: var(--shadow-md); background: var(--card); }
+  .thumb iframe { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  h3 { font: 600 15px/1.3 var(--dn-font-display); margin: 12px 0 4px; display: flex; align-items: baseline; gap: 8px; }
+  h3 small { margin-left: auto; font: 500 11px/1 var(--dn-font-mono); color: var(--muted-foreground); }
+  .letter { font: 500 12px/1 var(--dn-font-mono); color: var(--dn-accent-text); }
+  .card p { margin: 0; color: var(--muted-foreground); }
+  code { font-family: var(--dn-font-mono); font-size: 12px; }
+  @media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 700px) { body { padding: 20px 16px; } .grid { grid-template-columns: 1fr; } }
+</style></head><body>
+<h1>Dunton Browser redesign</h1>
+<p class="lede">Eight everyday views, six variants each. A–C by Fable (improve the earlier picks), D–F by Opus (challenge them). Click a preview to open it; each prototype has a toolbar bottom-left for theme, density, greyscale and state. Read <a href="REVIEW.md">REVIEW.md</a> for the recommendation per view.</p>
+<nav><a href="#02-frame">02 · Browser frame</a><a href="#03-home">03 · Project Home</a><a href="#07-command">07 · Command box</a><a href="#10-switcher">10 · Project switcher</a><a href="#11-spaces">11 · Spaces and Profiles</a><a href="#14-restore">14 · Working Set restore</a><a href="#15-splits">15 · Splits and layout</a><a href="#17-workbench">17 · Project workbench</a></nav>
+<section id="02-frame"><header><h2>02 · Browser frame</h2><span>6 variants · <a href="02-frame/NOTES-fable.md">NOTES-fable.md</a> · <a href="02-frame/NOTES-opus.md">NOTES-opus.md</a></span></header><div class="grid"><article class="card">
+      <a class="thumb" href="02-frame/a-quiet-spine.html" target="_blank" rel="noopener"><iframe src="02-frame/a-quiet-spine.html?shot=1" loading="lazy" tabindex="-1" title="Quiet spine"></iframe></a>
+      <h3><span class="letter">A</span>Quiet spine <small>Fable</small></h3>
+      <p>one opaque sidebar whose masthead is the provenance stack as three stacked facts in three type registers (Profile mark + name small, space name in Bricolage display, origin in mono with back / forward / reload beside it), closed by a plain line; Kept, tide line, Now, utility foot; the page sits in a shallow bezel.</p>
+    </article><article class="card">
+      <a class="thumb" href="02-frame/b-hairline-rail.html" target="_blank" rel="noopener"><iframe src="02-frame/b-hairline-rail.html?shot=1" loading="lazy" tabindex="-1" title="Hairline + rail"></iframe></a>
+      <h3><span class="letter">B</span>Hairline + rail <small>Fable</small></h3>
+      <p>a 32px glass hairline across the window top carries what every browser puts there (back · forward · reload · address) with the provenance stack folded in as the breadcrumb <code>Profile ▸ space ▸ origin › path</code>, its bottom edge is the progress bar; the sidebar holds only Views and collapses to a favicon rail that expands over the page as glass; the workbench is a right-hand sidecar.</p>
+    </article><article class="card">
+      <a class="thumb" href="02-frame/c-frame-chip.html" target="_blank" rel="noopener"><iframe src="02-frame/c-frame-chip.html?shot=1" loading="lazy" tabindex="-1" title="Frame chip"></iframe></a>
+      <h3><span class="letter">C</span>Frame chip <small>Fable</small></h3>
+      <p>the Ghost rung as the default: the page takes the whole window; the OS window frame (40px glass) carries one <b>frame chip</b> that is the provenance stack with a View count (<code>[S] Studio · Halden onboarding · 6 Views</code>), then back · forward · reload and a centred origin; Views live in a glass drawer that slides over the page from the chip, the left edge or ⌘S, and a pin turns the drawer into a real sidebar; the workbench is a focus View that takes the page area with the frame still visible.</p>
+    </article><article class="card">
+      <a class="thumb" href="02-frame/d-strip-omnibox.html" target="_blank" rel="noopener"><iframe src="02-frame/d-strip-omnibox.html?shot=1" loading="lazy" tabindex="-1" title="Strip and omnibox"></iframe></a>
+      <h3><span class="letter">D</span>Strip and omnibox <small>Opus</small></h3>
+      <p><b>Idea:</b> Chrome's two rows, kept exactly where muscle memory looks, with Dunton built in:</p>
+    </article><article class="card">
+      <a class="thumb" href="02-frame/e-profile-frame.html" target="_blank" rel="noopener"><iframe src="02-frame/e-profile-frame.html?shot=1" loading="lazy" tabindex="-1" title="Profile frame"></iframe></a>
+      <h3><span class="letter">E</span>Profile frame <small>Opus</small></h3>
+      <p><b>Idea:</b> the window's own material belongs to the Profile.</p>
+    </article><article class="card">
+      <a class="thumb" href="02-frame/f-one-row.html" target="_blank" rel="noopener"><iframe src="02-frame/f-one-row.html?shot=1" loading="lazy" tabindex="-1" title="One row"></iframe></a>
+      <h3><span class="letter">F</span>One row <small>Opus</small></h3>
+      <p><b>Idea:</b> Safari's compact tabs, fixed, on glass.</p>
+    </article></div></section>
+<section id="03-home"><header><h2>03 · Project Home</h2><span>6 variants · <a href="03-home/NOTES-fable.md">NOTES-fable.md</a> · <a href="03-home/NOTES-opus.md">NOTES-opus.md</a></span></header><div class="grid"><article class="card">
+      <a class="thumb" href="03-home/a-memo.html" target="_blank" rel="noopener"><iframe src="03-home/a-memo.html?shot=1" loading="lazy" tabindex="-1" title="Memo"></iframe></a>
+      <h3><span class="letter">A</span>Memo <small>Fable</small></h3>
+      <p>a fresh View in a Project space is a one-column memo: address field, the objective as the headline, Resume where you left off, "Since you left · 2 h ago" with the decision, Run r-412 and the Thread, then receipt/working set/review facts. Projects sit in a ranked rail on the right (B4-A sidebar list).</p>
+    </article><article class="card">
+      <a class="thumb" href="03-home/b-switchboard.html" target="_blank" rel="noopener"><iframe src="03-home/b-switchboard.html?shot=1" loading="lazy" tabindex="-1" title="Switchboard"></iframe></a>
+      <h3><span class="letter">B</span>Switchboard <small>Fable</small></h3>
+      <p>Home is a glass board laid over the page you would land on (the resume point is visible underneath). The current Project is a wide brief card; the other five are ranked cards in a 3-column grid (B4-B overlay grid). Esc lifts the board and the page is simply there; ⌘⇧H brings it back.</p>
+    </article><article class="card">
+      <a class="thumb" href="03-home/c-just-type.html" target="_blank" rel="noopener"><iframe src="03-home/c-just-type.html?shot=1" loading="lazy" tabindex="-1" title="Just type"></iframe></a>
+      <h3><span class="letter">C</span>Just type <small>Fable</small></h3>
+      <p>a fresh View is almost blank: one large "Where to?" field and one desk line — <code>! Halden onboarding redesign — decision waiting · Run r-412 ready · 6 Views  [Resume ↵] [Details ⇥]</code>. Tab or ↓ unfolds the full brief in place. The six Projects live in a 52px glass strip on the far left as ranked two-letter tiles with the attention glyph; hover/focus peeks name, reason and destination space + Profile; ⌘1–6 opens by rank (B4-D peek rail).</p>
+    </article><article class="card">
+      <a class="thumb" href="03-home/d-snapshot.html" target="_blank" rel="noopener"><iframe src="03-home/d-snapshot.html?shot=1" loading="lazy" tabindex="-1" title="Snapshot"></iframe></a>
+      <h3><span class="letter">D</span>Snapshot <small>Opus</small></h3>
+      <p>Home is a picture of where you left off. The real page you left is the hero, "Since you left" sits beside it, and a shelf shows each Project as a small picture of its Working Set. Selecting a Project swaps the picture to a labelled preview ("nothing opens until ↵"), and ↵ zooms that picture into the real window.</p>
+    </article><article class="card">
+      <a class="thumb" href="03-home/e-day-page.html" target="_blank" rel="noopener"><iframe src="03-home/e-day-page.html?shot=1" loading="lazy" tabindex="-1" title="Day page"></iframe></a>
+      <h3><span class="letter">E</span>Day page <small>Opus</small></h3>
+      <p>Home is the Project's day, as a time line. "Now" sits at the top. Everything since you left is printed in magenta overprint (the survey-sheet ink for "added since the last survey"), above a row that reads "You left here · 13:20" and carries Resume. Below it come Earlier today and This week. A side column holds only what waits on you, where you left off, and the other Projects. In the General space the page becomes "Today across your Projects".</p>
+    </article><article class="card">
+      <a class="thumb" href="03-home/f-pinned-home.html" target="_blank" rel="noopener"><iframe src="03-home/f-pinned-home.html?shot=1" loading="lazy" tabindex="-1" title="Palette + pinned Home"></iframe></a>
+      <h3><span class="letter">F</span>Palette + pinned Home <small>Opus</small></h3>
+      <p>there is no new-tab page. ⌘T drops a glass palette over the page you are on; nothing exists until ↵, and Esc costs nothing. Under the field one line says "A new tab opens in Halden onboarding · S Studio Profile". The palette's zero state is the switcher: "This Project · Home", then the other Projects ranked, each naming its space and Profile. Home is a fixed, pinned View at the start of each Project space's tab row (B22, B24). It reads decision-first: the open decision with its evidence ([S1] and [S2] as source quotes, the r-412 proposal as an unreviewed tag), then Since you left, Resume and the Working Set.</p>
+    </article></div></section>
+<section id="07-command"><header><h2>07 · Command box</h2><span>6 variants · <a href="07-command/NOTES-fable.md">NOTES-fable.md</a> · <a href="07-command/NOTES-opus.md">NOTES-opus.md</a></span></header><div class="grid"><article class="card">
+      <a class="thumb" href="07-command/a-one-field.html" target="_blank" rel="noopener"><iframe src="07-command/a-one-field.html?shot=1" loading="lazy" tabindex="-1" title="One field"></iframe></a>
+      <h3><span class="letter">A</span>One field <small>Fable</small></h3>
+      <p>one field, no mode picker; the first word you type decides the lane and a lane word (Go · Views · Find · Change · Ask) morphs beside the input, so you always know what Enter does before Enter. Glass shell over the page; preview, handoff and receipt are opaque cards inside it.</p>
+    </article><article class="card">
+      <a class="thumb" href="07-command/b-two-pane.html" target="_blank" rel="noopener"><iframe src="07-command/b-two-pane.html?shot=1" loading="lazy" tabindex="-1" title="Two pane"></iframe></a>
+      <h3><span class="letter">B</span>Two pane <small>Fable</small></h3>
+      <p>a wider sheet with the result list on the left and the exact effect of Enter on the right, live for every selected row: a finding shows its quote and citation, a proposal shows its before/after diff with Accept/Reject/Defer, a View shows which space and Profile it switches to, a Change shows the full record, an Ask shows the source set and the Grant.</p>
+    </article><article class="card">
+      <a class="thumb" href="07-command/c-typed-line.html" target="_blank" rel="noopener"><iframe src="07-command/c-typed-line.html?shot=1" loading="lazy" tabindex="-1" title="Typed line"></iframe></a>
+      <h3><span class="letter">C</span>Typed line <small>Fable</small></h3>
+      <p>the prefix you type becomes a token inside the field (<code>decide: </code> → a <b>Decision</b> chip, <code>ask </code> → an <b>Ask</b> chip), and a sentence of slot chips under the field shows everything Dunton parsed: verb, text, Project, sources, what it resolves, where it goes. Tab cycles the token (Decision → Note → Memory, or Continue Thread → New Thread → Run); Backspace at the start removes it. Find gets a kind filter row (all · finding · proposal · source · View · web) that Tab walks.</p>
+    </article><article class="card">
+      <a class="thumb" href="07-command/d-address-bar.html" target="_blank" rel="noopener"><iframe src="07-command/d-address-bar.html?shot=1" loading="lazy" tabindex="-1" title="Address bar, grown in place"></iframe></a>
+      <h3><span class="letter">D</span>Address bar, grown in place <small>Opus</small></h3>
+      <p>a resting address field in a Chrome/Edge-style toolbar. ⌘L or a click grows it in place into one glass surface (the field and its results together). The Project is a keyword scope you enter with <b>Tab</b>, exactly like Chrome's "Tab to search": until you press it, nothing in the Project is read.</p>
+    </article><article class="card">
+      <a class="thumb" href="07-command/e-four-lanes.html" target="_blank" rel="noopener"><iframe src="07-command/e-four-lanes.html?shot=1" loading="lazy" tabindex="-1" title="Four lanes"></iframe></a>
+      <h3><span class="letter">E</span>Four lanes <small>Opus</small></h3>
+      <p>Safari-compact frame (the active tab is the address). ⌘K drops a tall sheet where <b>Go, Find, Change and Ask sit side by side</b>. Each lane shows what your one line of text would do there, with the focused lane widened. You choose by looking, not by learning a grammar. Prefixes only move the focus.</p>
+    </article><article class="card">
+      <a class="thumb" href="07-command/f-command-line.html" target="_blank" rel="noopener"><iframe src="07-command/f-command-line.html?shot=1" loading="lazy" tabindex="-1" title="Command line"></iframe></a>
+      <h3><span class="letter">F</span>Command line <small>Opus</small></h3>
+      <p>the address moves to a line along the bottom edge. The line always holds who you are (space and Profile), the Project it is bound to (with its revision) and the Runtime's state, so the binding is visible even when nothing is open. Results rise toward the caret, best match nearest (the way fzf and terminals do it). A shell-style prompt word (<code>web ›</code> <code>find ›</code> <code>decide ›</code> <code>ask ›</code>) names the lane. One sentence above the caret says exactly what ↵ will do. A Change prints its receipt up out of the line, like a till.</p>
+    </article></div></section>
+<section id="10-switcher"><header><h2>10 · Project switcher</h2><span>6 variants · <a href="10-switcher/NOTES-fable.md">NOTES-fable.md</a> · <a href="10-switcher/NOTES-opus.md">NOTES-opus.md</a></span></header><div class="grid"><article class="card">
+      <a class="thumb" href="10-switcher/a-map-rail.html" target="_blank" rel="noopener"><iframe src="10-switcher/a-map-rail.html?shot=1" loading="lazy" tabindex="-1" title="Map rail"></iframe></a>
+      <h3><span class="letter">A</span>Map rail <small>Fable</small></h3>
+      <p>the sidebar *is* the map. Open the switcher and the Views list gives way to every Project, grouped under its Profile (mark + name + account), in a fixed order that never reorders; a one-line "destination card" unfolds under the highlighted row and says, in words, which Window opens on which Profile.</p>
+    </article><article class="card">
+      <a class="thumb" href="10-switcher/b-flip-deck.html" target="_blank" rel="noopener"><iframe src="10-switcher/b-flip-deck.html?shot=1" loading="lazy" tabindex="-1" title="Flip deck"></iframe></a>
+      <h3><span class="letter">B</span>Flip deck <small>Fable</small></h3>
+      <p>a ⌘Tab for Projects. Hold ⌃Tab and a glass deck rises over the window: Profile lanes with fixed card positions, the previous Project already selected, so a tap flips back and a hold walks the deck. A display-size destination line above the cards names the space and its Profile (mark + name + account) before you let go; a "stays" strip below shows the favicons of the Views you leave and the Run that keeps going.</p>
+    </article><article class="card">
+      <a class="thumb" href="10-switcher/c-go-palette.html" target="_blank" rel="noopener"><iframe src="10-switcher/c-go-palette.html?shot=1" loading="lazy" tabindex="-1" title="Go palette"></iframe></a>
+      <h3><span class="letter">C</span>Go palette <small>Fable</small></h3>
+      <p>the summoned palette in a "Go" mode: a ranked list on the left (Recent, Needs attention, Verbs), and on the right a preview of the destination that is itself the identity surface: Profile mark at 56px + name + account, a one-line "you are on Studio now" shift note when crossing Profiles, the Views that come back, Knowledge counts, the Run that continues, and a confirm verb that names the space ("Switch to Lisbon move"). First-space Profile choice, the archived explanation and the Runtime banner all live in that same pane, so there is never a second dialog.</p>
+    </article><article class="card">
+      <a class="thumb" href="10-switcher/d-window-stage.html" target="_blank" rel="noopener"><iframe src="10-switcher/d-window-stage.html?shot=1" loading="lazy" tabindex="-1" title="Window stage"></iframe></a>
+      <h3><span class="letter">D</span>Window stage <small>Opus</small></h3>
+      <p><b>Idea:</b> Mission Control for Projects. Hold ⌥Tab, or click the space plate, and the Window steps back onto a stage. Every space is shown as its live Window, on its Profile's shelf: Studio on top, Personal and Halden (client) side by side. Projects with no space sit in a dashed "No space yet" column. Enter flies the chosen Window forward until it fills the screen.</p>
+    </article><article class="card">
+      <a class="thumb" href="10-switcher/e-one-line.html" target="_blank" rel="noopener"><iframe src="10-switcher/e-one-line.html?shot=1" loading="lazy" tabindex="-1" title="One line"></iframe></a>
+      <h3><span class="letter">E</span>One line <small>Opus</small></h3>
+      <p><b>Idea:</b> a radically small, Spotlight-sized switcher on a Safari-style compact frame. Open it with ⌥Space (Alfred's default) or the plate. The type is big (30px query, 21px answers) and it shows at most five answers. A same-Profile answer gets one quiet line under the list. A cross-Profile answer gets a <b>door</b>: S → P marks, "A different Window comes forward, on Personal", the account, and what stays. Only a change of identity adds chrome.</p>
+    </article><article class="card">
+      <a class="thumb" href="10-switcher/f-desk-rail.html" target="_blank" rel="noopener"><iframe src="10-switcher/f-desk-rail.html?shot=1" loading="lazy" tabindex="-1" title="Desk rail"></iframe></a>
+      <h3><span class="letter">F</span>Desk rail <small>Opus</small></h3>
+      <p><b>Idea:</b> the peek rail (B4-D), the one form Fable did not try. A 76px rail of fixed slots, grouped by Profile. A Profile's mark opens its general space, its Project tiles sit below, and Projects with no space sit in a dashed group. ⌥1–⌥6 jump with no picker. Hovering a tile shows its label. Holding ⌥Tab peeks every name, level with its tile, plus the destination. ⌥⌘↑↓ walk desk by desk and stop once at a <b>Profile seam</b> (92px mark, name, account). That two-step exists only when identity changes *and* the move was unlabelled. A slot key or a click goes straight.</p>
+    </article></div></section>
+<section id="11-spaces"><header><h2>11 · Spaces and Profiles</h2><span>6 variants · <a href="11-spaces/NOTES-fable.md">NOTES-fable.md</a> · <a href="11-spaces/NOTES-opus.md">NOTES-opus.md</a></span></header><div class="grid"><article class="card">
+      <a class="thumb" href="11-spaces/a-shelf.html" target="_blank" rel="noopener"><iframe src="11-spaces/a-shelf.html?shot=1" loading="lazy" tabindex="-1" title="Shelf"></iframe></a>
+      <h3><span class="letter">A</span>Shelf <small>Fable</small></h3>
+      <p>manage spaces where they already live, in the sidebar; "Manage" (⌘⇧M) widens the sidebar into a workbench with handles, menus, Profile chips (Sign-ins, Extensions) and "New space in …" under each Profile.</p>
+    </article><article class="card">
+      <a class="thumb" href="11-spaces/b-passport.html" target="_blank" rel="noopener"><iframe src="11-spaces/b-passport.html?shot=1" loading="lazy" tabindex="-1" title="Passport"></iframe></a>
+      <h3><span class="letter">B</span>Passport <small>Fable</small></h3>
+      <p>the Profile tile in the masthead opens a glass sheet with two columns, Profiles on the left as passports (what each holds), the chosen Profile's spaces on the right; create, rename, link, retire and "move a View" all happen in that same geometry.</p>
+    </article><article class="card">
+      <a class="thumb" href="11-spaces/c-floor-plan.html" target="_blank" rel="noopener"><iframe src="11-spaces/c-floor-plan.html?shot=1" loading="lazy" tabindex="-1" title="Floor plan"></iframe></a>
+      <h3><span class="letter">C</span>Floor plan <small>Fable</small></h3>
+      <p>a settings page (dunton://spaces) that opens as an ordinary View; Profiles are rooms with a wall between them labelled "nothing crosses", spaces are desks inside a room, and a desk can move inside its room but never through a wall. A one-line legend names what stays in the room and what crosses.</p>
+    </article><article class="card">
+      <a class="thumb" href="11-spaces/d-livery.html" target="_blank" rel="noopener"><iframe src="11-spaces/d-livery.html?shot=1" loading="lazy" tabindex="-1" title="Livery"></iframe></a>
+      <h3><span class="letter">D</span>Livery <small>Opus</small></h3>
+      <p>a familiar top tab strip and toolbar where the Profile owns the whole window's material (its tint as a wash, plus a texture that survives greyscale: Studio ruled lines, Personal dots, Halden hatching). Spaces live in one menu on the left; the Profile lives in a card on the right.</p>
+    </article><article class="card">
+      <a class="thumb" href="11-spaces/e-lanes.html" target="_blank" rel="noopener"><iframe src="11-spaces/e-lanes.html?shot=1" loading="lazy" tabindex="-1" title="Lanes"></iframe></a>
+      <h3><span class="letter">E</span>Lanes <small>Opus</small></h3>
+      <p>each Profile is a lane and its spaces sit side by side in it. ⌃← ⌃→ or a two-finger swipe moves between the spaces of one Profile, and the swipe stops at the lane's end with "End of Studio". ⌘⇧M zooms out to every lane at once, where spaces are live thumbnails you manage by direct manipulation.</p>
+    </article><article class="card">
+      <a class="thumb" href="11-spaces/f-rail.html" target="_blank" rel="noopener"><iframe src="11-spaces/f-rail.html?shot=1" loading="lazy" tabindex="-1" title="Rail"></iframe></a>
+      <h3><span class="letter">F</span>Rail <small>Opus</small></h3>
+      <p>identity is a sentence along the bottom of every window, Profile › space › site, the way VS Code's status bar names the machine you are on. Each Profile has an emblem shape (Studio a square, Personal a circle, Halden a shield), so it survives greyscale without hue or texture. The rail is also the door: one keyboard-first list rises from the emblem, every space hangs under its Profile like files under a folder, and ⌘K shows the actions for whatever is picked.</p>
+    </article></div></section>
+<section id="14-restore"><header><h2>14 · Working Set restore</h2><span>6 variants · <a href="14-restore/NOTES-fable.md">NOTES-fable.md</a> · <a href="14-restore/NOTES-opus.md">NOTES-opus.md</a></span></header><div class="grid"><article class="card">
+      <a class="thumb" href="14-restore/a-desk-as-it-was.html" target="_blank" rel="noopener"><iframe src="14-restore/a-desk-as-it-was.html?shot=1" loading="lazy" tabindex="-1" title="Desk as it was"></iframe></a>
+      <h3><span class="letter">A</span>Desk as it was <small>Fable</small></h3>
+      <p>the launch screen *is* the frame. The sidebar is already filled with parked Views; a sheet on survey paper shows the three windows as three stacks (space, Profile, Views) and ↩ brings them back; you prune afterwards instead of picking first.</p>
+    </article><article class="card">
+      <a class="thumb" href="14-restore/b-return-ticket.html" target="_blank" rel="noopener"><iframe src="14-restore/b-return-ticket.html?shot=1" loading="lazy" tabindex="-1" title="Return ticket"></iframe></a>
+      <h3><span class="letter">B</span>Return ticket <small>Fable</small></h3>
+      <p>the summoned palette, on glass, in the switcher's list grammar: three groups, one checklist, a filter field, a status column per View (ready / sign-in needed / form text not kept / Thread tab), two verdict dots in the footer.</p>
+    </article><article class="card">
+      <a class="thumb" href="14-restore/c-three-doors.html" target="_blank" rel="noopener"><iframe src="14-restore/c-three-doors.html?shot=1" loading="lazy" tabindex="-1" title="Three doors"></iframe></a>
+      <h3><span class="letter">C</span>Three doors <small>Fable</small></h3>
+      <p>the window steps back, Mission-Control style, and shows last night's three windows as small true previews (mini sidebar, mini page) with the Profile plate under each. ↩ brings all back; ←→ picks a door; space keeps or skips it; ↓ opens its View list.</p>
+    </article><article class="card">
+      <a class="thumb" href="14-restore/d-already-back.html" target="_blank" rel="noopener"><iframe src="14-restore/d-already-back.html?shot=1" loading="lazy" tabindex="-1" title="Already back"></iframe></a>
+      <h3><span class="letter">D</span>Already back <small>Opus</small></h3>
+      <p>launch asks nothing. All three windows come back on their own spaces and Profiles. The two exceptions ride on their tabs and speak inside the View when opened. One receipt under a toolbar button holds the facts and ⌘Z.</p>
+    </article><article class="card">
+      <a class="thumb" href="14-restore/e-waiting-in-its-space.html" target="_blank" rel="noopener"><iframe src="14-restore/e-waiting-in-its-space.html?shot=1" loading="lazy" tabindex="-1" title="Waiting in its space"></iframe></a>
+      <h3><span class="letter">E</span>Waiting in its space <small>Opus</small></h3>
+      <p>launch reopens only the window you were last in. Every other space keeps its Views waiting and brings them back, as you left them, the first time you enter it (⌃1–6 or the space button, which says "2 waiting"). A locked Profile is met at that space's door, not at launch.</p>
+    </article><article class="card">
+      <a class="thumb" href="14-restore/f-ink-in-place.html" target="_blank" rel="noopener"><iframe src="14-restore/f-ink-in-place.html?shot=1" loading="lazy" tabindex="-1" title="Ink in place"></iframe></a>
+      <h3><span class="letter">F</span>Ink in place <small>Opus</small></h3>
+      <p>the page you were on is back at once. The rest of last night sits as dashed rows in the Views list, exactly where those Views will live. ↩ inks them in place, and ⌘Z turns them back into dashed rows. A Project's Working Set uses the same fold, and the focused record shows as a safe summary in the content area.</p>
+    </article></div></section>
+<section id="15-splits"><header><h2>15 · Splits and layout</h2><span>6 variants · <a href="15-splits/NOTES-fable.md">NOTES-fable.md</a> · <a href="15-splits/NOTES-opus.md">NOTES-opus.md</a></span></header><div class="grid"><article class="card">
+      <a class="thumb" href="15-splits/a-edge-drop.html" target="_blank" rel="noopener"><iframe src="15-splits/a-edge-drop.html?shot=1" loading="lazy" tabindex="-1" title="Edge drop"></iframe></a>
+      <h3><span class="letter">A</span>Edge drop <small>Fable</small></h3>
+      <p>drag a View from the sidebar onto the left or right edge of the page to open it beside; each pane carries its own back · forward · address bar, so a pane is just a smaller browser.</p>
+    </article><article class="card">
+      <a class="thumb" href="15-splits/b-follow-focus.html" target="_blank" rel="noopener"><iframe src="15-splits/b-follow-focus.html?shot=1" loading="lazy" tabindex="-1" title="Follow focus"></iframe></a>
+      <h3><span class="letter">B</span>Follow focus <small>Fable</small></h3>
+      <p>one glass nav line floats over the top of all panes; its back · forward · address controls physically sit over the focused pane and slide (needle ease, 440 ms) when focus moves, so "which pane does this bar control" is answered by position, not by a colour.</p>
+    </article><article class="card">
+      <a class="thumb" href="15-splits/c-layout-deck.html" target="_blank" rel="noopener"><iframe src="15-splits/c-layout-deck.html?shot=1" loading="lazy" tabindex="-1" title="Layout deck"></iframe></a>
+      <h3><span class="letter">C</span>Layout deck <small>Fable</small></h3>
+      <p>a layout button in the stage corner opens a glass picker with five arrangements (Single · Halves · Wide left · Wide right · Thirds, keys 1–5), numbered pane slots filled from a list, and a device-local "Remember this layout for Halden onboarding on this Mac" switch.</p>
+    </article><article class="card">
+      <a class="thumb" href="15-splits/d-lean.html" target="_blank" rel="noopener"><iframe src="15-splits/d-lean.html?shot=1" loading="lazy" tabindex="-1" title="Lean"></iframe></a>
+      <h3><span class="letter">D</span>Lean <small>Opus</small></h3>
+      <p>the focused page gets the room (64%); the other leans back, fitted so it keeps its desktop layout; when there is no room, it folds to a 46 px spine at the edge.</p>
+    </article><article class="card">
+      <a class="thumb" href="15-splits/e-margin.html" target="_blank" rel="noopener"><iframe src="15-splits/e-margin.html?shot=1" loading="lazy" tabindex="-1" title="Margin"></iframe></a>
+      <h3><span class="letter">E</span>Margin <small>Opus</small></h3>
+      <p>the main page keeps the whole browser, and a glass margin docks a reference page beside it (or a small stack, or two pages top and bottom) that stays while you switch tabs.</p>
+    </article><article class="card">
+      <a class="thumb" href="15-splits/f-columns.html" target="_blank" rel="noopener"><iframe src="15-splits/f-columns.html?shot=1" loading="lazy" tabindex="-1" title="Columns"></iframe></a>
+      <h3><span class="letter">F</span>Columns <small>Opus</small></h3>
+      <p>each column is a small browser with its own tabs, back, forward and address; the divider cuts through the chrome as well as the page; the lit column is the one your keys drive; and no column goes under 480 px (a third page joins a column's tabs instead).</p>
+    </article></div></section>
+<section id="17-workbench"><header><h2>17 · Project workbench</h2><span>6 variants · <a href="17-workbench/NOTES-fable.md">NOTES-fable.md</a> · <a href="17-workbench/NOTES-opus.md">NOTES-opus.md</a></span></header><div class="grid"><article class="card">
+      <a class="thumb" href="17-workbench/a-sidecar.html" target="_blank" rel="noopener"><iframe src="17-workbench/a-sidecar.html?shot=1" loading="lazy" tabindex="-1" title="Sidecar"></iframe></a>
+      <h3><span class="letter">A</span>Sidecar <small>Fable</small></h3>
+      <p>a resizable pane beside the page (340–600 px, drag the left edge); collapsed it is a 52 px spine with the Project mark and the live counts (decision 1 · review 1), so the page stays the protagonist.</p>
+    </article><article class="card">
+      <a class="thumb" href="17-workbench/b-desk-view.html" target="_blank" rel="noopener"><iframe src="17-workbench/b-desk-view.html?shot=1" loading="lazy" tabindex="-1" title="Desk View"></iframe></a>
+      <h3><span class="letter">B</span>Desk View <small>Fable</small></h3>
+      <p>the workbench is a View of its own, first in the space's View list ("Desk · Halden onboarding redesign" with counts); ⌘J flips desk ↔ last page; the canvas has room for a three-column desk (brief + needs you · Knowledge · Threads) and the re-entry brief is one readable paragraph with every noun a link.</p>
+    </article><article class="card">
+      <a class="thumb" href="17-workbench/c-summons.html" target="_blank" rel="noopener"><iframe src="17-workbench/c-summons.html?shot=1" loading="lazy" tabindex="-1" title="Summons"></iframe></a>
+      <h3><span class="letter">C</span>Summons <small>Fable</small></h3>
+      <p>⌘J (or the rail, or the command box) raises a bounded glass-framed sheet over the dimmed page; the header answers in one line in the identity register ("2 need you · 1 Run finished · nothing running"), a five-question nav (What changed · Needs you · What we know · Running · Threads) jumps to sections; Esc closes and returns focus to where you were.</p>
+    </article><article class="card">
+      <a class="thumb" href="17-workbench/d-letter.html" target="_blank" rel="noopener"><iframe src="17-workbench/d-letter.html?shot=1" loading="lazy" tabindex="-1" title="Letter"></iframe></a>
+      <h3><span class="letter">D</span>Letter <small>Opus</small></h3>
+      <p><b>Idea:</b> the Project lives under every page of its space. ⌘J lifts the page down to a live 44 px peek at the</p>
+    </article><article class="card">
+      <a class="thumb" href="17-workbench/e-one-at-a-time.html" target="_blank" rel="noopener"><iframe src="17-workbench/e-one-at-a-time.html?shot=1" loading="lazy" tabindex="-1" title="One at a time"></iframe></a>
+      <h3><span class="letter">E</span>One at a time <small>Opus</small></h3>
+      <p><b>Idea:</b> the Project is a drawer docked under the page. At rest it is one plain sentence in a status line</p>
+    </article><article class="card">
+      <a class="thumb" href="17-workbench/f-record.html" target="_blank" rel="noopener"><iframe src="17-workbench/f-record.html?shot=1" loading="lazy" tabindex="-1" title="Record"></iframe></a>
+      <h3><span class="letter">F</span>Record <small>Opus</small></h3>
+      <p><b>Idea:</b> the Project is its <b>Record</b>. ⌘J turns the vertical tab column into a <b>Stage</b> of live View</p>
+    </article></div></section>
+<script src="kit/proto.js"></script>
+<script>
+  // Scale each 1440×900 preview to its card width.
+  const fit = () => document.querySelectorAll('.thumb').forEach(t => { t.firstElementChild.style.transform = 'scale(' + t.clientWidth / 1440 + ')'; });
+  addEventListener('resize', fit); fit();
+</script>
+</body></html>

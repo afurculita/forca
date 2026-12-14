@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dunton · Pop-up paper (round 2)</title>
+<meta name="description" content="Dunton is a Mac browser for projects that last weeks. Tabs flutter. Projects stay.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Pop-up paper, round 2. One picture: a studio photograph of a paper pop-up book, drawn in SVG.
+   One control: the pull tab sets how open the book is (0 to 1). */
+:root{
+  --mag:#E4599B; --teal:#3ECFB2; --sun:#FFC945; --coral:#FF6B4A; --vio:#8B5CF6; --cream:#FFF7EC; --ink:#33291F; --ink2:#5E4E3E;
+  --desk:#F6E9D5; --core:#FFF8EC;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  /* card-fibre: fine grain + long horizontal fibres */
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .22 0 0 0 0 .12 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --fibre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .22' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .28 0 0 0 0 .15 0 0 0 .32 -.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--desk);color:var(--ink);-webkit-text-size-adjust:100%}
+body{font:400 17px/1.5 var(--body);background:var(--desk);overflow-x:hidden}
+a{color:inherit}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;height:100svh;min-height:620px;overflow:hidden;background:var(--desk)}
+.art{position:absolute;inset:0;width:100%;height:100%;display:block}
+.art .plate *{vector-effect:non-scaling-stroke}
+.photo{position:absolute;inset:0;display:none;overflow:hidden}
+.photo img{position:absolute;inset:-2%;width:104%;height:104%;object-fit:cover;object-position:62% 60%}
+.photo #pb{opacity:0}
+.hero.has-photo .photo{display:block}
+.hero.has-photo .art{visibility:hidden}
+.paperfx{position:absolute;inset:0;pointer-events:none;background-image:var(--fibre),var(--grain);mix-blend-mode:multiply;opacity:.55}
+.lightfx{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;
+  background:radial-gradient(120% 100% at 14% 4%,rgba(255,255,255,0) 0%,rgba(255,255,255,0) 40%,rgba(96,60,26,.24) 100%)}
+.top{position:absolute;z-index:4;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:24px 6vw}
+.mark{font:700 22px/1 var(--display);letter-spacing:-.015em;text-decoration:none}
+.toplink{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:8px 0}
+.copy{position:absolute;z-index:4;left:6vw;top:calc(76px + 9vh);width:min(36vw,540px)}
+h1{font:700 clamp(44px,4.9vw,82px)/.93 var(--display);letter-spacing:-.03em;font-variation-settings:"opsz" 96}
+.lede{margin-top:24px;font:400 clamp(16px,1.2vw,19px)/1.5 var(--body);color:var(--ink2);max-width:27em}
+.btn{display:inline-flex;align-items:center;gap:10px;margin-top:30px;padding:16px 24px;border-radius:12px;background:var(--ink);color:var(--cream);
+  font:600 16px/1 var(--body);text-decoration:none;box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 14px 26px -14px rgba(51,41,31,.7);transition:transform .25s ease}
+.btn svg{width:16px;height:16px}
+.btn:hover{transform:translateY(-2px)}
+.btn:focus-visible,.toplink:focus-visible,.mark:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.cap{font:500 11.5px/1.45 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink2)}
+.ctl{position:absolute;z-index:4;left:0;top:0;transform:translate(-100%,-50%);display:flex;align-items:center;gap:14px;white-space:nowrap}
+#open{position:absolute;right:0;top:50%;opacity:0;width:1px;height:1px;pointer-events:none}
+.tabhit{position:absolute;z-index:4;touch-action:none;cursor:grab}
+.tabhit:active{cursor:grabbing}
+.hero.has-photo .tabhit{display:none}
+.hero.has-photo .ctl{left:auto!important;top:auto!important;right:6vw;bottom:6vh;transform:none}
+.hero.has-photo #open{position:static;opacity:1;width:170px;height:auto;pointer-events:auto;accent-color:var(--coral)}
+
+/* ---------- Section 2: the House, opened ---------- */
+.s2{position:relative;background:var(--teal);padding:clamp(84px,13vh,150px) 6vw clamp(72px,11vh,130px);overflow:hidden}
+.s2::before,.s3::before{content:"";position:absolute;inset:0;background-image:var(--fibre),var(--grain);mix-blend-mode:multiply;opacity:.4;pointer-events:none}
+.s2.has-photo{background:var(--teal) center/cover no-repeat}
+.s2-in{position:relative;max-width:1220px;margin:0 auto}
+.kick{font:500 12px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:#17483F}
+h2{font:700 clamp(34px,4.1vw,62px)/.97 var(--display);letter-spacing:-.025em;margin-top:16px;max-width:15ch}
+.doll{margin:clamp(44px,8vh,80px) auto 0;position:relative}
+.doll-body{filter:drop-shadow(16px 20px 18px rgba(14,62,52,.34)) drop-shadow(2px 3px 2px rgba(14,62,52,.25))}
+.doll-roof{height:clamp(60px,8.5vw,128px);margin:0 -3%;background:var(--core);clip-path:polygon(50% 0,100% 100%,0 100%);position:relative}
+.doll-roof i{position:absolute;inset:3px 4px 0;background:var(--mag);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.doll-face{position:relative;background:var(--coral);padding:clamp(12px,2.4vw,34px);box-shadow:0 0 0 2px var(--core)}
+.doll-flap{position:absolute;right:100%;top:0;bottom:0;width:22%;transform-origin:100% 50%;transform:perspective(1500px) rotateY(66deg);
+  background:repeating-linear-gradient(90deg,#FCF1DF 0 16px,#F7E4C6 16px 32px);box-shadow:inset 0 0 0 2px var(--core),inset -10px 0 18px rgba(120,60,20,.18)}
+.doll-win{background:var(--cream);padding:8px;box-shadow:0 0 0 2px var(--core),inset 0 3px 8px rgba(110,40,10,.35)}
+#rb{display:block;width:100%;height:780px;border:0;background:var(--cream)}
+.doll-ground{height:18px;margin:0 -5%;background:var(--sun);box-shadow:0 0 0 2px var(--core)}
+.doll figcaption{margin-top:26px;color:#17483F}
+.s2.has-photo .doll-flap,.s2.has-photo .doll-roof,.s2.has-photo .doll-ground{visibility:hidden}
+
+/* ---------- Section 3: closing ---------- */
+.s3{position:relative;background:var(--desk);text-align:center;padding:clamp(90px,14vh,160px) 6vw 40px;overflow:hidden}
+.s3-in{position:relative;max-width:1100px;margin:0 auto}
+.s3 h2{margin:0 auto;max-width:18ch}
+.closing{margin:clamp(30px,6vh,60px) auto 0;max-width:1000px}
+.closing svg,.closing img{display:block;width:100%;height:auto}
+#closing > rect:first-of-type{fill:transparent} /* the section is the desk here */
+.closing figcaption{margin-top:6px}
+.foot{position:relative;margin-top:70px;padding-bottom:10px}
+
+@media (max-width:760px),(max-aspect-ratio:4/5){
+  .top{padding:18px 20px}
+  .copy{left:20px;right:20px;width:auto;top:72px}
+  h1{font-size:clamp(40px,11.5vw,60px)}
+  .lede{margin-top:16px}
+  .btn{margin-top:22px}
+  .hero.has-photo .ctl{right:20px;bottom:4vh}
+  .s2{padding-left:16px;padding-right:16px}
+  .doll-flap{display:none}
+  .doll-face{padding:10px}
+  .doll-win{padding:4px}
+  .s3{padding-left:16px;padding-right:16px}
+}
+@media (prefers-reduced-motion:reduce){ .btn{transition:none} }
+</style>
+<script>
+/* Size the real browser frame from the height it posts. Registered first, because the frame may load before the page script. */
+addEventListener('message', e => {
+  if (!e.data || e.data.type !== 'dunton-real-browser:height') return;
+  const f = document.getElementById('rb');
+  if (!f || e.source !== f.contentWindow) return;
+  const h = Number(e.data.height);
+  if (h > 100 && h < 5000) f.style.height = Math.ceil(h) + 'px';
+});
+</script>
+</head>
+<body>
+
+<header class="hero" id="hero">
+  <svg class="art" id="art" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img"
+       aria-label="A paper pop-up book open on a desk. Paper hills, clouds on sticks, and three paper buildings: a cottage, a studio and a domed lab."></svg>
+  <div class="photo" aria-hidden="true"><img id="pa" alt=""><img id="pb" alt=""></div>
+  <div class="paperfx" aria-hidden="true"></div>
+  <div class="lightfx" aria-hidden="true"></div>
+
+  <nav class="top" aria-label="Main">
+    <a class="mark" href="#">Dunton</a>
+    <a class="toplink" href="#download">Download</a>
+  </nav>
+
+  <div class="copy">
+    <h1>Tabs flutter.<br>Projects stay.</h1>
+    <p class="lede">Dunton is a Mac browser for work that lasts weeks. Each Project keeps its pages, notes and open questions, standing right where you left them.</p>
+    <a class="btn" href="#download"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8.5M4.5 7.5 8 11l3.5-3.5M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Download for Mac</a>
+  </div>
+
+  <div class="ctl" id="ctl">
+    <label class="cap" for="open">Pull the tab to open the book</label>
+    <input id="open" type="range" min="0" max="1" step="any" value="0.5" aria-valuetext="Half open">
+  </div>
+  <div class="tabhit" id="tabhit" aria-hidden="true"></div>
+</header>
+
+<section class="s2" id="s2" aria-labelledby="s2h">
+  <div class="s2-in">
+    <p class="kick">House · kitchen flooring</p>
+    <h2 id="s2h">Gone two weeks? The kitchen is right where you left it.</h2>
+    <figure class="doll">
+      <div class="doll-body">
+        <div class="doll-roof" aria-hidden="true"><i></i></div>
+        <div class="doll-face">
+          <div class="doll-flap" aria-hidden="true"></div>
+          <div class="doll-win">
+            <iframe id="rb" title="The Dunton browser, open on the House Project" src="../../19-identity-prototypes/real-browser.html?theme=light"></iframe>
+          </div>
+        </div>
+        <div class="doll-ground" aria-hidden="true"></div>
+      </div>
+      <figcaption class="cap">Fig. 2 — The House Project, opened like a dollhouse. Inside is the real Dunton window.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="s3" id="s3" aria-labelledby="s3h">
+  <div class="s3-in">
+    <h2 id="s3h">Come back in a month. It is all still standing.</h2>
+    <a class="btn" id="download" href="#download"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8.5M4.5 7.5 8 11l3.5-3.5M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Download for Mac</a>
+    <figure class="closing">
+      <svg id="closing" viewBox="600 140 1020 880" role="img" aria-label="The same pop-up book, fully open. All three paper buildings stand."></svg>
+      <img id="dimg" alt="" hidden>
+      <figcaption class="cap">Fig. 3 — Fully open: House, Interviews, Product work.</figcaption>
+    </figure>
+    <p class="foot cap">Dunton · a Mac browser for projects that last weeks</p>
+  </div>
+</section>
+
+<script>
+(() => {
+'use strict';
+const C = { mag:'#E4599B', teal:'#3ECFB2', sun:'#FFC945', coral:'#FF6B4A', vio:'#8B5CF6', cream:'#FFF7EC', ink:'#33291F' };
+const CORE = '#FFF8EC';            // white cut core of the card stock
+const DEG = Math.PI / 180;
+const CAM = 12 * DEG;              // camera height above the desk plane
+const GUTTER = 560;                // the spine, in scene units
+const CLOUD_HINGE = 574;
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const r1 = n => Math.round(n * 10) / 10;
+const litMatrix = b => `${b} 0 0 0 0 0 ${b} 0 0 0 0 0 ${b} 0 0 0 0 0 1 0`;
+
+/* ---------- shapes ---------- */
+function curveThrough(p) {          // Catmull-Rom through points, as cubic Beziers
+  let d = '';
+  for (let i = 0; i < p.length - 1; i++) {
+    const p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
+    const c1 = [r1(p1[0] + (p2[0] - p0[0]) / 6), r1(p1[1] + (p2[1] - p0[1]) / 6)];
+    const c2 = [r1(p2[0] - (p3[0] - p1[0]) / 6), r1(p2[1] - (p3[1] - p1[1]) / 6)];
+    d += ` C${c1} ${c2} ${p2}`;
+  }
+  return d;
+}
+function hillPath(base, pts) {
+  const last = pts[pts.length - 1];
+  return `M${pts[0][0]} ${base} L${pts[0]}${curveThrough(pts)} L${last[0]} ${base} Z`;
+}
+function puffPath(x0, x1, y0, h, n) {  // a row of paper puffs (clouds, bushes): flat bottom, arcs on top
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const lift = (i === 0 || i === n) ? 0 : h * 0.12;
+    pts.push([x0 + (x1 - x0) * t, y0 - h * Math.sin(Math.PI * t) * 0.72 - lift]);
+  }
+  let d = `M${r1(pts[0][0])} ${r1(pts[0][1])}`;
+  for (let i = 1; i < pts.length; i++) {
+    const [px, py] = pts[i - 1], [x, y] = pts[i];
+    const r = r1(Math.hypot(x - px, y - py) * 0.56);
+    d += ` A${r} ${r} 0 0 1 ${r1(x)} ${r1(y)}`;
+  }
+  return d + ' Z';
+}
+
+/* ---------- the plates: drawn standing, hinged on a line of the front page ---------- */
+const PLATES = [
+  { id:'cloud', hinge:CLOUD_HINGE, top:190, blur:1.8, shadow:.5, rise:o => smooth(.06, .6, o), body:() =>
+    [[880,318,150,58,4],[1176,262,196,72,5],[1396,338,132,52,4]].map(([cx, cy, w, h, n]) =>
+      `<g class="cl" data-sx="${cx}"><rect x="${cx - 1.6}" y="${cy - 6}" width="3.2" height="${CLOUD_HINGE - cy + 6}" fill="#B98552" stroke="none"/>` +
+      `<path d="${puffPath(cx - w / 2, cx + w / 2, cy, h, n)}" fill="${C.cream}"/></g>`).join('') },
+  { id:'far', hinge:592, blur:1.4, shadow:.8, top:396, rise:o => smooth(0, .5, o), body:() =>
+    `<path d="${hillPath(592, [[704,500],[760,452],[850,418],[950,446],[1040,500],[1100,514],[1160,482],[1260,412],[1370,396],[1450,428],[1497,452]])}" fill="${C.vio}"/>` },
+  { id:'mid', hinge:642, blur:.7, shadow:1, top:505, rise:o => smooth(.04, .56, o), body:() =>
+    `<path d="${hillPath(642, [[688,586],[740,532],[830,506],[930,540],[1010,600],[1080,622],[1180,602],[1262,546],[1370,516],[1450,532],[1512,572]])}" fill="${C.mag}"/>` },
+  { id:'studio', hinge:718, top:500, blur:0, shadow:1, rise:o => smooth(.2, .9, o), body:() => `
+    <path d="M1175 718 L1175 548 L1203 536 L1203 706 Z" fill="#6A3FD6"/>
+    <rect x="1035" y="548" width="140" height="170" fill="${C.vio}"/>
+    <path d="M1030 554 L1030 516 L1078 534 L1078 508 L1126 526 L1126 500 L1180 520 L1180 554 Z" fill="${C.sun}"/>
+    <circle cx="1105" cy="608" r="34" fill="${C.cream}"/><circle cx="1105" cy="608" r="24" fill="${C.teal}"/>
+    <rect x="1089" y="668" width="32" height="50" rx="3" fill="${C.sun}"/>` },
+  { id:'house', hinge:738, top:532, blur:0, shadow:1, rise:o => smooth(.26, .96, o), body:() => `
+    <rect x="898" y="560" width="18" height="46" fill="${C.mag}"/>
+    <path d="M930 738 L930 624 L962 608 L962 724 Z" fill="#EADBC0"/>
+    <rect x="790" y="622" width="140" height="116" fill="${C.cream}"/>
+    <path d="M946 626 L860 548 L892 532 L978 610 Z" fill="#D9503A"/>
+    <path d="M774 626 L860 548 L946 626 Z" fill="${C.coral}"/>
+    <rect x="808" y="652" width="24" height="24" fill="${C.teal}"/><rect x="888" y="652" width="24" height="24" fill="${C.teal}"/>
+    <rect x="846" y="686" width="28" height="52" rx="3" fill="${C.mag}"/>` },
+  { id:'lab', hinge:748, top:585, blur:0, shadow:1, rise:o => smooth(.3, 1, o), body:() => `
+    <path d="M1425 748 L1425 652 L1452 642 L1452 738 Z" fill="#EADBC0"/>
+    <path d="M1283 652 A67 67 0 0 1 1417 652 Z" fill="${C.teal}"/>
+    <rect x="1344" y="592" width="12" height="56" fill="${C.ink}"/>
+    <rect x="1275" y="652" width="150" height="96" fill="${C.cream}"/>
+    <rect x="1272" y="644" width="156" height="12" fill="${C.sun}"/>
+    <rect x="1334" y="698" width="32" height="50" rx="3" fill="${C.mag}"/>
+    <circle cx="1302" cy="690" r="10" fill="${C.teal}"/><circle cx="1398" cy="690" r="10" fill="${C.teal}"/>` },
+  { id:'front', hinge:812, top:734, blur:.3, shadow:1, rise:o => smooth(0, .48, o), body:() =>
+    `<path d="${hillPath(812, [[666,772],[732,748],[822,734],[912,752],[992,812]])}" fill="${C.coral}"/>` +
+    `<path d="${hillPath(812, [[1150,812],[1222,772],[1322,752],[1432,742],[1534,766]])}" fill="${C.coral}"/>` },
+  { id:'bush', hinge:868, top:830, blur:1.5, shadow:.8, rise:o => smooth(0, .4, o), body:() =>
+    `<path d="${puffPath(684, 806, 868, 50, 4)}" fill="${C.teal}"/>` +
+    `<path d="${puffPath(1002, 1074, 868, 34, 3)}" fill="${C.teal}"/>` +
+    `<path d="${puffPath(1424, 1530, 868, 44, 4)}" fill="${C.teal}"/>` },
+];
+
+function plateFilter(id, blur) {
+  return `<filter id="${id}" x="-20%" y="-45%" width="140%" height="190%" color-interpolation-filters="sRGB">` +
+    (blur ? `<feGaussianBlur in="SourceGraphic" stdDeviation="${blur}" result="src"/>` : '') +
+    `<feColorMatrix in="${blur ? 'src' : 'SourceGraphic'}" type="matrix" data-k="lit" values="${litMatrix(1)}" result="lit"/>` +
+    `<feGaussianBlur in="SourceAlpha" stdDeviation="4" data-k="sb" result="sb"/>` +
+    `<feOffset in="sb" dx="0" dy="0" data-k="so" result="so"/>` +
+    `<feFlood flood-color="#4A2A10" flood-opacity=".2" data-k="sf"/>` +
+    `<feComposite in2="so" operator="in" result="sh"/>` +
+    `<feGaussianBlur in="SourceAlpha" stdDeviation="1.1" result="cb"/>` +
+    `<feOffset in="cb" dx=".9" dy="1.3" result="co"/>` +
+    `<feFlood flood-color="#2B1A0B" flood-opacity=".3"/>` +
+    `<feComposite in2="co" operator="in" result="ct"/>` +
+    `<feMerge><feMergeNode in="sh"/><feMergeNode in="ct"/><feMergeNode in="lit"/></feMerge></filter>`;
+}
+
+/* ---------- one scene: desk, book, plates, pull tab ---------- */
+function buildScene(svg, P) {
+  const defs = [], out = [];
+  defs.push(
+    `<radialGradient id="${P}-desk" gradientUnits="userSpaceOnUse" cx="240" cy="20" r="1900"><stop offset="0" stop-color="#FFFAF1"/><stop offset=".5" stop-color="#F7EAD6"/><stop offset="1" stop-color="#E6D1B4"/></radialGradient>`,
+    `<linearGradient id="${P}-pageLight" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".26"/><stop offset=".45" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#5A3410" stop-opacity=".16"/></linearGradient>`,
+    `<linearGradient id="${P}-backLight" x1="0" y1="0" x2="1" y2=".7"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".22"/><stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#0E3C34" stop-opacity=".18"/></linearGradient>`,
+    `<linearGradient id="${P}-lean" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A2108" stop-opacity=".75"/><stop offset="1" stop-color="#3A2108" stop-opacity="0"/></linearGradient>`,
+    `<linearGradient id="${P}-crease" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A2108" stop-opacity=".32"/><stop offset="1" stop-color="#3A2108" stop-opacity="0"/></linearGradient>`,
+    `<filter id="${P}-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="20"/></filter>`,
+    `<filter id="${P}-tight" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3"/></filter>`,
+    `<filter id="${P}-fback" x="-5%" y="-10%" width="115%" height="125%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/><feColorMatrix in="b" type="matrix" data-k="lit" values="${litMatrix(1)}"/></filter>`,
+    `<filter id="${P}-ftab" x="-40%" y="-20%" width="200%" height="150%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="b"/><feOffset in="b" dx="3" dy="4" result="o"/><feFlood flood-color="#2B1A0B" flood-opacity=".35"/><feComposite in2="o" operator="in" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`
+  );
+  PLATES.forEach(p => defs.push(plateFilter(`${P}-f-${p.id}`, p.blur)));
+
+  const coverFront = '684,552 1516,552 1568,906 632,906';
+  out.push(
+    `<rect x="-3000" y="-3000" width="8000" height="8000" fill="url(#${P}-desk)"/>`,
+    // the book's shadow on the desk: one wide soft shadow, one tight contact shadow
+    `<polygon points="${coverFront}" transform="translate(34 26)" fill="#4A2A0E" opacity=".34" filter="url(#${P}-soft)"/>`,
+    `<polygon points="${coverFront}" transform="translate(4 7)" fill="#2B1A0B" opacity=".45" filter="url(#${P}-tight)"/>`,
+    // back page: cover board, page, printed sky. It turns on the spine.
+    `<g filter="url(#${P}-fback)"><g id="${P}-back">` +
+      `<linearGradient id="${P}-gut" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#0B3A31" stop-opacity=".42"/><stop offset="1" stop-color="#0B3A31" stop-opacity="0"/></linearGradient>` +
+      `<rect x="692" y="171" width="816" height="389" rx="5" fill="${C.ink}"/>` +
+      `<rect x="696" y="175" width="808" height="385" rx="2" fill="#EADCC2"/>` +
+      `<rect x="700" y="179" width="800" height="381" fill="#FBF3E6"/>` +
+      `<rect x="706" y="185" width="788" height="375" fill="${C.teal}"/>` +
+      `<path d="${puffPath(760, 900, 300, 26, 4)}" fill="#FFFFFF" opacity=".16"/>` +
+      `<path d="${puffPath(1250, 1420, 236, 30, 5)}" fill="#FFFFFF" opacity=".14"/>` +
+      `<rect x="700" y="179" width="800" height="381" fill="url(#${P}-backLight)"/>` +
+      `<rect x="700" y="470" width="800" height="90" fill="url(#${P}-gut)"/>` +
+    `</g></g>`,
+    // front half of the cover and its board edge
+    `<polygon points="${coverFront}" fill="${C.ink}"/>`,
+    `<polygon points="632,906 1568,906 1565,918 635,918" fill="#1E1610"/>`,
+    // the pull tab slides out from between the pages and the cover
+    `<g id="${P}-tab"><g filter="url(#${P}-ftab)">` +
+      `<path d="M1330 772 H1376 V888 a10 10 0 0 1 -10 10 H1340 a10 10 0 0 1 -10 -10 Z M1346 878 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 Z" fill="${C.coral}" fill-rule="evenodd" stroke="${CORE}" stroke-width="2" paint-order="stroke"/>` +
+      `<path d="M1346 852 l7 6 l7 -6" fill="none" stroke="${C.cream}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>` +
+    `</g><path id="${P}-ring" d="M1322 846 H1384 V892 a14 14 0 0 1 -14 14 H1336 a14 14 0 0 1 -14 -14 Z" fill="none" stroke="${C.ink}" stroke-width="2" stroke-dasharray="5 4" opacity="0"/></g>`,
+    // page block: the stack of page edges
+    `<polygon points="650,890 1550,890 1553,902 647,902" fill="#F1E5CF"/>`,
+    `<path d="M649 894 H1551 M648 898 H1552" stroke="#D8C4A2" stroke-width=".8"/>`,
+    // front page: a sunflower printed field
+    `<polygon points="700,560 1500,560 1550,890 650,890" fill="${C.sun}"/>`,
+    `<path d="M1040 890 C1050 842 1142 822 1120 782 C1108 758 1096 740 1100 722 L1112 722 C1112 740 1126 758 1142 782 C1168 828 1100 848 1114 890 Z" fill="${C.cream}" opacity=".92"/>`,
+    `<polygon points="700,560 1500,560 1550,890 650,890" fill="url(#${P}-pageLight)"/>`,
+    `<polygon points="700,560 1500,560 1505,590 696,590" fill="url(#${P}-crease)"/>`,
+    `<polygon id="${P}-leanShade" points="700,560 1500,560 1530,760 670,760" fill="url(#${P}-lean)" opacity="0"/>`
+  );
+  // each plate: the card itself, then a light-and-occlusion wash masked to the card's own shape
+  defs.push(`<linearGradient id="${P}-wash" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".2"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".86" stop-color="#3A2108" stop-opacity=".12"/><stop offset="1" stop-color="#3A2108" stop-opacity=".34"/></linearGradient>`);
+  PLATES.forEach(p => {
+    defs.push(`<mask id="${P}-m-${p.id}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-500" y="-500" width="3000" height="2000"><use href="#${P}-t-${p.id}"/></mask>`);
+    out.push(`<g class="plate" filter="url(#${P}-f-${p.id})"><g id="${P}-t-${p.id}" stroke="${CORE}" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke">${p.body()}</g>` +
+      `<rect id="${P}-w-${p.id}" x="650" width="900" y="0" height="1" fill="url(#${P}-wash)" mask="url(#${P}-m-${p.id})"/></g>`);
+  });
+
+  svg.innerHTML = `<defs>${defs.join('')}</defs>${out.join('')}`;
+
+  const q = s => svg.querySelector(s);
+  const back = q(`#${P}-back`), backLit = q(`#${P}-fback [data-k=lit]`), lean = q(`#${P}-leanShade`), tab = q(`#${P}-tab`), ring = q(`#${P}-ring`);
+  const plates = PLATES.map(p => {
+    const f = `#${P}-f-${p.id}`;
+    return { ...p, t: q(`#${P}-t-${p.id}`), w: q(`#${P}-w-${p.id}`), lit: q(`${f} [data-k=lit]`), sb: q(`${f} [data-k=sb]`), so: q(`${f} [data-k=so]`), sf: q(`${f} [data-k=sf]`) };
+  });
+  const clouds = [...svg.querySelectorAll('.cl')];
+
+  function render(o) {
+    // back page: from leaning over the pages (20 deg) to standing a little past upright (102 deg)
+    const a = (20 + 82 * smooth(0, 1, o)) * DEG;
+    back.setAttribute('transform', `translate(0 ${GUTTER}) scale(1 ${Math.sin(a - CAM).toFixed(4)}) translate(0 ${-GUTTER})`);
+    backLit.setAttribute('values', litMatrix((0.8 + 0.2 * o).toFixed(3)));
+    lean.setAttribute('opacity', (0.42 * (1 - smooth(0, .85, o))).toFixed(3));
+    for (const p of plates) {
+      const th = p.rise(o) * Math.PI / 2;
+      const k = Math.sin(th + CAM) / Math.cos(CAM);   // projected height of a hinged card, 1 when upright
+      const up = Math.sin(th);
+      p.t.setAttribute('transform', `translate(0 ${p.hinge}) scale(1 ${k.toFixed(4)}) translate(0 ${-p.hinge})`);
+      const wh = Math.max(4, (p.hinge - p.top) * k);
+      p.w.setAttribute('y', (p.hinge - wh).toFixed(1)); p.w.setAttribute('height', wh.toFixed(1));
+      p.w.setAttribute('opacity', (0.45 + 0.55 * up).toFixed(3));
+      p.so.setAttribute('dx', (1 + 13 * up * p.shadow).toFixed(2));
+      p.so.setAttribute('dy', (-1 - 7 * up * p.shadow).toFixed(2));
+      p.sb.setAttribute('stdDeviation', (2 + 5 * up).toFixed(2));
+      p.sf.setAttribute('flood-opacity', (0.1 + 0.24 * up * p.shadow).toFixed(3));
+      p.lit.setAttribute('values', litMatrix((0.95 + 0.06 * up).toFixed(3)));
+    }
+    tab.setAttribute('transform', `translate(0 ${(22 + 88 * o).toFixed(2)})`);
+  }
+  function swayClouds(t) {
+    clouds.forEach((g, i) => {
+      const a = t == null ? 0 : Math.sin(t * 0.5 + i * 1.9) * 0.7;
+      g.setAttribute('transform', `rotate(${a.toFixed(3)} ${g.dataset.sx} ${CLOUD_HINGE})`);
+    });
+  }
+  return { render, swayClouds, ring };
+}
+
+/* ---------- hero wiring ---------- */
+const hero = document.getElementById('hero');
+const svg = document.getElementById('art');
+const input = document.getElementById('open');
+const ctl = document.getElementById('ctl');
+const hit = document.getElementById('tabhit');
+const pa = document.getElementById('pa'), pb = document.getElementById('pb');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const scene = buildScene(svg, 'h');
+const REST = 0.5;
+let open = REST, tween = 0, photoB = false;
+
+const words = o => o < .12 ? 'Closed' : o < .4 ? 'Opening' : o < .65 ? 'Half open' : o < .92 ? 'Mostly open' : 'Fully open';
+function setOpen(v) {
+  open = Math.min(1, Math.max(0, v));
+  scene.render(open);
+  input.value = String(open);
+  input.setAttribute('aria-valuetext', words(open));
+  if (hero.classList.contains('has-photo')) {
+    pa.style.transform = `translateY(${((REST - open) * 14).toFixed(1)}px) scale(${(1 + open * 0.015).toFixed(4)})`;
+    if (photoB) { pb.style.opacity = smooth(.5, 1, open).toFixed(3); pb.style.transform = pa.style.transform; }
+  }
+}
+function cancelTween() { if (tween) { cancelAnimationFrame(tween); tween = 0; } }
+function arrive() {
+  const from = .06, to = REST, dur = 2800, t0 = performance.now() + 300;
+  setOpen(from);
+  const step = now => {
+    const t = Math.min(1, Math.max(0, (now - t0) / dur));
+    setOpen(from + (to - from) * (1 - Math.pow(1 - t, 3)));
+    tween = t < 1 ? requestAnimationFrame(step) : 0;
+  };
+  tween = requestAnimationFrame(step);
+}
+
+/* framing: the art is reframed per aspect, never squashed */
+function frame() {
+  const w = hero.clientWidth, h = hero.clientHeight, a = w / h;
+  let vb;
+  if (a >= 1.6) vb = [1600 - 1000 * a, 0, 1000 * a, 1000];          // wide: more desk on the left, behind the words
+  else if (a >= 1.15) { const H = 1600 / a; vb = [0, 1000 - H, 1600, H]; } // squarer: more desk on top
+  else {                                                              // portrait: crop to the book, words above it
+    const W = Math.min(1250, Math.max(900, 1250 * a)), H = W / a;
+    vb = [1100 - W / 2, 1018 - 0.95 * H, W, H];
+  }
+  svg.setAttribute('viewBox', vb.map(n => n.toFixed(1)).join(' '));
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  place();
+}
+function place() {
+  const m = svg.getScreenCTM(); if (!m) return;
+  const hr = hero.getBoundingClientRect();
+  const pt = (x, y) => { const p = svg.createSVGPoint(); p.x = x; p.y = y; const s = p.matrixTransform(m); return [s.x - hr.left, s.y - hr.top]; };
+  const [cx, cy] = pt(1306, 958);
+  ctl.style.left = cx + 'px'; ctl.style.top = cy + 'px';
+  const [ax, ay] = pt(1304, 878), [bx, by] = pt(1402, 1024);
+  Object.assign(hit.style, { left: ax + 'px', top: ay + 'px', width: (bx - ax) + 'px', height: (by - ay) + 'px' });
+}
+
+/* the control: drag the tab (mouse or touch), or arrow keys on the slider */
+let drag = null;
+function toScene(e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+hit.addEventListener('pointerdown', e => {
+  e.preventDefault(); cancelTween();
+  hit.setPointerCapture(e.pointerId);
+  drag = { y: toScene(e).y, o: open };
+});
+hit.addEventListener('pointermove', e => {
+  if (!drag) return;
+  // a full pull is the tab's travel (88 scene units) but never shorter than 120 screen pixels, so small phones stay calm
+  const travel = Math.max(88, 120 / svg.getScreenCTM().a);
+  setOpen(drag.o + (toScene(e).y - drag.y) / travel);
+});
+const endDrag = () => { drag = null; };
+hit.addEventListener('pointerup', endDrag);
+hit.addEventListener('pointercancel', endDrag);
+input.addEventListener('keydown', e => {
+  const steps = { ArrowRight:.05, ArrowUp:.05, ArrowLeft:-.05, ArrowDown:-.05, PageUp:.2, PageDown:-.2 };
+  let v = null;
+  if (e.key in steps) v = open + steps[e.key];
+  else if (e.key === 'Home') v = 0;
+  else if (e.key === 'End') v = 1;
+  if (v === null) return;
+  e.preventDefault(); cancelTween(); setOpen(v);
+});
+input.addEventListener('input', () => { cancelTween(); setOpen(parseFloat(input.value)); });
+input.addEventListener('focus', () => scene.ring.setAttribute('opacity', input.matches(':focus-visible') ? '1' : '0'));
+input.addEventListener('blur', () => scene.ring.setAttribute('opacity', '0'));
+
+/* one tiny ambient loop: the paper clouds sway on their sticks. Paused off screen. */
+let heroSeen = true, swayRaf = 0, frozen = false;
+function swayStep(now) { scene.swayClouds(now / 1000); swayRaf = requestAnimationFrame(swayStep); }
+function updateSway() {
+  const on = heroSeen && !document.hidden && !reduce && !frozen;
+  if (on && !swayRaf) swayRaf = requestAnimationFrame(swayStep);
+  if (!on && swayRaf) { cancelAnimationFrame(swayRaf); swayRaf = 0; }
+}
+new IntersectionObserver(([e]) => { heroSeen = e.isIntersecting; updateSway(); }).observe(hero);
+document.addEventListener('visibilitychange', updateSway);
+
+/* test hook: deterministic captures */
+window.__hero = {
+  set(v) { cancelTween(); setOpen(v); },
+  settle() { cancelTween(); frozen = true; updateSway(); scene.swayClouds(null); if (open < REST && !drag) setOpen(REST); },
+  get value() { return open; }
+};
+
+addEventListener('resize', frame);
+frame();
+if (reduce) setOpen(REST); else arrive();
+updateSway();
+if (document.fonts) document.fonts.ready.then(place);
+
+/* ---------- section 3: the same book, fully open, at rest ---------- */
+const closing = buildScene(document.getElementById('closing'), 'c');
+closing.render(1);
+closing.swayClouds(null);
+
+/* ---------- section 2: size the real browser frame from its own height ---------- */
+/* the listener lives in <head>: the frame can post its height before this script runs */
+
+/* ---------- drop-in art: art/pop-up-paper-*.jpg replaces the code illustration when present ---------- */
+const ART = '../art/pop-up-paper-';
+const probe = name => new Promise(res => { const i = new Image(); i.onload = () => res(i.src); i.onerror = () => res(null); i.src = ART + name + '.jpg'; });
+(async () => {
+  const portrait = matchMedia('(max-aspect-ratio: 4/5)').matches;
+  const a = (portrait && await probe('a-portrait')) || await probe('a');
+  if (a) {
+    const b = (portrait && await probe('b-portrait')) || await probe('b');
+    pa.src = a;
+    if (b) { pb.src = b; photoB = true; }
+    hero.classList.add('has-photo');
+    document.querySelector('label[for=open]').textContent = 'Slide to open the book';
+    setOpen(open);
+  }
+  const c = await probe('c');
+  if (c) { const s2 = document.getElementById('s2'); s2.style.backgroundImage = `url("${c}")`; s2.classList.add('has-photo'); }
+  const d = await probe('d');
+  if (d) { const img = document.getElementById('dimg'); img.src = d; img.hidden = false; document.getElementById('closing').style.display = 'none'; }
+})();
+})();
+</script>
+</body>
+</html>

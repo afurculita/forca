@@ -1,0 +1,5 @@
+# Astra g · runs-leases check · 2026-10-29
+Checks: verify --no-heft --quick 0 problems (528); reach 0/0 moments (no .paths.js owned; only the 17d refused line, not ours); gone 51-53 0 problems (2288); gone 50: 1500 problems; measure+verify 0 problems in our views (1584 checks). Both exit 1 only from 17d's refused paths line (other lane) and "Heft rows stale" from it.
+Mechanical fixes: none needed.
+1. 50-run-context/g, every state, all frames (strip, vtabs, sidebar): AI off still shows the tab title "Run Browser Context" ("Run" word, 1500 hits). The tab title defaults to the sitemap title; the view sets no `tabTitle`. 50/a and 50/d fail the same way, so the view needs a neutral `tabTitle` (a words choice, not fixed here).
+2. Heft: worst measured window 19.1 (51 requested, sidebar 960) vs Astra forecast 7-16 for that state; 52 vtabs/sidebar rest 12.5/12.8 amber vs forecast 0-2 rest (52 forecast "≈0" is off; amber needs the one-line reason, which BUILD-astra gives for busiest only). Final-approval states (forecast 30) were not the heaviest in the window measure; use `--states 51-lease-grant/g:review --fresh` if the reviewer needs that number.

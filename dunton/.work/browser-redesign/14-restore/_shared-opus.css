@@ -1,0 +1,94 @@
+/* 14 · Working Set restore · Opus variants (D, E, F): pieces all three share. Loaded after ../kit/dunton.css.
+   Frames differ per variant and live in each file. Tokens only; the three themes come from tokens.css. */
+
+.o-ic { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.o-ic.sm { width: 14px; height: 14px; }
+.o-ic.lg { width: 20px; height: 20px; }
+
+/* Profile mark: letter + tint, never tint alone. Dark ink on the bright passes AA in all three themes. */
+.o-mark { display: inline-grid; place-items: center; width: 18px; height: 18px; flex: none; border-radius: 5px; background: var(--tint); color: var(--dn-on-accent); font: 700 10.5px/1 var(--dn-font-ui); box-shadow: inset 0 0 0 1px hsl(30 30% 10% / 0.14); }
+.o-mark.md { width: 22px; height: 22px; border-radius: 6px; font-size: 12px; }
+.o-mark.lg { width: 30px; height: 30px; border-radius: 8px; font-size: 15px; }
+.o-mark.hero { width: 92px; height: 92px; border-radius: 24px; font: 300 56px/1 var(--dn-font-display); box-shadow: var(--shadow-md), inset 0 0 0 1px hsl(30 30% 10% / 0.14); }
+.o-st { display: inline-flex; min-width: 0; white-space: nowrap; }
+.o-st b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.o-st span { flex: none; padding-left: 0.3em; color: var(--muted-foreground); }
+
+.o-keys { display: inline-flex; gap: 3px; align-items: center; flex: none; }
+.o-kbd { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 4px; border: 1px solid var(--border-strong); border-bottom-width: 2px; background: var(--card); color: var(--muted-foreground); font: 500 11px/1 var(--dn-font-mono); }
+
+.o-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--dn-control-h, 32px); padding: 0 12px; border-radius: var(--dn-r-control); border: 1px solid var(--border-strong); background: var(--card); color: var(--foreground); font: 500 13px/1 var(--dn-font-ui); white-space: nowrap; flex: none; transition: background 120ms, transform 120ms; }
+.o-btn:hover { background: color-mix(in srgb, var(--foreground) 6%, var(--card)); }
+.o-btn:active { transform: translateY(1px); }
+.o-btn.primary { background: var(--primary); border-color: transparent; color: var(--primary-foreground); box-shadow: var(--shadow-sm); }
+.o-btn.primary:hover { background: color-mix(in srgb, var(--primary-foreground) 10%, var(--primary)); }
+.o-btn.primary .o-kbd { background: transparent; color: inherit; border-color: color-mix(in srgb, currentColor 45%, transparent); }
+.o-btn.quiet { background: transparent; border-color: transparent; color: var(--muted-foreground); padding: 0 8px; }
+.o-btn.quiet:hover { color: var(--foreground); background: color-mix(in srgb, var(--foreground) 6%, transparent); }
+.o-btn.sm { height: 26px; padding: 0 9px; font-size: 12px; gap: 6px; }
+.o-btn[disabled] { opacity: 0.5; cursor: default; }
+.o-link { background: none; border: 0; padding: 0; color: var(--dn-accent-text); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.o-mono { font-family: var(--dn-font-mono); font-variant-numeric: tabular-nums; }
+.o-muted { color: var(--muted-foreground); }
+.o-subtle { color: var(--dn-text-subtle); }
+
+/* Segmented control (placement). Toggle-active = accent wash + accent hairline (DESIGN signature state). */
+.o-seg { display: inline-flex; padding: 2px; gap: 2px; border-radius: var(--dn-r-control); background: color-mix(in srgb, var(--foreground) 6%, transparent); flex: none; }
+.o-seg button { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px; border: 1px solid transparent; border-radius: var(--dn-r-inner); background: transparent; color: var(--muted-foreground); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.o-seg button[aria-pressed='true'] { background: color-mix(in srgb, var(--dn-accent) 14%, var(--card)); border-color: var(--dn-zone-chrome-hair); color: var(--foreground); }
+
+/* Two verdicts, side by side, never merged into one "allowed". Shape (check / cross) + word, not colour alone. */
+.o-verdicts { display: grid; gap: 6px; margin: 0; }
+.o-verdicts div { display: grid; grid-template-columns: 112px 1fr; gap: 10px; align-items: baseline; }
+.o-verdicts dt { display: inline-flex; align-items: center; gap: 6px; font: 500 12px/1.3 var(--dn-font-mono); color: var(--muted-foreground); }
+.o-verdicts dd { margin: 0; font-size: 12.5px; }
+.o-verdicts .ok dt .o-ic { color: var(--success); }
+.o-verdicts .no dt .o-ic { color: var(--destructive); }
+.o-verdicts .no dd { color: var(--foreground); }
+
+/* Inline notice that sits on the affected View (status zone owns status: violet ground, ink, hairline). */
+.o-note { display: flex; align-items: center; gap: 12px; padding: 9px 14px 9px 16px; background: var(--dn-zone-status-ground); border-bottom: 1px solid var(--dn-zone-status-hair); font-size: 13px; line-height: 1.45; }
+.o-note > .o-ic { color: var(--dn-zone-status-ink); }
+.o-note p { margin: 0; flex: 1; min-width: 0; }
+.o-note b { font-weight: 600; }
+
+/* Flags that ride on a tab or row: an icon with a word in its accessible name. Shape carries meaning. */
+.o-flag { display: inline-flex; align-items: center; gap: 4px; color: var(--dn-zone-status-ink); font-size: 11.5px; white-space: nowrap; }
+.o-flag.warn { color: var(--warning); }
+.o-flag.bad { color: var(--destructive); }
+
+/* Checkbox-like keep toggle. */
+.o-check { display: inline-grid; place-items: center; width: 16px; height: 16px; flex: none; border-radius: 4px; border: 1.5px solid var(--border-strong); background: var(--card); color: var(--primary-foreground); }
+.o-check .o-ic { width: 12px; height: 12px; stroke-width: 2.5; opacity: 0; }
+[aria-checked='true'] > .o-check, .o-check.on { background: var(--primary); border-color: var(--primary); }
+[aria-checked='true'] > .o-check .o-ic, .o-check.on .o-ic { opacity: 1; }
+.o-check.no { background: transparent; border-style: dashed; }
+
+/* Survey-paper ground on Dunton-owned pages: level lines crossed by a meridian, at the contour ink. */
+.o-paper { position: relative; isolation: isolate; background: var(--background); }
+.o-paper::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--dn-contour-ink);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='84'%3E%3Cg fill='none' stroke='%23000' stroke-width='1'%3E%3Cpath d='M0 18c20-8 40 8 60 0s40-8 60 0M0 46c22-10 38 10 60 2s40-10 60-2M0 72c18-6 42 8 60 0s42-6 60 0'/%3E%3Cpath d='M84 0v84' stroke-dasharray='2 5'/%3E%3C/g%3E%3C/svg%3E") repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='84'%3E%3Cg fill='none' stroke='%23000' stroke-width='1'%3E%3Cpath d='M0 18c20-8 40 8 60 0s40-8 60 0M0 46c22-10 38 10 60 2s40-10 60-2M0 72c18-6 42 8 60 0s42-6 60 0'/%3E%3Cpath d='M84 0v84' stroke-dasharray='2 5'/%3E%3C/g%3E%3C/svg%3E") repeat; }
+
+/* Traverse rail: measured span solid, span ahead dotted, a meridian at the position. */
+.o-rail { position: relative; height: 10px; flex: 1; min-width: 80px; }
+.o-rail::before { content: ''; position: absolute; left: 0; right: 0; top: 4px; border-top: 2px dotted var(--border-strong); }
+.o-rail i { position: absolute; left: 0; top: 4px; height: 2px; width: var(--p, 0%); background: var(--dn-accent); transition: width 300ms var(--ease-needle); }
+.o-rail i::after { content: ''; position: absolute; right: -1px; top: -4px; width: 2px; height: 10px; background: var(--dn-accent); }
+
+/* Monoline illustration (1.75 stroke, same register as icons). */
+.o-art { width: 120px; height: 96px; fill: none; stroke: var(--dn-text-subtle); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.o-art .acc { stroke: var(--dn-accent); }
+
+/* Stand-in pages Dunton does not own (their own neutral web look). */
+.o-gen h1 { font-size: 26px; line-height: 1.2; margin: 6px 0 20px; font-weight: 600; }
+.o-gen .ln { height: 12px; border-radius: 6px; background: #eceef2; margin: 12px 0; }
+.o-lin { background: #0f1011; color: #f7f8f8; display: grid; place-items: center; }
+.o-lin .bx { width: 320px; text-align: center; }
+.o-lin .lg { width: 44px; height: 44px; margin: 0 auto 22px; border-radius: 50%; background: linear-gradient(135deg, #f7f8f8, #8a8f98); }
+.o-lin h1 { font-size: 21px; font-weight: 500; margin: 0 0 26px; }
+.o-lin button { display: block; width: 100%; height: 44px; margin: 10px 0; border-radius: 8px; border: 1px solid #2a2b2e; background: #1c1d1f; color: #f7f8f8; font: 500 14px/1 inherit; }
+.o-lin button:first-of-type { background: #5e6ad2; border-color: #5e6ad2; }
+.o-lin p { color: #8a8f98; font-size: 13px; margin-top: 22px; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; } }

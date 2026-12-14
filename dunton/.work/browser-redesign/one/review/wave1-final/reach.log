@@ -1,0 +1,73 @@
+GAP  Paths 17d-run-review/g/ai.acts refused: AI is turned on only in Settings and the first-run Shape question
+GAP  03-home/e owns the moment of need for home.pictures (settings.js owners) but does not declare it (or list it in notOffered with a reason)
+GAP  03-home/f owns the moment of need for home.pictures (settings.js owners) but does not declare it (or list it in notOffered with a reason)
+ok   frame/overflow                 02-frame/core    Reach pending(100) steps 1 keys 7 runs 2
+ok   frame/too-small                02-frame/core    Reach pending(95)  steps 0 keys 7 runs 2
+ok   frame.space/menu-space         02-frame/core    Reach pending(85)  steps 2 keys 11 runs 2
+ok   shape.level/project-button     02-frame/core    Reach pending(100) steps 1 keys 7 runs 8
+ok   site.blocking/site-menu        02-frame/core    Reach pending(85)  steps 1 keys 4 runs 8
+ok   site.permissions/site-menu     02-frame/core    Reach pending(93)  steps 1 keys 6 runs 8
+ok   text.size/menu                 02-frame/core    Reach pending(100) steps 1 keys 9 runs 8
+ok   profile.colour/menu            02-frame/core    Reach pending(100) steps 1 keys 5 runs 8
+ok   newView/home-menu              03-home/a        Reach pending(100) steps 1 keys 6 runs 8
+ok   home.pictures/home-menu        03-home/a        Reach pending(93)  steps 1 keys 8 runs 8
+ok   ai.project/home-menu           03-home/a        Reach pending(100) steps 1 keys 9 runs 8
+ok   newView/home-menu              03-home/b        Reach pending(100) steps 1 keys 5 runs 8
+ok   home.pictures/home-menu        03-home/b        Reach pending(93)  steps 1 keys 7 runs 8
+ok   ai.project/home-menu           03-home/b        Reach pending(100) steps 1 keys 8 runs 8
+ok   newView/home-menu              03-home/c        Reach pending(100) steps 1 keys 9 runs 8
+ok   home.pictures/home-menu        03-home/c        Reach pending(93)  steps 1 keys 11 runs 8
+ok   ai.project/home-menu           03-home/c        Reach pending(100) steps 1 keys 12 runs 8
+ok   newView/first-tab              03-home/d        Reach pending(100) steps 0 keys 11 runs 8
+ok   home.pictures/first-snapshot   03-home/d        Reach pending(85)  steps 1 keys 8 runs 8
+ok   ai.project/sensitive           03-home/d        Reach pending(100) steps 1 keys 6 runs 8
+ok   newView/first-tab              03-home/e        Reach pending(100) steps 0 keys 4 runs 8
+ok   ai.project/sensitive           03-home/e        Reach pending(100) steps 1 keys 6 runs 8
+ok   newView/first-tab              03-home/f        Reach pending(100) steps 0 keys 4 runs 8
+ok   ai.project/sensitive           03-home/f        Reach pending(100) steps 1 keys 6 runs 8
+ok   search.engine/typing           07-command/a     Reach pending(85)  steps 1 keys 12 runs 8
+FAIL search.engine/typing           07-command/b     Reach pending(85)  steps 1 keys 12 runs 8
+       keys: Tab did not reach role=button[name="Change search engine"] in 8 stops [sidebar 1440]
+ok   search.engine/typing           07-command/c     Reach pending(85)  steps 1 keys 12 runs 8
+ok   search.engine/typing           07-command/d     Reach pending(85)  steps 1 keys 6 runs 8
+FAIL search.engine/typing           07-command/e     Reach pending(75)  steps 1 keys 11 runs 8
+       undo: not shown within 400 ms [strip 960]
+       undo: not shown within 400 ms [sidebar 1440]
+       undo: not shown within 400 ms [sidebar 960]
+       target: primary moment at 75 even with Cold passed (needs 80)
+ok   search.engine/typing           07-command/f     Reach pending(85)  steps 1 keys 6 runs 8
+ok   frame.profile/profile-button   11-spaces/a      Reach pending(85)  steps 1 keys 8 runs 8
+ok   frame.space/space-menu         11-spaces/a      Reach pending(85)  steps 1.5 keys 11 runs 8
+ok   frame.profile/profile-actions  11-spaces/b      Reach pending(85)  steps 1 keys 7 runs 8
+ok   frame.space/space-menu         11-spaces/b      Reach pending(85)  steps 1.5 keys 10 runs 8
+ok   frame.profile/plaque-actions   11-spaces/c      Reach pending(85)  steps 1 keys 9 runs 8
+ok   frame.space/desk-menu          11-spaces/c      Reach pending(85)  steps 1.5 keys 12 runs 8
+ok   frame.profile/studio-vtabs     11-spaces/d      Reach pending(93)  steps 1 keys 6 runs 8
+ok   frame.space/space-strip        11-spaces/d      Reach pending(93)  steps 1 keys 9 runs 8
+ok   frame.profile/studio-vtabs     11-spaces/e      Reach pending(93)  steps 1 keys 9 runs 8
+ok   frame.space/space-strip        11-spaces/e      Reach pending(93)  steps 1 keys 16 runs 8
+ok   frame.profile/studio-vtabs     11-spaces/f      Reach pending(93)  steps 1 keys 7 runs 8
+FAIL frame.space/space-strip        11-spaces/f      Reach pending(83)  steps 1 keys 6 runs 8
+       undo: not shown within 400 ms [onerow 960]
+FAIL launch/reopened                14-restore/a     Reach pending(90)  steps 1 keys 6 runs 8
+       undo: not shown within 400 ms [vtabs 1440]
+       undo: not shown within 400 ms [vtabs 960]
+ok   launch/reopened                14-restore/b     Reach pending(100) steps 1 keys 13 runs 8
+ok   launch/reopened                14-restore/c     Reach pending(100) steps 1 keys 6 runs 8
+FAIL launch/reopened                14-restore/d     Reach pending(100) steps 1 keys 12 runs 8
+       keys: Tab did not reach role=button[name="When Dunton opens next time"] in 8 stops [sidebar 1440]
+       keys: Tab did not reach role=button[name="When Dunton opens next time"] in 8 stops [sidebar 960]
+FAIL launch/reopened                14-restore/e     Reach pending(100) steps 1 keys 12 runs 8
+       keys: Tab did not reach role=button[name="When Dunton opens next time"] in 8 stops [sidebar 1440]
+       keys: Tab did not reach role=button[name="When Dunton opens next time"] in 8 stops [sidebar 960]
+ok   launch/reopened                14-restore/f     Reach pending(100) steps 1 keys 7 runs 8
+ok   ai.project/bank-work           17-workbench/a   Reach pending(100) steps 1 keys 6 runs 8
+ok   ai.project/bank-work           17-workbench/b   Reach pending(100) steps 1 keys 6 runs 8
+ok   ai.project/bank-work           17-workbench/c   Reach pending(100) steps 1 keys 3 runs 8
+FAIL ai.project/sensitive           17-workbench/d   Reach pending(90)  steps 1 keys 6 runs 8
+       undo: not shown within 400 ms [vtabs 960]
+FAIL ai.project/sensitive           17-workbench/e   Reach pending(90)  steps 1 keys 6 runs 8
+       undo: not shown within 400 ms [onerow 1440]
+ok   ai.project/sensitive           17-workbench/f   Reach pending(100) steps 1 keys 6 runs 8
+rows waiting for their owner view to be built: signin.offer ()
+reach: 46/54 moments pass · 3 gaps

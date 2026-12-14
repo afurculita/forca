@@ -1,0 +1,4 @@
+START pid=63270 Qt runtime=6.12.0 compiled=6.12.0 macOS=Version 27.2 (Build 26B123)
+SCREEN main=1728x1117 points scale=2
+Graphics API=6 render loop frames counted via QQuickWindow::frameSwapped
+MANUAL mode: use the sidebar buttons; quit with Cmd+Q

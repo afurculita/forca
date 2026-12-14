@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "app": "dunton",
+  "designSystem": {
+    "projectId": "109aa67e-8469-4018-8151-096d308e4735",
+    "url": "https://claude.ai/design/p/109aa67e-8469-4018-8151-096d308e4735",
+    "name": "Dunton Design System",
+    "compiledNamespace": "HudsonDesignSystem_109aa6",
+    "notes": "Compiled namespace still carries the pre-rename wedge title (Hudson); renaming the Claude Design project is owner-only. Export was placed directly in this folder (doubles as the canonical design record).",
+    "exportPath": "apps/dunton/docs/design-system/",
+    "exportedAt": "2026-08-13"
+  },
+  "prototypes": []
+}

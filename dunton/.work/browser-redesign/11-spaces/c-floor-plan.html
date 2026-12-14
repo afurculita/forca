@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton · Spaces · C · Floor plan</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<style>
+/* C · Floor plan — a settings page (dunton://spaces) that opens as an ordinary View, like chrome://settings.
+   Profiles are rooms with a wall between them; spaces are desks inside a room. You can move a desk inside its
+   room, never through a wall. The plaque on each room carries what the room holds (sign-ins, extensions).
+   The picture does the teaching; the one-line legend under it only names the parts. */
+:root { --side-w: 272px; }
+.win { position: fixed; inset: 0; display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); background: var(--background); }
+.side { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--card); border-right: 1px solid var(--border); }
+.mast { padding: 12px 14px 8px; flex: none; }
+.mast-top { display: flex; align-items: center; justify-content: space-between; height: 20px; }
+.stack { margin-top: 12px; display: grid; gap: 1px; }
+.stack .row { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: center; min-height: 30px; padding: 2px 6px; border-radius: var(--dn-r-control); }
+.stack .row .txt { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.stack .row .name { font: 600 14px/1.25 var(--dn-font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stack .row.space .name { font-family: var(--dn-font-display); font-weight: 600; font-size: 15px; }
+.stack .row .sub { font: 400 12px/1.3 var(--dn-font-ui); color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stack .row .sub.mono { font-family: var(--dn-font-mono); font-size: 11px; }
+.stack .tick { width: 22px; height: 22px; display: grid; place-items: center; color: var(--muted-foreground); }
+.stack .tick svg { width: 14px; height: 14px; }
+.mast-edge { height: 1px; margin: 15px 6px 0; }
+.mark { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 6px; font: 700 11px/1 var(--dn-font-display); color: var(--foreground); background: color-mix(in oklab, var(--tint) 26%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tint) 70%, var(--border-strong)); position: relative; }
+.mark[data-shape='circle'] { border-radius: 50%; }
+.mark[data-shape='shield'] { border-radius: 4px 4px 9px 9px; }
+.mark.lg { width: 40px; height: 40px; font-size: 18px; border-radius: 11px; }
+.mark.lg[data-shape='circle'] { border-radius: 50%; }
+.mark.lg[data-shape='shield'] { border-radius: 8px 8px 20px 20px; }
+.mark .lock { position: absolute; right: -4px; bottom: -4px; width: 14px; height: 14px; border-radius: 4px; background: var(--card); display: grid; place-items: center; box-shadow: 0 0 0 1px var(--border-strong); }
+.mark .lock svg { width: 9px; height: 9px; }
+.sect-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px 4px; }
+.sect-h h2 { margin: 0; font: 600 11px/1 var(--dn-font-mono); letter-spacing: 0.02em; color: var(--muted-foreground); }
+.views { flex: none; padding: 0 8px; max-height: 262px; overflow: auto; }
+.view { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 8px; align-items: center; height: 30px; padding: 0 8px; border-radius: var(--dn-r-control); color: var(--foreground); }
+.view:hover { background: var(--dn-contour-ink); }
+.view[aria-current='true'] { background: var(--dn-accent-dim); box-shadow: inset 0 0 0 1px var(--dn-accent-hair); }
+.view .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.view .pin { width: 12px; height: 12px; color: var(--muted-foreground); }
+.view .more { opacity: 0; width: 20px; height: 20px; border: 0; background: transparent; border-radius: 5px; color: var(--muted-foreground); display: grid; place-items: center; }
+.view:hover .more, .view .more:focus-visible { opacity: 1; }
+.view .more svg { width: 14px; height: 14px; }
+.dfav { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 4px; background: var(--dn-accent-dim); box-shadow: inset 0 0 0 1px var(--dn-accent-hair); font: 300 12px/1 var(--dn-font-display); color: var(--dn-accent-text); }
+.quick { flex: 1; min-height: 0; overflow: auto; padding: 0 8px 8px; }
+.qgrp + .qgrp { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border); }
+.qgrp .h { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 30px; padding: 0 6px; font: 600 12.5px var(--dn-font-ui); }
+.qgrp .h .tag { font: 400 11px var(--dn-font-ui); color: var(--muted-foreground); }
+.qs { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 32px; padding: 2px 8px 2px 36px; border-radius: var(--dn-r-control); border: 0; background: transparent; text-align: left; color: var(--foreground); width: 100%; font: 500 13px/1.25 var(--dn-font-ui); }
+.qs:hover { background: var(--dn-contour-ink); }
+.qs[aria-current='true'] { background: var(--dn-accent-dim); box-shadow: inset 0 0 0 1px var(--dn-accent-hair); }
+.qs .cnt { font: 500 11px/1 var(--dn-font-mono); color: var(--muted-foreground); white-space: nowrap; }
+.qs .here { color: var(--dn-accent-text); }
+.qs:disabled { opacity: 0.5; }
+.side-foot { flex: none; padding: 8px 8px 10px; border-top: 1px solid var(--border); }
+.side-foot .open-plan { width: 100%; display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 32px; padding: 0 8px; border-radius: var(--dn-r-control); border: 0; background: transparent; color: var(--muted-foreground); font: 500 12.5px var(--dn-font-ui); text-align: left; }
+.side-foot .open-plan:hover { background: var(--dn-contour-ink); color: var(--foreground); }
+.side-foot .open-plan[aria-pressed='true'] { color: var(--foreground); }
+.side-foot .open-plan svg { width: 16px; height: 16px; }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: var(--dn-r-control); border: 1px solid var(--border-strong); background: var(--card); color: var(--foreground); font: 500 12.5px/1 var(--dn-font-ui); white-space: nowrap; }
+.btn:hover { background: var(--dn-contour-ink); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--primary); color: var(--primary-foreground); border-color: transparent; }
+.btn.primary:hover { filter: brightness(1.08); background: var(--primary); }
+.btn.primary:disabled { opacity: 0.5; cursor: not-allowed; filter: none; }
+.btn.danger { color: var(--destructive); border-color: color-mix(in oklab, var(--destructive) 50%, transparent); }
+.btn.danger:hover { background: color-mix(in oklab, var(--destructive) 10%, transparent); }
+.btn.quiet { border-color: transparent; background: transparent; }
+.btn svg { width: 14px; height: 14px; }
+kbd { font: 500 10.5px/1 var(--dn-font-mono); padding: 2px 5px; border-radius: 4px; border: 1px solid var(--border-strong); background: var(--background); color: var(--muted-foreground); }
+.page { position: relative; min-width: 0; min-height: 0; }
+.host { position: absolute; inset: 8px 8px 8px 0; border-radius: var(--dn-r-shell); overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow-sm); background: #fff; }
+.host .site { border-radius: inherit; }
+
+/* ---- the floor plan page (opaque content surface on survey paper) ---- */
+.plan { position: absolute; inset: 8px 8px 8px 0; border-radius: var(--dn-r-shell); overflow: auto; border: 1px solid var(--border); box-shadow: var(--shadow-sm); background: var(--card); background-image: repeating-linear-gradient(0deg, var(--dn-contour-ink) 0 1px, transparent 1px 28px), repeating-linear-gradient(90deg, var(--dn-contour-ink) 0 1px, transparent 1px 120px); color: var(--foreground); scrollbar-width: thin; }
+.plan-in { padding: 28px 32px 32px; min-width: 0; }
+.plan h1 { margin: 0; font: 600 32px/1.1 var(--dn-font-display); letter-spacing: -0.015em; }
+.plan .sub { margin: 8px 0 0; font: 400 13.5px/1.5 var(--dn-font-ui); color: var(--muted-foreground); max-width: 720px; }
+.plan .sub b { color: var(--foreground); font-weight: 600; }
+.plan .sub .mono { font-family: var(--dn-font-mono); font-variant-numeric: tabular-nums; }
+.rooms { display: flex; align-items: stretch; gap: 0; margin-top: 24px; min-width: 0; }
+.room { flex: 1 1 0; min-width: 0; padding: 4px 18px 10px; position: relative; }
+.room:first-child { padding-left: 0; }
+.room[data-down] .desk, .room[data-down] .newdesk { opacity: 0.5; pointer-events: none; }
+.wall { flex: none; width: 32px; position: relative; display: grid; place-items: center; }
+.wall::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; background: var(--border-strong); border-radius: 2px; }
+.wall span { writing-mode: vertical-rl; transform: rotate(180deg); font: 500 10.5px/1 var(--dn-font-mono); letter-spacing: 0.06em; color: var(--muted-foreground); background: var(--card); padding: 10px 2px; position: relative; }
+.plaque { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; min-height: 52px; }
+.plaque .nm { font: 600 19px/1.15 var(--dn-font-display); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plaque .acct { font: 400 11px/1.3 var(--dn-font-mono); color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plaque .more { width: 24px; height: 24px; border: 0; border-radius: 6px; background: transparent; color: var(--muted-foreground); display: grid; place-items: center; }
+.plaque .more:hover { background: var(--dn-contour-ink); color: var(--foreground); }
+.plaque .more svg { width: 16px; height: 16px; }
+.holds { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: var(--dn-r-pill); border: 1px solid var(--border-strong); background: transparent; color: var(--foreground); font: 500 12px/1 var(--dn-font-ui); }
+.chip:hover { background: var(--dn-contour-ink); }
+.chip .n { font-family: var(--dn-font-mono); font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
+.chip svg { width: 12px; height: 12px; }
+.chip[aria-disabled='true'] { color: var(--muted-foreground); border-style: dashed; cursor: not-allowed; }
+.pol { font: 400 12px/1.45 var(--dn-font-ui); color: var(--muted-foreground); margin: 4px 0 0; }
+.pol b { color: var(--foreground); font-weight: 500; }
+.room-h { margin: 18px 0 6px; font: 600 11px/1 var(--dn-font-mono); letter-spacing: 0.02em; color: var(--muted-foreground); display: flex; justify-content: space-between; }
+.desk { position: relative; display: grid; grid-template-columns: 14px minmax(0, 1fr) auto 24px; gap: 0 8px; align-items: center; min-height: 48px; padding: 6px 8px 6px 6px; margin-top: 4px; border-radius: var(--dn-r-card); background: var(--background); box-shadow: inset 0 0 0 1px var(--border), var(--shadow-sm); color: var(--foreground); }
+.desk:hover { box-shadow: inset 0 0 0 1px var(--border-strong), var(--shadow-sm); }
+.desk[aria-current='true'] { background: var(--dn-accent-dim); box-shadow: inset 0 0 0 1px var(--dn-accent-hair); }
+.desk:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.desk .grip { width: 14px; height: 28px; display: grid; place-items: center; color: var(--muted-foreground); cursor: grab; }
+.desk .grip svg { width: 10px; height: 14px; }
+.desk .nm { font: 500 14px/1.25 var(--dn-font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.desk .meta { font: 400 11.5px/1.35 var(--dn-font-ui); color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.desk .cnt { font: 500 11px/1.4 var(--dn-font-mono); font-variant-numeric: tabular-nums; color: var(--muted-foreground); text-align: right; white-space: nowrap; }
+.desk .here { color: var(--dn-accent-text); }
+.desk .more { width: 24px; height: 24px; border: 0; border-radius: 5px; background: transparent; color: var(--muted-foreground); display: grid; place-items: center; }
+.desk .more:hover { background: var(--dn-contour-ink); color: var(--foreground); }
+.desk .more svg { width: 14px; height: 14px; }
+.desk[data-dragging] { opacity: 0.45; }
+.desk[data-over='before'] { box-shadow: inset 0 0 0 1px var(--border), 0 -2px 0 0 var(--dn-accent); }
+.desk[data-over='after'] { box-shadow: inset 0 0 0 1px var(--border), 0 2px 0 0 var(--dn-accent); }
+.desk input.rename { width: 100%; height: 28px; padding: 0 6px; border-radius: var(--dn-r-inner); border: 1px solid var(--ring); background: var(--popover); color: var(--foreground); font: 500 14px var(--dn-font-ui); outline: none; }
+.newdesk { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 8px; align-items: center; min-height: 40px; padding: 2px 10px; margin-top: 6px; border-radius: var(--dn-r-card); border: 1px dashed var(--border-strong); background: transparent; color: var(--muted-foreground); font: 500 13px var(--dn-font-ui); width: 100%; text-align: left; }
+.newdesk svg { width: 14px; height: 14px; }
+.newdesk:hover { color: var(--foreground); background: var(--dn-contour-ink); }
+.room.add { flex: 0 1 180px; min-width: 160px; }
+.room.add button { width: 100%; height: 100%; min-height: 200px; border-radius: var(--dn-r-card); border: 1px dashed var(--border-strong); background: transparent; color: var(--muted-foreground); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px; font: 500 13px/1.4 var(--dn-font-ui); text-align: center; }
+.room.add button:hover { color: var(--foreground); background: var(--dn-contour-ink); }
+.room.add button .plus { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; border: 1px dashed var(--border-strong); }
+.room.add button .plus svg { width: 18px; height: 18px; }
+.room.add button small { font: 400 11.5px/1.4 var(--dn-font-ui); color: var(--muted-foreground); }
+.wallnote { flex: none; margin: 4px 0 0; }
+.form { margin-top: 6px; padding: 12px; border-radius: var(--dn-r-card); background: var(--background); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.form h4 { margin: 0 0 4px; font: 600 15px/1.2 var(--dn-font-display); }
+.form label { display: block; font: 500 12px/1 var(--dn-font-ui); color: var(--muted-foreground); margin: 10px 0 6px; }
+.form input[type='text'], .form select { width: 100%; height: 32px; padding: 0 10px; border-radius: var(--dn-r-control); border: 1px solid var(--border-strong); background: var(--card); color: var(--foreground); font: 400 13px var(--dn-font-ui); }
+.form input[type='text']:focus { outline: 2px solid var(--ring); outline-offset: 1px; border-color: transparent; }
+.form .acts { display: flex; gap: 6px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
+.fact { padding: 10px 12px; border-radius: var(--dn-r-card); background: var(--dn-surface-source); font: 400 12.5px/1.5 var(--dn-font-ui); margin: 10px 0 0; }
+.fact b { font-weight: 600; }
+.fact.fail { background: var(--dn-zone-receipt-ground); box-shadow: inset 0 0 0 1px var(--dn-zone-receipt-hair); }
+.fact.warn { background: var(--dn-zone-review-ground); box-shadow: inset 0 0 0 1px var(--dn-zone-review-hair); }
+.fact .acts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tags span { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: var(--dn-r-pill); background: var(--dn-contour-ink); font: 500 12px var(--dn-font-ui); max-width: 100%; }
+.tags span i { font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.legend { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin-top: 28px; border-top: 1px solid var(--border-strong); padding-top: 14px; }
+.legend div { padding: 0 14px 0 0; font: 400 12px/1.45 var(--dn-font-ui); color: var(--muted-foreground); }
+.legend div + div { padding-left: 14px; border-left: 1px solid var(--border); }
+.legend b { display: block; font: 500 12.5px/1.3 var(--dn-font-ui); color: var(--foreground); margin-bottom: 2px; }
+.legend .in { color: var(--dn-text-subtle); font-family: var(--dn-font-mono); font-size: 10.5px; letter-spacing: 0.02em; }
+@media (max-width: 1180px) {
+  .rooms { flex-direction: column; }
+  .room { padding: 10px 0; }
+  .wall { width: auto; height: 28px; }
+  .wall::before { left: 0; right: 0; top: 50%; bottom: auto; width: auto; height: 3px; margin: -1.5px 0 0; }
+  .wall span { writing-mode: horizontal-tb; transform: none; padding: 2px 10px; }
+  .room.add { flex-basis: auto; min-width: 0; }
+  .room.add button { min-height: 72px; flex-direction: row; }
+  .legend { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 0; }
+  .legend div:nth-child(2n+1) { padding-left: 0; border-left: 0; }
+}
+
+/* ---- menus & sheets ---- */
+.menu { position: fixed; z-index: 60; min-width: 220px; padding: 4px; border-radius: var(--dn-r-card); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--shadow-lg); border: 1px solid var(--border); }
+.menu button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; height: 30px; padding: 0 10px; border: 0; background: transparent; border-radius: var(--dn-r-inner); color: inherit; font: 400 13px var(--dn-font-ui); text-align: left; }
+.menu button:hover, .menu button:focus-visible { background: var(--dn-contour-ink); outline: none; }
+.menu button.danger { color: var(--destructive); }
+.menu button[aria-disabled='true'] { color: var(--muted-foreground); cursor: not-allowed; }
+.menu hr { border: 0; border-top: 1px solid var(--border); margin: 4px 6px; }
+.menu .hd { padding: 6px 10px 4px; font: 500 11px var(--dn-font-mono); color: var(--muted-foreground); }
+.scrim { position: absolute; inset: 0; z-index: 40; display: grid; place-items: start center; padding-top: 64px; background: hsl(30 24% 16% / 0.18); }
+[data-theme='dark'] .scrim { background: hsl(40 8% 3% / 0.5); }
+.sheet { width: min(480px, calc(100% - 32px)); max-height: calc(100% - 88px); overflow: auto; border-radius: var(--dn-r-shell); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--shadow-lg); border: 1px solid var(--border); padding: 18px 20px 16px; animation: rise 300ms var(--ease-needle); }
+@keyframes rise { from { transform: translateY(10px); opacity: 0; } }
+.sheet h3 { margin: 0 0 4px; font: 600 20px/1.2 var(--dn-font-display); letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+.sheet .lede { margin: 0 0 10px; color: var(--muted-foreground); font-size: 13px; }
+.sheet label { display: block; font: 500 12px/1 var(--dn-font-ui); color: var(--muted-foreground); margin: 10px 0 6px; }
+.sheet select, .sheet input[type='text'] { width: 100%; height: 34px; padding: 0 10px; border-radius: var(--dn-r-control); border: 1px solid var(--border-strong); background: var(--card); color: var(--foreground); font: 400 13px var(--dn-font-ui); }
+.sheet .acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+.sheet .btn { height: 32px; font-size: 13px; padding: 0 12px; }
+.dest .dh { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 6px 6px 0; font: 600 12px var(--dn-font-ui); }
+.dest .dh .acct { font: 400 11px var(--dn-font-mono); color: var(--muted-foreground); }
+.d { display: block; width: 100%; padding: 6px 10px 6px 36px; margin-top: 2px; border-radius: var(--dn-r-control); border: 0; background: transparent; color: var(--foreground); text-align: left; font: 500 13px/1.3 var(--dn-font-ui); }
+.d.flat { padding-left: 10px; }
+.d small { display: block; font: 400 11.5px/1.35 var(--dn-font-ui); color: var(--muted-foreground); }
+.d small.ok { color: var(--dn-signal-delta); }
+.d:hover { background: var(--dn-contour-ink); }
+.d[aria-checked='true'] { background: var(--dn-accent-dim); box-shadow: inset 0 0 0 1px var(--dn-accent-hair); }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+</style>
+</head>
+<body>
+<div class="win" id="win">
+  <aside class="side" id="side" aria-label="Sidebar">
+    <div class="mast">
+      <div class="mast-top"><span class="dn-traffic" aria-hidden="true"><i></i><i></i><i></i></span><span class="dn-num" style="font-size:11px;color:var(--muted-foreground)" id="clock"></span></div>
+      <div class="stack" id="stack" aria-label="Where you are"></div>
+      <div class="mast-edge" aria-hidden="true"></div>
+    </div>
+    <div class="sect-h"><h2 id="views-h">views</h2></div>
+    <div class="views" id="views" role="list" aria-labelledby="views-h"></div>
+    <div class="sect-h"><h2 id="quick-h">spaces</h2></div>
+    <div class="quick" id="quick" aria-labelledby="quick-h"></div>
+    <div class="side-foot"><button class="open-plan" type="button" id="open-plan" aria-pressed="false" title="Spaces and Profiles (⌘⇧M)"><span class="dfav" aria-hidden="true">d</span><span>Spaces and Profiles</span><kbd>⌘⇧M</kbd></button></div>
+  </aside>
+  <main class="page" id="page"><div class="host" id="host"></div><div class="plan" id="plan" hidden></div></main>
+</div>
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script>
+(() => {
+  const P = Object.fromEntries(DN.profiles.map(p => [p.id, p]));
+  const PJ = Object.fromEntries(DN.projects.map(p => [p.id, p]));
+  const HOLDS = { // kit gap: what each Profile holds
+    studio: { signins: ['Google · ilinca@tessellate.studio', 'Figma', 'Slack', 'Linear', 'GitHub', 'Persona'], ext: ['1Password', 'Grammarly', 'React DevTools', 'uBlock Origin'] },
+    personal: { signins: ['Google · ilinca.radu@gmail.com', 'YouTube', 'Idealista'], ext: ['1Password', 'uBlock Origin'] },
+    halden: { signins: ['Halden SSO · i.radu@halden-bank.eu', 'Atlassian'], ext: [] },
+  };
+  const SHAPE = { studio: 'square', personal: 'circle', halden: 'shield' };
+  const KIND = { figma: 'figma-flows', persona: 'persona-pricing', github: 'github-issue', idealista: 'idealista-listing', gmail: 'gmail-inbox' };
+  const model = { spaces: [], profiles: [], current: 'studio-halden', unavailable: null, planOpen: false, creating: null, renaming: null, sheet: null, pick: null, menu: null };
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const I = {
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    grip: '<svg viewBox="0 0 10 16" fill="currentColor"><circle cx="3" cy="3" r="1.3"/><circle cx="7" cy="3" r="1.3"/><circle cx="3" cy="8" r="1.3"/><circle cx="7" cy="8" r="1.3"/><circle cx="3" cy="13" r="1.3"/><circle cx="7" cy="13" r="1.3"/></svg>',
+    dots: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5M9 3h6l-1 7 3 3H7l3-3z"/></svg>',
+    tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+    key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M15 5l3 3M18 2l3 3"/></svg>',
+    puzzle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M10 3a2 2 0 0 1 4 0v2h4v4h2a2 2 0 0 1 0 4h-2v4h-4v2a2 2 0 0 1-4 0v-2H6v-4H4a2 2 0 0 1 0-4h2V5h4z"/></svg>',
+  };
+  const mark = (pid, lg) => { const p = P[pid]; return `<span class="mark${lg ? ' lg' : ''}" data-shape="${SHAPE[pid]}" style="--tint:var(--${p.tint})" aria-hidden="true">${p.mark}${p.managed ? `<span class="lock">${I.lock}</span>` : ''}</span>`; };
+  const spacesOf = pid => model.spaces.filter(s => s.profile === pid);
+  const viewsOf = sid => DN.views[sid] ?? [];
+  const space = id => model.spaces.find(s => s.id === id);
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+  function renderStack() {
+    const s = space(model.current); const p = P[s.profile]; const v = viewsOf(s.id)[0]; const origin = model.planOpen ? 'dunton://spaces' : v ? v.url.split('/')[0] : '—';
+    $('#stack').innerHTML = `
+      <div class="row profile">${mark(p.id)}<div class="txt"><span class="name">${esc(p.name)}</span><span class="sub mono">${esc(p.account)}</span></div></div>
+      <div class="row space"><span class="tick">${I.tick}</span><div class="txt"><span class="name">${esc(s.name)}</span><span class="sub">${s.project ? 'Project · ' + esc(PJ[s.project].name) : 'General browsing · no Project'}</span></div></div>
+      <div class="row origin"><span class="tick">${I.tick}</span><div class="txt"><span class="sub mono" style="color:var(--foreground)">${esc(origin)}</span></div></div>`;
+    $('#clock').textContent = DN.now;
+  }
+  function renderViews() {
+    const vs = viewsOf(model.current); $('#views-h').textContent = `views · ${vs.length + (model.planOpen ? 1 : 0)}`;
+    let h = model.planOpen ? `<div class="view" role="listitem" aria-current="true"><span class="dfav" aria-hidden="true">d</span><span class="t">Spaces and Profiles</span><button class="more" type="button" aria-label="Close" data-close-plan>${I.dots}</button></div>` : '';
+    h += vs.map((v, i) => `<div class="view" role="listitem" aria-current="${!model.planOpen && i === 0}">${Proto.fav(v.site)}<span class="t">${esc(v.title)}</span>${v.pinned ? `<span class="pin" title="Pinned">${I.pin}</span>` : `<button class="more" type="button" aria-label="More for ${esc(v.title)}" data-view-menu="${i}">${I.dots}</button>`}</div>`).join('');
+    $('#views').innerHTML = h;
+  }
+  function renderQuick() {
+    const one = model.profiles.length === 1; let h = '';
+    for (const pid of model.profiles) {
+      const p = P[pid]; const down = model.unavailable === pid;
+      h += `<div class="qgrp">${one ? '' : `<div class="h">${mark(pid)}<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</span><span class="tag">${down ? 'unavailable' : p.managed ? 'managed' : ''}</span></div>`}`;
+      for (const s of spacesOf(pid)) { const here = s.id === model.current; const vs = viewsOf(s.id); h += `<button class="qs" type="button" aria-current="${here}" data-open="${s.id}" ${down ? 'disabled' : ''} style="${one ? 'padding-left:8px' : ''}"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.name)}</span><span class="cnt ${here ? 'here' : ''}">${here ? 'this window' : vs.length ? plural(vs.length, 'View') : 'closed'}</span></button>`; }
+      h += `</div>`;
+    }
+    $('#quick').innerHTML = h;
+  }
+  function renderPage() {
+    $('#plan').hidden = !model.planOpen; $('#host').hidden = model.planOpen; $('#open-plan').setAttribute('aria-pressed', String(model.planOpen));
+    if (model.planOpen) return renderPlan();
+    const v = viewsOf(model.current)[0]; $('#host').innerHTML = v && KIND[v.site] ? Sites.render(KIND[v.site]) : plainSite(v);
+  }
+  function plainSite(v) {
+    if (!v) return `<div style="height:100%;display:grid;place-items:center;background:#fff;color:#666;font:14px -apple-system,sans-serif">Nothing open in this space</div>`;
+    const site = DN.sites[v.site];
+    return `<div style="height:100%;overflow:auto;background:#fff;color:#222;font:14px/1.5 -apple-system,BlinkMacSystemFont,sans-serif"><div style="padding:14px 32px;border-bottom:1px solid #e5e5e5;display:flex;gap:10px;align-items:center"><span style="display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;background:${site.color};color:#fff;font-weight:700;font-size:11px">${site.letter}</span><b>${esc(site.name)}</b><span style="color:#777;font-size:13px">${esc(v.url)}</span></div><div style="max-width:760px;margin:0 auto;padding:36px 32px"><h1 style="font-size:28px;line-height:1.2;margin:0 0 12px">${esc(v.title)}</h1><p style="color:#555">Page content for ${esc(site.name)}.</p><div style="height:12px;background:#f0f0f0;border-radius:6px;margin:14px 0;width:92%"></div><div style="height:180px;background:#f6f6f6;border-radius:10px;margin:22px 0"></div></div></div>`;
+  }
+
+  // ---- the plan ----
+  function renderPlan() {
+    const one = model.profiles.length === 1; const cur = space(model.current);
+    let h = `<div class="plan-in"><h1>Spaces and Profiles</h1><p class="sub">${one ? `<b>One Profile</b>, <span class="mono">${model.spaces.length}</span> spaces.` : `<span class="mono">${model.profiles.length}</span> Profiles with a wall between them · <span class="mono">${model.spaces.length}</span> spaces inside.`} A space is a place inside a Profile and uses everything the Profile has. This window: <b>${esc(cur.name)}</b> in <b>${esc(P[cur.profile].name)}</b>.</p><div class="rooms">`;
+    model.profiles.forEach((pid, i) => {
+      const p = P[pid]; const h0 = HOLDS[pid]; const down = model.unavailable === pid; const list = spacesOf(pid);
+      if (i > 0) h += `<div class="wall" aria-hidden="true"><span>nothing crosses</span></div>`;
+      h += `<section class="room" ${down ? 'data-down' : ''} aria-label="${esc(p.name)}">
+        <div class="plaque">${mark(pid, true)}<div style="min-width:0"><div class="nm">${esc(p.name)}</div><div class="acct">${esc(p.account)}</div></div><button class="more" type="button" aria-label="Actions for ${esc(p.name)}" data-prof-menu="${pid}">${I.dots}</button></div>
+        ${down ? `<div class="fact fail"><b>${esc(p.name)} can't open right now.</b> Another copy of Dunton holds its storage. Its ${plural(list.length, 'space')} stay listed and open when it clears. Nothing is lost; sign-ins and history are intact.<div class="acts"><button class="btn" type="button" data-retry>Try again</button><button class="btn quiet" type="button">Show the other app</button></div></div>`
+          : `<div class="holds"><button class="chip" type="button" data-sheet="signins" data-pid="${pid}">${I.key} Sign-ins <span class="n">${h0.signins.length}</span></button>${p.managed ? `<button class="chip" type="button" aria-disabled="true" data-sheet="locked" data-pid="${pid}">${I.lock} Extensions locked</button>` : `<button class="chip" type="button" data-sheet="ext" data-pid="${pid}">${I.puzzle} Extensions <span class="n">${h0.ext.length}</span></button>`}</div>
+          <p class="pol">${p.managed ? `<b>Managed by Halden Bank IT.</b> Extensions are set by them; spaces are yours to add and rename.` : `Shared by every space in this room.`}</p>`}
+        <div class="room-h"><span>spaces · ${list.length}</span><span>Views</span></div>`;
+      for (const s of list) {
+        const vs = viewsOf(s.id); const here = s.id === model.current; const ren = model.renaming === s.id;
+        h += `<div class="desk" role="button" tabindex="0" aria-current="${here}" data-sid="${s.id}" draggable="${!down}"><span class="grip" aria-hidden="true">${I.grip}</span>
+          <div style="min-width:0">${ren ? `<input class="rename" type="text" value="${esc(s.name)}" aria-label="Rename space" data-rename="${s.id}">` : `<div class="nm">${esc(s.name)}</div>`}<div class="meta">${s.project ? 'Project · ' + esc(PJ[s.project].name) : 'General · no Project'}</div></div>
+          <div class="cnt">${here ? `<div class="here">this window</div>` : `<div>${vs.length ? '1 Window' : 'closed'}</div>`}<div>${vs.length ? plural(vs.length, 'View') : ''}</div></div>
+          <button class="more" type="button" aria-label="Actions for ${esc(s.name)}" data-space-menu="${s.id}" tabindex="-1">${I.dots}</button></div>`;
+      }
+      if (model.creating === pid) {
+        const free = DN.projects.filter(pj => space(pj.defaultSpace)?.project !== pj.id);
+        h += `<div class="form" role="group" aria-label="New space in ${esc(p.name)}"><h4>New space in ${esc(p.name)}</h4>
+          <label for="nm">Name</label><input id="nm" type="text" placeholder="e.g. Q4 pricing page">
+          <label for="pj">Project (optional)</label><select id="pj"><option value="">None · general browsing</option>${free.map(pj => `<option value="${pj.id}">${esc(pj.name)}</option>`).join('')}</select>
+          <div class="fact">It <b>uses ${esc(p.name)}'s ${h0.signins.length} sign-ins</b> and ${h0.ext.length ? `<b>${h0.ext.length} extensions</b>` : 'extensions'} as they are. Nothing to set up, nothing copied. It shares history with the other ${plural(list.length, 'space')} in this room.</div>
+          <div class="acts"><button class="btn quiet" type="button" data-cancel-create>Not now <kbd>esc</kbd></button><button class="btn primary" type="button" data-do="create">Create space <kbd>↵</kbd></button></div></div>`;
+      } else h += `<button class="newdesk" type="button" data-create="${pid}" ${down ? 'disabled' : ''}>${I.plus}<span>New space in ${esc(p.name)}</span></button>`;
+      h += `</section>`;
+    });
+    h += `${one ? '' : `<div class="wall" aria-hidden="true"><span>nothing crosses</span></div>`}<div class="room add"><button type="button" data-sheet="addprof"><span class="plus">${I.plus}</span><span>Add a Profile</span><small>${one ? 'For a second account of the same service, or a client who needs their own sign-ins.' : 'Only for an identity that must stay apart. Another topic under the same sign-ins is a space.'}</small></button></div></div>`;
+    h += `<div class="legend">
+      <div><b>Sign-ins</b><span class="in">stay in the room</span><br>One sign-in per Profile, used by all its spaces.</div>
+      <div><b>Extensions</b><span class="in">stay in the room</span><br>Installed per Profile. Managed Profiles may lock them.</div>
+      <div><b>Cookies & history</b><span class="in">stay in the room</span><br>Two spaces in one Profile see the same history.</div>
+      <div><b>Projects</b><span class="in">cross freely</span><br>Work, not identity. Link one to a space in any Profile.</div>
+      <div><b>Views</b><span class="in">can move</span><br>A moved page reopens with the new Profile's sign-ins, or signed out.</div></div></div>`;
+    $('#plan').innerHTML = h;
+    const inp = $('#plan input.rename, #plan #nm'); if (inp) { inp.focus(); if (inp.classList.contains('rename')) inp.select(); }
+  }
+
+  // ---- sheets ----
+  const SHEETS = {
+    retire({ sid }) {
+      const s = space(sid); const p = P[s.profile]; const vs = viewsOf(sid); const pj = s.project ? PJ[s.project] : null;
+      return `<h3>Retire “${esc(s.name)}”?</h3><p class="lede">The desk goes. The room keeps everything.</p>
+        <div class="fact warn"><b>${vs.length ? `Its ${plural(vs.length, 'open View')} close.` : 'It has no open Views.'}</b> ${vs.length ? `Their pages stay in ${esc(p.name)}'s history.` : ''} Sign-ins, extensions and cookies stay in ${esc(p.name)}: a space never owned them.${pj ? `<br><b>${esc(pj.name)}</b> keeps its ${pj.counts.sources} sources and ${pj.counts.decisions} decisions. It just has no space until you link one.` : ''}</div>
+        ${vs.length ? `<div class="tags">${vs.map(v => `<span>${Proto.fav(v.site)}<i>${esc(v.title)}</i></span>`).join('')}</div>` : ''}
+        <div class="acts"><button class="btn quiet" type="button" data-close>Keep space <kbd>esc</kbd></button><button class="btn danger" type="button" data-do="retire">Retire space</button></div>`;
+    },
+    move({ sid, vi }) {
+      const from = space(sid); const vs = viewsOf(sid); const v = vs[vi]; const origin = v.url.split('/')[0]; const to = model.pick ? space(model.pick) : null;
+      let list = '';
+      for (const pid of model.profiles) {
+        const p = P[pid]; const same = pid === from.profile; const down = model.unavailable === pid;
+        const signed = same || HOLDS[pid].signins.some(x => x.toLowerCase().includes(DN.sites[v.site].name.toLowerCase()));
+        list += `<div class="dh">${mark(pid)}<span>${esc(p.name)}</span><span class="acct">${esc(p.account)}</span>${down ? `<span class="acct">· can't open now</span>` : ''}</div>`;
+        for (const s of spacesOf(pid)) { if (s.id === sid) continue; list += `<button class="d" type="button" role="radio" aria-checked="${model.pick === s.id}" data-pick="${s.id}" ${down ? 'disabled style="opacity:.5"' : ''}>${esc(s.name)}<small class="${same ? 'ok' : ''}">${same ? `Same Profile · stays signed in to ${esc(origin)}` : signed ? `${esc(p.name)} has its own sign-in for ${esc(origin)} · reopens as that account` : `${esc(p.name)} has no sign-in for ${esc(origin)} · reopens signed out`}</small></button>`; }
+      }
+      return `<h3>Move a View out of “${esc(from.name)}”</h3><p class="lede">From ${esc(P[from.profile].name)}. The page closes here and opens there.</p>
+        <label for="vsel">View</label><select id="vsel">${vs.map((x, i) => `<option value="${i}" ${i === vi ? 'selected' : ''}>${esc(x.title)}</option>`).join('')}</select>
+        <label>Where it opens next</label><div class="dest" role="radiogroup">${list}</div>
+        <div class="fact">${to && to.profile !== from.profile ? `<b>Through the wall.</b> ${esc(P[from.profile].name)} keeps its sign-in. Nothing is copied to ${esc(P[to.profile].name)}.` : `<b>Same room.</b> Only the desk changes. Cookies, sign-in and history are already shared.`}</div>
+        <div class="acts"><button class="btn quiet" type="button" data-close>Keep here <kbd>esc</kbd></button><button class="btn primary" type="button" data-do="move" ${to ? '' : 'disabled'}>Move to ${to ? esc(to.name) : '…'} <kbd>↵</kbd></button></div>`;
+    },
+    link({ sid }) {
+      const s = space(sid); const p = P[s.profile]; const pj = model.pick ? PJ[model.pick] : null;
+      return `<h3>Link “${esc(s.name)}” to a Project</h3><p class="lede">Links from that Project open in this space from now on.</p>
+        <div role="radiogroup">${DN.projects.map(x => { const d = space(x.defaultSpace); return `<button class="d flat" type="button" role="radio" aria-checked="${model.pick === x.id}" data-pick="${x.id}">${esc(x.name)}<small>${d && d.project === x.id ? `Has its own space: ${esc(d.name)} · ${esc(P[d.profile].name)}` : d ? `Opens in ${esc(d.name)} · ${esc(P[d.profile].name)} for now` : 'No space yet'}</small></button>`; }).join('')}</div>
+        <div class="fact">A Project is work, not an identity. <b>It does not get ${esc(p.name)}'s sign-ins</b>; the space does, because the space is in ${esc(p.name)}. Unlink any time; nothing moves.</div>
+        <div class="acts"><button class="btn quiet" type="button" data-close>Not now <kbd>esc</kbd></button><button class="btn primary" type="button" data-do="link" ${pj ? '' : 'disabled'}>Link to ${pj ? esc(pj.name) : '…'} <kbd>↵</kbd></button></div>`;
+    },
+    signins({ pid }) { const p = P[pid]; const h0 = HOLDS[pid]; return `<h3>${mark(pid, true)} Sign-ins in ${esc(p.name)}</h3><p class="lede">${esc(p.account)} · shared by all ${plural(spacesOf(pid).length, 'space')} in this room.</p><div>${h0.signins.map(x => `<div class="d flat" style="cursor:default">${esc(x)}<small>Signed in · every ${esc(p.name)} space</small></div>`).join('')}</div>${p.managed ? `<div class="fact warn">Signing out goes through Halden's SSO. Halden Bank IT can end these sessions.</div>` : `<div class="fact">Signing out here signs out in every ${esc(p.name)} space. Other Profiles are not touched.</div>`}<div class="acts"><button class="btn quiet" type="button" data-close>Done <kbd>esc</kbd></button>${p.managed ? '' : `<button class="btn" type="button" data-close>Sign out of all</button>`}</div>`; },
+    ext({ pid }) { const p = P[pid]; const h0 = HOLDS[pid]; return `<h3>${mark(pid, true)} Extensions in ${esc(p.name)}</h3><p class="lede">Installed once, on in all ${plural(spacesOf(pid).length, 'space')} in this room.</p><div>${h0.ext.map(x => `<div class="d flat" style="cursor:default">${esc(x)}<small>On · every ${esc(p.name)} space</small></div>`).join('')}</div><div class="fact">Want one in another Profile too? Install it there. Extensions never cross the wall.</div><div class="acts"><button class="btn quiet" type="button" data-close>Done <kbd>esc</kbd></button><button class="btn" type="button" data-close>Add an extension</button></div>`; },
+    locked({ pid }) { const p = P[pid]; return `<h3>${mark(pid, true)} Extensions are locked</h3><p class="lede">${esc(p.policy)}</p><div class="fact fail"><b>Halden Bank IT sets this Profile's extension list.</b> You can't add or remove extensions here. Browsing in Halden spaces keeps working. Studio and Personal are not affected.</div><div class="acts"><button class="btn quiet" type="button" data-close>OK <kbd>esc</kbd></button><button class="btn" type="button" data-close>See Halden's list</button><button class="btn" type="button" data-close>Email Halden IT</button></div>`; },
+    remove({ pid }) { const p = P[pid]; const list = spacesOf(pid); return `<h3>${mark(pid, true)} Remove ${esc(p.name)}?</h3><p class="lede">This deletes an identity. It cannot be undone.</p><div class="fact fail"><b>Gone for good:</b> ${HOLDS[pid].signins.length} sign-ins, ${HOLDS[pid].ext.length} extensions, cookies and history. <b>Its ${plural(list.length, 'space')} close:</b> ${list.map(s => esc(s.name)).join(', ')}. ${list.filter(s => s.project).length ? `Projects linked here (${list.filter(s => s.project).map(s => esc(PJ[s.project].name)).join(', ')}) keep all their records; they just lose their space.` : ''} Other Profiles are not touched.</div><div class="acts"><button class="btn quiet" type="button" data-close>Keep Profile <kbd>esc</kbd></button><button class="btn danger" type="button" data-close>Remove ${esc(p.name)}</button></div>`; },
+    addprof() { return `<h3>Add a Profile</h3><p class="lede">A new room: its own sign-ins, cookies, extensions and history.</p><label for="pn">Name</label><input id="pn" type="text" placeholder="e.g. Tessellate · second account"><div class="fact">It starts with <b>one General space</b>, signed out everywhere. Nothing is copied from the other rooms.</div><div class="fact warn">Just another topic under the same sign-ins? <b>Add a space instead.</b></div><div class="acts"><button class="btn quiet" type="button" data-close>Not now <kbd>esc</kbd></button><button class="btn" type="button" data-close>Import from another browser…</button><button class="btn primary" type="button" data-close>Add Profile <kbd>↵</kbd></button></div>`; },
+  };
+  function renderSheet() {
+    $('.scrim')?.remove(); if (!model.sheet) return;
+    const el = document.createElement('div'); el.className = 'scrim'; el.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" id="sheet">${SHEETS[model.sheet.kind](model.sheet)}</div>`;
+    $('#page').append(el); el.addEventListener('click', e => { if (e.target === el) closeSheet(); });
+    (el.querySelector('input[type=text]') || el.querySelector('[aria-checked="true"]') || el.querySelector('.btn.primary') || el.querySelector('.btn'))?.focus();
+  }
+  function openSheet(sheet) { model.sheet = sheet; model.pick = sheet.pick ?? null; closeMenu(); renderSheet(); }
+  function closeSheet() { model.sheet = null; model.pick = null; renderSheet(); }
+
+  // ---- menus ----
+  function openMenu(anchor, items, head) {
+    closeMenu(); const m = document.createElement('div'); m.className = 'menu'; m.setAttribute('role', 'menu');
+    m.innerHTML = (head ? `<div class="hd">${head}</div>` : '') + items.map(it => it === '-' ? '<hr>' : `<button type="button" role="menuitem" class="${it.danger ? 'danger' : ''}" ${it.off ? 'aria-disabled="true"' : ''} data-mi="${it.id}">${it.label}${it.key ? `<kbd>${it.key}</kbd>` : '<span></span>'}</button>`).join('');
+    document.body.append(m); const r = anchor.getBoundingClientRect(); const mw = m.offsetWidth, mh = m.offsetHeight;
+    m.style.left = Math.min(r.left, innerWidth - mw - 8) + 'px'; m.style.top = (r.bottom + mh + 8 > innerHeight ? r.top - mh - 4 : r.bottom + 4) + 'px';
+    m.querySelector('button')?.focus(); model.menu = { el: m };
+  }
+  function closeMenu() { model.menu?.el.remove(); model.menu = null; }
+
+  // ---- actions ----
+  function setPlan(on) { model.planOpen = on; renderStack(); renderViews(); renderPage(); }
+  function openSpace(sid) { if (model.unavailable === space(sid).profile) return; model.current = sid; model.planOpen = false; renderStack(); renderViews(); renderQuick(); renderPage(); }
+  function reorder(sid, targetSid, where) {
+    const a = model.spaces.findIndex(s => s.id === sid), b0 = model.spaces.findIndex(s => s.id === targetSid);
+    if (a < 0 || b0 < 0 || model.spaces[a].profile !== model.spaces[b0].profile) return;
+    const [it] = model.spaces.splice(a, 1); let b = model.spaces.findIndex(s => s.id === targetSid); if (where === 'after') b += 1;
+    model.spaces.splice(b, 0, it); renderPlan(); renderQuick(); $(`.desk[data-sid="${sid}"]`)?.focus();
+  }
+  function commitRename(input) { const s = space(input.dataset.rename); const v = input.value.trim(); if (v) s.name = v; model.renaming = null; renderPlan(); renderQuick(); renderStack(); $(`.desk[data-sid="${s.id}"]`)?.focus(); }
+  function doMenu(id) {
+    const { sid, pid, vi } = model.menu ?? {}; closeMenu();
+    if (id === 'v-move') return openSheet({ kind: 'move', sid: model.current, vi });
+    if (id.startsWith('v-')) return;
+    if (pid) { if (id === 'p-signins') openSheet({ kind: 'signins', pid }); if (id === 'p-ext') openSheet({ kind: P[pid].managed ? 'locked' : 'ext', pid }); if (id === 'p-remove') openSheet({ kind: P[pid].managed ? 'locked' : 'remove', pid }); if (id === 'p-new') { model.creating = pid; renderPlan(); } return; }
+    const s = space(sid); const list = spacesOf(s.profile); const i = list.indexOf(s);
+    if (id === 'open') openSpace(sid);
+    if (id === 'rename') { model.renaming = sid; renderPlan(); }
+    if (id === 'up' && i > 0) reorder(sid, list[i - 1].id, 'before');
+    if (id === 'down' && i < list.length - 1) reorder(sid, list[i + 1].id, 'after');
+    if (id === 'link') openSheet({ kind: 'link', sid });
+    if (id === 'moveviews') openSheet({ kind: 'move', sid, vi: 0 });
+    if (id === 'retire') openSheet({ kind: 'retire', sid });
+  }
+
+  // ---- events ----
+  document.addEventListener('click', e => {
+    if (model.menu && !e.target.closest('.menu')) closeMenu();
+    const mi = e.target.closest('[data-mi]'); if (mi) { if (mi.getAttribute('aria-disabled') === 'true') return; return doMenu(mi.dataset.mi); }
+    if (e.target.closest('#open-plan')) return setPlan(!model.planOpen);
+    if (e.target.closest('[data-close-plan]')) return setPlan(false);
+    const q = e.target.closest('[data-open]'); if (q) return openSpace(q.dataset.open);
+    const vm = e.target.closest('[data-view-menu]'); if (vm) { const vi = +vm.dataset.viewMenu; openMenu(vm, [{ id: 'v-move', label: 'Move to another space…' }, { id: 'v-pin', label: 'Pin' }, '-', { id: 'v-close', label: 'Close View', key: '⌘W' }], esc(viewsOf(model.current)[vi].title)); model.menu.vi = vi; return; }
+    const pm = e.target.closest('[data-prof-menu]'); if (pm) { const pid = pm.dataset.profMenu; const p = P[pid]; openMenu(pm, [{ id: 'p-new', label: `New space in ${p.name}`, key: 'N' }, { id: 'p-signins', label: 'Sign-ins…' }, { id: 'p-ext', label: p.managed ? 'Extensions (locked)…' : 'Extensions…' }, '-', { id: 'p-rename', label: 'Rename Profile', off: p.managed }, { id: 'p-remove', label: p.managed ? 'Remove Profile (managed)…' : 'Remove Profile…', danger: !p.managed, off: p.managed }], `${esc(p.name)} · ${esc(p.account)}`); model.menu.pid = pid; return; }
+    const sm = e.target.closest('[data-space-menu]'); if (sm) { const sid = sm.dataset.spaceMenu; const s = space(sid); openMenu(sm, [{ id: 'open', label: s.id === model.current ? 'This window' : 'Open in its Window', key: '↵' }, { id: 'rename', label: 'Rename', key: 'R' }, { id: 'up', label: 'Move up', key: '⌥↑' }, { id: 'down', label: 'Move down', key: '⌥↓' }, '-', { id: 'link', label: s.project ? 'Change Project link…' : 'Link to a Project…' }, { id: 'moveviews', label: 'Move a View out…', off: !viewsOf(sid).length }, '-', { id: 'retire', label: 'Retire space…', key: '⌫', danger: true }], `${esc(s.name)} · ${esc(P[s.profile].name)}`); model.menu.sid = sid; return; }
+    const sh = e.target.closest('[data-sheet]'); if (sh) return openSheet({ kind: sh.dataset.sheet, pid: sh.dataset.pid });
+    const cr = e.target.closest('[data-create]'); if (cr) { model.creating = cr.dataset.create; renderPlan(); return; }
+    if (e.target.closest('[data-cancel-create]')) { model.creating = null; renderPlan(); return; }
+    if (e.target.closest('[data-retry]')) { model.unavailable = null; renderPlan(); renderQuick(); return; }
+    const pk = e.target.closest('[data-pick]'); if (pk) { model.pick = pk.dataset.pick; const vs = $('#vsel'); if (vs) model.sheet.vi = +vs.value; renderSheet(); $(`[data-pick="${model.pick}"]`)?.focus(); return; }
+    if (e.target.closest('[data-close]')) return closeSheet();
+    const d = e.target.closest('[data-do]');
+    if (d) {
+      const k = d.dataset.do;
+      if (k === 'create') { const nm = $('#nm').value.trim() || 'New space'; const pj = $('#pj').value || null; model.spaces.push({ id: model.creating + '-' + Date.now(), name: nm, profile: model.creating, project: pj }); model.creating = null; renderPlan(); renderQuick(); }
+      if (k === 'retire') { const s = space(model.sheet.sid); model.spaces = model.spaces.filter(x => x.id !== s.id); if (model.current === s.id) model.current = spacesOf(s.profile)[0]?.id ?? model.spaces[0].id; closeSheet(); renderStack(); renderViews(); renderQuick(); renderPlan(); }
+      if (k === 'link') { space(model.sheet.sid).project = model.pick; PJ[model.pick].defaultSpace = model.sheet.sid; closeSheet(); renderPlan(); renderQuick(); renderStack(); }
+      if (k === 'move') { const to = space(model.pick); const { sid } = model.sheet; const vi = +($('#vsel')?.value ?? model.sheet.vi); const v = DN.views[sid].splice(vi, 1)[0]; (DN.views[to.id] ??= []).push(v); closeSheet(); renderViews(); renderQuick(); if (model.planOpen) renderPlan(); }
+      return;
+    }
+    const desk = e.target.closest('.desk'); if (desk && !e.target.closest('input')) openSpace(desk.dataset.sid);
+  });
+  document.addEventListener('dblclick', e => { const desk = e.target.closest('.desk'); if (desk) { model.renaming = desk.dataset.sid; renderPlan(); } });
+  document.addEventListener('focusout', e => { if (e.target.matches?.('input.rename')) setTimeout(() => { if (model.renaming === e.target.dataset.rename && document.contains(e.target)) commitRename(e.target); }, 0); });
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'm') { e.preventDefault(); return setPlan(!model.planOpen); }
+    if (model.menu) { if (e.key === 'Escape') return closeMenu(); if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const bs = [...model.menu.el.querySelectorAll('button')]; const i = bs.indexOf(document.activeElement); bs[(i + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length].focus(); } return; }
+    const inp = e.target.closest('input.rename'); if (inp) { if (e.key === 'Enter') commitRename(inp); if (e.key === 'Escape') { model.renaming = null; renderPlan(); } return; }
+    if (model.sheet) {
+      if (e.key === 'Escape') return closeSheet();
+      if (e.key === 'Enter' && !e.target.closest('button, select')) { const p = $('#sheet .btn.primary'); if (p && !p.disabled) p.click(); return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { const bs = [...document.querySelectorAll('#sheet [data-pick]:not(:disabled)')]; if (!bs.length) return; e.preventDefault(); const i = bs.indexOf(document.activeElement); bs[Math.max(0, Math.min(bs.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))].focus(); }
+      return;
+    }
+    if (!model.planOpen) return;
+    if (e.key === 'Escape') { if (model.creating) { model.creating = null; return renderPlan(); } return setPlan(false); }
+    if (e.target.closest('.form')) { if (e.key === 'Enter' && !e.target.closest('select, button')) { e.preventDefault(); $('[data-do="create"]')?.click(); } return; }
+    const desks = [...document.querySelectorAll('.desk')]; const cur = e.target.closest('.desk'); const i = desks.indexOf(cur);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const d = e.key === 'ArrowDown' ? 1 : -1; if (e.altKey && cur) { const s = space(cur.dataset.sid); const list = spacesOf(s.profile); const j = list.indexOf(s) + d; if (j >= 0 && j < list.length) reorder(s.id, list[j].id, d > 0 ? 'after' : 'before'); return; } desks[Math.max(0, Math.min(desks.length - 1, (i < 0 ? 0 : i) + d))]?.focus(); return; }
+    if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && cur) { e.preventDefault(); const s = space(cur.dataset.sid); const pi = model.profiles.indexOf(s.profile) + (e.key === 'ArrowRight' ? 1 : -1); const np = model.profiles[pi]; if (np) $(`.room[aria-label="${P[np].name}"] .desk`)?.focus(); return; }
+    if (!cur) return;
+    if (e.key === 'Enter') { e.preventDefault(); return openSpace(cur.dataset.sid); }
+    if (e.key.toLowerCase() === 'r') { e.preventDefault(); model.renaming = cur.dataset.sid; renderPlan(); }
+    if (e.key.toLowerCase() === 'n') { e.preventDefault(); model.creating = space(cur.dataset.sid).profile; renderPlan(); }
+    if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); openSheet({ kind: 'retire', sid: cur.dataset.sid }); }
+  });
+  let dragSid = null;
+  document.addEventListener('dragstart', e => { const r = e.target.closest?.('.desk'); if (!r) return; dragSid = r.dataset.sid; r.setAttribute('data-dragging', ''); e.dataTransfer.effectAllowed = 'move'; });
+  document.addEventListener('dragover', e => { const r = e.target.closest?.('.desk'); document.querySelectorAll('.desk[data-over]').forEach(x => x.removeAttribute('data-over')); if (!r || !dragSid || r.dataset.sid === dragSid) return; if (space(r.dataset.sid).profile !== space(dragSid).profile) return; e.preventDefault(); const rc = r.getBoundingClientRect(); r.setAttribute('data-over', e.clientY < rc.top + rc.height / 2 ? 'before' : 'after'); });
+  document.addEventListener('drop', e => { const r = e.target.closest?.('.desk'); if (!r || !dragSid) return; e.preventDefault(); reorder(dragSid, r.dataset.sid, r.dataset.over || 'after'); dragSid = null; });
+  document.addEventListener('dragend', () => { dragSid = null; document.querySelectorAll('.desk[data-over],.desk[data-dragging]').forEach(x => { x.removeAttribute('data-over'); x.removeAttribute('data-dragging'); }); });
+
+  // ---- states ----
+  function render(id) {
+    model.profiles = DN.profiles.map(p => p.id); model.spaces = DN.spaces.map(s => ({ ...s })); model.current = 'studio-halden'; model.unavailable = null; model.renaming = null; model.creating = null; model.sheet = null; model.pick = null; closeMenu();
+    Proto.setGrey(id === 'greyscale');
+    model.planOpen = id !== 'browsing';
+    if (id === 'one-profile') { model.profiles = ['studio']; model.spaces = model.spaces.filter(s => s.profile === 'studio'); }
+    if (id === 'unavailable') model.unavailable = 'personal';
+    if (id === 'create') model.creating = 'studio';
+    if (id === 'rename') model.renaming = 'studio-runtime';
+    renderStack(); renderViews(); renderQuick(); renderPage();
+    if (id === 'retire') model.sheet = { kind: 'retire', sid: 'studio-runtime' };
+    if (id === 'move-view') { model.sheet = { kind: 'move', sid: 'studio-halden', vi: 1 }; model.pick = 'personal-lisbon'; }
+    if (id === 'link-project') { model.sheet = { kind: 'link', sid: 'studio-runtime' }; model.pick = 'talk'; }
+    if (id === 'managed') model.sheet = { kind: 'locked', pid: 'halden' };
+    if (id === 'remove-profile') model.sheet = { kind: 'remove', pid: 'personal' };
+    renderSheet();
+  }
+  Proto.states([
+    { id: 'default', label: 'Floor plan' },
+    { id: 'create', label: 'New space (inline)' },
+    { id: 'move-view', label: 'Move a View through the wall' },
+    { id: 'retire', label: 'Retire a space' },
+    { id: 'unavailable', label: 'Profile unavailable' },
+    { id: 'managed', label: 'Managed Profile · locked' },
+    { id: 'one-profile', label: 'One Profile' },
+    { id: 'greyscale', label: 'Greyscale check' },
+    { id: 'link-project', label: 'Link to a Project' },
+    { id: 'rename', label: 'Rename inline' },
+    { id: 'remove-profile', label: 'Remove a Profile' },
+    { id: 'browsing', label: 'Browsing (plan closed)' },
+  ], render);
+})();
+</script>
+</body>
+</html>

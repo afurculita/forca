@@ -1,0 +1,25 @@
+/* One row: navigation, identity, tabs and the address share a single row (Safari compact habit). */
+.dn-window[data-layout='onerow'] { grid-template: 'tool' auto 'lease' auto 'band' auto 'body' 1fr / minmax(0, 1fr); }
+.dn-window[data-layout='onerow'] .fr-top { height: 46px; padding: 0 10px 0 14px; border-bottom: 1px solid transparent; }
+.dn-window[data-layout='onerow'] .fr-top .dn-traffic { margin-right: 8px; }
+.dn-window[data-layout='onerow'] .fr-top .dk-plate { margin: 0 4px; }
+/* The space stays readable (hard rule: space and Profile before any consequence): Profile over space, as 02-F did. */
+.dn-window[data-layout='onerow'] .fr-top .dk-plate { display: inline-grid; grid-template-columns: auto minmax(0, max-content); column-gap: 6px; row-gap: 1px; align-items: center; line-height: 1.15; }
+.dn-window[data-layout='onerow'] .fr-top .dk-plate > :first-child { grid-row: 1 / span 2; }
+.dn-window[data-layout='onerow'] .fr-top .dk-plate .dk-plate-sep { display: none; }
+.dn-window[data-layout='onerow'] .fr-top .dk-plate .dk-plate-space { grid-column: 2; max-width: 150px; font-size: 13px; color: var(--muted-foreground); }
+.dn-window[data-layout='onerow'] .fr-onerow-tabs { position: relative; display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; }
+.dn-window[data-layout='onerow'] .fr-onerow-tabs .fr-tablist { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+/* Tabs hidden behind "N more tabs": the list takes the free room, so the current tab (the address) grows into it. */
+.dn-window[data-layout='onerow'] .fr-onerow-tabs:has(.fr-tabs-more) .fr-tablist { flex-grow: 1; }
+/* Other tabs keep a readable minimum (favicon and a few letters); what does not fit goes behind "N more" (fitTabs). */
+.dn-window[data-layout='onerow'] .fr-onerow-tabs .dk-tab { flex: 0 1 150px; min-width: 96px; }
+/* Safari's compact model (B7-2): the current tab stays in its slot and is the address. The tab keeps its place, its
+   selection and its ×; the address is drawn over it (CSS anchor), so the DOM stays tab list, then address: Tab order
+   is the selected tab, then the address in that same slot, then New tab. No CSS `order`. */
+.dn-window[data-layout='onerow'] .fr-onerow-tabs .dk-tab[aria-selected='true'] { flex: 1 1 440px; min-width: 200px; max-width: 600px; height: 32px; anchor-name: --fr-current-tab; }
+.dn-window[data-layout='onerow'] .fr-onerow-tabs .dk-tab[aria-selected='true'] .dk-tab-close { position: relative; z-index: 1; }
+.dn-window[data-layout='onerow'] .fr-onerow-tabs:has(.dk-tab[aria-selected='true']) .fr-address { position: absolute; position-anchor: --fr-current-tab; left: anchor(left); top: anchor(top); width: anchor-size(width); height: anchor-size(height); min-width: 0; box-sizing: border-box; padding-right: 34px; }
+.dn-window[data-layout='onerow'] .fr-onerow-tabs:has(.dk-tab[aria-selected='true']:focus-visible) .fr-address { border-color: var(--ring); }
+/* A space with no open tab: the address takes the slot on its own. */
+.dn-window[data-layout='onerow'] .fr-onerow-tabs:not(:has(.dk-tab[aria-selected='true'])) .fr-address { flex: 1 1 420px; min-width: 220px; }

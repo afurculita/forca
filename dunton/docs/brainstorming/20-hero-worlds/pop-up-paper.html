@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dunton Pop-up World</title>
+<meta name="description" content="Dunton is a Mac browser for projects that last weeks. Tabs flutter. Projects stay.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<style>
+:root{
+  --magenta:#E4599B;--magenta-deep:#B23374;--teal:#3ECFB2;--teal-deep:#1FA68E;--sun:#FFC945;
+  --coral:#FF6B4A;--violet:#8B5CF6;--cream:#FFF7EC;--ink:#33291F;--sky:#4CD3B9;
+  --p:0;--s:0;--b:0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--sky)}
+body{background:var(--sky);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+#journey{position:relative;height:240vh}
+#stage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:sticky;top:0;width:100%;height:100vh;height:100svh;overflow:hidden;background:var(--sky)}
+#poster,#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#gl{opacity:0;transition:opacity .5s ease;touch-action:pan-y}
+#gl.ready{opacity:1}
+.no-gl #gl{display:none}
+
+/* ---------- fallback poster (also first paint) ---------- */
+#poster .fb{display:none}
+.no-gl #poster .fb{display:inline}
+#poster .house{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(calc(.08 + var(--p) * .92))}
+
+/* ---------- overlay ---------- */
+#ui{position:absolute;inset:0;pointer-events:none}
+.top{position:absolute;top:max(18px,env(safe-area-inset-top));left:max(16px,2.2vw);display:flex;align-items:center;gap:10px}
+.mark{font:800 26px/1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.03em;color:var(--cream);text-shadow:0 3px 0 var(--ink)}
+.mark i{display:inline-block;width:14px;height:18px;margin-right:6px;background:var(--sun);border-radius:4px 4px 2px 2px;box-shadow:0 3px 0 var(--ink);transform:rotate(-8deg) translateY(2px)}
+
+.copy{position:absolute;left:0;right:0;top:clamp(54px,8.5vh,104px);display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 16px;
+  opacity:calc(1 - var(--s) * 5);transform:translateY(calc(var(--s) * -160px))}
+h1{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:clamp(50px,8.4vw,138px);line-height:.96;letter-spacing:-.03em}
+h1 .l1,h1 .l2{display:block;white-space:nowrap}
+h1 .w{display:inline-block;white-space:nowrap}
+.ch{display:inline-block;transform-origin:50% 100%;animation:pop .95s cubic-bezier(.2,1.75,.4,1) both;animation-delay:calc(var(--i) * 42ms + 250ms)}
+.fl{display:inline-block;color:var(--cream);text-shadow:0 .055em 0 var(--ink),0 .16em .16em rgba(51,41,31,.22)}
+.l1 .fl{animation:flutter 2.4s ease-in-out infinite alternate}
+@keyframes pop{0%{transform:perspective(700px) rotateX(-100deg) translateY(.15em);opacity:0}25%{opacity:1}100%{transform:perspective(700px) rotateX(0) rotate(var(--r))}}
+@keyframes flutter{from{transform:rotate(-5deg) translateY(.01em)}to{transform:rotate(6deg) translateY(-.05em)}}
+.lede{margin-top:clamp(14px,2.3vh,26px);background:var(--cream);color:var(--ink);font:500 clamp(15px,1.3vw,19px)/1.35 "IBM Plex Sans",system-ui,sans-serif;
+  padding:10px 16px;border-radius:6px;transform:rotate(-1.4deg);box-shadow:0 3px 0 rgba(51,41,31,.14),0 12px 22px -10px rgba(51,41,31,.55)}
+.cta{pointer-events:auto;margin-top:16px;display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--cream);background:var(--magenta-deep);
+  font:700 clamp(16px,1.25vw,19px)/1 "Bricolage Grotesque",system-ui,sans-serif;padding:16px 24px 17px;border-radius:14px;
+  box-shadow:0 5px 0 #7A1F4E,0 18px 28px -12px rgba(51,41,31,.6);transform:rotate(1.2deg);transition:transform .25s cubic-bezier(.3,1.7,.5,1),box-shadow .2s}
+.cta:hover{transform:rotate(0) translateY(-3px)}
+.cta:active{transform:translateY(3px);box-shadow:0 2px 0 #7A1F4E,0 8px 14px -8px rgba(51,41,31,.6)}
+.cta:focus-visible,.tab:focus-visible{outline:3px solid var(--cream);outline-offset:4px}
+.cta svg{width:18px;height:18px}
+
+/* ---------- pull tab (the toy) ---------- */
+.pull{position:absolute;left:50%;bottom:max(16px,4.2vh);width:min(560px,74vw);height:86px;transform:translateX(-50%);opacity:calc(1 - var(--s) * 5)}
+.slot{position:absolute;left:-12px;right:-12px;bottom:8px;height:18px;border-radius:10px;background:#2A1F17;box-shadow:inset 0 4px 5px rgba(0,0,0,.6),0 2px 0 rgba(255,247,236,.4)}
+.trail{position:absolute;left:0;bottom:11px;height:12px;border-radius:6px;width:calc(var(--p) * (100% - 132px) + 40px);max-width:100%;
+  background:repeating-linear-gradient(90deg,var(--cream) 0 18px,#F3E4CC 18px 21px);box-shadow:0 2px 3px rgba(0,0,0,.25)}
+.tab{pointer-events:auto;position:absolute;left:0;bottom:0;width:132px;height:86px;border:0;background:none;cursor:grab;touch-action:none;padding:0;will-change:transform}
+.tab.held{cursor:grabbing}
+.card{position:absolute;left:0;right:0;top:0;bottom:14px;background:var(--sun);border-radius:18px 18px 8px 8px;display:flex;align-items:center;justify-content:center;gap:9px;
+  font:800 22px/1 "Bricolage Grotesque",system-ui,sans-serif;color:var(--ink);box-shadow:0 5px 0 #D8961C,0 18px 26px -10px rgba(51,41,31,.6)}
+.card::after{content:"";position:absolute;left:10px;right:10px;bottom:-14px;height:16px;background:#F0B530;border-radius:0 0 4px 4px}
+.hole{width:20px;height:20px;border-radius:50%;background:#2A1F17;box-shadow:inset 0 3px 3px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.6)}
+.card svg{width:22px;height:22px}
+.tab.hint .card{animation:nudge 1.1s ease-in-out}
+@keyframes nudge{0%,100%{transform:none}30%{transform:rotate(-6deg) translateY(-6px)}60%{transform:rotate(4deg)}}
+
+.hint-tag{position:absolute;left:50%;bottom:calc(max(16px,4.2vh) + 104px);transform:translate(-50%,10px) rotate(-1.5deg);opacity:0;transition:opacity .4s,transform .4s;
+  background:var(--ink);color:var(--cream);font:600 14px/1 "IBM Plex Sans",system-ui,sans-serif;padding:9px 13px;border-radius:6px;white-space:nowrap}
+.hint-tag.show{opacity:calc(1 - var(--s) * 5);transform:translate(-50%,0) rotate(-1.5deg)}
+
+/* ---------- scroll beat ---------- */
+.beat{position:absolute;right:clamp(16px,6vw,110px);top:50%;width:min(440px,calc(100% - 32px));opacity:var(--b);
+  transform:translateY(calc(-50% + (1 - var(--b)) * 46px)) rotate(1.6deg);background:var(--cream);padding:24px 26px 22px;border-radius:10px;
+  box-shadow:0 4px 0 rgba(51,41,31,.12),0 26px 40px -18px rgba(51,41,31,.6)}
+.beat::before{content:"";position:absolute;top:-12px;left:28px;width:84px;height:24px;background:rgba(255,201,69,.85);transform:rotate(-4deg)}
+.kick{font:600 13px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.02em;color:var(--magenta-deep);margin-bottom:12px}
+.beat h2{font:800 clamp(28px,3vw,44px)/1.02 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.025em}
+.beat p.note{margin-top:14px;font:400 16px/1.45 "IBM Plex Sans",system-ui,sans-serif;color:#5A4A3A}
+@media (max-aspect-ratio:4/5){
+  .beat{top:auto;bottom:max(18px,3vh);right:16px;transform:translateY(calc((1 - var(--b)) * 46px)) rotate(1.2deg)}
+  .pull{width:72vw}
+}
+@media (prefers-reduced-motion:reduce){
+  .ch,.l1 .fl,.tab.hint .card{animation:none}
+  #gl{transition:none}
+}
+</style>
+</head>
+<body>
+<main>
+<section id="journey" aria-label="Dunton">
+  <div id="stage">
+    <!--
+      GENERATED STILL SLOT
+      When a generated pop-up-paper still exists, place it here as the first-paint poster:
+      <img id="poster" src="dunton-paper-world-poster.webp" alt="" fetchpriority="high">
+      and remove the inline SVG below (keep the .fb/.house classes if it should stay the no-WebGL fallback).
+    -->
+    <svg id="poster" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <filter id="pd" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="-6" dy="10" stdDeviation="7" flood-color="#33291F" flood-opacity=".25"/></filter>
+      </defs>
+      <rect width="1600" height="1000" fill="#4CD3B9"/>
+      <g class="fb" fill="none" stroke-width="46" filter="url(#pd)">
+        <path d="M560 720 A540 540 0 0 1 1640 720" stroke="#E4599B"/>
+        <path d="M606 720 A494 494 0 0 1 1594 720" stroke="#FF6B4A"/>
+        <path d="M652 720 A448 448 0 0 1 1548 720" stroke="#FFC945"/>
+        <path d="M698 720 A402 402 0 0 1 1502 720" stroke="#FFF7EC"/>
+      </g>
+      <g fill="#FFF7EC" filter="url(#pd)">
+        <g><circle cx="190" cy="250" r="46"/><circle cx="250" cy="226" r="64"/><circle cx="318" cy="250" r="46"/><rect x="150" y="250" width="210" height="40" rx="20"/></g>
+        <g><circle cx="1230" cy="170" r="40"/><circle cx="1284" cy="148" r="56"/><circle cx="1342" cy="172" r="40"/><rect x="1196" y="170" width="184" height="36" rx="18"/></g>
+      </g>
+      <path filter="url(#pd)" fill="#8B5CF6" d="M0 540 C160 450 330 420 520 500 S880 380 1080 460 S1420 400 1600 480 L1600 1000 L0 1000Z"/>
+      <rect y="760" width="1600" height="240" fill="#FFC945"/>
+      <g class="fb">
+        <path filter="url(#pd)" fill="#E4599B" d="M0 640 C200 580 360 590 560 630 S960 570 1180 620 S1460 590 1600 610 L1600 780 L0 780Z"/>
+        <path filter="url(#pd)" fill="#FF6B4A" d="M0 710 C240 680 420 690 640 712 S1060 680 1300 700 S1500 690 1600 700 L1600 780 L0 780Z"/>
+        <g class="house" filter="url(#pd)"><rect x="240" y="690" width="180" height="130" fill="#FFF7EC"/><path d="M220 700 L330 610 L440 700Z" fill="#B23374"/><rect x="262" y="738" width="44" height="82" fill="#FF6B4A"/><rect x="336" y="726" width="58" height="48" fill="#FFC945"/></g>
+        <g class="house" filter="url(#pd)"><rect x="710" y="660" width="180" height="160" fill="#8B5CF6"/><rect x="700" y="648" width="200" height="22" fill="#FFC945"/><rect x="778" y="750" width="44" height="70" fill="#FFF7EC"/></g>
+        <g class="house" filter="url(#pd)"><rect x="1180" y="700" width="170" height="120" fill="#3ECFB2"/><path d="M1180 700 A85 85 0 0 1 1350 700Z" fill="#FF6B4A"/><rect x="1200" y="744" width="40" height="76" fill="#FFF7EC"/></g>
+        <path filter="url(#pd)" fill="#B23374" d="M0 930 Q40 880 80 930 Q120 880 160 930 Q200 880 240 930 Q280 880 320 930 Q360 880 400 930 Q440 880 480 930 Q520 880 560 930 Q600 880 640 930 Q680 880 720 930 Q760 880 800 930 Q840 880 880 930 Q920 880 960 930 Q1000 880 1040 930 Q1080 880 1120 930 Q1160 880 1200 930 Q1240 880 1280 930 Q1320 880 1360 930 Q1400 880 1440 930 Q1480 880 1520 930 Q1560 880 1600 930 L1600 1000 L0 1000Z"/>
+      </g>
+    </svg>
+    <canvas id="gl" aria-hidden="true"></canvas>
+
+    <div id="ui">
+      <header class="top"><span class="mark"><i></i>dunton</span></header>
+      <div class="copy">
+        <h1 id="h1" aria-label="Tabs flutter. Projects stay."><span class="l1" data-text="Tabs flutter."></span><span class="l2" data-text="Projects stay."></span></h1>
+        <p class="lede">A Mac browser for work that lasts weeks, not minutes.</p>
+        <a class="cta" href="#download">Download for Mac
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg></a>
+      </div>
+      <p class="hint-tag" id="hint">Now drag a loose tab into a project</p>
+      <div class="pull" id="pull">
+        <div class="slot"></div>
+        <div class="trail"></div>
+        <button class="tab" id="tab" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Pull the tab to pop up your projects">
+          <span class="card"><span class="hole"></span>pull<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
+        </button>
+      </div>
+      <aside class="beat" id="beat">
+        <p class="kick">House · kitchen flooring</p>
+        <h2>Gone two weeks? The kitchen is right where you left it.</h2>
+        <p class="note">Steward kept the 14 tabs that matter, filed 3 receipts, and saved one question for you to decide.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+/* Shared state + DOM toys. Runs before WebGL so the tab and the poster work on their own. */
+(function(){
+  const root = document.documentElement;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DUN = window.DUN = { pull: reduced ? 1 : 0, vel: 0, target: reduced ? 1 : 0, dragging: false, touched: false, scroll: 0, reduced };
+
+  // Headline: every letter is a cut-out. Line 1 letters are loose and flutter; line 2 letters stay.
+  const inks = ['#FFF7EC','#FFC945','#FF6B4A','#E4599B','#FFF7EC','#8B5CF6','#FFC945'];
+  document.querySelectorAll('#h1 [data-text]').forEach((line, li) => {
+    let i = 0;
+    for (const word of line.dataset.text.split(' ')) {
+      const w = document.createElement('span'); w.className = 'w'; w.setAttribute('aria-hidden', 'true');
+      for (const ch of word) {
+        const o = document.createElement('span'); o.className = 'ch';
+        o.style.setProperty('--i', li * 9 + i);
+        o.style.setProperty('--r', (li === 0 ? Math.sin(i * 12.9 + 1) * 5 : Math.sin(i * 7.3) * 1.2).toFixed(1) + 'deg');
+        const f = document.createElement('span'); f.className = 'fl'; f.textContent = ch;
+        if (li === 0) { f.style.color = inks[i % inks.length]; f.style.animationDelay = (-i * 0.41) + 's'; }
+        o.appendChild(f); w.appendChild(o); i++;
+      }
+      line.appendChild(w); line.appendChild(document.createTextNode(' '));
+    }
+  });
+
+  const tab = document.getElementById('tab'), pull = document.getElementById('pull');
+  let travel = 1;
+  const measure = () => { travel = Math.max(1, pull.clientWidth - tab.offsetWidth); };
+  const place = () => {
+    const tilt = Math.max(-14, Math.min(14, -DUN.vel * 3.2));
+    tab.style.transform = `translate3d(${DUN.pull * travel}px,0,0) rotate(${tilt}deg)`;
+    tab.setAttribute('aria-valuenow', String(Math.round(Math.max(0, Math.min(1, DUN.pull)) * 100)));
+    root.style.setProperty('--p', Math.max(0, Math.min(1, DUN.pull)).toFixed(3));
+  };
+  let drag = null, raf = 0, last = 0;
+  function tick(now){
+    raf = 0;
+    const dt = Math.min(0.033, (now - last) / 1000 || 0.016); last = now;
+    if (!drag) {
+      if (DUN.reduced) { DUN.pull = DUN.target; DUN.vel = 0; }
+      else {
+        const f = 150 * (DUN.target - DUN.pull) - 12 * DUN.vel;
+        DUN.vel += f * dt; DUN.pull += DUN.vel * dt;
+        if (DUN.pull > 1.035) { DUN.pull = 1.035; DUN.vel *= -0.35; }
+        if (DUN.pull < -0.02) { DUN.pull = -0.02; DUN.vel *= -0.35; }
+      }
+      place();
+      if (Math.abs(DUN.target - DUN.pull) < 0.0008 && Math.abs(DUN.vel) < 0.003) { DUN.pull = DUN.target; DUN.vel = 0; place(); return; }
+    }
+    raf = requestAnimationFrame(tick);
+  }
+  const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  tab.addEventListener('pointerdown', e => {
+    e.preventDefault(); tab.setPointerCapture(e.pointerId); measure();
+    drag = { x: e.clientX, p: DUN.pull, t: performance.now(), v: 0, moved: 0 };
+    DUN.dragging = true; DUN.touched = true; tab.classList.add('held'); kick();
+  });
+  tab.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const now = performance.now();
+    let p = drag.p + (e.clientX - drag.x) / travel;
+    if (p < 0) p *= 0.25; if (p > 1) p = 1 + (p - 1) * 0.25;
+    const v = (p - DUN.pull) / Math.max(0.008, (now - drag.t) / 1000);
+    drag.v = drag.v * 0.6 + v * 0.4; drag.t = now; drag.moved = Math.max(drag.moved, Math.abs(e.clientX - drag.x));
+    DUN.vel = drag.v * 0.35; DUN.pull = p; place();
+  });
+  const release = () => {
+    if (!drag) return;
+    if (drag.moved < 5) DUN.target = DUN.pull > 0.5 ? 0 : 1;            // a tap toggles
+    else DUN.target = (DUN.pull + drag.v * 0.12 > 0.5) ? 1 : 0;           // a flick counts
+    DUN.vel = drag.v * 0.6; drag = null; DUN.dragging = false; tab.classList.remove('held'); kick();
+  };
+  tab.addEventListener('pointerup', release);
+  tab.addEventListener('pointercancel', release);
+  tab.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') DUN.target = Math.min(1, Math.round(DUN.target * 4 + 1) / 4);
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') DUN.target = Math.max(0, Math.round(DUN.target * 4 - 1) / 4);
+    else if (e.key === 'Enter' || e.key === ' ') DUN.target = DUN.target > 0.5 ? 0 : 1;
+    else return;
+    e.preventDefault(); DUN.touched = true; kick();
+  });
+
+  // Invitation: until someone touches it, the tab nudges and the world peeks.
+  if (!reduced) {
+    const nudge = () => {
+      if (DUN.touched || DUN.scroll > 0.03) return;
+      tab.classList.remove('hint'); void tab.offsetWidth; tab.classList.add('hint');
+      DUN.target = 0.2; kick();
+      setTimeout(() => { if (!DUN.touched) { DUN.target = 0; kick(); } }, 520);
+    };
+    setTimeout(nudge, 2600); setInterval(nudge, 6500);
+  }
+
+  const journey = document.getElementById('journey');
+  const onScroll = () => {
+    const r = journey.getBoundingClientRect();
+    const span = Math.max(1, r.height - innerHeight);
+    const s = Math.max(0, Math.min(1, -r.top / span));
+    DUN.scroll = s;
+    root.style.setProperty('--s', s.toFixed(3));
+    root.style.setProperty('--b', Math.max(0, Math.min(1, (s - 0.55) * 3.2)).toFixed(3));
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', () => { measure(); place(); onScroll(); });
+  measure(); place(); onScroll();
+})();
+</script>
+
+<script type="module">
+const DUN = window.DUN;
+const html = document.documentElement;
+const stage = document.getElementById('stage');
+const canvas = document.getElementById('gl');
+const poster = document.getElementById('poster');
+
+function hasGL(){
+  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; }
+}
+async function boot(){
+  if (!hasGL()) { html.classList.add('no-gl'); return; }
+  let THREE;
+  try { THREE = await import('three'); } catch (e) { html.classList.add('no-gl'); return; }
+  try {
+    await Promise.race([
+      Promise.all([document.fonts.load('800 60px "Bricolage Grotesque"'), document.fonts.load('600 30px "IBM Plex Sans"'), document.fonts.load('500 30px "IBM Plex Sans"')]),
+      new Promise(r => setTimeout(r, 1500)),
+    ]);
+  } catch (e) { /* canvas text falls back to system fonts */ }
+  start(THREE);
+}
+boot();
+
+function start(THREE){
+  const V3 = THREE.Vector3;
+  const reduced = DUN.reduced;
+  const C = { magenta:'#E4599B', magentaDeep:'#B23374', teal:'#3ECFB2', tealDeep:'#1FA68E', sun:'#FFC945', coral:'#FF6B4A',
+              violet:'#8B5CF6', violetDeep:'#6D45D9', cream:'#FFF7EC', ink:'#33291F', stick:'#C9925A', trunk:'#7A4B2E' };
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const tint = (h, t, to = C.cream) => '#' + new THREE.Color(h).lerp(new THREE.Color(to), t).getHexString();
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  // ---------- renderer ----------
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#4CD3B9');
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 220);
+  const world = new THREE.Group(); scene.add(world);
+
+  scene.add(new THREE.AmbientLight('#ECE6FF', 2.2));
+  const sun = new THREE.DirectionalLight('#FFF0D6', 1.5);
+  sun.position.set(-13, 13, 13); sun.target.position.set(0, 0, -4);
+  sun.castShadow = true;
+  const small = Math.min(innerWidth, innerHeight) < 600;
+  sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
+  Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 18, bottom: -16, near: 1, far: 90 });
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.025;
+  scene.add(sun, sun.target);
+
+  // ---------- textures ----------
+  function grainTexture(){
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const x = c.getContext('2d'); const d = x.createImageData(256, 256);
+    for (let i = 0; i < d.data.length; i += 4) { const v = 236 + Math.random() * 19; d.data[i] = v; d.data[i + 1] = v; d.data[i + 2] = v - 3; d.data[i + 3] = 255; }
+    x.putImageData(d, 0, 0);
+    x.strokeStyle = 'rgba(70,45,20,0.06)'; x.lineWidth = 1;
+    for (let i = 0; i < 180; i++) { const px = Math.random() * 256, py = Math.random() * 256, a = Math.random() * 6.3, l = 4 + Math.random() * 14; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.45, 0.45); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    return t;
+  }
+  const grain = grainTexture();
+  function canvasTex(w, h, draw){
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d'); draw(x, w, h);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    t.userData.redraw = (fn) => { x.clearRect(0, 0, w, h); fn(x, w, h); t.needsUpdate = true; };
+    return t;
+  }
+  function roundRectPath(x, X, Y, W, H, r){ x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); }
+
+  // GENERATED STILL SLOT (WebGL): a generated paper-sky still can replace this canvas sky texture.
+  const skyTex = canvasTex(512, 512, (x, w, h) => {
+    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#22B396'); g.addColorStop(0.55, '#4CD3B9'); g.addColorStop(1, '#A4EEDD');
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h); for (let i = 0; i < d.data.length; i += 4) { const n = (Math.random() - 0.5) * 10; d.data[i] += n; d.data[i + 1] += n; d.data[i + 2] += n; }
+    x.putImageData(d, 0, 0);
+  });
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(220, 90), new THREE.MeshBasicMaterial({ map: skyTex }));
+  sky.position.set(0, 26, -32); scene.add(sky);
+
+  const groundTex = grain.clone(); groundTex.repeat.set(55, 30); groundTex.needsUpdate = true;
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 90), new THREE.MeshLambertMaterial({ color: C.sun, map: groundTex }));
+  ground.rotation.x = -Math.PI / 2; ground.position.set(0, 0, -34); ground.receiveShadow = true; world.add(ground);
+
+  // ---------- paper helpers ----------
+  const mats = new Map();
+  function paperMat(hex){
+    if (!mats.has(hex)) mats.set(hex, [new THREE.MeshLambertMaterial({ color: hex, map: grain }), new THREE.MeshLambertMaterial({ color: tint(hex, 0.55) })]);
+    return mats.get(hex);
+  }
+  function paper(shape, hex, depth = 0.03){
+    const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 28, steps: 1 });
+    const m = new THREE.Mesh(g, paperMat(hex)); m.castShadow = true; m.receiveShadow = true; return m;
+  }
+  const add = (g, shape, color, z = 0, depth = 0.02) => { const m = paper(shape, color, depth); m.position.z = z; g.add(m); return m; };
+  const S = pts => { const s = new THREE.Shape(); s.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) s.lineTo(pts[i][0], pts[i][1]); s.closePath(); return s; };
+  const rect = (x, y, w, h) => S([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]);
+  const circ = (x, y, r) => { const s = new THREE.Shape(); s.absarc(x, y, r, 0, Math.PI * 2, false); return s; };
+  const ellipse = (x, y, rx, ry) => { const s = new THREE.Shape(); s.absellipse(x, y, rx, ry, 0, Math.PI * 2, false, 0); return s; };
+  const holeRect = (x, y, w, h) => { const p = new THREE.Path(); p.moveTo(x, y); p.lineTo(x, y + h); p.lineTo(x + w, y + h); p.lineTo(x + w, y); p.closePath(); return p; };
+  const holeCirc = (x, y, r) => { const p = new THREE.Path(); p.absarc(x, y, r, 0, Math.PI * 2, true); return p; };
+  const ringRect = (x, y, w, h, t) => { const s = rect(x, y, w, h); s.holes.push(holeRect(x + t, y + t, w - 2 * t, h - 2 * t)); return s; };
+  const ringCirc = (x, y, r0, r1) => { const s = circ(x, y, r0); s.holes.push(holeCirc(x, y, r1)); return s; };
+  const halfDisc = (x, y, r) => { const s = new THREE.Shape(); s.moveTo(x + r, y); s.absarc(x, y, r, 0, Math.PI, false); s.closePath(); return s; };
+  const halfDiscDown = (x, y, r) => { const s = new THREE.Shape(); s.moveTo(x - r, y); s.absarc(x, y, r, Math.PI, Math.PI * 2, false); s.closePath(); return s; };
+  const roundRect = (x, y, w, h, r) => { const s = new THREE.Shape(); s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; };
+  function flowerShape(cx, cy, r){ const s = new THREE.Shape(); const n = 60; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2; const rr = r * (0.7 + 0.3 * Math.abs(Math.cos(a * 2.5))); const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr; i ? s.lineTo(x, y) : s.moveTo(x, y); } return s; }
+  function hillShape(w, base, amp, seed, f1, f2){
+    const s = new THREE.Shape(); const n = 140; s.moveTo(-w / 2, 0);
+    for (let i = 0; i <= n; i++) { const x = -w / 2 + w * i / n; const y = base + amp * (0.62 * Math.sin(x * f1 + seed) + 0.38 * Math.sin(x * f2 + seed * 2.3)); s.lineTo(x, Math.max(0.15, y)); }
+    s.lineTo(w / 2, 0); s.closePath(); return s;
+  }
+  function scallopShape(w, base, r){
+    const s = new THREE.Shape(); s.moveTo(-w / 2, 0); const n = Math.round(w / (2 * r)); const step = w / n;
+    for (let i = 0; i < n; i++) { const cx = -w / 2 + step * (i + 0.5); for (let j = 0; j <= 10; j++) { const a = Math.PI - j / 10 * Math.PI; s.lineTo(cx + Math.cos(a) * step / 2, base + Math.sin(a) * r); } }
+    s.lineTo(w / 2, 0); s.closePath(); return s;
+  }
+  function awning(x0, x1, yTop, yBot, r){
+    const s = new THREE.Shape(); s.moveTo(x0, yTop); s.lineTo(x1, yTop); s.lineTo(x1, yBot);
+    const n = Math.round((x1 - x0) / (2 * r)); const step = (x1 - x0) / n;
+    for (let i = n - 1; i >= 0; i--) { const cx = x0 + step * (i + 0.5); for (let j = 0; j <= 8; j++) { const a = -j / 8 * Math.PI; s.lineTo(cx + Math.cos(a) * step / 2, yBot + Math.sin(a) * r); } }
+    s.closePath(); return s;
+  }
+  function arcBand(r0, r1){ const s = new THREE.Shape(); s.moveTo(r1, 0); s.absarc(0, 0, r1, 0, Math.PI, false); s.lineTo(-r0, 0); s.absarc(0, 0, r0, Math.PI, 0, true); s.closePath(); return s; }
+
+  // ---------- hinges: every pop-up piece folds about its bottom edge on a spring ----------
+  const hinges = [];
+  function hinge(parent, obj, o = {}){
+    const p = new THREE.Group(); p.position.set(o.x || 0, o.y || 0, o.z || 0); p.add(obj); parent.add(p);
+    const h = { pivot: p, delay: o.delay || 0, group: o.group || 'fg', axis: o.axis || 'x', flat: o.flat ?? -Math.PI / 2,
+                a: o.start ?? 0, v: 0, k: o.k || 190, c: o.c || 10, proj: o.proj || null };
+    p.rotation[h.axis] = h.flat * (1 - h.a); hinges.push(h); return h;
+  }
+  function stepHinge(h, target, dt){
+    if (reduced) { h.a = target; h.v = 0; }
+    else {
+      const n = 3, sdt = dt / n;
+      for (let i = 0; i < n; i++) { const f = h.k * (target - h.a) - h.c * h.v; h.v += f * sdt; h.a += h.v * sdt; }
+      if (h.a < -0.02) { h.a = -0.02; h.v *= -0.3; }
+    }
+    h.pivot.rotation[h.axis] = h.flat * (1 - h.a);
+  }
+
+  // ---------- backdrop ----------
+  // Rainbow: four paper bands, stacked so each throws a shadow on the next.
+  [C.magenta, C.coral, C.sun, C.cream].forEach((c, i) => {
+    const r1 = 8.4 - i * 0.82;
+    hinge(world, paper(arcBand(r1 - 0.82, r1), c, 0.06), { x: 4.6, z: -18.2 + i * 0.28, group: 'intro', delay: 0.22 + i * 0.09 });
+  });
+  hinge(world, paper(hillShape(90, 3.6, 1.55, 1.3, 0.3, 0.71), C.violet, 0.06), { z: -14, group: 'static', start: 1 });
+  hinge(world, paper(hillShape(80, 2.2, 0.85, 4.1, 0.42, 0.93), C.magenta, 0.06), { z: -10, group: 'intro', delay: 0.0 });
+  hinge(world, paper(hillShape(70, 1.25, 0.45, 2.2, 0.55, 1.2), C.coral, 0.05), { z: -6.2, group: 'intro', delay: 0.12 });
+  hinge(world, paper(scallopShape(44, 0.42, 0.3), C.magentaDeep, 0.05), { z: 4.4, group: 'intro', delay: 0.3 });
+
+  // Clouds and a balloon, each riding a visible stick.
+  const flyers = [];
+  function cloud(scale){
+    const g = new THREE.Group();
+    for (const [x, y, r] of [[-1.0, 0.35, 0.55], [-0.35, 0.68, 0.8], [0.45, 0.55, 0.7], [1.05, 0.32, 0.5], [0.1, 1.0, 0.58]]) g.add(paper(circ(x, y, r), C.cream, 0.06));
+    g.add(paper(roundRect(-1.5, 0, 3.0, 0.5, 0.25), C.cream, 0.06));
+    g.scale.setScalar(scale); return g;
+  }
+  function balloon(){
+    const g = new THREE.Group();
+    add(g, circ(0, 1.2, 0.8), C.coral, 0, 0.05);
+    add(g, ellipse(0, 1.2, 0.4, 0.8), C.sun, 0.05, 0.02);
+    add(g, ellipse(0, 1.2, 0.12, 0.8), C.magenta, 0.07, 0.02);
+    add(g, rect(-0.3, 0.42, 0.04, 0.22), C.ink, 0.0); add(g, rect(0.26, 0.42, 0.04, 0.22), C.ink, 0.0);
+    add(g, roundRect(-0.32, 0.1, 0.64, 0.34, 0.06), C.magentaDeep, 0.0, 0.04);
+    return g;
+  }
+  function flyer(obj, x, y, z, depthStick = 14){
+    const holder = new THREE.Group(); holder.position.set(x, y, z);
+    const spin = new THREE.Group(); holder.add(spin); spin.add(obj);
+    const st = paper(rect(-0.045, -depthStick, 0.09, depthStick), C.stick, 0.04); st.position.z = -0.08; spin.add(st);
+    world.add(holder);
+    const f = { holder, spin, x, y, z, ph: Math.random() * 6.28, rise: reduced ? 1 : 0, rv: 0, sa: 0, sv: 0, st: 0, delay: 0.1 + flyers.length * 0.12 };
+    flyers.push(f); return f;
+  }
+  [[-9.2, 7.4, -11, 1.25], [-3.6, 9.0, -13, 1.0], [3.4, 6.3, -8.4, 0.85], [10.2, 8.0, -12, 1.35], [-6.2, 5.3, -7.6, 0.72], [7.4, 10.2, -15, 0.9]]
+    .forEach(([x, y, z, s]) => flyer(cloud(s), x, y, z));
+  flyer(balloon(), 8.6, 5.8, -6.8);
+
+  // ---------- trees, bushes, flowers (pop with the tab, in a left-to-right wave) ----------
+  const waveDelay = x => clamp((x + 11) / 22) * 0.62;
+  function tree(color, size, tall){
+    const g = new THREE.Group();
+    add(g, rect(-0.06 * size, 0, 0.12 * size, 0.95 * size), C.trunk, 0, 0.03);
+    const cy = 0.95 * size + (tall ? 0.7 : 0.45) * size;
+    add(g, tall ? ellipse(0, cy, 0.38 * size, 0.85 * size) : circ(0, cy, 0.58 * size), color, 0.03, 0.04);
+    add(g, tall ? ellipse(-0.1 * size, cy + 0.25 * size, 0.12 * size, 0.3 * size) : circ(-0.18 * size, cy + 0.18 * size, 0.2 * size), tint(color, 0.4), 0.075, 0.02);
+    return g;
+  }
+  [[-7.6, -1.6, C.teal, 1.05, 0], [-6.3, -2.8, C.violet, 0.9, 1], [-2.3, -2.1, C.coral, 0.78, 0], [2.3, -1.8, C.tealDeep, 0.9, 1],
+   [6.5, -2.4, C.magenta, 1.1, 0], [7.8, -1.1, C.teal, 0.75, 1], [-10.4, -2.6, C.magenta, 1.2, 0], [10.6, -2.8, C.violet, 1.15, 1], [-12.6, -1.5, C.teal, 1, 1], [12.4, -1.4, C.coral, 1, 0]]
+    .forEach(([x, z, c, s, tall]) => hinge(world, tree(c, s, tall), { x, z, delay: waveDelay(x) + 0.22, group: 'fg' }));
+
+  const flowers = [];
+  const fcols = [C.magenta, C.coral, C.violet, C.cream, C.magentaDeep];
+  for (let i = 0; i < 20; i++) {
+    const x = -11 + i * 1.15 + rnd(-0.3, 0.3), z = rnd(1.4, 3.4);
+    const g = new THREE.Group(); const inner = new THREE.Group(); g.add(inner);
+    const hgt = rnd(0.35, 0.6);
+    add(inner, rect(-0.018, 0, 0.036, hgt), C.tealDeep, 0, 0.02);
+    add(inner, flowerShape(0, hgt + 0.08, 0.13), fcols[i % fcols.length], 0.02, 0.025);
+    add(inner, circ(0, hgt + 0.08, 0.05), i % fcols.length === 3 ? C.coral : C.sun, 0.045, 0.02);
+    hinge(world, g, { x, z, delay: waveDelay(x) + 0.3, group: 'fg' });
+    flowers.push({ inner, ph: Math.random() * 6.28 });
+  }
+
+  // A cream paper road, printed flat on the page, that leads into the world.
+  function ribbon(pts, w){
+    const curve = new THREE.CatmullRomCurve3(pts.map(([x, z]) => new V3(x, 0, z)));
+    const n = 60, L = [], R = [];
+    for (let i = 0; i <= n; i++) { const p = curve.getPoint(i / n), t = curve.getTangent(i / n); const nx = -t.z, nz = t.x; const ww = w * (1 - 0.45 * i / n);
+      L.push([p.x + nx * ww, -(p.z + nz * ww)]); R.push([p.x - nx * ww, -(p.z - nz * ww)]); }
+    return S(L.concat(R.reverse()));
+  }
+  const roads = new THREE.Group(); world.add(roads);
+  [[[0.3, 6], [0.9, 3.4], [-0.4, 1.6], [0.1, 0.25]], [[-0.2, 1.7], [-2.4, 1.2], [-4.4, 0.4]], [[0.2, 1.8], [2.4, 1.3], [4.4, 0.4]]].forEach((pts, i) => {
+    const road = paper(ribbon(pts, i ? 0.32 : 0.55), C.cream, 0.015); road.rotation.x = -Math.PI / 2; road.position.y = 0.002 + i * 0.001; road.castShadow = false; roads.add(road);
+  });
+
+  // ---------- Projects: pop-up buildings ----------
+  const PDEFS = [
+    { key: 'house', name: 'House', sub: 'kitchen flooring', count: 14, W: 1.1, D: 0.75, wallH: 1.5, top: 2.62, wall: C.cream, side: '#E9D7BC',
+      inside: '#FFE2AE', floorA: C.coral, floorB: C.cream, band: C.magentaDeep, door: { x: -0.82, y: 0.03, w: 0.52, h: 1.0, color: C.coral },
+      outline(holes){ const s = S([[-1.1, 0], [1.1, 0], [1.1, 1.5], [0, 2.45], [-1.1, 1.5]]); if (holes) s.holes.push(holeRect(0.12, 0.62, 0.72, 0.58), holeRect(-0.82, 0.03, 0.52, 1.0)); return s; },
+      decorate(f){
+        add(f, S([[-1.32, 1.36], [0, 2.62], [1.32, 1.36], [1.02, 1.36], [0, 2.24], [-1.02, 1.36]]), C.magentaDeep, 0.036, 0.035);
+        add(f, rect(0.45, 1.7, 0.28, 0.85), C.coral, -0.06, 0.03);
+        add(f, rect(0.41, 2.52, 0.36, 0.1), C.magentaDeep, -0.03, 0.03);
+        add(f, ringRect(0.06, 0.56, 0.84, 0.7, 0.06), C.sun, 0.036, 0.025);
+        add(f, rect(0.465, 0.62, 0.03, 0.58), C.sun, 0.036); add(f, rect(0.12, 0.895, 0.72, 0.03), C.sun, 0.036);
+        add(f, rect(0.02, 0.42, 0.92, 0.15), C.magenta, 0.062, 0.03);
+        [[0.2, C.coral], [0.48, C.violet], [0.76, C.coral]].forEach(([x, c]) => add(f, flowerShape(x, 0.62, 0.09), c, 0.07, 0.02));
+      },
+      furnish(g){
+        add(g, rect(-1.0, 0, 1.05, 0.62), C.teal, 0, 0.03);
+        add(g, rect(-0.94, 0.07, 0.42, 0.46), '#8BE8D6', 0.032); add(g, rect(-0.47, 0.07, 0.42, 0.46), '#8BE8D6', 0.032);
+        add(g, rect(-1.04, 0.62, 1.13, 0.07), C.sun, 0.03, 0.03);
+        add(g, rect(-0.7, 0.69, 0.26, 0.2), C.coral, 0.03); add(g, ellipse(-0.57, 1.0, 0.12, 0.16), C.tealDeep, 0.02);
+        add(g, rect(0.43, 1.42, 0.025, 0.55), C.ink, 0.0); add(g, halfDiscDown(0.445, 1.42, 0.22), C.magenta, 0.02, 0.03);
+        [C.magenta, C.violet, C.sun].forEach((c, i) => { const m = add(g, rect(-0.2, -0.2, 0.4, 0.4), c, 0.03 + i * 0.025); m.position.set(0.55 + i * 0.1, 0.32 + i * 0.05, m.position.z); m.rotation.z = -0.3 + i * 0.25; });
+      } },
+    { key: 'interviews', name: 'Interviews', sub: 'Acme prep', count: 9, W: 1.05, D: 0.75, wallH: 1.95, top: 3.0, wall: C.violet, side: '#6E40DC',
+      inside: '#E9DEFF', floorA: C.sun, floorB: '#FFE7A6', band: C.violet, door: { x: -0.24, y: 0.03, w: 0.48, h: 0.82, color: C.cream },
+      outline(holes){ const s = rect(-1.05, 0, 2.1, 1.95); if (holes) s.holes.push(holeRect(-0.86, 0.98, 0.56, 0.5), holeRect(0.3, 0.98, 0.56, 0.5), holeRect(-0.24, 0.03, 0.48, 0.82)); return s; },
+      decorate(f){
+        add(f, awning(-1.18, 1.18, 2.14, 1.88, 0.1), C.sun, 0.036, 0.035);
+        add(f, ringRect(-0.9, 0.94, 0.64, 0.58, 0.05), C.cream, 0.036); add(f, ringRect(0.26, 0.94, 0.64, 0.58, 0.05), C.cream, 0.036);
+        add(f, rect(-0.6, 0.98, 0.03, 0.5), C.cream, 0.036); add(f, rect(0.565, 0.98, 0.03, 0.5), C.cream, 0.036);
+        add(f, ellipse(-0.45, 2.62, 0.38, 0.27), C.cream, 0.0, 0.03); add(f, S([[-0.62, 2.42], [-0.78, 2.22], [-0.42, 2.38]]), C.cream, 0.0, 0.03);
+        [-0.58, -0.45, -0.32].forEach(x => add(f, circ(x, 2.62, 0.04), C.ink, 0.03));
+        add(f, ellipse(0.5, 2.8, 0.32, 0.23), C.coral, -0.02, 0.03); add(f, S([[0.62, 2.62], [0.78, 2.46], [0.46, 2.6]]), C.coral, -0.02, 0.03);
+        add(f, rect(0.32, 2.82, 0.34, 0.05), C.cream, 0.01); add(f, rect(0.32, 2.72, 0.22, 0.05), C.cream, 0.01);
+      },
+      furnish(g){
+        add(g, ringRect(-0.28, 1.15, 0.56, 0.42, 0.05), C.magentaDeep, 0.0); add(g, rect(-0.23, 1.2, 0.46, 0.32), C.sun, 0.0); add(g, circ(0.05, 1.36, 0.08), C.coral, 0.02);
+        add(g, rect(-0.36, 0, 0.05, 0.55), '#E0A92A', 0.05); add(g, rect(0.31, 0, 0.05, 0.55), '#E0A92A', 0.05); add(g, rect(-0.44, 0.55, 0.88, 0.07), C.sun, 0.06, 0.03);
+        add(g, rect(-0.2, 0.62, 0.12, 0.13), C.cream, 0.06); add(g, S([[0.02, 0.62], [0.36, 0.62], [0.32, 0.86], [0.06, 0.86]]), C.violetDeep, 0.06);
+        add(g, rect(-0.98, 0.4, 0.42, 0.07), C.coral, 0.03); add(g, rect(-0.98, 0.4, 0.07, 0.64), C.coral, 0.03); add(g, rect(-0.62, 0, 0.05, 0.4), C.coral, 0.03); add(g, rect(-0.96, 0, 0.05, 0.4), C.coral, 0.03);
+        add(g, rect(0.56, 0.4, 0.42, 0.07), C.teal, 0.03); add(g, rect(0.91, 0.4, 0.07, 0.64), C.teal, 0.03); add(g, rect(0.57, 0, 0.05, 0.4), C.teal, 0.03); add(g, rect(0.91, 0, 0.05, 0.4), C.teal, 0.03);
+      } },
+    { key: 'lab', name: 'Product work', sub: 'SDK evaluation', count: 21, W: 1.0, D: 0.75, wallH: 1.35, top: 2.85, wall: C.teal, side: '#1C9E86',
+      inside: '#CFF5EC', floorA: C.tealDeep, floorB: C.cream, band: C.coral, door: { x: -0.72, y: 0.03, w: 0.46, h: 0.9, color: C.cream },
+      outline(holes){ const s = new THREE.Shape(); s.moveTo(-1, 0); s.lineTo(1, 0); s.lineTo(1, 1.35); s.absarc(0, 1.35, 1, 0, Math.PI, false); s.lineTo(-1, 0);
+        if (holes) s.holes.push(holeCirc(0.42, 0.82, 0.27), holeRect(-0.72, 0.03, 0.46, 0.9)); return s; },
+      decorate(f){
+        add(f, halfDisc(0, 1.35, 1.04), C.coral, 0.036, 0.035);
+        add(f, rect(-0.09, 1.52, 0.18, 0.84), C.sun, 0.072);
+        add(f, rect(-1.08, 1.27, 2.16, 0.14), C.magentaDeep, 0.076, 0.03);
+        add(f, ringCirc(0.42, 0.82, 0.34, 0.27), C.sun, 0.036, 0.025);
+        add(f, rect(0.6, 2.1, 0.045, 0.6), C.ink, -0.02); add(f, circ(0.62, 2.76, 0.09), C.magenta, -0.02, 0.03);
+      },
+      furnish(g){
+        add(g, rect(-0.92, 0.98, 0.95, 0.06), C.violet, 0.03);
+        [[-0.72, C.magenta], [-0.42, C.sun], [-0.14, C.coral]].forEach(([x, c]) => { add(g, circ(x, 1.18, 0.13), c, 0.03); add(g, rect(x - 0.04, 1.26, 0.08, 0.17), c, 0.03); });
+        add(g, rect(0.05, 0.45, 0.82, 0.62), C.cream, 0.02);
+        add(g, rect(0.16, 0.55, 0.12, 0.25), C.coral, 0.045); add(g, rect(0.36, 0.55, 0.12, 0.42), C.violet, 0.045); add(g, rect(0.56, 0.55, 0.12, 0.32), C.magenta, 0.045);
+        add(g, rect(-0.95, 0.42, 0.9, 0.06), C.tealDeep, 0.03); add(g, rect(-0.9, 0, 0.05, 0.42), C.tealDeep, 0.03); add(g, rect(-0.15, 0, 0.05, 0.42), C.tealDeep, 0.03);
+      } },
+  ];
+
+  function drawLabel(P){
+    const d = P.def;
+    P.labelTex.userData.redraw((x, w, h) => {
+      roundRectPath(x, 6, 6, w - 12, h - 12, 22); x.fillStyle = '#FFF7EC'; x.fill();
+      x.save(); x.clip(); x.fillStyle = d.band; x.fillRect(0, 0, 30, h); x.restore();
+      x.fillStyle = '#33291F'; x.font = '800 60px "Bricolage Grotesque", system-ui, sans-serif'; x.fillText(d.name, 52, 80);
+      x.font = '500 29px "IBM Plex Sans", system-ui, sans-serif'; x.fillStyle = 'rgba(51,41,31,.72)'; x.fillText(`${d.sub} · ${P.count} tabs`, 54, 132);
+    });
+  }
+  function checkerTex(a, b, w, h, tile){
+    return canvasTex(w, h, (x) => { for (let i = 0; i * tile < w; i++) for (let j = 0; j * tile < h; j++) { x.fillStyle = (i + j) % 2 ? a : b; x.fillRect(i * tile, j * tile, tile, tile); } });
+  }
+
+  const projects = [];
+  PDEFS.forEach((def, i) => {
+    const root = new THREE.Group(); world.add(root);
+    const P = { def, root, i, count: def.count, forced: false, clickOpen: false, hover: false, suggest: false, doorUntil: 0,
+                swingA: 0, swingV: 0, doorA: 0, doorV: 0, hopY: 0, hopV: 0, labA: 0, labV: 0, hoverA: 0, baseScale: 1 };
+    const baseX = [-4.4, 0, 4.4][i];
+    const dl = d => waveDelay(baseX) + d;
+    const W = def.W, D = def.D;
+    // floor (printed on the page, always there)
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(2 * W, D), new THREE.MeshLambertMaterial({ map: checkerTex(def.floorA, def.floorB, 512, 176, 44) }));
+    floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.004, -D / 2); floor.receiveShadow = true; root.add(floor);
+    // back wall + furniture
+    hinge(root, paper(def.outline(false), def.inside, 0.03), { z: -D, y: 0.002, delay: dl(0), proj: P });
+    const furn = new THREE.Group(); def.furnish(furn);
+    hinge(root, furn, { z: -D + 0.05, y: 0.006, delay: dl(0.08), proj: P });
+    // side walls fold up sideways
+    const lw = paper(rect(0, 0, D, def.wallH), def.side, 0.03); lw.rotation.y = Math.PI / 2;
+    hinge(root, lw, { x: -W, y: 0.01, axis: 'z', flat: Math.PI / 2, delay: dl(0.05), proj: P });
+    const rw = paper(rect(0, 0, D, def.wallH), def.side, 0.03); rw.rotation.y = Math.PI / 2; rw.position.x = -0.03;
+    hinge(root, rw, { x: W, y: 0.01, axis: 'z', flat: -Math.PI / 2, delay: dl(0.05), proj: P });
+    // facade: a lift-the-flap front that swings open on its left edge
+    const swing = new THREE.Group(); swing.position.x = -W;
+    const facade = new THREE.Group(); facade.position.x = W; swing.add(facade);
+    facade.add(paper(def.outline(true), def.wall, 0.035));
+    def.decorate(facade);
+    const doorPivot = new THREE.Group(); doorPivot.position.set(def.door.x, def.door.y, 0.036); facade.add(doorPivot);
+    add(doorPivot, rect(0, 0, def.door.w, def.door.h), def.door.color, 0, 0.025);
+    add(doorPivot, circ(def.door.w - 0.1, def.door.h * 0.48, 0.045), C.sun, 0.025);
+    P.front = hinge(root, swing, { z: 0, y: 0.03, delay: dl(0.14), proj: P });
+    P.swing = swing; P.doorPivot = doorPivot;
+    // bushes
+    [[-W - 0.25, C.tealDeep], [W + 0.22, C.magenta]].forEach(([bx, c], k) => {
+      const b = new THREE.Group(); [[-0.22, 0.2, 0.22], [0.05, 0.3, 0.3], [0.3, 0.18, 0.2]].forEach(([x, y, r]) => b.add(paper(circ(x, y, r), c, 0.04)));
+      hinge(root, b, { x: bx, z: 0.35, delay: dl(0.24 + k * 0.03), proj: P });
+    });
+    // sign on a stick
+    P.labelTex = canvasTex(512, 176, () => {});
+    drawLabel(P);
+    const sign = new THREE.Group();
+    const stickH = def.top + 0.45;
+    add(sign, rect(-0.03, 0, 0.06, stickH), C.stick, -0.04, 0.03);
+    const label = new THREE.Mesh(new THREE.PlaneGeometry(2.05, 0.7), new THREE.MeshLambertMaterial({ map: P.labelTex, alphaTest: 0.5 }));
+    label.castShadow = true; label.receiveShadow = true;
+    const labelPivot = new THREE.Group(); labelPivot.position.y = stickH + 0.22; labelPivot.add(label); sign.add(labelPivot);
+    P.labelPivot = labelPivot;
+    hinge(root, sign, { z: -D * 0.55, delay: dl(0.32), proj: P });
+    P.clickMeshes = []; swing.traverse(o => { if (o.isMesh) P.clickMeshes.push(o); });
+    projects.push(P);
+  });
+
+  // ---------- layout per screen shape ----------
+  const LAYOUT = {
+    wide: { proj: [[-4.4, 0, 1], [0, -0.6, 1], [4.4, 0, 1]], cam: { p: [0, 3.5, 12.5], l: [0, 2.8, 0], f: 40 },
+            slots: [[-4.3, 4.7, 3.0], [4.25, 5.1, 3.2], [-2.3, 2.15, 4.4], [2.4, 2.35, 4.2], [-4.6, 3.0, 2.2]] },
+    mid:  { proj: [[-3.3, 0, 0.9], [0, -0.8, 0.9], [3.3, 0, 0.9]], cam: { p: [0, 3.7, 13.5], l: [0, 2.8, 0], f: 44 },
+            slots: [[-3.3, 4.6, 3.3], [3.2, 4.9, 3.0], [-1.6, 2.3, 4.6], [1.8, 2.5, 4.4]] },
+    tall: { proj: [[-1.95, 0.6, 0.9], [0, -1.2, 0.9], [1.95, 0.6, 0.9]], cam: { p: [0, 3.5, 12.6], l: [0, 2.45, 0], f: 52 },
+            slots: [[-1.05, 3.3, 6.0], [1.0, 3.0, 6.6], [-0.3, 2.1, 7.3], [0.95, 2.3, 5.6]] },
+  };
+  let mode = 'wide';
+  function layout(){
+    const w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setSize(w, h, false); camera.aspect = w / h;
+    mode = w / h < 0.8 ? 'tall' : (w / h < 1.25 ? 'mid' : 'wide');
+    roads.scale.x = LAYOUT[mode].proj[2][0] / 4.4;
+    projects.forEach((P, i) => { const [x, z, s] = LAYOUT[mode].proj[i]; P.root.position.x = x; P.root.position.z = z; P.baseScale = s; P.labelPivot.scale.setScalar(mode === 'tall' ? 0.7 : 1); });
+    camera.updateProjectionMatrix();
+  }
+  layout();
+  new ResizeObserver(layout).observe(stage);
+
+  // ---------- loose tabs (paper slips) ----------
+  const SLIPS = [
+    { t: 'oak vs. tile quotes', c: C.coral, home: 0 }, { t: 'Acme · team values', c: C.violet, home: 1 },
+    { t: 'SDK rate limits', c: C.magentaDeep, home: 2 }, { t: 'grout colour ideas', c: C.magenta, home: 0 },
+    { t: 'interview loop notes', c: C.sun, ink: true, home: 1 }, { t: 'benchmarks.csv', c: C.tealDeep, home: 2 },
+  ];
+  const slips = []; let slipCount = 0;
+  function slipTexture(info){
+    return canvasTex(512, 190, (x) => {
+      x.beginPath(); x.moveTo(0, 186); x.quadraticCurveTo(30, 186, 32, 156); x.lineTo(32, 42); x.quadraticCurveTo(32, 8, 66, 8);
+      x.lineTo(446, 8); x.quadraticCurveTo(480, 8, 480, 42); x.lineTo(480, 156); x.quadraticCurveTo(482, 186, 512, 186); x.closePath();
+      x.fillStyle = info.c; x.fill(); x.lineWidth = 5; x.strokeStyle = 'rgba(255,247,236,.55)'; x.stroke();
+      roundRectPath(x, 62, 62, 56, 56, 12); x.fillStyle = '#FFF7EC'; x.fill();
+      x.beginPath(); x.arc(90, 90, 14, 0, 7); x.fillStyle = info.c; x.fill();
+      x.fillStyle = info.ink ? '#33291F' : '#FFF7EC'; x.font = '600 38px "IBM Plex Sans", system-ui, sans-serif';
+      let t = info.t; while (x.measureText(t).width > 290 && t.length > 4) t = t.slice(0, -2) + '…';
+      x.fillText(t, 136, 104);
+      x.font = '600 34px "IBM Plex Sans", system-ui, sans-serif'; x.globalAlpha = 0.7; x.fillText('×', 438, 102); x.globalAlpha = 1;
+    });
+  }
+  function spawnSlip(immediate){
+    const used = new Set(slips.filter(s => s.state !== 'gone').map(s => s.slot));
+    const slots = LAYOUT[mode].slots;
+    const free = slots.map((_, i) => i).filter(i => !used.has(i));
+    if (!free.length) return;
+    const slot = free[Math.floor(Math.random() * free.length)];
+    const info = SLIPS[slipCount++ % SLIPS.length];
+    const geo = new THREE.PlaneGeometry(1.38, 0.512, 12, 2);
+    const mat = new THREE.MeshLambertMaterial({ map: slipTexture(info), alphaTest: 0.5, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = true; world.add(mesh);
+    const [hx, hy, hz] = slots[slot];
+    const s = { mesh, geo, mat, base: geo.attributes.position.array.slice(), info, home: info.home, slot, ph: Math.random() * 6.28,
+                hover: new V3(hx, hy, hz), pos: new V3(hx + rnd(-1.2, 1.2), immediate ? hy : 10.5, hz), state: immediate ? 'hover' : 'fall',
+                rx: 0, ry: 0, rz: 0, f: 0, f1: 0, f2: 0, dragTo: new V3(), prevX: 0 };
+    s.prevX = s.pos.x; mesh.position.copy(s.pos); slips.push(s);
+  }
+  function removeSlip(s){ world.remove(s.mesh); s.geo.dispose(); s.mat.map.dispose(); s.mat.dispose(); s.state = 'gone'; }
+  function bendSlip(s, amp){
+    const pos = s.geo.attributes.position, b = s.base;
+    for (let i = 0; i < pos.count; i++) {
+      let X = b[i * 3], Y = b[i * 3 + 1];
+      let Z = reduced ? 0 : Math.sin(X * 3.4 + T * 7 + s.ph) * amp * (0.35 + (X + 0.69) / 1.38);
+      if (s.f1 > 0 && X > 0) { const nx = X * Math.cos(s.f1), nz = Z + X * Math.sin(s.f1); X = nx; Z = nz; }
+      if (s.f2 > 0 && Y > 0) { const ny = Y * Math.cos(s.f2), nz = Z + Y * Math.sin(s.f2); Y = ny; Z = nz; }
+      pos.array[i * 3] = X; pos.array[i * 3 + 1] = Y; pos.array[i * 3 + 2] = Z;
+    }
+    pos.needsUpdate = true; s.geo.computeVertexNormals();
+  }
+
+  // receipts: every filed tab prints one
+  const receipts = []; let receiptNo = 141;
+  function spawnReceipt(P){
+    const now = new Date(); const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    const no = ++receiptNo;
+    const tex = canvasTex(384, 160, (x, w) => {
+      x.beginPath(); x.moveTo(0, 0); x.lineTo(w, 0); x.lineTo(w, 140);
+      for (let i = 0; i <= 16; i++) x.lineTo(w - i * (w / 16), i % 2 ? 160 : 140);
+      x.closePath(); x.fillStyle = '#FFF7EC'; x.fill();
+      x.beginPath(); x.arc(46, 62, 24, 0, 7); x.fillStyle = '#1FA68E'; x.fill();
+      x.strokeStyle = '#FFF7EC'; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.moveTo(35, 62); x.lineTo(44, 72); x.lineTo(58, 52); x.stroke();
+      x.fillStyle = '#33291F'; x.font = '700 34px "Bricolage Grotesque", system-ui, sans-serif'; x.fillText('Saved to ' + P.def.name.split(' ')[0], 84, 58);
+      x.font = '500 22px "IBM Plex Sans", system-ui, sans-serif'; x.fillStyle = 'rgba(51,41,31,.65)'; x.fillText(`receipt #${no} · ${hhmm}`, 86, 96);
+    });
+    const mat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.5), mat); m.castShadow = true;
+    const p = P.root.localToWorld(new V3(0.2, P.def.top * 0.75, 0.4));
+    m.position.copy(p); world.add(m);
+    receipts.push({ m, mat, t: 0, p0: p, ph: Math.random() * 6 });
+  }
+
+  // ---------- interaction ----------
+  const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2();
+  const tmp = new V3();
+  function setRay(cx, cy){ const r = canvas.getBoundingClientRect(); ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); }
+  function toScreen(v){ const r = canvas.getBoundingClientRect(); const p = v.clone().project(camera); return { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height }; }
+  function hitSlip(cx, cy){
+    setRay(cx, cy);
+    const live = slips.filter(s => s.state === 'fall' || s.state === 'hover');
+    const hits = ray.intersectObjects(live.map(s => s.mesh), false);
+    return hits.length ? live.find(s => s.mesh === hits[0].object) : null;
+  }
+  const clickables = [];
+  projects.forEach(P => P.clickMeshes.forEach(m => clickables.push({ m, act: () => clickProject(P) })));
+  flyers.forEach(f => f.spin.traverse(o => { if (o.isMesh) clickables.push({ m: o, act: () => { f.st += Math.PI * 2; } }); }));
+  const clickMeshList = clickables.map(c => c.m);
+  function hitClick(cx, cy){ setRay(cx, cy); const h = ray.intersectObjects(clickMeshList, false); return h.length ? clickables.find(c => c.m === h[0].object).act : null; }
+  function clickProject(P){
+    if (P.front.a < 0.6) { P.forced = true; P.hopV += 2.2; return; }
+    P.clickOpen = !P.clickOpen;
+  }
+  function projectUnder(cx, cy){
+    let best = null, bd = Infinity;
+    for (const P of projects) {
+      if (P.front.a < 0.2 && !P.forced && DUN.pull < 0.2) { /* flat projects still accept: dropping pops them */ }
+      const c = toScreen(P.root.localToWorld(tmp.set(0, 1.1, 0)));
+      const e = toScreen(P.root.localToWorld(tmp.set(P.def.W, 1.1, 0)));
+      const r = Math.abs(e.x - c.x) * 1.45;
+      const d = Math.hypot((cx - c.x), (cy - c.y) * 0.8);
+      if (d < r && d < bd) { bd = d; best = P; }
+    }
+    return best;
+  }
+  let drag = null, press = null, drops = 0;
+  const pointer = { x: 0, y: 0 }, par = { x: 0, y: 0 };
+  canvas.addEventListener('touchstart', e => { const t = e.touches[0]; if (t && hitSlip(t.clientX, t.clientY)) e.preventDefault(); }, { passive: false });
+  canvas.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') e.preventDefault();
+    const s = hitSlip(e.clientX, e.clientY);
+    if (s) {
+      drag = { s }; s.state = 'drag'; s.dragTo.copy(s.pos); s.dragTo.z = Math.min(s.pos.z + 0.6, 6.5);
+      canvas.setPointerCapture(e.pointerId); projects[s.home].suggest = true; canvas.style.cursor = 'grabbing';
+    } else press = { x: e.clientX, y: e.clientY, act: hitClick(e.clientX, e.clientY) };
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (drag) {
+      setRay(e.clientX, e.clientY);
+      const pl = new THREE.Plane(new V3(0, 0, 1), -drag.s.dragTo.z);
+      if (ray.ray.intersectPlane(pl, tmp)) drag.s.dragTo.set(tmp.x, Math.max(0.5, tmp.y), drag.s.dragTo.z);
+      const P = projectUnder(e.clientX, e.clientY); projects.forEach(q => { q.hover = q === P; });
+    } else if (e.pointerType === 'mouse') {
+      canvas.style.cursor = hitSlip(e.clientX, e.clientY) ? 'grab' : (hitClick(e.clientX, e.clientY) ? 'pointer' : '');
+    }
+  });
+  function endDrag(e){
+    if (drag) {
+      const s = drag.s; const P = e && e.type === 'pointerup' ? projectUnder(e.clientX, e.clientY) : null;
+      projects.forEach(q => { q.hover = false; q.suggest = false; });
+      if (P) foldInto(s, P);
+      else { s.state = 'hover'; s.hover.set(s.pos.x, clamp(s.pos.y, 1.6, 4.8), clamp(s.pos.z, 1.5, 6.5)); }
+      drag = null; canvas.style.cursor = '';
+    } else if (press && e && e.type === 'pointerup') {
+      if (Math.hypot(e.clientX - press.x, e.clientY - press.y) < 8 && press.act) press.act();
+    }
+    press = null;
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  addEventListener('pointermove', e => { pointer.x = (e.clientX / innerWidth) * 2 - 1; pointer.y = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
+
+  function foldInto(s, P){
+    P.forced = true; P.doorUntil = T + 1.8;
+    const d = P.def.door;
+    s.target = P; s.state = 'fold'; s.f = 0; s.from = s.pos.clone();
+    s.to = P.root.localToWorld(new V3(d.x + d.w / 2, d.y + d.h * 0.55, 0.12));
+    s.rx0 = s.rx; s.ry0 = s.ry; s.rz0 = s.rz;
+    if (reduced) { removeSlip(s); celebrate(P); }
+  }
+  function celebrate(P){
+    P.count++; drawLabel(P); P.hopV += 3.0; P.labV += 9; spawnReceipt(P); drops++;
+  }
+  const hint = document.getElementById('hint');
+
+  // ---------- loop ----------
+  let T = 0;
+  let nextSpawn = 1.6;
+  if (reduced) { spawnSlip(true); spawnSlip(true); spawnSlip(true); nextSpawn = Infinity; }
+  const camPos = new V3(), camLook = new V3(), bp = new V3(), bl = new V3(), hp = new V3(), hl = new V3();
+
+  function update(dt){
+    T += dt;
+    const introT = reduced ? 99 : T - 0.35;
+    const Pfx = Math.max(DUN.pull, smooth(0.02, 0.22, DUN.scroll));
+    for (const h of hinges) {
+      let tgt;
+      if (h.group === 'static') tgt = 1;
+      else if (h.group === 'intro') tgt = clamp((introT - h.delay) / 0.18);
+      else { tgt = clamp((Pfx * 1.15 - h.delay) / 0.2); if (h.proj && h.proj.forced) tgt = 1; }
+      stepHinge(h, tgt, dt);
+    }
+    // flyers: rise on intro, drift, bob, spin when clicked
+    for (const f of flyers) {
+      const rt = clamp((introT - f.delay) / 0.2);
+      if (reduced) f.rise = 1; else { const fr = 90 * (rt - f.rise) - 9 * f.rv; f.rv += fr * dt; f.rise += f.rv * dt; }
+      const amb = reduced ? 0 : 1;
+      f.holder.position.set(f.x + Math.sin(T * 0.13 + f.ph) * 1.1 * amb, f.y - (1 - f.rise) * 8 + Math.sin(T * 0.7 + f.ph) * 0.2 * amb, f.z);
+      if (reduced) f.sa = f.st; else { const sf = 40 * (f.st - f.sa) - 6 * f.sv; f.sv += sf * dt; f.sa += f.sv * dt; }
+      f.spin.rotation.y = f.sa; f.spin.rotation.z = Math.sin(T * 0.5 + f.ph) * 0.03 * amb;
+    }
+    if (!reduced) for (const fl of flowers) fl.inner.rotation.z = Math.sin(T * 1.6 + fl.ph) * 0.07;
+
+    // projects
+    const beatE = smooth(0.0, 0.8, DUN.scroll);
+    for (const P of projects) {
+      const swingT = (P.clickOpen || (P.i === 0 && beatE > 0.55)) ? 1 : 0;
+      const doorT = (P.hover || P.suggest || T < P.doorUntil) ? 1 : 0;
+      if (reduced) { P.swingA = swingT; P.doorA = doorT; P.hopY = 0; P.labA = 0; P.hoverA = P.hover ? 1 : 0; }
+      else {
+        let f = 120 * (swingT - P.swingA) - 11 * P.swingV; P.swingV += f * dt; P.swingA += P.swingV * dt;
+        f = 160 * (doorT - P.doorA) - 12 * P.doorV; P.doorV += f * dt; P.doorA += P.doorV * dt;
+        f = -260 * P.hopY - 11 * P.hopV; P.hopV += f * dt; P.hopY += P.hopV * dt;
+        f = -120 * P.labA - 5 * P.labV; P.labV += f * dt; P.labA += P.labV * dt;
+        P.hoverA += ((P.hover ? 1 : 0) - P.hoverA) * Math.min(1, dt * 10);
+      }
+      P.swing.rotation.y = -P.swingA * 2.25;
+      P.doorPivot.rotation.y = -P.doorA * 1.9;
+      P.root.position.y = Math.max(0, P.hopY) * 0.25;
+      P.root.scale.setScalar(P.baseScale * (1 + 0.07 * P.hoverA + Math.max(0, P.hopY) * 0.05));
+      P.labelPivot.rotation.z = P.labA * 0.04 + (reduced ? 0 : Math.sin(T * 0.9 + P.i) * 0.025) + (P.suggest ? Math.sin(T * 9) * 0.06 : 0);
+    }
+
+    // slips
+    if (T > nextSpawn && !reduced) {
+      const loose = slips.filter(s => s.state === 'fall' || s.state === 'hover' || s.state === 'drag').length;
+      if (loose < 4) spawnSlip(false);
+      nextSpawn = T + (loose < 2 ? 1.3 : 3.2);
+    }
+    for (const s of slips) {
+      if (s.state === 'gone') continue;
+      let amp = 0.04;
+      if (s.state === 'fall') {
+        s.pos.y -= 1.25 * dt; s.pos.x += Math.sin(T * 1.6 + s.ph) * 0.8 * dt;
+        s.rx = Math.sin(T * 2.1 + s.ph) * 0.75; s.rz = Math.sin(T * 1.7 + s.ph) * 0.5; s.ry = Math.sin(T * 1.3 + s.ph) * 0.6; amp = 0.1;
+        if (s.pos.y <= s.hover.y + 0.4) s.state = 'hover';
+      } else if (s.state === 'hover') {
+        const k = Math.min(1, dt * 1.6);
+        const amb = reduced ? 0 : 1;
+        s.pos.x += (s.hover.x + Math.sin(T * 0.35 + s.ph) * 0.3 * amb - s.pos.x) * k;
+        s.pos.y += (s.hover.y + Math.sin(T * 1.1 + s.ph) * 0.13 * amb - s.pos.y) * k;
+        s.pos.z += (s.hover.z - s.pos.z) * k;
+        s.rx += (Math.sin(T * 1.3 + s.ph) * 0.2 * amb - 0.05 - s.rx) * k; s.ry += (Math.sin(T * 0.9 + s.ph) * 0.25 * amb - s.ry) * k; s.rz += (Math.sin(T * 1.1 + s.ph) * 0.1 * amb - s.rz) * k;
+      } else if (s.state === 'drag') {
+        s.pos.lerp(s.dragTo, Math.min(1, dt * 16));
+        const vx = (s.pos.x - s.prevX) / Math.max(dt, 0.001);
+        s.rz += (clamp(-vx * 0.05, -0.6, 0.6) - s.rz) * Math.min(1, dt * 10); s.rx += (0.2 - s.rx) * Math.min(1, dt * 8); s.ry *= 0.9; amp = 0.11;
+      } else if (s.state === 'fold') {
+        s.f += dt / 0.95; const k = Math.min(1, s.f);
+        const move = smooth(0, 1, k);
+        s.pos.lerpVectors(s.from, s.to, move); s.pos.y += Math.sin(Math.PI * k) * 0.7;
+        s.f1 = smooth(0.0, 0.4, k) * Math.PI * 0.97; s.f2 = smooth(0.38, 0.72, k) * Math.PI * 0.97;
+        const sc = 1 - smooth(0.7, 1, k) * 0.9; s.mesh.scale.set(sc, sc, sc);
+        s.rx = s.rx0 * (1 - move); s.rz = s.rz0 * (1 - move); s.ry = (s.ry0 || 0) * (1 - move) + Math.sin(k * Math.PI) * 0.5; amp = 0.02 * (1 - k);
+        if (k >= 1) { const P = s.target; removeSlip(s); celebrate(P); continue; }
+      }
+      s.mesh.visible = beatE < 0.25;
+      s.mesh.position.copy(s.pos); s.mesh.rotation.set(s.rx, s.ry, s.rz);
+      bendSlip(s, amp); s.prevX = s.pos.x;
+    }
+    for (let i = slips.length - 1; i >= 0; i--) if (slips[i].state === 'gone') slips.splice(i, 1);
+
+    // receipts drift up and fade
+    for (let i = receipts.length - 1; i >= 0; i--) {
+      const r = receipts[i]; r.t += dt;
+      const life = reduced ? 2.5 : 3.2;
+      if (reduced) r.m.position.copy(r.p0).add(tmp.set(0, 0.6, 0));
+      else {
+        r.m.position.set(r.p0.x + Math.sin(r.t * 2.2 + r.ph) * 0.3 * r.t, r.p0.y + r.t * 1.05, r.p0.z + r.t * 0.5);
+        r.m.rotation.set(Math.sin(r.t * 1.5) * 0.3, Math.sin(r.t * 1.7 + r.ph) * 0.7, Math.sin(r.t * 3 + r.ph) * 0.28);
+        const sp = Math.min(1, r.t * 5); r.m.scale.setScalar(sp < 1 ? sp * 1.1 : 1);
+      }
+      r.mat.opacity = 1 - smooth(life - 0.8, life, r.t);
+      if (r.t > life) { world.remove(r.m); r.m.geometry.dispose(); r.mat.map.dispose(); r.mat.dispose(); receipts.splice(i, 1); }
+    }
+
+    // camera: home pose + pointer parallax, dollies toward the House on scroll
+    if (!reduced) { par.x += (pointer.x - par.x) * Math.min(1, dt * 2.5); par.y += (pointer.y - par.y) * Math.min(1, dt * 2.5); }
+    const L = LAYOUT[mode].cam; const H = projects[0].root.position; const hs = projects[0].baseScale;
+    hp.fromArray(L.p); hl.fromArray(L.l);
+    if (mode === 'tall') { bp.set(H.x + 0.7, 2.3, H.z + 6.6); bl.set(H.x + 0.15, 0.4, H.z - 0.3); }
+    else { bp.set(H.x + 2.0, 2.15, H.z + 5.6); bl.set(H.x + 0.95, 1.2 * hs, H.z - 0.5); }
+    camPos.lerpVectors(hp, bp, beatE); camLook.lerpVectors(hl, bl, beatE);
+    camPos.x += par.x * 0.75 * (1 - 0.6 * beatE); camPos.y += -par.y * 0.35 * (1 - 0.6 * beatE);
+    camera.position.copy(camPos); camera.lookAt(camLook);
+    const fov = L.f + ((mode === 'tall' ? 50 : 36) - L.f) * beatE;
+    if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+
+    const loose = slips.some(s => s.state === 'hover');
+    hint.classList.toggle('show', Pfx > 0.9 && drops === 0 && loose && DUN.scroll < 0.05);
+  }
+
+  let last = performance.now(), running = false, shown = false, visible = !document.hidden, onscreen = true;
+  function frame(now){
+    if (!running) return;
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    update(dt); renderer.render(scene, camera);
+    if (!shown) { shown = true; canvas.classList.add('ready'); setTimeout(() => { poster.style.visibility = 'hidden'; }, 700); }
+  }
+  function resume(){
+    const should = visible && onscreen;
+    if (should && !running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
+    else if (!should) running = false;
+  }
+  document.addEventListener('visibilitychange', () => { visible = !document.hidden; resume(); });
+  new IntersectionObserver(([en]) => { onscreen = en.isIntersecting; resume(); }).observe(stage);
+  resume();
+
+  // Test hooks (used by the screenshot script): fast-forward the simulation and read screen positions.
+  window.__dun = {
+    ready: true,
+    step(sec){ const n = Math.round(sec * 30); for (let i = 0; i < n; i++) update(1 / 30); renderer.render(scene, camera); },
+    slips: () => slips.filter(s => s.state === 'hover' || s.state === 'fall').map(s => ({ ...toScreen(s.pos), home: s.home })),
+    projects: () => projects.map(P => toScreen(P.root.localToWorld(new V3(0, 1.0, 0)))),
+  };
+}
+</script>
+</body>
+</html>

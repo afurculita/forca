@@ -1,0 +1,24 @@
+/* Astra 53. A plain access record and one action; no action dashboard. */
+[data-view='53-brokered-actions'][data-variant='g'] { overflow: auto; }
+[data-view='53-brokered-actions'][data-variant='g'] .ga53 { max-width: 680px; margin: 0 auto; padding: 28px 24px 48px; color: var(--foreground); font: 400 14px/1.45 var(--dn-font-ui); overflow-wrap: anywhere; }
+[data-view='53-brokered-actions'][data-variant='g'] header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+[data-view='53-brokered-actions'][data-variant='g'] h1 { margin: 0; font: 600 1.85em/1.2 var(--dn-font-display); }
+[data-view='53-brokered-actions'][data-variant='g'] h2 { margin: 0 0 8px; font: 600 1.43em/1.3 var(--dn-font-display); }
+[data-view='53-brokered-actions'][data-variant='g'] p { margin: 8px 0; }
+[data-view='53-brokered-actions'][data-variant='g'] .ga53-record,
+[data-view='53-brokered-actions'][data-variant='g'] .ga53-payload { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 5px 14px; margin: 20px 0 0; }
+[data-view='53-brokered-actions'][data-variant='g'] dt { color: var(--muted-foreground); }
+[data-view='53-brokered-actions'][data-variant='g'] dd { margin: 0; }
+[data-view='53-brokered-actions'][data-variant='g'] .ga53-payload { grid-template-columns: minmax(100px, auto) 1fr; margin: 12px 0; }
+[data-view='53-brokered-actions'][data-variant='g'] .ga53-current { margin-top: 24px; }
+[data-view='53-brokered-actions'][data-variant='g'] .ga53-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+[data-view='53-brokered-actions'][data-variant='g'] .dk-btn { min-height: 44px; height: auto; padding: 10px 14px; font: 500 1em/1.3 var(--dn-font-ui); white-space: normal; }
+[data-view='53-brokered-actions'][data-variant='g'] footer { margin-top: 20px; }
+@container dn-slot (max-width: 480px) {
+  [data-view='53-brokered-actions'][data-variant='g'] .ga53 { padding: 20px 18px 36px; }
+  [data-view='53-brokered-actions'][data-variant='g'] .ga53-record { grid-template-columns: 52px minmax(0, 1fr); gap: 5px 10px; }
+  [data-view='53-brokered-actions'][data-variant='g'] .ga53-payload { grid-template-columns: 1fr; gap: 3px; }
+}
+
+[data-view='53-brokered-actions'][data-variant='g'] .ga53[data-text-size='larger'] { font-size: 16px; }
+[data-view='53-brokered-actions'][data-variant='g'] .ga53[data-text-size='largest'] { font-size: 18px; }

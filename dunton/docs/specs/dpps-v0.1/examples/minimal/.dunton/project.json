@@ -1,0 +1,21 @@
+{
+  "schema_version": "0.1",
+  "project_id": "018f2f6a-4a7a-7b2a-8c3d-4e5f6a7b8c9d",
+  "name": "Minimal Research Project",
+  "slug": "minimal-research-project",
+  "mode": "project",
+  "lifecycle": "active",
+  "objective": "Compare two browser workspace models and retain the sources portably.",
+  "definition_of_done": [
+    "Two source pages are captured",
+    "One conclusion is stored as a managed note"
+  ],
+  "constitution_path": "DUNTON.md",
+  "default_root_alias": "project",
+  "sensitivity": "internal",
+  "default_egress_policy": "ask",
+  "created_at": "2026-08-12T15:00:00Z",
+  "updated_at": "2026-08-12T15:00:00Z",
+  "revision": "x-example:1",
+  "extensions": {}
+}

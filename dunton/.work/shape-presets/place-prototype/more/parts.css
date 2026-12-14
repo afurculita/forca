@@ -1,0 +1,68 @@
+/* The Project page parts (more/parts.js). Uses the tokens on :root. */
+.instr .ihead{display:flex;align-items:baseline;gap:10px}
+.instr .ihead h3{flex:1}
+.instr .ihead .link,.ipmore{font-size:12.5px;color:var(--chrome-ink)}
+.ipmore{margin-top:8px}
+.iempty{font-size:13.5px;color:var(--muted);margin:2px 0 8px}
+.kbtn{width:100%;background:none;border-left:none;border-right:none;border-bottom:none;text-align:left;color:var(--fg)}
+.kbtn:hover{background:var(--wash)}
+.psearch{display:flex;align-items:center;gap:8px;height:36px;margin:4px 0 6px;padding:0 2px 0 10px;border:1px solid var(--primary);border-radius:10px;background:var(--pop);box-shadow:0 0 0 3px var(--wash)}
+.psearch input{flex:1;min-width:0;border:none;outline:none;background:none}
+.presults .link{margin-top:6px}
+.kvbody{font-size:15px;line-height:1.55;margin:8px 0 4px}
+.cardh{display:flex;align-items:center;gap:8px;width:100%;border:none;background:none;padding:0;text-align:left}
+.cardh .chev{margin-left:auto;color:var(--subtle)}
+.card>.state{margin-top:4px}
+.card.fresh{border-color:var(--review-ink);box-shadow:0 0 0 3px var(--review-ground)}
+.tryline{font-size:12.5px;color:var(--status-ink);background:var(--status-ground);border-radius:8px;padding:6px 9px;margin-top:6px}
+.sitepick{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;padding:4px;margin:6px 0}
+.sitepick .mi[aria-disabled="true"]{opacity:.55;cursor:default}
+.sitepick .mi .k{font-family:inherit;font-size:12px}
+.ssin{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.ssin .fld{flex:1 1 200px}
+.ssin .meta{padding-bottom:12px}
+.ssfix{height:36px;display:flex;align-items:center;padding:0 10px;border:1px dashed var(--line2);border-radius:9px;color:var(--muted);font-weight:400;font-size:13.5px}
+.ssteps{margin:0 0 10px 18px;padding:0;font-size:13.5px;color:var(--muted)}
+.trybox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--raised);font-size:13px;color:var(--muted)}
+.trybox span{flex:1 1 200px}
+/* Teaching: a band across the page while Dunton records (J9) */
+.teachband{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);z-index:15;display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);padding:7px 7px 7px 14px;border-radius:999px;background:var(--fg);color:var(--bg);box-shadow:0 10px 30px #33291F40;font-size:13.5px}
+.teachband .rec{width:10px;height:10px;border-radius:50%;background:#E5484D;flex:none}
+.teachband .tbname{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.teachband .meta{color:var(--bg);opacity:.75;white-space:nowrap}
+.teachband .btn{background:var(--bg);color:var(--fg);border-color:transparent}
+/* Item 12: the Project page reads calm. Instructions a plain list; proposals one quiet line; the parts in one card. */
+.proj .instr{background:none;border-radius:0;padding:0 0 10px;margin-bottom:6px}
+.proj .instr h3{color:var(--fg)}
+.proj .instr li:before{color:var(--subtle)}
+.propline{font-size:13px;color:var(--muted);margin-top:6px}
+.propline.gone{color:var(--subtle)}
+.propmore{font-size:12.5px;margin-top:6px}
+.link.quiet{color:var(--muted);font-weight:400}
+/* The Project page as the Dunton Places page draws it: eyebrow, three lines, one card per place. */
+.proj .eyebrow{font-size:12.5px;color:var(--subtle);display:flex;gap:8px;align-items:center;margin-bottom:2px}
+.proj .eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.lines{max-width:760px;margin:0 0 30px}
+.lrow{display:flex;align-items:baseline;gap:14px;width:100%;padding:12px 6px;border:none;border-bottom:1px solid var(--line);background:none;text-align:left;font-family:'IBM Plex Serif',serif;font-size:18.5px;line-height:1.4;color:var(--fg)}
+.lrow:first-child{border-top:1px solid var(--line)}
+.lrow:hover{background:var(--wash)}
+.lrow .k{margin-left:auto;flex:none;font-family:'IBM Plex Sans',sans-serif;font-size:12px;color:var(--subtle);display:inline-flex;gap:5px;align-items:center}
+.lrow .k svg{width:12px;height:12px}
+.lfoot{display:flex;gap:14px;align-items:center;margin-top:10px;font-size:12.5px;color:var(--subtle)}
+.lfoot .link{font-size:12.5px}
+.lfoot.lhidden{margin:0 0 26px}
+.plprow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--pop);margin-bottom:8px;color:var(--fg)}
+.plprow:hover{background:var(--wash)}
+.plprow .ico{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--chrome-ground);color:var(--chrome-ink);flex:none}
+.plprow .two{display:flex;flex-direction:column;min-width:0}
+.plprow .two b{font-weight:600}
+.plprow .two small{font-size:12px;color:var(--subtle);line-height:1.35}
+.plprow em{font-style:normal;margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--subtle);display:flex;gap:6px;align-items:center}
+.plprow em .wd8{width:8px;height:8px;border-radius:50%;background:var(--wait)}
+/* Item 18: on a phone, a kept row puts its date under its title. */
+@media (max-width:720px){
+  .proj .krow{flex-wrap:wrap;gap:2px 10px}
+  .proj .krow .meta{margin-left:0;flex-basis:100%}
+  .proj .krow.kbtn>span:first-child{flex-basis:100%}
+  .lrow{font-size:16px}
+}

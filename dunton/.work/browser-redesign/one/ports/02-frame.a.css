@@ -1,0 +1,27 @@
+/* 02 Browser chrome · A Quiet spine (Fable). Sidebar frame. Tokens only; scoped to the look. */
+.dn-window[data-frame-look='quiet-spine'][data-layout='sidebar'] { --fr-chrome: var(--card); }
+.dn-window[data-frame-look='quiet-spine'][data-layout='sidebar'] .fr-side { gap: 2px; padding: 10px 10px 8px; border-right: 1px solid var(--border);
+  background-image: repeating-linear-gradient(0deg, var(--dn-contour-ink) 0 1px, transparent 1px 48px); }
+.dn-window[data-frame-look='quiet-spine'][data-layout='sidebar'] .fr-side-head { height: 24px; padding: 0 0 0 4px; gap: 2px; }
+.dn-window[data-frame-look='quiet-spine'][data-layout='sidebar'] .qs-grow { flex: 1; }
+/* Fact 1 + 2: the plate stacks. Profile small with its label; the space name in the display face. */
+.dn-window[data-frame-look='quiet-spine'][data-layout='sidebar'] .fr-side-plate { padding: 6px 4px 0; }
+.dn-window[data-frame-look='quiet-spine'][data-layout='sidebar'] .dk-plate { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; white-space: normal; }
+.dn-window[data-frame-look='quiet-spine'][data-layout='sidebar'] .dk-plate b { font-size: 13px; }
+.dn-window[data-frame-look='quiet-spine'][data-layout='sidebar'] .dk-plate .qs-label { font: 400 12px/1 var(--dn-font-ui); color: var(--muted-foreground); }
+.dn-window[data-frame-look='quiet-spine'][data-layout='sidebar'] .dk-plate .dk-plate-sep { display: none; }
+.dn-window[data-frame-look='quiet-spine'][data-layout='sidebar'] .dk-plate .dk-plate-space { flex: 1 1 100%; margin-top: 2px; font: 500 20px/1.15 var(--dn-font-display); letter-spacing: -0.01em; white-space: nowrap; }
+.dn-window[data-frame-look='quiet-spine'][data-layout='sidebar'][data-narrow] .dk-plate .dk-plate-space { font-size: 17px; }
+/* Fact 3: nav + the address on one row; the address is the page's origin, in the mono face. */
+.dn-window[data-frame-look='quiet-spine'][data-layout='sidebar'] .qs-navrow { display: flex; align-items: center; gap: 2px; margin: 4px 0 0; }
+.dn-window[data-frame-look='quiet-spine'][data-layout='sidebar'] .qs-navrow .fr-nav { gap: 0; }
+.dn-window[data-frame-look='quiet-spine'][data-layout='sidebar'] .qs-navrow .fr-nav .dk-iconbtn { width: 26px; }
+.dn-window[data-frame-look='quiet-spine'][data-layout='sidebar'] .qs-navrow .fr-address { flex: 1; margin: 0; height: 28px; padding: 0 6px 0 8px; background: transparent; border-color: transparent; }
+.dn-window[data-frame-look='quiet-spine'][data-layout='sidebar'] .qs-navrow .fr-address:hover { background: var(--muted); }
+.dn-window[data-frame-look='quiet-spine'][data-layout='sidebar'] .qs-navrow .fr-address:focus-within { background: var(--card); border-color: var(--ring); }
+.dn-window[data-frame-look='quiet-spine'][data-layout='sidebar'] .qs-navrow .fr-address input { font: 500 13px/1 var(--dn-font-mono); }
+/* Tabs: the selected tab is the signature active state, accent wash + accent hairline. */
+.dn-window[data-frame-look='quiet-spine'][data-layout='sidebar'] .fr-side .dk-tab { border: 1px solid transparent; }
+.dn-window[data-frame-look='quiet-spine'][data-layout='sidebar'] .fr-side .dk-tab[aria-selected='true'] { background: var(--dn-accent-dim); border-color: var(--dn-accent-hair); box-shadow: none; }
+/* A Runtime problem reads on the review ground, in its ink. */
+.dn-window[data-frame-look='quiet-spine'][data-layout='sidebar'] .fr-side .fr-health { justify-content: flex-start; margin: 2px 0; background: var(--dn-zone-review-ground); color: var(--dn-zone-review-ink); }

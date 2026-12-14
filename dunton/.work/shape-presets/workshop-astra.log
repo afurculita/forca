@@ -1,0 +1,483 @@
+OpenAI Codex v0.165.0
+--------
+workdir: /Users/afurculita/Developer/dunton
+model: gpt-6-astra
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: ultra
+reasoning summaries: none
+session id: 01a1a3b1-5d2e-7783-9dff-da2e2b3ba89e
+--------
+user
+# Brief 7: Workshop — Dunton's "make something" place?
+
+You are one of three independent reviewers (Opus, Fable, Astra). Work alone. In `.work/shape-presets/`,
+read only this brief, `power-synthesis.md` and `everything-synthesis.md`. Plain English, short sentences,
+one idea each. Name real files with line numbers. Do not edit anything under `docs/`.
+
+## This is a brainstorm
+
+The founder does not know the answer. Explore widely, give your opinion and confidence, analyse UX and
+design impact. Progressive discovery is a golden rule: tools wait, the screen rests.
+
+## The founder's question (2026-11-04)
+
+> Claude has Design + Design in codebase (and Slides, Design System, Docs, Dashboard under "Make
+> something new"). Design + Code is like our Workshop, no?
+
+## What Dunton has
+
+- `docs/features/workshop/README.md`: a finished technical spike. A Project-local tracker added through
+  the side panel: request → review → add to this Project → use. No model, no code, no IDE, no new
+  permission. "Workshop" is the internal name; **Forgehouse** is the planned person-facing name.
+  A **Craft** is made once and added to several Projects, like an extension; each Project keeps its own
+  data and approvals (ADR-0013, ADR-0014, `docs/architecture/08-workshop.md`).
+- `docs/GLOSSARY.md`: Craft (~268), Artifact (7), Resource (~743), Code Environment, Coding Run.
+- `docs/features/code-environments/`, `docs/features/development-sessions/`.
+- Decided today: a Project keeps Knowledge, Skills, Connections, Runs. Skills come from a Run receipt
+  ("Save as a Skill") or "Teach a Skill". Library (one Profile) lists what you kept, made or added.
+  No "Agents" object. Interface words to avoid: AI, workspace, magic, Steward
+  (`.work/browser-redesign/kit/vocabulary.json`). Fable flagged that Forgehouse's "Make a helper"
+  wording collides with "Helpers".
+
+## Questions to explore
+
+1. **What can a person make in Dunton?** Crafts (small working apps with their own data), documents,
+   pages, dashboards, slides, designs, code? Which belong in a browser and which are someone else's job
+   (Claude, Google Docs, an IDE)? Where is Dunton strongest because it holds the pages and sign-ins
+   (for example a dashboard over sites you are signed into; a tracker fed by pages you keep)?
+2. **Craft vs Skill vs Run vs Artifact.** One sentence each that a person can say back. Where they blur
+   (a Craft that runs a Skill on a schedule; a Run that produces an Artifact) and the fix.
+3. **Who builds it.** By hand (declarative), by asking a model ("make me a price tracker for these 5
+   pages"), from a template in a kit, from someone else's shared Craft. Review before it runs.
+4. **Design and code.** Is "Design in codebase" Dunton's Code Environments + Coding Runs + Development
+   Sessions? Should Dunton have a design canvas at all?
+5. **Where it lives and shows.** A Workshop/Forgehouse place, the Project page, Library ("Made" filter),
+   "+ Add to this space", ⌘K. When does a new person first meet it?
+6. **Name.** Workshop, Forgehouse, Crafts, Make, Studio, Bench, Apps… Check collisions.
+7. **Security.** What a Craft may read and change; adapter grants per Profile and Project; Banking.
+8. **Three bold ideas each**, with the one-line risk of each.
+
+## Output
+
+Ranked recommendation with confidence, say-back sentences, the naming table with collisions, a short
+plain-text screen sketch, security rules, 3 biggest risks. Under 1,300 words.
+
+## Your output file
+
+Opus: `.work/shape-presets/workshop-opus.md` · Fable: `.work/shape-presets/workshop-fable.md` ·
+Astra: `.work/shape-presets/workshop-astra.md` (Astra: put your whole answer in your final message; it
+is captured to that file).
+
+codex
+I’ll work alone and read only the brief and the two synthesis files. I’ll put the full Astra review in my final message, with file and line references.
+
+exec
+/bin/zsh -lc "pwd && rg --files .work/shape-presets -g '*brief*' -g '*workshop*' -g 'power-synthesis.md' -g 'everything-synthesis.md'" in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+/Users/afurculita/Developer/dunton
+.work/shape-presets/brief-6-everything.md
+.work/shape-presets/brief-4-agents.md
+.work/shape-presets/debate-lib-r2-astra-brief.md
+.work/shape-presets/everything-synthesis.md
+.work/shape-presets/brief.md
+.work/shape-presets/debate-lib-r1-astra-brief.md
+.work/shape-presets/workshop-astra.log
+.work/shape-presets/brief-2-place.md
+.work/shape-presets/brief-3-remember.md
+.work/shape-presets/power-synthesis.md
+.work/shape-presets/debate-r1-astra-brief.md
+.work/shape-presets/brief-7-workshop.md
+.work/shape-presets/brief-5-power.md
+.work/shape-presets/debate-r2-astra-brief.md
+
+exec
+/bin/zsh -lc 'nl -ba .work/shape-presets/power-synthesis.md' in /Users/afurculita/Developer/dunton
+exec
+/bin/zsh -lc 'nl -ba .work/shape-presets/brief-7-workshop.md' in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+     1	# Round 5 synthesis: making Knowledge, Skills, Connections, Runs powerful (2026-11-04)
+     2	
+     3	Sources: `power-opus.md`, `power-fable.md`, `power-astra.md`. Astra's frame: one loop, "keep evidence,
+     4	do a job, take over, inspect the result, repeat it". Compete on the loop, not on single pieces.
+     5	
+     6	## Say-back sentences (Astra, unopposed)
+     7	
+     8	- Knowledge: "What this Project remembers, with evidence."
+     9	- Skills: "Ways of doing jobs that I can reuse."
+    10	- Connections: "Where a job can reach, if I allow it."
+    11	- Runs: "Jobs happening now, or recorded after they finish."
+    12	
+    13	## Agreed by all three
+    14	
+    15	- **Runs get a working tab** (Fable: a tab group). Watch there; clicking in or "Take over" pauses it;
+    16	  "Continue" checks what changed. A Run that needs you waits and opens the exact tab (sign in, confirm);
+    17	  it never sees what you typed. **"Make this repeatable" lives on the receipt.** A saved Run is a task +
+    18	  Skill + filled inputs + limits; a Scheduled Run is a saved Run with a clock. That is the whole
+    19	  "agents" story.
+    20	- **Skills come from doing.** Specific values become inputs; you test before saving; the result starts
+    21	  as an untested draft. Hand-written and imported `SKILL.md` too; import grants no authority; Runs pin
+    22	  a Skill version.
+    23	- **Connections have two kinds:** via your sign-in (no key, through the browser, read-only, granted per
+    24	  Run, only after you pick the site) and via a key (API or MCP, token in the broker). Account
+    25	  authorisations belong to the Profile; Projects keep only the bindings they use.
+    26	- **Top risk, all three:** the password is safe, but the page content (a bank statement) can still reach
+    27	  a model. Fixes offered: Banking allows only a model on this Mac (Opus); ask per page on sensitive sites
+    28	  even in Full access (Fable); a local preview of the exact rows before any model sees them (Astra).
+    29	  Banking stays its own Profile.
+    30	- **Knowledge works with Answers off** (search, notes, Instructions, decisions, reopening sources).
+    31	  Cross-space search is a Profile view that reads but never feeds a Run on its own.
+    32	
+    33	## Where they differ
+    34	
+    35	| Topic | Opus | Fable | Astra |
+    36	|---|---|---|---|
+    37	| Where a Skill is recorded from | "Save these steps" on a Run receipt | Same: "Save as a Skill", "Try on this tab" | "Teach a Skill": you demonstrate it on purpose; ordinary browsing is never recorded |
+    38	| Knowledge's best idea | "Changed since you kept it" on revisit; "Used here" line on answers | Only part that works with Answers off | "Reopen what I knew then" (the captured version); "Challenge this decision" |
+    39	| Sensitive-site guard | Local model only in Banking | Per-page Ask even in Full access | Local extract preview of exact rows |
+    40	
+    41	## Bold ideas worth keeping
+    42	
+    43	- Checkpoint branches: try two approaches from one checkpoint and compare (Astra; cost risk).
+    44	- Challenge this decision: re-check a decision's sources and propose reconsideration (Astra).
+    45	- A Connection that supplies only a local extract, never the whole account page (Astra).
+    46	
+    47	## For the founder
+    48	
+    49	1. Signed-in sites as Connections: the biggest edge and the biggest risk. Needs an ADR.
+    50	2. Skill sources: both the receipt and "Teach a Skill" (they fit together), or one?
+    51	3. Which sensitive-site guard (or all three).
+    52	
+    53	## Founder decision (2026-11-04)
+    54	
+    55	1. Signed-in sites as Connections: **yes**, write an ADR.
+    56	2. Sensitive-site guards: **all three** (exact-rows preview on this Mac; local model only in Banking;
+    57	   ask page by page even in Full access).
+    58	3. Skills: **both** "Save as a Skill" from a receipt and "Teach a Skill". Ordinary browsing never recorded.
+
+ succeeded in 0ms:
+     1	# Brief 7: Workshop — Dunton's "make something" place?
+     2	
+     3	You are one of three independent reviewers (Opus, Fable, Astra). Work alone. In `.work/shape-presets/`,
+     4	read only this brief, `power-synthesis.md` and `everything-synthesis.md`. Plain English, short sentences,
+     5	one idea each. Name real files with line numbers. Do not edit anything under `docs/`.
+     6	
+     7	## This is a brainstorm
+     8	
+     9	The founder does not know the answer. Explore widely, give your opinion and confidence, analyse UX and
+    10	design impact. Progressive discovery is a golden rule: tools wait, the screen rests.
+    11	
+    12	## The founder's question (2026-11-04)
+    13	
+    14	> Claude has Design + Design in codebase (and Slides, Design System, Docs, Dashboard under "Make
+    15	> something new"). Design + Code is like our Workshop, no?
+    16	
+    17	## What Dunton has
+    18	
+    19	- `docs/features/workshop/README.md`: a finished technical spike. A Project-local tracker added through
+    20	  the side panel: request → review → add to this Project → use. No model, no code, no IDE, no new
+    21	  permission. "Workshop" is the internal name; **Forgehouse** is the planned person-facing name.
+    22	  A **Craft** is made once and added to several Projects, like an extension; each Project keeps its own
+    23	  data and approvals (ADR-0013, ADR-0014, `docs/architecture/08-workshop.md`).
+    24	- `docs/GLOSSARY.md`: Craft (~268), Artifact (7), Resource (~743), Code Environment, Coding Run.
+    25	- `docs/features/code-environments/`, `docs/features/development-sessions/`.
+    26	- Decided today: a Project keeps Knowledge, Skills, Connections, Runs. Skills come from a Run receipt
+    27	  ("Save as a Skill") or "Teach a Skill". Library (one Profile) lists what you kept, made or added.
+    28	  No "Agents" object. Interface words to avoid: AI, workspace, magic, Steward
+    29	  (`.work/browser-redesign/kit/vocabulary.json`). Fable flagged that Forgehouse's "Make a helper"
+    30	  wording collides with "Helpers".
+    31	
+    32	## Questions to explore
+    33	
+    34	1. **What can a person make in Dunton?** Crafts (small working apps with their own data), documents,
+    35	   pages, dashboards, slides, designs, code? Which belong in a browser and which are someone else's job
+    36	   (Claude, Google Docs, an IDE)? Where is Dunton strongest because it holds the pages and sign-ins
+    37	   (for example a dashboard over sites you are signed into; a tracker fed by pages you keep)?
+    38	2. **Craft vs Skill vs Run vs Artifact.** One sentence each that a person can say back. Where they blur
+    39	   (a Craft that runs a Skill on a schedule; a Run that produces an Artifact) and the fix.
+    40	3. **Who builds it.** By hand (declarative), by asking a model ("make me a price tracker for these 5
+    41	   pages"), from a template in a kit, from someone else's shared Craft. Review before it runs.
+    42	4. **Design and code.** Is "Design in codebase" Dunton's Code Environments + Coding Runs + Development
+    43	   Sessions? Should Dunton have a design canvas at all?
+    44	5. **Where it lives and shows.** A Workshop/Forgehouse place, the Project page, Library ("Made" filter),
+    45	   "+ Add to this space", ⌘K. When does a new person first meet it?
+    46	6. **Name.** Workshop, Forgehouse, Crafts, Make, Studio, Bench, Apps… Check collisions.
+    47	7. **Security.** What a Craft may read and change; adapter grants per Profile and Project; Banking.
+    48	8. **Three bold ideas each**, with the one-line risk of each.
+    49	
+    50	## Output
+    51	
+    52	Ranked recommendation with confidence, say-back sentences, the naming table with collisions, a short
+    53	plain-text screen sketch, security rules, 3 biggest risks. Under 1,300 words.
+    54	
+    55	## Your output file
+    56	
+    57	Opus: `.work/shape-presets/workshop-opus.md` · Fable: `.work/shape-presets/workshop-fable.md` ·
+    58	Astra: `.work/shape-presets/workshop-astra.md` (Astra: put your whole answer in your final message; it
+    59	is captured to that file).
+
+exec
+/bin/zsh -lc 'nl -ba .work/shape-presets/everything-synthesis.md' in /Users/afurculita/Developer/dunton
+ succeeded in 0ms:
+     1	# Round 6 synthesis: one place to see everything you have (2026-11-04)
+     2	
+     3	Sources: `everything-opus.md`, `everything-fable.md`, `everything-astra.md`.
+     4	
+     5	## Agreed by all three
+     6	
+     7	- **Grow the existing Profile Library into it.** No new object: it is a view over records that already
+     8	  exist (bookmarks, Project Resources, Artifacts). Name: **Library** (Astra: "Your Library").
+     9	- **Scope: one Profile at a time, every space in it.** The space (or Project) is a column and a filter,
+    10	  like ChatGPT's "Source". Never another Profile's items, counts or thumbnails. Same-Profile spaces
+    11	  organise; they do not isolate (ADR-0012).
+    12	- **What lives there: things you chose to keep, make or add.** Bookmarks, kept pages, notes, decisions,
+    13	  attached files, saved Threads, adopted Run outputs. Astra adds Skills and Workshop apps behind a filter,
+    14	  and accepted Instructions in search (editing opens them in that Project's Knowledge).
+    15	- **Stays out:** browsing history, open tabs, Working Sets, raw Run logs, pending proposals, expired
+    16	  Glances. History and the Glance archive stay their own pages.
+    17	- **Shape:** a quiet table/list first, not a thumbnail grid. No "Make something new" banner (Dunton is a
+    18	  browser). No permanent sidebar icon: reach it from the space-label menu and ⌘K; a quiet link appears
+    19	  after the first keep.
+    20	- **Never model context** on its own. Listing a bookmark next to a Project capture gives the Project no
+    21	  access to it (ADR-0025:46). Banking items never in shared previews or suggestions.
+    22	- **Browser advantage:** the return trip. Open the source site, reveal the local file, open in the right
+    23	  space with the right sign-in, open in a Glance, "where and when did this come from".
+    24	
+    25	## Where they differ
+    26	
+    27	| Topic | Opus | Fable | Astra |
+    28	|---|---|---|---|
+    29	| Downloads | Library takes over the Downloads page | Finished downloads show as Files | Only after you keep or attach one; Downloads page stays |
+    30	| Rail or full page | Full page (conflicts with sitemap 62:47-52 and ADR-0025) | Grow the rail Library | Keep the rail, test a larger view opened on purpose (ADR-0025:178) |
+    31	| Confidence | 65% | 65% | 85% scope, 70% combined surface |
+    32	
+    33	## Risks
+    34	
+    35	- Bookmarks next to Project things may read as Project knowledge (Opus, ADR-0025's own warning).
+    36	- Four similar places: Home, Knowledge, Library, History (Fable). One sentence each: Home resumes work;
+    37	  Knowledge understands one Project; Library finds a thing when you forgot its home; History shows
+    38	  where you went (Astra).
+    39	- A false promise of completeness: people think a missing item is lost (Astra).
+    40	- Knowledge calls itself "a library" (GLOSSARY.md:661, sitemap 16 line 15): reword (Fable).
+    41	
+    42	## Fallback
+    43	
+    44	If people mistake bookmarks for Project knowledge in a test: a "Shelf" of Project things only (Opus).
+    45	
+    46	## Debate result: rail or page, and Downloads (2026-11-04, `debate-lib-*.md`)
+    47	
+    48	Agreed 3/3:
+    49	- **One Library panel beside the work.** Opened from the space-label menu or ⌘K (no icon at rest).
+    50	  An **Expand** action widens the same panel in place, keeping query, filters, selection and scroll.
+    51	  No tab, no separate "manage" view. Results grouped by scope first (sitemap 62:138-141). Amends
+    52	  ADR-0025 lightly; a full page stays the fallback only if testing shows it finds things better.
+    53	- **The Downloads page stays** (sitemap 61:28-33 promises a conventional downloads surface).
+    54	  A download joins Library when you keep or attach it.
+    55	- **"Search Downloads" sits beside Library results** and carries the query over (Astra: always shown,
+    56	  not only on zero results).
+    57	
+    58	Still split: should finished, unkept downloads also show in Library › Files as a labelled "Downloads"
+    59	group? Fable yes (55%); Opus and Astra no.
+    60	
+    61	Test: 500 mixed items at 960 and 1440 px wide. Find yesterday's PDF, compare similar files, return to
+    62	the page you were working on. Confidence: rail first 75-80% (all three).
+
+codex
+The strongest fit is making small apps from evidence a person deliberately keeps. The syntheses also set two limits: Library stays quiet, and sign-in access never becomes blanket permission. I’m separating reusable apps from reusable instructions and weighing whether a design canvas earns its place.
+
+codex
+Yes. “Design + Code” fits Workshop as a way to make something. My strongest recommendation is to make **small apps from Project evidence** its centre.
+
+The brief describes a finished tracker spike. Model generation and repository work would extend that scope. This review treats them as proposals. [brief-7-workshop.md:19](/Users/afurculita/Developer/dunton/.work/shape-presets/brief-7-workshop.md:19)
+
+My ranked recommendation:
+
+1. **Start with useful Crafts built around kept pages. Confidence: 90%.** Make comparison boards, application trackers, reading tools and dashboards. Dunton’s advantage is the return trip to the evidence, in the right Project and sign-in. A tracker fed by five selected pages is a strong first case. A universal app builder is a much larger bet.
+
+   Documents, pages, slides, charts and designs can be kept outputs. A dashboard becomes a Craft when it maintains data and offers repeatable actions. An exported dashboard is an Artifact. Dunton can assemble cited drafts and hand them to the person’s chosen editor.
+
+2. **Offer “Make” inside the Project. Confidence: 85%.** Open a focused making view on request. Keep creation tools out of the resting screen. After a useful Run, offer “Save as a Skill” for repeating the method. Offer “Make a tracker” when the result would benefit from persistent rows and controls.
+
+3. **Connect design and code tools before building a general canvas. Confidence: 75%.** A Craft needs a preview and simple layout controls. A full design canvas needs a separate demand case. Rich document editing, slide layout and repository editing already have natural homes.
+
+   “Design in codebase” plausibly combines a Code Environment, a Coding Run and a Development Session. The environment supplies the working code. The Run performs an approved job. The session carries the ongoing work. A Craft could be one result. This is a conceptual mapping; the permitted sources do not establish the implementation contracts. [brief-7-workshop.md:24](/Users/afurculita/Developer/dunton/.work/shape-presets/brief-7-workshop.md:24)
+
+The four say-back sentences should be:
+
+- **Craft:** “A small app I add to a Project to keep and work with its own data.”
+- **Skill:** “A way of doing a job that I can reuse.”
+- **Run:** “One attempt to do a job, with a record of what happened.”
+- **Artifact:** “A result I can keep, open or share.”
+
+The distinction is behaviour, method, event and output.
+
+A Craft can offer “Refresh prices.” That action starts a Run using a Skill. A schedule starts those Runs at agreed times. The schedule belongs to the saved job. The Craft displays its status and results. An exported report is an Artifact.
+
+Show these nouns where they help explain an action. Avoid presenting four object types during creation. The existing synthesis already places repetition on the Run receipt. [power-synthesis.md:15](/Users/afurculita/Developer/dunton/.work/shape-presets/power-synthesis.md:15)
+
+All four building routes should meet at the same review:
+
+- **By hand:** choose fields, views and simple rules.
+- **From a kit:** adapt a working template.
+- **By asking:** generate an inspectable draft from selected evidence.
+- **From someone else:** inspect a versioned Craft definition.
+
+Start with templates and hand configuration. Let model generation target the same constrained format first. Shared Crafts bring no private data, credentials or approvals.
+
+Preview with sample data before activation. Review what the Craft stores, reads and can do. Keep the reusable definition separate from each Project’s data and grants. That separation follows the brief’s Craft model. [brief-7-workshop.md:22](/Users/afurculita/Developer/dunton/.work/shape-presets/brief-7-workshop.md:22)
+
+A new person should first meet making through **“Add to this space” → “Make…”**, or through a relevant result they just produced. ⌘K provides direct access. No onboarding gallery is needed.
+
+An added Craft appears on its Project page. Library can find it through a **Made** filter. The result should distinguish the reusable definition from its Project instances. Opening an instance must preserve its Project context. Library remains the same expandable panel. [everything-synthesis.md:48](/Users/afurculita/Developer/dunton/.work/shape-presets/everything-synthesis.md:48)
+
+```text
+Trip planning                         Add…
+Hotel shortlist
+
+Hotel          Saved price       Source
+Harbour        €140              Open ↗
+Garden         €165              Open ↗
+
+Prices captured 3 Nov
+Refresh…                         More…
+```
+
+“Refresh…” opens the scope and approval step. Construction controls appear through “Edit Craft.” The ordinary view stays about hotels.
+
+My naming preference is **Make** for the action and **Craft** for the reusable thing. Confidence: 75%. I would revisit Forgehouse before exposing it broadly.
+
+| Name | Recommendation | Vocabulary collision |
+|---|---|---|
+| Make | Use as the entry action | Broad; follow it with a concrete choice |
+| Workshop | Keep internally; test as the editor title | Can suggest a meeting |
+| Forgehouse | Reconsider | Adds a place users must learn |
+| Craft | Keep with “small app” explanation | Reusability overlaps with Skills |
+| Studio | Avoid for now | Promises extensive design tools |
+| Bench | Avoid | Purpose is unclear |
+| Apps | Use descriptively | Can mean web apps or extensions |
+| Helper | Avoid here | Already collides with Helpers |
+
+These are vocabulary checks within the supplied material.
+
+Security should remain visible at the moment it matters:
+
+- A Craft reads selected Resources and its own Project data by default. An open tab grants nothing.
+- Runtime validates durable writes. Craft UI cannot confer authority.
+- Account authorisation belongs to the Profile. Project bindings select the account used. Each Run receives its own bounded grant. [power-synthesis.md:23](/Users/afurculita/Developer/dunton/.work/shape-presets/power-synthesis.md:23)
+- Separate reading, local writing, execution, credential use and cloud transmission.
+- External writes need their own approval. “Add Craft” cannot authorise future purchases or messages.
+- Updates that widen access require fresh review. Imported instructions remain untrusted.
+- Banking stays in its own Profile. Preview exact rows locally. Use only a local model. Ask page by page, including under Full access. A schedule must wait when that approval is needed. These guards were accepted together. [power-synthesis.md:53](/Users/afurculita/Developer/dunton/.work/shape-presets/power-synthesis.md:53)
+
+Three bold ideas are worth testing:
+
+1. **Turn this comparison into a Craft.** Select a useful Run result and keep its structure as an editable app. Every imported value retains its source and capture date. **Risk:** a persuasive draft may become a trusted tool before its rules are checked.
+
+2. **Design beside the evidence.** Put a live Craft preview beside the selected pages. Let the person point to a value and choose where it belongs. **Risk:** convenience may encourage excessive capture.
+
+3. **Share the tool; keep the life private.** Share a Craft that installs with sample data and empty connections. Each recipient binds their own Project sources. **Risk:** malicious updates could exploit trust in an earlier version.
+
+The three biggest risks are:
+
+1. **Scope expansion.** Documents, slides, design and code could consume the roadmap. Prove one useful tracker and its return use first.
+2. **False freshness.** A dashboard can look current while showing old captures. Put capture dates and failed refreshes beside affected values.
+3. **Hidden authority.** A friendly app can obscure account access and recurring execution. Make every active job inspectable and stoppable from the Craft.
+tokens used
+17.853
+Yes. “Design + Code” fits Workshop as a way to make something. My strongest recommendation is to make **small apps from Project evidence** its centre.
+
+The brief describes a finished tracker spike. Model generation and repository work would extend that scope. This review treats them as proposals. [brief-7-workshop.md:19](/Users/afurculita/Developer/dunton/.work/shape-presets/brief-7-workshop.md:19)
+
+My ranked recommendation:
+
+1. **Start with useful Crafts built around kept pages. Confidence: 90%.** Make comparison boards, application trackers, reading tools and dashboards. Dunton’s advantage is the return trip to the evidence, in the right Project and sign-in. A tracker fed by five selected pages is a strong first case. A universal app builder is a much larger bet.
+
+   Documents, pages, slides, charts and designs can be kept outputs. A dashboard becomes a Craft when it maintains data and offers repeatable actions. An exported dashboard is an Artifact. Dunton can assemble cited drafts and hand them to the person’s chosen editor.
+
+2. **Offer “Make” inside the Project. Confidence: 85%.** Open a focused making view on request. Keep creation tools out of the resting screen. After a useful Run, offer “Save as a Skill” for repeating the method. Offer “Make a tracker” when the result would benefit from persistent rows and controls.
+
+3. **Connect design and code tools before building a general canvas. Confidence: 75%.** A Craft needs a preview and simple layout controls. A full design canvas needs a separate demand case. Rich document editing, slide layout and repository editing already have natural homes.
+
+   “Design in codebase” plausibly combines a Code Environment, a Coding Run and a Development Session. The environment supplies the working code. The Run performs an approved job. The session carries the ongoing work. A Craft could be one result. This is a conceptual mapping; the permitted sources do not establish the implementation contracts. [brief-7-workshop.md:24](/Users/afurculita/Developer/dunton/.work/shape-presets/brief-7-workshop.md:24)
+
+The four say-back sentences should be:
+
+- **Craft:** “A small app I add to a Project to keep and work with its own data.”
+- **Skill:** “A way of doing a job that I can reuse.”
+- **Run:** “One attempt to do a job, with a record of what happened.”
+- **Artifact:** “A result I can keep, open or share.”
+
+The distinction is behaviour, method, event and output.
+
+A Craft can offer “Refresh prices.” That action starts a Run using a Skill. A schedule starts those Runs at agreed times. The schedule belongs to the saved job. The Craft displays its status and results. An exported report is an Artifact.
+
+Show these nouns where they help explain an action. Avoid presenting four object types during creation. The existing synthesis already places repetition on the Run receipt. [power-synthesis.md:15](/Users/afurculita/Developer/dunton/.work/shape-presets/power-synthesis.md:15)
+
+All four building routes should meet at the same review:
+
+- **By hand:** choose fields, views and simple rules.
+- **From a kit:** adapt a working template.
+- **By asking:** generate an inspectable draft from selected evidence.
+- **From someone else:** inspect a versioned Craft definition.
+
+Start with templates and hand configuration. Let model generation target the same constrained format first. Shared Crafts bring no private data, credentials or approvals.
+
+Preview with sample data before activation. Review what the Craft stores, reads and can do. Keep the reusable definition separate from each Project’s data and grants. That separation follows the brief’s Craft model. [brief-7-workshop.md:22](/Users/afurculita/Developer/dunton/.work/shape-presets/brief-7-workshop.md:22)
+
+A new person should first meet making through **“Add to this space” → “Make…”**, or through a relevant result they just produced. ⌘K provides direct access. No onboarding gallery is needed.
+
+An added Craft appears on its Project page. Library can find it through a **Made** filter. The result should distinguish the reusable definition from its Project instances. Opening an instance must preserve its Project context. Library remains the same expandable panel. [everything-synthesis.md:48](/Users/afurculita/Developer/dunton/.work/shape-presets/everything-synthesis.md:48)
+
+```text
+Trip planning                         Add…
+Hotel shortlist
+
+Hotel          Saved price       Source
+Harbour        €140              Open ↗
+Garden         €165              Open ↗
+
+Prices captured 3 Nov
+Refresh…                         More…
+```
+
+“Refresh…” opens the scope and approval step. Construction controls appear through “Edit Craft.” The ordinary view stays about hotels.
+
+My naming preference is **Make** for the action and **Craft** for the reusable thing. Confidence: 75%. I would revisit Forgehouse before exposing it broadly.
+
+| Name | Recommendation | Vocabulary collision |
+|---|---|---|
+| Make | Use as the entry action | Broad; follow it with a concrete choice |
+| Workshop | Keep internally; test as the editor title | Can suggest a meeting |
+| Forgehouse | Reconsider | Adds a place users must learn |
+| Craft | Keep with “small app” explanation | Reusability overlaps with Skills |
+| Studio | Avoid for now | Promises extensive design tools |
+| Bench | Avoid | Purpose is unclear |
+| Apps | Use descriptively | Can mean web apps or extensions |
+| Helper | Avoid here | Already collides with Helpers |
+
+These are vocabulary checks within the supplied material.
+
+Security should remain visible at the moment it matters:
+
+- A Craft reads selected Resources and its own Project data by default. An open tab grants nothing.
+- Runtime validates durable writes. Craft UI cannot confer authority.
+- Account authorisation belongs to the Profile. Project bindings select the account used. Each Run receives its own bounded grant. [power-synthesis.md:23](/Users/afurculita/Developer/dunton/.work/shape-presets/power-synthesis.md:23)
+- Separate reading, local writing, execution, credential use and cloud transmission.
+- External writes need their own approval. “Add Craft” cannot authorise future purchases or messages.
+- Updates that widen access require fresh review. Imported instructions remain untrusted.
+- Banking stays in its own Profile. Preview exact rows locally. Use only a local model. Ask page by page, including under Full access. A schedule must wait when that approval is needed. These guards were accepted together. [power-synthesis.md:53](/Users/afurculita/Developer/dunton/.work/shape-presets/power-synthesis.md:53)
+
+Three bold ideas are worth testing:
+
+1. **Turn this comparison into a Craft.** Select a useful Run result and keep its structure as an editable app. Every imported value retains its source and capture date. **Risk:** a persuasive draft may become a trusted tool before its rules are checked.
+
+2. **Design beside the evidence.** Put a live Craft preview beside the selected pages. Let the person point to a value and choose where it belongs. **Risk:** convenience may encourage excessive capture.
+
+3. **Share the tool; keep the life private.** Share a Craft that installs with sample data and empty connections. Each recipient binds their own Project sources. **Risk:** malicious updates could exploit trust in an earlier version.
+
+The three biggest risks are:
+
+1. **Scope expansion.** Documents, slides, design and code could consume the roadmap. Prove one useful tracker and its return use first.
+2. **False freshness.** A dashboard can look current while showing old captures. Put capture dates and failed refreshes beside affected values.
+3. **Hidden authority.** A friendly app can obscure account access and recurring execution. Make every active job inspectable and stoppable from the Craft.

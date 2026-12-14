@@ -1,0 +1,53 @@
+/* ─── DUNTON — Web Fonts ───────────────────────────────────────
+   Loaded via @fontsource (self-hosted, no CDN — the Claude Design
+   export served Google-hosted substitutes; production self-hosts).
+   Import this file before tokens.css in your global stylesheet.
+
+   The instrument pairing (ratified in the Claude Design session):
+     Display / identity — Bricolage Grotesque (300–800, optical sizing;
+                          the identity register is 300 lowercase — the
+                          `dunton` wordmark, the big tray count, the
+                          receipt's lowercase `saved`)
+     UI / body          — IBM Plex Sans (13–14px register)
+     Counts / receipts  — IBM Plex Mono (tabular; no variable build
+                          upstream — static 400/500/600)
+
+   Heading-font roster alternates (Tweaks panel) load lazily below.
+   ─────────────────────────────────────────────────────────────── */
+
+/* Display + identity — characterful grotesque with optical sizing */
+@import '@fontsource-variable/bricolage-grotesque';
+
+/* UI / body — IBM Plex Sans, the instrument's prose voice */
+@import '@fontsource-variable/ibm-plex-sans';
+
+/* Counts, receipts, meta — IBM Plex Mono (static weights) */
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource/ibm-plex-mono/600.css';
+
+/* Heading-font roster alternates (distinctive grotesques) */
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/geist';
+
+/* ─── CSS Custom Properties ─── */
+:root {
+  --font-display: 'Bricolage Grotesque Variable', 'IBM Plex Sans Variable', system-ui, sans-serif;
+  --heading-font: 'Bricolage Grotesque Variable', 'IBM Plex Sans Variable', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans Variable', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ─── Optical sizing + body OpenType defaults ─── */
+body {
+  font-optical-sizing: auto;
+  font-feature-settings:
+    'kern' 1,
+    'liga' 1,
+    'calt' 1;
+}
+
+/* Counts that never jitter (`12 sources`, sizes, timestamps, receipts). */
+.dn-num {
+  font-variant-numeric: tabular-nums lining-nums;
+}

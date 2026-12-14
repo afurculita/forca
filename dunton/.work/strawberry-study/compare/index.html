@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton · Places, after Strawberry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+/* Dunton Cream tokens, as on the canvas (kit.css), copied from page-actions-brainstorm/compare. */
+:root{
+  --bg:#FFF7EC;--card:#FFFDF6;--raised:#FDF3E0;--pop:#FFFFFF;--well:#F7EAD3;
+  --fg:#33291F;--muted:#6B5B49;--subtle:#75644F;
+  --line:#33291F1A;--line2:#33291F33;
+  --primary:#B23374;--on-primary:#FFF9EF;--accent:#E4599B;--wash:#E4599B24;
+  --chrome-ground:#FCE4EF;--chrome-ink:#A62E6B;
+  --tray-ground:#DDF6EE;--tray-ink:#116656;
+  --review-ground:#FFF1C6;--review-ink:#7A5A0A;
+  --status-ground:#EDE7FE;--status-ink:#5A36C9;
+  --link:#1F5FBF;--wait:#C27A12;
+}
+:root[data-theme="dark"]{
+  --bg:#1E1914;--card:#251F19;--raised:#2B241D;--pop:#2F2820;--well:#16120E;
+  --fg:#F3E9DA;--muted:#C9B9A3;--subtle:#B3A28B;
+  --line:#F3E9DA1A;--line2:#F3E9DA33;
+  --primary:#E46AA6;--on-primary:#1E1914;--accent:#E4599B;--wash:#E4599B2E;
+  --chrome-ground:#3A2230;--chrome-ink:#F3A9CB;
+  --tray-ground:#173A33;--tray-ink:#8FE0CB;
+  --review-ground:#3D3216;--review-ink:#F2D58A;
+  --status-ground:#2B2448;--status-ink:#C5B5FF;
+  --link:#8DB6F5;--wait:#F2B544;
+}
+*{box-sizing:border-box}
+:where(body) p,:where(body) h1,:where(body) h2,:where(body) h3,:where(body) h4,:where(body) ul,:where(body) ol{margin:0}
+html,body{height:100%}
+body{margin:0;background:var(--well);color:var(--fg);font-family:'IBM Plex Sans',sans-serif;font-size:14px;line-height:1.45;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+.app{flex:1;min-height:0;display:flex;padding:12px 16px 16px}
+
+/* Window */
+.win{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line2);border-radius:12px;overflow:hidden;position:relative}
+.strip{display:flex;align-items:flex-end;gap:4px;padding:10px 12px 0;background:var(--raised);border-bottom:1px solid var(--line);min-height:44px;overflow:hidden}
+.lights{display:flex;gap:7px;align-self:center;margin-right:10px;flex:none}
+.lights i{width:12px;height:12px;border-radius:50%;background:var(--line2);display:block}
+.tab{display:flex;align-items:center;gap:8px;max-width:210px;min-width:0;padding:7px 12px;border:1px solid transparent;border-bottom:none;border-radius:8px 8px 0 0;background:none;color:var(--muted);font-size:13px;white-space:nowrap}
+.tab span.tt{overflow:hidden;text-overflow:ellipsis}
+.tab.on{background:var(--bg);color:var(--fg);border-color:var(--line)}
+.tab:not(.on):hover{color:var(--fg);background:#33291F0A}
+.fav{width:14px;height:14px;border-radius:3px;flex:none;background:var(--line2);display:grid;place-items:center;font-size:9px;font-weight:700;color:#FFF7EC}
+.fav.pl{background:var(--chrome-ground);color:var(--chrome-ink)}
+.fav.pl svg{width:10px;height:10px}
+.tx{display:grid;place-items:center;width:16px;height:16px;border-radius:4px;color:var(--subtle);flex:none;margin-left:auto}
+.tx:hover{background:var(--wash);color:var(--fg)}
+.tx svg{width:10px;height:10px}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--bg);position:relative}
+.ib{width:32px;height:32px;display:grid;place-items:center;border:none;background:none;border-radius:8px;color:var(--muted);flex:none}
+.ib:hover{background:var(--wash)}
+.spw{position:relative;display:inline-flex;flex:none;min-width:0}
+.space{display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;border:1px solid var(--line2);border-radius:999px;background:var(--card);font-size:13px;white-space:nowrap;min-width:0}
+.space .dot,.plate .dot,.ident .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
+.space b{font-weight:600}
+.space .sep{color:var(--subtle)}
+.space.open,.plate.open,.ident.open{border-color:var(--primary);box-shadow:0 0 0 3px var(--wash)}
+/* Waiting for you: a small dot on the space label */
+.wdot{position:absolute;top:-4px;right:-4px;width:14px;height:14px;padding:0;border-radius:50%;background:var(--wait);border:2.5px solid var(--bg);z-index:2}
+.wdot:hover{box-shadow:0 0 0 4px #C27A1233}
+.addr{flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:34px;padding:0 4px;border-radius:9px;background:var(--raised);border:1px solid var(--line);font-size:13px;position:relative}
+.addr.focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--wash);background:var(--pop)}
+.site{display:flex;align-items:center;gap:5px;height:26px;padding:0 8px;border:none;border-radius:7px;background:var(--card);color:var(--muted);font-size:12px;flex:none}
+.addr input{flex:1;min-width:0;border:none;background:none;outline:none;height:100%;font-size:13px}
+.addr input::placeholder{color:var(--muted)}
+.addr .shown{display:flex;align-items:center;flex:1;min-width:0;border:none;background:none;padding:0;color:var(--fg);font-size:13px;text-align:left}
+.addr .shown span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.addr .shown .scheme{color:var(--subtle)}
+.content{flex:1;min-height:0;display:flex;position:relative;overflow:hidden}
+.view{flex:1;min-width:0;overflow:auto;position:relative}
+
+/* Layouts: Vertical tabs, Sidebar only, One row (copied from place-prototype) */
+.row{flex:1;min-height:0;display:flex}
+.row>.content{flex:1;min-width:0}
+.col{flex:none;display:flex;flex-direction:column;gap:2px;background:var(--raised);border-right:1px solid var(--line);padding:8px 8px 10px;min-height:0;overflow:hidden}
+.col.vt{width:232px}
+.col.sb{width:256px;overflow:visible;position:relative;z-index:5}
+.col .head{display:flex;align-items:center;gap:2px;padding:2px 0 8px}
+.col .head .lights{margin-right:auto}
+.col .addr{flex:none;min-width:0;margin-bottom:6px;background:var(--card)}
+.col .addr .sugg{right:auto;width:560px}
+.newrow,.vtab{display:flex;align-items:center;gap:9px;width:100%;height:32px;padding:0 10px;border:none;background:none;border-radius:8px;font-size:13px;color:var(--muted);text-align:left;min-width:0;flex:none}
+.newrow:hover,.vtab:hover{background:var(--wash)}
+.vtab .tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vtab.on{background:var(--pop);color:var(--fg);box-shadow:0 1px 3px #33291F1F}
+.tlist{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.ident{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;padding:8px 10px;margin-bottom:6px;border:1px solid transparent;border-radius:10px;background:none;text-align:left}
+.ident:hover{background:var(--wash)}
+.ident b{font-size:15px;font-weight:600;line-height:1.2}
+.ident small{font-size:12px;color:var(--subtle);display:flex;gap:6px;align-items:center}
+.col .spw{display:flex;width:100%}
+.col .spw .wdot{top:6px;right:6px;border-color:var(--raised)}
+.bar.one{gap:6px;padding:7px 10px;background:var(--raised)}
+.bar.one .lights{margin-right:6px}
+.plate{display:inline-grid;grid-template-columns:auto auto;column-gap:7px;align-items:center;height:36px;padding:0 10px;border:1px solid var(--line2);border-radius:10px;background:var(--card);text-align:left;line-height:1.15;flex:none}
+.plate .dot{grid-row:1/span 2}
+.plate small{font-size:11px;color:var(--subtle)}
+.plate b{font-size:13px;font-weight:600}
+.otabs{flex:1;min-width:0;display:flex;align-items:center;gap:4px}
+.otabs .addr{flex:1 1 520px;min-width:260px;max-width:640px}
+.otabs .addr .sugg{right:auto;width:max(100%,560px)}
+.otab{display:flex;align-items:center;gap:7px;flex:0 1 130px;min-width:40px;height:32px;padding:0 10px;border:none;border-radius:8px;background:none;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden}
+.otab:hover{background:var(--wash)}
+.otab .tt{overflow:hidden;text-overflow:ellipsis}
+
+/* Buttons */
+.btn{height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--line2);background:var(--card);font-size:13.5px;font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--wash)}
+.btn.primary{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.small{height:28px;padding:0 10px;font-size:12.5px}
+.btn.ghost{border-color:transparent;background:none;color:var(--primary)}
+.link{border:none;background:none;padding:0;color:var(--primary);font-weight:500;font-size:inherit;text-align:left}
+.link:hover{text-decoration:underline}
+.meta{font-size:12px;color:var(--subtle)}
+.state{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:999px;background:var(--tray-ground);color:var(--tray-ink);white-space:nowrap;font-weight:500}
+.state.draft{background:var(--review-ground);color:var(--review-ink)}
+.state.run{background:var(--status-ground);color:var(--status-ink)}
+.state.plain{background:var(--raised);color:var(--muted)}
+.state.wait{background:var(--review-ground);color:var(--review-ink)}
+.state.wait::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--wait);margin-right:6px;vertical-align:1px}
+
+/* Menus */
+.menu{position:absolute;z-index:19;width:330px;background:var(--pop);border:1px solid var(--line2);border-radius:12px;padding:6px;box-shadow:0 14px 40px #33291F2E}
+.menu h3{font-size:11.5px;font-weight:500;color:var(--subtle);padding:8px 10px 4px;letter-spacing:.04em;text-transform:uppercase}
+.mi{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:none;background:none;border-radius:8px;text-align:left;font-size:14px;color:var(--fg)}
+.mi:hover,.mi.hi{background:var(--wash)}
+.mi svg{flex:none;color:var(--muted)}
+.mi .k{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--subtle);white-space:nowrap}
+.mi .two{display:flex;flex-direction:column;gap:1px;min-width:0}
+.mi .two small{font-size:12px;color:var(--subtle);line-height:1.35}
+.mi[aria-disabled="true"]{opacity:.55;cursor:default}
+.mi.waitrow{background:var(--review-ground);color:var(--fg);margin-bottom:4px}
+.mi.waitrow small{color:var(--review-ink)}
+.mi .wd8{width:9px;height:9px;border-radius:50%;background:var(--wait);flex:none;margin:0 3px}
+.hr{height:1px;background:var(--line);margin:6px 4px}
+.sw{width:40px;height:24px;border-radius:999px;background:var(--line2);border:none;position:relative;flex:none;margin-left:auto;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--primary)}
+.sw.on::after{left:19px}
+.srow{display:flex;align-items:center;gap:14px;padding:12px 2px;border-top:1px solid var(--line)}
+.srow:first-child{border-top:none}
+.srow .two{display:flex;flex-direction:column;min-width:0;gap:2px}
+.srow .two b{font-weight:600}
+.srow .two small{font-size:12.5px;color:var(--muted);line-height:1.4}
+.sugg{position:absolute;left:0;right:0;top:40px;z-index:19;background:var(--pop);border:1px solid var(--line2);border-radius:12px;padding:6px;box-shadow:0 14px 40px #33291F2E}
+.sugg .ret{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--subtle)}
+.mi.sched{background:var(--status-ground);margin-bottom:4px}
+.mi.sched.hi,.mi.sched:hover{box-shadow:inset 0 0 0 1px var(--status-ink)}
+.mi.sched svg{color:var(--status-ink)}
+.mi.sched .two span{color:var(--status-ink);font-weight:600}
+.mi.sched .two small{color:var(--status-ink);opacity:.9}
+.mi.offcard{background:var(--review-ground)}
+.mi.offcard .two small{color:var(--review-ink)}
+.ctx{position:absolute;z-index:22;width:250px;background:var(--pop);border:1px solid var(--line2);border-radius:10px;padding:5px;box-shadow:0 14px 40px #33291F33}
+.ctx .mi{font-size:13.5px;padding:7px 10px}
+.toast{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;padding:10px 14px;border-radius:10px;background:var(--fg);color:var(--bg);font-size:13px;z-index:30;max-width:min(560px,90%)}
+.toast button{border:none;background:none;color:#FFC0DC;font-weight:600;white-space:nowrap}
+:root[data-theme="dark"] .toast button{color:var(--primary)}
+.scrim{position:absolute;inset:0;z-index:24;background:#33291F24}
+.pal{position:absolute;left:50%;top:64px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));z-index:25;background:var(--pop);border:1px solid var(--line2);border-radius:14px;box-shadow:0 20px 60px #33291F40;padding:6px}
+.palin{display:flex;align-items:center;gap:8px;height:44px;padding:0 10px;border-bottom:1px solid var(--line);margin-bottom:4px;color:var(--muted)}
+.palin input{flex:1;border:none;outline:none;background:none;font-size:15px;color:var(--fg)}
+.palin .k{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--subtle)}
+
+/* The study's own bar (outside the browser window) */
+.cmp{flex:none;display:flex;flex-direction:column;gap:7px;padding:14px 16px 0}
+.cmp-row{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.cmp h1{font-family:'Bricolage Grotesque',sans-serif;font-size:19px;font-weight:650;letter-spacing:-.01em}
+.cmp .grow{flex:1}
+.cmp .lbl{font-size:12.5px;color:var(--subtle)}
+.opts{display:flex;gap:3px;padding:3px;border-radius:10px;background:var(--raised);border:1px solid var(--line)}
+.opts button{border:none;background:none;border-radius:7px;padding:6px 12px;font-size:13px;color:var(--muted);white-space:nowrap}
+.opts button b{font-weight:600;margin-right:3px}
+.opts button.on{background:var(--pop);color:var(--fg);font-weight:500;box-shadow:0 1px 3px #33291F22}
+.opts button.on b{color:var(--primary)}
+.tog{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);white-space:nowrap}
+.tog .sw{margin-left:0;width:34px;height:20px}
+.tog .sw::after{width:14px;height:14px}
+.tog .sw.on::after{left:17px}
+.desc{font-size:13.5px;color:var(--fg);max-width:1100px}
+.desc b{font-weight:600}
+.desc em{font-style:normal;color:var(--tray-ink);background:var(--tray-ground);border-radius:999px;padding:1px 8px;font-size:12px;margin-left:4px}
+.hint{font-size:12.5px;color:var(--subtle)}
+.hint kbd,.kbd{font-family:'IBM Plex Mono',monospace;font-size:11.5px;padding:0 5px;border:1px solid var(--line2);border-radius:5px;background:var(--card);color:var(--muted)}
+
+/* Q1 · A: earned rows in the column */
+.earned{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:2px 0 8px;margin:2px 0 6px;border-bottom:1px solid var(--line);flex:none}
+.earned button{display:flex;align-items:center;gap:7px;height:28px;padding:0 8px;border:none;background:none;border-radius:7px;font-size:12.5px;color:var(--muted);min-width:0;position:relative}
+.earned button:hover{background:var(--wash);color:var(--fg)}
+.earned button.on{background:var(--pop);color:var(--fg);box-shadow:0 1px 3px #33291F1F}
+.earned svg{width:13px;height:13px;flex:none}
+.earned em,.pinb em{font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--subtle);margin-left:auto}
+.earned .wd8,.pinb .wd8{width:7px;height:7px;border-radius:50%;background:var(--wait);flex:none}
+/* Q1 · B: two pin slots by the address */
+.pins{display:flex;gap:4px;flex:none}
+.col .pins{margin:-2px 0 8px}
+.col .pins .pinb{flex:1}
+.pinb{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:12.5px;color:var(--fg);white-space:nowrap;min-width:0}
+.pinb:hover{background:var(--wash)}
+.pinb.on{border-color:var(--primary);background:var(--chrome-ground);color:var(--chrome-ink)}
+.pinb svg{width:13px;height:13px;color:var(--muted);flex:none}
+
+/* Place pages: dunton://chats, runs, skills, files */
+.placepg{max-width:940px;padding:30px 44px 80px}
+.phd{display:flex;align-items:flex-end;gap:12px 20px;flex-wrap:wrap;margin-bottom:18px}
+.phd .grow{flex:1;min-width:240px}
+.phd h1{font-family:'Bricolage Grotesque',sans-serif;font-size:30px;font-weight:650;letter-spacing:-.01em;line-height:1.1}
+.pline{color:var(--muted);margin-top:5px;font-size:14.5px}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:9px;background:var(--raised);border:1px solid var(--line);flex:none}
+.seg button{border:none;background:none;border-radius:6px;padding:5px 11px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.seg button.on{background:var(--pop);color:var(--fg);box-shadow:0 1px 3px #33291F22;font-weight:500}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.fchip{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:var(--card);font-size:13px;color:var(--muted);white-space:nowrap}
+.fchip:hover{background:var(--wash)}
+.fchip.on{border-color:var(--primary);background:var(--chrome-ground);color:var(--chrome-ink);font-weight:500}
+.fchip em{font-style:normal;margin-left:5px;opacity:.75;font-family:'IBM Plex Mono',monospace;font-size:11.5px}
+.fchip .wd8{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--wait);margin-right:6px;vertical-align:1px}
+.banner{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:11px 14px;border-radius:10px;font-size:13.5px;margin-bottom:16px}
+.banner p{flex:1;min-width:200px}
+.banner.off{background:var(--review-ground);color:var(--review-ink)}
+.banner.off .link{color:var(--review-ink);text-decoration:underline}
+.banner.wait{background:var(--review-ground);color:var(--fg);border:1px solid #C27A1255}
+.banner.wait .wd8{width:9px;height:9px;border-radius:50%;background:var(--wait);flex:none}
+.banner.calm{background:var(--raised);color:var(--muted)}
+.sec{font-size:11.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--subtle);margin:28px 0 10px;display:flex;align-items:center;gap:10px}
+.sec::after{content:'';flex:1;height:1px;background:var(--line)}
+.sec:first-of-type{margin-top:6px}
+.list{border-top:1px solid var(--line)}
+.crow{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 12px;align-items:start;width:100%;padding:13px 8px;border:none;border-bottom:1px solid var(--line);background:none;text-align:left;border-radius:0}
+.crow:hover{background:var(--wash)}
+.ci{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--raised);color:var(--muted)}
+.ci.runi{background:var(--status-ground);color:var(--status-ink)}
+.crow .ct{display:flex;flex-direction:column;gap:2px;min-width:0}
+.crow .ct b{font-weight:500;font-size:14.5px}
+.crow.unread .ct b{font-weight:650}
+.crow .sn{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow .src{font-size:12px;color:var(--subtle)}
+.crow .src .r{color:var(--status-ink)}
+.crow .rt{display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:12px;color:var(--subtle);white-space:nowrap}
+.udot{width:8px;height:8px;border-radius:50%;background:var(--primary)}
+.empty{padding:22px 8px;color:var(--muted);font-size:13.5px}
+/* Runs */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);margin-bottom:12px}
+.wdy{padding:8px 8px 10px;border-right:1px solid var(--line);min-height:70px;min-width:0}
+.wdy:last-child{border-right:none}
+.wdy .dl{font-size:12px;color:var(--subtle)}
+.wdy.today{background:var(--bg)}
+.wdy.today .dl{color:var(--primary);font-weight:600}
+.wev{display:block;margin-top:6px;font-size:11.5px;padding:3px 6px;border-radius:6px;background:var(--status-ground);color:var(--status-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.week.off .wev{background:var(--raised);color:var(--subtle);text-decoration:line-through}
+.rcard{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px 16px;margin-bottom:10px}
+.rcard.fresh{border-color:var(--status-ink);box-shadow:0 0 0 3px var(--status-ground)}
+.rcard.paused{background:none;border-style:dashed}
+.rcard.dim .sent{color:var(--muted)}
+.sent{display:block;font-family:'IBM Plex Serif',serif;font-size:17.5px;line-height:1.45;border:none;background:none;padding:0;text-align:left;color:var(--fg);cursor:text}
+.sent:hover{text-decoration:underline;text-decoration-style:dotted;text-decoration-color:var(--line2);text-underline-offset:4px}
+.rcard .rmeta{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;margin-top:7px;font-size:12.5px;color:var(--subtle)}
+.rcard .rmeta .link{font-size:12.5px}
+.redit{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;align-items:start}
+.flab{font-size:12px;color:var(--subtle);margin-bottom:6px}
+.sentin{width:100%;font-family:'IBM Plex Serif',serif;font-size:17px;line-height:1.45;padding:10px 12px;border:1px solid var(--primary);border-radius:10px;background:var(--pop);box-shadow:0 0 0 3px var(--wash);resize:vertical;outline:none;color:var(--fg);min-height:76px}
+.parse{margin-top:8px;font-size:13px;color:var(--status-ink);background:var(--status-ground);border-radius:8px;padding:7px 10px}
+.parse.bad{color:var(--review-ink);background:var(--review-ground)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.hrow{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:4px 14px;align-items:center;width:100%;padding:12px 8px;border:none;border-bottom:1px solid var(--line);background:none;text-align:left}
+.hrow:hover{background:var(--wash)}
+.hrow .hw{font-size:12.5px;color:var(--subtle);font-family:'IBM Plex Mono',monospace}
+.hrow .ht{display:flex;flex-direction:column;min-width:0}
+.hrow .ht span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow .ht small{color:var(--muted);font-size:12.5px}
+.rcptbox{padding:12px 16px 14px 172px;border-bottom:1px solid var(--line);background:var(--card)}
+.rcpt{display:grid;grid-template-columns:96px 1fr;gap:5px 12px;font-size:13px}
+.rcpt span{color:var(--subtle)}
+/* Skills */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.skc{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px 16px;display:flex;flex-direction:column;gap:7px}
+.skc .top{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+.skc h4{font-size:15.5px;font-weight:600;flex:1;line-height:1.3}
+.skc .purpose{font-size:13.5px;line-height:1.45}
+.skc dl{display:grid;grid-template-columns:88px 1fr;gap:3px 10px;font-size:12.5px;margin:2px 0 0}
+.skc dt{color:var(--subtle)}
+.skc dd{margin:0;color:var(--fg)}
+.skc .tryline{font-size:12.5px;color:var(--status-ink);background:var(--status-ground);border-radius:8px;padding:6px 9px}
+.skc .tryline.off{color:var(--review-ink);background:var(--review-ground)}
+/* Files */
+.made{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.mcard{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;display:flex;flex-direction:column}
+.mthumb{height:96px;background:var(--raised);border-bottom:1px solid var(--line);padding:14px 18px 0;overflow:hidden}
+.mthumb .pgx{height:100%;background:var(--pop);border:1px solid var(--line);border-bottom:none;border-radius:6px 6px 0 0;padding:10px 12px;background-image:repeating-linear-gradient(var(--pop) 0 9px,var(--line2) 9px 10px);background-clip:content-box}
+.mthumb .tbl{height:100%;background:var(--pop);border:1px solid var(--line);border-bottom:none;border-radius:6px 6px 0 0;background-image:linear-gradient(90deg,transparent 0 32%,var(--line2) 32% calc(32% + 1px),transparent 0 66%,var(--line2) 66% calc(66% + 1px),transparent 0),repeating-linear-gradient(var(--pop) 0 15px,var(--line2) 15px 16px)}
+.mbody{padding:10px 14px 13px;display:flex;flex-direction:column;gap:3px}
+.mbody b{font-weight:600;font-size:14px}
+.mby{margin-top:6px;font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:flex-start;border:none;background:none;padding:4px 6px;margin-left:-6px;border-radius:7px;text-align:left;line-height:1.4}
+.mby:hover{background:var(--wash)}
+.mby u{text-decoration:none;color:var(--primary);font-weight:500}
+.mby:hover u{text-decoration:underline}
+.mby svg{flex:none;margin-top:2px;color:var(--status-ink)}
+.frow{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:9px 8px;border-bottom:1px solid var(--line);font-size:13.5px}
+.frow svg{color:var(--muted)}
+.frow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frow .meta{white-space:nowrap}
+/* A chat, with its scope card */
+.chatpg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;padding:26px 40px 70px;max-width:1160px}
+.chatmain{max-width:700px;min-width:0}
+.crumb{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.chatmain h1{font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:650;letter-spacing:-.01em;line-height:1.15;margin-top:6px}
+.chatmain .cmeta{margin-top:4px;font-size:13px;color:var(--subtle)}
+.chatmain .cmeta .r{color:var(--status-ink)}
+.msgs{margin-top:20px;display:flex;flex-direction:column;gap:16px}
+.q{align-self:flex-end;max-width:85%;padding:9px 13px;border-radius:12px;background:var(--chrome-ground);font-size:14.5px}
+.a{font-family:'IBM Plex Serif',serif;font-size:16px;line-height:1.65}
+.a p{margin:0 0 10px}
+.a p:last-child{margin-bottom:0}
+.cite{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:5px;background:var(--status-ground);color:var(--status-ink);font-family:'IBM Plex Sans',sans-serif;font-size:11px;font-weight:600;vertical-align:2px}
+.runv{border-left:2px solid var(--status-ink);padding:2px 0 2px 16px}
+.runv .who{font-size:12px;color:var(--status-ink);font-weight:600;margin-bottom:6px;display:flex;gap:6px;align-items:center}
+.runv .a{font-size:15.5px}
+.steps{display:flex;flex-direction:column;gap:4px;margin:8px 0 2px;font-size:13px;color:var(--muted);font-family:'IBM Plex Sans',sans-serif}
+.steps div::before{content:'✓  ';color:var(--tray-ink);font-weight:700}
+.lot{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;margin:10px 0 2px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-family:'IBM Plex Sans',sans-serif;font-size:13.5px;line-height:1.4}
+.lot i{display:block;height:52px;border-radius:6px;background:radial-gradient(circle at 50% 50%,#E9D8B5 0 22%,#C9A86A 23% 30%,#E9D8B5 31% 40%,#B99556 41% 47%,#E0C998 48%);}
+.lot small{color:var(--subtle)}
+.waitbox{border:1px solid #C27A1266;background:var(--review-ground);border-radius:12px;padding:14px 16px}
+.waitbox .wl{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.03em;color:var(--review-ink);margin-bottom:6px}
+.waitbox .wl i{width:9px;height:9px;border-radius:50%;background:var(--wait)}
+.waitbox p{font-size:14.5px}
+.waitbox textarea{width:100%;margin-top:10px;min-height:64px;border:1px solid var(--line2);border-radius:9px;background:var(--pop);padding:8px 10px;outline:none;resize:vertical}
+.waitbox textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--wash)}
+.you{align-self:flex-end;font-size:12.5px;color:var(--subtle)}
+.followup{margin-top:24px;display:flex;gap:8px;align-items:center;height:44px;padding:0 6px 0 14px;border:1px solid var(--line2);border-radius:12px;background:var(--pop)}
+.followup input{flex:1;min-width:0;border:none;outline:none;background:none}
+.followup.off{background:none;border-style:dashed;color:var(--subtle);font-size:13px}
+.scopec{position:sticky;top:20px;align-self:start;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px 16px 6px}
+.scopec .sch{font-weight:600;font-size:14px}
+.scopec .sline{font-size:12.5px;color:var(--muted);margin:2px 0 8px}
+.sg{padding:10px 0;border-top:1px solid var(--line)}
+.sg h4{font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--subtle);margin:0 0 6px}
+.sr{display:flex;align-items:flex-start;gap:8px;font-size:13px;padding:3px 0}
+.sr svg{flex:none;color:var(--muted);margin-top:2px}
+.sr .two{display:flex;flex-direction:column;min-width:0}
+.sr small{color:var(--subtle);font-size:12px}
+.sr .link{margin-left:auto;font-size:12.5px;white-space:nowrap}
+.sr.gone .two>span{color:var(--subtle);text-decoration:line-through}
+.sg .seg{margin-top:2px}
+.sg .mline{font-size:12px;color:var(--muted);margin-top:6px}
+/* The Project Home */
+.proj{min-height:100%;padding:34px 48px 70px;background:var(--bg)}
+.proj .eyebrow{font-size:12.5px;color:var(--subtle);display:flex;gap:8px;align-items:center}
+.proj .eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.proj h1{font-family:'Bricolage Grotesque',sans-serif;font-size:34px;font-weight:650;letter-spacing:-.015em;margin:4px 0 4px}
+.proj .lead{color:var(--muted);margin-bottom:22px;font-size:15px}
+.lines{max-width:760px;margin:0 0 30px}
+.lrow{display:flex;align-items:baseline;gap:14px;width:100%;padding:12px 6px;border:none;border-bottom:1px solid var(--line);background:none;text-align:left;font-family:'IBM Plex Serif',serif;font-size:18.5px;line-height:1.4;color:var(--fg)}
+.lrow:first-child{border-top:1px solid var(--line)}
+.lrow:hover{background:var(--wash)}
+.lrow .k{margin-left:auto;flex:none;font-family:'IBM Plex Sans',sans-serif;font-size:12px;color:var(--subtle);display:inline-flex;gap:5px;align-items:center}
+.lrow .k svg{width:12px;height:12px}
+.lfoot{display:flex;gap:14px;align-items:center;font-size:12.5px;color:var(--subtle);margin-top:8px;padding:0 6px}
+.pcols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;max-width:1040px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.box h2{font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center}
+.box .bl{font-size:12.5px;color:var(--muted);margin:2px 0 10px}
+.krow{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.krow svg{color:var(--muted);flex:none}
+.krow .meta{margin-left:auto;white-space:nowrap}
+.prow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--pop);margin-bottom:8px}
+.prow:hover{background:var(--wash)}
+.prow .ico{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--chrome-ground);color:var(--chrome-ink);flex:none}
+.prow .two{display:flex;flex-direction:column;min-width:0}
+.prow .two b{font-weight:600}
+.prow .two small{font-size:12px;color:var(--subtle);line-height:1.35}
+.prow em{font-style:normal;margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--subtle);display:flex;gap:6px;align-items:center}
+.prow em .wd8{width:8px;height:8px;border-radius:50%;background:var(--wait)}
+/* Sites (as they serve themselves) */
+.wk{background:#fff;min-height:100%;color:#202122;font-family:Arial,sans-serif;font-size:14px}
+.wk .hd{display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:1px solid #EAECF0}
+.wk .hd b{font-family:Georgia,serif;font-size:17px;font-weight:400}
+.wk .hd input{flex:0 1 320px;height:30px;border:1px solid #A2A9B1;border-radius:2px;padding:0 8px;color:#202122;background:#fff;min-width:0}
+.wk .bd{display:grid;grid-template-columns:1fr 250px;gap:24px;padding:18px 28px 40px;max-width:1040px}
+.wk h1{grid-column:1/-1;font-family:Georgia,'IBM Plex Serif',serif;font-weight:400;font-size:28px;border-bottom:1px solid #A2A9B1;padding-bottom:4px}
+.wk p{line-height:1.6;margin:0 0 12px}
+.wk a{color:#3366CC}
+.wk .box2{border:1px solid #A2A9B1;background:#F8F9FA;padding:8px;font-size:12.5px;align-self:start}
+.wk .box2 i{display:block;height:140px;background:#EAECF0;margin-bottom:8px}
+.au{background:#F3F1EC;min-height:100%;font-family:Georgia,serif;color:#1D2A24}
+.au .hd{background:#1F3A30;color:#F3F1EC;padding:14px 26px;display:flex;gap:22px;align-items:baseline;font-family:Arial,sans-serif;font-size:13px}
+.au .hd b{font-family:Georgia,serif;font-size:18px;font-weight:400;letter-spacing:.02em}
+.au .bd{padding:24px 26px;max-width:980px}
+.au h2{font-weight:400;font-size:24px;margin-bottom:14px}
+.au .lots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.au .lotc{background:#fff;border:1px solid #D9D4C7;padding:12px;font-family:Arial,sans-serif;font-size:13px}
+.au .lotc i{display:block;height:120px;background:radial-gradient(circle,#E9D8B5 0 20%,#C9A86A 21% 28%,#E9D8B5 29% 38%,#B99556 39% 45%,#EFE6D2 46%);margin-bottom:10px}
+.au .lotc b{display:block;font-size:14px;margin-bottom:4px;color:#1D2A24}
+
+@media (max-width: 1180px){
+  .chatpg{grid-template-columns:1fr}
+  .scopec{position:static;max-width:700px}
+  .redit{grid-template-columns:1fr}
+}
+@media (max-width: 720px){
+  body{overflow:auto;height:auto;min-height:100vh}
+  .cmp{padding:10px 10px 0;gap:6px}
+  .cmp h1{font-size:16px;width:100%}
+  .cmp .lbl,.cmp .grow{display:none}
+  .opts{width:100%}
+  .opts button{flex:1;padding:6px 4px;font-size:12px}
+  .opts button span{display:none}
+  .opts.lay button{font-size:11.5px}
+  .tog{font-size:12px;gap:5px}
+  .desc{font-size:12.5px}
+  .hint{display:none}
+  .app{padding:8px;height:720px;flex:none}
+  .lights{display:none}
+  .strip{padding:8px 6px 0;gap:2px}
+  .tab{padding:7px 7px;gap:5px}
+  .tab .tt{display:none}
+  .tab.on .tt{display:inline;max-width:90px}
+  .bar{padding:8px 8px;gap:4px}
+  .bar .ib[aria-label="Forward"],.bar .ib[aria-label="Reload"]{display:none}
+  .space{max-width:120px;padding:0 10px}
+  .space .sep,.space .sep+span{display:none}
+  .space b{overflow:hidden;text-overflow:ellipsis}
+  .addr{min-width:90px;position:static}
+  .bar .sugg{top:46px;left:8px;right:8px;width:auto}
+  .bar.one .sugg{top:92px}
+  .col .addr .sugg{top:84px;left:8px;right:8px;width:auto}
+  .pinb span{display:none}
+  .row{flex-direction:column}
+  .col.vt,.col.sb{width:auto;border-right:none;border-bottom:1px solid var(--line)}
+  .col.vt{max-height:200px;overflow:auto}
+  .col.sb{overflow:visible}
+  .col .tlist{flex-direction:row;flex-wrap:wrap;overflow:visible}
+  .col .tlist .vtab{width:auto;max-width:48%}
+  .bar.one{flex-wrap:wrap}
+  .bar.one .plate{flex:1 1 auto;min-width:0}
+  .bar.one .plate b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .otabs{flex:1 1 100%;order:5;min-width:0}
+  .otabs .addr{flex:1 1 auto;min-width:0}
+  .otab .tt{display:none}
+  .otab{flex:0 0 36px;padding:0 10px}
+  .placepg{padding:20px 16px 60px}
+  .phd h1{font-size:25px}
+  .chatpg{padding:18px 16px 60px;gap:20px}
+  .proj{padding:22px 16px 60px}
+  .proj h1{font-size:27px}
+  .lrow{font-size:16px}
+  .pcols{grid-template-columns:1fr}
+  .wev{font-size:0;height:6px;padding:0}
+  .wdy{padding:6px 4px;min-height:52px}
+  .wdy .dl{font-size:10.5px}
+  .hrow{grid-template-columns:1fr auto}
+  .hrow .hw{grid-column:1/-1}
+  .rcptbox{padding:12px 10px}
+  .wk .bd,.au .lots{grid-template-columns:1fr}
+  .menu{max-width:calc(100% - 16px)}
+  .crow .sn{white-space:normal}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="cmp" id="top"></header>
+<div class="app"><div class="win" id="win"><div id="frame" style="display:contents"></div><div id="floating"></div></div></div>
+<script>
+/* ------------------------------------------------------------------ *
+ * Places, after Strawberry. One state object; every click changes it, *
+ * then render() redraws. Look and frame copied from                   *
+ * shape-presets/page-actions-brainstorm/compare and place-prototype.  *
+ * ------------------------------------------------------------------ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const clone = x => JSON.parse(JSON.stringify(x));
+const SPACE = 'Lighthouse lenses';
+const NOW = new Date(2026, 10, 4, 23, 40);   // Wed 4 Nov 2026, 23:40
+
+const Q1 = {
+  A: { name: 'Earned rows', desc: 'A place shows only once it holds something, with a count. An empty Profile looks as it does today. <b>Vertical tabs, Sidebar only:</b> a quiet block above the tabs. <b>Tab strip, One row:</b> a section in the space-label menu.', rec: true },
+  B: { name: 'Pins you choose', desc: 'Nothing shows at rest unless you pin it. <b>Two slots by the address.</b> Right-click a place (on the Project page, in ⌘K, or a place tab) and choose Pin. Chats is pinned to start.' },
+  C: { name: 'Only the Project page and ⌘K', desc: 'Nothing new at rest, in any layout. The places are rows on the <b>Project page</b> and in <b>⌘K</b>.' },
+};
+const LAYOUTS = [['vtabs', 'Vertical tabs'], ['sidebar', 'Sidebar only'], ['strip', 'Tab strip'], ['onerow', 'One row']];
+
+const IC = {
+  back: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"></path></svg>',
+  fwd: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"></path></svg>',
+  reload: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 3v2.5h-2.5"></path></svg>',
+  lock: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"></rect><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"></path></svg>',
+  search: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"></circle><path d="m10.5 10.5 3 3"></path></svg>',
+  ask: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"></path></svg>',
+  knowledge: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 2.5h7l3 3v8H3z"></path><path d="M10 2.5v3h3M5.5 8.5h5M5.5 11h3.5"></path></svg>',
+  file: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2 4.5h4l1.5 1.5H14v7H2z"></path></svg>',
+  plus: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8 3v10M3 8h10"></path></svg>',
+  run: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M5 3.5v9l7-4.5z"></path></svg>',
+  close: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m4 4 8 8M12 4l-8 8"></path></svg>',
+  skill: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 4h2M3 8h2M3 12h2M7 4h6M7 8h6M7 12h6"></path></svg>',
+  conn: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 9.5 9.5 6.5M7 4.5l1-1a2.5 2.5 0 0 1 3.5 3.5l-1 1M9 11.5l-1 1A2.5 2.5 0 0 1 4.5 9l1-1"></path></svg>',
+  // Added in the same 16-unit, 1.5-stroke style.
+  made: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 2.5h6l3 3v8h-9z"></path><path d="M6 10.5 10 6.5M9 6.5h1v1"></path></svg>',
+  clock: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="5.5"></circle><path d="M8 5v3.2l2 1.3"></path></svg>',
+  mac: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2" y="3" width="12" height="8" rx="1.2"></rect><path d="M6 13.5h4M8 11v2.5"></path></svg>',
+  pin: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M6 2.5h4l-.5 4 2 2v1h-7v-1l2-2z"></path><path d="M8 9.5v4"></path></svg>',
+  home: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2.5 7.5 8 3l5.5 4.5V13h-11z"></path></svg>',
+  back2: '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"></path></svg>',
+};
+
+/* ---------------- The places (each explains itself in one line) ---------------- */
+const PLACES = {
+  chats: { name: 'Chats', icon: 'ask', line: 'Chats are questions you asked, and what your Runs brought back.' },
+  runs: { name: 'Runs', icon: 'run', line: 'Runs are jobs Dunton does for you, now or on a schedule. Each one leaves a receipt.' },
+  skills: { name: 'Skills', icon: 'skill', line: 'Skills are steps Dunton learned from you and can repeat.' },
+  files: { name: 'Files', icon: 'file', line: 'Files are what this Project keeps on this Mac, and what Dunton made for you.' },
+};
+const PLACE_IDS = Object.keys(PLACES);
+
+/* ---------------- Data (Lighthouse lenses, in Personal) ---------------- */
+const CHATS0 = [
+  { id: 'auction', title: 'Lens auction check', proj: true, run: 'r-auction', when: 'Mon 09:02', unread: true, waiting: 'approve',
+    snippet: 'One lot is under £200. Bidding needs your approval.' },
+  { id: 'weekly', title: 'What Lighthouse lenses kept, week 44', proj: true, run: 'r-weekly', when: 'Fri 16:01', unread: true,
+    snippet: 'Three pages, one note and one decision kept this week.' },
+  { id: 'maker', title: 'Who made the Cordouan lens?', proj: true, when: '28 Oct', snippet: 'Built in Paris in 1823 under Augustin Fresnel, turned by clockwork.' },
+  { id: 'rings', title: 'Ring counts across the lens orders', proj: true, when: '30 Oct', snippet: 'A table of ring counts by order, saved to Files.' },
+  { id: 'boiler', title: 'Which boiler quote covers parts?', proj: false, space: 'Home repairs', when: '2 Nov', snippet: 'Only the second quote covers parts for two years.' },
+  { id: 'novels', title: 'Three short novels for March', proj: false, space: 'Reading', when: '1 Nov', snippet: 'Three under 200 pages, from the list you kept.' },
+];
+const RUNS0 = [
+  { id: 'r-auction', s: 'Every Monday at 9, check lens auctions for parts under £200.', proj: true, state: 'on', short: 'Lens auctions', reach: ['Auction listings'] },
+  { id: 'r-weekly', s: 'Every Friday at 4, summarise what Lighthouse lenses kept this week.', proj: true, state: 'on', short: 'Weekly summary', reach: [] },
+  { id: 'r-papers', s: 'Every morning at 8, look for new Fresnel lens papers in the museum archive.', proj: true, state: 'paused', short: 'New papers', reach: ['Museum archive'], paused: 'Paused by you on 1 Nov' },
+  { id: 'r-boiler', s: 'Every Sunday at 7 pm, list new boiler quotes from Mail.', proj: false, space: 'Home repairs', state: 'on', short: 'Boiler quotes', reach: ['Mail'] },
+];
+const HIST0 = [
+  { id: 'h1', run: 'r-auction', when: 'Mon 3 Nov 09:00', state: 'wait', result: 'One lot under £200. Waiting for your approval to bid.', chat: 'auction',
+    r: { 'Ran on': 'This Mac', Mode: 'Ask', Read: '3 auction pages', Reached: 'Auction listings, lent for this Run', Wrote: 'Lens auctions, week 45 (a table in Files)', Took: '2 min' } },
+  { id: 'h2', run: 'r-weekly', when: 'Fri 31 Oct 16:00', state: 'done', result: 'Three pages, one note, one decision. The result is in Chats.', chat: 'weekly',
+    r: { 'Ran on': 'This Mac', Mode: 'Ask', Read: '5 items in Knowledge', Reached: 'Nothing outside this Mac', Wrote: 'Nothing', Took: '40 s' } },
+  { id: 'h3', run: 'r-maker', title: 'Find who made the Cordouan lens (started by you)', when: 'Tue 28 Oct 14:12', state: 'done', result: 'Saved as the Skill “Find who made a lens”.', chat: 'maker',
+    r: { 'Ran on': 'Your paid service · Mistral Large', Mode: 'Ask', Read: '2 pages in Knowledge, 1 File', Reached: 'Lumen, Museum archive', Wrote: 'Cordouan lens: who made it.md', Took: '3 min', Cost: '£0.06' } },
+  { id: 'h4', run: 'r-auction', when: 'Mon 27 Oct 09:00', state: 'done', result: 'Nothing under £200 this week.',
+    r: { 'Ran on': 'This Mac', Mode: 'Ask', Read: '3 auction pages', Reached: 'Auction listings, lent for this Run', Wrote: 'Nothing', Took: '1 min' } },
+];
+const SKILLS = [
+  { id: 'sk1', name: 'Find who made a lens', proj: true, purpose: 'Looks a lens up in Lumen and the museum archive, then names the maker, the year and the source.', src: 'Saved from a Run, 28 Oct', v: 2, needs: ['Lumen', 'Museum archive'], state: 'tried', uses: 3 },
+  { id: 'sk2', name: 'Compare ring counts', proj: true, purpose: 'Puts the lens orders side by side and counts the rings in each, from what this Project kept.', src: 'Taught by you, 30 Oct', v: 1, needs: [], state: 'untested' },
+  { id: 'sk3', name: 'Check an auction lot', proj: true, purpose: 'Reads one lot: what it is, its condition, the price now and when it ends. Never bids.', src: 'Saved from a Run, 3 Nov', v: 1, needs: ['Auction listings'], state: 'untested' },
+  { id: 'sk4', name: 'Summarise a long page', proj: false, space: 'Personal', purpose: 'Five lines, each with where it is on the page.', src: 'Taught by you, 12 Oct', v: 3, needs: [], state: 'tried', uses: 11 },
+];
+const MADE = [
+  { t: 'Ring counts by lens order.md', kind: 'File · Markdown · 4 KB', thumb: 'pgx', by: { chat: 'rings' }, label: 'the chat “Ring counts across the lens orders”', when: '30 Oct', proj: true },
+  { t: 'Lens auctions, week 45', kind: 'Craft · a table, 6 rows', thumb: 'tbl', by: { hist: 'h1' }, label: 'the Run “Every Monday at 9, check lens auctions…”', when: '3 Nov', proj: true },
+  { t: 'Cordouan lens: who made it.md', kind: 'File · Markdown · 2 KB', thumb: 'pgx', by: { chat: 'maker' }, label: 'the chat “Who made the Cordouan lens?”', when: '28 Oct', proj: true },
+  { t: 'Boiler quotes compared', kind: 'Craft · a table, 3 rows', thumb: 'tbl', by: { chat: 'boiler' }, label: 'the chat “Which boiler quote covers parts?”', when: '2 Nov', proj: false, space: 'Home repairs' },
+];
+const FOLDER = [
+  ['Optics of lighthouse lenses.pdf', '2.4 MB', '2 days ago'], ['Talk outline.key', '11 MB', 'Yesterday'], ['Cordouan 1823, drawing.jpg', '860 KB', '5 days ago'],
+  ['Lens orders chart.pdf', '310 KB', '1 week ago'], ['Letter to the museum.pages', '96 KB', '1 week ago'], ['Ring photos.zip', '48 MB', '2 weeks ago'],
+  ['Eddystone notes.md', '6 KB', '2 weeks ago'], ['Fresnel, Mémoire (1822).pdf', '5.1 MB', '3 weeks ago'], ['Talk timings.numbers', '120 KB', '3 weeks ago'],
+];
+const KEPT = [
+  [IC.knowledge, 'Cordouan lighthouse — Lumen', 'Page · 3 days ago'],
+  [IC.knowledge, 'Parts budget: £200 a part', 'Note · 4 days ago'],
+  [IC.knowledge, 'The talk ends at Cordouan', 'Decision · 5 days ago'],
+  [IC.file, 'Optics of lighthouse lenses (PDF)', 'File · 2 days ago'],
+];
+const LINES = [
+  { id: 'l1', kind: 'ask', t: 'Summarise what Lighthouse lenses kept this week' },
+  { id: 'l2', kind: 'run', t: 'Check the lens auctions now, not on Monday' },
+  { id: 'l3', kind: 'ask', t: 'Compare the Cordouan lens with the one at Eddystone' },
+];
+
+/* What each chat or Run could see and touch (the scope card). */
+const SCOPE = {
+  auction: { from: [['knowledge', 'Parts budget: £200 a part', 'A note in Knowledge']], reach: [['Auction listings', 'lots.auction-house.example · lent to this Run']], ran: 'This Mac', ranSub: 'Nothing left this Mac except the auction pages it read.' },
+  weekly: { from: [['knowledge', '3 pages, 1 note, 1 decision', 'Kept in Knowledge this week']], reach: [], ran: 'This Mac', ranSub: 'Nothing left this Mac.' },
+  maker: { from: [['knowledge', '2 pages in Knowledge', 'Cordouan lighthouse — Lumen, and one more'], ['file', 'Optics of lighthouse lenses.pdf', 'A File in this Project']], reach: [['Lumen', 'lumen-encyclopedia.example'], ['Museum archive', 'archive.maritime-museum.example']], ran: 'Your paid service · Mistral Large', ranSub: 'You chose it for this chat.', cost: '£0.03 for this chat' },
+  rings: { from: [['knowledge', 'Compare ring counts across the orders', 'A note in Knowledge'], ['file', 'Optics of lighthouse lenses.pdf', 'A File in this Project']], reach: [], ran: 'This Mac', ranSub: 'Nothing left this Mac.' },
+  boiler: { from: [['file', '2 quotes (PDF)', 'Files in Home repairs']], reach: [], ran: 'This Mac', ranSub: 'Nothing left this Mac.', folder: 'Home repairs' },
+  novels: { from: [['knowledge', 'Your reading list', 'A note in Reading']], reach: [], ran: 'This Mac', ranSub: 'Nothing left this Mac.', folder: 'none' },
+  generic: { from: [['knowledge', '3 pages and 1 note', 'Kept in Knowledge']], reach: [], ran: 'This Mac', ranSub: 'Nothing left this Mac.' },
+};
+
+/* ---------------- State ---------------- */
+let S = null;
+function fresh() {
+  return {
+    opt: S ? S.opt : 'A', layout: S ? S.layout : 'vtabs', answers: S ? S.answers : true, runsOn: S ? S.runsOn : true, dark: S ? S.dark : false,
+    tabs: ['home', 'lumen', 'lots'], tab: 'home', scope: 'project', cf: 'all', pins: ['chats'],
+    menu: null, ctx: null, pal: null, addr: { focus: false, text: '' }, toast: null,
+    chats: clone(CHATS0), runs: clone(RUNS0), hist: clone(HIST0), msgs: {}, taken: {}, mode: {},
+    edit: null, rcpt: null, fresh: null, linesHidden: false, answering: false, overnight: false, tries: {}, n: 0, palText: '',
+  };
+}
+S = fresh();
+let toastTimer = null;
+function toast(text, action) {
+  S.toast = { text, action };
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { S.toast = null; render(); }, 5600);
+}
+function closeFloating() { S.menu = null; S.ctx = null; S.pal = null; S.addr = { focus: false, text: '' }; }
+
+const chatOf = id => S.chats.find(c => c.id === id);
+const runOf = id => S.runs.find(r => r.id === id);
+const waitingChats = () => S.chats.filter(c => c.waiting);
+const inScope = x => S.scope === 'all' || x.proj;
+function count(p) {
+  if (p === 'chats') return S.chats.filter(c => c.proj).length;
+  if (p === 'runs') return S.runs.filter(r => r.proj && r.state === 'on').length;
+  if (p === 'skills') return SKILLS.filter(s => s.proj).length;
+  return MADE.filter(m => m.proj).length + FOLDER.length;
+}
+/* Earned: a place shows only once it holds something. */
+const earned = () => PLACE_IDS.filter(p => count(p) > 0);
+
+/* ---------------- Tabs ---------------- */
+function tabInfo(id) {
+  if (id === 'home') return { id, title: SPACE, host: null, fav: '●', favBg: '#E4599B', kind: 'home' };
+  if (id === 'lumen') return { id, title: 'Cordouan lighthouse — Lumen', host: 'lumen-encyclopedia.example', path: '/wiki/Cordouan_Lighthouse', fav: 'W', favBg: '#54595D', kind: 'site' };
+  if (id === 'lots') return { id, title: 'Lighthouse lenses — Auction listings', host: 'lots.auction-house.example', path: '/sale/maritime-optics', fav: 'A', favBg: '#1F3A30', kind: 'site' };
+  if (id === 'settings') return { id, title: 'Settings › Agent Runs', dun: 'settings/runs', icon: 'mac', kind: 'settings' };
+  if (id.startsWith('p:')) { const p = id.slice(2); return { id, title: PLACES[p].name, dun: p, icon: PLACES[p].icon, kind: 'place', place: p }; }
+  if (id.startsWith('c:')) { const c = chatOf(id.slice(2)); return { id, title: c ? c.title : 'Chat', dun: `chats/${id.slice(2)}`, icon: c && c.run ? 'run' : 'ask', kind: 'chat', chat: id.slice(2) }; }
+  return { id, title: id };
+}
+const cur = () => tabInfo(S.tab);
+function openTab(id) { if (!S.tabs.includes(id)) S.tabs.push(id); S.tab = id; }
+function openChat(id) { const c = chatOf(id); if (c) c.unread = false; openTab('c:' + id); }
+const favHTML = t => t.dun ? `<span class="fav pl">${IC[t.icon]}</span>` : `<span class="fav" style="background:${t.favBg}">${t.fav}</span>`;
+const isPhone = () => matchMedia('(max-width: 720px)').matches;
+
+/* ---------------- Reading a sentence as a schedule ----------------
+ * Deterministic: a day word and a time. “at 4” with no am/pm reads as 16:00
+ * (1–6 o'clock is afternoon unless the sentence says morning). */
+const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function parseSentence(raw) {
+  const t = raw.trim().toLowerCase();
+  if (!/^(every|each)\b/.test(t)) return null;
+  let day = null;
+  for (const d of DAYS) if (new RegExp('\\b' + d + 's?\\b').test(t)) day = d;
+  if (/\bweekdays?\b/.test(t)) day = 'weekday';
+  if (!day && /\b(every|each) (day|morning|evening|night|afternoon)\b|\bdaily\b/.test(t)) day = 'day';
+  if (!day) return null;
+  const m = t.match(/\bat\s+(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\b/);
+  let h, min = 0;
+  if (m) {
+    h = +m[1]; min = m[2] ? +m[2] : 0;
+    if (h > 23 || min > 59) return null;
+    if (m[3] === 'pm' && h < 12) h += 12;
+    else if (m[3] === 'am' && h === 12) h = 0;
+    else if (!m[3]) { if (/evening|night|afternoon/.test(t) && h < 12) h += 12; else if (!/morning/.test(t) && h >= 1 && h <= 6) h += 12; }
+  } else if (/morning/.test(t)) h = 9; else if (/evening/.test(t)) h = 18; else if (/night/.test(t)) h = 21; else return null;
+  let task = raw.trim().replace(/^\s*(every|each)\b.*?\bat\s+\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm)?\s*,?\s*/i, '');
+  if (task === raw.trim()) task = raw.trim().replace(/^\s*(every|each)\s+\w+\s*,?\s*/i, '');
+  task = task.replace(/[.\s]+$/, '');
+  return { day, h, min, task };
+}
+const hhmm = p => `${String(p.h).padStart(2, '0')}:${String(p.min).padStart(2, '0')}`;
+const dayWord = d => d === 'weekday' ? 'weekday' : d === 'day' ? 'day' : cap(d);
+const onDay = (p, date) => { const w = date.getDay(); return p.day === 'day' || (p.day === 'weekday' && w > 0 && w < 6) || DAYS[w] === p.day; };
+const fmtDate = d => `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()]} ${d.getDate()} Nov`;
+function nextTime(p) {
+  for (let i = 0; i < 8; i++) {
+    const d = new Date(NOW); d.setDate(d.getDate() + i); d.setHours(p.h, p.min, 0, 0);
+    if (d > NOW && onDay(p, d)) return `${fmtDate(d)}, ${hhmm(p)}`;
+  }
+  return '';
+}
+const tidy = s => {
+  s = cap(s.trim()).replace(/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)(s?)\b/gi, (m, d, pl) => cap(d.toLowerCase()) + pl);
+  s = s.replace(/^((?:every|each)\b.*?\bat\s+\d{1,2}(?:[:.]\d{2})?(?:\s*(?:am|pm))?)\s+(?!,)/i, '$1, ');
+  return /[.!?]$/.test(s) ? s : s + '.';
+};
+
+/* ---------------- The study's own bar ---------------- */
+function renderTop() {
+  const o = Q1[S.opt];
+  $('#top').innerHTML = `<div class="cmp-row">
+      <h1>Places, after Strawberry</h1>
+      <span class="lbl">Places at rest</span>
+      <div class="opts" role="tablist" aria-label="Places at rest">${Object.entries(Q1).map(([k, q]) => `<button role="tab" aria-selected="${S.opt === k}" class="${S.opt === k ? 'on' : ''}" data-act="opt" data-o="${k}"><b>${k}</b><span>· ${q.name}</span></button>`).join('')}</div>
+      <span class="grow"></span>
+      <button class="btn small ghost" data-act="reset">Start over</button>
+    </div>
+    <div class="cmp-row">
+      <span class="lbl">Layout</span>
+      <div class="opts lay" role="radiogroup" aria-label="Layout">${LAYOUTS.map(([id, n]) => `<button role="radio" aria-checked="${S.layout === id}" class="${S.layout === id ? 'on' : ''}" data-act="layout" data-l="${id}">${n}</button>`).join('')}</div>
+      <span class="tog">Answers off <button class="sw${S.answers ? '' : ' on'}" data-act="answers" role="switch" aria-checked="${!S.answers}" aria-label="Answers off"></button></span>
+      <span class="tog">Agent Runs off <button class="sw${S.runsOn ? '' : ' on'}" data-act="runs" role="switch" aria-checked="${!S.runsOn}" aria-label="Agent Runs off"></button></span>
+      <span class="tog">Dark <button class="sw${S.dark ? ' on' : ''}" data-act="dark" role="switch" aria-checked="${S.dark}" aria-label="Dark"></button></span>
+    </div>
+    <p class="desc"><b>${S.opt} · ${o.name}.</b> ${o.desc}${o.rec ? '<em>Recommended, with B’s pins</em>' : ''}</p>
+    <p class="hint">Try: click the amber dot on the space label · open Chats, Runs, Skills, Files · type <kbd>every friday at 4 summarise what this space kept</kbd> in the address bar · press <kbd>⌘K</kbd>.</p>`;
+}
+
+/* ---------------- Chrome ---------------- */
+const lights = () => '<div class="lights"><i></i><i></i><i></i></div>';
+const navBtns = () => `<button class="ib" aria-label="Back">${IC.back}</button><button class="ib" aria-label="Forward">${IC.fwd}</button>`;
+const reloadBtn = () => `<button class="ib" aria-label="Reload">${IC.reload}</button>`;
+const menuBtn = () => `<button class="ib" data-act="pal-open" aria-label="Browser menu" style="font-weight:700;letter-spacing:1px">···</button>`;
+const waitDot = () => waitingChats().length ? `<button class="wdot" data-act="wait" aria-label="A Run is waiting for you" title="A Run is waiting for you"></button>` : '';
+const spaceOpen = () => S.menu === 'space';
+function spaceLabel(kind) {
+  if (kind === 'plate') return `<span class="spw"><button class="plate${spaceOpen() ? ' open' : ''}" data-act="space-menu" id="spacebtn"><span class="dot"></span><small>Personal</small><b>${SPACE}</b></button>${waitDot()}</span>`;
+  if (kind === 'ident') return `<span class="spw"><button class="ident${spaceOpen() ? ' open' : ''}" data-act="space-menu" id="spacebtn"><b>${SPACE}</b><small><span class="dot"></span>Personal</small></button>${waitDot()}</span>`;
+  return `<span class="spw"><button class="space${spaceOpen() ? ' open' : ''}" data-act="space-menu" id="spacebtn"><span class="dot"></span><b>${SPACE}</b><span class="sep">·</span><span>Personal</span></button>${waitDot()}</span>`;
+}
+function addrHTML(variant) {
+  const t = cur();
+  let shown;
+  if (t.dun) shown = `<span class="scheme">dunton://</span><span>${esc(t.dun)}</span>`;
+  else if (t.host) shown = variant === 'sidebar' ? `<span>${esc(t.host)}</span>` : `<span>${esc(t.host)}</span><span class="scheme">${esc(t.path)}</span>`;
+  const ph = S.answers ? (t.host ? 'Search, or ask this space' : 'Search this Project or type an address') : 'Search or type an address';
+  const inner = S.addr.focus || !shown
+    ? `<input id="addrIn" value="${esc(S.addr.text)}" placeholder="${ph}" autocomplete="off" spellcheck="false">`
+    : `<button class="shown" data-act="addr-focus">${shown}</button>`;
+  const lead = t.host ? `<span class="site" aria-label="Site settings">${IC.lock}</span>` : `<span class="site" style="background:none">${t.dun ? IC[t.icon] : IC.search}</span>`;
+  return `<div class="addr${S.addr.focus ? ' focus' : ''}" id="addr">${lead}${inner}${S.addr.focus ? renderSugg() : ''}</div>`;
+}
+/* Q1 · B: two pin slots by the address. */
+function pinsHTML() {
+  if (S.opt !== 'B' || !S.pins.length) return '';
+  return `<span class="pins">${S.pins.map(p => `<button class="pinb${cur().place === p ? ' on' : ''}" data-act="place" data-p="${p}" data-place="${p}" title="${PLACES[p].name} · right-click to unpin">${IC[PLACES[p].icon]}<span>${PLACES[p].name}</span>${p === 'chats' && waitingChats().length ? '<i class="wd8"></i>' : ''}<em>${count(p)}</em></button>`).join('')}</span>`;
+}
+/* Q1 · A in the vertical layouts: the quiet earned block above the tabs. */
+function earnedHTML() {
+  if (S.opt !== 'A') return '';
+  const ps = earned(); if (!ps.length) return '';
+  return `<div class="earned" aria-label="Places in this Project">${ps.map(p => `<button class="${cur().place === p ? 'on' : ''}" data-act="place" data-p="${p}" data-place="${p}">${IC[PLACES[p].icon]}<span>${PLACES[p].name}</span>${p === 'chats' && waitingChats().length ? '<i class="wd8" title="Waiting for you"></i>' : ''}<em>${count(p)}</em></button>`).join('')}</div>`;
+}
+function tabClose(x) { return x.dun ? `<span class="tx" data-act="close-tab" data-t="${x.id}" role="button" aria-label="Close ${esc(x.title)}">${IC.close}</span>` : ''; }
+function vtabs() {
+  return `<button class="newrow" data-act="new-tab">${IC.plus}<span>New tab</span></button>${earnedHTML()}
+    <div class="tlist" role="tablist">${S.tabs.map(tabInfo).map(x => `<button role="tab" aria-selected="${x.id === S.tab}" class="vtab${x.id === S.tab ? ' on' : ''}" data-tab="${x.id}" ${x.place ? `data-place="${x.place}"` : ''}>${favHTML(x)}<span class="tt">${esc(x.title)}</span>${x.id === S.tab ? tabClose(x) : ''}</button>`).join('')}</div>`;
+}
+function renderChrome() {
+  const L = S.layout;
+  if (L === 'strip') return `<div class="strip">${lights()}
+      ${S.tabs.map(tabInfo).map(x => `<button class="tab${x.id === S.tab ? ' on' : ''}" data-tab="${x.id}" ${x.place ? `data-place="${x.place}"` : ''}>${favHTML(x)}<span class="tt">${esc(x.title)}</span>${x.id === S.tab ? tabClose(x) : ''}</button>`).join('')}
+      <button class="ib" data-act="new-tab" aria-label="New tab" style="align-self:center">${IC.plus}</button></div>
+    <div class="bar">${navBtns()}${spaceLabel('pill')}${addrHTML('bar')}${pinsHTML()}${reloadBtn()}${menuBtn()}</div>`;
+  if (L === 'vtabs') return `<div class="bar">${lights()}${navBtns()}${reloadBtn()}${spaceLabel('pill')}${addrHTML('bar')}${pinsHTML()}${menuBtn()}</div>`;
+  if (L === 'onerow') return `<div class="bar one">${lights()}${navBtns()}${spaceLabel('plate')}
+      <div class="otabs">${S.tabs.map(tabInfo).map(x => x.id === S.tab ? addrHTML('one') : `<button class="otab" data-tab="${x.id}" ${x.place ? `data-place="${x.place}"` : ''} title="${esc(x.title)}">${favHTML(x)}<span class="tt">${esc(x.title)}</span></button>`).join('')}</div>
+      ${pinsHTML()}<button class="ib" data-act="new-tab" aria-label="New tab">${IC.plus}</button>${menuBtn()}</div>`;
+  return '';
+}
+function renderColumn() {
+  if (S.layout === 'vtabs') return `<nav class="col vt" aria-label="Tabs">${vtabs()}</nav>`;
+  if (S.layout === 'sidebar') return `<nav class="col sb" aria-label="Sidebar"><div class="head">${lights()}${navBtns()}${reloadBtn()}${menuBtn()}</div>
+    ${addrHTML('sidebar')}${pinsHTML()}${spaceLabel('ident')}${vtabs()}</nav>`;
+  return '';
+}
+
+/* ---------------- Address suggestions: schedule from a sentence ---------------- */
+function renderSugg() {
+  const q = S.addr.text.trim(); if (!q) return '';
+  const rows = []; const p = parseSentence(q);
+  if (p) {
+    if (S.runsOn) rows.push(`<button class="mi sched hi" data-act="sched-make">${IC.clock}<span class="two"><span>Make this a Scheduled Run</span><small>Every ${dayWord(p.day)} at ${hhmm(p)} · first on ${nextTime(p)} · “${esc(p.task)}”</small><small>In ${SPACE}, on this Mac. It asks before it acts.</small></span><span class="ret">↵</span></button>`);
+    else rows.push(`<button class="mi offcard hi" data-act="settings-runs">${IC.clock}<span class="two"><span>Scheduled Runs are off.</span><small>Turn them on in Settings › Agent Runs.</small></span><span class="ret">↵</span></button>`);
+  }
+  const dun = q.match(/^dunton:\/\/(chats|runs|skills|files)\b/i);
+  if (dun) rows.push(`<button class="mi hi" data-act="place" data-p="${dun[1].toLowerCase()}">${IC[PLACES[dun[1].toLowerCase()].icon]}<span class="two"><span>Go to ${PLACES[dun[1].toLowerCase()].name}</span><small>dunton://${dun[1].toLowerCase()}</small></span><span class="ret">↵</span></button>`);
+  if (S.answers && !dun) rows.push(`<button class="mi${p ? '' : ' hi'}" data-act="addr-ask">${IC.ask}<span class="two"><span>Ask this space: “${esc(q)}”</span><small>Answers from what ${SPACE} kept, with sources. It opens as a chat.</small></span><span class="ret">${p ? '⌥↵' : '↵'}</span></button>`);
+  if (!dun) rows.push(`<button class="mi${p || S.answers ? '' : ' hi'}" data-act="addr-web">${IC.search}<span class="two"><span>Search the web</span><small>“${esc(q)}”</small></span><span class="ret">${p || S.answers ? '⌘↵' : '↵'}</span></button>`);
+  return `<div class="sugg" id="sugg">${rows.join('')}</div>`;
+}
+
+/* ---------------- Pages ---------------- */
+function pageWiki() {
+  return `<div class="wk"><div class="hd"><b>Lumen</b><input value="Cordouan" aria-label="Search Lumen"><span style="margin-left:auto;font-size:13px;color:#3366CC">Log in</span></div>
+    <div class="bd"><h1>Cordouan Lighthouse</h1>
+      <div><p>The <b>Cordouan Lighthouse</b> stands on a rocky plateau at the mouth of the Gironde estuary, seven kilometres out to sea. It is the oldest lighthouse in France still in use.</p>
+      <p>In 1823 it received the first <a>Fresnel lens</a> to be installed in a lighthouse. The lens was built in Paris under the direction of Augustin Fresnel and turned by clockwork.</p>
+      <p>The tower was listed as a historic monument in 1862 and became a World Heritage Site in 2021.</p></div>
+      <div class="box2"><i></i><table><tr><td><b>Location</b></td><td>Gironde estuary, France</td></tr><tr><td><b>First lit</b></td><td>1611</td></tr><tr><td><b>Lens</b></td><td>First order, 1823</td></tr></table></div>
+    </div></div>`;
+}
+function pageLots() {
+  const lots = [['Lot 212', 'Fourth-order bull’s-eye panel, brass frame', '£180 · ends Thu 5 Nov, 18:00'], ['Lot 214', 'Third-order lens prism, chipped', '£260 · ends Thu 5 Nov, 18:10'], ['Lot 219', 'Keeper’s log, 1891–1894', '£95 · ends Fri 6 Nov, 12:00']];
+  return `<div class="au"><div class="hd"><b>Harbour Hall Auctions</b><span>Sales</span><span>Lots</span><span>How to bid</span><span style="margin-left:auto">Sign out</span></div>
+    <div class="bd"><h2>Maritime optics · 5–6 November</h2><div class="lots">${lots.map(l => `<div class="lotc"><i></i><b>${l[0]} · ${l[1]}</b>${l[2]}</div>`).join('')}</div></div></div>`;
+}
+function pageHome() {
+  const lines = LINES.filter(l => l.kind === 'ask' ? S.answers : S.runsOn);
+  const linesHTML = !lines.length ? '' : S.linesHidden
+    ? `<div class="lfoot" style="margin:0 0 26px">These lines are hidden until next week. <button class="link" data-act="lines-show">Show them again</button></div>`
+    : `<div class="lines">${lines.map(l => `<button class="lrow" data-act="line" data-i="${l.id}"><span>${esc(l.t)}</span><span class="k">${l.kind === 'ask' ? IC.ask + 'Ask' : IC.run + 'Run'}</span></button>`).join('')}
+      <div class="lfoot"><span>From what this Project kept this week.</span><button class="link" data-act="lines-hide">Not these</button></div></div>`;
+  const parts = PLACE_IDS.map(p => `<button class="prow" data-act="place" data-p="${p}" data-place="${p}"><span class="ico">${IC[PLACES[p].icon]}</span><span class="two"><b>${PLACES[p].name}</b><small>${PLACES[p].line}</small></span><em>${p === 'chats' && waitingChats().length ? '<i class="wd8" title="Waiting for you"></i>' : ''}${count(p)}</em></button>`).join('');
+  return `<div class="proj">
+    <p class="eyebrow"><span class="dot"></span>Project · Personal</p>
+    <h1>${SPACE}</h1>
+    <p class="lead">How Fresnel lenses changed coastal lighthouses, for a museum talk in March.</p>
+    ${linesHTML}
+    <div class="pcols">
+      <section class="box"><h2>${IC.knowledge} Knowledge</h2><p class="bl">Knowledge is what this Project remembers: pages, notes and decisions you kept.</p>
+        ${KEPT.map(k => `<div class="krow">${k[0]}<span>${esc(k[1])}</span><span class="meta">${esc(k[2])}</span></div>`).join('')}</section>
+      <section>${parts}
+        <button class="prow" data-act="toast" data-m="Connections lists the sites a Run may borrow. Not part of this study."><span class="ico">${IC.conn}</span><span class="two"><b>Connections</b><small>Connections are sites you are signed in to. A Run borrows one only when you lend it.</small></span><em>3</em></button>
+      </section>
+    </div>
+    <p class="meta" style="margin-top:18px">Private · a folder on this Mac</p></div>`;
+}
+const placeHead = (p, extra = '') => `<div class="phd"><div class="grow"><h1>${PLACES[p].name}</h1><p class="pline">${PLACES[p].line}</p></div>
+  <div class="seg" role="radiogroup" aria-label="Show">${[['project', 'This Project'], ['all', 'All of Personal']].map(([k, n]) => `<button class="${S.scope === k ? 'on' : ''}" data-act="scope" data-s="${k}">${n}</button>`).join('')}</div>${extra}</div>`;
+const where = x => x.proj ? SPACE : x.space;
+
+function pageChats() {
+  const all = S.chats.filter(inScope);
+  const F = { wait: c => !!c.waiting, unread: c => c.unread, sched: c => !!c.run, all: () => true };
+  const list = all.filter(F[S.cf]);
+  const fl = [['wait', 'Waiting for you'], ['unread', 'Unread'], ['sched', 'Scheduled'], ['all', 'All']];
+  return `<div class="placepg">${placeHead('chats')}
+    ${S.answers ? '' : '<div class="banner calm"><p>Answers are off, so nothing new is asked here. Past chats stay to read, and Runs still bring their results back.</p></div>'}
+    <div class="filters">${fl.map(([k, n]) => `<button class="fchip${S.cf === k ? ' on' : ''}" data-act="cf" data-f="${k}">${k === 'wait' && all.some(F.wait) ? '<i class="wd8"></i>' : ''}${n}<em>${all.filter(F[k]).length}</em></button>`).join('')}</div>
+    <div class="list">${list.length ? list.map(c => {
+      const r = c.run && runOf(c.run);
+      return `<button class="crow${c.unread ? ' unread' : ''}" data-act="open-chat" data-c="${c.id}"><span class="ci${c.run ? ' runi' : ''}">${c.run ? IC.run : IC.ask}</span>
+        <span class="ct"><b>${esc(c.title)}</b><span class="sn">${esc(c.snippet)}</span><span class="src">${c.run ? `<span class="r">From the Run “${esc(r ? r.s : c.title)}”</span>` : 'You asked'}${S.scope === 'all' ? ` · ${esc(where(c))}` : ''}</span></span>
+        <span class="rt">${c.when}${c.waiting ? '<span class="state wait">Needs your approval</span>' : c.unread ? '<span class="udot" title="Unread"></span>' : ''}</span></button>`;
+    }).join('') : `<p class="empty">${S.cf === 'wait' ? 'Nothing is waiting for you.' : 'No chats here yet.'}</p>`}</div></div>`;
+}
+
+function weekHTML() {
+  const days = []; for (let i = 0; i < 7; i++) { const d = new Date(NOW); d.setDate(d.getDate() + i); days.push(d); }
+  const runs = S.runs.filter(r => inScope(r) && r.state === 'on').map(r => ({ r, p: parseSentence(r.s) })).filter(x => x.p);
+  return `<div class="week${S.runsOn ? '' : ' off'}">${days.map((d, i) => `<div class="wdy${i === 0 ? ' today' : ''}"><div class="dl">${i === 0 ? 'Today' : fmtDate(d).replace(' Nov', '')}</div>${runs.filter(x => onDay(x.p, d) && !(i === 0 && (x.p.h * 60 + x.p.min) <= NOW.getHours() * 60 + NOW.getMinutes())).map(x => `<span class="wev" title="${esc(x.r.s)}">${hhmm(x.p)} ${esc(x.r.short)}</span>`).join('')}</div>`).join('')}</div>`;
+}
+function runCard(r) {
+  const p = parseSentence(r.s); const editing = S.edit && S.edit.id === r.id;
+  const meta = `${r.state === 'paused' ? `<span>${esc(r.paused)}</span>` : S.runsOn && p ? `<span>Next: ${nextTime(p)}</span>` : '<span>Not running while Agent Runs is off</span>'}<span>On this Mac</span><span>Asks before it acts</span>${r.reach.length ? `<span>May reach ${esc(r.reach.join(', '))}</span>` : ''}${S.scope === 'all' ? `<span>${esc(where(r))}</span>` : ''}`;
+  if (!editing) return `<div class="rcard${S.fresh === r.id ? ' fresh' : ''}${r.state === 'paused' ? ' paused' : ''}${S.runsOn ? '' : ' dim'}"><button class="sent" data-act="run-edit" data-r="${r.id}" title="Click to change the sentence">“${esc(r.s)}”</button>
+    <div class="rmeta">${meta}${r.state === 'paused' ? '<button class="link" data-act="run-resume" data-r="' + r.id + '">Resume</button>' : ''}</div></div>`;
+  const pe = parseSentence(S.edit.text);
+  return `<div class="rcard"><div class="redit"><div>
+      <p class="flab">The sentence is the Run. Change it and the Run changes.</p>
+      <textarea id="runIn" class="sentin" aria-label="The Run, in one sentence">${esc(S.edit.text)}</textarea>
+      <p class="parse${pe ? '' : ' bad'}" id="parseln">${parseLine(pe)}</p>
+      <div class="acts"><button class="btn small primary" data-act="run-save">Save</button><button class="btn small" data-act="run-cancel">Cancel</button><span class="grow" style="flex:1"></span>${r.state === 'on' ? `<button class="btn small ghost" data-act="run-pause" data-r="${r.id}">Pause this Run</button>` : ''}</div>
+    </div>${scopeCard('run:' + r.id, { from: [['knowledge', 'What ' + SPACE + ' kept', 'Knowledge in this Project']], reach: r.reach.map(n => [n, 'Lent to this Run only']), ran: 'This Mac', ranSub: 'If this Mac is asleep at the time, the Run waits until it wakes and tells you.' }, 'What this Run may use')}</div></div>`;
+}
+function parseLine(p) {
+  return p ? `Dunton reads this as: every ${dayWord(p.day)} at ${hhmm(p)}, next on ${nextTime(p)} · “${esc(p.task)}”` : 'Start with a day and a time, like “Every Monday at 9, …”.';
+}
+function pageRuns() {
+  const w = waitingChats().filter(inScope);
+  const sched = S.runs.filter(r => inScope(r) && r.state === 'on');
+  const paused = S.runs.filter(r => inScope(r) && r.state === 'paused');
+  const hist = S.hist.filter(h => { const r = runOf(h.run); return S.scope === 'all' || !r || r.proj; });
+  return `<div class="placepg">${placeHead('runs')}
+    ${S.runsOn ? '' : `<div class="banner off"><p><b>Scheduled Runs are off.</b> Turn them on in <button class="link" data-act="settings-runs">Settings › Agent Runs</button>.</p></div>`}
+    ${w.map(c => `<div class="banner wait"><i class="wd8"></i><p><b>Waiting for you.</b> ${esc(c.title)}: bidding on lot 212 needs your approval.</p><button class="btn small" data-act="open-chat" data-c="${c.id}">Open the chat</button></div>`).join('')}
+    <h3 class="sec">Upcoming</h3>${weekHTML()}
+    ${sched.map(runCard).join('') || '<p class="empty">No Scheduled Runs. Type one in the address bar: “Every Monday at 9, …”.</p>'}
+    <h3 class="sec">History</h3><div class="list">${hist.map(h => {
+      const r = runOf(h.run); const open = S.rcpt === h.id;
+      const st = h.state === 'wait' ? '<span class="state wait">Waiting for you</span>' : h.state === 'stopped' ? '<span class="state plain">Not done</span>' : '<span class="state">Finished</span>';
+      return `<button class="hrow" data-act="rcpt" data-h="${h.id}" aria-expanded="${open}"><span class="hw">${h.when}</span><span class="ht"><span>${esc(h.title || (r ? r.s : ''))}</span><small>${esc(h.result)}</small></span>${st}</button>
+        ${open ? `<div class="rcptbox"><div class="rcpt">${Object.entries(h.r).map(([k, v]) => `<span>${k}</span><div>${esc(v)}</div>`).join('')}${h.chat ? `<span>Result</span><div><button class="link" data-act="open-chat" data-c="${h.chat}">Open the chat</button></div>` : ''}</div></div>` : ''}`;
+    }).join('')}</div>
+    ${paused.length ? `<h3 class="sec">Paused</h3>${paused.map(runCard).join('')}` : ''}</div>`;
+}
+
+function pageSkills() {
+  const list = SKILLS.filter(inScope);
+  const card = s => {
+    const tr = S.tries[s.id];
+    return `<div class="skc"><div class="top"><h4>${esc(s.name)}</h4>${s.state === 'tried' ? `<span class="state">Tried · used ${s.uses} times</span>` : '<span class="state draft">Untested</span>'}</div>
+      <p class="purpose">${esc(s.purpose)}</p>
+      <dl><dt>Source</dt><dd>${esc(s.src)}</dd><dt>Version</dt><dd>${s.v}</dd><dt>Needs</dt><dd>${s.needs.length ? esc(s.needs.join(', ')) : 'No Connections'}</dd>${S.scope === 'all' ? `<dt>Belongs to</dt><dd>${s.proj ? SPACE : 'Personal (every space)'}</dd>` : ''}</dl>
+      ${tr === 'off' ? `<p class="tryline off">Trying starts a Run. Turn on Agent Runs in <button class="link" data-act="settings-runs">Settings › Agent Runs</button>.</p>` : tr ? `<p class="tryline">Tried on the Lumen tab, in Ask mode. It found the maker and stopped before saving anything.</p>` : ''}
+      <div class="acts" style="margin-top:2px"><button class="btn small primary" data-act="skill-try" data-i="${s.id}">Try</button><button class="btn small" data-act="toast" data-m="Each step opens to edit. Saving makes a new version.">See the steps</button></div></div>`;
+  };
+  const projS = list.filter(s => s.proj), profS = list.filter(s => !s.proj);
+  return `<div class="placepg">${placeHead('skills')}
+    ${S.scope === 'all' ? `<h3 class="sec">In ${SPACE}</h3>` : ''}<div class="sgrid">${projS.map(card).join('')}</div>
+    ${profS.length ? `<h3 class="sec">In Personal, for every space</h3><div class="sgrid">${profS.map(card).join('')}</div>` : ''}
+    <p class="meta" style="margin-top:16px">A Skill has no access of its own. When it runs, it uses only the Connections that Run is lent.</p></div>`;
+}
+
+function pageFiles() {
+  const made = MADE.filter(inScope);
+  return `<div class="placepg">${placeHead('files')}
+    <h3 class="sec">Made</h3><p class="meta" style="margin:-4px 0 12px">What Dunton made for you. Each one links back to what made it.</p>
+    <div class="made">${made.map(m => `<div class="mcard"><div class="mthumb"><div class="${m.thumb}"></div></div><div class="mbody"><b>${esc(m.t)}</b><span class="meta">${esc(m.kind)}${S.scope === 'all' ? ' · ' + esc(where(m)) : ''}</span>
+      <button class="mby" data-act="${m.by.chat ? 'open-chat' : 'open-hist'}" data-c="${m.by.chat || ''}" data-h="${m.by.hist || ''}">${m.by.hist ? IC.run : IC.ask}<span>Made by <u>${esc(m.label)}</u> · ${m.when}</span></button></div></div>`).join('')}</div>
+    <h3 class="sec">In the folder</h3><p class="meta" style="margin:-4px 0 8px">${SPACE} · a folder on this Mac</p>
+    <div class="list">${FOLDER.map(f => `<div class="frow">${IC.file}<span>${esc(f[0])}</span><span class="meta">${f[1]}</span><span class="meta">${f[2]}</span></div>`).join('')}</div></div>`;
+}
+
+function pageSettings() {
+  return `<div class="placepg" style="max-width:760px"><div class="phd"><div class="grow"><p class="meta">Settings</p><h1>Agent Runs</h1><p class="pline">Agent Runs let Dunton do a job in a tab for you, now or on a schedule. Each Run asks before it acts, unless you give that one Run Full access.</p></div></div>
+    <div class="box"><div class="srow"><span class="two"><b>Agent Runs</b><small>Runs on this Mac. Free here; a paid service only if you choose one, and then its cost shows on every chat and receipt. If this Mac is asleep at the time, a Run waits until it wakes and tells you.</small></span><button class="sw${S.runsOn ? ' on' : ''}" data-act="runs-set" role="switch" aria-checked="${S.runsOn}" aria-label="Agent Runs"></button></div>
+    <div class="srow"><span class="two"><b>Review today’s notes overnight</b><small>At 03:00, on this Mac only, reads what each Project kept today and proposes Memory records. Nothing is kept until you Adopt it. If this Mac is off, the night is skipped.</small></span><button class="sw${S.overnight && S.runsOn ? ' on' : ''}" data-act="overnight" role="switch" aria-checked="${S.overnight}" aria-label="Review today’s notes overnight" ${S.runsOn ? '' : 'disabled style="opacity:.5"'}></button></div></div></div>`;
+}
+
+/* ---------------- A chat, and its scope card ---------------- */
+const CHAT_BODY = {
+  auction: () => `<div class="runv"><p class="who">${IC.run} The Run · Mon 3 Nov, 09:02</p><div class="a"><p>Checked three auction sites for lighthouse lens parts under £200. One lot fits.</p>
+      <div class="lot"><i></i><div><b>Lot 212 · fourth-order bull’s-eye panel</b><br>Brass frame, two chips on the outer ring. <b>£180</b> now.<br><small>Harbour Hall Auctions · ends Thu 5 Nov, 18:00</small></div></div>
+      <div class="steps"><div>Read 3 sale pages</div><div>Matched one lot to your parts budget (£200)</div><div>Wrote “Lens auctions, week 45” to Files</div></div></div></div>`,
+  weekly: () => `<div class="runv"><p class="who">${IC.run} The Run · Fri 31 Oct, 16:01</p><div class="a"><p>This week ${SPACE} kept three pages, one note and one decision.</p><p>The pages are about the Cordouan lens of 1823 <span class="cite">1</span>, the lens orders <span class="cite">2</span> and the Eddystone light <span class="cite">3</span>. The note sets a parts budget of £200. The decision: the talk ends at Cordouan.</p></div></div>`,
+  maker: () => `<p class="q">Who made the Cordouan lens?</p><div class="a"><p>The lens was built in Paris in 1823 under Augustin Fresnel, by the instrument maker François Soleil <span class="cite">1</span>. It was turned by clockwork, so the beam swept the sea <span class="cite">2</span>.</p><p>The museum archive holds the delivery letter, dated April 1823 <span class="cite">3</span>.</p></div>`,
+  rings: () => `<p class="q">How many rings does each lens order have?</p><div class="a"><p>From the optics PDF you kept: a first-order lens has the most rings, a sixth-order the fewest <span class="cite">1</span>. The full table is saved in Files as “Ring counts by lens order.md”.</p></div>`,
+  boiler: () => `<p class="q">Which boiler quote covers parts?</p><div class="a"><p>Only the second quote covers parts, for two years <span class="cite">1</span>.</p></div>`,
+  novels: () => `<p class="q">Three short novels for March?</p><div class="a"><p>Three from your list, each under 200 pages <span class="cite">1</span>.</p></div>`,
+};
+function scopeCard(key, sc, title) {
+  const mode = S.mode[key] || 'ask';
+  const reach = sc.reach.map(([n, sub]) => {
+    const gone = S.taken[key + '|' + n];
+    return `<div class="sr${gone ? ' gone' : ''}">${IC.conn}<span class="two"><span>${esc(n)}</span><small>${gone ? 'Taken back' : esc(sub)}</small></span>${gone ? `<button class="link" data-act="give-back" data-k="${key}" data-n="${esc(n)}">Undo</button>` : `<button class="link" data-act="take-back" data-k="${key}" data-n="${esc(n)}">Take back</button>`}</div>`;
+  }).join('');
+  const folder = sc.folder === 'none' ? 'No folder' : (sc.folder || SPACE);
+  return `<aside class="scopec" aria-label="${esc(title)}"><p class="sch">${esc(title)}</p><p class="sline">Everything it could see and touch. Nothing else.</p>
+    <div class="sg"><h4>Answered from</h4>${sc.from.map(([i, n, sub]) => `<div class="sr">${IC[i]}<span class="two"><span>${esc(n)}</span><small>${esc(sub)}</small></span></div>`).join('')}</div>
+    <div class="sg"><h4>Could reach</h4>${reach || '<div class="sr"><span class="two"><span>Nothing outside this Mac</span></span></div>'}</div>
+    <div class="sg"><h4>Folder</h4><div class="sr">${IC.file}<span class="two"><span>${esc(folder)}</span>${sc.folder === 'none' ? '' : '<small>On this Mac</small>'}</span></div></div>
+    <div class="sg"><h4>Ran on</h4><div class="sr">${IC.mac}<span class="two"><span>${esc(sc.ran)}</span><small>${esc(sc.ranSub)}</small></span></div></div>
+    <div class="sg"><h4>Mode</h4><div class="seg">${[['ask', 'Ask'], ['full', 'Full access']].map(([k, n]) => `<button class="${mode === k ? 'on' : ''}" data-act="mode" data-k="${key}" data-m="${k}">${n}</button>`).join('')}</div>
+      <p class="mline">${mode === 'ask' ? 'Stops and asks before it buys, sends, posts or deletes.' : 'Acts without stopping to ask. Each step is in the receipt.'}</p></div>
+    ${sc.cost ? `<div class="sg"><h4>Cost</h4><div class="sr"><span class="two"><span>${esc(sc.cost)}</span><small>Paid to the service you chose</small></span></div></div>` : ''}</aside>`;
+}
+function pageChat(id) {
+  const c = chatOf(id); if (!c) return '<div class="placepg"><p class="empty">This chat is gone.</p></div>';
+  const r = c.run && runOf(c.run);
+  const body = (CHAT_BODY[id] ? CHAT_BODY[id]() : '') + (S.msgs[id] || []).map(m => m.k === 'q' ? `<p class="q">${esc(m.t)}</p>` : m.k === 'you' ? `<p class="you">${esc(m.t)}</p>` : m.k === 'run' ? `<div class="runv"><p class="who">${IC.run} The Run · just now</p><div class="a"><p>${m.html}</p></div></div>` : `<div class="a">${m.html}</div>`).join('');
+  const wait = c.waiting ? `<div class="waitbox"><p class="wl"><i></i>WAITING FOR YOU · NEEDS YOUR APPROVAL</p>
+      <p>Place a bid of £180 on lot 212? The Run stopped here because Ask mode asks before it buys.</p>
+      ${S.runsOn ? '' : '<p class="meta" style="margin-top:6px;color:var(--review-ink)">Approving continues the Run, so it needs Agent Runs on, in Settings.</p>'}
+      ${S.answering ? `<textarea id="ansIn" placeholder="Tell the Run what to do instead, like: only if the frame is brass and complete" aria-label="Your answer"></textarea><div class="acts"><button class="btn small primary" data-act="answer-send">Send the answer</button><button class="btn small" data-act="answer-cancel">Cancel</button></div>`
+      : `<div class="acts"><button class="btn small primary" data-act="approve" ${S.runsOn ? '' : 'disabled style="opacity:.55"'}>Approve the bid</button><button class="btn small" data-act="answer">Answer…</button><button class="btn small ghost" data-act="decline">Not this time</button></div>`}</div>` : '';
+  const sc = SCOPE[id] || SCOPE.generic;
+  return `<div class="chatpg"><div class="chatmain">
+      <p class="crumb"><button class="link" data-act="place" data-p="chats">${IC.back2} Chats</button><span>·</span><span>${esc(where(c))}</span></p>
+      <h1>${esc(c.title)}</h1>
+      <p class="cmeta">${r ? `<span class="r">From the Scheduled Run “${esc(r.s)}”</span>` : c.byRun ? '<span class="r">From a Run you started on the Project page</span>' : `You asked · ${c.when}`}</p>
+      <div class="msgs">${body}${wait}</div>
+      ${S.answers ? `<div class="followup"><input id="fuIn" placeholder="Ask a follow-up in this chat" autocomplete="off"><button class="btn small primary" data-act="followup">Ask</button></div>` : '<div class="followup off">Answers are off. This chat stays to read.</div>'}
+    </div>${scopeCard(id, sc, c.run || c.byRun ? 'What this Run used' : 'What this chat used')}</div>`;
+}
+
+function renderView() {
+  const t = cur();
+  if (t.kind === 'home') return pageHome();
+  if (t.id === 'lumen') return pageWiki();
+  if (t.id === 'lots') return pageLots();
+  if (t.kind === 'settings') return pageSettings();
+  if (t.kind === 'chat') return pageChat(t.chat);
+  return { chats: pageChats, runs: pageRuns, skills: pageSkills, files: pageFiles }[t.place]();
+}
+
+/* ---------------- Floating: menus, ⌘K, right-click, toast ---------------- */
+function menuAt(id, w = 330) {
+  const win = $('#win').getBoundingClientRect();
+  const el = document.getElementById(id); if (!el) return 'left:12px;top:96px';
+  const r = el.getBoundingClientRect();
+  const left = Math.max(8, Math.min(r.left - win.left, win.width - w - 8));
+  return `left:${left}px;top:${r.bottom - win.top + 8}px`;
+}
+function placeRows(withLines) {
+  return PLACE_IDS.map(p => `<button class="mi" data-act="place" data-p="${p}" data-place="${p}">${IC[PLACES[p].icon]}<span class="two"><span>${PLACES[p].name}</span>${withLines ? `<small>${PLACES[p].line}</small>` : ''}</span>${p === 'chats' && waitingChats().length ? '<i class="wd8"></i>' : ''}<span class="k">${count(p)}</span></button>`).join('');
+}
+function renderFloating() {
+  let h = '';
+  if (S.menu === 'space') {
+    const w = waitingChats()[0];
+    const placesHere = S.opt === 'A' && (S.layout === 'strip' || S.layout === 'onerow');
+    h += `<div class="menu" style="${menuAt('spacebtn')}" role="menu">
+      ${w ? `<button class="mi waitrow" data-act="wait"><i class="wd8"></i><span class="two"><span>Waiting for you</span><small>${esc(w.title)} · needs your approval</small></span></button>` : ''}
+      <button class="mi" data-act="home">${IC.home}<span class="two"><span>${SPACE}</span><small>Project page</small></span><span class="k">✓</span></button>
+      ${placesHere ? `<div class="hr"></div><h3>Places in this Project</h3>${placeRows(false)}` : ''}
+      <div class="hr"></div><h3>Other spaces in Personal</h3>
+      <button class="mi" data-act="toast" data-m="This study stays in Lighthouse lenses.">${IC.home}<span>Home repairs</span><span class="k">Project</span></button>
+      <button class="mi" data-act="toast" data-m="This study stays in Lighthouse lenses.">${IC.home}<span>Reading</span></button></div>`;
+  }
+  if (S.pal) {
+    const q = S.palText.trim().toLowerCase();
+    const w = waitingChats();
+    const places = PLACE_IDS.filter(p => !q || PLACES[p].name.toLowerCase().includes(q));
+    const chats = q ? S.chats.filter(c => c.title.toLowerCase().includes(q)).slice(0, 4) : [];
+    h += `<div class="scrim" data-act="close"></div><div class="pal" role="dialog" aria-label="Go to">
+      <div class="palin">${IC.search}<input id="palIn" value="${esc(S.palText)}" placeholder="Go to a place, a chat or a Run" autocomplete="off"><span class="k">esc</span></div>
+      ${w.length && !q ? `<button class="mi waitrow" data-act="wait"><i class="wd8"></i><span class="two"><span>Waiting for you</span><small>${esc(w[0].title)} · needs your approval</small></span></button>` : ''}
+      ${places.length ? `<h3 style="font-size:11.5px;font-weight:500;color:var(--subtle);padding:8px 10px 4px;letter-spacing:.04em;text-transform:uppercase">Places${S.opt === 'B' ? ' · right-click to pin' : ''}</h3>` : ''}
+      ${places.map((p, i) => `<button class="mi${i === 0 ? ' hi' : ''}" data-act="place" data-p="${p}" data-place="${p}">${IC[PLACES[p].icon]}<span class="two"><span>${PLACES[p].name}</span><small>dunton://${p}</small></span><span class="k">${count(p)}</span></button>`).join('')}
+      ${chats.map(c => `<button class="mi" data-act="open-chat" data-c="${c.id}">${c.run ? IC.run : IC.ask}<span class="two"><span>${esc(c.title)}</span><small>Chat · ${esc(where(c))}</small></span></button>`).join('')}
+      ${!places.length && !chats.length ? '<p class="meta" style="padding:10px">Nothing by that name.</p>' : ''}</div>`;
+  }
+  if (S.ctx) {
+    const p = S.ctx.place; const pinned = S.pins.includes(p); const full = !pinned && S.pins.length >= 2;
+    h += `<div class="ctx" style="left:${S.ctx.x}px;top:${S.ctx.y}px" role="menu">
+      <button class="mi" data-act="place" data-p="${p}">${IC[PLACES[p].icon]}<span>Open ${PLACES[p].name}</span></button>
+      ${pinned ? `<button class="mi" data-act="unpin" data-p="${p}">${IC.pin}<span>Unpin from the address</span></button>`
+        : `<button class="mi" data-act="${full ? 'noop' : 'pin'}" data-p="${p}" ${full ? 'aria-disabled="true"' : ''}>${IC.pin}<span class="two"><span>Pin by the address</span>${full ? '<small>Both slots are full. Unpin one first.</small>' : `<small>${2 - S.pins.length} of 2 slots free</small>`}</span></button>`}</div>`;
+  }
+  if (S.toast) h += `<div class="toast" role="status"><span>${esc(S.toast.text)}</span>${S.toast.action ? `<button data-act="${S.toast.action.act}" data-c="${S.toast.action.c || ''}">${esc(S.toast.action.label)}</button>` : ''}</div>`;
+  return h;
+}
+
+/* ---------------- Render ---------------- */
+function render() {
+  document.documentElement.dataset.theme = S.dark ? 'dark' : 'light';
+  const v0 = $('#view'); const top = v0 ? v0.scrollTop : 0; const same = render.last === S.tab;
+  const fu = $('#fuIn'); const fuVal = fu ? fu.value : ''; const fuFocus = document.activeElement === fu;
+  renderTop();
+  const content = `<div class="content"><div class="view" id="view">${renderView()}</div></div>`;
+  $('#frame').innerHTML = renderChrome() + (S.layout === 'vtabs' || S.layout === 'sidebar' ? `<div class="row">${renderColumn()}${content}</div>` : content);
+  $('#floating').innerHTML = renderFloating();
+  if (same) { const v = $('#view'); if (v) v.scrollTop = top; }
+  render.last = S.tab;
+  const f = $('#fuIn'); if (f && same) { f.value = fuVal; if (fuFocus) f.focus(); }
+  if (S.addr.focus) { const i = $('#addrIn'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+  if (S.pal) { const i = $('#palIn'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+  if (S.edit && S.edit.focus) { const i = $('#runIn'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } S.edit.focus = false; }
+  if (S.answering && S.answerFocus) { const i = $('#ansIn'); if (i) i.focus(); S.answerFocus = false; }
+}
+
+/* ---------------- Behaviour ---------------- */
+function openPlace(p) { openTab('p:' + p); }
+function newChat(title, html, extra = {}) {
+  const id = 'n' + (++S.n);
+  S.chats.unshift({ id, title, proj: true, when: 'Just now', snippet: html.replace(/<[^>]+>/g, '').slice(0, 90), unread: false, ...extra });
+  S.msgs[id] = extra.byRun ? [{ k: 'run', html }] : [{ k: 'q', t: title }, { k: 'a', html: `<p>${html}</p>` }];
+  return id;
+}
+const ANSWERS = {
+  l1: `This week ${SPACE} kept three pages, one note and one decision <span class="cite">1</span>. The pages cover the Cordouan lens of 1823, the six lens orders and the Eddystone light. The note sets a parts budget of £200; the decision ends the talk at Cordouan <span class="cite">2</span>.`,
+  l3: `Both are first-order lenses <span class="cite">1</span>. Cordouan’s came first, in 1823, and was turned by clockwork. Eddystone’s, from 1882, is taller and flashes twice every half minute <span class="cite">2</span>.`,
+};
+function makeScheduled() {
+  const q = S.addr.text.trim(); const p = parseSentence(q); if (!p) return;
+  const id = 'r-new' + (++S.n);
+  S.runs.unshift({ id, s: tidy(q), proj: true, state: 'on', short: cap(p.task).split(' ').slice(0, 3).join(' '), reach: [] });
+  closeFloating(); S.fresh = id; S.scope = 'project'; openPlace('runs');
+  toast(`Scheduled. It runs first on ${nextTime(p)}, in Ask mode, on this Mac.`);
+}
+function addrSubmit(alt) {
+  const q = S.addr.text.trim(); if (!q) return;
+  const dun = q.match(/^dunton:\/\/(chats|runs|skills|files)\b/i);
+  if (dun) { closeFloating(); openPlace(dun[1].toLowerCase()); return; }
+  if (parseSentence(q) && !alt) { if (S.runsOn) makeScheduled(); else { closeFloating(); openTab('settings'); } return; }
+  if (S.answers) { closeFloating(); const id = newChat(q, `From what ${SPACE} kept: three pages and one note speak to this <span class="cite">1</span> <span class="cite">2</span>. The short answer is in the first page you kept, under “Lens orders”.`); openChat(id); return; }
+  closeFloating(); toast('Searched the web.');
+}
+const ACT = {
+  opt: el => { S.opt = el.dataset.o; S.menu = null; S.ctx = null; S.toast = null; },
+  layout: el => { S.layout = el.dataset.l; closeFloating(); S.toast = null; },
+  answers: () => { S.answers = !S.answers; },
+  runs: () => { S.runsOn = !S.runsOn; S.tries = {}; },
+  'runs-set': () => { S.runsOn = !S.runsOn; S.tries = {}; toast(S.runsOn ? 'Agent Runs are on. Scheduled Runs run at their times.' : 'Agent Runs are off. Nothing runs until you turn them on.'); },
+  overnight: () => { if (!S.runsOn) return; S.overnight = !S.overnight; toast(S.overnight ? 'On. Tonight at 03:00 it proposes; you Adopt what to keep.' : 'Off. Nothing is read overnight.'); },
+  dark: () => { S.dark = !S.dark; },
+  reset: () => { S = fresh(); },
+  close: () => { closeFloating(); },
+  noop: () => false,
+  toast: el => { closeFloating(); toast(el.dataset.m); },
+  'new-tab': () => { closeFloating(); toast('A new tab would open here. This study keeps to the places.'); },
+  'close-tab': (el, e) => { e.stopPropagation(); const id = el.dataset.t; const i = S.tabs.indexOf(id); S.tabs = S.tabs.filter(x => x !== id); if (S.tab === id) S.tab = S.tabs[Math.max(0, i - 1)]; },
+  'space-menu': () => { const o = S.menu === 'space'; closeFloating(); S.menu = o ? null : 'space'; },
+  'pal-open': () => { closeFloating(); S.pal = true; S.palText = ''; },
+  wait: () => { closeFloating(); const w = waitingChats()[0]; if (w) openChat(w.id); },
+  home: () => { closeFloating(); openTab('home'); },
+  place: el => { closeFloating(); openPlace(el.dataset.p); },
+  'addr-focus': () => { S.menu = null; S.addr.focus = true; },
+  'sched-make': () => { makeScheduled(); },
+  'settings-runs': () => { closeFloating(); openTab('settings'); },
+  'addr-ask': () => { addrSubmit(true); },
+  'addr-web': () => { closeFloating(); toast('Searched the web.'); },
+  scope: el => { S.scope = el.dataset.s; },
+  cf: el => { S.cf = el.dataset.f; },
+  'open-chat': el => { closeFloating(); openChat(el.dataset.c); },
+  'open-hist': el => { S.rcpt = el.dataset.h; openPlace('runs'); },
+  rcpt: el => { S.rcpt = S.rcpt === el.dataset.h ? null : el.dataset.h; },
+  approve: () => {
+    const c = chatOf('auction'); c.waiting = null;
+    (S.msgs.auction = S.msgs.auction || []).push({ k: 'you', t: 'You approved the bid · 23:41' }, { k: 'run', html: 'Placed a bid of £180 on lot 212. The sale ends Thu 5 Nov at 18:00; the result will land here.' });
+    const h = S.hist.find(x => x.id === 'h1'); h.state = 'done'; h.result = 'Bid £180 on lot 212, after your approval.';
+    toast('Approved. The Run placed the bid and wrote it in its receipt.');
+  },
+  answer: () => { S.answering = true; S.answerFocus = true; },
+  'answer-cancel': () => { S.answering = false; },
+  'answer-send': () => {
+    const v = ($('#ansIn') || {}).value || 'Only if the frame is brass and complete.';
+    const c = chatOf('auction'); c.waiting = null; S.answering = false;
+    (S.msgs.auction = S.msgs.auction || []).push({ k: 'q', t: v.trim() || 'Only if the frame is brass and complete.' }, { k: 'run', html: 'Asked the auction house about the frame. Nothing is bid yet; their reply will land here, and the bid will wait for your approval again.' });
+    const h = S.hist.find(x => x.id === 'h1'); h.state = 'done'; h.result = 'You answered; asked the seller about the frame.';
+    toast('Answer sent. The Run went on with it.');
+  },
+  decline: () => {
+    const c = chatOf('auction'); c.waiting = null;
+    (S.msgs.auction = S.msgs.auction || []).push({ k: 'you', t: 'You chose not this time · 23:41' }, { k: 'run', html: 'Left lot 212 alone. Nothing was bid.' });
+    const h = S.hist.find(x => x.id === 'h1'); h.state = 'stopped'; h.result = 'Not bid. You chose not this time.';
+  },
+  followup: () => {
+    const i = $('#fuIn'); const v = i && i.value.trim(); if (!v) return false;
+    const id = S.tab.slice(2); (S.msgs[id] = S.msgs[id] || []).push({ k: 'q', t: v }, { k: 'a', html: `<p>From this chat and what ${SPACE} kept: the second page you kept answers this, in its section on lens orders <span class="cite">1</span>.</p>` });
+    i.value = '';
+  },
+  'take-back': el => { const k = el.dataset.k, n = el.dataset.n; S.taken[k + '|' + n] = true; toast(`${n} taken back. It can no longer be reached from here.`, { act: 'give-back-last', label: 'Undo' }); S.lastTaken = k + '|' + n; },
+  'give-back': el => { delete S.taken[el.dataset.k + '|' + el.dataset.n]; },
+  'give-back-last': () => { delete S.taken[S.lastTaken]; S.toast = null; },
+  mode: el => { const k = el.dataset.k, m = el.dataset.m; if ((S.mode[k] || 'ask') === m) return; S.mode[k] = m; toast(m === 'full' ? 'Full access, for this one only. Written in its receipt.' : 'Back to Ask. It stops before it acts.'); },
+  'run-edit': el => { const r = runOf(el.dataset.r); S.edit = { id: r.id, text: r.s, focus: true }; S.fresh = null; },
+  'run-cancel': () => { S.edit = null; },
+  'run-save': () => {
+    const v = ($('#runIn') || {}).value || ''; const p = parseSentence(v);
+    if (!p) { toast('Start with a day and a time, like “Every Monday at 9, …”.'); return; }
+    const r = runOf(S.edit.id); r.s = tidy(v); S.edit = null; S.fresh = r.id; toast(`Saved. Next on ${nextTime(p)}.`);
+  },
+  'run-pause': el => { const r = runOf(el.dataset.r); r.state = 'paused'; r.paused = 'Paused by you just now'; S.edit = null; toast('Paused. It stays under Paused until you resume it.'); },
+  'run-resume': el => { const r = runOf(el.dataset.r); r.state = 'on'; S.fresh = r.id; toast('Resumed.'); },
+  'skill-try': el => { S.tries[el.dataset.i] = S.runsOn ? 'done' : 'off'; },
+  line: el => {
+    const l = LINES.find(x => x.id === el.dataset.i);
+    if (l.kind === 'ask') { const id = newChat(l.t, ANSWERS[l.id]); openChat(id); return; }
+    toast('The Run started on this Mac, in Ask mode. Its result will land in Chats.');
+    setTimeout(() => {
+      newChat('Lens auction check, now', 'Checked three auction sites. Nothing new under £200 since Monday; lot 212 is still waiting for your approval.', { byRun: true, unread: true });
+      toast('The Run finished. Its result is an unread chat.', { act: 'open-chat-latest', label: 'Open' }); render();
+    }, 1600);
+  },
+  'open-chat-latest': () => { const c = S.chats.find(x => x.byRun); S.toast = null; if (c) openChat(c.id); },
+  'lines-hide': () => { S.linesHidden = true; toast('Hidden until next week. No new lines are written about this.'); },
+  'lines-show': () => { S.linesHidden = false; },
+  pin: el => { if (S.pins.length < 2 && !S.pins.includes(el.dataset.p)) S.pins.push(el.dataset.p); S.ctx = null; toast(`${PLACES[el.dataset.p].name} is pinned by the address.`); },
+  unpin: el => { S.pins = S.pins.filter(p => p !== el.dataset.p); S.ctx = null; },
+};
+
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]');
+  if (a) { const fn = ACT[a.dataset.act]; if (fn) { if (fn(a, e) === false) return; render(); } return; }
+  const tb = e.target.closest('[data-tab]');
+  if (tb) { closeFloating(); S.tab = tb.dataset.tab; const t = cur(); if (t.chat) { const c = chatOf(t.chat); if (c) c.unread = false; } render(); return; }
+  if (e.target.closest('.menu,.ctx,.sugg,.addr,.pal,.cmp')) return;
+  if (S.menu || S.ctx || S.addr.focus || S.pal) { closeFloating(); render(); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'addrIn') { S.addr.text = e.target.value; const old = $('#sugg'); if (old) old.remove(); $('#addr').insertAdjacentHTML('beforeend', renderSugg()); }
+  if (e.target.id === 'palIn') { S.palText = e.target.value; render(); }
+  if (e.target.id === 'runIn') { S.edit.text = e.target.value; const pe = parseSentence(e.target.value); const el = $('#parseln'); el.className = 'parse' + (pe ? '' : ' bad'); el.innerHTML = parseLine(pe); }
+});
+document.addEventListener('focusin', e => { if (e.target.id === 'addrIn' && !S.addr.focus) { S.menu = null; S.addr.focus = true; render(); } });
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); const o = !!S.pal; closeFloating(); S.pal = !o; S.palText = ''; render(); return; }
+  if (e.key === 'Enter' && e.target.id === 'addrIn') { e.preventDefault(); addrSubmit(e.altKey); render(); return; }
+  if (e.key === 'Enter' && e.target.id === 'fuIn') { e.preventDefault(); if (ACT.followup() !== false) render(); return; }
+  if (e.key === 'Enter' && e.target.id === 'palIn') { e.preventDefault(); const first = $('.pal .mi.hi') || $('.pal .mi'); if (first) first.click(); return; }
+  if (e.key === 'Enter' && !e.shiftKey && e.target.id === 'runIn') { e.preventDefault(); ACT['run-save'](); render(); return; }
+  if (e.key === 'Escape') { if (S.edit) S.edit = null; else closeFloating(); render(); }
+});
+/* Right-click a place → Pin (Q1 · B only). */
+document.addEventListener('contextmenu', e => {
+  const el = e.target.closest('[data-place]');
+  if (!el || S.opt !== 'B') return;
+  e.preventDefault();
+  const win = $('#win').getBoundingClientRect();
+  S.menu = null; S.pal = null;
+  S.ctx = { place: el.dataset.place, x: Math.min(e.clientX - win.left, win.width - 258), y: Math.min(e.clientY - win.top + 4, win.height - 120) };
+  render();
+});
+window.addEventListener('resize', () => { if (S.menu || S.ctx) { S.menu = null; S.ctx = null; render(); } });
+render();
+</script>
+</body>
+</html>

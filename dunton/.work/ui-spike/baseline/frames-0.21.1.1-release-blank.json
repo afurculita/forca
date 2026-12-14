@@ -1,0 +1,11 @@
+{
+  "label": "own Helium 0.21.1.1 release, about:blank",
+  "app": "/Users/afurculita/chromium-build/helium-macos/build/src/out/Release/Helium.app",
+  "url": "about:blank",
+  "flags": [],
+  "settle_s": 30,
+  "window_s": 60,
+  "traced_s": 90.0,
+  "counts_in_window": {},
+  "note": "traced_s must exceed settle_s + window_s, or the window was cut short."
+}

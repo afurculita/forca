@@ -1,0 +1,93 @@
+/* Dunton color system — the fun cut. Light is primary (:root, warm cream). Themes: [data-theme="dark"], [data-theme="paper"]. Zones own hues: chrome magenta · tray teal · review sunflower · receipt coral · status violet. All text pairings WCAG 2.1 AA. */
+:root{
+/* raw palette — the five brights */
+--pal-magenta:#E4599B;--pal-coral:#FF6B4A;--pal-sun:#FFC945;--pal-teal:#3ECFB2;--pal-violet:#8B5CF6;
+/* base ramps kept for indirection */
+--ink-0:#0F0E0D;--ink-1:#141311;--ink-2:#1B1A17;--ink-3:#22211D;--ink-4:#2A2823;--ink-5:#343128;
+--bone-0:#F5F3EC;--bone-1:#EDEBE3;--bone-2:#CBC7BB;--bone-3:#A9A499;--bone-4:#959084;--bone-5:#6E6A60;
+--magenta-fill:#E4599B;--magenta-text:#ED74AE;--magenta-deep:#B23374;--magenta-ink:#3A0E23;
+/* semantic surfaces — warm cream, never pure white page */
+--surface-page:#FFF7EC;          /* page/backdrop behind HUD demos */
+--surface-panel:#FFFDF6;         /* the HUD panel */
+--surface-raised:#FDF3E0;        /* fused cards, rows */
+--surface-overlay:#FFFFFF;       /* popovers, pickers */
+--surface-sunken:#F7EAD3;        /* wells, code, tray footer */
+--surface-source:#FFF4D6;        /* quoted source material ground (P2) */
+--surface-generated:transparent; /* generated text sits on panel, marked by type */
+--glass-panel:rgba(255,253,246,.92);--glass-edge:rgba(51,41,31,.08);
+/* text */
+--text-1:#33291F;--text-2:#6B5B49;--text-3:#75644F;--text-inverse:#FFF9EF;
+--line-dim:#8A7A64; /* rules/icons only, never text */
+/* accent roles — magenta leads */
+--accent:var(--pal-magenta);--accent-text:#B23374;--on-accent:#2B0512;
+--accent-dim:rgba(228,89,155,.14);--accent-hair:rgba(228,89,155,.38);
+/* zones — each surface family owns a hue (fill / ground / ink / hair) */
+--zone-chrome:var(--pal-magenta);--zone-chrome-ground:#FCE4EF;--zone-chrome-ink:#A62E6B;--zone-chrome-hair:rgba(228,89,155,.4);--on-chrome:#3A0E23;
+--zone-tray:var(--pal-teal);--zone-tray-ground:#DDF6EE;--zone-tray-ink:#116656;--zone-tray-hair:rgba(23,122,104,.4);--on-tray:#07332A;
+--zone-review:var(--pal-sun);--zone-review-ground:#FFF1C6;--zone-review-ink:#7A5A0A;--zone-review-hair:rgba(154,113,13,.42);--on-review:#4A3605;
+--zone-receipt:var(--pal-coral);--zone-receipt-ground:#FFE5DB;--zone-receipt-ink:#A33418;--zone-receipt-hair:rgba(214,84,50,.4);--on-receipt:#4A150A;
+--zone-status:var(--pal-violet);--zone-status-ground:#EDE7FE;--zone-status-ink:#5A36C9;--zone-status-hair:rgba(139,92,246,.42);--on-status:#241352;
+/* buttons — filled CTAs pair a deep fill with cream ink (AA at 13px); only the light brights (tray/review/receipt) carry dark ink */
+--btn-accent-fill:var(--magenta-deep);--btn-accent-ink:#FFF9EF;
+--btn-status-fill:#6D46DC;--btn-status-ink:#FFF9EF;
+/* rules & hairlines */
+--hair:rgba(51,41,31,.1);--hair-strong:rgba(51,41,31,.2);--rule-accent:var(--accent-hair);
+--contour-ink:rgba(51,41,31,.07);
+/* signals — always paired with icon + text, never color-only */
+--signal-ok:#2E7D4A;--signal-ok-dim:rgba(46,125,74,.14);
+--signal-warn:#8A6116;--signal-warn-dim:rgba(255,201,69,.24);
+--signal-error:#B23E33;--signal-error-dim:rgba(255,107,74,.16);
+--signal-delta:#177A68;--signal-delta-dim:rgba(62,207,178,.18);
+/* focus */
+--focus-ring:#B23374;
+/* illustration + marks (resolve per theme via indirection) */
+--ill-line:#4A3B2C;--ill-accent:var(--pal-magenta);--ill-2:var(--pal-teal);--ill-3:var(--pal-sun);--ill-4:var(--pal-violet);--mark-accent:var(--accent);
+color-scheme:light;
+}
+[data-theme="dark"]{
+--surface-page:var(--ink-1);--surface-panel:var(--ink-2);--surface-raised:var(--ink-3);--surface-overlay:var(--ink-4);--surface-sunken:var(--ink-0);
+--surface-source:#211D18;
+--glass-panel:rgba(24,23,20,.94);--glass-edge:rgba(245,243,236,.08);
+--text-1:var(--bone-1);--text-2:var(--bone-3);--text-3:var(--bone-4);--text-inverse:var(--ink-1);
+--line-dim:var(--bone-5);
+--accent:var(--pal-magenta);--accent-text:var(--magenta-text);--on-accent:#2B0512;
+--accent-dim:rgba(228,89,155,.15);--accent-hair:rgba(228,89,155,.34);
+--zone-chrome-ground:#2E1522;--zone-chrome-ink:#ED74AE;--zone-chrome-hair:rgba(228,89,155,.36);--on-chrome:#2A0E1D;
+--zone-tray-ground:#0F2B24;--zone-tray-ink:#6FE0C8;--zone-tray-hair:rgba(62,207,178,.34);--on-tray:#07332A;
+--zone-review-ground:#2E2410;--zone-review-ink:#FFD97A;--zone-review-hair:rgba(255,201,69,.34);--on-review:#4A3605;
+--zone-receipt-ground:#331810;--zone-receipt-ink:#FF9B80;--zone-receipt-hair:rgba(255,107,74,.34);--on-receipt:#4A150A;
+--zone-status-ground:#211A39;--zone-status-ink:#BCA5FF;--zone-status-hair:rgba(139,92,246,.38);--on-status:#241352;
+--btn-status-fill:#744FE4;
+--hair:rgba(237,235,227,.09);--hair-strong:rgba(237,235,227,.17);
+--contour-ink:rgba(237,235,227,.055);
+--signal-ok:#82C795;--signal-ok-dim:rgba(130,199,149,.13);
+--signal-warn:#FFC945;--signal-warn-dim:rgba(255,201,69,.14);
+--signal-error:#FF8A75;--signal-error-dim:rgba(255,138,117,.13);
+--signal-delta:#3ECFB2;--signal-delta-dim:rgba(62,207,178,.14);
+--focus-ring:var(--magenta-text);
+--ill-line:var(--bone-3);
+color-scheme:dark;
+}
+[data-theme="paper"]{
+--surface-page:#E8DFCC;--surface-panel:#F2EADA;--surface-raised:#EBE2CF;--surface-overlay:#F8F2E5;--surface-sunken:#DFD5BF;
+--surface-source:#EDE1C6;
+--glass-panel:rgba(242,234,218,.95);--glass-edge:rgba(50,42,30,.09);
+--text-1:#322A1E;--text-2:#5F5340;--text-3:#635740;--line-dim:#8D8069;--text-inverse:#F5EFE1;
+--accent:#D14E8C;--accent-text:#9E2B64;--on-accent:#2B0512;
+--accent-dim:rgba(168,47,107,.12);--accent-hair:rgba(168,47,107,.32);
+--zone-chrome-ground:#F0DAE4;--zone-chrome-ink:#9E2B64;--zone-chrome-hair:rgba(168,47,107,.36);--on-chrome:#3A0E23;
+--zone-tray-ground:#D8EAE0;--zone-tray-ink:#175F4F;--zone-tray-hair:rgba(23,110,94,.38);--on-tray:#0A3A2F;
+--zone-review-ground:#F2E5BC;--zone-review-ink:#6E5410;--zone-review-hair:rgba(125,90,17,.4);--on-review:#443106;
+--zone-receipt-ground:#F4DACB;--zone-receipt-ink:#96371F;--zone-receipt-hair:rgba(166,61,46,.38);--on-receipt:#44130A;
+--zone-status-ground:#E2DCF1;--zone-status-ink:#523AA6;--zone-status-hair:rgba(111,82,196,.4);--on-status:#221349;
+--btn-accent-fill:#9E2B64;--btn-status-fill:#5F41C4;
+--hair:rgba(50,42,30,.12);--hair-strong:rgba(50,42,30,.22);
+--contour-ink:rgba(50,42,30,.08);
+--signal-ok:#37703F;--signal-ok-dim:rgba(55,112,63,.12);
+--signal-warn:#7D5A11;--signal-warn-dim:rgba(125,90,17,.13);
+--signal-error:#A63D2E;--signal-error-dim:rgba(166,61,46,.11);
+--signal-delta:#146E5E;--signal-delta-dim:rgba(20,110,94,.12);
+--focus-ring:#9E2B64;
+--ill-line:#5C4E39;
+color-scheme:light;
+}

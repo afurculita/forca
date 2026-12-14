@@ -1,0 +1,27 @@
+/* Dunton typography. Display: Bricolage Grotesque. Body: IBM Plex Sans. Counts/receipts: IBM Plex Mono, tabular. */
+:root{
+--font-display:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;
+--font-body:"IBM Plex Sans",system-ui,sans-serif;
+--font-mono:"IBM Plex Mono",ui-monospace,monospace;
+/* scale — 13px body register, ~1.2 modular */
+--fs-micro:11px;--fs-caption:12px;--fs-body:13px;--fs-body-lg:14px;--fs-title:16px;--fs-heading:20px;--fs-display-sm:25px;--fs-display:32px;--fs-display-lg:44px;--fs-hero:60px;
+--lh-tight:1.15; /* @kind other */
+--lh-snug:1.35; /* @kind other */
+--lh-body:1.5; /* @kind other */
+--lh-read:1.62; /* @kind other */
+--track-caps:.08em;--track-display:-.015em;
+/* numerals: every count, size, timestamp uses this */
+--numeric:"tabular-nums"; /* @kind other */
+/* semantic text styles (compose via font shorthand-ish vars) */
+--text-body:400 var(--fs-body)/var(--lh-body) var(--font-body);
+--text-body-lg:400 var(--fs-body-lg)/var(--lh-body) var(--font-body);
+--text-label:500 var(--fs-body)/1.2 var(--font-body);
+--text-caption:400 var(--fs-caption)/var(--lh-snug) var(--font-body);
+--text-overline:600 var(--fs-micro)/1.2 var(--font-body);
+--text-count:500 var(--fs-body)/1.2 var(--font-mono);
+--text-receipt:400 var(--fs-caption)/var(--lh-snug) var(--font-mono);
+--text-title:600 var(--fs-title)/var(--lh-tight) var(--font-display);
+--text-heading:600 var(--fs-heading)/var(--lh-tight) var(--font-display);
+--text-display:600 var(--fs-display)/var(--lh-tight) var(--font-display);
+--text-hero:650 var(--fs-hero)/1.02 var(--font-display);
+}

@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunton · 15 Splits · E Margin</title>
+<link rel="stylesheet" href="../kit/dunton.css">
+<link rel="stylesheet" href="_shared-opus.css">
+<style>
+/* E · Margin — the main page keeps the whole browser; a glass margin docks a reference page (or a small stack)
+   beside it. The margin belongs to the Window, so it stays while you switch tabs. Each column's controls sit over
+   its own page. */
+.e-win { position: absolute; inset: 0; display: flex; background: var(--muted); }
+.e-win.is-left { flex-direction: row-reverse; }
+.e-main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--card); }
+.e-tool { display: flex; align-items: center; gap: 2px; height: 46px; flex: none; padding: 0 8px 0 14px; }
+.e-tool .dn-traffic { margin-right: 12px; }
+.e-tabs .o-id { margin-right: 6px; }
+.e-addr, .e-maddr { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; height: 34px; margin: 0 6px; padding: 0 6px 0 10px; border-radius: var(--dn-r-control); border: 1px solid var(--border); background: var(--background); color: var(--muted-foreground); font-size: 13px; cursor: text; transition: box-shadow var(--duration-default), border-color var(--duration-default); }
+.e-maddr { height: 30px; margin: 0 4px; font-size: 12.5px; }
+.e-addr span.u, .e-maddr span.u { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.e-addr b, .e-maddr b { font-weight: 500; }
+.is-live.e-addr, .is-live.e-maddr { border-color: var(--dn-accent-hair); background: var(--card); color: var(--foreground); box-shadow: 0 0 0 3px var(--dn-accent-dim); }
+.e-addr input, .e-maddr input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--foreground); font: inherit; }
+.e-tabs { display: flex; align-items: center; gap: 4px; height: 36px; flex: none; padding: 0 8px 6px; }
+.e-tab { display: flex; align-items: center; gap: 7px; flex: 1 1 0; min-width: 34px; height: 30px; padding: 0 4px 0 10px; border-radius: var(--dn-r-control); border: 1px solid transparent; color: var(--muted-foreground); font-size: 12.5px; user-select: none; }
+.e-tab:hover { background: var(--muted); }
+.e-tab.is-a { background: var(--background); border-color: var(--border); color: var(--foreground); box-shadow: var(--shadow-sm); }
+.e-tab-t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.e-x { display: grid; place-items: center; width: 20px; height: 20px; flex: none; padding: 0; border: 0; border-radius: 5px; background: transparent; color: inherit; opacity: 0; }
+.e-x .o-i { width: 13px; height: 13px; }
+.e-tab, .e-chip { container-type: inline-size; }
+@container (max-width: 74px) { .e-tab-t, .e-tab .o-tag, .e-chip small { display: none; } }
+.e-x:hover { background: var(--muted); }
+.e-tab:hover .e-x, .e-tab.is-a .e-x, .e-chip:hover .e-x, .e-chip.is-on .e-x { opacity: 0.75; }
+.e-stage { flex: 1; min-height: 0; display: flex; padding: 0 6px 6px; }
+.e-card { position: relative; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--dn-r-card); box-shadow: 0 0 0 1px var(--border), var(--shadow-sm); transition: box-shadow var(--duration-default); }
+.e-card.is-f { box-shadow: 0 0 0 2px var(--dn-accent-hair), var(--shadow-sm); }
+
+.e-div { position: relative; flex: 0 0 6px; z-index: 3; cursor: col-resize; outline: none; background: var(--muted); }
+.e-div::before { content: ''; position: absolute; inset: 0 -6px; }
+.e-div::after { content: ''; position: absolute; left: 1px; top: 50%; width: 4px; height: 40px; margin-top: -20px; border-radius: 2px; background: var(--dn-accent); opacity: 0; transition: opacity var(--duration-fast); }
+.e-div:hover::after, .e-win.is-dragging .e-div::after, .e-div:focus-visible::after { opacity: 1; }
+.e-div:focus-visible::after { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--ring); }
+
+.e-margin { position: relative; flex: 0 0 auto; min-width: 0; display: flex; flex-direction: column; border-width: 0; transition: flex-basis var(--dn-duration-morph) var(--ease-needle); }
+.e-win.is-dragging .e-margin { transition: none; }
+.e-mh { display: flex; align-items: center; gap: 4px; height: 46px; flex: none; padding: 0 6px 0 10px; }
+.e-mlabel { display: inline-flex; align-items: center; gap: 6px; flex: none; margin-right: 4px; color: var(--muted-foreground); font: 600 12.5px/1 var(--dn-font-ui); }
+.e-chips { display: flex; gap: 4px; flex: 1; min-width: 0; }
+.e-chip { display: flex; align-items: center; gap: 6px; flex: 0 1 170px; min-width: 32px; height: 30px; padding: 0 3px 0 8px; border-radius: var(--dn-r-control); border: 1px solid transparent; color: var(--muted-foreground); font-size: 12px; user-select: none; }
+.e-chip:hover { background: color-mix(in srgb, var(--card) 60%, transparent); }
+.e-chip.is-on { background: var(--card); border-color: var(--border); color: var(--foreground); box-shadow: var(--shadow-sm); }
+.e-chip small { color: var(--dn-text-subtle); font: 500 10.5px/1 var(--dn-font-mono); }
+.e-slot { display: flex; flex-direction: column; min-height: 0; }
+.e-mnav { display: flex; align-items: center; gap: 0; height: 36px; flex: none; padding: 0 6px 6px; }
+.e-mnav .o-ib { width: 28px; height: 28px; }
+.e-mpage { margin: 0 6px 6px; }
+.e-hdiv { position: relative; flex: 0 0 6px; cursor: row-resize; outline: none; }
+.e-hdiv::before { content: ''; position: absolute; inset: -5px 0; }
+.e-hdiv::after { content: ''; position: absolute; left: 50%; top: 1px; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--dn-accent); opacity: 0; }
+.e-hdiv:hover::after, .e-hdiv:focus-visible::after { opacity: 1; }
+.e-mpick { flex: 1; min-height: 0; margin: 0 6px 6px; border-radius: var(--dn-r-card); background: var(--card); box-shadow: 0 0 0 1px var(--dn-accent-hair), var(--shadow-sm); overflow: hidden; }
+.e-mmenu { top: 44px; right: 6px; }
+.e-win.is-left .e-mmenu { right: auto; left: 6px; }
+
+/* Narrow: the margin opens over the page instead of squeezing it. */
+.e-win.is-overlay .e-margin { position: absolute; top: 88px; right: 10px; bottom: 10px; z-index: 30; width: min(420px, calc(100% - 80px)); border: 1px solid var(--dn-glass-edge); border-radius: var(--dn-r-shell); box-shadow: var(--shadow-lg); animation: o-pop var(--dn-duration-morph) var(--ease-needle); }
+.e-win.is-overlay.is-left .e-margin { right: auto; left: 10px; }
+.e-mbtn { width: auto; gap: 6px; padding: 0 7px; }
+
+.e-ticks { position: absolute; inset: 0; z-index: 25; pointer-events: none; }
+.e-ticks i { position: absolute; top: 96px; bottom: 16px; border-left: 1px dashed var(--dn-accent-hair); }
+.e-ticks i span { position: absolute; top: 0; left: 6px; padding: 2px 5px; border-radius: 4px; background: var(--card); color: var(--dn-accent-text); font: 500 11px/1 var(--dn-font-mono); white-space: nowrap; }
+.e-read { position: absolute; top: 44%; z-index: 26; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 14px; border-radius: var(--dn-r-card); box-shadow: var(--shadow-md); transform: translateX(-50%); white-space: nowrap; pointer-events: none; }
+.e-read b { font: 600 22px/1 var(--dn-font-mono); letter-spacing: -0.02em; }
+.e-read span { color: var(--muted-foreground); font-size: 12px; }
+</style>
+</head>
+<body>
+<div id="app" class="o-app"></div>
+<script src="../kit/data.js"></script>
+<script src="../kit/sites.js"></script>
+<script src="../kit/proto.js"></script>
+<script src="_shared-opus.js"></script>
+<script>
+(() => {
+  const O = Opus, app = document.getElementById('app');
+  const MAIN_MIN = 560, MW_MIN = 360, DIV = 6;
+  let S = null, closed = [], overlayNoted = false;
+
+  const title = p => O.cur(p).title;
+  const WHERE = { main: 'main page', top: 'margin', bottom: 'lower margin' };
+  const mpane = (st, w) => (w === 'main' ? st.main[st.a] : w === 'top' ? st.stack[st.top] : st.stack[st.bottom]);
+  const fpane = () => mpane(S, S.focus);
+
+  // Width rules: the main page keeps at least MAIN_MIN; the margin is at least MW_MIN. When both cannot fit,
+  // the margin stops docking and opens over the page instead.
+  function geo(st, W) {
+    const overlay = W - MW_MIN - DIV < MAIN_MIN;
+    const mw = overlay ? 0 : O.clamp(st.mw, MW_MIN, W - MAIN_MIN - DIV);
+    const keepOk = st.keep === 'window' || st.keepTab === st.main[st.a]?.id;
+    const has = st.stack.length > 0 && keepOk;
+    const show = st.ui === 'pick' || (has && (overlay ? st.ov : st.open));
+    return { overlay, mw, show, snaps: [380, Math.round(W / 3), Math.round(W / 2)].map(v => O.clamp(v, MW_MIN, W - MAIN_MIN - DIV)) };
+  }
+
+  function navHTML(st, w, p, live) {
+    const e = O.cur(p), two = geo(st, st.W).show && st.ui !== 'pick';
+    const on = live && st.focus === w, ring = on && two;
+    const lbl = two ? ` (${WHERE[w]})` : '';
+    const cls = w === 'main' ? 'e-addr' : 'e-maddr';
+    return `<button class="o-ib" data-act="back" data-w="${w}" aria-label="Back${lbl}" title="Back · ⌘[" ${p.i > 0 ? '' : 'disabled'}>${O.icon('back')}</button>
+      <button class="o-ib" data-act="fwd" data-w="${w}" aria-label="Forward${lbl}" title="Forward · ⌘]" ${p.i < p.hist.length - 1 ? '' : 'disabled'}>${O.icon('fwd')}</button>
+      ${w === 'main' ? `<button class="o-ib" data-act="reload" data-w="main" aria-label="Reload" title="Reload · ⌘R">${O.icon('reload')}</button>` : ''}
+      <div class="${cls} ${ring ? 'is-live' : ''}" data-act="addr" data-w="${w}" role="button" tabindex="0" aria-label="Address${lbl}: ${O.esc(e.url)}">${O.fav(e.site)}<span class="u">${O.urlHTML(e.url)}</span>${on ? O.kbd('⌘L') : ''}</div>`;
+  }
+
+  function slotHTML(st, w, live, flex) {
+    const p = mpane(st, w), focused = live && st.focus === w;
+    const note = p.note ? `<div class="o-note">${O.icon('undo')}<span>${p.note}</span><button class="o-btn" data-act="reload" data-w="${w}">Reload</button></div>` : '';
+    return `<div class="e-slot" style="flex:${flex} 1 0" data-w="${w}">
+      <div class="e-mnav">${navHTML(st, w, p, live)}<button class="o-ib" data-act="promote" data-w="${w}" aria-label="Open as a main tab" title="Open as a main tab">${O.icon('promote')}</button></div>
+      <div class="e-card e-mpage ${focused ? 'is-f' : ''}" data-w="${w}" role="region" aria-label="${O.esc(title(p))}, ${WHERE[w]}${focused ? ', focused' : ''}">${note}<div data-slot="${p.id}"></div></div>
+    </div>`;
+  }
+
+  function frameHTML(st, live) {
+    const W = st.W, G = geo(st, W), mp = st.main[st.a], two = G.show;
+    const chips = st.stack.map((p, i) => {
+      const e = O.cur(p), on = i === st.top || i === st.bottom;
+      const tag = st.bottom != null && on ? `<small aria-label="${i === st.top ? 'top' : 'bottom'}">${i === st.top ? '↑' : '↓'}</small>` : '';
+      return `<div class="e-chip ${on ? 'is-on' : ''}" role="tab" aria-selected="${on}" data-chip="${i}" title="${O.esc(e.title)} · ⌃⌥${i + 1}">${O.fav(e.site)}<span class="e-tab-t">${O.esc(e.title)}</span>${tag}<button class="e-x" data-act="mclose" data-i="${i}" aria-label="Close ${O.esc(e.title)}">${O.icon('x')}</button></div>`;
+    }).join('');
+    const pickNow = live && st.ui === 'pick';
+    const slots = pickNow ? '<div class="e-mpick"></div>'
+      : st.bottom != null ? `${slotHTML(st, 'top', live, st.hs)}<div class="e-hdiv" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Resize the two margin pages. Up and down arrows."></div>${slotHTML(st, 'bottom', live, 1 - st.hs)}`
+      : st.top != null ? slotHTML(st, 'top', live, 1) : '';
+    const margin = !two ? '' : `${G.overlay ? '' : `<div class="e-div" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Margin width. Arrows resize, Shift jumps between Narrow, Third and Half." aria-valuenow="${G.mw}" aria-valuemin="${MW_MIN}" aria-valuemax="${W - MAIN_MIN - DIV}" title="Drag to resize · ⌥ skips snapping"></div>`}
+      <aside class="e-margin o-glass" aria-label="Margin" style="${G.overlay ? '' : `flex-basis:${G.mw}px`}">
+        <header class="e-mh"><span class="e-mlabel" title="Margin">${O.icon('margin')}${st.stack.length < 3 ? '<span>Margin</span>' : ''}</span><div class="e-chips" role="tablist" aria-label="Pages in the margin">${chips}</div>
+          <button class="o-ib" data-act="mpick" aria-label="Open a page in the margin" title="Open a page in the margin · ⇧⌘\\">${O.icon('plus')}</button>
+          <button class="o-ib" data-act="mmenu" aria-label="Margin menu" aria-haspopup="menu" aria-expanded="${live && st.ui === 'menu'}">${O.icon('more')}</button>
+          ${G.overlay ? `<button class="o-ib" data-act="margin" aria-label="Hide the margin">${O.icon('x')}</button>` : ''}</header>
+        ${slots}
+      </aside>`;
+    const tabs = st.main.map((p, i) => { const e = O.cur(p), a = i === st.a; return `<div class="e-tab ${a ? 'is-a' : ''}" role="tab" aria-selected="${a}" data-tab="${i}" title="${O.esc(e.title)} · ⌥-click to open in the margin">${O.fav(e.site)}<span class="e-tab-t">${O.esc(e.title)}</span>${e.thread ? '<span class="o-tag">Thread</span>' : ''}<button class="e-x" data-act="tclose" data-i="${i}" aria-label="Close ${O.esc(e.title)}">${O.icon('x')}</button></div>`; }).join('');
+    const top = st.stack[st.top];
+    return `<div class="e-win ${st.side === 'left' ? 'is-left' : ''} ${G.overlay ? 'is-overlay' : ''} ${live && st.ui === 'drag' ? 'is-dragging' : ''}">
+      <section class="e-main" aria-label="Main page">
+        <header class="e-tool"><span class="dn-traffic" aria-hidden="true"><i></i><i></i><i></i></span>${navHTML(st, 'main', mp, live)}
+          <button class="o-ib" aria-label="Downloads">${O.icon('download')}</button>
+          <button class="o-ib e-mbtn ${two && !pickNow ? 'is-on' : ''}" data-act="margin" aria-pressed="${two}" aria-label="Margin" title="Margin · ⌘\\">${O.icon('margin')}${!two && top ? O.fav(O.cur(top).site) : ''}</button>
+          <span class="o-avatar" aria-hidden="true">IR</span></header>
+        <nav class="e-tabs" role="tablist" aria-label="Tabs in ${O.esc(O.idText(st.space))}">${O.idChip(st.space)}${tabs}<button class="o-ib" data-act="newtab" aria-label="New tab">${O.icon('plus')}</button></nav>
+        ${st.note ?? ''}
+        <div class="e-stage"><div class="e-card ${live && two && st.focus === 'main' ? 'is-f' : ''}" data-w="main" role="region" aria-label="${O.esc(title(mp))}, main page">${mp.note ? `<div class="o-note">${O.icon('undo')}<span>${mp.note}</span></div>` : ''}<div data-slot="${mp.id}"></div></div></div>
+      </section>
+      ${margin}
+    </div>`;
+  }
+
+  const shown = st => { const G = geo(st, st.W); return [st.main[st.a], ...(G.show && st.ui !== 'pick' ? [st.stack[st.top], st.bottom != null ? st.stack[st.bottom] : null] : [])].filter(Boolean); };
+
+  function render() {
+    O.remember([...S.main, ...S.stack]);
+    if (S.ui === 'cross') return renderCross();
+    S.W = app.clientWidth;
+    const G = geo(S, S.W);
+    if (!G.show && S.focus !== 'main') S.focus = 'main';
+    app.innerHTML = frameHTML(S, true);
+    O.mount(app, shown(S));
+    const win = app.querySelector('.e-win');
+    if (S.ui === 'pick') {
+      O.picker(app.querySelector('.e-mpick'), {
+        title: 'Open in the margin', inline: true, verb: 'open in the margin',
+        exclude: [O.cur(S.main[S.a]).key, ...S.stack.map(p => O.cur(p).key)].filter(Boolean),
+        onPick: k => openInMargin(k), onOther: k => cross(O.V[k].space, k), onClose: () => { S.ui = null; render(); },
+      });
+    }
+    if (S.ui === 'menu') app.querySelector('.e-margin')?.insertAdjacentHTML('beforeend', menuHTML());
+    if (S.ui === 'drag' && G.show && !G.overlay) win.insertAdjacentHTML('beforeend', ticksHTML(G));
+    if (S.toast) { O.toast(app.querySelector('.e-main'), S.toast.html, S.toast.actions ?? []); S.toast = null; }
+    else if (G.overlay && !overlayNoted && S.stack.length && !S.ov) {
+      overlayNoted = true;
+      O.toast(app.querySelector('.e-main'), `The window is too narrow for the margin beside the page, so it now opens over it. Press ${O.kbd('⌘\\')} to show it.`);
+    }
+    if (S.focusDiv) { S.focusDiv = false; app.querySelector('.e-div')?.focus(); }
+  }
+
+  function renderCross() {
+    const [L, R] = O.desk(app);
+    S.W = L.clientWidth;
+    const ui = S.ui; S.ui = null;
+    L.innerHTML = frameHTML(S, false);
+    O.mount(L, shown(S));
+    S.ui = ui;
+    const r = { space: S.cross.sp, main: [O.mk(S.cross.key)], a: 0, stack: [], top: null, bottom: null, mw: 440, keep: 'window', open: false, ov: false, ui: null, focus: 'main', side: 'right', W: R.clientWidth, note: O.crossNote(S.cross.sp, S.cross.copyOf) };
+    R.innerHTML = frameHTML(r, false);
+    O.mount(R, shown(r));
+  }
+
+  function ticksHTML(G) {
+    const W = S.W, x = mw => (S.side === 'left' ? mw + DIV / 2 : W - mw - DIV / 2);
+    const names = ['Narrow', 'Third', 'Half'], hit = G.snaps.findIndex(s => s === G.mw);
+    return `<div class="e-ticks" aria-hidden="true">${G.snaps.map((s, i) => `<i style="left:${x(s)}px"><span>${names[i]}</span></i>`).join('')}</div>
+      <div class="e-read o-glass" style="left:${x(G.mw)}px" role="status"><b>${G.mw} px</b><span>${hit >= 0 ? names[hit] + ' · ' : ''}main page keeps ${W - G.mw - DIV} px</span></div>`;
+  }
+
+  function menuHTML() {
+    const p = fpane() && S.focus !== 'main' ? fpane() : S.stack[S.top], G = geo(S, S.W), t = O.short(title(p));
+    const widths = ['Narrow', 'Third', 'Half'].map((n, i) => `<button role="radio" aria-checked="${G.snaps[i] === G.mw}" data-act="mw" data-v="${G.snaps[i]}">${n}</button>`).join('');
+    const copies = S.copyOpen ? `<div class="o-sub" role="group" aria-label="Spaces">${O.copyTargets().map(c => `<button class="o-mi" role="menuitem" data-act="copyto" data-sp="${c.id}">${c.html}</button>`).join('')}</div>` : '';
+    return `<div class="e-mmenu o-pop o-glass" role="menu" aria-label="Margin">
+      <div class="o-pop-h"><b>Margin · ${S.stack.length} ${S.stack.length === 1 ? 'page' : 'pages'}</b><span>${O.esc(O.idText(O.HOME))}</span></div>
+      <button class="o-mi" role="menuitem" data-act="swap">${O.icon('swap')}<span>Swap with the main page</span>${O.kbd('⌃⌥⇧←')}</button>
+      <button class="o-mi" role="menuitem" data-act="promote">${O.icon('promote')}<span>Open “${O.esc(t)}” as a main tab</span></button>
+      <button class="o-mi" role="menuitem" data-act="divide" ${S.stack.length < 2 ? 'disabled' : ''}>${O.icon('rows')}<span>${S.bottom != null ? 'Show one page at a time' : 'Show two pages, top and bottom'}</span>${S.stack.length < 2 ? '<small>needs 2 pages</small>' : ''}</button>
+      <button class="o-mi" role="menuitem" data-act="side">${O.icon('side')}<span>Move the margin to the ${S.side === 'left' ? 'right' : 'left'}</span></button>
+      <div class="o-hr"></div>
+      ${G.overlay ? '' : `<div class="o-pop-row"><span style="flex:1">Width</span><span class="o-seg" role="radiogroup" aria-label="Margin width">${widths}</span></div>`}
+      <div class="o-pop-row"><span style="flex:1">Switching tabs</span><span class="o-seg" role="radiogroup" aria-label="When you switch tabs"><button role="radio" aria-checked="${S.keep === 'window'}" data-act="keep" data-v="window">Margin stays</button><button role="radio" aria-checked="${S.keep === 'tab'}" data-act="keep" data-v="tab">Hides it</button></span></div>
+      <div class="o-hr"></div>
+      <button class="o-mi" role="menuitem" data-act="copy" aria-expanded="${!!S.copyOpen}">${O.icon('ext')}<span>Open a copy in another space</span><small>new Window</small></button>
+      ${copies}
+      <button class="o-mi" role="menuitem" data-act="margin">${O.icon('margin')}<span>Hide the margin</span>${O.kbd('⌘\\')}</button>
+      <button class="o-mi" role="menuitem" data-act="mclose" data-i="${S.stack.indexOf(p)}">${O.icon('x')}<span>Close “${O.esc(t)}”</span>${O.kbd('⌘W')}</button>
+      <p class="o-pop-f">The margin belongs to this Window on this Mac. It comes back after a restart. It is never saved to the Project.</p>
+    </div>`;
+  }
+
+  // ── Actions ────────────────────────────────────────────────────────
+  function setFocus(w, quiet) {
+    if (w !== 'main' && !geo(S, S.W).show) return;
+    if (w === 'bottom' && S.bottom == null) return;
+    S.focus = w;
+    if (S.ui === 'menu') S.ui = null;
+    if (quiet) return;
+    render();
+    O.say(`${title(fpane())} in the ${WHERE[w]} is focused. Back, forward and the address now apply to it.`);
+  }
+  function toggleMargin() {
+    if (S.ui === 'cross') return;
+    if (!S.stack.length) { S.ui = S.ui === 'pick' ? null : 'pick'; return render(); }
+    const G = geo(S, S.W);
+    if (S.ui === 'pick') S.ui = null;
+    else if (G.overlay) S.ov = !S.ov;
+    else S.open = !S.open;
+    if (S.keep === 'tab') S.keepTab = S.main[S.a].id;
+    S.ui = S.ui === 'menu' ? null : S.ui;
+    render();
+    O.say(geo(S, S.W).show ? 'Margin shown' : 'Margin hidden. Its pages are kept.');
+  }
+  function openInMargin(k) {
+    let p;
+    if (typeof k === 'string') {
+      const i = S.main.findIndex(x => O.cur(x).key === k);
+      if (i >= 0 && S.main.length > 1) { p = S.main.splice(i, 1)[0]; if (i < S.a) S.a -= 1; S.a = Math.min(S.a, S.main.length - 1); }
+      else p = O.mk(k);
+    } else p = { id: O.id(), hist: [{ site: null, url: k.addr, title: k.addr }], i: 0, zoom: null };
+    S.stack.push(p);
+    const idx = S.stack.length - 1;
+    if (S.bottom != null && S.focus === 'bottom') S.bottom = idx; else S.top = idx;
+    S.open = true; S.ov = true; S.ui = null; S.focus = S.bottom === idx ? 'bottom' : 'top';
+    if (S.keep === 'tab') S.keepTab = S.main[S.a].id;
+    render();
+    O.say(`${title(p)} opened in the margin`);
+  }
+  function openInMain(k) { const p = O.mk(k); S.main.splice(S.a + 1, 0, p); S.a += 1; S.focus = 'main'; render(); }
+  function showChip(i) {
+    if (i >= S.stack.length) return;
+    if (i === S.bottom) [S.top, S.bottom] = [S.bottom, S.top];
+    else if (S.focus === 'bottom' && S.bottom != null) S.bottom = i;
+    else S.top = i;
+    S.open = true; S.ov = true;
+    S.focus = i === S.bottom ? 'bottom' : 'top';
+    render();
+  }
+  function closeMargin(i) {
+    const p = S.stack[i];
+    if (!p) return;
+    S.stack.splice(i, 1);
+    const fix = v => (v == null ? v : v > i ? v - 1 : v === i ? null : v);
+    S.top = fix(S.top); S.bottom = fix(S.bottom);
+    if (S.top == null && S.bottom != null) { S.top = S.bottom; S.bottom = null; }
+    if (S.top == null && S.stack.length) S.top = S.stack.findIndex((_, j) => j !== S.bottom);
+    if (S.bottom === S.top) S.bottom = null;
+    closed.push({ kind: 'm', p, i });
+    const survivor = S.stack.length ? `The margin now shows ${O.esc(title(S.stack[S.top]))}.` : `It was the last page in the margin, so the margin closed. ${O.esc(title(S.main[S.a]))} kept its place.`;
+    if (!S.stack.length) { S.open = false; S.focus = 'main'; } else if (S.focus === 'bottom' && S.bottom == null) S.focus = 'top';
+    S.ui = null;
+    S.toast = { html: `Closed <b>${O.esc(title(p))}</b>. ${survivor}`, actions: [{ label: 'Reopen', kbd: '⌘⇧T', fn: reopen }] };
+    render();
+  }
+  function closeMain(i) {
+    if (S.main.length === 1) return;
+    const p = S.main.splice(i, 1)[0];
+    if (S.a >= S.main.length || S.a > i) S.a = Math.max(0, S.a - 1);
+    closed.push({ kind: 'main', p, i });
+    S.toast = { html: `Closed <b>${O.esc(title(p))}</b>.`, actions: [{ label: 'Reopen', kbd: '⌘⇧T', fn: reopen }] };
+    render();
+  }
+  function reopen() {
+    const c = closed.pop();
+    if (!c) return;
+    if (c.kind === 'm') { S.stack.splice(Math.min(c.i, S.stack.length), 0, c.p); S.top = S.stack.indexOf(c.p); if (S.bottom != null && S.bottom >= S.top) S.bottom += 1; S.open = true; S.ov = true; S.focus = 'top'; }
+    else { S.main.splice(c.i, 0, c.p); S.a = c.i; S.focus = 'main'; }
+    S.ui = null;
+    render();
+    O.say('Reopened in the same place');
+  }
+  function swap() {
+    if (!S.stack.length || !geo(S, S.W).show) return;
+    const w = S.focus === 'bottom' ? 'bottom' : 'top', j = w === 'top' ? S.top : S.bottom;
+    [S.main[S.a], S.stack[j]] = [S.stack[j], S.main[S.a]];
+    S.ui = null;
+    render();
+    O.say(`${title(S.main[S.a])} is now the main page; ${title(S.stack[j])} moved to the margin`);
+  }
+  function promote(w = S.focus === 'main' ? 'top' : S.focus) {
+    const j = w === 'bottom' ? S.bottom : S.top, p = S.stack[j];
+    if (!p) return;
+    S.stack.splice(j, 1);
+    if (w === 'bottom') S.bottom = null;
+    else { S.top = S.bottom != null ? (S.bottom > j ? S.bottom - 1 : S.bottom) : S.stack.length ? 0 : null; S.bottom = null; }
+    if (S.top != null && S.top >= S.stack.length) S.top = S.stack.length - 1;
+    if (!S.stack.length) S.open = false;
+    S.main.splice(S.a + 1, 0, p);
+    S.a += 1;
+    S.focus = 'main';
+    S.ui = null;
+    S.toast = { html: `<b>${O.esc(title(p))}</b> is a main tab now, exactly as it was.` };
+    render();
+  }
+  function divide() {
+    if (S.stack.length < 2) return;
+    if (S.bottom != null) { S.bottom = null; if (S.focus === 'bottom') S.focus = 'top'; }
+    else { S.bottom = S.stack.findIndex((_, j) => j !== S.top); S.hs = 0.5; }
+    S.ui = null;
+    render();
+  }
+  function setMw(v, focusDiv) { S.mw = v; S.ui = S.ui === 'drag' ? 'drag' : null; S.focusDiv = !!focusDiv; render(); O.say(`Margin ${geo(S, S.W).mw} pixels`); }
+  function cross(sp, key, copyOf) { S.ui = 'cross'; S.cross = { sp, key, copyOf }; render(); O.say(`Opened in a new Window, in ${O.idText(sp)}`); }
+  function step(d) { const p = fpane(); if (p && O.go(p, d)) render(); }
+  function navigate(w, key) { const p = mpane(S, w); O.push(p, O.entry(key)); S.focus = w; render(); }
+  function editAddr(w = S.focus) {
+    const a = app.querySelector(`[data-act="addr"][data-w="${w}"]`);
+    if (!a || a.querySelector('input')) return;
+    const p = mpane(S, w), e = O.cur(p);
+    S.focus = w;
+    a.querySelector('.u').innerHTML = `<input value="${O.esc(e.url)}" aria-label="Address of the ${WHERE[w]}">`;
+    const inp = a.querySelector('input');
+    inp.focus(); inp.select();
+    inp.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter') { const v = inp.value.trim(); if (v && v !== e.url) O.push(p, { site: null, url: v, title: v }); render(); }
+      if (ev.key === 'Escape') { ev.stopPropagation(); render(); }
+    });
+    inp.addEventListener('blur', () => setTimeout(() => inp.isConnected && render(), 0));
+  }
+  const order = () => (S.side === 'left' ? ['top', 'main'] : ['main', 'top']);
+  function focusDir(d) { const o = order(), cur = S.focus === 'bottom' ? 'top' : S.focus, i = o.indexOf(cur) + d; if (i >= 0 && i < o.length) setFocus(o[i]); }
+
+  // ── Input ─────────────────────────────────────────────────────────
+  app.addEventListener('click', e => {
+    const el = e.target;
+    if (S.ui === 'cross') { if (el.closest('[data-act="putback"]')) { S.ui = null; S.cross = null; render(); O.say('Put back. The new Window closed.'); } return; }
+    const link = el.closest('[data-open]');
+    if (link) {
+      e.preventDefault();
+      const w = link.closest('[data-w]')?.dataset.w ?? 'main';
+      if (e.altKey) { if (w === 'main') openInMargin(link.dataset.open); else openInMain(link.dataset.open); }
+      else navigate(w, link.dataset.open);
+      return;
+    }
+    const a = el.closest('[data-act]'), act = a?.dataset.act, w = a?.dataset.w ?? S.focus;
+    if (S.ui === 'menu' && !el.closest('.e-mmenu') && act !== 'mmenu') { S.ui = null; render(); return; }
+    switch (act) {
+      case 'back': S.focus = w; return step(-1);
+      case 'fwd': S.focus = w; return step(1);
+      case 'reload': { const p = mpane(S, w); p.note = null; p.shown = null; return render(); }
+      case 'addr': return editAddr(w);
+      case 'margin': return toggleMargin();
+      case 'mpick': S.ui = 'pick'; return render();
+      case 'mmenu': S.ui = S.ui === 'menu' ? null : 'menu'; return render();
+      case 'mclose': e.stopPropagation(); return closeMargin(+a.dataset.i);
+      case 'tclose': e.stopPropagation(); return closeMain(+a.dataset.i);
+      case 'newtab': S.main.push({ id: O.id(), hist: [{ site: null, url: 'dunton://new', title: 'New tab' }], i: 0, zoom: null }); S.a = S.main.length - 1; S.focus = 'main'; return render();
+      case 'promote': return promote(w === 'main' ? undefined : w);
+      case 'swap': return swap();
+      case 'divide': return divide();
+      case 'side': S.side = S.side === 'left' ? 'right' : 'left'; S.ui = null; return render();
+      case 'mw': return setMw(+a.dataset.v);
+      case 'keep': S.keep = a.dataset.v; S.keepTab = S.main[S.a].id; return render();
+      case 'copy': S.copyOpen = !S.copyOpen; return render();
+      case 'copyto': { const p = S.focus === 'main' ? S.stack[S.top] : fpane(); return cross(a.dataset.sp, O.cur(p).key ?? 'thread', title(p)); }
+    }
+    const tab = el.closest('[data-tab]');
+    if (tab) {
+      const i = +tab.dataset.tab;
+      if (e.altKey && i !== S.a) { const k = O.cur(S.main[i]).key; if (k) return openInMargin(k); }
+      S.a = i; S.focus = 'main'; S.ui = null;
+      return render();
+    }
+    const chip = el.closest('[data-chip]');
+    if (chip) showChip(+chip.dataset.chip);
+  });
+  app.addEventListener('pointerdown', e => {
+    if (S.ui === 'cross') return;
+    if (e.target.closest('.e-div')) {
+      S.ui = 'drag'; render();
+      O.drag(e, ev => {
+        const r = app.getBoundingClientRect(), G = geo(S, S.W);
+        let mw = S.side === 'left' ? ev.clientX - r.left - DIV / 2 : r.right - ev.clientX - DIV / 2;
+        if (!ev.altKey) mw = O.snap(mw, G.snaps, 16);
+        S.mw = Math.round(O.clamp(mw, MW_MIN, S.W - MAIN_MIN - DIV));
+        render();
+      }, () => { S.ui = null; render(); O.say(`Margin ${geo(S, S.W).mw} pixels`); });
+      return;
+    }
+    if (e.target.closest('.e-hdiv')) {
+      const m = app.querySelector('.e-margin').getBoundingClientRect();
+      O.drag(e, ev => { S.hs = O.clamp(O.snap((ev.clientY - m.top - 46) / (m.height - 46), [1 / 3, 1 / 2, 2 / 3], 0.03), 0.25, 0.75); render(); });
+      return;
+    }
+    const card = e.target.closest('.e-card[data-w]');
+    if (card && !e.target.closest('[data-act], .o-note')) { const w = card.dataset.w; if (w !== S.focus) setFocus(w); }
+  });
+  app.addEventListener('keydown', e => {
+    const d = e.target.closest?.('.e-div'), h = e.target.closest?.('.e-hdiv');
+    if (h && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); S.hs = O.clamp(S.hs + (e.key === 'ArrowUp' ? -0.05 : 0.05), 0.25, 0.75); render(); app.querySelector('.e-hdiv')?.focus(); return; }
+    if (!d) return;
+    const G = geo(S, S.W), grow = S.side === 'left' ? 'ArrowRight' : 'ArrowLeft', shrink = S.side === 'left' ? 'ArrowLeft' : 'ArrowRight';
+    let v = null;
+    if (e.key === grow || e.key === shrink) {
+      const dir = e.key === grow ? 1 : -1;
+      v = e.shiftKey ? (dir > 0 ? G.snaps.find(s => s > G.mw + 2) : [...G.snaps].reverse().find(s => s < G.mw - 2)) ?? G.mw : G.mw + dir * 20;
+    } else if (e.key === 'Home') v = MW_MIN; else if (e.key === 'End') v = S.W - MAIN_MIN - DIV;
+    if (v == null) return;
+    e.preventDefault();
+    setMw(Math.round(O.clamp(v, MW_MIN, S.W - MAIN_MIN - DIV)), true);
+  });
+
+  O.keys({
+    'meta+Backslash': toggleMargin,
+    'shift+meta+Backslash': () => { if (S.ui !== 'cross') { S.ui = 'pick'; render(); } },
+    'ctrl+alt+ArrowLeft': () => focusDir(-1), 'ctrl+alt+ArrowRight': () => focusDir(1),
+    'ctrl+alt+ArrowUp': () => S.focus === 'bottom' && setFocus('top'), 'ctrl+alt+ArrowDown': () => S.bottom != null && setFocus('bottom'),
+    'ctrl+alt+Digit1': () => showChip(0), 'ctrl+alt+Digit2': () => showChip(1), 'ctrl+alt+Digit3': () => showChip(2), 'ctrl+alt+Digit4': () => showChip(3),
+    'ctrl+alt+shift+ArrowLeft': swap, 'ctrl+alt+shift+ArrowRight': swap,
+    'meta+KeyW': () => (S.focus === 'main' ? closeMain(S.a) : closeMargin(S.focus === 'bottom' ? S.bottom : S.top)),
+    'shift+meta+KeyT': reopen,
+    'meta+BracketLeft': () => step(-1), 'meta+BracketRight': () => step(1),
+    'meta+KeyL': () => editAddr(),
+    'alt+meta+ArrowLeft': () => { S.a = (S.a - 1 + S.main.length) % S.main.length; S.focus = 'main'; render(); },
+    'alt+meta+ArrowRight': () => { S.a = (S.a + 1) % S.main.length; S.focus = 'main'; render(); },
+    Escape: () => { if (S.ui === 'cross') return; if (S.ui) { S.ui = null; render(); } else if (geo(S, S.W).overlay && S.ov) { S.ov = false; render(); } },
+  });
+
+  // ── States ────────────────────────────────────────────────────────
+  function preset(id) {
+    closed = [];
+    const base = (main, a, stack, extra = {}) => {
+      S = { space: O.HOME, main: main.map(O.mk), a, stack: stack.map(O.mk), top: stack.length ? 0 : null, bottom: null, hs: 0.5, mw: 460, open: stack.length > 0, ov: false, keep: 'window', keepTab: null, focus: 'main', side: 'right', ui: null, W: app.clientWidth, ...extra };
+      return S;
+    };
+    const MAIN = ['figma', 'persona', 'onfido', 'linear'];
+    switch (id) {
+      case 'make': base(['figma', 'persona', 'onfido', 'drive', 'linear', 'thread'], 0, [], { ui: 'pick' }); break;
+      case 'resize': base(['figma', 'onfido', 'drive', 'linear', 'thread'], 0, ['persona'], { ui: 'drag', mw: Math.round(app.clientWidth / 2) }); break;
+      case 'three': base(['onfido', 'figma', 'linear'], 0, ['thread', 'persona', 'drive'], { bottom: 1, focus: 'top' }); break;
+      case 'switch': base(MAIN, 1, ['thread', 'drive']); S.toast = { html: 'Switched to <b>Pricing · Persona</b>. The margin stayed: it belongs to the Window, not to one tab.', actions: [{ label: 'Hide it on other tabs', fn: () => { S.keep = 'tab'; S.keepTab = S.main[S.a].id; render(); } }] }; break;
+      case 'menu': base(MAIN, 2, ['thread', 'drive'], { ui: 'menu', focus: 'top', copyOpen: true }); break;
+      case 'cross': base(MAIN, 2, ['thread', 'drive'], { ui: 'cross', cross: { sp: 'personal-lisbon', key: 'personal-lisbon:0' } }); break;
+      case 'closed': {
+        base(MAIN, 2, [], { open: false });
+        closed = [{ kind: 'm', p: O.mk('thread'), i: 0 }];
+        S.toast = { html: 'Closed <b>KYC vendor comparison</b>. It was the last page in the margin, so the margin closed. Document verification kept its place.', actions: [{ label: 'Reopen', kbd: '⌘⇧T', fn: reopen }] };
+        break;
+      }
+      case 'restored': {
+        base(MAIN, 2, ['notes', 'thread'], { focus: 'top' });
+        S.stack[0].note = '<b>Came back after the restart.</b> Text typed into this form is not restored after a quit.';
+        S.toast = { html: `Restored this Window and its margin, as you left them on ${O.esc(DN.lastSession.quit)}.` };
+        break;
+      }
+      default: base(MAIN, 2, ['thread', 'drive']);
+    }
+  }
+  Proto.states([
+    { id: 'margin', label: 'Onfido with the Thread in the margin' },
+    { id: 'make', label: 'Making a margin (⌘\\ or ⌥-click)' },
+    { id: 'resize', label: 'Resizing: Figma with Persona at Half' },
+    { id: 'three', label: 'Three pages: margin top and bottom' },
+    { id: 'switch', label: 'Switching tabs: the margin stays' },
+    { id: 'menu', label: 'Margin menu: swap, main tab, saving' },
+    { id: 'cross', label: 'Lisbon View opens its own Window, tiled' },
+    { id: 'closed', label: 'Margin page closed, Reopen offered' },
+    { id: 'restored', label: 'Restored after a restart' },
+  ], id => { preset(id); render(); });
+  addEventListener('resize', () => S && render());
+})();
+</script>
+</body>
+</html>
