@@ -36248,6 +36248,38 @@
         "terminals": "Terminals",
         "changes": "Changes",
         "files": "Files"
+      },
+      "start": {
+        "chat": "Chat",
+        "room": "Room",
+        "label": "Start as: {{mode}}",
+        "title": "Start this chat as",
+        "chatHint": "Just the chat. The tabs it opens show as chips at the end.",
+        "roomHint": "The chat on the left, the tabs it opens on the right.",
+        "makeDefault": "Make this my default",
+        "isDefault": "Your default for new chats"
+      },
+      "offer": {
+        "pages_one": "a page",
+        "pages_other": "{{count}} pages",
+        "terminals_one": "a terminal",
+        "terminals_other": "{{count}} terminals",
+        "changes_one": "a change view",
+        "changes_other": "{{count}} change views",
+        "files_one": "a file",
+        "files_other": "{{count}} files",
+        "question": "This chat opened {{tabs}}. Keep them together in a room?",
+        "accept": "Make it a room",
+        "decline": "Keep as chat",
+        "moved_one": "Moved {{count}} tab into this room",
+        "moved_other": "Moved {{count}} tabs into this room",
+        "undo": "Undo",
+        "dismiss": "Dismiss",
+        "pages": "{{count}} pages",
+        "terminals": "{{count}} terminals",
+        "changes": "{{count}} change views",
+        "files": "{{count}} files",
+        "moved": "Moved {{count}} tabs into this room"
       }
     }
   },
