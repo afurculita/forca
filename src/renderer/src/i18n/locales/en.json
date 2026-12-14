@@ -35939,7 +35939,10 @@
         "newChat": "New chat",
         "open": "Open",
         "asleep_one": "{{count}} page asleep",
-        "asleep_other": "{{count}} pages asleep"
+        "asleep_other": "{{count}} pages asleep",
+        "tasksCount_one": "{{count}} task",
+        "tasksCount_other": "{{count}} tasks",
+        "tasks": "Tasks in progress · {{count}}"
       },
       "filter": {
         "working": "working chats",
@@ -35950,7 +35953,20 @@
         "clearShort": "Clear",
         "noneWorking": "No chats working right now.",
         "noneDone": "No finished chats today."
-      }
+      },
+      "activity": {
+        "working_one": "{{count}} agent working",
+        "working_other": "{{count}} agents working",
+        "waiting": "{{count}} needs you",
+        "tasks_one": "{{count}} task in progress",
+        "tasks_other": "{{count}} tasks in progress"
+      },
+      "allWorking_one": "{{count}} agent working",
+      "allWorking_other": "{{count}} agents working",
+      "allWaiting_one": "{{count}} chat waiting",
+      "allWaiting_other": "{{count}} chats waiting",
+      "allOutside": "{{what}} in projects not shown in the dock",
+      "and": " and "
     },
     "sessionRecap": {
       "working": "Working…",

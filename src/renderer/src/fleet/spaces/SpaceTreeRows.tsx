@@ -9,9 +9,11 @@ import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 import type { SpaceWorkspace } from './space-workspaces'
 import { isWaitingForYou } from './spaces-model'
-import { countWaiting, hasWorking, type SpaceInfo } from './space-data'
+import type { SpaceInfo } from './space-data'
 import { SpaceSquare } from './SpaceIcon'
-import { WaitingBadge } from './SpaceDock'
+import { ActivityBadges, activityLabel } from './SpaceBadges'
+import type { SpaceActivity } from './space-activity'
+import { useTranslate } from '@/i18n/use-translate'
 import { SpaceMenu } from './SpaceMenu'
 import { OrcaStatusBadge } from '../mascot/OrcaStatusBadge'
 import { useSpaceDraggable } from './SpaceDragContext'
@@ -66,6 +68,7 @@ export function GroupRow({
 export function ProjectRow({
   space,
   chats,
+  activity,
   today,
   current,
   open,
@@ -76,6 +79,7 @@ export function ProjectRow({
 }: {
   space: SpaceInfo
   chats: readonly DashboardAgentRow[]
+  activity: SpaceActivity
   today: readonly DashboardAgentRow[]
   current: boolean
   open: boolean
@@ -84,7 +88,7 @@ export function ProjectRow({
   spaceIds: readonly string[]
   onClick: () => void
 }): React.JSX.Element {
-  const waiting = countWaiting(chats)
+  const t = useTranslate()
   const draggable = useSpaceDraggable(space, 'tree')
   const chatFilter = useSpaces((state) => state.chatFilter)
   const filter = current ? activeChatFilter(chatFilter, space.id) : null
@@ -109,17 +113,19 @@ export function ProjectRow({
           data-forca-space-project-button
           aria-expanded={open}
           aria-current={current ? 'true' : undefined}
+          aria-label={activityLabel(t, space.name, activity)}
           onClick={onClick}
           className="flex h-full min-w-0 flex-1 items-center gap-2 ps-1.5 text-left outline-none"
         >
-          <SpaceSquare space={space} size="row" />
+          <span className="relative shrink-0">
+            <SpaceSquare space={space} size="row" />
+            <ActivityBadges activity={activity} size="sm" />
+          </span>
           <span className="min-w-0 flex-1 truncate">{space.name}</span>
           {/* The current row has its status badge; its pin shows in the dock. */}
           {pinned && !current ? (
             <Pin aria-hidden className="size-3 shrink-0 text-muted-foreground/60" />
           ) : null}
-          {!current && hasWorking(chats) ? <AgentStateDot state="working" size="sm" /> : null}
-          <WaitingBadge count={waiting} inline />
         </button>
         {current ? (
           <OrcaStatusBadge
