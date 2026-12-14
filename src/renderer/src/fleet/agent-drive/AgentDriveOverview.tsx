@@ -7,11 +7,11 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
-import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { BrowserFavicon } from '@/components/browser-pane/describe-page/browser-favicon'
 import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { useTranslate } from '@/i18n/use-translate'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { useAppStore } from '@/store/index'
 import { selectChatRoomTab } from '../chat-rooms/chat-room-actions'
 import { findBrowserPageTab } from '../chat-rooms/tab-owner-resolve'
@@ -22,7 +22,7 @@ import {
   useAgentDrivePages,
   type AgentDrive
 } from './use-agent-drive'
-import { useAgentDriveLine } from './AgentDriveTab'
+import { AgentFace, useAgentDriveLine } from './AgentDriveTab'
 import type { PageDrive } from './agent-drive-model'
 import { useAgentDrive } from './agent-drive-store'
 import './agent-drive.css'
@@ -68,10 +68,14 @@ function useLiveThumbnail(pageId: string): string | null {
       }
     }
     void capture()
-    const timer = setInterval(() => void capture(), THUMB_REFRESH_MS)
+    // Only while the overview is open, and paused while the window is hidden.
+    const stop = installWindowVisibilityInterval({
+      run: () => void capture(),
+      intervalMs: THUMB_REFRESH_MS
+    })
     return () => {
       cancelled = true
-      clearInterval(timer)
+      stop()
     }
   }, [pageId])
   return src
@@ -168,7 +172,7 @@ function PageCard({
       </div>
       <div className="flex min-w-0 items-center gap-1.5 px-0.5 text-[11px]">
         <span className="orca-agent-drive-avatar" aria-hidden="true">
-          <AgentIcon agent={drive?.agent ?? null} size={11} />
+          <AgentFace agent={drive?.agent ?? null} />
         </span>
         <span className="truncate">
           {drive ? (
