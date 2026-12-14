@@ -2,20 +2,76 @@ import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { arrangeChatRoom, resetChatRoomSplit, showChatRoomSide } from './chat-room-actions'
-import { chatRoomView, isChatRoomOn, sideHasOwnTab } from './chat-room-model'
+import {
+  chatRoomView,
+  chatSideView,
+  isChatRoomOn,
+  pickOwnSideTab,
+  sideHasOwnTab,
+  type ChatSideView
+} from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
-import { chatOpenTabIds, workspaceOwners } from './tab-owner-model'
+import { chatClosedTabs, chatOpenTabIds, workspaceOwners } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
-import { getChatTabOwner, useChatTabOwners } from './tab-owner-store'
+import { useChatTabOwners } from './tab-owner-store'
 
 // A room laid out again this soon after the last time is a loop; leave it as it is.
 const ARRANGE_GUARD_MS = 1_000
 const lastArranged = new Map<string, number>()
 
-/** Owner rule for a new tab: one that lands in the right pane of a room on screen is that room's. */
+/**
+ * Owner rule for a new tab: one that lands in the right room pane belongs to the chat on the left,
+ * room or plain chat (the right pane shows only that chat's tabs, so anything else would vanish).
+ */
 export function chatRoomOwnerForNewTab(state: AppState, worktreeId: string, tab: Tab) {
-  const view = chatRoomView(state, useChatRooms.getState(), worktreeId)
+  const view = chatSideView(state, useChatRooms.getState(), worktreeId)
   return view && tab.groupId === view.right ? view.chat : null
+}
+
+/**
+ * Keeps the right pane on the left chat's own tabs. Upstream picks the most recent tab in a pane
+ * after a close, which can be another chat's; then the chat's nearest own tab shows instead.
+ */
+function keepOwnSide(state: AppState, previous: AppState, view: ChatSideView): void {
+  const { worktreeId } = view
+  const rooms = useChatRooms.getState()
+  const right = state.groupsByWorktree[worktreeId]?.find((group) => group.id === view.right)
+  const owners = workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId)
+  const ownIds = chatOpenTabIds(owners, view.chat)
+  const isOwn = (id: string | null | undefined): id is string => !!id && ownIds.includes(id)
+  const active = right?.activeTabId
+  if (isOwn(active)) {
+    rooms.setLastTab(view.chat, active)
+  }
+  if (!sideHasOwnTab(right, ownIds)) {
+    if (state.activeGroupIdByWorktree[worktreeId] === view.right) {
+      // A folded side is not drawn; keep focus on the chat.
+      queueMicrotask(() => useAppStore.getState().focusGroup(worktreeId, view.left))
+    }
+    return
+  }
+  const was = previous.groupsByWorktree[worktreeId]?.find((group) => group.id === view.right)
+  const left = was?.activeTabId
+  // Only when the pane just left one of the chat's tabs (open, or just closed): moves into the
+  // pane settle on their own.
+  const leftOwn =
+    !!left &&
+    (ownIds.includes(left) ||
+      chatClosedTabs(owners, view.chat).some((entry) => entry.tabId === left))
+  if (isOwn(active) || !leftOwn) {
+    return
+  }
+  const target = pickOwnSideTab({
+    previousOrder: was?.tabOrder ?? [],
+    previousActive: was?.activeTabId ?? null,
+    own: (right?.tabOrder ?? []).filter(isOwn),
+    lastTabId: rooms.rooms[view.chat]?.lastTabId ?? null
+  })
+  if (target) {
+    queueMicrotask(() =>
+      useAppStore.getState().activateTab(target, { worktreeId, recordFocus: false })
+    )
+  }
 }
 
 /** The room chat the person is looking at, when its room is not laid out yet. */
@@ -48,29 +104,17 @@ function onStateChanged(state: AppState, previous: AppState): void {
   }
   const rooms = useChatRooms.getState()
   for (const worktreeId of Object.keys(rooms.panes)) {
-    const view = chatRoomView(state, rooms, worktreeId)
+    const view = chatSideView(state, rooms, worktreeId)
     if (!view) {
       continue
     }
-    const before = chatRoomView(previous, rooms, worktreeId)
+    const before = chatSideView(previous, rooms, worktreeId)
     if (before?.chat !== view.chat) {
-      // Another room came on screen: its side follows, after this update settles.
+      // Another chat came on screen: its side follows, after this update settles.
       queueMicrotask(() => showChatRoomSide(worktreeId))
       continue
     }
-    const right = state.groupsByWorktree[worktreeId]?.find((group) => group.id === view.right)
-    const active = right?.activeTabId
-    if (active && getChatTabOwner(worktreeId, active)?.chat === view.chat) {
-      rooms.setLastTab(view.chat, active)
-    }
-    const owned = chatOpenTabIds(
-      workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId),
-      view.chat
-    )
-    if (state.activeGroupIdByWorktree[worktreeId] === view.right && !sideHasOwnTab(right, owned)) {
-      // A folded side is not drawn; keep focus on the chat.
-      queueMicrotask(() => useAppStore.getState().focusGroup(worktreeId, view.left))
-    }
+    keepOwnSide(state, previous, view)
   }
   const pending = roomChatNeedingLayout(state)
   if (pending) {

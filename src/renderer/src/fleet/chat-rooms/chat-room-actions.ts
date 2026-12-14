@@ -10,6 +10,7 @@ import {
   DEFAULT_ROOM_RATIO,
   canAdoptRoomPane,
   chatRoomView,
+  chatSideView,
   clampRoomRatio,
   rightNeighbourLeaf,
   roomSplitPath,
@@ -89,21 +90,27 @@ function applyRoomRatio(worktreeId: string, chat: ChatKey, panes: ChatRoomPanes)
 }
 
 /**
- * Shows a room's side: its last-used tab on the right, its width, and the chat focused.
- * Called when a room comes on screen, so both sides swap together.
+ * Shows the side of the chat in the left room pane: its last-used tab on the right and, for a
+ * room, its width and the chat focused. Called when another chat comes on screen there, so both
+ * sides swap together.
  */
 export function showChatRoomSide(worktreeId: string): void {
-  const view = currentChatRoomView(worktreeId)
+  const view = chatSideView(useAppStore.getState(), useChatRooms.getState(), worktreeId)
   if (!view) {
     return
   }
   const state = useAppStore.getState()
-  const ids = roomTabIds(worktreeId, view.chat, view.right)
+  const right = state.groupsByWorktree[worktreeId]?.find((group) => group.id === view.right)
+  const ids = roomTabIds(worktreeId, view.chat, view.right).filter((id) =>
+    right?.tabOrder.includes(id)
+  )
   const last = useChatRooms.getState().rooms[view.chat]?.lastTabId
   const target = last && ids.includes(last) ? last : (ids.at(-1) ?? null)
-  const right = state.groupsByWorktree[worktreeId]?.find((group) => group.id === view.right)
   if (target && right?.activeTabId !== target) {
     useAppStore.getState().activateTab(target, { worktreeId, recordFocus: false })
+  }
+  if (!view.room) {
+    return
   }
   applyRoomRatio(worktreeId, view.chat, view)
   if (useAppStore.getState().activeGroupIdByWorktree[worktreeId] !== view.left) {
