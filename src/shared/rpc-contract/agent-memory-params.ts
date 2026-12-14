@@ -81,7 +81,9 @@ export const MemoryLayers = lazyZodSchema(() =>
     id: OptionalString,
     /** The MCP server to connect, by its id in Settings → MCP Servers. */
     serverId: OptionalString,
-    preset: z.enum(['mem0', 'supermemory', 'graphiti', 'basic-memory', 'custom']).optional(),
+    preset: z
+      .enum(['mem0', 'supermemory', 'graphiti', 'gbrain', 'basic-memory', 'custom'])
+      .optional(),
     tag: z.string().trim().max(200).nullable().optional(),
     searchTool: OptionalString,
     queryArg: OptionalString,

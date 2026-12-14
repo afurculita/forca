@@ -13,8 +13,18 @@ export type MemoryLayerToolResult = {
 
 const ITEM_CAP = 20
 const TEXT_CAP = 500
-const ID_KEYS = ['id', 'uuid', 'memory_id', 'permalink']
-const TEXT_KEYS = ['memory', 'fact', 'text', 'content', 'episode_body', 'summary', 'title', 'name']
+const ID_KEYS = ['id', 'uuid', 'memory_id', 'permalink', 'slug']
+const TEXT_KEYS = [
+  'memory',
+  'fact',
+  'chunk_text',
+  'text',
+  'content',
+  'episode_body',
+  'summary',
+  'title',
+  'name'
+]
 const LIST_KEYS = ['results', 'memories', 'facts', 'episodes', 'items', 'data', 'nodes']
 // Supermemory's text form: `- <id> [87%] <text> (document: <docId>)`.
 const SCORED_LINE = /^-\s+(\S+)\s+\[\d+%\]\s+(.+?)(?:\s+\(document:[^)]*\))?$/
@@ -69,10 +79,8 @@ function itemsOfText(text: string): MemoryLayerItem[] {
   const trimmed = text.trim()
   if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
     try {
-      const found = itemsOfJson(JSON.parse(trimmed))
-      if (found.length > 0) {
-        return found
-      }
+      // JSON that names nothing (`[]`, `{"results": []}`) is no hits, not a line of text.
+      return itemsOfJson(JSON.parse(trimmed))
     } catch {
       // Prose that starts with a bracket: read it as lines below.
     }

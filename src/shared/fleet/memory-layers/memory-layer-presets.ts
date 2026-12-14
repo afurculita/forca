@@ -2,12 +2,19 @@
 // search, list and delete under its own names; a preset maps Orca's four asks onto them. Tool and
 // argument names were checked against each server's source on 2026-12-14.
 
-export type MemoryLayerPresetId = 'mem0' | 'supermemory' | 'graphiti' | 'basic-memory' | 'custom'
+export type MemoryLayerPresetId =
+  | 'mem0'
+  | 'supermemory'
+  | 'graphiti'
+  | 'gbrain'
+  | 'basic-memory'
+  | 'custom'
 
 export const MEMORY_LAYER_PRESET_IDS: readonly MemoryLayerPresetId[] = [
   'mem0',
   'supermemory',
   'graphiti',
+  'gbrain',
   'basic-memory',
   'custom'
 ]
@@ -106,6 +113,29 @@ const GRAPHITI: MemoryLayerPreset = {
   list: (tag) => ({ tool: 'get_episodes', args: { group_ids: [tag ?? 'orca'], max_episodes: 100 } })
 }
 
+const gbrainSlug = (id: string, tag: string | null): string => `${tag ?? 'orca-memory'}/${id}`
+
+// One page per fact, in a folder of its own, so the person's other pages are never touched. Recall
+// uses keyword `search`: the hybrid `query` may call an embedding model and miss the wait.
+const GBRAIN: MemoryLayerPreset = {
+  id: 'gbrain',
+  name: 'GBrain',
+  tagHint: 'page folder (default: orca-memory)',
+  recall: (query) => ({ tool: 'search', args: { query, limit: 5 } }),
+  add: (text, ownId, tag) => ({
+    tool: 'put_page',
+    args: {
+      slug: gbrainSlug(ownId, tag),
+      content: `---\ntitle: ${JSON.stringify(text.slice(0, 80))}\ntype: note\ntags: [orca-memory]\n---\n\n${text}\n`
+    }
+  }),
+  keepsOwnId: true,
+  remove: (ids, _text, tag) =>
+    ids.map((id) => ({ tool: 'delete_page', args: { slug: gbrainSlug(id, tag) } })),
+  // Its list gives titles, not facts, and the brain holds far more than memory.
+  list: null
+}
+
 const BASIC_MEMORY: MemoryLayerPreset = {
   id: 'basic-memory',
   name: 'Basic Memory',
@@ -139,6 +169,8 @@ export function memoryLayerPreset(
       return SUPERMEMORY
     case 'graphiti':
       return GRAPHITI
+    case 'gbrain':
+      return GBRAIN
     case 'basic-memory':
       return BASIC_MEMORY
     case 'custom':
