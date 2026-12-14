@@ -64,7 +64,8 @@ function TreeButton({ view, withName }: { view: ChatRoomView; withName: boolean 
     ? t('fleet.chatRooms.room.hideTree', 'Hide the tab tree')
     : t('fleet.chatRooms.room.showTree', 'Show the tab tree')
   return (
-    <span className="flex min-w-0 shrink-0 items-center gap-1.5">
+    // The chat header lets clicks pass through except on its actions; this button must take them.
+    <span className="pointer-events-auto flex min-w-0 shrink-0 items-center gap-1.5">
       <Tooltip>
         <TooltipTrigger asChild>
           <Button

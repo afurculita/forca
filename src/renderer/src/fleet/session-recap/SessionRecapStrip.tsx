@@ -24,6 +24,7 @@ import { SessionRecapDetails } from './SessionRecapDetails'
 import { SessionRecapPanel, type SessionRecapPanelTab } from './SessionRecapPanel'
 import { SessionRecapAwayCard } from './SessionRecapAwayCard'
 import { useSessionRecapAway } from './use-session-recap-away'
+import './session-recap-strip.css'
 import type { SessionRecapFooterProps } from './SessionRecapFooter'
 
 const OPEN_KEY = 'forca.sessionRecap.open'
