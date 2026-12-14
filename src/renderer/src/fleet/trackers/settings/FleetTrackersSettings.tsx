@@ -12,6 +12,7 @@ import { AsanaTrackerRow } from './AsanaTrackerRow'
 import { LocalTrackerRow } from './LocalTrackerRow'
 import { CustomTrackersRow } from './CustomTrackersRow'
 import { ShowInTasksRow } from './ShowInTasksRow'
+import { AutoStatusRow } from './AutoStatusRow'
 
 export type FleetTrackersState = {
   statuses: TrackerStatus[]
@@ -85,6 +86,7 @@ export function FleetTrackersSettings({
         disabled={!hostScope.available}
         onChanged={refresh}
       />
+      <AutoStatusRow />
     </SettingsGroup>
   )
 }

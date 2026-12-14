@@ -137,7 +137,7 @@ works while the right sidebar can show.
 | Phase | Status  |
 | ----- | ------- |
 | 1     | done    |
-| 2     | planned |
+| 2     | done    |
 | 3     | planned |
 | 4     | planned |
 
@@ -148,3 +148,17 @@ works while the right sidebar can show.
 - Waits-on links to other trackers' tasks are kept, but their done state shows as unknown, and an
   unknown task still counts as blocking. The waits-on picker offers Local tasks only.
 - The CLI prints a goal as its name and id; `--goal` takes either.
+
+### Phase 2 notes
+
+- The observer (`src/renderer/src/fleet/trackers/work/`) loads its deciding code only when
+  workspaces or PR caches change, 1.5 seconds after things settle.
+- Workspaces made before the switch first ran are adopted: whatever they show in their first two
+  minutes is recorded, not acted on. Later changes move their tasks.
+- Archived workspaces leave Orca's renderer list. When a linked one vanishes, the new
+  `fleetTrackers.archivedWorkspaces` method asks its host whether it was archived or deleted.
+- The switch and the record of handled events live in the renderer's localStorage.
+- Checked in the hidden app: start, Undo, no second move, archive to Done, the Work panel, and the
+  open task page refreshing. The PR moves (open, merged) are covered by the rules test, not the
+  hidden app, which has no GitHub. Orca refreshes PR state only for workspaces on screen, so a merge
+  done elsewhere moves the task once that workspace's card is visible.

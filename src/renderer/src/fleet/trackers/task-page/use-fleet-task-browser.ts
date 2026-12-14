@@ -144,6 +144,8 @@ export function useFleetTaskBrowser(target: RuntimeClientTarget) {
     return () => clearTimeout(timer)
   }, [load, reloadKey, filters.text])
 
+  const reload = useCallback(() => setReloadKey((key) => key + 1), [])
+
   /** Shows one tracker's source, as when Cmd-J opens a task from it. */
   const show = useCallback((adapter: TrackerAdapterId, sourceId: string) => {
     setSelection({ adapter, sourceId })
@@ -198,7 +200,7 @@ export function useFleetTaskBrowser(target: RuntimeClientTarget) {
     error,
     hasMore: cursor !== null,
     loadMore: () => void load(true, cursor),
-    reload: () => setReloadKey((key) => key + 1)
+    reload
   }
 }
 

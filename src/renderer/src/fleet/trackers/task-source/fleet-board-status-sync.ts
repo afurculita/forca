@@ -6,45 +6,19 @@ import type {
   WorkspaceStatusDefinition,
   Worktree
 } from '../../../../../shared/worktree/types'
-import { isTrackerAdapterId } from '../../../../../shared/fleet/trackers/tracker-types'
-import {
-  matchTaskStatus,
-  refFromFleetTaskUri
-} from '../../../../../shared/fleet/trackers/fleet-task-status-match'
+import { matchTaskStatus } from '../../../../../shared/fleet/trackers/fleet-task-status-match'
 import { errorText, fleetTrackersClient } from '../fleet-trackers-client'
-
-function linkedFleetItems(worktree: Worktree): WorkspaceAttachment[] {
-  const items = (worktree.linkedItems ?? []).filter((item) => item.provider === 'fleet')
-  const legacy = worktree.linkedWorkItem
-  if (items.length === 0 && legacy?.provider === 'fleet') {
-    return [{ ...legacy, identifier: legacy.fleetKey }]
-  }
-  return items
-}
+import { linkedFleetItems, resolveLinkedTaskRef } from '../work/fleet-task-links'
 
 async function syncItem(
   item: WorkspaceAttachment,
   target: WorkspaceStatusDefinition
 ): Promise<'updated' | 'skipped'> {
-  const identity = item.taskSourceContext?.providerIdentity
   const runtimeTarget = ipcOrRuntimeTargetForHostId(item.taskSourceContext?.hostId) ?? {
     kind: 'local' as const
   }
   const client = fleetTrackersClient(runtimeTarget)
-  let ref = refFromFleetTaskUri(item.url)
-  if (!ref && identity?.provider === 'fleet' && identity.sourceId && item.identifier) {
-    const adapter = identity.adapter
-    if (!isTrackerAdapterId(adapter)) {
-      return 'skipped'
-    }
-    // Web links (Asana) carry no task id; find the task by its key.
-    const page = await client.search(adapter, {
-      sourceId: identity.sourceId,
-      text: item.identifier,
-      limit: 20
-    })
-    ref = page.tasks.find((task) => task.key === item.identifier)?.ref ?? null
-  }
+  const ref = await resolveLinkedTaskRef(item, client)
   if (!ref) {
     return 'skipped'
   }
