@@ -14,7 +14,7 @@ import { useChatOpenTabIds } from './tab-owner-store'
 import { useChatRoomView } from './use-chat-room-view'
 import { useRoomSectionLabels } from './use-room-section-labels'
 import { KIND_ICONS } from './ChatTabChip'
-import { ROOM_FOCUS_RING } from './ChatRoomTitleBar'
+import { ROOM_FOCUS_RING } from './ChatRoomHeaderControls'
 import { useTabAsleep } from '../spaces/use-tab-asleep'
 
 const ROW = cn(

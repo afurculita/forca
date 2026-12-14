@@ -18,7 +18,7 @@ import { useChatRooms } from './chat-room-store'
 import { useTabRunning } from './chat-room-status'
 import { KIND_ICONS } from './ChatTabChip'
 import { ChatRoomNewButtons } from './ChatRoomNewButtons'
-import { ROOM_FOCUS_RING } from './ChatRoomTitleBar'
+import { ROOM_FOCUS_RING } from './ChatRoomHeaderControls'
 import { useRoomSectionLabels } from './use-room-section-labels'
 
 type Card = { tab: Tab; title: string; detail: string; section: RoomTabSection }
