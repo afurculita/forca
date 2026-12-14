@@ -1,3 +1,4 @@
+import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-entries'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { FleetTabOwnerIds } from '../../../../shared/fleet/chat-rooms/tab-owner-ids'
 import type { ChatKey, ClosedOwnedTab } from './tab-owner-model'
@@ -41,7 +42,7 @@ export function findBrowserPageTab(
   state: BrowserLookupState,
   browserPageId: string
 ): { worktreeId: string; tab: Tab } | null {
-  for (const [worktreeId, browserTabs] of Object.entries(state.browserTabsByWorktree)) {
+  for (const [worktreeId, browserTabs] of ownWorkspaceEntries(state.browserTabsByWorktree)) {
     const browserTab = browserTabs.find(
       (candidate) =>
         candidate.id === browserPageId ||

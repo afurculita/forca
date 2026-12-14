@@ -361,9 +361,11 @@ is placed with upstream's `tabGroupBodyAnchorName` CSS anchor. Double-click on t
 listener that reads upstream markup: `.tab-group-split-resize-handle` and `[data-tab-group-body-id]` on its two sides.
 
 Step 2 adds the chip list at the end of a chat (`ChatTabChips.tsx`, `chat-chips-*.ts`). It calls upstream store
-actions as they are (`activateTab`, `moveUnifiedTabToGroup`, `dropUnifiedTab`, `createBrowserTab`, `openFile`,
-`openDiff`), `dispatchWorkspaceTabCommand` for the ×, and `sideGroupPlacement` for the pane beside the chat. If one is
-renamed, `pnpm tc:web` fails in `chat-chips-actions.ts`. `ChatTabChips` finds its chat's tab through
+actions as they are (`activateTab`, `createBrowserTab`, `openFile`, `openDiff`), `dispatchWorkspaceTabCommand` for
+the ×, and `sideGroupPlacement` for the pane beside the chat. "Show beside the chat" moves the tab through main with
+`dropTabThroughLayoutOwner` (`workspace-tabs.ts`, shared with rooms). If one is renamed, `pnpm tc:web` fails in
+`chat-chips-actions.ts`. Walks over every workspace's tabs go through `ownWorkspaceEntries`, so a teammate's viewed
+workspace is skipped. `ChatTabChips` finds its chat's tab through
 `NativeChatViewTabContext`, or the `[data-terminal-tab-id]` pane around a chat drawn over a terminal. Its look
 (one line or full list) is kept in `forca.chatRooms.chipsStyle.v1`.
 
