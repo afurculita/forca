@@ -30,6 +30,7 @@ import { switchToSpace } from './space-actions'
 import { SpaceSquare } from './SpaceIcon'
 import { PinMenuItem, WaitingBadge } from './SpaceDock'
 import { OrcaNote } from '../mascot/OrcaMascot'
+import { FindIconsButton } from './icons'
 
 const RECENT_LIMIT = 4
 
@@ -306,8 +307,9 @@ function SheetBody(): React.JSX.Element {
             </button>
           ))}
         </div>
-        {/* Room for header actions, such as Find icons (fleet/spaces/icons/). */}
-        <div data-forca-space-sheet-actions className="flex items-center gap-1.5 empty:hidden" />
+        <div data-forca-space-sheet-actions className="flex items-center gap-1.5">
+          <FindIconsButton />
+        </div>
       </div>
       <div
         ref={bodyRef}
