@@ -299,7 +299,9 @@ export class RpcDispatcher {
           context.clientKind === 'mobile' &&
             context.clientCapabilities?.includes('mobile.task-folders.v1') === true &&
             MOBILE_TASK_FILE_METHODS.has(request.method),
-          activeRpcDesktopBridgeRequester(context, request.orchestrationCompatibilityEvidence)
+          activeRpcDesktopBridgeRequester(context, request.orchestrationCompatibilityEvidence),
+          // Forca fork: names the agent's browser action on its tab.
+          request.method
         )
       }
     )

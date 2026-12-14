@@ -15,6 +15,8 @@ type ActiveRpcCall = {
   /** The desktop installation a paired device's socket declared, when it declared one. */
   clientInstanceId?: string
   desktopBridgeRequester?: ActiveRpcDesktopBridgeRequester
+  /** Forca fork: the RPC method, so the browser tab can say what the agent is doing. */
+  method?: string
 }
 
 // Lets code far below a handler tell an agent's CLI call from a person's relayed input.
@@ -26,7 +28,8 @@ export function runWithActiveRpcCaller<T>(
   claimedAgentSessionId?: string,
   clientInstanceId?: string,
   mobileFiles = false,
-  desktopBridgeRequester?: ActiveRpcDesktopBridgeRequester
+  desktopBridgeRequester?: ActiveRpcDesktopBridgeRequester,
+  method?: string
 ): T {
   // Only this host's CLI can name a chat here; as in the handoff card, other callers act for a person.
   const agentSessionId =
@@ -39,7 +42,8 @@ export function runWithActiveRpcCaller<T>(
       agentSessionId,
       mobileFiles,
       ...(clientInstanceId ? { clientInstanceId } : {}),
-      ...(desktopBridgeRequester ? { desktopBridgeRequester } : {})
+      ...(desktopBridgeRequester ? { desktopBridgeRequester } : {}),
+      ...(method ? { method } : {})
     },
     run
   )
@@ -66,6 +70,11 @@ export function getActiveRpcAgentSessionId(): string | undefined {
 /** Paired desktop or local CLI session/terminal driving the current RPC handler, for SSH bridge routing. */
 export function getActiveRpcDesktopBridgeRequester(): ActiveRpcDesktopBridgeRequester | undefined {
   return activeCall.getStore()?.desktopBridgeRequester
+}
+
+/** Forca fork: the RPC method this code runs under, such as `browser.click`. */
+export function getActiveRpcMethod(): string | undefined {
+  return activeCall.getStore()?.method
 }
 
 /** Re-enters this call later, for work a queue runs from inside another caller's call. */

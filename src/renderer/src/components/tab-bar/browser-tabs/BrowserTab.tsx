@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react'
+import { useFleetAgentDrive } from '@/fleet/agent-drive/use-agent-drive'
+import { FleetAgentDriveTabIcon, FleetAgentDriveTabLabel } from '@/fleet/agent-drive/AgentDriveTab'
 import { useSortable } from '@dnd-kit/sortable'
 import { Volume2, VolumeX } from 'lucide-react'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
@@ -34,7 +36,10 @@ import { useBrowserPagesHaveHeldPrompt } from '../../browser-pane/page-prompts/b
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 
 const LazyBrowserTabContextMenu = lazyWithRetry(
-  () => import('./BrowserTabContextMenu').then((m) => ({ default: m.BrowserTabContextMenu })),
+  () =>
+    import('./BrowserTabContextMenu').then((m) => ({
+      default: m.BrowserTabContextMenu
+    })),
   { reloadKey: 'browser-tab-context-menu' }
 )
 
@@ -95,10 +100,14 @@ export default function BrowserTab({
   const tabPageIds =
     tab.pageIds && tab.pageIds.length > 0 ? tab.pageIds : [tab.activePageId ?? tab.id]
   const agentDriving = useBrowserAgentDrivesAnyPage(tabPageIds)
+  // Forca fork: who drives the page and what it is doing (fleet/plans/agent-driven-tabs.md).
+  const agentDrive = useFleetAgentDrive(tabPageIds)
   const controllerHost = useBrowserAgentControllerHost(tabPageIds)
   const hasPendingPrompt = useBrowserPagesHaveHeldPrompt(tabPageIds)
   const agentDrivingLabel = controllerHost
-    ? t('browserTab.controlledByHost', 'Controlled by {{host}}', { host: controllerHost })
+    ? t('browserTab.controlledByHost', 'Controlled by {{host}}', {
+        host: controllerHost
+      })
     : t('browserTab.agentDriving', 'An agent is using this page')
   const pendingPromptLabel = t('browserTab.pendingPrompt', 'Page is waiting for a response')
   const leadingIcon: TabLeadingIconSpec = {
@@ -144,9 +153,10 @@ export default function BrowserTab({
       data-active={isActive ? 'true' : 'false'}
       data-closes-on-middle-click={!isPinned}
       data-pinned={isPinned ? 'true' : 'false'}
+      data-fleet-agent-drive={agentDrive?.state}
       {...attributes}
       {...listeners}
-      className={`w-full group relative flex items-center h-pill px-2 text-xs cursor-pointer select-none ${getDropIndicatorClasses(dropIndicator ?? null)} ${getTabRootStateClasses(isActive)}`}
+      className={`w-full group relative flex items-center h-pill px-2 text-xs cursor-pointer select-none ${getDropIndicatorClasses(dropIndicator ?? null)} ${getTabRootStateClasses(isActive)}${agentDrive ? ' orca-agent-drive-tab' : ''}`}
       onKeyDown={onTabKeyDown}
       onPointerDown={(e) => {
         onTabPointerDown(
@@ -172,29 +182,42 @@ export default function BrowserTab({
       }}
     >
       {/* Keep browser identity distinct on inactive tabs too; muted icons look disabled. */}
-      <TabLeadingIcon spec={leadingIcon} isActive={isActive} />
-      {/* Let the full title size the tab. Only its visible text gives way to the speaker. */}
-      <span className="relative mr-1 flex min-w-0 flex-1 items-center">
-        <span
-          className={`${TAB_LABEL_WIDTH_CLASSES} ${showAudioControl ? 'max-w-[calc(100%-1rem)]' : ''}`}
-        >
-          {tabLabel}
-        </span>
-        {showAudioControl && (
-          <button
-            type="button"
-            aria-label={toggleAudioMutedLabel}
-            className="absolute right-0 flex size-4 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground hover:bg-muted"
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={(e) => {
-              e.stopPropagation()
-              setBrowserTabAudioMuted(tab.id, !audioMuted)
-            }}
-          >
-            {audioMuted ? <VolumeX className="size-3" /> : <Volume2 className="size-3" />}
-          </button>
-        )}
-      </span>
+      {agentDrive ? (
+        <>
+          <FleetAgentDriveTabIcon drive={agentDrive} />
+          <FleetAgentDriveTabLabel
+            drive={agentDrive}
+            title={tabLabel}
+            className={TAB_LABEL_WIDTH_CLASSES}
+          />
+        </>
+      ) : (
+        <>
+          <TabLeadingIcon spec={leadingIcon} isActive={isActive} />
+          {/* Let the full title size the tab. Only its visible text gives way to the speaker. */}
+          <span className="relative mr-1 flex min-w-0 flex-1 items-center">
+            <span
+              className={`${TAB_LABEL_WIDTH_CLASSES} ${showAudioControl ? 'max-w-[calc(100%-1rem)]' : ''}`}
+            >
+              {tabLabel}
+            </span>
+            {showAudioControl && (
+              <button
+                type="button"
+                aria-label={toggleAudioMutedLabel}
+                className="absolute right-0 flex size-4 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground hover:bg-muted"
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setBrowserTabAudioMuted(tab.id, !audioMuted)
+                }}
+              >
+                {audioMuted ? <VolumeX className="size-3" /> : <Volume2 className="size-3" />}
+              </button>
+            )}
+          </span>
+        </>
+      )}
       {/* Forca fork: profile dot when this tab differs from its workspace. */}
       <ProfileTabDot tab={tab} />
       {hasPendingPrompt && (

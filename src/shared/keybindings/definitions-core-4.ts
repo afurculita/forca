@@ -271,5 +271,15 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
     searchKeywords: ['shortcut', 'room', 'tree', 'tabs', 'chat'],
     defaultBindings: platformBindings(['Mod+Alt+Shift+T']),
     allowInTerminal: true
+  },
+  {
+    // Forca fork: every page agents drive (fleet/plans/agent-driven-tabs.md).
+    id: 'fleet.agentPages',
+    title: 'Show the pages agents are driving',
+    group: 'Tab Navigation',
+    scope: 'tabs',
+    searchKeywords: ['shortcut', 'agent', 'browser', 'pages', 'overview', 'driving'],
+    defaultBindings: platformBindings(['Mod+Alt+Shift+B']),
+    allowInTerminal: true
   }
 ]
