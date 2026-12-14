@@ -35940,6 +35940,16 @@
         "open": "Open",
         "asleep_one": "{{count}} page asleep",
         "asleep_other": "{{count}} pages asleep"
+      },
+      "filter": {
+        "working": "working chats",
+        "done": "finished chats",
+        "showAll": "Showing only {{chats}}. Show all chats",
+        "showOnly": "Show only {{chats}}",
+        "clear": "Clear filter",
+        "clearShort": "Clear",
+        "noneWorking": "No chats working right now.",
+        "noneDone": "No finished chats today."
       }
     },
     "sessionRecap": {
