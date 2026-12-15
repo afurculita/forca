@@ -102,6 +102,13 @@ replayed, `git log -1 REBASE_HEAD`), keep upstream's change and re-apply our hoo
 plain list of what changed to `CHANGES.txt` in the build folder. `fleet/mac-updater.sh` shows that
 list when it offers the restart. Nobody runs an install by hand.
 
+Before you install the Mac app by hand, read the end of `~/Library/Logs/orca-fleet/mac-updater.log`
+and run `defaults read /Applications/Forca.app/Contents/Info.plist CFBundleShortVersionString`.
+The updater often installs the new build within a minute of `fleet/build.sh` finishing. It installs
+without asking when `/Applications/Forca.app` is closed, even if a development copy from
+`dist/mac-arm64/` is open. Then the person only needs to quit that copy and open Forca from
+`/Applications`.
+
 After a sync that brought upstream changes, summarize them for the founder in plain English.
 `fleet/sync.sh` lists the new upstream commits in `upstream-changes-<time>.txt` in its log folder.
 Group them: new features, changes to how existing things work (workflows, shortcuts, settings,
