@@ -102,6 +102,11 @@ export function chatNamingForProject(
   }
 }
 
+/** The preset's extra instructions for a title; null for `standard`. */
+export function chatTitleStyleInstruction(preset: ChatTitlePreset): string | null {
+  return PRESET_INSTRUCTIONS[preset]
+}
+
 /** Adds the preset's instructions after the conversation text, keeping the whole within `limit`. */
 export function withTitleStyle(text: string, preset: ChatTitlePreset, limit: number): string {
   const instruction = PRESET_INSTRUCTIONS[preset]
