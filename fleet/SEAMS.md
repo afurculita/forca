@@ -418,6 +418,25 @@ pane), `.native-chat-pane-shell` inside `[data-terminal-tab-id]` (a chat over a 
 `[data-radix-popper-content-wrapper]` (a link's "Open in..." menu), all in `tab-owner-resolve.ts`. If
 upstream renames them, links clicked in a chat stop getting an owner; update the selectors there.
 
+## Shared tabs in rooms
+
+`fleet/plans/shared-tabs.md`. The code is in `src/renderer/src/fleet/chat-rooms/` (`shared-*`,
+`ShareTabMenuItem`, `RoomSharedHead`, `SharedTabContentLine`, `use-room-shared-strip.ts`). Shared tabs
+live in the owner store's `shared` map; a pane's fold is in `forca.chatRooms.sharedFold.v1`.
+
+| File                                                                           | Our change                                                                                                                                                                      | On conflict                                                                      |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `src/renderer/src/components/tab-bar/terminal-tabs/SortableTabContextMenu.tsx` | `<ShareTabMenuItem …/>` after `ChatExportMenuItem`, plus its import                                                                                                             | Keep upstream's menu; add the item back.                                         |
+| `src/renderer/src/components/tab-bar/editor-tabs/EditorFileTabContextMenu.tsx` | `<ShareTabMenuItem …/>` after `CopyTabIdMenuItem`, plus its import                                                                                                              | Keep upstream's menu; add the item back.                                         |
+| `src/renderer/src/components/tab-bar/browser-tabs/BrowserTabContextMenu.tsx`   | `<ShareTabMenuItem …/>` before the audio item, plus its import                                                                                                                  | Keep upstream's menu; add the item back.                                         |
+| `src/renderer/src/components/tab-bar/TabBar.tsx`                               | `useRoomSharedStrip`, `withSharedCloseToast` around the item actions, `roomShared` passed to `renderTabBarSurface`, and the result wrapped in `RoomSharedSlotsContext.Provider` | Keep upstream's tab bar; add the four back. Outside a room pane they do nothing. |
+| `src/renderer/src/components/tab-bar/strip/tab-bar-surface.tsx`                | Optional `roomShared` param and `<RoomSharedHead>` first inside the strip scroller                                                                                              | Keep upstream's surface; add the param and the head back.                        |
+| `src/renderer/src/components/tab-bar/strip/use-tab-strip-slot-props.ts`        | `data-room-shared` on a slot, read from `useRoomSharedSlot(tabId)`                                                                                                              | Keep upstream's props; add the attribute back. `shared-tabs.css` styles it.      |
+| `src/renderer/src/components/tab-group/TabGroupPanel.tsx`                      | `<SharedTabContentLine>` between the strip and the body, plus its import                                                                                                        | Keep upstream's panel; add the line back before the body.                        |
+
+If upstream renames `.terminal-tab-strip`, `[data-tab-strip-slot]` or `--tab-strip-gap`, update
+`fleet/chat-rooms/shared-tabs.css`.
+
 ## Spaces: one project at a time in the sidebar
 
 Step 5 of `fleet/plans/spaces-rooms.md`. The code is in `src/renderer/src/fleet/spaces/`. Spaces mode and
