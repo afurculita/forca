@@ -1,0 +1,294 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Shared tabs in rooms: options 1 to 3</title>
+<style>
+body{margin:0;background:var(--background,#141010);color:var(--foreground,#ece6e3);font:13px/1.45 var(--font-sans,-apple-system,system-ui,sans-serif)}
+nav.pick{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+nav.pick button{background:var(--secondary,#2a2321);color:var(--secondary-foreground,#ece6e3);border:1px solid var(--border,#3a3230);border-radius:var(--radius,8px);padding:6px 11px;cursor:pointer;font:inherit}
+nav.pick button.on{border-color:var(--primary,#e8783a);box-shadow:inset 0 0 0 1px var(--primary,#e8783a)}
+.note{color:var(--muted-foreground,#9a8f8b);margin:0 0 10px;max-width:880px}
+.note b{color:var(--foreground,#ece6e3)}
+.hide{display:none!important}
+
+/* ---- fixed palette, scoped to the app mock ---- */
+.mock{--bg:#1c1716;--side:#221c1b;--card:#2a2321;--line:#3a3230;--fg:#ece6e3;--mut:#9a8f8b;--acc:#e8783a;
+  --sh:#3fc1b5;--shbg:#16302d;--shbg2:#1d3d39;--shline:#2f6f67;
+  color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;height:600px;position:relative;font-size:13px}
+.mock *{box-sizing:border-box}
+.sb{width:180px;background:var(--side);border-right:1px solid var(--line);padding:10px 6px;flex:none}
+.sb .sec{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:8px 8px 4px}
+.sb .row{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:7px;cursor:pointer;white-space:nowrap;overflow:hidden}
+.sb .row:hover{background:#2f2725}.sb .row.cur{background:#3a2a24;box-shadow:inset 0 0 0 1px #6b3e28}
+.sb .row .n{margin-left:auto;color:var(--mut);font-size:11px}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.chat{width:260px;border-right:1px solid var(--line);display:flex;flex-direction:column;flex:none}
+.chat .hd{padding:10px 12px;border-bottom:1px solid var(--line);font-weight:600;display:flex;gap:8px;align-items:center}
+.chat .hd .mut{font-weight:400}
+.chat .msgs{flex:1;padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.msg{background:var(--card);border-radius:10px;padding:8px 10px;max-width:92%}
+.msg.me{align-self:flex-end;background:#3a2a24}
+.composer{margin:10px;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--mut)}
+.right{flex:1;display:flex;flex-direction:column;min-width:0}
+.strip{display:flex;align-items:flex-end;gap:4px;padding:8px 8px 0;border-bottom:1px solid var(--line);background:#191413;min-height:42px}
+.tab{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap;color:var(--mut);border:1px solid transparent;border-bottom:0;user-select:none;max-width:180px}
+.tab .t{overflow:hidden;text-overflow:ellipsis}
+.tab:hover{color:var(--fg)}
+.tab.on{background:var(--bg);color:var(--fg);border-color:var(--line);margin-bottom:-1px;padding-bottom:7px}
+.tab .x{opacity:0;font-size:11px}.tab:hover .x{opacity:.6}
+.ki{font-size:12px;width:14px;text-align:center}
+.mut{color:var(--mut)}
+.plus{padding:6px 9px;color:var(--mut);cursor:pointer;border-radius:6px;margin-bottom:3px}.plus:hover{background:var(--card);color:var(--fg)}
+.zone{display:flex;align-items:flex-end;gap:4px;flex:1 1 160px;min-width:160px;border-radius:8px 8px 0 0;padding:0 2px}
+.zone.over{background:#2a2321;box-shadow:inset 0 -2px 0 var(--acc)}
+
+/* shared group */
+.grp{display:flex;align-items:flex-end;gap:3px;background:var(--shbg);border:1px solid var(--shline);border-bottom:0;border-radius:10px 10px 0 0;padding:4px 4px 0;position:relative;transition:background .12s}
+.grp::after{content:"";position:absolute;left:6px;right:6px;bottom:0;height:2px;background:var(--sh);border-radius:2px}
+.grp .lbl{display:flex;align-items:center;gap:5px;color:#071a18;background:var(--sh);font-weight:600;font-size:11px;padding:3px 8px;border-radius:7px;margin:0 2px 6px 0;cursor:pointer;white-space:nowrap}
+.grp .tab{max-width:130px;color:#9fd8d1;border-radius:7px 7px 0 0}
+.grp .tab:hover{color:#dff7f3}
+.grp .tab.on{background:var(--bg);color:#dff7f3;border-color:var(--shline)}
+.grp .slot{display:none;color:#7fbdb5;border:1px dashed var(--shline);border-radius:7px;padding:4px 8px;margin-bottom:6px;font-size:11px;white-space:nowrap}
+.grp.over{background:var(--shbg2);outline:2px dashed var(--sh);outline-offset:2px}
+.grp.over .slot,.grp .slot.show{display:inline-block;color:#dff7f3;border-color:var(--sh)}
+.grp.collapsed .tab,.grp.collapsed .slot{display:none}
+.sep{width:1px;align-self:stretch;background:var(--line);margin:6px 4px 6px}
+
+.body{flex:1;display:flex;flex-direction:column;min-height:0;position:relative}
+.banner{display:flex;gap:8px;align-items:center;padding:6px 12px;background:var(--shbg);border-bottom:1px solid var(--shline);color:#bfeae4;font-size:12px}
+.banner .sw{margin-left:auto;display:flex;gap:6px;align-items:center;color:#9fd8d1;cursor:pointer}
+.tog{width:26px;height:14px;border-radius:8px;background:#2f4b48;position:relative;display:inline-block}
+.tog::after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:#9fd8d1;transition:left .12s}
+.tog.on{background:var(--sh)}.tog.on::after{left:14px;background:#071a18}
+.content{flex:1;overflow:auto;padding:12px;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+.content.page{font:13px/1.5 -apple-system,system-ui,sans-serif;padding:0}
+.url{margin:8px;padding:5px 10px;border-radius:7px;background:var(--card);color:var(--mut)}
+.app{margin:10px 14px;border:1px solid var(--line);border-radius:10px;padding:18px}
+.app h3{margin:0 0 8px}.bar{height:9px;border-radius:5px;background:var(--card);margin:8px 0}
+.g{color:#7ccf8a}.y{color:#e7c46a}.b{color:#8ab4f8}
+.toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#2f2725;border:1px solid var(--line);border-radius:9px;padding:8px 12px;display:flex;gap:12px;box-shadow:0 10px 30px #000a;white-space:nowrap}
+.toast a{color:var(--acc);cursor:pointer}
+.empty{display:grid;place-items:center;height:100%;color:var(--mut);font:13px -apple-system,system-ui,sans-serif;text-align:center}
+
+/* option 2 */
+.panel{border-top:1px solid var(--shline);background:#161211;display:flex;flex-direction:column;height:190px;flex:none}
+.panel .ph{display:flex;align-items:center;gap:4px;padding:4px 8px;background:var(--shbg);border-bottom:1px solid var(--shline)}
+.panel .ph .lbl{color:#071a18;background:var(--sh);font-weight:600;font-size:11px;padding:2px 8px;border-radius:7px;margin-right:6px}
+.panel .ph .pt{padding:3px 9px;border-radius:6px;color:#9fd8d1;cursor:pointer}
+.panel .ph .pt.on{background:var(--bg);color:#dff7f3}
+.panel .ph .r{margin-left:auto;color:#9fd8d1;cursor:pointer;font-size:11px}
+.panel .content{padding:8px 12px}
+.grab{height:5px;cursor:row-resize;background:transparent;border-top:1px solid var(--shline)}
+.kb{border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:10px;color:var(--mut)}
+.wide{flex:1;display:flex;flex-direction:column;min-width:0}
+.wide .top{display:flex;flex:1;min-height:0}
+
+/* option 3 */
+.sheet{position:absolute;inset:40px 70px;background:#221c1b;border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 60px #000c;display:flex;flex-direction:column;overflow:hidden}
+.sheet .sh{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.sheet .sh b{font-size:14px}
+.sheet .sbd{padding:14px 16px;overflow:auto;flex:1}
+.li{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin-bottom:6px;background:var(--card)}
+.li .k{color:var(--mut);font-size:11px}
+.li .rm{margin-left:auto;color:var(--mut);cursor:pointer}
+.chipbtn{display:inline-flex;gap:6px;align-items:center;border:1px dashed var(--line);border-radius:8px;padding:6px 10px;color:var(--mut);cursor:pointer;margin:4px 6px 0 0}
+.chipbtn:hover{color:var(--fg);border-color:#6b5650}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:7px;padding:7px 12px;font:inherit;cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)}
+.radio{display:flex;gap:8px;margin:6px 0 12px}
+.radio span{border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--mut)}
+.radio span.on{border-color:var(--acc);color:var(--fg)}
+.star{color:#e7c46a;font-size:10px}
+.tag{font-size:10px;border:1px solid #5a4a2a;color:#e7c46a;border-radius:5px;padding:0 4px}
+</style></head><body>
+
+<nav class="pick">
+  <button data-v="1" class="on">1 · Shared group in the tab strip</button>
+  <button data-v="2">2 · Shared panel at the bottom</button>
+  <button data-v="3">3 · Starter set for new rooms</button>
+</nav>
+
+<!-- ================= OPTION 1 ================= -->
+<section id="v1">
+<p class="note"><b>Try it:</b> drag a room tab (like <i>tab-owner-model.ts</i>) into the green <b>Shared</b> group to share it with every room. Drag a shared tab back out to give it to this room only. Click the rooms on the left: the Shared group stays, the room tabs change. Click the <b>Shared</b> label to fold the group.</p>
+<div class="mock" id="m1">
+  <div class="sb">
+    <div class="sec">Forca · Rooms</div>
+    <div id="rooms1"></div>
+  </div>
+  <div class="chat"><div class="hd" id="chatHd1"></div><div class="msgs" id="msgs1"></div><div class="composer">Ask anything…</div></div>
+  <div class="right">
+    <div class="strip" id="strip1"></div>
+    <div class="body" id="body1"></div>
+  </div>
+</div>
+</section>
+
+<!-- ================= OPTION 2 ================= -->
+<section id="v2" class="hide">
+<p class="note"><b>Try it:</b> the green panel under the room belongs to the space. It shows in every room. Switch rooms on the left: the panel stays. Click its tabs, or press <span class="kb">⌘J</span> (or click "Hide") to fold it.</p>
+<div class="mock" id="m2">
+  <div class="sb"><div class="sec">Forca · Rooms</div><div id="rooms2"></div></div>
+  <div class="wide">
+    <div class="top">
+      <div class="chat"><div class="hd" id="chatHd2"></div><div class="msgs" id="msgs2"></div><div class="composer">Ask anything…</div></div>
+      <div class="right"><div class="strip" id="strip2"></div><div class="body"><div class="content" id="c2"></div></div></div>
+    </div>
+    <div class="grab"></div>
+    <div class="panel" id="panel2">
+      <div class="ph" id="ph2"></div>
+      <div class="content" id="pc2"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ================= OPTION 3 ================= -->
+<section id="v3" class="hide">
+<p class="note"><b>Try it:</b> edit the starter set in the sheet, then press <b>Start a new room</b>. The new room opens with its own fresh copies. Tabs that came from the starter set have a small ✦. Press <b>Edit starter set</b> in the room header to open the sheet again.</p>
+<div class="mock" id="m3">
+  <div class="sb"><div class="sec">Forca · Rooms</div><div id="rooms3"></div></div>
+  <div class="chat"><div class="hd" id="chatHd3"></div><div class="msgs" id="msgs3"></div><div class="composer">Ask anything…</div></div>
+  <div class="right"><div class="strip" id="strip3"></div><div class="body"><div class="content" id="c3"></div></div></div>
+  <div class="sheet" id="sheet3">
+    <div class="sh"><b>New rooms in Forca open with</b><span class="mut" style="margin-left:auto;cursor:pointer" id="close3">✕</span></div>
+    <div class="sbd">
+      <div class="mut" style="margin-bottom:10px">Every new room in this space gets its own copy of these. Nothing here is shared: two rooms never type into the same terminal.</div>
+      <div id="list3"></div>
+      <div>
+        <span class="chipbtn" data-add="term">&gt;_ Terminal</span>
+        <span class="chipbtn" data-add="page">🌐 Page</span>
+        <span class="chipbtn" data-add="file">📄 File</span>
+      </div>
+      <div style="margin-top:16px" class="mut">When a new room starts:</div>
+      <div class="radio" id="when3"><span class="on">Open them all</span><span>Ask me each time</span><span>Only the first room today</span></div>
+    </div>
+    <div class="sh" style="border-top:1px solid var(--line);border-bottom:0;justify-content:flex-end">
+      <button class="btn ghost" id="cancel3">Close</button><button class="btn" id="go3">Start a new room</button>
+    </div>
+  </div>
+</div>
+</section>
+
+<script>
+const $=s=>document.querySelector(s);
+const ICON={term:'<span style="font:600 10px ui-monospace,monospace">&gt;_</span>',page:'🌐',file:'📄'};
+document.querySelectorAll('nav.pick button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav.pick button').forEach(x=>x.classList.toggle('on',x===b));
+  ['v1','v2','v3'].forEach(id=>$('#'+id).classList.toggle('hide',id!=='v'+b.dataset.v));
+});
+
+function body(t,{shared=false,agentWrite=false,sharedCount=3}={}){
+  let h='';
+  if(t.kind==='page'){h=`<div class="content page"><div class="url">${t.title.includes('localhost')?'http://':''}${t.title}</div><div class="app"><h3>Forca preview</h3><div class="bar" style="width:70%"></div><div class="bar" style="width:45%"></div><div class="bar" style="width:60%"></div></div></div>`}
+  else if(t.kind==='file'){h=`<div class="content"><span class="mut">1</span>  <span class="b">export type</span> ChatKey = \`session:\${string}\`\n<span class="mut">2</span>  <span class="b">export type</span> TabOpenedBy = <span class="y">'agent'</span> | <span class="y">'user'</span>\n<span class="mut">3</span>\n<span class="mut">4</span>  <span class="b">export type</span> TabOwnerLink = { chat: ChatKey; by: TabOpenedBy }</div>`.replace(/\n/g,'<br>')}
+  else if(t.title.startsWith('pnpm dev')){h=`<div class="content"><span class="g">➜</span> Local: <span class="b">http://localhost:5173/</span><br><span class="mut">12:21:04</span> <span class="g">[vite]</span> hmr update /src/fleet/chat-rooms/ChatTabChip.tsx<br><span class="mut">12:24:51</span> <span class="g">[vite]</span> hmr update /src/fleet/spaces/SpaceRows.tsx<br><span class="mut">12:25:02</span> <span class="y">[vite]</span> page reload src/i18n/locales/en.json</div>`}
+  else {h=`<div class="content"><span class="g">$</span> ${t.title}<br><span class="g">✓</span> chat-room-model.test.ts (14)<br><span class="g">✓</span> tab-owner-resolve.test.ts (9)<br><span class="mut">Waiting for file changes…</span></div>`}
+  if(shared){
+    const agent = t.kind==='term' ? `<span class="sw" data-agentw>Agents can type here <span class="tog ${agentWrite?'on':''}"></span></span>` : '';
+    h=`<div class="banner">◆ Shared with all ${sharedCount} rooms in Forca${t.kind==='term'?' · agents can '+(agentWrite?'read and type':'only read'):''}${agent}</div>`+h;
+  }
+  return h;
+}
+
+/* ---------- shared data ---------- */
+const ROOMS=[
+ {id:'a',name:'Fix tab routing',dot:'#e8783a',msgs:[['me','Tabs opened from the CLI land in the wrong pane.'],['ai','Found it: the owner link uses the old tab id. Fixing tab-owner-resolve.ts.']],
+  tabs:[{id:'a1',kind:'file',title:'tab-owner-model.ts'},{id:'a2',kind:'term',title:'pnpm test owner'}]},
+ {id:'b',name:'Recap bar',dot:'#8ab4f8',msgs:[['me','Make the recap bar smaller.'],['ai','Done. The bar is now 28px tall.']],
+  tabs:[{id:'b1',kind:'page',title:'Recap mockup'},{id:'b2',kind:'file',title:'SessionRecapBar.tsx'}]},
+ {id:'c',name:'Sidebar filters',dot:'#7ccf8a',msgs:[['me','Add a filter for chats that need me.'],['ai','Added "Needs you" to the filter menu.']],
+  tabs:[{id:'c1',kind:'term',title:'pnpm test e2e'}]},
+];
+function roomsList(el,cur,on){el.innerHTML=ROOMS.map(r=>`<div class="row ${r.id===cur?'cur':''}" data-r="${r.id}"><span class="dot" style="background:${r.dot}"></span><span>${r.name}</span><span class="n">${(r.tabs||[]).length}</span></div>`).join('');
+  el.querySelectorAll('.row').forEach(x=>x.onclick=()=>on(x.dataset.r));}
+function chat(hd,ms,r,extra=''){hd.innerHTML=`<span class="dot" style="background:${r.dot}"></span>${r.name}${extra}`;
+  ms.innerHTML=r.msgs.map(([w,t])=>`<div class="msg ${w==='me'?'me':''}">${t}</div>`).join('');}
+
+/* ---------- OPTION 1 ---------- */
+const S1={room:'a',shared:[{id:'s1',kind:'term',title:'pnpm dev'},{id:'s2',kind:'page',title:'localhost:5173'}],
+  rooms:JSON.parse(JSON.stringify(ROOMS)),active:{a:'a1',b:'s2',c:'c1'},collapsed:false,agentW:{},drag:null,toast:null};
+function r1(){return S1.rooms.find(r=>r.id===S1.room)}
+function find1(id){return S1.shared.find(t=>t.id===id)||r1().tabs.find(t=>t.id===id)}
+function render1(){
+  const r=r1();
+  roomsList($('#rooms1'),S1.room,id=>{S1.room=id;S1.toast=null;render1()});
+  chat($('#chatHd1'),$('#msgs1'),r);
+  let act=S1.active[S1.room]; if(!find1(act)){act=(S1.shared[0]||r.tabs[0]||{}).id;S1.active[S1.room]=act}
+  const tab=(t,sh)=>`<div class="tab ${t.id===act?'on':''}" draggable="true" data-id="${t.id}" data-sh="${sh?1:0}"><span class="ki">${ICON[t.kind]}</span><span class="t">${t.title}</span><span class="x">✕</span></div>`;
+  const g=`<div class="grp ${S1.collapsed?'collapsed':''}" id="grp1"><span class="lbl" id="lbl1" title="Fold or unfold">◆ Shared${S1.collapsed?' · '+S1.shared.length:''} <span style="opacity:.7">${S1.collapsed?'▸':'▾'}</span></span>${S1.shared.map(t=>tab(t,1)).join('')}<span class="slot ${S1.shared.length?'':'show'}" id="slot1">${S1.shared.length?'＋ Drop to share':'Drag a tab here to share it with all rooms'}</span></div>`;
+  $('#strip1').innerHTML=g+`<div class="sep"></div><div class="zone" id="zone1">${r.tabs.map(t=>tab(t,0)).join('')}<span class="plus">＋</span></div>`;
+  const t=find1(act);
+  const isSh=S1.shared.some(x=>x.id===act);
+  $('#body1').innerHTML=(t?body(t,{shared:isSh,agentWrite:!!S1.agentW[act]}):'<div class="empty">Nothing open in this room yet</div>')+
+    (S1.toast?`<div class="toast">${S1.toast} <a id="undo1">Undo</a></div>`:'');
+  $('#lbl1').onclick=()=>{S1.collapsed=!S1.collapsed;render1()};
+  document.querySelectorAll('#strip1 .tab').forEach(el=>{
+    el.onclick=e=>{if(e.target.classList.contains('x'))return;S1.active[S1.room]=el.dataset.id;render1()};
+    el.ondragstart=e=>{S1.drag={id:el.dataset.id,sh:el.dataset.sh==='1'};e.dataTransfer.setData('text/plain',el.dataset.id);e.dataTransfer.effectAllowed='move';
+      setTimeout(()=>{if(!S1.drag.sh)$('#slot1').classList.add('show')},0)};
+    el.ondragend=()=>{S1.drag=null;document.querySelectorAll('#strip1 .over').forEach(x=>x.classList.remove('over'));const s=$('#slot1');s&&s.classList.remove('show')};
+  });
+  const grp=$('#grp1'),zone=$('#zone1');
+  grp.ondragover=e=>{if(S1.drag&&!S1.drag.sh){e.preventDefault();grp.classList.add('over');if(S1.collapsed){S1.collapsed=false;render1()}}};
+  grp.ondragleave=e=>{if(!grp.contains(e.relatedTarget))grp.classList.remove('over')};
+  grp.ondrop=e=>{e.preventDefault();const d=S1.drag;if(!d||d.sh)return;
+    const i=r.tabs.findIndex(t=>t.id===d.id);const [t]=r.tabs.splice(i,1);S1.shared.push(t);S1.active[S1.room]=t.id;
+    S1.toast=`Shared “${t.title}” with all 3 rooms`;S1.undo=()=>{S1.shared=S1.shared.filter(x=>x.id!==t.id);r.tabs.splice(i,0,t)};render1()};
+  zone.ondragover=e=>{if(S1.drag&&S1.drag.sh){e.preventDefault();zone.classList.add('over')}};
+  zone.ondragleave=e=>{if(!zone.contains(e.relatedTarget))zone.classList.remove('over')};
+  zone.ondrop=e=>{e.preventDefault();const d=S1.drag;if(!d||!d.sh)return;
+    const i=S1.shared.findIndex(t=>t.id===d.id);const [t]=S1.shared.splice(i,1);r.tabs.push(t);S1.active[S1.room]=t.id;
+    S1.toast=`“${t.title}” now belongs to ${r.name} only`;S1.undo=()=>{r.tabs=r.tabs.filter(x=>x.id!==t.id);S1.shared.splice(i,0,t)};render1()};
+  const u=$('#undo1');if(u)u.onclick=()=>{S1.undo&&S1.undo();S1.toast=null;render1()};
+  const w=document.querySelector('#body1 [data-agentw]');if(w)w.onclick=()=>{S1.agentW[act]=!S1.agentW[act];render1()};
+}
+render1();
+
+/* ---------- OPTION 2 ---------- */
+const S2={room:'a',active:{a:'a1',b:'b1',c:'c1'},open:true,ptab:'p1',ptabs:[{id:'p1',kind:'term',title:'pnpm dev'},{id:'p2',kind:'term',title:'pnpm test --watch'},{id:'p3',kind:'term',title:'zsh'}]};
+function render2(){
+  const r=ROOMS.find(x=>x.id===S2.room);
+  roomsList($('#rooms2'),S2.room,id=>{S2.room=id;render2()});
+  chat($('#chatHd2'),$('#msgs2'),r);
+  const act=S2.active[S2.room];
+  $('#strip2').innerHTML=r.tabs.map(t=>`<div class="tab ${t.id===act?'on':''}" data-id="${t.id}"><span class="ki">${ICON[t.kind]}</span><span class="t">${t.title}</span></div>`).join('')+'<span class="plus">＋</span>';
+  document.querySelectorAll('#strip2 .tab').forEach(el=>el.onclick=()=>{S2.active[S2.room]=el.dataset.id;render2()});
+  const t=r.tabs.find(x=>x.id===act);$('#c2').outerHTML=body(t).replace('class="content','id="c2" class="content');
+  $('#ph2').innerHTML=`<span class="lbl">◆ Space panel</span>`+S2.ptabs.map(p=>`<span class="pt ${p.id===S2.ptab&&S2.open?'on':''}" data-p="${p.id}">${ICON.term} ${p.title}</span>`).join('')+`<span class="pt">＋</span><span class="r" id="tg2">${S2.open?'Hide':'Show'} <span class="kb">⌘J</span></span>`;
+  $('#panel2').style.height=S2.open?'190px':'31px';
+  $('#pc2').classList.toggle('hide',!S2.open);
+  const p=S2.ptabs.find(x=>x.id===S2.ptab);
+  $('#pc2').innerHTML=body(p).replace(/^<div class="content">|<\/div>$/g,'')+`<br><span class="mut">— Same terminal in every room of Forca —</span>`;
+  document.querySelectorAll('#ph2 .pt[data-p]').forEach(el=>el.onclick=()=>{S2.ptab=el.dataset.p;S2.open=true;render2()});
+  $('#tg2').onclick=()=>{S2.open=!S2.open;render2()};
+}
+document.addEventListener('keydown',e=>{if(e.metaKey&&e.key==='j'&&!$('#v2').classList.contains('hide')){e.preventDefault();S2.open=!S2.open;render2()}});
+render2();
+
+/* ---------- OPTION 3 ---------- */
+const S3={rooms:JSON.parse(JSON.stringify(ROOMS)),room:'a',active:{a:'a1',b:'b1',c:'c1'},n:0,
+  starter:[{kind:'term',title:'zsh',k:'in the repo folder'},{kind:'page',title:'localhost:5173',k:'the app'},{kind:'file',title:'AGENTS.md',k:'project rules'}]};
+function render3(){
+  const r=S3.rooms.find(x=>x.id===S3.room);
+  $('#rooms3').innerHTML=S3.rooms.map(x=>`<div class="row ${x.id===S3.room?'cur':''}" data-r="${x.id}"><span class="dot" style="background:${x.dot}"></span><span>${x.name}</span><span class="n">${x.tabs.length}</span></div>`).join('');
+  document.querySelectorAll('#rooms3 .row').forEach(el=>el.onclick=()=>{S3.room=el.dataset.r;render3()});
+  chat($('#chatHd3'),$('#msgs3'),r,`<span class="mut" style="margin-left:auto;cursor:pointer;font-size:11px" id="edit3">Edit starter set</span>`);
+  $('#edit3').onclick=()=>{$('#sheet3').classList.remove('hide')};
+  const act=S3.active[S3.room];
+  $('#strip3').innerHTML=r.tabs.map(t=>`<div class="tab ${t.id===act?'on':''}" data-id="${t.id}"><span class="ki">${ICON[t.kind]}</span><span class="t">${t.title}</span>${t.st?'<span class="star" title="From the starter set">✦</span>':''}</div>`).join('')+'<span class="plus">＋</span>';
+  document.querySelectorAll('#strip3 .tab').forEach(el=>el.onclick=()=>{S3.active[S3.room]=el.dataset.id;render3()});
+  const t=r.tabs.find(x=>x.id===act);
+  $('#c3').outerHTML=(t?body(t):'<div class="content"><div class="empty">Nothing open yet</div></div>').replace('class="content','id="c3" class="content');
+  $('#list3').innerHTML=S3.starter.length?S3.starter.map((s,i)=>`<div class="li"><span class="ki">${ICON[s.kind]}</span><b>${s.title}</b><span class="k">${s.k}</span><span class="rm" data-i="${i}">Remove</span></div>`).join(''):'<div class="mut" style="margin-bottom:8px">Empty. New rooms start with nothing open.</div>';
+  document.querySelectorAll('#list3 .rm').forEach(el=>el.onclick=()=>{S3.starter.splice(+el.dataset.i,1);render3()});
+}
+document.querySelectorAll('#sheet3 [data-add]').forEach(el=>el.onclick=()=>{const k=el.dataset.add;
+  S3.starter.push(k==='term'?{kind:'term',title:'pnpm test --watch',k:'in the repo folder'}:k==='page'?{kind:'page',title:'github.com/…/pulls',k:'page'}:{kind:'file',title:'fleet/plans/spaces-rooms.md',k:'file'});render3()});
+document.querySelectorAll('#when3 span').forEach(el=>el.onclick=()=>{document.querySelectorAll('#when3 span').forEach(x=>x.classList.toggle('on',x===el))});
+$('#close3').onclick=$('#cancel3').onclick=()=>$('#sheet3').classList.add('hide');
+$('#go3').onclick=()=>{S3.n++;const id='n'+S3.n;
+  const tabs=S3.starter.map((s,i)=>({id:id+'-'+i,kind:s.kind,title:s.title,st:1}));
+  S3.rooms.unshift({id,name:'New room '+S3.n,dot:'#e7c46a',msgs:[['ai',`This room opened with ${tabs.length} starter tab${tabs.length===1?'':'s'}. Each one is its own copy.`]],tabs});
+  S3.room=id;S3.active[id]=tabs[0]&&tabs[0].id;$('#sheet3').classList.add('hide');render3()};
+render3();
+</script>
+</body></html>
