@@ -8,6 +8,7 @@ import type { NativeChatTurnActivity } from '../../../../shared/native-chat/tran
 import type { AgentSessionSlashCommand } from '../../../../shared/agent-session/agent-session-wire'
 import { SessionRecapStrip } from './SessionRecapStrip'
 import { claudeAwayRecapAsk } from './use-claude-away-recap'
+import type { SessionRecapSideChat } from './use-ask-agent-recap'
 
 const TITLE_MAX = 80
 
@@ -44,8 +45,11 @@ export function ForcaSessionRecapStrip({
   controller: SessionRecapController
   pane: { target: RuntimeClientTarget; sessionId: string; isVisible: boolean; agent: string }
   prompt: unknown
-  /** The composer's send, so Claude's /recap goes out exactly as if typed. */
-  transport: { send: (text: string, attachments: readonly never[]) => unknown }
+  /** The composer's send, so Claude's /recap goes out exactly as if typed, and its side chat. */
+  transport: {
+    send: (text: string, attachments: readonly never[]) => unknown
+    sideChat?: SessionRecapSideChat
+  }
 }): React.JSX.Element | null {
   return (
     <SessionRecapStrip
@@ -59,6 +63,8 @@ export function ForcaSessionRecapStrip({
       waitingOnUser={prompt !== null && prompt !== undefined}
       visible={pane.isVisible}
       title={recapTitle(controller.messages)}
+      agent={pane.agent}
+      sideChat={transport.sideChat}
       askAwayRecap={claudeAwayRecapAsk({
         agent: pane.agent,
         sessionCommands: controller.sessionCommands,

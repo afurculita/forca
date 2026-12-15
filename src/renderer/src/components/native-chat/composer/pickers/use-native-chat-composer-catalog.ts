@@ -10,6 +10,7 @@ import { structuredSessionSlashCommands } from '../../../../../../shared/agent-s
 import { withNativeChatResumeCommand } from '@/components/native-chat/composer/pickers/use-native-chat-resume-command'
 import { withNativeChatSideChatRows } from '@/components/native-chat/composer/pickers/use-native-chat-side-chat-command'
 import type { NativeChatStructuredComposerTransport } from '@/components/native-chat/composer/submit/native-chat-structured-composer-transport'
+import { withForcaRecapRow } from '@/fleet/session-recap/use-forca-recap-command'
 
 export type NativeChatComposerCatalog = {
   agentCommands: readonly SlashCommandSuggestion[]
@@ -47,7 +48,9 @@ export function useNativeChatComposerCatalog(
       accountUsage,
       fork
     )
-    return sideChat ? withNativeChatSideChatRows(commands, sideChatNotReady) : commands
+    return withForcaRecapRow(
+      sideChat ? withNativeChatSideChatRows(commands, sideChatNotReady) : commands
+    )
   }, [
     accountUsage,
     agent,

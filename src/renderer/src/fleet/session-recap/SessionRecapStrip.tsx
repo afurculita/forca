@@ -1,9 +1,10 @@
 // Forca fork: the session recap bar at the bottom of a chat, above the composer
 // (fleet/plans/session-recap.md, A). Closed it is one line: state, what it does now, files and
 // subagents. Open it adds the summary. "Full recap" opens the panel with the summary and worklog.
+// "Recap now" writes a recap row into the chat on request.
 import { useCallback, useRef, useState } from 'react'
 import type React from 'react'
-import { ChevronDown, PanelRightOpen } from 'lucide-react'
+import { ChevronDown, History, PanelRightOpen } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
@@ -29,6 +30,8 @@ import { SessionRecapAwayStatus } from './SessionRecapAwayStatus'
 import { useSessionRecapPanelRequests } from './session-recap-panel-request'
 import { useSessionRecapAway } from './use-session-recap-away'
 import { useClaudeAwayRecap } from './use-claude-away-recap'
+import { useSessionRecapNow } from './use-session-recap-now'
+import { useAskAgentRecap, type SessionRecapSideChat } from './use-ask-agent-recap'
 import type { SessionRecapFooterProps } from './SessionRecapFooter'
 import { useChatWork } from './use-chat-work'
 import { ChatWorkLines } from './ChatWorkLines'
@@ -68,6 +71,9 @@ export type SessionRecapStripProps = SessionRecapSource & {
   visible: boolean
   /** Sends Claude's /recap when you come back; null for chats that cannot take it. */
   askAwayRecap: (() => void) | null
+  agent: string
+  /** The chat's side chat (`/btw`); absent where Orca cannot copy this chat. */
+  sideChat?: SessionRecapSideChat
 }
 
 /** Shown once the chat has messages; nothing before the first one. */
@@ -96,6 +102,12 @@ function SessionRecapStripBody(props: SessionRecapStripProps): React.JSX.Element
     config: recap.config,
     client: recap.client
   })
+  const recapNow = useSessionRecapNow({
+    sessionId: props.sessionId,
+    messages: props.messages,
+    client: recap.client
+  })
+  const askAgent = useAskAgentRecap(props.agent, props.sideChat)
   useClaudeAwayRecap({
     awaySince: away?.since ?? null,
     idle: !facts.working && !props.waitingOnUser,
@@ -132,6 +144,8 @@ function SessionRecapStripBody(props: SessionRecapStripProps): React.JSX.Element
     ...recap,
     markdown,
     onOpenPanel: () => setPanel({ open: true, tab: 'summary' }),
+    recapNow: { run: () => void recapNow.run(), blocked: recapNow.blocked },
+    askAgent,
     ...(recap.config
       ? {
           awayMinutes: recap.config.awayMinutes,
@@ -142,7 +156,11 @@ function SessionRecapStripBody(props: SessionRecapStripProps): React.JSX.Element
   }
   return (
     <>
-      {away ? <SessionRecapAwayStatus away={away} /> : null}
+      {recapNow.writing || recapNow.error ? (
+        <SessionRecapAwayStatus away={recapNow} asked />
+      ) : away ? (
+        <SessionRecapAwayStatus away={away} />
+      ) : null}
       <SessionRecapStripView
         anchorRef={anchor}
         facts={facts}
@@ -152,6 +170,7 @@ function SessionRecapStripBody(props: SessionRecapStripProps): React.JSX.Element
         onToggle={toggle}
         footer={footer}
         onShowAll={(tab) => setPanel({ open: true, tab })}
+        recapNow={footer.recapNow}
         work={work.length ? <ChatWorkLines goals={work} inset /> : null}
       />
       {panel.open ? (
@@ -180,6 +199,7 @@ export function SessionRecapStripView({
   onToggle,
   footer,
   onShowAll,
+  recapNow,
   work
 }: {
   /** The bar's root element: recap rows in the same chat pane reach it through events. */
@@ -191,6 +211,7 @@ export function SessionRecapStripView({
   onToggle: () => void
   footer: SessionRecapFooterProps
   onShowAll?: (tab: SessionRecapPanelTab) => void
+  recapNow?: SessionRecapFooterProps['recapNow']
   /** The goals this chat worked on, one line each, under the strip's own line. */
   work?: React.ReactNode
 }): React.JSX.Element {
@@ -235,6 +256,19 @@ export function SessionRecapStripView({
             )}
           />
         </button>
+        {recapNow ? (
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            className="shrink-0"
+            disabled={recapNow.blocked !== null}
+            title={recapNow.blocked ?? t('fleet.sessionRecap.recapNow', 'Recap now')}
+            aria-label={t('fleet.sessionRecap.recapNow', 'Recap now')}
+            onClick={recapNow.run}
+          >
+            <History />
+          </Button>
+        ) : null}
         {onShowAll ? (
           <Button
             variant="ghost"

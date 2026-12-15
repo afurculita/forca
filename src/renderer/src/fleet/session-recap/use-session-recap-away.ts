@@ -3,14 +3,11 @@
 // writes a recap row into the chat: the facts of only the new part, and a short summary of it.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
-import { buildSessionRecapFacts } from '../../../../shared/fleet/session-recap/session-recap-facts'
-import { buildSessionRecapEvents } from '../../../../shared/fleet/session-recap/session-recap-events'
 import type { SessionRecapConfig } from '../../../../shared/fleet/session-recap/session-recap-types'
-import { nativeChatSubagentEntries } from '@/components/native-chat/subagents/native-chat-subagent-scope'
 import { sessionRecapErrorText, type SessionRecapClient } from './session-recap-client'
+import { sessionRecapPart, sessionRecapPartEvents } from './session-recap-part'
 
 const SEEN_SAVE_MS = 2_000
-const NO_ROWS = new Map()
 
 type Seen = { id: string; at: number }
 
@@ -100,19 +97,7 @@ export function useSessionRecapAway(input: {
       return null
     }
     const start = messages.findIndex((row) => row.id === away.after) + 1
-    const rows = start > 0 ? messages.slice(start) : []
-    return {
-      rows,
-      facts: buildSessionRecapFacts({
-        messages: rows,
-        subagents: nativeChatSubagentEntries(rows, NO_ROWS).values(),
-        now: null,
-        working: false,
-        partial: false,
-        at: 0
-      }),
-      prompts: rows.filter((row) => row.role === 'user' && !row.agentId).length
-    }
+    return sessionRecapPart(start > 0 ? messages.slice(start) : [])
   }, [away, messages])
 
   // One recap per return. The host writes it into the chat as a row, facts only when summaries
@@ -122,7 +107,7 @@ export function useSessionRecapAway(input: {
     if (!away || !part || !config || asked.current === away.after) {
       return
     }
-    const events = buildSessionRecapEvents(part.rows).text
+    const events = sessionRecapPartEvents(part)
     if (!events.trim()) {
       return
     }

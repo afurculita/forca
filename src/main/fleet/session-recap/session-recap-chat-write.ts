@@ -47,7 +47,8 @@ export async function catchUpIntoChat(
       removed: input.facts.removed,
       agents: input.facts.agents.length,
       prompts: input.prompts ?? 0,
-      since: input.since ?? input.facts.at
+      since: input.since ?? input.facts.at,
+      ...(input.asked ? { asked: true as const } : {})
     })
   )
   if (failure !== null) {

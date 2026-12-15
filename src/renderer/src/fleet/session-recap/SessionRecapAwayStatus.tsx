@@ -1,5 +1,5 @@
-// Forca fork: while the "since you left" recap is written into the chat, or when it failed, one
-// line above the recap bar says so. The recap itself is a row in the chat (SessionRecapChatRow).
+// Forca fork: while a recap is written into the chat ("since you left" or Recap now), or when it
+// failed, one line above the recap bar says so. The recap itself is a row in the chat (SessionRecapChatRow).
 import type React from 'react'
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -8,9 +8,12 @@ import type { SessionRecapAway } from './use-session-recap-away'
 import { OrcaMascot } from '../mascot/OrcaMascot'
 
 export function SessionRecapAwayStatus({
-  away
+  away,
+  asked = false
 }: {
-  away: SessionRecapAway
+  away: Pick<SessionRecapAway, 'writing' | 'error' | 'dismiss'>
+  /** You asked for this recap, rather than coming back to the chat. */
+  asked?: boolean
 }): React.JSX.Element | null {
   const t = useTranslate()
   if (!away.writing && !away.error) {
@@ -25,10 +28,12 @@ export function SessionRecapAwayStatus({
         <>
           <OrcaMascot pose="working" size={20} />
           <span className="min-w-0 flex-1 truncate text-muted-foreground">
-            {t(
-              'fleet.sessionRecap.awayWriting',
-              'Writing a recap of what happened while you were away…'
-            )}
+            {asked
+              ? t('fleet.sessionRecap.nowWritingLine', 'Writing a recap of this chat…')
+              : t(
+                  'fleet.sessionRecap.awayWriting',
+                  'Writing a recap of what happened while you were away…'
+                )}
           </span>
         </>
       ) : (
