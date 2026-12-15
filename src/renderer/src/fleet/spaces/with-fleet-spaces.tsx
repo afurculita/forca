@@ -2,6 +2,7 @@ import React from 'react'
 import { useSpaces } from './spaces-store'
 import { SpaceSidebar } from './SpaceSidebar'
 import { FleetWorkSection } from '../trackers/sidebar/FleetWorkSection'
+import { ChatRenameDialog } from '../sidebar-menus/ChatRenameDialog'
 
 /**
  * Seam for upstream's WorktreeList: in spaces mode the sidebar shows one project at a time
@@ -11,12 +12,18 @@ import { FleetWorkSection } from '../trackers/sidebar/FleetWorkSection'
 export function withFleetSpaces<P extends object>(List: React.ComponentType<P>): React.FC<P> {
   function FleetSpacesOrList(props: P): React.JSX.Element {
     const on = useSpaces((state) => state.on)
-    return on ? (
-      <SpaceSidebar />
-    ) : (
+    return (
       <>
-        <FleetWorkSection />
-        <List {...props} />
+        {on ? (
+          <SpaceSidebar />
+        ) : (
+          <>
+            <FleetWorkSection />
+            <List {...props} />
+          </>
+        )}
+        {/* "Rename…" from a chat row's menu, in either sidebar. */}
+        <ChatRenameDialog />
       </>
     )
   }
