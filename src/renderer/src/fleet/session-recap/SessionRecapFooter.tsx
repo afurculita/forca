@@ -1,5 +1,6 @@
 // Forca fork: the recap's footer: which model writes the summary, its age, Refresh and Copy, and
-// after how long away a return writes a recap into the chat.
+// after how long away a return writes a recap into the chat. Recap now writes one on request, and
+// Ask <agent> asks the agent itself in a side chat.
 import type React from 'react'
 import { Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
@@ -21,6 +22,7 @@ import {
   type SessionRecapSummary
 } from '../../../../shared/fleet/session-recap/session-recap-types'
 import { useSessionRecapAge } from './SessionRecapParts'
+import type { AskAgentRecap } from './use-ask-agent-recap'
 
 export type SessionRecapFooterProps = {
   summary: SessionRecapSummary | null
@@ -35,6 +37,9 @@ export type SessionRecapFooterProps = {
   /** After how many minutes away a return writes a recap into the chat (0: never). */
   awayMinutes?: SessionRecapAwayMinutes
   setAwayMinutes?: (minutes: SessionRecapAwayMinutes) => void
+  /** Writes a recap row into the chat now. `blocked` says why it cannot. */
+  recapNow?: { run: () => void; blocked: string | null }
+  askAgent?: AskAgentRecap | null
 }
 
 export function SessionRecapFooter(props: SessionRecapFooterProps): React.JSX.Element {
@@ -96,6 +101,34 @@ export function SessionRecapFooter(props: SessionRecapFooterProps): React.JSX.El
           {t('fleet.sessionRecap.openPanel', 'Open full recap')}
         </Button>
       ) : null}
+      {props.recapNow ? (
+        <Button
+          variant="link"
+          size="inlineText"
+          disabled={props.recapNow.blocked !== null}
+          title={
+            props.recapNow.blocked ??
+            t(
+              'fleet.sessionRecap.nowHint',
+              'Write a recap of this chat into it, since the last one'
+            )
+          }
+          onClick={props.recapNow.run}
+        >
+          {t('fleet.sessionRecap.recapNow', 'Recap now')}
+        </Button>
+      ) : null}
+      {props.askAgent ? (
+        <Button
+          variant="link"
+          size="inlineText"
+          disabled={props.askAgent.blocked !== null}
+          title={props.askAgent.blocked ?? props.askAgent.hint}
+          onClick={props.askAgent.run}
+        >
+          {props.askAgent.label}
+        </Button>
+      ) : null}
       <Button variant="link" size="inlineText" onClick={copy}>
         {t('fleet.sessionRecap.copy', 'Copy as Markdown')}
       </Button>
@@ -106,6 +139,9 @@ export function SessionRecapFooter(props: SessionRecapFooterProps): React.JSX.El
         <span className="w-full text-destructive" title={props.error}>
           {t('fleet.sessionRecap.failed', 'Summary failed: {{error}}', { error: props.error })}
         </span>
+      ) : null}
+      {props.askAgent?.error ? (
+        <span className="w-full text-destructive">{props.askAgent.error}</span>
       ) : null}
     </div>
   )

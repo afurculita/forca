@@ -55,6 +55,13 @@ describe('catchUpIntoChat', () => {
     })
   })
 
+  it('marks a recap you asked for', async () => {
+    config.model = 'off'
+    const write = vi.fn()
+    await catchUpIntoChat({ ...INPUT, asked: true }, vi.fn(), write)
+    expect(parseSessionRecapChatText(write.mock.calls[0][1])?.asked).toBe(true)
+  })
+
   it('writes the facts only when summaries are off, without asking a model', async () => {
     config.model = 'off'
     const write = vi.fn()

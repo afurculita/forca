@@ -3,6 +3,7 @@ import type {
   JournalWorkAuthority
 } from '../../agent-session-journal/journal-observer-read'
 import type { HostUsageLimitCut } from '../recovery/structured-agent-session-usage-limit-chain'
+import { isRecapOnlyTurn } from '../../../fleet/session-recap/recap-turn-quiet'
 
 export type StructuredAgentSessionStatusState = JournalObserverResult['state']
 
@@ -51,5 +52,5 @@ export function withHostTurnEnd(
       : request?.kind === 'turn' &&
         request.outcome === 'success' &&
         (state.quietAnswer === true || quietEnd?.('success') === true)
-  return quiet ? { ...state, quiet: true } : state
+  return quiet || isRecapOnlyTurn(state) ? { ...state, quiet: true } : state
 }
