@@ -1,7 +1,7 @@
 // Forca fork: the Work section's data for the current workspace's project
 // (fleet/plans/work-in-forca.md, phase A).
 import { useEffect, useMemo } from 'react'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { Worktree } from '../../../../../shared/worktree/types'
 import type { FleetGoal } from '../../../../../shared/fleet/trackers/goal-types'
@@ -17,10 +17,10 @@ const NO_CHATS = ''
 
 /** The workspace on screen, if any. */
 export function useActiveWorktree(): Worktree | null {
-  const id = useAppStore((s) => s.activeWorktreeId)
-  return useAppStore((s) =>
+  const id = useAppStoreKey('activeWorktreeId')
+  return useAppStoreKey('worktreesByRepo', (byRepo) =>
     id
-      ? (Object.values(s.worktreesByRepo)
+      ? (Object.values(byRepo)
           .flat()
           .find((w) => w.id === id) ?? null)
       : null
@@ -34,9 +34,10 @@ export function useSidebarWork(
   const client = useMemo(() => fleetTrackersClient(target), [target])
   const { data, error } = useFleetScope(client, { kind: 'project', id: worktree.repoId })
   // A joined string keeps the selector stable while the tabs do not change.
-  const chatKey = useAppStore(
-    (s) =>
-      s.unifiedTabsByWorktree[worktree.id]
+  const chatKey = useAppStoreKey(
+    'unifiedTabsByWorktree',
+    (tabs) =>
+      tabs[worktree.id]
         ?.filter((tab) => tab.contentType === 'agent-session')
         .map((tab) => tab.entityId)
         .join('\n') ?? NO_CHATS

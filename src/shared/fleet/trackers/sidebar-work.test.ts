@@ -86,4 +86,19 @@ describe('sidebar work', () => {
   it('gives each chat the task it is busiest on', () => {
     expect(work.chatTask.get('c1')?.ref.id).toBe('2')
   })
+
+  it('offers to start the next phase only when no phase is in progress', () => {
+    expect(work.goals[0].startable).toBeNull()
+    const waiting = { ...tasks[2], planning: { ...tasks[2].planning!, blocked: true } }
+    const after = sidebarWork([tasks[0], { ...tasks[1], status: done }, waiting], [goal('plan')], {
+      chatIds: new Set(),
+      linked: new Set()
+    })
+    expect(after.goals[0].startable).toBeNull()
+    const ready = sidebarWork([tasks[0], { ...tasks[1], status: done }, tasks[2]], [goal('plan')], {
+      chatIds: new Set(),
+      linked: new Set()
+    })
+    expect(ready.goals[0].startable?.ref.id).toBe('3')
+  })
 })

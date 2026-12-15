@@ -1,6 +1,6 @@
 # Plan: how planning and building work in Forca
 
-Status: approved 2026-12-14. Goal "Work in Forca" (forca project): phases LOCAL-220 to LOCAL-223, decision LOCAL-224. A in progress.
+Status: approved 2026-12-14. Goal "Work in Forca" (forca project): phases LOCAL-220 to LOCAL-223, decision LOCAL-224. A done, B in progress.
 
 ## What the user asked for
 
@@ -69,3 +69,19 @@ instead of sharing the main checkout.
   opens the task. The index is published by the Work section, so it covers the current project.
 - Tasks are read again every minute and when a task changes in this window. A change made by the
   CLI shows within a minute.
+
+## Phase B notes
+
+- The goal row's next phase gets a Start button: the first phase that is not started, not done and
+  waits on nothing unfinished, and only while no phase of the goal is in progress
+  (`SidebarGoal.startable`, `canStartPhase` in `src/shared/fleet/trackers/phase-start.ts`).
+- The task page has Start chat for any open Local task whose project is open: in the workspace on
+  screen when it is in the project, else the project's main workspace.
+- Start opens a new chat with the default agent (`start-phase-chat.ts`). Its first message
+  (`phaseStartPrompt`) names the task and goal, the plan file (`Plan: <path>` or a path into a
+  `plans/` folder, from the task's description first, then the goal's), the task's description,
+  the last comment on each finished task it waits on (cut at 1,500 characters), and the rules:
+  `Task:` lines, side work as tasks, a handoff comment when done.
+- Once the chat has a session id, the task moves to In progress and remembers the chat, and the
+  sidebar reads tasks again at once.
+- Until phase D adds handoff notes, the last comment on the phase before is the handoff.
