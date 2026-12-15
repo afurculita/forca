@@ -32,6 +32,8 @@ import { BrowserSessionCookiesSection } from './profiles/BrowserSessionCookiesSe
 import { cancelBrowserSessionCookieScrollFrames } from './profiles/browser-session-cookie-scroll-frames'
 // Forca fork: the new-profile dialog with color, emoji and what it starts with.
 import { ForcaNewProfileDialog as BrowserNewProfileDialog } from '@/fleet/browser/profiles/NewProfileDialog'
+// Forca fork: containers are hidden profiles, managed under their profile's row.
+import { useContainerIds } from '@/fleet/browser/containers/container-store'
 import { BrowserExtensionsSection } from './extensions/BrowserExtensionsSection'
 import { getBrowserExtensionsSearchEntry } from './extensions/browser-extensions-search'
 import { BrowserPasswordsSection } from './passwords/BrowserPasswordsSection'
@@ -89,7 +91,10 @@ export function BrowserPane({
   const browserSessionImportState = useAppStoreKey('browserSessionImportState')
   const setDefaultBrowserSessionProfileId = appStoreActions.setDefaultBrowserSessionProfileId
   const defaultProfile = browserSessionProfiles.find((p) => p.id === 'default')
-  const nonDefaultProfiles = browserSessionProfiles.filter((p) => p.scope !== 'default')
+  const containerIds = useContainerIds()
+  const nonDefaultProfiles = browserSessionProfiles.filter(
+    (p) => p.scope !== 'default' && !containerIds.has(p.id)
+  )
   const persistedHomePageDraft = browserDefaultUrl ?? ''
   const [homePageDraftState, setHomePageDraftState] = useState(() =>
     createBrowserHomePageDraftState(persistedHomePageDraft)

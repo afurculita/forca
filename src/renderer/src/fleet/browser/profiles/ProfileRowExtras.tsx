@@ -11,8 +11,11 @@ import { ProfileLookEditor, type ProfileLookDraft } from './ProfileLookEditor'
 import { profileDisplayName } from './profile-look'
 import { useForcaProfiles } from './profile-store'
 import { collectDeleteImpactNow, moveTabsOffDeletedProfile } from './profile-delete-actions'
+import { ContainersPanel, useIsLocalProfileRow } from '../containers/ContainersPanel'
+import { useContainersOf } from '../containers/container-store'
 
-type RowPanel = { profileId: string; mode: 'edit' | 'delete' } | null
+type RowPanelMode = 'edit' | 'containers' | 'delete'
+type RowPanel = { profileId: string; mode: RowPanelMode } | null
 
 const useRowPanel = create<{ panel: RowPanel; toggle: (next: NonNullable<RowPanel>) => void }>(
   (set) => ({
@@ -40,7 +43,7 @@ export function ProfileRowName({ profile }: { profile: BrowserSessionProfile }):
   return <>{useLabel(profile)}</>
 }
 
-/** Settings row: quiet Edit and Delete buttons. */
+/** Settings row: quiet Edit, Containers and Delete buttons. */
 export function ProfileRowActions({
   profile,
   canDelete,
@@ -53,7 +56,9 @@ export function ProfileRowActions({
   const t = useTranslate()
   const panel = useRowPanel((state) => state.panel)
   const toggle = useRowPanel((state) => state.toggle)
-  const open = (mode: 'edit' | 'delete'): boolean =>
+  const showsContainers = useIsLocalProfileRow(profile)
+  const containerCount = useContainersOf(profile.id).length
+  const open = (mode: RowPanelMode): boolean =>
     panel?.profileId === profile.id && panel.mode === mode
   return (
     <>
@@ -66,6 +71,17 @@ export function ProfileRowActions({
       >
         Edit
       </Button>
+      {showsContainers ? (
+        <Button
+          type="button"
+          variant="ghost-muted"
+          size="xs"
+          aria-expanded={open('containers')}
+          onClick={() => toggle({ profileId: profile.id, mode: 'containers' })}
+        >
+          {containerCount > 0 ? `Containers (${containerCount})` : 'Containers'}
+        </Button>
+      ) : null}
       {canDelete ? (
         <Button
           type="button"
@@ -197,7 +213,13 @@ export function ProfileRowPanel({
   }
   return (
     <div className="-mt-1 mb-1 rounded-b-md border border-t-0 border-border/70 px-3 pb-3 pt-3">
-      {panel.mode === 'edit' ? <EditPanel profile={profile} /> : <DeletePanel profile={profile} />}
+      {panel.mode === 'edit' ? (
+        <EditPanel profile={profile} />
+      ) : panel.mode === 'containers' ? (
+        <ContainersPanel profile={profile} />
+      ) : (
+        <DeletePanel profile={profile} />
+      )}
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { registerChatExportIpc } from './chat-export/chat-export-ipc'
 import { registerChatNamingIpc } from './chat-naming/chat-naming-ipc'
 import { installFleetPrintedUrlWindows } from './browser/printed-url-windows'
 import { registerBrowserProfileCookieIpc } from './browser/profile-cookie-ipc'
+import { registerBrowserContainerIpc } from './browser/containers/container-ipc'
 import { registerAgentWheelIpc } from './browser/agent-wheel-hold'
 import { registerPageFreezeIpc } from './browser/page-freeze-ipc'
 import { installFleetTabOwnerWindows } from './chat-rooms/tab-owner-windows'
@@ -52,6 +53,7 @@ export function installFleet(): void {
     registerChatNamingIpc()
     registerChatExportIpc()
     registerBrowserProfileCookieIpc()
+    registerBrowserContainerIpc()
     registerAgentWheelIpc()
     registerPageFreezeIpc()
     installAgentSandboxDenials()

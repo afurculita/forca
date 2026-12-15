@@ -212,6 +212,20 @@ our one element or call back in the same place.**
 | `src/renderer/src/components/settings/browser/BrowserPane.tsx`                                    | the `BrowserNewProfileDialog` import comes from `@/fleet/browser/profiles/NewProfileDialog` (`ForcaNewProfileDialog as BrowserNewProfileDialog`, same props)           |
 | `src/renderer/src/components/browser-pane/assemble-chrome/browser-page-chrome-header.tsx`         | `<ManagedProfileBanner worktreeId sessionProfileId />` after `<BrowserPageDownloadList>`                                                                               |
 
+## Browser containers
+
+`fleet/plans/browser-containers.md`. Each container is a hidden isolated profile in upstream's
+registry, so tabs, links, popups, duplicates and restore keep it with no upstream change. Main code
+is in `src/main/fleet/browser/containers/`, the UI in `src/renderer/src/fleet/browser/containers/`.
+The list is saved in `forca-browser-containers.json` in userData. **The general fix: keep upstream's
+new code and put our one element or filter back in the same place.**
+
+| Upstream file                                                                             | Our change                                                                                             |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `src/renderer/src/components/tab-bar/browser-tabs/BrowserTabContextMenu.tsx`              | `<ContainerMenuItems tab={tab} />` right after `<BrowserTabOpenExternallyItem>`                        |
+| `src/renderer/src/components/settings/browser/BrowserPane.tsx`                            | `nonDefaultProfiles` also drops ids in `useContainerIds()`                                             |
+| `src/renderer/src/components/browser-pane/assemble-chrome/toolbar/BrowserToolbarMenu.tsx` | `allProfiles` ends with `.filter((p) => !containerIds.has(p.id))` (`containerIds = useContainerIds()`) |
+
 ## Agent sandbox (macOS)
 
 Phase 2 of `fleet/plans/agent-rules-sandbox.md`. The profile builder is in

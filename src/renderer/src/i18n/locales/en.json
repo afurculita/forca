@@ -36440,6 +36440,35 @@
     "loadingPanel": "Loading panel…"
   },
   "fleet": {
+    "browserContainers": {
+      "openIn": "Open in container",
+      "moveTo": "Move to container",
+      "none": "No container",
+      "manage": "Manage containers…",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "clearDataEllipsis": "Clear data…",
+      "delete": "Delete",
+      "save": "Save",
+      "clearExplain": "Sign out of every site in {{name}} and delete its cookies, site storage and cache. Its open tabs reload.",
+      "deleteExplain": "Delete {{name}} and all its site data. Its open tabs move back to the profile and reload.",
+      "clearData": "Clear data",
+      "deleteContainer": "Delete container",
+      "explain": "Each container keeps its own sign-ins, cookies and site storage, apart from this profile and from the other containers. Right-click a browser tab to open or move it into one.",
+      "add": "Add",
+      "addContainer": "Add container",
+      "addDefaults": "Add Personal, Work, Banking and Shopping",
+      "indicator": "Tab color shows as",
+      "indicatorLine": "Line",
+      "indicatorTint": "Tint",
+      "indicatorDot": "Dot",
+      "tabLabel": "In container {{name}}",
+      "tabTitle": "Container: {{name}}",
+      "createFailed": "Could not make the container.",
+      "deleteFailed": "Could not delete the container.",
+      "clearFailed": "Could not clear the container.",
+      "cleared": "Cleared {{name}}."
+    },
     "browserNewTab": {
       "link": {
         "repository": "Repository",
