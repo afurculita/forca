@@ -3,7 +3,9 @@
 import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/agent-session-record'
 import type { Repo } from '../../shared/repository/repo-types'
 import { CLAUDE_AUTO_MEMORY_OFF_ENV } from '../../shared/agent-memory/agent-memory-claude-env'
+import { askedTopicIds } from '../../shared/agent-memory/agent-memory-topics'
 import { createAgentMemoryFiles } from './agent-memory-files'
+import { type AgentMemoryTopicStore, createAgentMemoryTopicStore } from './agent-memory-topic-store'
 import type { AgentMemoryStore } from './agent-memory-store-registry'
 import { agentMemoryInstructions } from './agent-memory-instructions'
 import {
@@ -20,9 +22,20 @@ import type { StructuredAgentSessionTurnContextPlan } from '../native-chat/agent
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 
 let service: AgentMemoryService | null = null
+let topics: AgentMemoryTopicStore | null = null
+
+/** Forca fork: the You topics, their names and which ones sessions read up front. */
+export function agentMemoryTopics(): AgentMemoryTopicStore {
+  topics ??= createAgentMemoryTopicStore({ files: createAgentMemoryFiles(), root: agentMemoryRoot })
+  return topics
+}
 
 export function agentMemory(): AgentMemoryService {
-  service ??= createAgentMemoryService({ files: createAgentMemoryFiles(), root: agentMemoryRoot })
+  service ??= createAgentMemoryService({
+    files: createAgentMemoryFiles(),
+    root: agentMemoryRoot,
+    askedTopics: async () => askedTopicIds(await agentMemoryTopics().list())
+  })
   return service
 }
 

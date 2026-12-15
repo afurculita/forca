@@ -19,7 +19,12 @@ const MemoryWhere = lazyZodSchema(() =>
 export const MemoryShow = MemoryWhere
 
 export const MemoryAdd = lazyZodSchema(() =>
-  MemoryWhere.extend({ fact: requiredString('Missing fact'), kind: OptionalString })
+  // Forca fork: topic names the You topic the fact joins ("career"); a new name adds a topic.
+  MemoryWhere.extend({
+    fact: requiredString('Missing fact'),
+    kind: OptionalString,
+    topic: OptionalString
+  })
 )
 
 export const MemoryForget = lazyZodSchema(() =>
@@ -30,7 +35,8 @@ export const MemoryReplace = lazyZodSchema(() =>
   MemoryWhere.extend({
     words: requiredString('Missing the words of the line to replace'),
     with: requiredString('Missing --with'),
-    kind: OptionalString
+    kind: OptionalString,
+    topic: OptionalString
   })
 )
 
@@ -70,6 +76,17 @@ export const MemorySync = lazyZodSchema(() =>
     off: OptionalBoolean,
     /** Name this machine as the one that runs the nightly review. */
     reflectHere: OptionalBoolean
+  })
+)
+
+/** Forca fork: the You topics; set renames one or changes when sessions read it (person only). */
+export const MemoryTopics = lazyZodSchema(() =>
+  z.object({
+    action: z.enum(['list', 'set']).optional(),
+    id: OptionalString,
+    name: z.string().trim().min(1).max(60).optional(),
+    about: z.string().trim().max(200).optional(),
+    loads: z.enum(['always', 'asked']).optional()
   })
 )
 

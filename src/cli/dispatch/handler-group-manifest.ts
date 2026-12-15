@@ -279,6 +279,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
       'memory import',
       'memory reflect',
       'memory sync',
+      'memory topics',
       'memory mcp',
       'memory layers'
     ],
