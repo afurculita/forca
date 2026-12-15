@@ -30,7 +30,11 @@ export function MemoryTopicRows({
                 : topic.about}
             </span>
             <span className="flex items-center gap-3 text-xs text-muted-foreground">
-              {topic.loads === 'asked' ? (
+              {topic.sensitive ? (
+                <span className="rounded-full border border-border px-1.5 py-px">
+                  {t('fleet.memoryPage.thisMachine', 'This Mac only')}
+                </span>
+              ) : topic.loads === 'asked' ? (
                 <span className="rounded-full border border-border px-1.5 py-px">
                   {t('fleet.memoryPage.searchOnly', 'By search')}
                 </span>

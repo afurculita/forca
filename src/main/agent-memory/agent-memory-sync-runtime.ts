@@ -2,7 +2,7 @@
 // change, and between changes on a timer that waits longer while neither machine changes
 // anything (5 minutes, doubling to an hour). It does nothing until the person sets a remote.
 import { hostname } from 'node:os'
-import { join } from 'node:path'
+import { join, sep } from 'node:path'
 import { gitExecFileAsync } from '../git/command-runner/git-exec-file'
 import { createAgentMemoryFiles, onAgentMemoryWrite } from './agent-memory-files'
 import { agentMemoryRoot } from './agent-memory-scopes'
@@ -100,7 +100,9 @@ export function startAgentMemorySync(enabled: () => boolean): void {
   isEnabled = enabled
   onAgentMemoryWrite((path) => {
     // The sync's own bookkeeping is not a memory change.
-    if (!path.endsWith('sync.json') && !path.endsWith('reflect.json')) {
+    // Forca fork: and the private store, outside the synced folder, never starts a sync.
+    const synced = path.startsWith(`${agentMemoryRoot()}${sep}`)
+    if (synced && !path.endsWith('sync.json') && !path.endsWith('reflect.json')) {
       kickAgentMemorySync()
     }
   })

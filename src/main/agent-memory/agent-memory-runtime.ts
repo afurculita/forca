@@ -9,6 +9,12 @@ import { type AgentMemoryTopicStore, createAgentMemoryTopicStore } from './agent
 import type { AgentMemoryStore } from './agent-memory-store-registry'
 import { agentMemoryInstructions } from './agent-memory-instructions'
 import {
+  type AgentMemoryPrivate,
+  agentMemoryPrivateRoot,
+  createAgentMemoryPrivate
+} from './agent-memory-private'
+import { type AgentMemoryRouted, createAgentMemoryRouted } from './agent-memory-routed'
+import {
   type AgentMemoryScope,
   agentMemoryRoot,
   projectScope,
@@ -23,6 +29,8 @@ import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire
 
 let service: AgentMemoryService | null = null
 let topics: AgentMemoryTopicStore | null = null
+let privateStore: AgentMemoryPrivate | null = null
+let routed: AgentMemoryRouted | null = null
 
 /** Forca fork: the You topics, their names and which ones sessions read up front. */
 export function agentMemoryTopics(): AgentMemoryTopicStore {
@@ -37,6 +45,21 @@ export function agentMemory(): AgentMemoryService {
     askedTopics: async () => askedTopicIds(await agentMemoryTopics().list())
   })
   return service
+}
+
+/** Forca fork: health, money and family facts, kept on this machine only. */
+export function agentMemoryPrivate(): AgentMemoryPrivate {
+  privateStore ??= createAgentMemoryPrivate({
+    files: createAgentMemoryFiles(),
+    root: agentMemoryPrivateRoot
+  })
+  return privateStore
+}
+
+/** Forca fork: what agents and the person reach: the shared memory, and the private store. */
+export function agentMemoryRouted(): AgentMemoryRouted {
+  routed ??= createAgentMemoryRouted(agentMemory(), agentMemoryPrivate())
+  return routed
 }
 
 export type { AgentMemoryStore }
@@ -88,7 +111,7 @@ export async function agentMemorySessionInstructions(
   const bot = isBotChat(store, record)
   const scopes = chatScopes(store, record, launchDirectory)
   try {
-    const shown = await agentMemory().show(scopes)
+    const shown = await agentMemoryRouted().show(scopes)
     rememberAgentMemoryGiven(record.sessionId, shown)
     return agentMemoryInstructions(shown, bot ? 'bot' : 'chat')
   } catch (error) {
@@ -123,7 +146,7 @@ export async function agentMemoryTurnPlan(
   }
   const scopes = chatScopes(store, record, record.launchDirectory ?? null)
   try {
-    return agentMemoryTurnNotice(sessionId, await agentMemory().show(scopes))
+    return agentMemoryTurnNotice(sessionId, await agentMemoryRouted().show(scopes))
   } catch (error) {
     console.warn('[agent-memory] Could not read the shared memory for a turn:', error)
     return null

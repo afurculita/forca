@@ -52,6 +52,11 @@ export const AGENT_MEMORY_YOU_TOPICS: readonly AgentMemoryTopic[] = [
   }
 ]
 
+/** Forca fork: the topics kept apart, on this machine only, when the person allows it. */
+export const AGENT_MEMORY_SENSITIVE_TOPICS: ReadonlySet<string> = new Set(
+  AGENT_MEMORY_YOU_TOPICS.filter((topic) => topic.sensitive === true).map((topic) => topic.id)
+)
+
 /** Project memory's topics, one per kind of line. */
 export const AGENT_MEMORY_PROJECT_TOPICS: readonly AgentMemoryTopic[] = [
   {
@@ -91,6 +96,17 @@ export function splitAgentMemoryTopic(text: string): { text: string; topic: stri
   return tagged
     ? { text: text.slice(0, tagged.index).trimEnd(), topic: tagged[1].toLowerCase() }
     : { text, topic: null }
+}
+
+/** A fact (its text, before any " · from: " source) in a health, money or family topic. */
+export function isSensitiveAgentMemoryFact(text: string): boolean {
+  return AGENT_MEMORY_SENSITIVE_TOPICS.has(splitAgentMemoryTopic(text).topic ?? '')
+}
+
+/** A whole memory line in a health, money or family topic. */
+export function isSensitiveAgentMemoryLine(line: string): boolean {
+  const fact = parseBotMemoryFacts(line)[0]
+  return fact ? isSensitiveAgentMemoryFact(fact.text) : false
 }
 
 /** The fact with `topic` as its tag (replacing any it had); null removes the tag. */

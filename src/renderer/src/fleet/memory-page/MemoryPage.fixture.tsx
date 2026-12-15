@@ -13,7 +13,8 @@ const you = [
   '- 2026-12-13 Fact: Solo developer building a desktop app for agents · topic: profile',
   '- 2026-12-10 Rule: Ask recruiters for the full job description before a call · topic: career',
   '- 2026-08-19 Fact: Trains for trail marathons · topic: life',
-  '- 2026-07-11 Fact: Reads mostly history and science · topic: reading'
+  '- 2026-07-11 Fact: Reads mostly history and science · topic: reading',
+  '- 2026-06-02 Fact: Allergic to penicillin · topic: health'
 ].join('\n')
 
 const project = [
@@ -51,7 +52,8 @@ const overview: AgentMemoryOverview = {
     reflectsHere: true,
     thisMachine: 'mac'
   },
-  topics: mergeAgentMemoryTopics([{ id: 'reading', name: 'Reading', about: 'Reading habits' }])
+  topics: mergeAgentMemoryTopics([{ id: 'reading', name: 'Reading', about: 'Reading habits' }]),
+  private: { keep: true }
 }
 
 const refresh = async (): Promise<void> => {}
@@ -60,6 +62,12 @@ const refresh = async (): Promise<void> => {}
 export const topics = defineFixture({
   width: 1100,
   render: () => <MemoryPageBody overview={overview} refresh={refresh} />
+})
+
+// A private topic open: kept on this Mac only, so it has no loading choice.
+export const privateTopicOpen = defineFixture({
+  width: 1100,
+  render: () => <MemoryPageBody overview={overview} refresh={refresh} initialTopic="health" />
 })
 
 // One topic open: its facts, the add box and when agents read it.

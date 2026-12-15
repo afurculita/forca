@@ -1,8 +1,12 @@
 // The Memory page's data (memory.overview), and (Forca fork) `orca memory topics`: the You topics,
-// and the person's changes to them.
-import { MemoryTopics } from '../../../../shared/rpc-contract/agent-memory-params'
+// and the person's changes to them; and memory.private, the switch for health, money and family facts.
+import { MemoryPrivate, MemoryTopics } from '../../../../shared/rpc-contract/agent-memory-params'
 import { agentMemoryOverview } from '../../../agent-memory/agent-memory-overview'
-import { agentMemory, agentMemoryTopics } from '../../../agent-memory/agent-memory-runtime'
+import {
+  agentMemory,
+  agentMemoryPrivate,
+  agentMemoryTopics
+} from '../../../agent-memory/agent-memory-runtime'
 import { agentMemorySyncStatus } from '../../../agent-memory/agent-memory-sync-runtime'
 import { lastAgentMemoryReflect } from './agent-memory-reflect-methods'
 import { defineMethod, InvalidArgumentError } from '../core'
@@ -14,13 +18,39 @@ export const AGENT_MEMORY_TOPIC_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: null,
-    handler: async (_params, context) => ({
-      scopes: await agentMemoryOverview(context.runtime.requireStore().getRepos()),
-      inbox: await agentMemory().inbox(),
-      reflect: await lastAgentMemoryReflect(),
-      sync: await agentMemorySyncStatus(),
-      topics: await agentMemoryTopics().list()
-    })
+    handler: async (_params, context) => {
+      const store = agentMemoryPrivate()
+      const kept = (await store.text()).trim()
+      const scopes = await agentMemoryOverview(context.runtime.requireStore().getRepos())
+      return {
+        // The page shows private facts in their You topics; only this machine has them.
+        scopes: scopes.map((scope) =>
+          scope.key === 'you' && kept
+            ? { ...scope, text: `${scope.text.trimEnd()}\n${kept}\n` }
+            : scope
+        ),
+        inbox: await agentMemory().inbox(),
+        reflect: await lastAgentMemoryReflect(),
+        sync: await agentMemorySyncStatus(),
+        topics: await agentMemoryTopics().list(),
+        private: { keep: await store.keeps() }
+      }
+    }
+  }),
+  defineMethod({
+    name: 'memory.private',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: MemoryPrivate,
+    handler: async (params, context) => {
+      const store = agentMemoryPrivate()
+      if (params.keep !== undefined) {
+        // Keeping health and money details is the person's call alone.
+        requirePerson(context, 'change whether private facts are kept')
+        await store.setKeeps(params.keep)
+      }
+      return { keep: await store.keeps() }
+    }
   }),
   defineMethod({
     name: 'memory.topics',

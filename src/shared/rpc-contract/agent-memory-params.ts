@@ -90,6 +90,9 @@ export const MemoryTopics = lazyZodSchema(() =>
   })
 )
 
+/** Forca fork: whether health, money and family facts are kept, on this machine only. */
+export const MemoryPrivate = lazyZodSchema(() => z.object({ keep: OptionalBoolean }))
+
 /** Forca fork: the outside memory layers this machine connects (Settings → Memory, `orca memory layers`). */
 export const MemoryLayers = lazyZodSchema(() =>
   z.object({

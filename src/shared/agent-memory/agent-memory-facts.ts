@@ -61,6 +61,10 @@ export type AgentMemoryFactRefusal =
   | { reason: 'secret' }
   | { reason: 'duplicate'; line: string }
   | { reason: 'similar'; line: string }
+  // Forca fork: health, money and family facts stay out of the synced memory.
+  | { reason: 'sensitive'; line: string }
+  | { reason: 'private-off'; line: string }
+  | { reason: 'needs-person'; line: string }
 
 /** Why a new fact may not join `memory`, or null when it may. */
 export function refuseAgentMemoryFact(memory: string, fact: string): AgentMemoryFactRefusal | null {
