@@ -44,7 +44,12 @@ export type SessionRecapFacts = {
 
 export type SessionRecapSummary = {
   headline: string
+  /** What the user wants done. Absent in recaps saved before it existed. */
+  goal?: string | null
+  /** Things built, fixed or decided: outcomes, not the agent's steps. */
   done: string[]
+  /** Roadblocks and problems met, each saying whether it is solved or still open. */
+  problems?: string[]
   now: string | null
   needsYou: string | null
   /** The model alias that wrote it. */
@@ -73,7 +78,12 @@ export type SessionRecapConfig = { model: SessionRecapModel; awayMinutes: Sessio
 export const DEFAULT_SESSION_RECAP_CONFIG: SessionRecapConfig = { model: 'haiku', awayMinutes: 5 }
 
 /** A short "since you left" summary. Never saved: it is about one person's absence. */
-export type SessionRecapCatchUp = { headline: string; done: string[] }
+export type SessionRecapCatchUp = {
+  headline: string
+  goal: string | null
+  done: string[]
+  problems: string[]
+}
 
 export type SessionRecapCatchUpInput = {
   sessionId: string

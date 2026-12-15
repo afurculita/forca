@@ -19,7 +19,9 @@ import type {
 import {
   SessionRecapDoneList,
   SessionRecapHeading,
-  SessionRecapNeedsYou
+  SessionRecapGoal,
+  SessionRecapNeedsYou,
+  SessionRecapProblemList
 } from './SessionRecapParts'
 import { SessionRecapFooter, type SessionRecapFooterProps } from './SessionRecapFooter'
 import { SessionRecapAgentTree } from './SessionRecapAgentTree'
@@ -43,11 +45,20 @@ function SummaryTab({
       {summary ? (
         <>
           <div className="text-[14px] font-semibold leading-snug">{summary.headline}</div>
+          {summary.goal ? <SessionRecapGoal text={summary.goal} /> : null}
           {summary.needsYou ? <SessionRecapNeedsYou text={summary.needsYou} /> : null}
           {summary.done.length ? (
             <>
               <SessionRecapHeading>{t('fleet.sessionRecap.done', 'Done')}</SessionRecapHeading>
               <SessionRecapDoneList items={summary.done} />
+            </>
+          ) : null}
+          {summary.problems?.length ? (
+            <>
+              <SessionRecapHeading>
+                {t('fleet.sessionRecap.problems', 'Problems')}
+              </SessionRecapHeading>
+              <SessionRecapProblemList items={summary.problems} />
             </>
           ) : null}
           {summary.now && facts.working ? (

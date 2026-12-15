@@ -45,12 +45,14 @@ const facts: SessionRecapFacts = {
 
 const summary: SessionRecapSummary = {
   headline: 'Found and fixed the login redirect loop. Now adding tests.',
+  goal: 'Stop users being sent in a loop after they sign in.',
   done: [
     'Found the cause: the session guard checked the cookie before the callback set it',
     'Moved the cookie check after the callback in session-guard.ts',
     'Only same-site paths are allowed in ?next= (redirect.ts)',
     'Removed the unused isSafeUrl helper (url.ts)'
   ],
+  problems: ['The first fix broke sign-out; solved by clearing the cookie on the callback too'],
   now: 'A subagent is writing tests; 12 of 18 pass.',
   needsYou: null,
   model: 'haiku',
@@ -235,8 +237,10 @@ export const away = defineFixture({
   render: () => (
     <SessionRecapChatRow
       text={sessionRecapChatText({
-        headline: 'Added the safe-URL check and started a test writer. 12 of 18 tests pass.',
+        headline: 'The redirect fix is in; tests are half written.',
+        goal: 'Stop users being sent in a loop after they sign in.',
         done: ['Only same-site paths are allowed in ?next=', 'Removed the unused isSafeUrl helper'],
+        problems: ['6 of 18 new tests fail on an expired-cookie case; still open'],
         files: 3,
         added: 131,
         removed: 21,

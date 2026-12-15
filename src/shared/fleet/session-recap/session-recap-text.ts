@@ -45,11 +45,17 @@ export function sessionRecapMarkdown(
   const lines = [`## ${title}`, '']
   if (summary) {
     lines.push(summary.headline, '')
+    if (summary.goal) {
+      lines.push(`**Goal:** ${summary.goal}`, '')
+    }
     if (summary.needsYou) {
       lines.push(`**Needs you:** ${summary.needsYou}`, '')
     }
     if (summary.done.length) {
       lines.push('**Done**', ...summary.done.map((item) => `- ${item}`), '')
+    }
+    if (summary.problems?.length) {
+      lines.push('**Problems**', ...summary.problems.map((item) => `- ${item}`), '')
     }
     if (summary.now) {
       lines.push(`**Now:** ${summary.now}`, '')

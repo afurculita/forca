@@ -5,7 +5,13 @@ import { History } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { parseSessionRecapChatText } from '../../../../shared/fleet/session-recap/session-recap-chat-row'
-import { SessionRecapDoneList, SessionRecapLineCounts, SessionRecapPill } from './SessionRecapParts'
+import {
+  SessionRecapDoneList,
+  SessionRecapGoal,
+  SessionRecapLineCounts,
+  SessionRecapPill,
+  SessionRecapProblemList
+} from './SessionRecapParts'
 import { requestSessionRecapPanel } from './session-recap-panel-request'
 import { OrcaMascot } from '../mascot/OrcaMascot'
 
@@ -39,9 +45,19 @@ export function SessionRecapChatRow({ text }: { text: string }): React.JSX.Eleme
           {row.done.length ? <OrcaMascot pose="done" size={40} className="mt-0.5" /> : null}
           <div className="min-w-0 flex-1">
             <div className="font-semibold leading-snug">{row.headline}</div>
+            {row.goal ? (
+              <div className="mt-1">
+                <SessionRecapGoal text={row.goal} />
+              </div>
+            ) : null}
             {row.done.length ? (
               <div className="mt-1.5">
                 <SessionRecapDoneList items={row.done} />
+              </div>
+            ) : null}
+            {row.problems?.length ? (
+              <div className="mt-1.5">
+                <SessionRecapProblemList items={row.problems} />
               </div>
             ) : null}
           </div>

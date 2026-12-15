@@ -22,7 +22,9 @@ import {
   SessionRecapDoneList,
   SessionRecapHeading,
   SessionRecapLineCounts,
-  SessionRecapNeedsYou
+  SessionRecapGoal,
+  SessionRecapNeedsYou,
+  SessionRecapProblemList
 } from './SessionRecapParts'
 import { SessionRecapFooter, type SessionRecapFooterProps } from './SessionRecapFooter'
 import type { SessionRecapPanelTab } from './SessionRecapPanel'
@@ -156,6 +158,11 @@ export function SessionRecapDetails({
         {summary ? (
           <>
             <div className="mt-1 text-[13.5px] font-semibold leading-snug">{summary.headline}</div>
+            {summary.goal ? (
+              <div className="mt-1.5">
+                <SessionRecapGoal text={summary.goal} />
+              </div>
+            ) : null}
             {summary.needsYou ? (
               <div className="mt-2">
                 <SessionRecapNeedsYou text={summary.needsYou} />
@@ -165,6 +172,14 @@ export function SessionRecapDetails({
               <>
                 <SessionRecapHeading>{t('fleet.sessionRecap.done', 'Done')}</SessionRecapHeading>
                 <SessionRecapDoneList items={summary.done} />
+              </>
+            ) : null}
+            {summary.problems?.length ? (
+              <>
+                <SessionRecapHeading>
+                  {t('fleet.sessionRecap.problems', 'Problems')}
+                </SessionRecapHeading>
+                <SessionRecapProblemList items={summary.problems} />
               </>
             ) : null}
             {summary.now && facts.working ? (
