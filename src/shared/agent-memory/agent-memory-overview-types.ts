@@ -1,5 +1,6 @@
 import type { BotMemoryHistoryView } from '../bots/bot-memory-history'
 import type { AgentMemoryInboxEntry } from './agent-memory-inbox'
+import type { AgentMemoryTopic } from './agent-memory-topics'
 
 /** One scope's whole MEMORY.md, as Settings → Memory shows it. */
 export type AgentMemoryScopeView = { key: string; label: string; text: string }
@@ -11,6 +12,8 @@ export type AgentMemoryOverview = {
   /** The last nightly reflect: when, its one line ("Orca learned 4 things…"), and what failed. */
   reflect: { at: string; summary: string; failed: string[] } | null
   sync: AgentMemorySyncStatus
+  /** Forca fork: the You topics, starter set first. */
+  topics: AgentMemoryTopic[]
 }
 
 /** The git sync between the person's machines; `remote` never shows a token. */

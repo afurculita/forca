@@ -11,11 +11,9 @@ import {
   botMemoryChange,
   botMemoryDate,
   forgetBotMemoryFact,
-  loadedBotMemoryLines,
   tagBotMemoryChanges
 } from '../../shared/bot-memory-lines'
 import {
-  AGENT_MEMORY_LOADED_LINE_CAP,
   AGENT_MEMORY_SEED,
   type AgentMemoryFactRefusal,
   composeAgentMemoryFact,
@@ -31,6 +29,10 @@ import {
   removeAgentMemoryInboxEntries
 } from '../../shared/agent-memory/agent-memory-inbox'
 import { inboxRemovalLog } from '../../shared/agent-memory/agent-memory-sync-merge'
+import {
+  keepAgentMemoryTopic,
+  splitAgentMemoryTopic
+} from '../../shared/agent-memory/agent-memory-topics'
 import type { AgentMemoryFiles } from './agent-memory-files'
 import {
   type AgentMemoryAuthor,
@@ -39,6 +41,9 @@ import {
   createAgentMemoryHistory
 } from './agent-memory-history'
 import { type AgentMemoryScope, scopeOfKey } from './agent-memory-scopes'
+import { type AgentMemoryShown, shownScope } from './agent-memory-shown'
+
+export type { AgentMemoryShown }
 
 export type AgentMemoryCaller = AgentMemoryAuthor & {
   /** The turn this came from was opened by the person's own typed words. */
@@ -69,20 +74,14 @@ export type AgentMemoryMatchResult =
       change?: BotMemoryChange
     }
 
-export type AgentMemoryShown = {
-  scope: string
-  label: string
-  path: string
-  lines: string[]
-  omitted: number
-}
-
 export type AgentMemorySearchHit = { scope: string; file: string; line: string }
 
 export function createAgentMemoryService(deps: {
   files: AgentMemoryFiles
   root: () => string
   now?: () => Date
+  /** Forca fork: You topics sessions read only through search. */
+  askedTopics?: () => Promise<ReadonlySet<string>>
 }) {
   const { files } = deps
   const now = deps.now ?? (() => new Date())
@@ -160,7 +159,10 @@ export function createAgentMemoryService(deps: {
       found.push(...matchAgentMemoryFacts(text, words).map((fact) => ({ scope, fact })))
     }
     // A fact named in full is the one meant, even when a longer fact holds its words too.
-    const exact = found.filter(({ fact }) => fact.text.toLowerCase() === words.trim().toLowerCase())
+    const exact = found.filter(
+      ({ fact }) =>
+        splitAgentMemoryTopic(fact.text).text.toLowerCase() === words.trim().toLowerCase()
+    )
     if (exact.length === 1) {
       return { status: 'one', ...exact[0] }
     }
@@ -216,7 +218,8 @@ export function createAgentMemoryService(deps: {
         return found
       }
       const { scope, fact } = found
-      const next = composeAgentMemoryFact(input.text, input.kind)
+      // Forca fork: a fact rewritten without a topic stays in the one it was in.
+      const next = keepAgentMemoryTopic(fact.text, composeAgentMemoryFact(input.text, input.kind))
       // Changing what the person said waits for their yes, like saving it would.
       const ownerLine = speaksForPerson(next) || speaksForPerson(fact.text)
       const result =
@@ -227,17 +230,7 @@ export function createAgentMemoryService(deps: {
     },
 
     show: async (scopes: readonly AgentMemoryScope[]): Promise<AgentMemoryShown[]> =>
-      Promise.all(
-        scopes.map(async (scope) => {
-          const text = (await files.read(memoryPath(scope))) ?? ''
-          // An absent file reads as one blank line otherwise.
-          const { lines, omitted } =
-            text.trim() === ''
-              ? { lines: [], omitted: 0 }
-              : loadedBotMemoryLines(text, AGENT_MEMORY_LOADED_LINE_CAP)
-          return { scope: scope.key, label: scope.label, path: memoryPath(scope), lines, omitted }
-        })
-      ),
+      Promise.all(scopes.map((scope) => shownScope(files, scope, deps.askedTopics))),
 
     search: async (
       scopes: readonly AgentMemoryScope[],

@@ -20,14 +20,15 @@ export const MEMORY_COMMAND_SPECS: CommandSpec[] = [
     path: ['memory', 'add'],
     summary: 'Save one fact to the shared memory',
     usage:
-      'orca memory add "<fact>" [--kind rule|prefers|decided|lesson|fact] [--scope you|project] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'fact', 'kind', 'scope'],
+      'orca memory add "<fact>" [--kind rule|prefers|decided|lesson|fact] [--scope you|project] [--topic <topic>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'fact', 'kind', 'scope', 'topic'],
     positionalArgs: ['fact'],
     notes: [
       QUOTE_NOTE,
       'One short fact per line; never a secret. Without --scope, rules and preferences go to you, everything else to the project.',
       'Rules, preferences and decisions are saved only when the person typed them in the calling chat; otherwise they wait in the inbox (orca memory inbox).',
-      'A fact that repeats or nearly repeats a saved one is refused; use orca memory replace when it changed.'
+      'A fact that repeats or nearly repeats a saved one is refused; use orca memory replace when it changed.',
+      'You facts belong to a topic (orca memory topics lists them). Pick the one that fits; name a new topic only when none does.'
     ],
     examples: [
       'orca memory add "Answers in simple English, short sentences" --kind prefers',
@@ -49,10 +50,14 @@ export const MEMORY_COMMAND_SPECS: CommandSpec[] = [
     path: ['memory', 'replace'],
     summary: 'Replace one fact in the shared memory with a new one',
     usage:
-      'orca memory replace "<words of the old line>" --with "<new fact>" [--kind <kind>] [--scope you|project] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'words', 'with', 'kind', 'scope'],
+      'orca memory replace "<words of the old line>" --with "<new fact>" [--kind <kind>] [--topic <topic>] [--scope you|project] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'words', 'with', 'kind', 'topic', 'scope'],
     positionalArgs: ['words'],
-    notes: [QUOTE_NOTE, 'The words must match exactly one line.']
+    notes: [
+      QUOTE_NOTE,
+      'The words must match exactly one line.',
+      'Without --topic the fact stays in its topic; with it, the fact moves.'
+    ]
   },
   {
     path: ['memory', 'search'],
@@ -107,6 +112,16 @@ export const MEMORY_COMMAND_SPECS: CommandSpec[] = [
       "Add it to an app's MCP config as the command `orca` with the arguments `memory mcp`, for example in Claude Desktop.",
       'Tools: memory_show, memory_search, memory_add, memory_replace, memory_forget. They pass the same checks as the orca memory commands; rules, preferences and decisions wait in the inbox.',
       'Orca must be running on this computer.'
+    ]
+  },
+  {
+    path: ['memory', 'topics'],
+    summary: 'List the topics your personal memory is sorted into',
+    usage: 'orca memory topics [--json]',
+    allowedFlags: [...GLOBAL_FLAGS],
+    notes: [
+      'Topics read only by search (career, life and sensitive ones by default) never load into a session; find them with orca memory search.',
+      'Only the person renames a topic or changes when it loads, on the Memory page.'
     ]
   },
   {

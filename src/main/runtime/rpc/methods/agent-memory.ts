@@ -16,25 +16,24 @@ import {
   MemoryUndo
 } from '../../../../shared/rpc-contract/agent-memory-params'
 import type { BotMemoryChange } from '../../../../shared/bot-memory-lines'
+import { withAgentMemoryTopic } from '../../../../shared/agent-memory/agent-memory-topics'
 import { agentMemoryCaller } from '../../../agent-memory/agent-memory-caller'
 import { noteAgentMemoryChange } from '../../../agent-memory/agent-memory-chat-note'
 import { heardOwnAgentMemoryChange } from '../../../agent-memory/agent-memory-turn-notice'
 import { importAgentMemory } from '../../../agent-memory/agent-memory-other-import-run'
+import { agentMemoryScopeOfKey } from '../../../agent-memory/agent-memory-overview'
 import {
-  agentMemoryOverview,
-  agentMemoryScopeOfKey
-} from '../../../agent-memory/agent-memory-overview'
-import { agentMemory, agentMemoryScopes } from '../../../agent-memory/agent-memory-runtime'
+  agentMemory,
+  agentMemoryScopes,
+  agentMemoryTopics
+} from '../../../agent-memory/agent-memory-runtime'
+import { AGENT_MEMORY_TOPIC_METHODS } from './agent-memory-topic-methods'
 import type { AgentMemoryScope } from '../../../agent-memory/agent-memory-scopes'
 import { isPerson, requirePerson } from './agent-memory-person'
 import { AGENT_MEMORY_SYNC_METHODS } from './agent-memory-sync-methods'
 import { FLEET_MEMORY_LAYER_METHODS } from './fleet/fleet-memory-layers'
 import { recallMemoryLayers } from '../../../fleet/memory-layers/memory-layers'
-import { agentMemorySyncStatus } from '../../../agent-memory/agent-memory-sync-runtime'
-import {
-  AGENT_MEMORY_REFLECT_METHODS,
-  lastAgentMemoryReflect
-} from './agent-memory-reflect-methods'
+import { AGENT_MEMORY_REFLECT_METHODS } from './agent-memory-reflect-methods'
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../core'
 
 type Where = {
@@ -164,7 +163,8 @@ export const AGENT_MEMORY_METHODS = [
       const { caller, scopes } = await resolveWriter(params, context)
       const kind = kindOf(params.kind)
       const scope = addScope(scopes, composeAgentMemoryFact(params.fact, kind), params.scope)
-      const result = refused(await agentMemory().add({ scope, text: params.fact, kind, caller }))
+      const text = await agentMemoryTopics().tag(scope, params.fact, kind, params.topic)
+      const result = refused(await agentMemory().add({ scope, text, kind, caller }))
       if (result.status === 'saved') {
         await noted(caller.sessionId, scopes, result)
       }
@@ -196,7 +196,11 @@ export const AGENT_MEMORY_METHODS = [
       const result = await agentMemory().replace({
         scopes,
         words: params.words,
-        text: params.with,
+        // Forca fork: a named topic moves the fact; none keeps the one it had.
+        text: withAgentMemoryTopic(
+          params.with,
+          params.topic ? await agentMemoryTopics().ensure(params.topic) : null
+        ),
         kind,
         caller
       })
@@ -265,18 +269,6 @@ export const AGENT_MEMORY_METHODS = [
     }
   }),
   defineMethod({
-    name: 'memory.overview',
-    permission: 'workspace',
-    share: 'not-shared',
-    params: null,
-    handler: async (_params, context) => ({
-      scopes: await agentMemoryOverview(context.runtime.requireStore().getRepos()),
-      inbox: await agentMemory().inbox(),
-      reflect: await lastAgentMemoryReflect(),
-      sync: await agentMemorySyncStatus()
-    })
-  }),
-  defineMethod({
     name: 'memory.history',
     permission: 'workspace',
     share: 'not-shared',
@@ -304,5 +296,6 @@ export const AGENT_MEMORY_METHODS = [
   }),
   ...AGENT_MEMORY_REFLECT_METHODS,
   ...AGENT_MEMORY_SYNC_METHODS,
-  ...FLEET_MEMORY_LAYER_METHODS
+  ...FLEET_MEMORY_LAYER_METHODS,
+  ...AGENT_MEMORY_TOPIC_METHODS
 ]
