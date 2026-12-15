@@ -12,33 +12,66 @@ import { ensureHomeFolder, homeWorktreeId } from '../../spaces/space-home'
 import { ensurePersonalSpace } from '../../spaces/personal-space'
 import type { SpaceId } from '../../spaces/spaces-model'
 import { useSpacePane } from './space-pane-store'
-
-/** The side pane on screen: the space folder's workspace beside the workspace in use. */
-export type SpaceSidePane = { space: SpaceId; homeId: string; width: number; full: boolean }
+import type { SpaceTabRef } from './space-tab-pins'
 
 /**
- * The pane shows when spaces mode is on, the workspace in use is in a space with a folder, is not
- * that folder's own workspace, and the space's pane is open.
+ * The side pane on screen: a workspace of the space beside the workspace in use. `homeId` is the
+ * space folder's workspace; `worktreeId` is the one shown, the folder's or a pinned tab's; a
+ * pinned tab shows only its own pane group (`groupId`).
+ */
+export type SpaceSidePane = {
+  space: SpaceId
+  homeId: string | null
+  worktreeId: string
+  groupId: string | null
+  width: number
+  full: boolean
+}
+
+type PaneFlags = Pick<ReturnType<typeof useSpacePane.getState>, 'open' | 'full'> &
+  Partial<Pick<ReturnType<typeof useSpacePane.getState>, 'shown'>>
+
+/** The tab's own pane group, when the tab still exists in that workspace. */
+function groupOfTab(state: AppState, tab: SpaceTabRef): string | null {
+  return (
+    state.unifiedTabsByWorktree[tab.worktreeId]?.find((entry) => entry.id === tab.tabId)?.groupId ??
+    null
+  )
+}
+
+/**
+ * The pane shows when spaces mode is on, the workspace in use is in a space, and the space's pane
+ * is open. It shows the pinned tab picked last, unless that tab is in the workspace in use; else
+ * the space folder's workspace, unless you are in it.
  */
 export function spaceSidePane(
   state: AppState,
-  pane: Pick<ReturnType<typeof useSpacePane.getState>, 'open' | 'full'> = useSpacePane.getState(),
+  pane: PaneFlags = useSpacePane.getState(),
   records: Pick<SpaceRecordsSaved, 'records' | 'paneWidth'> = useSpaceRecords.getState()
 ): SpaceSidePane | null {
   if (!useSpaces.getState().on) {
     return null
   }
-  const space = spaceOfWorktree(state, state.activeWorktreeId)
+  const active = state.activeWorktreeId
+  const space = spaceOfWorktree(state, active)
   if (!space || !pane.open[space]) {
     return null
   }
   const homeId = homeWorktreeId(state, space, records.records)
-  if (!homeId || homeId === state.activeWorktreeId) {
+  const shown = pane.shown?.[space] ?? null
+  const pinnedGroup =
+    shown && shown.worktreeId !== active && spaceOfWorktree(state, shown.worktreeId) === space
+      ? groupOfTab(state, shown)
+      : null
+  const worktreeId = pinnedGroup && shown ? shown.worktreeId : homeId
+  if (!worktreeId || worktreeId === active) {
     return null
   }
   return {
     space,
     homeId,
+    worktreeId,
+    groupId: pinnedGroup,
     width: records.paneWidth[space] ?? DEFAULT_PANE_WIDTH,
     full: Boolean(pane.full[space])
   }
@@ -46,14 +79,33 @@ export function spaceSidePane(
 
 /** True for the workspace shown in the side pane: its browser keys answer only events aimed at it. */
 export function isSpaceSidePaneWorktree(worktreeId: string): boolean {
-  return spaceSidePane(useAppStore.getState())?.homeId === worktreeId
+  return spaceSidePane(useAppStore.getState())?.worktreeId === worktreeId
 }
 
-/** Shows a space tab: in its own workspace when you are there, else in the side pane. */
+/**
+ * Shows a space tab of any kind. In the workspace in use it is just activated there. Else, while
+ * you are in the space, it shows in the side pane; outside the space, its workspace opens.
+ */
+export function showSpaceTabRef(space: SpaceId, tab: SpaceTabRef, pinned: boolean): void {
+  const state = useAppStore.getState()
+  if (tab.worktreeId !== state.activeWorktreeId) {
+    const inSpace = spaceOfWorktree(state, state.activeWorktreeId) === space
+    if (inSpace && useSpaces.getState().on) {
+      useSpacePane.getState().setShown(space, pinned ? tab : null)
+      useSpacePane.getState().setOpen(space, true)
+    } else {
+      activateAndRevealWorkspace(tab.worktreeId)
+    }
+  }
+  state.activateTab(tab.tabId, { worktreeId: tab.worktreeId })
+}
+
+/** Shows a page of the space folder: in its own workspace when you are there, else in the side pane. */
 export function showSpaceTab(space: SpaceId, homeId: string, browserTabId: string): void {
   const state = useAppStore.getState()
   const inSpace = spaceOfWorktree(state, state.activeWorktreeId) === space
   if (inSpace && state.activeWorktreeId !== homeId && useSpaces.getState().on) {
+    useSpacePane.getState().setShown(space, null)
     useSpacePane.getState().setOpen(space, true)
   } else if (state.activeWorktreeId !== homeId) {
     activateAndRevealWorkspace(homeId)

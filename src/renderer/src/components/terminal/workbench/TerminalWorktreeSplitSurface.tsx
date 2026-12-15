@@ -24,6 +24,7 @@ export const WorktreeSplitSurface = React.memo(function WorktreeSplitSurface({
   focusedGroupId,
   isVisible,
   placement,
+  windowChatSurface = true,
   shouldMeasureHiddenWorktree,
   prewarmStage,
   shouldColdParkTerminalPanes,
@@ -40,6 +41,8 @@ export const WorktreeSplitSurface = React.memo(function WorktreeSplitSurface({
   isVisible: boolean
   /** Forca fork: the side pane's offsets (fleet/browser/space-tabs); unset fills the view. */
   placement?: React.CSSProperties
+  /** Forca fork: false draws this surface's chats inside it, for the side pane (space tabs). */
+  windowChatSurface?: boolean
   shouldMeasureHiddenWorktree: boolean
   /** Hover intent: mount, then lay out, then render the revealable terminals while hidden. */
   prewarmStage: TerminalPrewarmStage | null
@@ -112,7 +115,7 @@ export const WorktreeSplitSurface = React.memo(function WorktreeSplitSurface({
           needsBrowserGuestPaint
         })}
         mountEmulatorOverlay={isVisible || !hasPendingBackgroundMounts}
-        useWindowChatSurface
+        useWindowChatSurface={windowChatSurface}
       />
     </div>
   )

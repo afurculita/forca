@@ -6,7 +6,11 @@ import { selectParkedEquivalentMountTabIds } from '../workspace-mounting/startup
 import { hasPendingBackgroundMounts } from '../workspace-mounting/activation-deferred-tab-admission'
 import type { TerminalController } from './use-terminal-controller'
 // Forca fork: space tabs in a side pane beside the workspace in use (fleet/browser/space-tabs).
-import { sidePanePlacement, useSpaceSidePane } from '@/fleet/browser/space-tabs/use-space-side-pane'
+import {
+  sidePaneLayout,
+  sidePanePlacement,
+  useSpaceSidePane
+} from '@/fleet/browser/space-tabs/use-space-side-pane'
 import {
   SpaceSidePaneChrome,
   SpaceSidePaneReopen
@@ -58,17 +62,19 @@ export function TerminalSplitWorkspaceSurfaces({
       {workspaceSurfaces
         .filter(
           (workspace) =>
-            // Forca fork: the side pane's space folder shows even before it was ever opened.
-            workspace.id === sidePane?.homeId || mountedWorktreeIdsRef.current.has(workspace.id)
+            // Forca fork: the side pane's workspace shows even before it was ever opened.
+            workspace.id === sidePane?.worktreeId || mountedWorktreeIdsRef.current.has(workspace.id)
         )
         .map((workspace) => {
-          const layout = getEffectiveLayoutForWorktree(workspace.id)
-          if (!layout) {
+          const fullLayout = getEffectiveLayoutForWorktree(workspace.id)
+          if (!fullLayout) {
             return null
           }
+          // Forca fork: a pinned space tab's workspace shows only that tab's group in the pane.
+          const layout = sidePaneLayout(workspace.id, sidePane, fullLayout)
+          const inSidePane = sidePane?.worktreeId === workspace.id // Forca fork
           const isVisible =
-            (activeView === 'terminal' && workspace.id === renderedActiveWorktreeId) ||
-            sidePane?.homeId === workspace.id // Forca fork: the side pane's surface shows too
+            (activeView === 'terminal' && workspace.id === renderedActiveWorktreeId) || inSidePane // Forca fork: the side pane's surface shows too
           const shouldMeasureHiddenWorktree =
             !isVisible && measurableBackgroundWorktreeIdsRef.current.has(workspace.id)
           const shouldColdParkTerminalPanes =
@@ -84,6 +90,7 @@ export function TerminalSplitWorkspaceSurfaces({
               focusedGroupId={activeGroupIdByWorktree[workspace.id]}
               isVisible={isVisible}
               placement={sidePanePlacement(workspace.id, renderedActiveWorktreeId, sidePane)}
+              windowChatSurface={!inSidePane}
               shouldMeasureHiddenWorktree={shouldMeasureHiddenWorktree}
               prewarmStage={
                 shouldMeasureHiddenWorktree

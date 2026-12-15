@@ -710,6 +710,12 @@
     "filePath": "src/renderer/src/fleet/browser/space-tabs/SpaceTabsSection.tsx"
   },
   {
+    "filePath": "src/renderer/src/fleet/browser/space-tabs/SpaceTabRefRows.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/browser/space-tabs/SpaceTabPinMenuItem.tsx"
+  },
+  {
     "filePath": "src/renderer/src/fleet/spaces/space-folder-actions.ts"
   },
   {
