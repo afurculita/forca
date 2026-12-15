@@ -9,6 +9,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { TabWorkspaceLayoutMenuSection } from '../pane-actions/TabWorkspaceLayoutMenuSection'
 import { BrowserTabOpenExternallyItem } from './browser-tab-open-externally-item'
 import { ShareTabMenuItem } from '@/fleet/chat-rooms/ShareTabMenuItem'
+import { ContainerMenuItems } from '@/fleet/browser/containers/ContainerMenuItems'
 import { KeepLoadedMenuItem } from '@/fleet/browser/keep-loaded/KeepLoadedMenuItem'
 
 export function BrowserTabContextMenu({
@@ -74,6 +75,8 @@ export function BrowserTabContextMenu({
         </ContextMenuItem>
       ) : null}
       <BrowserTabOpenExternallyItem tab={tab} onOpen={onOpenExternally} />
+      {/* Forca fork: open in or move to a container. */}
+      <ContainerMenuItems tab={tab} />
       {/* Forca fork: never paused or freed while out of sight. */}
       <KeepLoadedMenuItem browserTabId={tab.id} />
       <ContextMenuSeparator />

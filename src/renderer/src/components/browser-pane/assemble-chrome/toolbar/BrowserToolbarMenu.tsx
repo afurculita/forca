@@ -35,6 +35,8 @@ import {
 import { runWithFinally } from '@/lib/run-with-finally'
 import { browserCookieImportPageSite } from '@/lib/browser/cookies/browser-cookie-import-page-site'
 import { appStoreActions } from '@/store/actions'
+// Forca fork: containers are hidden profiles; the tab menu moves tabs into them.
+import { useContainerIds } from '@/fleet/browser/containers/container-store'
 
 const NO_PROFILES: BrowserSessionProfile[] = []
 
@@ -181,10 +183,13 @@ export function BrowserToolbarMenu({
     onChooseSource: () => setImportPickerOpen(true)
   })
 
+  const containerIds = useContainerIds()
   const defaultProfile = browserSessionProfiles.find((p) => p.id === 'default')
-  const allProfiles = defaultProfile
-    ? [defaultProfile, ...browserSessionProfiles.filter((p) => p.id !== 'default')]
-    : browserSessionProfiles
+  const allProfiles = (
+    defaultProfile
+      ? [defaultProfile, ...browserSessionProfiles.filter((p) => p.id !== 'default')]
+      : browserSessionProfiles
+  ).filter((p) => !containerIds.has(p.id))
 
   const handleSwitchProfile = (profileId: string | null): void => {
     const targetId = profileId ?? 'default'

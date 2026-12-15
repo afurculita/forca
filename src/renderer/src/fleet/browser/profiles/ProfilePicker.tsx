@@ -13,6 +13,7 @@ import { ProfileDot, useProfileName } from './ProfileDot'
 import { localBrowserProfiles } from './profile-inheritance'
 import { profileDisplayName } from './profile-look'
 import { useForcaProfiles } from './profile-store'
+import { useContainerIds, withoutContainers } from '../containers/container-store'
 import { translateBrowserSessionProfileLabel } from '@/lib/browser/profiles/browser-session-profile-label'
 
 /** The radio value of the "Project default" row. */
@@ -30,7 +31,9 @@ export function openBrowserProfileSettings(): void {
 
 /** This computer's profiles in display order (Default first), with Forca names. */
 export function usePickerProfiles(): { id: string; name: string }[] {
-  const profiles = useAppStore(localBrowserProfiles)
+  const allProfiles = useAppStore(localBrowserProfiles)
+  const containerIds = useContainerIds()
+  const profiles = withoutContainers(allProfiles, containerIds)
   const looks = useForcaProfiles((state) => state.looks)
   const sorted = [
     ...profiles.filter((profile) => profile.id === 'default'),
