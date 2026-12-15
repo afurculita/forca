@@ -36699,6 +36699,11 @@
       "goals": "Goals",
       "fewerGoals": "Show fewer",
       "allGoals": "Show all goals ({{count}})"
+    },
+    "screenshotSuggest": {
+      "title": "New screenshot",
+      "attach": "Attach",
+      "dismiss": "Dismiss screenshot suggestion"
     }
   },
   "projectSetup": {

@@ -8,6 +8,7 @@ import { useNativeChatWorkspaceFileDrop } from './use-native-chat-workspace-file
 import { useNativeChatFileAttachmentActions } from './use-native-chat-file-attachment-actions'
 import { useNativeChatPaneFileDropClaim } from './NativeChatPaneFileDropSurface'
 import type { NativeChatAttachmentFocusOptions } from '../uploads/native-chat-resolved-path-ownership'
+import { useScreenshotAttachTarget } from '@/fleet/screenshot-suggest/screenshot-suggest-store'
 
 type Args = UseNativeChatExternalAttachmentsArgs &
   Pick<NativeChatComposerProps, 'paneKey' | 'draftScopeKey' | 'targetPtyId' | 'structuredTransport'>
@@ -36,6 +37,7 @@ export function useNativeChatFileDrops(args: Args) {
       external.captureExternalDrop(() => destinationRef.current === destinationKey)
   })
   const { captureReservedAttachments } = external
+  useScreenshotAttachTarget(args.draftScopeKey ?? args.paneKey, external.attachExternalPaths)
   // A paste's files keep this destination, which a later retarget or deletion cancels.
   const captureCopiedFiles = useCallback(
     (options?: NativeChatAttachmentFocusOptions) =>

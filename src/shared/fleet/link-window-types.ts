@@ -6,6 +6,7 @@ import type { FleetBrowserApi } from './browser-agent-links'
 import type { FleetChatRoomsApi } from './chat-rooms/tab-owner-ids'
 import type { FleetAgentWheelApi } from './browser-agent-wheel'
 import type { FleetSpacesApi } from './spaces/space-swipe'
+import type { FleetScreenshotsApi } from './screenshot-suggest'
 
 /** A workspace the link window can send a page to, in sidebar tree order. */
 export type FleetLinkWorkspace = {
@@ -64,6 +65,7 @@ export type FleetApi = {
   chatRooms: FleetChatRoomsApi
   spaces: FleetSpacesApi
   agentWheel: FleetAgentWheelApi
+  screenshots: FleetScreenshotsApi
 }
 
 export const FLEET_LINK_CHANNELS = {

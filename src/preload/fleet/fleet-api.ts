@@ -19,6 +19,10 @@ import {
 import { FLEET_AGENT_WHEEL_CHANNELS } from '../../shared/fleet/browser-agent-wheel'
 import { FLEET_SPACE_SWIPE_CHANNELS } from '../../shared/fleet/spaces/space-swipe'
 import { FLEET_SPACE_FOLDER_CHANNELS } from '../../shared/fleet/spaces/space-folders-ipc'
+import {
+  FLEET_SCREENSHOT_CHANNELS,
+  type FleetScreenshotEvent
+} from '../../shared/fleet/screenshot-suggest'
 import type { HistorySwipeUpdate } from '../../shared/history-swipe/history-swipe-gesture'
 
 const channels = FLEET_LINK_CHANNELS
@@ -45,6 +49,14 @@ export const fleetApi: FleetApi = {
       const handler = (_event: IpcRendererEvent, event: FleetTabOwnerEvent): void => listener(event)
       ipcRenderer.on(FLEET_CHAT_ROOM_CHANNELS.tabOwner, handler)
       return () => ipcRenderer.removeListener(FLEET_CHAT_ROOM_CHANNELS.tabOwner, handler)
+    }
+  },
+  screenshots: {
+    onScreenshot: (listener) => {
+      const handler = (_event: IpcRendererEvent, event: FleetScreenshotEvent): void =>
+        listener(event)
+      ipcRenderer.on(FLEET_SCREENSHOT_CHANNELS.screenshot, handler)
+      return () => ipcRenderer.removeListener(FLEET_SCREENSHOT_CHANNELS.screenshot, handler)
     }
   },
   agentWheel: {

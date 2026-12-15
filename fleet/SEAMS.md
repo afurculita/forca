@@ -625,6 +625,17 @@ chip would list, the chip is hidden. Code: `src/renderer/src/fleet/command-cards
 | `src/renderer/src/lib/agent-session/launch/new-tab/launch-agent-in-new-tab.ts`                  | `...(activate === false ? { activate: false as const } : {})` in the `launchStructuredAgentFromNewTab` call                      | Re-add the line; upstream applied `activate` only on the terminal and web-host paths.                          |
 | Generated: `locales/en.json`                                                                    | `keybindings.title.fleetQuickChat`, `fleet.chatRooms.empty.*`, `fleet.quickChat.*`, made by `pnpm run sync:localization-catalog` | Run the sync again.                                                                                            |
 
+## Screenshot suggestion: offer a new macOS screenshot in the chat
+
+`src/main/fleet/screenshot-suggest/` watches the folder macOS saves screenshots to and checks each new file for the
+`kMDItemIsScreenCapture` flag. The chip (`src/renderer/src/fleet/screenshot-suggest/`) shows above the composer you
+last used; Attach adds the file the way a Finder drop does. E2E: `tests/e2e/fleet/screenshot-suggest.spec.ts`.
+
+| Upstream file                                                                              | Our change                                                                                                     | On conflict                                                                                                      |
+| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `src/renderer/src/components/native-chat/composer/NativeChatComposer.tsx`                  | `<ScreenshotSuggestion scopeKey=… hidden=… />` after `<ChatRoomComposerTop>`, plus its import                  | Re-add it right above the composer pane. It finds the pane by `data-native-chat-composer-scope`.                 |
+| `src/renderer/src/components/native-chat/attachments/intake/use-native-chat-file-drops.ts` | `useScreenshotAttachTarget(args.draftScopeKey ?? args.paneKey, external.attachExternalPaths)`, plus its import | Re-add it after `external` is made. It must pass upstream's Finder-drop attach, so remote chats upload the file. |
+
 ## Adding a new seam
 
 A commit that changes an upstream file adds its row here, in the same commit, and its message ends

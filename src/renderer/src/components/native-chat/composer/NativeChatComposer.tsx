@@ -2,6 +2,7 @@ import { NativeChatTextAttachmentScope } from '../media/text/NativeChatTextAttac
 import { forwardRef } from 'react'
 import { NativeChatComposerPane } from './NativeChatComposerPane'
 import { ChatRoomComposerTop } from '@/fleet/chat-rooms/ChatRoomComposerTop'
+import { ScreenshotSuggestion } from '@/fleet/screenshot-suggest/ScreenshotSuggestion'
 import type {
   NativeChatComposerHandle,
   NativeChatComposerProps
@@ -13,6 +14,10 @@ export const NativeChatComposer = forwardRef<NativeChatComposerHandle, NativeCha
       <NativeChatTextAttachmentScope enabled draftScopeKey={props.draftScopeKey ?? props.paneKey}>
         {/* Forca fork: notes the chat's first message, its default mode, and the room offer. */}
         <ChatRoomComposerTop composer={props} />
+        <ScreenshotSuggestion
+          scopeKey={props.draftScopeKey ?? props.paneKey}
+          hidden={Boolean(props.editSession)}
+        />
         <NativeChatComposerPane {...props} ref={ref} />
       </NativeChatTextAttachmentScope>
     )
