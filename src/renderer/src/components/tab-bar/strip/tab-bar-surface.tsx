@@ -27,6 +27,9 @@ import {
   warmTabBarNewTabMenu
 } from '../create-menu/tab-bar-new-tab-menu-preload'
 import { PinnedHomeTabSlot } from './PinnedHomeTabSlot'
+// Forca fork: the shared section's icon starts a room pane's strip.
+import { RoomSharedHead } from '@/fleet/chat-rooms/RoomSharedHead'
+import type { RoomSharedStrip } from '@/fleet/chat-rooms/use-room-shared-strip'
 import {
   newTabButtonHideClassName,
   type RenderedTabStrip,
@@ -61,7 +64,8 @@ export function renderTabBarSurface(
     surfaceRef,
     bot,
     sharedBot,
-    botGroup
+    botGroup,
+    roomShared = null
   }: {
     props: TabBarProps
     runtime: TabBarRuntimeModel
@@ -81,6 +85,8 @@ export function renderTabBarSurface(
     sharedBot: TabBarNewTabMenuContentProps['sharedBot']
     /** Set in a group's home, where the menu leads with a new thread. */
     botGroup: BotGroup | null
+    /** Forca fork: set in a room's right pane, whose strip starts with the shared section. */
+    roomShared?: RoomSharedStrip | null
   },
   t: Translate = translate
 ): React.JSX.Element {
@@ -166,6 +172,7 @@ export function renderTabBarSurface(
               }`}
             >
               <TabStripTooltipProvider>
+                {roomShared ? <RoomSharedHead strip={roomShared} /> : null}
                 {renderItems(segments)}
                 {clientHostedBrowserRows.length > 0 ? (
                   <ClientHostedBrowserTabRows

@@ -1,0 +1,42 @@
+import { SquareStack } from 'lucide-react'
+import { useTranslate } from '@/i18n/use-translate'
+import { useIsSharedTab } from './tab-owner-store'
+import { useChatRoomView } from './use-chat-room-view'
+import { useRoomCount } from './use-room-shared-strip'
+
+/**
+ * Forca fork: one small muted line above a shared tab's content in a room, so the person knows
+ * what they see here shows in every room. Nothing for other tabs or outside rooms.
+ */
+export function SharedTabContentLine({
+  worktreeId,
+  groupId,
+  activeTabId
+}: {
+  worktreeId: string
+  groupId: string
+  activeTabId: string | null
+}): React.JSX.Element | null {
+  const t = useTranslate()
+  const view = useChatRoomView(worktreeId)
+  const shared = useIsSharedTab(worktreeId, activeTabId ?? '')
+  const roomCount = useRoomCount(worktreeId)
+  if (!view || view.right !== groupId || !activeTabId || !shared) {
+    return null
+  }
+  return (
+    <div
+      data-shared-tab-line=""
+      className="flex h-5 shrink-0 items-center gap-1.5 border-b border-border/60 px-3 text-[11px] text-muted-foreground"
+    >
+      <SquareStack className="size-3 text-[#5fb3aa]" aria-hidden />
+      <span>
+        {roomCount > 1
+          ? t('fleet.chatRooms.shared.lineCount', 'Shared with all {{count}} rooms', {
+              count: roomCount
+            })
+          : t('fleet.chatRooms.shared.line', 'Shared with every room in this space')}
+      </span>
+    </div>
+  )
+}
