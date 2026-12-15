@@ -7,7 +7,7 @@ import {
 } from '../../../shared/fleet/screenshot-suggest'
 import { isNewScreenshot, screenshotFolder } from './screenshot-detect'
 
-const THUMBNAIL_HEIGHT = 96
+const THUMBNAIL_HEIGHT = 160
 // The file appears before macOS finishes writing it and its attributes.
 const SETTLE_MS = 400
 

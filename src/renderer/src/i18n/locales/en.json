@@ -36704,9 +36704,13 @@
       "allGoals": "Show all goals ({{count}})"
     },
     "screenshotSuggest": {
-      "title": "New screenshot",
-      "attach": "Attach",
-      "dismiss": "Dismiss screenshot suggestion"
+      "dismiss": "Not now",
+      "label": "Suggestion: add your screenshot",
+      "kind": "Suggestion",
+      "promptMany": "You took {{count}} screenshots. Add them to your next message?",
+      "promptOne": "You took a screenshot. Add it to your next message?",
+      "removeOne": "Leave out {{name}}",
+      "approve": "Add to message"
     }
   },
   "projectSetup": {
