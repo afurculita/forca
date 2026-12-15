@@ -110,6 +110,8 @@ export type UiViewHistory =
   | 'plugins'
   | 'artifacts'
   | 'mobile'
+  // Forca fork: the Memory page.
+  | 'memory'
 
 type DiffNotesSendMenuOpenRequest = {
   worktreeId: string
@@ -159,6 +161,8 @@ export type UISliceCore = {
   previousViewBeforeMobile: Exclude<UiViewHistory, 'mobile'>
   previousViewBeforePlugins: Exclude<UiViewHistory, 'plugins'>
   previousViewBeforeArtifacts: Exclude<UiViewHistory, 'artifacts'>
+  /** Forca fork: the Memory page. */
+  previousViewBeforeMemory: Exclude<UiViewHistory, 'memory'>
   setActiveView: (view: UISliceCore['activeView']) => void
   taskPageData: TaskPageData
   taskResumeState: TaskResumeState | undefined
@@ -239,6 +243,9 @@ export type UISliceCore = {
   closeMobilePage: () => void
   openPluginsPage: () => void
   closePluginsPage: () => void
+  /** Forca fork: the Memory page. */
+  openMemoryPage: () => void
+  closeMemoryPage: () => void
   pendingRevealWorktree: PendingSidebarWorktreeReveal | null
   pendingRevealSidebarRow: PendingSidebarRowReveal | null
   revealWorktreeInSidebar: (

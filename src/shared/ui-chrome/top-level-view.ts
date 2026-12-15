@@ -11,7 +11,9 @@ const TOP_LEVEL_VIEW_LOOKUP: Record<TopLevelView, true> = {
   skills: true,
   plugins: true,
   artifacts: true,
-  mobile: true
+  mobile: true,
+  // Forca fork: the Memory page.
+  memory: true
 }
 
 export function isTopLevelView(value: unknown): value is TopLevelView {

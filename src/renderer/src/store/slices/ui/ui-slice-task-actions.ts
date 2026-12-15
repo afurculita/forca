@@ -69,6 +69,8 @@ export function createUiTaskActions(set: AppStoreSet, get: AppStoreGet): Partial
     pendingSkillsSharedView: false,
     previousViewBeforeMobile: 'terminal',
     previousViewBeforePlugins: 'terminal',
+    // Forca fork: the Memory page.
+    previousViewBeforeMemory: 'terminal',
     previousViewBeforeArtifacts: 'terminal',
     setActiveView: (view) => set({ activeView: view }),
     taskPageData: {},

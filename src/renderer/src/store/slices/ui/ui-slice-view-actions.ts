@@ -193,6 +193,17 @@ export function createUiViewActions(set: AppStoreSet, get: AppStoreGet): Partial
     closePluginsPage: () =>
       set((state) => ({
         activeView: state.previousViewBeforePlugins
+      })),
+    // Forca fork: the Memory page (fleet/memory-page).
+    openMemoryPage: () =>
+      set((state) => ({
+        activeView: 'memory',
+        previousViewBeforeMemory:
+          state.activeView === 'memory' ? state.previousViewBeforeMemory : state.activeView
+      })),
+    closeMemoryPage: () =>
+      set((state) => ({
+        activeView: state.previousViewBeforeMemory
       }))
   }
 }

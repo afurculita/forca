@@ -18,6 +18,7 @@ type PageCloseActions = Pick<
   | 'closeSpacePage'
   | 'closeMobilePage'
   | 'closePluginsPage'
+  | 'closeMemoryPage'
 >
 
 /** The store API the rail navigates through (the real `useAppStore`, or a fake in tests). */
@@ -35,7 +36,9 @@ const CLOSE_PAGE: Record<Exclude<UISlice['activeView'], 'terminal'>, keyof PageC
   activity: 'closeActivityPage',
   space: 'closeSpacePage',
   mobile: 'closeMobilePage',
-  plugins: 'closePluginsPage'
+  plugins: 'closePluginsPage',
+  // Forca fork: the Memory page.
+  memory: 'closeMemoryPage'
 }
 
 /** Nearest earlier entry that is a live workspace (folder workspaces included), never a page view. */
