@@ -15,3 +15,25 @@ export function shareMenuChoice(args: {
   }
   return args.shared ? 'give' : 'share'
 }
+
+/** The strip slot ids (visible ids) of the shared tabs among a strip's items, in strip order. */
+export function sharedSlotIds(
+  items: readonly { id: string; unifiedTabId: string }[],
+  sharedIds: ReadonlySet<string>
+): string[] {
+  return items.filter((item) => sharedIds.has(item.unifiedTabId)).map((item) => item.id)
+}
+
+/** The tabs a room's strip draws: a folded shared section leaves its shared tabs out. */
+export function stripTabIds(
+  shown: readonly string[],
+  shared: Readonly<Record<string, unknown>>,
+  folded: boolean
+): string[] {
+  return folded ? shown.filter((id) => !Object.hasOwn(shared, id)) : [...shown]
+}
+
+/** Which closed shared tabs Undo can bring back: pages and files. A closed terminal's process is gone. */
+export function canUndoSharedClose(kind: string): kind is 'browser' | 'editor' {
+  return kind === 'browser' || kind === 'editor'
+}

@@ -14,6 +14,8 @@ import { useChatRooms } from './chat-room-store'
 import { useShallow } from '@/store/shallow'
 import { isChatKey, workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
+import { useSharedSectionFolded } from './shared-strip-fold-store'
+import { stripTabIds } from './shared-tabs-model'
 
 /** The room on screen in a workspace, or null. Re-renders only when the answer changes. */
 export function useChatRoomView(worktreeId: string): ChatRoomView | null {
@@ -78,8 +80,8 @@ export function useChatSideTabIds(worktreeId: string, view: ChatSideView | null)
 
 /**
  * Strip seam: the right room pane's strip shows only the tabs of the chat on the left, room or
- * plain chat, plus tabs with no living owner. Other chats' tabs stay in the pane (so pages keep
- * their webviews) but are left out.
+ * plain chat, plus shared tabs and tabs with no living owner. Other chats' tabs stay in the pane (so
+ * pages keep their webviews) but are left out. A folded shared section leaves its tabs out too.
  */
 export function useChatRoomStripTabs(
   worktreeId: string,
@@ -89,11 +91,18 @@ export function useChatRoomStripTabs(
   const view = useChatSideView(worktreeId)
   const isRight = view?.right === groupId
   const shown = useChatSideTabIds(worktreeId, isRight ? view : null)
+  const shared = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId).shared)
+  const folded = useSharedSectionFolded(groupId)
   return useMemo(() => {
     if (!isRight) {
       return state
     }
-    const keep = new Set(shown)
+    const keep = new Set(stripTabIds(shown, shared, folded))
+    // A folded section still draws the shared tab on screen, so the pane never loses its open tab.
+    const active = state.groups.find((group) => group.id === groupId)?.activeTabId
+    if (active && shown.includes(active)) {
+      keep.add(active)
+    }
     return {
       ...state,
       groupTabs: state.groupTabs.filter((tab) => keep.has(tab.id)),
@@ -103,7 +112,7 @@ export function useChatRoomStripTabs(
           : group
       )
     }
-  }, [groupId, isRight, shown, state])
+  }, [folded, groupId, isRight, shared, shown, state])
 }
 
 /**

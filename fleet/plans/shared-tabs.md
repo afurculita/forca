@@ -91,11 +91,15 @@ first round of options is in `fleet/plans/shared-tabs-mockups/index.html`.
 1. Only in rooms, only in panes that are not the chat. Outside rooms nothing changes.
 2. The strip starts with a small ⧉ icon. Shared tabs follow it. A thin divider separates them
    from the room's own tabs. The section has a light teal tint and a thin teal line under it.
-3. Each shared tab has a small ⧉ mark after its name. Hover says "Shared with all rooms".
+3. Each shared tab has a small ⧉ mark at the top right of its pill. The section icon's hover
+   says "Shared with all rooms". (Built in step 2: the mark is drawn by CSS, so the tab itself has
+   no extra hover text; its hover card stays as it was.)
 4. An empty section is just the icon in a faint dashed box.
 5. Clicking the icon folds the section to "⧉ 3". The fold is saved per pane.
-6. Above a shared tab's content there is one small muted line: "Shared with all 3 rooms". For a
-   terminal it adds the "Agents can type" switch.
+6. Above a shared tab's content there is one small muted line: "Shared with all 3 rooms" (or
+   "Shared with every room in this space" while there is one room). For a terminal it adds the
+   "Agents can type" switch in step 4.
+7. Folded, the open shared tab stays in the strip, so the pane never loses the tab on screen.
 
 ### 3. Dragging
 

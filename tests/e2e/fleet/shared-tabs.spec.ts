@@ -102,3 +102,101 @@ test('a shared page shows in every room, and giving it to one room takes it out 
     server.close()
   }
 })
+
+// Step 2: the shared section. Its icon starts the room pane's strip, shared tabs follow it tinted,
+// a line above the content says it is shared, the icon folds the section to a count, and closing a
+// shared page says "Closed in all rooms" with an Undo that brings it back shared.
+test('the shared section draws, folds, and closing a shared page can be undone', async ({
+  electronApp,
+  orcaPage
+}) => {
+  test.setTimeout(150_000)
+  await waitForSessionReady(orcaPage)
+  const hits = new Map<string, number>()
+  const { server, base } = await servePages(hits)
+  try {
+    const { worktreeId } = await waitForActivePaneHookDescriptor(orcaPage)
+    await enableNativeChatSetting(orcaPage)
+    const chatA = await makeChat(orcaPage, worktreeId, 'a')
+    for (const name of ['a1', 'a2', 'a3', 'a4']) {
+      await openPage(electronApp, worktreeId, chatA, `${base}/${name}`)
+    }
+    await expect.poll(() => hits.get('/a4') ?? 0).toBe(1)
+    await orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), chatA.tabId)
+    await makeChatRoom(orcaPage, chatA.key)
+    const { right } = await roomPanes(orcaPage, worktreeId)
+    const strip = orcaPage.locator(`[data-tab-group-strip-id="${right}"]`)
+    const head = strip.locator('[data-room-shared-head]')
+    const sharedSlots = strip.locator('[data-tab-strip-slot][data-room-shared]')
+    const line = orcaPage.locator('[data-shared-tab-line]')
+
+    // Empty: just the icon in a faint dashed box.
+    await expect(head).toHaveAttribute('data-empty', '')
+    await expect(sharedSlots).toHaveCount(0)
+    await strip.screenshot({ path: '/tmp/forca-shared-step2-empty.png' })
+
+    // One shared page: it leads the strip, ends the section, and its content says it is shared.
+    const ids: string[] = []
+    for (const title of ['Page A1', 'Page A2', 'Page A3']) {
+      ids.push(await pageTabId(orcaPage, worktreeId, title))
+    }
+    await pickFromTabMenu(
+      orcaPage,
+      strip.locator(`[data-tab-id="${ids[0]}"]`),
+      'Share with all rooms'
+    )
+    await expect(sharedSlots).toHaveCount(1)
+    await expect(sharedSlots.first()).toHaveAttribute('data-room-shared', 'end')
+    await expect(head).not.toHaveAttribute('data-empty', '')
+    await strip.locator(`[data-tab-id="${ids[0]}"]`).click()
+    await expect(line).toBeVisible()
+    await expect(line).toContainText('Shared with')
+    await strip.screenshot({ path: '/tmp/forca-shared-step2-one.png' })
+
+    // Three shared pages.
+    for (const id of ids.slice(1)) {
+      await pickFromTabMenu(
+        orcaPage,
+        strip.locator(`[data-tab-id="${id}"]`),
+        'Share with all rooms'
+      )
+    }
+    await expect(sharedSlots).toHaveCount(3)
+    await expect(sharedSlots.last()).toHaveAttribute('data-room-shared', 'end')
+    await strip.screenshot({ path: '/tmp/forca-shared-step2-three.png' })
+    await orcaPage.screenshot({ path: '/tmp/forca-shared-step2-window.png' })
+
+    // Fold to a count: the shared tabs leave the strip but the open one, which stays on screen.
+    const a4 = await pageTabId(orcaPage, worktreeId, 'Page A4')
+    await strip.locator(`[data-tab-id="${a4}"]`).click()
+    await expect(line).toBeHidden()
+    await head.click()
+    await expect(head).toHaveAttribute('data-folded', '')
+    await expect(head).toContainText('3')
+    await expect(sharedSlots).toHaveCount(0)
+    await strip.screenshot({ path: '/tmp/forca-shared-step2-folded.png' })
+    await head.click()
+    await expect(sharedSlots).toHaveCount(3)
+
+    // Closing a shared page says so, and Undo brings it back shared.
+    await strip.locator(`[data-tab-id="${ids[0]}"]`).hover()
+    await strip
+      .locator(`[data-tab-id="${ids[0]}"]`)
+      .getByRole('button', { name: 'Close tab' })
+      .click()
+    await expectStripPage(orcaPage, strip, worktreeId, 'Page A1', false)
+    const toast = orcaPage.locator('[data-sonner-toast]', { hasText: 'Closed in all rooms' })
+    await expect(toast).toBeVisible()
+    await toast.getByRole('button', { name: 'Undo' }).click()
+    await expectStripPage(orcaPage, strip, worktreeId, 'Page A1', true)
+    const reopened = await pageTabId(orcaPage, worktreeId, 'Page A1')
+    await expect
+      .poll(async () =>
+        Object.hasOwn((await savedOwners(orcaPage, worktreeId)).shared ?? {}, reopened)
+      )
+      .toBe(true)
+    await expect(sharedSlots).toHaveCount(3)
+  } finally {
+    server.close()
+  }
+})

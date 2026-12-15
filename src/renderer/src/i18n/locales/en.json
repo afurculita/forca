@@ -36615,7 +36615,13 @@
         "give": "Give to this room",
         "sharedToast": "Shared with all rooms",
         "givenToast": "Now only in this room",
-        "undo": "Undo"
+        "undo": "Undo",
+        "emptyTitle": "Nothing shared yet. Right-click a tab and pick Share with all rooms.",
+        "showTitle": "Shared with all rooms. Click to show them.",
+        "foldTitle": "Shared with all rooms. Click to fold.",
+        "lineCount": "Shared with all {{count}} rooms",
+        "line": "Shared with every room in this space",
+        "closedToast": "Closed in all rooms"
       },
       "chips": {
         "showBeside": "Show beside the chat",

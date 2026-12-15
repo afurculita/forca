@@ -36,6 +36,14 @@ import {
 } from './model/pinned-home-tab'
 import { resolveRenderedTabStrip } from './strip/rendered-tab-strip'
 import type { TabPinOptions } from '@/store/slices/tabs/tabs-slice-contract'
+// Forca fork: a room pane's strip starts with its shared section.
+import {
+  RoomSharedSlotsContext,
+  roomSharedSlots,
+  useRoomSharedStrip
+} from '@/fleet/chat-rooms/use-room-shared-strip'
+import { sharedSlotIds } from '@/fleet/chat-rooms/shared-tabs-model'
+import { withSharedCloseToast } from '@/fleet/chat-rooms/shared-tab-close'
 
 const EMPTY_ROWS: readonly ClientHostedBrowserRow[] = []
 const itemIdOf = (item: TabBarItem): string => item.id
@@ -130,11 +138,23 @@ function TabBarInner(props: TabBarProps): React.JSX.Element {
     }
     runtime.pinTab(item.unifiedTabId, opts)
   }
-  const itemActions = useTabBarItemActions({
+  const baseItemActions = useTabBarItemActions({
     props,
     togglePinned,
     toggleTabViewMode: runtime.toggleTabViewMode
   })
+  const roomShared = useRoomSharedStrip(worktreeId, runtime.resolvedGroupId)
+  // Why a flag, not roomShared: sharing or folding must not hand every tab new actions.
+  const inRoomPane = roomShared !== null
+  const itemActions = useMemo(
+    () =>
+      withSharedCloseToast(baseItemActions, worktreeId, runtime.unifiedTabByVisibleId, inRoomPane),
+    [baseItemActions, inRoomPane, runtime.unifiedTabByVisibleId, worktreeId]
+  )
+  const roomSharedSlotMap = useMemo(
+    () => (roomShared ? roomSharedSlots(sharedSlotIds(orderedItems, roomShared.sharedIds)) : null),
+    [orderedItems, roomShared]
+  )
   // Read here, not just where the rows render: the real tabs have to know when a row took over.
   const activeClientHostedBrowserRowId = useActiveClientHostedBrowserRowId({
     worktreeId,
@@ -177,7 +197,7 @@ function TabBarInner(props: TabBarProps): React.JSX.Element {
     end: tabStripNavigation.tabStripOverflowState.canScrollEnd
   })
 
-  return renderTabBarSurface(
+  const surface = renderTabBarSurface(
     {
       props,
       runtime,
@@ -196,9 +216,17 @@ function TabBarInner(props: TabBarProps): React.JSX.Element {
       surfaceRef,
       bot,
       sharedBot: sharedBot ? { ownerAgents, hostShells } : null,
-      botGroup
+      botGroup,
+      roomShared
     },
     t
+  )
+  return roomSharedSlotMap ? (
+    <RoomSharedSlotsContext.Provider value={roomSharedSlotMap}>
+      {surface}
+    </RoomSharedSlotsContext.Provider>
+  ) : (
+    surface
   )
 }
 

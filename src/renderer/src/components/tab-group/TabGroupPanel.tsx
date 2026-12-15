@@ -36,6 +36,7 @@ import { captureWorkspaceEmptiedReaction } from '../../lib/workspace/tabs/close/
 import { isFocusKeepingPress } from '@/lib/overlay-interaction/focus-keeping-press'
 import { dispatchWorkspaceTabCommand } from '@/lib/workspace/tabs/workspace-tab-commands'
 import { useChatRoomStripCover } from '@/fleet/chat-rooms/ChatRoomHeaderControls'
+import { SharedTabContentLine } from '@/fleet/chat-rooms/SharedTabContentLine'
 
 const EMPTY_GROUPS: readonly TabGroup[] = []
 const EMPTY_UNIFIED_TABS: readonly Tab[] = []
@@ -271,6 +272,10 @@ export default function TabGroupPanel({
         />
       )}
 
+      {isVisible ? (
+        // Forca fork: "Shared with all 3 rooms" above a shared tab's content in a room.
+        <SharedTabContentLine worktreeId={worktreeId} groupId={groupId} activeTabId={activeTabId} />
+      ) : null}
       {bot?.paused ? (
         <BotPausedBanner
           bot={bot}
