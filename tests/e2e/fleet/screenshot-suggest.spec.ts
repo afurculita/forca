@@ -42,7 +42,7 @@ test.use({
   }
 })
 
-test('a new screenshot is offered above the chat composer, and Attach adds it', async ({
+test('new screenshots are suggested in the chat, and approving adds them to the message', async ({
   orcaPage
 }) => {
   test.skip(process.platform !== 'darwin', 'screenshot suggestions are macOS only')
@@ -68,17 +68,30 @@ test('a new screenshot is offered above the chat composer, and Attach adds it', 
   const chatBox = chatRoot.getByRole('textbox')
   await expect(chatBox).toBeVisible(T)
   await chatBox.click({ force: true })
+  await orcaPage.keyboard.type('hello')
+  await orcaPage.keyboard.press('Enter')
+  await expect(orcaPage.getByText('Stub reply.').first()).toBeVisible(T)
+  await chatBox.click({ force: true })
 
   saveImage('Screenshot 2026-12-15 at 10.00.00.png')
+  saveImage('Screenshot 2026-12-15 at 10.00.05.png')
 
-  const chip = orcaPage.locator('[data-fleet-screenshot-suggestion]')
-  await expect(chip).toHaveCount(1, T)
-  await expect(chip).toContainText('Screenshot 2026-12-15 at 10.00.00.png')
-  await chip.screenshot({ path: path.join(stubRoot, 'chip.png') })
+  // One suggestion card in the chat, not above the composer, holding both screenshots.
+  const card = chatRoot.locator('[data-fleet-screenshot-suggestion]')
+  await expect(card).toHaveCount(1, T)
+  await expect(card).toContainText('You took 2 screenshots', T)
+  await expect(
+    chatRoot.locator('[data-native-chat-composer-scope] [data-fleet-screenshot-suggestion]')
+  ).toHaveCount(0)
+  await expect(card.getByRole('img')).toHaveCount(2)
+  await card.screenshot({ path: path.join(stubRoot, 'card.png') })
   await chatRoot.screenshot({ path: path.join(stubRoot, 'chat.png') })
-  await chip.getByRole('button', { name: 'Attach' }).click()
-  await expect(chip).toHaveCount(0)
-  await expect(chatRoot.locator('[data-native-chat-composer-attachments]')).toBeVisible(T)
+
+  await card.getByRole('button', { name: 'Add to message' }).click()
+  await expect(card).toHaveCount(0)
+  const attachments = chatRoot.locator('[data-native-chat-composer-attachments]')
+  await expect(attachments).toBeVisible(T)
+  await expect(attachments.getByRole('img')).toHaveCount(2, T)
   await chatRoot.screenshot({ path: path.join(stubRoot, 'attached.png') })
   console.log(`screenshots in ${stubRoot}`)
 })

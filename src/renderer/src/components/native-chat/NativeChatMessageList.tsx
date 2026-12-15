@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Forca fork: the transcript tail hook takes this file past 400 lines. */
 import type { NativeChatMessageListProps } from './native-chat-message-list-props'
 import { NativeChatNeedsYouIsland } from './bot-items/NativeChatNeedsYouIsland'
 import { NativeChatTranscriptViewport } from './NativeChatTranscriptViewport'
@@ -76,7 +77,7 @@ import { useNativeChatTranscriptTail } from './conversation/slots/native-chat-tr
 import { useRereadWorkersOnNewRows } from './native-chat-workers-context'
 import { NativeChatLiveStepScope } from './conversation/turns/NativeChatLiveClock'
 import { NativeChatBotHomeScope } from './NativeChatBotHomeScope'
-import { ChatTabChips } from '@/fleet/chat-rooms/ChatTabChips'
+import { ChatTranscriptTail } from '@/fleet/chat-rooms/ChatTranscriptTail'
 
 const NO_SLOTS: readonly NativeChatTranscriptSlot[] = []
 
@@ -480,7 +481,7 @@ export function NativeChatMessageList({
                   </NativeChatSwitchingAccountsLine>
                 )}
                 <NativeChatWaitingTranscriptItems slots={waitingSlots} context={rowContext} />
-                {subagentId === null ? <ChatTabChips /> : null /* Forca fork: chat's tabs */}
+                {subagentId === null ? <ChatTranscriptTail /> : null /* Forca fork */}
               </NativeChatTranscriptColumn>
             </div>
           </NativeChatTranscriptViewport>
