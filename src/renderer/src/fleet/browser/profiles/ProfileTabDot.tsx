@@ -1,13 +1,18 @@
 import { useAppStore } from '@/store'
 import { ProfileDot, useProfileName } from './ProfileDot'
 import { useForcaProfiles } from './profile-store'
+import { useContainer } from '../containers/container-store'
+import { ContainerTabIndicator } from '../containers/ContainerTabIndicator'
 import {
   inheritedProfileId,
   tabProfileId,
   worktreeUsesDesktopProfiles
 } from './profile-inheritance'
 
-/** A small profile dot on a browser tab, shown only when the tab does not use its workspace's profile. */
+/**
+ * A small profile dot on a browser tab, shown only when the tab does not use its workspace's
+ * profile; a container tab shows its container's color instead.
+ */
 export function ProfileTabDot({
   tab
 }: {
@@ -24,6 +29,10 @@ export function ProfileTabDot({
     return inherited !== null && own !== inherited ? own : null
   })
   const name = useProfileName(ownProfile ?? 'default')
+  const container = useContainer(tab.clientHost ? null : tab.sessionProfileId)
+  if (container) {
+    return <ContainerTabIndicator container={container} />
+  }
   if (!ownProfile) {
     return null
   }

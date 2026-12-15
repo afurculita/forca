@@ -12,6 +12,7 @@ import {
   type FleetPrintedUrlEvent
 } from '../../shared/fleet/browser-agent-links'
 import { FORCA_BROWSER_PROFILE_CHANNELS } from '../../shared/fleet/browser-profiles'
+import { FORCA_BROWSER_CONTAINER_CHANNELS } from '../../shared/fleet/browser-containers'
 import {
   FLEET_CHAT_ROOM_CHANNELS,
   type FleetTabOwnerEvent
@@ -96,6 +97,19 @@ export const fleetApi: FleetApi = {
     listSites: (profileId) =>
       ipcRenderer.invoke(FORCA_BROWSER_PROFILE_CHANNELS.listSites, profileId),
     copySignIns: (args) => ipcRenderer.invoke(FORCA_BROWSER_PROFILE_CHANNELS.copySignIns, args)
+  },
+  browserContainers: {
+    list: () => ipcRenderer.invoke(FORCA_BROWSER_CONTAINER_CHANNELS.list),
+    create: (parentProfileId, look) =>
+      ipcRenderer.invoke(FORCA_BROWSER_CONTAINER_CHANNELS.create, parentProfileId, look),
+    update: (id, look) => ipcRenderer.invoke(FORCA_BROWSER_CONTAINER_CHANNELS.update, id, look),
+    remove: (id) => ipcRenderer.invoke(FORCA_BROWSER_CONTAINER_CHANNELS.remove, id),
+    clearData: (id) => ipcRenderer.invoke(FORCA_BROWSER_CONTAINER_CHANNELS.clearData, id),
+    onChanged: (listener) => {
+      const handler = (): void => listener()
+      ipcRenderer.on(FORCA_BROWSER_CONTAINER_CHANNELS.changed, handler)
+      return () => ipcRenderer.removeListener(FORCA_BROWSER_CONTAINER_CHANNELS.changed, handler)
+    }
   },
   icon: {
     getDesign: () => ipcRenderer.invoke(FORCA_ICON_CHANNELS.getDesign),

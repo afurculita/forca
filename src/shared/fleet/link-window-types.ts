@@ -1,6 +1,7 @@
 import type { ChatExportApi } from './chat-export/chat-export-types'
 import type { ChatNamingApi } from './chat-naming/chat-naming-style'
 import type { ForcaBrowserProfilesApi } from './browser-profiles'
+import type { ForcaBrowserContainersApi } from './browser-containers'
 import type { ForcaIconApi } from './forca-icon'
 import type { FleetBrowserApi } from './browser-agent-links'
 import type { FleetChatRoomsApi } from './chat-rooms/tab-owner-ids'
@@ -64,6 +65,7 @@ export type FleetApi = {
   chatExport: ChatExportApi
   browser: FleetBrowserApi
   browserProfiles: ForcaBrowserProfilesApi
+  browserContainers: ForcaBrowserContainersApi
   chatRooms: FleetChatRoomsApi
   spaces: FleetSpacesApi
   agentWheel: FleetAgentWheelApi

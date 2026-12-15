@@ -12,6 +12,7 @@ import { profileDeleteImpact } from './profile-delete-impact'
 import { switchTabProfile } from './profile-actions'
 import { useForcaProfiles } from './profile-store'
 import { worktreeDisplayName } from './workspace-name'
+import { containerIdsOf } from '../containers/container-actions'
 
 function desktopTabs(state: AppState): { id: string; worktreeId: string; profileId: string }[] {
   return ownWorkspaceEntries(state.browserTabsByWorktree).flatMap(([worktreeId, tabs]) =>
@@ -46,8 +47,10 @@ export function collectDeleteImpact(state: AppState, profileId: string): string[
 export function moveTabsOffDeletedProfile(profileId: string): void {
   const state = useAppStore.getState()
   const picks = useForcaProfiles.getState().workspacePicks
+  // Its containers go with it, so their tabs move too.
+  const gone = new Set([profileId, ...containerIdsOf(profileId)])
   for (const tab of desktopTabs(state)) {
-    if (tab.profileId === profileId) {
+    if (gone.has(tab.profileId)) {
       switchTabProfile(tab.id, inheritedProfileId(state, tab.worktreeId, picks) ?? 'default')
     }
   }

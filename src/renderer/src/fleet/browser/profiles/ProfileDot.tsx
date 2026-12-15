@@ -4,9 +4,14 @@ import { translateBrowserSessionProfileLabel } from '@/lib/browser/profiles/brow
 import { profileDisplayName, resolveProfileLook, type ProfileLook } from './profile-look'
 import { useForcaProfiles } from './profile-store'
 import { localBrowserProfiles } from './profile-inheritance'
+import { useContainer } from '../containers/container-store'
 
 export function useProfileLook(profileId: string): ProfileLook {
   const stored = useForcaProfiles((state) => state.looks[profileId])
+  const container = useContainer(profileId)
+  if (container) {
+    return { color: container.color, emoji: container.icon, name: container.name }
+  }
   return stored ?? resolveProfileLook({}, profileId)
 }
 
@@ -16,6 +21,10 @@ export function useProfileName(profileId: string): string {
     (state) => localBrowserProfiles(state).find((profile) => profile.id === profileId)?.label
   )
   const look = useForcaProfiles((state) => state.looks[profileId])
+  const container = useContainer(profileId)
+  if (container) {
+    return container.name
+  }
   return profileDisplayName(
     look,
     translateBrowserSessionProfileLabel(

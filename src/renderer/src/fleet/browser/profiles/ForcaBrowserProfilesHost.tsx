@@ -2,6 +2,7 @@ import { BrowserDataImportDialog } from '@/components/browser-pane/import/Browse
 import { HostedNewProfileDialog } from './NewProfileDialog'
 import { WorkspaceSwitchDialog } from './WorkspaceSwitchDialog'
 import { useNewProfileRequests } from './new-profile-request'
+import { ForcaContainersSync } from '../containers/ForcaContainersSync'
 import { KeepLoadedSync } from '../keep-loaded/KeepLoadedSync'
 import { AgentDriveOverview } from '../../agent-drive/AgentDriveOverview'
 import { SpacesSheet } from '../../spaces/SpacesSheet'
@@ -13,6 +14,7 @@ export function ForcaBrowserProfilesHost(): React.JSX.Element {
   const setImportProfileId = useNewProfileRequests((state) => state.setImportProfileId)
   return (
     <>
+      <ForcaContainersSync />
       <KeepLoadedSync />
       <WorkspaceSwitchDialog />
       <HostedNewProfileDialog />
