@@ -3,6 +3,7 @@ import { Folder, FolderGit2, FolderPlus, GitBranchPlus, HardDrive, Plus } from '
 import { useAppStore } from '@/store/index'
 import { cn } from '@/lib/class-names'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
+import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,6 +29,7 @@ import { spaceRepoIds } from './space-records'
 import { homeWorktreeId } from './space-home'
 import { SpaceSquare } from './SpaceIcon'
 import { WorkspaceRow } from './SpaceTreeRows'
+import { FolderRowMenu } from './FolderRowMenu'
 import {
   addFolderFromMac,
   cloneIntoSpace,
@@ -158,6 +160,9 @@ export function SpaceFoldersSection({
   const repos = useAppStore((state) => state.repos)
   const activeWorktreeId = useAppStore((state) => state.activeWorktreeId)
   const homeId = useAppStore((state) => homeWorktreeId(state, space.id, records))
+  const homePath = useAppStore((state) =>
+    homeId ? (findWorktreeById(state, homeId)?.path ?? null) : null
+  )
   const memberIds = spaceRepoIds(records, space.id).filter((id) => id !== record?.homeRepoId)
   const ordered = workspaceOrder(workspaces)
   const loose = ordered.filter((workspace) => workspace.repoId === null)
@@ -171,16 +176,18 @@ export function SpaceFoldersSection({
       )}
       <div className="flex flex-col gap-px px-1">
         {homeId ? (
-          <button
-            type="button"
-            data-forca-space-home={homeId}
-            onClick={() => activateAndRevealWorkspace(homeId)}
-            className={cn(ROW, activeWorktreeId === homeId && 'bg-accent text-foreground')}
-          >
-            <SpaceSquare space={space} size="xs" />
-            <span className="min-w-0 flex-1 truncate font-medium">{space.name}</span>
-            <span className="text-[11px] text-muted-foreground">space folder</span>
-          </button>
+          <FolderRowMenu path={homePath} onOpen={() => activateAndRevealWorkspace(homeId)}>
+            <button
+              type="button"
+              data-forca-space-home={homeId}
+              onClick={() => activateAndRevealWorkspace(homeId)}
+              className={cn(ROW, activeWorktreeId === homeId && 'bg-accent text-foreground')}
+            >
+              <SpaceSquare space={space} size="xs" />
+              <span className="min-w-0 flex-1 truncate font-medium">{space.name}</span>
+              <span className="text-[11px] text-muted-foreground">space folder</span>
+            </button>
+          </FolderRowMenu>
         ) : null}
         {memberIds.map((repoId) => {
           const repo = repos.find((entry) => entry.id === repoId)
@@ -192,31 +199,39 @@ export function SpaceFoldersSection({
           const only = !git && mine.length === 1 ? mine[0] : undefined
           return (
             <div key={repoId} data-forca-space-member={repoId} className="group/member">
-              <button
-                type="button"
-                onClick={() => only && activateAndRevealWorkspace(only.id)}
-                onContextMenu={(event) => {
-                  if (!record) {
-                    return
-                  }
-                  event.preventDefault()
-                  if (window.confirm(`Remove ${repo.displayName} from ${space.name}?`)) {
-                    leaveSpace(repoId)
-                  }
-                }}
-                className={cn(
-                  ROW,
-                  only && activeWorktreeId === only.id && 'bg-accent text-foreground'
-                )}
+              <FolderRowMenu
+                path={repo.path}
+                connectionId={repo.connectionId}
+                onOpen={only ? () => activateAndRevealWorkspace(only.id) : undefined}
+                onRemove={
+                  record
+                    ? () => {
+                        if (window.confirm(`Remove ${repo.displayName} from ${space.name}?`)) {
+                          leaveSpace(repoId)
+                        }
+                      }
+                    : undefined
+                }
               >
-                {git ? (
-                  <FolderGit2 aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-                ) : (
-                  <Folder aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-                )}
-                <span className="min-w-0 flex-1 truncate font-medium">{repo.displayName}</span>
-                <span className="text-[11px] text-muted-foreground">{git ? 'git' : 'folder'}</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => only && activateAndRevealWorkspace(only.id)}
+                  className={cn(
+                    ROW,
+                    only && activeWorktreeId === only.id && 'bg-accent text-foreground'
+                  )}
+                >
+                  {git ? (
+                    <FolderGit2 aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                  ) : (
+                    <Folder aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                  )}
+                  <span className="min-w-0 flex-1 truncate font-medium">{repo.displayName}</span>
+                  <span className="text-[11px] text-muted-foreground">
+                    {git ? 'git' : 'folder'}
+                  </span>
+                </button>
+              </FolderRowMenu>
               {only
                 ? null
                 : mine.map((workspace) => (

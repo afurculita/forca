@@ -15,6 +15,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { isAgentRowUnvisited } from '@/components/sidebar/workspace-card/activity/worktree-card-agent-ack-inputs'
 import { CopyTabIdMenuItem } from '@/components/tab-bar/pane-actions/CopyTabIdMenuItem'
 import { RetitleWithAiMenuItem } from '@/fleet/chat-naming/RetitleWithAiMenuItem'
+import { ChatRowMoreMenuItems } from '@/fleet/sidebar-menus/ChatRowMoreMenuItems'
 import { resolveAgentRowMenuTab, type AgentRowMenuTarget } from './agent-row-menu-target'
 
 export function AgentRowAwareMenuContent({
@@ -135,6 +136,8 @@ function AgentRowMenuItems({
           ) : null}
         </DropdownMenuItem>
       ) : null}
+      {/* Forca fork: open beside, move to a window, rename, pin, export, close. */}
+      {tab ? <ChatRowMoreMenuItems tab={tab} worktreeId={worktreeId} open={target.open} /> : null}
     </>
   )
 }

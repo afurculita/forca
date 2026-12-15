@@ -1,5 +1,5 @@
 import React from 'react'
-import { Ellipsis, Plus, X } from 'lucide-react'
+import { Copy, Ellipsis, Globe, Plus, X } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { cn } from '@/lib/class-names'
 import {
@@ -57,17 +57,22 @@ function MoveMenu({
   tab,
   space,
   spaces,
-  workspaces
+  workspaces,
+  open,
+  onOpenChange
 }: {
   tab: BrowserWorkspace
   space: SpaceInfo
   spaces: readonly SpaceInfo[]
   workspaces: readonly SpaceWorkspace[]
+  /** Right-clicking the row opens this same menu. */
+  open: boolean
+  onOpenChange: (open: boolean) => void
 }): React.JSX.Element {
   const others = spaces.filter((entry) => entry.id !== space.id)
   const ref = { id: tab.id, url: tab.url, title: tab.title }
   return (
-    <DropdownMenu modal={false}>
+    <DropdownMenu modal={false} open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
@@ -82,6 +87,15 @@ function MoveMenu({
         align="start"
         className="scrollbar-sleek max-h-96 min-w-56 overflow-y-auto"
       >
+        <DropdownMenuItem onSelect={() => window.api.ui.writeClipboardText(tab.url)}>
+          <Copy className="size-3.5" />
+          Copy Link
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => void window.api.shell.openUrl(tab.url)}>
+          <Globe className="size-3.5" />
+          Open in Default Browser
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
         {workspaces.length > 0 ? (
           <>
             <DropdownMenuLabel>Move into a workspace of {space.name}</DropdownMenuLabel>
@@ -146,6 +160,7 @@ export function SpaceTabsSection({
   )
   const shownTabId = useShownTabId(homeId)
   const hasRefs = useHasSpaceTabRefs(space.id, homeId)
+  const [menuTabId, setMenuTabId] = React.useState<string | null>(null)
   const newTab = (): void => {
     const url = useAppStore.getState().browserDefaultUrl ?? 'about:blank'
     void openInSpace(space.id, url, { focusAddressBar: true })
@@ -186,6 +201,10 @@ export function SpaceTabsSection({
                 tabIndex={0}
                 title={tab.url}
                 onClick={() => homeId && showSpaceTab(space.id, homeId, tab.id)}
+                onContextMenu={(event) => {
+                  event.preventDefault()
+                  setMenuTabId(tab.id)
+                }}
                 onKeyDown={(event) => {
                   if ((event.key === 'Enter' || event.key === ' ') && homeId) {
                     event.preventDefault()
@@ -206,7 +225,14 @@ export function SpaceTabsSection({
                 <span className="min-w-0 flex-1 truncate">
                   {tab.title || host(tab.url) || 'New Tab'}
                 </span>
-                <MoveMenu tab={tab} space={space} spaces={spaces} workspaces={workspaces} />
+                <MoveMenu
+                  tab={tab}
+                  space={space}
+                  spaces={spaces}
+                  workspaces={workspaces}
+                  open={menuTabId === tab.id}
+                  onOpenChange={(open) => setMenuTabId(open ? tab.id : null)}
+                />
                 <button
                   type="button"
                   aria-label="Close tab"
