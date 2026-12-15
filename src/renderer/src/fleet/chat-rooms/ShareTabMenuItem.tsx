@@ -1,0 +1,44 @@
+import { SquareStack } from 'lucide-react'
+import { ContextMenuItem } from '@/components/ui/context-menu'
+import { useTranslate } from '@/i18n/use-translate'
+import { useAppStore } from '@/store/index'
+import { giveSharedTabToRoom, shareTabWithAllRooms } from './shared-tab-actions'
+import { shareMenuChoice } from './shared-tabs-model'
+import { useIsSharedTab } from './tab-owner-store'
+import { useChatRoomView } from './use-chat-room-view'
+import { findTab } from './workspace-tabs'
+
+/**
+ * Forca fork: "Share with all rooms" on a tab in the right pane of the room on screen, and "Give to
+ * this room" on a shared one. Renders nothing anywhere else.
+ */
+export function ShareTabMenuItem({
+  worktreeId,
+  unifiedTabId
+}: {
+  worktreeId: string
+  unifiedTabId: string
+}): React.JSX.Element | null {
+  const t = useTranslate()
+  const roomRight = useChatRoomView(worktreeId)?.right ?? null
+  const tabGroupId = useAppStore((s) => findTab(s, worktreeId, unifiedTabId)?.groupId)
+  const shared = useIsSharedTab(worktreeId, unifiedTabId)
+  const choice = shareMenuChoice({ roomRight, tabGroupId, shared })
+  if (!choice) {
+    return null
+  }
+  return (
+    <ContextMenuItem
+      onSelect={() =>
+        choice === 'share'
+          ? shareTabWithAllRooms(worktreeId, unifiedTabId)
+          : giveSharedTabToRoom(worktreeId, unifiedTabId)
+      }
+    >
+      <SquareStack className="size-3.5" />
+      {choice === 'share'
+        ? t('fleet.chatRooms.shared.share', 'Share with all rooms')
+        : t('fleet.chatRooms.shared.give', 'Give to this room')}
+    </ContextMenuItem>
+  )
+}

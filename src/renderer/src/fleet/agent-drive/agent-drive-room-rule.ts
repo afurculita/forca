@@ -6,6 +6,7 @@ import { arrangeChatRoom, currentChatRoomView } from '../chat-rooms/chat-room-ac
 import { useChatRooms } from '../chat-rooms/chat-room-store'
 import { findBrowserPageTab } from '../chat-rooms/tab-owner-resolve'
 import { getChatTabOwner, useChatTabOwners } from '../chat-rooms/tab-owner-store'
+import { isSharedTab, workspaceOwners } from '../chat-rooms/tab-owner-model'
 import { findTab, whenTabsLand } from '../chat-rooms/workspace-tabs'
 import type { ChatKey } from '../chat-rooms/tab-owner-model'
 import { arrangeNow, roomClaim } from './agent-drive-room-model'
@@ -63,6 +64,10 @@ export function applyAgentDriveRoomRule(event: BrowserAgentActivityEvent): void 
   const owner = getChatTabOwner(found.worktreeId, found.tab.id)
   const claim = roomClaim({
     owner,
+    shared: isSharedTab(
+      workspaceOwners(useChatTabOwners.getState().byWorkspace, found.worktreeId),
+      found.tab.id
+    ),
     chat,
     pageWorktreeId: found.worktreeId,
     chatWorktreeId: chatTab?.worktreeId ?? null

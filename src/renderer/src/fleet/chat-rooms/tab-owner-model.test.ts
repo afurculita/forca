@@ -4,10 +4,13 @@ import {
   chatOpenTabIds,
   closeOwnedTab,
   forgetChat,
+  isSharedTab,
   linkTabOwner,
   MAX_CLOSED_TABS_PER_WORKSPACE,
   ownerThroughTerminal,
   parseTabOwners,
+  shareTab,
+  unshareTab,
   workspaceOwners,
   type TabOwnersByWorkspace
 } from './tab-owner-model'
@@ -94,6 +97,80 @@ describe('tab owner model', () => {
         },
         broken: 'nope'
       })
-    ).toEqual({ wt: { links: { ok: { chat: 'tab:t1', by: 'agent', at: 1 } }, closed: [] } })
+    ).toEqual({
+      wt: { links: { ok: { chat: 'tab:t1', by: 'agent', at: 1 } }, closed: [], shared: {} }
+    })
+  })
+})
+
+describe('shared tabs', () => {
+  const owned = (): TabOwnersByWorkspace =>
+    linkTabOwner({}, 'wt', 'b1', { chat: 'session:s1', by: 'agent', at: 1 })
+
+  it('takes the chat link away and remembers it', () => {
+    const state = shareTab(owned(), 'wt', 'b1', 9)
+    const owners = workspaceOwners(state, 'wt')
+    expect(owners.links).toEqual({})
+    expect(owners.shared).toEqual({ b1: { at: 9, from: 'session:s1' } })
+    expect(isSharedTab(owners, 'b1')).toBe(true)
+    // Sharing twice changes nothing.
+    expect(shareTab(state, 'wt', 'b1', 10)).toBe(state)
+  })
+
+  it('shares a tab with no owner', () => {
+    const owners = workspaceOwners(shareTab({}, 'wt', 'loose', 3), 'wt')
+    expect(owners.shared).toEqual({ loose: { at: 3 } })
+  })
+
+  it('ends sharing when a chat takes the tab', () => {
+    const shared = shareTab(owned(), 'wt', 'b1', 9)
+    const state = linkTabOwner(shared, 'wt', 'b1', { chat: 'session:s2', by: 'user', at: 11 })
+    const owners = workspaceOwners(state, 'wt')
+    expect(owners.shared).toEqual({})
+    expect(owners.links.b1?.chat).toBe('session:s2')
+  })
+
+  it('unshares without giving the tab an owner', () => {
+    const state = unshareTab(shareTab(owned(), 'wt', 'b1', 9), 'wt', 'b1')
+    expect(workspaceOwners(state, 'wt')).toEqual({ links: {}, closed: [], shared: {} })
+  })
+
+  it('closes a shared tab in every room, with no closed record', () => {
+    const state = closeOwnedTab(shareTab(owned(), 'wt', 'b1', 9), 'wt', page('b1'))
+    expect(workspaceOwners(state, 'wt')).toEqual({ links: {}, closed: [], shared: {} })
+  })
+
+  it('keeps shared tabs when other tabs close or a chat is deleted', () => {
+    let state = linkTabOwner(owned(), 'wt', 'b2', { chat: 'session:s1', by: 'agent', at: 2 })
+    state = shareTab(state, 'wt', 'b1', 9)
+    state = closeOwnedTab(state, 'wt', page('b2'))
+    expect(workspaceOwners(state, 'wt').shared).toEqual({ b1: { at: 9, from: 'session:s1' } })
+    state = forgetChat(state, 'session:s1')
+    const owners = workspaceOwners(state, 'wt')
+    expect(owners.shared).toEqual({ b1: { at: 9 } })
+    expect(owners.closed).toEqual([])
+  })
+
+  it('reads shared tabs back, and a link wins over a share of the same tab', () => {
+    expect(
+      parseTabOwners({
+        wt: {
+          links: { both: { chat: 'tab:t1', by: 'user', at: 1 } },
+          closed: [],
+          shared: {
+            s1: { at: 4, from: 'session:s9' },
+            s2: { at: 5, from: 'room:x' },
+            both: { at: 6 },
+            bad: { from: 'session:s9' }
+          }
+        }
+      })
+    ).toEqual({
+      wt: {
+        links: { both: { chat: 'tab:t1', by: 'user', at: 1 } },
+        closed: [],
+        shared: { s1: { at: 4, from: 'session:s9' }, s2: { at: 5 } }
+      }
+    })
   })
 })

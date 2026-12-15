@@ -118,6 +118,23 @@ describe('chatSideTabIds', () => {
     const withoutB = tabs.filter((entry) => entry.id !== 'chatB')
     expect(chatSideTabIds({ order, tabs: withoutB, links, chat: 'tab:chatA' })).toEqual(order)
   })
+
+  it('shows shared tabs first, in every chat, in their own order', () => {
+    const links = { a1: { chat: 'tab:chatA', by: 'agent', at: 1 } } as const
+    const order = ['a1', 'dev', 'loose', 'app']
+    const shared = { app: { at: 2 }, dev: { at: 3 } }
+    expect(chatSideTabIds({ order, tabs, links, shared, chat: 'tab:chatA' })).toEqual([
+      'dev',
+      'app',
+      'a1',
+      'loose'
+    ])
+    expect(chatSideTabIds({ order, tabs, links, shared, chat: 'tab:chatB' })).toEqual([
+      'dev',
+      'app',
+      'loose'
+    ])
+  })
 })
 
 describe('pickOwnSideTab', () => {

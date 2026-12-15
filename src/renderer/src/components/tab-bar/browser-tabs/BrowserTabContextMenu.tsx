@@ -11,6 +11,7 @@ import { CopyTabIdMenuItem } from '../pane-actions/CopyTabIdMenuItem'
 import { resolveBrowserTabReferencePageId } from '../pane-actions/tab-reference'
 import { TabWorkspaceLayoutMenuSection } from '../pane-actions/TabWorkspaceLayoutMenuSection'
 import { BrowserTabOpenExternallyItem } from './browser-tab-open-externally-item'
+import { ShareTabMenuItem } from '@/fleet/chat-rooms/ShareTabMenuItem'
 
 // Rendered inside the menu content so its store subscription lasts only while the menu is open.
 function CopyBrowserTabIdItem({
@@ -85,6 +86,8 @@ export function BrowserTabContextMenu({
           ? t('auto.components.tab.bar.BrowserTab.c5aaee8c39', 'Unpin')
           : t('auto.components.tab.bar.BrowserTab.911542656f', 'Pin')}
       </ContextMenuItem>
+      {/* Forca fork: share with every room, or give a shared tab to this room. */}
+      <ShareTabMenuItem worktreeId={tab.worktreeId} unifiedTabId={unifiedTabId} />
       {showAudioControl ? (
         <ContextMenuItem onSelect={onToggleAudioMuted}>
           {audioMuted ? <Volume2 className="size-3.5" /> : <VolumeX className="size-3.5" />}

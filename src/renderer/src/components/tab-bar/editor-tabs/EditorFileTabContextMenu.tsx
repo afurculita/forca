@@ -24,6 +24,7 @@ import {
   editorRelativePathForCopy,
   isVirtualEditorFile
 } from '@/store/slices/editor/tabs/editor-tab-content-type'
+import { ShareTabMenuItem } from '@/fleet/chat-rooms/ShareTabMenuItem'
 import { CloseSplitPaneMenuItem } from '../pane-actions/CloseSplitPaneMenuItem'
 
 type EditorFileTabContextMenuProps = {
@@ -142,6 +143,8 @@ export function EditorFileTabContextMenu({
             : formatClipboardFilePath(file.filePath, revealOwner)
         }}
       />
+      {/* Forca fork: share with every room, or give a shared tab to this room. */}
+      <ShareTabMenuItem worktreeId={file.worktreeId} unifiedTabId={unifiedTabId} />
       <ContextMenuSeparator />
       <ContextMenuItem onSelect={onClose}>
         <X className="size-3.5" />

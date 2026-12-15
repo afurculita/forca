@@ -322,14 +322,18 @@ export function chatSideTabIds(input: {
   order: readonly string[]
   tabs: readonly Pick<Tab, 'id' | 'entityId' | 'contentType'>[]
   links: Readonly<Record<string, TabOwnerLink>>
+  /** Tabs shown in every room. They come first, so the strip can draw them as one section. */
+  shared?: Readonly<Record<string, unknown>>
   chat: ChatKey
 }): string[] {
-  const { order, tabs, links, chat } = input
+  const { order, tabs, links, shared = {}, chat } = input
   const living = new Set(tabs.map((tab) => chatKeyForTab(tab)))
-  return order.filter((id) => {
+  const isShared = (id: string): boolean => Object.hasOwn(shared, id)
+  const shown = order.filter((id) => {
     const owner = links[id]?.chat
     return owner === undefined || owner === chat || !living.has(owner)
   })
+  return [...shown.filter(isShared), ...shown.filter((id) => !isShared(id))]
 }
 
 /** The layout as drawn while a room's side is folded: its split shows the chat pane alone. */

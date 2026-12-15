@@ -3,10 +3,15 @@ import { arrangeNow, roomClaim } from './agent-drive-room-model'
 
 describe('roomClaim', () => {
   const base = {
+    shared: false,
     chat: 'session:a' as const,
     pageWorktreeId: 'w1',
     chatWorktreeId: 'w1'
   }
+
+  it('leaves a page shared with every room where it is', () => {
+    expect(roomClaim({ ...base, owner: null, shared: true })).toBe('none')
+  })
 
   it('pulls a page with no owner, or another owner, into the chat room', () => {
     expect(roomClaim({ ...base, owner: null })).toBe('join')

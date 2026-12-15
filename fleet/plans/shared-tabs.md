@@ -78,8 +78,10 @@ first round of options is in `fleet/plans/shared-tabs-mockups/index.html`.
    `shared` and links it to the room on screen.
 3. `chatSideTabIds` shows a shared tab in every room. It returns shared tabs first, then the
    room's own tabs, so the strip can draw the section.
-4. When a tab closes, its `shared` entry goes. Closing a shared tab closes it for every room, and
-   the toast says so ("Closed in all rooms · Undo").
+4. When a tab closes, its `shared` entry goes. Closing a shared tab closes it for every room. The
+   toast ("Closed in all rooms · Undo") comes in step 2: the owner watch sees every close the
+   same way (the person, the CLI, a closing workspace), and a closed terminal can't come back, so
+   the toast needs the close to come from the person and Undo only for pages and files.
 5. Deleting a chat, or "Make it a chat", leaves shared tabs alone.
 6. Tabs with no owner keep showing in every room, as today, in the room section. They are not
    shared.
@@ -144,12 +146,13 @@ Terminals keep running, as today.
 Each step ends with unit tests, an e2e check, and a screenshot check in the running app.
 
 1. **Shared data and filter.** The `shared` field, share and unshare actions, the filter change,
-   close and undo. Add a temporary "Share with all rooms" item to the tab's right-click menu, so
-   the step can be checked before drag and drop exists.
+   and closing. "Share with all rooms" and "Give to this room" in the tab's right-click menu, each
+   with an Undo toast. Agents driving a shared page don't take it, and shared pages sleep with the
+   space.
    - Proof: share a page in room A. Switch to room B: the page is there and does not reload.
      Unshare it in B: it is gone from A.
-2. **The shared section in one pane.** The icon, tint, line, divider, ⧉ mark on tabs, fold, and
-   the line above shared content.
+2. **The shared section in one pane.** The icon, tint, line, divider, ⧉ mark on tabs, fold, the
+   line above shared content, and the "Closed in all rooms · Undo" toast (see Behaviour 1.4).
    - Proof: screenshots of empty, one, three and folded sections next to the prototype.
 3. **Drag to share and unshare.** A dnd-kit drop zone for the section, wired into
    `resolveTabDragDrop` / `commitTabDragDrop`, with the right index through
