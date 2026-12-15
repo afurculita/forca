@@ -178,14 +178,15 @@ export function TabGroupSplitNodeTree({
   /** Off for scratch workspaces (the floating panel) whose markdown is not a review surface. */
   markdownAnnotationsEnabled?: boolean
 }): React.JSX.Element {
-  // Forca fork: a chat room with nothing of its own open draws as its chat pane alone.
-  const layout = useChatRoomShownLayout(worktreeId, givenLayout)
+  // Forca fork: a room that fills the window draws as its split alone; a chat with nothing of its
+  // own open draws as its chat pane alone. `rootPath` is the drawn root's place in givenLayout.
+  const { layout, path: rootPath } = useChatRoomShownLayout(worktreeId, givenLayout)
   const hasSplitGroups = layout.type === 'split'
   const edgesByGroupId = resolveTabGroupEdgesById(layout)
   return (
     <SplitNode
       node={layout}
-      nodePath=""
+      nodePath={rootPath}
       worktreeId={worktreeId}
       focusedGroupId={focusedGroupId}
       isWorktreeActive={isWorktreeActive}

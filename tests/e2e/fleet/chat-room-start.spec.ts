@@ -382,7 +382,7 @@ test('a new room with nothing open shows its empty right side, and its first pag
   }
 })
 
-test('a new room beside a terminal pane leaves that pane alone', async ({
+test('a new room beside a terminal pane leaves that pane alone, out of sight until asked for', async ({
   electronApp,
   orcaPage
 }) => {
@@ -430,8 +430,11 @@ test('a new room beside a terminal pane leaves that pane alone', async ({
     const { right } = await roomPanes(orcaPage, worktreeId)
 
     // The room made its own side instead of taking the terminal's pane; that side starts empty.
+    // The room fills the window: the terminal's pane is out of sight, its terminal untouched.
     expect(right).not.toBe(own.pane)
     await expect(orcaPage.locator('[data-chat-room-cover="empty"]')).toHaveCount(1)
+    await expect(ownStrip).toHaveCount(0)
+    await orcaPage.locator('[data-chat-room-fill="on"]').click()
     await expect(ownStrip.locator('[data-testid="sortable-tab"]')).toHaveCount(1)
     await expect
       .poll(() =>

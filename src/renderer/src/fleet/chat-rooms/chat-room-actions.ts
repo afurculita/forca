@@ -130,6 +130,8 @@ export function showChatRoomSide(worktreeId: string): void {
   if (useAppStore.getState().activeGroupIdByWorktree[worktreeId] !== view.left) {
     useAppStore.getState().focusGroup(worktreeId, view.left)
   }
+  // A room on screen fills the window; the person's other panes wait out of sight.
+  useChatRooms.getState().setFilled(worktreeId, true)
 }
 
 /**
