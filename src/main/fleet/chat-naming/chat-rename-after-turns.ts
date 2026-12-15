@@ -5,11 +5,15 @@ import type { AgentSessionConversationOutline } from '../../../shared/agent-sess
 import type { StructuredAgentSessionStatusObserverOptions } from '../../native-chat/agent-session-wire/observations/structured-agent-session-status-observation'
 import type { StructuredChatNamingDeps } from '../../native-chat/conversation-naming/structured-chat-naming-types'
 import type { StructuredAgentSessionConversationNaming } from '../../native-chat/agent-session-wire/host/structured-agent-session-host-types'
-import { keepsAutomaticGeneration } from '../../native-chat/conversation-naming/structured-chat-automatic-generation'
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { ChatNamingConfig } from '../../../shared/fleet/chat-naming/chat-naming-style'
-import { getChatNamingConfig } from './chat-naming-config-store'
-import { chatNamingFor, styledNamingDeps } from './chat-naming-styled-deps'
+import { styledNamingDeps } from './chat-naming-styled-deps'
+import {
+  canRenameLater,
+  installRecapRetitle,
+  renameIfStill,
+  stillNamedAs,
+  type LaterRenameDeps
+} from './chat-retitle-from-recap'
 import { readLatestAgentReplies } from './chat-retitle-replies'
 
 /** The user message that starts the rename: the 3rd one. */
@@ -23,9 +27,8 @@ const RETITLE_USER_CHARS = 1000
 /** Longest single agent reply in a re-title. */
 const RETITLE_REPLY_CHARS = 1200
 
-type RenameDeps = StructuredChatNamingDeps & {
+type RenameDeps = LaterRenameDeps & {
   readOutline?: (sessionId: string) => Promise<AgentSessionConversationOutline | null>
-  getConfig?: () => ChatNamingConfig
 }
 type StatusObserver = (
   summary: AgentSessionStatusSummary,
@@ -173,6 +176,7 @@ export function withChatRenameAfterTurns<Handler extends NamingHandler>(
   const styled = styledNamingDeps(withConversationRetitle(deps))
   const handler = createHandler(styled)
   const renameAfterTurns = createChatRenameAfterTurns(styled)
+  installRecapRetitle(styled)
   const observe: StatusObserver = (summary, options) => {
     renameAfterTurns(summary, options)
     handler(summary, options)
@@ -218,43 +222,8 @@ export function createChatRenameAfterTurns(deps: RenameDeps): StatusObserver {
       sessionId,
       error
     })
-  // Same check as upstream's naming: nobody renamed the chat or cleared its context meanwhile.
-  const stillCurrent = (record: AgentSessionRecord) => {
-    const current = deps.getStore()?.getRecord(record.sessionId)
-    return (
-      !!current &&
-      current.conversationNameSource !== 'user' &&
-      current.conversationName === record.conversationName &&
-      contextKey(current) === contextKey(record)
-    )
-  }
-  const setName = async (record: AgentSessionRecord, name: string) => {
-    const named = await deps
-      .getStore()
-      ?.compareAndSetConversationName(
-        record.sessionId,
-        name,
-        record.conversationName ?? null,
-        record.providerContextBoundary?.operationId ?? null
-      )
-    if (named) {
-      deps.onNamed(named.location.workspaceId, named.sessionId)
-    }
-  }
-  const eligible = (record: AgentSessionRecord) => {
-    const settings = deps.getSettings()
-    return (
-      settings.nativeChatAutoName !== false &&
-      chatNamingFor(record, deps.getConfig ?? getChatNamingConfig).renameAfterTurns &&
-      record.conversationName !== undefined &&
-      record.conversationNameSource !== 'user' &&
-      deps.isBotHomeChat?.(record) !== true &&
-      deps.isWorkerChat?.(record) !== true &&
-      !(!record.providerContextBoundary && deps.workerTaskTitle(record)) &&
-      // Same opt-in as the first generated name: a chosen naming agent, model or Antigravity.
-      keepsAutomaticGeneration(settings, record)
-    )
-  }
+  const stillCurrent = (record: AgentSessionRecord) => stillNamedAs(deps, record)
+  const eligible = (record: AgentSessionRecord) => canRenameLater(deps, record)
 
   async function check(record: AgentSessionRecord, key: string): Promise<void> {
     const outline = await readOutline(record.sessionId)
@@ -277,8 +246,8 @@ export function createChatRenameAfterTurns(deps: RenameDeps): StatusObserver {
     const result = await deps.generate(current, conversationSoFar(outline), () =>
       stillCurrent(current)
     )
-    if (result && 'name' in result && result.name && stillCurrent(current)) {
-      await setName(current, result.name)
+    if (result && 'name' in result && result.name) {
+      await renameIfStill(deps, current, result.name)
     }
   }
 

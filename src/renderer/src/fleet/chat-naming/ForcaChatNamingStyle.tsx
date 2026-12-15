@@ -3,7 +3,7 @@ import type React from 'react'
 import { ChevronRight } from 'lucide-react'
 import { toast } from 'sonner'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import {
   Select,
@@ -37,7 +37,7 @@ export function ForcaChatNamingStyle({
   onPresetChosen?: () => void
 }): React.JSX.Element | null {
   const api = isWebClientLocation() ? undefined : window.api?.fleet?.chatNaming
-  const repos = useAppStore((s) => s.repos)
+  const repos = useAppStoreKey('repos')
   return api ? (
     <ChatNamingStyleSettings api={api} repos={repos} onPresetChosen={onPresetChosen} />
   ) : null
@@ -110,7 +110,7 @@ export function ChatNamingStyleSettings({
       />
       <SettingsSwitchRow
         label="Rename after a few messages"
-        description="At the 3rd message, the naming agent writes a new title from the whole conversation."
+        description="At the 3rd message, the naming agent writes a new title from the whole conversation. Each new recap summary updates the title too."
         checked={config.renameAfterTurns}
         onChange={() => save({ ...config, renameAfterTurns: !config.renameAfterTurns })}
       />
