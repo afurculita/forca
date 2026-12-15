@@ -36951,7 +36951,9 @@
       "askAgentOpening": "Opening the side chat…",
       "command": "Write a recap of this chat into it, since the last one",
       "nowNothing": "Nothing new since the last recap.",
-      "nowWriting": "A recap is being written."
+      "nowWriting": "A recap is being written.",
+      "problems": "Problems",
+      "goal": "Goal:"
     },
     "agentDrive": {
       "agent": "Agent",

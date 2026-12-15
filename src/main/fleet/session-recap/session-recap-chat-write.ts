@@ -41,7 +41,9 @@ export async function catchUpIntoChat(
     input.sessionId,
     sessionRecapChatText({
       headline: answer?.headline ?? null,
+      goal: answer?.goal ?? null,
       done: answer?.done ?? [],
+      problems: answer?.problems ?? [],
       files: input.facts.files.length,
       added: input.facts.added,
       removed: input.facts.removed,

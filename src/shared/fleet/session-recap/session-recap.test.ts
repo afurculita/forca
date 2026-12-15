@@ -125,7 +125,9 @@ describe('session recap prompt and answer', () => {
       'Here:\n```json\n{"headline":" Fixed  it. ","done":["One", 3, ""],"now":null,"needsYou":"Pick A or B?"}\n```'
     expect(parseSessionRecapAnswer(raw)).toEqual({
       headline: 'Fixed it.',
+      goal: null,
       done: ['One'],
+      problems: [],
       now: null,
       needsYou: 'Pick A or B?'
     })

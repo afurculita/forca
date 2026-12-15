@@ -94,6 +94,8 @@ describe('session recap parents and catch-up', () => {
     })
     const prompt = buildSessionRecapCatchUpPrompt({ events: 'TOOL Bash: ls', facts })
     expect(prompt).toContain('<events_while_away>\nTOOL Bash: ls\n</events_while_away>')
-    expect(prompt).toContain('{"headline": string, "done": string[]}')
+    expect(prompt).toContain(
+      '{"headline": string, "goal": string | null, "done": string[], "problems": string[]}'
+    )
   })
 })
