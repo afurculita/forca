@@ -3,6 +3,7 @@ import { hasActiveBrowserPageDownload } from '../../navigate/browser-page-downlo
 import { browserPageNeedsPaintRetention } from './browser-page-paint-retention-terms'
 import { browserGuestActivity } from '../browser-guest-activity'
 import { isBrowserPageRendererRecoveryPending } from '../webview-registry'
+import { isBrowserPageKeptLoaded } from '@/fleet/browser/keep-loaded/keep-loaded-store'
 
 export function browserPageVetoesGuestEviction(pageId: string): boolean {
   const protection = browserGuestActivity.get(pageId)?.protection
@@ -12,6 +13,8 @@ export function browserPageVetoesGuestEviction(pageId: string): boolean {
     isBrowserPageRendererRecoveryPending(pageId) ||
     browserPageNeedsPaintRetention(pageId) ||
     hasActiveBrowserPageDownload(pageId) ||
-    Boolean(state.browserAudiblePageIds[pageId])
+    Boolean(state.browserAudiblePageIds[pageId]) ||
+    // Forca fork: the person keeps this tab loaded.
+    isBrowserPageKeptLoaded(pageId)
   )
 }
