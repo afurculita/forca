@@ -3,6 +3,15 @@ export type SpaceId = string
 
 export type SleepAfter = '10m' | '30m' | '1h' | 'never'
 
+/** How a project's Chats list is ordered. Chats that need you stay on top in every order. */
+export type ChatSort = 'attention' | 'activity' | 'started' | 'workspace'
+
+export const CHAT_SORTS: readonly ChatSort[] = ['attention', 'activity', 'started', 'workspace']
+
+export function isChatSort(value: unknown): value is ChatSort {
+  return typeof value === 'string' && CHAT_SORTS.some((sort) => sort === value)
+}
+
 export const SLEEP_AFTER_OPTIONS: readonly SleepAfter[] = ['10m', '30m', '1h', 'never']
 
 const SLEEP_AFTER_MS: Record<SleepAfter, number | null> = {
@@ -37,6 +46,8 @@ export type SpacesSaved = {
   foldedGroups: string[]
   /** Links from other apps open as a tab in the current space, or in the link window. */
   linksIn: 'space' | 'window'
+  /** The order of a project's Chats list. */
+  chatSort: ChatSort
 }
 
 export const DEFAULT_SPACES: SpacesSaved = {
@@ -48,7 +59,8 @@ export const DEFAULT_SPACES: SpacesSaved = {
   finishedAfterMs: DAY_MS,
   swipeOn: true,
   foldedGroups: [],
-  linksIn: 'space'
+  linksIn: 'space',
+  chatSort: 'attention'
 }
 
 export function sleepAfterMs(value: SleepAfter): number | null {
@@ -94,7 +106,8 @@ export function parseSpacesSaved(value: unknown): SpacesSaved {
     foldedGroups: Array.isArray(value.foldedGroups)
       ? value.foldedGroups.filter((id): id is string => typeof id === 'string')
       : [],
-    linksIn: value.linksIn === 'window' ? 'window' : 'space'
+    linksIn: value.linksIn === 'window' ? 'window' : 'space',
+    chatSort: isChatSort(value.chatSort) ? value.chatSort : DEFAULT_SPACES.chatSort
   }
 }
 

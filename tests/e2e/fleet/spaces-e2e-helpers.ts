@@ -12,7 +12,7 @@ import { dismissSetupScriptPrompts } from '../workspaces/sidebar/sidebar-setup-p
 
 const run = promisify(execFile)
 
-type ChatFilter = { space: string; kind: 'working' | 'done' }
+type ChatFilter = { space: string; kind: 'needs-you' | 'working' | 'done' }
 
 type SpacesHook = {
   store: {
@@ -20,6 +20,7 @@ type SpacesHook = {
       setOn: (on: boolean) => void
       current: string | null
       chatFilter: ChatFilter | null
+      chatSort: 'attention' | 'activity' | 'started' | 'workspace'
     }
     setState: (state: {
       docked?: string[] | null

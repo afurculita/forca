@@ -422,7 +422,7 @@ test('spaces dock: the hover peek shows what a project is doing and jumps to a c
   await orcaPage
     .locator('[data-sidebar-content-shell]')
     .screenshot({ path: '/tmp/forca-badge-filter.png' })
-  // × Clear goes back to today's chats of every workspace in the space, waiting ones too.
+  // × Clear goes back to all chats of every workspace in the space, waiting ones too.
   await orcaPage.locator('[data-forca-space-status-clear]').click()
   await expect(status).toHaveAttribute('aria-pressed', 'false')
   await expect(orcaPage.locator('[data-forca-space-filtered]')).toHaveCount(0)
@@ -434,6 +434,27 @@ test('spaces dock: the hover peek shows what a project is doing and jumps to a c
   await expect(status).toHaveAttribute('aria-pressed', 'true')
   await orcaPage.keyboard.press('Escape')
   await expect(status).toHaveAttribute('aria-pressed', 'false')
+
+  // The chips narrow the list too. Needs you keeps only the waiting chat, marked amber.
+  const needsYouChip = orcaPage.locator('[data-forca-space-chat-view="needs-you"]')
+  await expect(needsYouChip).toContainText('1')
+  await needsYouChip.click()
+  await expect(needsYouChip).toHaveAttribute('aria-pressed', 'true')
+  await expect(chats).toHaveCount(1)
+  await expect(chats.first()).toContainText('Approve the schema change')
+  await expect(orcaPage.locator('[data-forca-space-chat-needs-you]')).toHaveCount(1)
+  await orcaPage.locator('[data-forca-space-chat-view="all"]').click()
+  await expect(needsYouChip).toHaveAttribute('aria-pressed', 'false')
+  await expect(chats).toHaveCount(4)
+  await expect(chats.last()).toContainText('Rename invoice fields')
+  // A chat that needs you stays first whatever the order; the order is remembered.
+  await orcaPage.locator('[data-forca-space-chat-sort]').click()
+  await orcaPage.locator('[data-forca-space-chat-sort-option="started"]').click()
+  await expect(orcaPage.locator('[data-forca-space-chat-sort="started"]')).toBeVisible()
+  await expect(chats.first()).toContainText('Approve the schema change')
+  expect(
+    await orcaPage.evaluate(() => window.__forcaSpaces?.store.getState().chatSort ?? null)
+  ).toBe('started')
 
   // Switching project resets it.
   await status.click()
@@ -449,9 +470,9 @@ test('spaces dock: the hover peek shows what a project is doing and jumps to a c
     ids.forca ?? ''
   )
   const chatsSection = orcaPage.locator('[data-forca-space-chats]')
-  await expect(chatsSection).toContainText('No finished chats today.')
+  await expect(chatsSection).toContainText('No finished chats.')
   await chatsSection.getByRole('button', { name: 'Clear' }).click()
-  await expect(chatsSection).not.toContainText('No finished chats today.')
+  await expect(chatsSection).not.toContainText('No finished chats.')
   expect(
     await orcaPage.evaluate(() => window.__forcaSpaces?.store.getState().chatFilter ?? null)
   ).toBeNull()

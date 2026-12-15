@@ -21,7 +21,8 @@ describe('parseSpacesSaved', () => {
         needsYou: false,
         finishedAfterMs: -1,
         swipeOn: false,
-        foldedGroups: ['g1', 4]
+        foldedGroups: ['g1', 4],
+        chatSort: 'sideways'
       })
     ).toEqual({
       on: true,
@@ -32,8 +33,10 @@ describe('parseSpacesSaved', () => {
       finishedAfterMs: DAY_MS,
       swipeOn: false,
       foldedGroups: ['g1'],
-      linksIn: 'space'
+      linksIn: 'space',
+      chatSort: 'attention'
     })
+    expect(parseSpacesSaved({ chatSort: 'workspace' }).chatSort).toBe('workspace')
     expect(parseSpacesSaved('junk')).toMatchObject({
       on: false,
       docked: null,
