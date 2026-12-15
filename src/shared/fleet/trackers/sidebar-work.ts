@@ -60,6 +60,10 @@ function goalWork(goal: FleetGoal, own: FleetTaskSummary[]): SidebarGoal {
   }
 }
 
+/** Questions and checks wait on the user; they are not work in progress. */
+const isForUser = (task: FleetTaskSummary): boolean =>
+  workKind(task) === 'decision' || workKind(task) === 'verify'
+
 export function sidebarWork(
   tasks: readonly FleetTaskSummary[],
   goals: readonly FleetGoal[],
@@ -67,6 +71,7 @@ export function sidebarWork(
 ): SidebarWork {
   const open = tasks.filter(isOpenTask)
   const now: SidebarNow[] = open
+    .filter((task) => !isForUser(task))
     .flatMap((task): SidebarNow[] => {
       if (context.linked.has(fleetTaskUri(task.ref))) {
         return [{ task, via: 'workspace' }]
@@ -78,7 +83,7 @@ export function sidebarWork(
 
   const kindRank = (task: FleetTaskSummary) => (workKind(task) === 'decision' ? 0 : 1)
   const needsYou = open
-    .filter((task) => workKind(task) === 'decision' || workKind(task) === 'verify')
+    .filter(isForUser)
     .sort((a, b) => kindRank(a) - kindRank(b) || byCreation(a, b))
 
   const byGoal = new Map<string, FleetTaskSummary[]>()
@@ -97,7 +102,7 @@ export function sidebarWork(
     changed(byGoal.get(b.id) ?? []).localeCompare(changed(byGoal.get(a.id) ?? []))
 
   const chatTask = new Map<string, FleetTaskSummary>()
-  for (const task of [...tasks].sort(busiest)) {
+  for (const task of tasks.filter((task) => !isForUser(task)).sort(busiest)) {
     for (const id of task.planning?.chats ?? []) {
       if (!chatTask.has(id)) {
         chatTask.set(id, task)

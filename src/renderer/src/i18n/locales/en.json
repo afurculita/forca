@@ -36765,6 +36765,19 @@
       "empty": "Nothing yet. {{about}}",
       "searchOnly": "By search",
       "updated": "Updated {{day}}"
+    },
+    "decision": {
+      "close": "Close",
+      "answer": "Answer",
+      "sent": "Answered. The chat that asked has your answer.",
+      "chatClosed": "Answered. The chat that asked is closed; the answer is saved on the task.",
+      "noChat": "Answered. The answer is saved on the task.",
+      "notSent": "Answered, but the chat that asked could not take a message now. The answer is saved on the task.",
+      "failed": "Could not save the answer: {{error}}",
+      "title": "Your answer",
+      "recommended": "recommended",
+      "placeholderWithOptions": "Pick one, or write your own answer",
+      "placeholder": "Write your answer"
     }
   },
   "projectSetup": {
