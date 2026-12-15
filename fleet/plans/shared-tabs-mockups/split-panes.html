@@ -1,0 +1,206 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Shared tabs in split panes (options 1 + 2)</title>
+<style>
+body{margin:0;background:var(--background,#141010);color:var(--foreground,#ece6e3);font:13px/1.45 var(--font-sans,-apple-system,system-ui,sans-serif)}
+.note{color:var(--muted-foreground,#9a8f8b);margin:0 0 10px;max-width:900px}
+.note b{color:var(--foreground,#ece6e3)}
+.note ul{margin:4px 0 0;padding-left:18px}
+.mock{--bg:#1c1716;--side:#221c1b;--card:#2a2321;--line:#3a3230;--fg:#ece6e3;--mut:#9a8f8b;--acc:#e8783a;
+  --sh:#3fc1b5;--shbg:#16302d;--shbg2:#1d3d39;--shline:#2f6f67;
+  color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;height:640px;position:relative;font-size:13px}
+.mock *{box-sizing:border-box}
+.sb{width:150px;background:var(--side);border-right:1px solid var(--line);padding:10px 6px;flex:none}
+.sb .sec{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:8px 8px 4px}
+.sb .row{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:7px;cursor:pointer;white-space:nowrap;overflow:hidden}
+.sb .row:hover{background:#2f2725}.sb .row.cur{background:#3a2a24;box-shadow:inset 0 0 0 1px #6b3e28}
+.sb .row .n{margin-left:auto;color:var(--mut);font-size:11px}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.chat{width:220px;border-right:1px solid var(--line);display:flex;flex-direction:column;flex:none}
+.chat .hd{padding:10px 12px;border-bottom:1px solid var(--line);font-weight:600;display:flex;gap:8px;align-items:center;min-height:42px}
+.chat .msgs{flex:1;padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.msg{background:var(--card);border-radius:10px;padding:8px 10px;max-width:92%}
+.msg.me{align-self:flex-end;background:#3a2a24}
+.composer{margin:10px;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--mut)}
+.mut{color:var(--mut)}
+.area{flex:1;display:flex;min-width:0}
+.col{flex:1;display:flex;flex-direction:column;min-width:0}
+.col+.col{border-left:1px solid var(--line)}
+.pane{display:flex;flex-direction:column;min-height:0;flex:1}
+.pane+.pane{border-top:1px solid var(--line)}
+.pane.folded{flex:0 0 auto}
+.strip{display:flex;align-items:flex-end;gap:4px;padding:6px 6px 0;border-bottom:1px solid var(--line);background:#191413;min-height:40px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#3a3230 transparent}
+.tab{display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap;color:var(--mut);border:1px solid transparent;border-bottom:0;user-select:none;flex:none;max-width:150px}
+.tab .t{overflow:hidden;text-overflow:ellipsis}
+.tab:hover{color:var(--fg)}
+.tab.on{background:var(--bg);color:var(--fg);border-color:var(--line);margin-bottom:-1px;padding-bottom:6px}
+.tab .x{opacity:0;font-size:10px;margin-left:2px}.tab:hover .x{opacity:.65}.tab .x:hover{opacity:1}
+.ki{font-size:12px;flex:none}.mono{font:600 10px ui-monospace,monospace}
+.zone{display:flex;align-items:flex-end;gap:3px;flex:1 0 auto;min-width:60px;border-radius:8px 8px 0 0;padding:0 2px;align-self:stretch}
+.zone.over{background:#2a2321;box-shadow:inset 0 -2px 0 var(--acc)}
+.zone .hint{display:none;color:var(--acc);font-size:11px;padding:0 6px 8px;white-space:nowrap}
+.dragging .zone.over .hint{display:block}
+.plus{padding:5px 8px;color:var(--mut);cursor:pointer;border-radius:6px;margin-bottom:3px;flex:none}.plus:hover{background:var(--card);color:var(--fg)}
+.tools{display:flex;gap:1px;margin:0 0 0 auto;padding:0 0 4px 6px;flex:none;align-self:stretch;align-items:center;position:sticky;right:0;background:#191413}
+.tools span{color:var(--mut);cursor:pointer;padding:2px 5px;border-radius:5px;font-size:12px}
+.tools span:hover{background:var(--card);color:var(--fg)}
+.sep{width:1px;align-self:stretch;background:var(--line);margin:6px 2px;flex:none}
+
+.grp{display:flex;align-items:flex-end;gap:2px;background:#3fc1b50f;border-radius:8px 8px 0 0;padding:4px 3px 0 4px;position:relative;flex:none;transition:background .12s,box-shadow .12s}
+.grp::after{content:"";position:absolute;left:4px;right:4px;bottom:0;height:1.5px;background:var(--sh);opacity:.55;border-radius:2px}
+.grp .lbl{display:grid;place-items:center;gap:3px;grid-auto-flow:column;color:#5fb3aa;font-size:10px;height:22px;min-width:20px;padding:0 3px;border-radius:6px;margin:0 1px 5px 0;cursor:pointer;flex:none;opacity:.8}
+.grp .lbl:hover{opacity:1;background:#3fc1b51a}
+.grp .lbl svg{width:12px;height:12px}
+.grp.empty{background:transparent}
+.grp.empty::after{opacity:0}
+.grp.empty .lbl{border:1px dashed #2f6f6799;opacity:.55}
+.grp .tab{max-width:130px}
+.grp .tab .ki{color:inherit}
+.bdg{flex:none;display:grid;place-items:center;color:#5fb3aa;opacity:.85;font-style:normal;margin-left:-2px}
+.bdg svg{width:9px;height:9px}
+.tab.on .bdg{flex:none;display:grid;place-items:center;color:#5fb3aa;opacity:.85;font-style:normal;margin-left:-2px}
+.grp .tab.on{border-color:var(--line);box-shadow:inset 0 1.5px 0 #3fc1b5aa}
+.grp .slot{display:none;color:#bfeae4;border:1px dashed #3fc1b5aa;border-radius:6px;padding:2px 7px;margin-bottom:5px;font-size:11px;white-space:nowrap;flex:none}
+.grp.over .slot{display:inline-block}
+.dragging .grp{box-shadow:inset 0 0 0 1px #3fc1b566}
+.grp.over{background:#3fc1b524}
+.grp.collapsed .tab{display:none}
+
+.body{flex:1;display:flex;flex-direction:column;min-height:0}
+.banner{display:flex;gap:8px;align-items:center;padding:3px 12px;border-bottom:1px solid var(--line);color:#6fa9a2;font-size:11px;white-space:nowrap;overflow:hidden}
+.banner .bt{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.banner .sw{flex:none;margin-left:auto;display:flex;gap:6px;align-items:center;color:var(--mut);cursor:pointer}
+.banner svg{width:11px;height:11px;vertical-align:-1px;margin-right:4px}
+.tog{width:22px;height:12px;border-radius:8px;background:#2f4b48;position:relative;display:inline-block}
+.tog::after{content:"";position:absolute;top:2px;left:2px;width:8px;height:8px;border-radius:50%;background:#9fd8d1;transition:left .12s}
+.tog.on{background:var(--sh)}.tog.on::after{left:12px;background:#071a18}
+.content{flex:1;overflow:auto;padding:10px 12px;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+.content.page{font:13px/1.5 -apple-system,system-ui,sans-serif;padding:0}
+.url{margin:8px;padding:5px 10px;border-radius:7px;background:var(--card);color:var(--mut)}
+.app{margin:10px 14px;border:1px solid var(--line);border-radius:10px;padding:16px}
+.app h3{margin:0 0 8px}.bar{height:9px;border-radius:5px;background:var(--card);margin:8px 0}
+.g{color:#7ccf8a}.y{color:#e7c46a}.b{color:#8ab4f8}
+.empty-c{display:grid;place-items:center;flex:1;color:var(--mut);text-align:center;padding:10px}
+.toast{position:absolute;left:50%;top:52px;transform:translateX(-50%);background:#2f2725;border:1px solid var(--line);border-radius:9px;padding:8px 12px;display:flex;gap:12px;box-shadow:0 10px 30px #000a;white-space:nowrap;z-index:3}
+.toast a{color:var(--acc);cursor:pointer}
+.kb{border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:10px;color:var(--mut)}
+</style></head><body>
+<div class="note"><b>Try it.</b> The chat stays on the left and never shares. Every other pane has a shared section at the left of its tab strip: a light tint, a thin teal line, and a small <b>⧉</b> icon.
+<ul>
+<li>Drag a tab into any pane's shared section to share it with all rooms. It stays in that pane in every room.</li>
+<li>Drag it to the right of the divider to give it to this room only. You can also drag tabs between panes.</li>
+<li>Switch rooms on the left. Room tabs change. Shared tabs and the splits stay.</li>
+<li>The bottom pane starts as the old option 2: the dev server and the test watcher, both shared. <span class="kb">⌘J</span> folds it.</li>
+<li>Each pane's buttons: <b>⊟</b> split down, <b>◫</b> split right, <b>▁</b> fold, <b>✕</b> close (its tabs move to the pane next to it). Click the small icon to fold the shared section to a count.</li>
+</ul></div>
+<div class="mock" id="m">
+  <div class="sb"><div class="sec">Forca · Rooms</div><div id="rooms"></div></div>
+  <div class="chat"><div class="hd" id="chatHd"></div><div class="msgs" id="msgs"></div><div class="composer">Ask anything…</div></div>
+  <div class="area" id="area"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s), M=$('#m');
+const SHI='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="8.5" height="8.5" rx="2"/><path d="M10.5 2.5h-6a2 2 0 0 0-2 2v6"/></svg>';
+const ICON={term:'<span class="mono">&gt;_</span>',page:'🌐',file:'📄'};
+let uid=1;const T=(kind,title)=>({id:'t'+(uid++),kind,title});
+const ROOMS=[
+ {id:'a',name:'Fix tab routing',dot:'#e8783a',msgs:[['me','Tabs opened from the CLI land in the wrong pane.'],['ai','Found it: the owner link uses the old tab id. Fixing tab-owner-resolve.ts.']]},
+ {id:'b',name:'Recap bar',dot:'#8ab4f8',msgs:[['me','Make the recap bar smaller.'],['ai','Done. The bar is now 28px tall.']]},
+ {id:'c',name:'Sidebar filters',dot:'#7ccf8a',msgs:[['me','Add a filter for chats that need me.'],['ai','Added "Needs you" to the filter menu.']]}];
+let S={room:'a',cols:[['p1','p2']],
+ panes:{p1:{folded:false,gFold:false,grow:1},p2:{folded:false,gFold:false,grow:.7}},
+ shared:{p1:[T('page','localhost:5173')],p2:[T('term','pnpm dev'),T('term','pnpm test --watch')]},
+ tabs:{a:{p1:[T('file','tab-owner-model.ts'),T('term','pnpm test owner')],p2:[]},
+       b:{p1:[T('page','Recap mockup'),T('file','SessionRecapBar.tsx')],p2:[]},
+       c:{p1:[T('file','SidebarFilters.tsx')],p2:[T('term','zsh')]}},
+ active:{},agentW:{}};
+let drag=null,toast=null,undoSnap=null;
+const room=()=>ROOMS.find(r=>r.id===S.room);
+const panes=()=>S.cols.flat();
+const roomTabs=(p,r=S.room)=>S.tabs[r][p]||(S.tabs[r][p]=[]);
+const list=(p,sh)=>sh?S.shared[p]:roomTabs(p);
+function activeOf(p){const k=S.room+':'+p,all=[...S.shared[p],...roomTabs(p)];
+  if(!all.some(t=>t.id===S.active[k]))S.active[k]=(all[0]||{}).id;return all.find(t=>t.id===S.active[k])}
+function where(p){const ci=S.cols.findIndex(c=>c.includes(p)),col=S.cols[ci],ri=col.indexOf(p),n=col.length;
+  const v=n===1?'':ri===0?'top':ri===n-1?'bottom':'middle',h=S.cols.length===1?'':ci===0?'left':'right';
+  return [h,v].filter(Boolean).join(' ')||'main'}
+const snap=()=>{undoSnap=JSON.stringify(S)};
+
+function moveTab(id,fp,fsh,tp,tsh){
+  if(fp===tp&&fsh===tsh)return;snap();
+  const src=list(fp,fsh),i=src.findIndex(t=>t.id===id),[t]=src.splice(i,1);
+  list(tp,tsh).push(t);S.active[S.room+':'+tp]=t.id;S.panes[tp].folded=false;S.panes[tp].gFold=false;
+  toast=tsh?(fsh?`Moved shared “${t.title}” to the ${where(tp)} pane`:`Shared “${t.title}” with all ${ROOMS.length} rooms, in the ${where(tp)} pane`)
+           :(fsh?`“${t.title}” now belongs to ${room().name} only`:`Moved “${t.title}” to the ${where(tp)} pane`);
+}
+function closeTab(id,p,sh){snap();const l=list(p,sh),t=l.splice(l.findIndex(x=>x.id===id),1)[0];toast=sh?`Closed “${t.title}” in all rooms`:`Closed “${t.title}”`}
+function addTab(p){snap();const t=T('term','zsh');roomTabs(p).push(t);S.active[S.room+':'+p]=t.id;S.panes[p].folded=false;toast=null}
+function split(p,dir){
+  if(dir==='right'&&S.cols.length>=2){toast='This prototype stops at two columns';return}
+  const ci=S.cols.findIndex(c=>c.includes(p));if(dir==='down'&&S.cols[ci].length>=3){toast='This prototype stops at three panes in a column';return}
+  snap();const n='p'+(uid++);S.panes[n]={folded:false,gFold:false,grow:1};S.shared[n]=[];ROOMS.forEach(r=>S.tabs[r.id][n]=[]);
+  if(dir==='down')S.cols[ci].splice(S.cols[ci].indexOf(p)+1,0,n);else S.cols.splice(ci+1,0,[n]);
+  toast=`New pane. Drag tabs into it, or into its shared section to share them`;
+}
+function closePane(p){
+  if(panes().length===1){toast='The last pane stays open';return}
+  snap();const ci=S.cols.findIndex(c=>c.includes(p)),col=S.cols[ci],ri=col.indexOf(p);
+  const to=col[ri-1]||col[ri+1]||(S.cols[ci-1]||S.cols[ci+1])[0];
+  S.shared[to].push(...S.shared[p]);ROOMS.forEach(r=>roomTabs(to,r.id).push(...roomTabs(p,r.id)));
+  col.splice(ri,1);if(!col.length)S.cols.splice(ci,1);delete S.shared[p];delete S.panes[p];ROOMS.forEach(r=>delete S.tabs[r.id][p]);
+  toast=`Closed the pane. Its tabs moved to the ${where(to)} pane`;
+}
+
+function content(t,p){
+  let h;
+  if(t.kind==='page')h=`<div class="content page"><div class="url">${t.title.includes('localhost')?'http://':''}${t.title}</div><div class="app"><h3>Forca preview</h3><div class="bar" style="width:70%"></div><div class="bar" style="width:45%"></div><div class="bar" style="width:60%"></div></div></div>`;
+  else if(t.kind==='file')h=`<div class="content"><span class="mut">1</span>  <span class="b">export type</span> ChatKey = \`session:\${string}\`<br><span class="mut">2</span>  <span class="b">export type</span> TabOpenedBy = <span class="y">'agent'</span> | <span class="y">'user'</span><br><span class="mut">3</span><br><span class="mut">4</span>  <span class="b">export type</span> TabOwnerLink = { chat: ChatKey; by: TabOpenedBy }</div>`;
+  else if(t.title==='pnpm dev')h=`<div class="content"><span class="g">➜</span> Local: <span class="b">http://localhost:5173/</span><br><span class="mut">12:21:04</span> <span class="g">[vite]</span> hmr update /src/fleet/chat-rooms/ChatTabChip.tsx<br><span class="mut">12:24:51</span> <span class="g">[vite]</span> hmr update /src/fleet/spaces/SpaceRows.tsx</div>`;
+  else if(t.title==='zsh')h=`<div class="content"><span class="g">~/Developer/forca $</span> <span style="background:var(--fg)">&nbsp;</span></div>`;
+  else h=`<div class="content"><span class="g">$</span> ${t.title}<br><span class="g">✓</span> chat-room-model.test.ts (14)<br><span class="g">✓</span> tab-owner-resolve.test.ts (9)<br><span class="mut">Waiting for file changes…</span></div>`;
+  if(S.shared[p].some(x=>x.id===t.id)){
+    const w=!!S.agentW[t.id];
+    h=`<div class="banner"><span class="bt">${SHI}Shared with all ${ROOMS.length} rooms${t.kind==='term'?' · agents can '+(w?'read and type':'only read'):''}</span>${t.kind==='term'?`<span class="sw" data-agentw="${t.id}">Agents can type <span class="tog ${w?'on':''}"></span></span>`:''}</div>`+h;
+  }
+  return h;
+}
+const tabHTML=(t,p,sh,a)=>`<div class="tab ${a&&t.id===a.id?'on':''}" draggable="true" data-id="${t.id}" data-p="${p}" data-sh="${sh?1:0}" title="${t.title}${sh?' · shared with all rooms':''}"><span class="ki">${ICON[t.kind]}</span><span class="t">${t.title}</span>${sh?'<i class="bdg">'+SHI+'</i>':''}<span class="x" data-x>✕</span></div>`;
+function paneHTML(p){
+  const P=S.panes[p],a=activeOf(p),sh=S.shared[p],rt=roomTabs(p);
+  const grp=`<div class="grp ${P.gFold?'collapsed':''} ${sh.length?'':'empty'}" data-drop="${p}" data-sh="1"><span class="lbl" data-gfold="${p}" title="${sh.length?'Shared with all rooms. Click to '+(P.gFold?'show':'fold')+'.':'Drag a tab here to share it with all rooms'}">${SHI}${P.gFold&&sh.length?'<span>'+sh.length+'</span>':''}</span>${sh.map(t=>tabHTML(t,p,1,a)).join('')}<span class="slot">Drop to share</span></div>`;
+  const zone=`<div class="zone" data-drop="${p}" data-sh="0">${rt.map(t=>tabHTML(t,p,0,a)).join('')}<span class="hint">Only ${room().name}</span><span class="plus" data-add="${p}" title="New terminal for this room">＋</span></div>`;
+  const tools=`<div class="tools"><span data-split="down" data-p="${p}" title="Split down">⊟</span><span data-split="right" data-p="${p}" title="Split right">◫</span><span data-fold="${p}" title="${P.folded?'Unfold':'Fold'}">${P.folded?'▔':'▁'}</span><span data-close="${p}" title="Close pane">✕</span></div>`;
+  const body=P.folded?'':`<div class="body">${a?content(a,p):`<div class="empty-c">Nothing here yet.<br>Drag a tab in, or press ＋.</div>`}</div>`;
+  return `<div class="pane ${P.folded?'folded':''}" style="flex-grow:${P.folded?0:P.grow}"><div class="strip">${grp}<div class="sep"></div>${zone}${tools}</div>${body}</div>`;
+}
+function render(){
+  $('#rooms').innerHTML=ROOMS.map(r=>`<div class="row ${r.id===S.room?'cur':''}" data-r="${r.id}"><span class="dot" style="background:${r.dot}"></span><span>${r.name}</span><span class="n">${Object.values(S.tabs[r.id]).flat().length}</span></div>`).join('');
+  const r=room();
+  $('#chatHd').innerHTML=`<span class="dot" style="background:${r.dot}"></span>${r.name}<span class="mut" style="margin-left:auto;font-weight:400;font-size:11px;white-space:nowrap">not shared</span>`;
+  $('#msgs').innerHTML=r.msgs.map(([w,t])=>`<div class="msg ${w==='me'?'me':''}">${t}</div>`).join('');
+  $('#area').innerHTML=S.cols.map(c=>`<div class="col">${c.map(paneHTML).join('')}</div>`).join('')+(toast?`<div class="toast">${toast}${undoSnap?' <a id="undo">Undo</a>':''}</div>`:'');
+  bind();
+}
+function bind(){
+  M.querySelectorAll('#rooms .row').forEach(el=>el.onclick=()=>{S.room=el.dataset.r;toast=null;undoSnap=null;render()});
+  M.querySelectorAll('.tab').forEach(el=>{
+    const {id,p}=el.dataset,sh=el.dataset.sh==='1';
+    el.onclick=e=>{if(e.target.hasAttribute('data-x')){closeTab(id,p,sh)}else{S.active[S.room+':'+p]=id;S.panes[p].folded=false}render()};
+    el.ondragstart=e=>{drag={id,p,sh};e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='move';setTimeout(()=>M.classList.add('dragging'),0)};
+    el.ondragend=()=>{drag=null;M.classList.remove('dragging');M.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))};
+  });
+  M.querySelectorAll('[data-drop]').forEach(el=>{
+    const p=el.dataset.drop,sh=el.dataset.sh==='1';
+    el.ondragover=e=>{if(!drag)return;e.preventDefault();e.stopPropagation();el.classList.add('over')};
+    el.ondragleave=e=>{if(!el.contains(e.relatedTarget))el.classList.remove('over')};
+    el.ondrop=e=>{e.preventDefault();e.stopPropagation();if(!drag)return;const d=drag;drag=null;M.classList.remove('dragging');moveTab(d.id,d.p,d.sh,p,sh);render()};
+  });
+  M.querySelectorAll('[data-gfold]').forEach(el=>el.onclick=()=>{const P=S.panes[el.dataset.gfold];if(S.shared[el.dataset.gfold].length){P.gFold=!P.gFold;render()}});
+  M.querySelectorAll('[data-add]').forEach(el=>el.onclick=()=>{addTab(el.dataset.add);render()});
+  M.querySelectorAll('[data-split]').forEach(el=>el.onclick=()=>{split(el.dataset.p,el.dataset.split);render()});
+  M.querySelectorAll('[data-fold]').forEach(el=>el.onclick=()=>{const P=S.panes[el.dataset.fold];P.folded=!P.folded;render()});
+  M.querySelectorAll('[data-close]').forEach(el=>el.onclick=()=>{closePane(el.dataset.close);render()});
+  M.querySelectorAll('[data-agentw]').forEach(el=>el.onclick=()=>{const id=el.dataset.agentw;S.agentW[id]=!S.agentW[id];render()});
+  const u=$('#undo');if(u)u.onclick=()=>{S=JSON.parse(undoSnap);undoSnap=null;toast=null;render()};
+}
+document.addEventListener('keydown',e=>{if(e.metaKey&&e.key.toLowerCase()==='j'){e.preventDefault();const c=S.cols[0],p=c[c.length-1];if(c.length>1){S.panes[p].folded=!S.panes[p].folded;render()}}});
+render();
+</script></body></html>
