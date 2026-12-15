@@ -68,7 +68,25 @@ test('the quick prompt starts a new chat as a room that fills the window, and Ba
     .click({ force: true })
   const chatBox = orcaPage.locator('[data-native-chat-root="true"]').last().getByRole('textbox')
   await expect(chatBox).toBeVisible(T)
-  // The chat shares its pane with the workspace's terminal: the room gets panes of its own.
+  // The first chat is a plain chat (new chats start as rooms), sharing its pane with a terminal
+  // (made here, so it does not hang on the first one being there): the room gets panes of its own.
+  await orcaPage.locator('[data-chat-room-start]').click()
+  await orcaPage
+    .locator('[data-chat-room-start-menu]')
+    .getByRole('menuitemradio', { name: /Chat/ })
+    .click()
+  await expect(orcaPage.locator('[data-chat-room-start]')).toHaveAttribute(
+    'data-chat-room-start',
+    'chat'
+  )
+  await orcaPage.evaluate(() => {
+    const state = window.__store!.getState()
+    const id = state.activeWorktreeId ?? ''
+    const groupId = state.activeGroupIdByWorktree[id]
+    if (groupId) {
+      state.createTab(id, groupId, undefined, { activate: false })
+    }
+  })
   await chatBox.click({ force: true })
   await orcaPage.keyboard.type('first chat')
   await orcaPage.keyboard.press('Enter')

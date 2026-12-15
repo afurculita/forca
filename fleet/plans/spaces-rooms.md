@@ -159,6 +159,9 @@ keep their webviews.
    and "Make it a chat". Undo after the offer's "Make it a room" puts each tab back in its pane and
    place.
 5. Settings can switch the list to "Full list".
+6. The sidebar lists them too, under the chat's row ("3 tabs"), as it does for a room
+   (2026-12-15). Clicking one shows it where it is. The chat you are in shows as active in the
+   space's Chats list.
 
 ### 4. Starting a chat: Chat or Room
 

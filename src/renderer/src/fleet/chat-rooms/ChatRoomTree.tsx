@@ -1,9 +1,12 @@
 import { useMemo } from 'react'
 import { ChevronRight, Moon } from 'lucide-react'
 import { useAppStore } from '@/store/index'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
+import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
+import { chatPaneKeySessionId } from '../../../../shared/agent-session/view/chat-pane-address'
 import { liveTabTitle } from './chat-chips-model'
 import { selectChatRoomTab } from './chat-room-actions'
 import { ROOM_TAB_SECTIONS, roomTabSection } from './chat-room-model'
@@ -22,20 +25,28 @@ const ROW = cn(
   ROOM_FOCUS_RING
 )
 
-/** The chat tab behind a sidebar agent row; pane keys are `<tab id>:<leaf id>`. */
-function useChatTabForPane(worktreeId: string, paneKey: string): Tab | null {
+/**
+ * The chat tab behind a sidebar agent row. A terminal's pane key is `<tab id>:<leaf id>`; a native
+ * chat's names its conversation, not its tab (chat-pane-address.ts), so it is matched by session.
+ */
+export function useChatTabForPane(worktreeId: string, paneKey: string): Tab | null {
   const tabId = paneKey.split(':')[0] ?? ''
-  return useAppStore(
-    (state) =>
-      state.unifiedTabsByWorktree[worktreeId]?.find(
-        (tab) => tab.id === tabId || (tab.contentType === 'terminal' && tab.entityId === tabId)
+  const sessionId = chatPaneKeySessionId(paneKey)
+  return useAppStoreKey(
+    'unifiedTabsByWorktree',
+    (tabsByWorktree) =>
+      tabsByWorktree[worktreeId]?.find((tab) =>
+        sessionId !== null
+          ? tab.contentType === 'agent-session' && tab.entityId === sessionId
+          : tab.id === tabId || (tab.contentType === 'terminal' && tab.entityId === tabId)
       ) ?? null
   )
 }
 
 /**
- * Sidebar seam: under a room's chat row, its tabs grouped into Pages, Terminals, Changes and
- * Files. Draws nothing for a chat that is not a room, or for a room with no tabs yet.
+ * Sidebar seam: under a chat's row, the tabs it opened, grouped into Pages, Terminals, Changes and
+ * Files. A room and a plain chat both list them, so a page opened from any chat shows under it.
+ * Draws nothing for a chat with no tabs yet.
  */
 export function ChatRoomTree({
   worktreeId,
@@ -46,34 +57,57 @@ export function ChatRoomTree({
 }): React.JSX.Element | null {
   const chatTab = useChatTabForPane(worktreeId, paneKey)
   const chat = chatTab ? chatKeyForTab(chatTab) : null
-  const entry = useChatRooms((s) => (chat ? s.rooms[chat] : undefined))
-  return chatTab && chat && entry?.on ? (
-    <ChatRoomTreeBody worktreeId={worktreeId} chatTab={chatTab} open={entry.treeOpen} />
+  const room = useChatRooms((s) => (chat ? s.rooms[chat]?.on === true : false))
+  const open = useChatRooms((s) => (chat ? s.rooms[chat]?.treeOpen !== false : true))
+  return chatTab && chat ? (
+    <ChatRoomTreeBody worktreeId={worktreeId} chatTab={chatTab} room={room} open={open} />
   ) : null
+}
+
+/** A plain chat's tab, shown where it is; a room's tab goes through the room. */
+function showChatTab(worktreeId: string, chatTabId: string, tabId: string, room: boolean): void {
+  if (room) {
+    selectChatRoomTab(worktreeId, chatTabId, tabId)
+    return
+  }
+  if (useAppStore.getState().activeWorktreeId !== worktreeId) {
+    activateAndRevealWorkspace(worktreeId)
+  }
+  useAppStore.getState().activateTab(tabId, { worktreeId })
 }
 
 function ChatRoomTreeBody({
   worktreeId,
   chatTab,
+  room,
   open
 }: {
   worktreeId: string
   chatTab: Tab
+  room: boolean
   open: boolean
 }): React.JSX.Element | null {
   const t = useTranslate()
   const labels = useRoomSectionLabels()
   const chat = chatKeyForTab(chatTab)
   const ownedIds = useChatOpenTabIds(worktreeId, chat)
-  const tabs = useAppStore((state) => state.unifiedTabsByWorktree[worktreeId])
-  const pages = useAppStore((state) => state.browserTabsByWorktree[worktreeId])
+  const tabs = useAppStoreKey('unifiedTabsByWorktree', (all) => all[worktreeId])
+  const pages = useAppStoreKey('browserTabsByWorktree', (all) => all[worktreeId])
   const view = useChatRoomView(worktreeId)
   const onScreen = view?.chatTabId === chatTab.id
-  const selected = useAppStore((state) =>
-    onScreen && view
-      ? (state.groupsByWorktree[worktreeId]?.find((group) => group.id === view.right)
-          ?.activeTabId ?? null)
-      : null
+  // A room's: the tab on its right side. A plain chat's: the tab in the focused pane.
+  const selected = useAppStoreFields(
+    ['activeWorktreeId', 'activeGroupIdByWorktree', 'groupsByWorktree'],
+    (state) => {
+      if (state.activeWorktreeId !== worktreeId || (room && !onScreen)) {
+        return null
+      }
+      const groupId = room && view ? view.right : state.activeGroupIdByWorktree[worktreeId]
+      return (
+        state.groupsByWorktree[worktreeId]?.find((group) => group.id === groupId)?.activeTabId ??
+        null
+      )
+    }
   )
   const owned = useMemo(
     () =>
@@ -100,10 +134,15 @@ function ChatRoomTreeBody({
           className={cn('size-3 shrink-0 transition-transform', open && 'rotate-90')}
         />
         <span className="truncate">
-          {t('fleet.chatRooms.tree.summary', 'Room · {{count}} tabs', {
-            count: owned.length,
-            defaultValue_one: 'Room · {{count}} tab'
-          })}
+          {room
+            ? t('fleet.chatRooms.tree.summary', 'Room · {{count}} tabs', {
+                count: owned.length,
+                defaultValue_one: 'Room · {{count}} tab'
+              })
+            : t('fleet.chatRooms.tree.plainSummary', '{{count}} tabs', {
+                count: owned.length,
+                defaultValue_one: '{{count}} tab'
+              })}
         </span>
       </button>
       {open ? (
@@ -121,7 +160,7 @@ function ChatRoomTreeBody({
                     tab={tab}
                     title={liveTabTitle(tab, pages)}
                     selected={tab.id === selected}
-                    onSelect={() => selectChatRoomTab(worktreeId, chatTab.id, tab.id)}
+                    onSelect={() => showChatTab(worktreeId, chatTab.id, tab.id, room)}
                   />
                 ))}
               </div>
