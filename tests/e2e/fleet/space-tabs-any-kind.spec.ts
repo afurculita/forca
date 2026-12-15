@@ -16,7 +16,8 @@ import { activeRepo, closeToasts, shownSpace, turnSpacesOn } from './spaces-e2e-
 
 // Forca fork only (fleet/plans/space-folders.md): at full width the side pane covers the workspace
 // in use, chats included; and a tab of any kind (here a chat) pinned as a space tab shows in the
-// side pane from the space's other workspaces.
+// side pane from the space's other workspaces. Both the tab's menu and the sidebar chat row's
+// menu can pin it.
 
 const SCREENSHOTS = process.env.FORCA_E2E_SCREENSHOT_DIR
 
@@ -35,7 +36,10 @@ function servePage(): Promise<{ server: Server; base: string }> {
 }
 
 /** Turns the active terminal into a native chat with a short saved conversation. */
-async function makeChat(page: Page, worktreeId: string): Promise<{ tabId: string }> {
+async function makeChat(
+  page: Page,
+  worktreeId: string
+): Promise<{ tabId: string; paneKey: string }> {
   const { paneKey } = await waitForActivePaneHookDescriptor(page)
   const terminalId = paneKey.split(':')[0] ?? ''
   const tabId = await page.evaluate(
@@ -59,7 +63,7 @@ async function makeChat(page: Page, worktreeId: string): Promise<{ tabId: string
   )
   await seedClaudeProviderSession(page, { paneKey, worktreeId, sessionId, transcriptPath })
   await toggleTerminalTabToChatView(page, { tabId: terminalId, worktreeId })
-  return { tabId }
+  return { tabId, paneKey }
 }
 
 /** The surface drawn at a point of the work area: its workspace id, or null. */
@@ -109,9 +113,7 @@ test('full width covers the workspace in use, and a pinned chat shows in the sid
 
     // Full width: the pane's surface is what you see everywhere, the chat does not show through.
     await pane.getByRole('button', { name: 'Full width' }).click()
-    const box = await orcaPage
-      .locator(`[data-workspace-surface-id="${homeId}"]`)
-      .boundingBox()
+    const box = await orcaPage.locator(`[data-workspace-surface-id="${homeId}"]`).boundingBox()
     expect(box).not.toBeNull()
     const spots = [0.1, 0.3, 0.5, 0.9].map((share) => ({
       x: (box?.x ?? 0) + (box?.width ?? 0) * share,
@@ -170,6 +172,14 @@ test('full width covers the workspace in use, and a pinned chat shows in the sid
         { main, id: chat.tabId }
       )
     ).toBe(true)
+
+    // The chat's row in the sidebar has the same item on its right-click menu.
+    await orcaPage
+      .locator(`[data-forca-space-chat="${chat.paneKey}"]`)
+      .first()
+      .click({ button: 'right' })
+    await orcaPage.getByRole('menuitem', { name: 'Make it a space tab' }).click()
+    await expect(pinned).toBeVisible()
   } finally {
     server.close()
   }
