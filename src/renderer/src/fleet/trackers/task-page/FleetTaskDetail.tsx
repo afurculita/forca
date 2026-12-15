@@ -21,6 +21,7 @@ import { FleetTaskWorkPanel } from '../work/FleetTaskWorkPanel'
 import { onFleetTasksChanged } from '../work/fleet-task-change-events'
 import { forgetFleetTaskFields, useFleetTaskFields } from './use-fleet-task-fields'
 import { FleetTaskSummaryButton, useFleetTaskSummary } from './FleetTaskSummary'
+import { StartChatButton } from './StartChatButton'
 
 export function FleetTaskDetail({
   client,
@@ -126,6 +127,7 @@ export function FleetTaskDetail({
           busy={summary.busy}
           onClick={() => void summary.run()}
         />
+        <StartChatButton task={task} />
         <Button size="sm" disabled={!task} onClick={() => task && onStart(task)}>
           <Play />
           Start workspace

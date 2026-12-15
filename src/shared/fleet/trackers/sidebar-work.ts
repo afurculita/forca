@@ -3,6 +3,7 @@
 import type { FleetGoal } from './goal-types'
 import type { Progress } from './overview-types'
 import { fleetTaskUri, type FleetTaskSummary } from './tracker-types'
+import { canStartPhase } from './phase-start'
 import { byCreation, isOpenTask, workKind, workProgressText } from './work-kinds'
 
 export type SidebarNow = { task: FleetTaskSummary; via: 'workspace' | 'chat' }
@@ -14,6 +15,8 @@ export type SidebarGoal = {
   line: string
   /** The goal's phases, oldest first, done ones included. */
   phases: FleetTaskSummary[]
+  /** The phase to start next, when none is in progress (phase B). */
+  startable: FleetTaskSummary | null
 }
 
 export type SidebarWork = {
@@ -46,11 +49,14 @@ const busiest = (a: FleetTaskSummary, b: FleetTaskSummary): number => {
 }
 
 function goalWork(goal: FleetGoal, own: FleetTaskSummary[]): SidebarGoal {
+  const phases = own.filter((task) => workKind(task) === 'phase').sort(byCreation)
+  const running = phases.some((task) => task.status?.category === 'doing')
   return {
     goal,
     progress: { done: own.filter((task) => !isOpenTask(task)).length, total: own.length },
     line: workProgressText(own),
-    phases: own.filter((task) => workKind(task) === 'phase').sort(byCreation)
+    phases,
+    startable: running ? null : (phases.find(canStartPhase) ?? null)
   }
 }
 

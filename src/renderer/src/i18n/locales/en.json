@@ -36701,7 +36701,10 @@
       "more": "+{{count}} more",
       "goals": "Goals",
       "fewerGoals": "Show fewer",
-      "allGoals": "Show all goals ({{count}})"
+      "allGoals": "Show all goals ({{count}})",
+      "startTitle": "Open a new chat for this phase",
+      "start": "Start",
+      "startFailed": "Could not start the phase: {{error}}"
     },
     "screenshotSuggest": {
       "dismiss": "Not now",
@@ -36711,6 +36714,10 @@
       "promptOne": "You took a screenshot. Add it to your next message?",
       "removeOne": "Leave out {{name}}",
       "approve": "Add to message"
+    },
+    "taskPage": {
+      "startChatTitle": "Open a new chat for this task in this project",
+      "startChat": "Start chat"
     }
   },
   "projectSetup": {
