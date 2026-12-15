@@ -296,7 +296,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                 handOff
               )}
               <NativeChatWorkerAutoCloseBanner pane={activeProps} />
-              <ForcaSessionRecapStrip controller={controller} pane={props} asking={prompt !== null} />
+              <ForcaSessionRecapStrip {...{ controller, transport }} pane={props} asking={!!prompt} />
               <NativeChatDockTranscript>
                 <NativeChatWorkerChipHost chip={subagents.chip}>
                   <NativeChatContextClearFade

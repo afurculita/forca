@@ -5,7 +5,9 @@ import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
 import type { StructuredAgentSubagentRoster } from '../../../../shared/agent-session/view/structured-agent-session-subagent-roster'
 import type { NativeChatTurnActivity } from '../../../../shared/native-chat/transcript/turns/native-chat-turn-activity'
+import type { AgentSessionSlashCommand } from '../../../../shared/agent-session/agent-session-wire'
 import { SessionRecapStrip } from './SessionRecapStrip'
+import { claudeAwayRecapAsk } from './use-claude-away-recap'
 
 const TITLE_MAX = 80
 
@@ -15,6 +17,7 @@ export type SessionRecapController = {
   isWorking: boolean
   turnActivity: NativeChatTurnActivity | null
   hasOlder?: boolean
+  sessionCommands?: readonly AgentSessionSlashCommand[]
 }
 
 /** The chat's first prompt, cut short: the title of a copied recap. */
@@ -35,11 +38,14 @@ function recapTitle(messages: readonly NativeChatMessage[]): string {
 export function ForcaSessionRecapStrip({
   controller,
   pane,
-  asking
+  asking,
+  transport
 }: {
   controller: SessionRecapController
-  pane: { target: RuntimeClientTarget; sessionId: string; isVisible: boolean }
+  pane: { target: RuntimeClientTarget; sessionId: string; isVisible: boolean; agent: string }
   asking: boolean
+  /** The composer's send, so Claude's /recap goes out exactly as if typed. */
+  transport: { send: (text: string, attachments: readonly never[]) => unknown }
 }): React.JSX.Element | null {
   return (
     <SessionRecapStrip
@@ -53,6 +59,11 @@ export function ForcaSessionRecapStrip({
       waitingOnUser={asking}
       visible={pane.isVisible}
       title={recapTitle(controller.messages)}
+      askAwayRecap={claudeAwayRecapAsk({
+        agent: pane.agent,
+        sessionCommands: controller.sessionCommands,
+        send: (text) => transport.send(text, [])
+      })}
     />
   )
 }
