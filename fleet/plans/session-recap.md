@@ -130,3 +130,14 @@ recap without being opened.
 - **E. All chats at a glance.** A sidebar options menu item opens a dialog with every chat: needs
   you first, then running, then stopped, newest first. Each row shows the question, the "now"
   line or the last headline, plus file and subagent counts. Click to open the chat.
+
+## Moved to the bottom, recaps in the chat (2026-12-15)
+
+- The recap bar sits at the bottom of a chat, first in the dock above the composer. Opening it shows
+  the summary above the line, so the line stays next to the composer. Its panel button opens the
+  full recap: Summary, Agents, Files and Timeline (the worklog).
+- Coming back after the away time, with work done since: the host writes a "since you left" recap
+  into the chat as a row (`presentation: 'fleet-session-recap'`), so every return keeps its recap in
+  the history. Summaries off or failed: the row carries the facts only. The row's "Open full recap"
+  and "Show changes" open the same panel. The away time setting moved to the recap footer.
+- Claude chats also send `/recap` on return (founder's choice), so they get Claude's own recap too.

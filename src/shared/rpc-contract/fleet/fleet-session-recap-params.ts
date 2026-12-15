@@ -84,5 +84,11 @@ export const FleetSessionRecapConfigParams = lazyZodSchema(() =>
 )
 
 export const FleetSessionRecapCatchUpParams = lazyZodSchema(() =>
-  z.object({ sessionId: sessionId(), events: text(20_000), facts: facts() })
+  z.object({
+    sessionId: sessionId(),
+    events: text(20_000),
+    facts: facts(),
+    since: z.number().optional(),
+    prompts: count().optional()
+  })
 )

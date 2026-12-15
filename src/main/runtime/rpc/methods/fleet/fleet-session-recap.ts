@@ -18,6 +18,7 @@ import {
   catchUpSession,
   summarizeSession
 } from '../../../../fleet/session-recap/session-recap-summarize'
+import { catchUpIntoChat } from '../../../../fleet/session-recap/session-recap-chat-write'
 
 export const FLEET_SESSION_RECAP_METHODS = [
   defineMethod({
@@ -48,10 +49,14 @@ export const FLEET_SESSION_RECAP_METHODS = [
     ...notShared('workspace'),
     params: FleetSessionRecapCatchUpParams,
     handler: async (input, context) =>
-      catchUpSession(
-        { getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers() },
-        input,
-        context.signal
+      catchUpIntoChat(input, () =>
+        catchUpSession(
+          {
+            getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
+          },
+          input,
+          context.signal
+        )
       )
   }),
   defineMethod({

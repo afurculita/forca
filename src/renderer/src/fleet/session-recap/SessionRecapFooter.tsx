@@ -1,4 +1,5 @@
-// Forca fork: the recap's footer: which model writes the summary, its age, Refresh and Copy.
+// Forca fork: the recap's footer: which model writes the summary, its age, Refresh and Copy, and
+// after how long away a return writes a recap into the chat.
 import type React from 'react'
 import { Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
@@ -13,7 +14,9 @@ import {
 import { useTranslate } from '@/i18n/use-translate'
 import {
   isSessionRecapModel,
+  SESSION_RECAP_AWAY_MINUTES,
   SESSION_RECAP_MODELS,
+  type SessionRecapAwayMinutes,
   type SessionRecapModel,
   type SessionRecapSummary
 } from '../../../../shared/fleet/session-recap/session-recap-types'
@@ -29,6 +32,9 @@ export type SessionRecapFooterProps = {
   markdown: () => string
   /** Opens the full recap panel; absent inside the panel itself. */
   onOpenPanel?: () => void
+  /** After how many minutes away a return writes a recap into the chat (0: never). */
+  awayMinutes?: SessionRecapAwayMinutes
+  setAwayMinutes?: (minutes: SessionRecapAwayMinutes) => void
 }
 
 export function SessionRecapFooter(props: SessionRecapFooterProps): React.JSX.Element {
@@ -93,11 +99,53 @@ export function SessionRecapFooter(props: SessionRecapFooterProps): React.JSX.El
       <Button variant="link" size="inlineText" onClick={copy}>
         {t('fleet.sessionRecap.copy', 'Copy as Markdown')}
       </Button>
+      {props.awayMinutes !== undefined && props.setAwayMinutes ? (
+        <AwayMinutesSelect value={props.awayMinutes} onChange={props.setAwayMinutes} />
+      ) : null}
       {props.error ? (
         <span className="w-full text-destructive" title={props.error}>
           {t('fleet.sessionRecap.failed', 'Summary failed: {{error}}', { error: props.error })}
         </span>
       ) : null}
     </div>
+  )
+}
+
+function AwayMinutesSelect({
+  value,
+  onChange
+}: {
+  value: SessionRecapAwayMinutes
+  onChange: (minutes: SessionRecapAwayMinutes) => void
+}): React.JSX.Element {
+  const t = useTranslate()
+  const label = (minutes: SessionRecapAwayMinutes): string =>
+    minutes === 0
+      ? t('fleet.sessionRecap.awayNever', 'Never')
+      : t('fleet.sessionRecap.awayAfter', 'After {{n}} min away', { n: minutes })
+  return (
+    <span className="inline-flex items-center gap-1">
+      {t('fleet.sessionRecap.awayLabel', 'Recap when back:')}
+      <Select
+        value={String(value)}
+        onValueChange={(next) => {
+          const minutes = SESSION_RECAP_AWAY_MINUTES.find((m) => String(m) === next)
+          if (minutes !== undefined) {
+            onChange(minutes)
+          }
+        }}
+      >
+        <SelectTrigger size="xs">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {SESSION_RECAP_AWAY_MINUTES.map((minutes) => (
+            <SelectItem key={minutes} value={String(minutes)}>
+              {label(minutes)}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </span>
   )
 }

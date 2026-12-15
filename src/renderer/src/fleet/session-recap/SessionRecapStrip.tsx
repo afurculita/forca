@@ -1,9 +1,11 @@
-// Forca fork: the session recap strip under a chat's header (fleet/plans/session-recap.md, A).
-// Closed it is one line: state, what it does now, files and subagents. Open it adds the summary.
-import { useCallback, useState } from 'react'
+// Forca fork: the session recap bar at the bottom of a chat, above the composer
+// (fleet/plans/session-recap.md, A). Closed it is one line: state, what it does now, files and
+// subagents. Open it adds the summary. "Full recap" opens the panel with the summary and worklog.
+import { useCallback, useRef, useState } from 'react'
 import type React from 'react'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, PanelRightOpen } from 'lucide-react'
 import { cn } from '@/lib/class-names'
+import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { useNativeChatFileOpen } from '@/components/native-chat/links/actions/native-chat-link-click-context'
 import {
@@ -11,6 +13,7 @@ import {
   sessionRecapState
 } from '../../../../shared/fleet/session-recap/session-recap-text'
 import type {
+  SessionRecapAwayMinutes,
   SessionRecapFacts,
   SessionRecapSummary
 } from '../../../../shared/fleet/session-recap/session-recap-types'
@@ -22,10 +25,10 @@ import {
 } from './SessionRecapParts'
 import { SessionRecapDetails } from './SessionRecapDetails'
 import { SessionRecapPanel, type SessionRecapPanelTab } from './SessionRecapPanel'
-import { SessionRecapAwayCard } from './SessionRecapAwayCard'
+import { SessionRecapAwayStatus } from './SessionRecapAwayStatus'
+import { useSessionRecapPanelRequests } from './session-recap-panel-request'
 import { useSessionRecapAway } from './use-session-recap-away'
 import { useClaudeAwayRecap } from './use-claude-away-recap'
-import './session-recap-strip.css'
 import type { SessionRecapFooterProps } from './SessionRecapFooter'
 import { useChatWork } from './use-chat-work'
 import { ChatWorkLines } from './ChatWorkLines'
@@ -98,6 +101,9 @@ function SessionRecapStripBody(props: SessionRecapStripProps): React.JSX.Element
     idle: !facts.working && !props.waitingOnUser,
     ask: props.askAwayRecap
   })
+  // A recap row in the chat opens this chat's panel.
+  const anchor = useRef<HTMLDivElement | null>(null)
+  useSessionRecapPanelRequests(anchor, (tab) => setPanel({ open: true, tab }))
   const toggle = (): void => {
     const next = !open
     setOpen(next)
@@ -125,11 +131,20 @@ function SessionRecapStripBody(props: SessionRecapStripProps): React.JSX.Element
   const footer: SessionRecapFooterProps = {
     ...recap,
     markdown,
-    onOpenPanel: () => setPanel({ open: true, tab: 'summary' })
+    onOpenPanel: () => setPanel({ open: true, tab: 'summary' }),
+    ...(recap.config
+      ? {
+          awayMinutes: recap.config.awayMinutes,
+          setAwayMinutes: (awayMinutes: SessionRecapAwayMinutes) =>
+            recap.updateConfig({ awayMinutes })
+        }
+      : {})
   }
   return (
     <>
+      {away ? <SessionRecapAwayStatus away={away} /> : null}
       <SessionRecapStripView
+        anchorRef={anchor}
         facts={facts}
         summary={summary}
         waitingOnUser={props.waitingOnUser}
@@ -139,14 +154,6 @@ function SessionRecapStripBody(props: SessionRecapStripProps): React.JSX.Element
         onShowAll={(tab) => setPanel({ open: true, tab })}
         work={work.length ? <ChatWorkLines goals={work} inset /> : null}
       />
-      {away && recap.config ? (
-        <SessionRecapAwayCard
-          away={away}
-          awayMinutes={recap.config.awayMinutes}
-          setAwayMinutes={(awayMinutes) => recap.updateConfig({ awayMinutes })}
-          onShowChanges={() => setPanel({ open: true, tab: 'files' })}
-        />
-      ) : null}
       {panel.open ? (
         <SessionRecapPanel
           open
@@ -165,6 +172,7 @@ function SessionRecapStripBody(props: SessionRecapStripProps): React.JSX.Element
 
 /** The strip itself, with no data loading: the pane and the fixtures both draw it. */
 export function SessionRecapStripView({
+  anchorRef,
   facts,
   summary,
   waitingOnUser,
@@ -174,6 +182,8 @@ export function SessionRecapStripView({
   onShowAll,
   work
 }: {
+  /** The bar's root element: recap rows in the same chat pane reach it through events. */
+  anchorRef?: React.Ref<HTMLDivElement>
   facts: SessionRecapFacts
   summary: SessionRecapSummary | null
   waitingOnUser: boolean
@@ -189,31 +199,11 @@ export function SessionRecapStripView({
   const line = useHeadLine(facts, summary, waitingOnUser)
   return (
     <div
+      ref={anchorRef}
       data-forca-session-recap
-      className="@container shrink-0 border-b border-border bg-card/60 text-card-foreground"
+      className="@container shrink-0 border-t border-border bg-card/60 text-card-foreground"
     >
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={onToggle}
-        title={t('fleet.sessionRecap.toggle', 'Show or hide what this chat did')}
-        className="flex w-full min-w-0 items-center gap-2 px-3.5 py-1.5 text-left text-[12.5px] hover:bg-accent/50"
-      >
-        <SessionRecapStateDot state={state} />
-        <span className="min-w-0 flex-1 truncate">{line}</span>
-        <SessionRecapFilesPill facts={facts} />
-        {/* Narrow panes keep the line readable; the open view still lists the agents. */}
-        <span className="hidden @[520px]:contents">
-          <SessionRecapAgentsPill facts={facts} />
-        </span>
-        <ChevronDown
-          className={cn(
-            'size-3.5 shrink-0 text-muted-foreground transition-transform',
-            open && 'rotate-180'
-          )}
-        />
-      </button>
-      {work ? <div className="border-t border-border/50 py-0.5">{work}</div> : null}
+      {/* Open, the details sit above the line, so the line stays next to the composer. */}
       {open ? (
         <SessionRecapDetails
           facts={facts}
@@ -222,6 +212,42 @@ export function SessionRecapStripView({
           onShowAll={onShowAll}
         />
       ) : null}
+      {work ? <div className="border-b border-border/50 py-0.5">{work}</div> : null}
+      <div className="flex min-w-0 items-center hover:bg-accent/50">
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={onToggle}
+          title={t('fleet.sessionRecap.toggle', 'Show or hide what this chat did')}
+          className="flex min-w-0 flex-1 items-center gap-2 py-1.5 ps-3.5 pe-1 text-left text-[12.5px]"
+        >
+          <SessionRecapStateDot state={state} />
+          <span className="min-w-0 flex-1 truncate">{line}</span>
+          <SessionRecapFilesPill facts={facts} />
+          {/* Narrow panes keep the line readable; the open view still lists the agents. */}
+          <span className="hidden @[520px]:contents">
+            <SessionRecapAgentsPill facts={facts} />
+          </span>
+          <ChevronDown
+            className={cn(
+              'size-3.5 shrink-0 text-muted-foreground transition-transform',
+              !open && 'rotate-180'
+            )}
+          />
+        </button>
+        {onShowAll ? (
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            className="me-2 shrink-0"
+            title={t('fleet.sessionRecap.openPanel', 'Open full recap')}
+            aria-label={t('fleet.sessionRecap.openPanel', 'Open full recap')}
+            onClick={() => onShowAll('summary')}
+          >
+            <PanelRightOpen />
+          </Button>
+        ) : null}
+      </div>
     </div>
   )
 }

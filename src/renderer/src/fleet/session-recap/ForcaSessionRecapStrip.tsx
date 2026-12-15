@@ -34,16 +34,16 @@ function recapTitle(messages: readonly NativeChatMessage[]): string {
   return text.length > TITLE_MAX ? `${text.slice(0, TITLE_MAX - 1)}…` : text
 }
 
-/** `asking`: the agent waits on the user (a question, a permission or a form). */
+/** `prompt`: what the agent waits on the user for (a question, a permission or a form), or null. */
 export function ForcaSessionRecapStrip({
   controller,
   pane,
-  asking,
+  prompt,
   transport
 }: {
   controller: SessionRecapController
   pane: { target: RuntimeClientTarget; sessionId: string; isVisible: boolean; agent: string }
-  asking: boolean
+  prompt: unknown
   /** The composer's send, so Claude's /recap goes out exactly as if typed. */
   transport: { send: (text: string, attachments: readonly never[]) => unknown }
 }): React.JSX.Element | null {
@@ -56,7 +56,7 @@ export function ForcaSessionRecapStrip({
       working={controller.isWorking}
       now={controller.turnActivity?.text ?? null}
       partial={controller.hasOlder === true}
-      waitingOnUser={asking}
+      waitingOnUser={prompt !== null && prompt !== undefined}
       visible={pane.isVisible}
       title={recapTitle(controller.messages)}
       askAwayRecap={claudeAwayRecapAsk({

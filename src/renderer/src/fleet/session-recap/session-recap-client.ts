@@ -23,7 +23,8 @@ export function sessionRecapClient(target: RuntimeClientTarget) {
       call<SessionRecapRecord>('saveFacts', { sessionId, facts }),
     summarize: (input: SessionRecapSummarizeInput) =>
       call<SessionRecapRecord>('summarize', input, AI),
-    catchUp: (input: SessionRecapCatchUpInput) => call<SessionRecapCatchUp>('catchUp', input, AI),
+    catchUp: (input: SessionRecapCatchUpInput) =>
+      call<SessionRecapCatchUp | null>('catchUp', input, AI),
     config: () => call<SessionRecapConfig>('config'),
     setConfig: (change: Partial<SessionRecapConfig>) =>
       call<SessionRecapConfig>('setConfig', change)
