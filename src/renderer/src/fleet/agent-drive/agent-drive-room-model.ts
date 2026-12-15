@@ -14,11 +14,13 @@ export type RoomClaim =
  */
 export function roomClaim(args: {
   owner: TabOwnerLink | null
+  /** A page shared with every room stays shared when an agent drives it. */
+  shared: boolean
   chat: ChatKey
   pageWorktreeId: string
   chatWorktreeId: string | null
 }): RoomClaim {
-  if (args.chatWorktreeId !== args.pageWorktreeId) {
+  if (args.shared || args.chatWorktreeId !== args.pageWorktreeId) {
     return 'none'
   }
   return args.owner?.chat === args.chat ? 'none' : 'join'

@@ -9,6 +9,8 @@ import {
   forgetChat,
   linkTabOwner,
   parseTabOwners,
+  shareTab,
+  unshareTab,
   workspaceOwners,
   type ChatKey,
   type ClosedOwnedTab,
@@ -28,14 +30,20 @@ type TabOwnerState = {
   dropClosed: (worktreeId: string, tabId: string) => void
   /** The chat was deleted: its tabs stay open and lose their owner. */
   forgetChat: (chat: ChatKey) => void
+  /** Shows a tab in every room of the workspace, with no chat owner. */
+  share: (worktreeId: string, tabId: string) => void
+  /** Stops sharing a tab and leaves it with no owner. */
+  unshare: (worktreeId: string, tabId: string) => void
 }
 
-// One entry per tab link and per workspace's closed list, so windows saving at once keep each
-// other's. Why the delay: closing a group closes many tabs at once; one write covers them.
+// One entry per tab link, per shared tab and per workspace's closed list, so windows saving at
+// once keep each other's. Why the delay: closing a group closes many tabs at once; one write
+// covers them.
 const saved = createSharedLocalJson({
   key: STORAGE_KEY,
   parse: parseTabOwners,
-  split: (path) => path.length <= 1 || (path.length === 2 && path[1] === 'links'),
+  split: (path) =>
+    path.length <= 1 || (path.length === 2 && (path[1] === 'links' || path[1] === 'shared')),
   delayMs: 500
 })
 
@@ -56,7 +64,9 @@ export const useChatTabOwners = create<TabOwnerState>((set, get) => {
       update((state) => linkTabOwner(state, worktreeId, tabId, { chat, by, at })),
     close: (worktreeId, closed) => update((state) => closeOwnedTab(state, worktreeId, closed)),
     dropClosed: (worktreeId, tabId) => update((state) => dropClosedTab(state, worktreeId, tabId)),
-    forgetChat: (chat) => update((state) => forgetChat(state, chat))
+    forgetChat: (chat) => update((state) => forgetChat(state, chat)),
+    share: (worktreeId, tabId) => update((state) => shareTab(state, worktreeId, tabId, Date.now())),
+    unshare: (worktreeId, tabId) => update((state) => unshareTab(state, worktreeId, tabId))
   }
 })
 
@@ -89,5 +99,12 @@ export function useChatClosedTabs(worktreeId: string, chat: ChatKey | null): Clo
     useShallow((s) =>
       chat ? chatClosedTabs(workspaceOwners(s.byWorkspace, worktreeId), chat) : []
     )
+  )
+}
+
+/** Whether a tab is shown in every room of its workspace. */
+export function useIsSharedTab(worktreeId: string, tabId: string): boolean {
+  return useChatTabOwners((s) =>
+    Object.hasOwn(workspaceOwners(s.byWorkspace, worktreeId).shared, tabId)
   )
 }

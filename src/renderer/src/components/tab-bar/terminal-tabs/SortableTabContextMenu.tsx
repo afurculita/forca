@@ -18,6 +18,7 @@ import { CloseSplitPaneMenuItem } from '../pane-actions/CloseSplitPaneMenuItem'
 import { TabColorPickerRow } from './TabColorPickerRow'
 import { RetitleWithAiMenuItem, chatTabOwner } from '@/fleet/chat-naming/RetitleWithAiMenuItem'
 import { ChatExportMenuItem } from '@/fleet/chat-export/ChatExportMenuItem'
+import { ShareTabMenuItem } from '@/fleet/chat-rooms/ShareTabMenuItem'
 
 type SortableTabContextMenuProps = {
   tab: Pick<TerminalTab, 'id' | 'worktreeId' | 'color'>
@@ -167,6 +168,8 @@ export function SortableTabContextMenu({
         unifiedTabId={unifiedTabId}
         nativeChat={nativeChat}
       />
+      {/* Forca fork: share with every room, or give a shared tab to this room. */}
+      <ShareTabMenuItem worktreeId={tab.worktreeId} unifiedTabId={unifiedTabId} />
       <ContextMenuSeparator />
       <ContextMenuItem onSelect={() => closable && onClose(tab.id)} disabled={!closable}>
         <X className="size-3.5" />
