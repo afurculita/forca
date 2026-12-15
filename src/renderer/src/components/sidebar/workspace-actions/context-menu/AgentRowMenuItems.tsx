@@ -15,6 +15,7 @@ import { isAgentRowUnvisited } from '@/components/sidebar/workspace-card/activit
 import { CopyTabIdMenuItem } from '@/components/tab-bar/pane-actions/CopyTabIdMenuItem'
 import { NativeChatCliForkMenuItems } from '@/components/tab-bar/session-actions/NativeChatCliForkMenuItems'
 import { RetitleWithAiMenuItem } from '@/fleet/chat-naming/RetitleWithAiMenuItem'
+import { ChatRowMoreMenuItems } from '@/fleet/sidebar-menus/ChatRowMoreMenuItems'
 import { resolveAgentRowMenuTab, type AgentRowMenuTarget } from './agent-row-menu-target'
 
 export function AgentRowAwareMenuContent({
@@ -153,6 +154,8 @@ function AgentRowMenuItems({
           {t('auto.components.dashboard.DashboardAgentRow.b06e13fcf7', 'Dismiss agent')}
         </DropdownMenuItem>
       ) : null}
+      {/* Forca fork: open beside, move to a window, rename, pin, export, close. */}
+      {tab ? <ChatRowMoreMenuItems tab={tab} worktreeId={worktreeId} open={target.open} /> : null}
     </>
   )
 }
