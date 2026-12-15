@@ -9,6 +9,7 @@ import {
 } from '../bot-memory-line-kinds'
 import { type BotMemoryFact, parseBotMemoryFacts } from '../bot-memory-lines'
 import { containsSecretLike } from '../crash-reporting/crash-report-redaction'
+import { splitAgentMemoryTopic } from './agent-memory-topics'
 
 export const AGENT_MEMORY_SCOPES = ['you', 'project'] as const
 export type AgentMemoryScopeName = (typeof AGENT_MEMORY_SCOPES)[number]
@@ -138,7 +139,8 @@ function queryWords(query: string): string[] {
 const STOP_WORDS = new Set(['the', 'and', 'for', 'with', 'that', 'this', 'are', 'was', 'use'])
 
 function factWords(text: string): Set<string> {
-  const body = text.replace(/^[A-Za-z]+(?:\s*\([^()]*\))?\s*:\s*/, '')
+  // Forca fork: a topic tag is no part of what the fact says.
+  const body = splitAgentMemoryTopic(text).text.replace(/^[A-Za-z]+(?:\s*\([^()]*\))?\s*:\s*/, '')
   return new Set(
     body
       .toLowerCase()

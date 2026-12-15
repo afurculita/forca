@@ -29,6 +29,12 @@ const METHOD_NOT_FOUND = -32601
 
 const SCOPE = { type: 'string', enum: ['you', 'project', 'all'] }
 const KIND = { type: 'string', enum: ['rule', 'prefers', 'decided', 'lesson', 'fact'] }
+// Forca fork: the You topic a fact joins; a new name adds a topic.
+const TOPIC = {
+  type: 'string',
+  description:
+    'For facts about the person: profile, working-style, rules, tools-setup, career, life, or another existing topic'
+}
 
 const TOOLS = [
   {
@@ -56,7 +62,8 @@ const TOOLS = [
       properties: {
         fact: { type: 'string' },
         kind: KIND,
-        scope: { type: 'string', enum: ['you', 'project'] }
+        scope: { type: 'string', enum: ['you', 'project'] },
+        topic: TOPIC
       },
       required: ['fact']
     }
@@ -66,7 +73,12 @@ const TOOLS = [
     description: 'Replace the one saved line the words name with a new fact.',
     inputSchema: {
       type: 'object',
-      properties: { words: { type: 'string' }, with: { type: 'string' }, kind: KIND },
+      properties: {
+        words: { type: 'string' },
+        with: { type: 'string' },
+        kind: KIND,
+        topic: TOPIC
+      },
       required: ['words', 'with']
     }
   },

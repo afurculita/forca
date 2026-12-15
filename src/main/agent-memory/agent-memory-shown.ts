@@ -1,0 +1,43 @@
+// What a session loads of one scope's MEMORY.md: the lines up to the cap, minus (Forca fork) the
+// facts of topics read only by search, which are counted so the agent knows to look for them.
+import { loadedBotMemoryLines } from '../../shared/bot-memory-lines'
+import { AGENT_MEMORY_LOADED_LINE_CAP } from '../../shared/agent-memory/agent-memory-facts'
+import { linesForSession } from '../../shared/agent-memory/agent-memory-topics'
+import type { AgentMemoryFiles } from './agent-memory-files'
+import { agentMemoryFile as memoryPath } from './agent-memory-history'
+import type { AgentMemoryScope } from './agent-memory-scopes'
+
+export type AgentMemoryShown = {
+  scope: string
+  label: string
+  path: string
+  lines: string[]
+  omitted: number
+  /** Forca fork: facts left out because their topic is read only by search, per topic id. */
+  held?: { topic: string; count: number }[]
+}
+
+export async function shownScope(
+  files: AgentMemoryFiles,
+  scope: AgentMemoryScope,
+  askedTopics?: () => Promise<ReadonlySet<string>>
+): Promise<AgentMemoryShown> {
+  const text = (await files.read(memoryPath(scope))) ?? ''
+  const asked = scope.kind === 'you' && askedTopics ? await askedTopics() : new Set<string>()
+  // An absent file reads as one blank line otherwise.
+  const all = text.trim() === '' ? [] : text.trimEnd().split(/\r?\n/)
+  const session = linesForSession(all, asked)
+  const { lines, omitted } =
+    session.lines.length === 0
+      ? { lines: [], omitted: 0 }
+      : loadedBotMemoryLines(session.lines.join('\n'), AGENT_MEMORY_LOADED_LINE_CAP)
+  const held = [...session.held].map(([topic, count]) => ({ topic, count }))
+  return {
+    scope: scope.key,
+    label: scope.label,
+    path: memoryPath(scope),
+    lines,
+    omitted,
+    ...(held.length > 0 ? { held } : {})
+  }
+}

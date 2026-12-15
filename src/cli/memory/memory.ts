@@ -7,7 +7,22 @@ import { RuntimeClientError } from '../runtime/connection/types'
 import { pastChatsText } from './memory-past-chats'
 import { readOrcaCliVersion } from '../cli-version'
 
-type Shown = { scope: string; label: string; path: string; lines: string[]; omitted: number }
+type Shown = {
+  scope: string
+  label: string
+  path: string
+  lines: string[]
+  omitted: number
+  held?: { topic: string; count: number }[]
+}
+type Topic = { id: string; name: string; about: string; loads: 'always' | 'asked' }
+
+/** Forca fork: the facts a topic read only by search keeps out of view. */
+function heldText(held: Shown['held']): string {
+  return held && held.length > 0
+    ? `\n(Read only by search: ${held.map(({ topic, count }) => `${topic} ${count}`).join(', ')})`
+    : ''
+}
 type AddResult = { status: 'saved' | 'inbox'; scope: string; line: string }
 type MatchResult =
   | { status: 'none' }
@@ -125,7 +140,7 @@ export const MEMORY_HANDLERS: Record<string, CommandHandler> = {
         .map((scope) => {
           const lines = scope.lines.length > 0 ? scope.lines.join('\n') : '(empty)'
           const more = scope.omitted > 0 ? `\n(${scope.omitted} more lines not shown)` : ''
-          return `## ${scope.label} (${scope.path})\n${lines}${more}`
+          return `## ${scope.label} (${scope.path})\n${lines}${more}${heldText(scope.held)}`
         })
         .join('\n\n')
     )
@@ -133,10 +148,12 @@ export const MEMORY_HANDLERS: Record<string, CommandHandler> = {
   'memory add': async (ctx) => {
     const fact = required(ctx, 'fact', 'the fact')
     const kind = getOptionalStringFlag(ctx.flags, 'kind')
+    const topic = getOptionalStringFlag(ctx.flags, 'topic')
     const result = await ctx.client.call<AddResult>('memory.add', {
       ...where(ctx),
       fact,
-      ...(kind ? { kind } : {})
+      ...(kind ? { kind } : {}),
+      ...(topic ? { topic } : {})
     })
     printResult(result, ctx.json, added)
   },
@@ -149,11 +166,13 @@ export const MEMORY_HANDLERS: Record<string, CommandHandler> = {
     const words = required(ctx, 'words', 'the words of the line to replace')
     const next = required(ctx, 'with', '--with "<new fact>"')
     const kind = getOptionalStringFlag(ctx.flags, 'kind')
+    const topic = getOptionalStringFlag(ctx.flags, 'topic')
     const result = await ctx.client.call<MatchResult>('memory.replace', {
       ...where(ctx),
       words,
       with: next,
-      ...(kind ? { kind } : {})
+      ...(kind ? { kind } : {}),
+      ...(topic ? { topic } : {})
     })
     printResult(result, ctx.json, (value) => {
       const done = matched(value, words)
@@ -223,6 +242,17 @@ export const MEMORY_HANDLERS: Record<string, CommandHandler> = {
       layers.length === 0
         ? 'No memory layer is connected. The person connects one in Settings → Memory.'
         : layers.map(layerLine).join('\n')
+    )
+  },
+  'memory topics': async (ctx) => {
+    const result = await ctx.client.call<{ topics: Topic[] }>('memory.topics', {})
+    printResult(result, ctx.json, ({ topics }) =>
+      topics
+        .map(
+          (topic) =>
+            `${topic.id}: ${topic.name}${topic.loads === 'asked' ? ' (read only by search)' : ''}. ${topic.about}`
+        )
+        .join('\n')
     )
   },
   'memory sync': async (ctx) => {

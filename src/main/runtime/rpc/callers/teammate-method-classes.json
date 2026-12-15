@@ -1421,7 +1421,8 @@
     "memory.show",
     "memory.sync",
     "memory.undo",
-    "memory.layers"
+    "memory.layers",
+    "memory.topics"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],
