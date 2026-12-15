@@ -137,6 +137,8 @@ export type TopLevelView =
   | 'automations'
   | 'space'
   | 'skills'
+  // Forca fork: the Memory page.
+  | 'memory'
   | 'plugins'
   | 'artifacts'
   | 'mobile'

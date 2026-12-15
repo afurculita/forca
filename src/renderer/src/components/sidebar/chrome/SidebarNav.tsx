@@ -20,6 +20,7 @@ import { selectAppRailVisible } from '../../app-rail/app-rail-layout'
 import { useCurrentWindowProjectClaim } from '@/lib/workspace/ownership/window-ownership-client'
 import { findProjectWindowRepo } from '@/lib/workspace/creation/project-window-create-target'
 import { appStoreActions } from '@/store/actions'
+import { SidebarMemoryNavButton } from '@/fleet/memory-page/SidebarMemoryNavButton'
 
 export function shouldShowMobileButton(
   settings: Partial<Pick<GlobalSettings, 'showMobileButton'>> | null | undefined
@@ -188,6 +189,8 @@ const SidebarNav = React.memo(function SidebarNav({
               <LazySidebarTaskNavButton />
             </React.Suspense>
           )}
+          {/* Forca fork: the Memory page. */}
+          <SidebarMemoryNavButton />
           {showArtifactsButton && !appRailVisible ? (
             <ContextMenu>
               <ContextMenuTrigger asChild>

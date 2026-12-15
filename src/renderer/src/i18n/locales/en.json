@@ -3677,7 +3677,11 @@
           "setUp": "Set up GBrain",
           "settingUp": "Setting up…"
         }
-      }
+      },
+      "openHintInbox": "See and change what it knows, by topic. {{count}} facts wait in your inbox.",
+      "openHint": "See and change what it knows, by topic.",
+      "open": "Open Memory",
+      "advanced": "Advanced: sync, other apps, memory layers"
     },
     "pages": {
       "groups": {
@@ -37093,6 +37097,30 @@
     "taskPage": {
       "startChatTitle": "Open a new chat for this task in this project",
       "startChat": "Start chat"
+    },
+    "memoryPage": {
+      "title": "Memory",
+      "close": "Close",
+      "inbox": "Inbox",
+      "history": "History",
+      "shelves": "Shelves",
+      "personal": "Personal",
+      "you": "You",
+      "projects": "Projects",
+      "refused": "Not saved: it repeats a fact, or looks like a secret.",
+      "kindRule": "Rule",
+      "kindPrefers": "Prefers",
+      "kindDecided": "Decided",
+      "loads": "When agents read it",
+      "loadsAlways": "Every session reads it",
+      "loadsAsked": "Only when an agent searches",
+      "addTo": "Add to {{topic}}…",
+      "from": "From {{source}}",
+      "forget": "Forget",
+      "noFacts": "Nothing here yet.",
+      "empty": "Nothing yet. {{about}}",
+      "searchOnly": "By search",
+      "updated": "Updated {{day}}"
     }
   },
   "projectSetup": {

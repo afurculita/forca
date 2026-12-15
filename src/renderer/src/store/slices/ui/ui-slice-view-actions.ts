@@ -193,6 +193,17 @@ export function createUiViewActions(set: UISliceSet, get: UISliceGet): Partial<U
       set((state) => ({
         activeView: state.previousViewBeforePlugins
       })),
+    // Forca fork: the Memory page (fleet/memory-page).
+    openMemoryPage: () =>
+      set((state) => ({
+        activeView: 'memory',
+        previousViewBeforeMemory:
+          state.activeView === 'memory' ? state.previousViewBeforeMemory : state.activeView
+      })),
+    closeMemoryPage: () =>
+      set((state) => ({
+        activeView: state.previousViewBeforeMemory
+      })),
     setNewWorkspaceDraft: (draft) => set({ newWorkspaceDraft: draft }),
     clearNewWorkspaceDraft: () => set({ newWorkspaceDraft: null })
   }
