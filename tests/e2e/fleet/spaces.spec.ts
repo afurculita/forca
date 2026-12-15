@@ -356,7 +356,7 @@ test('spaces navigation: the All sheet and ⇧⌘P switch spaces, the dock is sh
   )
   await turnSpacesOn(orcaPage)
   await expect.poll(() => shownSpace(orcaPage)).toBe(first)
-  await expect(orcaPage.locator('[data-forca-space-today]')).toContainText(
+  await expect(orcaPage.locator('[data-forca-space-chat-list]')).toContainText(
     'Fix checkout tax rounding'
   )
 
