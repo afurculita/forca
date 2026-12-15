@@ -22,6 +22,7 @@ import { spawnSourceControlAgent } from '../../text-generation/execution/source-
 import { runGenerationRequest } from '../../text-generation/agent-generation-request'
 import { readSessionRecapConfig, saveSessionRecapSummary } from './session-recap-store'
 import { prepareRecapRetitle } from '../chat-naming/chat-retitle-from-recap'
+import { readSessionRecapBackground } from './session-recap-background'
 
 export type SessionRecapHost = {
   getAgentEnvironment: () => CommitMessageAgentEnvironmentResolvers | undefined
@@ -108,10 +109,13 @@ export async function catchUpSession(
   signal?: AbortSignal
 ): Promise<SessionRecapCatchUp> {
   const lane = `fleet-session-recap-away:${input.sessionId}`
-  const answer = await askRecapModel(host, lane, buildSessionRecapCatchUpPrompt(input), signal)
+  const background = await readSessionRecapBackground(input.sessionId)
+  const prompt = buildSessionRecapCatchUpPrompt({ ...input, background })
+  const answer = await askRecapModel(host, lane, prompt, signal)
   const parsed = parseSessionRecapAnswer(answer.raw)
   if (!parsed) {
     throw new SessionRecapUserError(`${answer.agent} gave no usable catch-up.`)
   }
-  return { headline: parsed.headline, done: parsed.done }
+  const { headline, goal, done, problems } = parsed
+  return { headline, goal, done, problems }
 }

@@ -36,16 +36,23 @@ describe('catchUpIntoChat', () => {
     const write = vi.fn()
     const answer = await catchUpIntoChat(
       INPUT,
-      async () => ({ headline: 'Fixed it', done: ['One thing'] }),
+      async () => ({
+        headline: 'Fixed it',
+        goal: 'Fix the login loop',
+        done: ['One thing'],
+        problems: ['A flaky test; still open']
+      }),
       write
     )
-    expect(answer).toEqual({ headline: 'Fixed it', done: ['One thing'] })
+    expect(answer).toMatchObject({ headline: 'Fixed it', done: ['One thing'] })
     expect(write).toHaveBeenCalledTimes(1)
     const [sessionId, text] = write.mock.calls[0]
     expect(sessionId).toBe('chat-1')
     expect(parseSessionRecapChatText(text)).toEqual({
       headline: 'Fixed it',
+      goal: 'Fix the login loop',
       done: ['One thing'],
+      problems: ['A flaky test; still open'],
       files: 1,
       added: 4,
       removed: 1,

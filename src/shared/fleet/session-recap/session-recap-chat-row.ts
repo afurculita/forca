@@ -7,12 +7,17 @@ export const SESSION_RECAP_CHAT_ID_PREFIX = 'fleet-session-recap'
 
 const TITLE = 'Recap since you left'
 const TITLE_ASKED = 'Recap you asked for'
+const GOAL = 'Goal: '
+const DONE = '- '
+const PROBLEM = '! '
 const STATS = /^Files: (\d+) \(\+(\d+) −(\d+)\) · Subagents: (\d+) · Prompts: (\d+) · Since: (\S+)$/
 
 export type SessionRecapChatRow = {
   /** Null when no model wrote one (summaries off or failed): the card shows the facts only. */
   headline: string | null
+  goal?: string | null
   done: string[]
+  problems?: string[]
   files: number
   added: number
   removed: number
@@ -28,11 +33,15 @@ const oneLine = (text: string): string => text.replace(/\s+/g, ' ').trim()
 
 export function sessionRecapChatText(row: SessionRecapChatRow): string {
   const headline = row.headline ? oneLine(row.headline) : ''
+  const goal = row.goal ? oneLine(row.goal) : ''
   const done = row.done.map(oneLine).filter(Boolean)
+  const problems = (row.problems ?? []).map(oneLine).filter(Boolean)
   return [
     row.asked ? TITLE_ASKED : TITLE,
     ...(headline ? [headline] : []),
-    ...done.map((item) => `- ${item}`),
+    ...(goal ? [`${GOAL}${goal}`] : []),
+    ...done.map((item) => `${DONE}${item}`),
+    ...problems.map((item) => `${PROBLEM}${item}`),
     `Files: ${row.files} (+${row.added} −${row.removed}) · Subagents: ${row.agents} · Prompts: ${row.prompts} · Since: ${new Date(row.since).toISOString()}`
   ].join('\n')
 }
@@ -47,10 +56,15 @@ export function parseSessionRecapChatText(text: string): SessionRecapChatRow | n
   }
   const body = lines.slice(1, -1)
   const first = body[0]
-  const headline = first !== undefined && !first.startsWith('- ') ? first : null
+  const marked = (line: string) => [GOAL, DONE, PROBLEM].some((mark) => line.startsWith(mark))
+  const headline = first !== undefined && !marked(first) ? first : null
+  const items = (mark: string) =>
+    body.filter((line) => line.startsWith(mark)).map((line) => line.slice(mark.length))
   return {
     headline,
-    done: body.filter((line) => line.startsWith('- ')).map((line) => line.slice(2)),
+    goal: items(GOAL)[0] ?? null,
+    done: items(DONE),
+    problems: items(PROBLEM),
     files: Number(stats[1]),
     added: Number(stats[2]),
     removed: Number(stats[3]),

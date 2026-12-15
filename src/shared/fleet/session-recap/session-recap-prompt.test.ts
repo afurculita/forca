@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { buildSessionRecapPrompt, parseSessionRecapAnswer } from './session-recap-prompt'
+import {
+  buildSessionRecapCatchUpPrompt,
+  buildSessionRecapPrompt,
+  parseSessionRecapAnswer
+} from './session-recap-prompt'
 import type { SessionRecapFacts } from './session-recap-types'
 
 const facts: SessionRecapFacts = {
@@ -29,11 +33,41 @@ describe('session recap title', () => {
   it('reads the title from the answer when there is one', () => {
     expect(parseSessionRecapAnswer('{"headline":"Done.","title":"Transfer-out repair"}')).toEqual({
       headline: 'Done.',
+      goal: null,
       done: [],
+      problems: [],
       now: null,
       needsYou: null,
       title: 'Transfer-out repair'
     })
     expect(parseSessionRecapAnswer('{"headline":"Done."}')).not.toHaveProperty('title')
+  })
+})
+
+describe('session recap focus', () => {
+  it('asks for the goal, outcomes and problems, not the agent steps', () => {
+    const prompt = buildSessionRecapPrompt({ events: 'x', facts })
+    expect(prompt).toContain('"goal": string | null')
+    expect(prompt).toContain('"problems": string[]')
+    expect(prompt).toContain('Do not list searches, file reads, commands run or tools used.')
+  })
+
+  it('gives the away recap the chat background', () => {
+    const prompt = buildSessionRecapCatchUpPrompt({
+      events: 'TOOL Grep: parent space',
+      facts,
+      background: 'USER: Make new pages land in the space you opened them from'
+    })
+    expect(prompt).toContain('<background>\nUSER: Make new pages land')
+    expect(prompt).toContain('"problems": string[]')
+  })
+
+  it('reads goal and problems, and keeps them empty when missing', () => {
+    expect(
+      parseSessionRecapAnswer(
+        '{"headline":"H","goal":"G","done":["a"],"problems":["p1","p2"],"now":null}'
+      )
+    ).toMatchObject({ goal: 'G', done: ['a'], problems: ['p1', 'p2'] })
+    expect(parseSessionRecapAnswer('{"headline":"H"}')).toMatchObject({ goal: null, problems: [] })
   })
 })

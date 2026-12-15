@@ -1,6 +1,6 @@
 // Forca fork: pieces shared by the recap strip (in the chat) and the peek (in the sidebar).
 import type React from 'react'
-import { Check, CircleAlert } from 'lucide-react'
+import { Check, CircleAlert, Target, TriangleAlert } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { DiffLineCounts } from '@/components/right-sidebar/source-control/listing/diff-line-counts'
 import { useTranslate } from '@/i18n/use-translate'
@@ -105,6 +105,38 @@ export function SessionRecapDoneList({
       {shown.map((item) => (
         <li key={item} className="flex gap-1.5 text-[12.5px] leading-snug">
           <Check className="mt-0.5 size-3.5 shrink-0 text-status-success" />
+          <span className="min-w-0">{item}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** What the user wants done, so the rest of the recap reads against it. */
+export function SessionRecapGoal({ text }: { text: string }): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <div className="flex gap-1.5 text-[12.5px] leading-snug text-muted-foreground">
+      <Target className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+      <span className="min-w-0">
+        <b className="font-medium text-foreground">{t('fleet.sessionRecap.goal', 'Goal:')}</b>{' '}
+        {text}
+      </span>
+    </div>
+  )
+}
+
+/** Roadblocks and problems the work hit; each says whether it is solved or still open. */
+export function SessionRecapProblemList({
+  items
+}: {
+  items: readonly string[]
+}): React.JSX.Element {
+  return (
+    <ul className="m-0 flex list-none flex-col gap-1 p-0">
+      {items.map((item) => (
+        <li key={item} className="flex gap-1.5 text-[12.5px] leading-snug">
+          <TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-status-warning" aria-hidden />
           <span className="min-w-0">{item}</span>
         </li>
       ))}

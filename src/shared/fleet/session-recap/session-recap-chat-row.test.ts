@@ -7,7 +7,9 @@ import {
 
 const ROW: SessionRecapChatRow = {
   headline: 'Added the safe-URL check.',
+  goal: null,
   done: ['Only same-site paths pass', 'Removed a helper'],
+  problems: [],
   files: 3,
   added: 131,
   removed: 21,
@@ -46,6 +48,23 @@ describe('session recap chat row', () => {
       headline: 'Two lines',
       done: ['a b']
     })
+  })
+
+  it('reads back the goal and the problems', () => {
+    const full = {
+      ...ROW,
+      goal: 'Stop links from opening outside pages',
+      problems: ['The old check let file links through; fixed by checking the scheme first']
+    }
+    const text = sessionRecapChatText(full)
+    expect(text).toContain('\nGoal: Stop links from opening outside pages\n')
+    expect(text).toContain('\n! The old check let file links through')
+    expect(parseSessionRecapChatText(text)).toEqual(full)
+  })
+
+  it('reads a row saved before goals and problems existed', () => {
+    const old = sessionRecapChatText({ ...ROW, goal: undefined, problems: undefined })
+    expect(parseSessionRecapChatText(old)).toEqual(ROW)
   })
 
   it('ignores other text', () => {
