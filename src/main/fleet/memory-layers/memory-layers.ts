@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto'
 import { readdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { botMemoryFactKeys } from '../../../shared/bot-memory-lines'
+import { isSensitiveAgentMemoryLine } from '../../../shared/agent-memory/agent-memory-topics'
 import {
   memoryLayerPreset,
   type MemoryLayerPreset,
@@ -161,7 +162,12 @@ async function memoryFacts(scopes: MemoryLayerConnection['scopes']): Promise<Set
   const facts = new Set<string>()
   for (const file of files) {
     const text = await readFile(file, 'utf8').catch(() => '')
-    for (const fact of botMemoryFactKeys(text)) {
+    // Health, money and family facts never leave this machine, even ones saved before the store.
+    const shareable = text
+      .split('\n')
+      .filter((line) => !isSensitiveAgentMemoryLine(line))
+      .join('\n')
+    for (const fact of botMemoryFactKeys(shareable)) {
       facts.add(fact)
     }
   }

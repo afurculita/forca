@@ -19,7 +19,6 @@ import {
   composeAgentMemoryFact,
   matchAgentMemoryFacts,
   refuseAgentMemoryFact,
-  searchAgentMemoryText,
   speaksForPerson
 } from '../../shared/agent-memory/agent-memory-facts'
 import {
@@ -30,6 +29,7 @@ import {
 } from '../../shared/agent-memory/agent-memory-inbox'
 import { inboxRemovalLog } from '../../shared/agent-memory/agent-memory-sync-merge'
 import {
+  isSensitiveAgentMemoryFact,
   keepAgentMemoryTopic,
   splitAgentMemoryTopic
 } from '../../shared/agent-memory/agent-memory-topics'
@@ -41,6 +41,7 @@ import {
   createAgentMemoryHistory
 } from './agent-memory-history'
 import { type AgentMemoryScope, scopeOfKey } from './agent-memory-scopes'
+import { type AgentMemorySearchHit, searchScopes } from './agent-memory-search'
 import { type AgentMemoryShown, shownScope } from './agent-memory-shown'
 
 export type { AgentMemoryShown }
@@ -74,7 +75,7 @@ export type AgentMemoryMatchResult =
       change?: BotMemoryChange
     }
 
-export type AgentMemorySearchHit = { scope: string; file: string; line: string }
+export type { AgentMemorySearchHit }
 
 export function createAgentMemoryService(deps: {
   files: AgentMemoryFiles
@@ -82,6 +83,8 @@ export function createAgentMemoryService(deps: {
   now?: () => Date
   /** Forca fork: You topics sessions read only through search. */
   askedTopics?: () => Promise<ReadonlySet<string>>
+  /** Forca fork: this is the private store, which keeps health, money and family facts, inbox-free. */
+  private?: boolean
 }) {
   const { files } = deps
   const now = deps.now ?? (() => new Date())
@@ -91,11 +94,24 @@ export function createAgentMemoryService(deps: {
   const archive = (scope: AgentMemoryScope, removed: BotMemoryChange['removed'], why: string) =>
     archiveEndedLines(files, scope, removed, `until ${botMemoryDate(now())} (${why})`)
 
+  // Forca fork: the synced memory never takes a health, money or family fact.
+  const fenced = (fact: string): AgentMemoryAddResult | null =>
+    !deps.private && isSensitiveAgentMemoryFact(fact)
+      ? { status: 'refused', reason: 'sensitive', line: fact }
+      : null
+
   const toInbox = async (
     scope: AgentMemoryScope,
     fact: string,
     caller: AgentMemoryCaller
   ): Promise<AgentMemoryAddResult> => {
+    // A private rule waits in no inbox: the person says it, or it is not kept.
+    const fence: AgentMemoryAddResult | null = deps.private
+      ? { status: 'refused', reason: 'needs-person', line: fact }
+      : fenced(fact)
+    if (fence) {
+      return fence
+    }
     const refusal = refuseAgentMemoryFact((await files.read(memoryPath(scope))) ?? '', fact)
     if (refusal) {
       return { status: 'refused', ...refusal }
@@ -123,6 +139,10 @@ export function createAgentMemoryService(deps: {
     replacing?: BotMemoryFact,
     date = botMemoryDate(now())
   ): Promise<AgentMemoryAddResult> => {
+    const fence = fenced(fact)
+    if (fence) {
+      return fence
+    }
     type Made =
       | ({ status: 'refused' } & AgentMemoryFactRefusal)
       | { status: 'saved'; change: BotMemoryChange }
@@ -232,28 +252,8 @@ export function createAgentMemoryService(deps: {
     show: async (scopes: readonly AgentMemoryScope[]): Promise<AgentMemoryShown[]> =>
       Promise.all(scopes.map((scope) => shownScope(files, scope, deps.askedTopics))),
 
-    search: async (
-      scopes: readonly AgentMemoryScope[],
-      query: string,
-      limit = 20
-    ): Promise<AgentMemorySearchHit[]> => {
-      const hits: (AgentMemorySearchHit & { score: number })[] = []
-      for (const scope of scopes) {
-        const topics = (await files.markdownIn(join(scope.folder, 'topics'))).map((name) =>
-          join('topics', name)
-        )
-        for (const file of ['MEMORY.md', 'archive.md', ...topics]) {
-          const text = (await files.read(join(scope.folder, file))) ?? ''
-          for (const hit of searchAgentMemoryText(text, query)) {
-            hits.push({ scope: scope.key, file, ...hit })
-          }
-        }
-      }
-      return hits
-        .sort((a, b) => b.score - a.score)
-        .slice(0, limit)
-        .map(({ scope, file, line }) => ({ scope, file, line }))
-    },
+    search: (scopes: readonly AgentMemoryScope[], query: string, limit = 20) =>
+      searchScopes(files, scopes, query, limit),
 
     /** Applies a tidy-up's merges and retires; the lines that leave go to the scope's archive.md. */
     tidy: async (scope: AgentMemoryScope, change: BotMemoryChange, author: AgentMemoryAuthor) => {

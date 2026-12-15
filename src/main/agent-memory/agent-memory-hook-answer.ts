@@ -6,7 +6,7 @@ import {
 } from './agent-memory-hook-decisions'
 import { parseAgentHookJson } from '../../shared/agent-hook-listener/request-body'
 import { agentMemoryInstructions } from './agent-memory-instructions'
-import { agentMemory, agentMemoryEnabled, agentMemoryScopes } from './agent-memory-runtime'
+import { agentMemoryEnabled, agentMemoryRouted, agentMemoryScopes } from './agent-memory-runtime'
 import { registeredAgentMemoryStore } from './agent-memory-store-registry'
 import type { AgentMemoryShown } from './agent-memory-service'
 import { agentMemoryTurnNotice, rememberAgentMemoryGiven } from './agent-memory-turn-notice'
@@ -78,7 +78,7 @@ export async function claudeMemoryHookAnswer(
     workspaceId: accepted?.worktreeId ?? readString(body, 'worktreeId'),
     path: readString(hook, 'cwd')
   })
-  const shown = await agentMemory().show(scopes)
+  const shown = await agentMemoryRouted().show(scopes)
   let context: string | null = null
   if (event === 'SessionStart') {
     rememberAgentMemoryGiven(key, shown)
