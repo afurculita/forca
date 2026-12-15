@@ -1,15 +1,11 @@
 // Forca fork: "while you were away" (fleet/plans/session-recap.md, D). Remembers the newest message
 // you saw in each chat and when. Coming back after the chosen minutes with new messages since then
-// gives a catch-up: the facts of only the new part, and a short summary of it.
+// writes a recap row into the chat: the facts of only the new part, and a short summary of it.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
 import { buildSessionRecapFacts } from '../../../../shared/fleet/session-recap/session-recap-facts'
 import { buildSessionRecapEvents } from '../../../../shared/fleet/session-recap/session-recap-events'
-import type {
-  SessionRecapCatchUp,
-  SessionRecapConfig,
-  SessionRecapFacts
-} from '../../../../shared/fleet/session-recap/session-recap-types'
+import type { SessionRecapConfig } from '../../../../shared/fleet/session-recap/session-recap-types'
 import { nativeChatSubagentEntries } from '@/components/native-chat/subagents/native-chat-subagent-scope'
 import { sessionRecapErrorText, type SessionRecapClient } from './session-recap-client'
 
@@ -44,9 +40,7 @@ function writeSeen(sessionId: string, seen: Seen): void {
 export type SessionRecapAway = {
   /** When you last looked. */
   since: number
-  facts: SessionRecapFacts
-  prompts: number
-  catchUp: SessionRecapCatchUp | null
+  /** The recap is being written into the chat. */
   writing: boolean
   error: string | null
   dismiss: () => void
@@ -62,11 +56,7 @@ export function useSessionRecapAway(input: {
   const { sessionId, messages, visible, config, client } = input
   const [away, setAway] = useState<{ after: string; since: number } | null>(null)
   // Keyed by the absence it describes, so an older one never shows for a newer return.
-  const [answer, setAnswer] = useState<{
-    after: string
-    catchUp: SessionRecapCatchUp | null
-    error: string | null
-  } | null>(null)
+  const [answer, setAnswer] = useState<{ after: string; error: string | null } | null>(null)
   const [writing, setWriting] = useState(false)
   const latest = useRef(messages)
   latest.current = messages
@@ -125,11 +115,11 @@ export function useSessionRecapAway(input: {
     }
   }, [away, messages])
 
-  // One catch-up per return, written once the card shows.
+  // One recap per return. The host writes it into the chat as a row, facts only when summaries
+  // are off, so it stays in the chat's history.
   const asked = useRef<string | null>(null)
   useEffect(() => {
-    const model = config?.model
-    if (!away || !part || !model || model === 'off' || asked.current === away.after) {
+    if (!away || !part || !config || asked.current === away.after) {
       return
     }
     const events = buildSessionRecapEvents(part.rows).text
@@ -139,26 +129,24 @@ export function useSessionRecapAway(input: {
     asked.current = away.after
     setWriting(true)
     client
-      .catchUp({ sessionId, events, facts: { ...part.facts, at: Date.now() } })
-      .then((catchUp) => setAnswer({ after: away.after, catchUp, error: null }))
+      .catchUp({
+        sessionId,
+        events,
+        facts: { ...part.facts, at: Date.now() },
+        since: away.since,
+        prompts: part.prompts
+      })
+      .then(() => setAnswer({ after: away.after, error: null }))
       .catch((reason: unknown) =>
-        setAnswer({ after: away.after, catchUp: null, error: sessionRecapErrorText(reason) })
+        setAnswer({ after: away.after, error: sessionRecapErrorText(reason) })
       )
       .finally(() => setWriting(false))
-  }, [away, client, config?.model, part, sessionId])
+  }, [away, client, config, part, sessionId])
 
   const dismiss = useCallback(() => setAway(null), [])
   if (!away || !part || part.rows.length === 0) {
     return null
   }
   const current = answer?.after === away.after ? answer : null
-  return {
-    since: away.since,
-    facts: part.facts,
-    prompts: part.prompts,
-    catchUp: current?.catchUp ?? null,
-    writing,
-    error: current?.error ?? null,
-    dismiss
-  }
+  return { since: away.since, writing, error: current?.error ?? null, dismiss }
 }
