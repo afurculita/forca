@@ -1,6 +1,6 @@
 # Plan: how planning and building work in Forca
 
-Status: approved 2026-12-14. Goal "Work in Forca" (forca project): phases LOCAL-220 to LOCAL-223, decision LOCAL-224. A done, B in progress.
+Status: approved 2026-12-14. Goal "Work in Forca" (forca project): phases LOCAL-220 to LOCAL-223, decision LOCAL-224. A and B done, C in progress.
 
 ## What the user asked for
 
@@ -85,3 +85,22 @@ instead of sharing the main checkout.
 - Once the chat has a session id, the task moves to In progress and remembers the chat, and the
   sidebar reads tasks again at once.
 - Until phase D adds handoff notes, the last comment on the phase before is the handoff.
+
+## Phase C notes
+
+- Decisions under Needs you get Answer, which opens the answer box under the row. The task page
+  shows the same box for an open decision, under its description (`DecisionAnswerBox`).
+- The box shows the task's options as buttons (`decisionChoices` in
+  `src/shared/fleet/trackers/decision-answer.ts`): inline `(1) … (2) …`, or a list `1. …`, `2) …`,
+  `- A: …`; the one named by "Recommendation: (n)" or "I recommend n" is marked. Picking one fills
+  the answer, which can be edited or written from scratch. ⌘Enter sends.
+- Answering (`answer-decision.ts`) adds the comment `Answer: …`, moves the task to Done, and sends
+  the chat that made the task (the oldest of its chats) a message: "Answer to KEY (title): …".
+  The message goes through the same send path as the design view; a chat mid-turn takes it next.
+- When that chat is closed, or none is known, the answer stays on the task and a toast says so.
+- Main now tells every app window when tasks or goals change, from any caller: the CLI, an agent,
+  another window (`fleetTrackers` write methods call `noteFleetTasksChanged`; channel
+  `fleet:trackers:tasksChanged`). Open task views read tasks again within 150 ms, so a decision an
+  agent creates shows under Needs you at once (LOCAL-225). Remote hosts still rely on the minute's
+  poll.
+- Decisions and checks stay out of Now and out of a chat row's task key: they wait on the user.

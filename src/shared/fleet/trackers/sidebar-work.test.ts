@@ -54,12 +54,12 @@ describe('sidebar work', () => {
     task('2', doing, { labels: ['phase'], goal: 'plan', chats: ['c1'], updated: '2026-12-09' }),
     task('3', todo, { labels: ['phase'], goal: 'plan' }),
     task('4', todo, { labels: ['verify'], goal: 'plan' }),
-    task('5', todo, { labels: ['decision'], goal: 'plan' }),
+    task('5', todo, { labels: ['decision'], goal: 'plan', chats: ['c2'] }),
     task('6', todo, { goal: 'old' }),
     task('7', done, { goal: 'finished' })
   ]
   const work = sidebarWork(tasks, [goal('plan'), goal('old', true), goal('finished')], {
-    chatIds: new Set(['c1']),
+    chatIds: new Set(['c1', 'c2']),
     linked: new Set(['forca-task:///local/p1/3'])
   })
 
@@ -85,6 +85,8 @@ describe('sidebar work', () => {
 
   it('gives each chat the task it is busiest on', () => {
     expect(work.chatTask.get('c1')?.ref.id).toBe('2')
+    // A chat that only asked a question works on nothing; the question is under Needs you.
+    expect(work.chatTask.has('c2')).toBe(false)
   })
 
   it('offers to start the next phase only when no phase is in progress', () => {
