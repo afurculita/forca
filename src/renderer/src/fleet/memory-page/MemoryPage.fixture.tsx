@@ -1,0 +1,69 @@
+import { defineFixture } from '../../component-fixtures/component-fixture'
+import type { AgentMemoryOverview } from '../../../../shared/agent-memory/agent-memory-overview-types'
+import { mergeAgentMemoryTopics } from '../../../../shared/agent-memory/agent-memory-topics'
+import { MemoryPageBody } from './MemoryPage'
+
+const you = [
+  '# Memory',
+  '',
+  '- 2026-12-15 Rule: Commit or push only when asked · topic: rules · from: Claude chat "release"',
+  '- 2026-12-15 Prefers: Simple English, short sentences · topic: working-style',
+  '- 2026-12-14 Fact: Agent shells get plain gh; the op alias needs a TTY · topic: tools-setup · from: Codex chat "git"',
+  '- 2026-12-14 Fact: In zsh, pass several paths as an array · topic: tools-setup · from: nightly review',
+  '- 2026-12-13 Fact: Solo developer building a desktop app for agents · topic: profile',
+  '- 2026-12-10 Rule: Ask recruiters for the full job description before a call · topic: career',
+  '- 2026-08-19 Fact: Trains for trail marathons · topic: life',
+  '- 2026-07-11 Fact: Reads mostly history and science · topic: reading'
+].join('\n')
+
+const project = [
+  '- 2026-12-15 Lesson: Run pnpm install --offline in a temp worktree; do not symlink node_modules',
+  '- 2026-12-15 Fact: Plans live in the Tasks page, project "forca"',
+  '- 2026-12-14 Rule: Format with oxfmt and lint with oxlint',
+  '- 2026-12-13 Decided: GBrain is the local memory layer'
+].join('\n')
+
+const overview: AgentMemoryOverview = {
+  scopes: [
+    { key: 'you', label: 'You', text: you },
+    { key: 'project:forca', label: 'forca', text: project },
+    {
+      key: 'project:site',
+      label: 'site',
+      text: '- 2026-11-02 Lesson: Measure with Lighthouse first'
+    }
+  ],
+  inbox: [
+    {
+      number: 1,
+      scopeKey: 'you',
+      date: '2026-12-15',
+      text: 'Prefers: dark mode',
+      source: 'Claude chat'
+    }
+  ],
+  reflect: null,
+  sync: {
+    remote: null,
+    lastSyncAt: null,
+    lastError: null,
+    reflectHost: null,
+    reflectsHere: true,
+    thisMachine: 'mac'
+  },
+  topics: mergeAgentMemoryTopics([{ id: 'reading', name: 'Reading', about: 'Reading habits' }])
+}
+
+const refresh = async (): Promise<void> => {}
+
+// You: the starter topics, one row each, plus a topic an agent added (Reading).
+export const topics = defineFixture({
+  width: 1100,
+  render: () => <MemoryPageBody overview={overview} refresh={refresh} />
+})
+
+// One topic open: its facts, the add box and when agents read it.
+export const topicOpen = defineFixture({
+  width: 1100,
+  render: () => <MemoryPageBody overview={overview} refresh={refresh} initialTopic="tools-setup" />
+})

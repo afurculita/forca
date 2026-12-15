@@ -1,0 +1,23 @@
+// Forca fork: the Memory page's calls beyond Settings → Memory's: adding into a topic, and the
+// person's changes to a topic.
+import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import type {
+  AgentMemoryTopic,
+  AgentMemoryTopicLoads
+} from '../../../../shared/agent-memory/agent-memory-topics'
+
+const LOCAL = { kind: 'local' } as const
+
+export const memoryPageRpc = {
+  add: (scopeKey: string, fact: string, into: { topic?: string; kind?: string }) =>
+    callRuntimeRpc(LOCAL, 'memory.add', { scopeKey, fact, ...into }),
+  setTopic: (
+    id: string,
+    change: { name?: string; about?: string; loads?: AgentMemoryTopicLoads }
+  ) =>
+    callRuntimeRpc<{ topics: AgentMemoryTopic[] }>(LOCAL, 'memory.topics', {
+      action: 'set',
+      id,
+      ...change
+    })
+}
