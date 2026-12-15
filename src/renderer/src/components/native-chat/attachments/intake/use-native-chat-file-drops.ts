@@ -9,6 +9,7 @@ import { useNativeChatFileAttachmentActions } from './use-native-chat-file-attac
 import { useNativeChatPaneFileDropClaim } from './NativeChatPaneFileDropSurface'
 import type { NativeChatAttachmentFocusOptions } from '../uploads/native-chat-resolved-path-ownership'
 import type { NativeChatPaneDropClaim } from './native-chat-pane-file-drop'
+import { useScreenshotAttachTarget } from '@/fleet/screenshot-suggest/screenshot-suggest-store'
 
 type Args = UseNativeChatExternalAttachmentsArgs &
   Pick<NativeChatPaneDropClaim, 'scopeEditor' | 'imageSlot'> &
@@ -40,6 +41,7 @@ export function useNativeChatFileDrops(args: Args) {
       external.captureExternalDrop(() => destinationRef.current === destinationKey)
   })
   const { captureReservedAttachments } = external
+  useScreenshotAttachTarget(args.draftScopeKey ?? args.paneKey, external.attachExternalPaths)
   // A paste's files keep this destination, which a later retarget or deletion cancels.
   const captureCopiedFiles = useCallback(
     (options?: NativeChatAttachmentFocusOptions) =>

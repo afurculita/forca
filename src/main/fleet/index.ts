@@ -15,6 +15,7 @@ import { outsideLinkModeKnown, routeOutsideLink } from './link/outside-link-rout
 import { registerSpaceFoldersIpc } from './spaces/space-folders-ipc'
 import { configureNodeToolchain } from './node-toolchain/node-toolchain-install'
 import { installAgentSandboxDenials } from './agent-sandbox/agent-sandbox-denials'
+import { installScreenshotWatcher } from './screenshot-suggest/screenshot-watcher'
 
 /**
  * Forca fork entry point, called once from `src/main/index.ts` before `app.whenReady`.
@@ -50,6 +51,7 @@ export function installFleet(): void {
     registerBrowserProfileCookieIpc()
     registerAgentWheelIpc()
     installAgentSandboxDenials()
+    installScreenshotWatcher()
     for (const url of pendingLinks.splice(0)) {
       routeOutsideLink(url)
     }
