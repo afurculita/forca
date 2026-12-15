@@ -19,6 +19,7 @@ const tab = (id: string, groupId: string): Tab => ({
 describe('chat chips', () => {
   it('lists open and closed tabs in the order the chat opened them', () => {
     const owners: WorkspaceTabOwners = {
+      shared: {},
       links: {
         late: { chat: 'session:s1', by: 'agent', at: 30 },
         early: { chat: 'session:s1', by: 'user', at: 10 },

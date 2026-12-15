@@ -36216,6 +36216,13 @@
       "sitePlaceholder": "example.com"
     },
     "chatRooms": {
+      "shared": {
+        "share": "Share with all rooms",
+        "give": "Give to this room",
+        "sharedToast": "Shared with all rooms",
+        "givenToast": "Now only in this room",
+        "undo": "Undo"
+      },
       "chips": {
         "showBeside": "Show beside the chat",
         "reopen": "Closed. Click to open it again",

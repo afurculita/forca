@@ -20,6 +20,7 @@ import { isRevealOrEditorOpenBlocked } from '@/lib/files/os-open/local-path-open
 import { formatClipboardFilePath } from '@/lib/clipboard/clipboard-file-path'
 import { TabWorkspaceLayoutMenuSection } from '../pane-actions/TabWorkspaceLayoutMenuSection'
 import { CopyTabIdMenuItem } from '../pane-actions/CopyTabIdMenuItem'
+import { ShareTabMenuItem } from '@/fleet/chat-rooms/ShareTabMenuItem'
 import { isVirtualEditorFile } from '@/store/slices/editor/tabs/editor-tab-content-type'
 import { CloseSplitPaneMenuItem } from '../pane-actions/CloseSplitPaneMenuItem'
 
@@ -139,6 +140,8 @@ export function EditorFileTabContextMenu({
             : formatClipboardFilePath(file.filePath, revealOwner)
         }}
       />
+      {/* Forca fork: share with every room, or give a shared tab to this room. */}
+      <ShareTabMenuItem worktreeId={file.worktreeId} unifiedTabId={unifiedTabId} />
       <ContextMenuSeparator />
       <ContextMenuItem onSelect={onClose}>
         <X className="size-3.5" />

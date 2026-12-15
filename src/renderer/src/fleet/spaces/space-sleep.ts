@@ -27,23 +27,28 @@ function roomIsBusy(state: AppState, chat: ChatKey): boolean {
   return agent === 'working' || agent === 'waiting' || agent === 'blocked'
 }
 
-/** Every browser page that belongs to a room, with what keeps it awake. */
+/**
+ * Every browser page that belongs to a room or is shared with all rooms, with what keeps it awake.
+ */
 function roomPages(state: AppState): SleepCandidate[] {
   const rooms = useChatRooms.getState().rooms
   const owners = useChatTabOwners.getState().byWorkspace
   const candidates: SleepCandidate[] = []
   for (const [worktreeId, tabs] of ownWorkspaceEntries(state.unifiedTabsByWorktree)) {
     const space = spaceOfWorktree(state, worktreeId)
-    const links = workspaceOwners(owners, worktreeId).links
+    const { links, shared } = workspaceOwners(owners, worktreeId)
     for (const tab of space ? tabs : []) {
       const chat = links[tab.id]?.chat
-      if (tab.contentType !== 'browser' || !chat || rooms[chat]?.on !== true || !space) {
+      const inRoom = chat !== undefined && rooms[chat]?.on === true
+      // A shared page sleeps with the space's rooms; no single chat keeps it awake.
+      const isShared = Object.hasOwn(shared, tab.id)
+      if (tab.contentType !== 'browser' || (!inRoom && !isShared) || !space) {
         continue
       }
       const browserTab = state.browserTabsByWorktree[worktreeId]?.find(
         (entry) => entry.id === tab.entityId
       )
-      const roomBusy = roomIsBusy(state, chat)
+      const roomBusy = chat && inRoom ? roomIsBusy(state, chat) : false
       for (const page of state.browserPagesByWorkspace[tab.entityId] ?? []) {
         candidates.push({
           pageId: page.id,

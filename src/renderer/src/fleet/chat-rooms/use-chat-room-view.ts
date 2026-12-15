@@ -52,11 +52,12 @@ export function useChatSideView(worktreeId: string): ChatSideView | null {
 }
 
 /**
- * The right-pane tabs the side of the chat on the left shows: its own, and those with no living
- * owner (see chatSideTabIds). Empty with no chat on the left.
+ * The right-pane tabs the side of the chat on the left shows: shared tabs first, then its own and
+ * those with no living owner (see chatSideTabIds). Empty with no chat on the left.
  */
 export function useChatSideTabIds(worktreeId: string, view: ChatSideView | null): string[] {
   const links = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId).links)
+  const shared = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId).shared)
   return useAppStoreFields(
     ['groupsByWorktree', 'unifiedTabsByWorktree'],
     useShallow((state) =>
@@ -67,6 +68,7 @@ export function useChatSideTabIds(worktreeId: string, view: ChatSideView | null)
                 ?.tabOrder ?? [],
             tabs: state.unifiedTabsByWorktree[worktreeId] ?? [],
             links,
+            shared,
             chat: view.chat
           })
         : []

@@ -28,9 +28,16 @@ export type ClosedOwnedTab = {
   closedAt: number
 }
 
+/**
+ * A tab shown in every room of the workspace. It has no chat owner. `from` is the chat that owned it
+ * before it was shared, so Undo can give it back.
+ */
+export type SharedTab = { at: number; from?: ChatKey }
+
 export type WorkspaceTabOwners = {
   links: Record<string, TabOwnerLink>
   closed: ClosedOwnedTab[]
+  shared: Record<string, SharedTab>
 }
 
 export type TabOwnersByWorkspace = Record<string, WorkspaceTabOwners>
@@ -38,7 +45,7 @@ export type TabOwnersByWorkspace = Record<string, WorkspaceTabOwners>
 /** Oldest closed records go first past this, per workspace. */
 export const MAX_CLOSED_TABS_PER_WORKSPACE = 200
 
-const EMPTY: WorkspaceTabOwners = { links: {}, closed: [] }
+const EMPTY: WorkspaceTabOwners = { links: {}, closed: [], shared: {} }
 
 export function isChatKey(value: unknown): value is ChatKey {
   return (
@@ -52,7 +59,7 @@ export function workspaceOwners(state: TabOwnersByWorkspace, worktreeId: string)
   return state[worktreeId] ?? EMPTY
 }
 
-/** Records the owner of an open tab. A newer link replaces an older one. */
+/** Records the owner of an open tab. A newer link replaces an older one, and ends any sharing. */
 export function linkTabOwner(
   state: TabOwnersByWorkspace,
   worktreeId: string,
@@ -60,7 +67,62 @@ export function linkTabOwner(
   link: TabOwnerLink
 ): TabOwnersByWorkspace {
   const current = workspaceOwners(state, worktreeId)
-  return { ...state, [worktreeId]: { ...current, links: { ...current.links, [tabId]: link } } }
+  return {
+    ...state,
+    [worktreeId]: {
+      ...current,
+      links: { ...current.links, [tabId]: link },
+      shared: withoutKey(current.shared, tabId)
+    }
+  }
+}
+
+/** Shows a tab in every room of the workspace. Its chat link goes; `from` remembers it. */
+export function shareTab(
+  state: TabOwnersByWorkspace,
+  worktreeId: string,
+  tabId: string,
+  at: number
+): TabOwnersByWorkspace {
+  const current = workspaceOwners(state, worktreeId)
+  if (current.shared[tabId]) {
+    return state
+  }
+  const from = current.links[tabId]?.chat
+  return {
+    ...state,
+    [worktreeId]: {
+      ...current,
+      links: withoutKey(current.links, tabId),
+      shared: { ...current.shared, [tabId]: from ? { at, from } : { at } }
+    }
+  }
+}
+
+/** Stops sharing a tab without giving it an owner. */
+export function unshareTab(
+  state: TabOwnersByWorkspace,
+  worktreeId: string,
+  tabId: string
+): TabOwnersByWorkspace {
+  const current = state[worktreeId]
+  if (!current?.shared[tabId]) {
+    return state
+  }
+  return { ...state, [worktreeId]: { ...current, shared: withoutKey(current.shared, tabId) } }
+}
+
+export function isSharedTab(owners: WorkspaceTabOwners, tabId: string): boolean {
+  return Object.hasOwn(owners.shared, tabId)
+}
+
+function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T> {
+  if (!Object.hasOwn(record, key)) {
+    return record
+  }
+  const next = { ...record }
+  delete next[key]
+  return next
 }
 
 /**
@@ -78,7 +140,10 @@ export function ownerThroughTerminal(
   return owners.links[chat.slice('tab:'.length)]?.chat ?? chat
 }
 
-/** Turns an owned tab's link into a closed record. Tabs with no owner are left alone. */
+/**
+ * Turns an owned tab's link into a closed record. A shared tab just stops being shared: it is
+ * closed in every room. Tabs with no owner are left alone.
+ */
 export function closeOwnedTab(
   state: TabOwnersByWorkspace,
   worktreeId: string,
@@ -86,6 +151,9 @@ export function closeOwnedTab(
 ): TabOwnersByWorkspace {
   const current = state[worktreeId]
   const link = current?.links[closed.tabId]
+  if (current?.shared[closed.tabId]) {
+    return unshareTab(state, worktreeId, closed.tabId)
+  }
   if (!current || !link) {
     return state
   }
@@ -95,7 +163,11 @@ export function closeOwnedTab(
   const others = current.closed.filter((entry) => entry.tabId !== closed.tabId)
   return {
     ...state,
-    [worktreeId]: { links, closed: [...others, record].slice(-MAX_CLOSED_TABS_PER_WORKSPACE) }
+    [worktreeId]: {
+      ...current,
+      links,
+      closed: [...others, record].slice(-MAX_CLOSED_TABS_PER_WORKSPACE)
+    }
   }
 }
 
@@ -115,19 +187,32 @@ export function dropClosedTab(
   }
 }
 
-/** A deleted chat loses every link and closed record. Its tabs stay open with no owner. */
+/**
+ * A deleted chat loses every link and closed record. Its tabs stay open with no owner. Shared tabs
+ * stay shared; only their memory of that chat goes.
+ */
 export function forgetChat(state: TabOwnersByWorkspace, chat: ChatKey): TabOwnersByWorkspace {
   let next = state
   for (const [worktreeId, owners] of Object.entries(state)) {
     const links = Object.entries(owners.links).filter(([, link]) => link.chat !== chat)
     const closed = owners.closed.filter((entry) => entry.chat !== chat)
+    const sharedFrom = Object.values(owners.shared).some((entry) => entry.from === chat)
     if (
       links.length === Object.keys(owners.links).length &&
-      closed.length === owners.closed.length
+      closed.length === owners.closed.length &&
+      !sharedFrom
     ) {
       continue
     }
-    next = { ...next, [worktreeId]: { links: Object.fromEntries(links), closed } }
+    const shared = sharedFrom
+      ? Object.fromEntries(
+          Object.entries(owners.shared).map(([tabId, entry]) => [
+            tabId,
+            entry.from === chat ? { at: entry.at } : entry
+          ])
+        )
+      : owners.shared
+    next = { ...next, [worktreeId]: { links: Object.fromEntries(links), closed, shared } }
   }
   return next
 }
@@ -175,6 +260,14 @@ function parseLink(value: unknown): TabOwnerLink | null {
   return typeof record.at === 'number' ? { chat: record.chat, by: record.by, at: record.at } : null
 }
 
+function parseShared(value: unknown): SharedTab | null {
+  const record = asRecord(value)
+  if (!record || typeof record.at !== 'number') {
+    return null
+  }
+  return isChatKey(record.from) ? { at: record.at, from: record.from } : { at: record.at }
+}
+
 function parseClosed(value: unknown): ClosedOwnedTab | null {
   const record = asRecord(value)
   if (
@@ -219,7 +312,15 @@ export function parseTabOwners(raw: unknown): TabOwnersByWorkspace {
     const closed = (Array.isArray(record.closed) ? record.closed : [])
       .map(parseClosed)
       .filter((entry): entry is ClosedOwnedTab => entry !== null)
-    result[worktreeId] = { links, closed }
+    const shared: Record<string, SharedTab> = {}
+    for (const [tabId, entry] of Object.entries(asRecord(record.shared) ?? {})) {
+      const parsed = parseShared(entry)
+      // A tab is shared or owned, never both; the link wins, as the newer meaning is unknown.
+      if (parsed && !links[tabId]) {
+        shared[tabId] = parsed
+      }
+    }
+    result[worktreeId] = { links, closed, shared }
   }
   return result
 }
