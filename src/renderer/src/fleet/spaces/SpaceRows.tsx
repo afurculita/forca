@@ -3,6 +3,7 @@ import { CompactAgentRow } from '../session-recap/CompactAgentRowWithRecap'
 import { activateWorktreeAgentPane } from '@/components/sidebar/workspace-card/activity/use-worktree-agent-activation'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 import { ChatRoomTree } from '../chat-rooms/ChatRoomTree'
+import { useIsChatOnScreen } from '../chat-rooms/use-chat-on-screen'
 import { useAppStore } from '@/store/index'
 import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import WorktreeContextMenu from '@/components/sidebar/workspace-actions/context-menu/WorktreeContextMenu'
@@ -29,10 +30,13 @@ export function SpaceChatRow({
   now: number
 }): React.JSX.Element {
   const worktree = useAppStore((state) => findWorktreeById(state, row.tab.worktreeId))
+  // The chat you are in shows as active, the way the workspace card's agent list does.
+  const onScreen = useIsChatOnScreen(row.tab.worktreeId, row.activationPaneKey ?? row.paneKey)
   const chat = (
     <CompactAgentRow
       agent={row}
       now={now}
+      isFocusedPane={onScreen}
       showModel={false}
       onActivate={(tabId, paneKey) => openChat(row, tabId, paneKey)}
     />
