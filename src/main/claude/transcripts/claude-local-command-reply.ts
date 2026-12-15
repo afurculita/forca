@@ -5,6 +5,7 @@ import { asRecord } from '../../ai-vault/parsing/session-record-fields'
 import { localCommandStdoutText } from '../../../shared/native-chat/tools/native-chat-command-output'
 import { claudeText } from '../structured/journal/claude-structured-item-translation'
 import { claudeMessageWithoutSyntheticText } from '../structured/journal/claude-internal-message-content'
+import { forcaClaudeAwaySummaryText } from '../../fleet/session-recap/claude-away-summary'
 
 /**
  * Only reporting commands like /recap replay; effect-only feedback (/model, /color) stays hidden.
@@ -15,7 +16,7 @@ export function claudeLocalCommandReplyText(row: Record<string, unknown>): strin
     row.subtype === 'local_command' &&
     asRecord(row.commandRun)?.command === 'recap'
     ? localCommandStdoutText(claudeText(row.content) ?? '')
-    : null
+    : forcaClaudeAwaySummaryText(row)
 }
 
 /** The live stream frame a saved transcript row replays as; restore and catch-up keys must agree. */

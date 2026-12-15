@@ -24,6 +24,7 @@ import { SessionRecapDetails } from './SessionRecapDetails'
 import { SessionRecapPanel, type SessionRecapPanelTab } from './SessionRecapPanel'
 import { SessionRecapAwayCard } from './SessionRecapAwayCard'
 import { useSessionRecapAway } from './use-session-recap-away'
+import { useClaudeAwayRecap } from './use-claude-away-recap'
 import './session-recap-strip.css'
 import type { SessionRecapFooterProps } from './SessionRecapFooter'
 import { useChatWork } from './use-chat-work'
@@ -62,6 +63,8 @@ export type SessionRecapStripProps = SessionRecapSource & {
   title: string
   /** The pane is on screen; time away counts from when it last was. */
   visible: boolean
+  /** Sends Claude's /recap when you come back; null for chats that cannot take it. */
+  askAwayRecap: (() => void) | null
 }
 
 /** Shown once the chat has messages; nothing before the first one. */
@@ -89,6 +92,11 @@ function SessionRecapStripBody(props: SessionRecapStripProps): React.JSX.Element
     visible: props.visible,
     config: recap.config,
     client: recap.client
+  })
+  useClaudeAwayRecap({
+    awaySince: away?.since ?? null,
+    idle: !facts.working && !props.waitingOnUser,
+    ask: props.askAwayRecap
   })
   const toggle = (): void => {
     const next = !open
