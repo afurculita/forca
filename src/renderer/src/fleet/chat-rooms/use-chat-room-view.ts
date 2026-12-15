@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
-import { useAppStore } from '@/store/index'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import type { TabGroupWorktreeSnapshot } from '@/components/tab-group/workspace-model/useTabGroupItemProjections'
 import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
+import { filledRoomLayout } from './chat-room-fill'
 import {
   foldRoomSplit,
   leftPaneChat,
@@ -32,7 +33,7 @@ export function useChatRoomView(worktreeId: string): ChatRoomView | null {
  */
 export function useChatSideView(worktreeId: string): ChatSideView | null {
   const panes = useChatRooms((s) => s.panes[worktreeId])
-  const key = useAppStore((state) => {
+  const key = useAppStoreFields(['groupsByWorktree', 'unifiedTabsByWorktree'], (state) => {
     const left = leftPaneChat(
       state.groupsByWorktree[worktreeId] ?? [],
       state.unifiedTabsByWorktree[worktreeId] ?? [],
@@ -56,7 +57,8 @@ export function useChatSideView(worktreeId: string): ChatSideView | null {
  */
 export function useChatSideTabIds(worktreeId: string, view: ChatSideView | null): string[] {
   const links = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId).links)
-  return useAppStore(
+  return useAppStoreFields(
+    ['groupsByWorktree', 'unifiedTabsByWorktree'],
     useShallow((state) =>
       view
         ? chatSideTabIds({
@@ -121,20 +123,29 @@ export function useEmptyChatRoomSide(worktreeId: string): ChatSideView | null {
 }
 
 /**
- * Layout seam for TabGroupSplitNodeTree: while the plain chat on the left has nothing
- * to show on the right, the split is drawn as the chat pane alone, at full width. The right
- * pane stays in main's layout (other chats' tabs keep their pages) and comes back with the chat's
- * first tab there.
+ * Layout seam for TabGroupSplitNodeTree. A room that fills the window draws as its split alone,
+ * over the whole work area; `path` is that split's place in the real layout, so its divider saves
+ * to the right split. Other panes stay in main's layout (terminals and pages keep running) and come
+ * back when the person goes to one of their tabs. While the plain chat on the left has nothing to
+ * show on the right, the split is drawn as the chat pane alone.
  */
 export function useChatRoomShownLayout(
   worktreeId: string,
   layout: TabGroupLayoutNode
-): TabGroupLayoutNode {
+): { layout: TabGroupLayoutNode; path: string } {
   const folded = useFoldedChatSide(worktreeId)
+  const room = useChatRoomView(worktreeId)
+  const filled = useChatRooms((s) => s.filled[worktreeId] === true)
   const left = folded?.left
   const right = folded?.right
-  return useMemo(
-    () => (left && right ? foldRoomSplit(layout, { left, right }) : layout),
-    [layout, left, right]
-  )
+  const roomLeft = filled ? room?.left : undefined
+  const roomRight = filled ? room?.right : undefined
+  return useMemo(() => {
+    const fill =
+      roomLeft && roomRight ? filledRoomLayout(layout, { left: roomLeft, right: roomRight }) : null
+    if (fill) {
+      return fill
+    }
+    return { layout: left && right ? foldRoomSplit(layout, { left, right }) : layout, path: '' }
+  }, [layout, left, right, roomLeft, roomRight])
 }

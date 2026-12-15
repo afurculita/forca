@@ -22,22 +22,21 @@ chmodSync(wrapperPath, 0o755)
 
 test.use({ orcaAppExtraEnv: { PATH: `${stubRoot}${path.delimiter}${process.env.PATH ?? ''}` } })
 
-/** The tab in view in the focused pane, and how many chat tabs the workspace has. */
-function screenState(page: Page): Promise<{ active: string; chats: number }> {
+/** The tab in view in the focused pane, that pane, and how many chat tabs the workspace has. */
+function screenState(page: Page): Promise<{ active: string; group: string; chats: number }> {
   return page.evaluate(() => {
     const state = window.__store!.getState()
     const id = state.activeWorktreeId ?? ''
-    const group = state.groupsByWorktree[id]?.find(
-      (entry) => entry.id === state.activeGroupIdByWorktree[id]
-    )
+    const groupId = state.activeGroupIdByWorktree[id] ?? ''
+    const group = state.groupsByWorktree[id]?.find((entry) => entry.id === groupId)
     const chats = (state.unifiedTabsByWorktree[id] ?? []).filter(
       (tab) => tab.contentType === 'agent-session'
     ).length
-    return { active: group?.activeTabId ?? '', chats }
+    return { active: group?.activeTabId ?? '', group: groupId, chats }
   })
 }
 
-test('the quick prompt starts a new chat as a clean room, and Back returns to the old one', async ({
+test('the quick prompt starts a new chat as a room that fills the window, and Back returns to the old one', async ({
   orcaPage
 }) => {
   const T = { timeout: 30_000 }
@@ -69,16 +68,7 @@ test('the quick prompt starts a new chat as a clean room, and Back returns to th
     .click({ force: true })
   const chatBox = orcaPage.locator('[data-native-chat-root="true"]').last().getByRole('textbox')
   await expect(chatBox).toBeVisible(T)
-  // The chat alone in its pane, as in a space of chats: a new room then takes that pane over.
-  await orcaPage.evaluate(() => {
-    const state = window.__store!.getState()
-    const id = state.activeWorktreeId ?? ''
-    for (const tab of state.unifiedTabsByWorktree[id] ?? []) {
-      if (tab.contentType === 'terminal') {
-        state.closeUnifiedTab(tab.id)
-      }
-    }
-  })
+  // The chat shares its pane with the workspace's terminal: the room gets panes of its own.
   await chatBox.click({ force: true })
   await orcaPage.keyboard.type('first chat')
   await orcaPage.keyboard.press('Enter')
@@ -106,11 +96,20 @@ test('the quick prompt starts a new chat as a clean room, and Back returns to th
   await expect.poll(async () => (await screenState(orcaPage)).active, T).not.toBe(first.active)
   const second = await screenState(orcaPage)
   await expect(orcaPage.locator('[data-chat-room-cover="empty"]')).toBeVisible(T)
+  // The room fills the window: the old chat's pane (with its terminal) is out of sight.
+  const oldPane = orcaPage.locator(`[data-tab-group-body-id="${first.group}"]`)
+  await expect(oldPane).toHaveCount(0)
   const back = orcaPage.locator(`[data-chat-room-back="${first.active}"]`)
   await expect(back).toBeVisible(T)
   await orcaPage.screenshot({ path: '/tmp/forca-quick-chat-room.png' })
+  // The header toggle shows the other panes beside the room, and hides them again.
+  await orcaPage.locator('[data-chat-room-fill="on"]').click()
+  await expect(oldPane).toHaveCount(1)
+  await orcaPage.locator('[data-chat-room-fill="off"]').click()
+  await expect(oldPane).toHaveCount(0)
   await back.click()
   await expect.poll(async () => (await screenState(orcaPage)).active, T).toBe(first.active)
+  await expect(oldPane).toHaveCount(1)
 
   // ⌥Enter: a third chat starts in the background; the chat on screen stays.
   await openPrompt()

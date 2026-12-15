@@ -41,7 +41,12 @@ describe('backTarget', () => {
 })
 
 describe('isTabOnScreen', () => {
-  const groups = { w: [{ activeTabId: 'a' }, { activeTabId: 'b' }] }
+  const groups = {
+    w: [
+      { id: 'g1', activeTabId: 'a' },
+      { id: 'g2', activeTabId: 'b' }
+    ]
+  }
 
   it("is true only for a pane's shown tab in the workspace on screen", () => {
     expect(
@@ -60,6 +65,16 @@ describe('isTabOnScreen', () => {
       isTabOnScreen(
         { activeWorktreeId: 'x', groupsByWorktree: groups },
         { worktreeId: 'w', tabId: 'a' }
+      )
+    ).toBe(false)
+  })
+
+  it('is false for a tab whose pane a room filling the window hides', () => {
+    expect(
+      isTabOnScreen(
+        { activeWorktreeId: 'w', groupsByWorktree: groups },
+        { worktreeId: 'w', tabId: 'b' },
+        (groupId) => groupId === 'g2'
       )
     ).toBe(false)
   })

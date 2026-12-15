@@ -1,5 +1,5 @@
-import { ListTree, MessageSquare, MoreHorizontal } from 'lucide-react'
-import { useAppStore } from '@/store/index'
+import { ListTree, Maximize2, MessageSquare, Minimize2, MoreHorizontal } from 'lucide-react'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
@@ -17,6 +17,7 @@ import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-ag
 import { getAgentRowPrimaryText } from '../../../../shared/agent-status/presentation/agent-row-primary-text'
 import { liveTabTitle } from './chat-chips-model'
 import { setChatRoomMode } from './chat-room-actions'
+import { filledRoomLayout } from './chat-room-fill'
 import type { ChatRoomView } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import { tabAgentPaneKey } from './chat-room-status'
@@ -89,9 +90,53 @@ function TreeButton({ view, withName }: { view: ChatRoomView; withName: boolean 
           <TipText label={label} shortcut={shortcut} />
         </TooltipContent>
       </Tooltip>
+      <FillButton view={view} />
       {withName ? <ChatRoomName view={view} /> : null}
       <ChatRoomBackChip view={view} />
     </span>
+  )
+}
+
+/**
+ * Fills the window with the room, or shows the person's other panes beside it again. Only when
+ * the workspace has panes besides the room's two.
+ */
+function FillButton({ view }: { view: ChatRoomView }) {
+  const t = useTranslate()
+  const filled = useChatRooms((s) => s.filled[view.worktreeId] === true)
+  const hasOthers = useAppStoreKey(
+    'layoutByWorktree',
+    (layouts) => filledRoomLayout(layouts[view.worktreeId], view) !== null
+  )
+  if (!hasOthers) {
+    return null
+  }
+  const label = filled
+    ? t('fleet.chatRooms.room.showOthers', 'Show your other panes')
+    : t('fleet.chatRooms.room.fill', 'Fill the window with this room')
+  const Icon = filled ? Minimize2 : Maximize2
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          type="button"
+          variant="pane-title"
+          size="icon-xs"
+          data-chat-room-fill={filled ? 'on' : 'off'}
+          aria-label={label}
+          aria-pressed={filled}
+          onClick={(event) => {
+            event.stopPropagation()
+            useChatRooms.getState().setFilled(view.worktreeId, !filled)
+          }}
+        >
+          <Icon aria-hidden className="size-3" />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" sideOffset={4}>
+        {label}
+      </TooltipContent>
+    </Tooltip>
   )
 }
 
@@ -136,12 +181,12 @@ export function ChatRoomHeaderMenu({ worktreeId, tabId }: HeaderProps): React.JS
 
 /** The chat's name as its sidebar row shows it; the tab label only without a row. */
 function ChatRoomName({ view }: { view: ChatRoomView }): React.JSX.Element {
-  const chatTab = useAppStore(
-    (state) =>
-      state.unifiedTabsByWorktree[view.worktreeId]?.find((tab) => tab.id === view.chatTabId) ?? null
+  const chatTab = useAppStoreKey(
+    'unifiedTabsByWorktree',
+    (tabs) => tabs[view.worktreeId]?.find((tab) => tab.id === view.chatTabId) ?? null
   )
-  const paneKey = useAppStore((state) =>
-    chatTab ? tabAgentPaneKey(state.agentStatusByPaneKey, chatTab) : null
+  const paneKey = useAppStoreKey('agentStatusByPaneKey', (statuses) =>
+    chatTab ? tabAgentPaneKey(statuses, chatTab) : null
   )
   const fallback = chatTab ? liveTabTitle(chatTab, undefined) : ''
   const row = useWorktreeAgentRow(paneKey ?? '')
@@ -171,7 +216,7 @@ type StripProps = {
  */
 export function useChatRoomStripCover(props: StripProps): React.ReactNode {
   const view = useChatRoomView(props.worktreeId)
-  const sidebarOpen = useAppStore((state) => state.sidebarOpen)
+  const sidebarOpen = useAppStoreKey('sidebarOpen')
   if (view?.left !== props.groupId) {
     return null
   }
