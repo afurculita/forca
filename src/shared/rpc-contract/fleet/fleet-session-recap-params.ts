@@ -89,6 +89,7 @@ export const FleetSessionRecapCatchUpParams = lazyZodSchema(() =>
     events: text(20_000),
     facts: facts(),
     since: z.number().optional(),
-    prompts: count().optional()
+    prompts: count().optional(),
+    asked: z.boolean().optional()
   })
 )

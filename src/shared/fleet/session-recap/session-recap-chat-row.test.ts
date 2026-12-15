@@ -31,6 +31,13 @@ describe('session recap chat row', () => {
     expect(parseSessionRecapChatText(text)).toEqual(ROW)
   })
 
+  it('reads back a recap you asked for under its own title', () => {
+    const asked = { ...ROW, asked: true as const }
+    const text = sessionRecapChatText(asked)
+    expect(text.split('\n')[0]).toBe('Recap you asked for')
+    expect(parseSessionRecapChatText(text)).toEqual(asked)
+  })
+
   it('keeps a facts-only recap, and folds model newlines into one line', () => {
     const factsOnly = { ...ROW, headline: null, done: [] }
     expect(parseSessionRecapChatText(sessionRecapChatText(factsOnly))).toEqual(factsOnly)

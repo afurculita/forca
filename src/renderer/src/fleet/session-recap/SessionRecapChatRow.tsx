@@ -1,5 +1,5 @@
-// Forca fork: the "since you left" recap as a card in the chat. The host saves it as a row when you
-// come back to a chat where work happened, so every return keeps its own recap in the history.
+// Forca fork: a recap as a card in the chat. The host saves it as a row when you come back to a
+// chat where work happened, or when you ask for one, so each recap stays in the history.
 import type React from 'react'
 import { History } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -23,14 +23,16 @@ export function SessionRecapChatRow({ text }: { text: string }): React.JSX.Eleme
     >
       <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
         <History className="size-3.5" aria-hidden />
-        {t(
-          'fleet.sessionRecap.rowTitle',
-          'Recap · since you left at {{time}} · {{count}} prompts',
-          {
-            time,
-            count: row.prompts
-          }
-        )}
+        {row.asked
+          ? t('fleet.sessionRecap.rowTitleAsked', 'Recap · since {{time}} · {{count}} prompts', {
+              time,
+              count: row.prompts
+            })
+          : t(
+              'fleet.sessionRecap.rowTitle',
+              'Recap · since you left at {{time}} · {{count}} prompts',
+              { time, count: row.prompts }
+            )}
       </div>
       {row.headline ? (
         <div className="mt-1 flex items-start gap-2.5">

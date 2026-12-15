@@ -36578,7 +36578,17 @@
       "openGoal": "Open the goal page",
       "rowTitle": "Recap · since you left at {{time}} · {{count}} prompts",
       "rowShowChanges": "Show changes",
-      "awayLabel": "Recap when back:"
+      "awayLabel": "Recap when back:",
+      "nowWritingLine": "Writing a recap of this chat…",
+      "rowTitleAsked": "Recap · since {{time}} · {{count}} prompts",
+      "nowHint": "Write a recap of this chat into it, since the last one",
+      "recapNow": "Recap now",
+      "askAgent": "Ask {{agent}} what it remembers",
+      "askAgentHint": "Opens a side chat that copies this chat and asks {{agent}} for a recap. Uses one turn of {{agent}}. This chat stays as it is.",
+      "askAgentOpening": "Opening the side chat…",
+      "command": "Write a recap of this chat into it, since the last one",
+      "nowNothing": "Nothing new since the last recap.",
+      "nowWriting": "A recap is being written."
     },
     "agentDrive": {
       "agent": "Agent",
