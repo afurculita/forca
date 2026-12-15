@@ -14,6 +14,8 @@ export type AgentMemoryOverview = {
   sync: AgentMemorySyncStatus
   /** Forca fork: the You topics, starter set first. */
   topics: AgentMemoryTopic[]
+  /** Forca fork: whether health, money and family facts are kept (on this machine only). */
+  private: { keep: boolean }
 }
 
 /** The git sync between the person's machines; `remote` never shows a token. */

@@ -1,6 +1,6 @@
 // Settings → Memory: the one memory every agent in Orca reads. Forca fork: what it knows, the
-// inbox and history moved to the Memory page; Settings keeps the nightly review, with sync, other
-// apps and memory layers folded under Advanced.
+// inbox and history moved to the Memory page; Settings keeps the nightly review and the switch for
+// health, money and family facts, with sync, other apps and memory layers folded under Advanced.
 import { useCallback, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
@@ -10,6 +10,7 @@ import { MemorySyncLine } from './MemorySyncLine'
 import { MemoryMcpHint } from './MemoryMcpHint'
 import { MemoryLayersSection } from '@/fleet/memory-layers/MemoryLayersSection'
 import { openMemoryPage } from '@/fleet/memory-page/memory-page-open'
+import { MemoryPrivateSwitch } from '@/fleet/memory-page/MemoryPrivateSwitch'
 import { memoryErrorMessage, memorySettingsRpc } from './memory-settings-rpc'
 
 export function MemorySettingsPane(): React.JSX.Element {
@@ -54,6 +55,7 @@ export function MemorySettingsPane(): React.JSX.Element {
         </Button>
       </div>
       <MemoryReflectLine last={overview.reflect} onChanged={refresh} />
+      <MemoryPrivateSwitch keep={overview.private.keep} onChanged={refresh} />
       <details>
         <summary className="cursor-pointer text-xs font-medium text-muted-foreground select-none">
           {t('settings.memory.advanced', 'Advanced: sync, other apps, memory layers')}

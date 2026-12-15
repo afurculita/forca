@@ -24,6 +24,7 @@ import { importAgentMemory } from '../../../agent-memory/agent-memory-other-impo
 import { agentMemoryScopeOfKey } from '../../../agent-memory/agent-memory-overview'
 import {
   agentMemory,
+  agentMemoryRouted,
   agentMemoryScopes,
   agentMemoryTopics
 } from '../../../agent-memory/agent-memory-runtime'
@@ -117,7 +118,13 @@ const REFUSALS: Record<string, string> = {
   'too-long': 'The fact is too long for one line. Keep it short; details go in a topic note.',
   secret: 'The fact looks like it holds a secret. Never save keys, tokens or passwords.',
   duplicate: 'Already saved',
-  similar: 'A similar fact is already saved. If it changed, use `orca memory replace`'
+  similar: 'A similar fact is already saved. If it changed, use `orca memory replace`',
+  // Forca fork: health, money and family facts.
+  sensitive:
+    'Health, money and family facts are kept apart from the shared memory. Forget this one, then add it again with its topic',
+  'private-off':
+    'Health, money and family facts are not kept: the person has not turned that on in Settings → Memory. Do not save this anywhere else',
+  'needs-person': 'A health, money or family rule is kept only when the person says it in this chat'
 }
 
 function refused<T extends { status: string; reason?: string; line?: string }>(result: T): T {
@@ -151,7 +158,7 @@ export const AGENT_MEMORY_METHODS = [
     params: MemoryShow,
     handler: async (params, context) => {
       const { scopes } = await resolve(params, context)
-      return { scopes: await agentMemory().show(scopes) }
+      return { scopes: await agentMemoryRouted().show(scopes) }
     }
   }),
   defineMethod({
@@ -164,7 +171,7 @@ export const AGENT_MEMORY_METHODS = [
       const kind = kindOf(params.kind)
       const scope = addScope(scopes, composeAgentMemoryFact(params.fact, kind), params.scope)
       const text = await agentMemoryTopics().tag(scope, params.fact, kind, params.topic)
-      const result = refused(await agentMemory().add({ scope, text, kind, caller }))
+      const result = refused(await agentMemoryRouted().add({ scope, text, kind, caller }))
       if (result.status === 'saved') {
         await noted(caller.sessionId, scopes, result)
       }
@@ -178,7 +185,7 @@ export const AGENT_MEMORY_METHODS = [
     params: MemoryForget,
     handler: async (params, context) => {
       const { caller, scopes } = await resolveWriter(params, context)
-      const result = await agentMemory().forget({ scopes, words: params.words, caller })
+      const result = await agentMemoryRouted().forget({ scopes, words: params.words, caller })
       if (result.status === 'done') {
         await noted(caller.sessionId, scopes, result)
       }
@@ -193,7 +200,7 @@ export const AGENT_MEMORY_METHODS = [
     handler: async (params, context) => {
       const { caller, scopes } = await resolveWriter(params, context)
       const kind = kindOf(params.kind)
-      const result = await agentMemory().replace({
+      const result = await agentMemoryRouted().replace({
         scopes,
         words: params.words,
         // Forca fork: a named topic moves the fact; none keeps the one it had.
@@ -222,7 +229,7 @@ export const AGENT_MEMORY_METHODS = [
       const { scopes } = await resolve(params, context)
       // Forca fork: connected layers answer beside the memory, each within two seconds.
       const [hits, layers] = await Promise.all([
-        agentMemory().search(scopes, params.query),
+        agentMemoryRouted().search(scopes, params.query),
         recallMemoryLayers(params.query)
       ])
       return { hits, layers }
@@ -282,7 +289,7 @@ export const AGENT_MEMORY_METHODS = [
     params: MemoryUndo,
     handler: async (params, context) => {
       requirePerson(context, 'undo a memory change')
-      const result = await agentMemory().undo(params.id)
+      const result = await agentMemoryRouted().undo(params.id)
       if (result.status === 'nothing') {
         throw new InvalidArgumentError('Nothing is left to undo: it was undone, or changed since.')
       }

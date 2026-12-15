@@ -97,7 +97,14 @@ export function MemoryTopicFacts({
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-muted-foreground">{topic.about}</p>
-        {shelf.kind === 'you' ? (
+        {topic.sensitive ? (
+          <p className="text-xs text-muted-foreground">
+            {t(
+              'fleet.memoryPage.privateNote',
+              'Only on this Mac. Never synced or sent to memory layers. Agents find these facts only by search.'
+            )}
+          </p>
+        ) : shelf.kind === 'you' ? (
           <Select
             value={topic.loads}
             onValueChange={(value) => setLoads(value === 'asked' ? 'asked' : 'always')}

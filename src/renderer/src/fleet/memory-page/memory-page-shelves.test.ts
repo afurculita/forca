@@ -3,7 +3,7 @@ import type { AgentMemoryOverview } from '../../../../shared/agent-memory/agent-
 import { mergeAgentMemoryTopics } from '../../../../shared/agent-memory/agent-memory-topics'
 import { memoryDayLabel, memoryFactBody, memoryShelves } from './memory-page-shelves'
 
-const overview = (you: string, project: string): AgentMemoryOverview => ({
+const overview = (you: string, project: string, keep = false): AgentMemoryOverview => ({
   scopes: [
     { key: 'you', label: 'You', text: you },
     { key: 'project:forca', label: 'forca', text: project }
@@ -18,7 +18,8 @@ const overview = (you: string, project: string): AgentMemoryOverview => ({
     reflectsHere: true,
     thisMachine: 'mac'
   },
-  topics: mergeAgentMemoryTopics([])
+  topics: mergeAgentMemoryTopics([]),
+  private: { keep }
 })
 
 describe('memory page shelves', () => {
@@ -29,6 +30,11 @@ describe('memory page shelves', () => {
     expect(ids).toContain('health')
     expect(ids).not.toContain('money')
     expect(you.factCount).toBe(1)
+  })
+
+  it('shows the empty sensitive topics once the person keeps such facts', () => {
+    const [you] = memoryShelves(overview('', '', true))
+    expect(you.topics.map((topic) => topic.id)).toContain('money')
   })
 
   it('sorts project facts by kind and hides empty kinds', () => {
