@@ -17,6 +17,7 @@ import {
   type FleetTabOwnerEvent
 } from '../../shared/fleet/chat-rooms/tab-owner-ids'
 import { FLEET_AGENT_WHEEL_CHANNELS } from '../../shared/fleet/browser-agent-wheel'
+import { FLEET_PAGE_FREEZE_CHANNELS } from '../../shared/fleet/browser-page-freeze'
 import { FLEET_SPACE_SWIPE_CHANNELS } from '../../shared/fleet/spaces/space-swipe'
 import { FLEET_SPACE_FOLDER_CHANNELS } from '../../shared/fleet/spaces/space-folders-ipc'
 import {
@@ -70,6 +71,10 @@ export const fleetApi: FleetApi = {
   agentWheel: {
     set: (browserPageId, held) =>
       ipcRenderer.invoke(FLEET_AGENT_WHEEL_CHANNELS.set, browserPageId, held)
+  },
+  pageFreeze: {
+    setKeptLoaded: (browserPageIds) =>
+      ipcRenderer.send(FLEET_PAGE_FREEZE_CHANNELS.setKeptLoaded, browserPageIds)
   },
   spaces: {
     onSwipe: (listener) => {

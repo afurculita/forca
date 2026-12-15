@@ -1,6 +1,7 @@
 import type { WebContents } from 'electron'
 import { invalidateBrowserGuestDiscardProtection } from '../../guest-lifecycle/manager/registration/browser-guest-discard-protection'
 import { forgetGuestFrameSessions } from '../input/guest-frame-input-sessions'
+import { isFleetPausedGuest, thawFleetPausedGuest } from '../../../fleet/browser/page-freeze'
 
 type DebuggerLeaseState = {
   attachedByLease: boolean
@@ -35,7 +36,11 @@ export function forgetViewportOnlyDebuggerAttach(webContents: WebContents): void
 
 /** Freeing such a page loses nothing: its revived guest gets the viewport back on load. */
 export function isDebuggerHeldOnlyForViewport(webContents: WebContents): boolean {
-  return viewportOnlyAttaches.has(webContents) && !debuggerLeases.has(webContents)
+  // Forca fork: so is a page Forca paused while out of sight; freeing it loses nothing either.
+  return (
+    (viewportOnlyAttaches.has(webContents) || isFleetPausedGuest(webContents)) &&
+    !debuggerLeases.has(webContents)
+  )
 }
 
 /** True while an active screencast keeps the debugger attached and frames ticking at stream rate. */
@@ -61,6 +66,8 @@ export function acquireElectronDebugger(
   if (webContents.isDestroyed()) {
     throw new Error('Browser tab is no longer available')
   }
+  // Forca fork: an agent or a screencast needs the page running, so a paused one wakes first.
+  thawFleetPausedGuest(webContents)
 
   const dbg = webContents.debugger
   let state = debuggerLeases.get(webContents)

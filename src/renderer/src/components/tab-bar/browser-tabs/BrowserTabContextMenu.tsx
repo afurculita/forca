@@ -12,6 +12,7 @@ import { resolveBrowserTabReferencePageId } from '../pane-actions/tab-reference'
 import { TabWorkspaceLayoutMenuSection } from '../pane-actions/TabWorkspaceLayoutMenuSection'
 import { BrowserTabOpenExternallyItem } from './browser-tab-open-externally-item'
 import { ShareTabMenuItem } from '@/fleet/chat-rooms/ShareTabMenuItem'
+import { KeepLoadedMenuItem } from '@/fleet/browser/keep-loaded/KeepLoadedMenuItem'
 
 // Rendered inside the menu content so its store subscription lasts only while the menu is open.
 function CopyBrowserTabIdItem({
@@ -102,6 +103,8 @@ export function BrowserTabContextMenu({
       ) : null}
       <BrowserTabOpenExternallyItem tab={tab} onOpen={onOpenExternally} />
       <CopyBrowserTabIdItem tab={tab} unifiedTabId={unifiedTabId} />
+      {/* Forca fork: never paused or freed while out of sight. */}
+      <KeepLoadedMenuItem browserTabId={tab.id} />
       <ContextMenuSeparator />
       <ContextMenuItem onSelect={onClose}>
         <X className="size-3.5" />

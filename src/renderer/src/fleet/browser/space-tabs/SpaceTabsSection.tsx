@@ -20,6 +20,7 @@ import { openInSpace, showSpaceTab, spaceSidePane } from './space-tabs'
 import { moveTabToSpace, moveTabToWorkspace } from './space-tab-move'
 import { useSpacePane } from './space-pane-store'
 import { SpaceTabRefRows, useHasSpaceTabRefs } from './SpaceTabRefRows'
+import { KeepLoadedMenuItem } from '../keep-loaded/KeepLoadedMenuItem'
 
 const EMPTY: readonly BrowserWorkspace[] = []
 
@@ -95,6 +96,7 @@ function MoveMenu({
           <Globe className="size-3.5" />
           Open in Default Browser
         </DropdownMenuItem>
+        <KeepLoadedMenuItem browserTabId={tab.id} menuKind="dropdown" />
         <DropdownMenuSeparator />
         {workspaces.length > 0 ? (
           <>

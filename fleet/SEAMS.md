@@ -455,6 +455,24 @@ full width the pane's surface sits at z-index 30, above the window's chat layer 
 workspace in use is `visibility: hidden`. Chats and terminals cannot move between workspaces on
 upstream, so non-page tabs are pinned, not moved.
 
+## Page freeze and Keep loaded
+
+A page out of sight for five minutes is paused: Forca attaches the debugger and pauses it
+(`src/main/fleet/browser/page-freeze.ts`), because Electron keeps every webview "visible" to Chromium
+(electron#44520), so Chromium's own freezing never happens. It wakes when shown, when Memory Saver
+is about to free it, when anything takes a debugger lease (an agent, a screencast), when DevTools
+opens, and on any `executeJavaScript`-like call. Pages playing sound, held by an agent or kept
+loaded are never paused. "Keep loaded" on a browser tab (`src/renderer/src/fleet/browser/keep-loaded/`,
+`forca.keep-loaded.v1`) also stops Memory Saver freeing it. E2E sets
+`process.env.FORCA_PAGE_FREEZE_AFTER_MS` in main for a shorter wait.
+
+| Upstream file                                                                                  | Our change                                                                                                                                       | If it conflicts                                                                                                            |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `src/main/ipc/browser/browser-guest-discard-ipc.ts`                                            | the discard-due callback calls `thawFleetPausedGuest(guest)` first; after `setBrowserGuestSemanticVisibility`, `noteFleetGuestVisibility(…)`     | Keep both calls where upstream takes the guest's visibility report and sends the free request.                             |
+| `src/main/browser/cdp/debugger/electron-debugger-lease.ts`                                     | `acquireElectronDebugger` calls `thawFleetPausedGuest(webContents)` first; `isDebuggerHeldOnlyForViewport` is also true for `isFleetPausedGuest` | Re-add both. Without the first an agent's commands wait on a paused page; without the second Memory Saver never frees one. |
+| `src/renderer/src/components/browser-pane/host-guest/retention/browser-guest-eviction-veto.ts` | `\|\| isBrowserPageKeptLoaded(pageId)` at the end of the veto                                                                                    | Re-add it to whatever decides a page may not be freed.                                                                     |
+| `src/renderer/src/components/tab-bar/browser-tabs/BrowserTabContextMenu.tsx`                   | `<KeepLoadedMenuItem browserTabId={tab.id} />` after the fork's other items, before the Close separator                                          | Re-add it with the fork's items.                                                                                           |
+
 ## Spaces and chat rooms: Settings and onboarding
 
 Step 6 of `fleet/plans/spaces-rooms.md`. Settings → Spaces (`src/renderer/src/fleet/spaces/settings/`),
