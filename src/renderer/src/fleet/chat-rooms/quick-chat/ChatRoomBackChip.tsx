@@ -2,7 +2,9 @@ import { ArrowLeft } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
+import { isPaneHiddenByRoom } from '../chat-room-fill'
 import type { ChatRoomView } from '../chat-room-model'
+import { useChatRooms } from '../chat-room-store'
 import { goBackFromQuickChat } from './quick-chat-launch'
 import { isTabOnScreen } from './quick-chat-model'
 import { useQuickChat } from './quick-chat-store'
@@ -15,12 +17,18 @@ export function ChatRoomBackChip({ view }: { view: ChatRoomView }): React.JSX.El
   const t = useTranslate()
   const from = useQuickChat((s) => s.cameFrom[view.chat])
   // Open but out of sight: a chat still in view beside the room needs no way back.
+  // A room filling the window hides the other panes, so their tabs count as out of sight.
+  const filled = useChatRooms((s) => s.filled[view.worktreeId] === true)
   const stillOpen = useAppStore(
     (state) =>
       !!from &&
       from.tabId !== view.chatTabId &&
       (state.unifiedTabsByWorktree[from.worktreeId] ?? []).some((tab) => tab.id === from.tabId) &&
-      !isTabOnScreen(state, from)
+      !isTabOnScreen(
+        state,
+        from,
+        (groupId) => filled && isPaneHiddenByRoom(state, from.worktreeId, groupId)
+      )
   )
   if (!from || !stillOpen) {
     return null

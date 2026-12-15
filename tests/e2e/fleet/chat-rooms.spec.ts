@@ -545,11 +545,14 @@ test('a room leaves the person’s terminal in its own pane, with its strip', as
   await orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), chat.tabId)
   await makeChatRoom(orcaPage, chat.key)
   const { left } = await roomPanes(orcaPage, worktreeId)
-  // The chat moved to a pane of its own; the terminal stayed, and its strip still shows it.
+  // The chat moved to a pane of its own; the terminal stayed. The room fills the window, so the
+  // terminal's pane is out of sight until the person asks for it; then its strip still shows it.
   expect(left).not.toBe(ownPane)
   await expect.poll(() => tabGroup(orcaPage, worktreeId, chat.tabId)).toBe(left)
   expect(await tabGroup(orcaPage, worktreeId, terminal)).toBe(ownPane)
   const strip = orcaPage.locator(`[data-tab-group-strip-id="${ownPane}"]`)
+  await expect(strip).toHaveCount(0)
+  await orcaPage.locator('[data-chat-room-fill="on"]').click()
   await expect(strip).toBeVisible()
   await expect(strip.locator('[data-tab-id]')).toHaveCount(1)
   await orcaPage.screenshot({ path: '/tmp/forca-fix3-left-pane.png' })

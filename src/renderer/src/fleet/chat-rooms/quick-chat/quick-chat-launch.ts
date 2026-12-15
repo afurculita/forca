@@ -12,6 +12,7 @@ import { useSpacePane } from '../../browser/space-tabs/space-pane-store'
 import { spaceOfWorktree } from '../../spaces/space-data'
 import { liveTabTitle } from '../chat-chips-model'
 import { setChatRoomMode } from '../chat-room-actions'
+import { isPaneHiddenByRoom } from '../chat-room-fill'
 import type { ChatRunMode } from '../chat-room-start-model'
 import { useChatRooms } from '../chat-room-store'
 import type { ChatKey } from '../tab-owner-model'
@@ -167,9 +168,12 @@ function afterStart(
     return
   }
   useQuickChat.getState().setCameFrom(chat, from)
-  // After the room has laid itself out: a chat that stays in view beside the room needs no "Back".
+  // After the room has laid itself out and filled the window: a chat still in view needs no "Back".
   setTimeout(() => {
-    if (!isTabOnScreen(useAppStore.getState(), from)) {
+    const state = useAppStore.getState()
+    if (
+      !isTabOnScreen(state, from, (groupId) => isPaneHiddenByRoom(state, from.worktreeId, groupId))
+    ) {
       leftBehindToast(chat, tabId, from)
     }
   }, LAYOUT_SETTLE_MS)

@@ -37,18 +37,25 @@ export function backTarget(
   return cameFrom
 }
 
-/** Whether a tab is in view: its workspace is on screen and it is the shown tab of a pane. */
+/**
+ * Whether a tab is in view: its workspace is on screen and it is the shown tab of a pane that is
+ * drawn (`isHidden`: a room filling the window hides the other panes).
+ */
 export function isTabOnScreen(
   state: {
     activeWorktreeId: string | null
-    groupsByWorktree: Record<string, readonly { activeTabId: string | null }[] | undefined>
+    groupsByWorktree: Record<
+      string,
+      readonly { id: string; activeTabId: string | null }[] | undefined
+    >
   },
-  target: Pick<QuickChatCameFrom, 'worktreeId' | 'tabId'>
+  target: Pick<QuickChatCameFrom, 'worktreeId' | 'tabId'>,
+  isHidden: (groupId: string) => boolean = () => false
 ): boolean {
   return (
     state.activeWorktreeId === target.worktreeId &&
     (state.groupsByWorktree[target.worktreeId] ?? []).some(
-      (group) => group.activeTabId === target.tabId
+      (group) => group.activeTabId === target.tabId && !isHidden(group.id)
     )
   )
 }

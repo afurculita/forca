@@ -17,6 +17,9 @@ type ChatRoomState = ChatRoomData & {
   allTabsFor: string | null
   /** Window only: chats the person turned into a room or a chat, saved entry or not. */
   decided: Partial<Record<ChatKey, true>>
+  /** Window only: workspaces whose room fills the window, its other panes out of sight. */
+  filled: Partial<Record<string, true>>
+  setFilled: (worktreeId: string, on: boolean) => void
   setOn: (chat: ChatKey, on: boolean) => void
   setRatio: (chat: ChatKey, ratio: number) => void
   setLastTab: (chat: ChatKey, tabId: string) => void
@@ -69,6 +72,19 @@ export const useChatRooms = create<ChatRoomState>((set, get) => {
     ...saved.load(),
     allTabsFor: null,
     decided: {},
+    filled: {},
+    setFilled: (worktreeId, on) => {
+      if (!!get().filled[worktreeId] === on) {
+        return
+      }
+      const filled = { ...get().filled }
+      if (on) {
+        filled[worktreeId] = true
+      } else {
+        delete filled[worktreeId]
+      }
+      set({ filled })
+    },
     setOn: (chat, on) => {
       if (!get().decided[chat]) {
         set({ decided: { ...get().decided, [chat]: true } })

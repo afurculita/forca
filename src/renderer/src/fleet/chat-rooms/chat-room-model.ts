@@ -250,20 +250,12 @@ export function stepTabId(
 /** The path (as TabGroupSplitNodeTree names it) of the split with `left` beside `right`. */
 export function roomSplitPath(
   layout: TabGroupLayoutNode | undefined,
-  panes: ChatRoomPanes,
-  path = ''
+  panes: ChatRoomPanes
 ): { path: string; ratio: number } | null {
-  if (!layout || layout.type === 'leaf') {
-    return null
-  }
-  if (isRoomSplit(layout, panes)) {
-    return { path, ratio: layout.ratio ?? 0.5 }
-  }
-  const join = (side: string): string => (path.length > 0 ? `${path}.${side}` : side)
-  return (
-    roomSplitPath(layout.first, panes, join('first')) ??
-    roomSplitPath(layout.second, panes, join('second'))
-  )
+  const found = findRoomSplit(layout, panes)
+  return found && found.node.type === 'split'
+    ? { path: found.path, ratio: found.node.ratio ?? 0.5 }
+    : null
 }
 
 export function isRoomSplit(node: TabGroupLayoutNode, panes: ChatRoomPanes): boolean {
@@ -354,6 +346,25 @@ export function foldRoomSplit(
   const first = foldRoomSplit(layout.first, panes)
   const second = foldRoomSplit(layout.second, panes)
   return first === layout.first && second === layout.second ? layout : { ...layout, first, second }
+}
+
+/** The split with `left` beside `right`, and its place in the layout. */
+export function findRoomSplit(
+  layout: TabGroupLayoutNode | undefined,
+  panes: ChatRoomPanes,
+  path = ''
+): { node: TabGroupLayoutNode; path: string } | null {
+  if (!layout || layout.type === 'leaf') {
+    return null
+  }
+  if (isRoomSplit(layout, panes)) {
+    return { node: layout, path }
+  }
+  const join = (side: string): string => (path.length > 0 ? `${path}.${side}` : side)
+  return (
+    findRoomSplit(layout.first, panes, join('first')) ??
+    findRoomSplit(layout.second, panes, join('second'))
+  )
 }
 
 /** Whether a tab title matches the all-tabs search, ignoring case. */

@@ -187,6 +187,10 @@ keep their webviews.
    - When the old chat goes out of sight, a toast says "'Fix tab routing' is still in the
      sidebar · Back", and the room's header shows "← Fix tab routing" until it is used or that
      chat closes. ⌘[ was not used: terminals and bot items already have it.
+   - A room on screen fills the window (2026-12-15). When the old chat shared its pane with a
+     terminal or page, the room used to squeeze in beside it. Now the person's other panes are
+     out of sight (still running) until they go to one of their tabs (sidebar, Back) or press the
+     room header's fill button. Code: `chat-rooms/chat-room-fill.ts`.
    - Code: `src/renderer/src/fleet/chat-rooms/quick-chat/`. E2e: `tests/e2e/fleet/quick-chat.spec.ts`.
 
 ### 5. Spaces (sidebar)
