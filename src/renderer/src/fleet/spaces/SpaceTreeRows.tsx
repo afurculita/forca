@@ -57,7 +57,9 @@ export function ProjectRow({
   const t = useTranslate()
   const draggable = useSpaceDraggable(space, 'tree')
   const chatFilter = useSpaces((state) => state.chatFilter)
-  const filter = current ? activeChatFilter(chatFilter, space.id) : null
+  const shownFilter = current ? activeChatFilter(chatFilter, space.id) : null
+  // The badge only filters to working or done; a chip's "Needs you" filter leaves it unpressed.
+  const filter = shownFilter === 'working' || shownFilter === 'done' ? shownFilter : null
   const working = chats.filter((row) => row.state === 'working').length
   const done = today.filter((row) => row.state === 'done').length
   const setFilter = useSpaces.getState().setChatFilter

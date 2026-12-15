@@ -726,5 +726,8 @@
   },
   {
     "filePath": "src/renderer/src/fleet/spaces/SpaceOverview.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/spaces/SpaceChatsSection.tsx"
   }
 ]
