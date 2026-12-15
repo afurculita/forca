@@ -17,6 +17,7 @@ import { canMoveTabToAnotherWorkspace } from '@/lib/workspace/tab-moves/tab-move
 import { useAppStore } from '@/store'
 import { appStoreActions } from '@/store/actions'
 import { PaneKeepKindMenuItem } from '@/fleet/pane-tab-kinds/PaneKeepKindMenuItem'
+import { SpaceTabPinMenuItem } from '@/fleet/browser/space-tabs/SpaceTabPinMenuItem'
 
 const PANE_COLUMN_DIRECTIONS: TabSplitDirection[] = ['right', 'left', 'down', 'up']
 
@@ -128,6 +129,8 @@ export function TabWorkspaceLayoutMenuSection({
       ) : null}
       {/* Forca fork: make this pane the home of the tab's kind. */}
       <PaneKeepKindMenuItem unifiedTabId={unifiedTabId} groupId={groupId} />
+      {/* Forca fork: pin any tab as a space tab (fleet/browser/space-tabs). */}
+      <SpaceTabPinMenuItem unifiedTabId={unifiedTabId} />
       {trailingSeparator ? <ContextMenuSeparator /> : null}
     </>
   )

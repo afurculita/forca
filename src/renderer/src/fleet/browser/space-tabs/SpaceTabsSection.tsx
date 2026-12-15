@@ -19,6 +19,7 @@ import { useSpaceRecords } from '../../spaces/space-records-store'
 import { openInSpace, showSpaceTab, spaceSidePane } from './space-tabs'
 import { moveTabToSpace, moveTabToWorkspace } from './space-tab-move'
 import { useSpacePane } from './space-pane-store'
+import { SpaceTabRefRows, useHasSpaceTabRefs } from './SpaceTabRefRows'
 
 const EMPTY: readonly BrowserWorkspace[] = []
 
@@ -39,7 +40,7 @@ function useShownTabId(homeId: string | null): string | null {
       return null
     }
     const pane = spaceSidePane(state, { open, full })
-    const onScreen = state.activeWorktreeId === homeId || pane?.homeId === homeId
+    const onScreen = state.activeWorktreeId === homeId || pane?.worktreeId === homeId
     if (!onScreen) {
       return null
     }
@@ -144,6 +145,7 @@ export function SpaceTabsSection({
     homeId ? (state.browserTabsByWorktree[homeId] ?? EMPTY) : EMPTY
   )
   const shownTabId = useShownTabId(homeId)
+  const hasRefs = useHasSpaceTabRefs(space.id, homeId)
   const newTab = (): void => {
     const url = useAppStore.getState().browserDefaultUrl ?? 'about:blank'
     void openInSpace(space.id, url, { focusAddressBar: true })
@@ -164,7 +166,7 @@ export function SpaceTabsSection({
           </button>
         </>
       )}
-      {tabs.length === 0 ? (
+      {tabs.length === 0 && hasRefs ? null : tabs.length === 0 ? (
         <button
           type="button"
           onClick={newTab}
@@ -223,6 +225,7 @@ export function SpaceTabsSection({
           })}
         </div>
       )}
+      <SpaceTabRefRows space={space.id} homeId={homeId} />
     </div>
   )
 }
