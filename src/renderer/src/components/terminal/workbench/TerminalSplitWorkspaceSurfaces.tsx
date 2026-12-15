@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react'
 import { terminalViewMountTabIds } from '../workspace-mounting/terminal-provider-probe-holds'
 import { useAnyBrowserGuestNeedsPaint } from '../../browser-pane/host-guest/retention/browser-guest-paint-retention'
 import { NativeChatSurfaceHost } from '../../native-chat/pane/routing/NativeChatSurfaceHost'
@@ -44,6 +45,14 @@ export function TerminalSplitWorkspaceSurfaces({
   const retainBrowserGuestPaint = useAnyBrowserGuestNeedsPaint(!effectiveActiveLayout)
   const spaceSidePane = useSpaceSidePane() // Forca fork
   const sidePane = activeView === 'terminal' ? spaceSidePane : null
+  // Forca fork: once shown in the side pane, the workspace stays loaded like any visited one, so
+  // closing the pane or moving on does not drop its pages; the usual parking rules then apply.
+  const sidePaneWorktreeId = sidePane?.worktreeId ?? null
+  useLayoutEffect(() => {
+    if (sidePaneWorktreeId) {
+      mountedWorktreeIdsRef.current.add(sidePaneWorktreeId)
+    }
+  }, [sidePaneWorktreeId, mountedWorktreeIdsRef])
   if (!anyMountedWorktreeHasLayout) {
     return null
   }

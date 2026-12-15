@@ -716,6 +716,9 @@
     "filePath": "src/renderer/src/fleet/browser/space-tabs/SpaceTabPinMenuItem.tsx"
   },
   {
+    "filePath": "src/renderer/src/fleet/browser/keep-loaded/KeepLoadedMenuItem.tsx"
+  },
+  {
     "filePath": "src/renderer/src/fleet/spaces/space-folder-actions.ts"
   },
   {

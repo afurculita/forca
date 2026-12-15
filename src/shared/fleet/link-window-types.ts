@@ -5,6 +5,7 @@ import type { ForcaIconApi } from './forca-icon'
 import type { FleetBrowserApi } from './browser-agent-links'
 import type { FleetChatRoomsApi } from './chat-rooms/tab-owner-ids'
 import type { FleetAgentWheelApi } from './browser-agent-wheel'
+import type { FleetPageFreezeApi } from './browser-page-freeze'
 import type { FleetSpacesApi } from './spaces/space-swipe'
 import type { FleetScreenshotsApi } from './screenshot-suggest'
 import type { FleetTrackersApi } from './trackers/task-change-ipc'
@@ -66,6 +67,7 @@ export type FleetApi = {
   chatRooms: FleetChatRoomsApi
   spaces: FleetSpacesApi
   agentWheel: FleetAgentWheelApi
+  pageFreeze: FleetPageFreezeApi
   screenshots: FleetScreenshotsApi
   trackers: FleetTrackersApi
 }

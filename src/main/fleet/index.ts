@@ -4,6 +4,7 @@ import { registerChatNamingIpc } from './chat-naming/chat-naming-ipc'
 import { installFleetPrintedUrlWindows } from './browser/printed-url-windows'
 import { registerBrowserProfileCookieIpc } from './browser/profile-cookie-ipc'
 import { registerAgentWheelIpc } from './browser/agent-wheel-hold'
+import { registerPageFreezeIpc } from './browser/page-freeze-ipc'
 import { installFleetTabOwnerWindows } from './chat-rooms/tab-owner-windows'
 import { installFleetTasksChangedWindows } from './trackers/task-change-windows'
 import { registerForcaIconIpc } from './icon/forca-icon-ipc'
@@ -52,6 +53,7 @@ export function installFleet(): void {
     registerChatExportIpc()
     registerBrowserProfileCookieIpc()
     registerAgentWheelIpc()
+    registerPageFreezeIpc()
     installAgentSandboxDenials()
     installScreenshotWatcher()
     for (const url of pendingLinks.splice(0)) {

@@ -43,6 +43,8 @@ import {
   wakeBrowserClientPage
 } from '../../browser/client-pages/lifecycle/browser-client-page-memory-registry'
 import { setGuestHtmlFullscreenVisibility } from '../../window/presentation/webview-html-fullscreen-escape'
+// Forca fork: hidden pages pause (fleet/browser/page-freeze.ts).
+import { noteFleetGuestVisibility, thawFleetPausedGuest } from '../../fleet/browser/page-freeze'
 
 const completedDiscards = new WeakMap<Electron.WebContents, Map<number, string>>()
 
@@ -70,6 +72,8 @@ export function registerBrowserGuestDiscardHandlers(registrar: IpcHandleRegistra
     if (guest?.id === report.webContentsId) {
       if (
         scheduler.report(report, event.sender.id, (request) => {
+          // Forca fork: a paused page wakes first, so its unload handlers can run.
+          thawFleetPausedGuest(guest)
           // A cached frame veto can refuse the request in the renderer before reservation.
           const current = browserManager.getAuthorizedGuest(request.browserPageId, event.sender.id)
           if (current?.id === request.webContentsId) {
@@ -80,6 +84,8 @@ export function registerBrowserGuestDiscardHandlers(registrar: IpcHandleRegistra
       ) {
         setBrowserGuestSemanticVisibility(guest, report.visible)
         setGuestHtmlFullscreenVisibility(guest, report.visible)
+        // Forca fork: a page out of sight a while is paused (fleet/browser/page-freeze.ts).
+        noteFleetGuestVisibility(guest, report.browserPageId, report.visible)
       }
     }
   })
