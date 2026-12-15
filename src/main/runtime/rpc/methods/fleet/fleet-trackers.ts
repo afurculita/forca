@@ -1,5 +1,6 @@
 // Forca fork: runtime methods for the Asana, Local and Custom trackers (fleet/plans/task-trackers.md).
 import { defineMethod, notShared, type RpcContext } from '../../core'
+import { noteFleetTasksChanged } from '../../../../fleet/trackers/task-change-notify'
 import { assertIntegrationCredentialCaller } from '../../callers/integration-credential-caller'
 import {
   FleetTrackerAddCommentParams,
@@ -172,7 +173,9 @@ export const FLEET_TRACKER_METHODS = [
     handler: async ({ ref, patch }, context) => {
       const adapter = await trackerAdapter(ref.adapter, repos(context))
       await assertPlanning(adapter, patch)
-      return (adapter.update ?? unsupported('update'))(ref.sourceId, ref.id, patch)
+      return noteFleetTasksChanged(
+        await (adapter.update ?? unsupported('update'))(ref.sourceId, ref.id, patch)
+      )
     }
   }),
   defineMethod({
@@ -182,7 +185,7 @@ export const FLEET_TRACKER_METHODS = [
     handler: async (params, context) => {
       const adapter = await trackerAdapter(params.adapter, repos(context))
       await assertPlanning(adapter, params.task)
-      return (adapter.create ?? unsupported('create'))(params.task)
+      return noteFleetTasksChanged(await (adapter.create ?? unsupported('create'))(params.task))
     }
   }),
   defineMethod({
@@ -224,13 +227,13 @@ export const FLEET_TRACKER_METHODS = [
     name: 'fleetTrackers.saveGoal',
     ...notShared('workspace'),
     params: FleetTrackerSaveGoalParams,
-    handler: async ({ goal }) => saveGoal(goal)
+    handler: async ({ goal }) => noteFleetTasksChanged(await saveGoal(goal))
   }),
   defineMethod({
     name: 'fleetTrackers.removeGoal',
     ...notShared('workspace'),
     params: FleetTrackerGoalIdParams,
-    handler: async ({ id }) => removeGoal(id)
+    handler: async ({ id }) => noteFleetTasksChanged(await removeGoal(id))
   }),
   defineMethod({
     // A Local task's commits, by their `Task: <KEY>` lines (fleet/plans/work-tracking.md, phase D).
@@ -277,10 +280,11 @@ export const FLEET_TRACKER_METHODS = [
     ...notShared('workspace'),
     params: FleetTrackerAddCommentParams,
     handler: async ({ ref, bodyMarkdown }, context) =>
-      ((await trackerAdapter(ref.adapter, repos(context))).addComment ?? unsupported('addComment'))(
-        ref.sourceId,
-        ref.id,
-        bodyMarkdown
+      noteFleetTasksChanged(
+        await (
+          (await trackerAdapter(ref.adapter, repos(context))).addComment ??
+          unsupported('addComment')
+        )(ref.sourceId, ref.id, bodyMarkdown)
       )
   }),
   defineMethod({

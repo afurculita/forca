@@ -22,6 +22,8 @@ import { onFleetTasksChanged } from '../work/fleet-task-change-events'
 import { forgetFleetTaskFields, useFleetTaskFields } from './use-fleet-task-fields'
 import { FleetTaskSummaryButton, useFleetTaskSummary } from './FleetTaskSummary'
 import { StartChatButton } from './StartChatButton'
+import { DecisionAnswerBox } from './DecisionAnswerBox'
+import { isOpenDecision } from '../../../../../shared/fleet/trackers/work-kinds'
 
 export function FleetTaskDetail({
   client,
@@ -238,6 +240,9 @@ export function FleetTaskDetail({
               )}
             </div>
           )}
+          {can('comments') && isOpenDecision(task) ? (
+            <DecisionAnswerBox client={client} task={task} onAnswered={onChanged} />
+          ) : null}
           {taskRef.adapter === 'local' ? (
             <FleetTaskCommits
               client={client}

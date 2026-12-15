@@ -23,6 +23,7 @@ import {
   FLEET_SCREENSHOT_CHANNELS,
   type FleetScreenshotEvent
 } from '../../shared/fleet/screenshot-suggest'
+import { FLEET_TRACKER_CHANNELS } from '../../shared/fleet/trackers/task-change-ipc'
 import type { HistorySwipeUpdate } from '../../shared/history-swipe/history-swipe-gesture'
 
 const channels = FLEET_LINK_CHANNELS
@@ -57,6 +58,13 @@ export const fleetApi: FleetApi = {
         listener(event)
       ipcRenderer.on(FLEET_SCREENSHOT_CHANNELS.screenshot, handler)
       return () => ipcRenderer.removeListener(FLEET_SCREENSHOT_CHANNELS.screenshot, handler)
+    }
+  },
+  trackers: {
+    onTasksChanged: (listener) => {
+      const handler = (): void => listener()
+      ipcRenderer.on(FLEET_TRACKER_CHANNELS.tasksChanged, handler)
+      return () => ipcRenderer.removeListener(FLEET_TRACKER_CHANNELS.tasksChanged, handler)
     }
   },
   agentWheel: {

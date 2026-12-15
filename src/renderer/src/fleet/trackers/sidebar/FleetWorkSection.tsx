@@ -1,20 +1,18 @@
 // Forca fork: the sidebar's Work section for the current workspace's project: what is being worked
 // on now, what needs the user, and the goals with their phases (fleet/plans/work-in-forca.md, A).
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type React from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
-import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { useWorktreeRuntimeTarget } from '@/runtime/rpc/targets/use-worktree-runtime-target'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { Worktree } from '../../../../../shared/worktree/types'
-import {
-  fleetTaskUri,
-  type FleetTaskSummary
-} from '../../../../../shared/fleet/trackers/tracker-types'
-import { CATEGORY_DOT } from '../task-page/FleetTaskList'
-import { KindBadge } from '../task-page/KindBadge'
-import { openFleetTaskPage, openFleetTasksPage } from './open-in-tasks'
+import { fleetTaskUri } from '../../../../../shared/fleet/trackers/tracker-types'
+import { workKind } from '../../../../../shared/fleet/trackers/work-kinds'
+import { fleetTrackersClient } from '../fleet-trackers-client'
+import { openFleetTasksPage } from './open-in-tasks'
+import { SidebarDecisionRow } from './SidebarDecisionRow'
+import { SidebarTaskRow } from './SidebarTaskRow'
 import { SidebarGoalRow } from './SidebarGoalRow'
 import { startPhaseChat } from './start-phase-chat'
 import { useActiveWorktree, useSidebarWork } from './use-sidebar-work'
@@ -41,49 +39,6 @@ function Label({ children, count }: { children: React.ReactNode; count?: number 
   )
 }
 
-/** Next to its badge, "Decide: which icon?" reads "which icon?". */
-function withoutKindPrefix(title: string): string {
-  const rest = title.replace(/^(decide|verify):\s*/i, '')
-  return rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : title
-}
-
-function TaskRow({
-  task,
-  note,
-  badge
-}: {
-  task: FleetTaskSummary
-  note?: string
-  badge?: boolean
-}): React.JSX.Element {
-  return (
-    <button
-      type="button"
-      title={task.title}
-      onClick={() => openFleetTaskPage(task.ref)}
-      className="flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 py-0.5 text-left text-[12.5px] hover:bg-accent hover:text-accent-foreground"
-    >
-      {badge ? (
-        <KindBadge task={task} />
-      ) : (
-        <span
-          className={cn(
-            'size-1.5 shrink-0 rounded-full',
-            CATEGORY_DOT[task.status?.category ?? 'todo']
-          )}
-        />
-      )}
-      {badge ? null : (
-        <span className="shrink-0 font-mono text-[10.5px] text-muted-foreground">{task.key}</span>
-      )}
-      <span className="min-w-0 flex-1 truncate">
-        {badge ? withoutKindPrefix(task.title) : task.title}
-      </span>
-      {note ? <span className="shrink-0 text-[11px] text-muted-foreground">{note}</span> : null}
-    </button>
-  )
-}
-
 function WorkBody({
   worktree,
   target
@@ -93,6 +48,7 @@ function WorkBody({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const { work } = useSidebarWork(worktree, target)
+  const client = useMemo(() => fleetTrackersClient(target), [target])
   const [open, setOpen] = useState(readOpen)
   // Goals start folded, except the first one, which shows its phases.
   const [toggled, setToggled] = useState<ReadonlySet<string>>(new Set())
@@ -136,7 +92,7 @@ function WorkBody({
             <>
               <Label>{t('fleet.sidebarWork.nowTitle', 'Now')}</Label>
               {work.now.slice(0, NOW_LIMIT).map(({ task, via }) => (
-                <TaskRow
+                <SidebarTaskRow
                   key={fleetTaskUri(task.ref)}
                   task={task}
                   note={
@@ -153,9 +109,15 @@ function WorkBody({
               <Label count={work.needsYou.length}>
                 {t('fleet.sidebarWork.needsYou', 'Needs you')}
               </Label>
-              {work.needsYou.slice(0, NEEDS_YOU_LIMIT).map((task) => (
-                <TaskRow key={fleetTaskUri(task.ref)} task={task} badge />
-              ))}
+              {work.needsYou
+                .slice(0, NEEDS_YOU_LIMIT)
+                .map((task) =>
+                  workKind(task) === 'decision' ? (
+                    <SidebarDecisionRow key={fleetTaskUri(task.ref)} client={client} task={task} />
+                  ) : (
+                    <SidebarTaskRow key={fleetTaskUri(task.ref)} task={task} badge />
+                  )
+                )}
               {work.needsYou.length > NEEDS_YOU_LIMIT ? (
                 <button
                   type="button"
