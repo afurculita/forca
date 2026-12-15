@@ -18,6 +18,8 @@ import { PULL_REQUEST_EVENT_PRESENTATION } from '../../../../../../shared/native
 // Forca fork: sandbox denials offer "Run outside the sandbox once" (fleet/plans/agent-rules-sandbox.md).
 import { AGENT_SANDBOX_DENIAL_PRESENTATION } from '../../../../../../shared/fleet/agent-sandbox/seatbelt-denials'
 import { AgentSandboxDenialRow } from '@/fleet/agent-sandbox/AgentSandboxDenialRow'
+import { SESSION_RECAP_CHAT_PRESENTATION } from '../../../../../../shared/fleet/session-recap/session-recap-chat-row'
+import { SessionRecapChatRow } from '@/fleet/session-recap/SessionRecapChatRow'
 import { AGENT_NETWORK_BLOCK_PRESENTATION } from '../../../../../../shared/fleet/agent-sandbox/agent-network-blocks'
 import { AgentNetworkBlockRow } from '@/fleet/agent-sandbox/AgentNetworkBlockRow'
 import { NativeChatMarkdown } from '../../markdown/NativeChatMarkdown'
@@ -111,6 +113,10 @@ export function NativeChatNoticeRow({
 
   if (block.presentation === AGENT_SANDBOX_DENIAL_PRESENTATION) {
     return <AgentSandboxDenialRow text={block.text} messageId={messageId} timestamp={timestamp} />
+  }
+
+  if (block.presentation === SESSION_RECAP_CHAT_PRESENTATION) {
+    return <SessionRecapChatRow text={block.text} />
   }
 
   if (block.presentation === AGENT_NETWORK_BLOCK_PRESENTATION) {

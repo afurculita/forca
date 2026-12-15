@@ -1,0 +1,52 @@
+// Forca fork: while the "since you left" recap is written into the chat, or when it failed, one
+// line above the recap bar says so. The recap itself is a row in the chat (SessionRecapChatRow).
+import type React from 'react'
+import { X } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { useTranslate } from '@/i18n/use-translate'
+import type { SessionRecapAway } from './use-session-recap-away'
+import { OrcaMascot } from '../mascot/OrcaMascot'
+
+export function SessionRecapAwayStatus({
+  away
+}: {
+  away: SessionRecapAway
+}): React.JSX.Element | null {
+  const t = useTranslate()
+  if (!away.writing && !away.error) {
+    return null
+  }
+  return (
+    <div
+      data-forca-session-recap-away
+      className="flex shrink-0 items-center gap-2 border-t border-border bg-card/60 px-3.5 py-1 text-[12px]"
+    >
+      {away.writing ? (
+        <>
+          <OrcaMascot pose="working" size={20} />
+          <span className="min-w-0 flex-1 truncate text-muted-foreground">
+            {t(
+              'fleet.sessionRecap.awayWriting',
+              'Writing a recap of what happened while you were away…'
+            )}
+          </span>
+        </>
+      ) : (
+        <>
+          <OrcaMascot pose="stuck" size={20} still />
+          <span className="min-w-0 flex-1 truncate text-destructive" title={away.error ?? ''}>
+            {t('fleet.sessionRecap.failed', 'Summary failed: {{error}}', { error: away.error })}
+          </span>
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={t('fleet.sessionRecap.awayDismiss', 'Got it')}
+            onClick={away.dismiss}
+          >
+            <X />
+          </Button>
+        </>
+      )}
+    </div>
+  )
+}

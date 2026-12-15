@@ -7,7 +7,8 @@ import { SessionRecapStripView } from './SessionRecapStrip'
 import { SessionRecapPeekCard } from './ForcaSessionRecapPeek'
 import type { SessionRecapFooterProps } from './SessionRecapFooter'
 import { SessionRecapPanel, type SessionRecapPanelTab } from './SessionRecapPanel'
-import { SessionRecapAwayCard } from './SessionRecapAwayCard'
+import { SessionRecapChatRow } from './SessionRecapChatRow'
+import { sessionRecapChatText } from '../../../../shared/fleet/session-recap/session-recap-chat-row'
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
 
 const facts: SessionRecapFacts = {
@@ -232,25 +233,17 @@ export const panelTimeline = defineFixture({ width: 900, render: () => panel('ti
 export const away = defineFixture({
   width: 760,
   render: () => (
-    <SessionRecapAwayCard
-      away={{
-        since: Date.now() - 14 * 60_000,
-        facts: { ...facts, files: facts.files.slice(0, 3), added: 131, removed: 21 },
+    <SessionRecapChatRow
+      text={sessionRecapChatText({
+        headline: 'Added the safe-URL check and started a test writer. 12 of 18 tests pass.',
+        done: ['Only same-site paths are allowed in ?next=', 'Removed the unused isSafeUrl helper'],
+        files: 3,
+        added: 131,
+        removed: 21,
+        agents: 1,
         prompts: 2,
-        catchUp: {
-          headline: 'Added the safe-URL check and started a test writer. 12 of 18 tests pass.',
-          done: [
-            'Only same-site paths are allowed in ?next=',
-            'Removed the unused isSafeUrl helper'
-          ]
-        },
-        writing: false,
-        error: null,
-        dismiss: () => {}
-      }}
-      awayMinutes={5}
-      setAwayMinutes={() => {}}
-      onShowChanges={() => {}}
+        since: Date.now() - 14 * 60_000
+      })}
     />
   )
 })

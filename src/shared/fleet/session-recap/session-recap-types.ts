@@ -79,6 +79,9 @@ export type SessionRecapCatchUpInput = {
   sessionId: string
   events: string
   facts: SessionRecapFacts
+  /** When you left, and how many prompts came since: shown on the recap row in the chat. */
+  since?: number
+  prompts?: number
 }
 
 /** What the renderer sends to write a summary: the new events and the summary they extend. */

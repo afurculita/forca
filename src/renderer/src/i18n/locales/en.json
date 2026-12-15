@@ -36554,10 +36554,8 @@
       "job": "Job: {{job}}",
       "awayNever": "Never",
       "awayAfter": "After {{n}} min away",
-      "awayTitle": "Since you left · {{age}} · {{count}} prompts",
       "awayDismiss": "Got it",
-      "awayWriting": "Writing a catch-up…",
-      "awayShowChanges": "Show these changes",
+      "awayWriting": "Writing a recap of what happened while you were away…",
       "groupBy": "Group by",
       "byFolder": "Folder",
       "byAgent": "Agent",
@@ -36575,7 +36573,10 @@
       "overviewDescription": "Chats that need you come first. Click a chat to open it.",
       "overviewEmpty": "No chats are open.",
       "work": "Work",
-      "openGoal": "Open the goal page"
+      "openGoal": "Open the goal page",
+      "rowTitle": "Recap · since you left at {{time}} · {{count}} prompts",
+      "rowShowChanges": "Show changes",
+      "awayLabel": "Recap when back:"
     },
     "agentDrive": {
       "agent": "Agent",
