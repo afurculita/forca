@@ -8,6 +8,7 @@ import {
   DropdownMenuSubTrigger
 } from '@/components/ui/dropdown-menu'
 import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { dispatchWorkspaceTabCommand } from '@/lib/workspace/tabs/workspace-tab-commands'
 import {
   canMoveTabToNewPaneColumn,
@@ -18,10 +19,11 @@ import { useTabWindowMenuModel } from '@/components/tab-bar/pane-actions/tab-win
 import type { AgentRowMenuTab } from '@/components/sidebar/workspace-actions/context-menu/agent-row-menu-target'
 import { canExportChat, runChatExport } from '../chat-export/run-chat-export'
 import { useChatRename } from './chat-rename-store'
+import { SpaceTabPinMenuItem } from '../browser/space-tabs/SpaceTabPinMenuItem'
 
 /**
  * Forca fork: the extra actions on a chat row's right-click menu in the sidebar, the same ones
- * its tab has in the tab bar: open beside, move to a window, rename, pin, export and close.
+ * its tab has in the tab bar: open beside, move to a window, rename, pin, make it a space tab, export and close.
  */
 export function ChatRowMoreMenuItems({
   tab,
@@ -33,9 +35,9 @@ export function ChatRowMoreMenuItems({
   open: () => void
 }): React.JSX.Element | null {
   const unifiedTabId = tab.reference.unifiedTabId
-  const unified = useAppStore(
-    (state) =>
-      state.unifiedTabsByWorktree[worktreeId]?.find((entry) => entry.id === unifiedTabId) ?? null
+  const unified = useAppStoreKey(
+    'unifiedTabsByWorktree',
+    (tabs) => tabs[worktreeId]?.find((entry) => entry.id === unifiedTabId) ?? null
   )
   const windowModel = useTabWindowMenuModel({
     worktreeId,
@@ -98,6 +100,7 @@ export function ChatRowMoreMenuItems({
         {unified.isPinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
         {unified.isPinned ? 'Unpin Tab' : 'Pin Tab'}
       </DropdownMenuItem>
+      <SpaceTabPinMenuItem unifiedTabId={unifiedTabId} menuKind="dropdown" />
       {nativeChat && canExportChat() ? (
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>

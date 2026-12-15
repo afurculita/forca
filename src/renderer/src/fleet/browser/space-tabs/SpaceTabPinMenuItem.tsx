@@ -1,5 +1,6 @@
 import { Pin, PinOff } from 'lucide-react'
 import { ContextMenuItem } from '@/components/ui/context-menu'
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { findTabAndWorktree } from '@/store/slices/tabs/tab-group-state'
@@ -12,13 +13,17 @@ import { useSpaceTabPins } from './space-tab-pins-store'
 /**
  * Tab right-click, any kind of tab: pin it as a space tab. It stays in its workspace, lists under
  * Tabs in the sidebar, and shows in the side pane from the space's other workspaces. The space
- * folder's own tabs are space tabs already, so they get no item.
+ * folder's own tabs are space tabs already, so they get no item. The sidebar chat row's menu is a
+ * dropdown, so it passes menuKind 'dropdown'.
  */
 export function SpaceTabPinMenuItem({
-  unifiedTabId
+  unifiedTabId,
+  menuKind = 'context'
 }: {
   unifiedTabId: string
+  menuKind?: 'context' | 'dropdown'
 }): React.JSX.Element | null {
+  const Item = menuKind === 'context' ? ContextMenuItem : DropdownMenuItem
   const on = useSpaces((state) => state.on)
   const records = useSpaceRecords((state) => state.records)
   const worktreeId = useAppStoreKey(
@@ -42,20 +47,14 @@ export function SpaceTabPinMenuItem({
   }
   const ref = { worktreeId, tabId: unifiedTabId }
   return pinnedIn ? (
-    <ContextMenuItem
-      data-forca-space-tab-unpin
-      onSelect={() => useSpaceTabPins.getState().unpin(ref)}
-    >
+    <Item data-forca-space-tab-unpin onSelect={() => useSpaceTabPins.getState().unpin(ref)}>
       <PinOff className="size-3.5 shrink-0" />
       Remove from space tabs
-    </ContextMenuItem>
+    </Item>
   ) : (
-    <ContextMenuItem
-      data-forca-space-tab-pin
-      onSelect={() => useSpaceTabPins.getState().pin(space, ref)}
-    >
+    <Item data-forca-space-tab-pin onSelect={() => useSpaceTabPins.getState().pin(space, ref)}>
       <Pin className="size-3.5 shrink-0" />
       Make it a space tab
-    </ContextMenuItem>
+    </Item>
   )
 }
