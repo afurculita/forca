@@ -21,6 +21,7 @@ import { cancelLocalGeneration } from '../../text-generation/execution/source-co
 import { spawnSourceControlAgent } from '../../text-generation/execution/source-control-agent-launch'
 import { runGenerationRequest } from '../../text-generation/agent-generation-request'
 import { readSessionRecapConfig, saveSessionRecapSummary } from './session-recap-store'
+import { prepareRecapRetitle } from '../chat-naming/chat-retitle-from-recap'
 
 export type SessionRecapHost = {
   getAgentEnvironment: () => CommitMessageAgentEnvironmentResolvers | undefined
@@ -77,13 +78,23 @@ export async function summarizeSession(
   signal?: AbortSignal
 ): Promise<SessionRecapRecord> {
   const lane = `fleet-session-recap:${input.sessionId}`
-  const answer = await askRecapModel(host, lane, buildSessionRecapPrompt(input), signal)
+  // The same answer suggests a new chat title, when the chat may be renamed.
+  const retitle = prepareRecapRetitle(input.sessionId)
+  const prompt = buildSessionRecapPrompt({
+    ...input,
+    ...(retitle ? { title: { current: retitle.current, style: retitle.style } } : {})
+  })
+  const answer = await askRecapModel(host, lane, prompt, signal)
   const parsed = parseSessionRecapAnswer(answer.raw)
   if (!parsed) {
     throw new SessionRecapUserError(`${answer.agent} gave no usable recap.`)
   }
+  const { title, ...fields } = parsed
+  if (retitle && title) {
+    void retitle.apply(title)
+  }
   return saveSessionRecapSummary(input.sessionId, input.facts, {
-    ...parsed,
+    ...fields,
     model: answer.model,
     at: Date.now(),
     cursor: input.cursor

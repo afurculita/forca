@@ -3,6 +3,20 @@ import type { SessionRecapFacts, SessionRecapSummary } from './session-recap-typ
 
 const DONE_MAX = 8
 const ITEM_MAX = 200
+const TITLE_MAX = 80
+
+/** Asks the recap to suggest a chat title too: the chat's name now and the user's title style. */
+export type SessionRecapTitleAsk = { current: string; style: string | null }
+
+function titleRules(title: SessionRecapTitleAsk | undefined): string[] {
+  if (!title) {
+    return []
+  }
+  return [
+    '- title: a short title for this chat, naming the work it is about, not a command or a link. If the current title still fits, return it word for word.',
+    ...(title.style ? [`  Title style (a setting from the user): ${title.style}`] : [])
+  ]
+}
 
 function factsText(facts: SessionRecapFacts): string {
   const files = facts.files
@@ -37,7 +51,9 @@ export function buildSessionRecapPrompt(input: {
   events: string
   facts: SessionRecapFacts
   previous?: SessionRecapSummary
+  title?: SessionRecapTitleAsk
 }): string {
+  const titleField = input.title ? ', "title": string' : ''
   return [
     'You write a short recap of a coding agent session so a busy developer understands it in seconds.',
     'Do not use tools, read files or run commands. Use only the text below.',
@@ -45,11 +61,12 @@ export function buildSessionRecapPrompt(input: {
     '',
     'Update the previous recap with the new events. Keep earlier done items that still hold.',
     'Answer with ONE JSON object and nothing else:',
-    '{"headline": string, "done": string[], "now": string | null, "needsYou": string | null}',
+    `{"headline": string, "done": string[], "now": string | null, "needsYou": string | null${titleField}}`,
     '- headline: one sentence, max 20 words, the outcome so far.',
     `- done: up to ${DONE_MAX} items, oldest first, each one short sentence naming the file or thing changed.`,
     '- now: what the agent or its subagents are doing right now; null when it has stopped.',
     '- needsYou: a question or decision the agent is waiting on from the user; else null.',
+    ...titleRules(input.title),
     'Name files by their file name, not their full path.',
     'Simple everyday English. Short sentences. No markdown. Say nothing about yourself.',
     '',
@@ -57,6 +74,7 @@ export function buildSessionRecapPrompt(input: {
     previousText(input.previous),
     '</previous_recap>',
     '',
+    ...(input.title ? ['<current_title>', input.title.current, '</current_title>', ''] : []),
     '<facts>',
     factsText(input.facts),
     '</facts>',
@@ -89,10 +107,13 @@ function jsonObject(raw: string): unknown {
   }
 }
 
-/** The model's answer as summary fields; null when it is not the JSON asked for. */
+/** The model's answer as summary fields, plus a suggested chat title when it gave one; null when
+ *  it is not the JSON asked for. */
 export function parseSessionRecapAnswer(
   raw: string
-): Pick<SessionRecapSummary, 'headline' | 'done' | 'now' | 'needsYou'> | null {
+):
+  | (Pick<SessionRecapSummary, 'headline' | 'done' | 'now' | 'needsYou'> & { title?: string })
+  | null {
   const value = jsonObject(raw)
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     return null
@@ -105,7 +126,14 @@ export function parseSessionRecapAnswer(
   const done = Array.isArray(record.done)
     ? record.done.flatMap((item) => str(item) ?? []).slice(0, DONE_MAX)
     : []
-  return { headline, done, now: str(record.now), needsYou: str(record.needsYou) }
+  const title = str(record.title, TITLE_MAX)
+  return {
+    headline,
+    done,
+    now: str(record.now),
+    needsYou: str(record.needsYou),
+    ...(title ? { title } : {})
+  }
 }
 
 /** "While you were away": only the events since the person last looked. */
