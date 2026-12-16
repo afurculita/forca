@@ -36495,7 +36495,8 @@
       "aiShort": "AI",
       "closeMoments": "Close the moments",
       "momentsFailed": "No answer this time.",
-      "momentsNone": "This video does not seem to cover that."
+      "momentsNone": "This video does not seem to cover that.",
+      "ask": "✦ Ask about this video"
     },
     "reading": {
       "open": "Reading view (⌥R)",

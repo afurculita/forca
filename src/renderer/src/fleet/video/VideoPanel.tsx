@@ -9,6 +9,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { BROWSER_SIDE_PANEL_WIDTH_VARIABLE } from '@/components/browser-pane/host-guest/viewport/browser-page-viewport'
 import { acquireWebviewsDragPassthrough } from '@/components/browser-pane/host-guest/drag/webview-drag-passthrough'
 import { closeVideo } from './video-actions'
+import { askAboutVideo } from './video-ask-open'
 import { notesMarkdown, transcriptMarkdown, transcriptText } from './video-export'
 import { useVideoNotes } from './video-saved'
 import { useVideo, type VideoSession, type VideoTab } from './video-store'
@@ -196,6 +197,14 @@ function PanelBody({ pageId, session }: { pageId: string; session: VideoSession 
       </div>
       {info ? (
         <div className="flex flex-wrap gap-1.5 border-t border-border px-3 py-2">
+          <button
+            type="button"
+            data-video-ask=""
+            onClick={() => askAboutVideo(pageId)}
+            className="rounded-full border border-border bg-card px-2 py-0.5 text-[12px] text-card-foreground hover:bg-accent hover:text-accent-foreground"
+          >
+            {t('fleet.video.ask', '✦ Ask about this video')}
+          </button>
           {transcript.state === 'ready' ? (
             <>
               <CopyChip

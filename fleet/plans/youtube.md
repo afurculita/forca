@@ -1,6 +1,6 @@
 # Video tools for YouTube
 
-Status: approved 2026-12-16; steps 1 and 2 built. Mockup: `fleet/plans/youtube-mockups/index.html`.
+Status: approved 2026-12-16; steps 1 to 3 built. Mockup: `fleet/plans/youtube-mockups/index.html`.
 
 User, 2026-12-16: the reading book (and ⌥R) turns into the video panel on video pages; sponsor
 skipping is on by default; steps 1 and 2 are built together.
@@ -162,8 +162,16 @@ moments, best first; clicking one jumps the video. Long transcripts are asked in
 and the best-scored moments win (`src/shared/fleet/video/video-moments.ts`). Answers are kept for
 the run per video and question. A question the video does not cover says so; a failed call shows
 "No answer this time." Real Haiku on the 3Blue1Brown transcript found the bias at 11:20 (the exact
-line) in about 13 s, and gave no moments for "how do I bake bread?". Still to do in step 3: the
-video context for ✦ Ask and `[m:ss]` chips in its answers.
+line) in about 13 s, and gave no moments for "how do I bake bread?".
+
+**Step 3, ✦ Ask on a video, built (2026-12-16).** On a video page, the tab chat reads the video
+instead of the page: the transcript with `[m:ss]` times (cut to a window around the playing time
+when it is too long), the chapters, the channel and where the video is playing
+(`video-ask-context.ts`, `video-ask-read.ts`, hooked into `tab-chat/tab-context-read.ts`). The chip
+reads "▶︎ Channel · transcript · at m:ss". The model is told to write moments as `[m:ss]`; those
+become small time chips in the answer, and a click jumps the video (`video-answer-times.ts`,
+`VideoAwareAnswer.tsx`). The panel footer has "✦ Ask about this video", which opens the page's
+chat. Step 3 is done.
 
 ## Not in this plan
 

@@ -12,6 +12,7 @@ import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-typ
 import type { TabChatContext, TabChatKind } from '../../../../shared/fleet/tab-chat/tab-chat-prompt'
 import { readingContextText, readingSelection } from '../reading/reading-context-text'
 import { useReading } from '../reading/reading-store'
+import { readVideoAskContext } from '../video/video-ask-read'
 import { getTabChatTerminal } from './tab-chat-terminal-registry'
 import {
   diffContext,
@@ -69,6 +70,11 @@ async function readPage(state: AppState, tab: Tab): Promise<TabChatContext> {
     : undefined
   const url = page?.url ?? workspace?.url ?? ''
   const title = page?.title ?? workspace?.title ?? tabTitle(tab)
+  // A video: its transcript with times, not the page's text (fleet/plans/youtube.md, step 3).
+  const video = pageId ? await readVideoAskContext(pageId, url) : null
+  if (video) {
+    return video
+  }
   // An open reading view is the clean article: the chat reads that, not the page's chrome.
   const reading = pageId ? useReading.getState().open[pageId] : undefined
   if (reading && pageId) {

@@ -1,6 +1,6 @@
 // Forca fork only: a fake `claude -p` for the video panel's summary (fleet/plans/youtube.md,
-// steps 2 and 3). It logs the prompt and answers with a fixed summary, or fixed moments for "Find a
-// moment", after a short wait, so the test can see the panel before and after. A video titled
+// steps 2 and 3). It logs the prompt and answers with a fixed summary, fixed moments for "Find a
+// moment", or a fixed ✦ Ask answer with [m:ss] times, after a short wait, so the test can see the panel before and after. A video titled
 // "Broken" makes every call fail; a question with "nothing" finds no moment. No model is called.
 const fs = require('node:fs')
 
@@ -22,6 +22,13 @@ process.stdin.on('end', () => {
   if (title.includes('Broken')) {
     process.stderr.write('stub: the model is down\n')
     process.exit(1)
+  }
+  if (prompt.startsWith('You answer questions inside')) {
+    // ✦ Ask about the video: an answer that points at moments as [m:ss].
+    process.stdout.write(
+      'ASKED The bias comes in at [2:41], right after the weighted sum at [2:20].\n'
+    )
+    return
   }
   if (prompt.startsWith('You find the moments')) {
     const question = (prompt.split('\n').find((line) => line.startsWith('Question: ')) ?? '').slice(

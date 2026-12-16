@@ -7,7 +7,7 @@ import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
 import { FIXTURE_LINES, youtubeFixture } from './youtube-pages'
 
-// Forca fork only (fleet/plans/youtube.md, steps 1 to 3): the video panel on a page that copies
+// Forca fork only (fleet/plans/youtube.md, steps 1 to 3, with ✦ Ask on a video): the video panel on a page that copies
 // YouTube's watch page, with a fake `claude` for the summary. No model and no YouTube are used.
 
 const SCREENSHOTS = process.env.FORCA_E2E_SCREENSHOT_DIR
@@ -218,6 +218,31 @@ test('the video panel reads the video, follows it, and summarizes it', async ({ 
     await expect(panel.locator('[data-video-note] [data-video-time]')).toHaveText('1:18')
     await expect(panel.locator('[data-video-tab="notes"]')).toHaveText('Notes · 1')
     await shot(orcaPage, 'video-notes.png')
+
+    // ✦ Ask about this video: the chat gets the transcript with times, and its [m:ss] jump.
+    await panel.locator('[data-video-ask]').click()
+    const chat = orcaPage.locator('[data-tab-chat-window="page"]')
+    await expect(chat).toBeVisible()
+    await expect(chat.locator('[data-tab-chat-chip="on"]').first()).toContainText(
+      '▶︎ Fixture Channel · transcript · at 1:18',
+      { timeout: 15_000 }
+    )
+    await chat.locator('[data-tab-chat-input]').fill('Where is the bias explained?')
+    await chat.locator('[data-tab-chat-input]').press('Enter')
+    const answer = chat.locator('[data-tab-chat-turn="assistant"]')
+    await expect(answer).toContainText('ASKED', { timeout: 20_000 })
+    const asks = prompts().filter((prompt) => prompt.startsWith('You answer questions inside'))
+    expect(asks).toHaveLength(1)
+    expect(asks[0]).toContain('[2:41] A bias says how high the sum must be before it lights up.')
+    expect(asks[0]).toContain('Playing at: 1:18')
+    expect(asks[0]).toContain('0:00 The puzzle')
+    const timeLink = answer.locator('a[href*="forca-video-t=161"]')
+    await expect(timeLink).toHaveText('2:41')
+    await shot(orcaPage, 'video-ask.png')
+    await timeLink.click()
+    await expect.poll(() => inPage(orcaPage, 'fixture0001', 'window.__forcaSeeks.at(-1)')).toBe(161)
+    await chat.locator('[data-tab-chat-input]').press('Escape')
+    await expect(chat).toHaveCount(0)
 
     // Close and open again: the kept summary shows at once, with no new model call.
     await videoButton.click()
