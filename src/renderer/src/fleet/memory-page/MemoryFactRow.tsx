@@ -32,7 +32,8 @@ export function MemoryFactRow({
   moveTo,
   refresh,
   showKind = true,
-  highlighted = false
+  highlighted = false,
+  onSaveAsFile
 }: {
   scopeKey: string
   fact: AgentMemoryTopicFact
@@ -43,6 +44,8 @@ export function MemoryFactRow({
   showKind?: boolean
   /** A search led here: scroll to it and mark it. */
   highlighted?: boolean
+  /** Forca fork: a project decision may become a file in the repo's knowledge base. */
+  onSaveAsFile?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const row = useRef<HTMLLIElement>(null)
@@ -187,6 +190,11 @@ export function MemoryFactRow({
                 ))}
               </DropdownMenuSubContent>
             </DropdownMenuSub>
+          ) : null}
+          {onSaveAsFile ? (
+            <DropdownMenuItem onSelect={onSaveAsFile}>
+              {t('fleet.memoryPage.saveAsDecision', 'Save as decision file…')}
+            </DropdownMenuItem>
           ) : null}
           <DropdownMenuSeparator />
           <DropdownMenuItem

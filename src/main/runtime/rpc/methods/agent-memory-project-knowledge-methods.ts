@@ -1,5 +1,6 @@
 // Forca fork: memory.projectKnowledge, a project's knowledge base in its repo, for the Memory page.
-// Anyone may list and read it; only the person picks the folder. Orca never writes in the repo.
+// Anyone may list and read it; only the person picks the folder, or saves a decision file (Orca's
+// one write in the repo, a new file it never commits).
 import { MemoryProjectKnowledge } from '../../../../shared/rpc-contract/agent-memory-params'
 import { agentMemoryScopeOfKey } from '../../../agent-memory/agent-memory-overview'
 import { agentMemoryProjectKnowledge } from '../../../agent-memory/agent-memory-runtime'
@@ -29,6 +30,12 @@ export const AGENT_MEMORY_PROJECT_KNOWLEDGE_METHODS = [
             }
           case 'read':
             return { path: params.path ?? '', text: await knowledge.read(scope, params.path ?? '') }
+          case 'decide': {
+            requirePerson(context, 'save a decision file in the repo')
+            const { title = '', text = '' } = params
+            const date = params.date ?? new Date().toISOString().slice(0, 10)
+            return { path: await knowledge.saveDecision(scope, { title, text, date }) }
+          }
           case 'folder':
             requirePerson(context, "change where a project's knowledge base is")
             return { folder: await knowledge.setFolder(scope, params.folder ?? '') }
