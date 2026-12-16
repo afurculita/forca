@@ -10,6 +10,7 @@ import { getBrowserPasskeyRequest } from '../../webauthn/browser-passkey-request
 import { ellipsizeCodeUnits } from '../../../../shared/text/surrogate-safe-text-slice'
 import { applyActionAuthEffects, type BrowserAuthNoticeProfile } from './browser-auth-notice'
 import { waitForDomQuiet } from './agent-browser-dom-quiet'
+import { watchQuiet, type QuietWatch } from './agent-browser-request-watch'
 
 // Settle like ChatGPT's browser: wait for a started navigation, then for a short DOM-quiet window.
 const NAVIGATION_START_GRACE_MS = 50
@@ -39,10 +40,11 @@ export type ActionEffectsHost = {
   admit: (webContentsId: number) => void
 }
 
-/** Runs an agent action and adds what it caused, settled within NAVIGATION_SETTLE_MS + QUIET_BUDGET_MS. */
+/** Runs an agent action and adds what it caused; Forca fork: textEntry waits out a debounced search. */
 export async function runWithActionEffects<T>(
   host: ActionEffectsHost,
-  action: () => Promise<T>
+  action: () => Promise<T>,
+  options: { textEntry?: boolean } = {}
 ): Promise<T> {
   const guest = host.guest()
   if (!guest) {
@@ -56,6 +58,7 @@ export async function runWithActionEffects<T>(
   }
   const startTabs = new Set(host.tabUrls().keys())
   const watch = watchGuest(guest)
+  const quietWatch = watchQuiet(guest, options.textEntry === true)
   const events: BrowserPageEvent[] = []
   const unobserve = host.observePageEvents((event) => events.push(event))
   try {
@@ -67,10 +70,11 @@ export async function runWithActionEffects<T>(
       host.admit(guest.id)
     }
     const result = await action()
-    const effects = await settle(host, watch, events, start, startTabs)
+    const effects = await settle(host, watch, quietWatch, events, start, startTabs)
     return isRecord(result) ? { ...result, effects: withoutStated(effects, result) } : result
   } finally {
     watch.stop()
+    quietWatch.stop()
     unobserve()
   }
 }
@@ -78,6 +82,7 @@ export async function runWithActionEffects<T>(
 async function settle(
   host: ActionEffectsHost,
   watch: GuestWatch,
+  quietWatch: QuietWatch,
   events: BrowserPageEvent[],
   start: { guestId: number; url: string; title: string; loadError: string | null },
   startTabs: Set<string>
@@ -126,7 +131,7 @@ async function settle(
     const navigations = watch.navigations()
     // A slow tab registration must not eat the page's own quiet window.
     ;[quiet] = await Promise.all([
-      waitForDomQuiet(settling, quietDeadline - Date.now()),
+      quietWatch.wait((ms) => waitForDomQuiet(settling, QUIET_BUDGET_MS, ms)),
       waitForRequestedTabs()
     ])
     // A script can start a navigation after the grace window; the new document needs its own quiet.

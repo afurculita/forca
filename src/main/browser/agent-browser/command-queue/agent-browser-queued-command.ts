@@ -8,6 +8,8 @@ export type EnqueueTargetedCommandOptions = {
   ensureSession?: boolean | 'popup'
   /** Page actions report what they caused when an agent runs them. */
   reportEffects?: boolean
+  // Forca fork: the action types text, so its effects wait out a debounced search.
+  textEntry?: boolean
   // Agent or remote input must not raise the OS file picker. Upload catches the picker itself, and
   // actions without user activation cannot open one.
   blockFileChooser?: boolean

@@ -84,7 +84,7 @@ export abstract class AgentBrowserBridgeKeyCommands extends AgentBrowserBridgeCa
         await this.pressKeysInPage(sessionName, target, typedInputSteps(input))
         return { typed: true }
       },
-      { ensureSession: false, requireScopedTarget: true }
+      { ensureSession: false, requireScopedTarget: true, textEntry: true }
     )
   }
 

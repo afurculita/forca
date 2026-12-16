@@ -186,7 +186,8 @@ export abstract class AgentBrowserBridgeQueue extends AgentBrowserBridgeActionEf
                   reportEffects
                     ? runWithActionEffects(
                         this.actionEffectsHost(worktreeId, pageId, session),
-                        guarded
+                        guarded,
+                        { textEntry: options.textEntry === true }
                       )
                     : guarded()
                 return origin.bridged
