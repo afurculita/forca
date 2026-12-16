@@ -153,7 +153,7 @@ export function isStoredRecord(value: unknown): value is Record<string, unknown>
 }
 
 export function isFocusMood(value: unknown): value is FocusMood {
-  return typeof value === 'string' && (FOCUS_MOODS as readonly string[]).includes(value)
+  return FOCUS_MOODS.some((mood) => mood === value)
 }
 
 /** A stored session, or null when it is not one (an older or broken value). */
