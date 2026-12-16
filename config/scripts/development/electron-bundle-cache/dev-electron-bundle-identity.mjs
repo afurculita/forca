@@ -1,3 +1,5 @@
+import { getFleetDevBundlePlistPatches } from './fleet-dev-bundle-plist.mjs'
+
 // Keep all signed Info.plist values branch-invariant: ad-hoc cdhash is the Keychain ACL identity, so branch drift re-prompts for passwords.
 // Branch Dock names belong in the unsigned .app directory name.
 
@@ -11,7 +13,9 @@ export function getDevBundlePlistPatches() {
   return [
     { key: 'CFBundleIdentifier', value: DEV_BUNDLE_ID },
     { key: 'CFBundleName', value: DEV_BUNDLE_DISPLAY_NAME },
-    { key: 'CFBundleDisplayName', value: DEV_BUNDLE_DISPLAY_NAME }
+    { key: 'CFBundleDisplayName', value: DEV_BUNDLE_DISPLAY_NAME },
+    // Forca fork: orca:// and web link types, as the packaged app declares.
+    ...getFleetDevBundlePlistPatches()
   ]
 }
 
