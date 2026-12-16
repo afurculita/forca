@@ -1,0 +1,183 @@
+# Plan: link routing ("air traffic control")
+
+Status: plan with decisions made (2026-12-16). Nothing here is built yet.
+
+Goal: a link you click in another app lands in the right place in Forca, in the right space,
+workspace or chat, signed in with the right profile, with no setup. When Forca is not sure,
+it asks once and remembers the answer.
+
+## What Forca does today
+
+- Forca can be the Mac's default browser (`src/main/fleet/link/default-browser.ts`).
+- A link from another app goes `open-url` → `routeOutsideLink` (`outside-link-route.ts`) →
+  the renderer's `openOutsideLink` (`fleet/browser/sidebar-tabs/open-tabs.ts`). It always
+  opens as a tab of **the workspace on screen**. With no workspace open, it goes to the
+  Personal space.
+- The other setting is the **link window**: a small window with a workspace picker
+  (`link-window.ts`). It remembers only the last workspace you picked (`fleet-link.json`).
+- There are no rules. Forca does not know which app sent the link.
+
+So today every Slack link about project A lands in whatever you are looking at, often project B.
+
+## What other browsers do
+
+| Product                        | Matches on                                                 | Sends to                                    | Learns?                                                                                                        |
+| ------------------------------ | ---------------------------------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Arc, Air Traffic Control       | URL "contains" or "is exactly"                             | a space, the last space, or Little Arc      | No. Rules are typed by hand in Settings.                                                                       |
+| Dia, Link Rules (Nov 2026)     | URL                                                        | a profile                                   | Yes. It offers a rule when you keep dragging tabs between profiles. Imports Arc rules.                         |
+| Crest, Link Routing            | URL "contains" or "is exactly", in order, first match wins | a space                                     | Yes. Moving a quick window to a space remembers that space for the site.                                       |
+| Ardia, Air Traffic Control     | **source app** + site or pattern                           | profile, plus tab, window or a small pop-up | No, but has "Try a link" to preview where a link goes, and script hooks.                                       |
+| Zen, Space Routing             | contains, equals, regex                                    | a space                                     | No. An add-on routes by **which Slack workspace** you were in.                                                 |
+| Velja, Finicky, Choosy, OpenIn | URL, source app, modifier keys, Focus mode                 | a browser or profile, or the site's own app | Velja: ⌘-click in the picker makes a rule. Strips tracking, unwraps redirects, opens Zoom/Figma in their apps. |
+| Edge                           | which kind of account the site signs in with               | a profile                                   | Automatic, but users say it is unreliable.                                                                     |
+
+Arc stops working on 22 Dec 2026 (arc.net). Arc users are moving now, and their routes are in
+`StorableLinkRouting.json`.
+
+**What none of them has:** they only know URLs and profiles. They do not know your projects,
+branches, pull requests, dev servers, tasks or agents. Forca knows all of these. That is where
+the magic comes from: most links can be routed **with no rules at all**.
+
+## The idea: one router, many clues
+
+Every link goes through one function: `routeLink(link, clues) → { place, profile, how, why }`.
+
+- **place**: a space, a workspace, a chat's room, the link window, the system browser, or a
+  Mac app (Zoom, Figma).
+- **profile**: the browser profile or container.
+- **how**: show it now, or drop it quietly with a badge.
+- **why**: one short line, shown to the user ("Your branch `fix/login` has this PR open").
+
+Clues are checked in this order. The first sure answer wins.
+
+1. **Your own rules.** Written by you, or made by Forca from your corrections (see "Learning").
+2. **Already open.** The same address is open in some tab: switch to that tab. No copy.
+3. **Things Forca knows for sure** (no AI, no setup):
+   - `localhost:5173` or `*.local`: the workspace whose terminal runs that server.
+     `dev-server-info.ts` already finds the terminal and workspace for a port, and
+     `printed-urls.ts` records which workspace printed which URL.
+   - A GitHub pull request, issue, branch, commit or Actions run: the workspace on that branch
+     or with that PR linked (`linkedPR` in the sidebar facts). Any other URL under
+     `github.com/<owner>/<repo>`: that repo's space. Same for GitLab.
+   - A preview deploy (Vercel, Netlify, Coolify previews) whose name holds a branch: that
+     branch's workspace.
+   - A task link (Asana, Linear, Forca Tasks): the workspace or chat that works on that task
+     (`src/main/fleet/trackers/`).
+   - A sign-in return (OAuth callback, magic link email): back to the workspace where you
+     opened that site in the last 10 minutes, next to the tab that started the sign-in.
+4. **Who sent it.** The app in front when the link arrived (Slack, Mail, Linear) and its window
+   title (the Slack channel, the email subject). Forca learns "#payments in Slack → Payments
+   space" from your first correction.
+5. **What you did before.** Where links to this site ended up last time (Crest's idea, but per
+   site and per sender).
+6. **Which profile is signed in.** If only the Work profile has cookies for `acme.atlassian.net`,
+   open it there.
+7. **Ask Haiku** (optional, off by default). Only when clues 1–6 found nothing. It gets the URL,
+   the page title and your space names, and picks a space or says "not sure".
+8. **Fallback.** The setting you have today: the workspace on screen, or the link window.
+
+## Making it feel like magic
+
+These are the moments the user notices.
+
+1. **Zero-config day one.** You open Forca, click a PR link in Slack, and it opens next to the
+   branch it belongs to. You set up nothing. Every repo you added already routes its GitHub,
+   localhost and preview links.
+2. **The landing chip.** A link that went somewhere other than the screen you are on shows a
+   small chip for 6 seconds: "Sent to **Payments** · #payments in Slack · Undo · Move ▾".
+   "Move" is the teaching moment (see "Learning").
+3. **Quiet landing.** In a call or deep in a chat, links can land without switching your screen.
+   The target space's dock icon gets a dot with a count, like mail. Click to go there.
+4. **The link becomes an action.** Forca knows which chat made a PR or a branch. So:
+   - A link to a **review comment** opens in that chat's room with a button "Ask the agent to
+     fix this".
+   - A link to a **failed CI run** opens in the room with "Fix the failing check".
+   - A **Sentry or error** link opens in the repo's space with "Investigate in a new chat".
+     No other browser can do this, because no other browser has the agent that wrote the code.
+5. **Meetings.** A Meet or Zoom link opens in the Zoom app or a small window. If the calendar
+   event names a project, Forca also opens that space and the meeting's notes page. No product
+   we found does this.
+6. **Clean links.** Remove tracking parameters, unwrap Slack, Google and Outlook "safe link"
+   redirects, and expand short links before routing. Then routing sees the real URL.
+7. **Hold a key to choose.** Hold ⌥ while clicking a link anywhere on the Mac: the link window
+   opens with the picker, whatever the rules say.
+8. **"Why here?"** Right-click a page's tab: "Why did this open here?" shows the clue that
+   decided, with "Change…".
+
+## Learning
+
+- Moving a page that came in by a link (drag to another space, the chip's "Move", or the tab
+  menu) records: site, sender app, sender window title, from where, to where.
+- The **second** time the same move happens, Forca offers a rule in the chip: "Always send
+  `linear.app/acme` to **Acme**? · Yes · No". One click. It never makes a rule silently.
+- Rules made this way are normal rules: you can see, edit and delete them in Settings.
+- A rule whose target was deleted turns off, and Settings shows it as broken.
+
+## Settings › Links
+
+- **Where links go when Forca is not sure:** workspace on screen (today's default), the last
+  space a link went to, the link window, or a quiet "Unsorted" list in the sidebar.
+- **Rules**, in order, drag to reorder. Each rule: when (site, URL pattern, sender app, sender
+  window title contains), then (space, workspace, room, link window, system browser, Mac app),
+  profile or container, show now or quietly.
+- **Smart routes** (on/off each): dev servers, GitHub/GitLab, previews, tasks, sign-in returns,
+  meetings, open tabs, learn from my moves, ask Haiku.
+- **Try a link** (from Ardia): paste a URL, pick a sender, see where it would go and why.
+- **Import from Arc:** read Arc's `StorableLinkRouting.json`, match Arc spaces to Forca spaces
+  by name, and let the user fix the rest. Timely: Arc shuts down this month.
+- **Links inside Forca** (off by default): rules also apply to links clicked in chats, pages
+  and terminals. Today those already open in the chat's room; this only adds "send banking
+  sites to the system browser" kinds of rules.
+
+## How it would be built
+
+- **Links still arrive in main**, as today. At arrival, main asks the Mac which app is in
+  front and the title of its window, and sends `{ url, senderApp, senderTitle, keys }` to the
+  renderer instead of a bare URL. The app name and bundle id need no permission. The window
+  title and held keys need Accessibility, which the Mac helper in `native/computer-use-macos`
+  already asks for. Without it, those clues are just skipped.
+- **The router lives in the renderer**, in `src/renderer/src/fleet/link-routing/`, because it
+  needs the store: spaces, workspaces, tabs, chats, linked PRs. `openOutsideLink` becomes a
+  call to the router. Each clue is one small file with its own unit tests, so it is easy to add
+  more.
+- **Main-side facts** (dev server ports, tracker tasks, profile cookies) are asked over the
+  existing fork IPC (`fleet-api.ts`). No new upstream RPC methods.
+- **Storage:** rules and learned moves in a fork store (`forca.link-rules.v1`), like the other
+  fork stores. The link window keeps working, and it calls the same router to pre-select its
+  picker.
+- **No new upstream seams.** All of this sits behind the existing `onOpenLink` hook and the
+  `src/main/fleet/link/` folder.
+
+## Build order (each step works alone)
+
+Tracked in Forca Tasks: goal "Link routing", steps 1–7 are LOCAL-293 to LOCAL-299.
+
+1. **Router and sure clues:** already-open tabs, dev servers, GitHub/GitLab repo and PR links,
+   the landing chip with Undo and Move. Zero setup. This is most of the magic.
+2. **Rules and learning:** Settings › Links, rules from moves, Try a link, Arc import.
+3. **Sender clues:** front app and window title, learned per channel or sender.
+4. **Clean links and Mac apps:** tracking, redirects, Zoom/Meet/Figma/Slack handoff.
+5. **Link to action:** review comments, CI runs and error links open in the right room with an
+   action button.
+6. **Quiet landing** and the Unsorted list.
+7. **Profile by sign-in, meetings, ask Haiku.**
+
+## Checks
+
+- Unit tests for each clue and for clue order (the first sure answer wins).
+- An e2e test in `tests/e2e/fleet/` that sends links with `open-url` while two spaces exist:
+  a localhost link reaches its dev server's workspace, a PR link reaches its branch, an unknown
+  link falls back, and a "Move" twice offers a rule.
+
+## Decisions (founder, 2026-12-16)
+
+1. A link routed to another space **switches there**. Landing quietly, with a dot on the dock
+   icon, is a setting.
+2. Rules apply to **links clicked inside Forca** only when a setting is on. It is off by default.
+3. **Asking Haiku** about unknown links is a switch in Settings, off by default. It sends the
+   URL and page title to the API.
+
+## Open questions
+
+1. Name in the UI: "Link rules" (plain), or a name of our own? Arc and Ardia use "Air Traffic
+   Control".
