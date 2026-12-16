@@ -2,6 +2,7 @@
 // show what the request brought back and agents stop sleeping after every click
 // (fleet/plans/fast-browser-actions.md).
 import type { WebContents } from 'electron'
+import { isRecord } from '../../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
 
 /** The DOM rest that ends an action's settle; matches agent-browser-action-effects' QUIET_MS. */
 const DOM_QUIET_MS = 100
@@ -24,13 +25,6 @@ export type RequestWatch = {
   stop: () => void
 }
 
-type DebuggerMessage = (
-  event: unknown,
-  method: string,
-  params: Record<string, unknown> | undefined,
-  sessionId?: string
-) => void
-
 /**
  * Counts the page's fetch/XHR requests from its debugger, which agent-browser keeps on the
  * Network domain. Without those events the watch sees nothing and the settle is as before.
@@ -39,14 +33,22 @@ export function watchRequests(guest: WebContents): RequestWatch {
   const open = new Set<string>()
   let started = 0
   let onIdle: (() => void) | null = null
-  const key = (params: Record<string, unknown> | undefined, sessionId?: string): string | null =>
-    typeof params?.requestId === 'string' ? `${sessionId ?? ''}:${params.requestId}` : null
+  const key = (params: unknown, sessionId: string): string | null =>
+    isRecord(params) && typeof params.requestId === 'string'
+      ? `${sessionId}:${params.requestId}`
+      : null
 
-  const onMessage: DebuggerMessage = (_event, method, params, sessionId) => {
+  const onMessage = (
+    _event: Electron.Event,
+    method: string,
+    params: unknown,
+    sessionId: string
+  ): void => {
     if (method === 'Network.requestWillBeSent') {
       const id = key(params, sessionId)
+      const type = isRecord(params) ? params.type : undefined
       // A redirect repeats requestWillBeSent under the same id.
-      if (id && TRACKED_TYPES.has(String(params?.type)) && !open.has(id)) {
+      if (id && typeof type === 'string' && TRACKED_TYPES.has(type) && !open.has(id)) {
         open.add(id)
         started += 1
       }
@@ -58,7 +60,7 @@ export function watchRequests(guest: WebContents): RequestWatch {
     }
   }
   const dbg = guest.isDestroyed() ? null : guest.debugger
-  dbg?.on('message', onMessage as (...args: unknown[]) => void)
+  dbg?.on('message', onMessage)
 
   return {
     started: () => started,
@@ -78,7 +80,7 @@ export function watchRequests(guest: WebContents): RequestWatch {
         onIdle = () => finish(true)
       }),
     stop: () => {
-      dbg?.removeListener('message', onMessage as (...args: unknown[]) => void)
+      dbg?.removeListener('message', onMessage)
     }
   }
 }
