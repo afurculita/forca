@@ -119,6 +119,9 @@ type CompactAgentRowProps = {
   hideIdentityIcon?: boolean
   cacheTimerActive?: boolean
   isUnvisited?: boolean
+  // Forca fork (fleet/SEAMS.md): drop the agent's last words from the line, and show extras beside it.
+  hideStatusText?: boolean
+  extras?: React.ReactNode
 }
 
 export const CompactAgentRow = React.memo(function CompactAgentRow({
@@ -137,7 +140,9 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
   isFocusedPane = false,
   hideIdentityIcon = false,
   cacheTimerActive = true,
-  isUnvisited = false
+  isUnvisited = false,
+  hideStatusText = false,
+  extras
 }: CompactAgentRowProps) {
   const intlLocale = useIntlLocale()
   const t = useTranslate()
@@ -171,7 +176,9 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
   const stableMessage =
     turnHoldable && !currentMessage && held?.turn === turn ? held.message : undefined
   const secondary = getCompactAgentSecondary(agent, now, stableMessage, presentation, t)
-  const { leadingText, trailingText } = getCompactAgentLineOrder(agent, primary, secondary, t)
+  const { leadingText, trailingText } = hideStatusText
+    ? { leadingText: primary, trailingText: '' }
+    : getCompactAgentLineOrder(agent, primary, secondary, t)
   const shownText = (text: string): string =>
     forkNamed && text === primary ? forkMarkedNameText(t, text) : text
   const shownNode = (text: string): React.ReactNode =>
@@ -252,6 +259,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
           +{childAgentCount}
         </span>
       )}
+      {extras}
       {cacheTimer && <CacheTimer startedAt={cacheTimer.startedAt} ttlMs={cacheTimer.ttlMs} />}
     </>
   )
