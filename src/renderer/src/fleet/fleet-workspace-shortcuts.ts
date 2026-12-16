@@ -3,6 +3,12 @@ import { toggleAgentDriveOverview } from './agent-drive/AgentDriveOverview'
 import { toggleFleetChatRoomTree } from './chat-rooms/chat-room-actions'
 import { openQuickChat } from './chat-rooms/quick-chat/quick-chat-launch'
 import { goToFleetSpace } from './spaces/space-actions'
+import {
+  evenOutActiveSplits,
+  focusSplitOnSide,
+  moveTabToSplitOnSide,
+  toggleSplitZoom
+} from './splits/split-actions'
 
 /**
  * Forca fork: the fork's workspace shortcuts, in one place so upstream's keydown handler keeps a
@@ -19,6 +25,17 @@ export function handleFleetWorkspaceShortcut(
     // The spaces tree's filter box, or the All spaces sheet.
     (matchShortcut('fleet.goToSpace') && goToFleetSpace()) ||
     // The quick prompt for a new chat, over the chat on screen.
-    (matchShortcut('fleet.quickChat') && openQuickChat())
+    (matchShortcut('fleet.quickChat') && openQuickChat()) ||
+    // Split keys: zoom, even sizes, focus and move a tab by direction.
+    (matchShortcut('fleet.split.zoom') && toggleSplitZoom()) ||
+    (matchShortcut('fleet.split.evenOut') && evenOutActiveSplits()) ||
+    (matchShortcut('fleet.split.focusLeft') && focusSplitOnSide('left')) ||
+    (matchShortcut('fleet.split.focusRight') && focusSplitOnSide('right')) ||
+    (matchShortcut('fleet.split.focusUp') && focusSplitOnSide('up')) ||
+    (matchShortcut('fleet.split.focusDown') && focusSplitOnSide('down')) ||
+    (matchShortcut('fleet.split.moveTabLeft') && moveTabToSplitOnSide('left')) ||
+    (matchShortcut('fleet.split.moveTabRight') && moveTabToSplitOnSide('right')) ||
+    (matchShortcut('fleet.split.moveTabUp') && moveTabToSplitOnSide('up')) ||
+    (matchShortcut('fleet.split.moveTabDown') && moveTabToSplitOnSide('down'))
   )
 }
