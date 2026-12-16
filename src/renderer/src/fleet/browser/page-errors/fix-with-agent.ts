@@ -46,7 +46,9 @@ async function readServer(url: string): Promise<FixWithAgentInput['server']> {
 /** Throws with a plain message when nothing could be sent. */
 export async function fixPageWithAgent(
   workspace: Pick<BrowserWorkspace, 'id' | 'worktreeId'>,
-  browserPageId: string
+  browserPageId: string,
+  /** The dev server's build error, when its live-reload socket reported one (LOCAL-263). */
+  buildError: string | null = null
 ): Promise<void> {
   const tab = (useAppStore.getState().unifiedTabsByWorktree[workspace.worktreeId] ?? []).find(
     (candidate) => candidate.contentType === 'browser' && candidate.entityId === workspace.id
@@ -56,5 +58,8 @@ export async function fixPageWithAgent(
     throw new Error(translate('fleet.pageErrors.pageGone', 'This page is gone.'))
   }
   const server = await readServer(report.url)
-  await sendToTabRoomAgent(tab, fixWithAgentPrompt({ pageId: browserPageId, ...report, server }))
+  await sendToTabRoomAgent(
+    tab,
+    fixWithAgentPrompt({ pageId: browserPageId, ...report, server, buildError })
+  )
 }

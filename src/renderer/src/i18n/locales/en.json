@@ -37782,6 +37782,14 @@
       "started": "Starting {{command}} in {{workspace}}",
       "ready": "The server in {{workspace}} answers on :{{port}}",
       "open": "Open"
+    },
+    "buildStatus": {
+      "building": "rebuilding",
+      "failedWith": "build failed: {{value}}",
+      "failed": "build failed",
+      "buildingLine": "Rebuilding…",
+      "okLine": "Built · live reload connected",
+      "failedTitle": "Build failed"
     }
   },
   "projectSetup": {
