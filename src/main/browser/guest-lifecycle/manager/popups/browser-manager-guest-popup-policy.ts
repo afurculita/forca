@@ -14,7 +14,7 @@ import {
 import { openPopupInSystemBrowser } from '../../popups/browser-popup-system-browser'
 import { safeOrigin } from '../../browser-event-origin'
 import { isRejectedNativeBrowserPopup } from '../../popups/presentation/browser-popup-native-window'
-import { openPopupWithOriginBar } from '../../popups/presentation/popup-origin-bar-window'
+import { openFleetPopup } from '../../../../fleet/browser/popup-overlay/popup-overlay'
 import type { PopupChildWindowOptions } from '../../popups/presentation/browser-popup-window-contract'
 import { BrowserManagerNavigation } from '../navigation/browser-manager-navigation'
 import type {
@@ -299,7 +299,7 @@ export abstract class BrowserManagerGuestPopupPolicy extends BrowserManagerNavig
     options: PopupChildWindowOptions,
     shownToViewers = false
   ): Electron.WebContents {
-    const popup = openPopupWithOriginBar(options, targetUrl, (contents) => {
+    const popup = openFleetPopup(openerGuest, shownToViewers, options, targetUrl, (contents) => {
       const owner =
         openerGuest.isDestroyed() || contents.session !== openerGuest.session
           ? null
