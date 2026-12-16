@@ -12,7 +12,8 @@ export abstract class AgentBrowserBridgeActionEffects extends AgentBrowserBridge
   protected actionEffectsHost(
     worktreeId: string | undefined,
     browserPageId: string,
-    sessionName: string
+    sessionName: string,
+    webContentsId: number
   ): ActionEffectsHost {
     const currentTarget = (): ResolvedBrowserCommandTarget =>
       this.resolveCommandTarget(worktreeId, browserPageId)
@@ -78,6 +79,8 @@ export abstract class AgentBrowserBridgeActionEffects extends AgentBrowserBridge
           }
           return reply
         }),
+      // Forca fork: keeps a hidden page drawing while an action runs (agent-browser-request-watch.ts).
+      holdPaint: () => this.browserManager.holdPaintForCapture(webContentsId),
       observePageEvents: (listener) =>
         this.browserManager.observePageEvents(browserPageId, listener),
       admit: (webContentsId) => assertRemoteCliPageAccess(webContentsId)

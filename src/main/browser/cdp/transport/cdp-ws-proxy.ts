@@ -76,6 +76,11 @@ export class CdpWsProxy {
     )
   }
 
+  /** Forca fork: a click's mouse moves are answered once Chromium has them (cdp-page-input-commands.ts). */
+  answerMouseMovesEarly(enabled: boolean): void {
+    this.input.answerMovesEarly = enabled
+  }
+
   /** Shows the agent cursor on the next node the helper resolves: its fill/check/select target. */
   pointAtNextNode(enabled: boolean): void {
     this.pointAtNextResolvedNode = enabled

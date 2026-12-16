@@ -27,6 +27,8 @@ export type ShowAgentPointer = (input: AgentPointerInput) => Promise<void>
 /** Protect user focus while routing CDP input. */
 export class CdpPageInputCommands {
   private inputQueue: Promise<void> = Promise.resolve()
+  /** Forca fork: while set, a mouse move is answered once Chromium has it, not once a frame delivers it. */
+  answerMovesEarly = false
 
   constructor(
     private readonly webContents: WebContents,
@@ -92,6 +94,25 @@ export class CdpPageInputCommands {
       )
       return true
     }
+    // Forca fork: a hidden page delivers moves on a 1 s frame clock; the press that follows flushes
+    // the move first, in order, so a click need not wait for that frame.
+    if (
+      this.answerMovesEarly &&
+      method === 'Input.dispatchMouseEvent' &&
+      params.type === 'mouseMoved'
+    ) {
+      const sent = this.queueInput(client, async () => {
+        if (this.responder.isActiveClient(client)) {
+          await new Promise<void>((handedOver) => {
+            const done = (): void => handedOver()
+            void this.dispatch(method, params, sessionId, done).then(done, done)
+          })
+        }
+        return {}
+      })
+      this.reply(client, clientId, sent)
+      return true
+    }
     // Replaced clients must not deliver queued input to the page.
     this.reply(
       client,
@@ -106,8 +127,14 @@ export class CdpPageInputCommands {
   private async dispatch(
     method: string,
     params: Record<string, unknown>,
-    sessionId: string | undefined
+    sessionId: string | undefined,
+    onSent?: () => void
   ): Promise<unknown> {
+    const sendCommand = (): Promise<unknown> => {
+      const pending = this.debuggerChannel.sendDebuggerCommand(method, params, sessionId)
+      onSent?.()
+      return pending
+    }
     // Frame sessions use frame-local points, so only root-session pointers are shown.
     if (method === 'Input.dispatchMouseEvent' && !sessionId) {
       await this.showAgentPointer(params)
@@ -120,14 +147,12 @@ export class CdpPageInputCommands {
       if (isFocusTakingCdpInput(method, params)) {
         await enablePageFocusEmulation(this.sendRoot)
       }
-      return await this.debuggerChannel.sendDebuggerCommand(method, params, sessionId)
+      return await sendCommand()
     }
     const send = (): Promise<unknown> =>
-      withAgentInputInjection(
-        this.webContents,
-        () => this.debuggerChannel.sendDebuggerCommand(method, params, sessionId),
-        { keyboard: method === 'Input.dispatchKeyEvent' }
-      )
+      withAgentInputInjection(this.webContents, sendCommand, {
+        keyboard: method === 'Input.dispatchKeyEvent'
+      })
     if (!sessionId && isFocusRoutedCdpInput(method)) {
       throw pageInputRouteUnavailableError()
     }

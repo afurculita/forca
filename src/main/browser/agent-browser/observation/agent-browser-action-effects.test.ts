@@ -15,7 +15,8 @@ const FULL = {
   snapshot: { kind: 'full', revision: 1, tree: '- StaticText "client secret GOCSPX-x"' }
 }
 
-function fakeGuest(url = 'http://127.0.0.1/login.html', title = 'Login') {
+// World 1209 is the change probe; `unchanged` decides what its read proves.
+function fakeGuest(url = 'http://127.0.0.1/login.html', title = 'Login', unchanged = false) {
   const guest = Object.assign(new EventEmitter(), {
     id: 7,
     url,
@@ -24,7 +25,9 @@ function fakeGuest(url = 'http://127.0.0.1/login.html', title = 'Login') {
     getTitle: () => guest.title,
     isDestroyed: () => false,
     isLoadingMainFrame: () => false,
-    executeJavaScriptInIsolatedWorld: vi.fn(async () => true),
+    executeJavaScriptInIsolatedWorld: vi.fn(async (world: number, [{ code }]: { code: string }[]) =>
+      world === 1_209 && code.includes('__forcaChange = undefined') ? unchanged : true
+    ),
     debugger: new EventEmitter()
   })
   return guest
@@ -148,5 +151,21 @@ describe('runWithActionEffects', () => {
     expect(guest.executeJavaScriptInIsolatedWorld).toHaveBeenCalledWith(expect.any(Number), [
       { code: expect.stringContaining('(450, ') }
     ])
+  })
+
+  it('skips the page read when the probe proves the page unchanged', async () => {
+    const guest = fakeGuest(undefined, undefined, true)
+    const { host } = fakeHost(guest, [FULL], true)
+    const result = await runWithActionEffects(host, async () => ({ pressed: 'Escape' }))
+    expect(host.snapshotDelta).not.toHaveBeenCalled()
+    expect(readBrowserActionEffects(result)?.page).toBe('unchanged')
+    expect(host.forgetDeltaBaseline).not.toHaveBeenCalled()
+  })
+
+  it('reads the page when the probe cannot prove it unchanged', async () => {
+    const guest = fakeGuest()
+    const { host } = fakeHost(guest, [UNCHANGED], true)
+    await runWithActionEffects(host, async () => ({ clicked: '@e1' }))
+    expect(host.snapshotDelta).toHaveBeenCalledTimes(1)
   })
 })
