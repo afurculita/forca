@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { useFocus } from './focus-store'
 
-/** The time now, ticking every second while a session exists (and not at all without one). */
+/** The time now, ticking every second while a session exists and the window is visible. */
 export function useFocusNow(): number {
   const running = useFocus((state) => state.session !== null)
   const [now, setNow] = useState(() => Date.now())
@@ -10,8 +11,7 @@ export function useFocusNow(): number {
       return
     }
     setNow(Date.now())
-    const timer = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(timer)
+    return installWindowVisibilityInterval({ run: () => setNow(Date.now()), intervalMs: 1000 })
   }, [running])
   return now
 }

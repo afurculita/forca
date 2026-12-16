@@ -38,7 +38,6 @@ export function FocusStartPanel(): React.JSX.Element {
           <button
             key={option}
             type="button"
-            className="forca-focus-mood-card"
             style={moodGradient(option)}
             data-selected={option === mood ? '' : undefined}
             data-forca-focus-mood={option}

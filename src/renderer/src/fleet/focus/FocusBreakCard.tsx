@@ -60,7 +60,8 @@ export function ForcaFocusHost(): React.JSX.Element | null {
         minutes: session.minutes,
         mood: moodName(session.mood)
       })}
-      className="forca-focus-rise fixed left-1/2 top-1/2 z-50 w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-popover/90 p-4 text-popover-foreground shadow-2xl backdrop-blur-xl"
+      data-forca-focus-rise=""
+      className="fixed left-1/2 top-1/2 z-50 w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-popover/90 p-4 text-popover-foreground shadow-2xl backdrop-blur-xl"
       data-forca-focus-break={phase}
     >
       <button
@@ -102,12 +103,13 @@ export function ForcaFocusHost(): React.JSX.Element | null {
             : t('fleet.focus.whileYouFocused', 'While you focused:')}
       </div>
       {notices.length > 0 && (
-        <div className="mt-1.5 flex max-h-56 flex-col gap-1 overflow-y-auto">
+        <div className="scrollbar-sleek mt-1.5 flex max-h-56 flex-col gap-1 overflow-y-auto">
           {notices.map((notice, index) => (
             <button
               key={notice.id}
               type="button"
-              className="forca-focus-rise flex items-center gap-2 rounded-lg bg-muted/60 px-2.5 py-1.5 text-left text-[12px] hover:bg-accent hover:text-accent-foreground"
+              data-forca-focus-rise=""
+              className="flex items-center gap-2 rounded-lg bg-muted/60 px-2.5 py-1.5 text-left text-[12px] hover:bg-accent hover:text-accent-foreground"
               style={{ animationDelay: `${index * 60}ms` }}
               onClick={() => openNotice(notice)}
               data-forca-focus-notice={notice.kind}
