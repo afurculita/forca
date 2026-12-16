@@ -41,7 +41,13 @@ function requestPlan(pageId: string, article: ReadingArticle, key: string) {
   const call = callRuntimeRpc<ReadingPlanReply>(
     { kind: 'local' },
     'fleetReading.plan',
-    { pageId, url: article.url, title: article.title.slice(0, 500), blocks },
+    {
+      pageId,
+      url: article.url,
+      title: article.title.slice(0, 500),
+      blocks,
+      ...(article.wiki ? { wiki: true } : {})
+    },
     { timeoutMs: PLAN_TIMEOUT_MS }
   )
     .catch(() => null)

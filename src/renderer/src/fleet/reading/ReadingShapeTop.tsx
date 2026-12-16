@@ -5,6 +5,7 @@ import type { OnLink } from './ReadingLinkedText'
 import { ReadingNewsParts } from './ReadingNews'
 import { ReadingPaperParts } from './ReadingPaper'
 import { ReadingProductParts } from './ReadingProduct'
+import { ReadingWikiParts } from './ReadingWikiParts'
 import { newPart } from './ReadingRows'
 import './reading-shapes.css'
 
@@ -25,8 +26,10 @@ export function ReadingShapeTop({
         <ReadingProductParts top={top} onLink={onLink} />
       ) : top.kind === 'paper' ? (
         <ReadingPaperParts top={top} onLink={onLink} onJump={onJump} />
-      ) : (
+      ) : top.kind === 'news' ? (
         <ReadingNewsParts top={top} onJump={onJump} />
+      ) : (
+        <ReadingWikiParts top={top} onJump={onJump} />
       )}
     </div>
   )
