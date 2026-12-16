@@ -925,6 +925,9 @@
           "imported_other": "Imported {{value0}} themes",
           "over_limit_one": "Importing these themes would exceed the {{value0}} custom terminal theme limit. Deselect {{value1}} new theme and try again.",
           "over_limit_other": "Importing these themes would exceed the {{value0}} custom terminal theme limit. Deselect {{value1}} new themes and try again."
+        },
+        "agent-workspace-trust-copy": {
+          "description": "Agents Orca starts can skip their \"Do you trust this folder?\" prompt, so the project's agent hooks and settings run right away. You can turn this off for one repository in that repository's settings. Turn this off to let agents always ask. An agent that asks while running without you watching, such as an orchestration worker, an automation or an agent started from your phone, waits until you answer in its terminal. Folders already trusted stay trusted."
         }
       },
       "sidebar": {
@@ -3461,9 +3464,56 @@
         "terminals_other": "{{count}} terminals"
       },
       "tree": {
+        "plainSummary_one": "{{count}} tab",
+        "plainSummary_other": "{{count}} tabs",
         "summary_one": "Room · {{count}} tab",
         "summary_other": "Room · {{count}} tabs"
       }
+    },
+    "spaces": {
+      "activity": {
+        "tasks_one": "{{count}} task in progress",
+        "tasks_other": "{{count}} tasks in progress",
+        "working_one": "{{count}} agent working",
+        "working_other": "{{count}} agents working"
+      },
+      "all": "All",
+      "allWaiting_one": "{{count}} chat waiting",
+      "allWaiting_other": "{{count}} chats waiting",
+      "allWorking_one": "{{count}} agent working",
+      "allWorking_other": "{{count}} agents working",
+      "chats": "Chats",
+      "dock": {
+        "waitingLabel_one": "{{name}}, {{count}} chat needs you",
+        "waitingLabel_other": "{{name}}, {{count}} chats need you"
+      },
+      "filter": {
+        "noneDone": "No finished chats today.",
+        "noneWorking": "No chats working right now."
+      },
+      "finder": "Go to project or workspace…",
+      "finderEmpty": "No project or workspace matches",
+      "keepInDock": "Keep in dock",
+      "noChats": "No chats today",
+      "noChatsHere": "No chats in this space",
+      "peek": {
+        "asleep_one": "{{count}} page asleep",
+        "asleep_other": "{{count}} pages asleep",
+        "tabs_one": "{{count}} tab",
+        "tabs_other": "{{count}} tabs",
+        "tasksCount_one": "{{count}} task",
+        "tasksCount_other": "{{count}} tasks",
+        "workspaces_one": "{{count}} workspace",
+        "workspaces_other": "{{count}} workspaces"
+      },
+      "pinned": "Pinned",
+      "removeFromDock": "Remove from dock",
+      "sheet": {
+        "workspaces_one": "{{count}} workspace",
+        "workspaces_other": "{{count}} workspaces"
+      },
+      "today": "Today",
+      "workspaces": "Workspaces"
     }
   },
   "gitGraph": {
@@ -3866,6 +3916,16 @@
         "staleTerminals_one": "{{count}} agent terminal uses an older MCP setup",
         "staleTerminals_other": "{{count}} agent terminals use an older MCP setup"
       }
+    },
+    "memory": {
+      "projectHint": "This repo's decisions, lessons and facts. Agents read them when they work in it.",
+      "scope": "Memory",
+      "tabs": {
+        "history": "History",
+        "inbox": "Inbox",
+        "memory": "What it knows"
+      },
+      "youHint": "Your preferences and rules. Every agent reads them in every project."
     },
     "network": {
       "proxyUrlErrors": {
