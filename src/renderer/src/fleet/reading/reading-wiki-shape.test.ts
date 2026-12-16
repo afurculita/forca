@@ -36,7 +36,8 @@ const article: ReadingArticle = {
       ]
     },
     notes: new Map(),
-    simpleUrl: ''
+    simpleUrl: '',
+    langs: []
   }
 }
 

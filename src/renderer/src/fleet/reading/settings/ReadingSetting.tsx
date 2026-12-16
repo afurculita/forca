@@ -91,6 +91,9 @@ export function ReadingSetting(): React.JSX.Element | null {
   const query = useAppStoreKey('settingsSearchQuery')
   const enabled = useReadingPrefs((s) => s.enabled)
   const shaping = useReadingPrefs((s) => s.shaping)
+  const wikiPeeks = useReadingPrefs((s) => s.wikiPeeks)
+  const readNext = useReadingPrefs((s) => s.readNext)
+  const setPrefs = useReadingPrefs((s) => s.setPrefs)
   const siteCount = useReadingSites((s) => Object.keys(s.sites).length)
   const entries = getReadingSettingsEntriesByKey()
   const title = getReadingSettingsTitle(t)
@@ -98,7 +101,6 @@ export function ReadingSetting(): React.JSX.Element | null {
   if (!showAll && !matchesSettingsSearch(query, Object.values(entries))) {
     return null
   }
-  const { setPrefs } = useReadingPrefs.getState()
   const row = (key: keyof typeof entries, child: React.ReactNode): React.JSX.Element => (
     <SearchableSetting
       {...entries[key]}
@@ -130,6 +132,26 @@ export function ReadingSetting(): React.JSX.Element | null {
             checked={shaping}
             disabled={!enabled}
             onChange={() => setPrefs({ shaping: !shaping })}
+          />
+        )}
+        {row(
+          'wikiPeeks',
+          <SettingsSwitchRow
+            label={entries.wikiPeeks.title}
+            description={entries.wikiPeeks.description}
+            checked={wikiPeeks}
+            disabled={!enabled}
+            onChange={() => setPrefs({ wikiPeeks: !wikiPeeks })}
+          />
+        )}
+        {row(
+          'readNext',
+          <SettingsSwitchRow
+            label={entries.readNext.title}
+            description={entries.readNext.description}
+            checked={readNext}
+            disabled={!enabled}
+            onChange={() => setPrefs({ readNext: !readNext })}
           />
         )}
         {row(

@@ -35,6 +35,27 @@ export const getReadingSettingsEntriesByKey = createLocalizedCatalog(
           ...translateSearchKeyword('fleet.reading.settings.searchLayout', 'layout')
         ]
       },
+      wikiPeeks: {
+        targetSectionId: 'reading-wiki-peeks',
+        title: translate('fleet.reading.settings.wikiPeeks', 'Wiki link previews'),
+        description: translate(
+          'fleet.reading.settings.wikiPeeksDescription',
+          'On Wikipedia and other wikis, hovering a link shows the article’s first lines, and hovering a footnote shows its citation. Off: click a footnote number to see it.'
+        ),
+        keywords: [
+          ...translateSearchKeyword('fleet.reading.settings.searchWikipedia', 'wikipedia'),
+          ...translateSearchKeyword('fleet.reading.settings.searchPreview', 'preview')
+        ]
+      },
+      readNext: {
+        targetSectionId: 'reading-read-next',
+        title: translate('fleet.reading.settings.readNext', 'Read next'),
+        description: translate(
+          'fleet.reading.settings.readNextDescription',
+          'A wiki article ends with three related articles. The wiki the page came from is asked when you reach the end.'
+        ),
+        keywords: [...translateSearchKeyword('fleet.reading.settings.searchRelated', 'related')]
+      },
       sites: {
         targetSectionId: 'reading-sites',
         title: translate('fleet.reading.settings.sites', 'Remembered sites'),

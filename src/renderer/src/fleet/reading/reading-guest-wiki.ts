@@ -186,6 +186,20 @@ export function readWikiExtras(live: Document, copy: Document, kit: ReadingKit):
   } catch {
     simpleUrl = ''
   }
+  // The article in other languages, for "Other languages" (step 5). Simple English has its own link.
+  const langs: string[][] = []
+  for (const link of Array.from(live.querySelectorAll('a.interlanguage-link-target[hreflang]'))) {
+    const code = link.getAttribute('hreflang') ?? ''
+    if (langs.length >= 400 || !code || code === 'simple' || code === 'en-simple') {
+      continue
+    }
+    try {
+      const href = new URL(link.getAttribute('href') ?? '', live.baseURI).href
+      langs.push([code, kit.line(link), href, link.getAttribute('title') ?? ''])
+    } catch {
+      // A link that is not an address is left out.
+    }
+  }
   return {
     site,
     title,
@@ -193,6 +207,7 @@ export function readWikiExtras(live: Document, copy: Document, kit: ReadingKit):
     hatnotes,
     facts,
     notes,
-    simpleUrl
+    simpleUrl,
+    langs
   }
 }

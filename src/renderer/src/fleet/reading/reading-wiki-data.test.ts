@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { toWikiInfo, wikiLinkKind } from './reading-wiki-data'
+import { sortWikiLangs, toWikiInfo, wikiLinkKind, type WikiLang } from './reading-wiki-data'
+import { relatedScript, toWikiNext } from './reading-wiki-next'
 import { peekScript, toWikiPeek } from './reading-wiki-peek'
 
 const PAGE = 'https://en.wikipedia.org/wiki/Ada_Lovelace'
@@ -112,5 +113,67 @@ describe('peeks', () => {
   it('puts the title into the script as a string, never as code', () => {
     const script = peekScript(`Bob's "quote" </script>`)
     expect(script).toContain(JSON.stringify(`Bob's_"quote"_</script>`))
+  })
+})
+
+describe('other languages', () => {
+  const lang = (code: string): WikiLang => ({
+    code,
+    name: code.toUpperCase(),
+    url: `https://${code}.wikipedia.org/wiki/Ada_Lovelace`,
+    label: ''
+  })
+
+  it('keeps well-formed, unique, web entries', () => {
+    const wiki = toWikiInfo({
+      title: 'Ada',
+      langs: [
+        ['fr', 'Français', 'https://fr.wikipedia.org/wiki/Ada_Lovelace', 'Ada Lovelace – French'],
+        ['fr', 'Again', 'https://fr.wikipedia.org/wiki/X', ''],
+        ['zh-min-nan', 'Bân-lâm-gú', 'https://zh-min-nan.wikipedia.org/wiki/Ada', ''],
+        ['bad code!', 'X', 'https://x.org', ''],
+        ['de', 'Deutsch', 'javascript:alert(1)', ''],
+        'junk'
+      ]
+    })
+    expect(wiki?.langs.map((entry) => entry.code)).toEqual(['fr', 'zh-min-nan'])
+  })
+
+  it('puts the reader’s languages first, in their order, then the page’s order', () => {
+    const sorted = sortWikiLangs(
+      [lang('de'), lang('fr'), lang('ro'), lang('es')],
+      ['ro-RO', 'es', 'en']
+    )
+    expect(sorted.map((entry) => entry.code)).toEqual(['ro', 'es', 'de', 'fr'])
+  })
+})
+
+describe('read next', () => {
+  it('keeps three other articles on the page’s own site', () => {
+    const page = 'https://en.wikipedia.org/wiki/Ada_Lovelace'
+    const items = toWikiNext(
+      [
+        { title: 'Ada Lovelace', href: page },
+        { title: 'Charles Babbage', href: 'https://en.wikipedia.org/wiki/Charles_Babbage' },
+        { title: 'Elsewhere', href: 'https://evil.example/wiki/X' },
+        { title: 'Analytical Engine', href: 'https://en.wikipedia.org/wiki/Analytical_Engine' },
+        { title: 'Note G', href: 'https://en.wikipedia.org/wiki/Note_G' },
+        { title: 'Fourth', href: 'https://en.wikipedia.org/wiki/Fourth' },
+        'junk'
+      ],
+      'Ada_Lovelace',
+      page
+    )
+    expect(items.map((item) => item.title)).toEqual([
+      'Charles Babbage',
+      'Analytical Engine',
+      'Note G'
+    ])
+  })
+
+  it('asks the wiki for articles like this one', () => {
+    const script = relatedScript('Ada "Lovelace"')
+    expect(script).toContain('"Ada \\"Lovelace\\""')
+    expect(script).toContain("'morelike:' + title")
   })
 })

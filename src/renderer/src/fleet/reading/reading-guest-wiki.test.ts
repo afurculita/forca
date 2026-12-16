@@ -12,6 +12,11 @@ const words = (count: number, word: string): string => Array(count).fill(word).j
 // The shape of a Wikipedia article in the 2024 skin: heading wrappers, an infobox, footnotes.
 const WIKI_HTML = `
 <div id="mw-navigation">Main page Contents Random article NAVTEXT</div>
+<div id="p-lang"><ul>
+  <li><a class="interlanguage-link-target" hreflang="fr" lang="fr" title="Ada Lovelace – French" href="https://fr.wikipedia.org/wiki/Ada_Lovelace">Français</a></li>
+  <li><a class="interlanguage-link-target" hreflang="simple" lang="en-simple" href="https://simple.wikipedia.org/wiki/Ada_Lovelace">Simple English</a></li>
+  <li><a class="interlanguage-link-target" hreflang="ro" lang="ro" title="Ada Lovelace – Romanian" href="//ro.wikipedia.org/wiki/Ada_Lovelace">Română</a></li>
+</ul></div>
 <h1 id="firstHeading">Ada Lovelace</h1>
 <div id="mw-content-text"><div class="mw-parser-output">
   <div class="shortdescription nomobile noexcerpt">English mathematician (1815–1852)</div>
@@ -81,6 +86,22 @@ describe('readWikiExtras', () => {
       { kind: 'head', label: 'Signature', value: '' },
       { kind: 'row', label: 'Known for', value: 'Analytical Engine' }
     ])
+    // Other languages, Simple English left out (it has its own link).
+    expect(wiki?.langs).toEqual([
+      {
+        code: 'fr',
+        name: 'Français',
+        url: 'https://fr.wikipedia.org/wiki/Ada_Lovelace',
+        label: 'Ada Lovelace – French'
+      },
+      {
+        code: 'ro',
+        name: 'Română',
+        url: 'https://ro.wikipedia.org/wiki/Ada_Lovelace',
+        label: 'Ada Lovelace – Romanian'
+      }
+    ])
+    expect(wiki?.simpleUrl).toBe('https://simple.wikipedia.org/wiki/Ada_Lovelace')
     expect(wiki?.notes.get('1')).toEqual({
       text: 'Toole, Betty. Ada, the Enchantress of Numbers. 1998.',
       urls: []

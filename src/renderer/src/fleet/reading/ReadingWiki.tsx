@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom'
 import { useTranslate } from '@/i18n/use-translate'
 import type { LinkedRun, ReadingArticle } from './reading-article'
 import { useReadingLook } from './reading-look'
+import { useReadingPrefs } from './reading-prefs'
 import { READING_SANS, readingThemeVars } from './reading-theme'
 import { CLAIM_MIN_CHARS, lastSentence } from '../../../../shared/fleet/reading/reading-claim'
 import { startClaimCheck } from './reading-claim-client'
@@ -14,6 +15,7 @@ import { LEAD_SECTION, wikiSections, type WikiSection } from './reading-wiki-sec
 import { ReadingWikiContext, type WikiLinks, type WikiPeekTarget } from './reading-wiki-context'
 import { peekWikiArticle, type WikiPeek } from './reading-wiki-peek'
 import { WikiSimplerBox, WikiSimplerButton } from './ReadingWikiSimpler'
+import { ReadingWikiLanguages } from './ReadingWikiLanguages'
 import type { OnLink } from './ReadingLinkedText'
 import './reading-wiki.css'
 import './reading-claim.css'
@@ -39,12 +41,13 @@ export function ReadingWikiTop({
   const links = useContext(ReadingWikiContext)
   const facts = wiki.facts
   const lead = links?.sections.has(LEAD_SECTION) === true
-  if (wiki.hatnotes.length === 0 && !facts && !lead && !wiki.simpleUrl) {
+  const langs = wiki.langs.length > 0
+  if (wiki.hatnotes.length === 0 && !facts && !lead && !wiki.simpleUrl && !langs) {
     return null
   }
   return (
     <div data-reading-wiki-top="">
-      {lead || wiki.simpleUrl ? (
+      {lead || wiki.simpleUrl || langs ? (
         <div data-reading-wiki-tools="">
           <WikiSimplerButton sectionId={LEAD_SECTION} />
           {wiki.simpleUrl ? (
@@ -59,6 +62,7 @@ export function ReadingWikiTop({
               {t('fleet.reading.wiki.simpleEnglish', 'Simple English article')}
             </a>
           ) : null}
+          <ReadingWikiLanguages langs={wiki.langs} onLink={onLink} />
         </div>
       ) : null}
       <WikiSimplerBox sectionId={LEAD_SECTION} />
@@ -143,6 +147,7 @@ export function WikiRun({
           onMouseLeave={() => links?.hover(null, null)}
           onFocus={(event) => links?.hover(target, event.currentTarget)}
           onBlur={() => links?.hover(null, null)}
+          onClick={(event) => target && links?.show(target, event.currentTarget)}
         >
           {kind.label}
         </button>
@@ -250,7 +255,19 @@ export function ReadingWikiLinks({
         timer.current = setTimeout(() => setShown(null), CLOSE_DELAY_MS)
         return
       }
+      // Settings › Reading view › Wiki link previews off: hovering shows nothing.
+      if (!useReadingPrefs.getState().wikiPeeks) {
+        return
+      }
       timer.current = setTimeout(() => open(target, anchor), OPEN_DELAY_MS)
+    },
+    [open]
+  )
+  const show = useCallback(
+    (target: WikiPeekTarget, anchor: HTMLElement) => {
+      clearTimeout(timer.current)
+      wanted.current = target
+      open(target, anchor)
     },
     [open]
   )
@@ -266,9 +283,10 @@ export function ReadingWikiLinks({
       sections,
       pageUrl,
       notes: notes ?? NO_NOTES,
-      hover
+      hover,
+      show
     }),
-    [pageId, pageUrl, title, lang, sections, notes, hover]
+    [pageId, pageUrl, title, lang, sections, notes, hover, show]
   )
   // Off a wiki page nothing is added.
   if (!notes) {
