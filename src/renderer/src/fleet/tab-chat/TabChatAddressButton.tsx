@@ -1,4 +1,3 @@
-import { Sparkles } from 'lucide-react'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
@@ -48,7 +47,6 @@ export function TabChatAddressButton({
           aria-pressed={open}
           onClick={() => toggleTabChatFor({ worktreeId, groupId })}
         >
-          <Sparkles aria-hidden className="size-3.5" />
           {t('fleet.tabChat.ask', 'Ask')}
         </Button>
       </TooltipTrigger>
