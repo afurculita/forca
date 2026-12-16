@@ -140,3 +140,17 @@ export function prettyLaunchCommand(commandLine: string): string {
   }
   return parts.join(' ')
 }
+
+/**
+ * The other workspace whose process serves this page, or null when the tab's own workspace
+ * serves it (or no workspace does). LOCAL-257.
+ */
+export function otherServingWorkspace(
+  port: WorkspacePort | null,
+  tabWorktreeId: string
+): { worktreeId: string; name: string } | null {
+  if (!port || port.kind !== 'workspace' || port.owner.worktreeId === tabWorktreeId) {
+    return null
+  }
+  return { worktreeId: port.owner.worktreeId, name: port.owner.displayName }
+}

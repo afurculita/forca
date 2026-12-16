@@ -214,6 +214,7 @@ our one element or call back in the same place.**
 | `src/renderer/src/App.tsx`                                                                        | `{desktop && <ForcaBrowserProfilesHost />}` after `<BrowserExtensionInstallDialog />`                                                                                                                                   |
 | `src/renderer/src/components/settings/browser/BrowserPane.tsx`                                    | the `BrowserNewProfileDialog` import comes from `@/fleet/browser/profiles/NewProfileDialog` (`ForcaNewProfileDialog as BrowserNewProfileDialog`, same props)                                                            |
 | `src/renderer/src/components/browser-pane/assemble-chrome/browser-page-chrome-header.tsx`         | `<ManagedProfileBanner worktreeId sessionProfileId />` after `<BrowserPageDownloadList>`                                                                                                                                |
+| `src/renderer/src/components/browser-pane/assemble-chrome/browser-page-chrome-header.tsx`         | `<WrongWorkspaceBar browserPageId worktreeId url={liveBrowserUrl} />` after `<ManagedProfileBanner>` (LOCAL-257)                                                                                                        |
 
 ## Browser containers
 

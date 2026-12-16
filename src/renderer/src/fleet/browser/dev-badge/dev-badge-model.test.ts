@@ -5,6 +5,7 @@ import {
   findTerminalTab,
   formatUptime,
   localAddressKey,
+  otherServingWorkspace,
   prettyLaunchCommand,
   serverKindLabel
 } from './dev-badge-model'
@@ -140,5 +141,27 @@ describe('prettyLaunchCommand', () => {
   it('keeps paths that are not on PATH', () => {
     expect(prettyLaunchCommand('/repo/node_modules/.bin/vite')).toBe('/repo/node_modules/.bin/vite')
     expect(prettyLaunchCommand('./serve.sh')).toBe('./serve.sh')
+  })
+})
+
+describe('otherServingWorkspace', () => {
+  it('names the other workspace when it serves the page', () => {
+    expect(otherServingWorkspace(port({ port: 3000 }), 'wt-2')).toEqual({
+      worktreeId: 'wt-1',
+      name: 'feat-login'
+    })
+  })
+  it('stays quiet for the tab’s own workspace, no server, or a server no workspace owns', () => {
+    expect(otherServingWorkspace(port({ port: 3000 }), 'wt-1')).toBeNull()
+    expect(otherServingWorkspace(null, 'wt-1')).toBeNull()
+    const external: WorkspacePort = {
+      id: 'ext',
+      bindHost: '0.0.0.0',
+      connectHost: 'localhost',
+      port: 8080,
+      protocol: 'http',
+      kind: 'external'
+    }
+    expect(otherServingWorkspace(external, 'wt-2')).toBeNull()
   })
 })

@@ -9,6 +9,8 @@ import { BrowserPageDownloadList } from '../navigate/browser-page-download-list'
 import { BrowserPageChromeBanners } from './feedback/browser-page-chrome-banners'
 // Forca fork: asks what a profile Forca made by itself starts with.
 import { ManagedProfileBanner } from '@/fleet/browser/profiles/ManagedProfileBanner'
+// Forca fork: warns when another workspace serves this local page (LOCAL-257).
+import { WrongWorkspaceBar } from '@/fleet/browser/dev-badge/WrongWorkspaceBar'
 import type { useBrowserPageReloadActions } from '../navigate/use-browser-page-reload-actions'
 import type { BrowserResourceNotice } from '../navigate/use-browser-page-resource-notices'
 import type { useBrowserPageNavigationDownloads } from '../navigate/use-browser-page-navigation-downloads'
@@ -145,6 +147,12 @@ export function BrowserPageChromeHeader({
       </RecoverableRenderErrorBoundary>
       {/* Forca fork: "what should this new profile start with" banner. */}
       <ManagedProfileBanner worktreeId={worktreeId} sessionProfileId={sessionProfileId} />
+      {/* Forca fork: another workspace serves this local page (LOCAL-257). */}
+      <WrongWorkspaceBar
+        browserPageId={browserTab.id}
+        worktreeId={worktreeId}
+        url={liveBrowserUrl}
+      />
       <RecoverableRenderErrorBoundary
         boundaryId="browser.banners"
         surface="overlay"
