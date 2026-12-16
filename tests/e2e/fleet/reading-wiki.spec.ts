@@ -3,7 +3,7 @@ import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { makeShapeStub, openPage, setUpShapes, shot } from './reading-shapes-helpers'
 
-// Forca fork only (fleet/plans/wikipedia.md, steps 1 and 2): a wiki article reads with its infobox
+// Forca fork only (fleet/plans/wikipedia.md, steps 1 to 3): a wiki article reads with its infobox
 // as a card, its contents pinned, footnotes and "citation needed" drawn small, and a peek card for
 // article links; the plan adds an AI summary, top questions and a timeline. A local page stands in
 // for Wikipedia; its summary API is local too. A fake `claude` gives the plan.
@@ -26,7 +26,7 @@ const PORTRAIT =
 const ADA = `<!doctype html><html lang="en"><head><title>${TITLE}</title><meta charset="utf-8">
 <style>body{font:15px/1.5 sans-serif;margin:0 auto;max-width:960px;padding:24px 24px 1600px}
 .infobox{float:right;border:1px solid #aaa;margin-left:16px}.navbox{border:1px solid #aaa;padding:8px}</style></head>
-<body><div id="mw-navigation">Main page · Contents · Current events · Random article NAVTEXT</div>
+<body><div id="p-lang"><a class="interlanguage-link-target" hreflang="en-simple" lang="en-simple" href="https://simple.wikipedia.org/wiki/Ada_Lovelace">Simple English</a></div><div id="mw-navigation">Main page · Contents · Current events · Random article NAVTEXT</div>
 <h1 id="firstHeading">Ada Lovelace</h1>
 <div id="mw-content-text"><div class="mw-parser-output">
 <div class="shortdescription nomobile noexcerpt">English mathematician (1815–1852)</div>
@@ -191,6 +191,47 @@ test('a wiki article reads with its infobox, footnotes and link peeks', async ({
         })
       )
       .toBe(true)
+    await view.locator('[data-reading-scroller]').evaluate((node) => node.scrollTo(0, 0))
+
+    // "Simpler", only when asked: the section in plain words above its own text, marked AI. The
+    // intro has its own button, next to the Simple English article.
+    await expect(view.locator('[data-reading-simple-english]')).toHaveAttribute(
+      'href',
+      'https://simple.wikipedia.org/wiki/Ada_Lovelace'
+    )
+    const rewrites = (): number => prompts().filter((text) => text.startsWith('Rewrite ')).length
+    expect(rewrites()).toBe(0)
+    const earlyHeading = view.locator('h2[data-reading-block]', { hasText: 'Early life' })
+    const earlyButton = earlyHeading.locator('[data-reading-simpler-button]')
+    await earlyHeading.scrollIntoViewIfNeeded()
+    await earlyHeading.hover()
+    await expect(earlyButton).toBeVisible()
+    await earlyButton.click()
+    const box = view.locator('[data-reading-simpler]')
+    await expect(box).toHaveCount(1)
+    await expect(box).toContainText('In simpler words · AI')
+    await expect(box.locator('p').first()).toHaveText(
+      'In simple words, Early life tells how Ada grew up.'
+    )
+    // The box sits right under its heading, and the section's own text is still there after it.
+    expect(
+      await box.evaluate((node) =>
+        node.previousElementSibling?.textContent?.startsWith('Early life')
+      )
+    ).toBe(true)
+    await expect(view.getByText('Early life 1. This paragraph')).toBeVisible()
+    expect(prompts().find((text) => text.startsWith('Rewrite '))).toContain(
+      'the section "Early life"'
+    )
+    await shot(orcaPage, 'wiki-simpler.png')
+    // Hide, then ask again: the kept answer shows with no new model call.
+    await box.locator('[data-reading-simpler-close]').click()
+    await expect(box).toHaveCount(0)
+    await earlyHeading.hover()
+    await earlyButton.click()
+    await expect(box.locator('p').first()).toContainText('Early life tells how Ada grew up')
+    expect(rewrites()).toBe(1)
+    await box.locator('[data-reading-simpler-close]').click()
     await view.locator('[data-reading-scroller]').evaluate((node) => node.scrollTo(0, 0))
 
     // A footnote mark shows its citation.

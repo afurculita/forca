@@ -231,7 +231,7 @@ export function ReadingView({
         onScroll={measureProgress}
         className="scrollbar-sleek relative min-h-0 flex-1 overflow-y-auto outline-none"
       >
-        <ReadingWikiLinks pageId={pageId} pageUrl={article.url} wiki={article.wiki} onLink={onLink}>
+        <ReadingWikiLinks pageId={pageId} article={article} onLink={onLink}>
           <article
             lang={article.lang || undefined}
             dir={article.dir}
@@ -264,7 +264,7 @@ export function ReadingView({
             ) : (
               <>
                 <ReadingHeader article={article} />
-                {article.wiki ? <ReadingWikiTop wiki={article.wiki} /> : null}
+                {article.wiki ? <ReadingWikiTop wiki={article.wiki} onLink={onLink} /> : null}
                 <ReadingBody
                   arrangement={arrangement}
                   onLink={onLink}

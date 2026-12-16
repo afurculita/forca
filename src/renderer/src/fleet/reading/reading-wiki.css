@@ -272,3 +272,99 @@
     transition: none;
   }
 }
+
+/* Step 3: "Simpler". The button is quiet until its heading is hovered or it has focus. */
+[data-reading-simpler-button] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  margin-inline-start: 0.6em;
+  padding: 0.15em 0.5em;
+  vertical-align: middle;
+  font-family: var(--rd-sans, system-ui, sans-serif);
+  font-size: 0.5em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--rd-muted);
+  border: 1px solid var(--rd-rule);
+  border-radius: 999px;
+  cursor: default;
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+
+[data-reading-block]:hover > [data-reading-simpler-button],
+[data-reading-simpler-button]:focus-visible,
+[data-reading-simpler-button][aria-pressed='true'],
+[data-reading-wiki-tools] [data-reading-simpler-button] {
+  opacity: 1;
+}
+
+[data-reading-simpler-button]:hover {
+  color: var(--rd-fg);
+}
+
+[data-reading-wiki-tools] {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0 0 1.25rem;
+  font-family: var(--rd-sans, system-ui, sans-serif);
+  font-size: 0.8em;
+}
+
+[data-reading-wiki-tools] [data-reading-simpler-button] {
+  margin: 0;
+  font-size: 0.9em;
+}
+
+[data-reading-simple-english] {
+  color: var(--rd-link);
+  text-decoration: underline;
+  text-decoration-color: var(--rd-rule);
+  text-underline-offset: 3px;
+}
+
+[data-reading-simpler] {
+  margin: 0 0 1.5em;
+  padding: 0.75rem 1rem 0.6rem;
+  border-inline-start: 3px solid color-mix(in srgb, var(--rd-link) 55%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--rd-link) 6%, transparent);
+}
+
+[data-reading-simpler-head] {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+[data-reading-simpler-close],
+[data-reading-simpler-retry] {
+  font-family: var(--rd-sans, system-ui, sans-serif);
+  font-size: 0.72em;
+  color: var(--rd-muted);
+  cursor: default;
+}
+
+[data-reading-simpler-close]:hover,
+[data-reading-simpler-retry]:hover {
+  color: var(--rd-fg);
+}
+
+[data-reading-simpler] p {
+  margin: 0.4em 0;
+}
+
+[data-reading-simpler-wait],
+[data-reading-simpler-note] {
+  font-family: var(--rd-sans, system-ui, sans-serif);
+  font-size: 0.75em;
+  color: var(--rd-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reading-simpler-button] {
+    transition: none;
+  }
+}

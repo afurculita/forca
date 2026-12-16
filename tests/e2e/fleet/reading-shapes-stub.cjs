@@ -161,6 +161,14 @@ function wikiPlan(one) {
 
 process.stdin.on('end', () => {
   fs.appendFileSync(log, `${JSON.stringify({ args, prompt })}\n`)
+  // "Simpler" for a wiki section (fleet/plans/wikipedia.md, step 3): plain paragraphs.
+  if (prompt.startsWith('Rewrite ')) {
+    const part = /the section "([^"]+)"/.exec(prompt)?.[1] ?? 'the introduction'
+    process.stdout.write(
+      `Here is a simpler version:\n\nIn simple words, ${part} tells how Ada grew up.\n\nShe liked numbers a lot.\n`
+    )
+    return
+  }
   const lines = prompt.split('\n')
   const title = (lines.find((line) => line.startsWith('Title: ')) ?? '').slice(7)
   if (title.includes('Aurora X1')) {
