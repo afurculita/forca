@@ -3,10 +3,10 @@ import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { makeShapeStub, openPage, setUpShapes, shot } from './reading-shapes-helpers'
 
-// Forca fork only (fleet/plans/wikipedia.md, step 1): a wiki article reads with its infobox as a
-// card, its contents pinned, footnotes and "citation needed" drawn small, and a peek card for
-// article links. A local page stands in for Wikipedia; its summary API is local too. No model is
-// needed: the fake `claude` gives no plan.
+// Forca fork only (fleet/plans/wikipedia.md, steps 1 and 2): a wiki article reads with its infobox
+// as a card, its contents pinned, footnotes and "citation needed" drawn small, and a peek card for
+// article links; the plan adds an AI summary, top questions and a timeline. A local page stands in
+// for Wikipedia; its summary API is local too. A fake `claude` gives the plan.
 
 const TITLE = 'Ada Lovelace - Wikipedia'
 
@@ -103,7 +103,7 @@ function serveWiki(): Promise<{ server: Server; base: string; asked: string[] }>
   })
 }
 
-const { wrapperPath } = makeShapeStub()
+const { wrapperPath, prompts } = makeShapeStub()
 
 test('a wiki article reads with its infobox, footnotes and link peeks', async ({ orcaPage }) => {
   const { server, base, asked } = await serveWiki()
@@ -115,6 +115,8 @@ test('a wiki article reads with its infobox, footnotes and link peeks', async ({
     await expect(button).toHaveCount(1, { timeout: 10_000 })
     await button.click()
     await expect(view).toBeVisible()
+    // A wiki at once, before any plan.
+    await expect(view).toHaveAttribute('data-reading-shape', 'wiki')
 
     // The title from the page heading, the short description under it, the hatnote, the card.
     await expect(view.locator('h1')).toHaveText('Ada Lovelace')
@@ -154,6 +156,42 @@ test('a wiki article reads with its infobox, footnotes and link peeks', async ({
       ''
     )
     await shot(orcaPage, 'wiki-view.png')
+
+    // The plan lands: the summary, top questions and a timeline, all marked AI. The reply named
+    // another shape; the page stays a wiki.
+    await expect(view).toHaveAttribute('data-reading-planned', '', { timeout: 30_000 })
+    await expect(view).toHaveAttribute('data-reading-shape', 'wiki')
+    const [prompt = ''] = prompts()
+    expect(prompt).toContain('This page is a wiki article')
+    await expect(view.locator('[data-reading-summary]')).toContainText('saw what computers')
+    const questions = view.locator('[data-reading-question]')
+    await expect(questions).toHaveCount(2)
+    await expect(questions.first().locator('p')).toBeHidden()
+    await questions.first().locator('summary').click()
+    await expect(questions.first().locator('p')).toContainText('more than calculate')
+    const events = view.locator('[data-reading-event]')
+    await expect(events).toHaveCount(2)
+    await expect(events.first()).toContainText('1815')
+    await shot(orcaPage, 'wiki-plan.png')
+    // An event goes to its place in the article: it scrolls into view (the article's end may stop
+    // it short of the top).
+    await events.nth(1).click()
+    await expect
+      .poll(() =>
+        view.evaluate((root) => {
+          const scroller = root.querySelector<HTMLElement>('[data-reading-scroller]')
+          const block = Array.from(root.querySelectorAll<HTMLElement>('[data-reading-block]')).find(
+            (node) => node.textContent?.startsWith('The notes ran longer')
+          )
+          if (!scroller || !block || scroller.scrollTop < 200) {
+            return false
+          }
+          const at = block.getBoundingClientRect().top - scroller.getBoundingClientRect().top
+          return at >= 0 && at < scroller.clientHeight - 40
+        })
+      )
+      .toBe(true)
+    await view.locator('[data-reading-scroller]').evaluate((node) => node.scrollTo(0, 0))
 
     // A footnote mark shows its citation.
     const note = view.locator('[data-reading-note] button').first()

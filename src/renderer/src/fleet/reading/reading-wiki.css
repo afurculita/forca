@@ -4,6 +4,22 @@
 [data-reading-wiki-top] {
   --rd-sans: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif;
   margin: -1.5rem 0 2.5rem;
+  container-type: inline-size;
+}
+
+/* On a wide column the image sits beside the rows, so the article starts higher. */
+@container (min-width: 32rem) {
+  [data-reading-wiki-facts]:has([data-reading-wiki-image]) {
+    display: grid;
+    grid-template-columns: minmax(7rem, 11rem) 1fr;
+    column-gap: 1.25rem;
+    align-items: start;
+  }
+
+  [data-reading-wiki-facts] [data-reading-wiki-image] {
+    grid-row: span 3;
+    margin: 0;
+  }
 }
 
 [data-reading-hatnote] {
@@ -185,5 +201,74 @@
 @keyframes reading-peek-in {
   from {
     opacity: 0;
+  }
+}
+
+/* Step 2: "Top questions", each opening to its short answer. */
+[data-reading-questions] {
+  margin-bottom: 1.75rem;
+  padding: 0.75rem 1rem 0.6rem;
+  border: 1px solid var(--rd-rule);
+  border-radius: 10px;
+  font-family: var(--rd-sans, system-ui, sans-serif);
+  font-size: 0.85em;
+}
+
+[data-reading-questions] ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-reading-question] {
+  border-top: 1px solid var(--rd-rule);
+}
+
+[data-reading-questions] li:first-child [data-reading-question] {
+  border-top: none;
+}
+
+[data-reading-question] summary {
+  padding: 0.45rem 0;
+  list-style: none;
+  cursor: default;
+}
+
+[data-reading-question] summary::-webkit-details-marker {
+  display: none;
+}
+
+[data-reading-question] summary::before {
+  content: '›';
+  display: inline-block;
+  width: 1em;
+  color: var(--rd-muted);
+  transition: transform 120ms ease-out;
+}
+
+[data-reading-question][open] summary::before {
+  transform: rotate(90deg);
+}
+
+[data-reading-question] p {
+  margin: 0 0 0.6rem 1em;
+  line-height: 1.55;
+  color: var(--rd-muted);
+}
+
+[data-reading-answer-source] {
+  margin-left: 0.4em;
+  font-size: 0.85em;
+  color: var(--rd-muted);
+  cursor: default;
+}
+
+[data-reading-answer-source]:hover {
+  color: var(--rd-fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reading-question] summary::before {
+    transition: none;
   }
 }

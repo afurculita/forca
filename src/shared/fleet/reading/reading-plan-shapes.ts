@@ -8,6 +8,7 @@ import type {
   ReadingPlanBlockKind,
   ReadingPrice,
   ReadingShape,
+  ReadingQuestion,
   ReadingSummaryItem,
   ReadingTimelineItem
 } from './reading-plan'
@@ -28,7 +29,10 @@ export const SHAPE_LIMITS = {
   timeline: 12,
   date: 24,
   event: 100,
-  pullQuotes: 3
+  pullQuotes: 3,
+  questions: 5,
+  question: 100,
+  answer: 220
 } as const
 
 /** Extra prompt rules for the three shapes. Only the shape picked uses its fields. */
@@ -51,6 +55,19 @@ export const SHAPE_RULES = [
   '  summary: empty, the facts say it.'
 ]
 
+/** Rules for a wiki article, sent only when the page is one (fleet/plans/wikipedia.md, step 2). */
+export const WIKI_RULES = [
+  '',
+  'This page is a wiki article, an encyclopedia entry. For this page use the wiki shape, and:',
+  '- summary: the 3 things a reader most needs to know, each under 25 words.',
+  '- "questions": the questions a curious reader would ask about this subject, at most 5:',
+  '  [{"q": a question under 12 words, "a": the answer as the article gives it, under 35 words, "from": [ids of the blocks that answer it]}].',
+  '  Answer only from the blocks; leave a question out when the blocks do not answer it.',
+  '- "timeline": only for a person, an event, an organization or a place with a dated history, in time order, at most 12:',
+  '  [{"date": a year or date as the article gives it, "text": what happened in under 10 words, "from": the block that tells it}].',
+  '- outline: the sections. Do not fold or hide the article text; it is all content.'
+]
+
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
@@ -69,7 +86,7 @@ type ShapeRoles = Pick<
   ReadingPlan,
   'table' | 'prices' | 'glance' | 'pros' | 'abstract' | 'keyResult' | 'pullQuotes'
 >
-type ShapePointers = Pick<ReadingPlan, 'figures' | 'glossary' | 'facts' | 'timeline'>
+type ShapePointers = Pick<ReadingPlan, 'figures' | 'glossary' | 'facts' | 'timeline' | 'questions'>
 
 function set<T extends object, K extends keyof T>(target: T, key: K, value: T[K]): void {
   if (Array.isArray(value) ? value.length > 0 : value !== undefined) {
@@ -170,20 +187,42 @@ export function shapePointers(
       }
     }
     set(parts, 'facts', facts)
-    const timeline: ReadingTimelineItem[] = []
-    for (const item of Array.isArray(value.timeline) ? value.timeline : []) {
-      if (!isRecord(item) || timeline.length >= SHAPE_LIMITS.timeline) {
+    set(parts, 'timeline', takeTimeline(value.timeline, shown))
+  } else if (shape === 'wiki') {
+    const questions: ReadingQuestion[] = []
+    const asked = new Set<string>()
+    for (const item of Array.isArray(value.questions) ? value.questions : []) {
+      if (!isRecord(item) || questions.length >= SHAPE_LIMITS.questions) {
         continue
       }
-      const date = line(item.date, SHAPE_LIMITS.date)
-      const text = line(item.text, SHAPE_LIMITS.event)
-      const from = oneFrom(item.from, shown)
-      if (date && from) {
-        // The model's order is time order; page order may differ (a story often starts at the end).
-        timeline.push(text ? { date, text, from } : { date, from })
+      const q = line(item.q, SHAPE_LIMITS.question)
+      const a = line(item.a, SHAPE_LIMITS.answer)
+      const from = Array.isArray(item.from) ? [...new Set(item.from.filter(shown))] : []
+      if (q && a && from.length > 0 && !asked.has(q.toLowerCase())) {
+        asked.add(q.toLowerCase())
+        questions.push({ q, a, from: byPage(from) })
       }
     }
-    set(parts, 'timeline', timeline)
+    set(parts, 'questions', questions)
+    set(parts, 'timeline', takeTimeline(value.timeline, shown))
   }
   return parts
+}
+
+/** Dated events, each linked to a shown block; the model's order is time order. */
+function takeTimeline(raw: unknown, shown: (id: unknown) => id is string): ReadingTimelineItem[] {
+  const timeline: ReadingTimelineItem[] = []
+  for (const item of Array.isArray(raw) ? raw : []) {
+    if (!isRecord(item) || timeline.length >= SHAPE_LIMITS.timeline) {
+      continue
+    }
+    const date = line(item.date, SHAPE_LIMITS.date)
+    const text = line(item.text, SHAPE_LIMITS.event)
+    const from = oneFrom(item.from, shown)
+    if (date && from) {
+      // Page order may differ from time order (a story often starts at the end).
+      timeline.push(text ? { date, text, from } : { date, from })
+    }
+  }
+  return timeline
 }

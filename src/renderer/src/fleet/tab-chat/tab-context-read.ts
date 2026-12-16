@@ -10,6 +10,8 @@ import { readTerminalContextText } from '@/lib/agent-session/context/terminal-co
 import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { TabChatContext, TabChatKind } from '../../../../shared/fleet/tab-chat/tab-chat-prompt'
+import { readingContextText, readingSelection } from '../reading/reading-context-text'
+import { useReading } from '../reading/reading-store'
 import { getTabChatTerminal } from './tab-chat-terminal-registry'
 import {
   diffContext,
@@ -67,6 +69,16 @@ async function readPage(state: AppState, tab: Tab): Promise<TabChatContext> {
     : undefined
   const url = page?.url ?? workspace?.url ?? ''
   const title = page?.title ?? workspace?.title ?? tabTitle(tab)
+  // An open reading view is the clean article: the chat reads that, not the page's chrome.
+  const reading = pageId ? useReading.getState().open[pageId] : undefined
+  if (reading && pageId) {
+    return pageContext({
+      title,
+      url,
+      text: readingContextText(reading),
+      selection: readingSelection(pageId)
+    })
+  }
   const webview = pageId ? webviewRegistry.get(pageId) : undefined
   const read = webview
     ? await withTimeout(

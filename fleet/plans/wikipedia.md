@@ -84,6 +84,20 @@ talk links stay plain links with no peek; the peek closes on any scroll; the Sim
 already read for step 3. e2e: `tests/e2e/fleet/reading-wiki.spec.ts` on a local wiki page with a
 local summary API.
 
+**Step 2 built (2026-12-16).** `wiki` is a shape in `READING_SHAPES`. A wiki page is a wiki at once,
+before the plan, and the plan request carries `wiki: true`: the prompt adds the wiki rules and the
+checker forces the wiki shape whatever the reply names. The plan gives the AI summary, "Top
+questions" (up to 5; each answer must point at shown blocks; drawn as folded rows that open to the
+answer and its ↗) and, for people, events and histories, the news timeline (shared timeline parser
+and component). Wiki plans are cached under their own key (`#wiki`), so older plans do not show.
+"Show as" lists Wiki only on wiki pages. ✦ Ask: when a reading view is open, the tab chat reads
+its clean article (title, description, infobox facts, then the text in order) instead of the
+page's raw text, and text selected in the view is the selection; this helps every page shape, not
+just wikis. The infobox image sits beside the rows on wide columns. Not done: chat answers do not
+link to sections yet (needs the chat's reply format to carry block ids); left for step 4, where
+claim checks need the same links. e2e: `reading-wiki.spec.ts` now also checks the plan with a fake
+`claude` that names the wrong shape.
+
 ## Risks
 
 - Wikipedia markup changes (the 2024 heading wrappers already differ from older skins): selectors

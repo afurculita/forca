@@ -23,7 +23,8 @@ export async function planReading(
   return {
     plan: parseReadingPlan(
       raw,
-      request.blocks.map((block) => ({ id: block.id, kind: block.kind }))
+      request.blocks.map((block) => ({ id: block.id, kind: block.kind })),
+      request.wiki ? 'wiki' : undefined
     )
   }
 }

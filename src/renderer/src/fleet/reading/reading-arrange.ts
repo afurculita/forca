@@ -32,7 +32,7 @@ export type ReadingArrangement = {
 type FoldRow = Extract<ReadingRow, { kind: 'fold' }>
 
 /** Shapes whose outline is the page's own headings when the plan gives none. */
-const HEADING_OUTLINE = new Set<ReadingShape>(['article', 'docs', 'paper'])
+const HEADING_OUTLINE = new Set<ReadingShape>(['article', 'docs', 'paper', 'wiki'])
 
 const MAX_LOCAL_OUTLINE = 40
 
@@ -51,9 +51,11 @@ function headingOutline(article: ReadingArticle): ReadingOutlineItem[] {
 export function shapeToShow(
   plan: ReadingPlan | null,
   shownAs: ReadingShape | undefined,
-  article?: Pick<ReadingArticle, 'thread'>
+  article?: Pick<ReadingArticle, 'thread' | 'wiki'>
 ): ReadingShape {
-  return shownAs ?? (article?.thread ? 'thread' : (plan?.shape ?? 'plain'))
+  // A wiki article is a wiki at once too (fleet/plans/wikipedia.md, step 2).
+  const known = article?.thread ? 'thread' : article?.wiki ? 'wiki' : null
+  return shownAs ?? known ?? plan?.shape ?? 'plain'
 }
 
 export function arrangeReading(

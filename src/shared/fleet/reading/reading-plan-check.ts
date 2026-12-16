@@ -48,12 +48,14 @@ export function extractPlanJson(raw: string): unknown {
  */
 export function checkReadingPlan(
   value: unknown,
-  blocks: readonly PlanBlockRef[]
+  blocks: readonly PlanBlockRef[],
+  /** The shape the page already is (a wiki article), whatever the reply says. */
+  force?: ReadingShape
 ): ReadingPlan | null {
   if (!isRecord(value)) {
     return null
   }
-  const shape = toShape(value.shape)
+  const shape = force ?? toShape(value.shape)
   if (!shape) {
     return null
   }
@@ -138,6 +140,10 @@ export function checkReadingPlan(
 }
 
 /** The plan in the model's raw reply, or null when it gave no usable plan. */
-export function parseReadingPlan(raw: string, blocks: readonly PlanBlockRef[]): ReadingPlan | null {
-  return checkReadingPlan(extractPlanJson(raw), blocks)
+export function parseReadingPlan(
+  raw: string,
+  blocks: readonly PlanBlockRef[],
+  force?: ReadingShape
+): ReadingPlan | null {
+  return checkReadingPlan(extractPlanJson(raw), blocks, force)
 }

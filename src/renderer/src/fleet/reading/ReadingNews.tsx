@@ -11,7 +11,14 @@ type OnJump = (blockId: string) => void
 /** Events shown before "N more". */
 const TIMELINE_SHOWN = 6
 
-function Timeline({ entries, onJump }: { entries: ReadingTimelineEntry[]; onJump: OnJump }) {
+/** Dated events, each going to the block that tells it. The wiki shape draws it too. */
+export function ReadingTimeline({
+  entries,
+  onJump
+}: {
+  entries: ReadingTimelineEntry[]
+  onJump: OnJump
+}): React.JSX.Element {
   const t = useTranslate()
   const [all, setAll] = useState(false)
   const shown = all ? entries : entries.slice(0, TIMELINE_SHOWN)
@@ -57,7 +64,7 @@ export function ReadingNewsParts({
       {top.facts.length > 0 ? (
         <ReadingSummary items={top.facts} onJump={onJump} late={false} facts />
       ) : null}
-      {top.timeline.length > 0 ? <Timeline entries={top.timeline} onJump={onJump} /> : null}
+      {top.timeline.length > 0 ? <ReadingTimeline entries={top.timeline} onJump={onJump} /> : null}
     </>
   )
 }

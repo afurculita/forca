@@ -27,6 +27,7 @@ export const FleetReadingPlanParams = lazyZodSchema(() =>
         })
       )
       .min(1)
-      .max(READING_PLAN_MAX_BLOCKS)
+      .max(READING_PLAN_MAX_BLOCKS),
+    wiki: z.boolean().optional()
   })
 )

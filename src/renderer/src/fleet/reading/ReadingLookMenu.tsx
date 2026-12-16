@@ -79,11 +79,14 @@ const ICON_BUTTON =
 export function ReadingLookMenu({
   onClosed,
   shape,
-  onShape
+  onShape,
+  wiki = false
 }: {
   onClosed: () => void
   shape: ReadingShape
   onShape: (shape: ReadingShape) => void
+  /** A wiki article: "Wiki" is one of its shapes (fleet/plans/wikipedia.md). */
+  wiki?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const shapes: { value: ReadingShape; label: string }[] = [
@@ -94,6 +97,7 @@ export function ReadingLookMenu({
     { value: 'product', label: t('fleet.reading.shapeProduct', 'Product') },
     { value: 'paper', label: t('fleet.reading.shapePaper', 'Paper') },
     { value: 'news', label: t('fleet.reading.shapeNews', 'News') },
+    ...(wiki ? [{ value: 'wiki' as const, label: t('fleet.reading.shapeWiki', 'Wiki') }] : []),
     { value: 'plain', label: t('fleet.reading.shapePlain', 'Plain') }
   ]
   const look = useReadingLook((s) => s.look)

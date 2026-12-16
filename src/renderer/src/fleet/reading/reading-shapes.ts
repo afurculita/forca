@@ -4,6 +4,7 @@
 import type {
   ReadingGlossaryItem,
   ReadingPlan,
+  ReadingQuestion,
   ReadingShape,
   ReadingSummaryItem,
   ReadingTimelineItem
@@ -33,7 +34,17 @@ export type ReadingNewsTop = {
   facts: ReadingSummaryItem[]
   timeline: ReadingTimelineEntry[]
 }
-export type ReadingShapeTop = ReadingProductTop | ReadingPaperTop | ReadingNewsTop
+/** A wiki article's AI parts (fleet/plans/wikipedia.md, step 2): top questions and a timeline. */
+export type ReadingWikiShapeTop = {
+  kind: 'wiki'
+  questions: ReadingQuestion[]
+  timeline: ReadingTimelineEntry[]
+}
+export type ReadingShapeTop =
+  | ReadingProductTop
+  | ReadingPaperTop
+  | ReadingNewsTop
+  | ReadingWikiShapeTop
 
 /** What a fold the shape adds by itself holds, for its label when the page gives none. */
 export type ReadingFoldHint = 'specs' | 'references' | 'appendix'
@@ -257,18 +268,35 @@ function newsLayout(article: ReadingArticle, plan: ReadingPlan | null, free: Fre
         )
         .slice(0, MAX_PULL)
         .map((block) => block.id)
-  const timeline = (plan?.timeline ?? []).map((item) => ({
-    ...item,
-    source: (byId.get(item.from)?.text ?? '').replace(/\s+/g, ' ').slice(0, 160)
-  }))
+  const timeline = timelineEntries(plan, byId)
   const facts = plan?.facts ?? []
   const top: ReadingNewsTop | null =
     facts.length + timeline.length === 0 ? null : { kind: 'news', facts, timeline }
   return { top, moved: new Set<string>(), folds: new Map(), pull: new Set(pull) }
 }
 
+function timelineEntries(
+  plan: ReadingPlan | null,
+  byId: ReadonlyMap<string, ReadingBlock>
+): ReadingTimelineEntry[] {
+  return (plan?.timeline ?? []).map((item) => ({
+    ...item,
+    source: (byId.get(item.from)?.text ?? '').replace(/\s+/g, ' ').slice(0, 160)
+  }))
+}
+
+/** A wiki article's parts come only from the plan; the article text stays as it is. */
+function wikiLayout(article: ReadingArticle, plan: ReadingPlan | null): ReadingShapeLayout {
+  const byId = new Map(article.blocks.map((block) => [block.id, block]))
+  const questions = plan?.questions ?? []
+  const timeline = timelineEntries(plan, byId)
+  const top: ReadingWikiShapeTop | null =
+    questions.length + timeline.length === 0 ? null : { kind: 'wiki', questions, timeline }
+  return { top, moved: new Set(), folds: new Map(), pull: new Set() }
+}
+
 /**
- * The parts of the product, paper and news shapes. `taken` holds the blocks the plan already
+ * The parts of the product, paper, news and wiki shapes. `taken` holds the blocks the plan already
  * placed (lifted, folded or hidden); local rules leave them alone. Other shapes get nothing here.
  */
 export function layoutShape(
@@ -286,6 +314,9 @@ export function layoutShape(
   }
   if (shape === 'news') {
     return newsLayout(article, plan, free)
+  }
+  if (shape === 'wiki') {
+    return wikiLayout(article, plan)
   }
   return EMPTY
 }

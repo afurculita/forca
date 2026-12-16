@@ -124,6 +124,41 @@ function newsPlan(find, one) {
   }
 }
 
+// fleet/plans/wikipedia.md, step 2. It names the article shape on purpose: a wiki page is a wiki
+// whatever the reply says.
+function wikiPlan(one) {
+  return {
+    shape: 'article',
+    summary: [
+      {
+        text: 'Ada Lovelace was an English mathematician who saw what computers could become.',
+        from: [one('para', 'Augusta Ada King')]
+      }
+    ],
+    questions: [
+      {
+        q: 'Why is she famous?',
+        a: 'She saw that the machine could do more than calculate.',
+        from: [one('para', 'She was the first to see')]
+      },
+      {
+        q: 'Who did she work with?',
+        a: 'Charles Babbage, on his machine.',
+        from: [one('para', 'Augusta Ada King')]
+      }
+    ],
+    timeline: [
+      { date: '1815', text: 'Born in London', from: one('para', 'Early life 1.') },
+      { date: '1843', text: 'Publishes her notes', from: one('para', 'The notes ran longer') }
+    ],
+    outline: [],
+    lift: [],
+    fold: [],
+    hide: [],
+    checklist: []
+  }
+}
+
 process.stdin.on('end', () => {
   fs.appendFileSync(log, `${JSON.stringify({ args, prompt })}\n`)
   const lines = prompt.split('\n')
@@ -145,7 +180,9 @@ process.stdin.on('end', () => {
       ? paperPlan(find, one, blocks)
       : title.includes('Old Harbor Bridge')
         ? newsPlan(find, one)
-        : null
+        : title.includes('Ada Lovelace')
+          ? wikiPlan(one)
+          : null
   if (!plan) {
     process.stdout.write('I could not decide.\n')
     return
