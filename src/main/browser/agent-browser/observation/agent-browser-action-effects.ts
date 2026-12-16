@@ -10,7 +10,7 @@ import { getBrowserPasskeyRequest } from '../../webauthn/browser-passkey-request
 import { ellipsizeCodeUnits } from '../../../../shared/text/surrogate-safe-text-slice'
 import { applyActionAuthEffects, type BrowserAuthNoticeProfile } from './browser-auth-notice'
 import { waitForDomQuiet } from './agent-browser-dom-quiet'
-import { watchQuiet, type QuietWatch } from './agent-browser-request-watch'
+import { watchQuiet, type QuietWatch, type QuietWatchHooks } from './agent-browser-request-watch'
 
 // Settle like ChatGPT's browser: wait for a started navigation, then for a short DOM-quiet window.
 // Forca fork: 15 ms (was 50); a later start is still caught after the quiet window.
@@ -23,7 +23,8 @@ const TEXT_CHARS = 300
 const URL_CHARS = 2_000
 const LIST_ITEMS = 5
 
-export type ActionEffectsHost = {
+// Forca fork: QuietWatchHooks adds holdPaint and prefetchRead (agent-browser-request-watch.ts).
+export type ActionEffectsHost = QuietWatchHooks & {
   /** The page's current guest; a process swap can replace it during the action. */
   guest: () => WebContents | null
   /** The page's workspace tabs by page id, with each url, or null when the caller may not read it. */
@@ -38,8 +39,6 @@ export type ActionEffectsHost = {
   forgetDeltaBaseline: () => void
   snapshotDelta: () => Promise<unknown>
   observePageEvents: (listener: (event: BrowserPageEvent) => void) => () => void
-  /** Forca fork: keeps a hidden page drawing frames; returns the release. */
-  holdPaint?: () => () => void
   admit: (webContentsId: number) => void
 }
 
@@ -61,7 +60,7 @@ export async function runWithActionEffects<T>(
   }
   const startTabs = new Set(host.tabUrls().keys())
   const watch = watchGuest(guest)
-  const quietWatch = watchQuiet(guest, options.textEntry === true, host.holdPaint)
+  const quietWatch = watchQuiet(guest, options.textEntry === true, host)
   const events: BrowserPageEvent[] = []
   const unobserve = host.observePageEvents((event) => events.push(event))
   try {

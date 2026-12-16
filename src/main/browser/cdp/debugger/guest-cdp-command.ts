@@ -6,6 +6,7 @@ import {
   changeOffscreenPageViewport
 } from '../../backends/offscreen-page-viewport-capture-gate'
 import { withAgentInputInjection } from '../input/agent-input-injection'
+import { deliverPointerMoveNow } from '../input/pointer-move-delivery'
 import { invalidateWheelRouteCache } from '../input/cross-site-frame-wheel-flush'
 import { sendOffscreenPagePointerInput } from '../input/offscreen-frame-pointer-route'
 import {
@@ -59,12 +60,16 @@ export function sendGuestCdpCommand(
       rawMethod: string,
       rawParams?: Record<string, unknown>,
       rawSessionId?: string
-    ): Promise<unknown> =>
-      Promise.resolve(
+    ): Promise<unknown> => {
+      const sent = Promise.resolve(
         rawSessionId === undefined
           ? guest.debugger.sendCommand(rawMethod, rawParams)
           : guest.debugger.sendCommand(rawMethod, rawParams, rawSessionId)
       )
+      // Forca fork: a hidden page would hold a mouse move until its next frame, about 1 s away.
+      deliverPointerMoveNow(guest, rawMethod, rawParams, rawSessionId, sent)
+      return sent
+    }
     return trackRemoteCliInput(guest.id, method, params, () => {
       if (method === 'Input.dispatchMouseEvent' && sessionId === undefined && params) {
         // Page-level CDP wheels miss cross-site frames when the top document cannot scroll or is clipped.

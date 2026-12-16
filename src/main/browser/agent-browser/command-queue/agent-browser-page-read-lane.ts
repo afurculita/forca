@@ -12,6 +12,16 @@ const MAX_WAIT_MS = 5_000
 
 const lane = new PrioritySemaphore(1)
 let lastRead: { browserPageId: string; restUntil: number } | null = null
+let reading = 0
+
+/** Forca fork: false while a read runs, waits or another page's read rests; a read-ahead would stack on it. */
+export function isPageReadLaneClear(browserPageId: string): boolean {
+  const resting =
+    lastRead !== null &&
+    lastRead.browserPageId !== browserPageId &&
+    lastRead.restUntil > performance.now()
+  return reading === 0 && lane.pendingCount === 0 && !resting
+}
 
 /** Runs page reads one at a time across all pages; another page's read first rests as long as the last one took. */
 export async function runPageRead<T>(browserPageId: string, read: () => Promise<T>): Promise<T> {
@@ -32,9 +42,11 @@ export async function runPageRead<T>(browserPageId: string, read: () => Promise<
     }
   }
   const startedAt = performance.now()
+  reading += 1
   try {
     return await read()
   } finally {
+    reading -= 1
     const endedAt = performance.now()
     lastRead = { browserPageId, restUntil: endedAt + Math.min(endedAt - startedAt, MAX_REST_MS) }
     clearTimeout(hold)

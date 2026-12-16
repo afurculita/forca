@@ -7,6 +7,8 @@ import { sendGuestCdpCommand } from './guest-cdp-command'
 import { isOrcaFrameSessionTraffic } from '../input/guest-frame-input-sessions'
 import type { CapturePaintHold } from './guest-paint-hold'
 import { isAccessibilityTreeMethod, maskPasswordAxTreeResult } from '../snapshots/password-ax-mask'
+import { CdpResultText, isCdpTextSessionTraffic } from './cdp-text-reply-session'
+import { readCdpReply, withMaskableAxNodes } from './cdp-ax-tree-read'
 import {
   cancelOwnerDescribeProbeWaiters,
   runBoundedNativeDescribeNode,
@@ -57,6 +59,10 @@ export class CdpDebuggerChannel {
       ]
       // Hide Orca-owned frame sessions that the client did not request.
       if (isOrcaFrameSessionTraffic(this.webContents, method, params, sessionId || undefined)) {
+        return
+      }
+      // Forca fork: nor the session that carries big replies as text.
+      if (isCdpTextSessionTraffic(this.webContents, method, params)) {
         return
       }
       const client = this.getClient()
@@ -138,14 +144,17 @@ export class CdpDebuggerChannel {
     let screencastHold: (() => void) | null = null
     try {
       screencastHold = this.trackScreencast(method, msgSessionId)
-      const pending = this.sendDebuggerCommand(method, params, sessionId)
+      // Forca fork: the accessibility tree comes back as text when it can (cdp-ax-tree-read.ts).
+      const pending = readCdpReply(this.webContents, method, params, sessionId, () =>
+        this.sendDebuggerCommand(method, params, sessionId)
+      )
       const reply = isAccessibilityTreeMethod(method)
         ? pending.then((result) => {
             if (!this.responder.isActiveClient(client)) {
               return result
             }
             return maskPasswordAxTreeResult(
-              result,
+              withMaskableAxNodes(result),
               (backendNodeId) => this.runBoundedDescribeNode(client, backendNodeId, sessionId),
               { isCancelled: () => !this.responder.isActiveClient(client) }
             )
@@ -153,7 +162,12 @@ export class CdpDebuggerChannel {
         : pending
       reply
         .then((result) => {
-          if (this.responder.isActiveClient(client)) {
+          if (!this.responder.isActiveClient(client)) {
+            return
+          }
+          if (result instanceof CdpResultText) {
+            this.responder.sendResultText(clientId, result.json, client)
+          } else {
             this.responder.sendResult(clientId, result, client)
           }
         })
