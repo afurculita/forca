@@ -1,4 +1,5 @@
-// Forca fork: upstream's compact sidebar agent row, with the session recap peek on hover, the
+// Forca fork: upstream's compact sidebar agent row, with the session recap peek on hover, what the
+// chat's room holds in place of the agent's last words (RoomRowGlance), the
 // key of the task the chat works on (fleet/plans/work-in-forca.md, phase A), and a "…" button that
 // shows on hover and opens the chat's menu (the same items as a right-click, plus Archive).
 // Sidebars import this in place of the upstream row, so the seam is one import line.
@@ -23,6 +24,7 @@ import { openFleetTaskPage } from '../trackers/sidebar/open-in-tasks'
 import { ChatArchiveMenuItem } from '../sidebar-menus/ChatArchiveMenuItem'
 import { ChatRowMoreMenuItems } from '../sidebar-menus/ChatRowMoreMenuItems'
 import { ForcaSessionRecapPeek } from './ForcaSessionRecapPeek'
+import { RoomRowGlance } from './RoomRowGlance'
 
 /** The menu's items, read once when it opens, the way the right-click menu does. */
 function ChatRowMenuItems({
@@ -101,15 +103,19 @@ export function CompactAgentRow(
   const ownRow = agent.rowSource !== 'subagent' && !agent.childRow
   const sessionId = ownRow ? chatPaneKeySessionId(agent.paneKey) : null
   const task = useChatTask(sessionId)
+  // A chat's own row shows what its room holds instead of the agent's last words.
+  const upstream = ownRow ? (
+    <UpstreamCompactAgentRow {...props} hideStatusText extras={<RoomRowGlance agent={agent} />} />
+  ) : (
+    <UpstreamCompactAgentRow {...props} />
+  )
   const row = task ? (
     <div className="flex min-w-0 items-center gap-1">
-      <div className="min-w-0 flex-1">
-        <UpstreamCompactAgentRow {...props} />
-      </div>
+      <div className="min-w-0 flex-1">{upstream}</div>
       <ChatTaskKey sessionId={sessionId} onClick={() => openFleetTaskPage(task.ref)} />
     </div>
   ) : (
-    <UpstreamCompactAgentRow {...props} />
+    upstream
   )
   return (
     <ForcaSessionRecapPeek agent={agent}>
