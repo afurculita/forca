@@ -8,9 +8,11 @@ import {
   dropClosedTab,
   forgetChat,
   linkTabOwner,
+  releaseTabOwner,
   parseTabOwners,
   shareTab,
   unshareTab,
+  setSharedAgentsCanType,
   workspaceOwners,
   type ChatKey,
   type ClosedOwnedTab,
@@ -28,12 +30,16 @@ type TabOwnerState = {
   close: (worktreeId: string, closed: Omit<ClosedOwnedTab, 'chat' | 'by'>) => void
   /** Removes a closed record, for example once its tab is open again. */
   dropClosed: (worktreeId: string, tabId: string) => void
+  /** Takes a tab out of its chat; it stays open, with no owner. */
+  release: (worktreeId: string, tabId: string) => void
   /** The chat was deleted: its tabs stay open and lose their owner. */
   forgetChat: (chat: ChatKey) => void
   /** Shows a tab in every room of the workspace, with no chat owner. */
   share: (worktreeId: string, tabId: string) => void
   /** Stops sharing a tab and leaves it with no owner. */
   unshare: (worktreeId: string, tabId: string) => void
+  /** Lets agents type into a shared terminal, or makes it read-only to them again. */
+  setAgentsCanType: (worktreeId: string, tabId: string, on: boolean) => void
 }
 
 // One entry per tab link, per shared tab and per workspace's closed list, so windows saving at
@@ -64,9 +70,12 @@ export const useChatTabOwners = create<TabOwnerState>((set, get) => {
       update((state) => linkTabOwner(state, worktreeId, tabId, { chat, by, at })),
     close: (worktreeId, closed) => update((state) => closeOwnedTab(state, worktreeId, closed)),
     dropClosed: (worktreeId, tabId) => update((state) => dropClosedTab(state, worktreeId, tabId)),
+    release: (worktreeId, tabId) => update((state) => releaseTabOwner(state, worktreeId, tabId)),
     forgetChat: (chat) => update((state) => forgetChat(state, chat)),
     share: (worktreeId, tabId) => update((state) => shareTab(state, worktreeId, tabId, Date.now())),
-    unshare: (worktreeId, tabId) => update((state) => unshareTab(state, worktreeId, tabId))
+    unshare: (worktreeId, tabId) => update((state) => unshareTab(state, worktreeId, tabId)),
+    setAgentsCanType: (worktreeId, tabId, on) =>
+      update((state) => setSharedAgentsCanType(state, worktreeId, tabId, on))
   }
 })
 

@@ -17,6 +17,7 @@ import {
 } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
 import { chatRoomOwnerForNewTab, registerFleetChatRooms } from './chat-room-watch'
+import { registerFleetSharedTerminalGuard } from './shared-terminal-guard-sync'
 import { useChatRooms } from './chat-room-store'
 import { setChatRoomMode } from './chat-room-actions'
 import { registerFleetSpaces } from '../spaces/register-spaces'
@@ -152,6 +153,7 @@ export function registerFleetChatRoomOwners(): () => void {
     registerFleetChatRooms(),
     registerFleetSpaces(),
     registerFleetAgentDrive(),
+    registerFleetSharedTerminalGuard(),
     window.api.fleet?.chatRooms.onTabOwner(onTabOwner) ?? (() => {})
   ]
   document.addEventListener('pointerdown', onPointerDown, true)

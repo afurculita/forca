@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   canUndoSharedClose,
+  readOnlySharedPtyIds,
   shareDropIntent,
   shareMenuChoice,
   sharedSlotIds,
@@ -71,5 +72,26 @@ describe('shareDropIntent', () => {
     expect(shareDropIntent(true, { kind: 'section' })).toBeNull()
     expect(shareDropIntent(false, { kind: 'tab', shared: false })).toBeNull()
     expect(shareDropIntent(false, null)).toBeNull()
+  })
+})
+
+describe('readOnlySharedPtyIds', () => {
+  const tabs = {
+    wt: [
+      { id: 't1', entityId: 't1', contentType: 'terminal' },
+      { id: 't2', entityId: 't2', contentType: 'terminal' },
+      { id: 'p1', entityId: 'b1', contentType: 'browser' }
+    ]
+  }
+  const ptys = { t1: ['pty-b', 'pty-a'], t2: ['pty-c'] }
+
+  it('lists shared terminals agents may only read, by PTY id', () => {
+    const owners = { wt: { shared: { t1: {}, p1: {} } }, other: { shared: {} } }
+    expect([...readOnlySharedPtyIds(owners, tabs, ptys)]).toEqual([['wt', ['pty-a', 'pty-b']]])
+  })
+
+  it('leaves out terminals the person opened to agents, and tabs that are gone', () => {
+    const owners = { wt: { shared: { t1: { agentsCanType: true as const }, gone: {} } } }
+    expect(readOnlySharedPtyIds(owners, tabs, ptys).size).toBe(0)
   })
 })

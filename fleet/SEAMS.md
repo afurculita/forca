@@ -442,6 +442,11 @@ live in the owner store's `shared` map; a pane's fold is in `forca.chatRooms.sha
 
 | `src/renderer/src/components/tab-group/drag/useTabDragSplit.ts` | `applyRoomShareDrop(event, worktreeId)` at the start of `onDragEnd` while a drag is active, plus its import | Keep upstream's drag end; add the call back first. |
 | `src/renderer/src/components/tab-group/drag/use-held-tab-drag-end.ts` | `applyRoomShareDrop(event, worktreeId)` in `holdDragEnd` right after the active check, plus its import | Keep upstream's hold; add the call back. A strip reorder ends here and clears the active flag before `onDragEnd`. |
+| `src/main/runtime/terminal/input/terminal-plugin-hooked-input.ts` | `assertSharedTerminalWritable(this.resolveLiveLeafForHandle(handle)?.ptyId, options.inputSource)` first in `sendTerminal` and `sendTerminalAgentPrompt`, plus its import | Keep upstream's sends; add the call back before the tab chat hold. It refuses programmatic sends to read-only shared terminals. |
+| `src/main/runtime/rpc/methods/rpc-method-registry.ts` | `...FLEET_SHARED_TABS_METHODS` after the tab chat methods, plus its import | Keep upstream's list; add ours back. |
+| `src/main/runtime/rpc/methods/lazy-integration-rpc-method-groups.ts` | A `fleetSharedTabs.` prefix group | Keep upstream's groups; add ours back. |
+| `src/main/runtime/rpc/callers/teammate-method-classes.json` | `fleetSharedTabs.setReadOnlyTerminals` after the tab chat methods | Keep upstream's list; add the name back. |
+| `src/shared/rpc-contract/rpc-params-catalog.generated.ts` | Generated: `fleetSharedTabs.setReadOnlyTerminals` | Take upstream's file, then run `pnpm run generate:rpc-params-catalog`. |
 If upstream renames `.terminal-tab-strip`, `[data-tab-strip-slot]` or `--tab-strip-gap`, update
 `fleet/chat-rooms/shared-tabs.css`.
 

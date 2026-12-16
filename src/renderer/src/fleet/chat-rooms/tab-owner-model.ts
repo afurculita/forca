@@ -32,7 +32,8 @@ export type ClosedOwnedTab = {
  * A tab shown in every room of the workspace. It has no chat owner. `from` is the chat that owned it
  * before it was shared, so Undo can give it back.
  */
-export type SharedTab = { at: number; from?: ChatKey }
+/** A shared tab. `agentsCanType`: a shared terminal takes agent input (it is read-only to agents by default). */
+export type SharedTab = { at: number; from?: ChatKey; agentsCanType?: true }
 
 export type WorkspaceTabOwners = {
   links: Record<string, TabOwnerLink>
@@ -77,6 +78,19 @@ export function linkTabOwner(
   }
 }
 
+/** Takes a tab out of its chat: it stays open, with no owner. */
+export function releaseTabOwner(
+  state: TabOwnersByWorkspace,
+  worktreeId: string,
+  tabId: string
+): TabOwnersByWorkspace {
+  const current = state[worktreeId]
+  if (!current?.links[tabId]) {
+    return state
+  }
+  return { ...state, [worktreeId]: { ...current, links: withoutKey(current.links, tabId) } }
+}
+
 /** Shows a tab in every room of the workspace. Its chat link goes; `from` remembers it. */
 export function shareTab(
   state: TabOwnersByWorkspace,
@@ -110,6 +124,26 @@ export function unshareTab(
     return state
   }
   return { ...state, [worktreeId]: { ...current, shared: withoutKey(current.shared, tabId) } }
+}
+
+/** Lets agents type into a shared terminal, or makes it read-only to them again. */
+export function setSharedAgentsCanType(
+  state: TabOwnersByWorkspace,
+  worktreeId: string,
+  tabId: string,
+  on: boolean
+): TabOwnersByWorkspace {
+  const current = state[worktreeId]
+  const entry = current?.shared[tabId]
+  if (!current || !entry || (entry.agentsCanType === true) === on) {
+    return state
+  }
+  const next: SharedTab = {
+    at: entry.at,
+    ...(entry.from ? { from: entry.from } : {}),
+    ...(on ? { agentsCanType: true } : {})
+  }
+  return { ...state, [worktreeId]: { ...current, shared: { ...current.shared, [tabId]: next } } }
 }
 
 export function isSharedTab(owners: WorkspaceTabOwners, tabId: string): boolean {
@@ -265,7 +299,10 @@ function parseShared(value: unknown): SharedTab | null {
   if (!record || typeof record.at !== 'number') {
     return null
   }
-  return isChatKey(record.from) ? { at: record.at, from: record.from } : { at: record.at }
+  const shared: SharedTab = isChatKey(record.from)
+    ? { at: record.at, from: record.from }
+    : { at: record.at }
+  return record.agentsCanType === true ? { ...shared, agentsCanType: true } : shared
 }
 
 function parseClosed(value: unknown): ClosedOwnedTab | null {

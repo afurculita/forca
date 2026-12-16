@@ -1,6 +1,9 @@
 import { SquareStack } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
-import { useIsSharedTab } from './tab-owner-store'
+import { Switch } from '@/components/ui/switch'
+import { useAppStore } from '@/store/index'
+import { workspaceOwners } from './tab-owner-model'
+import { useChatTabOwners, useIsSharedTab } from './tab-owner-store'
 import { useChatRoomView } from './use-chat-room-view'
 import { useRoomCount } from './use-room-shared-strip'
 
@@ -21,6 +24,15 @@ export function SharedTabContentLine({
   const view = useChatRoomView(worktreeId)
   const shared = useIsSharedTab(worktreeId, activeTabId ?? '')
   const roomCount = useRoomCount(worktreeId)
+  const terminal = useAppStore(
+    (state) =>
+      (state.unifiedTabsByWorktree[worktreeId] ?? []).find((tab) => tab.id === activeTabId)
+        ?.contentType === 'terminal'
+  )
+  const agentsCanType = useChatTabOwners(
+    (s) =>
+      workspaceOwners(s.byWorkspace, worktreeId).shared[activeTabId ?? '']?.agentsCanType === true
+  )
   if (!view || view.right !== groupId || !activeTabId || !shared) {
     return null
   }
@@ -37,6 +49,20 @@ export function SharedTabContentLine({
             })
           : t('fleet.chatRooms.shared.line', 'Shared with every room in this space')}
       </span>
+      {terminal ? (
+        // Agents may only read a shared terminal unless the person allows it here.
+        <label className="ml-auto flex items-center gap-1.5" data-shared-terminal-agents="">
+          <span>{t('fleet.chatRooms.shared.agentsCanType', 'Agents can type')}</span>
+          <Switch
+            size="compact"
+            checked={agentsCanType}
+            aria-label={t('fleet.chatRooms.shared.agentsCanType', 'Agents can type')}
+            onCheckedChange={(on) =>
+              useChatTabOwners.getState().setAgentsCanType(worktreeId, activeTabId, on)
+            }
+          />
+        </label>
+      ) : null}
     </div>
   )
 }
