@@ -1,10 +1,11 @@
 // Forca fork: the Memory page. One list on the left (search, You, projects, General notes, Inbox,
 // History); on the right the chosen one. It opens on the project of the workspace in use.
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ArrowLeft } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { RailPage } from '@/components/rail-page/RailPage'
 import { RailPageHeader } from '@/components/rail-page/RailPageHeader'
 import { useTranslate } from '@/i18n/use-translate'
-import { MemoryInboxList } from '@/components/settings/memory/MemoryInboxList'
 import {
   memoryErrorMessage,
   memorySettingsRpc
@@ -15,6 +16,7 @@ import { closeMemoryPage, type MemoryPageTab, useMemoryPageTarget } from './memo
 import type { MemoryKnowledgeRpc } from './memory-page-rpc'
 import { memoryShelves } from './memory-page-shelves'
 import { MemoryHistoryView } from './MemoryHistoryView'
+import { MemoryInboxBanner } from './MemoryInboxBanner'
 import { MemoryKnowledge } from './MemoryKnowledge'
 import { MemoryNav, type MemoryView } from './MemoryNav'
 import { MemoryProjectView } from './MemoryProjectView'
@@ -24,19 +26,21 @@ import { MemoryYouView } from './MemoryYouView'
 export function MemoryPageBody({
   overview,
   refresh,
-  initialTopic = null,
+  error = null,
   initialTab = 'memory',
   initialView,
+  initialQuery = '',
   knowledgeRpc,
   historyLoad
 }: {
   overview: AgentMemoryOverview
   refresh: () => Promise<void>
-  /** A You topic to open first. */
-  initialTopic?: string | null
+  /** Why the last refresh failed; the page keeps what it had and offers to try again. */
+  error?: string | null
   initialTab?: MemoryPageTab
   /** Fixtures: where to start. */
   initialView?: MemoryView
+  initialQuery?: string
   /** Fixtures: the notes' and history's calls. */
   knowledgeRpc?: MemoryKnowledgeRpc
   historyLoad?: () => Promise<AgentMemoryHistoryRowView[]>
@@ -46,9 +50,11 @@ export function MemoryPageBody({
     initialView ??
       (initialTab === 'knowledge'
         ? { kind: 'notes' }
-        : { kind: 'shelf', key: overview.current ?? 'you', topic: initialTopic })
+        : { kind: 'shelf', key: overview.current ?? 'you' })
   )
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(initialQuery)
+  // The search a result was opened from, so the person can go back to it.
+  const [fromSearch, setFromSearch] = useState<string | null>(null)
   const shelves = useMemo(() => memoryShelves(overview), [overview])
   const labels = useMemo(
     () => new Map(overview.scopes.map((scope) => [scope.key, scope.label])),
@@ -58,15 +64,27 @@ export function MemoryPageBody({
   const version = overview.scopes.map((entry) => entry.text).join('\n')
   const go = (next: MemoryView): void => {
     setQuery('')
+    setFromSearch(null)
     setView(next)
   }
+  const openResult = (next: MemoryView): void => {
+    setFromSearch(query.trim())
+    setQuery('')
+    setView(next)
+  }
+  const synced = overview.sync.remote !== null
   const shelf =
     view.kind === 'shelf' ? (shelves.find((entry) => entry.key === view.key) ?? shelves[0]) : null
 
   const main = (): React.ReactNode => {
     if (query.trim()) {
       return (
-        <MemorySearchResults query={query.trim()} shelves={shelves} notes={notes} onOpen={go} />
+        <MemorySearchResults
+          query={query.trim()}
+          shelves={shelves}
+          onOpen={openResult}
+          {...(knowledgeRpc ? { rpc: knowledgeRpc } : {})}
+        />
       )
     }
     switch (view.kind) {
@@ -76,6 +94,7 @@ export function MemoryPageBody({
             key={view.note ?? ''}
             rpc={knowledgeRpc}
             initialNote={view.note ?? null}
+            synced={synced}
             refresh={refresh}
           />
         )
@@ -85,7 +104,18 @@ export function MemoryPageBody({
             <h1 className="mb-4 text-[21px] font-semibold tracking-tight">
               {t('fleet.memoryPage.inbox', 'Inbox')}
             </h1>
-            <MemoryInboxList entries={overview.inbox} labels={labels} onChanged={refresh} />
+            {overview.inbox.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                {t('fleet.memoryPage.inboxEmpty', 'Nothing is waiting for your OK.')}
+              </p>
+            ) : (
+              <MemoryInboxBanner
+                entries={overview.inbox}
+                labels={labels}
+                topics={overview.topics}
+                refresh={refresh}
+              />
+            )}
           </>
         )
       case 'history':
@@ -103,11 +133,12 @@ export function MemoryPageBody({
         }
         return shelf.kind === 'you' ? (
           <MemoryYouView
-            key={`you:${view.topic ?? ''}`}
+            key={`you:${view.topic ?? ''}:${view.highlight ?? ''}`}
             topics={shelf.topics}
             inbox={overview.inbox}
+            labels={labels}
             initialTopic={view.topic ?? null}
-            onSeeInbox={() => go({ kind: 'inbox' })}
+            highlight={view.highlight ?? null}
             refresh={refresh}
           />
         ) : (
@@ -115,6 +146,10 @@ export function MemoryPageBody({
             key={shelf.key}
             shelf={shelf}
             current={shelf.key === overview.current}
+            inbox={overview.inbox}
+            labels={labels}
+            topics={overview.topics}
+            highlight={view.highlight ?? null}
             refresh={refresh}
           />
         )
@@ -143,7 +178,40 @@ export function MemoryPageBody({
           onQuery={setQuery}
         />
         <section className="relative min-w-0 flex-1 overflow-y-auto px-7 pt-5 pb-8">
-          <div className="max-w-5xl">{main()}</div>
+          <div className="max-w-5xl">
+            {error ? (
+              <div
+                role="alert"
+                className="mb-4 flex items-center gap-3 rounded-lg border border-destructive/40 px-3 py-2 text-[13px] text-destructive"
+              >
+                <span className="min-w-0 flex-1">
+                  {t('fleet.memoryPage.stale', 'Could not read the memory again: {{error}}', {
+                    error
+                  })}
+                </span>
+                <Button size="sm" variant="outline" onClick={() => void refresh()}>
+                  {t('fleet.memoryPage.retry', 'Try again')}
+                </Button>
+              </div>
+            ) : null}
+            {fromSearch && !query ? (
+              <Button
+                size="sm"
+                variant="ghost-muted"
+                className="mb-3 -ml-2"
+                onClick={() => {
+                  setQuery(fromSearch)
+                  setFromSearch(null)
+                }}
+              >
+                <ArrowLeft className="size-3.5" />
+                {t('fleet.memoryPage.backToResults', 'Back to results for “{{query}}”', {
+                  query: fromSearch
+                })}
+              </Button>
+            ) : null}
+            {main()}
+          </div>
         </section>
       </div>
     </RailPage>
@@ -182,6 +250,7 @@ export default function MemoryPage(): React.JSX.Element {
       key={loaded.seq}
       overview={loaded.overview}
       refresh={refresh}
+      error={error}
       initialTab={target.tab}
     />
   )

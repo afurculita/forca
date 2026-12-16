@@ -23,6 +23,8 @@ export const AGENT_MEMORY_KNOWLEDGE_METHODS = [
         switch (params.action) {
           case 'list':
             return { notes: await knowledge.list() }
+          case 'search':
+            return { matches: await knowledge.search(params.query ?? '') }
           case 'read':
             return { name: named(), text: (await knowledge.read(named())) ?? '' }
           case 'write': {

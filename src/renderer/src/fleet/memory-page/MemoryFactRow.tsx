@@ -1,35 +1,38 @@
-// Forca fork: one fact on the Memory page: its kind as a colored label, the text, when and where it
-// came from; on hover, Edit (in place), Move to another topic (You only) and Forget, with Undo.
-import { useState } from 'react'
-import { ArrowRight, Pencil, Trash2 } from 'lucide-react'
+// Forca fork: one fact on the Memory page: what kind it is, the text, when and where it came from,
+// and a menu (always there, not only on hover) to Edit in place, Move to another topic, or Forget
+// with Undo. An edit stays open until the memory confirms it.
+import { useEffect, useRef, useState } from 'react'
+import { MoreHorizontal } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { botMemoryLineKind } from '../../../../shared/bot-memory-line-kinds'
 import type {
   AgentMemoryTopic,
   AgentMemoryTopicFact
 } from '../../../../shared/agent-memory/agent-memory-topics'
-import { forgetWithUndo, memoryChange } from './memory-page-actions'
-import { memoryKindTone, memoryToneStyle } from './memory-page-look'
+import { forgetWithUndo, memoryChange, useMemoryBusy } from './memory-page-actions'
+import { dropMemoryDraft, keepMemoryDraft, memoryDraft } from './memory-page-drafts'
 import { memoryPageRpc } from './memory-page-rpc'
 import { memoryDayLabel, memoryFactBody } from './memory-page-shelves'
-
-const iconButton =
-  'grid size-7 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground'
 
 export function MemoryFactRow({
   scopeKey,
   fact,
   moveTo,
   refresh,
-  showKind = true
+  showKind = true,
+  highlighted = false
 }: {
   scopeKey: string
   fact: AgentMemoryTopicFact
@@ -38,10 +41,15 @@ export function MemoryFactRow({
   refresh: () => Promise<void>
   /** Off where the fact's box already names its kind. */
   showKind?: boolean
+  /** A search led here: scroll to it and mark it. */
+  highlighted?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-  const [draft, setDraft] = useState<string | null>(null)
-  const { kind } = botMemoryLineKind(fact.text)
+  const row = useRef<HTMLLIElement>(null)
+  const draftKey = `fact:${scopeKey}:${fact.words}`
+  const [draft, setDraft] = useState<string | null>(() => memoryDraft(draftKey) ?? null)
+  const [error, setError] = useState<string | null>(null)
+  const { busy, run } = useMemoryBusy()
   const body = memoryFactBody(fact.text, {
     rule: t('fleet.memoryPage.kindRule', 'Rule'),
     preference: t('fleet.memoryPage.kindPrefers', 'Prefers'),
@@ -58,102 +66,141 @@ export function MemoryFactRow({
     .filter(Boolean)
     .join(' · ')
 
+  useEffect(() => {
+    if (highlighted) {
+      row.current?.scrollIntoView({ block: 'center' })
+    }
+  }, [highlighted])
+
+  const edit = (next: string | null): void => {
+    setDraft(next)
+    setError(null)
+    if (next === null) {
+      dropMemoryDraft(draftKey)
+    } else {
+      keepMemoryDraft(draftKey, next)
+    }
+  }
   const save = (): void => {
     const next = draft?.trim()
-    setDraft(null)
-    if (next && next !== body.text) {
-      void memoryChange(
+    if (!next || next === body.text) {
+      edit(null)
+      return
+    }
+    void run(async () => {
+      const done = await memoryChange(
         () => memoryPageRpc.replace(scopeKey, fact.words, `${prefix}${next}`),
         refresh
       )
-    }
+      if (done.ok) {
+        edit(null)
+      } else {
+        setError(done.error)
+      }
+    })
+  }
+  const move = (topic: string): void => {
+    void run(async () => {
+      const done = await memoryChange(
+        () => memoryPageRpc.replace(scopeKey, fact.words, fact.text, topic),
+        refresh
+      )
+      setError(done.ok ? null : done.error)
+    })
   }
 
   return (
     <li
+      ref={row}
       className={cn(
-        'group grid items-start gap-2.5 rounded-lg border-b border-border/50 px-2 py-2.5 text-[13px] hover:bg-accent/40',
-        showKind ? 'grid-cols-[auto_1fr_auto]' : 'grid-cols-[1fr_auto]'
+        'grid items-start gap-2.5 rounded-lg border-b border-border/50 px-2 py-2 text-[13px]',
+        showKind ? 'grid-cols-[auto_1fr_auto]' : 'grid-cols-[1fr_auto]',
+        highlighted && 'bg-accent/60 ring-1 ring-ring'
       )}
     >
       {showKind ? (
-        <span
-          className="mt-px rounded px-1.5 py-px text-[10.5px] font-semibold"
-          style={memoryToneStyle(memoryKindTone(kind))}
-        >
+        <span className="mt-0.5 rounded border border-border px-1.5 text-[10.5px] text-muted-foreground">
           {body.label ?? t('fleet.memoryPage.kindFact', 'Fact')}
         </span>
       ) : null}
       <div className="min-w-0">
         {draft === null ? (
-          <p className="break-words leading-snug">{body.text}</p>
+          <p className="leading-snug [overflow-wrap:anywhere]">{body.text}</p>
         ) : (
-          <Input
-            autoFocus
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            onBlur={save}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
-                save()
-              }
-              if (event.key === 'Escape') {
-                setDraft(null)
-              }
-            }}
-            className="h-7"
-          />
+          <div className="flex items-center gap-1.5">
+            <Input
+              autoFocus
+              aria-label={t('fleet.memoryPage.editFact', 'Edit the fact')}
+              value={draft}
+              onChange={(event) => edit(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                  save()
+                }
+                if (event.key === 'Escape') {
+                  edit(null)
+                }
+              }}
+              className="h-7"
+            />
+            <Button size="sm" onClick={save} disabled={busy}>
+              {t('fleet.memoryPage.save', 'Save')}
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => edit(null)} disabled={busy}>
+              {t('fleet.memoryPage.cancel', 'Cancel')}
+            </Button>
+          </div>
         )}
-        {meta ? <p className="mt-0.5 text-xs text-muted-foreground">{meta}</p> : null}
-      </div>
-      <div className="flex gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100">
-        <button
-          type="button"
-          className={iconButton}
-          aria-label={t('fleet.memoryPage.edit', 'Edit')}
-          onClick={() => setDraft(body.text)}
-        >
-          <Pencil className="size-3.5" />
-        </button>
-        {moveTo && moveTo.length > 0 ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className={iconButton}
-                aria-label={t('fleet.memoryPage.move', 'Move to another topic')}
-              >
-                <ArrowRight className="size-3.5" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {moveTo.map((topic) => (
-                <DropdownMenuItem
-                  key={topic.id}
-                  onSelect={() =>
-                    void memoryChange(
-                      () => memoryPageRpc.replace(scopeKey, fact.words, fact.text, topic.id),
-                      refresh
-                    )
-                  }
-                >
-                  {topic.name}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+        {error ? (
+          <p role="alert" className="mt-0.5 text-xs text-destructive">
+            {error}
+          </p>
+        ) : meta ? (
+          <p className="mt-0.5 text-xs text-muted-foreground">{meta}</p>
         ) : null}
-        <button
-          type="button"
-          className={iconButton}
-          aria-label={t('fleet.memoryPage.forget', 'Forget')}
-          onClick={() =>
-            void forgetWithUndo(scopeKey, { words: fact.words, text: body.text }, refresh)
-          }
-        >
-          <Trash2 className="size-3.5" />
-        </button>
       </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            disabled={busy}
+            aria-label={t('fleet.memoryPage.factActions', 'Actions for this fact')}
+          >
+            <MoreHorizontal className="size-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onSelect={() => edit(body.text)}>
+            {t('fleet.memoryPage.edit', 'Edit')}
+          </DropdownMenuItem>
+          {moveTo && moveTo.length > 0 ? (
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                {t('fleet.memoryPage.move', 'Move to')}
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                {moveTo.map((topic) => (
+                  <DropdownMenuItem key={topic.id} onSelect={() => move(topic.id)}>
+                    {topic.name}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          ) : null}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            variant="destructive"
+            onSelect={() =>
+              void run(() =>
+                forgetWithUndo(scopeKey, { words: fact.words, text: body.text }, refresh)
+              )
+            }
+          >
+            {t('fleet.memoryPage.forget', 'Forget')}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </li>
   )
 }
