@@ -1,6 +1,6 @@
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
-import { workspaceOwners } from './tab-owner-model'
+import { workspaceOwners, type TabOwnerLink } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
 
 const TAB_WAIT_MS = 10_000
@@ -17,14 +17,26 @@ export function inheritFleetChatOwner(
   if (!openerTabId) {
     return
   }
-  const owners = useChatTabOwners.getState()
-  const link = workspaceOwners(owners.byWorkspace, worktreeId).links[openerTabId]
-  if (!link) {
-    return
+  const link = workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId).links[
+    openerTabId
+  ]
+  if (link) {
+    linkBrowserTabOwnerWhenReady(worktreeId, newBrowserTabId, link)
   }
+}
+
+/**
+ * Links the strip tab of a browser tab to a chat once the tab is in the strip, which can be a
+ * moment after the page is made. Gives up after 10 seconds.
+ */
+export function linkBrowserTabOwnerWhenReady(
+  worktreeId: string,
+  browserTabId: string,
+  link: Pick<TabOwnerLink, 'chat' | 'by'>
+): void {
   const tryLink = (state: AppState): boolean => {
     const tab = state.unifiedTabsByWorktree[worktreeId]?.find(
-      (entry) => entry.contentType === 'browser' && entry.entityId === newBrowserTabId
+      (entry) => entry.contentType === 'browser' && entry.entityId === browserTabId
     )
     if (tab) {
       useChatTabOwners.getState().link(worktreeId, tab.id, link.chat, link.by)
@@ -34,7 +46,6 @@ export function inheritFleetChatOwner(
   if (tryLink(useAppStore.getState())) {
     return
   }
-  // The tab strip can add the tab a moment after the page is made.
   let timer: ReturnType<typeof setTimeout> | null = null
   const stop = useAppStore.subscribe((state) => {
     if (tryLink(state)) {
