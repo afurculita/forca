@@ -12,6 +12,7 @@ import type { FleetSpacesApi } from './spaces/space-swipe'
 import type { FleetScreenshotsApi } from './screenshot-suggest'
 import type { FleetTrackersApi } from './trackers/task-change-ipc'
 import type { FleetLiveBuildApi } from './live-build'
+import type { FleetDevServerApi } from './dev-server'
 
 /** A workspace the link window can send a page to, in sidebar tree order. */
 export type FleetLinkWorkspace = {
@@ -70,6 +71,7 @@ export type FleetApi = {
   browserContainers: ForcaBrowserContainersApi
   chatRooms: FleetChatRoomsApi
   tabChat: FleetTabChatApi
+  devServer: FleetDevServerApi
   spaces: FleetSpacesApi
   agentWheel: FleetAgentWheelApi
   pageFreeze: FleetPageFreezeApi
