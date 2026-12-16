@@ -2,13 +2,16 @@
 export type LineageNode = { id: string; children: readonly LineageNode[] }
 
 /**
- * The child workspaces under the roots, as a tree. Each workspace shows once, so a looping record
- * or a child of two roots cannot repeat or recurse forever.
+ * The child workspaces under the roots, as a tree. A root that is the child of another root (such
+ * as a second workspace in the same folder project) shows under that root, not as a root. Each
+ * workspace shows once, so a looping record or a child of two roots cannot repeat or recurse.
  */
 export function lineageTree(
-  roots: readonly string[],
+  allRoots: readonly string[],
   childrenOf: (id: string) => readonly string[]
 ): LineageNode[] {
+  const nested = new Set(allRoots.flatMap((root) => childrenOf(root)))
+  const roots = allRoots.filter((root) => !nested.has(root))
   const seen = new Set<string>(roots)
   const build = (id: string): LineageNode[] => {
     const nodes: LineageNode[] = []
