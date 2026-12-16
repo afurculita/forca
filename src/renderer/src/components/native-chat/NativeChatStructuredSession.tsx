@@ -60,7 +60,7 @@ import { dispatchWasWithdrawn } from '../../../../shared/agent-session/requests/
 import { useNativeChatHostOutage } from '@/components/native-chat/host-access/use-native-chat-host-outage'
 // Forca fork: session recap strip (session-recap.md) and task cards (tasks-in-chat.md).
 import { ForcaSessionRecapStrip } from '@/fleet/session-recap/ForcaSessionRecapStrip'
-import { useFleetTaskRows } from '@/fleet/trackers/transcript/use-fleet-task-timed-rows'
+import { useChatEmptyReport, useFleetTaskRows } from '@/fleet/chat-session-hooks'
 import { useNativeChatHostOutageNotice } from '@/components/native-chat/host-access/use-native-chat-host-outage-notice'
 import { useNativeChatHostSendGate } from '@/components/native-chat/host-access/use-native-chat-host-send-gate'
 import { useStructuredAgentSessionStartFailureFacts } from '@/components/native-chat/messages/notices/use-structured-agent-session-start-failure-facts'
@@ -157,6 +157,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const sessionActive = hostExecution.phase === 'ready' || controller.turnId !== null
   const installLayout = viewState.kind === 'empty' ? 'hero' : 'strip'
   const hidePreWorkSwitchUi = isPreWorkEmptyStructuredChat(historyPhase, viewState, controller)
+  useChatEmptyReport(props.tabId, hidePreWorkSwitchUi) // Forca fork: chat-worktrees.md
   const { harnessSwitch, switchScope } = useBotChatHarnessSwitch(ownerWorktreeId, {
     sessionId: props.sessionId,
     target: props.target,

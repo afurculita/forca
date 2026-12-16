@@ -109,3 +109,69 @@ test('Own worktree starts a new chat in a child worktree', async ({ orcaPage }) 
     .toBe(1)
   await orcaPage.screenshot({ path: '/tmp/forca-chat-worktrees-child.png' })
 })
+
+test('an empty chat moves into its own worktree from the footer, keeping its draft', async ({
+  orcaPage
+}) => {
+  const T = { timeout: 30_000 }
+  await waitForSessionReady(orcaPage)
+  await dismissSetupScriptPrompts(orcaPage)
+  await waitForActiveWorktree(orcaPage)
+  await orcaPage.evaluate(async (claude) => {
+    await window.__store!.getState().updateSettings({
+      nativeChatProviders: { claude: true, codex: true },
+      defaultTuiAgent: 'claude',
+      claudeCodeThemeSyncOffer: 'settled',
+      agentCmdOverrides: { claude },
+      nativeChatComposerDetails: true
+    })
+  }, wrapperPath)
+  const parentId = await orcaPage.evaluate(() => window.__store!.getState().activeWorktreeId ?? '')
+
+  await orcaPage.getByRole('button', { name: 'New tab', exact: true }).last().click({ force: true })
+  await orcaPage
+    .getByRole('menuitem', { name: /^Claude(?:\s|$)/ })
+    .first()
+    .click({ force: true })
+  const chat = orcaPage.locator('[data-native-chat-root="true"]').last()
+  const chatBox = chat.getByRole('textbox')
+  await expect(chatBox).toBeVisible(T)
+  await chatBox.click({ force: true })
+  await orcaPage.keyboard.type('keep this draft')
+
+  const menu = orcaPage.locator('[data-forca-chat-workspace-menu]')
+  await expect(menu).toBeVisible(T)
+  await menu.click()
+  await orcaPage.screenshot({ path: '/tmp/forca-chat-worktrees-menu.png' })
+  await orcaPage.getByRole('menuitem', { name: /Work in its own worktree/ }).click()
+  await dismissSetupScriptPrompts(orcaPage)
+
+  await expect
+    .poll(() => orcaPage.evaluate(() => window.__store!.getState().activeWorktreeId ?? ''), T)
+    .not.toBe(parentId)
+  const moved = await orcaPage.evaluate((parent) => {
+    const state = window.__store!.getState()
+    const id = state.activeWorktreeId ?? ''
+    const chats = (worktreeId: string) =>
+      (state.unifiedTabsByWorktree[worktreeId] ?? []).filter(
+        (tab) => tab.contentType === 'agent-session'
+      ).length
+    return {
+      id,
+      parent: state.worktreeLineageById[id]?.parentWorktreeId ?? '',
+      parentChats: chats(parent)
+    }
+  }, parentId)
+  expect(moved.parent).toBe(parentId)
+  expect(moved.parentChats).toBe(0)
+
+  const movedChat = orcaPage.locator('[data-native-chat-root="true"]').last()
+  await expect(movedChat.getByRole('textbox')).toHaveText('keep this draft', T)
+  await orcaPage.screenshot({ path: '/tmp/forca-chat-worktrees-moved.png' })
+
+  // Once the chat has started, the chip is the plain copy button again.
+  await movedChat.getByRole('textbox').click({ force: true })
+  await orcaPage.keyboard.press('Enter')
+  await expect(movedChat.getByText('Stub reply.')).toHaveCount(1, T)
+  await expect(orcaPage.locator('[data-forca-chat-workspace-menu]')).toHaveCount(0)
+})
