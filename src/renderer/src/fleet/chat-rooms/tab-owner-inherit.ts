@@ -7,7 +7,7 @@ const TAB_WAIT_MS = 10_000
 
 /**
  * Seam in upstream's "open beside this page" (a link with target=_blank, window.open, Open Link in
- * New Tab): a page opened by a chat's page joins the same chat, so it lists under that chat too.
+ * New Tab): a page opened by a chat's page joins the same chat, under the page that opened it.
  */
 export function inheritFleetChatOwner(
   worktreeId: string,
@@ -21,7 +21,7 @@ export function inheritFleetChatOwner(
     openerTabId
   ]
   if (link) {
-    linkBrowserTabOwnerWhenReady(worktreeId, newBrowserTabId, link)
+    linkBrowserTabOwnerWhenReady(worktreeId, newBrowserTabId, { ...link, from: openerTabId })
   }
 }
 
@@ -32,14 +32,14 @@ export function inheritFleetChatOwner(
 export function linkBrowserTabOwnerWhenReady(
   worktreeId: string,
   browserTabId: string,
-  link: Pick<TabOwnerLink, 'chat' | 'by'>
+  link: Pick<TabOwnerLink, 'chat' | 'by'> & { from?: string | null }
 ): void {
   const tryLink = (state: AppState): boolean => {
     const tab = state.unifiedTabsByWorktree[worktreeId]?.find(
       (entry) => entry.contentType === 'browser' && entry.entityId === browserTabId
     )
     if (tab) {
-      useChatTabOwners.getState().link(worktreeId, tab.id, link.chat, link.by)
+      useChatTabOwners.getState().link(worktreeId, tab.id, link.chat, link.by, { from: link.from })
     }
     return tab !== undefined
   }

@@ -9,7 +9,6 @@ import {
   forgetChat,
   linkTabOwner,
   releaseTabOwner,
-  parseTabOwners,
   shareTab,
   unshareTab,
   setSharedAgentsCanType,
@@ -18,16 +17,27 @@ import {
   type ClosedOwnedTab,
   type TabOpenedBy,
   type TabOwnerLink,
+  type TabParentChoice,
   type TabOwnersByWorkspace
 } from './tab-owner-model'
+import { parseTabOwners } from './tab-owner-parse'
 import { setSharedHomes } from './shared-tab-home'
 
 const STORAGE_KEY = 'forca.chatRooms.tabOwners.v1'
 
 type TabOwnerState = {
   byWorkspace: TabOwnersByWorkspace
-  /** `at` keeps an older open time, for a closed tab that opens again in its old place. */
-  link: (worktreeId: string, tabId: string, chat: ChatKey, by: TabOpenedBy, at?: number) => void
+  /**
+   * `at` keeps an older open time, for a closed tab that opens again in its old place. `from` is
+   * the tab it was opened from (see `TabParentChoice`; left out, a re-link keeps the old parent).
+   */
+  link: (
+    worktreeId: string,
+    tabId: string,
+    chat: ChatKey,
+    by: TabOpenedBy,
+    options?: { at?: number; from?: TabParentChoice }
+  ) => void
   close: (worktreeId: string, closed: Omit<ClosedOwnedTab, 'chat' | 'by'>) => void
   /** Removes a closed record, for example once its tab is open again. */
   dropClosed: (worktreeId: string, tabId: string) => void
@@ -69,8 +79,16 @@ export const useChatTabOwners = create<TabOwnerState>((set, get) => {
   }
   return {
     byWorkspace: saved.load(),
-    link: (worktreeId, tabId, chat, by, at = Date.now()) =>
-      update((state) => linkTabOwner(state, worktreeId, tabId, { chat, by, at })),
+    link: (worktreeId, tabId, chat, by, options) =>
+      update((state) =>
+        linkTabOwner(
+          state,
+          worktreeId,
+          tabId,
+          { chat, by, at: options?.at ?? Date.now() },
+          options?.from
+        )
+      ),
     close: (worktreeId, closed) => update((state) => closeOwnedTab(state, worktreeId, closed)),
     dropClosed: (worktreeId, tabId) => update((state) => dropClosedTab(state, worktreeId, tabId)),
     release: (worktreeId, tabId) => update((state) => releaseTabOwner(state, worktreeId, tabId)),

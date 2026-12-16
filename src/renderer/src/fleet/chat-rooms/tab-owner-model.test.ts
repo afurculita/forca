@@ -8,14 +8,17 @@ import {
   linkTabOwner,
   MAX_CLOSED_TABS_PER_WORKSPACE,
   ownerThroughTerminal,
-  parseTabOwners,
   releaseTabOwner,
   setSharedAgentsCanType,
   shareTab,
+  tabParent,
   unshareTab,
   workspaceOwners,
-  type TabOwnersByWorkspace
+  type ChatKey,
+  type TabOwnersByWorkspace,
+  type TabParentChoice
 } from './tab-owner-model'
+import { parseTabOwners } from './tab-owner-parse'
 
 const page = (tabId: string, closedAt = 5) => ({
   tabId,
@@ -201,5 +204,107 @@ describe('shared tabs', () => {
         shared: { s1: { at: 4, from: 'session:s9' }, s2: { at: 5 } }
       }
     })
+  })
+})
+
+describe('tab parents', () => {
+  const W = 'wt'
+  const A: ChatKey = 'session:a'
+  const B: ChatKey = 'session:b'
+  const link = (
+    state: TabOwnersByWorkspace,
+    tabId: string,
+    from?: TabParentChoice,
+    chat: ChatKey = A
+  ) => linkTabOwner(state, W, tabId, { chat, by: 'user', at: 1 }, from)
+  const parentOf = (state: TabOwnersByWorkspace, tabId: string) =>
+    workspaceOwners(state, W).links[tabId]?.from
+
+  it('records the tab a tab was opened from, when it is a tab of the same chat', () => {
+    let state = link({}, 'page')
+    state = link(state, 'popup', 'page')
+    expect(parentOf(state, 'popup')).toBe('page')
+    expect(tabParent(workspaceOwners(state, W), 'popup')).toBe('page')
+    expect(tabParent(workspaceOwners(state, W), 'page')).toBeNull()
+  })
+
+  it('puts a tab right under its chat when the parent is another chat, missing, itself or a loop', () => {
+    let state = link({}, 'other', undefined, B)
+    state = link(state, 'x', 'other')
+    state = link(state, 'y', 'missing')
+    state = link(state, 'z', 'z')
+    expect(parentOf(state, 'x')).toBeUndefined()
+    expect(parentOf(state, 'y')).toBeUndefined()
+    expect(parentOf(state, 'z')).toBeUndefined()
+    state = link(state, 'child', 'x')
+    state = link(state, 'x', 'child')
+    expect(parentOf(state, 'x')).toBeUndefined()
+    expect(parentOf(state, 'child')).toBe('x')
+  })
+
+  it('keeps the parent on a re-link that names none, and clears it on null', () => {
+    let state = link(link({}, 'page'), 'popup', 'page')
+    state = link(state, 'popup')
+    expect(parentOf(state, 'popup')).toBe('page')
+    state = link(state, 'popup', null)
+    expect(parentOf(state, 'popup')).toBeUndefined()
+  })
+
+  it('leaves the children behind when a tab moves to another chat', () => {
+    let state = link({}, 'top')
+    state = link(state, 'mid', 'top')
+    state = link(state, 'leaf', 'mid')
+    state = link(state, 'mid', undefined, B)
+    expect(parentOf(state, 'mid')).toBeUndefined()
+    expect(parentOf(state, 'leaf')).toBe('top')
+  })
+
+  it('moves the children of a closed tab up to its parent, and remembers its own parent', () => {
+    let state = link({}, 'top')
+    state = link(state, 'mid', 'top')
+    state = link(state, 'leaf', 'mid')
+    state = closeOwnedTab(state, W, page('mid'))
+    expect(parentOf(state, 'leaf')).toBe('top')
+    expect(chatClosedTabs(workspaceOwners(state, W), A)[0]?.from).toBe('top')
+    state = closeOwnedTab(state, W, page('top'))
+    expect(parentOf(state, 'leaf')).toBeUndefined()
+  })
+
+  it('moves children up when their parent is released or shared', () => {
+    let state = link({}, 'top')
+    state = link(state, 'mid', 'top')
+    state = link(state, 'leaf', 'mid')
+    state = releaseTabOwner(state, W, 'mid')
+    expect(parentOf(state, 'leaf')).toBe('top')
+    state = shareTab(state, W, 'top', 2)
+    expect(parentOf(state, 'leaf')).toBeUndefined()
+  })
+
+  it('ignores a saved parent that is gone or belongs to another chat', () => {
+    const owners = parseTabOwners({
+      [W]: {
+        links: {
+          gone: { chat: A, by: 'user', at: 1, from: 'nowhere' },
+          other: { chat: B, by: 'user', at: 1 },
+          cross: { chat: A, by: 'user', at: 1, from: 'other' }
+        }
+      }
+    })[W]
+    expect(owners && tabParent(owners, 'gone')).toBeNull()
+    expect(owners && tabParent(owners, 'cross')).toBeNull()
+  })
+
+  it('reads parents back from what it saved and drops broken ones', () => {
+    let state = link({}, 'top')
+    state = link(state, 'kid', 'top')
+    state = closeOwnedTab(state, W, page('kid'))
+    state = link(state, 'kid2', 'top')
+    const back = parseTabOwners(JSON.parse(JSON.stringify(state)))
+    expect(parentOf(back, 'kid2')).toBe('top')
+    expect(chatClosedTabs(workspaceOwners(back, W), A)[0]?.from).toBe('top')
+    const broken = parseTabOwners({
+      [W]: { links: { t: { chat: A, by: 'user', at: 1, from: 3 } } }
+    })
+    expect(parentOf(broken, 't')).toBeUndefined()
   })
 })

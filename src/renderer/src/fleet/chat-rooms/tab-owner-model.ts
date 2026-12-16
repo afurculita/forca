@@ -1,7 +1,4 @@
-import {
-  TAB_CONTENT_TRAITS,
-  type TabContentType
-} from '../../../../shared/workspace-layout/tab-groups/tab-types'
+import type { TabContentType } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 
 /**
  * Which chat owns which tab, per workspace. A chat is named by a key that survives a restart:
@@ -12,7 +9,19 @@ export type ChatKey = `session:${string}` | `tab:${string}`
 /** Who opened the tab: the chat's agent, or the person from inside the chat. */
 export type TabOpenedBy = 'agent' | 'user'
 
-export type TabOwnerLink = { chat: ChatKey; by: TabOpenedBy; at: number }
+/**
+ * `from`: the tab this one was opened from (a page's link, a terminal's agent call, the view on
+ * screen when + was pressed). It is another tab of the same chat. No `from` means the tab sits
+ * right under its chat, the room's root.
+ */
+export type TabOwnerLink = { chat: ChatKey; by: TabOpenedBy; at: number; from?: string }
+
+/**
+ * The parent to record with a new link. `undefined` keeps the parent the tab already has in that
+ * chat, so a later re-link (for example the agent's room rule) does not lose it. `null` puts the
+ * tab right under its chat.
+ */
+export type TabParentChoice = string | null | undefined
 
 /** What is left of an owned tab after it closes, so it can open again later. */
 export type ClosedOwnedTab = {
@@ -25,6 +34,8 @@ export type ClosedOwnedTab = {
   path?: string
   /** When the chat first got the tab, so chips keep the order the tabs were opened in. */
   openedAt?: number
+  /** The tab it was opened from, so it can go back under it when it opens again. */
+  from?: string
   closedAt: number
 }
 
@@ -63,22 +74,84 @@ export function workspaceOwners(state: TabOwnersByWorkspace, worktreeId: string)
   return state[worktreeId] ?? EMPTY
 }
 
-/** Records the owner of an open tab. A newer link replaces an older one, and ends any sharing. */
+/**
+ * Records the owner of an open tab. A newer link replaces an older one, and ends any sharing.
+ * `from` is checked: it must be another open tab of the same chat and must not make a loop;
+ * otherwise the tab goes right under its chat. A tab moving to another chat leaves its children
+ * behind, under its old parent.
+ */
 export function linkTabOwner(
   state: TabOwnersByWorkspace,
   worktreeId: string,
   tabId: string,
-  link: TabOwnerLink
+  link: Omit<TabOwnerLink, 'from'>,
+  from?: TabParentChoice
 ): TabOwnersByWorkspace {
   const current = workspaceOwners(state, worktreeId)
+  const before = current.links[tabId]
+  const base =
+    before && before.chat !== link.chat ? liftChildren(current.links, tabId) : current.links
+  const choice = from === undefined && before?.chat === link.chat ? before.from : from
+  const parent = choice ? checkedParent(base, tabId, link.chat, choice) : null
+  const next: TabOwnerLink = parent ? { ...link, from: parent } : { ...link }
   return {
     ...state,
     [worktreeId]: {
       ...current,
-      links: { ...current.links, [tabId]: link },
+      links: { ...base, [tabId]: next },
       shared: withoutKey(current.shared, tabId)
     }
   }
+}
+
+/** `from` when it is an open tab of the same chat and not the tab itself or one of its children. */
+function checkedParent(
+  links: Record<string, TabOwnerLink>,
+  tabId: string,
+  chat: ChatKey,
+  from: string
+): string | null {
+  if (from === tabId || links[from]?.chat !== chat) {
+    return null
+  }
+  const seen = new Set<string>()
+  for (let step: string | undefined = from; step; step = links[step]?.from) {
+    if (step === tabId || seen.has(step)) {
+      return null
+    }
+    seen.add(step)
+  }
+  return from
+}
+
+/** A tab leaving its chat's tree hands its children to its own parent (or to the chat). */
+function liftChildren(
+  links: Record<string, TabOwnerLink>,
+  tabId: string
+): Record<string, TabOwnerLink> {
+  const up = links[tabId]?.from
+  let next = links
+  for (const [childId, child] of Object.entries(links)) {
+    if (child.from !== tabId) {
+      continue
+    }
+    if (next === links) {
+      next = { ...links }
+    }
+    const { from: _gone, ...rest } = child
+    next[childId] = up ? { ...rest, from: up } : rest
+  }
+  return next
+}
+
+/**
+ * The tab a tab was opened from, or null when it sits right under its chat. Ignores a parent that
+ * is gone or now belongs to another chat (another window may have changed it).
+ */
+export function tabParent(owners: WorkspaceTabOwners, tabId: string): string | null {
+  const link = owners.links[tabId]
+  const from = link?.from
+  return from && owners.links[from]?.chat === link.chat ? from : null
 }
 
 /** Takes a tab out of its chat: it stays open, with no owner. */
@@ -91,7 +164,10 @@ export function releaseTabOwner(
   if (!current?.links[tabId]) {
     return state
   }
-  return { ...state, [worktreeId]: { ...current, links: withoutKey(current.links, tabId) } }
+  return {
+    ...state,
+    [worktreeId]: { ...current, links: withoutKey(liftChildren(current.links, tabId), tabId) }
+  }
 }
 
 /** Shows a tab in every room of the workspace. Its chat link goes; `from` remembers it. */
@@ -110,7 +186,7 @@ export function shareTab(
     ...state,
     [worktreeId]: {
       ...current,
-      links: withoutKey(current.links, tabId),
+      links: withoutKey(liftChildren(current.links, tabId), tabId),
       shared: { ...current.shared, [tabId]: from ? { at, from } : { at } }
     }
   }
@@ -191,9 +267,14 @@ export function closeOwnedTab(
   if (!current || !link) {
     return state
   }
-  const links = { ...current.links }
-  delete links[closed.tabId]
-  const record: ClosedOwnedTab = { ...closed, chat: link.chat, by: link.by, openedAt: link.at }
+  const links = withoutKey(liftChildren(current.links, closed.tabId), closed.tabId)
+  const record: ClosedOwnedTab = {
+    ...closed,
+    chat: link.chat,
+    by: link.by,
+    openedAt: link.at,
+    ...(link.from ? { from: link.from } : {})
+  }
   const others = current.closed.filter((entry) => entry.tabId !== closed.tabId)
   return {
     ...state,
@@ -270,98 +351,4 @@ export function chatOpenTabIds(owners: WorkspaceTabOwners, chat: ChatKey): strin
 
 export function chatClosedTabs(owners: WorkspaceTabOwners, chat: ChatKey): ClosedOwnedTab[] {
   return owners.closed.filter((entry) => entry.chat === chat)
-}
-
-function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? Object.fromEntries(Object.entries(value))
-    : null
-}
-
-function isOpenedBy(value: unknown): value is TabOpenedBy {
-  return value === 'agent' || value === 'user'
-}
-
-function isTabKind(value: unknown): value is TabContentType {
-  return typeof value === 'string' && Object.hasOwn(TAB_CONTENT_TRAITS, value)
-}
-
-function parseLink(value: unknown): TabOwnerLink | null {
-  const record = asRecord(value)
-  if (!record || !isChatKey(record.chat) || !isOpenedBy(record.by)) {
-    return null
-  }
-  return typeof record.at === 'number' ? { chat: record.chat, by: record.by, at: record.at } : null
-}
-
-function parseShared(value: unknown): SharedTab | null {
-  const record = asRecord(value)
-  if (!record || typeof record.at !== 'number') {
-    return null
-  }
-  const shared: SharedTab = isChatKey(record.from)
-    ? { at: record.at, from: record.from }
-    : { at: record.at }
-  const typed: SharedTab =
-    record.agentsCanType === true ? { ...shared, agentsCanType: true } : shared
-  return typeof record.home === 'string' && record.home.length > 0
-    ? { ...typed, home: record.home }
-    : typed
-}
-
-function parseClosed(value: unknown): ClosedOwnedTab | null {
-  const record = asRecord(value)
-  if (
-    !record ||
-    !isChatKey(record.chat) ||
-    !isOpenedBy(record.by) ||
-    typeof record.tabId !== 'string' ||
-    !isTabKind(record.kind) ||
-    typeof record.title !== 'string' ||
-    typeof record.closedAt !== 'number'
-  ) {
-    return null
-  }
-  return {
-    tabId: record.tabId,
-    chat: record.chat,
-    by: record.by,
-    kind: record.kind,
-    title: record.title,
-    ...(typeof record.url === 'string' ? { url: record.url } : {}),
-    ...(typeof record.path === 'string' ? { path: record.path } : {}),
-    ...(typeof record.openedAt === 'number' ? { openedAt: record.openedAt } : {}),
-    closedAt: record.closedAt
-  }
-}
-
-/** Reads saved owners, dropping anything broken instead of failing. */
-export function parseTabOwners(raw: unknown): TabOwnersByWorkspace {
-  const result: TabOwnersByWorkspace = {}
-  for (const [worktreeId, value] of Object.entries(asRecord(raw) ?? {})) {
-    const record = asRecord(value)
-    if (!record) {
-      continue
-    }
-    const links: Record<string, TabOwnerLink> = {}
-    for (const [tabId, link] of Object.entries(asRecord(record.links) ?? {})) {
-      const parsed = parseLink(link)
-      if (parsed) {
-        links[tabId] = parsed
-      }
-    }
-    const closed = (Array.isArray(record.closed) ? record.closed : [])
-      .map(parseClosed)
-      .filter((entry): entry is ClosedOwnedTab => entry !== null)
-    const shared: Record<string, SharedTab> = {}
-    for (const [tabId, entry] of Object.entries(asRecord(record.shared) ?? {})) {
-      const parsed = parseShared(entry)
-      // A tab is shared or owned, never both; the link wins, as the newer meaning is unknown.
-      if (parsed && !links[tabId]) {
-        shared[tabId] = parsed
-      }
-    }
-    result[worktreeId] = { links, closed, shared }
-  }
-  return result
 }

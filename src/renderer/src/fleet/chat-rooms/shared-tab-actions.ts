@@ -22,7 +22,10 @@ export function shareTabWithAllRooms(worktreeId: string, tabId: string): void {
           return
         }
         if (before) {
-          now.link(worktreeId, tabId, before.chat, before.by, before.at)
+          now.link(worktreeId, tabId, before.chat, before.by, {
+            at: before.at,
+            from: before.from ?? null
+          })
         } else {
           now.unshare(worktreeId, tabId)
         }

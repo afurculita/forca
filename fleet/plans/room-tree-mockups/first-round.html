@@ -1,0 +1,437 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body{margin:0;font-family:var(--font-sans,system-ui,-apple-system,sans-serif);background:var(--background,#fff);color:var(--foreground,#171717);font-size:13px}
+  .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+  .bar .lbl{color:var(--muted-foreground,#666);font-size:12px;margin-right:4px;min-width:64px}
+  .seg{display:inline-flex;border:1px solid var(--border,#ddd);border-radius:8px;overflow:hidden}
+  .seg button{all:unset;cursor:pointer;padding:5px 10px;font-size:12px;color:var(--foreground,#171717);border-right:1px solid var(--border,#ddd)}
+  .seg button:last-child{border-right:0}
+  .seg button:hover{background:var(--accent,#f2f2f2);color:var(--accent-foreground,#171717)}
+  .seg button.on{background:var(--primary,#171717);color:var(--primary-foreground,#fff)}
+  .dir{font-weight:600}
+  .desc{margin:4px 0 12px;color:var(--muted-foreground,#555);line-height:1.5;max-width:900px}
+  .desc b{color:var(--foreground,#171717)}
+
+  /* ---- mock window: fixed dark palette, scoped ---- */
+  .win{--w-bg:#1b1b1d;--w-side:#151517;--w-pane:#202023;--w-line:#2c2c30;--w-fg:#e8e8ea;--w-mut:#8d8d95;--w-hov:#2a2a2e;--w-sel:#323238;--w-acc:#d97757;--w-ok:#4ec07a;--w-blue:#6aa3ff;
+    background:var(--w-bg);color:var(--w-fg);border-radius:var(--radius,10px);overflow:hidden;display:flex;height:500px;border:1px solid var(--w-line);position:relative;font-size:12.5px}
+  .side{width:244px;flex:none;background:var(--w-side);border-right:1px solid var(--w-line);display:flex;flex-direction:column;position:relative}
+  .side-top{display:flex;align-items:center;gap:6px;padding:10px 10px 6px}
+  .lights{display:flex;gap:6px;margin-right:6px}.lights i{width:10px;height:10px;border-radius:50%;background:#444;display:block}
+  .space{display:flex;align-items:center;gap:6px;font-weight:600;font-size:12px}
+  .sdot{width:8px;height:8px;border-radius:3px;background:var(--w-acc)}
+  .newchat{margin:4px 8px 6px;padding:6px 8px;border-radius:7px;color:var(--w-mut);display:flex;gap:6px;align-items:center;cursor:pointer}
+  .newchat:hover{background:var(--w-hov);color:var(--w-fg)}
+  .scroll{overflow:auto;flex:1;padding:0 6px 8px}
+  .sec{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--w-mut);padding:10px 8px 4px;display:flex;justify-content:space-between}
+  .row{display:flex;align-items:center;gap:7px;height:26px;padding:0 7px;border-radius:6px;cursor:pointer;color:var(--w-mut);position:relative;white-space:nowrap}
+  .row:hover{background:var(--w-hov);color:var(--w-fg)}
+  .row.sel{background:var(--w-sel);color:var(--w-fg)}
+  .row.chat{color:var(--w-fg)}
+  .row .t{overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+  .row .x{opacity:0;color:var(--w-mut);padding:0 2px;border-radius:4px}
+  .row:hover .x{opacity:1}.row .x:hover{color:var(--w-fg);background:#3a3a40}
+  .row .meta{font-size:11px;color:var(--w-mut)}
+  .row:hover .meta.hide-on-hover{display:none}
+  .chev{width:12px;color:var(--w-mut);font-size:10px;text-align:center;flex:none;transition:transform .12s}
+  .chev.open{transform:rotate(90deg)}
+  .run{width:6px;height:6px;border-radius:50%;background:var(--w-ok);flex:none;box-shadow:0 0 0 2px rgba(78,192,122,.18)}
+  .unread{width:6px;height:6px;border-radius:50%;background:var(--w-blue);flex:none}
+  .ico{width:14px;height:14px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--w-mut)}
+  .row.sel .ico,.row:hover .ico{color:var(--w-fg)}
+  .ico svg{width:14px;height:14px}
+  .kids{position:relative}
+  .kids.guides::before{content:"";position:absolute;left:var(--gx,19px);top:0;bottom:6px;border-left:1px solid var(--w-line)}
+  .grp{font-size:10px;color:var(--w-mut);padding:6px 8px 2px 30px;letter-spacing:.04em}
+  .drawer{border-top:1px solid var(--w-line);background:#17171a;padding:4px 6px 8px;max-height:52%;overflow:auto}
+  .drawer .sec{padding-top:8px}
+  .grip{height:6px;cursor:row-resize;display:flex;justify-content:center;align-items:center}
+  .grip::after{content:"";width:28px;height:3px;border-radius:2px;background:var(--w-line)}
+  .back{display:flex;align-items:center;gap:6px;color:var(--w-mut);padding:4px 8px;cursor:pointer;border-radius:6px;margin:0 6px}
+  .back:hover{background:var(--w-hov);color:var(--w-fg)}
+  .roomhead{padding:8px 10px 4px 12px}
+  .roomhead .n{font-weight:600;font-size:13px}
+  .roomhead .s{color:var(--w-mut);font-size:11px;margin-top:2px}
+  .peek{position:absolute;left:236px;width:236px;background:#232327;border:1px solid #38383e;border-radius:9px;box-shadow:0 12px 32px rgba(0,0,0,.45);padding:6px;z-index:5}
+  .peek .ph{font-size:11px;color:var(--w-mut);padding:3px 7px 5px;display:flex;justify-content:space-between}
+
+  .main{flex:1;display:flex;min-width:0}
+  .chatcol{flex:1;min-width:0;display:flex;flex-direction:column;border-right:1px solid var(--w-line)}
+  .chatcol.hidden{display:none}
+  .chead{height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--w-line);color:var(--w-mut);white-space:nowrap}
+  .chead b{color:var(--w-fg);font-weight:500}
+  .chead .sp{flex:1}
+  .hb{width:24px;height:24px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;color:var(--w-mut);cursor:pointer;flex:none}
+  .hb:hover{background:var(--w-hov);color:var(--w-fg)}
+  .hb.on{color:var(--w-fg);background:var(--w-sel)}
+  .hb svg{width:15px;height:15px}
+  .msgs{flex:1;overflow:auto;padding:14px 16px;line-height:1.55}
+  .msg{margin-bottom:12px}
+  .msg.user{background:#2a2a2e;border-radius:10px;padding:8px 11px;margin-left:30%}
+  .opened{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--w-line);border-radius:7px;padding:3px 8px;margin:4px 6px 0 0;color:var(--w-mut);font-size:11.5px;cursor:pointer}
+  .opened:hover{color:var(--w-fg);border-color:#45454c}
+  .composer{margin:8px 12px 12px;border:1px solid var(--w-line);border-radius:12px;padding:10px 12px;color:var(--w-mut);background:#1f1f22}
+
+  .pane{width:48%;flex:none;display:flex;flex-direction:column;background:var(--w-pane);min-width:0}
+  .pane.full{width:auto;flex:1}
+  .pane.gone{display:none}
+  .phead{height:38px;display:flex;align-items:center;gap:6px;padding:0 8px;border-bottom:1px solid var(--w-line);white-space:nowrap}
+  .pill{display:inline-flex;align-items:center;gap:7px;border:1px solid #3a3a40;background:#26262a;border-radius:8px;padding:4px 6px 4px 9px;max-width:60%;min-width:0}
+  .pill .t{overflow:hidden;text-overflow:ellipsis}
+  .pill .x{color:var(--w-mut);cursor:pointer;border-radius:4px;padding:0 3px}
+  .pill .x:hover{color:var(--w-fg);background:#3a3a40}
+  .crumb{display:flex;align-items:center;gap:4px;min-width:0;color:var(--w-mut)}
+  .crumb span{cursor:pointer;border-radius:5px;padding:2px 5px;overflow:hidden;text-overflow:ellipsis}
+  .crumb span:hover{background:var(--w-hov);color:var(--w-fg)}
+  .crumb span.cur{color:var(--w-fg)}
+  .phead .sp{flex:1}
+  .menu{position:absolute;background:#232327;border:1px solid #38383e;border-radius:9px;box-shadow:0 12px 32px rgba(0,0,0,.45);padding:5px;z-index:6;width:200px}
+  .menu .row{color:var(--w-fg)}
+  .menu .k{margin-left:auto;color:var(--w-mut);font-size:11px}
+  .pbody{flex:1;overflow:auto;padding:14px;min-height:0}
+  .page h3{margin:0 0 8px;font-size:15px}
+  .page .ln{height:8px;border-radius:4px;background:#2f2f34;margin:8px 0}
+  .page .card{border:1px solid var(--w-line);border-radius:8px;padding:10px;margin-top:12px}
+  .term{font-family:var(--font-mono,ui-monospace,monospace);font-size:11.5px;line-height:1.6;color:#cfcfd4}
+  .term .g{color:var(--w-ok)}.term .m{color:var(--w-mut)}
+  .code{font-family:var(--font-mono,ui-monospace,monospace);font-size:11.5px;line-height:1.6;color:#cfcfd4;white-space:pre}
+  .code .n{color:#5c5c64;display:inline-block;width:26px}
+  .add{background:rgba(78,192,122,.12);color:#9fe0b6}.del{background:rgba(240,90,90,.12);color:#f0a0a0}
+  .empty{color:var(--w-mut);display:flex;align-items:center;justify-content:center;height:100%;text-align:center;line-height:1.6}
+  .kbd{font-family:var(--font-mono,ui-monospace,monospace);font-size:10.5px;border:1px solid #3a3a40;border-radius:4px;padding:0 4px;color:var(--w-mut)}
+  .toast{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#2d2d32;border:1px solid #42424a;border-radius:8px;padding:6px 12px;color:var(--w-fg);font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+  .toast.on{opacity:1}
+
+  .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:14px}
+  .note{border:1px solid var(--border,#ddd);border-radius:var(--radius,10px);padding:12px 14px;background:var(--card,#fff);color:var(--card-foreground,#171717);line-height:1.5}
+  .note h4{margin:0 0 6px;font-size:13px}
+  .note ul{margin:0;padding-left:18px}
+  .note li{margin:2px 0}
+  .good{color:var(--chart-2,#16a34a)}.bad{color:var(--destructive,#dc2626)}
+  .star{font-weight:600}
+</style>
+</head>
+<body>
+
+<div class="bar"><span class="lbl">Direction</span><div class="seg" id="dirs"></div></div>
+<div class="bar" id="varbar"></div>
+<div class="bar"><span class="lbl">Header</span><div class="seg" id="heads"></div></div>
+<div class="desc" id="desc"></div>
+
+<div class="win" id="win">
+  <div class="side" id="side"></div>
+  <div class="main">
+    <div class="chatcol" id="chatcol"></div>
+    <div class="pane" id="pane"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<div class="notes" id="notes"></div>
+
+<script>
+const S = {
+  globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+  term:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg>',
+  file:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>',
+  diff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v8M8 7h8M8 17h8"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>',
+  expand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',
+  panel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16"/></svg>',
+  left:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>',
+  right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>',
+  dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',
+};
+const KIND_LABEL = {globe:'Pages', term:'Terminals', file:'Files', diff:'Changes'};
+
+function fresh(){
+  return [
+    {id:'r1', title:'Room tab layout', views:[
+      {id:'v1', kind:'globe', title:'Claude Desktop – rooms', parent:null, age:5},
+      {id:'v2', kind:'globe', title:'Arc spaces docs', parent:'v1', age:3},
+      {id:'v3', kind:'file', title:'TabGroupStripActions.tsx', parent:null, age:4},
+      {id:'v4', kind:'diff', title:'Changes  +42 −8', parent:'v3', age:2},
+      {id:'v5', kind:'term', title:'pnpm dev', parent:null, age:6, running:true},
+      {id:'v6', kind:'globe', title:'localhost:5173', parent:'v5', age:1, unread:true},
+    ]},
+    {id:'r2', title:'Fix YouTube sign-in', views:[
+      {id:'w1', kind:'globe', title:'youtube.com/signin', parent:null, age:2},
+      {id:'w2', kind:'term', title:'cookie recorder', parent:null, age:1, running:true},
+    ]},
+    {id:'r3', title:'Browser agent speed', views:[
+      {id:'u1', kind:'file', title:'agent-browser-request-watch.ts', parent:null, age:3},
+      {id:'u2', kind:'term', title:'vitest --watch', parent:null, age:2},
+      {id:'u3', kind:'diff', title:'Changes  +118 −30', parent:null, age:1},
+    ]},
+    {id:'r4', title:'LinkedIn reply draft', views:[]},
+  ];
+}
+let rooms = fresh();
+const loose = [{id:'l1', kind:'globe', title:'GitHub · PR #68016'},{id:'l2', kind:'term', title:'zsh · ~/Developer'}];
+
+const DIRS = {
+  A:{name:'A · Tree under the chat', variants:{group:['Recent first','By kind'], expand:['Open room only','All rooms']},
+     desc:'<b>Closest to Claude Desktop.</b> The chat row is the parent. Every view the room opens sits indented under it. The right side has no tab strip: just the one open view, its ×, and +. Other rooms fold to one line with a count, as decided ("▣ 3 · 1 running").'},
+  B:{name:'B · Nested parents', variants:{lines:['Guide lines','No lines'], depth:['Up to 2 levels','Flat under chat']},
+     desc:'<b>Views nest under the view that opened them.</b> A page opened from a page sits under it; the dev server page sits under the terminal that serves it; the diff sits under its file. Closing a parent asks to close its children too. Best with the breadcrumb header.'},
+  C:{name:'C · Room drawer', variants:{where:['Drawer at bottom','Hover peek']},
+     desc:'<b>The chat list never moves.</b> Chats stay one line each. The open room\'s views live in a drawer at the bottom of the sidebar (drag its top edge to resize). "Hover peek" instead shows any room\'s views in a pop-over, so you can jump to a page in another room in one click.'},
+  D:{name:'D · Drill into the room', variants:{entry:['Auto on open','Click › to enter']},
+     desc:'<b>The sidebar becomes the room.</b> Opening a room slides the sidebar into it: a back arrow to all chats, the chat itself pinned first, then its views with full-width names. Most room for long titles; costs one click to reach another chat.'},
+};
+const HEADS = ['Title pill','Breadcrumb','Pill + ‹ ›'];
+
+let st = {dir:'A', v:{}, head:0, room:'r1', active:'v1', paneHidden:false, full:false, menu:null, peek:null, drilled:true, history:['v1'], hpos:0, focusChat:false};
+for (const k in DIRS){ st.v[k]={}; for (const vk in DIRS[k].variants) st.v[k][vk]=0; }
+st.v.B.lines=0;
+
+const $ = id => document.getElementById(id);
+const room = id => rooms.find(r=>r.id===id);
+const view = id => { for (const r of rooms){ const v=r.views.find(x=>x.id===id); if(v) return [r,v]; } const l=loose.find(x=>x.id===id); return l?[null,l]:[null,null]; };
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(()=>el.classList.remove('on'),1600); }
+
+function openView(id, fromHistory){
+  const [r] = view(id);
+  if (r) st.room = r.id;
+  st.active = id; st.paneHidden=false; st.focusChat=false; st.menu=null; st.peek=null;
+  if (!fromHistory){ st.history = st.history.slice(0, st.hpos+1); if (st.history[st.hpos]!==id){ st.history.push(id); st.hpos=st.history.length-1; } }
+  const v = view(id)[1]; if (v) v.unread=false;
+  render();
+}
+function openRoom(rid){
+  st.room=rid; const r=room(rid);
+  const first = r.views.slice().sort((a,b)=>b.age-a.age)[0];
+  st.active = first?first.id:null; st.focusChat=true; st.peek=null; st.menu=null;
+  if (st.dir==='D' && st.v.D.entry===0) st.drilled=true;
+  render();
+}
+function closeView(id, ev){
+  ev && ev.stopPropagation();
+  const [r,v] = view(id); if(!r) return;
+  const kids = r.views.filter(x=>x.parent===id);
+  // children move up to the closed view's parent
+  kids.forEach(k=>k.parent=v.parent);
+  r.views = r.views.filter(x=>x.id!==id);
+  if (st.active===id){
+    const next = v.parent || (r.views.slice().sort((a,b)=>b.age-a.age)[0]||{}).id || null;
+    st.active = next;
+    toast(next ? 'Closed. Focus went to '+(v.parent?'its parent':'the newest view')+'.' : 'Closed. Room has no views left.');
+  }
+  st.history = st.history.filter(h=>h!==id); st.hpos=Math.min(st.hpos, st.history.length-1);
+  render();
+}
+function addView(kind){
+  const r = room(st.room); const id='n'+Math.random().toString(36).slice(2,6);
+  const titles = {globe:'New page', term:'zsh', file:'Untitled.md'};
+  const parent = (st.dir==='B' && st.v.B.depth===0 && st.active) ? st.active : null;
+  r.views.forEach(x=>x.age--);
+  r.views.push({id, kind, title:titles[kind], parent, age:9});
+  toast(parent ? 'Added under the open view.' : 'Added to the room.');
+  openView(id);
+}
+
+/* ---------- sidebar ---------- */
+function roomMeta(r){
+  const n=r.views.length, run=r.views.filter(v=>v.running).length;
+  if(!n) return '';
+  return '▣ '+n+(run?' · '+run+' running':'');
+}
+function viewRow(v, depth, extra=''){
+  const sel = v.id===st.active && !st.focusChat ? ' sel':'';
+  const pad = 8 + depth*14;
+  return `<div class="row${sel}" style="padding-left:${pad}px" onclick="openView('${v.id}')" title="${v.title}">
+    <span class="ico">${S[v.kind]}</span><span class="t">${v.title}</span>${extra}
+    ${v.running?'<span class="run" title="Running"></span>':''}${v.unread?'<span class="unread" title="Changed since you looked"></span>':''}
+    <span class="x" onclick="closeView('${v.id}',event)" title="Close (⌘W)">✕</span></div>`;
+}
+function chatRow(r, opts={}){
+  const isOpen = r.id===st.room;
+  const sel = isOpen && (st.focusChat || opts.selWhenOpen) ? ' sel':'';
+  const chev = opts.chev ? `<span class="chev${opts.open?' open':''}">▶</span>` : '';
+  const meta = opts.meta===false ? '' : `<span class="meta${opts.hideMeta?' hide-on-hover':''}">${opts.open?'':roomMeta(r)}</span>`;
+  const enter = opts.enter ? `<span class="x" style="opacity:1" onclick="event.stopPropagation();st.drilled=true;openRoom('${r.id}')" title="Enter room">›</span>`:'';
+  return `<div class="row chat${sel}" onclick="openRoom('${r.id}')" ${opts.hover?`onmouseenter="peekAt('${r.id}',this)" onmouseleave="unpeek()"`:''}>
+    ${chev}<span class="ico">${S.chat}</span><span class="t">${r.title}</span>${meta}${enter}</div>`;
+}
+function sorted(views, mode){
+  if (mode==='kind'){ const order=['globe','term','file','diff']; return views.slice().sort((a,b)=>order.indexOf(a.kind)-order.indexOf(b.kind)||b.age-a.age); }
+  return views.slice().sort((a,b)=>b.age-a.age);
+}
+function flatList(r, depth){
+  const byKind = st.dir==='A' && st.v.A.group===1;
+  let html='', last=null;
+  for (const v of sorted(r.views, byKind?'kind':'recent')){
+    if (byKind && v.kind!==last){ html+=`<div class="grp">${KIND_LABEL[v.kind]}</div>`; last=v.kind; }
+    html+=viewRow(v, depth);
+  }
+  return html;
+}
+function treeList(r, parent, depth){
+  const lines = st.v.B.lines===0;
+  let html='';
+  for (const v of sorted(r.views.filter(x=>x.parent===parent),'recent')){
+    html+=viewRow(v, depth);
+    const kids = r.views.filter(x=>x.parent===v.id);
+    if (kids.length) html+=`<div class="kids${lines?' guides':''}" style="--gx:${8+depth*14+7}px">${treeList(r, v.id, depth+1)}</div>`;
+  }
+  return html;
+}
+function looseSection(){
+  return `<div class="sec"><span>Views outside rooms</span></div>`+loose.map(v=>viewRow(v,0)).join('');
+}
+function sideTop(){
+  return `<div class="side-top"><div class="lights"><i></i><i></i><i></i></div><div class="space"><span class="sdot"></span>forca</div></div>
+  <div class="newchat">${S.plus.replace('<svg','<svg width="14" height="14"')} New chat</div>`;
+}
+function renderSide(){
+  let h = sideTop();
+  const d = st.dir;
+  if (d==='A' || d==='B'){
+    h+='<div class="scroll"><div class="sec"><span>Chats</span></div>';
+    for (const r of rooms){
+      const expanded = r.id===st.room || (d==='A' && st.v.A.expand===1);
+      h+=chatRow(r,{chev:r.views.length>0, open:expanded && r.views.length>0});
+      if (expanded && r.views.length){
+        if (d==='A') h+=`<div class="kids guides" style="--gx:19px">${flatList(r,1)}</div>`;
+        else h+= st.v.B.depth===1 ? `<div class="kids guides">${flatList(r,1)}</div>` : `<div class="kids${st.v.B.lines===0?' guides':''}" style="--gx:19px">${treeList(r,null,1)}</div>`;
+      }
+    }
+    h+=looseSection()+'</div>';
+  } else if (d==='C'){
+    const peek = st.v.C.where===1;
+    h+='<div class="scroll"><div class="sec"><span>Chats</span></div>';
+    for (const r of rooms) h+=chatRow(r,{hover:peek, selWhenOpen:!peek && false});
+    h+=looseSection()+'</div>';
+    if (!peek){
+      const r=room(st.room);
+      h+=`<div class="drawer"><div class="grip"></div><div class="sec"><span>In this room</span><span>${r.views.length}</span></div>`+
+        (r.views.length? flatList(r,0) : '<div class="row"><span class="t">Nothing open yet. Use + on the right.</span></div>')+'</div>';
+    } else if (st.peek){
+      const r=room(st.peek.id);
+      h+=`<div class="peek" style="top:${st.peek.top}px" onmouseenter="keepPeek()" onmouseleave="unpeek()"><div class="ph"><span>${r.title}</span><span>${r.views.length} views</span></div>`+
+        (r.views.length? flatList(r,0) : '<div class="row"><span class="t">No views yet</span></div>')+'</div>';
+    }
+  } else {
+    if (st.drilled){
+      const r=room(st.room);
+      h+=`<div class="back" onclick="st.drilled=false;render()">${S.left.replace('<svg','<svg width="14" height="14"')} All chats</div>
+        <div class="roomhead"><div class="n">${r.title}</div><div class="s">${roomMeta(r)||'No views yet'}</div></div>
+        <div class="scroll">${chatRow(r,{meta:false})}<div class="kids guides" style="--gx:19px">${flatList(r,1)}</div></div>`;
+    } else {
+      h+='<div class="scroll"><div class="sec"><span>Chats</span></div>';
+      for (const r of rooms) h+=chatRow(r,{enter:st.v.D.entry===1, hideMeta:st.v.D.entry===1});
+      h+=looseSection()+'</div>';
+    }
+  }
+  $('side').innerHTML=h;
+}
+let peekTimer;
+function peekAt(id, el){ clearTimeout(peekTimer); peekTimer=setTimeout(()=>{ st.peek={id, top:el.offsetTop+el.offsetParent.offsetTop- el.parentElement.scrollTop}; renderSide(); },220); }
+function keepPeek(){ clearTimeout(peekTimer); }
+function unpeek(){ clearTimeout(peekTimer); peekTimer=setTimeout(()=>{ st.peek=null; renderSide(); },250); }
+
+/* ---------- chat column ---------- */
+function renderChat(){
+  const r=room(st.room);
+  const c=$('chatcol');
+  c.classList.toggle('hidden', st.full && !st.paneHidden);
+  const opened = r.views.slice(0,4).map(v=>`<span class="opened" onclick="openView('${v.id}')">${S[v.kind].replace('<svg','<svg width="12" height="12"')} ${v.title}</span>`).join('');
+  c.innerHTML = `<div class="chead"><b>${r.title}</b><span>/ forca</span><span class="sp"></span>
+    ${st.paneHidden?`<span class="hb" title="Show views (⌘\\\\)" onclick="st.paneHidden=false;render()">${S.panel}</span>`:''}</div>
+    <div class="msgs">
+      <div class="msg user">Look at how Claude Desktop opens things beside a chat. Make our rooms work like that.</div>
+      <div class="msg">I opened the reference page, the strip component and a dev server so we can compare.<div>${opened}</div></div>
+      <div class="msg" style="color:#8d8d95">Everything I open lands in this room and shows under this chat in the sidebar.</div>
+    </div>
+    <div class="composer">Reply…</div>`;
+}
+
+/* ---------- right pane ---------- */
+function chain(id){ const out=[]; let [r,v]=view(id); while(v){ out.unshift(v); if(!v.parent||!r) break; v=r.views.find(x=>x.id===v.parent); } return out; }
+function body(v){
+  if(!v) return `<div class="empty">Nothing open in this room.<br>Press + or ask the chat to open something.<br><br><span class="kbd">⌘T</span> page · <span class="kbd">⌘J</span> terminal</div>`;
+  if(v.kind==='globe') return `<div class="page"><h3>${v.title}</h3><div class="ln" style="width:80%"></div><div class="ln" style="width:65%"></div><div class="ln" style="width:72%"></div><div class="card"><div class="ln" style="width:40%"></div><div class="ln" style="width:85%"></div><div class="ln" style="width:60%"></div></div></div>`;
+  if(v.kind==='term') return `<div class="term"><span class="m">~/Developer/forca $</span> ${v.title}<br><span class="g">✓</span> ready in 812 ms<br><span class="m">➜</span> Local: http://localhost:5173/<br><span class="m">[hmr] update /src/fleet/…</span>${v.running?'<br><span class="g">▌</span>':''}</div>`;
+  if(v.kind==='file') return `<div class="code"><span class="n">1</span>import { useMemo } from 'react'\n<span class="n">2</span>\n<span class="n">3</span>export function TabGroupStripActions() {\n<span class="n">4</span>  const tabs = useRoomTabs()\n<span class="n">5</span>  return &lt;SidebarTree tabs={tabs} /&gt;\n<span class="n">6</span>}</div>`;
+  return `<div class="code"><span class="n">12</span><span class="del">-  &lt;TabStrip tabs={tabs} /&gt;</span>\n<span class="n">12</span><span class="add">+  &lt;PaneTitle view={active} /&gt;</span>\n<span class="n">13</span>   &lt;PaneBody /&gt;</div>`;
+}
+function renderPane(){
+  const p=$('pane');
+  p.classList.toggle('gone', st.paneHidden);
+  p.classList.toggle('full', st.full);
+  const [,v] = st.active? view(st.active) : [null,null];
+  const head = st.head;
+  let left='';
+  if (v){
+    if (head===1){
+      const ch = chain(v.id);
+      left = `<div class="crumb"><span onclick="st.focusChat=true;render()">${room(st.room).title}</span>`+
+        ch.map((x,i)=>`›<span class="${i===ch.length-1?'cur':''}" onclick="openView('${x.id}')">${x.title}</span>`).join('')+
+        `<span class="x" style="padding:0 4px" onclick="closeView('${v.id}',event)" title="Close (⌘W)">✕</span></div>`;
+    } else {
+      const nav = head===2 ? `<span class="hb" title="Back in this room (⌘[)" onclick="hist(-1)" style="${st.hpos>0?'':'opacity:.35'}">${S.left}</span><span class="hb" title="Forward (⌘])" onclick="hist(1)" style="${st.hpos<st.history.length-1?'':'opacity:.35'}">${S.right}</span>`:'';
+      left = nav+`<span class="pill"><span class="ico">${S[v.kind]}</span><span class="t">${v.title}</span>${v.running?'<span class="run"></span>':''}<span class="x" onclick="closeView('${v.id}',event)" title="Close (⌘W)">✕</span></span>`;
+    }
+  }
+  p.innerHTML = `<div class="phead">${left}<span class="hb" title="Open in this room (⌘T)" onclick="toggleMenu(event)">${S.plus}</span><span class="sp"></span>
+    <span class="hb${st.full?' on':''}" title="Fill the window (⌘⇧↵)" onclick="st.full=!st.full;render()">${S.expand}</span>
+    <span class="hb" title="Hide views (⌘\\\\)" onclick="st.paneHidden=true;st.full=false;render()">${S.panel}</span></div>
+    <div class="pbody">${body(v)}</div>`;
+  if (st.menu){
+    const m=document.createElement('div'); m.className='menu'; m.style.left=st.menu.x+'px'; m.style.top=st.menu.y+'px';
+    m.innerHTML=[['globe','Page','⌘T'],['term','Terminal','⌘J'],['file','File…','⌘P']].map(([k,l,s])=>`<div class="row" onclick="addView('${k}')"><span class="ico">${S[k]}</span><span class="t">${l}</span><span class="k">${s}</span></div>`).join('')
+      + `<div class="row" style="color:#8d8d95;font-size:11px;height:auto;padding:5px 7px;white-space:normal">${st.dir==='B'&&st.v.B.depth===0?'New views nest under the open one.':'New views join this room.'}</div>`;
+    $('win').appendChild(m);
+  }
+}
+function toggleMenu(e){
+  e.stopPropagation();
+  if (st.menu){ st.menu=null; return render(); }
+  const w=$('win').getBoundingClientRect(), b=e.currentTarget.getBoundingClientRect();
+  st.menu={x:Math.min(b.left-w.left, w.width-210), y:b.bottom-w.top+4}; render();
+}
+function hist(d){ const n=st.hpos+d; if(n<0||n>=st.history.length) return; st.hpos=n; openView(st.history[n], true); }
+
+/* ---------- controls + notes ---------- */
+const NOTES = {
+  A:[['Good',['Matches Claude Desktop: one view title on the right, everything listed on the left.','You always see where a page came from: under its chat.','Already close to today\'s ChatRoomTree, so cheapest to build.'],'good'],
+     ['Watch out',['A busy room (12+ views) pushes other chats down. Fix: show 6, then "+ 6 more".','"All rooms" expanded gets long fast; keep it as a setting, not the default.'],'bad']],
+  B:[['Good',['Shows cause: this page came from that terminal.','Closing a dev server can offer to close its preview page too.','Breadcrumb header gives the path without any tab strip.'],'good'],
+     ['Watch out',['Deeper trees are harder to scan; cap at 2 levels.','People must learn why something is nested. Moving a row out by drag must be easy.'],'bad']],
+  C:[['Good',['Chat list never jumps when you switch rooms.','Hover peek reaches any room\'s view in one move.'],'good'],
+     ['Watch out',['The link between a chat and its views is weaker: they are in different places.','Hover pop-overs are hard to use with a trackpad and invisible to keyboard users; needs a key too.'],'bad']],
+  D:[['Good',['Full-width names; no indentation.','Feels calm: you only see this room.'],'good'],
+     ['Watch out',['One extra click (back) to reach another chat.','You lose the at-a-glance view of what runs in other rooms.'],'bad']],
+};
+const SHARED = ['Close a view (× or ⌘W): focus goes to its parent, so you never land somewhere random.',
+  '⌃Tab and ⌃⇧Tab move through this room\'s views in sidebar order. ⌘1…9 jump straight to one.',
+  'Drag a row onto another chat to move that view into its room.',
+  'A green dot means a terminal is running; a blue dot means a page changed since you looked.',
+  'Views not owned by any chat get their own list, as already decided.'];
+
+function renderBars(){
+  $('dirs').innerHTML = Object.entries(DIRS).map(([k,d])=>`<button class="dir ${st.dir===k?'on':''}" onclick="setDir('${k}')">${d.name}${k==='A'?' ★':''}</button>`).join('');
+  const vs = DIRS[st.dir].variants;
+  $('varbar').innerHTML = '<span class="lbl">Variant</span>'+Object.entries(vs).map(([vk,opts])=>`<div class="seg">${opts.map((o,i)=>`<button class="${st.v[st.dir][vk]===i?'on':''}" onclick="st.v['${st.dir}']['${vk}']=${i};render()">${o}</button>`).join('')}</div>`).join('')
+    + `<div class="seg"><button onclick="reset()">Reset demo</button></div>`;
+  $('heads').innerHTML = HEADS.map((h,i)=>`<button class="${st.head===i?'on':''}" onclick="st.head=${i};render()">${h}</button>`).join('');
+  $('desc').innerHTML = DIRS[st.dir].desc + ' <span style="opacity:.8">Click rows, ×, +, ⤢ and the panel button. Everything works.</span>';
+  const n = NOTES[st.dir];
+  $('notes').innerHTML = n.map(([t,items,c])=>`<div class="note"><h4 class="${c}">${t}</h4><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`).join('')
+    + `<div class="note"><h4>Same in every direction</h4><ul>${SHARED.map(i=>`<li>${i}</li>`).join('')}</ul></div>`;
+}
+function setDir(k){ st.dir=k; st.menu=null; st.peek=null; if(k==='B') st.head=1; else if(st.head===1) st.head=0; if(k==='D') st.drilled=true; render(); }
+function reset(){ rooms=fresh(); st.room='r1'; st.active='v1'; st.paneHidden=false; st.full=false; st.history=['v1']; st.hpos=0; st.focusChat=false; render(); }
+function render(){ document.querySelectorAll('.menu').forEach(m=>m.remove()); renderBars(); renderSide(); renderChat(); renderPane(); }
+document.addEventListener('click', e=>{ if(st.menu && !e.target.closest('.menu')){ st.menu=null; render(); } });
+document.addEventListener('keydown', e=>{
+  if(e.ctrlKey && e.key==='Tab'){ e.preventDefault(); const r=room(st.room); const list=sorted(r.views,'recent'); if(!list.length) return; const i=list.findIndex(v=>v.id===st.active); openView(list[(i+(e.shiftKey?-1:1)+list.length)%list.length].id); }
+});
+render();
+</script>
+</body>
+</html>
