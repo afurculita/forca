@@ -926,3 +926,19 @@ so they show no item.
 | `src/renderer/src/components/browser-pane/assemble-chrome/context-menu/browser-page-context-menu-items.tsx` | An optional `checkOnWikipedia` in `BrowserPageContextMenuActions`, and its item after "Search … for" in the selection section | Re-add the field and the spread item.                              |
 | `src/renderer/src/components/browser-pane/assemble-chrome/context-menu/browser-page-context-menu.tsx`       | `checkOnWikipedia: (text) => checkPageClaim({...})` after `reload` in `webviewMenuActions`, plus the import                   | Re-add the action and the import.                                  |
 | `src/renderer/src/components/browser-pane/assemble-chrome/browser-page-pane.tsx`                            | `<ReadingClaimCard host="page" pageId={browserTab.id} />` right after `<BrowserPageContextMenu …/>`, plus the import          | Re-add both lines. The file is at its 400-line limit: add no more. |
+
+## Focus sessions (fleet/plans/focus-tools.md, step 1)
+
+A Focus pill in the title bar starts a session with a mood (Deep work, Write, Review, Learn), a
+length and a task. While it runs, agent notices (banner, sound, phone push, tray dot) are held
+unless an agent asks you something; the break card lists them. All of it is in
+`src/renderer/src/fleet/focus/` and `src/shared/fleet/focus/`. E2E: `tests/e2e/fleet/focus.spec.ts`.
+
+| Upstream file                                                             | Our change                                                                                                                                             | If it conflicts                                                  |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| `src/renderer/src/attention/agent-attention-notification-delivery.ts`     | First lines of `deliverAgentAttentionNotification`: `if (holdAgentNoticeForFocus(request)) { onResult?.(FOCUS_HELD_RESULT); return }`, plus the import | Re-add it at the top of whatever function hands notices to main. |
+| `src/renderer/src/app-shell/chrome/TitlebarLeftControls.tsx`              | `<ForcaFocusPill />` after the move-back button, plus the import                                                                                       | Re-add it after the left title bar buttons.                      |
+| `src/renderer/src/App.tsx`                                                | `<ForcaFocusHost />` after `ForcaLiveBuildHost`, plus the import                                                                                       | Re-add it with the other Forca hosts.                            |
+| `src/shared/keybindings/types.ts`                                         | `'fleet.focus'` in `KeybindingActionId`                                                                                                                | Re-add the line next to the other fleet ids.                     |
+| `src/shared/keybindings/definitions-core-4.ts`                            | `FLEET_FOCUS_KEYBINDING` (⌥⇧⌘F) after `FLEET_READING_MODE_KEYBINDING`, plus the import                                                                 | Re-add it; ⌘⇧F stays upstream's Search.                          |
+| `src/renderer/src/components/settings/shortcuts/keybinding-title-copy.ts` | `'fleet.focus'` title                                                                                                                                  | Re-add it; `tc:web` fails without it.                            |

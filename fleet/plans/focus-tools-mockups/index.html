@@ -1,0 +1,70 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Focus tools — mockups</title>
+<style>
+body{margin:0;background:var(--background,#0e0e10);color:var(--foreground,#ddd);font:13px/1.45 var(--font-sans,system-ui,sans-serif)}
+h2{font-size:14px;margin:18px 0 4px}
+p.sub{margin:0 0 8px;color:var(--muted-foreground,#999)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.scr{background:var(--card,#141416);border:1px solid var(--border,#26262a);border-radius:var(--radius,10px);padding:16px;position:relative;min-height:250px;overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--border,#26262a);border-radius:8px;background:var(--muted,#1c1c1f);font-size:12px}
+.dots{display:flex;gap:5px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--border,#444);display:block}
+.grow{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;border:1px solid var(--border,#333);background:var(--background,#111);font-size:12px}
+.pill.on{border-color:var(--chart-2,#3aa675);color:var(--chart-2,#3aa675)}
+.ring{width:10px;height:10px;border-radius:50%;border:2px solid currentColor;box-sizing:border-box}
+.pop{margin-top:8px;margin-left:auto;width:270px;background:var(--popover,#1a1a1d);color:var(--popover-foreground,#ddd);border:1px solid var(--border,#333);border-radius:10px;padding:12px}
+.row{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}
+.chip{padding:3px 9px;border-radius:6px;border:1px solid var(--border,#333);font-size:12px}
+.chip.sel{background:var(--primary,#e5e5e5);color:var(--primary-foreground,#111);border-color:transparent}
+.field{border:1px solid var(--input,#333);border-radius:6px;padding:5px 8px;color:var(--muted-foreground,#999);font-size:12px}
+.sw{display:flex;justify-content:space-between;align-items:center;margin:5px 0;font-size:12px}
+.tg{width:26px;height:15px;border-radius:999px;background:var(--border,#444);position:relative}
+.tg::after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:var(--background,#eee)}
+.tg.on{background:var(--chart-2,#3aa675)}.tg.on::after{left:13px}
+.btn{display:inline-block;padding:5px 12px;border-radius:6px;background:var(--primary,#e5e5e5);color:var(--primary-foreground,#111);font-size:12px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--foreground,#ddd);border:1px solid var(--border,#333);font-weight:500}
+.page{margin-top:8px;height:190px;border-radius:8px;background:repeating-linear-gradient(0deg,var(--muted,#1c1c1f) 0 14px,transparent 14px 24px);opacity:.5}
+.card{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:270px;background:var(--popover,#1a1a1d);color:var(--popover-foreground,#ddd);border:1px solid var(--border,#333);border-radius:12px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.card h3{margin:0 0 2px;font-size:14px}.card .m{color:var(--muted-foreground,#999);font-size:12px;margin-bottom:10px}
+.bar2{height:4px;border-radius:2px;background:var(--border,#333);overflow:hidden;margin:8px 0}.bar2 b{display:block;height:100%;width:40%;background:var(--chart-1,#4f7cff)}
+.d{display:flex;gap:8px;font-size:12px;padding:5px 0;border-top:1px solid var(--border,#2a2a2e)}
+.d .w{color:var(--muted-foreground,#999);margin-left:auto}
+.tabs{display:flex;gap:14px;border-bottom:1px solid var(--border,#2a2a2e);padding-bottom:6px;margin-bottom:10px;font-size:12px}
+.tabs b{border-bottom:2px solid var(--foreground,#ddd);padding-bottom:5px}
+.hb{display:flex;align-items:center;gap:8px;font-size:12px;margin:5px 0}.hb span:first-child{width:96px}
+.hb i{height:8px;border-radius:4px;background:var(--chart-1,#4f7cff);display:block}
+.hb em{color:var(--muted-foreground,#999);font-style:normal}
+.stat{display:flex;gap:16px;margin-bottom:10px}.stat div{font-size:11px;color:var(--muted-foreground,#999)}.stat b{display:block;font-size:17px;color:var(--foreground,#ddd)}
+</style></head><body>
+<div class="grid">
+<div><h2>1 · Start a session</h2><p class="sub">One pill in the title bar. ⌘⇧F starts or ends.</p>
+<div class="scr"><div class="bar"><div class="dots"><i></i><i></i><i></i></div><span class="grow"></span><span class="pill"><span class="ring"></span>Focus</span></div>
+<div class="pop"><div style="font-weight:600;margin-bottom:4px">Focus for</div>
+<div class="row"><span class="chip sel">25 min</span><span class="chip">50</span><span class="chip">90</span><span class="chip">…</span></div>
+<div class="field">On: Fix popup overlay e2e (task)</div>
+<div style="margin-top:8px"><div class="sw">Block my distracting sites<span class="tg on"></span></div><div class="sw">Hold agent pings until break<span class="tg on"></span></div><div class="sw">Park tabs outside this room<span class="tg"></span></div><div class="sw">Sound · Rain<span class="tg"></span></div></div>
+<div style="text-align:right;margin-top:8px"><span class="btn">Start</span></div></div></div></div>
+
+<div><h2>2 · A blocked site</h2><p class="sub">Same card on every pane. "Open anyway" needs a pause and a reason.</p>
+<div class="scr"><div class="bar"><span class="grow">youtube.com</span><span class="pill on"><span class="ring"></span>18:42 · popup e2e</span></div><div class="page"></div>
+<div class="card"><h3>youtube.com is paused</h3><div class="m">Blocked until 20:45, when your session ends.</div>
+<div class="field">Why do you need it now?</div><div class="bar2"><b></b></div>
+<div style="display:flex;gap:8px;justify-content:flex-end"><span class="btn ghost">Open for 5 min · 9s</span><span class="btn">Back to work</span></div></div></div></div>
+
+<div><h2>3 · Break, with the agent digest</h2><p class="sub">Agents kept working. Pings were held; questions still came through.</p>
+<div class="scr"><div class="bar"><span class="grow"></span><span class="pill on" style="color:var(--chart-3,#e0a33a);border-color:var(--chart-3,#e0a33a)"><span class="ring"></span>Break 4:51</span></div>
+<div class="card" style="top:55%;width:300px"><h3>25 minutes done</h3><div class="m">While you focused:</div>
+<div class="d">✓ Reading mode step 3 finished<span class="w">chat ↗</span></div>
+<div class="d">✓ Popup overlay tests passed<span class="w">chat ↗</span></div>
+<div class="d">● Shared tabs: waiting on your answer<span class="w">shown at 20:31</span></div>
+<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><span class="btn ghost">End</span><span class="btn">Start next 25</span></div></div></div></div>
+
+<div><h2>4 · Focus page</h2><p class="sub">Now · Rules · Time. Kept on this Mac only.</p>
+<div class="scr"><div class="tabs"><span>Now</span><span>Rules</span><b>Time</b></div>
+<div class="stat"><div><b>3h 20m</b>focused today</div><div><b>7</b>sessions</div><div><b>2</b>opened anyway</div></div>
+<div class="hb"><span>github.com</span><i style="width:120px"></i><em>1h 05m</em></div>
+<div class="hb"><span>localhost:5173</span><i style="width:90px"></i><em>48m</em></div>
+<div class="hb"><span>youtube.com</span><i style="width:30px;background:var(--chart-3,#e0a33a)"></i><em>14m of 20m budget</em></div>
+<div class="hb"><span>x.com</span><i style="width:12px;background:var(--chart-3,#e0a33a)"></i><em>6m · calm on</em></div>
+<div class="m" style="margin-top:10px;font-size:12px;color:var(--muted-foreground,#999)">Reasons: "check a video for the bug repro" (20:12)</div></div></div>
+</div></body></html>

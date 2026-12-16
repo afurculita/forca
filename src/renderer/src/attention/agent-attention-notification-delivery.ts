@@ -1,6 +1,8 @@
 /** Share delivery, success sound and blocked-permission fallback across surfaces; callers own message content. Main applies banner preferences after mobile fanout, so callers cannot promise a banner. */
 import { playDesktopNotificationSound } from '@/lib/notifications/desktop-notification-sound'
 import { showBlockedNotificationFallbackToast } from '@/lib/notifications/blocked-notification-fallback'
+// Forca fork: agent quiet during a focus session (fleet/plans/focus-tools.md).
+import { FOCUS_HELD_RESULT, holdAgentNoticeForFocus } from '@/fleet/focus/focus-hold'
 import type {
   NotificationDispatchRequest,
   NotificationDispatchResult
@@ -16,6 +18,10 @@ export function deliverAgentAttentionNotification(
   sound: AgentAttentionNotificationSound,
   onResult?: (result: NotificationDispatchResult | null) => void
 ): void {
+  if (holdAgentNoticeForFocus(request)) {
+    onResult?.(FOCUS_HELD_RESULT)
+    return
+  }
   void window.api.notifications
     .dispatch(request)
     .then((result) => {
