@@ -1,5 +1,6 @@
 import { app, dialog, type MenuItemConstructorOptions } from 'electron'
 import { isBackgroundLaunch } from '../../window/activation/foreground-activation-policy'
+import { isFleetLiveOnly } from '../live-build/live-only'
 import { readLinkStore, updateLinkStore } from './link-store'
 import { isForcaDefaultBrowser, rememberCurrentDefaultBrowser } from './system-browser'
 
@@ -14,7 +15,7 @@ function canBecomeDefaultBrowser(): boolean {
   if (process.platform !== 'darwin') {
     return false
   }
-  if (process.env.FORCA_LIVE_ONLY === '1' && process.env.FORCA_LIVE_BUILD_DIR) {
+  if (isFleetLiveOnly()) {
     return true
   }
   return app.isPackaged && app.getVersion().includes(FLEET_VERSION_MARK)
