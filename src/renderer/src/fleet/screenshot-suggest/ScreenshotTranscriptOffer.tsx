@@ -11,7 +11,7 @@ export function ScreenshotTranscriptOffer(): React.JSX.Element {
   return (
     <>
       <span ref={setProbe} hidden />
-      {shots.length > 0 ? <ScreenshotOfferCard shots={shots} className="my-3" /> : null}
+      {shots.length > 0 ? <ScreenshotOfferCard shots={shots} /> : null}
     </>
   )
 }
