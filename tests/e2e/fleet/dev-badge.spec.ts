@@ -76,6 +76,11 @@ test('dev badge: shows the local server, restarts and stops it', async ({ orcaPa
   // Stop: the server ends and the badge goes away.
   await badge.click()
   await orcaPage.getByRole('menu').getByRole('menuitem', { name: 'Stop server' }).click()
+  // A refused stop shows its reason in a toast; reading all toasts makes a failure name it.
+  await expect(orcaPage.locator('[data-sonner-toaster]')).toContainText(
+    `Stopped the server on :${PORT}`,
+    { timeout: 15_000 }
+  )
   await expect.poll(serverAnswers, { timeout: 15_000 }).toBe(false)
   await expect(badge).toBeHidden({ timeout: 20_000 })
 })

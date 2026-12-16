@@ -4,7 +4,7 @@ import {
   findDevServerPort,
   findTerminalTab,
   formatUptime,
-  loopbackAddressKey,
+  localAddressKey,
   prettyLaunchCommand,
   serverKindLabel
 } from './dev-badge-model'
@@ -39,7 +39,12 @@ describe('findDevServerPort', () => {
     expect(findDevServerPort('http://localhost:3000/login', ports)?.pid).toBe(10)
     expect(findDevServerPort('http://127.0.0.1:5173/', ports)?.pid).toBe(11)
   })
-  it('ignores pages that are not local, have no port, or are served by Forca itself', () => {
+  it('matches .localhost names, and .local names only when they are this Mac', () => {
+    expect(findDevServerPort('http://feat.app.localhost:3000/', ports)?.pid).toBe(10)
+    expect(findDevServerPort('http://myapp.local:3000/', ports)).toBeNull()
+    expect(findDevServerPort('http://myapp.local:3000/', ports, true)?.pid).toBe(10)
+  })
+  it('ignores pages that are not local, or are served by Forca itself', () => {
     expect(findDevServerPort('https://example.com:3000/', ports)).toBeNull()
     expect(findDevServerPort('http://localhost/', ports)).toBeNull()
     expect(findDevServerPort('http://localhost:4000/', ports)).toBeNull()
@@ -104,11 +109,12 @@ describe('findTerminalTab', () => {
   })
 })
 
-describe('loopbackAddressKey', () => {
-  it('keys local pages with a port only', () => {
-    expect(loopbackAddressKey('http://localhost:3000/a?b=1')).toBe('localhost:3000')
-    expect(loopbackAddressKey('http://localhost/')).toBeNull()
-    expect(loopbackAddressKey('https://example.com:3000/')).toBeNull()
+describe('localAddressKey', () => {
+  it('keys local pages, with the default port when the URL has none', () => {
+    expect(localAddressKey('http://localhost:3000/a?b=1')).toBe('localhost:3000')
+    expect(localAddressKey('http://localhost/')).toBe('localhost:80')
+    expect(localAddressKey('https://myapp.local/')).toBe('myapp.local:443')
+    expect(localAddressKey('https://example.com:3000/')).toBeNull()
   })
 })
 
