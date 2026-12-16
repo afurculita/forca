@@ -23,6 +23,7 @@ import { useSpacePane } from './space-pane-store'
 import { SpaceTabRefRows, useHasSpaceTabRefs } from './SpaceTabRefRows'
 import { KeepLoadedMenuItem } from '../keep-loaded/KeepLoadedMenuItem'
 import { WorkspaceOpenTabRows, useWorkspaceOpenTabs } from './WorkspaceOpenTabRows'
+import { LeftOpenReview } from './LeftOpenReview'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 
 const EMPTY: readonly BrowserWorkspace[] = []
@@ -182,15 +183,18 @@ export function SpaceTabsSection({
       {label(
         <>
           <span>Tabs</span>
-          <button
-            type="button"
-            aria-label="New space tab"
-            title="New space tab"
-            onClick={newTab}
-            className="ms-auto grid size-5 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
-          >
-            <Plus className="size-3.5" />
-          </button>
+          <span className="ms-auto flex items-center gap-1">
+            <LeftOpenReview space={space.id} chats={chats} />
+            <button
+              type="button"
+              aria-label="New space tab"
+              title="New space tab"
+              onClick={newTab}
+              className="grid size-5 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
+            >
+              <Plus className="size-3.5" />
+            </button>
+          </span>
         </>
       )}
       {tabs.length === 0 && hasRefs ? null : tabs.length === 0 ? (

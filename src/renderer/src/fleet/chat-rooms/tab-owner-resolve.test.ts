@@ -5,7 +5,8 @@ import {
   chatKeyForTab,
   chatKeyFromOwnerIds,
   closedTabSnapshot,
-  findBrowserPageTab
+  findBrowserPageTab,
+  findOpenedFileOrTerminalTab
 } from './tab-owner-resolve'
 
 const tab = (id: string, contentType: Tab['contentType'], entityId = id): Tab => ({
@@ -68,5 +69,29 @@ describe('owner id resolution', () => {
       kind: 'diff',
       path: '/repo/tax.ts'
     })
+  })
+})
+
+describe('findOpenedFileOrTerminalTab', () => {
+  const tabs = {
+    unifiedTabsByWorktree: {
+      wt: [
+        tab('term', 'terminal', 'pty-1'),
+        tab('file', 'editor', 'wt::%2Frepo%2Fsrc%2Findex.ts'),
+        tab('other', 'editor', '/repo/src/other.ts')
+      ]
+    }
+  }
+
+  it('finds a terminal by its tab id, and a file by its path in the workspace', () => {
+    expect(
+      findOpenedFileOrTerminalTab(tabs, { worktreeId: 'wt', terminalTabId: 'pty-1' })?.tab.id
+    ).toBe('term')
+    expect(
+      findOpenedFileOrTerminalTab(tabs, { worktreeId: 'wt', relativePath: 'src/index.ts' })?.tab.id
+    ).toBe('file')
+    expect(findOpenedFileOrTerminalTab(tabs, { worktreeId: 'wt', relativePath: 'nope.ts' })).toBe(
+      null
+    )
   })
 })

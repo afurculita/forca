@@ -119,6 +119,13 @@ Update the "Words" list in `fleet/plans/spaces-rooms.md` to:
    there can use it). Upstream cannot move a browser tab between workspaces, so moving opens
    the same URL in the target and closes the old tab. Back history is lost; the note in the
    menu says so.
+5. **Chat tabs** (2026-12-16). What a chat opens lists under its row: pages, files and
+   terminals its agent opens (`orca tab create`, `file open`, `terminal create`), links you click
+   in it, and pages its pages open. A tab row's menu (right-click or "…") makes it a space tab, which takes it out of the
+   chat, or just moves it out of the chat; Keep loaded and Close are there too. Tabs nobody
+   looked at for 4 hours (Memory Saver's default) show a clock and their age, and "N left open"
+   in the Tabs header lists them for the whole space, grouped by the chat that opened them, with
+   Close all. Closing a chat that still has tabs open offers to close them.
 
 ### 4. Forca as the browser
 

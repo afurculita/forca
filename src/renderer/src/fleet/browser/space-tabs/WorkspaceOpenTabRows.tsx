@@ -1,15 +1,8 @@
 import React from 'react'
-import { Ellipsis, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu'
 import { BrowserFavicon } from '@/components/browser-pane/describe-page/browser-favicon'
 import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
@@ -23,8 +16,9 @@ import { useChatTabOwners } from '../../chat-rooms/tab-owner-store'
 import { workspaceOwners } from '../../chat-rooms/tab-owner-model'
 import { liveTabTitle } from '../../chat-rooms/chat-chips-model'
 import { closeChipTab } from '../../chat-rooms/chat-chips-actions'
-import { KeepLoadedMenuItem } from '../keep-loaded/KeepLoadedMenuItem'
-import { SpaceTabPinMenuItem } from './SpaceTabPinMenuItem'
+import { TabRowMenu, TAB_ROW_BUTTON } from './TabRowMenu'
+import { LeftOpenMark } from './LeftOpenMark'
+import { tabLastSeen } from './left-open'
 import { useSpaceTabPins } from './space-tab-pins-store'
 import { workspaceOpenTabs } from './workspace-open-tabs'
 import type { SpaceTabRef } from './space-tab-pins'
@@ -46,6 +40,7 @@ type Row = {
   favicon: string | null
   loading: boolean
   shown: boolean
+  lastSeen: number
 }
 
 export type WorkspaceOpenTabsView = { worktreeId: string; name: string; rows: Row[] } | null
@@ -54,7 +49,7 @@ type View = WorkspaceOpenTabsView
 const EMPTY_PINS: readonly SpaceTabRef[] = []
 
 /** What the tab strip shows: a terminal's live title, else the tab's own label. */
-function terminalOrTabTitle(
+export function terminalOrTabTitle(
   state: Pick<AppState, 'tabsByWorktree'>,
   worktreeId: string,
   tab: Pick<Tab, 'contentType' | 'entityId' | 'customLabel' | 'label'>
@@ -119,7 +114,8 @@ export function useWorkspaceOpenTabs(
           pageId: page?.id ?? null,
           favicon: page?.faviconUrl ?? null,
           loading: page?.loading ?? false,
-          shown: groups.some((group) => group.activeTabId === tab.id)
+          shown: groups.some((group) => group.activeTabId === tab.id),
+          lastSeen: tabLastSeen(tab)
         }
       })
     }
@@ -183,32 +179,15 @@ export function WorkspaceOpenTabRows({
                 <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
               )}
               <span className="min-w-0 flex-1 truncate">{row.label}</span>
-              <DropdownMenu
-                modal={false}
+              <LeftOpenMark lastSeen={row.lastSeen} pageId={row.pageId} />
+              <TabRowMenu
+                worktreeId={worktreeId}
+                tabId={row.tabId}
+                pageId={row.pageId}
+                inChat={false}
                 open={menuTabId === row.tabId}
                 onOpenChange={(open) => setMenuTabId(open ? row.tabId : null)}
-              >
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    aria-label="Tab actions"
-                    onClick={(event) => event.stopPropagation()}
-                    className="grid size-5 shrink-0 place-items-center rounded text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-accent hover:text-foreground focus-visible:opacity-100"
-                  >
-                    <Ellipsis className="size-3.5" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="min-w-52">
-                  <SpaceTabPinMenuItem unifiedTabId={row.tabId} menuKind="dropdown" />
-                  {row.pageId ? (
-                    <KeepLoadedMenuItem browserTabId={row.pageId} menuKind="dropdown" />
-                  ) : null}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onSelect={() => closeChipTab(worktreeId, row.tabId)}>
-                    Close Tab
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              />
               <button
                 type="button"
                 aria-label="Close tab"
@@ -216,7 +195,7 @@ export function WorkspaceOpenTabRows({
                   event.stopPropagation()
                   closeChipTab(worktreeId, row.tabId)
                 }}
-                className="grid size-5 shrink-0 place-items-center rounded text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-accent hover:text-foreground focus-visible:opacity-100"
+                className={TAB_ROW_BUTTON}
               >
                 <X className="size-3.5" />
               </button>

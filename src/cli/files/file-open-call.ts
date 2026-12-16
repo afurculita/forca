@@ -3,6 +3,7 @@ import type { RuntimeFileOpenResult } from '#shared/file-access/runtime-editor-f
 import type { HandlerContext } from '../dispatch/dispatch'
 import { RuntimeClientError } from '../runtime/connection/types'
 import type { RuntimeRpcSuccess } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
+import { fleetTabOwnerParams } from '#shared/fleet/chat-rooms/tab-owner-ids'
 
 const NO_APP_WINDOW_MESSAGE =
   'This Orca server has no app window, so it cannot open files as tabs. Nothing was opened.'
@@ -24,7 +25,9 @@ export async function callFileOpen(
   try {
     return await ctx.client.call<RpcResultByMethod[typeof method]>(method, {
       ...params,
-      allowTaskFolderMembers: true
+      allowTaskFolderMembers: true,
+      // Forca fork: the chat running this command, so the file lists under it.
+      ...fleetTabOwnerParams(process.env)
     })
   } catch (error) {
     if (!isRendererUnavailable(error)) {

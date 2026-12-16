@@ -1,6 +1,7 @@
 /**
  * Forca fork: the chat that asked for a tab. The `orca` CLI reads it from the agent's
- * environment and sends it with `browser.tabCreate`; main passes it to the window.
+ * environment and sends it with `browser.tabCreate`, `files.open`, `files.openDiff` and
+ * `terminal.create`; main passes it to the window.
  */
 export type FleetTabOwnerIds = {
   /** A native chat (`ORCA_AGENT_SESSION_ID`). */
@@ -9,10 +10,18 @@ export type FleetTabOwnerIds = {
   ownerTabId?: string
 }
 
-/** Main to renderer: the tab a chat's CLI call just opened, by its browser page id. */
-export type FleetTabOwnerEvent = FleetTabOwnerIds & {
-  browserPageId: string
-  at: number
+/**
+ * Main to renderer: the tab a chat's CLI call just opened. One of: a page (`orca tab create`), by
+ * its browser page id; a file (`orca file open`), by workspace and relative path; a terminal
+ * (`orca terminal create`), by workspace and terminal tab id.
+ */
+export type FleetTabOwnerEvent = FleetTabOwnerIds & FleetOpenedTab & { at: number }
+
+export type FleetOpenedTab = {
+  browserPageId?: string
+  worktreeId?: string
+  relativePath?: string
+  terminalTabId?: string
 }
 
 export type FleetChatRoomsApi = {

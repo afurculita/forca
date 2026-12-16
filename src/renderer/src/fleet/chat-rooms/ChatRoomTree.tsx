@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { ChevronRight, Moon } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
@@ -19,6 +19,9 @@ import { useRoomSectionLabels } from './use-room-section-labels'
 import { KIND_ICONS } from './ChatTabChip'
 import { ROOM_FOCUS_RING } from './ChatRoomHeaderControls'
 import { useTabAsleep } from '../spaces/use-tab-asleep'
+import { TabRowMenu } from '../browser/space-tabs/TabRowMenu'
+import { LeftOpenMark } from '../browser/space-tabs/LeftOpenMark'
+import { tabLastSeen } from '../browser/space-tabs/left-open'
 
 const ROW = cn(
   'flex h-6 w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 text-left text-xs text-muted-foreground hover:bg-accent hover:text-foreground',
@@ -186,30 +189,53 @@ function TreeRow({
   const t = useTranslate()
   const running = useTabRunning(tab)
   const asleep = useTabAsleep(tab)
+  const [menuOpen, setMenuOpen] = useState(false)
   const Icon = KIND_ICONS[tab.contentType]
   return (
-    <button
-      type="button"
-      data-chat-room-tree-row={tab.id}
-      aria-current={selected ? 'true' : undefined}
-      onClick={onSelect}
-      className={cn(ROW, 'ps-3', selected && 'bg-accent text-foreground')}
+    <div
+      className="group relative flex min-w-0 items-center"
+      onContextMenu={(event) => {
+        event.preventDefault()
+        setMenuOpen(true)
+      }}
     >
-      <Icon aria-hidden className="size-3.5 shrink-0" />
-      <span className={cn('min-w-0 flex-1 truncate', asleep && 'opacity-60')}>{title}</span>
-      {asleep ? (
-        <Moon
-          data-chat-room-tree-asleep
-          aria-label={t('fleet.spaces.asleep', 'Asleep')}
-          className="size-3 shrink-0 opacity-60"
+      <button
+        type="button"
+        data-chat-room-tree-row={tab.id}
+        aria-current={selected ? 'true' : undefined}
+        onClick={onSelect}
+        className={cn(ROW, 'ps-3 pe-7', selected && 'bg-accent text-foreground')}
+      >
+        <Icon aria-hidden className="size-3.5 shrink-0" />
+        <span className={cn('min-w-0 flex-1 truncate', asleep && 'opacity-60')}>{title}</span>
+        <LeftOpenMark
+          lastSeen={tabLastSeen(tab)}
+          pageId={tab.contentType === 'browser' ? tab.entityId : null}
         />
-      ) : null}
-      {running ? (
-        <span
-          aria-label={t('fleet.chatRooms.running', 'Still running')}
-          className="size-1.5 shrink-0 rounded-full bg-primary"
+        {asleep ? (
+          <Moon
+            data-chat-room-tree-asleep
+            aria-label={t('fleet.spaces.asleep', 'Asleep')}
+            className="size-3 shrink-0 opacity-60"
+          />
+        ) : null}
+        {running ? (
+          <span
+            aria-label={t('fleet.chatRooms.running', 'Still running')}
+            className="size-1.5 shrink-0 rounded-full bg-primary"
+          />
+        ) : null}
+      </button>
+      <div className="absolute end-0.5">
+        <TabRowMenu
+          worktreeId={tab.worktreeId}
+          tabId={tab.id}
+          pageId={tab.contentType === 'browser' ? tab.entityId : null}
+          inChat
+          open={menuOpen}
+          onOpenChange={setMenuOpen}
         />
-      ) : null}
-    </button>
+      </div>
+    </div>
   )
 }
