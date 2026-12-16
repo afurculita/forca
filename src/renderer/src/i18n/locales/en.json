@@ -37095,7 +37095,10 @@
       "done": "Done",
       "failed": "Failed",
       "stopped": "Stopped",
-      "ended": "Ended"
+      "ended": "Ended",
+      "showMore": "Show {{count}} more ended commands",
+      "showFewer": "Show fewer ended commands",
+      "clearEnded": "Clear ended"
     },
     "subagentCards": {
       "dismiss": "Hide this card",

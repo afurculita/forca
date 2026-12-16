@@ -4,6 +4,7 @@ import {
   commandCardElapsed,
   commandCardsCoverDock,
   commandCardsFrom,
+  foldEndedCommandCards,
   mergeCommandCards
 } from './command-cards-model'
 import { commandBackground, commandChild } from './command-cards-fixture-data'
@@ -46,6 +47,35 @@ describe('command cards model', () => {
     expect(kept[0]).toMatchObject({ id: 'c1', state: 'ended', settledAt: now })
     expect(mergeCommandCards(kept, [], new Set(), now + COMMAND_CARD_RECENT_MS + 1)).toEqual([])
     expect(mergeCommandCards(kept, [], new Set(['c1']), now)).toEqual([])
+  })
+
+  it('folds ended cards past the first two, and never folds a live one', () => {
+    const now = 1_000_000
+    const entries = mergeCommandCards(
+      [],
+      commandCardsFrom(
+        commandBackground([
+          commandChild({ id: 'live', providerId: 'b0', firstObservedAt: now - 1 }),
+          ...[1, 2, 3, 4].map((n) =>
+            commandChild({
+              id: `e${n}`,
+              providerId: `b${n}`,
+              membership: 'settled',
+              outcome: 'succeeded',
+              firstObservedAt: now - n * 1000,
+              settledAt: now - 10
+            })
+          )
+        ])
+      ),
+      new Set(),
+      now
+    )
+    const folded = foldEndedCommandCards(entries, false)
+    expect(folded.shown.map((entry) => entry.id)).toEqual(['live', 'e1', 'e2'])
+    expect(folded).toMatchObject({ ended: 4, hidden: 2 })
+    expect(foldEndedCommandCards(entries, true)).toMatchObject({ ended: 4, hidden: 0 })
+    expect(foldEndedCommandCards(entries, true).shown).toHaveLength(5)
   })
 
   it('counts time while running and stops at the end', () => {
