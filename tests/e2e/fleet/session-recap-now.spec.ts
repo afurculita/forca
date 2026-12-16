@@ -19,7 +19,19 @@ writeFileSync(
   )} ${JSON.stringify(path.join(stubRoot, 'claude-stub.jsonl'))} "$@"\n`
 )
 chmodSync(wrapperPath, 0o755)
-test.use({ orcaAppExtraEnv: { PATH: `${stubRoot}${path.delimiter}${process.env.PATH ?? ''}` } })
+// A fixed recap answer stands in for the chat's agent, which is a stub here.
+const RECAP_ANSWER = JSON.stringify({
+  headline: 'Hello recap is answered; next, check the reply.',
+  goal: 'Say hello to the recap',
+  done: ['Answered the hello'],
+  problems: []
+})
+test.use({
+  orcaAppExtraEnv: {
+    PATH: `${stubRoot}${path.delimiter}${process.env.PATH ?? ''}`,
+    FORCA_E2E_RECAP_ANSWER: RECAP_ANSWER
+  }
+})
 
 const visibleChat = (page: Page): Locator =>
   page.locator('[data-native-chat-root="true"]:visible').last()
@@ -50,7 +62,7 @@ test('Recap now writes a recap row, and a bare /recap does too without reaching 
   mkdirSync(path.join(home, '.orca'), { recursive: true })
   writeFileSync(
     path.join(home, '.orca', 'fleet-session-recap.json'),
-    JSON.stringify({ model: 'off', awayMinutes: 0 })
+    JSON.stringify({ model: 'haiku', awayMinutes: 0 })
   )
   await waitForSessionReady(orcaPage)
   await dismissSetupScriptPrompts(orcaPage)
@@ -77,6 +89,7 @@ test('Recap now writes a recap row, and a bare /recap does too without reaching 
   await expect(rows.first()).toContainText('Recap · since')
   await expect(rows.first()).not.toContainText('since you left')
   await expect(rows.first()).toContainText('1 prompts')
+  await expect(rows.first()).toContainText('Hello recap is answered')
   // Nothing new since that row.
   await expect(recapNow).toBeDisabled()
   await expect(recapNow).toHaveAttribute('title', 'Nothing new since the last recap.')

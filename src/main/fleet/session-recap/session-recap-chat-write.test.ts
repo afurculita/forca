@@ -63,22 +63,39 @@ describe('catchUpIntoChat', () => {
   })
 
   it('marks a recap you asked for', async () => {
-    config.model = 'off'
     const write = vi.fn()
-    await catchUpIntoChat({ ...INPUT, asked: true }, vi.fn(), write)
+    await catchUpIntoChat(
+      { ...INPUT, asked: true },
+      async () => ({ headline: 'Fixed it', goal: null, done: [], problems: [] }),
+      write
+    )
     expect(parseSessionRecapChatText(write.mock.calls[0][1])?.asked).toBe(true)
   })
 
-  it('writes the facts only when summaries are off, without asking a model', async () => {
+  it('writes nothing on a return with no recap: summaries off, or a cold cache', async () => {
     config.model = 'off'
     const write = vi.fn()
     const catchUp = vi.fn()
     expect(await catchUpIntoChat(INPUT, catchUp, write)).toBeNull()
     expect(catchUp).not.toHaveBeenCalled()
-    expect(parseSessionRecapChatText(write.mock.calls[0][1])?.headline).toBeNull()
+    config.model = 'haiku'
+    expect(await catchUpIntoChat(INPUT, async () => null, write)).toBeNull()
+    expect(write).not.toHaveBeenCalled()
   })
 
-  it('still writes the facts when the summary fails, then reports the error', async () => {
+  it('says why when a recap you asked for could not be written', async () => {
+    const write = vi.fn()
+    await expect(
+      catchUpIntoChat({ ...INPUT, asked: true }, async () => null, write)
+    ).rejects.toThrow('cache for this chat has gone cold')
+    config.model = 'off'
+    await expect(catchUpIntoChat({ ...INPUT, asked: true }, vi.fn(), write)).rejects.toThrow(
+      'Recap summaries are off'
+    )
+    expect(write).not.toHaveBeenCalled()
+  })
+
+  it('reports a failed summary and writes no row', async () => {
     const write = vi.fn()
     await expect(
       catchUpIntoChat(
@@ -89,6 +106,6 @@ describe('catchUpIntoChat', () => {
         write
       )
     ).rejects.toThrow('no model')
-    expect(parseSessionRecapChatText(write.mock.calls[0][1])?.files).toBe(1)
+    expect(write).not.toHaveBeenCalled()
   })
 })

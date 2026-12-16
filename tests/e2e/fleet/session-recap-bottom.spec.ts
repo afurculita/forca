@@ -19,7 +19,19 @@ writeFileSync(
   )} ${JSON.stringify(path.join(stubRoot, 'claude-stub.jsonl'))} "$@"\n`
 )
 chmodSync(wrapperPath, 0o755)
-test.use({ orcaAppExtraEnv: { PATH: `${stubRoot}${path.delimiter}${process.env.PATH ?? ''}` } })
+// A fixed recap answer stands in for the chat's agent, which is a stub here.
+const RECAP_ANSWER = JSON.stringify({
+  headline: 'Hello recap is answered; next, check the reply.',
+  goal: 'Say hello to the recap',
+  done: ['Answered the hello'],
+  problems: []
+})
+test.use({
+  orcaAppExtraEnv: {
+    PATH: `${stubRoot}${path.delimiter}${process.env.PATH ?? ''}`,
+    FORCA_E2E_RECAP_ANSWER: RECAP_ANSWER
+  }
+})
 
 type Box = { x: number; y: number; width: number; height: number }
 
@@ -69,12 +81,12 @@ test('the recap bar sits above the composer, and a return writes a recap into th
   orcaPage,
   electronApp
 }, testInfo) => {
-  // Summaries off: the recap row carries the facts only, and no model runs.
+  // Summaries on; FORCA_E2E_RECAP_ANSWER answers for the stub agent.
   const home = await electronApp.evaluate(({ app }) => app.getPath('home'))
   mkdirSync(path.join(home, '.orca'), { recursive: true })
   writeFileSync(
     path.join(home, '.orca', 'fleet-session-recap.json'),
-    JSON.stringify({ model: 'off', awayMinutes: 5 })
+    JSON.stringify({ model: 'haiku', awayMinutes: 5 })
   )
   await waitForSessionReady(orcaPage)
   await dismissSetupScriptPrompts(orcaPage)
@@ -145,6 +157,8 @@ test('the recap bar sits above the composer, and a return writes a recap into th
   await expect(row).toBeVisible({ timeout: 30_000 })
   await expect(row).toContainText('since you left at')
   await expect(row).toContainText('1 prompts')
+  await expect(row).toContainText('Hello recap is answered; next, check the reply.')
+  await expect(row).toContainText('Goal: Say hello to the recap')
   const lastReply = await box(back.getByText('Stub reply.').last())
   expect((await box(row)).y).toBeGreaterThan(lastReply.y)
   await row.scrollIntoViewIfNeeded()
