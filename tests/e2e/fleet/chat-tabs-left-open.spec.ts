@@ -223,6 +223,8 @@ test('chat tabs: tree, move out, left open and the close offer', async ({
     )
     await expect(tree.locator('[data-chat-room-tree-row]')).toHaveCount(1, T)
     await expect(tree).toContainText('index.ts')
+    // With the file's type icon, as the file explorer draws it.
+    await expect(tree.locator('[data-chat-room-tree-row] [data-forca-file-icon]')).toBeVisible(T)
     const fileTab = await orcaPage.evaluate(
       (worktreeId) =>
         (window.__store!.getState().unifiedTabsByWorktree[worktreeId] ?? []).find((tab) =>

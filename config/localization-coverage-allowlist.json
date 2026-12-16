@@ -738,7 +738,7 @@
     "filePath": "src/renderer/src/fleet/browser/sidebar-tabs/open-tabs.ts"
   },
   {
-    "filePath": "src/renderer/src/fleet/browser/sidebar-tabs/PageIcon.tsx"
+    "filePath": "src/renderer/src/fleet/browser/sidebar-tabs/TabRowMenuItems.tsx"
   },
   {
     "filePath": "src/renderer/src/fleet/browser/sidebar-tabs/retire-space-tabs.ts"
