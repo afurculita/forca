@@ -1,0 +1,424 @@
+<!doctype html><html><head><meta charset="utf-8"><title>New-tab launcher in the left sidebar</title>
+<style>
+body{margin:0;font-family:var(--font-sans,system-ui,-apple-system,sans-serif);background:var(--background,#fff);color:var(--foreground,#171717);font-size:13px}
+.bar{display:flex;align-items:center;gap:10px;margin:2px 0 6px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--border,#ddd);border-radius:8px;overflow:hidden}
+.seg button{all:unset;cursor:pointer;padding:6px 11px;font-size:12px;color:var(--foreground,#171717);border-right:1px solid var(--border,#ddd)}
+.seg button:last-child{border-right:0}
+.seg button:hover{background:var(--accent,#f2f2f2);color:var(--accent-foreground,#171717)}
+.seg button.on{background:var(--primary,#171717);color:var(--primary-foreground,#fff)}
+.hint{color:var(--muted-foreground,#666);font-size:12px}
+.desc{margin:4px 0 10px;color:var(--muted-foreground,#555);line-height:1.55}
+.desc b{color:var(--foreground,#171717)}
+.try{margin:0 0 10px;font-size:12px;color:var(--muted-foreground,#555)}
+.try code{background:var(--muted,#f2f2f2);color:var(--foreground,#171717);padding:1px 5px;border-radius:4px;font-family:var(--font-mono,ui-monospace,monospace);font-size:11.5px}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}
+.pc>div{border:1px solid var(--border,#ddd);border-radius:var(--radius,8px);padding:10px 12px;line-height:1.5;font-size:12.5px}
+.pc h4{margin:0 0 4px;font-size:12px}
+.pc ul{margin:0;padding-left:16px}
+
+/* mock window (fixed dark palette, scoped) */
+.win{--bg:#1b1b1d;--side:#151517;--pane:#202023;--line:#2c2c30;--fg:#e8e8ea;--mut:#8d8d95;--hov:#2a2a2e;--sel:#323238;--acc:#d97757;--ok:#4ec07a;--blue:#6aa3ff;
+  background:var(--bg);color:var(--fg);border-radius:var(--radius,10px);overflow:hidden;display:flex;height:560px;border:1px solid var(--line);position:relative;font-size:12.5px;user-select:none}
+.side{width:272px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;position:relative;overflow:hidden}
+.top{display:flex;align-items:center;gap:8px;padding:10px 10px 6px}
+.lights{display:flex;gap:6px;margin-right:4px}.lights i{width:10px;height:10px;border-radius:50%;background:#444;display:block}
+.space{flex:1;font-weight:600;display:flex;gap:6px;align-items:center;font-size:12px}
+.sdot{width:8px;height:8px;border-radius:3px;background:var(--acc)}
+.ib{all:unset;cursor:pointer;width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;color:var(--mut);flex:none}
+.ib:hover{background:#3a3a40;color:var(--fg)}
+.ib.sm{width:18px;height:18px}
+.body{flex:1;overflow:auto;padding:2px 6px 6px;position:relative;min-height:0}
+.sec{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:8px 8px 4px}
+.row{display:flex;align-items:center;gap:6px;height:26px;padding:0 6px;border-radius:6px;cursor:pointer;color:var(--mut);white-space:nowrap;position:relative}
+.row:hover{background:var(--hov);color:var(--fg)}
+.row.sel{background:var(--sel);color:var(--fg)}
+.row.sel::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:2px;border-radius:2px;background:var(--acc)}
+.row.root{color:var(--fg);font-weight:500}
+.row .nm{flex:1;overflow:hidden;text-overflow:ellipsis}
+.row .plus{display:none}.row:hover .plus{display:inline-flex}
+.row.tgt{box-shadow:inset 0 0 0 1px var(--acc)}
+.row.peek{box-shadow:inset 0 0 0 1px var(--blue);color:var(--fg)}
+.row.ghost{border:1px dashed #6a6a72;color:var(--fg);background:rgba(217,119,87,.07);cursor:default;animation:gh .18s ease-out}
+.row.fresh{animation:fr 1.2s ease-out}
+@keyframes gh{from{opacity:0;transform:translateY(-3px)}to{opacity:1}}
+@keyframes fr{0%{background:rgba(217,119,87,.35)}100%{background:var(--sel)}}
+.gtag{font-size:10px;color:#f0a385;border:1px solid rgba(217,119,87,.7);border-radius:4px;padding:0 4px}
+.ico{width:14px;height:14px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--mut)}
+.row.sel .ico,.row:hover .ico,.it .ico{color:var(--fg)}
+.row.chat .ico{color:var(--acc)}
+.run{width:6px;height:6px;border-radius:50%;background:var(--ok);flex:none;box-shadow:0 0 0 2px rgba(78,192,122,.18)}
+.cmdbar{border-top:1px solid var(--line);padding:7px 10px;display:flex;gap:7px;align-items:center;color:var(--mut);font-size:11.5px}
+.cmdbar .r{color:var(--fg)}
+
+/* launcher parts */
+.inp{display:flex;align-items:center;gap:7px;margin:2px 8px 6px;padding:0 9px;height:32px;border-radius:8px;background:#1f1f22;border:1px solid var(--line);color:var(--mut);cursor:text}
+.inp.focus{border-color:#4a4a52;box-shadow:0 0 0 3px rgba(217,119,87,.14)}
+.inp input,.start input{all:unset;flex:1;min-width:0;color:var(--fg);font-size:12.5px}
+input::placeholder{color:#6d6d75}
+.inp .ph{flex:1;color:#76767e}
+.kbd{font-size:10.5px;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:0 4px;line-height:16px;flex:none}
+.kinds{display:flex;gap:2px;padding:0 6px 4px}
+.k{all:unset;cursor:pointer;width:32px;height:28px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;color:var(--mut)}
+.k:hover{background:var(--hov);color:var(--fg)}
+.lsec{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:8px 8px 3px}
+.it{display:flex;align-items:center;gap:8px;height:30px;padding:0 6px 0 8px;border-radius:7px;cursor:pointer;color:var(--fg)}
+.it:hover{background:var(--hov)}
+.it.on{background:var(--sel)}
+.it .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
+.it .sub{color:var(--mut);font-size:11px;margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px;padding-left:6px}
+.it .kbd{margin-left:auto}
+.it .sub+.kbd{margin-left:6px}
+.it.opt{padding-left:32px;height:26px;color:var(--mut)}
+.it.opt.on,.it.opt:hover{color:var(--fg)}
+.it .chev{margin-left:auto;transition:transform .12s}
+.it .kbd+.chev{margin-left:4px}
+.it .chev.dn{transform:rotate(90deg)}
+.g{width:16px;text-align:center;flex:none;font-size:14px;line-height:1}
+.land{display:flex;align-items:center;gap:6px;padding:7px 10px;border-top:1px solid var(--line);color:var(--mut);font-size:11px}
+.land .lt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.land b{color:var(--fg);font-weight:500}
+.tgl{cursor:pointer;border:1px solid var(--line);border-radius:5px;padding:1px 6px;flex:none;white-space:nowrap}
+.tgl:hover{color:var(--fg)}
+.tgl.on{background:var(--acc);color:#1b1b1d;border-color:var(--acc)}
+
+/* B drawer */
+.drawer{position:absolute;inset:0;background:var(--side);transform:translateX(-102%);transition:transform .2s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;z-index:5;box-shadow:10px 0 28px rgba(0,0,0,.4)}
+.drawer.in{transform:none}
+.dhead{display:flex;align-items:center;gap:6px;padding:10px 8px 2px;font-weight:600}
+.dwhere{font-size:11px;color:var(--mut);padding:0 12px 8px 36px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dwhere b{color:var(--fg);font-weight:500}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:2px 8px 6px}
+.tile{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:9px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:var(--mut);text-align:center}
+.tile:hover{background:var(--hov);color:var(--fg);border-color:#3a3a40}
+
+/* C dock */
+.dockwrap{position:relative}
+.dock{display:flex;align-items:center;gap:1px;padding:6px 8px;border-top:1px solid var(--line)}
+.split{margin-left:auto;display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.split button{all:unset;cursor:pointer;padding:0 8px;height:26px;display:inline-flex;align-items:center;gap:5px;color:var(--fg);font-size:12px}
+.split button+button{border-left:1px solid var(--line);padding:0 5px;color:var(--mut)}
+.split button:hover{background:var(--hov);color:var(--fg)}
+.pop{position:absolute;left:6px;right:6px;bottom:100%;margin-bottom:6px;background:#1d1d20;border:1px solid #38383e;border-radius:10px;box-shadow:0 -8px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;max-height:400px;opacity:0;transform:translateY(6px);transition:opacity .14s,transform .14s;z-index:5}
+.pop.in{opacity:1;transform:none}
+.pop .inp{margin:8px 8px 4px}
+.plist{overflow:auto;padding:0 4px 4px;min-height:0}
+
+/* D start box */
+.start{margin:2px 8px 6px;border:1px solid var(--line);border-radius:10px;background:#1c1c1f;padding:7px 8px 5px;cursor:text}
+.start.focus{border-color:#4a4a52;box-shadow:0 0 0 3px rgba(217,119,87,.14)}
+.sin{display:flex;align-items:center;gap:6px;min-height:22px;padding:0 2px}
+.ttag{font-size:11px;color:var(--fg);background:var(--sel);border-radius:5px;padding:1px 4px 1px 6px;display:inline-flex;align-items:center;gap:3px;white-space:nowrap;max-width:110px;overflow:hidden}
+.ttag i{font-style:normal;cursor:pointer;color:var(--mut);padding:0 2px}
+.chips{display:flex;align-items:center;gap:1px;margin-top:5px}
+.chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 7px;border-radius:6px;border:1px solid var(--line);font-size:11.5px;color:var(--fg);margin-right:4px}
+.chip:hover,.chip.on{background:var(--hov)}
+.chips .k{width:26px;height:24px}
+
+/* main */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--pane);position:relative}
+.mhead{height:36px;flex:none;display:flex;align-items:center;gap:6px;padding:0 14px;border-bottom:1px solid var(--line);color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden}
+.mhead b{color:var(--fg);font-weight:500}.mhead .sl{color:#55555c}
+.mbody{flex:1;padding:16px;overflow:hidden;min-height:0}
+.term{font-family:var(--font-mono,ui-monospace,Menlo,monospace);font-size:12px;line-height:1.7;color:#cfcfd4;white-space:pre}
+.term .ok{color:var(--ok)}.term .cy{color:#7fc8f8}
+.cur{display:inline-block;width:7px;height:14px;background:#cfcfd4;vertical-align:-2px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.page{border:1px solid var(--line);border-radius:8px;overflow:hidden;height:100%}
+.page .url{height:28px;background:#18181a;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 10px;color:var(--mut);font-size:11.5px}
+.page .pb{padding:22px;display:flex;flex-direction:column;gap:10px}
+.blk{background:#2a2a2f;border-radius:6px;height:12px}
+.code{font-family:var(--font-mono,ui-monospace,Menlo,monospace);font-size:12px;line-height:1.75;color:#cfcfd4;white-space:pre}
+.code .n{color:#55555c;display:inline-block;width:24px}.code .kw{color:#c792ea}.code .s{color:#c3e88d}
+.msg{max-width:78%;padding:9px 12px;border-radius:10px;line-height:1.5;margin-bottom:10px}
+.msg.u{margin-left:auto;background:#2c2c31}.msg.a{background:transparent;border:1px solid var(--line)}
+.phone{width:150px;height:290px;border:2px solid #3a3a40;border-radius:26px;margin:0 auto;display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#2b2b30;border:1px solid #3a3a40;border-radius:8px;padding:7px 12px;display:flex;gap:12px;align-items:center;font-size:12px;box-shadow:0 6px 20px rgba(0,0,0,.4);white-space:nowrap;animation:gh .2s}
+.toast a{color:var(--blue);cursor:pointer}
+</style></head><body>
+
+<div class="bar">
+  <div class="seg" id="seg"></div>
+  <span class="hint">Click inside the window, then press ⌘T (or Ctrl+T). Arrows, Enter, Esc and ⌥ all work.</span>
+</div>
+<div class="desc" id="desc"></div>
+<div class="try" id="try"></div>
+<div class="win" id="win"></div>
+<div class="pc" id="pc"></div>
+
+<script>
+const P={
+ term:'<rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M6 8l2.5 2L6 12M10.5 12.5h3.5"/>',
+ globe:'<circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2.2 2.4 2.2 11.6 0 14M10 3c-2.2 2.4-2.2 11.6 0 14"/>',
+ filePlus:'<path d="M11.5 2.5h-6A1.5 1.5 0 0 0 4 4v12a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 16 16V7z"/><path d="M11.5 2.5V7H16M10 10v4.5M7.75 12.25h4.5"/>',
+ file:'<path d="M11.5 2.5h-6A1.5 1.5 0 0 0 4 4v12a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 16 16V7z"/><path d="M11.5 2.5V7H16"/>',
+ folder:'<path d="M2.5 6V4.5a1 1 0 0 1 1-1h4l2 2h7a1 1 0 0 1 1 1V15a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1z"/>',
+ phone:'<rect x="6" y="2.5" width="8" height="15" rx="1.8"/><path d="M9 14.8h2"/>',
+ search:'<circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4"/>',
+ plus:'<path d="M10 4v12M4 10h12"/>',
+ chat:'<path d="M4 4.5h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z"/>',
+ gear:'<circle cx="10" cy="10" r="2.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"/>',
+ clock:'<circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.5 2"/>',
+ back:'<path d="M12 5l-5 5 5 5"/>',
+ chevR:'<path d="M8 5l5 5-5 5"/>',
+ chevD:'<path d="M5 8l5 5 5-5"/>',
+ play:'<path d="M6 4.5v11l9-5.5z"/>'
+};
+const I=(k,s=14)=>`<svg viewBox="0 0 20 20" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${P[k]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const trunc=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+const $=id=>document.getElementById(id);
+
+const AG=[
+ {id:'claude',name:'Claude',g:'✳',c:'#d97757',kbd:'⌘⌥T',opts:['Opus 5.5','Sonnet 5.5','Haiku 5.5','In its own worktree']},
+ {id:'teams',name:'Claude Agent Teams',g:'✳',c:'#d97757',opts:['Lead + 3 helpers','Pick a team…']},
+ {id:'codex',name:'Codex',g:'◎',c:'#d8d8dc',opts:['Default model','In its own worktree']},
+ {id:'opencode',name:'OpenCode',g:'▣',c:'#d8d8dc',opts:['Default model']},
+ {id:'continue',name:'Continue',g:'◉',c:'#d8d8dc',opts:['Default model']}
+];
+const KI=[
+ {id:'term',kind:'term',name:'Terminal',newName:'zsh',ic:'term'},
+ {id:'page',kind:'page',name:'Browser',newName:'New page',ic:'globe'},
+ {id:'nf',kind:'file',name:'New Markdown',newName:'untitled.md',ic:'filePlus'},
+ {id:'of',kind:'file',name:'Open Markdown…',newName:'notes/plan.md',ic:'folder'},
+ {id:'mob',kind:'mobile',name:'Mobile emulator',newName:'iPhone 17',ic:'phone'}
+];
+const FILES=['src/auth/session.ts','src/auth/redirect.ts','src/routes/login.tsx','package.json','README.md'];
+const HIST=[{t:'Vite — Server options',u:'vite.dev/config/server-options'},{t:'stablyai/orca · Pull #412',u:'github.com/stablyai/orca/pull/412'},{t:'MDN — Set-Cookie',u:'developer.mozilla.org/docs/Web/HTTP/Headers/Set-Cookie'}];
+const KIND_IC={chat:'chat',term:'term',page:'globe',file:'file',mobile:'phone'};
+
+const VAR={
+ A:{tab:'A · Search row',
+  desc:'<b>A search field sits at the top of the sidebar.</b> ⌘T or a click puts the cursor in it. The sidebar body turns into the launcher: kind icons first, then agents. Typing searches open tabs, agents, files, history and URLs. Esc brings the tree back.',
+  tryit:'Try: click the field, type <code>session</code>, then <code>localhost:3000</code>. Press → on an agent to see its options in place.',
+  pros:['Always visible, so new users find it.','Full sidebar height for results. No popup covers your work.','Closest to today\'s menu, so the least to learn.'],
+  cons:['Uses one sidebar row all the time.','The tree is hidden while you search, so you cannot see where things land.']},
+ B:{tab:'B · Drawer',
+  desc:'<b>A + in the sidebar header, and a + on every row.</b> Either one slides a panel over the sidebar, same width, full height. Kinds become big tiles. Agents open their options in place instead of in a side menu. The header says where the new thing lands: the row you pressed + on.',
+  tryit:'Try: hover <code>pnpm dev</code> in the tree and press its +. Then pick Browser. The page lands under that terminal.',
+  pros:['The + on each row picks the parent. No guessing where things go.','Takes no sidebar space when closed.','Big tiles are easy to hit.'],
+  cons:['Covers the tree while open.','Two clicks for everything, even a plain terminal.']},
+ C:{tab:'C · Dock',
+  desc:'<b>A small dock at the bottom of the sidebar, next to Commands.</b> One click opens a terminal, page, file or phone. The agent button starts your default agent in one click. Its ▾ opens the full list with search above the dock. Hover any dock button and a dashed row shows where it will land.',
+  tryit:'Try: hover the terminal icon in the dock and watch the tree. Click it. Then press ⌘T and type <code>codex</code>.',
+  pros:['Fastest for daily use: one click, no menu.','The tree stays visible, with a live preview of where things land.','Sits with Commands, so all "make or run" actions live in one strip.'],
+  cons:['Search is one step away (▾ or ⌘T).','Icons without labels need tooltips to learn.']},
+ D:{tab:'D · Start box ★',
+  desc:'<b>One box at the top: "Start a task, open a URL or file…".</b> Type a task and Enter starts Claude with it in a new room. Type a URL, file or tab name and Enter opens it or jumps to it. The top result always says what Enter will do. The chips below give one-click kinds and the agent picker. While the box is empty, the tree stays visible. Rows have a + that aims the box at that row.',
+  tryit:'Try: type <code>fix the cookie path</code> and press Enter. Then type <code>localhost:3000</code>. Hover a chip to preview where it lands. Hold ⌥ to send it to a new room instead.',
+  pros:['Fits rooms: most rooms start from a chat, and here a task goes straight to the agent.','One box for everything. Nothing to choose before you type.','Keeps the best parts of B and C: the row + and the landing preview.'],
+  cons:['The box guesses what you mean. The top row shows the guess, and ↓ picks another.','Takes about two rows of sidebar height.']}
+};
+
+let S={v:'D',open:false,q:'',act:0,exp:null,cur:'t1',target:null,nr:false,altHeld:false,hk:null,toast:null,def:'claude',pick:false,seq:0,fresh:null,
+ rooms:[
+  {id:'r1',kind:'chat',name:'Fix login redirect',kids:[
+   {id:'p1',kind:'page',name:'localhost:5173/login',kids:[]},
+   {id:'t1',kind:'term',name:'pnpm dev',run:true,kids:[{id:'p3',kind:'page',name:'localhost:5173',kids:[]}]},
+   {id:'f1',kind:'file',name:'src/auth/session.ts',kids:[]}]},
+  {id:'r2',kind:'chat',name:'Review PR #412',kids:[{id:'p2',kind:'page',name:'github.com/…/pull/412',kids:[]}]},
+  {id:'r3',kind:'term',name:'ssh build-box',run:true,kids:[]}
+ ]};
+
+function find(id,list=S.rooms,parent=null){for(const n of list){if(n.id===id)return{n,list,parent};const r=find(id,n.kids,n);if(r)return r}return null}
+function all(list=S.rooms,out=[]){list.forEach(n=>{out.push(n);all(n.kids,out)});return out}
+function path(id){const out=[];(function walk(list,acc){for(const n of list){const a=[...acc,n.name];if(n.id===id){out.push(...a);return true}if(walk(n.kids,a))return true}return false})(S.rooms,[]);return out}
+const tgtId=()=>S.target||S.cur;
+function node(kind,name){return{id:'n'+(++S.seq),kind,name,run:kind==='term',kids:[]}}
+
+function pushAgent(out,a,sec){out.push({t:'agent',a,sec,lb:a.name,g:a,kbd:a.kbd,w:'room',exp:true});if(S.exp===a.id)a.opts.forEach(o=>out.push({t:'agent',a,opt:o,lb:o,w:'room'}))}
+function items(){
+ const raw=S.q.trim(),q=raw.toLowerCase(),out=[];
+ if(S.v==='D'&&S.pick){AG.forEach(a=>out.push({t:'pickagent',a,sec:'Default agent',lb:a.name,g:a,sub:a.id===S.def?'current':'',w:'none'}));return out}
+ if(!q){
+  if(S.v==='D')return out;
+  AG.forEach(a=>pushAgent(out,a,'Agents'));
+  out.push({t:'settings',lb:'Agent settings…',ic:'gear',sec:'',w:'none'});
+  return out;
+ }
+ const isUrl=/^(https?:\/\/)?(localhost|[\w-]+\.[a-z]{2,})(:\d+)?(\/\S*)?$/i.test(raw);
+ if(S.v==='D'&&!isUrl){const a=AG.find(x=>x.id===S.def);out.push({t:'task',a,sec:'Enter',lb:`Ask ${a.name}: “${raw}”`,g:a,w:'room'})}
+ if(isUrl)out.push({t:'view',kind:'page',name:raw.replace(/^https?:\/\//,''),sec:'Enter',lb:'Open '+raw,ic:'globe',w:'view'});
+ all().filter(n=>n.name.toLowerCase().includes(q)).forEach(n=>out.push({t:'switch',id:n.id,sec:'Open tabs',lb:n.name,ic:KIND_IC[n.kind],sub:path(n.id).slice(0,-1).join(' › ')||'room',w:'switch'}));
+ AG.filter(a=>a.name.toLowerCase().includes(q)).forEach(a=>pushAgent(out,a,'Agents'));
+ KI.filter(k=>k.name.toLowerCase().includes(q)).forEach(k=>out.push({t:'view',kind:k.kind,name:k.newName,sec:'New',lb:k.name,ic:k.ic,w:'view'}));
+ FILES.filter(f=>f.toLowerCase().includes(q)).forEach(f=>out.push({t:'view',kind:'file',name:f,sec:'Files',lb:f.split('/').pop(),sub:f,ic:'file',w:'view'}));
+ HIST.filter(h=>(h.t+h.u).toLowerCase().includes(q)).forEach(h=>out.push({t:'view',kind:'page',name:h.u,sec:'History',lb:h.t,sub:h.u,ic:'clock',w:'view'}));
+ if(!isUrl)out.push({t:'view',kind:'page',name:'Search: '+raw,sec:'Web',lb:`Search the web for “${raw}”`,ic:'search',w:'view'});
+ return out;
+}
+
+function ghost(){
+ let g=null;
+ if(S.hk){const k=KI.find(x=>x.id===S.hk);g={w:'view',name:k.newName,kind:k.kind}}
+ else if(S.open){
+  const it=items()[S.act];
+  if(!it)return null;
+  if(it.t==='switch')return{peek:it.id};
+  if(it.t==='view')g={w:'view',name:it.name,kind:it.kind};
+  else if(it.t==='agent'||it.t==='task')g={w:'room',name:it.t==='task'?trunc(S.q.trim(),30):it.a.name+' chat',kind:'chat'};
+ }
+ if(!g)return null;
+ return{room:g.w==='room'||S.nr,parent:tgtId(),name:g.name,kind:g.kind};
+}
+function ghostRow(g,d){return`<div class="row ghost" style="padding-left:${6+d*14}px"><span class="ico">${I(KIND_IC[g.kind])}</span><span class="nm">${esc(g.name)}</span><span class="gtag">${g.room?'new room':'lands here'}</span></div>`}
+function rowHTML(n,d,g){
+ const cls=['row',d===0?'root':'',n.kind==='chat'?'chat':'',n.id===S.cur?'sel':'',g&&g.peek===n.id?'peek':'',S.open&&S.target===n.id?'tgt':'',S.fresh===n.id?'fresh':''].join(' ');
+ const plus=(S.v==='B'||S.v==='D')?`<span class="ib sm plus" data-act="rowplus" data-id="${n.id}" title="Open something from here">${I('plus',12)}</span>`:'';
+ let h=`<div class="${cls}" data-act="row" data-id="${n.id}" style="padding-left:${6+d*14}px"><span class="ico">${I(KIND_IC[n.kind])}</span><span class="nm">${esc(n.name)}</span>${n.run?'<span class="run"></span>':''}${plus}</div>`;
+ n.kids.forEach(k=>h+=rowHTML(k,d+1,g));
+ if(g&&!g.peek&&!g.room&&g.parent===n.id)h+=ghostRow(g,d+1);
+ return h;
+}
+function treeHTML(){const g=ghost();let h='<div class="sec">Rooms</div>';if(g&&g.room)h+=ghostRow(g,0);S.rooms.forEach(r=>h+=rowHTML(r,0,g));return h}
+
+function itemHTML(it,i){
+ const icon=it.opt?'':it.g?`<span class="g" style="color:${it.g.c}">${it.g.g}</span>`:`<span class="ico">${I(it.ic)}</span>`;
+ return`<div class="it ${it.opt?'opt':''} ${i===S.act?'on':''}" data-act="it" data-i="${i}">${icon}<span class="lb">${esc(it.lb)}</span>${it.sub?`<span class="sub">${esc(it.sub)}</span>`:''}${it.kbd?`<span class="kbd">${it.kbd}</span>`:''}${it.exp?`<span class="ib sm chev ${S.exp===it.a.id?'dn':''}" data-act="exp" data-a="${it.a.id}" title="Options (→)">${I('chevR',12)}</span>`:''}</div>`;
+}
+function listHTML(){let h='',sec=null;items().forEach((it,i)=>{if(!it.opt&&it.sec!==undefined&&it.sec!==sec){sec=it.sec;if(sec)h+=`<div class="lsec">${sec}</div>`}h+=itemHTML(it,i)});return h}
+function landHTML(it){
+ const t=esc(find(tgtId()).n.name),a=AG.find(x=>x.id===S.def);let s;
+ if(!it)s=S.v==='D'?`Enter starts <b>${a.name}</b> in a new room · views open under <b>${t}</b>`:`Views open under <b>${t}</b>`;
+ else if(it.w==='room')s='Starts a <b>new room</b>';
+ else if(it.w==='switch')s='Jumps to it';
+ else if(it.w==='none')s=it.t==='pickagent'?'Sets the agent Enter uses':'Opens settings';
+ else s=S.nr?'Opens in a <b>new room</b>':`Opens under <b>${t}</b>`;
+ return`<span>↳</span><span class="lt">${s}</span><span class="tgl ${S.nr?'on':''}" data-act="nr" title="Or hold ⌥">⌥ New room</span>`;
+}
+const kindsRow=(cls='k',id='')=>`<div class="kinds" ${id?`id="${id}"`:''}>${KI.map(k=>`<button class="${cls}" data-act="kind" data-k="${k.id}" title="${k.name}">${I(k.ic)}</button>`).join('')}</div>`;
+const topHTML=(extra='')=>`<div class="top"><div class="lights"><i></i><i></i><i></i></div><div class="space"><span class="sdot"></span>forca</div>${extra}</div>`;
+const cmdbar=()=>`<div class="cmdbar">${I('play',12)}<span class="r">pnpm dev</span><span class="run"></span><span style="margin-left:auto">Commands</span><span class="kbd">⌘⇧R</span></div>`;
+const inputHTML=ph=>`<div class="inp focus">${I('search')}<input id="q" autocomplete="off" spellcheck="false" placeholder="${ph}"><span class="kbd">esc</span></div>`;
+
+function sideHTML(){
+ const v=S.v;
+ if(v==='A'){
+  return topHTML()+(S.open?inputHTML('Search tabs, history, files, URLs, agents…'):`<div class="inp" data-act="open">${I('search')}<span class="ph">Search or open…</span><span class="kbd">⌘T</span></div>`)
+   +`<div class="body">${S.open?kindsRow('k','kindsA')+'<div id="list"></div>':'<div id="tree"></div>'}</div>`
+   +(S.open?'<div class="land" id="land"></div>':'')+cmdbar();
+ }
+ if(v==='B'){
+  let h=topHTML(`<button class="ib" data-act="open" title="New (⌘T)">${I('plus')}</button>`)+'<div class="body"><div id="tree"></div></div>'+cmdbar();
+  if(S.open)h+=`<div class="drawer" id="drawer"><div class="dhead"><button class="ib" data-act="close" title="Back (Esc)">${I('back')}</button>New<span class="kbd" style="margin-left:auto">esc</span></div><div class="dwhere">from <b>${esc(path(tgtId()).join(' › '))}</b></div>${inputHTML('Search or type a URL…')}<div class="tiles" id="tiles">${KI.map(k=>`<button class="tile" data-act="kind" data-k="${k.id}">${I(k.ic,18)}${k.name.replace('…','')}</button>`).join('')}<button class="tile" data-act="it" data-i="0" title="Default agent"><span class="g" style="color:#d97757;font-size:17px">✳</span>Claude</button></div><div class="body" id="list"></div><div class="land" id="land"></div></div>`;
+  return h;
+ }
+ if(v==='C'){
+  const a=AG.find(x=>x.id===S.def);
+  return topHTML()+'<div class="body"><div id="tree"></div></div>'
+   +`<div class="dockwrap">${S.open?`<div class="pop" id="pop">${inputHTML('Search tabs, files, URLs, agents…')}<div class="plist" id="list"></div><div class="land" id="land"></div></div>`:''}<div class="dock">${KI.map(k=>`<button class="k" data-act="kind" data-k="${k.id}" title="${k.name}">${I(k.ic)}</button>`).join('')}<div class="split"><button data-act="agentmain" title="Start ${a.name} (⌘⌥T)"><span style="color:${a.c}">${a.g}</span>${a.name}</button><button data-act="agentmenu" title="All agents and search (⌘T)">${I('chevD',12)}</button></div></div></div>`+cmdbar();
+ }
+ const a=AG.find(x=>x.id===S.def);
+ const tt=S.target&&S.target!==S.cur?`<span class="ttag">in ${esc(trunc(find(S.target).n.name,14))}<i data-act="untarget">×</i></span>`:'';
+ return topHTML()
+  +`<div class="start ${S.open?'focus':''}" data-act="focusbox"><div class="sin">${tt}<input id="q" autocomplete="off" spellcheck="false" placeholder="Start a task, open a URL or file…"></div><div class="chips"><button class="chip ${S.pick?'on':''}" data-act="pick" title="Default agent"><span style="color:${a.c}">${a.g}</span>${a.name}${I('chevD',10)}</button>${KI.map(k=>`<button class="k" data-act="kind" data-k="${k.id}" title="${k.name}">${I(k.ic)}</button>`).join('')}<span class="kbd" style="margin-left:auto">⌘T</span></div></div>`
+  +'<div class="body"><div id="list"></div><div id="tree"></div></div><div class="land" id="land"></div>'+cmdbar();
+}
+
+function content(n){
+ if(n.kind==='chat'){
+  if(n.id==='r1'||n.id==='r2')return`<div class="msg u">The login page sends me back to /login after I sign in.</div><div class="msg a">Found it. The session cookie is set on <b>/auth</b>, so the app never sees it. I opened the login page to check the fix.</div>`;
+  return`<div class="msg a">New chat. ${esc(n.name.endsWith(' chat')?'What should we work on?':'Working on: '+n.name)}</div>`;
+ }
+ if(n.kind==='term')return n.id==='t1'?`<div class="term">$ pnpm dev\n\n  <span class="ok">VITE v7.1</span>  ready in 412 ms\n\n  ➜  Local:   <span class="cy">http://localhost:5173/</span>\n  ➜  Network: use --host to expose\n\n<span class="cur"></span></div>`:`<div class="term">~/Developer/forca $ <span class="cur"></span></div>`;
+ if(n.kind==='page')return`<div class="page"><div class="url">${esc(n.name)}</div><div class="pb"><div class="blk" style="width:40%;height:18px"></div><div class="blk" style="width:90%"></div><div class="blk" style="width:82%"></div><div class="blk" style="width:66%"></div><div class="blk" style="width:30%;height:28px;margin-top:10px;background:#3a3a42"></div></div></div>`;
+ if(n.kind==='file')return`<div class="code"><span class="n">1</span><span class="kw">export function</span> setSession(res, token) {\n<span class="n">2</span>  res.cookie(<span class="s">'sid'</span>, token, {\n<span class="n">3</span>    path: <span class="s">'/'</span>,\n<span class="n">4</span>    httpOnly: <span class="kw">true</span>,\n<span class="n">5</span>  })\n<span class="n">6</span>}</div>`;
+ return`<div class="phone">${esc(n.name)}</div>`;
+}
+function mainHTML(){
+ const p=path(S.cur);
+ return`<div class="mhead">${p.map((x,i)=>i===p.length-1?`<b>${esc(x)}</b>`:esc(x)).join(' <span class="sl">›</span> ')}</div><div class="mbody">${content(find(S.cur).n)}</div>${S.toast?`<div class="toast" id="toast">${esc(S.toast.msg)}${S.toast.id?'<a data-act="undo">Undo</a>':''}</div>`:''}`;
+}
+
+function renderList(){
+ const L=items();if(S.act>=L.length)S.act=Math.max(0,L.length-1);
+ if($('list'))$('list').innerHTML=listHTML();
+ if($('tree'))$('tree').innerHTML=treeHTML();
+ if($('land')){$('land').innerHTML=landHTML(L[S.act]);$('land').style.display=S.open?'flex':'none'}
+ if($('kindsA'))$('kindsA').style.display=S.q?'none':'flex';
+ if($('tiles'))$('tiles').style.display=S.q?'none':'grid';
+ if(S.v==='D'){const show=S.open&&(S.q.trim()||S.pick);$('list').style.display=show?'block':'none';$('tree').style.display=show?'none':'block';document.querySelector('.start').classList.toggle('focus',S.open)}
+ const on=document.querySelector('.it.on');on&&on.scrollIntoView({block:'nearest'});
+}
+function renderAll(){
+ $('win').innerHTML=`<div class="side">${sideHTML()}</div><div class="main">${mainHTML()}</div>`;
+ const q=$('q');if(q)q.value=S.q;
+ renderList();
+ if(S.open)focusInput();
+ if(S.fresh)setTimeout(()=>{S.fresh=null},1300);
+ const d=$('drawer')||$('pop');if(d)requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('in')));
+}
+function focusInput(){const q=$('q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+function openL(target){S.open=true;S.q='';S.act=0;S.exp=null;S.pick=false;S.target=target||null;renderAll()}
+function close(){S.open=false;S.q='';S.target=null;S.pick=false;S.hk=null;S.exp=null;if(!S.altHeld)S.nr=false;renderAll();const q=$('q');q&&q.blur()}
+let tt;function toast(msg,id){S.toast={msg,id};clearTimeout(tt);tt=setTimeout(()=>{S.toast=null;const t=$('toast');t&&t.remove()},4500)}
+
+function act(it){
+ if(!it)return;
+ if(it.t==='settings'){toast('Agent settings would open here');close();return}
+ if(it.t==='pickagent'){S.def=it.a.id;S.pick=false;S.act=0;renderAll();return}
+ if(it.t==='switch'){S.cur=it.id;close();return}
+ if(it.t==='agent'||it.t==='task'){
+  const name=it.t==='task'?trunc(S.q.trim(),34):`${it.a.name} chat`,n=node('chat',name);
+  S.rooms.unshift(n);S.cur=n.id;S.fresh=n.id;toast(`Started ${it.a.name}${it.opt?' · '+it.opt:''} in a new room`,n.id);close();return;
+ }
+ if(it.t==='view')openView(it.kind,it.name);
+}
+function openView(kind,name){
+ const pid=tgtId(),n=node(kind,name);
+ if(S.nr){S.rooms.unshift(n);toast(`Opened ${name} in a new room`,n.id)}
+ else{find(pid).n.kids.push(n);toast(`Opened ${name} under ${find(pid).n.name}`,n.id)}
+ S.cur=n.id;S.fresh=n.id;S.open=true;close();
+}
+function undo(id){const f=find(id);if(!f)return;f.list.splice(f.list.indexOf(f.n),1);if(S.cur===id)S.cur=f.parent?f.parent.id:'t1';S.toast=null;renderAll()}
+
+const win=$('win');
+win.addEventListener('mousedown',e=>{if(S.open&&e.target.id!=='q'&&e.target.closest('[data-act]'))e.preventDefault()});
+win.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act]');
+ if(!el){if(S.open&&!e.target.closest('.side'))close();return}
+ const a=el.dataset.act;
+ if(a==='open')S.open?close():openL();
+ else if(a==='close')close();
+ else if(a==='focusbox'){if(e.target.id!=='q')focusInput()}
+ else if(a==='row'){S.cur=el.dataset.id;S.open?close():renderAll()}
+ else if(a==='rowplus'){openL(el.dataset.id)}
+ else if(a==='untarget'){S.target=null;renderAll()}
+ else if(a==='it')act(items()[+el.dataset.i]);
+ else if(a==='exp'){const id=el.dataset.a;S.exp=S.exp===id?null:id;renderList()}
+ else if(a==='kind'){const k=KI.find(x=>x.id===el.dataset.k);S.hk=null;openView(k.kind,k.newName)}
+ else if(a==='agentmain')act({t:'agent',a:AG.find(x=>x.id===S.def)});
+ else if(a==='agentmenu')S.open?close():openL();
+ else if(a==='pick'){S.pick=!S.pick;S.open=true;S.act=0;renderList();focusInput()}
+ else if(a==='nr'){S.nr=!S.nr;renderList()}
+ else if(a==='undo')undo(S.toast.id);
+});
+win.addEventListener('mouseover',e=>{const k=e.target.closest('[data-k]');const id=k&&(S.v==='C'||S.v==='D')?k.dataset.k:null;if(id!==S.hk){S.hk=id;$('tree')&&($('tree').innerHTML=treeHTML())}});
+win.addEventListener('focusin',e=>{if(e.target.id==='q'&&!S.open){S.open=true;renderList()}});
+win.addEventListener('input',e=>{if(e.target.id!=='q')return;S.q=e.target.value;S.act=0;S.exp=null;S.pick=false;renderList()});
+document.addEventListener('keydown',e=>{
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='t'){e.preventDefault();openL();return}
+ if(e.key==='Alt'&&S.open&&!S.nr){S.altHeld=true;S.nr=true;renderList();return}
+ if(e.target.id!=='q')return;
+ const L=items(),it=L[S.act];
+ if(e.key==='ArrowDown'){e.preventDefault();S.act=Math.min(L.length-1,S.act+1);renderList()}
+ else if(e.key==='ArrowUp'){e.preventDefault();S.act=Math.max(0,S.act-1);renderList()}
+ else if(e.key==='ArrowRight'&&it&&it.exp&&e.target.selectionStart===e.target.value.length){e.preventDefault();S.exp=it.a.id;S.act++;renderList()}
+ else if(e.key==='ArrowLeft'&&S.exp&&e.target.selectionStart===0){e.preventDefault();const id=S.exp;S.exp=null;S.act=items().findIndex(x=>x.a&&x.a.id===id&&!x.opt);renderList()}
+ else if(e.key==='Enter'){e.preventDefault();if(e.metaKey)S.nr=true;if(S.v==='D'&&!S.q.trim()&&!S.pick)act({t:'agent',a:AG.find(x=>x.id===S.def)});else act(it)}
+ else if(e.key==='Escape'){e.preventDefault();if(S.pick){S.pick=false;renderList()}else close()}
+});
+document.addEventListener('keyup',e=>{if(e.key==='Alt'&&S.altHeld){S.altHeld=false;S.nr=false;if(S.open)renderList()}});
+
+function setVariant(v){
+ S.v=v;S.open=false;S.q='';S.target=null;S.pick=false;S.hk=null;S.nr=false;S.toast=null;
+ const d=VAR[v];
+ $('seg').innerHTML=Object.keys(VAR).map(k=>`<button class="${k===v?'on':''}" data-v="${k}">${VAR[k].tab}</button>`).join('');
+ $('desc').innerHTML=d.desc;$('try').innerHTML=d.tryit;
+ $('pc').innerHTML=`<div><h4>Good</h4><ul>${d.pros.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h4>Cost</h4><ul>${d.cons.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+ renderAll();
+}
+$('seg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');b&&setVariant(b.dataset.v)});
+setVariant('D');
+</script>
+</body></html>
