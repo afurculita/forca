@@ -8,6 +8,12 @@ import {
   type TabChatAnswer,
   type TabChatAskRequest
 } from '../../../shared/fleet/tab-chat/tab-chat-prompt'
+import {
+  buildEnglishLinePrompt,
+  parseEnglishLineReply,
+  type EnglishLineAnswer,
+  type EnglishLineRequest
+} from '../../../shared/fleet/tab-chat/english-line-prompt'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import {
   prepareLocalCommitMessageAgentEnv,
@@ -35,11 +41,49 @@ export async function askTabChat(
   request: TabChatAskRequest,
   signal?: AbortSignal
 ): Promise<TabChatAnswer> {
+  const raw = await runHaiku(
+    host,
+    `fleet-tab-chat:${request.tabId}`,
+    buildTabChatPrompt(request),
+    signal
+  )
+  const answer = parseTabChatReply(raw)
+  if (!answer) {
+    throw new TabChatUserError('The model gave an empty answer.')
+  }
+  return answer
+}
+
+/** The English line in terminals (step 4): one command, or "this needs several steps". */
+export async function askEnglishLine(
+  host: TabChatHost,
+  request: EnglishLineRequest,
+  signal?: AbortSignal
+): Promise<EnglishLineAnswer> {
+  const raw = await runHaiku(
+    host,
+    `fleet-english-line:${request.laneId}`,
+    buildEnglishLinePrompt(request),
+    signal
+  )
+  const answer = parseEnglishLineReply(raw)
+  if (!answer) {
+    throw new TabChatUserError('The model did not answer with a command.')
+  }
+  return answer
+}
+
+async function runHaiku(
+  host: TabChatHost,
+  lane: string,
+  prompt: string,
+  signal?: AbortSignal
+): Promise<string> {
   const localEnv = await prepareLocalCommitMessageAgentEnv(AGENT, host.getAgentEnvironment())
   if (!localEnv.ok) {
     throw new TabChatUserError(localEnv.error)
   }
-  const lane = `fleet-tab-chat:${request.tabId}`
+  // A new question on the same lane replaces the one still running.
   cancelLocalGeneration(OPERATION, cwd, lane)
   const cancel = (): void => cancelLocalGeneration(OPERATION, cwd, lane)
   signal?.addEventListener('abort', cancel, { once: true })
@@ -51,7 +95,7 @@ export async function askTabChat(
         model: MODEL,
         ...(agentCommandOverride ? { agentCommandOverride } : {})
       },
-      prompt: buildTabChatPrompt(request),
+      prompt,
       target: { kind: 'local', cwd, laneId: lane, ...(localEnv.env ? { env: localEnv.env } : {}) },
       operation: OPERATION,
       spawnAgent: spawnSourceControlAgent,
@@ -60,11 +104,7 @@ export async function askTabChat(
     if (!result.success) {
       throw new TabChatUserError(result.error)
     }
-    const answer = parseTabChatReply(result.rawOutput)
-    if (!answer) {
-      throw new TabChatUserError('The model gave an empty answer.')
-    }
-    return answer
+    return result.rawOutput
   } finally {
     signal?.removeEventListener('abort', cancel)
   }

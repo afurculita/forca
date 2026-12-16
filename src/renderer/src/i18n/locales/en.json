@@ -36799,7 +36799,17 @@
       "letItActHint": "Start an agent chat that can click, type and run things here",
       "unfold": "Put the chat back on the left",
       "collapse": "Shrink (⌥Space)",
-      "noTab": "Nothing to ask about in this tab."
+      "noTab": "Nothing to ask about in this tab.",
+      "english": {
+        "thinking": "Turning this into a command…",
+        "run": "↵ run · esc clear",
+        "risky": "Careful: this can delete or change things. Press ↵ twice to run.",
+        "armed": "Press ↵ again to run · esc clear",
+        "task": "This needs several steps.",
+        "commandOnly": "Just give me a command",
+        "close": "esc close",
+        "badge": "English"
+      }
     },
     "sidebarWork": {
       "hidePhases": "Hide phases",

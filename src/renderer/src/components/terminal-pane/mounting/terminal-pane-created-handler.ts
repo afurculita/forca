@@ -29,6 +29,7 @@ import type { TerminalPaneManagerOptionsContext } from './terminal-pane-mount-co
 import { installTerminalPaneInputHandling } from '../input/terminal-pane-pane-input'
 import { installTerminalPaneLinkHandling } from '../links/terminal-pane-pane-links'
 import { scheduleRuntimeGraphSync } from '@/runtime/sync-runtime-graph/graph-sync-scheduler'
+import { installEnglishLine } from '@/fleet/tab-chat/english-line'
 
 export function createTerminalPaneCreatedHandler(
   context: TerminalPaneManagerOptionsContext
@@ -215,6 +216,13 @@ export function createTerminalPaneCreatedHandler(
           }
         : ptyDeps.restoredPtyIdByLeafId,
       restoredLeafId: pane.leafId
+    })
+    // Forca fork: plain English at the prompt. After connectPanePty so its OSC 133 handler sees marks first.
+    installEnglishLine({
+      pane,
+      tabId: deps.tabId,
+      worktreeId: deps.worktreeId,
+      getCwd: () => paneCwdRef.current.get(pane.id)?.cwd ?? ''
     })
     ptyDeps.startup = null
     const nextInitialCwdState = clearQueuedInitialCwdAfterFirstPane(

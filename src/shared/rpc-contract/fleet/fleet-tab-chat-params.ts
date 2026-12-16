@@ -10,6 +10,11 @@ import {
   TAB_CHAT_SELECTION_CHARS,
   TAB_CHAT_TURN_CHARS
 } from '../../fleet/tab-chat/tab-chat-prompt'
+import {
+  ENGLISH_LINE_LABEL_CHARS,
+  ENGLISH_LINE_RECENT_CHARS,
+  ENGLISH_LINE_REQUEST_CHARS
+} from '../../fleet/tab-chat/english-line-prompt'
 
 export const FleetTabChatAskParams = lazyZodSchema(() =>
   z.object({
@@ -33,5 +38,16 @@ export const FleetTabChatAskParams = lazyZodSchema(() =>
         facts: z.record(z.string().max(60), z.string().max(TAB_CHAT_LABEL_CHARS)).optional()
       })
       .optional()
+  })
+)
+
+export const FleetTabChatCommandParams = lazyZodSchema(() =>
+  z.object({
+    laneId: z.string().min(1).max(500),
+    request: z.string().min(1).max(ENGLISH_LINE_REQUEST_CHARS),
+    cwd: z.string().max(ENGLISH_LINE_LABEL_CHARS),
+    platform: z.string().max(ENGLISH_LINE_LABEL_CHARS),
+    recent: z.string().max(ENGLISH_LINE_RECENT_CHARS),
+    commandOnly: z.boolean().optional()
   })
 )

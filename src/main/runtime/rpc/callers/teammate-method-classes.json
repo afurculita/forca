@@ -1004,6 +1004,7 @@
     "fleetIcons.aiPick",
     "fleetSubagentSummary.summarize",
     "fleetTabChat.ask",
+    "fleetTabChat.command",
     "fleetCommandOutput.tail",
     "fleetKeybindings.reload",
     "fleetSessionRecap.catchUp",
