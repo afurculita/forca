@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { CommentMarkdownAsync } from '@/components/comment-markdown/comment-markdown-lazy'
@@ -6,6 +6,11 @@ import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-typ
 import { askAboutTab, refreshTabChatContext } from './tab-chat-ask-client'
 import { KIND_ICON } from './tab-chat-frame'
 import { HudComposer } from './HudComposer'
+import {
+  lastTabAttachmentAt,
+  tabAttachmentPending,
+  type TabChatAttachment
+} from './tab-chat-attachments'
 import { useTabChat, useTabChatThread } from './tab-chat-store'
 import { contextChipLabel, selectionLineCount } from './tab-context-build'
 import { tabChatKind } from './tab-context-read'
@@ -40,6 +45,48 @@ export function TabChatQuickBody({
   const KindIcon = KIND_ICON[kind]
   const { patchThread } = useTabChat.getState()
   const context = thread.context
+  // The tab rides on the first question: before it, its chip sits in the box; after, on the
+  // message, where × still stops sending it. A new page or folder gets a new chip in the box.
+  const pending = tabAttachmentPending(thread)
+  const liveTabAt = pending ? -1 : lastTabAttachmentAt(thread.turns)
+  const tabChip = thread.contextOff ? (
+    <Chip
+      key="tab"
+      off
+      label={context ? contextChipLabel(context) : tab.label}
+      action={`${t('fleet.tabChat.contextOff', 'Tab content off')}. ${t('fleet.tabChat.contextOn', 'Send the tab again')}`}
+      onClick={() => patchThread(tab.id, { contextOff: false })}
+    >
+      <KindIcon aria-hidden className="size-3" />
+    </Chip>
+  ) : (
+    <Chip
+      key="tab"
+      label={context ? contextChipLabel(context) : tab.label}
+      action={t('fleet.tabChat.contextRemove', 'Ask without this tab')}
+      onClick={() => patchThread(tab.id, { contextOff: true })}
+    >
+      <KindIcon aria-hidden className="size-3" />
+    </Chip>
+  )
+  const selectionChip =
+    !thread.contextOff && !thread.selectionOff && context?.selection ? (
+      <Chip
+        key="selection"
+        label={t('fleet.tabChat.selection', 'Selection · {{count}} lines', {
+          count: selectionLineCount(context.selection)
+        })}
+        action={t('fleet.tabChat.selectionRemove', 'Ask without the selection')}
+        onClick={() => patchThread(tab.id, { selectionOff: true })}
+      />
+    ) : null
+  const boxChips =
+    pending || selectionChip ? (
+      <>
+        {pending ? tabChip : null}
+        {selectionChip}
+      </>
+    ) : null
 
   return (
     <>
@@ -57,9 +104,24 @@ export function TabChatQuickBody({
         ) : null}
         {thread.turns.map((turn, index) =>
           turn.role === 'user' ? (
-            <div key={index} data-tab-chat-turn="user" data-hud-part="user">
-              {turn.text}
-            </div>
+            <Fragment key={index}>
+              {turn.attached?.length ? (
+                <div data-hud-part="attachments sent" data-tab-chat-attachments={index}>
+                  {turn.attached.map((item) =>
+                    item.kind === 'tab' && index === liveTabAt ? (
+                      tabChip
+                    ) : (
+                      <SentChip key={item.kind} item={item}>
+                        {item.kind === 'tab' ? <KindIcon aria-hidden className="size-3" /> : null}
+                      </SentChip>
+                    )
+                  )}
+                </div>
+              ) : null}
+              <div data-tab-chat-turn="user" data-hud-part="user">
+                {turn.text}
+              </div>
+            </Fragment>
           ) : (
             <div key={index} data-tab-chat-turn="assistant" className="max-w-full select-text">
               <CommentMarkdownAsync content={turn.text} />
@@ -78,36 +140,6 @@ export function TabChatQuickBody({
         ) : null}
       </div>
 
-      <div className="flex shrink-0 flex-wrap gap-1.5 px-4 pb-1">
-        {thread.contextOff ? (
-          <Chip
-            off
-            label={t('fleet.tabChat.contextOff', 'Tab content off')}
-            action={t('fleet.tabChat.contextOn', 'Send the tab again')}
-            onClick={() => patchThread(tab.id, { contextOff: false })}
-          >
-            <KindIcon aria-hidden className="size-3" />
-          </Chip>
-        ) : (
-          <Chip
-            label={context ? contextChipLabel(context) : tab.label}
-            action={t('fleet.tabChat.contextRemove', 'Ask without this tab')}
-            onClick={() => patchThread(tab.id, { contextOff: true })}
-          >
-            <KindIcon aria-hidden className="size-3" />
-          </Chip>
-        )}
-        {!thread.contextOff && !thread.selectionOff && context?.selection ? (
-          <Chip
-            label={t('fleet.tabChat.selection', 'Selection · {{count}} lines', {
-              count: selectionLineCount(context.selection)
-            })}
-            action={t('fleet.tabChat.selectionRemove', 'Ask without the selection')}
-            onClick={() => patchThread(tab.id, { selectionOff: true })}
-          />
-        ) : null}
-      </div>
-
       {footer}
       <HudComposer
         tabId={tab.id}
@@ -115,6 +147,7 @@ export function TabChatQuickBody({
         hasSelection={!thread.contextOff && !thread.selectionOff && Boolean(context?.selection)}
         hasTurns={thread.turns.length > 0}
         busy={thread.busy}
+        attachments={boxChips}
         onSend={(text) => void askAboutTab(tab, text)}
       />
       <div data-hud-part="foot">
@@ -124,6 +157,22 @@ export function TabChatQuickBody({
         <span>{t('fleet.tabChat.keysHud', '↵ ask · ⇧↵ new line · ⌥Space hide')}</span>
       </div>
     </>
+  )
+}
+
+/** An attachment a message was sent with; only the live tab chip can be switched off. */
+function SentChip({
+  item,
+  children
+}: {
+  item: TabChatAttachment
+  children?: React.ReactNode
+}): React.JSX.Element {
+  return (
+    <span data-hud-part="chip" data-tab-chat-attachment={item.kind}>
+      {children}
+      <span className="truncate">{item.label}</span>
+    </span>
   )
 }
 
