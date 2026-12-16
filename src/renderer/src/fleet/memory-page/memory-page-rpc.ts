@@ -21,6 +21,21 @@ export const memoryPageRpc = {
       id,
       ...change
     }),
+  /** Forgets one fact; the history row's id comes back, for Undo. */
+  forget: (scopeKey: string, words: string) =>
+    callRuntimeRpc<{ status: string; historyId?: string | null }>(LOCAL, 'memory.forget', {
+      scopeKey,
+      words
+    }),
+  /** Rewrites a fact, or (with `topic`) moves it to another topic. */
+  replace: (scopeKey: string, words: string, next: string, topic?: string) =>
+    callRuntimeRpc<{ status: string; result?: { status: string } }>(LOCAL, 'memory.replace', {
+      scopeKey,
+      words,
+      with: next,
+      ...(topic ? { topic } : {})
+    }),
+  undo: (id: string) => callRuntimeRpc(LOCAL, 'memory.undo', { id }),
   /** Keep health, money and family facts, on this machine only. */
   setPrivate: (keep: boolean) =>
     callRuntimeRpc<{ keep: boolean }>(LOCAL, 'memory.private', { keep }),

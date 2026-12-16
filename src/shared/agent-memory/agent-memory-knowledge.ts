@@ -5,6 +5,8 @@ export type AgentMemoryKnowledgeNote = {
   title: string
   /** ISO time of the last change. */
   updated: string
+  /** The first line of text under the title, cut short. */
+  snippet: string
 }
 
 /** A safe file name for a note's title: "Release checklist" → "release-checklist.md"; null for none. */
@@ -27,6 +29,15 @@ export function isKnowledgeNoteName(name: string): boolean {
 export function knowledgeNoteTitle(name: string, text: string): string {
   const heading = /^#\s+(.+)$/m.exec(text)?.[1]?.trim()
   return heading || name.replace(/\.md$/i, '').replace(/-/g, ' ')
+}
+
+/** The first line of prose, for the notes list. */
+export function knowledgeNoteSnippet(text: string): string {
+  const line = text
+    .split(/\r?\n/)
+    .map((entry) => entry.replace(/^[-*>\s]+/, '').trim())
+    .find((entry) => entry !== '' && !entry.startsWith('#'))
+  return (line ?? '').slice(0, 140)
 }
 
 /** `name`, or "name-2.md", "name-3.md"… when taken. */

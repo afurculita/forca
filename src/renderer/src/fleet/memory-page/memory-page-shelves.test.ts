@@ -32,26 +32,22 @@ describe('memory page shelves', () => {
     expect(you.factCount).toBe(1)
   })
 
-  it('shows every topic of a project with no facts yet', () => {
-    const [, project] = memoryShelves(overview('', ''))
-    expect(project.topics.map((topic) => topic.id)).toEqual([
-      'conventions',
-      'lessons',
-      'facts',
-      'decisions'
-    ])
-  })
-
   it('shows the empty sensitive topics once the person keeps such facts', () => {
     const [you] = memoryShelves(overview('', '', true))
     expect(you.topics.map((topic) => topic.id)).toContain('money')
   })
 
-  it('sorts project facts by kind and hides empty kinds', () => {
+  it('sorts project facts by kind, and keeps every kind to add into', () => {
     const [, project] = memoryShelves(
       overview('', '- 2026-12-15 Lesson: run tests first\n- 2026-12-14 Fact: plans live in Tasks')
     )
-    expect(project.topics.map((topic) => topic.id)).toEqual(['lessons', 'facts'])
+    const counts = project.topics.map((topic) => [topic.id, topic.facts.length])
+    expect(counts).toEqual([
+      ['conventions', 0],
+      ['lessons', 1],
+      ['facts', 1],
+      ['decisions', 0]
+    ])
   })
 
   it('labels days without the year this year', () => {

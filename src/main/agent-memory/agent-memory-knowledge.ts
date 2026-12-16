@@ -8,6 +8,7 @@ import {
   freeKnowledgeNoteName,
   isKnowledgeNoteName,
   knowledgeNoteName,
+  knowledgeNoteSnippet,
   knowledgeNoteTitle
 } from '../../shared/agent-memory/agent-memory-knowledge'
 import { type AgentMemoryFiles, announceAgentMemoryWrite } from './agent-memory-files'
@@ -32,6 +33,7 @@ export function createAgentMemoryKnowledge(deps: { files: AgentMemoryFiles; root
         return {
           name,
           title: knowledgeNoteTitle(name, text ?? ''),
+          snippet: knowledgeNoteSnippet(text ?? ''),
           updated: info?.mtime.toISOString() ?? ''
         }
       })

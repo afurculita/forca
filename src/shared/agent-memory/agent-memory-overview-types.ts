@@ -1,5 +1,6 @@
 import type { BotMemoryHistoryView } from '../bots/bot-memory-history'
 import type { AgentMemoryInboxEntry } from './agent-memory-inbox'
+import type { AgentMemoryKnowledgeNote } from './agent-memory-knowledge'
 import type { AgentMemoryTopic } from './agent-memory-topics'
 
 /** One scope's whole MEMORY.md, as Settings → Memory shows it. */
@@ -18,6 +19,8 @@ export type AgentMemoryOverview = {
   private: { keep: boolean }
   /** Forca fork: the project of the workspace the page was opened for; null for none. */
   current?: string | null
+  /** Forca fork: the general knowledge base's notes, newest first. */
+  knowledge?: AgentMemoryKnowledgeNote[]
 }
 
 /** The git sync between the person's machines; `remote` never shows a token. */
