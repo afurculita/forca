@@ -1,0 +1,125 @@
+import { describe, expect, it } from 'vitest'
+import {
+  READING_PLAN_HEAD_CHARS,
+  READING_PLAN_INPUT_CHARS,
+  buildReadingPlanPrompt,
+  fitPlanBlocks,
+  planHead
+} from './reading-plan'
+import { checkReadingPlan, extractPlanJson, parseReadingPlan } from './reading-plan-check'
+
+const IDS = ['b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6']
+
+describe('fitPlanBlocks', () => {
+  it('sends a one-line head and the full length of each block', () => {
+    const text = `Line one\n\n  line two ${'x'.repeat(400)}`
+    const [block] = fitPlanBlocks([{ id: 'b0', kind: 'para', text }])
+    expect(block?.head.startsWith('Line one line two')).toBe(true)
+    expect(block?.head.length).toBe(READING_PLAN_HEAD_CHARS)
+    expect(block?.length).toBe(text.length)
+  })
+
+  it('stops at the input budget and keeps the start of the page', () => {
+    const blocks = Array.from({ length: 1000 }, (_, index) => ({
+      id: `b${index}`,
+      kind: 'para' as const,
+      text: 'y'.repeat(300)
+    }))
+    const fitted = fitPlanBlocks(blocks)
+    expect(fitted.length).toBeLessThan(1000)
+    expect(fitted[0]?.id).toBe('b0')
+    const prompt = buildReadingPlanPrompt({ pageId: 'p', url: 'u', title: 't', blocks: fitted })
+    expect(prompt.length).toBeLessThan(READING_PLAN_INPUT_CHARS + 4000)
+  })
+})
+
+describe('buildReadingPlanPrompt', () => {
+  it('lists the page and its blocks, and is ASCII only', () => {
+    const prompt = buildReadingPlanPrompt({
+      pageId: 'p',
+      url: 'https://example.com/a',
+      title: 'A title',
+      blocks: [{ id: 'b0', kind: 'heading', head: 'Intro', length: 5 }]
+    })
+    expect(prompt).toContain('Address: https://example.com/a')
+    expect(prompt).toContain('b0 | heading | 5 | Intro')
+    expect(planHead(`a${String.fromCharCode(160)}b`)).toBe('a b')
+    expect([...prompt].every((char) => char.charCodeAt(0) < 128)).toBe(true)
+  })
+})
+
+describe('parseReadingPlan', () => {
+  it('reads a plan inside a code fence and drops unknown ids', () => {
+    const raw = [
+      'Here it is:',
+      '```json',
+      JSON.stringify({
+        shape: 'article',
+        summary: [
+          { text: '  First   point ', from: ['b1', 'zz'] },
+          { text: 'No source', from: ['zz'] },
+          { text: 'Second', from: ['b4'] },
+          { text: 'Third', from: ['b5'] },
+          { text: 'Fourth', from: ['b6'] }
+        ],
+        outline: [
+          { id: 'b3', label: 'Later' },
+          { id: 'b0', label: 'Start' },
+          { id: 'nope', label: 'x' }
+        ],
+        lift: [],
+        fold: [{ ids: ['b5', 'b6', 'b9'], label: '2 +1 replies' }],
+        hide: ['b2', 'b99']
+      }),
+      '```'
+    ].join('\n')
+    const plan = parseReadingPlan(raw, IDS)
+    expect(plan).toEqual({
+      shape: 'article',
+      summary: [
+        { text: 'First point', from: ['b1'] },
+        { text: 'Second', from: ['b4'] },
+        { text: 'Third', from: ['b5'] }
+      ],
+      outline: [
+        { id: 'b0', label: 'Start' },
+        { id: 'b3', label: 'Later' }
+      ],
+      lift: [],
+      fold: [{ ids: ['b5', 'b6'], label: '2 +1 replies' }],
+      hide: ['b2'],
+      checklist: []
+    })
+  })
+
+  it('gives each block one role and never links to a hidden block', () => {
+    const plan = checkReadingPlan(
+      {
+        shape: 'thread',
+        summary: [{ text: 'From a hidden block', from: ['b3'] }],
+        outline: [{ id: 'b3', label: 'Hidden' }],
+        lift: ['b4', 'b4'],
+        fold: [{ ids: ['b4', 'b5'], label: 'Bots' }, { ids: ['b5'] }],
+        hide: ['b5', 'b3'],
+        checklist: ['b3', 'b1']
+      },
+      IDS
+    )
+    expect(plan?.lift).toEqual(['b4'])
+    expect(plan?.fold).toEqual([{ ids: ['b5'], label: 'Bots' }])
+    expect(plan?.hide).toEqual(['b3'])
+    expect(plan?.summary).toEqual([])
+    expect(plan?.outline).toEqual([])
+    expect(plan?.checklist).toEqual(['b1'])
+  })
+
+  it('reads later shapes as an article and rejects anything that is not a plan', () => {
+    expect(checkReadingPlan({ shape: 'news' }, IDS)?.shape).toBe('article')
+    expect(checkReadingPlan({ shape: 'docs', summary: 'x' }, IDS)?.summary).toEqual([])
+    expect(parseReadingPlan('no json here', IDS)).toBeNull()
+    expect(parseReadingPlan('{"shape": "poem"}', IDS)).toBeNull()
+    expect(parseReadingPlan('{"summary": []}', IDS)).toBeNull()
+    expect(parseReadingPlan('{broken', IDS)).toBeNull()
+    expect(extractPlanJson('[1, 2]')).toBeNull()
+  })
+})

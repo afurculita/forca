@@ -1,0 +1,55 @@
+// Forca fork only: a fake `claude -p` for the reading view's layout plan
+// (fleet/plans/reading-mode.md, step 2). It logs the prompt and answers with a fixed plan built from
+// the real block ids in the prompt. No model is called.
+//   /shaped pages: a plan after a short wait (so the test can watch the view before and after).
+//   /broken pages: the call fails.
+//   anything else: a reply with no plan in it.
+const fs = require('node:fs')
+
+const [log, ...args] = process.argv.slice(2)
+
+if (args.includes('--version') || args.includes('-v')) {
+  process.stdout.write('2.1.280 (Claude Code)\n')
+  process.exit(0)
+}
+
+let prompt = ''
+process.stdin.setEncoding('utf8')
+process.stdin.on('data', (chunk) => {
+  prompt += String(chunk)
+})
+process.stdin.on('end', () => {
+  fs.appendFileSync(log, `${JSON.stringify({ args, prompt })}\n`)
+  const lines = prompt.split('\n')
+  const address = (lines.find((line) => line.startsWith('Address: ')) ?? '').slice(9)
+  if (address.includes('/broken')) {
+    process.stderr.write('stub: the model is down\n')
+    process.exit(1)
+  }
+  if (!address.includes('/shaped')) {
+    process.stdout.write('I could not decide.\n')
+    return
+  }
+  const blocks = lines
+    .map((line) => /^(b\d+) \| (\w+) \| (\d+) \| (.*)$/.exec(line))
+    .filter(Boolean)
+    .map((match) => ({ id: match[1], kind: match[2], head: match[4] }))
+  const find = (word) => blocks.filter((block) => block.head.includes(word)).map((b) => b.id)
+  const plan = {
+    shape: 'article',
+    summary: [
+      { text: 'Calm pages let the words carry the meaning.', from: find('P3.') },
+      { text: 'Short lines and a calm serif help.', from: find('P12.') },
+      { text: 'This bullet points nowhere and is dropped.', from: ['b9999'] }
+    ],
+    outline: blocks
+      .filter((block) => block.kind === 'heading')
+      .map((block) => ({ id: block.id, label: block.head })),
+    lift: [],
+    fold: [{ ids: find('FOLDME'), label: '3 +1 replies' }],
+    hide: [...find('HIDEME'), 'b9998']
+  }
+  setTimeout(() => {
+    process.stdout.write(`\`\`\`json\n${JSON.stringify(plan)}\n\`\`\`\n`)
+  }, 3000)
+})

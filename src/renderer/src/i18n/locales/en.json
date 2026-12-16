@@ -36475,7 +36475,22 @@
       "theme": "Theme",
       "themeLight": "Light",
       "themeSepia": "Sepia",
-      "themeDark": "Dark"
+      "themeDark": "Dark",
+      "aiSummary": "AI summary",
+      "toSource": "Go to where this comes from",
+      "contents": "Contents",
+      "onThisPage": "On this page",
+      "showAs": "Show as",
+      "shapeArticle": "Article",
+      "shapeDocs": "Docs",
+      "shapeThread": "Thread",
+      "shapeHowto": "How-to",
+      "shapePlain": "Plain",
+      "answer": "The answer",
+      "youNeed": "You need",
+      "folded": "{{count}} folded",
+      "copy": "Copy",
+      "copied": "Copied"
     },
     "browserContainers": {
       "openIn": "Open in container",

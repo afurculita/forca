@@ -1013,6 +1013,7 @@
     "fleetTabChat.ask",
     "fleetTabChat.command",
     "fleetTabChat.guardTerminal",
+    "fleetReading.plan",
     "fleetSharedTabs.setReadOnlyTerminals",
     "fleetCommandOutput.tail",
     "fleetKeybindings.reload",
