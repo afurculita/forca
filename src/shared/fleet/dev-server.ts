@@ -10,6 +10,8 @@ export type FleetDevServerInfo = {
   commandLine: string | null
   /** The Forca terminal whose shell started this process, or null when none did. */
   ptyId: string | null
+  /** The workspace that terminal belongs to. */
+  ptyWorktreeId: string | null
   /** True when the process is the job in front in its terminal, so Ctrl+C reaches it. */
   foreground: boolean
 }
