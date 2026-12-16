@@ -1,0 +1,291 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Tasks inside the chat: variants</title>
+<style>
+body{margin:0;background:var(--background,#141414);color:var(--foreground,#e8e8e8);font:13px/1.45 var(--font-sans,-apple-system,system-ui,sans-serif)}
+nav.pick{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+nav.pick button{background:var(--secondary,#262626);color:var(--secondary-foreground,#e8e8e8);border:1px solid var(--border,#333);border-radius:var(--radius,8px);padding:5px 10px;cursor:pointer;font:inherit}
+nav.pick button:hover{background:var(--accent,#2f2f2f);color:var(--accent-foreground,#fff)}
+nav.pick button.on{border-color:var(--primary,#e8783a);box-shadow:inset 0 0 0 1px var(--primary,#e8783a)}
+.note{color:var(--muted-foreground,#999);margin:0 0 10px;max-width:900px}
+.note b{color:var(--foreground,#e8e8e8)}
+.v{display:none}.v.on{display:block}
+.hide{display:none!important}
+
+/* fixed palette for the app mock, matched to the screenshot */
+.mock{--bg:#1e1e1e;--bg2:#252525;--card:#2b2b2b;--line:#343434;--fg:#e6e6e6;--mut:#8d8d8d;--grn:#3fb950;--amb:#d6a23a;--blu:#5b9cff;--acc:#e8783a;
+ background:var(--bg);color:var(--fg);border-radius:var(--radius,10px);border:1px solid var(--line);overflow:hidden;position:relative;font-size:12.5px;display:flex;min-height:430px}
+.mock *{box-sizing:border-box}
+.side{width:200px;flex:none;background:#191919;border-right:1px solid var(--line);padding:10px 6px}
+.side .sec{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:6px 8px 3px}
+.srow{display:flex;gap:7px;align-items:center;padding:5px 8px;border-radius:6px;white-space:nowrap;overflow:hidden}
+.srow.cur{background:#2c2c2c}
+.pane{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+.tabs{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--line);background:#191919}
+.tab{padding:5px 10px;border-radius:7px 7px 0 0;color:var(--mut);white-space:nowrap;display:flex;gap:6px;align-items:center}
+.tab.on{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-bottom:0;margin-bottom:-1px}
+.body{flex:1;display:flex;min-height:0}
+.chat{flex:1;display:flex;flex-direction:column;min-width:0}
+.msgs{flex:1;padding:14px 18px;display:flex;flex-direction:column;gap:9px;overflow:auto}
+.me{align-self:flex-end;background:#2f2f2f;border-radius:10px;padding:7px 11px;max-width:70%}
+.ai{color:#d4d4d4;max-width:88%}
+.tool{color:var(--mut);font:11.5px ui-monospace,Menlo,monospace}
+.strip{border-top:1px solid var(--line)}
+.line{display:flex;align-items:center;gap:8px;padding:6px 14px;font-size:12px;white-space:nowrap;cursor:pointer}
+.line:hover{background:#262626}
+.line .m{color:var(--mut);overflow:hidden;text-overflow:ellipsis}
+.line .r{margin-left:auto;color:var(--mut);display:flex;gap:8px;align-items:center}
+.ic{width:14px;height:14px;display:inline-grid;place-items:center;color:var(--mut);flex:none}
+.dot{width:7px;height:7px;border-radius:50%;flex:none;display:inline-block}
+.g{background:var(--grn)}.a{background:var(--amb)}.b{background:var(--blu)}.n{background:#555}.d{background:#6f6f6f}
+.pulse{box-shadow:0 0 0 0 #3fb95088;animation:p 1.6s infinite}
+@keyframes p{70%{box-shadow:0 0 0 6px #3fb95000}100%{box-shadow:0 0 0 0 #3fb95000}}
+.composer{margin:8px 12px 10px;border:1px solid var(--line);border-radius:10px;background:#232323}
+.composer .in{padding:10px 12px;color:var(--mut)}
+.composer .ft{display:flex;gap:10px;align-items:center;padding:5px 10px;border-top:1px solid #2c2c2c;color:var(--mut);font-size:11px}
+.key{font:11px ui-monospace,Menlo,monospace;color:#bdbdbd;background:#2e2e2e;border:1px solid #3a3a3a;border-radius:5px;padding:0 5px}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid #3a3a3a;background:#2a2a2a;border-radius:999px;padding:2px 9px;cursor:pointer;white-space:nowrap}
+.chip:hover{border-color:#555}
+.chip.now{border-color:#2f6b3a;background:#1d2b20;color:#cfe9d3}
+.btn{border:1px solid #3d3d3d;background:#2c2c2c;color:var(--fg);border-radius:6px;padding:2px 8px;font-size:11px;cursor:pointer}
+.btn.pri{background:var(--fg);color:#111;border-color:var(--fg)}
+.link{color:var(--mut);font-size:11px;cursor:pointer}.link:hover{color:var(--fg)}
+.panel{border-top:1px solid var(--line);background:#212121;padding:8px 14px 10px}
+.trow{display:flex;gap:8px;align-items:center;padding:4px 6px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.trow:hover{background:#2a2a2a}
+.trow .t{overflow:hidden;text-overflow:ellipsis}
+.trow .r{margin-left:auto;color:var(--mut);font-size:11px;display:flex;gap:6px;align-items:center}
+.trow.cur{background:#1d2b20;box-shadow:inset 2px 0 0 var(--grn)}
+.done{color:var(--mut);text-decoration:line-through;text-decoration-color:#555}
+.sub{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:8px 6px 3px}
+.detail{margin:2px 6px 6px 21px;padding:8px 10px;border-left:2px solid #3a3a3a;color:#c8c8c8;font-size:12px}
+.detail .ho{margin-top:6px;padding:6px 8px;border-radius:6px;background:#1f2a33;border:1px solid #2c4256}
+.bar{height:4px;background:#333;border-radius:3px;overflow:hidden;flex:none}
+.bar i{display:block;height:100%;background:var(--grn)}
+.pop{position:absolute;z-index:5;background:#262626;border:1px solid #3d3d3d;border-radius:10px;box-shadow:0 14px 40px #000b;padding:8px}
+.drawer{width:300px;flex:none;border-left:1px solid var(--line);background:#212121;display:flex;flex-direction:column}
+.drawer .hd{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+.dtabs{display:flex;gap:4px}
+.dtabs span{padding:2px 8px;border-radius:6px;color:var(--mut);cursor:pointer}.dtabs span.on{background:#2e2e2e;color:var(--fg)}
+.step{display:flex;align-items:center;gap:0;flex:1;min-width:0}
+.st{display:flex;align-items:center;gap:5px;padding:2px 7px;border-radius:999px;cursor:pointer;white-space:nowrap;color:var(--mut)}
+.st:hover{background:#2c2c2c}
+.st.ok{color:#9a9a9a}.st.cur{color:#cfe9d3;background:#1d2b20;border:1px solid #2f6b3a}
+.st.todo{color:#777}
+.conn{height:1px;width:14px;background:#444;flex:none}
+.ev{display:flex;gap:8px;align-items:center;border:1px solid #333;background:#232323;border-radius:8px;padding:5px 9px;font-size:12px;cursor:pointer;max-width:88%}
+.ev:hover{border-color:#4a4a4a}
+.ev .r{margin-left:auto;display:flex;gap:6px;align-items:center}
+.ev.q{border-color:#5a4a22;background:#2a2417}
+.pin{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;padding:5px 12px;background:#1d2b20ee;border-bottom:1px solid #2f6b3a;font-size:12px;color:#cfe9d3;cursor:pointer}
+.hover{position:absolute;left:206px;top:120px;width:250px;z-index:5;background:#262626;border:1px solid #3d3d3d;border-radius:10px;box-shadow:0 14px 40px #000b;padding:10px}
+.cap{color:var(--muted-foreground,#999);font-size:12px;margin:8px 0 16px;max-width:900px}
+.cap b{color:var(--foreground,#e8e8e8)}
+</style></head><body>
+
+<p class="note">Two needs: <b>(1) see at a glance which task the agent is on</b>, and <b>(2) open the goal's tasks without leaving the chat</b>. Each variant is clickable. Data: goal "Work in Forca", phase D in progress, one open decision, one follow-up.</p>
+<nav class="pick" id="pick"></nav>
+
+<!-- 1 -->
+<section class="v" data-name="1 · Now chip + expand in place">
+<div class="mock"><div class="pane"><div class="tabs"><div class="tab on">✳ plan the icon</div></div>
+<div class="body"><div class="chat"><div class="msgs">
+ <div class="me">go on</div><div class="tool">$ orca fleet-tasks update LOCAL-223 --status "In progress"</div><div class="ai">Starting phase D: goal approval and handoff notes…</div>
+</div>
+<div class="strip">
+ <div class="line" data-toggle="p1"><span class="ic">◎</span><b>Work in Forca</b>
+  <span class="chip now" style="padding:0 8px"><span class="dot g pulse"></span><span class="key">LOCAL-223</span>D · Approval and handoffs</span>
+  <span class="r">3 of 4 · 1 decision <span id="c1">▾</span></span></div>
+ <div class="panel hide" id="p1">
+  <div style="display:flex;gap:10px;align-items:center;margin:0 6px 4px"><div class="bar" style="width:160px"><i style="width:75%"></i></div><span class="link">3 of 4 phases · 1 decision · 1 follow-up</span><span class="link" style="margin-left:auto">Open in Tasks ↗</span></div>
+  <div class="sub">Phases</div>
+  <div class="trow"><span class="dot d"></span><span class="key">LOCAL-220</span><span class="t done">A · Work in the sidebar</span></div>
+  <div class="trow"><span class="dot d"></span><span class="key">LOCAL-221</span><span class="t done">B · Start a phase</span></div>
+  <div class="trow" data-toggle="d1"><span class="dot d"></span><span class="key">LOCAL-222</span><span class="t done">C · Answer decisions inline</span><span class="r">handoff ▸</span></div>
+  <div class="detail hide" id="d1">Shipped 579323567. <div class="ho"><b>Handoff:</b> goals need Draft/Approved; reuse handoffsFor in start-phase-chat.ts.</div></div>
+  <div class="trow cur"><span class="dot g pulse"></span><span class="key">LOCAL-223</span><span class="t">D · Approval and handoffs</span><span class="r">this chat · now</span></div>
+  <div class="sub">Needs you</div>
+  <div class="trow" data-toggle="q1"><span class="dot a"></span><span class="key">LOCAL-224</span><span class="t">Decide: one worktree per parallel chat?</span><span class="r"><span class="btn">Answer</span></span></div>
+  <div class="detail hide" id="q1"><span class="btn">(1) main checkout</span> <span class="btn">(2) worktree each</span> <span class="btn" style="border-color:var(--grn)">(3) worktree if busy · recommended</span></div>
+ </div>
+ <div class="line"><span class="dot g"></span><span class="m" style="color:#cfcfcf">Building the approval box…</span></div>
+</div>
+<div class="composer"><div class="in">Ask anything, @ or /</div></div>
+</div></div></div></div>
+<p class="cap"><b>How it works:</b> the goal line gets a green, pulsing chip with the task the agent is on. Clicking the line opens the goal's tasks right there, above the composer. Click a task to read its note or answer a decision, all inline. "Open in Tasks" stays as a small link.</p>
+</section>
+
+<!-- 2 -->
+<section class="v" data-name="2 · Task chip in the composer">
+<div class="mock"><div class="pane"><div class="tabs"><div class="tab on">✳ plan the icon</div></div>
+<div class="body"><div class="chat"><div class="msgs">
+ <div class="me">go on</div><div class="ai">Starting phase D…</div>
+</div>
+<div class="strip"><div class="line"><span class="ic">◎</span><b>Work in Forca</b><span class="m">3 of 4 phases · 1 decision</span><span class="r">›</span></div></div>
+<div class="composer" style="position:relative"><div class="in">Ask anything, @ or /</div>
+ <div class="ft"><span class="chip now" data-toggle="m2"><span class="dot g pulse"></span><span class="key">LOCAL-223</span>Approval and handoffs ▾</span><span>Main checkout · main</span><span style="margin-left:auto">✳ Opus</span></div>
+ <div class="pop hide" id="m2" style="left:8px;bottom:36px;width:330px">
+  <div style="padding:2px 6px 6px"><div style="display:flex;gap:6px;align-items:center"><span class="key">LOCAL-223</span><b>D · Approval and handoffs</b></div>
+  <div class="link" style="margin-top:2px">Work in Forca · phase 4 of 4 · In progress</div></div>
+  <div class="trow"><span class="ic">✓</span>Mark done with a handoff note…</div>
+  <div class="trow"><span class="ic">↗</span>Open in Tasks</div>
+  <div class="sub">Switch this chat to</div>
+  <div class="trow"><span class="dot n"></span><span class="key">LOCAL-238</span><span class="t">Where a chat works</span></div>
+  <div class="trow"><span class="dot a"></span><span class="key">LOCAL-224</span><span class="t">Decide: one worktree per chat?</span></div>
+  <div class="trow"><span class="ic">∅</span>No task</div>
+ </div>
+</div>
+</div></div></div></div>
+<p class="cap"><b>How it works:</b> the task sits in the composer's footer, next to "Main checkout · main", so it's always where you type. Its menu marks it done, opens it, or links the chat to a different task. Before the first message it says "+ Link a task".</p>
+</section>
+
+<!-- 3 -->
+<section class="v" data-name="3 · Popover card over the chat">
+<div class="mock"><div class="pane"><div class="tabs"><div class="tab on">✳ plan the icon</div></div>
+<div class="body"><div class="chat" style="position:relative"><div class="msgs">
+ <div class="me">go on</div><div class="ai">Starting phase D…</div><div class="ai">Writing GoalApprovalBox.tsx</div>
+</div>
+<div class="strip"><div class="line" data-toggle="p3"><span class="ic">◎</span><b>Work in Forca</b><span class="m">· now <span class="key">LOCAL-223</span> D · Approval and handoffs</span><span class="r">3/4 ›</span></div></div>
+<div class="pop hide" id="p3" style="left:14px;right:14px;bottom:112px">
+ <div style="display:flex;gap:8px;align-items:center;padding:2px 6px 8px"><b>Work in Forca</b><div class="bar" style="width:120px"><i style="width:75%"></i></div><span class="link">3 of 4</span><span class="link" style="margin-left:auto">Open in Tasks ↗</span><span class="link" data-toggle="p3">✕</span></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+  <div><div class="sub">Phases</div>
+   <div class="trow"><span class="dot d"></span><span class="t done">A · Work in the sidebar</span></div>
+   <div class="trow"><span class="dot d"></span><span class="t done">B · Start a phase</span></div>
+   <div class="trow"><span class="dot d"></span><span class="t done">C · Answer decisions</span></div>
+   <div class="trow cur"><span class="dot g pulse"></span><span class="t">D · Approval and handoffs</span><span class="r">now</span></div></div>
+  <div><div class="sub">Needs you</div>
+   <div class="trow"><span class="dot a"></span><span class="t">Decide: worktree per chat?</span><span class="r"><span class="btn">Answer</span></span></div>
+   <div class="sub">Follow-ups</div>
+   <div class="trow"><span class="dot n"></span><span class="t">Where a chat works</span></div></div>
+ </div>
+</div>
+<div class="composer"><div class="in">Ask anything, @ or /</div></div>
+</div></div></div></div>
+<p class="cap"><b>How it works:</b> the line names the current task in words. A click opens a card that floats over the transcript, without pushing it up. Esc or a click outside closes it. It's roomier than option 1, so phases and "Needs you" sit side by side.</p>
+</section>
+
+<!-- 4 -->
+<section class="v" data-name="4 · Side drawer in the chat">
+<div class="mock"><div class="pane"><div class="tabs"><div class="tab on">✳ plan the icon</div></div>
+<div class="body"><div class="chat"><div class="msgs">
+ <div class="me">go on</div><div class="ai">Starting phase D…</div>
+</div>
+<div class="strip"><div class="line" data-toggle="dr4"><span class="ic">◎</span><b>Work in Forca</b><span class="chip now" style="padding:0 8px"><span class="dot g pulse"></span><span class="key">LOCAL-223</span></span><span class="m">3 of 4</span><span class="r">⫿ panel</span></div></div>
+<div class="composer"><div class="in">Ask anything, @ or /</div></div>
+</div>
+<div class="drawer" id="dr4">
+ <div class="hd"><div class="dtabs"><span class="on">Task</span><span>Goal</span></div><span class="link" style="margin-left:auto">↗</span><span class="link" data-toggle="dr4">✕</span></div>
+ <div style="padding:10px 12px;overflow:auto">
+  <div style="display:flex;gap:6px;align-items:center"><span class="dot g pulse"></span><span class="key">LOCAL-223</span><span class="link">In progress</span></div>
+  <div style="font-weight:600;margin:4px 0 6px">Work in Forca phase D: Approval and handoffs</div>
+  <div style="color:#c8c8c8">Goals get Draft/Approved with Approve and Send back; phases get handoff notes the next phase reads.</div>
+  <div class="sub" style="margin-left:0">From phase C</div>
+  <div class="detail" style="margin:0" ><div class="ho" style="margin:0"><b>Handoff:</b> reuse handoffsFor in start-phase-chat.ts.</div></div>
+  <div class="sub" style="margin-left:0">Commits</div><div class="tool">8f81a8ec8 goals wait for approval…</div>
+  <div class="sub" style="margin-left:0">Side work from this task</div>
+  <div class="trow"><span class="dot n"></span><span class="t">LOCAL-238 Where a chat works</span></div>
+ </div>
+</div>
+</div></div></div>
+<p class="cap"><b>How it works:</b> a slim panel docks to the right of the chat, like a mini task page: the description, the note from the phase before, commits and side work. The Goal tab shows every phase. The chat stays usable beside it, and the panel can stay open.</p>
+</section>
+
+<!-- 5 -->
+<section class="v" data-name="5 · Phase stepper">
+<div class="mock"><div class="pane"><div class="tabs"><div class="tab on">✳ plan the icon</div></div>
+<div class="body"><div class="chat"><div class="msgs">
+ <div class="me">go on</div><div class="ai">Starting phase D…</div>
+</div>
+<div class="strip">
+ <div class="line" style="cursor:default"><span class="ic">◎</span><b>Work in Forca</b>
+  <div class="step">
+   <span class="st ok" data-show="s5" data-text="A · Work in the sidebar — done. Handoff: sidebar Work section built.">✓ A</span><span class="conn"></span>
+   <span class="st ok" data-show="s5" data-text="B · Start a phase — done. Handoff: Start opens a chat with the plan.">✓ B</span><span class="conn"></span>
+   <span class="st ok" data-show="s5" data-text="C · Answer decisions inline — done. Handoff: reuse handoffsFor.">✓ C</span><span class="conn"></span>
+   <span class="st cur" data-show="s5" data-text="D · Approval and handoffs — in progress in this chat."><span class="dot g pulse"></span>D · Approval and handoffs</span>
+  </div>
+  <span class="r"><span class="chip" style="padding:0 7px;border-color:#5a4a22;background:#2a2417">1 decision</span>›</span></div>
+ <div class="panel" id="s5" style="color:#c8c8c8">D · Approval and handoffs — in progress in this chat.</div>
+</div>
+<div class="composer"><div class="in">Ask anything, @ or /</div></div>
+</div></div></div></div>
+<p class="cap"><b>How it works:</b> the goal line becomes a row of steps. The current one is green and spelled out, and finished ones shrink to "✓ A". Clicking a step shows its task, or its handoff note, right under the row. A badge shows open decisions.</p>
+</section>
+
+<!-- 6 -->
+<section class="v" data-name="6 · Task events in the transcript">
+<div class="mock"><div class="pane"><div class="tabs"><div class="tab on">✳ plan the icon</div></div>
+<div class="body"><div class="chat"><div class="msgs" style="padding-top:0">
+ <div class="pin"><span class="dot g pulse"></span>Working on <span class="key" style="color:#cfe9d3;background:#203725;border-color:#2f6b3a">LOCAL-223</span> D · Approval and handoffs<span style="margin-left:auto;opacity:.7">3 of 4 ▾</span></div>
+ <div class="me">go on</div>
+ <div class="ev" data-toggle="e1"><span class="dot g"></span>Started <span class="key">LOCAL-223</span> D · Approval and handoffs<span class="r link">▸</span></div>
+ <div class="detail hide" id="e1" style="margin-left:8px">Goals get Draft/Approved with Approve and Send back…</div>
+ <div class="ai">Reading the goal code…</div>
+ <div class="ev q"><span class="dot a"></span>Asked <span class="key">LOCAL-224</span> Decide: worktree per chat?<span class="r"><span class="btn">Answer</span></span></div>
+ <div class="ai">Tests pass. Committing.</div>
+ <div class="ev" data-toggle="e2"><span style="color:var(--grn)">✓</span>Finished <span class="key">LOCAL-223</span> with a handoff note<span class="r link">▸</span></div>
+ <div class="detail hide" id="e2" style="margin-left:8px"><div class="ho" style="margin:0"><b>Handoff:</b> goals have approval, planChat, sentBack… Left: LOCAL-238.</div></div>
+ <div class="ev"><span class="dot n"></span>Logged follow-up <span class="key">LOCAL-238</span> Where a chat works<span class="r link">▸</span></div>
+</div>
+<div class="composer"><div class="in">Ask anything, @ or /</div></div>
+</div></div></div></div>
+<p class="cap"><b>How it works:</b> each time the agent starts, finishes, asks or logs a task, a small card appears in the transcript where it happened. It replaces the raw <code>orca fleet-tasks</code> command line. Cards expand in place, and decisions can be answered right there. A slim bar pinned at the top says what the agent is working on now.</p>
+</section>
+
+<!-- 7 -->
+<section class="v" data-name="7 · Tab, sidebar and hover card">
+<div class="mock">
+<div class="side"><div class="sec">Work</div>
+ <div class="srow"><span class="dot g pulse"></span><span class="key">LOCAL-223</span>Approval…</div>
+ <div class="sec" style="margin-top:6px">forca</div>
+ <div class="srow cur" data-toggle="h7" style="cursor:pointer"><span>main</span></div>
+ <div class="srow" style="padding-left:18px"><span class="dot g pulse"></span>plan the icon<span class="key" style="margin-left:auto">223</span></div>
+ <div class="srow" style="padding-left:18px"><span class="dot n"></span>split keys<span class="key" style="margin-left:auto">231</span></div>
+ <div class="srow" style="padding-left:18px"><span class="dot n"></span>tab chat<span class="key" style="margin-left:auto">239</span></div>
+</div>
+<div class="hover" id="h7"><div style="display:flex;gap:6px;align-items:center"><span class="dot g pulse"></span><b>plan the icon</b></div>
+ <div style="margin:6px 0"><span class="key">LOCAL-223</span> D · Approval and handoffs</div>
+ <div class="link">Work in Forca · 3 of 4 · In progress · 12 min</div>
+ <div style="margin-top:8px;display:flex;gap:6px"><span class="btn">Go to chat</span><span class="btn">Show task here</span></div></div>
+<div class="pane"><div class="tabs"><div class="tab on"><span class="dot g pulse"></span>✳ plan the icon <span class="key">LOCAL-223</span></div><div class="tab">✳ split keys <span class="key">231</span></div></div>
+<div class="body"><div class="chat"><div class="msgs"><div class="me">go on</div><div class="ai">Starting phase D…</div></div>
+<div class="strip"><div class="line"><span class="ic">◎</span><b>Work in Forca</b><span class="m">3 of 4 phases</span><span class="r">›</span></div></div>
+<div class="composer"><div class="in">Ask anything, @ or /</div></div></div></div></div>
+</div>
+<p class="cap"><b>How it works:</b> the task key travels with the chat everywhere: its tab, its row in the sidebar, and a hover card with the title, goal and how long it has run. Good for many parallel chats. You can tell which chat is on which task without opening any of them. Click "main" to toggle the hover card.</p>
+</section>
+
+<!-- 8 -->
+<section class="v" data-name="8 · Recommended mix (1 + 6 + 7)">
+<div class="mock">
+<div class="side"><div class="sec">forca · main</div>
+ <div class="srow" style="padding-left:12px"><span class="dot g pulse"></span>plan the icon<span class="key" style="margin-left:auto">223</span></div>
+ <div class="srow" style="padding-left:12px"><span class="dot n"></span>split keys<span class="key" style="margin-left:auto">231</span></div></div>
+<div class="pane"><div class="tabs"><div class="tab on"><span class="dot g pulse"></span>✳ plan the icon <span class="key">223</span></div></div>
+<div class="body"><div class="chat"><div class="msgs">
+ <div class="me">go on</div>
+ <div class="ev"><span class="dot g"></span>Started <span class="key">LOCAL-223</span> D · Approval and handoffs<span class="r link">▸</span></div>
+ <div class="ai">Building the approval box…</div>
+</div>
+<div class="strip">
+ <div class="line" data-toggle="p8"><span class="ic">◎</span><b>Work in Forca</b>
+  <span class="chip now" style="padding:0 8px"><span class="dot g pulse"></span><span class="key">LOCAL-223</span>D · Approval and handoffs</span><span class="r">3 of 4 · 1 decision ▾</span></div>
+ <div class="panel hide" id="p8">
+  <div class="trow"><span class="dot d"></span><span class="t done">A · B · C done</span><span class="r">3 handoff notes ▸</span></div>
+  <div class="trow cur"><span class="dot g pulse"></span><span class="key">LOCAL-223</span><span class="t">D · Approval and handoffs</span><span class="r">now</span></div>
+  <div class="trow"><span class="dot a"></span><span class="key">LOCAL-224</span><span class="t">Decide: worktree per chat?</span><span class="r"><span class="btn">Answer</span></span></div>
+  <div style="text-align:right"><span class="link">Open in Tasks ↗</span></div>
+ </div>
+</div>
+<div class="composer"><div class="in">Ask anything, @ or /</div></div>
+</div></div></div></div>
+<p class="cap"><b>My pick:</b> the current task as a green chip on the goal line (1), which opens the task list in place. Task cards in the transcript (6) show when the agent changed a task. The key on the chat's tab and sidebar row (7) tells parallel chats apart. The drawer (4) can come later, if the inline list feels too small.</p>
+</section>
+
+<script>
+const secs=[...document.querySelectorAll('section.v')],nav=document.getElementById('pick');
+secs.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.dataset.name;b.onclick=()=>{secs.forEach(x=>x.classList.remove('on'));nav.querySelectorAll('button').forEach(x=>x.classList.remove('on'));s.classList.add('on');b.classList.add('on')};nav.appendChild(b);if(i===0)b.click()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-toggle]');if(t){document.getElementById(t.dataset.toggle)?.classList.toggle('hide');return}
+ const s=e.target.closest('[data-show]');if(s){const p=document.getElementById(s.dataset.show);p.textContent=s.dataset.text;p.classList.remove('hide')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('p3')?.classList.add('hide')});
+</script>
+</body></html>

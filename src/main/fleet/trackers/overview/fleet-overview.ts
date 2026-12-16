@@ -12,6 +12,7 @@ import type { FleetTaskSummary } from '../../../../shared/fleet/trackers/tracker
 import { trackerAdapter } from '../tracker-service'
 import { listGoals } from '../goals/goal-store'
 import { workProgressText } from '../../../../shared/fleet/trackers/work-kinds'
+import { chatCurrentTask } from '../../../../shared/fleet/trackers/chat-goal-tasks'
 
 // One project's whole task list; Local search reads the file once, so this is one read.
 const ALL = 100_000
@@ -107,7 +108,12 @@ export async function fleetChatWork(listRepos: () => Repo[], chatId: string): Pr
       .map((goal) => {
         const own = tasks.filter((task) => task.planning?.goalId === goal.id)
         const done = own.filter((task) => task.status?.category === 'done').length
-        return { goal, progress: { done, total: own.length }, line: workProgressText(own) }
+        return {
+          goal,
+          progress: { done, total: own.length },
+          line: workProgressText(own),
+          current: chatCurrentTask(own, chatId)
+        }
       })
   }
 }

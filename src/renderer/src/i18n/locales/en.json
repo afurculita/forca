@@ -37024,7 +37024,8 @@
       "nowNothing": "Nothing new since the last recap.",
       "nowWriting": "A recap is being written.",
       "problems": "Problems",
-      "goal": "Goal:"
+      "goal": "Goal:",
+      "showGoalTasks": "Show the goal's tasks"
     },
     "agentDrive": {
       "agent": "Agent",
@@ -37272,6 +37273,16 @@
       "restart": "Update ready · Restart",
       "reload": "Update ready · Reload",
       "hint": "A newer build of Forca is ready. It applies by itself after 30 seconds without typing or clicking."
+    },
+    "chatTasks": {
+      "loading": "Loading…",
+      "openTask": "Open the task page",
+      "now": "this chat · now",
+      "phases": "Phases",
+      "needsYou": "Needs you",
+      "other": "Other open tasks",
+      "doneOther": "{{count}} other tasks done",
+      "openGoal": "Open in Tasks"
     }
   },
   "projectSetup": {
