@@ -70,7 +70,7 @@ export const getWorkspacesSettingsEntriesByKey = createLocalizedCatalog(
         title: translate('fleet.spaces.settings.linksIn', 'Open links from other apps in'),
         description: translate(
           'fleet.spaces.settings.linksInDescription',
-          'The current space opens them as space tabs (the Personal space when spaces are off). The link window asks each time.'
+          'They open as tabs of the workspace on screen (the Personal space folder when none is open). The link window asks each time.'
         ),
         keywords: [
           ...translateSearchKeyword('fleet.spaces.settings.searchBrowser', 'browser'),

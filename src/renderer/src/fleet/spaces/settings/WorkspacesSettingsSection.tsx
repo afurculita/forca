@@ -1,6 +1,6 @@
 import React from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { Button } from '@/components/ui/button'
@@ -124,7 +124,7 @@ function ProjectRow({
 
 /** The project's icon, when it has one (a folder group or a lettered project shows none). */
 function ProjectIcon({ id }: { id: string }): React.JSX.Element | null {
-  const repo = useAppStore((state) => state.repos.find((candidate) => candidate.id === id))
+  const repo = useAppStoreKey('repos', (repos) => repos.find((candidate) => candidate.id === id))
   return repo?.repoIcon ? (
     <span data-forca-space-settings-icon={id} className="inline-flex">
       <RepoMark repo={repo} />
@@ -135,7 +135,7 @@ function ProjectIcon({ id }: { id: string }): React.JSX.Element | null {
 /** How many projects still show only a letter, next to the button that finds them icons. */
 function FindIconsRow(): React.JSX.Element {
   const t = useTranslate()
-  const missing = useAppStore((state) => state.repos.filter((repo) => !repo.repoIcon).length)
+  const missing = useAppStoreKey('repos', (repos) => repos.filter((repo) => !repo.repoIcon).length)
   return (
     <div className="flex items-center justify-between gap-3 pb-2">
       <p className="text-xs text-muted-foreground">
@@ -186,7 +186,7 @@ function ProjectRows(): React.JSX.Element {
 /** Forca fork: Settings → Workspaces, spaces mode and its options. */
 export function WorkspacesSettingsSection(): React.JSX.Element {
   const t = useTranslate()
-  const query = useAppStore((state) => state.settingsSearchQuery)
+  const query = useAppStoreKey('settingsSearchQuery', (query) => query)
   const on = useSpaces((state) => state.on)
   const swipeOn = useSpaces((state) => state.swipeOn)
   const needsYou = useSpaces((state) => state.needsYou)
@@ -279,7 +279,7 @@ export function WorkspacesSettingsSection(): React.JSX.Element {
                     options={[
                       {
                         value: 'space' as const,
-                        label: t('fleet.spaces.settings.linksInSpace', 'Current space')
+                        label: t('fleet.spaces.settings.linksInSpace', 'Workspace on screen')
                       },
                       {
                         value: 'window' as const,

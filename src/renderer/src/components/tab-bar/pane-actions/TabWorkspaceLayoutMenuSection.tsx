@@ -14,7 +14,6 @@ import { canMoveTabToNewPaneColumn, moveTabToNewPaneColumn } from './tab-move-to
 import { TabWindowMenuItems } from './TabWindowMenuItems'
 import { useTabWindowMenuModel } from './tab-window-menu-model'
 import { PaneKeepKindMenuItem } from '@/fleet/pane-tab-kinds/PaneKeepKindMenuItem'
-import { SpaceTabPinMenuItem } from '@/fleet/browser/space-tabs/SpaceTabPinMenuItem'
 
 const PANE_COLUMN_DIRECTIONS: TabSplitDirection[] = ['right', 'left', 'down', 'up']
 
@@ -109,8 +108,6 @@ export function TabWorkspaceLayoutMenuSection({
       {windowModel ? <TabWindowMenuItems model={windowModel} menuKind="context" /> : null}
       {/* Forca fork: make this pane the home of the tab's kind. */}
       <PaneKeepKindMenuItem unifiedTabId={unifiedTabId} groupId={groupId} />
-      {/* Forca fork: pin any tab as a space tab (fleet/browser/space-tabs). */}
-      <SpaceTabPinMenuItem unifiedTabId={unifiedTabId} />
       {trailingSeparator ? <ContextMenuSeparator /> : null}
     </>
   )

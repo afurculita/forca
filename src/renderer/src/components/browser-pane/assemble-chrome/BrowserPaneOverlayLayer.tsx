@@ -17,7 +17,6 @@ import { tabGroupBodyAnchorName } from '../../tab-group/retained-pane/tab-group-
 import { useTabGroupOverlayFrame } from '../../tab-group/retained-pane/use-tab-group-overlay-frame'
 import { PaneCard } from '../../tab-group/panel/PaneCard'
 import { isFloatingWorkspaceId } from '../../../../../shared/workspace/identity/floating-workspace-worktree'
-import { isSpaceSidePaneWorktree } from '@/fleet/browser/space-tabs/space-tabs'
 import { useBrowserGuestPaintRetention } from '../host-guest/retention/browser-guest-paint-retention'
 import {
   isClientHostedBrowserRowSelectionLive,
@@ -177,9 +176,7 @@ const BrowserPaneOverlayLayer = memo(function BrowserPaneOverlayLayer({
     }))
   )
   const focusGroup = appStoreActions.focusGroup
-  // Forca fork: the space side pane answers only its own chords too (fleet/browser/space-tabs).
-  const isFloatingWorkspace =
-    isFloatingWorkspaceId(worktreeId) || isSpaceSidePaneWorktree(worktreeId)
+  const isFloatingWorkspace = isFloatingWorkspaceId(worktreeId)
   const knownFocusedGroupId = useMemo(
     () =>
       focusedGroupId !== undefined && groups.some((group) => group.id === focusedGroupId)

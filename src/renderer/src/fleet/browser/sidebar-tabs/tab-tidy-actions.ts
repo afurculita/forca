@@ -13,7 +13,6 @@ import { chatKeyForTab, closedTabSnapshot } from '../../chat-rooms/tab-owner-res
 import { useChatTabOwners } from '../../chat-rooms/tab-owner-store'
 import { closeChipTab, relativeToWorkspace } from '../../chat-rooms/chat-chips-actions'
 import { linkBrowserTabOwnerWhenReady } from '../../chat-rooms/tab-owner-inherit'
-import type { SpaceTabRef } from './space-tab-pins'
 import { tabLastSeen } from './left-open'
 import type { TidyCandidate } from './tab-tidy'
 
@@ -27,12 +26,8 @@ export function tidyCandidates(
   state: AppState,
   worktreeIds: readonly string[],
   owners: TabOwnersByWorkspace,
-  pins: Readonly<Record<string, readonly SpaceTabRef[]>>,
   kept: Readonly<Record<string, true>>
 ): TidyCandidate[] {
-  const pinned = new Set(
-    Object.values(pins).flatMap((list) => list.map((pin) => `${pin.worktreeId}\n${pin.tabId}`))
-  )
   return worktreeIds.flatMap((worktreeId) => {
     const pages = state.browserTabsByWorktree[worktreeId] ?? []
     const links = workspaceOwners(owners, worktreeId).links
@@ -60,8 +55,7 @@ export function tidyCandidates(
           lastSeen: tabLastSeen(tab),
           shown: onScreen.has(tab.id),
           kept:
-            pinned.has(`${worktreeId}\n${tab.id}`) ||
-            (tab.contentType === 'browser' && kept[tab.entityId] === true),
+            tab.isPinned === true || (tab.contentType === 'browser' && kept[tab.entityId] === true),
           owner: links[tab.id]?.chat ?? null
         }
       })
