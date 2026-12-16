@@ -36662,7 +36662,10 @@
       "nowWriting": "A recap is being written.",
       "problems": "Problems",
       "goal": "Goal:",
-      "showGoalTasks": "Show the goal's tasks"
+      "showGoalTasks": "Show the goal's tasks",
+      "skippedStopped": "No new summary: Claude is not running in this chat. It comes back after your next message.",
+      "skippedCold": "No new summary: Claude's cache for this chat has gone cold, so a recap would read the whole chat again at full price. It comes back after the next turn.",
+      "modelChat": "This chat's Claude"
     },
     "agentDrive": {
       "agent": "Agent",

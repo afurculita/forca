@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Forca fork: the recap side question seam; the file sat at its limit */
 import { dispatchClaudeCommand } from './turns/claude-structured-command-dispatch'
 import { isKillDeliveredExitReceipt } from './lifecycle/claude-kill-delivered-exit-receipt'
 import * as mcpSkills from './mcp-skills/claude-mcp-skill-session'
@@ -40,6 +41,7 @@ import { ClaudeConversationNaming } from '../conversation-naming/claude-conversa
 import { syncClaudePromptSuggestionPause } from './claude-prompt-suggestion-pause'
 import { ClaudePromptSuggestionReaders } from './claude-prompt-suggestion-readers'
 import * as keptPermission from '../relay/claude-kept-permission'
+import { claudeSessionSideQuestion } from '../../fleet/session-recap/claude-side-question' // Forca fork
 
 export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAdapter {
   private readonly sessions = new Map<string, claudeState.ClaudeSession>()
@@ -224,6 +226,7 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
   permissionModeRefusedByPolicy = keptPermission.refusedByPolicy(this.sessions)
   liveTurnId = (id: string) => this.sessions.get(id)?.translator?.currentTurnId
   promptCacheClock = (id: string) => this.sessions.get(id)?.translator?.promptCache.current ?? null
+  askSideQuestion = claudeSessionSideQuestion(this.sessions) // Forca fork: recap side question
   heldSends = liveChild.claudeHeldSendsOf(this.sessions, this.exits, this.settledExitErrors)
   holdsLiveProviderProcess = liveChild.claudeHoldsLiveProviderProcess(this.sessions)
   answerPrompt: StructuredAgentSessionAdapter['answerPrompt'] = (request) =>

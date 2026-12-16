@@ -142,6 +142,16 @@ recap without being opened.
   and "Show changes" open the same panel. The away time setting moved to the recap footer.
 - Claude chats no longer send `/recap` on return (founder's choice, 2026-12-16): Forca's own recap
   row is enough. Typing `/recap` in a Claude chat still asks Claude.
+- **Written like Claude Code's own recap** (founder's choice, 2026-12-16). In a Claude chat every
+  recap (the bar after each turn, the "since you left" row, Recap now) is a `side_question` asked
+  inside the running chat: the chat's own model reads the whole conversation from its warm prompt
+  cache, runs no tools, and nothing is added to the chat. The wording comes from Claude Code's
+  recap prompt ("under 40 words, 1-2 plain sentences, lead with the overall goal and current task,
+  then the one next action"). Like Claude Code, it is skipped when the chat's prompt cache has
+  gone cold (the adapter's `promptCacheClock`) or Claude is not running: the bar keeps its last
+  summary and says why, and a "since you left" row reuses a summary written after you left, or
+  shows the facts only. Other agents keep the Haiku recap built from the chat's events.
+  `src/main/fleet/session-recap/session-recap-route.ts`, `claude-side-question.ts`.
 
 ## Ideas from upstream PRs (2026-12-15)
 

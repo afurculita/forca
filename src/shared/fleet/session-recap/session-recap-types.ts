@@ -60,10 +60,19 @@ export type SessionRecapSummary = {
   cursor: string | null
 }
 
+/** Why no recap was written: a Claude chat's recap needs its agent running with a warm prompt
+ *  cache, as Claude Code's own recap does. */
+export type SessionRecapSkip = 'not-running' | 'cache-cold' | 'cache-unknown'
+
+/** `SessionRecapSummary.model` when the chat's own agent wrote it. */
+export const SESSION_RECAP_CHAT_MODEL = 'chat'
+
 export type SessionRecapRecord = {
   sessionId: string
   facts?: SessionRecapFacts
   summary?: SessionRecapSummary
+  /** Set on a summarize answer that wrote nothing new; never saved. */
+  skipped?: SessionRecapSkip
 }
 
 export const SESSION_RECAP_MODELS = ['haiku', 'sonnet', 'opus', 'off'] as const
