@@ -30,7 +30,7 @@ function servePage(): Promise<{ server: Server; url: string }> {
 type SavedOwners = Record<
   string,
   {
-    links: Record<string, { chat: string; by: string }>
+    links: Record<string, { chat: string; by: string; from?: string }>
     closed: { tabId: string; chat: string; url?: string }[]
   }
 >
@@ -54,6 +54,14 @@ function browserTabIdForUrl(page: Page, worktreeId: string, url: string): Promis
     },
     { worktreeId, url }
   )
+}
+
+function runCli(args: string[], env: Record<string, string | undefined>) {
+  return run(process.execPath, [path.join(process.cwd(), 'out', 'cli', 'index.js'), ...args], {
+    env
+  }).catch((error: { message: string; stdout?: string; stderr?: string }) => {
+    throw new Error(`${error.message}\nstdout: ${error.stdout}\nstderr: ${error.stderr}`)
+  })
 }
 
 test('a tab an agent opens belongs to its chat and leaves a record when closed', async ({
@@ -104,6 +112,64 @@ test('a tab an agent opens belongs to its chat and leaves a record when closed',
       .toContainEqual(
         expect.objectContaining({ tabId, chat: `session:${SESSION_ID}`, url, kind: 'browser' })
       )
+  } finally {
+    server.close()
+  }
+})
+
+// fleet/plans/room-tree.md, step 1: a tab remembers the tab it was opened from.
+test('a page an agent opens from its own terminal sits under that terminal, then moves up', async ({
+  electronApp,
+  orcaPage
+}) => {
+  await waitForSessionReady(orcaPage)
+  const { server, url } = await servePage()
+  try {
+    const worktreeId = (await getActiveWorktreeId(orcaPage)) ?? ''
+    expect(worktreeId).toBeTruthy()
+    const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
+    const base = {
+      ...Object.fromEntries(
+        Object.entries(process.env).filter(([key]) => !key.startsWith('ORCA_'))
+      ),
+      ORCA_USER_DATA_PATH: userDataPath
+    }
+    const chat = `session:${SESSION_ID}-tree`
+
+    // The chat starts a terminal; the terminal belongs to the chat.
+    const terminal = await runCli(
+      ['terminal', 'create', '--worktree', `id:${worktreeId}`, '--json'],
+      { ...base, ORCA_AGENT_SESSION_ID: `${SESSION_ID}-tree` }
+    )
+    const terminalTabId = /"tabId"\s*:\s*"([^"]+)"/.exec(terminal.stdout)?.[1] ?? ''
+    expect(terminalTabId).toBeTruthy()
+    await expect
+      .poll(async () => (await readOwners(orcaPage))[worktreeId]?.links[terminalTabId]?.chat)
+      .toBe(chat)
+
+    // A script in that terminal opens a page: it joins the chat, under the terminal.
+    await runCli(['tab', 'create', '--url', url, '--worktree', `id:${worktreeId}`, '--json'], {
+      ...base,
+      ORCA_TAB_ID: terminalTabId
+    })
+    const found: { tabId: string | null } = { tabId: null }
+    await expect
+      .poll(async () => {
+        found.tabId = await browserTabIdForUrl(orcaPage, worktreeId, url)
+        return found.tabId
+          ? (await readOwners(orcaPage))[worktreeId]?.links[found.tabId]
+          : undefined
+      })
+      .toEqual(expect.objectContaining({ chat, by: 'agent', from: terminalTabId }))
+
+    // Closing the terminal moves the page up, right under the chat.
+    await orcaPage.evaluate((id) => window.__store?.getState().closeUnifiedTab(id), terminalTabId)
+    await expect
+      .poll(async () => {
+        const link = (await readOwners(orcaPage))[worktreeId]?.links[found.tabId ?? '']
+        return link ? { chat: link.chat, from: link.from ?? null } : null
+      })
+      .toEqual({ chat, from: null })
   } finally {
     server.close()
   }

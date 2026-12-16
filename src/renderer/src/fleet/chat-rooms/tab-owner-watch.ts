@@ -2,6 +2,7 @@ import { useAppStore } from '@/store/index'
 import { e2eConfig } from '@/app-shell/startup/e2e-config'
 import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-entries'
 import type { AppState } from '@/store/types'
+import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { FleetTabOwnerEvent } from '../../../../shared/fleet/chat-rooms/tab-owner-ids'
 import { isChatRoomOn } from './chat-room-model'
 import {
@@ -94,12 +95,16 @@ function onTabsChanged(state: AppState, previous: AppState): void {
     }
     const { added, removed } = diffWorkspaceTabs(before, tabs)
     for (const tab of added) {
-      // A click in a chat names the owner first; else a room on screen owns what lands on its right.
-      const chat = canHaveChatOwner(tab)
-        ? (claimChatClick(tabs) ?? chatRoomOwnerForNewTab(state, worktreeId, tab))
-        : null
+      if (!canHaveChatOwner(tab)) {
+        continue
+      }
+      // A click in a chat names the owner first, and the tab sits right under the chat. Else a
+      // room on screen owns what lands on its right, under the view that was showing there.
+      const clicked = claimChatClick(tabs)
+      const chat = clicked ?? chatRoomOwnerForNewTab(state, worktreeId, tab)
       if (chat && chatKeyForTab(tab) !== chat) {
-        owners.link(worktreeId, tab.id, chat, 'user')
+        const from = clicked ? null : shownBefore(previous, worktreeId, tab)
+        owners.link(worktreeId, tab.id, chat, 'user', { from })
       }
     }
     for (const tab of removed) {
@@ -129,6 +134,13 @@ function onTabsChanged(state: AppState, previous: AppState): void {
   }
 }
 
+/** The tab that was on screen in the pane a new tab landed in, just before it came. */
+function shownBefore(previous: AppState, worktreeId: string, tab: Tab): string | null {
+  const group = previous.groupsByWorktree[worktreeId]?.find((entry) => entry.id === tab.groupId)
+  const shown = group?.activeTabId
+  return shown && shown !== tab.id ? shown : null
+}
+
 /** Records the owner of a tab an agent opened with `orca tab create`, `file open` or `terminal create`. */
 function onTabOwner(event: FleetTabOwnerEvent): void {
   const chat = chatKeyFromOwnerIds(event)
@@ -151,7 +163,10 @@ function onTabOwner(event: FleetTabOwnerEvent): void {
         chat,
         terminalIsChat
       )
-      owners.link(found.worktreeId, found.tab.id, owner, 'agent')
+      // The chat's own call puts the tab right under the chat. A call from a terminal the chat
+      // owns (a script, a dev server) puts it under that terminal.
+      const from = owner === chat ? null : chat.slice('tab:'.length)
+      owners.link(found.worktreeId, found.tab.id, owner, 'agent', { from })
       // A page an agent opens opens in a room with its chat. A plain terminal is no chat to sit by.
       if (
         event.browserPageId &&
