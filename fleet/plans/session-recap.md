@@ -140,16 +140,16 @@ recap without being opened.
   into the chat as a row (`presentation: 'fleet-session-recap'`), so every return keeps its recap in
   the history. Summaries off or failed: the row carries the facts only. The row's "Open full recap"
   and "Show changes" open the same panel. The away time setting moved to the recap footer.
-- Claude chats also send `/recap` on return (founder's choice), so they get Claude's own recap too.
+- Claude chats no longer send `/recap` on return (founder's choice, 2026-12-16): Forca's own recap
+  row is enough. Typing `/recap` in a Claude chat still asks Claude.
 
 ## Ideas from upstream PRs (2026-12-15)
 
 Three ideas from open upstream PRs, built the Forca way.
 
 - **A recap is no news** (from #22629, which hides Codex's background recap from alerts). A turn
-  whose prompt is only `/recap` ends quiet: no desktop alert, no phone push, no unread dot. Forca
-  sends Claude's `/recap` itself when you come back, so without this a return could raise an alert
-  for work you never asked for. `src/main/fleet/session-recap/recap-turn-quiet.ts`, hooked into
+  whose prompt is only `/recap` ends quiet: no desktop alert, no phone push, no unread dot. A
+  recap you ask for is not news about the work. `src/main/fleet/session-recap/recap-turn-quiet.ts`, hooked into
   `withHostTurnEnd`.
 - **Recap now** (from #44213, an Orca-owned `/recap` for OpenCode). The bar has a Recap now button,
   and the full recap has a Recap now link. Both write a recap row into the chat that covers the
