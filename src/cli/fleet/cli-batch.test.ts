@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { batchCommandLines, readBatchOptions, runCliBatch, splitShellWords } from './cli-batch'
 
 describe('splitShellWords', () => {
@@ -51,11 +51,12 @@ describe('runCliBatch', () => {
   })
 
   it('stops at the first command that fails', async () => {
-    const stdin = process.stdin as unknown as { isTTY?: boolean; [Symbol.asyncIterator]: unknown }
-    const originalIterator = stdin[Symbol.asyncIterator]
-    stdin[Symbol.asyncIterator] = async function* () {
-      yield Buffer.from('click --element @e1\nbad\nclick --element @e2\n')
-    }
+    vi.spyOn(process.stdin, Symbol.asyncIterator).mockImplementation(
+      async function* (): AsyncGenerator<Buffer, undefined> {
+        yield Buffer.from('click --element @e1\nbad\nclick --element @e2\n')
+        return undefined
+      }
+    )
     const ran: string[][] = []
     try {
       await runCliBatch([], async (command) => {
@@ -65,7 +66,7 @@ describe('runCliBatch', () => {
         }
       })
     } finally {
-      stdin[Symbol.asyncIterator] = originalIterator
+      vi.restoreAllMocks()
     }
     expect(ran).toEqual([['click', '--element', '@e1'], ['bad']])
     expect(process.exitCode).toBe(2)
