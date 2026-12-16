@@ -37910,6 +37910,11 @@
         "pick": "Pick a place",
         "skip": "Don't import"
       }
+    },
+    "wrongWorkspace": {
+      "message": "This page is served by {{workspace}}, not by this workspace.",
+      "switchTo": "Switch to it",
+      "dismiss": "Dismiss"
     }
   },
   "projectSetup": {
