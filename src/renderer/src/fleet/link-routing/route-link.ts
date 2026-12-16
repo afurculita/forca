@@ -1,0 +1,169 @@
+import { useAppStore } from '@/store/index'
+import type { AppState } from '@/store/types'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
+import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-entries'
+import {
+  scanWorkspacePortsForTarget,
+  workspacePortOwnerWorktreeId,
+  workspacePortScanKeyForTarget
+} from '@/lib/workspace-ports/workspace-port-actions'
+import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { WorkspacePort } from '../../../../shared/workspace/ports/workspace-ports'
+import { localPageAddress } from '../../../../shared/fleet/local-pages'
+import type { Worktree } from '../../../../shared/worktree/types'
+import { findDevServerPort } from '../browser/dev-badge/dev-badge-model'
+import { useFleetAgentLinks } from '../browser/new-tab/agent-links-store'
+import { spaceOfWorktree } from '../spaces/space-data'
+import { useSpaces } from '../spaces/spaces-store'
+import { matchForgeLink, type ForgeMatch, type ForgeRepo } from './forge-link'
+import { findOpenTab, findPrintedLink, type OpenTab, type PrintedLink } from './same-address'
+
+/**
+ * Forca fork (fleet/plans/link-routing.md, step 1): where a link from another app goes, from
+ * what Forca already knows. No rules, no setup. Null means no clue: the caller falls back to
+ * the workspace on screen.
+ */
+
+export type LinkReason =
+  | { clue: 'open-tab' }
+  | { clue: 'dev-server'; port: number }
+  | { clue: 'agent'; agent: string | null }
+  | { clue: 'pr' | 'mr' | 'issue'; number: number }
+  | { clue: 'branch'; branch: string }
+  | { clue: 'repo'; repo: string }
+
+export type LinkRoute = {
+  worktreeId: string
+  /** An open tab to show instead of opening a new one. */
+  tabId: string | null
+  reason: LinkReason
+}
+
+const LOCAL_TARGET: RuntimeClientTarget = { kind: 'local' }
+const LOCAL_SCAN_KEY = workspacePortScanKeyForTarget(LOCAL_TARGET)
+// A link must not wait long for a port scan; past this it opens where it would without one.
+const PORT_SCAN_WAIT_MS = 1500
+
+function liveWorktree(state: AppState, worktreeId: string | null): Worktree | null {
+  const worktree = worktreeId ? state.getKnownWorktreeById(worktreeId) : null
+  return worktree && !worktree.isArchived ? worktree : null
+}
+
+function openTabs(state: AppState): OpenTab[] {
+  return ownWorkspaceEntries(state.browserTabsByWorktree).flatMap(([worktreeId, tabs]) =>
+    tabs.map((tab) => ({ worktreeId, tabId: tab.id, url: tab.url, createdAt: tab.createdAt }))
+  )
+}
+
+async function portsWithServer(url: string): Promise<readonly WorkspacePort[]> {
+  const known = useAppStore.getState().workspacePortScansByKey[LOCAL_SCAN_KEY]?.ports ?? []
+  if (findDevServerPort(url, known)) {
+    return known
+  }
+  // A server started a moment ago is not in the 30-second scan yet: look once, briefly.
+  const fresh = await Promise.race([
+    scanWorkspacePortsForTarget(LOCAL_TARGET, undefined, { background: true }).then(
+      (result) => result.ports,
+      () => null
+    ),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), PORT_SCAN_WAIT_MS))
+  ])
+  return fresh ?? known
+}
+
+async function devServerRoute(state: AppState, url: string): Promise<LinkRoute | null> {
+  const port = findDevServerPort(url, await portsWithServer(url))
+  const owner = port ? workspacePortOwnerWorktreeId(port) : null
+  return port && liveWorktree(state, owner) && owner
+    ? { worktreeId: owner, tabId: null, reason: { clue: 'dev-server', port: port.port } }
+    : null
+}
+
+function agentRoute(state: AppState, url: string, isLocalPage: boolean): LinkRoute | null {
+  const byWorktree = useFleetAgentLinks.getState().byWorktree
+  const links: (PrintedLink & { agent: string | null })[] = Object.entries(byWorktree).flatMap(
+    ([worktreeId, entries]) => entries.map((entry) => ({ worktreeId, ...entry }))
+  )
+  const found = findPrintedLink(
+    url,
+    links.filter((link) => liveWorktree(state, link.worktreeId)),
+    isLocalPage
+  )
+  return found
+    ? { worktreeId: found.worktreeId, tabId: null, reason: { clue: 'agent', agent: found.agent } }
+    : null
+}
+
+function forgeRepos(state: AppState): ForgeRepo[] {
+  return state.repos.map((repo) => ({
+    id: repo.id,
+    remoteKey: repo.gitRemoteIdentity?.canonicalKey ?? null,
+    upstreamKey: repo.upstream
+      ? `${repo.upstream.host ?? 'github.com'}/${repo.upstream.owner}/${repo.upstream.repo}`
+      : null
+  }))
+}
+
+function liveWorktrees(state: AppState): Worktree[] {
+  return Object.values(selectWorktreesByRepo(state) ?? {})
+    .flat()
+    .filter((worktree) => !worktree.isArchived)
+}
+
+/** A repo-wide link: the workspace on screen when it is in the repo, else the one used last. */
+function repoWorkspace(state: AppState, match: ForgeMatch, worktrees: Worktree[]): string | null {
+  const inRepo = worktrees.filter((worktree) => match.repoIds.includes(worktree.repoId))
+  const active = inRepo.find((worktree) => worktree.id === state.activeWorktreeId)
+  if (active) {
+    return active.id
+  }
+  const lastBySpace = useSpaces.getState().lastWorktree
+  const last = inRepo.find(
+    (worktree) => lastBySpace[spaceOfWorktree(state, worktree.id) ?? ''] === worktree.id
+  )
+  if (last) {
+    return last.id
+  }
+  const sorted = [...inRepo].sort(
+    (a, b) => Number(b.isPinned) - Number(a.isPinned) || b.lastActivityAt - a.lastActivityAt
+  )
+  return sorted[0]?.id ?? null
+}
+
+function forgeReason(match: ForgeMatch): LinkReason {
+  const { target } = match
+  if (match.workspaceId && target.kind === 'branch') {
+    return { clue: 'branch', branch: match.branch ?? target.path }
+  }
+  if (match.workspaceId && target.kind !== 'branch' && target.kind !== 'repo') {
+    return { clue: target.kind, number: target.number }
+  }
+  return { clue: 'repo', repo: match.repoName }
+}
+
+function forgeRoute(state: AppState, url: string): LinkRoute | null {
+  const worktrees = liveWorktrees(state)
+  const match = matchForgeLink(url, forgeRepos(state), worktrees)
+  if (!match) {
+    return null
+  }
+  const worktreeId = match.workspaceId ?? repoWorkspace(state, match, worktrees)
+  return worktreeId ? { worktreeId, tabId: null, reason: forgeReason(match) } : null
+}
+
+/** Clues in order; the first sure answer wins (fleet/plans/link-routing.md, "one router"). */
+export async function routeLink(url: string): Promise<LinkRoute | null> {
+  const state = useAppStore.getState()
+  const open = findOpenTab(url, openTabs(state), state.activeWorktreeId)
+  if (open && liveWorktree(state, open.worktreeId)) {
+    return { worktreeId: open.worktreeId, tabId: open.tabId, reason: { clue: 'open-tab' } }
+  }
+  const isLocalPage = localPageAddress(url) !== null
+  if (isLocalPage) {
+    const server = await devServerRoute(useAppStore.getState(), url)
+    if (server) {
+      return server
+    }
+  }
+  return agentRoute(state, url, isLocalPage) ?? forgeRoute(state, url)
+}

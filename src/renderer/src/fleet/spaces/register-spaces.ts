@@ -4,7 +4,7 @@ import { colorNewProjects, followActiveWorkspace, stepFleetSpace } from './space
 import { registerSpaceSleep, sleepLeftSpaces } from './space-sleep'
 import { useSpaces } from './spaces-store'
 import { useAppStore } from '@/store/index'
-import { openOutsideLink } from '../browser/sidebar-tabs/open-tabs'
+import { landOutsideLink } from '../link-routing/land-link'
 import { ensurePersonalSpace } from './personal-space'
 import { useSpaceRecords } from './space-records-store'
 
@@ -34,7 +34,7 @@ function takeOutsideLinks(): () => void {
       void api.setLinkHandler(state.linksIn)
     }
   })
-  const stopLinks = api.onOpenLink((url) => void openOutsideLink(url))
+  const stopLinks = api.onOpenLink((url) => void landOutsideLink(url))
   return () => {
     stopSetting()
     stopLinks()

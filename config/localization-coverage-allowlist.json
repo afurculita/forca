@@ -1,5 +1,8 @@
 [
   {
+    "filePath": "src/renderer/src/fleet/link-routing/LinkLandingChip.tsx"
+  },
+  {
     "filePath": "src/renderer/src/fleet/trackers/task-page/FleetTaskCommits.tsx"
   },
   {
