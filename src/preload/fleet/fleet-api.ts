@@ -83,8 +83,8 @@ export const fleetApi: FleetApi = {
     }
   },
   buildStatus: {
-    watch: (browserPageId, hint) =>
-      ipcRenderer.invoke(FLEET_BUILD_STATUS_CHANNELS.watch, browserPageId, hint),
+    follow: (browserPageId, hint) =>
+      ipcRenderer.invoke(FLEET_BUILD_STATUS_CHANNELS.follow, browserPageId, hint),
     onChanged: (listener) => {
       const handler = (_event: IpcRendererEvent, event: FleetBuildStatusEvent): void =>
         listener(event)
