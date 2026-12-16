@@ -1,0 +1,117 @@
+import React from 'react'
+import { Globe, Plus, SquareTerminal, X } from 'lucide-react'
+import { useAppStore } from '@/store/index'
+import { useTranslate } from '@/i18n/use-translate'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
+import { KIND_ICONS } from '../../pane-tab-kinds/PaneAllowedTabsMenu'
+import { closeChipTab } from '../../chat-rooms/chat-chips-actions'
+import { openFromView } from '../../chat-rooms/loose-tree-actions'
+import { TabRowMenu, TAB_ROW_BUTTON, menuAtPointer, type TabRowMenuAt } from './TabRowMenu'
+import { LeftOpenMark } from './LeftOpenMark'
+import { FileIcon, PageIcon } from './PageIcon'
+import type { WorkspaceOpenTabRowData } from './WorkspaceOpenTabRows'
+
+/** Indent of a row: what was opened from a view sits one step in (fleet/plans/room-tree.md). */
+const INDENT_PX = 12
+
+/** One row under Tabs. + opens a page or terminal from it, which then sits under it. */
+export function WorkspaceOpenTabRow({
+  worktreeId,
+  row,
+  title,
+  depth,
+  menuAt,
+  onMenuAt
+}: {
+  worktreeId: string
+  row: WorkspaceOpenTabRowData
+  title: string
+  depth: number
+  menuAt: TabRowMenuAt | null
+  onMenuAt: (at: TabRowMenuAt | null) => void
+}): React.JSX.Element {
+  const t = useTranslate()
+  const Icon = KIND_ICONS[row.kind]
+  const show = (): void => {
+    useAppStore.getState().activateTab(row.tabId, { worktreeId })
+  }
+  return (
+    <div
+      data-forca-workspace-open-tab={row.tabId}
+      data-forca-open-tab-depth={depth}
+      data-forca-active-glass={row.shown}
+      aria-current={row.shown ? 'page' : undefined}
+      role="button"
+      tabIndex={0}
+      onClick={show}
+      onContextMenu={(event) => onMenuAt(menuAtPointer(event))}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          show()
+        }
+      }}
+      style={depth > 0 ? { paddingInlineStart: 6 + depth * INDENT_PX } : undefined}
+      // The tab on screen gets its look from active-glass.css.
+      className="group flex h-7 min-w-0 cursor-default items-center gap-2 rounded-md px-1.5 text-[12.5px] text-foreground/85 outline-none hover:bg-accent/60 focus-visible:ring-1 focus-visible:ring-ring"
+    >
+      {row.pageId ? (
+        <PageIcon url={row.url} favicon={row.favicon} loading={row.loading} />
+      ) : row.filePath ? (
+        <FileIcon filePath={row.filePath} />
+      ) : (
+        <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+      )}
+      <span className="min-w-0 flex-1 truncate" title={row.label}>
+        {title}
+      </span>
+      <LeftOpenMark lastSeen={row.lastSeen} pageId={row.pageId} />
+      <DropdownMenu modal={false}>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            data-forca-open-tab-add={row.tabId}
+            aria-label={t('fleet.chatRooms.tree.openFrom', 'Open something from here')}
+            onClick={(event) => event.stopPropagation()}
+            className={TAB_ROW_BUTTON}
+          >
+            <Plus className="size-3.5" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="min-w-40">
+          <DropdownMenuItem onSelect={() => openFromView(worktreeId, row.tabId, 'browser')}>
+            <Globe className="size-3.5" />
+            {t('fleet.chatRooms.newPage', 'New page')}
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => openFromView(worktreeId, row.tabId, 'terminal')}>
+            <SquareTerminal className="size-3.5" />
+            {t('fleet.chatRooms.newTerminal', 'New terminal')}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <TabRowMenu
+        worktreeId={worktreeId}
+        tabId={row.tabId}
+        inChat={false}
+        at={menuAt}
+        onAtChange={onMenuAt}
+      />
+      <button
+        type="button"
+        aria-label="Close tab"
+        onClick={(event) => {
+          event.stopPropagation()
+          closeChipTab(worktreeId, row.tabId)
+        }}
+        className={TAB_ROW_BUTTON}
+      >
+        <X className="size-3.5" />
+      </button>
+    </div>
+  )
+}
