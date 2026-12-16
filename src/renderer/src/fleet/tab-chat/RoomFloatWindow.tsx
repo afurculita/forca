@@ -7,15 +7,19 @@ import { tabGroupBodyAnchorName } from '@/components/tab-group/retained-pane/tab
 import type { ChatRoomView } from '../chat-rooms/chat-room-model'
 import { ROOM_FOCUS_RING } from '../chat-rooms/ChatRoomHeaderControls'
 import { tabChatTabIn, unfoldRoomChat } from './tab-chat-actions'
-import { HeaderButton, ModeSwitch, useFrameDrag, useFrameStyle } from './tab-chat-frame'
+import {
+  DockButton,
+  HUD_FLOAT_SIZE,
+  HeaderButton,
+  KindTile,
+  ModeSwitch,
+  useFrameDrag,
+  useFrameStyle
+} from './tab-chat-frame'
+import { chromeWorkspaceFor, useBrowserChromeInset } from './browser-chrome-inset'
 import { TabChatQuickBody } from './TabChatQuickBody'
 import { useTabChat } from './tab-chat-store'
-import { tabTitle } from './tab-context-read'
-
-const AGENT_SIZE = {
-  width: '440px',
-  height: 'min(560px, calc(anchor-size(ANCHOR height) - 16px))'
-}
+import { tabChatKind, tabTitle } from './tab-context-read'
 
 /**
  * A room's chat folded into a window over the room's tabs (fleet/plans/tab-chat.md, step 3). The
@@ -41,7 +45,15 @@ export function RoomFloatWindow({ view }: { view: ChatRoomView }): React.JSX.Ele
     tabChatTabIn(state, pane)
   )
   const agent = mode === 'agent' && !collapsed
-  const { style, offset } = useFrameStyle(view.worktreeId, view.right, agent ? AGENT_SIZE : {})
+  const docked = useTabChat((s) => s.layout === 'sheet')
+  const sheetTop = useBrowserChromeInset(chromeWorkspaceFor(tab), view.right, docked && !collapsed)
+  const { style, offset, layout } = useFrameStyle(
+    view.worktreeId,
+    view.right,
+    collapsed ? {} : HUD_FLOAT_SIZE,
+    collapsed,
+    sheetTop
+  )
   const startDrag = useFrameDrag(view.worktreeId, offset)
   const { setCollapsed, setMode } = useTabChat.getState()
   const anchor = (
@@ -76,20 +88,16 @@ export function RoomFloatWindow({ view }: { view: ChatRoomView }): React.JSX.Ele
   return (
     <div
       data-tab-chat-room-window={mode}
+      data-hud=""
+      data-hud-layout={layout}
+      data-hud-agent={agent ? '' : undefined}
       role="dialog"
       aria-label={chatTitle}
       style={style}
-      className={cn(
-        'flex flex-col overflow-hidden rounded-xl border border-border text-popover-foreground shadow-2xl',
-        agent ? 'pointer-events-none' : 'w-[360px] min-h-[180px] bg-popover'
-      )}
     >
-      <div
-        className="pointer-events-auto flex shrink-0 cursor-grab items-center gap-1.5 border-b border-border bg-popover px-2.5 py-1.5 text-xs active:cursor-grabbing"
-        onPointerDown={startDrag}
-      >
-        <Sparkles aria-hidden className="size-3.5 text-primary" />
-        <span className="flex-1 truncate font-medium">{chatTitle}</span>
+      <div data-hud-part="header" onPointerDown={layout === 'float' ? startDrag : undefined}>
+        <KindTile kind={agent ? null : tabChatKind(tab)} />
+        <span data-hud-part="title">{chatTitle}</span>
         <ModeSwitch
           mode={mode}
           quickLabel={t('fleet.tabChat.quick', 'Quick')}
@@ -104,6 +112,11 @@ export function RoomFloatWindow({ view }: { view: ChatRoomView }): React.JSX.Ele
         >
           <Maximize2 aria-hidden className="size-3.5" />
         </HeaderButton>
+        <DockButton
+          layout={layout}
+          floatLabel={t('fleet.tabChat.float', 'Float over the tab')}
+          sheetLabel={t('fleet.tabChat.dock', 'Dock to the side')}
+        />
         <HeaderButton
           data="collapse"
           label={t('fleet.tabChat.collapse', 'Shrink (⌥Space)')}
@@ -116,7 +129,7 @@ export function RoomFloatWindow({ view }: { view: ChatRoomView }): React.JSX.Ele
       {agent ? null : tab ? (
         <TabChatQuickBody tab={tab} />
       ) : (
-        <p className="px-2.5 py-3 text-xs text-muted-foreground">
+        <p className="px-3.5 py-3 text-xs text-muted-foreground">
           {t('fleet.tabChat.noTab', 'Nothing to ask about in this tab.')}
         </p>
       )}

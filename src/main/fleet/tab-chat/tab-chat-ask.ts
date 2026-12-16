@@ -6,7 +6,8 @@ import {
   buildTabChatPrompt,
   parseTabChatReply,
   type TabChatAnswer,
-  type TabChatAskRequest
+  type TabChatAskRequest,
+  type TabChatModel
 } from '../../../shared/fleet/tab-chat/tab-chat-prompt'
 import {
   buildEnglishLinePrompt,
@@ -30,7 +31,7 @@ export type TabChatHost = {
 
 const OPERATION = 'bot-suggestions'
 const AGENT = 'claude'
-const MODEL = 'haiku'
+const MODEL: TabChatModel = 'haiku'
 const TIMEOUT_MS = 90_000
 const cwd = os.homedir()
 
@@ -45,7 +46,8 @@ export async function askTabChat(
     host,
     `fleet-tab-chat:${request.tabId}`,
     buildTabChatPrompt(request),
-    signal
+    signal,
+    request.model
   )
   const answer = parseTabChatReply(raw)
   if (!answer) {
@@ -77,7 +79,8 @@ async function runHaiku(
   host: TabChatHost,
   lane: string,
   prompt: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  model: TabChatModel = MODEL
 ): Promise<string> {
   const localEnv = await prepareLocalCommitMessageAgentEnv(AGENT, host.getAgentEnvironment())
   if (!localEnv.ok) {
@@ -92,7 +95,7 @@ async function runHaiku(
     const result = await runGenerationRequest({
       params: {
         agentId: AGENT,
-        model: MODEL,
+        model,
         ...(agentCommandOverride ? { agentCommandOverride } : {})
       },
       prompt,

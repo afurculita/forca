@@ -21,6 +21,39 @@ export type TabChatThread = {
 
 export type TabChatMode = 'quick' | 'agent'
 
+/** Floating glass window, or a full-height sheet on the pane's right edge. */
+export type TabChatLayout = 'float' | 'sheet'
+export const QUICK_MODELS = ['haiku', 'sonnet', 'opus'] as const
+export type QuickModel = (typeof QUICK_MODELS)[number]
+
+const PREFS_KEY = 'forca.tabChat.prefs.v1'
+type TabChatPrefs = { layout: TabChatLayout; model: QuickModel }
+
+function readPrefs(): TabChatPrefs {
+  const fallback: TabChatPrefs = { layout: 'float', model: 'haiku' }
+  try {
+    const saved: unknown = JSON.parse(globalThis.localStorage?.getItem(PREFS_KEY) ?? 'null')
+    if (!saved || typeof saved !== 'object') {
+      return fallback
+    }
+    const { layout, model } = saved as Record<string, unknown>
+    return {
+      layout: layout === 'sheet' ? 'sheet' : 'float',
+      model: QUICK_MODELS.find((name) => name === model) ?? 'haiku'
+    }
+  } catch {
+    return fallback
+  }
+}
+
+function savePrefs(prefs: TabChatPrefs): void {
+  try {
+    globalThis.localStorage?.setItem(PREFS_KEY, JSON.stringify(prefs))
+  } catch {
+    // Private or full storage: the choice lasts until the app quits.
+  }
+}
+
 /** Distance from the pane's bottom-right corner, in px. */
 export type TabChatOffset = { right: number; bottom: number }
 
@@ -44,6 +77,9 @@ type TabChatState = {
   collapsed: Record<string, boolean>
   /** Per workspace: which side of the window shows in a folded room. */
   mode: Record<string, TabChatMode>
+  layout: TabChatLayout
+  /** The model quick answers use. */
+  model: QuickModel
   openFor: (pane: TabChatPane) => void
   close: () => void
   patchThread: (tabId: string, patch: Partial<TabChatThread>) => void
@@ -52,6 +88,8 @@ type TabChatState = {
   setFloating: (chat: ChatKey, on: boolean) => void
   setCollapsed: (worktreeId: string, on: boolean) => void
   setMode: (worktreeId: string, mode: TabChatMode) => void
+  setLayout: (layout: TabChatLayout) => void
+  setModel: (model: QuickModel) => void
 }
 
 export const useTabChat = create<TabChatState>((set) => ({
@@ -61,6 +99,7 @@ export const useTabChat = create<TabChatState>((set) => ({
   floating: {},
   collapsed: {},
   mode: {},
+  ...readPrefs(),
   openFor: (pane) => set({ open: pane }),
   close: () => set({ open: null }),
   patchThread: (tabId, patch) =>
@@ -76,6 +115,16 @@ export const useTabChat = create<TabChatState>((set) => ({
   setCollapsed: (worktreeId, on) =>
     set((state) => ({ collapsed: { ...state.collapsed, [worktreeId]: on } })),
   setMode: (worktreeId, mode) => set((state) => ({ mode: { ...state.mode, [worktreeId]: mode } })),
+  setLayout: (layout) =>
+    set((state) => {
+      savePrefs({ layout, model: state.model })
+      return { layout }
+    }),
+  setModel: (model) =>
+    set((state) => {
+      savePrefs({ layout: state.layout, model })
+      return { model }
+    }),
   clearThread: (tabId) =>
     set((state) => {
       const { [tabId]: _gone, ...threads } = state.threads

@@ -1,13 +1,21 @@
 // Forca fork: the pieces both floating windows share: placement over a pane, drag, header buttons.
+import './tab-chat-hud.css'
 import { useCallback, useMemo } from 'react'
-import { FileText, GitCompare, Globe, SquareTerminal } from 'lucide-react'
-import { cn } from '@/lib/class-names'
+import {
+  FileText,
+  GitCompare,
+  Globe,
+  PanelRight,
+  PictureInPicture2,
+  Sparkles,
+  SquareTerminal
+} from 'lucide-react'
 import { tabGroupBodyAnchorName } from '@/components/tab-group/retained-pane/tab-group-body-anchor'
 import type { TabChatKind } from '../../../../shared/fleet/tab-chat/tab-chat-prompt'
-import { ROOM_FOCUS_RING } from '../chat-rooms/ChatRoomHeaderControls'
 import {
   DEFAULT_TAB_CHAT_OFFSET,
   useTabChat,
+  type TabChatLayout,
   type TabChatMode,
   type TabChatOffset
 } from './tab-chat-store'
@@ -21,16 +29,43 @@ export const KIND_ICON: Record<TabChatKind, typeof Globe> = {
 
 const EDGE = 8
 
-/** Placement over a pane's body by its CSS anchor, from its bottom-right corner. */
+/** The floating window's size: big enough for the chat page's composer, never taller than the pane. */
+export const HUD_FLOAT_SIZE = {
+  width: '540px',
+  height: 'min(560px, calc(anchor-size(ANCHOR height) - 16px))'
+}
+const SHEET_WIDTH = 460
+
+/**
+ * Placement over a pane's body by its CSS anchor: floating from its bottom-right corner, or as a
+ * sheet along its right edge, full height.
+ */
 export function useFrameStyle(
   worktreeId: string,
   groupId: string,
-  size: { width?: string; height?: string } = {}
-): { style: React.CSSProperties; offset: TabChatOffset } {
+  size: { width?: string; height?: string } = {},
+  floatOnly = false,
+  sheetTop = 0
+): { style: React.CSSProperties; offset: TabChatOffset; layout: TabChatLayout } {
   const offset = useTabChat((s) => s.offsets[worktreeId] ?? DEFAULT_TAB_CHAT_OFFSET)
+  const chosen = useTabChat((s) => s.layout)
+  // A shrunk pill never docks: a full-height sheet would block clicks down the pane's edge.
+  const layout = floatOnly ? 'float' : chosen
   const anchor = tabGroupBodyAnchorName(groupId)
-  const style = useMemo<React.CSSProperties>(
-    () => ({
+  const style = useMemo<React.CSSProperties>(() => {
+    if (layout === 'sheet') {
+      return {
+        position: 'absolute',
+        positionAnchor: anchor,
+        // Below the page's address bar when there is one, else at the top of the tab.
+        top: `calc(anchor(${anchor} top) + ${sheetTop}px)`,
+        bottom: `anchor(${anchor} bottom)`,
+        right: `anchor(${anchor} right)`,
+        width: `min(${SHEET_WIDTH}px, calc(anchor-size(${anchor} width) - 80px))`,
+        zIndex: 40
+      }
+    }
+    return {
       position: 'absolute',
       positionAnchor: anchor,
       right: `calc(anchor(${anchor} right) + ${offset.right}px)`,
@@ -40,10 +75,9 @@ export function useFrameStyle(
       ...(size.width ? { width: size.width } : {}),
       ...(size.height ? { height: size.height.replaceAll('ANCHOR', anchor) } : {}),
       zIndex: 40
-    }),
-    [anchor, offset.right, offset.bottom, size.width, size.height]
-  )
-  return { style, offset }
+    }
+  }, [anchor, layout, offset.right, offset.bottom, size.width, size.height, sheetTop])
+  return { style, offset, layout }
 }
 
 /** Drag by the header: moves the window's distance from the pane's bottom-right corner. */
@@ -98,22 +132,55 @@ export function HeaderButton({
   return (
     <button
       type="button"
+      data-hud-part="button"
       {...{ [`data-tab-chat-${data}`]: '' }}
       aria-label={label}
       title={label}
       onPointerDown={(event) => event.stopPropagation()}
       onClick={onClick}
-      className={cn(
-        'rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground',
-        ROOM_FOCUS_RING
-      )}
     >
       {children}
     </button>
   )
 }
 
-/** Quick | Agent. Without `onAgent` it shows only the Quick label. */
+/** Float ⇄ sheet: the window floats over the pane, or docks along its right edge. */
+export function DockButton({
+  layout,
+  floatLabel,
+  sheetLabel
+}: {
+  layout: TabChatLayout
+  floatLabel: string
+  sheetLabel: string
+}): React.JSX.Element {
+  const toSheet = layout === 'float'
+  return (
+    <HeaderButton
+      data="dock"
+      label={toSheet ? sheetLabel : floatLabel}
+      onClick={() => useTabChat.getState().setLayout(toSheet ? 'sheet' : 'float')}
+    >
+      {toSheet ? (
+        <PanelRight aria-hidden className="size-3.5" />
+      ) : (
+        <PictureInPicture2 aria-hidden className="size-3.5" />
+      )}
+    </HeaderButton>
+  )
+}
+
+/** The tab kind's icon in a small glass tile at the start of the header. */
+export function KindTile({ kind }: { kind: TabChatKind | null }): React.JSX.Element {
+  const Icon = kind ? KIND_ICON[kind] : Sparkles
+  return (
+    <span data-hud-part="kind">
+      <Icon aria-hidden className="size-3.5" />
+    </span>
+  )
+}
+
+/** Quick | Agent. Without `onAgent` it shows only Quick, pressed. */
 export function ModeSwitch({
   mode,
   quickLabel,
@@ -127,13 +194,6 @@ export function ModeSwitch({
   onQuick: () => void
   onAgent?: () => void
 }): React.JSX.Element {
-  if (!onAgent) {
-    return (
-      <span className="rounded-full bg-accent px-2 py-px text-[11px] text-muted-foreground">
-        {quickLabel}
-      </span>
-    )
-  }
   const item = (on: boolean, label: string, value: TabChatMode, act: () => void) => (
     <button
       type="button"
@@ -141,21 +201,14 @@ export function ModeSwitch({
       aria-pressed={on}
       onPointerDown={(event) => event.stopPropagation()}
       onClick={act}
-      className={cn(
-        'rounded-full px-2 py-px text-[11px]',
-        on
-          ? 'bg-background text-foreground shadow-sm'
-          : 'text-muted-foreground hover:text-foreground',
-        ROOM_FOCUS_RING
-      )}
     >
       {label}
     </button>
   )
   return (
-    <div className="flex rounded-full bg-accent p-0.5">
+    <div data-hud-part="seg">
       {item(mode === 'quick', quickLabel, 'quick', onQuick)}
-      {item(mode === 'agent', agentLabel, 'agent', onAgent)}
+      {onAgent ? item(mode === 'agent', agentLabel, 'agent', onAgent) : null}
     </div>
   )
 }
