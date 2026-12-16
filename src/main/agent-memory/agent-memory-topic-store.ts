@@ -12,26 +12,18 @@ import {
   splitAgentMemoryTopic,
   withAgentMemoryTopic
 } from '../../shared/agent-memory/agent-memory-topics'
+import { parseSavedTopics } from '../../shared/agent-memory/agent-memory-sync-topics'
 import type { AgentMemoryFiles } from './agent-memory-files'
 import type { AgentMemoryScope } from './agent-memory-scopes'
 
 type SavedTopic = Partial<AgentMemoryTopic>
 
 const topicsPath = (root: string): string => join(root, 'you', 'topics.json')
+// The last copy that parsed, on this machine only (the sync skips it). A topics.json broken by a
+// hand edit is read from here, so the person's names and loading choices are never lost.
+const goodPath = (root: string): string => `${topicsPath(root)}.good`
 
-function parseSaved(text: string | null): SavedTopic[] {
-  if (!text) {
-    return []
-  }
-  try {
-    const value: unknown = JSON.parse(text)
-    return Array.isArray(value)
-      ? value.filter((entry): entry is SavedTopic => typeof entry === 'object' && entry !== null)
-      : []
-  } catch {
-    return []
-  }
-}
+const parseSaved = (text: string | null): SavedTopic[] | null => parseSavedTopics(text)
 
 function titled(id: string): string {
   const words = id.replace(/-/g, ' ')
@@ -41,17 +33,36 @@ function titled(id: string): string {
 export function createAgentMemoryTopicStore(deps: { files: AgentMemoryFiles; root: () => string }) {
   const { files } = deps
 
-  const list = async (): Promise<AgentMemoryTopic[]> =>
-    mergeAgentMemoryTopics(parseSaved(await files.read(topicsPath(deps.root()))))
+  /** The saved topics; from the last good copy when topics.json does not parse. */
+  const saved = async (): Promise<SavedTopic[]> => {
+    const text = await files.read(topicsPath(deps.root()))
+    const parsed = parseSaved(text)
+    const good = await files.read(goodPath(deps.root()))
+    if (parsed === null) {
+      return parseSaved(good) ?? []
+    }
+    if (text !== null && text !== good) {
+      await keepGood(text)
+    }
+    return parsed
+  }
+  const keepGood = (text: string): Promise<void> =>
+    files.update(goodPath(deps.root()), '', () => ({ text, result: undefined }))
+
+  const list = async (): Promise<AgentMemoryTopic[]> => mergeAgentMemoryTopics(await saved())
 
   const patch = async (id: string, change: SavedTopic): Promise<void> => {
-    await files.update(topicsPath(deps.root()), '[]\n', (text) => {
-      const saved = parseSaved(text)
-      const at = saved.findIndex((entry) => entry.id === id)
-      const next = { ...(at === -1 ? { id } : saved[at]), ...change, id }
-      const all = at === -1 ? [...saved, next] : saved.map((entry, i) => (i === at ? next : entry))
-      return { text: `${JSON.stringify(all, null, 2)}\n`, result: undefined }
+    const fallback = await saved()
+    const written = await files.update(topicsPath(deps.root()), '[]\n', (text) => {
+      const current = parseSaved(text) ?? fallback
+      const at = current.findIndex((entry) => entry.id === id)
+      const next = { ...(at === -1 ? { id } : current[at]), ...change, id }
+      const all =
+        at === -1 ? [...current, next] : current.map((entry, i) => (i === at ? next : entry))
+      const out = `${JSON.stringify(all, null, 2)}\n`
+      return { text: out, result: out }
     })
+    await keepGood(written)
   }
 
   /** The topic's id, added to the list (read in every session) when it is new; null for none. */

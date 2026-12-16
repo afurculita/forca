@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -9,6 +10,7 @@ import { agentMemoryFile } from './agent-memory-history'
 import { youScope } from './agent-memory-scopes'
 import { createAgentMemoryService } from './agent-memory-service'
 import { createAgentMemorySync } from './agent-memory-sync'
+import { createAgentMemoryTopicStore } from './agent-memory-topic-store'
 
 const run = promisify(execFile)
 const git = async (args: string[], cwd: string): Promise<string> =>
@@ -77,6 +79,36 @@ describe('agent memory git sync', { timeout: 30_000 }, () => {
       expect(text).not.toContain('zebra crossings')
     }
     expect((await server.sync.readState()).lastError).toBeNull()
+  })
+
+  it('merges topic changes from both machines topic by topic, never into broken JSON', async () => {
+    const remote = join(top, 'remote.git')
+    const mac = machine('mac')
+    const server = machine('server')
+    const topicsOf = (m: ReturnType<typeof machine>) =>
+      createAgentMemoryTopicStore({ files: createAgentMemoryFiles(), root: () => m.root })
+
+    await topicsOf(mac).set('career', { loads: 'asked' })
+    await mac.sync.configure(remote)
+    await mac.sync.sync()
+    await server.sync.configure(remote)
+    await server.sync.sync()
+
+    // Both change the same file at once: the Mac loads Career always, the server adds a topic.
+    await topicsOf(mac).set('career', { loads: 'always' })
+    await topicsOf(server).set('garden', { name: 'Garden' })
+    await mac.sync.sync()
+    await server.sync.sync()
+    await mac.sync.sync()
+
+    for (const m of [mac, server]) {
+      const topics = await topicsOf(m).list()
+      expect(topics.find((topic) => topic.id === 'career')?.loads).toBe('always')
+      expect(topics.find((topic) => topic.id === 'garden')?.name).toBe('Garden')
+      expect(() =>
+        JSON.parse(readFileSync(join(m.root, 'you', 'topics.json'), 'utf8'))
+      ).not.toThrow()
+    }
   })
 
   it('brings a forgotten fact back on both machines when its forget is undone', async () => {

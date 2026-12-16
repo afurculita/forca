@@ -13,6 +13,7 @@ import {
   mergeMemoryText,
   mergeOtherText
 } from '../../shared/agent-memory/agent-memory-sync-merge'
+import { mergeTopicsText } from '../../shared/agent-memory/agent-memory-sync-topics'
 import type { AgentMemoryFiles } from './agent-memory-files'
 
 export type AgentMemoryGit = (args: string[], cwd: string) => Promise<string>
@@ -32,6 +33,7 @@ const IGNORED = [
   'sync.json',
   'layers.json',
   'layers.json.*.tmp',
+  'topics.json.good',
   '.*.tmp',
   '.DS_Store'
 ]
@@ -187,7 +189,9 @@ export function createAgentMemorySync(deps: {
                     })
                   : path.endsWith('archive.md')
                     ? mergeAppendOnly(ours, theirText)
-                    : mergeOtherText(baseText, ours, theirText)
+                    : path === 'you/topics.json'
+                      ? mergeTopicsText(baseText, ours, theirText)
+                      : mergeOtherText(baseText, ours, theirText)
         return { text, result: undefined }
       })
     }

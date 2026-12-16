@@ -71,6 +71,11 @@ function latestChanges(
 
 const dateOf = (line: string): string => /^- (\d{4}-\d{2}-\d{2})\b/.exec(line)?.[1] ?? ''
 
+// Forca fork: a fact's identity leaves out its topic tag (" · topic: x", before any source), so a
+// fact both machines filed under different topics merges into one line, not two.
+const TOPIC_TAG = /\s+\u00b7\s+topic:\s*[a-z0-9][a-z0-9-]{0,39}(?=\s+\u00b7\s+from:|\s*$)/i
+export const factMergeKey = (line: string): string => line.trim().replace(TOPIC_TAG, '')
+
 /**
  * One scope's MEMORY.md from both sides. Ours keeps its order and its non-fact lines; their new
  * facts go in above our first fact, newest first, as the file keeps them.
@@ -95,8 +100,11 @@ export function mergeMemoryText(input: {
     }
     return change ? change.kind === 'added' : true
   }
+  // Forca fork: their line is new only when no fact we keep (or they add) is the same fact.
+  const known = new Set([...ours].filter(keep).map(factMergeKey))
   const added = [...theirs]
     .filter((line) => !ours.has(line) && keep(line))
+    .filter((line) => !known.has(factMergeKey(line)) && known.add(factMergeKey(line)))
     .toSorted((a, b) => dateOf(b).localeCompare(dateOf(a)))
   const out: string[] = []
   let placed = added.length === 0
