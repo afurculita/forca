@@ -13,6 +13,7 @@ import {
   seekVideoScript
 } from './video-guest-scripts'
 import { keepSummary, savedSummary } from './video-saved'
+import { useVideoSettings } from './video-settings'
 import { useVideo } from './video-store'
 import { toVideoInfo, toVideoLines, type VideoInfo } from './video-transcript'
 
@@ -85,7 +86,9 @@ async function loadVideo(pageId: string): Promise<void> {
   if (!info || !state.open[pageId]) {
     return
   }
-  const kept = savedSummary(info.videoId)
+  // Settings › Video can turn the AI parts off: then no summary is shown or made.
+  const ai = useVideoSettings.getState().ai
+  const kept = ai ? savedSummary(info.videoId) : null
   state.show(pageId, {
     videoId: info.videoId,
     info,
@@ -102,10 +105,34 @@ async function loadVideo(pageId: string): Promise<void> {
     transcript: lines.length > 0 ? { state: 'ready', lines } : { state: 'none' },
     summaryLate: true
   })
-  if (lines.length > 0 && !kept && useVideo.getState().open[pageId]?.videoId === info.videoId) {
+  if (
+    ai &&
+    lines.length > 0 &&
+    !kept &&
+    useVideo.getState().open[pageId]?.videoId === info.videoId
+  ) {
     await summarize(pageId, info, lines)
   }
 }
+
+/** Turning the AI parts back on fills open panels: a kept summary, or a new one. */
+useVideoSettings.subscribe((settings, before) => {
+  if (!settings.ai || before.ai) {
+    return
+  }
+  for (const [pageId, session] of Object.entries(useVideo.getState().open)) {
+    const { info, transcript } = session
+    if (!info || transcript.state !== 'ready' || session.summary || session.summarizing) {
+      continue
+    }
+    const kept = savedSummary(info.videoId)
+    if (kept) {
+      useVideo.getState().update(pageId, info.videoId, { summary: kept })
+    } else {
+      void summarize(pageId, info, transcript.lines)
+    }
+  }
+})
 
 export function openVideo(pageId: string, videoId: string): void {
   useVideo.getState().show(pageId, {

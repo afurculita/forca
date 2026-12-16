@@ -1,6 +1,7 @@
 // Forca fork: the "read this page" control in the URL field (fleet/plans/youtube.md, rule 1). On a
 // video page it is ▶︎ and opens the video panel; elsewhere it is reading mode's 📖. ⌥R does the
-// same as the button. The video panel is drawn from here so it lives exactly as long as its page.
+// same as the button. The video panel is drawn from here so it lives exactly as long as its page,
+// and so do the watching tools (sponsor skip, speed per channel, Focus).
 import { useEffect, useRef } from 'react'
 import { TvMinimalPlay } from 'lucide-react'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
@@ -11,6 +12,7 @@ import { videoIdFromUrl } from '../../../../shared/fleet/video/video-time'
 import { ReadingAddressButton } from '../reading/ReadingAddressButton'
 import { checkVideo, closeVideo, openVideo, toggleVideoFor } from './video-actions'
 import { useVideo } from './video-store'
+import { useVideoWatch } from './video-watch'
 import { VideoPanel } from './VideoPanel'
 import './video-panel.css'
 
@@ -111,6 +113,8 @@ export function PageReadButton({
   const isVideo = useVideo(
     (s) => s.video[browserPageId] === true || s.open[browserPageId] !== undefined
   )
+  // Sponsor skip, speed per channel and Focus (step 4), with or without the panel open.
+  useVideoWatch(browserPageId, url, videoId && isVideo ? videoId : null, loading)
   if (!videoId || !isVideo) {
     return <ReadingAddressButton browserPageId={browserPageId} workspaceId={workspaceId} />
   }

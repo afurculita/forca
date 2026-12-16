@@ -103,3 +103,29 @@
   background: var(--accent);
   color: var(--accent-foreground);
 }
+
+/* Step 4: segments on the panel's timeline. Skipped kinds are strong, shown-only kinds faint. */
+[data-video-segment] {
+  opacity: 0.4;
+  background: var(--muted-foreground);
+}
+[data-video-segment][data-video-segment-skipped] {
+  opacity: 0.95;
+}
+[data-video-segment]:hover {
+  opacity: 1;
+  outline: 1px solid var(--foreground);
+}
+[data-video-segment='sponsor'] {
+  background: oklch(0.72 0.17 150);
+}
+[data-video-segment='selfpromo'] {
+  background: oklch(0.82 0.15 95);
+}
+[data-video-segment='interaction'] {
+  background: oklch(0.65 0.2 310);
+}
+[data-video-segment='intro'],
+[data-video-segment='outro'] {
+  background: oklch(0.7 0.12 220);
+}

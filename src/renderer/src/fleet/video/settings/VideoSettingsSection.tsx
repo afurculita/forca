@@ -1,0 +1,138 @@
+import { useTranslate } from '@/i18n/use-translate'
+import { Button } from '@/components/ui/button'
+import { SettingsSection } from '@/components/settings/section-layout/SettingsSection'
+import { SettingsGroup } from '@/components/settings/section-layout/SettingsGroup'
+import { SettingsSwitchRow } from '@/components/settings/form-controls/SettingsFormControls'
+import { matchesSettingsSearch } from '@/components/settings/search/settings-search'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { VIDEO_SEGMENT_CATEGORIES } from '../../../../../shared/fleet/video/video-segments'
+import { useVideoSettings } from '../video-settings'
+import { segmentLabel } from '../video-watch'
+import {
+  getVideoSettingsDescription,
+  getVideoSettingsEntriesByKey,
+  getVideoSettingsSearchEntries,
+  getVideoSettingsTitle,
+  VIDEO_SETTINGS_SECTION_ID
+} from './video-settings-search'
+
+/**
+ * Forca fork (fleet/plans/youtube.md, step 4 and rule 6): Settings › Video. The AI parts of the
+ * panel, sponsor skip and which kinds of segments skip by themselves, Focus, and speed per channel.
+ */
+export function VideoSettingsSection(): React.JSX.Element {
+  const t = useTranslate()
+  const query = useAppStoreKey('settingsSearchQuery', (value) => value)
+  const settings = useVideoSettings()
+  const channels = Object.keys(settings.speeds).length
+  const entries = getVideoSettingsEntriesByKey()
+  const title = getVideoSettingsTitle(t)
+  const showAll = matchesSettingsSearch(query, [{ title }])
+  const visible = (entry: { title: string; description?: string; keywords?: string[] }) =>
+    showAll || matchesSettingsSearch(query, [entry])
+  return (
+    <SettingsSection
+      id={VIDEO_SETTINGS_SECTION_ID}
+      title={title}
+      description={getVideoSettingsDescription(t)}
+      searchEntries={getVideoSettingsSearchEntries(t)}
+    >
+      {visible(entries.ai) ? (
+        <SettingsGroup
+          id={entries.ai.targetSectionId}
+          title={entries.ai.title}
+          description={entries.ai.description}
+        >
+          <SettingsSwitchRow
+            label={t('fleet.video.settings.aiSwitch', 'Summary and Find a moment')}
+            description={t(
+              'fleet.video.settings.aiSwitchDescription',
+              "Off: the panel shows only the video's own chapters, the transcript and your notes, and nothing is sent. ✦ Ask about this video still works when you use it."
+            )}
+            checked={settings.ai}
+            onChange={() => settings.set({ ai: !settings.ai })}
+          />
+        </SettingsGroup>
+      ) : null}
+      {visible(entries.segments) ? (
+        <SettingsGroup
+          id={entries.segments.targetSectionId}
+          title={entries.segments.title}
+          description={entries.segments.description}
+        >
+          <SettingsSwitchRow
+            label={t('fleet.video.settings.lookUp', 'Look up sponsors and other segments')}
+            description={t(
+              'fleet.video.settings.lookUpDescription',
+              "They show on the video panel's timeline. The kinds turned on below are skipped, with Undo."
+            )}
+            checked={settings.segments}
+            onChange={() => settings.set({ segments: !settings.segments })}
+          />
+          {settings.segments
+            ? VIDEO_SEGMENT_CATEGORIES.map((category) => (
+                <SettingsSwitchRow
+                  key={category}
+                  label={t('fleet.video.settings.skipKind', 'Skip: {{what}}', {
+                    what: segmentLabel(t, category)
+                  })}
+                  checked={settings.skip.includes(category)}
+                  onChange={() => settings.setSkip(category, !settings.skip.includes(category))}
+                />
+              ))
+            : null}
+        </SettingsGroup>
+      ) : null}
+      {visible(entries.focus) ? (
+        <SettingsGroup
+          id={entries.focus.targetSectionId}
+          title={entries.focus.title}
+          description={entries.focus.description}
+        >
+          <SettingsSwitchRow
+            label={t('fleet.video.settings.focusSwitch', 'Focus')}
+            description={t(
+              'fleet.video.settings.focusSwitchDescription',
+              'Hides Shorts, the home feed, the up-next list and end screens, and turns autoplay off. Also in the video panel.'
+            )}
+            checked={settings.focus}
+            onChange={() => settings.set({ focus: !settings.focus })}
+          />
+          <SettingsSwitchRow
+            label={t('fleet.video.settings.hideComments', 'Hide comments')}
+            checked={settings.hideComments}
+            onChange={() => settings.set({ hideComments: !settings.hideComments })}
+          />
+        </SettingsGroup>
+      ) : null}
+      {visible(entries.speed) ? (
+        <SettingsGroup
+          id={entries.speed.targetSectionId}
+          title={entries.speed.title}
+          description={entries.speed.description}
+          action={
+            channels > 0 ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => settings.forgetSpeeds()}
+              >
+                {t('fleet.video.settings.forgetSpeeds', 'Forget {{count}} channels', {
+                  count: channels,
+                  defaultValue_one: 'Forget {{count}} channel'
+                })}
+              </Button>
+            ) : undefined
+          }
+        >
+          <SettingsSwitchRow
+            label={t('fleet.video.settings.speedSwitch', 'Remember the speed for each channel')}
+            checked={settings.speedPerChannel}
+            onChange={() => settings.set({ speedPerChannel: !settings.speedPerChannel })}
+          />
+        </SettingsGroup>
+      ) : null}
+    </SettingsSection>
+  )
+}

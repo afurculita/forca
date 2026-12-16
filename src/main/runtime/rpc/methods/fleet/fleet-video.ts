@@ -1,12 +1,14 @@
-// Forca fork: runtime methods for the video panel's AI summary and "Find a moment"
-// (fleet/plans/youtube.md, steps 2 and 3).
+// Forca fork: runtime methods for the video panel's AI summary, "Find a moment" and sponsor
+// segments (fleet/plans/youtube.md, steps 2 to 4).
 // The model runs on this host with the user's Claude sign-in, and only when a video panel opens.
 import { defineMethod, notShared } from '../../core'
 import {
   FleetVideoFindMomentsParams,
+  FleetVideoSegmentsParams,
   FleetVideoSummarizeParams
 } from '../../../../../shared/rpc-contract/fleet/fleet-video-params'
 import { findVideoMoments } from '../../../../fleet/video/video-moments'
+import { lookupVideoSegments } from '../../../../fleet/video/video-segments'
 import { summarizeVideo } from '../../../../fleet/video/video-summary'
 
 export const FLEET_VIDEO_METHODS = [
@@ -37,5 +39,11 @@ export const FLEET_VIDEO_METHODS = [
         request,
         context.signal
       )
+  }),
+  defineMethod({
+    name: 'fleetVideo.segments',
+    ...notShared('workspace'),
+    params: FleetVideoSegmentsParams,
+    handler: async (request, context) => lookupVideoSegments(request.videoId, context.signal)
   })
 ]

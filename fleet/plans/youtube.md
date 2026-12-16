@@ -1,6 +1,6 @@
 # Video tools for YouTube
 
-Status: approved 2026-12-16; steps 1 to 3 built. Mockup: `fleet/plans/youtube-mockups/index.html`.
+Status: approved 2026-12-16; steps 1 to 4 built. Mockup: `fleet/plans/youtube-mockups/index.html`.
 
 User, 2026-12-16: the reading book (and ⌥R) turns into the video panel on video pages; sponsor
 skipping is on by default; steps 1 and 2 are built together.
@@ -172,6 +172,28 @@ reads "▶︎ Channel · transcript · at m:ss". The model is told to write mome
 become small time chips in the answer, and a click jumps the video (`video-answer-times.ts`,
 `VideoAwareAnswer.tsx`). The panel footer has "✦ Ask about this video", which opens the page's
 chat. Step 3 is done.
+
+**Step 4, watching tools, built (2026-12-16).** They run on every YouTube page (and any page the
+check finds a player on), with or without the panel. A small helper in the page
+(`video-watch-script.ts`) uses the player's own API every 250 ms; Forca sends it the settings and
+collects what happened every second (`video-watch.ts`, driven from `PageReadButton`).
+- **Skip sponsors.** `fleetVideo.segments` (main, `src/main/fleet/video/video-segments.ts`) asks
+  SponsorBlock with the first 4 characters of the SHA-256 of the video id; answers are kept for the
+  run. Only kinds turned on are skipped, only while playing; a toast says "Skipped: Sponsor · 0:30"
+  with Undo, which plays it from its start and never skips it again. All kinds show on a thin
+  timeline under the panel header; a click plays that segment.
+- **Focus.** One chip in the panel footer (and in Settings) hides Shorts, the home feed, the
+  up-next list and end screens by CSS, and turns autoplay off. Hide comments is its own switch.
+- **Speed per channel.** A speed change the person makes is remembered for the channel; the
+  channel's next video starts at it, and a channel with none goes back to normal speed.
+- **Settings › Video** has all of it, plus which kinds skip and "Forget N channels".
+The e2e test `tests/e2e/fleet/youtube-watch.spec.ts` uses a fake SponsorBlock
+(`FORCA_SPONSORBLOCK_URL`).
+
+**Rule 6 switch built (2026-12-16).** Settings › Video › "Summary and Find a moment" (on by
+default). Off: no summary is made or shown (kept ones stay saved), the Summary tab says the AI
+summary is off, and transcript search is words only. Turning it back on fills open panels. ✦ Ask
+about this video stays, since the person starts it by hand.
 
 ## Not in this plan
 

@@ -5,6 +5,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { chapterAt } from '../../../../shared/fleet/video/video-time'
 import { useVideo, type VideoSession } from './video-store'
 import { VideoTime } from './VideoTime'
+import { useVideoSettings } from './video-settings'
 
 function Label({ text, note }: { text: string; note?: string }): React.JSX.Element {
   return (
@@ -72,7 +73,9 @@ export function VideoSummaryTab({
   const t = useTranslate()
   const detail = useVideo((s) => s.detail)
   const now = useVideo((s) => s.time[pageId] ?? 0)
-  const { summary, info } = session
+  const ai = useVideoSettings((s) => s.ai)
+  const { info } = session
+  const summary = ai ? session.summary : null
   const own = info?.chapters ?? []
   const chapters = own.length > 0 ? own : (summary?.chapters ?? [])
   const playing = chapterAt(chapters, now)
@@ -119,7 +122,7 @@ export function VideoSummaryTab({
             </>
           )}
         </div>
-      ) : session.summarizing ? (
+      ) : ai && session.summarizing ? (
         <>
           <Label text={t('fleet.video.inShort', 'In short')} />
           <Skeleton />
@@ -148,7 +151,12 @@ export function VideoSummaryTab({
           ))}
         </div>
       ) : null}
-      {!summary && !session.summarizing && chapters.length === 0 ? (
+      {!ai ? (
+        <p className="m-0 mb-2 text-[12px] text-muted-foreground" data-video-summary-off="">
+          {t('fleet.video.aiOff', 'AI summary is off in Settings › Video.')}
+        </p>
+      ) : null}
+      {ai && !summary && !session.summarizing && chapters.length === 0 ? (
         <p className="m-0 text-muted-foreground" data-video-summary-empty="">
           {session.transcript.state === 'loading'
             ? t('fleet.video.reading', 'Reading the video…')
