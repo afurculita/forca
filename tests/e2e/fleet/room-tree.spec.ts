@@ -1,0 +1,175 @@
+import { execFile } from 'node:child_process'
+import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import os from 'node:os'
+import path from 'node:path'
+import { promisify } from 'node:util'
+import { expect, type Page } from '@stablyai/playwright-test'
+import { test } from '../desktop/electron-fixtures/orca-app'
+import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-probes/store'
+import { turnSpacesOn } from './spaces-e2e-helpers'
+
+// Forca fork only (fleet/plans/room-tree.md, step 3): a chat's views show in the sidebar as a
+// tree. A page opened from the chat's terminal sits under that terminal; views off the open path
+// fold into "N more"; closing a parent moves its children up.
+// A fake `claude` (claude-prompts-stub.cjs) answers "Stub reply."; no model is called.
+
+const run = promisify(execFile)
+const stubRoot = mkdtempSync(path.join(os.tmpdir(), 'forca-room-tree-'))
+const wrapperPath = path.join(stubRoot, 'claude')
+writeFileSync(
+  wrapperPath,
+  `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(
+    path.join(process.cwd(), 'tests', 'e2e', 'fleet', 'claude-prompts-stub.cjs')
+  )} ${JSON.stringify(path.join(stubRoot, 'claude-stub.jsonl'))} "$@"\n`
+)
+chmodSync(wrapperPath, 0o755)
+
+test.use({ orcaAppExtraEnv: { PATH: `${stubRoot}${path.delimiter}${process.env.PATH ?? ''}` } })
+
+type Chat = { worktreeId: string; sessionId: string }
+
+async function startPlainChat(orcaPage: Page): Promise<Chat> {
+  const T = { timeout: 30_000 }
+  await orcaPage.evaluate(async (claude) => {
+    await window.__store!.getState().updateSettings({
+      nativeChatProviders: { claude: true, codex: true },
+      defaultTuiAgent: 'claude',
+      claudeCodeThemeSyncOffer: 'settled',
+      agentCmdOverrides: { claude }
+    })
+  }, wrapperPath)
+  await turnSpacesOn(orcaPage)
+  await orcaPage.getByRole('button', { name: 'New tab', exact: true }).last().click({ force: true })
+  await orcaPage
+    .getByRole('menuitem', { name: /^Claude(?:\s|$)/ })
+    .first()
+    .click({ force: true })
+  const chatBox = orcaPage.locator('[data-native-chat-root="true"]').last().getByRole('textbox')
+  await expect(chatBox).toBeVisible(T)
+  await orcaPage.locator('[data-chat-room-start]').click()
+  await orcaPage
+    .locator('[data-chat-room-start-menu]')
+    .getByRole('menuitemradio', { name: /Chat/ })
+    .click()
+  await chatBox.click({ force: true })
+  await orcaPage.keyboard.type('tree chat')
+  await orcaPage.keyboard.press('Enter')
+  await expect(orcaPage.getByText('Stub reply.').first()).toBeVisible(T)
+  return orcaPage.evaluate(() => {
+    const state = window.__store!.getState()
+    const worktreeId = state.activeWorktreeId ?? ''
+    const tab = (state.unifiedTabsByWorktree[worktreeId] ?? []).find(
+      (entry) => entry.contentType === 'agent-session'
+    )
+    return { worktreeId, sessionId: tab?.entityId ?? '' }
+  })
+}
+
+function pageTabId(orcaPage: Page, worktreeId: string, url: string): Promise<string | null> {
+  return orcaPage.evaluate(
+    ({ worktreeId, url }) => {
+      const state = window.__store!.getState()
+      const page = state.browserTabsByWorktree[worktreeId]?.find((tab) => tab.url === url)
+      return (
+        state.unifiedTabsByWorktree[worktreeId]?.find(
+          (tab) => tab.contentType === 'browser' && tab.entityId === page?.id
+        )?.id ?? null
+      )
+    },
+    { worktreeId, url }
+  )
+}
+
+test('a chat lists its views as a tree that folds around what is on screen', async ({
+  electronApp,
+  orcaPage
+}) => {
+  const T = { timeout: 30_000 }
+  const server = createServer((request, response) => {
+    response.setHeader('content-type', 'text/html')
+    response.end(`<title>Page ${request.url}</title><h1>${request.url}</h1>`)
+  })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const address = server.address()
+  const base = `http://127.0.0.1:${typeof address === 'object' && address ? address.port : 0}`
+  try {
+    await waitForSessionReady(orcaPage)
+    await waitForActiveWorktree(orcaPage)
+    const chat = await startPlainChat(orcaPage)
+    expect(chat.sessionId).not.toBe('')
+    const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
+    const env = {
+      ...Object.fromEntries(
+        Object.entries(process.env).filter(([key]) => !key.startsWith('ORCA_'))
+      ),
+      ORCA_USER_DATA_PATH: userDataPath
+    }
+    const cli = (args: string[], extra: Record<string, string>) =>
+      run(process.execPath, [path.join(process.cwd(), 'out', 'cli', 'index.js'), ...args], {
+        env: { ...env, ...extra }
+      })
+    const asChat = { ORCA_AGENT_SESSION_ID: chat.sessionId }
+    const where = ['--worktree', `id:${chat.worktreeId}`, '--json']
+    const openPage = async (name: string, extra: Record<string, string>): Promise<string> => {
+      await cli(['tab', 'create', '--url', `${base}/${name}`, ...where], extra)
+      let id: string | null = null
+      await expect
+        .poll(async () => (id = await pageTabId(orcaPage, chat.worktreeId, `${base}/${name}`)), T)
+        .not.toBeNull()
+      return id ?? ''
+    }
+    const activate = (tabId: string) =>
+      orcaPage.evaluate(
+        ({ worktreeId, tabId }) => window.__store!.getState().activateTab(tabId, { worktreeId }),
+        { worktreeId: chat.worktreeId, tabId }
+      )
+
+    // The chat starts a terminal and opens a page; a script in the terminal opens another page.
+    const made = await cli(['terminal', 'create', ...where], asChat)
+    const terminal = /"tabId"\s*:\s*"([^"]+)"/.exec(made.stdout)?.[1] ?? ''
+    expect(terminal).toBeTruthy()
+    const tree = orcaPage.locator(
+      `[data-forca-space-chats] [data-chat-room-tree="session:${chat.sessionId}"]`
+    )
+    const row = (id: string) => tree.locator(`[data-chat-room-tree-row="${id}"]`)
+    await expect(row(terminal)).toBeVisible(T)
+    const first = await openPage('first', asChat)
+    const served = await openPage('served', { ORCA_TAB_ID: terminal })
+
+    // On screen, the served page sits one level under its terminal.
+    await activate(served)
+    await expect(row(served)).toHaveAttribute('data-chat-room-tree-depth', '1', T)
+    await expect(row(terminal)).toHaveAttribute('data-chat-room-tree-depth', '0')
+    await expect(row(first)).toHaveAttribute('data-chat-room-tree-depth', '0')
+
+    // Two more pages from the chat. With the newest on screen, the two oldest top-level views
+    // fold into "2 more"; opening it shows them, the terminal with its page folded inside.
+    const third = await openPage('third', asChat)
+    const fourth = await openPage('fourth', asChat)
+    for (const id of [first, third, terminal, fourth]) {
+      await activate(id)
+    }
+    await expect(tree.locator('[data-chat-room-tree-more="2"]')).toBeVisible(T)
+    await expect(row(terminal)).toHaveCount(0)
+    await expect(row(first)).toHaveCount(0)
+    await expect(row(third)).toBeVisible()
+    await tree.locator('[data-chat-room-tree-more]').click()
+    await expect(row(terminal)).toBeVisible(T)
+    await expect(row(first)).toBeVisible()
+    await expect(row(terminal).locator('[data-chat-room-tree-folded="1"]')).toHaveCount(1)
+    await orcaPage.screenshot({ path: '/tmp/forca-room-tree.png' })
+
+    // ✕ on a row closes its view.
+    await row(first).hover()
+    await tree.locator(`[data-chat-room-tree-close="${first}"]`).click()
+    await expect(row(first)).toHaveCount(0, T)
+
+    // Closing the terminal moves its page up to the top level.
+    await orcaPage.evaluate((id) => window.__store!.getState().closeUnifiedTab(id), terminal)
+    await activate(served)
+    await expect(row(served)).toHaveAttribute('data-chat-room-tree-depth', '0', T)
+  } finally {
+    server.close()
+  }
+})
