@@ -32,7 +32,7 @@ function takeOutsideLinks(): () => void {
     return () => {}
   }
   void api.setLinkHandler('space')
-  const stopLinks = api.onOpenLink((url) => void landOutsideLink(url))
+  const stopLinks = api.onOpenLink((url, sender) => void landOutsideLink(url, sender))
   return () => {
     stopLinks()
   }

@@ -64,11 +64,19 @@ function useSmartRows(): { key: keyof SmartRoutes; label: string; description: s
       )
     },
     {
+      key: 'sender',
+      label: t('fleet.linkRouting.smart.sender', 'Which app sent it'),
+      description: t(
+        'fleet.linkRouting.smart.senderDescription',
+        "Rules can match the app a link came from, like Slack or Mail. With Accessibility allowed for Forca's computer use, they can also match its window, like a Slack channel. Forca never asks for it here."
+      )
+    },
+    {
       key: 'learn',
       label: t('fleet.linkRouting.smart.learn', 'Learn from my moves'),
       description: t(
         'fleet.linkRouting.smart.learnDescription',
-        'After you move links of one site to the same space twice, Forca offers a rule. It never makes one by itself.'
+        'After you move links of one site, or from one Slack channel, to the same space twice, Forca offers a rule. It never makes one by itself.'
       )
     }
   ]

@@ -160,22 +160,48 @@ export function showLinkLandingChip(props: LandingChipProps): void {
   )
 }
 
+/** What the offered rule matches: a site, or the app (and channel) links came from. */
+export type RuleOfferWhat =
+  | { kind: 'site'; site: string }
+  | { kind: 'sender'; app: string; place: string | null }
+
 export type RuleOfferProps = {
-  site: string
+  what: RuleOfferWhat
   spaceName: string
   spaceColor: string | null
   onYes: () => void
   onNo: () => void
 }
 
+function useOfferText(what: RuleOfferWhat, space: string): string {
+  const t = useTranslate()
+  if (what.kind === 'site') {
+    return t('fleet.linkRouting.offer', 'Always send {{site}} to {{space}}?', {
+      site: what.site,
+      space
+    })
+  }
+  return what.place
+    ? t(
+        'fleet.linkRouting.offerSenderPlace',
+        'Always send links from {{place}} in {{app}} to {{space}}?',
+        { place: what.place, app: what.app, space }
+      )
+    : t('fleet.linkRouting.offerSenderApp', 'Always send links from {{app}} to {{space}}?', {
+        app: what.app,
+        space
+      })
+}
+
 export function RuleOfferChip({
-  site,
+  what,
   spaceName,
   spaceColor,
   onYes,
   onNo
 }: RuleOfferProps): React.JSX.Element {
   const t = useTranslate()
+  const text = useOfferText(what, spaceName)
   return (
     <div
       data-testid="fleet-link-rule-offer"
@@ -189,10 +215,7 @@ export function RuleOfferChip({
             style={{ backgroundColor: spaceColor }}
           />
         ) : null}
-        {t('fleet.linkRouting.offer', 'Always send {{site}} to {{space}}?', {
-          site,
-          space: spaceName
-        })}
+        {text}
       </p>
       <div className="flex flex-wrap items-center justify-end gap-2">
         <Button type="button" variant="ghost-muted" size="sm-notice" onClick={onNo}>
@@ -208,7 +231,10 @@ export function RuleOfferChip({
 
 const OFFER_DURATION_MS = 12_000
 
-/** "Always send linear.app/acme to Acme?": a rule offer after the same move twice. */
+/**
+ * "Always send linear.app/acme to Acme?" or "Always send links from payments in Slack to Acme?":
+ * a rule offer after the same move twice.
+ */
 export function showRuleOffer(props: RuleOfferProps): void {
   if (shownOffer) {
     toast.dismiss(shownOffer)

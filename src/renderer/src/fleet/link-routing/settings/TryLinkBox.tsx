@@ -7,6 +7,7 @@ import { place } from '../land-link'
 import { linkReasonText } from '../link-reason-text'
 import { useLinkRouting, type LinkFallback } from '../link-routing-store'
 import { routeLink, type LinkRoute } from '../route-link'
+import { NO_SENDER, SenderSelect } from './AddRuleForm'
 
 /**
  * Forca fork (fleet/plans/link-routing.md, "Try a link", from Ardia): paste an address and see
@@ -85,6 +86,10 @@ export function TryLinkBox(): React.JSX.Element {
   const [value, setValue] = useState('')
   const [tried, setTried] = useState<Tried>(null)
   const [busy, setBusy] = useState(false)
+  const [app, setApp] = useState(NO_SENDER)
+  const [title, setTitle] = useState('')
+  const senders = useLinkRouting((state) => state.senders)
+  const sender = senders.find((known) => known.app === app)
   const run = async (): Promise<void> => {
     const url = value.trim()
     if (!url) {
@@ -92,7 +97,8 @@ export function TryLinkBox(): React.JSX.Element {
     }
     const withScheme = /^[a-z]+:\/\//i.test(url) ? url : `https://${url}`
     setBusy(true)
-    const route = await routeLink(withScheme).catch(() => null)
+    const clue = sender ? { ...sender, title: title.trim() || null } : null
+    const route = await routeLink(withScheme, undefined, clue).catch(() => null)
     setTried({ route, workspace: workspaceText(route) })
     setBusy(false)
   }
@@ -116,6 +122,25 @@ export function TryLinkBox(): React.JSX.Element {
           {t('fleet.linkRouting.try.button', 'Try')}
         </Button>
       </form>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm text-muted-foreground">
+          {t('fleet.linkRouting.try.from', 'Sent from')}
+        </span>
+        <SenderSelect
+          value={app}
+          onChange={setApp}
+          noneLabel={t('fleet.linkRouting.try.noSender', 'No app')}
+        />
+        {sender ? (
+          <Input
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            placeholder={t('fleet.linkRouting.try.titlePlaceholder', 'Its window title, if any')}
+            aria-label={t('fleet.linkRouting.try.title', 'Sender window title')}
+            className="h-8 min-w-40 flex-1"
+          />
+        ) : null}
+      </div>
       {tried ? <TryResult route={tried.route} workspace={tried.workspace} /> : null}
     </div>
   )
