@@ -11,6 +11,7 @@ import {
 } from '#shared/agent-launch/catalog/tui-agent-display-names'
 import { translate } from '@/i18n/i18n'
 import { searchKeywords, uniqueKeywords } from '../search/settings-search-keywords'
+import { FLEET_SPLIT_KEYBINDING_TITLES } from '@/fleet/splits/split-keybinding-titles'
 import { botsSearchKeywords } from '../workspace-cleanup/workspace-cleanup-settings-search'
 
 type StaticKeybindingActionId = Exclude<
@@ -96,6 +97,7 @@ const STATIC_TITLE_COPY = {
   'fleet.goToSpace': () =>
     translate('keybindings.title.fleetGoToSpace', 'Go to project or workspace'),
   'fleet.quickChat': () => translate('keybindings.title.fleetQuickChat', 'New chat (quick prompt)'),
+  ...FLEET_SPLIT_KEYBINDING_TITLES,
   'tab.nextTerminal': () => translate('keybindings.title.tabNextTerminal', 'Next terminal tab'),
   'tab.previousTerminal': () =>
     translate('keybindings.title.tabPreviousTerminal', 'Previous terminal tab'),
