@@ -12,6 +12,7 @@ import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-ag
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
 import { autoStatusMove } from '../../../../../shared/fleet/trackers/fleet-auto-status'
 import {
+  handoffNote,
   phaseStartPrompt,
   type PhaseHandoff
 } from '../../../../../shared/fleet/trackers/phase-start'
@@ -22,14 +23,13 @@ import { notifyFleetTasksChanged } from '../work/fleet-task-change-events'
 // A host can take a few seconds to give the new chat its session id.
 const NEW_CHAT_WAIT_MS = 20_000
 
-/** The last comment on each finished task this one waits on. */
+/** The handoff note on each finished task this one waits on. */
 async function handoffsFor(client: FleetTrackersClient, task: FleetTask): Promise<PhaseHandoff[]> {
   const before = (task.planning?.waitsOn ?? []).filter((wait) => wait.done)
   const notes = await Promise.all(
     before.map(async (wait): Promise<PhaseHandoff | null> => {
-      const comments = await client.comments(wait.ref).catch(() => [])
-      const last = comments.at(-1)
-      return last ? { key: wait.key, title: wait.title, note: last.bodyMarkdown } : null
+      const note = handoffNote(await client.comments(wait.ref).catch(() => []))
+      return note ? { key: wait.key, title: wait.title, note } : null
     })
   )
   return notes.filter((note): note is PhaseHandoff => note !== null)

@@ -80,8 +80,11 @@ test('Start on the next phase opens a linked chat told the plan and the last not
 
   await cli('goals', 'create', '--name', 'Plan X', '--description', 'Plan: docs/plans/x.md.')
   const a = await create('--title', 'Plan X phase A: Groundwork', '--labels', 'phase')
-  await cli('update', a, '--source', repoId, '--goal', 'Plan X', '--status', 'Done')
-  await cli('comment', 'add', a, '--source', repoId, '--body', 'Handoff: the model is in place.')
+  await cli('update', a, '--source', repoId, '--goal', 'Plan X')
+  // Phase D: finish saves the handoff note; a later comment does not replace it.
+  await cli('finish', a, '--source', repoId, '--handoff', 'the model is in place.')
+  await cli('comment', 'add', a, '--source', repoId, '--body', 'Thanks.')
+  expect((await show(a)).status?.label).toBe('Done')
   const b = await create('--title', 'Plan X phase B: Buttons', '--labels', 'phase')
   await cli('update', b, '--source', repoId, '--goal', 'Plan X', '--waits-on', a)
   const c = await create('--title', 'Plan X phase C: Polish', '--labels', 'phase')
@@ -113,7 +116,10 @@ test('Start on the next phase opens a linked chat told the plan and the last not
   const chat = orcaPage.locator('[data-native-chat-root="true"]').last()
   await expect(chat.getByText(`Start ${b}: Plan X phase B: Buttons.`).first()).toBeVisible(T)
   await expect(chat.getByText('Read the plan first: docs/plans/x.md.').first()).toBeVisible()
-  await expect(chat.getByText('Handoff: the model is in place.').first()).toBeVisible()
+  await expect(
+    chat.getByText(`Handoff from ${a} Plan X phase A: Groundwork:`).first()
+  ).toBeVisible()
+  await expect(chat.getByText('the model is in place.').first()).toBeVisible()
   await expect(chat.getByText('Stub reply.').first()).toBeVisible(T)
 
   // The task is in progress and knows its chat; the sidebar shows it at once, with no Start left.

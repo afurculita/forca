@@ -12,6 +12,7 @@ export const FLEET_TASKS_HANDLER_GROUP: HandlerGroup = {
     'fleet-tasks update',
     'fleet-tasks comment list',
     'fleet-tasks comment add',
+    'fleet-tasks finish',
     'fleet-tasks commits',
     'fleet-tasks summarize',
     'fleet-tasks goals list',

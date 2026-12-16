@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import type { FleetGoal, GoalColor } from '../../../../../shared/fleet/trackers/goal-types'
 import type { FleetTrackersClient } from '../fleet-trackers-client'
+import { onFleetTasksChanged } from '../work/fleet-task-change-events'
 
 let version = 0
 const listeners = new Set<(next: number) => void>()
@@ -11,11 +12,15 @@ const cache = new WeakMap<FleetTrackersClient, FleetGoal[]>()
 export function useFleetGoals(client: FleetTrackersClient, enabled = true): FleetGoal[] {
   const [goals, setGoals] = useState<FleetGoal[]>(() => cache.get(client) ?? [])
   const [seenVersion, setSeenVersion] = useState(version)
+  const [changes, setChanges] = useState(0)
 
   useEffect(() => {
     listeners.add(setSeenVersion)
+    // A goal changed by an agent or the CLI (approved, sent back, renamed) shows at once.
+    const stop = onFleetTasksChanged(() => setChanges((count) => count + 1))
     return () => {
       listeners.delete(setSeenVersion)
+      stop()
     }
   }, [])
 
@@ -36,7 +41,7 @@ export function useFleetGoals(client: FleetTrackersClient, enabled = true): Flee
     return () => {
       live = false
     }
-  }, [client, enabled, seenVersion])
+  }, [client, enabled, seenVersion, changes])
 
   return goals
 }

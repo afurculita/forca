@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { FleetGoal } from './goal-types'
 import type { FleetTask } from './tracker-types'
-import { planPathIn, phaseStartPrompt } from './phase-start'
+import { handoffNote, markedHandoff, planPathIn, phaseStartPrompt } from './phase-start'
 
 const task: FleetTask = {
   ref: { adapter: 'local', sourceId: 'p1', id: '221' },
@@ -25,6 +25,9 @@ const goal: FleetGoal = {
   color: null,
   targetDate: null,
   done: false,
+  approval: 'approved',
+  planChat: null,
+  sentBack: null,
   createdAt: '',
   updatedAt: ''
 }
@@ -48,8 +51,9 @@ describe('phaseStartPrompt', () => {
     expect(prompt).toContain('Start LOCAL-221: Work in Forca phase B: Start a phase.')
     expect(prompt).toContain('Read the plan first: fleet/plans/work-in-forca.md.')
     expect(prompt).toContain('Start on a phase task opens a new chat.')
-    expect(prompt).toContain('Notes from LOCAL-220 phase A:\nDone in f279bfc40.')
+    expect(prompt).toContain('Handoff from LOCAL-220 phase A:\nDone in f279bfc40.')
     expect(prompt).toContain('`Task: LOCAL-221`')
+    expect(prompt).toContain('`orca fleet-tasks finish LOCAL-221 --handoff "<note>"`')
   })
 
   it('prefers a plan named in the task, and cuts long notes', () => {
@@ -59,6 +63,22 @@ describe('phaseStartPrompt', () => {
       handoffs: [{ key: null, title: null, note: 'x'.repeat(2000) }]
     })
     expect(prompt).toContain('Read the plan first: fleet/plans/other.md.')
-    expect(prompt).toContain(`Notes from the phase before:\n${'x'.repeat(1500)} …`)
+    expect(prompt).toContain(`Handoff from the phase before:\n${'x'.repeat(1500)} …`)
+  })
+})
+
+describe('handoffNote', () => {
+  const body = (bodyMarkdown: string) => ({ bodyMarkdown })
+
+  it('takes the last Handoff: comment, even when a later comment follows', () => {
+    const comments = [body('Handoff: old'), body('handoff:  Shipped X.'), body('Thanks')]
+    expect(handoffNote(comments)).toBe('Shipped X.')
+    expect(markedHandoff(comments)).toBe('Shipped X.')
+  })
+
+  it('falls back to the last comment for phases finished before handoff notes', () => {
+    expect(handoffNote([body('First'), body('Done in abc.')])).toBe('Done in abc.')
+    expect(markedHandoff([body('Done in abc.')])).toBeNull()
+    expect(handoffNote([])).toBeNull()
   })
 })
