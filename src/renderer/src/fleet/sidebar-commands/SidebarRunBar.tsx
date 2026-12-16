@@ -28,7 +28,7 @@ export const SidebarRunBar = React.forwardRef<HTMLDivElement, RunBarProps>(
       ? t('fleet.sidebarCommands.runLast', 'Run {{label}}', { label: mostRecent.command.label })
       : ''
     return (
-      <div ref={ref} className="flex items-center gap-1.5 border-t border-border/60 px-2.5 py-2">
+      <div ref={ref} className="flex items-center gap-1.5 px-2.5 py-2">
         {mostRecent ? (
           <button
             type="button"
