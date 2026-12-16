@@ -2,7 +2,10 @@ import { workspacePortScanKeyForTarget } from '@/lib/workspace-ports/workspace-p
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import type { BrowserWorkspace } from '../../../../../shared/browser/workspaces/browser-workspace-types'
-import { fixWithAgentPrompt, type FixWithAgentInput } from '../../../../../shared/fleet/fix-with-agent-prompt'
+import {
+  fixWithAgentPrompt,
+  type FixWithAgentInput
+} from '../../../../../shared/fleet/fix-with-agent-prompt'
 import { localPageAddress } from '../../../../../shared/fleet/local-pages'
 import { sendToTabRoomAgent } from '../../tab-chat/hand-to-agent'
 import { findDevServerPort, serverKindLabel } from '../dev-badge/dev-badge-model'
