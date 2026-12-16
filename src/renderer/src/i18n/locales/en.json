@@ -36824,7 +36824,12 @@
         "filterWaiting": "Needs you",
         "filterPinned": "Pinned",
         "search": "Find a project…",
-        "empty": "No projects match"
+        "empty": "No projects match",
+        "treeTop": "Top",
+        "treeLoose": "Not in a tree",
+        "view": "List by",
+        "viewGroups": "Groups",
+        "viewTree": "Tree"
       },
       "icons": {
         "button": "Find icons",
