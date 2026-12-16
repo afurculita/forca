@@ -21,6 +21,14 @@ function worktree(page: Page): Promise<{ id: string; path: string }> {
   })
 }
 
+async function serverAnswers(): Promise<boolean> {
+  try {
+    return (await fetch(`http://127.0.0.1:${PORT}/`)).ok
+  } catch {
+    return false
+  }
+}
+
 function openPage(page: Page, worktreeId: string, url: string): Promise<unknown> {
   return page.evaluate(
     ({ worktreeId, url }) =>
@@ -46,6 +54,9 @@ test('local names: .localhost and this Mac’s .local get the badge, others do n
     { cwd: path, stdio: 'ignore' }
   )
   try {
+    // Why: the tab's first port scan must already see the server, or the badge waits for the
+    // next background scan 30 seconds later.
+    await expect.poll(serverAnswers, { timeout: 20_000 }).toBe(true)
     const badge = orcaPage.locator('[data-forca-dev-badge]:visible')
 
     await openPage(orcaPage, id, `http://dev.app.localhost:${PORT}/`)
@@ -65,7 +76,13 @@ test('local names: .localhost and this Mac’s .local get the badge, others do n
     await expect(orcaPage.locator('input[aria-label="Search or enter URL"]:visible')).toHaveValue(
       /nobody-here-forca/
     )
-    await orcaPage.waitForTimeout(6_000)
+    // The badge asked main the same question when the page opened, so once this answer is in,
+    // the badge has its answer too.
+    const isThisMac = await orcaPage.evaluate(
+      async (host) => (await window.api.fleet?.devServer.hostIsThisMac(host)) ?? null,
+      'nobody-here-forca.local'
+    )
+    expect(isThisMac).toBe(false)
     await expect(badge).toHaveCount(0)
   } finally {
     server.kill()
