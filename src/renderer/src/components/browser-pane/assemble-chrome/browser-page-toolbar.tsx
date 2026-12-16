@@ -23,6 +23,8 @@ import {
 import { useBrowserExtensionToolbar } from './extensions/use-browser-extension-toolbar'
 import { useBrowserExtensionsTour } from './extensions/use-browser-extensions-tour'
 import { SshEgressIndicator } from './feedback/browser-egress-indicator'
+// Forca fork: ✦ Ask in the address bar (fleet/plans/tab-chat.md).
+import { TabChatAddressButton } from '@/fleet/tab-chat/TabChatAddressButton'
 // Forca fork: the browser profile chip at the left of the address bar.
 import { ProfileChip } from '@/fleet/browser/profiles/ProfileChip'
 import {
@@ -227,6 +229,8 @@ export function BrowserPageToolbar({
                   }
                 />
               ) : null}
+              {/* Forca fork: ✦ Ask about this page, inline with the URL. */}
+              <TabChatAddressButton worktreeId={worktreeId} browserTabId={workspaceId} />
             </>
           }
           loading={loading}

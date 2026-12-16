@@ -49,6 +49,8 @@ test('English at a shell prompt becomes a command that waits for Enter', async (
   await orcaPage.keyboard.press('Enter')
   await waitForTerminalOutput(orcaPage, '\nenglish-ready-42', 20_000)
   await orcaPage.waitForTimeout(300)
+  // Startup prompts can take focus while the first command runs.
+  await focusLastTerminalPane(orcaPage)
 
   const card = orcaPage.locator('[data-testid="english-line-card"]')
 
@@ -86,7 +88,7 @@ test('English at a shell prompt becomes a command that waits for Enter', async (
   await expect(card).toHaveAttribute('data-state', 'task', { timeout: 30_000 })
   await expect(card).toContainText('Install it, start it')
   await shot(orcaPage, 'english-4-task')
-  await card.getByRole('button').click()
+  await card.getByRole('button', { name: 'Just give me a command' }).click()
   await expect(card).toHaveAttribute('data-state', 'command', { timeout: 30_000 })
   await focusLastTerminalPane(orcaPage)
   await orcaPage.keyboard.press('Enter')

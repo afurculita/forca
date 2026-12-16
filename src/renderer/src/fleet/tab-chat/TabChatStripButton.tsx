@@ -6,10 +6,12 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { ROOM_FOCUS_RING } from '../chat-rooms/ChatRoomHeaderControls'
 import { tabChatTabIn, toggleTabChatFor } from './tab-chat-actions'
 import { useTabChat } from './tab-chat-store'
+import { tabChatKind } from './tab-context-read'
 
 /**
  * Strip-actions seam: ✦ Ask opens the floating tab chat over this pane's tab. Draws nothing when
- * the active tab is one the chat does not cover (a chat, a room, settings…).
+ * the active tab is one the chat does not cover (a chat, a room, settings…) or a web page, whose
+ * button is in its address bar.
  */
 export function TabChatStripButton({
   worktreeId,
@@ -19,10 +21,11 @@ export function TabChatStripButton({
   groupId: string
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const covered = useAppStoreFields(
-    ['groupsByWorktree', 'unifiedTabsByWorktree'],
-    (state) => tabChatTabIn(state, { worktreeId, groupId }) !== null
-  )
+  const covered = useAppStoreFields(['groupsByWorktree', 'unifiedTabsByWorktree'], (state) => {
+    const tab = tabChatTabIn(state, { worktreeId, groupId })
+    // Web pages have ✦ Ask inside their address bar instead.
+    return tab !== null && tabChatKind(tab) !== 'page'
+  })
   const open = useTabChat((s) => s.open?.worktreeId === worktreeId && s.open.groupId === groupId)
   if (!covered) {
     return null

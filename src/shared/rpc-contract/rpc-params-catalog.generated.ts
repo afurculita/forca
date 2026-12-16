@@ -586,7 +586,11 @@ import {
   FleetSessionRecapSummarizeParams
 } from './fleet/fleet-session-recap-params'
 import { FleetSubagentSummarizeParams } from './fleet/fleet-subagent-summary-params'
-import { FleetTabChatAskParams, FleetTabChatCommandParams } from './fleet/fleet-tab-chat-params'
+import {
+  FleetTabChatAskParams,
+  FleetTabChatCommandParams,
+  FleetTabChatGuardTerminalParams
+} from './fleet/fleet-tab-chat-params'
 import {
   FleetTrackerAdapterParams,
   FleetTrackerAddCommentParams,
@@ -2019,6 +2023,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'fleetSubagentSummary.summarize': FleetSubagentSummarizeParams,
   'fleetTabChat.ask': FleetTabChatAskParams,
   'fleetTabChat.command': FleetTabChatCommandParams,
+  'fleetTabChat.guardTerminal': FleetTabChatGuardTerminalParams,
   'fleetTrackers.addComment': FleetTrackerAddCommentParams,
   'fleetTrackers.archivedWorkspaces': FleetTrackerWorkspaceIdsParams,
   'fleetTrackers.asanaConnect': FleetTrackerAsanaConnectParams,

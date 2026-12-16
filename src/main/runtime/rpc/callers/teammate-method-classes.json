@@ -1012,6 +1012,7 @@
     "fleetSubagentSummary.summarize",
     "fleetTabChat.ask",
     "fleetTabChat.command",
+    "fleetTabChat.guardTerminal",
     "fleetCommandOutput.tail",
     "fleetKeybindings.reload",
     "fleetSessionRecap.catchUp",

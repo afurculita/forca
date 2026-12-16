@@ -51,3 +51,11 @@ export const FleetTabChatCommandParams = lazyZodSchema(() =>
     commandOnly: z.boolean().optional()
   })
 )
+
+export const FleetTabChatGuardTerminalParams = lazyZodSchema(() =>
+  z.object({
+    terminal: z.string().min(1).max(200),
+    worktreeId: z.string().min(1).max(500),
+    tabId: z.string().min(1).max(500)
+  })
+)

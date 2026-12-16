@@ -7,6 +7,7 @@ import { registerBrowserContainerIpc } from './browser/containers/container-ipc'
 import { registerAgentWheelIpc } from './browser/agent-wheel-hold'
 import { registerPageFreezeIpc } from './browser/page-freeze-ipc'
 import { installFleetTabOwnerWindows } from './chat-rooms/tab-owner-windows'
+import { installTerminalSendApprovalWindows } from './tab-chat/terminal-send-approval-windows'
 import { installFleetTasksChangedWindows } from './trackers/task-change-windows'
 import { registerForcaIconIpc } from './icon/forca-icon-ipc'
 import { setFleetKeybindingsReloader } from './keybindings/fleet-keybindings-port'
@@ -47,6 +48,7 @@ export function installFleet(): void {
   void app.whenReady().then(() => {
     installFleetPrintedUrlWindows()
     installFleetTabOwnerWindows()
+    installTerminalSendApprovalWindows()
     installFleetTasksChangedWindows()
     registerLinkWindowIpc()
     registerSpaceFoldersIpc(outsideLinkModeKnown)

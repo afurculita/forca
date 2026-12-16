@@ -48,8 +48,21 @@ function line(text: string, className = ''): HTMLDivElement {
   return element
 }
 
+export type EnglishLineCardActions = { commandOnly: () => void; handToAgent: () => void }
+
+function actionButton(label: string, onClick: () => void, primary: boolean): HTMLButtonElement {
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = primary
+    ? 'rounded border border-transparent bg-primary px-1.5 py-0.5 text-[11px] text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring'
+    : 'rounded border px-1.5 py-0.5 text-[11px] hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring'
+  button.textContent = label
+  button.onclick = () => onClick()
+  return button
+}
+
 export type EnglishLineCard = {
-  show(view: EnglishLineView, onCommandOnly: () => void): void
+  show(view: EnglishLineView, actions: EnglishLineCardActions): void
   showBadge(visible: boolean): void
 }
 
@@ -83,7 +96,7 @@ export function createEnglishLineCard(terminal: Terminal): EnglishLineCard {
   }
 
   return {
-    show(view, onCommandOnly) {
+    show(view, actions) {
       if (view.kind === 'idle') {
         card?.remove()
         card = null
@@ -125,16 +138,24 @@ export function createEnglishLineCard(terminal: Terminal): EnglishLineCard {
           line(translate('fleet.tabChat.english.task', 'This needs several steps.'), 'font-medium'),
           line(view.summary)
         )
-        const button = document.createElement('button')
-        button.type = 'button'
-        button.className =
-          'self-start rounded border px-1.5 py-0.5 text-[11px] hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring'
-        button.textContent = translate(
-          'fleet.tabChat.english.commandOnly',
-          'Just give me a command'
+        const buttons = document.createElement('div')
+        buttons.className = 'flex flex-wrap gap-1.5'
+        buttons.append(
+          actionButton(
+            translate('fleet.tabChat.english.handToAgent', 'Hand to agent'),
+            actions.handToAgent,
+            true
+          ),
+          actionButton(
+            translate('fleet.tabChat.english.commandOnly', 'Just give me a command'),
+            actions.commandOnly,
+            false
+          )
         )
-        button.onclick = () => onCommandOnly()
-        card.append(button, line(translate('fleet.tabChat.english.close', 'esc close'), HINT_CLASS))
+        card.append(
+          buttons,
+          line(translate('fleet.tabChat.english.close', 'esc close'), HINT_CLASS)
+        )
       } else {
         card.append(
           line(view.message),
