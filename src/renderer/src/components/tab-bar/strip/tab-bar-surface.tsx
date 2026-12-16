@@ -182,7 +182,7 @@ export function renderTabBarSurface(
                 strip.stripHasTabs ? 'px-tab-strip-inset' : ''
               }`}
             >
-              {roomShared ? <RoomSharedHead strip={roomShared} /> : null}
+              {roomShared ? <RoomSharedHead worktreeId={worktreeId} strip={roomShared} /> : null}
               {renderItems(segments)}
               {clientHostedBrowserRows.length > 0 ? (
                 <ClientHostedBrowserTabRows

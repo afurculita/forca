@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   canUndoSharedClose,
+  shareDropIntent,
   shareMenuChoice,
   sharedSlotIds,
   stripTabIds
@@ -52,5 +53,23 @@ describe('shared section in the strip', () => {
     expect(canUndoSharedClose('browser')).toBe(true)
     expect(canUndoSharedClose('editor')).toBe(true)
     expect(canUndoSharedClose('terminal')).toBe(false)
+  })
+})
+
+describe('shareDropIntent', () => {
+  it('shares a room tab dropped on the section icon or a shared tab', () => {
+    expect(shareDropIntent(false, { kind: 'section' })).toBe('share')
+    expect(shareDropIntent(false, { kind: 'tab', shared: true })).toBe('share')
+  })
+
+  it('gives a shared tab dropped among the room tabs to the room', () => {
+    expect(shareDropIntent(true, { kind: 'tab', shared: false })).toBe('give')
+  })
+
+  it('keeps a tab as it was inside its own section or outside the strip', () => {
+    expect(shareDropIntent(true, { kind: 'tab', shared: true })).toBeNull()
+    expect(shareDropIntent(true, { kind: 'section' })).toBeNull()
+    expect(shareDropIntent(false, { kind: 'tab', shared: false })).toBeNull()
+    expect(shareDropIntent(false, null)).toBeNull()
   })
 })
