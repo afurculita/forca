@@ -244,7 +244,7 @@ export function ReadingLookMenu({
               grid
             />
           </div>
-          {site ? <ReadingSiteSwitch site={site} onForget={() => picked && onShape(null)} /> : null}
+          {site ? <ReadingSiteSwitch site={site} /> : null}
         </div>
       </PopoverContent>
     </Popover>

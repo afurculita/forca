@@ -95,6 +95,15 @@ export function rememberSite(sites: ReadingSites, host: string, now: number): Re
   return put(sites, host, { ...sites[host], auto: true, at: now })
 }
 
+/**
+ * The view stops opening by itself on this site. Its "Show as" pick stays: only "Auto" clears
+ * that, so leaving the view on purpose never loses a layout the person chose.
+ */
+export function stopAutoOpen(sites: ReadingSites, host: string): ReadingSites {
+  const site = sites[host]
+  return site?.auto ? put(sites, host, { ...site, auto: false }) : sites
+}
+
 /** The site is forgotten, with its shape pick. */
 export function forgetSite(sites: ReadingSites, host: string): ReadingSites {
   if (!(host in sites)) {

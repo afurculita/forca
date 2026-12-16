@@ -127,14 +127,14 @@ that answers by page title (`reading-shapes-stub.cjs`).
 **Per-site memory built (2026-12-16).** A site (its host, lowercased, without `www.`) is
 remembered when a page is left while still in the reading view: a link followed from the view, the
 page going to another address, or its tab closing. Leaving the view on purpose (Esc, ⌥R, the book)
-forgets the site and its "Show as" pick. On a remembered site, a page whose readable check says yes
+stops the site opening by itself; its "Show as" pick stays, since only "Auto" clears it. On a remembered site, a page whose readable check says yes
 (or a thread page) opens in the view by itself, through the same open as the book (same plan call,
 cache and no-jump rules); pages that are not readable stay normal. It opens by itself once per
 address: a page left on purpose is not reopened by its later checks (an SPA address change counts
 as a new page). A "Show as" pick is kept for the site and wins over the plan's shape on its later
 pages; "Auto" (first in "Show as") clears it, and while Auto is on the shape on screen has a dotted
-underline. "Always for <site>" at the bottom of "Aa" shows and changes the memory (off forgets the
-site and its pick, and the open view goes back to Auto). Storage: localStorage
+underline. "Always for <site>" at the bottom of "Aa" shows and changes the memory (off stops the
+view opening by itself on the site; the pick stays). Storage: localStorage
 `forca.reading.sites.v1` -> `{ [host]: { auto, shape?, at } }`, the 500 most recent sites, broken
 data reads as empty; nothing about it leaves the machine. Rules in `reading-sites.ts` (unit tests),
 the store and the leave/auto-open glue in `reading-site-memory.ts`. Small choices: "Show as" now has
