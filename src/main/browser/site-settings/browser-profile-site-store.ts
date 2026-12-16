@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { isUnreadableError } from '#shared/secure-storage/secure-file'
 import { durableWriteTempPath, writeFileDurableSync } from '../../filesystem/durable-file-write'
+import { withContainerSiteOwners } from '../../fleet/browser/containers/container-owners'
 
 type BrowserProfileSiteStore<Entry> = {
   configure: (profileDirectory: string) => void
@@ -129,7 +130,7 @@ export function createBrowserProfileSiteStore<Entry>({
     }
   }
 
-  return {
+  return withContainerSiteOwners({
     configure: (profileDirectory) => {
       filePathOverride = join(profileDirectory, fileName)
     },
@@ -160,5 +161,5 @@ export function createBrowserProfileSiteStore<Entry>({
         const { [profileId]: _forgotten, ...rest } = stored
         return rest
       })
-  }
+  })
 }

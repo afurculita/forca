@@ -77,15 +77,16 @@ function ChoiceItems({
   )
 }
 
-/** Tab menu: open the page in a container, or move this tab into one. This computer's tabs only. */
+/**
+ * Tab menu: open the page in a container, or move this tab into one. For pages this computer runs,
+ * local and SSH workspaces alike; a paired server's pages use that server's own profiles.
+ */
 export function ContainerMenuItems({ tab }: { tab: BrowserWorkspace }): React.JSX.Element | null {
   const t = useTranslate()
-  const isLocal = useAppStoreFields(
-    workspaceOwnerKeys,
-    (state) =>
-      !tab.clientHost &&
-      parseExecutionHostId(getExecutionHostIdForWorktree(state, tab.worktreeId))?.kind === 'local'
-  )
+  const isLocal = useAppStoreFields(workspaceOwnerKeys, (state) => {
+    const kind = parseExecutionHostId(getExecutionHostIdForWorktree(state, tab.worktreeId))?.kind
+    return !tab.clientHost && (kind === 'local' || kind === 'ssh')
+  })
   const profileId = tabProfileId(tab)
   const current = useContainer(profileId)
   const parentProfileId = current?.parentProfileId ?? profileId
