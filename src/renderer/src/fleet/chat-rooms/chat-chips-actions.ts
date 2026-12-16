@@ -131,7 +131,10 @@ export function reopenClosedChip(
   const before = new Set((state.unifiedTabsByWorktree[worktreeId] ?? []).map((tab) => tab.id))
   const owners = useChatTabOwners.getState()
   onNextNewTab(worktreeId, record.kind, before, (tab) => {
-    owners.link(worktreeId, tab.id, chat, record.by, record.openedAt ?? record.closedAt)
+    owners.link(worktreeId, tab.id, chat, record.by, {
+      at: record.openedAt ?? record.closedAt,
+      from: record.from ?? null
+    })
     owners.dropClosed(worktreeId, record.tabId)
     if (tab.groupId === chatTab.groupId) {
       moveBesideChat(chatTab, tab.id)
