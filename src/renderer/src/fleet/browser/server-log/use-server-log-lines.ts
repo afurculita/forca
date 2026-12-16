@@ -21,57 +21,72 @@ export type ServerLogRead = {
 
 const EMPTY: ServerLogRead = { lines: [], since: null, unreadable: false }
 
+type Tracked = { ptyId: string; value: ServerLogRead; lastReadAt: number }
+
+/** One read of the terminal, merged into what was read before. Null when nothing changed. */
+async function readOnce(ptyId: string, before: Tracked | null): Promise<Tracked | null> {
+  const snapshot = await window.api.pty
+    .getMainBufferSnapshot(ptyId, { scrollbackRows: ROWS })
+    .catch(() => null)
+  const previous = before?.ptyId === ptyId ? before : null
+  const now = Date.now()
+  if (!snapshot) {
+    if (previous?.value.unreadable) {
+      return null
+    }
+    const value = {
+      lines: previous?.value.lines ?? [],
+      since: previous?.value.since ?? null,
+      unreadable: true
+    }
+    return { ptyId, lastReadAt: previous?.lastReadAt ?? 0, value }
+  }
+  const newAt = previous && now - previous.lastReadAt > GAP_MS ? null : now
+  const lines = mergeTimedLines(previous?.value.lines ?? null, snapshotLines(snapshot.data), newAt)
+  if (previous && !previous.value.unreadable && sameLines(previous.value.lines, lines)) {
+    // Unchanged output keeps the same lines, so the log does not draw again every second.
+    return { ...previous, lastReadAt: now }
+  }
+  return {
+    ptyId,
+    lastReadAt: now,
+    value: { lines, since: previous?.value.since ?? now, unreadable: false }
+  }
+}
+
 export function useServerLogLines(ptyId: string | null, active: boolean): ServerLogRead {
-  const [read, setRead] = useState<{ ptyId: string; value: ServerLogRead } | null>(null)
-  // A ref, so switching tabs changes how often it reads without starting the times over.
-  const activeRef = useRef(active)
-  useEffect(() => {
-    activeRef.current = active
-  }, [active])
+  const [tracked, setTracked] = useState<Tracked | null>(null)
+  // Read between renders, so the next read builds on the latest lines.
+  const trackedRef = useRef<Tracked | null>(null)
+  const [tick, setTick] = useState(0)
 
   useEffect(() => {
     if (!ptyId) {
       return
     }
     let cancelled = false
-    let timer: ReturnType<typeof setTimeout> | null = null
-    let previous: ServerLogLine[] | null = null
-    let since: number | null = null
-    let lastReadAt = 0
-    let unreadable = false
-    const poll = async (): Promise<void> => {
-      const snapshot = await window.api.pty
-        .getMainBufferSnapshot(ptyId, { scrollbackRows: ROWS })
-        .catch(() => null)
-      if (cancelled) {
-        return
-      }
-      const now = Date.now()
-      if (snapshot) {
-        const newAt = previous !== null && now - lastReadAt > GAP_MS ? null : now
-        const merged = mergeTimedLines(previous, snapshotLines(snapshot.data), newAt)
-        lastReadAt = now
-        // Unchanged output keeps the same state, so the log does not draw again every second.
-        if (previous === null || since === null || unreadable || !sameLines(previous, merged)) {
-          previous = merged
-          since ??= now
-          unreadable = false
-          setRead({ ptyId, value: { lines: merged, since, unreadable } })
+    const delay = tick === 0 ? 0 : active ? ACTIVE_EVERY_MS : IDLE_EVERY_MS
+    const timer = setTimeout(() => {
+      void readOnce(ptyId, trackedRef.current).then((next) => {
+        if (cancelled) {
+          return
         }
-      } else if (!unreadable) {
-        unreadable = true
-        setRead({ ptyId, value: { lines: previous ?? [], since, unreadable } })
-      }
-      timer = setTimeout(() => void poll(), activeRef.current ? ACTIVE_EVERY_MS : IDLE_EVERY_MS)
-    }
-    void poll()
+        if (next) {
+          const changed = next.value !== trackedRef.current?.value
+          trackedRef.current = next
+          if (changed) {
+            setTracked(next)
+          }
+        }
+        // The next read waits for this one, so slow reads never pile up.
+        setTick((value) => value + 1)
+      })
+    }, delay)
     return () => {
       cancelled = true
-      if (timer) {
-        clearTimeout(timer)
-      }
+      clearTimeout(timer)
     }
-  }, [ptyId])
+  }, [ptyId, active, tick])
 
-  return read && read.ptyId === ptyId ? read.value : EMPTY
+  return tracked && tracked.ptyId === ptyId ? tracked.value : EMPTY
 }

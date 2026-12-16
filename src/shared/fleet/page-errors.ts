@@ -17,6 +17,8 @@ export type FleetPageErrorCounts = {
 
 /** One failed request on a local page, for the server log's "jump to that moment" (LOCAL-264). */
 export type FleetFailedRequest = {
+  /** Unique within this run of the app. */
+  id: number
   /** When the page reported it, in ms since epoch. */
   at: number
   /** The HTTP status, or null for a network error. */

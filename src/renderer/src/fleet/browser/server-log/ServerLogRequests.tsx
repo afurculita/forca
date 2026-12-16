@@ -8,6 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
+import { getIntlLocale } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import type { FleetFailedRequest } from '../../../../../shared/fleet/page-errors'
 import { usePageErrorTotals } from '../page-errors/page-errors-store'
@@ -25,7 +26,7 @@ function shortAddress(url: string): string {
 }
 
 function timeOf(at: number): string {
-  return new Date(at).toLocaleTimeString(undefined, {
+  return new Date(at).toLocaleTimeString(getIntlLocale(), {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit'
@@ -85,20 +86,16 @@ export function ServerLogRequests({
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" side="top" sideOffset={4} className="max-h-72 w-80">
-        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+        <DropdownMenuLabel>
           {t('fleet.serverLog.failedTitle', 'Show the log lines from when it failed')}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {requests.toReversed().map((request, index) => (
-          <DropdownMenuItem
-            key={`${index}-${request.at}`}
-            onSelect={() => onPick(request)}
-            className="font-mono text-[11px]"
-          >
-            <span className="w-8 shrink-0 text-destructive">
+        {requests.toReversed().map((request) => (
+          <DropdownMenuItem key={request.id} onSelect={() => onPick(request)}>
+            <span className="w-8 shrink-0 font-mono text-destructive">
               {request.status ?? t('fleet.serverLog.networkError', 'net')}
             </span>
-            <span className="min-w-0 flex-1 truncate" title={request.url}>
+            <span className="min-w-0 flex-1 truncate font-mono" title={request.url}>
               {shortAddress(request.url)}
             </span>
             <span className="shrink-0 text-muted-foreground">{timeOf(request.at)}</span>
