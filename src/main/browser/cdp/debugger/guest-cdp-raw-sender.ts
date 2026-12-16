@@ -3,6 +3,7 @@ import { trackRemoteCliInput } from '../../routing/input-ownership/remote-cli-pa
 import { prepareGuestCdpInput, scaleGuestCdpInput } from './guest-cdp-input-scale'
 import { trackDebuggerSetting } from './guest-cdp-metrics'
 import { frameIdOfSession } from '../input/guest-frame-input-sessions'
+import { deliverPointerMoveNow } from '../input/pointer-move-delivery'
 
 export type GuestCdpCommandOptions = {
   onMetricsApplied?: (epoch: number) => void
@@ -37,6 +38,8 @@ export function rawGuestSender(
       () => guest.debugger.sendCommand(rawMethod, scaled, rawSessionId),
       rawSessionId && frameIdOfSession(guest, rawSessionId)
     )
+    // Forca fork: a hidden page would hold a mouse move until its next frame, about 1 s away.
+    deliverPointerMoveNow(guest, rawMethod, scaled, rawSessionId, result)
     if (
       rawMethod === 'Input.dispatchMouseEvent' &&
       intent === params &&

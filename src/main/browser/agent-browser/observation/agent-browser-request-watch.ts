@@ -4,6 +4,7 @@
 import type { WebContents } from 'electron'
 import { isRecord } from '../../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
 import { changeProbe } from './agent-browser-page-change-probe'
+import type { AxTreePrefetch } from '../../cdp/debugger/cdp-ax-tree-read'
 
 /** The DOM rest that ends an action's settle. Frameworks render within a task or two of the event. */
 const DOM_QUIET_MS = 50
@@ -105,16 +106,47 @@ export type QuietWatch = {
   stop: () => void
 }
 
+export type QuietWatchHooks = {
+  /** Keeps a hidden page drawing frames; returns the release. */
+  holdPaint?: () => () => void
+  /**
+   * Starts the page read while the DOM rests, so a changed page is read by the time the rest
+   * ends. The read is used only if the page did not change again meanwhile.
+   */
+  prefetchRead?: () => AxTreePrefetch | undefined
+}
+
 /** Watches an action's requests; text typed into a search field rests long enough for a debounce. */
 export function watchQuiet(
   guest: WebContents,
   textEntry: boolean,
-  holdPaint?: () => () => void
+  { holdPaint, prefetchRead }: QuietWatchHooks = {}
 ): QuietWatch {
   // A hidden page draws about one frame a second, and the helper's input checks wait on frames.
   const releasePaint = holdPaint?.() ?? (() => {})
   const requests = watchRequests(guest)
   const probe = changeProbe(guest)
+  let prefetch: AxTreePrefetch | undefined
+  let marking: Promise<void> = Promise.resolve()
+  let marks = 0
+  // The mark reaches the page before the rest that follows it, and the fetch begins after the mark.
+  const readAhead = (): void => {
+    prefetch?.drop()
+    prefetch = undefined
+    marks += 1
+    const mark = marks
+    if (prefetchRead) {
+      marking = probe
+        .mark()
+        .then((marked) => {
+          // A later mark replaced this one in the page.
+          if (marked && mark === marks) {
+            prefetch = prefetchRead()
+          }
+        })
+        .catch(() => undefined)
+    }
+  }
   return {
     arm: probe.arm,
     wait: async (domQuiet) => {
@@ -127,6 +159,10 @@ export function watchQuiet(
           return false
         }
         const startedBefore = requests.started()
+        // A debounce wait expects the page to change again, so nothing is read ahead of it.
+        if (quietMs === DOM_QUIET_MS) {
+          readAhead()
+        }
         const quiet = await Promise.race([
           domQuiet(quietMs),
           requests.nextStart().then(() => false)
@@ -138,8 +174,18 @@ export function watchQuiet(
       }
       return requests.pending() === 0
     },
-    unchanged: probe.unchanged,
+    unchanged: async () => {
+      await marking
+      const change = await probe.read()
+      if (change === 'marked') {
+        prefetch?.use()
+      } else {
+        prefetch?.drop()
+      }
+      return change === 'unchanged'
+    },
     stop: () => {
+      void marking.then(() => prefetch?.drop())
       releasePaint()
       requests.stop()
     }

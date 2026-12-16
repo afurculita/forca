@@ -8,7 +8,8 @@ import type { AgentBrowserSessions } from '../session-lifecycle/agent-browser-se
 import type { ResolvedBrowserCommandTarget } from '../session-routing/agent-browser-command-target'
 import type { AgentPageTargets } from '../session-routing/agent-page-targets'
 import type { RegisteredBrowserPages } from '../session-routing/registered-browser-pages'
-import { runPageRead } from './agent-browser-page-read-lane'
+import { isPageReadLaneClear, runPageRead } from './agent-browser-page-read-lane'
+import { prefetchAxTree } from '../../cdp/debugger/cdp-ax-tree-read'
 
 const EFFECTS_SNAPSHOT_TIMEOUT_MS = 5_000
 
@@ -101,6 +102,13 @@ export class AgentPageActionEffects {
           }
           return reply
         }),
+      // Forca fork: only a live helper session reads through the proxy, and a read-ahead keeps
+      // to the lane's rule that page reads do not stack.
+      prefetchRead: () => {
+        const session = sessions.get(sessionName)
+        const guest = session?.initialized ? pages.getWebContents(session.webContentsId) : null
+        return guest && isPageReadLaneClear(browserPageId) ? prefetchAxTree(guest) : undefined
+      },
       // Forca fork: keeps a hidden page drawing while an action runs (agent-browser-request-watch.ts).
       holdPaint: () => browserManager.paintHolds.holdPaintForCapture(webContentsId),
       observePageEvents: (listener) => browserManager.observePageEvents(browserPageId, listener),
