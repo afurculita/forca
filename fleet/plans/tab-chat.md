@@ -167,6 +167,14 @@ send to that terminal asks while the hand-off lasts. The English line also keeps
 the keys typed, for when the shell's echo lags, and learns the prompt text for keys typed before
 the prompt mark. Test: `tests/e2e/fleet/hand-to-agent.spec.ts` (the test plays the agent's CLI).
 
+Step 6 built 2026-12-16. Settings → Chat UI → Tab chat (`fleet/tab-chat/settings/`): floating
+chat on/off (off hides ✦ Ask, lets ⌥Space through and closes an open window; a folded room keeps
+its window), quick model (Haiku, Sonnet, Opus), floating or docked, English in terminals on/off,
+and the user's own risky words (one per line; a command holding one needs Enter twice). They live
+in local storage with the HUD's layout and model. Tests: `tests/e2e/fleet/tab-chat-files.spec.ts`
+(a file, a diff, the model reaching `claude`, turning the chat off and on) and a last step in
+`english-line.spec.ts` (English off: Enter runs the line as typed).
+
 1. **Tab context.** Readers for page, terminal, file and diff, with caps and tests.
 2. **Quick answers.** A main RPC `fleetTabChat.ask` (copy of the subagent-summary pattern, one lane
    per tab, cancel on a new question). The floating window with Quick mode, the ✦ Ask buttons,

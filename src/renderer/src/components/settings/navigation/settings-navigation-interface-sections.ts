@@ -20,6 +20,8 @@ import type { SettingsNavigationBuildOptions } from './settings-navigation-build
 // Forca fork: Settings → Workspaces, and the Chats & rooms rows on the Chat UI page.
 import { buildFleetWorkspacesSettingsSection } from '@/fleet/spaces/settings/workspaces-settings-search'
 import { getChatRoomsSettingsSearchEntries } from '@/fleet/chat-rooms/settings/chat-rooms-settings-search'
+// Forca fork: Tab chat.
+import { getTabChatSettingsSearchEntries } from '@/fleet/tab-chat/settings/tab-chat-settings-search'
 
 export function buildInterfaceSettingsSections(
   {
@@ -76,6 +78,7 @@ export function buildInterfaceSettingsSections(
         ...getChatAppearanceSearchEntries(t),
         ...getChatTurnActivitySearchEntries(t),
         ...getChatRoomsSettingsSearchEntries(t), // Forca fork: Chats & rooms.
+        ...getTabChatSettingsSearchEntries(t), // Forca fork: Tab chat.
         ...getChatBehaviorSearchEntries(t).filter(
           (entry) => hostQueuesMessages || entry.targetSectionId !== 'chat-queue-follow-ups'
         ),

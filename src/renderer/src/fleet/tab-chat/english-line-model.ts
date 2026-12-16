@@ -161,7 +161,17 @@ const RISKY = [
   /:\(\)\s*\{/
 ]
 
-/** Whether a command can lose work or data: it then needs Enter twice. */
-export function isRiskyCommand(command: string): boolean {
-  return RISKY.some((pattern) => pattern.test(command))
+/**
+ * Whether a command can lose work or data: it then needs Enter twice. `extra` holds the user's own
+ * risky words (Settings → Chat UI → Tab chat); a command holding one, in any case, counts too.
+ */
+export function isRiskyCommand(command: string, extra: readonly string[] = []): boolean {
+  if (RISKY.some((pattern) => pattern.test(command))) {
+    return true
+  }
+  const lower = command.toLowerCase()
+  return extra.some((word) => {
+    const needle = word.trim().toLowerCase()
+    return needle !== '' && lower.includes(needle)
+  })
 }

@@ -18,8 +18,11 @@ process.stdin.on('end', () => {
   fs.appendFileSync(log, `${JSON.stringify({ args, prompt })}\n`)
   // Only the tab's part: earlier answers in the chat history repeat the marker words.
   const tabPart = prompt.split('Earlier in this chat:')[0]
-  const seen = ['tabchat-marker-42', 'Team plan costs 8 dollars'].filter((word) =>
-    tabPart.includes(word)
-  )
+  const seen = [
+    'tabchat-marker-42',
+    'Team plan costs 8 dollars',
+    'tabchat-file-marker-7',
+    'tabchat-diff-marker-9'
+  ].filter((word) => tabPart.includes(word))
   process.stdout.write(`Stub answer. I can see: ${seen.join(', ') || 'nothing'}.\n`)
 })

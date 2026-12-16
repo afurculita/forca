@@ -27,7 +27,8 @@ export function TabChatStripButton({
     return tab !== null && tabChatKind(tab) !== 'page'
   })
   const open = useTabChat((s) => s.open?.worktreeId === worktreeId && s.open.groupId === groupId)
-  if (!covered) {
+  const enabled = useTabChat((s) => s.enabled)
+  if (!covered || !enabled) {
     return null
   }
   const label = t('fleet.tabChat.open', 'Ask about this tab (⌥Space)')

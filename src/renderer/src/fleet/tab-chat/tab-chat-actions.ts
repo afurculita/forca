@@ -57,6 +57,10 @@ export function toggleTabChat(): boolean {
     chat.setCollapsed(worktreeId, !chat.collapsed[worktreeId])
     return true
   }
+  if (!chat.enabled) {
+    // Turned off in Settings: ⌥Space reaches the tab instead.
+    return false
+  }
   const pane = activeTabChatPane(state)
   if (chat.open && (!pane || chat.open.worktreeId === pane.worktreeId)) {
     chat.close()

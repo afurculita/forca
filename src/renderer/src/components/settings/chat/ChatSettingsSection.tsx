@@ -14,6 +14,8 @@ import { getChatAppearanceSearchEntries } from '../appearance/chat/chat-appearan
 import { ChatTurnActivitySetting } from './ChatTurnActivitySetting'
 // Forca fork: Chats & rooms.
 import { ChatRoomsSetting } from '@/fleet/chat-rooms/settings/ChatRoomsSetting'
+// Forca fork: Tab chat.
+import { TabChatSetting } from '@/fleet/tab-chat/settings/TabChatSetting'
 import { getChatTurnActivityTitle } from './chat-turn-activity-search'
 import { getChatBehaviorTitle } from './chat-behavior-search'
 import { AgentDefaultSurfaceSection } from '../agents/surfaces/AgentDefaultSurfaceSection'
@@ -125,6 +127,8 @@ export function ChatSettingsSection({
           />
           {/* Forca fork: Chats & rooms. */}
           <ChatRoomsSetting forceVisible={matchesSettingsSearch(query, [{ title }])} />
+          {/* Forca fork: Tab chat. */}
+          <TabChatSetting forceVisible={matchesSettingsSearch(query, [{ title }])} />
           {showDesktopOnlySettings ? (
             <ChatNamingSetting
               key={chatPromptDiscardSignal}

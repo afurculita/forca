@@ -47,10 +47,10 @@ function ApprovalBar({
     <div
       style={style}
       data-terminal-approval={request.tabId}
-      className="flex flex-col gap-1.5 rounded-md border border-amber-500/60 bg-popover p-2 text-popover-foreground shadow-lg"
+      className="flex flex-col gap-1.5 rounded-md border border-status-warning-border bg-popover p-2 text-popover-foreground shadow-lg"
     >
       <div className="flex items-center gap-1.5 text-xs">
-        <SquareTerminal className="size-3.5 text-amber-600 dark:text-amber-400" />
+        <SquareTerminal className="size-3.5 text-status-warning-text" />
         <span className="font-medium">
           {t('fleet.tabChat.approval.title', 'The agent wants to run this in the terminal')}
         </span>
