@@ -33,7 +33,7 @@ export function guessYouTopic(text: string, kind: BotMemoryKind | null): string 
 
 /** The fact with ` · topic: x` put before its source (" · from: …"), as a saved line holds it. */
 function tagLine(raw: string, topic: string): string {
-  const from = raw.search(/\s+·\s+from:/)
+  const from = raw.search(/\s+\u00b7\s+from:/)
   return from === -1
     ? `${raw.trimEnd()} · topic: ${topic}`
     : `${raw.slice(0, from)} · topic: ${topic}${raw.slice(from)}`
