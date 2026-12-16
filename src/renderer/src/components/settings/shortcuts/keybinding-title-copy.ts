@@ -98,6 +98,7 @@ const STATIC_TITLE_COPY = {
     translate('keybindings.title.fleetGoToSpace', 'Go to project or workspace'),
   'fleet.quickChat': () => translate('keybindings.title.fleetQuickChat', 'New chat (quick prompt)'),
   ...FLEET_SPLIT_KEYBINDING_TITLES,
+  'fleet.tabChat': () => translate('keybindings.title.fleetTabChat', 'Ask about this tab'),
   'tab.nextTerminal': () => translate('keybindings.title.tabNextTerminal', 'Next terminal tab'),
   'tab.previousTerminal': () =>
     translate('keybindings.title.tabPreviousTerminal', 'Previous terminal tab'),

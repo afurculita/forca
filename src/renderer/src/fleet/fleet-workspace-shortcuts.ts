@@ -9,6 +9,7 @@ import {
   moveTabToSplitOnSide,
   toggleSplitZoom
 } from './splits/split-actions'
+import { toggleTabChat } from './tab-chat/tab-chat-actions'
 
 /**
  * Forca fork: the fork's workspace shortcuts, in one place so upstream's keydown handler keeps a
@@ -36,6 +37,8 @@ export function handleFleetWorkspaceShortcut(
     (matchShortcut('fleet.split.moveTabLeft') && moveTabToSplitOnSide('left')) ||
     (matchShortcut('fleet.split.moveTabRight') && moveTabToSplitOnSide('right')) ||
     (matchShortcut('fleet.split.moveTabUp') && moveTabToSplitOnSide('up')) ||
-    (matchShortcut('fleet.split.moveTabDown') && moveTabToSplitOnSide('down'))
+    (matchShortcut('fleet.split.moveTabDown') && moveTabToSplitOnSide('down')) ||
+    // The floating chat over the tab on screen.
+    (matchShortcut('fleet.tabChat') && toggleTabChat())
   )
 }

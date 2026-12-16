@@ -126,6 +126,11 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS = [
     ['fleetSubagentSummary.'],
     async () => (await import('./fleet/fleet-subagent-summary')).FLEET_SUBAGENT_SUMMARY_METHODS
   ),
+  // Forca fork: quick answers in the floating tab chat.
+  prefixRpcMethodGroup(
+    ['fleetTabChat.'],
+    async () => (await import('./fleet/fleet-tab-chat')).FLEET_TAB_CHAT_METHODS
+  ),
   // Forca fork: live output on the chat's background command cards.
   prefixRpcMethodGroup(
     ['fleetCommandOutput.'],
