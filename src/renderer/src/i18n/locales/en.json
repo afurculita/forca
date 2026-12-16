@@ -36917,7 +36917,13 @@
       "allWaiting_one": "{{count}} chat waiting",
       "allWaiting_other": "{{count}} chats waiting",
       "allOutside": "{{what}} in projects not shown in the dock",
-      "and": " and "
+      "and": " and ",
+      "lineage": {
+        "title": "Child workspaces",
+        "parents": "Parent workspaces",
+        "fold": "Hide child workspaces",
+        "unfold": "Show child workspaces"
+      }
     },
     "sessionRecap": {
       "working": "Working…",
