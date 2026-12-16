@@ -39,6 +39,7 @@ import {
   LazyNativeChatNamingFailedDialog,
   LazySortableTabContextMenu
 } from './sortable-tab-lazy-surfaces'
+import { ChatTaskKey } from '@/fleet/trackers/sidebar/ChatTaskKey'
 
 export default function SortableTab({
   tab,
@@ -271,6 +272,10 @@ export default function SortableTab({
           {titleNode}
         </span>
       )}
+      {/* Forca fork: the chat's task key (fleet/plans/tasks-in-chat.md, phase 3). */}
+      {nativeChat && !isEditing ? (
+        <ChatTaskKey sessionId={nativeChat.sessionId} className="mr-1.5" />
+      ) : null}
       {tab.color && !isEditing && (
         <span
           data-tab-color-dot=""
