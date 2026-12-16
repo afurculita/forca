@@ -100,6 +100,8 @@ const STATIC_TITLE_COPY = {
   ...FLEET_SPLIT_KEYBINDING_TITLES,
   'fleet.tabChat': () => translate('keybindings.title.fleetTabChat', 'Ask about this tab'),
   'fleet.readingMode': () => translate('keybindings.title.fleetReadingMode', 'Reading view'),
+  'fleet.roomBottomPane': () =>
+    translate('keybindings.title.fleetRoomBottomPane', 'Show or hide the room’s bottom pane'),
   'tab.nextTerminal': () => translate('keybindings.title.tabNextTerminal', 'Next terminal tab'),
   'tab.previousTerminal': () =>
     translate('keybindings.title.tabPreviousTerminal', 'Previous terminal tab'),

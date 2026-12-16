@@ -543,3 +543,118 @@ test('a split room pane shows only its room’s tabs, and closing it keeps them'
     server.close()
   }
 })
+
+function savedBottomPane(
+  page: Page,
+  worktreeId: string
+): Promise<{ groupId?: string; folded?: boolean }> {
+  return page.evaluate(
+    (id) => JSON.parse(localStorage.getItem('forca.chatRooms.bottomPane.v1') ?? '{}')?.[id] ?? {},
+    worktreeId
+  )
+}
+
+function terminalInGroup(page: Page, worktreeId: string, groupId: string): Promise<string | null> {
+  return page.evaluate(
+    ({ worktreeId, groupId }) =>
+      window.__store
+        ?.getState()
+        .unifiedTabsByWorktree[worktreeId]?.find(
+          (tab) => tab.groupId === groupId && tab.contentType === 'terminal'
+        )?.id ?? null,
+    { worktreeId, groupId }
+  )
+}
+
+// Step 6: "Add bottom pane" in the room's ⋯ menu splits the right side down with a terminal, and
+// ⌘J folds and unfolds it in every room of the workspace. The terminal keeps running while folded.
+test('the room bottom pane: added from the ⋯ menu, shared, and folded with ⌘J in two rooms', async ({
+  electronApp,
+  orcaPage
+}) => {
+  // Why: each test starts chats and rooms in the real app and waits on pages and terminals.
+  test.setTimeout(150_000)
+  await waitForSessionReady(orcaPage)
+  const hits = new Map<string, number>()
+  const { server, base } = await servePages(hits)
+  try {
+    const { worktreeId } = await waitForActivePaneHookDescriptor(orcaPage)
+    await enableNativeChatSetting(orcaPage)
+    const chatA = await makeChat(orcaPage, worktreeId, 'a')
+    await createTerminalTabFromMenu(orcaPage)
+    const chatB = await makeChat(orcaPage, worktreeId, 'b')
+    await openPage(electronApp, worktreeId, chatA, `${base}/a1`)
+    await openPage(electronApp, worktreeId, chatB, `${base}/b1`)
+    await expect.poll(() => hits.get('/b1') ?? 0).toBe(1)
+
+    const show = (chat: Chat) =>
+      orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), chat.tabId)
+    await show(chatA)
+    await makeChatRoom(orcaPage, chatA.key)
+    const { right } = await roomPanes(orcaPage, worktreeId)
+    await show(chatB)
+    await makeChatRoom(orcaPage, chatB.key)
+    await expect(orcaPage.locator(`[data-chat-room-tree-button="${chatB.key}"]`)).toBeVisible()
+
+    // Room A adds a bottom pane from its ⋯ menu: a terminal opens there, below the room's page.
+    await show(chatA)
+    await orcaPage.locator(`[data-chat-room-menu="${chatA.key}"]`).click()
+    await orcaPage.getByRole('menuitem', { name: 'Add bottom pane' }).click()
+    await expect
+      .poll(async () => (await savedBottomPane(orcaPage, worktreeId)).groupId)
+      .toBeTruthy()
+    const bottom = (await savedBottomPane(orcaPage, worktreeId)).groupId ?? ''
+    const below = orcaPage.locator(`[data-tab-group-strip-id="${bottom}"]`)
+    const top = orcaPage.locator(`[data-tab-group-strip-id="${right}"]`)
+    await expect(below).toBeVisible()
+    await expect.poll(() => terminalInGroup(orcaPage, worktreeId, bottom)).toBeTruthy()
+    const dev = (await terminalInGroup(orcaPage, worktreeId, bottom)) ?? ''
+    const topBox = await top.boundingBox()
+    const belowBox = await below.boundingBox()
+    // The pane above keeps most of the height.
+    expect((belowBox?.y ?? 0) - (topBox?.y ?? 0)).toBeGreaterThan(
+      ((orcaPage.viewportSize()?.height ?? 0) - (topBox?.y ?? 0)) * 0.55
+    )
+
+    // Room A shares the dev server terminal; room B sees it in the same bottom pane.
+    await pickFromTabMenu(orcaPage, below.locator(`[data-tab-id="${dev}"]`), 'Share with all rooms')
+    await expect
+      .poll(async () => (await savedOwners(orcaPage, worktreeId)).shared?.[dev]?.from)
+      .toBe(chatA.key)
+    const ptyBefore = await orcaPage.evaluate(
+      (id) => window.__store?.getState().ptyIdsByTabId[id],
+      dev
+    )
+    await show(chatB)
+    await expect(below.locator(`[data-tab-id="${dev}"]`)).toBeVisible()
+    await orcaPage.screenshot({ path: '/tmp/forca-shared-step6-room-b.png' })
+
+    // ⌘J in room B folds it; room A finds it folded too, and ⌘J there brings it back.
+    await orcaPage.keyboard.press('Meta+J')
+    await expect(below).toHaveCount(0)
+    await expect.poll(async () => (await savedBottomPane(orcaPage, worktreeId)).folded).toBe(true)
+    await orcaPage.screenshot({ path: '/tmp/forca-shared-step6-folded.png' })
+    await show(chatA)
+    await expect(top).toBeVisible()
+    await expect(below).toHaveCount(0)
+    await orcaPage.keyboard.press('Meta+J')
+    await expect(below.locator(`[data-tab-id="${dev}"]`)).toBeVisible()
+    // The terminal kept running while folded: same process.
+    expect(
+      await orcaPage.evaluate((id) => window.__store?.getState().ptyIdsByTabId[id], dev)
+    ).toEqual(ptyBefore)
+
+    // The ⋯ menu says what the pane does next, and hides it like ⌘J. The chat header shows its
+    // buttons while the chat pane is the active one, so the person clicks the chat first.
+    await orcaPage.getByText('Room a is ready.').click()
+    await orcaPage.locator(`[data-chat-room-menu="${chatA.key}"]`).click()
+    await orcaPage.getByRole('menuitem', { name: 'Hide bottom pane' }).click()
+    await expect(below).toHaveCount(0)
+    await orcaPage.locator(`[data-chat-room-menu="${chatA.key}"]`).click()
+    await orcaPage.getByRole('menuitem', { name: 'Show bottom pane' }).click()
+    await expect(below).toBeVisible()
+    await orcaPage.screenshot({ path: '/tmp/forca-shared-step6-room-a.png' })
+  } finally {
+    server.close()
+  }
+})

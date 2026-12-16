@@ -44,7 +44,7 @@ const FOCUSABLE_IN_SPLIT =
   'textarea, [contenteditable="true"], webview, input, [tabindex]:not([tabindex="-1"])'
 
 /** Puts the keyboard in a split's current tab once it has drawn (two frames, as terminals need). */
-function focusSplitContent(worktreeId: string, groupId: string): void {
+export function focusSplitContent(worktreeId: string, groupId: string): void {
   const state = useAppStore.getState()
   const group = state.groupsByWorktree[worktreeId]?.find((candidate) => candidate.id === groupId)
   const tab = group?.activeTabId
