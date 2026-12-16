@@ -60,6 +60,8 @@ export const fleetApi: FleetApi = {
   },
   pageErrors: {
     list: () => ipcRenderer.invoke(FLEET_PAGE_ERROR_CHANNELS.list),
+    failedRequests: (browserPageId) =>
+      ipcRenderer.invoke(FLEET_PAGE_ERROR_CHANNELS.failedRequests, browserPageId),
     onChanged: (listener) => {
       const handler = (_event: IpcRendererEvent, counts: FleetPageErrorCounts): void =>
         listener(counts)

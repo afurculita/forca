@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { classifyConsoleError, isLocalDevPageUrl } from './page-errors'
+import { classifyConsoleError, isLocalDevPageUrl, parseFailedRequest } from './page-errors'
 
 describe('isLocalDevPageUrl', () => {
   it('accepts pages served from this machine', () => {
@@ -38,5 +38,29 @@ describe('classifyConsoleError', () => {
         'http://127.0.0.1:8000/favicon.ico'
       )
     ).toBeNull()
+  })
+})
+
+describe('parseFailedRequest', () => {
+  it('reads the in-page watcher line', () => {
+    expect(
+      parseFailedRequest('[forca] failed request 404 http://localhost:5173/api/x?y=1', 'ignored')
+    ).toEqual({ status: 404, url: 'http://localhost:5173/api/x?y=1' })
+  })
+
+  it("reads Chromium's own error, with the address from its source", () => {
+    expect(
+      parseFailedRequest(
+        'Failed to load resource: the server responded with a status of 500 (Internal Server Error)',
+        'http://localhost:3000/api'
+      )
+    ).toEqual({ status: 500, url: 'http://localhost:3000/api' })
+  })
+
+  it('gives no status for a network error', () => {
+    expect(parseFailedRequest('net::ERR_CONNECTION_REFUSED', 'http://localhost:3000/x')).toEqual({
+      status: null,
+      url: 'http://localhost:3000/x'
+    })
   })
 })
