@@ -42,9 +42,9 @@ export function WrongWorkspaceBar({
     <div
       role="status"
       data-forca-wrong-workspace
-      className="flex items-center gap-2 border-b border-border bg-amber-500/10 px-3 py-1 text-xs"
+      className="flex items-center gap-2 border-b border-border bg-status-warning-background px-3 py-1 text-xs"
     >
-      <TriangleAlert className="size-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+      <TriangleAlert className="size-3.5 shrink-0 text-status-warning-text" />
       <span className="min-w-0 flex-1 truncate">
         {t(
           'fleet.wrongWorkspace.message',
