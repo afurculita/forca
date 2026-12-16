@@ -1,18 +1,18 @@
 // Forca fork: the You topics on disk (you/topics.json holds only what differs from the starter set:
 // topics agents added and the person's own names and loading choices), and the topic a new fact gets.
 import { join } from 'node:path'
-import { type BotMemoryKind, botMemoryLineKind } from '../../shared/bot-memory-line-kinds'
+import type { BotMemoryKind } from '../../shared/bot-memory-line-kinds'
 import {
   AGENT_MEMORY_UNSORTED_TOPIC,
   type AgentMemoryTopic,
   type AgentMemoryTopicLoads,
   agentMemoryTopicId,
-  defaultYouTopic,
   mergeAgentMemoryTopics,
   splitAgentMemoryTopic,
   withAgentMemoryTopic
 } from '../../shared/agent-memory/agent-memory-topics'
 import { parseSavedTopics } from '../../shared/agent-memory/agent-memory-sync-topics'
+import { closestTopic, guessYouTopic } from '../../shared/agent-memory/agent-memory-topic-sort'
 import type { AgentMemoryFiles } from './agent-memory-files'
 import type { AgentMemoryScope } from './agent-memory-scopes'
 
@@ -67,19 +67,37 @@ export function createAgentMemoryTopicStore(deps: { files: AgentMemoryFiles; roo
 
   /** The topic's id, added to the list (read in every session) when it is new; null for none. */
   const ensure = async (name: string): Promise<string | null> => {
-    const id = agentMemoryTopicId(name)
-    if (!id || id === AGENT_MEMORY_UNSORTED_TOPIC) {
-      return null
-    }
-    if (!(await list()).some((known) => known.id === id)) {
+    const id = await resolve(name)
+    if (id && !(await list()).some((known) => known.id === id)) {
       await patch(id, { name: titled(id), loads: 'always' })
     }
     return id
   }
 
+  /**
+   * The id a named topic files under, without adding it: a known topic it names or nearly names
+   * (a typo never starts a topic of its own), else a new id, added once its fact is saved.
+   */
+  const resolve = async (name: string): Promise<string | null> => {
+    const id = agentMemoryTopicId(name)
+    if (!id || id === AGENT_MEMORY_UNSORTED_TOPIC) {
+      return null
+    }
+    return closestTopic(id, await list()) ?? id
+  }
+
   return {
     list,
     ensure,
+    resolve,
+
+    /** Forca fork: a saved You fact's topic joins the list if it is new; nothing for any other. */
+    saved: async (scope: AgentMemoryScope, fact: string): Promise<void> => {
+      const { topic } = splitAgentMemoryTopic(fact)
+      if (scope.kind === 'you' && topic) {
+        await ensure(topic)
+      }
+    },
 
     /** The person renames a topic, rewrites what it holds, or changes when sessions read it. */
     set: async (
@@ -91,9 +109,9 @@ export function createAgentMemoryTopicStore(deps: { files: AgentMemoryFiles; roo
     },
 
     /**
-     * The fact with the topic it joins. You facts take the named topic (a new one is added to the
-     * list, read in every session until the person says otherwise), else one their kind implies.
-     * Project facts take theirs from their kind word, so they carry no tag.
+     * The fact with the topic it joins. You facts take the named topic (a new one joins the list,
+     * read in every session until the person says otherwise, once the fact is saved), else one
+     * their kind or words imply. Project facts take theirs from their kind word, so carry no tag.
      */
     tag: async (
       scope: AgentMemoryScope,
@@ -105,11 +123,8 @@ export function createAgentMemoryTopicStore(deps: { files: AgentMemoryFiles; roo
       if (scope.kind !== 'you') {
         return text
       }
-      const named = await ensure(topic ?? written ?? '')
-      return withAgentMemoryTopic(
-        text,
-        named ?? defaultYouTopic(kind ?? botMemoryLineKind(text).kind)
-      )
+      const named = await resolve(topic ?? written ?? '')
+      return withAgentMemoryTopic(text, named ?? guessYouTopic(text, kind))
     }
   }
 }
