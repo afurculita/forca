@@ -40,10 +40,31 @@ What changed:
 6. Navigation start grace is 15 ms.
 7. `orca batch` runs several commands from stdin in one process, and stops at the first failure.
 
+## Round 3: a precompiled client (orca-fast)
+
+Each `orca` command used to start Electron as Node and load a 13 MB bundle: about 150 ms before any work. On this Mac (load average about 45), an empty Node start is about 70 ms, an empty Electron start about 80 ms, and an empty Bun start about 11 ms.
+
+`orca-fast` (src/cli/fleet/fast-browser.ts) runs the same browser handlers with the same checks. Bun compiles it to bytecode, so an `eval` takes about 21 ms end to end, against 162 ms before. The dev launcher sends browser commands to it when `out/cli/orca-fast` exists. Help, typos, remote hosts and other commands run the full CLI. The live builder rebuilds it after each CLI build and deletes it if the build fails.
+
+Proof: the same output and exit codes as the full CLI on 19 cases (reads, actions, errors, help, typos, non-browser commands).
+
+| Command                 | Round 2 | Round 3 |
+| ----------------------- | ------- | ------- |
+| tab list                | 176 ms  | 39 ms   |
+| eval                    | 162 ms  | 37 ms   |
+| snapshot -i             | 326 ms  | 186 ms  |
+| keypress                | 245 ms  | 110 ms  |
+| scroll                  | 245 ms  | 114 ms  |
+| click Go (150 ms API)   | 405 ms  | 269 ms  |
+| fill a debounced search | 716 ms  | 584 ms  |
+
+One search term end to end: 0.57 s, against 4.85 s for the sleep style in the same run (8.5x) and 5.24 s this morning (9.2x). The search page itself needs 0.45 s (300 ms debounce plus a 150 ms API).
+
+Things that did not help: zod is 443 KB of the 630 KB bundle, but it checks every app reply, so it stays. Plain Node on the small bundle: 95 ms. Bun on the small bundle without bytecode: 46 ms.
+
 ## Left as is
 
 - The `snapshot --delta` after each action. It costs about 0.1–0.3 s, and it saves the agent a whole turn to look at the page.
-- The 0.13 s CLI start.
 - Hover on a hidden tab still takes about 1 s. Hover needs a real frame, and a hidden tab draws one per second. Holding paint did not help.
 - The accessibility read is about 0.3 s on a big page that did change.
 - `orca batch` was not faster than single calls in the search test (0.95 s against 0.70 s), because `wait --text` polls. It helps most for steps that need no wait.
