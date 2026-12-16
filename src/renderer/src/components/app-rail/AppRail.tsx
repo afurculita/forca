@@ -1,15 +1,8 @@
 import { appStoreActions } from '@/store/actions'
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import {
-  Blocks,
-  BookOpen,
-  CalendarClock,
-  Files,
-  Layers,
-  List,
-  PanelLeftDashed,
-  Smartphone
-} from 'lucide-react'
+import { Layers, PanelLeftDashed } from 'lucide-react'
+// Forca fork: the rail pages' icons.
+import { appRailDestinationIcon } from './app-rail-destination-icon'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
@@ -241,6 +234,9 @@ export function AppRail({
     switch (id) {
       case 'tasks':
         return t('auto.components.sidebar.SidebarNav.fee535205b', 'Tasks')
+      // Forca fork: the Memory page.
+      case 'memory':
+        return t('fleet.memoryPage.title', 'Memory')
       case 'automations':
         return t('auto.components.sidebar.SidebarNav.f323383e9a', 'Automations')
       case 'artifacts':
@@ -253,28 +249,8 @@ export function AppRail({
         return t('auto.components.sidebar.SidebarNav.1b5c41caee', 'Orca Mobile')
     }
   }
-  const destinationIcon = (
-    id: AppRailDestinationId,
-    size: number,
-    strokeWidth?: number,
-    className?: string
-  ): React.ReactNode => {
-    const props = { size, strokeWidth, className, 'aria-hidden': true }
-    switch (id) {
-      case 'tasks':
-        return <List {...props} />
-      case 'automations':
-        return <CalendarClock {...props} />
-      case 'artifacts':
-        return <Files {...props} />
-      case 'skills':
-        return <BookOpen {...props} />
-      case 'plugins':
-        return <Blocks {...props} />
-      case 'mobile':
-        return <Smartphone {...props} />
-    }
-  }
+  // Forca fork: the icons live in app-rail-destination-icon.tsx.
+  const destinationIcon = appRailDestinationIcon
   const shownDestinationSet = new Set<AppRailDestinationId>(shownDestinations)
   const customizeRows: AppRailCustomizeRow[] = APP_RAIL_DESTINATION_IDS.filter(
     (id) => (id !== 'plugins' || !isWebClientLocation()) && (id !== 'skills' || skillsPageAvailable)

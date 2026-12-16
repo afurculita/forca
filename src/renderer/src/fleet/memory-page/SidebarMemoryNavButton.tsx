@@ -1,8 +1,10 @@
-// Forca fork: "Memory" in the sidebar, under Tasks, while shared memory is on.
+// Forca fork: "Memory" in the sidebar, under Tasks, while shared memory is on and the rail is off.
 import { Brain } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
+import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { selectAppRailVisible } from '@/components/app-rail/app-rail-layout'
 import { SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME } from '@/components/sidebar/chrome/sidebar-nav-controls'
 import { openMemoryPage } from './memory-page-open'
 
@@ -10,13 +12,15 @@ export function SidebarMemoryNavButton(): React.JSX.Element | null {
   const t = useTranslate()
   const on = useAppStoreKey('settings', (settings) => settings?.experimentalSharedMemory === true)
   const active = useAppStoreKey('activeView') === 'memory'
-  if (!on) {
+  // With the rail on, Memory is a rail button, as Tasks and Skills are.
+  const railShown = useAppStore(selectAppRailVisible)
+  if (!on || railShown) {
     return null
   }
   return (
     <button
       type="button"
-      onClick={openMemoryPage}
+      onClick={() => openMemoryPage()}
       aria-current={active ? 'page' : undefined}
       className={cn(
         'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',

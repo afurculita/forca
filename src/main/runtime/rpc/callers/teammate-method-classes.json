@@ -1433,7 +1433,8 @@
     "memory.undo",
     "memory.layers",
     "memory.topics",
-    "memory.private"
+    "memory.private",
+    "memory.knowledge"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],

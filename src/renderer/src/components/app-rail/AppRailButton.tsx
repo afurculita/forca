@@ -11,6 +11,8 @@ const APP_RAIL_ITEM_IDS = [
   'workspaces',
   'activity',
   'tasks',
+  // Forca fork: the Memory page.
+  'memory',
   'automations',
   'artifacts',
   'skills',

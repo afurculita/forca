@@ -32,6 +32,16 @@ describe('memory page shelves', () => {
     expect(you.factCount).toBe(1)
   })
 
+  it('shows every topic of a project with no facts yet', () => {
+    const [, project] = memoryShelves(overview('', ''))
+    expect(project.topics.map((topic) => topic.id)).toEqual([
+      'conventions',
+      'lessons',
+      'facts',
+      'decisions'
+    ])
+  })
+
   it('shows the empty sensitive topics once the person keeps such facts', () => {
     const [you] = memoryShelves(overview('', '', true))
     expect(you.topics.map((topic) => topic.id)).toContain('money')
