@@ -12,6 +12,7 @@ import { READING_MONO, READING_SANS } from './reading-theme'
 import { ReadingCopyButton } from './ReadingCopyButton'
 import { ReadingCommentView } from './ReadingComment'
 import { LinkedText, type OnLink } from './ReadingLinkedText'
+import { WikiSimplerBox, WikiSimplerButton } from './ReadingWikiSimpler'
 
 export function ReadingHeader({ article }: { article: ReadingArticle }): React.JSX.Element {
   const t = useTranslate()
@@ -76,12 +77,17 @@ export function ReadingBlockView({
   switch (block.kind) {
     case 'heading':
       return (
-        <h2
-          {...data}
-          className={`mb-[0.6em] leading-[1.25] font-semibold text-balance ${HEADING_CLASS[block.level ?? 2] ?? HEADING_CLASS[4]}`}
-        >
-          {block.text}
-        </h2>
+        <>
+          <h2
+            {...data}
+            className={`mb-[0.6em] leading-[1.25] font-semibold text-balance ${HEADING_CLASS[block.level ?? 2] ?? HEADING_CLASS[4]}`}
+          >
+            {block.text}
+            {/* A wiki section's "Simpler" (fleet/plans/wikipedia.md, step 3); nothing elsewhere. */}
+            {echo ? null : <WikiSimplerButton sectionId={block.id} />}
+          </h2>
+          {echo ? null : <WikiSimplerBox sectionId={block.id} />}
+        </>
       )
     case 'list': {
       const List = block.ordered ? 'ol' : 'ul'

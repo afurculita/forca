@@ -9,6 +9,11 @@ import {
   READING_PLAN_MAX_BLOCKS,
   READING_PLAN_URL_CHARS
 } from '../../fleet/reading/reading-plan'
+import {
+  SIMPLER_INPUT_CHARS,
+  SIMPLER_LABEL_CHARS,
+  SIMPLER_SECTION_ID_CHARS
+} from '../../fleet/reading/reading-simpler'
 
 export const FleetReadingPlanParams = lazyZodSchema(() =>
   z.object({
@@ -29,5 +34,17 @@ export const FleetReadingPlanParams = lazyZodSchema(() =>
       .min(1)
       .max(READING_PLAN_MAX_BLOCKS),
     wiki: z.boolean().optional()
+  })
+)
+
+/** `fleetReading.simpler`: one wiki section in plain words (fleet/plans/wikipedia.md, step 3). */
+export const FleetReadingSimplerParams = lazyZodSchema(() =>
+  z.object({
+    pageId: z.string().min(1).max(500),
+    sectionId: z.string().min(1).max(SIMPLER_SECTION_ID_CHARS),
+    title: z.string().max(SIMPLER_LABEL_CHARS),
+    heading: z.string().max(SIMPLER_LABEL_CHARS),
+    text: z.string().min(1).max(SIMPLER_INPUT_CHARS),
+    lang: z.string().max(20)
   })
 )

@@ -164,7 +164,7 @@ export function readWikiExtras(live: Document, copy: Document, kit: ReadingKit):
   }
 
   const simpleLink = live.querySelector(
-    'a.interlanguage-link-target[hreflang="en-simple"], a[lang="en-simple"]'
+    'a.interlanguage-link-target[hreflang="en-simple"], a.interlanguage-link-target[hreflang="simple"], a[lang="en-simple"]'
   )
   let simpleUrl = ''
   try {
