@@ -5,6 +5,7 @@ import {
   parseContainerList,
   type ForcaContainer
 } from '../../../../shared/fleet/browser-containers'
+import { setKnownContainers } from './container-owners'
 
 const FILE_NAME = 'forca-browser-containers.json'
 
@@ -16,11 +17,14 @@ function filePath(): string {
 }
 
 async function load(): Promise<ForcaContainer[]> {
+  let containers: ForcaContainer[] = []
   try {
-    return parseContainerList(JSON.parse(await readFile(filePath(), 'utf8')))
+    containers = parseContainerList(JSON.parse(await readFile(filePath(), 'utf8')))
   } catch {
-    return []
+    // No file yet, or a broken one: start with none.
   }
+  setKnownContainers(containers)
+  return containers
 }
 
 /** Every Orca profile's containers; each one's storage profile tells which Orca profile owns it. */
@@ -36,6 +40,7 @@ export function updateContainers(
   const run = async (): Promise<void> => {
     const next = change(await readContainers())
     cached = Promise.resolve(next)
+    setKnownContainers(next)
     const path = filePath()
     await writeFile(`${path}.tmp`, JSON.stringify({ containers: next }, null, 2))
     await rename(`${path}.tmp`, path)

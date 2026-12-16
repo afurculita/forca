@@ -19,6 +19,7 @@ export function ContainerTabIndicator({
   if (indicator === 'dot') {
     return (
       <span
+        data-forca-container-indicator="dot"
         className="mr-1 flex shrink-0 items-center"
         title={t('fleet.browserContainers.tabTitle', 'Container: {{name}}', {
           name: container.name

@@ -8,6 +8,8 @@ import {
 } from '../../../../shared/fleet/browser-containers'
 import { browserSessionRegistry as registry } from '../../../browser/sessions/profiles/browser-session-registry'
 import { isTrustedBrowserRenderer } from '../../../ipc/browser/browser-renderer-trust'
+import { boundLocalSshBrowserPartitionsForProfile } from '../../../browser/routing/local-host-partitions/local-ssh-browser-partition-bindings'
+import { getSshTargetRegistryStore } from '../../../ssh/targets/ssh-target-registry'
 import { readContainers, updateContainers } from './container-store'
 
 function broadcastChanged(): void {
@@ -108,11 +110,16 @@ async function clearContainerData(id: unknown): Promise<boolean> {
   if (!partition || !(await registry.clearProfileSessionCookies(id))) {
     return false
   }
+  // An SSH workspace's pages in this container keep their own jar per host; clear those too.
+  const targetIds = (getSshTargetRegistryStore()?.listTargets() ?? []).map((target) => target.id)
+  const sshPartitions = boundLocalSshBrowserPartitionsForProfile(targetIds, id)
   try {
-    const jar = session.fromPartition(partition)
-    await jar.clearStorageData()
-    await jar.clearCache()
-    await jar.clearAuthCache()
+    for (const jarPartition of [partition, ...sshPartitions]) {
+      const jar = session.fromPartition(jarPartition)
+      await jar.clearStorageData()
+      await jar.clearCache()
+      await jar.clearAuthCache()
+    }
     return true
   } catch {
     return false
@@ -120,6 +127,8 @@ async function clearContainerData(id: unknown): Promise<boolean> {
 }
 
 export function registerBrowserContainerIpc(): void {
+  // Load now so extensions and site settings know which profiles are containers before pages open.
+  void readContainers()
   const trusted = (event: Electron.IpcMainInvokeEvent): boolean =>
     isTrustedBrowserRenderer(event.sender)
   ipcMain.handle(CHANNELS.list, (event) => (trusted(event) ? listContainers() : []))

@@ -59,7 +59,7 @@ vi.mock('../profile-sessions/browser-extension-profile-presence', () => ({
 }))
 
 vi.mock('../profile-sessions/browser-extension-route-profiles', () => ({
-  browserExtensionSourceProfileId: mocks.browserExtensionSourceProfileId
+  browserExtensionRouteSourceProfileId: mocks.browserExtensionSourceProfileId
 }))
 
 import {
