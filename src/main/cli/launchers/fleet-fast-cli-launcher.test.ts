@@ -1,6 +1,6 @@
 // Forca fork: the dev launcher sends browser commands to orca-fast when it is built.
 import { spawnSync } from 'node:child_process'
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
@@ -43,5 +43,13 @@ describe.skipIf(process.platform === 'win32')('dev launcher and orca-fast', () =
     expect(run('tab', 'list')).toMatch(/^fast tab list/)
     expect(run('status', '--json')).toBe(`full ${path.join(cliDir, 'index.js')} status --json`)
     expect(run()).toBe(`full ${path.join(cliDir, 'index.js')}`)
+  })
+
+  it('uses the full CLI when orca-fast is older than it', () => {
+    const entry = path.join(cliDir, 'index.js')
+    writeFileSync(entry, '')
+    // A CLI rebuilt after the client: the client would run older code.
+    utimesSync(path.join(cliDir, 'orca-fast'), new Date(1_000_000), new Date(1_000_000))
+    expect(run('click', '--selector', '#b')).toBe(`full ${entry} click --selector #b`)
   })
 })

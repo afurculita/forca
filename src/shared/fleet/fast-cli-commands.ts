@@ -40,12 +40,15 @@ export const FAST_CLI_FIRST_WORDS: readonly string[] = [
   'wait'
 ]
 
-/** Shell lines that run `orca-fast` (next to the CLI entry) for a fast command, when it is built. */
+/**
+ * Shell lines that run `orca-fast` (next to the CLI entry) for a fast command. Only a client built
+ * after the CLI entry runs: an older one would run older code, so the full CLI answers instead.
+ */
 export function fastCliLauncherLines(): string {
   return `FAST="\${CLI%/*}/orca-fast"
 case "\${1:-}" in
   ${FAST_CLI_FIRST_WORDS.join('|')})
-    if [ -x "$FAST" ]; then
+    if [ -x "$FAST" ] && [ "$FAST" -nt "$CLI" ]; then
       ORCA_FULL_CLI_RUNTIME="$ELECTRON" ORCA_FULL_CLI_ENTRY="$CLI" exec "$FAST" "$@"
     fi
     ;;
