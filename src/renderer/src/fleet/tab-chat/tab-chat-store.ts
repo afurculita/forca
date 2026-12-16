@@ -7,6 +7,8 @@ import type { TabChatThreadTurn } from './tab-chat-attachments'
 import type { ChatKey } from '../chat-rooms/tab-owner-model'
 
 export type TabChatPane = { worktreeId: string; groupId: string }
+/** The chat open on one tab: it shows only while that tab is on screen in its pane. */
+export type TabChatOpen = TabChatPane & { tabId: string }
 
 export type TabChatThread = {
   turns: TabChatThreadTurn[]
@@ -91,7 +93,7 @@ const EMPTY_THREAD: TabChatThread = {
 }
 
 type TabChatState = TabChatPrefs & {
-  open: TabChatPane | null
+  open: TabChatOpen | null
   threads: Record<string, TabChatThread>
   offsets: Record<string, TabChatOffset>
   /** Room chats folded into the floating window (step 3): their pane is left out of the layout. */
@@ -100,7 +102,7 @@ type TabChatState = TabChatPrefs & {
   collapsed: Record<string, boolean>
   /** Per workspace: which side of the window shows in a folded room. */
   mode: Record<string, TabChatMode>
-  openFor: (pane: TabChatPane) => void
+  openFor: (open: TabChatOpen) => void
   close: () => void
   patchThread: (tabId: string, patch: Partial<TabChatThread>) => void
   setOffset: (worktreeId: string, offset: TabChatOffset) => void
@@ -126,7 +128,7 @@ export const useTabChat = create<TabChatState>((set) => ({
   collapsed: {},
   mode: {},
   ...readPrefs(),
-  openFor: (pane) => set({ open: pane }),
+  openFor: (open) => set({ open }),
   close: () => set({ open: null }),
   patchThread: (tabId, patch) =>
     set((state) => ({

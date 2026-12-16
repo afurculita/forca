@@ -15,7 +15,7 @@ import {
 } from './tab-chat-frame'
 import { chromeWorkspaceFor, useBrowserChromeInset } from './browser-chrome-inset'
 import { TabChatQuickBody } from './TabChatQuickBody'
-import { useTabChat, useTabChatThread, type TabChatPane } from './tab-chat-store'
+import { useTabChat, useTabChatThread, type TabChatOpen } from './tab-chat-store'
 import { tabChatKind } from './tab-context-read'
 
 /**
@@ -23,7 +23,7 @@ import { tabChatKind } from './tab-context-read'
  * a pane. In a room's tab pane, Agent folds the room's chat in here (step 3). On a tab no chat
  * owns, "Let it act" starts one.
  */
-export function TabChatWindow({ pane }: { pane: TabChatPane }): React.JSX.Element | null {
+export function TabChatWindow({ pane }: { pane: TabChatOpen }): React.JSX.Element | null {
   const t = useTranslate()
   const tab = useAppStoreFields(['groupsByWorktree', 'unifiedTabsByWorktree'], (state) =>
     tabChatTabIn(state, pane)
@@ -42,7 +42,8 @@ export function TabChatWindow({ pane }: { pane: TabChatPane }): React.JSX.Elemen
     sheetTop
   )
   const startDrag = useFrameDrag(pane.worktreeId, offset)
-  if (!tab || !kind) {
+  // The chat belongs to the tab it was opened on: another tab in this pane hides it.
+  if (!tab || !kind || tab.id !== pane.tabId) {
     return null
   }
   const { clearThread, close } = useTabChat.getState()

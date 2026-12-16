@@ -21,12 +21,14 @@ export function TabChatStripButton({
   groupId: string
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const covered = useAppStoreFields(['groupsByWorktree', 'unifiedTabsByWorktree'], (state) => {
+  const tabId = useAppStoreFields(['groupsByWorktree', 'unifiedTabsByWorktree'], (state) => {
     const tab = tabChatTabIn(state, { worktreeId, groupId })
     // Web pages have ✦ Ask inside their address bar instead.
-    return tab !== null && tabChatKind(tab) !== 'page'
+    return tab !== null && tabChatKind(tab) !== 'page' ? tab.id : null
   })
-  const open = useTabChat((s) => s.open?.worktreeId === worktreeId && s.open.groupId === groupId)
+  const covered = tabId !== null
+  // Open only when the chat belongs to the tab on screen here, not to the pane.
+  const open = useTabChat((s) => tabId !== null && s.open?.tabId === tabId)
   const enabled = useTabChat((s) => s.enabled)
   if (!covered || !enabled) {
     return null
