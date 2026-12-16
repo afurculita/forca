@@ -124,6 +124,11 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
     ['fleetSubagentSummary.'],
     async () => (await import('./fleet/fleet-subagent-summary')).FLEET_SUBAGENT_SUMMARY_METHODS
   ),
+  // Forca fork: next-step buttons under a chat's last reply.
+  prefixRpcMethodGroup(
+    ['fleetNextSteps.'],
+    async () => (await import('./fleet/fleet-next-steps')).FLEET_NEXT_STEPS_METHODS
+  ),
   // Forca fork: quick answers in the floating tab chat.
   prefixRpcMethodGroup(
     ['fleetTabChat.'],

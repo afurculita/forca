@@ -13,6 +13,7 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useNativeChatRewindHost } from './messages/actions/use-native-chat-rewind-host'
 import { useStructuredAgentSessionHostExecution } from '@/components/native-chat/session/status/structured-agent-session-status-hooks'
 import { useEditResendSender } from '@/fleet/edit-resend/use-edit-resend-sender'
+import { useNextStepsSender } from '@/fleet/next-steps/next-steps-store'
 
 export function useNativeChatStructuredSessionController(
   props: Omit<NativeChatStructuredViewProps, 'mode'>,
@@ -50,5 +51,7 @@ export function useNativeChatStructuredSessionController(
   })
   // Forca fork: sends an edited message once its rewind lands (`fleet/edit-resend`).
   useEditResendSender(composerScopeKey, controller)
+  // Forca fork: next-step buttons under the last reply send like a typed message (`fleet/next-steps`).
+  useNextStepsSender(composerScopeKey, controller.send, props.target)
   return { hostExecution, paneKey, composerRef, questionAnswerInputRef, focusComposer, controller }
 }

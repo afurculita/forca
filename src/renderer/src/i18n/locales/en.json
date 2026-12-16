@@ -37131,6 +37131,11 @@
       "created": "Created",
       "updated": "Updated",
       "commented": "Commented on"
+    },
+    "nextSteps": {
+      "label": "Suggested next steps",
+      "actionTitle": "Sends: {{message}}\nAlt-click to edit it first.",
+      "dismiss": "Hide suggestions"
     }
   },
   "projectSetup": {
