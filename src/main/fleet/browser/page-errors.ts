@@ -149,6 +149,12 @@ export function installPageErrorWatch(): void {
       typeof browserPageId === 'string' ? browserManager.getGuestWebContentsId(browserPageId) : null
     return id === null ? [] : (failedByWebContentsId.get(id) ?? [])
   })
+  // For the notes on blocked requests in the count's menu (LOCAL-266).
+  ipcMain.handle(FLEET_PAGE_ERROR_CHANNELS.consoleErrors, (_event, browserPageId: unknown) => {
+    const id =
+      typeof browserPageId === 'string' ? browserManager.getGuestWebContentsId(browserPageId) : null
+    return id === null ? [] : (consoleByWebContentsId.get(id) ?? [])
+  })
   installBuildStatusWatch(WATCH_WORLD_ID)
   installPageErrorReport((webContentsId) => ({
     consoleErrors: consoleByWebContentsId.get(webContentsId) ?? [],

@@ -13,6 +13,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { BrowserWorkspace } from '../../../../../shared/browser/workspaces/browser-workspace-types'
 import { fixPageWithAgent } from './fix-with-agent'
 import { firstPageWithErrors, usePageErrorTotals } from './page-errors-store'
+import { RequestErrorNotes } from './RequestErrorNotes'
 
 function fixWithAgent(tab: BrowserWorkspace, browserPageId: string): void {
   void fixPageWithAgent(tab, browserPageId).catch((error: unknown) => {
@@ -24,7 +25,8 @@ function fixWithAgent(tab: BrowserWorkspace, browserPageId: string): void {
 
 /**
  * Forca fork (LOCAL-262): a red count on a tab whose page, served from this Mac, logged errors
- * since it last loaded. Its menu sends them to the room's agent (LOCAL-265) or opens DevTools.
+ * since it last loaded. Its menu sends them to the room's agent (LOCAL-265) or opens DevTools,
+ * under plain-English notes on blocked requests (LOCAL-266).
  */
 export function PageErrorCount({ tab }: { tab: BrowserWorkspace }): React.JSX.Element | null {
   const t = useTranslate()
@@ -74,7 +76,13 @@ export function PageErrorCount({ tab }: { tab: BrowserWorkspace }): React.JSX.El
             {summary}
           </TooltipContent>
         </Tooltip>
-        <DropdownMenuContent align="start" side="bottom" sideOffset={6} className="w-56">
+        <DropdownMenuContent
+          align="start"
+          side="bottom"
+          sideOffset={6}
+          className="max-w-80 min-w-56"
+        >
+          <RequestErrorNotes browserPageId={open ? withErrors() : null} />
           <DropdownMenuItem
             onSelect={() => {
               const browserPageId = withErrors()
