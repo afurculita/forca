@@ -37283,6 +37283,16 @@
       "other": "Other open tasks",
       "doneOther": "{{count}} other tasks done",
       "openGoal": "Open in Tasks"
+    },
+    "taskEvents": {
+      "started": "Started",
+      "finished": "Finished",
+      "asked": "Asked",
+      "check": "Logged a check",
+      "followUp": "Logged a follow-up",
+      "created": "Created",
+      "updated": "Updated",
+      "commented": "Commented on"
     }
   },
   "projectSetup": {

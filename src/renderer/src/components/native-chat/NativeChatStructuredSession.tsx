@@ -58,8 +58,9 @@ import { structuredAgentSessionReadFailureNotice } from '@/components/native-cha
 import { useStructuredAgentSessionDeliveryNotices } from '@/components/native-chat/session/structured/delivery/use-structured-agent-session-delivery-notices'
 import { dispatchWasWithdrawn } from '../../../../shared/agent-session/requests/structured-agent-session-dispatch-rejection'
 import { useNativeChatHostOutage } from '@/components/native-chat/host-access/use-native-chat-host-outage'
-// Forca fork: session recap strip (fleet/plans/session-recap.md).
+// Forca fork: session recap strip (session-recap.md) and task cards (tasks-in-chat.md).
 import { ForcaSessionRecapStrip } from '@/fleet/session-recap/ForcaSessionRecapStrip'
+import { useFleetTaskRows } from '@/fleet/trackers/transcript/use-fleet-task-timed-rows'
 import { useNativeChatHostOutageNotice } from '@/components/native-chat/host-access/use-native-chat-host-outage-notice'
 import { useNativeChatHostSendGate } from '@/components/native-chat/host-access/use-native-chat-host-send-gate'
 import { useStructuredAgentSessionStartFailureFacts } from '@/components/native-chat/messages/notices/use-structured-agent-session-start-failure-facts'
@@ -131,6 +132,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
       : null
   // Final read refusal replaces the pane because no existing action can succeed.
   const viewState = selectNativeChatViewState(session, { readRetries: readFailure?.final !== true })
+  const withTaskCards = useFleetTaskRows(controller.messages) // Forca fork: tasks-in-chat.md
   const handOff = useNativeChatHandOff({
     pane: activeProps,
     directory: fileLinkContext,
@@ -317,7 +319,8 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                                   structuredAttachments
                                   runtimeContext={imageRuntimeContext}
                                   deliveryNotices={deliveryNotices}
-                                  {...{ turnBot, botHome: bot.kickoff, timedRows, transport }}
+                                  {...{ turnBot, botHome: bot.kickoff, transport }}
+                                  timedRows={withTaskCards(timedRows)}
                                   workerChip={<NativeChatWorkerChipSlot />}
                                 />
                               )}
