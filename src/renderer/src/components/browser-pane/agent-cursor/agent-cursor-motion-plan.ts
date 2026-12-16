@@ -10,8 +10,8 @@ import { POSITION, PROGRESS_DAMPING, Spring, type SpringConfig } from './agent-c
 // Short hops slide straight with a squash and lean; longer moves fly a curved path.
 const SCOOT_MAX_PX = 196
 const LEAN_DEG = 70
-// Forca fork: the agent's input waits for the cursor to land, so it flies about twice as fast.
-const FLIGHT_SPEEDUP = 0.5
+// Forca fork: the agent's input does not wait for the cursor, so it flies about three times as fast to keep up.
+const FLIGHT_SPEEDUP = 0.35
 
 export type CursorMotion =
   | {

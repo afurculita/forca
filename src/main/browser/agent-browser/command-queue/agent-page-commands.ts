@@ -172,7 +172,7 @@ export class AgentPageCommands {
                 const act = (): Promise<T> =>
                   reportEffects
                     ? runWithActionEffects(
-                        this.host.effects.hostFor(worktreeId, pageId, session),
+                        this.host.effects.hostFor(worktreeId, pageId, session, target.webContentsId),
                         guarded,
                         { textEntry: options.textEntry === true }
                       )

@@ -3,10 +3,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { WebContents } from 'electron'
 import { watchQuiet, watchRequests } from './agent-browser-request-watch'
 
-function fakeGuest() {
+vi.mock('../../routing/input-ownership/remote-cli-page-admission', () => ({
+  readRemoteCliAdmittedPage: (_id: number, read: () => Promise<unknown>) => read()
+}))
+
+function fakeGuest(searchField = false) {
   const dbg = new EventEmitter()
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the watch reads only these members.
-  const guest = { isDestroyed: () => false, debugger: dbg } as unknown as WebContents
+  const guest = {
+    id: 7,
+    isDestroyed: () => false,
+    debugger: dbg,
+    executeJavaScriptInIsolatedWorld: async () => searchField
+  } as unknown as WebContents
   const send = (method: string, params: Record<string, unknown>, sessionId = ''): void => {
     dbg.emit('message', {}, method, params, sessionId)
   }
@@ -73,7 +82,7 @@ describe('watchRequests', () => {
   })
 
   it('gives a request that starts while the DOM rests another round', async () => {
-    const { guest, send } = fakeGuest()
+    const { guest, send } = fakeGuest(true)
     const quiet = watchQuiet(guest, true)
     const rests: number[] = []
     const settled = await quiet.wait(async (quietMs) => {
@@ -86,7 +95,49 @@ describe('watchRequests', () => {
       return true
     })
     expect(settled).toBe(true)
-    expect(rests).toEqual([450, 450])
+    expect(rests).toEqual([450, 50])
+    quiet.stop()
+  })
+
+  it('rests only briefly after text typed into a field that is not a search', async () => {
+    const { guest } = fakeGuest(false)
+    const quiet = watchQuiet(guest, true)
+    const rests: number[] = []
+    await quiet.wait(async (quietMs) => {
+      rests.push(quietMs)
+      return true
+    })
+    expect(rests).toEqual([50])
+    quiet.stop()
+  })
+
+  it('keeps the page drawing from creation until stop', () => {
+    const { guest } = fakeGuest()
+    const release = vi.fn()
+    const quiet = watchQuiet(guest, false, () => release)
+    expect(release).not.toHaveBeenCalled()
+    quiet.stop()
+    expect(release).toHaveBeenCalledTimes(1)
+  })
+
+  it('ends a long rest as soon as a debounced request starts', async () => {
+    const { guest, send } = fakeGuest(true)
+    const quiet = watchQuiet(guest, true)
+    const rests: number[] = []
+    const settled = quiet.wait((quietMs) => {
+      rests.push(quietMs)
+      if (rests.length === 1) {
+        // The first rest never ends on its own; the request starting must end it.
+        void Promise.resolve().then(() => {
+          send('Network.requestWillBeSent', { requestId: 'd', type: 'Fetch' })
+          send('Network.loadingFinished', { requestId: 'd' })
+        })
+        return new Promise<boolean>(() => {})
+      }
+      return Promise.resolve(true)
+    })
+    expect(await settled).toBe(true)
+    expect(rests).toEqual([450, 50])
     quiet.stop()
   })
 })

@@ -15,7 +15,11 @@ const EFFECTS_SNAPSHOT_TIMEOUT_MS = 5_000
 type AgentPageActionEffectsHost = {
   browserManager: Pick<
     BrowserManager,
-    'getBrowserPageLoadError' | 'getWorktreeIdForTab' | 'observePageEvents' | 'rowState'
+    | 'getBrowserPageLoadError'
+    | 'getWorktreeIdForTab'
+    | 'observePageEvents'
+    | 'paintHolds'
+    | 'rowState'
   >
   pages: Pick<
     RegisteredBrowserPages,
@@ -33,7 +37,8 @@ export class AgentPageActionEffects {
   hostFor(
     worktreeId: string | undefined,
     browserPageId: string,
-    sessionName: string
+    sessionName: string,
+    webContentsId: number
   ): ActionEffectsHost {
     const { browserManager, pages, sessions, targets } = this.host
     const currentTarget = (): ResolvedBrowserCommandTarget =>
@@ -96,6 +101,8 @@ export class AgentPageActionEffects {
           }
           return reply
         }),
+      // Forca fork: keeps a hidden page drawing while an action runs (agent-browser-request-watch.ts).
+      holdPaint: () => browserManager.paintHolds.holdPaintForCapture(webContentsId),
       observePageEvents: (listener) => browserManager.observePageEvents(browserPageId, listener),
       admit: (webContentsId) => assertRemoteCliPageAccess(webContentsId)
     }

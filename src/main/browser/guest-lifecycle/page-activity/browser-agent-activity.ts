@@ -23,8 +23,8 @@ import { remoteCliBrowserScopeController } from '../../../runtime/desktop-browse
 import { AGENT_PAGE_ACTIVITY_IDLE_MS } from '../../agent-browser/session-routing/person-pick-hold'
 import { isFiniteNumber } from '#shared/validation/finite-number'
 
-// Forca fork: the input goes in at most this long after the cursor starts moving, landed or not.
-const CURSOR_ARRIVAL_TIMEOUT_MS = 350
+// Forca fork: the input never waits for the cursor; it lands while the cursor flies.
+const CURSOR_ARRIVAL_TIMEOUT_MS = 0
 
 /** A CDP mouse event's params, as the agent sent them. */
 export type AgentPointerInput = {

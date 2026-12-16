@@ -31,6 +31,8 @@ import type { AgentBrowserHelperProcess } from './agent-browser-helper-process'
 
 // These act on an element with no pointer input, so the agent cursor is shown on it first.
 const ELEMENT_COMMANDS_WITHOUT_POINTER = new Set(['check', 'uncheck', 'select', 'focus'])
+// Forca fork: commands whose mouse moves end in a press, which delivers the move first.
+const PRESSING_COMMANDS = new Set(['click', 'dblclick'])
 
 type AgentBrowserHelperCommandsHost = {
   sessions: Pick<AgentBrowserSessions, 'destroy' | 'get' | 'requireLive'>
@@ -107,6 +109,10 @@ export class AgentBrowserHelperCommands {
     if (pointAtTarget) {
       session.proxy.pointAtNextNode(true)
     }
+    const pressing = PRESSING_COMMANDS.has(commandArgs[0] ?? '')
+    if (pressing) {
+      session.proxy.answerMouseMovesEarly(true)
+    }
     const routeCommand = session.routes.beginCommand(
       !execOptions?.interceptStep && (commandArgs[0] === 'batch' || commandArgs[0] === 'network')
     )
@@ -136,6 +142,9 @@ export class AgentBrowserHelperCommands {
     } finally {
       if (pointAtTarget) {
         session.proxy.pointAtNextNode(false)
+      }
+      if (pressing) {
+        session.proxy.answerMouseMovesEarly(false)
       }
     }
 
