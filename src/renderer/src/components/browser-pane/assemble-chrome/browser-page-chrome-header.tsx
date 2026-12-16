@@ -9,6 +9,8 @@ import { BrowserPageChromeBanners } from './feedback/browser-page-chrome-banners
 import { ManagedProfileBanner } from '@/fleet/browser/profiles/ManagedProfileBanner'
 // Forca fork: warns when another workspace serves this local page (LOCAL-257).
 import { WrongWorkspaceBar } from '@/fleet/browser/dev-badge/WrongWorkspaceBar'
+// Forca fork: the server's terminal output docked under a local page (LOCAL-264).
+import { ServerLogDock } from '@/fleet/browser/server-log/ServerLogDock'
 import type { useBrowserPageReloadActions } from '../navigate/use-browser-page-reload-actions'
 import type { BrowserResourceNotice } from '../navigate/use-browser-page-resource-notices'
 import type { useBrowserPageNavigationDownloads } from '../navigate/use-browser-page-navigation-downloads'
@@ -137,6 +139,13 @@ export function BrowserPageChromeHeader({
         browserPageId={browserTab.id}
         worktreeId={worktreeId}
         url={liveBrowserUrl}
+      />
+      {/* Forca fork: server log under the page; it draws into the page's viewport (LOCAL-264). */}
+      <ServerLogDock
+        browserPageId={browserTab.id}
+        browserTabId={workspaceId}
+        url={currentBrowserUrl}
+        isActive={isActive}
       />
       <BrowserPageChromeBanners
         browserPageId={browserTab.id}

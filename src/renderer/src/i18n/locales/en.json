@@ -38019,6 +38019,25 @@
       "message": "This page is served by {{workspace}}, not by this workspace.",
       "switchTo": "Switch to it",
       "dismiss": "Dismiss"
+    },
+    "serverLog": {
+      "failedCount": "{{count}} failed",
+      "failedAria": "{{count}} failed requests. Show one in the log",
+      "failedTitle": "Show the log lines from when it failed",
+      "networkError": "net",
+      "title": "Server log",
+      "beforeLog": "That request failed before the log was open, so its lines are not marked.",
+      "noOutput": "The server printed nothing after that request.",
+      "noServer": "No server answers on this page’s port.",
+      "noTerminal": "This server was not started in a Forca terminal, so its output is not here.",
+      "closed": "The server’s terminal has closed.",
+      "empty": "No output yet.",
+      "unfold": "Show the log",
+      "fold": "Fold the log",
+      "openTerminal": "Open its terminal",
+      "close": "Close the server log",
+      "hide": "Hide server log",
+      "show": "Show server log"
     }
   },
   "projectSetup": {

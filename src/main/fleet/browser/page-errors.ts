@@ -6,6 +6,8 @@ import {
   FLEET_PAGE_ERROR_CHANNELS,
   classifyConsoleError,
   isLocalDevPageUrl,
+  parseFailedRequest,
+  type FleetFailedRequest,
   type FleetPageErrorCounts
 } from '../../../shared/fleet/page-errors'
 
@@ -19,6 +21,9 @@ const SEND_EVERY_MS = 300
 // A world id of our own, apart from Electron's preload world and extensions' worlds.
 const WATCH_WORLD_ID = 4721
 const countsByWebContentsId = new Map<number, Counts>()
+// The failed requests themselves, for the server log's jump to that moment (LOCAL-264).
+const KEEP_FAILED_REQUESTS = 50
+const failedByWebContentsId = new Map<number, FleetFailedRequest[]>()
 const pendingIds = new Set<number>()
 let sendTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -83,16 +88,23 @@ function watchGuest(guest: WebContents): void {
       console: counts.console + (kind === 'console' ? 1 : 0),
       requests: counts.requests + (kind === 'request' ? 1 : 0)
     })
+    if (kind === 'request') {
+      const failed = failedByWebContentsId.get(id) ?? []
+      failed.push({ at: Date.now(), ...parseFailedRequest(event.message, event.sourceId) })
+      failedByWebContentsId.set(id, failed.slice(-KEEP_FAILED_REQUESTS))
+    }
     changed(id)
   })
   // A new page load starts the count over; in-page navigation (a router) keeps it.
   guest.on('did-navigate', () => {
+    failedByWebContentsId.delete(id)
     if (countsByWebContentsId.delete(id)) {
       changed(id)
     }
   })
   guest.once('destroyed', () => {
     countsByWebContentsId.delete(id)
+    failedByWebContentsId.delete(id)
     pendingIds.delete(id)
   })
 }
@@ -108,4 +120,9 @@ export function installPageErrorWatch(): void {
       .map(toEvent)
       .filter((event): event is FleetPageErrorCounts => event !== null)
   )
+  ipcMain.handle(FLEET_PAGE_ERROR_CHANNELS.failedRequests, (_event, browserPageId: unknown) => {
+    const id =
+      typeof browserPageId === 'string' ? browserManager.getGuestWebContentsId(browserPageId) : null
+    return id === null ? [] : (failedByWebContentsId.get(id) ?? [])
+  })
 }
