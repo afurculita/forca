@@ -1,6 +1,7 @@
 import type { KeybindingReasonCode } from './keybinding-diagnostic-copy'
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
 import type { FleetSplitActionId } from '../fleet/split-keybindings'
+import type { FleetRoomKeyActionId } from '../fleet/chat-rooms/room-keys-keybindings'
 
 export type KeybindingScope =
   | 'global'
@@ -90,6 +91,7 @@ export type KeybindingActionId =
   | 'fleet.tabChat' // Forca fork: floating tab chat
   | 'fleet.readingMode' // Forca fork: reading view of a page
   | 'fleet.roomBottomPane' // Forca fork: a room's bottom pane
+  | FleetRoomKeyActionId // Forca fork: a room's history and hide keys
   | 'tab.nextTerminal'
   | 'tab.previousTerminal'
   | 'tab.selectByIndex'

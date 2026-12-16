@@ -30067,7 +30067,10 @@
       "fleetSplitMoveTabDown": "Move tab to split below",
       "fleetTabChat": "Ask about this tab",
       "fleetReadingMode": "Reading view",
-      "fleetRoomBottomPane": "Show or hide the room’s bottom pane"
+      "fleetRoomBottomPane": "Show or hide the room’s bottom pane",
+      "fleetRoomBack": "Back to the room’s previous view",
+      "fleetRoomForward": "Forward to the room’s next view",
+      "fleetRoomToggleView": "Hide or show the room’s view"
     },
     "group": {
       "global": "Global",

@@ -31,6 +31,7 @@ import { isBotChatTab } from '@/components/bots/bot-workspace'
 import { displayedTabNavOrder } from '@/components/bots/bot-home-tab-order'
 import { reorderTabInGroup } from '@/runtime/workspace-layout/commands/tab-group-layout-owner-commands'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
+import { showRoomParentBeforeClose } from '@/fleet/chat-rooms/room-key-actions'
 
 export type WorkspaceTabTarget =
   | { kind: 'tab'; worktreeId: string; tabId: string }
@@ -231,8 +232,13 @@ export function dispatchWorkspaceTabCommand(command: WorkspaceTabCommand): boole
       command.bulk || command.skipEmptyCheck
         ? undefined
         : captureWorkspaceEmptiedReaction(target.worktreeId)
-    const close = () =>
+    const close = () => {
+      // Forca fork: in a room, the closed view's parent shows first (fleet/plans/room-tree.md).
+      if (!command.bulk) {
+        showRoomParentBeforeClose(target.worktreeId, tab.id)
+      }
       commands.closeItem(tab.id, { whenEmptied, skipRunningProcessConfirm: command.bulk })
+    }
     if (tab.contentType === 'terminal' || command.bulk) {
       close()
     } else {
