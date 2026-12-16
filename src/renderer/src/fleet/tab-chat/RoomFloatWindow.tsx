@@ -11,7 +11,6 @@ import {
   DockButton,
   HUD_FLOAT_SIZE,
   HeaderButton,
-  KindTile,
   ModeSwitch,
   useFrameDrag,
   useFrameStyle
@@ -19,7 +18,7 @@ import {
 import { chromeWorkspaceFor, useBrowserChromeInset } from './browser-chrome-inset'
 import { TabChatQuickBody } from './TabChatQuickBody'
 import { useTabChat } from './tab-chat-store'
-import { tabChatKind, tabTitle } from './tab-context-read'
+import { tabTitle } from './tab-context-read'
 
 /**
  * A room's chat folded into a window over the room's tabs (fleet/plans/tab-chat.md, step 3). The
@@ -96,7 +95,6 @@ export function RoomFloatWindow({ view }: { view: ChatRoomView }): React.JSX.Ele
       style={style}
     >
       <div data-hud-part="header" onPointerDown={layout === 'float' ? startDrag : undefined}>
-        <KindTile kind={agent ? null : tabChatKind(tab)} />
         <span data-hud-part="title">{chatTitle}</span>
         <ModeSwitch
           mode={mode}
