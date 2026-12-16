@@ -6,12 +6,17 @@ import { slugifyLocalhostWorktreeLabel } from '../workspace/ports/localhost-work
  * workspace's dev server uses right now. The browser sends every `*.localhost` name to this
  * machine by itself, so nothing changes outside Forca. Each name keeps its own cookies.
  *
- * Plain http for now; LOCAL-259 adds https on the same names.
+ * LOCAL-259 adds https on the same names, on a second port, with Forca's own certificate. Only
+ * Forca's browser tabs trust it; other browsers show their usual warning.
  */
 export const STABLE_HOST_SUFFIX = '.forca.localhost'
 /** F-O-R-C-A on a phone keypad. When another app holds it, the next free ones are tried. */
 export const STABLE_HOST_PREFERRED_PORT = 36722
 export const STABLE_HOST_PORT_TRIES = 10
+/** The https proxy's first choice (LOCAL-259); ends in 443 like https itself. */
+export const STABLE_HOST_HTTPS_PREFERRED_PORT = 36443
+
+export type StableAddressScheme = 'http' | 'https'
 
 export const FLEET_STABLE_HOST_CHANNELS = {
   resolve: 'fleet:stableHost:resolve',

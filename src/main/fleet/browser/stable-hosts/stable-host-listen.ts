@@ -1,6 +1,6 @@
 // Forca fork (LOCAL-258): the proxy holds one port on both loopback addresses. The browser may try
 // either for a `*.localhost` name, so another app on the other one would get those requests.
-import type { Server } from 'node:http'
+import type { Server } from 'node:net'
 
 function listenOn(
   server: Server,

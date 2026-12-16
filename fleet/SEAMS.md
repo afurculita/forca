@@ -959,9 +959,12 @@ asks the focused pane's tab bar to open its own "+" menu, anchored under the box
 The code is in `src/main/fleet/browser/stable-hosts/` and `src/renderer/src/fleet/browser/stable-hosts/`.
 A proxy in main answers `<worktree>.<repo>.forca.localhost` on one port and forwards to the
 workspace's current dev-server port. It needs the store's workspace list, so it starts from
-`registerCoreHandlers`.
+`registerCoreHandlers`. LOCAL-259 adds an https listener on the same names with Forca's own
+certificate (kept in `<userData>/forca-local-https`); only Forca's browser sessions trust it,
+through `setCertificateVerifyProc`, and only on `*.forca.localhost`.
 
 | File                                                                                              | Our change                                                                                                                | On conflict                                     |
 | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | `src/main/ipc/register-core-handlers/register-core-handlers.ts`                                   | after `registerLazySetupIpcHandlers(...)`, a lazy `import(...stable-host-ipc)` that calls `installStableHosts(store)`     | Keep upstream's calls; add the import line back |
 | `src/renderer/src/components/sidebar/workspace-actions/context-menu/WorktreeContextMenuPopup.tsx` | `<StableAddressMenuItem worktreeId={worktree.id} disabled={isDeleting} />` after `WorktreeMergeMenuItem`, with its import | Keep upstream's menu; add the item back         |
+| `src/main/browser/certificate-trust/browser-certificate-trust-controller.ts`                      | LOCAL-259: `installStableHostCertificateTrust` / `removeStableHostCertificateTrust` in the session guard install/remove   | Keep upstream's guard; add both calls back      |

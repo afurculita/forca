@@ -76,8 +76,8 @@ export const fleetApi: FleetApi = {
     shellIdle: (ptyId) => ipcRenderer.invoke(FLEET_DEV_SERVER_CHANNELS.shellIdle, ptyId),
     hostIsThisMac: (host) => ipcRenderer.invoke(FLEET_DEV_SERVER_CHANNELS.hostIsThisMac, host),
     stableHost: (host) => ipcRenderer.invoke(FLEET_STABLE_HOST_CHANNELS.resolve, host),
-    stableAddress: (worktreeId) =>
-      ipcRenderer.invoke(FLEET_STABLE_HOST_CHANNELS.address, worktreeId)
+    stableAddress: (worktreeId, scheme) =>
+      ipcRenderer.invoke(FLEET_STABLE_HOST_CHANNELS.address, worktreeId, scheme)
   },
   tabChat: {
     onSendAsk: (listener) => {
