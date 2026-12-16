@@ -138,7 +138,8 @@ const CALLS: [string, (query: ClaudeKeptAgentQuery) => Promise<unknown>][] = [
   ['rename_session', (q) => q.renameSession('Title', 'sess-1')],
   ['set_prompt_suggestions_paused', (q) => q.setPromptSuggestionsPaused(true)],
   ['get_settings', (q) => q.getSettings()],
-  ['cancel_async_message', (q) => q.cancelAsyncMessage('uuid-1')]
+  ['cancel_async_message', (q) => q.cancelAsyncMessage('uuid-1')],
+  ['side_question', (q) => q.askSideQuestion('Recap this chat.')] // Forca fork
 ]
 
 describe('kept Claude agent wire contract (pinned SDK)', () => {
