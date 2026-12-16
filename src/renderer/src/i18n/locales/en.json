@@ -30066,7 +30066,8 @@
       "fleetSplitMoveTabUp": "Move tab to split above",
       "fleetSplitMoveTabDown": "Move tab to split below",
       "fleetTabChat": "Ask about this tab",
-      "fleetReadingMode": "Reading view"
+      "fleetReadingMode": "Reading view",
+      "fleetRoomBottomPane": "Show or hide the room’s bottom pane"
     },
     "group": {
       "global": "Global",
@@ -36330,7 +36331,10 @@
         "menu": "Room actions",
         "dividerHint": "Drag to resize. Double-click to reset.",
         "showOthers": "Show your other panes",
-        "fill": "Fill the window with this room"
+        "fill": "Fill the window with this room",
+        "addBottomPane": "Add bottom pane",
+        "showBottomPane": "Show bottom pane",
+        "hideBottomPane": "Hide bottom pane"
       },
       "newPage": "New page",
       "newTerminal": "New terminal",
