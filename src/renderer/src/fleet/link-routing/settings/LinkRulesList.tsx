@@ -83,10 +83,10 @@ function RuleRow({ rule, index, count }: { rule: LinkRule; index: number; count:
       <Button
         ref={setActivatorNodeRef}
         type="button"
-        variant="ghost"
+        variant="ghost-muted"
         size="icon-xs"
         data-testid="fleet-link-rule-drag"
-        className="cursor-grab touch-none text-muted-foreground active:cursor-grabbing"
+        className="cursor-grab touch-none active:cursor-grabbing"
         aria-label={t('fleet.linkRouting.rules.drag', 'Drag to reorder')}
         {...attributes}
         {...listeners}
