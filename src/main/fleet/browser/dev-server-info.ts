@@ -14,6 +14,7 @@ import {
 } from './dev-server-process'
 import { hostIsThisMac } from './host-is-this-mac'
 import { setFleetPortClashSink } from './port-clash'
+import { readDevServerGuess } from './dev-server-guess'
 
 const PS_TIMEOUT_MS = 3_000
 
@@ -101,6 +102,9 @@ export function registerDevServerInfoIpc(): void {
   )
   ipcMain.handle(FLEET_DEV_SERVER_CHANNELS.hostIsThisMac, (_event, host: unknown) =>
     typeof host === 'string' ? hostIsThisMac(host) : false
+  )
+  ipcMain.handle(FLEET_DEV_SERVER_CHANNELS.guess, (_event, folder: unknown) =>
+    typeof folder === 'string' ? readDevServerGuess(folder) : null
   )
   // A server that failed on a taken port: every window may hold its terminal (LOCAL-260).
   setFleetPortClashSink((event) => {

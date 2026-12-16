@@ -15,6 +15,8 @@ import { AgentLinkRows } from './AgentLinkRows'
 import { CustomizePanel } from './CustomizePanel'
 import { FirstRunHero } from './FirstRunHero'
 import { FleetWorkspaceSection } from './FleetWorkspaceSection'
+import { StartDevServerRow } from '../dev-start/StartDevServerRow'
+import { useOpenWhileShown } from '../dev-start/use-open-while-shown'
 import { OtherTabsSection } from './OtherTabsSection'
 import { PinnedSection } from './PinnedSection'
 import { SuggestedSection } from './SuggestedSection'
@@ -48,6 +50,8 @@ export function FleetBrowserNewTabLayout({
 }): React.JSX.Element {
   const t = useTranslate()
   const config = useFleetNewTabConfig((s) => s.config)
+  // A started dev server opens here only while this page still shows (LOCAL-261).
+  const openWhenReady = useOpenWhileShown(onOpenUrl)
   const scope = fleetProjectScopeKey(worktree.id)
   const isFolder = repo ? isFolderRepo(repo) : false
   const branch = isFolder ? null : shortBranchName(worktree.branch)
@@ -96,6 +100,8 @@ export function FleetBrowserNewTabLayout({
           <FleetWorkspaceSection
             key={id}
             worktreeId={worktree.id}
+            worktreePath={worktree.path}
+            workspaceName={workspaceName}
             label={
               isFolder
                 ? t('fleet.browserNewTab.thisFolder', 'This folder')
@@ -126,6 +132,7 @@ export function FleetBrowserNewTabLayout({
               ) : null
             }
             onOpenUrl={onOpenUrl}
+            onServerReady={openWhenReady}
           />
         )
       case 'pins':
@@ -177,6 +184,12 @@ export function FleetBrowserNewTabLayout({
             projectName={projectName}
             projectLinks={projectLinks}
             importRow={importRow}
+            startRow={
+              <StartDevServerRow
+                worktree={{ id: worktree.id, path: worktree.path, name: workspaceName }}
+                onOpenUrl={openWhenReady}
+              />
+            }
           />
         ) : null}
         {config.order.filter((id) => isShown(config, id)).map(section)}

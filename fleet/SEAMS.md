@@ -218,6 +218,7 @@ our one element or call back in the same place.**
 | `src/renderer/src/components/browser-pane/assemble-chrome/browser-page-chrome-header.tsx`         | `<WrongWorkspaceBar browserPageId worktreeId url={liveBrowserUrl} />` after `<ManagedProfileBanner>` (LOCAL-257)                                                                                                        |
 | `src/renderer/src/components/browser-pane/assemble-chrome/browser-page-chrome-header.tsx`         | `<ServerLogDock browserPageId browserTabId={workspaceId} url={currentBrowserUrl} isActive />` after `<WrongWorkspaceBar>`; it portals into the page viewport (LOCAL-264)                                                |
 | `src/main/browser/element-grab/grab-guest-react-script.ts`                                        | the template starts with `${GRAB_ELEMENT_SOURCE_SCRIPT}`; `sourceFile` falls back to `forcaGrabSourceFile(el)` for Vue, Svelte and React 19 sources (LOCAL-267)                                                         |
+| `src/renderer/src/components/sidebar/workspace-actions/context-menu/WorktreeContextMenuPopup.tsx` | `<StartDevServerMenuItem worktree={worktree} disabled={isDeleting} />` after `<StableAddressMenuItem>`, with its import: "Start dev server" when none runs (LOCAL-261)                                                  |
 
 ## Browser containers
 

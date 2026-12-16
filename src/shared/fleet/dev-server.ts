@@ -5,8 +5,21 @@ export const FLEET_DEV_SERVER_CHANNELS = {
   info: 'fleet:devServer:info',
   shellIdle: 'fleet:devServer:shellIdle',
   hostIsThisMac: 'fleet:devServer:hostIsThisMac',
-  portClash: 'fleet:devServer:portClash'
+  portClash: 'fleet:devServer:portClash',
+  guess: 'fleet:devServer:guess'
 } as const
+
+/** The command that likely starts a workspace's dev server, read from its project files (LOCAL-261). */
+export type FleetDevServerGuess = {
+  /** As a person would type it, e.g. `pnpm dev`. */
+  command: string
+  /** The tool the script runs, e.g. `vite`; null when not known. */
+  kind: string | null
+  /** The port it will likely listen on; null when not known. */
+  port: number | null
+  /** The file the guess came from, e.g. `package.json`. */
+  file: string
+}
 
 /** A terminal printed that its server could not listen because the port is taken (LOCAL-260). */
 export type FleetPortClashEvent = {
@@ -49,4 +62,6 @@ export type FleetDevServerApi = {
   stableAddress: (worktreeId: string, scheme?: StableAddressScheme) => Promise<string | null>
   /** Called when a terminal's server fails because its port is taken. Returns unsubscribe. */
   onPortClash: (listener: (event: FleetPortClashEvent) => void) => () => void
+  /** The dev server command for the project in `folder` (an absolute path), or null. */
+  guess: (folder: string) => Promise<FleetDevServerGuess | null>
 }
