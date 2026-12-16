@@ -1,5 +1,5 @@
-import http, { type Server } from 'node:http'
-import net from 'node:net'
+import http from 'node:http'
+import net, { type Server } from 'node:net'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { StableHostRoute } from './stable-host-routes'
 import { createStableHostServer, rewriteLocation } from './stable-host-proxy'

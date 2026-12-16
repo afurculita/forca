@@ -1,4 +1,4 @@
-import { Link, Play } from 'lucide-react'
+import { Play } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   DropdownMenu,
@@ -12,7 +12,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { FleetStableHostTarget } from '../../../../../shared/fleet/stable-hosts'
 import { useRememberedDevServerForWorktree } from '../dev-badge/dev-server-memory'
 import { startRememberedDevServer } from '../dev-badge/dev-server-start'
-import { copyStableAddress } from './stable-host-actions'
+import { StableAddressCopyItems } from './StableAddressCopyItems'
 
 /**
  * Forca fork (LOCAL-258): the address-bar badge on a stable `*.forca.localhost` page whose
@@ -87,10 +87,7 @@ export function StableHostStoppedBadge({
               {t('fleet.devServerDown.start', 'Start it')}
             </DropdownMenuItem>
           ) : null}
-          <DropdownMenuItem onSelect={() => void copyStableAddress(target.worktreeId, url)}>
-            <Link />
-            {t('fleet.stableHost.copy', 'Copy stable address')}
-          </DropdownMenuItem>
+          <StableAddressCopyItems worktreeId={target.worktreeId} pageUrl={url} />
         </DropdownMenuContent>
       </DropdownMenu>
     </span>

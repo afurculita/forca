@@ -1,6 +1,7 @@
 // Forca fork (LOCAL-258): the proxy behind `*.forca.localhost`. It listens on loopback on one fixed
-// port and forwards each request to the port the name's workspace serves on right now.
-import http, { type IncomingMessage, type Server, type ServerResponse } from 'node:http'
+// port and forwards each request to the port the name's workspace serves on right now. LOCAL-259
+// runs a second one over https on the same names, with Forca's own certificate.
+import http, { type IncomingMessage, type ServerResponse } from 'node:http'
 import https from 'node:https'
 import net from 'node:net'
 import type { Duplex } from 'node:stream'
@@ -13,16 +14,22 @@ export type StableHostProxyDeps = {
   onConnectFailed: () => void
 }
 
+type Scheme = 'http' | 'https'
+
 function hostnameOf(request: IncomingMessage): string {
   const raw = String(request.headers.host ?? '').toLowerCase()
   return raw.startsWith('[') ? raw.slice(0, raw.indexOf(']') + 1) : (raw.split(':')[0] ?? '')
 }
 
-function headersFor(request: IncomingMessage, route: StableHostRoute): http.OutgoingHttpHeaders {
+function headersFor(
+  request: IncomingMessage,
+  route: StableHostRoute,
+  scheme: Scheme
+): http.OutgoingHttpHeaders {
   const headers: http.OutgoingHttpHeaders = { ...request.headers }
   // Dev servers check Host; origin checks like Next.js Server Actions read the forwarded host.
   headers['x-forwarded-host'] = request.headers.host
-  headers['x-forwarded-proto'] = 'http'
+  headers['x-forwarded-proto'] = scheme
   headers.host = `localhost:${route.port}`
   return headers
 }
@@ -31,7 +38,8 @@ function headersFor(request: IncomingMessage, route: StableHostRoute): http.Outg
 export function rewriteLocation(
   location: string,
   route: { port: number | null },
-  stableHost: string
+  stableHost: string,
+  scheme: Scheme = 'http'
 ): string {
   try {
     const url = new URL(location)
@@ -39,7 +47,7 @@ export function rewriteLocation(
     if (!loopback || Number(url.port) !== route.port) {
       return location
     }
-    return `http://${stableHost}${url.pathname}${url.search}${url.hash}`
+    return `${scheme}://${stableHost}${url.pathname}${url.search}${url.hash}`
   } catch {
     return location
   }
@@ -55,6 +63,7 @@ function sendPage(response: ServerResponse, status: number, html: string): void 
 
 async function handleRequest(
   deps: StableHostProxyDeps,
+  scheme: Scheme,
   request: IncomingMessage,
   response: ServerResponse
 ): Promise<void> {
@@ -73,7 +82,7 @@ async function handleRequest(
     port: route.port,
     path: request.url || '/',
     method: request.method,
-    headers: headersFor(request, route),
+    headers: headersFor(request, route, scheme),
     // A dev server's https certificate is its own; the hop never leaves this machine.
     rejectUnauthorized: false
   }
@@ -84,7 +93,12 @@ async function handleRequest(
     answer.on('error', () => response.destroy())
     const headers = { ...answer.headers }
     if (typeof headers.location === 'string') {
-      headers.location = rewriteLocation(headers.location, route, String(request.headers.host))
+      headers.location = rewriteLocation(
+        headers.location,
+        route,
+        String(request.headers.host),
+        scheme
+      )
     }
     response.writeHead(answer.statusCode ?? 502, headers)
     answer.pipe(response)
@@ -102,6 +116,7 @@ async function handleRequest(
 
 async function handleUpgrade(
   deps: StableHostProxyDeps,
+  scheme: Scheme,
   request: IncomingMessage,
   socket: Duplex,
   head: Buffer
@@ -115,7 +130,7 @@ async function handleUpgrade(
   }
   const target = net.connect(route.port, route.connectHost, () => {
     const lines = [`${request.method ?? 'GET'} ${request.url || '/'} HTTP/${request.httpVersion}`]
-    for (const [name, value] of Object.entries(headersFor(request, route))) {
+    for (const [name, value] of Object.entries(headersFor(request, route, scheme))) {
       for (const entry of Array.isArray(value) ? value : [value]) {
         if (entry !== undefined) {
           lines.push(`${name}: ${entry}`)
@@ -136,17 +151,23 @@ async function handleUpgrade(
   socket.on('close', () => target.destroy())
 }
 
-export function createStableHostServer(deps: StableHostProxyDeps): Server {
-  const server = http.createServer((request, response) => {
-    void handleRequest(deps, request, response).catch(() => {
+/** Plain http, or https with Forca's own certificate when `tls` is given. */
+export function createStableHostServer(
+  deps: StableHostProxyDeps,
+  tls?: { key: string; cert: string }
+): net.Server {
+  const scheme: Scheme = tls ? 'https' : 'http'
+  const onRequest = (request: IncomingMessage, response: ServerResponse): void => {
+    void handleRequest(deps, scheme, request, response).catch(() => {
       if (!response.headersSent) {
         response.writeHead(500)
       }
       response.end()
     })
-  })
-  server.on('upgrade', (request, socket, head) => {
-    void handleUpgrade(deps, request, socket, head).catch(() => socket.destroy())
+  }
+  const server = tls ? https.createServer(tls, onRequest) : http.createServer(onRequest)
+  server.on('upgrade', (request: IncomingMessage, socket: Duplex, head: Buffer) => {
+    void handleUpgrade(deps, scheme, request, socket, head).catch(() => socket.destroy())
   })
   return server
 }

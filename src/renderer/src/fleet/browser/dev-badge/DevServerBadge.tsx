@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Copy, Link, PanelBottom, RotateCw, Square, SquareTerminal } from 'lucide-react'
+import { Copy, PanelBottom, RotateCw, Square, SquareTerminal } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   DropdownMenu,
@@ -39,7 +39,7 @@ import {
 } from './dev-badge-actions'
 import { useStableHostServer } from '../stable-hosts/use-stable-host-server'
 import { StableHostStoppedBadge } from '../stable-hosts/StableHostStoppedBadge'
-import { copyStableAddress } from '../stable-hosts/stable-host-actions'
+import { StableAddressCopyItems } from '../stable-hosts/StableAddressCopyItems'
 
 const LOCAL_TARGET: RuntimeClientTarget = { kind: 'local' }
 const LOCAL_SCAN_KEY = workspacePortScanKeyForTarget(LOCAL_TARGET)
@@ -291,10 +291,7 @@ export function DevServerBadge({
             {t('fleet.devBadge.copy', 'Copy address')}
           </DropdownMenuItem>
           {port.kind === 'workspace' ? (
-            <DropdownMenuItem onSelect={() => void copyStableAddress(port.owner.worktreeId, url)}>
-              <Link />
-              {t('fleet.stableHost.copy', 'Copy stable address')}
-            </DropdownMenuItem>
+            <StableAddressCopyItems worktreeId={port.owner.worktreeId} pageUrl={url} />
           ) : null}
         </DropdownMenuContent>
       </DropdownMenu>

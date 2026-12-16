@@ -27,6 +27,11 @@ import {
   installBrowserSessionRequestGate,
   removeBrowserSessionRequestGate
 } from '../sessions/requests/browser-session-request-gate'
+// Forca fork (LOCAL-259): Forca's own certificate is trusted on `*.forca.localhost` in these sessions.
+import {
+  installStableHostCertificateTrust,
+  removeStableHostCertificateTrust
+} from '../../fleet/browser/stable-hosts/stable-host-cert-trust'
 
 export class BrowserCertificateTrustController {
   private readonly pendingByGuestId = new Map<number, PendingCertificateChallenge>()
@@ -41,11 +46,14 @@ export class BrowserCertificateTrustController {
   installSessionRequestGuard(session: Electron.Session): void {
     this.sessions.add(session)
     installBrowserSessionRequestGate(session)
+    // Forca fork (LOCAL-259): other hosts and certificates keep Chromium's own verdict.
+    installStableHostCertificateTrust(session)
   }
   removeSessionRequestGuard(session: Electron.Session): void {
     this.sessions.delete(session)
     this.decisions.forget(session)
     removeBrowserSessionRequestGate(session)
+    removeStableHostCertificateTrust(session)
   }
 
   handleCertificateError(args: {
