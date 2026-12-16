@@ -1,4 +1,3 @@
-import { Sparkles } from 'lucide-react'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -49,7 +48,6 @@ export function TabChatStripButton({
             ROOM_FOCUS_RING
           )}
         >
-          <Sparkles aria-hidden className="size-3.5" />
           {t('fleet.tabChat.ask', 'Ask')}
         </button>
       </TooltipTrigger>
