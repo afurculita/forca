@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { ChevronRight, Moon } from 'lucide-react'
+import { useMemo } from 'react'
+import { ChevronRight } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
@@ -9,26 +9,15 @@ import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-typ
 import { chatPaneKeySessionId } from '../../../../shared/agent-session/view/chat-pane-address'
 import { liveTabTitle } from './chat-chips-model'
 import { selectChatRoomTab } from './chat-room-actions'
-import { ROOM_TAB_SECTIONS, roomTabSection } from './chat-room-model'
+import { roomTabSection } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
-import { useTabRunning } from './chat-room-status'
+import type { ChatKey } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
 import { useChatOpenTabIds } from './tab-owner-store'
 import { useChatRoomView } from './use-chat-room-view'
-import { useRoomSectionLabels } from './use-room-section-labels'
-import { KIND_ICONS } from './ChatTabChip'
-import { ROOM_FOCUS_RING } from './ChatRoomHeaderControls'
-import { useTabAsleep } from '../spaces/use-tab-asleep'
-import { TabRowMenu, menuAtPointer, type TabRowMenuAt } from '../browser/sidebar-tabs/TabRowMenu'
-import { TabIcon } from '../browser/sidebar-tabs/PageIcon'
-import { LeftOpenMark } from '../browser/sidebar-tabs/LeftOpenMark'
-import { tabLastSeen } from '../browser/sidebar-tabs/left-open'
+import { useRoomTreeRows } from './use-room-tree-rows'
+import { ChatRoomTreeRow, ROOM_TREE_ROW, roomTreeIndent } from './ChatRoomTreeRow'
 import '../browser/sidebar-tabs/active-glass.css'
-
-const ROW = cn(
-  'flex h-6 w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 text-left text-xs text-muted-foreground hover:bg-accent hover:text-foreground',
-  ROOM_FOCUS_RING
-)
 
 /**
  * The chat tab behind a sidebar agent row. A terminal's pane key is `<tab id>:<leaf id>`; a native
@@ -49,9 +38,9 @@ export function useChatTabForPane(worktreeId: string, paneKey: string): Tab | nu
 }
 
 /**
- * Sidebar seam: under a chat's row, the tabs it opened, grouped into Pages, Terminals, Changes and
- * Files. A room and a plain chat both list them, so a page opened from any chat shows under it.
- * Draws nothing for a chat with no tabs yet.
+ * Sidebar seam: under a chat's row, the views it opened, as a tree: each view sits under the view
+ * it was opened from (fleet/plans/room-tree.md). Only the path to what is on screen is open; the
+ * rest folds. A room and a plain chat both list them. Draws nothing for a chat with no tabs yet.
  */
 export function ChatRoomTree({
   worktreeId,
@@ -65,7 +54,13 @@ export function ChatRoomTree({
   const room = useChatRooms((s) => (chat ? s.rooms[chat]?.on === true : false))
   const open = useChatRooms((s) => (chat ? s.rooms[chat]?.treeOpen !== false : true))
   return chatTab && chat ? (
-    <ChatRoomTreeBody worktreeId={worktreeId} chatTab={chatTab} room={room} open={open} />
+    <ChatRoomTreeBody
+      worktreeId={worktreeId}
+      chatTab={chatTab}
+      chat={chat}
+      room={room}
+      open={open}
+    />
   ) : null
 }
 
@@ -84,17 +79,17 @@ function showChatTab(worktreeId: string, chatTabId: string, tabId: string, room:
 function ChatRoomTreeBody({
   worktreeId,
   chatTab,
+  chat,
   room,
   open
 }: {
   worktreeId: string
   chatTab: Tab
+  chat: ChatKey
   room: boolean
   open: boolean
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const labels = useRoomSectionLabels()
-  const chat = chatKeyForTab(chatTab)
   const ownedIds = useChatOpenTabIds(worktreeId, chat)
   const tabs = useAppStoreKey('unifiedTabsByWorktree', (all) => all[worktreeId])
   const pages = useAppStoreKey('browserTabsByWorktree', (all) => all[worktreeId])
@@ -122,18 +117,21 @@ function ChatRoomTreeBody({
       }),
     [ownedIds, tabs]
   )
-  const toggle = (): void => {
-    if (chat) {
-      useChatRooms.getState().setTreeOpen(chat, !open)
-    }
-  }
+  // Chats and room tabs themselves are not views of this room.
+  const listed = useMemo(
+    () => owned.filter((tab) => roomTabSection(tab.contentType) !== null),
+    [owned]
+  )
+  const tree = useRoomTreeRows(worktreeId, chat, listed, selected)
+  const byId = useMemo(() => new Map(listed.map((tab) => [tab.id, tab])), [listed])
+  const toggle = (): void => useChatRooms.getState().setTreeOpen(chat, !open)
   // A room with no tabs has nothing to list, so the sidebar shows no "Room · 0 tabs" line.
   if (owned.length === 0) {
     return null
   }
   return (
-    <div data-chat-room-tree={chat ?? ''} className="ms-5 mt-0.5 mb-1 flex flex-col">
-      <button type="button" aria-expanded={open} onClick={toggle} className={ROW}>
+    <div data-chat-room-tree={chat} className="ms-5 mt-0.5 mb-1 flex flex-col">
+      <button type="button" aria-expanded={open} onClick={toggle} className={ROOM_TREE_ROW}>
         <ChevronRight
           aria-hidden
           className={cn('size-3 shrink-0 transition-transform', open && 'rotate-90')}
@@ -152,95 +150,38 @@ function ChatRoomTreeBody({
       </button>
       {open ? (
         <div role="group" className="flex flex-col">
-          {ROOM_TAB_SECTIONS.map((section) => {
-            const group = owned.filter((tab) => roomTabSection(tab.contentType) === section)
-            return group.length === 0 ? null : (
-              <div key={section} className="flex flex-col">
-                <div className="ms-1.5 mt-1 text-3xs font-semibold tracking-wider text-muted-foreground/80 uppercase">
-                  {labels[section]}
-                </div>
-                {group.map((tab) => (
-                  <TreeRow
-                    key={tab.id}
-                    tab={tab}
-                    title={liveTabTitle(tab, pages)}
-                    selected={tab.id === selected}
-                    onSelect={() => showChatTab(worktreeId, chatTab.id, tab.id, room)}
-                  />
-                ))}
-              </div>
-            )
+          {tree.rows.map((row) => {
+            if (row.kind === 'more') {
+              return (
+                <button
+                  key={`more:${row.level}`}
+                  type="button"
+                  data-chat-room-tree-more={row.count}
+                  onClick={() => tree.openLevel(row.level)}
+                  className={cn(ROOM_TREE_ROW, 'text-muted-foreground/80')}
+                  style={{ paddingInlineStart: roomTreeIndent(row.depth) + 20 }}
+                >
+                  {t('fleet.chatRooms.tree.more', '{{n}} more…', { n: row.count })}
+                </button>
+              )
+            }
+            const tab = byId.get(row.tabId)
+            return tab ? (
+              <ChatRoomTreeRow
+                key={tab.id}
+                tab={tab}
+                title={liveTabTitle(tab, pages)}
+                depth={row.depth}
+                foldedCount={row.foldedCount}
+                isNew={tree.newIds.has(tab.id)}
+                selected={tab.id === selected}
+                room={room}
+                onSelect={() => showChatTab(worktreeId, chatTab.id, tab.id, room)}
+              />
+            ) : null
           })}
         </div>
       ) : null}
-    </div>
-  )
-}
-
-function TreeRow({
-  tab,
-  title,
-  selected,
-  onSelect
-}: {
-  tab: Tab
-  title: string
-  selected: boolean
-  onSelect: () => void
-}): React.JSX.Element {
-  const t = useTranslate()
-  const running = useTabRunning(tab)
-  const asleep = useTabAsleep(tab)
-  const [menuAt, setMenuAt] = useState<TabRowMenuAt | null>(null)
-  const Icon = KIND_ICONS[tab.contentType]
-  return (
-    <div
-      className="group relative flex min-w-0 items-center"
-      onContextMenu={(event) => setMenuAt(menuAtPointer(event))}
-    >
-      <button
-        type="button"
-        data-chat-room-tree-row={tab.id}
-        aria-current={selected ? 'true' : undefined}
-        data-forca-active-glass={selected}
-        onClick={onSelect}
-        className={cn(ROW, 'ps-3 pe-7')}
-      >
-        <TabIcon
-          worktreeId={tab.worktreeId}
-          contentType={tab.contentType}
-          entityId={tab.entityId}
-          fallback={Icon}
-          className="size-3.5"
-        />
-        <span className={cn('min-w-0 flex-1 truncate', asleep && 'opacity-60')}>{title}</span>
-        <LeftOpenMark
-          lastSeen={tabLastSeen(tab)}
-          pageId={tab.contentType === 'browser' ? tab.entityId : null}
-        />
-        {asleep ? (
-          <Moon
-            data-chat-room-tree-asleep
-            aria-label={t('fleet.spaces.asleep', 'Asleep')}
-            className="size-3 shrink-0 opacity-60"
-          />
-        ) : null}
-        {running ? (
-          <span
-            aria-label={t('fleet.chatRooms.running', 'Still running')}
-            className="size-1.5 shrink-0 rounded-full bg-primary"
-          />
-        ) : null}
-      </button>
-      <div className="absolute end-0.5">
-        <TabRowMenu
-          worktreeId={tab.worktreeId}
-          tabId={tab.id}
-          inChat
-          at={menuAt}
-          onAtChange={setMenuAt}
-        />
-      </div>
     </div>
   )
 }
