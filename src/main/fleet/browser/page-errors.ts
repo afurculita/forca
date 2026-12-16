@@ -1,0 +1,111 @@
+import { app, BrowserWindow, ipcMain, type WebContents } from 'electron'
+import { browserManager } from '../../browser/guest-lifecycle/manager/browser-manager'
+import {
+  FAILED_REQUEST_MARK,
+  FAILED_REQUEST_WATCH_SCRIPT,
+  FLEET_PAGE_ERROR_CHANNELS,
+  classifyConsoleError,
+  isLocalDevPageUrl,
+  type FleetPageErrorCounts
+} from '../../../shared/fleet/page-errors'
+
+// Forca fork (LOCAL-262): counts console errors and failed requests on pages served from this
+// Mac, per page load, and sends the counts to the app windows for the tab's red count.
+
+type Counts = { console: number; requests: number }
+
+// A page logging in a loop sends at most a few updates a second.
+const SEND_EVERY_MS = 300
+// A world id of our own, apart from Electron's preload world and extensions' worlds.
+const WATCH_WORLD_ID = 4721
+const countsByWebContentsId = new Map<number, Counts>()
+const pendingIds = new Set<number>()
+let sendTimer: ReturnType<typeof setTimeout> | null = null
+
+function toEvent(webContentsId: number): FleetPageErrorCounts | null {
+  const browserPageId = browserManager.getTabIdForWebContentsId(webContentsId)
+  if (!browserPageId) {
+    return null
+  }
+  const counts = countsByWebContentsId.get(webContentsId) ?? { console: 0, requests: 0 }
+  return { browserPageId, ...counts }
+}
+
+function send(): void {
+  sendTimer = null
+  const events = [...pendingIds]
+    .map(toEvent)
+    .filter((event): event is FleetPageErrorCounts => event !== null)
+  pendingIds.clear()
+  for (const window of BrowserWindow.getAllWindows()) {
+    if (window.isDestroyed()) {
+      continue
+    }
+    for (const event of events) {
+      window.webContents.send(FLEET_PAGE_ERROR_CHANNELS.changed, event)
+    }
+  }
+}
+
+function changed(webContentsId: number): void {
+  pendingIds.add(webContentsId)
+  sendTimer ??= setTimeout(send, SEND_EVERY_MS)
+}
+
+function kindOf(event: Electron.Event<Electron.WebContentsConsoleMessageEventParams>) {
+  if (event.level === 'debug') {
+    return event.message.startsWith(FAILED_REQUEST_MARK) ? 'request' : null
+  }
+  return event.level === 'error' ? classifyConsoleError(event.message, event.sourceId) : null
+}
+
+function watchGuest(guest: WebContents): void {
+  const id = guest.id
+  // Chromium's own "Failed to load resource" lines reach DevTools only, so a small watcher in
+  // the page reports failed requests instead.
+  guest.on('dom-ready', () => {
+    if (isLocalDevPageUrl(guest.getURL())) {
+      void guest
+        .executeJavaScriptInIsolatedWorld(WATCH_WORLD_ID, [{ code: FAILED_REQUEST_WATCH_SCRIPT }])
+        .catch(() => {})
+    }
+  })
+  guest.on('console-message', (event) => {
+    if (!isLocalDevPageUrl(guest.getURL())) {
+      return
+    }
+    const kind = kindOf(event)
+    if (!kind) {
+      return
+    }
+    const counts = countsByWebContentsId.get(id) ?? { console: 0, requests: 0 }
+    countsByWebContentsId.set(id, {
+      console: counts.console + (kind === 'console' ? 1 : 0),
+      requests: counts.requests + (kind === 'request' ? 1 : 0)
+    })
+    changed(id)
+  })
+  // A new page load starts the count over; in-page navigation (a router) keeps it.
+  guest.on('did-navigate', () => {
+    if (countsByWebContentsId.delete(id)) {
+      changed(id)
+    }
+  })
+  guest.once('destroyed', () => {
+    countsByWebContentsId.delete(id)
+    pendingIds.delete(id)
+  })
+}
+
+export function installPageErrorWatch(): void {
+  app.on('web-contents-created', (_event, contents) => {
+    if (contents.getType() === 'webview') {
+      watchGuest(contents)
+    }
+  })
+  ipcMain.handle(FLEET_PAGE_ERROR_CHANNELS.list, () =>
+    [...countsByWebContentsId.keys()]
+      .map(toEvent)
+      .filter((event): event is FleetPageErrorCounts => event !== null)
+  )
+}

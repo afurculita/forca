@@ -32,6 +32,10 @@ import {
 import { FLEET_TRACKER_CHANNELS } from '../../shared/fleet/trackers/task-change-ipc'
 import { FLEET_LIVE_BUILD_CHANNELS, type FleetLiveBuildState } from '../../shared/fleet/live-build'
 import { FLEET_DEV_SERVER_CHANNELS } from '../../shared/fleet/dev-server'
+import {
+  FLEET_PAGE_ERROR_CHANNELS,
+  type FleetPageErrorCounts
+} from '../../shared/fleet/page-errors'
 import type { HistorySwipeUpdate } from '../../shared/history-swipe/history-swipe-gesture'
 
 const channels = FLEET_LINK_CHANNELS
@@ -51,6 +55,15 @@ export const fleetApi: FleetApi = {
         listener(event)
       ipcRenderer.on(FLEET_BROWSER_CHANNELS.printedUrl, handler)
       return () => ipcRenderer.removeListener(FLEET_BROWSER_CHANNELS.printedUrl, handler)
+    }
+  },
+  pageErrors: {
+    list: () => ipcRenderer.invoke(FLEET_PAGE_ERROR_CHANNELS.list),
+    onChanged: (listener) => {
+      const handler = (_event: IpcRendererEvent, counts: FleetPageErrorCounts): void =>
+        listener(counts)
+      ipcRenderer.on(FLEET_PAGE_ERROR_CHANNELS.changed, handler)
+      return () => ipcRenderer.removeListener(FLEET_PAGE_ERROR_CHANNELS.changed, handler)
     }
   },
   devServer: {

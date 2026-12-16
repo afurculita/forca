@@ -7,6 +7,7 @@ import { registerBrowserContainerIpc } from './browser/containers/container-ipc'
 import { registerAgentWheelIpc } from './browser/agent-wheel-hold'
 import { registerPageFreezeIpc } from './browser/page-freeze-ipc'
 import { registerDevServerInfoIpc } from './browser/dev-server-info'
+import { installPageErrorWatch } from './browser/page-errors'
 import { installFleetTabOwnerWindows } from './chat-rooms/tab-owner-windows'
 import { installTerminalSendApprovalWindows } from './tab-chat/terminal-send-approval-windows'
 import { installFleetTasksChangedWindows } from './trackers/task-change-windows'
@@ -61,6 +62,7 @@ export function installFleet(): void {
     registerAgentWheelIpc()
     registerPageFreezeIpc()
     registerDevServerInfoIpc()
+    installPageErrorWatch()
     installAgentSandboxDenials()
     installScreenshotWatcher()
     // A build that updates on save offers a reload or restart (fleet/live.sh --build).
