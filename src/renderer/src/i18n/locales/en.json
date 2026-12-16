@@ -37551,7 +37551,9 @@
       "mergeNotPossible": "These two workspaces cannot be merged: both need to be on a branch of one repo.",
       "workInParent": "Work in {{name}}",
       "workInParentHint": "Moves this chat and its draft back. This worktree goes if nothing was done in it.",
-      "worktreeKept": "The worktree {{name}} stays: something was done in it. Remove it from the sidebar when you are done."
+      "worktreeKept": "The worktree {{name}} stays: something was done in it. Remove it from the sidebar when you are done.",
+      "continueInParent": "Continue in {{name}}",
+      "continueInParentHint": "Merges this worktree first, then the chat carries on there. This worktree goes once it is empty."
     },
     "sidebarCommands": {
       "edit": "Edit",

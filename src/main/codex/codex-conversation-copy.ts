@@ -205,7 +205,8 @@ export async function copyCodexConversation(
             threadId: input.providerSessionId,
             ...(lastTurnId ? { lastTurnId } : beforeTurnId ? { beforeTurnId } : {}),
             excludeTurns: true,
-            cwd,
+            // Forca fork: a chat moving to another workspace continues in its folder (fleet/plans/chat-worktrees.md).
+            cwd: input.targetDirectory ?? cwd,
             // A copy is a user thread too, so its Full Access turns show a server's form.
             threadSource: 'user',
             ...codexForkModelOverrides(record.options?.model, metadata)

@@ -33,6 +33,8 @@ import { importedAgentSessionForkTipSettled } from './imported-agent-session-for
 import { structuredAgentSessionForkBoundary } from './structured-agent-session-fork-boundary'
 import { nativeForkCopyReaches } from './structured-agent-session-native-fork-reach'
 
+import { forkLocationAllowed } from '../../../fleet/chat-worktrees/cross-workspace-fork'
+
 export type StructuredAgentSessionForkInput = {
   host: StructuredAgentSessionHost
   sessionId: string
@@ -121,7 +123,8 @@ async function resolveForkSource(input: StructuredAgentSessionForkInput) {
     }
     if (
       record.provider !== input.agent ||
-      !agentSessionExecutionLocationsEqual(record.location, input.location) ||
+      // Forca fork: Claude and Codex chats may continue in another workspace (fleet/plans/chat-worktrees.md).
+      !forkLocationAllowed(record.location, input.location, input.agent) ||
       input.sessionId === input.envelope.sessionId
     ) {
       fail(`${name} could not open the source chat in this workspace. Open it again and try again.`)
