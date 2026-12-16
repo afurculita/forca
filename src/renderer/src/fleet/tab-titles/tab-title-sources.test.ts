@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { tabTitleSource } from './tab-title-sources'
+import { snapshotText, tabTitleSource, terminalCommandTitle } from './tab-title-sources'
 
 const row = { tabId: 't1', label: 'Funding Queue | Admin', url: null, loading: false }
 
@@ -38,13 +38,17 @@ describe('tabTitleSource', () => {
       '/repo'
     )
     expect(found?.source.where).toBe('apps/api/org.schema.ts')
-    expect(found?.key).toBe('file|/repo/apps/api/org.schema.ts')
+    expect(found?.key).toBe('file|editor|/repo/apps/api/org.schema.ts')
   })
 
   it('keeps one key per terminal and leaves chats and renamed tabs alone', () => {
     expect(
-      tabTitleSource({ id: 't9', entityId: 't9', contentType: 'terminal' }, row, '')?.key
-    ).toBe('terminal|t9')
+      tabTitleSource(
+        { id: 't9', entityId: 't9', contentType: 'terminal' },
+        { ...row, label: 'zsh' },
+        ''
+      )?.key
+    ).toBe('terminal|t9|')
     expect(
       tabTitleSource(
         { id: 't9', entityId: 't9', contentType: 'terminal', viewMode: 'chat' },
@@ -59,5 +63,45 @@ describe('tabTitleSource', () => {
         ''
       )
     ).toBeNull()
+  })
+})
+
+describe('other tab kinds', () => {
+  it('names app views by their title', () => {
+    const found = tabTitleSource(
+      { id: 'pr', entityId: 'pr-812', contentType: 'pull-request' },
+      { ...row, label: 'Deploy to production #812' },
+      ''
+    )
+    expect(found).toEqual({
+      key: 'view|pull-request|Deploy to production #812',
+      source: { id: 'pr', kind: 'view', title: 'Deploy to production #812' }
+    })
+  })
+
+  it('leaves chats and rooms alone', () => {
+    expect(
+      tabTitleSource({ id: 'c', entityId: 'c', contentType: 'agent-session' }, row, '')
+    ).toBeNull()
+    expect(tabTitleSource({ id: 'r', entityId: 'r', contentType: 'room' }, row, '')).toBeNull()
+  })
+
+  it('keys a terminal by the command it runs, not its idle shell name', () => {
+    expect(terminalCommandTitle('make')).toBe('make')
+    expect(terminalCommandTitle('Terminal 4')).toBe('')
+    expect(terminalCommandTitle('-zsh')).toBe('')
+    const key = (label: string) =>
+      tabTitleSource({ id: 't', entityId: 't', contentType: 'terminal' }, { ...row, label }, '')
+        ?.key
+    expect(key('make')).toBe('terminal|t|make')
+    expect(key('zsh')).toBe('terminal|t|')
+  })
+})
+
+describe('snapshotText', () => {
+  it('drops escapes and keeps the last drawing of a line', () => {
+    expect(snapshotText('\u001b[32mok\u001b[0m\r\nbuild 10%\rbuild 100%\r\n')).toBe(
+      'ok\nbuild 100%\n'
+    )
   })
 })
