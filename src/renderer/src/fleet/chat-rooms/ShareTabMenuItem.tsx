@@ -1,12 +1,11 @@
 import { SquareStack } from 'lucide-react'
 import { ContextMenuItem } from '@/components/ui/context-menu'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { giveSharedTabToRoom, shareTabWithAllRooms } from './shared-tab-actions'
 import { shareMenuChoice } from './shared-tabs-model'
 import { useIsSharedTab } from './tab-owner-store'
 import { useChatRoomView } from './use-chat-room-view'
-import { findTab } from './workspace-tabs'
 
 /**
  * Forca fork: "Share with all rooms" on a tab in the right pane of the room on screen, and "Give to
@@ -21,7 +20,10 @@ export function ShareTabMenuItem({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const roomRight = useChatRoomView(worktreeId)?.right ?? null
-  const tabGroupId = useAppStore((s) => findTab(s, worktreeId, unifiedTabId)?.groupId)
+  const tabGroupId = useAppStoreKey(
+    'unifiedTabsByWorktree',
+    (byWorktree) => byWorktree[worktreeId]?.find((tab) => tab.id === unifiedTabId)?.groupId
+  )
   const shared = useIsSharedTab(worktreeId, unifiedTabId)
   const choice = shareMenuChoice({ roomRight, tabGroupId, shared })
   if (!choice) {

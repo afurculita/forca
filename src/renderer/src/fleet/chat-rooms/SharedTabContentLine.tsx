@@ -1,7 +1,7 @@
 import { SquareStack } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { Switch } from '@/components/ui/switch'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners, useIsSharedTab } from './tab-owner-store'
 import { useChatRoomView } from './use-chat-room-view'
@@ -24,10 +24,11 @@ export function SharedTabContentLine({
   const view = useChatRoomView(worktreeId)
   const shared = useIsSharedTab(worktreeId, activeTabId ?? '')
   const roomCount = useRoomCount(worktreeId)
-  const terminal = useAppStore(
-    (state) =>
-      (state.unifiedTabsByWorktree[worktreeId] ?? []).find((tab) => tab.id === activeTabId)
-        ?.contentType === 'terminal'
+  const terminal = useAppStoreKey(
+    'unifiedTabsByWorktree',
+    (byWorktree) =>
+      (byWorktree[worktreeId] ?? []).find((tab) => tab.id === activeTabId)?.contentType ===
+      'terminal'
   )
   const agentsCanType = useChatTabOwners(
     (s) =>
