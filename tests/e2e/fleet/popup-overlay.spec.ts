@@ -57,12 +57,11 @@ test('popup overlay: shows over its tab, opens as a tab, closes', async ({
         )
       }, `${base}${pathname}`)
     const viewState = (pathname: string): Promise<ViewState> =>
-      electronApp.evaluate(({ BrowserWindow, BaseWindow }, pathname) => {
+      electronApp.evaluate(({ BrowserWindow, BaseWindow, WebContentsView }, pathname) => {
         const views = BrowserWindow.getAllWindows().flatMap((win) =>
           win.contentView.children.filter(
             (view) =>
-              'webContents' in view &&
-              (view as Electron.WebContentsView).webContents.getURL().endsWith(pathname)
+              view instanceof WebContentsView && view.webContents.getURL().endsWith(pathname)
           )
         )
         return {

@@ -176,11 +176,22 @@ export function thawFleetPausedGuest(guest: WebContents): void {
 }
 
 /** Seam in the guest visibility report: hidden starts the clock, shown wakes the page. */
+const visibilityListeners = new Set<() => void>()
+
+/** Calls `listener` each time the renderer reports a page shown or hidden. Returns an unsubscribe. */
+export function onFleetGuestVisibilityReport(listener: () => void): () => void {
+  visibilityListeners.add(listener)
+  return () => visibilityListeners.delete(listener)
+}
+
 export function noteFleetGuestVisibility(
   guest: WebContents,
   pageId: string,
   visible: boolean | null
 ): void {
+  for (const listener of visibilityListeners) {
+    listener()
+  }
   const entry = watch(guest, pageId)
   entry.hidden = visible === false
   if (entry.hidden) {
