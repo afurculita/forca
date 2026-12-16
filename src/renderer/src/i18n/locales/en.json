@@ -37744,7 +37744,9 @@
       "nothingRuns": "Nothing runs in {{name}}",
       "lastRun": "Last started with {{command}}",
       "startHint": "Start its dev server to see this page.",
-      "copy": "Copy stable address"
+      "copy": "Copy stable address",
+      "copyHttps": "Copy https address",
+      "httpsHint": "Trusted only inside Forca"
     }
   },
   "projectSetup": {
