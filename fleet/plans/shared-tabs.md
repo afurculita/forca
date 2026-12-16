@@ -164,6 +164,9 @@ Each step ends with unit tests, an e2e check, and a screenshot check in the runn
    pair, "Give to this room".
    - Proof: an e2e test drags a tab into the section, switches rooms, and finds it there. It then
      drags it out and checks it is gone from the other room.
+   - Built: a tab dropped on the section icon or on a shared tab is shared; a shared tab dropped on
+     a room tab goes to the room on screen. "Drop to share" shows just under the strip, because
+     the drag preview covers the icon while the pointer is on it.
 4. **Read-only shared terminals.** The renderer → main list, the `terminal.send` guard, and the
    switch.
    - Proof: an agent runs `orca terminal send` to a shared terminal and gets the refusal. Turn

@@ -434,6 +434,8 @@ live in the owner store's `shared` map; a pane's fold is in `forca.chatRooms.sha
 | `src/renderer/src/components/tab-bar/strip/use-tab-strip-slot-props.ts`        | `data-room-shared` on a slot, read from `useRoomSharedSlot(tabId)`                                                                                                              | Keep upstream's props; add the attribute back. `shared-tabs.css` styles it.      |
 | `src/renderer/src/components/tab-group/TabGroupPanel.tsx`                      | `<SharedTabContentLine>` between the strip and the body, plus its import                                                                                                        | Keep upstream's panel; add the line back before the body.                        |
 
+| `src/renderer/src/components/tab-group/drag/useTabDragSplit.ts` | `applyRoomShareDrop(event, worktreeId)` at the start of `onDragEnd` while a drag is active, plus its import | Keep upstream's drag end; add the call back first. |
+| `src/renderer/src/components/tab-group/drag/use-held-tab-drag-end.ts` | `applyRoomShareDrop(event, worktreeId)` in `holdDragEnd` right after the active check, plus its import | Keep upstream's hold; add the call back. A strip reorder ends here and clears the active flag before `onDragEnd`. |
 If upstream renames `.terminal-tab-strip`, `[data-tab-strip-slot]` or `--tab-strip-gap`, update
 `fleet/chat-rooms/shared-tabs.css`.
 

@@ -36632,7 +36632,8 @@
         "foldTitle": "Shared with all rooms. Click to fold.",
         "lineCount": "Shared with all {{count}} rooms",
         "line": "Shared with every room in this space",
-        "closedToast": "Closed in all rooms"
+        "closedToast": "Closed in all rooms",
+        "dropHint": "Drop to share"
       },
       "chips": {
         "showBeside": "Show beside the chat",
