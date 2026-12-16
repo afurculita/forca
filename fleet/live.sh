@@ -65,6 +65,8 @@ start_file="$state_dir/electron-start"
 running_file="$state_dir/running"
 
 export ORCA_DEV_KEEP_TERMINALS=1
+# The Dock name, and the dev app bundle's folder name (out/electron-dev/<hash>/Forca Dev.app).
+export ORCA_DEV_DOCK_TITLE="${ORCA_DEV_DOCK_TITLE:-Forca Dev}"
 
 describe() { git log -1 --format='%h %s' "$1" 2>/dev/null || echo "$1"; }
 
