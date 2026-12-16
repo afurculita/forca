@@ -31,7 +31,7 @@ export function SidebarRunCards({
   return (
     <ul
       data-forca-sidebar-run-cards=""
-      className="scrollbar-sleek flex max-h-[45%] shrink-0 flex-col gap-1.5 overflow-y-auto px-2 pb-1.5"
+      className="scrollbar-sleek flex max-h-[40vh] shrink-0 flex-col gap-1.5 overflow-y-auto px-2 pt-2"
     >
       {runs.map((run) => (
         <RunCard key={run.tabId} run={run} now={now} />
