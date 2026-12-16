@@ -1,6 +1,16 @@
 #!/usr/bin/env bash
 # Run Forca from source, so agents can change it while you work in it.
 #
+# Two modes:
+# - `fleet/live.sh` (instant mode): a dev server sends each saved change into the window at once.
+#   It costs about 3.5 GB of memory more than the installed app.
+# - `fleet/live.sh --build`: the app runs from a real build, like the installed app, with no dev
+#   server. fleet/live-build/builder.mjs rebuilds the changed part on save (about 10–15 seconds)
+#   and the app shows "Update ready": click it, or it applies after 30 seconds without typing or
+#   clicking. Screen code reloads the window; main code restarts the app (exit code 75).
+#   If the first build fails, the run falls back to instant mode.
+#
+# Instant mode details:
 # - Screen code (src/renderer) updates in the open window. No rebuild, no restart.
 # - Preload code reloads the window.
 # - Main-process code rebuilds and restarts the app on its own (`--watch`). Terminals and
@@ -86,6 +96,12 @@ run_last_good() {
   exec "$pnpm_bin" dev --shared-profile
 }
 
+build_mode=0
+if [ "${1:-}" = "--build" ]; then
+  build_mode=1
+  shift
+fi
+
 if [ "${1:-}" = "--last-good" ]; then
   run_last_good
   exit $?
@@ -112,11 +128,26 @@ record_last_good() {
   done
 }
 
+builder_pid=""
+if [ "$build_mode" = 1 ]; then
+  say "building Forca (main, preload and screen code)…"
+  if node fleet/live-build/builder.mjs --once; then
+    export FORCA_LIVE_BUILD_DIR="$repo_root/out/.fleet-live/app"
+    node fleet/live-build/builder.mjs --watch &
+    builder_pid=$!
+  else
+    say "the first build failed, so this run uses the dev server (instant mode)."
+    build_mode=0
+  fi
+fi
+dev_args=(--watch)
+[ "$build_mode" = 1 ] && dev_args=()
+
 record_last_good &
 recorder_pid=$!
 interrupted=0
 trap 'interrupted=1' INT TERM
-trap 'kill "$recorder_pid" 2>/dev/null; rm -f "$running_file"' EXIT
+trap 'kill "$recorder_pid" ${builder_pid:+"$builder_pid"} 2>/dev/null; rm -f "$running_file"' EXIT
 
 seed_args=(--seed-profile)
 # Why: an explicit profile path is managed by whoever set it; do not copy real data into it.
@@ -130,12 +161,12 @@ while :; do
   # a crash right after a restart from one after a long clean run. Output goes through a
   # process substitution, not a pipe: helpers the app leaves running (the terminal daemon,
   # the crash reporter) can hold the output open, and a pipe would wait for them forever.
-  "$pnpm_bin" dev --watch "${seed_args[@]+"${seed_args[@]}"}" ${@+"$@"} > >(
+  "$pnpm_bin" dev ${dev_args[@]+"${dev_args[@]}"} "${seed_args[@]+"${seed_args[@]}"}" ${@+"$@"} > >(
     while :; do
       if IFS= read -r -t 5 line; then
         printf '%s\n' "$line"
         case "$line" in
-          *'starting electron app'* | *'restarting electron app'*) date +%s >"$start_file" ;;
+          (*'starting electron app'* | *'restarting electron app'*) date +%s >"$start_file" ;;
         esac
       elif [ $? -le 128 ] || [ ! -e "$running_file" ]; then
         # End of output, or the app has exited and only its helpers hold the output open.
@@ -145,6 +176,12 @@ while :; do
   ) 2>&1
   code=$?
   rm -f "$running_file"
+
+  # 75: the app asked to start again on a newer build (fleet/live-build).
+  if [ "$interrupted" = 0 ] && [ "$code" = 75 ]; then
+    say "starting the app again on the newest build."
+    continue
+  fi
 
   # 0 is a normal quit; 130 and 143 are Ctrl+C and a stop signal.
   if [ "$interrupted" = 1 ] || [ "$code" = 0 ] || [ "$code" = 130 ] || [ "$code" = 143 ]; then
