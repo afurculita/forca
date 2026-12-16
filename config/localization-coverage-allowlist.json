@@ -726,6 +726,9 @@
     "filePath": "src/renderer/src/fleet/browser/keep-loaded/KeepLoadedMenuItem.tsx"
   },
   {
+    "filePath": "src/renderer/src/fleet/browser/space-tabs/WorkspaceOpenTabRows.tsx"
+  },
+  {
     "filePath": "src/renderer/src/fleet/spaces/space-folder-actions.ts"
   },
   {
