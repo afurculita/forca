@@ -37,6 +37,10 @@ import {
   FLEET_PAGE_ERROR_CHANNELS,
   type FleetPageErrorCounts
 } from '../../shared/fleet/page-errors'
+import {
+  FLEET_ELEMENT_SOURCE_CHANNELS,
+  type FleetElementSourcePickedEvent
+} from '../../shared/fleet/element-source'
 import { FLEET_LINK_ROUTING_CHANNELS, type LinkSender } from '../../shared/fleet/link-routing'
 import type { HistorySwipeUpdate } from '../../shared/history-swipe/history-swipe-gesture'
 
@@ -69,6 +73,16 @@ export const fleetApi: FleetApi = {
         listener(counts)
       ipcRenderer.on(FLEET_PAGE_ERROR_CHANNELS.changed, handler)
       return () => ipcRenderer.removeListener(FLEET_PAGE_ERROR_CHANNELS.changed, handler)
+    }
+  },
+  elementSource: {
+    resolve: (worktreePath, file) =>
+      ipcRenderer.invoke(FLEET_ELEMENT_SOURCE_CHANNELS.resolve, worktreePath, file),
+    onPicked: (listener) => {
+      const handler = (_event: IpcRendererEvent, event: FleetElementSourcePickedEvent): void =>
+        listener(event)
+      ipcRenderer.on(FLEET_ELEMENT_SOURCE_CHANNELS.picked, handler)
+      return () => ipcRenderer.removeListener(FLEET_ELEMENT_SOURCE_CHANNELS.picked, handler)
     }
   },
   devServer: {

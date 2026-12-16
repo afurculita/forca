@@ -8,6 +8,7 @@ import { registerAgentWheelIpc } from './browser/agent-wheel-hold'
 import { registerPageFreezeIpc } from './browser/page-freeze-ipc'
 import { registerDevServerInfoIpc } from './browser/dev-server-info'
 import { installPageErrorWatch } from './browser/page-errors'
+import { installElementSourceWatch } from './browser/element-source'
 import { installFleetTabOwnerWindows } from './chat-rooms/tab-owner-windows'
 import { installTerminalSendApprovalWindows } from './tab-chat/terminal-send-approval-windows'
 import { installFleetTasksChangedWindows } from './trackers/task-change-windows'
@@ -65,6 +66,8 @@ export function installFleet(): void {
     registerPageFreezeIpc()
     registerDevServerInfoIpc()
     installPageErrorWatch()
+    // Option+click an element on a local page to open its source (LOCAL-267).
+    installElementSourceWatch()
     installAgentSandboxDenials()
     installScreenshotWatcher()
     // A build that updates on save offers a reload or restart (fleet/live.sh --build).
