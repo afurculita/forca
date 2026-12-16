@@ -152,6 +152,12 @@ These are the moments the user notices.
 
 Tracked in Forca Tasks: goal "Link routing", steps 1–7 are LOCAL-293 to LOCAL-299.
 
+Step 1 lives in `src/renderer/src/fleet/link-routing/`: `forge-link.ts` (GitHub and GitLab links),
+`same-address.ts` (open tabs, agent-printed links), `route-link.ts` (clue order, dev servers from
+upstream's port scan), `land-link.ts` and `LinkLandingChip.tsx` (open, chip, Undo, Move). The
+outside-link hook in `fleet/spaces/register-spaces.ts` calls `landOutsideLink`. With no clue the
+link opens on screen as before, with no chip. E2E: `tests/e2e/fleet/link-routing.spec.ts`.
+
 1. **Router and sure clues:** already-open tabs, dev servers, GitHub/GitLab repo and PR links,
    the landing chip with Undo and Move. Zero setup. This is most of the magic.
 2. **Rules and learning:** Settings › Links, rules from moves, Try a link, Arc import.
