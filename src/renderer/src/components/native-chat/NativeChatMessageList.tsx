@@ -385,7 +385,15 @@ export function NativeChatMessageList({
                     <NativeChatSwitchingAccountsLine agent={session.agent} />
                   ) : null}
                   <NativeChatWaitingTranscriptItems slots={waitingSlots} context={rowContext} />
-                  {subagentId === null ? <ChatTranscriptTail /> : null /* Forca fork */}
+                  {
+                    subagentId === null ? (
+                      <ChatTranscriptTail
+                        sessionId={session.sessionId}
+                        messages={messages}
+                        working={working}
+                      />
+                    ) : null /* Forca fork */
+                  }
                 </NativeChatBotFindUnfoldedContext>
               </NativeChatTranscriptColumn>
             </div>
