@@ -12,6 +12,7 @@
 // when it succeeds; a broken build leaves the app as it was. Old files stay for an hour, so a
 // window still on the old build can load its lazy parts until it reloads. `stamp.json` is written
 // last; the app watches it and offers "Update ready" (src/main/fleet/live-build).
+// The `orca` CLI (out/cli, a short-lived process) is rebuilt in place too, when its code changes.
 import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import {
@@ -77,6 +78,40 @@ function buildTarget(target) {
     child.on('error', (error) => resolve({ ok: false, output: String(error) }))
     child.on('exit', (code) => resolve({ ok: code === 0, output }))
   })
+}
+
+function runNode(args) {
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, args, {
+      cwd: repoRoot,
+      stdio: ['ignore', 'pipe', 'pipe']
+    })
+    let output = ''
+    child.stdout.on('data', (chunk) => (output += chunk))
+    child.stderr.on('data', (chunk) => (output += chunk))
+    child.on('error', (error) => resolve({ ok: false, output: String(error) }))
+    child.on('exit', (code) => resolve({ ok: code === 0, output }))
+  })
+}
+
+/** Rebuilds out/cli, as `pnpm build:cli` does without installing a command on PATH. */
+async function buildCli() {
+  const started = Date.now()
+  const built = await runNode(['config/scripts/cli-build/build-cli.mjs'])
+  const result = built.ok
+    ? await runNode([
+        'config/scripts/cli-build/verify-cli-bin.mjs',
+        '--fix-executable',
+        '--fix-package-json'
+      ])
+    : built
+  if (!result.ok) {
+    log('the CLI build failed; `orca` keeps its current build.')
+    console.error(result.output.split('\n').slice(-40).join('\n'))
+    return false
+  }
+  log(`built the CLI in ${((Date.now() - started) / 1000).toFixed(1)}s`)
+  return true
 }
 
 function readStamp() {
@@ -173,6 +208,16 @@ async function build(targets, { clean }) {
   return true
 }
 
+/** Whether a changed file under src/ feeds the CLI. */
+function feedsCli(file) {
+  const normal = file.split(path.sep).join('/')
+  return (
+    (normal.startsWith('cli/') || normal.startsWith('shared/')) &&
+    !/\.(test|spec)\.[cm]?[jt]sx?$/.test(normal) &&
+    !normal.endsWith('.md')
+  )
+}
+
 /** Which parts of the build a changed file under src/ feeds. */
 function targetsFor(file) {
   const normal = file.split(path.sep).join('/')
@@ -191,24 +236,35 @@ function targetsFor(file) {
   if (normal.startsWith('main/')) {
     return ['main']
   }
+  if (normal.startsWith('cli/')) {
+    return []
+  }
   return TARGETS
 }
 
 function watchAndBuild() {
   const pending = new Set()
+  let cliPending = false
   let timer = null
   let building = false
   const run = async () => {
-    if (building || pending.size === 0) {
+    if (building || (pending.size === 0 && !cliPending)) {
       return
     }
     building = true
     const targets = TARGETS.filter((target) => pending.has(target))
+    const cli = cliPending
     pending.clear()
-    await build(targets, { clean: false })
+    cliPending = false
+    if (targets.length > 0) {
+      await build(targets, { clean: false })
+    }
+    if (cli) {
+      await buildCli()
+    }
     building = false
     // Saves during the build start one more.
-    if (pending.size > 0) {
+    if (pending.size > 0 || cliPending) {
       schedule()
     }
   }
@@ -223,7 +279,8 @@ function watchAndBuild() {
     for (const target of targetsFor(file)) {
       pending.add(target)
     }
-    if (pending.size > 0) {
+    cliPending ||= feedsCli(file)
+    if (pending.size > 0 || cliPending) {
       schedule()
     }
   })
@@ -232,7 +289,7 @@ function watchAndBuild() {
 
 const mode = process.argv[2]
 if (mode === '--once') {
-  const ok = await build(TARGETS, { clean: true })
+  const ok = (await build(TARGETS, { clean: true })) && (await buildCli())
   if (ok) {
     // The unpackaged app needs this helper next to its native code, as `pnpm build` makes it.
     const { ensureUnpackagedProviderExec } =

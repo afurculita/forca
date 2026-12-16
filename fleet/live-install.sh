@@ -26,6 +26,13 @@ domain="gui/$(id -u)"
 say() { printf 'fleet live-install: %s\n' "$*" >&2; }
 
 live_args="<string>--build</string>"
+# After fleet/live-cutover.sh, Forca Dev is the only Forca: it runs on the real profile and may
+# become the default browser.
+only_env=""
+if [ -e "$HOME/.config/forca-live/only" ]; then
+  only_env="<key>ORCA_DEV_USER_DATA_PATH</key><string>$HOME/Library/Application Support/orca</string>
+    <key>FORCA_LIVE_ONLY</key><string>1</string>"
+fi
 [ "${1:-}" = "instant" ] && live_args=""
 
 if [ "${1:-}" = "uninstall" ]; then
@@ -54,6 +61,7 @@ cat >"$plist" <<EOF
   <dict>
     <key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:$HOME/Library/pnpm:/usr/bin:/bin:/usr/sbin:/sbin</string>
     <key>FORCA_LIVE_ON_CRASH</key><string>last-good</string>
+    $only_env
   </dict>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
