@@ -14,6 +14,7 @@ import { MIN_SPLIT_RATIO } from '../pane-resize/pane-split-drag-ratio'
 import { appStoreActions } from '@/store/actions'
 import { fleetChatRoomSplitRatio } from '@/fleet/chat-rooms/chat-room-actions'
 import { useChatRoomShownLayout } from '@/fleet/chat-rooms/use-chat-room-view'
+import { realSplitPath } from '@/fleet/chat-rooms/drawn-split-paths'
 import { useSplitDivider } from '@/fleet/splits/use-split-divider'
 import { useZoomedSplitLayout } from '@/fleet/splits/use-zoomed-split'
 import { ZoomedSplitFrame } from '@/fleet/splits/ZoomedSplitFrame'
@@ -23,7 +24,7 @@ const STRIP_FLOOR_WIDTH = 160
 
 function SplitNode({
   node,
-  nodePath,
+  nodePath: drawnPath,
   worktreeId,
   focusedGroupId,
   isWorktreeActive,
@@ -49,6 +50,8 @@ function SplitNode({
   hoveredTabInsertion: HoveredTabInsertion | null
 }): React.JSX.Element {
   const recordFeatureInteraction = appStoreActions.recordFeatureInteraction
+  // Forca fork: a room draws its own panes only, so a split it draws may sit elsewhere in main's layout.
+  const nodePath = realSplitPath(node) ?? drawnPath
   // Forca fork: a chat room's divider gets a tooltip and the room's 25–70% range; others even out on double-click.
   const chatRoomDivider = useSplitDivider(worktreeId, nodePath)
 

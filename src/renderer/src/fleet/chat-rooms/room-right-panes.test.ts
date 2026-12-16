@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import { foldBottomPane, liveBottomPane, roomBottomPaneState } from './room-right-panes'
+import {
+  hiddenRightPanes,
+  liveBottomPane,
+  roomBottomPaneState,
+  roomHiddenPaneIds
+} from './room-right-panes'
 
 const leaf = (groupId: string): TabGroupLayoutNode => ({ type: 'leaf', groupId })
 const panes = { left: 'L', right: 'R' }
@@ -28,21 +33,24 @@ describe('a room bottom pane', () => {
     expect(roomBottomPaneState(leaf('L'), panes, { groupId: 'B', folded: true })).toBe('none')
   })
 
-  it('folds by drawing the pane above it alone, leaving the room split where it was', () => {
-    expect(foldBottomPane(withBottom, 'B')).toEqual({ ...withBottom, second: leaf('R') })
-    expect(foldBottomPane(withBottom, 'R')).toBe(withBottom)
+  it('hides only panes another living chat made, never the main right pane', () => {
+    const rightPanes = ['R', 'B', 'C', 'D']
+    const byRoom = { 'tab:a': ['B'], 'tab:b': ['C'], 'tab:gone': ['D'], 'tab:x': ['R'] }
+    const living = new Set(['tab:a', 'tab:b', 'tab:x'])
+    expect(hiddenRightPanes({ rightPanes, mainRight: 'R', chat: 'tab:a', byRoom, living })).toEqual(
+      ['C']
+    )
+    expect(hiddenRightPanes({ rightPanes, mainRight: 'R', chat: 'tab:b', byRoom, living })).toEqual(
+      ['B']
+    )
   })
 
-  it('stays drawn when the pane above it is split too, so no other divider moves', () => {
-    const splitAbove: TabGroupLayoutNode = {
-      ...withBottom,
-      second: {
-        type: 'split',
-        direction: 'vertical',
-        first: { type: 'split', direction: 'horizontal', first: leaf('R'), second: leaf('R2') },
-        second: leaf('B')
-      }
-    }
-    expect(foldBottomPane(splitAbove, 'B')).toBe(splitAbove)
+  it('leaves out a folded bottom pane of the room on screen as well', () => {
+    const view = { ...panes, chat: 'tab:a' }
+    const hidden = (bottom: { groupId: string; folded?: true } | undefined) =>
+      roomHiddenPaneIds({ layout: withBottom, view, byRoom: {}, living: new Set(), bottom })
+    expect(hidden({ groupId: 'B', folded: true })).toEqual(['B'])
+    expect(hidden({ groupId: 'B' })).toEqual([])
+    expect(hidden(undefined)).toEqual([])
   })
 })

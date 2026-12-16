@@ -11,8 +11,9 @@ import {
   type ChatSideView
 } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
-import { useRoomBottomPane } from './room-bottom-pane-store'
-import { foldBottomPane, liveBottomPane, roomRightPanes } from './room-right-panes'
+import { pruneLayout } from './drawn-split-paths'
+import { roomRightPanes } from './room-right-panes'
+import { useRoomHiddenPanes } from './use-room-hidden-panes'
 import { useShallow } from '@/store/shallow'
 import { isChatKey, workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
@@ -166,7 +167,8 @@ export function useEmptyChatRoomSide(worktreeId: string): ChatSideView | null {
  * over the whole work area; `path` is that split's place in the real layout, so its divider saves
  * to the right split. Other panes stay in main's layout (terminals and pages keep running) and come
  * back when the person goes to one of their tabs. While the plain chat on the left has nothing to
- * show on the right, the split is drawn as the chat pane alone. A folded bottom pane is left out.
+ * show on the right, the split is drawn as the chat pane alone. Other rooms' own splits, and a
+ * folded bottom pane, are left out.
  */
 export function useChatRoomShownLayout(
   worktreeId: string,
@@ -183,14 +185,12 @@ export function useChatRoomShownLayout(
   const floating = useTabChat((s) => (room ? s.floating[room.chat] === true : false))
   const floatLeft = floating ? room?.left : undefined
   const floatRight = floating ? room?.right : undefined
-  // Forca fork: ⌘J folds the room's bottom pane; it is left out of the drawn layout (its terminals
-  // keep running in main's layout).
-  const bottom = useRoomBottomPane((s) => s.byWorkspace[worktreeId])
-  const foldedBottom =
-    room && bottom?.folded ? liveBottomPane(givenLayout, room, bottom.groupId) : null
+  // Forca fork: the chat on screen draws only its own splits (and not its folded bottom pane);
+  // the others stay in main's layout, their terminals and pages running.
+  const hidden = useRoomHiddenPanes(worktreeId, useChatSideView(worktreeId), givenLayout)
   const layout = useMemo(
-    () => (foldedBottom ? foldBottomPane(givenLayout, foldedBottom) : givenLayout),
-    [foldedBottom, givenLayout]
+    () => (hidden.size > 0 ? (pruneLayout(givenLayout, hidden) ?? givenLayout) : givenLayout),
+    [hidden, givenLayout]
   )
   return useMemo(() => {
     const shown = (): { layout: TabGroupLayoutNode; path: string } => {
