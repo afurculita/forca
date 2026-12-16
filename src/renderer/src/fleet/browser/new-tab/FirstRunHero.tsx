@@ -14,12 +14,15 @@ export function FirstRunHero({
   scope,
   projectName,
   projectLinks,
-  importRow
+  importRow,
+  startRow
 }: {
   scope: string | null
   projectName: string
   projectLinks: ProjectLinks | null
   importRow: React.ReactNode
+  /** "Start dev server" for this workspace (LOCAL-261). */
+  startRow?: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
   const hasPins = useFleetPins((s) => s.pins.length > 0)
@@ -65,6 +68,7 @@ export function FirstRunHero({
         </p>
       </div>
       {importRow}
+      {startRow}
       {projectLinks && starters.length > 0 && !hasPins ? (
         <BrowserNewTabRow
           icon={<Pin className="size-5 text-muted-foreground" />}
