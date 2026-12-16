@@ -1,4 +1,7 @@
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { createServer, type Server } from 'node:http'
 import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
@@ -78,6 +81,13 @@ test('the sidebar lists every page and terminal open in the workspace on screen'
     await expect.poll(() => shownSpace(orcaPage)).toBe(first)
     const pageTab = await openPage(orcaPage, main, `${base}/one`)
     const otherTab = await openPage(orcaPage, main, `${base}/two`)
+    // A page read from a file on this Mac.
+    const htmlPath = path.join(
+      mkdtempSync(path.join(os.tmpdir(), 'forca-local-page-')),
+      'notes.html'
+    )
+    writeFileSync(htmlPath, '<title>Local notes</title><h1>Local notes</h1>')
+    const localTab = await openPage(orcaPage, main, pathToFileURL(htmlPath).href)
 
     const overview = orcaPage.locator(`[data-forca-space-overview="${first}"]`)
     const open = overview.locator(`[data-forca-workspace-open-tabs="${main}"]`)
@@ -85,6 +95,16 @@ test('the sidebar lists every page and terminal open in the workspace on screen'
     await expect(row(terminalTab)).toBeVisible()
     await expect(row(pageTab)).toContainText('Repo page')
     await expect(row(otherTab)).toBeVisible()
+    // It has a file icon and its own "Local pages" section, after the other tabs.
+    await expect(row(localTab).locator('[data-forca-local-page-icon]')).toBeVisible()
+    await expect(row(pageTab).locator('[data-forca-local-page-icon]')).toHaveCount(0)
+    await expect(open).toContainText('Local pages')
+    const order = await open
+      .locator('[data-forca-workspace-open-tab]')
+      .evaluateAll((rows) =>
+        rows.map((element) => element.getAttribute('data-forca-workspace-open-tab'))
+      )
+    expect(order.at(-1)).toBe(localTab)
     if (SCREENSHOTS) {
       await closeToasts(orcaPage)
       await overview.screenshot({ path: path.join(SCREENSHOTS, 'sidebar-tabs.png') })

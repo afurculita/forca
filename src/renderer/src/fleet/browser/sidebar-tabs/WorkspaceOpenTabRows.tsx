@@ -3,7 +3,6 @@ import { X } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
-import { BrowserFavicon } from '@/components/browser-pane/describe-page/browser-favicon'
 import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 import type { AppState } from '@/store/types'
@@ -18,6 +17,7 @@ import { liveTabTitle } from '../../chat-rooms/chat-chips-model'
 import { closeChipTab } from '../../chat-rooms/chat-chips-actions'
 import { TabRowMenu, TAB_ROW_BUTTON } from './TabRowMenu'
 import { LeftOpenMark } from './LeftOpenMark'
+import { PageIcon } from './PageIcon'
 import { tabLastSeen } from './left-open'
 import { groupTabRows, sortTabRows } from './tab-tidy'
 import { useTabTidy } from './tab-tidy-store'
@@ -180,12 +180,7 @@ export function WorkspaceOpenTabRows({
                 )}
               >
                 {row.pageId ? (
-                  <BrowserFavicon
-                    faviconUrl={row.favicon}
-                    loading={row.loading}
-                    className="size-4 shrink-0"
-                    fallbackClassName="text-muted-foreground"
-                  />
+                  <PageIcon url={row.url} favicon={row.favicon} loading={row.loading} />
                 ) : (
                   <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
                 )}

@@ -12,7 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { BrowserFavicon } from '@/components/browser-pane/describe-page/browser-favicon'
+import { PageIcon } from './PageIcon'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 import type { SpaceId } from '../../spaces/spaces-model'
 import { useSpaceWorkspaces } from '../../spaces/space-data'
@@ -43,6 +43,7 @@ type Row = {
   kind: PaneTabKind
   pageId: string | null
   favicon: string | null
+  url: string | null
   age: string
 }
 
@@ -125,6 +126,7 @@ export function LeftOpenReview({
           kind: paneTabKindOf(tab.contentType, tab.viewMode),
           pageId: page?.id ?? null,
           favicon: page?.faviconUrl ?? null,
+          url: page?.url ?? null,
           age: leftOpenAge(entry.lastSeen, now)
         })
         groups.set(key, group)
@@ -177,12 +179,7 @@ export function LeftOpenReview({
                   className="group gap-2"
                 >
                   {row.pageId ? (
-                    <BrowserFavicon
-                      faviconUrl={row.favicon}
-                      loading={false}
-                      className="size-4 shrink-0"
-                      fallbackClassName="text-muted-foreground"
-                    />
+                    <PageIcon url={row.url} favicon={row.favicon} loading={false} />
                   ) : (
                     <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
                   )}
