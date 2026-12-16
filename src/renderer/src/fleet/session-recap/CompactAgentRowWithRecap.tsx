@@ -5,6 +5,7 @@ import type React from 'react'
 import { CompactAgentRow as UpstreamCompactAgentRow } from '@/components/sidebar/workspace-card/activity/worktree-card-compact-agent-row'
 import { chatPaneKeySessionId } from '../../../../shared/agent-session/view/chat-pane-address'
 import { useChatTask } from '../trackers/sidebar/chat-task-index'
+import { ChatTaskKey } from '../trackers/sidebar/ChatTaskKey'
 import { openFleetTaskPage } from '../trackers/sidebar/open-in-tasks'
 import { ForcaSessionRecapPeek } from './ForcaSessionRecapPeek'
 
@@ -22,14 +23,7 @@ export function CompactAgentRow(
           <div className="min-w-0 flex-1">
             <UpstreamCompactAgentRow {...props} />
           </div>
-          <button
-            type="button"
-            title={task.title}
-            onClick={() => openFleetTaskPage(task.ref)}
-            className="shrink-0 rounded bg-muted px-1 font-mono text-[10px] text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-          >
-            {task.key}
-          </button>
+          <ChatTaskKey sessionId={sessionId} onClick={() => openFleetTaskPage(task.ref)} />
         </div>
       ) : (
         <UpstreamCompactAgentRow {...props} />

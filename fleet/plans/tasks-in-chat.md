@@ -1,6 +1,6 @@
 # Plan: tasks inside the chat
 
-Status: approved 2026-12-16 (the user picked variant 8 of
+Status: approved 2026-12-16, phases 1 to 3 done (the user picked variant 8 of
 [`tasks-in-chat-mockups/index.html`](./tasks-in-chat-mockups/index.html)). Goal "Tasks in the chat"
 (forca project): phases LOCAL-245 to LOCAL-247.
 
@@ -42,3 +42,12 @@ Tasks page, and nothing in the chat said which task the agent was on.
   the cards show where the calls happened. A card opens the task in place, the same view as the
   goal line's list: description, handoff note, or the answer box for a decision.
 - A call made through a shell alias (`${=C} update …`) is not read; agents use `orca fleet-tasks`.
+
+## Phase 3 notes
+
+- `ChatTaskKey` (`src/renderer/src/fleet/trackers/sidebar/ChatTaskKey.tsx`) shows the key of the
+  task a chat works on, with a pulsing green dot while it is in progress and "KEY · title · status"
+  on hover. It sits after the title of a chat's tab (`SortableTab.tsx`) and on the chat's sidebar
+  row, where a click still opens the task page.
+- It reads `useChatTask`, which the sidebar's Work section fills. With the sidebar closed the tab
+  shows no key; the goal line in the chat still does.

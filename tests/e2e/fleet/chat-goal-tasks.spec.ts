@@ -8,10 +8,10 @@ import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-probes/store'
 import { dismissSetupScriptPrompts } from '../workspaces/sidebar/sidebar-setup-prompt'
 
-// Forca fork only (fleet/plans/tasks-in-chat.md, phases 1 and 2): the chat's goal line names the
+// Forca fork only (fleet/plans/tasks-in-chat.md, phases 1 to 3): the chat's goal line names the
 // task the chat works on, and opens the goal's tasks in place: a task's handoff note and a
 // decision's answer box open there, and the chat stays on screen. The agent's `orca fleet-tasks`
-// calls show as task cards in the transcript. A fake `claude` answers "Stub reply.".
+// calls show as task cards in the transcript, and the task key shows on the chat's tab. A fake `claude` answers "Stub reply.".
 
 const run = promisify(execFile)
 const stubRoot = mkdtempSync(path.join(os.tmpdir(), 'forca-chat-tasks-'))
@@ -123,6 +123,8 @@ test('the goal line shows the task the chat is on and lists the goal tasks in pl
   const goalLine = chat.locator(`[data-forca-chat-goal="${goalId}"]`)
   await expect(goalLine.locator(`[data-forca-chat-now="${b}"]`)).toBeVisible(T)
   await expect(goalLine.getByText('B · Colors')).toBeVisible()
+  // Phase 3: the key shows on the chat's tab and on its sidebar row.
+  await expect(orcaPage.locator(`[data-forca-chat-task-key="${b}"]`)).toHaveCount(2, T)
   await orcaPage.screenshot({ path: '/tmp/forca-chat-now-chip.png' })
 
   // A click opens the goal's tasks right here; the chat stays.

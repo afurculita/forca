@@ -748,8 +748,9 @@ Every translated text (window and main process) says Forca instead of Orca as it
 ## Tasks in the chat
 
 Phase 2 of `fleet/plans/tasks-in-chat.md` draws a card for each `orca fleet-tasks` call the agent
-made, as a timed row, so a folded turn keeps it.
+made, as a timed row, so a folded turn keeps it. Phase 3 puts the chat's task key on its tab.
 
 | Upstream file                                                             | Our change                                                                                                                                                                                                                                                                               |
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx` | `const withTaskCards = useFleetTaskRows(controller.messages)` after `imageRuntimeContext`; `timedRows={withTaskCards(timedRows)}` on `NativeChatSubagentTranscripts`, out of the `{...{ … }}` spread; the import. Re-add wherever the worker approvals' timed rows reach the transcript. |
+| `src/renderer/src/components/tab-bar/terminal-tabs/SortableTab.tsx`       | Phase 3: `<ChatTaskKey sessionId={nativeChat.sessionId} className="mr-1.5" />` right after the title span, for chat tabs while not renaming; the import. Re-add it beside the tab's title.                                                                                               |
