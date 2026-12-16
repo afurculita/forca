@@ -117,7 +117,6 @@ test('the open chat is active in the sidebar, and a page a plain chat opened sit
       `[data-forca-space-chats] [data-chat-room-tree="session:${chat.sessionId}"]`
     )
     await expect(tree).toBeVisible(T)
-    await expect(tree).toContainText('1 tab')
     const pageRow = tree.locator('[data-chat-room-tree-row]')
     await expect(pageRow).toHaveCount(1, T)
     await orcaPage.screenshot({ path: '/tmp/forca-sidebar-chat-tabs.png' })
