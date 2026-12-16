@@ -495,6 +495,7 @@
 6 src/main/filesystem/watcher-process/supervision/parcel-watcher-process-supervisor.ts
 1 src/main/filesystem/watcher-process/supervision/parcel-watcher-supervisor-disposal.ts
 1 src/main/filesystem/watcher-process/supervision/parcel-watcher-supervisor-subscribe.ts
+1 src/main/fleet/link/link-sender.ts # callComputerSidecarListWindows: the first sender window-title read starts the computer-use sidecar (one existsSync for its entry path, once per run)
 6 src/main/gemini/hook-service.ts
 2 src/main/git/command-runner/host-routing/git-command-resolution.ts
 1 src/main/git/command-runner/host-routing/wsl-aware-spawn.ts
