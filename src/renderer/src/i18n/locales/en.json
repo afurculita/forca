@@ -36481,6 +36481,8 @@
       "contents": "Contents",
       "onThisPage": "On this page",
       "showAs": "Show as",
+      "shapeAuto": "Auto",
+      "alwaysFor": "Always for {{site}}",
       "shapeArticle": "Article",
       "shapeDocs": "Docs",
       "shapeThread": "Thread",
