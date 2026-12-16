@@ -1,6 +1,7 @@
 import type { KeybindingDefinition } from './types'
 import { platformBindings } from './definitions-support'
 import { FLEET_SPLIT_KEYBINDINGS } from '../fleet/split-keybindings'
+import { FLEET_TAB_CHAT_KEYBINDING } from '../fleet/tab-chat/tab-chat-keybinding'
 
 const WINDOWS_LINUX_TOGGLE_BINDINGS = ['Mod+Shift+F11', 'Mod+Shift+J']
 
@@ -304,5 +305,7 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
     allowInTerminal: true
   },
   // Forca fork: split keys (fleet/plans/split-layouts.md).
-  ...FLEET_SPLIT_KEYBINDINGS
+  ...FLEET_SPLIT_KEYBINDINGS,
+  // Forca fork: the floating tab chat (fleet/plans/tab-chat.md).
+  FLEET_TAB_CHAT_KEYBINDING
 ]

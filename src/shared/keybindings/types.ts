@@ -87,6 +87,7 @@ export type KeybindingActionId =
   | 'fleet.goToSpace' // Forca fork: spaces tree filter
   | 'fleet.quickChat' // Forca fork: quick prompt for a new chat
   | FleetSplitActionId // Forca fork: split keys
+  | 'fleet.tabChat' // Forca fork: floating tab chat
   | 'tab.nextTerminal'
   | 'tab.previousTerminal'
   | 'tab.selectByIndex'

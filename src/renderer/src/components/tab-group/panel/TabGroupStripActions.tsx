@@ -8,6 +8,7 @@ import { TabBarQuickCommandsButton } from '../../tab-bar/quick-commands/TabBarQu
 import { TabGroupPaneActionsMenu } from './TabGroupPaneActionsMenu'
 import { PaneAllowedTabsBadge } from '@/fleet/pane-tab-kinds/PaneAllowedTabsMenu'
 import { ChatRoomStripButtons } from '@/fleet/chat-rooms/ChatRoomStripButtons'
+import { TabChatStripButton } from '@/fleet/tab-chat/TabChatStripButton'
 
 const QUICK_COMMANDS_SLOT_CLASS =
   'contents @max-[163px]/tab-strip:invisible @max-[163px]/tab-strip:absolute @max-[163px]/tab-strip:end-0 @max-[163px]/tab-strip:top-0 @max-[163px]/tab-strip:block group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[203px]/tab-strip:invisible group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[203px]/tab-strip:absolute group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[203px]/tab-strip:end-0 group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[203px]/tab-strip:top-0 group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[203px]/tab-strip:block'
@@ -57,6 +58,8 @@ export function TabGroupStripActions({
       <PaneAllowedTabsBadge worktreeId={worktreeId} groupId={groupId} />
       {/* Forca fork: a chat room's all-tabs button, with its tab count. */}
       <ChatRoomStripButtons worktreeId={worktreeId} groupId={groupId} />
+      {/* Forca fork: ✦ Ask opens the floating tab chat (fleet/plans/tab-chat.md). */}
+      <TabChatStripButton worktreeId={worktreeId} groupId={groupId} />
       {/* Why: drop an action whole once it cannot fit beside the tab floor. */}
       {repoCandidate !== null ? (
         <div ref={quickCommandsSlotRef} className={QUICK_COMMANDS_SLOT_CLASS}>

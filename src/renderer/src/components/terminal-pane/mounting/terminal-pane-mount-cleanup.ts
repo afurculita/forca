@@ -17,6 +17,7 @@ import {
 import { isTerminalTabPresent } from '@/store/terminals/retirement/terminal-tab-retirement'
 import { clearTerminalFontSizeOverride } from '../appearance/terminal-font-size-overrides'
 import { e2eConfig } from '@/app-shell/startup/e2e-config'
+import { forgetTabChatTerminalManager } from '@/fleet/tab-chat/tab-chat-terminal-registry'
 import { useAppStore } from '@/store/index'
 
 export function cleanupTerminalPaneMount(args: {
@@ -132,6 +133,7 @@ export function cleanupTerminalPaneMount(args: {
   }
   panePtyBindingsRef.current.clear()
   paneTransportsRef.current.clear()
+  forgetTabChatTerminalManager(tabId, manager) // Forca fork: floating tab chat
   manager.destroy()
   managerRef.current = null
   if (e2eConfig.exposeStore && window.__paneManagers?.get(tabId) === manager) {
