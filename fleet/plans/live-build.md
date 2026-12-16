@@ -19,13 +19,23 @@ Goal: one Forca that runs the newest code all the time, at the cost of the insta
   back to the dev server.
 - Measured: 5.4 GB in instant mode, 1.4 GB in build mode (the dev server alone was 3.6 GB).
 
-## Step 2: one profile, and the `orca` command (not started)
+## Step 2: one profile, and the `orca` command (ready, not switched)
 
-- Point the live build at the real profile so chats and settings live in one place.
-- `/opt/homebrew/bin/orca` points into `/Applications/Forca.app`; agents use it. Point it at the
-  source build.
-- Check what only a packaged app does: web links into Forca (link window), `orca://` links,
-  notifications, Keychain prompts.
+`fleet/live-cutover.sh` switches; `fleet/live-cutover.sh back` undoes it.
+
+- The switch quits Forca.app (a normal quit keeps its terminals running), then runs Forca Dev on
+  the real profile (`~/Library/Application Support/orca`, through `ORCA_DEV_USER_DATA_PATH` in
+  the login item). The two never share a profile: the second to start exits.
+- `/opt/homebrew/bin/orca` points at `out/bin/orca`, the source CLI on that profile. The live
+  build rebuilds `out/cli` when `src/cli` or `src/shared` changes. Agents inside Forca already get
+  their session's CLI through `ORCA_CLI_COMMAND`.
+- Links: the dev app bundle now declares `orca`, `http` and `https`, as the packaged app does
+  (`fleet-dev-bundle-plist.mjs`). With `FORCA_LIVE_ONLY=1` it may become the default browser:
+  Forca menu → "Make Forca Your Default Browser…". Forca.app is unregistered for links.
+- Once, after the switch: allow notifications and Keychain access when macOS asks (the dev app
+  has its own bundle id, `com.stablyai.orca.dev`).
+- Found on the way: a leftover terminal helper from the orca-dev profile keeps the dev bundle "in
+  use", and the launcher will not rebuild a bundle in use. The switch stops those helpers first.
 
 ## Step 3: retire the daily Mac install (not started)
 

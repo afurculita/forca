@@ -15,6 +15,7 @@ import { createRequire } from 'node:module'
 import os from 'node:os'
 import path from 'node:path'
 import { electronViteArgs } from './fleet-live-build-args.mjs'
+import { plutilReplaceArgs } from '../electron-bundle-cache/fleet-dev-bundle-plist.mjs'
 
 import { assertMacGuiLaunchAllowed } from '../../gui-launch/macos-gui-launch-preflight.mjs'
 import { buildDevCli } from './dev-cli-build.mjs'
@@ -160,7 +161,7 @@ function seedDevInstanceIdentityEnv() {
 }
 
 function setPlistValue(plistPath, key, value) {
-  execFileSync('/usr/bin/plutil', ['-replace', key, '-string', value, plistPath])
+  execFileSync('/usr/bin/plutil', [...plutilReplaceArgs(key, value), plistPath])
 }
 
 function sanitizeMacAppBundleName(value) {
@@ -321,11 +322,11 @@ function prepareMacDevElectronApp() {
     'Info.plist'
   )
   // Keep Info.plist values constant: branch-varying sealed bytes change cdhash and trigger Keychain prompts. Put branch label in .app directory name outside signature.
-  for (const { key, value } of getDevBundlePlistPatches()) {
-    setPlistValue(plistPath, key, value)
+  for (const patch of getDevBundlePlistPatches()) {
+    setPlistValue(plistPath, patch.key, patch)
   }
-  for (const { key, value } of getDevHelperPlistPatches()) {
-    setPlistValue(helperPlistPath, key, value)
+  for (const patch of getDevHelperPlistPatches()) {
+    setPlistValue(helperPlistPath, patch.key, patch)
   }
 
   // Bundle notification helper with dev signing ID because macOS keys authorization by it; without swiftc use delivery-probe fallback.

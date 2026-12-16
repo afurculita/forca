@@ -5,11 +5,19 @@ import { isForcaDefaultBrowser, rememberCurrentDefaultBrowser } from './system-b
 
 const FLEET_VERSION_MARK = '-fleet.'
 
-/** Only a packaged fork build may claim http(s); a dev build must never take over the browser setting. */
+/**
+ * Only a packaged fork build may claim http(s); a dev build must never take over the browser
+ * setting. The one exception is the live build once it is the only Forca (FORCA_LIVE_ONLY=1, set
+ * by fleet/live-cutover.sh; fleet/plans/live-build.md, step 2).
+ */
 function canBecomeDefaultBrowser(): boolean {
-  return (
-    process.platform === 'darwin' && app.isPackaged && app.getVersion().includes(FLEET_VERSION_MARK)
-  )
+  if (process.platform !== 'darwin') {
+    return false
+  }
+  if (process.env.FORCA_LIVE_ONLY === '1' && process.env.FORCA_LIVE_BUILD_DIR) {
+    return true
+  }
+  return app.isPackaged && app.getVersion().includes(FLEET_VERSION_MARK)
 }
 
 export async function makeForcaDefaultBrowser(): Promise<void> {
