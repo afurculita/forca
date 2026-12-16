@@ -13,6 +13,7 @@ import type { EnglishLineAnswer } from '../../../../shared/fleet/tab-chat/englis
 import { trackShellPrompt, type PromptTracker } from './english-line-buffer'
 import { createEnglishLineCard, type EnglishLineView } from './english-line-card'
 import { guessEnglishLine, isRiskyCommand } from './english-line-model'
+import { handTerminalTaskToAgent } from './hand-to-agent'
 
 const ASK_TIMEOUT_MS = 60_000
 const RECENT_LINES = 60
@@ -72,7 +73,10 @@ export function installEnglishLine(options: EnglishLineOptions): void {
 
   const render = (next: EnglishLineView): void => {
     view = next
-    card.show(view, () => void ask(lastRequest, true))
+    card.show(view, {
+      commandOnly: () => void ask(lastRequest, true),
+      handToAgent: () => void handOff()
+    })
     if (view.kind !== 'idle') {
       card.showBadge(false)
     }
@@ -82,6 +86,7 @@ export function installEnglishLine(options: EnglishLineOptions): void {
     lastRequest = request
     const ticket = ++asked
     terminal.input(CLEAR_LINE, true)
+    tracker.setTyped('')
     render({ kind: 'thinking' })
     let answer: EnglishLineAnswer
     try {
@@ -89,6 +94,7 @@ export function installEnglishLine(options: EnglishLineOptions): void {
     } catch (error) {
       if (ticket === asked && container.isConnected) {
         terminal.paste(request)
+        tracker.setTyped(request)
         render({ kind: 'failed', message: error instanceof Error ? error.message : String(error) })
       }
       return
@@ -98,12 +104,30 @@ export function installEnglishLine(options: EnglishLineOptions): void {
     }
     if (answer.kind === 'command') {
       terminal.paste(answer.command)
+      tracker.setTyped(answer.command)
       const risky = isRiskyCommand(answer.command)
       render({ kind: 'command', explain: answer.explain, risky, armed: false })
     } else {
       render({ kind: 'task', summary: answer.summary })
     }
     terminal.focus()
+  }
+
+  const handOff = async (): Promise<void> => {
+    const request = lastRequest
+    dismiss()
+    try {
+      await handTerminalTaskToAgent({
+        worktreeId: options.worktreeId,
+        tabId: options.tabId,
+        leafId: options.pane.leafId,
+        request,
+        cwd: options.getCwd(),
+        recent: recentLines(terminal)
+      })
+    } catch (error) {
+      render({ kind: 'failed', message: error instanceof Error ? error.message : String(error) })
+    }
   }
 
   const dismiss = (): void => {
@@ -180,6 +204,7 @@ export function installEnglishLine(options: EnglishLineOptions): void {
         stop(event)
         if (view.kind !== 'task' && view.kind !== 'failed') {
           terminal.input(CLEAR_LINE, true)
+          tracker.setTyped('')
         }
         dismiss()
         return
@@ -187,7 +212,7 @@ export function installEnglishLine(options: EnglishLineOptions): void {
       if (event.ctrlKey && event.key === 'c') {
         dismiss()
       }
-      tracker.noteKey()
+      tracker.noteKey(event)
     },
     true
   )

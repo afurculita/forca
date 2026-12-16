@@ -3,9 +3,11 @@
 import { defineMethod, notShared } from '../../core'
 import {
   FleetTabChatAskParams,
-  FleetTabChatCommandParams
+  FleetTabChatCommandParams,
+  FleetTabChatGuardTerminalParams
 } from '../../../../../shared/rpc-contract/fleet/fleet-tab-chat-params'
 import { askEnglishLine, askTabChat } from '../../../../fleet/tab-chat/tab-chat-ask'
+import { guardTerminalSends } from '../../../../fleet/tab-chat/terminal-send-gate'
 
 export const FLEET_TAB_CHAT_METHODS = [
   defineMethod({
@@ -35,5 +37,14 @@ export const FLEET_TAB_CHAT_METHODS = [
         request,
         context.signal
       )
+  }),
+  defineMethod({
+    name: 'fleetTabChat.guardTerminal',
+    ...notShared('workspace'),
+    params: FleetTabChatGuardTerminalParams,
+    handler: async ({ terminal, worktreeId, tabId }) => {
+      guardTerminalSends(terminal, { worktreeId, tabId })
+      return { guarded: true }
+    }
   })
 ]

@@ -17,6 +17,10 @@ import {
   FLEET_CHAT_ROOM_CHANNELS,
   type FleetTabOwnerEvent
 } from '../../shared/fleet/chat-rooms/tab-owner-ids'
+import {
+  TERMINAL_SEND_APPROVAL_CHANNELS,
+  type TerminalSendApprovalRequest
+} from '../../shared/fleet/tab-chat/terminal-send-approval'
 import { FLEET_AGENT_WHEEL_CHANNELS } from '../../shared/fleet/browser-agent-wheel'
 import { FLEET_PAGE_FREEZE_CHANNELS } from '../../shared/fleet/browser-page-freeze'
 import { FLEET_SPACE_SWIPE_CHANNELS } from '../../shared/fleet/spaces/space-swipe'
@@ -47,6 +51,20 @@ export const fleetApi: FleetApi = {
       ipcRenderer.on(FLEET_BROWSER_CHANNELS.printedUrl, handler)
       return () => ipcRenderer.removeListener(FLEET_BROWSER_CHANNELS.printedUrl, handler)
     }
+  },
+  tabChat: {
+    onSendAsk: (listener) => {
+      const handler = (_event: IpcRendererEvent, request: TerminalSendApprovalRequest): void =>
+        listener(request)
+      ipcRenderer.on(TERMINAL_SEND_APPROVAL_CHANNELS.ask, handler)
+      return () => ipcRenderer.removeListener(TERMINAL_SEND_APPROVAL_CHANNELS.ask, handler)
+    },
+    onSendSettled: (listener) => {
+      const handler = (_event: IpcRendererEvent, requestId: string): void => listener(requestId)
+      ipcRenderer.on(TERMINAL_SEND_APPROVAL_CHANNELS.settled, handler)
+      return () => ipcRenderer.removeListener(TERMINAL_SEND_APPROVAL_CHANNELS.settled, handler)
+    },
+    answerSend: (answer) => ipcRenderer.send(TERMINAL_SEND_APPROVAL_CHANNELS.answer, answer)
   },
   chatRooms: {
     onTabOwner: (listener) => {

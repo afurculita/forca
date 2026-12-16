@@ -12,6 +12,7 @@ import {
 import { MAX_TIMER_DELAY_MS } from '#shared/concurrency/timer-delay'
 import { FILE_DOWNLOAD_TIMEOUT_MS } from '#shared/tool-output-limits'
 import { RuntimeClientError } from './types'
+import { TERMINAL_SEND_CLIENT_TIMEOUT_MS } from '../../../shared/fleet/tab-chat/terminal-send-approval'
 
 const LONG_POLL_CLIENT_GRACE_MS = 10_000
 // The budget desktop and mobile give the same clone.
@@ -25,6 +26,10 @@ export function resolveRuntimeMethodTimeoutMs(
   params: unknown,
   requestTimeoutMs: number
 ): number {
+  // Forca fork: a send to a terminal handed to a chat agent waits for the person's approval.
+  if (method === 'terminal.send') {
+    return Math.max(TERMINAL_SEND_CLIENT_TIMEOUT_MS, requestTimeoutMs)
+  }
   if (method === 'orchestration.workerStart') {
     const requestedValue = getTimeoutMsParam(params)
     const requested = typeof requestedValue === 'number' ? requestedValue : Number(requestedValue)
