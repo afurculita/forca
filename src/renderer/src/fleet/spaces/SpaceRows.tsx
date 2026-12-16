@@ -1,5 +1,6 @@
 import React from 'react'
 import { CompactAgentRow } from '../session-recap/CompactAgentRowWithRecap'
+import '../browser/sidebar-tabs/active-glass.css'
 import { activateWorktreeAgentPane } from '@/components/sidebar/workspace-card/activity/use-worktree-agent-activation'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 import { ChatRoomTree } from '../chat-rooms/ChatRoomTree'
@@ -32,14 +33,17 @@ export function SpaceChatRow({
   const worktree = useAppStore((state) => findWorktreeById(state, row.tab.worktreeId))
   // The chat you are in shows as active, the way the workspace card's agent list does.
   const onScreen = useIsChatOnScreen(row.tab.worktreeId, row.activationPaneKey ?? row.paneKey)
+  // The chat you are in gets its glass look from active-glass.css.
   const chat = (
-    <CompactAgentRow
-      agent={row}
-      now={now}
-      isFocusedPane={onScreen}
-      showModel={false}
-      onActivate={(tabId, paneKey) => openChat(row, tabId, paneKey)}
-    />
+    <div data-forca-chat-glass>
+      <CompactAgentRow
+        agent={row}
+        now={now}
+        isFocusedPane={onScreen}
+        showModel={false}
+        onActivate={(tabId, paneKey) => openChat(row, tabId, paneKey)}
+      />
+    </div>
   )
   return (
     <div className="min-w-0" data-forca-space-chat={row.paneKey}>

@@ -2,7 +2,6 @@ import React from 'react'
 import { X } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
-import { cn } from '@/lib/class-names'
 import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 import type { AppState } from '@/store/types'
@@ -23,6 +22,7 @@ import { groupTabRows, sortTabRows } from './tab-tidy'
 import { useTabTidy } from './tab-tidy-store'
 import { workspaceOpenTabs } from './workspace-open-tabs'
 import { useTabAiTitles } from '../../tab-titles/use-tab-ai-titles'
+import './active-glass.css'
 
 const FIELDS = [
   'activeWorktreeId',
@@ -168,6 +168,8 @@ export function WorkspaceOpenTabRows({
               <div
                 key={row.tabId}
                 data-forca-workspace-open-tab={row.tabId}
+                data-forca-active-glass={row.shown}
+                aria-current={row.shown ? 'page' : undefined}
                 role="button"
                 tabIndex={0}
                 onClick={() => show(row.tabId)}
@@ -178,10 +180,8 @@ export function WorkspaceOpenTabRows({
                     show(row.tabId)
                   }
                 }}
-                className={cn(
-                  'group flex h-7 min-w-0 cursor-default items-center gap-2 rounded-md px-1.5 text-[12.5px] text-foreground/85 outline-none hover:bg-accent/60 focus-visible:ring-1 focus-visible:ring-ring',
-                  row.shown && 'bg-accent text-foreground'
-                )}
+                // The tab on screen gets its look from active-glass.css.
+                className="group flex h-7 min-w-0 cursor-default items-center gap-2 rounded-md px-1.5 text-[12.5px] text-foreground/85 outline-none hover:bg-accent/60 focus-visible:ring-1 focus-visible:ring-ring"
               >
                 {row.pageId ? (
                   <PageIcon url={row.url} favicon={row.favicon} loading={row.loading} />

@@ -23,6 +23,7 @@ import { TabRowMenu, menuAtPointer, type TabRowMenuAt } from '../browser/sidebar
 import { TabIcon } from '../browser/sidebar-tabs/PageIcon'
 import { LeftOpenMark } from '../browser/sidebar-tabs/LeftOpenMark'
 import { tabLastSeen } from '../browser/sidebar-tabs/left-open'
+import '../browser/sidebar-tabs/active-glass.css'
 
 const ROW = cn(
   'flex h-6 w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 text-left text-xs text-muted-foreground hover:bg-accent hover:text-foreground',
@@ -201,8 +202,9 @@ function TreeRow({
         type="button"
         data-chat-room-tree-row={tab.id}
         aria-current={selected ? 'true' : undefined}
+        data-forca-active-glass={selected}
         onClick={onSelect}
-        className={cn(ROW, 'ps-3 pe-7', selected && 'bg-accent text-foreground')}
+        className={cn(ROW, 'ps-3 pe-7')}
       >
         <TabIcon
           worktreeId={tab.worktreeId}
