@@ -1,0 +1,189 @@
+/* Forca fork: the wiki parts of the reading view (fleet/plans/wikipedia.md, step 1). Same quiet
+   boxes and labels as the product, paper and news shapes; the theme's own colors only. */
+
+[data-reading-wiki-top] {
+  --rd-sans: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif;
+  margin: -1.5rem 0 2.5rem;
+}
+
+[data-reading-hatnote] {
+  margin: 0 0 1.25rem;
+  font-family: var(--rd-sans);
+  font-size: 0.75em;
+  font-style: italic;
+  color: var(--rd-muted);
+}
+
+/* The infobox: image on top, then label and value rows; long boxes show their first rows. */
+[data-reading-wiki-facts] {
+  padding: 1rem 1.25rem 1.1rem;
+  border: 1px solid var(--rd-rule);
+  border-radius: 10px;
+  font-family: var(--rd-sans);
+  font-size: 0.8em;
+  line-height: 1.45;
+}
+
+[data-reading-wiki-image] {
+  margin: 0 0 0.9rem;
+}
+
+[data-reading-wiki-image] img {
+  display: block;
+  max-width: 100%;
+  max-height: 14rem;
+  margin: 0 auto;
+  border-radius: 6px;
+}
+
+[data-reading-wiki-image] figcaption {
+  margin-top: 0.4rem;
+  font-size: 0.9em;
+  text-align: center;
+  color: var(--rd-muted);
+}
+
+[data-reading-wiki-facts] dl {
+  margin: 0;
+}
+
+[data-reading-wiki-row] {
+  display: grid;
+  grid-template-columns: minmax(6rem, 38%) 1fr;
+  gap: 0.75rem;
+  padding: 0.3rem 0;
+  border-top: 1px solid var(--rd-rule);
+}
+
+[data-reading-wiki-row] dt {
+  color: var(--rd-muted);
+}
+
+[data-reading-wiki-row] dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-reading-wiki-more] {
+  margin-top: 0.5rem;
+  color: var(--rd-muted);
+  cursor: default;
+}
+
+[data-reading-wiki-more]:hover {
+  color: var(--rd-fg);
+}
+
+[data-reading-wiki-group] {
+  margin-top: 0.8rem;
+  padding-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+/* Footnote marks: small, quiet, and a real button for the keyboard. */
+[data-reading-note] {
+  /* Keeps the line's height even; the button inside still has a real box to point at. */
+  line-height: 1;
+}
+
+[data-reading-note] button {
+  display: inline-block;
+  min-width: 1.1em;
+  padding: 0.05em 0.2em;
+  font-family: var(--rd-sans);
+  font-size: 0.68em;
+  line-height: 1.2;
+  color: var(--rd-link);
+  border-radius: 3px;
+  cursor: default;
+}
+
+[data-reading-note] button:hover,
+[data-reading-note] button:focus-visible {
+  background: color-mix(in srgb, var(--rd-link) 14%, transparent);
+  outline: none;
+}
+
+[data-reading-citation-needed] {
+  margin-left: 0.15em;
+  padding: 0 0.35em;
+  font-family: var(--rd-sans);
+  font-size: 0.66em;
+  color: #b7791f;
+  border: 1px solid color-mix(in srgb, #b7791f 45%, transparent);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* The peek card, drawn on the window above the view. */
+[data-reading-peek] {
+  padding: 0.85rem 1rem;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--rd-fg);
+  background: var(--rd-bg);
+  border: 1px solid var(--rd-rule);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
+}
+
+[data-reading-peek] [data-reading-part-label] {
+  margin-bottom: 0.4rem;
+  font-size: 0.72em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rd-muted);
+}
+
+[data-reading-peek-open] {
+  display: block;
+  width: 100%;
+  text-align: left;
+  cursor: default;
+}
+
+[data-reading-peek-open] img {
+  float: right;
+  width: 84px;
+  height: 84px;
+  margin: 0.15rem 0 0.4rem 0.75rem;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+[data-reading-peek-title] {
+  display: block;
+  font-weight: 600;
+}
+
+[data-reading-peek-description] {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.9em;
+  color: var(--rd-muted);
+}
+
+[data-reading-peek-text] {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 7;
+}
+
+[data-reading-peek-wait] {
+  margin: 0;
+  color: var(--rd-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reading-peek] {
+    animation: reading-peek-in 120ms ease-out;
+  }
+}
+
+@keyframes reading-peek-in {
+  from {
+    opacity: 0;
+  }
+}

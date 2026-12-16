@@ -9,6 +9,7 @@ import { extractReadingInGuest } from './reading-guest-extract'
 import { makeReadingKit } from './reading-guest-kit'
 import { readHackerNews, readLobsters, readReddit } from './reading-guest-threads'
 import { readDiscourse, readGitHub, readStackExchange } from './reading-guest-threads-more'
+import { readWikiExtras } from './reading-guest-wiki'
 
 /** Site adapters, tried in order. Each returns null when the page is not its kind of thread. */
 export const THREAD_ADAPTERS = [
@@ -33,6 +34,9 @@ export const THREAD_PAGE_SELECTOR = [
   'div.comment[data-shortid]'
 ].join(', ')
 
+/** A MediaWiki article (fleet/plans/wikipedia.md): even a short stub gets the 📖. */
+export const WIKI_PAGE_SELECTOR = '#mw-content-text .mw-parser-output'
+
 /** The thread on this page as reading data, or null. Runs the same code the page runs. */
 export function extractThread(doc: Document, win: Window): unknown {
   const kit = makeReadingKit(doc, win)
@@ -52,7 +56,7 @@ export function extractThread(doc: Document, win: Window): unknown {
 /** True when the page probably has an article or a thread to read. Cheap: it does not parse. */
 export const READERABLE_SCRIPT = `(function (module) {
 ${readerableSource}
-;try { return document.querySelector(${JSON.stringify(THREAD_PAGE_SELECTOR)}) !== null || isProbablyReaderable(document) === true } catch (error) { return false }
+;try { return document.querySelector(${JSON.stringify(`${THREAD_PAGE_SELECTOR}, ${WIKI_PAGE_SELECTOR}`)}) !== null || isProbablyReaderable(document) === true } catch (error) { return false }
 })(undefined)`
 
 const ADAPTERS_SOURCE = `[${THREAD_ADAPTERS.map((adapter) => adapter.toString()).join(',\n')}]`
@@ -63,7 +67,7 @@ ${readabilitySource}
 ;var kit = (${makeReadingKit.toString()})(document, window)
 ;var adapters = ${ADAPTERS_SOURCE}
 ;for (var i = 0; i < adapters.length; i++) { try { var thread = kit.finish(adapters[i](document, kit)); if (thread) { return thread } } catch (error) {} }
-;try { return (${extractReadingInGuest.toString()})(Readability, document, window, kit) } catch (error) { return null }
+;try { return (${extractReadingInGuest.toString()})(Readability, document, window, kit, ${readWikiExtras.toString()}) } catch (error) { return null }
 })(undefined)`
 
 /** Scrolls the page to `y` px from its top. */

@@ -32,6 +32,7 @@ import { ReadingHeader } from './ReadingBlocks'
 import { ReadingLookMenu } from './ReadingLookMenu'
 import { ReadingBody, ReadingOutline } from './ReadingPlanParts'
 import { ReadingThreadBody } from './ReadingThread'
+import { ReadingWikiLinks, ReadingWikiTop } from './ReadingWiki'
 import './reading-shape.css'
 import './reading-thread.css'
 
@@ -213,47 +214,50 @@ export function ReadingView({
         onScroll={measureProgress}
         className="scrollbar-sleek relative min-h-0 flex-1 overflow-y-auto outline-none"
       >
-        <article
-          lang={article.lang || undefined}
-          dir={article.dir}
-          className="mx-auto px-6 pt-14 pb-28"
-          style={{
-            maxWidth: `calc(${READING_WIDTHS[look.width]} + 3rem)`,
-            fontFamily: READING_FONTS[look.font],
-            fontSize: `${look.size}px`,
-            lineHeight: 1.7
-          }}
-        >
-          <div data-reading-rail="">
-            <ReadingOutline
-              items={arrangement.outline}
-              pinned={arrangement.outlinePinned}
-              onJump={onJump}
-              late={shown?.late === true}
-              placement="rail"
-            />
-          </div>
-          {threadArrangement ? (
-            <ReadingThreadBody
-              article={article}
-              arrangement={threadArrangement}
-              reveal={reveal}
-              onLink={onLink}
-              onJump={onJump}
-              late={shown?.late === true}
-            />
-          ) : (
-            <>
-              <ReadingHeader article={article} />
-              <ReadingBody
-                arrangement={arrangement}
+        <ReadingWikiLinks pageId={pageId} pageUrl={article.url} wiki={article.wiki} onLink={onLink}>
+          <article
+            lang={article.lang || undefined}
+            dir={article.dir}
+            className="mx-auto px-6 pt-14 pb-28"
+            style={{
+              maxWidth: `calc(${READING_WIDTHS[look.width]} + 3rem)`,
+              fontFamily: READING_FONTS[look.font],
+              fontSize: `${look.size}px`,
+              lineHeight: 1.7
+            }}
+          >
+            <div data-reading-rail="">
+              <ReadingOutline
+                items={arrangement.outline}
+                pinned={arrangement.outlinePinned}
+                onJump={onJump}
+                late={shown?.late === true}
+                placement="rail"
+              />
+            </div>
+            {threadArrangement ? (
+              <ReadingThreadBody
+                article={article}
+                arrangement={threadArrangement}
+                reveal={reveal}
                 onLink={onLink}
                 onJump={onJump}
                 late={shown?.late === true}
               />
-            </>
-          )}
-        </article>
+            ) : (
+              <>
+                <ReadingHeader article={article} />
+                {article.wiki ? <ReadingWikiTop wiki={article.wiki} /> : null}
+                <ReadingBody
+                  arrangement={arrangement}
+                  onLink={onLink}
+                  onJump={onJump}
+                  late={shown?.late === true}
+                />
+              </>
+            )}
+          </article>
+        </ReadingWikiLinks>
       </div>
       <div
         data-reading-progress=""
