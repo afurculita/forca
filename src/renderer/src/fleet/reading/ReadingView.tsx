@@ -36,6 +36,8 @@ import { ReadingLookMenu } from './ReadingLookMenu'
 import { ReadingBody, ReadingOutline } from './ReadingPlanParts'
 import { ReadingThreadBody } from './ReadingThread'
 import { ReadingWikiLinks, ReadingWikiTop } from './ReadingWiki'
+import { ReadingClaimCard } from './ReadingClaimCard'
+import { registerReadingJump } from './reading-jump'
 import './reading-shape.css'
 import './reading-thread.css'
 
@@ -187,6 +189,8 @@ export function ReadingView({
 
   // Text selected here is what ✦ Ask asks about (reading-context-text.ts).
   useEffect(watchReadingSelection, [])
+  // Section links in ✦ Ask answers scroll this view (reading-jump.ts).
+  useEffect(() => registerReadingJump(pageId, onJump), [pageId, onJump])
 
   // The look changes the text's length; keep the progress honest.
   useEffect(() => {
@@ -276,6 +280,7 @@ export function ReadingView({
           </article>
         </ReadingWikiLinks>
       </div>
+      <ReadingClaimCard host="reading" pageId={pageId} />
       <div
         data-reading-progress=""
         className="pointer-events-none absolute right-4 bottom-2.5 text-[11px] text-[color:var(--rd-muted)] tabular-nums"

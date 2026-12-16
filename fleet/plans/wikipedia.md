@@ -114,6 +114,28 @@ choices: the button is not in "Aa" (one place per section reads better); a faile
 again". The AI label moved to `ReadingAiLabel.tsx` to avoid an import cycle. e2e:
 `reading-wiki.spec.ts` asks, hides and asks again with one model call.
 
+**Step 4 built (2026-12-16).** "Check on Wikipedia" is in a web page's right-click menu when text
+is selected, and next to ✦ Ask in the small bar over text selected in a reading view. "Does the source say
+this?" sits in a footnote's peek when its citation links a page; the claim is the sentence just
+before the mark. Both open one card below where they started: the claim, "Searching Wikipedia…"
+or "Reading the source…", then a verdict marked "Checked by AI" (supports / says otherwise / not
+found), one line why, the quote and "From <source> ↗". `fleetReading.checkClaim` (main,
+`src/main/fleet/reading/reading-claim.ts`) searches Wikipedia with the claim's names, numbers and
+main words (fewer words if nothing matches), reads the top 3 articles' plain text through the
+API, or reads the cited page (the page first, then its archive copy; http and https only, no
+hosts on this Mac or its network, 4 MB at most, HTML turned into its visible text). Only the
+passages that share the claim's words go to Haiku (2,600 characters per source). The model must
+copy its quote word for word; a quote that is not in the source turns the verdict into "Not
+found", so a made-up quote never shows as proof (`src/shared/fleet/reading/reading-claim.ts`).
+Checks are kept while the app runs. Wikipedia's language is the page's own wiki on Wikipedia, else
+the page language, else English. ✦ Ask: the reading view's text marks each heading `[§n]`, the
+prompt asks the model to cite sections by mark, and the chat turns a mark into a "§ <heading>"
+link that scrolls the view there; unknown marks are dropped. Small choices: the card over a web
+page closes with × or a click elsewhere in Forca (clicks inside the page do not reach Forca);
+PDFs and pages behind a sign-in say "could not be read here" with "Open the source". e2e:
+`reading-wiki.spec.ts` checks a selection, a footnote source and a section link, with a local
+Wikipedia API and source page.
+
 ## Risks
 
 - Wikipedia markup changes (the 2024 heading wrappers already differ from older skins): selectors

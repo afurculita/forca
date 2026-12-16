@@ -1015,6 +1015,7 @@
     "fleetTabChat.ask",
     "fleetTabChat.command",
     "fleetTabChat.guardTerminal",
+    "fleetReading.checkClaim",
     "fleetReading.plan",
     "fleetReading.simpler",
     "fleetSharedTabs.setReadOnlyTerminals",

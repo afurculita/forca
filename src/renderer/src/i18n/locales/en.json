@@ -36591,6 +36591,27 @@
         "simplerNote": "Written by AI from the text below, which is unchanged.",
         "simpleEnglish": "Simple English article"
       },
+      "claim": {
+        "title": "Check on Wikipedia",
+        "sourceTitle": "Does the source say this?",
+        "close": "Close",
+        "readingSource": "Reading the source…",
+        "searching": "Searching Wikipedia…",
+        "failed": "Could not check this.",
+        "retry": "Try again",
+        "unreadable": "The source could not be read here. It may be a PDF, a book or behind a sign-in.",
+        "noArticles": "Wikipedia has no article that matches.",
+        "openSource": "Open the source",
+        "sourceSupported": "The source supports this",
+        "supported": "Wikipedia supports this",
+        "sourceContradicted": "The source says otherwise",
+        "contradicted": "Wikipedia says otherwise",
+        "sourceNotFound": "Not found in the source",
+        "notFound": "Not found on Wikipedia",
+        "aiLabel": "Checked by AI",
+        "from": "From {{title}} ↗",
+        "read": "Read:"
+      },
       "shapeWiki": "Wiki",
       "askSelection": "Ask about the selection"
     },

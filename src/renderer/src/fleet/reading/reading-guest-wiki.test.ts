@@ -30,7 +30,7 @@ const WIKI_HTML = `
   <div class="mw-heading mw-heading2"><h2 id="References">References</h2></div>
   <div class="reflist"><ol class="references">
     <li id="cite_note-born-1"><span class="mw-cite-backlink">^ <a href="#cite_ref-born_1-0">a</a> <a href="#cite_ref-born_1-1">b</a></span> <span class="reference-text">Toole, Betty. Ada, the Enchantress of Numbers. 1998.</span></li>
-    <li id="cite_note-2"><span class="mw-cite-backlink"><a href="#cite_ref-2">^</a></span> <span class="reference-text">Essinger, James. A Female Genius. 2014.</span></li>
+    <li id="cite_note-2"><span class="mw-cite-backlink"><a href="#cite_ref-2">^</a></span> <span class="reference-text"><a class="external text" href="https://example.com/genius">Essinger, James. A Female Genius</a>. 2014. <a class="external text" href="https://web.archive.org/web/2020/https://example.com/genius">Archived</a>.</span></li>
   </ol></div>
   <p>REFTAILTEXT stray paragraph under References.</p>
   <div class="mw-heading mw-heading2"><h2 id="External_links">External links</h2></div>
@@ -81,8 +81,18 @@ describe('readWikiExtras', () => {
       { kind: 'head', label: 'Signature', value: '' },
       { kind: 'row', label: 'Known for', value: 'Analytical Engine' }
     ])
-    expect(wiki?.notes.get('1')).toBe('Toole, Betty. Ada, the Enchantress of Numbers. 1998.')
-    expect(wiki?.notes.get('2')).toBe('Essinger, James. A Female Genius. 2014.')
+    expect(wiki?.notes.get('1')).toEqual({
+      text: 'Toole, Betty. Ada, the Enchantress of Numbers. 1998.',
+      urls: []
+    })
+    // A note that links its source keeps the page and its archive copy, page first.
+    expect(wiki?.notes.get('2')).toEqual({
+      text: 'Essinger, James. A Female Genius. 2014. Archived.',
+      urls: [
+        'https://example.com/genius',
+        'https://web.archive.org/web/2020/https://example.com/genius'
+      ]
+    })
   })
 
   it('keeps only the article: no clutter, references or external links', () => {

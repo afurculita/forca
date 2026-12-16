@@ -115,7 +115,20 @@ export function readWikiExtras(live: Document, copy: Document, kit: ReadingKit):
     const text = item ? (item.querySelector('.reference-text') ?? item) : null
     if (text) {
       seen.add(label)
-      notes.push([label, clip(kit.line(text).replace(/^\^\s*(?:[a-z]\s)*/i, ''), 600)])
+      // The cited page's links, for "Does the source say this?": the page, then an archive copy.
+      const hrefs = Array.from(text.querySelectorAll('a.external[href]'))
+        .map((link) => {
+          try {
+            return new URL(link.getAttribute('href') ?? '', live.baseURI).href
+          } catch {
+            return ''
+          }
+        })
+        .filter((href) => /^https?:/.test(href))
+      const archive = hrefs.find((href) => /\/\/(web\.)?archive\.(org|today|ph|is)\//.test(href))
+      const page = hrefs.find((href) => href !== archive)
+      const urls = [page, archive].filter((href): href is string => Boolean(href))
+      notes.push([label, clip(kit.line(text).replace(/^\^\s*(?:[a-z]\s)*/i, ''), 600), ...urls])
     }
   }
 

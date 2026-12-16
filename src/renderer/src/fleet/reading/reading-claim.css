@@ -1,0 +1,114 @@
+/* Forca fork: the claim check card (fleet/plans/wikipedia.md, step 4). */
+
+[data-reading-claim] {
+  padding: 0.8rem 1rem 0.9rem;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--rd-fg);
+  background: var(--rd-bg);
+  border: 1px solid var(--rd-rule);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
+}
+
+[data-reading-claim-head] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.45rem;
+  font-size: 0.72em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rd-muted);
+}
+
+[data-reading-claim-head] button {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 6px;
+  color: var(--rd-muted);
+}
+
+[data-reading-claim-head] button:hover,
+[data-reading-claim-head] button:focus-visible {
+  color: var(--rd-fg);
+  background: var(--rd-code-bg);
+}
+
+[data-reading-claim-text] {
+  display: -webkit-box;
+  margin: 0 0 0.7rem;
+  padding-left: 0.65rem;
+  overflow: hidden;
+  border-left: 2px solid var(--rd-rule);
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+[data-reading-claim-wait] {
+  margin: 0;
+  color: var(--rd-muted);
+}
+
+[data-reading-claim-verdict] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0 0 0.35rem;
+  font-weight: 600;
+}
+
+[data-reading-claim-verdict]::before {
+  width: 0.55em;
+  height: 0.55em;
+  content: '';
+  border-radius: 999px;
+  background: var(--rd-muted);
+}
+
+[data-reading-claim-verdict='supported']::before {
+  background: #2f9e62;
+}
+
+[data-reading-claim-verdict='contradicted']::before {
+  background: #d4483b;
+}
+
+[data-reading-claim-why] {
+  margin: 0 0 0.55rem;
+}
+
+[data-reading-claim-quote] {
+  margin: 0;
+}
+
+[data-reading-claim-quote] blockquote {
+  margin: 0 0 0.3rem;
+  padding: 0.45rem 0.65rem;
+  font-style: italic;
+  background: var(--rd-code-bg);
+  border-radius: 6px;
+}
+
+[data-reading-claim-read] {
+  margin: 0.2rem 0 0;
+  color: var(--rd-muted);
+}
+
+[data-reading-claim-link] {
+  color: var(--rd-link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+[data-reading-claim-link]:focus-visible {
+  outline: 2px solid var(--rd-link);
+  outline-offset: 2px;
+}
+
+[data-reading-peek-check] {
+  margin-top: 0.5rem;
+}

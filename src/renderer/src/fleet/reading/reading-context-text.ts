@@ -3,9 +3,17 @@
 // ads and footers. A wiki article starts with its description and infobox facts.
 import type { ReadingArticle, ReadingBlock } from './reading-article'
 
-function blockLines(block: ReadingBlock): string[] {
+/** The article's headings in order. Heading n (from 1) is marked [§n] in the chat's page text. */
+export function readingSectionMarks(article: ReadingArticle): { id: string; text: string }[] {
+  return article.blocks
+    .filter((block) => block.kind === 'heading' && block.text.trim())
+    .map((block) => ({ id: block.id, text: block.text.trim() }))
+}
+
+function blockLines(block: ReadingBlock, mark: number | undefined): string[] {
   if (block.kind === 'heading') {
-    return ['', `${'#'.repeat(Math.min(6, Math.max(2, block.level ?? 2)))} ${block.text}`]
+    const hashes = '#'.repeat(Math.min(6, Math.max(2, block.level ?? 2)))
+    return ['', `${hashes} ${block.text}${mark ? ` [§${mark}]` : ''}`]
   }
   if (block.kind === 'list') {
     return (block.items ?? []).map((item) => `- ${item}`)
@@ -31,8 +39,12 @@ export function readingContextText(article: ReadingArticle): string {
     lines.push('', 'Facts:', ...facts.map((row) => `- ${row.label}: ${row.value}`))
   }
   lines.push('')
+  // Headings carry [§n], so ✦ Ask answers can link to the section they used.
+  const marks = new Map(
+    readingSectionMarks(article).map((section, index) => [section.id, index + 1])
+  )
   for (const block of article.blocks) {
-    lines.push(...blockLines(block))
+    lines.push(...blockLines(block, marks.get(block.id)))
   }
   return lines
     .join('\n')
