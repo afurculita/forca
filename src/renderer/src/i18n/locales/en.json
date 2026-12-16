@@ -37253,6 +37253,14 @@
       "restartDidNotStop": "The server on :{{value}} did not stop, so it was not started again.",
       "stopped": "Stopped the server on :{{value}}",
       "nothingToStop": "Nothing is running on :{{value}} now."
+    },
+    "devServerDown": {
+      "lastRun": "Last started by {{command}} in {{workspace}}.",
+      "start": "Start it",
+      "openTerminal": "Open its terminal",
+      "startedSame": "Started in its terminal. This page reloads when the server answers.",
+      "startedNew": "Started in a new terminal. This page reloads when the server answers.",
+      "failed": "Its workspace is gone, so it could not start."
     }
   },
   "projectSetup": {
