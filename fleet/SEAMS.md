@@ -797,3 +797,15 @@ made, as a timed row, so a folded turn keeps it. Phase 3 puts the chat's task ke
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx` | `const withTaskCards = useFleetTaskRows(controller.messages)` after `imageRuntimeContext`; `timedRows={withTaskCards(timedRows)}` on `NativeChatSubagentTranscripts`, out of the `{...{ … }}` spread; the import. Re-add wherever the worker approvals' timed rows reach the transcript. |
 | `src/renderer/src/components/tab-bar/terminal-tabs/SortableTab.tsx`       | Phase 3: `<ChatTaskKey sessionId={nativeChat.sessionId} className="mr-1.5" />` right after the title span, for chat tabs while not renaming; the import. Re-add it beside the tab's title.                                                                                               |
+
+## Next-step buttons under a chat's last reply
+
+When a turn ends and the agent's last reply ends with next steps, options or a question, Haiku turns them into up
+to three buttons under it (`src/renderer/src/fleet/next-steps/`, `src/main/fleet/next-steps/`, RPC
+`fleetNextSteps.suggest`). A click sends the button's message like a typed one; Alt-click puts it in the message box
+first. A quick word check skips replies that only report. E2E: `tests/e2e/fleet/next-steps.spec.ts`.
+
+| Upstream file                                                                              | Our change                                                                                        | On conflict                                                             |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `src/renderer/src/components/native-chat/use-native-chat-structured-session-controller.ts` | `useNextStepsSender(composerScopeKey, controller.send, props.target)` after `useEditResendSender` | Re-add it with its import. Without it the buttons never show.           |
+| `src/renderer/src/components/native-chat/NativeChatMessageList.tsx`                        | `<ChatTranscriptTail sessionId=… messages=… working=… />` (the tail now takes props)              | Pass the three props again; `messages` and `working` come from `scope`. |
