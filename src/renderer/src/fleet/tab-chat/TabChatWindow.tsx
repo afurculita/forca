@@ -8,7 +8,6 @@ import {
   DockButton,
   HUD_FLOAT_SIZE,
   HeaderButton,
-  KindTile,
   ModeSwitch,
   useFrameDrag,
   useFrameStyle
@@ -72,7 +71,6 @@ export function TabChatWindow({ pane }: { pane: TabChatOpen }): React.JSX.Elemen
       }}
     >
       <div data-hud-part="header" onPointerDown={layout === 'float' ? startDrag : undefined}>
-        <KindTile kind={kind} />
         <span data-hud-part="title">{title}</span>
         <ModeSwitch
           mode="quick"
