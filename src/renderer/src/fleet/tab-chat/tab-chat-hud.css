@@ -31,7 +31,6 @@
   --hud-send-shadow: 0 4px 14px rgb(219 39 119 / 0.38), inset 0 1px 0 rgb(255 255 255 / 0.4);
   --hud-seg: rgb(255 255 255 / 0.35);
   --hud-seg-on: rgb(255 255 255 / 0.92);
-  --hud-kind: #4f46e5;
 }
 
 :root.dark {
@@ -59,7 +58,6 @@
   --hud-send-shadow: 0 0 20px rgb(139 92 246 / 0.55);
   --hud-seg: rgb(255 255 255 / 0.06);
   --hud-seg-on: rgb(255 255 255 / 0.16);
-  --hud-kind: #c4b5fd;
 }
 
 [data-hud] {
@@ -153,18 +151,6 @@
 [data-hud-layout='sheet'] [data-hud-part='header'] {
   border-bottom: 1px solid var(--border);
   padding: 10px 12px;
-}
-
-[data-hud-part='kind'] {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
-  border-radius: 8px;
-  color: var(--hud-kind);
-  background: var(--hud-glass);
-  box-shadow: var(--hud-glass-inset);
 }
 
 [data-hud-part='button'],

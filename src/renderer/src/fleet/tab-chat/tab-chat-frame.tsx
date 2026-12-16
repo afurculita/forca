@@ -7,7 +7,6 @@ import {
   Globe,
   PanelRight,
   PictureInPicture2,
-  Sparkles,
   SquareTerminal
 } from 'lucide-react'
 import { tabGroupBodyAnchorName } from '@/components/tab-group/retained-pane/tab-group-body-anchor'
@@ -167,16 +166,6 @@ export function DockButton({
         <PictureInPicture2 aria-hidden className="size-3.5" />
       )}
     </HeaderButton>
-  )
-}
-
-/** The tab kind's icon in a small glass tile at the start of the header. */
-export function KindTile({ kind }: { kind: TabChatKind | null }): React.JSX.Element {
-  const Icon = kind ? KIND_ICON[kind] : Sparkles
-  return (
-    <span data-hud-part="kind">
-      <Icon aria-hidden className="size-3.5" />
-    </span>
   )
 }
 
