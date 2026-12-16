@@ -37888,7 +37888,11 @@
     "pageErrors": {
       "console": "{{count}} console errors",
       "requests": "{{count}} failed requests",
-      "ariaLabel": "{{value}}. Open DevTools"
+      "menuLabel": "{{value}}. Actions",
+      "fixWithAgent": "Fix with agent",
+      "openDevTools": "Open DevTools",
+      "fixFailed": "Could not send the errors to the agent",
+      "pageGone": "This page is gone."
     },
     "popupOverlay": {
       "badge": "Popup",
