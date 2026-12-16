@@ -37092,7 +37092,8 @@
       "youExplain": "What your agents know about you. {{count}} topics are added to every new session; agents find the rest by searching.",
       "tellYouLabel": "Something every agent should know about you",
       "as": "as",
-      "allTopics": "All topics"
+      "allTopics": "All topics",
+      "newTopicLabel": "New topic: {{name}}"
     },
     "decision": {
       "close": "Close",

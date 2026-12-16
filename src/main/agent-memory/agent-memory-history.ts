@@ -51,7 +51,9 @@ export function createAgentMemoryHistory(deps: {
     scope: AgentMemoryScope,
     author: AgentMemoryAuthor,
     change: BotMemoryChange,
-    undoes?: string
+    undoes?: string,
+    /** Forca fork: the topic the change's fact started. */
+    newTopic?: { id: string; name: string } | null
   ): Promise<string | null> => {
     if (isEmptyBotMemoryChange(change)) {
       return null
@@ -63,7 +65,8 @@ export function createAgentMemoryHistory(deps: {
       by: author.source,
       ...(author.sessionId ? { sessionId: author.sessionId } : {}),
       change,
-      ...(undoes ? { undoes } : {})
+      ...(undoes ? { undoes } : {}),
+      ...(newTopic ? { newTopic } : {})
     }
     await deps.files.append(path(), agentMemoryHistoryRowText(row))
     return row.id

@@ -211,6 +211,20 @@ export const history = defineFixture({
           }
         },
         {
+          id: 'c',
+          at: at - 3_600_000,
+          scope: 'you',
+          by: { kind: 'tidy-up' },
+          author: 'Codex chat "garden"',
+          chat: null,
+          undoable: true,
+          newTopic: { id: 'garden', name: 'Garden' },
+          change: {
+            added: [line('- 2026-12-16 Fact: Grows tomatoes on the balcony · topic: garden')],
+            removed: []
+          }
+        },
+        {
           id: 'b',
           at: at - 86_400_000,
           scope: 'you',
