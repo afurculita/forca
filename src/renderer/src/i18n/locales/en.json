@@ -36888,10 +36888,7 @@
       "float": "Float over the tab",
       "footModel": "Answers only; nothing is clicked or run",
       "keysHud": "↵ ask · ⇧↵ new line · ⌥Space hide",
-      "model": "Model for quick answers",
-      "modelHaiku": "Haiku · fastest",
-      "modelSonnet": "Sonnet · smarter",
-      "modelOpus": "Opus · deepest",
+      "model": "Agent and model",
       "placeholderTools": "Ask anything about this tab, / for quick actions",
       "send": "Ask",
       "actions": {
@@ -36916,7 +36913,7 @@
         "searchAsk": "ask",
         "searchFloating": "floating",
         "model": "Quick answers use",
-        "modelDescription": "Haiku is fastest. Sonnet and Opus think longer.",
+        "modelDescription": "Quick answers use its model and effort. Let it act and Hand to agent start this agent with Fast and Ultracode too.",
         "searchModel": "model",
         "layout": "The chat opens",
         "layoutDescription": "Floating over the tab, or docked along its right edge.",
@@ -36930,8 +36927,12 @@
         "searchRisky": "risky",
         "searchDanger": "dangerous",
         "float": "Floating",
-        "sheet": "Docked"
-      }
+        "sheet": "Docked",
+        "searchAgent": "agent"
+      },
+      "ultracode": "Ultracode",
+      "fast": "Fast",
+      "pickerHint": "Quick answers use the model and effort. Fast and Ultracode apply when an agent starts."
     },
     "sidebarWork": {
       "hidePhases": "Hide phases",

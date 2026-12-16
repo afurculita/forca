@@ -11,6 +11,7 @@ import {
 import { SettingsSegmentedControl } from '@/components/settings/form-controls/SettingsSegmentedControl'
 import { matchesSettingsSearch } from '@/components/settings/search/settings-search'
 import { useTabChat } from '../tab-chat-store'
+import { TabChatModelPicker } from '../TabChatModelPicker'
 import { getTabChatSettingsEntriesByKey, getTabChatSettingsTitle } from './tab-chat-settings-search'
 
 /** One risky word per line, blanks dropped. */
@@ -29,8 +30,8 @@ export function TabChatSetting({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const query = useAppStoreKey('settingsSearchQuery')
+  const activeWorktreeId = useAppStoreKey('activeWorktreeId')
   const enabled = useTabChat((s) => s.enabled)
-  const model = useTabChat((s) => s.model)
   const layout = useTabChat((s) => s.layout)
   const englishLine = useTabChat((s) => s.englishLine)
   const risky = useTabChat((s) => s.risky)
@@ -69,17 +70,7 @@ export function TabChatSetting({
           label={entries.model.title}
           description={entries.model.description}
           control={
-            <SettingsSegmentedControl
-              size="sm"
-              ariaLabel={entries.model.title}
-              value={model}
-              onChange={(next) => setPrefs({ model: next })}
-              options={[
-                { value: 'haiku', label: 'Haiku' },
-                { value: 'sonnet', label: 'Sonnet' },
-                { value: 'opus', label: 'Opus' }
-              ]}
-            />
+            <TabChatModelPicker variant="settings" worktreeId={activeWorktreeId ?? undefined} />
           }
         />
       )}

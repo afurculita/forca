@@ -77,16 +77,47 @@ test('the tab chat answers about a file and a diff, and follows its settings', a
   }, wrapperPath)
   expect(worktree.path).toBeTruthy()
 
-  // Settings: quick answers use Sonnet.
+  // Settings: the same picker as the composer. Search, pick Sonnet, then an effort.
   await openSettings(orcaPage)
-  await orcaPage
-    .locator('#tab-chat-model')
-    .getByRole('radio', { name: 'Sonnet', exact: true })
+  const settingsPill = orcaPage.locator('#tab-chat-model [data-tab-chat-model]')
+  await expect(settingsPill).toContainText('Haiku')
+  await settingsPill.click()
+  const picker = orcaPage.locator('[data-tab-chat-picker]')
+  await expect(picker.getByRole('tab', { name: 'Claude' })).toBeVisible()
+  await picker.locator('[cmdk-input]').fill('sonnet')
+  await picker
+    .getByRole('option', { name: /Sonnet 4\.6/ })
+    .first()
     .click()
+  await expect(settingsPill).toContainText('Sonnet 4.6')
+  if (!(await picker.isVisible())) {
+    await settingsPill.click()
+  }
+  const effort = picker.getByRole('slider', { name: 'Effort' })
+  await expect(effort).not.toHaveAttribute('aria-disabled', 'true')
+  await effort.focus()
+  for (let step = 0; step < 8; step += 1) {
+    if ((await effort.getAttribute('aria-valuetext')) === 'Medium') {
+      break
+    }
+    await effort.press('ArrowRight')
+  }
+  await expect(effort).toHaveAttribute('aria-valuetext', 'Medium')
+  await orcaPage.keyboard.press('Escape')
+  await expect(picker).toHaveCount(0)
+  await expect(settingsPill).toContainText('Medium')
   if (SCREENSHOTS) {
     await orcaPage.locator('#tab-chat-enabled').scrollIntoViewIfNeeded()
     await orcaPage.screenshot({ path: path.join(SCREENSHOTS, 'tab-chat-settings.png') })
   }
+  await closeSettings(orcaPage)
+
+  // The choice is saved: after a reload the composer and Settings still show it.
+  await orcaPage.reload()
+  await waitForSessionReady(orcaPage)
+  await openSettings(orcaPage)
+  await expect(settingsPill).toContainText('Sonnet 4.6')
+  await expect(settingsPill).toContainText('Medium')
   await closeSettings(orcaPage)
 
   // A file: its text reaches the prompt.
@@ -110,7 +141,10 @@ test('the tab chat answers about a file and a diff, and follows its settings', a
   await orcaPage.locator('[data-tab-chat-button]:visible').first().click()
   const fileWindow = orcaPage.locator('[data-tab-chat-window="file"]')
   await expect(fileWindow).toBeVisible()
-  await expect(fileWindow.locator('[data-tab-chat-model]')).toContainText('Sonnet')
+  await expect(fileWindow.locator('[data-tab-chat-model]')).toHaveAttribute(
+    'aria-label',
+    /Sonnet 4\.6 Medium/
+  )
   await ask(orcaPage, 'What does this file export?')
   await expect(fileWindow.locator('[data-tab-chat-turn="assistant"]')).toContainText(
     'I can see: tabchat-file-marker-7',
@@ -118,7 +152,8 @@ test('the tab chat answers about a file and a diff, and follows its settings', a
   )
   const fileCall = calls().at(-1)
   expect(fileCall?.prompt).toContain('The person is looking at a file open in the editor.')
-  expect(fileCall?.args.join(' ')).toContain('sonnet')
+  expect(fileCall?.args.join(' ')).toContain('--model sonnet')
+  expect(fileCall?.args.join(' ')).toContain('--effort medium')
   if (SCREENSHOTS) {
     await orcaPage.screenshot({ path: path.join(SCREENSHOTS, 'tab-chat-file.png') })
   }

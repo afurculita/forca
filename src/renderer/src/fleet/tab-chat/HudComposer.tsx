@@ -1,30 +1,27 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, ChevronDown, Slash, Sparkle } from 'lucide-react'
+import { ArrowUp, Slash } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { NativeChatDictationButton } from '@/components/native-chat/composer/controls/NativeChatDictationButton'
 import { useBotItemOtherDictation } from '@/components/bots/items/use-bot-item-other-dictation'
 import type { TabChatKind } from '../../../../shared/fleet/tab-chat/tab-chat-prompt'
 import { quickActionsFor } from './hud-quick-actions'
-import { QUICK_MODELS, useTabChat, type QuickModel } from './tab-chat-store'
-
-const MODEL_LABEL: Record<QuickModel, string> = { haiku: 'Haiku', sonnet: 'Sonnet', opus: 'Opus' }
+import { TabChatModelPicker } from './TabChatModelPicker'
 
 /**
  * The floating chat's composer, shaped like the chat page's: the field, "/" quick actions, the
- * model for quick answers, dictation, and send. Enter sends, Shift+Enter adds a line, and "/" in
+ * chat page's agent and model picker, dictation, and send. Enter sends, Shift+Enter adds a line, and "/" in
  * an empty field opens the actions.
  */
 export function HudComposer({
   tabId,
+  worktreeId,
   kind,
   hasSelection,
   hasTurns,
@@ -33,6 +30,8 @@ export function HudComposer({
   onSend
 }: {
   tabId: string
+  /** The tab's workspace: the picker lists the agents its host has. */
+  worktreeId: string
   kind: TabChatKind
   hasSelection: boolean
   hasTurns: boolean
@@ -46,7 +45,6 @@ export function HudComposer({
   const [actionsOpen, setActionsOpen] = useState(false)
   const rowRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
-  const model = useTabChat((s) => s.model)
   const { dictation, showButton, recordSelection } = useBotItemOtherDictation({
     rowRef,
     fieldRef: inputRef,
@@ -130,44 +128,7 @@ export function HudComposer({
           </DropdownMenuContent>
         </DropdownMenu>
         <span className="flex-1" />
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              data-hud-part="pill"
-              data-tab-chat-model={model}
-              aria-label={t('fleet.tabChat.model', 'Model for quick answers')}
-            >
-              <Sparkle aria-hidden className="size-3" />
-              {MODEL_LABEL[model]}
-              <ChevronDown aria-hidden className="size-3 opacity-60" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent side="top" align="end" className="min-w-[200px]">
-            <DropdownMenuLabel>
-              {t('fleet.tabChat.model', 'Model for quick answers')}
-            </DropdownMenuLabel>
-            <DropdownMenuRadioGroup
-              value={model}
-              onValueChange={(value) => {
-                const next = QUICK_MODELS.find((name) => name === value)
-                if (next) {
-                  useTabChat.getState().setModel(next)
-                }
-              }}
-            >
-              <DropdownMenuRadioItem value="haiku">
-                {t('fleet.tabChat.modelHaiku', 'Haiku · fastest')}
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="sonnet">
-                {t('fleet.tabChat.modelSonnet', 'Sonnet · smarter')}
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="opus">
-                {t('fleet.tabChat.modelOpus', 'Opus · deepest')}
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <TabChatModelPicker worktreeId={worktreeId} variant="hud" />
         {showButton ? (
           <NativeChatDictationButton
             compact

@@ -7,6 +7,7 @@ import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-t
 import { captureAgentTabLaunchContext } from '@/lib/agent-session/launch/pane/agent-tab-launch-context'
 import { resolveTerminalAgentTabShortcut } from '@/components/terminal/keyboard-shortcuts/terminal-agent-tab-shortcut'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
+import type { AgentLaunchInputViews } from '../../../../../shared/agent-launch/choices/agent-launch-choices'
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
 import { liveTabTitle } from '../chat-chips-model'
 import { setChatRoomMode } from '../chat-room-actions'
@@ -131,6 +132,10 @@ export type QuickChatStart = {
   background: boolean
   /** Called with the new chat once it has its key, before its room lays out. */
   onStarted?: (chat: ChatKey, chatTabId: string) => void
+  /** This agent, not the default one: the tab chat's own pick. */
+  agent?: TuiAgent
+  /** Its model, effort and speed, as the chat page's picker hands them to a new chat. */
+  launchInputs?: AgentLaunchInputViews
 }
 
 function afterStart(
@@ -208,6 +213,7 @@ function launch(start: QuickChatStart, agent: TuiAgent, from: QuickChatCameFrom 
     worktreeId: start.worktreeId,
     groupId: context.groupId,
     launchSource: 'shortcut',
+    ...start.launchInputs,
     // The same delivery the design view uses: the text is sent once the chat is ready.
     ...(text ? { prompt: text, promptDelivery: 'submit-after-ready' as const } : {}),
     ...(start.background ? { activate: false as const } : {})
@@ -221,6 +227,10 @@ function launch(start: QuickChatStart, agent: TuiAgent, from: QuickChatCameFrom 
 export function startQuickChat(start: QuickChatStart): void {
   const state = useAppStore.getState()
   const from = start.background ? null : tabInView(state, start.worktreeId)
+  if (start.agent) {
+    launch(start, start.agent, from)
+    return
+  }
   const resolved = resolveTerminalAgentTabShortcut({
     activeWorktreeId: start.worktreeId,
     keybindings: state.keybindings,
