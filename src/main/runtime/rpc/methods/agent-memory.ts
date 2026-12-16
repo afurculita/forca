@@ -158,7 +158,12 @@ export const AGENT_MEMORY_METHODS = [
     params: MemoryShow,
     handler: async (params, context) => {
       const { scopes } = await resolve(params, context)
-      return { scopes: await agentMemoryRouted().show(scopes) }
+      // Forca fork: --topic shows one topic in full.
+      return {
+        scopes: params.topic
+          ? await agentMemoryRouted().showTopic(scopes, params.topic)
+          : await agentMemoryRouted().show(scopes)
+      }
     }
   }),
   defineMethod({
@@ -170,15 +175,8 @@ export const AGENT_MEMORY_METHODS = [
       const { caller, scopes } = await resolveWriter(params, context)
       const kind = kindOf(params.kind)
       const scope = addScope(scopes, composeAgentMemoryFact(params.fact, kind), params.scope)
-      const result = refused(
-        await agentMemoryRouted().add({
-          scope,
-          text: params.fact,
-          kind,
-          caller,
-          topic: params.topic
-        })
-      )
+      const input = { scope, text: params.fact, kind, caller, topic: params.topic }
+      const result = refused(await agentMemoryRouted().add(input))
       if (result.status === 'saved') {
         await noted(caller.sessionId, scopes, result)
       }

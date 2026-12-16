@@ -40,8 +40,11 @@ const TOOLS = [
   {
     name: 'memory_show',
     description:
-      "Show the shared memory's notes: You, and the project of the folder this server runs in.",
-    inputSchema: { type: 'object', properties: { scope: SCOPE } }
+      "Show the shared memory's notes: You, and the project of the folder this server runs in. With topic, that topic in full, including topics sessions do not load (career, life, health…).",
+    inputSchema: {
+      type: 'object',
+      properties: { scope: SCOPE, topic: { type: 'string' } }
+    }
   },
   {
     name: 'memory_search',

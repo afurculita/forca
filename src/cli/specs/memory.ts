@@ -9,10 +9,11 @@ export const MEMORY_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['memory', 'show'],
     summary: 'Show the shared memory every agent in Orca reads',
-    usage: 'orca memory show [--scope you|project|all] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'scope'],
+    usage: 'orca memory show [--topic <topic>] [--scope you|project|all] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'scope', 'topic'],
     notes: [
       SCOPE_NOTE,
+      'Sessions skip topics read only by search (career, life, health…) and list them instead. --topic <topic> shows one topic in full, loaded or not; a project takes conventions, lessons, facts or decisions.',
       'The files live in ~/.orca/memory: you/MEMORY.md and projects/<repo>/MEMORY.md, plus topics/ notes.'
     ]
   },

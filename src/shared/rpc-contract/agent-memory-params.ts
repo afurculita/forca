@@ -16,7 +16,8 @@ const MemoryWhere = lazyZodSchema(() =>
   })
 )
 
-export const MemoryShow = MemoryWhere
+// Forca fork: topic shows one topic in full ("career"), whether sessions load it or not.
+export const MemoryShow = lazyZodSchema(() => MemoryWhere.extend({ topic: OptionalString }))
 
 export const MemoryAdd = lazyZodSchema(() =>
   // Forca fork: topic names the You topic the fact joins ("career"); a new name adds a topic.

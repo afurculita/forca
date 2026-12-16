@@ -1,4 +1,8 @@
 import type { AgentMemoryInboxEntry } from '../../shared/agent-memory/agent-memory-inbox'
+import {
+  type AgentMemoryHeldTopic,
+  agentMemoryTopicDirectory
+} from '../../shared/agent-memory/agent-memory-topic-directory'
 import { getOptionalStringFlag } from '../arguments/flags'
 import { callerChat } from '../automations/automation-caller-chat'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
@@ -13,16 +17,10 @@ type Shown = {
   path: string
   lines: string[]
   omitted: number
-  held?: { topic: string; count: number }[]
+  held?: AgentMemoryHeldTopic[]
 }
 type Topic = { id: string; name: string; about: string; loads: 'always' | 'asked' }
 
-/** Forca fork: the facts a topic read only by search keeps out of view. */
-function heldText(held: Shown['held']): string {
-  return held && held.length > 0
-    ? `\n(Read only by search: ${held.map(({ topic, count }) => `${topic} ${count}`).join(', ')})`
-    : ''
-}
 type AddResult = { status: 'saved' | 'inbox'; scope: string; line: string }
 type MatchResult =
   | { status: 'none' }
@@ -134,15 +132,24 @@ const resolvedText = (result: Resolved): string =>
 
 export const MEMORY_HANDLERS: Record<string, CommandHandler> = {
   'memory show': async (ctx) => {
-    const result = await ctx.client.call<{ scopes: Shown[] }>('memory.show', where(ctx))
+    // Forca fork: --topic shows one topic in full, loaded into sessions or not.
+    const topic = getOptionalStringFlag(ctx.flags, 'topic')
+    const result = await ctx.client.call<{ scopes: Shown[] }>('memory.show', {
+      ...where(ctx),
+      ...(topic ? { topic } : {})
+    })
     printResult(result, ctx.json, ({ scopes }) =>
-      scopes
-        .map((scope) => {
-          const lines = scope.lines.length > 0 ? scope.lines.join('\n') : '(empty)'
-          const more = scope.omitted > 0 ? `\n(${scope.omitted} more lines not shown)` : ''
-          return `## ${scope.label} (${scope.path})\n${lines}${more}${heldText(scope.held)}`
-        })
-        .join('\n\n')
+      scopes.length === 0
+        ? `No topic like "${topic}". \`orca memory topics\` lists them.`
+        : scopes
+            .map((scope) => {
+              const lines = scope.lines.length > 0 ? scope.lines.join('\n') : '(empty)'
+              const more = scope.omitted > 0 ? `\n(${scope.omitted} more lines not shown)` : ''
+              const title = topic ? `${scope.label}, topic ${topic}` : scope.label
+              const held = agentMemoryTopicDirectory(scope.held)
+              return `## ${title} (${scope.path})\n${lines}${more}${held}`
+            })
+            .join('\n\n')
     )
   },
   'memory add': async (ctx) => {

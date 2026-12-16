@@ -1,7 +1,14 @@
 // Forca fork: the shared memory and the private store behind one door. A fact in a health, money or
 // family topic goes to the private store, or is refused while the person keeps none there. Forget,
 // replace, search and undo look in the shared memory first, then in the private store.
-import { isSensitiveAgentMemoryFact } from '../../shared/agent-memory/agent-memory-topics'
+import { closestTopic } from '../../shared/agent-memory/agent-memory-topic-sort'
+import {
+  AGENT_MEMORY_PROJECT_TOPICS,
+  AGENT_MEMORY_SENSITIVE_TOPICS,
+  AGENT_MEMORY_UNSORTED_TOPIC,
+  type AgentMemoryTopic,
+  isSensitiveAgentMemoryFact
+} from '../../shared/agent-memory/agent-memory-topics'
 import type { AgentMemoryPrivate } from './agent-memory-private'
 import type { AgentMemoryScope } from './agent-memory-scopes'
 import type {
@@ -23,7 +30,35 @@ function withHeld(shown: AgentMemoryShown, more: ReadonlyMap<string, number>): A
   return { ...shown, held: [...counts].map(([topic, count]) => ({ topic, count })) }
 }
 
-export function createAgentMemoryRouted(main: Service, store: AgentMemoryPrivate) {
+/** Each held topic with its name, what it holds and when to load it, for the session's directory. */
+function described(shown: AgentMemoryShown, topics: readonly AgentMemoryTopic[]): AgentMemoryShown {
+  if (!shown.held) {
+    return shown
+  }
+  const byId = new Map(topics.map((topic) => [topic.id, topic]))
+  const held = shown.held.map((entry) => {
+    const topic = byId.get(entry.topic)
+    return topic
+      ? { ...entry, name: topic.name, about: topic.about, when: topic.when ?? topic.about }
+      : entry
+  })
+  return { ...shown, held }
+}
+
+/** The topic a scope files `name` under, near misses included; null when it has none like it. */
+function topicIn(scope: AgentMemoryScope, name: string, you: readonly AgentMemoryTopic[]) {
+  if (scope.kind !== 'you') {
+    return closestTopic(name, AGENT_MEMORY_PROJECT_TOPICS)
+  }
+  return name === AGENT_MEMORY_UNSORTED_TOPIC ? name : closestTopic(name, you)
+}
+
+export function createAgentMemoryRouted(
+  main: Service,
+  store: AgentMemoryPrivate,
+  /** Forca fork: the You topics, to describe the ones a session does not load. */
+  topics: () => Promise<readonly AgentMemoryTopic[]> = async () => []
+) {
   const inPrivate = (scopes: readonly AgentMemoryScope[]): AgentMemoryScope[] =>
     hasYou(scopes) ? [store.scope()] : []
 
@@ -60,9 +95,35 @@ export function createAgentMemoryRouted(main: Service, store: AgentMemoryPrivate
     show: async (scopes: readonly AgentMemoryScope[]): Promise<AgentMemoryShown[]> => {
       const shown = await main.show(scopes)
       const held = await store.held()
-      return held.size === 0
-        ? shown
-        : shown.map((one) => (one.scope === 'you' ? withHeld(one, held) : one))
+      const known = await topics()
+      return shown.map((one) =>
+        described(one.scope === 'you' && held.size > 0 ? withHeld(one, held) : one, known)
+      )
+    },
+
+    /**
+     * Forca fork: one topic in full from each scope that has it, read only-by-search or not; a
+     * health, money or family topic from the private store. A near miss names the topic it means.
+     */
+    showTopic: async (scopes: readonly AgentMemoryScope[], name: string) => {
+      const known = await topics()
+      const shown: AgentMemoryShown[] = []
+      for (const scope of scopes) {
+        const topic = topicIn(scope, name, known)
+        if (!topic) {
+          continue
+        }
+        const kept = scope.kind === 'you' && AGENT_MEMORY_SENSITIVE_TOPICS.has(topic)
+        if (kept && !(await store.keeps())) {
+          continue
+        }
+        shown.push(
+          kept
+            ? await store.service.showTopic(store.scope(), topic)
+            : await main.showTopic(scope, topic)
+        )
+      }
+      return shown
     },
 
     search: async (scopes: readonly AgentMemoryScope[], query: string, limit = 20) => {
