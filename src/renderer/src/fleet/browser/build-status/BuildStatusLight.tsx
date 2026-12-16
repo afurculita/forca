@@ -50,6 +50,18 @@ export function buildStatusSummary(t: Translate, status: FleetBuildStatus | null
     : t('fleet.buildStatus.failed', 'build failed')
 }
 
+function fixBuildWithAgent(
+  workspace: { id: string; worktreeId: string },
+  browserPageId: string,
+  buildError: string | null
+): void {
+  void fixPageWithAgent(workspace, browserPageId, buildError).catch((error: unknown) => {
+    toast.error(translate('fleet.pageErrors.fixFailed', 'Could not send the errors to the agent'), {
+      description: error instanceof Error ? error.message : undefined
+    })
+  })
+}
+
 /** The build's state at the top of the badge's menu; a failed build can go to the room's agent. */
 export function BuildStatusMenuItems({
   status,
@@ -75,16 +87,6 @@ export function BuildStatusMenuItems({
       </div>
     )
   }
-  const fix = (): void => {
-    void fixPageWithAgent({ id: browserTabId, worktreeId }, browserPageId, status.error).catch(
-      (error: unknown) => {
-        toast.error(
-          translate('fleet.pageErrors.fixFailed', 'Could not send the errors to the agent'),
-          { description: error instanceof Error ? error.message : undefined }
-        )
-      }
-    )
-  }
   return (
     <>
       <div className="px-2 pb-1.5" data-forca-build-line="">
@@ -97,7 +99,11 @@ export function BuildStatusMenuItems({
           </div>
         ) : null}
       </div>
-      <DropdownMenuItem onSelect={fix}>
+      <DropdownMenuItem
+        onSelect={() =>
+          fixBuildWithAgent({ id: browserTabId, worktreeId }, browserPageId, status.error)
+        }
+      >
         <Sparkles />
         {t('fleet.pageErrors.fixWithAgent', 'Fix with agent')}
       </DropdownMenuItem>
