@@ -216,16 +216,18 @@ const treeFacts: SessionRecapFacts = {
 }
 
 const panel = (tab: SessionRecapPanelTab) => (
-  <SessionRecapPanel
-    open
-    onOpenChange={() => {}}
-    initialTab={tab}
-    title="Fix login redirect loop"
-    facts={treeFacts}
-    summary={summary}
-    messages={messages}
-    footer={footer}
-  />
+  <div className="relative h-[640px]">
+    <SessionRecapPanel
+      container={null}
+      onOpenChange={() => {}}
+      initialTab={tab}
+      title="Fix login redirect loop"
+      facts={treeFacts}
+      summary={summary}
+      messages={messages}
+      footer={footer}
+    />
+  </div>
 )
 
 export const panelAgents = defineFixture({ width: 900, render: () => panel('agents') })

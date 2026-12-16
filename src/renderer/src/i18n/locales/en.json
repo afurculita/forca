@@ -36634,6 +36634,7 @@
       "byAgent": "Agent",
       "openPanel": "Open full recap",
       "panelDescription": "What this chat and its subagents did.",
+      "panelClose": "Close recap",
       "tabSummary": "Summary",
       "tabAgents": "Agents",
       "tabFiles": "Files",

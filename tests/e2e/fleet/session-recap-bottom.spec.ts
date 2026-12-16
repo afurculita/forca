@@ -109,6 +109,13 @@ test('the recap bar sits above the composer, and a return writes a recap into th
   await bar.getByRole('button', { name: 'Open full recap' }).click()
   const panel = orcaPage.getByRole('dialog')
   await expect(panel.getByRole('tab', { name: 'Timeline' })).toBeVisible()
+  // It opens inside the chat's own pane, not over the whole window.
+  await expect(chat.locator('[data-forca-session-recap-panel]')).toHaveCount(1)
+  const pane = await box(chat)
+  const sheet = await box(panel)
+  expect(sheet.x).toBeGreaterThanOrEqual(pane.x - 0.5)
+  expect(sheet.x + sheet.width).toBeLessThanOrEqual(pane.x + pane.width + 0.5)
+  expect(sheet.y).toBeGreaterThanOrEqual(pane.y - 0.5)
   await panel.getByRole('tab', { name: 'Timeline' }).click()
   await orcaPage.screenshot({ path: testInfo.outputPath('recap-panel-timeline.png') })
   await orcaPage.keyboard.press('Escape')
