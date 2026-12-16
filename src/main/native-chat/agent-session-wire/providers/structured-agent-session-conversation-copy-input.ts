@@ -19,4 +19,8 @@ export type StructuredAgentSessionConversationCopyInput = {
   targetSessionId?: string
   providerSessionId: string
   accountHome: AgentSessionAccountHome
+  /** Forca fork: the copy continues in another workspace's folder (fleet/plans/chat-worktrees.md). */
+  targetDirectory?: string
+  /** Forca fork: the source chat's folder, so the copy's paths can point at `targetDirectory`. */
+  sourceDirectory?: string
 }

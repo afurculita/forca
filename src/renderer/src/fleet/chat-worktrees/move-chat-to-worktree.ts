@@ -10,7 +10,8 @@ import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-co
 import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
 import { createChatWorktree } from './chat-worktree-launch'
 import { whenNewChat } from './when-new-chat'
-import { mergeParentOf } from './merge-into-parent-action'
+import { mergeIntoParent, mergeParentOf } from './merge-into-parent-action'
+import { readChatContinueInto } from './chat-empty-registry'
 import { removeIfUnused } from './remove-unused-chat-worktree'
 
 /** The chat's tab facts, or null when the tab is not a chat. */
@@ -74,6 +75,37 @@ export async function moveChatBackToParent(tabId: string): Promise<boolean> {
   if (!facts || !parent || !moveChatInto(tabId, facts, parent.parentId)) {
     return false
   }
+  await removeIfUnused(facts.worktreeId, parent)
+  return true
+}
+
+/** A started chat continues in the workspace its worktree came from: the worktree's commits are
+ *  merged into the parent first, then the latest reply is forked there, this chat closes, and the
+ *  worktree goes if nothing is left in it. False when it stopped (a toast says why). */
+export async function continueChatInParent(tabId: string): Promise<boolean> {
+  const facts = chatTabFacts(tabId)
+  const parent = facts ? mergeParentOf(useAppStore.getState(), facts.worktreeId) : null
+  const continueInto = readChatContinueInto(tabId)
+  if (!facts || !parent || !continueInto) {
+    return false
+  }
+  if (!(await mergeIntoParent(facts.worktreeId, { offerRemove: false }))) {
+    return false
+  }
+  // The fork says itself when it fails; this chat then stays where it is.
+  const outcome = await continueInto(parent.parentId)
+  if (!outcome?.chat) {
+    return false
+  }
+  moveNativeChatComposerDraft(
+    structuredAgentSessionDraftScopeKey(facts.sessionId),
+    structuredAgentSessionDraftScopeKey(outcome.chat.sessionId)
+  )
+  activateAndRevealWorktree(parent.parentId, { sidebarRevealBehavior: 'auto' })
+  useAppStore.getState().closeUnifiedTab(tabId, {
+    recordInteraction: false,
+    preserveWorktreeSelection: true
+  })
   await removeIfUnused(facts.worktreeId, parent)
   return true
 }

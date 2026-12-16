@@ -2,8 +2,13 @@
 // show. A prompt with "approve-me" gets a Bash permission request with a localSettings suggestion; one
 // with "elicit-me" gets an MCP form; one with "offer-next" ends its reply with next steps. "run-calls <base64 JSON>" replays [{command, output}] as Bash calls
 // and their results. Every answer Forca sends back is logged for the spec to read.
+// Like Claude Code, it keeps each user prompt and assistant reply in a JSONL transcript at
+// `<CLAUDE_CONFIG_DIR or ~/.claude>/projects/<cwd, every non-alphanumeric char a '-'>/<session>.jsonl`,
+// so a chat fork can copy the conversation; `--resume` keeps appending to the same file.
 const { randomUUID } = require('node:crypto')
 const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
 
 const [log, ...args] = process.argv.slice(2)
 const record = (entry) => fs.appendFileSync(log, `${JSON.stringify(entry)}\n`)
@@ -24,7 +29,73 @@ function argValue(name) {
   return index === -1 ? undefined : args[index + 1]
 }
 const sessionId = argValue('--session-id') ?? argValue('--resume') ?? randomUUID()
-const write = (frame) => process.stdout.write(`${JSON.stringify(frame)}\n`)
+
+const claudeHome = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude')
+const transcriptPath = path.join(
+  claudeHome,
+  'projects',
+  process.cwd().replace(/[^a-zA-Z0-9]/g, '-'),
+  `${sessionId}.jsonl`
+)
+// The newest row's uuid, so each new row chains to it through `parentUuid`.
+let lastUuid
+function readLastUuid() {
+  try {
+    const lines = fs.readFileSync(transcriptPath, 'utf8').split('\n')
+    for (const line of lines.toReversed()) {
+      try {
+        const row = JSON.parse(line)
+        if (typeof row?.uuid === 'string') {
+          return row.uuid
+        }
+      } catch {
+        // A blank or torn line.
+      }
+    }
+  } catch {
+    // No transcript yet.
+  }
+  return null
+}
+function appendTranscript(frame) {
+  if ((frame.type !== 'user' && frame.type !== 'assistant') || !frame.uuid || !frame.message) {
+    return
+  }
+  if (lastUuid === undefined) {
+    lastUuid = readLastUuid()
+  }
+  const content = Array.isArray(frame.message.content) ? frame.message.content : []
+  const message =
+    frame.type === 'assistant'
+      ? {
+          type: 'message',
+          ...frame.message,
+          stop_reason: content.some((part) => part?.type === 'tool_use') ? 'tool_use' : 'end_turn',
+          stop_sequence: null,
+          usage: { input_tokens: 1, output_tokens: 1 }
+        }
+      : frame.message
+  const row = {
+    parentUuid: lastUuid,
+    isSidechain: false,
+    userType: 'external',
+    cwd: process.cwd(),
+    sessionId,
+    version: '2.1.280',
+    type: frame.type,
+    message,
+    uuid: frame.uuid,
+    timestamp: new Date().toISOString()
+  }
+  fs.mkdirSync(path.dirname(transcriptPath), { recursive: true })
+  fs.appendFileSync(transcriptPath, `${JSON.stringify(row)}\n`)
+  lastUuid = frame.uuid
+}
+
+const write = (frame) => {
+  appendTranscript(frame)
+  process.stdout.write(`${JSON.stringify(frame)}\n`)
+}
 const base = () => ({ uuid: randomUUID(), session_id: sessionId, parent_tool_use_id: null })
 const say = (text) => {
   write({

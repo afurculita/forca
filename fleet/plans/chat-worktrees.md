@@ -49,7 +49,17 @@ Code: `src/shared/fleet/chat-worktrees/chat-workspace-choice.ts` (the rule),
 - Then the worktree is removed if nothing was done in it: no tabs left, no nested workspaces, no edits, and no
   commits the parent's branch lacks (`fleetWorktreeMerge.isPristine`). The removal is not forced, so git itself
   refuses a worktree with edits. Otherwise it stays and a toast says so.
-- A chat that has started can't move. The host's chat fork refuses another workspace
-  (`structured-agent-session-fork-source.ts`, the location check), and Claude and Codex copy the conversation into
-  the source folder's own storage. Allowing it would mean changing that core session code. For a chat that did
-  work, use Merge into <parent>.
+
+## Moving a started chat back (LOCAL-286)
+
+- A started chat in a chat worktree gets "Continue in <parent>" in its footer menu (when its turn is not running).
+- It merges the worktree into the parent first (nothing to merge is fine; any other stop ends the move). Then it
+  forks the chat's latest reply into the parent, moves the draft, closes the old chat and removes the worktree if
+  it is now unused.
+- The session code allows this fork: Claude and Codex chats may fork into another workspace of the same host and
+  WSL distro (`src/main/fleet/chat-worktrees/cross-workspace-fork.ts`). Other agents and other hosts still refuse.
+- Claude: the copied conversation is written into the target folder's Claude projects folder, where Claude looks
+  when it resumes there, and the old worktree path inside it is rewritten to the parent's path, so the agent edits
+  the parent's files. A very long folder path needs an existing Claude projects folder (Claude hashes long names).
+- Codex: `thread/fork` gets the parent's folder as its working folder. Codex keeps old paths in its history; each
+  new turn tells it the new folder.

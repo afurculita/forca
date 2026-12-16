@@ -67,6 +67,8 @@ export type NativeChatForkSurface = NativeChatForkRowAction & {
 /** The rows' surface plus `/fork`: the same request, through the newest response still in context. */
 export type NativeChatPaneFork = NativeChatForkSurface & {
   forkLatest: () => NativeChatForkLatestOutcome
+  /** Forca fork: the same, continuing in another workspace (fleet/plans/chat-worktrees.md). */
+  forkLatestInto: (worktreeId: string) => Promise<NativeChatForkOutcome | undefined>
 }
 
 /** The chat's "Fork from this response"; undefined where its agent or host can't fork. */
@@ -114,9 +116,11 @@ export function useNativeChatFork(input: {
   const request = useCallback(
     (
       throughItemId: string,
-      side?: NativeChatSideChatRequest
+      side?: NativeChatSideChatRequest,
+      intoWorktreeId?: string
     ): Promise<NativeChatForkOutcome | undefined> => {
-      const { agent, sessionId, tabId, target, worktreeId } = latest.current
+      const { agent, sessionId, tabId, target } = latest.current
+      const worktreeId = intoWorktreeId ?? latest.current.worktreeId
       if (inFlight.current || readPending() !== null || !worktreeId || !isTuiAgent(agent)) {
         return Promise.resolve(undefined)
       }
@@ -179,24 +183,37 @@ export function useNativeChatFork(input: {
   useLayoutEffect(() => {
     forkableRef.current = forkableItemIds
   }, [forkableItemIds])
-  const forkLatest = useCallback((): NativeChatForkLatestOutcome => {
-    if (inFlight.current || readPending() !== null) {
-      return 'pending'
-    }
+  const latestForkItemId = useCallback((): string | undefined => {
     const { items, contextFloor, epoch } = latest.current
-    const throughItemId = nativeChatLatestForkItemId(items, {
+    return nativeChatLatestForkItemId(items, {
       contextFloorSequence: Math.max(
         latestAgentSessionContextClearSequence(items),
         agentSessionContextFloorSequence(contextFloor, epoch)
       ),
       forkableItemIds: nativeChatForkInventory(items).forkableItemIds
     })
+  }, [])
+  const forkLatest = useCallback((): NativeChatForkLatestOutcome => {
+    if (inFlight.current || readPending() !== null) {
+      return 'pending'
+    }
+    const throughItemId = latestForkItemId()
     if (!throughItemId) {
       return 'none'
     }
     request(throughItemId)
     return 'started'
-  }, [readPending, request])
+  }, [latestForkItemId, readPending, request])
+  // Forca fork: continue the chat in another workspace (fleet/plans/chat-worktrees.md).
+  const forkLatestInto = useCallback(
+    (worktreeId: string): Promise<NativeChatForkOutcome | undefined> => {
+      const throughItemId = latestForkItemId()
+      return throughItemId
+        ? request(throughItemId, undefined, worktreeId)
+        : Promise.resolve(undefined)
+    },
+    [latestForkItemId, request]
+  )
   const supportKind = support.kind
   const fork = support.kind === 'known' ? support.fork : undefined
   const inheritedOriginal = support.kind === 'known' && support.inheritedOriginal === true
@@ -218,12 +235,14 @@ export function useNativeChatFork(input: {
             forkableItemIds,
             inheritedThroughSequence,
             rowAction,
-            forkLatest
+            forkLatest,
+            forkLatestInto
           },
     [
       contextFloorSequence,
       forkableItemIds,
       forkLatest,
+      forkLatestInto,
       inheritedThroughSequence,
       input.agent,
       input.worktreeId,
