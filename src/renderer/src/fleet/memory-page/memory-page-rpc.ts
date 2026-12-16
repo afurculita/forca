@@ -91,6 +91,15 @@ export const memoryProjectKnowledgeRpc = {
         path
       })
     ).text,
+  /** Writes a new decision file the person approved; the repo path comes back. Never commits. */
+  saveDecision: async (scopeKey: string, decision: { title: string; text: string; date: string }) =>
+    (
+      await callRuntimeRpc<{ path: string }>(LOCAL, 'memory.projectKnowledge', {
+        scopeKey,
+        action: 'decide',
+        ...decision
+      })
+    ).path,
   setFolder: async (scopeKey: string, folder: string) =>
     (
       await callRuntimeRpc<{ folder: string }>(LOCAL, 'memory.projectKnowledge', {

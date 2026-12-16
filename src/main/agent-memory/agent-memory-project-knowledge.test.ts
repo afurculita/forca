@@ -1,7 +1,14 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { execFile } from 'node:child_process'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { promisify } from 'node:util'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import {
+  decisionFileName,
+  decisionFileText,
+  decisionTitle
+} from '../../shared/agent-memory/agent-memory-project-knowledge'
 import { createAgentMemoryFiles } from './agent-memory-files'
 import { agentMemoryInstructions } from './agent-memory-instructions'
 import { createAgentMemoryPrivate } from './agent-memory-private'
@@ -77,5 +84,51 @@ describe('project knowledge base', () => {
 
     const hits = await memory.search([scope()], 'local recall')
     expect(hits[0]?.file).toBe(join(repo(), 'docs/knowledge/decisions/2026-12-15-gbrain.md'))
+  })
+
+  it('proposes a title, a dated file name and frontmatter the index reads', () => {
+    const fact = 'Decided: GBrain is the local memory layer; Mem0 and Cognee stay optional'
+    expect(decisionTitle(fact.replace(/^Decided: /, ''))).toBe('GBrain is the local memory layer')
+    expect(decisionFileName('2026-12-13', 'GBrain is the local memory layer')).toBe(
+      '2026-12-13-gbrain-is-the-local-memory-layer.md'
+    )
+    expect(decisionFileName('soon', 'x')).toBeNull()
+    expect(
+      decisionFileText({
+        title: 'Use GBrain',
+        text: 'We use it.',
+        date: '2026-12-13',
+        source: null
+      })
+    ).toBe('---\nstatus: current\ndate: 2026-12-13\n---\n# Use GBrain\n\nWe use it.\n')
+  })
+
+  it('saves a decision file only as a new file, and leaves it uncommitted', async () => {
+    const git = (...args: string[]) =>
+      promisify(execFile)('git', args, { cwd: repo() }).then((out) => out.stdout)
+    await git('init', '-q')
+    await git('add', '-A')
+    await git(
+      '-c',
+      'user.name=t',
+      '-c',
+      'user.email=t@t',
+      '-c',
+      'commit.gpgsign=false',
+      'commit',
+      '-qm',
+      'base'
+    )
+    const knowledge = createAgentMemoryProjectKnowledge({ files: createAgentMemoryFiles() })
+    const decision = { title: 'GBrain for memory', text: '# GBrain\n', date: '2026-12-15' }
+
+    const first = await knowledge.saveDecision(scope(), decision)
+    const second = await knowledge.saveDecision(scope(), { ...decision, text: '# Again\n' })
+    expect(first).toBe('docs/knowledge/decisions/2026-12-15-gbrain-for-memory.md')
+    expect(second).toBe('docs/knowledge/decisions/2026-12-15-gbrain-for-memory-2.md')
+    expect(await readFile(join(repo(), first), 'utf8')).toBe('# GBrain\n')
+
+    expect(await git('rev-list', '--count', 'HEAD')).toBe('1\n')
+    expect(await git('status', '--porcelain')).toContain('?? docs/knowledge/decisions/2026-12-15-')
   })
 })

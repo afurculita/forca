@@ -22,9 +22,12 @@ const bodyOf = (text: string): string =>
 
 export function MemoryProjectKnowledge({
   scopeKey,
+  opened = null,
   rpc = memoryProjectKnowledgeRpc
 }: {
   scopeKey: string
+  /** A file just saved here (a repo path): the list reloads and opens it. */
+  opened?: string | null
   /** The calls behind the view; fixtures pass their own. */
   rpc?: MemoryProjectKnowledgeRpc
 }): React.JSX.Element {
@@ -43,16 +46,22 @@ export function MemoryProjectKnowledge({
       setError(memoryErrorMessage(caught))
     }
   }, [rpc, scopeKey])
+  const show = useCallback(
+    (path: string): void => {
+      void rpc.read(scopeKey, path).then(
+        (text) => setOpen({ path, text }),
+        (caught: unknown) => setError(memoryErrorMessage(caught))
+      )
+    },
+    [rpc, scopeKey]
+  )
   useEffect(() => {
-    void reload()
-  }, [reload])
-
-  const show = (path: string): void => {
-    void rpc.read(scopeKey, path).then(
-      (text) => setOpen({ path, text }),
-      (caught: unknown) => setError(memoryErrorMessage(caught))
-    )
-  }
+    void reload().then(() => {
+      if (opened) {
+        show(opened)
+      }
+    })
+  }, [reload, show, opened])
   const move = (folder: string): void => {
     void run(async () => {
       const moved = await memoryChange(() => rpc.setFolder(scopeKey, folder), reload)

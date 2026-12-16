@@ -109,9 +109,15 @@ export const MemoryKnowledge = lazyZodSchema(() =>
 export const MemoryProjectKnowledge = lazyZodSchema(() =>
   z.object({
     scopeKey: z.string().trim().min(1).max(200),
-    action: z.enum(['list', 'read', 'folder']),
+    action: z.enum(['list', 'read', 'folder', 'decide']),
     path: z.string().max(500).optional(),
-    folder: z.string().trim().min(1).max(200).optional()
+    folder: z.string().trim().min(1).max(200).optional(),
+    title: z.string().trim().min(1).max(200).optional(),
+    text: z.string().max(200_000).optional(),
+    date: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .optional()
   })
 )
 

@@ -10,6 +10,7 @@ import {
   knowledgeNoteTitle
 } from '../../../../shared/agent-memory/agent-memory-knowledge'
 import { MemoryPageBody } from './MemoryPage'
+import { MemorySaveDecisionDialog } from './MemorySaveDecisionDialog'
 import type { MemoryKnowledgeRpc, MemoryProjectKnowledgeRpc } from './memory-page-rpc'
 
 const you = [
@@ -182,8 +183,29 @@ const projectKnowledgeRpc: MemoryProjectKnowledgeRpc = {
     )
   }),
   read: async (_scopeKey, path) => repoFiles[path] ?? '',
+  saveDecision: async (_scopeKey, decision) => `docs/knowledge/decisions/${decision.date}-saved.md`,
   setFolder: async (_scopeKey, folder) => folder
 }
+
+// Save as decision file, open on a project decision: the path it will get, and its text.
+export const saveDecision = defineFixture({
+  width: 900,
+  render: () => (
+    <MemorySaveDecisionDialog
+      scopeKey="project:forca"
+      fact={{
+        text: 'Decided: GBrain is the local memory layer; Mem0 and Cognee stay optional',
+        words: 'GBrain is the local memory layer',
+        date: '2026-12-13',
+        source: 'Claude chat "memory layers"'
+      }}
+      onClose={() => undefined}
+      onSaved={() => undefined}
+      refresh={refresh}
+      rpc={projectKnowledgeRpc}
+    />
+  )
+})
 
 // The project in use with its knowledge base: decisions first, a replaced one faded.
 export const projectKnowledge = defineFixture({
