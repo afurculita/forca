@@ -28,21 +28,44 @@ async function unsaved(cwd: string): Promise<string[]> {
     .map((line) => line.slice(3))
 }
 
+/** True when both paths are different worktrees of one repo. */
+async function sameRepo(childPath: string, parentPath: string): Promise<boolean> {
+  const [childCommon, parentCommon] = await Promise.all([
+    gitOrNull(childPath, ['rev-parse', '--path-format=absolute', '--git-common-dir']),
+    gitOrNull(parentPath, ['rev-parse', '--path-format=absolute', '--git-common-dir'])
+  ])
+  return Boolean(
+    childCommon &&
+    parentCommon &&
+    path.resolve(childCommon) === path.resolve(parentCommon) &&
+    path.resolve(childPath) !== path.resolve(parentPath)
+  )
+}
+
+/** True when nothing was done in the child: no edits, and no commits its parent's branch lacks.
+ *  Removing such a worktree loses nothing. */
+export async function worktreeIsPristine(args: {
+  childPath: string
+  parentPath: string
+}): Promise<boolean> {
+  const { childPath, parentPath } = args
+  if (!(await sameRepo(childPath, parentPath))) {
+    return false
+  }
+  const parentBranch = await gitOrNull(parentPath, ['symbolic-ref', '--short', '-q', 'HEAD'])
+  if (!parentBranch || (await unsaved(childPath).catch(() => ['?'])).length > 0) {
+    return false
+  }
+  const ahead = await gitOrNull(childPath, ['rev-list', '--count', `${parentBranch}..HEAD`])
+  return ahead === '0'
+}
+
 export async function mergeWorktreeIntoParent(args: {
   childPath: string
   parentPath: string
 }): Promise<WorktreeMergeResult> {
   const { childPath, parentPath } = args
-  const [childCommon, parentCommon] = await Promise.all([
-    gitOrNull(childPath, ['rev-parse', '--path-format=absolute', '--git-common-dir']),
-    gitOrNull(parentPath, ['rev-parse', '--path-format=absolute', '--git-common-dir'])
-  ])
-  if (
-    !childCommon ||
-    !parentCommon ||
-    path.resolve(childCommon) !== path.resolve(parentCommon) ||
-    path.resolve(childPath) === path.resolve(parentPath)
-  ) {
+  if (!(await sameRepo(childPath, parentPath))) {
     return { ok: false, reason: 'not-same-repo' }
   }
   const [childBranch, parentBranch] = await Promise.all([

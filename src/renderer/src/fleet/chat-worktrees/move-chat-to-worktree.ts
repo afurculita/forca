@@ -10,11 +10,13 @@ import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-co
 import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
 import { createChatWorktree } from './chat-worktree-launch'
 import { whenNewChat } from './when-new-chat'
+import { mergeParentOf } from './merge-into-parent-action'
+import { removeIfUnused } from './remove-unused-chat-worktree'
 
 /** The chat's tab facts, or null when the tab is not a chat. */
-export function chatTabFacts(
-  tabId: string
-): { sessionId: string; agent: string; worktreeId: string } | null {
+type ChatTabFacts = { sessionId: string; agent: string; worktreeId: string }
+
+export function chatTabFacts(tabId: string): ChatTabFacts | null {
   const found = findTabAndWorktree(useAppStore.getState().unifiedTabsByWorktree, tabId)
   const tab = found?.tab
   if (!found || tab?.contentType !== 'agent-session' || !tab.entityId || !tab.agentSessionAgent) {
@@ -23,29 +25,23 @@ export function chatTabFacts(
   return { sessionId: tab.entityId, agent: tab.agentSessionAgent, worktreeId: found.worktreeId }
 }
 
-/** Makes a child worktree, opens a new chat of the same agent there with this chat's draft, and
- *  closes this chat. Returns false when nothing moved (the worktree could not be made). */
-export async function moveChatToOwnWorktree(tabId: string): Promise<boolean> {
-  const facts = chatTabFacts(tabId)
-  if (!facts || !isTuiAgent(facts.agent)) {
-    return false
-  }
-  const childId = await createChatWorktree(facts.worktreeId)
-  if (!childId) {
+/** Opens a new chat of the same agent in `targetId` with this chat's draft, and closes this chat. */
+function moveChatInto(tabId: string, facts: ChatTabFacts, targetId: string): boolean {
+  if (!isTuiAgent(facts.agent)) {
     return false
   }
   const fromScope = structuredAgentSessionDraftScopeKey(facts.sessionId)
   // The draft (text and images) follows once the new chat has its session id.
-  whenNewChat(childId, (newSessionId) => {
+  whenNewChat(targetId, (newSessionId) => {
     moveNativeChatComposerDraft(fromScope, structuredAgentSessionDraftScopeKey(newSessionId))
   })
   const result = launchAgentInNewTabWithOutcome({
     requestId: createNonSecureContextUuid(),
     agent: facts.agent,
-    worktreeId: childId,
+    worktreeId: targetId,
     requestedSurface: 'chat',
     beforeSurfaceOpen: () =>
-      activateAndRevealWorktree(childId, {
+      activateAndRevealWorktree(targetId, {
         sidebarRevealBehavior: 'auto',
         providesInitialSurface: true
       }) !== false
@@ -57,5 +53,27 @@ export async function moveChatToOwnWorktree(tabId: string): Promise<boolean> {
     recordInteraction: false,
     preserveWorktreeSelection: true
   })
+  return true
+}
+
+/** Makes a child worktree and moves this chat into it. False when nothing moved. */
+export async function moveChatToOwnWorktree(tabId: string): Promise<boolean> {
+  const facts = chatTabFacts(tabId)
+  if (!facts || !isTuiAgent(facts.agent)) {
+    return false
+  }
+  const childId = await createChatWorktree(facts.worktreeId)
+  return childId ? moveChatInto(tabId, facts, childId) : false
+}
+
+/** Moves this chat back into the workspace its worktree came from, then removes the worktree if
+ *  nothing was done in it. False when nothing moved. */
+export async function moveChatBackToParent(tabId: string): Promise<boolean> {
+  const facts = chatTabFacts(tabId)
+  const parent = facts ? mergeParentOf(useAppStore.getState(), facts.worktreeId) : null
+  if (!facts || !parent || !moveChatInto(tabId, facts, parent.parentId)) {
+    return false
+  }
+  await removeIfUnused(facts.worktreeId, parent)
   return true
 }

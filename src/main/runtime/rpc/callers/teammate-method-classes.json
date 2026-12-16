@@ -1004,6 +1004,7 @@
     "fleetIcons.aiPick",
     "fleetSubagentSummary.summarize",
     "fleetWorktreeMerge.intoParent",
+    "fleetWorktreeMerge.isPristine",
     "fleetTabChat.ask",
     "fleetTabChat.command",
     "fleetTabChat.guardTerminal",

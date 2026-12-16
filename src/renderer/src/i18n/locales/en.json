@@ -37185,7 +37185,10 @@
       "mergeNothing": "Nothing to merge: this worktree has no commits that {{branch}} lacks.",
       "mergeConflict": "Rebasing onto {{branch}} hit conflicts, so nothing changed. Ask the agent to rebase onto {{branch}} and fix them.",
       "mergeParentMoved": "{{branch}} could not move forward, so {{name}} is unchanged.",
-      "mergeNotPossible": "These two workspaces cannot be merged: both need to be on a branch of one repo."
+      "mergeNotPossible": "These two workspaces cannot be merged: both need to be on a branch of one repo.",
+      "workInParent": "Work in {{name}}",
+      "workInParentHint": "Moves this chat and its draft back. This worktree goes if nothing was done in it.",
+      "worktreeKept": "The worktree {{name}} stays: something was done in it. Remove it from the sidebar when you are done."
     },
     "sidebarCommands": {
       "edit": "Edit",

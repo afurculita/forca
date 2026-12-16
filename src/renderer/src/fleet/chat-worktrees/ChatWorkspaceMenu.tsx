@@ -1,7 +1,7 @@
 // Forca fork: while a chat is empty, the composer footer's folder chip is a menu: work here, or in
 // its own worktree (fleet/plans/chat-worktrees.md, phase 2).
 import { useState } from 'react'
-import { Check, ChevronDown, Copy, Folder, GitBranchPlus, GitMerge } from 'lucide-react'
+import { Check, ChevronDown, Copy, Folder, GitBranchPlus, GitMerge, Undo2 } from 'lucide-react'
 import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { canBranchChatWorktree } from './chat-worktree-launch'
 import { useChatIsEmpty } from './chat-empty-registry'
-import { moveChatToOwnWorktree } from './move-chat-to-worktree'
+import { moveChatBackToParent, moveChatToOwnWorktree } from './move-chat-to-worktree'
 import { mergeIntoParent, mergeParentName } from './merge-into-parent-action'
 
 /** True when an empty chat here can move into its own worktree. */
@@ -60,9 +60,12 @@ export function ChatWorkspaceMenu({
   const [moving, setMoving] = useState(false)
   const canMove = useCanMove(terminalTabId, worktreeId, isWorking)
   const parentName = useAppStore((state) => mergeParentName(state, worktreeId))
-  const move = (): void => {
+  const empty = useChatIsEmpty(terminalTabId)
+  // An empty chat in a chat worktree goes back to its parent instead of nesting deeper.
+  const canMoveBack = empty && !isWorking && parentName !== null
+  const move = (run: (tabId: string) => Promise<boolean>): void => {
     setMoving(true)
-    void moveChatToOwnWorktree(terminalTabId).finally(() => setMoving(false))
+    void run(terminalTabId).finally(() => setMoving(false))
   }
   return (
     <DropdownMenu>
@@ -88,8 +91,24 @@ export function ChatWorkspaceMenu({
           <Check className="size-3.5" aria-hidden />
           {t('fleet.chatWorktrees.workHere', 'Work here')}
         </DropdownMenuItem>
-        {canMove ? (
-          <DropdownMenuItem onSelect={move}>
+        {canMoveBack ? (
+          <DropdownMenuItem onSelect={() => move(moveChatBackToParent)} data-forca-chat-move-back>
+            <Undo2 className="size-3.5" aria-hidden />
+            <span className="flex flex-col">
+              <span>
+                {t('fleet.chatWorktrees.workInParent', 'Work in {{name}}', { name: parentName })}
+              </span>
+              <span className="text-2xs text-muted-foreground">
+                {t(
+                  'fleet.chatWorktrees.workInParentHint',
+                  'Moves this chat and its draft back. This worktree goes if nothing was done in it.'
+                )}
+              </span>
+            </span>
+          </DropdownMenuItem>
+        ) : null}
+        {canMove && !canMoveBack ? (
+          <DropdownMenuItem onSelect={() => move(moveChatToOwnWorktree)}>
             <GitBranchPlus className="size-3.5" aria-hidden />
             <span className="flex flex-col">
               <span>{t('fleet.chatWorktrees.workOwn', 'Work in its own worktree')}</span>

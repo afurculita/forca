@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdtempSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { expect } from '@stablyai/playwright-test'
@@ -249,4 +249,77 @@ test('Merge into the parent moves the parent branch to the chat worktree commits
   expect(git(paths.parent, 'rev-parse', 'HEAD')).toBe(childHead)
   await expect(orcaPage.getByRole('button', { name: 'Remove worktree' })).toBeVisible(T)
   await orcaPage.screenshot({ path: '/tmp/forca-chat-worktrees-merged.png' })
+})
+
+test('an empty chat in its own worktree moves back, and the unused worktree goes', async ({
+  orcaPage
+}) => {
+  const T = { timeout: 30_000 }
+  await waitForSessionReady(orcaPage)
+  await dismissSetupScriptPrompts(orcaPage)
+  await waitForActiveWorktree(orcaPage)
+  await orcaPage.evaluate(async (claude) => {
+    await window.__store!.getState().updateSettings({
+      nativeChatProviders: { claude: true, codex: true },
+      defaultTuiAgent: 'claude',
+      claudeCodeThemeSyncOffer: 'settled',
+      agentCmdOverrides: { claude },
+      nativeChatComposerDetails: true,
+      chatWorkspace: 'own'
+    })
+  }, wrapperPath)
+  const parentId = await orcaPage.evaluate(() => window.__store!.getState().activeWorktreeId ?? '')
+
+  await orcaPage.getByRole('button', { name: 'New tab', exact: true }).last().click({ force: true })
+  await orcaPage
+    .getByRole('menuitem', { name: /^Claude(?:\s|$)/ })
+    .first()
+    .click({ force: true })
+  await dismissSetupScriptPrompts(orcaPage)
+  await expect
+    .poll(() => orcaPage.evaluate(() => window.__store!.getState().activeWorktreeId ?? ''), T)
+    .not.toBe(parentId)
+  const child = await orcaPage.evaluate(() => {
+    const state = window.__store!.getState()
+    const id = state.activeWorktreeId ?? ''
+    return { id, path: state.getKnownWorktreeById(id)?.path ?? '' }
+  })
+  expect(existsSync(child.path)).toBe(true)
+
+  const chatBox = orcaPage.locator('[data-native-chat-root="true"]').last().getByRole('textbox')
+  await expect(chatBox).toBeVisible(T)
+  await chatBox.click({ force: true })
+  await orcaPage.keyboard.type('back to main please')
+  await orcaPage.locator('[data-forca-chat-workspace-menu]').click()
+  const back = orcaPage.locator('[data-forca-chat-move-back]')
+  await expect(back).toBeVisible(T)
+  await expect(orcaPage.getByRole('menuitem', { name: /Work in its own worktree/ })).toHaveCount(0)
+  await orcaPage.screenshot({ path: '/tmp/forca-chat-worktrees-back-menu.png' })
+  await back.click()
+
+  await expect
+    .poll(() => orcaPage.evaluate(() => window.__store!.getState().activeWorktreeId ?? ''), T)
+    .toBe(parentId)
+  const movedBox = orcaPage.locator('[data-native-chat-root="true"]').last().getByRole('textbox')
+  await expect(movedBox).toHaveText('back to main please', T)
+  await expect
+    .poll(
+      () =>
+        orcaPage.evaluate(
+          (id) => Boolean(window.__store!.getState().getKnownWorktreeById(id)),
+          child.id
+        ),
+      T
+    )
+    .toBe(false)
+  await expect.poll(() => existsSync(child.path), T).toBe(false)
+  const parentChats = await orcaPage.evaluate(
+    (id) =>
+      (window.__store!.getState().unifiedTabsByWorktree[id] ?? []).filter(
+        (tab) => tab.contentType === 'agent-session'
+      ).length,
+    parentId
+  )
+  expect(parentChats).toBe(1)
+  await orcaPage.screenshot({ path: '/tmp/forca-chat-worktrees-back.png' })
 })
