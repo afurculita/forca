@@ -31,4 +31,18 @@ describe('workspaceOpenTabs', () => {
     const owners = { page: { chat: 'session:gone' as const, by: 'agent' as const, at: 1 } }
     expect(ids(workspaceOpenTabs([page], new Set(), owners))).toEqual(['page'])
   })
+
+  it('leaves out shared tabs while a room is listed, since its Shared group shows them', () => {
+    const shared = { ids: new Set(['page']), isRoom: (chat: string) => chat === 'session:sess1' }
+    expect(ids(workspaceOpenTabs(tabs, new Set(['pty-cli']), {}, shared))).toEqual([
+      'shell',
+      'file'
+    ])
+    const noRoom = { ids: new Set(['page']), isRoom: () => false }
+    expect(ids(workspaceOpenTabs(tabs, new Set(['pty-cli']), {}, noRoom))).toEqual([
+      'page',
+      'shell',
+      'file'
+    ])
+  })
 })

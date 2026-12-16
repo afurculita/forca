@@ -120,6 +120,8 @@ test('a shared page shows in every room, and giving it to one room takes it out 
       .poll(async () => (await savedOwners(orcaPage, worktreeId)).shared?.[a1]?.from)
       .toBe(chatA.key)
     expect((await savedOwners(orcaPage, worktreeId)).links?.[a1]).toBeUndefined()
+    // The rooms' Shared group lists it, so the Tabs list (views outside any room) does not.
+    await expect(orcaPage.locator(`[data-forca-workspace-open-tab="${a1}"]`)).toHaveCount(0)
     const pagesBefore = await guests(electronApp)
 
     // Room B shows it too, first in its tree (in the Shared group), and the page did not load again.
