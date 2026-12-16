@@ -1,6 +1,7 @@
 // What a chat is told about the shared memory at launch: how to use it, then each scope's lines
 // quoted as notes, so text saved from a page can never pose as Orca's or the person's words.
 import { untrustedContent } from '../../shared/quoted-text-fence'
+import { projectKnowledgeIndexText } from '../../shared/agent-memory/agent-memory-project-knowledge'
 import { agentMemoryTopicDirectory } from '../../shared/agent-memory/agent-memory-topic-directory'
 import type { AgentMemoryShown } from './agent-memory-service'
 
@@ -36,7 +37,7 @@ export function agentMemoryInstructions(
     const more =
       scope.omitted > 0 ? `\n(${scope.omitted} more lines not loaded; search for them)` : ''
     // Forca fork: topics not loaded, as a directory: what each holds and when to load it.
-    const held = agentMemoryTopicDirectory(scope.held)
+    const held = `${agentMemoryTopicDirectory(scope.held)}${projectKnowledgeIndexText(scope.knowledge)}`
     const lines = scope.lines.length > 0 ? scope.lines.join('\n') : '(empty)'
     return untrustedContent(`shared memory, ${scope.label}`, `${lines}${more}${held}`)
   })

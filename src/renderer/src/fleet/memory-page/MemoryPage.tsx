@@ -13,7 +13,7 @@ import {
 import type { AgentMemoryOverview } from '../../../../shared/agent-memory/agent-memory-overview-types'
 import type { AgentMemoryHistoryRowView } from '../../../../shared/agent-memory/agent-memory-overview-types'
 import { closeMemoryPage, type MemoryPageTab, useMemoryPageTarget } from './memory-page-open'
-import type { MemoryKnowledgeRpc } from './memory-page-rpc'
+import type { MemoryKnowledgeRpc, MemoryProjectKnowledgeRpc } from './memory-page-rpc'
 import { memoryShelves } from './memory-page-shelves'
 import { MemoryHistoryView } from './MemoryHistoryView'
 import { MemoryInboxBanner } from './MemoryInboxBanner'
@@ -31,6 +31,7 @@ export function MemoryPageBody({
   initialView,
   initialQuery = '',
   knowledgeRpc,
+  projectKnowledgeRpc,
   historyLoad
 }: {
   overview: AgentMemoryOverview
@@ -43,6 +44,7 @@ export function MemoryPageBody({
   initialQuery?: string
   /** Fixtures: the notes' and history's calls. */
   knowledgeRpc?: MemoryKnowledgeRpc
+  projectKnowledgeRpc?: MemoryProjectKnowledgeRpc
   historyLoad?: () => Promise<AgentMemoryHistoryRowView[]>
 }): React.JSX.Element {
   const t = useTranslate()
@@ -150,6 +152,7 @@ export function MemoryPageBody({
             labels={labels}
             topics={overview.topics}
             highlight={view.highlight ?? null}
+            {...(projectKnowledgeRpc ? { knowledgeRpc: projectKnowledgeRpc } : {})}
             refresh={refresh}
           />
         )

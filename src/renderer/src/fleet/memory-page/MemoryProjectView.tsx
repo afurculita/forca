@@ -1,8 +1,8 @@
 // Forca fork: a project on the Memory page: proposals for it waiting for an OK, one add box, then
 // everything agents learned in this repo by kind, each box with its facts in full and a line to add
-// one; then where the project's knowledge base goes.
+// one; then the project's knowledge base in its repo, read only.
 import { useRef, useState } from 'react'
-import { BookOpen, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import type { AgentMemoryInboxEntry } from '../../../../shared/agent-memory/agent-memory-inbox'
 import type { AgentMemoryTopic } from '../../../../shared/agent-memory/agent-memory-topics'
@@ -11,6 +11,8 @@ import type { MemoryShelf } from './memory-page-shelves'
 import { MemoryComposer, type MemoryComposerKind } from './MemoryComposer'
 import { MemoryFactRow } from './MemoryFactRow'
 import { MemoryInboxBanner } from './MemoryInboxBanner'
+import { MemoryProjectKnowledge } from './MemoryProjectKnowledge'
+import type { MemoryProjectKnowledgeRpc } from './memory-page-rpc'
 
 // A project fact's kind is its box.
 const KIND_OF_TOPIC: Record<string, string> = {
@@ -27,6 +29,7 @@ export function MemoryProjectView({
   labels,
   topics,
   highlight = null,
+  knowledgeRpc,
   refresh
 }: {
   shelf: MemoryShelf
@@ -35,6 +38,8 @@ export function MemoryProjectView({
   labels: ReadonlyMap<string, string>
   topics: readonly AgentMemoryTopic[]
   highlight?: string | null
+  /** Fixtures: the knowledge base's calls. */
+  knowledgeRpc?: MemoryProjectKnowledgeRpc
   refresh: () => Promise<void>
 }): React.JSX.Element {
   const t = useTranslate()
@@ -130,19 +135,11 @@ export function MemoryProjectView({
             )
           })}
         </div>
-        <div className="flex items-center gap-3 rounded-xl border border-dashed border-border px-3.5 py-3 text-[13px] text-muted-foreground">
-          <BookOpen className="size-4 shrink-0" />
-          <p>
-            <span className="font-medium text-foreground">
-              {t('fleet.memoryPage.projectKnowledge', 'Project knowledge')}
-            </span>{' '}
-            ·{' '}
-            {t(
-              'fleet.memoryPage.projectKnowledgeSoon',
-              'Specs and decisions kept in this repo. Coming next: read them here, and save a decision as a file.'
-            )}
-          </p>
-        </div>
+        <MemoryProjectKnowledge
+          key={shelf.key}
+          scopeKey={shelf.key}
+          {...(knowledgeRpc ? { rpc: knowledgeRpc } : {})}
+        />
       </div>
     </>
   )

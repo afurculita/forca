@@ -3,6 +3,7 @@
 // facts are read rules first, then topic by topic, so the cap drops the least useful facts.
 import { loadedBotMemoryLines } from '../../shared/bot-memory-lines'
 import { AGENT_MEMORY_LOADED_LINE_CAP } from '../../shared/agent-memory/agent-memory-facts'
+import type { ProjectKnowledgeIndex } from '../../shared/agent-memory/agent-memory-project-knowledge'
 import type { AgentMemoryHeldTopic } from '../../shared/agent-memory/agent-memory-topic-directory'
 import { orderForSession } from '../../shared/agent-memory/agent-memory-topic-sort'
 import { linesForSession } from '../../shared/agent-memory/agent-memory-topics'
@@ -18,6 +19,8 @@ export type AgentMemoryShown = {
   omitted: number
   /** Forca fork: facts left out because their topic is read only by search, per topic id. */
   held?: AgentMemoryHeldTopic[]
+  /** Forca fork: the project's knowledge base in its repo, as a short index. */
+  knowledge?: ProjectKnowledgeIndex
 }
 
 export async function shownScope(

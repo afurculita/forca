@@ -2,11 +2,15 @@ import { defineFixture } from '../../component-fixtures/component-fixture'
 import type { AgentMemoryOverview } from '../../../../shared/agent-memory/agent-memory-overview-types'
 import { mergeAgentMemoryTopics } from '../../../../shared/agent-memory/agent-memory-topics'
 import {
+  projectKnowledgeFile,
+  sortProjectKnowledge
+} from '../../../../shared/agent-memory/agent-memory-project-knowledge'
+import {
   knowledgeNoteMatch,
   knowledgeNoteTitle
 } from '../../../../shared/agent-memory/agent-memory-knowledge'
 import { MemoryPageBody } from './MemoryPage'
-import type { MemoryKnowledgeRpc } from './memory-page-rpc'
+import type { MemoryKnowledgeRpc, MemoryProjectKnowledgeRpc } from './memory-page-rpc'
 
 const you = [
   '# Memory',
@@ -158,6 +162,40 @@ const knowledgeRpc: MemoryKnowledgeRpc = {
   write: async (note) => note.name ?? 'new.md',
   remove: async () => undefined
 }
+
+const repoFiles: Record<string, string> = {
+  'docs/knowledge/decisions/2026-12-15-gbrain-for-memory.md':
+    '---\nstatus: current\ndate: 2026-12-15\n---\n# GBrain is the local memory layer\n\nWe use GBrain for local recall. Mem0 and Cognee stay optional.\n',
+  'docs/knowledge/decisions/2026-11-02-sqlite-for-memory.md':
+    '---\nstatus: replaced\ndate: 2026-11-02\nreplaced_by: 2026-12-15-gbrain-for-memory.md\n---\n# SQLite for memory\n',
+  'docs/knowledge/specs/shared-memory.md':
+    '# One memory shared by every agent\n\n## The goal\n\nEvery agent the person runs reads the same notes.\n'
+}
+const projectKnowledgeRpc: MemoryProjectKnowledgeRpc = {
+  list: async () => ({
+    folder: 'docs/knowledge',
+    onThisMachine: true,
+    files: sortProjectKnowledge(
+      Object.entries(repoFiles).map(([path, text]) =>
+        projectKnowledgeFile(path, text, '2026-12-16T09:00:00.000Z')
+      )
+    )
+  }),
+  read: async (_scopeKey, path) => repoFiles[path] ?? '',
+  setFolder: async (_scopeKey, folder) => folder
+}
+
+// The project in use with its knowledge base: decisions first, a replaced one faded.
+export const projectKnowledge = defineFixture({
+  width: 1200,
+  render: () => (
+    <MemoryPageBody
+      overview={overview}
+      refresh={refresh}
+      projectKnowledgeRpc={projectKnowledgeRpc}
+    />
+  )
+})
 
 // General notes, one open: read as a document, with Edit.
 export const generalNotes = defineFixture({
