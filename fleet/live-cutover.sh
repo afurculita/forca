@@ -13,7 +13,9 @@
 #    FORCA_LIVE_ONLY=1, which lets it become the default browser.
 # 3. Points `orca` on PATH (/opt/homebrew/bin/orca) at the source CLI on that profile.
 # 4. Tells macOS that Forca Dev opens orca:// and web links, and that Forca.app no longer does.
-# 5. Stops what is left of Forca Dev on orca-dev (its test terminals), so its app bundle is
+# 5. Moves the installed app aside as "/Applications/Forca Backup.app" (the daily update keeps it
+#    current), so the one Forca in Spotlight and the Dock is the live build's launcher, Forca.app.
+# 6. Stops what is left of Forca Dev on orca-dev (its test terminals), so its app bundle is
 #    rebuilt with the link types, then starts it. Terminals the installed app kept running are
 #    handed over to it.
 #
@@ -30,6 +32,7 @@ only_flag="$state_dir/only"
 old_link_file="$state_dir/orca-link-before"
 real_profile="$HOME/Library/Application Support/orca"
 installed_app="/Applications/Forca.app"
+backup_app="/Applications/Forca Backup.app"
 installed_id="com.stablyai.orca"
 cli_link="/opt/homebrew/bin/orca"
 lsregister="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
@@ -43,6 +46,34 @@ stop_forca_dev() {
   sleep 3
   pkill -f "$repo_root/out/electron-dev/" 2>/dev/null || true
   sleep 2
+}
+
+# True for a real Forca build (not the Dock launcher fleet/live-install.sh makes).
+is_forca_build() {
+  [ "$(defaults read "$1/Contents/Info.plist" CFBundleIdentifier 2>/dev/null)" = "$installed_id" ]
+}
+
+# The installed app becomes the backup; the Forca.app name is left for the launcher.
+move_installed_aside() {
+  if [ -d "$installed_app" ] && is_forca_build "$installed_app"; then
+    if [ -e "$backup_app" ]; then
+      # The daily update may have filled the backup already; then this copy is not needed.
+      local version_key=CFBundleShortVersionString
+      if [ "$(defaults read "$installed_app/Contents/Info.plist" $version_key)" = \
+        "$(defaults read "$backup_app/Contents/Info.plist" $version_key 2>/dev/null)" ]; then
+        "$lsregister" -u "$installed_app" 2>/dev/null || true
+        rm -rf "$installed_app"
+        say "$backup_app already has this version; removed $installed_app"
+        return 0
+      fi
+      say "both $installed_app and $backup_app exist, with different versions; leaving them."
+      return 1
+    fi
+    "$lsregister" -u "$installed_app" 2>/dev/null || true
+    mv "$installed_app" "$backup_app"
+    "$lsregister" -u "$backup_app" 2>/dev/null || true
+    say "moved the installed app to $backup_app"
+  fi
 }
 
 installed_running() {
@@ -66,6 +97,11 @@ case "${1:-switch}" in
 
   switch)
     if [ -e "$only_flag" ]; then
+      # Switched before the backup name existed: tidy up names only.
+      if [ -d "$installed_app" ] && is_forca_build "$installed_app"; then
+        move_installed_aside
+        "$repo_root/fleet/live-install.sh"
+      fi
       say "already switched. Use \`fleet/live-cutover.sh back\` to undo."
       exit 0
     fi
@@ -87,8 +123,8 @@ case "${1:-switch}" in
     # `orca` on PATH: remember where it pointed, then use the source CLI on the real profile.
     [ -L "$cli_link" ] && readlink "$cli_link" >"$old_link_file"
     ln -sfn "$repo_root/out/bin/orca" "$cli_link"
-    # Forca.app stays on disk as a fallback, but no longer opens links.
-    [ -d "$installed_app" ] && "$lsregister" -u "$installed_app" 2>/dev/null || true
+    # The installed app stays on disk as a fallback, but no longer opens links.
+    move_installed_aside
     stop_forca_dev
     "$repo_root/fleet/live-install.sh"
     say "waiting for Forca Dev to start…"
@@ -107,8 +143,11 @@ case "${1:-switch}" in
       exit 0
     fi
     rm -f "$only_flag"
-    # The login item goes back to the orca-dev profile; that restarts Forca Dev.
+    # The login item goes back to the orca-dev profile; that restarts Forca Dev. It also makes the
+    # launcher "Forca Dev.app" again and removes the Forca.app launcher.
     stop_forca_dev
+    if [ -d "$installed_app" ] && ! is_forca_build "$installed_app"; then rm -rf "$installed_app"; fi
+    if [ -d "$backup_app" ] && [ ! -e "$installed_app" ]; then mv "$backup_app" "$installed_app"; fi
     "$repo_root/fleet/live-install.sh"
     if [ -s "$old_link_file" ]; then
       ln -sfn "$(cat "$old_link_file")" "$cli_link"

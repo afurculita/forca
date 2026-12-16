@@ -1,9 +1,9 @@
 // Forca fork: the link types the packaged Forca declares (orca://, and http/https for the link
 // window), so the dev app can open them too once it runs as the only Forca
-// (fleet/plans/live-build.md, step 2). It is named Forca Dev in the menu bar, Finder and
+// (fleet/plans/live-build.md, step 2). It is named Forca in the menu bar, Finder and
 // notifications; these come after upstream's name patches, so they win. Constant on every
 // branch: Info.plist bytes are signed.
-export const FLEET_DEV_BUNDLE_NAME = 'Forca Dev'
+export const FLEET_DEV_BUNDLE_NAME = 'Forca'
 
 export function getFleetDevBundlePlistPatches() {
   return [

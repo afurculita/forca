@@ -1,6 +1,7 @@
 import type { BrowserWindow } from 'electron'
 import { isAgentStatusState } from '#shared/agent-status/contracts/agent-status-types'
 import { MAIN_WINDOW_KEY, type WorkspaceIdentity } from '#shared/window-ownership/window-claims'
+import { forcaBrandShown } from '#shared/fleet/forca-brand'
 import { installBotWindowTitleNeedsYouSync } from './bot-window-title-needs-you'
 import { mainI18n, translateMain } from '../i18n/main-i18n'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
@@ -89,7 +90,7 @@ export function installWindowTitleCoordinator(source: WindowTitleSource): {
       }
       preventHtmlTitleOverwrite(entry.window)
       try {
-        entry.window.setTitle(title)
+        entry.window.setTitle(forcaBrandShown(title)) // Forca fork: the title says Forca
       } catch {
         // Ignore disposed windows during shutdown.
       }
