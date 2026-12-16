@@ -61,6 +61,51 @@ export function findBrowserPageTab(
   return null
 }
 
+/** A path with forward slashes, decoded when the tab key is URL-encoded (`%2Fsrc%2Fa.ts`). */
+function slashPath(value: string): string {
+  let decoded = value
+  try {
+    decoded = decodeURIComponent(value)
+  } catch {
+    // Not encoded after all; match it as it is.
+  }
+  return decoded.replaceAll('\\', '/')
+}
+
+/**
+ * The tab a chat's `orca file open` or `orca terminal create` just made: a terminal by its tab
+ * id; a file or diff by its path in the workspace (the tab's entity is the absolute path), the
+ * newest when it is open twice.
+ */
+export function findOpenedFileOrTerminalTab(
+  state: Pick<BrowserLookupState, 'unifiedTabsByWorktree'>,
+  opened: { worktreeId?: string; relativePath?: string; terminalTabId?: string }
+): { worktreeId: string; tab: Tab } | null {
+  const { worktreeId, relativePath, terminalTabId } = opened
+  if (!worktreeId) {
+    return null
+  }
+  const tabs = state.unifiedTabsByWorktree[worktreeId] ?? []
+  let tab: Tab | undefined
+  if (terminalTabId) {
+    tab = tabs.find(
+      (candidate) =>
+        candidate.contentType === 'terminal' &&
+        (candidate.entityId === terminalTabId || candidate.id === terminalTabId)
+    )
+  } else if (relativePath) {
+    const tail = `/${slashPath(relativePath)}`
+    tab = tabs
+      .filter(
+        (candidate) =>
+          (candidate.contentType === 'editor' || candidate.contentType === 'diff') &&
+          slashPath(candidate.entityId).includes(tail)
+      )
+      .sort((a, b) => b.createdAt - a.createdAt)[0]
+  }
+  return tab ? { worktreeId, tab } : null
+}
+
 /** What to keep of a tab that just closed, read from the state before it closed. */
 export function closedTabSnapshot(
   state: TabLookupState,

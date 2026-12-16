@@ -55,6 +55,7 @@ import { getTerminalHandle } from './terminal-selector'
 import { revealPairedTerminalOnLocalDesktop } from './paired-terminal-desktop-reveal'
 import { terminalCloseHandler } from './terminal-close'
 import { terminalSendHandler } from './terminal-send'
+import { fleetTabOwnerParams } from '../../shared/fleet/chat-rooms/tab-owner-ids'
 
 // Long terminal waits must outlive the ordinary transport timeout.
 const DEFAULT_TERMINAL_WAIT_RPC_TIMEOUT_MS = 5 * 60 * 1000
@@ -220,6 +221,8 @@ export const TERMINAL_HANDLERS: Record<string, CommandHandler> = {
         ...(focus ? { presentation: 'focused' } : {}),
         ...(callerPaneKey ? { callerPaneKey } : {}),
         ...(flags.has('keep-open') ? { keepOpen: true } : {}),
+        // Forca fork: the chat running this command, so the terminal lists under it.
+        ...fleetTabOwnerParams(process.env),
         // Compat: hosts before v1.4.211 (#22384) need renderer startup replies; remove once unsupported.
         ...(useRendererBackedInteractiveTerminal ? { rendererBacked: true, activate: focus } : {})
       },

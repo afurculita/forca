@@ -729,6 +729,18 @@
     "filePath": "src/renderer/src/fleet/browser/space-tabs/WorkspaceOpenTabRows.tsx"
   },
   {
+    "filePath": "src/renderer/src/fleet/browser/space-tabs/TabRowMenu.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/browser/space-tabs/LeftOpenMark.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/browser/space-tabs/LeftOpenReview.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/browser/space-tabs/chat-close-offer.ts"
+  },
+  {
     "filePath": "src/renderer/src/fleet/spaces/space-folder-actions.ts"
   },
   {
