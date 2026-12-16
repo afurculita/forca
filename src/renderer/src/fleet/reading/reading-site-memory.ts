@@ -1,13 +1,14 @@
 // Forca fork: per-site memory for reading mode (fleet/plans/reading-mode.md, rule 5 and step 3). The
 // remembered sites live in localStorage only. Leaving a page while in the view keeps its site;
-// leaving the view on purpose forgets it. A page the person left on purpose is not opened again
-// by itself until its address changes.
+// leaving the view on purpose stops it opening by itself. A page the person left on purpose is not
+// opened again by itself until its address changes.
 import { create } from 'zustand'
 import { useAppStore } from '@/store/index'
 import type { ReadingShape } from '../../../../shared/fleet/reading/reading-plan'
 import {
   READING_SITES_KEY,
   stopAutoOpen,
+  forgetSite,
   leaveKeepsSite,
   parseReadingSites,
   readingSiteKey,
@@ -54,6 +55,16 @@ export function rememberReadingSite(host: string): void {
 /** The site stops opening in the view by itself; its "Show as" pick stays until "Auto". */
 export function forgetReadingSite(host: string): void {
   useReadingSites.getState().update((sites) => stopAutoOpen(sites, host))
+}
+
+/** Settings › Browser: the site is forgotten, with its "Show as" pick. */
+export function dropReadingSite(host: string): void {
+  useReadingSites.getState().update((sites) => forgetSite(sites, host))
+}
+
+/** Settings › Browser: every site is forgotten. */
+export function dropAllReadingSites(): void {
+  useReadingSites.getState().update((sites) => (Object.keys(sites).length > 0 ? {} : sites))
 }
 
 /** The "Show as" pick for the site of `url`; null goes back to the agent's choice. */

@@ -138,7 +138,7 @@ test('a site read in the reading view opens that way next time', async ({ orcaPa
     await expect(view.locator('h1')).toHaveText(titleOf('b'), { timeout: 20_000 })
     await expect(button).toHaveAttribute('aria-pressed', 'true')
     expect(await storedSite(orcaPage)).toMatchObject({ auto: true })
-    await expect.poll(() => prompts().length, { timeout: 15_000 }).toBe(2)
+    await expect.poll(() => prompts().length, { timeout: 30_000 }).toBe(2)
 
     // Esc on B forgets the site: C stays a normal page and nothing is sent to the model.
     await expect

@@ -7,6 +7,8 @@ import { getBrowserPasswordsSearchEntry } from './passwords/browser-passwords-co
 import { getBrowserMemorySaverSearchEntry } from './browser-memory-saver-search'
 import { getBrowserExtensionsSearchEntry } from './extensions/browser-extensions-search'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
+// Forca fork: the reading view group.
+import { getReadingSettingsSearchEntries } from '@/fleet/reading/settings/reading-settings-search'
 
 const getMacBrowserPaneSearchEntries = createLocalizedCatalog(() =>
   getBrowserPaneSearchEntries({ isMac: true })
@@ -48,6 +50,7 @@ export const getBrowserPaneCombinedSearchEntries = createLocalizedCatalog(
     ...getCachedBrowserPaneSearchEntries(),
     getBrowserMemorySaverSearchEntry(),
     getBrowserPasswordsSearchEntry(),
-    getBrowserExtensionsSearchEntry()
+    getBrowserExtensionsSearchEntry(),
+    ...getReadingSettingsSearchEntries() // Forca fork: the reading view group.
   ]
 )

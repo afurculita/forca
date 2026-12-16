@@ -150,6 +150,17 @@ to Quick. The page text the chat sends is the reading view's clean article
 (`reading-context-text.ts`, landed with the Wikipedia work). Code: `ReadingAskSelection.tsx`,
 `tab-chat/tab-chat-selection.ts`. e2e: `tests/e2e/fleet/reading-ask.spec.ts`.
 
+**Step 4 built (2026-12-16).** Settings › Browser › Reading view has three rows. "Reading view" off
+hides the 📖, lets ⌥R reach the page, stops the readable check (so nothing opens by itself) and
+closes open views. "Arrange pages with AI" off means no `fleetReading.plan` call and no kept plan:
+the view uses only the page's own text, and "Show as" still works. "Simpler" and ✦ Ask stay, since
+they run only when asked. "Remembered sites" lists each kept site, newest first, with what is kept
+("Opens in the reading view", "Shown as Paper"), a Forget per row and Forget all. The switches live
+in localStorage `forca.reading.prefs.v1` (`reading-prefs.ts`, unit tests); the group is
+`reading/settings/`, mounted after the Browser page (`BrowserPane.tsx` is at its line limit). Every
+shape now has an e2e: article and docs (`reading-agent`), thread, product, paper and news, wiki,
+how-to (`reading-howto`, new) and plain; the settings in `reading-settings.spec.ts`.
+
 ## Risks
 
 - Pages that build their text late (apps, infinite feeds): the readable check runs after the page
