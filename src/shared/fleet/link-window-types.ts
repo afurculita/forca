@@ -14,6 +14,7 @@ import type { FleetTrackersApi } from './trackers/task-change-ipc'
 import type { FleetLiveBuildApi } from './live-build'
 import type { FleetDevServerApi } from './dev-server'
 import type { FleetPageErrorsApi } from './page-errors'
+import type { FleetBuildStatusApi } from './build-status'
 import type { FleetElementSourceApi } from './element-source'
 import type { FleetLinkRoutingApi } from './link-routing'
 
@@ -76,6 +77,7 @@ export type FleetApi = {
   tabChat: FleetTabChatApi
   devServer: FleetDevServerApi
   pageErrors: FleetPageErrorsApi
+  buildStatus: FleetBuildStatusApi
   elementSource: FleetElementSourceApi
   spaces: FleetSpacesApi
   agentWheel: FleetAgentWheelApi

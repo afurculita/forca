@@ -61,6 +61,22 @@ describe('fixWithAgentPrompt', () => {
     expect(prompt).not.toContain("server's terminal")
   })
 
+  it('holds the build error the live-reload socket reported', () => {
+    const prompt = fixWithAgentPrompt({
+      pageId: 'p',
+      url: 'http://localhost:5173/',
+      title: '',
+      consoleErrors: [],
+      failedRequests: [],
+      screenshotPath: null,
+      server: null,
+      buildError: 'src/App.tsx: Unexpected token (5:2)\n  4 | <div>'
+    })
+    expect(prompt).toContain(
+      "The dev server's build failed:\n<<<\nsrc/App.tsx: Unexpected token (5:2)"
+    )
+  })
+
   it('keeps only the last server lines', () => {
     const lines = Array.from({ length: 100 }, (_, index) => `line ${index}`)
     const prompt = fixWithAgentPrompt({

@@ -13,6 +13,8 @@ export type FixWithAgentInput = {
   screenshotPath: string | null
   /** The server's terminal: what runs there (`vite on port 5173`) and its last lines. */
   server: { label: string; lines: readonly string[] } | null
+  /** The dev server's build error from its live-reload socket (LOCAL-263). */
+  buildError?: string | null
 }
 
 const MAX_ERROR_CHARS = 600
@@ -70,6 +72,9 @@ export function fixWithAgentPrompt(input: FixWithAgentInput): string {
   ]
   if (input.screenshotPath) {
     parts.push(`A screenshot of the page as I see it now: ${input.screenshotPath}`)
+  }
+  if (input.buildError) {
+    parts.push(...block("The dev server's build failed:", input.buildError.split('\n')))
   }
   if (input.consoleErrors.length > 0) {
     parts.push(
