@@ -24,6 +24,7 @@ const countsByWebContentsId = new Map<number, Counts>()
 // The failed requests themselves, for the server log's jump to that moment (LOCAL-264).
 const KEEP_FAILED_REQUESTS = 50
 const failedByWebContentsId = new Map<number, FleetFailedRequest[]>()
+let nextFailedRequestId = 1
 const pendingIds = new Set<number>()
 let sendTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -90,7 +91,11 @@ function watchGuest(guest: WebContents): void {
     })
     if (kind === 'request') {
       const failed = failedByWebContentsId.get(id) ?? []
-      failed.push({ at: Date.now(), ...parseFailedRequest(event.message, event.sourceId) })
+      failed.push({
+        id: nextFailedRequestId++,
+        at: Date.now(),
+        ...parseFailedRequest(event.message, event.sourceId)
+      })
       failedByWebContentsId.set(id, failed.slice(-KEEP_FAILED_REQUESTS))
     }
     changed(id)

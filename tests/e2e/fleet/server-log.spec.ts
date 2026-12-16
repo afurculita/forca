@@ -93,7 +93,6 @@ test('server log: docks the server output and jumps to a failed request', async 
     ).toBeVisible()
 
     // Fold to the header, then close; the badge menu offers it again.
-    await orcaPage.screenshot({ path: '/tmp/server-log.png' })
     await log.getByRole('button', { name: 'Fold the log' }).click()
     await expect(log).toHaveAttribute('data-forca-server-log', 'folded')
     await expect(log.locator('[data-forca-server-log-lines]')).toHaveCount(0)

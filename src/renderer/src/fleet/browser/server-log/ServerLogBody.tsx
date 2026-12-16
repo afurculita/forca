@@ -35,18 +35,19 @@ export function ServerLogBody({
 
   const firstMarked = marked ? marked.first : null
   const jumpSeq = jumpTo?.seq ?? null
+  // Only a new pick scrolls; new output must not pull the reader back to the mark.
+  const scrolledForRef = useRef<number | null>(null)
   useEffect(() => {
-    if (firstMarked === null || jumpSeq === null) {
+    if (firstMarked === null || jumpSeq === null || scrolledForRef.current === jumpSeq) {
       return
     }
     const row = scrollerRef.current?.querySelector(`[data-line="${firstMarked}"]`)
     if (row instanceof HTMLElement) {
+      scrolledForRef.current = jumpSeq
       followRef.current = false
       row.scrollIntoView({ block: 'center' })
     }
-    // Only a new pick scrolls; new output must not pull the reader back to the mark.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [jumpSeq])
+  }, [firstMarked, jumpSeq])
 
   return (
     <div
