@@ -1,4 +1,5 @@
 import type { Translate } from '@/i18n/use-translate'
+import { HANDOFF_APP_NAMES } from './link-handoff'
 import type { LinkRuleMatch } from './link-rules'
 import type { LinkReason } from './route-link'
 
@@ -69,5 +70,14 @@ export function linkReasonText(t: Translate, reason: LinkReason): string {
       })
     case 'last-link':
       return t('fleet.linkRouting.why.lastLink', 'Where the last link went')
+    case 'app':
+      return t('fleet.linkRouting.why.app', '{{app}} links open in the {{app}} app', {
+        app: HANDOFF_APP_NAMES[reason.app]
+      })
+    case 'meeting':
+      return t(
+        'fleet.linkRouting.why.meeting',
+        'Meet calls open in your other browser, where your camera and sign-in already work'
+      )
   }
 }

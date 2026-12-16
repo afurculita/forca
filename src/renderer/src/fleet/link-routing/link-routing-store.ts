@@ -14,7 +14,7 @@ import {
 } from './link-rules'
 
 /**
- * Forca fork (fleet/plans/link-routing.md, steps 2–3): Settings › Links, kept in localStorage like
+ * Forca fork (fleet/plans/link-routing.md, steps 2–4): Settings › Links, kept in localStorage like
  * the other fork stores.
  */
 
@@ -31,6 +31,15 @@ export type SmartRoutes = {
   /** Which app sent a link, and its window title (step 3). */
   sender: boolean
   learn: boolean
+  /** Unwrap safe-link redirects and drop tracking parameters (step 4). */
+  clean: boolean
+  /** Follow bit.ly, t.co and other short links to see where they go (step 4). */
+  expand: boolean
+  /** Meeting and design links open in their Mac apps; Meet goes to your other browser. */
+  zoomApp: boolean
+  meetBrowser: boolean
+  figmaApp: boolean
+  slackApp: boolean
 }
 
 const ALL_SMART: SmartRoutes = {
@@ -39,7 +48,13 @@ const ALL_SMART: SmartRoutes = {
   agentLinks: true,
   forge: true,
   sender: true,
-  learn: true
+  learn: true,
+  clean: true,
+  expand: true,
+  zoomApp: true,
+  meetBrowser: true,
+  figmaApp: true,
+  slackApp: true
 }
 
 /** An app that sent links lately, for the rule form and Try a link. */
@@ -87,7 +102,13 @@ const SavedSchema = lazyZodSchema(() => {
         agentLinks: z.boolean(),
         forge: z.boolean(),
         sender: z.boolean(),
-        learn: z.boolean()
+        learn: z.boolean(),
+        clean: z.boolean(),
+        expand: z.boolean(),
+        zoomApp: z.boolean(),
+        meetBrowser: z.boolean(),
+        figmaApp: z.boolean(),
+        slackApp: z.boolean()
       })
       .partial()
       .catch({}),

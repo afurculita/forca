@@ -185,6 +185,21 @@ can pick a sender and a window title. E2E sets `FORCA_LINK_SENDER` instead of th
 app. Not in step 3: the email sender inside Mail (only the window title is read), and links
 Forca sends itself through `open` (a link from a Forca terminal may name the app behind Forca).
 
+Step 4 cleans each outside link before routing (`src/shared/fleet/link-cleaning.ts`): it takes
+the address out of Slack, Google, Outlook/Teams Safe Links, Facebook, LinkedIn and YouTube
+redirect wrappers, drops `utm_*`, click ids and a few site-only trackers (YouTube `si`…), and
+follows bit.ly, t.co and other short links in main with header-only requests (5 hops, 2.5 s).
+Then, after rules (a rule can still keep a Zoom link in Forca), `link-handoff.ts` sends Zoom
+meeting links to `zoommtg://` (passcode kept), Figma files to `figma://`, and Slack messages,
+channels and people to `slack://`. Slack needs the workspace id: main reads it from the Slack
+app's own `root-state.json`; the App Store Slack keeps that inside its sandbox, so it is skipped
+and macOS never asks. Meet has no Mac app, so Meet calls go to the browser that was the default
+before Forca. A chip says "Opened in Zoom" with "Open here instead". Settings › Links gains
+"Clean links", "Follow short links" and an "Open in their apps" group (one switch per app;
+missing apps say so). Try a link shows the cleaned address. E2E sets `FORCA_LINK_APPS_FAKE` and
+`FORCA_SLACK_TEAMS`, so nothing launches. Not in step 4: links clicked inside Forca (pages,
+chats, terminals) are not cleaned or handed off; Teams, Webex and Linear app links.
+
 1. **Router and sure clues:** already-open tabs, dev servers, GitHub/GitLab repo and PR links,
    the landing chip with Undo and Move. Zero setup. This is most of the magic.
 2. **Rules and learning:** Settings › Links, rules from moves, Try a link, Arc import.

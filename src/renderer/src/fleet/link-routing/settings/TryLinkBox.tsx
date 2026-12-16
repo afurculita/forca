@@ -6,6 +6,7 @@ import { useAppStore } from '@/store/index'
 import { place } from '../land-link'
 import { linkReasonText } from '../link-reason-text'
 import { useLinkRouting, type LinkFallback } from '../link-routing-store'
+import { HANDOFF_APP_NAMES, prepareLink } from '../link-handoff'
 import { routeLink, type LinkRoute } from '../route-link'
 import { NO_SENDER, SenderSelect } from './AddRuleForm'
 
@@ -15,7 +16,12 @@ import { NO_SENDER, SenderSelect } from './AddRuleForm'
  */
 
 /** The route found, with its workspace's name read when Try was pressed. */
-type Tried = { route: LinkRoute | null; workspace: string | null } | null
+type Tried = {
+  route: LinkRoute | null
+  workspace: string | null
+  /** The address after cleaning, when it differs from what was pasted. */
+  cleaned: string | null
+} | null
 
 function workspaceText(route: LinkRoute | null): string | null {
   if (route?.kind !== 'tab') {
@@ -42,23 +48,39 @@ function useFallbackText(fallback: LinkFallback): string {
   }
 }
 
+function CleanedLine({ cleaned }: { cleaned: string | null }): React.JSX.Element | null {
+  const t = useTranslate()
+  return cleaned ? (
+    <p className="text-muted-foreground [overflow-wrap:anywhere]">
+      {t('fleet.linkRouting.try.cleaned', 'Cleaned to {{address}}', { address: cleaned })}
+    </p>
+  ) : null
+}
+
 function TryResult({
   route,
-  workspace
+  workspace,
+  cleaned
 }: {
   route: LinkRoute | null
   workspace: string | null
+  cleaned: string | null
 }): React.JSX.Element {
   const t = useTranslate()
   const fallbackSetting = useLinkRouting((state) => state.fallback)
   const fallback = useFallbackText(fallbackSetting)
   if (!route) {
     return (
-      <p data-testid="fleet-try-link-result" className="text-sm">
-        {t('fleet.linkRouting.try.unsure', 'No rule or clue knows it, so it opens in {{place}}.', {
-          place: fallback
-        })}
-      </p>
+      <div data-testid="fleet-try-link-result" className="text-sm">
+        <p>
+          {t(
+            'fleet.linkRouting.try.unsure',
+            'No rule or clue knows it, so it opens in {{place}}.',
+            { place: fallback }
+          )}
+        </p>
+        <CleanedLine cleaned={cleaned} />
+      </div>
     )
   }
   let where: string
@@ -66,6 +88,8 @@ function TryResult({
     where = workspace ?? route.worktreeId
   } else if (route.kind === 'on-screen') {
     where = t('fleet.linkRouting.target.onScreen', 'Workspace on screen')
+  } else if (route.kind === 'app') {
+    where = HANDOFF_APP_NAMES[route.app]
   } else if (route.kind === 'link-window') {
     where = t('fleet.linkRouting.target.linkWindow', 'Link window')
   } else {
@@ -77,6 +101,7 @@ function TryResult({
         {t('fleet.linkRouting.try.goesTo', 'Goes to {{place}}', { place: where })}
       </p>
       <p className="text-muted-foreground">{linkReasonText(t, route.reason)}</p>
+      <CleanedLine cleaned={cleaned} />
     </div>
   )
 }
@@ -89,6 +114,7 @@ export function TryLinkBox(): React.JSX.Element {
   const [app, setApp] = useState(NO_SENDER)
   const [title, setTitle] = useState('')
   const senders = useLinkRouting((state) => state.senders)
+  const smart = useLinkRouting((state) => state.smart)
   const sender = senders.find((known) => known.app === app)
   const run = async (): Promise<void> => {
     const url = value.trim()
@@ -98,8 +124,13 @@ export function TryLinkBox(): React.JSX.Element {
     const withScheme = /^[a-z]+:\/\//i.test(url) ? url : `https://${url}`
     setBusy(true)
     const clue = sender ? { ...sender, title: title.trim() || null } : null
-    const route = await routeLink(withScheme, undefined, clue).catch(() => null)
-    setTried({ route, workspace: workspaceText(route) })
+    const cleaned = await prepareLink(withScheme, smart).catch(() => withScheme)
+    const route = await routeLink(cleaned, undefined, clue).catch(() => null)
+    setTried({
+      route,
+      workspace: workspaceText(route),
+      cleaned: cleaned === withScheme ? null : cleaned
+    })
     setBusy(false)
   }
   return (
@@ -141,7 +172,9 @@ export function TryLinkBox(): React.JSX.Element {
           />
         ) : null}
       </div>
-      {tried ? <TryResult route={tried.route} workspace={tried.workspace} /> : null}
+      {tried ? (
+        <TryResult route={tried.route} workspace={tried.workspace} cleaned={tried.cleaned} />
+      ) : null}
     </div>
   )
 }
