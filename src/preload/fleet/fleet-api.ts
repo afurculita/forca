@@ -26,6 +26,7 @@ import {
   type FleetScreenshotEvent
 } from '../../shared/fleet/screenshot-suggest'
 import { FLEET_TRACKER_CHANNELS } from '../../shared/fleet/trackers/task-change-ipc'
+import { FLEET_LIVE_BUILD_CHANNELS, type FleetLiveBuildState } from '../../shared/fleet/live-build'
 import type { HistorySwipeUpdate } from '../../shared/history-swipe/history-swipe-gesture'
 
 const channels = FLEET_LINK_CHANNELS
@@ -68,6 +69,16 @@ export const fleetApi: FleetApi = {
       ipcRenderer.on(FLEET_TRACKER_CHANNELS.tasksChanged, handler)
       return () => ipcRenderer.removeListener(FLEET_TRACKER_CHANNELS.tasksChanged, handler)
     }
+  },
+  liveBuild: {
+    state: () => ipcRenderer.invoke(FLEET_LIVE_BUILD_CHANNELS.state),
+    onChange: (listener) => {
+      const handler = (_event: IpcRendererEvent, state: FleetLiveBuildState): void =>
+        listener(state)
+      ipcRenderer.on(FLEET_LIVE_BUILD_CHANNELS.changed, handler)
+      return () => ipcRenderer.removeListener(FLEET_LIVE_BUILD_CHANNELS.changed, handler)
+    },
+    restart: () => ipcRenderer.invoke(FLEET_LIVE_BUILD_CHANNELS.restart)
   },
   agentWheel: {
     set: (browserPageId, held) =>

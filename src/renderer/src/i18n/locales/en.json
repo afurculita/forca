@@ -37228,6 +37228,11 @@
       "approve": "Approve",
       "sentBackChip": "sent back",
       "draftChip": "draft"
+    },
+    "liveBuild": {
+      "restart": "Update ready · Restart",
+      "reload": "Update ready · Reload",
+      "hint": "A newer build of Forca is ready. It applies by itself after 30 seconds without typing or clicking."
     }
   },
   "projectSetup": {
