@@ -10,6 +10,7 @@ import { CommentMarkdownAsync } from '@/components/comment-markdown/comment-mark
 import {
   fleetTaskUri,
   type FleetTask,
+  type FleetTaskRef,
   type FleetTaskSummary
 } from '../../../../shared/fleet/trackers/tracker-types'
 import { chatGoalGroups } from '../../../../shared/fleet/trackers/chat-goal-tasks'
@@ -24,13 +25,13 @@ import { openFleetGoalPage, openFleetTaskPage } from '../trackers/sidebar/open-i
 
 type Detail = { task: FleetTask; handoff: string | null }
 
-function TaskDetail({
+export function ChatTaskDetail({
   client,
-  summary,
+  taskRef,
   onAnswered
 }: {
   client: FleetTrackersClient
-  summary: FleetTaskSummary
+  taskRef: FleetTaskRef
   onAnswered: () => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -38,14 +39,14 @@ function TaskDetail({
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
     let live = true
-    Promise.all([client.get(summary.ref), client.comments(summary.ref).catch(() => [])]).then(
+    Promise.all([client.get(taskRef), client.comments(taskRef).catch(() => [])]).then(
       ([task, comments]) => live && setDetail({ task, handoff: markedHandoff(comments) }),
       (caught: unknown) => live && setError(errorText(caught))
     )
     return () => {
       live = false
     }
-  }, [client, summary])
+  }, [client, taskRef])
   if (error) {
     return <p className="ms-5 text-[11px] text-destructive">{error}</p>
   }
@@ -134,7 +135,7 @@ function TaskRow({
               : (task.status?.label ?? '')}
         </span>
       </button>
-      {open ? <TaskDetail client={client} summary={task} onAnswered={onToggle} /> : null}
+      {open ? <ChatTaskDetail client={client} taskRef={task.ref} onAnswered={onToggle} /> : null}
     </li>
   )
 }

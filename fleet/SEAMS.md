@@ -744,3 +744,12 @@ Every translated text (window and main process) says Forca instead of Orca as it
 | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `src/shared/i18n/orca-i18n-instance.ts` | Import, `i18n.use(forcaBrandPostProcessor)` and `postProcess: [FORCA_BRAND_POST_PROCESSOR]` in `init` (`src/shared/fleet/forca-brand.ts`) | Re-add the three lines; `forca-brand.test.ts` checks catalog, default and filled-in text. |
 | `src/renderer/index.html`               | `<title>Forca</title>`                                                                                                                    | Take upstream's line and change the title again.                                          |
+
+## Tasks in the chat
+
+Phase 2 of `fleet/plans/tasks-in-chat.md` draws a card for each `orca fleet-tasks` call the agent
+made, as a timed row, so a folded turn keeps it.
+
+| Upstream file                                                             | Our change                                                                                                                                                                                                                                                                               |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/renderer/src/components/native-chat/NativeChatStructuredSession.tsx` | `const withTaskCards = useFleetTaskRows(controller.messages)` after `imageRuntimeContext`; `timedRows={withTaskCards(timedRows)}` on `NativeChatSubagentTranscripts`, out of the `{...{ … }}` spread; the import. Re-add wherever the worker approvals' timed rows reach the transcript. |
