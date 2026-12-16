@@ -19,7 +19,9 @@ const RowSchema = lazyZodSchema(() =>
     sessionId: z.string().optional(),
     change: z.object({ added: z.array(LineSchema), removed: z.array(LineSchema) }),
     /** The row this one undid. */
-    undoes: z.string().optional()
+    undoes: z.string().optional(),
+    /** Forca fork: the topic this change started, when its fact was the first in a new one. */
+    newTopic: z.object({ id: z.string(), name: z.string() }).optional()
   })
 )
 
@@ -94,6 +96,7 @@ export function agentMemoryHistoryViews(
       by: row.undoes ? { kind: 'undo' as const, of: row.undoes } : { kind: 'owner' as const },
       ...(row.by !== null && !row.undoes ? { author: row.by } : {}),
       change: row.change,
+      ...(row.newTopic ? { newTopic: row.newTopic } : {}),
       // As bot history does: only a secret stops Undo; an Undo with nothing left says so.
       undoable: !redacted(row.change),
       chat: null

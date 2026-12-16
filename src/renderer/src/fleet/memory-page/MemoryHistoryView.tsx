@@ -1,6 +1,7 @@
 // Forca fork: every change to the memory as a timeline by day, newest first: what was added (+) or
 // removed (−), where, by whom, with Undo.
 import { useCallback, useEffect, useState } from 'react'
+import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -151,8 +152,16 @@ export function MemoryHistoryView({
                       </span>
                     </p>
                   ))}
-                  <p className="pl-[30px] text-xs text-muted-foreground">
-                    {[scope, who, time].join(' · ')}
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 pl-[30px] text-xs text-muted-foreground">
+                    {row.newTopic ? (
+                      <span className="inline-flex items-center gap-1 rounded border border-border px-1.5 py-px text-foreground">
+                        <Plus className="size-3" aria-hidden />
+                        {t('fleet.memoryPage.newTopicLabel', 'New topic: {{name}}', {
+                          name: row.newTopic.name
+                        })}
+                      </span>
+                    ) : null}
+                    <span>{[scope, who, time].join(' · ')}</span>
                   </p>
                 </div>
                 {row.undoable && row.by.kind !== 'undo' ? (
