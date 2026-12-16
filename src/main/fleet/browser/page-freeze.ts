@@ -23,8 +23,10 @@ const watched = new WeakMap<WebContents, Watched>()
 const guestsByPage = new Map<string, WebContents>()
 let keptLoaded = new Set<string>()
 
-/** Calls that run in or wait on the page: each wakes it first. */
+/** Calls that run in or wait on the page: each wakes it first. A paused page cannot reload. */
 const WAKING_METHODS = [
+  'reload',
+  'reloadIgnoringCache',
   'executeJavaScript',
   'executeJavaScriptInIsolatedWorld',
   'sendInputEvent',

@@ -10,6 +10,7 @@ import {
   Pencil,
   Pin,
   PinOff,
+  RotateCw,
   X
 } from 'lucide-react'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
@@ -28,6 +29,9 @@ import {
   revealInFileManager
 } from '@/lib/files/os-open/reveal-in-file-manager'
 import { formatClipboardFilePath } from '@/lib/clipboard/clipboard-file-path'
+import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { reloadBrowserPageWebview } from '@/components/browser-pane/navigate/browser-reload-action'
+import type { BrowserWorkspace } from '../../../../../shared/browser/workspaces/browser-workspace-types'
 import { useChatTabOwners } from '../../chat-rooms/tab-owner-store'
 import { closeChipTab } from '../../chat-rooms/chat-chips-actions'
 import { useChatRename } from '../../sidebar-menus/chat-rename-store'
@@ -38,6 +42,18 @@ const ICON = 'size-3.5 shrink-0'
 
 function copy(text: string): void {
   void window.api.ui.writeClipboardText(text)
+}
+
+/**
+ * Reloads a page from the sidebar, even out of sight. A page with no live view (asleep, or its
+ * view was lost) is shown instead, which loads it again.
+ */
+function reloadPage(page: BrowserWorkspace, show: () => void): void {
+  const webview = webviewRegistry.get(page.activePageId ?? page.id)
+  const result = webview ? reloadBrowserPageWebview(webview, { ignoreCache: false }) : null
+  if (result === null || result === 'guest-missing' || result === 'nothing-to-reload') {
+    show()
+  }
 }
 
 /** Copy Path, Copy Relative Path and Reveal in Finder for a file. */
@@ -153,6 +169,10 @@ export function TabRowMenuItems({
       {page ? (
         <>
           <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => reloadPage(page, show)}>
+            <RotateCw className={ICON} />
+            Reload
+          </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => copy(page.url)}>
             <Copy className={ICON} />
             Copy Link

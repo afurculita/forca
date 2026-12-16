@@ -52,7 +52,7 @@ function activeWorktree(page: Page): Promise<string> {
   return page.evaluate(() => window.__store?.getState().activeWorktreeId ?? '')
 }
 
-test('a page stays loaded, pauses out of sight, and a kept one keeps running', async ({
+test('a page stays loaded, pauses out of sight, a kept one keeps running, and Reload wakes it', async ({
   orcaPage,
   electronApp
 }) => {
@@ -124,9 +124,25 @@ test('a page stays loaded, pauses out of sight, and a kept one keeps running', a
     expect(await tickRate(orcaPage, ticks)).toBeGreaterThan(5)
     await back()
     await row.click({ button: 'right' })
-    await expect(orcaPage.getByRole('menuitem', { name: 'Stop keeping loaded' })).toBeVisible()
-    await orcaPage.keyboard.press('Escape')
+    await orcaPage.getByRole('menuitem', { name: 'Stop keeping loaded' }).click()
     expect(hits()).toBe(1)
+
+    // Reload in the row's menu loads the page again.
+    await row.click({ button: 'right' })
+    await orcaPage.getByRole('menuitem', { name: 'Reload' }).click()
+    await expect.poll(hits).toBe(2)
+
+    // A paused page wakes for a reload: out of sight a while, then reloaded.
+    await away()
+    await orcaPage.waitForTimeout(3000)
+    expect(await tickRate(orcaPage, ticks)).toBe(0)
+    await electronApp.evaluate(({ webContents }) => {
+      webContents
+        .getAllWebContents()
+        .find((contents) => contents.getURL().endsWith('/space'))
+        ?.reload()
+    })
+    await expect.poll(hits).toBe(3)
   } finally {
     server.close()
   }
