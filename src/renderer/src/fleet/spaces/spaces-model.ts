@@ -6,6 +6,9 @@ export type SleepAfter = '10m' | '30m' | '1h' | 'never'
 /** How a project's Chats list is ordered. Chats that need you stay on top in every order. */
 export type ChatSort = 'attention' | 'activity' | 'started' | 'workspace'
 
+/** The All spaces sheet: cards by project group, or by the child workspace tree. */
+export type SheetView = 'groups' | 'tree'
+
 export const CHAT_SORTS: readonly ChatSort[] = ['attention', 'activity', 'started', 'workspace']
 
 export function isChatSort(value: unknown): value is ChatSort {
@@ -48,6 +51,8 @@ export type SpacesSaved = {
   linksIn: 'space' | 'window'
   /** The order of a project's Chats list. */
   chatSort: ChatSort
+  /** How the All spaces sheet lists projects: by project group, or by child workspace tree. */
+  sheetView: SheetView
 }
 
 export const DEFAULT_SPACES: SpacesSaved = {
@@ -60,7 +65,8 @@ export const DEFAULT_SPACES: SpacesSaved = {
   swipeOn: true,
   foldedGroups: [],
   linksIn: 'space',
-  chatSort: 'attention'
+  chatSort: 'attention',
+  sheetView: 'tree'
 }
 
 export function sleepAfterMs(value: SleepAfter): number | null {
@@ -107,7 +113,8 @@ export function parseSpacesSaved(value: unknown): SpacesSaved {
       ? value.foldedGroups.filter((id): id is string => typeof id === 'string')
       : [],
     linksIn: value.linksIn === 'window' ? 'window' : 'space',
-    chatSort: isChatSort(value.chatSort) ? value.chatSort : DEFAULT_SPACES.chatSort
+    chatSort: isChatSort(value.chatSort) ? value.chatSort : DEFAULT_SPACES.chatSort,
+    sheetView: value.sheetView === 'groups' ? 'groups' : 'tree'
   }
 }
 

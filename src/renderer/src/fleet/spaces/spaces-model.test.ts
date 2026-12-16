@@ -34,9 +34,11 @@ describe('parseSpacesSaved', () => {
       swipeOn: false,
       foldedGroups: ['g1'],
       linksIn: 'space',
-      chatSort: 'attention'
+      chatSort: 'attention',
+      sheetView: 'tree'
     })
     expect(parseSpacesSaved({ chatSort: 'workspace' }).chatSort).toBe('workspace')
+    expect(parseSpacesSaved({ sheetView: 'groups' }).sheetView).toBe('groups')
     expect(parseSpacesSaved('junk')).toMatchObject({
       on: false,
       docked: null,

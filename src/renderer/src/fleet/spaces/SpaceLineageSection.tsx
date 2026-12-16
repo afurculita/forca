@@ -28,14 +28,14 @@ function chatState(chats: readonly DashboardAgentRow[]): 'waiting' | 'working' |
 // A node is folded until opened; the open ones are saved with the folded groups under this prefix.
 const OPEN_PREFIX = 'lineage-open:'
 
-type Lineage = {
+export type Lineage = {
   childrenById: ReadonlyMap<string, readonly Worktree[]>
   parentById: ReadonlyMap<string, string>
   worktrees: ReadonlyMap<string, Worktree>
 }
 
 /** Upstream's child workspaces (lineage), by parent and by child. Archived children are left out. */
-function useLineage(): Lineage {
+export function useLineage(): Lineage {
   const lineageById = useAppStoreKey('worktreeLineageById')
   const worktrees = useWorktreeMap()
   return useMemo(() => {
