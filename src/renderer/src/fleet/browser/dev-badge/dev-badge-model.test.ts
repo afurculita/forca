@@ -5,6 +5,7 @@ import {
   findTerminalTab,
   formatUptime,
   loopbackAddressKey,
+  prettyLaunchCommand,
   serverKindLabel
 } from './dev-badge-model'
 
@@ -108,5 +109,30 @@ describe('loopbackAddressKey', () => {
     expect(loopbackAddressKey('http://localhost:3000/a?b=1')).toBe('localhost:3000')
     expect(loopbackAddressKey('http://localhost/')).toBeNull()
     expect(loopbackAddressKey('https://example.com:3000/')).toBeNull()
+  })
+})
+
+describe('prettyLaunchCommand', () => {
+  it('turns package runners back into what was typed', () => {
+    expect(prettyLaunchCommand('node /opt/homebrew/bin/pnpm dev')).toBe('pnpm dev')
+    expect(
+      prettyLaunchCommand('node /opt/homebrew/lib/node_modules/npm/bin/npm-cli.js run dev')
+    ).toBe('npm run dev')
+    expect(prettyLaunchCommand('node /Users/me/.yarn/bin/yarn.js start')).toBe('yarn start')
+  })
+  it('names python and programs on PATH by their short name', () => {
+    expect(
+      prettyLaunchCommand(
+        '/Library/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python -m http.server 8000'
+      )
+    ).toBe('python3 -m http.server 8000')
+    expect(prettyLaunchCommand('/usr/bin/python3 -m http.server 8000')).toBe(
+      'python3 -m http.server 8000'
+    )
+    expect(prettyLaunchCommand('/opt/homebrew/bin/hugo server')).toBe('hugo server')
+  })
+  it('keeps paths that are not on PATH', () => {
+    expect(prettyLaunchCommand('/repo/node_modules/.bin/vite')).toBe('/repo/node_modules/.bin/vite')
+    expect(prettyLaunchCommand('./serve.sh')).toBe('./serve.sh')
   })
 })

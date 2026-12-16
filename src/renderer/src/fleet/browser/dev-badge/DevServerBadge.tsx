@@ -24,8 +24,10 @@ import {
   findTerminalTab,
   formatUptime,
   loopbackAddressKey,
+  prettyLaunchCommand,
   serverKindLabel
 } from './dev-badge-model'
+import { rememberDevServer } from './dev-server-memory'
 import {
   canRestartFromBadge,
   canStopFromBadge,
@@ -59,7 +61,9 @@ export function DevServerBadge({ url }: { url: string }): React.JSX.Element | nu
   const ports = useAppStoreKey('workspacePortScansByKey', (scans) => scans[LOCAL_SCAN_KEY]?.ports)
   const port = useMemo(() => findDevServerPort(url, ports), [url, ports])
   const pid = port?.pid
-  const [info, setInfo] = useState<ReadInfo | null>(null)
+  // Tagged with its pid, so a new server never shows the old one's facts.
+  const [read, setRead] = useState<{ pid: number; info: ReadInfo } | null>(null)
+  const info = read && read.pid === pid ? read.info : null
   const [open, setOpen] = useState(false)
   const { scan } = useQuietPortScan()
 
@@ -74,28 +78,48 @@ export function DevServerBadge({ url }: { url: string }): React.JSX.Element | nu
     scan(LOCAL_TARGET)
   }, [port, address, scan])
 
+  // Read again after every port scan: one read can come back empty (a slow `ps` while the app
+  // starts), and a later one fills in the terminal and command. A failed read keeps the last one.
   useEffect(() => {
+    if (!pid) {
+      return
+    }
     let cancelled = false
-    setInfo(null)
     void readInfo(pid).then((next) => {
-      if (!cancelled) {
-        setInfo(next)
+      if (!cancelled && next) {
+        setRead({ pid, info: next })
       }
     })
     return () => {
       cancelled = true
     }
-  }, [pid])
+  }, [pid, ports])
+
+  // Remember what runs here, so the page can offer to start it again once it stops (LOCAL-256).
+  useEffect(() => {
+    if (!port || port.kind !== 'workspace' || !info?.launchCommand) {
+      return
+    }
+    rememberDevServer({
+      port: port.port,
+      worktreeId: info.ptyWorktreeId ?? port.owner.worktreeId,
+      worktreeName: port.owner.displayName,
+      kind: serverKindLabel(info.commandLine, port.processName),
+      command: prettyLaunchCommand(info.launchCommand),
+      cwd: info.launchCwd,
+      ptyId: info.ptyId
+    })
+  }, [port, info])
 
   // Uptime and terminal are read again when the menu opens, so they are never stale there.
   useEffect(() => {
-    if (!open) {
+    if (!open || !pid) {
       return
     }
     let cancelled = false
     void readInfo(pid).then((next) => {
-      if (!cancelled) {
-        setInfo(next)
+      if (!cancelled && next) {
+        setRead({ pid, info: next })
       }
     })
     return () => {

@@ -43,22 +43,36 @@ export function parseProcessRows(output: string): ProcessRow[] {
 
 const MAX_ANCESTORS = 64
 
-/** The terminal whose shell is `pid` or one of its ancestors. `ptyIdByShellPid` maps shell pid to pty. */
-export function findOwningPty(
+export type OwningShell = {
+  ptyId: string
+  /** The shell's direct child on the way to `pid`: the command the user typed, e.g. `pnpm dev`. */
+  launchPid: number
+}
+
+/** The terminal whose shell is an ancestor of `pid`. `ptyIdByShellPid` maps shell pid to pty. */
+export function findOwningShell(
   rows: readonly ProcessRow[],
   pid: number,
   ptyIdByShellPid: ReadonlyMap<number, string>
-): string | null {
+): OwningShell | null {
   const parentOf = new Map(rows.map((row) => [row.pid, row.ppid]))
-  let current: number | undefined = pid
+  let child = pid
+  let current = parentOf.get(pid)
   for (let step = 0; current !== undefined && current > 1 && step < MAX_ANCESTORS; step++) {
     const ptyId = ptyIdByShellPid.get(current)
     if (ptyId) {
-      return ptyId
+      return { ptyId, launchPid: child }
     }
+    child = current
     current = parentOf.get(current)
   }
   return null
+}
+
+/** `lsof -Fn` output for one process's cwd: the `n` line holds the path. */
+export function parseLsofCwd(output: string): string | null {
+  const line = output.split('\n').find((entry) => entry.startsWith('n'))
+  return line ? line.slice(1) || null : null
 }
 
 /** A process is in front in its terminal when its group is the terminal's front group. */
