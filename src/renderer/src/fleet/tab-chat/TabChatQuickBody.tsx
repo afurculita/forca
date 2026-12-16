@@ -143,6 +143,7 @@ export function TabChatQuickBody({
       {footer}
       <HudComposer
         tabId={tab.id}
+        worktreeId={tab.worktreeId}
         kind={kind}
         hasSelection={!thread.contextOff && !thread.selectionOff && Boolean(context?.selection)}
         hasTurns={thread.turns.length > 0}

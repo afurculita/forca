@@ -39,8 +39,12 @@ export type TabChatAskRequest = {
   history: TabChatTurn[]
   /** Absent when the person took the tab's context off. */
   context?: TabChatContext
-  /** The model for the answer; Haiku when absent. */
-  model?: TabChatModel
+  /** The agent that answers (any agent text generation runs); Claude when absent. */
+  agent?: string
+  /** That agent's model; Haiku (or the agent's default) when absent. */
+  model?: string
+  /** The effort, as the model's thinking level; the model's own when absent. */
+  effort?: string
 }
 
 export type TabChatAnswer = { text: string }

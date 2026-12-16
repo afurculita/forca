@@ -28,9 +28,12 @@ export const getTabChatSettingsEntriesByKey = createLocalizedCatalog(
         title: translate('fleet.tabChat.settings.model', 'Quick answers use'),
         description: translate(
           'fleet.tabChat.settings.modelDescription',
-          'Haiku is fastest. Sonnet and Opus think longer.'
+          'Quick answers use its model and effort. Let it act and Hand to agent start this agent with Fast and Ultracode too.'
         ),
-        keywords: [...translateSearchKeyword('fleet.tabChat.settings.searchModel', 'model')]
+        keywords: [
+          ...translateSearchKeyword('fleet.tabChat.settings.searchModel', 'model'),
+          ...translateSearchKeyword('fleet.tabChat.settings.searchAgent', 'agent')
+        ]
       },
       layout: {
         targetSectionId: 'tab-chat-layout',

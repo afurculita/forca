@@ -169,11 +169,26 @@ the prompt mark. Test: `tests/e2e/fleet/hand-to-agent.spec.ts` (the test plays t
 
 Step 6 built 2026-12-16. Settings → Chat UI → Tab chat (`fleet/tab-chat/settings/`): floating
 chat on/off (off hides ✦ Ask, lets ⌥Space through and closes an open window; a folded room keeps
-its window), quick model (Haiku, Sonnet, Opus), floating or docked, English in terminals on/off,
+its window), quick model (now the agent picker, below), floating or docked, English in terminals on/off,
 and the user's own risky words (one per line; a command holding one needs Enter twice). They live
 in local storage with the HUD's layout and model. Tests: `tests/e2e/fleet/tab-chat-files.spec.ts`
 (a file, a diff, the model reaching `claude`, turning the chat off and on) and a last step in
 `english-line.spec.ts` (English off: Enter runs the line as typed).
+
+Step 6, agent picker (2026-12-16). The Haiku/Sonnet/Opus pill became the chat page's own picker
+(`TabChatModelPicker.tsx`: `AgentLaunchPickerDropdown` in its switcher look, fed by
+`useHarnessSwitcherEntries`): search, agent rail, models, effort, Ultracode and Fast. The
+composer pill and Settings' "Quick answers use" row both open it. One saved choice
+`{ agent, model, effort, fast, ultracode }` lives in the prefs as `choice`; an old
+`model: 'haiku' | 'sonnet' | 'opus'` moves over as Claude on that model
+(`shared/fleet/tab-chat/tab-chat-choice.ts`). Quick answers send agent, model and effort;
+main runs them through `runGenerationRequest` with the effort as `thinkingLevel` (dropped when
+the model would refuse it). Fast and Ultracode do not apply to quick answers (text generation
+has no switch for them); the picker says so. "Let it act" and "Hand to agent" start the
+picked agent with all of it, through `agentPickerLaunchInputs` as a new chat from the picker
+does. The English line stays on Claude Haiku. Tests: `tab-chat-choice.test.ts`,
+`tab-chat-store.test.ts`, and the picker steps in `tab-chat.spec.ts` (Opus at High, then Codex
+from the rail) and `tab-chat-files.spec.ts` (Settings, Sonnet at Medium, kept after a reload).
 
 1. **Tab context.** Readers for page, terminal, file and diff, with caps and tests.
 2. **Quick answers.** A main RPC `fleetTabChat.ask` (copy of the subagent-summary pattern, one lane
