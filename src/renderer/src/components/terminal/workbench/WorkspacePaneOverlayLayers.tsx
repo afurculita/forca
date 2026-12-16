@@ -9,6 +9,8 @@ import AiVaultSessionDropLayer from '../../tab-group/drag/AiVaultSessionDropLaye
 import type { HiddenTerminalPrewarm } from '../../terminal-pane/controller/terminal-pane-types'
 import { ChatRoomCoverLayer } from '@/fleet/chat-rooms/ChatRoomCoverLayer'
 import { TabChatLayer } from '@/fleet/tab-chat/TabChatLayer'
+// Forca fork: the reading view over a browser pane (fleet/plans/reading-mode.md).
+import { ReadingLayer } from '@/fleet/reading/ReadingLayer'
 
 const LazyRetainedBrowserPaneOverlayLayer = lazy(() =>
   import('../../browser-pane/assemble-chrome/BrowserPaneOverlayLayer').then((module) => ({
@@ -82,6 +84,8 @@ export function WorkspacePaneOverlayLayers({
       {/* Forca fork: the floating tab chat (fleet/plans/tab-chat.md). First: a folded room chat's
           CSS anchor sits in it, and an anchor must come before the panes placed on it. */}
       <TabChatLayer worktreeId={worktreeId} isVisible={isVisible} />
+      {/* Forca fork: the reading view over a browser pane (fleet/plans/reading-mode.md). */}
+      <ReadingLayer worktreeId={worktreeId} isVisible={isVisible} />
       <TerminalPaneOverlayLayer
         worktreeId={worktreeId}
         worktreePath={worktreePath}

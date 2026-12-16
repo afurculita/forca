@@ -88,6 +88,7 @@ export type KeybindingActionId =
   | 'fleet.quickChat' // Forca fork: quick prompt for a new chat
   | FleetSplitActionId // Forca fork: split keys
   | 'fleet.tabChat' // Forca fork: floating tab chat
+  | 'fleet.readingMode' // Forca fork: reading view of a page
   | 'tab.nextTerminal'
   | 'tab.previousTerminal'
   | 'tab.selectByIndex'
