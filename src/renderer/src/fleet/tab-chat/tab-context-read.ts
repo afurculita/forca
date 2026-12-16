@@ -58,11 +58,19 @@ const PAGE_SCRIPT = `(() => ({
   selection: String(window.getSelection ? window.getSelection() : '')
 }))()`
 
+/** The page a browser tab shows, or null. */
+export function tabActivePageId(state: AppState, tab: Tab): string | null {
+  const workspace = (state.browserTabsByWorktree[tab.worktreeId] ?? []).find(
+    (candidate) => candidate.id === tab.entityId
+  )
+  return workspace?.activePageId ?? null
+}
+
 async function readPage(state: AppState, tab: Tab): Promise<TabChatContext> {
   const workspace = (state.browserTabsByWorktree[tab.worktreeId] ?? []).find(
     (candidate) => candidate.id === tab.entityId
   )
-  const pageId = workspace?.activePageId ?? null
+  const pageId = tabActivePageId(state, tab)
   const page = pageId
     ? (state.browserPagesByWorkspace[tab.entityId] ?? []).find(
         (candidate) => candidate.id === pageId

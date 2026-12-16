@@ -66,7 +66,18 @@ describe('toWikiInfo', () => {
           { kind: 'head', label: 'Trailing group', value: '' }
         ]
       },
-      notes: [['1', 'First'], ['1', 'Duplicate'], ['__proto__', 'Safe in a Map'], 'junk'],
+      notes: [
+        [
+          '1',
+          'First',
+          'https://example.com/source',
+          'javascript:alert(1)',
+          'https://web.archive.org/x'
+        ],
+        ['1', 'Duplicate'],
+        ['__proto__', 'Safe in a Map'],
+        'junk'
+      ],
       simpleUrl: 'https://simple.wikipedia.org/wiki/Ada_Lovelace'
     })
     expect(wiki?.facts).toEqual({
@@ -76,8 +87,8 @@ describe('toWikiInfo', () => {
     })
     expect(wiki?.hatnotes).toEqual(['See also'])
     expect([...(wiki?.notes ?? [])]).toEqual([
-      ['1', 'First'],
-      ['__proto__', 'Safe in a Map']
+      ['1', { text: 'First', urls: ['https://example.com/source'] }],
+      ['__proto__', { text: 'Safe in a Map', urls: [] }]
     ])
     expect(wiki?.simpleUrl).toBe('https://simple.wikipedia.org/wiki/Ada_Lovelace')
     expect(toWikiInfo('nope')).toBeUndefined()

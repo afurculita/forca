@@ -2,11 +2,12 @@
 // step 1). Set only around a wiki article; plain pages draw their links as before.
 import { createContext } from 'react'
 import type { ReadingArticle } from './reading-article'
+import type { WikiNote } from './reading-wiki-data'
 import type { WikiSection } from './reading-wiki-sections'
 
 export type WikiPeekTarget =
   | { kind: 'article'; title: string; href: string }
-  | { kind: 'note'; label: string; text: string }
+  | { kind: 'note'; label: string; text: string; urls: string[] }
 
 export type WikiLinks = {
   pageId: string
@@ -14,7 +15,7 @@ export type WikiLinks = {
   /** Sections with a "Simpler" button, by heading block id or "lead" (step 3). */
   sections: ReadonlyMap<string, WikiSection>
   pageUrl: string
-  notes: ReadonlyMap<string, string>
+  notes: ReadonlyMap<string, WikiNote>
   /** Shows the peek for `target` next to `anchor` after a short wait; null starts to hide it. */
   hover: (target: WikiPeekTarget | null, anchor: HTMLElement | null) => void
 }

@@ -10,6 +10,12 @@ import {
   READING_PLAN_URL_CHARS
 } from '../../fleet/reading/reading-plan'
 import {
+  CLAIM_MAX_CHARS,
+  CLAIM_MIN_CHARS,
+  CLAIM_SOURCE_URLS,
+  CLAIM_URL_CHARS
+} from '../../fleet/reading/reading-claim'
+import {
   SIMPLER_INPUT_CHARS,
   SIMPLER_LABEL_CHARS,
   SIMPLER_SECTION_ID_CHARS
@@ -46,5 +52,15 @@ export const FleetReadingSimplerParams = lazyZodSchema(() =>
     heading: z.string().max(SIMPLER_LABEL_CHARS),
     text: z.string().min(1).max(SIMPLER_INPUT_CHARS),
     lang: z.string().max(20)
+  })
+)
+
+/** `fleetReading.checkClaim`: a claim checked on Wikipedia or in a footnote's source (step 4). */
+export const FleetReadingClaimParams = lazyZodSchema(() =>
+  z.object({
+    pageId: z.string().min(1).max(500),
+    claim: z.string().trim().min(CLAIM_MIN_CHARS).max(CLAIM_MAX_CHARS),
+    lang: z.string().max(20).optional(),
+    sourceUrls: z.array(z.string().url().max(CLAIM_URL_CHARS)).max(CLAIM_SOURCE_URLS).optional()
   })
 )

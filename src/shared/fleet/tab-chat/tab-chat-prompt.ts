@@ -74,6 +74,11 @@ const KIND_HINTS: Record<TabChatKind, string> = {
   diff: 'Lines starting with + were added and - were removed. Point out real bugs first.'
 }
 
+// Forca fork (fleet/plans/wikipedia.md, step 4): a reading view marks its headings [§n]; the chat
+// turns the marks in an answer into links that scroll the view to that section.
+const SECTION_HINT =
+  "Headings in the content end with marks like [§3]. After a sentence that uses a section, add that section's mark, like [§3]. Use only marks that are in the content."
+
 function contextLines(context: TabChatContext): string[] {
   const words = KIND_WORDS[context.kind]
   const facts = Object.entries(context.facts ?? {}).map(([key, value]) => `${key}: ${value}`)
@@ -106,7 +111,12 @@ export function buildTabChatPrompt(request: TabChatAskRequest): string {
     'Be short and direct: a few sentences or a short list. Simple everyday English. Markdown is fine.',
     'You cannot click, type, edit files or run commands. If the person asks you to act, say what to do instead.',
     ...(request.context
-      ? [KIND_HINTS[request.context.kind], '', ...contextLines(request.context)]
+      ? [
+          KIND_HINTS[request.context.kind],
+          ...(request.context.body.includes('[§') ? [SECTION_HINT] : []),
+          '',
+          ...contextLines(request.context)
+        ]
       : []),
     ...(history.length > 0
       ? [

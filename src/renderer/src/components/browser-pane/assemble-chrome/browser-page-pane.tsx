@@ -24,6 +24,7 @@ import { useSshRoutedPagePortForwards } from './profile-routing/use-ssh-workspac
 import type { BrowserPagePaneProps } from '../describe-page/browser-page-types'
 import { BrowserPageChromeHeader } from './browser-page-chrome-header'
 import { BrowserPageContextMenu } from './context-menu/browser-page-context-menu'
+import { ReadingClaimCard } from '@/fleet/reading/ReadingClaimCard'
 import { BrowserPageViewportOverlays } from './browser-page-viewport-overlays'
 import { useBrowserPageChromeFocus } from './focus/use-browser-page-chrome-focus'
 import { useWebviewGuestFocus } from './focus/browser-page-guest-focus'
@@ -340,6 +341,7 @@ export function BrowserPagePane({
         externalUrl={sshRoutedExternalUrl}
         openExternal={sshRouted ? openExternalUrl : undefined}
       />
+      <ReadingClaimCard host="page" pageId={browserTab.id} />
       <BrowserPageChromeHeader
         chromeHeaderRef={chromeHeaderRef}
         browserTab={browserTab}

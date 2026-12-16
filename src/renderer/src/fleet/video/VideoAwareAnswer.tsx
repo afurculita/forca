@@ -1,7 +1,9 @@
 // Forca fork: a ✦ Ask answer (fleet/plans/youtube.md, step 3). On a tab showing a video, its
-// [m:ss] times are drawn as small time links that jump the video; elsewhere it is plain Markdown.
+// [m:ss] times are drawn as small time links that jump the video; elsewhere it is the usual answer,
+// whose section marks link into an open reading view (fleet/plans/wikipedia.md, step 4).
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { CommentMarkdownAsync } from '@/components/comment-markdown/comment-markdown-lazy'
+import { TabChatAnswerText } from '../tab-chat/TabChatAnswerText'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { seekVideo } from './video-actions'
 import { linkVideoTimes, videoTimeFromHref } from './video-answer-times'
@@ -26,7 +28,7 @@ function useVideoPageOf(tab: Tab): string | null {
 export function VideoAwareAnswer({ tab, text }: { tab: Tab; text: string }): React.JSX.Element {
   const pageId = useVideoPageOf(tab)
   if (!pageId) {
-    return <CommentMarkdownAsync content={text} />
+    return <TabChatAnswerText tab={tab} text={text} />
   }
   return (
     <div

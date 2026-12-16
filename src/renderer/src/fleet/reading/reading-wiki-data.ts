@@ -7,6 +7,9 @@ export type ReadingWikiRow = { kind: 'row' | 'head'; label: string; value: strin
 
 export type ReadingWikiFacts = { image: string; caption: string; rows: ReadingWikiRow[] }
 
+/** A footnote: its text, and the cited page's address with its archive copy, when it links them. */
+export type WikiNote = { text: string; urls: string[] }
+
 export type ReadingWiki = {
   /** The wiki's name, like "Wikipedia". */
   site: string
@@ -17,8 +20,8 @@ export type ReadingWiki = {
   hatnotes: string[]
   /** The infobox, or null when the page has none. */
   facts: ReadingWikiFacts | null
-  /** Footnote text by the mark's label: "3" for "[3]". */
-  notes: Map<string, string>
+  /** Footnotes by the mark's label: "3" for "[3]". */
+  notes: Map<string, WikiNote>
   /** The Simple English version of the article, when the page links one. */
   simpleUrl: string
 }
@@ -64,14 +67,18 @@ export function toWikiInfo(raw: unknown): ReadingWiki | undefined {
   if (!isRecord(raw)) {
     return undefined
   }
-  const notes = new Map<string, string>()
+  const notes = new Map<string, WikiNote>()
   if (Array.isArray(raw.notes)) {
     for (const pair of raw.notes.slice(0, MAX_NOTES)) {
       if (Array.isArray(pair)) {
         const label = line(pair[0], 24)
         const text = str(pair[1], 700).trim()
         if (label && text && !notes.has(label)) {
-          notes.set(label, text)
+          const urls = pair
+            .slice(2, 4)
+            .map((url) => webLink(url))
+            .filter((url): url is string => url !== null)
+          notes.set(label, { text, urls })
         }
       }
     }

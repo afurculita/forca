@@ -7,16 +7,19 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { LinkedRun, ReadingArticle } from './reading-article'
 import { useReadingLook } from './reading-look'
 import { READING_SANS, readingThemeVars } from './reading-theme'
-import type { ReadingWiki, WikiLinkKind } from './reading-wiki-data'
+import { CLAIM_MIN_CHARS, lastSentence } from '../../../../shared/fleet/reading/reading-claim'
+import { startClaimCheck } from './reading-claim-client'
+import type { ReadingWiki, WikiLinkKind, WikiNote } from './reading-wiki-data'
 import { LEAD_SECTION, wikiSections, type WikiSection } from './reading-wiki-sections'
 import { ReadingWikiContext, type WikiLinks, type WikiPeekTarget } from './reading-wiki-context'
 import { peekWikiArticle, type WikiPeek } from './reading-wiki-peek'
 import { WikiSimplerBox, WikiSimplerButton } from './ReadingWikiSimpler'
 import type { OnLink } from './ReadingLinkedText'
 import './reading-wiki.css'
+import './reading-claim.css'
 
 const NO_SECTIONS: ReadonlyMap<string, WikiSection> = new Map()
-const NO_NOTES: ReadonlyMap<string, string> = new Map()
+const NO_NOTES: ReadonlyMap<string, WikiNote> = new Map()
 const OPEN_DELAY_MS = 350
 const CLOSE_DELAY_MS = 220
 const CARD_WIDTH = 340
@@ -127,8 +130,10 @@ export function WikiRun({
     )
   }
   if (kind.kind === 'note') {
-    const text = links?.notes.get(kind.label)
-    const target: WikiPeekTarget | null = text ? { kind: 'note', label: kind.label, text } : null
+    const note = links?.notes.get(kind.label)
+    const target: WikiPeekTarget | null = note
+      ? { kind: 'note', label: kind.label, text: note.text, urls: note.urls }
+      : null
     return (
       <sup data-reading-note="">
         <button
@@ -170,6 +175,24 @@ type Shown = {
   /** The link's box on screen when the peek opened. */
   box: { top: number; bottom: number; left: number }
   peek: WikiPeek | null | 'loading'
+  /** For a footnote: the sentence it backs, which "Does the source say this?" checks. */
+  claim: string
+}
+
+/** The sentence just before a footnote mark, without the marks inside it. */
+function claimBeforeMark(mark: HTMLElement): string {
+  const block = mark.closest('[data-reading-block]')
+  if (!block) {
+    return ''
+  }
+  const range = document.createRange()
+  range.setStart(block, 0)
+  range.setEndBefore(mark.closest('sup') ?? mark)
+  const part = range.cloneContents()
+  for (const sup of Array.from(part.querySelectorAll('sup'))) {
+    sup.remove()
+  }
+  return lastSentence(part.textContent ?? '')
 }
 
 /** Gives the text inside it wiki links and draws their peek card. Off a wiki page it adds nothing. */
@@ -206,10 +229,10 @@ export function ReadingWikiLinks({
       const rect = anchor.getBoundingClientRect()
       const box = { top: rect.top, bottom: rect.bottom, left: rect.left }
       if (target.kind === 'note') {
-        setShown({ target, box, peek: null })
+        setShown({ target, box, peek: null, claim: claimBeforeMark(anchor) })
         return
       }
-      setShown({ target, box, peek: 'loading' })
+      setShown({ target, box, peek: 'loading', claim: '' })
       void peekWikiArticle(pageId, target.href, target.title).then((peek) => {
         if (wanted.current === target) {
           setShown((now) => (now && now.target === target ? { ...now, peek } : now))
@@ -263,6 +286,17 @@ export function ReadingWikiLinks({
             setShown(null)
             onLink(href)
           }}
+          onCheck={(urls, claim) => {
+            setShown(null)
+            startClaimCheck({
+              host: 'reading',
+              pageId,
+              claim,
+              at: { x: shown.box.left, y: shown.box.bottom },
+              open: onLink,
+              sourceUrls: urls
+            })
+          }}
         />
       ) : null}
     </ReadingWikiContext.Provider>
@@ -273,12 +307,14 @@ function WikiPeekCard({
   shown,
   onEnter,
   onLeave,
-  onLink
+  onLink,
+  onCheck
 }: {
   shown: Shown
   onEnter: () => void
   onLeave: () => void
   onLink: OnLink
+  onCheck: (urls: string[], claim: string) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const theme = useReadingLook((s) => s.look.theme)
@@ -303,6 +339,16 @@ function WikiPeekCard({
           {t('fleet.reading.wiki.note', 'Note {{label}}', { label: target.label })}
         </div>
         <p data-reading-peek-text="">{target.text}</p>
+        {target.urls.length > 0 && shown.claim.length >= CLAIM_MIN_CHARS ? (
+          <button
+            type="button"
+            data-reading-peek-check=""
+            data-reading-claim-link=""
+            onClick={() => onCheck(target.urls, shown.claim)}
+          >
+            {t('fleet.reading.claim.sourceTitle', 'Does the source say this?')}
+          </button>
+        ) : null}
       </>
     )
   } else if (peek === 'loading') {

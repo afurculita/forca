@@ -161,6 +161,23 @@ function wikiPlan(one) {
 
 process.stdin.on('end', () => {
   fs.appendFileSync(log, `${JSON.stringify({ args, prompt })}\n`)
+  // A claim check (fleet/plans/wikipedia.md, step 4): "supported", quoting the first sentence of
+  // source 1 word for word.
+  if (prompt.startsWith('Check one claim')) {
+    const source = /Source 1: [^\n]*\n<<<\n([\s\S]*?)\n>>>/.exec(prompt)?.[1] ?? ''
+    const quote = (/[^.!?]+[.!?]/.exec(source)?.[0] ?? '').trim()
+    process.stdout.write(
+      JSON.stringify({ verdict: 'supported', source: 1, quote, why: 'The source says the same.' })
+    )
+    return
+  }
+  // A ✦ Ask answer about a reading view cites the "Legacy" section by its mark (step 4).
+  if (prompt.startsWith('You answer questions inside')) {
+    const content = prompt.slice(prompt.indexOf('Content:'))
+    const mark = /^#+ Legacy \[§(\d+)\]$/m.exec(content)?.[1]
+    process.stdout.write(`Her legacy is told near the end${mark ? ` [§${mark}]` : ''}.\n`)
+    return
+  }
   // "Simpler" for a wiki section (fleet/plans/wikipedia.md, step 3): plain paragraphs.
   if (prompt.startsWith('Rewrite ')) {
     const part = /the section "([^"]+)"/.exec(prompt)?.[1] ?? 'the introduction'

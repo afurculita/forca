@@ -89,10 +89,10 @@ describe('the wiki shape (fleet/plans/wikipedia.md, step 2)', () => {
         '',
         'Ada was a mathematician.',
         '',
-        '## Early life',
+        '## Early life [§1]',
         'She was born in 1815.',
         '',
-        '## Work',
+        '## Work [§2]',
         '- Notes',
         '- Program'
       ].join('\n')
