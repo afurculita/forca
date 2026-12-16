@@ -1,0 +1,84 @@
+import { expect, type Page } from '@stablyai/playwright-test'
+import { test } from '../desktop/electron-fixtures/orca-app'
+import { waitForSessionReady } from '../desktop/renderer-probes/store'
+import { waitForActivePanePtyId } from '../terminal/input/terminal'
+import { execInTerminal } from '../terminal/layout/terminal-pane-operations'
+
+// Forca fork only: focus sessions (fleet/plans/focus-tools.md, step 1). The pill starts a session,
+// an agent or terminal asking for a look during it is held instead of notified, and the break card lists it.
+
+const FOCUS_KEY = 'forca.focus.v1'
+
+async function storedFocus(page: Page): Promise<{
+  session: { mood: string; task: string; minutes: number } | null
+  held?: Record<string, { title: string; kind: string }>
+}> {
+  return page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}'), FOCUS_KEY)
+}
+
+/** Moves the running session's start back, as another window saving it would. */
+async function shiftSessionStart(page: Page, minutes: number): Promise<void> {
+  await page.evaluate(
+    ({ key, minutes }) => {
+      const value = JSON.parse(localStorage.getItem(key) ?? '{}')
+      value.session.startedAt -= minutes * 60_000
+      const raw = JSON.stringify(value)
+      localStorage.setItem(key, raw)
+      window.dispatchEvent(
+        new StorageEvent('storage', { key, newValue: raw, storageArea: localStorage })
+      )
+    },
+    { key: FOCUS_KEY, minutes }
+  )
+}
+
+test('focus: start a session, hold agent news, list it on the break card', async ({ orcaPage }) => {
+  await waitForSessionReady(orcaPage)
+  // Bell notices are off by default; a session holds only what Settings would show.
+  await orcaPage.evaluate(async () => {
+    const state = window.__store!.getState()
+    await state.updateSettings({
+      notifications: { ...state.settings!.notifications, terminalBell: true }
+    })
+  })
+
+  // The idle pill opens the start panel; a mood, a task and Enter start the session.
+  await orcaPage.locator('[data-forca-focus-pill="idle"]').click()
+  const popover = orcaPage.locator('[data-forca-focus-popover]')
+  await popover.locator('[data-forca-focus-mood="write"]').click()
+  await popover.locator('[data-forca-focus-task]').fill('Write the focus plan')
+  await popover.locator('[data-forca-focus-task]').press('Enter')
+  const pill = orcaPage.locator('[data-forca-focus-pill="focus"]')
+  await expect(pill).toContainText('Write the focus plan')
+  await expect(pill).toContainText(/2[45]:\d\d/)
+  await expect(popover).toHaveCount(0)
+  expect((await storedFocus(orcaPage)).session).toMatchObject({
+    mood: 'write',
+    task: 'Write the focus plan',
+    minutes: 25
+  })
+
+  // A terminal asking for a look (a bell) during the session waits for the break.
+  const ptyId = await waitForActivePanePtyId(orcaPage)
+  await execInTerminal(orcaPage, ptyId, "printf '\\a'")
+  await expect
+    .poll(async () => Object.values((await storedFocus(orcaPage)).held ?? {}).map((n) => n.kind))
+    .toEqual(['bell'])
+
+  // When the focus time is up, the break card lists it and offers the next session.
+  await shiftSessionStart(orcaPage, 26)
+  const card = orcaPage.locator('[data-forca-focus-break="break"]')
+  await expect(card).toBeVisible()
+  await expect(card).toContainText('25 minutes of Write')
+  await expect(card.locator('[data-forca-focus-notice="bell"]')).toHaveCount(1)
+  await expect(orcaPage.locator('[data-forca-focus-pill="break"]')).toContainText('Break')
+  await card.locator('[data-forca-focus-next]').click()
+  await expect(card).toHaveCount(0)
+  await expect(pill).toBeVisible()
+  expect((await storedFocus(orcaPage)).held ?? {}).toEqual({})
+
+  // ⌥⇧⌘F opens the popover; End session goes back to idle.
+  await orcaPage.keyboard.press('Meta+Alt+Shift+KeyF')
+  await popover.locator('[data-forca-focus-end]').click()
+  await expect(orcaPage.locator('[data-forca-focus-pill="idle"]')).toBeVisible()
+})

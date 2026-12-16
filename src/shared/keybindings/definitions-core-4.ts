@@ -3,6 +3,7 @@ import { platformBindings } from './definitions-support'
 import { FLEET_SPLIT_KEYBINDINGS } from '../fleet/split-keybindings'
 import { FLEET_TAB_CHAT_KEYBINDING } from '../fleet/tab-chat/tab-chat-keybinding'
 import { FLEET_READING_MODE_KEYBINDING } from '../fleet/reading/reading-keybinding'
+import { FLEET_FOCUS_KEYBINDING } from '../fleet/focus/focus-keybinding'
 import { FLEET_ROOM_BOTTOM_PANE_KEYBINDING } from '../fleet/chat-rooms/room-bottom-pane-keybinding'
 import { FLEET_ROOM_KEYBINDINGS } from '../fleet/chat-rooms/room-keys-keybindings'
 
@@ -313,6 +314,8 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
   FLEET_TAB_CHAT_KEYBINDING,
   // Forca fork: the reading view of a page (fleet/plans/reading-mode.md).
   FLEET_READING_MODE_KEYBINDING,
+  // Forca fork: the Focus popover (fleet/plans/focus-tools.md).
+  FLEET_FOCUS_KEYBINDING,
   // Forca fork: a room's bottom pane (fleet/plans/shared-tabs.md).
   FLEET_ROOM_BOTTOM_PANE_KEYBINDING,
   // Forca fork: a room's history and hide keys (fleet/plans/room-tree.md, step 5).
