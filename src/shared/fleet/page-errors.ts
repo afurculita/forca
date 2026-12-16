@@ -5,7 +5,8 @@ export const FLEET_PAGE_ERROR_CHANNELS = {
   changed: 'fleet:pageErrors:changed',
   list: 'fleet:pageErrors:list',
   failedRequests: 'fleet:pageErrors:failedRequests',
-  report: 'fleet:pageErrors:report'
+  report: 'fleet:pageErrors:report',
+  consoleErrors: 'fleet:pageErrors:consoleErrors'
 } as const
 
 export type FleetPageErrorCounts = {
@@ -53,6 +54,8 @@ export type FleetPageErrorsApi = {
   list: () => Promise<FleetPageErrorCounts[]>
   /** The page's failed requests since it last loaded, oldest first. */
   failedRequests: (browserPageId: string) => Promise<FleetFailedRequest[]>
+  /** The page's last console errors since it loaded, oldest first (LOCAL-266). */
+  consoleErrors: (browserPageId: string) => Promise<FleetConsoleError[]>
   /** Errors, failed requests and a screenshot of the page; null when the page is gone. */
   report: (browserPageId: string) => Promise<FleetPageErrorReport | null>
   onChanged: (listener: (counts: FleetPageErrorCounts) => void) => () => void

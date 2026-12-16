@@ -77,6 +77,28 @@ describe('fixWithAgentPrompt', () => {
     )
   })
 
+  it('explains blocked requests in plain words', () => {
+    const prompt = fixWithAgentPrompt({
+      pageId: 'p',
+      url: 'http://localhost:3000/',
+      title: '',
+      consoleErrors: [
+        {
+          at: AT,
+          text: "Access to fetch at 'http://localhost:8080/api' from origin 'http://localhost:3000' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+          source: 'http://localhost:3000/',
+          line: 0
+        }
+      ],
+      failedRequests: [],
+      screenshotPath: null,
+      server: null
+    })
+    expect(prompt).toContain(
+      "- The API at :8080 does not allow this page's origin. Likely fix: Add http://localhost:3000 to its CORS allow list"
+    )
+  })
+
   it('keeps only the last server lines', () => {
     const lines = Array.from({ length: 100 }, (_, index) => `line ${index}`)
     const prompt = fixWithAgentPrompt({
