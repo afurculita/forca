@@ -1,6 +1,7 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
+import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import type { TabBarItemActions } from '@/components/tab-bar/model/use-tab-bar-item-actions'
 import { canUndoSharedClose } from './shared-tabs-model'
 import { isSharedTab, workspaceOwners } from './tab-owner-model'
@@ -36,7 +37,7 @@ function undoSharedClose(
     return
   }
   // The reopened tab can land a moment later.
-  const stop = useAppStore.subscribe(() => {
+  const stop = subscribeAppStoreKeys(['unifiedTabsByWorktree'], () => {
     const id = reopened()
     if (id) {
       stop()
@@ -70,8 +71,8 @@ function whenTabGone(worktreeId: string, unifiedTabId: string, then: () => void)
     then()
     return
   }
-  const stop = useAppStore.subscribe((state) => {
-    if (!(state.unifiedTabsByWorktree[worktreeId] ?? []).some((tab) => tab.id === unifiedTabId)) {
+  const stop = subscribeAppStoreKeys(['unifiedTabsByWorktree'], () => {
+    if (!liveTabIds(worktreeId).has(unifiedTabId)) {
       stop()
       clearTimeout(timer)
       then()

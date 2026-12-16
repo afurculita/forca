@@ -43,6 +43,7 @@ test('a shared page shows in every room, and giving it to one room takes it out 
   electronApp,
   orcaPage
 }) => {
+  // Why: each test starts chats and rooms in the real app and waits on pages and terminals.
   test.setTimeout(150_000)
   await waitForSessionReady(orcaPage)
   const hits = new Map<string, number>()
@@ -113,6 +114,7 @@ test('the shared section draws, folds, and closing a shared page can be undone',
   electronApp,
   orcaPage
 }) => {
+  // Why: each test starts chats and rooms in the real app and waits on pages and terminals.
   test.setTimeout(150_000)
   await waitForSessionReady(orcaPage)
   const hits = new Map<string, number>()
@@ -228,6 +230,7 @@ test('dragging a tab into the shared section shares it, and dragging it out give
   electronApp,
   orcaPage
 }) => {
+  // Why: each test starts chats and rooms in the real app and waits on pages and terminals.
   test.setTimeout(150_000)
   await waitForSessionReady(orcaPage)
   const hits = new Map<string, number>()
@@ -302,6 +305,28 @@ test('dragging a tab into the shared section shares it, and dragging it out give
 
 const run = promisify(execFile)
 
+function field(value: unknown, key: string): string {
+  if (typeof value !== 'object' || value === null) {
+    return ''
+  }
+  const found: unknown = Reflect.get(value, key)
+  return typeof found === 'string' ? found : ''
+}
+
+/** The handle `orca terminal list --json` gives the terminal in this tab, or ''. */
+function handleForTab(output: string, tabId: string): string {
+  const parsed: unknown = JSON.parse(output)
+  const result: unknown =
+    typeof parsed === 'object' && parsed ? Reflect.get(parsed, 'result') : null
+  const terminals: unknown =
+    typeof result === 'object' && result ? Reflect.get(result, 'terminals') : null
+  if (!Array.isArray(terminals)) {
+    return ''
+  }
+  const terminal: unknown = terminals.find((item: unknown) => field(item, 'tabId') === tabId)
+  return field(terminal, 'handle')
+}
+
 /** Runs the built `orca` CLI against this test's app, as an agent would. */
 async function orcaCli(
   userDataPath: string,
@@ -317,11 +342,11 @@ async function orcaCli(
       { env: { ...env, ORCA_USER_DATA_PATH: userDataPath } }
     )
     return { ok: true, output: `${stdout}${stderr}` }
-  } catch (error) {
-    const failed = error as { stdout?: string; stderr?: string; message?: string }
+  } catch (error: unknown) {
+    // execFile rejects with the output on the error when the CLI exits non-zero.
     return {
       ok: false,
-      output: `${failed.stdout ?? ''}${failed.stderr ?? ''}${failed.message ?? ''}`
+      output: ['stdout', 'stderr', 'message'].map((key) => field(error, key)).join('')
     }
   }
 }
@@ -332,6 +357,7 @@ test('agents can only read a shared terminal until the person lets them type', a
   electronApp,
   orcaPage
 }) => {
+  // Why: each test starts chats and rooms in the real app and waits on pages and terminals.
   test.setTimeout(150_000)
   await waitForSessionReady(orcaPage)
   const { worktreeId } = await waitForActivePaneHookDescriptor(orcaPage)
@@ -386,14 +412,7 @@ test('agents can only read a shared terminal until the person lets them type', a
   await expect
     .poll(async () => {
       const listed = await orcaCli(userDataPath, ['terminal', 'list', '--json'])
-      const parsed = listed.ok
-        ? (JSON.parse(listed.output) as {
-            result?: { terminals?: { handle: string; tabId: string }[] }
-          })
-        : null
-      handle =
-        parsed?.result?.terminals?.find((terminal) => terminal.tabId === terminalTabId)?.handle ??
-        ''
+      handle = listed.ok ? handleForTab(listed.output, terminalTabId) : ''
       return handle
     })
     .not.toBe('')

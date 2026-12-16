@@ -61,7 +61,6 @@ export function RoomSharedHead({
       data-folded={strip.folded && !empty ? '' : undefined}
       // Ends the section here when no shared tab follows it.
       data-section-end={empty || strip.folded ? '' : undefined}
-      className="forca-shared-head"
       style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
       title={title}
       aria-label={title}
@@ -98,12 +97,7 @@ function DropHint({
     return null
   }
   return createPortal(
-    <span
-      className="forca-shared-drop-hint"
-      data-room-shared-drop-hint=""
-      aria-hidden
-      style={{ left: place.left, top: place.top }}
-    >
+    <span data-room-shared-drop-hint="" aria-hidden style={{ left: place.left, top: place.top }}>
       {label}
     </span>,
     document.body

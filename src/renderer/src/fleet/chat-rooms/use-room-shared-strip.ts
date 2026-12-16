@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo } from 'react'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { isChatRoomOn } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import { useSharedSectionFolded } from './shared-strip-fold-store'
@@ -23,9 +23,10 @@ export type RoomSharedStrip = {
 /** The rooms open as chat tabs in a workspace. */
 export function useRoomCount(worktreeId: string): number {
   const rooms = useChatRooms((s) => s.rooms)
-  return useAppStore(
-    (state) =>
-      (state.unifiedTabsByWorktree[worktreeId] ?? []).filter((tab) => {
+  return useAppStoreKey(
+    'unifiedTabsByWorktree',
+    (byWorktree) =>
+      (byWorktree[worktreeId] ?? []).filter((tab) => {
         const chat = chatKeyForTab(tab)
         return chat !== null && isChatRoomOn({ rooms }, chat)
       }).length
