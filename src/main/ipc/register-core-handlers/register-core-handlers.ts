@@ -118,6 +118,10 @@ export async function registerCoreHandlers(
     registerWslDistroUnregisteredHandler()
     registerLazyRareIpcHandlers(store)
     registerLazySetupIpcHandlers(store, codexAccounts, keybindings)
+    // Forca fork: the *.forca.localhost proxy reads the workspaces from the store (LOCAL-258).
+    void import('../../fleet/browser/stable-hosts/stable-host-ipc').then((m) =>
+      m.installStableHosts(store)
+    )
     registerLazyCodexAccountHandlers(codexAccounts, () => store.getSettings())
     registerAgentHookHandlers(ipcMain, runtime, {
       getPtyIdForPaneKey,

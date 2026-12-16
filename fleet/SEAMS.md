@@ -953,3 +953,15 @@ asks the focused pane's tab bar to open its own "+" menu, anchored under the box
 | File                                                            | Our change                                                                                                   | On conflict                                              |
 | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
 | `src/renderer/src/components/tab-bar/strip/tab-bar-surface.tsx` | The "+" `DropdownMenu` stays closed while `isStartBoxOpenFor(groupId)`; `<StartBoxMenuPortal>` after it hosts the same menu content | Keep upstream's menu; add the `open` guard and the portal back. |
+
+## Fixed local names: `*.forca.localhost` (LOCAL-258)
+
+The code is in `src/main/fleet/browser/stable-hosts/` and `src/renderer/src/fleet/browser/stable-hosts/`.
+A proxy in main answers `<worktree>.<repo>.forca.localhost` on one port and forwards to the
+workspace's current dev-server port. It needs the store's workspace list, so it starts from
+`registerCoreHandlers`.
+
+| File                                                                                              | Our change                                                                                                                | On conflict                                     |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `src/main/ipc/register-core-handlers/register-core-handlers.ts`                                   | after `registerLazySetupIpcHandlers(...)`, a lazy `import(...stable-host-ipc)` that calls `installStableHosts(store)`     | Keep upstream's calls; add the import line back |
+| `src/renderer/src/components/sidebar/workspace-actions/context-menu/WorktreeContextMenuPopup.tsx` | `<StableAddressMenuItem worktreeId={worktree.id} disabled={isDeleting} />` after `WorktreeMergeMenuItem`, with its import | Keep upstream's menu; add the item back         |

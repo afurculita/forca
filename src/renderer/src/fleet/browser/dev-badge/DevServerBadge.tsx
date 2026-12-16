@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Copy, PanelBottom, RotateCw, Square, SquareTerminal } from 'lucide-react'
+import { Copy, Link, PanelBottom, RotateCw, Square, SquareTerminal } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   DropdownMenu,
@@ -37,6 +37,9 @@ import {
   restartDevServer,
   stopDevServer
 } from './dev-badge-actions'
+import { useStableHostServer } from '../stable-hosts/use-stable-host-server'
+import { StableHostStoppedBadge } from '../stable-hosts/StableHostStoppedBadge'
+import { copyStableAddress } from '../stable-hosts/stable-host-actions'
 
 const LOCAL_TARGET: RuntimeClientTarget = { kind: 'local' }
 const LOCAL_SCAN_KEY = workspacePortScanKeyForTarget(LOCAL_TARGET)
@@ -69,9 +72,11 @@ export function DevServerBadge({
   const logView = useServerLogView(browserTabId)
   const ports = useAppStoreKey('workspacePortScansByKey', (scans) => scans[LOCAL_SCAN_KEY]?.ports)
   const localNameIsThisMac = useLocalNameIsThisMac(url)
+  // A `*.forca.localhost` page is served through Forca's proxy: show the server behind it (LOCAL-258).
+  const stableHost = useStableHostServer(url, ports)
   const port = useMemo(
-    () => findDevServerPort(url, ports, localNameIsThisMac),
-    [url, ports, localNameIsThisMac]
+    () => findDevServerPort(url, ports, localNameIsThisMac) ?? stableHost.port,
+    [url, ports, localNameIsThisMac, stableHost.port]
   )
   const pid = port?.pid
   // Tagged with its pid, so a new server never shows the old one's facts.
@@ -165,7 +170,9 @@ export function DevServerBadge({
   )
 
   if (!port) {
-    return null
+    return stableHost.stopped ? (
+      <StableHostStoppedBadge target={stableHost.stopped} url={url} />
+    ) : null
   }
   const kind = serverKindLabel(info?.commandLine, port.processName)
   const worktreeName = port.kind === 'workspace' ? port.owner.displayName : null
@@ -283,6 +290,12 @@ export function DevServerBadge({
             <Copy />
             {t('fleet.devBadge.copy', 'Copy address')}
           </DropdownMenuItem>
+          {port.kind === 'workspace' ? (
+            <DropdownMenuItem onSelect={() => void copyStableAddress(port.owner.worktreeId, url)}>
+              <Link />
+              {t('fleet.stableHost.copy', 'Copy stable address')}
+            </DropdownMenuItem>
+          ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
     </span>

@@ -81,3 +81,16 @@ export function useRememberedDevServer(port: number | null): RememberedDevServer
     port === null ? null : (read()[String(port)] ?? null)
   )
 }
+
+/** What last ran in a workspace, on any port: for a stable name whose server stopped (LOCAL-258). */
+export function useRememberedDevServerForWorktree(
+  worktreeId: string | null
+): RememberedDevServer | null {
+  return useSyncExternalStore(subscribe, () => {
+    if (worktreeId === null) {
+      return null
+    }
+    // Keys are port numbers, so with two servers the lower port wins, like the proxy's choice.
+    return Object.values(read()).find((entry) => entry.worktreeId === worktreeId) ?? null
+  })
+}
