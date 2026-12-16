@@ -581,6 +581,7 @@ import {
   FleetSessionRecapIdParams,
   FleetSessionRecapSummarizeParams
 } from './fleet/fleet-session-recap-params'
+import { FleetSharedTabsReadOnlyParams } from './fleet/fleet-shared-tabs-params'
 import { FleetSubagentSummarizeParams } from './fleet/fleet-subagent-summary-params'
 import {
   FleetTabChatAskParams,
@@ -2004,6 +2005,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'fleetSessionRecap.saveFacts': FleetSessionRecapFactsParams,
   'fleetSessionRecap.setConfig': FleetSessionRecapConfigParams,
   'fleetSessionRecap.summarize': FleetSessionRecapSummarizeParams,
+  'fleetSharedTabs.setReadOnlyTerminals': FleetSharedTabsReadOnlyParams,
   'fleetSubagentSummary.summarize': FleetSubagentSummarizeParams,
   'fleetTabChat.ask': FleetTabChatAskParams,
   'fleetTabChat.command': FleetTabChatCommandParams,

@@ -1006,6 +1006,7 @@
     "fleetTabChat.ask",
     "fleetTabChat.command",
     "fleetTabChat.guardTerminal",
+    "fleetSharedTabs.setReadOnlyTerminals",
     "fleetCommandOutput.tail",
     "fleetKeybindings.reload",
     "fleetSessionRecap.catchUp",

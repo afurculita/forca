@@ -1,3 +1,6 @@
+import { execFile } from 'node:child_process'
+import path from 'node:path'
+import { promisify } from 'node:util'
 import { expect, type Locator, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
@@ -295,4 +298,125 @@ test('dragging a tab into the shared section shares it, and dragging it out give
   } finally {
     server.close()
   }
+})
+
+const run = promisify(execFile)
+
+/** Runs the built `orca` CLI against this test's app, as an agent would. */
+async function orcaCli(
+  userDataPath: string,
+  args: string[]
+): Promise<{ ok: boolean; output: string }> {
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(([key]) => !key.startsWith('ORCA_'))
+  )
+  try {
+    const { stdout, stderr } = await run(
+      process.execPath,
+      [path.join(process.cwd(), 'out', 'cli', 'index.js'), ...args],
+      { env: { ...env, ORCA_USER_DATA_PATH: userDataPath } }
+    )
+    return { ok: true, output: `${stdout}${stderr}` }
+  } catch (error) {
+    const failed = error as { stdout?: string; stderr?: string; message?: string }
+    return {
+      ok: false,
+      output: `${failed.stdout ?? ''}${failed.stderr ?? ''}${failed.message ?? ''}`
+    }
+  }
+}
+
+// Step 4: agents may only read a terminal shared with every room. `orca terminal send` is refused
+// with a clear message until the person turns on "Agents can type" above the terminal.
+test('agents can only read a shared terminal until the person lets them type', async ({
+  electronApp,
+  orcaPage
+}) => {
+  test.setTimeout(150_000)
+  await waitForSessionReady(orcaPage)
+  const { worktreeId } = await waitForActivePaneHookDescriptor(orcaPage)
+  await enableNativeChatSetting(orcaPage)
+  const chatA = await makeChat(orcaPage, worktreeId, 'a')
+  await orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), chatA.tabId)
+  await makeChatRoom(orcaPage, chatA.key)
+  const { right } = await roomPanes(orcaPage, worktreeId)
+  const strip = orcaPage.locator(`[data-tab-group-strip-id="${right}"]`)
+  // A new terminal from the room strip's "+" lands in the room's right pane.
+  const terminalsBefore = await orcaPage.evaluate(
+    (id) => window.__store?.getState().unifiedTabsByWorktree[id]?.map((tab) => tab.id) ?? [],
+    worktreeId
+  )
+  await strip.locator('[data-contextual-tour-target="tab-create-menu"]').click()
+  await orcaPage
+    .getByRole('menu')
+    .getByRole('button', { name: /New Terminal/i })
+    .first()
+    .click()
+  let terminalTabId = ''
+  await expect
+    .poll(async () => {
+      terminalTabId = await orcaPage.evaluate(
+        ({ id, before }) =>
+          window.__store
+            ?.getState()
+            .unifiedTabsByWorktree[id]?.find(
+              (tab) => tab.contentType === 'terminal' && !before.includes(tab.id)
+            )?.id ?? '',
+        { id: worktreeId, before: terminalsBefore }
+      )
+      return terminalTabId
+    })
+    .not.toBe('')
+  const terminalTab = strip.locator(`[data-tab-id="${terminalTabId}"]`)
+  await expect(terminalTab).toBeVisible()
+
+  await pickFromTabMenu(orcaPage, terminalTab, 'Share with all rooms')
+  await expect
+    .poll(async () =>
+      Object.hasOwn((await savedOwners(orcaPage, worktreeId)).shared ?? {}, terminalTabId)
+    )
+    .toBe(true)
+  await terminalTab.click()
+  const line = orcaPage.locator('[data-shared-tab-line]')
+  const agentsSwitch = line.getByRole('switch', { name: 'Agents can type' })
+  await expect(agentsSwitch).toHaveAttribute('aria-checked', 'false')
+
+  const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
+  let handle = ''
+  await expect
+    .poll(async () => {
+      const listed = await orcaCli(userDataPath, ['terminal', 'list', '--json'])
+      const parsed = listed.ok
+        ? (JSON.parse(listed.output) as {
+            result?: { terminals?: { handle: string; tabId: string }[] }
+          })
+        : null
+      handle =
+        parsed?.result?.terminals?.find((terminal) => terminal.tabId === terminalTabId)?.handle ??
+        ''
+      return handle
+    })
+    .not.toBe('')
+
+  const send = () =>
+    orcaCli(userDataPath, [
+      'terminal',
+      'send',
+      '--terminal',
+      handle,
+      '--text',
+      'echo shared-guard-$((6*7))',
+      '--enter',
+      '--json'
+    ])
+  const refused = await send()
+  expect(refused.ok).toBe(false)
+  expect(refused.output).toContain('This terminal is shared with every room')
+  expect(refused.output).toContain("turn on 'Agents can type'")
+
+  // The person turns on "Agents can type": the same send now works.
+  await agentsSwitch.click()
+  await expect(agentsSwitch).toHaveAttribute('aria-checked', 'true')
+  await line.screenshot({ path: '/tmp/forca-shared-step4-line.png' })
+  await expect.poll(async () => (await send()).ok, { timeout: 10_000 }).toBe(true)
 })

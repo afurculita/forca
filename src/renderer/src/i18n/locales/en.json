@@ -36270,7 +36270,8 @@
         "lineCount": "Shared with all {{count}} rooms",
         "line": "Shared with every room in this space",
         "closedToast": "Closed in all rooms",
-        "dropHint": "Drop to share"
+        "dropHint": "Drop to share",
+        "agentsCanType": "Agents can type"
       },
       "chips": {
         "showBeside": "Show beside the chat",
