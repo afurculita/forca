@@ -609,6 +609,7 @@ import {
   FleetTrackerUpdateParams,
   FleetTrackerWorkspaceIdsParams
 } from './fleet/fleet-trackers-params'
+import { FleetWorktreeMergeParams } from './fleet/fleet-worktree-merge-params'
 import { BindableAccounts, ValidateAccountBinding } from './github/github-account-binding-params'
 import { UploadGitHubAttachment } from './github/github-attachment-params'
 import { CreateIssue, Issue, IssueComment, UpdateIssue } from './github/github-issue-params'
@@ -2040,6 +2041,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'fleetTrackers.status': null,
   'fleetTrackers.summarize': FleetTrackerTaskRefParams,
   'fleetTrackers.update': FleetTrackerUpdateParams,
+  'fleetWorktreeMerge.intoParent': FleetWorktreeMergeParams,
   'folderWorkspace.create': FolderWorkspaceCreate,
   'folderWorkspace.delete': FolderWorkspaceDelete,
   'folderWorkspace.getPathStatus': FolderWorkspacePathStatus,

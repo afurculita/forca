@@ -34,6 +34,8 @@ import { FLEET_ICONS_METHODS } from './fleet/fleet-icons'
 import { FLEET_SUBAGENT_SUMMARY_METHODS } from './fleet/fleet-subagent-summary'
 // Forca fork: next-step buttons under a chat's last reply.
 import { FLEET_NEXT_STEPS_METHODS } from './fleet/fleet-next-steps'
+// Forca fork: merge a chat worktree into its parent.
+import { FLEET_WORKTREE_MERGE_METHODS } from './fleet/fleet-worktree-merge'
 // Forca fork: short AI names for the sidebar's tabs.
 import { FLEET_TAB_TITLES_METHODS } from './fleet/fleet-tab-titles'
 import { FLEET_TAB_CHAT_METHODS } from './fleet/fleet-tab-chat'
@@ -176,6 +178,7 @@ const SERVICE_RPC_METHODS = [
   ...FLEET_ICONS_METHODS,
   ...FLEET_SUBAGENT_SUMMARY_METHODS,
   ...FLEET_NEXT_STEPS_METHODS,
+  ...FLEET_WORKTREE_MERGE_METHODS,
   ...FLEET_TAB_TITLES_METHODS,
   ...FLEET_TAB_CHAT_METHODS,
   ...FLEET_READING_METHODS,

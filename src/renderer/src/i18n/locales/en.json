@@ -37172,7 +37172,20 @@
       "workHere": "Work here",
       "workOwn": "Work in its own worktree",
       "workOwnHint": "A new branch from this one. Your draft comes along.",
-      "copyName": "Copy folder name"
+      "copyName": "Copy folder name",
+      "mergeInto": "Merge into {{name}}",
+      "mergeHint": "Rebase onto it, then move it forward. Stops on conflicts or edits not committed.",
+      "merging": "Merging into {{name}}…",
+      "mergedOne": "Merged 1 commit into {{branch}}.",
+      "merged": "Merged {{count}} commits into {{branch}}.",
+      "removeWorktree": "Remove worktree",
+      "mergeFailed": "Could not merge into {{name}}.",
+      "mergeChildDirty": "This worktree has edits that are not committed ({{files}}). Commit them first.",
+      "mergeParentDirty": "{{name}} has edits that are not committed ({{files}}). Commit or stash them first.",
+      "mergeNothing": "Nothing to merge: this worktree has no commits that {{branch}} lacks.",
+      "mergeConflict": "Rebasing onto {{branch}} hit conflicts, so nothing changed. Ask the agent to rebase onto {{branch}} and fix them.",
+      "mergeParentMoved": "{{branch}} could not move forward, so {{name}} is unchanged.",
+      "mergeNotPossible": "These two workspaces cannot be merged: both need to be on a branch of one repo."
     }
   },
   "projectSetup": {

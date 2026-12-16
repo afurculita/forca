@@ -1003,6 +1003,7 @@
     "host.wsl.listDistros",
     "fleetIcons.aiPick",
     "fleetSubagentSummary.summarize",
+    "fleetWorktreeMerge.intoParent",
     "fleetTabChat.ask",
     "fleetTabChat.command",
     "fleetTabChat.guardTerminal",
