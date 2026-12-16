@@ -1,4 +1,4 @@
-import { isLoopbackHttpUrl } from '../workspace/ports/localhost-worktree-labels'
+import { isLocalPageUrl } from './local-pages'
 
 /** IPC for the error count on local tabs (LOCAL-262). */
 export const FLEET_PAGE_ERROR_CHANNELS = {
@@ -40,20 +40,9 @@ export const FAILED_REQUEST_WATCH_SCRIPT = `(() => {
   }).observe({ type: 'resource', buffered: true })
 })()`
 
-/** A page served from this machine: a loopback address or a `*.localhost` name. */
+/** A local environment: loopback, `*.localhost` or `*.local` (shared/fleet/local-pages.ts). */
 export function isLocalDevPageUrl(url: string): boolean {
-  if (isLoopbackHttpUrl(url)) {
-    return true
-  }
-  try {
-    const parsed = new URL(url)
-    return (
-      (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
-      parsed.hostname.endsWith('.localhost')
-    )
-  } catch {
-    return false
-  }
+  return isLocalPageUrl(url)
 }
 
 /**

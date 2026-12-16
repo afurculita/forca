@@ -23,11 +23,12 @@ import {
   findDevServerPort,
   findTerminalTab,
   formatUptime,
-  loopbackAddressKey,
+  localAddressKey,
   prettyLaunchCommand,
   serverKindLabel
 } from './dev-badge-model'
 import { rememberDevServer } from './dev-server-memory'
+import { useLocalNameIsThisMac } from './use-local-name-is-this-mac'
 import {
   canRestartFromBadge,
   canStopFromBadge,
@@ -59,7 +60,11 @@ async function readInfo(pid: number | undefined): Promise<ReadInfo | null> {
 export function DevServerBadge({ url }: { url: string }): React.JSX.Element | null {
   const t = useTranslate()
   const ports = useAppStoreKey('workspacePortScansByKey', (scans) => scans[LOCAL_SCAN_KEY]?.ports)
-  const port = useMemo(() => findDevServerPort(url, ports), [url, ports])
+  const localNameIsThisMac = useLocalNameIsThisMac(url)
+  const port = useMemo(
+    () => findDevServerPort(url, ports, localNameIsThisMac),
+    [url, ports, localNameIsThisMac]
+  )
   const pid = port?.pid
   // Tagged with its pid, so a new server never shows the old one's facts.
   const [read, setRead] = useState<{ pid: number; info: ReadInfo } | null>(null)
@@ -69,7 +74,7 @@ export function DevServerBadge({ url }: { url: string }): React.JSX.Element | nu
 
   // A server started a moment ago is not in the 30-second scan yet: look once for this address.
   const scannedFor = useRef<string | null>(null)
-  const address = loopbackAddressKey(url)
+  const address = localAddressKey(url)
   useEffect(() => {
     if (port || !address || scannedFor.current === address) {
       return

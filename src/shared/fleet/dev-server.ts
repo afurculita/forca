@@ -1,7 +1,8 @@
 /** IPC for the dev badge in the address bar (LOCAL-255): facts about a local server's process. */
 export const FLEET_DEV_SERVER_CHANNELS = {
   info: 'fleet:devServer:info',
-  shellIdle: 'fleet:devServer:shellIdle'
+  shellIdle: 'fleet:devServer:shellIdle',
+  hostIsThisMac: 'fleet:devServer:hostIsThisMac'
 } as const
 
 export type FleetDevServerInfo = {
@@ -26,4 +27,6 @@ export type FleetDevServerApi = {
   info: (pid: number) => Promise<FleetDevServerInfo | null>
   /** True when the terminal's shell waits at its prompt with no job running. Null when unknown. */
   shellIdle: (ptyId: string) => Promise<boolean | null>
+  /** True when a `*.local` name resolves to one of this Mac's own addresses. */
+  hostIsThisMac: (host: string) => Promise<boolean>
 }

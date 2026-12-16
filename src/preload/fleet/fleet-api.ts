@@ -68,7 +68,8 @@ export const fleetApi: FleetApi = {
   },
   devServer: {
     info: (pid) => ipcRenderer.invoke(FLEET_DEV_SERVER_CHANNELS.info, pid),
-    shellIdle: (ptyId) => ipcRenderer.invoke(FLEET_DEV_SERVER_CHANNELS.shellIdle, ptyId)
+    shellIdle: (ptyId) => ipcRenderer.invoke(FLEET_DEV_SERVER_CHANNELS.shellIdle, ptyId),
+    hostIsThisMac: (host) => ipcRenderer.invoke(FLEET_DEV_SERVER_CHANNELS.hostIsThisMac, host)
   },
   tabChat: {
     onSendAsk: (listener) => {

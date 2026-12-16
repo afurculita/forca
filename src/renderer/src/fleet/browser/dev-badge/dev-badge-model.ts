@@ -1,38 +1,38 @@
-import {
-  normalizeLocalhostHostname,
-  parseLoopbackUrlWithPort
-} from '../../../../../shared/workspace/ports/localhost-worktree-labels'
+import { localPageAddress } from '../../../../../shared/fleet/local-pages'
 import type { WorkspacePort } from '../../../../../shared/workspace/ports/workspace-ports'
 
-/** The local server behind a page address, or null when the page is not served from this Mac. */
+/**
+ * The server on this Mac behind a local page (loopback, `*.localhost`, or a `*.local` name that
+ * is this Mac), or null. `localNameIsThisMac` says whether a `.local` name resolves here; a
+ * `.local` page on another machine must never match a server on this one.
+ */
 export function findDevServerPort(
   pageUrl: string,
-  ports: readonly WorkspacePort[] | null | undefined
+  ports: readonly WorkspacePort[] | null | undefined,
+  localNameIsThisMac = false
 ): WorkspacePort | null {
-  const url = parseLoopbackUrlWithPort(pageUrl)
-  if (!url || !ports) {
+  const address = localPageAddress(pageUrl)
+  if (!address || !ports || (address.kind === 'local-name' && !localNameIsThisMac)) {
     return null
   }
-  const portNumber = Number(url.port)
   // Forca's own listeners (the localhost-name proxy) are not the user's server.
   const matches = ports.filter(
-    (port) => port.port === portNumber && port.processName !== 'Electron'
+    (port) => port.port === address.port && port.processName !== 'Electron'
   )
   if (matches.length === 0) {
     return null
   }
-  const host = normalizeLocalhostHostname(url.hostname)
   return (
-    matches.find((port) => port.kind === 'workspace' && port.connectHost === host) ??
+    matches.find((port) => port.kind === 'workspace' && port.connectHost === address.host) ??
     matches.find((port) => port.kind === 'workspace') ??
     matches[0]
   )
 }
 
-/** `localhost:3000` for a loopback page with a port, else null. Keys the one quick scan per address. */
-export function loopbackAddressKey(pageUrl: string): string | null {
-  const url = parseLoopbackUrlWithPort(pageUrl)
-  return url ? url.host : null
+/** `localhost:3000` for a local page. Keys the one quick scan per address. */
+export function localAddressKey(pageUrl: string): string | null {
+  const address = localPageAddress(pageUrl)
+  return address ? `${address.host}:${address.port}` : null
 }
 
 // First match wins, so specific tools come before the runtimes that run them.
