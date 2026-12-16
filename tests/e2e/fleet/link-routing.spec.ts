@@ -2,7 +2,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { expect } from '@stablyai/playwright-test'
+import { expect, type Locator, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import {
   getActiveWorktreeId,
@@ -12,10 +12,21 @@ import {
   waitForSessionReady
 } from '../desktop/renderer-probes/store'
 import { closeToasts, makeSecondProject } from './spaces-e2e-helpers'
+import { dismissSetupScriptPrompts } from '../workspaces/sidebar/sidebar-setup-prompt'
 
 // Forca fork only (fleet/plans/link-routing.md, step 1): a link from another app goes where Forca
 // already knows it belongs, and a chip says where, with Undo. Fails when an upstream change
 // breaks the outside-link hook.
+
+/**
+ * The newest chip. A replaced chip stays in the page for a moment (its removal waits for an
+ * animation frame, late in a hidden window); sonner lists the newest toast first.
+ */
+function shownChip(page: Page, testId: string): Locator {
+  return page
+    .locator(`[data-sonner-toast]:not([data-removed="true"]) [data-testid="${testId}"]`)
+    .first()
+}
 
 function servePage(): Promise<{ server: Server; url: string }> {
   const server = createServer((_request, response) => {
@@ -64,7 +75,7 @@ test('outside links go to the tab already open, and to the workspace of their re
     await sendLink(`${url}#section`)
     await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(other)
     expect((await getBrowserTabs(orcaPage, other)).map((tab) => tab.id)).toEqual([tabId])
-    const chip = orcaPage.getByTestId('fleet-link-landing-chip')
+    const chip = shownChip(orcaPage, 'fleet-link-landing-chip')
     await expect(chip).toContainText('It was already open here')
     // Past the toast's slide-in, so the picture shows the whole chip.
     await chip.evaluate((element) =>
@@ -191,11 +202,11 @@ test('Settings › Links imports Arc rules, tries a link, and rules and the rule
       app.emit('open-url', { preventDefault: () => undefined }, target)
     }, link)
   const savedRules = () =>
-    orcaPage.evaluate(
-      () =>
-        (JSON.parse(localStorage.getItem('forca.link-rules.v1') ?? '{}') as { rules?: unknown[] })
-          .rules?.length ?? 0
-    )
+    orcaPage.evaluate(() => {
+      const saved: unknown = JSON.parse(localStorage.getItem('forca.link-rules.v1') ?? '{}')
+      const rules = saved && typeof saved === 'object' && 'rules' in saved ? saved.rules : null
+      return Array.isArray(rules) ? rules.length : 0
+    })
 
   try {
     // Settings › Links: import the Arc routes.
@@ -231,13 +242,15 @@ test('Settings › Links imports Arc rules, tries a link, and rules and the rule
     await closeToasts(orcaPage)
     await sendLink(`${url}/acme-docs`)
     await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(other)
-    const chip = orcaPage.getByTestId('fleet-link-landing-chip')
+    const chip = shownChip(orcaPage, 'fleet-link-landing-chip')
     await expect(chip).toContainText('Your rule: contains "acme-docs"')
 
     // Moving links of one site to acme twice offers a rule; Yes makes it.
     for (const query of ['a', 'b']) {
       await switchToWorktree(orcaPage, home)
       await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(home)
+      // Upstream's "Add a setup script" card sits where the chip shows and keeps moving it.
+      await dismissSetupScriptPrompts(orcaPage)
       // No closeToasts here: a chip has no close button, and the next link replaces it.
       await sendLink(`${url}?${query}`)
       await expect(chip).toContainText('Opened here')
@@ -245,7 +258,7 @@ test('Settings › Links imports Arc rules, tries a link, and rules and the rule
       await orcaPage.getByRole('menuitem', { name: 'acme · main' }).click()
       await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(other)
     }
-    const offer = orcaPage.getByTestId('fleet-link-rule-offer')
+    const offer = shownChip(orcaPage, 'fleet-link-rule-offer')
     await expect(offer).toContainText('Always send 127.0.0.1 to acme?')
     await offer.getByRole('button', { name: 'Yes' }).click()
     await expect.poll(savedRules).toBe(3)

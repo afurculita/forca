@@ -9,10 +9,12 @@ import type { ArcRule, ArcRulesRead } from './link-routing'
 
 type Json = unknown
 
+function isRecord(value: Json): value is Record<string, Json> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 function record(value: Json): Record<string, Json> | null {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, Json>)
-    : null
+  return isRecord(value) ? value : null
 }
 
 function text(value: Json): string | null {
