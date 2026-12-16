@@ -14,6 +14,7 @@ import { trackShellPrompt, type PromptTracker } from './english-line-buffer'
 import { createEnglishLineCard, type EnglishLineView } from './english-line-card'
 import { guessEnglishLine, isRiskyCommand } from './english-line-model'
 import { handTerminalTaskToAgent } from './hand-to-agent'
+import { useTabChat } from './tab-chat-store'
 
 const ASK_TIMEOUT_MS = 60_000
 const RECENT_LINES = 60
@@ -105,7 +106,7 @@ export function installEnglishLine(options: EnglishLineOptions): void {
     if (answer.kind === 'command') {
       terminal.paste(answer.command)
       tracker.setTyped(answer.command)
-      const risky = isRiskyCommand(answer.command)
+      const risky = isRiskyCommand(answer.command, useTabChat.getState().risky)
       render({ kind: 'command', explain: answer.explain, risky, armed: false })
     } else {
       render({ kind: 'task', summary: answer.summary })
@@ -137,7 +138,8 @@ export function installEnglishLine(options: EnglishLineOptions): void {
 
   const updateBadge = (): void => {
     badgeTimer = null
-    const text = view.kind === 'idle' && tracker.atPrompt() ? tracker.typedText() : null
+    const on = useTabChat.getState().englishLine
+    const text = on && view.kind === 'idle' && tracker.atPrompt() ? tracker.typedText() : null
     card.showBadge(text !== null && guessEnglishLine(text).english)
   }
 
@@ -153,6 +155,10 @@ export function installEnglishLine(options: EnglishLineOptions): void {
   }
 
   const onEnter = (event: KeyboardEvent): void => {
+    if (!useTabChat.getState().englishLine && view.kind === 'idle') {
+      // Turned off in Settings: Enter runs the line as typed.
+      return
+    }
     if (event.altKey) {
       // Option+Enter: run the line exactly as typed, English or not.
       if (tracker.atPrompt()) {
@@ -173,7 +179,7 @@ export function installEnglishLine(options: EnglishLineOptions): void {
     }
     if (view.kind === 'command') {
       // The user may have edited the command: judge what is on the line now.
-      if (isRiskyCommand(text) && !view.armed) {
+      if (isRiskyCommand(text, useTabChat.getState().risky) && !view.armed) {
         stop(event)
         render({ ...view, risky: true, armed: true })
         return

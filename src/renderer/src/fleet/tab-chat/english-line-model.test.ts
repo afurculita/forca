@@ -78,4 +78,14 @@ describe('isRiskyCommand', () => {
   ])('lets "%s" run on one Enter', (command) => {
     expect(isRiskyCommand(command)).toBe(false)
   })
+
+  it('also flags the user’s own risky words, in any case', () => {
+    expect(isRiskyCommand('terraform apply', ['Terraform apply'])).toBe(true)
+    expect(isRiskyCommand('npm publish --tag next', ['npm publish'])).toBe(true)
+    expect(isRiskyCommand('terraform plan', ['terraform apply'])).toBe(false)
+  })
+
+  it('ignores blank risky words', () => {
+    expect(isRiskyCommand('ls -la', ['', '   '])).toBe(false)
+  })
 })
