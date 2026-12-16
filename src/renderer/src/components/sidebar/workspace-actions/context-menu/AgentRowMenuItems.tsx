@@ -155,7 +155,14 @@ function AgentRowMenuItems({
         </DropdownMenuItem>
       ) : null}
       {/* Forca fork: open beside, move to a window, rename, pin, export, close. */}
-      {tab ? <ChatRowMoreMenuItems tab={tab} worktreeId={worktreeId} open={target.open} /> : null}
+      {tab ? (
+        <ChatRowMoreMenuItems
+          tab={tab}
+          worktreeId={worktreeId}
+          open={target.open}
+          archiveKey={target.agent.paneKey}
+        />
+      ) : null}
     </>
   )
 }

@@ -1,32 +1,128 @@
-// Forca fork: upstream's compact sidebar agent row, with the session recap peek on hover and the
-// key of the task the chat works on (fleet/plans/work-in-forca.md, phase A).
+// Forca fork: upstream's compact sidebar agent row, with the session recap peek on hover, the
+// key of the task the chat works on (fleet/plans/work-in-forca.md, phase A), and a "…" button that
+// shows on hover and opens the chat's menu (the same items as a right-click, plus Archive).
 // Sidebars import this in place of the upstream row, so the seam is one import line.
+import { useState } from 'react'
 import type React from 'react'
+import { Ellipsis } from 'lucide-react'
 import { CompactAgentRow as UpstreamCompactAgentRow } from '@/components/sidebar/workspace-card/activity/worktree-card-compact-agent-row'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
+import { resolveAgentRowMenuTab } from '@/components/sidebar/workspace-actions/context-menu/agent-row-menu-target'
+import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
+import { cn } from '@/lib/class-names'
+import { useAppStore } from '@/store/index'
 import { chatPaneKeySessionId } from '../../../../shared/agent-session/view/chat-pane-address'
 import { useChatTask } from '../trackers/sidebar/chat-task-index'
 import { ChatTaskKey } from '../trackers/sidebar/ChatTaskKey'
 import { openFleetTaskPage } from '../trackers/sidebar/open-in-tasks'
+import { ChatArchiveMenuItem } from '../sidebar-menus/ChatArchiveMenuItem'
+import { ChatRowMoreMenuItems } from '../sidebar-menus/ChatRowMoreMenuItems'
 import { ForcaSessionRecapPeek } from './ForcaSessionRecapPeek'
+
+/** The menu's items, read once when it opens, the way the right-click menu does. */
+function ChatRowMenuItems({
+  agent,
+  open
+}: {
+  agent: DashboardAgentRow
+  open: () => void
+}): React.JSX.Element {
+  const worktreeId = agent.tab.worktreeId
+  const [tab] = useState(() => resolveAgentRowMenuTab(useAppStore.getState(), worktreeId, agent))
+  return (
+    <>
+      <DropdownMenuItem onSelect={open}>Open</DropdownMenuItem>
+      {tab ? (
+        <ChatRowMoreMenuItems
+          tab={tab}
+          worktreeId={worktreeId}
+          open={open}
+          archiveKey={agent.paneKey}
+        />
+      ) : (
+        <ChatArchiveMenuItem paneKey={agent.paneKey} />
+      )}
+    </>
+  )
+}
+
+function ChatRowMenuButton({
+  agent,
+  open
+}: {
+  agent: DashboardAgentRow
+  open: () => void
+}): React.JSX.Element {
+  const [shown, setShown] = useState(false)
+  return (
+    <DropdownMenu modal={false} open={shown} onOpenChange={setShown}>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          aria-label="Chat actions"
+          title="Chat actions"
+          data-forca-chat-row-menu
+          // The row opens the chat on click; the button only opens the menu.
+          onClick={(event) => event.stopPropagation()}
+          onMouseDown={(event) => event.stopPropagation()}
+          className={cn(
+            'absolute end-0.5 top-1/2 grid size-5 -translate-y-1/2 place-items-center rounded border border-border/60 bg-popover text-muted-foreground shadow-sm',
+            'opacity-0 group-hover/chat-row:opacity-100 hover:text-foreground focus-visible:opacity-100',
+            shown && 'opacity-100 text-foreground'
+          )}
+        >
+          <Ellipsis className="size-3.5" />
+        </button>
+      </DropdownMenuTrigger>
+      {shown ? (
+        <DropdownMenuContent
+          align="end"
+          sideOffset={2}
+          className="scrollbar-sleek max-h-[70vh] min-w-52 overflow-y-auto"
+          onClick={(event) => event.stopPropagation()}
+          onKeyDown={(event) => event.stopPropagation()}
+        >
+          <ChatRowMenuItems agent={agent} open={open} />
+        </DropdownMenuContent>
+      ) : null}
+    </DropdownMenu>
+  )
+}
 
 export function CompactAgentRow(
   props: React.ComponentProps<typeof UpstreamCompactAgentRow>
 ): React.JSX.Element {
   const { agent } = props
-  const sessionId =
-    agent.rowSource === 'subagent' || agent.childRow ? null : chatPaneKeySessionId(agent.paneKey)
+  const ownRow = agent.rowSource !== 'subagent' && !agent.childRow
+  const sessionId = ownRow ? chatPaneKeySessionId(agent.paneKey) : null
   const task = useChatTask(sessionId)
+  const row = task ? (
+    <div className="flex min-w-0 items-center gap-1">
+      <div className="min-w-0 flex-1">
+        <UpstreamCompactAgentRow {...props} />
+      </div>
+      <ChatTaskKey sessionId={sessionId} onClick={() => openFleetTaskPage(task.ref)} />
+    </div>
+  ) : (
+    <UpstreamCompactAgentRow {...props} />
+  )
   return (
     <ForcaSessionRecapPeek agent={agent}>
-      {task ? (
-        <div className="flex min-w-0 items-center gap-1">
-          <div className="min-w-0 flex-1">
-            <UpstreamCompactAgentRow {...props} />
-          </div>
-          <ChatTaskKey sessionId={sessionId} onClick={() => openFleetTaskPage(task.ref)} />
+      {ownRow ? (
+        <div className="group/chat-row relative min-w-0">
+          {row}
+          <ChatRowMenuButton
+            agent={agent}
+            open={() => props.onActivate(agent.tab.id, agent.activationPaneKey ?? agent.paneKey)}
+          />
         </div>
       ) : (
-        <UpstreamCompactAgentRow {...props} />
+        row
       )}
     </ForcaSessionRecapPeek>
   )

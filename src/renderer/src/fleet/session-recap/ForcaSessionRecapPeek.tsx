@@ -15,6 +15,7 @@ import type { SessionRecapState } from '../../../../shared/fleet/session-recap/s
 import { sessionRecapClient } from './session-recap-client'
 import { useChatWork } from './use-chat-work'
 import { ChatWorkLines } from './ChatWorkLines'
+import { RoomStats } from './RoomStats'
 import {
   SessionRecapAgentsPill,
   SessionRecapDoneList,
@@ -41,11 +42,13 @@ function rowState(agent: DashboardAgentRow): SessionRecapState {
 function PeekBody({
   agent,
   record,
-  work
+  work,
+  stats
 }: {
   agent: DashboardAgentRow
   record: SessionRecapRecord | null | undefined
   work: React.ReactNode
+  stats: React.ReactNode
 }): React.JSX.Element {
   const { name } = useAgentRowConversationNaming(agent)
   return (
@@ -55,6 +58,7 @@ function PeekBody({
       tool={clip(agent.entry.toolName)}
       record={record}
       work={work}
+      stats={stats}
     />
   )
 }
@@ -66,7 +70,8 @@ export function SessionRecapPeekCard({
   state,
   tool,
   record,
-  work
+  work,
+  stats
 }: {
   title: string
   state: SessionRecapState
@@ -74,6 +79,8 @@ export function SessionRecapPeekCard({
   record: SessionRecapRecord | null | undefined
   /** The goals the chat worked on (fleet/plans/work-tracking.md, phase C). */
   work?: React.ReactNode
+  /** The room's RAM, CPU and tabs (RoomStats). */
+  stats?: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
   const age = useSessionRecapAge()
@@ -107,6 +114,7 @@ export function SessionRecapPeekCard({
       {summary?.done.length ? (
         <SessionRecapDoneList items={summary.done.slice(-DONE_LIMIT)} />
       ) : null}
+      {stats}
       <div className="text-[11px] text-muted-foreground">
         {record === undefined
           ? t('fleet.sessionRecap.loading', 'Loading recap…')
@@ -164,6 +172,7 @@ function Peek({
             agent={agent}
             record={record}
             work={work.length ? <ChatWorkLines goals={work} inset={false} /> : null}
+            stats={<RoomStats agent={agent} target={target} />}
           />
         </HoverCardContent>
       ) : null}
