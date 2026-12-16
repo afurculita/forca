@@ -27,6 +27,8 @@ import { getPtyExecutionHost } from '../../shared/terminal/pty/lifecycle/termina
 import type { WorkspacePortAdvertisedUrlChangedEvent } from '../../shared/workspace/ports/workspace-ports'
 // Forca fork: printed URLs for the New Tab page.
 import { recordFleetPrintedUrl } from '../fleet/browser/printed-urls'
+// Forca fork: a server that failed because its port is taken (LOCAL-260).
+import { recordFleetPortClash } from '../fleet/browser/port-clash'
 
 export type HostKind = 'custom' | 'loopback' | 'private-ip' | 'public-ip'
 
@@ -163,6 +165,8 @@ export class AdvertisedUrlWatcher {
       bufferPendingPtyOutput(this.pending, ptyId, chunk)
       return
     }
+    // Forca fork: offers a free port when a server fails on a taken one (LOCAL-260).
+    recordFleetPortClash(worktreeId, ptyId, chunk)
     let buffer = this.buffers.get(ptyId)
     if (!buffer) {
       buffer = new PtyBuffer()
