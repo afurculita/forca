@@ -22,6 +22,11 @@ import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
 import { translate } from '@/i18n/i18n'
 import { readAgentMenuTerminalPending } from './agent-menu-launch-facts'
 import { botChatDefaults } from '../../terminal/keyboard-shortcuts/agent-tab-shortcut-launch'
+// Forca fork: where a new chat works (fleet/plans/chat-worktrees.md).
+import {
+  launchChatInOwnWorktree,
+  wantsOwnChatWorktree
+} from '../../../fleet/chat-worktrees/chat-worktree-launch'
 
 export type QuickLaunchAgentMenuItemsProps = {
   worktreeId: string
@@ -85,7 +90,7 @@ export function useTabAgentMenuLaunch({
       const { agent } = row
       const entry = getCatalogEntry(agent)
       const label = entry?.label ?? agent
-      const result = launchAgentInNewTabWithOutcome({
+      const launch = {
         requestId: createNonSecureContextUuid(),
         focusIntent: captureNativeChatComposerFocusIntent(),
         ...(row.kind === 'chat' || row.kind === 'cli'
@@ -116,7 +121,13 @@ export function useTabAgentMenuLaunch({
         ...(onPromptDeliveryUnconfirmed ? { onPromptDeliveryUnconfirmed } : {}),
         // Notes keep their text until it goes out, so the new chat's composer never gets a copy.
         ...(onPromptHandedOff ? { promptKeptByCaller: true as const } : {})
-      })
+      }
+      // Forca fork: the setting can start the chat in its own worktree (fleet/plans/chat-worktrees.md).
+      if (!onPromptHandedOff && wantsOwnChatWorktree(worktreeId)) {
+        void launchChatInOwnWorktree(launch)
+        return true
+      }
+      const result = launchAgentInNewTabWithOutcome(launch)
       if (!result || 'refused' in result) {
         return false
       }

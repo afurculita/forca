@@ -1,5 +1,4 @@
 import { toast } from 'sonner'
-import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
 import { readBots, readBotHostListed } from '@/lib/bot-catalog-snapshot'
 import { selectBotsEnabled } from '@/lib/bots-enabled'
 import { getKnownExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
@@ -13,6 +12,7 @@ import {
   AGENT_CHAT_PERMISSION_MODE_OPTION_ID,
   newChatPermissionMode
 } from '../../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
+import { launchChatPerSetting } from '../../../fleet/chat-worktrees/chat-worktree-launch'
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
 import { translate } from '@/i18n/i18n'
 import { selectFloatingWorkspacePanelVisible } from '@/store/workspaces/floating/floating-workspace-panel-selector'
@@ -46,7 +46,8 @@ function launchAgentTab(
   agent: TuiAgent,
   { groupId, focusIntent }: AgentTabLaunchContext
 ): void {
-  launchAgentInNewTabWithOutcome({
+  // Forca fork: the setting can start the chat in its own worktree (fleet/plans/chat-worktrees.md).
+  launchChatPerSetting({
     requestId: createNonSecureContextUuid(),
     focusIntent,
     agent,

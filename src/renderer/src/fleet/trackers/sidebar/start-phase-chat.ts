@@ -3,7 +3,7 @@
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
 import { translate } from '@/i18n/i18n'
-import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
+import { launchChatPerSetting } from '../../chat-worktrees/chat-worktree-launch'
 import { captureAgentTabLaunchContext } from '@/lib/agent-session/launch/pane/agent-tab-launch-context'
 import { resolveTerminalAgentTabShortcut } from '@/components/terminal/keyboard-shortcuts/terminal-agent-tab-shortcut'
 import type { AppState } from '@/store/types'
@@ -111,21 +111,26 @@ export async function startPhaseChat(args: {
     }
     const goal = goals.find((entry) => entry.id === goalId) ?? null
     const context = captureAgentTabLaunchContext(args.worktreeId)
-    whenNewChat(args.worktreeId, (chatId) => {
-      markStarted(client, task, chatId).catch((caught: unknown) => {
-        toast.error(errorText(caught))
+    // The chat may start in its own worktree (Settings > Agents > Where new chats work).
+    const watch = (worktreeId: string): void =>
+      whenNewChat(worktreeId, (chatId) => {
+        markStarted(client, task, chatId).catch((caught: unknown) => {
+          toast.error(errorText(caught))
+        })
       })
-    })
-    launchAgentInNewTabWithOutcome({
-      requestId: createNonSecureContextUuid(),
-      focusIntent: context.focusIntent,
-      agent,
-      worktreeId: args.worktreeId,
-      groupId: context.groupId,
-      launchSource: args.source,
-      prompt: phaseStartPrompt({ task, goal, handoffs }),
-      promptDelivery: 'submit-after-ready'
-    })
+    launchChatPerSetting(
+      {
+        requestId: createNonSecureContextUuid(),
+        focusIntent: context.focusIntent,
+        agent,
+        worktreeId: args.worktreeId,
+        groupId: context.groupId,
+        launchSource: args.source,
+        prompt: phaseStartPrompt({ task, goal, handoffs }),
+        promptDelivery: 'submit-after-ready'
+      },
+      watch
+    )
   } catch (caught) {
     toast.error(
       translate('fleet.sidebarWork.startFailed', 'Could not start the phase: {{error}}', {

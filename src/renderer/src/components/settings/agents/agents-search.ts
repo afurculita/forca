@@ -50,8 +50,8 @@ import {
 } from './behavior/delete-agent-history-search'
 import { getDefaultAgentSearchEntry } from './launch/default-agent-search'
 import { getClaudePermissionRulesSearchEntry } from './permissions/claude-rules/claude-permission-rules-search'
-// Forca fork: one set of rules for every agent.
-import { getAgentRulesSearchEntry } from '../../../fleet/agent-rules/agent-rules-search'
+// Forca fork: one set of rules for every agent, and where new chats work.
+import { getForcaAgentsSearchEntries } from '../../../fleet/agent-rules/forca-agents-search'
 import { translate } from '@/i18n/i18n'
 import {
   searchKeywords,
@@ -269,7 +269,7 @@ const getAllAgentsPaneSearchEntries = createLocalizedCatalog(() => [
       ...translateSearchKeyword('auto.components.settings.agents.search.checks', 'checks')
     ]
   },
-  getAgentRulesSearchEntry(),
+  ...getForcaAgentsSearchEntries(),
   getClaudePermissionRulesSearchEntry(),
   ...getAgentCacheTimerSearchEntries(),
   {
