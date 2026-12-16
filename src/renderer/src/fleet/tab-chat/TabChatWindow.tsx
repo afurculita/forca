@@ -1,10 +1,19 @@
-import { RotateCcw, Sparkles, X } from 'lucide-react'
+import { RotateCcw, X } from 'lucide-react'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { useChatRoomView } from '../chat-rooms/use-chat-room-view'
 import { useChatTabOwner } from '../chat-rooms/tab-owner-store'
 import { foldRoomChat, letItAct, tabChatTabIn } from './tab-chat-actions'
-import { HeaderButton, ModeSwitch, useFrameDrag, useFrameStyle } from './tab-chat-frame'
+import {
+  DockButton,
+  HUD_FLOAT_SIZE,
+  HeaderButton,
+  KindTile,
+  ModeSwitch,
+  useFrameDrag,
+  useFrameStyle
+} from './tab-chat-frame'
+import { chromeWorkspaceFor, useBrowserChromeInset } from './browser-chrome-inset'
 import { TabChatQuickBody } from './TabChatQuickBody'
 import { useTabChat, useTabChatThread, type TabChatPane } from './tab-chat-store'
 import { tabChatKind } from './tab-context-read'
@@ -23,7 +32,15 @@ export function TabChatWindow({ pane }: { pane: TabChatPane }): React.JSX.Elemen
   const thread = useTabChatThread(tab?.id ?? null)
   const room = useChatRoomView(pane.worktreeId)
   const owner = useChatTabOwner(pane.worktreeId, tab?.id ?? '')
-  const { style, offset } = useFrameStyle(pane.worktreeId, pane.groupId)
+  const docked = useTabChat((s) => s.layout === 'sheet')
+  const sheetTop = useBrowserChromeInset(chromeWorkspaceFor(tab), pane.groupId, docked)
+  const { style, offset, layout } = useFrameStyle(
+    pane.worktreeId,
+    pane.groupId,
+    HUD_FLOAT_SIZE,
+    false,
+    sheetTop
+  )
   const startDrag = useFrameDrag(pane.worktreeId, offset)
   if (!tab || !kind) {
     return null
@@ -40,10 +57,12 @@ export function TabChatWindow({ pane }: { pane: TabChatPane }): React.JSX.Elemen
   return (
     <div
       data-tab-chat-window={kind}
+      data-hud=""
+      data-hud-layout={layout}
       role="dialog"
       aria-label={title}
       style={style}
-      className="flex w-[360px] min-w-[260px] min-h-[180px] resize flex-col overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-2xl"
+      className={layout === 'float' ? 'min-h-[260px] min-w-[320px] resize' : undefined}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.stopPropagation()
@@ -51,12 +70,9 @@ export function TabChatWindow({ pane }: { pane: TabChatPane }): React.JSX.Elemen
         }
       }}
     >
-      <div
-        className="flex shrink-0 cursor-grab items-center gap-1.5 border-b border-border px-2.5 py-1.5 text-xs active:cursor-grabbing"
-        onPointerDown={startDrag}
-      >
-        <Sparkles aria-hidden className="size-3.5 text-primary" />
-        <span className="flex-1 truncate font-medium">{title}</span>
+      <div data-hud-part="header" onPointerDown={layout === 'float' ? startDrag : undefined}>
+        <KindTile kind={kind} />
+        <span data-hud-part="title">{title}</span>
         <ModeSwitch
           mode="quick"
           quickLabel={t('fleet.tabChat.quick', 'Quick')}
@@ -73,6 +89,11 @@ export function TabChatWindow({ pane }: { pane: TabChatPane }): React.JSX.Elemen
             <RotateCcw aria-hidden className="size-3.5" />
           </HeaderButton>
         ) : null}
+        <DockButton
+          layout={layout}
+          floatLabel={t('fleet.tabChat.float', 'Float over the tab')}
+          sheetLabel={t('fleet.tabChat.dock', 'Dock to the side')}
+        />
         <HeaderButton data="close" label={t('fleet.tabChat.close', 'Close (Esc)')} onClick={close}>
           <X aria-hidden className="size-3.5" />
         </HeaderButton>
@@ -81,7 +102,7 @@ export function TabChatWindow({ pane }: { pane: TabChatPane }): React.JSX.Elemen
         tab={tab}
         footer={
           !roomHere && !owner ? (
-            <div className="shrink-0 px-2.5 pb-1.5">
+            <div className="shrink-0 px-3.5 pb-1.5">
               <button
                 type="button"
                 data-tab-chat-let-it-act=""

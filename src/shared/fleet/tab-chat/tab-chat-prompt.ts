@@ -29,6 +29,9 @@ export type TabChatContext = {
 
 export type TabChatTurn = { role: 'user' | 'assistant'; text: string }
 
+export const TAB_CHAT_MODELS = ['haiku', 'sonnet', 'opus'] as const
+export type TabChatModel = (typeof TAB_CHAT_MODELS)[number]
+
 export type TabChatAskRequest = {
   /** The tab's id: one model call at a time per tab. */
   tabId: string
@@ -36,6 +39,8 @@ export type TabChatAskRequest = {
   history: TabChatTurn[]
   /** Absent when the person took the tab's context off. */
   context?: TabChatContext
+  /** The model for the answer; Haiku when absent. */
+  model?: TabChatModel
 }
 
 export type TabChatAnswer = { text: string }
