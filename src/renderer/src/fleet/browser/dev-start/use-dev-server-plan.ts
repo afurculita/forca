@@ -22,7 +22,9 @@ function readGuess(folder: string): Promise<FleetDevServerGuess | null> {
   if (cached && now - cached.at < GUESS_TTL_MS) {
     return cached.value
   }
-  const value = window.api.fleet?.devServer.guess(folder).catch(() => null) ?? Promise.resolve(null)
+  // Tests that render the workspace menu run without a preload bridge.
+  const api = typeof window.api === 'object' ? window.api.fleet?.devServer : undefined
+  const value = api ? api.guess(folder).catch(() => null) : Promise.resolve(null)
   guesses.set(folder, { at: now, value })
   return value
 }
