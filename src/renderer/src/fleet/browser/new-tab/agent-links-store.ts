@@ -13,6 +13,7 @@ import {
   type FleetAgentLink
 } from './agent-links-model'
 import { readLocalJson, writeLocalJson } from './local-json'
+import { registerFleetPortClash } from '../port-clash/port-clash-listen'
 
 const STORAGE_KEY = 'forca.browserNewTab.agentLinks.v1'
 const NO_LINKS: FleetAgentLink[] = []
@@ -66,9 +67,17 @@ function onPrintedUrl(event: FleetPrintedUrlEvent): void {
   })
 }
 
-/** Listens for URLs terminals print. Called once when the window starts. */
+/**
+ * Listens for URLs terminals print. Called once when the window starts. Also listens for servers
+ * that fail on a taken port (LOCAL-260): the same terminal-output watch in main finds both.
+ */
 export function registerFleetAgentLinks(): () => void {
-  return window.api.fleet?.browser.onPrintedUrl(onPrintedUrl) ?? (() => {})
+  const stopUrls = window.api.fleet?.browser.onPrintedUrl(onPrintedUrl) ?? (() => {})
+  const stopClashes = registerFleetPortClash()
+  return () => {
+    stopUrls()
+    stopClashes()
+  }
 }
 
 /**

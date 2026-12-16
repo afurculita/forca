@@ -4,8 +4,17 @@ import type { FleetStableHostTarget, StableAddressScheme } from './stable-hosts'
 export const FLEET_DEV_SERVER_CHANNELS = {
   info: 'fleet:devServer:info',
   shellIdle: 'fleet:devServer:shellIdle',
-  hostIsThisMac: 'fleet:devServer:hostIsThisMac'
+  hostIsThisMac: 'fleet:devServer:hostIsThisMac',
+  portClash: 'fleet:devServer:portClash'
 } as const
+
+/** A terminal printed that its server could not listen because the port is taken (LOCAL-260). */
+export type FleetPortClashEvent = {
+  worktreeId: string
+  ptyId: string
+  port: number
+  at: number
+}
 
 export type FleetDevServerInfo = {
   /** When the process started, in ms since epoch. Null when the OS did not say. */
@@ -38,4 +47,6 @@ export type FleetDevServerApi = {
    * 'https', the same name on the https proxy, trusted only inside Forca (LOCAL-259).
    */
   stableAddress: (worktreeId: string, scheme?: StableAddressScheme) => Promise<string | null>
+  /** Called when a terminal's server fails because its port is taken. Returns unsubscribe. */
+  onPortClash: (listener: (event: FleetPortClashEvent) => void) => () => void
 }

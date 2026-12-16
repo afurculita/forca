@@ -31,7 +31,10 @@ import {
 } from '../../shared/fleet/screenshot-suggest'
 import { FLEET_TRACKER_CHANNELS } from '../../shared/fleet/trackers/task-change-ipc'
 import { FLEET_LIVE_BUILD_CHANNELS, type FleetLiveBuildState } from '../../shared/fleet/live-build'
-import { FLEET_DEV_SERVER_CHANNELS } from '../../shared/fleet/dev-server'
+import {
+  FLEET_DEV_SERVER_CHANNELS,
+  type FleetPortClashEvent
+} from '../../shared/fleet/dev-server'
 import { FLEET_STABLE_HOST_CHANNELS } from '../../shared/fleet/stable-hosts'
 import {
   FLEET_PAGE_ERROR_CHANNELS,
@@ -91,7 +94,13 @@ export const fleetApi: FleetApi = {
     hostIsThisMac: (host) => ipcRenderer.invoke(FLEET_DEV_SERVER_CHANNELS.hostIsThisMac, host),
     stableHost: (host) => ipcRenderer.invoke(FLEET_STABLE_HOST_CHANNELS.resolve, host),
     stableAddress: (worktreeId, scheme) =>
-      ipcRenderer.invoke(FLEET_STABLE_HOST_CHANNELS.address, worktreeId, scheme)
+      ipcRenderer.invoke(FLEET_STABLE_HOST_CHANNELS.address, worktreeId, scheme),
+    onPortClash: (listener) => {
+      const handler = (_event: IpcRendererEvent, event: FleetPortClashEvent): void =>
+        listener(event)
+      ipcRenderer.on(FLEET_DEV_SERVER_CHANNELS.portClash, handler)
+      return () => ipcRenderer.removeListener(FLEET_DEV_SERVER_CHANNELS.portClash, handler)
+    }
   },
   tabChat: {
     onSendAsk: (listener) => {
