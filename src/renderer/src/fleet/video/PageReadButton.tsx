@@ -1,0 +1,123 @@
+// Forca fork: the "read this page" control in the URL field (fleet/plans/youtube.md, rule 1). On a
+// video page it is ▶︎ and opens the video panel; elsewhere it is reading mode's 📖. ⌥R does the
+// same as the button. The video panel is drawn from here so it lives exactly as long as its page.
+import { useEffect, useRef } from 'react'
+import { TvMinimalPlay } from 'lucide-react'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
+import { useTranslate } from '@/i18n/use-translate'
+import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { videoIdFromUrl } from '../../../../shared/fleet/video/video-time'
+import { ReadingAddressButton } from '../reading/ReadingAddressButton'
+import { checkVideo, closeVideo, openVideo, toggleVideoFor } from './video-actions'
+import { useVideo } from './video-store'
+import { VideoPanel } from './VideoPanel'
+import './video-panel.css'
+
+/** Check again a little later: YouTube builds its player after load and on in-page navigation. */
+const CHECK_DELAYS_MS = [400, 1500, 4000]
+
+/** Keeps the page's "is a video" answer and its open panel in step with its address. */
+function useVideoCheck(pageId: string, url: string, loading: boolean): void {
+  const videoId = videoIdFromUrl(url)
+  const lastId = useRef(videoId)
+  useEffect(() => {
+    if (lastId.current === videoId) {
+      return
+    }
+    lastId.current = videoId
+    const open = useVideo.getState().open[pageId]
+    if (!videoId) {
+      useVideo.getState().setVideo(pageId, false)
+      if (open) {
+        closeVideo(pageId)
+      }
+    } else if (open && open.videoId !== videoId) {
+      // Another video in the same page: the open panel follows it once the player has it.
+      setTimeout(() => {
+        if (useVideo.getState().open[pageId]) {
+          openVideo(pageId, videoId)
+        }
+      }, 1500)
+    }
+  }, [pageId, videoId])
+  useEffect(() => {
+    if (!videoId || loading) {
+      return
+    }
+    const timers = CHECK_DELAYS_MS.map((delay) =>
+      setTimeout(() => {
+        if (!useVideo.getState().video[pageId]) {
+          void checkVideo(pageId)
+        }
+      }, delay)
+    )
+    return () => timers.forEach((timer) => clearTimeout(timer))
+  }, [pageId, videoId, loading])
+}
+
+function VideoAddressButton({ pageId, videoId }: { pageId: string; videoId: string }) {
+  const t = useTranslate()
+  const open = useVideo((s) => s.open[pageId] !== undefined)
+  const working = useVideo((s) => {
+    const session = s.open[pageId]
+    return session ? session.summarizing || session.transcript.state === 'loading' : false
+  })
+  const label = open
+    ? t('fleet.video.leave', 'Close the video panel (⌥R)')
+    : t('fleet.video.open', 'Video panel: summary, transcript, notes (⌥R)')
+  return (
+    <span className="relative inline-flex">
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            type="button"
+            size="xs"
+            variant="muted-field-icon"
+            data-video-button=""
+            aria-label={label}
+            aria-pressed={open}
+            onClick={() => toggleVideoFor(pageId, videoId)}
+          >
+            <TvMinimalPlay aria-hidden className="size-3.5" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" sideOffset={6}>
+          {label}
+        </TooltipContent>
+      </Tooltip>
+      {working && open ? <span aria-hidden data-video-working="" /> : null}
+    </span>
+  )
+}
+
+export function PageReadButton({
+  browserPageId,
+  workspaceId
+}: {
+  browserPageId: string
+  workspaceId: string
+}): React.JSX.Element {
+  const page = useAppStoreFields(['browserPagesByWorkspace'], (state) => {
+    const found = (state.browserPagesByWorkspace[workspaceId] ?? []).find(
+      (candidate) => candidate.id === browserPageId
+    )
+    return `${found?.loading === true ? '1' : '0'}${found?.url ?? ''}`
+  })
+  const loading = page.startsWith('1')
+  const url = page.slice(1)
+  useVideoCheck(browserPageId, url, loading)
+  const videoId = videoIdFromUrl(url)
+  const isVideo = useVideo(
+    (s) => s.video[browserPageId] === true || s.open[browserPageId] !== undefined
+  )
+  if (!videoId || !isVideo) {
+    return <ReadingAddressButton browserPageId={browserPageId} workspaceId={workspaceId} />
+  }
+  return (
+    <>
+      <VideoAddressButton pageId={browserPageId} videoId={videoId} />
+      <VideoPanel pageId={browserPageId} />
+    </>
+  )
+}

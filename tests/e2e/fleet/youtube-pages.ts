@@ -1,0 +1,76 @@
+// Forca fork only (fleet/plans/youtube.md): a local page that copies the parts of YouTube's watch
+// page the video panel reads: the player with its response, the chapter list, the "Show transcript"
+// button and the transcript panel YouTube fills after a moment. Checked against youtube.com on
+// 2026-12-16. It records what Forca did to it in window.__forca* for the test to read.
+
+export type FixtureVideo = { id: string; title: string; captions: boolean }
+
+export const FIXTURE_LINES: [string, string][] = [
+  ['0:04', 'This is a 3, sloppily written at a low resolution.'],
+  ['0:15', 'Your brain has no trouble recognizing it.'],
+  ['0:31', 'Now write a program that reads it.'],
+  ['0:48', 'That task goes from comically trivial to dauntingly difficult.'],
+  ['1:00', 'The network is made of layers of neurons.'],
+  ['1:18', 'Each neuron holds a number between zero and one.'],
+  ['1:35', 'The last layer has ten neurons, one for each digit.'],
+  ['1:50', 'Hidden layers sit in between.'],
+  ['2:00', 'Each connection has weights that matter.'],
+  ['2:20', 'A weighted sum of the activations feeds the next neuron.'],
+  ['2:41', 'A bias says how high the sum must be before it lights up.'],
+  ['3:05', 'Learning means finding the right numbers.']
+]
+
+const CHAPTERS: [string, string][] = [
+  ['0:00', 'The puzzle'],
+  ['1:00', 'Layers'],
+  ['2:00', 'Weights and biases']
+]
+
+export function youtubeFixture(video: FixtureVideo): string {
+  const chapters = CHAPTERS.map(
+    ([time, title]) =>
+      `<ytd-macro-markers-list-item-renderer><div id="details"><h3 class="macro-markers">${title}</h3><div id="time">${time}</div></div></ytd-macro-markers-list-item-renderer>`
+  ).join('')
+  return `<!doctype html><html><head><title>${video.title} - YouTube</title>
+<style>body{margin:0;font:14px sans-serif;background:#0f0f0f;color:#eee}#movie_player{width:100%;aspect-ratio:16/9;background:#223}
+ytd-engagement-panel-section-list-renderer{display:block}ytd-engagement-panel-section-list-renderer[visibility="ENGAGEMENT_PANEL_VISIBILITY_HIDDEN"]{display:none}</style></head>
+<body><ytd-app><div id="primary"><div id="movie_player"></div><h1>${video.title}</h1>
+<ytd-video-description-transcript-section-renderer><button aria-label="Show transcript">Show transcript</button></ytd-video-description-transcript-section-renderer></div>
+<div id="secondary"><div id="panels">
+<ytd-engagement-panel-section-list-renderer target-id="engagement-panel-macro-markers-description-chapters" visibility="ENGAGEMENT_PANEL_VISIBILITY_HIDDEN">${chapters}</ytd-engagement-panel-section-list-renderer>
+<ytd-engagement-panel-section-list-renderer id="transcript-panel" visibility="ENGAGEMENT_PANEL_VISIBILITY_HIDDEN"><div id="visibility-button"><button aria-label="Close">x</button></div><div id="segments"></div></ytd-engagement-panel-section-list-renderer>
+</div></div></ytd-app>
+<script>
+(function () {
+  var lines = ${JSON.stringify(FIXTURE_LINES)};
+  var time = 0;
+  window.__forcaSeeks = [];
+  window.__forcaPanelLeft = null;
+  window.__forcaTranscriptOpens = 0;
+  var player = document.getElementById('movie_player');
+  player.getPlayerResponse = function () {
+    return {
+      videoDetails: { videoId: ${JSON.stringify(video.id)}, title: ${JSON.stringify(video.title)}, author: 'Fixture Channel', lengthSeconds: '200', shortDescription: 'A fixture video.' },
+      captions: { playerCaptionsTracklistRenderer: { captionTracks: ${video.captions ? '[{ languageCode: "en" }]' : '[]'} } }
+    };
+  };
+  player.getCurrentTime = function () { return time; };
+  player.getPlayerState = function () { return 2; };
+  player.seekTo = function (t) { time = t; window.__forcaSeeks.push(t); };
+  var panel = document.getElementById('transcript-panel');
+  document.querySelector('ytd-video-description-transcript-section-renderer button').addEventListener('click', function () {
+    window.__forcaTranscriptOpens += 1;
+    panel.setAttribute('visibility', 'ENGAGEMENT_PANEL_VISIBILITY_EXPANDED');
+    window.__forcaPanelLeft = panel.getBoundingClientRect().left;
+    setTimeout(function () {
+      document.getElementById('segments').innerHTML = lines.map(function (line) {
+        return '<transcript-segment-view-model><div class="ytwTranscriptSegmentViewModelTimestamp">' + line[0] + '</div><span role="text">' + line[1] + '</span></transcript-segment-view-model>';
+      }).join('');
+    }, 300);
+  });
+  panel.querySelector('#visibility-button button').addEventListener('click', function () {
+    panel.setAttribute('visibility', 'ENGAGEMENT_PANEL_VISIBILITY_HIDDEN');
+  });
+})();
+</script></body></html>`
+}

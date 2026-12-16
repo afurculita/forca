@@ -1,0 +1,604 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Forca: YouTube video tools mockups</title>
+    <style>
+      body {
+        margin: 0;
+        background: var(--background, #fff);
+        color: var(--foreground, #171717);
+        font: 14px/1.5 var(--font-sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+      }
+      h2 {
+        font-size: 17px;
+        margin: 0 0 2px;
+      }
+      p {
+        margin: 0 0 10px;
+        max-width: 82ch;
+      }
+      .sec {
+        margin: 0 0 40px;
+      }
+      .muted {
+        color: var(--muted-foreground, #666);
+      }
+      .mono {
+        font-family: var(--font-mono, ui-monospace, Menlo, monospace);
+        font-size: 12px;
+      }
+      /* The app frame */
+      .app {
+        border: 1px solid var(--border, #ddd);
+        border-radius: var(--radius, 10px);
+        overflow: hidden;
+        background: var(--card, #fff);
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--border, #ddd);
+      }
+      .url {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--muted, #f4f4f5);
+        border-radius: 7px;
+        padding: 4px 6px 4px 10px;
+        font-size: 12.5px;
+        color: var(--muted-foreground, #666);
+      }
+      .url span.addr {
+        flex: 1;
+      }
+      .ic {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 22px;
+        height: 22px;
+        padding: 0 5px;
+        border-radius: 5px;
+        font-size: 12px;
+        color: var(--foreground, #171717);
+      }
+      .ic.on {
+        background: var(--primary, #171717);
+        color: var(--primary-foreground, #fff);
+      }
+      .body {
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        min-height: 520px;
+      }
+      /* The YouTube page (fixed colours: it is someone else's page) */
+      .yt {
+        background: #0f0f0f;
+        color: #f1f1f1;
+        padding: 14px;
+      }
+      .player {
+        position: relative;
+        aspect-ratio: 16 / 9;
+        background: radial-gradient(circle at 40% 40%, #2b3a55, #0b0d12 70%);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .player .big {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 44px;
+        opacity: 0.5;
+      }
+      .track {
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.25);
+        border-radius: 2px;
+      }
+      .track .done {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 38%;
+        background: #f33;
+        border-radius: 2px;
+      }
+      .track .tick {
+        position: absolute;
+        top: -1px;
+        width: 2px;
+        height: 6px;
+        background: #0f0f0f;
+      }
+      .track .sponsor {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        background: #00d26a;
+      }
+      .yt h3 {
+        font-size: 15px;
+        margin: 10px 0 2px;
+      }
+      .yt .meta {
+        font-size: 12px;
+        color: #aaa;
+      }
+      .yt .recs {
+        margin-top: 14px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .yt .rec {
+        height: 54px;
+        border-radius: 8px;
+        background: #222;
+      }
+      .yt.focus .recs {
+        display: none;
+      }
+      .toast {
+        position: absolute;
+        left: 12px;
+        bottom: 26px;
+        background: rgba(20, 20, 20, 0.92);
+        color: #fff;
+        font-size: 12px;
+        padding: 5px 10px;
+        border-radius: 7px;
+        display: flex;
+        gap: 10px;
+      }
+      .toast u {
+        cursor: pointer;
+      }
+      /* The Forca panel */
+      .panel {
+        border-left: 1px solid var(--border, #ddd);
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        background: var(--background, #fff);
+      }
+      .ph {
+        padding: 10px 12px 0;
+      }
+      .ph .t {
+        font-weight: 600;
+        font-size: 13px;
+        line-height: 1.3;
+      }
+      .ph .honest {
+        font-size: 12px;
+        color: var(--muted-foreground, #666);
+        margin-top: 2px;
+      }
+      .tabs {
+        display: flex;
+        gap: 2px;
+        padding: 8px 10px 0;
+        border-bottom: 1px solid var(--border, #ddd);
+      }
+      .tabs button {
+        font: inherit;
+        font-size: 12.5px;
+        border: 0;
+        background: none;
+        color: var(--muted-foreground, #666);
+        padding: 5px 9px 7px;
+        border-bottom: 2px solid transparent;
+        cursor: pointer;
+      }
+      .tabs button[aria-selected='true'] {
+        color: var(--foreground, #171717);
+        border-bottom-color: var(--foreground, #171717);
+      }
+      .tabs .sp {
+        flex: 1;
+      }
+      .pane {
+        padding: 10px 12px;
+        overflow: auto;
+        max-height: 430px;
+        font-size: 13px;
+      }
+      .pane[hidden] {
+        display: none;
+      }
+      .ts {
+        display: inline-block;
+        font-family: var(--font-mono, ui-monospace, Menlo, monospace);
+        font-size: 11px;
+        padding: 0 5px;
+        border-radius: 4px;
+        background: var(--muted, #f4f4f5);
+        color: var(--foreground, #171717);
+        margin-right: 6px;
+        cursor: pointer;
+      }
+      .ts:hover {
+        background: var(--accent, #eee);
+        color: var(--accent-foreground, #171717);
+      }
+      .lbl {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted-foreground, #666);
+        margin: 12px 0 4px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .lbl:first-child {
+        margin-top: 0;
+      }
+      .ai {
+        font-size: 10.5px;
+        text-transform: none;
+        letter-spacing: 0;
+        border: 1px solid var(--border, #ddd);
+        border-radius: 4px;
+        padding: 0 4px;
+      }
+      ul.pts {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      ul.pts li {
+        padding: 4px 0;
+      }
+      .chap {
+        display: flex;
+        gap: 6px;
+        padding: 3px 6px;
+        border-radius: 6px;
+        margin: 0 -6px;
+      }
+      .chap.now {
+        background: var(--muted, #f4f4f5);
+        font-weight: 600;
+      }
+      .seg2 {
+        display: inline-flex;
+        border: 1px solid var(--border, #ddd);
+        border-radius: 6px;
+        overflow: hidden;
+        font-size: 11.5px;
+      }
+      .seg2 span {
+        padding: 1px 7px;
+      }
+      .seg2 span.on {
+        background: var(--primary, #171717);
+        color: var(--primary-foreground, #fff);
+      }
+      .search {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        border: 1px solid var(--input, #ddd);
+        border-radius: 7px;
+        padding: 4px 8px;
+        font-size: 12.5px;
+        color: var(--muted-foreground, #666);
+        margin-bottom: 8px;
+      }
+      .line {
+        padding: 3px 6px;
+        margin: 0 -6px;
+        border-radius: 6px;
+        display: flex;
+        gap: 4px;
+      }
+      .line.now {
+        background: color-mix(in oklab, var(--chart-1, #2563eb) 14%, transparent);
+      }
+      .line .tr {
+        display: block;
+        color: var(--muted-foreground, #666);
+        font-size: 12px;
+      }
+      mark {
+        background: color-mix(in oklab, var(--chart-4, #f59e0b) 40%, transparent);
+        color: inherit;
+        border-radius: 2px;
+      }
+      .chaphead {
+        font-weight: 600;
+        font-size: 12px;
+        margin: 10px 0 2px;
+      }
+      .note {
+        border: 1px solid var(--border, #ddd);
+        border-radius: 8px;
+        padding: 6px 8px;
+        margin-bottom: 8px;
+      }
+      .frame {
+        height: 60px;
+        border-radius: 6px;
+        background: radial-gradient(circle at 40% 40%, #2b3a55, #0b0d12 70%);
+        margin-top: 6px;
+      }
+      .foot {
+        border-top: 1px solid var(--border, #ddd);
+        padding: 8px 12px;
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .chip {
+        font-size: 12px;
+        border: 1px solid var(--border, #ddd);
+        border-radius: 999px;
+        padding: 2px 9px;
+        background: var(--card, #fff);
+        cursor: pointer;
+      }
+      /* Floating chat */
+      .float {
+        position: absolute;
+        right: 14px;
+        bottom: 14px;
+        width: 300px;
+        background: var(--popover, #fff);
+        color: var(--popover-foreground, #171717);
+        border: 1px solid var(--border, #ddd);
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        font-size: 13px;
+        overflow: hidden;
+      }
+      .float .msgs {
+        padding: 10px 12px;
+      }
+      .float .q {
+        background: var(--muted, #f4f4f5);
+        border-radius: 8px;
+        padding: 5px 8px;
+        margin-bottom: 8px;
+        margin-left: 30px;
+      }
+      .float .ctx {
+        margin: 0 12px 6px;
+        font-size: 11.5px;
+        border: 1px solid var(--border, #ddd);
+        border-radius: 6px;
+        padding: 1px 6px;
+        display: inline-block;
+        color: var(--muted-foreground, #666);
+      }
+      .float .in {
+        border-top: 1px solid var(--border, #ddd);
+        padding: 8px 12px;
+        color: var(--muted-foreground, #666);
+        display: flex;
+        justify-content: space-between;
+      }
+      .wrap {
+        position: relative;
+      }
+      .ctl {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin: 6px 0 10px;
+        font-size: 13px;
+        flex-wrap: wrap;
+      }
+      .ctl button {
+        font: inherit;
+        font-size: 12.5px;
+        padding: 3px 10px;
+        border: 1px solid var(--border, #ddd);
+        border-radius: 7px;
+        background: var(--card, #fff);
+        color: var(--foreground, #171717);
+        cursor: pointer;
+      }
+      .ctl button[aria-pressed='true'] {
+        background: var(--primary, #171717);
+        color: var(--primary-foreground, #fff);
+      }
+      .hover {
+        position: relative;
+        display: inline-block;
+        margin-top: 4px;
+      }
+      .card {
+        width: 280px;
+        background: var(--popover, #fff);
+        color: var(--popover-foreground, #171717);
+        border: 1px solid var(--border, #ddd);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 12.5px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sec">
+      <h2>1 · The video panel</h2>
+      <p class="muted">
+        On a YouTube video, the 📖 in the URL field becomes ▶︎ and opens this panel (⌥R). It sits beside
+        the page, so it never covers the player. Transcript and chapters show at once; the AI parts fade
+        in. Every time stamp jumps the video.
+      </p>
+      <div class="ctl">
+        <span class="muted">Try:</span>
+        <button id="focusBtn" aria-pressed="false">Focus (hide suggestions)</button>
+      </div>
+      <div class="app">
+        <div class="bar">
+          <div class="url">
+            <span class="addr">youtube.com/watch?v=aircAruvnKk</span>
+            <span class="ic on" title="Video panel (⌥R)">▶︎</span>
+            <span class="ic" title="Ask (⌥Space)">✦ Ask</span>
+          </div>
+        </div>
+        <div class="body">
+          <div class="yt" id="yt">
+            <div class="player">
+              <div class="big">▶</div>
+              <div class="track">
+                <div class="done"></div>
+                <div class="sponsor" style="left: 22%; width: 5%"></div>
+                <div class="tick" style="left: 6%"></div>
+                <div class="tick" style="left: 21%"></div>
+                <div class="tick" style="left: 44%"></div>
+                <div class="tick" style="left: 70%"></div>
+              </div>
+              <div class="toast">Skipped a sponsor (0:52) <u>Undo</u></div>
+            </div>
+            <h3>But what is a neural network? | Deep learning chapter 1</h3>
+            <div class="meta">3Blue1Brown · 18:40 · 1.5× for this channel</div>
+            <div class="recs">
+              <div class="rec"></div>
+              <div class="rec"></div>
+              <div class="rec"></div>
+              <div class="rec"></div>
+              <div class="rec"></div>
+              <div class="rec"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="ph">
+              <div class="t">But what is a neural network?</div>
+              <div class="honest">✦ How a network of simple number-holders learns to read handwritten digits</div>
+            </div>
+            <div class="tabs" role="tablist">
+              <button role="tab" aria-selected="true" data-tab="sum">Summary</button>
+              <button role="tab" aria-selected="false" data-tab="tr">Transcript</button>
+              <button role="tab" aria-selected="false" data-tab="notes">Notes · 2</button>
+              <span class="sp"></span>
+            </div>
+            <div class="pane" id="sum">
+              <div class="lbl">
+                <span>In short</span>
+                <span class="seg2"><span class="on">Short</span><span>Detailed</span></span>
+              </div>
+              <p>
+                A neural network is layers of numbers. Each layer turns the last one into a slightly more
+                abstract picture, from pixels to edges to digits. "Learning" means finding about 13,000
+                weights and biases that make this work.
+              </p>
+              <div class="lbl"><span>Key points</span><span class="ai">AI · from the transcript</span></div>
+              <ul class="pts">
+                <li><span class="ts">2:24</span>Each neuron just holds a number between 0 and 1.</li>
+                <li><span class="ts">5:31</span>Hidden layers might pick up edges, then loops and lines.</li>
+                <li><span class="ts">8:39</span>Weights decide which pixel patterns a neuron cares about.</li>
+                <li><span class="ts">13:14</span>The whole network is one big function of 13,002 numbers.</li>
+              </ul>
+              <div class="lbl"><span>Chapters</span><span class="muted" style="text-transform: none">from the video</span></div>
+              <div class="chap"><span class="ts">0:00</span>Introduction example</div>
+              <div class="chap"><span class="ts">1:07</span>Series preview</div>
+              <div class="chap"><span class="ts">2:42</span>What are neurons?</div>
+              <div class="chap now"><span class="ts">3:26</span>Introducing layers</div>
+              <div class="chap"><span class="ts">5:31</span>Why layers?</div>
+              <div class="chap"><span class="ts">8:38</span>Edge detection example</div>
+              <div class="lbl"><span>What viewers say</span><span class="ai">AI · 400 comments</span></div>
+              <p class="muted">Most praise the visuals. Several ask for the follow-up on backpropagation (chapter 3 covers it).</p>
+            </div>
+            <div class="pane" id="tr" hidden>
+              <div class="search">⌕ <span>weights</span><span style="margin-left: auto">3 of 11 · ✦ find a moment</span></div>
+              <div class="chaphead">Introducing layers</div>
+              <div class="line"><span class="ts">3:26</span><span>So let's start with the input layer, one neuron for each of the 784 pixels.</span></div>
+              <div class="line now">
+                <span class="ts">3:34</span
+                ><span
+                  >Each one holds a number that represents the grayscale value of its pixel.<span class="tr"
+                    >Fiecare ține un număr care arată nuanța de gri a pixelului.</span
+                  ></span
+                >
+              </div>
+              <div class="line"><span class="ts">3:41</span><span>The last layer has 10 neurons, each one standing for a digit.</span></div>
+              <div class="chaphead">Edge detection example</div>
+              <div class="line"><span class="ts">8:39</span><span>What we'll do is assign a <mark>weight</mark> to each one of the connections.</span></div>
+              <div class="line"><span class="ts">8:52</span><span>Then take all those activations and compute their <mark>weighted</mark> sum.</span></div>
+            </div>
+            <div class="pane" id="notes" hidden>
+              <div class="note"><span class="ts">3:34</span>784 inputs = 28×28 pixels.</div>
+              <div class="note">
+                <span class="ts">8:39</span>Weights as a picture: green positive, red negative.
+                <div class="frame"></div>
+              </div>
+              <p class="muted">N adds a note at the current time. ⇧N grabs the frame too.</p>
+            </div>
+            <div class="foot">
+              <span class="chip">⧉ Copy transcript</span><span class="chip">⇩ Markdown</span><span class="chip">Quiz me</span><span class="chip">Language: + Română</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>2 · Ask about the video</h2>
+      <p class="muted">
+        ✦ Ask (⌥Space) is the same floating chat as on any page. On a video it knows the transcript and
+        where you are. Answers point at moments you can click.
+      </p>
+      <div class="wrap">
+        <div class="yt" style="border-radius: var(--radius, 10px); height: 300px">
+          <div class="player" style="width: 55%"><div class="big">▶</div></div>
+        </div>
+        <div class="float">
+          <div class="msgs">
+            <div class="q">Where does he explain what a bias is?</div>
+            <div>
+              <span class="ts">11:18</span>He adds a bias so a neuron only lights up when the weighted sum is
+              above, say, 10. <span class="ts">11:42</span> shows it on one neuron.
+            </div>
+          </div>
+          <span class="ctx">▶︎ 3Blue1Brown · transcript · at 3:34</span>
+          <div class="in"><span>Ask about this video…</span><span>Quick ▾</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>3 · Later: in the feed</h2>
+      <p class="muted">
+        Off by default. Hold ⌥ over a video in search or home to see what it is about before you open it.
+      </p>
+      <div class="hover">
+        <div class="card">
+          <div style="font-weight: 600">✦ What it covers</div>
+          <div>Builds a digit-reading network from scratch: neurons, layers, weights, biases. No maths needed past sums.</div>
+          <div class="muted" style="margin-top: 4px">18 min · 2 min sponsor · from the transcript</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.querySelectorAll('.tabs button').forEach((button) => {
+        button.addEventListener('click', () => {
+          document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b === button)))
+          ;['sum', 'tr', 'notes'].forEach((id) => (document.getElementById(id).hidden = id !== button.dataset.tab))
+        })
+      })
+      const focusBtn = document.getElementById('focusBtn')
+      focusBtn.addEventListener('click', () => {
+        const on = focusBtn.getAttribute('aria-pressed') !== 'true'
+        focusBtn.setAttribute('aria-pressed', String(on))
+        document.getElementById('yt').classList.toggle('focus', on)
+      })
+    </script>
+  </body>
+</html>
