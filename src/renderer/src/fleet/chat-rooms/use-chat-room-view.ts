@@ -16,6 +16,8 @@ import { isChatKey, workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
 import { useSharedSectionFolded } from './shared-strip-fold-store'
 import { stripTabIds } from './shared-tabs-model'
+import { useTabChat } from '../tab-chat/tab-chat-store'
+import { dropRoomChatPane } from '../tab-chat/room-float-model'
 
 /** The room on screen in a workspace, or null. Re-renders only when the answer changes. */
 export function useChatRoomView(worktreeId: string): ChatRoomView | null {
@@ -151,12 +153,27 @@ export function useChatRoomShownLayout(
   const right = folded?.right
   const roomLeft = filled ? room?.left : undefined
   const roomRight = filled ? room?.right : undefined
+  // Forca fork: a room chat folded into the floating tab chat leaves its pane out.
+  const floating = useTabChat((s) => (room ? s.floating[room.chat] === true : false))
+  const floatLeft = floating ? room?.left : undefined
+  const floatRight = floating ? room?.right : undefined
   return useMemo(() => {
-    const fill =
-      roomLeft && roomRight ? filledRoomLayout(layout, { left: roomLeft, right: roomRight }) : null
-    if (fill) {
-      return fill
+    const shown = (): { layout: TabGroupLayoutNode; path: string } => {
+      const fill =
+        roomLeft && roomRight
+          ? filledRoomLayout(layout, { left: roomLeft, right: roomRight })
+          : null
+      if (fill) {
+        return fill
+      }
+      return { layout: left && right ? foldRoomSplit(layout, { left, right }) : layout, path: '' }
     }
-    return { layout: left && right ? foldRoomSplit(layout, { left, right }) : layout, path: '' }
-  }, [layout, left, right, roomLeft, roomRight])
+    const result = shown()
+    return floatLeft && floatRight
+      ? {
+          ...result,
+          layout: dropRoomChatPane(result.layout, { left: floatLeft, right: floatRight })
+        }
+      : result
+  }, [layout, left, right, roomLeft, roomRight, floatLeft, floatRight])
 }

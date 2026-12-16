@@ -79,6 +79,9 @@ export function WorkspacePaneOverlayLayers({
 
   return (
     <>
+      {/* Forca fork: the floating tab chat (fleet/plans/tab-chat.md). First: a folded room chat's
+          CSS anchor sits in it, and an anchor must come before the panes placed on it. */}
+      <TabChatLayer worktreeId={worktreeId} isVisible={isVisible} />
       <TerminalPaneOverlayLayer
         worktreeId={worktreeId}
         worktreePath={worktreePath}
@@ -121,8 +124,6 @@ export function WorkspacePaneOverlayLayers({
       )}
       {/* Forca fork: a chat room's empty state and all-tabs view, over its right pane. */}
       <ChatRoomCoverLayer worktreeId={worktreeId} isVisible={isVisible} />
-      {/* Forca fork: the floating tab chat over a pane (fleet/plans/tab-chat.md). */}
-      <TabChatLayer worktreeId={worktreeId} isVisible={isVisible} />
     </>
   )
 }
