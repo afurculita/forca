@@ -1,0 +1,194 @@
+import { createServer, type Server } from 'node:http'
+import { expect } from '@stablyai/playwright-test'
+import { test } from '../desktop/electron-fixtures/orca-app'
+import { makeShapeStub, openPage, setUpShapes, shot } from './reading-shapes-helpers'
+
+// Forca fork only (fleet/plans/wikipedia.md, step 1): a wiki article reads with its infobox as a
+// card, its contents pinned, footnotes and "citation needed" drawn small, and a peek card for
+// article links. A local page stands in for Wikipedia; its summary API is local too. No model is
+// needed: the fake `claude` gives no plan.
+
+const TITLE = 'Ada Lovelace - Wikipedia'
+
+const para = (n: number, topic: string): string =>
+  `<p>${topic} ${n}. This paragraph gives the article real length to scroll through, and it keeps ` +
+  `to one calm idea per sentence so a reader can follow it without effort, as part ${n}.</p>`
+
+const many = (count: number, topic: string): string =>
+  Array.from({ length: count }, (_, index) => para(index + 1, topic)).join('\n')
+
+const heading = (id: string, text: string): string =>
+  `<div class="mw-heading mw-heading2"><h2 id="${id}">${text}</h2><span class="mw-editsection">[<a href="/w/index.php?title=Ada&action=edit">edit</a>]</span></div>`
+
+const PORTRAIT =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="280"><rect width="220" height="280" fill="#c9b18f"/><circle cx="110" cy="110" r="60" fill="#8a6f4d"/></svg>'
+
+const ADA = `<!doctype html><html lang="en"><head><title>${TITLE}</title><meta charset="utf-8">
+<style>body{font:15px/1.5 sans-serif;margin:0 auto;max-width:960px;padding:24px 24px 1600px}
+.infobox{float:right;border:1px solid #aaa;margin-left:16px}.navbox{border:1px solid #aaa;padding:8px}</style></head>
+<body><div id="mw-navigation">Main page · Contents · Current events · Random article NAVTEXT</div>
+<h1 id="firstHeading">Ada Lovelace</h1>
+<div id="mw-content-text"><div class="mw-parser-output">
+<div class="shortdescription nomobile noexcerpt">English mathematician (1815–1852)</div>
+<div role="note" class="hatnote">For the programming language, see Ada (programming language).</div>
+<table class="infobox vcard"><tbody>
+<tr><td colspan="2" class="infobox-image"><img src="/img/ada.svg" alt="Portrait" width="220" height="280"><div class="infobox-caption">Portrait, 1840</div></td></tr>
+<tr><th scope="row" class="infobox-label">Born</th><td class="infobox-data">10 December 1815<sup class="reference"><a href="#cite_note-born-1">[1]</a></sup></td></tr>
+<tr><th scope="row" class="infobox-label">Died</th><td class="infobox-data">27 November 1852 (aged 36)</td></tr>
+<tr><th scope="row" class="infobox-label">Known for</th><td class="infobox-data">Analytical Engine</td></tr>
+</tbody></table>
+<p>Augusta Ada King was an <a href="/wiki/Mathematician">English mathematician</a> and writer, chiefly known for her work on <a href="/wiki/Charles_Babbage">Charles Babbage</a>'s machine.<sup class="reference"><a href="#cite_note-born-1">[1]</a></sup></p>
+<p>She was the first to see that the machine had uses beyond calculation.<sup class="noprint Inline-Template Template-Fact">[<i><a href="/wiki/Wikipedia:Citation_needed">citation needed</a></i>]</sup> <a href="/wiki/File:Ada.jpg">Her portrait</a> hangs in London.</p>
+${heading('Early_life', 'Early life')}
+${many(8, 'Early life')}
+${heading('Work', 'Work')}
+${many(8, 'Work')}<p>The notes ran longer than the paper they described.<sup class="reference"><a href="#cite_note-2">[2]</a></sup></p>
+${heading('Legacy', 'Legacy')}
+${many(6, 'Legacy')}
+${heading('References', 'References')}
+<div class="reflist"><ol class="references">
+<li id="cite_note-born-1"><span class="mw-cite-backlink">^ <a href="#cite_ref-born_1-0">a</a> <a href="#cite_ref-born_1-1">b</a></span> <span class="reference-text">Toole, Betty. Ada, the Enchantress of Numbers. 1998.</span></li>
+<li id="cite_note-2"><span class="mw-cite-backlink"><a href="#cite_ref-2">^</a></span> <span class="reference-text">Essinger, James. A Female Genius. 2014.</span></li>
+</ol></div>
+${heading('External_links', 'External links')}
+<ul><li>EXTLINKTEXT official site</li></ul>
+<div class="navbox">Computing pioneers NAVBOXTEXT</div>
+</div></div><div id="footer">FOOTERTEXT</div></body></html>`
+
+const SUMMARIES: Record<string, object> = {
+  Mathematician: {
+    type: 'standard',
+    title: 'Mathematician',
+    description: 'Person with an extensive knowledge of mathematics',
+    extract:
+      'A mathematician is someone who uses an extensive knowledge of mathematics in their work.'
+  },
+  Charles_Babbage: {
+    type: 'standard',
+    title: 'Charles Babbage',
+    description: 'English mathematician and engineer (1791–1871)',
+    extract:
+      'Charles Babbage was an English polymath, considered by some to be the father of the computer.'
+  }
+}
+
+function serveWiki(): Promise<{ server: Server; base: string; asked: string[] }> {
+  const asked: string[] = []
+  const server = createServer((request, response) => {
+    const url = request.url ?? '/'
+    const summary = /^\/api\/rest_v1\/page\/summary\/([^?]+)$/.exec(url)
+    if (summary) {
+      const title = decodeURIComponent(summary[1])
+      asked.push(title)
+      const body = SUMMARIES[title]
+      response.statusCode = body ? 200 : 404
+      response.setHeader('content-type', 'application/json')
+      response.end(JSON.stringify(body ?? { type: 'not_found' }))
+      return
+    }
+    if (url === '/img/ada.svg') {
+      response.setHeader('content-type', 'image/svg+xml')
+      response.end(PORTRAIT)
+      return
+    }
+    response.setHeader('content-type', 'text/html; charset=utf-8')
+    response.end(ADA)
+  })
+  return new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', () => {
+      const address = server.address()
+      const port = typeof address === 'object' && address ? address.port : 0
+      resolve({ server, base: `http://127.0.0.1:${port}`, asked })
+    })
+  })
+}
+
+const { wrapperPath } = makeShapeStub()
+
+test('a wiki article reads with its infobox, footnotes and link peeks', async ({ orcaPage }) => {
+  const { server, base, asked } = await serveWiki()
+  const button = orcaPage.locator('[data-reading-button]:visible')
+  const view = orcaPage.locator('[data-reading-view]')
+  try {
+    await setUpShapes(orcaPage, wrapperPath)
+    await openPage(orcaPage, `${base}/wiki/Ada_Lovelace`, TITLE)
+    await expect(button).toHaveCount(1, { timeout: 10_000 })
+    await button.click()
+    await expect(view).toBeVisible()
+
+    // The title from the page heading, the short description under it, the hatnote, the card.
+    await expect(view.locator('h1')).toHaveText('Ada Lovelace')
+    await expect(view.locator('[data-reading-wiki-description]')).toHaveText(
+      'English mathematician (1815–1852)'
+    )
+    await expect(view.locator('[data-reading-hatnote]')).toContainText('Ada (programming language)')
+    const facts = view.locator('[data-reading-wiki-facts]')
+    await expect(facts.locator('img')).toBeVisible()
+    await expect(facts.locator('[data-reading-wiki-row]')).toHaveCount(3)
+    await expect(facts.locator('[data-reading-wiki-row]').first()).toHaveText(
+      /Born\s*10 December 1815$/
+    )
+
+    // Only the article: no navigation, navbox, reference list, external links or edit links.
+    const text = (await view.locator('article').textContent()) ?? ''
+    for (const clutter of [
+      'NAVTEXT',
+      'NAVBOXTEXT',
+      'EXTLINKTEXT',
+      'FOOTERTEXT',
+      'Toole',
+      '[edit]'
+    ]) {
+      expect(text).not.toContain(clutter)
+    }
+    // The contents stay on screen with the page's own sections, before any plan.
+    const outline = view.locator('[data-reading-outline="rail"]')
+    await expect(outline).toContainText('Early life')
+    await expect(outline).toContainText('Legacy')
+    await expect(outline).not.toContainText('References')
+
+    // "citation needed" is a quiet tag; a file link stays a plain link with no peek.
+    await expect(view.locator('[data-reading-citation-needed]')).toHaveText('citation needed')
+    await expect(view.locator('a', { hasText: 'Her portrait' })).not.toHaveAttribute(
+      'data-reading-wiki-link',
+      ''
+    )
+    await shot(orcaPage, 'wiki-view.png')
+
+    // A footnote mark shows its citation.
+    const note = view.locator('[data-reading-note] button').first()
+    await expect(note).toHaveText('1')
+    await note.hover()
+    const notePeek = orcaPage.locator('[data-reading-peek="note"]')
+    await expect(notePeek).toContainText('Toole, Betty. Ada, the Enchantress of Numbers. 1998.')
+    await orcaPage.mouse.move(5, 5)
+    await expect(notePeek).toHaveCount(0)
+
+    // An article link shows the linked article's first lines, asked once from the page's own site.
+    const link = view.locator('[data-reading-wiki-link]', { hasText: 'Charles Babbage' })
+    await link.hover()
+    const peek = orcaPage.locator('[data-reading-peek="article"]')
+    await expect(peek).toContainText('father of the computer')
+    await expect(peek).toContainText('English mathematician and engineer')
+    await shot(orcaPage, 'wiki-peek.png')
+    await orcaPage.mouse.move(5, 5)
+    await expect(peek).toHaveCount(0)
+    await link.hover()
+    await expect(peek).toContainText('father of the computer')
+    expect(asked.filter((title) => title === 'Charles_Babbage')).toHaveLength(1)
+
+    // Clicking the peek opens that article in the tab.
+    await peek.locator('[data-reading-peek-open]').click()
+    await expect
+      .poll(() =>
+        orcaPage.evaluate(() =>
+          Object.values(window.__store!.getState().browserPagesByWorkspace)
+            .flat()
+            .some((page) => page.url.endsWith('/wiki/Charles_Babbage'))
+        )
+      )
+      .toBe(true)
+  } finally {
+    server.close()
+  }
+})

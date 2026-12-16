@@ -36528,6 +36528,12 @@
         "bestAnswer": "Best answer",
         "readArticle": "Read the article",
         "moreComments": "More comments on the site"
+      },
+      "wiki": {
+        "citationNeeded": "citation needed",
+        "note": "Note {{label}}",
+        "noPeek": "No preview for {{title}}",
+        "allFacts": "Show all {{count}}"
       }
     },
     "browserContainers": {

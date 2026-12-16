@@ -115,7 +115,11 @@ export function arrangeReading(
   // A block moved up into the shape's top parts is not a place in the text to go to.
   const planOutline = (use?.outline ?? []).filter((item) => !layout.moved.has(item.id))
   const outline =
-    planOutline.length > 0 ? planOutline : HEADING_OUTLINE.has(shape) ? headingOutline(article) : []
+    planOutline.length > 0
+      ? planOutline
+      : HEADING_OUTLINE.has(shape) || article.wiki !== undefined
+        ? headingOutline(article)
+        : []
   const top = layout.top
   // The abstract and the key facts say what a summary would; one is enough.
   const ownSummary =
@@ -125,7 +129,8 @@ export function arrangeReading(
     shape,
     summary: ownSummary ? [] : (use?.summary ?? []),
     outline: outline.length >= 2 ? outline : [],
-    outlinePinned: shape === 'docs' || shape === 'paper',
+    // A wiki article is long and made of sections: its contents stay on screen too.
+    outlinePinned: shape === 'docs' || shape === 'paper' || article.wiki !== undefined,
     lifted,
     rows,
     copyCode: shape === 'docs',

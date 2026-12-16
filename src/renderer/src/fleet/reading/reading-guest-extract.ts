@@ -27,7 +27,8 @@ export function extractReadingInGuest(
   ReadabilityCtor: GuestReadability,
   doc: Document,
   win: Window,
-  kit: ReadingKit
+  kit: ReadingKit,
+  readWiki?: (live: Document, copy: Document, kit: ReadingKit) => unknown
 ): unknown {
   // Readability changes the document it reads, so it reads a copy. The copy has the same tree,
   // so the nth element of each list is the same element.
@@ -46,6 +47,8 @@ export function extractReadingInGuest(
   const base = copy.createElement('base')
   base.setAttribute('href', doc.baseURI)
   copy.head?.prepend(base)
+  // A wiki page: its infobox, notes and clutter are read and taken out of the copy first.
+  const wiki = readWiki ? readWiki(doc, copy, kit) : null
   const article = new ReadabilityCtor(copy, { serializer: (node) => node }).parse()
   const root = article?.content
   if (!article || !root || !(root instanceof Element)) {
@@ -241,6 +244,7 @@ export function extractReadingInGuest(
     lang: article.lang ?? '',
     dir: article.dir ?? '',
     scrollY: win.scrollY,
-    blocks
+    blocks,
+    ...(wiki ? { wiki } : {})
   }
 }
