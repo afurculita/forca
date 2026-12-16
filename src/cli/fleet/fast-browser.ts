@@ -1,7 +1,7 @@
 // Forca fork: the `orca-fast` client. Bun precompiles it to bytecode (build-fast-browser.mjs), so a
 // browser command starts in about 20 ms instead of the full CLI's 150 ms. It runs the same handlers
 // with the same checks as cli-main.ts; anything else runs the full CLI (ORCA_FULL_CLI_ENTRY).
-import { spawnSync } from 'node:child_process'
+import { runProcessSync } from '@orca/process-host'
 import { RuntimeClient } from '../runtime/client'
 import { adoptSessionToolCaller, tradeSessionToolToken } from '../runtime/session-tool-caller'
 import { dropForeignTerminalHandle } from '../runtime/connection/runtime-source-fence'
@@ -31,14 +31,14 @@ function runFullCli(argv: string[]): void {
     process.exitCode = 1
     return
   }
-  const result = spawnSync(runtime, [entry, ...argv], {
+  const result = runProcessSync({
+    program: runtime,
+    args: [entry, ...argv],
+    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
     stdio: 'inherit',
-    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }
+    timeoutMs: null
   })
-  if (result.error) {
-    throw result.error
-  }
-  process.exitCode = result.status ?? 1
+  process.exitCode = result.code ?? 1
 }
 
 async function runBrowserCommand(argv: string[], cwd: string): Promise<void> {
