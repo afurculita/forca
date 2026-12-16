@@ -129,6 +129,11 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
     ['fleetNextSteps.'],
     async () => (await import('./fleet/fleet-next-steps')).FLEET_NEXT_STEPS_METHODS
   ),
+  // Forca fork: merge a chat worktree into its parent.
+  prefixRpcMethodGroup(
+    ['fleetWorktreeMerge.'],
+    async () => (await import('./fleet/fleet-worktree-merge')).FLEET_WORKTREE_MERGE_METHODS
+  ),
   // Forca fork: short AI names for the sidebar's tabs.
   prefixRpcMethodGroup(
     ['fleetTabTitles.'],

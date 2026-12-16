@@ -1,0 +1,146 @@
+// Forca fork: "Merge into <parent>" for a chat worktree (fleet/plans/chat-worktrees.md, phase 3).
+import { toast } from 'sonner'
+import { useAppStore } from '@/store'
+import type { AppState } from '@/store/types'
+import { translate } from '@/i18n/i18n'
+import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
+import { extractIpcErrorMessage } from '@/runtime/errors/ipc-error'
+import { runWorktreeDelete } from '@/components/sidebar/workspace-actions/deletion/delete-worktree-flow'
+import type { WorktreeMergeResult } from '../../../../shared/fleet/chat-worktrees/worktree-merge-types'
+import { branchSource } from './chat-worktree-launch'
+
+const MERGE_TIMEOUT_MS = 120_000
+
+export type MergeParent = {
+  parentId: string
+  parentName: string
+  parentBranch: string
+  childPath: string
+  parentPath: string
+}
+
+const isLocal = (hostId: string | undefined): boolean => !hostId || hostId === 'local'
+
+/** The workspace this one came from, when both are git worktrees of one repo on this computer. */
+export function mergeParentOf(state: AppState, worktreeId: string): MergeParent | null {
+  const parentId = state.worktreeLineageById[worktreeId]?.parentWorktreeId
+  if (!parentId) {
+    return null
+  }
+  const child = branchSource(state, worktreeId)
+  const parent = branchSource(state, parentId)
+  if (!child || !parent || child.repoId !== parent.repoId) {
+    return null
+  }
+  if (!isLocal(child.hostId) || !isLocal(parent.hostId) || child.path === parent.path) {
+    return null
+  }
+  return {
+    parentId,
+    parentName: parent.name,
+    parentBranch: parent.branch,
+    childPath: child.path,
+    parentPath: parent.path
+  }
+}
+
+/** The parent's name, or null; a stable string for React selectors. */
+export function mergeParentName(state: AppState, worktreeId: string | undefined): string | null {
+  return worktreeId ? (mergeParentOf(state, worktreeId)?.parentName ?? null) : null
+}
+
+function stopMessage(
+  result: Extract<WorktreeMergeResult, { ok: false }>,
+  parent: MergeParent
+): string {
+  const detail = result.detail ?? ''
+  switch (result.reason) {
+    case 'child-dirty':
+      return translate(
+        'fleet.chatWorktrees.mergeChildDirty',
+        'This worktree has edits that are not committed ({{files}}). Commit them first.',
+        { files: detail }
+      )
+    case 'parent-dirty':
+      return translate(
+        'fleet.chatWorktrees.mergeParentDirty',
+        '{{name}} has edits that are not committed ({{files}}). Commit or stash them first.',
+        { name: parent.parentName, files: detail }
+      )
+    case 'nothing':
+      return translate(
+        'fleet.chatWorktrees.mergeNothing',
+        'Nothing to merge: this worktree has no commits that {{branch}} lacks.',
+        { branch: parent.parentBranch }
+      )
+    case 'conflict':
+      return translate(
+        'fleet.chatWorktrees.mergeConflict',
+        'Rebasing onto {{branch}} hit conflicts, so nothing changed. Ask the agent to rebase onto {{branch}} and fix them.',
+        { branch: parent.parentBranch }
+      )
+    case 'parent-moved':
+      return translate(
+        'fleet.chatWorktrees.mergeParentMoved',
+        '{{branch}} could not move forward, so {{name}} is unchanged.',
+        { branch: parent.parentBranch, name: parent.parentName }
+      )
+    default:
+      return translate(
+        'fleet.chatWorktrees.mergeNotPossible',
+        'These two workspaces cannot be merged: both need to be on a branch of one repo.'
+      )
+  }
+}
+
+/** Rebases this worktree's branch onto its parent's, then moves the parent's branch forward to it.
+ *  Says the outcome in a toast; after a merge the toast offers to remove this worktree. */
+export async function mergeIntoParent(worktreeId: string): Promise<void> {
+  const parent = mergeParentOf(useAppStore.getState(), worktreeId)
+  if (!parent) {
+    return
+  }
+  const toastId = toast.loading(
+    translate('fleet.chatWorktrees.merging', 'Merging into {{name}}…', { name: parent.parentName })
+  )
+  try {
+    const result = await callRuntimeRpc<WorktreeMergeResult>(
+      runtimeTargetForOwnerEnvironment(null),
+      'fleetWorktreeMerge.intoParent',
+      { childPath: parent.childPath, parentPath: parent.parentPath },
+      { timeoutMs: MERGE_TIMEOUT_MS }
+    )
+    if (!result.ok) {
+      toast.error(stopMessage(result, parent), { id: toastId })
+      return
+    }
+    toast.success(
+      result.commits === 1
+        ? translate('fleet.chatWorktrees.mergedOne', 'Merged 1 commit into {{branch}}.', {
+            branch: result.parentBranch
+          })
+        : translate('fleet.chatWorktrees.merged', 'Merged {{count}} commits into {{branch}}.', {
+            count: result.commits,
+            branch: result.parentBranch
+          }),
+      {
+        id: toastId,
+        action: {
+          label: translate('fleet.chatWorktrees.removeWorktree', 'Remove worktree'),
+          onClick: () => runWorktreeDelete(worktreeId)
+        }
+      }
+    )
+  } catch (error) {
+    toast.error(
+      extractIpcErrorMessage(
+        error,
+        translate('fleet.chatWorktrees.mergeFailed', 'Could not merge into {{name}}.', {
+          name: parent.parentName
+        })
+      ),
+      { id: toastId }
+    )
+  }
+}

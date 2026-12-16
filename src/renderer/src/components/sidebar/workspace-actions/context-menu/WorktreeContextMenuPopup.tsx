@@ -43,6 +43,8 @@ import { WorkspaceProfileMenuItem } from '@/fleet/browser/profiles/WorkspaceProf
 // Forca fork: the workspace's project memory.
 import { WorkspaceMemoryMenuItem } from '@/fleet/memory-page/WorkspaceMemoryMenuItem'
 import type { AgentRowMenuTarget } from './agent-row-menu-target'
+// Forca fork: merge a chat worktree into the workspace it came from.
+import { WorktreeMergeMenuItem } from '@/fleet/chat-worktrees/WorktreeMergeMenuItem'
 
 export function WorktreeContextMenuPopup({
   model,
@@ -230,6 +232,8 @@ export function WorktreeContextMenuPopup({
                   <WorkspaceProfileMenuItem worktreeId={worktree.id} disabled={isDeleting} />
                   {/* Forca fork: this workspace's project memory. */}
                   <WorkspaceMemoryMenuItem worktreeId={worktree.id} disabled={isDeleting} />
+                  {/* Forca fork: merge a chat worktree into its parent. */}
+                  <WorktreeMergeMenuItem worktreeId={worktree.id} disabled={isDeleting} />
                 </>
               )}
               <WorktreeStatusMenuItems

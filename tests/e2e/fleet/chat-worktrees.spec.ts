@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -169,9 +170,83 @@ test('an empty chat moves into its own worktree from the footer, keeping its dra
   await expect(movedChat.getByRole('textbox')).toHaveText('keep this draft', T)
   await orcaPage.screenshot({ path: '/tmp/forca-chat-worktrees-moved.png' })
 
-  // Once the chat has started, the chip is the plain copy button again.
+  // Once the chat has started it can't move, but it can merge into the workspace it came from.
   await movedChat.getByRole('textbox').click({ force: true })
   await orcaPage.keyboard.press('Enter')
   await expect(movedChat.getByText('Stub reply.')).toHaveCount(1, T)
-  await expect(orcaPage.locator('[data-forca-chat-workspace-menu]')).toHaveCount(0)
+  await orcaPage.locator('[data-forca-chat-workspace-menu]').click()
+  await expect(orcaPage.locator('[data-forca-chat-merge]')).toBeVisible(T)
+  await expect(orcaPage.getByRole('menuitem', { name: /Work in its own worktree/ })).toHaveCount(0)
+  await orcaPage.screenshot({ path: '/tmp/forca-chat-worktrees-footer-merge.png' })
+  await orcaPage.keyboard.press('Escape')
+})
+
+test('Merge into the parent moves the parent branch to the chat worktree commits', async ({
+  orcaPage
+}) => {
+  const T = { timeout: 30_000 }
+  await waitForSessionReady(orcaPage)
+  await dismissSetupScriptPrompts(orcaPage)
+  await waitForActiveWorktree(orcaPage)
+  await orcaPage.evaluate(async (claude) => {
+    await window.__store!.getState().updateSettings({
+      nativeChatProviders: { claude: true, codex: true },
+      defaultTuiAgent: 'claude',
+      claudeCodeThemeSyncOffer: 'settled',
+      agentCmdOverrides: { claude },
+      chatWorkspace: 'own'
+    })
+  }, wrapperPath)
+  const parentId = await orcaPage.evaluate(() => window.__store!.getState().activeWorktreeId ?? '')
+
+  await orcaPage.getByRole('button', { name: 'New tab', exact: true }).last().click({ force: true })
+  await orcaPage
+    .getByRole('menuitem', { name: /^Claude(?:\s|$)/ })
+    .first()
+    .click({ force: true })
+  await dismissSetupScriptPrompts(orcaPage)
+  await expect
+    .poll(() => orcaPage.evaluate(() => window.__store!.getState().activeWorktreeId ?? ''), T)
+    .not.toBe(parentId)
+  const paths = await orcaPage.evaluate((parent) => {
+    const state = window.__store!.getState()
+    const id = state.activeWorktreeId ?? ''
+    return {
+      id,
+      child: state.getKnownWorktreeById(id)?.path ?? '',
+      parent: state.getKnownWorktreeById(parent)?.path ?? ''
+    }
+  }, parentId)
+
+  // The chat's work: one commit in its worktree.
+  const git = (cwd: string, ...args: string[]): string =>
+    execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
+  writeFileSync(path.join(paths.child, 'from-the-chat.txt'), 'hello\n')
+  git(paths.child, 'add', 'from-the-chat.txt')
+  git(
+    paths.child,
+    '-c',
+    'user.email=test@example.com',
+    '-c',
+    'user.name=Test',
+    '-c',
+    'commit.gpgsign=false',
+    'commit',
+    '-q',
+    '-m',
+    'chat work'
+  )
+  const childHead = git(paths.child, 'rev-parse', 'HEAD')
+
+  await orcaPage.locator(`[role="option"][data-worktree-id="${paths.id}"]`).first().click({
+    button: 'right'
+  })
+  const merge = orcaPage.locator('[data-forca-merge-into-parent]')
+  await expect(merge).toBeVisible(T)
+  await orcaPage.screenshot({ path: '/tmp/forca-chat-worktrees-merge-menu.png' })
+  await merge.click()
+  await expect(orcaPage.getByText(/Merged 1 commit into/)).toBeVisible(T)
+  expect(git(paths.parent, 'rev-parse', 'HEAD')).toBe(childHead)
+  await expect(orcaPage.getByRole('button', { name: 'Remove worktree' })).toBeVisible(T)
+  await orcaPage.screenshot({ path: '/tmp/forca-chat-worktrees-merged.png' })
 })

@@ -18,7 +18,7 @@ import {
 import { NativeChatComposerBranchPicker } from './NativeChatComposerBranchPicker'
 import { NativeChatSlackMirrorItem } from '../../slack-mirror/NativeChatSlackMirrorItem'
 import { NativeChatAntigravityAuthChip } from '../../antigravity-auth/NativeChatAntigravityAuthChip'
-// Forca fork: while the chat is empty, the folder chip can move it into its own worktree (fleet/plans/chat-worktrees.md).
+// Forca fork: the folder chip can move an empty chat into its own worktree, or merge one back (fleet/plans/chat-worktrees.md).
 import {
   ChatWorkspaceMenu,
   useChatWorkspaceMenuShown
@@ -150,6 +150,8 @@ export function NativeChatComposerWorkspace({
       {checkout && workspaceMenu ? (
         <ChatWorkspaceMenu
           terminalTabId={terminalTabId}
+          worktreeId={rowWorktreeId}
+          isWorking={isWorking}
           label={checkout}
           className={
             identity

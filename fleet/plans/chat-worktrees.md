@@ -32,7 +32,13 @@ Code: `src/shared/fleet/chat-worktrees/chat-workspace-choice.ts` (the rule),
 - The chat session reports "still empty" into `chat-empty-registry.ts`; nothing in the app store says it.
 - Not done: moving a chat back from its own worktree into the parent.
 
-## Phase 3 — merging back (LOCAL-254)
+## Phase 3 — merging back (LOCAL-254, done)
 
-In a chat worktree: "Merge into <parent>" rebases the branch onto the parent's branch, then fast-forwards the
-parent. It stops on conflicts or unsaved edits and says why. "Remove worktree" cleans up after.
+- "Merge into <parent>" in the workspace's sidebar menu, and in the chat footer's folder chip menu, for a worktree
+  whose sidebar parent is a git worktree of the same repo on this computer.
+- Main process (`src/main/fleet/chat-worktrees/merge-into-parent.ts`, RPC `fleetWorktreeMerge.intoParent`):
+  checks both are worktrees of one repo and on branches; stops if either has edits not committed (it names up to
+  five files) or there is nothing to merge; rebases the child's branch onto the parent's (undoing the rebase on a
+  conflict); then fast-forwards the parent's branch (`merge --ff-only`).
+- After a merge the toast offers "Remove worktree" (the usual delete flow, which asks first).
+- Teammates can't call the method (`teammate-method-classes.json`, `refused`).
