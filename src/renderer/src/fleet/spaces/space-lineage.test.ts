@@ -41,6 +41,18 @@ describe('lineageTree', () => {
   it('stops at a loop and never lists a root as its own child', () => {
     expect(lineageTree(['loopA'], childrenOf)).toEqual([{ id: 'loopB', children: [] }])
   })
+
+  it('nests a root under another root it is the child of', () => {
+    // A folder project with a second workspace: both are in the space, one parents the other.
+    expect(lineageTree(['workspace', 'fleet'], childrenOf)).toEqual(
+      lineageTree(['workspace'], childrenOf)
+    )
+    expect(lineageTree(['fleet', 'arki'], childrenOf)).toEqual([{ id: 'arki', children: [] }])
+  })
+
+  it('shows nothing for roots that only parent each other', () => {
+    expect(lineageTree(['loopA', 'loopB'], childrenOf)).toEqual([])
+  })
 })
 
 describe('lineagePath', () => {
