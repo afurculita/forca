@@ -234,6 +234,23 @@
   opacity: 0.75;
 }
 
+/* What a message carried: the tab on the first question, or the selection. */
+[data-hud-part~='attachments'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+[data-hud-part='composer'] > [data-hud-part='attachments'] {
+  padding: 0 2px 8px;
+}
+[data-hud-part~='sent'] {
+  align-self: flex-end;
+  justify-content: flex-end;
+  max-width: 82%;
+  margin-bottom: -6px;
+}
+
 [data-hud-part='user'] {
   align-self: flex-end;
   max-width: 82%;

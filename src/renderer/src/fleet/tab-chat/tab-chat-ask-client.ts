@@ -1,5 +1,6 @@
 // Forca fork: sends a question about a tab to `fleetTabChat.ask` (Haiku) and keeps the thread.
 import { useAppStore } from '@/store/index'
+import { translate } from '@/i18n/i18n'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { runtimeRpcTargetForAuthorityKey } from '@/runtime/rpc/targets/runtime-client-target'
 import { getExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
@@ -12,7 +13,9 @@ import {
   type TabChatAnswer,
   type TabChatContext
 } from '../../../../shared/fleet/tab-chat/tab-chat-prompt'
+import { nextAttachments } from './tab-chat-attachments'
 import { getTabChatThread, useTabChat } from './tab-chat-store'
+import { selectionLineCount } from './tab-context-build'
 import { readTabChatContext } from './tab-context-read'
 
 const ASK_TIMEOUT_MS = 120_000
@@ -49,7 +52,19 @@ export async function askAboutTab(tab: Tab, rawQuestion: string): Promise<void> 
     .map((turn) => ({ role: turn.role, text: capHead(turn.text, TAB_CHAT_TURN_CHARS) }))
   const { patchThread } = useTabChat.getState()
   patchThread(tab.id, {
-    turns: [...before.turns, { role: 'user', text: question }],
+    turns: [
+      ...before.turns,
+      {
+        role: 'user',
+        text: question,
+        attached: nextAttachments(
+          before,
+          translate('fleet.tabChat.selection', 'Selection · {{count}} lines', {
+            count: selectionLineCount(before.context?.selection ?? '')
+          })
+        )
+      }
+    ],
     busy: true,
     error: null
   })

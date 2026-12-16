@@ -139,6 +139,11 @@ test('the floating tab chat answers about the terminal and the page under it', a
       'Team plan costs 8 dollars',
       { timeout: 30_000 }
     )
+    // The page rode on the first question as its attachment; the box no longer shows it.
+    await expect(pageWindow.locator('[data-tab-chat-attachments="0"]')).toContainText('127.0.0.1')
+    await expect(pageWindow.locator('[data-hud-part="composer"] [data-tab-chat-chip]')).toHaveCount(
+      0
+    )
     const pagePrompt = prompts().at(-1) ?? ''
     expect(pagePrompt).toContain('The person is looking at a web page.')
     expect(pagePrompt).toContain('Title: Acme pricing')

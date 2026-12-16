@@ -29,6 +29,7 @@ export function HudComposer({
   hasSelection,
   hasTurns,
   busy,
+  attachments,
   onSend
 }: {
   tabId: string
@@ -36,6 +37,8 @@ export function HudComposer({
   hasSelection: boolean
   hasTurns: boolean
   busy: boolean
+  /** Chips for what the next question carries, shown inside the box like attachments. */
+  attachments?: React.ReactNode
   onSend: (text: string) => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -69,6 +72,7 @@ export function HudComposer({
 
   return (
     <div ref={rowRef} data-hud-part="composer">
+      {attachments ? <div data-hud-part="attachments">{attachments}</div> : null}
       <textarea
         ref={inputRef}
         data-tab-chat-input=""
