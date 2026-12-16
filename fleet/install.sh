@@ -14,6 +14,10 @@ BUILDS_DIR="${ORCA_FLEET_BUILDS:-$HOME/Developer/orca-fleet-builds}"
 MAC_BACKUPS="$BUILDS_DIR/mac-backups"
 SERVER_HOST="${ORCA_FLEET_SERVER_HOST:-root@188.40.67.182}"
 APP=/Applications/Forca.app
+# After fleet/live-cutover.sh the live build is the only Forca and this one is its fallback,
+# "Forca Backup.app": it then leaves the orca command and link handling alone, and never opens.
+live_only() { [ -e "$HOME/.config/forca-live/only" ]; }
+if live_only; then APP="/Applications/Forca Backup.app"; fi
 # Installs before the rename used this path; the next install removes it.
 OLD_APP=/Applications/Orca.app
 CLI_LINK=/opt/homebrew/bin/orca
@@ -65,14 +69,18 @@ swap_in_mac_app() {
   if [ -d "$OLD_APP" ]; then back_up_and_remove "$OLD_APP"; fi
   ditto "$source_app" "$APP"
   xattr -dr com.apple.quarantine "$APP" 2>/dev/null || true
-  "$LSREGISTER" -f "$APP" 2>/dev/null || true
+  if live_only; then
+    "$LSREGISTER" -u "$APP" 2>/dev/null || true
+  else
+    "$LSREGISTER" -f "$APP" 2>/dev/null || true
+  fi
   # The orca command links into the app; point it at the new path.
-  if [ -L "$CLI_LINK" ] && [ "$(readlink "$CLI_LINK")" != "$APP/Contents/Resources/bin/orca" ]; then
+  if ! live_only && [ -L "$CLI_LINK" ] && [ "$(readlink "$CLI_LINK")" != "$APP/Contents/Resources/bin/orca" ]; then
     ln -sfn "$APP/Contents/Resources/bin/orca" "$CLI_LINK"
   fi
   # Keep the three newest backups.
   ls -1t "$MAC_BACKUPS"/Orca-*.zip 2>/dev/null | tail -n +4 | while IFS= read -r old; do rm -f "$old"; done
-  if [ "${FLEET_INSTALL_NO_OPEN:-0}" = 1 ]; then
+  if [ "${FLEET_INSTALL_NO_OPEN:-0}" = 1 ] || live_only; then
     say "installed $(defaults read "$APP/Contents/Info.plist" CFBundleShortVersionString)."
   else
     say "installed $(defaults read "$APP/Contents/Info.plist" CFBundleShortVersionString). Opening Forca…"

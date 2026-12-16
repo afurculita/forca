@@ -20,6 +20,8 @@ STATE_DIR="$HOME/.config/orca-fleet"
 LOG_DIR="$HOME/Library/Logs/orca-fleet"
 LOG="$LOG_DIR/mac-updater.log"
 APP=/Applications/Forca.app
+# After fleet/live-cutover.sh, keep the fallback "Forca Backup.app" up to date instead (install.sh).
+[ -e "$HOME/.config/forca-live/only" ] && APP="/Applications/Forca Backup.app"
 LABEL=com.afurculita.forca.mac-updater
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 mkdir -p "$STATE_DIR" "$LOG_DIR"
@@ -82,7 +84,8 @@ install() {
     log "install failed; will not retry $latest"
     echo "$latest" >"$STATE_DIR/skip-version"
     osascript -e 'display notification "The update failed. See ~/Library/Logs/orca-fleet/mac-updater.log" with title "Forca"' || true
-    [ "$1" = 0 ] && ! forca_running && open "$APP"
+    # The fallback never opens on its own once the live build is the only Forca.
+    [ "$1" = 0 ] && ! forca_running && [ ! -e "$HOME/.config/forca-live/only" ] && open "$APP"
     return 1
   fi
   log "installed $latest"
