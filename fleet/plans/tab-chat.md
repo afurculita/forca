@@ -104,7 +104,7 @@ All context building is pure functions with tests (`fleet/tab-chat/tab-context-*
 
 ### 3. English line in terminals
 
-- Works only at a shell prompt: after mark B, before mark C, and not in a full-screen program
+- Works only at a shell prompt: after mark A (or B), before mark C, and not in a full-screen program
   (vim, less, an agent CLI).
 - On Enter, Forca reads the typed line from the screen and checks it:
   1. Starts with `#`: always English (the shell would ignore it anyway).
@@ -141,6 +141,17 @@ left), and – (shrink to a pill; ⌥Space and ✦ Ask do the same). In a room's
 window's Agent folds the room chat. "Let it act" (on a tab no chat owns) starts a chat through the
 quick-chat launch, hands it the tab, makes it a room and folds it. Test:
 `tests/e2e/fleet/tab-chat-room.spec.ts`. Not built: a fold button on the chat's own header.
+
+Step 4 built 2026-12-16 (`english-line*.ts`, one seam in `terminal-pane-created-handler.ts`). zsh
+and bash print only mark A (prompt start) and C, not B, so the typed text starts where the cursor
+was on the first key after mark A, kept with an xterm marker. The handler is added after
+`connectPanePty`, so it sees marks before upstream's handler, which hides them. The line check uses
+shell syntax plus small English words; there is no PATH lookup. Dim or grey cells
+(autosuggestions) and a right-side prompt are skipped. The card sits above the prompt, or under it
+when the prompt is at the top. A task card offers "Just give me a command" until step 5 adds Hand
+to agent. Main RPC `fleetTabChat.command` (Haiku, JSON reply). Test:
+`tests/e2e/fleet/english-line.spec.ts`. Known gaps: no English line without shell integration
+(ssh, other shells), and vi-mode shells may not clear the line with Ctrl+E Ctrl+U.
 
 1. **Tab context.** Readers for page, terminal, file and diff, with caps and tests.
 2. **Quick answers.** A main RPC `fleetTabChat.ask` (copy of the subagent-summary pattern, one lane
