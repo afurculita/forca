@@ -34,6 +34,9 @@ Goal: one Forca that runs the newest code all the time, at the cost of the insta
   Forca menu → "Make Forca Your Default Browser…". Forca.app is unregistered for links.
 - Once, after the switch: allow notifications and Keychain access when macOS asks (the dev app
   has its own bundle id, `com.stablyai.orca.dev`).
+- Secrets: a dev build renames itself "Orca Dev" before startup, so Electron reads the Keychain key
+  "Orca Dev Safe Storage". On the real profile, live-only mode skips that rename and keeps the
+  packaged key "orca Safe Storage". macOS asks once to let Forca Dev use it.
 - Found on the way: a leftover terminal helper from the orca-dev profile keeps the dev bundle "in
   use", and the launcher will not rebuild a bundle in use. The switch stops those helpers first.
 
