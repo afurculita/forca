@@ -37326,6 +37326,24 @@
       "close": "Close",
       "notSecure": "Not secure",
       "openAsTab": "Open as tab"
+    },
+    "linkRouting": {
+      "openedIn": "Opened in {{place}}",
+      "move": "Move",
+      "moveBack": "Back to {{place}}",
+      "recent": "Recent",
+      "undo": "Undo",
+      "why": {
+        "openTab": "It was already open here",
+        "devServer": "This workspace runs the server on port {{port}}",
+        "agentNamed": "{{agent}} printed this link here",
+        "agent": "An agent printed this link here",
+        "pr": "This workspace has PR #{{number}}",
+        "mr": "This workspace has MR !{{number}}",
+        "issue": "This workspace has issue #{{number}}",
+        "branch": "This workspace is on {{branch}}",
+        "repo": "A link to {{repo}}"
+      }
     }
   },
   "projectSetup": {
