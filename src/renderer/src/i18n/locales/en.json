@@ -37757,7 +37757,106 @@
         "mr": "This workspace has MR !{{number}}",
         "issue": "This workspace has issue #{{number}}",
         "branch": "This workspace is on {{branch}}",
-        "repo": "A link to {{repo}}"
+        "repo": "A link to {{repo}}",
+        "rule": "Your rule: {{rule}}",
+        "lastLink": "Where the last link went",
+        "unsure": "No rule or clue matched. Move it to teach Forca."
+      },
+      "match": {
+        "containsText": "contains \"{{value}}\"",
+        "exactText": "is {{value}}",
+        "site": "Site is",
+        "contains": "Address contains",
+        "exact": "Address is"
+      },
+      "openedHere": "Opened here",
+      "offer": "Always send {{site}} to {{space}}?",
+      "offerNo": "No",
+      "offerYes": "Yes",
+      "arc": {
+        "mostRecent": "Arc's most recent space",
+        "littleArc": "Little Arc",
+        "space": "Arc space {{name}}",
+        "gone": "An Arc space that no longer exists",
+        "imported": "Imported {{count}} rules from Arc",
+        "title": "Import rules from Arc",
+        "description": "Your Air Traffic Control routes from Arc. Pick where each one goes in Forca.",
+        "loading": "Reading Arc…",
+        "notFound": "No Arc routes on this Mac. Arc keeps them in ~/Library/Application Support/Arc.",
+        "duplicate": "Already a rule here",
+        "unreadable": "{{count}} Arc routes use options Forca cannot read yet and were left out.",
+        "cancel": "Cancel",
+        "nothing": "Nothing to import",
+        "import": "Import {{count}} rules",
+        "open": "Import from Arc…"
+      },
+      "rules": {
+        "sendTo": "Send to",
+        "fromArc": "From Arc",
+        "learned": "Learned",
+        "on": "Rule on",
+        "up": "Move up",
+        "down": "Move down",
+        "delete": "Delete rule",
+        "when": "When",
+        "sitePlaceholder": "linear.app/acme",
+        "textPlaceholder": "Text or address",
+        "value": "Rule text",
+        "add": "Add rule",
+        "empty": "No rules yet. Forca still places links it knows; add a rule for the rest, or import your Arc routes."
+      },
+      "settings": {
+        "title": "Links",
+        "description": "Where links from other apps open: the space they belong to, found from your rules and what Forca knows.",
+        "fallback": "When Forca is not sure",
+        "fallbackDescription": "Where a link goes when no rule or clue places it.",
+        "searchBrowser": "browser",
+        "searchLinkWindow": "link window",
+        "smart": "What Forca knows",
+        "smartDescription": "Clues Forca uses with no setup. Your rules come first.",
+        "searchGithub": "github",
+        "searchLocalhost": "localhost",
+        "rules": "Rules",
+        "rulesDescription": "In order: the first rule that is on and matches wins.",
+        "searchArc": "arc",
+        "searchAtc": "air traffic control",
+        "searchRouting": "routing",
+        "try": "Try a link",
+        "tryDescription": "Paste an address to see where it would open, and why.",
+        "searchTest": "test"
+      },
+      "smart": {
+        "openTab": "Tabs already open",
+        "openTabDescription": "A link to a page you have open goes to that tab, not a copy.",
+        "devServer": "Local dev servers",
+        "devServerDescription": "A localhost link goes to the workspace whose terminal runs that server.",
+        "agentLinks": "Links an agent printed",
+        "agentLinksDescription": "A link an agent printed goes to the workspace where it printed it.",
+        "forge": "GitHub and GitLab",
+        "forgeDescription": "A pull request, issue or branch link goes to the workspace it belongs to; any other link to your repo goes to the repo's space.",
+        "learn": "Learn from my moves",
+        "learnDescription": "After you move links of one site to the same space twice, Forca offers a rule. It never makes one by itself."
+      },
+      "fallback": {
+        "onScreen": "Workspace on screen",
+        "lastLink": "Where the last link went",
+        "linkWindow": "Link window"
+      },
+      "try": {
+        "fallbackScreen": "the workspace on screen",
+        "fallbackLast": "where the last link went",
+        "fallbackWindow": "the link window",
+        "unsure": "No rule or clue knows it, so it opens in {{place}}.",
+        "goesTo": "Goes to {{place}}",
+        "label": "Link to try",
+        "button": "Try"
+      },
+      "target": {
+        "onScreen": "Workspace on screen",
+        "linkWindow": "Link window",
+        "systemBrowser": "System browser",
+        "pick": "Pick a place",
+        "skip": "Don't import"
       }
     }
   },

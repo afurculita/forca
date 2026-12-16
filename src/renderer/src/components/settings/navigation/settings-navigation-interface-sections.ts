@@ -19,6 +19,7 @@ import { BarChart3, Bell, Keyboard, MessageSquare, Palette, TextCursorInput } fr
 import type { SettingsNavigationBuildOptions } from './settings-navigation-build-options'
 // Forca fork: Settings → Workspaces, and the Chats & rooms rows on the Chat UI page.
 import { buildFleetWorkspacesSettingsSection } from '@/fleet/spaces/settings/workspaces-settings-search'
+import { buildFleetLinksSettingsSection } from '@/fleet/link-routing/settings/links-settings-search'
 import { getChatRoomsSettingsSearchEntries } from '@/fleet/chat-rooms/settings/chat-rooms-settings-search'
 // Forca fork: Tab chat.
 import { getTabChatSettingsSearchEntries } from '@/fleet/tab-chat/settings/tab-chat-settings-search'
@@ -67,6 +68,7 @@ export function buildInterfaceSettingsSections(
       group: 'interface'
     },
     buildFleetWorkspacesSettingsSection(t), // Forca fork: spaces mode and its options.
+    buildFleetLinksSettingsSection(t), // Forca fork: Settings → Links.
     {
       id: 'chat',
       title: t('settings.appearance.chat.title', 'Chat UI'),

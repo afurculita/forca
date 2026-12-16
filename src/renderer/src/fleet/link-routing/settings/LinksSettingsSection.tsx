@@ -1,0 +1,172 @@
+import { useState } from 'react'
+import { useTranslate } from '@/i18n/use-translate'
+import { Button } from '@/components/ui/button'
+import { SettingsSection } from '@/components/settings/section-layout/SettingsSection'
+import { SettingsGroup } from '@/components/settings/section-layout/SettingsGroup'
+import { SearchableSetting } from '@/components/settings/section-layout/SearchableSetting'
+import {
+  SettingsRow,
+  SettingsSwitchRow
+} from '@/components/settings/form-controls/SettingsFormControls'
+import { SettingsSegmentedControl } from '@/components/settings/form-controls/SettingsSegmentedControl'
+import { matchesSettingsSearch } from '@/components/settings/search/settings-search'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useLinkRouting, type SmartRoutes } from '../link-routing-store'
+import { ArcImportDialog } from './ArcImportDialog'
+import { LinkRulesList } from './LinkRulesList'
+import { TryLinkBox } from './TryLinkBox'
+import {
+  getLinksSettingsDescription,
+  getLinksSettingsEntriesByKey,
+  getLinksSettingsSearchEntries,
+  getLinksSettingsTitle,
+  LINKS_SETTINGS_SECTION_ID
+} from './links-settings-search'
+
+/**
+ * Forca fork (fleet/plans/link-routing.md, step 2): Settings › Links. Where unsure links go, the
+ * clues Forca uses with no setup, your rules (with the Arc import), and Try a link.
+ */
+
+function useSmartRows(): { key: keyof SmartRoutes; label: string; description: string }[] {
+  const t = useTranslate()
+  return [
+    {
+      key: 'openTab',
+      label: t('fleet.linkRouting.smart.openTab', 'Tabs already open'),
+      description: t(
+        'fleet.linkRouting.smart.openTabDescription',
+        'A link to a page you have open goes to that tab, not a copy.'
+      )
+    },
+    {
+      key: 'devServer',
+      label: t('fleet.linkRouting.smart.devServer', 'Local dev servers'),
+      description: t(
+        'fleet.linkRouting.smart.devServerDescription',
+        'A localhost link goes to the workspace whose terminal runs that server.'
+      )
+    },
+    {
+      key: 'agentLinks',
+      label: t('fleet.linkRouting.smart.agentLinks', 'Links an agent printed'),
+      description: t(
+        'fleet.linkRouting.smart.agentLinksDescription',
+        'A link an agent printed goes to the workspace where it printed it.'
+      )
+    },
+    {
+      key: 'forge',
+      label: t('fleet.linkRouting.smart.forge', 'GitHub and GitLab'),
+      description: t(
+        'fleet.linkRouting.smart.forgeDescription',
+        "A pull request, issue or branch link goes to the workspace it belongs to; any other link to your repo goes to the repo's space."
+      )
+    },
+    {
+      key: 'learn',
+      label: t('fleet.linkRouting.smart.learn', 'Learn from my moves'),
+      description: t(
+        'fleet.linkRouting.smart.learnDescription',
+        'After you move links of one site to the same space twice, Forca offers a rule. It never makes one by itself.'
+      )
+    }
+  ]
+}
+
+export function LinksSettingsSection(): React.JSX.Element {
+  const t = useTranslate()
+  const query = useAppStoreKey('settingsSearchQuery', (value) => value)
+  const fallback = useLinkRouting((state) => state.fallback)
+  const smart = useLinkRouting((state) => state.smart)
+  const smartRows = useSmartRows()
+  const [arcOpen, setArcOpen] = useState(false)
+  const entries = getLinksSettingsEntriesByKey()
+  const title = getLinksSettingsTitle(t)
+  const showAll = matchesSettingsSearch(query, [{ title }])
+  const visible = (entry: { title: string; description?: string; keywords?: string[] }) =>
+    showAll || matchesSettingsSearch(query, [entry])
+  const store = useLinkRouting.getState
+  return (
+    <SettingsSection
+      id={LINKS_SETTINGS_SECTION_ID}
+      title={title}
+      description={getLinksSettingsDescription(t)}
+      searchEntries={getLinksSettingsSearchEntries(t)}
+    >
+      {visible(entries.fallback) ? (
+        <SettingsGroup id={entries.fallback.targetSectionId}>
+          <SearchableSetting {...entries.fallback} forceVisible={showAll} className="max-w-none">
+            <SettingsRow
+              label={entries.fallback.title}
+              description={entries.fallback.description}
+              control={
+                <SettingsSegmentedControl
+                  size="sm"
+                  ariaLabel={entries.fallback.title}
+                  value={fallback}
+                  onChange={(value) => store().setFallback(value)}
+                  options={[
+                    {
+                      value: 'on-screen' as const,
+                      label: t('fleet.linkRouting.fallback.onScreen', 'Workspace on screen')
+                    },
+                    {
+                      value: 'last-link' as const,
+                      label: t('fleet.linkRouting.fallback.lastLink', 'Where the last link went')
+                    },
+                    {
+                      value: 'link-window' as const,
+                      label: t('fleet.linkRouting.fallback.linkWindow', 'Link window')
+                    }
+                  ]}
+                />
+              }
+            />
+          </SearchableSetting>
+        </SettingsGroup>
+      ) : null}
+      {visible(entries.smart) ? (
+        <SettingsGroup
+          id={entries.smart.targetSectionId}
+          title={entries.smart.title}
+          description={entries.smart.description}
+        >
+          {smartRows.map((row) => (
+            <SettingsSwitchRow
+              key={row.key}
+              label={row.label}
+              description={row.description}
+              checked={smart[row.key]}
+              onChange={() => store().setSmart(row.key, !smart[row.key])}
+            />
+          ))}
+        </SettingsGroup>
+      ) : null}
+      {visible(entries.rules) ? (
+        <SettingsGroup
+          id={entries.rules.targetSectionId}
+          title={entries.rules.title}
+          description={entries.rules.description}
+          action={
+            <Button type="button" variant="outline" size="sm" onClick={() => setArcOpen(true)}>
+              {t('fleet.linkRouting.arc.open', 'Import from Arc…')}
+            </Button>
+          }
+        >
+          <LinkRulesList />
+          <ArcImportDialog open={arcOpen} onOpenChange={setArcOpen} />
+        </SettingsGroup>
+      ) : null}
+      {visible(entries.tryLink) ? (
+        <SettingsGroup
+          id={entries.tryLink.targetSectionId}
+          title={entries.tryLink.title}
+          description={entries.tryLink.description}
+        >
+          <TryLinkBox />
+        </SettingsGroup>
+      ) : null}
+    </SettingsSection>
+  )
+}

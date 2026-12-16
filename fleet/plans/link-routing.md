@@ -158,6 +158,16 @@ upstream's port scan), `land-link.ts` and `LinkLandingChip.tsx` (open, chip, Und
 outside-link hook in `fleet/spaces/register-spaces.ts` calls `landOutsideLink`. With no clue the
 link opens on screen as before, with no chip. E2E: `tests/e2e/fleet/link-routing.spec.ts`.
 
+Step 2 adds `link-rules.ts` (matching, the offer), `link-routing-store.ts` (`forca.link-rules.v1`),
+`settings/` (Settings › Links: unsure links, the clue switches, rules with up and down buttons,
+Try a link, the Arc import) and main's `src/main/fleet/link/link-routing-ipc.ts` (link window,
+system browser, reading Arc's files). The window now always takes outside links from main, and
+the router opens the link window itself when that is the fallback or a rule's target. A link no
+rule or clue placed shows a short "Opened here" chip with Move, so it can teach Forca. The old
+"Open links from other apps in" row left Settings › Spaces; its value seeds the new fallback.
+Not in step 2: rules for links clicked inside Forca (off by default when built), drag to
+reorder, and learning from drags in the sidebar (only the chip's Move teaches so far).
+
 1. **Router and sure clues:** already-open tabs, dev servers, GitHub/GitLab repo and PR links,
    the landing chip with Undo and Move. Zero setup. This is most of the magic.
 2. **Rules and learning:** Settings › Links, rules from moves, Try a link, Arc import.

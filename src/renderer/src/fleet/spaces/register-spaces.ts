@@ -22,21 +22,18 @@ export function onSpaceSwipe(update: HistorySwipeUpdate): void {
   }
 }
 
-/** Tells main where links from other apps go, now and whenever the setting changes. */
+/**
+ * Takes links from other apps. The router decides where each goes, the link window included
+ * (Settings › Links, fleet/plans/link-routing.md), so main always hands them to this window.
+ */
 function takeOutsideLinks(): () => void {
   const api = window.api.fleet?.spaces
   if (!api) {
     return () => {}
   }
-  void api.setLinkHandler(useSpaces.getState().linksIn)
-  const stopSetting = useSpaces.subscribe((state, previous) => {
-    if (state.linksIn !== previous.linksIn) {
-      void api.setLinkHandler(state.linksIn)
-    }
-  })
+  void api.setLinkHandler('space')
   const stopLinks = api.onOpenLink((url) => void landOutsideLink(url))
   return () => {
-    stopSetting()
     stopLinks()
   }
 }
