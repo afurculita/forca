@@ -943,3 +943,13 @@ unless an agent asks you something; the break card lists them. All of it is in
 | `src/shared/keybindings/types.ts`                                         | `'fleet.focus'` in `KeybindingActionId`                                                                                                                | Re-add the line next to the other fleet ids.                     |
 | `src/shared/keybindings/definitions-core-4.ts`                            | `FLEET_FOCUS_KEYBINDING` (⌥⇧⌘F) after `FLEET_READING_MODE_KEYBINDING`, plus the import                                                                 | Re-add it; ⌘⇧F stays upstream's Search.                          |
 | `src/renderer/src/components/settings/shortcuts/keybinding-title-copy.ts` | `'fleet.focus'` title                                                                                                                                  | Re-add it; `tc:web` fails without it.                            |
+
+
+## Start box in the sidebar
+
+`fleet/plans/launcher-sidebar.md`. The code is in `src/renderer/src/fleet/start-box/`. The sidebar box
+asks the focused pane's tab bar to open its own "+" menu, anchored under the box.
+
+| File                                                            | Our change                                                                                                   | On conflict                                              |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
+| `src/renderer/src/components/tab-bar/strip/tab-bar-surface.tsx` | The "+" `DropdownMenu` stays closed while `isStartBoxOpenFor(groupId)`; `<StartBoxMenuPortal>` after it hosts the same menu content | Keep upstream's menu; add the `open` guard and the portal back. |
