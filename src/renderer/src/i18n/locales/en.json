@@ -37804,7 +37804,13 @@
         "textPlaceholder": "Text or address",
         "value": "Rule text",
         "add": "Add rule",
-        "empty": "No rules yet. Forca still places links it knows; add a rule for the rest, or import your Arc routes."
+        "empty": "No rules yet. Forca still places links it knows; add a rule for the rest, or import your Arc routes.",
+        "drag": "Drag to reorder",
+        "dragStart": "Picked up rule {{rule}}.",
+        "dragOver": "Rule {{rule}} is at position {{place}} of {{count}}.",
+        "dragEnd": "Rule {{rule}} moved to position {{place}} of {{count}}.",
+        "dragCancel": "Rule {{rule}} stays where it was.",
+        "dragHelp": "To move a rule, press Space, use the arrow keys, then press Space again. Escape cancels."
       },
       "settings": {
         "title": "Links",

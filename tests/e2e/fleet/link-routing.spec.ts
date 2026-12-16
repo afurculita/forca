@@ -207,6 +207,7 @@ test('Settings › Links imports Arc rules, tries a link, and rules and the rule
       const rules = saved && typeof saved === 'object' && 'rules' in saved ? saved.rules : null
       return Array.isArray(rules) ? rules.length : 0
     })
+  const ruleTexts = () => orcaPage.getByTestId('fleet-link-rule').allInnerTexts()
 
   try {
     // Settings › Links: import the Arc routes.
@@ -228,6 +229,41 @@ test('Settings › Links imports Arc rules, tries a link, and rules and the rule
     await dialog.getByRole('button', { name: 'Import 2 rules' }).click()
     await expect(orcaPage.getByTestId('fleet-link-rule')).toHaveCount(2)
     await expect.poll(savedRules).toBe(2)
+    // The closing dialog's fading overlay would catch the drag.
+    await expect(dialog).toBeHidden()
+    await expect(orcaPage.locator('[data-slot="dialog-overlay"]')).toHaveCount(0)
+
+    // Drag the second rule above the first by its handle; the keyboard moves it back.
+    const [firstText] = await ruleTexts()
+    const handles = orcaPage.getByTestId('fleet-link-rule-drag')
+    const from = await handles.nth(1).boundingBox()
+    const to = await handles.nth(0).boundingBox()
+    if (!from || !to) {
+      throw new Error('rule drag handles are not on screen')
+    }
+    await orcaPage.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+    await orcaPage.mouse.down()
+    // dnd-kit starts a drag only after the pointer moves a few pixels.
+    await orcaPage.mouse.move(from.x + from.width / 2, from.y + from.height / 2 - 10, { steps: 4 })
+    await expect(handles.nth(1)).toHaveAttribute('aria-pressed', 'true')
+    await orcaPage.mouse.move(to.x + to.width / 2, to.y + to.height / 2 - 4, { steps: 12 })
+    await orcaPage.mouse.up()
+    await expect.poll(async () => (await ruleTexts())[1]).toBe(firstText)
+    await handles.nth(0).focus()
+    await orcaPage.keyboard.press('Space')
+    await expect(handles.nth(0)).toHaveAttribute('aria-pressed', 'true')
+    // The first arrow can land before dnd-kit has measured the rows, so press until it moves.
+    await expect(async () => {
+      await orcaPage.keyboard.press('ArrowDown')
+      await expect(orcaPage.getByTestId('fleet-link-rule').nth(0)).toHaveAttribute(
+        'style',
+        /translate3d\(0px, [1-9]/,
+        { timeout: 500 }
+      )
+    }).toPass()
+    await expect(orcaPage.getByRole('status').filter({ hasText: 'position 2 of 2' })).toHaveCount(1)
+    await orcaPage.keyboard.press('Space')
+    await expect.poll(async () => (await ruleTexts())[0]).toBe(firstText)
 
     // Try a link says where a link would go, and why.
     await orcaPage.getByRole('textbox', { name: 'Link to try' }).fill(`${url}/acme-docs`)
