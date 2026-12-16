@@ -439,3 +439,107 @@ test('agents can only read a shared terminal until the person lets them type', a
   await line.screenshot({ path: '/tmp/forca-shared-step4-line.png' })
   await expect.poll(async () => (await send()).ok, { timeout: 10_000 }).toBe(true)
 })
+
+function groupOfTab(page: Page, worktreeId: string, tabId: string): Promise<string | null> {
+  return page.evaluate(
+    ({ worktreeId, tabId }) =>
+      window.__store?.getState().unifiedTabsByWorktree[worktreeId]?.find((tab) => tab.id === tabId)
+        ?.groupId ?? null,
+    { worktreeId, tabId }
+  )
+}
+
+// Step 5: the room's right side split down. Each pane shows only the room's own tabs and the
+// shared ones, with its own shared section, and closing a pane moves its tabs to the one beside it.
+test('a split room pane shows only its room’s tabs, and closing it keeps them', async ({
+  electronApp,
+  orcaPage
+}) => {
+  // Why: each test starts chats and rooms in the real app and waits on pages and terminals.
+  test.setTimeout(150_000)
+  await waitForSessionReady(orcaPage)
+  const hits = new Map<string, number>()
+  const { server, base } = await servePages(hits)
+  try {
+    const { worktreeId } = await waitForActivePaneHookDescriptor(orcaPage)
+    await enableNativeChatSetting(orcaPage)
+    const chatA = await makeChat(orcaPage, worktreeId, 'a')
+    await createTerminalTabFromMenu(orcaPage)
+    const chatB = await makeChat(orcaPage, worktreeId, 'b')
+    await openPage(electronApp, worktreeId, chatA, `${base}/a1`)
+    await openPage(electronApp, worktreeId, chatA, `${base}/a2`)
+    await openPage(electronApp, worktreeId, chatB, `${base}/b1`)
+    await expect.poll(() => hits.get('/b1') ?? 0).toBe(1)
+
+    const show = (chat: Chat) =>
+      orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), chat.tabId)
+    await show(chatA)
+    await makeChatRoom(orcaPage, chatA.key)
+    const { right } = await roomPanes(orcaPage, worktreeId)
+    await show(chatB)
+    await makeChatRoom(orcaPage, chatB.key)
+    await expect(orcaPage.locator(`[data-chat-room-tree-button="${chatB.key}"]`)).toBeVisible()
+
+    // Room A splits its right side down and drags A2 into the bottom pane.
+    await show(chatA)
+    const bottom = await orcaPage.evaluate(
+      ({ worktreeId, right }) =>
+        window.__store?.getState().createEmptySplitGroup(worktreeId, right, 'down') ?? null,
+      { worktreeId, right }
+    )
+    expect(bottom).toBeTruthy()
+    const top = orcaPage.locator(`[data-tab-group-strip-id="${right}"]`)
+    const below = orcaPage.locator(`[data-tab-group-strip-id="${bottom}"]`)
+    await expect(below).toBeVisible()
+    await expectStripPage(orcaPage, top, worktreeId, 'Page A2', true)
+    const a2 = await pageTabId(orcaPage, worktreeId, 'Page A2')
+    // Dropped on the middle of the bottom pane's body, which moves a tab into that pane.
+    const tabBox = await top.locator(`[data-tab-id="${a2}"]`).boundingBox()
+    const belowBox = await below.boundingBox()
+    if (!tabBox || !belowBox) {
+      throw new Error('Tab or bottom pane is not laid out')
+    }
+    await orcaPage.mouse.move(tabBox.x + tabBox.width / 2, tabBox.y + tabBox.height / 2)
+    await orcaPage.mouse.down()
+    // The middle of the pane: near an edge the drop makes a new split instead.
+    const bottomEdge = await orcaPage.evaluate(() => window.innerHeight)
+    await orcaPage.mouse.move(belowBox.x + belowBox.width / 2, (belowBox.y + bottomEdge) / 2, {
+      steps: 20
+    })
+    await orcaPage.mouse.up()
+    await expect.poll(() => groupOfTab(orcaPage, worktreeId, a2)).toBe(bottom)
+    await expect(below.locator('[data-room-shared-head]')).toBeVisible()
+
+    // Room B: its bottom pane does not show room A's page.
+    await show(chatB)
+    await expectStripPage(orcaPage, below, worktreeId, 'Page A2', false)
+    await expectStripPage(orcaPage, top, worktreeId, 'Page B1', true)
+
+    // Room A shares A2 from the bottom pane: room B sees it there, in the shared section.
+    await show(chatA)
+    await pickFromTabMenu(orcaPage, below.locator(`[data-tab-id="${a2}"]`), 'Share with all rooms')
+    await expect
+      .poll(async () => (await savedOwners(orcaPage, worktreeId)).shared?.[a2]?.from)
+      .toBe(chatA.key)
+    await show(chatB)
+    await expectStripPage(orcaPage, below, worktreeId, 'Page A2', true)
+    await expect(below.locator('[data-tab-strip-slot][data-room-shared]')).toHaveCount(1)
+    await orcaPage.screenshot({ path: '/tmp/forca-shared-step5-room-b.png' })
+    expect(hits.get('/a2')).toBe(1)
+
+    // Closing the bottom pane moves A2 up instead of closing it; the page does not load again.
+    await below.locator(`[data-tab-id="${a2}"]`).click()
+    await below.locator('[data-pane-actions-menu-trigger]').click()
+    await orcaPage.getByRole('menuitem', { name: 'Close split pane' }).click()
+    await expect.poll(() => groupOfTab(orcaPage, worktreeId, a2)).toBe(right)
+    await expect(below).toHaveCount(0)
+    await expectStripPage(orcaPage, top, worktreeId, 'Page A2', true)
+    // Still shared, so it leads the top pane's strip in its shared section.
+    await expect(top.locator('[data-tab-id]').first()).toHaveAttribute('data-tab-id', a2)
+    await expect(top.locator('[data-tab-strip-slot][data-room-shared]')).toHaveCount(1)
+    await orcaPage.screenshot({ path: '/tmp/forca-shared-step5-closed.png' })
+    expect(hits.get('/a2')).toBe(1)
+  } finally {
+    server.close()
+  }
+})

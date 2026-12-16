@@ -181,6 +181,10 @@ Each step ends with unit tests, an e2e check, and a screenshot check in the runn
      keep their output and pages don't reload. If they do, stop and report.
    - Proof: two rooms, right side split down. Each pane shows its own shared tabs in both rooms.
      Closing a pane moves its tabs next door.
+   - Done. The spike passed: switching rooms kept the bottom pane's tabs, page instances and
+     terminal output. The list of right-side panes is `roomRightPanes` (`room-right-panes.ts`).
+     A room strip now draws shared tabs first whatever the pane's order, so a tab moved in from a
+     closed pane joins the section. Closing the main right pane makes its neighbour the new one.
 6. **Bottom pane.** The ⋯ menu item and ⌘J.
    - Proof: add a bottom pane, share the dev server into it, press ⌘J in two rooms.
 7. **Each room has its own splits.** Save the split tree per room, not per workspace. A shared tab

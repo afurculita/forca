@@ -258,15 +258,25 @@ export function roomSplitPath(
     : null
 }
 
+/**
+ * The room's split: the chat pane on the left beside its right side, which is the right pane alone
+ * or a tree of panes that holds it (the right side split down or right).
+ */
 export function isRoomSplit(node: TabGroupLayoutNode, panes: ChatRoomPanes): boolean {
   return (
     node.type === 'split' &&
     node.direction === 'horizontal' &&
     node.first.type === 'leaf' &&
     node.first.groupId === panes.left &&
-    node.second.type === 'leaf' &&
-    node.second.groupId === panes.right
+    layoutLeaves(node.second).includes(panes.right)
   )
+}
+
+/** Every pane (tab group) in a layout tree, first to last. */
+export function layoutLeaves(node: TabGroupLayoutNode): string[] {
+  return node.type === 'leaf'
+    ? [node.groupId]
+    : [...layoutLeaves(node.first), ...layoutLeaves(node.second)]
 }
 
 /** The leaf to the right of a group, when the group is the first half of a side-by-side split. */
