@@ -110,6 +110,9 @@ async function shot(orca: Page, name: string): Promise<void> {
   }
 }
 
+// No sponsor lookups leave the machine here; youtube-watch.spec.ts covers them.
+test.use({ launchEnv: { FORCA_SPONSORBLOCK_URL: 'http://127.0.0.1:9' } })
+
 test('the video panel reads the video, follows it, and summarizes it', async ({ orcaPage }) => {
   const { server, base } = await servePages()
   const videoButton = orcaPage.locator('[data-video-button]:visible')
