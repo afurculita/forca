@@ -84,3 +84,35 @@
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8'%3E%3Crect x='5' y='5' width='8.5' height='8.5' rx='2'/%3E%3Cpath d='M10.5 2.5h-6a2 2 0 0 0-2 2v6'/%3E%3C/svg%3E")
     center / contain no-repeat;
 }
+
+/* During a tab drag the section brightens, and more under the pointer. Nothing changes size: the
+   prototype showed growing drop slots push the room's tabs away and the drop lands wrong. */
+.terminal-tab-strip:has(> [data-room-shared-head][data-drag-active]) {
+  --forca-shared-band: rgb(63 193 181 / 0.14);
+}
+
+.terminal-tab-strip:has(> [data-room-shared-head][data-drop-over]) {
+  --forca-shared-band: rgb(63 193 181 / 0.24);
+}
+
+.terminal-tab-strip > .forca-shared-head[data-empty][data-drag-active] {
+  opacity: 1;
+  border-color: var(--forca-shared-line);
+  background: var(--forca-shared-band);
+}
+
+.forca-shared-drop-hint {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  height: 22px;
+  padding-inline: 8px;
+  border: 1px dashed var(--forca-shared-line);
+  border-radius: 6px;
+  background: var(--background);
+  color: var(--forca-shared);
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}

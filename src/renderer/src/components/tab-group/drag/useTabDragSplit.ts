@@ -24,6 +24,7 @@ import { canDropTabIntoPaneBody, isTabDragData, type TabDragItemData } from './t
 import { useTabDragGestureLifecycle } from './tab-drag-gesture-lifecycle'
 import { useTabDragHoverPreview, type HoveredTabDropTarget } from './tab-drag-hover-preview'
 import { commitTabDragDrop } from './tab-drag-drop-commit'
+import { applyRoomShareDrop } from '@/fleet/chat-rooms/room-share-drop'
 import { resolveTabDragCollisions } from './tab-drag-collision'
 import { useHeldTabDragEnd } from './use-held-tab-drag-end'
 import { dropTabOutsideWindow } from './tab-window-drop'
@@ -233,6 +234,11 @@ export function useTabDragSplit({
 
   const onDragEnd = useCallback(
     (event: DragEndEvent) => {
+      // Forca fork: a drop into or out of a room pane's shared section shares or unshares the tab.
+      // A held reorder already did this in use-held-tab-drag-end.ts and cleared the flag.
+      if (tabDragActiveRef.current) {
+        applyRoomShareDrop(event, worktreeId)
+      }
       const settled = consumeHeldDragEnd()
       if (settled) {
         finishDrag(settled.restoreSnapshot, settled.sourceRestore)

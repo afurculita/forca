@@ -172,7 +172,7 @@ export function renderTabBarSurface(
               }`}
             >
               <TabStripTooltipProvider>
-                {roomShared ? <RoomSharedHead strip={roomShared} /> : null}
+                {roomShared ? <RoomSharedHead worktreeId={worktreeId} strip={roomShared} /> : null}
                 {renderItems(segments)}
                 {clientHostedBrowserRows.length > 0 ? (
                   <ClientHostedBrowserTabRows
