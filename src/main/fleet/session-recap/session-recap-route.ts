@@ -49,11 +49,18 @@ function liveHost(): SessionRecapRouteHost | null {
   }
 }
 
+/** Tests only: a fixed answer stands in for the chat's agent, since the e2e agent is a stub. */
+const E2E_ANSWER = 'FORCA_E2E_RECAP_ANSWER'
+
 export function sessionRecapRoute(
   sessionId: string,
   host: SessionRecapRouteHost | null = liveHost(),
   now = Date.now()
 ): SessionRecapRoute {
+  const e2e = process.env[E2E_ANSWER]
+  if (e2e) {
+    return { kind: 'chat', ask: () => Promise.resolve(e2e) }
+  }
   if (!host || host.provider(sessionId) !== 'claude') {
     return { kind: 'events' }
   }
