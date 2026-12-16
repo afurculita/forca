@@ -78,7 +78,7 @@ export const AGENT_MEMORY_PROJECT_TOPICS: readonly AgentMemoryTopic[] = [
 /** Facts with no topic yet: the nightly review sorts them. */
 export const AGENT_MEMORY_UNSORTED_TOPIC = 'unsorted'
 
-const TOPIC_TAIL = /\s+·\s+topic:\s*([a-z0-9][a-z0-9-]{0,39})\s*$/i
+const TOPIC_TAIL = /\s+\u00b7\s+topic:\s*([a-z0-9][a-z0-9-]{0,39})\s*$/i
 
 /** A slug for a topic name: "Tools & setup" → "tools-setup". */
 export function agentMemoryTopicId(name: string): string {
