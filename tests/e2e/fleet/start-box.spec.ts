@@ -11,6 +11,7 @@ const T = { timeout: 15_000 }
 test('start box: the + menu opens under the sidebar box and starts a chat', async ({
   orcaPage
 }) => {
+  // Starting Claude in a new tab waits for its terminal to come up.
   test.setTimeout(120_000)
   await waitForSessionReady(orcaPage)
   await turnSpacesOn(orcaPage)
