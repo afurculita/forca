@@ -19,6 +19,7 @@ import { registerSpaceFoldersIpc } from './spaces/space-folders-ipc'
 import { configureNodeToolchain } from './node-toolchain/node-toolchain-install'
 import { installAgentSandboxDenials } from './agent-sandbox/agent-sandbox-denials'
 import { installScreenshotWatcher } from './screenshot-suggest/screenshot-watcher'
+import { installFleetLiveBuildWatch } from './live-build/live-build-watch'
 
 /**
  * Forca fork entry point, called once from `src/main/index.ts` before `app.whenReady`.
@@ -58,6 +59,8 @@ export function installFleet(): void {
     registerPageFreezeIpc()
     installAgentSandboxDenials()
     installScreenshotWatcher()
+    // A build that updates on save offers a reload or restart (fleet/live.sh --build).
+    installFleetLiveBuildWatch()
     for (const url of pendingLinks.splice(0)) {
       routeOutsideLink(url)
     }

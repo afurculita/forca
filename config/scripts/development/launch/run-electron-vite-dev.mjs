@@ -14,6 +14,7 @@ import {
 import { createRequire } from 'node:module'
 import os from 'node:os'
 import path from 'node:path'
+import { electronViteArgs } from './fleet-live-build-args.mjs'
 
 import { assertMacGuiLaunchAllowed } from '../../gui-launch/macos-gui-launch-preflight.mjs'
 import { buildDevCli } from './dev-cli-build.mjs'
@@ -601,7 +602,8 @@ if (!isHelpOrVersion) {
 if (devBuild?.reuse) {
   forwardedExtras.unshift('--rendererOnly')
 }
-const forwardedArgs = ['dev', ...forwardedRaw, ...forwardedExtras]
+// Forca fork: `fleet/live.sh --build` previews the live build instead (fleet-live-build-args.mjs).
+const forwardedArgs = electronViteArgs(forwardedRaw, forwardedExtras)
 const child = spawn(process.execPath, [electronViteCli, ...forwardedArgs], {
   stdio: 'inherit',
   env: { ...withDevRolldownRuntimeEnv(process.env), ...recordBuild },

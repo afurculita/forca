@@ -10,6 +10,7 @@ import type { FleetPageFreezeApi } from './browser-page-freeze'
 import type { FleetSpacesApi } from './spaces/space-swipe'
 import type { FleetScreenshotsApi } from './screenshot-suggest'
 import type { FleetTrackersApi } from './trackers/task-change-ipc'
+import type { FleetLiveBuildApi } from './live-build'
 
 /** A workspace the link window can send a page to, in sidebar tree order. */
 export type FleetLinkWorkspace = {
@@ -72,6 +73,7 @@ export type FleetApi = {
   pageFreeze: FleetPageFreezeApi
   screenshots: FleetScreenshotsApi
   trackers: FleetTrackersApi
+  liveBuild: FleetLiveBuildApi
 }
 
 export const FLEET_LINK_CHANNELS = {

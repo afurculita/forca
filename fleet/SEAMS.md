@@ -714,6 +714,16 @@ above the composer when the chat has no transcript. "Add to message" adds the fi
 
 The keydown seam (`handleFleetWorkspaceShortcut`) dispatches the 10 keys; it is a fork file.
 
+## Build on save: Forca from a live build (fleet/plans/live-build.md)
+
+| Upstream file                                                 | Our change                                                                                                                                                    | On conflict                                                                                 |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `config/scripts/development/launch/run-electron-vite-dev.mjs` | `const forwardedArgs = electronViteArgs(forwardedRaw, forwardedExtras)` in place of the `['dev', …]` list, plus its import from `./fleet-live-build-args.mjs` | Re-add both lines; the helper returns upstream's list when `FORCA_LIVE_BUILD_DIR` is unset. |
+| `src/renderer/src/App.tsx`                                    | Import plus `{desktop && <ForcaLiveBuildHost />}` after `<ForcaLookHost />`                                                                                   | Put the line back with the other Forca hosts.                                               |
+| Generated: `locales/en.json`                                  | `fleet.liveBuild.*`, made by `pnpm run sync:localization-catalog`                                                                                             | Run the sync again.                                                                         |
+
+Fork files only: `src/main/fleet/live-build/`, `src/renderer/src/fleet/live-build/`, `src/shared/fleet/live-build.ts`, the `liveBuild` entries in `src/preload/fleet/fleet-api.ts` and `link-window-types.ts`, `fleet/live-build/builder.mjs`, `fleet/live.sh`, `fleet/live-install.sh`.
+
 ## Adding a new seam
 
 A commit that changes an upstream file adds its row here, in the same commit, and its message ends
