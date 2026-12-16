@@ -771,6 +771,19 @@ The keydown seam (`handleFleetWorkspaceShortcut`) dispatches the 10 keys; it is 
 
 Fork files only: `src/main/fleet/live-build/`, `src/renderer/src/fleet/live-build/`, `src/shared/fleet/live-build.ts`, the `liveBuild` entries in `src/preload/fleet/fleet-api.ts` and `link-window-types.ts`, `fleet/live-build/builder.mjs`, `fleet/live.sh`, `fleet/live-install.sh`.
 
+## Popups over their tab
+
+A page's popup (`window.open` that keeps its opener, so not turned into a tab) shows as a card
+over the tab that opened it, inside the Forca window, instead of upstream's separate small
+window (`src/main/fleet/browser/popup-overlay/`). The card fills the tab, less a dimmed strip,
+and has a **Popup** label, the page's origin, **Open as tab** and a close button. It hides
+while its tab is hidden. A paired viewer's popup and a popup Chromium already made a native
+window for keep upstream's window. E2E: `tests/e2e/fleet/popup-overlay.spec.ts`.
+
+| Upstream file                                                                           | Our change                                                                                                                                                                                      | If it conflicts                                                                     |
+| --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `src/main/browser/guest-lifecycle/manager/popups/browser-manager-guest-popup-policy.ts` | `createPopupChildWindowWithOriginBar` calls `openFleetPopup(openerGuest, shownToViewers, options, targetUrl, …)` instead of `openPopupWithOriginBar(options, targetUrl, …)`; the import swapped | Keep upstream's callback body; swap only the call and the import back to the fork's |
+
 ## Adding a new seam
 
 A commit that changes an upstream file adds its row here, in the same commit, and its message ends
