@@ -27,7 +27,7 @@
   margin-inline-end: calc(0.5 * var(--tab-strip-gap));
 }
 
-.forca-shared-head {
+[data-room-shared-head] {
   display: flex;
   flex: none;
   align-items: center;
@@ -41,17 +41,17 @@
   border-start-start-radius: 6px;
 }
 
-.forca-shared-head:hover:not(:disabled) {
+[data-room-shared-head]:hover:not(:disabled) {
   opacity: 1;
 }
 
-.forca-shared-head:focus-visible {
+[data-room-shared-head]:focus-visible {
   outline: 1px solid var(--forca-shared);
   outline-offset: -2px;
 }
 
 /* Nothing shared yet: just the icon in a faint dashed box. */
-.terminal-tab-strip > .forca-shared-head[data-empty] {
+.terminal-tab-strip > [data-room-shared-head][data-empty] {
   background: none;
   border: 1px dashed var(--forca-shared-end);
   border-radius: 6px;
@@ -95,13 +95,13 @@
   --forca-shared-band: rgb(63 193 181 / 0.24);
 }
 
-.terminal-tab-strip > .forca-shared-head[data-empty][data-drag-active] {
+.terminal-tab-strip > [data-room-shared-head][data-empty][data-drag-active] {
   opacity: 1;
   border-color: var(--forca-shared-line);
   background: var(--forca-shared-band);
 }
 
-.forca-shared-drop-hint {
+[data-room-shared-drop-hint] {
   position: fixed;
   z-index: 60;
   display: flex;

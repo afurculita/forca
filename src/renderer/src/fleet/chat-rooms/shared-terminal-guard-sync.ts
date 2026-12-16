@@ -1,4 +1,5 @@
 import { useAppStore } from '@/store/index'
+import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { runtimeRpcTargetForAuthorityKey } from '@/runtime/rpc/targets/runtime-client-target'
 import { getExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
@@ -49,7 +50,10 @@ function queueSync(): void {
  * (fleet/plans/shared-tabs.md, step 4). Main refuses `orca terminal send` to those.
  */
 export function registerFleetSharedTerminalGuard(): () => void {
-  const unsubs = [useAppStore.subscribe(queueSync), useChatTabOwners.subscribe(queueSync)]
+  const unsubs = [
+    subscribeAppStoreKeys(['unifiedTabsByWorktree', 'ptyIdsByTabId'], queueSync),
+    useChatTabOwners.subscribe(queueSync)
+  ]
   queueSync()
   return () => unsubs.forEach((unsub) => unsub())
 }
