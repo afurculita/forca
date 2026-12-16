@@ -115,6 +115,26 @@ export function mergeCommandCards(
     )
 }
 
+/** Ended cards drawn before the rest fold into one "N more" row, so a long run of finished
+ *  commands cannot push the chat off screen. */
+export const COMMAND_CARD_ENDED_SHOWN = 2
+
+/** The cards to draw: every live one, then the newest ended ones unless `showAll`.
+ *  `ended` counts every ended card, `hidden` the ones folded away. */
+export function foldEndedCommandCards(
+  entries: readonly CommandCardEntry[],
+  showAll: boolean
+): { shown: CommandCardEntry[]; ended: number; hidden: number } {
+  const live = entries.filter(commandCardIsLive)
+  const ended = entries.filter((entry) => !commandCardIsLive(entry))
+  const keep = showAll ? ended.length : Math.min(ended.length, COMMAND_CARD_ENDED_SHOWN)
+  return {
+    shown: [...live, ...ended.slice(0, keep)],
+    ended: ended.length,
+    hidden: ended.length - keep
+  }
+}
+
 /** "45s", "17m 3s", "1h 5m". */
 export function commandCardElapsed(entry: CommandCardEntry, now: number): string | null {
   if (entry.startedAt === null) {

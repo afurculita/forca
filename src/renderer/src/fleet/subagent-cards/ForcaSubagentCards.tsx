@@ -63,7 +63,7 @@ export function useForcaSubagentCards(props: SubagentCardsProps): {
         data-forca-subagent-cards=""
         className="mx-auto w-full max-w-[calc(var(--chat-content-max-width)+var(--spacing)*6)] shrink-0 px-3 pt-2 sm:max-w-[calc(var(--chat-content-max-width)+var(--spacing)*8)] sm:px-4"
       >
-        <ul className="scrollbar-sleek flex max-h-[45vh] flex-col gap-1.5 overflow-y-auto">
+        <ul className="scrollbar-sleek flex max-h-[30vh] flex-col gap-1.5 overflow-y-auto">
           {entries.map((entry) => (
             <SubagentCard
               key={entry.id}

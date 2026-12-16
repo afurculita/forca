@@ -13,9 +13,11 @@ import type { StructuredSessionBackgroundTasksView } from '../../../../shared/ag
 import type { AgentSessionCommandDetailTuple } from '../../../../shared/agent-session/background-tasks/agent-session-command-details'
 import { lastCommandOutputLine } from '../../../../shared/fleet/command-output/command-output-text'
 import {
+  COMMAND_CARD_ENDED_SHOWN,
   commandCardElapsed,
   commandCardIsLive,
   commandCardsFrom,
+  foldEndedCommandCards,
   mergeCommandCards,
   type CommandCardEntry,
   type CommandCardState
@@ -42,21 +44,49 @@ export function useForcaCommandCards(props: CommandCardsProps): {
   shown: boolean
   node: React.ReactNode
 } {
-  const [dismissed, setDismissed] = useState<ReadonlySet<string>>(() => new Set())
-  const kept = useRef<CommandCardEntry[]>([])
+  const t = useTranslate()
+  const { sessionId } = props
+  // Everything the cards remember belongs to one chat. The pane can switch to another chat
+  // (a new chat in the same tab) without remounting, so a different session starts empty.
+  const [memory, setMemory] = useState<CardMemory>(() => emptyMemory(sessionId))
+  const own = memory.sessionId === sessionId ? memory : emptyMemory(sessionId)
+  const kept = useRef<{ sessionId: string; entries: CommandCardEntry[] }>({
+    sessionId,
+    entries: []
+  })
   const current = useMemo(() => commandCardsFrom(props.backgroundTasks), [props.backgroundTasks])
   // The shared clock: ended cards leave after a while even when nothing else changes.
   const now = useNow(PRUNE_MS, props.isVisible)
   const entries = useMemo(
-    () => mergeCommandCards(kept.current, current, dismissed, now),
-    [current, dismissed, now]
+    () =>
+      mergeCommandCards(
+        kept.current.sessionId === sessionId ? kept.current.entries : [],
+        current,
+        own.dismissed,
+        now
+      ),
+    [sessionId, current, own.dismissed, now]
   )
   useLayoutEffect(() => {
-    kept.current = entries
-  }, [entries])
+    kept.current = { sessionId, entries }
+  }, [sessionId, entries])
   if (!props.isVisible || entries.length === 0) {
     return { shown: false, node: null }
   }
+  const fold = foldEndedCommandCards(entries, own.showAll)
+  const update = (change: (previous: CardMemory) => Partial<CardMemory>) =>
+    setMemory((previous) => {
+      const base = previous.sessionId === sessionId ? previous : emptyMemory(sessionId)
+      return { ...base, ...change(base) }
+    })
+  const clearEnded = () =>
+    update((previous) => ({
+      dismissed: new Set([
+        ...previous.dismissed,
+        ...entries.filter((entry) => !commandCardIsLive(entry)).map((entry) => entry.id)
+      ]),
+      showAll: false
+    }))
   return {
     shown: true,
     node: (
@@ -64,24 +94,64 @@ export function useForcaCommandCards(props: CommandCardsProps): {
         data-forca-command-cards=""
         className="mx-auto w-full max-w-[calc(var(--chat-content-max-width)+var(--spacing)*6)] shrink-0 px-3 pt-2 sm:max-w-[calc(var(--chat-content-max-width)+var(--spacing)*8)] sm:px-4"
       >
-        <ul className="scrollbar-sleek flex max-h-[45vh] flex-col gap-1.5 overflow-y-auto">
-          {entries.map((entry) => (
+        <ul className="scrollbar-sleek flex max-h-[30vh] flex-col gap-1.5 overflow-y-auto">
+          {fold.shown.map((entry) => (
             <CommandCard
               key={entry.id}
               entry={entry}
-              sessionId={props.sessionId}
+              sessionId={sessionId}
               target={props.target}
               visible={props.isVisible}
               defaultOpen={props.openIds?.has(entry.id) ?? false}
               stop={props.stopSlot}
-              onDismiss={() => setDismissed((previous) => new Set(previous).add(entry.id))}
+              onDismiss={() =>
+                update((previous) => ({
+                  dismissed: new Set(previous.dismissed).add(entry.id)
+                }))
+              }
             />
           ))}
         </ul>
+        {fold.ended > COMMAND_CARD_ENDED_SHOWN ? (
+          <div
+            data-forca-command-cards-fold=""
+            className="flex items-center justify-between gap-2 px-1 pt-1 text-xs text-muted-foreground"
+          >
+            <button
+              type="button"
+              aria-expanded={own.showAll}
+              onClick={() => update((previous) => ({ showAll: !previous.showAll }))}
+              className="rounded hover:text-foreground"
+            >
+              {own.showAll
+                ? t('fleet.commandCards.showFewer', 'Show fewer ended commands')
+                : t('fleet.commandCards.showMore', 'Show {{count}} more ended commands', {
+                    count: fold.hidden
+                  })}
+            </button>
+            <button type="button" onClick={clearEnded} className="rounded hover:text-foreground">
+              {t('fleet.commandCards.clearEnded', 'Clear ended')}
+            </button>
+          </div>
+        ) : null}
       </div>
     )
   }
 }
+
+type CardMemory = {
+  sessionId: string
+  /** Cards the person hid. */
+  dismissed: ReadonlySet<string>
+  /** The ended cards past the first few are drawn too. */
+  showAll: boolean
+}
+
+function emptyMemory(sessionId: string): CardMemory {
+  return { sessionId, dismissed: EMPTY_IDS, showAll: false }
+}
+
+const EMPTY_IDS: ReadonlySet<string> = new Set()
 
 /** The cards on their own (fixtures and tests). */
 export function ForcaCommandCards(props: CommandCardsProps) {
