@@ -13,7 +13,21 @@ import { routeLink, type LinkRoute } from '../route-link'
  * where an outside link would go and why, without opening it.
  */
 
-type Tried = { url: string; route: LinkRoute | null } | null
+/** The route found, with its workspace's name read when Try was pressed. */
+type Tried = { route: LinkRoute | null; workspace: string | null } | null
+
+function workspaceText(route: LinkRoute | null): string | null {
+  if (route?.kind !== 'tab') {
+    return null
+  }
+  const landed = place(useAppStore.getState(), route.worktreeId)
+  if (!landed) {
+    return route.worktreeId
+  }
+  return landed.spaceName && landed.spaceName !== landed.name
+    ? `${landed.spaceName} · ${landed.name}`
+    : landed.name
+}
 
 function useFallbackText(fallback: LinkFallback): string {
   const t = useTranslate()
@@ -27,9 +41,16 @@ function useFallbackText(fallback: LinkFallback): string {
   }
 }
 
-function TryResult({ route }: { route: LinkRoute | null }): React.JSX.Element {
+function TryResult({
+  route,
+  workspace
+}: {
+  route: LinkRoute | null
+  workspace: string | null
+}): React.JSX.Element {
   const t = useTranslate()
-  const fallback = useFallbackText(useLinkRouting((state) => state.fallback))
+  const fallbackSetting = useLinkRouting((state) => state.fallback)
+  const fallback = useFallbackText(fallbackSetting)
   if (!route) {
     return (
       <p data-testid="fleet-try-link-result" className="text-sm">
@@ -41,12 +62,7 @@ function TryResult({ route }: { route: LinkRoute | null }): React.JSX.Element {
   }
   let where: string
   if (route.kind === 'tab') {
-    const landed = place(useAppStore.getState(), route.worktreeId)
-    where = landed
-      ? landed.spaceName && landed.spaceName !== landed.name
-        ? `${landed.spaceName} · ${landed.name}`
-        : landed.name
-      : route.worktreeId
+    where = workspace ?? route.worktreeId
   } else if (route.kind === 'on-screen') {
     where = t('fleet.linkRouting.target.onScreen', 'Workspace on screen')
   } else if (route.kind === 'link-window') {
@@ -76,11 +92,9 @@ export function TryLinkBox(): React.JSX.Element {
     }
     const withScheme = /^[a-z]+:\/\//i.test(url) ? url : `https://${url}`
     setBusy(true)
-    try {
-      setTried({ url: withScheme, route: await routeLink(withScheme) })
-    } finally {
-      setBusy(false)
-    }
+    const route = await routeLink(withScheme).catch(() => null)
+    setTried({ route, workspace: workspaceText(route) })
+    setBusy(false)
   }
   return (
     <div className="flex flex-col gap-3 py-2">
@@ -102,7 +116,7 @@ export function TryLinkBox(): React.JSX.Element {
           {t('fleet.linkRouting.try.button', 'Try')}
         </Button>
       </form>
-      {tried ? <TryResult route={tried.route} /> : null}
+      {tried ? <TryResult route={tried.route} workspace={tried.workspace} /> : null}
     </div>
   )
 }
