@@ -53,6 +53,13 @@ export function siteOf(url: string | null | undefined): string | null {
   }
 }
 
+/** A page read from a file on this Mac (file://), not from the web. */
+export function isLocalPage(url: string | null | undefined): boolean {
+  return Boolean(url?.startsWith('file:'))
+}
+
+export const LOCAL_PAGES_LABEL = 'Local pages'
+
 export type SortableRow = {
   title: string
   url: string | null
@@ -94,18 +101,27 @@ const KIND_LABELS: Record<string, string> = {
   file: 'Files'
 }
 
-/** The rows in groups, each group in the rows' order. One unnamed group when grouping is off. */
+/**
+ * The rows in groups, each group in the rows' order. Pages read from this Mac always get their
+ * own "Local pages" group; with grouping off, the other rows come first, unnamed.
+ */
 export function groupTabRows<T extends SortableRow>(
   rows: readonly T[],
   group: TabGrouping
 ): { label: string | null; rows: T[] }[] {
   if (group === 'none') {
-    return rows.length === 0 ? [] : [{ label: null, rows: [...rows] }]
+    const web = rows.filter((row) => !isLocalPage(row.url))
+    const local = rows.filter((row) => isLocalPage(row.url))
+    return [
+      ...(web.length > 0 ? [{ label: null, rows: web }] : []),
+      ...(local.length > 0 ? [{ label: LOCAL_PAGES_LABEL, rows: local }] : [])
+    ]
   }
   const groups = new Map<string, T[]>()
   for (const row of rows) {
-    const label =
-      group === 'kind'
+    const label = isLocalPage(row.url)
+      ? LOCAL_PAGES_LABEL
+      : group === 'kind'
         ? (KIND_LABELS[row.kind] ?? 'Other')
         : (siteOf(row.url) ?? KIND_LABELS[row.kind] ?? 'Other')
     groups.set(label, [...(groups.get(label) ?? []), row])
