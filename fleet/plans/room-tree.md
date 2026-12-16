@@ -154,9 +154,11 @@ Each step ships on its own and keeps the app working.
 Every step adds or updates an e2e test under `tests/e2e/fleet/`. Before a step counts as done,
 it is checked by hand in the running app.
 
-## Open questions
+## Decided questions (2026-12-16)
 
-- Should a dev-server page the agent opens with the CLI sit under the terminal that serves it,
-  when we can match the port? The mockup does this. It needs the port of each terminal's server.
-- Do normal workspaces (not rooms) also lose the tab strip later, or keep it?
-- How many newest siblings should stay visible: 2, or a setting?
+- A dev-server page the agent opens sits under the terminal that serves its port, when a terminal
+  in the room serves it. Otherwise today's rule applies (under the view on screen). LOCAL-316.
+- Normal workspaces (not rooms) also lose the tab strip, in a later step that moves every
+  workspace to the sidebar tree, so the app has one way to switch tabs. LOCAL-317.
+- How many newest siblings stay visible is a setting (1 to 10, default 2). Running and new views
+  always show. LOCAL-318.
