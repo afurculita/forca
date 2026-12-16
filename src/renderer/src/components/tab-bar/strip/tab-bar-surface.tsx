@@ -29,6 +29,8 @@ import {
 import { PinnedHomeTabSlot } from './PinnedHomeTabSlot'
 // Forca fork: the shared section's icon starts a room pane's strip.
 import { RoomSharedHead } from '@/fleet/chat-rooms/RoomSharedHead'
+import { StartBoxMenuPortal } from '@/fleet/start-box/StartBoxMenuPortal'
+import { isStartBoxOpenFor } from '@/fleet/start-box/start-box-store'
 import type { RoomSharedStrip } from '@/fleet/chat-rooms/use-room-shared-strip'
 import {
   newTabButtonHideClassName,
@@ -224,7 +226,8 @@ export function renderTabBarSurface(
         </Tooltip>
       ) : null}
       <DropdownMenu
-        open={newTabMenuOpen}
+        // Forca fork: while the sidebar Start box shows this menu, it is anchored there instead.
+        open={newTabMenuOpen && !isStartBoxOpenFor(props.groupId)}
         onOpenChange={setNewTabMenuOpen}
         // Why: modal would disable body pointer events, making the Mobile Emulator "Hide" re-enable toast unclickable.
         modal={false}
@@ -270,6 +273,22 @@ export function renderTabBarSurface(
           botGroup={botGroup}
         />
       </DropdownMenu>
+      <StartBoxMenuPortal
+        groupId={props.groupId}
+        menuOpen={newTabMenuOpen}
+        setMenuOpen={setNewTabMenuOpen}
+      >
+        <TabBarNewTabMenuContentHost
+          props={props}
+          runtime={runtime}
+          createMenu={createMenu}
+          activeUnifiedTabId={itemProjection.activeUnifiedTabId}
+          activeClientHostedBrowserRowId={activeClientHostedBrowserRowId}
+          bot={bot}
+          sharedBot={sharedBot}
+          botGroup={botGroup}
+        />
+      </StartBoxMenuPortal>
     </div>
   )
 }
