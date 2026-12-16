@@ -153,6 +153,20 @@ to agent. Main RPC `fleetTabChat.command` (Haiku, JSON reply). Test:
 `tests/e2e/fleet/english-line.spec.ts`. Known gaps: no English line without shell integration
 (ssh, other shells), and vi-mode shells may not clear the line with Ctrl+E Ctrl+U.
 
+Step 5 built 2026-12-16. "Hand to agent" on the task card resolves the terminal's handle, calls
+`fleetTabChat.guardTerminal` (main refuses when no Forca window can ask, so a server never runs
+unasked), then sends the room's agent the task, the handle and the last terminal lines (a new room
+chat via the Let it act path when the terminal has no owner). Main's hold is one seam at the top
+of `sendTerminal` and `sendTerminalAgentPrompt` (`src/main/fleet/tab-chat/terminal-send-gate.ts`):
+only CLI and Orca text sends wait, never typing; sends to one terminal are asked in order; the
+answer comes from the first window that replies (`terminal-send-approval-windows.ts`). No answer in
+5 minutes counts as Skip; the CLI now waits 6 minutes for `terminal.send`. Allow the rest lasts
+until the next hand-off; a hand-off expires after 2 hours. The bar sits at the top of the pane
+showing the terminal (`TerminalApprovalBar.tsx`). The hold is by terminal, not by caller: any CLI
+send to that terminal asks while the hand-off lasts. The English line also keeps its own copy of
+the keys typed, for when the shell's echo lags, and learns the prompt text for keys typed before
+the prompt mark. Test: `tests/e2e/fleet/hand-to-agent.spec.ts` (the test plays the agent's CLI).
+
 1. **Tab context.** Readers for page, terminal, file and diff, with caps and tests.
 2. **Quick answers.** A main RPC `fleetTabChat.ask` (copy of the subagent-summary pattern, one lane
    per tab, cancel on a new question). The floating window with Quick mode, the ✦ Ask buttons,

@@ -17,6 +17,8 @@ import {
   terminalSendHookApplies
 } from './terminal-send-plugin-hook'
 
+import { fleetTerminalSendHold } from '../../../fleet/tab-chat/terminal-send-gate'
+
 type TerminalSendAction = { text?: string; enter?: boolean; interrupt?: boolean }
 
 /** Text and prompts Orca writes to terminals pass plugin hooks first (`terminal.send`,
@@ -30,6 +32,11 @@ export abstract class OrcaRuntimeWithPluginHookedTerminalInput extends OrcaRunti
     action: TerminalSendAction,
     options: RuntimeTerminalWriteOptions
   ): Promise<RuntimeTerminalSend> {
+    // Forca fork: a terminal handed to a chat agent asks the person before each agent send.
+    const fleetHold = fleetTerminalSendHold(handle, action, options)
+    if (fleetHold) {
+      await fleetHold
+    }
     const hooked = terminalSendHookApplies(action, options)
     return this.pluginHookOrder.run(
       handle,
@@ -51,6 +58,11 @@ export abstract class OrcaRuntimeWithPluginHookedTerminalInput extends OrcaRunti
     prompt: string,
     options: RuntimeAgentPromptWriteOptions
   ): Promise<RuntimeTerminalSend> {
+    // Forca fork: same approval as sendTerminal for a terminal handed to a chat agent.
+    const fleetHold = fleetTerminalSendHold(handle, { text: prompt, enter: true }, options)
+    if (fleetHold) {
+      await fleetHold
+    }
     const hooked = agentPromptHookApplies(options)
     return this.pluginHookOrder.run(
       handle,

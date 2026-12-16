@@ -114,9 +114,14 @@ export function canLetItAct(tab: Tab): boolean {
 export async function letItAct(tab: Tab): Promise<void> {
   const thread = getTabChatThread(tab.id)
   const context = thread.contextOff ? null : await readTabChatContext(tab)
+  startRoomAgentFor(tab, letItActPrompt(context, thread.turns))
+}
+
+/** A new agent chat with this first message; it owns the tab, becomes a room, and floats over it. */
+export function startRoomAgentFor(tab: Tab, text: string): void {
   startQuickChat({
     worktreeId: tab.worktreeId,
-    text: letItActPrompt(context, thread.turns),
+    text,
     mode: 'room',
     background: false,
     onStarted: (chat) => {

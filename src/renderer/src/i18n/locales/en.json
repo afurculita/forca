@@ -36805,6 +36805,7 @@
       "unfold": "Put the chat back on the left",
       "collapse": "Shrink (⌥Space)",
       "noTab": "Nothing to ask about in this tab.",
+      "openPage": "Ask about this page (⌥Space)",
       "english": {
         "thinking": "Turning this into a command…",
         "run": "↵ run · esc clear",
@@ -36812,8 +36813,16 @@
         "armed": "Press ↵ again to run · esc clear",
         "task": "This needs several steps.",
         "commandOnly": "Just give me a command",
+        "handToAgent": "Hand to agent",
         "close": "esc close",
         "badge": "English"
+      },
+      "approval": {
+        "title": "The agent wants to run this in the terminal",
+        "more": "+{{count}} more waiting",
+        "run": "Run",
+        "skip": "Skip",
+        "allowRest": "Allow the rest of this task"
       }
     },
     "sidebarWork": {

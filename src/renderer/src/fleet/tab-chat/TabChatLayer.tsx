@@ -2,6 +2,7 @@ import { useTabChat } from './tab-chat-store'
 import { TabChatWindow } from './TabChatWindow'
 import { RoomFloatWindow } from './RoomFloatWindow'
 import { useChatRoomView } from '../chat-rooms/use-chat-room-view'
+import { TerminalApprovalBars } from './TerminalApprovalBar'
 
 /**
  * Overlay seam: the floating tab chat over a pane of this workspace, while it is on screen. It
@@ -27,6 +28,7 @@ export function TabChatLayer({
       {open && !(floating && room?.right === open.groupId) ? (
         <TabChatWindow key={open.groupId} pane={open} />
       ) : null}
+      <TerminalApprovalBars worktreeId={worktreeId} />
     </>
   )
 }
