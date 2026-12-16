@@ -17,12 +17,21 @@ import { phaseTitle } from '../trackers/sidebar/SidebarGoalRow'
 import { ChatGoalTaskList } from './ChatGoalTaskList'
 
 /** The green "working on" chip: the task's key and its short title. */
-function NowChip({ task }: { task: FleetTaskSummary }): React.JSX.Element {
+function NowChip({
+  task,
+  className
+}: {
+  task: FleetTaskSummary
+  className?: string
+}): React.JSX.Element {
   return (
     <span
       data-forca-chat-now={task.key}
       title={task.title}
-      className="flex min-w-0 shrink items-center gap-1.5 rounded-full border border-status-success-border bg-status-success-background px-2 py-px"
+      className={cn(
+        'flex min-w-0 shrink items-center gap-1.5 rounded-full border border-status-success-border bg-status-success-background px-2 py-px',
+        className
+      )}
     >
       <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-status-success" />
       <span className="shrink-0 font-mono text-[10.5px]">{task.key}</span>
@@ -73,26 +82,42 @@ export function ChatWorkLines({
                   : openFleetGoalPage(goal.id)
               }
               className={cn(
-                'flex w-full min-w-0 items-center gap-2 rounded-sm text-left text-[12px] hover:bg-accent/50',
-                inset ? 'px-3.5 py-1' : 'px-1 py-0.5'
+                'flex w-full min-w-0 gap-2 rounded-sm text-left text-[12px] hover:bg-accent/50',
+                inset ? 'items-center px-3.5 py-1' : 'items-start px-1 py-0.5'
               )}
             >
-              <Target className="size-3.5 shrink-0 text-muted-foreground" />
-              <span className={cn('size-2 shrink-0 rounded-full', goalDot(goal))} />
-              <span className="max-w-[30%] shrink-0 truncate font-medium">{goal.name}</span>
-              {current ? <NowChip task={current} /> : null}
-              {/* The narrow hover card wraps the line; the wide strip keeps it to one row. */}
+              <Target
+                className={cn('size-3.5 shrink-0 text-muted-foreground', !inset && 'mt-px')}
+              />
               <span
-                className={cn(
-                  'min-w-0 text-muted-foreground',
-                  current ? 'shrink-[2]' : 'flex-1',
-                  inset && 'truncate'
-                )}
-              >
-                {line}
-              </span>
-              {current ? <span className="flex-1" /> : null}
-              <Chevron className="size-3.5 shrink-0 text-muted-foreground" />
+                className={cn('size-2 shrink-0 rounded-full', goalDot(goal), !inset && 'mt-1')}
+              />
+              {inset ? (
+                // The wide strip keeps the goal to one row.
+                <>
+                  <span className="max-w-[30%] shrink-0 truncate font-medium">{goal.name}</span>
+                  {current ? <NowChip task={current} /> : null}
+                  <span
+                    className={cn(
+                      'min-w-0 truncate text-muted-foreground',
+                      current ? 'shrink-[2]' : 'flex-1'
+                    )}
+                  >
+                    {line}
+                  </span>
+                  {current ? <span className="flex-1" /> : null}
+                </>
+              ) : (
+                // The narrow hover card stacks name, task and line so none gets squeezed.
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="truncate font-medium">{goal.name}</span>
+                  {current ? <NowChip task={current} className="max-w-full self-start" /> : null}
+                  <span className="text-muted-foreground">{line}</span>
+                </span>
+              )}
+              <Chevron
+                className={cn('size-3.5 shrink-0 text-muted-foreground', !inset && 'mt-px')}
+              />
             </button>
             {open && client ? (
               <ChatGoalTaskList client={client} goalId={goal.id} current={current ?? null} />
