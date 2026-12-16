@@ -20,6 +20,7 @@ import {
   takeSideEffectHandoffBatches
 } from './terminal-side-effect-handoff-buffer'
 import { createTerminalSideEffectBurstQueue } from './terminal-side-effect-burst-queue'
+import { noteUnconsumedCommandFinished } from '@/fleet/sidebar-commands/unconsumed-command-finished'
 import {
   canCoalescePendingTitle,
   type PendingConsumerTitle,
@@ -240,6 +241,8 @@ export function dispatchTerminalSideEffectBatches(
   applyBatches(batches, (batch) => {
     const entry = consumersByPtyId.get(batch.ptyId)
     if (!entry) {
+      // Forca fork: fast commands end before their pane listens (fleet/plans/sidebar-commands.md).
+      noteUnconsumedCommandFinished(batch)
       bufferSideEffectHandoffBatch(batch)
       return null
     }

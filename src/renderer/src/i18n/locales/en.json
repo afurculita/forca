@@ -37549,6 +37549,33 @@
       "mergeConflict": "Rebasing onto {{branch}} hit conflicts, so nothing changed. Ask the agent to rebase onto {{branch}} and fix them.",
       "mergeParentMoved": "{{branch}} could not move forward, so {{name}} is unchanged.",
       "mergeNotPossible": "These two workspaces cannot be merged: both need to be on a branch of one repo."
+    },
+    "sidebarCommands": {
+      "edit": "Edit",
+      "delete": "Delete",
+      "search": "Run a command…",
+      "thisProject": "This project",
+      "everywhere": "Everywhere",
+      "noMatch": "No command matches.",
+      "loadFailed": "Could not load commands from the remote host.",
+      "none": "No quick commands yet.",
+      "hintRun": "↵ run",
+      "hintEdit": "⌘E edit",
+      "new": "New",
+      "newOn": "New on {{host}}",
+      "deleteHint": "This quick command will be removed from your saved list.",
+      "runLast": "Run {{label}}",
+      "addFirst": "Add a quick command",
+      "all": "All quick commands",
+      "exitMeta": "exit {{code}} · {{elapsed}}",
+      "showTab": "Show its terminal",
+      "stop": "Stop",
+      "dismiss": "Hide this card",
+      "askToFix": "Ask agent to fix",
+      "runAgain": "Run again",
+      "open": "Open {{where}}",
+      "restart": "Restart",
+      "askFailed": "The agent could not take this."
     }
   },
   "projectSetup": {

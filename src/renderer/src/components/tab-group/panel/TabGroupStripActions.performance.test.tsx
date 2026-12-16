@@ -8,6 +8,7 @@ import type { TerminalQuickCommand } from '../../../../../shared/terminal/quick-
 import { ConfirmationDialogContext } from '../../dismiss/confirmation/confirmation-dialog-context'
 import { TooltipProvider } from '../../ui/tooltip'
 import { TabGroupStripActions } from './TabGroupStripActions'
+import { FORCA_QUICK_COMMANDS_IN_SIDEBAR } from '@/fleet/sidebar-commands/sidebar-commands-flag'
 
 const declineConfirmation = async () => false
 
@@ -66,6 +67,9 @@ it.each([10, 100])(
     expect([catalogReads, commandVisits]).toEqual([0, 0])
 
     mountStrips('repo::/fixture', 1)
-    expect([catalogReads, commandVisits]).toEqual([3, count])
+    // Forca fork: quick commands moved to the left sidebar, so the strip reads none of them.
+    expect([catalogReads, commandVisits]).toEqual(
+      FORCA_QUICK_COMMANDS_IN_SIDEBAR ? [0, 0] : [3, count]
+    )
   }
 )
