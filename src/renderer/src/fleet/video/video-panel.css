@@ -84,3 +84,22 @@
     animation: none;
   }
 }
+
+/* ✦ Ask answers about a video: [m:ss] times read as small time chips. */
+[data-video-answer] a[href*='forca-video-t='] {
+  display: inline-block;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--muted);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 17px;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-video-answer] a[href*='forca-video-t=']:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}

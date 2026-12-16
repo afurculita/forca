@@ -1,7 +1,6 @@
 import { Fragment, useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
-import { CommentMarkdownAsync } from '@/components/comment-markdown/comment-markdown-lazy'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { askAboutTab, refreshTabChatContext } from './tab-chat-ask-client'
 import { KIND_ICON } from './tab-chat-frame'
@@ -14,6 +13,7 @@ import {
 import { useTabChat, useTabChatThread } from './tab-chat-store'
 import { contextChipLabel, selectionLineCount } from './tab-context-build'
 import { tabChatKind } from './tab-context-read'
+import { VideoAwareAnswer } from '../video/VideoAwareAnswer'
 
 /** Quick answers about one tab: the thread, the chips that say what is sent, and the input. */
 export function TabChatQuickBody({
@@ -124,7 +124,8 @@ export function TabChatQuickBody({
             </Fragment>
           ) : (
             <div key={index} data-tab-chat-turn="assistant" className="max-w-full select-text">
-              <CommentMarkdownAsync content={turn.text} />
+              {/* Forca: [m:ss] times in an answer about a video jump the video. */}
+              <VideoAwareAnswer tab={tab} text={turn.text} />
             </div>
           )
         )}

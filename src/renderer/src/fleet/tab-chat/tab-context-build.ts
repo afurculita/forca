@@ -8,6 +8,7 @@ import {
   capTail,
   type TabChatContext
 } from '../../../../shared/fleet/tab-chat/tab-chat-prompt'
+import { videoChipLabel } from '../video/video-ask-context'
 
 /** The newest terminal lines we send; older ones rarely help. */
 export const TERMINAL_CONTEXT_LINES = 200
@@ -180,6 +181,11 @@ export function unifiedDiffFromLineChanges(
 /** The short words on the context chip: what the chat sees. */
 export function contextChipLabel(context: TabChatContext): string {
   if (context.kind === 'page') {
+    // A video says what is sent: "▶︎ Channel · transcript · at 3:34" (fleet/plans/youtube.md).
+    const video = videoChipLabel(context)
+    if (video) {
+      return video
+    }
     return context.location.replace(/^https?:\/\//, '').replace(/\/$/, '') || context.title
   }
   if (context.kind === 'terminal') {
