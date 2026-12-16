@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { holdAgentNoticeForFocus } from './focus-hold'
 import { useFocus } from './focus-store'
 
@@ -13,7 +13,13 @@ describe('holdAgentNoticeForFocus', () => {
   })
 
   beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-16T20:00:00Z'))
     useFocus.getState().end()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
   it('delivers as usual when no session runs', () => {
@@ -25,7 +31,7 @@ describe('holdAgentNoticeForFocus', () => {
 
   it('holds a finished agent as one line per pane, newest wins', () => {
     useFocus.getState().start({ mood: 'deep', minutes: 25, task: '', quietAgents: true })
-    const now = Date.now()
+    const now = new Date('2026-12-16T20:01:00Z').getTime()
     const base = {
       source: 'agent-task-complete' as const,
       agentState: 'done' as const,
