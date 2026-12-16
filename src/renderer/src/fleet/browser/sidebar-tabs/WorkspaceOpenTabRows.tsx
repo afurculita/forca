@@ -11,6 +11,7 @@ import { spaceOfWorktree } from '../../spaces/space-data'
 import { KIND_ICONS } from '../../pane-tab-kinds/PaneAllowedTabsMenu'
 import { paneTabKindOf, type PaneTabKind } from '../../pane-tab-kinds/pane-tab-kinds'
 import { useChatTabOwners } from '../../chat-rooms/tab-owner-store'
+import { useChatRooms } from '../../chat-rooms/chat-room-store'
 import { workspaceOwners } from '../../chat-rooms/tab-owner-model'
 import { liveTabTitle } from '../../chat-rooms/chat-chips-model'
 import { closeChipTab } from '../../chat-rooms/chat-chips-actions'
@@ -75,6 +76,7 @@ export function useWorkspaceOpenTabs(
   chats: readonly DashboardAgentRow[]
 ): WorkspaceOpenTabsView {
   const owners = useChatTabOwners((state) => state.byWorkspace)
+  const rooms = useChatRooms((state) => state.rooms)
   const active = useAppStoreKey('activeWorktreeId', (id) => id)
   // Read when the workspace in use changes; space membership and names rarely change otherwise.
   const state = useAppStore.getState()
@@ -92,10 +94,15 @@ export function useWorkspaceOpenTabs(
         chatTerminalIds.add(row.paneKey.split(':')[0] ?? '')
       }
     }
+    const mine = workspaceOwners(owners, active)
     const tabs = workspaceOpenTabs(
       state.unifiedTabsByWorktree[active] ?? [],
       chatTerminalIds,
-      workspaceOwners(owners, active).links
+      mine.links,
+      {
+        ids: new Set(Object.keys(mine.shared)),
+        isRoom: (chat) => rooms[chat]?.on === true
+      }
     )
     const pages = state.browserTabsByWorktree[active]
     const groups = state.groupsByWorktree[active] ?? []
