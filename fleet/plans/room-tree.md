@@ -1,6 +1,6 @@
 # Plan: a room's views live only in the sidebar, as a tree
 
-Status: approved 2026-12-16. Steps 1 and 2 built 2026-12-16 (not committed yet).
+Status: approved 2026-12-16. Steps 1 to 3 built and committed 2026-12-16.
 
 Decisions (user, 2026-12-16):
 
@@ -122,6 +122,12 @@ Each step ships on its own and keeps the app working.
    - The view on screen also shows its own children, so you see what it opened.
 3. **Sidebar tree.** Rewrite `ChatRoomTree.tsx` to draw the tree, with guide lines and the dots,
    the orange bar and the hover actions (+, ✕; ⇱ comes in step 7). Kind sections go away.
+   - Built 2026-12-16: `ChatRoomTree.tsx` draws the rows from `use-room-tree-rows.ts`; each row is
+     `ChatRoomTreeRow.tsx`. When the room is not on screen, the path to its last shown view stays
+     open. A view is "new" when the agent opened it and it was never focused. + (rooms only) shows
+     the row on the right, then opens a page or terminal there, so it lands under that row. e2e:
+     `tests/e2e/fleet/room-tree.spec.ts`.
+   - The orange "on screen" bar was left out: the glass look on the selected row already shows it.
 4. **No tab strip on the right.** Add a right-side cover next to `useChatRoomStripCover` that
    draws a `RoomViewHead` (breadcrumb, ✕, +, fill, hide). Each split pane gets its own head.
    Normal workspaces keep their tab strip.

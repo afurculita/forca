@@ -36720,7 +36720,12 @@
         "summary_one": "Room · {{count}} tab",
         "summary_other": "Room · {{count}} tabs",
         "plainSummary_one": "{{count}} tab",
-        "plainSummary_other": "{{count}} tabs"
+        "plainSummary_other": "{{count}} tabs",
+        "new": "New since you looked",
+        "openFrom": "Open something from here",
+        "close": "Close",
+        "folded": "{{n}} more inside",
+        "more": "{{n}} more…"
       },
       "newPageFailed": "Could not open a new page",
       "section": {
