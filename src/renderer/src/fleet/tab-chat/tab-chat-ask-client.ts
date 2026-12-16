@@ -63,7 +63,13 @@ export async function askAboutTab(tab: Tab, rawQuestion: string): Promise<void> 
     const answer = await callRuntimeRpc<TabChatAnswer>(
       target,
       'fleetTabChat.ask',
-      { tabId: tab.id, question, history, ...(sent ? { context: sent } : {}) },
+      {
+        tabId: tab.id,
+        question,
+        history,
+        model: useTabChat.getState().model,
+        ...(sent ? { context: sent } : {})
+      },
       { timeoutMs: ASK_TIMEOUT_MS }
     )
     const now = getTabChatThread(tab.id)

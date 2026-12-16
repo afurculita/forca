@@ -10,6 +10,8 @@ import { ManagedProfileBanner } from '@/fleet/browser/profiles/ManagedProfileBan
 import type { useBrowserPageReloadActions } from '../navigate/use-browser-page-reload-actions'
 import type { BrowserResourceNotice } from '../navigate/use-browser-page-resource-notices'
 import type { useBrowserPageNavigationDownloads } from '../navigate/use-browser-page-navigation-downloads'
+// Forca fork: a docked tab chat starts below the address bar.
+import { BROWSER_CHROME_ATTR } from '@/fleet/tab-chat/browser-chrome-inset'
 import type { useBrowserPageGrabAnnotations } from '../annotate/grab/use-browser-page-grab-annotations'
 import type { useBrowserPageAnnotationSend } from '../annotate/delivery/use-browser-page-annotation-send'
 import type {
@@ -75,7 +77,12 @@ export function BrowserPageChromeHeader({
   setResourceNotice: (notice: string | BrowserResourceNotice | null) => void
 }): React.JSX.Element {
   return (
-    <div ref={chromeHeaderRef} className="pointer-events-auto shrink-0">
+    <div
+      ref={chromeHeaderRef}
+      className="pointer-events-auto shrink-0"
+      // Forca fork: a docked tab chat starts below the address bar.
+      {...{ [BROWSER_CHROME_ATTR]: workspaceId }}
+    >
       <BrowserPageToolbar
         browserPageId={browserTab.id}
         workspaceId={workspaceId}

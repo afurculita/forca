@@ -155,6 +155,37 @@ test('the floating tab chat answers about the terminal and the page under it', a
       { timeout: 30_000 }
     )
     expect(prompts().at(-1)).not.toContain('looking at')
+
+    // The model pill picks the quick model; the choice shows on the pill.
+    await pageWindow.locator('[data-tab-chat-model]').click()
+    await orcaPage.getByRole('menuitemradio', { name: /Sonnet/ }).click()
+    await expect(pageWindow.locator('[data-tab-chat-model]')).toContainText('Sonnet')
+
+    // Dark theme: the same window turns to midnight glass.
+    await orcaPage.evaluate(() => document.documentElement.classList.add('dark'))
+    if (SCREENSHOTS) {
+      // Let the buttons' colour fades finish before the picture.
+      await orcaPage.waitForTimeout(400)
+      await orcaPage.screenshot({ path: path.join(SCREENSHOTS, 'tab-chat-page-dark.png') })
+    }
+    await orcaPage.evaluate(() => document.documentElement.classList.remove('dark'))
+
+    // Dock: the window becomes a full-height sheet on the pane's right edge, and floats back.
+    const floatBox = await pageWindow.boundingBox()
+    await pageWindow.locator('[data-tab-chat-dock]').click()
+    await expect(pageWindow).toHaveAttribute('data-hud-layout', 'sheet')
+    await expect
+      .poll(async () => (await pageWindow.boundingBox())?.height ?? 0)
+      .toBeGreaterThan(floatBox?.height ?? 0)
+    // The sheet starts below the address bar, so ✦ Ask stays in view.
+    const askBox = await orcaPage.locator('[data-tab-chat-button]').first().boundingBox()
+    const sheetBox = await pageWindow.boundingBox()
+    expect(sheetBox?.y ?? 0).toBeGreaterThanOrEqual((askBox?.y ?? 0) + (askBox?.height ?? 0))
+    if (SCREENSHOTS) {
+      await orcaPage.screenshot({ path: path.join(SCREENSHOTS, 'tab-chat-sheet.png') })
+    }
+    await pageWindow.locator('[data-tab-chat-dock]').click()
+    await expect(pageWindow).toHaveAttribute('data-hud-layout', 'float')
   } finally {
     server.close()
   }

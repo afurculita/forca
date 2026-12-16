@@ -36823,6 +36823,31 @@
         "run": "Run",
         "skip": "Skip",
         "allowRest": "Allow the rest of this task"
+      },
+      "dock": "Dock to the side",
+      "float": "Float over the tab",
+      "footModel": "Answers only; nothing is clicked or run",
+      "keysHud": "↵ ask · ⇧↵ new line · ⌥Space hide",
+      "model": "Model for quick answers",
+      "modelHaiku": "Haiku · fastest",
+      "modelSonnet": "Sonnet · smarter",
+      "modelOpus": "Opus · deepest",
+      "placeholderTools": "Ask anything about this tab, / for quick actions",
+      "send": "Ask",
+      "actions": {
+        "open": "Quick actions (/)",
+        "title": "Quick actions",
+        "explainSelection": "Explain the selection",
+        "summarize": "Summarize",
+        "keyFacts": "Key facts and numbers",
+        "translate": "Translate to English",
+        "lastError": "Explain the last error",
+        "whatHappened": "What just happened?",
+        "nextCommand": "Suggest the next command",
+        "explainFile": "Explain this file",
+        "findBugs": "Look for bugs",
+        "review": "Review these changes",
+        "commitMessage": "Write a commit message"
       }
     },
     "sidebarWork": {
