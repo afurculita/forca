@@ -54,11 +54,17 @@ function viewState(view: AgentChildWorkView): CommandCardState {
   return runState(view.state === 'unverifiable' ? undefined : view.state)
 }
 
+/** Every background item that is not a subagent gets a command card: commands, monitors,
+ *  workflows and unclassified tasks. The chip counts all of them as "commands". */
+function hasCommandCard(kind: string): boolean {
+  return kind !== 'agent'
+}
+
 /** The chat's background commands, from the host's child views or, from an older host, its tasks. */
 export function commandCardsFrom(view: StructuredSessionBackgroundTasksView): CommandCardEntry[] {
   if (view.children) {
     return view.children
-      .filter((child) => child.kind === 'command')
+      .filter((child) => hasCommandCard(child.kind))
       .map((child) => ({
         id: child.id,
         taskId: child.providerId ?? null,
@@ -71,7 +77,7 @@ export function commandCardsFrom(view: StructuredSessionBackgroundTasksView): Co
       }))
   }
   return view.tasks
-    .filter((task) => task.kind === 'command')
+    .filter((task) => hasCommandCard(task.kind))
     .map((task) => ({
       id: task.id,
       taskId: task.id,
@@ -152,25 +158,25 @@ export function commandCardElapsed(entry: CommandCardEntry, now: number): string
   return `${Math.floor(minutes / 60)}h ${minutes % 60}m`
 }
 
-/** True when the cards show every item the "N running" chip would list, so the chip can hide:
- *  only subagents and commands, each kind with its cards showing, and nothing unlisted. */
+/** True when the "N running" chip can hide: every live item has a card showing (subagents on
+ *  subagent cards, everything else on command cards), the host's list is complete and the
+ *  dock tray is closed. */
 export function commandCardsCoverDock(
   view: StructuredSessionBackgroundTasksView,
   subagentCardsShown: boolean,
   commandCardsShown: boolean
 ): boolean {
-  if (!subagentCardsShown && !commandCardsShown) {
-    return false
-  }
   if (view.workerDock?.open || view.incomplete) {
     return false
   }
-  const kinds = view.children
-    ? view.children.map((child) => child.kind)
-    : view.tasks.map((task) => task.kind)
-  return kinds.every(
-    (kind) => (kind === 'agent' && subagentCardsShown) || (kind === 'command' && commandCardsShown)
-  )
+  // The cards are the whole view. The chip comes back only for live work with no card.
+  // Finished work whose card has timed out or was closed is not worth a chip.
+  const live = view.children
+    ? view.children
+        .filter((child) => child.membership !== 'settled' && child.settledAt === undefined)
+        .map((child) => child.kind)
+    : view.tasks.filter((task) => task.state !== 'done').map((task) => task.kind)
+  return live.every((kind) => (kind === 'agent' ? subagentCardsShown : commandCardsShown))
 }
 
 // "[exited with code 0]", "Exited with code 3.", "exit code 1": the end marker some agents print.

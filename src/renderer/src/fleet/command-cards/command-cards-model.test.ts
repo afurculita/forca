@@ -87,18 +87,48 @@ describe('command cards model', () => {
     expect(commandCardElapsed({ ...entry!, state: 'done', settledAt: 31_000 }, 99_000)).toBe('30s')
   })
 
-  it('lets the chip hide only when the cards show everything it lists', () => {
+  it('lets the chip hide only when every live item has a card', () => {
     const commands = commandBackground([commandChild({ id: 'c1', providerId: 'b1' })])
     expect(commandCardsCoverDock(commands, false, true)).toBe(true)
     expect(commandCardsCoverDock(commands, false, false)).toBe(false)
-    const mixed = commandBackground([
-      commandChild({ id: 'c1', providerId: 'b1' }),
-      { ...commandChild({ id: 'm1', providerId: 'm1' }), kind: 'monitor' }
-    ])
-    expect(commandCardsCoverDock(mixed, false, true)).toBe(false)
     expect(
       commandCardsCoverDock({ ...commands, workerDock: { revision: '1', open: true } }, false, true)
     ).toBe(false)
+    expect(commandCardsCoverDock({ ...commands, incomplete: true }, false, true)).toBe(false)
+    const withAgent = commandBackground([
+      commandChild({ id: 'c1', providerId: 'b1' }),
+      { ...commandChild({ id: 'a1', providerId: 'x1' }), kind: 'agent' }
+    ])
+    expect(commandCardsCoverDock(withAgent, true, true)).toBe(true)
+    expect(commandCardsCoverDock(withAgent, false, true)).toBe(false)
+  })
+
+  it('gives monitors, workflows and unclassified tasks a card, so they hide the chip too', () => {
+    const view = commandBackground([
+      {
+        ...commandChild({ id: 'm1', providerId: 'm1', description: 'Watch the logs' }),
+        kind: 'monitor'
+      },
+      { ...commandChild({ id: 'w1', providerId: 'w1' }), kind: 'workflow' },
+      { ...commandChild({ id: 'u1', providerId: 'u1' }), kind: 'unknown' }
+    ])
+    expect(commandCardsFrom(view).map((card) => card.id)).toEqual(['m1', 'w1', 'u1'])
+    expect(commandCardsCoverDock(view, false, true)).toBe(true)
+  })
+
+  it('keeps the chip hidden for finished work whose card has gone', () => {
+    const view = commandBackground([
+      { ...commandChild({ id: 'a1', providerId: 'x1' }), kind: 'agent' },
+      commandChild({ id: 'c1', providerId: 'b1', membership: 'settled', settledAt: 5 }),
+      commandChild({ id: 'c2', providerId: 'b2', membership: 'settled', settledAt: 6 })
+    ])
+    // The subagent runs with its card; the two old commands have no cards left.
+    expect(commandCardsCoverDock(view, true, false)).toBe(true)
+    // With nothing running and no cards, the chip stays hidden too.
+    const old = commandBackground([
+      commandChild({ id: 'c1', providerId: 'b1', membership: 'settled', settledAt: 5 })
+    ])
+    expect(commandCardsCoverDock(old, false, false)).toBe(true)
   })
 })
 
