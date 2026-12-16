@@ -19,7 +19,7 @@ export type ChatTabChipsTrailing = (chat: ChatKey, chips: readonly ChatChip[]) =
 
 const FOCUS_RING = 'outline-none focus-visible:ring-2 focus-visible:ring-ring'
 // data-fleet-chat-tab-chips: tab-owner-resolve.ts skips clicks here; the chips link tabs themselves.
-const SHELL = 'my-3 rounded-lg border border-border/70 px-2.5 py-2'
+const SHELL = 'rounded-lg border border-border/70 px-2.5 py-2'
 
 /**
  * Forca fork: the tabs this chat opened, at the end of its transcript. Draws nothing when the
