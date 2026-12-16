@@ -32,6 +32,7 @@ import {
 import { FLEET_TRACKER_CHANNELS } from '../../shared/fleet/trackers/task-change-ipc'
 import { FLEET_LIVE_BUILD_CHANNELS, type FleetLiveBuildState } from '../../shared/fleet/live-build'
 import { FLEET_DEV_SERVER_CHANNELS } from '../../shared/fleet/dev-server'
+import { FLEET_STABLE_HOST_CHANNELS } from '../../shared/fleet/stable-hosts'
 import {
   FLEET_PAGE_ERROR_CHANNELS,
   type FleetPageErrorCounts
@@ -73,7 +74,10 @@ export const fleetApi: FleetApi = {
   devServer: {
     info: (pid) => ipcRenderer.invoke(FLEET_DEV_SERVER_CHANNELS.info, pid),
     shellIdle: (ptyId) => ipcRenderer.invoke(FLEET_DEV_SERVER_CHANNELS.shellIdle, ptyId),
-    hostIsThisMac: (host) => ipcRenderer.invoke(FLEET_DEV_SERVER_CHANNELS.hostIsThisMac, host)
+    hostIsThisMac: (host) => ipcRenderer.invoke(FLEET_DEV_SERVER_CHANNELS.hostIsThisMac, host),
+    stableHost: (host) => ipcRenderer.invoke(FLEET_STABLE_HOST_CHANNELS.resolve, host),
+    stableAddress: (worktreeId) =>
+      ipcRenderer.invoke(FLEET_STABLE_HOST_CHANNELS.address, worktreeId)
   },
   tabChat: {
     onSendAsk: (listener) => {

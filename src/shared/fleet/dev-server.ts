@@ -1,3 +1,5 @@
+import type { FleetStableHostTarget } from './stable-hosts'
+
 /** IPC for the dev badge in the address bar (LOCAL-255): facts about a local server's process. */
 export const FLEET_DEV_SERVER_CHANNELS = {
   info: 'fleet:devServer:info',
@@ -29,4 +31,8 @@ export type FleetDevServerApi = {
   shellIdle: (ptyId: string) => Promise<boolean | null>
   /** True when a `*.local` name resolves to one of this Mac's own addresses. */
   hostIsThisMac: (host: string) => Promise<boolean>
+  /** The workspace behind a `*.forca.localhost` name and its server's port now (LOCAL-258). */
+  stableHost: (host: string) => Promise<FleetStableHostTarget | null>
+  /** `http://<worktree>.<repo>.forca.localhost:<port>` for a local workspace, or null. */
+  stableAddress: (worktreeId: string) => Promise<string | null>
 }
