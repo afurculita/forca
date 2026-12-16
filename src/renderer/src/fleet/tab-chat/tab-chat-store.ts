@@ -2,13 +2,14 @@
 // to a pane (tab group) and talks about whatever tab is active in it; each tab keeps its own
 // short thread until the app quits.
 import { create } from 'zustand'
-import type { TabChatContext, TabChatTurn } from '../../../../shared/fleet/tab-chat/tab-chat-prompt'
+import type { TabChatContext } from '../../../../shared/fleet/tab-chat/tab-chat-prompt'
+import type { TabChatThreadTurn } from './tab-chat-attachments'
 import type { ChatKey } from '../chat-rooms/tab-owner-model'
 
 export type TabChatPane = { worktreeId: string; groupId: string }
 
 export type TabChatThread = {
-  turns: TabChatTurn[]
+  turns: TabChatThreadTurn[]
   busy: boolean
   error: string | null
   /** What the last read of the tab found; null until the first read. */
