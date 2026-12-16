@@ -309,7 +309,7 @@ export abstract class AgentBrowserBridgeCoreCommands extends AgentBrowserBridgeQ
         })
         return { filled: element }
       },
-      { requireScopedTarget: true, elements: [element] }
+      { requireScopedTarget: true, elements: [element], textEntry: true }
     )
   }
 }

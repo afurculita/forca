@@ -10,6 +10,8 @@ import { POSITION, PROGRESS_DAMPING, Spring, type SpringConfig } from './agent-c
 // Short hops slide straight with a squash and lean; longer moves fly a curved path.
 const SCOOT_MAX_PX = 196
 const LEAN_DEG = 70
+// Forca fork: the agent's input waits for the cursor to land, so it flies about twice as fast.
+const FLIGHT_SPEEDUP = 0.5
 
 export type CursorMotion =
   | {
@@ -48,10 +50,11 @@ export function planCursorMotion(
     }
   }
   const planned = planCursorPath(from, to, bounds)
-  const progress = new Spring(0, { response: planned.response, damping: PROGRESS_DAMPING })
+  const flight = planned.response * FLIGHT_SPEEDUP
+  const progress = new Spring(0, { response: flight, damping: PROGRESS_DAMPING })
   progress.target = 1
   // Position chases the path point tightly so the curve, not the chase, shapes the flight.
-  const response = clamp(planned.response * 0.18, 0.035, 0.12)
+  const response = clamp(flight * 0.18, 0.035, 0.12)
   return {
     mode: 'path',
     path: planned.path,
