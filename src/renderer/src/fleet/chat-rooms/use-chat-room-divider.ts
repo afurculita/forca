@@ -1,14 +1,18 @@
 import { useMemo } from 'react'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { MAX_ROOM_RATIO, MIN_ROOM_RATIO, roomSplitPath } from './chat-room-model'
 import { useChatRoomView } from './use-chat-room-view'
 
-/** What a room's divider says beyond upstream's: a tooltip, and the room's 25–70% range. */
+/**
+ * What a fork divider says beyond upstream's: a tooltip, and for a room its 25–70% range. Other
+ * dividers even out their splits on double-click (fleet/splits/use-split-divider.ts).
+ */
 export type ChatRoomDividerProps = {
   title: string
-  'aria-valuemin': number
-  'aria-valuemax': number
+  'aria-valuemin'?: number
+  'aria-valuemax'?: number
+  onDoubleClick?: () => void
 }
 
 /**
@@ -21,8 +25,8 @@ export function useChatRoomDivider(
 ): ChatRoomDividerProps | undefined {
   const t = useTranslate()
   const view = useChatRoomView(worktreeId)
-  const isRoomSplit = useAppStore((state) =>
-    view ? roomSplitPath(state.layoutByWorktree[worktreeId], view)?.path === nodePath : false
+  const isRoomSplit = useAppStoreKey('layoutByWorktree', (layoutByWorktree) =>
+    view ? roomSplitPath(layoutByWorktree[worktreeId], view)?.path === nodePath : false
   )
   return useMemo(
     () =>

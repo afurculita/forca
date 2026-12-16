@@ -1,5 +1,6 @@
 import type { KeybindingReasonCode } from './keybinding-diagnostic-copy'
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
+import type { FleetSplitActionId } from '../fleet/split-keybindings'
 
 export type KeybindingScope =
   | 'global'
@@ -85,6 +86,7 @@ export type KeybindingActionId =
   | 'fleet.agentPages' // Forca fork: pages agents drive
   | 'fleet.goToSpace' // Forca fork: spaces tree filter
   | 'fleet.quickChat' // Forca fork: quick prompt for a new chat
+  | FleetSplitActionId // Forca fork: split keys
   | 'tab.nextTerminal'
   | 'tab.previousTerminal'
   | 'tab.selectByIndex'

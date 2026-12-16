@@ -1,5 +1,6 @@
 import type { KeybindingDefinition } from './types'
 import { platformBindings } from './definitions-support'
+import { FLEET_SPLIT_KEYBINDINGS } from '../fleet/split-keybindings'
 
 const WINDOWS_LINUX_TOGGLE_BINDINGS = ['Mod+Shift+F11', 'Mod+Shift+J']
 
@@ -301,5 +302,7 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
     searchKeywords: ['shortcut', 'chat', 'room', 'new', 'prompt', 'agent', 'background'],
     defaultBindings: platformBindings(['Mod+Alt+N']),
     allowInTerminal: true
-  }
+  },
+  // Forca fork: split keys (fleet/plans/split-layouts.md).
+  ...FLEET_SPLIT_KEYBINDINGS
 ]

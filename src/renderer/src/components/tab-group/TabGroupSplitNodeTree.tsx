@@ -14,7 +14,9 @@ import { MIN_SPLIT_RATIO } from '../pane-resize/pane-split-drag-ratio'
 import { appStoreActions } from '@/store/actions'
 import { fleetChatRoomSplitRatio } from '@/fleet/chat-rooms/chat-room-actions'
 import { useChatRoomShownLayout } from '@/fleet/chat-rooms/use-chat-room-view'
-import { useChatRoomDivider } from '@/fleet/chat-rooms/use-chat-room-divider'
+import { useSplitDivider } from '@/fleet/splits/use-split-divider'
+import { useZoomedSplitLayout } from '@/fleet/splits/use-zoomed-split'
+import { ZoomedSplitFrame } from '@/fleet/splits/ZoomedSplitFrame'
 
 // A tab floor, both scroll buttons, + and pane actions.
 const STRIP_FLOOR_WIDTH = 160
@@ -47,8 +49,8 @@ function SplitNode({
   hoveredTabInsertion: HoveredTabInsertion | null
 }): React.JSX.Element {
   const recordFeatureInteraction = appStoreActions.recordFeatureInteraction
-  // Forca fork: a chat room's divider gets a tooltip and the room's 25–70% range.
-  const chatRoomDivider = useChatRoomDivider(worktreeId, nodePath)
+  // Forca fork: a chat room's divider gets a tooltip and the room's 25–70% range; others even out on double-click.
+  const chatRoomDivider = useSplitDivider(worktreeId, nodePath)
 
   if (node.type === 'leaf') {
     const edges = edgesByGroupId.get(node.groupId) ?? ALL_OUTER_EDGES
@@ -180,10 +182,19 @@ export function TabGroupSplitNodeTree({
 }): React.JSX.Element {
   // Forca fork: a room that fills the window draws as its split alone; a chat with nothing of its
   // own open draws as its chat pane alone. `rootPath` is the drawn root's place in givenLayout.
-  const { layout, path: rootPath } = useChatRoomShownLayout(worktreeId, givenLayout)
+  // A zoomed split draws alone (fleet/plans/split-layouts.md).
+  const {
+    layout,
+    path: rootPath,
+    hiddenCount
+  } = useZoomedSplitLayout(
+    worktreeId,
+    useChatRoomShownLayout(worktreeId, givenLayout),
+    focusedGroupId
+  )
   const hasSplitGroups = layout.type === 'split'
   const edgesByGroupId = resolveTabGroupEdgesById(layout)
-  return (
+  const tree = (
     <SplitNode
       node={layout}
       nodePath={rootPath}
@@ -198,5 +209,12 @@ export function TabGroupSplitNodeTree({
       isTabDragActive={isTabDragActive}
       hoveredTabInsertion={hoveredTabInsertion}
     />
+  )
+  return hiddenCount > 0 ? (
+    <ZoomedSplitFrame worktreeId={worktreeId} hiddenCount={hiddenCount}>
+      {tree}
+    </ZoomedSplitFrame>
+  ) : (
+    tree
   )
 }

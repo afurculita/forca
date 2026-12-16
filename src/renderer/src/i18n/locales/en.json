@@ -30054,7 +30054,17 @@
       "chatRoomToggleTree": "Show or hide the room tab tree",
       "fleetAgentPages": "Show the pages agents are driving",
       "fleetGoToSpace": "Go to project or workspace",
-      "fleetQuickChat": "New chat (quick prompt)"
+      "fleetQuickChat": "New chat (quick prompt)",
+      "fleetSplitZoom": "Zoom split / show all splits",
+      "fleetSplitEvenOut": "Even out split sizes",
+      "fleetSplitFocusLeft": "Focus split on the left",
+      "fleetSplitFocusRight": "Focus split on the right",
+      "fleetSplitFocusUp": "Focus split above",
+      "fleetSplitFocusDown": "Focus split below",
+      "fleetSplitMoveTabLeft": "Move tab to split on the left",
+      "fleetSplitMoveTabRight": "Move tab to split on the right",
+      "fleetSplitMoveTabUp": "Move tab to split above",
+      "fleetSplitMoveTabDown": "Move tab to split below"
     },
     "group": {
       "global": "Global",
@@ -36831,6 +36841,10 @@
       "recommended": "recommended",
       "placeholderWithOptions": "Pick one, or write your own answer",
       "placeholder": "Write your answer"
+    },
+    "splits": {
+      "showAll": "Show all splits ({{count}} hidden)",
+      "dividerHint": "Drag to resize. Double-click to even out."
     },
     "handoff": {
       "label": "Handoff note"
