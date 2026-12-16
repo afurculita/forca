@@ -46,6 +46,27 @@ describe('sorting and grouping', () => {
     expect(siteOf('not a url')).toBe(null)
   })
 
+  it('puts pages read from this Mac in their own group', () => {
+    const web = row('Docs', 'https://docs.dev/a', 1)
+    const local = row('Design review', 'file:///Users/me/review.html', 2)
+    const shell = { ...row('zsh', null, 3), kind: 'terminal' }
+    const rows = [web, local, shell]
+    expect(groupTabRows(rows, 'none')).toEqual([
+      { label: null, rows: [web, shell] },
+      { label: 'Local pages', rows: [local] }
+    ])
+    expect(groupTabRows(rows, 'kind').map((group) => group.label)).toEqual([
+      'Pages',
+      'Local pages',
+      'Terminals'
+    ])
+    expect(groupTabRows(rows, 'site').map((group) => group.label)).toEqual([
+      'docs.dev',
+      'Local pages',
+      'Terminals'
+    ])
+  })
+
   it('reads saved choices and falls back on anything unknown', () => {
     expect(parseTabTidy({ sort: 'title', group: 'site', autoCloseAfter: '3d' })).toEqual({
       sort: 'title',
