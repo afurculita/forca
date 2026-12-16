@@ -16,23 +16,23 @@ const owner = {
   confidence: 'cwd' as const
 }
 
-function port(partial: Partial<WorkspacePort> & { port: number }): WorkspacePort {
+function port(fields: { port: number; pid?: number; processName?: string }): WorkspacePort {
   return {
-    id: `p-${partial.port}`,
+    id: `p-${fields.port}`,
     bindHost: '127.0.0.1',
     connectHost: 'localhost',
     protocol: 'http',
     kind: 'workspace',
     owner,
-    ...partial
-  } as WorkspacePort
+    ...fields
+  }
 }
 
 describe('findDevServerPort', () => {
   const ports = [
     port({ port: 3000, pid: 10, processName: 'node' }),
     port({ port: 5173, pid: 11, processName: 'node' }),
-    { ...port({ port: 4000, pid: 12, processName: 'Electron' }) }
+    port({ port: 4000, pid: 12, processName: 'Electron' })
   ]
   it('matches a loopback page to its port', () => {
     expect(findDevServerPort('http://localhost:3000/login', ports)?.pid).toBe(10)
@@ -45,7 +45,15 @@ describe('findDevServerPort', () => {
     expect(findDevServerPort('http://localhost:9999/', ports)).toBeNull()
   })
   it('prefers a port a workspace owns', () => {
-    const external = { ...port({ port: 8080, pid: 20 }), kind: 'external' } as WorkspacePort
+    const external: WorkspacePort = {
+      id: 'ext',
+      bindHost: '0.0.0.0',
+      connectHost: 'localhost',
+      port: 8080,
+      pid: 20,
+      protocol: 'http',
+      kind: 'external'
+    }
     const owned = port({ port: 8080, pid: 21 })
     expect(findDevServerPort('http://localhost:8080/', [external, owned])?.pid).toBe(21)
   })
@@ -82,17 +90,16 @@ describe('formatUptime', () => {
 })
 
 describe('findTerminalTab', () => {
-  it('finds the tab and its workspace', () => {
-    expect(
-      findTerminalTab(
-        'pty-b',
-        { t1: ['pty-a'], t2: ['pty-b'] },
-        { 'wt-1': [{ id: 't1' }], 'wt-2': [{ id: 't2' }] }
-      )
-    ).toEqual({ worktreeId: 'wt-2', tabId: 't2' })
+  const tabs = { 'wt-1': [{ id: 't1' }], 'wt-2': [{ id: 't2' }] }
+  it('finds the tab inside the terminal workspace', () => {
+    expect(findTerminalTab('pty-b', 'wt-2', { t1: ['pty-a'], t2: ['pty-b'] }, tabs)).toEqual({
+      worktreeId: 'wt-2',
+      tabId: 't2'
+    })
   })
-  it('returns null when no tab holds the terminal', () => {
-    expect(findTerminalTab('pty-x', { t1: ['pty-a'] }, { 'wt-1': [{ id: 't1' }] })).toBeNull()
+  it('returns null when that workspace has no tab with the terminal', () => {
+    expect(findTerminalTab('pty-b', 'wt-1', { t1: ['pty-a'], t2: ['pty-b'] }, tabs)).toBeNull()
+    expect(findTerminalTab('pty-x', 'wt-1', { t1: ['pty-a'] }, tabs)).toBeNull()
   })
 })
 

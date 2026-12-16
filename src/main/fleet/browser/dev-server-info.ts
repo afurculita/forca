@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process'
+import { runProcess } from '@orca/process-host'
 import { ipcMain } from 'electron'
 import { listRegisteredPtys } from '../../memory/pty-registry'
 import {
@@ -9,15 +9,18 @@ import { findOwningPty, isForegroundJob, parseProcessRows } from './dev-server-p
 
 const PS_TIMEOUT_MS = 3_000
 
-function readProcessTable(): Promise<string | null> {
-  return new Promise((resolve) => {
-    execFile(
-      'ps',
-      ['-A', '-o', 'pid=,ppid=,pgid=,tpgid=,etime=,command='],
-      { timeout: PS_TIMEOUT_MS, maxBuffer: 16 * 1024 * 1024 },
-      (error, stdout) => resolve(error ? null : stdout)
-    )
-  })
+async function readProcessTable(): Promise<string | null> {
+  try {
+    const result = await runProcess({
+      program: 'ps',
+      args: ['-A', '-o', 'pid=,ppid=,pgid=,tpgid=,etime=,command='],
+      timeoutMs: PS_TIMEOUT_MS,
+      maxOutputBytes: 16 * 1024 * 1024
+    })
+    return result.timedOut || result.code !== 0 ? null : result.stdout
+  } catch {
+    return null
+  }
 }
 
 export async function readDevServerInfo(pid: number): Promise<FleetDevServerInfo | null> {
@@ -33,16 +36,19 @@ export async function readDevServerInfo(pid: number): Promise<FleetDevServerInfo
   if (!row) {
     return null
   }
+  const ptys = listRegisteredPtys()
   const ptyIdByShellPid = new Map<number, string>()
-  for (const pty of listRegisteredPtys()) {
+  for (const pty of ptys) {
     if (pty.pid != null) {
       ptyIdByShellPid.set(pty.pid, pty.ptyId)
     }
   }
+  const ptyId = findOwningPty(rows, pid, ptyIdByShellPid)
   return {
     startedAt: row.elapsedSeconds === null ? null : Date.now() - row.elapsedSeconds * 1000,
     commandLine: row.command || null,
-    ptyId: findOwningPty(rows, pid, ptyIdByShellPid),
+    ptyId,
+    ptyWorktreeId: ptys.find((pty) => pty.ptyId === ptyId)?.worktreeId ?? null,
     foreground: isForegroundJob(row)
   }
 }

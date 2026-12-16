@@ -41,6 +41,7 @@ function listenerPid(): string {
 }
 
 test('dev badge: shows the local server, restarts and stops it', async ({ orcaPage }) => {
+  // Why: it starts a real server, restarts it in its terminal and waits for port scans each time.
   test.setTimeout(120_000)
   await waitForSessionReady(orcaPage)
   const main = await activeWorktree(orcaPage)
