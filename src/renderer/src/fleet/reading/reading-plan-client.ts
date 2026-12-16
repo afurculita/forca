@@ -30,7 +30,13 @@ function requestPlan(pageId: string, article: ReadingArticle, key: string) {
     return running
   }
   const blocks = fitPlanBlocks(
-    article.blocks.map((block) => ({ id: block.id, kind: block.kind, text: blockText(block) }))
+    article.blocks.map((block) => ({
+      id: block.id,
+      kind: block.kind,
+      text: blockText(block),
+      depth: block.comment?.depth,
+      author: block.comment?.author
+    }))
   )
   const call = callRuntimeRpc<ReadingPlanReply>(
     { kind: 'local' },

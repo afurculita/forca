@@ -36,12 +36,16 @@ function headingOutline(article: ReadingArticle): ReadingOutlineItem[] {
     .map((block) => ({ id: block.id, label: block.text.slice(0, 80) }))
 }
 
-/** The shape to draw: picked by hand, else the plan's, else the plain local view. */
+/**
+ * The shape to draw: picked by hand, else the plan's, else the plain local view. A discussion read
+ * by a site adapter is a thread at once, without waiting for the plan.
+ */
 export function shapeToShow(
   plan: ReadingPlan | null,
-  shownAs: ReadingShape | undefined
+  shownAs: ReadingShape | undefined,
+  article?: Pick<ReadingArticle, 'thread'>
 ): ReadingShape {
-  return shownAs ?? plan?.shape ?? 'plain'
+  return shownAs ?? (article?.thread ? 'thread' : (plan?.shape ?? 'plain'))
 }
 
 export function arrangeReading(
