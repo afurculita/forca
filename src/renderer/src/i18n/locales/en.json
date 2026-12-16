@@ -37292,6 +37292,11 @@
       "startedSame": "Started in its terminal. This page reloads when the server answers.",
       "startedNew": "Started in a new terminal. This page reloads when the server answers.",
       "failed": "Its workspace is gone, so it could not start."
+    },
+    "pageErrors": {
+      "console": "{{count}} console errors",
+      "requests": "{{count}} failed requests",
+      "ariaLabel": "{{value}}. Open DevTools"
     }
   },
   "projectSetup": {

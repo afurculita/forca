@@ -49,6 +49,8 @@ import { appStoreActions } from '@/store/actions'
 import { TabCloseGlyph } from '../strip/TabCloseGlyph'
 // Forca fork: profile dot on tabs that differ from their workspace.
 import { ProfileTabDot } from '@/fleet/browser/profiles/ProfileTabDot'
+// Forca fork: red error count on local pages (LOCAL-262).
+import { PageErrorCount } from '@/fleet/browser/page-errors/PageErrorCount'
 
 export default function BrowserTab({
   tab,
@@ -198,6 +200,7 @@ export default function BrowserTab({
       )}
       {/* Forca fork: profile dot when this tab differs from its workspace. */}
       <ProfileTabDot tab={tab} />
+      <PageErrorCount tab={tab} />
       {hasPendingPrompt && (
         <span
           data-browser-tab-prompt-badge=""
