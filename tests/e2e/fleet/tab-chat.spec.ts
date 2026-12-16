@@ -96,15 +96,18 @@ test('the floating tab chat answers about the terminal and the page under it', a
     )
 
     // Terminal: print a marker, then ask about it from the ✦ Ask button.
-    const ptyId = await orcaPage.evaluate(() => {
-      const state = window.__store!.getState()
-      const worktreeId = state.activeWorktreeId ?? ''
-      const tab = (state.unifiedTabsByWorktree[worktreeId] ?? []).find(
-        (candidate) => candidate.contentType === 'terminal'
-      )
-      return tab ? (state.ptyIdsByTabId[tab.id]?.[0] ?? '') : ''
-    })
-    expect(ptyId).toBeTruthy()
+    // The terminal's process starts a moment after the app is ready; wait for its id.
+    const readPtyId = (): Promise<string> =>
+      orcaPage.evaluate(() => {
+        const state = window.__store!.getState()
+        const worktreeId = state.activeWorktreeId ?? ''
+        const tab = (state.unifiedTabsByWorktree[worktreeId] ?? []).find(
+          (candidate) => candidate.contentType === 'terminal'
+        )
+        return tab ? (state.ptyIdsByTabId[tab.id]?.[0] ?? '') : ''
+      })
+    await expect.poll(readPtyId, { timeout: 20_000 }).toBeTruthy()
+    const ptyId = await readPtyId()
     await orcaPage.evaluate((id) => {
       window.api.pty.write(id, 'echo tabchat-marker-42\r', 'driving')
     }, ptyId)
