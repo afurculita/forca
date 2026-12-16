@@ -3,6 +3,7 @@
 // short thread until the app quits.
 import { create } from 'zustand'
 import type { TabChatContext, TabChatTurn } from '../../../../shared/fleet/tab-chat/tab-chat-prompt'
+import type { ChatKey } from '../chat-rooms/tab-owner-model'
 
 export type TabChatPane = { worktreeId: string; groupId: string }
 
@@ -17,6 +18,8 @@ export type TabChatThread = {
   /** The person took the selection off (× on its chip). */
   selectionOff: boolean
 }
+
+export type TabChatMode = 'quick' | 'agent'
 
 /** Distance from the pane's bottom-right corner, in px. */
 export type TabChatOffset = { right: number; bottom: number }
@@ -35,17 +38,29 @@ type TabChatState = {
   open: TabChatPane | null
   threads: Record<string, TabChatThread>
   offsets: Record<string, TabChatOffset>
+  /** Room chats folded into the floating window (step 3): their pane is left out of the layout. */
+  floating: Partial<Record<ChatKey, boolean>>
+  /** Per workspace: a folded room chat shrunk to its pill. */
+  collapsed: Record<string, boolean>
+  /** Per workspace: which side of the window shows in a folded room. */
+  mode: Record<string, TabChatMode>
   openFor: (pane: TabChatPane) => void
   close: () => void
   patchThread: (tabId: string, patch: Partial<TabChatThread>) => void
   setOffset: (worktreeId: string, offset: TabChatOffset) => void
   clearThread: (tabId: string) => void
+  setFloating: (chat: ChatKey, on: boolean) => void
+  setCollapsed: (worktreeId: string, on: boolean) => void
+  setMode: (worktreeId: string, mode: TabChatMode) => void
 }
 
 export const useTabChat = create<TabChatState>((set) => ({
   open: null,
   threads: {},
   offsets: {},
+  floating: {},
+  collapsed: {},
+  mode: {},
   openFor: (pane) => set({ open: pane }),
   close: () => set({ open: null }),
   patchThread: (tabId, patch) =>
@@ -57,6 +72,10 @@ export const useTabChat = create<TabChatState>((set) => ({
     })),
   setOffset: (worktreeId, offset) =>
     set((state) => ({ offsets: { ...state.offsets, [worktreeId]: offset } })),
+  setFloating: (chat, on) => set((state) => ({ floating: { ...state.floating, [chat]: on } })),
+  setCollapsed: (worktreeId, on) =>
+    set((state) => ({ collapsed: { ...state.collapsed, [worktreeId]: on } })),
+  setMode: (worktreeId, mode) => set((state) => ({ mode: { ...state.mode, [worktreeId]: mode } })),
   clearThread: (tabId) =>
     set((state) => {
       const { [tabId]: _gone, ...threads } = state.threads

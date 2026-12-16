@@ -5,7 +5,10 @@ import path from 'node:path'
 import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
-import { waitForActiveTerminalManager } from '../terminal/layout/terminal-pane-operations'
+import {
+  waitForActiveTerminalManager,
+  waitForTerminalOutput
+} from '../terminal/layout/terminal-pane-operations'
 
 // Forca fork only (fleet/plans/tab-chat.md, steps 1 and 2): the floating tab chat answers
 // questions about the terminal and the page it floats over. A fake `claude` answers; no model is
@@ -80,6 +83,8 @@ test('the floating tab chat answers about the terminal and the page under it', a
     await orcaPage.evaluate((id) => {
       window.api.pty.write(id, 'echo tabchat-marker-42\r', 'driving')
     }, ptyId)
+    // Ask once the terminal shows the marker's output, not just the typed command.
+    await waitForTerminalOutput(orcaPage, '\ntabchat-marker-42', 15_000)
 
     await orcaPage.locator('[data-tab-chat-button]:visible').first().click()
     const window_ = orcaPage.locator('[data-tab-chat-window="terminal"]')

@@ -37155,7 +37155,13 @@
       "placeholder": "Ask about this tab…",
       "keys": "⏎ ask · ⇧⏎ new line · esc close",
       "open": "Ask about this tab (⌥Space)",
-      "ask": "Ask"
+      "ask": "Ask",
+      "agent": "Agent",
+      "letItAct": "Let it act →",
+      "letItActHint": "Start an agent chat that can click, type and run things here",
+      "unfold": "Put the chat back on the left",
+      "collapse": "Shrink (⌥Space)",
+      "noTab": "Nothing to ask about in this tab."
     },
     "sidebarWork": {
       "hidePhases": "Hide phases",

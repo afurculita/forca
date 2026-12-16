@@ -134,6 +134,14 @@ The window belongs to a pane and talks about the tab active in it; each tab keep
 thread until the app quits. The header shows only "Quick" until step 3 adds the Agent side.
 Test: `tests/e2e/fleet/tab-chat.spec.ts` (fake `claude`; terminal, page, ⌥Space, chip off).
 
+Step 3 built 2026-12-16. A folded room drops its chat pane from the shown layout
+(`useChatRoomShownLayout` seam) and the floating window's body carries that pane's CSS anchor, so
+the real chat view draws inside the window unchanged. The window has Quick | Agent, ⇱ (back to the
+left), and – (shrink to a pill; ⌥Space and ✦ Ask do the same). In a room's tab pane, the quick
+window's Agent folds the room chat. "Let it act" (on a tab no chat owns) starts a chat through the
+quick-chat launch, hands it the tab, makes it a room and folds it. Test:
+`tests/e2e/fleet/tab-chat-room.spec.ts`. Not built: a fold button on the chat's own header.
+
 1. **Tab context.** Readers for page, terminal, file and diff, with caps and tests.
 2. **Quick answers.** A main RPC `fleetTabChat.ask` (copy of the subagent-summary pattern, one lane
    per tab, cancel on a new question). The floating window with Quick mode, the ✦ Ask buttons,
