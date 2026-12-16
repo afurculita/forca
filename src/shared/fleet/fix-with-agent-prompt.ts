@@ -1,4 +1,5 @@
 import type { FleetConsoleError, FleetFailedRequest } from './page-errors'
+import { explainRequestErrors, requestErrorEnglish } from './request-errors'
 
 // Forca fork (LOCAL-265): the message "Fix with agent" sends to the room's agent about a local
 // page with errors: where it is, what it logged, what failed, a screenshot and the server's output.
@@ -82,6 +83,14 @@ export function fixWithAgentPrompt(input: FixWithAgentInput): string {
         'Console errors since the page loaded, oldest first:',
         consoleErrorLines(input.consoleErrors)
       )
+    )
+  }
+  const notes = explainRequestErrors(input.consoleErrors).map(requestErrorEnglish)
+  if (notes.length > 0) {
+    parts.push(
+      '',
+      'What the blocked requests above usually mean:',
+      ...notes.map((note) => `- ${note.problem} Likely fix: ${note.fix}`)
     )
   }
   if (input.failedRequests.length > 0) {
