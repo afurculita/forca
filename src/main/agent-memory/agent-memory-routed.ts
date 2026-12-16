@@ -10,6 +10,7 @@ import {
   isSensitiveAgentMemoryFact
 } from '../../shared/agent-memory/agent-memory-topics'
 import type { AgentMemoryPrivate } from './agent-memory-private'
+import type { AgentMemoryProjectKnowledge } from './agent-memory-project-knowledge'
 import type { AgentMemoryScope } from './agent-memory-scopes'
 import type {
   AgentMemoryAddResult,
@@ -57,8 +58,18 @@ export function createAgentMemoryRouted(
   main: Service,
   store: AgentMemoryPrivate,
   /** Forca fork: the You topics, to describe the ones a session does not load. */
-  topics: () => Promise<readonly AgentMemoryTopic[]> = async () => []
+  topics: () => Promise<readonly AgentMemoryTopic[]> = async () => [],
+  /** Forca fork: each project's knowledge base in its repo, read only. */
+  knowledge: Pick<AgentMemoryProjectKnowledge, 'index' | 'search'> | null = null
 ) {
+  const withKnowledge = async (
+    shown: AgentMemoryShown,
+    scope: AgentMemoryScope | undefined
+  ): Promise<AgentMemoryShown> => {
+    const index = knowledge && scope?.kind === 'project' ? await knowledge.index(scope) : null
+    return index && index.files.length > 0 ? { ...shown, knowledge: index } : shown
+  }
+
   const inPrivate = (scopes: readonly AgentMemoryScope[]): AgentMemoryScope[] =>
     hasYou(scopes) ? [store.scope()] : []
 
@@ -96,8 +107,13 @@ export function createAgentMemoryRouted(
       const shown = await main.show(scopes)
       const held = await store.held()
       const known = await topics()
-      return shown.map((one) =>
-        described(one.scope === 'you' && held.size > 0 ? withHeld(one, held) : one, known)
+      return Promise.all(
+        shown.map((one) =>
+          withKnowledge(
+            described(one.scope === 'you' && held.size > 0 ? withHeld(one, held) : one, known),
+            scopes.find((scope) => scope.key === one.scope)
+          )
+        )
       )
     },
 
@@ -127,7 +143,22 @@ export function createAgentMemoryRouted(
     },
 
     search: async (scopes: readonly AgentMemoryScope[], query: string, limit = 20) => {
-      const hits = await main.search(scopes, query, limit)
+      // Forca fork: up to five lines from the projects' knowledge bases, after the memory's own.
+      const documents = knowledge
+        ? (
+            await Promise.all(
+              scopes
+                .filter((scope) => scope.kind === 'project')
+                .map((scope) => knowledge.search(scope, query))
+            )
+          )
+            .flat()
+            .slice(0, 5)
+        : []
+      const hits = [
+        ...(await main.search(scopes, query, limit)).slice(0, limit - documents.length),
+        ...documents
+      ]
       const scopesHere = inPrivate(scopes)
       if (scopesHere.length === 0) {
         return hits

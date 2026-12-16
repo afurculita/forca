@@ -1431,7 +1431,8 @@
     "memory.layers",
     "memory.topics",
     "memory.private",
-    "memory.knowledge"
+    "memory.knowledge",
+    "memory.projectKnowledge"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],

@@ -37093,7 +37093,20 @@
       "tellYouLabel": "Something every agent should know about you",
       "as": "as",
       "allTopics": "All topics",
-      "newTopicLabel": "New topic: {{name}}"
+      "newTopicLabel": "New topic: {{name}}",
+      "knowledgeBase": "Knowledge base",
+      "changeFolder": "Change folder",
+      "folderLabel": "Folder inside the repo",
+      "knowledgeAbout": "Specs and decisions kept in the repo, so the team gets them with the code. Every session here sees their titles, and search looks inside them. Orca never changes these files.",
+      "knowledgeLoading": "Reading the knowledge base…",
+      "knowledgeElsewhere": "This repo is not on this machine, so its knowledge base cannot be read here.",
+      "projectKnowledgeEmpty": "No Markdown files in {{folder}} yet. Put decisions in decisions/ and specs in specs/, or pick a folder you already use, like fleet/plans.",
+      "knowledgeFiles": "Knowledge base files",
+      "decision": "Decision",
+      "spec": "Spec",
+      "note": "Note",
+      "replaced": "replaced",
+      "projectKnowledgePick": "Pick a file to read it."
     },
     "decision": {
       "close": "Close",

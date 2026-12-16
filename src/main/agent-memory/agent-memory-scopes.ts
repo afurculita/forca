@@ -8,7 +8,15 @@ import { connectorStateFolder } from '../bots/profile-state-root'
 
 export type AgentMemoryScope =
   | { kind: 'you'; key: 'you'; label: string; folder: string }
-  | { kind: 'project'; key: `project:${string}`; label: string; folder: string; slug: string }
+  | {
+      kind: 'project'
+      key: `project:${string}`
+      label: string
+      folder: string
+      slug: string
+      /** Forca fork: the repo's folder on this machine, where its knowledge base lives. */
+      repoPath?: string
+    }
 
 export function agentMemoryRoot(): string {
   return connectorStateFolder('memory')
@@ -28,7 +36,8 @@ export function projectScope(
     key: `project:${slug}`,
     label: `Project ${repo.displayName || basename(repo.path)}`,
     folder: join(root, 'projects', slug),
-    slug
+    slug,
+    repoPath: repo.path
   }
 }
 
