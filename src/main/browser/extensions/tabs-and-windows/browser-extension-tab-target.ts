@@ -1,6 +1,6 @@
 import type { BrowserSessionProfile } from '../../../../shared/browser/workspaces/browser-workspace-types'
 import { BrowserExtensionApiError } from '../api-runtime/browser-extension-namespace-registry'
-import { browserExtensionSourceProfileId } from '../profile-sessions/browser-extension-route-profiles'
+import { browserExtensionRouteSourceProfileId } from '../profile-sessions/browser-extension-route-profiles'
 import { assertBrowserExtensionProfilePresent } from '../profile-sessions/browser-extension-profile-presence'
 
 export type BrowserExtensionTabTarget =
@@ -63,7 +63,7 @@ export function browserExtensionTabTarget(
 ): BrowserExtensionTabTarget {
   // After the window wait: a profile deleted meanwhile would mount the tab in a retired partition.
   assertBrowserExtensionProfilePresent(profile.id)
-  const sourceProfileId = browserExtensionSourceProfileId(profile.id)
+  const sourceProfileId = browserExtensionRouteSourceProfileId(profile.id)
   const fallbackWorktreeId = resolver.recentWorktreeId(profile.id)
   if (sourceProfileId === profile.id) {
     return {

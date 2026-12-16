@@ -9,6 +9,10 @@ import {
   whenBrowserExtensionProfileUnloaded
 } from './browser-extension-session-loader'
 import { forgetBrowserExtensionProfileData } from '../profile-storage/browser-extension-profile-data-forget'
+import {
+  forcaContainerIdsOf,
+  forcaContainerOwnerId
+} from '../../../fleet/browser/containers/container-owners'
 
 /**
  * An SSH or This-device page's session runs its local profile's extensions as a separate
@@ -66,6 +70,11 @@ export async function retireBrowserExtensionRouteProfile(partition: string): Pro
 
 /** The local profile whose enabled list and pins apply; itself for a local profile. */
 export function browserExtensionSourceProfileId(profileId: string): string {
+  return forcaContainerOwnerId(browserExtensionRouteSourceProfileId(profileId))
+}
+
+/** The local profile an SSH or This-device page stands for; itself for a local profile or container. */
+export function browserExtensionRouteSourceProfileId(profileId: string): string {
   return routeProfilesById.get(profileId)?.sourceProfileId ?? profileId
 }
 
@@ -108,6 +117,7 @@ export function unloadBrowserExtensionFromRouteProfilesOf(
 
 function routeProfileIdsOf(sourceProfileId: string): string[] {
   return [...routeProfilesById]
-    .filter(([, route]) => route.sourceProfileId === sourceProfileId)
+    .filter(([, route]) => forcaContainerOwnerId(route.sourceProfileId) === sourceProfileId)
     .map(([profileId]) => profileId)
+    .concat(forcaContainerIdsOf(sourceProfileId))
 }

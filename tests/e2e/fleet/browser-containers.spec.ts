@@ -1,31 +1,9 @@
-import { createServer, type Server } from 'node:http'
 import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
+import { cookieServer } from './browser-containers-server'
 
 // Forca fork only (fleet/plans/browser-containers.md): a container tab has its own cookie jar.
-// The server sets a cookie on /set and shows the cookie it got as the page title on /get.
-
-function cookieServer(): Promise<{ server: Server; base: string }> {
-  const server = createServer((request, response) => {
-    const url = new URL(request.url ?? '/', 'http://x')
-    response.setHeader('content-type', 'text/html')
-    if (url.pathname === '/set') {
-      response.setHeader('set-cookie', `who=${url.searchParams.get('v')}; Path=/`)
-      response.end('<title>set</title>')
-      return
-    }
-    const who = /who=([^;]+)/.exec(request.headers.cookie ?? '')?.[1] ?? 'none'
-    response.end(`<title>who:${who}</title>`)
-  })
-  return new Promise((resolve) => {
-    server.listen(0, '127.0.0.1', () => {
-      const address = server.address()
-      const port = typeof address === 'object' && address ? address.port : 0
-      resolve({ server, base: `http://127.0.0.1:${port}` })
-    })
-  })
-}
 
 type Session = { sessionProfileId: string | null; sessionPartition: string | null }
 

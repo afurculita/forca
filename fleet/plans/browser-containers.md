@@ -24,17 +24,25 @@ work unchanged. Fork main code keeps the list (`id`, parent profile, name, color
 `forca-browser-containers.json` and drops containers whose parent profile is gone. The renderer
 hides container ids from the profile lists (Settings, toolbar submenu, Forca picker).
 
+A container runs its profile's extensions (enabled list and pins are the profile's; each extension's
+own storage is the container's) and uses its profile's site permissions and zoom.
+`container-owners.ts` keeps a sync map from container to parent that upstream's extension source
+lookup and per-site store ask. SSH workspace pages key their jar by the tab's profile id, so a
+container gets its own jar on each SSH host; Clear data clears those too.
+
 ## Phases
 
 | Phase | What                                              | Status        |
 | ----- | ------------------------------------------------- | ------------- |
 | 1     | Containers in local profiles: menu, tab, Settings | see LOCAL-234 |
+| 2     | Checks: restart, links, Tint and Dot              | see LOCAL-235 |
+| 3     | SSH workspaces                                    | see LOCAL-236 |
+| 4     | Profile's extensions and site settings            | see LOCAL-237 |
 
 ## Left for later
 
-- SSH and paired-host workspaces: the menu shows only for local workspaces.
-- Extensions and site permissions are the container's own, not its profile's (upstream keys them by
-  profile id). Sharing them needs the route-profile mapping upstream uses for SSH pages.
+- Paired-host pages: their profiles live on the server, so the menu stays hidden there.
+- SSH pages in a container are not tested against a real SSH host (unit test only).
 - Upstream lists that still show containers as "<name> container" profiles: site permissions,
   cookie import target, the CLI's `browser profile list`.
 - Mobile shows container tabs with no color.
