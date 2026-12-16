@@ -9,6 +9,8 @@ import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import type { SettingsRenderContext } from './settings-render-context'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
+// Forca fork: the reading view group.
+import { ReadingSetting } from '@/fleet/reading/settings/ReadingSetting'
 
 export function renderTerminalSettingsSection(
   context: SettingsRenderContext,
@@ -85,11 +87,15 @@ export function renderBrowserSettingsSection(
       searchEntries={navigation.getSectionSearchEntries('browser')}
     >
       {view.isSectionMounted('browser') ? (
-        <BrowserPane
-          settings={model.settings}
-          updateSettings={model.updateSettings}
-          onOpenComputerUse={actions.openComputerUseFromBrowser}
-        />
+        <>
+          <BrowserPane
+            settings={model.settings}
+            updateSettings={model.updateSettings}
+            onOpenComputerUse={actions.openComputerUseFromBrowser}
+          />
+          {/* Forca fork: the reading view group. */}
+          <ReadingSetting />
+        </>
       ) : null}
     </SettingsSection>
   ) : null

@@ -36616,7 +36616,27 @@
         "read": "Read:"
       },
       "shapeWiki": "Wiki",
-      "askSelection": "Ask about the selection"
+      "askSelection": "Ask about the selection",
+      "settings": {
+        "title": "Reading view",
+        "enabled": "Reading view",
+        "enabledDescription": "The 📖 in the address bar and ⌥R show a page as a clean article.",
+        "searchReader": "reader",
+        "searchArticle": "article",
+        "shaping": "Arrange pages with AI",
+        "shapingDescription": "A fast model picks the layout, a short summary and what to fold. Off: the view uses only the page’s own text and sends nothing. Simpler and ✦ Ask still work when you use them.",
+        "searchSummary": "summary",
+        "searchLayout": "layout",
+        "sites": "Remembered sites",
+        "sitesDescription": "Sites that open in the reading view by themselves, or keep a “Show as” pick. Nothing here leaves this computer.",
+        "searchSites": "sites",
+        "siteAuto": "Opens in the reading view",
+        "siteShape": "Shown as {{shape}}",
+        "sitesEmpty": "None yet. A site is kept when you follow its links in the reading view or pick “Show as”.",
+        "forgetSite": "Forget {{site}}",
+        "forget": "Forget",
+        "forgetAll": "Forget all"
+      }
     },
     "browserContainers": {
       "openIn": "Open in container",
