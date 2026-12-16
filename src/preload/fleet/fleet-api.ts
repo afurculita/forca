@@ -41,6 +41,10 @@ import {
   type FleetPageErrorCounts
 } from '../../shared/fleet/page-errors'
 import {
+  FLEET_BUILD_STATUS_CHANNELS,
+  type FleetBuildStatusEvent
+} from '../../shared/fleet/build-status'
+import {
   FLEET_ELEMENT_SOURCE_CHANNELS,
   type FleetElementSourcePickedEvent
 } from '../../shared/fleet/element-source'
@@ -76,6 +80,16 @@ export const fleetApi: FleetApi = {
         listener(counts)
       ipcRenderer.on(FLEET_PAGE_ERROR_CHANNELS.changed, handler)
       return () => ipcRenderer.removeListener(FLEET_PAGE_ERROR_CHANNELS.changed, handler)
+    }
+  },
+  buildStatus: {
+    watch: (browserPageId, hint) =>
+      ipcRenderer.invoke(FLEET_BUILD_STATUS_CHANNELS.watch, browserPageId, hint),
+    onChanged: (listener) => {
+      const handler = (_event: IpcRendererEvent, event: FleetBuildStatusEvent): void =>
+        listener(event)
+      ipcRenderer.on(FLEET_BUILD_STATUS_CHANNELS.changed, handler)
+      return () => ipcRenderer.removeListener(FLEET_BUILD_STATUS_CHANNELS.changed, handler)
     }
   },
   elementSource: {

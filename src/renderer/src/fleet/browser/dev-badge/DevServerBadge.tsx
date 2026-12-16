@@ -40,6 +40,13 @@ import {
 import { useStableHostServer } from '../stable-hosts/use-stable-host-server'
 import { StableHostStoppedBadge } from '../stable-hosts/StableHostStoppedBadge'
 import { StableAddressCopyItems } from '../stable-hosts/StableAddressCopyItems'
+import { buildWatchHint } from '../../../../../shared/fleet/build-status'
+import { useBuildStatus } from '../build-status/build-status-store'
+import {
+  BuildStatusLight,
+  BuildStatusMenuItems,
+  buildStatusSummary
+} from '../build-status/BuildStatusLight'
 
 const LOCAL_TARGET: RuntimeClientTarget = { kind: 'local' }
 const LOCAL_SCAN_KEY = workspacePortScanKeyForTarget(LOCAL_TARGET)
@@ -60,13 +67,18 @@ async function readInfo(pid: number | undefined): Promise<ReadInfo | null> {
  * Forca fork (LOCAL-255): on a page served from this Mac, shows `:3000 · vite` in the address bar.
  * Its menu names the workspace that runs the server and how long it has run, and can open its
  * terminal, show its log under the page (LOCAL-264), restart it, stop it, or copy its address.
+ * Its light shows the build state the server's live-reload socket reports (LOCAL-263).
  */
 export function DevServerBadge({
   url,
-  browserTabId
+  browserTabId,
+  browserPageId,
+  worktreeId
 }: {
   url: string
   browserTabId: string
+  browserPageId: string
+  worktreeId: string
 }): React.JSX.Element | null {
   const t = useTranslate()
   const logView = useServerLogView(browserTabId)
@@ -169,6 +181,12 @@ export function DevServerBadge({
       : null
   )
 
+  const buildHint = buildWatchHint(
+    serverKindLabel(info?.commandLine, port?.processName),
+    info?.commandLine
+  )
+  const buildStatus = useBuildStatus(port ? browserPageId : null, buildHint)
+
   if (!port) {
     return stableHost.stopped ? (
       <StableHostStoppedBadge target={stableHost.stopped} url={url} />
@@ -181,7 +199,8 @@ export function DevServerBadge({
   const summary = [
     t('fleet.devBadge.summary', '{{kind}} on port {{port}}', { kind, port: port.port }),
     worktreeName,
-    uptime ? t('fleet.devBadge.uptime', 'up {{value}}', { value: uptime }) : null
+    uptime ? t('fleet.devBadge.uptime', 'up {{value}}', { value: uptime }) : null,
+    buildStatusSummary(buildStatus)
   ]
     .filter(Boolean)
     .join(' · ')
@@ -212,7 +231,7 @@ export function DevServerBadge({
                   open && 'bg-accent text-foreground'
                 )}
               >
-                <span className="size-1.5 shrink-0 rounded-full bg-status-success" aria-hidden />
+                <BuildStatusLight status={buildStatus} />
                 <span className="truncate">{label}</span>
               </button>
             </DropdownMenuTrigger>
@@ -238,6 +257,12 @@ export function DevServerBadge({
                 : t('fleet.devBadge.outsideWorkspaces', 'Not started from a workspace')}
             </span>
           </DropdownMenuLabel>
+          <BuildStatusMenuItems
+            status={buildStatus}
+            browserPageId={browserPageId}
+            browserTabId={browserTabId}
+            worktreeId={worktreeId}
+          />
           <DropdownMenuSeparator />
           <DropdownMenuItem
             disabled={!terminal}

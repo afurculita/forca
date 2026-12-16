@@ -12,6 +12,7 @@ import {
   type FleetPageErrorCounts
 } from '../../../shared/fleet/page-errors'
 import { installPageErrorReport } from './page-error-report'
+import { installBuildStatusWatch } from './build-status'
 
 // Forca fork (LOCAL-262): counts console errors and failed requests on pages served from this
 // Mac, per page load, and sends the counts to the app windows for the tab's red count.
@@ -20,7 +21,8 @@ type Counts = { console: number; requests: number }
 
 // A page logging in a loop sends at most a few updates a second.
 const SEND_EVERY_MS = 300
-// A world id of our own, apart from Electron's preload world and extensions' worlds.
+// A world id of our own, apart from Electron's preload world and extensions' worlds. The build
+// light's script (build-status.ts, LOCAL-263) shares it.
 const WATCH_WORLD_ID = 4721
 const countsByWebContentsId = new Map<number, Counts>()
 // The failed requests themselves, for the server log's jump to that moment (LOCAL-264).
@@ -147,6 +149,7 @@ export function installPageErrorWatch(): void {
       typeof browserPageId === 'string' ? browserManager.getGuestWebContentsId(browserPageId) : null
     return id === null ? [] : (failedByWebContentsId.get(id) ?? [])
   })
+  installBuildStatusWatch(WATCH_WORLD_ID)
   installPageErrorReport((webContentsId) => ({
     consoleErrors: consoleByWebContentsId.get(webContentsId) ?? [],
     failedRequests: failedByWebContentsId.get(webContentsId) ?? []
