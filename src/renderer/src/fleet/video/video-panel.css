@@ -1,0 +1,86 @@
+/* Forca fork: the video panel (fleet/plans/youtube.md). Theme tokens only. */
+
+[data-video-working] {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 1px;
+  height: 2px;
+  border-radius: 1px;
+  overflow: hidden;
+  pointer-events: none;
+  background: color-mix(in oklab, var(--primary) 18%, transparent);
+}
+
+[data-video-working]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: 1px;
+  background: var(--primary);
+  opacity: 0.7;
+  animation: video-working 1.2s ease-in-out infinite;
+}
+
+@keyframes video-working {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+[data-video-late] {
+  animation: video-fade-in 360ms ease-out both;
+}
+
+@keyframes video-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+[data-video-skeleton] {
+  height: 10px;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--muted) 0%,
+    color-mix(in oklab, var(--muted) 40%, var(--background)) 50%,
+    var(--muted) 100%
+  );
+  background-size: 200% 100%;
+  animation: video-skeleton 1.4s ease-in-out infinite;
+}
+
+@keyframes video-skeleton {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+[data-video-line][data-now] {
+  background: color-mix(in oklab, var(--primary) 10%, transparent);
+}
+
+[data-video-line] mark {
+  background: color-mix(in oklab, var(--chart-4, #f59e0b) 38%, transparent);
+  color: inherit;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-video-working]::after,
+  [data-video-late],
+  [data-video-skeleton] {
+    animation: none;
+  }
+}

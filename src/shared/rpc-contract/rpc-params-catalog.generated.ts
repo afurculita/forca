@@ -610,6 +610,7 @@ import {
   FleetTrackerUpdateParams,
   FleetTrackerWorkspaceIdsParams
 } from './fleet/fleet-trackers-params'
+import { FleetVideoFindMomentsParams, FleetVideoSummarizeParams } from './fleet/fleet-video-params'
 import { FleetWorktreeMergeParams } from './fleet/fleet-worktree-merge-params'
 import { BindableAccounts, ValidateAccountBinding } from './github/github-account-binding-params'
 import { UploadGitHubAttachment } from './github/github-attachment-params'
@@ -2043,6 +2044,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'fleetTrackers.status': null,
   'fleetTrackers.summarize': FleetTrackerTaskRefParams,
   'fleetTrackers.update': FleetTrackerUpdateParams,
+  'fleetVideo.findMoments': FleetVideoFindMomentsParams,
+  'fleetVideo.summarize': FleetVideoSummarizeParams,
   'fleetWorktreeMerge.intoParent': FleetWorktreeMergeParams,
   'fleetWorktreeMerge.isPristine': FleetWorktreeMergeParams,
   'folderWorkspace.create': FolderWorkspaceCreate,

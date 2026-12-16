@@ -1,0 +1,153 @@
+// Forca fork: opening and closing a page's video panel (▶︎ in the URL field, ⌥R), reading the
+// video, its AI summary, and jumping the video (fleet/plans/youtube.md, steps 1 and 2). Everything
+// fails quietly: the panel shows what it could read, with no error walls and no retry buttons.
+import { useAppStore } from '@/store/index'
+import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import type { VideoLine, VideoSummaryReply } from '../../../../shared/fleet/video/video-summary'
+import { readingPageInPane } from '../reading/reading-actions'
+import {
+  VIDEO_CHECK_SCRIPT,
+  VIDEO_INFO_SCRIPT,
+  VIDEO_TRANSCRIPT_SCRIPT,
+  seekVideoScript
+} from './video-guest-scripts'
+import { keepSummary, savedSummary } from './video-saved'
+import { useVideo } from './video-store'
+import { toVideoInfo, toVideoLines, type VideoInfo } from './video-transcript'
+
+const CHECK_TIMEOUT_MS = 3000
+const TRANSCRIPT_TIMEOUT_MS = 20_000
+const SUMMARY_TIMEOUT_MS = 180_000
+
+export function runInVideoPage(
+  pageId: string,
+  script: string,
+  timeoutMs: number
+): Promise<unknown> {
+  const webview = webviewRegistry.get(pageId)
+  if (!webview) {
+    return Promise.resolve(null)
+  }
+  return Promise.race([
+    Promise.resolve()
+      .then((): Promise<unknown> => webview.executeJavaScript(script))
+      .catch(() => null),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs))
+  ])
+}
+
+/** Asks the page whether it shows a video player; ▶︎ replaces 📖 when it does. */
+export async function checkVideo(pageId: string): Promise<boolean> {
+  const video = (await runInVideoPage(pageId, VIDEO_CHECK_SCRIPT, CHECK_TIMEOUT_MS)) === true
+  useVideo.getState().setVideo(pageId, video)
+  return video
+}
+
+/** Summaries being made, by video id: opening the video again waits for the same call. */
+const inFlight = new Map<string, Promise<VideoSummaryReply | null>>()
+
+async function summarize(pageId: string, info: VideoInfo, lines: VideoLine[]): Promise<void> {
+  const { update } = useVideo.getState()
+  update(pageId, info.videoId, { summarizing: true })
+  let call = inFlight.get(info.videoId)
+  if (!call) {
+    call = callRuntimeRpc<VideoSummaryReply>(
+      { kind: 'local' },
+      'fleetVideo.summarize',
+      {
+        pageId,
+        videoId: info.videoId,
+        title: info.title,
+        channel: info.channel,
+        lengthSeconds: info.lengthSeconds,
+        description: info.description.slice(0, 2000),
+        chapters: info.chapters.slice(0, 200),
+        lines: lines.slice(0, 20_000)
+      },
+      { timeoutMs: SUMMARY_TIMEOUT_MS }
+    )
+      .catch(() => null)
+      .finally(() => inFlight.delete(info.videoId))
+    inFlight.set(info.videoId, call)
+  }
+  const summary = (await call)?.summary ?? null
+  if (summary) {
+    keepSummary(info.videoId, summary)
+  }
+  update(pageId, info.videoId, { summarizing: false, ...(summary ? { summary } : {}) })
+}
+
+/** Reads the video on the page into its panel: facts first, then the transcript, then the summary. */
+async function loadVideo(pageId: string): Promise<void> {
+  const info = toVideoInfo(await runInVideoPage(pageId, VIDEO_INFO_SCRIPT, CHECK_TIMEOUT_MS))
+  const state = useVideo.getState()
+  if (!info || !state.open[pageId]) {
+    return
+  }
+  const kept = savedSummary(info.videoId)
+  state.show(pageId, {
+    videoId: info.videoId,
+    info,
+    transcript: { state: 'loading' },
+    summary: kept,
+    summaryLate: false,
+    summarizing: false
+  })
+  const lines = info.hasCaptions
+    ? toVideoLines(await runInVideoPage(pageId, VIDEO_TRANSCRIPT_SCRIPT, TRANSCRIPT_TIMEOUT_MS))
+    : []
+  const { update } = useVideo.getState()
+  update(pageId, info.videoId, {
+    transcript: lines.length > 0 ? { state: 'ready', lines } : { state: 'none' },
+    summaryLate: true
+  })
+  if (lines.length > 0 && !kept && useVideo.getState().open[pageId]?.videoId === info.videoId) {
+    await summarize(pageId, info, lines)
+  }
+}
+
+export function openVideo(pageId: string, videoId: string): void {
+  useVideo.getState().show(pageId, {
+    videoId,
+    info: null,
+    transcript: { state: 'loading' },
+    summary: null,
+    summaryLate: false,
+    summarizing: false
+  })
+  void loadVideo(pageId)
+}
+
+export function closeVideo(pageId: string): void {
+  useVideo.getState().hide(pageId)
+}
+
+/** The ▶︎ button of a page. */
+export function toggleVideoFor(pageId: string, videoId: string): void {
+  if (useVideo.getState().open[pageId]) {
+    closeVideo(pageId)
+    return
+  }
+  openVideo(pageId, videoId)
+}
+
+/** ⌥R on a video page: its panel. False when the focused pane shows no video. */
+export function toggleVideoMode(): boolean {
+  const state = useAppStore.getState()
+  const worktreeId = state.activeWorktreeId
+  const groupId = worktreeId ? state.activeGroupIdByWorktree[worktreeId] : undefined
+  const pageId = worktreeId && groupId ? readingPageInPane(state, worktreeId, groupId) : null
+  const video = pageId ? useVideo.getState() : null
+  if (!pageId || !video || (!video.open[pageId] && !video.video[pageId])) {
+    return false
+  }
+  toggleVideoFor(pageId, video.open[pageId]?.videoId ?? '')
+  return true
+}
+
+/** Jumps the page's video to `seconds`; the panel follows at once. */
+export function seekVideo(pageId: string, seconds: number): void {
+  useVideo.getState().setTime(pageId, Math.max(0, Math.floor(seconds)))
+  void runInVideoPage(pageId, seekVideoScript(seconds), CHECK_TIMEOUT_MS)
+}
