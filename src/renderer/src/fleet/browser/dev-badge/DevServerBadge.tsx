@@ -200,7 +200,7 @@ export function DevServerBadge({
     t('fleet.devBadge.summary', '{{kind}} on port {{port}}', { kind, port: port.port }),
     worktreeName,
     uptime ? t('fleet.devBadge.uptime', 'up {{value}}', { value: uptime }) : null,
-    buildStatusSummary(buildStatus)
+    buildStatusSummary(t, buildStatus)
   ]
     .filter(Boolean)
     .join(' · ')

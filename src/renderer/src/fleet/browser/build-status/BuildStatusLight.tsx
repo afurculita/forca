@@ -34,18 +34,20 @@ export function BuildStatusLight({
   )
 }
 
+type Translate = ReturnType<typeof useTranslate>
+
 /** For the badge's tooltip: `build failed: <first line>` or `rebuilding`; null when built. */
-export function buildStatusSummary(status: FleetBuildStatus | null): string | null {
+export function buildStatusSummary(t: Translate, status: FleetBuildStatus | null): string | null {
   if (status?.state === 'building') {
-    return translate('fleet.buildStatus.building', 'rebuilding')
+    return t('fleet.buildStatus.building', 'rebuilding')
   }
   if (status?.state !== 'error') {
     return null
   }
   const line = firstBuildErrorLine(status.error)
   return line
-    ? translate('fleet.buildStatus.failedWith', 'build failed: {{value}}', { value: line })
-    : translate('fleet.buildStatus.failed', 'build failed')
+    ? t('fleet.buildStatus.failedWith', 'build failed: {{value}}', { value: line })
+    : t('fleet.buildStatus.failed', 'build failed')
 }
 
 /** The build's state at the top of the badge's menu; a failed build can go to the room's agent. */
