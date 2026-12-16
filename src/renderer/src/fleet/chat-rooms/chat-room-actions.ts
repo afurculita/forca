@@ -1,10 +1,7 @@
-import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { setGroupRatioThroughLayoutOwner } from '@/runtime/workspace-layout/commands/tab-group-layout-owner-commands'
-import { openNewTerminalTabInWorkspace } from '@/store/terminals/tabs/creation/terminal-active-workspace-creation'
-import { translate } from '@/i18n/i18n'
 import { paneAllowedKinds, paneTabKindOf, paneTakesKind } from '../pane-tab-kinds/pane-tab-kinds'
 import {
   DEFAULT_ROOM_RATIO,
@@ -305,29 +302,6 @@ export function toggleFleetChatRoomTree(): boolean {
   const rooms = useChatRooms.getState()
   rooms.setTreeOpen(view.chat, rooms.rooms[view.chat]?.treeOpen === false)
   return true
-}
-
-/** "+" in a room: a new page or terminal in its right pane. The watcher makes it the room's. */
-export function newChatRoomTab(worktreeId: string, kind: 'browser' | 'terminal'): void {
-  const view = currentChatRoomView(worktreeId)
-  if (!view) {
-    return
-  }
-  useChatRooms.getState().setAllTabsFor(null)
-  if (kind === 'terminal') {
-    void openNewTerminalTabInWorkspace(useAppStore.getState, worktreeId, view.right)
-    return
-  }
-  void useAppStore
-    .getState()
-    .openNewBrowserTabInActiveWorkspace(view.right)
-    .catch((error: unknown) => {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : translate('fleet.chatRooms.newPageFailed', 'Could not open a new page')
-      )
-    })
 }
 
 /** The divider seam: a room's split keeps the chat at 25–70% and saves each room's width. */

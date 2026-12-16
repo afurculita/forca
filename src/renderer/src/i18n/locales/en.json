@@ -36694,7 +36694,8 @@
         "line": "Shared with every room in this space",
         "closedToast": "Closed in all rooms",
         "dropHint": "Drop to share",
-        "agentsCanType": "Agents can type"
+        "agentsCanType": "Agents can type",
+        "group": "Shared with all rooms"
       },
       "chips": {
         "showBeside": "Show beside the chat",
@@ -36806,6 +36807,14 @@
       "empty": {
         "title": "Nothing open yet",
         "body": "Pages, terminals and files this chat opens show up here."
+      },
+      "head": {
+        "fill": "Fill the room with this view",
+        "unfill": "Show the chat again",
+        "hide": "Hide the view",
+        "showView": "Show the view",
+        "path": "Where this view came from",
+        "unfold": "Show the whole path"
       }
     },
     "spaces": {
