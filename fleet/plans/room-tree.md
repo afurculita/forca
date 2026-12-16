@@ -1,6 +1,6 @@
 # Plan: a room's views live only in the sidebar, as a tree
 
-Status: approved 2026-12-16. Steps 1 to 4 built and committed 2026-12-16.
+Status: approved 2026-12-16. Steps 1 to 5 built 2026-12-16.
 
 Decisions (user, 2026-12-16):
 
@@ -64,7 +64,8 @@ Picks in the mockup: sidebar "A · Focus path", header "Breadcrumb".
 
 - ⌃Tab and ⌃⇧Tab move through the room's views in sidebar order.
 - ⌘W closes the view and focuses its parent.
-- ⌘[ and ⌘] go back and forward through what you looked at in this room.
+- ⌃⌘[ and ⌃⌘] go back and forward through what you looked at in this room (⌘[ and ⌘] stay page
+  back/forward).
 - ⌘\ hides or shows the right side.
 
 ## What exists today
@@ -145,6 +146,14 @@ Each step ships on its own and keeps the app working.
      all rooms" with Undo.
 5. **Keys and focus.** ⌃Tab in tree order, ⌘W to the parent, ⌘[ and ⌘] history, ⌘\ hide. When the
    agent opens a view, focus stays and the view is marked new.
+   - Built 2026-12-16. Room history uses ⌃⌘[ and ⌃⌘] (decided 2026-12-16): ⌘[ and ⌘] keep page
+     back/forward and terminal pane focus. The keys are macOS only by default
+     (`src/shared/fleet/chat-rooms/room-keys-keybindings.ts`); actions in `room-key-actions.ts`,
+     history in `room-history-model.ts`. ⌃Tab order is the Shared group, then the tree. Closing the
+     view on screen shows its parent first, through a seam in the close command
+     (`showRoomParentBeforeClose`), so it works for ⌘W, the header ✕ and the sidebar ✕. A page the
+     agent opens stays behind when the room already shows a view (`agent-drive-room-rule.ts`). e2e:
+     third test in `tests/e2e/fleet/room-tree.spec.ts`.
 6. **Rooms that start from a page, file or terminal.** Key a room by its root tab, not only by a
    `ChatKey`. "Ask about this…" adds the room's one chat under the root. This is the largest
    change, so it comes after the tree works for chat rooms.

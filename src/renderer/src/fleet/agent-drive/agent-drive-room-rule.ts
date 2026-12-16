@@ -32,6 +32,13 @@ function isTabOnScreen(worktreeId: string, tabId: string): boolean {
   return group?.activeTabId === tabId
 }
 
+function roomShowsAnotherView(worktreeId: string, right: string, pageTabId: string): boolean {
+  const shown = useAppStore
+    .getState()
+    .groupsByWorktree[worktreeId]?.find((group) => group.id === right)?.activeTabId
+  return Boolean(shown) && shown !== pageTabId
+}
+
 /** Shows the page on the room's right once the layout has moved it there. */
 function showPageInRoom(worktreeId: string, chat: ChatKey, pageTabId: string): void {
   whenTabsLand(
@@ -58,13 +65,19 @@ function joinChatRoom(
   chatTabId: string
 ): { pageOnScreen: boolean; chatOnScreen: boolean } {
   const pageOnScreen = isTabOnScreen(worktreeId, pageTabId)
-  const chatOnScreen =
-    isTabOnScreen(worktreeId, chatTabId) || currentChatRoomView(worktreeId)?.chat === chat
+  const room = currentChatRoomView(worktreeId)
+  const chatOnScreen = isTabOnScreen(worktreeId, chatTabId) || room?.chat === chat
+  // A room already showing a view keeps it: the page waits in the tree with its new dot
+  // (fleet/plans/room-tree.md, step 5). An empty room shows the page.
+  const keepShown =
+    !pageOnScreen && room?.chat === chat && roomShowsAnotherView(worktreeId, room.right, pageTabId)
   useChatTabOwners.getState().link(worktreeId, pageTabId, chat, 'agent')
   useChatRooms.getState().setOn(chat, true)
   if (arrangeNow({ pageOnScreen, chatOnScreen })) {
     arrangeChatRoom(worktreeId, chatTabId)
-    showPageInRoom(worktreeId, chat, pageTabId)
+    if (!keepShown) {
+      showPageInRoom(worktreeId, chat, pageTabId)
+    }
   }
   return { pageOnScreen, chatOnScreen }
 }

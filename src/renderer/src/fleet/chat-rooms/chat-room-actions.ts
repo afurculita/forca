@@ -14,7 +14,6 @@ import {
   rightNeighbourLeaf,
   roomSplitPath,
   roomTabsInStripOrder,
-  stepTabId,
   type ChatRoomPanes,
   type ChatRoomView
 } from './chat-room-model'
@@ -272,25 +271,6 @@ export function selectChatRoomTab(worktreeId: string, chatTabId: string, tabId: 
     useChatRooms.getState().setLastTab(chat, tabId)
     arrangeChatRoom(worktreeId, chatTabId)
   }
-}
-
-/** ⌃Tab and ⌃⇧Tab in a room step through its right side. False outside a room. */
-export function stepFleetChatRoomTab(direction: 1 | -1): boolean {
-  const view = activeChatRoomView()
-  if (!view) {
-    return false
-  }
-  const state = useAppStore.getState()
-  const right = state.groupsByWorktree[view.worktreeId]?.find((group) => group.id === view.right)
-  const next = stepTabId(
-    roomTabIds(view.worktreeId, view.chat, view.right),
-    right?.activeTabId ?? null,
-    direction
-  )
-  if (next) {
-    state.activateTab(next, { worktreeId: view.worktreeId })
-  }
-  return true
 }
 
 /** The tree shortcut: opens or closes the tree of the room on screen. False outside a room. */

@@ -30,6 +30,7 @@ import { useChatRooms } from './chat-room-store'
 import { setChatRoomMode } from './chat-room-actions'
 import { registerFleetSpaces } from '../spaces/register-spaces'
 import { registerFleetAgentDrive } from '../agent-drive/register-agent-drive'
+import { registerRoomHistory } from './room-key-actions'
 import { bringAgentOpenedPageIntoRoom } from '../agent-drive/agent-drive-room-rule'
 import { offerToCloseChatTabs } from '../browser/sidebar-tabs/chat-close-offer'
 
@@ -200,6 +201,7 @@ export function registerFleetChatRoomOwners(): () => void {
     registerFleetSpaces(),
     registerFleetAgentDrive(),
     registerFleetSharedTerminalGuard(),
+    registerRoomHistory(),
     window.api.fleet?.chatRooms.onTabOwner(onTabOwner) ?? (() => {})
   ]
   document.addEventListener('pointerdown', onPointerDown, true)

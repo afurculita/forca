@@ -289,3 +289,113 @@ test("a room's right side shows the path to its view instead of a tab strip", as
     server.close()
   }
 })
+
+// fleet/plans/room-tree.md, step 5: a view the agent opens waits in the tree; ⌃Tab follows the
+// tree; ⌃⌘[ and ⌃⌘] go back and forward; ⌘\ hides the view; closing a view shows its parent.
+test("a room's keys follow its tree and history, and closing a view shows its parent", async ({
+  electronApp,
+  orcaPage
+}) => {
+  const T = { timeout: 30_000 }
+  const server = createServer((request, response) => {
+    response.setHeader('content-type', 'text/html')
+    response.end(`<title>Page ${request.url}</title><h1>${request.url}</h1>`)
+  })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const address = server.address()
+  const base = `http://127.0.0.1:${typeof address === 'object' && address ? address.port : 0}`
+  try {
+    await waitForSessionReady(orcaPage)
+    await waitForActiveWorktree(orcaPage)
+    const chat = await startChat(orcaPage, 'room')
+    const key = `session:${chat.sessionId}`
+    const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
+    const env = {
+      ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('ORCA_'))),
+      ORCA_USER_DATA_PATH: userDataPath
+    }
+    const cli = (args: string[], extra: Record<string, string>) =>
+      run(process.execPath, [path.join(process.cwd(), 'out', 'cli', 'index.js'), ...args], {
+        env: { ...env, ...extra }
+      })
+    const where = ['--worktree', `id:${chat.worktreeId}`, '--json']
+    const asChat = { ORCA_AGENT_SESSION_ID: chat.sessionId }
+    const openPage = async (name: string, extra: Record<string, string>): Promise<string> => {
+      await cli(['tab', 'create', '--url', `${base}/${name}`, ...where], extra)
+      let id: string | null = null
+      await expect
+        .poll(async () => (id = await pageTabId(orcaPage, chat.worktreeId, `${base}/${name}`)), T)
+        .not.toBeNull()
+      return id ?? ''
+    }
+    const made = await cli(['terminal', 'create', ...where], asChat)
+    const terminal = /"tabId"\s*:\s*"([^"]+)"/.exec(made.stdout)?.[1] ?? ''
+    const tree = orcaPage.locator(`[data-forca-space-chats] [data-chat-room-tree="${key}"]`)
+    const row = (id: string) => tree.locator(`[data-chat-room-tree-row="${id}"]`)
+    await expect(row(terminal)).toBeVisible(T)
+    const served = await openPage('served', { ORCA_TAB_ID: terminal })
+    await makeChatRoom(orcaPage, key)
+    await row(served).click()
+    const head = orcaPage.locator('[data-room-view-head]')
+    const showing = (id: string) =>
+      expect(head.locator(`[data-room-view-current="${id}"]`)).toBeVisible(T)
+    await showing(served)
+
+    // The agent opens a page: the room keeps showing the served page; the new one waits, marked new.
+    const later = await openPage('later', asChat)
+    await expect(row(later).locator('[data-chat-room-tree-new]')).toBeVisible(T)
+    await orcaPage.waitForTimeout(1500)
+    await showing(served)
+
+    // ⌃Tab follows the tree: terminal, its page, then the later page.
+    const chatBox = orcaPage.locator('[data-native-chat-root="true"]').last().getByRole('textbox')
+    const press = async (keys: string) => {
+      await chatBox.click({ force: true })
+      await orcaPage.keyboard.press(keys)
+    }
+    await press('Control+Tab')
+    await showing(later)
+    await press('Control+Shift+Tab')
+    await showing(served)
+    await press('Control+Shift+Tab')
+    await showing(terminal)
+
+    // History so far: served, later, served, terminal. Back twice, then forward.
+    await press('Control+Meta+BracketLeft')
+    await showing(served)
+    await press('Control+Meta+BracketLeft')
+    await showing(later)
+    await press('Control+Meta+BracketRight')
+    await showing(served)
+
+    // ⌘\ hides the view, and shows it again.
+    await press('Meta+Backslash')
+    await expect(head).toHaveCount(0, T)
+    await press('Meta+Backslash')
+    await expect(head).toBeVisible(T)
+    await showing(served)
+
+    // Closing the view on screen shows its parent.
+    await head.locator('[data-room-view-close]').click()
+    await expect(row(served)).toHaveCount(0, T)
+    await showing(terminal)
+
+    // ⌘W in a terminal opened from the view on screen closes it and shows that view again.
+    await head.locator('[data-room-view-add]').click()
+    await orcaPage.getByRole('menuitem', { name: 'New terminal' }).click()
+    await expect(head.locator('[data-room-view-current]')).not.toHaveAttribute(
+      'data-room-view-current',
+      terminal,
+      T
+    )
+    const added =
+      (await head.locator('[data-room-view-current]').getAttribute('data-room-view-current')) ?? ''
+    await expect(head.locator(`[data-room-view-crumb="${terminal}"]`)).toBeVisible(T)
+    await orcaPage.locator('.xterm-helper-textarea').last().focus()
+    await orcaPage.keyboard.press('Meta+w')
+    await expect(row(added)).toHaveCount(0, T)
+    await showing(terminal)
+  } finally {
+    server.close()
+  }
+})
