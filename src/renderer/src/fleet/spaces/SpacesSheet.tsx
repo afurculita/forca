@@ -33,10 +33,15 @@ import { SpaceMenu, SpaceMenuDialogs } from './SpaceMenu'
 import { OrcaNote } from '../mascot/OrcaMascot'
 import { FindIconsButton } from './icons'
 import { SpaceDragContext, useDockDrag, useSpaceDraggable } from './SpaceDragContext'
+import {
+  groupCardSections,
+  SheetViewSwitch,
+  treeCardSections,
+  useSheetTree,
+  type CardSection
+} from './SheetTree'
 
 const RECENT_LIMIT = 4
-
-type CardSection = { key: string; name: string; spaces: SpaceInfo[]; recent: boolean }
 
 /** Moves the selection to the card left, right, above or below, by where the cards sit. */
 function nextCard(
@@ -188,6 +193,7 @@ function SheetBody(): React.JSX.Element {
   const byId = useMemo(() => new Map(spaces.map((space) => [space.id, space])), [spaces])
   const spaceIds = useMemo(() => spaces.map((space) => space.id), [spaces])
   const counts = sheetFilterCounts(spaceIds, status, pinned)
+  const { view, hasTree, treeView, tree } = useSheetTree(spaceIds)
 
   const keep = (id: string): boolean =>
     passesSheetFilter(filter, status.get(id), pinned.has(id)) &&
@@ -207,14 +213,15 @@ function SheetBody(): React.JSX.Element {
       })
     }
   }
-  for (const section of sections) {
-    const kept = section.projects.flatMap((project) => {
-      const space = byId.get(project.id)
-      return space && keep(space.id) ? [space] : []
+  const keptSpaces = (ids: readonly string[]): SpaceInfo[] =>
+    ids.flatMap((id) => {
+      const space = byId.get(id)
+      return space && keep(id) ? [space] : []
     })
-    if (kept.length > 0) {
-      cardSections.push({ key: `g:${section.id}`, name: section.name, spaces: kept, recent: false })
-    }
+  if (treeView) {
+    cardSections.push(...treeCardSections(tree, keptSpaces, (id) => byId.get(id)?.name ?? id, t))
+  } else {
+    cardSections.push(...groupCardSections(sections, keptSpaces))
   }
   const keys = cardSections.flatMap((section) =>
     section.spaces.map((space) => `${section.key}:${space.id}`)
@@ -308,6 +315,7 @@ function SheetBody(): React.JSX.Element {
             </button>
           ))}
         </div>
+        {hasTree ? <SheetViewSwitch view={view} onPick={() => setSelected(null)} /> : null}
         <div data-forca-space-sheet-actions className="flex items-center gap-1.5">
           <FindIconsButton />
         </div>

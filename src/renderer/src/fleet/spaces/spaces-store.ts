@@ -56,6 +56,7 @@ type SpacesState = SpacesSaved & {
   setNeedsYou: (on: boolean) => void
   setLinksIn: (linksIn: SpacesSaved['linksIn']) => void
   setChatSort: (chatSort: SpacesSaved['chatSort']) => void
+  setSheetView: (sheetView: SpacesSaved['sheetView']) => void
   /** The space on screen changed: note when the old one was left and the new one's workspace. */
   enter: (space: SpaceId, worktreeId: string | null, now: number) => void
   markAsleep: (pageIds: readonly string[]) => void
@@ -64,7 +65,7 @@ type SpacesState = SpacesSaved & {
 
 function saved(state: SpacesState): SpacesSaved {
   const { on, docked, lastWorktree, sleepAfter, needsYou, finishedAfterMs, swipeOn } = state
-  const { foldedGroups, linksIn, chatSort } = state
+  const { foldedGroups, linksIn, chatSort, sheetView } = state
   return {
     on,
     docked,
@@ -75,7 +76,8 @@ function saved(state: SpacesState): SpacesSaved {
     swipeOn,
     foldedGroups,
     linksIn,
-    chatSort
+    chatSort,
+    sheetView
   }
 }
 
@@ -130,6 +132,7 @@ export const useSpaces = create<SpacesState>((set, get) => {
     setNeedsYou: (needsYou) => update({ needsYou }),
     setLinksIn: (linksIn) => update({ linksIn }),
     setChatSort: (chatSort) => update({ chatSort }),
+    setSheetView: (sheetView) => update({ sheetView }),
     enter: (space, worktreeId, now) => {
       const { current, leftAt, lastWorktree } = get()
       const nextLeftAt = { ...leftAt }
