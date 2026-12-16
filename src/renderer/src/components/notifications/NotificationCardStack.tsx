@@ -7,6 +7,8 @@ import {
   registerNotificationCardLayoutVarReader,
   setNotificationCardLayoutVar
 } from '@/lib/notifications/notification-card-layout-vars'
+import { useLeftPaneNotificationArea } from '@/lib/notifications/left-pane-notification-area'
+import { trackSidebarLiveWidth } from '@/components/sidebar/chrome/sidebar-live-width'
 
 // Why: overflow-visible lets card shadows spread without a clipped rectangular box; scrolling activates only when overflowing.
 const STACK_STYLE: React.CSSProperties = {
@@ -16,6 +18,7 @@ const STACK_STYLE: React.CSSProperties = {
 
 export function NotificationCardStack({ children }: { children: ReactNode }): React.JSX.Element {
   const stackRef = useRef<HTMLDivElement>(null)
+  const area = useLeftPaneNotificationArea()
 
   useEffect(() => {
     const stack = stackRef.current
@@ -23,6 +26,7 @@ export function NotificationCardStack({ children }: { children: ReactNode }): Re
       return
     }
     const unregister = registerNotificationCardLayoutVarReader(stack)
+    const untrackSidebarWidth = trackSidebarLiveWidth(stack)
     // Why publish: toasts share this corner and would otherwise render behind the cards (z-50).
     const publish = (): void => {
       const height = stack.offsetHeight
@@ -61,6 +65,7 @@ export function NotificationCardStack({ children }: { children: ReactNode }): Re
       observer.disconnect()
       window.removeEventListener('resize', publish)
       setNotificationCardLayoutVar(NOTIFICATION_CARD_STACK_HEIGHT_VAR, null)
+      untrackSidebarWidth?.()
       unregister()
     }
   }, [])
@@ -68,8 +73,9 @@ export function NotificationCardStack({ children }: { children: ReactNode }): Re
   return (
     <div
       ref={stackRef}
-      style={STACK_STYLE}
-      className="notification-card-stack pointer-events-none fixed right-0 z-50 flex empty:hidden w-[calc(360px_+_1.5rem)] sm:w-[calc(360px_+_2rem)] max-w-full flex-col-reverse gap-3 overflow-visible px-3 sm:px-4 scrollbar-sleek data-overflowing:overflow-y-auto data-overflowing:pt-3 [&>*]:pointer-events-auto [&>*]:relative [&>*]:z-[calc(10_-_sibling-index())] [&>*]:shrink-0 max-[480px]:left-0 max-[480px]:w-auto [&_[data-slot=card]]:border-(--notice-border) [&_[data-slot=card]]:shadow-notice"
+      // Why left: notifications sit over the left sidebar so they never cover the work in the middle.
+      style={{ ...STACK_STYLE, left: area.left, width: area.width }}
+      className="notification-card-stack pointer-events-none fixed z-50 flex empty:hidden max-w-full flex-col-reverse gap-3 overflow-visible px-3 sm:px-4 scrollbar-sleek data-overflowing:overflow-y-auto data-overflowing:pt-3 [&>*]:pointer-events-auto [&>*]:relative [&>*]:z-[calc(10_-_sibling-index())] [&>*]:shrink-0 [&_[data-slot=card]]:border-(--notice-border) [&_[data-slot=card]]:shadow-notice"
     >
       {children}
     </div>
