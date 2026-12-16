@@ -1,5 +1,5 @@
-import React from 'react'
-import { ArrowDownUp, Check, Plus } from 'lucide-react'
+import React, { useEffect, useMemo, useState } from 'react'
+import { ArrowDownUp, Check, ChevronRight, Plus } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import {
   DropdownMenu,
@@ -24,6 +24,11 @@ import {
 import type { SpaceWorkspace } from './space-workspaces'
 import { newChatInSpace } from './space-actions'
 import { SpaceChatRow } from './SpaceRows'
+import { splitArchived, staleArchiveKeys } from './chat-archive'
+import { useChatArchive } from './chat-archive-store'
+
+const lastActivityAt = (chat: DashboardAgentRow): number =>
+  Math.max(chat.entry.updatedAt, chat.startedAt)
 
 const EMPTY_NOTE: Record<ChatView, string> = {
   all: 'No chats yet.',
@@ -35,10 +40,12 @@ const EMPTY_NOTE: Record<ChatView, string> = {
 /**
  * Every chat of the project, from all its workspaces, however old. Chats that need you sit on top
  * with an amber mark. Chips narrow the list; the sort menu picks the order, and it is remembered.
+ * Archived chats leave the list (and its counts) until they do something again; a line at the
+ * bottom shows them.
  */
 export function SpaceChatsSection({
   space,
-  chats,
+  chats: allChats,
   workspaces,
   filter,
   now,
@@ -53,11 +60,27 @@ export function SpaceChatsSection({
 }): React.JSX.Element {
   const sort = useSpaces((state) => state.chatSort)
   const view: ChatView = filter ?? 'all'
+  const marks = useChatArchive((state) => state.archived)
+  const [showArchived, setShowArchived] = useState(false)
+  const { shown: chats, archived } = useMemo(
+    () => splitArchived(allChats, (chat) => marks[chat.paneKey], lastActivityAt),
+    [allChats, marks]
+  )
+  // A chat that did something since it was archived is back for good: drop its mark.
+  useEffect(() => {
+    const stale = staleArchiveKeys(
+      marks,
+      new Map(allChats.map((chat) => [chat.paneKey, lastActivityAt(chat)]))
+    )
+    if (stale.length > 0) {
+      useChatArchive.getState().unarchive(stale)
+    }
+  }, [allChats, marks])
   const counts = countChats(chats)
   const names = new Map(workspaces.map((workspace) => [workspace.id, workspace.displayName]))
   const workspaceName = (chat: DashboardAgentRow): string => names.get(chat.tab.worktreeId) ?? ''
   const shown = listChats(chats, view, sort, {
-    lastActivityAt: (chat) => Math.max(chat.entry.updatedAt, chat.startedAt),
+    lastActivityAt,
     workspaceName
   })
   const setView = (next: ChatView): void =>
@@ -107,7 +130,9 @@ export function SpaceChatsSection({
       ) : null}
       {shown.length === 0 ? (
         <div className="flex items-center gap-1.5 px-2.5 py-1 text-[12px] text-muted-foreground">
-          <span className="min-w-0 truncate">{EMPTY_NOTE[view]}</span>
+          <span className="min-w-0 truncate">
+            {view === 'all' && archived.length > 0 ? 'Every chat is archived.' : EMPTY_NOTE[view]}
+          </span>
           {filter ? (
             <button
               type="button"
@@ -152,6 +177,51 @@ export function SpaceChatsSection({
           })}
         </div>
       )}
+      {archived.length > 0 ? (
+        <ArchivedChats
+          chats={archived}
+          now={now}
+          open={showArchived}
+          onToggle={() => setShowArchived(!showArchived)}
+        />
+      ) : null}
+    </div>
+  )
+}
+
+/** The archived chats, folded under one line at the bottom of the list. */
+function ArchivedChats({
+  chats,
+  now,
+  open,
+  onToggle
+}: {
+  chats: readonly DashboardAgentRow[]
+  now: number
+  open: boolean
+  onToggle: () => void
+}): React.JSX.Element {
+  return (
+    <div data-forca-space-archived className="px-1 pt-1">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={onToggle}
+        className="flex h-6 w-full items-center gap-1 rounded-md px-1.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground"
+      >
+        <ChevronRight
+          aria-hidden
+          className={cn('size-3 shrink-0 transition-transform', open && 'rotate-90')}
+        />
+        <span>{chats.length === 1 ? '1 archived chat' : `${chats.length} archived chats`}</span>
+      </button>
+      {open ? (
+        <div className="opacity-70">
+          {chats.map((chat) => (
+            <SpaceChatRow key={chat.paneKey} row={chat} now={now} />
+          ))}
+        </div>
+      ) : null}
     </div>
   )
 }
