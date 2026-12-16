@@ -38110,6 +38110,12 @@
       "copy": "Copy stable address",
       "copyHttps": "Copy https address",
       "httpsHint": "Trusted only inside Forca"
+    },
+    "elementSource": {
+      "noSource": "No source found for this element.",
+      "component": "Component: {{name}}",
+      "noSourceHelp": "The page did not say which file made it. A dev build of React, Vue or Svelte does.",
+      "opened": "Opened {{file}}:{{line}}"
     }
   },
   "projectSetup": {

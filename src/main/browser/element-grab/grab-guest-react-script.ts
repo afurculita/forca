@@ -1,7 +1,11 @@
+// Forca fork (LOCAL-267): Vue, Svelte and React 19 sources for the picked element too.
+import { GRAB_ELEMENT_SOURCE_SCRIPT } from '../../fleet/browser/element-source-scripts'
+
 // Escape the arrow in the guest source to keep the entire script one-byte in V8 and IPC.
 const PATH_SEPARATOR = ' \\u2192 '
 
-export const GRAB_GUEST_REACT_SCRIPT = `  function isElementFixed(el) {
+export const GRAB_GUEST_REACT_SCRIPT = `${GRAB_ELEMENT_SOURCE_SCRIPT}
+  function isElementFixed(el) {
     var current = el;
     while (current && current !== document.body) {
       var position = window.getComputedStyle(current).position;
@@ -141,7 +145,7 @@ export const GRAB_GUEST_REACT_SCRIPT = `  function isElementFixed(el) {
         selectedText: getSelectedText(doc) || null,
         isFixed: isElementFixed(outerFrame || el),
         reactComponents: react.reactComponents,
-        sourceFile: react.sourceFile,
+        sourceFile: react.sourceFile || forcaGrabSourceFile(el),
         textSnippet: getTextSnippet(el),
         htmlSnippet: getHtmlSnippet(el),
         attributes: getSafeAttributes(el),
