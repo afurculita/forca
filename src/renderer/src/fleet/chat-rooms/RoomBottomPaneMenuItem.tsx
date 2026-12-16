@@ -14,7 +14,7 @@ import { roomBottomPaneState } from './room-right-panes'
  */
 export function RoomBottomPaneMenuItem({ view }: { view: ChatRoomView }): React.JSX.Element {
   const t = useTranslate()
-  const entry = useRoomBottomPane((s) => s.byWorkspace[view.worktreeId])
+  const entry = useRoomBottomPane((s) => s.byRoom[view.chat])
   const status = useAppStoreKey('layoutByWorktree', (layouts) =>
     roomBottomPaneState(layouts[view.worktreeId], view, entry)
   )

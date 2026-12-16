@@ -199,6 +199,16 @@ Each step ends with unit tests, an e2e check, and a screenshot check in the runn
      terminals or reloading pages? Today every room uses the same groups, so this is new ground.
    - Proof: room A split down, room B not split. The dev server shows at the bottom in A and in
      B's only right pane. Switching back and forth keeps its output.
+   - Done. The spike showed a pane left out of the drawn layout keeps its page (no reload) and its
+     terminal output. A pane made while a room is on screen is that room's own
+     (`forca.chatRooms.roomPanes.v1`); the main right pane and older panes are every room's. Each
+     room draws main's layout without other rooms' own panes (`drawn-split-paths.ts`; each drawn
+     split keeps its real path for its divider). A shared tab in a pane the room leaves out comes
+     to its main right pane and keeps `home`; it goes back when home shows. Main closes a pane
+     once its last tab moves out and never saves empty panes, so a bottom pane holding only shared
+     tabs is made again (same size) when its room comes back. The bottom pane is per room now
+     (`forca.chatRooms.bottomPane.v2`). When the main right pane closes, the pane that took its
+     place becomes it.
 
 Steps 1–4 work with today's one-right-pane rooms and can ship first. Step 5 is the biggest risk.
 Step 6 needs step 5. Step 7 needs step 5.
