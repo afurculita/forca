@@ -141,6 +141,15 @@ the store and the leave/auto-open glue in `reading-site-memory.ts`. Small choice
 three choices per row (nine with Auto); a pick on a page with no site (not http/https) stays with that
 page only. e2e: `tests/e2e/fleet/reading-sites.spec.ts`.
 
+**✦ Ask on a selection built (2026-12-16).** Selecting text in the reading view shows a small
+✦ Ask above it (under it near the view's top). It hides while the mouse drags, when the selection
+goes, and when the tab chat is off in Settings. A press keeps the selection; the chat over the page
+opens with the page and selection chips, the cursor in its box. An earlier × on either chip is
+undone, since this ask is on purpose. In a room whose chat floats over the tab, that window turns
+to Quick. The page text the chat sends is the reading view's clean article
+(`reading-context-text.ts`, landed with the Wikipedia work). Code: `ReadingAskSelection.tsx`,
+`tab-chat/tab-chat-selection.ts`. e2e: `tests/e2e/fleet/reading-ask.spec.ts`.
+
 ## Risks
 
 - Pages that build their text late (apps, infinite feeds): the readable check runs after the page

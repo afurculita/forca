@@ -1,11 +1,12 @@
 // Forca fork: overlay seam for reading mode (fleet/plans/reading-mode.md, step 1): the reading
 // view over each pane of this workspace whose page has it open. It also starts the watch that keeps
-// the site of a tab closed while in the view (step 3).
-import { useEffect } from 'react'
+// the site of a tab closed while in the view, and ✦ Ask on a selection (step 3).
+import { Fragment, useEffect } from 'react'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { readingPageInPane } from './reading-actions'
 import { useReading } from './reading-store'
 import { watchClosedReadingPages } from './reading-site-memory'
+import { ReadingAskSelection } from './ReadingAskSelection'
 import { ReadingView } from './ReadingView'
 
 const PANE_SEP = '\u0001'
@@ -41,7 +42,10 @@ export function ReadingLayer({
         const [groupId = '', pageId = ''] = pane.split(PART_SEP)
         const article = open[pageId]
         return article ? (
-          <ReadingView key={pageId} groupId={groupId} pageId={pageId} article={article} />
+          <Fragment key={pageId}>
+            <ReadingView groupId={groupId} pageId={pageId} article={article} />
+            <ReadingAskSelection worktreeId={worktreeId} groupId={groupId} pageId={pageId} />
+          </Fragment>
         ) : null
       })}
     </>
