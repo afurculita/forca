@@ -209,7 +209,7 @@ export function BrowserPageToolbar({
           trailing={
             <>
               {/* Forca fork: the local server badge. */}
-              <DevServerBadge url={currentBrowserUrl} />
+              <DevServerBadge url={currentBrowserUrl} browserTabId={workspaceId} />
               <BrowserPasswordSaveButton browserPageId={browserPageId} isActive={isActive} />
               <BrowserPageStateChips
                 browserPageId={browserPageId}

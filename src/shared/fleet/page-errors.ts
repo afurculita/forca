@@ -3,7 +3,8 @@ import { isLocalPageUrl } from './local-pages'
 /** IPC for the error count on local tabs (LOCAL-262). */
 export const FLEET_PAGE_ERROR_CHANNELS = {
   changed: 'fleet:pageErrors:changed',
-  list: 'fleet:pageErrors:list'
+  list: 'fleet:pageErrors:list',
+  failedRequests: 'fleet:pageErrors:failedRequests'
 } as const
 
 export type FleetPageErrorCounts = {
@@ -14,8 +15,19 @@ export type FleetPageErrorCounts = {
   requests: number
 }
 
+/** One failed request on a local page, for the server log's "jump to that moment" (LOCAL-264). */
+export type FleetFailedRequest = {
+  /** When the page reported it, in ms since epoch. */
+  at: number
+  /** The HTTP status, or null for a network error. */
+  status: number | null
+  url: string
+}
+
 export type FleetPageErrorsApi = {
   list: () => Promise<FleetPageErrorCounts[]>
+  /** The page's failed requests since it last loaded, oldest first. */
+  failedRequests: (browserPageId: string) => Promise<FleetFailedRequest[]>
   onChanged: (listener: (counts: FleetPageErrorCounts) => void) => () => void
 }
 
@@ -65,4 +77,20 @@ export function classifyConsoleError(
     // Not a URL: count it as a request anyway.
   }
   return path.endsWith('/favicon.ico') ? null : 'request'
+}
+
+/**
+ * Status and address of a failed request, from the in-page watcher's line
+ * (`[forca] failed request 404 http://…`) or Chromium's own console error.
+ */
+export function parseFailedRequest(
+  message: string,
+  sourceUrl: string
+): { status: number | null; url: string } {
+  const watched = /^\[forca\] failed request (\d+) (\S+)/.exec(message)
+  if (watched) {
+    return { status: Number(watched[1]), url: watched[2] ?? sourceUrl }
+  }
+  const status = /status of (\d{3})\b/.exec(message)
+  return { status: status ? Number(status[1]) : null, url: sourceUrl }
 }

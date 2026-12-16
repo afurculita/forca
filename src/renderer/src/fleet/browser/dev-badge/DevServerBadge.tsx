@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Copy, RotateCw, Square, SquareTerminal } from 'lucide-react'
+import { Copy, PanelBottom, RotateCw, Square, SquareTerminal } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   DropdownMenu,
@@ -29,6 +29,7 @@ import {
 } from './dev-badge-model'
 import { rememberDevServer } from './dev-server-memory'
 import { useLocalNameIsThisMac } from './use-local-name-is-this-mac'
+import { setServerLogView, useServerLogView } from '../server-log/server-log-state'
 import {
   canRestartFromBadge,
   canStopFromBadge,
@@ -55,10 +56,17 @@ async function readInfo(pid: number | undefined): Promise<ReadInfo | null> {
 /**
  * Forca fork (LOCAL-255): on a page served from this Mac, shows `:3000 · vite` in the address bar.
  * Its menu names the workspace that runs the server and how long it has run, and can open its
- * terminal, restart it, stop it, or copy its address.
+ * terminal, show its log under the page (LOCAL-264), restart it, stop it, or copy its address.
  */
-export function DevServerBadge({ url }: { url: string }): React.JSX.Element | null {
+export function DevServerBadge({
+  url,
+  browserTabId
+}: {
+  url: string
+  browserTabId: string
+}): React.JSX.Element | null {
   const t = useTranslate()
+  const logView = useServerLogView(browserTabId)
   const ports = useAppStoreKey('workspacePortScansByKey', (scans) => scans[LOCAL_SCAN_KEY]?.ports)
   const localNameIsThisMac = useLocalNameIsThisMac(url)
   const port = useMemo(
@@ -240,6 +248,14 @@ export function DevServerBadge({ url }: { url: string }): React.JSX.Element | nu
             {terminal
               ? t('fleet.devBadge.openTerminal', 'Open its terminal')
               : t('fleet.devBadge.noTerminal', 'Not started in a Forca terminal')}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onSelect={() => setServerLogView(browserTabId, logView === 'open' ? null : 'open')}
+          >
+            <PanelBottom />
+            {logView === 'open'
+              ? t('fleet.serverLog.hide', 'Hide server log')
+              : t('fleet.serverLog.show', 'Show server log')}
           </DropdownMenuItem>
           {restartPtyId && pid ? (
             <DropdownMenuItem
