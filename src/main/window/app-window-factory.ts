@@ -31,6 +31,7 @@ import {
 import { fullWindowChromeOptions, fullWindowPreloadArguments } from './full-window-options'
 import { rememberWindowMaterial } from './presentation/window-material-suppression'
 import { usesNativeTitleBarOverlay } from './presentation/window-title-bar-overlay'
+import { forcaBrandShown } from '../../shared/fleet/forca-brand'
 import { applyAsyncWindowIcon } from './desktop-integration/async-window-icon'
 import {
   clampUIZoomLevel,
@@ -140,7 +141,7 @@ export function openAppWindow(options: OpenAppWindowOptions): BrowserWindow {
     height: savedBounds?.height ?? size.height,
     ...(savedBounds ? { x: savedBounds.x, y: savedBounds.y } : {}),
     ...minimum,
-    title: options.title(),
+    title: forcaBrandShown(options.title()), // Forca fork: the window title says Forca
     show: initiallyShown,
     autoHideMenuBar: true,
     ...(companion
@@ -289,7 +290,7 @@ export function openAppWindow(options: OpenAppWindowOptions): BrowserWindow {
   })
   const updateTitle = (): void => {
     if (!window.isDestroyed()) {
-      window.setTitle(options.title())
+      window.setTitle(forcaBrandShown(options.title())) // Forca fork
     }
   }
   mainI18n.on('languageChanged', updateTitle)

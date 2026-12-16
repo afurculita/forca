@@ -1,5 +1,6 @@
 import type { BrowserWindow } from 'electron'
 import { isAgentStatusState } from '../../shared/agent-status/contracts/agent-status-types'
+import { forcaBrandShown } from '../../shared/fleet/forca-brand'
 import {
   MAIN_WINDOW_KEY,
   type WorkspaceIdentity
@@ -102,7 +103,7 @@ export function installWindowTitleCoordinator(source: WindowTitleSource): {
       }
       preventHtmlTitleOverwrite(entry.window)
       try {
-        entry.window.setTitle(title)
+        entry.window.setTitle(forcaBrandShown(title)) // Forca fork: the title says Forca
       } catch {
         // Ignore disposed windows during shutdown.
       }

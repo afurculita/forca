@@ -37,6 +37,9 @@ Goal: one Forca that runs the newest code all the time, at the cost of the insta
 - Secrets: a dev build renames itself "Orca Dev" before startup, so Electron reads the Keychain key
   "Orca Dev Safe Storage". On the real profile, live-only mode skips that rename and keeps the
   packaged key "orca Safe Storage". macOS asks once to let Forca Dev use it.
+- Names: the live build is "Forca" (menu bar, Dock, About, window title). The installed app
+  moves to "/Applications/Forca Backup.app"; the daily update keeps it current there. The Dock
+  launcher takes the name "/Applications/Forca.app", so Spotlight and the Dock show one Forca.
 - Found on the way: a leftover terminal helper from the orca-dev profile keeps the dev bundle "in
   use", and the launcher will not rebuild a bundle in use. The switch stops those helpers first.
 

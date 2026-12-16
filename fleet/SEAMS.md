@@ -738,12 +738,14 @@ one-line hook over editing upstream code.
 
 ## Forca name in shown text
 
-Every translated text (window and main process) says Forca instead of Orca as it is shown, so the source keeps upstream's wording and syncs never conflict. Only the capitalised word changes; `orca` commands, `orca://` links, paths, the profile folder and the Keychain key stay. Text written straight into code without translation (mostly messages to agents and the CLI) still says Orca.
+Every translated text (window and main process) says Forca instead of Orca as it is shown, so the source keeps upstream's wording and syncs never conflict. Only the capitalised word changes; `orca` commands, `orca://` links, paths, the profile folder and the Keychain key stay. Window titles are wrapped too. Other text written straight into code without translation (mostly messages to agents and the CLI) still says Orca.
 
-| Upstream file                           | Seam                                                                                                                                      | On conflict                                                                               |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `src/shared/i18n/orca-i18n-instance.ts` | Import, `i18n.use(forcaBrandPostProcessor)` and `postProcess: [FORCA_BRAND_POST_PROCESSOR]` in `init` (`src/shared/fleet/forca-brand.ts`) | Re-add the three lines; `forca-brand.test.ts` checks catalog, default and filled-in text. |
-| `src/renderer/index.html`               | `<title>Forca</title>`                                                                                                                    | Take upstream's line and change the title again.                                          |
+| Upstream file                            | Seam                                                                                                                                      | On conflict                                                                               |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `src/shared/i18n/orca-i18n-instance.ts`  | Import, `i18n.use(forcaBrandPostProcessor)` and `postProcess: [FORCA_BRAND_POST_PROCESSOR]` in `init` (`src/shared/fleet/forca-brand.ts`) | Re-add the three lines; `forca-brand.test.ts` checks catalog, default and filled-in text. |
+| `src/renderer/index.html`                | `<title>Forca</title>`                                                                                                                    | Take upstream's line and change the title again.                                          |
+| `src/main/window/app-window-factory.ts`  | `forcaBrandShown(options.title())` in the window options and in `updateTitle`, plus the import                                            | Native window titles are written in code, not translated; wrap them again.                |
+| `src/main/window/window-title-status.ts` | `entry.window.setTitle(forcaBrandShown(title))`, plus the import                                                                          | The same, for titles that show agent status.                                              |
 
 ## Tasks in the chat
 
