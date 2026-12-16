@@ -37155,6 +37155,19 @@
       "label": "Suggested next steps",
       "actionTitle": "Sends: {{message}}\nAlt-click to edit it first.",
       "dismiss": "Hide suggestions"
+    },
+    "chatWorktrees": {
+      "title": "Where new chats work",
+      "description": "A chat in its own worktree gets a new branch, so two agents never edit the same files. It shows under its workspace in the sidebar.",
+      "here": "This workspace",
+      "own": "Own worktree",
+      "ownWhenBusy": "Own worktree when busy",
+      "displayName": "Chat from {{name}}",
+      "createFailed": "Could not make a worktree for the chat.",
+      "keywordWorktree": "worktree",
+      "keywordBranch": "branch",
+      "keywordParallel": "parallel",
+      "keywordChat": "new chat"
     }
   },
   "projectSetup": {

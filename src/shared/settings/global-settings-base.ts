@@ -140,6 +140,8 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     experimentalSharedMemory?: boolean
     /** Forca fork: the Memory button on the app rail; shown unless turned off. */
     showMemoryButton?: boolean
+    /** Forca fork: where a new agent chat works; absent means this workspace (fleet/plans/chat-worktrees.md). */
+    chatWorkspace?: 'here' | 'own' | 'own-when-busy'
   } & WslDriveRuntimeAskSetting &
   WslBridgeRemovalNoticeSetting &
   WslRuntimeRetiredNoticeSetting & {

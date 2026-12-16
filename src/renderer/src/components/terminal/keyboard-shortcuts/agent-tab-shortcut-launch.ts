@@ -1,5 +1,5 @@
 import { toast } from 'sonner'
-import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
+import { launchChatPerSetting } from '../../../fleet/chat-worktrees/chat-worktree-launch'
 
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
 import { translate } from '@/i18n/i18n'
@@ -18,7 +18,8 @@ function launchAgentTab(
   agent: TuiAgent,
   { groupId, focusIntent }: AgentTabLaunchContext
 ): void {
-  launchAgentInNewTabWithOutcome({
+  // Forca fork: the setting can start the chat in its own worktree (fleet/plans/chat-worktrees.md).
+  launchChatPerSetting({
     requestId: createNonSecureContextUuid(),
     focusIntent,
     agent,

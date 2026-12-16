@@ -1,0 +1,187 @@
+// Forca fork: a new chat can work in its own worktree, a child of the workspace it was started from
+// (fleet/plans/chat-worktrees.md, phase 1).
+import { toast } from 'sonner'
+import { useAppStore } from '@/store/index'
+import type { AppState } from '@/store/types'
+import { translate } from '@/i18n/i18n'
+import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
+import { resolveOwner } from '@/lib/workspace/ownership/resolve-owner'
+import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
+import { confirmWorkspaceSetupDecision } from '@/lib/workspace/creation/setup/workspace-setup-trust'
+import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
+import { selectWorktreeActivityStatus } from '@/components/sidebar/workspace-card/activity/use-worktree-activity-status'
+import { slugifyForWorkspaceName } from '../../../../shared/workspace/naming/workspace-name'
+import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/workspace/identity/floating-workspace-id'
+import { pickApprovedSetupHashes } from '../../../../shared/worktree/creation/approved-setup-hashes'
+import { setupHooksCreateSource } from '../../../../shared/worktree/setup-hooks-create-source'
+import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
+import {
+  chatNeedsOwnWorktree,
+  chatWorkspaceChoice,
+  chatWorktreeName
+} from '../../../../shared/fleet/chat-worktrees/chat-workspace-choice'
+
+type LaunchArgs = Parameters<typeof launchAgentInNewTabWithOutcome>[0]
+
+type BranchSource = {
+  repoId: string
+  branch: string
+  name: string
+  hostId: ExecutionHostId | undefined
+}
+
+/** The workspace a chat worktree can branch from: a local git worktree on a branch. */
+function branchSource(state: AppState, worktreeId: string): BranchSource | null {
+  if (worktreeId === FLOATING_TERMINAL_WORKTREE_ID) {
+    return null
+  }
+  const worktree = state.getKnownWorktreeById(worktreeId)
+  const branch = worktree?.branch?.trim().replace(/^refs\/heads\//, '')
+  const repo = state.repos.find((entry) => entry.id === worktree?.repoId)
+  if (!worktree || !branch || worktree.isArchived || worktree.isBare || !repo) {
+    return null
+  }
+  if (repo.kind === 'folder') {
+    return null
+  }
+  const owner = resolveOwner(state, { workspaceId: worktreeId })
+  // Why: a workspace another window or server owns would need its launch sent there; keep those here.
+  if (owner.kind !== 'resolved' || owner.owner.endpoint.kind === 'environment') {
+    return null
+  }
+  return {
+    repoId: worktree.repoId,
+    branch,
+    name: worktree.displayName || branch,
+    hostId: owner.owner.at
+  }
+}
+
+/** True when the setting says a chat started in this workspace gets its own worktree. */
+export function wantsOwnChatWorktree(worktreeId: string): boolean {
+  const state = useAppStore.getState()
+  const choice = chatWorkspaceChoice(state.settings?.chatWorkspace)
+  if (choice === 'here') {
+    return false
+  }
+  const status = selectWorktreeActivityStatus(state, worktreeId)
+  return chatNeedsOwnWorktree(choice, {
+    canBranch: branchSource(state, worktreeId) !== null,
+    busy: status === 'working' || status === 'permission'
+  })
+}
+
+/** Makes a child worktree of `worktreeId` on a new branch from its branch. Null (with a toast) on failure. */
+export async function createChatWorktree(worktreeId: string): Promise<string | null> {
+  const store = useAppStore.getState()
+  const source = branchSource(store, worktreeId)
+  if (!source) {
+    return null
+  }
+  const confirmed = await confirmWorkspaceSetupDecision(
+    useAppStore.getState,
+    source.repoId,
+    'inherit',
+    source.hostId,
+    () => false,
+    undefined,
+    setupHooksCreateSource({ baseBranch: source.branch })
+  )
+  if (confirmed === 'cancelled') {
+    return null
+  }
+  const name = chatWorktreeName(
+    slugifyForWorkspaceName(source.name),
+    createNonSecureContextUuid().slice(0, 4)
+  )
+  const displayName = translate('fleet.chatWorktrees.displayName', 'Chat from {{name}}', {
+    name: source.name
+  })
+  try {
+    const created = await store.createWorktree(
+      source.repoId,
+      name,
+      source.branch,
+      confirmed.setupDecision,
+      undefined,
+      'terminal_context_menu',
+      displayName,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { executionHostId: source.hostId, ...pickApprovedSetupHashes(confirmed) }
+    )
+    const childId = created.worktree.id
+    // The sidebar nests it under the workspace it came from; a failed nesting still leaves a usable worktree.
+    await useAppStore
+      .getState()
+      .assignWorktreeParent(childId, {
+        parentWorktreeId: worktreeId,
+        ...(source.hostId ? { executionHostId: source.hostId } : {})
+      })
+      .catch(() => undefined)
+    return childId
+  } catch (error) {
+    toast.error(
+      readIpcErrorDetail(error) ??
+        translate('fleet.chatWorktrees.createFailed', 'Could not make a worktree for the chat.')
+    )
+    return null
+  }
+}
+
+/** Starts the chat in a new child worktree; if that can't be made, starts it here as asked.
+ *  `onWorkspace` hears where the chat went before it opens. */
+export async function launchChatInOwnWorktree(
+  launch: LaunchArgs,
+  onWorkspace?: (worktreeId: string) => void
+): Promise<void> {
+  const childId = await createChatWorktree(launch.worktreeId)
+  if (!childId) {
+    onWorkspace?.(launch.worktreeId)
+    launchAgentInNewTabWithOutcome(launch)
+    return
+  }
+  // The captured focus and pane group belong to the old workspace.
+  launch.focusIntent?.cancel()
+  const { focusIntent: _focus, groupId: _group, ...rest } = launch
+  onWorkspace?.(childId)
+  launchAgentInNewTabWithOutcome({
+    ...rest,
+    worktreeId: childId,
+    beforeSurfaceOpen: () =>
+      activateAndRevealWorktree(childId, {
+        sidebarRevealBehavior: 'auto',
+        providesInitialSurface: true
+      }) !== false
+  })
+}
+
+/** The one call entry points use: starts here, or in its own worktree when the setting says so. */
+export function launchChatPerSetting(
+  launch: LaunchArgs,
+  onWorkspace?: (worktreeId: string) => void
+): void {
+  if (wantsOwnChatWorktree(launch.worktreeId)) {
+    void launchChatInOwnWorktree(launch, onWorkspace)
+    return
+  }
+  onWorkspace?.(launch.worktreeId)
+  launchAgentInNewTabWithOutcome(launch)
+}
