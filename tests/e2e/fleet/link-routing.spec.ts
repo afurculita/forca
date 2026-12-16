@@ -64,7 +64,13 @@ test('outside links go to the tab already open, and to the workspace of their re
     const chip = orcaPage.getByTestId('fleet-link-landing-chip')
     await expect(chip).toContainText('It was already open here')
     // Past the toast's slide-in, so the picture shows the whole chip.
-    await orcaPage.waitForTimeout(600)
+    await chip.evaluate((element) =>
+      Promise.all(
+        (element.closest('[data-sonner-toast]') ?? element)
+          .getAnimations({ subtree: true })
+          .map((animation) => animation.finished)
+      )
+    )
     await orcaPage.screenshot({ path: testInfo.outputPath('already-open-chip.png') })
 
     // Undo goes back to where you were.
