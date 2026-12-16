@@ -100,7 +100,8 @@ export const fleetApi: FleetApi = {
         listener(event)
       ipcRenderer.on(FLEET_DEV_SERVER_CHANNELS.portClash, handler)
       return () => ipcRenderer.removeListener(FLEET_DEV_SERVER_CHANNELS.portClash, handler)
-    }
+    },
+    guess: (folder) => ipcRenderer.invoke(FLEET_DEV_SERVER_CHANNELS.guess, folder)
   },
   tabChat: {
     onSendAsk: (listener) => {

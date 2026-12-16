@@ -8,12 +8,15 @@ import type { BrowserNewTabServerContext } from '@/components/browser-pane/new-t
 import type { WorkspaceLinkedItemRow } from '@/components/sidebar/workspace-card/review/workspace-hover-attachments'
 import { getProviderChecksOutcome } from '../../../../../shared/source-control/checks/provider-check-summary'
 import { FleetServerRow } from './FleetServerRow'
+import { StartDevServerRow } from '../dev-start/StartDevServerRow'
 import { FleetRowWithActions, FleetNewTabSection, FOCUS_RING } from './new-tab-ui'
 import { failingChecksUrl, type ProjectLinks } from './project-links'
 import { providerName } from './project-links-line'
 
 export function FleetWorkspaceSection({
   worktreeId,
+  worktreePath,
+  workspaceName,
   label,
   detail,
   servers: { servers, runtimeTarget, openInPlace },
@@ -21,9 +24,12 @@ export function FleetWorkspaceSection({
   projectLinks,
   branch,
   agentLinks,
-  onOpenUrl
+  onOpenUrl,
+  onServerReady
 }: {
   worktreeId: string
+  worktreePath: string
+  workspaceName: string
   label: string
   detail: string
   servers: BrowserNewTabServerContext
@@ -32,6 +38,8 @@ export function FleetWorkspaceSection({
   branch: string | null
   agentLinks?: React.ReactNode
   onOpenUrl: (url: string) => void
+  /** Opens a started dev server's page while this New Tab page still shows (LOCAL-261). */
+  onServerReady: (url: string) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const [othersOpen, setOthersOpen] = useState(false)
@@ -58,12 +66,19 @@ export function FleetWorkspaceSection({
         {own.length > 0 ? (
           own.map((server) => serverRow(server, false))
         ) : (
-          <p className="px-3 py-1.5 text-xs text-muted-foreground">
-            {t(
-              'fleet.browserNewTab.noServer',
-              'No dev server is running here. Start one in a terminal and it shows up in this list.'
-            )}
-          </p>
+          // Start it from here when its command is known (LOCAL-261).
+          <StartDevServerRow
+            worktree={{ id: worktreeId, path: worktreePath, name: workspaceName }}
+            onOpenUrl={onServerReady}
+            fallback={
+              <p className="px-3 py-1.5 text-xs text-muted-foreground">
+                {t(
+                  'fleet.browserNewTab.noServer',
+                  'No dev server is running here. Start one in a terminal and it shows up in this list.'
+                )}
+              </p>
+            }
+          />
         )}
         {reviews.map((row) => (
           <ReviewRow key={row.key} row={row} onOpenUrl={onOpenUrl} />

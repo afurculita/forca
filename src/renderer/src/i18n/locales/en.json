@@ -37768,6 +37768,20 @@
       "dismiss": "Dismiss",
       "terminalBusy": "Its terminal still runs something. Stop that first.",
       "runningOn": "Running it again on :{{port}} (PORT={{port}})."
+    },
+    "devStart": {
+      "title": "Start dev server",
+      "menu": "Start dev server",
+      "detail": "{{command}} · {{from}}",
+      "detailWithPort": "{{command}} · {{from}} · opens :{{port}}",
+      "fromLastRun": "what ran here last",
+      "fromFile": "from {{file}}",
+      "waiting": "Running {{command}} in a terminal there. This tab opens the page when it answers.",
+      "timedOut": "No server showed up yet. Look at its terminal.",
+      "failed": "It could not start here.",
+      "started": "Starting {{command}} in {{workspace}}",
+      "ready": "The server in {{workspace}} answers on :{{port}}",
+      "open": "Open"
     }
   },
   "projectSetup": {
