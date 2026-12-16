@@ -2,7 +2,6 @@ import { defineFixture } from '../../component-fixtures/component-fixture'
 import type { AgentMemoryOverview } from '../../../../shared/agent-memory/agent-memory-overview-types'
 import { mergeAgentMemoryTopics } from '../../../../shared/agent-memory/agent-memory-topics'
 import { MemoryPageBody } from './MemoryPage'
-import { MemoryKnowledge } from './MemoryKnowledge'
 import type { MemoryKnowledgeRpc } from './memory-page-rpc'
 
 const you = [
@@ -55,60 +54,66 @@ const overview: AgentMemoryOverview = {
     thisMachine: 'mac'
   },
   topics: mergeAgentMemoryTopics([{ id: 'reading', name: 'Reading', about: 'Reading habits' }]),
-  private: { keep: true }
+  private: { keep: true },
+  current: 'project:forca',
+  knowledge: [
+    {
+      name: 'release-checklist.md',
+      title: 'Release checklist',
+      updated: '2026-12-16T09:00:00Z',
+      snippet: 'Run the full test suite'
+    },
+    {
+      name: 'naming.md',
+      title: 'Naming',
+      updated: '2026-12-10T09:00:00Z',
+      snippet: 'The app is called Forca. Use the short name in every new string.'
+    }
+  ]
 }
 
 const refresh = async (): Promise<void> => {}
+const onYou = { kind: 'shelf', key: 'you' } as const
 
-// You: the starter topics, one row each, plus a topic an agent added (Reading).
-export const topics = defineFixture({
-  width: 1100,
-  render: () => <MemoryPageBody overview={overview} refresh={refresh} />
+// You: the waiting fact, the add box, and the topics as cards.
+export const youHome = defineFixture({
+  width: 1200,
+  render: () => <MemoryPageBody overview={overview} refresh={refresh} initialView={onYou} />
 })
 
-// A private topic open: kept on this Mac only, so it has no loading choice.
-export const privateTopicOpen = defineFixture({
-  width: 1100,
-  render: () => <MemoryPageBody overview={overview} refresh={refresh} initialTopic="health" />
-})
-
-// One topic open: its facts, the add box and when agents read it.
+// A topic open in its panel: facts with their kind, when agents read it, and an add box.
 export const topicOpen = defineFixture({
-  width: 1100,
-  render: () => <MemoryPageBody overview={overview} refresh={refresh} initialTopic="tools-setup" />
-})
-
-const notes: Record<string, string> = {
-  'release-checklist.md':
-    '# Release checklist\n\n- Run the full test suite\n- Build for Mac and Linux\n- Write the release notes in plain English\n',
-  'naming.md': '# Naming\n\nThe app is called Forca. Use the short name in every new string.\n'
-}
-const knowledgeRpc: MemoryKnowledgeRpc = {
-  list: async () => [
-    { name: 'release-checklist.md', title: 'Release checklist', updated: '2026-12-16T09:00:00Z' },
-    { name: 'naming.md', title: 'Naming', updated: '2026-12-10T09:00:00Z' }
-  ],
-  read: async (name) => notes[name] ?? '',
-  write: async (note) => note.name ?? 'new.md',
-  remove: async () => undefined
-}
-
-// The Knowledge tab: general notes on the left; pick one to read it.
-export const knowledgeTab = defineFixture({
-  width: 1100,
+  width: 1200,
   render: () => (
     <MemoryPageBody
       overview={overview}
       refresh={refresh}
-      initialTab="knowledge"
-      knowledge={<MemoryKnowledge rpc={knowledgeRpc} />}
+      initialView={{ ...onYou, topic: 'tools-setup' }}
     />
   )
 })
 
-// Opened from a project's workspace: that project's shelf, empty, shows where facts go.
+// A private topic: kept on this Mac only, so it has no loading choice.
+export const privateTopicOpen = defineFixture({
+  width: 1200,
+  render: () => (
+    <MemoryPageBody
+      overview={overview}
+      refresh={refresh}
+      initialView={{ ...onYou, topic: 'health' }}
+    />
+  )
+})
+
+// The project in use, as the page opens from its workspace: every kind, facts in full.
+export const projectInUse = defineFixture({
+  width: 1200,
+  render: () => <MemoryPageBody overview={overview} refresh={refresh} />
+})
+
+// A project with nothing yet still shows where each kind of fact goes.
 export const emptyProject = defineFixture({
-  width: 1100,
+  width: 1200,
   render: () => (
     <MemoryPageBody
       overview={{
@@ -117,6 +122,76 @@ export const emptyProject = defineFixture({
         current: 'project:new'
       }}
       refresh={refresh}
+    />
+  )
+})
+
+const notes: Record<string, string> = {
+  'release-checklist.md':
+    '# Release checklist\n\nBefore any release, in this order.\n\n## Build\n\n- Run the full test suite\n- Build for Mac and Linux\n\n## Ship\n\n- Write the release notes in plain English\n',
+  'naming.md': '# Naming\n\nThe app is called Forca. Use the short name in every new string.\n'
+}
+const knowledgeRpc: MemoryKnowledgeRpc = {
+  list: async () => overview.knowledge ?? [],
+  read: async (name) => notes[name] ?? '',
+  write: async (note) => note.name ?? 'new.md',
+  remove: async () => undefined
+}
+
+// General notes, one open: read as a document, with Edit.
+export const generalNotes = defineFixture({
+  width: 1200,
+  render: () => (
+    <MemoryPageBody
+      overview={overview}
+      refresh={refresh}
+      initialView={{ kind: 'notes', note: 'release-checklist.md' }}
+      knowledgeRpc={knowledgeRpc}
+    />
+  )
+})
+
+const line = (text: string) => ({ line: text, after: null })
+const at = new Date(2026, 11, 16, 9, 12).getTime()
+
+// History: a timeline by day, with Undo.
+export const history = defineFixture({
+  width: 1200,
+  render: () => (
+    <MemoryPageBody
+      overview={overview}
+      refresh={refresh}
+      initialView={{ kind: 'history' }}
+      historyLoad={async () => [
+        {
+          id: 'a',
+          at,
+          scope: 'project:forca',
+          by: { kind: 'tidy-up' },
+          author: 'nightly review',
+          chat: null,
+          undoable: true,
+          change: {
+            added: [line('- 2026-12-16 Lesson: cp is aliased to cp -i; use \\cp -f')],
+            removed: []
+          }
+        },
+        {
+          id: 'b',
+          at: at - 86_400_000,
+          scope: 'you',
+          by: { kind: 'tidy-up' },
+          author: 'Claude chat "LinkedIn"',
+          chat: null,
+          undoable: true,
+          change: {
+            added: [
+              line('- 2026-12-15 Rule: Ask recruiters for the full job description · topic: career')
+            ],
+            removed: [line('- 2026-12-10 Rule: Ask recruiters for the JD')]
+          }
+        }
+      ]}
     />
   )
 })

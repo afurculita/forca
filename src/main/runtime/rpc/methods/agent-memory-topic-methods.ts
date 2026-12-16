@@ -8,6 +8,7 @@ import {
 import { agentMemoryOverview } from '../../../agent-memory/agent-memory-overview'
 import {
   agentMemory,
+  agentMemoryKnowledge,
   agentMemoryPrivate,
   agentMemoryScopes,
   agentMemoryTopics
@@ -50,7 +51,8 @@ export const AGENT_MEMORY_TOPIC_METHODS = [
         reflect: await lastAgentMemoryReflect(),
         sync: await agentMemorySyncStatus(),
         topics: await agentMemoryTopics().list(),
-        private: { keep: await store.keeps() }
+        private: { keep: await store.keeps() },
+        knowledge: await agentMemoryKnowledge().list()
       }
     }
   }),

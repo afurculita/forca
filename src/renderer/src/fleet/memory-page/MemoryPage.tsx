@@ -1,74 +1,125 @@
-// Forca fork: the Memory page. Memory: shelves on the left (You, each project); on the right a
-// shelf's topics, one row each, or one topic's facts; Inbox and History sit in the header.
-// Knowledge: the general knowledge base's notes. It opens on the project of the workspace in use.
+// Forca fork: the Memory page. One list on the left (search, You, projects, General notes, Inbox,
+// History); on the right the chosen one. It opens on the project of the workspace in use.
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { History, Inbox } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { RailPage } from '@/components/rail-page/RailPage'
 import { RailPageHeader } from '@/components/rail-page/RailPageHeader'
 import { useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/class-names'
-import { BotMemoryHistory } from '@/components/settings/bots/BotMemoryHistory'
 import { MemoryInboxList } from '@/components/settings/memory/MemoryInboxList'
 import {
   memoryErrorMessage,
   memorySettingsRpc
 } from '@/components/settings/memory/memory-settings-rpc'
 import type { AgentMemoryOverview } from '../../../../shared/agent-memory/agent-memory-overview-types'
+import type { AgentMemoryHistoryRowView } from '../../../../shared/agent-memory/agent-memory-overview-types'
 import { closeMemoryPage, type MemoryPageTab, useMemoryPageTarget } from './memory-page-open'
-import { MemoryKnowledge } from './MemoryKnowledge'
+import type { MemoryKnowledgeRpc } from './memory-page-rpc'
 import { memoryShelves } from './memory-page-shelves'
-import { MemoryShelfNav } from './MemoryShelfNav'
-import { MemoryTopicFacts } from './MemoryTopicFacts'
-import { MemoryTopicRows } from './MemoryTopicRows'
-import { useMemoryHistory } from './use-memory-history'
-
-type Panel = 'memory' | 'inbox' | 'history'
+import { MemoryHistoryView } from './MemoryHistoryView'
+import { MemoryKnowledge } from './MemoryKnowledge'
+import { MemoryNav, type MemoryView } from './MemoryNav'
+import { MemoryProjectView } from './MemoryProjectView'
+import { MemorySearchResults } from './MemorySearchResults'
+import { MemoryYouView } from './MemoryYouView'
 
 export function MemoryPageBody({
   overview,
   refresh,
   initialTopic = null,
   initialTab = 'memory',
-  knowledge
+  initialView,
+  knowledgeRpc,
+  historyLoad
 }: {
   overview: AgentMemoryOverview
   refresh: () => Promise<void>
-  /** A topic of the first shelf to open first (fixtures). */
+  /** A You topic to open first. */
   initialTopic?: string | null
   initialTab?: MemoryPageTab
-  /** The Knowledge tab, given by fixtures; else the live one. */
-  knowledge?: React.ReactNode
+  /** Fixtures: where to start. */
+  initialView?: MemoryView
+  /** Fixtures: the notes' and history's calls. */
+  knowledgeRpc?: MemoryKnowledgeRpc
+  historyLoad?: () => Promise<AgentMemoryHistoryRowView[]>
 }): React.JSX.Element {
   const t = useTranslate()
-  const [tab, setTab] = useState<MemoryPageTab>(initialTab)
-  const [shelfKey, setShelfKey] = useState(overview.current ?? 'you')
-  const [topicId, setTopicId] = useState<string | null>(initialTopic)
-  const [panel, setPanel] = useState<Panel>('memory')
+  const [view, setView] = useState<MemoryView>(
+    initialView ??
+      (initialTab === 'knowledge'
+        ? { kind: 'notes' }
+        : { kind: 'shelf', key: overview.current ?? 'you', topic: initialTopic })
+  )
+  const [query, setQuery] = useState('')
   const shelves = useMemo(() => memoryShelves(overview), [overview])
   const labels = useMemo(
     () => new Map(overview.scopes.map((scope) => [scope.key, scope.label])),
     [overview]
   )
-  const history = useMemoryHistory(labels)
-  const shelf = shelves.find((entry) => entry.key === shelfKey) ?? shelves[0]
-  const topic = shelf?.topics.find((entry) => entry.id === topicId) ?? null
+  const notes = overview.knowledge ?? []
   const version = overview.scopes.map((entry) => entry.text).join('\n')
+  const go = (next: MemoryView): void => {
+    setQuery('')
+    setView(next)
+  }
+  const shelf =
+    view.kind === 'shelf' ? (shelves.find((entry) => entry.key === view.key) ?? shelves[0]) : null
 
-  const toggle = (next: Panel): void => setPanel((current) => (current === next ? 'memory' : next))
-  const headerButton = (id: Panel, label: string, icon: React.ReactNode, count?: number) => (
-    <Button
-      variant="outline"
-      size="sm"
-      aria-pressed={panel === id}
-      className={cn(panel === id && 'bg-accent text-accent-foreground')}
-      onClick={() => toggle(id)}
-    >
-      {icon}
-      {label}
-      {count ? <span className="tabular-nums text-muted-foreground">{count}</span> : null}
-    </Button>
-  )
+  const main = (): React.ReactNode => {
+    if (query.trim()) {
+      return (
+        <MemorySearchResults query={query.trim()} shelves={shelves} notes={notes} onOpen={go} />
+      )
+    }
+    switch (view.kind) {
+      case 'notes':
+        return (
+          <MemoryKnowledge
+            key={view.note ?? ''}
+            rpc={knowledgeRpc}
+            initialNote={view.note ?? null}
+            refresh={refresh}
+          />
+        )
+      case 'inbox':
+        return (
+          <>
+            <h1 className="mb-4 text-[21px] font-semibold tracking-tight">
+              {t('fleet.memoryPage.inbox', 'Inbox')}
+            </h1>
+            <MemoryInboxList entries={overview.inbox} labels={labels} onChanged={refresh} />
+          </>
+        )
+      case 'history':
+        return (
+          <MemoryHistoryView
+            labels={labels}
+            version={version}
+            refresh={refresh}
+            {...(historyLoad ? { load: historyLoad } : {})}
+          />
+        )
+      case 'shelf':
+        if (!shelf) {
+          return null
+        }
+        return shelf.kind === 'you' ? (
+          <MemoryYouView
+            key={`you:${view.topic ?? ''}`}
+            topics={shelf.topics}
+            inbox={overview.inbox}
+            initialTopic={view.topic ?? null}
+            onSeeInbox={() => go({ kind: 'inbox' })}
+            refresh={refresh}
+          />
+        ) : (
+          <MemoryProjectView
+            key={shelf.key}
+            shelf={shelf}
+            current={shelf.key === overview.current}
+            refresh={refresh}
+          />
+        )
+    }
+  }
 
   return (
     <RailPage as="main" className="outline-none">
@@ -79,84 +130,22 @@ export function MemoryPageBody({
           tooltip: t('fleet.memoryPage.close', 'Close'),
           onClose: closeMemoryPage
         }}
-        scope={
-          <div role="tablist" className="flex items-center gap-0.5 rounded-md bg-muted p-0.5">
-            {(['memory', 'knowledge'] as const).map((id) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={tab === id}
-                onClick={() => setTab(id)}
-                className={cn(
-                  'rounded px-2 py-0.5 text-xs text-muted-foreground',
-                  tab === id && 'bg-background text-foreground shadow-xs'
-                )}
-              >
-                {id === 'memory'
-                  ? t('fleet.memoryPage.tabMemory', 'Memory')
-                  : t('fleet.memoryPage.tabKnowledge', 'Knowledge')}
-              </button>
-            ))}
-          </div>
-        }
-        actions={
-          tab === 'knowledge' ? null : (
-            <div className="flex items-center gap-1.5">
-              {headerButton(
-                'inbox',
-                t('fleet.memoryPage.inbox', 'Inbox'),
-                <Inbox className="size-3.5" />,
-                overview.inbox.length
-              )}
-              {headerButton(
-                'history',
-                t('fleet.memoryPage.history', 'History'),
-                <History className="size-3.5" />
-              )}
-            </div>
-          )
-        }
       />
-      {tab === 'knowledge' ? (
-        <div className="flex min-h-0 flex-1 overflow-hidden px-[var(--rail-page-gutter)] pt-2 pb-6">
-          {knowledge ?? <MemoryKnowledge />}
-        </div>
-      ) : (
-        <div className="flex min-h-0 flex-1 gap-6 overflow-hidden px-[var(--rail-page-gutter)] pt-2 pb-6">
-          {panel === 'memory' ? (
-            <MemoryShelfNav
-              shelves={shelves}
-              selected={shelf?.key ?? 'you'}
-              onSelect={(key) => {
-                setShelfKey(key)
-                setTopicId(null)
-              }}
-            />
-          ) : null}
-          <div className="min-w-0 max-w-4xl flex-1 overflow-y-auto">
-            {panel === 'inbox' ? (
-              <MemoryInboxList entries={overview.inbox} labels={labels} onChanged={refresh} />
-            ) : panel === 'history' ? (
-              <BotMemoryHistory
-                load={history.load}
-                undo={history.undo}
-                version={version}
-                onChanged={refresh}
-              />
-            ) : shelf && topic ? (
-              <MemoryTopicFacts
-                shelf={shelf}
-                topic={topic}
-                onBack={() => setTopicId(null)}
-                onChanged={refresh}
-              />
-            ) : shelf ? (
-              <MemoryTopicRows topics={shelf.topics} onOpen={setTopicId} />
-            ) : null}
-          </div>
-        </div>
-      )}
+      <div className="flex min-h-0 flex-1 overflow-hidden border-t border-border">
+        <MemoryNav
+          shelves={shelves}
+          current={overview.current ?? null}
+          notes={notes.length}
+          inbox={overview.inbox.length}
+          view={view}
+          onView={go}
+          query={query}
+          onQuery={setQuery}
+        />
+        <section className="relative min-w-0 flex-1 overflow-y-auto px-7 pt-5 pb-8">
+          <div className="max-w-5xl">{main()}</div>
+        </section>
+      </div>
     </RailPage>
   )
 }
@@ -187,7 +176,7 @@ export default function MemoryPage(): React.JSX.Element {
       </RailPage>
     )
   }
-  // A new opening (another project, or the Knowledge tab) starts the page afresh.
+  // A new opening (another project, or the notes) starts the page afresh.
   return (
     <MemoryPageBody
       key={loaded.seq}

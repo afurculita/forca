@@ -1,6 +1,6 @@
 // Forca fork: the Memory page's shelves. You, sorted into its topics, then each project's memory,
-// sorted by kind. Empty starter topics show (so the person sees where things go), except sensitive
-// ones while none are kept, and a project's, which show only while the whole project is empty.
+// sorted by kind. Empty topics show (so the person sees where things go), except sensitive ones
+// while none are kept.
 import { type BotMemoryKind, botMemoryLineKind } from '../../../../shared/bot-memory-line-kinds'
 import { parseBotMemoryFacts } from '../../../../shared/bot-memory-lines'
 import type { AgentMemoryOverview } from '../../../../shared/agent-memory/agent-memory-overview-types'
@@ -29,9 +29,9 @@ export function memoryShelves(overview: AgentMemoryOverview): MemoryShelf[] {
           projectTopicOf(text)
         )
     const factCount = parseBotMemoryFacts(scope.text).length
-    // An empty project shows its topics, so the first fact has somewhere to go.
+    // A project shows all four kinds, each with its add line.
     const showEmpty = (group: AgentMemoryTopicGroup): boolean =>
-      you ? group.sensitive !== true || overview.private.keep : factCount === 0
+      !you || group.sensitive !== true || overview.private.keep
     return {
       key: scope.key,
       kind: you ? 'you' : 'project',
