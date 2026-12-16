@@ -1,7 +1,7 @@
 // Forca fork: while a chat is empty, the composer footer's folder chip is a menu: work here, or in
 // its own worktree (fleet/plans/chat-worktrees.md, phase 2).
 import { useState } from 'react'
-import { Check, ChevronDown, Copy, Folder, GitBranchPlus } from 'lucide-react'
+import { Check, ChevronDown, Copy, Folder, GitBranchPlus, GitMerge } from 'lucide-react'
 import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
@@ -15,13 +15,10 @@ import {
 import { canBranchChatWorktree } from './chat-worktree-launch'
 import { useChatIsEmpty } from './chat-empty-registry'
 import { moveChatToOwnWorktree } from './move-chat-to-worktree'
+import { mergeIntoParent, mergeParentName } from './merge-into-parent-action'
 
-/** True while the footer should show the menu instead of the plain copy chip. */
-export function useChatWorkspaceMenuShown(
-  terminalTabId: string,
-  worktreeId: string | undefined,
-  isWorking: boolean
-): boolean {
+/** True when an empty chat here can move into its own worktree. */
+function useCanMove(terminalTabId: string, worktreeId: string | undefined, isWorking: boolean) {
   const empty = useChatIsEmpty(terminalTabId)
   const canBranch = useAppStore((state) =>
     worktreeId ? canBranchChatWorktree(state, worktreeId) : false
@@ -29,14 +26,30 @@ export function useChatWorkspaceMenuShown(
   return empty && !isWorking && canBranch
 }
 
+/** True while the footer should show the menu instead of the plain copy chip: the chat can move,
+ *  or it works in a worktree that can merge into the one it came from. */
+export function useChatWorkspaceMenuShown(
+  terminalTabId: string,
+  worktreeId: string | undefined,
+  isWorking: boolean
+): boolean {
+  const canMove = useCanMove(terminalTabId, worktreeId, isWorking)
+  const parentName = useAppStore((state) => mergeParentName(state, worktreeId))
+  return canMove || parentName !== null
+}
+
 export function ChatWorkspaceMenu({
   terminalTabId,
+  worktreeId,
+  isWorking,
   label,
   className,
   textClassName,
   onCopy
 }: {
   terminalTabId: string
+  worktreeId: string | undefined
+  isWorking: boolean
   /** The folder name the chip shows. */
   label: string
   className: string
@@ -45,6 +58,8 @@ export function ChatWorkspaceMenu({
 }): React.JSX.Element {
   const t = useTranslate()
   const [moving, setMoving] = useState(false)
+  const canMove = useCanMove(terminalTabId, worktreeId, isWorking)
+  const parentName = useAppStore((state) => mergeParentName(state, worktreeId))
   const move = (): void => {
     setMoving(true)
     void moveChatToOwnWorktree(terminalTabId).finally(() => setMoving(false))
@@ -73,18 +88,40 @@ export function ChatWorkspaceMenu({
           <Check className="size-3.5" aria-hidden />
           {t('fleet.chatWorktrees.workHere', 'Work here')}
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={move}>
-          <GitBranchPlus className="size-3.5" aria-hidden />
-          <span className="flex flex-col">
-            <span>{t('fleet.chatWorktrees.workOwn', 'Work in its own worktree')}</span>
-            <span className="text-2xs text-muted-foreground">
-              {t(
-                'fleet.chatWorktrees.workOwnHint',
-                'A new branch from this one. Your draft comes along.'
-              )}
+        {canMove ? (
+          <DropdownMenuItem onSelect={move}>
+            <GitBranchPlus className="size-3.5" aria-hidden />
+            <span className="flex flex-col">
+              <span>{t('fleet.chatWorktrees.workOwn', 'Work in its own worktree')}</span>
+              <span className="text-2xs text-muted-foreground">
+                {t(
+                  'fleet.chatWorktrees.workOwnHint',
+                  'A new branch from this one. Your draft comes along.'
+                )}
+              </span>
             </span>
-          </span>
-        </DropdownMenuItem>
+          </DropdownMenuItem>
+        ) : null}
+        {parentName && worktreeId ? (
+          <DropdownMenuItem
+            disabled={isWorking}
+            onSelect={() => void mergeIntoParent(worktreeId)}
+            data-forca-chat-merge
+          >
+            <GitMerge className="size-3.5" aria-hidden />
+            <span className="flex flex-col">
+              <span>
+                {t('fleet.chatWorktrees.mergeInto', 'Merge into {{name}}', { name: parentName })}
+              </span>
+              <span className="text-2xs text-muted-foreground">
+                {t(
+                  'fleet.chatWorktrees.mergeHint',
+                  'Rebase onto it, then move it forward. Stops on conflicts or edits not committed.'
+                )}
+              </span>
+            </span>
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={onCopy}>
           <Copy className="size-3.5" aria-hidden />

@@ -28,11 +28,12 @@ type BranchSource = {
   repoId: string
   branch: string
   name: string
+  path: string
   hostId: ExecutionHostId | undefined
 }
 
-/** The workspace a chat worktree can branch from: a local git worktree on a branch. */
-function branchSource(state: AppState, worktreeId: string): BranchSource | null {
+/** The workspace a chat worktree can branch from: a git worktree on a branch that this window owns. */
+export function branchSource(state: AppState, worktreeId: string): BranchSource | null {
   if (worktreeId === FLOATING_TERMINAL_WORKTREE_ID) {
     return null
   }
@@ -54,6 +55,7 @@ function branchSource(state: AppState, worktreeId: string): BranchSource | null 
     repoId: worktree.repoId,
     branch,
     name: worktree.displayName || branch,
+    path: worktree.path,
     hostId: owner.owner.at
   }
 }
