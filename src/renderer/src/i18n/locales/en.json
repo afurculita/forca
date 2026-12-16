@@ -37683,6 +37683,12 @@
       "console": "{{count}} console errors",
       "requests": "{{count}} failed requests",
       "ariaLabel": "{{value}}. Open DevTools"
+    },
+    "popupOverlay": {
+      "badge": "Popup",
+      "close": "Close",
+      "notSecure": "Not secure",
+      "openAsTab": "Open as tab"
     }
   },
   "projectSetup": {

@@ -7,6 +7,8 @@ import type {
 import { discardBrowserPopupContents } from '../../../browser/guest-lifecycle/popups/presentation/browser-popup-native-window'
 import { openPopupWithOriginBar } from '../../../browser/guest-lifecycle/popups/presentation/popup-origin-bar-window'
 import { describeCommittedPopupOrigin } from '../../../browser/guest-lifecycle/popups/presentation/popup-committed-origin'
+import { onFleetGuestVisibilityReport } from '../page-freeze'
+import { trackPopupOverlayTab } from './popup-overlay-tracking'
 import {
   layoutScript,
   popupOverlayChromeUrl,
@@ -19,8 +21,6 @@ import {
   tabRectInWindow,
   type OverlayRect
 } from './popup-overlay-layout'
-
-const TRACK_INTERVAL_MS = 200
 
 type Anchor = { window: BrowserWindow; tabGuest: Electron.WebContents }
 
@@ -112,17 +112,17 @@ export function openPopupOverlay(input: PopupOverlayInput): PopupOriginBarWindow
   let closed = false
   let tabRect: OverlayRect | null = null
   let focusedOnce = false
-  let measuring = false
 
-  const applyLayout = (next: OverlayRect | null): void => {
+  // True when the card moved or hid.
+  const applyLayout = (next: OverlayRect | null): boolean => {
     if (closed || sameRect(tabRect, next)) {
-      return
+      return false
     }
     tabRect = next
     if (!next) {
       chromeView.setVisible(false)
       contentView.setVisible(false)
-      return
+      return true
     }
     const layout = layoutPopupOverlay(next)
     chromeView.setBounds(next)
@@ -135,24 +135,21 @@ export function openPopupOverlay(input: PopupOverlayInput): PopupOriginBarWindow
       focusedOnce = true
       content.focus()
     }
+    return true
   }
-  const measure = (): void => {
-    if (closed || measuring || host.isDestroyed() || tabGuest.isDestroyed()) {
-      return
+  const measure = async (): Promise<boolean> => {
+    if (closed || host.isDestroyed() || tabGuest.isDestroyed()) {
+      return false
     }
-    measuring = true
-    host
-      .executeJavaScript(measureTabScript(tabGuest.id))
-      .then((rect: OverlayRect | null) => {
-        applyLayout(rect ? tabRectInWindow(rect, host.getZoomFactor()) : null)
-      })
-      .catch(() => applyLayout(null))
-      .finally(() => {
-        measuring = false
-      })
+    try {
+      const rect: OverlayRect | null = await host.executeJavaScript(measureTabScript(tabGuest.id))
+      return applyLayout(rect ? tabRectInWindow(rect, host.getZoomFactor()) : null)
+    } catch {
+      return applyLayout(null)
+    }
   }
-  const timer = setInterval(measure, TRACK_INTERVAL_MS)
-  window.on('resize', measure)
+  // A tab switch the user did not click (an agent, a shortcut) still reports its pages' visibility.
+  const stopTracking = trackPopupOverlayTab(window, measure, onFleetGuestVisibilityReport)
 
   const renderChrome = (): void => {
     if (closed || chrome.isDestroyed() || content.isDestroyed()) {
@@ -177,10 +174,9 @@ export function openPopupOverlay(input: PopupOverlayInput): PopupOriginBarWindow
       return
     }
     closed = true
-    clearInterval(timer)
+    stopTracking()
     anchorByPopupContentsId.delete(content.id)
     if (!window.isDestroyed()) {
-      window.off('resize', measure)
       window.contentView.removeChildView(contentView)
       window.contentView.removeChildView(chromeView)
     }
@@ -244,8 +240,6 @@ export function openPopupOverlay(input: PopupOverlayInput): PopupOriginBarWindow
   if (options.loadInitialUrl && !options.webContents) {
     void content.loadURL(input.initialUrl, options.initialLoadOptions).catch(() => {})
   }
-  measure()
-
   return {
     contentWebContents: content,
     close: finish,
