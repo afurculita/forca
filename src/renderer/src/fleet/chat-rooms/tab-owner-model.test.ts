@@ -9,6 +9,8 @@ import {
   MAX_CLOSED_TABS_PER_WORKSPACE,
   ownerThroughTerminal,
   parseTabOwners,
+  releaseTabOwner,
+  setSharedAgentsCanType,
   shareTab,
   unshareTab,
   workspaceOwners,
@@ -34,6 +36,15 @@ describe('tab owner model', () => {
     expect(chatClosedTabs(owners, 'session:s1')).toEqual([
       { ...page('b1'), chat: 'session:s1', by: 'agent', openedAt: 1 }
     ])
+  })
+
+  it('takes a tab out of its chat and leaves its other tabs', () => {
+    let state: TabOwnersByWorkspace = {}
+    state = linkTabOwner(state, 'wt', 'b1', { chat: 'session:s1', by: 'agent', at: 1 })
+    state = linkTabOwner(state, 'wt', 'b2', { chat: 'session:s1', by: 'agent', at: 2 })
+    state = releaseTabOwner(state, 'wt', 'b1')
+    expect(chatOpenTabIds(workspaceOwners(state, 'wt'), 'session:s1')).toEqual(['b2'])
+    expect(releaseTabOwner(state, 'wt', 'b1')).toBe(state)
   })
 
   it('ignores a closing tab that has no owner', () => {
@@ -106,6 +117,24 @@ describe('tab owner model', () => {
 describe('shared tabs', () => {
   const owned = (): TabOwnersByWorkspace =>
     linkTabOwner({}, 'wt', 'b1', { chat: 'session:s1', by: 'agent', at: 1 })
+
+  it('lets agents type into a shared terminal, keeps it through a reload, and only while shared', () => {
+    const shared = shareTab(owned(), 'wt', 'b1', 9)
+    const on = setSharedAgentsCanType(shared, 'wt', 'b1', true)
+    expect(workspaceOwners(on, 'wt').shared.b1).toEqual({
+      at: 9,
+      from: 'session:s1',
+      agentsCanType: true
+    })
+    expect(workspaceOwners(parseTabOwners(on), 'wt').shared.b1?.agentsCanType).toBe(true)
+    expect(setSharedAgentsCanType(on, 'wt', 'b1', true)).toBe(on)
+    expect(workspaceOwners(setSharedAgentsCanType(on, 'wt', 'b1', false), 'wt').shared.b1).toEqual({
+      at: 9,
+      from: 'session:s1'
+    })
+    // Not shared: nothing to change.
+    expect(setSharedAgentsCanType(owned(), 'wt', 'b1', true)).toEqual(owned())
+  })
 
   it('takes the chat link away and remembers it', () => {
     const state = shareTab(owned(), 'wt', 'b1', 9)

@@ -62,3 +62,31 @@ export function shareDropIntent(
   }
   return null
 }
+
+/**
+ * Each workspace's shared terminals that agents may only read, as PTY ids (sorted). A terminal the
+ * person opened to agents ("Agents can type") is left out. Workspaces with none are left out too.
+ */
+export function readOnlySharedPtyIds(
+  owners: Readonly<Record<string, { shared: Readonly<Record<string, { agentsCanType?: true }>> }>>,
+  tabsByWorktree: Readonly<
+    Record<string, readonly { id: string; entityId: string; contentType: string }[] | undefined>
+  >,
+  ptyIdsByTabId: Readonly<Record<string, readonly string[] | undefined>>
+): Map<string, string[]> {
+  const result = new Map<string, string[]>()
+  for (const [worktreeId, workspace] of Object.entries(owners)) {
+    const tabs = tabsByWorktree[worktreeId] ?? []
+    const ptyIds = Object.entries(workspace.shared).flatMap(([tabId, entry]) => {
+      const tab = tabs.find((item) => item.id === tabId)
+      if (entry.agentsCanType || tab?.contentType !== 'terminal') {
+        return []
+      }
+      return [...(ptyIdsByTabId[tab.entityId] ?? ptyIdsByTabId[tab.id] ?? [])]
+    })
+    if (ptyIds.length > 0) {
+      result.set(worktreeId, [...new Set(ptyIds)].sort())
+    }
+  }
+  return result
+}

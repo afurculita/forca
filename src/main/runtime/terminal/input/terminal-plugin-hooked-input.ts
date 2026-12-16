@@ -22,6 +22,7 @@ import {
 } from './terminal-send-plugin-hook'
 
 import { fleetTerminalSendHold } from '../../../fleet/tab-chat/terminal-send-gate'
+import { assertSharedTerminalWritable } from '../../../fleet/shared-tabs/read-only-terminals'
 
 type TerminalSendAction = { text?: string; enter?: boolean; interrupt?: boolean }
 
@@ -36,6 +37,8 @@ export abstract class OrcaRuntimeWithPluginHookedTerminalInput extends OrcaRunti
     action: TerminalSendAction,
     options: RuntimeTerminalWriteOptions
   ): Promise<RuntimeTerminalSend> {
+    // Forca fork: a terminal shared with every room is read-only to agents unless the person allows it.
+    assertSharedTerminalWritable(this.resolveLiveLeafForHandle(handle)?.ptyId, options.inputSource)
     // Forca fork: a terminal handed to a chat agent asks the person before each agent send.
     const fleetHold = fleetTerminalSendHold(handle, action, options)
     if (fleetHold) {
@@ -62,7 +65,8 @@ export abstract class OrcaRuntimeWithPluginHookedTerminalInput extends OrcaRunti
     prompt: string,
     options: RuntimeAgentPromptWriteOptions
   ): Promise<RuntimeTerminalSend> {
-    // Forca fork: same approval as sendTerminal for a terminal handed to a chat agent.
+    // Forca fork: same read-only rule and approval as sendTerminal.
+    assertSharedTerminalWritable(this.resolveLiveLeafForHandle(handle)?.ptyId, options.inputSource)
     const fleetHold = fleetTerminalSendHold(handle, { text: prompt, enter: true }, options)
     if (fleetHold) {
       await fleetHold

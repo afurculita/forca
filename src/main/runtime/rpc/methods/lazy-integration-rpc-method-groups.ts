@@ -129,6 +129,11 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
     ['fleetTabChat.'],
     async () => (await import('./fleet/fleet-tab-chat')).FLEET_TAB_CHAT_METHODS
   ),
+  // Forca fork: shared terminals that agents may only read.
+  prefixRpcMethodGroup(
+    ['fleetSharedTabs.'],
+    async () => (await import('./fleet/fleet-shared-tabs')).FLEET_SHARED_TABS_METHODS
+  ),
   // Forca fork: live output on the chat's background command cards.
   prefixRpcMethodGroup(
     ['fleetCommandOutput.'],

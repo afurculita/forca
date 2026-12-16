@@ -171,6 +171,9 @@ Each step ends with unit tests, an e2e check, and a screenshot check in the runn
    switch.
    - Proof: an agent runs `orca terminal send` to a shared terminal and gets the refusal. Turn
      the switch on, and the same send works.
+   - Built: main keeps each workspace's read-only list by PTY id, sent by the renderer through
+     the runtime method `fleetSharedTabs.setReadOnlyTerminals` (so a server workspace's runtime
+     hears it too). Only programmatic input (`orca terminal send`, agent prompts) is refused.
 5. **Splits in a room.** Change `isRoomSplit`, `findRoomSplit`, `foldRoomSplit`, `keepOwnSide`
    and `filledRoomLayout` to accept any tree on the right. Apply the filter and the section to
    every right pane.
