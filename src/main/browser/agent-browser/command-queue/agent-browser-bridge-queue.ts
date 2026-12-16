@@ -185,7 +185,7 @@ export abstract class AgentBrowserBridgeQueue extends AgentBrowserBridgeActionEf
                 const act = (): Promise<T> =>
                   reportEffects
                     ? runWithActionEffects(
-                        this.actionEffectsHost(worktreeId, pageId, session),
+                        this.actionEffectsHost(worktreeId, pageId, session, target.webContentsId),
                         guarded,
                         { textEntry: options.textEntry === true }
                       )

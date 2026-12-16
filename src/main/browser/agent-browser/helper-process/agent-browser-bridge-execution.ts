@@ -38,6 +38,8 @@ import type { ResolvedBrowserCommandTarget } from '../session-routing/agent-brow
 
 // These act on an element with no pointer input, so the agent cursor is shown on it first.
 const ELEMENT_COMMANDS_WITHOUT_POINTER = new Set(['check', 'uncheck', 'select', 'focus'])
+// Forca fork: commands whose mouse moves end in a press, which delivers the move first.
+const PRESSING_COMMANDS = new Set(['click', 'dblclick'])
 
 export abstract class AgentBrowserBridgeExecution extends AgentBrowserBridgeTabs {
   protected abstract destroySession(
@@ -137,6 +139,10 @@ export abstract class AgentBrowserBridgeExecution extends AgentBrowserBridgeTabs
     if (pointAtTarget) {
       session.proxy.pointAtNextNode(true)
     }
+    const pressing = PRESSING_COMMANDS.has(commandArgs[0] ?? '')
+    if (pressing) {
+      session.proxy.answerMouseMovesEarly(true)
+    }
     let translated: ReturnType<typeof translateResult>
     try {
       const stdout = await this.runAgentBrowserCommand(
@@ -154,6 +160,9 @@ export abstract class AgentBrowserBridgeExecution extends AgentBrowserBridgeTabs
     } finally {
       if (pointAtTarget) {
         session.proxy.pointAtNextNode(false)
+      }
+      if (pressing) {
+        session.proxy.answerMouseMovesEarly(false)
       }
     }
 

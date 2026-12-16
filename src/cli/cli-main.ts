@@ -69,6 +69,18 @@ export async function runCliMain(
     process.stdout.write(`${version}\n`)
     return
   }
+  // Forca fork: many commands in one process (src/cli/fleet/cli-batch.ts).
+  if (argv[0] === 'batch') {
+    const { runCliBatch } = await import('./fleet/cli-batch.js')
+    // The executable is configured once per process, by the first command.
+    let configure = configureExecutable
+    await runCliBatch(argv.slice(1), (command) => {
+      const once = configure
+      configure = undefined
+      return runCliMain(command, cwd, once)
+    })
+    return
+  }
   if (argv[0] === 'agent-teams-tmux') {
     configureExecutable?.(['agent-teams-tmux'])
     await runAgentTeamsTmuxShim(argv.slice(1))

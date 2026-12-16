@@ -13,7 +13,8 @@ import { waitForDomQuiet } from './agent-browser-dom-quiet'
 import { watchQuiet, type QuietWatch } from './agent-browser-request-watch'
 
 // Settle like ChatGPT's browser: wait for a started navigation, then for a short DOM-quiet window.
-const NAVIGATION_START_GRACE_MS = 50
+// Forca fork: 15 ms (was 50); a later start is still caught after the quiet window.
+const NAVIGATION_START_GRACE_MS = 15
 const NAVIGATION_SETTLE_MS = 5_000
 const QUIET_BUDGET_MS = 750
 const POLL_MS = 50
@@ -37,6 +38,8 @@ export type ActionEffectsHost = {
   forgetDeltaBaseline: () => void
   snapshotDelta: () => Promise<unknown>
   observePageEvents: (listener: (event: BrowserPageEvent) => void) => () => void
+  /** Forca fork: keeps a hidden page drawing frames; returns the release. */
+  holdPaint?: () => () => void
   admit: (webContentsId: number) => void
 }
 
@@ -58,7 +61,7 @@ export async function runWithActionEffects<T>(
   }
   const startTabs = new Set(host.tabUrls().keys())
   const watch = watchGuest(guest)
-  const quietWatch = watchQuiet(guest, options.textEntry === true)
+  const quietWatch = watchQuiet(guest, options.textEntry === true, host.holdPaint)
   const events: BrowserPageEvent[] = []
   const unobserve = host.observePageEvents((event) => events.push(event))
   try {
@@ -69,6 +72,7 @@ export async function runWithActionEffects<T>(
       await host.snapshotDelta().catch(() => undefined)
       host.admit(guest.id)
     }
+    await quietWatch.arm()
     const result = await action()
     const effects = await settle(host, watch, quietWatch, events, start, startTabs)
     return isRecord(result) ? { ...result, effects: withoutStated(effects, result) } : result
@@ -152,7 +156,10 @@ async function settle(
     if (liveGuest()?.id === start.guestId && watch.navigations() === navigations) {
       host.admit(start.guestId)
       // Unread: no `page`, so the agent snapshots.
-      reply = await host.snapshotDelta().catch(() => undefined)
+      // Forca fork: a page proved unchanged skips the read; the baseline still matches it.
+      reply = (await quietWatch.unchanged())
+        ? { snapshot: { kind: 'unchanged' } }
+        : await host.snapshotDelta().catch(() => undefined)
     }
     if (watch.navigations() !== navigations) {
       // A navigation began meanwhile: the reading may be of either document, and the quiet is the old one's.
