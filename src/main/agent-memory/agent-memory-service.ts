@@ -41,6 +41,7 @@ import {
   createAgentMemoryHistory
 } from './agent-memory-history'
 import { type AgentMemoryScope, scopeOfKey } from './agent-memory-scopes'
+import { knowledgeFolder } from './agent-memory-knowledge'
 import { type AgentMemorySearchHit, searchScopes } from './agent-memory-search'
 import { type AgentMemoryShown, shownScope } from './agent-memory-shown'
 
@@ -89,6 +90,11 @@ export function createAgentMemoryService(deps: {
   const { files } = deps
   const now = deps.now ?? (() => new Date())
   const inboxPath = (): string => join(deps.root(), 'inbox.md')
+  // Forca fork: a search that reaches You reaches the general knowledge notes too.
+  const knowledgeOf = (scopes: readonly AgentMemoryScope[]): string | null =>
+    !deps.private && scopes.some((scope) => scope.kind === 'you')
+      ? knowledgeFolder(deps.root())
+      : null
   const history = createAgentMemoryHistory({ files, root: deps.root, now })
 
   const archive = (scope: AgentMemoryScope, removed: BotMemoryChange['removed'], why: string) =>
@@ -253,7 +259,7 @@ export function createAgentMemoryService(deps: {
       Promise.all(scopes.map((scope) => shownScope(files, scope, deps.askedTopics))),
 
     search: (scopes: readonly AgentMemoryScope[], query: string, limit = 20) =>
-      searchScopes(files, scopes, query, limit),
+      searchScopes(files, scopes, query, limit, knowledgeOf(scopes)),
 
     /** Applies a tidy-up's merges and retires; the lines that leave go to the scope's archive.md. */
     tidy: async (scope: AgentMemoryScope, change: BotMemoryChange, author: AgentMemoryAuthor) => {

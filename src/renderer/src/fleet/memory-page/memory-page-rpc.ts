@@ -1,6 +1,7 @@
 // Forca fork: the Memory page's calls beyond Settings → Memory's: adding into a topic, and the
-// person's changes to a topic, and the switch for health, money and family facts.
+// person's changes to a topic, the switch for health, money and family facts, and knowledge notes.
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import type { AgentMemoryKnowledgeNote } from '../../../../shared/agent-memory/agent-memory-knowledge'
 import type {
   AgentMemoryTopic,
   AgentMemoryTopicLoads
@@ -22,5 +23,27 @@ export const memoryPageRpc = {
     }),
   /** Keep health, money and family facts, on this machine only. */
   setPrivate: (keep: boolean) =>
-    callRuntimeRpc<{ keep: boolean }>(LOCAL, 'memory.private', { keep })
+    callRuntimeRpc<{ keep: boolean }>(LOCAL, 'memory.private', { keep }),
+  knowledge: {
+    list: async () =>
+      (
+        await callRuntimeRpc<{ notes: AgentMemoryKnowledgeNote[] }>(LOCAL, 'memory.knowledge', {
+          action: 'list'
+        })
+      ).notes,
+    read: async (name: string) =>
+      (await callRuntimeRpc<{ text: string }>(LOCAL, 'memory.knowledge', { action: 'read', name }))
+        .text,
+    /** Saves over `name`, or as a new note named after `title`; the note's name comes back. */
+    write: async (note: { name?: string; title?: string; text: string }) =>
+      (
+        await callRuntimeRpc<{ name: string }>(LOCAL, 'memory.knowledge', {
+          action: 'write',
+          ...note
+        })
+      ).name,
+    remove: (name: string) => callRuntimeRpc(LOCAL, 'memory.knowledge', { action: 'delete', name })
+  }
 }
+
+export type MemoryKnowledgeRpc = (typeof memoryPageRpc)['knowledge']

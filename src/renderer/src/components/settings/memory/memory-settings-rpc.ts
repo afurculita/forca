@@ -10,7 +10,12 @@ import type {
 const LOCAL = { kind: 'local' } as const
 
 export const memorySettingsRpc = {
-  overview: () => callRuntimeRpc<AgentMemoryOverview>(LOCAL, 'memory.overview'),
+  overview: (workspaceId?: string) =>
+    callRuntimeRpc<AgentMemoryOverview>(
+      LOCAL,
+      'memory.overview',
+      workspaceId ? { workspaceId } : {}
+    ),
   history: async () =>
     (await callRuntimeRpc<{ rows: AgentMemoryHistoryRowView[] }>(LOCAL, 'memory.history', {})).rows,
   undo: (id: string) => callRuntimeRpc(LOCAL, 'memory.undo', { id }),

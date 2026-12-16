@@ -40,6 +40,8 @@ import {
 import { AgentRowAwareMenuContent } from './AgentRowMenuItems'
 // Forca fork: per-workspace browser profile.
 import { WorkspaceProfileMenuItem } from '@/fleet/browser/profiles/WorkspaceProfileMenu'
+// Forca fork: the workspace's project memory.
+import { WorkspaceMemoryMenuItem } from '@/fleet/memory-page/WorkspaceMemoryMenuItem'
 import type { AgentRowMenuTarget } from './agent-row-menu-target'
 
 export function WorktreeContextMenuPopup({
@@ -207,6 +209,8 @@ export function WorktreeContextMenuPopup({
               </DropdownMenuItem>
               {/* Forca fork: this workspace's browser profile. */}
               <WorkspaceProfileMenuItem worktreeId={worktree.id} disabled={isDeleting} />
+              {/* Forca fork: this workspace's project memory. */}
+              <WorkspaceMemoryMenuItem worktreeId={worktree.id} disabled={isDeleting} />
             </>
           )}
           <WorktreeStatusMenuItems

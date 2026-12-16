@@ -1,12 +1,18 @@
 // The Memory page's data (memory.overview), and (Forca fork) `orca memory topics`: the You topics,
 // and the person's changes to them; and memory.private, the switch for health, money and family facts.
-import { MemoryPrivate, MemoryTopics } from '../../../../shared/rpc-contract/agent-memory-params'
+import {
+  MemoryOverview,
+  MemoryPrivate,
+  MemoryTopics
+} from '../../../../shared/rpc-contract/agent-memory-params'
 import { agentMemoryOverview } from '../../../agent-memory/agent-memory-overview'
 import {
   agentMemory,
   agentMemoryPrivate,
+  agentMemoryScopes,
   agentMemoryTopics
 } from '../../../agent-memory/agent-memory-runtime'
+import { AGENT_MEMORY_KNOWLEDGE_METHODS } from './agent-memory-knowledge-methods'
 import { agentMemorySyncStatus } from '../../../agent-memory/agent-memory-sync-runtime'
 import { lastAgentMemoryReflect } from './agent-memory-reflect-methods'
 import { defineMethod, InvalidArgumentError } from '../core'
@@ -17,12 +23,23 @@ export const AGENT_MEMORY_TOPIC_METHODS = [
     name: 'memory.overview',
     permission: 'workspace',
     share: 'not-shared',
-    params: null,
-    handler: async (_params, context) => {
+    params: MemoryOverview,
+    handler: async (params, context) => {
       const store = agentMemoryPrivate()
       const kept = (await store.text()).trim()
-      const scopes = await agentMemoryOverview(context.runtime.requireStore().getRepos())
+      const repos = context.runtime.requireStore().getRepos()
+      const scopes = await agentMemoryOverview(repos)
+      // The page opens on the project in use, listed even before its first fact.
+      const project = params.workspaceId
+        ? agentMemoryScopes(repos, { workspaceId: params.workspaceId }).find(
+            (scope) => scope.kind === 'project'
+          )
+        : undefined
+      if (project && !scopes.some((scope) => scope.key === project.key)) {
+        scopes.push({ key: project.key, label: project.label, text: '' })
+      }
       return {
+        current: project?.key ?? null,
         // The page shows private facts in their You topics; only this machine has them.
         scopes: scopes.map((scope) =>
           scope.key === 'you' && kept
@@ -37,6 +54,7 @@ export const AGENT_MEMORY_TOPIC_METHODS = [
       }
     }
   }),
+  ...AGENT_MEMORY_KNOWLEDGE_METHODS,
   defineMethod({
     name: 'memory.private',
     permission: 'workspace',
