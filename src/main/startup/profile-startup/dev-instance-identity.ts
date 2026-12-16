@@ -83,7 +83,8 @@ export function getDevInstanceIdentity(
   return {
     name: dockTitle,
     // Share one dev Keychain key; branch identity remains in the display name.
-    appName: `${BASE_APP_NAME} Dev`,
+    // Forca fork: the live build on the real profile is named Forca Dev (menus, About).
+    appName: isFleetLiveOnly(env) ? 'Forca Dev' : `${BASE_APP_NAME} Dev`,
     isDev: true,
     devLabel,
     devBranch: branch,
