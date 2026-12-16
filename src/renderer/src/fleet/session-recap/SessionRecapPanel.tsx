@@ -1,14 +1,11 @@
-// Forca fork: the full session recap (fleet/plans/session-recap.md, C): a panel from the right
-// with the summary, the agent tree, the changed files and a timeline of the chat.
-import { useState } from 'react'
+// Forca fork: the full session recap (fleet/plans/session-recap.md, C): a panel on the right of
+// the chat's own pane, with the summary, the agent tree, the changed files and a timeline of the
+// chat. It stays inside the chat's tab, so other tabs and panes stay in view.
+import { useEffect, useRef, useState } from 'react'
 import type React from 'react'
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle
-} from '@/components/ui/sheet'
+import { createPortal } from 'react-dom'
+import { X } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useTranslate } from '@/i18n/use-translate'
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
@@ -82,7 +79,7 @@ function SummaryTab({
 }
 
 export function SessionRecapPanel({
-  open,
+  container,
   onOpenChange,
   initialTab,
   title,
@@ -91,7 +88,8 @@ export function SessionRecapPanel({
   messages,
   footer
 }: {
-  open: boolean
+  /** The chat pane it covers; null draws it in place (the fixtures). */
+  container: HTMLElement | null
   onOpenChange: (open: boolean) => void
   initialTab: SessionRecapPanelTab
   title: string
@@ -102,17 +100,47 @@ export function SessionRecapPanel({
 }): React.JSX.Element {
   const t = useTranslate()
   const [tab, setTab] = useState<string>(initialTab)
-  return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-[min(560px,92vw)]">
-        <SheetHeader>
-          <SheetTitle>
-            <span className="line-clamp-2">{title}</span>
-          </SheetTitle>
-          <SheetDescription>
-            {t('fleet.sessionRecap.panelDescription', 'What this chat and its subagents did.')}
-          </SheetDescription>
-        </SheetHeader>
+  const panel = useRef<HTMLElement | null>(null)
+  // Focus moves into the panel, so Escape closes it without reaching the composer.
+  useEffect(() => panel.current?.focus(), [])
+  const close = (): void => onOpenChange(false)
+  const view = (
+    <div data-forca-session-recap-panel className="absolute inset-0 z-40 flex justify-end">
+      <button
+        type="button"
+        aria-label={t('fleet.sessionRecap.panelClose', 'Close recap')}
+        className="min-w-0 flex-1 cursor-default bg-black/30"
+        onClick={close}
+      />
+      <aside
+        ref={panel}
+        role="dialog"
+        aria-label={title}
+        tabIndex={-1}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') {
+            event.stopPropagation()
+            close()
+          }
+        }}
+        className="flex h-full w-[min(560px,100%)] flex-col border-l border-border bg-background text-foreground shadow-xl outline-none"
+      >
+        <header className="flex items-start gap-2 px-4 pb-2 pt-4">
+          <div className="min-w-0 flex-1">
+            <h2 className="line-clamp-2 text-[15px] font-semibold leading-snug">{title}</h2>
+            <p className="mt-0.5 text-[12.5px] text-muted-foreground">
+              {t('fleet.sessionRecap.panelDescription', 'What this chat and its subagents did.')}
+            </p>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={t('fleet.sessionRecap.panelClose', 'Close recap')}
+            onClick={close}
+          >
+            <X />
+          </Button>
+        </header>
         <div className="flex min-h-0 flex-1 flex-col px-4 pb-4">
           <Tabs value={tab} onValueChange={setTab} className="min-h-0 flex-1">
             <TabsList>
@@ -151,7 +179,8 @@ export function SessionRecapPanel({
             </div>
           </Tabs>
         </div>
-      </SheetContent>
-    </Sheet>
+      </aside>
+    </div>
   )
+  return container ? createPortal(view, container) : view
 }
