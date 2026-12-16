@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { WebContents } from 'electron'
 import { watchQuiet, watchRequests } from './agent-browser-request-watch'
 
@@ -14,6 +14,14 @@ function fakeGuest() {
 }
 
 describe('watchRequests', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(0)
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('counts fetch and XHR requests once, through redirects, and ignores page resources', () => {
     const { guest, send } = fakeGuest()
     const watch = watchRequests(guest)
@@ -43,13 +51,15 @@ describe('watchRequests', () => {
   it('resolves idle when the last request finishes, and false at the deadline', async () => {
     const { guest, send } = fakeGuest()
     const watch = watchRequests(guest)
-    expect(await watch.idle(Date.now() + 1_000)).toBe(true)
+    expect(await watch.idle(1_000)).toBe(true)
     send('Network.requestWillBeSent', { requestId: '1', type: 'Fetch' })
-    const idle = watch.idle(Date.now() + 1_000)
-    setTimeout(() => send('Network.loadingFinished', { requestId: '1' }), 10)
+    const idle = watch.idle(1_000)
+    send('Network.loadingFinished', { requestId: '1' })
     expect(await idle).toBe(true)
     send('Network.requestWillBeSent', { requestId: '2', type: 'Fetch' })
-    expect(await watch.idle(Date.now() + 20)).toBe(false)
+    const stuck = watch.idle(20)
+    await vi.advanceTimersByTimeAsync(20)
+    expect(await stuck).toBe(false)
     watch.stop()
   })
 
@@ -71,7 +81,7 @@ describe('watchRequests', () => {
       if (rests.length === 1) {
         // A debounced search fires during the first rest and answers later.
         send('Network.requestWillBeSent', { requestId: 's', type: 'Fetch' })
-        setTimeout(() => send('Network.loadingFinished', { requestId: 's' }), 10)
+        void Promise.resolve().then(() => send('Network.loadingFinished', { requestId: 's' }))
       }
       return true
     })
