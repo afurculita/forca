@@ -61,7 +61,9 @@ export function agentMemoryPrivate(): AgentMemoryPrivate {
 
 /** Forca fork: what agents and the person reach: the shared memory, and the private store. */
 export function agentMemoryRouted(): AgentMemoryRouted {
-  routed ??= createAgentMemoryRouted(agentMemory(), agentMemoryPrivate())
+  routed ??= createAgentMemoryRouted(agentMemory(), agentMemoryPrivate(), () =>
+    agentMemoryTopics().list()
+  )
   return routed
 }
 

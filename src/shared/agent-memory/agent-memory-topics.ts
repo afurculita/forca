@@ -16,6 +16,8 @@ export type AgentMemoryTopic = {
   loads: AgentMemoryTopicLoads
   /** Health, money, family: kept only when the person allows it, never synced or mirrored. */
   sensitive?: boolean
+  /** When an agent should load a topic it does not see up front ("a recruiter or CV comes up"). */
+  when?: string
 }
 
 /** The fixed starter set for You. Agents add a topic only when none of these fits. */
@@ -39,16 +41,43 @@ export const AGENT_MEMORY_YOU_TOPICS: readonly AgentMemoryTopic[] = [
     about: 'Machines, command-line tools, accounts and signing',
     loads: 'always'
   },
-  { id: 'career', name: 'Career', about: 'CV facts, jobs and recruiters', loads: 'asked' },
-  { id: 'life', name: 'Life', about: 'Home, food, sport, travel, hobbies', loads: 'asked' },
-  { id: 'health', name: 'Health', about: 'Health details', loads: 'asked', sensitive: true },
-  { id: 'money', name: 'Money', about: 'Money and finances', loads: 'asked', sensitive: true },
+  {
+    id: 'career',
+    name: 'Career',
+    about: 'CV facts, jobs and recruiters',
+    loads: 'asked',
+    when: 'a job, recruiter, interview, CV, LinkedIn, rate or contract comes up'
+  },
+  {
+    id: 'life',
+    name: 'Life',
+    about: 'Home, food, sport, travel, hobbies',
+    loads: 'asked',
+    when: 'plans, places, food, sport or anything outside work comes up'
+  },
+  {
+    id: 'health',
+    name: 'Health',
+    about: 'Health details',
+    loads: 'asked',
+    sensitive: true,
+    when: 'food, exercise, appointments or anything about their health matters'
+  },
+  {
+    id: 'money',
+    name: 'Money',
+    about: 'Money and finances',
+    loads: 'asked',
+    sensitive: true,
+    when: 'prices, budgets, invoices, taxes, pay or buying something comes up'
+  },
   {
     id: 'family',
     name: 'Family',
     about: 'Family and relationships',
     loads: 'asked',
-    sensitive: true
+    sensitive: true,
+    when: 'family, a partner, children or personal dates come up'
   }
 ]
 
