@@ -126,11 +126,13 @@ function whenNewChat(
   }
 }
 
-type QuickChatStart = {
+export type QuickChatStart = {
   worktreeId: string
   text: string
   mode: ChatRunMode
   background: boolean
+  /** Called with the new chat once it has its key, before its room lays out. */
+  onStarted?: (chat: ChatKey, chatTabId: string) => void
 }
 
 function afterStart(
@@ -140,6 +142,8 @@ function afterStart(
   from: QuickChatCameFrom | null
 ) {
   const room = start.mode === 'room'
+  // Forca fork: "Let it act" in the floating tab chat hands its tab to the new chat first.
+  start.onStarted?.(chat, tabId)
   if (start.background) {
     // The room lays itself out when the person opens it (chat-room-watch).
     useChatRooms.getState().setOn(chat, room)

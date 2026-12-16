@@ -1,9 +1,16 @@
-// Forca fork: opening and closing the floating tab chat (✦ Ask button, ⌥Space).
+// Forca fork: opening and closing the floating tab chat (✦ Ask button, ⌥Space), and folding a
+// room's chat into it (fleet/plans/tab-chat.md, steps 2 and 3).
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import { useTabChat, type TabChatPane } from './tab-chat-store'
-import { tabChatKind } from './tab-context-read'
+import { currentChatRoomView } from '../chat-rooms/chat-room-actions'
+import type { ChatRoomView } from '../chat-rooms/chat-room-model'
+import { useChatRooms } from '../chat-rooms/chat-room-store'
+import { startQuickChat } from '../chat-rooms/quick-chat/quick-chat-launch'
+import { getChatTabOwner, useChatTabOwners } from '../chat-rooms/tab-owner-store'
+import { letItActPrompt } from './room-float-model'
+import { getTabChatThread, useTabChat, type TabChatPane } from './tab-chat-store'
+import { readTabChatContext, tabChatKind } from './tab-context-read'
 
 /** The tab active in a pane, when the floating chat covers it. */
 export function tabChatTabIn(
@@ -34,11 +41,23 @@ function activeTabChatPane(state: AppState): TabChatPane | null {
   return other ? { worktreeId, groupId: other.id } : null
 }
 
-/** ⌥Space: opens the chat over the tab on screen, or closes it. False when there is nothing to
- *  ask about, so the key goes on to the tab. */
+/** The room on screen in a workspace whose chat is folded into the floating window. */
+export function floatingRoom(worktreeId: string): ChatRoomView | null {
+  const view = currentChatRoomView(worktreeId)
+  return view && useTabChat.getState().floating[view.chat] ? view : null
+}
+
+/** ⌥Space: opens the chat over the tab on screen, or closes it; in a folded room, shrinks the
+ *  room's window to its pill and back. False when there is nothing to ask about. */
 export function toggleTabChat(): boolean {
   const chat = useTabChat.getState()
-  const pane = activeTabChatPane(useAppStore.getState())
+  const state = useAppStore.getState()
+  const worktreeId = state.activeWorktreeId
+  if (worktreeId && floatingRoom(worktreeId)) {
+    chat.setCollapsed(worktreeId, !chat.collapsed[worktreeId])
+    return true
+  }
+  const pane = activeTabChatPane(state)
   if (chat.open && (!pane || chat.open.worktreeId === pane.worktreeId)) {
     chat.close()
     return true
@@ -50,11 +69,64 @@ export function toggleTabChat(): boolean {
   return true
 }
 
+/** The ✦ Ask button of a pane. */
 export function toggleTabChatFor(pane: TabChatPane): void {
   const chat = useTabChat.getState()
+  const room = floatingRoom(pane.worktreeId)
+  if (room?.right === pane.groupId) {
+    chat.setCollapsed(pane.worktreeId, !chat.collapsed[pane.worktreeId])
+    return
+  }
   if (chat.open?.worktreeId === pane.worktreeId && chat.open.groupId === pane.groupId) {
     chat.close()
   } else {
     chat.openFor(pane)
   }
+}
+
+/** Agent: the room's chat leaves its pane and floats over the room's tabs. */
+export function foldRoomChat(view: ChatRoomView): void {
+  const chat = useTabChat.getState()
+  chat.setFloating(view.chat, true)
+  chat.setMode(view.worktreeId, 'agent')
+  chat.setCollapsed(view.worktreeId, false)
+  chat.close()
+}
+
+/** ⇱: the room's chat goes back to its pane on the left. */
+export function unfoldRoomChat(view: ChatRoomView): void {
+  const chat = useTabChat.getState()
+  chat.setFloating(view.chat, false)
+  chat.setMode(view.worktreeId, 'agent')
+  chat.setCollapsed(view.worktreeId, false)
+  chat.close()
+}
+
+/** Whether "Let it act" can start a chat for this tab: it must not belong to a chat already. */
+export function canLetItAct(tab: Tab): boolean {
+  return getChatTabOwner(tab.worktreeId, tab.id) === null
+}
+
+/**
+ * "Let it act": a new agent chat whose first message holds the tab and the quick talk. The tab
+ * becomes the chat's, the chat becomes a room, and the room's chat floats over the tab.
+ */
+export async function letItAct(tab: Tab): Promise<void> {
+  const thread = getTabChatThread(tab.id)
+  const context = thread.contextOff ? null : await readTabChatContext(tab)
+  startQuickChat({
+    worktreeId: tab.worktreeId,
+    text: letItActPrompt(context, thread.turns),
+    mode: 'room',
+    background: false,
+    onStarted: (chat) => {
+      useChatTabOwners.getState().link(tab.worktreeId, tab.id, chat, 'user')
+      useChatRooms.getState().setLastTab(chat, tab.id)
+      const tabChat = useTabChat.getState()
+      tabChat.setFloating(chat, true)
+      tabChat.setMode(tab.worktreeId, 'agent')
+      tabChat.setCollapsed(tab.worktreeId, false)
+      tabChat.close()
+    }
+  })
 }
