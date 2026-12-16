@@ -3,7 +3,7 @@
 // Settings. "Check on Wikipedia" (fleet/plans/wikipedia.md, step 4) checks the selected claim.
 // The bar hides while the mouse drags, when the selection leaves the view, and while a check's
 // card is open.
-import { SearchCheck, Sparkles } from 'lucide-react'
+import { SearchCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/button'
@@ -162,7 +162,6 @@ function AskButton({ label, onAsk }: { label: string; onAsk: () => void }): Reac
         onMouseDown={(event) => event.preventDefault()}
         onClick={onAsk}
       >
-        <Sparkles aria-hidden className="size-3.5" />
         {t('fleet.tabChat.ask', 'Ask')}
       </Button>
     </div>
