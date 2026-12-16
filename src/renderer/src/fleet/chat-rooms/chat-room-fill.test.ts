@@ -40,4 +40,25 @@ describe('a room that fills the window', () => {
     expect(isHiddenByFilledRoom(layout, panes, 'L')).toBe(false)
     expect(isHiddenByFilledRoom(room, panes, 'term')).toBe(false)
   })
+
+  it('keeps every pane of a split right side when the room fills the window', () => {
+    const splitRoom: TabGroupLayoutNode = {
+      ...room,
+      second: {
+        type: 'split',
+        direction: 'vertical',
+        first: { type: 'leaf', groupId: 'R' },
+        second: { type: 'leaf', groupId: 'R2' }
+      }
+    }
+    const withSplit: TabGroupLayoutNode = {
+      type: 'split',
+      direction: 'horizontal',
+      first: { type: 'leaf', groupId: 'term' },
+      second: splitRoom
+    }
+    expect(filledRoomLayout(withSplit, panes)).toEqual({ layout: splitRoom, path: 'second' })
+    expect(isHiddenByFilledRoom(withSplit, panes, 'R2')).toBe(false)
+    expect(isHiddenByFilledRoom(withSplit, panes, 'term')).toBe(true)
+  })
 })

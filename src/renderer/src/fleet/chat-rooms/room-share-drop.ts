@@ -1,6 +1,8 @@
 import type { DragEndEvent } from '@dnd-kit/core'
 import { isTabDragData } from '@/components/tab-group/drag/tab-drag-data'
+import { useAppStore } from '@/store/index'
 import { currentChatRoomView } from './chat-room-actions'
+import { roomRightPanes } from './room-right-panes'
 import { giveSharedTabToRoom, shareTabWithAllRooms } from './shared-tab-actions'
 import { shareDropIntent, type ShareDropTarget } from './shared-tabs-model'
 import { isSharedTab, workspaceOwners } from './tab-owner-model'
@@ -21,16 +23,18 @@ export function isRoomSharedSectionDrop(value: unknown): value is RoomSharedSect
   )
 }
 
-/** Where a drag over the room pane's strip would land, for the share rule; null elsewhere. */
+/** Where a drag over a room right-side pane's strip would land, for the share rule; null elsewhere. */
 export function roomShareDropTarget(
   worktreeId: string,
-  roomRight: string,
+  rightPanes: readonly string[],
   over: unknown
 ): ShareDropTarget {
   if (isRoomSharedSectionDrop(over)) {
-    return over.worktreeId === worktreeId && over.groupId === roomRight ? { kind: 'section' } : null
+    return over.worktreeId === worktreeId && rightPanes.includes(over.groupId)
+      ? { kind: 'section' }
+      : null
   }
-  if (isTabDragData(over) && over.worktreeId === worktreeId && over.groupId === roomRight) {
+  if (isTabDragData(over) && over.worktreeId === worktreeId && rightPanes.includes(over.groupId)) {
     const owners = workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId)
     return { kind: 'tab', shared: isSharedTab(owners, over.unifiedTabId) }
   }
@@ -49,13 +53,14 @@ export function applyRoomShareDrop(event: DragEndEvent, worktreeId: string): voi
   if (!view || !isTabDragData(active) || active.worktreeId !== worktreeId) {
     return
   }
-  if (active.groupId !== view.right) {
+  const rightPanes = roomRightPanes(useAppStore.getState().layoutByWorktree[worktreeId], view)
+  if (!rightPanes.includes(active.groupId)) {
     return
   }
   const owners = workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId)
   const intent = shareDropIntent(
     isSharedTab(owners, active.unifiedTabId),
-    roomShareDropTarget(worktreeId, view.right, event.over?.data.current)
+    roomShareDropTarget(worktreeId, rightPanes, event.over?.data.current)
   )
   if (intent === 'share') {
     shareTabWithAllRooms(worktreeId, active.unifiedTabId)

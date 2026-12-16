@@ -14,6 +14,8 @@ import {
   chatSideView,
   clampRoomRatio,
   foldRoomSplit,
+  isRoomSplit,
+  layoutLeaves,
   matchesTabSearch,
   newChatRoomEntry,
   pickOwnSideTab,
@@ -25,6 +27,7 @@ import {
   type ChatRoomData
 } from './chat-room-model'
 import { parseChatRoomData, pruneChatRooms } from './chat-room-saved'
+import { neighbourRightPane, roomRightPanes } from './room-right-panes'
 
 const W = 'wt-1'
 
@@ -229,6 +232,48 @@ describe('split helpers', () => {
     expect(canTakeChatPane(['chatA'], isOwn)).toBe(true)
     expect(canTakeChatPane(['chatA', 'a1', 'roomB'], isOwn)).toBe(true)
     expect(canTakeChatPane(['dev-server', 'chatA'], isOwn)).toBe(false)
+  })
+
+  describe('a room whose right side is split', () => {
+    const panes = { left: 'L', right: 'R' }
+    const splitRoom: TabGroupLayoutNode = {
+      type: 'split',
+      direction: 'horizontal',
+      ratio: 0.4,
+      first: { type: 'leaf', groupId: 'L' },
+      second: {
+        type: 'split',
+        direction: 'vertical',
+        first: { type: 'leaf', groupId: 'R' },
+        second: {
+          type: 'split',
+          direction: 'horizontal',
+          first: { type: 'leaf', groupId: 'R2' },
+          second: { type: 'leaf', groupId: 'R3' }
+        }
+      }
+    }
+
+    it('is still the room split, and lists every pane on its right side', () => {
+      expect(isRoomSplit(splitRoom, panes)).toBe(true)
+      expect(isRoomSplit(splitRoom, { left: 'L', right: 'R3' })).toBe(true)
+      expect(isRoomSplit(splitRoom, { left: 'R', right: 'L' })).toBe(false)
+      expect(layoutLeaves(splitRoom)).toEqual(['L', 'R', 'R2', 'R3'])
+      expect(roomRightPanes(splitRoom, panes)).toEqual(['R', 'R2', 'R3'])
+      expect(roomSplitPath(splitRoom, panes)).toEqual({ path: '', ratio: 0.4 })
+    })
+
+    it('falls back to the one right pane when the room split is not in the layout', () => {
+      expect(roomRightPanes(layout, panes)).toEqual(['R'])
+      expect(roomRightPanes(undefined, panes)).toEqual(['R'])
+    })
+
+    it('hands a closing pane’s tabs to the pane after it, else the one before', () => {
+      expect(neighbourRightPane(['R', 'R2', 'R3'], 'R')).toBe('R2')
+      expect(neighbourRightPane(['R', 'R2', 'R3'], 'R3')).toBe('R2')
+      expect(neighbourRightPane(['R'], 'R')).toBeNull()
+      expect(neighbourRightPane(['R', 'R2'], 'other')).toBeNull()
+    })
   })
 
   it('keeps the chat between 25% and 70%', () => {

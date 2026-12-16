@@ -1,6 +1,7 @@
 import type { AppState } from '@/store/types'
 import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { chatRoomView, findRoomSplit, type ChatRoomPanes } from './chat-room-model'
+import { roomRightPanes } from './room-right-panes'
 import { useChatRooms } from './chat-room-store'
 
 /**
@@ -23,7 +24,9 @@ export function isHiddenByFilledRoom(
   groupId: string
 ): boolean {
   return (
-    groupId !== panes.left && groupId !== panes.right && filledRoomLayout(layout, panes) !== null
+    groupId !== panes.left &&
+    !roomRightPanes(layout, panes).includes(groupId) &&
+    filledRoomLayout(layout, panes) !== null
   )
 }
 
