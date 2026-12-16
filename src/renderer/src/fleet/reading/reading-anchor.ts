@@ -69,8 +69,12 @@ export function revealBlock(scroller: HTMLElement, id: string, readLine: number)
   if (!node) {
     return
   }
-  const fold = node.closest('details')
-  if (fold && !fold.open) {
+  // Open every fold and folded branch around it, outermost too.
+  for (
+    let fold = node.closest('details');
+    fold;
+    fold = fold.parentElement?.closest('details') ?? null
+  ) {
     fold.open = true
   }
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -82,4 +86,21 @@ export function revealBlock(scroller: HTMLElement, id: string, readLine: number)
   // Restart the highlight even when the same block is picked twice.
   void node.offsetWidth
   node.setAttribute('data-reading-flash', '')
+}
+
+/**
+ * Runs a change that folds or opens part of the view, and scrolls so `node` stays where it was on
+ * screen. A node that was above the screen comes to the reading line instead.
+ */
+export function keepInPlace(node: HTMLElement, change: () => void, readLine: number): void {
+  const scroller = node.closest<HTMLElement>('[data-reading-scroller]')
+  if (!scroller) {
+    change()
+    return
+  }
+  const top = scroller.getBoundingClientRect().top
+  const before = node.getBoundingClientRect().top - top
+  change()
+  const after = node.getBoundingClientRect().top - top
+  scroller.scrollTop += after - (before < 0 ? readLine : before)
 }

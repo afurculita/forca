@@ -36490,7 +36490,28 @@
       "youNeed": "You need",
       "folded": "{{count}} folded",
       "copy": "Copy",
-      "copied": "Copied"
+      "copied": "Copied",
+      "thread": {
+        "deleted": "deleted",
+        "someone": "someone",
+        "op": "OP",
+        "opTitle": "Wrote the post",
+        "accepted": "Accepted",
+        "points_one": "{{count}} point",
+        "points_other": "{{count}} points",
+        "comments_one": "{{count}} comment",
+        "comments_other": "{{count}} comments",
+        "replies_one": "{{count}} reply",
+        "replies_other": "{{count}} replies",
+        "gone": "This comment is gone.",
+        "fold": "Fold {{replies}}",
+        "movedUp": "{{author}} · shown at the top",
+        "lowValue": "folded",
+        "topThreads": "Top threads",
+        "bestAnswer": "Best answer",
+        "readArticle": "Read the article",
+        "moreComments": "More comments on the site"
+      }
     },
     "browserContainers": {
       "openIn": "Open in container",

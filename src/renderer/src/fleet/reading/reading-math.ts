@@ -3,6 +3,9 @@
 
 export const WORDS_PER_MINUTE = 230
 
+/** The line, in px below the view's top edge, that counts as "being read". */
+export const READ_LINE_PX = 32
+
 /** Scroll tops within this many px of the start count as "at the start". */
 export const AT_START_PX = 24
 

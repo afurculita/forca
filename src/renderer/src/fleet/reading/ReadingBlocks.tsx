@@ -4,54 +4,14 @@ import { useTranslate } from '@/i18n/use-translate'
 import {
   publishedLabel,
   siteLabel,
-  splitLinkedText,
   type ReadingArticle,
-  type ReadingBlock,
-  type ReadingLink
+  type ReadingBlock
 } from './reading-article'
 import { readMinutes } from './reading-math'
 import { READING_MONO, READING_SANS } from './reading-theme'
 import { ReadingCopyButton } from './ReadingCopyButton'
-
-type OnLink = (href: string) => void
-
-const LINK_CLASS =
-  'text-[color:var(--rd-link)] underline decoration-[color:var(--rd-rule)] decoration-1 underline-offset-[3px] hover:decoration-current'
-
-function LinkedText({
-  text,
-  links,
-  onLink
-}: {
-  text: string
-  links?: ReadingLink[]
-  onLink: OnLink
-}): React.JSX.Element {
-  return (
-    <>
-      {splitLinkedText(text, links).map((run, index) =>
-        run.href ? (
-          <a
-            // oxlint-disable-next-line react-doctor/no-array-index-as-key -- runs are positional and never reorder.
-            key={index}
-            href={run.href}
-            className={LINK_CLASS}
-            onClick={(event) => {
-              event.preventDefault()
-              if (run.href) {
-                onLink(run.href)
-              }
-            }}
-          >
-            {run.text}
-          </a>
-        ) : (
-          <span key={index}>{run.text}</span>
-        )
-      )}
-    </>
-  )
-}
+import { ReadingCommentView } from './ReadingComment'
+import { LinkedText, type OnLink } from './ReadingLinkedText'
 
 export function ReadingHeader({ article }: { article: ReadingArticle }): React.JSX.Element {
   const t = useTranslate()
@@ -193,18 +153,20 @@ export function ReadingBlockView({
           ) : null}
         </figure>
       )
+    case 'comment':
+      return <ReadingCommentView block={block} onLink={onLink} />
     case 'quote':
       return (
         <blockquote
           {...data}
-          className="my-[1.4em] border-s-2 border-[color:var(--rd-rule)] ps-[1em] text-[color:var(--rd-muted)] italic"
+          className="my-[1.4em] whitespace-pre-line border-s-2 border-[color:var(--rd-rule)] ps-[1em] text-[color:var(--rd-muted)] italic"
         >
           <LinkedText text={block.text} links={block.links} onLink={onLink} />
         </blockquote>
       )
     default:
       return (
-        <p {...data} className="my-[1em]">
+        <p {...data} className="my-[1em] whitespace-pre-line">
           <LinkedText text={block.text} links={block.links} onLink={onLink} />
         </p>
       )
