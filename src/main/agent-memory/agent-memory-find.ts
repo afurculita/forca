@@ -1,11 +1,14 @@
 // The one fact a forget or replace names: matched by its words across the scopes, and when one
-// fact is named in full it is the one meant, even when a longer fact holds its words too.
+// fact is named in full it is the one meant, even when a longer fact holds its words too. And
+// (Forca fork) one topic's facts in full, for `orca memory show --topic`.
 import type { BotMemoryFact } from '../../shared/bot-memory-lines'
 import { matchAgentMemoryFacts } from '../../shared/agent-memory/agent-memory-facts'
+import { agentMemoryTopicLines } from '../../shared/agent-memory/agent-memory-topic-directory'
 import { splitAgentMemoryTopic } from '../../shared/agent-memory/agent-memory-topics'
 import type { AgentMemoryFiles } from './agent-memory-files'
 import { agentMemoryFile as memoryPath } from './agent-memory-history'
 import type { AgentMemoryScope } from './agent-memory-scopes'
+import type { AgentMemoryShown } from './agent-memory-shown'
 
 export async function findOneAgentMemoryFact(
   files: AgentMemoryFiles,
@@ -34,4 +37,20 @@ export async function findOneAgentMemoryFact(
   return found.length > 1
     ? { status: 'ambiguous', lines: found.map(({ fact }) => fact.text) }
     : { status: 'one', ...found[0] }
+}
+
+export async function showAgentMemoryTopic(
+  files: AgentMemoryFiles,
+  scope: AgentMemoryScope,
+  topic: string
+): Promise<AgentMemoryShown> {
+  const text = (await files.read(memoryPath(scope))) ?? ''
+  const kind = scope.kind === 'you' ? 'you' : 'project'
+  return {
+    scope: scope.key,
+    label: scope.label,
+    path: memoryPath(scope),
+    lines: agentMemoryTopicLines(text, kind, topic),
+    omitted: 0
+  }
 }

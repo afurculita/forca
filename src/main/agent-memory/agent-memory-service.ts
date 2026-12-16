@@ -41,7 +41,7 @@ import {
 import { type AgentMemoryScope, scopeOfKey } from './agent-memory-scopes'
 import { knowledgeFolder } from './agent-memory-knowledge'
 import { type AgentMemorySearchHit, searchScopes } from './agent-memory-search'
-import { findOneAgentMemoryFact } from './agent-memory-find'
+import { findOneAgentMemoryFact, showAgentMemoryTopic } from './agent-memory-find'
 import { sortUntaggedYouFacts } from '../../shared/agent-memory/agent-memory-topic-sort'
 import { type AgentMemoryShown, shownScope } from './agent-memory-shown'
 import type { AgentMemoryTopicStore } from './agent-memory-topic-store'
@@ -247,6 +247,10 @@ export function createAgentMemoryService(deps: {
           : await save(scope, next, input.caller, fact)
       return { status: 'done', scope: scope.key, line: fact.text, result }
     },
+
+    /** Forca fork: one topic's facts in full, loaded or not, for `orca memory show --topic`. */
+    showTopic: (scope: AgentMemoryScope, topic: string): Promise<AgentMemoryShown> =>
+      showAgentMemoryTopic(files, scope, topic),
 
     show: async (scopes: readonly AgentMemoryScope[]): Promise<AgentMemoryShown[]> =>
       Promise.all(scopes.map((scope) => shownScope(files, scope, deps.askedTopics, order))),
