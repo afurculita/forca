@@ -16,6 +16,11 @@ import { chatKeyForTab } from './tab-owner-resolve'
 import { useChatOpenTabIds } from './tab-owner-store'
 import { useChatRoomView } from './use-chat-room-view'
 import { useRoomTreeRows } from './use-room-tree-rows'
+import { ChatRoomSharedGroup } from './ChatRoomSharedGroup'
+import { roomRowDragProps, roomRowDropProps } from './room-row-drag-store'
+import { giveSharedTabToRoom } from './shared-tab-actions'
+import { workspaceOwners } from './tab-owner-model'
+import { useChatTabOwners } from './tab-owner-store'
 import { ChatRoomTreeRow, ROOM_TREE_ROW, roomTreeIndent } from './ChatRoomTreeRow'
 import '../browser/sidebar-tabs/active-glass.css'
 
@@ -67,6 +72,10 @@ export function ChatRoomTree({
 /** A plain chat's tab, shown where it is; a room's tab goes through the room. */
 function showChatTab(worktreeId: string, chatTabId: string, tabId: string, room: boolean): void {
   if (room) {
+    // A hidden view comes back when the person picks one.
+    if (useChatRooms.getState().sideOnly[worktreeId] === 'chat') {
+      useChatRooms.getState().setSideOnly(worktreeId, null)
+    }
     selectChatRoomTab(worktreeId, chatTabId, tabId)
     return
   }
@@ -125,8 +134,18 @@ function ChatRoomTreeBody({
   const tree = useRoomTreeRows(worktreeId, chat, listed, selected)
   const byId = useMemo(() => new Map(listed.map((tab) => [tab.id, tab])), [listed])
   const toggle = (): void => useChatRooms.getState().setTreeOpen(chat, !open)
+  // A room also lists the workspace's shared tabs (they used to sit in its tab strip).
+  const sharedCount = useChatTabOwners((s) =>
+    room ? Object.keys(workspaceOwners(s.byWorkspace, worktreeId).shared).length : 0
+  )
+  const show = (tabId: string): void => showChatTab(worktreeId, chatTab.id, tabId, room)
+  // A shared row dropped on the room's own rows is given to this room.
+  const giveDrop = roomRowDropProps(
+    (drag) => room && drag.shared && drag.worktreeId === worktreeId,
+    (drag) => giveSharedTabToRoom(worktreeId, drag.tabId, chat)
+  )
   // A room with no tabs has nothing to list, so the sidebar shows no "Room · 0 tabs" line.
-  if (owned.length === 0) {
+  if (owned.length === 0 && sharedCount === 0) {
     return null
   }
   return (
@@ -149,7 +168,10 @@ function ChatRoomTreeBody({
         </span>
       </button>
       {open ? (
-        <div role="group" className="flex flex-col">
+        <div role="group" className="flex flex-col" {...giveDrop}>
+          {room ? (
+            <ChatRoomSharedGroup worktreeId={worktreeId} selected={selected} onSelect={show} />
+          ) : null}
           {tree.rows.map((row) => {
             if (row.kind === 'more') {
               return (
@@ -167,17 +189,21 @@ function ChatRoomTreeBody({
             }
             const tab = byId.get(row.tabId)
             return tab ? (
-              <ChatRoomTreeRow
+              <div
                 key={tab.id}
-                tab={tab}
-                title={liveTabTitle(tab, pages)}
-                depth={row.depth}
-                foldedCount={row.foldedCount}
-                isNew={tree.newIds.has(tab.id)}
-                selected={tab.id === selected}
-                room={room}
-                onSelect={() => showChatTab(worktreeId, chatTab.id, tab.id, room)}
-              />
+                {...(room ? roomRowDragProps({ worktreeId, tabId: tab.id, shared: false }) : {})}
+              >
+                <ChatRoomTreeRow
+                  tab={tab}
+                  title={liveTabTitle(tab, pages)}
+                  depth={row.depth}
+                  foldedCount={row.foldedCount}
+                  isNew={tree.newIds.has(tab.id)}
+                  selected={tab.id === selected}
+                  room={room}
+                  onSelect={() => show(tab.id)}
+                />
+              </div>
             ) : null
           })}
         </div>

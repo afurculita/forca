@@ -8,6 +8,7 @@ import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-probes/store'
 import { turnSpacesOn } from './spaces-e2e-helpers'
+import { makeChatRoom } from './chat-room-hook'
 
 // Forca fork only (fleet/plans/room-tree.md, step 3): a chat's views show in the sidebar as a
 // tree. A page opened from the chat's terminal sits under that terminal; views off the open path
@@ -29,7 +30,8 @@ test.use({ orcaAppExtraEnv: { PATH: `${stubRoot}${path.delimiter}${process.env.P
 
 type Chat = { worktreeId: string; sessionId: string }
 
-async function startPlainChat(orcaPage: Page): Promise<Chat> {
+/** A native chat that has answered once: a room (the default), or picked as a plain chat. */
+async function startChat(orcaPage: Page, as: 'room' | 'chat'): Promise<Chat> {
   const T = { timeout: 30_000 }
   await orcaPage.evaluate(async (claude) => {
     await window.__store!.getState().updateSettings({
@@ -47,11 +49,13 @@ async function startPlainChat(orcaPage: Page): Promise<Chat> {
     .click({ force: true })
   const chatBox = orcaPage.locator('[data-native-chat-root="true"]').last().getByRole('textbox')
   await expect(chatBox).toBeVisible(T)
-  await orcaPage.locator('[data-chat-room-start]').click()
-  await orcaPage
-    .locator('[data-chat-room-start-menu]')
-    .getByRole('menuitemradio', { name: /Chat/ })
-    .click()
+  if (as === 'chat') {
+    await orcaPage.locator('[data-chat-room-start]').click()
+    await orcaPage
+      .locator('[data-chat-room-start-menu]')
+      .getByRole('menuitemradio', { name: /Chat/ })
+      .click()
+  }
   await chatBox.click({ force: true })
   await orcaPage.keyboard.type('tree chat')
   await orcaPage.keyboard.press('Enter')
@@ -96,7 +100,7 @@ test('a chat lists its views as a tree that folds around what is on screen', asy
   try {
     await waitForSessionReady(orcaPage)
     await waitForActiveWorktree(orcaPage)
-    const chat = await startPlainChat(orcaPage)
+    const chat = await startChat(orcaPage, 'chat')
     expect(chat.sessionId).not.toBe('')
     const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
     const env = {
@@ -169,6 +173,118 @@ test('a chat lists its views as a tree that folds around what is on screen', asy
     await orcaPage.evaluate((id) => window.__store!.getState().closeUnifiedTab(id), terminal)
     await activate(served)
     await expect(row(served)).toHaveAttribute('data-chat-room-tree-depth', '0', T)
+  } finally {
+    server.close()
+  }
+})
+
+// fleet/plans/room-tree.md, step 4: a room's right side has no tab strip. Its header shows the
+// path to the view on screen, + to open a page from it, and buttons to hide or fill the view.
+test("a room's right side shows the path to its view instead of a tab strip", async ({
+  electronApp,
+  orcaPage
+}) => {
+  const T = { timeout: 30_000 }
+  const server = createServer((request, response) => {
+    response.setHeader('content-type', 'text/html')
+    response.end(`<title>Page ${request.url}</title><h1>${request.url}</h1>`)
+  })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const address = server.address()
+  const base = `http://127.0.0.1:${typeof address === 'object' && address ? address.port : 0}`
+  try {
+    await waitForSessionReady(orcaPage)
+    await waitForActiveWorktree(orcaPage)
+    const chat = await startChat(orcaPage, 'room')
+    const key = `session:${chat.sessionId}`
+    const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
+    const env = {
+      ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('ORCA_'))),
+      ORCA_USER_DATA_PATH: userDataPath
+    }
+    const cli = (args: string[], extra: Record<string, string>) =>
+      run(process.execPath, [path.join(process.cwd(), 'out', 'cli', 'index.js'), ...args], {
+        env: { ...env, ...extra }
+      })
+    const where = ['--worktree', `id:${chat.worktreeId}`, '--json']
+
+    // The room's chat starts a terminal; a script in it opens a page, which sits under it.
+    const made = await cli(['terminal', 'create', ...where], {
+      ORCA_AGENT_SESSION_ID: chat.sessionId
+    })
+    const terminal = /"tabId"\s*:\s*"([^"]+)"/.exec(made.stdout)?.[1] ?? ''
+    expect(terminal).toBeTruthy()
+    const tree = orcaPage.locator(`[data-forca-space-chats] [data-chat-room-tree="${key}"]`)
+    await expect(tree.locator(`[data-chat-room-tree-row="${terminal}"]`)).toBeVisible(T)
+    await cli(['tab', 'create', '--url', `${base}/served`, ...where], { ORCA_TAB_ID: terminal })
+    let served: string | null = null
+    await expect
+      .poll(async () => (served = await pageTabId(orcaPage, chat.worktreeId, `${base}/served`)), T)
+      .not.toBeNull()
+    // The chat is laid out as a room (chat left, its views right).
+    await makeChatRoom(orcaPage, key)
+    await expect(orcaPage.locator(`[data-chat-room-tree-button="${key}"]`)).toBeVisible(T)
+    await tree.locator(`[data-chat-room-tree-row="${served}"]`).click()
+
+    // The right side: the path "terminal › page", and no tab strip.
+    const head = orcaPage.locator('[data-room-view-head]')
+    await expect(head.locator(`[data-room-view-current="${served}"]`)).toBeVisible(T)
+    await expect(head.locator(`[data-room-view-crumb="${terminal}"]`)).toBeVisible()
+    const right = (await head.getAttribute('data-room-view-head')) ?? ''
+    await expect(orcaPage.locator(`[data-tab-group-strip-id="${right}"]`)).toHaveCount(0)
+    await orcaPage.screenshot({ path: '/tmp/forca-room-view-head.png' })
+
+    // A step of the path shows that view.
+    await head.locator(`[data-room-view-crumb="${terminal}"]`).click()
+    await expect(head.locator(`[data-room-view-current="${terminal}"]`)).toBeVisible(T)
+
+    // + opens a new page from the view on screen: it sits under the terminal.
+    const before = await orcaPage.evaluate(
+      (id) => (window.__store!.getState().unifiedTabsByWorktree[id] ?? []).map((tab) => tab.id),
+      chat.worktreeId
+    )
+    await head.locator('[data-room-view-add]').click()
+    await orcaPage.getByRole('menuitem', { name: 'New page' }).click()
+    await expect
+      .poll(
+        () =>
+          orcaPage.evaluate(
+            ({ worktreeId, before, terminal }) => {
+              const saved = JSON.parse(localStorage.getItem('forca.chatRooms.tabOwners.v1') ?? '{}')
+              const links: Record<string, { from?: string }> = saved[worktreeId]?.links ?? {}
+              return (window.__store!.getState().unifiedTabsByWorktree[worktreeId] ?? []).some(
+                (tab) =>
+                  !before.includes(tab.id) &&
+                  tab.contentType === 'browser' &&
+                  links[tab.id]?.from === terminal
+              )
+            },
+            { worktreeId: chat.worktreeId, before, terminal }
+          ),
+        T
+      )
+      .toBe(true)
+
+    // Hide: only the chat shows; its header brings the view back.
+    await head.locator('[data-room-view-hide]').click()
+    await expect(orcaPage.locator('[data-room-view-head]')).toHaveCount(0, T)
+    await orcaPage.locator('[data-room-view-show]').click()
+    await expect(orcaPage.locator('[data-room-view-head]')).toBeVisible(T)
+
+    // Fill: only the view shows, so its header moves to the room's left edge (the chat pane stays
+    // mounted but out of the layout). A second press brings the chat back.
+    const headX = async () =>
+      (await orcaPage.locator('[data-room-view-head]').boundingBox())?.x ?? 0
+    const beside = await headX()
+    await orcaPage.locator('[data-room-view-fill]').click()
+    await expect(orcaPage.locator('[data-room-view-fill]')).toHaveAttribute(
+      'data-room-view-fill',
+      'on',
+      T
+    )
+    await expect.poll(headX, T).toBeLessThan(beside - 100)
+    await orcaPage.locator('[data-room-view-fill]').click()
+    await expect.poll(headX, T).toBe(beside)
   } finally {
     server.close()
   }

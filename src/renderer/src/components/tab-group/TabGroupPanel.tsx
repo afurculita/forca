@@ -189,12 +189,15 @@ export default function TabGroupPanel({
   )
   // With no known host, never offer Resume against an arbitrary copy.
   const bot = hostId || bots.length === 1 ? findBotByWorkspace(bots, worktreeId, hostId) : null
-  // Forca fork: a chat room's left pane has no tab strip; the chat's own header holds the room's controls.
+  // Forca fork: a chat room has no tab strip. Its left pane's chat header holds the room's
+  // controls; its right side shows the path to the view on screen (fleet/plans/room-tree.md).
   const chatRoomBar = useChatRoomStripCover({
     worktreeId,
     groupId,
     isTopEdge,
-    reserveCollapsedSidebarHeaderSpace
+    reserveCollapsedSidebarHeaderSpace,
+    reserveClosedExplorerToggleSpace,
+    reservedRightWidth
   })
 
   const focusGroup = useCallback(() => {

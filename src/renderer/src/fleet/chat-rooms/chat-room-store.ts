@@ -12,6 +12,9 @@ import { isBlankRoomEntry, parseChatRoomData, pruneChatRooms } from './chat-room
 
 const STORAGE_KEY = 'forca.chatRooms.rooms.v1'
 
+/** Which side of a room shows alone: the chat, or the view on the right. */
+export type RoomSideOnly = 'chat' | 'view'
+
 type ChatRoomState = ChatRoomData & {
   /** Window only: the workspace whose room shows the all-tabs view. */
   allTabsFor: string | null
@@ -20,6 +23,12 @@ type ChatRoomState = ChatRoomData & {
   /** Window only: workspaces whose room fills the window, its other panes out of sight. */
   filled: Partial<Record<string, true>>
   setFilled: (worktreeId: string, on: boolean) => void
+  /**
+   * Window only: workspaces whose room shows one side alone: the chat (its view hidden) or the
+   * view (filling the room's space). fleet/plans/room-tree.md, step 4.
+   */
+  sideOnly: Partial<Record<string, RoomSideOnly>>
+  setSideOnly: (worktreeId: string, side: RoomSideOnly | null) => void
   setOn: (chat: ChatKey, on: boolean) => void
   setRatio: (chat: ChatKey, ratio: number) => void
   setLastTab: (chat: ChatKey, tabId: string) => void
@@ -73,6 +82,19 @@ export const useChatRooms = create<ChatRoomState>((set, get) => {
     allTabsFor: null,
     decided: {},
     filled: {},
+    sideOnly: {},
+    setSideOnly: (worktreeId, side) => {
+      if ((get().sideOnly[worktreeId] ?? null) === side) {
+        return
+      }
+      const sideOnly = { ...get().sideOnly }
+      if (side) {
+        sideOnly[worktreeId] = side
+      } else {
+        delete sideOnly[worktreeId]
+      }
+      set({ sideOnly })
+    },
     setFilled: (worktreeId, on) => {
       if (!!get().filled[worktreeId] === on) {
         return

@@ -14,6 +14,7 @@ import {
   X
 } from 'lucide-react'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { ShareRowMenuItem } from '../../chat-rooms/ShareRowMenuItem'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
@@ -131,6 +132,7 @@ export function TabRowMenuItems({
   const show = (): void => state.activateTab(tabId, { worktreeId })
   return (
     <>
+      <ShareRowMenuItem worktreeId={worktreeId} tabId={tabId} onDone={onDone} />
       {canSplit ? (
         <DropdownMenuItem
           onSelect={() => {

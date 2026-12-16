@@ -1,4 +1,11 @@
-import { ListTree, Maximize2, MessageSquare, Minimize2, MoreHorizontal } from 'lucide-react'
+import {
+  ListTree,
+  Maximize2,
+  MessageSquare,
+  Minimize2,
+  MoreHorizontal,
+  PanelRightOpen
+} from 'lucide-react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -21,7 +28,8 @@ import { filledRoomLayout } from './chat-room-fill'
 import type { ChatRoomView } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import { tabAgentPaneKey } from './chat-room-status'
-import { useChatRoomView } from './use-chat-room-view'
+import { useChatRoomView, useRoomRightPanes } from './use-chat-room-view'
+import { RoomViewHead } from './RoomViewHead'
 import { ChatRoomBackChip } from './quick-chat/ChatRoomBackChip'
 import { RoomBottomPaneMenuItem } from './RoomBottomPaneMenuItem'
 
@@ -92,9 +100,42 @@ function TreeButton({ view, withName }: { view: ChatRoomView; withName: boolean 
         </TooltipContent>
       </Tooltip>
       <FillButton view={view} />
+      <ShowViewButton view={view} />
       {withName ? <ChatRoomName view={view} /> : null}
       <ChatRoomBackChip view={view} />
     </span>
+  )
+}
+
+/** With the room's view hidden (only the chat shows), brings the view back on the right. */
+function ShowViewButton({ view }: { view: ChatRoomView }) {
+  const t = useTranslate()
+  const hidden = useChatRooms((s) => s.sideOnly[view.worktreeId] === 'chat')
+  if (!hidden) {
+    return null
+  }
+  const label = t('fleet.chatRooms.head.showView', 'Show the view')
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          type="button"
+          variant="pane-title"
+          size="icon-xs"
+          data-room-view-show=""
+          aria-label={label}
+          onClick={(event) => {
+            event.stopPropagation()
+            useChatRooms.getState().setSideOnly(view.worktreeId, null)
+          }}
+        >
+          <PanelRightOpen aria-hidden className="size-3" />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" sideOffset={4}>
+        {label}
+      </TooltipContent>
+    </Tooltip>
   )
 }
 
@@ -209,16 +250,23 @@ type StripProps = {
   groupId: string
   isTopEdge: boolean
   reserveCollapsedSidebarHeaderSpace: boolean
+  reserveClosedExplorerToggleSpace: boolean
+  reservedRightWidth?: number
 }
 
 /**
- * Strip seam for TabGroupPanel: a room's left pane has no tab strip, because the chat never changes
- * there; its own header carries the room's controls. Only where the collapsed sidebar's window
- * controls sit over the pane does an empty row stay, so they cover nothing. Null for other panes.
+ * Strip seam for TabGroupPanel: a room has no tab strip. Its left pane's chat never changes, so its
+ * own header carries the room's controls; only where the collapsed sidebar's window controls sit
+ * over the pane does an empty row stay, so they cover nothing. Each pane of its right side shows
+ * `RoomViewHead`, the path to the view on screen. Null for other panes.
  */
 export function useChatRoomStripCover(props: StripProps): React.ReactNode {
   const view = useChatRoomView(props.worktreeId)
   const sidebarOpen = useAppStoreKey('sidebarOpen')
+  const rightPanes = useRoomRightPanes(props.worktreeId, view)
+  if (view && rightPanes.includes(props.groupId)) {
+    return <RoomViewHead view={view} groupId={props.groupId} space={props} />
+  }
   if (view?.left !== props.groupId) {
     return null
   }

@@ -1,6 +1,6 @@
 # Plan: a room's views live only in the sidebar, as a tree
 
-Status: approved 2026-12-16. Steps 1 to 3 built and committed 2026-12-16.
+Status: approved 2026-12-16. Steps 1 to 4 built and committed 2026-12-16.
 
 Decisions (user, 2026-12-16):
 
@@ -131,6 +131,18 @@ Each step ships on its own and keeps the app working.
 4. **No tab strip on the right.** Add a right-side cover next to `useChatRoomStripCover` that
    draws a `RoomViewHead` (breadcrumb, ✕, +, fill, hide). Each split pane gets its own head.
    Normal workspaces keep their tab strip.
+   - Built 2026-12-16: `RoomViewHead.tsx`, drawn by `useChatRoomStripCover` for every pane of the
+     room's right side. Fill and hide are one window-only switch per workspace
+     (`sideOnly` in `chat-room-store.ts`, drawn by `useChatRoomShownLayout`). With the view hidden,
+     the chat header shows "Show the view", and picking a view in the sidebar brings it back.
+     `newChatRoomTab` moved to `chat-room-new-tab.ts` and takes the pane to open in. e2e: second
+     test in `tests/e2e/fleet/room-tree.spec.ts`.
+   - Shared tabs moved from the strip to the sidebar (decided 2026-12-16). Each room's tree starts
+     with a "Shared with all rooms" group (`ChatRoomSharedGroup.tsx`) that folds. Dragging a room
+     row onto it shares the tab; dragging a shared row onto the room's rows gives it to that room
+     (`room-row-drag-store.ts`). The row menu has "Share with all rooms" / "Give to this room"
+     (`ShareRowMenuItem.tsx`). Closing a shared tab from a row or the header still says "Closed in
+     all rooms" with Undo.
 5. **Keys and focus.** ⌃Tab in tree order, ⌘W to the parent, ⌘[ and ⌘] history, ⌘\ hide. When the
    agent opens a view, focus stays and the view is marked new.
 6. **Rooms that start from a page, file or terminal.** Key a room by its root tab, not only by a

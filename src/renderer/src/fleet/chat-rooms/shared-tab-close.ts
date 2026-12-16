@@ -2,6 +2,7 @@ import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
+import { dispatchWorkspaceTabCommand } from '@/lib/workspace/tabs/workspace-tab-commands'
 import type { TabBarItemActions } from '@/components/tab-bar/model/use-tab-bar-item-actions'
 import { canUndoSharedClose } from './shared-tabs-model'
 import { isSharedTab, workspaceOwners } from './tab-owner-model'
@@ -111,6 +112,17 @@ function closeShared(worktreeId: string, unifiedTabId: string, close: () => void
         : undefined
     })
   })
+}
+
+/**
+ * Closes a tab from a sidebar row or a room's header. A shared one says "Closed in all rooms",
+ * with Undo for pages and files, as the strip did.
+ */
+export function closeTabWithSharedToast(worktreeId: string, tabId: string): void {
+  // The normal close command, so pages and files land in the closed list Undo and ⌘⇧T reopen.
+  closeShared(worktreeId, tabId, () =>
+    dispatchWorkspaceTabCommand({ type: 'close', target: { kind: 'tab', worktreeId, tabId } })
+  )
 }
 
 /**
