@@ -1,4 +1,4 @@
-// Forca fork: the reading view over a browser pane (fleet/plans/reading-mode.md, steps 1 and 2). The
+// Forca fork: the reading view over a browser pane (fleet/plans/reading-mode.md, steps 1 to 3). The
 // page stays loaded under it, so leaving is instant and keeps the page's state. The agent's layout
 // plan comes later and is applied without moving the line being read.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -7,7 +7,7 @@ import { tabGroupBodyAnchorName } from '@/components/tab-group/retained-pane/tab
 import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
 import type { ReadingShape } from '../../../../shared/fleet/reading/reading-plan'
 import type { ReadingArticle } from './reading-article'
-import { closeReading, followReadingLink, registerReadingView } from './reading-actions'
+import { followReadingLink, leaveReading, registerReadingView } from './reading-actions'
 import { watchReadingSelection } from './reading-context-text'
 import {
   blockTopIn,
@@ -18,6 +18,8 @@ import {
 } from './reading-anchor'
 import { arrangeReading, shapeToShow } from './reading-arrange'
 import { registerReadingAnchor } from './reading-plan-client'
+import { pickReadingSiteShape } from './reading-site-memory'
+import { readingSiteKey } from './reading-sites'
 import { useReading } from './reading-store'
 import { READING_WIDTHS, useReadingLook } from './reading-look'
 import {
@@ -166,13 +168,16 @@ export function ReadingView({
     measureProgress()
   }, [arrangement, threadArrangement, pageOrder, measureProgress])
 
+  // A "Show as" pick is kept for the page's site; "Auto" (null) clears it.
   const onShape = useCallback(
-    (next: ReadingShape) => {
+    (next: ReadingShape | null) => {
       keepAnchor()
       useReading.getState().setShownAs(pageId, next)
+      pickReadingSiteShape(article.url, next)
     },
-    [pageId, keepAnchor]
+    [pageId, keepAnchor, article.url]
   )
+  const site = useMemo(() => readingSiteKey(article.url), [article.url])
   const onJump = useCallback((blockId: string) => {
     const scroller = scrollerRef.current
     if (scroller && blockId) {
@@ -205,7 +210,7 @@ export function ReadingView({
         const inside = event.target instanceof Node && event.currentTarget.contains(event.target)
         if (event.key === 'Escape' && inside && !event.defaultPrevented) {
           event.preventDefault()
-          closeReading(pageId)
+          leaveReading(pageId)
         }
       }}
     >
@@ -213,7 +218,9 @@ export function ReadingView({
         <ReadingLookMenu
           onClosed={focusView}
           shape={shape}
+          picked={shownAs ?? null}
           onShape={onShape}
+          site={site}
           wiki={article.wiki !== undefined}
         />
       </div>
