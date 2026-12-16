@@ -30321,7 +30321,8 @@
       "fleetSplitMoveTabLeft": "Move tab to split on the left",
       "fleetSplitMoveTabRight": "Move tab to split on the right",
       "fleetSplitMoveTabUp": "Move tab to split above",
-      "fleetSplitMoveTabDown": "Move tab to split below"
+      "fleetSplitMoveTabDown": "Move tab to split below",
+      "fleetTabChat": "Ask about this tab"
     },
     "group": {
       "global": "Global",
@@ -37134,6 +37135,27 @@
       "open": "Open",
       "leftBehind": "\"{{title}}\" is still in the sidebar",
       "back": "Back"
+    },
+    "tabChat": {
+      "titlePage": "Ask this page",
+      "titleTerminal": "Ask this terminal",
+      "titleFile": "Ask this file",
+      "titleDiff": "Ask these changes",
+      "quick": "Quick",
+      "clear": "Start over",
+      "close": "Close (Esc)",
+      "empty": "Ask anything about this tab. Answers come from a fast model; nothing is clicked or run.",
+      "thinking": "Thinking…",
+      "contextOff": "Tab content off",
+      "contextOn": "Send the tab again",
+      "contextRemove": "Ask without this tab",
+      "selection": "Selection · {{count}} lines",
+      "selectionRemove": "Ask without the selection",
+      "followUp": "Ask a follow-up…",
+      "placeholder": "Ask about this tab…",
+      "keys": "⏎ ask · ⇧⏎ new line · esc close",
+      "open": "Ask about this tab (⌥Space)",
+      "ask": "Ask"
     },
     "sidebarWork": {
       "hidePhases": "Hide phases",

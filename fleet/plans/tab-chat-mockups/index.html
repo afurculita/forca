@@ -1,0 +1,691 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Tab chat — mockups</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px 32px 60px;
+        background: #0e0e10;
+        color: #ddd;
+        font:
+          14px/1.45 system-ui,
+          sans-serif;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0 0 4px;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 34px 0 4px;
+      }
+      p.sub {
+        margin: 0 0 12px;
+        color: #999;
+        max-width: 820px;
+      }
+      .scr {
+        position: relative;
+        background: #141416;
+        border: 1px solid #26262a;
+        border-radius: 12px;
+        height: 430px;
+        display: flex;
+        overflow: hidden;
+        font-size: 12px;
+      }
+      .left {
+        width: 300px;
+        border-right: 1px solid #26262a;
+        display: flex;
+        flex-direction: column;
+        background: #17171a;
+      }
+      .right {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        min-width: 0;
+      }
+      .strip {
+        display: flex;
+        gap: 4px;
+        padding: 6px;
+        background: #1c1c1f;
+        border-bottom: 1px solid #26262a;
+      }
+      .tab {
+        height: 26px;
+        border-radius: 7px;
+        padding: 0 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: #26262a;
+        color: #aaa;
+        white-space: nowrap;
+      }
+      .tab.act {
+        background: #34343a;
+        color: #eee;
+      }
+      .tbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px;
+        border-bottom: 1px solid #26262a;
+        color: #999;
+      }
+      .url {
+        flex: 1;
+        background: #202024;
+        border-radius: 6px;
+        padding: 4px 8px;
+        color: #bbb;
+      }
+      .ask {
+        background: #2a2333;
+        color: #d6b8ff;
+        border: 1px solid #4a3a63;
+        border-radius: 6px;
+        padding: 3px 8px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .page {
+        flex: 1;
+        padding: 18px 22px;
+        background: #f6f6f7;
+        color: #222;
+        overflow: hidden;
+      }
+      .page h3 {
+        margin: 0 0 10px;
+        font-size: 16px;
+      }
+      .row {
+        height: 10px;
+        border-radius: 4px;
+        background: #ddd;
+        margin: 7px 0;
+      }
+      .sel {
+        background: #cfe3ff;
+        outline: 1px solid #7fb0ff;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #e2e2e5;
+        border-radius: 8px;
+        padding: 10px;
+        margin: 8px 0;
+        display: flex;
+        gap: 10px;
+      }
+      .float {
+        position: absolute;
+        right: 16px;
+        bottom: 16px;
+        width: 330px;
+        background: #1b1b1f;
+        border: 1px solid #3a3a42;
+        border-radius: 12px;
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+        display: flex;
+        flex-direction: column;
+        color: #ddd;
+      }
+      .fhead {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 10px;
+        border-bottom: 1px solid #2a2a30;
+        cursor: grab;
+      }
+      .fhead b {
+        flex: 1;
+      }
+      .sw {
+        display: flex;
+        background: #26262b;
+        border-radius: 999px;
+        padding: 2px;
+      }
+      .sw span {
+        padding: 1px 9px;
+        border-radius: 999px;
+        color: #999;
+      }
+      .sw span.on {
+        background: #3b3b44;
+        color: #fff;
+      }
+      .ic {
+        opacity: 0.6;
+        cursor: pointer;
+        padding: 0 3px;
+      }
+      .msgs {
+        padding: 8px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        max-height: 190px;
+        overflow: hidden;
+      }
+      .me {
+        align-self: flex-end;
+        background: #2f2f37;
+        border-radius: 10px 10px 2px 10px;
+        padding: 5px 9px;
+        max-width: 85%;
+      }
+      .ai {
+        background: #202026;
+        border-radius: 10px 10px 10px 2px;
+        padding: 6px 9px;
+        max-width: 92%;
+      }
+      .chips {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+        padding: 0 10px 6px;
+      }
+      .chip {
+        background: #24242a;
+        border: 1px solid #34343c;
+        border-radius: 999px;
+        padding: 1px 8px;
+        color: #bbb;
+      }
+      .chip i {
+        font-style: normal;
+        opacity: 0.5;
+        margin-left: 4px;
+      }
+      .inp {
+        margin: 0 10px 10px;
+        background: #232328;
+        border: 1px solid #3a3a42;
+        border-radius: 8px;
+        padding: 7px 9px;
+        color: #777;
+        display: flex;
+        justify-content: space-between;
+      }
+      .act {
+        display: flex;
+        gap: 6px;
+        padding: 0 10px 8px;
+      }
+      .btn {
+        border-radius: 6px;
+        padding: 4px 10px;
+        border: 1px solid #3a3a42;
+        background: #26262b;
+        color: #ddd;
+        cursor: pointer;
+      }
+      .btn.pri {
+        background: #e0895f;
+        border-color: #e0895f;
+        color: #1a1a1a;
+        font-weight: 600;
+      }
+      .btn.amb {
+        background: #f5c542;
+        border-color: #f5c542;
+        color: #1a1a1a;
+        font-weight: 600;
+      }
+      .term {
+        flex: 1;
+        background: #101012;
+        font:
+          12px/1.6 ui-monospace,
+          Menlo,
+          monospace;
+        padding: 10px 12px;
+        color: #cfcfcf;
+        position: relative;
+      }
+      .dim {
+        color: #777;
+      }
+      .ok {
+        color: #7bd88f;
+      }
+      .bad {
+        color: #ff7a7a;
+      }
+      .cy {
+        color: #7fd3ff;
+      }
+      .eng {
+        display: inline-block;
+        margin-left: 8px;
+        font: 11px system-ui;
+        color: #d6b8ff;
+        background: #2a2333;
+        border: 1px solid #4a3a63;
+        border-radius: 999px;
+        padding: 0 7px;
+      }
+      .sug {
+        margin: 6px 0;
+        border: 1px solid #4a3a63;
+        background: #1d1824;
+        border-radius: 8px;
+        padding: 7px 10px;
+        font-family: system-ui;
+        max-width: 560px;
+      }
+      .sug.risk {
+        border-color: #8a6d1d;
+        background: #221d0f;
+      }
+      .sug small {
+        color: #999;
+      }
+      .cmd {
+        font-family: ui-monospace, Menlo, monospace;
+        color: #fff;
+      }
+      .hold {
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        background: #1f1b12;
+        border: 1px solid #8a6d1d;
+        border-radius: 10px;
+        padding: 8px 10px;
+        font-family: system-ui;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .hold .cmd {
+        flex: 1;
+      }
+      .chatcol {
+        flex: 1;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .lhead {
+        padding: 8px 10px;
+        border-bottom: 1px solid #26262a;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .lhead b {
+        flex: 1;
+      }
+      .code {
+        flex: 1;
+        background: #151518;
+        font:
+          12px/1.7 ui-monospace,
+          Menlo,
+          monospace;
+        padding: 8px 0;
+        color: #bbb;
+      }
+      .code div {
+        padding: 0 12px;
+      }
+      .code .n {
+        color: #555;
+        display: inline-block;
+        width: 26px;
+      }
+      .code .s {
+        background: #25324a;
+      }
+      .add {
+        background: #12301d;
+        color: #9be2ad;
+      }
+      .del {
+        background: #3a1717;
+        color: #f2a3a3;
+      }
+      .note {
+        color: #888;
+        font-size: 12px;
+        margin-top: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Tab chat — mockups</h1>
+    <p class="sub">
+      Six screens for <code>fleet/plans/tab-chat.md</code>. Same chat, two looks: left side or
+      floating. Quick answers first, "Let it act" for a real agent.
+    </p>
+
+    <h2>1 · Page, quick answer (no room yet)</h2>
+    <p class="sub">
+      ✦ Ask in the page toolbar opens the floating chat. Quick mode: a fast model reads the page
+      text and your selection. Nothing is clicked.
+    </p>
+    <div class="scr">
+      <div class="right">
+        <div class="strip">
+          <div class="tab act">🌐 Pricing · Acme Cloud</div>
+          <div class="tab">🌐 Docs</div>
+          <div class="tab">▸ zsh</div>
+        </div>
+        <div class="tbar">
+          ‹ › ⟳ <span class="url">acme.cloud/pricing</span><span class="ask">✦ Ask</span>
+        </div>
+        <div class="page">
+          <h3>Plans</h3>
+          <div class="card">
+            <div style="flex: 1">
+              <b>Starter</b>
+              <div class="row" style="width: 70%"></div>
+              <div class="row" style="width: 50%"></div>
+            </div>
+            <div style="flex: 1">
+              <b>Team</b>
+              <div class="row sel" style="width: 80%"></div>
+              <div class="row sel" style="width: 60%"></div>
+            </div>
+            <div style="flex: 1">
+              <b>Scale</b>
+              <div class="row" style="width: 75%"></div>
+              <div class="row" style="width: 40%"></div>
+            </div>
+          </div>
+          <div class="row" style="width: 90%"></div>
+          <div class="row" style="width: 82%"></div>
+          <div class="row" style="width: 60%"></div>
+        </div>
+        <div class="float">
+          <div class="fhead">
+            ✦ <b>Ask this page</b>
+            <div class="sw"><span class="on">Quick</span><span>Agent</span></div>
+            <span class="ic" title="Unfold">⇱</span><span class="ic">×</span>
+          </div>
+          <div class="msgs">
+            <div class="me">Is Team cheaper than Starter for 6 people?</div>
+            <div class="ai">
+              Yes. Team is $8/seat with 5 seats included ($40), so 6 people cost $48. Starter is
+              $10/seat, so $60. Team also adds SSO.
+            </div>
+          </div>
+          <div class="chips">
+            <span class="chip">🌐 acme.cloud/pricing<i>×</i></span
+            ><span class="chip">Selection · 2 lines<i>×</i></span>
+          </div>
+          <div class="act">
+            <span class="btn pri">Let it act →</span><span class="btn">Copy</span>
+          </div>
+          <div class="inp">Ask a follow-up…<span>↵</span></div>
+        </div>
+      </div>
+    </div>
+
+    <h2>2 · After "Let it act": a room, chat folded over the page</h2>
+    <p class="sub">
+      An agent chat now owns the page; the tab group is a room. The quick talk was carried into its
+      first message. ⇱ unfolds it to the left side (screen 3).
+    </p>
+    <div class="scr">
+      <div class="right">
+        <div class="strip">
+          <div class="tab act">🌐 Pricing · Acme Cloud</div>
+          <div class="tab">🌐 Docs</div>
+        </div>
+        <div class="tbar">
+          ‹ › ⟳ <span class="url">acme.cloud/signup?plan=team</span><span class="ask">✦ Ask</span>
+        </div>
+        <div class="page">
+          <h3>Create your Team account</h3>
+          <div class="row" style="width: 40%"></div>
+          <div class="card" style="flex-direction: column">
+            <div class="row" style="width: 60%; background: #cfe3ff"></div>
+            <div class="row" style="width: 60%"></div>
+          </div>
+        </div>
+        <div class="float">
+          <div class="fhead">
+            ✦ <b>Claude · room</b>
+            <div class="sw"><span>Quick</span><span class="on">Agent</span></div>
+            <span class="ic">⇱</span><span class="ic">×</span>
+          </div>
+          <div class="msgs">
+            <div class="me">Start a Team trial and fill the form with our company details.</div>
+            <div class="ai">
+              Opened the signup page and picked Team. Filling the company name… I need a billing
+              email — which one?
+            </div>
+          </div>
+          <div class="chips">
+            <span class="chip">🌐 acme.cloud/signup<i>×</i></span>
+          </div>
+          <div class="inp">Reply to Claude…<span>↵</span></div>
+        </div>
+      </div>
+    </div>
+
+    <h2>3 · Unfolded: today's room layout</h2>
+    <p class="sub">
+      Same conversation on the left. ⇲ on the chat header folds it back into the floating window.
+    </p>
+    <div class="scr">
+      <div class="left">
+        <div class="lhead">✦ <b>Claude · Team trial</b><span class="ic" title="Fold">⇲</span></div>
+        <div class="chatcol">
+          <div class="me">Is Team cheaper than Starter for 6 people?</div>
+          <div class="ai">Yes… ($48 vs $60).</div>
+          <div class="me">Start a Team trial and fill the form…</div>
+          <div class="ai">Filling the company name… which billing email?</div>
+        </div>
+        <div class="inp">Reply to Claude…<span>↵</span></div>
+      </div>
+      <div class="right">
+        <div class="strip">
+          <div class="tab act">🌐 Pricing · Acme Cloud</div>
+          <div class="tab">🌐 Docs</div>
+        </div>
+        <div class="tbar">
+          ‹ › ⟳ <span class="url">acme.cloud/signup?plan=team</span><span class="ask">✦ Ask</span>
+        </div>
+        <div class="page">
+          <h3>Create your Team account</h3>
+          <div class="row" style="width: 40%"></div>
+          <div class="row" style="width: 70%"></div>
+        </div>
+      </div>
+    </div>
+
+    <h2>4 · Terminal: English line, one command</h2>
+    <p class="sub">
+      The <span class="eng">✦ English</span> mark shows the guess before Enter. Enter → Forca clears
+      the line, asks the fast model, types the command into the prompt (not run). Enter runs it, Esc
+      clears it, ⌥Enter sends the line as typed. Risky commands turn amber and need a second Enter.
+    </p>
+    <div class="scr">
+      <div class="right">
+        <div class="strip">
+          <div class="tab act">▸ zsh · ~/app</div>
+          <div class="tab">🌐 localhost:3000</div>
+        </div>
+        <div class="term">
+          <div>
+            <span class="cy">~/app</span> <span class="dim">❯</span> find the 5 biggest files here
+            <span class="eng">✦ English · ↵ to ask</span>
+          </div>
+          <div style="margin-top: 12px" class="dim">— after Enter —</div>
+          <div class="sug">
+            ✦ <b>Lists files under this folder by size, biggest first, top 5.</b><br /><small
+              >↵ run · esc clear · edit freely</small
+            >
+          </div>
+          <div>
+            <span class="cy">~/app</span> <span class="dim">❯</span>
+            <span class="cmd"
+              >find . -type f -not -path './node_modules/*' -exec du -h {} + | sort -rh | head
+              -5</span
+            >
+          </div>
+          <div style="margin-top: 12px" class="dim">— a risky one —</div>
+          <div class="sug risk">
+            ⚠ <b>Deletes every folder named <span class="cmd">dist</span> below here.</b> This
+            cannot be undone.<br /><small>↵ ↵ press Enter twice to run · esc clear</small>
+          </div>
+          <div>
+            <span class="cy">~/app</span> <span class="dim">❯</span>
+            <span class="cmd">find . -name dist -type d -prune -exec rm -rf {} +</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2>5 · Terminal: bigger task handed to an agent</h2>
+    <p class="sub">
+      The model says it needs several steps. "Hand to agent" starts (or reuses) the room's agent,
+      folded over this terminal. Each command waits for you in the bar at the bottom; main holds the
+      send until you answer.
+    </p>
+    <div class="scr">
+      <div class="right">
+        <div class="strip">
+          <div class="tab act">▸ zsh · ~/app</div>
+          <div class="tab">🌐 localhost:3000</div>
+        </div>
+        <div class="term">
+          <div>
+            <span class="cy">~/app</span> <span class="dim">❯</span> set up postgres locally and run
+            the migrations <span class="eng">✦ English</span>
+          </div>
+          <div class="sug">
+            ✦ <b>This needs several steps</b> (start a database, write .env, run migrations).
+            <div class="act" style="padding: 6px 0 0">
+              <span class="btn pri">Hand to agent</span
+              ><span class="btn">Just give me a command</span>
+            </div>
+          </div>
+          <div>
+            <span class="cy">~/app</span> <span class="dim">❯</span> docker run -d --name app-db -e
+            POSTGRES_PASSWORD=dev -p 5432:5432 postgres:17
+          </div>
+          <div class="dim">4f1c2a9e…</div>
+          <div>
+            <span class="cy">~/app</span> <span class="dim">❯</span> <span class="ok">✓</span>
+          </div>
+          <div class="hold">
+            ⏸ <span>Claude wants to run</span><span class="cmd">pnpm db:migrate</span
+            ><span class="btn amb">Run</span><span class="btn">Skip</span
+            ><span class="btn">Allow the rest</span>
+          </div>
+        </div>
+        <div class="float" style="bottom: 70px; width: 300px">
+          <div class="fhead">
+            ✦ <b>Claude · room</b>
+            <div class="sw"><span>Quick</span><span class="on">Agent</span></div>
+            <span class="ic">⇱</span><span class="ic">×</span>
+          </div>
+          <div class="msgs">
+            <div class="ai">
+              1. Started Postgres 17 in Docker ✓<br />2. Wrote
+              <span class="cmd">DATABASE_URL</span> to .env ✓<br />3. Run migrations — waiting for
+              you
+            </div>
+          </div>
+          <div class="chips">
+            <span class="chip">▸ zsh · ~/app<i>×</i></span>
+          </div>
+          <div class="inp">Reply to Claude…<span>↵</span></div>
+        </div>
+      </div>
+    </div>
+
+    <h2>6 · File and changes</h2>
+    <p class="sub">Same window on an open file (selection becomes a chip) and on a diff.</p>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px">
+      <div class="scr" style="height: 330px">
+        <div class="right">
+          <div class="strip"><div class="tab act">📄 billing.ts</div></div>
+          <div class="tbar">
+            src/billing.ts<span style="flex: 1"></span><span class="ask">✦ Ask</span>
+          </div>
+          <div class="code">
+            <div><span class="n">12</span>export function seatPrice(plan, seats) {</div>
+            <div class="s"><span class="n">13</span> const free = plan.included ?? 0</div>
+            <div class="s">
+              <span class="n">14</span> return Math.max(0, seats - free) * plan.perSeat
+            </div>
+            <div><span class="n">15</span>}</div>
+          </div>
+          <div class="float" style="width: 270px">
+            <div class="fhead">
+              ✦ <b>Ask this file</b>
+              <div class="sw"><span class="on">Quick</span><span>Agent</span></div>
+            </div>
+            <div class="msgs">
+              <div class="me">Why does Team cost $8 for 6?</div>
+              <div class="ai">
+                Lines 13–14 only charge seats above <span class="cmd">included</span>. Looks like a
+                bug: Team should also charge the base.
+              </div>
+            </div>
+            <div class="chips">
+              <span class="chip">📄 billing.ts · 13–14<i>×</i></span>
+            </div>
+            <div class="inp">Ask…<span>↵</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="scr" style="height: 330px">
+        <div class="right">
+          <div class="strip"><div class="tab act">± Changes · 3 files</div></div>
+          <div class="tbar">
+            src/billing.ts<span style="flex: 1"></span><span class="ask">✦ Ask</span>
+          </div>
+          <div class="code">
+            <div class="del">
+              <span class="n">14</span>- return Math.max(0, seats - free) * plan.perSeat
+            </div>
+            <div class="add">
+              <span class="n">14</span>+ return plan.base + Math.max(0, seats - free) * plan.perSeat
+            </div>
+          </div>
+          <div class="float" style="width: 270px">
+            <div class="fhead">
+              ✦ <b>Ask these changes</b>
+              <div class="sw"><span class="on">Quick</span><span>Agent</span></div>
+            </div>
+            <div class="msgs">
+              <div class="me">Anything wrong here?</div>
+              <div class="ai">
+                <span class="cmd">plan.base</span> is undefined for Starter, so this returns NaN.
+                Default it to 0.
+              </div>
+            </div>
+            <div class="chips">
+              <span class="chip">± 3 files<i>×</i></span>
+            </div>
+            <div class="inp">Ask…<span>↵</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note">
+      Static mockup. Colours follow the agent-tab mockups; the real thing uses the app's design
+      tokens.
+    </p>
+  </body>
+</html>

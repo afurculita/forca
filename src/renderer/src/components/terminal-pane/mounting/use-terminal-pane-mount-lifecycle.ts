@@ -11,6 +11,7 @@ import { PaneManager } from '@/lib/pane-manager/pane-manager'
 import { configureTerminalOutputBacklogCap } from '@/lib/pane-manager/terminal-output/pane-terminal-output-queue-registry'
 import { scheduleRuntimeGraphSync } from '@/runtime/sync-runtime-graph/graph-sync-scheduler'
 import { e2eConfig } from '@/app-shell/startup/e2e-config'
+import { noteTabChatTerminalManager } from '@/fleet/tab-chat/tab-chat-terminal-registry'
 import { isTerminalTabParked } from '../parking/output-watchers/terminal-parked-watcher-registry'
 import { prepareTerminalPaneMount } from './terminal-pane-mount-preparation'
 import { createTerminalPaneManagerOptions } from './terminal-pane-manager-options'
@@ -203,6 +204,8 @@ function mountTerminalPane(
   }
   const manager = new PaneManager(container, createTerminalPaneManagerOptions(managerContext))
   deps.managerRef.current = manager
+  // Forca fork: the floating tab chat reads the terminal it floats over.
+  noteTabChatTerminalManager(deps.tabId, manager)
   if (e2eConfig.exposeStore) {
     window.__paneManagers = window.__paneManagers ?? new Map()
     window.__paneManagers.set(deps.tabId, manager)

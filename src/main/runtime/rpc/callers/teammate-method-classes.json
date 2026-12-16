@@ -1010,6 +1010,7 @@
     "host.wsl.listDistros",
     "fleetIcons.aiPick",
     "fleetSubagentSummary.summarize",
+    "fleetTabChat.ask",
     "fleetCommandOutput.tail",
     "fleetKeybindings.reload",
     "fleetSessionRecap.catchUp",
