@@ -168,6 +168,22 @@ class ClaudeKeptAgentControlMethods implements ClaudeControlQuery {
     const answer = await this.sendControl({ subtype: 'cancel_async_message', message_uuid: uuid })
     return responseField(answer, 'cancelled')
   }
+
+  // Forca fork: the recap's side question, so a kept chat can write its own recap too.
+  async askSideQuestion(
+    question: string,
+    options?: { history?: readonly unknown[] }
+  ): Promise<{ response: string; synthetic: boolean } | null> {
+    const answer = await this.sendControl({
+      subtype: 'side_question',
+      question,
+      ...(options?.history?.length ? { history: [...options.history] } : {})
+    })
+    const response = responseField(answer, 'response')
+    return typeof response === 'string'
+      ? { response, synthetic: responseField(answer, 'synthetic') === true }
+      : null
+  }
 }
 
 export class ClaudeKeptAgentQuery extends ClaudeKeptAgentControlMethods {
