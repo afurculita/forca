@@ -4,7 +4,8 @@ import { translate } from '@/i18n/i18n'
 import type { BrowserAgentActivityEvent } from '../../../../shared/browser/automation/browser-agent-activity-contract'
 import { arrangeChatRoom, currentChatRoomView } from '../chat-rooms/chat-room-actions'
 import { useChatRooms } from '../chat-rooms/chat-room-store'
-import { findBrowserPageTab } from '../chat-rooms/tab-owner-resolve'
+import { isChatRoomOn } from '../chat-rooms/chat-room-model'
+import { chatKeyForTab, findBrowserPageTab } from '../chat-rooms/tab-owner-resolve'
 import { getChatTabOwner, useChatTabOwners } from '../chat-rooms/tab-owner-store'
 import { isSharedTab, workspaceOwners } from '../chat-rooms/tab-owner-model'
 import { findTab, whenTabsLand } from '../chat-rooms/workspace-tabs'
@@ -13,8 +14,8 @@ import { arrangeNow, roomClaim } from './agent-drive-room-model'
 import { agentDisplayName, findChatTab, readChatFactsNow } from './use-agent-drive'
 import { useAgentDrive } from './agent-drive-store'
 
-// Forca fork: design 8. A page an agent drives lives in that chat's room, chat on the left and the
-// page on the right (fleet/plans/agent-driven-tabs.md).
+// Forca fork: design 8. A page an agent opens or drives lives in that chat's room, chat on the left
+// and the page on the right (fleet/plans/agent-driven-tabs.md).
 
 /** Pages already pulled in this session, so a person who drags one out again keeps it out. */
 const claimed = new Set<string>()
@@ -46,6 +47,52 @@ function showPageInRoom(worktreeId: string, chat: ChatKey, pageTabId: string): v
   )
 }
 
+/**
+ * Makes the chat a room with the page in it. Lays the room out now when the person is looking at
+ * the page or the chat; otherwise it lays out when they open the chat.
+ */
+function joinChatRoom(
+  worktreeId: string,
+  pageTabId: string,
+  chat: ChatKey,
+  chatTabId: string
+): { pageOnScreen: boolean; chatOnScreen: boolean } {
+  const pageOnScreen = isTabOnScreen(worktreeId, pageTabId)
+  const chatOnScreen =
+    isTabOnScreen(worktreeId, chatTabId) || currentChatRoomView(worktreeId)?.chat === chat
+  useChatTabOwners.getState().link(worktreeId, pageTabId, chat, 'agent')
+  useChatRooms.getState().setOn(chat, true)
+  if (arrangeNow({ pageOnScreen, chatOnScreen })) {
+    arrangeChatRoom(worktreeId, chatTabId)
+    showPageInRoom(worktreeId, chat, pageTabId)
+  }
+  return { pageOnScreen, chatOnScreen }
+}
+
+/**
+ * A page an agent just opened (`orca tab create`) goes straight into its chat's room. The chat
+ * must be in the page's workspace, since a room only shows its own workspace's tabs.
+ */
+export function bringAgentOpenedPageIntoRoom(
+  worktreeId: string,
+  pageTabId: string,
+  chat: ChatKey
+): void {
+  const owners = workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId)
+  if (isSharedTab(owners, pageTabId)) {
+    return
+  }
+  const chatTab = useAppStore
+    .getState()
+    .unifiedTabsByWorktree[worktreeId]?.find((tab) => chatKeyForTab(tab) === chat)
+  if (!chatTab) {
+    return
+  }
+  // The drive rule that follows has nothing left to do, and a page dragged out later stays out.
+  claimed.add(`${pageTabId}\0${chat}`)
+  joinChatRoom(worktreeId, pageTabId, chat, chatTab.id)
+}
+
 export function applyAgentDriveRoomRule(event: BrowserAgentActivityEvent): void {
   if (!event.active || !event.agentSessionId) {
     return
@@ -61,14 +108,14 @@ export function applyAgentDriveRoomRule(event: BrowserAgentActivityEvent): void 
     return
   }
   const chatTab = findChatTab(state, found.worktreeId, event.agentSessionId)
-  const owner = getChatTabOwner(found.worktreeId, found.tab.id)
   const claim = roomClaim({
-    owner,
+    owner: getChatTabOwner(found.worktreeId, found.tab.id),
     shared: isSharedTab(
       workspaceOwners(useChatTabOwners.getState().byWorkspace, found.worktreeId),
       found.tab.id
     ),
     chat,
+    roomOn: isChatRoomOn(useChatRooms.getState(), chat),
     pageWorktreeId: found.worktreeId,
     chatWorktreeId: chatTab?.worktreeId ?? null
   })
@@ -76,16 +123,13 @@ export function applyAgentDriveRoomRule(event: BrowserAgentActivityEvent): void 
   if (claim === 'none' || !chatTab) {
     return
   }
-  const pageOnScreen = isTabOnScreen(found.worktreeId, found.tab.id)
-  const roomOnScreen = currentChatRoomView(found.worktreeId)?.chat === chat
-  useChatTabOwners.getState().link(found.worktreeId, found.tab.id, chat, 'agent')
-  useChatRooms.getState().setOn(chat, true)
-  if (!arrangeNow({ pageOnScreen, roomOnScreen })) {
-    return
-  }
-  arrangeChatRoom(found.worktreeId, chatTab.id)
-  showPageInRoom(found.worktreeId, chat, found.tab.id)
-  if (pageOnScreen && !roomOnScreen) {
+  const { pageOnScreen, chatOnScreen } = joinChatRoom(
+    found.worktreeId,
+    found.tab.id,
+    chat,
+    chatTab.id
+  )
+  if (pageOnScreen && !chatOnScreen) {
     const page = useAgentDrive.getState().pages[event.browserPageId]
     const name = agentDisplayName(page ? readChatFactsNow(page).agent : null)
     toast(

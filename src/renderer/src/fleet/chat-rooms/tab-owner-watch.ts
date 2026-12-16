@@ -29,6 +29,7 @@ import { useChatRooms } from './chat-room-store'
 import { setChatRoomMode } from './chat-room-actions'
 import { registerFleetSpaces } from '../spaces/register-spaces'
 import { registerFleetAgentDrive } from '../agent-drive/register-agent-drive'
+import { bringAgentOpenedPageIntoRoom } from '../agent-drive/agent-drive-room-rule'
 import { offerToCloseChatTabs } from '../browser/sidebar-tabs/chat-close-offer'
 
 // A link's "Open in..." menu can take a few seconds to answer; later tabs are not the chat's.
@@ -151,6 +152,13 @@ function onTabOwner(event: FleetTabOwnerEvent): void {
         terminalIsChat
       )
       owners.link(found.worktreeId, found.tab.id, owner, 'agent')
+      // A page an agent opens opens in a room with its chat. A plain terminal is no chat to sit by.
+      if (
+        event.browserPageId &&
+        (terminalIsChat || owner !== chat || chat.startsWith('session:'))
+      ) {
+        bringAgentOpenedPageIntoRoom(found.worktreeId, found.tab.id, owner)
+      }
     }
     return found !== null
   }
