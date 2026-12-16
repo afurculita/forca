@@ -62,14 +62,19 @@ export function toggleTabChat(): boolean {
     return false
   }
   const pane = activeTabChatPane(state)
-  if (chat.open && (!pane || chat.open.worktreeId === pane.worktreeId)) {
-    chat.close()
-    return true
-  }
-  if (!pane) {
+  const tab = pane ? tabChatTabIn(state, pane) : null
+  if (!pane || !tab) {
+    if (chat.open?.worktreeId === worktreeId) {
+      chat.close()
+      return true
+    }
     return false
   }
-  chat.openFor(pane)
+  if (chat.open?.tabId === tab.id) {
+    chat.close()
+  } else {
+    chat.openFor({ ...pane, tabId: tab.id })
+  }
   return true
 }
 
@@ -81,10 +86,11 @@ export function toggleTabChatFor(pane: TabChatPane): void {
     chat.setCollapsed(pane.worktreeId, !chat.collapsed[pane.worktreeId])
     return
   }
-  if (chat.open?.worktreeId === pane.worktreeId && chat.open.groupId === pane.groupId) {
+  const tab = tabChatTabIn(useAppStore.getState(), pane)
+  if (!tab || chat.open?.tabId === tab.id) {
     chat.close()
   } else {
-    chat.openFor(pane)
+    chat.openFor({ ...pane, tabId: tab.id })
   }
 }
 

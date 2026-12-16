@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { toggleTabChatFor } from './tab-chat-actions'
 import { useTabChat } from './tab-chat-store'
+import type { AppState } from '@/store/types'
+import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 
 /**
  * Address-bar seam: ✦ Ask sits inside the URL field of a web page and opens the floating chat over
@@ -18,16 +20,17 @@ export function TabChatAddressButton({
   browserTabId: string
 }): React.JSX.Element | null {
   const t = useTranslate()
+  const findTab = (state: Pick<AppState, 'unifiedTabsByWorktree'>): Tab | undefined =>
+    (state.unifiedTabsByWorktree[worktreeId] ?? []).find(
+      (tab) => tab.contentType === 'browser' && tab.entityId === browserTabId
+    )
+  const tabId = useAppStoreFields(['unifiedTabsByWorktree'], (state) => findTab(state)?.id ?? null)
   const groupId = useAppStoreFields(
     ['unifiedTabsByWorktree'],
-    (state) =>
-      (state.unifiedTabsByWorktree[worktreeId] ?? []).find(
-        (tab) => tab.contentType === 'browser' && tab.entityId === browserTabId
-      )?.groupId ?? null
+    (state) => findTab(state)?.groupId ?? null
   )
-  const open = useTabChat(
-    (s) => groupId !== null && s.open?.worktreeId === worktreeId && s.open.groupId === groupId
-  )
+  // Open only when the chat belongs to this page's tab, not to the pane.
+  const open = useTabChat((s) => tabId !== null && s.open?.tabId === tabId)
   const enabled = useTabChat((s) => s.enabled)
   if (!groupId || !enabled) {
     return null

@@ -129,6 +129,9 @@ test('the floating tab chat answers about the terminal and the page under it', a
         { timeout: 20_000, message: 'the pricing page did not load' }
       )
       .toBe(true)
+    // The chat belongs to the terminal tab it was opened on: a new tab in the pane hides it.
+    await expect(orcaPage.locator('[data-tab-chat-window]')).toHaveCount(0)
+    await orcaPage.locator('[data-tab-chat-button]:visible').first().click()
     const pageWindow = orcaPage.locator('[data-tab-chat-window="page"]')
     await expect(pageWindow).toBeVisible({ timeout: 15_000 })
     await expect(pageWindow.locator('[data-tab-chat-chip="on"]')).toContainText('127.0.0.1', {
@@ -160,6 +163,23 @@ test('the floating tab chat answers about the terminal and the page under it', a
       { timeout: 30_000 }
     )
     expect(prompts().at(-1)).not.toContain('looking at')
+
+    // Another tab in the pane hides the page's chat; coming back shows it, thread kept.
+    const tabIds = await orcaPage.evaluate(() => {
+      const state = window.__store!.getState()
+      const tabs = state.unifiedTabsByWorktree[state.activeWorktreeId ?? ''] ?? []
+      return {
+        terminal: tabs.find((tab) => tab.contentType === 'terminal')?.id ?? '',
+        page: tabs.find((tab) => tab.contentType === 'browser')?.id ?? ''
+      }
+    })
+    await orcaPage.evaluate((id) => window.__store!.getState().activateTab(id), tabIds.terminal)
+    await expect(orcaPage.locator('[data-tab-chat-window]')).toHaveCount(0)
+    await orcaPage.evaluate((id) => window.__store!.getState().activateTab(id), tabIds.page)
+    await expect(pageWindow).toBeVisible()
+    await expect(pageWindow.locator('[data-tab-chat-turn="user"]').first()).toHaveText(
+      'How much is Team?'
+    )
 
     // The model pill picks the quick model; the choice shows on the pill.
     await pageWindow.locator('[data-tab-chat-model]').click()
