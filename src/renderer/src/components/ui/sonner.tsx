@@ -5,7 +5,7 @@ import {
   OctagonXIcon,
   TriangleAlertIcon
 } from 'lucide-react'
-import { useRef, type SyntheticEvent } from 'react'
+import { useEffect, useRef, type SyntheticEvent } from 'react'
 import { Toaster as Sonner, type ToasterProps } from 'sonner'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { MODAL_OVERLAY_CHILD_SELECTOR } from '@/lib/overlay-interaction/body-overlay-attributes'
@@ -15,6 +15,8 @@ import {
 } from '@/lib/notifications/notification-card-stack-height'
 import { useNotificationCardLayoutVarReader } from '@/lib/notifications/notification-card-layout-vars'
 import { useToasterModalLayer } from './toaster-modal-layer'
+import { useLeftPaneNotificationArea } from '@/lib/notifications/left-pane-notification-area'
+import { trackSidebarLiveWidth } from '@/components/sidebar/chrome/sidebar-live-width'
 import { useTranslate } from '@/i18n/use-translate'
 
 // Why: a short outcome reads best with its action beside it; the toaster's default wraps actions below.
@@ -48,25 +50,31 @@ function blockModalToastInteraction(event: SyntheticEvent): void {
   }
 }
 
-const TOASTER_OFFSET = {
-  bottom: `calc(${NOTIFICATION_CARD_STACK_BOTTOM} + env(safe-area-inset-bottom, 0px) + var(${NOTIFICATION_CARD_STACK_HEIGHT_VAR}, 0px))`,
-  // Why 1rem: the cards' right edge, so a toast above them lines up instead of jutting left.
-  right: '1rem'
-}
+const TOASTER_BOTTOM = `calc(${NOTIFICATION_CARD_STACK_BOTTOM} + env(safe-area-inset-bottom, 0px) + var(${NOTIFICATION_CARD_STACK_HEIGHT_VAR}, 0px))`
 
 const TOASTER_STYLE: React.CSSProperties & Record<`--${string}`, string> = {
   '--normal-bg': 'var(--notice-surface)',
   '--normal-text': 'var(--popover-foreground)',
   '--normal-border': 'var(--notice-border)',
-  '--border-radius': 'var(--radius)',
-  '--width': 'min(26rem, calc(100vw - 2rem))'
+  '--border-radius': 'var(--radius)'
 }
 
-const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
+type ForcaToasterProps = ToasterProps & {
+  /** False in windows without the left sidebar; toasts then sit at the bare left edge. */
+  followLeftPane?: boolean
+}
+
+const Toaster = ({ toastOptions, followLeftPane = true, ...props }: ForcaToasterProps) => {
   const t = useTranslate()
+  // Why left: notifications sit over the left sidebar, inset 1rem like the cards, so they never cover the work.
+  const area = useLeftPaneNotificationArea(followLeftPane)
+  const offset = { bottom: TOASTER_BOTTOM, left: `calc(${area.left} + 1rem)` }
+  const style = { ...TOASTER_STYLE, '--width': `calc(${area.width} - 2rem)` }
   const theme = useAppStoreKey('settings', (settings) => settings?.theme) || 'system'
   const wrapperRef = useRef<HTMLDivElement>(null)
   useNotificationCardLayoutVarReader(wrapperRef)
+  // Why: the sidebar's live width reaches only tracked elements, so a drag resizes toasts frame by frame.
+  useEffect(() => trackSidebarLiveWidth(wrapperRef.current), [])
   const { raised, trackActionOverModal } = useToasterModalLayer(wrapperRef)
   // Lowered behind a modal, toasts keep #32065's close-only gate; raised, their actions run.
   const gateModalToastInteraction = (event: SyntheticEvent): void => {
@@ -100,10 +108,10 @@ const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
     >
       <Sonner
         theme={theme as ToasterProps['theme']}
-        position="bottom-right"
+        position="bottom-left"
         // Clear the status bar, then any notification cards in this corner, at both breakpoints.
-        offset={TOASTER_OFFSET}
-        mobileOffset={TOASTER_OFFSET}
+        offset={offset}
+        mobileOffset={offset}
         className="toaster group"
         icons={{
           success: <CircleCheckIcon className="size-4" />,
@@ -112,7 +120,7 @@ const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
           error: <OctagonXIcon className="size-4" />,
           loading: <Loader2Icon className="size-4 animate-spin" />
         }}
-        style={TOASTER_STYLE}
+        style={style}
         containerAriaLabel={t('auto.components.ui.sonner.notifications', 'Notifications')}
         {...props}
         toastOptions={{
