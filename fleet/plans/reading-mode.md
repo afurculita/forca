@@ -98,6 +98,32 @@ top-level comments and direct replies first (sent in page order). Small choices:
 is folded instead (its replies keep their parent); comments are lifted, post blocks are not. e2e:
 `tests/e2e/fleet/reading-thread.spec.ts` with local Hacker News and Reddit pages.
 
+**Product, paper and news built (2026-12-16).** The three shapes now draw their own top parts
+instead of reading as an article. The plan gained optional fields, each kept only for its own shape
+and only when not empty (`src/shared/fleet/reading/reading-plan-shapes.ts`): product `table`,
+`prices: [{ id, notes }]`, `glance`, `pros`; paper `abstract`, `keyResult`, `figures`,
+`glossary: [{ term, text, from }]`; news `facts: [{ text, from }]`, `timeline: [{ date, text?, from }]`,
+`pullQuotes`. Counts and lengths are capped. The checker now takes the blocks with their kinds, so
+a `table` must be a table, `figures` must be figures and pull quotes must be quotes or paragraphs;
+moved blocks are a role (lifted, then moved by the shape, then folded, then hidden). Product: an
+"At a glance" card (each price with its own fine print, then the key specs), pros and cons side by
+side, and one comparison table across the pane with a sticky first column; other tables fold under
+their caption. Paper: the abstract in a quiet box, "Key result" shown again with "Read in context"
+(the block stays in the text), a strip of figures that go to each figure, a folded glossary marked
+AI, references and appendices folded, the outline pinned like docs. News: "Key facts · AI" (the
+summary is dropped when there are facts), a "Timeline · AI" in the model's time order (an event
+with a date only shows the start of its block), and pull quotes drawn larger where they are in the
+story. Without a plan ("Show as", or a failed agent) small local rules fill in: the table with the
+most cells, short blocks with a price and the notes that carry its footnote mark, "Pros"/"Cons"
+headings, an "Abstract" heading, figures, "References"/"Appendix" sections, and quote blocks as
+pull quotes. Extraction: a table keeps its caption and says whether its first row names the
+columns; nested table rows stay out; a `<dl>` of term and value pairs becomes a two-column table; a
+captioned `<figure>` holding a table is a table; images use the live page's loaded source, so lazy
+images show. The anchor logic skips blocks moved into the top parts. Small choices: pull quotes stay
+in place instead of moving (the story keeps its order); the key result is shown twice on purpose.
+e2e: `tests/e2e/fleet/reading-product.spec.ts` and `reading-paper-news.spec.ts` with a fake `claude`
+that answers by page title (`reading-shapes-stub.cjs`).
+
 ## Risks
 
 - Pages that build their text late (apps, infinite feeds): the readable check runs after the page

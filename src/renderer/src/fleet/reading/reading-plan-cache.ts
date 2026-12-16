@@ -71,7 +71,7 @@ export function cachedReadingPlan(key: string, article: ReadingArticle): Reading
   const plan = stored
     ? checkReadingPlan(
         stored,
-        article.blocks.map((block) => block.id)
+        article.blocks.map((block) => ({ id: block.id, kind: block.kind }))
       )
     : null
   if (plan) {

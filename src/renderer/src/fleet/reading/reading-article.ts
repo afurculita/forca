@@ -45,6 +45,8 @@ export type ReadingBlock = {
   ordered?: boolean
   /** Table cells, row by row. */
   rows?: string[][]
+  /** A table whose first row is data, not column names. A table's `text` is its caption. */
+  header?: false
   /** A figure's image. */
   src?: string
   links?: ReadingLink[]
@@ -124,6 +126,9 @@ function toBlock(raw: unknown, id: string, fallbackTop: number): ReadingBlock | 
       : []
     if (block.rows.length === 0) {
       return null
+    }
+    if (raw.header === false) {
+      block.header = false
     }
   }
   if (kind === 'figure') {

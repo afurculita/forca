@@ -12,6 +12,11 @@ function isShown(node: HTMLElement): boolean {
   return node.getClientRects().length > 0
 }
 
+/** In the text, not moved up into a shape's top parts (a price card, a comparison table). */
+function inText(node: HTMLElement): boolean {
+  return node.closest('[data-reading-top]') === null
+}
+
 function blockNode(scroller: HTMLElement, id: string): HTMLElement | null {
   return scroller.querySelector<HTMLElement>(`[data-reading-block="${CSS.escape(id)}"]`)
 }
@@ -36,7 +41,7 @@ export function readAnchor(scroller: HTMLElement): ReadingAnchor | null {
   for (const node of scroller.querySelectorAll<HTMLElement>(BLOCK)) {
     const rect = node.getBoundingClientRect()
     const id = node.dataset.readingBlock
-    if (id && rect.height > 0 && rect.bottom > top + 1) {
+    if (id && rect.height > 0 && rect.bottom > top + 1 && inText(node)) {
       return { id, offset: rect.top - top }
     }
   }
@@ -44,8 +49,8 @@ export function readAnchor(scroller: HTMLElement): ReadingAnchor | null {
 }
 
 /**
- * Scrolls so the anchor block sits at its old offset. When the layout hid or folded it, the next
- * drawn block in page order takes its place.
+ * Scrolls so the anchor block sits at its old offset. When the layout hid, folded or moved it up,
+ * the next drawn block in page order takes its place.
  */
 export function restoreAnchor(
   scroller: HTMLElement,
@@ -56,7 +61,7 @@ export function restoreAnchor(
   const top = scroller.getBoundingClientRect().top
   for (const id of pageOrder.slice(start)) {
     const node = blockNode(scroller, id)
-    if (node && isShown(node)) {
+    if (node && isShown(node) && inText(node)) {
       scroller.scrollTop += node.getBoundingClientRect().top - top - anchor.offset
       return
     }

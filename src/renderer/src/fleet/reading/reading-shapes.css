@@ -1,0 +1,379 @@
+/* Forca fork: the product, paper and news shapes of the reading view (fleet/plans/reading-mode.md,
+   step 3). Quiet boxes and labels in the theme's own colors; no motion beyond the shared fade-in. */
+
+[data-reading-top] {
+  --rd-sans: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif;
+  margin-bottom: 2.5rem;
+}
+
+[data-reading-part-label] {
+  margin-bottom: 0.5rem;
+  font-family: var(--rd-sans);
+  font-size: 0.68em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rd-muted);
+}
+
+/* Product: "At a glance". */
+[data-reading-glance] {
+  margin-bottom: 1.75rem;
+  padding: 1rem 1.25rem 1.1rem;
+  border: 1px solid var(--rd-rule);
+  border-radius: 10px;
+}
+
+[data-reading-glance] [data-reading-block] {
+  margin-block: 0.25em;
+}
+
+[data-reading-price] + [data-reading-price] {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rd-rule);
+}
+
+[data-reading-price-value] [data-reading-block] {
+  font-family: var(--rd-sans);
+  font-size: 1.3em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+[data-reading-price-note] [data-reading-block] {
+  margin: 0.2em 0 0;
+  font-family: var(--rd-sans);
+  font-size: 0.72em;
+  line-height: 1.5;
+  color: var(--rd-muted);
+}
+
+[data-reading-specs] {
+  margin-top: 0.9rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--rd-rule);
+  font-size: 0.92em;
+}
+
+[data-reading-specs] h2[data-reading-block] {
+  margin-top: 0.4em;
+  font-size: 1.1em;
+}
+
+[data-reading-specs] ul[data-reading-block],
+[data-reading-specs] ol[data-reading-block] {
+  margin-block: 0.4em;
+}
+
+/* Product: pros and cons, side by side when there is room. */
+[data-reading-pros] {
+  display: grid;
+  gap: 0.25rem 1.75rem;
+  margin-bottom: 1.75rem;
+}
+
+@container reading (min-width: 40rem) {
+  [data-reading-pros]:has(> [data-reading-pros-group]:nth-child(2)) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+[data-reading-pros] h2[data-reading-block] {
+  margin: 0 0 0.3em;
+  font-family: var(--rd-sans);
+  font-size: 0.72em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rd-muted);
+}
+
+[data-reading-pros] ul[data-reading-block] {
+  margin-top: 0;
+  font-size: 0.92em;
+}
+
+/* Product: the comparison table, across the pane (not just the text column). */
+[data-reading-compare] {
+  --rd-compare-width: min(calc(100cqi - 3rem), 68rem);
+  width: var(--rd-compare-width);
+  margin-inline: calc((100% - var(--rd-compare-width)) / 2);
+  margin-bottom: 1rem;
+  font-family: var(--rd-sans);
+}
+
+[data-reading-compare-caption] {
+  margin-bottom: 0.4rem;
+  font-size: 0.72em;
+  color: var(--rd-muted);
+}
+
+[data-reading-compare-scroll] {
+  overflow-x: auto;
+  border: 1px solid var(--rd-rule);
+  border-radius: 10px;
+}
+
+[data-reading-compare] table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.78em;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-reading-compare] th,
+[data-reading-compare] td {
+  padding: 0.55rem 0.8rem;
+  text-align: start;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rd-rule);
+  background: var(--rd-bg);
+}
+
+[data-reading-compare] tbody tr:nth-child(even) > * {
+  background: color-mix(in oklab, var(--rd-fg) 3.5%, var(--rd-bg));
+}
+
+[data-reading-compare] tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+[data-reading-compare] thead th {
+  font-weight: 600;
+  border-bottom-color: color-mix(in oklab, var(--rd-fg) 22%, transparent);
+}
+
+/* The first column stays in view when the table scrolls sideways. */
+[data-reading-compare] tr > :first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  font-weight: 600;
+  min-width: 8rem;
+  box-shadow: inset -1px 0 0 var(--rd-rule);
+}
+
+/* Paper: the abstract in a quiet box. */
+[data-reading-abstract] {
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  border-radius: 10px;
+  background: var(--rd-code-bg);
+  font-size: 0.94em;
+}
+
+[data-reading-abstract] [data-reading-block] {
+  margin-block: 0.4em;
+}
+
+[data-reading-key-result] {
+  margin-bottom: 1.75rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 3px solid var(--rd-link);
+}
+
+[data-reading-key-result] p,
+[data-reading-key-result] ul {
+  margin-block: 0.2em 0.3em;
+}
+
+[data-reading-in-context] {
+  font-family: var(--rd-sans);
+  font-size: 0.72em;
+  color: var(--rd-muted);
+}
+
+[data-reading-in-context]:hover {
+  color: var(--rd-fg);
+}
+
+/* Paper: a strip of figures; each goes to its figure in the text. */
+[data-reading-figures] {
+  margin-bottom: 1.5rem;
+}
+
+[data-reading-figure-strip] {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding-bottom: 0.4rem;
+  scroll-snap-type: x proximity;
+}
+
+[data-reading-figure-tile] {
+  flex: 0 0 9.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.4rem;
+  border: 1px solid var(--rd-rule);
+  border-radius: 8px;
+  text-align: start;
+  scroll-snap-align: start;
+}
+
+[data-reading-figure-tile]:hover {
+  background: var(--rd-code-bg);
+}
+
+[data-reading-figure-tile] img,
+[data-reading-figure-blank] {
+  width: 100%;
+  height: 5.5rem;
+  object-fit: contain;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--rd-fg) 3%, var(--rd-bg));
+}
+
+[data-reading-figure-blank] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--rd-sans);
+  color: var(--rd-muted);
+}
+
+[data-reading-figure-caption] {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-family: var(--rd-sans);
+  font-size: 0.66em;
+  line-height: 1.4;
+  color: var(--rd-muted);
+}
+
+/* Paper: the glossary, folded until opened. */
+[data-reading-glossary] {
+  margin-bottom: 1.5rem;
+  font-family: var(--rd-sans);
+}
+
+[data-reading-glossary] > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  list-style: none;
+  color: var(--rd-muted);
+}
+
+[data-reading-glossary] > summary::-webkit-details-marker {
+  display: none;
+}
+
+[data-reading-glossary] > summary [data-reading-ai] {
+  margin: 0;
+}
+
+[data-reading-glossary] dl {
+  margin: 0.5rem 0 0;
+  padding-inline-start: 1.25rem;
+  font-size: 0.8em;
+}
+
+[data-reading-term] {
+  display: grid;
+  grid-template-columns: minmax(6rem, 10rem) 1fr;
+  gap: 0.75rem;
+  padding-block: 0.3rem;
+  border-bottom: 1px solid var(--rd-rule);
+}
+
+[data-reading-term] dt button {
+  font-weight: 600;
+  text-align: start;
+}
+
+[data-reading-term] dt button:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--rd-rule);
+}
+
+[data-reading-term] dd {
+  margin: 0;
+  color: var(--rd-muted);
+}
+
+/* News: a timeline of dated events. */
+[data-reading-timeline] {
+  margin-bottom: 2rem;
+}
+
+[data-reading-timeline] ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-inline-start: 1px solid var(--rd-rule);
+}
+
+[data-reading-timeline] li {
+  position: relative;
+  padding-inline-start: 1rem;
+}
+
+[data-reading-timeline] li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -4px;
+  top: 0.62em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rd-bg);
+  border: 1px solid var(--rd-muted);
+}
+
+[data-reading-event] {
+  display: flex;
+  gap: 0.75rem;
+  width: 100%;
+  padding-block: 0.25rem;
+  text-align: start;
+  font-size: 0.88em;
+  line-height: 1.5;
+}
+
+[data-reading-event]:hover [data-reading-event-text] {
+  text-decoration: underline;
+  text-decoration-color: var(--rd-rule);
+  text-underline-offset: 3px;
+}
+
+[data-reading-event-text] {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+[data-reading-event-date] {
+  flex: 0 0 9rem;
+  font-family: var(--rd-sans);
+  font-size: 0.85em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--rd-muted);
+  padding-top: 0.1em;
+}
+
+[data-reading-timeline-more] {
+  margin: 0.3rem 0 0 1rem;
+  font-family: var(--rd-sans);
+  font-size: 0.72em;
+  color: var(--rd-muted);
+}
+
+/* News: a person's words, drawn as a pull quote where they are in the story. */
+[data-reading-pull] > [data-reading-block] {
+  margin: 1.8em 0;
+  padding-inline-start: 1.1em;
+  border-inline-start: 3px solid var(--rd-link);
+  font-size: 1.18em;
+  line-height: 1.5;
+  font-style: italic;
+  color: var(--rd-fg);
+}
