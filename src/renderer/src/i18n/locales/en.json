@@ -36170,8 +36170,10 @@
         "citationNeeded": "citation needed",
         "note": "Note {{label}}",
         "noPeek": "No preview for {{title}}",
-        "allFacts": "Show all {{count}}"
-      }
+        "allFacts": "Show all {{count}}",
+        "questions": "Top questions · AI"
+      },
+      "shapeWiki": "Wiki"
     },
     "browserContainers": {
       "openIn": "Open in container",

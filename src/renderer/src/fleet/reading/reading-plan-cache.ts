@@ -25,9 +25,12 @@ export function blockText(block: ReadingBlock): string {
   return [block.text, ...(block.items ?? []), ...(block.rows ?? []).flat()].join('\n')
 }
 
-export function readingPlanKey(article: Pick<ReadingArticle, 'url' | 'title' | 'blocks'>): string {
+export function readingPlanKey(
+  article: Pick<ReadingArticle, 'url' | 'title' | 'blocks' | 'wiki'>
+): string {
   const text = [article.title, ...article.blocks.map(blockText)].join('\n\u0000')
-  return `${article.url}#${hashText(text)}`
+  // A wiki article's plan has its own parts (wikipedia.md, step 2): plans kept before them differ.
+  return `${article.url}#${hashText(text)}${article.wiki ? '#wiki' : ''}`
 }
 
 /** Oldest first; the newest page is last. Values are checked again when read. */

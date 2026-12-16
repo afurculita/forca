@@ -8,6 +8,7 @@ import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-re
 import type { ReadingShape } from '../../../../shared/fleet/reading/reading-plan'
 import type { ReadingArticle } from './reading-article'
 import { closeReading, followReadingLink, registerReadingView } from './reading-actions'
+import { watchReadingSelection } from './reading-context-text'
 import {
   blockTopIn,
   readAnchor,
@@ -179,6 +180,9 @@ export function ReadingView({
     }
   }, [])
 
+  // Text selected here is what ✦ Ask asks about (reading-context-text.ts).
+  useEffect(watchReadingSelection, [])
+
   // The look changes the text's length; keep the progress honest.
   useEffect(() => {
     measureProgress()
@@ -192,6 +196,7 @@ export function ReadingView({
     <div
       style={frame}
       data-reading-view=""
+      data-reading-page={pageId}
       data-reading-theme={look.theme}
       data-reading-shape={shape}
       data-reading-planned={plan ? '' : undefined}
@@ -205,7 +210,12 @@ export function ReadingView({
       }}
     >
       <div className="absolute top-2 right-3 z-10">
-        <ReadingLookMenu onClosed={focusView} shape={shape} onShape={onShape} />
+        <ReadingLookMenu
+          onClosed={focusView}
+          shape={shape}
+          onShape={onShape}
+          wiki={article.wiki !== undefined}
+        />
       </div>
       <div
         ref={scrollerRef}
