@@ -1,7 +1,10 @@
 // Forca fork: the Memory page's calls beyond Settings → Memory's: adding into a topic, and the
 // person's changes to a topic, the switch for health, money and family facts, and knowledge notes.
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import type { AgentMemoryKnowledgeNote } from '../../../../shared/agent-memory/agent-memory-knowledge'
+import type {
+  AgentMemoryKnowledgeMatch,
+  AgentMemoryKnowledgeNote
+} from '../../../../shared/agent-memory/agent-memory-knowledge'
 import type {
   AgentMemoryTopic,
   AgentMemoryTopicLoads
@@ -46,6 +49,14 @@ export const memoryPageRpc = {
           action: 'list'
         })
       ).notes,
+    /** Notes holding every word, anywhere in their text, with the line that matched. */
+    search: async (query: string) =>
+      (
+        await callRuntimeRpc<{ matches: AgentMemoryKnowledgeMatch[] }>(LOCAL, 'memory.knowledge', {
+          action: 'search',
+          query
+        })
+      ).matches,
     read: async (name: string) =>
       (await callRuntimeRpc<{ text: string }>(LOCAL, 'memory.knowledge', { action: 'read', name }))
         .text,
