@@ -68,6 +68,17 @@ New dependency: `@mozilla/readability` (Apache-2.0), bundled as a string and inj
 4. **Settings and checks.** Settings: reading mode on/off, agent shaping on/off, the remembered
    sites list. e2e for each shape, screenshots.
 
+**Step 2 built (2026-12-16).** `fleetReading.plan` runs Haiku on the block list (id, kind, first 200
+characters, length; about 30k characters at most). Prompt and checker live in
+`src/shared/fleet/reading/` (unknown ids dropped, one role per block, a bad reply gives no plan).
+Shapes article, docs, thread, howto and plain; "Show as" in "Aa" (not kept per site yet). The view
+keeps the block at the top of the screen still when the plan lands, and new parts fade in (no
+motion with reduced motion). A thin line under the book shows while the plan is made. Plans are
+cached by address + text hash, in memory and in localStorage (last 200 pages). Small choices: a
+plan's `lift` is used only by thread and howto; article and docs fall back to the page's own
+headings when the plan gives no outline; later shapes (product, paper, news) read as article.
+e2e: `tests/e2e/fleet/reading-agent.spec.ts` with a fake `claude` (`reading-plan-stub.cjs`).
+
 ## Risks
 
 - Pages that build their text late (apps, infinite feeds): the readable check runs after the page

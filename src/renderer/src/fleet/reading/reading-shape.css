@@ -1,0 +1,119 @@
+/* Forca fork: the reading view's agent layout (fleet/plans/reading-mode.md, step 2): parts that
+   fade in when the plan arrives, the docs outline at the side, the jump highlight, and the thin
+   line under the book while the plan is being made. No motion when the system asks for less. */
+
+[data-reading-scroller] {
+  container: reading / inline-size;
+}
+
+@keyframes reading-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+[data-reading-new] {
+  animation: reading-fade-in 320ms ease-out both;
+}
+
+/* The docs outline: at the side when the pane is wide, on top of the text when it is not. */
+[data-reading-rail] {
+  position: sticky;
+  top: 3.5rem;
+  height: 0;
+  overflow: visible;
+  z-index: 1;
+  display: none;
+}
+
+/* The rail sits at the start of the article column and pins its outline just left of it. */
+[data-reading-rail] > [data-reading-outline] {
+  position: absolute;
+  right: calc(100% + 2rem);
+  width: 12rem;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+[data-reading-outline='inline'][data-reading-pinned] {
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--rd-rule);
+}
+
+@container reading (min-width: 76rem) {
+  [data-reading-rail] {
+    display: block;
+  }
+  [data-reading-outline='inline'][data-reading-pinned] {
+    display: none;
+  }
+}
+
+@keyframes reading-flash {
+  from {
+    background-color: var(--rd-code-bg);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+[data-reading-flash] {
+  animation: reading-flash 1400ms ease-out;
+  border-radius: 4px;
+}
+
+[data-reading-done] {
+  opacity: 0.55;
+  text-decoration: line-through;
+  text-decoration-color: var(--rd-rule);
+}
+
+/* The thin line under the book while the plan is being made. */
+@keyframes reading-shaping {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+[data-reading-shaping] {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 1px;
+  height: 2px;
+  border-radius: 1px;
+  overflow: hidden;
+  pointer-events: none;
+  background: color-mix(in oklab, var(--primary) 18%, transparent);
+}
+
+[data-reading-shaping]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: 1px;
+  background: var(--primary);
+  opacity: 0.7;
+  animation: reading-shaping 1100ms ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reading-new],
+  [data-reading-flash] {
+    animation: none;
+  }
+  [data-reading-shaping]::after {
+    width: 100%;
+    opacity: 0.45;
+    animation: none;
+  }
+}

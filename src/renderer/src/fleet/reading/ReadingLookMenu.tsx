@@ -1,5 +1,5 @@
 // Forca fork: "Aa" at the top right of the reading view: text size, font, width and theme, for every
-// page (fleet/plans/reading-mode.md, step 1).
+// page (fleet/plans/reading-mode.md, step 1), and "Show as" to change this page's shape (step 2).
 import { Minus, Plus } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
@@ -13,6 +13,7 @@ import {
   type ReadingWidth
 } from './reading-look'
 import { READING_FONTS, READING_THEMES } from './reading-theme'
+import type { ReadingShape } from '../../../../shared/fleet/reading/reading-plan'
 
 function Row({ label, children }: { label: string; children: React.ReactNode }): React.JSX.Element {
   return (
@@ -27,15 +28,18 @@ function Segments<T extends string>({
   name,
   value,
   options,
-  onChange
+  onChange,
+  fill = false
 }: {
   name: string
   value: T
   options: { value: T; label: string; style?: React.CSSProperties }[]
   onChange: (value: T) => void
+  /** Spread the options over the whole row. */
+  fill?: boolean
 }): React.JSX.Element {
   return (
-    <div className="flex rounded-md bg-accent p-0.5">
+    <div className={cn('flex rounded-md bg-accent p-0.5', fill && 'w-full')}>
       {options.map((option) => (
         <button
           key={option.value}
@@ -45,7 +49,8 @@ function Segments<T extends string>({
           onClick={() => onChange(option.value)}
           style={option.style}
           className={cn(
-            'rounded px-2 py-0.5 text-xs',
+            'rounded py-0.5 text-xs',
+            fill ? 'flex-1 px-1' : 'px-2',
             value === option.value
               ? 'bg-background text-foreground shadow-sm'
               : 'text-muted-foreground hover:text-foreground'
@@ -62,8 +67,23 @@ const ICON_BUTTON =
   'flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40'
 
 /** `onClosed` gets the keys back to the view, so Esc leaves it next. */
-export function ReadingLookMenu({ onClosed }: { onClosed: () => void }): React.JSX.Element {
+export function ReadingLookMenu({
+  onClosed,
+  shape,
+  onShape
+}: {
+  onClosed: () => void
+  shape: ReadingShape
+  onShape: (shape: ReadingShape) => void
+}): React.JSX.Element {
   const t = useTranslate()
+  const shapes: { value: ReadingShape; label: string }[] = [
+    { value: 'article', label: t('fleet.reading.shapeArticle', 'Article') },
+    { value: 'docs', label: t('fleet.reading.shapeDocs', 'Docs') },
+    { value: 'thread', label: t('fleet.reading.shapeThread', 'Thread') },
+    { value: 'howto', label: t('fleet.reading.shapeHowto', 'How-to') },
+    { value: 'plain', label: t('fleet.reading.shapePlain', 'Plain') }
+  ]
   const look = useReadingLook((s) => s.look)
   const setLook = useReadingLook((s) => s.setLook)
   const themes: { value: ReadingTheme; label: string }[] = [
@@ -106,14 +126,14 @@ export function ReadingLookMenu({ onClosed }: { onClosed: () => void }): React.J
       <PopoverContent
         align="end"
         sideOffset={6}
-        className="w-64 p-3"
+        className="w-80"
         data-reading-look-menu=""
         onCloseAutoFocus={(event) => {
           event.preventDefault()
           requestAnimationFrame(onClosed)
         }}
       >
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 p-3">
           <Row label={t('fleet.reading.size', 'Size')}>
             <div className="flex items-center gap-1">
               <button
@@ -172,6 +192,12 @@ export function ReadingLookMenu({ onClosed }: { onClosed: () => void }): React.J
               ))}
             </div>
           </Row>
+          <div className="flex flex-col gap-1.5">
+            <span className="text-xs text-muted-foreground">
+              {t('fleet.reading.showAs', 'Show as')}
+            </span>
+            <Segments name="shape" value={shape} options={shapes} onChange={onShape} fill />
+          </div>
         </div>
       </PopoverContent>
     </Popover>

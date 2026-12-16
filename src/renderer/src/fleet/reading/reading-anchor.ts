@@ -1,0 +1,85 @@
+// Forca fork: keeps the line being read still while the agent's layout comes in
+// (fleet/plans/reading-mode.md, step 2). Before the layout changes, the view notes the block at
+// the top of its screen and how far down it sits; after, it scrolls so that block sits there again.
+import { AT_START_PX } from './reading-math'
+
+export type ReadingAnchor = { id: string; offset: number }
+
+const BLOCK = '[data-reading-block]'
+
+/** Drawn on screen: not hidden, and not inside a closed fold. */
+function isShown(node: HTMLElement): boolean {
+  return node.getClientRects().length > 0
+}
+
+function blockNode(scroller: HTMLElement, id: string): HTMLElement | null {
+  return scroller.querySelector<HTMLElement>(`[data-reading-block="${CSS.escape(id)}"]`)
+}
+
+/** Where a block starts in the view's scrolled content, or Infinity when it is not drawn. */
+export function blockTopIn(scroller: HTMLElement, id: string): number {
+  const node = blockNode(scroller, id)
+  if (!node || !isShown(node)) {
+    return Number.POSITIVE_INFINITY
+  }
+  return (
+    node.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop
+  )
+}
+
+/** The block at the top of the screen and its offset; null at the start, where nothing moves. */
+export function readAnchor(scroller: HTMLElement): ReadingAnchor | null {
+  if (scroller.scrollTop <= AT_START_PX) {
+    return null
+  }
+  const top = scroller.getBoundingClientRect().top
+  for (const node of scroller.querySelectorAll<HTMLElement>(BLOCK)) {
+    const rect = node.getBoundingClientRect()
+    const id = node.dataset.readingBlock
+    if (id && rect.height > 0 && rect.bottom > top + 1) {
+      return { id, offset: rect.top - top }
+    }
+  }
+  return null
+}
+
+/**
+ * Scrolls so the anchor block sits at its old offset. When the layout hid or folded it, the next
+ * drawn block in page order takes its place.
+ */
+export function restoreAnchor(
+  scroller: HTMLElement,
+  anchor: ReadingAnchor,
+  pageOrder: readonly string[]
+): void {
+  const start = Math.max(0, pageOrder.indexOf(anchor.id))
+  const top = scroller.getBoundingClientRect().top
+  for (const id of pageOrder.slice(start)) {
+    const node = blockNode(scroller, id)
+    if (node && isShown(node)) {
+      scroller.scrollTop += node.getBoundingClientRect().top - top - anchor.offset
+      return
+    }
+  }
+}
+
+/** Opens the fold around a block, if any, and scrolls the block to the reading line. */
+export function revealBlock(scroller: HTMLElement, id: string, readLine: number): void {
+  const node = blockNode(scroller, id)
+  if (!node) {
+    return
+  }
+  const fold = node.closest('details')
+  if (fold && !fold.open) {
+    fold.open = true
+  }
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  scroller.scrollTo({
+    top: Math.max(0, blockTopIn(scroller, id) - readLine),
+    behavior: reduce ? 'auto' : 'smooth'
+  })
+  node.removeAttribute('data-reading-flash')
+  // Restart the highlight even when the same block is picked twice.
+  void node.offsetWidth
+  node.setAttribute('data-reading-flash', '')
+}

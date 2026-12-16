@@ -618,6 +618,7 @@ import {
 import { FleetCommandOutputTailParams } from './fleet/fleet-command-output-params'
 import { FleetIconsAiPickParams } from './fleet/fleet-icons-params'
 import { FleetNextStepsSuggestParams } from './fleet/fleet-next-steps-params'
+import { FleetReadingPlanParams } from './fleet/fleet-reading-params'
 import {
   FleetSessionRecapCatchUpParams,
   FleetSessionRecapConfigParams,
@@ -2114,6 +2115,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'fleetIcons.aiPick': FleetIconsAiPickParams,
   'fleetKeybindings.reload': null,
   'fleetNextSteps.suggest': FleetNextStepsSuggestParams,
+  'fleetReading.plan': FleetReadingPlanParams,
   'fleetSessionRecap.catchUp': FleetSessionRecapCatchUpParams,
   'fleetSessionRecap.config': null,
   'fleetSessionRecap.get': FleetSessionRecapIdParams,

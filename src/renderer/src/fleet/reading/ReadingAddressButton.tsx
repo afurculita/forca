@@ -1,5 +1,6 @@
-// Forca fork: the 📖 inside the URL field (fleet/plans/reading-mode.md, step 1). It shows only on a
-// page with something to read, and looks pressed while the page's reading view is open.
+// Forca fork: the 📖 inside the URL field (fleet/plans/reading-mode.md, steps 1 and 2). It shows only
+// on a page with something to read, looks pressed while the page's reading view is open, and has a
+// thin moving line under it while the agent shapes the page.
 import { useEffect, useRef } from 'react'
 import { BookOpen } from 'lucide-react'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
@@ -8,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { checkReadable, closeReading, toggleReadingFor } from './reading-actions'
 import { useReading } from './reading-store'
+import './reading-shape.css'
 
 /** Check again a little later: some pages build their text after load. */
 const CHECK_DELAYS_MS = [500, 2500]
@@ -70,6 +72,7 @@ export function ReadingAddressButton({
   useReadableCheck(browserPageId, url, loading)
   const readable = useReading((s) => s.readable[browserPageId] === true)
   const open = useReading((s) => s.open[browserPageId] !== undefined)
+  const shaping = useReading((s) => s.shaping[browserPageId] === true)
   if (!readable && !open) {
     return null
   }
@@ -77,23 +80,26 @@ export function ReadingAddressButton({
     ? t('fleet.reading.leave', 'Back to the page (⌥R)')
     : t('fleet.reading.open', 'Reading view (⌥R)')
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          type="button"
-          size="xs"
-          variant="muted-field-icon"
-          data-reading-button=""
-          aria-label={label}
-          aria-pressed={open}
-          onClick={() => toggleReadingFor(browserPageId)}
-        >
-          <BookOpen aria-hidden className="size-3.5" />
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent side="bottom" sideOffset={6}>
-        {label}
-      </TooltipContent>
-    </Tooltip>
+    <span className="relative inline-flex">
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            type="button"
+            size="xs"
+            variant="muted-field-icon"
+            data-reading-button=""
+            aria-label={label}
+            aria-pressed={open}
+            onClick={() => toggleReadingFor(browserPageId)}
+          >
+            <BookOpen aria-hidden className="size-3.5" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" sideOffset={6}>
+          {label}
+        </TooltipContent>
+      </Tooltip>
+      {shaping && open ? <span aria-hidden data-reading-shaping="" /> : null}
+    </span>
   )
 }

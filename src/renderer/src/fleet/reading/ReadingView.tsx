@@ -1,16 +1,30 @@
-// Forca fork: the reading view over a browser pane (fleet/plans/reading-mode.md, step 1). The page
-// stays loaded under it, so leaving is instant and keeps the page's state.
+// Forca fork: the reading view over a browser pane (fleet/plans/reading-mode.md, steps 1 and 2). The
+// page stays loaded under it, so leaving is instant and keeps the page's state. The agent's layout
+// plan comes later and is applied without moving the line being read.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { tabGroupBodyAnchorName } from '@/components/tab-group/retained-pane/tab-group-body-anchor'
 import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import type { ReadingShape } from '../../../../shared/fleet/reading/reading-plan'
 import type { ReadingArticle } from './reading-article'
 import { closeReading, followReadingLink, registerReadingView } from './reading-actions'
+import {
+  blockTopIn,
+  readAnchor,
+  restoreAnchor,
+  revealBlock,
+  type ReadingAnchor
+} from './reading-anchor'
+import { arrangeReading, shapeToShow } from './reading-arrange'
+import { registerReadingAnchor } from './reading-plan-client'
+import { useReading } from './reading-store'
 import { READING_WIDTHS, useReadingLook } from './reading-look'
 import { minutesLeft, pageScrollForView, readingProgress, viewBlockForPage } from './reading-math'
 import { READING_FONTS, READING_SANS, readingThemeVars } from './reading-theme'
-import { ReadingBlockView, ReadingHeader } from './ReadingBlocks'
+import { ReadingHeader } from './ReadingBlocks'
 import { ReadingLookMenu } from './ReadingLookMenu'
+import { ReadingBody, ReadingOutline } from './ReadingPlanParts'
+import './reading-shape.css'
 
 /** The line, in px below the view's top edge, that counts as "being read". */
 const READ_LINE = 32
@@ -39,11 +53,9 @@ function useToolbarOffset(groupId: string, pageId: string): number {
   return offset
 }
 
+/** Where each block starts in the view; Infinity for blocks the layout hid or folded away. */
 function blockOffsets(scroller: HTMLElement, article: ReadingArticle): number[] {
-  return article.blocks.map((block) => {
-    const node = scroller.querySelector<HTMLElement>(`[data-reading-block="${block.id}"]`)
-    return node ? node.offsetTop : Number.POSITIVE_INFINITY
-  })
+  return article.blocks.map((block) => blockTopIn(scroller, block.id))
 }
 
 export function ReadingView({
@@ -75,6 +87,13 @@ export function ReadingView({
     [anchor, offset, look.theme]
   )
   const tops = useMemo(() => article.blocks.map((block) => block.top), [article])
+  const shown = useReading((s) => s.plans[pageId])
+  const shownAs = useReading((s) => s.shownAs[pageId])
+  const plan = shown?.plan ?? null
+  const shape = shapeToShow(plan, shownAs)
+  const arrangement = useMemo(() => arrangeReading(article, plan, shape), [article, plan, shape])
+  const pageOrder = useMemo(() => article.blocks.map((block) => block.id), [article])
+  const anchorRef = useRef<ReadingAnchor | null>(null)
 
   const measureProgress = useCallback(() => {
     const scroller = scrollerRef.current
@@ -107,6 +126,37 @@ export function ReadingView({
     [pageId, tops, article]
   )
 
+  // Before the layout changes (plan arrives, "Show as"), note the block at the top of the screen;
+  // after, put it back at the same offset, so the line being read does not jump.
+  const keepAnchor = useCallback(() => {
+    const scroller = scrollerRef.current
+    anchorRef.current = scroller ? readAnchor(scroller) : null
+  }, [])
+  useEffect(() => registerReadingAnchor(pageId, keepAnchor), [pageId, keepAnchor])
+  useLayoutEffect(() => {
+    const scroller = scrollerRef.current
+    const anchor = anchorRef.current
+    anchorRef.current = null
+    if (scroller && anchor) {
+      restoreAnchor(scroller, anchor, pageOrder)
+    }
+    measureProgress()
+  }, [arrangement, pageOrder, measureProgress])
+
+  const onShape = useCallback(
+    (next: ReadingShape) => {
+      keepAnchor()
+      useReading.getState().setShownAs(pageId, next)
+    },
+    [pageId, keepAnchor]
+  )
+  const onJump = useCallback((blockId: string) => {
+    const scroller = scrollerRef.current
+    if (scroller && blockId) {
+      revealBlock(scroller, blockId, READ_LINE)
+    }
+  }, [])
+
   // The look changes the text's length; keep the progress honest.
   useEffect(() => {
     measureProgress()
@@ -121,6 +171,8 @@ export function ReadingView({
       style={frame}
       data-reading-view=""
       data-reading-theme={look.theme}
+      data-reading-shape={shape}
+      data-reading-planned={plan ? '' : undefined}
       className="flex flex-col"
       onKeyDown={(event) => {
         const inside = event.target instanceof Node && event.currentTarget.contains(event.target)
@@ -131,11 +183,12 @@ export function ReadingView({
       }}
     >
       <div className="absolute top-2 right-3 z-10">
-        <ReadingLookMenu onClosed={focusView} />
+        <ReadingLookMenu onClosed={focusView} shape={shape} onShape={onShape} />
       </div>
       <div
         ref={scrollerRef}
         tabIndex={-1}
+        data-reading-scroller=""
         onScroll={measureProgress}
         className="scrollbar-sleek relative min-h-0 flex-1 overflow-y-auto outline-none"
       >
@@ -150,10 +203,22 @@ export function ReadingView({
             lineHeight: 1.7
           }}
         >
+          <div data-reading-rail="">
+            <ReadingOutline
+              items={arrangement.outline}
+              pinned={arrangement.outlinePinned}
+              onJump={onJump}
+              late={shown?.late === true}
+              placement="rail"
+            />
+          </div>
           <ReadingHeader article={article} />
-          {article.blocks.map((block) => (
-            <ReadingBlockView key={block.id} block={block} onLink={onLink} />
-          ))}
+          <ReadingBody
+            arrangement={arrangement}
+            onLink={onLink}
+            onJump={onJump}
+            late={shown?.late === true}
+          />
         </article>
       </div>
       <div
