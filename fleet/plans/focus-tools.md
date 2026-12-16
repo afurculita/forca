@@ -1,0 +1,135 @@
+# Focus tools
+
+Status: approved (2026-12-16), step 1 built. Mockups: `fleet/plans/focus-tools-mockups/index.html` (first pass)
+and `variants.html` (three colourful variants for each of six surfaces, with mood colours).
+
+## Goal
+
+People install five or six Chrome extensions to stay focused. Each has its own popup, its own
+settings and its own look, and none of them knows about agents. Forca builds the useful parts in
+as one feature: one **Focus** control, one rules list, one card style for every interruption, and
+it also quiets agents while you focus.
+
+## What people use today (and what we take)
+
+| Extension (Chrome users) | What it does | What Forca takes |
+| --- | --- | --- |
+| BlockSite (~0.3–1M), StayFocusd (~700k), LeechBlock NG (~100k) | Block sites, schedules, daily time budgets, a "nuclear" lock, a wait before unlock | Site rules: block during focus, or a daily budget; a short pause before "open anyway"; an optional lock |
+| Intention, one sec (mobile) | Ask "why are you opening this?" before a site | The pause card asks for a reason; reasons show in the day's log |
+| Marinara, Forest, FocusBlock | Pomodoro timer, breaks, streaks | Focus sessions: 25/50/custom with breaks, tied to a task |
+| News Feed Eradicator, Unhook, DF Tube | Hide feeds, Shorts, recommendations, comments | Calm pages: per-site switches that hide feeds and suggestions |
+| Just Read, Mercury Reader | Clean reading view | Already built (reading mode). Focus can open readable pages in it |
+| Momentum | New tab shows today's one focus | The new tab shows the current session and its task |
+| Noisli, Rofocus | Background sounds | Built-in rain, brown and white noise, made in the app (no files) |
+| OneTab, Tab Wrangler, The Great Suspender | Park or sleep idle tabs | "Park other tabs" at session start; idle tabs already sleep (keep-loaded) |
+| StayFree, Webtime Tracker | Time spent per site | Time on sites, kept on this Mac only |
+
+Sources: chrome-stats.com listings for StayFocusd, BlockSite and LeechBlock NG (Dec 2026); the rest
+are named in 2026 productivity roundups (Zapier, Superhuman, ClickUp) without user counts.
+
+## Rules (the UX contract)
+
+1. **One control.** A Focus pill in the title bar. Idle it shows a small target icon. Running it
+   shows the time left and the task. ⌥⇧⌘F opens its popover (⌘⇧F is upstream's Search).
+   Everything else is in the pill's popover and the Focus page.
+2. **One card style.** A blocked site, a pause before "open anyway", a break, and the agent digest
+   all use the same calm card drawn over the pane (the reading view and popup overlay use the same
+   anchor). No browser error pages, no system dialogs.
+3. **Kind, not preachy.** No guilt text, no scores, no trees. Plain facts: "Blocked until 12:30".
+4. **Agents keep working, quietly.** During a session, agent notifications, sounds and dock bounces
+   are held. An agent that is blocked on a question still gets through (it costs you time if it
+   waits). The rest arrive as one short digest at the break.
+5. **Local only.** Rules, sessions, reasons and site times stay on this Mac. Nothing goes to a model.
+6. **Off by default.** No site is blocked until you add it. Calm pages ship with suggested sites,
+   each off until switched on.
+
+## Parts
+
+### Focus sessions
+
+- Start from the pill: length (25, 50, 90, custom), an optional task (from Forca Tasks or typed),
+  and switches for "park other tabs", "sound", "quiet agents".
+- Breaks: 5 min after 25, 10 after 50. The break card shows the agent digest and "Start next".
+- Ending early asks nothing; the log keeps the real length.
+- State lives in one renderer store (`fleet/focus/focus-store.ts`), saved in local storage so a
+  restart keeps the session running.
+
+### Site rules
+
+- A rule is `{ pattern, mode: block | budget, minutes?, when: focus | always | schedule }`.
+  Patterns are host names with an optional path (`youtube.com/shorts`).
+- **Block**: the tab shows the blocked card over the page. The page does not load: the renderer
+  watches the guest's main-frame navigations and stops them, so no upstream code changes.
+- **Open anyway**: a 15 second pause with a reason field, then the page opens for 5 minutes. The
+  reason goes in the day's log.
+- **Budget**: active time on matching sites counts down (only while the tab is visible and the
+  window has focus). At zero the site is blocked until midnight.
+- **Lock** (optional, per session): while on, rules cannot be edited and "open anyway" is gone.
+
+### Calm pages
+
+- A built-in list of CSS hide rules per site: YouTube (home feed, Shorts, suggestions, comments),
+  X (For you feed, trends), Reddit (home feed, sidebar), LinkedIn (feed), Facebook (feed),
+  Instagram (feed, Reels).
+- Injected into the guest with `insertCSS` on load. Rules are data in
+  `src/shared/fleet/focus/calm-rules.ts`, so a broken selector is a one-line fix.
+- Switches live in the site's ✦ menu ("Calm this site") and on the Focus page.
+
+### Time on sites
+
+- Counts active seconds per host from the visible browser tab. Kept per day for 30 days.
+- The Focus page shows today and the last 7 days: top sites, focus sessions, reasons given.
+
+### Sounds
+
+- Rain, brown noise and white noise made with Web Audio in the renderer. Volume in the popover.
+  Plays only during a session.
+
+### Agent quiet
+
+- While a session runs, the fleet notification path holds agent notices instead of showing them.
+  Notices of type "waiting for your answer" still show.
+- The break card lists the held notices in one line each, with a link to the chat.
+
+## Design choices (2026-12-16, from `variants.html`)
+
+Each session has a **mood** with its own colours, used on every surface: Deep work (violet,
+50 min), Write (green, 25), Review (amber to coral, 25, agents not held), Learn (pink to violet, 45).
+A mood is a saved setup: length, agent quiet, and later its blocks and sound.
+
+1. Where focus lives: **A**, the title bar pill with a ring that fills.
+2. Starting: **A**, a popover with four mood cards, a task field and lengths.
+3. A blocked site: **A**, the breathing card; "Open for 5 min…" leads to the reason step.
+4. The break: **A**, one digest card, one line per agent, coloured by result.
+5. Calm pages: **A**, the feed replaced by one search box.
+6. Stats: **A**, the day as one coloured strip by mood, then sites.
+
+## Steps
+
+1. **Sessions and agent quiet.** The pill, the popover, timer and breaks, the store, ⌘⇧F, holding
+   agent notices and the digest on the break card. e2e with a fake `claude`.
+2. **Site rules.** Rules store, navigation watch, blocked card, open-anyway pause with a reason,
+   budgets, lock. e2e on local test pages.
+3. **Calm pages.** The hide rules, the ✦ menu switch, Focus page switches. Screenshots per site.
+4. **Focus page, time on sites, new tab.** The Focus page (Now, Rules, Time), time counting, the
+   session line on the new tab, "park other tabs".
+5. **Sounds.**
+
+**Step 1 built (2026-12-16).** The pill sits in the left title bar after the sidebar button
+(`ForcaFocusPill`); its popover holds the start panel (moods, task, 25/50/90, agent quiet) or the
+running panel (time, task, the switch, End). The session lives in `forca.focus.v1` through
+`createSharedLocalJson`, so every window shows it and held notices from several windows merge.
+Phases are worked out from the start time (`src/shared/fleet/focus/focus-session.ts`): focus,
+then a break of 5 min (10 after 50 or more), then over. The break card (`ForcaFocusHost`) shows
+from the break until Next or Done; × hides it in that window. Agent quiet holds inside
+`deliverAgentAttentionNotification`, so terminal and chat agents both go through it; it holds only
+notices Settings would show, keeps one line per agent (newest wins), and lets an agent that waits
+on you through. Small choices: Review starts with agents not held; the card's rows open their chat
+with `activateWorktreeAgentPane`. Not yet: a sign when the focus time ends while Forca is in the
+background (the card shows when you come back).
+
+## Open questions
+
+- Where the control lives: title bar pill (proposed) or a sidebar rail button.
+- How strict "open anyway" is: 15 second pause (proposed), or no way around during a session.
+- Agent quiet default: hold everything except questions (proposed), or hold everything.

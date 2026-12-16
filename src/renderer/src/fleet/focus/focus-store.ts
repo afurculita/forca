@@ -1,0 +1,152 @@
+// Forca fork: the focus session and the agent notices it holds (fleet/plans/focus-tools.md). Kept
+// in localStorage, one entry per held notice, so every window shows the same session and windows
+// holding notices at once keep each other's.
+import { create } from 'zustand'
+import {
+  FOCUS_MOOD_PRESETS,
+  isFocusMood,
+  newFocusSession,
+  parseFocusHeldNotice,
+  parseFocusSession,
+  type FocusHeldNotice,
+  type FocusMood,
+  type FocusSession
+} from '../../../../shared/fleet/focus/focus-session'
+import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
+import { createSharedLocalJson } from '../shared-local-json/shared-local-json'
+
+const STORAGE_KEY = 'forca.focus.v1'
+/** A long session with busy agents should not grow the stored value without end. */
+const MAX_HELD = 50
+
+type Saved = {
+  session: FocusSession | null
+  /** Notice id (the agent's pane key when it has one) -> the notice. */
+  held: Record<string, FocusHeldNotice>
+  /** What the start panel offers next time. */
+  lastMood: FocusMood
+  lastMinutes: number
+}
+
+function parseSaved(value: unknown): Saved {
+  const raw = typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {}
+  const held: Record<string, FocusHeldNotice> = {}
+  if (typeof raw.held === 'object' && raw.held !== null) {
+    for (const [key, entry] of Object.entries(raw.held)) {
+      const notice = parseFocusHeldNotice(entry)
+      if (notice) {
+        held[key] = notice
+      }
+    }
+  }
+  const lastMood = isFocusMood(raw.lastMood) ? raw.lastMood : 'deep'
+  return {
+    session: parseFocusSession(raw.session),
+    held,
+    lastMood,
+    lastMinutes:
+      typeof raw.lastMinutes === 'number' ? raw.lastMinutes : FOCUS_MOOD_PRESETS[lastMood].minutes
+  }
+}
+
+export type FocusStartInput = {
+  mood: FocusMood
+  minutes: number
+  task: string
+  quietAgents: boolean
+}
+
+type FocusState = Saved & {
+  /** This window's Focus popover. */
+  popoverOpen: boolean
+  /** This window closed the break card; the pill still shows the break. */
+  cardHiddenFor: string | null
+  setPopoverOpen: (open: boolean) => void
+  start: (input: FocusStartInput) => void
+  /** Another session like the one that just ended. */
+  startNext: () => void
+  end: () => void
+  setQuietAgents: (quiet: boolean) => void
+  hold: (notice: FocusHeldNotice) => void
+  hideCard: () => void
+}
+
+const shared = createSharedLocalJson({
+  key: STORAGE_KEY,
+  parse: parseSaved,
+  split: (path) => path.length === 0 || (path.length === 1 && path[0] === 'held')
+})
+
+export const useFocus = create<FocusState>((set, get) => ({
+  ...shared.load(),
+  popoverOpen: false,
+  cardHiddenFor: null,
+  setPopoverOpen: (popoverOpen) => set({ popoverOpen }),
+  start: (input) => {
+    const session = newFocusSession({
+      ...input,
+      id: createNonSecureContextUuid(),
+      now: Date.now()
+    })
+    set({
+      session,
+      held: {},
+      lastMood: session.mood,
+      lastMinutes: session.minutes,
+      popoverOpen: false,
+      cardHiddenFor: null
+    })
+    shared.save()
+  },
+  startNext: () => {
+    const { session } = get()
+    if (!session) {
+      return
+    }
+    get().start({
+      mood: session.mood,
+      minutes: session.minutes,
+      task: session.task,
+      quietAgents: session.quietAgents
+    })
+  },
+  end: () => {
+    set({ session: null, held: {}, popoverOpen: false, cardHiddenFor: null })
+    shared.save()
+  },
+  setQuietAgents: (quietAgents) => {
+    const { session } = get()
+    if (!session) {
+      return
+    }
+    set({ session: { ...session, quietAgents } })
+    shared.save()
+  },
+  hold: (notice) => {
+    const held = { ...get().held, [notice.id]: notice }
+    const ids = Object.keys(held)
+    if (ids.length > MAX_HELD) {
+      for (const id of ids
+        .sort((a, b) => held[a].at - held[b].at)
+        .slice(0, ids.length - MAX_HELD)) {
+        delete held[id]
+      }
+    }
+    set({ held })
+    shared.save()
+  },
+  hideCard: () => set({ cardHiddenFor: get().session?.id ?? null })
+}))
+
+shared.connect(
+  () => {
+    const { session, held, lastMood, lastMinutes } = useFocus.getState()
+    return { session, held, lastMood, lastMinutes }
+  },
+  (value) => useFocus.setState(value)
+)
+
+/** The held notices, oldest first. */
+export function heldNoticesInOrder(held: Record<string, FocusHeldNotice>): FocusHeldNotice[] {
+  return Object.values(held).sort((a, b) => a.at - b.at)
+}

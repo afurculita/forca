@@ -90,6 +90,7 @@ export type KeybindingActionId =
   | FleetSplitActionId // Forca fork: split keys
   | 'fleet.tabChat' // Forca fork: floating tab chat
   | 'fleet.readingMode' // Forca fork: reading view of a page
+  | 'fleet.focus' // Forca fork: the Focus popover
   | 'fleet.roomBottomPane' // Forca fork: a room's bottom pane
   | FleetRoomKeyActionId // Forca fork: a room's history and hide keys
   | 'tab.nextTerminal'
