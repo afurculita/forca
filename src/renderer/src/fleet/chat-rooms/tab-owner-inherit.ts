@@ -2,6 +2,7 @@ import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import { workspaceOwners, type TabOwnerLink } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
+import { linkPopupToView } from './loose-tree-actions'
 
 const TAB_WAIT_MS = 10_000
 
@@ -22,7 +23,12 @@ export function inheritFleetChatOwner(
   ]
   if (link) {
     linkBrowserTabOwnerWhenReady(worktreeId, newBrowserTabId, { ...link, from: openerTabId })
+    return
   }
+  // No chat owns the opener: the page still sits under it (fleet/plans/room-tree.md, step 6).
+  whenBrowserStripTab(worktreeId, newBrowserTabId, (tabId) =>
+    linkPopupToView(worktreeId, openerTabId, tabId)
+  )
 }
 
 /**
@@ -34,12 +40,23 @@ export function linkBrowserTabOwnerWhenReady(
   browserTabId: string,
   link: Pick<TabOwnerLink, 'chat' | 'by'> & { from?: string | null }
 ): void {
+  whenBrowserStripTab(worktreeId, browserTabId, (tabId) =>
+    useChatTabOwners.getState().link(worktreeId, tabId, link.chat, link.by, { from: link.from })
+  )
+}
+
+/** Calls `then` with the strip tab of a browser tab once it is there. Gives up after 10 seconds. */
+function whenBrowserStripTab(
+  worktreeId: string,
+  browserTabId: string,
+  then: (tabId: string) => void
+): void {
   const tryLink = (state: AppState): boolean => {
     const tab = state.unifiedTabsByWorktree[worktreeId]?.find(
       (entry) => entry.contentType === 'browser' && entry.entityId === browserTabId
     )
     if (tab) {
-      useChatTabOwners.getState().link(worktreeId, tab.id, link.chat, link.by, { from: link.from })
+      then(tab.id)
     }
     return tab !== undefined
   }
