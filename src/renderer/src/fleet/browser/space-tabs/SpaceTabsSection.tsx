@@ -1,6 +1,7 @@
 import React from 'react'
 import { Copy, Ellipsis, Globe, Plus, X } from 'lucide-react'
 import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
 import {
   DropdownMenu,
@@ -21,6 +22,8 @@ import { moveTabToSpace, moveTabToWorkspace } from './space-tab-move'
 import { useSpacePane } from './space-pane-store'
 import { SpaceTabRefRows, useHasSpaceTabRefs } from './SpaceTabRefRows'
 import { KeepLoadedMenuItem } from '../keep-loaded/KeepLoadedMenuItem'
+import { WorkspaceOpenTabRows, useWorkspaceOpenTabs } from './WorkspaceOpenTabRows'
+import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 
 const EMPTY: readonly BrowserWorkspace[] = []
 
@@ -142,26 +145,33 @@ function MoveMenu({
   )
 }
 
-/** The space's tabs: browser tabs of its folder workspace, oldest first, like the mockup. */
+/**
+ * The space's tabs: browser tabs of its folder workspace, oldest first, like the mockup; then its
+ * other space tabs and pins; then the rest of what is open in the workspace on screen.
+ */
 export function SpaceTabsSection({
   space,
   spaces,
   workspaces,
+  chats,
   label
 }: {
   space: SpaceInfo
   spaces: readonly SpaceInfo[]
   /** The space's workspaces other than its folder's, for "Move into a workspace". */
   workspaces: readonly SpaceWorkspace[]
+  /** The space's chat rows, so the workspace's other open tabs leave them out. */
+  chats: readonly DashboardAgentRow[]
   label: (children: React.ReactNode) => React.ReactNode
 }): React.JSX.Element {
   const records = useSpaceRecords((state) => state.records)
   const homeId = useAppStore((state) => homeWorktreeId(state, space.id, records))
-  const tabs = useAppStore((state) =>
-    homeId ? (state.browserTabsByWorktree[homeId] ?? EMPTY) : EMPTY
+  const tabs = useAppStoreKey('browserTabsByWorktree', (all) =>
+    homeId ? (all[homeId] ?? EMPTY) : EMPTY
   )
   const shownTabId = useShownTabId(homeId)
-  const hasRefs = useHasSpaceTabRefs(space.id, homeId)
+  const openHere = useWorkspaceOpenTabs(space.id, homeId, chats)
+  const hasRefs = useHasSpaceTabRefs(space.id, homeId) || (openHere?.rows.length ?? 0) > 0
   const [menuTabId, setMenuTabId] = React.useState<string | null>(null)
   const newTab = (): void => {
     const url = useAppStore.getState().browserDefaultUrl ?? 'about:blank'
@@ -254,6 +264,7 @@ export function SpaceTabsSection({
         </div>
       )}
       <SpaceTabRefRows space={space.id} homeId={homeId} />
+      <WorkspaceOpenTabRows view={openHere} />
     </div>
   )
 }

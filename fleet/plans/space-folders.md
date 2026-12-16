@@ -106,6 +106,10 @@ Update the "Words" list in `fleet/plans/spaces-rooms.md` to:
    the browser tab create action picks the owner.
 2. **Tabs section** in the sidebar lists the space tabs, with favicons, newest at the bottom,
    like the mockup. "+" opens a new space tab.
+   Below them, "Open in <workspace>" lists every other tab open in the workspace on screen
+   (pages, terminals, files) that no other list shows: chats are under Chats, a chat's own tabs
+   under its row, pinned tabs above (2026-12-16). Its menu pins the tab, keeps a page loaded, or
+   closes the tab.
 3. **Where they show.** Inside the space folder's workspace, space tabs fill the main area like
    any tabs. Inside a repo workspace, opening a space tab shows the space folder's surface in a
    side pane next to the workspace (the surface is already mounted, so the page does not

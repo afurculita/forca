@@ -91,7 +91,13 @@ export function SpaceOverview({
       </div>
       <SpaceLineagePath workspaces={workspaces} />
       {top}
-      <SpaceTabsSection space={space} spaces={spaces} workspaces={notHome} label={label} />
+      <SpaceTabsSection
+        space={space}
+        spaces={spaces}
+        workspaces={notHome}
+        chats={chats}
+        label={label}
+      />
       <SpaceChatsSection
         space={space.id}
         chats={chats}
