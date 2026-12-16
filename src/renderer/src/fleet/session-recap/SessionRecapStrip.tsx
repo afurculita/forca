@@ -29,7 +29,6 @@ import { SessionRecapPanel, type SessionRecapPanelTab } from './SessionRecapPane
 import { SessionRecapAwayStatus } from './SessionRecapAwayStatus'
 import { useSessionRecapPanelRequests } from './session-recap-panel-request'
 import { useSessionRecapAway } from './use-session-recap-away'
-import { useClaudeAwayRecap } from './use-claude-away-recap'
 import { useSessionRecapNow } from './use-session-recap-now'
 import { useAskAgentRecap, type SessionRecapSideChat } from './use-ask-agent-recap'
 import type { SessionRecapFooterProps } from './SessionRecapFooter'
@@ -69,8 +68,6 @@ export type SessionRecapStripProps = SessionRecapSource & {
   title: string
   /** The pane is on screen; time away counts from when it last was. */
   visible: boolean
-  /** Sends Claude's /recap when you come back; null for chats that cannot take it. */
-  askAwayRecap: (() => void) | null
   agent: string
   /** The chat's side chat (`/btw`); absent where Orca cannot copy this chat. */
   sideChat?: SessionRecapSideChat
@@ -108,11 +105,6 @@ function SessionRecapStripBody(props: SessionRecapStripProps): React.JSX.Element
     client: recap.client
   })
   const askAgent = useAskAgentRecap(props.agent, props.sideChat)
-  useClaudeAwayRecap({
-    awaySince: away?.since ?? null,
-    idle: !facts.working && !props.waitingOnUser,
-    ask: props.askAwayRecap
-  })
   // A recap row in the chat opens this chat's panel.
   const anchor = useRef<HTMLDivElement | null>(null)
   useSessionRecapPanelRequests(anchor, (tab) => setPanel({ open: true, tab }))
