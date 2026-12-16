@@ -2,7 +2,7 @@
 // (fleet/plans/session-recap.md, A). Closed it is one line: state, what it does now, files and
 // subagents. Open it adds the summary. "Full recap" opens the panel with the summary and worklog.
 // "Recap now" writes a recap row into the chat on request.
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import type React from 'react'
 import { ChevronDown, History, PanelRightOpen } from 'lucide-react'
 import { cn } from '@/lib/class-names'
@@ -34,6 +34,7 @@ import { useAskAgentRecap, type SessionRecapSideChat } from './use-ask-agent-rec
 import type { SessionRecapFooterProps } from './SessionRecapFooter'
 import { useChatWork } from './use-chat-work'
 import { ChatWorkLines } from './ChatWorkLines'
+import { fleetTrackersClient } from '../trackers/fleet-trackers-client'
 
 const OPEN_KEY = 'forca.sessionRecap.open'
 
@@ -86,6 +87,7 @@ function SessionRecapStripBody(props: SessionRecapStripProps): React.JSX.Element
     chatId: props.sessionId,
     working: facts.working
   })
+  const workClient = useMemo(() => fleetTrackersClient(props.target), [props.target])
   const root = useNativeChatFileOpen()?.worktreePath ?? null
   const [open, setOpen] = useState(readOpen)
   const [panel, setPanel] = useState<{ open: boolean; tab: SessionRecapPanelTab }>({
@@ -163,7 +165,7 @@ function SessionRecapStripBody(props: SessionRecapStripProps): React.JSX.Element
         footer={footer}
         onShowAll={(tab) => setPanel({ open: true, tab })}
         recapNow={footer.recapNow}
-        work={work.length ? <ChatWorkLines goals={work} inset /> : null}
+        work={work.length ? <ChatWorkLines goals={work} inset client={workClient} /> : null}
       />
       {panel.open ? (
         <SessionRecapPanel
