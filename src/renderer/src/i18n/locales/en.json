@@ -36766,10 +36766,6 @@
       "newPage": "New page",
       "newTerminal": "New terminal",
       "tree": {
-        "summary_one": "Room · {{count}} tab",
-        "summary_other": "Room · {{count}} tabs",
-        "plainSummary_one": "{{count}} tab",
-        "plainSummary_other": "{{count}} tabs",
         "new": "New since you looked",
         "openFrom": "Open something from here",
         "close": "Close",

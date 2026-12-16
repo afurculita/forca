@@ -1,5 +1,4 @@
 import { useMemo } from 'react'
-import { ChevronRight } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
@@ -45,7 +44,9 @@ export function useChatTabForPane(worktreeId: string, paneKey: string): Tab | nu
 /**
  * Sidebar seam: under a chat's row, the views it opened, as a tree: each view sits under the view
  * it was opened from (fleet/plans/room-tree.md). Only the path to what is on screen is open; the
- * rest folds. A room and a plain chat both list them. Draws nothing for a chat with no tabs yet.
+ * rest folds. A room and a plain chat both list them, with no "Room · N tabs" line above: rows
+ * under a chat already say they belong to it. The room header and its shortcut fold the list.
+ * Draws nothing for a chat with no tabs yet.
  */
 export function ChatRoomTree({
   worktreeId,
@@ -133,7 +134,6 @@ function ChatRoomTreeBody({
   )
   const tree = useRoomTreeRows(worktreeId, chat, listed, selected)
   const byId = useMemo(() => new Map(listed.map((tab) => [tab.id, tab])), [listed])
-  const toggle = (): void => useChatRooms.getState().setTreeOpen(chat, !open)
   // A room also lists the workspace's shared tabs (they used to sit in its tab strip).
   const sharedCount = useChatTabOwners((s) =>
     room ? Object.keys(workspaceOwners(s.byWorkspace, worktreeId).shared).length : 0
@@ -144,70 +144,51 @@ function ChatRoomTreeBody({
     (drag) => room && drag.shared && drag.worktreeId === worktreeId,
     (drag) => giveSharedTabToRoom(worktreeId, drag.tabId, chat)
   )
-  // A room with no tabs has nothing to list, so the sidebar shows no "Room · 0 tabs" line.
-  if (owned.length === 0 && sharedCount === 0) {
+  // A chat with no tabs has nothing to list. Rows under a chat are its room, so no summary line.
+  if (!open || (owned.length === 0 && sharedCount === 0)) {
     return null
   }
   return (
     <div data-chat-room-tree={chat} className="ms-5 mt-0.5 mb-1 flex flex-col">
-      <button type="button" aria-expanded={open} onClick={toggle} className={ROOM_TREE_ROW}>
-        <ChevronRight
-          aria-hidden
-          className={cn('size-3 shrink-0 transition-transform', open && 'rotate-90')}
-        />
-        <span className="truncate">
-          {room
-            ? t('fleet.chatRooms.tree.summary', 'Room · {{count}} tabs', {
-                count: owned.length,
-                defaultValue_one: 'Room · {{count}} tab'
-              })
-            : t('fleet.chatRooms.tree.plainSummary', '{{count}} tabs', {
-                count: owned.length,
-                defaultValue_one: '{{count}} tab'
-              })}
-        </span>
-      </button>
-      {open ? (
-        <div role="group" className="flex flex-col" {...giveDrop}>
-          {room ? (
-            <ChatRoomSharedGroup worktreeId={worktreeId} selected={selected} onSelect={show} />
-          ) : null}
-          {tree.rows.map((row) => {
-            if (row.kind === 'more') {
-              return (
-                <button
-                  key={`more:${row.level}`}
-                  type="button"
-                  data-chat-room-tree-more={row.count}
-                  onClick={() => tree.openLevel(row.level)}
-                  className={cn(ROOM_TREE_ROW, 'text-muted-foreground/80')}
-                  style={{ paddingInlineStart: roomTreeIndent(row.depth) + 20 }}
-                >
-                  {t('fleet.chatRooms.tree.more', '{{n}} more…', { n: row.count })}
-                </button>
-              )
-            }
-            const tab = byId.get(row.tabId)
-            return tab ? (
-              <div
-                key={tab.id}
-                {...(room ? roomRowDragProps({ worktreeId, tabId: tab.id, shared: false }) : {})}
+      <div role="group" className="flex flex-col" {...giveDrop}>
+        {room ? (
+          <ChatRoomSharedGroup worktreeId={worktreeId} selected={selected} onSelect={show} />
+        ) : null}
+        {tree.rows.map((row) => {
+          if (row.kind === 'more') {
+            return (
+              <button
+                key={`more:${row.level}`}
+                type="button"
+                data-chat-room-tree-more={row.count}
+                onClick={() => tree.openLevel(row.level)}
+                className={cn(ROOM_TREE_ROW, 'text-muted-foreground/80')}
+                style={{ paddingInlineStart: roomTreeIndent(row.depth) + 20 }}
               >
-                <ChatRoomTreeRow
-                  tab={tab}
-                  title={liveTabTitle(tab, pages)}
-                  depth={row.depth}
-                  foldedCount={row.foldedCount}
-                  isNew={tree.newIds.has(tab.id)}
-                  selected={tab.id === selected}
-                  room={room}
-                  onSelect={() => show(tab.id)}
-                />
-              </div>
-            ) : null
-          })}
-        </div>
-      ) : null}
+                {t('fleet.chatRooms.tree.more', '{{n}} more…', { n: row.count })}
+              </button>
+            )
+          }
+          const tab = byId.get(row.tabId)
+          return tab ? (
+            <div
+              key={tab.id}
+              {...(room ? roomRowDragProps({ worktreeId, tabId: tab.id, shared: false }) : {})}
+            >
+              <ChatRoomTreeRow
+                tab={tab}
+                title={liveTabTitle(tab, pages)}
+                depth={row.depth}
+                foldedCount={row.foldedCount}
+                isNew={tree.newIds.has(tab.id)}
+                selected={tab.id === selected}
+                room={room}
+                onSelect={() => show(tab.id)}
+              />
+            </div>
+          ) : null
+        })}
+      </div>
     </div>
   )
 }
