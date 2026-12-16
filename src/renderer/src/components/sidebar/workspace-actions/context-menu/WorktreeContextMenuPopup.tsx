@@ -44,6 +44,8 @@ import { WorkspaceProfileMenuItem } from '@/fleet/browser/profiles/WorkspaceProf
 import { WorkspaceMemoryMenuItem } from '@/fleet/memory-page/WorkspaceMemoryMenuItem'
 // Forca fork: merge a chat worktree into the workspace it came from.
 import { WorktreeMergeMenuItem } from '@/fleet/chat-worktrees/WorktreeMergeMenuItem'
+// Forca fork: copy the workspace's fixed *.forca.localhost address (LOCAL-258).
+import { StableAddressMenuItem } from '@/fleet/browser/stable-hosts/StableAddressMenuItem'
 import type { AgentRowMenuTarget } from './agent-row-menu-target'
 
 export function WorktreeContextMenuPopup({
@@ -215,6 +217,8 @@ export function WorktreeContextMenuPopup({
               <WorkspaceMemoryMenuItem worktreeId={worktree.id} disabled={isDeleting} />
               {/* Forca fork: merge a chat worktree into its parent. */}
               <WorktreeMergeMenuItem worktreeId={worktree.id} disabled={isDeleting} />
+              {/* Forca fork: copy its fixed *.forca.localhost address. */}
+              <StableAddressMenuItem worktreeId={worktree.id} disabled={isDeleting} />
             </>
           )}
           <WorktreeStatusMenuItems

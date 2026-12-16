@@ -37732,6 +37732,19 @@
       "close": "Close the server log",
       "hide": "Hide server log",
       "show": "Show server log"
+    },
+    "stableHost": {
+      "downTitle": "Nothing runs in {{name}} yet",
+      "downBody": "Start its dev server in Forca. This page reloads when the server answers.",
+      "unknownTitle": "No workspace has this address",
+      "unknownBody": "{{host}} does not match a workspace on this Mac. Copy the address again from Forca.",
+      "noAddress": "This workspace has no stable address on this Mac.",
+      "stoppedAria": "No server runs in {{name}}. Actions",
+      "stopped": "stopped · {{name}}",
+      "nothingRuns": "Nothing runs in {{name}}",
+      "lastRun": "Last started with {{command}}",
+      "startHint": "Start its dev server to see this page.",
+      "copy": "Copy stable address"
     }
   },
   "projectSetup": {
