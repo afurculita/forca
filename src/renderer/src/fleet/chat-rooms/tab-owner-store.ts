@@ -20,6 +20,7 @@ import {
   type TabOwnerLink,
   type TabOwnersByWorkspace
 } from './tab-owner-model'
+import { setSharedHomes } from './shared-tab-home'
 
 const STORAGE_KEY = 'forca.chatRooms.tabOwners.v1'
 
@@ -40,6 +41,8 @@ type TabOwnerState = {
   unshare: (worktreeId: string, tabId: string) => void
   /** Lets agents type into a shared terminal, or makes it read-only to them again. */
   setAgentsCanType: (worktreeId: string, tabId: string, on: boolean) => void
+  /** Step 7: where shared tabs go back to (null clears). */
+  setSharedHomes: (worktreeId: string, homes: Readonly<Record<string, string | null>>) => void
 }
 
 // One entry per tab link, per shared tab and per workspace's closed list, so windows saving at
@@ -75,7 +78,9 @@ export const useChatTabOwners = create<TabOwnerState>((set, get) => {
     share: (worktreeId, tabId) => update((state) => shareTab(state, worktreeId, tabId, Date.now())),
     unshare: (worktreeId, tabId) => update((state) => unshareTab(state, worktreeId, tabId)),
     setAgentsCanType: (worktreeId, tabId, on) =>
-      update((state) => setSharedAgentsCanType(state, worktreeId, tabId, on))
+      update((state) => setSharedAgentsCanType(state, worktreeId, tabId, on)),
+    setSharedHomes: (worktreeId, homes) =>
+      update((state) => setSharedHomes(state, worktreeId, homes))
   }
 })
 

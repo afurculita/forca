@@ -16,7 +16,9 @@ import {
   type ChatSideView
 } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
+import { trackRoomPanes } from './room-panes-watch'
 import { roomRightPanes } from './room-right-panes'
+import { settleRoomTabs } from './room-tab-homes'
 import { findOwnTab } from './workspace-tabs'
 import { chatClosedTabs, chatOpenTabIds, workspaceOwners } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
@@ -142,6 +144,8 @@ function onStateChanged(state: AppState, previous: AppState): void {
   ) {
     return
   }
+  // Each room's own splits follow the layout first, so the views below see the right panes.
+  trackRoomPanes(state, previous)
   const rooms = useChatRooms.getState()
   unfillWhenFocusLeaves(state, rooms)
   for (const worktreeId of Object.keys(rooms.panes)) {
@@ -151,8 +155,12 @@ function onStateChanged(state: AppState, previous: AppState): void {
     }
     const before = chatSideView(previous, rooms, worktreeId)
     if (before?.chat !== view.chat) {
-      // Another chat came on screen: its side follows, after this update settles.
-      queueMicrotask(() => showChatRoomSide(worktreeId))
+      // Another chat came on screen: its side follows, after this update settles; shared tabs
+      // come out of panes it leaves out, and go back to panes it shows.
+      queueMicrotask(() => {
+        showChatRoomSide(worktreeId)
+        settleRoomTabs(worktreeId)
+      })
       continue
     }
     // Every pane on the room's right side (a split there too) keeps to the chat's tabs.

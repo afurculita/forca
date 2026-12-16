@@ -32,8 +32,11 @@ export type ClosedOwnedTab = {
  * A tab shown in every room of the workspace. It has no chat owner. `from` is the chat that owned it
  * before it was shared, so Undo can give it back.
  */
-/** A shared tab. `agentsCanType`: a shared terminal takes agent input (it is read-only to agents by default). */
-export type SharedTab = { at: number; from?: ChatKey; agentsCanType?: true }
+/**
+ * A shared tab. `agentsCanType`: a shared terminal takes agent input (it is read-only to agents by
+ * default). `home`: the pane it left for a room without that pane; it goes back there after.
+ */
+export type SharedTab = { at: number; from?: ChatKey; agentsCanType?: true; home?: string }
 
 export type WorkspaceTabOwners = {
   links: Record<string, TabOwnerLink>
@@ -138,11 +141,8 @@ export function setSharedAgentsCanType(
   if (!current || !entry || (entry.agentsCanType === true) === on) {
     return state
   }
-  const next: SharedTab = {
-    at: entry.at,
-    ...(entry.from ? { from: entry.from } : {}),
-    ...(on ? { agentsCanType: true } : {})
-  }
+  const { agentsCanType: _was, ...rest } = entry
+  const next: SharedTab = on ? { ...rest, agentsCanType: true } : rest
   return { ...state, [worktreeId]: { ...current, shared: { ...current.shared, [tabId]: next } } }
 }
 
@@ -302,7 +302,11 @@ function parseShared(value: unknown): SharedTab | null {
   const shared: SharedTab = isChatKey(record.from)
     ? { at: record.at, from: record.from }
     : { at: record.at }
-  return record.agentsCanType === true ? { ...shared, agentsCanType: true } : shared
+  const typed: SharedTab =
+    record.agentsCanType === true ? { ...shared, agentsCanType: true } : shared
+  return typeof record.home === 'string' && record.home.length > 0
+    ? { ...typed, home: record.home }
+    : typed
 }
 
 function parseClosed(value: unknown): ClosedOwnedTab | null {

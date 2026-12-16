@@ -1,6 +1,7 @@
 import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { findRoomSplit, layoutLeaves, type ChatRoomPanes } from './chat-room-model'
 import type { RoomBottomPane } from './room-bottom-pane-store'
+import { chatKeyForTab } from './tab-owner-resolve'
 
 // Forca fork: a room's right side can be split (fleet/plans/shared-tabs.md, step 5). Every pane
 // there belongs to the room: its strip filters to the room's tabs and has a shared section.
@@ -37,30 +38,9 @@ export function liveBottomPane(
     : null
 }
 
-/**
- * The layout drawn with a folded bottom pane left out: the split it ends shows its top half alone.
- * Only when that top half is one pane, so every other divider keeps its place (its path) in the
- * real layout. Else the layout as it is.
- */
-export function foldBottomPane(layout: TabGroupLayoutNode, groupId: string): TabGroupLayoutNode {
-  if (layout.type === 'leaf') {
-    return layout
-  }
-  if (
-    layout.second.type === 'leaf' &&
-    layout.second.groupId === groupId &&
-    layout.first.type === 'leaf'
-  ) {
-    return layout.first
-  }
-  const first = foldBottomPane(layout.first, groupId)
-  const second = foldBottomPane(layout.second, groupId)
-  return first === layout.first && second === layout.second ? layout : { ...layout, first, second }
-}
-
 export type RoomBottomPaneState = 'none' | 'shown' | 'folded'
 
-/** Whether the workspace's rooms have a bottom pane, and whether it is folded. */
+/** Whether the room has a bottom pane, and whether it is folded. */
 export function roomBottomPaneState(
   layout: TabGroupLayoutNode | undefined,
   panes: ChatRoomPanes,
@@ -70,4 +50,57 @@ export function roomBottomPaneState(
     return 'none'
   }
   return entry?.folded ? 'folded' : 'shown'
+}
+
+/**
+ * The right-side panes the chat on screen leaves out: panes another living chat made while it was on
+ * screen. The main right pane, and panes no chat claims, show in every room.
+ */
+export function hiddenRightPanes(input: {
+  rightPanes: readonly string[]
+  mainRight: string
+  chat: string
+  byRoom: Readonly<Record<string, readonly string[]>>
+  living: ReadonlySet<string>
+}): string[] {
+  const { rightPanes, mainRight, chat, byRoom, living } = input
+  const mine = new Set(byRoom[chat] ?? [])
+  const others = new Set(
+    Object.entries(byRoom)
+      .filter(([key]) => key !== chat && living.has(key))
+      .flatMap(([, ids]) => ids)
+  )
+  return rightPanes.filter((id) => id !== mainRight && !mine.has(id) && others.has(id))
+}
+
+/** The chats with a tab open in a workspace: a pane claimed by a chat that is gone shows everywhere. */
+export function livingChatKeys(tabs: readonly Parameters<typeof chatKeyForTab>[0][]): Set<string> {
+  const keys = new Set<string>()
+  for (const tab of tabs) {
+    const key = chatKeyForTab(tab)
+    if (key) {
+      keys.add(key)
+    }
+  }
+  return keys
+}
+
+/** What the chat on screen leaves out: other rooms' own splits, and its own bottom pane if folded. */
+export function roomHiddenPaneIds(input: {
+  layout: TabGroupLayoutNode | undefined
+  view: ChatRoomPanes & { chat: string }
+  byRoom: Readonly<Record<string, readonly string[]>>
+  living: ReadonlySet<string>
+  bottom: RoomBottomPane | undefined
+}): string[] {
+  const { layout, view, byRoom, living, bottom } = input
+  const hidden = hiddenRightPanes({
+    rightPanes: roomRightPanes(layout, view),
+    mainRight: view.right,
+    chat: view.chat,
+    byRoom,
+    living
+  })
+  const folded = bottom?.folded ? liveBottomPane(layout, view, bottom.groupId) : null
+  return folded ? [...hidden, folded] : hidden
 }

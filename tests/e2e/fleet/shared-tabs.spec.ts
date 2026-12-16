@@ -17,6 +17,8 @@ import {
 } from './chat-room-e2e-helpers'
 import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-active-pane'
 import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
+import { sendToTerminal } from '../terminal/layout/terminal-pane-operations'
+import { getTerminalContentForPtyId } from '../terminal/lifecycle/terminal-pty-readiness'
 import { enableNativeChatSetting } from '../agents/session-fixtures/native-chat-transcript-fixture'
 
 // Forca fork only (fleet/plans/shared-tabs.md, step 1): a page shared from room A shows in room B
@@ -451,6 +453,7 @@ function groupOfTab(page: Page, worktreeId: string, tabId: string): Promise<stri
 
 // Step 5: the room's right side split down. Each pane shows only the room's own tabs and the
 // shared ones, with its own shared section, and closing a pane moves its tabs to the one beside it.
+// (Since step 7 the split is room A's own, so room B does not draw it.)
 test('a split room pane shows only its room’s tabs, and closing it keeps them', async ({
   electronApp,
   orcaPage
@@ -510,22 +513,19 @@ test('a split room pane shows only its room’s tabs, and closing it keeps them'
     await expect.poll(() => groupOfTab(orcaPage, worktreeId, a2)).toBe(bottom)
     await expect(below.locator('[data-room-shared-head]')).toBeVisible()
 
-    // Room B: its bottom pane does not show room A's page.
+    // Room B does not draw room A's split at all (step 7: each room has its own splits).
     await show(chatB)
-    await expectStripPage(orcaPage, below, worktreeId, 'Page A2', false)
+    await expect(below).toHaveCount(0)
     await expectStripPage(orcaPage, top, worktreeId, 'Page B1', true)
+    await expectStripPage(orcaPage, top, worktreeId, 'Page A2', false)
 
-    // Room A shares A2 from the bottom pane: room B sees it there, in the shared section.
+    // Back in room A, it shares A2 from the bottom pane.
     await show(chatA)
+    await expect(below.locator(`[data-tab-id="${a2}"]`)).toBeVisible()
     await pickFromTabMenu(orcaPage, below.locator(`[data-tab-id="${a2}"]`), 'Share with all rooms')
     await expect
       .poll(async () => (await savedOwners(orcaPage, worktreeId)).shared?.[a2]?.from)
       .toBe(chatA.key)
-    await show(chatB)
-    await expectStripPage(orcaPage, below, worktreeId, 'Page A2', true)
-    await expect(below.locator('[data-tab-strip-slot][data-room-shared]')).toHaveCount(1)
-    await orcaPage.screenshot({ path: '/tmp/forca-shared-step5-room-b.png' })
-    expect(hits.get('/a2')).toBe(1)
 
     // Closing the bottom pane moves A2 up instead of closing it; the page does not load again.
     await below.locator(`[data-tab-id="${a2}"]`).click()
@@ -538,6 +538,12 @@ test('a split room pane shows only its room’s tabs, and closing it keeps them'
     await expect(top.locator('[data-tab-id]').first()).toHaveAttribute('data-tab-id', a2)
     await expect(top.locator('[data-tab-strip-slot][data-room-shared]')).toHaveCount(1)
     await orcaPage.screenshot({ path: '/tmp/forca-shared-step5-closed.png' })
+
+    // Room B sees the shared page in its strip too.
+    await show(chatB)
+    await expectStripPage(orcaPage, top, worktreeId, 'Page A2', true)
+    await expect(top.locator('[data-tab-strip-slot][data-room-shared]')).toHaveCount(1)
+    await orcaPage.screenshot({ path: '/tmp/forca-shared-step5-room-b.png' })
     expect(hits.get('/a2')).toBe(1)
   } finally {
     server.close()
@@ -546,11 +552,11 @@ test('a split room pane shows only its room’s tabs, and closing it keeps them'
 
 function savedBottomPane(
   page: Page,
-  worktreeId: string
+  chat: string
 ): Promise<{ groupId?: string; folded?: boolean }> {
   return page.evaluate(
-    (id) => JSON.parse(localStorage.getItem('forca.chatRooms.bottomPane.v1') ?? '{}')?.[id] ?? {},
-    worktreeId
+    (id) => JSON.parse(localStorage.getItem('forca.chatRooms.bottomPane.v2') ?? '{}')?.[id] ?? {},
+    chat
   )
 }
 
@@ -567,8 +573,9 @@ function terminalInGroup(page: Page, worktreeId: string, groupId: string): Promi
 }
 
 // Step 6: "Add bottom pane" in the room's ⋯ menu splits the right side down with a terminal, and
-// ⌘J folds and unfolds it in every room of the workspace. The terminal keeps running while folded.
-test('the room bottom pane: added from the ⋯ menu, shared, and folded with ⌘J in two rooms', async ({
+// ⌘J folds and unfolds it. The terminal keeps running while folded. (Since step 7 the pane is the
+// room's own; the step 7 test covers the other room.)
+test('the room bottom pane: added from the ⋯ menu, shared, and folded with ⌘J', async ({
   electronApp,
   orcaPage
 }) => {
@@ -600,10 +607,8 @@ test('the room bottom pane: added from the ⋯ menu, shared, and folded with ⌘
     await show(chatA)
     await orcaPage.locator(`[data-chat-room-menu="${chatA.key}"]`).click()
     await orcaPage.getByRole('menuitem', { name: 'Add bottom pane' }).click()
-    await expect
-      .poll(async () => (await savedBottomPane(orcaPage, worktreeId)).groupId)
-      .toBeTruthy()
-    const bottom = (await savedBottomPane(orcaPage, worktreeId)).groupId ?? ''
+    await expect.poll(async () => (await savedBottomPane(orcaPage, chatA.key)).groupId).toBeTruthy()
+    const bottom = (await savedBottomPane(orcaPage, chatA.key)).groupId ?? ''
     const below = orcaPage.locator(`[data-tab-group-strip-id="${bottom}"]`)
     const top = orcaPage.locator(`[data-tab-group-strip-id="${right}"]`)
     await expect(below).toBeVisible()
@@ -616,7 +621,7 @@ test('the room bottom pane: added from the ⋯ menu, shared, and folded with ⌘
       ((orcaPage.viewportSize()?.height ?? 0) - (topBox?.y ?? 0)) * 0.55
     )
 
-    // Room A shares the dev server terminal; room B sees it in the same bottom pane.
+    // Room A shares the dev server terminal.
     await pickFromTabMenu(orcaPage, below.locator(`[data-tab-id="${dev}"]`), 'Share with all rooms')
     await expect
       .poll(async () => (await savedOwners(orcaPage, worktreeId)).shared?.[dev]?.from)
@@ -625,18 +630,13 @@ test('the room bottom pane: added from the ⋯ menu, shared, and folded with ⌘
       (id) => window.__store?.getState().ptyIdsByTabId[id],
       dev
     )
-    await show(chatB)
-    await expect(below.locator(`[data-tab-id="${dev}"]`)).toBeVisible()
-    await orcaPage.screenshot({ path: '/tmp/forca-shared-step6-room-b.png' })
 
-    // ⌘J in room B folds it; room A finds it folded too, and ⌘J there brings it back.
+    // ⌘J folds it, and ⌘J again brings it back.
     await orcaPage.keyboard.press('Meta+J')
     await expect(below).toHaveCount(0)
-    await expect.poll(async () => (await savedBottomPane(orcaPage, worktreeId)).folded).toBe(true)
-    await orcaPage.screenshot({ path: '/tmp/forca-shared-step6-folded.png' })
-    await show(chatA)
+    await expect.poll(async () => (await savedBottomPane(orcaPage, chatA.key)).folded).toBe(true)
     await expect(top).toBeVisible()
-    await expect(below).toHaveCount(0)
+    await orcaPage.screenshot({ path: '/tmp/forca-shared-step6-folded.png' })
     await orcaPage.keyboard.press('Meta+J')
     await expect(below.locator(`[data-tab-id="${dev}"]`)).toBeVisible()
     // The terminal kept running while folded: same process.
@@ -654,6 +654,141 @@ test('the room bottom pane: added from the ⋯ menu, shared, and folded with ⌘
     await orcaPage.getByRole('menuitem', { name: 'Show bottom pane' }).click()
     await expect(below).toBeVisible()
     await orcaPage.screenshot({ path: '/tmp/forca-shared-step6-room-a.png' })
+  } finally {
+    server.close()
+  }
+})
+
+function roomOwnPanes(page: Page, chat: string): Promise<string[]> {
+  return page.evaluate(
+    (key) => JSON.parse(localStorage.getItem('forca.chatRooms.roomPanes.v1') ?? '{}')?.[key] ?? [],
+    chat
+  )
+}
+
+async function addBottomPane(page: Page, chat: Chat, worktreeId: string): Promise<string> {
+  await page.locator(`[data-chat-room-menu="${chat.key}"]`).click()
+  await page.getByRole('menuitem', { name: 'Add bottom pane' }).click()
+  const read = () =>
+    page.evaluate(
+      (key) =>
+        JSON.parse(localStorage.getItem('forca.chatRooms.bottomPane.v2') ?? '{}')?.[key]?.groupId ??
+        '',
+      chat.key
+    )
+  await expect.poll(read).not.toBe('')
+  const bottom: string = await read()
+  await expect.poll(() => terminalInGroup(page, worktreeId, bottom)).toBeTruthy()
+  return bottom
+}
+
+// Step 7: each room has its own splits. Room A is split down, room B is not. A shared dev server
+// terminal shows at the bottom in A and in B's only right pane, and keeps its output both ways.
+test('each room keeps its own splits, and a shared terminal follows into a room without its pane', async ({
+  electronApp,
+  orcaPage
+}) => {
+  // Why: each test starts chats and rooms in the real app and waits on pages and terminals.
+  test.setTimeout(150_000)
+  await waitForSessionReady(orcaPage)
+  const hits = new Map<string, number>()
+  const { server, base } = await servePages(hits)
+  try {
+    const { worktreeId } = await waitForActivePaneHookDescriptor(orcaPage)
+    await enableNativeChatSetting(orcaPage)
+    const chatA = await makeChat(orcaPage, worktreeId, 'a')
+    await createTerminalTabFromMenu(orcaPage)
+    const chatB = await makeChat(orcaPage, worktreeId, 'b')
+    await openPage(electronApp, worktreeId, chatA, `${base}/a1`)
+    await openPage(electronApp, worktreeId, chatB, `${base}/b1`)
+    await expect.poll(() => hits.get('/b1') ?? 0).toBe(1)
+
+    const show = (chat: Chat) =>
+      orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), chat.tabId)
+    await show(chatA)
+    await makeChatRoom(orcaPage, chatA.key)
+    const { right } = await roomPanes(orcaPage, worktreeId)
+    const top = orcaPage.locator(`[data-tab-group-strip-id="${right}"]`)
+    await show(chatB)
+    await makeChatRoom(orcaPage, chatB.key)
+    await expect(orcaPage.locator(`[data-chat-room-tree-button="${chatB.key}"]`)).toBeVisible()
+
+    // Room A: a bottom pane with the dev server, shared with every room.
+    await show(chatA)
+    const bottomA = await addBottomPane(orcaPage, chatA, worktreeId)
+    const belowA = orcaPage.locator(`[data-tab-group-strip-id="${bottomA}"]`)
+    await expect.poll(() => roomOwnPanes(orcaPage, chatA.key)).toContain(bottomA)
+    const dev = (await terminalInGroup(orcaPage, worktreeId, bottomA)) ?? ''
+    const ptyId = async (): Promise<string> =>
+      String(
+        (await orcaPage.evaluate((id) => window.__store?.getState().ptyIdsByTabId[id]?.[0], dev)) ??
+          ''
+      )
+    await expect.poll(ptyId).not.toBe('')
+    const pty = await ptyId()
+    await sendToTerminal(orcaPage, pty, 'echo dev-server-77\r')
+    await expect
+      .poll(() => getTerminalContentForPtyId(orcaPage, pty, 4000))
+      .toContain('dev-server-77')
+    await pickFromTabMenu(
+      orcaPage,
+      belowA.locator(`[data-tab-id="${dev}"]`),
+      'Share with all rooms'
+    )
+    await expect
+      .poll(async () => (await savedOwners(orcaPage, worktreeId)).shared?.[dev]?.from)
+      .toBe(chatA.key)
+    const pagesBefore = await guests(electronApp)
+
+    // Room B is not split: no bottom pane, and the dev server comes into its only right pane.
+    await show(chatB)
+    await expect(belowA).toHaveCount(0)
+    await expect.poll(() => groupOfTab(orcaPage, worktreeId, dev)).toBe(right)
+    await top.locator(`[data-tab-id="${dev}"]`).click()
+    await expect
+      .poll(() => getTerminalContentForPtyId(orcaPage, pty, 4000))
+      .toContain('dev-server-77')
+    expect(await ptyId()).toBe(pty)
+    await orcaPage.screenshot({ path: '/tmp/forca-shared-step7-room-b.png' })
+
+    // Back in room A, the bottom pane shows again and the dev server is back in it. (A pane that
+    // lost its last tab closes, so room A makes it again in the same place.)
+    await show(chatA)
+    const bottomAgain = async (): Promise<string> =>
+      (await savedBottomPane(orcaPage, chatA.key)).groupId ?? ''
+    await expect.poll(async () => groupOfTab(orcaPage, worktreeId, dev)).toBe(await bottomAgain())
+    const homeA = await bottomAgain()
+    const belowHome = orcaPage.locator(`[data-tab-group-strip-id="${homeA}"]`)
+    await expect(belowHome.locator(`[data-tab-id="${dev}"]`)).toBeVisible()
+    await expect
+      .poll(() => getTerminalContentForPtyId(orcaPage, pty, 4000))
+      .toContain('dev-server-77')
+    expect(await ptyId()).toBe(pty)
+    const homeBox = await belowHome.boundingBox()
+    const topBox = await top.boundingBox()
+    // Still a bottom pane: below the room's page, which keeps most of the height.
+    expect((homeBox?.y ?? 0) - (topBox?.y ?? 0)).toBeGreaterThan(300)
+    await orcaPage.screenshot({ path: '/tmp/forca-shared-step7-room-a.png' })
+
+    // Room B adds its own bottom pane; room A does not show it.
+    await show(chatB)
+    await orcaPage.getByText('Room b is ready.').click()
+    const bottomB = await addBottomPane(orcaPage, chatB, worktreeId)
+    const belowB = orcaPage.locator(`[data-tab-group-strip-id="${bottomB}"]`)
+    await expect(belowB).toBeVisible()
+    await expect(belowHome).toHaveCount(0)
+    await show(chatA)
+    await expect.poll(async () => groupOfTab(orcaPage, worktreeId, dev)).toBe(await bottomAgain())
+    await expect(
+      orcaPage.locator(`[data-tab-group-strip-id="${await bottomAgain()}"] [data-tab-id="${dev}"]`)
+    ).toBeVisible()
+    await expect(belowB).toHaveCount(0)
+    await orcaPage.screenshot({ path: '/tmp/forca-shared-step7-both.png' })
+
+    // No page loaded again through all of it.
+    expect(await guests(electronApp)).toEqual(pagesBefore)
+    expect(hits.get('/a1')).toBe(1)
+    expect(hits.get('/b1')).toBe(1)
   } finally {
     server.close()
   }
