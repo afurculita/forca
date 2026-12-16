@@ -177,8 +177,8 @@ export function createAgentMemoryService(deps: {
     if (made.status === 'refused') {
       return made
     }
-    const historyId = await history.record(scope, author, made.change)
-    await deps.topics?.saved(scope, fact)
+    const started = (await deps.topics?.saved(scope, fact)) ?? null
+    const historyId = await history.record(scope, author, made.change, undefined, started)
     if (replacing) {
       await archive(scope, made.change.removed, `replaced by: ${fact}`)
     }

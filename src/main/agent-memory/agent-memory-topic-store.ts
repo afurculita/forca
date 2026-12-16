@@ -66,12 +66,18 @@ export function createAgentMemoryTopicStore(deps: { files: AgentMemoryFiles; roo
   }
 
   /** The topic's id, added to the list (read in every session) when it is new; null for none. */
-  const ensure = async (name: string): Promise<string | null> => {
+  const ensure = async (name: string): Promise<string | null> => (await start(name)).id
+
+  /** Like ensure, and says whether this call added the topic, with the name it was given. */
+  const start = async (
+    name: string
+  ): Promise<{ id: string | null; started: { id: string; name: string } | null }> => {
     const id = await resolve(name)
-    if (id && !(await list()).some((known) => known.id === id)) {
-      await patch(id, { name: titled(id), loads: 'always' })
+    if (!id || (await list()).some((known) => known.id === id)) {
+      return { id, started: null }
     }
-    return id
+    await patch(id, { name: titled(id), loads: 'always' })
+    return { id, started: { id, name: titled(id) } }
   }
 
   /**
@@ -91,12 +97,16 @@ export function createAgentMemoryTopicStore(deps: { files: AgentMemoryFiles; roo
     ensure,
     resolve,
 
-    /** Forca fork: a saved You fact's topic joins the list if it is new; nothing for any other. */
-    saved: async (scope: AgentMemoryScope, fact: string): Promise<void> => {
+    /**
+     * Forca fork: a saved You fact's topic joins the list if it is new. The topic it started comes
+     * back, for History; null when the topic was known or the fact is not a You fact.
+     */
+    saved: async (
+      scope: AgentMemoryScope,
+      fact: string
+    ): Promise<{ id: string; name: string } | null> => {
       const { topic } = splitAgentMemoryTopic(fact)
-      if (scope.kind === 'you' && topic) {
-        await ensure(topic)
-      }
+      return scope.kind === 'you' && topic ? (await start(topic)).started : null
     },
 
     /** The person renames a topic, rewrites what it holds, or changes when sessions read it. */

@@ -68,6 +68,20 @@ describe('topics in the memory service', () => {
     expect(await listed()).toContain('baking')
   })
 
+  it('marks the History row of the fact that started a topic, and no other', async () => {
+    const { memory, scope } = setup()
+    await memory.add({
+      scope,
+      text: 'Grows tomatoes',
+      kind: 'fact',
+      caller: typed,
+      topic: 'Garden'
+    })
+    await memory.add({ scope, text: 'Grows basil', kind: 'fact', caller: typed, topic: 'garden' })
+    const rows = await memory.history(10)
+    expect(rows.map((row) => row.newTopic?.name ?? null)).toEqual([null, 'Garden'])
+  })
+
   it('files a typo under the topic it nearly names', async () => {
     const { memory, listed, scope } = setup()
     await memory.add({

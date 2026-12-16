@@ -35,4 +35,8 @@ export type AgentMemorySyncStatus = {
 }
 
 /** `memory.history` rows: the bot history's shape, plus the scope each changed. */
-export type AgentMemoryHistoryRowView = BotMemoryHistoryView & { scope: string }
+export type AgentMemoryHistoryRowView = BotMemoryHistoryView & {
+  scope: string
+  /** Forca fork: the topic this change started. */
+  newTopic?: { id: string; name: string }
+}
