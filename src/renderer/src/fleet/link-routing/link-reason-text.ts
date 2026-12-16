@@ -1,0 +1,63 @@
+import type { Translate } from '@/i18n/use-translate'
+import type { LinkRuleMatch } from './link-rules'
+import type { LinkReason } from './route-link'
+
+/** A rule's "when" in words: `linear.app/acme`, `contains "asana"`, `is https://…`. */
+export function ruleMatchText(t: Translate, match: LinkRuleMatch): string {
+  switch (match.kind) {
+    case 'site':
+      return match.value
+    case 'contains':
+      return t('fleet.linkRouting.match.containsText', 'contains "{{value}}"', {
+        value: match.value
+      })
+    case 'exact':
+      return t('fleet.linkRouting.match.exactText', 'is {{value}}', { value: match.value })
+  }
+}
+
+/** Why a link went where it went, in one short line. */
+export function linkReasonText(t: Translate, reason: LinkReason): string {
+  switch (reason.clue) {
+    case 'open-tab':
+      return t('fleet.linkRouting.why.openTab', 'It was already open here')
+    case 'dev-server':
+      return t(
+        'fleet.linkRouting.why.devServer',
+        'This workspace runs the server on port {{port}}',
+        {
+          port: reason.port
+        }
+      )
+    case 'agent':
+      return reason.agent
+        ? t('fleet.linkRouting.why.agentNamed', '{{agent}} printed this link here', {
+            agent: reason.agent
+          })
+        : t('fleet.linkRouting.why.agent', 'An agent printed this link here')
+    case 'pr':
+      return t('fleet.linkRouting.why.pr', 'This workspace has PR #{{number}}', {
+        number: reason.number
+      })
+    case 'mr':
+      return t('fleet.linkRouting.why.mr', 'This workspace has MR !{{number}}', {
+        number: reason.number
+      })
+    case 'issue':
+      return t('fleet.linkRouting.why.issue', 'This workspace has issue #{{number}}', {
+        number: reason.number
+      })
+    case 'branch':
+      return t('fleet.linkRouting.why.branch', 'This workspace is on {{branch}}', {
+        branch: reason.branch
+      })
+    case 'repo':
+      return t('fleet.linkRouting.why.repo', 'A link to {{repo}}', { repo: reason.repo })
+    case 'rule':
+      return t('fleet.linkRouting.why.rule', 'Your rule: {{rule}}', {
+        rule: ruleMatchText(t, reason.rule.match)
+      })
+    case 'last-link':
+      return t('fleet.linkRouting.why.lastLink', 'Where the last link went')
+  }
+}

@@ -1,0 +1,88 @@
+import { Route } from 'lucide-react'
+import { translate } from '@/i18n/i18n'
+import type { Translate } from '@/i18n/use-translate'
+import { createLocalizedCatalog } from '@/i18n/localized-catalog'
+import { translateSearchKeyword } from '@/components/settings/search/settings-search-keywords'
+import type { SettingsSearchEntry } from '@/components/settings/search/settings-search'
+import type { SettingsNavSection } from '@/components/settings/navigation/settings-navigation-types'
+
+/** Forca fork (fleet/plans/link-routing.md): Settings › Links. */
+
+export const LINKS_SETTINGS_SECTION_ID = 'links'
+
+export const getLinksSettingsTitle = (t: Translate = translate): string =>
+  t('fleet.linkRouting.settings.title', 'Links')
+
+export const getLinksSettingsDescription = (t: Translate = translate): string =>
+  t(
+    'fleet.linkRouting.settings.description',
+    'Where links from other apps open: the space they belong to, found from your rules and what Forca knows.'
+  )
+
+export const getLinksSettingsEntriesByKey = createLocalizedCatalog(
+  () =>
+    ({
+      fallback: {
+        targetSectionId: 'links-fallback',
+        title: translate('fleet.linkRouting.settings.fallback', 'When Forca is not sure'),
+        description: translate(
+          'fleet.linkRouting.settings.fallbackDescription',
+          'Where a link goes when no rule or clue places it.'
+        ),
+        keywords: [
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchBrowser', 'browser'),
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchLinkWindow', 'link window')
+        ]
+      },
+      smart: {
+        targetSectionId: 'links-smart',
+        title: translate('fleet.linkRouting.settings.smart', 'What Forca knows'),
+        description: translate(
+          'fleet.linkRouting.settings.smartDescription',
+          'Clues Forca uses with no setup. Your rules come first.'
+        ),
+        keywords: [
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchGithub', 'github'),
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchLocalhost', 'localhost')
+        ]
+      },
+      rules: {
+        targetSectionId: 'links-rules',
+        title: translate('fleet.linkRouting.settings.rules', 'Rules'),
+        description: translate(
+          'fleet.linkRouting.settings.rulesDescription',
+          'In order: the first rule that is on and matches wins.'
+        ),
+        keywords: [
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchArc', 'arc'),
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchAtc', 'air traffic control'),
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchRouting', 'routing')
+        ]
+      },
+      tryLink: {
+        targetSectionId: 'links-try',
+        title: translate('fleet.linkRouting.settings.try', 'Try a link'),
+        description: translate(
+          'fleet.linkRouting.settings.tryDescription',
+          'Paste an address to see where it would open, and why.'
+        ),
+        keywords: [...translateSearchKeyword('fleet.linkRouting.settings.searchTest', 'test')]
+      }
+    }) satisfies Record<string, SettingsSearchEntry>
+)
+
+export function getLinksSettingsSearchEntries(t?: Translate): SettingsSearchEntry[] {
+  return [{ title: getLinksSettingsTitle(t) }, ...Object.values(getLinksSettingsEntriesByKey())]
+}
+
+/** The Settings nav row for the Links page. */
+export function buildFleetLinksSettingsSection(t: Translate = translate): SettingsNavSection {
+  return {
+    id: LINKS_SETTINGS_SECTION_ID,
+    title: getLinksSettingsTitle(t),
+    description: getLinksSettingsDescription(t),
+    icon: Route,
+    searchEntries: getLinksSettingsSearchEntries(t),
+    group: 'interface'
+  }
+}

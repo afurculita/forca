@@ -36,6 +36,7 @@ import {
   FLEET_PAGE_ERROR_CHANNELS,
   type FleetPageErrorCounts
 } from '../../shared/fleet/page-errors'
+import { FLEET_LINK_ROUTING_CHANNELS } from '../../shared/fleet/link-routing'
 import type { HistorySwipeUpdate } from '../../shared/history-swipe/history-swipe-gesture'
 
 const channels = FLEET_LINK_CHANNELS
@@ -180,5 +181,11 @@ export const fleetApi: FleetApi = {
     goForward: () => ipcRenderer.invoke(channels.goForward),
     reload: () => ipcRenderer.invoke(channels.reload),
     close: () => ipcRenderer.invoke(channels.close)
+  },
+  linkRouting: {
+    openLinkWindow: (url) => ipcRenderer.invoke(FLEET_LINK_ROUTING_CHANNELS.openLinkWindow, url),
+    openInSystemBrowser: (url) =>
+      ipcRenderer.invoke(FLEET_LINK_ROUTING_CHANNELS.openInSystemBrowser, url),
+    readArcRules: () => ipcRenderer.invoke(FLEET_LINK_ROUTING_CHANNELS.readArcRules)
   }
 }

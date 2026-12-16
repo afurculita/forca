@@ -192,7 +192,6 @@ export function WorkspacesSettingsSection(): React.JSX.Element {
   const needsYou = useSpaces((state) => state.needsYou)
   const finishedAfterMs = useSpaces((state) => state.finishedAfterMs)
   const sleepAfter = useSpaces((state) => state.sleepAfter)
-  const linksIn = useSpaces((state) => state.linksIn)
   const entries = getWorkspacesSettingsEntriesByKey()
   const title = getWorkspacesSettingsTitle(t)
   const showAll = matchesSettingsSearch(query, [{ title }])
@@ -231,7 +230,6 @@ export function WorkspacesSettingsSection(): React.JSX.Element {
         ) : null}
         {visible(entries.swipe) ||
         visible(entries.needsYou) ||
-        visible(entries.linksIn) ||
         visible(entries.finishedAfter) ||
         visible(entries.sleepAfter) ? (
           <SettingsGroup title={t('fleet.spaces.settings.moreOptions', 'More options')}>
@@ -259,35 +257,6 @@ export function WorkspacesSettingsSection(): React.JSX.Element {
                 description={entries.needsYou.description}
                 checked={needsYou}
                 onChange={() => store().setNeedsYou(!needsYou)}
-              />
-            </SearchableSetting>
-            <SearchableSetting
-              {...entries.linksIn}
-              id={entries.linksIn.targetSectionId}
-              forceVisible={showAll}
-              className="max-w-none"
-            >
-              <SettingsRow
-                label={entries.linksIn.title}
-                description={entries.linksIn.description}
-                control={
-                  <SettingsSegmentedControl
-                    size="sm"
-                    ariaLabel={entries.linksIn.title}
-                    value={linksIn}
-                    onChange={(value) => store().setLinksIn(value)}
-                    options={[
-                      {
-                        value: 'space' as const,
-                        label: t('fleet.spaces.settings.linksInSpace', 'Workspace on screen')
-                      },
-                      {
-                        value: 'window' as const,
-                        label: t('fleet.spaces.settings.linksInWindow', 'Link window')
-                      }
-                    ]}
-                  />
-                }
               />
             </SearchableSetting>
             <SearchableSetting

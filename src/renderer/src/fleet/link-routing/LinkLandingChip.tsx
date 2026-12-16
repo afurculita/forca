@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import type { LinkReason } from './route-link'
+import { linkReasonText } from './link-reason-text'
 
 /**
  * Forca fork (fleet/plans/link-routing.md, "the landing chip"): a link from another app opened
@@ -22,52 +23,15 @@ export type LandingPlace = { worktreeId: string; name: string; spaceName: string
 export type LandingChipProps = {
   place: LandingPlace
   spaceColor: string | null
-  reason: LinkReason
-  /** Where Move can send the page: where you were first, then recent workspaces. */
-  moveTargets: readonly LandingPlace[]
+  /** Null when no rule or clue placed the link: the chip then only teaches. */
+  reason: LinkReason | null
+  /** Where you were before the link moved you, offered first by Move. */
+  backTo: LandingPlace | null
+  /** Recent workspaces Move also offers. */
+  recent: readonly LandingPlace[]
   /** Null when the page was already open, so there is nothing to move. */
   onMove: ((worktreeId: string) => void) | null
   onUndo: () => void
-}
-
-function useReasonText(reason: LinkReason): string {
-  const t = useTranslate()
-  switch (reason.clue) {
-    case 'open-tab':
-      return t('fleet.linkRouting.why.openTab', 'It was already open here')
-    case 'dev-server':
-      return t(
-        'fleet.linkRouting.why.devServer',
-        'This workspace runs the server on port {{port}}',
-        {
-          port: reason.port
-        }
-      )
-    case 'agent':
-      return reason.agent
-        ? t('fleet.linkRouting.why.agentNamed', '{{agent}} printed this link here', {
-            agent: reason.agent
-          })
-        : t('fleet.linkRouting.why.agent', 'An agent printed this link here')
-    case 'pr':
-      return t('fleet.linkRouting.why.pr', 'This workspace has PR #{{number}}', {
-        number: reason.number
-      })
-    case 'mr':
-      return t('fleet.linkRouting.why.mr', 'This workspace has MR !{{number}}', {
-        number: reason.number
-      })
-    case 'issue':
-      return t('fleet.linkRouting.why.issue', 'This workspace has issue #{{number}}', {
-        number: reason.number
-      })
-    case 'branch':
-      return t('fleet.linkRouting.why.branch', 'This workspace is on {{branch}}', {
-        branch: reason.branch
-      })
-    case 'repo':
-      return t('fleet.linkRouting.why.repo', 'A link to {{repo}}', { repo: reason.repo })
-  }
 }
 
 function placeLabel(place: LandingPlace): string {
@@ -80,13 +44,15 @@ export function LinkLandingChip({
   place,
   spaceColor,
   reason,
-  moveTargets,
+  backTo,
+  recent,
   onMove,
   onUndo
 }: LandingChipProps): React.JSX.Element {
   const t = useTranslate()
-  const why = useReasonText(reason)
-  const [first, ...rest] = moveTargets
+  const why = reason
+    ? linkReasonText(t, reason)
+    : t('fleet.linkRouting.why.unsure', 'No rule or clue matched. Move it to teach Forca.')
   return (
     <div
       data-testid="fleet-link-landing-chip"
@@ -101,14 +67,16 @@ export function LinkLandingChip({
               style={{ backgroundColor: spaceColor }}
             />
           ) : null}
-          {t('fleet.linkRouting.openedIn', 'Opened in {{place}}', { place: placeLabel(place) })}
+          {reason
+            ? t('fleet.linkRouting.openedIn', 'Opened in {{place}}', { place: placeLabel(place) })
+            : t('fleet.linkRouting.openedHere', 'Opened here')}
         </p>
         <p className="mt-0.5 text-[13px] leading-[1.45] text-[var(--notice-description)] [overflow-wrap:anywhere]">
           {why}
         </p>
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2">
-        {onMove && first ? (
+        {onMove && (backTo || recent.length > 0) ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button type="button" variant="ghost-muted" size="sm-notice">
@@ -117,16 +85,18 @@ export function LinkLandingChip({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-56">
-              <DropdownMenuItem onSelect={() => onMove(first.worktreeId)}>
-                {t('fleet.linkRouting.moveBack', 'Back to {{place}}', {
-                  place: placeLabel(first)
-                })}
-              </DropdownMenuItem>
-              {rest.length > 0 ? (
+              {backTo ? (
+                <DropdownMenuItem onSelect={() => onMove(backTo.worktreeId)}>
+                  {t('fleet.linkRouting.moveBack', 'Back to {{place}}', {
+                    place: placeLabel(backTo)
+                  })}
+                </DropdownMenuItem>
+              ) : null}
+              {recent.length > 0 ? (
                 <>
-                  <DropdownMenuSeparator />
+                  {backTo ? <DropdownMenuSeparator /> : null}
                   <DropdownMenuLabel>{t('fleet.linkRouting.recent', 'Recent')}</DropdownMenuLabel>
-                  {rest.map((target) => (
+                  {recent.map((target) => (
                     <DropdownMenuItem
                       key={target.worktreeId}
                       onSelect={() => onMove(target.worktreeId)}
@@ -149,6 +119,8 @@ export function LinkLandingChip({
 
 const CHIP_TOAST_ID = 'fleet-link-landing'
 const CHIP_DURATION_MS = 6000
+// A link no rule placed opened where you are; its chip only offers to teach, so it leaves sooner.
+const UNSURE_CHIP_DURATION_MS = 4000
 
 /** One chip at a time: a second link replaces the first one's chip. */
 export function showLinkLandingChip(props: LandingChipProps): void {
@@ -167,7 +139,74 @@ export function showLinkLandingChip(props: LandingChipProps): void {
     {
       id: CHIP_TOAST_ID,
       className: 'w-[var(--width)]',
-      duration: CHIP_DURATION_MS,
+      duration: props.reason ? CHIP_DURATION_MS : UNSURE_CHIP_DURATION_MS,
+      closeButton: false,
+      dismissible: true
+    }
+  )
+}
+
+export type RuleOfferProps = {
+  site: string
+  spaceName: string
+  spaceColor: string | null
+  onYes: () => void
+  onNo: () => void
+}
+
+export function RuleOfferChip({
+  site,
+  spaceName,
+  spaceColor,
+  onYes,
+  onNo
+}: RuleOfferProps): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <div
+      data-testid="fleet-link-rule-offer"
+      className="relative flex w-full flex-col gap-3 rounded-xl border border-[var(--notice-border)] bg-[var(--notice-surface)] p-4 text-popover-foreground shadow-notice"
+    >
+      <p className="flex items-center gap-2 text-[15px] font-semibold leading-[1.3] tracking-[-0.005em] [overflow-wrap:anywhere]">
+        {spaceColor ? (
+          <span
+            aria-hidden
+            className="size-2.5 shrink-0 rounded-full"
+            style={{ backgroundColor: spaceColor }}
+          />
+        ) : null}
+        {t('fleet.linkRouting.offer', 'Always send {{site}} to {{space}}?', {
+          site,
+          space: spaceName
+        })}
+      </p>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Button type="button" variant="ghost-muted" size="sm-notice" onClick={onNo}>
+          {t('fleet.linkRouting.offerNo', 'No')}
+        </Button>
+        <Button type="button" variant="default" size="sm-notice" onClick={onYes}>
+          {t('fleet.linkRouting.offerYes', 'Yes')}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+const OFFER_TOAST_ID = 'fleet-link-rule-offer'
+const OFFER_DURATION_MS = 12_000
+
+/** "Always send linear.app/acme to Acme?": a rule offer after the same move twice. */
+export function showRuleOffer(props: RuleOfferProps): void {
+  const close = (run: () => void) => () => {
+    toast.dismiss(OFFER_TOAST_ID)
+    run()
+  }
+  toast.custom(
+    () => <RuleOfferChip {...props} onYes={close(props.onYes)} onNo={close(props.onNo)} />,
+    {
+      id: OFFER_TOAST_ID,
+      className: 'w-[var(--width)]',
+      duration: OFFER_DURATION_MS,
       closeButton: false,
       dismissible: true
     }

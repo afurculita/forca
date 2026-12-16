@@ -7,6 +7,7 @@ import { isBotsSettingsSection } from '../bots/bot-settings-section-ids'
 import type { SettingsRenderContext } from './settings-render-context'
 // Forca fork: Settings → Workspaces.
 import { WorkspacesSettingsSection } from '@/fleet/spaces/settings/WorkspacesSettingsSection'
+import { LinksSettingsSection } from '@/fleet/link-routing/settings/LinksSettingsSection'
 
 type SectionGroupProps = {
   context: SettingsRenderContext
@@ -62,6 +63,7 @@ const INTERFACE_PRIMARY_SECTIONS = new Set([
 const INTERFACE_SECONDARY_SECTIONS = new Set([
   'appearance',
   'workspaces', // Forca fork
+  'links', // Forca fork
   'chat',
   'input',
   'notifications',
@@ -148,6 +150,7 @@ const LazyInterfaceSecondaryGroup = lazyWithPreload(() =>
           {m.renderAppearanceSettingsSection(context, t)}
           {/* Forca fork: Settings → Workspaces. */}
           <WorkspacesSettingsSection />
+          <LinksSettingsSection /> {/* Forca fork: Settings → Links. */}
           {m.renderChatSettingsSection(context)}
           {m.renderInputSettingsSection(context, t)}
           {m.renderNotificationsSettingsSection(context, t)}

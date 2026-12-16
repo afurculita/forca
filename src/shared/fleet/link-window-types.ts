@@ -14,6 +14,7 @@ import type { FleetTrackersApi } from './trackers/task-change-ipc'
 import type { FleetLiveBuildApi } from './live-build'
 import type { FleetDevServerApi } from './dev-server'
 import type { FleetPageErrorsApi } from './page-errors'
+import type { FleetLinkRoutingApi } from './link-routing'
 
 /** A workspace the link window can send a page to, in sidebar tree order. */
 export type FleetLinkWorkspace = {
@@ -80,6 +81,7 @@ export type FleetApi = {
   screenshots: FleetScreenshotsApi
   trackers: FleetTrackersApi
   liveBuild: FleetLiveBuildApi
+  linkRouting: FleetLinkRoutingApi
 }
 
 export const FLEET_LINK_CHANNELS = {

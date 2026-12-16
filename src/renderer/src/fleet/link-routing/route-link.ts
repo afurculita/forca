@@ -16,6 +16,8 @@ import { useFleetAgentLinks } from '../browser/new-tab/agent-links-store'
 import { spaceOfWorktree } from '../spaces/space-data'
 import { useSpaces } from '../spaces/spaces-store'
 import { matchForgeLink, type ForgeMatch, type ForgeRepo } from './forge-link'
+import { firstMatchingRule, type LinkRule } from './link-rules'
+import { useLinkRouting, type LinkRoutingSettings } from './link-routing-store'
 import { findOpenTab, findPrintedLink, type OpenTab, type PrintedLink } from './same-address'
 
 /**
@@ -31,13 +33,22 @@ export type LinkReason =
   | { clue: 'pr' | 'mr' | 'issue'; number: number }
   | { clue: 'branch'; branch: string }
   | { clue: 'repo'; repo: string }
+  | { clue: 'rule'; rule: LinkRule }
+  /** The fallback "where the last link went" (Settings › Links). */
+  | { clue: 'last-link' }
 
-export type LinkRoute = {
-  worktreeId: string
-  /** An open tab to show instead of opening a new one. */
-  tabId: string | null
-  reason: LinkReason
-}
+export type LinkRoute =
+  | {
+      kind: 'tab'
+      worktreeId: string
+      /** An open tab to show instead of opening a new one. */
+      tabId: string | null
+      reason: LinkReason
+    }
+  /** A rule that keeps the link on screen, or sends it out of the workspaces. */
+  | { kind: 'on-screen' | 'link-window' | 'system-browser'; reason: LinkReason }
+
+export type RouteSettings = Pick<LinkRoutingSettings, 'rules' | 'smart'>
 
 const LOCAL_TARGET: RuntimeClientTarget = { kind: 'local' }
 const LOCAL_SCAN_KEY = workspacePortScanKeyForTarget(LOCAL_TARGET)
@@ -75,7 +86,12 @@ async function devServerRoute(state: AppState, url: string): Promise<LinkRoute |
   const port = findDevServerPort(url, await portsWithServer(url))
   const owner = port ? workspacePortOwnerWorktreeId(port) : null
   return port && liveWorktree(state, owner) && owner
-    ? { worktreeId: owner, tabId: null, reason: { clue: 'dev-server', port: port.port } }
+    ? {
+        kind: 'tab',
+        worktreeId: owner,
+        tabId: null,
+        reason: { clue: 'dev-server', port: port.port }
+      }
     : null
 }
 
@@ -90,7 +106,12 @@ function agentRoute(state: AppState, url: string, isLocalPage: boolean): LinkRou
     isLocalPage
   )
   return found
-    ? { worktreeId: found.worktreeId, tabId: null, reason: { clue: 'agent', agent: found.agent } }
+    ? {
+        kind: 'tab',
+        worktreeId: found.worktreeId,
+        tabId: null,
+        reason: { clue: 'agent', agent: found.agent }
+      }
     : null
 }
 
@@ -110,21 +131,20 @@ function liveWorktrees(state: AppState): Worktree[] {
     .filter((worktree) => !worktree.isArchived)
 }
 
-/** A repo-wide link: the workspace on screen when it is in the repo, else the one used last. */
-function repoWorkspace(state: AppState, match: ForgeMatch, worktrees: Worktree[]): string | null {
-  const inRepo = worktrees.filter((worktree) => match.repoIds.includes(worktree.repoId))
-  const active = inRepo.find((worktree) => worktree.id === state.activeWorktreeId)
+/** Of some workspaces: the one on screen, else the one used last in its space, else the newest. */
+function bestWorkspace(state: AppState, candidates: readonly Worktree[]): string | null {
+  const active = candidates.find((worktree) => worktree.id === state.activeWorktreeId)
   if (active) {
     return active.id
   }
   const lastBySpace = useSpaces.getState().lastWorktree
-  const last = inRepo.find(
+  const last = candidates.find(
     (worktree) => lastBySpace[spaceOfWorktree(state, worktree.id) ?? ''] === worktree.id
   )
   if (last) {
     return last.id
   }
-  const sorted = [...inRepo].sort(
+  const sorted = [...candidates].sort(
     (a, b) => Number(b.isPinned) - Number(a.isPinned) || b.lastActivityAt - a.lastActivityAt
   )
   return sorted[0]?.id ?? null
@@ -147,23 +167,72 @@ function forgeRoute(state: AppState, url: string): LinkRoute | null {
   if (!match) {
     return null
   }
-  const worktreeId = match.workspaceId ?? repoWorkspace(state, match, worktrees)
-  return worktreeId ? { worktreeId, tabId: null, reason: forgeReason(match) } : null
+  const worktreeId =
+    match.workspaceId ??
+    bestWorkspace(
+      state,
+      worktrees.filter((worktree) => match.repoIds.includes(worktree.repoId))
+    )
+  return worktreeId ? { kind: 'tab', worktreeId, tabId: null, reason: forgeReason(match) } : null
 }
 
-/** Clues in order; the first sure answer wins (fleet/plans/link-routing.md, "one router"). */
-export async function routeLink(url: string): Promise<LinkRoute | null> {
+/** A rule's place: its space's best workspace (or this link's open tab there), or out of Forca. */
+function ruleRoute(state: AppState, url: string, rule: LinkRule): LinkRoute | null {
+  const reason: LinkReason = { clue: 'rule', rule }
+  if (rule.target.kind !== 'space') {
+    return { kind: rule.target.kind, reason }
+  }
+  const spaceId = rule.target.spaceId
+  const inSpace = liveWorktrees(state).filter(
+    (worktree) => spaceOfWorktree(state, worktree.id) === spaceId
+  )
+  const ids = new Set(inSpace.map((worktree) => worktree.id))
+  const open = findOpenTab(
+    url,
+    openTabs(state).filter((tab) => ids.has(tab.worktreeId)),
+    state.activeWorktreeId
+  )
+  if (open) {
+    return { kind: 'tab', worktreeId: open.worktreeId, tabId: open.tabId, reason }
+  }
+  const worktreeId = bestWorkspace(state, inSpace)
+  // A rule whose space is gone or empty steps aside for the clues.
+  return worktreeId ? { kind: 'tab', worktreeId, tabId: null, reason } : null
+}
+
+/**
+ * Rules first, then clues in order; the first sure answer wins (fleet/plans/link-routing.md, "one
+ * router"). Each clue can be turned off in Settings › Links.
+ */
+export async function routeLink(
+  url: string,
+  settings: RouteSettings = useLinkRouting.getState()
+): Promise<LinkRoute | null> {
   const state = useAppStore.getState()
-  const open = findOpenTab(url, openTabs(state), state.activeWorktreeId)
+  const rule = firstMatchingRule(settings.rules, url)
+  const byRule = rule ? ruleRoute(state, url, rule) : null
+  if (byRule) {
+    return byRule
+  }
+  const { smart } = settings
+  const open = smart.openTab ? findOpenTab(url, openTabs(state), state.activeWorktreeId) : null
   if (open && liveWorktree(state, open.worktreeId)) {
-    return { worktreeId: open.worktreeId, tabId: open.tabId, reason: { clue: 'open-tab' } }
+    return {
+      kind: 'tab',
+      worktreeId: open.worktreeId,
+      tabId: open.tabId,
+      reason: { clue: 'open-tab' }
+    }
   }
   const isLocalPage = localPageAddress(url) !== null
-  if (isLocalPage) {
+  if (isLocalPage && smart.devServer) {
     const server = await devServerRoute(useAppStore.getState(), url)
     if (server) {
       return server
     }
   }
-  return agentRoute(state, url, isLocalPage) ?? forgeRoute(state, url)
+  return (
+    (smart.agentLinks ? agentRoute(state, url, isLocalPage) : null) ??
+    (smart.forge ? forgeRoute(state, url) : null)
+  )
 }

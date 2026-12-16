@@ -16,6 +16,7 @@ import { setFleetKeybindingsReloader } from './keybindings/fleet-keybindings-por
 import { reloadFleetKeybindings } from './keybindings/fleet-keybindings-reload'
 import { askOnceToBecomeDefaultBrowser } from './link/default-browser'
 import { registerLinkWindowIpc } from './link/link-ipc'
+import { registerLinkRoutingIpc } from './link/link-routing-ipc'
 import { isWebUrl } from './link/link-window'
 import { outsideLinkModeKnown, routeOutsideLink } from './link/outside-link-route'
 import { registerSpaceFoldersIpc } from './spaces/space-folders-ipc'
@@ -53,6 +54,7 @@ export function installFleet(): void {
     installTerminalSendApprovalWindows()
     installFleetTasksChangedWindows()
     registerLinkWindowIpc()
+    registerLinkRoutingIpc()
     registerSpaceFoldersIpc(outsideLinkModeKnown)
     registerForcaIconIpc()
     registerChatNamingIpc()

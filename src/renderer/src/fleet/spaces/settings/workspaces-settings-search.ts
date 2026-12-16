@@ -65,18 +65,6 @@ export const getWorkspacesSettingsEntriesByKey = createLocalizedCatalog(
         ),
         keywords: [...translateSearchKeyword('fleet.spaces.settings.searchWaiting', 'waiting')]
       },
-      linksIn: {
-        targetSectionId: 'workspaces-links-in',
-        title: translate('fleet.spaces.settings.linksIn', 'Open links from other apps in'),
-        description: translate(
-          'fleet.spaces.settings.linksInDescription',
-          'They open as tabs of the workspace on screen (the Personal space folder when none is open). The link window asks each time.'
-        ),
-        keywords: [
-          ...translateSearchKeyword('fleet.spaces.settings.searchBrowser', 'browser'),
-          ...translateSearchKeyword('fleet.spaces.settings.searchLinks', 'links')
-        ]
-      },
       finishedAfter: {
         targetSectionId: 'workspaces-finished-after',
         title: translate('fleet.spaces.settings.finishedAfter', 'Finished chats leave Today after'),
