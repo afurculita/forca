@@ -36173,7 +36173,17 @@
         "note": "Note {{label}}",
         "noPeek": "No preview for {{title}}",
         "allFacts": "Show all {{count}}",
-        "questions": "Top questions · AI"
+        "questions": "Top questions · AI",
+        "simpler": "Simpler",
+        "simplerOf": "Simpler version of {{section}}",
+        "simplerIntro": "Simpler version of the introduction",
+        "simplerLabel": "In simpler words · AI",
+        "simplerHide": "Hide",
+        "simplerWait": "Writing a simpler version…",
+        "simplerFailed": "Could not write a simpler version.",
+        "simplerRetry": "Try again",
+        "simplerNote": "Written by AI from the text below, which is unchanged.",
+        "simpleEnglish": "Simple English article"
       },
       "shapeWiki": "Wiki"
     },

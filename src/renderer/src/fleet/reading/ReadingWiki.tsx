@@ -4,15 +4,19 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslate } from '@/i18n/use-translate'
-import type { LinkedRun } from './reading-article'
+import type { LinkedRun, ReadingArticle } from './reading-article'
 import { useReadingLook } from './reading-look'
 import { READING_SANS, readingThemeVars } from './reading-theme'
 import type { ReadingWiki, WikiLinkKind } from './reading-wiki-data'
+import { LEAD_SECTION, wikiSections, type WikiSection } from './reading-wiki-sections'
 import { ReadingWikiContext, type WikiLinks, type WikiPeekTarget } from './reading-wiki-context'
 import { peekWikiArticle, type WikiPeek } from './reading-wiki-peek'
+import { WikiSimplerBox, WikiSimplerButton } from './ReadingWikiSimpler'
 import type { OnLink } from './ReadingLinkedText'
 import './reading-wiki.css'
 
+const NO_SECTIONS: ReadonlyMap<string, WikiSection> = new Map()
+const NO_NOTES: ReadonlyMap<string, string> = new Map()
 const OPEN_DELAY_MS = 350
 const CLOSE_DELAY_MS = 220
 const CARD_WIDTH = 340
@@ -20,15 +24,41 @@ const CARD_WIDTH = 340
 const FIRST_ROWS = 8
 
 /** Hatnotes and the infobox, under the title. */
-export function ReadingWikiTop({ wiki }: { wiki: ReadingWiki }): React.JSX.Element | null {
+export function ReadingWikiTop({
+  wiki,
+  onLink
+}: {
+  wiki: ReadingWiki
+  onLink: OnLink
+}): React.JSX.Element | null {
   const t = useTranslate()
   const [all, setAll] = useState(false)
+  const links = useContext(ReadingWikiContext)
   const facts = wiki.facts
-  if (wiki.hatnotes.length === 0 && !facts) {
+  const lead = links?.sections.has(LEAD_SECTION) === true
+  if (wiki.hatnotes.length === 0 && !facts && !lead && !wiki.simpleUrl) {
     return null
   }
   return (
     <div data-reading-wiki-top="">
+      {lead || wiki.simpleUrl ? (
+        <div data-reading-wiki-tools="">
+          <WikiSimplerButton sectionId={LEAD_SECTION} />
+          {wiki.simpleUrl ? (
+            <a
+              href={wiki.simpleUrl}
+              data-reading-simple-english=""
+              onClick={(event) => {
+                event.preventDefault()
+                onLink(wiki.simpleUrl)
+              }}
+            >
+              {t('fleet.reading.wiki.simpleEnglish', 'Simple English article')}
+            </a>
+          ) : null}
+        </div>
+      ) : null}
+      <WikiSimplerBox sectionId={LEAD_SECTION} />
       {wiki.hatnotes.length > 0 ? <p data-reading-hatnote="">{wiki.hatnotes.join(' · ')}</p> : null}
       {facts ? (
         <section
@@ -145,17 +175,17 @@ type Shown = {
 /** Gives the text inside it wiki links and draws their peek card. Off a wiki page it adds nothing. */
 export function ReadingWikiLinks({
   pageId,
-  pageUrl,
-  wiki,
+  article,
   onLink,
   children
 }: {
   pageId: string
-  pageUrl: string
-  wiki: ReadingWiki | undefined
+  article: ReadingArticle
   onLink: OnLink
   children: React.ReactNode
 }): React.JSX.Element {
+  const wiki = article.wiki
+  const pageUrl = article.url
   const [shown, setShown] = useState<Shown | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const wanted = useRef<WikiPeekTarget | null>(null)
@@ -204,11 +234,21 @@ export function ReadingWikiLinks({
 
   const keep = useCallback(() => clearTimeout(timer.current), [])
   const notes = wiki?.notes
-  const value = useMemo<WikiLinks | null>(
-    () => (notes ? { pageUrl, notes, hover } : null),
-    [pageUrl, notes, hover]
+  const { blocks, title, lang } = article
+  const sections = useMemo(() => (notes ? wikiSections(blocks) : NO_SECTIONS), [notes, blocks])
+  const value = useMemo<WikiLinks>(
+    () => ({
+      pageId,
+      article: { url: pageUrl, title, lang },
+      sections,
+      pageUrl,
+      notes: notes ?? NO_NOTES,
+      hover
+    }),
+    [pageId, pageUrl, title, lang, sections, notes, hover]
   )
-  if (!value) {
+  // Off a wiki page nothing is added.
+  if (!notes) {
     return <>{children}</>
   }
   return (

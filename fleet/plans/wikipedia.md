@@ -65,8 +65,10 @@ controls it already has: 📖 reading mode and ✦ Ask. No new toolbar buttons.
    fake summary API.
 2. **AI layer.** `wiki` shape; summary, top questions, timeline; ✦ Ask uses the wiki view as page
    context and its answers link to sections.
-3. **Simpler.** "Simpler" in "Aa" and on each section's heading: Simple English when the page has a
-   `simple` language link, else an ✦ simple version per section (Haiku, cached by text hash).
+3. **Simpler.** "Simpler" on each long section's heading and above the intro: an ✦ simple version
+   per section (Haiku, cached by text hash), plus a link to the Simple English article when the
+   page has one. Decided 2026-12-16: AI text is allowed here, only when asked, marked AI, with the
+   original kept.
 4. **Check claims.** "Check on Wikipedia" in the page right-click menu and on a reading view
    selection: Wikipedia search, top 3 articles, Haiku verdict (supported / contradicted / not
    found) with the quote and link. On a footnote peek: "Does the source say this?" reads the cited
@@ -97,6 +99,20 @@ just wikis. The infobox image sits beside the rows on wide columns. Not done: ch
 link to sections yet (needs the chat's reply format to carry block ids); left for step 4, where
 claim checks need the same links. e2e: `reading-wiki.spec.ts` now also checks the plan with a fake
 `claude` that names the wrong shape.
+
+**Step 3 built (2026-12-16).** `wikiSections` cuts the article into sections (heading to the next
+heading at its level or above; level 4 and deeper stay inside their parent; "lead" is the text
+before the first heading; sections under 280 characters get no button). The "✦ Simpler" button
+sits on the heading and shows on hover or focus; the intro's button sits above the infobox, next
+to "Simple English article" when the page links one. A click calls `fleetReading.simpler` (Haiku,
+one lane per section; prompt in `src/shared/fleet/reading/reading-simpler.ts`: keep every fact,
+add none, same language, plain paragraphs; the reply is cleaned of fences, markdown and a
+"Here is" line). The answer shows in a tinted box under the heading: "In simpler words · AI",
+"Hide", and "Written by AI from the text below, which is unchanged." Answers are kept by address +
+section text hash (memory and localStorage, last 100), so asking again costs nothing. Small
+choices: the button is not in "Aa" (one place per section reads better); a failed call shows "Try
+again". The AI label moved to `ReadingAiLabel.tsx` to avoid an import cycle. e2e:
+`reading-wiki.spec.ts` asks, hides and asks again with one model call.
 
 ## Risks
 

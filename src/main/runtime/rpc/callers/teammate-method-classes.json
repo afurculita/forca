@@ -1009,6 +1009,7 @@
     "fleetTabChat.command",
     "fleetTabChat.guardTerminal",
     "fleetReading.plan",
+    "fleetReading.simpler",
     "fleetSharedTabs.setReadOnlyTerminals",
     "fleetCommandOutput.tail",
     "fleetKeybindings.reload",

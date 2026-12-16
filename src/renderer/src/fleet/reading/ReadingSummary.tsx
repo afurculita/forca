@@ -1,27 +1,14 @@
 // Forca fork: model text in the reading view (fleet/plans/reading-mode.md, steps 2 and 3): the AI
 // summary and a news story's key facts. Both are marked AI, drawn as plain text, and each bullet
 // goes to the block it comes from.
-import { Sparkles } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import type { ReadingSummaryItem } from '../../../../shared/fleet/reading/reading-plan'
-import { READING_SANS } from './reading-theme'
 import { newPart } from './ReadingRows'
+import { ReadingAiLabel } from './ReadingAiLabel'
+
+export { ReadingAiLabel }
 
 type OnJump = (blockId: string) => void
-
-/** The small "✦ AI ..." label over model text. */
-export function ReadingAiLabel({ children }: { children: React.ReactNode }): React.JSX.Element {
-  return (
-    <div
-      data-reading-ai=""
-      className="mb-1.5 flex items-center gap-1.5 text-[0.68em] tracking-[0.06em] text-[color:var(--rd-muted)] uppercase"
-      style={{ fontFamily: READING_SANS }}
-    >
-      <Sparkles aria-hidden className="size-3" />
-      {children}
-    </div>
-  )
-}
 
 export function ReadingSummary({
   items,
