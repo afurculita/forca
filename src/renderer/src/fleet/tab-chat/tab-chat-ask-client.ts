@@ -1,4 +1,5 @@
-// Forca fork: sends a question about a tab to `fleetTabChat.ask` (Haiku) and keeps the thread.
+// Forca fork: sends a question about a tab to `fleetTabChat.ask` (the picked agent and model) and
+// keeps the thread.
 import { useAppStore } from '@/store/index'
 import { translate } from '@/i18n/i18n'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
@@ -15,6 +16,7 @@ import {
 } from '../../../../shared/fleet/tab-chat/tab-chat-prompt'
 import { nextAttachments } from './tab-chat-attachments'
 import { getTabChatThread, useTabChat } from './tab-chat-store'
+import type { TabChatChoice } from '../../../../shared/fleet/tab-chat/tab-chat-choice'
 import { selectionLineCount } from './tab-context-build'
 import { readTabChatContext } from './tab-context-read'
 
@@ -39,6 +41,19 @@ function contextToSend(
   }
   const { selection: _selection, ...rest } = context
   return rest
+}
+
+/** The part of the choice a quick answer uses: Fast and Ultracode only apply to agent starts. */
+function tabChatAskChoice(choice: TabChatChoice): {
+  agent: string
+  model?: string
+  effort?: string
+} {
+  return {
+    agent: choice.agent,
+    ...(choice.model ? { model: choice.model } : {}),
+    ...(choice.effort ? { effort: choice.effort } : {})
+  }
 }
 
 export async function askAboutTab(tab: Tab, rawQuestion: string): Promise<void> {
@@ -82,7 +97,7 @@ export async function askAboutTab(tab: Tab, rawQuestion: string): Promise<void> 
         tabId: tab.id,
         question,
         history,
-        model: useTabChat.getState().model,
+        ...tabChatAskChoice(useTabChat.getState().choice),
         ...(sent ? { context: sent } : {})
       },
       { timeoutMs: ASK_TIMEOUT_MS }

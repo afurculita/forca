@@ -3,6 +3,11 @@
 // short thread until the app quits.
 import { create } from 'zustand'
 import type { TabChatContext } from '../../../../shared/fleet/tab-chat/tab-chat-prompt'
+import {
+  DEFAULT_TAB_CHAT_CHOICE,
+  readTabChatChoice,
+  type TabChatChoice
+} from '../../../../shared/fleet/tab-chat/tab-chat-choice'
 import type { TabChatThreadTurn } from './tab-chat-attachments'
 import type { ChatKey } from '../chat-rooms/tab-owner-model'
 
@@ -26,14 +31,13 @@ export type TabChatMode = 'quick' | 'agent'
 
 /** Floating glass window, or a full-height sheet on the pane's right edge. */
 export type TabChatLayout = 'float' | 'sheet'
-export const QUICK_MODELS = ['haiku', 'sonnet', 'opus'] as const
-export type QuickModel = (typeof QUICK_MODELS)[number]
 
 const PREFS_KEY = 'forca.tabChat.prefs.v1'
 /** Settings → Chat UI → Tab chat, kept in this window's local storage. */
 export type TabChatPrefs = {
   layout: TabChatLayout
-  model: QuickModel
+  /** Agent, model, effort, Fast and Ultracode, picked with the chat page's picker. */
+  choice: TabChatChoice
   /** ✦ Ask and ⌥Space over tabs; a folded room keeps its window either way. */
   enabled: boolean
   /** Enter on an English line in a terminal asks for a command. */
@@ -44,28 +48,32 @@ export type TabChatPrefs = {
 
 const DEFAULT_PREFS: TabChatPrefs = {
   layout: 'float',
-  model: 'haiku',
+  choice: DEFAULT_TAB_CHAT_CHOICE,
   enabled: true,
   englishLine: true,
   risky: []
 }
 
+/** Saved prefs, with the old `model: 'haiku' | 'sonnet' | 'opus'` moved into the choice. */
+export function parseTabChatPrefs(saved: unknown): TabChatPrefs {
+  if (!saved || typeof saved !== 'object') {
+    return DEFAULT_PREFS
+  }
+  const { layout, choice, model, enabled, englishLine, risky } = saved as Record<string, unknown>
+  return {
+    layout: layout === 'sheet' ? 'sheet' : 'float',
+    choice: readTabChatChoice(choice, model),
+    enabled: enabled !== false,
+    englishLine: englishLine !== false,
+    risky: Array.isArray(risky)
+      ? risky.filter((word): word is string => typeof word === 'string')
+      : []
+  }
+}
+
 function readPrefs(): TabChatPrefs {
   try {
-    const saved: unknown = JSON.parse(globalThis.localStorage?.getItem(PREFS_KEY) ?? 'null')
-    if (!saved || typeof saved !== 'object') {
-      return DEFAULT_PREFS
-    }
-    const { layout, model, enabled, englishLine, risky } = saved as Record<string, unknown>
-    return {
-      layout: layout === 'sheet' ? 'sheet' : 'float',
-      model: QUICK_MODELS.find((name) => name === model) ?? 'haiku',
-      enabled: enabled !== false,
-      englishLine: englishLine !== false,
-      risky: Array.isArray(risky)
-        ? risky.filter((word): word is string => typeof word === 'string')
-        : []
-    }
+    return parseTabChatPrefs(JSON.parse(globalThis.localStorage?.getItem(PREFS_KEY) ?? 'null'))
   } catch {
     return DEFAULT_PREFS
   }
@@ -112,12 +120,12 @@ type TabChatState = TabChatPrefs & {
   setMode: (worktreeId: string, mode: TabChatMode) => void
   setPrefs: (patch: Partial<TabChatPrefs>) => void
   setLayout: (layout: TabChatLayout) => void
-  setModel: (model: QuickModel) => void
+  setChoice: (choice: TabChatChoice) => void
 }
 
 function pickPrefs(state: TabChatPrefs): TabChatPrefs {
-  const { layout, model, enabled, englishLine, risky } = state
-  return { layout, model, enabled, englishLine, risky }
+  const { layout, choice, enabled, englishLine, risky } = state
+  return { layout, choice, enabled, englishLine, risky }
 }
 
 export const useTabChat = create<TabChatState>((set) => ({
@@ -151,7 +159,7 @@ export const useTabChat = create<TabChatState>((set) => ({
       return next.enabled ? next : { ...next, open: null }
     }),
   setLayout: (layout) => useTabChat.getState().setPrefs({ layout }),
-  setModel: (model) => useTabChat.getState().setPrefs({ model }),
+  setChoice: (choice) => useTabChat.getState().setPrefs({ choice }),
   clearThread: (tabId) =>
     set((state) => {
       const { [tabId]: _gone, ...threads } = state.threads

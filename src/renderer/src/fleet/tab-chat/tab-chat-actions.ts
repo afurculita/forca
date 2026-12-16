@@ -8,6 +8,7 @@ import type { ChatRoomView } from '../chat-rooms/chat-room-model'
 import { useChatRooms } from '../chat-rooms/chat-room-store'
 import { startQuickChat } from '../chat-rooms/quick-chat/quick-chat-launch'
 import { getChatTabOwner, useChatTabOwners } from '../chat-rooms/tab-owner-store'
+import { tabChatLaunchInputs } from '../../../../shared/fleet/tab-chat/tab-chat-choice-draft'
 import { letItActPrompt } from './room-float-model'
 import { getTabChatThread, useTabChat, type TabChatPane } from './tab-chat-store'
 import { readTabChatContext, tabChatKind } from './tab-context-read'
@@ -127,13 +128,19 @@ export async function letItAct(tab: Tab): Promise<void> {
   startRoomAgentFor(tab, letItActPrompt(context, thread.turns))
 }
 
-/** A new agent chat with this first message; it owns the tab, becomes a room, and floats over it. */
+/**
+ * A new agent chat with this first message; it owns the tab, becomes a room, and floats over it.
+ * It runs the agent picked in the tab chat, with its model, effort, Fast and Ultracode.
+ */
 export function startRoomAgentFor(tab: Tab, text: string): void {
+  const { choice } = useTabChat.getState()
   startQuickChat({
     worktreeId: tab.worktreeId,
     text,
     mode: 'room',
     background: false,
+    agent: choice.agent,
+    launchInputs: tabChatLaunchInputs(choice),
     onStarted: (chat) => {
       useChatTabOwners.getState().link(tab.worktreeId, tab.id, chat, 'user')
       useChatRooms.getState().setLastTab(chat, tab.id)

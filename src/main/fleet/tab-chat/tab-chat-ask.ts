@@ -1,6 +1,7 @@
-// Forca fork: quick answers in the floating tab chat (fleet/plans/tab-chat.md). It runs the Claude
-// CLI on Haiku the way chat naming and the subagent cards do (same sign-in, same environment),
-// one lane per tab: a new question on the same tab replaces the one still running.
+// Forca fork: quick answers in the floating tab chat (fleet/plans/tab-chat.md). It runs the agent
+// CLI the person picked (Claude on Haiku by default) the way chat naming and the subagent cards do
+// (same sign-in, same environment), one lane per tab: a new question on the same tab replaces the
+// one still running. The English line keeps Claude on Haiku: it must stay quick.
 import os from 'node:os'
 import {
   buildTabChatPrompt,
@@ -9,6 +10,10 @@ import {
   type TabChatAskRequest,
   type TabChatModel
 } from '../../../shared/fleet/tab-chat/tab-chat-prompt'
+import {
+  tabChatGenerationParams,
+  type TabChatGenerationParams
+} from '../../../shared/fleet/tab-chat/tab-chat-choice'
 import {
   buildEnglishLinePrompt,
   parseEnglishLineReply,
@@ -30,7 +35,6 @@ export type TabChatHost = {
 }
 
 const OPERATION = 'bot-suggestions'
-const AGENT = 'claude'
 const MODEL: TabChatModel = 'haiku'
 const TIMEOUT_MS = 90_000
 const cwd = os.homedir()
@@ -42,12 +46,12 @@ export async function askTabChat(
   request: TabChatAskRequest,
   signal?: AbortSignal
 ): Promise<TabChatAnswer> {
-  const raw = await runHaiku(
+  const raw = await runQuickAnswer(
     host,
     `fleet-tab-chat:${request.tabId}`,
     buildTabChatPrompt(request),
-    signal,
-    request.model
+    tabChatGenerationParams(request),
+    signal
   )
   const answer = parseTabChatReply(raw)
   if (!answer) {
@@ -75,7 +79,7 @@ export async function askEnglishLine(
   return answer
 }
 
-/** One Haiku call on a lane; the reading view's layout plan uses it too. */
+/** One Claude call on a lane (Haiku unless named); the reading view's layout plan uses it too. */
 export async function runHaiku(
   host: TabChatHost,
   lane: string,
@@ -83,7 +87,19 @@ export async function runHaiku(
   signal?: AbortSignal,
   model: TabChatModel = MODEL
 ): Promise<string> {
-  const localEnv = await prepareLocalCommitMessageAgentEnv(AGENT, host.getAgentEnvironment())
+  return runQuickAnswer(host, lane, prompt, { agentId: 'claude', model }, signal)
+}
+
+/** One text-generation call on a lane, with the agent, model and thinking level given. */
+export async function runQuickAnswer(
+  host: TabChatHost,
+  lane: string,
+  prompt: string,
+  params: TabChatGenerationParams,
+  signal?: AbortSignal
+): Promise<string> {
+  const { agentId } = params
+  const localEnv = await prepareLocalCommitMessageAgentEnv(agentId, host.getAgentEnvironment())
   if (!localEnv.ok) {
     throw new TabChatUserError(localEnv.error)
   }
@@ -91,12 +107,11 @@ export async function runHaiku(
   cancelLocalGeneration(OPERATION, cwd, lane)
   const cancel = (): void => cancelLocalGeneration(OPERATION, cwd, lane)
   signal?.addEventListener('abort', cancel, { once: true })
-  const agentCommandOverride = host.getSettings().agentCmdOverrides?.[AGENT]?.trim()
+  const agentCommandOverride = host.getSettings().agentCmdOverrides?.[agentId]?.trim()
   try {
     const result = await runGenerationRequest({
       params: {
-        agentId: AGENT,
-        model,
+        ...params,
         ...(agentCommandOverride ? { agentCommandOverride } : {})
       },
       prompt,

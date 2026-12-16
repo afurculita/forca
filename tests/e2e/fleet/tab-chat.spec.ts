@@ -26,6 +26,28 @@ writeFileSync(
   )} ${JSON.stringify(stubLog)} "$@"\n`
 )
 chmodSync(wrapperPath, 0o755)
+// A second agent from the picker's rail: the same stub as `codex exec`, with its own log.
+const codexLog = path.join(stubRoot, 'codex-tab-chat.jsonl')
+const codexPath = path.join(stubRoot, 'codex')
+writeFileSync(
+  codexPath,
+  `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(
+    path.join(process.cwd(), 'tests', 'e2e', 'fleet', 'tab-chat-stub.cjs')
+  )} ${JSON.stringify(codexLog)} "$@"\n`
+)
+chmodSync(codexPath, 0o755)
+
+type StubCall = { args: string[]; prompt: string }
+
+function calls(log = stubLog): StubCall[] {
+  if (!existsSync(log)) {
+    return []
+  }
+  return readFileSync(log, 'utf8')
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => JSON.parse(line) as StubCall)
+}
 
 function prompts(): string[] {
   if (!existsSync(stubLog)) {
@@ -66,9 +88,12 @@ test('the floating tab chat answers about the terminal and the page under it', a
   try {
     await waitForSessionReady(orcaPage)
     await waitForActiveTerminalManager(orcaPage)
-    await orcaPage.evaluate(async (claude) => {
-      await window.__store!.getState().updateSettings({ agentCmdOverrides: { claude } })
-    }, wrapperPath)
+    await orcaPage.evaluate(
+      async (agentCmdOverrides) => {
+        await window.__store!.getState().updateSettings({ agentCmdOverrides })
+      },
+      { claude: wrapperPath, codex: codexPath }
+    )
 
     // Terminal: print a marker, then ask about it from the ✦ Ask button.
     const ptyId = await orcaPage.evaluate(() => {
@@ -181,10 +206,61 @@ test('the floating tab chat answers about the terminal and the page under it', a
       'How much is Team?'
     )
 
-    // The model pill picks the quick model; the choice shows on the pill.
-    await pageWindow.locator('[data-tab-chat-model]').click()
-    await orcaPage.getByRole('menuitemradio', { name: /Sonnet/ }).click()
-    await expect(pageWindow.locator('[data-tab-chat-model]')).toContainText('Sonnet')
+    // The pill opens the chat page's picker. Search it, pick Opus, then an effort.
+    const pill = pageWindow.locator('[data-tab-chat-model]')
+    await expect(pill).toContainText('Haiku')
+    const picker = orcaPage.locator('[data-tab-chat-picker]')
+    await pill.click()
+    await expect(picker.getByRole('tab', { name: 'Claude' })).toBeVisible()
+    await picker.locator('[cmdk-input]').fill('opus')
+    await picker
+      .getByRole('option', { name: /Opus 5\.5/ })
+      .first()
+      .click()
+    await expect(pill).toContainText('Opus 5.5')
+    if (!(await picker.isVisible())) {
+      await pill.click()
+    }
+    const effort = picker.getByRole('slider', { name: 'Effort' })
+    await expect(effort).not.toHaveAttribute('aria-disabled', 'true')
+    await effort.focus()
+    for (let step = 0; step < 8; step += 1) {
+      if ((await effort.getAttribute('aria-valuetext')) === 'High') {
+        break
+      }
+      await effort.press('ArrowRight')
+    }
+    await expect(effort).toHaveAttribute('aria-valuetext', 'High')
+    await expect(pill).toContainText('High')
+    if (SCREENSHOTS) {
+      await orcaPage.screenshot({ path: path.join(SCREENSHOTS, 'tab-chat-picker.png') })
+      await orcaPage.evaluate(() => document.documentElement.classList.add('dark'))
+      await orcaPage.waitForTimeout(400)
+      await orcaPage.screenshot({ path: path.join(SCREENSHOTS, 'tab-chat-picker-dark.png') })
+      await orcaPage.evaluate(() => document.documentElement.classList.remove('dark'))
+    }
+    await orcaPage.keyboard.press('Escape')
+    await expect(picker).toHaveCount(0)
+    // The quick answer runs that model at that effort; Fast and Ultracode stay out of it.
+    const answers = pageWindow.locator('[data-tab-chat-turn="assistant"]')
+    const before = await answers.count()
+    await ask(orcaPage, 'Which model answers?')
+    await expect(answers).toHaveCount(before + 1, { timeout: 30_000 })
+    const opusArgs = calls().at(-1)?.args.join(' ') ?? ''
+    expect(opusArgs).toContain('--model opus')
+    expect(opusArgs).toContain('--effort high')
+
+    // A second agent from the rail: Codex answers through its own CLI.
+    await pill.click()
+    await picker.getByRole('tab', { name: 'Codex' }).click()
+    await picker.getByRole('option').first().click()
+    await expect(pill).toHaveAttribute('data-tab-chat-agent', 'codex')
+    if (await picker.isVisible()) {
+      await orcaPage.keyboard.press('Escape')
+    }
+    await ask(orcaPage, 'And from Codex?')
+    await expect(answers).toHaveCount(before + 2, { timeout: 30_000 })
+    expect(calls(codexLog).at(-1)?.args[0]).toBe('exec')
 
     // Dark theme: the same window turns to midnight glass.
     await orcaPage.evaluate(() => document.documentElement.classList.add('dark'))
