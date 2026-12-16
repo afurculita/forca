@@ -13,6 +13,7 @@ import { currentChatRoomView } from '../chat-rooms/chat-room-actions'
 import type { ChatKey } from '../chat-rooms/tab-owner-model'
 import { getChatTabOwner } from '../chat-rooms/tab-owner-store'
 import { foldRoomChat, startRoomAgentFor } from './tab-chat-actions'
+import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 
 export type TerminalTask = {
   worktreeId: string
@@ -54,8 +55,12 @@ export async function handTerminalTaskToAgent(task: TerminalTask): Promise<void>
     worktreeId: task.worktreeId,
     tabId: task.tabId
   })
-  const prompt = handToAgentPrompt({ ...task, handle })
-  const owner = getChatTabOwner(task.worktreeId, task.tabId)?.chat ?? null
+  await sendToTabRoomAgent(tab, handToAgentPrompt({ ...task, handle }))
+}
+
+/** Sends a task to the chat that owns this tab, or starts the room's agent with it. */
+export async function sendToTabRoomAgent(tab: Tab, prompt: string): Promise<void> {
+  const owner = getChatTabOwner(tab.worktreeId, tab.id)?.chat ?? null
   if (!owner) {
     startRoomAgentFor(tab, prompt)
     return
@@ -64,11 +69,11 @@ export async function handTerminalTaskToAgent(task: TerminalTask): Promise<void>
   if (!agent) {
     throw new Error('The chat that owns this terminal is not ready.')
   }
-  const result = await sendMessageToAgent({ worktreeId: task.worktreeId, target: agent, prompt })
+  const result = await sendMessageToAgent({ worktreeId: tab.worktreeId, target: agent, prompt })
   if (result.status !== 'sent' && result.status !== 'unconfirmed') {
     throw new Error('The chat that owns this terminal could not take the task.')
   }
-  const room = currentChatRoomView(task.worktreeId)
+  const room = currentChatRoomView(tab.worktreeId)
   if (room?.chat === owner) {
     foldRoomChat(room)
   }

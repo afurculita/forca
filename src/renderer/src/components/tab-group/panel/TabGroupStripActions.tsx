@@ -5,6 +5,7 @@ import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
 import { cn } from '@/lib/class-names'
 import { TabBarQuickCommandsButton } from '../../tab-bar/quick-commands/TabBarQuickCommandsButton'
+import { FORCA_QUICK_COMMANDS_IN_SIDEBAR } from '@/fleet/sidebar-commands/sidebar-commands-flag'
 import { TabGroupPaneActionsMenu } from './TabGroupPaneActionsMenu'
 import { PaneAllowedTabsBadge } from '@/fleet/pane-tab-kinds/PaneAllowedTabsMenu'
 import { ChatRoomStripButtons } from '@/fleet/chat-rooms/ChatRoomStripButtons'
@@ -61,7 +62,8 @@ export function TabGroupStripActions({
       {/* Forca fork: ✦ Ask opens the floating tab chat (fleet/plans/tab-chat.md). */}
       <TabChatStripButton worktreeId={worktreeId} groupId={groupId} />
       {/* Why: drop an action whole once it cannot fit beside the tab floor. */}
-      {repoCandidate !== null ? (
+      {/* Forca fork: quick commands live at the foot of the left sidebar (fleet/plans/sidebar-commands.md). */}
+      {repoCandidate !== null && !FORCA_QUICK_COMMANDS_IN_SIDEBAR ? (
         <div ref={quickCommandsSlotRef} className={QUICK_COMMANDS_SLOT_CLASS}>
           <TabBarQuickCommandsButton
             worktreeId={worktreeId}

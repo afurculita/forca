@@ -15,6 +15,7 @@ import {
 } from './space-data'
 import { switchToSpace } from './space-actions'
 import { SpaceDock } from './SpaceDock'
+import { SidebarCommands } from '../sidebar-commands/SidebarCommands'
 import { SpaceSquare } from './SpaceIcon'
 import { SpaceFavorites } from './SpaceFavorites'
 import { openChat, SectionLabel } from './SpaceRows'
@@ -147,6 +148,7 @@ export function SpaceSidebar(): React.JSX.Element {
             <div className="flex-1" />
           )}
         </div>
+        <SidebarCommands />
         <SpaceDock spaces={spaces} rows={rows} shown={shownId} activity={activity} />
       </SpaceDragContext>
     </div>
