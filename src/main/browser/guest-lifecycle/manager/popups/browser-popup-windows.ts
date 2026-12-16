@@ -7,7 +7,8 @@ import type {
 } from '../../popups/browser-popup-ownership'
 import { browserPopupPageId } from '../../popups/browser-popup-page-id'
 import type { PopupChildWindowOptions } from '../../popups/presentation/browser-popup-window-contract'
-import { openPopupWithOriginBar } from '../../popups/presentation/popup-origin-bar-window'
+// Forca fork: a page popup shows as a card over its tab.
+import { openFleetPopup } from '../../../../fleet/browser/popup-overlay/popup-overlay'
 import { installBrowserJavaScriptDialogs } from '../../prompts/browser-javascript-dialogs'
 import type { BrowserGuestEventForwarder } from '../browser-guest-event-forwarder'
 import type { BrowserPageControl } from '../control/browser-page-control'
@@ -79,7 +80,7 @@ export class BrowserPopupWindows {
     options: PopupChildWindowOptions,
     shownToViewers = false
   ): Electron.WebContents {
-    const popup = openPopupWithOriginBar(options, targetUrl, (contents) => {
+    const popup = openFleetPopup(openerGuest, shownToViewers, options, targetUrl, (contents) => {
       const owner =
         openerGuest.isDestroyed() || contents.session !== openerGuest.session
           ? null
