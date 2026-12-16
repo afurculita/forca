@@ -89,7 +89,7 @@ export function ContainerMenuItems({ tab }: { tab: BrowserWorkspace }): React.JS
   const profileId = tabProfileId(tab)
   const current = useContainer(profileId)
   const parentProfileId = current?.parentProfileId ?? profileId
-  if (!isLocal || !window.api.fleet?.browserContainers) {
+  if (!isLocal || !window.api?.fleet?.browserContainers) {
     return null
   }
   return (

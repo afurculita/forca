@@ -101,6 +101,8 @@ describe('BrowserTabContextMenu', () => {
       { kind: 'item', label: 'Pin', disabled: false },
       { kind: 'item', label: 'Duplicate', disabled: false },
       { kind: 'item', label: 'Open in browser', disabled: false },
+      // Forca fork: Keep loaded (space tabs).
+      { kind: 'item', label: 'Keep loaded', disabled: false },
       { kind: 'separator' },
       { kind: 'item', label: 'Close', disabled: false },
       { kind: 'item', label: 'Close others', disabled: false }
@@ -123,6 +125,7 @@ describe('BrowserTabContextMenu', () => {
       'Mute',
       'Duplicate',
       'Open in browser',
+      'Keep loaded',
       'Close',
       'Close others'
     ])
@@ -144,6 +147,7 @@ describe('BrowserTabContextMenu', () => {
       'Unmute',
       'Duplicate',
       'Open in browser',
+      'Keep loaded',
       'Close',
       'Close others'
     ])
