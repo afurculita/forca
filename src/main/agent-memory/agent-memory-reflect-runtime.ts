@@ -5,6 +5,7 @@ import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-deskto
 import { reflectGenerator } from './agent-memory-reflect-generate'
 import { createReflectSchedule, type ReflectSchedule } from './agent-memory-reflect-schedule'
 import { agentMemory, agentMemoryEnabled } from './agent-memory-runtime'
+import { agentMemoryRoot, youScope } from './agent-memory-scopes'
 import { agentMemoryReflectsHere, startAgentMemorySync } from './agent-memory-sync-runtime'
 import { startMemoryLayers } from '../fleet/memory-layers/memory-layers-runtime'
 
@@ -35,6 +36,12 @@ export function startAgentMemoryReflect(
     }
   })
   schedule.start()
+  // Forca fork: facts saved before topics existed are filed once; later starts find none left.
+  if (agentMemoryEnabled(store)) {
+    void agentMemory()
+      .sortTopics(youScope(agentMemoryRoot()), { source: 'Orca topic sort', sessionId: null })
+      .catch(() => undefined)
+  }
   // The git sync of the same folder starts with it; it waits until the person sets a remote.
   startAgentMemorySync(() => agentMemoryEnabled(store))
   // Forca fork: connected memory layers mirror after changes and learn once a day.

@@ -17,7 +17,6 @@ import {
   AGENT_MEMORY_SEED,
   type AgentMemoryFactRefusal,
   composeAgentMemoryFact,
-  matchAgentMemoryFacts,
   refuseAgentMemoryFact,
   speaksForPerson
 } from '../../shared/agent-memory/agent-memory-facts'
@@ -30,8 +29,7 @@ import {
 import { inboxRemovalLog } from '../../shared/agent-memory/agent-memory-sync-merge'
 import {
   isSensitiveAgentMemoryFact,
-  keepAgentMemoryTopic,
-  splitAgentMemoryTopic
+  keepAgentMemoryTopic
 } from '../../shared/agent-memory/agent-memory-topics'
 import type { AgentMemoryFiles } from './agent-memory-files'
 import {
@@ -43,7 +41,10 @@ import {
 import { type AgentMemoryScope, scopeOfKey } from './agent-memory-scopes'
 import { knowledgeFolder } from './agent-memory-knowledge'
 import { type AgentMemorySearchHit, searchScopes } from './agent-memory-search'
+import { findOneAgentMemoryFact } from './agent-memory-find'
+import { sortUntaggedYouFacts } from '../../shared/agent-memory/agent-memory-topic-sort'
 import { type AgentMemoryShown, shownScope } from './agent-memory-shown'
+import type { AgentMemoryTopicStore } from './agent-memory-topic-store'
 
 export type { AgentMemoryShown }
 
@@ -86,6 +87,8 @@ export function createAgentMemoryService(deps: {
   askedTopics?: () => Promise<ReadonlySet<string>>
   /** Forca fork: this is the private store, which keeps health, money and family facts, inbox-free. */
   private?: boolean
+  /** Forca fork: files each You fact under a topic, and lists a new topic once its fact is saved. */
+  topics?: Pick<AgentMemoryTopicStore, 'tag' | 'saved' | 'list'>
 }) {
   const { files } = deps
   const now = deps.now ?? (() => new Date())
@@ -105,6 +108,16 @@ export function createAgentMemoryService(deps: {
     !deps.private && isSensitiveAgentMemoryFact(fact)
       ? { status: 'refused', reason: 'sensitive', line: fact }
       : null
+
+  // Forca fork: every fact that reaches a You memory carries a topic, whoever saves it.
+  const tag = async (
+    scope: AgentMemoryScope,
+    text: string,
+    kind: BotMemoryKind | null,
+    topic?: string | null
+  ): Promise<string> => (deps.topics ? deps.topics.tag(scope, text, kind, topic) : text)
+  const order = async (): Promise<string[]> =>
+    deps.topics ? (await deps.topics.list()).map((topic) => topic.id) : []
 
   const toInbox = async (
     scope: AgentMemoryScope,
@@ -165,49 +178,29 @@ export function createAgentMemoryService(deps: {
       return made
     }
     const historyId = await history.record(scope, author, made.change)
+    await deps.topics?.saved(scope, fact)
     if (replacing) {
       await archive(scope, made.change.removed, `replaced by: ${fact}`)
     }
     return { status: 'saved', scope: scope.key, line: fact, historyId, change: made.change }
   }
 
-  const findOne = async (
-    scopes: readonly AgentMemoryScope[],
-    words: string
-  ): Promise<
-    | { status: 'none' }
-    | { status: 'ambiguous'; lines: string[] }
-    | { status: 'one'; scope: AgentMemoryScope; fact: BotMemoryFact }
-  > => {
-    const found: { scope: AgentMemoryScope; fact: BotMemoryFact }[] = []
-    for (const scope of scopes) {
-      const text = (await files.read(memoryPath(scope))) ?? ''
-      found.push(...matchAgentMemoryFacts(text, words).map((fact) => ({ scope, fact })))
-    }
-    // A fact named in full is the one meant, even when a longer fact holds its words too.
-    const exact = found.filter(
-      ({ fact }) =>
-        splitAgentMemoryTopic(fact.text).text.toLowerCase() === words.trim().toLowerCase()
-    )
-    if (exact.length === 1) {
-      return { status: 'one', ...exact[0] }
-    }
-    if (found.length === 0) {
-      return { status: 'none' }
-    }
-    return found.length > 1
-      ? { status: 'ambiguous', lines: found.map(({ fact }) => fact.text) }
-      : { status: 'one', ...found[0] }
-  }
+  const findOne = (scopes: readonly AgentMemoryScope[], words: string) =>
+    findOneAgentMemoryFact(files, scopes, words)
 
   return {
+    tag,
+
     add: async (input: {
       scope: AgentMemoryScope
       text: string
       kind: BotMemoryKind | null
       caller: AgentMemoryCaller
+      /** Forca fork: the You topic the fact joins; none lets its kind or words choose. */
+      topic?: string | null
     }): Promise<AgentMemoryAddResult> => {
-      const fact = composeAgentMemoryFact(input.text, input.kind)
+      const text = await tag(input.scope, input.text, input.kind, input.topic)
+      const fact = composeAgentMemoryFact(text, input.kind)
       return speaksForPerson(fact) && !input.caller.personTyped
         ? toInbox(input.scope, fact, input.caller)
         : save(input.scope, fact, input.caller)
@@ -256,7 +249,7 @@ export function createAgentMemoryService(deps: {
     },
 
     show: async (scopes: readonly AgentMemoryScope[]): Promise<AgentMemoryShown[]> =>
-      Promise.all(scopes.map((scope) => shownScope(files, scope, deps.askedTopics))),
+      Promise.all(scopes.map((scope) => shownScope(files, scope, deps.askedTopics, order))),
 
     search: (scopes: readonly AgentMemoryScope[], query: string, limit = 20) =>
       searchScopes(files, scopes, query, limit, knowledgeOf(scopes)),
@@ -269,6 +262,22 @@ export function createAgentMemoryService(deps: {
       })
       await archive(scope, made.removed, 'tidied: merged or retired')
       return { historyId: await history.record(scope, author, made), change: made }
+    },
+
+    /**
+     * Forca fork: files the You facts saved before topics existed under the topic their kind or
+     * words imply, as one History row the person can undo. Facts nothing fits stay unsorted.
+     */
+    sortTopics: async (scope: AgentMemoryScope, author: AgentMemoryAuthor): Promise<number> => {
+      const change = await files.update(memoryPath(scope), AGENT_MEMORY_SEED, (before) => {
+        const after = sortUntaggedYouFacts(before)
+        return { text: after, result: botMemoryChange(before, after) }
+      })
+      if (change.added.length === 0) {
+        return 0
+      }
+      await history.record(scope, author, change)
+      return change.added.length
     },
 
     /** Changes newest first, as Settings shows them. */
@@ -323,7 +332,8 @@ export function createAgentMemoryService(deps: {
     ): Promise<{ queued: number; skipped: number }> => {
       let queued = 0
       for (const { scope, fact } of facts) {
-        const result = await toInbox(scope, fact, { source, sessionId: null, personTyped: false })
+        const tagged = await tag(scope, fact, null, null)
+        const result = await toInbox(scope, tagged, { source, sessionId: null, personTyped: false })
         queued += result.status === 'inbox' ? 1 : 0
       }
       return { queued, skipped: facts.length - queued }

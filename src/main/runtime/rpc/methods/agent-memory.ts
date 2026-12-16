@@ -170,8 +170,15 @@ export const AGENT_MEMORY_METHODS = [
       const { caller, scopes } = await resolveWriter(params, context)
       const kind = kindOf(params.kind)
       const scope = addScope(scopes, composeAgentMemoryFact(params.fact, kind), params.scope)
-      const text = await agentMemoryTopics().tag(scope, params.fact, kind, params.topic)
-      const result = refused(await agentMemoryRouted().add({ scope, text, kind, caller }))
+      const result = refused(
+        await agentMemoryRouted().add({
+          scope,
+          text: params.fact,
+          kind,
+          caller,
+          topic: params.topic
+        })
+      )
       if (result.status === 'saved') {
         await noted(caller.sessionId, scopes, result)
       }
@@ -203,10 +210,10 @@ export const AGENT_MEMORY_METHODS = [
       const result = await agentMemoryRouted().replace({
         scopes,
         words: params.words,
-        // Forca fork: a named topic moves the fact; none keeps the one it had.
+        // Forca fork: a named topic moves the fact (listed once it is saved); none keeps its own.
         text: withAgentMemoryTopic(
           params.with,
-          params.topic ? await agentMemoryTopics().ensure(params.topic) : null
+          params.topic ? await agentMemoryTopics().resolve(params.topic) : null
         ),
         kind,
         caller

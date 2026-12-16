@@ -44,7 +44,8 @@ export function agentMemory(): AgentMemoryService {
   service ??= createAgentMemoryService({
     files: createAgentMemoryFiles(),
     root: agentMemoryRoot,
-    askedTopics: async () => askedTopicIds(await agentMemoryTopics().list())
+    askedTopics: async () => askedTopicIds(await agentMemoryTopics().list()),
+    topics: agentMemoryTopics()
   })
   return service
 }
