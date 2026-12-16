@@ -106,4 +106,21 @@ test('English at a shell prompt becomes a command that waits for Enter', async (
   await orcaPage.keyboard.press('Enter')
   await waitForTerminalOutput(orcaPage, '\nplain-42', 15_000)
   expect(promptCount()).toBe(asked)
+
+  // Settings → Chat UI → Tab chat: with English off, Enter runs an English line as typed.
+  await orcaPage.evaluate(() => {
+    const state = window.__store!.getState()
+    state.openSettingsTarget({ pane: 'chat', repoId: null })
+    state.openSettingsPage()
+  })
+  const englishSwitch = orcaPage.locator('#tab-chat-english-line').getByRole('switch')
+  await englishSwitch.click()
+  await expect(englishSwitch).toHaveAttribute('aria-checked', 'false')
+  await orcaPage.evaluate(() => window.__store!.getState().closeSettingsPage())
+  await focusLastTerminalPane(orcaPage)
+  await orcaPage.keyboard.type('zorblify the gadgets over there')
+  await orcaPage.keyboard.press('Enter')
+  await waitForTerminalOutput(orcaPage, 'not found: zorblify', 15_000)
+  await expect(card).toHaveCount(0)
+  expect(promptCount()).toBe(asked)
 })

@@ -27,22 +27,44 @@ export const QUICK_MODELS = ['haiku', 'sonnet', 'opus'] as const
 export type QuickModel = (typeof QUICK_MODELS)[number]
 
 const PREFS_KEY = 'forca.tabChat.prefs.v1'
-type TabChatPrefs = { layout: TabChatLayout; model: QuickModel }
+/** Settings → Chat UI → Tab chat, kept in this window's local storage. */
+export type TabChatPrefs = {
+  layout: TabChatLayout
+  model: QuickModel
+  /** ✦ Ask and ⌥Space over tabs; a folded room keeps its window either way. */
+  enabled: boolean
+  /** Enter on an English line in a terminal asks for a command. */
+  englishLine: boolean
+  /** The user's own risky words: a command holding one needs Enter twice. */
+  risky: string[]
+}
+
+const DEFAULT_PREFS: TabChatPrefs = {
+  layout: 'float',
+  model: 'haiku',
+  enabled: true,
+  englishLine: true,
+  risky: []
+}
 
 function readPrefs(): TabChatPrefs {
-  const fallback: TabChatPrefs = { layout: 'float', model: 'haiku' }
   try {
     const saved: unknown = JSON.parse(globalThis.localStorage?.getItem(PREFS_KEY) ?? 'null')
     if (!saved || typeof saved !== 'object') {
-      return fallback
+      return DEFAULT_PREFS
     }
-    const { layout, model } = saved as Record<string, unknown>
+    const { layout, model, enabled, englishLine, risky } = saved as Record<string, unknown>
     return {
       layout: layout === 'sheet' ? 'sheet' : 'float',
-      model: QUICK_MODELS.find((name) => name === model) ?? 'haiku'
+      model: QUICK_MODELS.find((name) => name === model) ?? 'haiku',
+      enabled: enabled !== false,
+      englishLine: englishLine !== false,
+      risky: Array.isArray(risky)
+        ? risky.filter((word): word is string => typeof word === 'string')
+        : []
     }
   } catch {
-    return fallback
+    return DEFAULT_PREFS
   }
 }
 
@@ -67,7 +89,7 @@ const EMPTY_THREAD: TabChatThread = {
   selectionOff: false
 }
 
-type TabChatState = {
+type TabChatState = TabChatPrefs & {
   open: TabChatPane | null
   threads: Record<string, TabChatThread>
   offsets: Record<string, TabChatOffset>
@@ -77,9 +99,6 @@ type TabChatState = {
   collapsed: Record<string, boolean>
   /** Per workspace: which side of the window shows in a folded room. */
   mode: Record<string, TabChatMode>
-  layout: TabChatLayout
-  /** The model quick answers use. */
-  model: QuickModel
   openFor: (pane: TabChatPane) => void
   close: () => void
   patchThread: (tabId: string, patch: Partial<TabChatThread>) => void
@@ -88,8 +107,14 @@ type TabChatState = {
   setFloating: (chat: ChatKey, on: boolean) => void
   setCollapsed: (worktreeId: string, on: boolean) => void
   setMode: (worktreeId: string, mode: TabChatMode) => void
+  setPrefs: (patch: Partial<TabChatPrefs>) => void
   setLayout: (layout: TabChatLayout) => void
   setModel: (model: QuickModel) => void
+}
+
+function pickPrefs(state: TabChatPrefs): TabChatPrefs {
+  const { layout, model, enabled, englishLine, risky } = state
+  return { layout, model, enabled, englishLine, risky }
 }
 
 export const useTabChat = create<TabChatState>((set) => ({
@@ -115,16 +140,15 @@ export const useTabChat = create<TabChatState>((set) => ({
   setCollapsed: (worktreeId, on) =>
     set((state) => ({ collapsed: { ...state.collapsed, [worktreeId]: on } })),
   setMode: (worktreeId, mode) => set((state) => ({ mode: { ...state.mode, [worktreeId]: mode } })),
-  setLayout: (layout) =>
+  setPrefs: (patch) =>
     set((state) => {
-      savePrefs({ layout, model: state.model })
-      return { layout }
+      const next = { ...pickPrefs(state), ...patch }
+      savePrefs(next)
+      // Turning the chat off closes an open window too.
+      return next.enabled ? next : { ...next, open: null }
     }),
-  setModel: (model) =>
-    set((state) => {
-      savePrefs({ layout: state.layout, model })
-      return { model }
-    }),
+  setLayout: (layout) => useTabChat.getState().setPrefs({ layout }),
+  setModel: (model) => useTabChat.getState().setPrefs({ model }),
   clearThread: (tabId) =>
     set((state) => {
       const { [tabId]: _gone, ...threads } = state.threads

@@ -28,7 +28,8 @@ export function TabChatAddressButton({
   const open = useTabChat(
     (s) => groupId !== null && s.open?.worktreeId === worktreeId && s.open.groupId === groupId
   )
-  if (!groupId) {
+  const enabled = useTabChat((s) => s.enabled)
+  if (!groupId || !enabled) {
     return null
   }
   const label = t('fleet.tabChat.openPage', 'Ask about this page (⌥Space)')
