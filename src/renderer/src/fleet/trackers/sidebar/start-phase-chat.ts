@@ -4,9 +4,9 @@ import { toast } from 'sonner'
 import { useAppStore } from '@/store'
 import { translate } from '@/i18n/i18n'
 import { launchChatPerSetting } from '../../chat-worktrees/chat-worktree-launch'
+import { whenNewChat } from '../../chat-worktrees/when-new-chat'
 import { captureAgentTabLaunchContext } from '@/lib/agent-session/launch/pane/agent-tab-launch-context'
 import { resolveTerminalAgentTabShortcut } from '@/components/terminal/keyboard-shortcuts/terminal-agent-tab-shortcut'
-import type { AppState } from '@/store/types'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
@@ -20,9 +20,6 @@ import type { FleetTask, FleetTaskRef } from '../../../../../shared/fleet/tracke
 import { errorText, fleetTrackersClient, type FleetTrackersClient } from '../fleet-trackers-client'
 import { notifyFleetTasksChanged } from '../work/fleet-task-change-events'
 
-// A host can take a few seconds to give the new chat its session id.
-const NEW_CHAT_WAIT_MS = 20_000
-
 /** The handoff note on each finished task this one waits on. */
 async function handoffsFor(client: FleetTrackersClient, task: FleetTask): Promise<PhaseHandoff[]> {
   const before = (task.planning?.waitsOn ?? []).filter((wait) => wait.done)
@@ -33,32 +30,6 @@ async function handoffsFor(client: FleetTrackersClient, task: FleetTask): Promis
     })
   )
   return notes.filter((note): note is PhaseHandoff => note !== null)
-}
-
-const chatIdsIn = (state: AppState, worktreeId: string): Set<string> =>
-  new Set(
-    (state.unifiedTabsByWorktree[worktreeId] ?? []).flatMap((tab) =>
-      tab.contentType === 'agent-session' && tab.entityId ? [tab.entityId] : []
-    )
-  )
-
-/** Calls `done` with the session id of the first chat that was not in the workspace before. */
-function whenNewChat(worktreeId: string, done: (chatId: string) => void): void {
-  const before = chatIdsIn(useAppStore.getState(), worktreeId)
-  const find = (state: AppState) =>
-    [...chatIdsIn(state, worktreeId)].find((id) => !before.has(id)) ?? null
-  const stop = useAppStore.subscribe((state) => {
-    const found = find(state)
-    if (found) {
-      finish()
-      done(found)
-    }
-  })
-  const timer = setTimeout(() => finish(), NEW_CHAT_WAIT_MS)
-  const finish = (): void => {
-    stop()
-    clearTimeout(timer)
-  }
 }
 
 /** Moves the task to In progress and links the chat, so the sidebar shows it at once. */
