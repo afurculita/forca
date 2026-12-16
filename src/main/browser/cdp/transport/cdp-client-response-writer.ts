@@ -69,6 +69,20 @@ export class CdpClientResponseWriter {
     this.send({ id: clientId, result }, client)
   }
 
+  /** Forca fork: sends a result that is already JSON text, without parsing it. */
+  sendResultText(clientId: number, resultJson: string, client = this.getClient()): void {
+    if (!client) {
+      return
+    }
+    const responseSessionIds = this.responseSessionIdsByClient.get(client)
+    const sessionId = responseSessionIds?.get(clientId)
+    responseSessionIds?.delete(clientId)
+    if (client.readyState === WebSocket.OPEN) {
+      const tail = sessionId ? `,"sessionId":${JSON.stringify(sessionId)}}` : '}'
+      this.outboundQueue(client).enqueue(`{"id":${clientId},"result":${resultJson}${tail}`)
+    }
+  }
+
   sendError(clientId: number, message: string, client = this.getClient()): void {
     this.send({ id: clientId, error: { code: -32000, message } }, client)
   }

@@ -18,6 +18,7 @@ import {
   changeOffscreenPageViewport
 } from '../../backends/offscreen-page-viewport-capture-gate'
 import { withAgentInputInjection } from '../input/agent-input-injection'
+import { deliverPointerMoveNow } from '../input/pointer-move-delivery'
 import { invalidateWheelRouteCache } from '../input/cross-site-frame-wheel-flush'
 import { sendOffscreenPagePointerInput } from '../input/offscreen-frame-pointer-route'
 import {
@@ -95,6 +96,8 @@ export function sendGuestCdpCommand(
       const result = trackRemoteCliInput(guest.id, rawMethod, intent, () =>
         guest.debugger.sendCommand(rawMethod, scaled, rawSessionId)
       )
+      // Forca fork: a hidden page would hold a mouse move until its next frame, about 1 s away.
+      deliverPointerMoveNow(guest, rawMethod, scaled, rawSessionId, result)
       if (
         rawMethod === 'Input.dispatchMouseEvent' &&
         intent === params &&

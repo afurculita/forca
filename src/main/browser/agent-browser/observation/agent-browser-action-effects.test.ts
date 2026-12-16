@@ -26,7 +26,8 @@ function fakeGuest(url = 'http://127.0.0.1/login.html', title = 'Login', unchang
     isDestroyed: () => false,
     isLoadingMainFrame: () => false,
     executeJavaScriptInIsolatedWorld: vi.fn(async (world: number, [{ code }]: { code: string }[]) =>
-      world === 1_209 && code.includes('__forcaChange = undefined') ? unchanged : true
+      // The probe's read answers 1 for a page proved unchanged, 0 for one it cannot vouch for.
+      world === 1_209 && code.includes('__forcaChange = undefined') ? (unchanged ? 1 : 0) : true
     ),
     debugger: new EventEmitter()
   })
