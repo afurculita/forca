@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import {
   closestCenter,
   DndContext,
@@ -20,20 +19,13 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import { ChevronDown, ChevronUp, GripVertical, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from '@/components/ui/select'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { ruleMatchText } from '../link-reason-text'
-import type { LinkRule, LinkRuleMatch } from '../link-rules'
+import type { LinkRule } from '../link-rules'
 import { useLinkRouting } from '../link-routing-store'
+import { AddRuleForm } from './AddRuleForm'
 import { RuleTargetSelect } from './RuleTargetSelect'
 import { targetFromValue, targetValue } from './rule-target'
 
@@ -145,71 +137,6 @@ function RuleRow({ rule, index, count }: { rule: LinkRule; index: number; count:
         <Trash2 />
       </Button>
     </li>
-  )
-}
-
-function isMatchKind(value: string): value is LinkRuleMatch['kind'] {
-  return value === 'site' || value === 'contains' || value === 'exact'
-}
-
-function AddRuleForm(): React.JSX.Element {
-  const t = useTranslate()
-  const [kind, setKind] = useState<LinkRuleMatch['kind']>('site')
-  const [value, setValue] = useState('')
-  const [target, setTarget] = useState('on-screen')
-  const addRules = useLinkRouting((state) => state.addRules)
-  const add = (): void => {
-    const parsed = targetFromValue(target)
-    if (!value.trim() || !parsed) {
-      return
-    }
-    addRules([{ match: { kind, value: value.trim() }, target: parsed, source: 'manual' }])
-    setValue('')
-  }
-  return (
-    <form
-      className="flex flex-wrap items-center gap-2 pt-3"
-      onSubmit={(event) => {
-        event.preventDefault()
-        add()
-      }}
-    >
-      <Select value={kind} onValueChange={(next) => isMatchKind(next) && setKind(next)}>
-        <SelectTrigger
-          size="sm"
-          className="w-36"
-          aria-label={t('fleet.linkRouting.rules.when', 'When')}
-        >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="site">{t('fleet.linkRouting.match.site', 'Site is')}</SelectItem>
-          <SelectItem value="contains">
-            {t('fleet.linkRouting.match.contains', 'Address contains')}
-          </SelectItem>
-          <SelectItem value="exact">{t('fleet.linkRouting.match.exact', 'Address is')}</SelectItem>
-        </SelectContent>
-      </Select>
-      <Input
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-        placeholder={
-          kind === 'site'
-            ? t('fleet.linkRouting.rules.sitePlaceholder', 'linear.app/acme')
-            : t('fleet.linkRouting.rules.textPlaceholder', 'Text or address')
-        }
-        aria-label={t('fleet.linkRouting.rules.value', 'Rule text')}
-        className="h-8 min-w-40 flex-1"
-      />
-      <RuleTargetSelect
-        value={target}
-        onChange={setTarget}
-        ariaLabel={t('fleet.linkRouting.rules.sendTo', 'Send to')}
-      />
-      <Button type="submit" size="sm" disabled={!value.trim()}>
-        {t('fleet.linkRouting.rules.add', 'Add rule')}
-      </Button>
-    </form>
   )
 }
 

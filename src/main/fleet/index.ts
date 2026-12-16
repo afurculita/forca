@@ -43,7 +43,7 @@ export function installFleet(): void {
     }
     event.preventDefault()
     if (app.isReady()) {
-      routeOutsideLink(url)
+      void routeOutsideLink(url)
     } else {
       pendingLinks.push(url)
     }
@@ -70,7 +70,7 @@ export function installFleet(): void {
     // A build that updates on save offers a reload or restart (fleet/live.sh --build).
     installFleetLiveBuildWatch()
     for (const url of pendingLinks.splice(0)) {
-      routeOutsideLink(url)
+      void routeOutsideLink(url)
     }
     void askOnceToBecomeDefaultBrowser()
   })

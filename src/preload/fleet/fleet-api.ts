@@ -36,7 +36,7 @@ import {
   FLEET_PAGE_ERROR_CHANNELS,
   type FleetPageErrorCounts
 } from '../../shared/fleet/page-errors'
-import { FLEET_LINK_ROUTING_CHANNELS } from '../../shared/fleet/link-routing'
+import { FLEET_LINK_ROUTING_CHANNELS, type LinkSender } from '../../shared/fleet/link-routing'
 import type { HistorySwipeUpdate } from '../../shared/history-swipe/history-swipe-gesture'
 
 const channels = FLEET_LINK_CHANNELS
@@ -137,7 +137,8 @@ export const fleetApi: FleetApi = {
     gitInit: (path) => ipcRenderer.invoke(FLEET_SPACE_FOLDER_CHANNELS.gitInit, path),
     setLinkHandler: (mode) => ipcRenderer.invoke(FLEET_SPACE_FOLDER_CHANNELS.linkHandler, mode),
     onOpenLink: (listener) => {
-      const handler = (_event: IpcRendererEvent, url: string): void => listener(url)
+      const handler = (_event: IpcRendererEvent, url: string, sender?: LinkSender | null): void =>
+        listener(url, sender ?? null)
       ipcRenderer.on(FLEET_SPACE_FOLDER_CHANNELS.openLink, handler)
       return () => ipcRenderer.removeListener(FLEET_SPACE_FOLDER_CHANNELS.openLink, handler)
     }
@@ -184,6 +185,8 @@ export const fleetApi: FleetApi = {
   },
   linkRouting: {
     openLinkWindow: (url) => ipcRenderer.invoke(FLEET_LINK_ROUTING_CHANNELS.openLinkWindow, url),
+    senderTitle: (arrivalId) =>
+      ipcRenderer.invoke(FLEET_LINK_ROUTING_CHANNELS.senderTitle, arrivalId),
     openInSystemBrowser: (url) =>
       ipcRenderer.invoke(FLEET_LINK_ROUTING_CHANNELS.openInSystemBrowser, url),
     readArcRules: () => ipcRenderer.invoke(FLEET_LINK_ROUTING_CHANNELS.readArcRules)

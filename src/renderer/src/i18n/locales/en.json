@@ -37813,7 +37813,11 @@
         "exactText": "is {{value}}",
         "site": "Site is",
         "contains": "Address contains",
-        "exact": "Address is"
+        "exact": "Address is",
+        "senderAppText": "from {{app}}",
+        "senderTitleText": "from {{app}}, window has \"{{value}}\"",
+        "senderApp": "Sent from app",
+        "senderTitle": "App window has"
       },
       "openedHere": "Opened here",
       "offer": "Always send {{site}} to {{space}}?",
@@ -37855,7 +37859,11 @@
         "dragOver": "Rule {{rule}} is at position {{place}} of {{count}}.",
         "dragEnd": "Rule {{rule}} moved to position {{place}} of {{count}}.",
         "dragCancel": "Rule {{rule}} stays where it was.",
-        "dragHelp": "To move a rule, press Space, use the arrow keys, then press Space again. Escape cancels."
+        "dragHelp": "To move a rule, press Space, use the arrow keys, then press Space again. Escape cancels.",
+        "senderApp": "App",
+        "noSenders": "No apps yet",
+        "pickSender": "Pick an app",
+        "titlePlaceholder": "Channel or window name"
       },
       "settings": {
         "title": "Links",
@@ -37875,7 +37883,9 @@
         "searchRouting": "routing",
         "try": "Try a link",
         "tryDescription": "Paste an address to see where it would open, and why.",
-        "searchTest": "test"
+        "searchTest": "test",
+        "searchSlack": "slack",
+        "searchSender": "sender app"
       },
       "smart": {
         "openTab": "Tabs already open",
@@ -37887,7 +37897,9 @@
         "forge": "GitHub and GitLab",
         "forgeDescription": "A pull request, issue or branch link goes to the workspace it belongs to; any other link to your repo goes to the repo's space.",
         "learn": "Learn from my moves",
-        "learnDescription": "After you move links of one site to the same space twice, Forca offers a rule. It never makes one by itself."
+        "learnDescription": "After you move links of one site, or from one Slack channel, to the same space twice, Forca offers a rule. It never makes one by itself.",
+        "sender": "Which app sent it",
+        "senderDescription": "Rules can match the app a link came from, like Slack or Mail. With Accessibility allowed for Forca's computer use, they can also match its window, like a Slack channel. Forca never asks for it here."
       },
       "fallback": {
         "onScreen": "Workspace on screen",
@@ -37901,7 +37913,11 @@
         "unsure": "No rule or clue knows it, so it opens in {{place}}.",
         "goesTo": "Goes to {{place}}",
         "label": "Link to try",
-        "button": "Try"
+        "button": "Try",
+        "from": "Sent from",
+        "noSender": "No app",
+        "titlePlaceholder": "Its window title, if any",
+        "title": "Sender window title"
       },
       "target": {
         "onScreen": "Workspace on screen",
@@ -37909,7 +37925,9 @@
         "systemBrowser": "System browser",
         "pick": "Pick a place",
         "skip": "Don't import"
-      }
+      },
+      "offerSenderPlace": "Always send links from {{place}} in {{app}} to {{space}}?",
+      "offerSenderApp": "Always send links from {{app}} to {{space}}?"
     },
     "wrongWorkspace": {
       "message": "This page is served by {{workspace}}, not by this workspace.",

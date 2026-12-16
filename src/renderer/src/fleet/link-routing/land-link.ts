@@ -7,17 +7,30 @@ import { goToWorkspaceTab } from '../browser/new-tab/new-tab-open'
 import { openOutsideLink, openTabIn } from '../browser/sidebar-tabs/open-tabs'
 import { spaceOfWorktree } from '../spaces/space-data'
 import { spaceLooks } from '../spaces/space-home'
+import type { LinkSender } from '../../../../shared/fleet/link-routing'
 import { showLinkLandingChip, showRuleOffer, type LandingPlace } from './LinkLandingChip'
-import { learnedSite, shouldOfferRule } from './link-rules'
+import {
+  learnedSite,
+  needsSenderTitle,
+  offerKey,
+  senderOffer,
+  senderPlace,
+  shouldOfferRule,
+  type LearnedMove,
+  type LinkSenderClue
+} from './link-rules'
 import { useLinkRouting } from './link-routing-store'
 import { routeLink, type LinkReason } from './route-link'
 
 /**
- * Forca fork (fleet/plans/link-routing.md, steps 1–2): a link from another app goes where the
+ * Forca fork (fleet/plans/link-routing.md, steps 1–3): a link from another app goes where the
  * router says, else where Settings › Links says unsure links go. A chip says where and why, with
- * Undo and Move; moving the same site to the same space twice offers a rule. Going to another
- * space switches there (decided 2026-12-16).
+ * Undo and Move; moving the same site, or links from the same Slack channel, to the same space
+ * twice offers a rule. Going to another space switches there (decided 2026-12-16).
  */
+
+// A link waits this long for its sender's window title, only when a rule reads that title.
+const TITLE_WAIT_MS = 800
 
 // How many recent workspaces Move offers after "Back to …".
 const MOVE_RECENT = 5
@@ -52,8 +65,8 @@ function currentUrl(worktreeId: string, tabId: string, fallback: string): string
   return tabs.find((tab) => tab.id === tabId)?.url || fallback
 }
 
-/** A move teaches Forca; the same move twice offers a rule. */
-function learnFromMove(url: string, target: string): void {
+/** A move teaches Forca; the same move twice offers a rule, for the site or the sender. */
+function learnFromMove(url: string, target: string, sender: LinkSenderClue | null): void {
   const routing = useLinkRouting.getState()
   const state = useAppStore.getState()
   const site = learnedSite(url)
@@ -61,23 +74,50 @@ function learnFromMove(url: string, target: string): void {
   if (!routing.smart.learn || !site || !spaceId) {
     return
   }
-  routing.recordMove({ site, spaceId, at: Date.now() })
+  const move: LearnedMove = { site, spaceId, at: Date.now() }
+  if (sender) {
+    move.sender = {
+      app: sender.app,
+      name: sender.name,
+      place: senderPlace(sender.title, sender.name)
+    }
+  }
+  routing.recordMove(move)
   const after = useLinkRouting.getState()
+  const looks = spaceLooks(spaceId)
+  const space = { spaceName: looks?.name ?? spaceId, spaceColor: looks?.color ?? null }
+  const ruleTarget = { kind: 'space' as const, spaceId }
   if (shouldOfferRule({ ...after, site, spaceId })) {
-    const looks = spaceLooks(spaceId)
     showRuleOffer({
-      site,
-      spaceName: looks?.name ?? spaceId,
-      spaceColor: looks?.color ?? null,
+      ...space,
+      what: { kind: 'site', site },
+      onYes: () =>
+        useLinkRouting
+          .getState()
+          .addRules([
+            { match: { kind: 'site', value: site }, target: ruleTarget, source: 'learned' }
+          ]),
+      onNo: () => useLinkRouting.getState().decline(offerKey(site, spaceId))
+    })
+    return
+  }
+  const offer = senderOffer({ ...after, move })
+  if (offer) {
+    const { app, name, place: channel } = offer
+    showRuleOffer({
+      ...space,
+      what: { kind: 'sender', app: name, place: channel },
       onYes: () =>
         useLinkRouting.getState().addRules([
           {
-            match: { kind: 'site', value: site },
-            target: { kind: 'space', spaceId },
+            match: channel
+              ? { kind: 'sender-title', app, name, value: channel }
+              : { kind: 'sender-app', app, name },
+            target: ruleTarget,
             source: 'learned'
           }
         ]),
-      onNo: () => useLinkRouting.getState().decline(site, spaceId)
+      onNo: () => useLinkRouting.getState().decline(offer.key)
     })
   }
 }
@@ -91,7 +131,8 @@ function landIn(
   worktreeId: string,
   tabId: string | null,
   reason: LinkReason | null,
-  before: string | null
+  before: string | null,
+  sender: LinkSenderClue | null
 ): boolean {
   let newTabId: string | null = null
   if (tabId) {
@@ -134,7 +175,7 @@ function landIn(
           useAppStore.getState().closeBrowserTab(created)
           openTabIn(target, address)
           useLinkRouting.getState().setLastLanded(target)
-          learnFromMove(url, target)
+          learnFromMove(url, target, sender)
         }
       : null
   })
@@ -147,7 +188,11 @@ function openOutside(kind: 'link-window' | 'system-browser', url: string): void 
 }
 
 /** No rule or clue: Settings › Links says where unsure links go. */
-async function landUnsure(url: string, before: string | null): Promise<void> {
+async function landUnsure(
+  url: string,
+  before: string | null,
+  sender: LinkSenderClue | null
+): Promise<void> {
   const { fallback, lastLanded } = useLinkRouting.getState()
   if (fallback === 'link-window') {
     openOutside('link-window', url)
@@ -156,21 +201,50 @@ async function landUnsure(url: string, before: string | null): Promise<void> {
   const state = useAppStore.getState()
   const last = lastLanded ? state.getKnownWorktreeById(lastLanded) : null
   if (fallback === 'last-link' && last && !last.isArchived) {
-    if (landIn(url, last.id, null, { clue: 'last-link' }, before)) {
+    if (landIn(url, last.id, null, { clue: 'last-link' }, before, sender)) {
       return
     }
   }
-  if (before && landIn(url, before, null, null, before)) {
+  if (before && landIn(url, before, null, null, before, sender)) {
     return
   }
   await openOutsideLink(url)
 }
 
-export async function landOutsideLink(url: string): Promise<void> {
+/**
+ * The sender as a clue. Its window title is asked for at once; the link waits for it only when a
+ * rule reads this app's title, else it fills in later for learning from a Move.
+ */
+async function senderClue(sender: LinkSender | null): Promise<LinkSenderClue | null> {
+  const routing = useLinkRouting.getState()
+  if (!sender || !routing.smart.sender) {
+    return null
+  }
+  routing.noteSender({ app: sender.bundleId, name: sender.name })
+  const clue: LinkSenderClue = { app: sender.bundleId, name: sender.name, title: null }
+  const title = (
+    window.api.fleet?.linkRouting.senderTitle(sender.arrivalId) ?? Promise.resolve(null)
+  )
+    .catch(() => null)
+    .then((read) => {
+      clue.title = read
+      return read
+    })
+  if (needsSenderTitle(routing.rules, clue.app)) {
+    await Promise.race([title, new Promise((resolve) => setTimeout(resolve, TITLE_WAIT_MS))])
+  }
+  return clue
+}
+
+export async function landOutsideLink(
+  url: string,
+  sender: LinkSender | null = null
+): Promise<void> {
   const before = useAppStore.getState().activeWorktreeId
-  const route = await routeLink(url).catch(() => null)
+  const clue = await senderClue(sender)
+  const route = await routeLink(url, undefined, clue).catch(() => null)
   if (!route) {
-    await landUnsure(url, before)
+    await landUnsure(url, before, clue)
     return
   }
   if (route.kind !== 'tab') {
@@ -181,7 +255,7 @@ export async function landOutsideLink(url: string): Promise<void> {
     }
     return
   }
-  if (!landIn(url, route.worktreeId, route.tabId, route.reason, before)) {
+  if (!landIn(url, route.worktreeId, route.tabId, route.reason, before, clue)) {
     await openOutsideLink(url)
   }
 }
