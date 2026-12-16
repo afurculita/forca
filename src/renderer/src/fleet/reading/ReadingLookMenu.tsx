@@ -1,0 +1,179 @@
+// Forca fork: "Aa" at the top right of the reading view: text size, font, width and theme, for every
+// page (fleet/plans/reading-mode.md, step 1).
+import { Minus, Plus } from 'lucide-react'
+import { cn } from '@/lib/class-names'
+import { useTranslate } from '@/i18n/use-translate'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import {
+  READING_SIZES,
+  stepReadingSize,
+  useReadingLook,
+  type ReadingFont,
+  type ReadingTheme,
+  type ReadingWidth
+} from './reading-look'
+import { READING_FONTS, READING_THEMES } from './reading-theme'
+
+function Row({ label, children }: { label: string; children: React.ReactNode }): React.JSX.Element {
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <span className="text-xs text-muted-foreground">{label}</span>
+      {children}
+    </div>
+  )
+}
+
+function Segments<T extends string>({
+  name,
+  value,
+  options,
+  onChange
+}: {
+  name: string
+  value: T
+  options: { value: T; label: string; style?: React.CSSProperties }[]
+  onChange: (value: T) => void
+}): React.JSX.Element {
+  return (
+    <div className="flex rounded-md bg-accent p-0.5">
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          data-reading-look={`${name}-${option.value}`}
+          aria-pressed={value === option.value}
+          onClick={() => onChange(option.value)}
+          style={option.style}
+          className={cn(
+            'rounded px-2 py-0.5 text-xs',
+            value === option.value
+              ? 'bg-background text-foreground shadow-sm'
+              : 'text-muted-foreground hover:text-foreground'
+          )}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+const ICON_BUTTON =
+  'flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40'
+
+/** `onClosed` gets the keys back to the view, so Esc leaves it next. */
+export function ReadingLookMenu({ onClosed }: { onClosed: () => void }): React.JSX.Element {
+  const t = useTranslate()
+  const look = useReadingLook((s) => s.look)
+  const setLook = useReadingLook((s) => s.setLook)
+  const themes: { value: ReadingTheme; label: string }[] = [
+    { value: 'light', label: t('fleet.reading.themeLight', 'Light') },
+    { value: 'sepia', label: t('fleet.reading.themeSepia', 'Sepia') },
+    { value: 'dark', label: t('fleet.reading.themeDark', 'Dark') }
+  ]
+  const fonts: { value: ReadingFont; label: string; style: React.CSSProperties }[] = [
+    {
+      value: 'serif',
+      label: t('fleet.reading.serif', 'Serif'),
+      style: { fontFamily: READING_FONTS.serif }
+    },
+    {
+      value: 'sans',
+      label: t('fleet.reading.sans', 'Sans'),
+      style: { fontFamily: READING_FONTS.sans }
+    }
+  ]
+  const widths: { value: ReadingWidth; label: string }[] = [
+    { value: 'narrow', label: t('fleet.reading.narrow', 'Narrow') },
+    { value: 'medium', label: t('fleet.reading.medium', 'Medium') },
+    { value: 'wide', label: t('fleet.reading.wide', 'Wide') }
+  ]
+  const label = t('fleet.reading.look', 'Text and theme')
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          data-reading-look-button=""
+          aria-label={label}
+          title={label}
+          className="rounded-md px-2 py-1 text-[13px] text-[color:var(--rd-muted)] hover:bg-[color:var(--rd-code-bg)] hover:text-[color:var(--rd-fg)] data-[state=open]:bg-[color:var(--rd-code-bg)]"
+          style={{ fontFamily: READING_FONTS.serif }}
+        >
+          Aa
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="end"
+        sideOffset={6}
+        className="w-64 p-3"
+        data-reading-look-menu=""
+        onCloseAutoFocus={(event) => {
+          event.preventDefault()
+          requestAnimationFrame(onClosed)
+        }}
+      >
+        <div className="flex flex-col gap-3">
+          <Row label={t('fleet.reading.size', 'Size')}>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                data-reading-look="size-down"
+                aria-label={t('fleet.reading.smaller', 'Smaller text')}
+                disabled={look.size <= READING_SIZES[0]}
+                onClick={() => setLook({ size: stepReadingSize(look.size, -1) })}
+                className={ICON_BUTTON}
+              >
+                <Minus className="size-3.5" />
+              </button>
+              <span className="w-7 text-center text-xs tabular-nums">{look.size}</span>
+              <button
+                type="button"
+                data-reading-look="size-up"
+                aria-label={t('fleet.reading.larger', 'Larger text')}
+                disabled={look.size >= (READING_SIZES.at(-1) ?? look.size)}
+                onClick={() => setLook({ size: stepReadingSize(look.size, 1) })}
+                className={ICON_BUTTON}
+              >
+                <Plus className="size-3.5" />
+              </button>
+            </div>
+          </Row>
+          <Row label={t('fleet.reading.font', 'Font')}>
+            <Segments
+              name="font"
+              value={look.font}
+              options={fonts}
+              onChange={(font) => setLook({ font })}
+            />
+          </Row>
+          <Row label={t('fleet.reading.width', 'Width')}>
+            <Segments
+              name="width"
+              value={look.width}
+              options={widths}
+              onChange={(width) => setLook({ width })}
+            />
+          </Row>
+          <Row label={t('fleet.reading.theme', 'Theme')}>
+            <div className="flex gap-2">
+              {themes.map((theme) => (
+                <button
+                  key={theme.value}
+                  type="button"
+                  data-reading-look={`theme-${theme.value}`}
+                  aria-label={theme.label}
+                  title={theme.label}
+                  aria-pressed={look.theme === theme.value}
+                  onClick={() => setLook({ theme: theme.value })}
+                  className="size-6 rounded-full border border-foreground/15 ring-offset-2 ring-offset-popover aria-pressed:ring-2 aria-pressed:ring-ring"
+                  style={{ background: READING_THEMES[theme.value].bg }}
+                />
+              ))}
+            </div>
+          </Row>
+        </div>
+      </PopoverContent>
+    </Popover>
+  )
+}

@@ -25,6 +25,8 @@ import { useBrowserExtensionsTour } from './extensions/use-browser-extensions-to
 import { SshEgressIndicator } from './feedback/browser-egress-indicator'
 // Forca fork: ✦ Ask in the address bar (fleet/plans/tab-chat.md).
 import { TabChatAddressButton } from '@/fleet/tab-chat/TabChatAddressButton'
+// Forca fork: the reading view's book in the address bar (fleet/plans/reading-mode.md).
+import { ReadingAddressButton } from '@/fleet/reading/ReadingAddressButton'
 // Forca fork: the browser profile chip at the left of the address bar.
 import { ProfileChip } from '@/fleet/browser/profiles/ProfileChip'
 import {
@@ -229,7 +231,8 @@ export function BrowserPageToolbar({
                   }
                 />
               ) : null}
-              {/* Forca fork: ✦ Ask about this page, inline with the URL. */}
+              {/* Forca fork: the reading view's book, then ✦ Ask about this page. */}
+              <ReadingAddressButton browserPageId={browserPageId} workspaceId={workspaceId} />
               <TabChatAddressButton worktreeId={worktreeId} browserTabId={workspaceId} />
             </>
           }

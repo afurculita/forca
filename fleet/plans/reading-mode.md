@@ -1,0 +1,76 @@
+# Reading mode for web pages
+
+Status: proposed (2026-12-16). Mockup: shown in chat ("Reading mode flow").
+
+## Goal
+
+A page you open in Forca can switch to a clean reading view. An agent decides the best way to read
+that page (article, docs, thread, how-to, pricing, paper, news) and arranges it. It must never get
+in the way: one quiet control, an instant view, no popups, no "thinking…", no setup.
+
+## Rules (the UX contract)
+
+1. **One control.** A small 📖 inside the URL field, next to ✦ Ask, only on pages with something to
+   read. ⌥R does the same. Esc or ⌥R again goes back to the page at the same spot.
+2. **Instant.** The text is pulled out on this machine and shown at once. The agent's layout comes
+   after and fades in without moving the line being read.
+3. **The agent arranges, never rewrites.** It returns a layout plan that points at blocks of the
+   original text. Only the short summary is model text, marked "AI summary", and each bullet
+   links to the block it came from.
+4. **Silent failure.** If the agent is slow or fails, the clean local view stays. No error, no
+   retry button.
+5. **Quiet memory.** Reading a site in reading mode makes it open that way next time; leaving
+   reading mode on that site forgets it. Shaped pages are cached, so reopening is instant and free.
+6. **Privacy.** Page text goes to the model only when reading mode opens (by hand, or for a site
+   the person chose before). A setting turns agent shaping off and keeps the local view.
+7. **Look settings** (size, font, width, light/sepia/dark, and "Show as" to change the shape) live
+   behind "Aa" and apply to every page.
+8. ✦ Ask works on the reading view: select text and ask, or open the floating chat for the page.
+
+## How it works
+
+- **Readable check.** After a page settles, the guest runs Readability's `isProbablyReaderable`
+  (cheap, no parse) through `webviewRegistry` / `executeJavaScript`. The result is kept per page;
+  the 📖 shows only when true. Single-page apps are checked again when their URL changes.
+- **Extraction.** On open, the guest runs Readability's parse and turns the result into blocks:
+  `{ id, kind: heading|para|list|code|table|figure|quote, text, level?, href list, top }`. The
+  `top` of each block in the original page maps scroll positions both ways. Page HTML is never
+  injected into Forca: the view is drawn from these plain blocks (links kept only for http/https).
+- **The view.** A React overlay drawn over the browser pane with the same CSS anchor as the floating
+  chat. The webview stays loaded underneath, so going back is instant and keeps the page's state.
+- **The agent plan.** Main RPC `fleetReading.plan` runs Haiku through `runGenerationRequest`, like
+  `fleetTabChat.ask`. Input: url, title and the block list (id, kind, the first 200 characters,
+  length), capped at about 30k characters. Output, JSON only:
+  `{ shape, summary: [{ text, from: [ids] }] (≤3), outline: [{ id, label }], lift: [ids],
+  fold: [{ ids, label }], hide: [ids], checklist?: [ids], table?: id }`.
+  Unknown ids are dropped; a plan that fails the check is ignored.
+- **Shapes.** article (summary + outline), docs (outline always on, code first, copy buttons),
+  thread (the solving answer first, "+1"s and bots folded), howto (needs, then a step checklist),
+  product (one comparison table, price footnotes lifted), paper (abstract, result, figures,
+  glossary), news (key facts, timeline), plain (local view only).
+- **Fade-in without jumps.** Before applying the plan, keep the block at the top of the screen and
+  its offset; after, scroll so it sits at the same offset.
+- **Cache.** Keyed by url + a hash of the extracted text; in memory plus a capped local store
+  (last 200 pages).
+
+New dependency: `@mozilla/readability` (Apache-2.0), bundled as a string and injected into the guest.
+
+## Steps
+
+1. **Local reading view.** Readable check, 📖 in the URL field, ⌥R, extraction, the view with
+   typography, "Aa", themes, progress and time left, scroll mapping both ways, Esc. e2e on a local
+   test page.
+2. **Agent layout.** `fleetReading.plan` (prompt, parser, id checks), the article, docs, thread and
+   how-to shapes, the jump-free fade-in, the thin line under 📖 while shaping, the cache. e2e with
+   a fake `claude`.
+3. **More shapes and memory.** product, paper and news shapes, per-site memory, ✦ Ask on a
+   selection and the reading view as the chat's page context.
+4. **Settings and checks.** Settings: reading mode on/off, agent shaping on/off, the remembered
+   sites list. e2e for each shape, screenshots.
+
+## Risks
+
+- Pages that build their text late (apps, infinite feeds): the readable check runs after the page
+  settles and on URL changes; feeds are mostly not readable, which is right.
+- Paywalled pages give partial text; the view shows what the page shows, nothing more.
+- A wrong shape: "Show as" behind "Aa" fixes it, and that choice is kept for the site.
