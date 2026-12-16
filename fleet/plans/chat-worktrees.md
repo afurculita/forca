@@ -30,7 +30,6 @@ Code: `src/shared/fleet/chat-worktrees/chat-workspace-choice.ts` (the rule),
 - "Work in its own worktree" makes a child worktree (as in phase 1), opens a new chat of the same agent there,
   moves the draft (text and images) once the new chat has its session id, and closes the old chat.
 - The chat session reports "still empty" into `chat-empty-registry.ts`; nothing in the app store says it.
-- Not done: moving a chat back from its own worktree into the parent.
 
 ## Phase 3 — merging back (LOCAL-254, done)
 
@@ -42,3 +41,15 @@ Code: `src/shared/fleet/chat-worktrees/chat-workspace-choice.ts` (the rule),
   conflict); then fast-forwards the parent's branch (`merge --ff-only`).
 - After a merge the toast offers "Remove worktree" (the usual delete flow, which asks first).
 - Teammates can't call the method (`teammate-method-classes.json`, `refused`).
+
+## Moving back (LOCAL-285, done)
+
+- An empty chat in a chat worktree gets "Work in <parent>" in its footer menu instead of "Work in its own worktree".
+  It moves the chat and its draft into the parent, like phase 2 in reverse.
+- Then the worktree is removed if nothing was done in it: no tabs left, no nested workspaces, no edits, and no
+  commits the parent's branch lacks (`fleetWorktreeMerge.isPristine`). The removal is not forced, so git itself
+  refuses a worktree with edits. Otherwise it stays and a toast says so.
+- A chat that has started can't move. The host's chat fork refuses another workspace
+  (`structured-agent-session-fork-source.ts`, the location check), and Claude and Codex copy the conversation into
+  the source folder's own storage. Allowing it would mean changing that core session code. For a chat that did
+  work, use Merge into <parent>.

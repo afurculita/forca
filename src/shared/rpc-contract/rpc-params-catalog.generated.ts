@@ -2058,6 +2058,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'fleetTrackers.summarize': FleetTrackerTaskRefParams,
   'fleetTrackers.update': FleetTrackerUpdateParams,
   'fleetWorktreeMerge.intoParent': FleetWorktreeMergeParams,
+  'fleetWorktreeMerge.isPristine': FleetWorktreeMergeParams,
   'folderWorkspace.create': FolderWorkspaceCreate,
   'folderWorkspace.delete': FolderWorkspaceDelete,
   'folderWorkspace.getPathStatus': FolderWorkspacePathStatus,

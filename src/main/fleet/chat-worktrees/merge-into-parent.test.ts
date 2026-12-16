@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { mergeWorktreeIntoParent } from './merge-into-parent'
+import { mergeWorktreeIntoParent, worktreeIsPristine } from './merge-into-parent'
 
 const git = (cwd: string, ...args: string[]): string =>
   execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
@@ -76,5 +76,16 @@ describe('mergeWorktreeIntoParent', () => {
       ok: false,
       reason: 'not-same-repo'
     })
+  })
+})
+
+describe('worktreeIsPristine', () => {
+  it('is true only while nothing was done in the child', async () => {
+    expect(await worktreeIsPristine({ childPath, parentPath })).toBe(true)
+    writeFileSync(path.join(childPath, 'loose.txt'), 'not committed\n')
+    expect(await worktreeIsPristine({ childPath, parentPath })).toBe(false)
+    git(childPath, 'add', 'loose.txt')
+    git(childPath, 'commit', '-q', '-m', 'work')
+    expect(await worktreeIsPristine({ childPath, parentPath })).toBe(false)
   })
 })
