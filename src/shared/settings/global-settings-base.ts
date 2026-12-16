@@ -174,6 +174,8 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     unifiedSidebarIntro?: UnifiedSidebarIntro
     /** Experimental: one memory shared by every agent (~/.orca/memory), given to each chat; Claude's own auto-memory goes off beside it. */
     experimentalSharedMemory?: boolean
+    /** Forca fork: the Memory button on the app rail; shown unless turned off. */
+    showMemoryButton?: boolean
   } & WslDriveRuntimeAskSetting &
   WslBridgeRemovalNoticeSetting &
   WslRuntimeRetiredNoticeSetting &

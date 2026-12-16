@@ -8,6 +8,7 @@ import { createAgentMemoryFiles } from './agent-memory-files'
 import { type AgentMemoryTopicStore, createAgentMemoryTopicStore } from './agent-memory-topic-store'
 import type { AgentMemoryStore } from './agent-memory-store-registry'
 import { agentMemoryInstructions } from './agent-memory-instructions'
+import { type AgentMemoryKnowledge, createAgentMemoryKnowledge } from './agent-memory-knowledge'
 import {
   type AgentMemoryPrivate,
   agentMemoryPrivateRoot,
@@ -31,6 +32,7 @@ let service: AgentMemoryService | null = null
 let topics: AgentMemoryTopicStore | null = null
 let privateStore: AgentMemoryPrivate | null = null
 let routed: AgentMemoryRouted | null = null
+let knowledge: AgentMemoryKnowledge | null = null
 
 /** Forca fork: the You topics, their names and which ones sessions read up front. */
 export function agentMemoryTopics(): AgentMemoryTopicStore {
@@ -60,6 +62,15 @@ export function agentMemoryPrivate(): AgentMemoryPrivate {
 export function agentMemoryRouted(): AgentMemoryRouted {
   routed ??= createAgentMemoryRouted(agentMemory(), agentMemoryPrivate())
   return routed
+}
+
+/** Forca fork: the general knowledge base's notes, in the synced memory folder. */
+export function agentMemoryKnowledge(): AgentMemoryKnowledge {
+  knowledge ??= createAgentMemoryKnowledge({
+    files: createAgentMemoryFiles(),
+    root: agentMemoryRoot
+  })
+  return knowledge
 }
 
 export type { AgentMemoryStore }

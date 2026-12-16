@@ -90,6 +90,19 @@ export const MemoryTopics = lazyZodSchema(() =>
   })
 )
 
+/** Forca fork: the Memory page's data, with the project of `workspaceId` even before it has facts. */
+export const MemoryOverview = lazyZodSchema(() => z.object({ workspaceId: OptionalString }))
+
+/** Forca fork: the general knowledge base's notes (only the person writes or deletes them). */
+export const MemoryKnowledge = lazyZodSchema(() =>
+  z.object({
+    action: z.enum(['list', 'read', 'write', 'delete']),
+    name: OptionalString,
+    title: z.string().trim().min(1).max(120).optional(),
+    text: z.string().max(200_000).optional()
+  })
+)
+
 /** Forca fork: whether health, money and family facts are kept, on this machine only. */
 export const MemoryPrivate = lazyZodSchema(() => z.object({ keep: OptionalBoolean }))
 

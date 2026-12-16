@@ -10,6 +10,8 @@ import {
 import { navigateFromRail } from './app-rail-navigation'
 import { shouldShowPluginsRailPage } from './plugins-rail-page-visibility'
 import { APP_RAIL_DESTINATION_IDS, type AppRailDestinationId } from './app-rail-layout'
+// Forca fork: the Memory page opens on the project in use.
+import { openMemoryPage } from '@/fleet/memory-page/memory-page-open'
 
 export { APP_RAIL_DESTINATION_IDS, type AppRailDestinationId } from './app-rail-layout'
 
@@ -19,6 +21,9 @@ const DESTINATION_VISIBLE: Record<
   (settings: AppState['settings']) => boolean
 > = {
   tasks: (settings) => settings?.showTasksButton !== false,
+  // Forca fork: while shared memory is on.
+  memory: (settings) =>
+    settings?.experimentalSharedMemory === true && settings?.showMemoryButton !== false,
   automations: shouldShowAutomationsButton,
   artifacts: shouldShowArtifactsButton,
   skills: shouldShowSkillsButton,
@@ -30,6 +35,7 @@ const DESTINATION_VISIBLE: Record<
 const DESTINATION_SETTING: Record<
   AppRailDestinationId,
   | 'showTasksButton'
+  | 'showMemoryButton'
   | 'showAutomationsButton'
   | 'showArtifactsButton'
   | 'showSkillsButton'
@@ -37,6 +43,7 @@ const DESTINATION_SETTING: Record<
   | 'showMobileButton'
 > = {
   tasks: 'showTasksButton',
+  memory: 'showMemoryButton',
   automations: 'showAutomationsButton',
   artifacts: 'showArtifactsButton',
   skills: 'showSkillsButton',
@@ -51,6 +58,7 @@ export function setRailDestinationShown(id: AppRailDestinationId, shown: boolean
 
 const DESTINATION_OPEN: Record<AppRailDestinationId, (state: AppState) => void> = {
   tasks: (state) => state.openTaskPage(),
+  memory: () => openMemoryPage(),
   automations: (state) => state.openAutomationsPage(),
   artifacts: (state) => state.openArtifactsPage(),
   skills: (state) => state.openSkillsPage(),

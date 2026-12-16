@@ -2,6 +2,8 @@ import { defineFixture } from '../../component-fixtures/component-fixture'
 import type { AgentMemoryOverview } from '../../../../shared/agent-memory/agent-memory-overview-types'
 import { mergeAgentMemoryTopics } from '../../../../shared/agent-memory/agent-memory-topics'
 import { MemoryPageBody } from './MemoryPage'
+import { MemoryKnowledge } from './MemoryKnowledge'
+import type { MemoryKnowledgeRpc } from './memory-page-rpc'
 
 const you = [
   '# Memory',
@@ -74,4 +76,47 @@ export const privateTopicOpen = defineFixture({
 export const topicOpen = defineFixture({
   width: 1100,
   render: () => <MemoryPageBody overview={overview} refresh={refresh} initialTopic="tools-setup" />
+})
+
+const notes: Record<string, string> = {
+  'release-checklist.md':
+    '# Release checklist\n\n- Run the full test suite\n- Build for Mac and Linux\n- Write the release notes in plain English\n',
+  'naming.md': '# Naming\n\nThe app is called Forca. Use the short name in every new string.\n'
+}
+const knowledgeRpc: MemoryKnowledgeRpc = {
+  list: async () => [
+    { name: 'release-checklist.md', title: 'Release checklist', updated: '2026-12-16T09:00:00Z' },
+    { name: 'naming.md', title: 'Naming', updated: '2026-12-10T09:00:00Z' }
+  ],
+  read: async (name) => notes[name] ?? '',
+  write: async (note) => note.name ?? 'new.md',
+  remove: async () => undefined
+}
+
+// The Knowledge tab: general notes on the left; pick one to read it.
+export const knowledgeTab = defineFixture({
+  width: 1100,
+  render: () => (
+    <MemoryPageBody
+      overview={overview}
+      refresh={refresh}
+      initialTab="knowledge"
+      knowledge={<MemoryKnowledge rpc={knowledgeRpc} />}
+    />
+  )
+})
+
+// Opened from a project's workspace: that project's shelf, empty, shows where facts go.
+export const emptyProject = defineFixture({
+  width: 1100,
+  render: () => (
+    <MemoryPageBody
+      overview={{
+        ...overview,
+        scopes: [...overview.scopes, { key: 'project:new', label: 'new-app', text: '' }],
+        current: 'project:new'
+      }}
+      refresh={refresh}
+    />
+  )
 })

@@ -50,7 +50,7 @@ export function MemorySettingsPane(): React.JSX.Element {
               )
             : t('settings.memory.openHint', 'See and change what it knows, by topic.')}
         </p>
-        <Button size="sm" variant="outline" onClick={openMemoryPage}>
+        <Button size="sm" variant="outline" onClick={() => openMemoryPage()}>
           {t('settings.memory.open', 'Open Memory')}
         </Button>
       </div>

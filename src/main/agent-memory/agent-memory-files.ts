@@ -32,6 +32,9 @@ const wrote = (path: string): void => {
   }
 }
 
+/** Forca fork: a change made outside these helpers (a removed note) still starts a sync. */
+export const announceAgentMemoryWrite = (path: string): void => wrote(path)
+
 export function createAgentMemoryFiles(): AgentMemoryFiles {
   const queues = new Map<string, Promise<unknown>>()
   const queued = <T>(path: string, work: () => Promise<T>): Promise<T> => {
