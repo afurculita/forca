@@ -15,9 +15,9 @@ import { useChatTabOwners } from '../../chat-rooms/tab-owner-store'
 import { workspaceOwners } from '../../chat-rooms/tab-owner-model'
 import { liveTabTitle } from '../../chat-rooms/chat-chips-model'
 import { closeChipTab } from '../../chat-rooms/chat-chips-actions'
-import { TabRowMenu, TAB_ROW_BUTTON } from './TabRowMenu'
+import { TabRowMenu, TAB_ROW_BUTTON, menuAtPointer, type TabRowMenuAt } from './TabRowMenu'
 import { LeftOpenMark } from './LeftOpenMark'
-import { PageIcon } from './PageIcon'
+import { FileIcon, PageIcon } from './PageIcon'
 import { tabLastSeen } from './left-open'
 import { groupTabRows, sortTabRows } from './tab-tidy'
 import { useTabTidy } from './tab-tidy-store'
@@ -29,7 +29,8 @@ const FIELDS = [
   'unifiedTabsByWorktree',
   'browserTabsByWorktree',
   'tabsByWorktree',
-  'groupsByWorktree'
+  'groupsByWorktree',
+  'openFiles'
 ] as const
 
 type Row = {
@@ -43,6 +44,8 @@ type Row = {
   shown: boolean
   lastSeen: number
   url: string | null
+  /** A file tab's path, for its type icon. */
+  filePath: string | null
   openedAt: number
 }
 
@@ -114,6 +117,10 @@ export function useWorkspaceOpenTabs(
           shown: groups.some((group) => group.activeTabId === tab.id),
           lastSeen: tabLastSeen(tab),
           url: page?.url ?? null,
+          filePath:
+            tab.contentType === 'editor' || tab.contentType === 'diff'
+              ? (state.openFiles.find((file) => file.id === tab.entityId)?.filePath ?? null)
+              : null,
           openedAt: tab.createdAt
         }
       })
@@ -129,7 +136,7 @@ export function WorkspaceOpenTabRows({
 }: {
   view: WorkspaceOpenTabsView
 }): React.JSX.Element | null {
-  const [menuTabId, setMenuTabId] = React.useState<string | null>(null)
+  const [menu, setMenu] = React.useState<{ tabId: string; at: TabRowMenuAt } | null>(null)
   const sort = useTabTidy((state) => state.sort)
   const grouping = useTabTidy((state) => state.group)
   // Forca fork: short AI names; the tab's own title stays on hover.
@@ -164,10 +171,7 @@ export function WorkspaceOpenTabRows({
                 role="button"
                 tabIndex={0}
                 onClick={() => show(row.tabId)}
-                onContextMenu={(event) => {
-                  event.preventDefault()
-                  setMenuTabId(row.tabId)
-                }}
+                onContextMenu={(event) => setMenu({ tabId: row.tabId, at: menuAtPointer(event) })}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault()
@@ -181,6 +185,8 @@ export function WorkspaceOpenTabRows({
               >
                 {row.pageId ? (
                   <PageIcon url={row.url} favicon={row.favicon} loading={row.loading} />
+                ) : row.filePath ? (
+                  <FileIcon filePath={row.filePath} />
                 ) : (
                   <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
                 )}
@@ -191,10 +197,9 @@ export function WorkspaceOpenTabRows({
                 <TabRowMenu
                   worktreeId={worktreeId}
                   tabId={row.tabId}
-                  pageId={row.pageId}
                   inChat={false}
-                  open={menuTabId === row.tabId}
-                  onOpenChange={(open) => setMenuTabId(open ? row.tabId : null)}
+                  at={menu?.tabId === row.tabId ? menu.at : null}
+                  onAtChange={(at) => setMenu(at ? { tabId: row.tabId, at } : null)}
                 />
                 <button
                   type="button"

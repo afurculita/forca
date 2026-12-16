@@ -116,10 +116,32 @@ test('the sidebar lists every page and terminal open in the workspace on screen'
     await row(pageTab).click()
     await expect.poll(() => activeTabOf(orcaPage, main)).toBe(pageTab)
 
-    // A page row's menu copies its link.
+    // Right-click opens the row's menu where the mouse is, with the page's actions.
     await closeToasts(orcaPage)
-    await row(pageTab).click({ button: 'right' })
-    await expect(orcaPage.getByRole('menuitem', { name: 'Copy Link' })).toBeVisible()
+    const rowBox = await row(pageTab).boundingBox()
+    await row(pageTab).click({ button: 'right', position: { x: 60, y: 12 } })
+    for (const name of [
+      'Copy Link',
+      'Open in Default Browser',
+      'Duplicate',
+      'Pin Tab',
+      'Close Other Tabs'
+    ]) {
+      await expect(orcaPage.getByRole('menuitem', { name })).toBeVisible()
+    }
+    const menuBox = await orcaPage.getByRole('menu').boundingBox()
+    expect(Math.abs((menuBox?.x ?? 0) - ((rowBox?.x ?? 0) + 60))).toBeLessThan(12)
+    expect(Math.abs((menuBox?.y ?? 0) - ((rowBox?.y ?? 0) + 12))).toBeLessThan(12)
+    if (SCREENSHOTS) {
+      await orcaPage
+        .getByRole('menu')
+        .screenshot({ path: path.join(SCREENSHOTS, 'sidebar-tab-menu.png') })
+    }
+    await orcaPage.keyboard.press('Escape')
+    // A local page's menu also copies its path and reveals it in Finder.
+    await row(localTab).click({ button: 'right' })
+    await expect(orcaPage.getByRole('menuitem', { name: 'Copy Path' })).toBeVisible()
+    await expect(orcaPage.getByRole('menuitem', { name: /^Reveal in / })).toBeVisible()
     await orcaPage.keyboard.press('Escape')
 
     // × closes the tab itself.
