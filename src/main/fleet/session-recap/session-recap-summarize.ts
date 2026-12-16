@@ -1,17 +1,22 @@
-// Forca fork: writes a chat's recap summary, or a "while you were away" catch-up, with Claude and
-// the model the user picked (Haiku by default). Summaries are saved next to their facts.
+// Forca fork: writes a chat's recap summary, or a "while you were away" catch-up. A Claude chat's
+// own agent writes it from the whole conversation, the way Claude Code writes its recap
+// (session-recap-route.ts); other chats get the model the user picked (Haiku by default).
+// Summaries are saved next to their facts.
 import os from 'node:os'
 import {
   buildSessionRecapCatchUpPrompt,
   buildSessionRecapPrompt,
+  buildSessionRecapSideQuestion,
   parseSessionRecapAnswer
 } from '../../../shared/fleet/session-recap/session-recap-prompt'
-import type {
-  SessionRecapCatchUp,
-  SessionRecapCatchUpInput,
-  SessionRecapModel,
-  SessionRecapRecord,
-  SessionRecapSummarizeInput
+import {
+  SESSION_RECAP_CHAT_MODEL,
+  type SessionRecapCatchUp,
+  type SessionRecapCatchUpInput,
+  type SessionRecapModel,
+  type SessionRecapRecord,
+  type SessionRecapSummarizeInput,
+  type SessionRecapSummary
 } from '../../../shared/fleet/session-recap/session-recap-types'
 import {
   prepareLocalCommitMessageAgentEnv,
@@ -20,7 +25,16 @@ import {
 import { cancelLocalGeneration } from '../../text-generation/execution/source-control-generation-lanes'
 import { spawnSourceControlAgent } from '../../text-generation/execution/source-control-agent-launch'
 import { runGenerationRequest } from '../../text-generation/agent-generation-request'
-import { readSessionRecapConfig, saveSessionRecapSummary } from './session-recap-store'
+import {
+  readSessionRecap,
+  readSessionRecapConfig,
+  saveSessionRecapSummary
+} from './session-recap-store'
+import {
+  SessionRecapNotRunningError,
+  sessionRecapRoute,
+  type SessionRecapRoute
+} from './session-recap-route'
 import { prepareRecapRetitle } from '../chat-naming/chat-retitle-from-recap'
 import { readSessionRecapBackground } from './session-recap-background'
 
@@ -73,26 +87,73 @@ async function askRecapModel(
   }
 }
 
+type RecapAnswer = { raw: string; agent: string; model: string }
+
+/** The chat's own agent answers; null when it stopped since the route was chosen. */
+async function askChat(
+  route: Extract<SessionRecapRoute, { kind: 'chat' }>,
+  question: string,
+  signal?: AbortSignal
+): Promise<RecapAnswer | null> {
+  try {
+    return {
+      raw: await route.ask(question, signal),
+      agent: 'Claude',
+      model: SESSION_RECAP_CHAT_MODEL
+    }
+  } catch (error) {
+    if (error instanceof SessionRecapNotRunningError) {
+      return null
+    }
+    throw new SessionRecapUserError(error instanceof Error ? error.message : String(error))
+  }
+}
+
+async function summariesOn(): Promise<void> {
+  if ((await readSessionRecapConfig()).model === 'off') {
+    throw new SessionRecapUserError('Recap summaries are off.')
+  }
+}
+
 export async function summarizeSession(
   host: SessionRecapHost,
   input: SessionRecapSummarizeInput,
   signal?: AbortSignal
 ): Promise<SessionRecapRecord> {
-  const lane = `fleet-session-recap:${input.sessionId}`
+  await summariesOn()
   // The same answer suggests a new chat title, when the chat may be renamed.
   const retitle = prepareRecapRetitle(input.sessionId)
-  const prompt = buildSessionRecapPrompt({
-    ...input,
-    ...(retitle ? { title: { current: retitle.current, style: retitle.style } } : {})
-  })
-  const answer = await askRecapModel(host, lane, prompt, signal)
+  const title = retitle ? { current: retitle.current, style: retitle.style } : undefined
+  const route = sessionRecapRoute(input.sessionId)
+  const answer =
+    route.kind === 'events'
+      ? await askRecapModel(
+          host,
+          `fleet-session-recap:${input.sessionId}`,
+          buildSessionRecapPrompt({ ...input, ...(title ? { title } : {}) }),
+          signal
+        )
+      : route.kind === 'chat'
+        ? await askChat(
+            route,
+            buildSessionRecapSideQuestion({ facts: input.facts, ...(title ? { title } : {}) }),
+            signal
+          )
+        : null
+  // Skipped, as Claude Code skips its recap on a cold cache: the saved summary stays.
+  if (!answer) {
+    return {
+      ...(await readSessionRecap(input.sessionId)),
+      skipped: route.kind === 'skip' ? route.reason : 'not-running'
+    }
+  }
   const parsed = parseSessionRecapAnswer(answer.raw)
   if (!parsed) {
     throw new SessionRecapUserError(`${answer.agent} gave no usable recap.`)
   }
-  const { title, ...fields } = parsed
-  if (retitle && title) {
-    void retitle.apply(title)
+  const { title: newTitle, ...fields } = parsed
+  if (retitle && newTitle) {
+    void retitle.apply(newTitle)
   }
   return saveSessionRecapSummary(input.sessionId, input.facts, {
     ...fields,
@@ -102,20 +163,45 @@ export async function summarizeSession(
   })
 }
 
-/** Not saved: it describes one absence, and the next return asks again. */
+const fromSummary = ({ headline, goal, done, problems }: SessionRecapSummary) => ({
+  headline,
+  goal: goal ?? null,
+  done,
+  problems: problems ?? []
+})
+
+/** Not saved: it describes one absence, and the next return asks again. Null: skipped, so the
+ *  row carries the facts only. */
 export async function catchUpSession(
   host: SessionRecapHost,
   input: SessionRecapCatchUpInput,
   signal?: AbortSignal
-): Promise<SessionRecapCatchUp> {
-  const lane = `fleet-session-recap-away:${input.sessionId}`
-  const background = await readSessionRecapBackground(input.sessionId)
-  const prompt = buildSessionRecapCatchUpPrompt({ ...input, background })
-  const answer = await askRecapModel(host, lane, prompt, signal)
+): Promise<SessionRecapCatchUp | null> {
+  const route = sessionRecapRoute(input.sessionId)
+  let answer: RecapAnswer | null = null
+  if (route.kind === 'events') {
+    const background = await readSessionRecapBackground(input.sessionId)
+    answer = await askRecapModel(
+      host,
+      `fleet-session-recap-away:${input.sessionId}`,
+      buildSessionRecapCatchUpPrompt({ ...input, background }),
+      signal
+    )
+  } else if (route.kind === 'chat') {
+    answer = await askChat(
+      route,
+      buildSessionRecapSideQuestion({ facts: input.facts, away: { events: input.events } }),
+      signal
+    )
+  }
+  if (!answer) {
+    // A summary the chat wrote after you left was written while its cache was warm.
+    const saved = (await readSessionRecap(input.sessionId)).summary
+    return saved && saved.at > (input.since ?? Number.POSITIVE_INFINITY) ? fromSummary(saved) : null
+  }
   const parsed = parseSessionRecapAnswer(answer.raw)
   if (!parsed) {
     throw new SessionRecapUserError(`${answer.agent} gave no usable catch-up.`)
   }
-  const { headline, goal, done, problems } = parsed
-  return { headline, goal, done, problems }
+  return fromSummary({ ...parsed, model: answer.model, at: Date.now(), cursor: null })
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   buildSessionRecapCatchUpPrompt,
   buildSessionRecapPrompt,
+  buildSessionRecapSideQuestion,
   parseSessionRecapAnswer
 } from './session-recap-prompt'
 import type { SessionRecapFacts } from './session-recap-types'
@@ -83,5 +84,22 @@ describe('session recap focus', () => {
       )
     ).toMatchObject({ goal: 'G', done: ['a'], problems: ['p1', 'p2'] })
     expect(parseSessionRecapAnswer('{"headline":"H"}')).toMatchObject({ goal: null, problems: [] })
+  })
+})
+
+describe('side question recap', () => {
+  it('asks the chat about its whole conversation, with no event log', () => {
+    const question = buildSessionRecapSideQuestion({ facts })
+    expect(question).toContain('Recap this conversation so far')
+    expect(question).toContain('"now": string | null')
+    expect(question).not.toContain('<events_while_away>')
+    expect(question).toContain('Lead with the overall goal and current task')
+  })
+
+  it('marks what happened while the user was away', () => {
+    const question = buildSessionRecapSideQuestion({ facts, away: { events: 'TOOL Edit: a.ts' } })
+    expect(question).toContain('The user stepped away and is coming back.')
+    expect(question).toContain('<events_while_away>\nTOOL Edit: a.ts\n</events_while_away>')
+    expect(question).not.toContain('"needsYou"')
   })
 })

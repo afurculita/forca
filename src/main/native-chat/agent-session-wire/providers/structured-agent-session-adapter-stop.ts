@@ -9,6 +9,8 @@ import type {
   AgentJournalDispatchState,
   AgentJournalQuestionItem
 } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+// Forca fork: the recap's side question (fleet/plans/session-recap.md).
+import type { ForcaSideQuestion } from '../../../fleet/session-recap/claude-side-question'
 import type { ProviderDiagnostic } from '../../../../shared/agent-session/failures/agent-session-failure'
 import type { AgentSessionPromptCacheClock } from '../recovery/structured-agent-session-idle-compaction'
 
@@ -94,6 +96,8 @@ export type StructuredAgentSessionAdapterStop = {
   }): Promise<void>
   /** The live child's prompt cache, for idle compaction; absent when the agent cannot say. */
   promptCacheClock?(sessionId: string): AgentSessionPromptCacheClock | null
+  /** Forca fork: a no-tools question answered from the live child's context; null when none runs. */
+  askSideQuestion?: ForcaSideQuestion
   /** Open work, keyed as the provider's relay work markers key it, for a detached idle stop. */
   relayOpenWork?(sessionId: string, rootTurnRunning: boolean): Record<string, string[][]> | null
   /** A kept agent the chat reattached: true when it lacks the tools its launch has and ending it
