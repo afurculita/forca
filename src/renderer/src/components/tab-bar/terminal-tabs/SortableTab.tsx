@@ -268,14 +268,20 @@ export default function SortableTab({
           onAuxClick={(event) => event.stopPropagation()}
         />
       ) : (
-        <span className={`${TAB_LABEL_WIDTH_CLASSES} mr-1 ${isBotHome ? 'font-semibold' : ''}`}>
-          {titleNode}
+        // Forca fork: the chat's task key sits beside the title (fleet/plans/tasks-in-chat.md, 3).
+        // Why: the row wraps and clips its second line, so in a narrow tab the key drops out of
+        // sight instead of spilling into the next tab; the title keeps at least 48px.
+        <span className="flex h-4 min-w-0 flex-1 flex-wrap content-start items-center overflow-hidden">
+          <span
+            className={`${TAB_LABEL_WIDTH_CLASSES} mr-1 min-w-[48px] ${isBotHome ? 'font-semibold' : ''}`}
+          >
+            {titleNode}
+          </span>
+          {nativeChat ? (
+            <ChatTaskKey sessionId={nativeChat.sessionId} className="mr-1.5 h-4" />
+          ) : null}
         </span>
       )}
-      {/* Forca fork: the chat's task key (fleet/plans/tasks-in-chat.md, phase 3). */}
-      {nativeChat && !isEditing ? (
-        <ChatTaskKey sessionId={nativeChat.sessionId} className="mr-1.5" />
-      ) : null}
       {tab.color && !isEditing && (
         <span
           data-tab-color-dot=""
