@@ -134,7 +134,7 @@ export function SidebarCommands(): React.JSX.Element | null {
   const firstHost = commands.hosts[0]?.hostId
 
   return (
-    <div data-forca-sidebar-commands="" className="relative shrink-0">
+    <div data-forca-sidebar-commands="" className="relative shrink-0 border-t border-border/60">
       <SidebarRunCards runs={cards} />
       <Popover open={sheetOpen} onOpenChange={openSheet}>
         <PopoverAnchor asChild>
