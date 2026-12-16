@@ -77,9 +77,16 @@ async function optionClick(app: ElectronApplication, url: string, id: string): P
         const r = document.getElementById(${JSON.stringify(id)}).getBoundingClientRect()
         return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }
       })()`)
-      const at = { x: box.x, y: box.y, button: 'left' as const, clickCount: 1, modifiers: ['alt'] }
-      guest.sendInputEvent({ type: 'mouseDown', ...at })
-      guest.sendInputEvent({ type: 'mouseUp', ...at })
+      for (const type of ['mouseDown', 'mouseUp'] as const) {
+        guest.sendInputEvent({
+          type,
+          x: box.x,
+          y: box.y,
+          button: 'left',
+          clickCount: 1,
+          modifiers: ['alt']
+        })
+      }
     },
     { url, id }
   )
