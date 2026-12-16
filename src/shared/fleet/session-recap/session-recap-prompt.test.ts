@@ -52,6 +52,20 @@ describe('session recap focus', () => {
     expect(prompt).toContain('Do not list searches, file reads, commands run or tools used.')
   })
 
+  it("uses Claude Code's recap wording in both prompts", () => {
+    for (const prompt of [
+      buildSessionRecapPrompt({ events: 'x', facts }),
+      buildSessionRecapCatchUpPrompt({ events: 'x', facts })
+    ]) {
+      expect(prompt).toContain(
+        'Lead with the overall goal and current task, then the one next action.'
+      )
+      expect(prompt).toContain(
+        'Skip root-cause narrative, fix internals, secondary to-dos, and em-dash tangents.'
+      )
+    }
+  })
+
   it('gives the away recap the chat background', () => {
     const prompt = buildSessionRecapCatchUpPrompt({
       events: 'TOOL Grep: parent space',
