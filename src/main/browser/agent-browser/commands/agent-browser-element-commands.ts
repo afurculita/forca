@@ -151,7 +151,7 @@ export class AgentBrowserElementCommands {
         })
         return { filled: element }
       },
-      { requireScopedTarget: true, elements: [element] }
+      { requireScopedTarget: true, elements: [element], textEntry: true }
     )
   }
 

@@ -16,12 +16,16 @@ const DOM_QUIET_PROBE = `(quietMs, capMs) => new Promise((resolve) => {
   const cap = setTimeout(() => done(false), capMs)
 })`
 
-/** A blocking dialog or the budget ends the probe false. */
-export function waitForDomQuiet(guest: WebContents, budgetMs: number): Promise<boolean> {
+/** A blocking dialog or the budget ends the probe false. Forca fork: ms lets a text entry wait out a debounced search. */
+export function waitForDomQuiet(
+  guest: WebContents,
+  budgetMs: number,
+  ms = QUIET_MS
+): Promise<boolean> {
   if (budgetMs <= 0 || guest.isDestroyed()) {
     return Promise.resolve(false)
   }
-  const code = `(${DOM_QUIET_PROBE})(${QUIET_MS}, ${budgetMs})`
+  const code = `(${DOM_QUIET_PROBE})(${ms}, ${budgetMs})`
   const probe = readRemoteCliAdmittedPage(guest.id, () =>
     guest.executeJavaScriptInIsolatedWorld(DOM_QUIET_WORLD_ID, [{ code }])
   ).then((settled) => settled === true)

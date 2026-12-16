@@ -24,7 +24,8 @@ function fakeGuest(url = 'http://127.0.0.1/login.html', title = 'Login') {
     getTitle: () => guest.title,
     isDestroyed: () => false,
     isLoadingMainFrame: () => false,
-    executeJavaScriptInIsolatedWorld: vi.fn(async () => true)
+    executeJavaScriptInIsolatedWorld: vi.fn(async () => true),
+    debugger: new EventEmitter()
   })
   return guest
 }
@@ -90,5 +91,36 @@ describe('runWithActionEffects', () => {
     expect(readBrowserActionEffects(result)?.page).toBeUndefined()
     expect(JSON.stringify(result)).not.toContain('client secret')
     expect(host.forgetDeltaBaseline).toHaveBeenCalled()
+  })
+
+  it('reads the page only after the requests the action started have answered', async () => {
+    const guest = fakeGuest()
+    const { host } = fakeHost(guest, [UNCHANGED], true)
+    const order: string[] = []
+    host.snapshotDelta = async () => {
+      order.push('read')
+      return UNCHANGED
+    }
+    const send = (method: string, requestId: string, type?: string): void => {
+      guest.debugger.emit('message', {}, method, { requestId, type }, '')
+    }
+    await runWithActionEffects(host, async () => {
+      send('Network.requestWillBeSent', 'search', 'Fetch')
+      setTimeout(() => {
+        order.push('answered')
+        send('Network.loadingFinished', 'search')
+      }, 150)
+      return { pressed: 'Enter' }
+    })
+    expect(order).toEqual(['answered', 'read'])
+  })
+
+  it('waits longer for a quiet page after typed text', async () => {
+    const guest = fakeGuest()
+    const { host } = fakeHost(guest, [UNCHANGED, UNCHANGED], true)
+    await runWithActionEffects(host, async () => ({ filled: '@e1' }), { textEntry: true })
+    expect(guest.executeJavaScriptInIsolatedWorld).toHaveBeenCalledWith(expect.any(Number), [
+      { code: expect.stringContaining('(450, ') }
+    ])
   })
 })

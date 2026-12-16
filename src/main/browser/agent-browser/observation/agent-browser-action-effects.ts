@@ -13,6 +13,7 @@ import { ellipsizeCodeUnits } from '../../../../shared/text/surrogate-safe-text-
 import { applyActionAuthEffects, type BrowserAuthNoticeProfile } from './browser-auth-notice'
 import { waitForDomQuiet } from './agent-browser-dom-quiet'
 import { isPlainRecord } from '../../../../shared/validation/plain-record'
+import { watchQuiet, type QuietWatch } from './agent-browser-request-watch'
 
 // Settle like ChatGPT's browser: wait for a started navigation, then for a short DOM-quiet window.
 const NAVIGATION_START_GRACE_MS = 50
@@ -81,10 +82,11 @@ export type ActionEffectsHost = {
   admit: (webContentsId: number) => void
 }
 
-/** Runs an agent action and adds what it caused, settled within NAVIGATION_SETTLE_MS + QUIET_BUDGET_MS. */
+/** Runs an agent action and adds what it caused; Forca fork: textEntry waits out a debounced search. */
 export async function runWithActionEffects<T>(
   host: ActionEffectsHost,
-  action: () => Promise<T>
+  action: () => Promise<T>,
+  options: { textEntry?: boolean } = {}
 ): Promise<T> {
   const guest = host.guest()
   if (!guest) {
@@ -100,6 +102,7 @@ export async function runWithActionEffects<T>(
   const startTabs = new Set(host.tabUrls().keys())
   let actionReturned = false
   const watch = watchGuest(guest)
+  const quietWatch = watchQuiet(guest, options.textEntry === true)
   const events: BrowserPageEvent[] = []
   const unobserve = host.observePageEvents((event) => events.push(event))
   try {
@@ -114,7 +117,7 @@ export async function runWithActionEffects<T>(
     }
     const result = await action()
     actionReturned = true
-    const effects = await settle(host, watch, events, start, startTabs)
+    const effects = await settle(host, watch, quietWatch, events, start, startTabs)
     return isPlainRecord(result) ? { ...result, effects: withoutStated(effects, result) } : result
   } catch (error) {
     // A rejected action that left the page in place can reuse the original reading.
@@ -132,6 +135,7 @@ export async function runWithActionEffects<T>(
       followUnfinishedLoad(guest)
     }
     watch.stop()
+    quietWatch.stop()
     unobserve()
   }
 }
@@ -139,6 +143,7 @@ export async function runWithActionEffects<T>(
 async function settle(
   host: ActionEffectsHost,
   watch: GuestWatch,
+  quietWatch: QuietWatch,
   events: BrowserPageEvent[],
   start: {
     pendingNavigation: boolean
@@ -194,7 +199,7 @@ async function settle(
   if (settling && !loading && !previousLoad()) {
     // A slow tab registration must not eat the page's own quiet window.
     ;[quiet] = await Promise.all([
-      waitForDomQuiet(settling, quietDeadline - Date.now()),
+      quietWatch.wait((ms) => waitForDomQuiet(settling, QUIET_BUDGET_MS, ms)),
       waitForRequestedTabs()
     ])
   } else {

@@ -173,7 +173,8 @@ export class AgentPageCommands {
                   reportEffects
                     ? runWithActionEffects(
                         this.host.effects.hostFor(worktreeId, pageId, session),
-                        guarded
+                        guarded,
+                        { textEntry: options.textEntry === true }
                       )
                     : guarded()
                 return origin.bridged || lifetime
