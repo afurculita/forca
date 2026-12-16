@@ -3,7 +3,7 @@ import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { makeShapeStub, openPage, setUpShapes, shot } from './reading-shapes-helpers'
 
-// Forca fork only (fleet/plans/wikipedia.md, steps 1 to 4): a wiki article reads with its infobox
+// Forca fork only (fleet/plans/wikipedia.md, steps 1 to 5): a wiki article reads with its infobox
 // as a card, its contents pinned, footnotes and "citation needed" drawn small, and a peek card for
 // article links; the plan adds an AI summary, top questions and a timeline. A local page stands in
 // for Wikipedia; its summary API is local too. A fake `claude` gives the plan.
@@ -26,7 +26,7 @@ const PORTRAIT =
 const ADA = `<!doctype html><html lang="en"><head><title>${TITLE}</title><meta charset="utf-8">
 <style>body{font:15px/1.5 sans-serif;margin:0 auto;max-width:960px;padding:24px 24px 1600px}
 .infobox{float:right;border:1px solid #aaa;margin-left:16px}.navbox{border:1px solid #aaa;padding:8px}</style></head>
-<body><div id="p-lang"><a class="interlanguage-link-target" hreflang="en-simple" lang="en-simple" href="https://simple.wikipedia.org/wiki/Ada_Lovelace">Simple English</a></div><div id="mw-navigation">Main page · Contents · Current events · Random article NAVTEXT</div>
+<body><div id="p-lang"><a class="interlanguage-link-target" hreflang="en-simple" lang="en-simple" href="https://simple.wikipedia.org/wiki/Ada_Lovelace">Simple English</a><a class="interlanguage-link-target" hreflang="fr" lang="fr" title="Ada Lovelace – French" href="https://fr.wikipedia.org/wiki/Ada_Lovelace">Français</a><a class="interlanguage-link-target" hreflang="ro" lang="ro" title="Ada Lovelace – Romanian" href="https://ro.wikipedia.org/wiki/Ada_Lovelace">Română</a></div><div id="mw-navigation">Main page · Contents · Current events · Random article NAVTEXT</div>
 <h1 id="firstHeading">Ada Lovelace</h1>
 <div id="mw-content-text"><div class="mw-parser-output">
 <div class="shortdescription nomobile noexcerpt">English mathematician (1815–1852)</div>
@@ -85,9 +85,22 @@ const SOURCE_PAGE = `<!doctype html><html><head><title>A Female Genius</title><s
 
 function wikiApi(url: URL, response: ServerResponse, asked: string[]): void {
   response.setHeader('content-type', 'application/json')
+  const query = url.searchParams.get('srsearch') ?? ''
+  // Read next (step 5): articles like this one, the article itself among them.
+  if (query.startsWith('morelike:')) {
+    asked.push(`search:${query}`)
+    const titles = ['Ada Lovelace', 'Charles Babbage', 'Mathematician', 'Analytical Engine']
+    response.end(JSON.stringify({ query: { search: titles.map((title) => ({ title })) } }))
+    return
+  }
   if (url.searchParams.get('list') === 'search') {
-    asked.push(`search:${url.searchParams.get('srsearch')}`)
+    asked.push(`search:${query}`)
     response.end(JSON.stringify({ query: { search: [{ title: 'Ada Lovelace' }] } }))
+    return
+  }
+  // A link peek's fallback (intro only) for an article with no summary: none here either.
+  if (url.searchParams.get('exintro')) {
+    response.end(JSON.stringify({ query: { pages: { '-1': { missing: '' } } } }))
     return
   }
   asked.push(`text:${url.searchParams.get('titles')}`)
@@ -410,6 +423,95 @@ test('claims are checked on Wikipedia and against a footnote source; ✦ Ask lin
     await expect(legacy).toBeInViewport()
     await expect.poll(() => scroller.evaluate((node) => node.scrollTop)).toBeGreaterThan(200)
     await shot(orcaPage, 'wiki-ask-section.png')
+  } finally {
+    server.close()
+  }
+})
+
+test('other languages, Read next and their switches in Settings', async ({ orcaPage }) => {
+  const { server, base, asked } = await serveWiki()
+  const view = orcaPage.locator('[data-reading-view]')
+  try {
+    await setUpShapes(orcaPage, wrapperPath)
+    await openPage(orcaPage, `${base}/wiki/Ada_Lovelace`, TITLE)
+    await orcaPage.locator('[data-reading-button]:visible').click()
+    await expect(view).toHaveAttribute('data-reading-shape', 'wiki')
+
+    // Other languages: the page's own links, Simple English left out (it has its own link).
+    const langs = view.locator('[data-reading-wiki-langs-button]')
+    await expect(langs).toHaveText('Other languages (2)')
+    await langs.click()
+    const list = view.locator('[data-reading-wiki-langs-list] a')
+    // The reader's own languages come first, so the order depends on this computer's languages.
+    await expect(list).toHaveCount(2)
+    await expect(list.filter({ hasText: 'Română' })).toHaveCount(1)
+    await expect(list.filter({ hasText: 'Français' })).toHaveAttribute(
+      'href',
+      'https://fr.wikipedia.org/wiki/Ada_Lovelace'
+    )
+    await shot(orcaPage, 'wiki-languages.png')
+    await orcaPage.keyboard.press('Escape')
+    await expect(list).toHaveCount(0)
+    await expect(view).toBeVisible()
+
+    // Read next: asked when the end comes near; three other articles with their summaries.
+    expect(asked.some((entry) => entry.startsWith('search:morelike:'))).toBe(false)
+    const scroller = view.locator('[data-reading-scroller]')
+    await scroller.evaluate((node) => node.scrollTo(0, node.scrollHeight))
+    const next = view.locator('[data-reading-wiki-next] li')
+    await expect(next).toHaveCount(3)
+    await expect(next.locator('[data-reading-wiki-next-title]')).toHaveText([
+      'Charles Babbage',
+      'Mathematician',
+      'Analytical Engine'
+    ])
+    await expect(next.first()).toContainText('English mathematician and engineer')
+    expect(asked).toContain('search:morelike:Ada Lovelace')
+    await shot(orcaPage, 'wiki-read-next.png')
+
+    // Settings › Reading view: Read next off takes it away; previews off still lets a click show
+    // a footnote.
+    await orcaPage.evaluate(() => {
+      const state = window.__store!.getState()
+      state.openSettingsTarget({ pane: 'browser', repoId: null })
+      state.openSettingsPage()
+    })
+    await orcaPage.locator('#reading-read-next').scrollIntoViewIfNeeded()
+    await orcaPage.locator('#reading-read-next').getByRole('switch').click()
+    await orcaPage.locator('#reading-wiki-peeks').getByRole('switch').click()
+    await expect(orcaPage.locator('#reading-wiki-peeks').getByRole('switch')).toHaveAttribute(
+      'aria-checked',
+      'false'
+    )
+    await orcaPage.evaluate(() => window.__store!.getState().closeSettingsPage())
+    await expect(view).toBeVisible()
+    await expect(view.locator('[data-reading-wiki-next]')).toHaveCount(0)
+    await scroller.evaluate((node) => node.scrollTo(0, 0))
+    const note = view.locator('[data-reading-note] button').first()
+    await note.click()
+    await expect(orcaPage.locator('[data-reading-peek="note"]')).toContainText('Toole, Betty')
+
+    // Clicking a Read next card opens that article in the tab (switch back on first).
+    await orcaPage.evaluate(() => {
+      const state = window.__store!.getState()
+      state.openSettingsTarget({ pane: 'browser', repoId: null })
+      state.openSettingsPage()
+    })
+    await orcaPage.locator('#reading-read-next').scrollIntoViewIfNeeded()
+    await orcaPage.locator('#reading-read-next').getByRole('switch').click()
+    await orcaPage.locator('#reading-wiki-peeks').getByRole('switch').click()
+    await orcaPage.evaluate(() => window.__store!.getState().closeSettingsPage())
+    await scroller.evaluate((node) => node.scrollTo(0, node.scrollHeight))
+    await next.first().locator('button').click()
+    await expect
+      .poll(() =>
+        orcaPage.evaluate(() =>
+          Object.values(window.__store!.getState().browserPagesByWorkspace)
+            .flat()
+            .some((page) => page.url.endsWith('/wiki/Charles_Babbage'))
+        )
+      )
+      .toBe(true)
   } finally {
     server.close()
   }

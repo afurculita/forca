@@ -36678,7 +36678,9 @@
         "simplerFailed": "Could not write a simpler version.",
         "simplerRetry": "Try again",
         "simplerNote": "Written by AI from the text below, which is unchanged.",
-        "simpleEnglish": "Simple English article"
+        "simpleEnglish": "Simple English article",
+        "otherLanguages": "Other languages ({{count}})",
+        "readNext": "Read next"
       },
       "claim": {
         "title": "Check on Wikipedia",
@@ -36721,7 +36723,14 @@
         "sitesEmpty": "None yet. A site is kept when you follow its links in the reading view or pick “Show as”.",
         "forgetSite": "Forget {{site}}",
         "forget": "Forget",
-        "forgetAll": "Forget all"
+        "forgetAll": "Forget all",
+        "wikiPeeks": "Wiki link previews",
+        "wikiPeeksDescription": "On Wikipedia and other wikis, hovering a link shows the article’s first lines, and hovering a footnote shows its citation. Off: click a footnote number to see it.",
+        "searchWikipedia": "wikipedia",
+        "searchPreview": "preview",
+        "readNext": "Read next",
+        "readNextDescription": "A wiki article ends with three related articles. The wiki the page came from is asked when you reach the end.",
+        "searchRelated": "related"
       }
     },
     "browserContainers": {

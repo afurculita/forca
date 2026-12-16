@@ -18,6 +18,8 @@ export type WikiLinks = {
   notes: ReadonlyMap<string, WikiNote>
   /** Shows the peek for `target` next to `anchor` after a short wait; null starts to hide it. */
   hover: (target: WikiPeekTarget | null, anchor: HTMLElement | null) => void
+  /** Shows the peek at once, whatever the Settings switch for hover previews says (a click). */
+  show: (target: WikiPeekTarget, anchor: HTMLElement) => void
 }
 
 export const ReadingWikiContext = createContext<WikiLinks | null>(null)

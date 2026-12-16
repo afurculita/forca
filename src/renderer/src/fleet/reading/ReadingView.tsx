@@ -36,6 +36,7 @@ import { ReadingLookMenu } from './ReadingLookMenu'
 import { ReadingBody, ReadingOutline } from './ReadingPlanParts'
 import { ReadingThreadBody } from './ReadingThread'
 import { ReadingWikiLinks, ReadingWikiTop } from './ReadingWiki'
+import { ReadingWikiNext } from './ReadingWikiNext'
 import { ReadingClaimCard } from './ReadingClaimCard'
 import { registerReadingJump } from './reading-jump'
 import './reading-shape.css'
@@ -275,6 +276,9 @@ export function ReadingView({
                   onJump={onJump}
                   late={shown?.late === true}
                 />
+                {article.wiki ? (
+                  <ReadingWikiNext pageId={pageId} article={article} onLink={onLink} />
+                ) : null}
               </>
             )}
           </article>

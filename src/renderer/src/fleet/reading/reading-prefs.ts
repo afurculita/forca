@@ -1,15 +1,30 @@
 // Forca fork: the reading mode switches in Settings › Browser (fleet/plans/reading-mode.md, step 4).
 // Off, reading mode shows no 📖, ⌥R reaches the page, no page is opened in the view by itself, and
 // open views close. With the AI layout off, the view uses only the page's own text: no layout call
-// and no kept layout. "Simpler" and ✦ Ask still work, since they run only when asked.
+// and no kept layout. "Simpler" and ✦ Ask still work, since they run only when asked. On wiki pages
+// (fleet/plans/wikipedia.md, step 5), link previews on hover and "Read next" each have a switch.
 import { create } from 'zustand'
 import { useReading } from './reading-store'
 
 export const READING_PREFS_KEY = 'forca.reading.prefs.v1'
 
-export type ReadingPrefs = { enabled: boolean; shaping: boolean }
+export type ReadingPrefs = {
+  enabled: boolean
+  shaping: boolean
+  /** Wiki articles: hovering a link or footnote shows its preview card. */
+  wikiPeeks: boolean
+  /** Wiki articles end with three related articles, asked from the page's wiki. */
+  readNext: boolean
+}
 
-export const DEFAULT_READING_PREFS: ReadingPrefs = { enabled: true, shaping: true }
+export const DEFAULT_READING_PREFS: ReadingPrefs = {
+  enabled: true,
+  shaping: true,
+  wikiPeeks: true,
+  readNext: true
+}
+
+const PREF_KEYS = ['enabled', 'shaping', 'wikiPeeks', 'readNext'] as const
 
 /** Saved prefs; a missing or broken value keeps the default. */
 export function parseReadingPrefs(raw: string | null): ReadingPrefs {
@@ -23,10 +38,14 @@ export function parseReadingPrefs(raw: string | null): ReadingPrefs {
     return DEFAULT_READING_PREFS
   }
   const record = saved as Record<string, unknown>
-  return {
-    enabled: typeof record.enabled === 'boolean' ? record.enabled : DEFAULT_READING_PREFS.enabled,
-    shaping: typeof record.shaping === 'boolean' ? record.shaping : DEFAULT_READING_PREFS.shaping
+  const prefs = { ...DEFAULT_READING_PREFS }
+  for (const key of PREF_KEYS) {
+    const value = record[key]
+    if (typeof value === 'boolean') {
+      prefs[key] = value
+    }
   }
+  return prefs
 }
 
 function readStored(): ReadingPrefs {
@@ -42,10 +61,17 @@ type PrefsState = ReadingPrefs & { setPrefs: (patch: Partial<ReadingPrefs>) => v
 export const useReadingPrefs = create<PrefsState>((set, get) => ({
   ...(typeof window === 'undefined' ? DEFAULT_READING_PREFS : readStored()),
   setPrefs: (patch) => {
-    const { enabled, shaping } = { ...get(), ...patch }
-    set({ enabled, shaping })
+    const next = { ...get(), ...patch }
+    const prefs: ReadingPrefs = {
+      enabled: next.enabled,
+      shaping: next.shaping,
+      wikiPeeks: next.wikiPeeks,
+      readNext: next.readNext
+    }
+    const { enabled } = prefs
+    set(prefs)
     try {
-      window.localStorage.setItem(READING_PREFS_KEY, JSON.stringify({ enabled, shaping }))
+      window.localStorage.setItem(READING_PREFS_KEY, JSON.stringify(prefs))
     } catch {
       // Storage full or off: the switch still holds until the app quits.
     }

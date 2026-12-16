@@ -1,6 +1,6 @@
 # Wikipedia tools
 
-Status: proposed (2026-12-16). Builds on reading mode (`fleet/plans/reading-mode.md`) and tab chat
+Status: built, steps 1 to 5 (2026-12-16); "Test me" left out. Builds on reading mode (`fleet/plans/reading-mode.md`) and tab chat
 (`fleet/plans/tab-chat.md`).
 
 ## Goal
@@ -135,6 +135,20 @@ page closes with × or a click elsewhere in Forca (clicks inside the page do not
 PDFs and pages behind a sign-in say "could not be read here" with "Open the source". e2e:
 `reading-wiki.spec.ts` checks a selection, a footnote source and a section link, with a local
 Wikipedia API and source page.
+
+**Step 5 built (2026-12-16).** "Read next" ends a wiki article with three related articles as
+cards (image, title, description, first lines). Like link peeks, the page asks its own wiki: a
+`morelike:` search through the Action API, then each result's summary from the peek cache, so a
+card and a later peek cost one request. It is asked only when the reader comes within about a
+screen of the end, and once per article while the app runs (`reading-wiki-next.ts`,
+`ReadingWikiNext.tsx`). "Other languages (n)" sits in the tools row next to "Simple English
+article": a list of the page's own interlanguage links, the reader's languages first (the app's
+and system's language list), Simple English left out; a pick opens that article in the tab
+(`ReadingWikiLanguages.tsx`). Settings › Browser › Reading view gets two switches, both on by
+default: "Wiki link previews" (off: hovering shows nothing; clicking a footnote number still shows
+its citation and the source check) and "Read next" (off: nothing is asked). Not built: "Test me"
+(optional; left out). e2e: `reading-wiki.spec.ts` checks the languages list, the three cards, both
+switches and opening a card.
 
 ## Risks
 
