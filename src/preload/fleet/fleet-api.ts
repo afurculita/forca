@@ -31,6 +31,7 @@ import {
 } from '../../shared/fleet/screenshot-suggest'
 import { FLEET_TRACKER_CHANNELS } from '../../shared/fleet/trackers/task-change-ipc'
 import { FLEET_LIVE_BUILD_CHANNELS, type FleetLiveBuildState } from '../../shared/fleet/live-build'
+import { FLEET_DEV_SERVER_CHANNELS } from '../../shared/fleet/dev-server'
 import type { HistorySwipeUpdate } from '../../shared/history-swipe/history-swipe-gesture'
 
 const channels = FLEET_LINK_CHANNELS
@@ -51,6 +52,9 @@ export const fleetApi: FleetApi = {
       ipcRenderer.on(FLEET_BROWSER_CHANNELS.printedUrl, handler)
       return () => ipcRenderer.removeListener(FLEET_BROWSER_CHANNELS.printedUrl, handler)
     }
+  },
+  devServer: {
+    info: (pid) => ipcRenderer.invoke(FLEET_DEV_SERVER_CHANNELS.info, pid)
   },
   tabChat: {
     onSendAsk: (listener) => {

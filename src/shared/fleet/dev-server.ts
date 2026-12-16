@@ -1,0 +1,20 @@
+/** IPC for the dev badge in the address bar (LOCAL-255): facts about a local server's process. */
+export const FLEET_DEV_SERVER_CHANNELS = {
+  info: 'fleet:devServer:info'
+} as const
+
+export type FleetDevServerInfo = {
+  /** When the process started, in ms since epoch. Null when the OS did not say. */
+  startedAt: number | null
+  /** The process's full command line, e.g. `node .../vite/bin/vite.js`. */
+  commandLine: string | null
+  /** The Forca terminal whose shell started this process, or null when none did. */
+  ptyId: string | null
+  /** True when the process is the job in front in its terminal, so Ctrl+C reaches it. */
+  foreground: boolean
+}
+
+export type FleetDevServerApi = {
+  /** Null when the process no longer exists or this platform cannot read it. */
+  info: (pid: number) => Promise<FleetDevServerInfo | null>
+}
