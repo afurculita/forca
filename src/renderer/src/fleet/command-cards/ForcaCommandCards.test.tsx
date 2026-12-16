@@ -73,3 +73,66 @@ it('draws nothing while the chat is hidden', () => {
   expect(container).toBeEmptyDOMElement()
   expect(rpc.call).not.toHaveBeenCalled()
 })
+
+it("does not carry one chat's ended cards into another chat in the same pane", () => {
+  rpc.call.mockResolvedValue(null)
+  const { rerender } = render(
+    <ForcaCommandCards
+      sessionId="old-chat"
+      target={{ kind: 'local' }}
+      backgroundTasks={commandBackground([
+        commandChild({ id: 'c1', providerId: 'bt4', description: 'Run the sync script' })
+      ])}
+      isVisible
+    />
+  )
+  expect(screen.getByText('Run the sync script')).toBeInTheDocument()
+  // The same chat dropping the command keeps it as an ended card for a while.
+  rerender(
+    <ForcaCommandCards
+      sessionId="old-chat"
+      target={{ kind: 'local' }}
+      backgroundTasks={commandBackground([])}
+      isVisible
+    />
+  )
+  expect(screen.getByText('Run the sync script')).toBeInTheDocument()
+  // A new chat in the same pane starts with no cards.
+  rerender(
+    <ForcaCommandCards
+      sessionId="new-chat"
+      target={{ kind: 'local' }}
+      backgroundTasks={commandBackground([])}
+      isVisible
+    />
+  )
+  expect(screen.queryByText('Run the sync script')).not.toBeInTheDocument()
+})
+
+it('folds ended cards past two into a row that shows or clears them', () => {
+  rpc.call.mockResolvedValue(null)
+  const ended = [1, 2, 3, 4].map((n) =>
+    commandChild({
+      id: `e${n}`,
+      providerId: `be${n}`,
+      description: `Ended job ${n}`,
+      membership: 'settled',
+      outcome: 'succeeded',
+      firstObservedAt: Date.now() - n * 1000,
+      settledAt: Date.now()
+    })
+  )
+  render(
+    <ForcaCommandCards
+      sessionId="s1"
+      target={{ kind: 'local' }}
+      backgroundTasks={commandBackground(ended)}
+      isVisible
+    />
+  )
+  expect(screen.getAllByRole('listitem')).toHaveLength(2)
+  fireEvent.click(screen.getByRole('button', { name: 'Show 2 more ended commands' }))
+  expect(screen.getAllByRole('listitem')).toHaveLength(4)
+  fireEvent.click(screen.getByRole('button', { name: 'Clear ended' }))
+  expect(screen.queryAllByRole('listitem')).toHaveLength(0)
+})
