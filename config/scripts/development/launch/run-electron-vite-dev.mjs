@@ -15,7 +15,7 @@ import { createRequire } from 'node:module'
 import os from 'node:os'
 import path from 'node:path'
 import { electronViteArgs } from './fleet-live-build-args.mjs'
-import { plutilReplaceArgs } from '../electron-bundle-cache/fleet-dev-bundle-plist.mjs'
+import * as fleetBundle from '../electron-bundle-cache/fleet-dev-bundle-plist.mjs'
 
 import { prepareDevCliTerminalWrappers } from './dev-cli-terminal-wrapper.mjs'
 import {
@@ -153,10 +153,6 @@ function seedDevInstanceIdentityEnv() {
   process.env.ORCA_DEV_DOCK_TITLE ||= dockTitle
 }
 
-function setPlistValue(plistPath, key, value) {
-  execFileSync('/usr/bin/plutil', [...plutilReplaceArgs(key, value), plistPath])
-}
-
 function sanitizeMacAppBundleName(value) {
   return (
     Array.from(value, (char) => {
@@ -235,7 +231,8 @@ function prepareMacDevElectronApp() {
       sourceAppPath,
       electronVersion,
       bundleLayoutVersion,
-      plistPatches: [...getDevBundlePlistPatches(), ...getDevHelperPlistPatches()]
+      plistPatches: [...getDevBundlePlistPatches(), ...getDevHelperPlistPatches()],
+      fleet: fleetBundle.fleetDevBundleExtrasKey(repoRoot)
     },
     null,
     2
@@ -316,11 +313,12 @@ function prepareMacDevElectronApp() {
   )
   // Keep Info.plist values constant: branch-varying sealed bytes change cdhash and trigger Keychain prompts. Put branch label in .app directory name outside signature.
   for (const patch of getDevBundlePlistPatches()) {
-    setPlistValue(plistPath, patch.key, patch)
+    fleetBundle.setPlistValue(plistPath, patch.key, patch)
   }
   for (const patch of getDevHelperPlistPatches()) {
-    setPlistValue(helperPlistPath, patch.key, patch)
+    fleetBundle.setPlistValue(helperPlistPath, patch.key, patch)
   }
+  fleetBundle.applyFleetDevBundleExtras(repoRoot, appPath)
 
   // Bundle notification helper with dev signing ID because macOS keys authorization by it; without swiftc use delivery-probe fallback.
   try {
