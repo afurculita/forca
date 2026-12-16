@@ -6,8 +6,7 @@ type OpenTab = Pick<Tab, 'id' | 'entityId' | 'contentType'>
 
 /**
  * The workspace's tabs that no other sidebar list shows, in tab strip order. Left out: chats
- * (Chats lists them), tabs a listed chat opened (they sit under that chat's row) and tabs pinned
- * as space tabs (Tabs lists them already). A tab whose chat is closed has no row to sit under, so
+ * (Chats lists them) and tabs a listed chat opened (they sit under that chat's row). A tab whose chat is closed has no row to sit under, so
  * it stays in.
  *
  * `chatTerminalIds` are the terminal ids of the workspace's chat rows: a sidebar row's pane key
@@ -16,8 +15,7 @@ type OpenTab = Pick<Tab, 'id' | 'entityId' | 'contentType'>
 export function workspaceOpenTabs<T extends OpenTab>(
   tabs: readonly T[],
   chatTerminalIds: ReadonlySet<string>,
-  owners: Readonly<Record<string, TabOwnerLink>>,
-  pinnedTabIds: ReadonlySet<string>
+  owners: Readonly<Record<string, TabOwnerLink>>
 ): T[] {
   const isChat = (tab: OpenTab): boolean =>
     tab.contentType === 'agent-session' ||
@@ -31,7 +29,7 @@ export function workspaceOpenTabs<T extends OpenTab>(
     }
   }
   return tabs.filter((tab) => {
-    if (isChat(tab) || pinnedTabIds.has(tab.id)) {
+    if (isChat(tab)) {
       return false
     }
     const owner = owners[tab.id]

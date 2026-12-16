@@ -479,31 +479,22 @@ Sleeping tabs (`space-sleep.ts`) touch no upstream file. They call upstream's ow
 `pageState` (scroll and form contents) and rebuilds the guest when the page is shown again. If upstream
 renames one of these, `pnpm tc:web` fails in `space-sleep.ts`.
 
-## Spaces with folders, space tabs and the side pane
+## Spaces with folders
 
 `fleet/plans/space-folders.md`. A space can hold its own folder (`~/Forca/Spaces/<name>`, an upstream
 folder project) and several projects. Records live in `localStorage` (`forca.space-records.v1`,
 `src/renderer/src/fleet/spaces/space-records*.ts`); a project in no record is a space by itself, as
-before. The sidebar shows one space (`SpaceOverview.tsx`: Tabs, Chats, Folders). Space tabs are the
-tabs of the space folder's workspace, plus tabs of any kind pinned from the space's other workspaces
-(`forca.space-tab-pins.v1`; `src/renderer/src/fleet/browser/space-tabs/`). A pinned tab stays in its
-workspace; the side pane shows that workspace with only the tab's group. Main
-takes outside links for the window (`src/main/fleet/link/outside-link-route.ts`,
-`src/main/fleet/spaces/space-folders-ipc.ts`), called from `src/main/fleet/index.ts`.
+before. The sidebar shows one space (`SpaceOverview.tsx`: Tabs, Chats, Folders). Tabs lists the tabs
+of the workspace on screen (`src/renderer/src/fleet/browser/sidebar-tabs/`). Space tabs, their pins
+and the side pane were removed on 2026-12-16, with their five upstream seams; the space folder's
+pages moved once into the workspace in use (`sidebar-tabs/retire-space-tabs.ts`). Main takes
+outside links for the window (`src/main/fleet/link/outside-link-route.ts`,
+`src/main/fleet/spaces/space-folders-ipc.ts`), called from `src/main/fleet/index.ts`; the renderer
+opens them as tabs of the workspace on screen (`sidebar-tabs/open-tabs.ts`).
 
-| Upstream file                                                                                                      | Our change                                                                                                                                                                                                                                                                                                                                                                                                        | If it conflicts                                                                                                                                                 |
-| ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/renderer/src/components/terminal/workbench/TerminalSplitWorkspaceSurfaces.tsx`                                | `useSpaceSidePane()` after `useAnyBrowserGuestNeedsPaint`; the pane's workspace id is added to `mountedWorktreeIdsRef`; `layout = sidePaneLayout(…)` (a pinned tab's group alone); `isVisible` is also true for `inSidePane`; `placement={sidePanePlacement(…)}` and `windowChatSurface={!inSidePane}` on each surface; `<SpaceSidePaneChrome>` / `<SpaceSidePaneReopen>` before `NativeChatSurfaceHost`; imports | Keep upstream's surface loop and re-add the five lines. The surfaces keep their React key, so a page shown in the pane does not reload.                         |
-| `src/renderer/src/components/terminal/workbench/TerminalWorktreeSplitSurface.tsx`                                  | optional `placement?: React.CSSProperties` prop, passed as `style` on the surface's root div; optional `windowChatSurface` (default true) passed to `useWindowChatSurface`, so the pane draws its own chats                                                                                                                                                                                                       | Re-add the prop and the `style`. Unset keeps upstream's full-size surface.                                                                                      |
-| `src/renderer/src/components/browser-pane/assemble-chrome/BrowserPaneOverlayLayer.tsx`                             | `isFloatingWorkspace` is also true for `isSpaceSidePaneWorktree(worktreeId)`, plus its import                                                                                                                                                                                                                                                                                                                     | Keep it on whatever upstream uses for the floating panel's chord scope. Without it ⌘L and other browser keys fire in both the workspace and the pane.           |
-| `src/renderer/src/components/tab-bar/pane-actions/TabWorkspaceLayoutMenuSection.tsx`                               | `<SpaceTabPinMenuItem unifiedTabId />` after `<PaneKeepKindMenuItem>`, plus its import                                                                                                                                                                                                                                                                                                                            | Re-add it in the shared section; the terminal, chat, file and page tab menus all render it.                                                                     |
-| `src/renderer/src/components/terminal/tab-lifecycle/use-terminal-create-actions.ts`                                | first lines of `openNewBrowserTab`: `if (!splitDirection && openNewTabAsSpaceTab()) { return }`, plus its import                                                                                                                                                                                                                                                                                                  | Re-add it at the top of the ⌘⇧B / "+" menu handler. Agents, dev servers, the CLI and page scripts never pass through it, so their tabs stay in their workspace. |
-| Generated: `src/renderer/src/i18n/locales/en.json` (`fleet.spaces.settings.linksIn*`, `fleet.spaces.menu.delete*`) | The "Open links from other apps in" setting and Delete Space                                                                                                                                                                                                                                                                                                                                                      | Take upstream's file and run `pnpm sync:localization-catalog`.                                                                                                  |
-
-Known limits of the side pane: workspace keys (⌘T, ⌘W) still act on the workspace on the left. At
-full width the pane's surface sits at z-index 30, above the window's chat layer (z-10), and the
-workspace in use is `visibility: hidden`. Chats and terminals cannot move between workspaces on
-upstream, so non-page tabs are pinned, not moved.
+| Upstream file                                                                                                      | Our change                                                   | If it conflicts                                                |
+| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ | -------------------------------------------------------------- |
+| Generated: `src/renderer/src/i18n/locales/en.json` (`fleet.spaces.settings.linksIn*`, `fleet.spaces.menu.delete*`) | The "Open links from other apps in" setting and Delete Space | Take upstream's file and run `pnpm sync:localization-catalog`. |
 
 ## Chat tabs: opener's chat and Left open
 
@@ -512,11 +503,11 @@ chat (`src/renderer/src/fleet/chat-rooms/tab-owner-inherit.ts`), so it lists und
 Files and terminals a chat opens with `orca file open` / `orca terminal create` do too: the CLI
 sends the chat's ids, main's `noteFleetRpcTabOwner` (`src/main/fleet/chat-rooms/tab-owner-notify.ts`)
 reads them from the raw params (the methods' schemas drop them) and tells the window.
-The rest is fork code: the sidebar tab menu (`space-tabs/TabRowMenu.tsx`: Make it a space tab, Move
-out of the chat, Keep loaded, Close), "Left open" for tabs nobody looked at for 4 hours
-(`space-tabs/left-open.ts`, `LeftOpenReview.tsx`, `LeftOpenMark.tsx`, read from upstream's
+The rest is fork code: the sidebar tab menu (`sidebar-tabs/TabRowMenu.tsx`: Copy Link, Open in
+Default Browser, Move out of the chat, Keep loaded, Close), "Left open" for tabs nobody looked at for 4 hours
+(`sidebar-tabs/left-open.ts`, `LeftOpenReview.tsx`, `LeftOpenMark.tsx`, read from upstream's
 `lastFocusedAt`), and the offer to close a chat's tabs when the chat closes
-(`space-tabs/chat-close-offer.ts`, called from `chat-rooms/tab-owner-watch.ts`).
+(`sidebar-tabs/chat-close-offer.ts`, called from `chat-rooms/tab-owner-watch.ts`).
 
 | Upstream file                                                      | Our change                                                                                              | If it conflicts                                                                                                                                       |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |

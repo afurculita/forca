@@ -24,7 +24,6 @@ import { chatKeyForTab } from '../../chat-rooms/tab-owner-resolve'
 import { liveTabTitle } from '../../chat-rooms/chat-chips-model'
 import { closeChipTab } from '../../chat-rooms/chat-chips-actions'
 import { useKeepLoaded } from '../keep-loaded/keep-loaded-store'
-import { useSpaceTabPins } from './space-tab-pins-store'
 import { leftOpenAge, leftOpenTabs, tabLastSeen } from './left-open'
 import { terminalOrTabTitle } from './WorkspaceOpenTabRows'
 import { TAB_ROW_BUTTON } from './TabRowMenu'
@@ -72,7 +71,6 @@ export function LeftOpenReview({
 }): React.JSX.Element | null {
   const workspaces = useSpaceWorkspaces(space)
   const owners = useChatTabOwners((state) => state.byWorkspace)
-  const pins = useSpaceTabPins((state) => state.pins)
   const kept = useKeepLoaded((state) => state.kept)
   const now = useNow(60_000)
   const [open, setOpen] = React.useState(false)
@@ -81,9 +79,6 @@ export function LeftOpenReview({
   const json = useAppStoreFields(FIELDS, (state) => {
     const chatTerminalIds = new Set(
       chats.flatMap((row) => [row.tab.id, row.paneKey.split(':')[0] ?? ''])
-    )
-    const pinned = new Set(
-      Object.values(pins).flatMap((list) => list.map((pin) => `${pin.worktreeId}\n${pin.tabId}`))
     )
     const groups = new Map<string, Group>()
     for (const [worktreeId, name] of names) {
@@ -106,8 +101,7 @@ export function LeftOpenReview({
           (tab.contentType === 'terminal' &&
             (chatTerminalIds.has(tab.entityId) || chatTerminalIds.has(tab.id))),
         kept:
-          pinned.has(`${worktreeId}\n${tab.id}`) ||
-          (tab.contentType === 'browser' && kept[tab.entityId] === true)
+          tab.isPinned === true || (tab.contentType === 'browser' && kept[tab.entityId] === true)
       }))
       for (const entry of leftOpenTabs(candidates, now)) {
         const { tab } = entry

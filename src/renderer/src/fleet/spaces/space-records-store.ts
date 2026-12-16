@@ -21,7 +21,6 @@ type SpaceRecordsState = SpaceRecordsSaved & {
   addMember: (space: SpaceId, repoId: string, spaceRepo: RepoLike) => void
   removeMember: (repoId: string) => void
   setPersonalId: (id: SpaceId) => void
-  setPaneWidth: (id: SpaceId, width: number) => void
 }
 
 function saved(state: SpaceRecordsState): SpaceRecordsSaved {
@@ -64,8 +63,7 @@ export const useSpaceRecords = create<SpaceRecordsState>((set, get) => {
     addMember: (space, repoId, spaceRepo) =>
       update({ records: addMember(get().records, space, repoId, spaceRepo) }),
     removeMember: (repoId) => update({ records: removeMember(get().records, repoId) }),
-    setPersonalId: (personalId) => update({ personalId }),
-    setPaneWidth: (id, width) => update({ paneWidth: { ...get().paneWidth, [id]: width } })
+    setPersonalId: (personalId) => update({ personalId })
   }
 })
 

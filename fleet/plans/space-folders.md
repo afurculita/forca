@@ -2,8 +2,8 @@
 
 Status: approved 2026-12-14. Steps 1–4 built 2026-12-14 (first version). Not built yet: the
 "Also move its folder to the Trash" choice when deleting a space, the Spaces onboarding step
-showing Personal, and chats with no workspace running in the space folder. The side pane's limits
-are listed in `fleet/SEAMS.md` ("Spaces with folders").
+showing Personal, and chats with no workspace running in the space folder. Space tabs and the
+side pane were removed on 2026-12-16 (see section 3).
 
 Goal: one kind of space for everything. A space can start with no code, be used as a web
 browser and a place to chat, and get folders (plain or git) whenever you want. This is also
@@ -16,8 +16,8 @@ Decisions (user, 2026-12-14):
   git repo.
 - A space can hold several folders and git repos at once.
 - Forca makes a **Personal** space on first run.
-- Every browser tab you open yourself is a **space tab**, even while you are inside a repo
-  workspace. Tabs that agents, dev servers or the CLI open stay with their workspace.
+- ~~Every browser tab you open yourself is a **space tab**.~~ Removed 2026-12-16 (user): there
+  are no space tabs. Every tab is an ordinary tab of its workspace.
 
 This replaces "A space is one project" in `fleet/plans/spaces-rooms.md` (2026-12-13).
 
@@ -73,7 +73,7 @@ Update the "Words" list in `fleet/plans/spaces-rooms.md` to:
 3. Colour and icon live on the space. When a space has one git member, keep that member's
    `Repo.badgeColor` in step with the space colour, as today.
 4. **Migration.** Each project that is a space today becomes a space with that one member, its
-   colour and icon. Its space folder is made the first time it is needed (a space tab, a chat
+   colour and icon. Its space folder is made the first time it is needed (a link from another app, a chat
    with no workspace). Nothing changes on screen at migration.
 5. **Deleting a space.** Its members become spaces of their own (today's behaviour). The space
    folder stays on disk, unless you tick "Also move its folder to the Trash".
@@ -98,31 +98,28 @@ Update the "Words" list in `fleet/plans/spaces-rooms.md` to:
    Agents can read and write every plain folder member (added as extra roots where the agent's
    sandbox needs them).
 
-### 3. Space tabs
+### 3. Tabs
 
-1. **Which tabs.** A browser tab you open yourself (⌘⇧B, the "+" menu, a new tab from the
-   address bar, an outside link) is created in the space folder's workspace. Tabs an agent, a
-   dev server, the CLI or a page script opens are created where they are today. One seam in
-   the browser tab create action picks the owner.
-2. **Tabs section** in the sidebar lists the space tabs, with favicons, newest at the bottom,
-   like the mockup. "+" opens a new space tab.
-   Below them, "Open in <workspace>" lists every other tab open in the workspace on screen
-   (pages, terminals, files) that no other list shows: chats are under Chats, a chat's own tabs
-   under its row, pinned tabs above (2026-12-16). Its menu pins the tab, keeps a page loaded, or
-   closes the tab.
-3. **Where they show.** Inside the space folder's workspace, space tabs fill the main area like
-   any tabs. Inside a repo workspace, opening a space tab shows the space folder's surface in a
-   side pane next to the workspace (the surface is already mounted, so the page does not
-   reload). The pane can be resized, made full width, or closed. It remembers its width per
-   space.
-4. **Move to ▾** on a space tab: to another space, or into a workspace of this space (so agents
-   there can use it). Upstream cannot move a browser tab between workspaces, so moving opens
-   the same URL in the target and closes the old tab. Back history is lost; the note in the
-   menu says so.
+Space tabs (pages kept in the space folder's workspace and shown in a side pane beside the
+workspace in use, plus tabs of any kind pinned as space tabs) were built on 2026-12-14 and
+removed on 2026-12-16: the user did not want the concept. Now:
+
+1. **Every tab is an ordinary tab** of its workspace. ⌘⇧B and the "+" menu open pages in the
+   workspace in use, as upstream does. There is no side pane and no "Make it a space tab".
+2. **Tabs section** in the sidebar lists the tabs of the workspace on screen (pages, terminals,
+   files), the same tabs as its tab strip, except chats (under Chats) and what a listed chat
+   opened (under that chat's row). "+" opens a page in the workspace on screen. A row's menu
+   copies a page's link, opens it in the default browser, moves a tab out of its chat, keeps a
+   page loaded, or closes it.
+3. **The old space tabs moved once.** The first time you are in a workspace of the space other
+   than its folder, the folder's pages move there as ordinary tabs that belong to no chat, with a
+   note (`sidebar-tabs/retire-space-tabs.ts`, `forca.space-tabs-retired.v1`). Pinned tabs always
+   stayed in their own workspace; the old pins (`forca.space-tab-pins.v1`) are deleted. A space
+   that is only its folder keeps its pages there, where they are ordinary tabs already.
+4. Moving reopens each page at its address, so back history stays behind.
 5. **Chat tabs** (2026-12-16). What a chat opens lists under its row: pages, files and
    terminals its agent opens (`orca tab create`, `file open`, `terminal create`), links you click
-   in it, and pages its pages open. A tab row's menu (right-click or "…") makes it a space tab, which takes it out of the
-   chat, or just moves it out of the chat; Keep loaded and Close are there too. Tabs nobody
+   in it, and pages its pages open. A tab row's menu (right-click or "…") moves it out of the chat; Keep loaded and Close are there too. Tabs nobody
    looked at for 4 hours (Memory Saver's default) show a clock and their age, and "N left open"
    in the Tabs header lists them for the whole space, grouped by the chat that opened them, with
    Close all. Closing a chat that still has tabs open offers to close them.
@@ -136,44 +133,34 @@ Update the "Words" list in `fleet/plans/spaces-rooms.md` to:
 
 ### 4. Forca as the browser
 
-1. **Outside links** open as a space tab in the space you are in. If spaces mode is off, they
-   open in the Personal space. The renderer tells main the current space folder workspace id
-   when the space changes; main stores it in `link-store.ts` and passes it to
-   `sendToWorkspace`.
-2. Setting "Open outside links in": Current space (default) or Link window (today's behaviour).
+1. **Outside links** open as a tab of the workspace on screen (2026-12-16). With no workspace
+   open, they open in the Personal space folder.
+2. Setting "Open outside links in": Workspace on screen (default) or Link window (today's
+   behaviour).
 3. **Personal space** on first run: space folder `~/Forca/Spaces/Personal`, Default browser
    profile, grey colour, house icon. Onboarding's Spaces step shows it. People who already use
    Forca get it the first time an outside link arrives.
 
 The sidebar in spaces mode shows only the space on screen (decided 2026-12-14, after the user saw
 every project listed while Forca was picked). The tree of every project is gone; the dock and the
-All sheet (⇧⌘P) move between spaces. A closed side pane comes back from the sidebar's Tabs or the
-"Space tabs" button at the bottom right of the workspace.
+All sheet (⇧⌘P) move between spaces.
 
 ## Edge cases
 
 - **SSH and remote projects** can be members. The space folder is always local.
 - **A space folder that was deleted on disk**: show the row as missing with "Make again" and
-  "Remove". Space tabs keep their URLs.
+  "Remove".
 - **An agent runs `git init` in a space folder**: upstream turns it into a git project. That is
   fine: tabs and chats keep the same workspace.
-- **Spaces mode off ("All in one list")**: space folders show as normal folder projects. Space
-  tabs are their tabs.
+- **Spaces mode off ("All in one list")**: space folders show as normal folder projects.
 - **Name clash** for `~/Forca/Spaces/<name>`: add " 2", " 3".
 
 ## How this fits the fork rules
 
 New code in `src/renderer/src/fleet/spaces/` (space records, Folders, Tabs section, new space
-dialog), `src/renderer/src/fleet/browser/space-tabs/` (owner pick, side pane) and
-`src/main/fleet/link/` (current space). Upstream seams, each listed in `fleet/SEAMS.md`:
-
-- `TerminalSplitWorkspaceSurfaces.tsx` and `TerminalWorktreeSplitSurface.tsx`: show the space
-  folder surface in a side pane. Focus and shortcut routing assume one active workspace
-  (`isWorktreeActive`, `TabGroupSplitLayout.tsx:23`): this is the riskiest seam, so step 3
-  starts with a spike.
-- The browser tab create action (`tabs-create-actions.ts`): pick the space folder workspace for
-  tabs you open yourself.
-- Keep the space folder workspace in the mounted list.
+dialog), `src/renderer/src/fleet/browser/sidebar-tabs/` (the Tabs section, its menus, Left
+open, sort and tidy) and `src/main/fleet/link/` (outside links). The side pane's upstream seams
+were taken out with space tabs on 2026-12-16; none are left for tabs.
 
 The spaces code today treats a space id as a repo id in about 12 fork files
 (`space-workspaces.ts`, `space-data.ts`, `space-actions.ts`, `SpaceMenu.tsx`, settings,
@@ -183,14 +170,14 @@ The spaces code today treats a space id as a repo id in about 12 fork files
 
 1. **Space records** and migration. Nothing changes on screen.
 2. **New space dialog, space folders and the Folders section**, with all four "+" choices.
-3. **Space tabs**: spike the side pane first, then the owner pick, the Tabs section and
-   "Move to ▾".
+3. **Space tabs** (built, then removed 2026-12-16): now the Tabs section of the workspace on
+   screen.
 4. **Forca as the browser**: outside links into the current space, the setting, the Personal
    space and its onboarding.
 
 ## Later (separate plans)
 
-Browser keys inside space tabs (⌘T new tab, ⌘N window, ⌘P print, ⌘1–9), bookmarks with import,
+Browser keys inside pages (⌘T new tab, ⌘N window, ⌘P print, ⌘1–9), bookmarks with import,
 a downloads page, private windows, search suggestions, clearing cookies and cache, autofill for
 addresses and cards, opening `.html` files from Finder, and sending DRM sites (Netflix, Spotify)
 to another browser.

@@ -29,7 +29,7 @@ import { useChatRooms } from './chat-room-store'
 import { setChatRoomMode } from './chat-room-actions'
 import { registerFleetSpaces } from '../spaces/register-spaces'
 import { registerFleetAgentDrive } from '../agent-drive/register-agent-drive'
-import { offerToCloseChatTabs } from '../browser/space-tabs/chat-close-offer'
+import { offerToCloseChatTabs } from '../browser/sidebar-tabs/chat-close-offer'
 
 // A link's "Open in..." menu can take a few seconds to answer; later tabs are not the chat's.
 const CLICK_CLAIM_MS = 15_000

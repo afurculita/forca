@@ -19,9 +19,9 @@ import { useRoomSectionLabels } from './use-room-section-labels'
 import { KIND_ICONS } from './ChatTabChip'
 import { ROOM_FOCUS_RING } from './ChatRoomHeaderControls'
 import { useTabAsleep } from '../spaces/use-tab-asleep'
-import { TabRowMenu } from '../browser/space-tabs/TabRowMenu'
-import { LeftOpenMark } from '../browser/space-tabs/LeftOpenMark'
-import { tabLastSeen } from '../browser/space-tabs/left-open'
+import { TabRowMenu } from '../browser/sidebar-tabs/TabRowMenu'
+import { LeftOpenMark } from '../browser/sidebar-tabs/LeftOpenMark'
+import { tabLastSeen } from '../browser/sidebar-tabs/left-open'
 
 const ROW = cn(
   'flex h-6 w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 text-left text-xs text-muted-foreground hover:bg-accent hover:text-foreground',

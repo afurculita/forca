@@ -8,14 +8,13 @@ import {
   type SpaceInfo,
   type SpaceRows
 } from './space-data'
-import { useSpaceRecords } from './space-records-store'
 import { activeChatFilter } from './space-chat-filter'
 import { NO_ACTIVITY, type SpaceActivity } from './space-activity'
 import { SpaceChatsSection } from './SpaceChatsSection'
 import { ProjectRow } from './SpaceTreeRows'
 import { SpaceFoldersSection } from './SpaceFoldersSection'
 import { SpaceChildWorkspaces, SpaceLineagePath } from './SpaceLineageSection'
-import { SpaceTabsSection } from '../browser/space-tabs/SpaceTabsSection'
+import { SidebarTabsSection } from '../browser/sidebar-tabs/SidebarTabsSection'
 
 function Label({ children }: { children: React.ReactNode }): React.JSX.Element {
   return (
@@ -28,7 +27,7 @@ function Label({ children }: { children: React.ReactNode }): React.JSX.Element {
 const label = (children: React.ReactNode): React.ReactNode => <Label>{children}</Label>
 
 /**
- * Spaces mode: the space on screen, alone. Its header, then Tabs (pages you opened yourself),
+ * Spaces mode: the space on screen, alone. Its header, then Tabs (the tabs of the workspace on screen),
  * all its Chats, its Child workspaces, and Folders (its own folder, plain folders and git repos
  * with their workspaces).
  * The dock and the All sheet move between spaces.
@@ -56,12 +55,10 @@ export function SpaceOverview({
   )
   const pinnedIds = usePinnedSpaces()
   const workspaces = useSpaceWorkspaces(space.id)
-  const homeRepoId = useSpaceRecords((state) => state.records[space.id]?.homeRepoId ?? null)
   const chats = rows.get(space.id) ?? []
   // Today's chats only feed the status badge's "done" count; the Chats list shows them all.
   const today = todayRows(chats, now, finishedAfterMs)
   const spaceIds = spaces.map((entry) => entry.id)
-  const notHome = workspaces.filter((workspace) => workspace.repoId !== homeRepoId)
 
   return (
     <div
@@ -91,13 +88,7 @@ export function SpaceOverview({
       </div>
       <SpaceLineagePath workspaces={workspaces} />
       {top}
-      <SpaceTabsSection
-        space={space}
-        spaces={spaces}
-        workspaces={notHome}
-        chats={chats}
-        label={label}
-      />
+      <SidebarTabsSection space={space} chats={chats} label={label} />
       <SpaceChatsSection
         space={space.id}
         chats={chats}

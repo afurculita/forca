@@ -1,5 +1,5 @@
 import React from 'react'
-import { Ellipsis, LogOut, X } from 'lucide-react'
+import { Copy, Ellipsis, Globe, LogOut, X } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,17 +8,25 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/class-names'
+import { useAppStore } from '@/store/index'
 import { useChatTabOwners } from '../../chat-rooms/tab-owner-store'
 import { closeChipTab } from '../../chat-rooms/chat-chips-actions'
 import { KeepLoadedMenuItem } from '../keep-loaded/KeepLoadedMenuItem'
-import { SpaceTabPinMenuItem } from './SpaceTabPinMenuItem'
+
+/** The page's address, read when a menu item is picked. */
+function pageUrl(worktreeId: string, pageId: string): string | null {
+  return (
+    useAppStore.getState().browserTabsByWorktree[worktreeId]?.find((page) => page.id === pageId)
+      ?.url ?? null
+  )
+}
 
 export const TAB_ROW_BUTTON =
   'grid size-5 shrink-0 place-items-center rounded text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-accent hover:text-foreground focus-visible:opacity-100'
 
 /**
- * The "…" menu of a sidebar tab row (a chat's tree, Open in, Left open): make it a space tab, take
- * it out of its chat, keep a page loaded, close it. `open` is controlled so right-clicking the row
+ * The "…" menu of a sidebar tab row (a chat's tree, Tabs, Left open): copy a page's link or open it
+ * in the default browser, take the tab out of its chat, keep a page loaded, close it. `open` is controlled so right-clicking the row
  * can open it too.
  */
 export function TabRowMenu({
@@ -51,7 +59,33 @@ export function TabRowMenu({
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="min-w-52">
-        <SpaceTabPinMenuItem unifiedTabId={tabId} menuKind="dropdown" />
+        {pageId ? (
+          <>
+            <DropdownMenuItem
+              onSelect={() => {
+                const url = pageUrl(worktreeId, pageId)
+                if (url) {
+                  window.api.ui.writeClipboardText(url)
+                }
+              }}
+            >
+              <Copy className="size-3.5 shrink-0" />
+              Copy Link
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={() => {
+                const url = pageUrl(worktreeId, pageId)
+                if (url) {
+                  void window.api.shell.openUrl(url)
+                }
+              }}
+            >
+              <Globe className="size-3.5 shrink-0" />
+              Open in Default Browser
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+          </>
+        ) : null}
         {inChat ? (
           <DropdownMenuItem
             data-forca-tab-move-out

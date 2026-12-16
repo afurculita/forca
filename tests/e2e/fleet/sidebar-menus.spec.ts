@@ -48,9 +48,12 @@ test('sidebar rows: chats, folders and pages have right-click menus', async ({ o
   await orcaPage.keyboard.press('Escape')
 
   // A page row under Tabs: right-click opens its menu, with Copy Link.
-  const tabs = sidebar.locator(`[data-forca-space-tabs="${first}"]`)
-  await tabs.getByRole('button', { name: 'New space tab' }).click()
-  const tabRow = tabs.locator('[data-forca-space-tab]').first()
+  const tabs = sidebar.locator(`[data-forca-sidebar-tabs="${first}"]`)
+  await tabs.getByRole('button', { name: 'New tab' }).click()
+  const tabRow = tabs
+    .locator('[data-forca-workspace-open-tab]')
+    .filter({ hasText: /New Browser Tab|New Tab|about:blank/ })
+    .first()
   await expect(tabRow).toBeVisible()
   await tabRow.click({ button: 'right' })
   await expect(menu.getByRole('menuitem', { name: 'Copy Link' })).toBeVisible()

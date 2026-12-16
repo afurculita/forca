@@ -4,8 +4,8 @@ import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
 import { activeRepo, shownSpace, turnSpacesOn } from './spaces-e2e-helpers'
 
-// Forca fork only (fleet/SEAMS.md, "Page freeze and Keep loaded"): a space tab stays loaded while
-// you move between workspaces; out of sight a while it is paused and wakes as it was; a tab kept
+// Forca fork only (fleet/SEAMS.md, "Page freeze and Keep loaded"): a page stays loaded while you
+// move between workspaces; out of sight a while it is paused and wakes as it was; a page kept
 // loaded keeps running. The page server counts loads and the page's ticks, so a reload shows up as
 // a second load and a pause as ticks that stop.
 
@@ -52,7 +52,7 @@ function activeWorktree(page: Page): Promise<string> {
   return page.evaluate(() => window.__store?.getState().activeWorktreeId ?? '')
 }
 
-test('a space tab stays loaded, pauses out of sight, and a kept one keeps running', async ({
+test('a page stays loaded, pauses out of sight, and a kept one keeps running', async ({
   orcaPage,
   electronApp
 }) => {
@@ -69,64 +69,60 @@ test('a space tab stays loaded, pauses out of sight, and a kept one keeps runnin
     await expect.poll(() => shownSpace(orcaPage)).toBe(first)
 
     const overview = orcaPage.locator(`[data-forca-space-overview="${first}"]`)
-    const tabs = overview.locator(`[data-forca-space-tabs="${first}"]`)
-    await tabs.getByRole('button', { name: 'New space tab' }).click()
-    const homeId =
-      (await orcaPage
-        .locator('[data-forca-space-folders] [data-forca-space-home]')
-        .getAttribute('data-forca-space-home')) ?? ''
-    expect(homeId).toBeTruthy()
-    const pageTab = await orcaPage.evaluate(
-      ({ homeId, url }) =>
-        window.__store?.getState().createBrowserTab(homeId, url, {
+    const pageId = await orcaPage.evaluate(
+      ({ main, url }) =>
+        window.__store?.getState().createBrowserTab(main, url, {
           browserRuntimeEnvironmentId: null
         })?.id ?? '',
-      { homeId, url: `${base}/space` }
+      { main, url: `${base}/space` }
     )
-    const row = tabs.locator(`[data-forca-space-tab="${pageTab}"]`)
-    const pane = orcaPage.locator(`[data-forca-space-side-pane="${first}"]`)
-    const workspace = (name: string) =>
-      overview
-        .locator('[data-forca-space-folders] [data-forca-space-workspace]')
-        .filter({ hasText: name })
+    const tabOf = (): Promise<string> =>
+      orcaPage.evaluate(
+        ({ main, pageId }) =>
+          window.__store
+            ?.getState()
+            .unifiedTabsByWorktree[main]?.find((tab) => tab.entityId === pageId)?.id ?? '',
+        { main, pageId }
+      )
+    await expect.poll(tabOf).not.toBe('')
+    const row = overview.locator(`[data-forca-workspace-open-tab="${await tabOf()}"]`)
+    const secondary = overview
+      .locator('[data-forca-space-folders] [data-forca-space-workspace]')
+      .filter({ hasText: 'e2e-secondary' })
+    const away = async (): Promise<void> => {
+      await secondary.click()
+      await expect.poll(() => activeWorktree(orcaPage)).not.toBe(main)
+    }
+    const back = async (): Promise<void> => {
+      await overview.locator(`[data-forca-space-workspace="${main}"]`).first().click()
+      await expect.poll(() => activeWorktree(orcaPage)).toBe(main)
+    }
 
     await row.click()
-    await expect(pane).toBeVisible()
     await expect.poll(hits).toBe(1)
 
-    // To the space's other workspace and back: the pane follows, the page stays loaded.
-    await workspace('e2e-secondary').click()
-    await expect.poll(() => activeWorktree(orcaPage)).not.toBe(main)
-    await expect(pane).toBeVisible()
-    await overview.locator(`[data-forca-space-workspace="${main}"]`).first().click()
-    await expect.poll(() => activeWorktree(orcaPage)).toBe(main)
-
-    // Pane closed, then opened again: still the same loaded page.
-    await pane.getByRole('button', { name: 'Close the side pane' }).click()
-    await expect(pane).toBeHidden()
-    await workspace('e2e-secondary').click()
-    await expect.poll(() => activeWorktree(orcaPage)).not.toBe(main)
-    await row.click()
-    await expect(pane).toBeVisible()
+    // To the space's other workspace and straight back: the page stays loaded.
+    await away()
+    await back()
     await orcaPage.waitForTimeout(1500)
     expect(hits()).toBe(1)
     expect(await tickRate(orcaPage, ticks)).toBeGreaterThan(5)
 
     // Out of sight a while: paused, nothing on it runs. Shown again: it carries on, no reload.
-    await pane.getByRole('button', { name: 'Close the side pane' }).click()
+    await away()
     await orcaPage.waitForTimeout(3000)
     expect(await tickRate(orcaPage, ticks)).toBe(0)
-    await row.click()
-    await expect(pane).toBeVisible()
+    await back()
     await expect.poll(() => tickRate(orcaPage, ticks)).toBeGreaterThan(5)
     expect(hits()).toBe(1)
 
     // Kept loaded: out of sight, it keeps running.
     await row.click({ button: 'right' })
     await orcaPage.getByRole('menuitem', { name: 'Keep loaded' }).click()
-    await pane.getByRole('button', { name: 'Close the side pane' }).click()
+    await away()
     await orcaPage.waitForTimeout(3000)
     expect(await tickRate(orcaPage, ticks)).toBeGreaterThan(5)
+    await back()
     await row.click({ button: 'right' })
     await expect(orcaPage.getByRole('menuitem', { name: 'Stop keeping loaded' })).toBeVisible()
     await orcaPage.keyboard.press('Escape')
