@@ -19,6 +19,8 @@ import { closeChipTab } from '../../chat-rooms/chat-chips-actions'
 import { TabRowMenu, TAB_ROW_BUTTON } from './TabRowMenu'
 import { LeftOpenMark } from './LeftOpenMark'
 import { tabLastSeen } from './left-open'
+import { groupTabRows, sortTabRows } from './tab-tidy'
+import { useTabTidy } from './tab-tidy-store'
 import { useSpaceTabPins } from './space-tab-pins-store'
 import { workspaceOpenTabs } from './workspace-open-tabs'
 import type { SpaceTabRef } from './space-tab-pins'
@@ -41,6 +43,8 @@ type Row = {
   loading: boolean
   shown: boolean
   lastSeen: number
+  url: string | null
+  openedAt: number
 }
 
 export type WorkspaceOpenTabsView = { worktreeId: string; name: string; rows: Row[] } | null
@@ -115,7 +119,9 @@ export function useWorkspaceOpenTabs(
           favicon: page?.faviconUrl ?? null,
           loading: page?.loading ?? false,
           shown: groups.some((group) => group.activeTabId === tab.id),
-          lastSeen: tabLastSeen(tab)
+          lastSeen: tabLastSeen(tab),
+          url: page?.url ?? null,
+          openedAt: tab.createdAt
         }
       })
     }
@@ -131,10 +137,19 @@ export function WorkspaceOpenTabRows({
   view: WorkspaceOpenTabsView
 }): React.JSX.Element | null {
   const [menuTabId, setMenuTabId] = React.useState<string | null>(null)
+  const sort = useTabTidy((state) => state.sort)
+  const grouping = useTabTidy((state) => state.group)
   if (!view || view.rows.length === 0) {
     return null
   }
   const { worktreeId } = view
+  const groups = groupTabRows(
+    sortTabRows(
+      view.rows.map((row) => ({ ...row, title: row.label })),
+      sort
+    ),
+    grouping
+  )
   const show = (tabId: string): void => {
     useAppStore.getState().activateTab(tabId, { worktreeId })
   }
@@ -143,66 +158,71 @@ export function WorkspaceOpenTabRows({
       <div className="truncate px-2.5 pt-2 pb-0.5 text-[11px] text-muted-foreground">
         Open in {view.name || 'this workspace'}
       </div>
-      <div className="flex flex-col gap-px px-1">
-        {view.rows.map((row) => {
-          const Icon = KIND_ICONS[row.kind]
-          return (
-            <div
-              key={row.tabId}
-              data-forca-workspace-open-tab={row.tabId}
-              role="button"
-              tabIndex={0}
-              onClick={() => show(row.tabId)}
-              onContextMenu={(event) => {
-                event.preventDefault()
-                setMenuTabId(row.tabId)
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
+      {groups.map((group) => (
+        <div key={group.label ?? ''} className="flex flex-col gap-px px-1">
+          {group.label ? (
+            <div className="px-1.5 pt-1 text-[10.5px] text-muted-foreground/80">{group.label}</div>
+          ) : null}
+          {group.rows.map((row) => {
+            const Icon = KIND_ICONS[row.kind]
+            return (
+              <div
+                key={row.tabId}
+                data-forca-workspace-open-tab={row.tabId}
+                role="button"
+                tabIndex={0}
+                onClick={() => show(row.tabId)}
+                onContextMenu={(event) => {
                   event.preventDefault()
-                  show(row.tabId)
-                }
-              }}
-              className={cn(
-                'group flex h-7 min-w-0 cursor-default items-center gap-2 rounded-md px-1.5 text-[12.5px] text-foreground/85 outline-none hover:bg-accent/60 focus-visible:ring-1 focus-visible:ring-ring',
-                row.shown && 'bg-accent text-foreground'
-              )}
-            >
-              {row.pageId ? (
-                <BrowserFavicon
-                  faviconUrl={row.favicon}
-                  loading={row.loading}
-                  className="size-4 shrink-0"
-                  fallbackClassName="text-muted-foreground"
-                />
-              ) : (
-                <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-              )}
-              <span className="min-w-0 flex-1 truncate">{row.label}</span>
-              <LeftOpenMark lastSeen={row.lastSeen} pageId={row.pageId} />
-              <TabRowMenu
-                worktreeId={worktreeId}
-                tabId={row.tabId}
-                pageId={row.pageId}
-                inChat={false}
-                open={menuTabId === row.tabId}
-                onOpenChange={(open) => setMenuTabId(open ? row.tabId : null)}
-              />
-              <button
-                type="button"
-                aria-label="Close tab"
-                onClick={(event) => {
-                  event.stopPropagation()
-                  closeChipTab(worktreeId, row.tabId)
+                  setMenuTabId(row.tabId)
                 }}
-                className={TAB_ROW_BUTTON}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    show(row.tabId)
+                  }
+                }}
+                className={cn(
+                  'group flex h-7 min-w-0 cursor-default items-center gap-2 rounded-md px-1.5 text-[12.5px] text-foreground/85 outline-none hover:bg-accent/60 focus-visible:ring-1 focus-visible:ring-ring',
+                  row.shown && 'bg-accent text-foreground'
+                )}
               >
-                <X className="size-3.5" />
-              </button>
-            </div>
-          )
-        })}
-      </div>
+                {row.pageId ? (
+                  <BrowserFavicon
+                    faviconUrl={row.favicon}
+                    loading={row.loading}
+                    className="size-4 shrink-0"
+                    fallbackClassName="text-muted-foreground"
+                  />
+                ) : (
+                  <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                )}
+                <span className="min-w-0 flex-1 truncate">{row.label}</span>
+                <LeftOpenMark lastSeen={row.lastSeen} pageId={row.pageId} />
+                <TabRowMenu
+                  worktreeId={worktreeId}
+                  tabId={row.tabId}
+                  pageId={row.pageId}
+                  inChat={false}
+                  open={menuTabId === row.tabId}
+                  onOpenChange={(open) => setMenuTabId(open ? row.tabId : null)}
+                />
+                <button
+                  type="button"
+                  aria-label="Close tab"
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    closeChipTab(worktreeId, row.tabId)
+                  }}
+                  className={TAB_ROW_BUTTON}
+                >
+                  <X className="size-3.5" />
+                </button>
+              </div>
+            )
+          })}
+        </div>
+      ))}
     </div>
   )
 }
