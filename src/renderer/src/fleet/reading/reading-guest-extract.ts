@@ -117,9 +117,33 @@ export function extractReadingInGuest(
         tool.push(at, part.kind === 'list' ? { ...part, text: '' } : part)
       }
     },
+    /** The image the page shows: the live one's loaded source, so lazy images work too. */
     image(node: Element): string {
       const img = node.tagName === 'IMG' ? node : node.querySelector('img')
-      return img ? tool.url(img.getAttribute('src')) : ''
+      if (!img) {
+        return ''
+      }
+      const live = originals.get(img)
+      const loaded = live instanceof HTMLImageElement ? live.currentSrc : ''
+      return tool.url(loaded || img.getAttribute('src') || img.getAttribute('data-src'))
+    },
+    /**
+     * A table's own rows (not a nested table's), its caption as its text, and whether its first
+     * row names the columns.
+     */
+    table(node: Element, caption: string): void {
+      const own = Array.from(node.querySelectorAll('tr')).filter((row) => {
+        return row.closest('table') === node
+      })
+      const rows = own.map((row) => Array.from(row.children).map((cell) => tool.text(cell)))
+      const first = own[0]
+      const header =
+        first !== undefined &&
+        (first.parentElement?.tagName === 'THEAD' ||
+          Array.from(first.children).every((cell) => cell.tagName === 'TH'))
+      const named = node.querySelector('caption')
+      const text = caption || (named && named.closest('table') === node ? tool.text(named) : '')
+      tool.push(node, { kind: 'table', rows, text, header })
     },
     push(node: Element, block: Record<string, unknown>): void {
       blocks.push({ ...block, top: tool.top(node) })
@@ -155,17 +179,29 @@ export function extractReadingInGuest(
           .map((child) => tool.text(child))
         tool.push(node, { kind: 'list', ordered: tag === 'OL', items, text: '' })
       } else if (tag === 'DL') {
-        const items = Array.from(node.children)
-          .filter((child) => child.tagName === 'DT' || child.tagName === 'DD')
-          .map((child) => tool.text(child))
-        tool.push(node, { kind: 'list', ordered: false, items, text: '' })
+        const parts = Array.from(node.children).filter(
+          (child) => child.tagName === 'DT' || child.tagName === 'DD'
+        )
+        // Term and value pairs (spec sheets, metadata) read best as a two-column table.
+        const pairs =
+          parts.length >= 4 &&
+          parts.every((child, index) => {
+            return child.tagName === (index % 2 === 0 ? 'DT' : 'DD')
+          })
+        if (pairs) {
+          const rows: string[][] = []
+          for (let index = 0; index < parts.length; index += 2) {
+            rows.push([tool.text(parts[index]), tool.text(parts[index + 1])])
+          }
+          tool.push(node, { kind: 'table', rows, text: '', header: false })
+        } else {
+          const items = parts.map((child) => tool.text(child))
+          tool.push(node, { kind: 'list', ordered: false, items, text: '' })
+        }
       } else if (tag === 'PRE') {
         tool.push(node, { kind: 'code', text: node.textContent ?? '' })
       } else if (tag === 'TABLE') {
-        const rows = Array.from(node.querySelectorAll('tr')).map((row) =>
-          Array.from(row.children).map((cell) => tool.text(cell))
-        )
-        tool.push(node, { kind: 'table', rows, text: '' })
+        tool.table(node, '')
       } else if (tag === 'BLOCKQUOTE') {
         for (const part of kit.parts(node)) {
           tool.push(node, part.kind === 'para' ? { ...part, kind: 'quote' } : part)
@@ -177,6 +213,12 @@ export function extractReadingInGuest(
           return
         }
         const caption = node.querySelector('figcaption')
+        const table = node.querySelector('table')
+        // A captioned table ("Table 2: ...") is a table, with the caption as its text.
+        if (table && !node.querySelector('img')) {
+          tool.table(table, caption ? tool.text(caption) : '')
+          return
+        }
         const img = tag === 'IMG' ? node : node.querySelector('img')
         const text = caption ? tool.text(caption) : (img?.getAttribute('alt') ?? '').trim()
         tool.push(node, { kind: 'figure', src: tool.image(node), text })

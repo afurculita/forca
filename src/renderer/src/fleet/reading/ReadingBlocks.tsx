@@ -54,14 +54,17 @@ const HEADING_CLASS: Record<number, string> = {
 export function ReadingBlockView({
   block,
   onLink,
-  copyable = false
+  copyable = false,
+  echo = false
 }: {
   block: ReadingBlock
   onLink: OnLink
   /** Docs shape: code blocks get a copy button. */
   copyable?: boolean
+  /** A second showing of a block that stays in place (a paper's key result): no block id. */
+  echo?: boolean
 }): React.JSX.Element {
-  const data = { 'data-reading-block': block.id }
+  const data = echo ? {} : { 'data-reading-block': block.id }
   switch (block.kind) {
     case 'heading':
       return (
@@ -114,11 +117,16 @@ export function ReadingBlockView({
             className="w-full border-collapse text-[0.8em] leading-[1.45]"
             style={{ fontFamily: READING_SANS }}
           >
+            {block.text ? (
+              <caption className="pb-1.5 text-start text-[color:var(--rd-muted)]">
+                {block.text}
+              </caption>
+            ) : null}
             <tbody>
               {(block.rows ?? []).map((row, rowIndex) => (
                 <tr
                   key={rowIndex}
-                  className={`border-b border-[color:var(--rd-rule)] ${rowIndex === 0 ? 'font-semibold' : ''}`}
+                  className={`border-b border-[color:var(--rd-rule)] ${rowIndex === 0 && block.header !== false ? 'font-semibold' : ''}`}
                 >
                   {row.map((cell, cellIndex) => (
                     <td key={cellIndex} className="px-2 py-1.5 align-top">

@@ -1,5 +1,5 @@
 // Forca fork: how a shape and the agent's plan arrange the reading view (fleet/plans/reading-mode.md,
-// step 2). Blocks are moved, folded or hidden; their text is never changed.
+// steps 2 and 3). Blocks are moved, folded or hidden; their text is never changed.
 import type {
   ReadingOutlineItem,
   ReadingPlan,
@@ -7,10 +7,11 @@ import type {
   ReadingSummaryItem
 } from '../../../../shared/fleet/reading/reading-plan'
 import type { ReadingArticle, ReadingBlock } from './reading-article'
+import { layoutShape, type ReadingFoldHint, type ReadingShapeTop } from './reading-shapes'
 
 export type ReadingRow =
-  | { kind: 'block'; block: ReadingBlock; check: boolean }
-  | { kind: 'fold'; key: string; label: string; blocks: ReadingBlock[] }
+  | { kind: 'block'; block: ReadingBlock; check: boolean; pull?: boolean }
+  | { kind: 'fold'; key: string; label: string; blocks: ReadingBlock[]; hint?: ReadingFoldHint }
 
 export type ReadingArrangement = {
   shape: ReadingShape
@@ -24,7 +25,14 @@ export type ReadingArrangement = {
   rows: ReadingRow[]
   /** Code blocks get a copy button. */
   copyCode: boolean
+  /** Product, paper and news: their parts above the text. */
+  top: ReadingShapeTop | null
 }
+
+type FoldRow = Extract<ReadingRow, { kind: 'fold' }>
+
+/** Shapes whose outline is the page's own headings when the plan gives none. */
+const HEADING_OUTLINE = new Set<ReadingShape>(['article', 'docs', 'paper'])
 
 const MAX_LOCAL_OUTLINE = 40
 
@@ -62,11 +70,25 @@ export function arrangeReading(
   const foldOf = new Map<string, number>()
   use?.fold.forEach((group, index) => group.ids.forEach((id) => foldOf.set(id, index)))
 
+  const taken = new Set([...liftIds, ...hidden, ...foldOf.keys()])
+  const layout = layoutShape(article, use, shape, taken)
+
   const lifted: ReadingBlock[] = []
   const rows: ReadingRow[] = []
-  const folds = new Map<number, Extract<ReadingRow, { kind: 'fold' }>>()
+  const folds = new Map<string, FoldRow>()
+  // The fold sits where its first block was.
+  const addToFold = (key: string, block: ReadingBlock, make: () => Omit<FoldRow, 'blocks'>) => {
+    const fold = folds.get(key)
+    if (fold) {
+      fold.blocks.push(block)
+      return
+    }
+    const next: FoldRow = { ...make(), blocks: [block] }
+    folds.set(key, next)
+    rows.push(next)
+  }
   for (const block of article.blocks) {
-    if (hidden.has(block.id)) {
+    if (hidden.has(block.id) || layout.moved.has(block.id)) {
       continue
     }
     if (liftIds.has(block.id)) {
@@ -74,40 +96,39 @@ export function arrangeReading(
       continue
     }
     const foldIndex = foldOf.get(block.id)
-    if (foldIndex === undefined) {
-      rows.push({ kind: 'block', block, check: checks.has(block.id) })
-      continue
+    const local = layout.folds.get(block.id)
+    if (foldIndex !== undefined) {
+      const key = `fold-${foldIndex}`
+      addToFold(key, block, () => ({
+        kind: 'fold',
+        key,
+        label: use?.fold[foldIndex]?.label ?? ''
+      }))
+    } else if (local) {
+      addToFold(local.key, block, () => ({ kind: 'fold', ...local }))
+    } else {
+      const pull = layout.pull.has(block.id)
+      rows.push({ kind: 'block', block, check: checks.has(block.id), ...(pull ? { pull } : {}) })
     }
-    const fold = folds.get(foldIndex)
-    if (fold) {
-      fold.blocks.push(block)
-      continue
-    }
-    // The fold sits where its first block was.
-    const next: Extract<ReadingRow, { kind: 'fold' }> = {
-      kind: 'fold',
-      key: `fold-${foldIndex}`,
-      label: use?.fold[foldIndex]?.label ?? '',
-      blocks: [block]
-    }
-    folds.set(foldIndex, next)
-    rows.push(next)
   }
 
-  const planOutline = use?.outline ?? []
+  // A block moved up into the shape's top parts is not a place in the text to go to.
+  const planOutline = (use?.outline ?? []).filter((item) => !layout.moved.has(item.id))
   const outline =
-    planOutline.length > 0
-      ? planOutline
-      : shape === 'article' || shape === 'docs'
-        ? headingOutline(article)
-        : []
+    planOutline.length > 0 ? planOutline : HEADING_OUTLINE.has(shape) ? headingOutline(article) : []
+  const top = layout.top
+  // The abstract and the key facts say what a summary would; one is enough.
+  const ownSummary =
+    (top?.kind === 'paper' && top.abstract.length > 0) ||
+    (top?.kind === 'news' && top.facts.length > 0)
   return {
     shape,
-    summary: use?.summary ?? [],
+    summary: ownSummary ? [] : (use?.summary ?? []),
     outline: outline.length >= 2 ? outline : [],
-    outlinePinned: shape === 'docs',
+    outlinePinned: shape === 'docs' || shape === 'paper',
     lifted,
     rows,
-    copyCode: shape === 'docs'
+    copyCode: shape === 'docs',
+    top
   }
 }

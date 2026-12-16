@@ -1,5 +1,5 @@
 // Forca fork: "Aa" at the top right of the reading view: text size, font, width and theme, for every
-// page (fleet/plans/reading-mode.md, step 1), and "Show as" to change this page's shape (step 2).
+// page (fleet/plans/reading-mode.md, step 1), and "Show as" to change this page's shape (steps 2, 3).
 import { Minus, Plus } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
@@ -29,7 +29,8 @@ function Segments<T extends string>({
   value,
   options,
   onChange,
-  fill = false
+  fill = false,
+  grid = false
 }: {
   name: string
   value: T
@@ -37,9 +38,17 @@ function Segments<T extends string>({
   onChange: (value: T) => void
   /** Spread the options over the whole row. */
   fill?: boolean
+  /** Four to a row, for a long list. */
+  grid?: boolean
 }): React.JSX.Element {
   return (
-    <div className={cn('flex rounded-md bg-accent p-0.5', fill && 'w-full')}>
+    <div
+      className={cn(
+        'rounded-md bg-accent p-0.5',
+        grid ? 'grid grid-cols-4 gap-0.5' : 'flex',
+        fill && 'w-full'
+      )}
+    >
       {options.map((option) => (
         <button
           key={option.value}
@@ -82,6 +91,9 @@ export function ReadingLookMenu({
     { value: 'docs', label: t('fleet.reading.shapeDocs', 'Docs') },
     { value: 'thread', label: t('fleet.reading.shapeThread', 'Thread') },
     { value: 'howto', label: t('fleet.reading.shapeHowto', 'How-to') },
+    { value: 'product', label: t('fleet.reading.shapeProduct', 'Product') },
+    { value: 'paper', label: t('fleet.reading.shapePaper', 'Paper') },
+    { value: 'news', label: t('fleet.reading.shapeNews', 'News') },
     { value: 'plain', label: t('fleet.reading.shapePlain', 'Plain') }
   ]
   const look = useReadingLook((s) => s.look)
@@ -196,7 +208,7 @@ export function ReadingLookMenu({
             <span className="text-xs text-muted-foreground">
               {t('fleet.reading.showAs', 'Show as')}
             </span>
-            <Segments name="shape" value={shape} options={shapes} onChange={onShape} fill />
+            <Segments name="shape" value={shape} options={shapes} onChange={onShape} fill grid />
           </div>
         </div>
       </PopoverContent>
