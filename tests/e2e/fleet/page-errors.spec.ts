@@ -1,5 +1,4 @@
 import { createServer, type Server } from 'node:http'
-import type { AddressInfo } from 'node:net'
 import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
@@ -25,8 +24,11 @@ async function startServer(): Promise<{ server: Server; base: string }> {
     }
   })
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
-  const { port } = server.address() as AddressInfo
-  return { server, base: `http://127.0.0.1:${port}` }
+  const address = server.address()
+  if (!address || typeof address === 'string') {
+    throw new Error('test server has no port')
+  }
+  return { server, base: `http://127.0.0.1:${address.port}` }
 }
 
 function openPage(page: Page, url: string): Promise<string> {
