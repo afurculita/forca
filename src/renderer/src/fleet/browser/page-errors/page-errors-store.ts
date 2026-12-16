@@ -1,0 +1,58 @@
+import { useSyncExternalStore } from 'react'
+import type { FleetPageErrorCounts } from '../../../../../shared/fleet/page-errors'
+
+// Forca fork (LOCAL-262): error counts per browser page, sent by main (src/main/fleet/browser/page-errors.ts).
+
+type Counts = { console: number; requests: number }
+
+const byPageId = new Map<string, Counts>()
+const listeners = new Set<() => void>()
+
+function apply(event: FleetPageErrorCounts): void {
+  if (event.console === 0 && event.requests === 0) {
+    byPageId.delete(event.browserPageId)
+  } else {
+    byPageId.set(event.browserPageId, { console: event.console, requests: event.requests })
+  }
+  for (const listener of listeners) {
+    listener()
+  }
+}
+
+/** Listens for counts from main. Called once when the window starts. */
+export function registerFleetPageErrors(): () => void {
+  const api = window.api.fleet?.pageErrors
+  if (!api) {
+    return () => {}
+  }
+  void api.list().then((all) => all.forEach(apply))
+  return api.onChanged(apply)
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+/** Sum of the counts over `pageIds`, as `console,requests`: a string keeps the snapshot stable. */
+function totalsKey(pageIds: readonly string[]): string {
+  let consoleErrors = 0
+  let requests = 0
+  for (const id of pageIds) {
+    const counts = byPageId.get(id)
+    consoleErrors += counts?.console ?? 0
+    requests += counts?.requests ?? 0
+  }
+  return `${consoleErrors},${requests}`
+}
+
+export function usePageErrorTotals(pageIds: readonly string[]): Counts {
+  const key = useSyncExternalStore(subscribe, () => totalsKey(pageIds))
+  const [consoleErrors = 0, requests = 0] = key.split(',').map(Number)
+  return { console: consoleErrors, requests }
+}
+
+/** The first of `pageIds` with any error, for opening its DevTools. */
+export function firstPageWithErrors(pageIds: readonly string[]): string | null {
+  return pageIds.find((id) => byPageId.has(id)) ?? null
+}
