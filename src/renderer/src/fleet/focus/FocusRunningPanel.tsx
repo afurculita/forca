@@ -28,7 +28,8 @@ export function FocusRunningPanel({
   return (
     <div className="flex flex-col gap-2.5" data-forca-focus-running={phase}>
       <div
-        className={`rounded-xl px-3 py-2.5 ${phase === 'focus' ? '' : 'forca-focus-break'}`}
+        className="rounded-xl px-3 py-2.5"
+        data-forca-focus-break-look={phase === 'focus' ? undefined : ''}
         style={phase === 'focus' ? moodGradient(session.mood) : undefined}
       >
         <div className="text-[11px] font-semibold opacity-90">

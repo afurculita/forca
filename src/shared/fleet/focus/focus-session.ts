@@ -147,17 +147,21 @@ export function formatFocusClock(ms: number): string {
     : `${minutes}:${seconds}`
 }
 
+/** A plain object read from storage, so its fields can be checked one by one. */
+export function isStoredRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 export function isFocusMood(value: unknown): value is FocusMood {
   return typeof value === 'string' && (FOCUS_MOODS as readonly string[]).includes(value)
 }
 
 /** A stored session, or null when it is not one (an older or broken value). */
 export function parseFocusSession(value: unknown): FocusSession | null {
-  if (typeof value !== 'object' || value === null) {
+  if (!isStoredRecord(value)) {
     return null
   }
-  const raw = value as Record<string, unknown>
-  const { id, mood, task, minutes, breakMinutes, quietAgents, startedAt } = raw
+  const { id, mood, task, minutes, breakMinutes, quietAgents, startedAt } = value
   if (
     typeof id !== 'string' ||
     !isFocusMood(mood) ||
@@ -216,11 +220,10 @@ export type FocusHeldNotice = {
 }
 
 export function parseFocusHeldNotice(value: unknown): FocusHeldNotice | null {
-  if (typeof value !== 'object' || value === null) {
+  if (!isStoredRecord(value)) {
     return null
   }
-  const raw = value as Record<string, unknown>
-  const { id, at, title, kind, worktreeId, paneKey } = raw
+  const { id, at, title, kind, worktreeId, paneKey } = value
   if (
     typeof id !== 'string' ||
     typeof at !== 'number' ||

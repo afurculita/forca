@@ -25,12 +25,20 @@ export function ForcaFocusPill(): React.JSX.Element {
   const setOpen = useFocus((state) => state.setPopoverOpen)
   const now = useFocusNow()
   const phase = session ? focusPhaseAt(session, now) : null
+  const pillStyle: CSSProperties & { '--forca-focus-accent'?: string } = session
+    ? {
+        ...(phase === 'focus' ? moodGradient(session.mood) : {}),
+        '--forca-focus-accent': moodAccent(session.mood)
+      }
+    : {}
+  const ringStyle: CSSProperties & { '--forca-focus-progress'?: number } = session
+    ? { '--forca-focus-progress': focusPhaseProgress(session, now) }
+    : {}
 
   const trigger = !session ? (
     <button
       type="button"
       className="sidebar-toggle"
-      style={{ WebkitAppRegion: 'no-drag' } as CSSProperties}
       aria-label={t('fleet.focus.open', 'Focus')}
       data-forca-focus-pill="idle"
     >
@@ -39,19 +47,12 @@ export function ForcaFocusPill(): React.JSX.Element {
   ) : (
     <button
       type="button"
-      className={`forca-focus-pill ml-1 ${phase === 'focus' ? '' : 'forca-focus-break'}`}
-      style={
-        {
-          ...(phase === 'focus' ? moodGradient(session.mood) : {}),
-          '--forca-focus-accent': moodAccent(session.mood)
-        } as CSSProperties
-      }
+      className="ml-1"
+      style={pillStyle}
+      data-forca-focus-break-look={phase === 'focus' ? undefined : ''}
       data-forca-focus-pill={phase ?? 'idle'}
     >
-      <span
-        className="forca-focus-ring"
-        style={{ '--forca-focus-progress': focusPhaseProgress(session, now) } as CSSProperties}
-      />
+      <span data-forca-focus-ring="" style={ringStyle} />
       <span>
         {phase === 'focus'
           ? formatFocusClock(focusPhaseLeftMs(session, now))
@@ -82,7 +83,7 @@ export function ForcaFocusPill(): React.JSX.Element {
       <PopoverContent
         align="start"
         sideOffset={6}
-        className="w-72 p-3"
+        className="w-72"
         data-forca-focus-popover=""
         // Focus going back to the pill would open its tooltip under the closed popover.
         onCloseAutoFocus={(event) => event.preventDefault()}

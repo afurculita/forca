@@ -5,6 +5,7 @@ import { create } from 'zustand'
 import {
   FOCUS_MOOD_PRESETS,
   isFocusMood,
+  isStoredRecord,
   newFocusSession,
   parseFocusHeldNotice,
   parseFocusSession,
@@ -29,9 +30,9 @@ type Saved = {
 }
 
 function parseSaved(value: unknown): Saved {
-  const raw = typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {}
+  const raw = isStoredRecord(value) ? value : {}
   const held: Record<string, FocusHeldNotice> = {}
-  if (typeof raw.held === 'object' && raw.held !== null) {
+  if (isStoredRecord(raw.held)) {
     for (const [key, entry] of Object.entries(raw.held)) {
       const notice = parseFocusHeldNotice(entry)
       if (notice) {
