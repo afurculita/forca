@@ -24,6 +24,10 @@ import { SpaceTabRefRows, useHasSpaceTabRefs } from './SpaceTabRefRows'
 import { KeepLoadedMenuItem } from '../keep-loaded/KeepLoadedMenuItem'
 import { WorkspaceOpenTabRows, useWorkspaceOpenTabs } from './WorkspaceOpenTabRows'
 import { LeftOpenReview } from './LeftOpenReview'
+import { TabAutoTidy, TabsTidyMenu } from './TabsTidyMenu'
+import { groupTabRows, sortTabRows } from './tab-tidy'
+import { useTabTidy } from './tab-tidy-store'
+import { tabLastSeen } from './left-open'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 
 const EMPTY: readonly BrowserWorkspace[] = []
@@ -171,6 +175,28 @@ export function SpaceTabsSection({
     homeId ? (all[homeId] ?? EMPTY) : EMPTY
   )
   const shownTabId = useShownTabId(homeId)
+  const sort = useTabTidy((state) => state.sort)
+  const grouping = useTabTidy((state) => state.group)
+  const homeTabs = useAppStoreKey('unifiedTabsByWorktree', (all) =>
+    homeId ? all[homeId] : undefined
+  )
+  const ordered = groupTabRows(
+    sortTabRows(
+      tabs.map((tab) => {
+        const strip = homeTabs?.find((entry) => entry.entityId === tab.id)
+        return {
+          tab,
+          title: tab.title || host(tab.url) || 'New Tab',
+          url: tab.url,
+          kind: 'browser',
+          openedAt: strip?.createdAt ?? 0,
+          lastSeen: strip ? tabLastSeen(strip) : 0
+        }
+      }),
+      sort
+    ),
+    grouping
+  )
   const openHere = useWorkspaceOpenTabs(space.id, homeId, chats)
   const hasRefs = useHasSpaceTabRefs(space.id, homeId) || (openHere?.rows.length ?? 0) > 0
   const [menuTabId, setMenuTabId] = React.useState<string | null>(null)
@@ -185,6 +211,8 @@ export function SpaceTabsSection({
           <span>Tabs</span>
           <span className="ms-auto flex items-center gap-1">
             <LeftOpenReview space={space.id} chats={chats} />
+            <TabsTidyMenu space={space.id} chats={chats} />
+            <TabAutoTidy space={space.id} chats={chats} />
             <button
               type="button"
               aria-label="New space tab"
@@ -206,66 +234,75 @@ export function SpaceTabsSection({
           No tabs yet. Pages you open yourself land here.
         </button>
       ) : (
-        <div className="flex flex-col gap-px px-1">
-          {tabs.map((tab) => {
-            const shown = tab.id === shownTabId
-            return (
-              <div
-                key={tab.id}
-                data-forca-space-tab={tab.id}
-                role="button"
-                tabIndex={0}
-                title={tab.url}
-                onClick={() => homeId && showSpaceTab(space.id, homeId, tab.id)}
-                onContextMenu={(event) => {
-                  event.preventDefault()
-                  setMenuTabId(tab.id)
-                }}
-                onKeyDown={(event) => {
-                  if ((event.key === 'Enter' || event.key === ' ') && homeId) {
-                    event.preventDefault()
-                    showSpaceTab(space.id, homeId, tab.id)
-                  }
-                }}
-                className={cn(
-                  'group flex h-7 min-w-0 cursor-default items-center gap-2 rounded-md px-1.5 text-[12.5px] text-foreground/85 outline-none hover:bg-accent/60 focus-visible:ring-1 focus-visible:ring-ring',
-                  shown && 'bg-accent text-foreground'
-                )}
-              >
-                <BrowserFavicon
-                  faviconUrl={tab.faviconUrl}
-                  loading={tab.loading}
-                  className="size-4 shrink-0"
-                  fallbackClassName="text-muted-foreground"
-                />
-                <span className="min-w-0 flex-1 truncate">
-                  {tab.title || host(tab.url) || 'New Tab'}
-                </span>
-                <MoveMenu
-                  tab={tab}
-                  space={space}
-                  spaces={spaces}
-                  workspaces={workspaces}
-                  open={menuTabId === tab.id}
-                  onOpenChange={(open) => setMenuTabId(open ? tab.id : null)}
-                />
-                <button
-                  type="button"
-                  aria-label="Close tab"
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    useAppStore
-                      .getState()
-                      .closeBrowserTab(tab.id, { preserveWorktreeSelection: true })
-                  }}
-                  className="grid size-5 shrink-0 place-items-center rounded text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-accent hover:text-foreground focus-visible:opacity-100"
-                >
-                  <X className="size-3.5" />
-                </button>
-              </div>
-            )
-          })}
-        </div>
+        <>
+          {ordered.map((group) => (
+            <div key={group.label ?? ''} className="flex flex-col gap-px px-1">
+              {group.label ? (
+                <div className="px-1.5 pt-1 text-[10.5px] text-muted-foreground/80">
+                  {group.label}
+                </div>
+              ) : null}
+              {group.rows.map(({ tab }) => {
+                const shown = tab.id === shownTabId
+                return (
+                  <div
+                    key={tab.id}
+                    data-forca-space-tab={tab.id}
+                    role="button"
+                    tabIndex={0}
+                    title={tab.url}
+                    onClick={() => homeId && showSpaceTab(space.id, homeId, tab.id)}
+                    onContextMenu={(event) => {
+                      event.preventDefault()
+                      setMenuTabId(tab.id)
+                    }}
+                    onKeyDown={(event) => {
+                      if ((event.key === 'Enter' || event.key === ' ') && homeId) {
+                        event.preventDefault()
+                        showSpaceTab(space.id, homeId, tab.id)
+                      }
+                    }}
+                    className={cn(
+                      'group flex h-7 min-w-0 cursor-default items-center gap-2 rounded-md px-1.5 text-[12.5px] text-foreground/85 outline-none hover:bg-accent/60 focus-visible:ring-1 focus-visible:ring-ring',
+                      shown && 'bg-accent text-foreground'
+                    )}
+                  >
+                    <BrowserFavicon
+                      faviconUrl={tab.faviconUrl}
+                      loading={tab.loading}
+                      className="size-4 shrink-0"
+                      fallbackClassName="text-muted-foreground"
+                    />
+                    <span className="min-w-0 flex-1 truncate">
+                      {tab.title || host(tab.url) || 'New Tab'}
+                    </span>
+                    <MoveMenu
+                      tab={tab}
+                      space={space}
+                      spaces={spaces}
+                      workspaces={workspaces}
+                      open={menuTabId === tab.id}
+                      onOpenChange={(open) => setMenuTabId(open ? tab.id : null)}
+                    />
+                    <button
+                      type="button"
+                      aria-label="Close tab"
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        useAppStore
+                          .getState()
+                          .closeBrowserTab(tab.id, { preserveWorktreeSelection: true })
+                      }}
+                      className="grid size-5 shrink-0 place-items-center rounded text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-accent hover:text-foreground focus-visible:opacity-100"
+                    >
+                      <X className="size-3.5" />
+                    </button>
+                  </div>
+                )
+              })}
+            </div>
+          ))}
+        </>
       )}
       <SpaceTabRefRows space={space.id} homeId={homeId} />
       <WorkspaceOpenTabRows view={openHere} />

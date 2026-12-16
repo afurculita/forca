@@ -734,6 +734,15 @@
     "filePath": "src/renderer/src/fleet/browser/space-tabs/chat-close-offer.ts"
   },
   {
+    "filePath": "src/renderer/src/fleet/browser/space-tabs/TabsTidyMenu.tsx"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/browser/space-tabs/tab-tidy-actions.ts"
+  },
+  {
+    "filePath": "src/renderer/src/fleet/browser/space-tabs/tab-tidy.ts"
+  },
+  {
     "filePath": "src/renderer/src/fleet/spaces/space-folder-actions.ts"
   },
   {

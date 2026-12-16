@@ -126,6 +126,13 @@ Update the "Words" list in `fleet/plans/spaces-rooms.md` to:
    looked at for 4 hours (Memory Saver's default) show a clock and their age, and "N left open"
    in the Tabs header lists them for the whole space, grouped by the chat that opened them, with
    Close all. Closing a chat that still has tabs open offers to close them.
+6. **Sort and tidy** (2026-12-16). The ↕ button in the Tabs header sorts the tab lists (order
+   opened, newest, last looked at, title, site) and groups them (none, by kind, by site). Its
+   Clear part closes duplicates, tabs left open, tabs from finished chats, or all tabs of the
+   workspace on screen; "Tidy up now" does duplicates plus tabs left open that no busy chat
+   owns. Auto-tidy (off by default; 1 day, 3 days, 1 week) does the same for the space on
+   screen. Only pages, files and changes close this way, never terminals, pinned or Keep
+   loaded tabs, and every close has Undo. Choices are saved in `forca.tab-tidy.v1`.
 
 ### 4. Forca as the browser
 

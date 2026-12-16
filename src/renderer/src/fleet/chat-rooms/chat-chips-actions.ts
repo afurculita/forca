@@ -104,7 +104,7 @@ function onNextNewTab(
   timer = setTimeout(stop, NEW_TAB_WAIT_MS)
 }
 
-function relativeToWorkspace(state: AppState, worktreeId: string, filePath: string): string {
+export function relativeToWorkspace(state: AppState, worktreeId: string, filePath: string): string {
   const root = findWorktreeById(state, worktreeId)?.path.replace(/[\\/]+$/, '')
   if (root && (filePath.startsWith(`${root}/`) || filePath.startsWith(`${root}\\`))) {
     return filePath.slice(root.length + 1)
