@@ -15,7 +15,9 @@ import { findDevServerPort } from '../browser/dev-badge/dev-badge-model'
 import { useFleetAgentLinks } from '../browser/new-tab/agent-links-store'
 import { spaceOfWorktree } from '../spaces/space-data'
 import { useSpaces } from '../spaces/spaces-store'
+import type { MacApp } from './app-links'
 import { matchForgeLink, type ForgeMatch, type ForgeRepo } from './forge-link'
+import { handoffFor } from './link-handoff'
 import { firstMatchingRule, type LinkRule, type LinkSenderClue } from './link-rules'
 import { useLinkRouting, type LinkRoutingSettings } from './link-routing-store'
 import { findOpenTab, findPrintedLink, type OpenTab, type PrintedLink } from './same-address'
@@ -36,6 +38,10 @@ export type LinkReason =
   | { clue: 'rule'; rule: LinkRule }
   /** The fallback "where the last link went" (Settings › Links). */
   | { clue: 'last-link' }
+  /** A Zoom, Figma or Slack link, opened in its Mac app (step 4). */
+  | { clue: 'app'; app: MacApp }
+  /** A Google Meet call, sent to your other browser (step 4). */
+  | { clue: 'meeting' }
 
 export type LinkRoute =
   | {
@@ -47,6 +53,8 @@ export type LinkRoute =
     }
   /** A rule that keeps the link on screen, or sends it out of the workspaces. */
   | { kind: 'on-screen' | 'link-window' | 'system-browser'; reason: LinkReason }
+  /** Opens in a Mac app through its own link (`zoommtg:`, `figma:`, `slack:`). */
+  | { kind: 'app'; app: MacApp; appUrl: string; reason: LinkReason }
 
 export type RouteSettings = Pick<LinkRoutingSettings, 'rules' | 'smart'>
 
@@ -216,6 +224,14 @@ export async function routeLink(
     return byRule
   }
   const { smart } = settings
+  const handoff = await handoffFor(url, smart).catch(() => null)
+  if (handoff?.app === 'meet') {
+    return { kind: 'system-browser', reason: { clue: 'meeting' } }
+  }
+  if (handoff) {
+    const { app, appUrl } = handoff
+    return { kind: 'app', app, appUrl, reason: { clue: 'app', app } }
+  }
   const open = smart.openTab ? findOpenTab(url, openTabs(state), state.activeWorktreeId) : null
   if (open && liveWorktree(state, open.worktreeId)) {
     return {

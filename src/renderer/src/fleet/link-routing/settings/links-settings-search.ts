@@ -45,7 +45,9 @@ export const getLinksSettingsEntriesByKey = createLocalizedCatalog(
           ...translateSearchKeyword('fleet.linkRouting.settings.searchGithub', 'github'),
           ...translateSearchKeyword('fleet.linkRouting.settings.searchLocalhost', 'localhost'),
           ...translateSearchKeyword('fleet.linkRouting.settings.searchSlack', 'slack'),
-          ...translateSearchKeyword('fleet.linkRouting.settings.searchSender', 'sender app')
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchSender', 'sender app'),
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchTracking', 'tracking'),
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchShortLink', 'short link')
         ]
       },
       rules: {
@@ -59,6 +61,20 @@ export const getLinksSettingsEntriesByKey = createLocalizedCatalog(
           ...translateSearchKeyword('fleet.linkRouting.settings.searchArc', 'arc'),
           ...translateSearchKeyword('fleet.linkRouting.settings.searchAtc', 'air traffic control'),
           ...translateSearchKeyword('fleet.linkRouting.settings.searchRouting', 'routing')
+        ]
+      },
+      apps: {
+        targetSectionId: 'links-apps',
+        title: translate('fleet.linkRouting.settings.apps', 'Open in their apps'),
+        description: translate(
+          'fleet.linkRouting.settings.appsDescription',
+          'Meeting, design and chat links skip the browser. Each chip can open the page here instead.'
+        ),
+        keywords: [
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchZoom', 'zoom'),
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchMeet', 'google meet'),
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchFigma', 'figma'),
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchMeeting', 'meeting')
         ]
       },
       tryLink: {

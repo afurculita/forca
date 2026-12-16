@@ -1,5 +1,5 @@
 /**
- * Forca fork (fleet/plans/link-routing.md, steps 2–3): what the renderer's link router asks main to
+ * Forca fork (fleet/plans/link-routing.md, steps 2–4): what the renderer's link router asks main to
  * do, and the Arc rules main reads from disk for the import.
  */
 
@@ -7,8 +7,15 @@ export const FLEET_LINK_ROUTING_CHANNELS = {
   openLinkWindow: 'fleet:linkRouting:openLinkWindow',
   openInSystemBrowser: 'fleet:linkRouting:openInSystemBrowser',
   readArcRules: 'fleet:linkRouting:readArcRules',
-  senderTitle: 'fleet:linkRouting:senderTitle'
+  senderTitle: 'fleet:linkRouting:senderTitle',
+  installedApps: 'fleet:linkRouting:installedApps',
+  slackTeams: 'fleet:linkRouting:slackTeams',
+  openAppLink: 'fleet:linkRouting:openAppLink',
+  expandShortLink: 'fleet:linkRouting:expandShortLink'
 } as const
+
+/** Which Mac apps can open their own links here (step 4). */
+export type LinkAppsInstalled = { zoom: boolean; figma: boolean; slack: boolean }
 
 /**
  * The app that sent an outside link (step 3, "who sent it"): the app in front when the link came,
@@ -45,4 +52,11 @@ export type FleetLinkRoutingApi = {
    * Null without Accessibility for Forca's computer-use helper, or when the app shows none.
    */
   senderTitle: (arrivalId: string) => Promise<string | null>
+  installedApps: () => Promise<LinkAppsInstalled>
+  /** Slack workspace ids by address name (`acme` → `T…`), from the Slack app's own list. */
+  slackTeams: () => Promise<Record<string, string>>
+  /** Opens a `zoommtg:`, `figma:` or `slack:` link in its app. False when refused or it failed. */
+  openAppLink: (url: string) => Promise<boolean>
+  /** Follows a short link (bit.ly, t.co…) to its real address, without opening it. */
+  expandShortLink: (url: string) => Promise<string>
 }
