@@ -34,6 +34,14 @@ export function ReadingHeader({ article }: { article: ReadingArticle }): React.J
       <h1 className="text-[1.9em] leading-[1.15] font-semibold tracking-[-0.01em] text-balance">
         {article.title}
       </h1>
+      {article.wiki?.description ? (
+        <p
+          data-reading-wiki-description=""
+          className="mt-2 text-[0.95em] text-[color:var(--rd-muted)]"
+        >
+          {article.wiki.description}
+        </p>
+      ) : null}
       <div
         className="mt-4 text-[0.72em] text-[color:var(--rd-muted)]"
         style={{ fontFamily: READING_SANS }}

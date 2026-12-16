@@ -26,6 +26,7 @@ import {
   type ReadingComment,
   type ReadingThreadInfo
 } from './reading-thread-data'
+import { toWikiInfo, type ReadingWiki } from './reading-wiki-data'
 
 export { webLink, type ReadingLink }
 
@@ -70,6 +71,8 @@ export type ReadingArticle = {
   blocks: ReadingBlock[]
   /** Set for a discussion page read by a site adapter: the post's details. */
   thread?: ReadingThreadInfo
+  /** Set for a MediaWiki page (fleet/plans/wikipedia.md): its infobox, notes and description. */
+  wiki?: ReadingWiki
 }
 
 const MAX_BLOCKS = 3000
@@ -179,7 +182,8 @@ export function toReadingArticle(raw: unknown): ReadingArticle | null {
     }
   }
   evenDepths(blocks)
-  const title = line(raw.title)
+  const wiki = toWikiInfo(raw.wiki)
+  const title = wiki?.title || line(raw.title)
   // The title is drawn above the body; a first heading that repeats it would show twice.
   const first = blocks[0]
   if (first?.kind === 'heading' && title && first.text.toLowerCase() === title.toLowerCase()) {
@@ -192,14 +196,15 @@ export function toReadingArticle(raw: unknown): ReadingArticle | null {
     url: webLink(raw.url) ?? '',
     title,
     byline: line(raw.byline),
-    siteName: line(raw.siteName),
+    siteName: wiki?.site || line(raw.siteName),
     published: line(raw.publishedTime, 60),
     lang: line(raw.lang, 20),
     dir: raw.dir === 'rtl' ? 'rtl' : 'ltr',
     scrollY: Math.max(0, num(raw.scrollY) ?? 0),
     words: blocks.reduce((sum, block) => sum + blockWords(block), 0),
     blocks,
-    ...(thread ? { thread } : {})
+    ...(thread ? { thread } : {}),
+    ...(wiki ? { wiki } : {})
   }
 }
 

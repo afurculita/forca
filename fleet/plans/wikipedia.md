@@ -1,0 +1,92 @@
+# Wikipedia tools
+
+Status: proposed (2026-12-16). Builds on reading mode (`fleet/plans/reading-mode.md`) and tab chat
+(`fleet/plans/tab-chat.md`).
+
+## Goal
+
+Reading Wikipedia in Forca should be better than any extension stack. The popular extensions each
+add one trick, each with its own panel, button and look. Forca does the same jobs inside the two
+controls it already has: 📖 reading mode and ✦ Ask. No new toolbar buttons.
+
+## What the extensions do
+
+| Extension (Chrome / Firefox)                                                 | What it adds                                                                                                      | Forca                                                                                                 |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Wikiwand (the most used Wikipedia reader)                                    | Clean layout, contents rail, AI summary, "Top questions", timelines, Ask chat grounded in the article, read aloud | 📖 wiki view; AI summary, top questions and timeline in the plan; ✦ Ask with section links            |
+| Hoverpedia, Wikipedia Peek, Wiki Preview (and Wikipedia's own Page Previews) | Hover a link to see the article's first lines                                                                     | Link peek in the wiki view; footnote peek for `[3]` markers                                           |
+| WikiWarp, ELI5, ExplainThis                                                  | Explain an article or a selection at a simpler level                                                              | "Simpler": the Simple English article when there is one, else an ✦ simple version beside the original |
+| Wikimedia's Citation Needed                                                  | Select a claim on any site, check it against Wikipedia                                                            | "Check on Wikipedia" for a selection on any page; "Does the source say this?" on a footnote           |
+| Wikipedia AI Helper, Spider                                                  | Summary plus Q&A chat about the article                                                                           | Tab chat with the wiki view as its page context                                                       |
+| SmartRefer                                                                   | Related articles                                                                                                  | "Read next" at the end of the view                                                                    |
+| wiki-learn (research project)                                                | Questions to test what you read                                                                                   | "Test me" (last step, optional)                                                                       |
+
+## Rules (the UX contract)
+
+1. **Same controls as every page.** 📖 opens the wiki view, ✦ Ask opens the chat. Wikipedia gets
+   richer parts, not new buttons.
+2. **Free first.** Everything in step 1 runs on this Mac with no model: clean text, the infobox as
+   a card, footnotes, link peeks.
+3. **AI text is marked and linked.** Every model-written line has the ✦ mark and points at the
+   blocks it came from. Wikipedia's own text is never changed in place.
+4. **"Simpler" is asked for, never automatic.** It shows beside the original, marked ✦, and the
+   original stays one click away. (This is the one place a model writes prose about the article;
+   reading mode's "arranges, never rewrites" rule still holds for the layout plan.)
+5. **Privacy.** Link and footnote peeks ask the wiki the page came from, from inside that page.
+   "Check on Wikipedia" sends the selected text to Wikipedia search only when clicked.
+6. **Any MediaWiki.** Detection is by markup (`#mw-content-text .mw-parser-output`), so Wikipedia
+   in every language, Wiktionary, Fandom and company wikis all work.
+
+## How it works
+
+- **Extraction.** `readWikiExtras` runs in the page next to Readability. It reads the live page for
+  the short description, hatnotes ("For other uses, see …"), the infobox (image, caption, label and
+  value rows, section heads) and the footnote texts by label. On Readability's copy it removes edit
+  links, navboxes, sidebars, maintenance boxes, the contents box, hatnotes, the infobox, and the
+  References / Notes / Sources / Bibliography / Further reading / External links sections.
+  Footnote markers stay in the text as `[3]` links; `[citation needed]` stays too.
+- **The view.** The article view, with a wiki top: short description under the title, hatnotes as
+  one quiet line, the infobox as an "At a glance" card (image on top, rows as a two-column list).
+  The outline stays pinned, like docs. Footnote markers draw as small superscripts.
+  `[citation needed]` draws as a quiet amber tag.
+- **Peeks.** Hovering an article link for 350 ms, or focusing it, shows a card: image, title,
+  description and first lines. The page fetches `/api/rest_v1/page/summary/<title>` from its own
+  site; if that fails (non-Wikipedia wikis), the Action API `extracts|pageimages`. Results are
+  cached per title. Footnote markers show the citation text in the same card.
+- **Step 2 plan.** A `wiki` shape in `READING_SHAPES`, picked locally when the page is MediaWiki,
+  so no model is needed to choose it. The plan adds `summary` (3 points), `questions` (up to 5,
+  each a question and a short answer linked to blocks) and, for people, places' histories and
+  events, the news `timeline`. Same parser rules: unknown ids are dropped.
+
+## Steps
+
+1. **Wiki view, local.** Extraction extras, the wiki top, pinned outline, footnote and citation
+   tags, link and footnote peeks. Unit tests on a MediaWiki-like page; e2e on a local page with a
+   fake summary API.
+2. **AI layer.** `wiki` shape; summary, top questions, timeline; ✦ Ask uses the wiki view as page
+   context and its answers link to sections.
+3. **Simpler.** "Simpler" in "Aa" and on each section's heading: Simple English when the page has a
+   `simple` language link, else an ✦ simple version per section (Haiku, cached by text hash).
+4. **Check claims.** "Check on Wikipedia" in the page right-click menu and on a reading view
+   selection: Wikipedia search, top 3 articles, Haiku verdict (supported / contradicted / not
+   found) with the quote and link. On a footnote peek: "Does the source say this?" reads the cited
+   page and gives the same verdict.
+5. **Read next and settings.** "Read next" (3 related articles via `morelike:` search), "Also in"
+   languages, a Settings switch for peeks, screenshots, and optionally "Test me".
+
+**Step 1 built (2026-12-16).** `readWikiExtras` (`reading-guest-wiki.ts`) runs inside the page's
+extract script; `reading-wiki-data.ts` checks its reply and tells article links, footnote marks
+and "citation needed" tags apart; `ReadingWiki.tsx` draws the top (description, hatnote, "At a
+glance" card with the first 8 rows and "Show all") and the peek card; `reading-wiki-peek.ts` runs
+the summary request in the page and caches it (200 entries; failed reads are retried). The outline
+is pinned and drawn from the page's headings before any plan. Small choices: file, category and
+talk links stay plain links with no peek; the peek closes on any scroll; the Simple English link is
+already read for step 3. e2e: `tests/e2e/fleet/reading-wiki.spec.ts` on a local wiki page with a
+local summary API.
+
+## Risks
+
+- Wikipedia markup changes (the 2024 heading wrappers already differ from older skins): selectors
+  cover both, and every part fails quietly to the plain article view.
+- The REST summary API is Wikipedia-only; other wikis fall back to the Action API or no peek.
+- Peeks must not fire while scrolling past links: a hover delay and one request at a time.
