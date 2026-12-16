@@ -7,9 +7,11 @@ import {
   classifyConsoleError,
   isLocalDevPageUrl,
   parseFailedRequest,
+  type FleetConsoleError,
   type FleetFailedRequest,
   type FleetPageErrorCounts
 } from '../../../shared/fleet/page-errors'
+import { installPageErrorReport } from './page-error-report'
 
 // Forca fork (LOCAL-262): counts console errors and failed requests on pages served from this
 // Mac, per page load, and sends the counts to the app windows for the tab's red count.
@@ -25,6 +27,10 @@ const countsByWebContentsId = new Map<number, Counts>()
 const KEEP_FAILED_REQUESTS = 50
 const failedByWebContentsId = new Map<number, FleetFailedRequest[]>()
 let nextFailedRequestId = 1
+// The last console errors themselves, for "Fix with agent" (LOCAL-265).
+const KEEP_CONSOLE_ERRORS = 30
+const MAX_CONSOLE_ERROR_CHARS = 2_000
+const consoleByWebContentsId = new Map<number, FleetConsoleError[]>()
 const pendingIds = new Set<number>()
 let sendTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -97,12 +103,22 @@ function watchGuest(guest: WebContents): void {
         ...parseFailedRequest(event.message, event.sourceId)
       })
       failedByWebContentsId.set(id, failed.slice(-KEEP_FAILED_REQUESTS))
+    } else {
+      const errors = consoleByWebContentsId.get(id) ?? []
+      errors.push({
+        at: Date.now(),
+        text: event.message.slice(0, MAX_CONSOLE_ERROR_CHARS),
+        source: event.sourceId,
+        line: event.lineNumber
+      })
+      consoleByWebContentsId.set(id, errors.slice(-KEEP_CONSOLE_ERRORS))
     }
     changed(id)
   })
   // A new page load starts the count over; in-page navigation (a router) keeps it.
   guest.on('did-navigate', () => {
     failedByWebContentsId.delete(id)
+    consoleByWebContentsId.delete(id)
     if (countsByWebContentsId.delete(id)) {
       changed(id)
     }
@@ -110,6 +126,7 @@ function watchGuest(guest: WebContents): void {
   guest.once('destroyed', () => {
     countsByWebContentsId.delete(id)
     failedByWebContentsId.delete(id)
+    consoleByWebContentsId.delete(id)
     pendingIds.delete(id)
   })
 }
@@ -130,4 +147,8 @@ export function installPageErrorWatch(): void {
       typeof browserPageId === 'string' ? browserManager.getGuestWebContentsId(browserPageId) : null
     return id === null ? [] : (failedByWebContentsId.get(id) ?? [])
   })
+  installPageErrorReport((webContentsId) => ({
+    consoleErrors: consoleByWebContentsId.get(webContentsId) ?? [],
+    failedRequests: failedByWebContentsId.get(webContentsId) ?? []
+  }))
 }

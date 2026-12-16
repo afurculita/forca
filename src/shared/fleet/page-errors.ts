@@ -4,7 +4,8 @@ import { isLocalPageUrl } from './local-pages'
 export const FLEET_PAGE_ERROR_CHANNELS = {
   changed: 'fleet:pageErrors:changed',
   list: 'fleet:pageErrors:list',
-  failedRequests: 'fleet:pageErrors:failedRequests'
+  failedRequests: 'fleet:pageErrors:failedRequests',
+  report: 'fleet:pageErrors:report'
 } as const
 
 export type FleetPageErrorCounts = {
@@ -26,10 +27,34 @@ export type FleetFailedRequest = {
   url: string
 }
 
+/** One console error on a local page, for "Fix with agent" (LOCAL-265). */
+export type FleetConsoleError = {
+  /** When the page logged it, in ms since epoch. */
+  at: number
+  /** The message, cut short when very long. */
+  text: string
+  /** The script that logged it; empty when unknown. */
+  source: string
+  line: number
+}
+
+/** What "Fix with agent" hands over about a page (LOCAL-265). */
+export type FleetPageErrorReport = {
+  url: string
+  title: string
+  /** The page's last console errors since it loaded, oldest first. */
+  consoleErrors: FleetConsoleError[]
+  failedRequests: FleetFailedRequest[]
+  /** A PNG of the page as it looks now; null when it could not be taken. */
+  screenshotPath: string | null
+}
+
 export type FleetPageErrorsApi = {
   list: () => Promise<FleetPageErrorCounts[]>
   /** The page's failed requests since it last loaded, oldest first. */
   failedRequests: (browserPageId: string) => Promise<FleetFailedRequest[]>
+  /** Errors, failed requests and a screenshot of the page; null when the page is gone. */
+  report: (browserPageId: string) => Promise<FleetPageErrorReport | null>
   onChanged: (listener: (counts: FleetPageErrorCounts) => void) => () => void
 }
 
