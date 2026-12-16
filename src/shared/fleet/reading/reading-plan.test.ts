@@ -113,8 +113,10 @@ describe('parseReadingPlan', () => {
     expect(plan?.checklist).toEqual(['b1'])
   })
 
-  it('reads later shapes as an article and rejects anything that is not a plan', () => {
-    expect(checkReadingPlan({ shape: 'news' }, IDS)?.shape).toBe('article')
+  it('reads every shape and rejects anything that is not a plan', () => {
+    expect(checkReadingPlan({ shape: 'news' }, IDS)?.shape).toBe('news')
+    expect(checkReadingPlan({ shape: 'product' }, IDS)?.shape).toBe('product')
+    expect(checkReadingPlan({ shape: 'paper' }, IDS)?.shape).toBe('paper')
     expect(checkReadingPlan({ shape: 'docs', summary: 'x' }, IDS)?.summary).toEqual([])
     expect(parseReadingPlan('no json here', IDS)).toBeNull()
     expect(parseReadingPlan('{"shape": "poem"}', IDS)).toBeNull()

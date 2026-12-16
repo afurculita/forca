@@ -104,6 +104,34 @@ describe('paragraph breaks', () => {
   })
 })
 
+describe('tables, spec lists and figures', () => {
+  it('keeps a table caption, its header row, spec pairs and captioned tables', () => {
+    load(`<main><article><h1>The Long Read</h1>
+      <p>${words(60, 'Lorem')}</p>
+      <table><caption>Compare models</caption><thead><tr><th>Model</th><th>Price</th></tr></thead>
+      <tbody><tr><td>Air</td><td>$999</td></tr><tr><td>Pro<table><tr><td>inner</td></tr></table></td><td>$1,299</td></tr></tbody></table>
+      <dl><dt>Weight</dt><dd>1.2 kg</dd><dt>Battery</dt><dd>18 hours</dd></dl>
+      <figure><table><tr><td>Speed</td><td>2x</td></tr></table><figcaption>Table 2: Results</figcaption></figure>
+      <figure><img src="https://example.com/f1.png" alt="alt text"><figcaption>Figure 1: The setup</figcaption></figure>
+      <p>${words(60, 'Ipsum')}</p></article></main>`)
+    const tables = read()?.blocks.filter((block) => block.kind === 'table') ?? []
+    expect(tables[0]).toMatchObject({ text: 'Compare models' })
+    expect(tables[0]?.header).toBeUndefined()
+    // A nested table's rows are not the outer table's.
+    expect(tables[0]?.rows).toHaveLength(3)
+    expect(tables[1]).toMatchObject({
+      rows: [
+        ['Weight', '1.2 kg'],
+        ['Battery', '18 hours']
+      ]
+    })
+    expect(tables[1]?.header).toBe(false)
+    expect(tables.at(-1)).toMatchObject({ text: 'Table 2: Results', rows: [['Speed', '2x']] })
+    const figure = read()?.blocks.find((block) => block.kind === 'figure')
+    expect(figure).toMatchObject({ text: 'Figure 1: The setup', src: 'https://example.com/f1.png' })
+  })
+})
+
 describe('guest scripts', () => {
   it('run as plain source text in a page', () => {
     load(ARTICLE_HTML)
