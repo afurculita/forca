@@ -1,0 +1,32 @@
+# Plan: tasks inside the chat
+
+Status: approved 2026-12-16 (the user picked variant 8 of
+[`tasks-in-chat-mockups/index.html`](./tasks-in-chat-mockups/index.html)). Goal "Tasks in the chat"
+(forca project): phases LOCAL-245 to LOCAL-247.
+
+## What the user asked for
+
+"I want the project tasks to be more integrated into the chat. When I click on that I want to
+remain in the chat. When the agent works on a task, I want to know which one quickly."
+
+Before this, the chat's goal line ("Work in Forca 4 of 4 phases") opened the goal's page on the
+Tasks page, and nothing in the chat said which task the agent was on.
+
+## Phases
+
+| #   | Phase                                    | What ships                                                                                                                                                                     |
+| --- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | Now chip and task list on the goal line  | The goal line shows the task this chat works on as a green chip. A click opens the goal's tasks in place: phases, Needs you (answer inline), other open tasks, handoff notes.  |
+| 2   | Task cards in the transcript             | When the agent runs `orca fleet-tasks create/update/finish/comment add`, the transcript shows a small card (Started, Finished with handoff, Asked, Logged) that stays visible. |
+| 3   | Task key on the chat tab and sidebar row | The chat's tab shows the key of the task it works on, with the title on hover; the sidebar row's key gets the same hover.                                                      |
+
+## Phase 1 notes
+
+- Main's `fleetChatWork` now returns `current` for each goal: the goal's task in progress that the
+  chat is linked to, the latest changed first, never a decision or check (`chatCurrentTask` in
+  `src/shared/fleet/trackers/chat-goal-tasks.ts`).
+- `ChatWorkLines` shows it as a chip with a pulsing green dot. In the recap strip a line opens
+  `ChatGoalTaskList` under it instead of the Tasks page; the hover card still opens the goal page.
+- The list reads the goal's tasks (`fleetTrackers.scope`) and reloads on task changes. Each task
+  opens in place: a decision shows its answer box, other tasks their description and handoff note,
+  plus "Open the task page". "Open in Tasks" stays as a small link.

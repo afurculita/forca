@@ -19,7 +19,7 @@ import { ProgressBar } from '../overview/ProgressCard'
 import { openFleetGoalPage, openFleetTaskPage } from './open-in-tasks'
 
 /** "Work in Forca phase A: Work in the sidebar" reads "A · Work in the sidebar" under its goal. */
-function phaseTitle(task: FleetTaskSummary): string {
+export function phaseTitle(task: FleetTaskSummary): string {
   const match = /phase ([A-Z0-9]+):\s*(.+)$/i.exec(task.title)
   return match ? `${match[1]} · ${match[2]}` : task.title
 }

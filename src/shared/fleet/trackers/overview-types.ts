@@ -34,6 +34,11 @@ export type ChatGoalWork = {
   progress: Progress
   /** "2 of 4 phases · 1 follow-up · 1 decision". */
   line: string
+  /**
+   * The goal's task this chat works on now (fleet/plans/tasks-in-chat.md, phase 1). Missing from
+   * hosts older than that.
+   */
+  current?: FleetTaskSummary | null
 }
 
 /** Goals whose tasks the chat made or changed, the most recently touched first. */
