@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { Readability } from '@mozilla/readability'
 import { extractReadingInGuest } from './reading-guest-extract'
+import { makeReadingKit } from './reading-guest-kit'
 import { EXTRACT_SCRIPT, READERABLE_SCRIPT } from './reading-guest-scripts'
 import { toReadingArticle } from './reading-article'
 
@@ -30,7 +31,9 @@ function load(html: string): void {
 describe('extractReadingInGuest', () => {
   it('turns the article into plain blocks without the page chrome', () => {
     load(ARTICLE_HTML)
-    const article = toReadingArticle(extractReadingInGuest(Readability, document, window))
+    const article = toReadingArticle(
+      extractReadingInGuest(Readability, document, window, makeReadingKit(document, window))
+    )
     expect(article).not.toBeNull()
     const kinds = article?.blocks.map((block) => block.kind) ?? []
     expect(kinds).toContain('para')
@@ -54,8 +57,50 @@ describe('extractReadingInGuest', () => {
   it('leaves the live page untouched', () => {
     load(ARTICLE_HTML)
     const before = document.body.innerHTML
-    extractReadingInGuest(Readability, document, window)
+    extractReadingInGuest(Readability, document, window, makeReadingKit(document, window))
     expect(document.body.innerHTML).toBe(before)
+  })
+})
+
+const read = () =>
+  toReadingArticle(
+    extractReadingInGuest(Readability, document, window, makeReadingKit(document, window))
+  )
+
+describe('paragraph breaks', () => {
+  it('never glues the words of separate rows, lines or paragraphs', () => {
+    load(`<main><article>
+      <h1>The Long Read</h1>
+      <table><tr><td><span>Why the web got dumber</span></td></tr>
+      <tr><td><span>642 points by alice</span></td></tr></table>
+      <div class="text">Stay curious.<p>One of the most useful habits ${words(50, 'is')}</p>
+      <p>${words(60, 'Lorem')}<br>A line after a break<br><br>A new paragraph after two</p></div>
+      <p>${words(60, 'Ipsum')}</p>
+    </article></main>`)
+    const article = read()
+    const text = article?.blocks.map((block) =>
+      [block.text, ...(block.rows ?? []).flat()].join('|')
+    )
+    const all = (text ?? []).join('\n')
+    expect(all).not.toContain('dumber642')
+    expect(all).not.toContain('curious.One')
+    expect(all).not.toContain('breakA')
+    const texts = article?.blocks.map((block) => block.text) ?? []
+    expect(texts).toContain('Stay curious.')
+    expect(texts.some((value) => value.startsWith('One of the most useful habits'))).toBe(true)
+    // One <br> is a line break inside the paragraph; two start a new paragraph.
+    expect(texts.some((value) => value.endsWith('Lorem\nA line after a break'))).toBe(true)
+    expect(texts).toContain('A new paragraph after two')
+  })
+
+  it('keeps text that sits loose between blocks', () => {
+    load(`<main><article><h1>The Long Read</h1>
+      <div>${words(60, 'Lorem')}<p>${words(60, 'Ipsum')}</p>Tail words after the block ${words(40, 'end')}</div>
+      <p>${words(60, 'Dolor')}</p></article></main>`)
+    const texts = read()?.blocks.map((block) => block.text) ?? []
+    expect(texts.some((value) => value.startsWith('Lorem'))).toBe(true)
+    expect(texts.some((value) => value.startsWith('Ipsum'))).toBe(true)
+    expect(texts.some((value) => value.startsWith('Tail words after the block'))).toBe(true)
   })
 })
 

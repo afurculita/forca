@@ -2,6 +2,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import {
+  READING_PLAN_AUTHOR_CHARS,
   READING_PLAN_BLOCK_KINDS,
   READING_PLAN_HEAD_CHARS,
   READING_PLAN_LABEL_CHARS,
@@ -20,7 +21,9 @@ export const FleetReadingPlanParams = lazyZodSchema(() =>
           id: z.string().min(1).max(40),
           kind: z.enum(READING_PLAN_BLOCK_KINDS),
           head: z.string().max(READING_PLAN_HEAD_CHARS),
-          length: z.number().int().min(0).max(100_000_000)
+          length: z.number().int().min(0).max(100_000_000),
+          depth: z.number().int().min(0).max(100).optional(),
+          author: z.string().max(READING_PLAN_AUTHOR_CHARS).optional()
         })
       )
       .min(1)

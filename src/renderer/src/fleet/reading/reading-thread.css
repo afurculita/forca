@@ -1,0 +1,252 @@
+/* Forca fork: the reading view of a discussion page (fleet/plans/reading-mode.md, "Threads
+   built"). Calm and quiet: who wrote a comment sits small and muted above its text, each level of
+   replies is indented with a thin line (up to 5 levels), and folded branches show "N replies". */
+
+[data-thread-post] {
+  margin-bottom: 2.2rem;
+}
+
+[data-thread-site] {
+  margin-bottom: 0.7rem;
+  font-size: 0.72em;
+  letter-spacing: 0.08em;
+  color: var(--rd-muted);
+  font-variant-caps: all-small-caps;
+}
+
+[data-thread-post-meta] {
+  margin-top: 0.8rem;
+  font-size: 0.72em;
+  color: var(--rd-muted);
+}
+
+[data-thread-post-text] {
+  margin-top: 1.2rem;
+}
+
+[data-thread-article] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  margin-top: 1.2rem;
+  padding: 0.4em 0.8em;
+  border: 1px solid var(--rd-rule);
+  border-radius: 6px;
+  font-size: 0.74em;
+  color: var(--rd-fg);
+  text-decoration: none;
+}
+
+[data-thread-article]:hover {
+  border-color: var(--rd-muted);
+}
+
+[data-thread-host] {
+  color: var(--rd-muted);
+}
+
+/* The tree. The view keeps the clicked comment still by itself, so the browser must not also. */
+[data-thread-tree],
+[data-thread-list] {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-anchor: none;
+}
+
+[data-thread-tree] {
+  border-top: 1px solid var(--rd-rule);
+}
+
+[data-thread-tree] > [data-thread-item] {
+  padding-block: 1.3em 1.1em;
+  border-bottom: 1px solid var(--rd-rule);
+}
+
+[data-thread-list] > [data-thread-item] {
+  padding-top: 0.95em;
+}
+
+[data-thread-meta] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.55em;
+  margin-bottom: 0.2em;
+  font-size: 0.7em;
+  line-height: 1.5;
+  color: var(--rd-muted);
+}
+
+[data-thread-author] {
+  font-weight: 600;
+  color: var(--rd-fg);
+  opacity: 0.78;
+}
+
+[data-thread-op],
+[data-thread-accepted] {
+  padding: 0 0.4em;
+  border-radius: 3px;
+  font-size: 0.86em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--rd-link);
+  background: var(--rd-code-bg);
+}
+
+[data-thread-text] {
+  font-size: 0.95em;
+  line-height: 1.62;
+}
+
+[data-thread-text] > p {
+  margin: 0.5em 0 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+[data-thread-text] > :first-child {
+  margin-top: 0;
+}
+
+[data-thread-quote] {
+  margin: 0.5em 0 0;
+  padding-inline-start: 0.85em;
+  border-inline-start: 2px solid var(--rd-rule);
+  color: var(--rd-muted);
+  white-space: pre-line;
+}
+
+[data-thread-code] {
+  margin: 0.6em 0 0;
+  padding: 0.6em 0.85em;
+  overflow-x: auto;
+  border-radius: 6px;
+  font-size: 0.8em;
+  line-height: 1.55;
+  background: var(--rd-code-bg);
+}
+
+[data-thread-text] > ul,
+[data-thread-text] > ol {
+  margin: 0.5em 0 0;
+  padding-inline-start: 1.3em;
+  list-style: disc;
+}
+
+[data-thread-text] > ol {
+  list-style: decimal;
+}
+
+[data-thread-gone],
+[data-thread-moved] {
+  font-size: 0.72em;
+  color: var(--rd-muted);
+  font-style: italic;
+}
+
+/* Replies: indented, with a thin line that folds them. Past the cap they stop moving right. */
+[data-thread-children] {
+  position: relative;
+  padding-inline-start: 1.25em;
+}
+
+[data-thread-children][data-thread-capped] {
+  padding-inline-start: 0;
+}
+
+[data-thread-line] {
+  position: absolute;
+  inset-block: 0.9em 0.2em;
+  inset-inline-start: 0;
+  width: 0.85em;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+[data-thread-line]::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0.2em;
+  width: 1px;
+  background: color-mix(in oklab, var(--rd-muted) 38%, transparent);
+  transition: background-color 120ms ease-out;
+}
+
+[data-thread-line]:hover::before,
+[data-thread-line]:focus-visible::before {
+  width: 2px;
+  background: var(--rd-muted);
+}
+
+/* "N replies" shows only while the branch is folded. */
+[data-thread-more],
+[data-thread-low] > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  margin-top: 0.55em;
+  font-size: 0.72em;
+  color: var(--rd-muted);
+  list-style: none;
+  cursor: pointer;
+}
+
+[data-thread-more]::-webkit-details-marker,
+[data-thread-low] > summary::-webkit-details-marker {
+  display: none;
+}
+
+[data-thread-more]:hover,
+[data-thread-low] > summary:hover {
+  color: var(--rd-fg);
+}
+
+[data-thread-branch][open] > [data-thread-more] {
+  display: none;
+}
+
+[data-thread-low] > summary {
+  margin-top: 0;
+}
+
+[data-thread-low][open] > summary {
+  margin-bottom: 0.4em;
+}
+
+[data-thread-low][open] > summary > svg {
+  transform: rotate(90deg);
+}
+
+[data-thread-lifted] {
+  margin-bottom: 2rem;
+  padding: 0.9em 1em 1em;
+  border: 1px solid var(--rd-rule);
+  border-radius: 8px;
+}
+
+[data-thread-lifted] > [data-thread-comment] + [data-thread-comment] {
+  margin-top: 1em;
+}
+
+[data-thread-lifted-label] {
+  margin-bottom: 0.5em;
+  font-size: 0.68em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rd-muted);
+}
+
+[data-thread-more-link] {
+  display: inline-block;
+  margin-top: 1.6rem;
+  font-size: 0.74em;
+  color: var(--rd-link);
+  text-decoration: underline;
+  text-decoration-color: var(--rd-rule);
+  text-underline-offset: 3px;
+}

@@ -1,16 +1,37 @@
 // Forca fork: the reading view's article, built from what the page sent back (fleet/plans/reading-mode.md,
-// step 1). The page is not trusted: every field is checked, and only http/https links are kept.
+// step 1 and "Threads built"). The page is not trusted: every field is checked, and only http/https
+// links are kept.
 
 import {
   READING_PLAN_BLOCK_KINDS,
   type ReadingPlanBlockKind
 } from '../../../../shared/fleet/reading/reading-plan'
+import {
+  MAX_TEXT,
+  isRecord,
+  line,
+  lines,
+  links,
+  num,
+  prose,
+  str,
+  webLink,
+  type ReadingLink
+} from './reading-sanitize'
+import {
+  evenDepths,
+  partsText,
+  toComment,
+  toThreadInfo,
+  type ReadingComment,
+  type ReadingThreadInfo
+} from './reading-thread-data'
+
+export { webLink, type ReadingLink }
 
 // One list of kinds for the view and the agent's plan (step 2).
 export const READING_BLOCK_KINDS = READING_PLAN_BLOCK_KINDS
 export type ReadingBlockKind = ReadingPlanBlockKind
-
-export type ReadingLink = { text: string; href: string }
 
 export type ReadingBlock = {
   id: string
@@ -27,6 +48,8 @@ export type ReadingBlock = {
   /** A figure's image. */
   src?: string
   links?: ReadingLink[]
+  /** A comment on a discussion page; its text is its parts, paragraphs apart. */
+  comment?: ReadingComment
   /** Where the block starts in the original page, in px from its top. */
   top: number
 }
@@ -43,71 +66,14 @@ export type ReadingArticle = {
   scrollY: number
   words: number
   blocks: ReadingBlock[]
+  /** Set for a discussion page read by a site adapter: the post's details. */
+  thread?: ReadingThreadInfo
 }
 
 const MAX_BLOCKS = 3000
-const MAX_TEXT = 20_000
 const MAX_ITEMS = 500
 const MAX_ROWS = 300
 const MAX_CELLS = 30
-const MAX_LINKS = 100
-const MAX_META = 300
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function str(value: unknown, max = MAX_TEXT): string {
-  return typeof value === 'string' ? value.slice(0, max) : ''
-}
-
-function line(value: unknown, max = MAX_META): string {
-  return str(value, max * 4)
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, max)
-}
-
-function num(value: unknown): number | null {
-  return typeof value === 'number' && Number.isFinite(value) ? value : null
-}
-
-/** An http or https URL, or null. */
-export function webLink(value: unknown): string | null {
-  if (typeof value !== 'string' || value.length > 4000) {
-    return null
-  }
-  try {
-    const url = new URL(value)
-    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : null
-  } catch {
-    return null
-  }
-}
-
-function lines(value: unknown, max: number): string[] {
-  return Array.isArray(value)
-    ? value
-        .slice(0, max)
-        .map((item) => line(item, MAX_TEXT))
-        .filter(Boolean)
-    : []
-}
-
-function links(value: unknown): ReadingLink[] {
-  if (!Array.isArray(value)) {
-    return []
-  }
-  const kept: ReadingLink[] = []
-  for (const item of value.slice(0, MAX_LINKS)) {
-    const href = isRecord(item) ? webLink(item.href) : null
-    const text = isRecord(item) ? line(item.text) : ''
-    if (href && text) {
-      kept.push({ text, href })
-    }
-  }
-  return kept
-}
 
 function isKind(value: unknown): value is ReadingBlockKind {
   return READING_BLOCK_KINDS.some((kind) => kind === value)
@@ -122,8 +88,20 @@ function toBlock(raw: unknown, id: string, fallbackTop: number): ReadingBlock | 
   const block: ReadingBlock = {
     id,
     kind,
-    text: kind === 'code' ? str(raw.text).replace(/\s+$/, '') : line(raw.text, MAX_TEXT),
+    text:
+      kind === 'code'
+        ? str(raw.text).replace(/\s+$/, '')
+        : kind === 'para' || kind === 'quote'
+          ? prose(raw.text, MAX_TEXT)
+          : line(raw.text, MAX_TEXT),
     top
+  }
+  if (kind === 'comment') {
+    const comment = toComment(raw)
+    if (!comment) {
+      return null
+    }
+    return { id, kind, text: partsText(comment.parts), comment, top }
   }
   if (kind === 'heading') {
     block.level = Math.min(6, Math.max(1, Math.round(num(raw.level) ?? 2)))
@@ -186,20 +164,23 @@ export function toReadingArticle(raw: unknown): ReadingArticle | null {
   }
   const blocks: ReadingBlock[] = []
   let top = 0
+  const thread = toThreadInfo(raw.thread)
   for (const item of raw.blocks.slice(0, MAX_BLOCKS)) {
     const block = toBlock(item, `b${blocks.length}`, top)
-    if (block) {
+    // Comments come only with a thread; a stray one elsewhere is dropped.
+    if (block && (thread || block.kind !== 'comment')) {
       blocks.push(block)
       top = block.top
     }
   }
+  evenDepths(blocks)
   const title = line(raw.title)
   // The title is drawn above the body; a first heading that repeats it would show twice.
   const first = blocks[0]
   if (first?.kind === 'heading' && title && first.text.toLowerCase() === title.toLowerCase()) {
     blocks.shift()
   }
-  if (!blocks.some((block) => block.kind === 'para')) {
+  if (!blocks.some((block) => block.kind === 'para' || block.kind === 'comment')) {
     return null
   }
   return {
@@ -212,7 +193,8 @@ export function toReadingArticle(raw: unknown): ReadingArticle | null {
     dir: raw.dir === 'rtl' ? 'rtl' : 'ltr',
     scrollY: Math.max(0, num(raw.scrollY) ?? 0),
     words: blocks.reduce((sum, block) => sum + blockWords(block), 0),
-    blocks
+    blocks,
+    ...(thread ? { thread } : {})
   }
 }
 

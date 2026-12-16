@@ -19,15 +19,24 @@ import { arrangeReading, shapeToShow } from './reading-arrange'
 import { registerReadingAnchor } from './reading-plan-client'
 import { useReading } from './reading-store'
 import { READING_WIDTHS, useReadingLook } from './reading-look'
-import { minutesLeft, pageScrollForView, readingProgress, viewBlockForPage } from './reading-math'
+import {
+  READ_LINE_PX,
+  minutesLeft,
+  pageScrollForView,
+  readingProgress,
+  viewBlockForPage
+} from './reading-math'
+import { arrangeThread, threadPath } from './reading-thread'
 import { READING_FONTS, READING_SANS, readingThemeVars } from './reading-theme'
 import { ReadingHeader } from './ReadingBlocks'
 import { ReadingLookMenu } from './ReadingLookMenu'
 import { ReadingBody, ReadingOutline } from './ReadingPlanParts'
+import { ReadingThreadBody } from './ReadingThread'
 import './reading-shape.css'
+import './reading-thread.css'
 
 /** The line, in px below the view's top edge, that counts as "being read". */
-const READ_LINE = 32
+const READ_LINE = READ_LINE_PX
 
 /** Space the browser toolbar takes at the top of the pane: the view starts under it. */
 function useToolbarOffset(groupId: string, pageId: string): number {
@@ -90,8 +99,19 @@ export function ReadingView({
   const shown = useReading((s) => s.plans[pageId])
   const shownAs = useReading((s) => s.shownAs[pageId])
   const plan = shown?.plan ?? null
-  const shape = shapeToShow(plan, shownAs)
+  const shape = shapeToShow(plan, shownAs, article)
+  // A discussion read by a site adapter shows as a comment tree; other shapes list its comments.
+  const tree = article.thread !== undefined && (shape === 'thread' || shape === 'plain')
   const arrangement = useMemo(() => arrangeReading(article, plan, shape), [article, plan, shape])
+  const threadArrangement = useMemo(
+    () => (tree ? arrangeThread(article, plan, shape) : null),
+    [tree, article, plan, shape]
+  )
+  // The comment the page was showing opens its branch, so the view can start there.
+  const reveal = useMemo(
+    () => threadPath(article.blocks, article.blocks[viewBlockForPage(tops, article.scrollY)]?.id),
+    [article, tops]
+  )
   const pageOrder = useMemo(() => article.blocks.map((block) => block.id), [article])
   const anchorRef = useRef<ReadingAnchor | null>(null)
 
@@ -110,7 +130,8 @@ export function ReadingView({
     }
     const index = viewBlockForPage(tops, article.scrollY)
     const offsets = blockOffsets(scroller, article)
-    scroller.scrollTop = index < 0 ? 0 : Math.max(0, (offsets[index] ?? 0) - READ_LINE)
+    const at = offsets[index] ?? 0
+    scroller.scrollTop = index < 0 || !Number.isFinite(at) ? 0 : Math.max(0, at - READ_LINE)
     scroller.focus({ preventScroll: true })
     measureProgress()
   }, [article, tops, measureProgress])
@@ -141,7 +162,7 @@ export function ReadingView({
       restoreAnchor(scroller, anchor, pageOrder)
     }
     measureProgress()
-  }, [arrangement, pageOrder, measureProgress])
+  }, [arrangement, threadArrangement, pageOrder, measureProgress])
 
   const onShape = useCallback(
     (next: ReadingShape) => {
@@ -212,13 +233,26 @@ export function ReadingView({
               placement="rail"
             />
           </div>
-          <ReadingHeader article={article} />
-          <ReadingBody
-            arrangement={arrangement}
-            onLink={onLink}
-            onJump={onJump}
-            late={shown?.late === true}
-          />
+          {threadArrangement ? (
+            <ReadingThreadBody
+              article={article}
+              arrangement={threadArrangement}
+              reveal={reveal}
+              onLink={onLink}
+              onJump={onJump}
+              late={shown?.late === true}
+            />
+          ) : (
+            <>
+              <ReadingHeader article={article} />
+              <ReadingBody
+                arrangement={arrangement}
+                onLink={onLink}
+                onJump={onJump}
+                late={shown?.late === true}
+              />
+            </>
+          )}
         </article>
       </div>
       <div

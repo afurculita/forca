@@ -79,6 +79,25 @@ plan's `lift` is used only by thread and howto; article and docs fall back to th
 headings when the plan gives no outline; later shapes (product, paper, news) read as article.
 e2e: `tests/e2e/fleet/reading-agent.spec.ts` with a fake `claude` (`reading-plan-stub.cjs`).
 
+**Threads built (2026-12-16).** Readability flattened comment pages into one paragraph, so
+discussion pages are now read before it by small data-only site adapters
+(`reading-guest-threads.ts`, `reading-guest-threads-more.ts`): Hacker News, Reddit (new and old),
+GitHub issues/PRs/discussions, Stack Overflow and Stack Exchange (accepted answer first), Discourse
+and Lobsters. They match by markup, not by host; when nothing matches, Readability runs as before.
+Each comment is one block (`kind: comment`, with author, age, depth, OP, score, accepted, and its
+paragraphs, quotes, code and lists as plain data). The plain article path now keeps paragraph and
+`<br>` breaks too (`reading-guest-kit.ts`), so words are never glued. The view: a post card (title,
+author · age · points · comments, post text, a quiet "Read the article" for link posts), then the
+tree, indented with a thin line per level up to 5 levels; the line or "N replies" folds a branch and
+keeps the clicked comment still; replies deeper than two levels start folded (the branch the page
+was showing opens); "More comments on the site" when the site has another page. Thread pages show
+as a thread at once; the plan then adds the summary (main viewpoints, linked to comments), "Best
+answer" (lift), "Top threads" (outline) and folds for low-value replies. The plan input lists
+comments as `id | comment | depth | author | length | head`; a long thread keeps the post,
+top-level comments and direct replies first (sent in page order). Small choices: a hidden comment
+is folded instead (its replies keep their parent); comments are lifted, post blocks are not. e2e:
+`tests/e2e/fleet/reading-thread.spec.ts` with local Hacker News and Reddit pages.
+
 ## Risks
 
 - Pages that build their text late (apps, infinite feeds): the readable check runs after the page

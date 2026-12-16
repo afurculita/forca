@@ -3,6 +3,8 @@
 // the real block ids in the prompt. No model is called.
 //   /shaped pages: a plan after a short wait (so the test can watch the view before and after).
 //   /broken pages: the call fails.
+//   /hn/ pages (a thread): a thread plan with a summary from comments, a lifted answer, "Top
+//   threads" and a fold, after a short wait.
 //   anything else: a reply with no plan in it.
 const fs = require('node:fs')
 
@@ -25,6 +27,30 @@ process.stdin.on('end', () => {
   if (address.includes('/broken')) {
     process.stderr.write('stub: the model is down\n')
     process.exit(1)
+  }
+  if (address.includes('/hn/')) {
+    const comments = lines
+      .map((line) => /^(b\d+) \| comment \| (\d+) \| ([^|]*) \| (\d+) \| (.*)$/.exec(line))
+      .filter(Boolean)
+      .map((match) => ({ id: match[1], depth: Number(match[2]), author: match[3], head: match[5] }))
+    const find = (word) => comments.filter((c) => c.head.includes(word)).map((c) => c.id)
+    const plan = {
+      shape: 'thread',
+      summary: [
+        { text: 'Many say short lines and a calm serif help most.', from: find('VIEWA') },
+        { text: 'Some say walks matter more than type.', from: find('VIEWB') },
+        { text: 'This bullet points nowhere and is dropped.', from: ['b9999'] }
+      ],
+      outline: comments
+        .filter((c) => c.depth === 0)
+        .slice(0, 4)
+        .map((c) => ({ id: c.id, label: `Thread by ${c.author.trim()}` })),
+      lift: find('ANSWER').slice(0, 1),
+      fold: [{ ids: find('FOLDME'), label: '2 +1 replies' }],
+      hide: []
+    }
+    setTimeout(() => process.stdout.write(`${JSON.stringify(plan)}\n`), 2500)
+    return
   }
   if (!address.includes('/shaped')) {
     process.stdout.write('I could not decide.\n')

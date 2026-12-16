@@ -99,13 +99,16 @@ export function ReadingOutline({
   pinned,
   onJump,
   late,
-  placement
+  placement,
+  label
 }: {
   items: ReadingOutlineItem[]
   pinned: boolean
   onJump: OnJump
   late: boolean
   placement: 'rail' | 'inline'
+  /** The folded outline's name; "Contents" unless given. */
+  label?: string
 }): React.JSX.Element | null {
   const t = useTranslate()
   if (items.length === 0 || (placement === 'rail' && !pinned)) {
@@ -136,7 +139,7 @@ export function ReadingOutline({
     >
       <summary className="flex cursor-default list-none items-center gap-1 text-[color:var(--rd-muted)] hover:text-[color:var(--rd-fg)]">
         <ChevronRight aria-hidden className="size-3.5 transition-transform group-open:rotate-90" />
-        {t('fleet.reading.contents', 'Contents')}
+        {label ?? t('fleet.reading.contents', 'Contents')}
       </summary>
       <div className="mt-1 ps-5">
         <OutlineList items={items} onJump={onJump} />

@@ -2,6 +2,7 @@
 // step 1). It is sent to the page as source text with Function.prototype.toString, so it must stay
 // self-contained: no imports, no classes, no named inner functions (a bundler could wrap those in
 // helpers the page does not have). It returns plain data only; page HTML never leaves the page.
+import type { ReadingKit } from './reading-guest-kit'
 
 export type GuestReadabilityResult = {
   title?: string | null
@@ -25,7 +26,8 @@ export type GuestReadability = new (
 export function extractReadingInGuest(
   ReadabilityCtor: GuestReadability,
   doc: Document,
-  win: Window
+  win: Window,
+  kit: ReadingKit
 ): unknown {
   // Readability changes the document it reads, so it reads a copy. The copy has the same tree,
   // so the nth element of each list is the same element.
@@ -84,7 +86,7 @@ export function extractReadingInGuest(
   ])
   const tool = {
     text(node: Element): string {
-      return (node.textContent ?? '').replace(/\s+/g, ' ').trim()
+      return kit.line(node)
     },
     top(node: Element): number | null {
       let original = originals.get(node)
@@ -109,16 +111,11 @@ export function extractReadingInGuest(
         return ''
       }
     },
-    links(node: Element): { text: string; href: string }[] {
-      const found: { text: string; href: string }[] = []
-      for (const anchor of Array.from(node.querySelectorAll('a[href]'))) {
-        const href = tool.url(anchor.getAttribute('href'))
-        const text = tool.text(anchor)
-        if (text && href) {
-          found.push({ text, href })
-        }
+    /** Text with its paragraph and line breaks kept: one block per paragraph, never glued words. */
+    paras(at: Element, nodes: Node[]): void {
+      for (const part of kit.parts(nodes)) {
+        tool.push(at, part.kind === 'list' ? { ...part, text: '' } : part)
       }
-      return found
     },
     image(node: Element): string {
       const img = node.tagName === 'IMG' ? node : node.querySelector('img')
@@ -130,10 +127,19 @@ export function extractReadingInGuest(
     hasBlockChild(node: Element): boolean {
       return Array.from(node.children).some((child) => BLOCK_TAGS.has(child.tagName))
     },
+    /** Children in order. Loose text between blocks is kept as its own paragraphs. */
     walk(node: Element): void {
-      for (const child of Array.from(node.children)) {
-        tool.visit(child)
+      let loose: Node[] = []
+      for (const child of Array.from(node.childNodes)) {
+        if (child instanceof Element && BLOCK_TAGS.has(child.tagName)) {
+          tool.paras(node, loose)
+          loose = []
+          tool.visit(child)
+        } else {
+          loose.push(child)
+        }
       }
+      tool.paras(node, loose)
     },
     visit(node: Element): void {
       const tag = node.tagName
@@ -161,7 +167,9 @@ export function extractReadingInGuest(
         )
         tool.push(node, { kind: 'table', rows, text: '' })
       } else if (tag === 'BLOCKQUOTE') {
-        tool.push(node, { kind: 'quote', text: tool.text(node), links: tool.links(node) })
+        for (const part of kit.parts(node)) {
+          tool.push(node, part.kind === 'para' ? { ...part, kind: 'quote' } : part)
+        }
       } else if (tag === 'FIGURE' || tag === 'IMG' || tag === 'PICTURE') {
         const code = node.querySelector('pre')
         if (code) {
@@ -177,10 +185,7 @@ export function extractReadingInGuest(
       } else if (tag === 'P' && !tool.text(node) && node.querySelector('img')) {
         tool.push(node, { kind: 'figure', src: tool.image(node), text: '' })
       } else {
-        const text = tool.text(node)
-        if (text) {
-          tool.push(node, { kind: 'para', text, links: tool.links(node) })
-        }
+        tool.paras(node, Array.from(node.childNodes))
       }
     }
   }
