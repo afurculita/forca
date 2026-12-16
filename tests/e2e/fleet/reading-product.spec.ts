@@ -115,6 +115,8 @@ test('a product page shows the card, one comparison table and no clutter', async
     await pickInMenu(orcaPage, view, 'shape-product')
     await expect(view.locator('[data-reading-compare]')).toHaveCount(1)
     expect(prompts()).toHaveLength(1)
+    // A "Show as" pick is kept for the site until "Auto"; clear it so the next page shows its own.
+    await pickInMenu(orcaPage, view, 'shape-auto')
     await orcaPage.keyboard.press('Escape')
     await expect(view).toHaveCount(0)
 

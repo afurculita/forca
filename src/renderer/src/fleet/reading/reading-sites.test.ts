@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   MAX_READING_SITES,
   forgetSite,
+  stopAutoOpen,
   leaveKeepsSite,
   parseReadingSites,
   readingSiteKey,
@@ -49,6 +50,16 @@ describe('remember, forget and shape', () => {
     expect(forgetSite(sites, 'example.com')).toEqual({})
     const none: ReadingSites = {}
     expect(forgetSite(none, 'example.com')).toBe(none)
+  })
+
+  it('stops opening by itself but keeps the shape pick', () => {
+    const sites = rememberSite(setSiteShape({}, 'a.com', 'product', 1), 'a.com', 2)
+    expect(stopAutoOpen(sites, 'a.com')).toEqual({
+      'a.com': { auto: false, shape: 'product', at: 2 }
+    })
+    expect(stopAutoOpen(rememberSite({}, 'b.com', 1), 'b.com')).toEqual({})
+    const none: ReadingSites = {}
+    expect(stopAutoOpen(none, 'c.com')).toBe(none)
   })
 
   it('clears the shape with "Auto" and drops an entry that says nothing', () => {

@@ -234,10 +234,15 @@ test('the agent arranges the reading view without moving the line being read', a
     await shot(orcaPage, 'reading2-docs.png')
 
     // Cache: leaving and opening again applies the plan at once, with no new model call.
+    // The "Show as" pick stays for the site until "Auto" clears it.
     await orcaPage.keyboard.press('Escape')
     await expect(view).toHaveCount(0)
     await button.click()
     await expect(view).toHaveAttribute('data-reading-planned', '')
+    await expect(view).toHaveAttribute('data-reading-shape', 'docs')
+    await view.locator('[data-reading-look-button]').click()
+    await orcaPage.locator('[data-reading-look="shape-auto"]').click()
+    await orcaPage.keyboard.press('Escape')
     await expect(view).toHaveAttribute('data-reading-shape', 'article')
     await expect(orcaPage.locator('[data-reading-shaping]')).toHaveCount(0)
     await orcaPage.waitForTimeout(500)
