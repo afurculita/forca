@@ -1,6 +1,7 @@
 // Forca fork only: a fake `claude` in stream-json mode that asks for the two prompts the chat must
 // show. A prompt with "approve-me" gets a Bash permission request with a localSettings suggestion; one
-// with "elicit-me" gets an MCP form. Every answer Forca sends back is logged for the spec to read.
+// with "elicit-me" gets an MCP form. "run-calls <base64 JSON>" replays [{command, output}] as Bash calls
+// and their results. Every answer Forca sends back is logged for the spec to read.
 const { randomUUID } = require('node:crypto')
 const fs = require('node:fs')
 
@@ -123,6 +124,31 @@ function askForm() {
   })
 }
 
+function replayCalls(calls) {
+  for (const { command, output } of calls) {
+    const toolUseId = `toolu_${randomUUID().slice(0, 8)}`
+    write({
+      type: 'assistant',
+      ...base(),
+      message: {
+        id: randomUUID(),
+        role: 'assistant',
+        model: 'claude-fake',
+        content: [{ type: 'tool_use', id: toolUseId, name: 'Bash', input: { command } }]
+      }
+    })
+    write({
+      type: 'user',
+      ...base(),
+      message: {
+        role: 'user',
+        content: [{ type: 'tool_result', tool_use_id: toolUseId, content: output, is_error: false }]
+      }
+    })
+  }
+  say('Stub reply.')
+}
+
 function onUser(frame) {
   write({ ...frame, isReplay: true })
   const prompt = JSON.stringify(frame.message ?? '')
@@ -130,6 +156,9 @@ function onUser(frame) {
     askApproval()
   } else if (prompt.includes('elicit-me')) {
     askForm()
+  } else if (/run-calls ([A-Za-z0-9+/=]+)/.test(prompt)) {
+    const encoded = /run-calls ([A-Za-z0-9+/=]+)/.exec(prompt)[1]
+    replayCalls(JSON.parse(Buffer.from(encoded, 'base64').toString('utf8')))
   } else {
     setTimeout(() => say('Stub reply.'), 200)
   }

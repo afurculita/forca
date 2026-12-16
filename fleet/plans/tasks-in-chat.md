@@ -30,3 +30,15 @@ Tasks page, and nothing in the chat said which task the agent was on.
 - The list reads the goal's tasks (`fleetTrackers.scope`) and reloads on task changes. Each task
   opens in place: a decision shows its answer box, other tasks their description and handoff note,
   plus "Open the task page". "Open in Tasks" stays as a small link.
+
+## Phase 2 notes
+
+- `fleetTaskEventsFrom` (`src/shared/fleet/trackers/fleet-task-tool-events.ts`) reads a shell call
+  that ran `orca fleet-tasks create|update|finish|comment add`, and the task it printed (text or
+  `--json`): Started, Finished (with the handoff note), Asked (a decision), Logged a check or a
+  follow-up, Created, Updated, Commented on.
+- The cards are timed rows (`use-fleet-task-timed-rows.tsx`), added to the worker approvals' rows in
+  `NativeChatStructuredSession.tsx`. A turn folds its tool runs when it settles; timed rows stay, so
+  the cards show where the calls happened. A card opens the task in place, the same view as the
+  goal line's list: description, handoff note, or the answer box for a decision.
+- A call made through a shell alias (`${=C} update …`) is not read; agents use `orca fleet-tasks`.

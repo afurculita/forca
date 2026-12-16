@@ -8,9 +8,10 @@ import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-probes/store'
 import { dismissSetupScriptPrompts } from '../workspaces/sidebar/sidebar-setup-prompt'
 
-// Forca fork only (fleet/plans/tasks-in-chat.md, phase 1): the chat's goal line names the task the
-// chat works on, and opens the goal's tasks in place: a task's handoff note and a decision's answer
-// box open there, and the chat stays on screen. A fake `claude` answers "Stub reply.".
+// Forca fork only (fleet/plans/tasks-in-chat.md, phases 1 and 2): the chat's goal line names the
+// task the chat works on, and opens the goal's tasks in place: a task's handoff note and a
+// decision's answer box open there, and the chat stays on screen. The agent's `orca fleet-tasks`
+// calls show as task cards in the transcript. A fake `claude` answers "Stub reply.".
 
 const run = promisify(execFile)
 const stubRoot = mkdtempSync(path.join(os.tmpdir(), 'forca-chat-tasks-'))
@@ -141,4 +142,46 @@ test('the goal line shows the task the chat is on and lists the goal tasks in pl
   await box.getByRole('button', { name: 'Answer', exact: true }).click()
   await expect(list.locator(`[data-forca-chat-task="${q}"]`)).toHaveCount(0, T)
   await expect(chatBox).toBeVisible()
+  await goalLine.click()
+
+  // Phase 2: the agent's task calls show as cards. The real CLI makes the outputs; the fake agent
+  // replays them as its own Bash calls.
+  const finishB = ['finish', b, '--source', repoId, '--handoff', 'Colors are in.']
+  const askQ = [
+    'create',
+    '--tracker',
+    'local',
+    '--source',
+    repoId,
+    '--labels',
+    'decision',
+    '--goal',
+    goalId,
+    '--title',
+    'Decide: matte or gloss?',
+    '--body',
+    'Options: (1) matte; (2) gloss.'
+  ]
+  const calls = [
+    {
+      command: `orca fleet-tasks ${askQ.map((w) => JSON.stringify(w)).join(' ')}`,
+      output: await cli(...askQ)
+    },
+    {
+      command: `orca fleet-tasks ${finishB.map((w) => JSON.stringify(w)).join(' ')}`,
+      output: await cli(...finishB)
+    }
+  ]
+  await chatBox.click({ force: true })
+  await orcaPage.keyboard.type(`run-calls ${Buffer.from(JSON.stringify(calls)).toString('base64')}`)
+  await orcaPage.keyboard.press('Enter')
+  const asked = chat.locator('[data-forca-task-event="asked"]')
+  const finished = chat.locator('[data-forca-task-event="finished"]')
+  await expect(asked.getByText('Decide: matte or gloss?')).toBeVisible(T)
+  await expect(finished.getByText(b)).toBeVisible()
+  await finished.getByRole('button').first().click()
+  await expect(finished.getByText('Colors are in.')).toBeVisible(T)
+  await asked.getByRole('button').first().click()
+  await expect(asked.locator('[data-forca-decision-answer]')).toBeVisible(T)
+  await orcaPage.screenshot({ path: '/tmp/forca-chat-task-cards.png' })
 })
