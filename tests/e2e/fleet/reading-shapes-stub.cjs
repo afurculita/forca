@@ -1,7 +1,8 @@
-// Forca fork only: a fake `claude -p` for the product, paper and news shapes
-// (fleet/plans/reading-mode.md, step 3). It logs the prompt and answers by the page title with a
-// fixed plan built from the real block ids in the prompt, after a short wait so the test can watch
-// the local view first. No model is called. The "Aurora X1" page fails, like a model that is down.
+// Forca fork only: a fake `claude -p` for the product, paper, news and how-to shapes
+// (fleet/plans/reading-mode.md, steps 3 and 4). It logs the prompt and answers by the page title
+// with a fixed plan built from the real block ids in the prompt, after a short wait so the test can
+// watch the local view first. No model is called. The "Aurora X1" page fails, like a model that
+// is down.
 const fs = require('node:fs')
 
 const [log, ...args] = process.argv.slice(2)
@@ -69,6 +70,18 @@ function paperPlan(find, one, blocks) {
     ],
     hide: [],
     checklist: []
+  }
+}
+
+function howtoPlan(find, one, blocks) {
+  return {
+    shape: 'howto',
+    summary: [],
+    outline: blocks.filter((b) => b.kind === 'heading').map((b) => ({ id: b.id, label: b.head })),
+    lift: [one('list', '500 g bread flour')],
+    fold: [],
+    hide: [one('para', 'Pin this recipe')],
+    checklist: find('para', 'Step ')
   }
 }
 
@@ -207,7 +220,9 @@ process.stdin.on('end', () => {
         ? newsPlan(find, one)
         : title.includes('Ada Lovelace')
           ? wikiPlan(one)
-          : null
+          : title.includes('Harbor Loaf')
+            ? howtoPlan(find, one, blocks)
+            : null
   if (!plan) {
     process.stdout.write('I could not decide.\n')
     return

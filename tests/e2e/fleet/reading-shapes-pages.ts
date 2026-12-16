@@ -7,6 +7,7 @@ export const PRODUCT_TITLE = 'Aurora X2 Wireless Headphones'
 export const PAPER_TITLE = 'Calm Interfaces Improve Long-Form Reading: A Controlled Study'
 export const NEWS_TITLE = 'City Closes Old Harbor Bridge After Engineers Find Cracks'
 export const BROKEN_TITLE = 'Aurora X1 Wireless Headphones'
+export const HOWTO_TITLE = 'How to Bake a Simple Harbor Loaf'
 
 const filler = (tag: string, n: number, topic: string): string =>
   `<p>${tag}${n}. ${topic} This paragraph is part of the page so it has real length to scroll ` +
@@ -118,11 +119,25 @@ ${many('N', 4, 4, 'Drivers faced long delays on the detour routes during the mor
 ${many('N', 8, 10, 'City council members asked for a full review of all older bridges.')}
 <p class="promo">Advertisement</p>`
 
+const HOWTO_BODY = `
+<p>This loaf needs no machine and no special flour. It bakes in a plain pot, keeps for three days, and the dough asks for only a few minutes of real work spread over one calm afternoon.</p>
+<p>Pin this recipe for later and share it with a friend who bakes.</p>
+<h2>What you need</h2>
+<ul><li>500 g bread flour</li><li>350 ml warm water</li><li>7 g dry yeast</li><li>10 g salt</li><li>A heavy pot with a lid</li></ul>
+${many('H', 1, 4, 'Good bread starts with patience more than with skill or tools.')}
+<h2>Steps</h2>
+<p>Step 1: Stir the yeast into the warm water and wait five minutes until it foams a little on top.</p>
+<p>Step 2: Mix the flour and salt, pour in the water, and stir until no dry flour is left in the bowl.</p>
+<p>Step 3: Cover the bowl and let the dough rise for two hours, until it has doubled and is full of bubbles.</p>
+<p>Step 4: Heat the pot in the oven at 230 degrees, drop the dough in, and bake for 40 minutes with the lid on.</p>
+${many('H', 5, 4, 'Let the loaf cool for an hour before you cut it, or the inside turns gummy.')}`
+
 export const PAGES: Record<string, { title: string; html: string }> = {
   '/product': { title: PRODUCT_TITLE, html: doc(PRODUCT_TITLE, productBody(PRODUCT_TITLE)) },
   '/broken-product': { title: BROKEN_TITLE, html: doc(BROKEN_TITLE, productBody(BROKEN_TITLE)) },
   '/paper': { title: PAPER_TITLE, html: doc(PAPER_TITLE, PAPER_BODY) },
-  '/news': { title: NEWS_TITLE, html: doc(NEWS_TITLE, NEWS_BODY) }
+  '/news': { title: NEWS_TITLE, html: doc(NEWS_TITLE, NEWS_BODY) },
+  '/howto': { title: HOWTO_TITLE, html: doc(HOWTO_TITLE, HOWTO_BODY) }
 }
 
 const FIGURE_COLORS = ['#3b6ea5', '#5a8f4e', '#a5673b']

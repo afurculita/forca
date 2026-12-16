@@ -4,6 +4,7 @@
 import { Fragment, useEffect } from 'react'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { readingPageInPane } from './reading-actions'
+import { useReadingPrefs } from './reading-prefs'
 import { useReading } from './reading-store'
 import { watchClosedReadingPages } from './reading-site-memory'
 import { ReadingAskSelection } from './ReadingAskSelection'
@@ -32,8 +33,9 @@ export function ReadingLayer({
         .join(PANE_SEP)
   )
   const open = useReading((s) => s.open)
+  const enabled = useReadingPrefs((s) => s.enabled)
   useEffect(() => watchClosedReadingPages(), [])
-  if (!isVisible || !panes) {
+  if (!isVisible || !enabled || !panes) {
     return null
   }
   return (

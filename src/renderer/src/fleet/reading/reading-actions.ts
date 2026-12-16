@@ -6,6 +6,7 @@ import type { AppState } from '@/store/types'
 import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
 import { toReadingArticle } from './reading-article'
 import { EXTRACT_SCRIPT, READERABLE_SCRIPT, scrollPageScript } from './reading-guest-scripts'
+import { useReadingPrefs } from './reading-prefs'
 import { useReading } from './reading-store'
 import { cachedReadingPlan, readingPlanKey } from './reading-plan-cache'
 import { shapeReading } from './reading-plan-client'
@@ -98,11 +99,13 @@ export async function openReading(pageId: string): Promise<boolean> {
     if (!article) {
       return false
     }
-    // A kept plan applies at once; otherwise the agent shapes the page while it is read.
+    // A kept plan applies at once; otherwise the agent shapes the page while it is read. With the
+    // AI layout off in Settings, the view uses only the page's own text.
+    const shaping = useReadingPrefs.getState().shaping
     const key = readingPlanKey(article)
-    const cached = cachedReadingPlan(key, article)
+    const cached = shaping ? cachedReadingPlan(key, article) : null
     useReading.getState().show(pageId, article, cached, readingSiteShape(article.url))
-    if (!cached && article.blocks.length > 0) {
+    if (shaping && !cached && article.blocks.length > 0) {
       void shapeReading(pageId, article, key)
     }
     return true
@@ -151,6 +154,10 @@ export function toggleReadingMode(): boolean {
     return false
   }
   const reading = useReading.getState()
+  // Reading mode off in Settings: ⌥R reaches the page.
+  if (!useReadingPrefs.getState().enabled) {
+    return false
+  }
   if (!reading.open[pageId] && !reading.readable[pageId]) {
     return false
   }

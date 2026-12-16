@@ -9,6 +9,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { checkReadable, navigateFromReading, toggleReadingFor } from './reading-actions'
+import { useReadingPrefs } from './reading-prefs'
 import { withoutHash } from './reading-site-memory'
 import { useReading } from './reading-store'
 import './reading-shape.css'
@@ -17,7 +18,7 @@ import './reading-shape.css'
 const CHECK_DELAYS_MS = [500, 2500]
 
 /** Runs the readable check after the page loads and whenever its address changes. */
-function useReadableCheck(pageId: string, url: string, loading: boolean): void {
+function useReadableCheck(pageId: string, url: string, loading: boolean, enabled: boolean): void {
   const lastUrl = useRef(withoutHash(url))
   useEffect(() => {
     const next = withoutHash(url)
@@ -33,7 +34,8 @@ function useReadableCheck(pageId: string, url: string, loading: boolean): void {
     }
   }, [pageId, url])
   useEffect(() => {
-    if (loading || !/^https?:/i.test(url)) {
+    // Reading mode off in Settings: the page is not asked, so nothing opens by itself either.
+    if (!enabled || loading || !/^https?:/i.test(url)) {
       return
     }
     const timers = CHECK_DELAYS_MS.map((delay) =>
@@ -44,7 +46,7 @@ function useReadableCheck(pageId: string, url: string, loading: boolean): void {
       }, delay)
     )
     return () => timers.forEach((timer) => clearTimeout(timer))
-  }, [pageId, url, loading])
+  }, [pageId, url, loading, enabled])
 }
 
 export function ReadingAddressButton({
@@ -67,11 +69,12 @@ export function ReadingAddressButton({
       (state.browserPagesByWorkspace[workspaceId] ?? []).find((page) => page.id === browserPageId)
         ?.loading === true
   )
-  useReadableCheck(browserPageId, url, loading)
+  const enabled = useReadingPrefs((s) => s.enabled)
+  useReadableCheck(browserPageId, url, loading, enabled)
   const readable = useReading((s) => s.readable[browserPageId] === true)
   const open = useReading((s) => s.open[browserPageId] !== undefined)
   const shaping = useReading((s) => s.shaping[browserPageId] === true)
-  if (!readable && !open) {
+  if (!enabled || (!readable && !open)) {
     return null
   }
   const label = open

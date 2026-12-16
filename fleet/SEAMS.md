@@ -786,6 +786,16 @@ window for keep upstream's window. E2E: `tests/e2e/fleet/popup-overlay.spec.ts`.
 | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | `src/main/browser/guest-lifecycle/manager/popups/browser-manager-guest-popup-policy.ts` | `createPopupChildWindowWithOriginBar` calls `openFleetPopup(openerGuest, shownToViewers, options, targetUrl, …)` instead of `openPopupWithOriginBar(options, targetUrl, …)`; the import swapped | Keep upstream's callback body; swap only the call and the import back to the fork's |
 
+## Reading view settings (fleet/plans/reading-mode.md, step 4)
+
+The Reading view group in Settings › Browser: reading mode on/off, the AI layout on/off and the
+remembered sites. All of it is in `src/renderer/src/fleet/reading/settings/`.
+
+| Upstream file                                                                                | Our change                                                                                                   | If it conflicts                                                               |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| `src/renderer/src/components/settings/page/settings-interface-primary-section-renderers.tsx` | in `renderBrowserSettingsSection`, `<ReadingSetting />` after `<BrowserPane>` in a fragment, plus its import | Re-add it after the Browser page; `BrowserPane.tsx` is at its 400-line limit. |
+| `src/renderer/src/components/settings/browser/browser-pane-search.ts`                        | `...getReadingSettingsSearchEntries()` at the end of `getBrowserPaneCombinedSearchEntries`, plus its import  | Re-add it; without it search does not find the rows.                          |
+
 ## Adding a new seam
 
 A commit that changes an upstream file adds its row here, in the same commit, and its message ends
