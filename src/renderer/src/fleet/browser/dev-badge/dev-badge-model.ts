@@ -97,18 +97,13 @@ export function formatUptime(ms: number): string {
   return `${Math.floor(hours / 24)}d`
 }
 
-/** The terminal tab that holds `ptyId`, and the workspace that tab is in. */
+/** The terminal tab in `worktreeId` that holds `ptyId`. Looks in that one workspace only. */
 export function findTerminalTab(
   ptyId: string,
+  worktreeId: string,
   ptyIdsByTabId: Readonly<Record<string, readonly string[]>>,
   tabsByWorktree: Readonly<Record<string, readonly { id: string }[]>>
 ): { worktreeId: string; tabId: string } | null {
-  const tabId = Object.keys(ptyIdsByTabId).find((id) => ptyIdsByTabId[id]?.includes(ptyId))
-  if (!tabId) {
-    return null
-  }
-  const worktreeId = Object.keys(tabsByWorktree).find((id) =>
-    tabsByWorktree[id]?.some((tab) => tab.id === tabId)
-  )
-  return worktreeId ? { worktreeId, tabId } : null
+  const tab = tabsByWorktree[worktreeId]?.find((entry) => ptyIdsByTabId[entry.id]?.includes(ptyId))
+  return tab ? { worktreeId, tabId: tab.id } : null
 }

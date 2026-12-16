@@ -15,8 +15,7 @@ import { cn } from '@/lib/class-names'
 import { revealTerminalPane } from '@/lib/workspace/activation/reveal-terminal-pane'
 import { workspacePortScanKeyForTarget } from '@/lib/workspace-ports/workspace-port-actions'
 import { useQuietPortScan } from '@/lib/workspace-ports/use-quiet-port-scan'
-import { useAppStore } from '@/store/index'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import type { FleetDevServerInfo } from '../../../../../shared/fleet/dev-server'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { agentForTerminal } from '../new-tab/agent-links-model'
@@ -104,24 +103,24 @@ export function DevServerBadge({ url }: { url: string }): React.JSX.Element | nu
     }
   }, [open, pid])
 
+  const ptyId = info?.ptyId ?? null
+  const ptyWorktreeId = info?.ptyWorktreeId ?? null
   // A string, not an object: a new object on every store change would re-render forever.
-  const terminalKey = useAppStore((state) => {
-    const found = info?.ptyId
-      ? findTerminalTab(info.ptyId, state.ptyIdsByTabId, state.tabsByWorktree)
-      : null
-    return found ? `${found.worktreeId}\n${found.tabId}` : null
+  const terminalKey = useAppStoreFields(['ptyIdsByTabId', 'tabsByWorktree'], (state) => {
+    const found =
+      ptyId && ptyWorktreeId
+        ? findTerminalTab(ptyId, ptyWorktreeId, state.ptyIdsByTabId, state.tabsByWorktree)
+        : null
+    return found ? found.tabId : null
   })
-  const terminal = useMemo(() => {
-    if (!terminalKey) {
-      return null
-    }
-    const [worktreeId, tabId] = terminalKey.split('\n')
-    return { worktreeId, tabId }
-  }, [terminalKey])
-  const terminalAgent = useAppStore((state) =>
-    info?.ptyId
+  const terminal = useMemo(
+    () => (terminalKey && ptyWorktreeId ? { worktreeId: ptyWorktreeId, tabId: terminalKey } : null),
+    [terminalKey, ptyWorktreeId]
+  )
+  const terminalAgent = useAppStoreFields(['ptyIdsByTabId', 'agentStatusByPaneKey'], (state) =>
+    ptyId
       ? agentForTerminal({
-          ptyId: info.ptyId,
+          ptyId,
           ptyIdsByTabId: state.ptyIdsByTabId,
           statuses: state.agentStatusByPaneKey.values()
         })
@@ -179,8 +178,8 @@ export function DevServerBadge({ url }: { url: string }): React.JSX.Element | nu
           </TooltipContent>
         </Tooltip>
         <DropdownMenuContent align="end" side="bottom" sideOffset={6} className="w-64">
-          <DropdownMenuLabel className="flex flex-col gap-0.5">
-            <span className="text-foreground">
+          <DropdownMenuLabel>
+            <span className="block text-foreground">
               {kind} · :{port.port}
               {uptime ? (
                 <span className="font-normal text-muted-foreground">
@@ -189,7 +188,7 @@ export function DevServerBadge({ url }: { url: string }): React.JSX.Element | nu
                 </span>
               ) : null}
             </span>
-            <span className="truncate font-normal text-muted-foreground">
+            <span className="mt-0.5 block truncate font-normal text-muted-foreground">
               {worktreeName
                 ? t('fleet.devBadge.runsIn', 'Runs in {{value}}', { value: worktreeName })
                 : t('fleet.devBadge.outsideWorkspaces', 'Not started from a workspace')}
