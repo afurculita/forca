@@ -504,8 +504,9 @@ chat (`src/renderer/src/fleet/chat-rooms/tab-owner-inherit.ts`), so it lists und
 Files and terminals a chat opens with `orca file open` / `orca terminal create` do too: the CLI
 sends the chat's ids, main's `noteFleetRpcTabOwner` (`src/main/fleet/chat-rooms/tab-owner-notify.ts`)
 reads them from the raw params (the methods' schemas drop them) and tells the window.
-The rest is fork code: the sidebar tab menu (`sidebar-tabs/TabRowMenu.tsx`: Copy Link, Open in
-Default Browser, Move out of the chat, Keep loaded, Close), "Left open" for tabs nobody looked at for 4 hours
+The rest is fork code: the sidebar tab menu (`sidebar-tabs/TabRowMenu.tsx`, items in
+`TabRowMenuItems.tsx`, opened at the mouse on right-click; it reuses upstream's split, window and
+reveal helpers), "Left open" for tabs nobody looked at for 4 hours
 (`sidebar-tabs/left-open.ts`, `LeftOpenReview.tsx`, `LeftOpenMark.tsx`, read from upstream's
 `lastFocusedAt`), and the offer to close a chat's tabs when the chat closes
 (`sidebar-tabs/chat-close-offer.ts`, called from `chat-rooms/tab-owner-watch.ts`).
