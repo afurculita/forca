@@ -131,6 +131,11 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS = [
     ['fleetNextSteps.'],
     async () => (await import('./fleet/fleet-next-steps')).FLEET_NEXT_STEPS_METHODS
   ),
+  // Forca fork: short AI names for the sidebar's tabs.
+  prefixRpcMethodGroup(
+    ['fleetTabTitles.'],
+    async () => (await import('./fleet/fleet-tab-titles')).FLEET_TAB_TITLES_METHODS
+  ),
   // Forca fork: quick answers in the floating tab chat.
   prefixRpcMethodGroup(
     ['fleetTabChat.'],

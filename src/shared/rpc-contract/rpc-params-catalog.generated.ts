@@ -633,6 +633,7 @@ import {
   FleetTabChatCommandParams,
   FleetTabChatGuardTerminalParams
 } from './fleet/fleet-tab-chat-params'
+import { FleetTabTitlesNameParams } from './fleet/fleet-tab-titles-params'
 import {
   FleetTrackerAdapterParams,
   FleetTrackerAddCommentParams,
@@ -2127,6 +2128,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'fleetTabChat.ask': FleetTabChatAskParams,
   'fleetTabChat.command': FleetTabChatCommandParams,
   'fleetTabChat.guardTerminal': FleetTabChatGuardTerminalParams,
+  'fleetTabTitles.name': FleetTabTitlesNameParams,
   'fleetTrackers.addComment': FleetTrackerAddCommentParams,
   'fleetTrackers.archivedWorkspaces': FleetTrackerWorkspaceIdsParams,
   'fleetTrackers.asanaConnect': FleetTrackerAsanaConnectParams,
