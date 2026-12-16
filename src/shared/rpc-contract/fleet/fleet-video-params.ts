@@ -1,5 +1,6 @@
 // Forca fork: params for `fleetVideo.summarize` (the video panel's AI summary) and
-// `fleetVideo.findMoments` ("Find a moment" in its transcript search).
+// `fleetVideo.findMoments` ("Find a moment" in its transcript search), and `fleetVideo.segments`
+// (sponsor skip).
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import {
@@ -42,4 +43,8 @@ export const FleetVideoFindMomentsParams = lazyZodSchema(() =>
     question: z.string().min(1).max(VIDEO_QUESTION_CHARS),
     lines: lines()
   })
+)
+
+export const FleetVideoSegmentsParams = lazyZodSchema(() =>
+  z.object({ videoId: z.string().regex(/^[\w-]{6,20}$/) })
 )

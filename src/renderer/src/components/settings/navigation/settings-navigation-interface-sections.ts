@@ -19,6 +19,7 @@ import type { SettingsNavigationBuildOptions } from './settings-navigation-build
 // Forca fork: Settings → Workspaces, and the Chats & rooms rows on the Chat UI page.
 import { buildFleetWorkspacesSettingsSection } from '@/fleet/spaces/settings/workspaces-settings-search'
 import { buildFleetLinksSettingsSection } from '@/fleet/link-routing/settings/links-settings-search'
+import { buildFleetVideoSettingsSection } from '@/fleet/video/settings/video-settings-search'
 import { getChatRoomsSettingsSearchEntries } from '@/fleet/chat-rooms/settings/chat-rooms-settings-search'
 // Forca fork: Tab chat.
 import { getTabChatSettingsSearchEntries } from '@/fleet/tab-chat/settings/tab-chat-settings-search'
@@ -66,6 +67,7 @@ export function buildInterfaceSettingsSections(
     },
     buildFleetWorkspacesSettingsSection(t), // Forca fork: spaces mode and its options.
     buildFleetLinksSettingsSection(t), // Forca fork: Settings → Links.
+    buildFleetVideoSettingsSection(t), // Forca fork: Settings → Video.
     {
       id: 'chat',
       title: t('settings.appearance.chat.title', 'Chat UI'),

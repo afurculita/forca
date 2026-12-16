@@ -12,6 +12,7 @@ import { useVideo } from './video-store'
 import { groupByChapter, lineAt, searchLines, type VideoInfo } from './video-transcript'
 import { VideoMoments } from './VideoMoments'
 import { VideoTime } from './VideoTime'
+import { useVideoSettings } from './video-settings'
 
 /** After the person scrolls, the list stops following the video for this long. */
 const HAND_SCROLL_MS = 6000
@@ -55,11 +56,14 @@ export function VideoTranscriptTab({
   const [byHand, setByHand] = useState(false)
   // The question sent to "Find a moment"; while it shows, word search is off.
   const [asked, setAsked] = useState<string | null>(null)
+  // Settings › Video can turn the AI parts off: then search is words only.
+  const ai = useVideoSettings((s) => s.ai)
+  const asking = ai ? asked : null
   const groups = useMemo(() => groupByChapter(lines, chapters), [lines, chapters])
-  const hits = useMemo(() => (asked ? [] : searchLines(lines, query)), [asked, lines, query])
+  const hits = useMemo(() => (asking ? [] : searchLines(lines, query)), [asking, lines, query])
   const words = useMemo(
-    () => (asked ? [] : query.toLowerCase().split(/\s+/).filter(Boolean)),
-    [asked, query]
+    () => (asking ? [] : query.toLowerCase().split(/\s+/).filter(Boolean)),
+    [asking, query]
   )
   const current = lineAt(lines, now)
   const following = !byHand && hits.length === 0
@@ -123,7 +127,7 @@ export function VideoTranscriptTab({
 
   const ask = (): void => {
     const question = query.trim()
-    if (question) {
+    if (question && ai) {
       setAsked(question)
     }
   }
@@ -158,10 +162,14 @@ export function VideoTranscriptTab({
                 setAsked(null)
               }
             }}
-            placeholder={t('fleet.video.searchOrAsk', 'Search, or ask with ⌘Enter')}
+            placeholder={
+              ai
+                ? t('fleet.video.searchOrAsk', 'Search, or ask with ⌘Enter')
+                : t('fleet.video.searchOnly', 'Search the transcript')
+            }
             className="min-w-0 flex-1 bg-transparent text-[12.5px] text-foreground outline-none placeholder:text-muted-foreground"
           />
-          {query && !asked && hits.length > 0 ? (
+          {query && !asking && hits.length > 0 ? (
             <>
               <span data-video-hits="" className="shrink-0 text-[11px] tabular-nums">
                 {t('fleet.video.hitOf', '{{at}} of {{count}}', {
@@ -185,7 +193,7 @@ export function VideoTranscriptTab({
               </button>
             </>
           ) : null}
-          {query && !asked ? (
+          {query && !asking && ai ? (
             <button
               type="button"
               data-video-find-moment=""
@@ -200,12 +208,12 @@ export function VideoTranscriptTab({
           ) : null}
         </label>
       </div>
-      {asked ? (
+      {asking ? (
         <VideoMoments
           pageId={pageId}
           info={info}
           lines={lines}
-          question={asked}
+          question={asking}
           onClose={() => setAsked(null)}
         />
       ) : null}

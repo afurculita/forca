@@ -39,7 +39,8 @@ ytd-engagement-panel-section-list-renderer{display:block}ytd-engagement-panel-se
 <div id="secondary"><div id="panels">
 <ytd-engagement-panel-section-list-renderer target-id="engagement-panel-macro-markers-description-chapters" visibility="ENGAGEMENT_PANEL_VISIBILITY_HIDDEN">${chapters}</ytd-engagement-panel-section-list-renderer>
 <ytd-engagement-panel-section-list-renderer id="transcript-panel" visibility="ENGAGEMENT_PANEL_VISIBILITY_HIDDEN"><div id="visibility-button"><button aria-label="Close">x</button></div><div id="segments"></div></ytd-engagement-panel-section-list-renderer>
-</div></div></ytd-app>
+</div><div id="related">Up next</div></div><ytd-comments id="comments">Comments</ytd-comments>
+<button class="ytp-autonav-toggle-button" aria-checked="true">Autoplay</button></ytd-app>
 <script>
 (function () {
   var lines = ${JSON.stringify(FIXTURE_LINES)};
@@ -54,8 +55,17 @@ ytd-engagement-panel-section-list-renderer{display:block}ytd-engagement-panel-se
       captions: { playerCaptionsTracklistRenderer: { captionTracks: ${video.captions ? '[{ languageCode: "en" }]' : '[]'} } }
     };
   };
+  var state = 2;
+  var rate = 1;
   player.getCurrentTime = function () { return time; };
-  player.getPlayerState = function () { return 2; };
+  player.getPlayerState = function () { return state; };
+  player.getPlaybackRate = function () { return rate; };
+  player.setPlaybackRate = function (r) { rate = r; };
+  // The test plays from a time without it counting as a seek.
+  window.__forcaPlay = function (t) { time = t; state = 1; };
+  document.querySelector('.ytp-autonav-toggle-button').addEventListener('click', function (event) {
+    event.currentTarget.setAttribute('aria-checked', 'false');
+  });
   player.seekTo = function (t) { time = t; window.__forcaSeeks.push(t); };
   var panel = document.getElementById('transcript-panel');
   document.querySelector('ytd-video-description-transcript-section-renderer button').addEventListener('click', function () {

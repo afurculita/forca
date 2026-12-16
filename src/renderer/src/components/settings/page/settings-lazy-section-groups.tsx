@@ -7,6 +7,7 @@ import type { SettingsRenderContext } from './settings-render-context'
 // Forca fork: Settings → Workspaces.
 import { WorkspacesSettingsSection } from '@/fleet/spaces/settings/WorkspacesSettingsSection'
 import { LinksSettingsSection } from '@/fleet/link-routing/settings/LinksSettingsSection'
+import { VideoSettingsSection } from '@/fleet/video/settings/VideoSettingsSection'
 
 type SectionGroupProps = {
   context: SettingsRenderContext
@@ -63,6 +64,7 @@ const INTERFACE_SECONDARY_SECTIONS = new Set([
   'appearance',
   'workspaces', // Forca fork
   'links', // Forca fork
+  'video', // Forca fork
   'chat',
   'input',
   'notifications',
@@ -150,6 +152,7 @@ const LazyInterfaceSecondaryGroup = lazyWithPreload(() =>
           {/* Forca fork: Settings → Workspaces. */}
           <WorkspacesSettingsSection />
           <LinksSettingsSection /> {/* Forca fork: Settings → Links. */}
+          <VideoSettingsSection /> {/* Forca fork: Settings → Video. */}
           {m.renderChatSettingsSection(context)}
           {m.renderInputSettingsSection(context, t)}
           {m.renderNotificationsSettingsSection(context, t)}
