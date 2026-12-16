@@ -149,6 +149,11 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
     ['fleetReading.'],
     async () => (await import('./fleet/fleet-reading')).FLEET_READING_METHODS
   ),
+  // Forca fork: the video panel's AI summary.
+  prefixRpcMethodGroup(
+    ['fleetVideo.'],
+    async () => (await import('./fleet/fleet-video')).FLEET_VIDEO_METHODS
+  ),
   // Forca fork: shared terminals that agents may only read.
   prefixRpcMethodGroup(
     ['fleetSharedTabs.'],

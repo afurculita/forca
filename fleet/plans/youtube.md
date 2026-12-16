@@ -1,0 +1,183 @@
+# Video tools for YouTube
+
+Status: approved 2026-12-16; steps 1 and 2 built. Mockup: `fleet/plans/youtube-mockups/index.html`.
+
+User, 2026-12-16: the reading book (and ⌥R) turns into the video panel on video pages; sponsor
+skipping is on by default; steps 1 and 2 are built together.
+
+## Goal
+
+Watching a YouTube video in Forca should be better than in Chrome with five extensions. Forca gives
+the help those extensions give (summary, timestamped key points, transcript, ask the video, notes,
+two languages, sponsor skip, focus) in one calm panel that looks like the rest of Forca. It never
+covers the player, never shows a paywall or popup, and keeps working when YouTube changes its
+markup, because all YouTube knowledge lives in one small adapter.
+
+## What people use today (research, 2026-12-16)
+
+Chrome Web Store counts, rounded down by the store:
+
+| Need                                     | Extensions (users)                                                                                     | Seen as      |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------ |
+| Summary and key points                   | Sider (5M), Monica (3M), Glasp (2M), Merlin (900K), NoteGPT (400K), Eightify (200K), YouTube's own Ask | core         |
+| Key points with timestamps you can click | Glasp, Eightify, Merlin, HARPA, Glarity, YouTube Ask                                                   | very high    |
+| Hide Shorts, feed, comments, end screens | Unhook (1M, rated 4.9), Sider, Enhancer                                                                | very high    |
+| Skip sponsors and intros                 | SponsorBlock (2M)                                                                                      | very high    |
+| Two-language subtitles, translation      | Immersive Translate (3M), Language Reactor (2M), Trancy, Merlin                                        | very high    |
+| Full transcript, click a line to jump    | Glasp, NoteGPT, Merlin                                                                                 | high         |
+| Copy or download transcript (txt/md/srt) | Glasp, NoteGPT                                                                                         | high         |
+| Chat with the video                      | Glasp, NoteGPT, Glarity, Merlin, Sider; timestamps in answers are rare                                 | high         |
+| Speed, loop a section, default quality   | Enhancer (1M)                                                                                          | high         |
+| Notes and highlights, export             | Glasp, Recall                                                                                          | medium       |
+| Honest titles                            | DeArrow (80K)                                                                                          | niche, loved |
+| Comment summary                          | Eightify                                                                                               | low-medium   |
+| Quizzes, flashcards, mind maps           | YouLearn, Mindgrasp, NoteGPT (all small)                                                               | low          |
+| "Jump to the part about X"               | YouTube Ask, partly                                                                                    | open gap     |
+| Summary on hover in the feed             | only tiny extensions                                                                                   | open gap     |
+| Summarize a whole playlist               | none of the big ones                                                                                   | open gap     |
+
+What reviews complain about, and what we do instead:
+
+- **Paywalls, sign-ups, usage caps.** Forca uses the person's own Claude; no account, no limit.
+- **Panels that break YouTube's layout or cover the player.** Ours is docked beside the page.
+- **Breaks after YouTube updates.** One adapter file, a fixture page that copies YouTube's markup,
+  and a quiet fallback (the panel shows what it could read, never an error wall).
+- **Slow to open.** Transcript and chapters show at once; AI parts fade in after.
+- **Privacy.** The transcript goes to the model only when the panel opens, like reading mode.
+
+## How we get the transcript (tested in Forca, 2026-12-16)
+
+Tried on a real video in a Forca tab:
+
+1. **Caption download** (`captionTracks[].baseUrl` + `fmt=json3`): HTTP 200, empty body. Links now
+   carry `exp=xpe` and need a proof-of-origin token made by YouTube's anti-bot code. Dead end.
+2. **`youtubei/v1/get_transcript`** with the panel's params: `400 FAILED_PRECONDITION`. Dead end.
+3. **YouTube's own transcript panel.** Clicking "Show transcript" makes YouTube load it with its own
+   tokens. After about 2 seconds the page held 129 `transcript-segment-view-model` lines (timestamp
+   `0:04` + text) and 24 `ytd-macro-markers-list-item-renderer` chapters. **This works.**
+
+So the adapter:
+
+- Reads title, channel, length, description and chapters from `movie_player.getPlayerResponse()` and
+  the page data (no network).
+- For the transcript, hides YouTube's engagement panels with an injected style, wraps `window.fetch`
+  for one call to catch the panel's own reply (exact milliseconds), clicks "Show transcript", and
+  falls back to reading the `transcript-segment-view-model` rows from the page. Then it closes the
+  panel and removes the style. The person sees nothing move.
+- Follows single-page navigation (`yt-navigate-finish`, plus the URL in `browserPagesByWorkspace`).
+- Seeks with `movie_player.seekTo(t, true)`, reads time with `getCurrentTime()` (polled at 4 Hz only
+  while the panel is open and the page is visible).
+
+Videos with no captions: the panel says "No transcript for this video" and still shows chapters and
+description. Speech-to-text is not in this plan.
+
+## Rules (the UX contract)
+
+1. **One control.** On a video page the 📖 in the URL field becomes ▶︎ and opens the video panel.
+   ⌥R does the same. Same place, same key as reading mode: "read this page" means "read this video".
+2. **Beside, never over.** The panel docks on the right of the page and shrinks it (the
+   `--browser-side-panel-width` seam the extension side panel uses). Width can be dragged and is
+   remembered. YouTube's own layout reflows.
+3. **Instant, then smart.** Transcript, chapters and description show at once. Summary, key points,
+   honest title and comment summary fade in when ready, marked "AI", each point linked to its moment.
+4. **Every time is a link.** Any `m:ss` in the panel or in ✦ Ask answers jumps the video there.
+5. **Silent failure.** If the model is slow or fails, the local parts stay. No retry buttons.
+6. **Privacy.** Transcript text goes to the model only when the panel is open (by hand, or because
+   the person chose "Open on every video"). A setting turns the AI parts off.
+7. **Cached.** By video id + language. Reopening a video is instant and free.
+8. **Same look as Forca.** Theme tokens, our buttons, our chips; nothing injected into YouTube's
+   page except the focus styles and the hidden-panel style.
+
+## The panel
+
+Header: title, the AI "honest title" under it (one line, what the video actually covers).
+Tabs: **Summary · Transcript · Notes**. Footer chips: Copy transcript, Markdown, language.
+
+- **Summary.** "In short" (2–3 sentences) with a Short / Detailed switch; key points with time
+  chips; chapters (YouTube's own, else AI chapters marked AI), the current one highlighted while it
+  plays; "What viewers say" (comment summary, only when comments are loaded on the page).
+- **Transcript.** Grouped under chapter headings, joined into sentences. The line being spoken is
+  highlighted and kept in view unless the person scrolls away (a "Back to now" pill brings it back).
+  Click a line to jump. Search with match count and next/previous; "✦ find a moment" turns the
+  search into a question ("where does he explain biases?") answered with moments. Select text to
+  ask about it or save it as a note.
+- **Notes.** N adds a note at the current time, ⇧N adds the current frame as a picture too.
+  Saved per video in local storage. Export the notes, or the whole transcript, as Markdown with
+  timestamp links (`[3:34](https://youtu.be/ID?t=214)`), or copy as text / SRT.
+- **Language.** "+ Română" (any language) adds a translated line under each transcript line, made
+  by the model in batches around the current time. Summary language follows the app language.
+
+## Ask about the video
+
+✦ Ask (⌥Space) is the floating chat that already exists for pages (`fleet/plans/tab-chat.md`). On a
+video, the tab context is the transcript with times, chapters, title, description, and the current
+time, instead of the page's `innerText`. The prompt asks for `[m:ss]` marks; the chat draws them as
+time chips that jump the video. The context chip reads `▶︎ Channel · transcript · at 3:34`.
+"Let it act" works as on any page.
+
+## Watching tools (no AI)
+
+- **Skip sponsors.** SponsorBlock's public list, asked with the first 4 characters of the video id's
+  SHA-256 hash, so the server never learns which video. Segments show on the panel's timeline; sponsor
+  segments are skipped with a small "Skipped a sponsor · Undo" note. Intros, self-promo and others
+  are shown, not skipped, unless the person turns them on.
+- **Focus.** One switch hides Shorts, home feed suggestions, end screens and autoplay (and comments, a
+  second switch), by injected CSS kept in the adapter.
+- **Speed per channel.** Changing speed on a channel remembers it for that channel.
+
+## Steps
+
+1. **Local video panel.** The adapter (player data, chapters, hidden transcript read, seek, time),
+   the docked panel with Summary (chapters only), Transcript (follow, jump, search) and Notes, ▶︎ in
+   the URL field, ⌥R, copy and Markdown export. e2e on a fixture page that copies YouTube's markup
+   (`#movie_player` with `getPlayerResponse`, "Show transcript", `transcript-segment-view-model`).
+2. **AI summary.** `fleetVideo.summarize` (Haiku through `runHaiku`, like `fleetReading.plan`):
+   in short, key points with times, honest title, AI chapters when the video has none; Short /
+   Detailed; cache; fade-in. Long videos are cut into parts and summarized in two passes. e2e with a
+   fake `claude`.
+3. **Ask the video.** Video context for ✦ Ask, `[m:ss]` time chips in answers, "✦ find a moment"
+   in transcript search.
+4. **Watching tools.** Sponsor skip with Undo, Focus switch, speed per channel. Settings page section.
+5. **Two languages and comments.** Translated line under each transcript line; "What viewers say".
+6. **Later, behind a setting.** ⌥-hover card in search and home (needs a hidden page load per video,
+   so only on demand); summarize a playlist; frame grabs into notes if step 1 leaves them out.
+
+**Steps 1 and 2 built (2026-12-16).** Code in `src/renderer/src/fleet/video/`,
+`src/shared/fleet/video/` and `src/main/fleet/video/`; RPC `fleetVideo.summarize`. A page counts as a
+video when its address is `/watch?v=…` and the page check finds YouTube's player, so the e2e fixture
+on 127.0.0.1 counts too. `PageReadButton` in the URL field shows ▶︎ on videos and the book
+elsewhere, and draws the panel inside the page's viewport shell. One Haiku call gives the honest
+title, "In short", key points, part-by-part sections and AI chapters; the Short / Detailed switch
+picks between points and sections, so it needs no second call. Summaries are kept per video
+(localStorage, last 100) and notes per video (last 300 videos). Left for later: "✦ find a moment"
+(step 3), frame grabs in notes, Markdown as a file (copy only for now), the "Open on every video"
+setting. Checked on real youtube.com inside Forca: 129 lines and 12 chapters read with the YouTube
+panel kept off screen; real Haiku summarized the 23k-character transcript in 14 s. e2e:
+`tests/e2e/fleet/youtube-video.spec.ts` with a fixture page (`youtube-pages.ts`) and a fake `claude`.
+
+**Step 3, "✦ Find a moment", built (2026-12-16).** In the transcript search, a ✦ button (and
+⌘Enter) sends the question and transcript to Haiku through `fleetVideo.findMoments`. When no word
+matches, the button reads "Find a moment". The reply is a short answer marked AI and up to five
+moments, best first; clicking one jumps the video. Long transcripts are asked in parts side by side
+and the best-scored moments win (`src/shared/fleet/video/video-moments.ts`). Answers are kept for
+the run per video and question. A question the video does not cover says so; a failed call shows
+"No answer this time." Real Haiku on the 3Blue1Brown transcript found the bias at 11:20 (the exact
+line) in about 13 s, and gave no moments for "how do I bake bread?". Still to do in step 3: the
+video context for ✦ Ask and `[m:ss]` chips in its answers.
+
+## Not in this plan
+
+Speech-to-text for videos with no captions, dual subtitles drawn on the video itself, word lookup and
+vocabulary lists, flashcards and quizzes, dislike counts, a saved library across videos. Each can be
+its own plan later if wanted.
+
+## Risks
+
+- **YouTube changes its markup.** All selectors live in one adapter with a fixture test; a failing
+  read leaves the panel with whatever parts still work.
+- **Opening the transcript panel could flash.** The hidden-panel style goes in before the click and
+  stays until the panel is closed again. Checked by e2e and by hand on real videos.
+- **Long videos** (3 h+) make big prompts. Two-pass summary over parts, capped at about 30k
+  characters per call.
+- **SponsorBlock is a third party.** Only a 4-character hash prefix leaves the machine; the feature
+  can be turned off.

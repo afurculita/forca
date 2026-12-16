@@ -1,0 +1,259 @@
+import { chmodSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { createServer, type Server } from 'node:http'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { expect, type Page } from '@stablyai/playwright-test'
+import { test } from '../desktop/electron-fixtures/orca-app'
+import { waitForSessionReady } from '../desktop/renderer-probes/store'
+import { FIXTURE_LINES, youtubeFixture } from './youtube-pages'
+
+// Forca fork only (fleet/plans/youtube.md, steps 1 to 3): the video panel on a page that copies
+// YouTube's watch page, with a fake `claude` for the summary. No model and no YouTube are used.
+
+const SCREENSHOTS = process.env.FORCA_E2E_SCREENSHOT_DIR
+
+const stubRoot = mkdtempSync(path.join(tmpdir(), 'forca-video-summary-'))
+const stubLog = path.join(stubRoot, 'claude-video.jsonl')
+const wrapperPath = path.join(stubRoot, 'claude')
+writeFileSync(
+  wrapperPath,
+  `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(
+    path.join(process.cwd(), 'tests', 'e2e', 'fleet', 'video-summary-stub.cjs')
+  )} ${JSON.stringify(stubLog)} "$@"\n`
+)
+chmodSync(wrapperPath, 0o755)
+
+function prompts(): string[] {
+  if (!existsSync(stubLog)) {
+    return []
+  }
+  return readFileSync(stubLog, 'utf8')
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => (JSON.parse(line) as { prompt: string }).prompt)
+}
+
+/** Prompts for summaries only ("Find a moment" asks too). */
+function summaryPrompts(): string[] {
+  return prompts().filter((prompt) => prompt.startsWith('You summarize'))
+}
+
+const VIDEOS: Record<string, { title: string; captions: boolean }> = {
+  fixture0001: { title: 'Neural Networks Fixture', captions: true },
+  nocaption01: { title: 'Silent Fixture', captions: false },
+  broken00001: { title: 'Broken Fixture', captions: true }
+}
+
+function servePages(): Promise<{ server: Server; base: string }> {
+  const server = createServer((request, response) => {
+    const id = new URL(request.url ?? '/', 'http://x').searchParams.get('v') ?? ''
+    const video = VIDEOS[id]
+    response.setHeader('content-type', 'text/html')
+    response.end(video ? youtubeFixture({ id, ...video }) : '<!doctype html><title>Plain</title>')
+  })
+  return new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', () => {
+      const address = server.address()
+      const port = typeof address === 'object' && address ? address.port : 0
+      resolve({ server, base: `http://127.0.0.1:${port}` })
+    })
+  })
+}
+
+async function openPage(orca: Page, url: string, title: string): Promise<void> {
+  await orca.evaluate((target) => {
+    const state = window.__store!.getState()
+    state.createBrowserTab(state.activeWorktreeId ?? '', target, {
+      browserRuntimeEnvironmentId: null
+    })
+  }, url)
+  await expect
+    .poll(
+      () =>
+        orca.evaluate(
+          (wanted) =>
+            Object.values(window.__store!.getState().browserPagesByWorkspace)
+              .flat()
+              .some((candidate) => candidate.title.startsWith(wanted) && !candidate.loading),
+          title
+        ),
+      { timeout: 20_000, message: `${title} did not load` }
+    )
+    .toBe(true)
+}
+
+/** Runs `script` in the page whose address holds `part`. */
+function inPage(orca: Page, part: string, script: string): Promise<unknown> {
+  return orca.evaluate(
+    async ({ part: wanted, script: code }): Promise<unknown> => {
+      const webview = Array.from(document.querySelectorAll<Electron.WebviewTag>('webview')).find(
+        (candidate) => {
+          try {
+            return candidate.getURL().includes(wanted)
+          } catch {
+            return false
+          }
+        }
+      )
+      if (!webview) {
+        throw new Error(`no page at ${wanted}`)
+      }
+      return webview.executeJavaScript(code, true)
+    },
+    { part, script }
+  )
+}
+
+async function shot(orca: Page, name: string): Promise<void> {
+  if (SCREENSHOTS) {
+    await orca.screenshot({ path: path.join(SCREENSHOTS, name) })
+  }
+}
+
+test('the video panel reads the video, follows it, and summarizes it', async ({ orcaPage }) => {
+  const { server, base } = await servePages()
+  const videoButton = orcaPage.locator('[data-video-button]:visible')
+  const panel = orcaPage.locator('[data-video-panel]:visible')
+  try {
+    await waitForSessionReady(orcaPage)
+    await orcaPage.evaluate(async (claude) => {
+      for (const key of ['forca.video.summaries', 'forca.video.notes']) {
+        window.localStorage.removeItem(key)
+      }
+      await window.__store!.getState().updateSettings({ agentCmdOverrides: { claude } })
+    }, wrapperPath)
+
+    await openPage(orcaPage, `${base}/watch?v=fixture0001`, 'Neural Networks Fixture')
+    // ▶︎ takes the book's place on a video page. Privacy: nothing goes to the model yet.
+    await expect(videoButton).toHaveCount(1, { timeout: 10_000 })
+    await expect(orcaPage.locator('[data-reading-button]:visible')).toHaveCount(0)
+    expect(prompts()).toHaveLength(0)
+
+    await videoButton.click()
+    await expect(panel).toBeVisible()
+    await expect(panel).toContainText('Neural Networks Fixture')
+    // The page leaves room: the panel sits beside the page, not over it.
+    const pageBox = await orcaPage.locator('webview:visible').first().boundingBox()
+    const panelBox = await panel.boundingBox()
+    expect(pageBox && panelBox && pageBox.x + pageBox.width).toBeLessThanOrEqual(
+      (panelBox?.x ?? 0) + 1
+    )
+    // Chapters show at once from the page, the summary is on its way.
+    await expect(panel.locator('[data-video-chapter]')).toHaveCount(3)
+    await expect(panel.locator('[data-video-summary-wait]')).toBeVisible()
+    await shot(orcaPage, 'video-summary-wait.png')
+
+    // The summary lands: honest title, short text, key points in range only.
+    await expect(panel.locator('[data-video-summary]')).toBeVisible({ timeout: 30_000 })
+    await expect(panel.locator('[data-video-honest-title]')).toContainText('HONEST')
+    await expect(panel).toContainText('SHORTTEXT')
+    await expect(panel.locator('[data-video-point]')).toHaveCount(2)
+    expect(summaryPrompts()).toHaveLength(1)
+    const [prompt = ''] = summaryPrompts()
+    expect(prompt).toContain('[0:04] This is a 3, sloppily written at a low resolution.')
+    expect(prompt).toContain('0:00 The puzzle')
+    // YouTube's own transcript panel was opened off screen and closed again.
+    expect(await inPage(orcaPage, 'fixture0001', 'window.__forcaPanelLeft')).toBeLessThan(-1000)
+    expect(
+      await inPage(
+        orcaPage,
+        'fixture0001',
+        `document.getElementById('transcript-panel').getAttribute('visibility')`
+      )
+    ).toBe('ENGAGEMENT_PANEL_VISIBILITY_HIDDEN')
+    await shot(orcaPage, 'video-summary.png')
+
+    // A key point's time jumps the video; the chapter playing is marked.
+    await panel.locator('[data-video-point] [data-video-time]').nth(1).click()
+    expect(await inPage(orcaPage, 'fixture0001', 'window.__forcaSeeks')).toEqual([141])
+    await expect(panel.locator('[data-video-chapter][data-now]')).toHaveText(/Weights and biases/)
+    await panel.locator('[data-video-detail="detailed"]').click()
+    await expect(panel.locator('[data-video-section]')).toHaveCount(2)
+
+    // Transcript: grouped, the line being said is marked, clicking a line jumps there.
+    await panel.locator('[data-video-tab="transcript"]').click()
+    await expect(panel.locator('[data-video-line]')).toHaveCount(FIXTURE_LINES.length)
+    await expect(panel.locator('h3')).toHaveText(['The puzzle', 'Layers', 'Weights and biases'])
+    await expect(panel.locator('[data-video-line][data-now]')).toContainText('weighted sum')
+    await panel.locator('[data-video-search]').fill('weights')
+    await expect(panel.locator('[data-video-hits]')).toHaveText('1 of 1')
+    await panel.locator('[data-video-search]').fill('neuron')
+    await expect(panel.locator('[data-video-hits]')).toHaveText('1 of 4')
+    await expect(panel.locator('mark')).toHaveCount(4)
+    await shot(orcaPage, 'video-transcript.png')
+
+    // Find a moment: no word matches a question, so the ✦ button offers to ask the model.
+    await panel.locator('[data-video-search]').fill('where is the bias explained')
+    await expect(panel.locator('[data-video-hits]')).toHaveCount(0)
+    await panel.locator('[data-video-find-moment]').click()
+    await expect(panel.locator('[data-video-moments="asking"]')).toBeVisible()
+    await expect(panel.locator('[data-video-moments="done"]')).toBeVisible({ timeout: 20_000 })
+    await expect(panel.locator('[data-video-moments-answer]')).toContainText('ANSWER')
+    await expect(panel.locator('[data-video-moment]')).toHaveText([
+      /2:41.*bias itself/,
+      /2:20.*weighted sum/
+    ])
+    await expect(panel.locator('mark')).toHaveCount(0)
+    const asked = prompts().filter((prompt) => prompt.startsWith('You find the moments'))
+    expect(asked).toHaveLength(1)
+    expect(asked[0]).toContain('Question: where is the bias explained')
+    expect(asked[0]).toContain('[2:41] A bias says how high the sum must be before it lights up.')
+    await shot(orcaPage, 'video-moments.png')
+    await panel.locator('[data-video-moment]').first().click()
+    await expect(panel.locator('[data-video-line="10"][data-now]')).toHaveCount(1)
+    // ⌘Enter asks too; a question the video does not cover says so.
+    await panel.locator('[data-video-search]').fill('nothing about cooking')
+    await panel.locator('[data-video-search]').press('ControlOrMeta+Enter')
+    await expect(panel.locator('[data-video-moments-none]')).toBeVisible({ timeout: 20_000 })
+    await panel.locator('[data-video-search]').fill('')
+    await expect(panel.locator('[data-video-moments]')).toHaveCount(0)
+    await panel.locator('[data-video-line="5"]').click()
+    await expect(panel.locator('[data-video-line="5"][data-now]')).toHaveCount(1)
+
+    // Notes: taken at the moment the video is at, kept per video.
+    await panel.locator('[data-video-tab="notes"]').click()
+    await panel.locator('[data-video-note-input]').fill('Ten output neurons')
+    await panel.locator('[data-video-note-input]').press('Enter')
+    await expect(panel.locator('[data-video-note]')).toHaveCount(1)
+    await expect(panel.locator('[data-video-note] [data-video-time]')).toHaveText('1:18')
+    await expect(panel.locator('[data-video-tab="notes"]')).toHaveText('Notes · 1')
+    await shot(orcaPage, 'video-notes.png')
+
+    // Close and open again: the kept summary shows at once, with no new model call.
+    await videoButton.click()
+    await expect(panel).toHaveCount(0)
+    await videoButton.click()
+    await panel.locator('[data-video-tab="summary"]').click()
+    await expect(panel.locator('[data-video-summary]')).toBeVisible()
+    await expect(panel.locator('[data-video-summary-wait]')).toHaveCount(0)
+    await orcaPage.waitForTimeout(1500)
+    expect(summaryPrompts()).toHaveLength(1)
+    await videoButton.click()
+
+    // A video with no captions: no transcript, no model call, chapters still there.
+    await openPage(orcaPage, `${base}/watch?v=nocaption01`, 'Silent Fixture')
+    await expect(videoButton).toHaveCount(1, { timeout: 10_000 })
+    await videoButton.click()
+    await expect(panel.locator('[data-video-chapter]')).toHaveCount(3)
+    await panel.locator('[data-video-tab="transcript"]').click()
+    await expect(panel.locator('[data-video-transcript-state="none"]')).toBeVisible()
+    expect(summaryPrompts()).toHaveLength(1)
+    await videoButton.click()
+
+    // A failed model: the local parts stay, with no error and no retry.
+    await openPage(orcaPage, `${base}/watch?v=broken00001`, 'Broken Fixture')
+    await expect(videoButton).toHaveCount(1, { timeout: 10_000 })
+    await videoButton.click()
+    await expect.poll(() => summaryPrompts().length, { timeout: 20_000 }).toBe(2)
+    await expect(orcaPage.locator('[data-video-working]')).toHaveCount(0, { timeout: 15_000 })
+    await panel.locator('[data-video-tab="summary"]').click()
+    await expect(panel.locator('[data-video-summary]')).toHaveCount(0)
+    await expect(panel.locator('[data-video-chapter]')).toHaveCount(3)
+    const text = ((await panel.textContent()) ?? '').toLowerCase()
+    expect(text).not.toContain('error')
+    expect(text).not.toContain('retry')
+    await shot(orcaPage, 'video-failed.png')
+  } finally {
+    server.close()
+  }
+})

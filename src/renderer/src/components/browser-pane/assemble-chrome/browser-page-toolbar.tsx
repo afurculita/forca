@@ -25,8 +25,9 @@ import { useBrowserExtensionsTour } from './extensions/use-browser-extensions-to
 import { SshEgressIndicator } from './feedback/browser-egress-indicator'
 // Forca fork: ✦ Ask in the address bar (fleet/plans/tab-chat.md).
 import { TabChatAddressButton } from '@/fleet/tab-chat/TabChatAddressButton'
-// Forca fork: the reading view's book in the address bar (fleet/plans/reading-mode.md).
-import { ReadingAddressButton } from '@/fleet/reading/ReadingAddressButton'
+// Forca fork: the reading view's book, or ▶︎ on a video page, in the address bar
+// (fleet/plans/reading-mode.md, fleet/plans/youtube.md).
+import { PageReadButton } from '@/fleet/video/PageReadButton'
 // Forca fork: the browser profile chip at the left of the address bar.
 import { ProfileChip } from '@/fleet/browser/profiles/ProfileChip'
 // Forca fork: `:3000 · vite` on pages served from this Mac (LOCAL-255).
@@ -235,8 +236,8 @@ export function BrowserPageToolbar({
                   }
                 />
               ) : null}
-              {/* Forca fork: the reading view's book, then ✦ Ask about this page. */}
-              <ReadingAddressButton browserPageId={browserPageId} workspaceId={workspaceId} />
+              {/* Forca fork: the reading view's book (▶︎ on videos), then ✦ Ask about this page. */}
+              <PageReadButton browserPageId={browserPageId} workspaceId={workspaceId} />
               <TabChatAddressButton worktreeId={worktreeId} browserTabId={workspaceId} />
             </>
           }

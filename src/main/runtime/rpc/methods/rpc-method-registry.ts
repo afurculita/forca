@@ -41,6 +41,8 @@ import { FLEET_TAB_TITLES_METHODS } from './fleet/fleet-tab-titles'
 import { FLEET_TAB_CHAT_METHODS } from './fleet/fleet-tab-chat'
 // Forca fork: the reading view's layout plan.
 import { FLEET_READING_METHODS } from './fleet/fleet-reading'
+// Forca fork: the video panel's AI summary.
+import { FLEET_VIDEO_METHODS } from './fleet/fleet-video'
 import { FLEET_SHARED_TABS_METHODS } from './fleet/fleet-shared-tabs'
 import { FLEET_COMMAND_OUTPUT_METHODS } from './fleet/fleet-command-output'
 import { COMPUTER_METHODS } from './computer/computer'
@@ -183,6 +185,7 @@ const SERVICE_RPC_METHODS = [
   ...FLEET_TAB_TITLES_METHODS,
   ...FLEET_TAB_CHAT_METHODS,
   ...FLEET_READING_METHODS,
+  ...FLEET_VIDEO_METHODS,
   ...FLEET_SHARED_TABS_METHODS,
   ...FLEET_COMMAND_OUTPUT_METHODS,
   ...COMPUTER_METHODS,
