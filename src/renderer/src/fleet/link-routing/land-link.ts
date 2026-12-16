@@ -70,15 +70,13 @@ function learnFromMove(url: string, target: string): void {
       spaceName: looks?.name ?? spaceId,
       spaceColor: looks?.color ?? null,
       onYes: () =>
-        useLinkRouting
-          .getState()
-          .addRules([
-            {
-              match: { kind: 'site', value: site },
-              target: { kind: 'space', spaceId },
-              source: 'learned'
-            }
-          ]),
+        useLinkRouting.getState().addRules([
+          {
+            match: { kind: 'site', value: site },
+            target: { kind: 'space', spaceId },
+            source: 'learned'
+          }
+        ]),
       onNo: () => useLinkRouting.getState().decline(site, spaceId)
     })
   }

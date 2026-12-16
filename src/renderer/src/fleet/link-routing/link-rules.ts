@@ -101,7 +101,7 @@ export function learnedSite(href: string): string | null {
     return null
   }
   const host = url.hostname.toLowerCase().replace(/^www\./, '')
-  const team = url.pathname.split('/').filter(Boolean)[0]
+  const team = url.pathname.split('/').find(Boolean)
   return TEAM_IN_PATH.has(host) && team ? `${host}/${team.toLowerCase()}` : host
 }
 

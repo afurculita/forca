@@ -117,15 +117,29 @@ export function LinkLandingChip({
   )
 }
 
-const CHIP_TOAST_ID = 'fleet-link-landing'
+// Each chip gets its own toast id. Reusing one id lets a chip that is still fading out (after Undo
+// or Move) take the next link's chip away with it.
+let chipCount = 0
+let shownChip: string | null = null
+let shownOffer: string | null = null
+
+function nextToastId(kind: 'landing' | 'offer'): string {
+  chipCount += 1
+  return `fleet-link-${kind}-${chipCount}`
+}
 const CHIP_DURATION_MS = 6000
 // A link no rule placed opened where you are; its chip only offers to teach, so it leaves sooner.
 const UNSURE_CHIP_DURATION_MS = 4000
 
-/** One chip at a time: a second link replaces the first one's chip. */
+/** One chip at a time: a second link's chip replaces the first one's. */
 export function showLinkLandingChip(props: LandingChipProps): void {
+  if (shownChip) {
+    toast.dismiss(shownChip)
+  }
+  const id = nextToastId('landing')
+  shownChip = id
   const close = (run: () => void) => () => {
-    toast.dismiss(CHIP_TOAST_ID)
+    toast.dismiss(id)
     run()
   }
   toast.custom(
@@ -137,7 +151,7 @@ export function showLinkLandingChip(props: LandingChipProps): void {
       />
     ),
     {
-      id: CHIP_TOAST_ID,
+      id,
       className: 'w-[var(--width)]',
       duration: props.reason ? CHIP_DURATION_MS : UNSURE_CHIP_DURATION_MS,
       closeButton: false,
@@ -192,19 +206,23 @@ export function RuleOfferChip({
   )
 }
 
-const OFFER_TOAST_ID = 'fleet-link-rule-offer'
 const OFFER_DURATION_MS = 12_000
 
 /** "Always send linear.app/acme to Acme?": a rule offer after the same move twice. */
 export function showRuleOffer(props: RuleOfferProps): void {
+  if (shownOffer) {
+    toast.dismiss(shownOffer)
+  }
+  const id = nextToastId('offer')
+  shownOffer = id
   const close = (run: () => void) => () => {
-    toast.dismiss(OFFER_TOAST_ID)
+    toast.dismiss(id)
     run()
   }
   toast.custom(
     () => <RuleOfferChip {...props} onYes={close(props.onYes)} onNo={close(props.onNo)} />,
     {
-      id: OFFER_TOAST_ID,
+      id,
       className: 'w-[var(--width)]',
       duration: OFFER_DURATION_MS,
       closeButton: false,

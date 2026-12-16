@@ -35,7 +35,9 @@ function SourceLabel({ source }: { source: LinkRule['source'] }): React.JSX.Elem
 
 function RuleRow({ rule, index, count }: { rule: LinkRule; index: number; count: number }) {
   const t = useTranslate()
-  const { updateRule, removeRule, moveRule } = useLinkRouting.getState()
+  const updateRule = useLinkRouting((state) => state.updateRule)
+  const removeRule = useLinkRouting((state) => state.removeRule)
+  const moveRule = useLinkRouting((state) => state.moveRule)
   return (
     <li
       data-testid="fleet-link-rule"
@@ -96,19 +98,22 @@ function RuleRow({ rule, index, count }: { rule: LinkRule; index: number; count:
   )
 }
 
+function isMatchKind(value: string): value is LinkRuleMatch['kind'] {
+  return value === 'site' || value === 'contains' || value === 'exact'
+}
+
 function AddRuleForm(): React.JSX.Element {
   const t = useTranslate()
   const [kind, setKind] = useState<LinkRuleMatch['kind']>('site')
   const [value, setValue] = useState('')
   const [target, setTarget] = useState('on-screen')
+  const addRules = useLinkRouting((state) => state.addRules)
   const add = (): void => {
     const parsed = targetFromValue(target)
     if (!value.trim() || !parsed) {
       return
     }
-    useLinkRouting
-      .getState()
-      .addRules([{ match: { kind, value: value.trim() }, target: parsed, source: 'manual' }])
+    addRules([{ match: { kind, value: value.trim() }, target: parsed, source: 'manual' }])
     setValue('')
   }
   return (
@@ -119,7 +124,7 @@ function AddRuleForm(): React.JSX.Element {
         add()
       }}
     >
-      <Select value={kind} onValueChange={(next) => setKind(next as LinkRuleMatch['kind'])}>
+      <Select value={kind} onValueChange={(next) => isMatchKind(next) && setKind(next)}>
         <SelectTrigger
           size="sm"
           className="w-36"

@@ -25,6 +25,13 @@ import { arcImportRows, rulesToImport, type ArcImportRow } from './rule-target'
 
 type Loaded = { kind: 'loading' } | ArcRulesRead
 
+/** Arc keeps one route per match and destination, so the pair names a row. */
+function arcRuleKey({ rule }: ArcImportRow): string {
+  const { destination } = rule
+  const to = destination.kind === 'space' ? destination.arcSpaceId : destination.kind
+  return `${rule.match.kind}:${rule.match.value}:${to}`
+}
+
 function ArcDestination({ rule }: { rule: ArcRule }): React.JSX.Element {
   const t = useTranslate()
   const { destination } = rule
@@ -51,6 +58,7 @@ export function ArcImportDialog({
   const t = useTranslate()
   const spaces = useSpaceList()
   const existing = useLinkRouting((state) => state.rules)
+  const addRules = useLinkRouting((state) => state.addRules)
   const [loaded, setLoaded] = useState<Loaded>({ kind: 'loading' })
   // The places you picked, by row; rows you did not touch keep the first guess.
   const [choices, setChoices] = useState<Record<number, string>>({})
@@ -86,7 +94,7 @@ export function ArcImportDialog({
   const setChoice = (index: number, choice: string): void =>
     setChoices((current) => ({ ...current, [index]: choice }))
   const importRules = (): void => {
-    useLinkRouting.getState().addRules(toImport)
+    addRules(toImport)
     toast.success(
       t('fleet.linkRouting.arc.imported', 'Imported {{count}} rules from Arc', {
         count: toImport.length
@@ -119,11 +127,11 @@ export function ArcImportDialog({
             )}
           </p>
         ) : (
-          <div className="max-h-[50vh] overflow-y-auto">
+          <div className="scrollbar-sleek max-h-[50vh] overflow-y-auto">
             <ul>
               {rows.map((row, index) => (
                 <li
-                  key={`${row.rule.match.kind}:${row.rule.match.value}:${index}`}
+                  key={arcRuleKey(row)}
                   data-testid="fleet-arc-rule"
                   className="flex items-center gap-3 border-b border-border/60 py-2 last:border-b-0"
                 >
