@@ -1,0 +1,111 @@
+import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { expect } from '@stablyai/playwright-test'
+import { test } from '../desktop/electron-fixtures/orca-app'
+import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-probes/store'
+import { dismissSetupScriptPrompts } from '../workspaces/sidebar/sidebar-setup-prompt'
+
+// Forca fork only (fleet/plans/chat-worktrees.md, phase 1): Settings > Agents > Where new chats work.
+// "Own worktree" starts a new chat in a child worktree of the workspace it was started from.
+// A fake `claude` (claude-prompts-stub.cjs) answers "Stub reply."; no model is called.
+
+const stubRoot = mkdtempSync(path.join(os.tmpdir(), 'forca-chat-worktrees-'))
+const wrapperPath = path.join(stubRoot, 'claude')
+writeFileSync(
+  wrapperPath,
+  `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(
+    path.join(process.cwd(), 'tests', 'e2e', 'fleet', 'claude-prompts-stub.cjs')
+  )} ${JSON.stringify(path.join(stubRoot, 'claude-stub.jsonl'))} "$@"\n`
+)
+chmodSync(wrapperPath, 0o755)
+
+test.use({ orcaAppExtraEnv: { PATH: `${stubRoot}${path.delimiter}${process.env.PATH ?? ''}` } })
+
+test('Own worktree starts a new chat in a child worktree', async ({ orcaPage }) => {
+  const T = { timeout: 30_000 }
+  await waitForSessionReady(orcaPage)
+  await dismissSetupScriptPrompts(orcaPage)
+  await waitForActiveWorktree(orcaPage)
+  await orcaPage.evaluate(async (claude) => {
+    await window.__store!.getState().updateSettings({
+      nativeChatProviders: { claude: true, codex: true },
+      defaultTuiAgent: 'claude',
+      claudeCodeThemeSyncOffer: 'settled',
+      agentCmdOverrides: { claude }
+    })
+  }, wrapperPath)
+  const parentId = await orcaPage.evaluate(() => window.__store!.getState().activeWorktreeId ?? '')
+  expect(parentId).not.toBe('')
+
+  // The setting, in Settings > Agents.
+  await orcaPage.evaluate(() => {
+    const state = window.__store!.getState()
+    state.openSettingsTarget({ pane: 'agents', repoId: null })
+    state.openSettingsPage()
+  })
+  const row = orcaPage.locator('[data-forca-chat-workspace-setting]')
+  await expect(row).toBeVisible(T)
+  await row.scrollIntoViewIfNeeded()
+  const setting = orcaPage.getByRole('radiogroup', { name: 'Where new chats work' })
+  await setting.getByRole('radio', { name: 'Own worktree', exact: true }).click()
+  await expect
+    .poll(() => orcaPage.evaluate(() => window.__store!.getState().settings?.chatWorkspace), T)
+    .toBe('own')
+  await orcaPage.screenshot({ path: '/tmp/forca-chat-worktrees-setting.png' })
+  await orcaPage.evaluate(() => window.__store!.getState().closeSettingsPage())
+  await expect(orcaPage.locator('[data-settings-sidebar]')).toHaveCount(0)
+
+  // A new chat from the New tab menu opens in a new worktree, nested under this one.
+  await orcaPage.getByRole('button', { name: 'New tab', exact: true }).last().click({ force: true })
+  await orcaPage
+    .getByRole('menuitem', { name: /^Claude(?:\s|$)/ })
+    .first()
+    .click({ force: true })
+  await dismissSetupScriptPrompts(orcaPage)
+  await expect
+    .poll(() => orcaPage.evaluate(() => window.__store!.getState().activeWorktreeId ?? ''), T)
+    .not.toBe(parentId)
+  const child = await orcaPage.evaluate((parent) => {
+    const state = window.__store!.getState()
+    const id = state.activeWorktreeId ?? ''
+    const worktree = Object.values(state.worktreesByRepo)
+      .flat()
+      .find((w) => w.id === id)
+    return {
+      id,
+      branch: worktree?.branch ?? '',
+      displayName: worktree?.displayName ?? '',
+      parent: state.worktreeLineageById[id]?.parentWorktreeId ?? '',
+      parentTabs: (state.unifiedTabsByWorktree[parent] ?? []).filter(
+        (tab) => tab.contentType === 'agent-session'
+      ).length
+    }
+  }, parentId)
+  expect(child.branch).toMatch(/-chat-/)
+  expect(child.displayName).toMatch(/^Chat from /)
+  expect(child.parent).toBe(parentId)
+  expect(child.parentTabs).toBe(0)
+
+  const chat = orcaPage.locator('[data-native-chat-root="true"]').last()
+  const chatBox = chat.getByRole('textbox')
+  await expect(chatBox).toBeVisible(T)
+  await chatBox.click({ force: true })
+  await orcaPage.keyboard.type('hello from the child')
+  await orcaPage.keyboard.press('Enter')
+  await expect(chat.getByText('Stub reply.')).toHaveCount(1, T)
+  await expect
+    .poll(
+      () =>
+        orcaPage.evaluate(
+          (id) =>
+            (window.__store!.getState().unifiedTabsByWorktree[id] ?? []).filter(
+              (tab) => tab.contentType === 'agent-session'
+            ).length,
+          child.id
+        ),
+      T
+    )
+    .toBe(1)
+  await orcaPage.screenshot({ path: '/tmp/forca-chat-worktrees-child.png' })
+})

@@ -1,7 +1,6 @@
 import { workspaceMemberReason } from '@/lib/workspace/ownership/bot-member-limit'
 import { botNewChatLaunch } from '../../bots/chats/use-bot-new-chat-launch'
 import { toast } from 'sonner'
-import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
 import { readBots, readBotHostListed } from '@/lib/bot-catalog-snapshot'
 import { readRegisteredAgentPermissionModes } from '@/runtime/native-chat/agent-catalogs/host-structured-agents'
 import { selectBotsEnabled } from '@/lib/bots-enabled'
@@ -17,6 +16,7 @@ import {
   newChatPermissionMode
 } from '#shared/agent-launch/permissions/agent-chat-permission-mode'
 import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
+import { launchChatPerSetting } from '../../../fleet/chat-worktrees/chat-worktree-launch'
 import { translate } from '@/i18n/i18n'
 import { selectFloatingWorkspacePanelVisible } from '@/store/workspaces/floating/floating-workspace-panel-selector'
 import { useAppStore } from '../../../store/index'
@@ -73,7 +73,8 @@ function launchAgentTab(
   agent: TuiAgent,
   { groupId, focusIntent }: AgentTabLaunchContext
 ): void {
-  launchAgentInNewTabWithOutcome({
+  // Forca fork: the setting can start the chat in its own worktree (fleet/plans/chat-worktrees.md).
+  launchChatPerSetting({
     requestId: createNonSecureContextUuid(),
     focusIntent,
     agent,
