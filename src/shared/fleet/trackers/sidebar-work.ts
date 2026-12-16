@@ -1,6 +1,6 @@
 // Forca fork: what the sidebar's Work section shows for one project: the tasks being worked on
 // now, what needs the user, and the goals with their phases (fleet/plans/work-in-forca.md, A).
-import type { FleetGoal } from './goal-types'
+import { isDraftGoal, type FleetGoal } from './goal-types'
 import type { Progress } from './overview-types'
 import { fleetTaskUri, type FleetTaskSummary } from './tracker-types'
 import { canStartPhase } from './phase-start'
@@ -15,7 +15,7 @@ export type SidebarGoal = {
   line: string
   /** The goal's phases, oldest first, done ones included. */
   phases: FleetTaskSummary[]
-  /** The phase to start next, when none is in progress (phase B). */
+  /** The phase to start next, when none is in progress and the goal is approved (B, D). */
   startable: FleetTaskSummary | null
 }
 
@@ -56,7 +56,7 @@ function goalWork(goal: FleetGoal, own: FleetTaskSummary[]): SidebarGoal {
     progress: { done: own.filter((task) => !isOpenTask(task)).length, total: own.length },
     line: workProgressText(own),
     phases,
-    startable: running ? null : (phases.find(canStartPhase) ?? null)
+    startable: running || isDraftGoal(goal) ? null : (phases.find(canStartPhase) ?? null)
   }
 }
 
@@ -76,7 +76,8 @@ export function sidebarWork(
       if (context.linked.has(fleetTaskUri(task.ref))) {
         return [{ task, via: 'workspace' }]
       }
-      const chats = task.planning?.chats ?? []
+      // A chat that only created the task (a planning chat writing phases) is not working on it.
+      const chats = task.status?.category === 'doing' ? (task.planning?.chats ?? []) : []
       return chats.some((id) => context.chatIds.has(id)) ? [{ task, via: 'chat' }] : []
     })
     .sort((a, b) => busiest(a.task, b.task))
@@ -102,7 +103,8 @@ export function sidebarWork(
     changed(byGoal.get(b.id) ?? []).localeCompare(changed(byGoal.get(a.id) ?? []))
 
   const chatTask = new Map<string, FleetTaskSummary>()
-  for (const task of tasks.filter((task) => !isForUser(task)).sort(busiest)) {
+  const started = (task: FleetTaskSummary) => task.status?.category !== 'todo'
+  for (const task of tasks.filter((task) => !isForUser(task) && started(task)).sort(busiest)) {
     for (const id of task.planning?.chats ?? []) {
       if (!chatTask.has(id)) {
         chatTask.set(id, task)

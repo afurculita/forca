@@ -9,6 +9,15 @@ export type FleetGoal = {
   /** ISO date (YYYY-MM-DD). */
   targetDate: string | null
   done: boolean
+  /**
+   * A goal a chat plans starts as a draft; its phases start once the user approves it
+   * (fleet/plans/work-in-forca.md, phase D). Goals saved before this count as approved.
+   */
+  approval: GoalApproval
+  /** The chat that created the goal, which hears when the user sends the plan back. */
+  planChat: string | null
+  /** What the user asked to change when they last sent the plan back; cleared on approval. */
+  sentBack: string | null
   createdAt: string
   updatedAt: string
 }
@@ -21,7 +30,16 @@ export type FleetGoalInput = {
   color?: GoalColor | null
   targetDate?: string | null
   done?: boolean
+  approval?: GoalApproval
+  planChat?: string | null
+  sentBack?: string | null
 }
+
+export const GOAL_APPROVALS = ['draft', 'approved'] as const
+
+export type GoalApproval = (typeof GOAL_APPROVALS)[number]
+
+export const isDraftGoal = (goal: Pick<FleetGoal, 'approval'>): boolean => goal.approval === 'draft'
 
 export const GOAL_COLORS = [
   'blue',

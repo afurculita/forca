@@ -25,6 +25,8 @@ import { OverviewSectionList } from '../overview/OverviewSectionList'
 import { ProgressBar } from '../overview/ProgressCard'
 import { useTaskWork } from '../overview/use-task-work'
 import { GoalEditor } from './GoalEditor'
+import { GoalApprovalBox } from '../sidebar/GoalApprovalBox'
+import { isDraftGoal } from '../../../../../shared/fleet/trackers/goal-types'
 import { WorkTree } from './WorkTree'
 import { workLeft, workLeftText } from '../../../../../shared/fleet/trackers/work-kinds'
 import { useFleetScope } from './use-fleet-scope'
@@ -134,7 +136,10 @@ export function FleetScopePage({
       </div>
 
       {goal ? (
-        <GoalEditor client={client} goal={goal} tasks={tasks} onDeleted={onBack} />
+        <>
+          <GoalEditor client={client} goal={goal} tasks={tasks} onDeleted={onBack} />
+          {isDraftGoal(goal) && !goal.done ? <GoalApprovalBox client={client} goal={goal} /> : null}
+        </>
       ) : (
         <h2 className="text-lg font-semibold text-foreground">
           {isProject ? (projectLabel.get(scope.id) ?? 'Project') : 'Unknown goal'}

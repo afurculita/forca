@@ -17,6 +17,7 @@ import {
   type GoalColor
 } from '../../shared/fleet/trackers/goal-types'
 import { resolveTaskArg } from './fleet-task-arg'
+import { ORCA_AGENT_SESSION_ID_ENV } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
 const isNone = (value: string) => same(value, 'none') || !value.trim()
@@ -97,12 +98,19 @@ function targetFlag(context: HandlerContext): string | null | undefined {
   return value.trim()
 }
 
+function approvalText(goal: FleetGoal): string | null {
+  if (goal.approval === 'approved') {
+    return null
+  }
+  return goal.sentBack ? `sent back: ${goal.sentBack}` : 'draft'
+}
+
 function goalLine(goal: FleetGoal): string {
   return [
     goal.id,
     goal.name,
     goal.targetDate ? `target ${goal.targetDate}` : null,
-    goal.done ? 'done' : null
+    goal.done ? 'done' : approvalText(goal)
   ]
     .filter(Boolean)
     .join('\t')
@@ -125,8 +133,12 @@ export const FLEET_GOAL_HANDLERS: Record<string, CommandHandler> = {
   'fleet-tasks goals create': async (context) => {
     const target = targetFlag(context)
     const color = colorFlag(context)
+    // A goal a chat plans waits for the user's approval (fleet/plans/work-in-forca.md, phase D).
+    const planChat = process.env[ORCA_AGENT_SESSION_ID_ENV]?.trim() || null
     await saveGoal(context, {
       name: getRequiredStringFlag(context.flags, 'name'),
+      approval: planChat || context.flags.has('draft') ? 'draft' : 'approved',
+      planChat,
       ...(getOptionalStringFlag(context.flags, 'description') !== undefined
         ? { description: getOptionalStringFlag(context.flags, 'description') }
         : {}),
@@ -139,6 +151,9 @@ export const FLEET_GOAL_HANDLERS: Record<string, CommandHandler> = {
     if (context.flags.has('done') && context.flags.has('not-done')) {
       throw new RuntimeClientError('invalid_argument', 'Pass --done or --not-done, not both.')
     }
+    if (context.flags.has('approve') && context.flags.has('draft')) {
+      throw new RuntimeClientError('invalid_argument', 'Pass --approve or --draft, not both.')
+    }
     const target = targetFlag(context)
     const color = colorFlag(context)
     const name = getOptionalStringFlag(context.flags, 'name')
@@ -150,7 +165,10 @@ export const FLEET_GOAL_HANDLERS: Record<string, CommandHandler> = {
       ...(target !== undefined ? { targetDate: target } : {}),
       ...(color !== undefined ? { color } : {}),
       ...(context.flags.has('done') ? { done: true } : {}),
-      ...(context.flags.has('not-done') ? { done: false } : {})
+      ...(context.flags.has('not-done') ? { done: false } : {}),
+      ...(context.flags.has('approve') ? { approval: 'approved' as const } : {}),
+      // Back to draft clears the send-back note: the plan is ready to review again.
+      ...(context.flags.has('draft') ? { approval: 'draft' as const, sentBack: null } : {})
     }
     if (Object.keys(change).length === 1) {
       throw new RuntimeClientError('invalid_argument', 'Nothing to change. Pass at least one flag.')

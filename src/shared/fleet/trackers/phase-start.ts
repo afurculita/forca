@@ -1,10 +1,35 @@
-// Forca fork: what a phase's new chat is told when the user presses Start
-// (fleet/plans/work-in-forca.md, phase B).
+// Forca fork: what a phase's new chat is told when the user presses Start, and the handoff note a
+// finished phase leaves for it (fleet/plans/work-in-forca.md, phases B and D).
 import type { FleetGoal } from './goal-types'
-import type { FleetTask, FleetTaskSummary } from './tracker-types'
+import type { FleetTask, FleetTaskSummary, TaskComment } from './tracker-types'
 
-/** A note left on a task this one waits on: its last comment. */
+/** The handoff note left on a task this one waits on. */
 export type PhaseHandoff = { key: string | null; title: string | null; note: string }
+
+const HANDOFF = /^\s*handoff:\s*/i
+
+/** The comment `orca fleet-tasks finish --handoff` saves. */
+export const handoffComment = (note: string): string => `Handoff: ${note.trim()}`
+
+/**
+ * A finished task's handoff note: its last `Handoff:` comment, or its last comment when it has
+ * none (phases finished before handoff notes existed).
+ */
+export function handoffNote(comments: readonly Pick<TaskComment, 'bodyMarkdown'>[]): string | null {
+  const marked = comments.findLast((comment) => HANDOFF.test(comment.bodyMarkdown))
+  if (marked) {
+    return marked.bodyMarkdown.replace(HANDOFF, '').trim() || null
+  }
+  return comments.at(-1)?.bodyMarkdown.trim() || null
+}
+
+/** The `Handoff:` comment itself, for the task page; null when there is none. */
+export function markedHandoff(
+  comments: readonly Pick<TaskComment, 'bodyMarkdown'>[]
+): string | null {
+  const marked = comments.findLast((comment) => HANDOFF.test(comment.bodyMarkdown))
+  return marked ? marked.bodyMarkdown.replace(HANDOFF, '').trim() || null : null
+}
 
 // A long note is cut here; the chat can read the rest with the CLI.
 const NOTE_LIMIT = 1500
@@ -19,7 +44,10 @@ export function planPathIn(text: string): string | null {
   return inFolder ? inFolder[1] : null
 }
 
-/** A phase can start when it is open, not started yet, and waits on nothing unfinished. */
+/**
+ * A phase can start when it is open, not started yet, and waits on nothing unfinished. Its goal
+ * must also be approved; `SidebarGoal.startable` checks that.
+ */
 export function canStartPhase(task: FleetTaskSummary): boolean {
   const category = task.status?.category
   return category !== 'done' && category !== 'doing' && !task.planning?.blocked
@@ -51,7 +79,7 @@ export function phaseStartPrompt(args: {
   }
   for (const handoff of handoffs) {
     const name = [handoff.key, handoff.title].filter(Boolean).join(' ')
-    lines.push('', `Notes from ${name || 'the phase before'}:`, cut(handoff.note))
+    lines.push('', `Handoff from ${name || 'the phase before'}:`, cut(handoff.note))
   }
   lines.push(
     '',
@@ -59,7 +87,7 @@ export function phaseStartPrompt(args: {
     `- This chat is linked to ${task.key}. Run task changes from this chat with \`orca fleet-tasks\`.`,
     `- End each commit message with \`Task: ${task.key}\`.`,
     '- Log side work as tasks: follow-ups, `Decide:` questions for me, `Verify:` checks.',
-    '- When done, add a comment with a short handoff note for the next phase, then mark the task done.'
+    `- When it is committed, run \`orca fleet-tasks finish ${task.key} --handoff "<note>"\`. It marks the task done and saves the note for the next phase: what shipped, what is left, what to watch for.`
   )
   return lines.join('\n')
 }

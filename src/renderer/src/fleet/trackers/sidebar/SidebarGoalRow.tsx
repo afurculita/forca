@@ -1,5 +1,5 @@
 // Forca fork: one goal in the sidebar's Work section: progress, what is left, and its phases, with
-// Start on the next one (fleet/plans/work-in-forca.md, phases A and B).
+// Start on the next one, and Approve or Send back while it is a draft (work-in-forca.md, A, B, D).
 import type React from 'react'
 import { ChevronDown, ChevronRight, Play } from 'lucide-react'
 import { cn } from '@/lib/class-names'
@@ -10,6 +10,9 @@ import {
   type FleetTaskSummary
 } from '../../../../../shared/fleet/trackers/tracker-types'
 import type { SidebarGoal } from '../../../../../shared/fleet/trackers/sidebar-work'
+import { isDraftGoal } from '../../../../../shared/fleet/trackers/goal-types'
+import type { FleetTrackersClient } from '../fleet-trackers-client'
+import { GoalApprovalBox } from './GoalApprovalBox'
 import { CATEGORY_DOT } from '../task-page/FleetTaskList'
 import { goalDot } from '../task-page/use-fleet-goals'
 import { ProgressBar } from '../overview/ProgressCard'
@@ -69,11 +72,13 @@ function PhaseRow({
 }
 
 export function SidebarGoalRow({
+  client,
   work,
   expanded,
   onToggle,
   onStart
 }: {
+  client: FleetTrackersClient
   work: SidebarGoal
   expanded: boolean
   onToggle: () => void
@@ -82,8 +87,9 @@ export function SidebarGoalRow({
   const t = useTranslate()
   const { goal, progress, line, phases, startable } = work
   const startUri = startable ? fleetTaskUri(startable.ref) : null
+  const draft = isDraftGoal(goal) && !goal.done
   return (
-    <div className="rounded-md px-1 py-0.5">
+    <div className="rounded-md px-1 py-0.5" data-forca-sidebar-goal={goal.id}>
       <div className="flex min-w-0 items-center gap-1">
         <button
           type="button"
@@ -107,6 +113,13 @@ export function SidebarGoalRow({
         >
           <span className={cn('size-2 shrink-0 rounded-full', goalDot(goal))} />
           <span className="min-w-0 flex-1 truncate font-medium">{goal.name}</span>
+          {draft ? (
+            <span className="shrink-0 rounded bg-status-warning-background px-1 text-[10px] text-status-warning-text">
+              {goal.sentBack
+                ? t('fleet.goalApproval.sentBackChip', 'sent back')
+                : t('fleet.goalApproval.draftChip', 'draft')}
+            </span>
+          ) : null}
           <span className="shrink-0 text-[11px] text-muted-foreground">
             {progress.done}/{progress.total}
           </span>
@@ -117,6 +130,11 @@ export function SidebarGoalRow({
         <div className="truncate pt-0.5 text-[11px] text-muted-foreground" title={line}>
           {line}
         </div>
+        {draft ? (
+          <div className="pt-1">
+            <GoalApprovalBox client={client} goal={goal} compact />
+          </div>
+        ) : null}
       </div>
       {expanded && phases.length ? (
         <div className="ms-5 mt-0.5 border-s border-border/60 ps-1">

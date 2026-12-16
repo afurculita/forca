@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { CommentMarkdownAsync } from '@/components/comment-markdown/comment-markdown-lazy'
+import { useTranslate } from '@/i18n/use-translate'
+import { cn } from '@/lib/class-names'
 import type { FleetTaskRef, TaskComment } from '../../../../../shared/fleet/trackers/tracker-types'
+import { markedHandoff } from '../../../../../shared/fleet/trackers/phase-start'
 import { errorText, type FleetTrackersClient } from '../fleet-trackers-client'
 
 export function FleetTaskComments({
@@ -14,6 +17,7 @@ export function FleetTaskComments({
   taskRef: FleetTaskRef
   canAdd: boolean
 }): React.JSX.Element {
+  const t = useTranslate()
   const [comments, setComments] = useState<TaskComment[]>([])
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
@@ -49,14 +53,30 @@ export function FleetTaskComments({
     <section className="space-y-2">
       <h3 className="text-sm font-medium text-foreground">Comments</h3>
       {comments.length === 0 ? <p className="text-xs text-muted-foreground">No comments.</p> : null}
-      {comments.map((comment) => (
-        <div key={comment.id} className="rounded-md border border-border/50 p-3 text-sm">
-          <p className="mb-1 text-xs text-muted-foreground">
-            {comment.author} · {comment.createdAt.slice(0, 16).replace('T', ' ')}
-          </p>
-          <CommentMarkdownAsync content={comment.bodyMarkdown} />
-        </div>
-      ))}
+      {comments.map((comment) => {
+        // A phase's handoff note, which the next phase's chat reads (work-in-forca.md, phase D).
+        const handoff = markedHandoff([comment])
+        return (
+          <div
+            key={comment.id}
+            data-forca-handoff={handoff ? '' : undefined}
+            className={cn(
+              'rounded-md border p-3 text-sm',
+              handoff ? 'border-primary/40 bg-primary/5' : 'border-border/50'
+            )}
+          >
+            <p className="mb-1 text-xs text-muted-foreground">
+              {handoff ? (
+                <span className="me-1.5 font-medium text-foreground">
+                  {t('fleet.handoff.label', 'Handoff note')}
+                </span>
+              ) : null}
+              {comment.author} · {comment.createdAt.slice(0, 16).replace('T', ' ')}
+            </p>
+            <CommentMarkdownAsync content={handoff ?? comment.bodyMarkdown} />
+          </div>
+        )
+      })}
       {error ? <p className="text-xs text-destructive">{error}</p> : null}
       {canAdd ? (
         <div className="space-y-2">

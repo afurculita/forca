@@ -16,7 +16,7 @@ import { errorText, type FleetTrackersClient } from '../fleet-trackers-client'
 import { notifyFleetTasksChanged } from '../work/fleet-task-change-events'
 
 /** The workspace where the chat is open, or null when no tab shows it. */
-function chatWorktree(state: AppState, chatId: string): string | null {
+export function chatWorktree(state: AppState, chatId: string): string | null {
   for (const [worktreeId, tabs] of Object.entries(state.unifiedTabsByWorktree)) {
     if (tabs.some((t) => t.contentType === 'agent-session' && t.entityId === chatId)) {
       return worktreeId

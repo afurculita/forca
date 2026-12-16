@@ -33,6 +33,8 @@ import type { TaskCommits } from '../../shared/fleet/trackers/task-commits'
 import { ORCA_AGENT_SESSION_ID_ENV } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import { FLEET_GOAL_HANDLERS, goalsOf, planningPatchFromFlags } from './fleet-tasks-goals'
 import { resolveTaskArg } from './fleet-task-arg'
+import { statusForEvent } from '../../shared/fleet/trackers/fleet-auto-status'
+import { handoffComment } from '../../shared/fleet/trackers/phase-start'
 
 function trackerFlag(context: HandlerContext): TrackerAdapterId {
   const value = getRequiredStringFlag(context.flags, 'tracker').trim()
@@ -227,6 +229,31 @@ export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
       bodyMarkdown
     })
     printResult(response, context.json, (comment) => `Added comment ${comment.id}`)
+  },
+  // Done plus the note the next phase's chat reads (fleet/plans/work-in-forca.md, phase D).
+  'fleet-tasks finish': async (context) => {
+    const ref = await taskRef(context)
+    const note = getRequiredStringFlag(context.flags, 'handoff').trim()
+    if (!note) {
+      throw new RuntimeClientError('invalid_argument', 'The handoff note cannot be blank.')
+    }
+    const fields = await context.client.call<TrackerFields>('fleetTrackers.fields', {
+      adapter: ref.adapter,
+      sourceId: ref.sourceId
+    })
+    const done = statusForEvent('done', fields.result.statuses)
+    if (!done) {
+      throw new RuntimeClientError('invalid_argument', 'This tracker has no done status.')
+    }
+    await context.client.call<TaskComment>('fleetTrackers.addComment', {
+      ref,
+      bodyMarkdown: handoffComment(note)
+    })
+    const response = await context.client.call<FleetTask>('fleetTrackers.update', {
+      ref,
+      patch: { statusId: done.id, ...chatOf(ref.adapter) }
+    })
+    await printTask(context, response)
   },
   'fleet-tasks commits': async (context) => {
     const response = await context.client.call<TaskCommits>('fleetTrackers.commits', {
