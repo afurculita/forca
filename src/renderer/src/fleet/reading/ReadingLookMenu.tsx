@@ -1,5 +1,6 @@
 // Forca fork: "Aa" at the top right of the reading view: text size, font, width and theme, for every
-// page (fleet/plans/reading-mode.md, step 1), and "Show as" to change this page's shape (steps 2, 3).
+// page (fleet/plans/reading-mode.md, step 1), "Show as" to change the shape, kept for the site, with
+// "Auto" for the agent's choice (steps 2, 3), and "Always for <site>" (step 3).
 import { Minus, Plus } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
@@ -14,6 +15,7 @@ import {
 } from './reading-look'
 import { READING_FONTS, READING_THEMES } from './reading-theme'
 import type { ReadingShape } from '../../../../shared/fleet/reading/reading-plan'
+import { ReadingSiteSwitch } from './ReadingSiteSwitch'
 
 function Row({ label, children }: { label: string; children: React.ReactNode }): React.JSX.Element {
   return (
@@ -30,7 +32,8 @@ function Segments<T extends string>({
   options,
   onChange,
   fill = false,
-  grid = false
+  grid = false,
+  marked
 }: {
   name: string
   value: T
@@ -38,14 +41,16 @@ function Segments<T extends string>({
   onChange: (value: T) => void
   /** Spread the options over the whole row. */
   fill?: boolean
-  /** Four to a row, for a long list. */
+  /** Three to a row, for a long list. */
   grid?: boolean
+  /** An option shown as in use without being picked (the shape "Auto" chose): dotted underline. */
+  marked?: T
 }): React.JSX.Element {
   return (
     <div
       className={cn(
         'rounded-md bg-accent p-0.5',
-        grid ? 'grid grid-cols-4 gap-0.5' : 'flex',
+        grid ? 'grid grid-cols-3 gap-0.5' : 'flex',
         fill && 'w-full'
       )}
     >
@@ -55,6 +60,9 @@ function Segments<T extends string>({
           type="button"
           data-reading-look={`${name}-${option.value}`}
           aria-pressed={value === option.value}
+          data-reading-look-marked={
+            marked === option.value && value !== option.value ? '' : undefined
+          }
           onClick={() => onChange(option.value)}
           style={option.style}
           className={cn(
@@ -62,7 +70,10 @@ function Segments<T extends string>({
             fill ? 'flex-1 px-1' : 'px-2',
             value === option.value
               ? 'bg-background text-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground'
+              : 'text-muted-foreground hover:text-foreground',
+            marked === option.value &&
+              value !== option.value &&
+              'text-foreground underline decoration-dotted underline-offset-2'
           )}
         >
           {option.label}
@@ -75,21 +86,32 @@ function Segments<T extends string>({
 const ICON_BUTTON =
   'flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40'
 
-/** `onClosed` gets the keys back to the view, so Esc leaves it next. */
+type ShapeChoice = ReadingShape | 'auto'
+
+/**
+ * `onClosed` gets the keys back to the view, so Esc leaves it next. `picked` is the "Show as" pick
+ * (null: "Auto", the agent's choice); `site` is the page's site, null for pages that have none.
+ */
 export function ReadingLookMenu({
   onClosed,
   shape,
+  picked,
   onShape,
+  site,
   wiki = false
 }: {
   onClosed: () => void
+  /** The shape on screen. */
   shape: ReadingShape
-  onShape: (shape: ReadingShape) => void
+  picked: ReadingShape | null
+  onShape: (shape: ReadingShape | null) => void
+  site: string | null
   /** A wiki article: "Wiki" is one of its shapes (fleet/plans/wikipedia.md). */
   wiki?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-  const shapes: { value: ReadingShape; label: string }[] = [
+  const shapes: { value: ShapeChoice; label: string }[] = [
+    { value: 'auto', label: t('fleet.reading.shapeAuto', 'Auto') },
     { value: 'article', label: t('fleet.reading.shapeArticle', 'Article') },
     { value: 'docs', label: t('fleet.reading.shapeDocs', 'Docs') },
     { value: 'thread', label: t('fleet.reading.shapeThread', 'Thread') },
@@ -212,8 +234,17 @@ export function ReadingLookMenu({
             <span className="text-xs text-muted-foreground">
               {t('fleet.reading.showAs', 'Show as')}
             </span>
-            <Segments name="shape" value={shape} options={shapes} onChange={onShape} fill grid />
+            <Segments
+              name="shape"
+              value={picked ?? 'auto'}
+              marked={shape}
+              options={shapes}
+              onChange={(choice) => onShape(choice === 'auto' ? null : choice)}
+              fill
+              grid
+            />
           </div>
+          {site ? <ReadingSiteSwitch site={site} onForget={() => picked && onShape(null)} /> : null}
         </div>
       </PopoverContent>
     </Popover>

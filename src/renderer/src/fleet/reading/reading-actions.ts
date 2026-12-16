@@ -1,6 +1,6 @@
-// Forca fork: opening and leaving a page's reading view (📖 button, ⌥R, Esc), and the readable
-// check (fleet/plans/reading-mode.md, steps 1 and 2). Everything fails quietly: a page that cannot be read
-// just keeps showing itself.
+// Forca fork: opening and leaving a page's reading view (📖 button, ⌥R, Esc), the readable check,
+// and opening by itself on a remembered site (fleet/plans/reading-mode.md, steps 1 to 3). Everything
+// fails quietly: a page that cannot be read just keeps showing itself.
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
@@ -9,6 +9,13 @@ import { EXTRACT_SCRIPT, READERABLE_SCRIPT, scrollPageScript } from './reading-g
 import { useReading } from './reading-store'
 import { cachedReadingPlan, readingPlanKey } from './reading-plan-cache'
 import { shapeReading } from './reading-plan-client'
+import {
+  claimAutoOpen,
+  noteReadingLeave,
+  readingPageUrl,
+  readingSiteShape,
+  withoutHash
+} from './reading-site-memory'
 
 const CHECK_TIMEOUT_MS = 3000
 const EXTRACT_TIMEOUT_MS = 8000
@@ -62,10 +69,20 @@ function runInPage(pageId: string, script: string, timeoutMs: number): Promise<u
   ])
 }
 
-/** Asks the page whether it has an article; the 📖 shows only when it does. */
-export async function checkReadable(pageId: string): Promise<void> {
+/**
+ * Asks the page at `url` whether it has an article; the 📖 shows only when it does. On a remembered
+ * site a readable page opens in the view by itself, once per address.
+ */
+export async function checkReadable(pageId: string, url: string): Promise<void> {
   const readable = (await runInPage(pageId, READERABLE_SCRIPT, CHECK_TIMEOUT_MS)) === true
+  // The page moved on while it was asked: a later check answers for the new address.
+  if (withoutHash(readingPageUrl(pageId)) !== withoutHash(url)) {
+    return
+  }
   useReading.getState().setReadable(pageId, readable)
+  if (readable && !useReading.getState().open[pageId] && claimAutoOpen(pageId, url)) {
+    void openReading(pageId)
+  }
 }
 
 const opening = new Set<string>()
@@ -84,7 +101,7 @@ export async function openReading(pageId: string): Promise<boolean> {
     // A kept plan applies at once; otherwise the agent shapes the page while it is read.
     const key = readingPlanKey(article)
     const cached = cachedReadingPlan(key, article)
-    useReading.getState().show(pageId, article, cached)
+    useReading.getState().show(pageId, article, cached, readingSiteShape(article.url))
     if (!cached && article.blocks.length > 0) {
       void shapeReading(pageId, article, key)
     }
@@ -103,10 +120,22 @@ export function closeReading(pageId: string, scrollPage = true): void {
   }
 }
 
+/** Esc, ⌥R or the 📖 on an open view: back to the page, and its site is forgotten. */
+export function leaveReading(pageId: string): void {
+  noteReadingLeave(pageId, 'purpose')
+  closeReading(pageId)
+}
+
+/** The page goes to another address while its view is open: the site is kept. */
+export function navigateFromReading(pageId: string): void {
+  noteReadingLeave(pageId, 'navigate')
+  closeReading(pageId, false)
+}
+
 /** The 📖 button of a page. */
 export function toggleReadingFor(pageId: string): void {
   if (useReading.getState().open[pageId]) {
-    closeReading(pageId)
+    leaveReading(pageId)
     return
   }
   void openReading(pageId)
@@ -129,8 +158,9 @@ export function toggleReadingMode(): boolean {
   return true
 }
 
-/** A link in the reading view: the page leaves reading mode and goes there. */
+/** A link in the reading view: the page leaves reading mode (its site is kept) and goes there. */
 export function followReadingLink(pageId: string, href: string): void {
+  noteReadingLeave(pageId, 'link')
   closeReading(pageId, false)
   void webviewRegistry
     .get(pageId)

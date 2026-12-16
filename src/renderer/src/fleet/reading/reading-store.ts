@@ -1,4 +1,4 @@
-// Forca fork: reading mode state per browser page (fleet/plans/reading-mode.md, steps 1 and 2):
+// Forca fork: reading mode state per browser page (fleet/plans/reading-mode.md, steps 1 to 3):
 // whether the page has something to read, the article of each open reading view, and the agent's
 // layout plan for it.
 import { create } from 'zustand'
@@ -20,11 +20,18 @@ type ReadingState = {
   /** Browser page id -> the shape picked by hand in "Aa" for its open view. */
   shownAs: Record<string, ReadingShape>
   setReadable: (pageId: string, readable: boolean) => void
-  show: (pageId: string, article: ReadingArticle, plan?: ReadingPlan | null) => void
+  /** `shownAs`: the shape kept for the page's site in "Show as", if any. */
+  show: (
+    pageId: string,
+    article: ReadingArticle,
+    plan?: ReadingPlan | null,
+    shownAs?: ReadingShape
+  ) => void
   hide: (pageId: string) => void
   setPlan: (pageId: string, plan: ReadingPlan) => void
   setShaping: (pageId: string, shaping: boolean) => void
-  setShownAs: (pageId: string, shape: ReadingShape) => void
+  /** Null goes back to the plan's shape ("Auto"). */
+  setShownAs: (pageId: string, shape: ReadingShape | null) => void
 }
 
 function without<T>(record: Record<string, T>, key: string): Record<string, T> {
@@ -52,13 +59,13 @@ export const useReading = create<ReadingState>((set) => ({
               : without(state.readable, pageId)
           }
     ),
-  show: (pageId, article, plan) =>
+  show: (pageId, article, plan, shownAs) =>
     set((state) => ({
       open: { ...state.open, [pageId]: article },
       plans: plan
         ? { ...state.plans, [pageId]: { plan, late: false } }
         : without(state.plans, pageId),
-      shownAs: without(state.shownAs, pageId)
+      shownAs: shownAs ? { ...state.shownAs, [pageId]: shownAs } : without(state.shownAs, pageId)
     })),
   hide: (pageId) =>
     set((state) =>
@@ -84,6 +91,10 @@ export const useReading = create<ReadingState>((set) => ({
     ),
   setShownAs: (pageId, shape) =>
     set((state) =>
-      pageId in state.open ? { shownAs: { ...state.shownAs, [pageId]: shape } } : state
+      !(pageId in state.open)
+        ? state
+        : {
+            shownAs: shape ? { ...state.shownAs, [pageId]: shape } : without(state.shownAs, pageId)
+          }
     )
 }))

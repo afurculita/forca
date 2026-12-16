@@ -1,23 +1,20 @@
-// Forca fork: the 📖 inside the URL field (fleet/plans/reading-mode.md, steps 1 and 2). It shows only
+// Forca fork: the 📖 inside the URL field (fleet/plans/reading-mode.md, steps 1 to 3). It shows only
 // on a page with something to read, looks pressed while the page's reading view is open, and has a
-// thin moving line under it while the agent shapes the page.
+// thin moving line under it while the agent shapes the page. Its readable check also opens the view
+// by itself on a remembered site.
 import { useEffect, useRef } from 'react'
 import { BookOpen } from 'lucide-react'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { checkReadable, closeReading, toggleReadingFor } from './reading-actions'
+import { checkReadable, navigateFromReading, toggleReadingFor } from './reading-actions'
+import { withoutHash } from './reading-site-memory'
 import { useReading } from './reading-store'
 import './reading-shape.css'
 
 /** Check again a little later: some pages build their text after load. */
 const CHECK_DELAYS_MS = [500, 2500]
-
-function withoutHash(url: string): string {
-  const at = url.indexOf('#')
-  return at === -1 ? url : url.slice(0, at)
-}
 
 /** Runs the readable check after the page loads and whenever its address changes. */
 function useReadableCheck(pageId: string, url: string, loading: boolean): void {
@@ -28,10 +25,11 @@ function useReadableCheck(pageId: string, url: string, loading: boolean): void {
       return
     }
     lastUrl.current = next
-    // A new address is a new page: the old answer and the old article no longer apply.
+    // A new address is a new page: the old answer and the old article no longer apply. Leaving a
+    // page while in its view keeps the site, so the next page opens in the view too.
     useReading.getState().setReadable(pageId, false)
     if (useReading.getState().open[pageId]) {
-      closeReading(pageId, false)
+      navigateFromReading(pageId)
     }
   }, [pageId, url])
   useEffect(() => {
@@ -41,7 +39,7 @@ function useReadableCheck(pageId: string, url: string, loading: boolean): void {
     const timers = CHECK_DELAYS_MS.map((delay) =>
       setTimeout(() => {
         if (!useReading.getState().readable[pageId]) {
-          void checkReadable(pageId)
+          void checkReadable(pageId, url)
         }
       }, delay)
     )
