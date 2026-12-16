@@ -27,6 +27,9 @@ controls always open in a room with its chat.
    the chat's and the chat becomes a room. If the person is looking at the page or the room, the room
    lays out now and shows the page on the right, with a toast. Otherwise it lays out when the person
    opens the chat. A page is pulled in once per chat per app run, so a person can drag it back out.
+   A page an agent opens with `orca tab create` goes into the room the same way, at once. A page the
+   chat already owns still turns a plain chat into a room (2026-12-16: before, owning the page
+   stopped the rule, so the page stayed in the shared browser group).
 
 ## How it works
 
