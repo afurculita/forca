@@ -90,10 +90,12 @@ function SessionRecapStripBody(props: SessionRecapStripProps): React.JSX.Element
   const workClient = useMemo(() => fleetTrackersClient(props.target), [props.target])
   const root = useNativeChatFileOpen()?.worktreePath ?? null
   const [open, setOpen] = useState(readOpen)
-  const [panel, setPanel] = useState<{ open: boolean; tab: SessionRecapPanelTab }>({
-    open: false,
-    tab: 'summary'
-  })
+  // `root`: the chat pane the full recap covers, found when it opens.
+  const [panel, setPanel] = useState<{
+    open: boolean
+    tab: SessionRecapPanelTab
+    root: HTMLElement | null
+  }>({ open: false, tab: 'summary', root: null })
   const away = useSessionRecapAway({
     sessionId: props.sessionId,
     messages: props.messages,
@@ -109,7 +111,13 @@ function SessionRecapStripBody(props: SessionRecapStripProps): React.JSX.Element
   const askAgent = useAskAgentRecap(props.agent, props.sideChat)
   // A recap row in the chat opens this chat's panel.
   const anchor = useRef<HTMLDivElement | null>(null)
-  useSessionRecapPanelRequests(anchor, (tab) => setPanel({ open: true, tab }))
+  const openPanel = (tab: SessionRecapPanelTab): void =>
+    setPanel({
+      open: true,
+      tab,
+      root: anchor.current?.closest<HTMLElement>('[data-native-chat-root]') ?? null
+    })
+  useSessionRecapPanelRequests(anchor, openPanel)
   const toggle = (): void => {
     const next = !open
     setOpen(next)
@@ -138,7 +146,7 @@ function SessionRecapStripBody(props: SessionRecapStripProps): React.JSX.Element
     ...recap,
     byChat: props.agent === 'claude',
     markdown,
-    onOpenPanel: () => setPanel({ open: true, tab: 'summary' }),
+    onOpenPanel: () => openPanel('summary'),
     recapNow: { run: () => void recapNow.run(), blocked: recapNow.blocked },
     askAgent,
     ...(recap.config
@@ -164,13 +172,13 @@ function SessionRecapStripBody(props: SessionRecapStripProps): React.JSX.Element
         open={open}
         onToggle={toggle}
         footer={footer}
-        onShowAll={(tab) => setPanel({ open: true, tab })}
+        onShowAll={openPanel}
         recapNow={footer.recapNow}
         work={work.length ? <ChatWorkLines goals={work} inset client={workClient} /> : null}
       />
       {panel.open ? (
         <SessionRecapPanel
-          container={anchor.current?.closest<HTMLElement>('[data-native-chat-root]') ?? null}
+          container={panel.root}
           onOpenChange={(next) => setPanel((current) => ({ ...current, open: next }))}
           initialTab={panel.tab}
           title={props.title}
