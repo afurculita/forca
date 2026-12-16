@@ -11,11 +11,11 @@ import { openWorkerDockCommandDetail } from '@/components/native-chat/tools/task
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { StructuredSessionBackgroundTasksView } from '../../../../shared/agent-session/view/structured-session-background-tasks-view'
 import type { AgentSessionCommandDetailTuple } from '../../../../shared/agent-session/background-tasks/agent-session-command-details'
-import { lastCommandOutputLine } from '../../../../shared/fleet/command-output/command-output-text'
 import {
   COMMAND_CARD_ENDED_SHOWN,
   commandCardElapsed,
   commandCardIsLive,
+  commandCardSummary,
   commandCardsFrom,
   foldEndedCommandCards,
   mergeCommandCards,
@@ -23,6 +23,7 @@ import {
   type CommandCardState
 } from './command-cards-model'
 import { useCommandOutput } from './use-command-output'
+import { outcomeSentence, stateHint, stateWord } from './command-card-words'
 
 export { commandCardsCoverDock } from './command-cards-model'
 
@@ -178,11 +179,12 @@ function CommandCard(props: {
     visible: props.visible,
     open
   })
-  const lastLine = output.text ? lastCommandOutputLine(output.text) : null
+  const summary = commandCardSummary(entry, output.text)
+  const outcome = outcomeSentence(t, summary.exitCode)
   const bodyId = `forca-command-card-${entry.id}`
   return (
     <li
-      data-forca-command-card={entry.state}
+      data-forca-command-card={summary.state}
       className="rounded-lg border border-border bg-chat-canvas bg-[linear-gradient(var(--chat-composer-surface),var(--chat-composer-surface))] text-foreground"
     >
       <div className="flex items-start gap-2 px-3 py-2">
@@ -191,21 +193,31 @@ function CommandCard(props: {
           aria-expanded={open}
           aria-controls={bodyId}
           onClick={() => setOpen((value) => !value)}
+          title={
+            open
+              ? t('fleet.commandCards.hideDetails', 'Hide the command and its output')
+              : t('fleet.commandCards.showDetails', 'Show the command and its output')
+          }
           className="flex min-w-0 flex-1 items-start gap-2 text-left"
         >
-          <StateDot state={entry.state} />
+          <StateDot state={summary.state} hint={stateHint(t, summary.state)} />
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="flex min-w-0 items-baseline gap-1.5 text-[13px]">
               <span className="min-w-0 truncate font-medium">{entry.label}</span>
-              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                {stateWord(t, entry.state)}
+              <span
+                title={stateHint(t, summary.state)}
+                className="shrink-0 text-xs tabular-nums text-muted-foreground"
+              >
+                {stateWord(t, summary.state)}
                 <Elapsed entry={entry} counting={live && props.visible} />
               </span>
             </span>
-            {(lastLine ?? entry.message) ? (
+            {summary.line ? (
               <span className="truncate font-mono text-[11px] text-muted-foreground">
-                {lastLine ?? entry.message}
+                {summary.line}
               </span>
+            ) : outcome ? (
+              <span className="truncate text-[11px] text-muted-foreground">{outcome}</span>
             ) : null}
           </span>
           <ChevronDown
@@ -225,6 +237,7 @@ function CommandCard(props: {
             type="button"
             onClick={props.onDismiss}
             aria-label={t('fleet.commandCards.dismiss', 'Hide this card')}
+            title={t('fleet.commandCards.dismiss', 'Hide this card')}
             className="mt-0.5 rounded text-muted-foreground hover:text-foreground"
           >
             <X aria-hidden="true" className="size-4" />
@@ -258,9 +271,11 @@ function CommandCard(props: {
               }
             />
           </Section>
-          {entry.message && !live ? (
+          {!live && (outcome || summary.message) ? (
             <Section label={t('fleet.commandCards.result', 'Result')}>
-              <p className="whitespace-pre-wrap break-words text-[12px]">{entry.message}</p>
+              <p className="whitespace-pre-wrap break-words text-[12px]">
+                {outcome ?? summary.message}
+              </p>
             </Section>
           ) : null}
         </div>
@@ -360,11 +375,11 @@ function Section(props: { label: string; children: React.ReactNode }) {
   )
 }
 
-function StateDot({ state }: { state: CommandCardState }) {
+function StateDot({ state, hint }: { state: CommandCardState; hint: string }) {
   if (state === 'running') {
     // The chip's own running-command glyph.
     return (
-      <span className="mt-[3px] inline-flex shrink-0">
+      <span title={hint} className="mt-[3px] inline-flex shrink-0">
         <WorkerDockGlyph glyph="running" chip terminal />
       </span>
     )
@@ -372,6 +387,7 @@ function StateDot({ state }: { state: CommandCardState }) {
   return (
     <span
       aria-hidden="true"
+      title={hint}
       className="mt-[5px] inline-flex size-3 shrink-0 items-center justify-center"
     >
       <span
@@ -385,21 +401,4 @@ function StateDot({ state }: { state: CommandCardState }) {
       />
     </span>
   )
-}
-
-function stateWord(t: ReturnType<typeof useTranslate>, state: CommandCardState): string {
-  switch (state) {
-    case 'running':
-      return t('fleet.commandCards.running', 'Running')
-    case 'waiting':
-      return t('fleet.commandCards.waiting', 'Waiting')
-    case 'done':
-      return t('fleet.commandCards.done', 'Done')
-    case 'failed':
-      return t('fleet.commandCards.failed', 'Failed')
-    case 'stopped':
-      return t('fleet.commandCards.stopped', 'Stopped')
-    case 'ended':
-      return t('fleet.commandCards.ended', 'Ended')
-  }
 }

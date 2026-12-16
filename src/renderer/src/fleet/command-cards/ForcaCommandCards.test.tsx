@@ -136,3 +136,31 @@ it('folds ended cards past two into a row that shows or clears them', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Clear ended' }))
   expect(screen.queryAllByRole('listitem')).toHaveLength(0)
 })
+
+it('says an ended command with exit code 0 is done, in plain words', async () => {
+  rpc.call.mockResolvedValue({ text: '[exited with code 0]', size: 20, cut: false })
+  const { rerender } = render(
+    <ForcaCommandCards
+      sessionId="s1"
+      target={{ kind: 'local' }}
+      backgroundTasks={commandBackground([
+        commandChild({ id: 'c1', providerId: 'bt9', description: 'Ask Astra to critique' })
+      ])}
+      isVisible
+    />
+  )
+  // The host stops listing it: the card keeps it, and the exit code says how it went.
+  rerender(
+    <ForcaCommandCards
+      sessionId="s1"
+      target={{ kind: 'local' }}
+      backgroundTasks={commandBackground([])}
+      isVisible
+    />
+  )
+  await waitFor(() =>
+    expect(screen.getByText('Finished without errors (exit code 0).')).toBeInTheDocument()
+  )
+  expect(screen.getByText(/^Done/)).toBeInTheDocument()
+  expect(screen.queryByText('[exited with code 0]')).not.toBeInTheDocument()
+})
