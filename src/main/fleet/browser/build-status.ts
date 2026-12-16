@@ -13,7 +13,7 @@ import { isLocalPageUrl } from '../../../shared/fleet/local-pages'
 import { buildWatchScript } from './build-status-script'
 
 // Forca fork (LOCAL-263): the build light on the dev badge. A page is watched once its badge asks
-// (`watch`); from then on each load of a local page gets the listening script (build-status-script.ts)
+// (`follow`); from then on each load of a local page gets the listening script (build-status-script.ts)
 // and its reports become one status per page, sent to the app windows. Pages nobody asked about
 // cost nothing.
 
@@ -74,7 +74,7 @@ export function installBuildStatusWatch(worldId: number): void {
     void guest.executeJavaScriptInIsolatedWorld(worldId, [{ code }]).catch(() => {})
   }
   ipcMain.handle(
-    FLEET_BUILD_STATUS_CHANNELS.watch,
+    FLEET_BUILD_STATUS_CHANNELS.follow,
     (_event, browserPageId: unknown, hint: unknown): FleetBuildStatus | null => {
       const id =
         typeof browserPageId === 'string'

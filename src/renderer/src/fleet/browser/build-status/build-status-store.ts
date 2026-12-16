@@ -10,7 +10,7 @@ import type {
 
 const byPageId = new Map<string, FleetBuildStatus>()
 const listeners = new Set<() => void>()
-let listening = false
+let stopListening: (() => void) | null = null
 
 function apply(event: FleetBuildStatusEvent): void {
   if (event.status) {
@@ -23,9 +23,17 @@ function apply(event: FleetBuildStatusEvent): void {
   }
 }
 
+/** Main's updates are listened to while any badge shows a light. */
 function subscribe(listener: () => void): () => void {
   listeners.add(listener)
-  return () => listeners.delete(listener)
+  stopListening ??= window.api.fleet?.buildStatus.onChanged(apply) ?? null
+  return () => {
+    listeners.delete(listener)
+    if (listeners.size === 0) {
+      stopListening?.()
+      stopListening = null
+    }
+  }
 }
 
 /**
@@ -41,14 +49,9 @@ export function useBuildStatus(
     if (!api || !browserPageId) {
       return
     }
-    if (!listening) {
-      // One listener for the whole window, kept for its life like the error counts' listener.
-      listening = true
-      api.onChanged(apply)
-    }
     let cancelled = false
     void api
-      .watch(browserPageId, hint)
+      .follow(browserPageId, hint)
       .then((status) => {
         if (!cancelled) {
           apply({ browserPageId, status })

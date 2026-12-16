@@ -3,7 +3,7 @@
 // into one status per page and sends it to the app windows.
 
 export const FLEET_BUILD_STATUS_CHANNELS = {
-  watch: 'fleet:buildStatus:watch',
+  follow: 'fleet:buildStatus:follow',
   changed: 'fleet:buildStatus:changed'
 } as const
 
@@ -33,7 +33,7 @@ export type FleetBuildStatusEvent = {
 
 export type FleetBuildStatusApi = {
   /** Starts listening on the page (again after each load); resolves with what is known now. */
-  watch: (browserPageId: string, hint: FleetBuildHint | null) => Promise<FleetBuildStatus | null>
+  follow: (browserPageId: string, hint: FleetBuildHint | null) => Promise<FleetBuildStatus | null>
   onChanged: (listener: (event: FleetBuildStatusEvent) => void) => () => void
 }
 
