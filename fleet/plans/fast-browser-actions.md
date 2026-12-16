@@ -62,9 +62,34 @@ One search term end to end: 0.57 s, against 4.85 s for the sleep style in the sa
 
 Things that did not help: zod is 443 KB of the 630 KB bundle, but it checks every app reply, so it stays. Plain Node on the small bundle: 95 ms. Bun on the small bundle without bytecode: 46 ms.
 
+## Round 4: the cost inside the app (by Fable)
+
+1. The accessibility tree comes back as one JSON string through a second, non-flat CDP session (`cdp-text-reply-session.ts`, `cdp-ax-tree-read.ts`). Electron used to turn the 2.2 MB tree of a 400-row page into objects on the main thread: 75 ms, with the window frozen. `snapshot` on that page went from 144 ms to 105 ms. A tree that may show a password is still parsed and masked.
+2. A changed page is read while the 50 ms DOM rest runs, and the read is used only if the page did not change again. A click that changes a big page went from 213 ms to about 115 ms, measured from action end to the page read.
+3. After each mouse move, a `mouseEnter` input makes Chromium deliver the move now, not at the hidden tab's next frame (`pointer-move-delivery.ts`). Hover went from 1 s to 0.15 s end to end.
+
+Tried and dropped: `Accessibility.nodesUpdated` (1 s on the big page), `queryAXTree` on part of the page (the cost follows the bytes), background throttling off (no change), and the nudge for mouse wheel (no gain).
+
+## Where it ended (16 Dec, load average about 50)
+
+| Command                     | Morning    | Now    |
+| --------------------------- | ---------- | ------ |
+| tab list                    | 176 ms     | 55 ms  |
+| eval                        | 162 ms     | 53 ms  |
+| click that changes the page | 690–987 ms | 188 ms |
+| keypress                    | 838 ms     | 124 ms |
+| hover                       | 1009 ms    | 145 ms |
+| scroll                      | 454 ms     | 128 ms |
+| click Go (150 ms API)       | 984 ms     | 282 ms |
+| fill a debounced search     | 1498 ms    | 606 ms |
+
+One search term end to end: 5.24 s in the morning, 0.63 s now (8.3x). The page itself needs 0.45 s of that.
+
+The live builder that predates `orca-fast` rebuilds the CLI but not the client. The launcher then uses the full CLI, because it runs `orca-fast` only when it is newer than `out/cli/index.js`. Restarting `fleet/live.sh` starts a builder that rebuilds both.
+
 ## Left as is
 
 - The `snapshot --delta` after each action. It costs about 0.1–0.3 s, and it saves the agent a whole turn to look at the page.
-- Hover on a hidden tab still takes about 1 s. Hover needs a real frame, and a hidden tab draws one per second. Holding paint did not help.
-- The accessibility read is about 0.3 s on a big page that did change.
+- Mouse wheel on a hidden tab still takes about 1 s.
+- The accessibility read is about 0.1 s on a big page that did change.
 - `orca batch` was not faster than single calls in the search test (0.95 s against 0.70 s), because `wait --text` polls. It helps most for steps that need no wait.
