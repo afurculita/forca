@@ -8,6 +8,8 @@ import {
 } from '../command-paths/cli-install-path-format'
 import { quotePosixShellDoubleQuotedApostrophe } from '#shared/shell/launch/shell-argument-quoting'
 import { INTERNAL_COMPILE_CACHE_SENTINEL } from '#shared/runtime/internal-compile-cache-env'
+// Forca fork: browser commands run the precompiled orca-fast client when it is built.
+import { fastCliLauncherLines } from '#shared/fleet/fast-cli-commands'
 
 export async function ensureDevLauncher(args: {
   platform: NodeJS.Platform
@@ -119,7 +121,7 @@ export ORCA_NODE_OPTIONS="\${NODE_OPTIONS-}"
 export ORCA_NODE_REPL_EXTERNAL_MODULE="\${NODE_REPL_EXTERNAL_MODULE-}"
 unset NODE_OPTIONS
 unset NODE_REPL_EXTERNAL_MODULE
-ELECTRON_RUN_AS_NODE=1 exec "$ELECTRON" "$CLI" "$@"
+${fastCliLauncherLines()}ELECTRON_RUN_AS_NODE=1 exec "$ELECTRON" "$CLI" "$@"
 `
 }
 

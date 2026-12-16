@@ -110,6 +110,9 @@ async function buildCli() {
     console.error(result.output.split('\n').slice(-40).join('\n'))
     return false
   }
+  // The fast browser client is optional: a failed build only removes it.
+  const fast = await runNode(['config/scripts/cli-build/build-fast-browser.mjs'])
+  log(fast.output.trim().split('\n').at(-1) ?? '')
   log(`built the CLI in ${((Date.now() - started) / 1000).toFixed(1)}s`)
   return true
 }
