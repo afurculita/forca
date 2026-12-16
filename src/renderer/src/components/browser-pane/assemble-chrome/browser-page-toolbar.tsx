@@ -29,6 +29,8 @@ import { TabChatAddressButton } from '@/fleet/tab-chat/TabChatAddressButton'
 import { ReadingAddressButton } from '@/fleet/reading/ReadingAddressButton'
 // Forca fork: the browser profile chip at the left of the address bar.
 import { ProfileChip } from '@/fleet/browser/profiles/ProfileChip'
+// Forca fork: `:3000 · vite` on pages served from this Mac (LOCAL-255).
+import { DevServerBadge } from '@/fleet/browser/dev-badge/DevServerBadge'
 import {
   getShareableBrowserArtifactFile,
   readBrowserHtmlArtifactRequest
@@ -205,6 +207,8 @@ export function BrowserPageToolbar({
           }
           trailing={
             <>
+              {/* Forca fork: the local server badge. */}
+              <DevServerBadge url={currentBrowserUrl} />
               <BrowserPasswordSaveButton browserPageId={browserPageId} isActive={isActive} />
               <BrowserPageStateChips
                 browserPageId={browserPageId}

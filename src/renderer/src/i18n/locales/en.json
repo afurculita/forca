@@ -37576,6 +37576,22 @@
       "open": "Open {{where}}",
       "restart": "Restart",
       "askFailed": "The agent could not take this."
+    },
+    "devBadge": {
+      "summary": "{{kind}} on port {{port}}",
+      "uptime": "up {{value}}",
+      "ariaLabel": "Local server: {{value}}. Actions",
+      "runsIn": "Runs in {{value}}",
+      "outsideWorkspaces": "Not started from a workspace",
+      "openTerminal": "Open its terminal",
+      "noTerminal": "Not started in a Forca terminal",
+      "restart": "Restart",
+      "stop": "Stop server",
+      "copy": "Copy address",
+      "unavailable": "Not available here.",
+      "restartDidNotStop": "The server on :{{value}} did not stop, so it was not started again.",
+      "stopped": "Stopped the server on :{{value}}",
+      "nothingToStop": "Nothing is running on :{{value}} now."
     }
   },
   "projectSetup": {

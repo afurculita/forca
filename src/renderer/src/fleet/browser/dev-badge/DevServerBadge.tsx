@@ -1,0 +1,246 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Copy, RotateCw, Square, SquareTerminal } from 'lucide-react'
+import { toast } from 'sonner'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useTranslate } from '@/i18n/use-translate'
+import { cn } from '@/lib/class-names'
+import { revealTerminalPane } from '@/lib/workspace/activation/reveal-terminal-pane'
+import { workspacePortScanKeyForTarget } from '@/lib/workspace-ports/workspace-port-actions'
+import { useQuietPortScan } from '@/lib/workspace-ports/use-quiet-port-scan'
+import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import type { FleetDevServerInfo } from '../../../../../shared/fleet/dev-server'
+import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { agentForTerminal } from '../new-tab/agent-links-model'
+import {
+  findDevServerPort,
+  findTerminalTab,
+  formatUptime,
+  loopbackAddressKey,
+  serverKindLabel
+} from './dev-badge-model'
+import {
+  canRestartFromBadge,
+  canStopFromBadge,
+  copyDevServerAddress,
+  restartDevServer,
+  stopDevServer
+} from './dev-badge-actions'
+
+const LOCAL_TARGET: RuntimeClientTarget = { kind: 'local' }
+const LOCAL_SCAN_KEY = workspacePortScanKeyForTarget(LOCAL_TARGET)
+
+type ReadInfo = FleetDevServerInfo & { uptimeMs: number | null }
+
+/** Uptime is worked out here, when the info arrives, so the badge never reads the clock while drawing. */
+async function readInfo(pid: number | undefined): Promise<ReadInfo | null> {
+  const api = window.api.fleet?.devServer
+  const info = pid && api ? await api.info(pid) : null
+  if (!info) {
+    return null
+  }
+  return { ...info, uptimeMs: info.startedAt === null ? null : Date.now() - info.startedAt }
+}
+
+/**
+ * Forca fork (LOCAL-255): on a page served from this Mac, shows `:3000 · vite` in the address bar.
+ * Its menu names the workspace that runs the server and how long it has run, and can open its
+ * terminal, restart it, stop it, or copy its address.
+ */
+export function DevServerBadge({ url }: { url: string }): React.JSX.Element | null {
+  const t = useTranslate()
+  const ports = useAppStoreKey('workspacePortScansByKey', (scans) => scans[LOCAL_SCAN_KEY]?.ports)
+  const port = useMemo(() => findDevServerPort(url, ports), [url, ports])
+  const pid = port?.pid
+  const [info, setInfo] = useState<ReadInfo | null>(null)
+  const [open, setOpen] = useState(false)
+  const { scan } = useQuietPortScan()
+
+  // A server started a moment ago is not in the 30-second scan yet: look once for this address.
+  const scannedFor = useRef<string | null>(null)
+  const address = loopbackAddressKey(url)
+  useEffect(() => {
+    if (port || !address || scannedFor.current === address) {
+      return
+    }
+    scannedFor.current = address
+    scan(LOCAL_TARGET)
+  }, [port, address, scan])
+
+  useEffect(() => {
+    let cancelled = false
+    setInfo(null)
+    void readInfo(pid).then((next) => {
+      if (!cancelled) {
+        setInfo(next)
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [pid])
+
+  // Uptime and terminal are read again when the menu opens, so they are never stale there.
+  useEffect(() => {
+    if (!open) {
+      return
+    }
+    let cancelled = false
+    void readInfo(pid).then((next) => {
+      if (!cancelled) {
+        setInfo(next)
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [open, pid])
+
+  // A string, not an object: a new object on every store change would re-render forever.
+  const terminalKey = useAppStore((state) => {
+    const found = info?.ptyId
+      ? findTerminalTab(info.ptyId, state.ptyIdsByTabId, state.tabsByWorktree)
+      : null
+    return found ? `${found.worktreeId}\n${found.tabId}` : null
+  })
+  const terminal = useMemo(() => {
+    if (!terminalKey) {
+      return null
+    }
+    const [worktreeId, tabId] = terminalKey.split('\n')
+    return { worktreeId, tabId }
+  }, [terminalKey])
+  const terminalAgent = useAppStore((state) =>
+    info?.ptyId
+      ? agentForTerminal({
+          ptyId: info.ptyId,
+          ptyIdsByTabId: state.ptyIdsByTabId,
+          statuses: state.agentStatusByPaneKey.values()
+        })
+      : null
+  )
+
+  if (!port) {
+    return null
+  }
+  const kind = serverKindLabel(info?.commandLine, port.processName)
+  const worktreeName = port.kind === 'workspace' ? port.owner.displayName : null
+  const uptime = info?.uptimeMs != null ? formatUptime(info.uptimeMs) : null
+  const label = `:${port.port} · ${kind}`
+  const summary = [
+    t('fleet.devBadge.summary', '{{kind}} on port {{port}}', { kind, port: port.port }),
+    worktreeName,
+    uptime ? t('fleet.devBadge.uptime', 'up {{value}}', { value: uptime }) : null
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  const restartPtyId = canRestartFromBadge({ info, terminal, terminalAgent }) ? info?.ptyId : null
+  const canStop = canStopFromBadge(port)
+
+  return (
+    <span
+      className="flex shrink-0 items-center"
+      // The address field focuses its input on any press; the badge and its menu keep their own clicks.
+      onMouseDown={(event) => event.stopPropagation()}
+      onClick={(event) => event.stopPropagation()}
+      onKeyDown={(event) => event.stopPropagation()}
+    >
+      <DropdownMenu modal={false} open={open} onOpenChange={setOpen}>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                data-forca-dev-badge=""
+                aria-label={t('fleet.devBadge.ariaLabel', 'Local server: {{value}}. Actions', {
+                  value: summary
+                })}
+                className={cn(
+                  'flex max-w-60 shrink-0 items-center gap-1 rounded-full border border-border/70 px-2 py-px font-mono text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  open && 'bg-accent text-foreground'
+                )}
+              >
+                <span className="size-1.5 shrink-0 rounded-full bg-status-success" aria-hidden />
+                <span className="truncate">{label}</span>
+              </button>
+            </DropdownMenuTrigger>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" sideOffset={6}>
+            {summary}
+          </TooltipContent>
+        </Tooltip>
+        <DropdownMenuContent align="end" side="bottom" sideOffset={6} className="w-64">
+          <DropdownMenuLabel className="flex flex-col gap-0.5">
+            <span className="text-foreground">
+              {kind} · :{port.port}
+              {uptime ? (
+                <span className="font-normal text-muted-foreground">
+                  {' · '}
+                  {t('fleet.devBadge.uptime', 'up {{value}}', { value: uptime })}
+                </span>
+              ) : null}
+            </span>
+            <span className="truncate font-normal text-muted-foreground">
+              {worktreeName
+                ? t('fleet.devBadge.runsIn', 'Runs in {{value}}', { value: worktreeName })
+                : t('fleet.devBadge.outsideWorkspaces', 'Not started from a workspace')}
+            </span>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            disabled={!terminal}
+            onSelect={() =>
+              terminal &&
+              revealTerminalPane({
+                worktreeId: terminal.worktreeId,
+                tabId: terminal.tabId,
+                leafId: null,
+                executionHostId: null
+              })
+            }
+          >
+            <SquareTerminal />
+            {terminal
+              ? t('fleet.devBadge.openTerminal', 'Open its terminal')
+              : t('fleet.devBadge.noTerminal', 'Not started in a Forca terminal')}
+          </DropdownMenuItem>
+          {restartPtyId && pid ? (
+            <DropdownMenuItem
+              onSelect={() => {
+                void restartDevServer({ ptyId: restartPtyId, pid, port: port.port }).then(
+                  (result) => {
+                    if (!result.ok) {
+                      toast.error(result.reason)
+                    }
+                  }
+                )
+              }}
+            >
+              <RotateCw />
+              {t('fleet.devBadge.restart', 'Restart')}
+            </DropdownMenuItem>
+          ) : null}
+          {canStop ? (
+            <DropdownMenuItem variant="destructive" onSelect={() => void stopDevServer(port)}>
+              <Square />
+              {t('fleet.devBadge.stop', 'Stop server')}
+            </DropdownMenuItem>
+          ) : null}
+          <DropdownMenuItem onSelect={() => copyDevServerAddress(port)}>
+            <Copy />
+            {t('fleet.devBadge.copy', 'Copy address')}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </span>
+  )
+}
