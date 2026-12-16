@@ -19,7 +19,8 @@ import { useRoomSectionLabels } from './use-room-section-labels'
 import { KIND_ICONS } from './ChatTabChip'
 import { ROOM_FOCUS_RING } from './ChatRoomHeaderControls'
 import { useTabAsleep } from '../spaces/use-tab-asleep'
-import { TabRowMenu } from '../browser/sidebar-tabs/TabRowMenu'
+import { TabRowMenu, menuAtPointer, type TabRowMenuAt } from '../browser/sidebar-tabs/TabRowMenu'
+import { TabIcon } from '../browser/sidebar-tabs/PageIcon'
 import { LeftOpenMark } from '../browser/sidebar-tabs/LeftOpenMark'
 import { tabLastSeen } from '../browser/sidebar-tabs/left-open'
 
@@ -189,15 +190,12 @@ function TreeRow({
   const t = useTranslate()
   const running = useTabRunning(tab)
   const asleep = useTabAsleep(tab)
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [menuAt, setMenuAt] = useState<TabRowMenuAt | null>(null)
   const Icon = KIND_ICONS[tab.contentType]
   return (
     <div
       className="group relative flex min-w-0 items-center"
-      onContextMenu={(event) => {
-        event.preventDefault()
-        setMenuOpen(true)
-      }}
+      onContextMenu={(event) => setMenuAt(menuAtPointer(event))}
     >
       <button
         type="button"
@@ -206,7 +204,13 @@ function TreeRow({
         onClick={onSelect}
         className={cn(ROW, 'ps-3 pe-7', selected && 'bg-accent text-foreground')}
       >
-        <Icon aria-hidden className="size-3.5 shrink-0" />
+        <TabIcon
+          worktreeId={tab.worktreeId}
+          contentType={tab.contentType}
+          entityId={tab.entityId}
+          fallback={Icon}
+          className="size-3.5"
+        />
         <span className={cn('min-w-0 flex-1 truncate', asleep && 'opacity-60')}>{title}</span>
         <LeftOpenMark
           lastSeen={tabLastSeen(tab)}
@@ -230,10 +234,9 @@ function TreeRow({
         <TabRowMenu
           worktreeId={tab.worktreeId}
           tabId={tab.id}
-          pageId={tab.contentType === 'browser' ? tab.entityId : null}
           inChat
-          open={menuOpen}
-          onOpenChange={setMenuOpen}
+          at={menuAt}
+          onAtChange={setMenuAt}
         />
       </div>
     </div>
