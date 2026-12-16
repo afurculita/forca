@@ -399,3 +399,84 @@ test("a room's keys follow its tree and history, and closing a view shows its pa
     server.close()
   }
 })
+
+// fleet/plans/room-tree.md, step 6a: what is opened from a view no chat owns sits under it in the
+// Tabs list: from + on its row, or a page opened right after a click in a terminal.
+test('views opened from a tab outside any chat sit under it in the Tabs list', async ({
+  electronApp,
+  orcaPage
+}) => {
+  const T = { timeout: 30_000 }
+  const server = createServer((request, response) => {
+    response.setHeader('content-type', 'text/html')
+    response.end(`<title>Page ${request.url}</title><h1>${request.url}</h1>`)
+  })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const address = server.address()
+  const base = `http://127.0.0.1:${typeof address === 'object' && address ? address.port : 0}`
+  try {
+    await waitForSessionReady(orcaPage)
+    const worktreeId = await waitForActiveWorktree(orcaPage)
+    await turnSpacesOn(orcaPage)
+    const tabs = () =>
+      orcaPage.evaluate(
+        (id) => (window.__store!.getState().unifiedTabsByWorktree[id] ?? []).map((tab) => tab.id),
+        worktreeId
+      )
+    const row = (id: string) => orcaPage.locator(`[data-forca-workspace-open-tab="${id}"]`)
+    const [terminal] = await tabs()
+    expect(terminal).toBeTruthy()
+    await expect(row(terminal)).toHaveAttribute('data-forca-open-tab-depth', '0', T)
+
+    // + on the terminal's row: a new page sits under it.
+    let before = await tabs()
+    await row(terminal).hover()
+    await orcaPage.locator(`[data-forca-open-tab-add="${terminal}"]`).click()
+    await orcaPage.getByRole('menuitem', { name: 'New page' }).click()
+    let fromPlus = ''
+    await expect
+      .poll(async () => (fromPlus = (await tabs()).find((id) => !before.includes(id)) ?? ''), T)
+      .not.toBe('')
+    await expect(row(fromPlus)).toHaveAttribute('data-forca-open-tab-depth', '1', T)
+
+    // A click in the terminal, then a page opens (as a URL clicked there does): it sits under it.
+    await orcaPage.evaluate(
+      ({ worktreeId, terminal }) =>
+        window.__store!.getState().activateTab(terminal, { worktreeId }),
+      { worktreeId, terminal }
+    )
+    await orcaPage.locator(`[data-terminal-tab-id="${terminal}"]`).first().click()
+    before = await tabs()
+    const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
+    const env = Object.fromEntries(
+      Object.entries(process.env).filter(([key]) => !key.startsWith('ORCA_'))
+    )
+    await run(
+      process.execPath,
+      [
+        path.join(process.cwd(), 'out', 'cli', 'index.js'),
+        'tab',
+        'create',
+        '--url',
+        `${base}/clicked`,
+        '--worktree',
+        `id:${worktreeId}`,
+        '--json'
+      ],
+      { env: { ...env, ORCA_USER_DATA_PATH: userDataPath } }
+    )
+    let clicked = ''
+    await expect
+      .poll(async () => (clicked = (await tabs()).find((id) => !before.includes(id)) ?? ''), T)
+      .not.toBe('')
+    await expect(row(clicked)).toHaveAttribute('data-forca-open-tab-depth', '1', T)
+    await orcaPage.screenshot({ path: '/tmp/forca-loose-tree.png' })
+
+    // Closing the terminal moves its pages up to the top.
+    await orcaPage.evaluate((id) => window.__store!.getState().closeUnifiedTab(id), terminal)
+    await expect(row(fromPlus)).toHaveAttribute('data-forca-open-tab-depth', '0', T)
+    await expect(row(clicked)).toHaveAttribute('data-forca-open-tab-depth', '0', T)
+  } finally {
+    server.close()
+  }
+})

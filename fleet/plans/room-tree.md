@@ -157,6 +157,20 @@ Each step ships on its own and keeps the app working.
 6. **Rooms that start from a page, file or terminal.** Key a room by its root tab, not only by a
    `ChatKey`. "Ask about this…" adds the room's one chat under the root. This is the largest
    change, so it comes after the tree works for chat rooms.
+   - Decided 2026-12-16: opening something from a view makes that view a room's root (+, a link
+     or popup from a page, a URL clicked in a terminal). With no chat yet the root's row in the
+     Tabs list grows the tree; once a chat is added the room moves to Chats, root on top. The
+     "Ask about this…" bar opens the tab chat; "Let it act" makes that agent the room's one chat.
+   - Split in three. **6a** (built 2026-12-16): views opened from a view no chat owns record their
+     parent in their own store (`loose-tree-model.ts`, `loose-tree-store.ts`, localStorage
+     `forca.chatRooms.looseParents.v1`), not as chat links, so the 41 files that read `ChatKey`
+     stay as they are. Ways in (`loose-tree-actions.ts`): + on a Tabs row, a popup from a page
+     (the `inheritFleetChatOwner` seam), and a page that opens within 8 seconds of a click in a
+     terminal (no seam in the link routing code). The Tabs list draws each root's tree
+     (`WorkspaceOpenTabRow.tsx`); closing a view moves its children up. e2e: fourth test in
+     `room-tree.spec.ts`. **6b**: the "Ask about this…" bar on a root view, and turning the loose
+     tree into the chat's room links when "Let it act" adds the chat. **6c**: in Chats, the root on
+     top of the room's tree.
 7. **⇱ Move a branch into a new room, and Map.** Map is an overlay that shows the whole room as a
    graph.
 

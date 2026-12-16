@@ -31,6 +31,8 @@ import { setChatRoomMode } from './chat-room-actions'
 import { registerFleetSpaces } from '../spaces/register-spaces'
 import { registerFleetAgentDrive } from '../agent-drive/register-agent-drive'
 import { registerRoomHistory } from './room-key-actions'
+import { linkNewTabToView, mayOpenFromView, noteTerminalClick } from './loose-tree-actions'
+import { useLooseTrees } from './loose-tree-store'
 import { bringAgentOpenedPageIntoRoom } from '../agent-drive/agent-drive-room-rule'
 import { offerToCloseChatTabs } from '../browser/sidebar-tabs/chat-close-offer'
 
@@ -51,6 +53,7 @@ function onPointerDown(event: Event): void {
   } else if (!isInPopup(event.target)) {
     lastChatClick = null
   }
+  noteTerminalClick(event.target)
 }
 
 function onKeyDown(event: KeyboardEvent): void {
@@ -90,7 +93,8 @@ function onTabsChanged(state: AppState, previous: AppState): void {
     if (
       !lastChatClick &&
       !owners.byWorkspace[worktreeId] &&
-      !useChatRooms.getState().panes[worktreeId]
+      !useChatRooms.getState().panes[worktreeId] &&
+      !mayOpenFromView(worktreeId)
     ) {
       continue
     }
@@ -106,10 +110,14 @@ function onTabsChanged(state: AppState, previous: AppState): void {
       if (chat && chatKeyForTab(tab) !== chat) {
         const from = clicked ? null : shownBefore(previous, worktreeId, tab)
         owners.link(worktreeId, tab.id, chat, 'user', { from })
+      } else if (!chat) {
+        // No chat took it: it may still sit under the view it was opened from (step 6).
+        linkNewTabToView(state, worktreeId, tab)
       }
     }
     for (const tab of removed) {
       owners.close(worktreeId, closedTabSnapshot(previous, tab, Date.now()))
+      useLooseTrees.getState().drop(worktreeId, tab.id)
       // A closed chat whose tabs are still open offers to close them too.
       const closedChat = chatKeyForTab(tab)
       if (closedChat) {

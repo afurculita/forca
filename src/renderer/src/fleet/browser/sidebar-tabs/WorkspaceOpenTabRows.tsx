@@ -1,5 +1,4 @@
 import React from 'react'
-import { X } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
@@ -8,16 +7,15 @@ import type { AppState } from '@/store/types'
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { SpaceId } from '../../spaces/spaces-model'
 import { spaceOfWorktree } from '../../spaces/space-data'
-import { KIND_ICONS } from '../../pane-tab-kinds/PaneAllowedTabsMenu'
 import { paneTabKindOf, type PaneTabKind } from '../../pane-tab-kinds/pane-tab-kinds'
 import { useChatTabOwners } from '../../chat-rooms/tab-owner-store'
 import { useChatRooms } from '../../chat-rooms/chat-room-store'
 import { workspaceOwners } from '../../chat-rooms/tab-owner-model'
 import { liveTabTitle } from '../../chat-rooms/chat-chips-model'
-import { closeChipTab } from '../../chat-rooms/chat-chips-actions'
-import { TabRowMenu, TAB_ROW_BUTTON, menuAtPointer, type TabRowMenuAt } from './TabRowMenu'
-import { LeftOpenMark } from './LeftOpenMark'
-import { FileIcon, PageIcon } from './PageIcon'
+import type { TabRowMenuAt } from './TabRowMenu'
+import { WorkspaceOpenTabRow } from './WorkspaceOpenTabRow'
+import { useLooseTrees } from '../../chat-rooms/loose-tree-store'
+import { looseTreeRows, looseTrees, workspaceLooseLinks } from '../../chat-rooms/loose-tree-model'
 import { tabLastSeen } from './left-open'
 import { groupTabRows, sortTabRows } from './tab-tidy'
 import { useTabTidy } from './tab-tidy-store'
@@ -34,7 +32,7 @@ const FIELDS = [
   'openFiles'
 ] as const
 
-type Row = {
+export type WorkspaceOpenTabRowData = {
   tabId: string
   label: string
   kind: PaneTabKind
@@ -50,7 +48,11 @@ type Row = {
   openedAt: number
 }
 
-export type WorkspaceOpenTabsView = { worktreeId: string; name: string; rows: Row[] } | null
+export type WorkspaceOpenTabsView = {
+  worktreeId: string
+  name: string
+  rows: WorkspaceOpenTabRowData[]
+} | null
 type View = WorkspaceOpenTabsView
 
 /** What the tab strip shows: a terminal's live title, else the tab's own label. */
@@ -137,7 +139,7 @@ export function useWorkspaceOpenTabs(
   return JSON.parse(json) as View
 }
 
-/** Under Tabs: the rows of `useWorkspaceOpenTabs`. */
+/** Under Tabs: the rows of `useWorkspaceOpenTabs`, with what was opened from a row under it. */
 export function WorkspaceOpenTabRows({
   view
 }: {
@@ -148,20 +150,39 @@ export function WorkspaceOpenTabRows({
   const grouping = useTabTidy((state) => state.group)
   // Forca fork: short AI names; the tab's own title stays on hover.
   const aiTitles = useTabAiTitles(view?.worktreeId ?? null, view?.rows ?? [])
+  const loose = useLooseTrees((state) =>
+    view ? workspaceLooseLinks(state.byWorkspace, view.worktreeId) : null
+  )
   if (!view || view.rows.length === 0) {
     return null
   }
   const { worktreeId } = view
+  const titled = view.rows.map((row) => ({ ...row, title: aiTitles[row.tabId] ?? row.label }))
+  const byId = new Map(titled.map((row) => [row.tabId, row]))
+  // fleet/plans/room-tree.md, step 6: a view opened from another sits under it.
+  const trees = looseTrees(
+    loose ?? {},
+    titled.map((row) => row.tabId)
+  )
+  const topIds = new Set(trees.top)
   const groups = groupTabRows(
     sortTabRows(
-      view.rows.map((row) => ({ ...row, title: aiTitles[row.tabId] ?? row.label })),
+      titled.filter((row) => topIds.has(row.tabId)),
       sort
     ),
     grouping
   )
-  const show = (tabId: string): void => {
-    useAppStore.getState().activateTab(tabId, { worktreeId })
-  }
+  const draw = (row: (typeof titled)[number], depth: number) => (
+    <WorkspaceOpenTabRow
+      key={row.tabId}
+      worktreeId={worktreeId}
+      row={row}
+      title={row.title}
+      depth={depth}
+      menuAt={menu?.tabId === row.tabId ? menu.at : null}
+      onMenuAt={(at) => setMenu(at ? { tabId: row.tabId, at } : null)}
+    />
+  )
   return (
     <div data-forca-workspace-open-tabs={worktreeId}>
       {groups.map((group) => (
@@ -169,59 +190,15 @@ export function WorkspaceOpenTabRows({
           {group.label ? (
             <div className="px-1.5 pt-1 text-[10.5px] text-muted-foreground/80">{group.label}</div>
           ) : null}
-          {group.rows.map((row) => {
-            const Icon = KIND_ICONS[row.kind]
-            return (
-              <div
-                key={row.tabId}
-                data-forca-workspace-open-tab={row.tabId}
-                data-forca-active-glass={row.shown}
-                aria-current={row.shown ? 'page' : undefined}
-                role="button"
-                tabIndex={0}
-                onClick={() => show(row.tabId)}
-                onContextMenu={(event) => setMenu({ tabId: row.tabId, at: menuAtPointer(event) })}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault()
-                    show(row.tabId)
-                  }
-                }}
-                // The tab on screen gets its look from active-glass.css.
-                className="group flex h-7 min-w-0 cursor-default items-center gap-2 rounded-md px-1.5 text-[12.5px] text-foreground/85 outline-none hover:bg-accent/60 focus-visible:ring-1 focus-visible:ring-ring"
-              >
-                {row.pageId ? (
-                  <PageIcon url={row.url} favicon={row.favicon} loading={row.loading} />
-                ) : row.filePath ? (
-                  <FileIcon filePath={row.filePath} />
-                ) : (
-                  <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-                )}
-                <span className="min-w-0 flex-1 truncate" title={row.label}>
-                  {row.title}
-                </span>
-                <LeftOpenMark lastSeen={row.lastSeen} pageId={row.pageId} />
-                <TabRowMenu
-                  worktreeId={worktreeId}
-                  tabId={row.tabId}
-                  inChat={false}
-                  at={menu?.tabId === row.tabId ? menu.at : null}
-                  onAtChange={(at) => setMenu(at ? { tabId: row.tabId, at } : null)}
-                />
-                <button
-                  type="button"
-                  aria-label="Close tab"
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    closeChipTab(worktreeId, row.tabId)
-                  }}
-                  className={TAB_ROW_BUTTON}
-                >
-                  <X className="size-3.5" />
-                </button>
-              </div>
-            )
-          })}
+          {group.rows.map((row) => (
+            <React.Fragment key={row.tabId}>
+              {draw(row, 0)}
+              {looseTreeRows(trees.children.get(row.tabId) ?? []).map((child) => {
+                const childRow = byId.get(child.tabId)
+                return childRow ? draw(childRow, child.depth + 1) : null
+              })}
+            </React.Fragment>
+          ))}
         </div>
       ))}
     </div>
