@@ -137,6 +137,7 @@ function WorkBody({
           {goals.slice(0, showDone ? goals.length : GOAL_LIMIT).map((goal, index) => (
             <SidebarGoalRow
               key={goal.goal.id}
+              client={client}
               work={goal}
               expanded={expanded(goal.goal.id, index)}
               onToggle={() => toggle(goal.goal.id)}

@@ -139,15 +139,18 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     path: ['fleet-tasks', 'goals', 'create'],
     summary: 'Create a goal',
     usage:
-      'orca fleet-tasks goals create --name <text> [--description <text>] [--target <YYYY-MM-DD>] [--color <name>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'name', 'description', 'target', 'color'],
-    examples: ['orca fleet-tasks goals create --name "Launch v2" --target 2027-01-10']
+      'orca fleet-tasks goals create --name <text> [--description <text>] [--target <YYYY-MM-DD>] [--color <name>] [--draft] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'name', 'description', 'target', 'color', 'draft'],
+    examples: ['orca fleet-tasks goals create --name "Launch v2" --target 2027-01-10'],
+    notes: [
+      'A goal created from an Orca chat starts as a draft: its phases cannot start until the user approves it in the sidebar. --draft does the same from a terminal.'
+    ]
   },
   {
     path: ['fleet-tasks', 'goals', 'update'],
-    summary: 'Rename a goal, change its target date or color, or mark it done',
+    summary: 'Rename a goal, change its target date or color, approve it, or mark it done',
     usage:
-      'orca fleet-tasks goals update <goal> [--name <text>] [--description <text>] [--target <YYYY-MM-DD|none>] [--color <name|none>] [--done|--not-done] [--json]',
+      'orca fleet-tasks goals update <goal> [--name <text>] [--description <text>] [--target <YYYY-MM-DD|none>] [--color <name|none>] [--done|--not-done] [--approve|--draft] [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'goal',
@@ -156,9 +159,28 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
       'target',
       'color',
       'done',
-      'not-done'
+      'not-done',
+      'approve',
+      'draft'
     ],
     positionalArgs: ['goal'],
-    notes: ['<goal> is a goal name or id.']
+    notes: [
+      '<goal> is a goal name or id.',
+      '--draft puts a sent-back plan up for approval again and clears the note. Only the user approves: agents do not pass --approve.'
+    ]
+  },
+  {
+    path: ['fleet-tasks', 'finish'],
+    summary: 'Mark a task done and leave a handoff note for the next phase',
+    usage: 'orca fleet-tasks finish <task> --handoff <text> [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'task', 'source', 'handoff'],
+    positionalArgs: ['task'],
+    examples: [
+      'orca fleet-tasks finish LOCAL-12 --handoff "Shipped the sidebar rows. Left: the empty state. Watch: the 60 s poll on remote hosts."'
+    ],
+    notes: [
+      TASK_NOTE,
+      'Saves the note as a `Handoff: ...` comment. Start on the next phase gives the note to its new chat.'
+    ]
   }
 ]

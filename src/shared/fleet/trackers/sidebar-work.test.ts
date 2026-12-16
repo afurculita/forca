@@ -43,6 +43,9 @@ function goal(id: string, done = false): FleetGoal {
     color: null,
     targetDate: null,
     done,
+    approval: 'approved',
+    planChat: null,
+    sentBack: null,
     createdAt: '',
     updatedAt: ''
   }
@@ -83,6 +86,15 @@ describe('sidebar work', () => {
     expect(plan.line).toBe('1 of 3 phases · 1 decision · 1 to verify')
   })
 
+  it('leaves out tasks a chat only created and nobody started', () => {
+    const planned = sidebarWork([task('8', todo, { labels: ['phase'], chats: ['c3'] })], [], {
+      chatIds: new Set(['c3']),
+      linked: new Set()
+    })
+    expect(planned.now).toEqual([])
+    expect(planned.chatTask.has('c3')).toBe(false)
+  })
+
   it('gives each chat the task it is busiest on', () => {
     expect(work.chatTask.get('c1')?.ref.id).toBe('2')
     // A chat that only asked a question works on nothing; the question is under Needs you.
@@ -102,5 +114,11 @@ describe('sidebar work', () => {
       linked: new Set()
     })
     expect(ready.goals[0].startable?.ref.id).toBe('3')
+    const draft = sidebarWork(
+      [tasks[0], { ...tasks[1], status: done }, tasks[2]],
+      [{ ...goal('plan'), approval: 'draft' }],
+      { chatIds: new Set(), linked: new Set() }
+    )
+    expect(draft.goals[0].startable).toBeNull()
   })
 })

@@ -7,6 +7,7 @@ import { fleetTrackersDir } from '../tracker-config-store'
 import { TrackerUserError } from '../tracker-adapter'
 import { jsonRecord } from '../../../../shared/fleet/trackers/json-record'
 import {
+  GOAL_APPROVALS,
   GOAL_COLORS,
   type FleetGoal,
   type FleetGoalInput
@@ -36,6 +37,9 @@ function normalizeGoal(value: unknown): FleetGoal | null {
     color: GOAL_COLORS.find((known) => known === color) ?? null,
     targetDate: targetDate && /^\d{4}-\d{2}-\d{2}$/.test(targetDate) ? targetDate : null,
     done: raw.done === true,
+    approval: GOAL_APPROVALS.find((known) => known === raw.approval) ?? 'approved',
+    planChat: text(raw.planChat),
+    sentBack: text(raw.sentBack),
     createdAt: text(raw.createdAt) ?? epoch,
     updatedAt: text(raw.updatedAt) ?? text(raw.createdAt) ?? epoch
   }
@@ -82,6 +86,7 @@ export function saveGoal(input: FleetGoalInput): Promise<FleetGoal> {
     if (!name) {
       throw new TrackerUserError('A goal needs a name.')
     }
+    const approval = input.approval ?? existing?.approval ?? 'approved'
     const saved: FleetGoal = {
       id: existing?.id ?? `g-${randomUUID().slice(0, 8)}`,
       name,
@@ -90,6 +95,15 @@ export function saveGoal(input: FleetGoalInput): Promise<FleetGoal> {
       targetDate:
         input.targetDate !== undefined ? input.targetDate : (existing?.targetDate ?? null),
       done: input.done ?? existing?.done ?? false,
+      approval,
+      planChat: input.planChat !== undefined ? input.planChat : (existing?.planChat ?? null),
+      // Approving answers the last send-back.
+      sentBack:
+        approval === 'approved'
+          ? null
+          : input.sentBack !== undefined
+            ? input.sentBack
+            : (existing?.sentBack ?? null),
       createdAt: existing?.createdAt ?? now,
       updatedAt: now
     }

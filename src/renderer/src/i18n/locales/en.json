@@ -36831,6 +36831,26 @@
       "recommended": "recommended",
       "placeholderWithOptions": "Pick one, or write your own answer",
       "placeholder": "Write your answer"
+    },
+    "handoff": {
+      "label": "Handoff note"
+    },
+    "goalApproval": {
+      "failed": "Could not save the goal: {{error}}",
+      "approved": "Approved. Start the first phase when you are ready.",
+      "sent": "Sent back. The chat that planned it has your note.",
+      "chatClosed": "Sent back. The chat that planned it is closed; the note is saved on the goal.",
+      "noChat": "Sent back. The note is saved on the goal.",
+      "notSent": "Sent back, but the chat that planned it could not take a message now. The note is saved on the goal.",
+      "sentBackLine": "Sent back: {{note}}",
+      "draftLine": "Draft plan. Read it, then approve it or send it back.",
+      "notePlaceholder": "What should change?",
+      "cancel": "Cancel",
+      "send": "Send back",
+      "sendBack": "Send back",
+      "approve": "Approve",
+      "sentBackChip": "sent back",
+      "draftChip": "draft"
     }
   },
   "projectSetup": {

@@ -1,6 +1,6 @@
 # Plan: how planning and building work in Forca
 
-Status: approved 2026-12-14. Goal "Work in Forca" (forca project): phases LOCAL-220 to LOCAL-223, decision LOCAL-224. A and B done, C in progress.
+Status: approved 2026-12-14. Goal "Work in Forca" (forca project): phases LOCAL-220 to LOCAL-223, decision LOCAL-224 (answered: main checkout by default, own worktree as a setting, LOCAL-238). A, B, C and D done.
 
 ## What the user asked for
 
@@ -84,7 +84,8 @@ instead of sharing the main checkout.
   `Task:` lines, side work as tasks, a handoff comment when done.
 - Once the chat has a session id, the task moves to In progress and remembers the chat, and the
   sidebar reads tasks again at once.
-- Until phase D adds handoff notes, the last comment on the phase before is the handoff.
+- Until phase D adds handoff notes, the last comment on the phase before is the handoff (phase D
+  keeps this as the fallback).
 
 ## Phase C notes
 
@@ -104,3 +105,22 @@ instead of sharing the main checkout.
   agent creates shows under Needs you at once (LOCAL-225). Remote hosts still rely on the minute's
   poll.
 - Decisions and checks stay out of Now and out of a chat row's task key: they wait on the user.
+
+## Phase D notes
+
+- Goals have `approval` (`draft` or `approved`), `planChat` and `sentBack`
+  (`src/shared/fleet/trackers/goal-types.ts`). Goals saved before phase D read as approved.
+- `orca fleet-tasks goals create` run from a chat makes a draft and remembers the chat; from a
+  terminal it makes an approved goal unless `--draft` is passed. `goals update --approve` approves;
+  `--draft` puts a sent-back plan up for review again and clears the note.
+- A draft goal shows a `draft` or `sent back` tag in the sidebar, and a box with Approve and Send
+  back under it; the goal page shows the same box (`GoalApprovalBox`). Start stays hidden until the
+  goal is approved (`SidebarGoal.startable`). Start chat on a task page still works: the user chose it.
+- Send back asks what should change, saves it on the goal, and sends the planning chat "The plan for
+  the goal … was sent back. Change it: …" with the `--draft` command to ask again
+  (`goal-approval-actions.ts`, `sendBackMessage`).
+- `orca fleet-tasks finish <KEY> --handoff "…"` marks a task done and saves a `Handoff: …` comment.
+  The task page marks that comment as the handoff note. Start on the next phase gives its chat the
+  last `Handoff:` comment of each finished phase it waits on, or the last comment when there is none
+  (`handoffNote`).
+- Goal lists on the Tasks page now reload when tasks or goals change anywhere, like the sidebar.
