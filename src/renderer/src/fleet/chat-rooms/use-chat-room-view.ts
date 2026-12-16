@@ -177,6 +177,9 @@ export function useChatRoomShownLayout(
   const folded = useFoldedChatSide(worktreeId)
   const room = useChatRoomView(worktreeId)
   const filled = useChatRooms((s) => s.filled[worktreeId] === true)
+  const sideOnly = useChatRooms((s) => (room ? (s.sideOnly[worktreeId] ?? null) : null))
+  const onlyLeft = room?.left
+  const onlyRight = room?.right
   const left = folded?.left
   const right = folded?.right
   const roomLeft = filled ? room?.left : undefined
@@ -204,11 +207,33 @@ export function useChatRoomShownLayout(
       return { layout: left && right ? foldRoomSplit(layout, { left, right }) : layout, path: '' }
     }
     const result = shown()
+    // fleet/plans/room-tree.md step 4: the room shows only its chat, or only its view.
+    if (sideOnly && onlyLeft && onlyRight) {
+      const panes = { left: onlyLeft, right: onlyRight }
+      return {
+        ...result,
+        layout:
+          sideOnly === 'chat'
+            ? foldRoomSplit(result.layout, panes)
+            : dropRoomChatPane(result.layout, panes)
+      }
+    }
     return floatLeft && floatRight
       ? {
           ...result,
           layout: dropRoomChatPane(result.layout, { left: floatLeft, right: floatRight })
         }
       : result
-  }, [layout, left, right, roomLeft, roomRight, floatLeft, floatRight])
+  }, [
+    layout,
+    left,
+    right,
+    roomLeft,
+    roomRight,
+    floatLeft,
+    floatRight,
+    sideOnly,
+    onlyLeft,
+    onlyRight
+  ])
 }

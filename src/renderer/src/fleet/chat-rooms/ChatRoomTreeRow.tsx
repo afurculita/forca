@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Globe, Moon, Plus, SquareTerminal, X } from 'lucide-react'
-import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
@@ -10,7 +9,8 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import { newChatRoomTab } from './chat-room-actions'
+import { newChatRoomTab } from './chat-room-new-tab'
+import { closeTabWithSharedToast } from './shared-tab-close'
 import { useTabRunning } from './chat-room-status'
 import { KIND_ICONS } from './ChatTabChip'
 import { ROOM_FOCUS_RING } from './ChatRoomHeaderControls'
@@ -177,7 +177,7 @@ export function ChatRoomTreeRow({
           type="button"
           data-chat-room-tree-close={tab.id}
           aria-label={t('fleet.chatRooms.tree.close', 'Close')}
-          onClick={() => useAppStore.getState().closeUnifiedTab(tab.id)}
+          onClick={() => closeTabWithSharedToast(tab.worktreeId, tab.id)}
           className={TAB_ROW_BUTTON}
         >
           <X className="size-3.5" />
