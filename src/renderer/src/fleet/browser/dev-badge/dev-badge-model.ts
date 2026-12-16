@@ -107,3 +107,36 @@ export function findTerminalTab(
   const tab = tabsByWorktree[worktreeId]?.find((entry) => ptyIdsByTabId[entry.id]?.includes(ptyId))
   return tab ? { worktreeId, tabId: tab.id } : null
 }
+
+const PACKAGE_RUNNER = /\/(pnpm|pnpx|npm|npx|yarn)(?:-cli)?(?:\.c?js)?$/
+const NODE = /^node\d*$/
+const PYTHON = /^python(\d+(\.\d+)?)?$/i
+// Programs here are on PATH, so their bare name runs the same thing in a new shell.
+const PATH_DIR = /^(\/opt\/homebrew|\/usr\/local|\/usr|)\/s?bin$|\/\.(bun|cargo|deno|local)\/bin$/
+
+function basename(path: string): string {
+  return path.slice(path.lastIndexOf('/') + 1)
+}
+
+/**
+ * The command as a person would type it again: `node /opt/homebrew/bin/pnpm dev` is `pnpm dev`.
+ * The process table joins arguments with spaces, so an argument that held a space cannot be told
+ * apart; the page shows this text before running it.
+ */
+export function prettyLaunchCommand(commandLine: string): string {
+  const parts = commandLine.trim().split(/\s+/)
+  const [program = '', script = '', ...rest] = parts
+  const name = basename(program)
+  const runner = PACKAGE_RUNNER.exec(script)
+  if (NODE.test(name) && runner) {
+    return [runner[1], ...rest].join(' ')
+  }
+  if (PYTHON.test(name)) {
+    return ['python3', ...parts.slice(1)].join(' ')
+  }
+  const dir = program.slice(0, program.lastIndexOf('/'))
+  if (program.startsWith('/') && PATH_DIR.test(dir)) {
+    return [name, ...parts.slice(1)].join(' ')
+  }
+  return parts.join(' ')
+}

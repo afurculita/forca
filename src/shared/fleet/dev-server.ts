@@ -1,6 +1,7 @@
 /** IPC for the dev badge in the address bar (LOCAL-255): facts about a local server's process. */
 export const FLEET_DEV_SERVER_CHANNELS = {
-  info: 'fleet:devServer:info'
+  info: 'fleet:devServer:info',
+  shellIdle: 'fleet:devServer:shellIdle'
 } as const
 
 export type FleetDevServerInfo = {
@@ -14,9 +15,15 @@ export type FleetDevServerInfo = {
   ptyWorktreeId: string | null
   /** True when the process is the job in front in its terminal, so Ctrl+C reaches it. */
   foreground: boolean
+  /** The command the terminal's shell ran to start it, e.g. `node /opt/homebrew/bin/pnpm dev`. */
+  launchCommand: string | null
+  /** The folder that command ran in. */
+  launchCwd: string | null
 }
 
 export type FleetDevServerApi = {
   /** Null when the process no longer exists or this platform cannot read it. */
   info: (pid: number) => Promise<FleetDevServerInfo | null>
+  /** True when the terminal's shell waits at its prompt with no job running. Null when unknown. */
+  shellIdle: (ptyId: string) => Promise<boolean | null>
 }

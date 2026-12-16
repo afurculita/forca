@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
-  findOwningPty,
+  findOwningShell,
   isForegroundJob,
+  parseLsofCwd,
   parseElapsedSeconds,
   parseProcessRows
 } from './dev-server-process'
@@ -42,13 +43,29 @@ describe('parseProcessRows', () => {
   })
 })
 
-describe('findOwningPty', () => {
+describe('findOwningShell', () => {
   const rows = parseProcessRows(TABLE)
-  it('walks up to the terminal shell', () => {
-    expect(findOwningPty(rows, 901, new Map([[500, 'pty-a']]))).toBe('pty-a')
+  it('walks up to the terminal shell and keeps the command typed there', () => {
+    expect(findOwningShell(rows, 901, new Map([[500, 'pty-a']]))).toEqual({
+      ptyId: 'pty-a',
+      launchPid: 900
+    })
+  })
+  it('is the server itself when the shell started it directly', () => {
+    expect(findOwningShell(rows, 900, new Map([[500, 'pty-a']]))).toEqual({
+      ptyId: 'pty-a',
+      launchPid: 900
+    })
   })
   it('returns null for a process no terminal started', () => {
-    expect(findOwningPty(rows, 950, new Map([[500, 'pty-a']]))).toBeNull()
+    expect(findOwningShell(rows, 950, new Map([[500, 'pty-a']]))).toBeNull()
+  })
+})
+
+describe('parseLsofCwd', () => {
+  it('reads the path line', () => {
+    expect(parseLsofCwd('p901\nfcwd\nn/Users/me/repo/apps/web\n')).toBe('/Users/me/repo/apps/web')
+    expect(parseLsofCwd('')).toBeNull()
   })
 })
 

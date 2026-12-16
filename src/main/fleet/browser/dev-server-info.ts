@@ -1,3 +1,4 @@
+import { readlink } from 'node:fs/promises'
 import { runProcess } from '@orca/process-host'
 import { ipcMain } from 'electron'
 import { listRegisteredPtys } from '../../memory/pty-registry'
@@ -5,15 +6,20 @@ import {
   FLEET_DEV_SERVER_CHANNELS,
   type FleetDevServerInfo
 } from '../../../shared/fleet/dev-server'
-import { findOwningPty, isForegroundJob, parseProcessRows } from './dev-server-process'
+import {
+  findOwningShell,
+  isForegroundJob,
+  parseLsofCwd,
+  parseProcessRows
+} from './dev-server-process'
 
 const PS_TIMEOUT_MS = 3_000
 
-async function readProcessTable(): Promise<string | null> {
+async function run(program: string, args: string[]): Promise<string | null> {
   try {
     const result = await runProcess({
-      program: 'ps',
-      args: ['-A', '-o', 'pid=,ppid=,pgid=,tpgid=,etime=,command='],
+      program,
+      args,
       timeoutMs: PS_TIMEOUT_MS,
       maxOutputBytes: 16 * 1024 * 1024
     })
@@ -21,6 +27,18 @@ async function readProcessTable(): Promise<string | null> {
   } catch {
     return null
   }
+}
+
+function readProcessTable(): Promise<string | null> {
+  return run('ps', ['-A', '-o', 'pid=,ppid=,pgid=,tpgid=,etime=,command='])
+}
+
+async function readCwd(pid: number): Promise<string | null> {
+  if (process.platform === 'linux') {
+    return readlink(`/proc/${pid}/cwd`).catch(() => null)
+  }
+  const output = await run('lsof', ['-a', '-p', String(pid), '-d', 'cwd', '-Fn'])
+  return output === null ? null : parseLsofCwd(output)
 }
 
 export async function readDevServerInfo(pid: number): Promise<FleetDevServerInfo | null> {
@@ -43,18 +61,40 @@ export async function readDevServerInfo(pid: number): Promise<FleetDevServerInfo
       ptyIdByShellPid.set(pty.pid, pty.ptyId)
     }
   }
-  const ptyId = findOwningPty(rows, pid, ptyIdByShellPid)
+  const shell = findOwningShell(rows, pid, ptyIdByShellPid)
+  const launch = shell ? rows.find((entry) => entry.pid === shell.launchPid) : undefined
   return {
     startedAt: row.elapsedSeconds === null ? null : Date.now() - row.elapsedSeconds * 1000,
     commandLine: row.command || null,
-    ptyId,
-    ptyWorktreeId: ptys.find((pty) => pty.ptyId === ptyId)?.worktreeId ?? null,
-    foreground: isForegroundJob(row)
+    ptyId: shell?.ptyId ?? null,
+    ptyWorktreeId: ptys.find((pty) => pty.ptyId === shell?.ptyId)?.worktreeId ?? null,
+    foreground: isForegroundJob(row),
+    launchCommand: launch?.command || null,
+    launchCwd: launch ? await readCwd(launch.pid) : null
   }
+}
+
+/** A shell at its prompt is the job in front of its own terminal. */
+export async function readShellIdle(ptyId: string): Promise<boolean | null> {
+  const shellPid = listRegisteredPtys().find((pty) => pty.ptyId === ptyId)?.pid
+  if (process.platform === 'win32' || shellPid == null) {
+    return null
+  }
+  const output = await run('ps', [
+    '-o',
+    'pid=,ppid=,pgid=,tpgid=,etime=,command=',
+    '-p',
+    String(shellPid)
+  ])
+  const row = output === null ? undefined : parseProcessRows(output)[0]
+  return row ? isForegroundJob(row) : null
 }
 
 export function registerDevServerInfoIpc(): void {
   ipcMain.handle(FLEET_DEV_SERVER_CHANNELS.info, (_event, pid: unknown) =>
     typeof pid === 'number' ? readDevServerInfo(pid) : null
+  )
+  ipcMain.handle(FLEET_DEV_SERVER_CHANNELS.shellIdle, (_event, ptyId: unknown) =>
+    typeof ptyId === 'string' ? readShellIdle(ptyId) : null
   )
 }

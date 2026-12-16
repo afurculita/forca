@@ -47,6 +47,8 @@ type BrowserLoadFailureOverlayProps = {
   route?: BrowserLoadFailureRoute | null
   /** Set by panes whose Retry goes out the page's own route, so the page can recover by itself. */
   autoRetry?: BrowserLoadFailureAutoRetry
+  /** Forca fork: shown under the actions, e.g. what last ran on a local port (LOCAL-256). */
+  fleetSlot?: React.ReactNode
 }
 
 type CertificateProceedAttempt = {
@@ -96,7 +98,8 @@ export function BrowserLoadFailureOverlay({
   sshRoutedHint,
   onRecheckSshRoute,
   route = null,
-  autoRetry
+  autoRetry,
+  fleetSlot
 }: BrowserLoadFailureOverlayProps): React.JSX.Element {
   const t = useTranslate()
   const connectingTimerRef = useRef<{
@@ -258,6 +261,7 @@ export function BrowserLoadFailureOverlay({
                 </>
               )}
             </div>
+            {fleetSlot}
             <BrowserLoadFailureAutoRetryStatus
               failureKey={`${presentationLoadError.validatedUrl}\n${failure.kind}`}
               failure={failure}
