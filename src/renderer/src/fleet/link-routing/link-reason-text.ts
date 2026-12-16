@@ -2,7 +2,10 @@ import type { Translate } from '@/i18n/use-translate'
 import type { LinkRuleMatch } from './link-rules'
 import type { LinkReason } from './route-link'
 
-/** A rule's "when" in words: `linear.app/acme`, `contains "asana"`, `is https://…`. */
+/**
+ * A rule's "when" in words: `linear.app/acme`, `contains "asana"`, `is https://…`,
+ * `from Slack, window has "payments"`.
+ */
 export function ruleMatchText(t: Translate, match: LinkRuleMatch): string {
   switch (match.kind) {
     case 'site':
@@ -13,6 +16,13 @@ export function ruleMatchText(t: Translate, match: LinkRuleMatch): string {
       })
     case 'exact':
       return t('fleet.linkRouting.match.exactText', 'is {{value}}', { value: match.value })
+    case 'sender-app':
+      return t('fleet.linkRouting.match.senderAppText', 'from {{app}}', { app: match.name })
+    case 'sender-title':
+      return t('fleet.linkRouting.match.senderTitleText', 'from {{app}}, window has "{{value}}"', {
+        app: match.name,
+        value: match.value
+      })
   }
 }
 

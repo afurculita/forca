@@ -43,7 +43,9 @@ export const getLinksSettingsEntriesByKey = createLocalizedCatalog(
         ),
         keywords: [
           ...translateSearchKeyword('fleet.linkRouting.settings.searchGithub', 'github'),
-          ...translateSearchKeyword('fleet.linkRouting.settings.searchLocalhost', 'localhost')
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchLocalhost', 'localhost'),
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchSlack', 'slack'),
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchSender', 'sender app')
         ]
       },
       rules: {

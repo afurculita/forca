@@ -308,3 +308,68 @@ test('Settings › Links imports Arc rules, tries a link, and rules and the rule
     server.close()
   }
 })
+
+test('links from the same Slack channel, moved twice, offer a channel rule that routes them', async ({
+  electronApp,
+  orcaPage
+}) => {
+  await waitForSessionReady(orcaPage)
+  const home = await waitForActiveWorktree(orcaPage)
+  const repoId = await makeSecondProject(orcaPage, 'acme')
+  const firstWorktreeOf = (id: string): Promise<string | null> =>
+    orcaPage.evaluate(
+      (repo) => window.__store?.getState().worktreesByRepo[repo]?.[0]?.id ?? null,
+      id
+    )
+  await expect.poll(() => firstWorktreeOf(repoId)).not.toBeNull()
+  const other = (await firstWorktreeOf(repoId)) ?? ''
+  // Main reads this instead of the app in front (fleet/link/link-sender.ts).
+  const sentFrom = (title: string) =>
+    electronApp.evaluate(
+      (_electron, sender) => {
+        process.env.FORCA_LINK_SENDER = sender
+      },
+      JSON.stringify({ name: 'Slack', bundleId: 'com.tinyspeck.slackmacgap', title })
+    )
+  const { server, url } = await servePage()
+  const port = new URL(url).port
+  const sendLink = (link: string) =>
+    electronApp.evaluate(({ app }, target) => {
+      app.emit('open-url', { preventDefault: () => undefined }, target)
+    }, link)
+  const chip = shownChip(orcaPage, 'fleet-link-landing-chip')
+
+  try {
+    // Two links from #payments, on two different sites, both moved to acme.
+    await sentFrom('payments (Channel) - Acme - Slack')
+    for (const link of [`${url}?a`, `http://localhost:${port}/report?b`]) {
+      await switchToWorktree(orcaPage, home)
+      await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(home)
+      await dismissSetupScriptPrompts(orcaPage)
+      await sendLink(link)
+      await expect(chip).toContainText('Opened here')
+      await chip.getByRole('button', { name: 'Move' }).click()
+      await orcaPage.getByRole('menuitem', { name: 'acme · main' }).click()
+      await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(other)
+    }
+    const offer = shownChip(orcaPage, 'fleet-link-rule-offer')
+    await expect(offer).toContainText('Always send links from payments (Channel) in Slack to acme?')
+    await offer.getByRole('button', { name: 'Yes' }).click()
+
+    // A link from another channel stays on screen.
+    await switchToWorktree(orcaPage, home)
+    await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(home)
+    await sentFrom('general (Channel) - Acme - Slack')
+    await sendLink(`${url}?c`)
+    await expect(chip).toContainText('Opened here')
+    await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(home)
+
+    // A link from #payments goes to acme by the new rule.
+    await sentFrom('payments (Channel) - Acme - Slack')
+    await sendLink(`${url}?d`)
+    await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(other)
+    await expect(chip).toContainText('Your rule: from Slack, window has "payments (Channel)"')
+  } finally {
+    server.close()
+  }
+})

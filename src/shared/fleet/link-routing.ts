@@ -1,13 +1,25 @@
 /**
- * Forca fork (fleet/plans/link-routing.md, step 2): what the renderer's link router asks main to
+ * Forca fork (fleet/plans/link-routing.md, steps 2–3): what the renderer's link router asks main to
  * do, and the Arc rules main reads from disk for the import.
  */
 
 export const FLEET_LINK_ROUTING_CHANNELS = {
   openLinkWindow: 'fleet:linkRouting:openLinkWindow',
   openInSystemBrowser: 'fleet:linkRouting:openInSystemBrowser',
-  readArcRules: 'fleet:linkRouting:readArcRules'
+  readArcRules: 'fleet:linkRouting:readArcRules',
+  senderTitle: 'fleet:linkRouting:senderTitle'
 } as const
+
+/**
+ * The app that sent an outside link (step 3, "who sent it"): the app in front when the link came,
+ * Forca left out. Reading it needs no permission. `arrivalId` asks main for its window title.
+ */
+export type LinkSender = {
+  name: string
+  /** The Mac bundle id, like `com.tinyspeck.slackmacgap`; rules match on it. */
+  bundleId: string
+  arrivalId: string
+}
 
 /** One Arc "Air Traffic Control" route, as Arc stored it. */
 export type ArcRule = {
@@ -28,4 +40,9 @@ export type FleetLinkRoutingApi = {
   openInSystemBrowser: (url: string) => Promise<void>
   /** Arc's routes from `~/Library/Application Support/Arc`, with its space names. */
   readArcRules: () => Promise<ArcRulesRead>
+  /**
+   * The front window title of the app that sent a link (the Slack channel, the email subject).
+   * Null without Accessibility for Forca's computer-use helper, or when the app shows none.
+   */
+  senderTitle: (arrivalId: string) => Promise<string | null>
 }

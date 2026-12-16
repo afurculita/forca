@@ -6,7 +6,6 @@ import { readLocalJson, writeLocalJson } from '../browser/new-tab/local-json'
 import { useSpaces } from '../spaces/spaces-store'
 import {
   MAX_MOVES,
-  offerKey,
   reorderRules,
   type LearnedMove,
   type LinkRule,
@@ -15,7 +14,7 @@ import {
 } from './link-rules'
 
 /**
- * Forca fork (fleet/plans/link-routing.md, step 2): Settings › Links, kept in localStorage like
+ * Forca fork (fleet/plans/link-routing.md, steps 2–3): Settings › Links, kept in localStorage like
  * the other fork stores.
  */
 
@@ -29,6 +28,8 @@ export type SmartRoutes = {
   devServer: boolean
   agentLinks: boolean
   forge: boolean
+  /** Which app sent a link, and its window title (step 3). */
+  sender: boolean
   learn: boolean
 }
 
@@ -37,15 +38,30 @@ const ALL_SMART: SmartRoutes = {
   devServer: true,
   agentLinks: true,
   forge: true,
+  sender: true,
   learn: true
 }
+
+/** An app that sent links lately, for the rule form and Try a link. */
+export type KnownSender = { app: string; name: string }
+
+// How many sending apps Settings › Links offers to pick from.
+const MAX_SENDERS = 12
 
 const SavedSchema = lazyZodSchema(() => {
   const match = z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('site'), value: z.string() }),
     z.object({ kind: z.literal('contains'), value: z.string() }),
-    z.object({ kind: z.literal('exact'), value: z.string() })
+    z.object({ kind: z.literal('exact'), value: z.string() }),
+    z.object({ kind: z.literal('sender-app'), app: z.string(), name: z.string() }),
+    z.object({
+      kind: z.literal('sender-title'),
+      app: z.string(),
+      name: z.string(),
+      value: z.string()
+    })
   ])
+  const sender = z.object({ app: z.string(), name: z.string() })
   const target = z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('space'), spaceId: z.string() }),
     z.object({ kind: z.literal('on-screen') }),
@@ -70,14 +86,25 @@ const SavedSchema = lazyZodSchema(() => {
         devServer: z.boolean(),
         agentLinks: z.boolean(),
         forge: z.boolean(),
+        sender: z.boolean(),
         learn: z.boolean()
       })
       .partial()
       .catch({}),
     fallback: z.enum(['on-screen', 'last-link', 'link-window']).optional().catch(undefined),
     lastLanded: z.string().nullable().catch(null),
-    moves: z.array(z.object({ site: z.string(), spaceId: z.string(), at: z.number() })).catch([]),
-    declined: z.array(z.string()).catch([])
+    moves: z
+      .array(
+        z.object({
+          site: z.string(),
+          spaceId: z.string(),
+          at: z.number(),
+          sender: sender.extend({ place: z.string().nullable() }).optional()
+        })
+      )
+      .catch([]),
+    declined: z.array(z.string()).catch([]),
+    senders: z.array(sender).catch([])
   })
 })
 
@@ -89,6 +116,8 @@ export type LinkRoutingSettings = {
   lastLanded: string | null
   moves: LearnedMove[]
   declined: string[]
+  /** Apps that sent links lately, newest first. */
+  senders: KnownSender[]
 }
 
 function load(): LinkRoutingSettings {
@@ -103,7 +132,8 @@ function load(): LinkRoutingSettings {
     fallback: data?.fallback ?? oldChoice,
     lastLanded: data?.lastLanded ?? null,
     moves: data?.moves ?? [],
-    declined: data?.declined ?? []
+    declined: data?.declined ?? [],
+    senders: data?.senders ?? []
   }
 }
 
@@ -118,7 +148,9 @@ type LinkRoutingState = LinkRoutingSettings & {
   setFallback: (fallback: LinkFallback) => void
   setLastLanded: (worktreeId: string) => void
   recordMove: (move: LearnedMove) => void
-  decline: (site: string, spaceId: string) => void
+  /** The user said No to an offer; `key` is from `offerKey` or `senderOfferKey`. */
+  decline: (key: string) => void
+  noteSender: (sender: KnownSender) => void
 }
 
 export const useLinkRouting = create<LinkRoutingState>((set) => ({
@@ -140,11 +172,18 @@ export const useLinkRouting = create<LinkRoutingState>((set) => ({
   setFallback: (fallback) => set({ fallback }),
   setLastLanded: (worktreeId) => set({ lastLanded: worktreeId }),
   recordMove: (move) => set((state) => ({ moves: [...state.moves, move].slice(-MAX_MOVES) })),
-  decline: (site, spaceId) =>
-    set((state) => ({ declined: [...state.declined, offerKey(site, spaceId)] }))
+  decline: (key) => set((state) => ({ declined: [...state.declined, key] })),
+  noteSender: (sender) =>
+    set((state) => {
+      if (state.senders[0]?.app === sender.app && state.senders[0].name === sender.name) {
+        return state
+      }
+      const others = state.senders.filter((known) => known.app !== sender.app)
+      return { senders: [sender, ...others].slice(0, MAX_SENDERS) }
+    })
 }))
 
 useLinkRouting.subscribe((state) => {
-  const { rules, smart, fallback, lastLanded, moves, declined } = state
-  writeLocalJson(STORAGE_KEY, { rules, smart, fallback, lastLanded, moves, declined })
+  const { rules, smart, fallback, lastLanded, moves, declined, senders } = state
+  writeLocalJson(STORAGE_KEY, { rules, smart, fallback, lastLanded, moves, declined, senders })
 })

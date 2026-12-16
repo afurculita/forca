@@ -170,6 +170,21 @@ from drags in the sidebar (only the chip's Move teaches so far). Rules now also 
 dragging a row's handle (dnd-kit, in `LinkRulesList.tsx`); the keyboard works too (Space,
 arrows, Space), and screen readers hear the rule and its new place, not its id.
 
+Step 3 adds the sender. At `open-url`, main's `src/main/fleet/link/link-sender.ts` asks
+`lsappinfo` for the apps front to back (no permission, a few milliseconds) and takes the first
+that is not Forca. The link reaches the window with `{ name, bundleId, arrivalId }`. The window
+asks for the sender's front window title by `arrivalId`; main reads it through the computer-use
+helper's `listWindows`, only when that helper already has Accessibility (it never asks). A link
+waits for the title (at most 800 ms) only when an enabled rule reads that app's title; otherwise
+the title fills in later, for learning. Rules gain "Sent from app" and "App window has" (a
+channel). Moving two links from the same channel (`payments (Channel) - Acme - Slack` gives
+`payments (Channel)`) to one space offers "Always send links from payments (Channel) in Slack
+to Acme?"; a site offer wins when both fit. With no title, the whole app is offered after three
+moves, all to one space. "Which app sent it" can be turned off in Settings › Links; Try a link
+can pick a sender and a window title. E2E sets `FORCA_LINK_SENDER` instead of the real front
+app. Not in step 3: the email sender inside Mail (only the window title is read), and links
+Forca sends itself through `open` (a link from a Forca terminal may name the app behind Forca).
+
 1. **Router and sure clues:** already-open tabs, dev servers, GitHub/GitLab repo and PR links,
    the landing chip with Undo and Move. Zero setup. This is most of the magic.
 2. **Rules and learning:** Settings › Links, rules from moves, Try a link, Arc import.

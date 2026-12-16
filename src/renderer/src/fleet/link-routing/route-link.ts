@@ -16,7 +16,7 @@ import { useFleetAgentLinks } from '../browser/new-tab/agent-links-store'
 import { spaceOfWorktree } from '../spaces/space-data'
 import { useSpaces } from '../spaces/spaces-store'
 import { matchForgeLink, type ForgeMatch, type ForgeRepo } from './forge-link'
-import { firstMatchingRule, type LinkRule } from './link-rules'
+import { firstMatchingRule, type LinkRule, type LinkSenderClue } from './link-rules'
 import { useLinkRouting, type LinkRoutingSettings } from './link-routing-store'
 import { findOpenTab, findPrintedLink, type OpenTab, type PrintedLink } from './same-address'
 
@@ -206,10 +206,11 @@ function ruleRoute(state: AppState, url: string, rule: LinkRule): LinkRoute | nu
  */
 export async function routeLink(
   url: string,
-  settings: RouteSettings = useLinkRouting.getState()
+  settings: RouteSettings = useLinkRouting.getState(),
+  sender: LinkSenderClue | null = null
 ): Promise<LinkRoute | null> {
   const state = useAppStore.getState()
-  const rule = firstMatchingRule(settings.rules, url)
+  const rule = firstMatchingRule(settings.rules, url, settings.smart.sender ? sender : null)
   const byRule = rule ? ruleRoute(state, url, rule) : null
   if (byRule) {
     return byRule
