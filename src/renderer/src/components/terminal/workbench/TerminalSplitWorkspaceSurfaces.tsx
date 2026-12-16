@@ -1,4 +1,3 @@
-import { useLayoutEffect } from 'react'
 import { terminalViewMountTabIds } from '../workspace-mounting/terminal-provider-probe-holds'
 import { useAnyBrowserGuestNeedsPaint } from '../../browser-pane/host-guest/retention/browser-guest-paint-retention'
 import { NativeChatSurfaceHost } from '../../native-chat/pane/routing/NativeChatSurfaceHost'
@@ -6,16 +5,6 @@ import { WorktreeSplitSurface } from './TerminalWorktreeSplitSurface'
 import { selectParkedEquivalentMountTabIds } from '../workspace-mounting/startup-terminal-tab-hold'
 import { hasPendingBackgroundMounts } from '../workspace-mounting/activation-deferred-tab-admission'
 import type { TerminalController } from './use-terminal-controller'
-// Forca fork: space tabs in a side pane beside the workspace in use (fleet/browser/space-tabs).
-import {
-  sidePaneLayout,
-  sidePanePlacement,
-  useSpaceSidePane
-} from '@/fleet/browser/space-tabs/use-space-side-pane'
-import {
-  SpaceSidePaneChrome,
-  SpaceSidePaneReopen
-} from '@/fleet/browser/space-tabs/SpaceSidePaneChrome'
 
 export function TerminalSplitWorkspaceSurfaces({
   controller
@@ -43,16 +32,6 @@ export function TerminalSplitWorkspaceSurfaces({
   } = controller
   // Every browser guest has this and TerminalSurface as ancestors; both must allow compositing for remote control to receive frames.
   const retainBrowserGuestPaint = useAnyBrowserGuestNeedsPaint(!effectiveActiveLayout)
-  const spaceSidePane = useSpaceSidePane() // Forca fork
-  const sidePane = activeView === 'terminal' ? spaceSidePane : null
-  // Forca fork: once shown in the side pane, the workspace stays loaded like any visited one, so
-  // closing the pane or moving on does not drop its pages; the usual parking rules then apply.
-  const sidePaneWorktreeId = sidePane?.worktreeId ?? null
-  useLayoutEffect(() => {
-    if (sidePaneWorktreeId) {
-      mountedWorktreeIdsRef.current.add(sidePaneWorktreeId)
-    }
-  }, [sidePaneWorktreeId, mountedWorktreeIdsRef])
   if (!anyMountedWorktreeHasLayout) {
     return null
   }
@@ -69,21 +48,13 @@ export function TerminalSplitWorkspaceSurfaces({
       }`}
     >
       {workspaceSurfaces
-        .filter(
-          (workspace) =>
-            // Forca fork: the side pane's workspace shows even before it was ever opened.
-            workspace.id === sidePane?.worktreeId || mountedWorktreeIdsRef.current.has(workspace.id)
-        )
+        .filter((workspace) => mountedWorktreeIdsRef.current.has(workspace.id))
         .map((workspace) => {
-          const fullLayout = getEffectiveLayoutForWorktree(workspace.id)
-          if (!fullLayout) {
+          const layout = getEffectiveLayoutForWorktree(workspace.id)
+          if (!layout) {
             return null
           }
-          // Forca fork: a pinned space tab's workspace shows only that tab's group in the pane.
-          const layout = sidePaneLayout(workspace.id, sidePane, fullLayout)
-          const inSidePane = sidePane?.worktreeId === workspace.id // Forca fork
-          const isVisible =
-            (activeView === 'terminal' && workspace.id === renderedActiveWorktreeId) || inSidePane // Forca fork: the side pane's surface shows too
+          const isVisible = activeView === 'terminal' && workspace.id === renderedActiveWorktreeId
           const shouldMeasureHiddenWorktree =
             !isVisible && measurableBackgroundWorktreeIdsRef.current.has(workspace.id)
           const shouldColdParkTerminalPanes =
@@ -98,8 +69,6 @@ export function TerminalSplitWorkspaceSurfaces({
               layout={layout}
               focusedGroupId={activeGroupIdByWorktree[workspace.id]}
               isVisible={isVisible}
-              placement={sidePanePlacement(workspace.id, renderedActiveWorktreeId, sidePane)}
-              windowChatSurface={!inSidePane}
               shouldMeasureHiddenWorktree={shouldMeasureHiddenWorktree}
               prewarmStage={
                 shouldMeasureHiddenWorktree
@@ -125,7 +94,6 @@ export function TerminalSplitWorkspaceSurfaces({
             />
           )
         })}
-      {sidePane ? <SpaceSidePaneChrome pane={sidePane} /> : <SpaceSidePaneReopen />}
       <NativeChatSurfaceHost
         activeWorktreeId={activeChatWorktreeId}
         isTerminalViewActive={activeView === 'terminal'}

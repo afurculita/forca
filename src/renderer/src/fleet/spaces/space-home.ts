@@ -78,7 +78,7 @@ async function makeSpaceFolder(name: string, color: string): Promise<string | nu
 const making = new Map<SpaceId, Promise<string | null>>()
 
 /**
- * The space's folder workspace, made the first time it is needed (a space tab, a link). A space
+ * The space's folder workspace, made the first time it is needed (a link from another app). A space
  * that is one project becomes a record that keeps the project's id, so pins and history stay.
  */
 export function ensureHomeFolder(space: SpaceId): Promise<string | null> {

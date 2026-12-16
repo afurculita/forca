@@ -21,7 +21,6 @@ import type { SpaceId } from '../../spaces/spaces-model'
 import { useSpaceWorkspaces } from '../../spaces/space-data'
 import { useChatTabOwners } from '../../chat-rooms/tab-owner-store'
 import { useKeepLoaded } from '../keep-loaded/keep-loaded-store'
-import { useSpaceTabPins } from './space-tab-pins-store'
 import { useTabTidy } from './tab-tidy-store'
 import {
   AUTO_CLOSE_AFTER,
@@ -63,7 +62,6 @@ function tabs(count: number): string {
 function usePlan(space: SpaceId, chats: readonly DashboardAgentRow[]): TidyPlan {
   const workspaces = useSpaceWorkspaces(space)
   const owners = useChatTabOwners((state) => state.byWorkspace)
-  const pins = useSpaceTabPins((state) => state.pins)
   const kept = useKeepLoaded((state) => state.kept)
   const now = useNow(60_000)
   // The menu's content mounts each time it opens, so this read is fresh.
@@ -73,7 +71,6 @@ function usePlan(space: SpaceId, chats: readonly DashboardAgentRow[]): TidyPlan 
       state,
       workspaces.map((workspace) => workspace.id),
       owners,
-      pins,
       kept
     ),
     now,
@@ -266,7 +263,6 @@ export function TabAutoTidy({
         state,
         workspaces.map((workspace) => workspace.id),
         useChatTabOwners.getState().byWorkspace,
-        useSpaceTabPins.getState().pins,
         useKeepLoaded.getState().kept
       ),
       now,

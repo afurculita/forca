@@ -10,8 +10,7 @@ import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-
 import { turnSpacesOn } from './spaces-e2e-helpers'
 
 // Forca fork only (fleet/plans/space-folders.md, "Chat tabs"): what a chat opens sits under its
-// row, a page opened by that page joins the chat too, a row's menu moves a tab out of the chat or
-// makes it a space tab, tabs nobody looked at for hours list under "Left open", a file the chat
+// row, a page opened by that page joins the chat too, a row's menu moves a tab out of the chat, tabs nobody looked at for hours list under "Left open", a file the chat
 // opens with `orca file open` lists under it, and closing a chat offers to close its tabs.
 // A fake `claude` (claude-prompts-stub.cjs) answers "Stub reply."; no model is called.
 
@@ -30,7 +29,7 @@ const SCREENSHOTS = process.env.FORCA_E2E_SCREENSHOT_DIR
 
 test.use({ orcaAppExtraEnv: { PATH: `${stubRoot}${path.delimiter}${process.env.PATH ?? ''}` } })
 
-test('chat tabs: tree, move out, space tab, left open and the close offer', async ({
+test('chat tabs: tree, move out, left open and the close offer', async ({
   electronApp,
   orcaPage
 }) => {
@@ -148,17 +147,17 @@ test('chat tabs: tree, move out, space tab, left open and the close offer', asyn
     const second = await tabIdOf('/second')
     expect(second).not.toBe('')
 
-    // Move out of the chat: it leaves the tree and lists under "Open in".
+    // Move out of the chat: it leaves the tree and lists under Tabs.
     await tree.locator(`[data-chat-room-tree-row="${second}"]`).click({ button: 'right' })
     await orcaPage.getByRole('menuitem', { name: 'Move out of the chat' }).click()
     await expect(tree.locator('[data-chat-room-tree-row]')).toHaveCount(1, T)
     await expect(orcaPage.locator(`[data-forca-workspace-open-tab="${second}"]`)).toBeVisible(T)
 
-    // Make it a space tab: it leaves the chat and lists with the space tabs.
+    // The other one too: the chat has no tabs left, so its tree goes.
     await tree.locator(`[data-chat-room-tree-row="${first}"]`).click({ button: 'right' })
-    await orcaPage.getByRole('menuitem', { name: 'Make it a space tab' }).click()
+    await orcaPage.getByRole('menuitem', { name: 'Move out of the chat' }).click()
     await expect(tree).toHaveCount(0, T)
-    await expect(orcaPage.locator(`[data-forca-space-tab-ref="${first}"]`)).toBeVisible(T)
+    await expect(orcaPage.locator(`[data-forca-workspace-open-tab="${first}"]`)).toBeVisible(T)
 
     // Nobody looked at the moved-out page for 5 hours: "1 left open" in the Tabs header.
     await orcaPage.evaluate(

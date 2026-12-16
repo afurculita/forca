@@ -12,25 +12,23 @@ const ids = (list: readonly { id: string }[]): string[] => list.map((tab) => tab
 
 describe('workspaceOpenTabs', () => {
   it('lists pages, plain terminals and files, and leaves chats out', () => {
-    expect(ids(workspaceOpenTabs(tabs, new Set(['pty-cli']), {}, new Set()))).toEqual([
+    expect(ids(workspaceOpenTabs(tabs, new Set(['pty-cli']), {}))).toEqual([
       'page',
       'shell',
       'file'
     ])
   })
 
-  it('leaves out tabs a listed chat opened, and pinned tabs', () => {
+  it('leaves out tabs a listed chat opened', () => {
     const owners = {
       page: { chat: 'session:sess1' as const, by: 'agent' as const, at: 1 },
       file: { chat: 'tab:cli' as const, by: 'user' as const, at: 2 }
     }
-    expect(ids(workspaceOpenTabs(tabs, new Set(['pty-cli']), owners, new Set(['shell'])))).toEqual(
-      []
-    )
+    expect(ids(workspaceOpenTabs(tabs, new Set(['pty-cli']), owners))).toEqual(['shell'])
   })
 
   it('keeps a tab whose chat is no longer open', () => {
     const owners = { page: { chat: 'session:gone' as const, by: 'agent' as const, at: 1 } }
-    expect(ids(workspaceOpenTabs([page], new Set(), owners, new Set()))).toEqual(['page'])
+    expect(ids(workspaceOpenTabs([page], new Set(), owners))).toEqual(['page'])
   })
 })

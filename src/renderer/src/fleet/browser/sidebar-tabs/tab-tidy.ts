@@ -122,7 +122,7 @@ export type TidyCandidate = {
   lastSeen: number
   /** On screen now. */
   shown: boolean
-  /** Pinned as a space tab or kept loaded. */
+  /** Pinned in the tab strip or kept loaded. */
   kept: boolean
   /** The chat that opened it, if any. */
   owner: ChatKey | null

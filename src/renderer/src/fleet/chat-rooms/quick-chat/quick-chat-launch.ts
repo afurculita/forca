@@ -8,8 +8,6 @@ import { captureAgentTabLaunchContext } from '@/lib/agent-session/launch/pane/ag
 import { resolveTerminalAgentTabShortcut } from '@/components/terminal/keyboard-shortcuts/terminal-agent-tab-shortcut'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
-import { useSpacePane } from '../../browser/space-tabs/space-pane-store'
-import { spaceOfWorktree } from '../../spaces/space-data'
 import { liveTabTitle } from '../chat-chips-model'
 import { setChatRoomMode } from '../chat-room-actions'
 import { isPaneHiddenByRoom } from '../chat-room-fill'
@@ -160,11 +158,6 @@ function afterStart(
   }
   if (room) {
     setChatRoomMode(chat, true)
-    // A new room starts clean: the space's side pane belongs to no chat, so it steps aside.
-    const space = spaceOfWorktree(useAppStore.getState(), start.worktreeId)
-    if (space && useSpacePane.getState().open[space]) {
-      useSpacePane.getState().setOpen(space, false)
-    }
   } else {
     useChatRooms.getState().setOn(chat, false)
   }

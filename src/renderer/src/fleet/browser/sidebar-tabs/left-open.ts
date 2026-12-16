@@ -14,7 +14,7 @@ export type LeftOpenCandidate = {
   shown: boolean
   /** A chat itself; Chats lists those. */
   chat: boolean
-  /** Pinned as a space tab or kept loaded: you chose to keep it. */
+  /** Pinned in the tab strip or kept loaded: you chose to keep it. */
   kept: boolean
 }
 

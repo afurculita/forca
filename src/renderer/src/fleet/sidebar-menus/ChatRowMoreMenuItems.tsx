@@ -19,11 +19,10 @@ import { useTabWindowMenuModel } from '@/components/tab-bar/pane-actions/tab-win
 import type { AgentRowMenuTab } from '@/components/sidebar/workspace-actions/context-menu/agent-row-menu-target'
 import { canExportChat, runChatExport } from '../chat-export/run-chat-export'
 import { useChatRename } from './chat-rename-store'
-import { SpaceTabPinMenuItem } from '../browser/space-tabs/SpaceTabPinMenuItem'
 
 /**
  * Forca fork: the extra actions on a chat row's right-click menu in the sidebar, the same ones
- * its tab has in the tab bar: open beside, move to a window, rename, pin, make it a space tab, export and close.
+ * its tab has in the tab bar: open beside, move to a window, rename, pin, export and close.
  */
 export function ChatRowMoreMenuItems({
   tab,
@@ -100,7 +99,6 @@ export function ChatRowMoreMenuItems({
         {unified.isPinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
         {unified.isPinned ? 'Unpin Tab' : 'Pin Tab'}
       </DropdownMenuItem>
-      <SpaceTabPinMenuItem unifiedTabId={unifiedTabId} menuKind="dropdown" />
       {nativeChat && canExportChat() ? (
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>

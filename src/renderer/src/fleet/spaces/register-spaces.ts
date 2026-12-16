@@ -4,7 +4,7 @@ import { colorNewProjects, followActiveWorkspace, stepFleetSpace } from './space
 import { registerSpaceSleep, sleepLeftSpaces } from './space-sleep'
 import { useSpaces } from './spaces-store'
 import { useAppStore } from '@/store/index'
-import { openOutsideLink } from '../browser/space-tabs/space-tabs'
+import { openOutsideLink } from '../browser/sidebar-tabs/open-tabs'
 import { ensurePersonalSpace } from './personal-space'
 import { useSpaceRecords } from './space-records-store'
 

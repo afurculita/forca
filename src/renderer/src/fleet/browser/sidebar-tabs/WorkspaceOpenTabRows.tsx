@@ -21,9 +21,8 @@ import { LeftOpenMark } from './LeftOpenMark'
 import { tabLastSeen } from './left-open'
 import { groupTabRows, sortTabRows } from './tab-tidy'
 import { useTabTidy } from './tab-tidy-store'
-import { useSpaceTabPins } from './space-tab-pins-store'
 import { workspaceOpenTabs } from './workspace-open-tabs'
-import type { SpaceTabRef } from './space-tab-pins'
+import { useTabAiTitles } from '../../tab-titles/use-tab-ai-titles'
 
 const FIELDS = [
   'activeWorktreeId',
@@ -50,8 +49,6 @@ type Row = {
 export type WorkspaceOpenTabsView = { worktreeId: string; name: string; rows: Row[] } | null
 type View = WorkspaceOpenTabsView
 
-const EMPTY_PINS: readonly SpaceTabRef[] = []
-
 /** What the tab strip shows: a terminal's live title, else the tab's own label. */
 export function terminalOrTabTitle(
   state: Pick<AppState, 'tabsByWorktree'>,
@@ -66,21 +63,19 @@ export function terminalOrTabTitle(
 }
 
 /**
- * Every other tab open in the workspace on screen — pages, terminals, files — that no other
- * sidebar list shows. Chats are under Chats, a chat's own tabs under its row, and pinned tabs under
- * Tabs. Null while you are in the space folder's workspace, whose tabs Tabs lists already.
+ * The tabs open in the workspace on screen (pages, terminals, files) that no other sidebar list
+ * shows: chats are under Chats, and a chat's own tabs under its row. Null when the workspace on
+ * screen is not in the space.
  */
 export function useWorkspaceOpenTabs(
   space: SpaceId,
-  homeId: string | null,
   chats: readonly DashboardAgentRow[]
 ): WorkspaceOpenTabsView {
   const owners = useChatTabOwners((state) => state.byWorkspace)
-  const pins = useSpaceTabPins((state) => state.pins[space] ?? EMPTY_PINS)
   const active = useAppStoreKey('activeWorktreeId', (id) => id)
   // Read when the workspace in use changes; space membership and names rarely change otherwise.
   const state = useAppStore.getState()
-  const listed = Boolean(active) && active !== homeId && spaceOfWorktree(state, active) === space
+  const listed = Boolean(active) && spaceOfWorktree(state, active) === space
   const name = listed && active ? (findWorktreeById(state, active)?.displayName ?? '') : ''
   // One string, so the list redraws only when a row changes.
   const json = useAppStoreFields(FIELDS, (state) => {
@@ -94,12 +89,10 @@ export function useWorkspaceOpenTabs(
         chatTerminalIds.add(row.paneKey.split(':')[0] ?? '')
       }
     }
-    const pinned = new Set(pins.filter((pin) => pin.worktreeId === active).map((pin) => pin.tabId))
     const tabs = workspaceOpenTabs(
       state.unifiedTabsByWorktree[active] ?? [],
       chatTerminalIds,
-      workspaceOwners(owners, active).links,
-      pinned
+      workspaceOwners(owners, active).links
     )
     const pages = state.browserTabsByWorktree[active]
     const groups = state.groupsByWorktree[active] ?? []
@@ -130,7 +123,7 @@ export function useWorkspaceOpenTabs(
   return JSON.parse(json) as View
 }
 
-/** Under Tabs: the rows of `useWorkspaceOpenTabs`, headed "Open in <workspace>". */
+/** Under Tabs: the rows of `useWorkspaceOpenTabs`. */
 export function WorkspaceOpenTabRows({
   view
 }: {
@@ -139,13 +132,15 @@ export function WorkspaceOpenTabRows({
   const [menuTabId, setMenuTabId] = React.useState<string | null>(null)
   const sort = useTabTidy((state) => state.sort)
   const grouping = useTabTidy((state) => state.group)
+  // Forca fork: short AI names; the tab's own title stays on hover.
+  const aiTitles = useTabAiTitles(view?.worktreeId ?? null, view?.rows ?? [])
   if (!view || view.rows.length === 0) {
     return null
   }
   const { worktreeId } = view
   const groups = groupTabRows(
     sortTabRows(
-      view.rows.map((row) => ({ ...row, title: row.label })),
+      view.rows.map((row) => ({ ...row, title: aiTitles[row.tabId] ?? row.label })),
       sort
     ),
     grouping
@@ -155,9 +150,6 @@ export function WorkspaceOpenTabRows({
   }
   return (
     <div data-forca-workspace-open-tabs={worktreeId}>
-      <div className="truncate px-2.5 pt-2 pb-0.5 text-[11px] text-muted-foreground">
-        Open in {view.name || 'this workspace'}
-      </div>
       {groups.map((group) => (
         <div key={group.label ?? ''} className="flex flex-col gap-px px-1">
           {group.label ? (
@@ -197,7 +189,9 @@ export function WorkspaceOpenTabRows({
                 ) : (
                   <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
                 )}
-                <span className="min-w-0 flex-1 truncate">{row.label}</span>
+                <span className="min-w-0 flex-1 truncate" title={row.label}>
+                  {row.title}
+                </span>
                 <LeftOpenMark lastSeen={row.lastSeen} pageId={row.pageId} />
                 <TabRowMenu
                   worktreeId={worktreeId}
