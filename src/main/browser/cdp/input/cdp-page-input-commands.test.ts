@@ -6,6 +6,12 @@ import type { CdpClientResponseWriter } from '../transport/cdp-client-response-w
 import type { CdpDebuggerChannel } from '../debugger/cdp-debugger-channel'
 import type { CdpDomFocusReplay } from './cdp-dom-focus-replay'
 
+/** A partial fake; each test reaches only the members its fake defines. */
+function fake<T>(value: object): T {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: callers pass the members the code under test reads.
+  return value as T
+}
+
 function setup() {
   const sent: string[] = []
   const replies: number[] = []
@@ -23,17 +29,18 @@ function setup() {
     sendResult: (clientId: number) => replies.push(clientId),
     sendError: vi.fn()
   }
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only these members are read on a non-webview page.
+  // Only these members are read on a non-webview page.
   const input = new CdpPageInputCommands(
-    { isDestroyed: () => false, getType: () => 'window' } as unknown as WebContents,
-    responder as unknown as CdpClientResponseWriter,
-    debuggerChannel as unknown as CdpDebuggerChannel,
-    {} as unknown as CdpDomFocusReplay,
+    fake<WebContents>({ isDestroyed: () => false, getType: () => 'window' }),
+    fake<CdpClientResponseWriter>(responder),
+    fake<CdpDebuggerChannel>(debuggerChannel),
+    fake<CdpDomFocusReplay>({}),
     async () => () => {},
     async () => {},
     () => () => {}
   )
-  return { input, sent, replies, client: {} as unknown as WebSocket }
+  const client = fake<WebSocket>({})
+  return { input, sent, replies, client }
 }
 
 describe('CdpPageInputCommands answerMovesEarly', () => {
