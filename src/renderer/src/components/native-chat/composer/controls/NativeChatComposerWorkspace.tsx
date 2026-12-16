@@ -17,6 +17,11 @@ import {
 import { NativeChatComposerBranchPicker } from './NativeChatComposerBranchPicker'
 import { NativeChatSlackMirrorItem } from '../../slack-mirror/NativeChatSlackMirrorItem'
 import { NativeChatAntigravityAuthChip } from '../../antigravity-auth/NativeChatAntigravityAuthChip'
+// Forca fork: while the chat is empty, the folder chip can move it into its own worktree (fleet/plans/chat-worktrees.md).
+import {
+  ChatWorkspaceMenu,
+  useChatWorkspaceMenuShown
+} from '../../../../fleet/chat-worktrees/ChatWorkspaceMenu'
 
 // Trim to cap height so flex centering aligns glyphs with icons; clip x only to keep descenders.
 const FOOTER_TEXT =
@@ -58,6 +63,7 @@ export function NativeChatComposerWorkspace({
     branch,
     head
   } = useAppStore(useShallow(selector))
+  const workspaceMenu = useChatWorkspaceMenuShown(terminalTabId, rowWorktreeId, isWorking) // Forca fork
   const parsedHost = hostId ? parseExecutionHostId(hostId) : null
   const probedMachineName = useRuntimeHostStatusSelector(
     parsedHost?.kind === 'runtime' ? parsedHost.environmentId : null,
@@ -143,7 +149,20 @@ export function NativeChatComposerWorkspace({
           )}
         </span>
       )}
-      {checkout && (
+      {checkout && workspaceMenu ? (
+        <ChatWorkspaceMenu
+          terminalTabId={terminalTabId}
+          label={checkout}
+          className={
+            identity
+              ? 'hidden h-5.5 min-w-0 max-w-56 shrink justify-start @sm:flex'
+              : 'h-5.5 min-w-0 max-w-56 shrink justify-start'
+          }
+          textClassName={FOOTER_TEXT}
+          onCopy={() => void copyValue(checkout)}
+        />
+      ) : null}
+      {checkout && !workspaceMenu && (
         <Tooltip>
           <TooltipTrigger asChild>
             <Button

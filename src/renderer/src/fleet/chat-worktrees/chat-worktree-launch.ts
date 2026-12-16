@@ -58,6 +58,11 @@ function branchSource(state: AppState, worktreeId: string): BranchSource | null 
   }
 }
 
+/** True when a chat in this workspace could get its own worktree. */
+export function canBranchChatWorktree(state: AppState, worktreeId: string): boolean {
+  return branchSource(state, worktreeId) !== null
+}
+
 /** True when the setting says a chat started in this workspace gets its own worktree. */
 export function wantsOwnChatWorktree(worktreeId: string): boolean {
   const state = useAppStore.getState()
@@ -67,7 +72,7 @@ export function wantsOwnChatWorktree(worktreeId: string): boolean {
   }
   const status = selectWorktreeActivityStatus(state, worktreeId)
   return chatNeedsOwnWorktree(choice, {
-    canBranch: branchSource(state, worktreeId) !== null,
+    canBranch: canBranchChatWorktree(state, worktreeId),
     busy: status === 'working' || status === 'permission'
   })
 }

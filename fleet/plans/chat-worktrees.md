@@ -22,10 +22,15 @@ Code: `src/shared/fleet/chat-worktrees/chat-workspace-choice.ts` (the rule),
 `src/renderer/src/fleet/chat-worktrees/chat-worktree-launch.ts` (making the worktree and starting the chat),
 `ChatWorkspaceSetting.tsx`. E2E: `tests/e2e/fleet/chat-worktrees.spec.ts`.
 
-## Phase 2 — per chat (LOCAL-253)
+## Phase 2 — per chat (LOCAL-253, done)
 
-While a chat is empty, the folder chip in its composer footer becomes a menu: "Work here" / "Work in its own
-worktree". Switching moves the chat and keeps the draft.
+- While a chat is empty (no message, nothing running), the folder chip in its composer footer is a menu: Work here
+  (current) / Work in its own worktree / Copy folder name. The footer shows only with Settings > Chat UI > composer
+  details on.
+- "Work in its own worktree" makes a child worktree (as in phase 1), opens a new chat of the same agent there,
+  moves the draft (text and images) once the new chat has its session id, and closes the old chat.
+- The chat session reports "still empty" into `chat-empty-registry.ts`; nothing in the app store says it.
+- Not done: moving a chat back from its own worktree into the parent.
 
 ## Phase 3 — merging back (LOCAL-254)
 

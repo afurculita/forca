@@ -37167,7 +37167,12 @@
       "keywordWorktree": "worktree",
       "keywordBranch": "branch",
       "keywordParallel": "parallel",
-      "keywordChat": "new chat"
+      "keywordChat": "new chat",
+      "menuLabel": "Where this chat works: {{name}}",
+      "workHere": "Work here",
+      "workOwn": "Work in its own worktree",
+      "workOwnHint": "A new branch from this one. Your draft comes along.",
+      "copyName": "Copy folder name"
     }
   },
   "projectSetup": {
