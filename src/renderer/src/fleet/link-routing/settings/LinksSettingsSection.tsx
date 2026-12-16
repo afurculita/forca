@@ -13,6 +13,7 @@ import { matchesSettingsSearch } from '@/components/settings/search/settings-sea
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useLinkRouting, type SmartRoutes } from '../link-routing-store'
 import { ArcImportDialog } from './ArcImportDialog'
+import { LinkAppsGroup } from './LinkAppsGroup'
 import { LinkRulesList } from './LinkRulesList'
 import { TryLinkBox } from './TryLinkBox'
 import {
@@ -24,8 +25,9 @@ import {
 } from './links-settings-search'
 
 /**
- * Forca fork (fleet/plans/link-routing.md, step 2): Settings › Links. Where unsure links go, the
- * clues Forca uses with no setup, your rules (with the Arc import), and Try a link.
+ * Forca fork (fleet/plans/link-routing.md, steps 2–4): Settings › Links. Where unsure links go,
+ * the clues Forca uses with no setup, which links open in their apps, your rules (with the Arc
+ * import), and Try a link.
  */
 
 function useSmartRows(): { key: keyof SmartRoutes; label: string; description: string }[] {
@@ -61,6 +63,22 @@ function useSmartRows(): { key: keyof SmartRoutes; label: string; description: s
       description: t(
         'fleet.linkRouting.smart.forgeDescription',
         "A pull request, issue or branch link goes to the workspace it belongs to; any other link to your repo goes to the repo's space."
+      )
+    },
+    {
+      key: 'clean',
+      label: t('fleet.linkRouting.smart.clean', 'Clean links'),
+      description: t(
+        'fleet.linkRouting.smart.cleanDescription',
+        'Take links out of Outlook, Slack and Google "safe link" wrappers and drop tracking like utm_source, so the page and your rules see the real address.'
+      )
+    },
+    {
+      key: 'expand',
+      label: t('fleet.linkRouting.smart.expand', 'Follow short links'),
+      description: t(
+        'fleet.linkRouting.smart.expandDescription',
+        'Ask bit.ly, t.co and other shorteners where a link goes, without opening it, so it lands in the right space.'
       )
     },
     {
@@ -175,6 +193,8 @@ export function LinksSettingsSection(): React.JSX.Element {
           <TryLinkBox />
         </SettingsGroup>
       ) : null}
+      {/* Last: it fills in which apps are installed after a moment, so nothing below it moves. */}
+      {visible(entries.apps) ? <LinkAppsGroup entry={entries.apps} /> : null}
     </SettingsSection>
   )
 }

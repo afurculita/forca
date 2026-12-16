@@ -37551,7 +37551,9 @@
         "repo": "A link to {{repo}}",
         "rule": "Your rule: {{rule}}",
         "lastLink": "Where the last link went",
-        "unsure": "No rule or clue matched. Move it to teach Forca."
+        "unsure": "No rule or clue matched. Move it to teach Forca.",
+        "app": "{{app}} links open in the {{app}} app",
+        "meeting": "Meet calls open in your other browser, where your camera and sign-in already work"
       },
       "match": {
         "containsText": "contains \"{{value}}\"",
@@ -37630,7 +37632,15 @@
         "tryDescription": "Paste an address to see where it would open, and why.",
         "searchTest": "test",
         "searchSlack": "slack",
-        "searchSender": "sender app"
+        "searchSender": "sender app",
+        "searchTracking": "tracking",
+        "searchShortLink": "short link",
+        "apps": "Open in their apps",
+        "appsDescription": "Meeting, design and chat links skip the browser. Each chip can open the page here instead.",
+        "searchZoom": "zoom",
+        "searchMeet": "google meet",
+        "searchFigma": "figma",
+        "searchMeeting": "meeting"
       },
       "smart": {
         "openTab": "Tabs already open",
@@ -37644,7 +37654,11 @@
         "learn": "Learn from my moves",
         "learnDescription": "After you move links of one site, or from one Slack channel, to the same space twice, Forca offers a rule. It never makes one by itself.",
         "sender": "Which app sent it",
-        "senderDescription": "Rules can match the app a link came from, like Slack or Mail. With Accessibility allowed for Forca's computer use, they can also match its window, like a Slack channel. Forca never asks for it here."
+        "senderDescription": "Rules can match the app a link came from, like Slack or Mail. With Accessibility allowed for Forca's computer use, they can also match its window, like a Slack channel. Forca never asks for it here.",
+        "clean": "Clean links",
+        "cleanDescription": "Take links out of Outlook, Slack and Google \"safe link\" wrappers and drop tracking like utm_source, so the page and your rules see the real address.",
+        "expand": "Follow short links",
+        "expandDescription": "Ask bit.ly, t.co and other shorteners where a link goes, without opening it, so it lands in the right space."
       },
       "fallback": {
         "onScreen": "Workspace on screen",
@@ -37662,7 +37676,8 @@
         "from": "Sent from",
         "noSender": "No app",
         "titlePlaceholder": "Its window title, if any",
-        "title": "Sender window title"
+        "title": "Sender window title",
+        "cleaned": "Cleaned to {{address}}"
       },
       "target": {
         "onScreen": "Workspace on screen",
@@ -37672,7 +37687,23 @@
         "skip": "Don't import"
       },
       "offerSenderPlace": "Always send links from {{place}} in {{app}} to {{space}}?",
-      "offerSenderApp": "Always send links from {{app}} to {{space}}?"
+      "offerSenderApp": "Always send links from {{app}} to {{space}}?",
+      "handoff": {
+        "openedInApp": "Opened in {{app}}",
+        "openedInBrowser": "Opened in your other browser",
+        "openHere": "Open here instead"
+      },
+      "apps": {
+        "missing": "Not installed, so these links stay in Forca.",
+        "zoom": "Zoom meetings in Zoom",
+        "zoomDescription": "Joins with the passcode in the link.",
+        "meet": "Google Meet in your other browser",
+        "meetDescription": "Meet has no Mac app. Your other browser already has your Google sign-in, camera and microphone.",
+        "figma": "Figma files in Figma",
+        "figmaDescription": "Design files, boards and prototypes, at the frame the link points to.",
+        "slack": "Slack messages in Slack",
+        "slackDescription": "Messages, channels and people of workspaces signed in to the Slack app. The App Store Slack keeps its list private, so its links stay here."
+      }
     },
     "wrongWorkspace": {
       "message": "This page is served by {{workspace}}, not by this workspace.",

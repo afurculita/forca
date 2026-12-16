@@ -373,3 +373,59 @@ test('links from the same Slack channel, moved twice, offer a channel rule that 
     server.close()
   }
 })
+
+test('links are cleaned before routing, and Zoom and Slack links open in their apps', async ({
+  electronApp,
+  orcaPage
+}) => {
+  await waitForSessionReady(orcaPage)
+  const home = await waitForActiveWorktree(orcaPage)
+  // Main fakes the apps (fleet/link/link-apps.ts): nothing launches, app links are written down.
+  await electronApp.evaluate(() => {
+    process.env.FORCA_LINK_APPS_FAKE = '1'
+    process.env.FORCA_SLACK_TEAMS = JSON.stringify({ acme: 'T0ACME' })
+    process.env.FORCA_LINK_APPS_OPENED = ''
+  })
+  const opened = () =>
+    electronApp.evaluate(() => process.env.FORCA_LINK_APPS_OPENED?.trim().split('\n') ?? [])
+  const { server, url } = await servePage()
+  const sendLink = (link: string) =>
+    electronApp.evaluate(({ app }, target) => {
+      app.emit('open-url', { preventDefault: () => undefined }, target)
+    }, link)
+  const safeLink = (inner: string) =>
+    `https://nam02.safelinks.protection.outlook.com/?url=${encodeURIComponent(inner)}&reserved=0`
+  const chip = shownChip(orcaPage, 'fleet-link-handoff-chip')
+
+  try {
+    await dismissSetupScriptPrompts(orcaPage)
+    // A Safe Link around a page with tracking opens the clean page.
+    await sendLink(safeLink(`${url}?id=7&utm_source=mail&fbclid=abc`))
+    await expect
+      .poll(async () => (await getBrowserTabs(orcaPage, home)).map((tab) => tab.url))
+      .toContain(`${url}?id=7`)
+
+    // A wrapped Zoom invite goes to the Zoom app, passcode kept and tracking dropped.
+    await sendLink(safeLink('https://acme.zoom.us/j/81234567890?pwd=abc.1&utm_source=calendar'))
+    await expect
+      .poll(opened)
+      .toEqual(['zoommtg://acme.zoom.us/join?action=join&confno=81234567890&pwd=abc.1'])
+    await expect(chip).toContainText('Opened in Zoom')
+    await expect(chip).toContainText('Zoom links open in the Zoom app')
+
+    // A Slack message link of a known workspace goes to the Slack app.
+    await sendLink('https://acme.slack.com/archives/C0123/p1700000000123456')
+    await expect
+      .poll(opened)
+      .toContain('slack://channel?team=T0ACME&id=C0123&message=1700000000.123456')
+    await expect(chip).toContainText('Opened in Slack')
+    const tabsBefore = (await getBrowserTabs(orcaPage, home)).length
+    await chip.getByRole('button', { name: 'Open here instead' }).click()
+    await expect
+      .poll(async () => (await getBrowserTabs(orcaPage, home)).length)
+      .toBe(tabsBefore + 1)
+    expect(await getActiveWorktreeId(orcaPage)).toBe(home)
+  } finally {
+    server.close()
+  }
+})

@@ -8,7 +8,13 @@ import { openOutsideLink, openTabIn } from '../browser/sidebar-tabs/open-tabs'
 import { spaceOfWorktree } from '../spaces/space-data'
 import { spaceLooks } from '../spaces/space-home'
 import type { LinkSender } from '../../../../shared/fleet/link-routing'
-import { showLinkLandingChip, showRuleOffer, type LandingPlace } from './LinkLandingChip'
+import {
+  showHandoffChip,
+  showLinkLandingChip,
+  showRuleOffer,
+  type LandingPlace
+} from './LinkLandingChip'
+import { HANDOFF_APP_NAMES, prepareLink } from './link-handoff'
 import {
   learnedSite,
   needsSenderTitle,
@@ -23,7 +29,7 @@ import { useLinkRouting } from './link-routing-store'
 import { routeLink, type LinkReason } from './route-link'
 
 /**
- * Forca fork (fleet/plans/link-routing.md, steps 1–3): a link from another app goes where the
+ * Forca fork (fleet/plans/link-routing.md, steps 1–4): a link from another app goes where the
  * router says, else where Settings › Links says unsure links go. A chip says where and why, with
  * Undo and Move; moving the same site, or links from the same Slack channel, to the same space
  * twice offers a rule. Going to another space switches there (decided 2026-12-16).
@@ -236,15 +242,35 @@ async function senderClue(sender: LinkSender | null): Promise<LinkSenderClue | n
   return clue
 }
 
+/**
+ * A link from another app: cleaned (step 4), then placed by rules and clues. A Zoom, Figma or
+ * Slack link opens in its app, a Meet call in your other browser, each with a chip that can open
+ * it here instead.
+ */
 export async function landOutsideLink(
-  url: string,
+  arrived: string,
   sender: LinkSender | null = null
 ): Promise<void> {
   const before = useAppStore.getState().activeWorktreeId
   const clue = await senderClue(sender)
+  const url = await prepareLink(arrived, useLinkRouting.getState().smart).catch(() => arrived)
   const route = await routeLink(url, undefined, clue).catch(() => null)
   if (!route) {
     await landUnsure(url, before, clue)
+    return
+  }
+  if (route.kind === 'app') {
+    const opened = await window.api.fleet?.linkRouting.openAppLink(route.appUrl).catch(() => false)
+    if (opened) {
+      showHandoffChip({
+        appName: HANDOFF_APP_NAMES[route.app],
+        reason: route.reason,
+        onOpenHere: () => void openOutsideLink(url)
+      })
+      return
+    }
+    // The app said no: open the page where you are.
+    await openOutsideLink(url)
     return
   }
   if (route.kind !== 'tab') {
@@ -252,6 +278,13 @@ export async function landOutsideLink(
       await openOutsideLink(url)
     } else {
       openOutside(route.kind, url)
+    }
+    if (route.reason.clue === 'meeting') {
+      showHandoffChip({
+        appName: null,
+        reason: route.reason,
+        onOpenHere: () => void openOutsideLink(url)
+      })
     }
     return
   }
