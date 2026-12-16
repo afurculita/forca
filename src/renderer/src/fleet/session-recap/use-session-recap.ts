@@ -11,6 +11,7 @@ import {
 } from '../../../../shared/fleet/session-recap/session-recap-facts'
 import { buildSessionRecapEvents } from '../../../../shared/fleet/session-recap/session-recap-events'
 import type {
+  SessionRecapSkip,
   SessionRecapConfig,
   SessionRecapFacts,
   SessionRecapModel,
@@ -41,6 +42,8 @@ export type SessionRecapView = {
   summary: SessionRecapSummary | null
   writing: boolean
   error: string | null
+  /** The last refresh wrote nothing: a Claude chat's cache went cold or its agent stopped. */
+  skipped: SessionRecapSkip | null
   model: SessionRecapModel | null
   setModel: (model: SessionRecapModel) => void
   config: SessionRecapConfig | null
@@ -62,6 +65,7 @@ export function useSessionRecap(source: SessionRecapSource): SessionRecapView {
   const [summary, setSummary] = useState<SessionRecapSummary | null>(null)
   const [writing, setWriting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [skipped, setSkipped] = useState<SessionRecapSkip | null>(null)
 
   const facts = useMemo(
     () =>
@@ -127,7 +131,10 @@ export function useSessionRecap(source: SessionRecapSource): SessionRecapView {
           facts: { ...state.facts, at: Date.now() },
           ...(state.summary && !force ? { previous: state.summary } : {})
         })
-        .then((record) => setSummary(record.summary ?? null))
+        .then((record) => {
+          setSummary(record.summary ?? null)
+          setSkipped(record.skipped ?? null)
+        })
         .catch((reason: unknown) => setError(sessionRecapErrorText(reason)))
         .finally(() => setWriting(false))
     },
@@ -148,6 +155,7 @@ export function useSessionRecap(source: SessionRecapSource): SessionRecapView {
     summary,
     writing,
     error,
+    skipped,
     model,
     setModel,
     config,

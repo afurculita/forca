@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Forca fork: the recap side question seam; the file sat at its limit */
 import { isBotGroupMemberSession } from '#shared/bots/groups/bot-group'
 import type { StructuredAgentSessionAtRestCommands } from '../options/structured-agent-session-at-rest-commands'
 import type { AgentChatPermissionChoice } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
@@ -19,6 +20,7 @@ import {
   stopSessionRoute,
   type SessionRoute
 } from './structured-agent-session-acquisition-route'
+import { routedSideQuestion } from '../../../fleet/session-recap/claude-side-question' // Forca fork
 
 export class StructuredAgentSessionAdapterRouter implements Adapter {
   private readonly routes = new Map<string, SessionRoute>()
@@ -174,6 +176,7 @@ export class StructuredAgentSessionAdapterRouter implements Adapter {
   relayOpenWork = (id: string, run: boolean) => this.live(id)?.relayOpenWork?.(id, run) ?? null
   liveTurnId = (id: string) => this.live(id)?.liveTurnId?.(id)
   promptCacheClock = (id: string) => this.live(id)?.promptCacheClock?.(id) ?? null
+  askSideQuestion = routedSideQuestion((id) => this.live(id)) // Forca fork: recap side question
   keptLaunchOutgrown = (id: string, outdated: boolean, owes: () => Promise<boolean>) =>
     this.live(id)?.keptLaunchOutgrown?.(id, outdated, owes)
   requiresCliUpgradeRestart = (id: string, fence: number, owes: () => Promise<boolean>) =>

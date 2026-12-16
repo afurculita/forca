@@ -19,6 +19,7 @@ import {
   SESSION_RECAP_MODELS,
   type SessionRecapAwayMinutes,
   type SessionRecapModel,
+  type SessionRecapSkip,
   type SessionRecapSummary
 } from '../../../../shared/fleet/session-recap/session-recap-types'
 import { useSessionRecapAge } from './SessionRecapParts'
@@ -30,6 +31,10 @@ export type SessionRecapFooterProps = {
   setModel: (model: SessionRecapModel) => void
   writing: boolean
   error: string | null
+  /** The last refresh wrote nothing new (a Claude chat's cache went cold). */
+  skipped?: SessionRecapSkip | null
+  /** A Claude chat: its own agent writes the summary, so the model choice is only on or off. */
+  byChat?: boolean
   refresh: (force?: boolean) => void
   markdown: () => string
   /** Opens the full recap panel; absent inside the panel itself. */
@@ -66,21 +71,25 @@ export function SessionRecapFooter(props: SessionRecapFooterProps): React.JSX.El
       <span className="inline-flex items-center gap-1">
         <Sparkles className="size-3" />
         {t('fleet.sessionRecap.summaryBy', 'Summary by')}
-        <Select
-          value={props.model ?? undefined}
-          onValueChange={(value) => isSessionRecapModel(value) && props.setModel(value)}
-        >
-          <SelectTrigger size="xs">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {SESSION_RECAP_MODELS.map((model) => (
-              <SelectItem key={model} value={model}>
-                {labels[model]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        {props.byChat ? (
+          <ChatModelSelect model={props.model} setModel={props.setModel} />
+        ) : (
+          <Select
+            value={props.model ?? undefined}
+            onValueChange={(value) => isSessionRecapModel(value) && props.setModel(value)}
+          >
+            <SelectTrigger size="xs">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {SESSION_RECAP_MODELS.map((model) => (
+                <SelectItem key={model} value={model}>
+                  {labels[model]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
       </span>
       {status ? <span>{status}</span> : null}
       {props.model !== 'off' ? (
@@ -135,6 +144,19 @@ export function SessionRecapFooter(props: SessionRecapFooterProps): React.JSX.El
       {props.awayMinutes !== undefined && props.setAwayMinutes ? (
         <AwayMinutesSelect value={props.awayMinutes} onChange={props.setAwayMinutes} />
       ) : null}
+      {props.skipped && !props.writing ? (
+        <span className="w-full">
+          {props.skipped === 'not-running'
+            ? t(
+                'fleet.sessionRecap.skippedStopped',
+                'No new summary: Claude is not running in this chat. It comes back after your next message.'
+              )
+            : t(
+                'fleet.sessionRecap.skippedCold',
+                "No new summary: Claude's cache for this chat has gone cold, so a recap would read the whole chat again at full price. It comes back after the next turn."
+              )}
+        </span>
+      ) : null}
       {props.error ? (
         <span className="w-full text-destructive" title={props.error}>
           {t('fleet.sessionRecap.failed', 'Summary failed: {{error}}', { error: props.error })}
@@ -144,6 +166,41 @@ export function SessionRecapFooter(props: SessionRecapFooterProps): React.JSX.El
         <span className="w-full text-destructive">{props.askAgent.error}</span>
       ) : null}
     </div>
+  )
+}
+
+/** In a Claude chat the chat's own Claude writes the summary; the choice is on or off. Turning it
+ *  on keeps the model other chats use, Haiku when none was picked. */
+function ChatModelSelect({
+  model,
+  setModel
+}: {
+  model: SessionRecapModel | null
+  setModel: (model: SessionRecapModel) => void
+}): React.JSX.Element {
+  const t = useTranslate()
+  const on = model !== null && model !== 'off'
+  return (
+    <Select
+      value={model === null ? undefined : on ? 'chat' : 'off'}
+      onValueChange={(value) => {
+        if (value === 'off') {
+          setModel('off')
+        } else if (!on) {
+          setModel('haiku')
+        }
+      }}
+    >
+      <SelectTrigger size="xs">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="chat">
+          {t('fleet.sessionRecap.modelChat', "This chat's Claude")}
+        </SelectItem>
+        <SelectItem value="off">{t('fleet.sessionRecap.modelOff', 'Off (facts only)')}</SelectItem>
+      </SelectContent>
+    </Select>
   )
 }
 

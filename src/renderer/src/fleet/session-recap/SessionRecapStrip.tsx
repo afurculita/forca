@@ -136,6 +136,7 @@ function SessionRecapStripBody(props: SessionRecapStripProps): React.JSX.Element
   )
   const footer: SessionRecapFooterProps = {
     ...recap,
+    byChat: props.agent === 'claude',
     markdown,
     onOpenPanel: () => setPanel({ open: true, tab: 'summary' }),
     recapNow: { run: () => void recapNow.run(), blocked: recapNow.blocked },

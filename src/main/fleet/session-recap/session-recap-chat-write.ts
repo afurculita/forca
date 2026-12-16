@@ -24,7 +24,8 @@ const writeRecapRow: SessionRecapChatWriter = (sessionId, text) =>
 
 export async function catchUpIntoChat(
   input: SessionRecapCatchUpInput,
-  catchUp: () => Promise<SessionRecapCatchUp>,
+  /** Null: no recap was written (a Claude chat's cache went cold); the row keeps the facts. */
+  catchUp: () => Promise<SessionRecapCatchUp | null>,
   write: SessionRecapChatWriter = writeRecapRow
 ): Promise<SessionRecapCatchUp | null> {
   const { model } = await readSessionRecapConfig()

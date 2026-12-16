@@ -10,6 +10,8 @@ import type {
   AgentJournalQuestionItem
 } from '#shared/agent-session/journal/agent-session-journal-types'
 import type { ProviderDiagnostic } from '#shared/agent-session/failures/agent-session-failure'
+// Forca fork: the recap's side question (fleet/plans/session-recap.md).
+import type { ForcaSideQuestion } from '../../../fleet/session-recap/claude-side-question'
 import type { AgentSessionPromptCacheClock } from '../recovery/structured-agent-session-idle-compaction'
 
 export type AgentSessionCloseEvidence = {
@@ -97,6 +99,8 @@ export type StructuredAgentSessionAdapterStop = {
   /** The live child soon starts a turn on a schedule that ends with it; must lapse by itself.
    *  `anyTime` also counts later and recurring ones, which may not lapse. */
   awaitsSchedule?(sessionId: string, now: number, anyTime?: boolean): boolean
+  /** Forca fork: a no-tools question answered from the live child's context; null when none runs. */
+  askSideQuestion?: ForcaSideQuestion
   /** Open work, keyed as the provider's relay work markers key it, for a detached idle stop. */
   relayOpenWork?(sessionId: string, rootTurnRunning: boolean): Record<string, string[][]> | null
   /** A kept agent the chat reattached: true when it lacks the tools its launch has and ending it
