@@ -7,6 +7,7 @@ describe('isLocalDevPageUrl', () => {
     expect(isLocalDevPageUrl('http://127.0.0.1:5173/a')).toBe(true)
     expect(isLocalDevPageUrl('http://[::1]:8080/')).toBe(true)
     expect(isLocalDevPageUrl('http://feat-login.app.localhost:4000/')).toBe(true)
+    expect(isLocalDevPageUrl('http://myapp.local/')).toBe(true)
   })
   it('rejects the web and non-web pages', () => {
     expect(isLocalDevPageUrl('https://example.com/')).toBe(false)

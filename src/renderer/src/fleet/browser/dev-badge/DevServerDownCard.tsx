@@ -4,14 +4,19 @@ import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { revealTerminalPane } from '@/lib/workspace/activation/reveal-terminal-pane'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
-import { parseLoopbackUrlWithPort } from '../../../../../shared/workspace/ports/localhost-worktree-labels'
+import { localPageAddress } from '../../../../../shared/fleet/local-pages'
 import { findTerminalTab } from './dev-badge-model'
 import { useRememberedDevServer } from './dev-server-memory'
+import { useLocalNameIsThisMac } from './use-local-name-is-this-mac'
 import { startRememberedDevServer, type DevServerStartResult } from './dev-server-start'
 
-function portOf(url: string): number | null {
-  const parsed = parseLoopbackUrlWithPort(url)
-  return parsed ? Number(parsed.port) : null
+/** The port of a page on this Mac; a `.local` name counts only once it is known to be this Mac. */
+function portOf(url: string, localNameIsThisMac: boolean): number | null {
+  const address = localPageAddress(url)
+  if (!address || (address.kind === 'local-name' && !localNameIsThisMac)) {
+    return null
+  }
+  return address.port
 }
 
 /**
@@ -21,7 +26,8 @@ function portOf(url: string): number | null {
  */
 export function DevServerDownCard({ url }: { url: string }): React.JSX.Element | null {
   const t = useTranslate()
-  const entry = useRememberedDevServer(portOf(url))
+  const localNameIsThisMac = useLocalNameIsThisMac(url)
+  const entry = useRememberedDevServer(portOf(url, localNameIsThisMac))
   const [started, setStarted] = useState<DevServerStartResult | null>(null)
   const tabId = useAppStoreFields(['ptyIdsByTabId', 'tabsByWorktree'], (state) =>
     entry?.ptyId

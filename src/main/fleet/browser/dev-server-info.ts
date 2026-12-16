@@ -12,6 +12,7 @@ import {
   parseLsofCwd,
   parseProcessRows
 } from './dev-server-process'
+import { hostIsThisMac } from './host-is-this-mac'
 
 const PS_TIMEOUT_MS = 3_000
 
@@ -96,5 +97,8 @@ export function registerDevServerInfoIpc(): void {
   )
   ipcMain.handle(FLEET_DEV_SERVER_CHANNELS.shellIdle, (_event, ptyId: unknown) =>
     typeof ptyId === 'string' ? readShellIdle(ptyId) : null
+  )
+  ipcMain.handle(FLEET_DEV_SERVER_CHANNELS.hostIsThisMac, (_event, host: unknown) =>
+    typeof host === 'string' ? hostIsThisMac(host) : false
   )
 }

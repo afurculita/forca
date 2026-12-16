@@ -93,11 +93,8 @@ export async function restartDevServer(args: {
   return { ok: true }
 }
 
-/**
- * Scans first: after a restart the badge can still hold the old process for a few seconds, and
- * stopping that one would leave the new server running.
- */
-async function currentListener(port: WorkspacePort): Promise<WorkspacePort | null> {
+/** A fresh scan's stoppable listener on the same port number. */
+async function currentListener(port: WorkspacePort): Promise<StoppablePort | null> {
   await refreshWorkspacePortScanForTarget({
     runtimeTarget: LOCAL_TARGET,
     replaceWorkspacePortScans: useAppStore.getState().replaceWorkspacePortScans,
@@ -106,24 +103,36 @@ async function currentListener(port: WorkspacePort): Promise<WorkspacePort | nul
   const ports =
     useAppStore.getState().workspacePortScansByKey[workspacePortScanKeyForTarget(LOCAL_TARGET)]
       ?.ports ?? []
-  return ports.find((entry) => entry.port === port.port && canStopWorkspacePort(entry)) ?? null
+  return ports.filter(canStopWorkspacePort).find((entry) => entry.port === port.port) ?? null
 }
 
-export async function stopDevServer(port: WorkspacePort): Promise<void> {
-  const listener = await currentListener(port)
-  if (!listener || !canStopWorkspacePort(listener)) {
-    toast.error(
-      translate('fleet.devBadge.nothingToStop', 'Nothing is running on :{{value}} now.', {
-        value: port.port
-      })
-    )
-    return
-  }
-  const result = await killWorkspacePortForTarget(LOCAL_TARGET, {
+type StoppablePort = WorkspacePort & { kind: 'workspace'; pid: number }
+
+function killListener(listener: StoppablePort): ReturnType<typeof killWorkspacePortForTarget> {
+  return killWorkspacePortForTarget(LOCAL_TARGET, {
     repoId: listener.owner.repoId,
     pid: listener.pid,
     port: listener.port
   })
+}
+
+export async function stopDevServer(port: WorkspacePort): Promise<void> {
+  // Why: main stops a pid only while it still owns the port. After a restart the badge can hold
+  // the old process for a few seconds; that try is refused, and a fresh scan finds the new one.
+  // Trying the known pid first saves a full port scan, which is slow on a busy machine.
+  let result = canStopWorkspacePort(port) ? await killListener(port) : null
+  if (!result?.ok) {
+    const listener = await currentListener(port)
+    if (!listener) {
+      toast.error(
+        translate('fleet.devBadge.nothingToStop', 'Nothing is running on :{{value}} now.', {
+          value: port.port
+        })
+      )
+      return
+    }
+    result = await killListener(listener)
+  }
   if (!result.ok) {
     toast.error(result.reason)
     return
