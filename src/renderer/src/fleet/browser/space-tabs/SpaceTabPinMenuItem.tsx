@@ -9,10 +9,12 @@ import { useSpaceRecords } from '../../spaces/space-records-store'
 import { spaceOfWorktree } from '../../spaces/space-data'
 import { homeWorktreeId } from '../../spaces/space-home'
 import { useSpaceTabPins } from './space-tab-pins-store'
+import { useChatTabOwners } from '../../chat-rooms/tab-owner-store'
 
 /**
  * Tab right-click, any kind of tab: pin it as a space tab. It stays in its workspace, lists under
- * Tabs in the sidebar, and shows in the side pane from the space's other workspaces. The space
+ * Tabs in the sidebar, and shows in the side pane from the space's other workspaces; it leaves the
+ * chat that opened it, if any. The space
  * folder's own tabs are space tabs already, so they get no item. The sidebar chat row's menu is a
  * dropdown, so it passes menuKind 'dropdown'.
  */
@@ -52,7 +54,14 @@ export function SpaceTabPinMenuItem({
       Remove from space tabs
     </Item>
   ) : (
-    <Item data-forca-space-tab-pin onSelect={() => useSpaceTabPins.getState().pin(space, ref)}>
+    <Item
+      data-forca-space-tab-pin
+      onSelect={() => {
+        // A space tab belongs to the space, so it leaves the chat that opened it.
+        useSpaceTabPins.getState().pin(space, ref)
+        useChatTabOwners.getState().release(worktreeId, unifiedTabId)
+      }}
+    >
       <Pin className="size-3.5 shrink-0" />
       Make it a space tab
     </Item>

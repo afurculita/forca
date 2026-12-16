@@ -1,6 +1,7 @@
 import type { FeatureInteractionId } from '../../../../shared/feature-education/interactions/feature-interaction-catalog'
 import { isBrowserPaneUiRuntimeRpcParams } from '../../../../shared/remote-runtime/rpc/runtime-rpc-feature-interaction-source'
 import type { OrcaRuntimeService } from '../../orca-runtime'
+import { noteFleetRpcTabOwner } from '../../../fleet/chat-rooms/tab-owner-notify'
 
 export function getRuntimeFeatureInteractionId(
   method: string,
@@ -54,6 +55,7 @@ export function recordRuntimeFeatureInteraction(
   alreadyRecorded?: Set<FeatureInteractionId>,
   rawParams?: unknown
 ): void {
+  noteFleetRpcTabOwner(method, result, rawParams) // Forca fork: the chat that opened a file or terminal
   const id = getRuntimeFeatureInteractionId(method, result, rawParams)
   if (!id || alreadyRecorded?.has(id)) {
     return

@@ -4,6 +4,7 @@ import { redactKagiSessionToken } from '../../../../../shared/browser/navigation
 import { resolveBrowserSourceUnifiedTab } from '../workspace/browser-workspace-source-resolution'
 import type { BrowserLinkPlacement } from '../navigation/visible-browser-link-target'
 import { requestBrowserFocus } from '@/components/browser-pane/host-guest/input/browser-focus'
+import { inheritFleetChatOwner } from '@/fleet/chat-rooms/tab-owner-inherit'
 
 export function openUrlInTabBesideBrowserPage(args: {
   sourcePageId: string
@@ -40,6 +41,8 @@ export function openUrlInTabBesideBrowserPage(args: {
         }
       : {})
   })
+  // Forca fork: a page opened by a chat's page joins that chat.
+  inheritFleetChatOwner(worktreeId, sourceUnifiedTab?.id ?? null, created.id)
   // Why: keyboard focus follows a foreground tab, so Cmd/Ctrl+W closes it instead of its opener.
   if (activate && created.activePageId) {
     requestBrowserFocus({ pageId: created.activePageId, target: 'webview' })

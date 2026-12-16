@@ -4,7 +4,13 @@ import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-ent
 import type { AppState } from '@/store/types'
 import type { FleetTabOwnerEvent } from '../../../../shared/fleet/chat-rooms/tab-owner-ids'
 import { isChatRoomOn } from './chat-room-model'
-import { chatHasTabs, ownerThroughTerminal, workspaceOwners, type ChatKey } from './tab-owner-model'
+import {
+  chatHasTabs,
+  chatOpenTabIds,
+  ownerThroughTerminal,
+  workspaceOwners,
+  type ChatKey
+} from './tab-owner-model'
 import {
   canHaveChatOwner,
   chatKeyForTab,
@@ -13,6 +19,7 @@ import {
   closedTabSnapshot,
   diffWorkspaceTabs,
   findBrowserPageTab,
+  findOpenedFileOrTerminalTab,
   isInPopup
 } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
@@ -22,6 +29,7 @@ import { useChatRooms } from './chat-room-store'
 import { setChatRoomMode } from './chat-room-actions'
 import { registerFleetSpaces } from '../spaces/register-spaces'
 import { registerFleetAgentDrive } from '../agent-drive/register-agent-drive'
+import { offerToCloseChatTabs } from '../browser/space-tabs/chat-close-offer'
 
 // A link's "Open in..." menu can take a few seconds to answer; later tabs are not the chat's.
 const CLICK_CLAIM_MS = 15_000
@@ -95,6 +103,19 @@ function onTabsChanged(state: AppState, previous: AppState): void {
     }
     for (const tab of removed) {
       owners.close(worktreeId, closedTabSnapshot(previous, tab, Date.now()))
+      // A closed chat whose tabs are still open offers to close them too.
+      const closedChat = chatKeyForTab(tab)
+      if (closedChat) {
+        const stillOpen = new Set(tabs.map((entry) => entry.id))
+        offerToCloseChatTabs(
+          worktreeId,
+          tab,
+          chatOpenTabIds(
+            workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId),
+            closedChat
+          ).filter((id) => stillOpen.has(id))
+        )
+      }
       // A chat run in a terminal ends with its tab, so its links go too.
       const chat = tab.contentType === 'terminal' ? chatKeyForTab(tab) : null
       if (chat && chatHasTabs(useChatTabOwners.getState().byWorkspace, worktreeId, chat)) {
@@ -107,14 +128,16 @@ function onTabsChanged(state: AppState, previous: AppState): void {
   }
 }
 
-/** Records the owner of a tab an agent opened with `orca tab create`. */
+/** Records the owner of a tab an agent opened with `orca tab create`, `file open` or `terminal create`. */
 function onTabOwner(event: FleetTabOwnerEvent): void {
   const chat = chatKeyFromOwnerIds(event)
   if (!chat) {
     return
   }
   const tryLink = (state: AppState): boolean => {
-    const found = findBrowserPageTab(state, event.browserPageId)
+    const found = event.browserPageId
+      ? findBrowserPageTab(state, event.browserPageId)
+      : findOpenedFileOrTerminalTab(state, event)
     if (found) {
       const owners = useChatTabOwners.getState()
       const terminal = state.unifiedTabsByWorktree[found.worktreeId]?.find(

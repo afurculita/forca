@@ -501,6 +501,26 @@ full width the pane's surface sits at z-index 30, above the window's chat layer 
 workspace in use is `visibility: hidden`. Chats and terminals cannot move between workspaces on
 upstream, so non-page tabs are pinned, not moved.
 
+## Chat tabs: opener's chat and Left open
+
+A page opened by a chat's page (target=_blank, `window.open`, Open Link in New Tab) joins the same
+chat (`src/renderer/src/fleet/chat-rooms/tab-owner-inherit.ts`), so it lists under that chat's row.
+Files and terminals a chat opens with `orca file open` / `orca terminal create` do too: the CLI
+sends the chat's ids, main's `noteFleetRpcTabOwner` (`src/main/fleet/chat-rooms/tab-owner-notify.ts`)
+reads them from the raw params (the methods' schemas drop them) and tells the window.
+The rest is fork code: the sidebar tab menu (`space-tabs/TabRowMenu.tsx`: Make it a space tab, Move
+out of the chat, Keep loaded, Close), "Left open" for tabs nobody looked at for 4 hours
+(`space-tabs/left-open.ts`, `LeftOpenReview.tsx`, `LeftOpenMark.tsx`, read from upstream's
+`lastFocusedAt`), and the offer to close a chat's tabs when the chat closes
+(`space-tabs/chat-close-offer.ts`, called from `chat-rooms/tab-owner-watch.ts`).
+
+| Upstream file                                                      | Our change                                                                                              | If it conflicts                                                                                                                                       |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/renderer/src/lib/browser/palette/browser-page-tab-opening.ts` | after `createBrowserTab`, `inheritFleetChatOwner(worktreeId, sourceUnifiedTab?.id ?? null, created.id)` | Keep one call wherever upstream makes the tab beside its opener page, with the opener's tab id and the new browser tab id.                            |
+| `src/cli/files/file-open-call.ts`                                  | `files.open`/`files.openDiff` params spread `fleetTabOwnerParams(process.env)`                          | Keep the spread in whatever sends those two calls. Older hosts drop the fields.                                                                       |
+| `src/cli/terminals/terminal.ts`                                    | `terminal create`'s `terminal.create` params spread `fleetTabOwnerParams(process.env)`                  | Keep the spread in the `terminal.create` params.                                                                                                      |
+| `src/main/runtime/rpc/dispatch/runtime-feature-interaction.ts`     | `recordRuntimeFeatureInteraction` first calls `noteFleetRpcTabOwner(method, result, rawParams)`         | It runs after every RPC answer. If upstream moves that hook, call `noteFleetRpcTabOwner` wherever a unary answer and its raw params are both in hand. |
+
 ## Page freeze and Keep loaded
 
 A page out of sight for five minutes is paused: Forca attaches the debugger and pauses it
