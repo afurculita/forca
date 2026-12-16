@@ -1,9 +1,9 @@
-import { createServer, type Server } from 'node:http'
+import { createServer, type Server, type ServerResponse } from 'node:http'
 import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { makeShapeStub, openPage, setUpShapes, shot } from './reading-shapes-helpers'
 
-// Forca fork only (fleet/plans/wikipedia.md, steps 1 to 3): a wiki article reads with its infobox
+// Forca fork only (fleet/plans/wikipedia.md, steps 1 to 4): a wiki article reads with its infobox
 // as a card, its contents pinned, footnotes and "citation needed" drawn small, and a peek card for
 // article links; the plan adds an AI summary, top questions and a timeline. A local page stands in
 // for Wikipedia; its summary API is local too. A fake `claude` gives the plan.
@@ -48,7 +48,7 @@ ${many(6, 'Legacy')}
 ${heading('References', 'References')}
 <div class="reflist"><ol class="references">
 <li id="cite_note-born-1"><span class="mw-cite-backlink">^ <a href="#cite_ref-born_1-0">a</a> <a href="#cite_ref-born_1-1">b</a></span> <span class="reference-text">Toole, Betty. Ada, the Enchantress of Numbers. 1998.</span></li>
-<li id="cite_note-2"><span class="mw-cite-backlink"><a href="#cite_ref-2">^</a></span> <span class="reference-text">Essinger, James. A Female Genius. 2014.</span></li>
+<li id="cite_note-2"><span class="mw-cite-backlink"><a href="#cite_ref-2">^</a></span> <span class="reference-text"><a class="external text" href="/source/genius">Essinger, James. A Female Genius</a>. 2014.</span></li>
 </ol></div>
 ${heading('External_links', 'External links')}
 <ul><li>EXTLINKTEXT official site</li></ul>
@@ -72,10 +72,42 @@ const SUMMARIES: Record<string, object> = {
   }
 }
 
+// Step 4: Wikipedia's search and text API, and the page a footnote cites, served here too.
+const WIKI_PORT = 20_000 + Math.floor(Math.random() * 20_000)
+test.use({ orcaAppExtraEnv: { FORCA_E2E_WIKI_API: `http://127.0.0.1:${WIKI_PORT}/w/api.php` } })
+
+const ADA_TEXT =
+  'Ada Lovelace was the first to see that the machine had uses beyond calculation. She was born in London in 1815.'
+
+const SOURCE_PAGE = `<!doctype html><html><head><title>A Female Genius</title><style>p{color:red}</style></head>
+<body><nav>Menu Shop Login</nav><article><p>The notes ran longer than the paper they described, as James Essinger tells it.</p>
+<p>They were published in 1843.</p></article></body></html>`
+
+function wikiApi(url: URL, response: ServerResponse, asked: string[]): void {
+  response.setHeader('content-type', 'application/json')
+  if (url.searchParams.get('list') === 'search') {
+    asked.push(`search:${url.searchParams.get('srsearch')}`)
+    response.end(JSON.stringify({ query: { search: [{ title: 'Ada Lovelace' }] } }))
+    return
+  }
+  asked.push(`text:${url.searchParams.get('titles')}`)
+  response.end(JSON.stringify({ query: { pages: [{ title: 'Ada Lovelace', extract: ADA_TEXT }] } }))
+}
+
 function serveWiki(): Promise<{ server: Server; base: string; asked: string[] }> {
   const asked: string[] = []
   const server = createServer((request, response) => {
     const url = request.url ?? '/'
+    if (url.startsWith('/w/api.php')) {
+      wikiApi(new URL(url, 'http://127.0.0.1'), response, asked)
+      return
+    }
+    if (url === '/source/genius') {
+      asked.push('source')
+      response.setHeader('content-type', 'text/html; charset=utf-8')
+      response.end(SOURCE_PAGE)
+      return
+    }
     const summary = /^\/api\/rest_v1\/page\/summary\/([^?]+)$/.exec(url)
     if (summary) {
       const title = decodeURIComponent(summary[1])
@@ -95,7 +127,7 @@ function serveWiki(): Promise<{ server: Server; base: string; asked: string[] }>
     response.end(ADA)
   })
   return new Promise((resolve) => {
-    server.listen(0, '127.0.0.1', () => {
+    server.listen(WIKI_PORT, '127.0.0.1', () => {
       const address = server.address()
       const port = typeof address === 'object' && address ? address.port : 0
       resolve({ server, base: `http://127.0.0.1:${port}`, asked })
@@ -267,6 +299,117 @@ test('a wiki article reads with its infobox, footnotes and link peeks', async ({
         )
       )
       .toBe(true)
+  } finally {
+    server.close()
+  }
+})
+
+test('claims are checked on Wikipedia and against a footnote source; ✦ Ask links sections', async ({
+  orcaPage
+}) => {
+  const { server, base, asked } = await serveWiki()
+  const view = orcaPage.locator('[data-reading-view]')
+  const checks = (): string[] => prompts().filter((prompt) => prompt.startsWith('Check one claim'))
+  try {
+    await setUpShapes(orcaPage, wrapperPath)
+    await openPage(orcaPage, `${base}/wiki/Ada_Lovelace`, TITLE)
+    await orcaPage.locator('[data-reading-button]:visible').click()
+    await expect(view).toHaveAttribute('data-reading-shape', 'wiki')
+
+    // Select a sentence: a chip offers the check; the card shows the verdict, quote and source.
+    await view.locator('p', { hasText: 'She was the first to see' }).evaluate((paragraph) => {
+      const sentence = 'She was the first to see that the machine had uses beyond calculation.'
+      const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT)
+      let text = walker.nextNode()
+      while (text && !text.textContent?.includes(sentence)) {
+        text = walker.nextNode()
+      }
+      if (!text?.textContent) {
+        throw new Error('no text')
+      }
+      const at = text.textContent.indexOf(sentence)
+      const range = document.createRange()
+      range.setStart(text, at)
+      range.setEnd(text, at + sentence.length)
+      const selection = window.getSelection()
+      selection?.removeAllRanges()
+      selection?.addRange(range)
+    })
+    const chip = orcaPage.locator('[data-reading-claim-chip]')
+    await expect(chip).toHaveText('Check on Wikipedia')
+    await chip.click()
+    const card = orcaPage.locator('[data-reading-claim]')
+    await expect(card).toHaveAttribute('data-reading-claim', 'done', { timeout: 15_000 })
+    await expect(card.locator('[data-reading-claim-text]')).toHaveText(
+      'She was the first to see that the machine had uses beyond calculation.'
+    )
+    await expect(card.locator('[data-reading-claim-verdict="supported"]')).toHaveText(
+      'Wikipedia supports this'
+    )
+    await expect(card.locator('[data-reading-claim-quote] blockquote')).toHaveText(
+      'Ada Lovelace was the first to see that the machine had uses beyond calculation.'
+    )
+    await expect(card.locator('[data-reading-claim-quote] button')).toHaveText(
+      'From Ada Lovelace ↗'
+    )
+    // The bar stays away while the card is open, though the text is still selected.
+    await expect(chip).toHaveCount(0)
+    await shot(orcaPage, 'wiki-claim.png')
+    expect(
+      asked.some((entry) => entry.startsWith('search:') && entry.includes('calculation'))
+    ).toBe(true)
+    expect(asked).toContain('text:Ada Lovelace')
+    expect(checks()).toHaveLength(1)
+    expect(checks()[0]).toContain('Source 1: Ada Lovelace')
+
+    // Escape closes the card, not the reading view.
+    await orcaPage.keyboard.press('Escape')
+    await expect(card).toHaveCount(0)
+    await expect(view).toBeVisible()
+
+    // A footnote whose citation links its source: "Does the source say this?" reads that page.
+    await orcaPage.evaluate(() => window.getSelection()?.removeAllRanges())
+    const note = view.locator('[data-reading-note] button', { hasText: /^2$/ })
+    await note.scrollIntoViewIfNeeded()
+    await note.hover()
+    const notePeek = orcaPage.locator('[data-reading-peek="note"]')
+    await expect(notePeek).toContainText('Essinger, James. A Female Genius. 2014.')
+    await notePeek.locator('[data-reading-peek-check]').click()
+    await expect(card).toHaveAttribute('data-reading-claim', 'done', { timeout: 15_000 })
+    await expect(card.locator('[data-reading-claim-text]')).toHaveText(
+      'The notes ran longer than the paper they described.'
+    )
+    await expect(card.locator('[data-reading-claim-verdict="supported"]')).toHaveText(
+      'The source supports this'
+    )
+    await expect(card.locator('[data-reading-claim-quote] blockquote')).toHaveText(
+      'The notes ran longer than the paper they described, as James Essinger tells it.'
+    )
+    await expect(card.locator('[data-reading-claim-quote] button')).toHaveText('From 127.0.0.1 ↗')
+    await shot(orcaPage, 'wiki-claim-source.png')
+    expect(asked).toContain('source')
+    expect(checks()).toHaveLength(2)
+    // Only the page's visible text reaches the model: no menu, no styles.
+    expect(checks()[1]).not.toContain('Menu Shop Login')
+    expect(checks()[1]).not.toContain('color:red')
+    await card.locator('[data-reading-claim-head] button').click()
+    await expect(card).toHaveCount(0)
+
+    // ✦ Ask: the answer's section mark is a link that scrolls the view to that section.
+    const scroller = view.locator('[data-reading-scroller]')
+    await scroller.evaluate((node) => node.scrollTo(0, 0))
+    await orcaPage.locator('[data-tab-chat-button]:visible').first().click()
+    const input = orcaPage.locator('[data-tab-chat-input]')
+    await input.fill('Where is her legacy?')
+    await input.press('Enter')
+    const answer = orcaPage.locator('[data-tab-chat-turn="assistant"]')
+    const sectionLink = answer.locator('a', { hasText: '§ Legacy' })
+    await expect(sectionLink).toBeVisible({ timeout: 15_000 })
+    await sectionLink.click()
+    const legacy = view.locator('h2', { hasText: 'Legacy' })
+    await expect(legacy).toBeInViewport()
+    await expect.poll(() => scroller.evaluate((node) => node.scrollTop)).toBeGreaterThan(200)
+    await shot(orcaPage, 'wiki-ask-section.png')
   } finally {
     server.close()
   }

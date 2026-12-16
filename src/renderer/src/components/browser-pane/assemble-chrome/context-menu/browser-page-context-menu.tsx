@@ -14,6 +14,7 @@ import { issueBrowserGuestNavigation } from '../../host-guest/metadata/browser-g
 import { openLinkInNewBrowserTab } from '@/lib/browser/palette/open-client-hosted-link-beside-page'
 import { normalizeExternalBrowserUrl } from '../../../../../../shared/browser/navigation/browser-url'
 import { getRemoteRoutedOpenableExternalUrl } from '../../describe-page/browser-page-url-display'
+import { checkPageClaim } from '@/fleet/reading/reading-claim-client'
 import {
   BrowserPageContextMenuItems,
   type BrowserPageContextMenuActions
@@ -207,7 +208,16 @@ export function BrowserPageContextMenu({
     goBack: () => issueBrowserGuestNavigation(webviewRef.current, (webview) => webview.goBack()),
     goForward: () =>
       issueBrowserGuestNavigation(webviewRef.current, (webview) => webview.goForward()),
-    reload: onReload
+    reload: onReload,
+    // Forca fork: "Check on Wikipedia" for a selection (fleet/plans/wikipedia.md, step 4).
+    checkOnWikipedia: (text) =>
+      checkPageClaim({
+        browserPageId,
+        worktreeId,
+        text,
+        pageUrl: contextMenu.pageUrl,
+        at: contextMenu
+      })
   })
 
   return createPortal(

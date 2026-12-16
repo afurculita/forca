@@ -2,10 +2,12 @@
 // the user's Claude sign-in, and only when a reading view opens or the reader asks for "Simpler".
 import { defineMethod, notShared } from '../../core'
 import {
+  FleetReadingClaimParams,
   FleetReadingPlanParams,
   FleetReadingSimplerParams
 } from '../../../../../shared/rpc-contract/fleet/fleet-reading-params'
 import { planReading } from '../../../../fleet/reading/reading-plan'
+import { checkClaim } from '../../../../fleet/reading/reading-claim'
 import { simplifyReading } from '../../../../fleet/reading/reading-simpler'
 
 export const FLEET_READING_METHODS = [
@@ -29,6 +31,20 @@ export const FLEET_READING_METHODS = [
     params: FleetReadingSimplerParams,
     handler: async (request, context) =>
       simplifyReading(
+        {
+          getSettings: () => context.runtime.requireStore().getSettings(),
+          getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
+        },
+        request,
+        context.signal
+      )
+  }),
+  defineMethod({
+    name: 'fleetReading.checkClaim',
+    ...notShared('workspace'),
+    params: FleetReadingClaimParams,
+    handler: async (request, context) =>
+      checkClaim(
         {
           getSettings: () => context.runtime.requireStore().getSettings(),
           getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()

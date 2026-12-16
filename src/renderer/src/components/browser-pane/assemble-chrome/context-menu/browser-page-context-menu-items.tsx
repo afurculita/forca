@@ -50,6 +50,8 @@ export type BrowserPageContextMenuActions = {
   goBack: () => void
   goForward: () => void
   reload: () => void
+  /** Forca fork: checks the selection on Wikipedia; left out where the page is not in this window. */
+  checkOnWikipedia?: (text: string) => void
 }
 
 function searchLabelText(selection: string): string {
@@ -244,7 +246,14 @@ function buildMenuSections(
           })
           actions.openInNewTab(url, true)
         }
-      )
+      ),
+      ...(actions.checkOnWikipedia
+        ? [
+            item(t('fleet.reading.claim.title', 'Check on Wikipedia'), () =>
+              actions.checkOnWikipedia?.(selectionText)
+            )
+          ]
+        : [])
     ])
   }
   if (!editable && !linkUrl && !image && !selectionText) {
