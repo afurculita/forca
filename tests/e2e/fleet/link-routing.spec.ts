@@ -1,4 +1,7 @@
+import { mkdtempSync, writeFileSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import {
@@ -117,7 +120,7 @@ test('outside links go to the tab already open, and to the workspace of their re
       .poll(async () => (await getBrowserTabs(orcaPage, home)).some((tab) => tab.url === repoLink))
       .toBe(true)
 
-    // 3. A link no clue knows opens on screen, with no chip.
+    // 3. A link no clue knows opens on screen; its chip only offers to teach.
     await closeToasts(orcaPage)
     await sendLink(`${url}?unknown`)
     await expect
@@ -126,7 +129,132 @@ test('outside links go to the tab already open, and to the workspace of their re
       )
       .toBe(true)
     expect(await getActiveWorktreeId(orcaPage)).toBe(home)
-    await expect(chip).toHaveCount(0)
+    await expect(chip).toContainText('Opened here')
+  } finally {
+    server.close()
+  }
+})
+
+/** A made-up Arc folder: one route to a space named like the test project, one to Arc's last space. */
+function writeArcFolder(spaceName: string): string {
+  const folder = mkdtempSync(path.join(tmpdir(), 'forca-arc-'))
+  const route = (value: string, destination: unknown) => ({
+    id: value,
+    sourceComponents: [
+      { id: `${value}-c`, componentType: { urlMatch: { _0: { contains: {} }, _1: value } } }
+    ],
+    destination
+  })
+  writeFileSync(
+    path.join(folder, 'StorableLinkRouting.json'),
+    JSON.stringify({
+      rules: [
+        route('acme-docs', { space: { _0: { space: { _0: 'ARC-1' } } } }),
+        route('amazonaws.com', { space: { _0: { mostRecent: {} } } })
+      ],
+      defaultDestination: { littleArc: { _0: { mostRecent: {} } } },
+      version: 1
+    })
+  )
+  writeFileSync(
+    path.join(folder, 'StorableSidebar.json'),
+    JSON.stringify({
+      sidebarSyncState: {
+        spaceModels: ['ARC-1', { value: { id: 'ARC-1', title: spaceName, containerIDs: [] } }]
+      }
+    })
+  )
+  return folder
+}
+
+test('Settings › Links imports Arc rules, tries a link, and rules and the rule offer route links', async ({
+  electronApp,
+  orcaPage
+}, testInfo) => {
+  await waitForSessionReady(orcaPage)
+  const home = await waitForActiveWorktree(orcaPage)
+  const repoId = await makeSecondProject(orcaPage, 'acme')
+  const firstWorktreeOf = (id: string): Promise<string | null> =>
+    orcaPage.evaluate(
+      (repo) => window.__store?.getState().worktreesByRepo[repo]?.[0]?.id ?? null,
+      id
+    )
+  await expect.poll(() => firstWorktreeOf(repoId)).not.toBeNull()
+  const other = (await firstWorktreeOf(repoId)) ?? ''
+  const arcFolder = writeArcFolder('acme')
+  await electronApp.evaluate((_electron, folder) => {
+    process.env.FORCA_ARC_DATA_DIR = folder
+  }, arcFolder)
+  const { server, url } = await servePage()
+  const sendLink = (link: string) =>
+    electronApp.evaluate(({ app }, target) => {
+      app.emit('open-url', { preventDefault: () => undefined }, target)
+    }, link)
+  const savedRules = () =>
+    orcaPage.evaluate(
+      () =>
+        (JSON.parse(localStorage.getItem('forca.link-rules.v1') ?? '{}') as { rules?: unknown[] })
+          .rules?.length ?? 0
+    )
+
+  try {
+    // Settings › Links: import the Arc routes.
+    await switchToWorktree(orcaPage, home)
+    await orcaPage.evaluate(() => {
+      const state = window.__store?.getState()
+      state?.openSettingsTarget({ pane: 'appearance', repoId: null })
+      state?.openSettingsPage()
+    })
+    await orcaPage
+      .locator('[data-settings-sidebar]')
+      .getByRole('button', { name: 'Links', exact: true })
+      .click()
+    await orcaPage.getByRole('button', { name: 'Import from Arc…' }).click()
+    const dialog = orcaPage.getByTestId('fleet-arc-import')
+    await expect(dialog.getByTestId('fleet-arc-rule')).toHaveCount(2)
+    await expect(dialog.getByTestId('fleet-arc-rule').first()).toContainText('Arc space acme')
+    await orcaPage.screenshot({ path: testInfo.outputPath('arc-import.png') })
+    await dialog.getByRole('button', { name: 'Import 2 rules' }).click()
+    await expect(orcaPage.getByTestId('fleet-link-rule')).toHaveCount(2)
+    await expect.poll(savedRules).toBe(2)
+
+    // Try a link says where a link would go, and why.
+    await orcaPage.getByRole('textbox', { name: 'Link to try' }).fill(`${url}/acme-docs`)
+    await orcaPage.getByRole('button', { name: 'Try', exact: true }).click()
+    const result = orcaPage.getByTestId('fleet-try-link-result')
+    await expect(result).toContainText('Goes to acme')
+    await expect(result).toContainText('Your rule: contains "acme-docs"')
+    await orcaPage.screenshot({ path: testInfo.outputPath('links-settings.png') })
+    await orcaPage.evaluate(() => window.__store?.getState().closeSettingsPage())
+
+    // The imported rule routes an outside link to the acme space.
+    await closeToasts(orcaPage)
+    await sendLink(`${url}/acme-docs`)
+    await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(other)
+    const chip = orcaPage.getByTestId('fleet-link-landing-chip')
+    await expect(chip).toContainText('Your rule: contains "acme-docs"')
+
+    // Moving links of one site to acme twice offers a rule; Yes makes it.
+    for (const query of ['a', 'b']) {
+      await switchToWorktree(orcaPage, home)
+      await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(home)
+      // No closeToasts here: a chip has no close button, and the next link replaces it.
+      await sendLink(`${url}?${query}`)
+      await expect(chip).toContainText('Opened here')
+      await chip.getByRole('button', { name: 'Move' }).click()
+      await orcaPage.getByRole('menuitem', { name: 'acme · main' }).click()
+      await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(other)
+    }
+    const offer = orcaPage.getByTestId('fleet-link-rule-offer')
+    await expect(offer).toContainText('Always send 127.0.0.1 to acme?')
+    await offer.getByRole('button', { name: 'Yes' }).click()
+    await expect.poll(savedRules).toBe(3)
+
+    await switchToWorktree(orcaPage, home)
+    await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(home)
+    await sendLink(`${url}?c`)
+    await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(other)
+    await expect(chip).toContainText('Your rule: 127.0.0.1')
   } finally {
     server.close()
   }
