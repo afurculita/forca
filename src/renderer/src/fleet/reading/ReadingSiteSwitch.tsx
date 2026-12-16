@@ -5,14 +5,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { Switch } from '@/components/ui/switch'
 import { forgetReadingSite, rememberReadingSite, useReadingSites } from './reading-site-memory'
 
-export function ReadingSiteSwitch({
-  site,
-  onForget
-}: {
-  site: string
-  /** The page's own "Show as" pick goes back to "Auto" with the site's. */
-  onForget: () => void
-}): React.JSX.Element {
+export function ReadingSiteSwitch({ site }: { site: string }): React.JSX.Element {
   const t = useTranslate()
   const on = useReadingSites((s) => s.sites[site]?.auto === true)
   const label = t('fleet.reading.alwaysFor', 'Always for {{site}}', { site })
@@ -30,8 +23,8 @@ export function ReadingSiteSwitch({
             rememberReadingSite(site)
             return
           }
+          // Off stops the view opening by itself; a "Show as" pick stays until "Auto".
           forgetReadingSite(site)
-          onForget()
         }}
       />
     </label>

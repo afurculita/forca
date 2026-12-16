@@ -6,7 +6,7 @@ import { makeShapeStub, openPage, pickInMenu, setUpShapes, shot } from './readin
 
 // Forca fork only (fleet/plans/reading-mode.md, step 3, "Per-site memory built"): leaving a page
 // while in the reading view keeps its site, so the next readable page there opens in the view by
-// itself; Esc forgets the site; "Always for" in "Aa" shows and changes that; a "Show as" pick is
+// itself; Esc stops that (a "Show as" pick stays until Auto); "Always for" in "Aa" shows and changes that; a "Show as" pick is
 // kept for the site. All pages are on one local host. A fake `claude` answers with no plan.
 
 const { wrapperPath, prompts } = makeShapeStub()
@@ -177,6 +177,8 @@ test('a site read in the reading view opens that way next time', async ({ orcaPa
     // The next article of the site opens in the view by itself.
     await openPage(orcaPage, `${base}/d`, titleOf('d'))
     await expect(view.locator('h1')).toHaveText(titleOf('d'), { timeout: 15_000 })
+    // A, B, C and D each asked the model once; wait for D's call so the count is settled.
+    await expect.poll(() => prompts().length, { timeout: 15_000 }).toBe(4)
     const sent = prompts().length
 
     // The site's front page has nothing to read: it stays normal, and nothing is sent.
@@ -227,13 +229,25 @@ test('a site read in the reading view opens that way next time', async ({ orcaPa
     await expect(view.locator('h1')).toHaveText(titleOf('g'), { timeout: 15_000 })
     await expect(view).toHaveAttribute('data-reading-shape', 'product')
 
-    // Off forgets the site and its pick; closing the tab while in the view keeps the site again.
+    // Off stops the view opening by itself but keeps the pick; closing the tab while in the view
+    // keeps the site again.
     await view.locator('[data-reading-look-button]').click()
     await siteSwitch.click()
     await expect(siteSwitch).toHaveAttribute('aria-checked', 'false')
-    expect(await storedSite(orcaPage)).toBeNull()
+    expect(await storedSite(orcaPage)).toMatchObject({ auto: false, shape: 'product' })
     await orcaPage.keyboard.press('Escape')
-    await expect(view).toHaveAttribute('data-reading-shape', 'plain')
+    await expect(view).toHaveAttribute('data-reading-shape', 'product')
+    // Esc leaves on purpose: the view closes, the pick stays for the site.
+    await expect
+      .poll(() =>
+        orcaPage.evaluate(() => Boolean(document.activeElement?.closest('[data-reading-view]')))
+      )
+      .toBe(true)
+    await orcaPage.keyboard.press('Escape')
+    await expect(view).toHaveCount(0)
+    expect(await storedSite(orcaPage)).toMatchObject({ auto: false, shape: 'product' })
+    await button.click()
+    await expect(view).toHaveAttribute('data-reading-shape', 'product')
     await orcaPage.evaluate((wanted) => {
       const state = window.__store!.getState()
       const tabId = Object.entries(state.browserPagesByWorkspace).find(([, pages]) =>

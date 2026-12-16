@@ -7,7 +7,7 @@ import { useAppStore } from '@/store/index'
 import type { ReadingShape } from '../../../../shared/fleet/reading/reading-plan'
 import {
   READING_SITES_KEY,
-  forgetSite,
+  stopAutoOpen,
   leaveKeepsSite,
   parseReadingSites,
   readingSiteKey,
@@ -51,8 +51,9 @@ export function rememberReadingSite(host: string): void {
   useReadingSites.getState().update((sites) => rememberSite(sites, host, Date.now()))
 }
 
+/** The site stops opening in the view by itself; its "Show as" pick stays until "Auto". */
 export function forgetReadingSite(host: string): void {
-  useReadingSites.getState().update((sites) => forgetSite(sites, host))
+  useReadingSites.getState().update((sites) => stopAutoOpen(sites, host))
 }
 
 /** The "Show as" pick for the site of `url`; null goes back to the agent's choice. */
