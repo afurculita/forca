@@ -1,4 +1,6 @@
+import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
@@ -6,9 +8,20 @@ import { waitForSessionReady } from '../desktop/renderer-probes/store'
 
 // Forca fork only (fleet/plans/reading-mode.md, step 1): the local reading view of a web page.
 // A local server serves an article (with nav, ads and a footer around it) and a page with nothing
-// to read. No model is called in this step.
+// to read. No model is called: opening the view asks for the agent's layout (step 2), and a fake
+// `claude` answers with no plan, so the local view is what shows.
 
 const SCREENSHOTS = process.env.FORCA_E2E_SCREENSHOT_DIR
+
+const stubRoot = mkdtempSync(path.join(tmpdir(), 'forca-reading-'))
+const wrapperPath = path.join(stubRoot, 'claude')
+writeFileSync(
+  wrapperPath,
+  `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(
+    path.join(process.cwd(), 'tests', 'e2e', 'fleet', 'reading-plan-stub.cjs')
+  )} ${JSON.stringify(path.join(stubRoot, 'calls.jsonl'))} "$@"\n`
+)
+chmodSync(wrapperPath, 0o755)
 
 const PARAGRAPH = (n: number): string =>
   `<p>P${n}. Reading on a screen is easier when the page gets out of the way. ` +
@@ -104,7 +117,10 @@ test('reading mode shows a clean view of an article page', async ({ orcaPage }) 
   const view = orcaPage.locator('[data-reading-view]')
   try {
     await waitForSessionReady(orcaPage)
-    await orcaPage.evaluate(() => window.localStorage.removeItem('forca.reading.look'))
+    await orcaPage.evaluate(async (claude) => {
+      window.localStorage.removeItem('forca.reading.look')
+      await window.__store!.getState().updateSettings({ agentCmdOverrides: { claude } })
+    }, wrapperPath)
 
     // A page with nothing to read gets no book, even after the late second check.
     await openPage(orcaPage, `${base}/plain`, 'Sign in')

@@ -1,5 +1,5 @@
 // Forca fork: the reading view's text, drawn by React from plain blocks (fleet/plans/reading-mode.md,
-// step 1). No page HTML is ever put into Forca's DOM.
+// steps 1 and 2). No page HTML is ever put into Forca's DOM.
 import { useTranslate } from '@/i18n/use-translate'
 import {
   publishedLabel,
@@ -11,6 +11,7 @@ import {
 } from './reading-article'
 import { readMinutes } from './reading-math'
 import { READING_MONO, READING_SANS } from './reading-theme'
+import { ReadingCopyButton } from './ReadingCopyButton'
 
 type OnLink = (href: string) => void
 
@@ -92,10 +93,13 @@ const HEADING_CLASS: Record<number, string> = {
 
 export function ReadingBlockView({
   block,
-  onLink
+  onLink,
+  copyable = false
 }: {
   block: ReadingBlock
   onLink: OnLink
+  /** Docs shape: code blocks get a copy button. */
+  copyable?: boolean
 }): React.JSX.Element {
   const data = { 'data-reading-block': block.id }
   switch (block.kind) {
@@ -124,16 +128,25 @@ export function ReadingBlockView({
         </List>
       )
     }
-    case 'code':
-      return (
+    case 'code': {
+      const code = (
         <pre
-          {...data}
+          {...(copyable ? {} : data)}
           className="my-[1.2em] overflow-x-auto rounded-md bg-[color:var(--rd-code-bg)] px-4 py-3 text-[0.8em] leading-[1.55]"
           style={{ fontFamily: READING_MONO }}
         >
           <code>{block.text}</code>
         </pre>
       )
+      return copyable ? (
+        <div {...data} className="relative">
+          {code}
+          <ReadingCopyButton text={block.text} />
+        </div>
+      ) : (
+        code
+      )
+    }
     case 'table':
       return (
         <div {...data} className="my-[1.2em] overflow-x-auto">

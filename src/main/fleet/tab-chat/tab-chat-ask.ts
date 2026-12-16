@@ -75,7 +75,8 @@ export async function askEnglishLine(
   return answer
 }
 
-async function runHaiku(
+/** One Haiku call on a lane; the reading view's layout plan uses it too. */
+export async function runHaiku(
   host: TabChatHost,
   lane: string,
   prompt: string,

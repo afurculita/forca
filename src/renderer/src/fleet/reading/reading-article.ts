@@ -1,17 +1,14 @@
 // Forca fork: the reading view's article, built from what the page sent back (fleet/plans/reading-mode.md,
 // step 1). The page is not trusted: every field is checked, and only http/https links are kept.
 
-export const READING_BLOCK_KINDS = [
-  'heading',
-  'para',
-  'list',
-  'code',
-  'table',
-  'figure',
-  'quote'
-] as const
+import {
+  READING_PLAN_BLOCK_KINDS,
+  type ReadingPlanBlockKind
+} from '../../../../shared/fleet/reading/reading-plan'
 
-export type ReadingBlockKind = (typeof READING_BLOCK_KINDS)[number]
+// One list of kinds for the view and the agent's plan (step 2).
+export const READING_BLOCK_KINDS = READING_PLAN_BLOCK_KINDS
+export type ReadingBlockKind = ReadingPlanBlockKind
 
 export type ReadingLink = { text: string; href: string }
 

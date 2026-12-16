@@ -1,5 +1,5 @@
 // Forca fork: opening and leaving a page's reading view (📖 button, ⌥R, Esc), and the readable
-// check (fleet/plans/reading-mode.md, step 1). Everything fails quietly: a page that cannot be read
+// check (fleet/plans/reading-mode.md, steps 1 and 2). Everything fails quietly: a page that cannot be read
 // just keeps showing itself.
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
@@ -7,6 +7,8 @@ import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-re
 import { toReadingArticle } from './reading-article'
 import { EXTRACT_SCRIPT, READERABLE_SCRIPT, scrollPageScript } from './reading-guest-scripts'
 import { useReading } from './reading-store'
+import { cachedReadingPlan, readingPlanKey } from './reading-plan-cache'
+import { shapeReading } from './reading-plan-client'
 
 const CHECK_TIMEOUT_MS = 3000
 const EXTRACT_TIMEOUT_MS = 8000
@@ -79,7 +81,13 @@ export async function openReading(pageId: string): Promise<boolean> {
     if (!article) {
       return false
     }
-    useReading.getState().show(pageId, article)
+    // A kept plan applies at once; otherwise the agent shapes the page while it is read.
+    const key = readingPlanKey(article)
+    const cached = cachedReadingPlan(key, article)
+    useReading.getState().show(pageId, article, cached)
+    if (!cached && article.blocks.length > 0) {
+      void shapeReading(pageId, article, key)
+    }
     return true
   } finally {
     opening.delete(pageId)

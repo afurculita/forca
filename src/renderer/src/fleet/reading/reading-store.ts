@@ -1,16 +1,30 @@
-// Forca fork: reading mode state per browser page (fleet/plans/reading-mode.md, step 1): whether
-// the page has something to read, and the article of each page whose reading view is open.
+// Forca fork: reading mode state per browser page (fleet/plans/reading-mode.md, steps 1 and 2):
+// whether the page has something to read, the article of each open reading view, and the agent's
+// layout plan for it.
 import { create } from 'zustand'
+import type { ReadingPlan, ReadingShape } from '../../../../shared/fleet/reading/reading-plan'
 import type { ReadingArticle } from './reading-article'
+
+/** A plan on screen. `late` when it came after the view showed: its parts fade in. */
+export type ShownReadingPlan = { plan: ReadingPlan; late: boolean }
 
 type ReadingState = {
   /** Browser page id -> the readable check said yes. */
   readable: Record<string, true>
   /** Browser page id -> the article its open reading view shows. */
   open: Record<string, ReadingArticle>
+  /** Browser page id -> the agent's plan for its open view. */
+  plans: Record<string, ShownReadingPlan>
+  /** Browser page id -> the plan is being made (the thin line under the book). */
+  shaping: Record<string, true>
+  /** Browser page id -> the shape picked by hand in "Aa" for its open view. */
+  shownAs: Record<string, ReadingShape>
   setReadable: (pageId: string, readable: boolean) => void
-  show: (pageId: string, article: ReadingArticle) => void
+  show: (pageId: string, article: ReadingArticle, plan?: ReadingPlan | null) => void
   hide: (pageId: string) => void
+  setPlan: (pageId: string, plan: ReadingPlan) => void
+  setShaping: (pageId: string, shaping: boolean) => void
+  setShownAs: (pageId: string, shape: ReadingShape) => void
 }
 
 function without<T>(record: Record<string, T>, key: string): Record<string, T> {
@@ -25,6 +39,9 @@ function without<T>(record: Record<string, T>, key: string): Record<string, T> {
 export const useReading = create<ReadingState>((set) => ({
   readable: {},
   open: {},
+  plans: {},
+  shaping: {},
+  shownAs: {},
   setReadable: (pageId, readable) =>
     set((state) =>
       readable === (state.readable[pageId] === true)
@@ -35,7 +52,38 @@ export const useReading = create<ReadingState>((set) => ({
               : without(state.readable, pageId)
           }
     ),
-  show: (pageId, article) => set((state) => ({ open: { ...state.open, [pageId]: article } })),
+  show: (pageId, article, plan) =>
+    set((state) => ({
+      open: { ...state.open, [pageId]: article },
+      plans: plan
+        ? { ...state.plans, [pageId]: { plan, late: false } }
+        : without(state.plans, pageId),
+      shownAs: without(state.shownAs, pageId)
+    })),
   hide: (pageId) =>
-    set((state) => (pageId in state.open ? { open: without(state.open, pageId) } : state))
+    set((state) =>
+      pageId in state.open
+        ? {
+            open: without(state.open, pageId),
+            plans: without(state.plans, pageId),
+            shownAs: without(state.shownAs, pageId)
+          }
+        : state
+    ),
+  setPlan: (pageId, plan) =>
+    set((state) =>
+      pageId in state.open ? { plans: { ...state.plans, [pageId]: { plan, late: true } } } : state
+    ),
+  setShaping: (pageId, shaping) =>
+    set((state) =>
+      shaping === (state.shaping[pageId] === true)
+        ? state
+        : {
+            shaping: shaping ? { ...state.shaping, [pageId]: true } : without(state.shaping, pageId)
+          }
+    ),
+  setShownAs: (pageId, shape) =>
+    set((state) =>
+      pageId in state.open ? { shownAs: { ...state.shownAs, [pageId]: shape } } : state
+    )
 }))
