@@ -1,6 +1,6 @@
 import { readlink } from 'node:fs/promises'
 import { runProcess } from '@orca/process-host'
-import { ipcMain } from 'electron'
+import { BrowserWindow, ipcMain } from 'electron'
 import { listRegisteredPtys } from '../../memory/pty-registry'
 import {
   FLEET_DEV_SERVER_CHANNELS,
@@ -13,6 +13,7 @@ import {
   parseProcessRows
 } from './dev-server-process'
 import { hostIsThisMac } from './host-is-this-mac'
+import { setFleetPortClashSink } from './port-clash'
 
 const PS_TIMEOUT_MS = 3_000
 
@@ -101,4 +102,12 @@ export function registerDevServerInfoIpc(): void {
   ipcMain.handle(FLEET_DEV_SERVER_CHANNELS.hostIsThisMac, (_event, host: unknown) =>
     typeof host === 'string' ? hostIsThisMac(host) : false
   )
+  // A server that failed on a taken port: every window may hold its terminal (LOCAL-260).
+  setFleetPortClashSink((event) => {
+    for (const window of BrowserWindow.getAllWindows()) {
+      if (!window.isDestroyed()) {
+        window.webContents.send(FLEET_DEV_SERVER_CHANNELS.portClash, event)
+      }
+    }
+  })
 }

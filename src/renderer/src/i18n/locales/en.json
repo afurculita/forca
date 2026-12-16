@@ -38116,6 +38116,21 @@
       "component": "Component: {{name}}",
       "noSourceHelp": "The page did not say which file made it. A dev build of React, Vue or Svelte does.",
       "opened": "Opened {{file}}:{{line}}"
+    },
+    "portClash": {
+      "title": "Port {{port}} is taken",
+      "failed": "The server in {{workspace}} could not start.",
+      "heldBySame": "An older server in this workspace holds it.",
+      "heldByWorkspace": "The server in {{workspace}} holds it.",
+      "heldByProgram": "Another program ({{name}}) holds it.",
+      "unknownProgram": "unknown",
+      "heldByUnknown": "Something outside the workspaces holds it.",
+      "runOn": "Run on :{{port}}",
+      "stopAndRetry": "Stop it and retry",
+      "goTo": "Go to {{workspace}}",
+      "dismiss": "Dismiss",
+      "terminalBusy": "Its terminal still runs something. Stop that first.",
+      "runningOn": "Running it again on :{{port}} (PORT={{port}})."
     }
   },
   "projectSetup": {

@@ -116,7 +116,8 @@ function killListener(listener: StoppablePort): ReturnType<typeof killWorkspaceP
   })
 }
 
-export async function stopDevServer(port: WorkspacePort): Promise<void> {
+/** Stops the server on `port`. True when it stopped; a toast says what happened either way. */
+export async function stopDevServer(port: WorkspacePort): Promise<boolean> {
   // Why: main stops a pid only while it still owns the port. After a restart the badge can hold
   // the old process for a few seconds; that try is refused, and a fresh scan finds the new one.
   // Trying the known pid first saves a full port scan, which is slow on a busy machine.
@@ -129,13 +130,13 @@ export async function stopDevServer(port: WorkspacePort): Promise<void> {
           value: port.port
         })
       )
-      return
+      return false
     }
     result = await killListener(listener)
   }
   if (!result.ok) {
     toast.error(result.reason)
-    return
+    return false
   }
   toast.success(
     translate('fleet.devBadge.stopped', 'Stopped the server on :{{value}}', { value: port.port })
@@ -147,6 +148,7 @@ export async function stopDevServer(port: WorkspacePort): Promise<void> {
     getWorkspacePortScansByKey: () => useAppStore.getState().workspacePortScansByKey,
     setWorkspacePortScanRefreshing: state.setWorkspacePortScanRefreshing
   })
+  return true
 }
 
 export function copyDevServerAddress(port: WorkspacePort): void {
