@@ -1,23 +1,45 @@
-// Forca fork: the Memory page's changes that answer with a toast: Forget offers Undo, and a refused
-// save says why.
+// Forca fork: the Memory page's changes. Each runs once at a time (a second click waits for the
+// first), refreshes the page after, and says what went wrong where the person is looking.
+import { useCallback, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { memoryErrorMessage } from '@/components/settings/memory/memory-settings-rpc'
 import { memoryPageRpc } from './memory-page-rpc'
 
-/** Runs a change, then refreshes the page; a failure shows as a toast. */
-export async function memoryChange(
-  work: () => Promise<unknown>,
+export type MemoryOutcome<T> = { ok: true; value: T } | { ok: false; error: string }
+
+/** Runs `work`, then refreshes the page. Never throws: a failure comes back as its message. */
+export async function memoryChange<T>(
+  work: () => Promise<T>,
   refresh: () => Promise<void>
-): Promise<boolean> {
+): Promise<MemoryOutcome<T>> {
   try {
-    await work()
-    await refresh()
-    return true
+    const value = await work()
+    await refresh().catch(() => undefined)
+    return { ok: true, value }
   } catch (caught) {
-    toast.error(memoryErrorMessage(caught))
-    return false
+    return { ok: false, error: memoryErrorMessage(caught) }
   }
+}
+
+/** A component's changes, one at a time: `busy` is true while one runs, and extra clicks are dropped. */
+export function useMemoryBusy() {
+  const running = useRef(false)
+  const [busy, setBusy] = useState(false)
+  const run = useCallback(async <T>(work: () => Promise<T>): Promise<T | undefined> => {
+    if (running.current) {
+      return undefined
+    }
+    running.current = true
+    setBusy(true)
+    try {
+      return await work()
+    } finally {
+      running.current = false
+      setBusy(false)
+    }
+  }, [])
+  return { busy, run }
 }
 
 export async function forgetWithUndo(
@@ -25,36 +47,44 @@ export async function forgetWithUndo(
   fact: { words: string; text: string },
   refresh: () => Promise<void>
 ): Promise<void> {
-  let historyId: string | null = null
-  const done = await memoryChange(async () => {
-    historyId = (await memoryPageRpc.forget(scopeKey, fact.words)).historyId ?? null
-  }, refresh)
-  if (!done) {
+  const done = await memoryChange(
+    async () => (await memoryPageRpc.forget(scopeKey, fact.words)).historyId ?? null,
+    refresh
+  )
+  if (!done.ok) {
+    toast.error(done.error)
     return
   }
+  const historyId = done.value
   const short = fact.text.length > 60 ? `${fact.text.slice(0, 57)}…` : fact.text
   toast(translate('fleet.memoryPage.forgot', 'Forgot “{{fact}}”', { fact: short }), {
     action: historyId
       ? {
           label: translate('fleet.memoryPage.undo', 'Undo'),
           onClick: () => {
-            const id = historyId
-            if (id) {
-              void memoryChange(() => memoryPageRpc.undo(id), refresh)
-            }
+            void memoryChange(() => memoryPageRpc.undo(historyId), refresh).then((undone) => {
+              if (!undone.ok) {
+                toast.error(undone.error)
+              }
+            })
           }
         }
       : undefined
   })
 }
 
-/** What the person sees when a save is refused rather than an error. */
+/** Why a save did not land, or null when it did. */
 export function refusedMessage(result: unknown): string | null {
   const status =
     typeof result === 'object' && result !== null && 'status' in result ? result.status : null
   return status === 'refused'
     ? translate('fleet.memoryPage.refused', 'Not saved: it repeats a fact, or looks like a secret.')
-    : status === 'inbox'
-      ? translate('fleet.memoryPage.queued', 'Waiting in your inbox for your OK.')
-      : null
+    : null
+}
+
+/** A save the inbox holds for the person's OK. */
+export function queuedForInbox(result: unknown): boolean {
+  return typeof result === 'object' && result !== null && 'status' in result
+    ? result.status === 'inbox'
+    : false
 }

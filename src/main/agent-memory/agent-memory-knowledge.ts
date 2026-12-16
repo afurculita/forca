@@ -4,9 +4,11 @@
 import { rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
+  type AgentMemoryKnowledgeMatch,
   type AgentMemoryKnowledgeNote,
   freeKnowledgeNoteName,
   isKnowledgeNoteName,
+  knowledgeNoteMatch,
   knowledgeNoteName,
   knowledgeNoteSnippet,
   knowledgeNoteTitle
@@ -44,6 +46,18 @@ export function createAgentMemoryKnowledge(deps: { files: AgentMemoryFiles; root
   return {
     list,
     read: async (name: string): Promise<string | null> => files.read(pathOf(name)),
+
+    /** Notes holding every word of `query` anywhere in their text, newest first. */
+    search: async (query: string): Promise<AgentMemoryKnowledgeMatch[]> => {
+      const words = query.split(/\s+/).filter(Boolean)
+      const found = await Promise.all(
+        (await list()).map(async (note) => {
+          const line = knowledgeNoteMatch((await files.read(pathOf(note.name))) ?? '', words)
+          return line === null ? null : { name: note.name, title: note.title, line }
+        })
+      )
+      return found.filter((match) => match !== null)
+    },
 
     /** Saves a note: over `name` when given, else as a new file named after `title`. */
     write: async (input: { name?: string; title?: string; text: string }): Promise<string> => {

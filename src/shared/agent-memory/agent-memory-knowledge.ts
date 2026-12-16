@@ -52,3 +52,31 @@ export function freeKnowledgeNoteName(name: string, taken: ReadonlySet<string>):
   }
   return `${base}-${n}.md`
 }
+
+/** A note found by words: the line that holds most of them stands for it. */
+export type AgentMemoryKnowledgeMatch = { name: string; title: string; line: string }
+
+/**
+ * The line to show when `text` holds every word (any case), anywhere in the note; null when a
+ * word is missing. The line holding the most words wins, the first one on a tie.
+ */
+export function knowledgeNoteMatch(text: string, words: readonly string[]): string | null {
+  const lower = words.map((word) => word.toLowerCase()).filter(Boolean)
+  if (lower.length === 0 || !lower.every((word) => text.toLowerCase().includes(word))) {
+    return null
+  }
+  let best = ''
+  let most = 0
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.replace(/^[#\-*>\s]+/, '').trim()
+    // A heading counts a little less, so a line of prose that holds as much wins.
+    const held =
+      lower.filter((word) => line.toLowerCase().includes(word)).length -
+      (raw.trimStart().startsWith('#') ? 0.5 : 0)
+    if (held > most) {
+      best = line
+      most = held
+    }
+  }
+  return best.slice(0, 160)
+}

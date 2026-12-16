@@ -96,8 +96,9 @@ export const MemoryOverview = lazyZodSchema(() => z.object({ workspaceId: Option
 /** Forca fork: the general knowledge base's notes (only the person writes or deletes them). */
 export const MemoryKnowledge = lazyZodSchema(() =>
   z.object({
-    action: z.enum(['list', 'read', 'write', 'delete']),
+    action: z.enum(['list', 'read', 'search', 'write', 'delete']),
     name: OptionalString,
+    query: z.string().max(500).optional(),
     title: z.string().trim().min(1).max(120).optional(),
     text: z.string().max(200_000).optional()
   })

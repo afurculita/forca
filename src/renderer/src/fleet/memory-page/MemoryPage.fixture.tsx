@@ -1,6 +1,10 @@
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import type { AgentMemoryOverview } from '../../../../shared/agent-memory/agent-memory-overview-types'
 import { mergeAgentMemoryTopics } from '../../../../shared/agent-memory/agent-memory-topics'
+import {
+  knowledgeNoteMatch,
+  knowledgeNoteTitle
+} from '../../../../shared/agent-memory/agent-memory-knowledge'
 import { MemoryPageBody } from './MemoryPage'
 import type { MemoryKnowledgeRpc } from './memory-page-rpc'
 
@@ -81,9 +85,21 @@ export const youHome = defineFixture({
   render: () => <MemoryPageBody overview={overview} refresh={refresh} initialView={onYou} />
 })
 
-// A topic open in its panel: facts with their kind, when agents read it, and an add box.
+// A topic open in the column beside the cards: facts with their kind, and when agents read it.
 export const topicOpen = defineFixture({
   width: 1200,
+  render: () => (
+    <MemoryPageBody
+      overview={overview}
+      refresh={refresh}
+      initialView={{ ...onYou, topic: 'tools-setup' }}
+    />
+  )
+})
+
+// A narrow window: the open topic takes the place of the cards, with a way back to all topics.
+export const topicOpenNarrow = defineFixture({
+  width: 860,
   render: () => (
     <MemoryPageBody
       overview={overview}
@@ -133,6 +149,11 @@ const notes: Record<string, string> = {
 }
 const knowledgeRpc: MemoryKnowledgeRpc = {
   list: async () => overview.knowledge ?? [],
+  search: async (query) =>
+    Object.entries(notes).flatMap(([name, text]) => {
+      const found = knowledgeNoteMatch(text, query.split(/\s+/))
+      return found === null ? [] : [{ name, title: knowledgeNoteTitle(name, text), line: found }]
+    }),
   read: async (name) => notes[name] ?? '',
   write: async (note) => note.name ?? 'new.md',
   remove: async () => undefined
@@ -146,6 +167,19 @@ export const generalNotes = defineFixture({
       overview={overview}
       refresh={refresh}
       initialView={{ kind: 'notes', note: 'release-checklist.md' }}
+      knowledgeRpc={knowledgeRpc}
+    />
+  )
+})
+
+// Search: facts from every shelf and notes by their full text, the words marked.
+export const search = defineFixture({
+  width: 1200,
+  render: () => (
+    <MemoryPageBody
+      overview={overview}
+      refresh={refresh}
+      initialQuery="release"
       knowledgeRpc={knowledgeRpc}
     />
   )

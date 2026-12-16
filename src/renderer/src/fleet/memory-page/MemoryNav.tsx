@@ -4,16 +4,13 @@ import { BookOpen, History, Inbox, Search, Settings } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { appStoreActions } from '@/store/actions'
-import { memoryInk } from './memory-page-look'
 import type { MemoryShelf } from './memory-page-shelves'
 
 export type MemoryView =
-  | { kind: 'shelf'; key: string; topic?: string | null }
+  | { kind: 'shelf'; key: string; topic?: string | null; highlight?: string | null }
   | { kind: 'notes'; note?: string | null }
   | { kind: 'inbox' }
   | { kind: 'history' }
-
-const PROJECT_TONES = [1, 4, 2, 3, 5] as const
 
 const itemClass = (on: boolean): string =>
   cn(
@@ -62,12 +59,16 @@ export function MemoryNav({
     appStoreActions.openSettingsPage()
   }
   return (
-    <nav className="flex w-[232px] shrink-0 flex-col gap-0.5 border-r border-border bg-card/60 px-2.5 py-3.5">
+    <nav
+      aria-label={t('fleet.memoryPage.title', 'Memory')}
+      className="flex w-[232px] shrink-0 flex-col gap-0.5 border-r border-border bg-card/60 px-2.5 py-3.5 @max-[60rem]/rail-page:w-[184px]"
+    >
       <label className="mb-2 flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 py-1.5 text-muted-foreground focus-within:border-ring">
         <Search className="size-3.5 shrink-0" />
         <input
           value={query}
           onChange={(event) => onQuery(event.target.value)}
+          aria-label={t('fleet.memoryPage.search', 'Search memory & notes')}
           onKeyDown={(event) => {
             if (event.key === 'Escape') {
               onQuery('')
@@ -82,9 +83,10 @@ export function MemoryNav({
         <button
           type="button"
           className={itemClass(on('shelf', you.key))}
+          aria-current={on('shelf', you.key) ? 'page' : undefined}
           onClick={() => onView({ kind: 'shelf', key: you.key })}
         >
-          <span className="grid size-[18px] place-items-center rounded-full bg-gradient-to-br from-[var(--callout-note)] to-[var(--callout-important)] text-[9px] font-semibold text-white">
+          <span className="grid size-[18px] place-items-center rounded-full bg-muted text-[9px] font-semibold text-foreground">
             {t('fleet.memoryPage.youInitial', 'Y')}
           </span>
           {t('fleet.memoryPage.you', 'You')}
@@ -92,31 +94,32 @@ export function MemoryNav({
         </button>
       ) : null}
       <Section>{t('fleet.memoryPage.projects', 'Projects')}</Section>
-      {projects.map((shelf, index) => (
-        <button
-          key={shelf.key}
-          type="button"
-          className={itemClass(on('shelf', shelf.key))}
-          onClick={() => onView({ kind: 'shelf', key: shelf.key })}
-        >
-          <span
-            className="size-2 shrink-0 rounded-[3px]"
-            style={{ background: memoryInk(PROJECT_TONES[index % PROJECT_TONES.length]) }}
-          />
-          <span className="truncate">{shelf.label}</span>
-          {shelf.key === current ? (
-            <span className="ml-auto rounded bg-[color-mix(in_srgb,var(--status-success)_18%,transparent)] px-1.5 text-[9.5px] text-[var(--status-success)]">
-              {t('fleet.memoryPage.current', 'current')}
-            </span>
-          ) : (
-            <Count value={shelf.factCount} />
-          )}
-        </button>
-      ))}
+      <div className="-mx-1 flex max-h-[40%] min-h-0 flex-col gap-0.5 overflow-y-auto px-1">
+        {projects.map((shelf) => (
+          <button
+            key={shelf.key}
+            type="button"
+            className={itemClass(on('shelf', shelf.key))}
+            aria-current={on('shelf', shelf.key) ? 'page' : undefined}
+            onClick={() => onView({ kind: 'shelf', key: shelf.key })}
+          >
+            <span className="size-1.5 shrink-0 rounded-full bg-muted-foreground/60" />
+            <span className="truncate">{shelf.label}</span>
+            {shelf.key === current ? (
+              <span className="ml-auto shrink-0 rounded border border-border px-1.5 text-[9.5px] text-muted-foreground">
+                {t('fleet.memoryPage.current', 'current')}
+              </span>
+            ) : (
+              <Count value={shelf.factCount} />
+            )}
+          </button>
+        ))}
+      </div>
       <Section>{t('fleet.memoryPage.knowledge', 'Knowledge')}</Section>
       <button
         type="button"
         className={itemClass(on('notes'))}
+        aria-current={on('notes') ? 'page' : undefined}
         onClick={() => onView({ kind: 'notes' })}
       >
         <BookOpen className="size-4 shrink-0" />
@@ -127,6 +130,7 @@ export function MemoryNav({
       <button
         type="button"
         className={itemClass(on('inbox'))}
+        aria-current={on('inbox') ? 'page' : undefined}
         onClick={() => onView({ kind: 'inbox' })}
       >
         <Inbox className="size-4 shrink-0" />
@@ -140,6 +144,7 @@ export function MemoryNav({
       <button
         type="button"
         className={itemClass(on('history'))}
+        aria-current={on('history') ? 'page' : undefined}
         onClick={() => onView({ kind: 'history' })}
       >
         <History className="size-4 shrink-0" />

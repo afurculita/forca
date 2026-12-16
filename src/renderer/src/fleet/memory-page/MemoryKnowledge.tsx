@@ -7,39 +7,63 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { CommentMarkdownAsync } from '@/components/comment-markdown/comment-markdown-lazy'
+import { memoryErrorMessage } from '@/components/settings/memory/memory-settings-rpc'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { AgentMemoryKnowledgeNote } from '../../../../shared/agent-memory/agent-memory-knowledge'
-import { memoryChange } from './memory-page-actions'
+import { memoryChange, useMemoryBusy } from './memory-page-actions'
+import { dropMemoryDraft, hasMemoryDraft, keepMemoryDraft, memoryDraft } from './memory-page-drafts'
 import { type MemoryKnowledgeRpc, memoryPageRpc } from './memory-page-rpc'
 import { memoryDayLabel } from './memory-page-shelves'
 
-type Open = { name: string; text: string; editing: boolean; draft: string; deleting: boolean }
-
 // Drops the note's own "# Title" line: the page shows the title above it.
 const bodyOf = (text: string): string => text.replace(/^#\s+.*(?:\r?\n)+/, '')
+const draftKey = (name: string): string => `note:${name}`
 
 export function MemoryKnowledge({
   rpc = memoryPageRpc.knowledge,
   initialNote = null,
+  synced,
   refresh
 }: {
   /** The calls behind the view; fixtures pass their own. */
   rpc?: MemoryKnowledgeRpc
   initialNote?: string | null
+  /** Whether the memory syncs to the person's other machines. */
+  synced: boolean
   /** Tells the page a note changed (its count and search). */
   refresh: () => Promise<void>
 }): React.JSX.Element {
   const t = useTranslate()
   const [notes, setNotes] = useState<AgentMemoryKnowledgeNote[] | null>(null)
-  const [open, setOpen] = useState<Open | null>(null)
+  const [open, setOpen] = useState<{ name: string; text: string } | null>(null)
+  // The open note's unsaved text; undefined when it is read, not edited.
+  const [draft, setDraft] = useState<string | undefined>(undefined)
+  const [deleting, setDeleting] = useState(false)
   const [naming, setNaming] = useState<string | null>(null)
+  const [failed, setFailed] = useState<{ message: string; retry: () => void } | null>(null)
+  const { busy, run } = useMemoryBusy()
 
-  const reload = useCallback(async () => setNotes(await rpc.list()), [rpc])
+  const reload = useCallback(async () => {
+    try {
+      setNotes(await rpc.list())
+      setFailed(null)
+    } catch (caught) {
+      setFailed({ message: memoryErrorMessage(caught), retry: () => void reload() })
+    }
+  }, [rpc])
   const show = useCallback(
     async (name: string, editing = false) => {
-      const text = await rpc.read(name)
-      setOpen({ name, text, editing, draft: text, deleting: false })
+      try {
+        const text = await rpc.read(name)
+        setOpen({ name, text })
+        // A draft left earlier comes back, so leaving the note never lost it.
+        setDraft(memoryDraft(draftKey(name)) ?? (editing ? text : undefined))
+        setDeleting(false)
+        setFailed(null)
+      } catch (caught) {
+        setFailed({ message: memoryErrorMessage(caught), retry: () => void show(name, editing) })
+      }
     },
     [rpc]
   )
@@ -54,31 +78,60 @@ export function MemoryKnowledge({
     await reload()
     await refresh()
   }
+  const report = (message: string, retry: () => void): void => setFailed({ message, retry })
+  const edit = (name: string, text: string | undefined): void => {
+    setDraft(text)
+    if (text === undefined) {
+      dropMemoryDraft(draftKey(name))
+    } else {
+      keepMemoryDraft(draftKey(name), text)
+    }
+  }
   const create = (): void => {
     const title = naming?.trim()
     setNaming(null)
-    if (title) {
-      void memoryChange(async () => {
-        const name = await rpc.write({ title, text: `# ${title}\n\n` })
-        await show(name, true)
-      }, after)
-    }
-  }
-  const save = (note: Open): void => {
-    void memoryChange(async () => {
-      await rpc.write({ name: note.name, text: note.draft })
-      setOpen({ ...note, text: note.draft, editing: false })
-    }, after)
-  }
-  const remove = (note: Open): void => {
-    if (!note.deleting) {
-      setOpen({ ...note, deleting: true })
+    if (!title) {
       return
     }
-    void memoryChange(async () => {
-      await rpc.remove(note.name)
-      setOpen(null)
-    }, after)
+    void run(async () => {
+      const made = await memoryChange(() => rpc.write({ title, text: `# ${title}\n\n` }), after)
+      if (made.ok) {
+        await show(made.value, true)
+      } else {
+        report(made.error, () => {
+          setNaming(title)
+        })
+      }
+    })
+  }
+  const save = (name: string, text: string): void => {
+    void run(async () => {
+      const saved = await memoryChange(() => rpc.write({ name, text }), after)
+      if (saved.ok) {
+        edit(name, undefined)
+        setOpen({ name, text })
+        setFailed(null)
+      } else {
+        report(saved.error, () => save(name, text))
+      }
+    })
+  }
+  const remove = (name: string): void => {
+    if (!deleting) {
+      setDeleting(true)
+      return
+    }
+    void run(async () => {
+      const gone = await memoryChange(() => rpc.remove(name), after)
+      if (gone.ok) {
+        dropMemoryDraft(draftKey(name))
+        setOpen(null)
+        setDraft(undefined)
+        setFailed(null)
+      } else {
+        report(gone.error, () => remove(name))
+      }
+    })
   }
   const meta = notes?.find((note) => note.name === open?.name)
 
@@ -101,10 +154,30 @@ export function MemoryKnowledge({
           {t('fleet.memoryPage.notesWho', 'Every agent can search these. Only you change them.')}
         </p>
       </header>
-      <div className="grid min-h-[470px] grid-cols-[250px_1fr] overflow-hidden rounded-xl border border-border">
-        <nav className="flex flex-col gap-0.5 border-r border-border bg-card p-2">
+      {failed ? (
+        <div
+          role="alert"
+          className="mb-3 flex items-center gap-3 rounded-lg border border-destructive/40 px-3 py-2 text-[13px] text-destructive"
+        >
+          <span className="min-w-0 flex-1">{failed.message}</span>
+          <Button size="sm" variant="outline" onClick={failed.retry}>
+            {t('fleet.memoryPage.retry', 'Try again')}
+          </Button>
+        </div>
+      ) : null}
+      <div className="grid min-h-[470px] grid-cols-[250px_1fr] overflow-hidden rounded-xl border border-border @max-[60rem]/rail-page:min-h-0 @max-[60rem]/rail-page:grid-cols-1">
+        <nav
+          aria-label={t('fleet.memoryPage.notes', 'General notes')}
+          className="flex flex-col gap-0.5 overflow-y-auto border-r border-border bg-card p-2 @max-[60rem]/rail-page:max-h-56 @max-[60rem]/rail-page:border-r-0 @max-[60rem]/rail-page:border-b"
+        >
           {naming === null ? (
-            <Button size="sm" variant="outline" className="mb-1.5" onClick={() => setNaming('')}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="mb-1.5"
+              disabled={busy}
+              onClick={() => setNaming('')}
+            >
               <Plus className="size-3.5" />
               {t('fleet.memoryPage.newNote', 'New note')}
             </Button>
@@ -126,6 +199,11 @@ export function MemoryKnowledge({
               className="mb-1.5 h-8"
             />
           )}
+          {notes === null && !failed ? (
+            <p className="px-2.5 py-2 text-xs text-muted-foreground">
+              {t('fleet.memoryPage.notesLoading', 'Reading the notes…')}
+            </p>
+          ) : null}
           {(notes ?? []).map((note) => (
             <button
               key={note.name}
@@ -137,7 +215,14 @@ export function MemoryKnowledge({
                 open?.name === note.name && 'bg-accent'
               )}
             >
-              <span className="block truncate text-[13px] font-medium">{note.title}</span>
+              <span className="flex items-center gap-1.5 text-[13px] font-medium">
+                <span className="truncate">{note.title}</span>
+                {hasMemoryDraft(draftKey(note.name)) ? (
+                  <span className="shrink-0 text-[10.5px] font-normal text-muted-foreground">
+                    {t('fleet.memoryPage.unsaved', 'unsaved')}
+                  </span>
+                ) : null}
+              </span>
               <span className="block truncate text-[11.5px] text-muted-foreground">
                 {note.snippet || memoryDayLabel(note.updated.slice(0, 10))}
               </span>
@@ -155,33 +240,46 @@ export function MemoryKnowledge({
                     })
                   : null}
                 <span className="rounded-full border border-border px-2 py-px">
-                  {t('fleet.memoryPage.synced', 'Synced to your machines')}
+                  {synced
+                    ? t('fleet.memoryPage.synced', 'Synced to your machines')
+                    : t('fleet.memoryPage.onThisDevice', 'On this device only')}
                 </span>
                 <span className="ml-auto flex gap-1.5">
-                  {open.editing ? (
+                  {draft !== undefined ? (
                     <>
                       <Button
                         size="sm"
                         variant="ghost"
-                        onClick={() => setOpen({ ...open, editing: false, draft: open.text })}
+                        disabled={busy}
+                        onClick={() => edit(open.name, undefined)}
                       >
                         {t('fleet.memoryPage.cancel', 'Cancel')}
                       </Button>
-                      <Button size="sm" onClick={() => save(open)}>
+                      <Button
+                        size="sm"
+                        disabled={busy || draft === open.text}
+                        onClick={() => save(open.name, draft)}
+                      >
                         {t('fleet.memoryPage.save', 'Save')}
                       </Button>
                     </>
                   ) : (
                     <>
-                      <Button size="sm" variant="ghost" onClick={() => remove(open)}>
-                        {open.deleting
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={busy}
+                        onClick={() => remove(open.name)}
+                      >
+                        {deleting
                           ? t('fleet.memoryPage.deleteSure', 'Click again to delete')
                           : t('fleet.memoryPage.delete', 'Delete')}
                       </Button>
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => setOpen({ ...open, editing: true })}
+                        disabled={busy}
+                        onClick={() => edit(open.name, open.text)}
                       >
                         {t('fleet.memoryPage.edit', 'Edit')}
                       </Button>
@@ -189,11 +287,11 @@ export function MemoryKnowledge({
                   )}
                 </span>
               </div>
-              {open.editing ? (
+              {draft !== undefined ? (
                 <Textarea
                   autoFocus
-                  value={open.draft}
-                  onChange={(event) => setOpen({ ...open, draft: event.target.value })}
+                  value={draft}
+                  onChange={(event) => edit(open.name, event.target.value)}
                   variant="code"
                   className="min-h-[22rem]"
                   aria-label={t('fleet.memoryPage.noteText', 'Note text')}

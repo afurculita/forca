@@ -46,6 +46,20 @@ describe('general knowledge notes', () => {
     await expect(knowledge.read('../x.md')).rejects.toThrow()
   })
 
+  it('finds notes by words anywhere in their text, with the line that holds them', async () => {
+    const files = createAgentMemoryFiles()
+    const knowledge = createAgentMemoryKnowledge({ files, root: () => root })
+    await knowledge.write({
+      title: 'Release',
+      text: '# Release\n\nFirst line.\n\n- Tag the build, then push the tag.\n'
+    })
+    await knowledge.write({ title: 'Other', text: '# Other\n\nNothing about it.' })
+    expect(await knowledge.search('TAG push')).toEqual([
+      { name: 'release.md', title: 'Release', line: 'Tag the build, then push the tag.' }
+    ])
+    expect(await knowledge.search('tag missing')).toEqual([])
+  })
+
   it('is found by a memory search that reaches You, with the full path', async () => {
     const files = createAgentMemoryFiles()
     await createAgentMemoryKnowledge({ files, root: () => root }).write({
