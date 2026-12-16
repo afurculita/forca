@@ -170,7 +170,7 @@ function SessionRecapStripBody(props: SessionRecapStripProps): React.JSX.Element
       />
       {panel.open ? (
         <SessionRecapPanel
-          open
+          container={anchor.current?.closest<HTMLElement>('[data-native-chat-root]') ?? null}
           onOpenChange={(next) => setPanel((current) => ({ ...current, open: next }))}
           initialTab={panel.tab}
           title={props.title}
