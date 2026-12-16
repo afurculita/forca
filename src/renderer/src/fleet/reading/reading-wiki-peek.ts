@@ -90,7 +90,8 @@ export function peekWikiArticle(
   } catch {
     return Promise.resolve(null)
   }
-  const key = `${origin}|${title}`
+  // One entry whether the title came with spaces or underscores.
+  const key = `${origin}|${title.replace(/_/g, ' ')}`
   const known = cache.get(key)
   if (known) {
     return known

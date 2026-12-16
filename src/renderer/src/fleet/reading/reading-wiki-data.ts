@@ -10,6 +10,9 @@ export type ReadingWikiFacts = { image: string; caption: string; rows: ReadingWi
 /** A footnote: its text, and the cited page's address with its archive copy, when it links them. */
 export type WikiNote = { text: string; urls: string[] }
 
+/** The article in another language: its code ("fr"), own name ("Français") and address. */
+export type WikiLang = { code: string; name: string; url: string; label: string }
+
 export type ReadingWiki = {
   /** The wiki's name, like "Wikipedia". */
   site: string
@@ -24,6 +27,48 @@ export type ReadingWiki = {
   notes: Map<string, WikiNote>
   /** The Simple English version of the article, when the page links one. */
   simpleUrl: string
+  /** The article in other languages, in the page's order. */
+  langs: WikiLang[]
+}
+
+const MAX_LANGS = 400
+
+function toLangs(raw: unknown): WikiLang[] {
+  const langs: WikiLang[] = []
+  const seen = new Set<string>()
+  for (const entry of Array.isArray(raw) ? raw.slice(0, MAX_LANGS) : []) {
+    if (!Array.isArray(entry)) {
+      continue
+    }
+    const code = line(entry[0], 24).toLowerCase()
+    const name = line(entry[1], 80)
+    const url = webLink(entry[2])
+    if (/^[a-z]{2,3}(?:-[a-z0-9]{1,8})*$/.test(code) && name && url && !seen.has(code)) {
+      seen.add(code)
+      langs.push({ code, name, url, label: line(entry[3], 200) })
+    }
+  }
+  return langs
+}
+
+/**
+ * Languages the reader knows first, in their order (from the app's and system's language list),
+ * then the rest in the page's order.
+ */
+export function sortWikiLangs(langs: WikiLang[], preferred: readonly string[]): WikiLang[] {
+  const rank = new Map<string, number>()
+  preferred.forEach((tag, index) => {
+    const primary = tag.toLowerCase().split(/[-_]/)[0] ?? ''
+    if (primary && !rank.has(primary)) {
+      rank.set(primary, index)
+    }
+  })
+  const rankOf = (lang: WikiLang): number =>
+    rank.get(lang.code) ?? rank.get(lang.code.split('-')[0] ?? '') ?? Number.POSITIVE_INFINITY
+  return langs
+    .map((lang, index) => ({ lang, index }))
+    .sort((a, b) => rankOf(a.lang) - rankOf(b.lang) || a.index - b.index)
+    .map((entry) => entry.lang)
 }
 
 const MAX_ROWS = 40
@@ -90,7 +135,8 @@ export function toWikiInfo(raw: unknown): ReadingWiki | undefined {
     hatnotes: lines(raw.hatnotes, 4),
     facts: toFacts(raw.facts),
     notes,
-    simpleUrl: webLink(raw.simpleUrl) ?? ''
+    simpleUrl: webLink(raw.simpleUrl) ?? '',
+    langs: toLangs(raw.langs)
   }
 }
 
