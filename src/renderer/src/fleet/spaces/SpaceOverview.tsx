@@ -14,6 +14,7 @@ import { NO_ACTIVITY, type SpaceActivity } from './space-activity'
 import { SpaceChatsSection } from './SpaceChatsSection'
 import { ProjectRow } from './SpaceTreeRows'
 import { SpaceFoldersSection } from './SpaceFoldersSection'
+import { SpaceChildWorkspaces, SpaceLineagePath } from './SpaceLineageSection'
 import { SpaceTabsSection } from '../browser/space-tabs/SpaceTabsSection'
 
 function Label({ children }: { children: React.ReactNode }): React.JSX.Element {
@@ -28,7 +29,8 @@ const label = (children: React.ReactNode): React.ReactNode => <Label>{children}<
 
 /**
  * Spaces mode: the space on screen, alone. Its header, then Tabs (pages you opened yourself),
- * all its Chats, and Folders (its own folder, plain folders and git repos with their workspaces).
+ * all its Chats, its Child workspaces, and Folders (its own folder, plain folders and git repos
+ * with their workspaces).
  * The dock and the All sheet move between spaces.
  */
 export function SpaceOverview({
@@ -87,6 +89,7 @@ export function SpaceOverview({
           onClick={() => {}}
         />
       </div>
+      <SpaceLineagePath workspaces={workspaces} />
       {top}
       <SpaceTabsSection space={space} spaces={spaces} workspaces={notHome} label={label} />
       <SpaceChatsSection
@@ -95,6 +98,13 @@ export function SpaceOverview({
         workspaces={workspaces}
         filter={filter}
         now={now}
+        label={label}
+      />
+      <SpaceChildWorkspaces
+        space={space.id}
+        spaces={spaces}
+        workspaces={workspaces}
+        rows={rows}
         label={label}
       />
       <SpaceFoldersSection space={space} workspaces={workspaces} chats={chats} label={label} />
