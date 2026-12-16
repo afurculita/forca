@@ -187,6 +187,11 @@ Each step ends with unit tests, an e2e check, and a screenshot check in the runn
      closed pane joins the section. Closing the main right pane makes its neighbour the new one.
 6. **Bottom pane.** The ⋯ menu item and ⌘J.
    - Proof: add a bottom pane, share the dev server into it, press ⌘J in two rooms.
+   - Done. "Add bottom pane" splits the room's right pane down (70/30) and opens a terminal there.
+     The pane is kept per workspace (`forca.chatRooms.bottomPane.v1`), so every room shares it, and
+     so does its fold. Folded, it is left out of the drawn layout; its terminals keep running. ⌘J
+     adds one when there is none. It does not fold when the pane above it is split too, since that
+     would move the other dividers.
 7. **Each room has its own splits.** Save the split tree per room, not per workspace. A shared tab
    keeps the id of its pane. A room without that pane shows the tab in its first right pane, and
    moves it back when the pane comes back.

@@ -86,7 +86,11 @@ describe('floating workspace shortcut gating', () => {
 
   it('keeps inherited defaults when only an inactive override competes for their chord', () => {
     const inherited = getLegacySearchBindings('darwin')
-    const file: KeybindingOverrides = { 'floatingTerminal.toggle': ['Mod+J'] }
+    // Forca fork: ⌘J is the room bottom pane key by default; unbound here so only the override competes.
+    const file: KeybindingOverrides = {
+      'floatingTerminal.toggle': ['Mod+J'],
+      'fleet.roomBottomPane': []
+    }
     expect(
       resolveKeybindingOverrides('darwin', file, inherited, INACTIVE)['worktree.palette']
     ).toEqual(['Mod+J'])

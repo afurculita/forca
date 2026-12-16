@@ -2,6 +2,7 @@ import type { KeybindingActionId } from '../../../shared/keybindings/types'
 import { toggleAgentDriveOverview } from './agent-drive/AgentDriveOverview'
 import { toggleFleetChatRoomTree } from './chat-rooms/chat-room-actions'
 import { openQuickChat } from './chat-rooms/quick-chat/quick-chat-launch'
+import { toggleRoomBottomPane } from './chat-rooms/room-bottom-pane'
 import { goToFleetSpace } from './spaces/space-actions'
 import {
   evenOutActiveSplits,
@@ -42,6 +43,8 @@ export function handleFleetWorkspaceShortcut(
     // The floating chat over the tab on screen.
     (matchShortcut('fleet.tabChat') && toggleTabChat()) ||
     // The reading view of the page on screen.
-    (matchShortcut('fleet.readingMode') && toggleReadingMode())
+    (matchShortcut('fleet.readingMode') && toggleReadingMode()) ||
+    // The bottom pane of the room on screen.
+    (matchShortcut('fleet.roomBottomPane') && toggleRoomBottomPane())
   )
 }

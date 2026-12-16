@@ -23,6 +23,7 @@ import { useChatRooms } from './chat-room-store'
 import { tabAgentPaneKey } from './chat-room-status'
 import { useChatRoomView } from './use-chat-room-view'
 import { ChatRoomBackChip } from './quick-chat/ChatRoomBackChip'
+import { RoomBottomPaneMenuItem } from './RoomBottomPaneMenuItem'
 
 export const ROOM_FOCUS_RING = 'outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
@@ -140,7 +141,7 @@ function FillButton({ view }: { view: ChatRoomView }) {
   )
 }
 
-/** Chat header seam: the room's ⋯ menu ("Make it a chat"). Null outside a room. */
+/** Chat header seam: the room's ⋯ menu ("Make it a chat", the bottom pane). Null outside a room. */
 export function ChatRoomHeaderMenu({ worktreeId, tabId }: HeaderProps): React.JSX.Element | null {
   const t = useTranslate()
   const view = useHeaderRoom(worktreeId, tabId)
@@ -174,6 +175,7 @@ export function ChatRoomHeaderMenu({ worktreeId, tabId }: HeaderProps): React.JS
           <MessageSquare />
           {t('fleet.chatRooms.makeChat', 'Make it a chat')}
         </DropdownMenuItem>
+        <RoomBottomPaneMenuItem view={view} />
       </DropdownMenuContent>
     </DropdownMenu>
   )
