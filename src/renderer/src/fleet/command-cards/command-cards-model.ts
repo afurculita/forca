@@ -172,3 +172,51 @@ export function commandCardsCoverDock(
     (kind) => (kind === 'agent' && subagentCardsShown) || (kind === 'command' && commandCardsShown)
   )
 }
+
+// "[exited with code 0]", "Exited with code 3.", "exit code 1": the end marker some agents print.
+const EXIT_MARKER =
+  /^\[?\s*(?:process\s+)?exit(?:ed)?\s+(?:with\s+)?(?:exit\s+)?code\s+(-?\d+)\s*\]?\.?$/i
+
+/** The exit code in an end-marker line, or null when the line is ordinary output. */
+export function commandExitCode(line: string | null | undefined): number | null {
+  const match = line?.trim().match(EXIT_MARKER)
+  return match ? Number(match[1]) : null
+}
+
+export type CommandCardSummary = {
+  /** The card's state, made definite by the exit code when the host could not say. */
+  state: CommandCardState
+  /** The exit code the command printed, when it printed one. */
+  exitCode: number | null
+  /** The last real output line (never the end marker), for the card's one-line view. */
+  line: string | null
+  /** The provider's sentence about how it ended, unless that was only the end marker. */
+  message: string | null
+}
+
+/** What the card says about a command: a known exit code turns "ended, result unknown" into
+ *  done or failed, and the raw "[exited with code N]" marker never shows as output. */
+export function commandCardSummary(
+  entry: CommandCardEntry,
+  outputText: string | null
+): CommandCardSummary {
+  const lines = (outputText ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+  let exitCode = commandExitCode(lines.at(-1))
+  if (exitCode !== null) {
+    lines.pop()
+  } else {
+    exitCode = commandExitCode(entry.message)
+  }
+  const message = commandExitCode(entry.message) === null ? entry.message : null
+  const live = commandCardIsLive(entry)
+  const state =
+    !live && exitCode !== null && (entry.state === 'ended' || entry.state === 'done')
+      ? exitCode === 0
+        ? 'done'
+        : 'failed'
+      : entry.state
+  return { state, exitCode: live ? null : exitCode, line: lines.at(-1) ?? message, message }
+}

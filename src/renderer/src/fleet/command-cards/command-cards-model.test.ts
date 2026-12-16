@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   COMMAND_CARD_RECENT_MS,
   commandCardElapsed,
+  commandCardSummary,
   commandCardsCoverDock,
   commandCardsFrom,
   foldEndedCommandCards,
@@ -98,5 +99,55 @@ describe('command cards model', () => {
     expect(
       commandCardsCoverDock({ ...commands, workerDock: { revision: '1', open: true } }, false, true)
     ).toBe(false)
+  })
+})
+
+describe('command card summary', () => {
+  const ended = {
+    id: 'c1',
+    taskId: 't1',
+    label: 'Ask Astra to critique the page',
+    state: 'ended' as const,
+    startedAt: 0,
+    settledAt: 83_000,
+    message: null,
+    detail: null
+  }
+
+  it('turns an unknown end with exit code 0 into done, and hides the marker', () => {
+    expect(commandCardSummary(ended, 'Saved critique.md\n[exited with code 0]\n')).toEqual({
+      state: 'done',
+      exitCode: 0,
+      line: 'Saved critique.md',
+      message: null
+    })
+  })
+
+  it('turns a non-zero exit code into failed', () => {
+    expect(commandCardSummary(ended, '[exited with code 3]')).toMatchObject({
+      state: 'failed',
+      exitCode: 3,
+      line: null
+    })
+  })
+
+  it('reads the exit code from the provider message too', () => {
+    expect(commandCardSummary({ ...ended, message: 'Exited with code 1.' }, null)).toMatchObject({
+      state: 'failed',
+      exitCode: 1,
+      line: null,
+      message: null
+    })
+  })
+
+  it('leaves ordinary output and running commands alone', () => {
+    expect(commandCardSummary(ended, 'all good')).toMatchObject({
+      state: 'ended',
+      exitCode: null,
+      line: 'all good'
+    })
+    expect(
+      commandCardSummary({ ...ended, state: 'running' }, '[exited with code 0]')
+    ).toMatchObject({ state: 'running', exitCode: null })
   })
 })

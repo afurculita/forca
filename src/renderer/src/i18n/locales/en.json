@@ -36750,7 +36750,19 @@
       "done": "Done",
       "failed": "Failed",
       "stopped": "Stopped",
-      "ended": "Ended",
+      "ended": "Finished, result unknown",
+      "hideDetails": "Hide the command and its output",
+      "showDetails": "Show the command and its output",
+      "exitOk": "Finished without errors (exit code 0).",
+      "exitFailed": "Failed with exit code {{code}}.",
+      "hint": {
+        "running": "The agent started this command and it is still running.",
+        "waiting": "This command is paused, waiting for something.",
+        "done": "This command finished without errors.",
+        "failed": "This command stopped with an error.",
+        "stopped": "This command was stopped before it finished.",
+        "ended": "The agent stopped reporting on this command, so Forca cannot tell if it worked. Open the card to read its output."
+      },
       "showMore": "Show {{count}} more ended commands",
       "showFewer": "Show fewer ended commands",
       "clearEnded": "Clear ended"
