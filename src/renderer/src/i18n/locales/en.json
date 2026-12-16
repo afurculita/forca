@@ -36590,7 +36590,8 @@
         "simplerNote": "Written by AI from the text below, which is unchanged.",
         "simpleEnglish": "Simple English article"
       },
-      "shapeWiki": "Wiki"
+      "shapeWiki": "Wiki",
+      "askSelection": "Ask about the selection"
     },
     "browserContainers": {
       "openIn": "Open in container",
