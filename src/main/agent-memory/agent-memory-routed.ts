@@ -29,13 +29,15 @@ export function createAgentMemoryRouted(main: Service, store: AgentMemoryPrivate
 
   return {
     add: async (input: Parameters<Service['add']>[0]): Promise<AgentMemoryAddResult> => {
-      if (!isSensitiveAgentMemoryFact(input.text)) {
-        return main.add(input)
+      // The topic decides the store, so the fact is filed before it is routed.
+      const text = await main.tag(input.scope, input.text, input.kind, input.topic)
+      if (!isSensitiveAgentMemoryFact(text)) {
+        return main.add({ ...input, text, topic: null })
       }
       if (!(await store.keeps())) {
-        return { status: 'refused', reason: 'private-off', line: input.text }
+        return { status: 'refused', reason: 'private-off', line: text }
       }
-      return store.service.add({ ...input, scope: store.scope() })
+      return store.service.add({ ...input, text, topic: null, scope: store.scope() })
     },
 
     forget: async (input: Parameters<Service['forget']>[0]) => {

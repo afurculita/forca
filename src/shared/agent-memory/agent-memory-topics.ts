@@ -177,7 +177,10 @@ export function askedTopicIds(topics: readonly AgentMemoryTopic[]): Set<string> 
   return new Set(topics.filter((topic) => topic.loads === 'asked').map((topic) => topic.id))
 }
 
-/** MEMORY.md's lines minus the facts of "asked" topics, and which of those topics hold facts. */
+/**
+ * MEMORY.md's lines minus the facts of "asked" topics, and which of those topics hold facts.
+ * Forca fork: a rule always loads, whatever topic it sits in.
+ */
 export function linesForSession(
   lines: readonly string[],
   asked: ReadonlySet<string>
@@ -186,7 +189,7 @@ export function linesForSession(
   const kept = lines.filter((line) => {
     const fact = parseBotMemoryFacts(line)[0]
     const topic = fact ? splitAgentMemoryTopic(fact.text).topic : null
-    if (topic && asked.has(topic)) {
+    if (topic && asked.has(topic) && botMemoryLineKind(fact?.text ?? '').kind !== 'rule') {
       held.set(topic, (held.get(topic) ?? 0) + 1)
       return false
     }
