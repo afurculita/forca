@@ -1,10 +1,14 @@
 // Forca fork: reads a project's knowledge base in its repo (see the shared module). Orca never
 // writes there. The folder each project uses is kept in its memory folder (`knowledge-folder`, one
-// line), so every machine and worktree of the repo reads the same one.
-import { readdir, stat } from 'node:fs/promises'
+// line), so every machine and worktree of the repo reads the same one. The one exception: when the
+// person clicks Save as decision file, a new file goes into decisions/. It is never committed and
+// never replaces a file already there.
+import { mkdir, readdir, stat, writeFile } from 'node:fs/promises'
 import { join, relative, resolve, sep } from 'node:path'
 import { searchAgentMemoryText } from '../../shared/agent-memory/agent-memory-facts'
+import { freeKnowledgeNoteName } from '../../shared/agent-memory/agent-memory-knowledge'
 import {
+  decisionFileName,
   DEFAULT_PROJECT_KNOWLEDGE_FOLDER,
   isSafeKnowledgeFolder,
   normalKnowledgeFolder,
@@ -86,6 +90,32 @@ export function createAgentMemoryProjectKnowledge(deps: { files: AgentMemoryFile
       const clean = normalKnowledgeFolder(folder)
       await files.update(settingPath(scope), '', () => ({ text: `${clean}\n`, result: undefined }))
       return clean
+    },
+
+    /**
+     * Writes a new decision file the person approved, in <folder>/decisions/, named by its day and
+     * title (a free name when one is taken). Never overwrites, never commits; the repo path comes back.
+     */
+    saveDecision: async (
+      scope: AgentMemoryScope,
+      input: { title: string; text: string; date: string }
+    ): Promise<string> => {
+      const place = await where(scope)
+      if (!place) {
+        throw new Error('This repo is not on this machine.')
+      }
+      const name = decisionFileName(input.date, input.title)
+      if (!name) {
+        throw new Error('Give the decision a title and a date.')
+      }
+      const folder = join(place.full, 'decisions')
+      await mkdir(folder, { recursive: true })
+      const taken = new Set(await readdir(folder).catch(() => []))
+      const path = join(folder, freeKnowledgeNoteName(name, taken))
+      const text = input.text.endsWith('\n') ? input.text : `${input.text}\n`
+      // `wx`: if a file appeared under this name meanwhile, fail rather than replace it.
+      await writeFile(path, text, { encoding: 'utf8', flag: 'wx' })
+      return relative(place.repo, path).split(sep).join('/')
     },
 
     /** One file's text; only a Markdown file inside the knowledge folder. */

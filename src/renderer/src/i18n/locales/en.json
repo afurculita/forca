@@ -37707,7 +37707,17 @@
       "spec": "Spec",
       "note": "Note",
       "replaced": "replaced",
-      "projectKnowledgePick": "Pick a file to read it."
+      "projectKnowledgePick": "Pick a file to read it.",
+      "saveAsDecision": "Save as decision file…",
+      "decisionNoRepo": "This repo is not on this machine.",
+      "decisionSaved": "Saved {{path}}. It is not committed.",
+      "saveAsDecisionTitle": "Save as decision file",
+      "saveAsDecisionAbout": "A new file in the repo’s knowledge base, so the team gets it with the code. Orca writes it and never commits it: you or an agent commit it like any change.",
+      "decisionTitleLabel": "Title",
+      "decisionNoPath": "Give it a title to name the file.",
+      "decisionBodyLabel": "Decision",
+      "decisionForget": "Remove it from project memory once the file is saved",
+      "saveFile": "Save file"
     },
     "decision": {
       "close": "Close",

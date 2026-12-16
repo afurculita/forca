@@ -2,6 +2,7 @@
 // names another folder, like fleet/plans) so the team gets it with the code. Orca only reads it:
 // sessions get a short index of its files, `orca memory search` looks in them, and the Memory page
 // shows them. Decision files may say `status: replaced` in their frontmatter; those leave the index.
+// The one write: the person clicks Save as decision file, and Orca adds a new file (never commits).
 
 export const DEFAULT_PROJECT_KNOWLEDGE_FOLDER = 'docs/knowledge'
 
@@ -114,4 +115,44 @@ export function projectKnowledgeIndexText(index: ProjectKnowledgeIndex | undefin
     ...rows,
     ...more
   ].join('\n')
+}
+
+/** A decision's title from its text: the first sentence, cut at a word before 80 characters. */
+export function decisionTitle(text: string): string {
+  const first = text.trim().split(/(?<=[.!?])\s+|;\s+|\s+—\s+/)[0] ?? ''
+  const clean = first.replace(/[.!?]+$/, '').trim()
+  if (clean.length <= 80) {
+    return clean
+  }
+  const cut = clean.slice(0, 80)
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), 40)).trimEnd()}…`
+}
+
+/** A new decision file's name: its day, then its title as a slug ("2026-12-16-use-gbrain.md"). */
+export function decisionFileName(date: string, title: string): string | null {
+  const slug = title
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60)
+    .replace(/-+$/g, '')
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) && slug ? `${date}-${slug}.md` : null
+}
+
+/** The text Save as decision file proposes: frontmatter the index reads, then the decision. */
+export function decisionFileText(input: {
+  title: string
+  text: string
+  date: string
+  source: string | null
+}): string {
+  const fields = [
+    '---',
+    'status: current',
+    `date: ${input.date}`,
+    ...(input.source ? [`source: ${input.source.replace(/\r?\n/g, ' ')}`] : []),
+    '---'
+  ]
+  return `${[...fields, `# ${input.title}`, '', input.text.trim()].join('\n')}\n`
 }

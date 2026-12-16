@@ -5,13 +5,17 @@ import { useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import type { AgentMemoryInboxEntry } from '../../../../shared/agent-memory/agent-memory-inbox'
-import type { AgentMemoryTopic } from '../../../../shared/agent-memory/agent-memory-topics'
+import type {
+  AgentMemoryTopic,
+  AgentMemoryTopicFact
+} from '../../../../shared/agent-memory/agent-memory-topics'
 import { MemoryTopicIcon } from './MemoryTopicIcon'
 import type { MemoryShelf } from './memory-page-shelves'
 import { MemoryComposer, type MemoryComposerKind } from './MemoryComposer'
 import { MemoryFactRow } from './MemoryFactRow'
 import { MemoryInboxBanner } from './MemoryInboxBanner'
 import { MemoryProjectKnowledge } from './MemoryProjectKnowledge'
+import { MemorySaveDecisionDialog } from './MemorySaveDecisionDialog'
 import type { MemoryProjectKnowledgeRpc } from './memory-page-rpc'
 
 // A project fact's kind is its box.
@@ -45,6 +49,9 @@ export function MemoryProjectView({
   const t = useTranslate()
   const input = useRef<HTMLInputElement>(null)
   const [kind, setKind] = useState('lesson')
+  // Save as decision file: the fact being saved, and the file saved last (opened in the list).
+  const [deciding, setDeciding] = useState<AgentMemoryTopicFact | null>(null)
+  const [savedFile, setSavedFile] = useState<string | null>(null)
   const kinds: MemoryComposerKind[] = [
     { id: 'rule', label: t('fleet.memoryPage.conventions', 'Conventions') },
     { id: 'lesson', label: t('fleet.memoryPage.lessons', 'Lessons') },
@@ -117,6 +124,9 @@ export function MemoryProjectView({
                       refresh={refresh}
                       showKind={false}
                       highlighted={highlight === fact.words}
+                      {...(topic.id === 'decisions'
+                        ? { onSaveAsFile: () => setDeciding(fact) }
+                        : {})}
                     />
                   ))}
                 </ul>
@@ -138,6 +148,18 @@ export function MemoryProjectView({
         <MemoryProjectKnowledge
           key={shelf.key}
           scopeKey={shelf.key}
+          opened={savedFile}
+          {...(knowledgeRpc ? { rpc: knowledgeRpc } : {})}
+        />
+        <MemorySaveDecisionDialog
+          scopeKey={shelf.key}
+          fact={deciding}
+          onClose={() => setDeciding(null)}
+          onSaved={(path) => {
+            setDeciding(null)
+            setSavedFile(path)
+          }}
+          refresh={refresh}
           {...(knowledgeRpc ? { rpc: knowledgeRpc } : {})}
         />
       </div>
