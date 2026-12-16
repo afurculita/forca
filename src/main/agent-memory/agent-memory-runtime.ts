@@ -10,6 +10,10 @@ import type { AgentMemoryStore } from './agent-memory-store-registry'
 import { agentMemoryInstructions } from './agent-memory-instructions'
 import { type AgentMemoryKnowledge, createAgentMemoryKnowledge } from './agent-memory-knowledge'
 import {
+  type AgentMemoryProjectKnowledge,
+  createAgentMemoryProjectKnowledge
+} from './agent-memory-project-knowledge'
+import {
   type AgentMemoryPrivate,
   agentMemoryPrivateRoot,
   createAgentMemoryPrivate
@@ -33,6 +37,13 @@ let topics: AgentMemoryTopicStore | null = null
 let privateStore: AgentMemoryPrivate | null = null
 let routed: AgentMemoryRouted | null = null
 let knowledge: AgentMemoryKnowledge | null = null
+let projectKnowledge: AgentMemoryProjectKnowledge | null = null
+
+/** Forca fork: each project's knowledge base in its repo, read only. */
+export function agentMemoryProjectKnowledge(): AgentMemoryProjectKnowledge {
+  projectKnowledge ??= createAgentMemoryProjectKnowledge({ files: createAgentMemoryFiles() })
+  return projectKnowledge
+}
 
 /** Forca fork: the You topics, their names and which ones sessions read up front. */
 export function agentMemoryTopics(): AgentMemoryTopicStore {
@@ -61,8 +72,11 @@ export function agentMemoryPrivate(): AgentMemoryPrivate {
 
 /** Forca fork: what agents and the person reach: the shared memory, and the private store. */
 export function agentMemoryRouted(): AgentMemoryRouted {
-  routed ??= createAgentMemoryRouted(agentMemory(), agentMemoryPrivate(), () =>
-    agentMemoryTopics().list()
+  routed ??= createAgentMemoryRouted(
+    agentMemory(),
+    agentMemoryPrivate(),
+    () => agentMemoryTopics().list(),
+    agentMemoryProjectKnowledge()
   )
   return routed
 }

@@ -105,6 +105,16 @@ export const MemoryKnowledge = lazyZodSchema(() =>
   })
 )
 
+/** Forca fork: a project's knowledge base in its repo: list it, read a file, or move its folder. */
+export const MemoryProjectKnowledge = lazyZodSchema(() =>
+  z.object({
+    scopeKey: z.string().trim().min(1).max(200),
+    action: z.enum(['list', 'read', 'folder']),
+    path: z.string().max(500).optional(),
+    folder: z.string().trim().min(1).max(200).optional()
+  })
+)
+
 /** Forca fork: whether health, money and family facts are kept, on this machine only. */
 export const MemoryPrivate = lazyZodSchema(() => z.object({ keep: OptionalBoolean }))
 

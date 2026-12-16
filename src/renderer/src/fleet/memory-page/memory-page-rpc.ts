@@ -5,6 +5,7 @@ import type {
   AgentMemoryKnowledgeMatch,
   AgentMemoryKnowledgeNote
 } from '../../../../shared/agent-memory/agent-memory-knowledge'
+import type { ProjectKnowledgeFile } from '../../../../shared/agent-memory/agent-memory-project-knowledge'
 import type {
   AgentMemoryTopic,
   AgentMemoryTopicLoads
@@ -73,3 +74,31 @@ export const memoryPageRpc = {
 }
 
 export type MemoryKnowledgeRpc = (typeof memoryPageRpc)['knowledge']
+
+/** Forca fork: a project's knowledge base in its repo, read only; the person may move its folder. */
+export const memoryProjectKnowledgeRpc = {
+  list: (scopeKey: string) =>
+    callRuntimeRpc<{ folder: string; onThisMachine: boolean; files: ProjectKnowledgeFile[] }>(
+      LOCAL,
+      'memory.projectKnowledge',
+      { scopeKey, action: 'list' }
+    ),
+  read: async (scopeKey: string, path: string) =>
+    (
+      await callRuntimeRpc<{ text: string }>(LOCAL, 'memory.projectKnowledge', {
+        scopeKey,
+        action: 'read',
+        path
+      })
+    ).text,
+  setFolder: async (scopeKey: string, folder: string) =>
+    (
+      await callRuntimeRpc<{ folder: string }>(LOCAL, 'memory.projectKnowledge', {
+        scopeKey,
+        action: 'folder',
+        folder
+      })
+    ).folder
+}
+
+export type MemoryProjectKnowledgeRpc = typeof memoryProjectKnowledgeRpc
