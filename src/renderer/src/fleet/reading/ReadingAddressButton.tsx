@@ -1,0 +1,99 @@
+// Forca fork: the 📖 inside the URL field (fleet/plans/reading-mode.md, step 1). It shows only on a
+// page with something to read, and looks pressed while the page's reading view is open.
+import { useEffect, useRef } from 'react'
+import { BookOpen } from 'lucide-react'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
+import { useTranslate } from '@/i18n/use-translate'
+import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { checkReadable, closeReading, toggleReadingFor } from './reading-actions'
+import { useReading } from './reading-store'
+
+/** Check again a little later: some pages build their text after load. */
+const CHECK_DELAYS_MS = [500, 2500]
+
+function withoutHash(url: string): string {
+  const at = url.indexOf('#')
+  return at === -1 ? url : url.slice(0, at)
+}
+
+/** Runs the readable check after the page loads and whenever its address changes. */
+function useReadableCheck(pageId: string, url: string, loading: boolean): void {
+  const lastUrl = useRef(withoutHash(url))
+  useEffect(() => {
+    const next = withoutHash(url)
+    if (lastUrl.current === next) {
+      return
+    }
+    lastUrl.current = next
+    // A new address is a new page: the old answer and the old article no longer apply.
+    useReading.getState().setReadable(pageId, false)
+    if (useReading.getState().open[pageId]) {
+      closeReading(pageId, false)
+    }
+  }, [pageId, url])
+  useEffect(() => {
+    if (loading || !/^https?:/i.test(url)) {
+      return
+    }
+    const timers = CHECK_DELAYS_MS.map((delay) =>
+      setTimeout(() => {
+        if (!useReading.getState().readable[pageId]) {
+          void checkReadable(pageId)
+        }
+      }, delay)
+    )
+    return () => timers.forEach((timer) => clearTimeout(timer))
+  }, [pageId, url, loading])
+}
+
+export function ReadingAddressButton({
+  browserPageId,
+  workspaceId
+}: {
+  browserPageId: string
+  workspaceId: string
+}): React.JSX.Element | null {
+  const t = useTranslate()
+  const url = useAppStoreFields(
+    ['browserPagesByWorkspace'],
+    (state) =>
+      (state.browserPagesByWorkspace[workspaceId] ?? []).find((page) => page.id === browserPageId)
+        ?.url ?? ''
+  )
+  const loading = useAppStoreFields(
+    ['browserPagesByWorkspace'],
+    (state) =>
+      (state.browserPagesByWorkspace[workspaceId] ?? []).find((page) => page.id === browserPageId)
+        ?.loading === true
+  )
+  useReadableCheck(browserPageId, url, loading)
+  const readable = useReading((s) => s.readable[browserPageId] === true)
+  const open = useReading((s) => s.open[browserPageId] !== undefined)
+  if (!readable && !open) {
+    return null
+  }
+  const label = open
+    ? t('fleet.reading.leave', 'Back to the page (⌥R)')
+    : t('fleet.reading.open', 'Reading view (⌥R)')
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          type="button"
+          size="xs"
+          variant="muted-field-icon"
+          data-reading-button=""
+          aria-label={label}
+          aria-pressed={open}
+          onClick={() => toggleReadingFor(browserPageId)}
+        >
+          <BookOpen aria-hidden className="size-3.5" />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" sideOffset={6}>
+        {label}
+      </TooltipContent>
+    </Tooltip>
+  )
+}

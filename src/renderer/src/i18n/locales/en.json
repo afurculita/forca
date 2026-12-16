@@ -30322,7 +30322,8 @@
       "fleetSplitMoveTabRight": "Move tab to split on the right",
       "fleetSplitMoveTabUp": "Move tab to split above",
       "fleetSplitMoveTabDown": "Move tab to split below",
-      "fleetTabChat": "Ask about this tab"
+      "fleetTabChat": "Ask about this tab",
+      "fleetReadingMode": "Reading view"
     },
     "group": {
       "global": "Global",
@@ -36453,6 +36454,28 @@
     "loadingPanel": "Loading panel…"
   },
   "fleet": {
+    "reading": {
+      "open": "Reading view (⌥R)",
+      "leave": "Back to the page (⌥R)",
+      "readTime": "{{minutes}} min read",
+      "progress": "{{percent}}% · {{minutes}} min left",
+      "done": "{{percent}}%",
+      "look": "Text and theme",
+      "size": "Size",
+      "smaller": "Smaller text",
+      "larger": "Larger text",
+      "font": "Font",
+      "serif": "Serif",
+      "sans": "Sans",
+      "width": "Width",
+      "narrow": "Narrow",
+      "medium": "Medium",
+      "wide": "Wide",
+      "theme": "Theme",
+      "themeLight": "Light",
+      "themeSepia": "Sepia",
+      "themeDark": "Dark"
+    },
     "browserContainers": {
       "openIn": "Open in container",
       "moveTo": "Move to container",
