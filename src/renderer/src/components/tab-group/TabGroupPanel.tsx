@@ -37,6 +37,7 @@ import { isFocusKeepingPress } from '@/lib/overlay-interaction/focus-keeping-pre
 import { dispatchWorkspaceTabCommand } from '@/lib/workspace/tabs/workspace-tab-commands'
 import { useChatRoomStripCover } from '@/fleet/chat-rooms/ChatRoomHeaderControls'
 import { SharedTabContentLine } from '@/fleet/chat-rooms/SharedTabContentLine'
+import { closeRoomRightPane } from '@/fleet/chat-rooms/room-pane-close'
 
 const EMPTY_GROUPS: readonly TabGroup[] = []
 const EMPTY_UNIFIED_TABS: readonly Tab[] = []
@@ -182,6 +183,10 @@ export default function TabGroupPanel({
   }, [groupId, worktreeId])
 
   const closeGroup = useCallback(() => {
+    // Forca fork: a split pane on a room's right side hands its tabs to the pane next to it.
+    if (closeRoomRightPane(worktreeId, groupId)) {
+      return
+    }
     const whenEmptied = captureWorkspaceEmptiedReaction(worktreeId)
     const state = useAppStore.getState()
     const items = [...(state.unifiedTabsByWorktree[worktreeId] ?? [])].filter(

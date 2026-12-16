@@ -7,6 +7,7 @@ import { displayedTabOrder } from '../../bots/bot-home-tab-order'
 import { directionalCloseIds } from './directional-close-ids'
 import type { BulkTabCloseScope } from '../../../../../shared/workspace-layout/tab-groups/bulk-tab-close-confirmation'
 import { appStoreActions } from '@/store/actions'
+import { closeRoomRightPane } from '@/fleet/chat-rooms/room-pane-close'
 
 export function useTabGroupCloseScopeCommands({
   groupId,
@@ -56,6 +57,10 @@ export function useTabGroupCloseScopeCommands({
   )
 
   const closeGroup = useCallback(() => {
+    // Forca fork: a split pane on a room's right side hands its tabs to the pane next to it.
+    if (closeRoomRightPane(worktreeId, groupId)) {
+      return
+    }
     const whenEmptied = captureWorkspaceEmptiedReaction(worktreeId)
     const items = [...(useAppStore.getState().unifiedTabsByWorktree[worktreeId] ?? [])].filter(
       (item) => item.groupId === groupId

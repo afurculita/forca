@@ -4,7 +4,7 @@ import { Switch } from '@/components/ui/switch'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners, useIsSharedTab } from './tab-owner-store'
-import { useChatRoomView } from './use-chat-room-view'
+import { useChatRoomView, useRoomRightPanes } from './use-chat-room-view'
 import { useRoomCount } from './use-room-shared-strip'
 
 /**
@@ -22,6 +22,7 @@ export function SharedTabContentLine({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const view = useChatRoomView(worktreeId)
+  const rightPanes = useRoomRightPanes(worktreeId, view)
   const shared = useIsSharedTab(worktreeId, activeTabId ?? '')
   const roomCount = useRoomCount(worktreeId)
   const terminal = useAppStoreKey(
@@ -34,7 +35,7 @@ export function SharedTabContentLine({
     (s) =>
       workspaceOwners(s.byWorkspace, worktreeId).shared[activeTabId ?? '']?.agentsCanType === true
   )
-  if (!view || view.right !== groupId || !activeTabId || !shared) {
+  if (!view || !rightPanes.includes(groupId) || !activeTabId || !shared) {
     return null
   }
   return (

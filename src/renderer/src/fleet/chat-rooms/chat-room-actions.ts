@@ -22,6 +22,7 @@ import {
   type ChatRoomView
 } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
+import { roomRightPanes } from './room-right-panes'
 import { chatOpenTabIds, workspaceOwners, type ChatKey } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
@@ -199,6 +200,8 @@ export function arrangeChatRoom(worktreeId: string, chatTabId: string): void {
   useChatRooms.getState().setPanes(worktreeId, panes)
   const { left, right } = panes
   const groups = useAppStore.getState().groupsByWorktree[worktreeId] ?? []
+  // A tab already in any pane of the room's right side (a split there too) stays put.
+  const rightPanes = roomRightPanes(useAppStore.getState().layoutByWorktree[worktreeId], panes)
   const moves = [
     ...(chatTab.groupId === left ? [] : [{ tabId: chatTabId, groupId: left }]),
     ...roomTabIds(worktreeId, chat, right)
@@ -207,7 +210,7 @@ export function arrangeChatRoom(worktreeId: string, chatTabId: string): void {
         // A kind the right pane refuses stays where it is instead of waiting on a move main refuses.
         return (
           tab !== undefined &&
-          tab.groupId !== right &&
+          !rightPanes.includes(tab.groupId) &&
           paneTakesKind(groups, right, paneTabKindOf(tab.contentType, tab.viewMode))
         )
       })

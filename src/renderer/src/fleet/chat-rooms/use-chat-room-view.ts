@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useAppStoreFields } from '@/store/use-app-store-keys'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import type { TabGroupWorktreeSnapshot } from '@/components/tab-group/workspace-model/useTabGroupItemProjections'
 import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { filledRoomLayout } from './chat-room-fill'
@@ -11,6 +11,7 @@ import {
   type ChatSideView
 } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
+import { roomRightPanes } from './room-right-panes'
 import { useShallow } from '@/store/shallow'
 import { isChatKey, workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
@@ -56,10 +57,32 @@ export function useChatSideView(worktreeId: string): ChatSideView | null {
 }
 
 /**
- * The right-pane tabs the side of the chat on the left shows: shared tabs first, then its own and
- * those with no living owner (see chatSideTabIds). Empty with no chat on the left.
+ * The panes on the right side of the chat on screen: the right pane and any pane it was split
+ * into. Empty with no chat on the left.
  */
-export function useChatSideTabIds(worktreeId: string, view: ChatSideView | null): string[] {
+export function useRoomRightPanes(
+  worktreeId: string,
+  view: Pick<ChatSideView, 'left' | 'right'> | null
+): string[] {
+  const left = view?.left
+  const right = view?.right
+  const key = useAppStoreKey('layoutByWorktree', (layoutByWorktree) =>
+    left && right ? roomRightPanes(layoutByWorktree[worktreeId], { left, right }).join('\0') : ''
+  )
+  return useMemo(() => (key ? key.split('\0') : []), [key])
+}
+
+/**
+ * The tabs a right-side pane shows for the chat on the left: shared tabs first, then its own and
+ * those with no living owner (see chatSideTabIds). `groupId`: which right-side pane, the right
+ * pane by default. Empty with no chat on the left.
+ */
+export function useChatSideTabIds(
+  worktreeId: string,
+  view: ChatSideView | null,
+  groupId?: string
+): string[] {
+  const paneId = groupId ?? view?.right
   const links = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId).links)
   const shared = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId).shared)
   return useAppStoreFields(
@@ -68,8 +91,8 @@ export function useChatSideTabIds(worktreeId: string, view: ChatSideView | null)
       view
         ? chatSideTabIds({
             order:
-              state.groupsByWorktree[worktreeId]?.find((group) => group.id === view.right)
-                ?.tabOrder ?? [],
+              state.groupsByWorktree[worktreeId]?.find((group) => group.id === paneId)?.tabOrder ??
+              [],
             tabs: state.unifiedTabsByWorktree[worktreeId] ?? [],
             links,
             shared,
@@ -81,7 +104,7 @@ export function useChatSideTabIds(worktreeId: string, view: ChatSideView | null)
 }
 
 /**
- * Strip seam: the right room pane's strip shows only the tabs of the chat on the left, room or
+ * Strip seam: each right-side room pane's strip shows only the tabs of the chat on the left, room or
  * plain chat, plus shared tabs and tabs with no living owner. Other chats' tabs stay in the pane (so
  * pages keep their webviews) but are left out. A folded shared section leaves its tabs out too.
  */
@@ -91,8 +114,8 @@ export function useChatRoomStripTabs(
   state: TabGroupWorktreeSnapshot
 ): TabGroupWorktreeSnapshot {
   const view = useChatSideView(worktreeId)
-  const isRight = view?.right === groupId
-  const shown = useChatSideTabIds(worktreeId, isRight ? view : null)
+  const isRight = useRoomRightPanes(worktreeId, view).includes(groupId)
+  const shown = useChatSideTabIds(worktreeId, isRight ? view : null, groupId)
   const shared = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId).shared)
   const folded = useSharedSectionFolded(groupId)
   return useMemo(() => {
@@ -110,7 +133,9 @@ export function useChatRoomStripTabs(
       groupTabs: state.groupTabs.filter((tab) => keep.has(tab.id)),
       groups: state.groups.map((group) =>
         group.id === groupId
-          ? { ...group, tabOrder: group.tabOrder.filter((id) => keep.has(id)) }
+          ? // `shown` is the pane's order with shared tabs first, so they draw as one section
+            // wherever they sit in the pane (a tab moved in from a closed split lands last).
+            { ...group, tabOrder: shown.filter((id) => keep.has(id)) }
           : group
       )
     }

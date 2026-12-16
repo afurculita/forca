@@ -6,7 +6,7 @@ import { useSharedSectionFolded } from './shared-strip-fold-store'
 import { workspaceOwners } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
-import { useChatSideTabIds, useChatSideView } from './use-chat-room-view'
+import { useChatSideTabIds, useChatSideView, useRoomRightPanes } from './use-chat-room-view'
 
 /** The shared section of a room's right pane, as its strip draws it. */
 export type RoomSharedStrip = {
@@ -34,13 +34,14 @@ export function useRoomCount(worktreeId: string): number {
 }
 
 /**
- * Forca fork: the shared section a pane's strip starts with. Null outside the right pane of the
- * room on screen, so plain chats, the chat pane and every other strip stay as they were.
+ * Forca fork: the shared section a pane's strip starts with. Null outside the right-side panes of
+ * the room on screen, so plain chats, the chat pane and every other strip stay as they were.
  */
 export function useRoomSharedStrip(worktreeId: string, groupId: string): RoomSharedStrip | null {
   const view = useChatSideView(worktreeId)
-  const isRight = view?.room === true && view.right === groupId
-  const shown = useChatSideTabIds(worktreeId, isRight ? view : null)
+  const rightPanes = useRoomRightPanes(worktreeId, view)
+  const isRight = view?.room === true && rightPanes.includes(groupId)
+  const shown = useChatSideTabIds(worktreeId, isRight ? view : null, groupId)
   const shared = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId).shared)
   const folded = useSharedSectionFolded(groupId)
   const roomCount = useRoomCount(worktreeId)
