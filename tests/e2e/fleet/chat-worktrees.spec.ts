@@ -1,5 +1,12 @@
 import { execFileSync } from 'node:child_process'
-import { chmodSync, existsSync, mkdtempSync, writeFileSync } from 'node:fs'
+import {
+  chmodSync,
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync
+} from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { expect } from '@stablyai/playwright-test'
@@ -322,4 +329,133 @@ test('an empty chat in its own worktree moves back, and the unused worktree goes
   )
   expect(parentChats).toBe(1)
   await orcaPage.screenshot({ path: '/tmp/forca-chat-worktrees-back.png' })
+})
+
+test('a started chat continues in the parent workspace, bringing its conversation', async ({
+  electronApp,
+  orcaPage
+}) => {
+  const T = { timeout: 30_000 }
+  await waitForSessionReady(orcaPage)
+  await dismissSetupScriptPrompts(orcaPage)
+  await waitForActiveWorktree(orcaPage)
+  await orcaPage.evaluate(async (claude) => {
+    await window.__store!.getState().updateSettings({
+      nativeChatProviders: { claude: true, codex: true },
+      defaultTuiAgent: 'claude',
+      claudeCodeThemeSyncOffer: 'settled',
+      agentCmdOverrides: { claude },
+      nativeChatComposerDetails: true,
+      chatWorkspace: 'own'
+    })
+  }, wrapperPath)
+  const parentId = await orcaPage.evaluate(() => window.__store!.getState().activeWorktreeId ?? '')
+
+  await orcaPage.getByRole('button', { name: 'New tab', exact: true }).last().click({ force: true })
+  await orcaPage
+    .getByRole('menuitem', { name: /^Claude(?:\s|$)/ })
+    .first()
+    .click({ force: true })
+  await dismissSetupScriptPrompts(orcaPage)
+  await expect
+    .poll(() => orcaPage.evaluate(() => window.__store!.getState().activeWorktreeId ?? ''), T)
+    .not.toBe(parentId)
+  const paths = await orcaPage.evaluate((parent) => {
+    const state = window.__store!.getState()
+    const id = state.activeWorktreeId ?? ''
+    return {
+      id,
+      child: state.getKnownWorktreeById(id)?.path ?? '',
+      parent: state.getKnownWorktreeById(parent)?.path ?? ''
+    }
+  }, parentId)
+  expect(paths.child).not.toBe('')
+  expect(paths.parent).not.toBe('')
+
+  // The chat starts: one prompt, one finished reply.
+  const chat = orcaPage.locator('[data-native-chat-root="true"]').last()
+  await expect(chat.getByRole('textbox')).toBeVisible(T)
+  await chat.getByRole('textbox').click({ force: true })
+  await orcaPage.keyboard.type('hello from the chat worktree')
+  await orcaPage.keyboard.press('Enter')
+  await expect(chat.getByText('Stub reply.')).toHaveCount(1, T)
+
+  // The chat's work: one commit in its worktree, for the merge to bring along.
+  const git = (cwd: string, ...args: string[]): string =>
+    execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
+  writeFileSync(path.join(paths.child, 'continued.txt'), 'hello\n')
+  git(paths.child, 'add', 'continued.txt')
+  git(
+    paths.child,
+    '-c',
+    'user.email=test@example.com',
+    '-c',
+    'user.name=Test',
+    '-c',
+    'commit.gpgsign=false',
+    'commit',
+    '-q',
+    '-m',
+    'chat work'
+  )
+  const childHead = git(paths.child, 'rev-parse', 'HEAD')
+
+  await orcaPage.locator('[data-forca-chat-workspace-menu]').click()
+  const back = orcaPage.locator('[data-forca-chat-continue-back]')
+  await expect(back).toBeVisible(T)
+  await orcaPage.screenshot({ path: '/tmp/forca-continue-menu.png' })
+  await back.click()
+
+  await expect
+    .poll(() => orcaPage.evaluate(() => window.__store!.getState().activeWorktreeId ?? ''), T)
+    .toBe(parentId)
+  await expect
+    .poll(
+      () =>
+        orcaPage.evaluate(
+          (id) =>
+            (window.__store!.getState().unifiedTabsByWorktree[id] ?? []).filter(
+              (tab) => tab.contentType === 'agent-session'
+            ).length,
+          parentId
+        ),
+      T
+    )
+    .toBe(1)
+  const moved = orcaPage.locator('[data-native-chat-root="true"]').last()
+  await expect(moved.getByText('Stub reply.')).toHaveCount(1, T)
+  await expect
+    .poll(
+      () =>
+        orcaPage.evaluate(
+          (id) => Boolean(window.__store!.getState().getKnownWorktreeById(id)),
+          paths.id
+        ),
+      T
+    )
+    .toBe(false)
+  await expect.poll(() => existsSync(paths.child), T).toBe(false)
+  expect(git(paths.parent, 'merge-base', '--is-ancestor', childHead, 'HEAD')).toBe('')
+
+  // The copied conversation lives with the parent folder and points at it, not at the old worktree.
+  // The e2e app runs with an isolated HOME and no CLAUDE_CONFIG_DIR, so Claude's home is ~/.claude.
+  const home = await electronApp.evaluate(({ app }) => app.getPath('home'))
+  const projectsDir = path.join(home, '.claude', 'projects')
+  const parentBucket = path.join(projectsDir, paths.parent.replace(/[^a-zA-Z0-9]/g, '-'))
+  await expect.poll(() => existsSync(parentBucket), T).toBe(true)
+  const copied = readdirSync(parentBucket)
+    .filter((name) => name.endsWith('.jsonl'))
+    .map((name) => readFileSync(path.join(parentBucket, name), 'utf8'))
+  expect(copied.length).toBeGreaterThan(0)
+  expect(copied.some((text) => text.includes(paths.parent) && text.includes('Stub reply.'))).toBe(
+    true
+  )
+  expect(copied.some((text) => text.includes(paths.child))).toBe(false)
+
+  // The chat goes on in the parent.
+  await moved.getByRole('textbox').click({ force: true })
+  await orcaPage.keyboard.type('and now in the parent')
+  await orcaPage.keyboard.press('Enter')
+  await expect(moved.getByText('Stub reply.')).toHaveCount(2, T)
+  await orcaPage.screenshot({ path: '/tmp/forca-continue-done.png' })
 })

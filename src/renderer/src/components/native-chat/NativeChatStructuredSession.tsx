@@ -180,7 +180,6 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const sessionActive = hostExecution.phase === 'ready' || controller.turnId !== null
   const installLayout = viewState.kind === 'empty' ? 'hero' : 'strip'
   const hidePreWorkSwitchUi = isPreWorkEmptyStructuredChat(historyPhase, viewState, controller)
-  useChatEmptyReport(props.tabId, hidePreWorkSwitchUi) // Forca fork: chat-worktrees.md
   const { harnessSwitch: agentSwitch, switchScope } = useBotChatHarnessSwitch(ownerWorktreeId, {
     sessionId: props.sessionId,
     target: props.target,
@@ -219,6 +218,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   )
   useVisibleChatHostAgents(props.target, props.isVisible, props.sessionId)
   const forks = useNativeChatPaneFork(activeProps, controller, ownerWorktreeId)
+  useChatEmptyReport(props.tabId, hidePreWorkSwitchUi, forks.fork?.forkLatestInto) // Forca fork: chat-worktrees.md
   const transport = useNativeChatStructuredComposerTransport({
     props: activeProps,
     controller,

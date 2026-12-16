@@ -11,6 +11,11 @@ import {
 } from '../structured/launch/claude-launch-account'
 import { claudeLastLaunchedHome } from '../structured/launch/claude-structured-launch-home'
 import { materializeClaudeConversationTranscript } from './claude-rewind-transcript'
+import { mkdir } from 'node:fs/promises'
+import {
+  claudeProjectFolderFor,
+  rewriteTranscriptFile
+} from '../../fleet/chat-worktrees/cross-workspace-fork'
 
 export async function copyClaudeConversation(
   input: StructuredAgentSessionConversationCopyInput,
@@ -59,16 +64,35 @@ export async function copyClaudeConversation(
     if (!sourcePath) {
       continue
     }
-    return (
-      (await materializeClaudeConversationTranscript({
-        sourcePath,
-        sourceSessionId,
-        checkpoint,
-        destinationDirectory: join(destinationHome, 'projects', basename(dirname(sourcePath))),
-        title: input.title,
-        signal
-      })) ?? Promise.reject(unavailable())
-    )
+    // Forca fork: a chat moving to another workspace keeps its copy in that folder's projects folder,
+    // where Claude looks when it resumes there (fleet/plans/chat-worktrees.md).
+    const projectsDir = join(destinationHome, 'projects')
+    const destinationDirectory = input.targetDirectory
+      ? await claudeProjectFolderFor(projectsDir, input.targetDirectory)
+      : join(projectsDir, basename(dirname(sourcePath)))
+    if (!destinationDirectory) {
+      throw new AgentConversationCopyError(
+        'Claude has no saved chats for that workspace yet. Start a chat there once, then try again.'
+      )
+    }
+    if (input.targetDirectory) {
+      await mkdir(destinationDirectory, { recursive: true })
+    }
+    const copy = await materializeClaudeConversationTranscript({
+      sourcePath,
+      sourceSessionId,
+      checkpoint,
+      destinationDirectory,
+      title: input.title,
+      signal
+    })
+    if (!copy) {
+      throw unavailable()
+    }
+    if (input.targetDirectory && input.sourceDirectory) {
+      await rewriteTranscriptFile(copy.filePath, input.sourceDirectory, input.targetDirectory)
+    }
+    return copy
   }
   throw unavailable()
 }

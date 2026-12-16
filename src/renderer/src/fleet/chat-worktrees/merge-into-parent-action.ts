@@ -96,10 +96,14 @@ function stopMessage(
 
 /** Rebases this worktree's branch onto its parent's, then moves the parent's branch forward to it.
  *  Says the outcome in a toast; after a merge the toast offers to remove this worktree. */
-export async function mergeIntoParent(worktreeId: string): Promise<void> {
+export async function mergeIntoParent(
+  worktreeId: string,
+  options: { offerRemove?: boolean } = {}
+): Promise<boolean> {
+  const offerRemove = options.offerRemove ?? true
   const parent = mergeParentOf(useAppStore.getState(), worktreeId)
   if (!parent) {
-    return
+    return false
   }
   const toastId = toast.loading(
     translate('fleet.chatWorktrees.merging', 'Merging into {{name}}…', { name: parent.parentName })
@@ -111,9 +115,14 @@ export async function mergeIntoParent(worktreeId: string): Promise<void> {
       { childPath: parent.childPath, parentPath: parent.parentPath },
       { timeoutMs: MERGE_TIMEOUT_MS }
     )
+    if (!result.ok && result.reason === 'nothing' && !offerRemove) {
+      // Moving a chat back: the parent already has everything.
+      toast.dismiss(toastId)
+      return true
+    }
     if (!result.ok) {
       toast.error(stopMessage(result, parent), { id: toastId })
-      return
+      return false
     }
     toast.success(
       result.commits === 1
@@ -126,12 +135,17 @@ export async function mergeIntoParent(worktreeId: string): Promise<void> {
           }),
       {
         id: toastId,
-        action: {
-          label: translate('fleet.chatWorktrees.removeWorktree', 'Remove worktree'),
-          onClick: () => runWorktreeDelete(worktreeId)
-        }
+        ...(offerRemove
+          ? {
+              action: {
+                label: translate('fleet.chatWorktrees.removeWorktree', 'Remove worktree'),
+                onClick: () => runWorktreeDelete(worktreeId)
+              }
+            }
+          : {})
       }
     )
+    return true
   } catch (error) {
     toast.error(
       extractIpcErrorMessage(
@@ -142,5 +156,6 @@ export async function mergeIntoParent(worktreeId: string): Promise<void> {
       ),
       { id: toastId }
     )
+    return false
   }
 }

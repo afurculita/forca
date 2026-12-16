@@ -13,8 +13,12 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { canBranchChatWorktree } from './chat-worktree-launch'
-import { useChatIsEmpty } from './chat-empty-registry'
-import { moveChatBackToParent, moveChatToOwnWorktree } from './move-chat-to-worktree'
+import { useChatCanContinueElsewhere, useChatIsEmpty } from './chat-empty-registry'
+import {
+  continueChatInParent,
+  moveChatBackToParent,
+  moveChatToOwnWorktree
+} from './move-chat-to-worktree'
 import { mergeIntoParent, mergeParentName } from './merge-into-parent-action'
 
 /** True when an empty chat here can move into its own worktree. */
@@ -63,6 +67,9 @@ export function ChatWorkspaceMenu({
   const empty = useChatIsEmpty(terminalTabId)
   // An empty chat in a chat worktree goes back to its parent instead of nesting deeper.
   const canMoveBack = empty && !isWorking && parentName !== null
+  const canContinue = useChatCanContinueElsewhere(terminalTabId)
+  // A started chat continues in its parent through a fork of its latest reply.
+  const canContinueBack = !empty && !isWorking && parentName !== null && canContinue
   const move = (run: (tabId: string) => Promise<boolean>): void => {
     setMoving(true)
     void run(terminalTabId).finally(() => setMoving(false))
@@ -102,6 +109,27 @@ export function ChatWorkspaceMenu({
                 {t(
                   'fleet.chatWorktrees.workInParentHint',
                   'Moves this chat and its draft back. This worktree goes if nothing was done in it.'
+                )}
+              </span>
+            </span>
+          </DropdownMenuItem>
+        ) : null}
+        {canContinueBack ? (
+          <DropdownMenuItem
+            onSelect={() => move(continueChatInParent)}
+            data-forca-chat-continue-back
+          >
+            <Undo2 className="size-3.5" aria-hidden />
+            <span className="flex flex-col">
+              <span>
+                {t('fleet.chatWorktrees.continueInParent', 'Continue in {{name}}', {
+                  name: parentName
+                })}
+              </span>
+              <span className="text-2xs text-muted-foreground">
+                {t(
+                  'fleet.chatWorktrees.continueInParentHint',
+                  'Merges this worktree first, then the chat carries on there. This worktree goes once it is empty.'
                 )}
               </span>
             </span>

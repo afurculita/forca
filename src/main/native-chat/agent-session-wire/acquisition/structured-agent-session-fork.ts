@@ -23,6 +23,7 @@ import { isAgentSessionRefusalError } from '../../../../shared/agent-session/fai
 import { requireUnownedStructuredAgentSessionAdoption } from '../../../runtime/agent-session/ownership/structured-agent-session-create-adoption'
 import type { AgentSessionAttachParams } from './structured-agent-session-attach'
 import type { JournalSqlForkCopy } from '../../agent-session-journal/forks/journal-sql-fork-copy'
+import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 
 export async function prepareStructuredAgentSessionFork(
   input: StructuredAgentSessionForkInput
@@ -84,6 +85,11 @@ export async function prepareStructuredAgentSessionFork(
   if (!sourceHead || !metadata || !transcriptImport || !providerSessionId) {
     throw new Error('a native fork requires the source conversation')
   }
+  // Forca fork: a copy for another workspace is kept with that folder (fleet/plans/chat-worktrees.md).
+  const directories =
+    record.location.workspaceId === input.location.workspaceId
+      ? {}
+      : await crossWorkspaceDirectories(host, record, input.location.workspaceId, fail)
   // After a Codex account switch the founding home can hold an older copy of the thread.
   // The child must resume in the same home where the provider writes the fork.
   const launchedHome = record.launchedAccount?.accountHome
@@ -110,7 +116,8 @@ export async function prepareStructuredAgentSessionFork(
       },
       targetSessionId: input.envelope.sessionId,
       providerSessionId,
-      accountHome
+      accountHome,
+      ...directories
     })
   const copying = copyFromHome().catch((error: unknown) => {
     if (
@@ -190,4 +197,23 @@ export async function prepareStructuredAgentSessionFork(
     accountHome,
     adopt: { providerHandle, conversationName: title }
   }
+}
+
+/** Forca fork: the source chat's folder and the folder of the workspace the fork continues in. */
+async function crossWorkspaceDirectories(
+  host: Parameters<typeof prepareStructuredAgentSessionFork>[0]['host'],
+  record: AgentSessionRecord,
+  targetWorkspaceId: string,
+  fail: (message: string, reason: 'launchFolderMissing') => never
+): Promise<{ sourceDirectory: string; targetDirectory: string }> {
+  const sourceDirectory =
+    record.launchDirectory ?? (await host.deps.resolveWorkspacePath?.(record.location.workspaceId))
+  const targetDirectory = await host.deps.resolveWorkspacePath?.(targetWorkspaceId)
+  if (!sourceDirectory || !targetDirectory) {
+    return fail(
+      'Could not open the workspace to continue this chat in. Try again.',
+      'launchFolderMissing'
+    )
+  }
+  return { sourceDirectory, targetDirectory }
 }
