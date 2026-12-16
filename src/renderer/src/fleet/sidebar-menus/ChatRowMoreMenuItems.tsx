@@ -1,5 +1,6 @@
 import React from 'react'
 import { Braces, Columns2, FileDown, FileText, Pencil, Pin, PinOff, X } from 'lucide-react'
+import { ChatArchiveMenuItem } from './ChatArchiveMenuItem'
 import {
   DropdownMenuItem,
   DropdownMenuSeparator,
@@ -22,16 +23,20 @@ import { useChatRename } from './chat-rename-store'
 
 /**
  * Forca fork: the extra actions on a chat row's right-click menu in the sidebar, the same ones
- * its tab has in the tab bar: open beside, move to a window, rename, pin, export and close.
+ * its tab has in the tab bar: open beside, move to a window, rename, pin, export and close, plus
+ * archive, which takes the chat out of the Chats list.
  */
 export function ChatRowMoreMenuItems({
   tab,
   worktreeId,
-  open
+  open,
+  archiveKey
 }: {
   tab: AgentRowMenuTab
   worktreeId: string
   open: () => void
+  /** The chat row's pane key; set, the menu offers Archive. */
+  archiveKey?: string
 }): React.JSX.Element | null {
   const unifiedTabId = tab.reference.unifiedTabId
   const unified = useAppStoreKey(
@@ -126,6 +131,7 @@ export function ChatRowMoreMenuItems({
         </DropdownMenuSub>
       ) : null}
       <DropdownMenuSeparator />
+      {archiveKey ? <ChatArchiveMenuItem paneKey={archiveKey} /> : null}
       <DropdownMenuItem
         disabled={unified.isPinned}
         onSelect={() =>
