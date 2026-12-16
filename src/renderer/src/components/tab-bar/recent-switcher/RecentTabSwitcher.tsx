@@ -27,7 +27,7 @@ import {
 } from './recent-tab-switching'
 import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
 import { isModalBackdropShown } from '@/lib/overlay-interaction/visible-overlay'
-import { stepFleetChatRoomTab } from '@/fleet/chat-rooms/chat-room-actions'
+import { stepFleetChatRoomTab } from '@/fleet/chat-rooms/room-key-actions'
 
 const LazyRecentTabSwitcherOverlay = lazyWithRetry(
   () =>

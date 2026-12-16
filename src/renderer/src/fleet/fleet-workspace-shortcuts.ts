@@ -3,6 +3,7 @@ import { toggleAgentDriveOverview } from './agent-drive/AgentDriveOverview'
 import { toggleFleetChatRoomTree } from './chat-rooms/chat-room-actions'
 import { openQuickChat } from './chat-rooms/quick-chat/quick-chat-launch'
 import { toggleRoomBottomPane } from './chat-rooms/room-bottom-pane'
+import { stepFleetRoomHistory, toggleFleetRoomView } from './chat-rooms/room-key-actions'
 import { goToFleetSpace } from './spaces/space-actions'
 import {
   evenOutActiveSplits,
@@ -46,6 +47,10 @@ export function handleFleetWorkspaceShortcut(
     // The video panel of the video on screen, else the reading view of the page on screen.
     (matchShortcut('fleet.readingMode') && (toggleVideoMode() || toggleReadingMode())) ||
     // The bottom pane of the room on screen.
-    (matchShortcut('fleet.roomBottomPane') && toggleRoomBottomPane())
+    (matchShortcut('fleet.roomBottomPane') && toggleRoomBottomPane()) ||
+    // Back and forward through the room's views, and hide or show its view.
+    (matchShortcut('fleet.room.back') && stepFleetRoomHistory(-1)) ||
+    (matchShortcut('fleet.room.forward') && stepFleetRoomHistory(1)) ||
+    (matchShortcut('fleet.room.toggleView') && toggleFleetRoomView())
   )
 }

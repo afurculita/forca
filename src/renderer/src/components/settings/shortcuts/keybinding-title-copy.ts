@@ -11,6 +11,7 @@ import {
 } from '../../../../../shared/agent-launch/catalog/tui-agent-display-names'
 import { translate } from '@/i18n/i18n'
 import { FLEET_SPLIT_KEYBINDING_TITLES } from '@/fleet/splits/split-keybinding-titles'
+import { FLEET_ROOM_KEY_TITLES } from '@/fleet/chat-rooms/room-key-titles'
 import { translateSearchKeyword, uniqueKeywords } from '../search/settings-search-keywords'
 import { botsSearchKeywords } from '../workspace-cleanup/workspace-cleanup-settings-search'
 
@@ -98,6 +99,7 @@ const STATIC_TITLE_COPY = {
     translate('keybindings.title.fleetGoToSpace', 'Go to project or workspace'),
   'fleet.quickChat': () => translate('keybindings.title.fleetQuickChat', 'New chat (quick prompt)'),
   ...FLEET_SPLIT_KEYBINDING_TITLES,
+  ...FLEET_ROOM_KEY_TITLES,
   'fleet.tabChat': () => translate('keybindings.title.fleetTabChat', 'Ask about this tab'),
   'fleet.readingMode': () => translate('keybindings.title.fleetReadingMode', 'Reading view'),
   'fleet.roomBottomPane': () =>
