@@ -35,7 +35,9 @@ export function clockTime(at: number): string {
 export function consoleErrorLines(errors: readonly FleetConsoleError[]): string[] {
   const groups: { at: number; text: string; times: number }[] = []
   for (const error of errors) {
-    const where = error.source ? ` (at ${error.source}${error.line > 0 ? `:${error.line}` : ''})` : ''
+    const where = error.source
+      ? ` (at ${error.source}${error.line > 0 ? `:${error.line}` : ''})`
+      : ''
     const text = `${cut(error.text.trim(), MAX_ERROR_CHARS)}${where}`
     const last = groups.at(-1)
     if (last?.text === text) {
@@ -45,7 +47,8 @@ export function consoleErrorLines(errors: readonly FleetConsoleError[]): string[
     }
   }
   return groups.map(
-    (group) => `[${clockTime(group.at)}] ${group.text}${group.times > 1 ? ` (×${group.times})` : ''}`
+    (group) =>
+      `[${clockTime(group.at)}] ${group.text}${group.times > 1 ? ` (×${group.times})` : ''}`
   )
 }
 
@@ -70,7 +73,10 @@ export function fixWithAgentPrompt(input: FixWithAgentInput): string {
   }
   if (input.consoleErrors.length > 0) {
     parts.push(
-      ...block('Console errors since the page loaded, oldest first:', consoleErrorLines(input.consoleErrors))
+      ...block(
+        'Console errors since the page loaded, oldest first:',
+        consoleErrorLines(input.consoleErrors)
+      )
     )
   }
   if (input.failedRequests.length > 0) {
