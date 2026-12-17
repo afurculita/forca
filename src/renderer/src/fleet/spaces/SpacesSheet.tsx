@@ -24,11 +24,16 @@ import {
   type SheetFilter,
   type SpaceStatus
 } from './space-nav-model'
-import { switchToSpace } from './space-actions'
 import { SpaceSquare } from './SpaceIcon'
 import { ActivityBadges, activityLabel } from './SpaceBadges'
 import { NO_ACTIVITY, type SpaceActivity } from './space-activity'
 import { useSpaceActivity } from './space-tasks'
+import {
+  QuietLinkDot,
+  openSpaceAtLinks,
+  quietLinkLabel,
+  useQuietLinkCounts
+} from '../link-routing/QuietLinkDot'
 import { SpaceMenu, SpaceMenuDialogs } from './SpaceMenu'
 import { OrcaNote } from '../mascot/OrcaMascot'
 import { FindIconsButton } from './icons'
@@ -81,6 +86,7 @@ function SpaceCard({
   space,
   status,
   activity,
+  links,
   workspaces,
   pinned,
   current,
@@ -95,6 +101,8 @@ function SpaceCard({
   space: SpaceInfo
   status: SpaceStatus | undefined
   activity: SpaceActivity
+  /** Links that landed here quietly (link routing step 6); opening the card goes to the newest. */
+  links: number
   workspaces: number
   pinned: boolean
   current: boolean
@@ -131,7 +139,9 @@ function SpaceCard({
           type="button"
           tabIndex={-1}
           data-forca-space-sheet-card={space.id}
-          aria-label={activityLabel(t, space.name, activity)}
+          aria-label={[activityLabel(t, space.name, activity), quietLinkLabel(t, links)]
+            .filter(Boolean)
+            .join(', ')}
           data-card-key={cardKey}
           data-selected={selected ? 'true' : undefined}
           aria-current={current ? 'true' : undefined}
@@ -147,6 +157,7 @@ function SpaceCard({
           <span className="relative shrink-0">
             <SpaceSquare space={space} size="lg" />
             <ActivityBadges activity={activity} className="ring-popover" />
+            <QuietLinkDot count={links} className="ring-popover" />
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="truncate text-[13px] font-semibold text-foreground">{space.name}</span>
@@ -180,6 +191,7 @@ function SheetBody(): React.JSX.Element {
   const rows = useSpaceRows()
   const status = useSpaceStatus(rows)
   const activity = useSpaceActivity(rows)
+  const links = useQuietLinkCounts()
   const catalog = useSpaceCatalog()
   const sections = useSpaceSections(t('fleet.spaces.noGroup', 'Not in a group'))
   const pinnedIds = usePinnedSpaces()
@@ -239,7 +251,7 @@ function SheetBody(): React.JSX.Element {
 
   const open = (id: string): void => {
     useSpaces.getState().setSheetOpen(false)
-    switchToSpace(id)
+    openSpaceAtLinks(id)
   }
 
   const onKeyDown = (event: React.KeyboardEvent): void => {
@@ -344,6 +356,7 @@ function SheetBody(): React.JSX.Element {
                     space={space}
                     status={status.get(space.id)}
                     activity={activity.get(space.id) ?? NO_ACTIVITY}
+                    links={links.get(space.id) ?? 0}
                     workspaces={catalog.bySpace.get(space.id)?.length ?? 0}
                     pinned={pinned.has(space.id)}
                     current={space.id === shown}

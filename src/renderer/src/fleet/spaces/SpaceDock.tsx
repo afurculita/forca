@@ -9,16 +9,16 @@ import type { SpaceId } from './spaces-model'
 import { useDock, type SpaceInfo, type SpaceRows } from './space-data'
 import { NO_ACTIVITY, badgeText, outsideDock, type SpaceActivity } from './space-activity'
 import { ActivityBadges, activityLabel } from './SpaceBadges'
-import { switchToSpace } from './space-actions'
 import { SpacePeek } from './SpacePeek'
 import { SpaceSquare } from './SpaceIcon'
 import { SpaceMenu } from './SpaceMenu'
 import { useDockDrag, useDockPreview, useSpaceDraggable } from './SpaceDragContext'
 import {
   QuietLinkDot,
-  goToQuietLink,
+  openSpaceAtLinks,
   quietLinkLabel,
-  useQuietLinkCount,
+  quietOutside,
+  useQuietLinkCounts,
   useSeeQuietLinks
 } from '../link-routing/QuietLinkDot'
 
@@ -64,6 +64,7 @@ function DockSquare({
   index,
   on,
   activity,
+  links,
   rows,
   spaceIds,
   digitPrefix,
@@ -76,6 +77,8 @@ function DockSquare({
   index: number
   on: boolean
   activity: SpaceActivity
+  /** Links that landed here quietly (link routing step 6); a click opens the newest. */
+  links: number
   rows: SpaceRows
   spaceIds: readonly string[]
 }): React.JSX.Element {
@@ -85,8 +88,6 @@ function DockSquare({
   const dragging = useDockDrag((state) => state.drag !== null)
   const [peek, setPeek] = useState(false)
   const buttonRef = useRef<HTMLButtonElement | null>(null)
-  // Links that landed here quietly (link routing step 6); a click opens the newest.
-  const links = useQuietLinkCount(space.id)
   const linksLabel = quietLinkLabel(t, links)
   useEffect(followPointer, [])
   // A drag closes the peek; it opens again only on a new hover.
@@ -120,11 +121,7 @@ function DockSquare({
               .join(', ')}
             aria-current={on ? 'true' : undefined}
             title={key ? `${space.name}  ${key}` : space.name}
-            onClick={() => {
-              if (!goToQuietLink(space.id)) {
-                switchToSpace(space.id)
-              }
-            }}
+            onClick={() => openSpaceAtLinks(space.id)}
             className={cn(
               // Every square keeps its full colour; the ring alone marks the current space.
               'relative shrink-0 touch-none rounded-[7px] outline-none focus-visible:ring-2 focus-visible:ring-ring',
@@ -218,12 +215,14 @@ export function SpaceDock({
 }): React.JSX.Element {
   const t = useTranslate()
   useSeeQuietLinks()
+  const links = useQuietLinkCounts()
   const saved = useDock(rows)
   const preview = useDockPreview(saved)
   const spaceIds = spaces.map((space) => space.id)
   const squares = useSquaresInView(preview.order)
   // Busy projects join the dock, so what it does not show is what is scrolled out of view.
   const outside = outsideDock(activity, squares.inView)
+  const outsideLinks = quietOutside(links, squares.inView)
   const outsideParts = [
     outside.working > 0
       ? t('fleet.spaces.allWorking', '{{count}} agents working', {
@@ -236,7 +235,8 @@ export function SpaceDock({
           count: outside.waiting,
           defaultValue_one: '{{count}} chat waiting'
         })
-      : null
+      : null,
+    quietLinkLabel(t, outsideLinks)
   ].filter(Boolean)
   const allTitle =
     outsideParts.length > 0
@@ -270,6 +270,7 @@ export function SpaceDock({
               placeholder={id === preview.dragged}
               on={id === shown}
               activity={activity.get(id) ?? NO_ACTIVITY}
+              links={links.get(id) ?? 0}
               rows={rows}
               spaceIds={spaceIds}
               digitPrefix={digitPrefix}
@@ -296,6 +297,11 @@ export function SpaceDock({
           count={outside.waiting}
           data-forca-space-all-waiting={outside.waiting}
           className="bg-agent-question text-black"
+        />
+        <CountBadge
+          count={outsideLinks}
+          data-forca-space-all-links={outsideLinks}
+          className="bg-foreground text-background"
         />
       </button>
     </div>
