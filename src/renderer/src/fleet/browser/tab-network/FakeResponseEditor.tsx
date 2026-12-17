@@ -96,14 +96,14 @@ export function FakeResponseEditor({
         <Select value={draft.method} onValueChange={(method) => update({ method })}>
           <SelectTrigger
             size="xs"
-            className="w-24 shrink-0 font-mono"
+            className="w-24 shrink-0"
             aria-label={t('fleet.tabFakes.method', 'Method')}
           >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {methods.map((method) => (
-              <SelectItem key={method} value={method} className="font-mono text-xs">
+              <SelectItem key={method} value={method}>
                 {method === 'ANY' ? t('fleet.tabFakes.anyMethod', 'Any') : method}
               </SelectItem>
             ))}
@@ -116,7 +116,7 @@ export function FakeResponseEditor({
           autoFocus
           spellCheck={false}
           autoComplete="off"
-          placeholder="/api/cart"
+          placeholder={t('fleet.tabFakes.patternPlaceholder', '/api/cart')}
           aria-label={t('fleet.tabFakes.pattern', 'Address')}
           onChange={(event) => update({ pattern: event.target.value })}
         />
@@ -132,22 +132,22 @@ export function FakeResponseEditor({
       </div>
       <Textarea
         variant="code"
-        className="min-h-12 text-xs md:text-xs"
+        className="min-h-12"
         rows={2}
         value={draft.headers}
         spellCheck={false}
-        placeholder="Content-Type: application/json"
+        placeholder={t('fleet.tabFakes.headersPlaceholder', 'Content-Type: application/json')}
         aria-label={t('fleet.tabFakes.headers', 'Headers')}
         onChange={(event) => update({ headers: event.target.value })}
       />
       <div className="flex flex-col gap-1">
         <Textarea
           variant="code"
-          className="max-h-72 min-h-32 text-xs md:text-xs"
+          className="max-h-72 min-h-32"
           rows={8}
           value={draft.body}
           spellCheck={false}
-          placeholder='{ "items": [] }'
+          placeholder={t('fleet.tabFakes.bodyPlaceholder', '{ "items": [] }')}
           aria-label={t('fleet.tabFakes.body', 'Body')}
           onChange={(event) => update({ body: event.target.value })}
         />

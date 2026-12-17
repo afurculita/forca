@@ -39,7 +39,7 @@ import {
   FLEET_TAB_NETWORK_CHANNELS,
   type FleetTabNetworkEvent
 } from '../../shared/fleet/tab-network'
-import { FLEET_TAB_REQUESTS_CHANNELS } from '../../shared/fleet/tab-requests'
+import { tabRequestsApi } from './tab-requests-api'
 import { FLEET_PAGE_CHECK_CHANNELS } from '../../shared/fleet/page-check'
 import {
   FLEET_PAGE_ERROR_CHANNELS,
@@ -152,18 +152,7 @@ export const fleetApi: FleetApi = {
         ipcRenderer.on(FLEET_TAB_NETWORK_CHANNELS.changed, handler)
         return () => ipcRenderer.removeListener(FLEET_TAB_NETWORK_CHANNELS.changed, handler)
       },
-      requests: {
-        start: (browserPageId) =>
-          ipcRenderer.invoke(FLEET_TAB_REQUESTS_CHANNELS.start, browserPageId),
-        stop: (browserPageId) =>
-          ipcRenderer.invoke(FLEET_TAB_REQUESTS_CHANNELS.stop, browserPageId),
-        list: (browserPageId) =>
-          ipcRenderer.invoke(FLEET_TAB_REQUESTS_CHANNELS.list, browserPageId),
-        detail: (browserPageId, requestId) =>
-          ipcRenderer.invoke(FLEET_TAB_REQUESTS_CHANNELS.detail, browserPageId, requestId),
-        responseBody: (browserPageId, requestId) =>
-          ipcRenderer.invoke(FLEET_TAB_REQUESTS_CHANNELS.responseBody, browserPageId, requestId)
-      }
+      requests: tabRequestsApi
     }
   },
   tabChat: {
