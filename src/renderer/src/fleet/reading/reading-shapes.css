@@ -219,6 +219,30 @@
   background: var(--rd-code-bg);
 }
 
+[data-reading-figure-tile] > button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  text-align: start;
+}
+
+[data-reading-figure-view] {
+  cursor: zoom-in;
+}
+
+[data-reading-figure-view]:focus-visible,
+[data-reading-figure-caption]:focus-visible {
+  outline: 2px solid var(--rd-link);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+[data-reading-figure-caption]:hover {
+  color: var(--rd-fg);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 [data-reading-figure-tile] img,
 [data-reading-figure-blank] {
   width: 100%;

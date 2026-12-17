@@ -6,6 +6,8 @@ import { ChevronRight } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import type { ReadingGlossaryItem } from '../../../../shared/fleet/reading/reading-plan'
 import type { ReadingBlock } from './reading-article'
+import { imageOf, SMALL_IMAGE_PX } from './reading-images'
+import { FallbackImage, openReadingImage } from './ReadingLightbox'
 import { isAbstractLabel, startsWithAbstract, type ReadingPaperTop } from './reading-shapes'
 import { ReadingBlockView } from './ReadingBlocks'
 import type { OnLink } from './ReadingLinkedText'
@@ -13,31 +15,63 @@ import { ReadingAiLabel } from './ReadingSummary'
 
 type OnJump = (blockId: string) => void
 
+// Each tile: its picture opens the full-screen viewer there (a sharp copy, like every picture of
+// the view), and its caption goes to the figure in the text.
 function FigureStrip({ figures, onJump }: { figures: ReadingBlock[]; onJump: OnJump }) {
   const t = useTranslate()
   const label = t('fleet.reading.figures', 'Figures')
+  const inContext = t('fleet.reading.inContext', 'Read in context')
   return (
     <nav data-reading-figures="" aria-label={label}>
       <div data-reading-part-label="">
         {label} · {figures.length}
       </div>
       <div data-reading-figure-strip="">
-        {figures.map((figure, index) => (
-          <button
-            key={figure.id}
-            type="button"
-            data-reading-figure-tile={figure.id}
-            title={figure.text}
-            onClick={() => onJump(figure.id)}
-          >
-            {figure.src ? (
-              <img src={figure.src} alt="" loading="lazy" referrerPolicy="no-referrer" />
-            ) : (
-              <span data-reading-figure-blank="">{index + 1}</span>
-            )}
-            <span data-reading-figure-caption="">{figure.text}</span>
-          </button>
-        ))}
+        {figures.map((figure, index) => {
+          const image = imageOf(figure)
+          // Icons are not in the viewer: their picture goes to the figure too.
+          const viewable = image !== null && !(image.width > 0 && image.width < SMALL_IMAGE_PX)
+          return (
+            <div key={figure.id} data-reading-figure-tile={figure.id}>
+              <button
+                type="button"
+                data-reading-figure-view={viewable ? '' : undefined}
+                aria-label={
+                  viewable
+                    ? figure.text
+                      ? t('fleet.reading.images.openNamed', 'Open image: {{caption}}', {
+                          caption: figure.text.slice(0, 120)
+                        })
+                      : t('fleet.reading.images.open', 'Open image')
+                    : figure.text || inContext
+                }
+                onClick={(event) => {
+                  const view = event.currentTarget.closest<HTMLElement>('[data-reading-view]')
+                  const pageId = view?.dataset.readingPage
+                  if (viewable && image && pageId) {
+                    openReadingImage(pageId, image.key)
+                  } else {
+                    onJump(figure.id)
+                  }
+                }}
+              >
+                {image ? (
+                  <FallbackImage image={image} which="thumb" />
+                ) : (
+                  <span data-reading-figure-blank="">{index + 1}</span>
+                )}
+              </button>
+              <button
+                type="button"
+                data-reading-figure-caption=""
+                title={inContext}
+                onClick={() => onJump(figure.id)}
+              >
+                {figure.text || inContext}
+              </button>
+            </div>
+          )
+        })}
       </div>
     </nav>
   )
