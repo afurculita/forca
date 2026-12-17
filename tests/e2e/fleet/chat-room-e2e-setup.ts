@@ -95,6 +95,51 @@ export async function openPage(
   )
 }
 
+/**
+ * A page the person opens from the chat, as a link clicked in it does: a press inside the chat,
+ * then a page with no agent behind it. The chat owns it and stays a plain chat; a page the agent
+ * opens (`openPage`) makes its chat a room at once (fleet/plans/agent-driven-tabs.md, design 8).
+ */
+export async function openPageFromChat(
+  electronApp: ElectronApplication,
+  page: Page,
+  worktreeId: string,
+  chat: Chat,
+  url: string
+): Promise<void> {
+  const pressed = await page.evaluate((tabId) => {
+    // Not a chip: a press on the chat's own tab chips does not name the chat.
+    const target = [
+      ...document.querySelectorAll(
+        `[data-terminal-tab-id="${tabId}"] .native-chat-pane-shell button`
+      )
+    ].find((button) => !button.closest('[data-fleet-chat-tab-chips]'))
+    target?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    return target !== undefined
+  }, chat.tabId)
+  if (!pressed) {
+    throw new Error(`No button in chat ${chat.key} to press`)
+  }
+  const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(([key]) => !key.startsWith('ORCA_'))
+  )
+  await run(
+    process.execPath,
+    [
+      path.join(process.cwd(), 'out', 'cli', 'index.js'),
+      'tab',
+      'create',
+      '--url',
+      url,
+      '--worktree',
+      `id:${worktreeId}`,
+      '--json'
+    ],
+    { env: { ...env, ORCA_USER_DATA_PATH: userDataPath } }
+  )
+}
+
 /** The webview guests of the test pages: their ids and load times. */
 export function guests(electronApp: ElectronApplication): Promise<Record<string, string>> {
   return electronApp.evaluate(async ({ webContents }) => {
@@ -125,8 +170,11 @@ export async function roomPanes(
   return read()
 }
 
-/** Whether the strip shows a page. Found by tab id, since an agent-driven page is labelled by its
- *  driver ("Agent · working on the page") instead of its title. */
+/**
+ * Whether the chat's right side lists a page: a plain chat's tab strip, or a room's "See all tabs"
+ * cards (a room has no tab strip since room-tree step 4). Found by tab id, since an agent-driven
+ * page is labelled by its driver ("Agent · working on the page") instead of its title.
+ */
 export async function expectStripPage(
   page: Page,
   strip: Locator,
@@ -152,7 +200,19 @@ export async function expectStripPage(
       if (ids.length === 0) {
         return 'hidden'
       }
-      const count = await strip.locator(ids.map((id) => `[data-tab-id="${id}"]`).join(', ')).count()
+      const allTabs = page.locator('[data-chat-room-all-tabs-button]:visible')
+      if ((await allTabs.count()) === 0) {
+        const count = await strip
+          .locator(ids.map((id) => `[data-tab-id="${id}"]`).join(', '))
+          .count()
+        return count > 0 ? 'shown' : 'hidden'
+      }
+      await allTabs.click()
+      await expect(page.locator('[data-chat-room-all-tabs]')).toBeVisible()
+      const cards = page.locator(ids.map((id) => `[data-chat-room-card="${id}"]`).join(', '))
+      const count = await cards.count()
+      await allTabs.click()
+      await expect(page.locator('[data-chat-room-all-tabs]')).toHaveCount(0)
       return count > 0 ? 'shown' : 'hidden'
     })
     .toBe(shown ? 'shown' : 'hidden')

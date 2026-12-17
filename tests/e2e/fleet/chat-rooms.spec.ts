@@ -7,6 +7,7 @@ import {
   guests,
   makeChat,
   openPage,
+  openPageFromChat,
   pageTabId,
   roomPanes,
   servePages,
@@ -70,8 +71,8 @@ test('two chat rooms in one workspace swap both sides and keep their tabs and wi
     const chatA = await makeChat(orcaPage, worktreeId, 'a')
     await createTerminalTabFromMenu(orcaPage)
     const chatB = await makeChat(orcaPage, worktreeId, 'b')
-    await openPage(electronApp, worktreeId, chatA, `${base}/a1`)
-    await openPage(electronApp, worktreeId, chatB, `${base}/b1`)
+    await openPageFromChat(electronApp, orcaPage, worktreeId, chatA, `${base}/a1`)
+    await openPageFromChat(electronApp, orcaPage, worktreeId, chatB, `${base}/b1`)
     await expect.poll(() => hits.get('/b1') ?? 0).toBe(1)
 
     // Room A: chat A, with one page, made a room.
@@ -115,6 +116,11 @@ test('two chat rooms in one workspace swap both sides and keep their tabs and wi
     // pane has no tab strip.
     const header = orcaPage.locator('.pane-title-bar').filter({ has: barA })
     await expect(header).toHaveCount(1)
+    // Like the header's other actions, the room's ⋯ shows while the chat's pane has focus.
+    await orcaPage.evaluate(({ id, left }) => window.__store?.getState().focusGroup(id, left), {
+      id: worktreeId,
+      left
+    })
     await expect(header.locator(`[data-chat-room-menu="${chatA.key}"]`)).toBeVisible()
     await expect(orcaPage.locator(`[data-tab-group-strip-id="${left}"]`)).toHaveCount(0)
     // The tree button's tooltip names its shortcut, as the person has it bound.
@@ -273,9 +279,9 @@ test('the right side shows only the chat on the left: after a close, and for a p
     const chatA = await makeChat(orcaPage, worktreeId, 'a')
     await createTerminalTabFromMenu(orcaPage)
     const chatB = await makeChat(orcaPage, worktreeId, 'b')
-    await openPage(electronApp, worktreeId, chatA, `${base}/a1`)
-    await openPage(electronApp, worktreeId, chatA, `${base}/a2`)
-    await openPage(electronApp, worktreeId, chatB, `${base}/b1`)
+    await openPageFromChat(electronApp, orcaPage, worktreeId, chatA, `${base}/a1`)
+    await openPageFromChat(electronApp, orcaPage, worktreeId, chatA, `${base}/a2`)
+    await openPageFromChat(electronApp, orcaPage, worktreeId, chatB, `${base}/b1`)
     await expect.poll(() => hits.get('/b1') ?? 0).toBe(1)
 
     const show = (chat: Chat) =>
