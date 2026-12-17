@@ -3,6 +3,7 @@
 // sections that each point at a moment, and chapters when the video has none of its own.
 // Shared and main code stay ASCII only.
 import { formatVideoTime, type VideoChapter } from './video-time'
+import { cleanLanguageName } from './video-translate'
 
 /** One transcript line: when it starts (seconds) and what is said. */
 export type VideoLine = { t: number; text: string }
@@ -16,6 +17,8 @@ export type VideoSummaryRequest = {
   description: string
   chapters: VideoChapter[]
   lines: VideoLine[]
+  /** The app's language as an English name ("Romanian"): the summary is written in it. */
+  language: string
 }
 
 export type VideoPoint = { t: number; text: string }
@@ -135,7 +138,7 @@ export function buildVideoSummaryPrompt(
     ownChapters
       ? '- chapters: leave empty, the video has its own.'
       : '- chapters: 3 to 12 chapters in time order, the first at 0, titles under 8 words.',
-    "- Write in the video's language. Say only what the video says. Skip sponsor reads.",
+    `- Write in ${cleanLanguageName(request.language)}, even when the video is in another language. Say only what the video says. Skip sponsor reads.`,
     `- ${UNTRUSTED}`,
     '',
     ...header(request),

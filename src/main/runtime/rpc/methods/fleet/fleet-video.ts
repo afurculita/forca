@@ -1,15 +1,27 @@
-// Forca fork: runtime methods for the video panel's AI summary, "Find a moment" and sponsor
-// segments (fleet/plans/youtube.md, steps 2 to 4).
+// Forca fork: runtime methods for the video panel's AI summary, "Find a moment", sponsor segments,
+// translated lines and "What viewers say" (fleet/plans/youtube.md, steps 2 to 5).
 // The model runs on this host with the user's Claude sign-in, and only when a video panel opens.
-import { defineMethod, notShared } from '../../core'
+import { defineMethod, notShared, type RpcContext } from '../../core'
 import {
+  FleetVideoCommentsParams,
   FleetVideoFindMomentsParams,
   FleetVideoSegmentsParams,
-  FleetVideoSummarizeParams
+  FleetVideoSummarizeParams,
+  FleetVideoTranslateParams
 } from '../../../../../shared/rpc-contract/fleet/fleet-video-params'
 import { findVideoMoments } from '../../../../fleet/video/video-moments'
+import { sumUpVideoComments, translateVideoLines } from '../../../../fleet/video/video-extras'
 import { lookupVideoSegments } from '../../../../fleet/video/video-segments'
 import { summarizeVideo } from '../../../../fleet/video/video-summary'
+import type { TabChatHost } from '../../../../fleet/tab-chat/tab-chat-ask'
+
+/** The user's Claude sign-in and environment on this host. */
+function modelHost(context: RpcContext): TabChatHost {
+  return {
+    getSettings: () => context.runtime.requireStore().getSettings(),
+    getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
+  }
+}
 
 export const FLEET_VIDEO_METHODS = [
   defineMethod({
@@ -45,5 +57,19 @@ export const FLEET_VIDEO_METHODS = [
     ...notShared('workspace'),
     params: FleetVideoSegmentsParams,
     handler: async (request, context) => lookupVideoSegments(request.videoId, context.signal)
+  }),
+  defineMethod({
+    name: 'fleetVideo.translate',
+    ...notShared('workspace'),
+    params: FleetVideoTranslateParams,
+    handler: async (request, context) =>
+      translateVideoLines(modelHost(context), request, context.signal)
+  }),
+  defineMethod({
+    name: 'fleetVideo.comments',
+    ...notShared('workspace'),
+    params: FleetVideoCommentsParams,
+    handler: async (request, context) =>
+      sumUpVideoComments(modelHost(context), request, context.signal)
   })
 ]

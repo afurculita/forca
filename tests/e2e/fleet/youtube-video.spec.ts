@@ -153,6 +153,8 @@ test('the video panel reads the video, follows it, and summarizes it', async ({ 
     await expect(panel.locator('[data-video-point]')).toHaveCount(2)
     expect(summaryPrompts()).toHaveLength(1)
     const [prompt = ''] = summaryPrompts()
+    // The summary is written in the app's language (English in tests).
+    expect(prompt).toContain('- Write in English, even when the video is in another language.')
     expect(prompt).toContain('[0:04] This is a 3, sloppily written at a low resolution.')
     expect(prompt).toContain('0:00 The puzzle')
     // YouTube's own transcript panel was opened off screen and closed again.
