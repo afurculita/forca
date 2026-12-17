@@ -22,7 +22,13 @@ const PRELOAD_ID = 'forca-adblock'
 /** Every session with the blocker, and its hold on the request gate while blocking is on. */
 const sessions = new Map<Session, (() => void) | null>()
 
-const NO_COSMETICS: AdblockCosmetics = { css: '', script: '', generic: false, exceptions: [] }
+const NO_COSMETICS: AdblockCosmetics = {
+  css: '',
+  script: '',
+  generic: false,
+  exceptions: [],
+  procedural: []
+}
 
 /** Holds every request of the session for a decision while blocking (ads or focus sites) is on, and only then. */
 export function syncAdblockSessionHolds(): void {
@@ -77,11 +83,13 @@ export function cosmeticsFor(frameUrl: string, topUrl: string): AdblockCosmetics
   const selectors = new Set<string>()
   const exceptions = new Set<string>()
   const scripts: string[] = []
+  const procedural = new Set<string>()
   let generic = true
   for (const engine of [engines.others, engines.all]) {
     const found = engine.cosmetics(frameUrl)
     found.hide_selectors.forEach((selector) => selectors.add(selector))
     found.exceptions.forEach((exception) => exceptions.add(exception))
+    found.procedural_actions?.forEach((action) => procedural.add(action))
     if (found.injected_script && !scripts.includes(found.injected_script)) {
       scripts.push(found.injected_script)
     }
@@ -92,7 +100,8 @@ export function cosmeticsFor(frameUrl: string, topUrl: string): AdblockCosmetics
     css: [...selectors].map(hideRule).join('\n'),
     script: scripts.join('\n'),
     generic,
-    exceptions: [...exceptions]
+    exceptions: [...exceptions],
+    procedural: [...procedural]
   }
 }
 

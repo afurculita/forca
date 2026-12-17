@@ -105,6 +105,8 @@ export type AdblockCosmetics = {
   /** True when generic class and id hiding applies on this page. */
   generic: boolean
   exceptions: string[]
+  /** uBlock's procedural rules (`:has-text()` and the rest), one JSON text each, as the engine gives them. */
+  procedural: string[]
 }
 
 const COOKIE_LIST_UUIDS = new Set([

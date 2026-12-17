@@ -7,6 +7,8 @@ import {
   FLEET_ADBLOCK_CHANNELS,
   type AdblockCosmetics
 } from '../../shared/fleet/adblock/adblock-types'
+import { parseAdblockProceduralRules } from '../../shared/fleet/adblock/adblock-procedural'
+import { createAdblockProceduralRunner } from './adblock-procedural-run'
 
 const {
   ipcRenderer,
@@ -16,6 +18,8 @@ const {
 /** Classes and ids already asked about; capped so a page that makes endless ones costs nothing. */
 const SEEN_MAX = 20_000
 const FLUSH_MS = 60
+/** Procedural rules run again at most this often while the page changes. */
+const PROCEDURAL_MS = 100
 
 function addCss(css: string): void {
   if (css) {
@@ -88,6 +92,31 @@ function watchClassesAndIds(exceptions: string[]): void {
   document.addEventListener('DOMContentLoaded', () => scan(document), { once: true })
 }
 
+/** Runs uBlock's procedural rules once the page is read, then again as it changes. */
+function runProcedural(texts: string[]): void {
+  const rules = parseAdblockProceduralRules(texts)
+  if (rules.length === 0) {
+    return
+  }
+  const run = createAdblockProceduralRunner(rules, document, addCss)
+  let timer: ReturnType<typeof setTimeout> | null = null
+  const later = (): void => {
+    timer ??= setTimeout(() => {
+      timer = null
+      run()
+    }, PROCEDURAL_MS)
+  }
+  const begin = (): void => {
+    run()
+    new MutationObserver(later).observe(document, { childList: true, subtree: true })
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', begin, { once: true })
+  } else {
+    begin()
+  }
+}
+
 function start(): void {
   if (location.protocol !== 'http:' && location.protocol !== 'https:') {
     return
@@ -108,6 +137,9 @@ function start(): void {
   addCss(rules.css)
   if (rules.generic) {
     watchClassesAndIds(rules.exceptions)
+  }
+  if (rules.procedural?.length) {
+    runProcedural(rules.procedural)
   }
 }
 
