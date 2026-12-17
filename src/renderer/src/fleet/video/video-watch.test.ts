@@ -130,8 +130,11 @@ describe('video settings', () => {
       skip: ['sponsor'],
       focus: false,
       hideComments: false,
-      speedPerChannel: true
+      speedPerChannel: true,
+      translateTo: null
     })
+    expect(toVideoSettings({ translateTo: 'ro' }).translateTo).toBe('ro')
+    expect(toVideoSettings({ translateTo: 'xx' }).translateTo).toBeNull()
     expect(toVideoSettings({ skip: ['intro', 'nope', 'sponsor'], focus: true }).skip).toEqual([
       'sponsor',
       'intro'
