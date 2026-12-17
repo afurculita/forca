@@ -98,7 +98,8 @@ function HeadersForm({
         {rows.map((row, index) => (
           <div key={row.key} className="flex items-center gap-1.5" data-forca-tab-header-row="">
             <Input
-              className="h-7 w-40 font-mono text-xs"
+              variant="code"
+              className="h-7 w-40"
               value={row.name}
               autoFocus={index === 0}
               spellCheck={false}
@@ -109,7 +110,8 @@ function HeadersForm({
               onChange={(event) => update(row.key, { name: event.target.value })}
             />
             <Input
-              className="h-7 min-w-0 flex-1 font-mono text-xs"
+              variant="code"
+              className="h-7 min-w-0 flex-1"
               value={row.value}
               spellCheck={false}
               autoComplete="off"
