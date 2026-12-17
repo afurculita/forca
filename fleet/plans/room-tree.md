@@ -168,8 +168,12 @@ Each step ships on its own and keeps the app working.
      (the `inheritFleetChatOwner` seam), and a page that opens within 8 seconds of a click in a
      terminal (no seam in the link routing code). The Tabs list draws each root's tree
      (`WorkspaceOpenTabRow.tsx`); closing a view moves its children up. e2e: fourth test in
-     `room-tree.spec.ts`. **6b**: the "Ask about this…" bar on a root view, and turning the loose
-     tree into the chat's room links when "Let it act" adds the chat. **6c**: in Chats, the root on
+     `room-tree.spec.ts`. **6b** (built 2026-12-16): a view with loose children and no chat shows
+     an "Ask about this…" bar at the bottom of its pane (`RootAskBars.tsx`, drawn by
+     `TabChatLayer`); it opens the tab chat, and ✕ hides it for that view until reload. "Let it
+     act" (`startRoomAgentFor`) now also calls `moveLooseTreeIntoChat`: the views under the root
+     become the chat's links, parents first, each keeping its parent and open time
+     (`takeLooseBranch`). e2e: fifth test in `room-tree.spec.ts`. **6c**: in Chats, the root on
      top of the room's tree.
 7. **⇱ Move a branch into a new room, and Map.** Map is an overlay that shows the whole room as a
    graph.

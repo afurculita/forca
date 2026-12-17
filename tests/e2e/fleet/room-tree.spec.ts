@@ -470,7 +470,6 @@ test('views opened from a tab outside any chat sit under it in the Tabs list', a
       .poll(async () => (clicked = (await tabs()).find((id) => !before.includes(id)) ?? ''), T)
       .not.toBe('')
     await expect(row(clicked)).toHaveAttribute('data-forca-open-tab-depth', '1', T)
-    await orcaPage.screenshot({ path: '/tmp/forca-loose-tree.png' })
 
     // Closing the terminal moves its pages up to the top.
     await orcaPage.evaluate((id) => window.__store!.getState().closeUnifiedTab(id), terminal)
@@ -479,4 +478,83 @@ test('views opened from a tab outside any chat sit under it in the Tabs list', a
   } finally {
     server.close()
   }
+})
+
+// A view others were opened from is a room's root with no chat: it shows "Ask about this…", and
+// "Let it act" makes the agent its chat, which takes the whole tree with it (step 6b).
+test('Ask about this on a root view, then Let it act moves its tree into the chat', async ({
+  orcaPage
+}) => {
+  const T = { timeout: 30_000 }
+  await waitForSessionReady(orcaPage)
+  const worktreeId = await waitForActiveWorktree(orcaPage)
+  await orcaPage.evaluate(async (claude) => {
+    await window.__store!.getState().updateSettings({
+      nativeChatProviders: { claude: true, codex: true },
+      defaultTuiAgent: 'claude',
+      claudeCodeThemeSyncOffer: 'settled',
+      agentCmdOverrides: { claude }
+    })
+  }, wrapperPath)
+  await turnSpacesOn(orcaPage)
+  const tabs = () =>
+    orcaPage.evaluate(
+      (id) => (window.__store!.getState().unifiedTabsByWorktree[id] ?? []).map((tab) => tab.id),
+      worktreeId
+    )
+  const row = (id: string) => orcaPage.locator(`[data-forca-workspace-open-tab="${id}"]`)
+  const [terminal] = await tabs()
+  const ask = orcaPage.locator('[data-room-root-ask]')
+  // A view nothing was opened from has no bar.
+  await expect(row(terminal)).toBeVisible(T)
+  await expect(ask).toHaveCount(0)
+
+  // + on the terminal's row: a page under it, so the terminal is a root.
+  const before = await tabs()
+  await row(terminal).hover()
+  await orcaPage.locator(`[data-forca-open-tab-add="${terminal}"]`).click()
+  await orcaPage.getByRole('menuitem', { name: 'New page' }).click()
+  let page = ''
+  await expect
+    .poll(async () => (page = (await tabs()).find((id) => !before.includes(id)) ?? ''), T)
+    .not.toBe('')
+  await expect(row(page)).toHaveAttribute('data-forca-open-tab-depth', '1', T)
+  // The page has no children: no bar on it.
+  await expect(ask).toHaveCount(0)
+
+  // Back on the terminal, the bar shows and opens the tab chat.
+  await orcaPage.evaluate(
+    ({ worktreeId, terminal }) => window.__store!.getState().activateTab(terminal, { worktreeId }),
+    { worktreeId, terminal }
+  )
+  await expect(ask).toBeVisible(T)
+  await ask.getByRole('button', { name: 'Ask about this…' }).click()
+  await expect(orcaPage.locator('[data-tab-chat-window="terminal"]')).toBeVisible(T)
+  await expect(ask).toHaveCount(0)
+
+  // Let it act: the new chat owns the terminal, and the page sits under it in the room.
+  await orcaPage.locator('[data-tab-chat-let-it-act]').click()
+  await expect
+    .poll(
+      () =>
+        orcaPage.evaluate(
+          ({ worktreeId, terminal, page }) => {
+            const saved = JSON.parse(localStorage.getItem('forca.chatRooms.tabOwners.v1') ?? '{}')
+            const links: Record<string, { chat: string; from?: string }> =
+              saved[worktreeId]?.links ?? {}
+            // Empty, it is stored as "undefined", which reads back as nothing.
+            const rawLoose = localStorage.getItem('forca.chatRooms.looseParents.v1')
+            const loose = rawLoose?.startsWith('{') ? JSON.parse(rawLoose) : {}
+            return {
+              sameChat: Boolean(links[terminal]) && links[page]?.chat === links[terminal]?.chat,
+              pageFrom: links[page]?.from ?? null,
+              loose: Object.keys(loose[worktreeId] ?? {}).length
+            }
+          },
+          { worktreeId, terminal, page }
+        ),
+      T
+    )
+    .toEqual({ sameChat: true, pageFrom: terminal, loose: 0 })
+  await expect(ask).toHaveCount(0)
 })
