@@ -2,55 +2,26 @@
 // page's own viewport shell, docked on the right; the page leaves it room through the
 // `--browser-side-panel-width` seam the extension side panel uses. So it shows and hides with its
 // page and never covers the player. Its left edge drags to resize.
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { X } from 'lucide-react'
+import { Sparkles, X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { BROWSER_SIDE_PANEL_WIDTH_VARIABLE } from '@/components/browser-pane/host-guest/viewport/browser-page-viewport'
 import { acquireWebviewsDragPassthrough } from '@/components/browser-pane/host-guest/drag/webview-drag-passthrough'
 import { closeVideo } from './video-actions'
 import { askAboutVideo } from './video-ask-open'
-import { FocusChip, LanguageChip } from './VideoFooterChips'
+import { CopyMenu, FocusButton, LanguageButton, type CopyChoice } from './VideoFooterTools'
 import { usePageShell } from './use-page-shell'
-import { VideoSegmentsBar } from './VideoSegmentsBar'
+import { VideoTimeline } from './VideoTimeline'
 import { notesMarkdown, transcriptMarkdown, transcriptText } from './video-export'
 import { useVideoNotes } from './video-saved'
+import { formatVideoTime } from '../../../../shared/fleet/video/video-time'
 import { useVideo, type VideoSession, type VideoTab } from './video-store'
 import { useVideoClock } from './use-video-clock'
 import { VideoNotesTab } from './VideoNotesTab'
 import { VideoSummaryTab } from './VideoSummaryTab'
 import { VideoTranscriptTab } from './VideoTranscriptTab'
 import './video-panel.css'
-
-const COPIED_MS = 1500
-
-/** The page's viewport shell and its address-bar spacer; looked up again if the shell is rebuilt. */
-function CopyChip({ label, text, name }: { label: string; text: () => string; name: string }) {
-  const t = useTranslate()
-  const [copied, setCopied] = useState(false)
-  useEffect(() => {
-    if (!copied) {
-      return
-    }
-    const timer = setTimeout(() => setCopied(false), COPIED_MS)
-    return () => clearTimeout(timer)
-  }, [copied])
-  return (
-    <button
-      type="button"
-      data-video-copy={name}
-      onClick={() => {
-        void window.api.ui
-          .writeClipboardText(text())
-          .then(() => setCopied(true))
-          .catch(() => undefined)
-      }}
-      className="rounded-full border border-border bg-card px-2 py-0.5 text-[12px] text-card-foreground hover:bg-accent hover:text-accent-foreground"
-    >
-      {copied ? t('fleet.video.copied', 'Copied') : label}
-    </button>
-  )
-}
 
 function ResizeEdge(): React.JSX.Element {
   const t = useTranslate()
@@ -87,30 +58,48 @@ function PanelBody({ pageId, session }: { pageId: string; session: VideoSession 
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
   const { info, transcript } = session
   const chapters = (info?.chapters.length ? info.chapters : session.summary?.chapters) ?? []
-  const tabs: [VideoTab, string][] = [
-    ['summary', t('fleet.video.summary', 'Summary')],
-    ['transcript', t('fleet.video.transcript', 'Transcript')],
-    [
-      'notes',
-      notes > 0
-        ? t('fleet.video.notesCount', 'Notes · {{count}}', { count: notes })
-        : t('fleet.video.notes', 'Notes')
-    ]
+  const tabs: [VideoTab, string, number][] = [
+    ['summary', t('fleet.video.summary', 'Summary'), 0],
+    ['transcript', t('fleet.video.transcript', 'Transcript'), 0],
+    ['notes', t('fleet.video.notes', 'Notes'), notes]
   ]
+  const copies: CopyChoice[] = []
+  if (info && transcript.state === 'ready') {
+    copies.push(
+      {
+        name: 'text',
+        label: t('fleet.video.copyTranscript', 'Copy transcript'),
+        text: () => transcriptText(transcript.lines)
+      },
+      {
+        name: 'markdown',
+        label: t('fleet.video.copyMarkdown', 'Copy as Markdown'),
+        text: () => transcriptMarkdown({ ...info, chapters }, transcript.lines)
+      }
+    )
+  }
+  if (info && notes > 0) {
+    copies.push({
+      name: 'notes',
+      label: t('fleet.video.copyNotes', 'Copy notes'),
+      text: () => notesMarkdown(info, useVideoNotes.getState().notes[session.videoId] ?? [])
+    })
+  }
   return (
     <>
-      <div className="flex items-start gap-2 px-3 pt-2.5">
+      <div className="flex items-start gap-2 px-3 pt-3">
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[13px] leading-tight font-semibold" title={info?.title}>
+          <div className="line-clamp-2 text-[13px] leading-snug font-semibold" title={info?.title}>
             {info?.title ?? t('fleet.video.reading', 'Reading the video…')}
           </div>
-          {session.summary?.title ? (
-            <div
-              data-video-honest-title=""
-              {...(session.summaryLate ? { 'data-video-late': '' } : {})}
-              className="mt-0.5 text-[12px] leading-snug text-muted-foreground"
-            >
-              ✦ {session.summary.title}
+          {info ? (
+            <div data-video-byline="" className="mt-0.5 truncate text-[12px] text-muted-foreground">
+              {info.channel
+                ? t('fleet.video.byline', '{{channel}}, {{length}}', {
+                    channel: info.channel,
+                    length: formatVideoTime(info.lengthSeconds)
+                  })
+                : formatVideoTime(info.lengthSeconds)}
             </div>
           ) : null}
         </div>
@@ -124,10 +113,15 @@ function PanelBody({ pageId, session }: { pageId: string; session: VideoSession 
         </button>
       </div>
       {info ? (
-        <VideoSegmentsBar pageId={pageId} videoId={session.videoId} length={info.lengthSeconds} />
+        <VideoTimeline
+          pageId={pageId}
+          videoId={session.videoId}
+          length={info.lengthSeconds}
+          chapters={chapters}
+        />
       ) : null}
-      <div role="tablist" className="flex gap-0.5 border-b border-border px-2 pt-1.5">
-        {tabs.map(([id, label]) => (
+      <div role="tablist" className="mt-1 flex gap-0.5 border-b border-border px-2">
+        {tabs.map(([id, label, count]) => (
           <button
             key={id}
             type="button"
@@ -137,18 +131,21 @@ function PanelBody({ pageId, session }: { pageId: string; session: VideoSession 
             onClick={() => setTab(id)}
             className={
               tab === id
-                ? '-mb-px border-b-2 border-foreground px-2 pb-1.5 text-[12.5px] text-foreground'
-                : '-mb-px border-b-2 border-transparent px-2 pb-1.5 text-[12.5px] text-muted-foreground hover:text-foreground'
+                ? '-mb-px border-b-2 border-foreground px-2 py-1.5 text-[12.5px] font-medium text-foreground'
+                : '-mb-px border-b-2 border-transparent px-2 py-1.5 text-[12.5px] text-muted-foreground hover:text-foreground'
             }
           >
             {label}
+            {count > 0 ? (
+              <span className="ml-1 text-[11px] text-muted-foreground tabular-nums">{count}</span>
+            ) : null}
           </button>
         ))}
       </div>
       <div
         ref={setScroller}
         data-video-scroller=""
-        className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto px-3 py-2.5"
+        className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto px-3.5 py-3.5"
       >
         {tab === 'summary' ? <VideoSummaryTab pageId={pageId} session={session} /> : null}
         {tab === 'transcript' ? (
@@ -174,40 +171,20 @@ function PanelBody({ pageId, session }: { pageId: string; session: VideoSession 
         {tab === 'notes' ? <VideoNotesTab pageId={pageId} videoId={session.videoId} /> : null}
       </div>
       {info ? (
-        <div className="flex flex-wrap gap-1.5 border-t border-border px-3 py-2">
+        <div className="flex items-center gap-1 border-t border-border px-2.5 py-2">
           <button
             type="button"
             data-video-ask=""
             onClick={() => askAboutVideo(pageId)}
-            className="rounded-full border border-border bg-card px-2 py-0.5 text-[12px] text-card-foreground hover:bg-accent hover:text-accent-foreground"
+            title={t('fleet.video.askHint', 'Opens the page chat, which reads this video (⌥Space)')}
+            className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-lg border border-input px-2.5 text-left text-[12.5px] text-muted-foreground hover:border-ring hover:text-foreground focus-visible:border-ring focus-visible:outline-none"
           >
-            {t('fleet.video.ask', '✦ Ask about this video')}
+            <Sparkles className="size-3.5 shrink-0" aria-hidden />
+            <span className="truncate">{t('fleet.video.askBox', 'Ask about this video')}</span>
           </button>
-          <FocusChip />
-          {transcript.state === 'ready' ? <LanguageChip /> : null}
-          {transcript.state === 'ready' ? (
-            <>
-              <CopyChip
-                name="text"
-                label={t('fleet.video.copyTranscript', 'Copy transcript')}
-                text={() => transcriptText(transcript.lines)}
-              />
-              <CopyChip
-                name="markdown"
-                label={t('fleet.video.copyMarkdown', 'Copy as Markdown')}
-                text={() => transcriptMarkdown({ ...info, chapters }, transcript.lines)}
-              />
-            </>
-          ) : null}
-          {notes > 0 ? (
-            <CopyChip
-              name="notes"
-              label={t('fleet.video.copyNotes', 'Copy notes')}
-              text={() =>
-                notesMarkdown(info, useVideoNotes.getState().notes[session.videoId] ?? [])
-              }
-            />
-          ) : null}
+          <FocusButton />
+          {transcript.state === 'ready' ? <LanguageButton /> : null}
+          <CopyMenu choices={copies} />
         </div>
       ) : null}
     </>

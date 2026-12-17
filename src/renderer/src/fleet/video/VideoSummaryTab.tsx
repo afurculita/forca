@@ -1,33 +1,22 @@
-// Forca fork: the video panel's Summary tab (fleet/plans/youtube.md, steps 1, 2, 5, 6): "In short"
-// with key points or the detailed parts, the chapters with the one playing marked, what viewers
-// say and the playlist. AI parts are labelled and fade in when they come after the panel opened.
+// Forca fork: the video panel's Summary tab (fleet/plans/youtube.md, steps 1, 2, 5, 6). The honest
+// title and "In short" lead, marked once as written by AI. Then one outline on the video's time
+// axis: chapters with the key points under them, or the detailed parts, with what is playing now
+// marked. What viewers say and the playlist close it. AI parts fade in when they come late.
+import { Sparkles } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
-import { chapterAt } from '../../../../shared/fleet/video/video-time'
+import type { VideoSummary } from '../../../../shared/fleet/video/video-summary'
+import { chapterAt, type VideoChapter } from '../../../../shared/fleet/video/video-time'
 import { useVideo, type VideoSession } from './video-store'
 import { VideoTime } from './VideoTime'
 import { useVideoSettings } from './video-settings'
 import { VideoViewers } from './VideoViewers'
 import { VideoPlaylistSection } from './VideoPlaylistSection'
-
-function Label({ text, note }: { text: string; note?: string }): React.JSX.Element {
-  return (
-    <div className="mt-3 mb-1 flex items-center justify-between text-[11px] tracking-wide text-muted-foreground uppercase first:mt-0">
-      <span>{text}</span>
-      {note ? (
-        <span
-          data-video-ai=""
-          className="rounded border border-border px-1 text-[10.5px] tracking-normal normal-case"
-        >
-          {note}
-        </span>
-      ) : null}
-    </div>
-  )
-}
+import { SummaryHeading } from './VideoSummaryParts'
 
 function Skeleton(): React.JSX.Element {
   return (
     <div data-video-summary-wait="" className="flex flex-col gap-2 py-1" aria-hidden>
+      <div data-video-skeleton="" className="mb-1 w-3/4" style={{ height: 14 }} />
       <div data-video-skeleton="" className="w-full" />
       <div data-video-skeleton="" className="w-11/12" />
       <div data-video-skeleton="" className="w-2/3" />
@@ -40,11 +29,11 @@ function DetailSwitch(): React.JSX.Element {
   const detail = useVideo((s) => s.detail)
   const setDetail = useVideo((s) => s.setDetail)
   const options = [
-    ['short', t('fleet.video.short', 'Short')],
-    ['detailed', t('fleet.video.detailed', 'Detailed')]
+    ['short', t('fleet.video.pointsMode', 'Points')],
+    ['detailed', t('fleet.video.partsMode', 'Parts')]
   ] as const
   return (
-    <span className="inline-flex overflow-hidden rounded-md border border-border text-[11px] tracking-normal normal-case">
+    <span className="ml-auto inline-flex overflow-hidden rounded-md border border-border">
       {options.map(([value, label]) => (
         <button
           key={value}
@@ -54,14 +43,126 @@ function DetailSwitch(): React.JSX.Element {
           onClick={() => setDetail(value)}
           className={
             detail === value
-              ? 'bg-primary px-1.5 text-primary-foreground'
-              : 'px-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+              ? 'bg-secondary px-2 text-foreground'
+              : 'px-2 text-muted-foreground hover:bg-accent hover:text-accent-foreground'
           }
         >
           {label}
         </button>
       ))}
     </span>
+  )
+}
+
+type Row =
+  | { kind: 'chapter'; t: number; title: string; index: number }
+  | { kind: 'point'; t: number; text: string }
+  | { kind: 'section'; t: number; heading: string; text: string }
+
+/** Chapters with the key points in time order between them, or the detailed parts. */
+function outlineRows(
+  chapters: VideoChapter[],
+  summary: VideoSummary | null,
+  detailed: boolean
+): Row[] {
+  if (summary && detailed && summary.sections.length > 0) {
+    return summary.sections.map((section) => ({ kind: 'section', ...section }))
+  }
+  const rows: Row[] = chapters.map((chapter, index) => ({
+    kind: 'chapter',
+    t: chapter.start,
+    title: chapter.title,
+    index
+  }))
+  for (const point of summary?.points ?? []) {
+    rows.push({ kind: 'point', t: point.t, text: point.text })
+  }
+  // A chapter comes before a point at the same moment.
+  return rows.sort((a, b) => a.t - b.t || (a.kind === 'chapter' ? -1 : 1))
+}
+
+function Dot({ kind }: { kind: 'chapter' | 'point' }): React.JSX.Element {
+  return (
+    <span data-video-dot-cell="" className="flex h-[21px] w-[11px] shrink-0 items-center">
+      <span data-video-dot={kind} />
+    </span>
+  )
+}
+
+function Outline({
+  pageId,
+  rows,
+  playing,
+  late
+}: {
+  pageId: string
+  rows: Row[]
+  /** The chapter or part playing now, by its index among rows of its kind. */
+  playing: number
+  late: boolean
+}): React.JSX.Element {
+  const t = useTranslate()
+  const now = (on: boolean) => (on ? { 'data-now': '' } : {})
+  const row = '-mx-2 flex items-start rounded-md px-2 leading-[21px]'
+  let sectionIndex = -1
+  return (
+    <ol
+      data-video-outline=""
+      data-video-chapters=""
+      {...(late ? { 'data-video-late': '' } : {})}
+      className="m-0 list-none p-0"
+    >
+      {rows.map((item) => {
+        if (item.kind === 'point') {
+          return (
+            <li key={`p-${item.t}-${item.text}`} data-video-point="" className={`${row} py-0.5`}>
+              <VideoTime pageId={pageId} seconds={item.t} />
+              <Dot kind="point" />
+              <span className="ml-2.5 min-w-0">{item.text}</span>
+            </li>
+          )
+        }
+        if (item.kind === 'section') {
+          sectionIndex += 1
+          const on = sectionIndex === playing
+          return (
+            <li
+              key={`s-${item.t}-${item.heading}`}
+              data-video-section=""
+              {...now(on)}
+              className={`${row} py-1 ${on ? 'bg-muted' : ''}`}
+            >
+              <VideoTime pageId={pageId} seconds={item.t} />
+              <Dot kind="chapter" />
+              <div className="ml-2.5 min-w-0">
+                <div className="font-medium">{item.heading}</div>
+                <p className="m-0 text-muted-foreground">{item.text}</p>
+              </div>
+            </li>
+          )
+        }
+        const on = item.index === playing
+        return (
+          <li
+            key={`c-${item.t}-${item.title}`}
+            data-video-chapter=""
+            {...now(on)}
+            className={`${row} mt-1.5 py-0.5 font-medium first:mt-0 ${on ? 'bg-muted' : ''}`}
+          >
+            <VideoTime pageId={pageId} seconds={item.t} />
+            <Dot kind="chapter" />
+            <span className="ml-2.5 min-w-0">
+              {item.title}
+              {on ? (
+                <span className="ml-2 text-[11px] font-normal text-muted-foreground">
+                  {t('fleet.video.playing', 'Playing')}
+                </span>
+              ) : null}
+            </span>
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 
@@ -80,81 +181,41 @@ export function VideoSummaryTab({
   const summary = ai ? session.summary : null
   const own = info?.chapters ?? []
   const chapters = own.length > 0 ? own : (summary?.chapters ?? [])
-  const playing = chapterAt(chapters, now)
+  const rows = outlineRows(chapters, summary, detail === 'detailed')
+  const parts = rows.some((row) => row.kind === 'section')
+  const playing = parts
+    ? chapterAt(
+        rows.map((row) => ({ start: row.t, title: '' })),
+        now
+      )
+    : chapterAt(chapters, now)
   const late = session.summaryLate ? { 'data-video-late': '' } : {}
   return (
     <div className="text-[13px] leading-relaxed">
       {summary ? (
         <div data-video-summary="" {...late}>
-          <div className="mb-1 flex items-center justify-between text-[11px] tracking-wide text-muted-foreground uppercase">
-            <span>{t('fleet.video.inShort', 'In short')}</span>
+          {summary.title ? (
+            <h2
+              data-video-honest-title=""
+              className="m-0 text-[15px] leading-snug font-semibold tracking-[-0.005em]"
+            >
+              {summary.title}
+            </h2>
+          ) : null}
+          <p className="m-0 mt-1.5 text-[13.5px] leading-relaxed">{summary.short}</p>
+          <div className="mt-2.5 flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
+            <Sparkles className="size-3" aria-hidden />
+            <span data-video-ai="">
+              {t('fleet.video.aiWritten', 'Written by AI from the transcript')}
+            </span>
             <DetailSwitch />
           </div>
-          <p className="m-0">{summary.short}</p>
-          {detail === 'short' ? (
-            <>
-              <Label
-                text={t('fleet.video.keyPoints', 'Key points')}
-                note={t('fleet.video.ai', 'AI · from the transcript')}
-              />
-              <ul className="m-0 list-none p-0">
-                {summary.points.map((point) => (
-                  <li key={`${point.t}-${point.text}`} data-video-point="" className="flex py-1">
-                    <VideoTime pageId={pageId} seconds={point.t} />
-                    <span>{point.text}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <>
-              <Label
-                text={t('fleet.video.parts', 'Part by part')}
-                note={t('fleet.video.ai', 'AI · from the transcript')}
-              />
-              {summary.sections.map((section) => (
-                <div key={`${section.t}-${section.heading}`} data-video-section="" className="py-1">
-                  <div className="flex items-baseline font-medium">
-                    <VideoTime pageId={pageId} seconds={section.t} />
-                    <span>{section.heading}</span>
-                  </div>
-                  <p className="m-0 text-muted-foreground">{section.text}</p>
-                </div>
-              ))}
-            </>
-          )}
         </div>
       ) : ai && session.summarizing ? (
-        <>
-          <Label text={t('fleet.video.inShort', 'In short')} />
-          <Skeleton />
-        </>
-      ) : null}
-      {chapters.length > 0 ? (
-        <div data-video-chapters="" {...(own.length === 0 ? late : {})}>
-          <Label
-            text={t('fleet.video.chapters', 'Chapters')}
-            note={own.length > 0 ? undefined : t('fleet.video.aiChapters', 'AI')}
-          />
-          {chapters.map((chapter, index) => (
-            <div
-              key={`${chapter.start}-${chapter.title}`}
-              data-video-chapter=""
-              {...(index === playing ? { 'data-now': '' } : {})}
-              className={
-                index === playing
-                  ? '-mx-1.5 flex rounded-md bg-muted px-1.5 py-0.5 font-medium'
-                  : '-mx-1.5 flex px-1.5 py-0.5'
-              }
-            >
-              <VideoTime pageId={pageId} seconds={chapter.start} />
-              <span>{chapter.title}</span>
-            </div>
-          ))}
-        </div>
+        <Skeleton />
       ) : null}
       {!ai ? (
-        <p className="m-0 mb-2 text-[12px] text-muted-foreground" data-video-summary-off="">
+        <p className="m-0 mb-3 text-[12px] text-muted-foreground" data-video-summary-off="">
           {t('fleet.video.aiOff', 'AI summary is off in Settings › Video.')}
         </p>
       ) : null}
@@ -164,6 +225,23 @@ export function VideoSummaryTab({
             ? t('fleet.video.reading', 'Reading the video…')
             : t('fleet.video.noSummary', 'No summary for this video yet.')}
         </p>
+      ) : null}
+      {rows.length > 0 ? (
+        <>
+          {summary || session.summarizing ? (
+            <SummaryHeading text={t('fleet.video.outline', 'Outline')} />
+          ) : (
+            <div className="mb-2 text-[12.5px] font-semibold">
+              {t('fleet.video.chapters', 'Chapters')}
+            </div>
+          )}
+          <Outline
+            pageId={pageId}
+            rows={rows}
+            playing={playing}
+            late={own.length === 0 && session.summaryLate}
+          />
+        </>
       ) : null}
       {info ? <VideoViewers pageId={pageId} info={info} /> : null}
       <VideoPlaylistSection pageId={pageId} session={session} />

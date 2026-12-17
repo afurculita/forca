@@ -221,7 +221,7 @@ test('the video panel reads the video, follows it, and summarizes it', async ({ 
     await panel.locator('[data-video-note-input]').press('Enter')
     await expect(panel.locator('[data-video-note]')).toHaveCount(1)
     await expect(panel.locator('[data-video-note] [data-video-time]')).toHaveText('1:18')
-    await expect(panel.locator('[data-video-tab="notes"]')).toHaveText('Notes · 1')
+    await expect(panel.locator('[data-video-tab="notes"]')).toHaveText(/^Notes\s*1$/)
     await shot(orcaPage, 'video-notes.png')
 
     // ✦ Ask about this video: the chat gets the transcript with times, and its [m:ss] jump.

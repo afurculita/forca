@@ -243,7 +243,7 @@ export function VideoTranscriptTab({
                   data-video-line={index}
                   {...(index === current ? { 'data-now': '' } : {})}
                   onClick={() => seekVideo(pageId, line.t)}
-                  className="-mx-1.5 flex cursor-pointer rounded-md px-1.5 py-[3px] hover:bg-muted"
+                  className="-mx-1.5 flex cursor-pointer items-baseline rounded-md px-1.5 py-[3px] hover:bg-muted"
                 >
                   <VideoTime pageId={pageId} seconds={line.t} />
                   <span>

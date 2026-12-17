@@ -2,13 +2,13 @@
 // When enough comments are already loaded on the page it fills in by itself; otherwise one click
 // loads the first comments and sums them up. Hidden with the AI parts or with hidden comments.
 import { useEffect } from 'react'
-import { Sparkles } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { parseVideoTime } from '../../../../shared/fleet/video/video-time'
 import { useVideoSettings } from './video-settings'
 import type { VideoInfo } from './video-transcript'
 import { sumUpViewers, useVideoViewers } from './video-viewers'
 import { VideoTime } from './VideoTime'
+import { RunRow, SummaryHeading } from './VideoSummaryParts'
 
 const TIME_MARK = /\[(\d{1,2}(?::\d{2}){1,2})\]/
 
@@ -22,7 +22,7 @@ function TimedText({ pageId, text }: { pageId: string; text: string }): React.JS
         return seconds === null ? (
           <span key={index}>{index % 2 === 1 ? `[${part}]` : part}</span>
         ) : (
-          <VideoTime key={index} pageId={pageId} seconds={seconds} />
+          <VideoTime key={index} pageId={pageId} seconds={seconds} inline />
         )
       })}
     </>
@@ -51,29 +51,27 @@ export function VideoViewers({
   }
   return (
     <section data-video-viewers={found?.state ?? 'idle'}>
-      <div className="mt-3 mb-1 flex items-center justify-between text-[11px] tracking-wide text-muted-foreground uppercase">
-        <span>{t('fleet.video.viewers', 'What viewers say')}</span>
-        {found?.state === 'ready' ? (
-          <span
-            data-video-ai=""
-            className="rounded border border-border px-1 text-[10.5px] tracking-normal normal-case"
-          >
-            {t('fleet.video.viewersNote', 'AI · {{count}} comments', {
-              count: found.count,
-              defaultValue_one: 'AI · {{count}} comment'
-            })}
-          </span>
-        ) : null}
-      </div>
+      <SummaryHeading
+        text={t('fleet.video.viewers', 'What viewers say')}
+        note={
+          found?.state === 'ready'
+            ? t('fleet.video.viewersCount', 'From {{count}} comments', {
+                count: found.count,
+                defaultValue_one: 'From {{count}} comment'
+              })
+            : undefined
+        }
+      />
       {found?.state === 'ready' ? (
         <div data-video-late="">
           {found.result.overview ? <p className="m-0">{found.result.overview}</p> : null}
-          <ul className="m-0 mt-1 flex list-none flex-col gap-1 p-0">
+          <ul className="m-0 mt-2 flex list-none flex-col gap-1.5 p-0">
             {found.result.points.map((point) => (
-              <li key={point} data-video-viewer-point="" className="flex gap-1.5">
-                <span aria-hidden className="text-muted-foreground">
-                  ·
-                </span>
+              <li key={point} data-video-viewer-point="" className="flex gap-2">
+                <span
+                  aria-hidden
+                  className="mt-[9px] size-[3px] shrink-0 rounded-full bg-muted-foreground"
+                />
                 <span>
                   <TimedText pageId={pageId} text={point} />
                 </span>
@@ -90,20 +88,17 @@ export function VideoViewers({
           {t('fleet.video.viewersFailed', 'No summary of the comments this time.')}
         </p>
       ) : (
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
+        <div>
+          <RunRow
             data-video-viewers-load=""
+            label={t('fleet.video.viewersRun', 'Sum up the comments')}
+            note={t('fleet.video.viewersRunNote', 'Reads up to 100')}
             onClick={() => void sumUpViewers(pageId, info, true)}
-            className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2 py-0.5 text-[12px] text-card-foreground hover:bg-accent hover:text-accent-foreground"
-          >
-            <Sparkles className="size-3.5" aria-hidden />
-            {t('fleet.video.viewersLoad', 'Read the comments')}
-          </button>
+          />
           {found?.state === 'none' ? (
-            <span className="text-[12px] text-muted-foreground">
+            <p className="m-0 mt-1.5 text-[12px] text-muted-foreground">
               {t('fleet.video.viewersNone', 'No comments loaded on the page.')}
-            </span>
+            </p>
           ) : null}
         </div>
       )}
