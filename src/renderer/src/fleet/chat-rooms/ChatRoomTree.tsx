@@ -20,6 +20,7 @@ import { useRoomRootTabId } from './use-room-root'
 import { ChatRoomSharedGroup } from './ChatRoomSharedGroup'
 import { roomRowDragProps, roomRowDropProps } from './room-row-drag-store'
 import { giveSharedTabToRoom } from './shared-tab-actions'
+import { moveBranchToNewRoom } from './room-branch-actions'
 import { workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
 import { ChatRoomTreeRow, ROOM_TREE_ROW, roomTreeIndent } from './ChatRoomTreeRow'
@@ -198,6 +199,7 @@ function ChatRoomTreeBody({
                 selected={tab.id === selected}
                 room={room}
                 onSelect={() => show(tab.id)}
+                onMoveOut={room ? () => moveBranchToNewRoom(worktreeId, chat, tab.id) : undefined}
               />
               {landing && !landing.newRoom && landing.parentTabId === tab.id ? (
                 <StartBoxLandingRow indent={roomTreeIndent(row.depth + 1)} newRoom={false} />

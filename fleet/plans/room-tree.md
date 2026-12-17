@@ -1,6 +1,6 @@
 # Plan: a room's views live only in the sidebar, as a tree
 
-Status: approved 2026-12-16. Steps 1 to 6 built 2026-12-16 and 2026-12-17.
+Status: approved 2026-12-16. Steps 1 to 7 built 2026-12-16 and 2026-12-17.
 
 Decisions (user, 2026-12-16):
 
@@ -181,6 +181,15 @@ Each step ships on its own and keeps the app working.
      `SpaceRows.tsx` is fork code. e2e: the fifth test checks the layout.
 7. **⇱ Move a branch into a new room, and Map.** Map is an overlay that shows the whole room as a
    graph.
+   - Built 2026-12-17. ⇱ on a room's row (`data-chat-room-tree-move-out`; not on the root row
+     above the chat) takes the view and its children out of the chat (`room-branch-model.ts`,
+     `releaseBranch`) and keeps their shape as loose links, so they show as a tree in Tabs: a room
+     with no chat yet, where "Ask about this…" can add one. The view stays on screen; a toast
+     says what moved, with Undo. Map (`RoomMap.tsx`, layout in `room-map-model.ts`) covers the
+     room's chat and view: boxes left to right as in the mockup, the views on screen outlined, a
+     running dot; a click opens that view, Esc or ✕ closes it. It opens from the header's map
+     button or ⌃⌘M (`fleet.room.map`; ⌘⇧M is upstream's New markdown tab). The breadcrumb's "…"
+     still unfolds the path in place, as built in step 4. e2e: sixth test in `room-tree.spec.ts`.
 
 Every step adds or updates an e2e test under `tests/e2e/fleet/`. Before a step counts as done,
 it is checked by hand in the running app.

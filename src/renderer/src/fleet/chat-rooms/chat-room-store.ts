@@ -18,6 +18,9 @@ export type RoomSideOnly = 'chat' | 'view'
 type ChatRoomState = ChatRoomData & {
   /** Window only: the workspace whose room shows the all-tabs view. */
   allTabsFor: string | null
+  /** Window only: the workspace whose room shows its Map (room-tree step 7). */
+  mapFor: string | null
+  setMapFor: (worktreeId: string | null) => void
   /** Window only: chats the person turned into a room or a chat, saved entry or not. */
   decided: Partial<Record<ChatKey, true>>
   /** Window only: workspaces whose room fills the window, its other panes out of sight. */
@@ -83,6 +86,8 @@ export const useChatRooms = create<ChatRoomState>((set, get) => {
   return {
     ...saved.load(),
     allTabsFor: null,
+    mapFor: null,
+    setMapFor: (worktreeId) => set({ mapFor: worktreeId }),
     decided: {},
     filled: {},
     sideOnly: {},

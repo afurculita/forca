@@ -30071,7 +30071,8 @@
       "fleetRoomBottomPane": "Show or hide the room’s bottom pane",
       "fleetRoomBack": "Back to the room’s previous view",
       "fleetRoomForward": "Forward to the room’s next view",
-      "fleetRoomToggleView": "Hide or show the room’s view"
+      "fleetRoomToggleView": "Hide or show the room’s view",
+      "fleetRoomMap": "Show or hide the room’s map"
     },
     "group": {
       "global": "Global",
@@ -36698,7 +36699,8 @@
         "openFrom": "Open something from here",
         "close": "Close",
         "folded": "{{n}} more inside",
-        "more": "{{n}} more…"
+        "more": "{{n}} more…",
+        "moveOut": "Move this branch into a new room"
       },
       "newPageFailed": "Could not open a new page",
       "section": {
@@ -36765,10 +36767,20 @@
         "hide": "Hide the view",
         "showView": "Show the view",
         "path": "Where this view came from",
-        "unfold": "Show the whole path"
+        "unfold": "Show the whole path",
+        "map": "See the whole room as a map (⌃⌘M)"
       },
       "askAboutThis": "Ask about this…",
-      "askHide": "Hide the Ask bar"
+      "askHide": "Hide the Ask bar",
+      "branch": {
+        "moved": "{{title}} moved into a new room, listed in Tabs.",
+        "movedMany": "{{title}} and {{count}} more moved into a new room, listed in Tabs."
+      },
+      "map": {
+        "title": "Room map",
+        "hint": "· {{count}} views · click any box to open it",
+        "close": "Close the map (Esc)"
+      }
     },
     "spaces": {
       "asleep": "Asleep",
