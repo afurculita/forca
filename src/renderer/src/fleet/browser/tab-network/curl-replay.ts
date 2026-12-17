@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { writePtyOrHoldDuringRelease } from '@/runtime/window-ownership/pty-ownership-release-hold'
 import { useAppStore } from '@/store/index'
+import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { curlCommand, hasSecretHeaders } from '../../../../../shared/fleet/curl-command'
 import type { TabRequestDetail } from '../../../../../shared/fleet/tab-requests'
 import { pageWorktreeId } from './fake-responses-store'
@@ -101,8 +102,8 @@ function waitForPty(tabId: string): Promise<string | null> {
       unsubscribe()
       resolve(null)
     }, PTY_WAIT_MS)
-    const unsubscribe = useAppStore.subscribe((state) => {
-      const ptyId = state.ptyIdsByTabId[tabId]?.[0]
+    const unsubscribe = subscribeAppStoreKeys(['ptyIdsByTabId'], () => {
+      const ptyId = read()
       if (ptyId) {
         clearTimeout(timer)
         unsubscribe()
