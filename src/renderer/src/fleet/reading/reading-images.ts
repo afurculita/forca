@@ -5,40 +5,45 @@ import type { ReadingArticle, ReadingBlock } from './reading-article'
 
 /** Wikimedia thumbnail widths that are always made; other widths can be refused. */
 const WIKIMEDIA_WIDTHS = [330, 500, 960, 1280, 1920] as const
-const THUMB = /^(https:\/\/upload\.wikimedia\.org\/.+?)\/thumb\/(.+)\/(\d+)px-([^/]+)$/
+// A thumbnail on Wikimedia's file host, or on the thumbnail host Wikipedia uses since 2025. Wikipedia
+// adds tracking words after the name (`?utm_source=...`); they are dropped.
+const THUMB =
+  /^https:\/\/(upload|thumb)\.wikimedia\.org(\/.+?)\/thumb\/(.+)\/(\d+)px-([^/?#]+)(?:[?#].*)?$/
 /** Originals an <img> can show. */
 const SHOWABLE = /\.(jpe?g|png|gif|svg|webp)$/i
 /** Under this width an image is an icon, flag or logo: it keeps its own size. */
 export const SMALL_IMAGE_PX = 160
 
+/** The original file behind a Wikimedia thumbnail (always on the file host), when an <img> can show it. */
+function wikimediaOriginal(url: string): string | null {
+  const match = THUMB.exec(url)
+  return match && SHOWABLE.test(match[3])
+    ? `https://upload.wikimedia.org${match[2]}/${match[3]}`
+    : null
+}
+
 /**
  * The same Wikimedia image at about `want` px wide: the original file when it is not wider than
- * that, else the nearest standard thumbnail. Null for any other address.
+ * that, else the nearest standard thumbnail on the same host. Null for any other address.
  */
 export function wikimediaAt(url: string, fileWidth: number, want: number): string | null {
   const match = THUMB.exec(url)
   if (!match) {
     return null
   }
-  const [, root, path, , name] = match
+  const [, host, root, path, , name] = match
   if (fileWidth > 0 && fileWidth <= want) {
     // A TIFF or PDF original cannot show in an <img>; its own thumbnail is the best there is.
-    return SHOWABLE.test(path) ? `${root}/${path}` : null
+    return wikimediaOriginal(url)
   }
   const width = WIKIMEDIA_WIDTHS.find((step) => step >= want) ?? WIKIMEDIA_WIDTHS.at(-1)
-  return `${root}/thumb/${path}/${width}px-${name}`
-}
-
-/** The original file behind a Wikimedia thumbnail, when an <img> can show it. */
-function wikimediaOriginal(url: string): string | null {
-  const match = THUMB.exec(url)
-  return match && SHOWABLE.test(match[2]) ? `${match[1]}/${match[2]}` : null
+  return `https://${host}.wikimedia.org${root}/thumb/${path}/${width}px-${name}`
 }
 
 export type ReadingImage = {
   /** The image as the page showed it: the last fallback when a bigger copy fails. */
   key: string
-  /** Sharp enough for the article column. */
+  /** Sharp enough for a picture beside the text or the cover's lead, on a Retina screen. */
   shown: string
   /** For the full-screen viewer. */
   full: string
@@ -64,7 +69,7 @@ export function imageChain(image: ReadingImage, size: ImageSize): string[] {
 function wikiImage(src: string, width: number, height: number, big?: string): ReadingImage {
   return {
     key: src,
-    shown: wikimediaAt(src, width, 1280) ?? big ?? src,
+    shown: wikimediaAt(src, width, 960) ?? big ?? src,
     full: wikimediaAt(src, width, 1920) ?? big ?? src,
     thumb: wikimediaAt(src, width, 500) ?? big ?? src,
     caption: '',
