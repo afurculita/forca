@@ -166,9 +166,15 @@ views keep wide pictures across the column and tall ones whole. A click on any p
 full-screen viewer on black: the article's pictures in order with a count, arrows and ←/→, a
 thumbnail strip, the caption, Z or a click for full size, "Image page", and Escape that closes
 only the viewer. "Images (n)" next to "Aa" opens it at the first picture (`reading-images.ts`,
-`ReadingFigure.tsx`, `ReadingWikiCover.tsx`, `ReadingLightbox.tsx`). Not yet: Wikiwand's map beside
-a place's cover, license and author lines (they need the file page's API), wheel and pinch zoom,
-and the paper shape's figures. e2e: `reading-wiki-images.spec.ts`.
+`ReadingFigure.tsx`, `ReadingWikiCover.tsx`, `ReadingLightbox.tsx`). The viewer names each
+picture's author and license from the wiki's file data (`reading-image-credit.ts`), and the wheel
+or a trackpad pinch zooms toward the pointer (`reading-lightbox-zoom.ts`). A place article (it has
+coordinates by its title) gets a map as the cover's last tile, or as the whole banner when no
+picture is big enough, zoomed by the kind of place; a click opens it on OpenStreetMap. The map
+comes from Wikimedia's map server, which only draws for Wikimedia sites, so the page fetches it
+and hands it over as a data: address (`reading-wiki-map.ts`); other wikis get a map only when
+their page names a map server. Not yet: the paper shape's figures. e2e:
+`reading-wiki-images.spec.ts`.
 
 ## Risks
 

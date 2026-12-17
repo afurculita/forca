@@ -33,8 +33,10 @@ const IMAGES: Record<string, string> = {
 
 const PAGE = `<!doctype html><html lang="en"><head><title>${TITLE}</title><meta charset="utf-8">
 <style>body{font:15px/1.5 sans-serif;margin:0 auto;max-width:960px;padding:24px 24px 1600px}
-.infobox{float:right;border:1px solid #aaa;margin-left:16px}</style></head>
+.infobox{float:right;border:1px solid #aaa;margin-left:16px}</style>
+<script>window.mw = { config: { get: function (key) { return key === 'wgKartographerMapServer' ? location.origin : undefined } } }</script></head>
 <body><h1 id="firstHeading">Lighthouse</h1>
+<span id="coordinates"><a href="https://geohack.toolforge.org/geohack.php?pagename=Lighthouse&amp;params=50.1_N_5.2_W_type:landmark"><span class="geo">50.1; -5.2</span></a></span>
 <div id="mw-content-text"><div class="mw-parser-output">
 <div class="shortdescription nomobile noexcerpt">Tower that guides ships</div>
 <table class="infobox"><tbody>
@@ -59,9 +61,24 @@ ${many(2)}
 const WIKI_PORT = 20_000 + Math.floor(Math.random() * 20_000)
 test.use({ orcaAppExtraEnv: { FORCA_E2E_WIKI_API: `http://127.0.0.1:${WIKI_PORT}/w/api.php` } })
 
+// A one-pixel blue map: what matters is that the page fetched it and the cover shows it.
+const MAP_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkqPv/HwAEhgJAVKzOqwAAAABJRU5ErkJggg==',
+  'base64'
+)
+const mapRequests: string[] = []
+
 function serveWiki(): Promise<{ server: Server; base: string }> {
   const server = createServer((request, response) => {
     const url = request.url ?? '/'
+    if (url.startsWith('/img/osm-intl,')) {
+      // The map server: the page fetches the map for the place by the title.
+      mapRequests.push(url)
+      response.setHeader('content-type', 'image/png')
+      response.setHeader('access-control-allow-origin', '*')
+      response.end(MAP_PNG)
+      return
+    }
     if (url.startsWith('/w/api.php') && url.includes('prop=imageinfo')) {
       // The viewer asks who made a picture: the coast photo has an author and a license.
       const title = new URL(url, 'http://wiki.test').searchParams.get('titles')
@@ -117,11 +134,19 @@ test('wiki images read large and open in a full-screen viewer', async ({ orcaPag
     await button.click()
     await expect(view).toHaveAttribute('data-reading-shape', 'wiki')
 
-    // A cover under the title, as on Wikiwand: the lead picture and two tiles. The infobox card
-    // then leaves out its own copy of the lead picture.
+    // A cover under the title, as on Wikiwand: the lead picture, a tile, and a map of the place
+    // (it is one: the page has coordinates). The infobox card then leaves out its own copy of the
+    // lead picture.
     const cover = view.locator('[data-reading-wiki-cover]')
     await expect(cover).toHaveAttribute('data-reading-wiki-cover', 'tiles')
+    const map = cover.locator('[data-reading-cover-image="map"]')
+    await expect(map).toBeVisible()
+    await expect(map.locator('img')).toHaveAttribute('src', /^data:image\/png;base64,/)
+    await expect(map).toHaveAccessibleName('Open the map')
+    await expect(map.locator('[data-reading-cover-credit]')).toHaveText('© OpenStreetMap')
+    expect(mapRequests.at(-1)).toBe('/img/osm-intl,15,50.10000,-5.20000,420x380@2x.png')
     await expect(cover.locator('button')).toHaveCount(3)
+    await expect(cover.locator('[data-reading-cover-image="tile"]')).toHaveCount(1)
     await expect(view.locator('[data-reading-wiki-image]')).toBeHidden()
     const coverBox = await cover.boundingBox()
     expect((coverBox?.width ?? 0) / (coverBox?.height ?? 1)).toBeCloseTo(16 / 7, 1)

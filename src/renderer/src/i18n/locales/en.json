@@ -36487,7 +36487,9 @@
         "fit": "Fit to the window",
         "zoom": "Full size",
         "openNamed": "Open image: {{caption}}",
-        "open": "Open image"
+        "open": "Open image",
+        "map": "Open the map",
+        "mapCredit": "© OpenStreetMap"
       }
     },
     "browserContainers": {
