@@ -1,4 +1,4 @@
-import { ArrowRightLeft, FileSliders, Gauge, WifiOff } from 'lucide-react'
+import { ArrowRightLeft, FileSliders, FlaskConical, Gauge, WifiOff } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import type { FleetTabNetwork } from '../../../../../shared/fleet/tab-network'
@@ -7,9 +7,12 @@ import { setTabNetwork, useTabNetwork } from './tab-network-store'
 import { TabHeadersDialog, openTabHeaders } from './TabHeadersDialog'
 import { TabApiRoutesDialog, openTabApiRoutes } from './TabApiRoutesDialog'
 import { routeTargetLabel } from '../../../../../shared/fleet/tab-network-routes'
+import { fakeLabel } from '../../../../../shared/fleet/tab-fakes'
+import { TabFakesDialog, openTabFakes } from './TabFakesDialog'
+import { TabRequestsDialog } from './TabRequestsDialog'
 
-// Forca fork (LOCAL-273, LOCAL-276, LOCAL-277): what this tab changes about its requests shows in the
-// address bar, in warning colours, so nobody forgets it is on.
+// Forca fork (LOCAL-273, LOCAL-276, LOCAL-277, LOCAL-274): what this tab changes about its
+// requests shows in the address bar, in warning colours, so nobody forgets it is on.
 
 // Shaped like the dev badge beside it, so the two read as one group.
 const CHIP_CLASS =
@@ -148,7 +151,31 @@ export function TabNetworkChips({
           {routes}
         </Chip>
       ) : null}
+      {settings.fakes.length > 0 ? (
+        <Chip
+          data={{ 'data-forca-tab-fakes': '' }}
+          tooltip={t(
+            'fleet.tabNetwork.chip.fakesTip',
+            'This tab answers {{list}} itself. Click to change.',
+            { list: settings.fakes.map(fakeLabel).join(', ') }
+          )}
+          onClick={() => openTabFakes(browserPageId)}
+        >
+          <FlaskConical className="size-3" />
+          <span className="max-w-48 truncate">
+            {settings.fakes.length === 1
+              ? t('fleet.tabNetwork.chip.fake', 'Fake {{label}}', {
+                  label: fakeLabel(settings.fakes[0])
+                })
+              : t('fleet.tabNetwork.chip.fakes', '{{count}} fakes', {
+                  count: settings.fakes.length
+                })}
+          </span>
+        </Chip>
+      ) : null}
       <TabHeadersDialog browserPageId={browserPageId} url={url} />
+      <TabRequestsDialog browserPageId={browserPageId} />
+      <TabFakesDialog browserPageId={browserPageId} />
       <TabApiRoutesDialog browserPageId={browserPageId} />
     </span>
   )

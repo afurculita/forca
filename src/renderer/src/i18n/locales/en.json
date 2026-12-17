@@ -38281,12 +38281,18 @@
         "flags": "This tab changes how it loads. Click to change.",
         "route": "API → {{target}}",
         "routes": "{{count}} API switches",
-        "routesTip": "This tab sends {{list}}. Click to change."
+        "routesTip": "This tab sends {{list}}. Click to change.",
+        "fakesTip": "This tab answers {{list}} itself. Click to change.",
+        "fake": "Fake {{label}}",
+        "fakes": "{{count}} fakes"
       },
       "editHeaders": "Extra headers ({{count}})…",
       "addHeaders": "Extra headers…",
       "editRoutes": "Switch API ({{count}})…",
-      "addRoutes": "Switch API…"
+      "addRoutes": "Switch API…",
+      "requests": "Requests…",
+      "editFakes": "Fake responses ({{count}} on)…",
+      "addFakes": "Fake responses…"
     },
     "tabHeaders": {
       "namePlaceholder": "X-Debug",
@@ -38318,6 +38324,43 @@
       "save": "Save",
       "title": "Switch API for this tab",
       "body": "Requests from this tab to the first address go to the second, path and query kept. The page still sees its own addresses. The new server must allow the page’s origin (CORS)."
+    },
+    "tabFakes": {
+      "problem": {
+        "pattern": "The address is a path such as /api/cart, or a full http(s) address. * stands for any text.",
+        "status": "The status is a number from 100 to 599.",
+        "header": "Write one header per line as Name: value. Host and Content-Length are set for you.",
+        "body": "The body is too long (at most {{count}} characters)."
+      },
+      "method": "Method",
+      "anyMethod": "Any",
+      "pattern": "Address",
+      "status": "Status",
+      "headers": "Headers",
+      "body": "Body",
+      "formatJson": "Format JSON",
+      "back": "Back",
+      "saveOn": "Save and turn on",
+      "empty": "No fakes yet. Add one here, or pick a request in Network › Requests and choose Fake response.",
+      "onHere": "On in this tab",
+      "edit": "Edit fake",
+      "remove": "Delete fake",
+      "add": "New fake",
+      "done": "Done",
+      "full": "This project has too many fakes. Delete one first.",
+      "editTitle": "Fake response",
+      "title": "Fake responses",
+      "description": "Saved for this project. A fake that is on in this tab answers the tab’s matching requests itself; the server never sees them."
+    },
+    "tabRequests": {
+      "actions": "Request actions",
+      "busy": "Could not watch this tab’s requests. Close its DevTools and try again.",
+      "empty": "No requests yet. Use the page, or reload it, and its calls show here.",
+      "reload": "Reload page",
+      "title": "Requests in this tab",
+      "body": "The page’s last calls, newest first, recorded while this window is open. Right-click one for more.",
+      "gone": "This request is no longer kept.",
+      "fake": "Fake response…"
     }
   },
   "projectSetup": {
