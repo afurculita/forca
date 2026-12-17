@@ -18,6 +18,7 @@ import { readDevServerGuess } from './dev-server-guess'
 import { readAppRoutes } from './app-routes'
 import { registerAppStateIpc } from './app-states/app-state-ipc'
 import { registerTabNetworkIpc } from './tab-network/tab-network-ipc'
+import { registerOtherBrowsersIpc } from './other-browsers'
 import { FLEET_APP_ROUTES_CHANNEL } from '../../../shared/fleet/app-routes'
 
 const PS_TIMEOUT_MS = 3_000
@@ -121,6 +122,8 @@ export function registerDevServerInfoIpc(): void {
   registerAppStateIpc()
   // Per-tab network speed (LOCAL-273).
   registerTabNetworkIpc()
+  // Open the page in another installed browser (LOCAL-283).
+  registerOtherBrowsersIpc()
   // A server that failed on a taken port: every window may hold its terminal (LOCAL-260).
   setFleetPortClashSink((event) => {
     for (const window of BrowserWindow.getAllWindows()) {
