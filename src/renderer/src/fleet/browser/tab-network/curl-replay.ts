@@ -3,7 +3,6 @@ import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { writePtyOrHoldDuringRelease } from '@/runtime/window-ownership/pty-ownership-release-hold'
 import { useAppStore } from '@/store/index'
-import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { curlCommand, hasSecretHeaders } from '../../../../../shared/fleet/curl-command'
 import type { TabRequestDetail } from '../../../../../shared/fleet/tab-requests'
 import { pageWorktreeId } from './fake-responses-store'
@@ -87,41 +86,24 @@ export async function askReplay(
   return true
 }
 
-const PTY_WAIT_MS = 15_000
+const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
-/** Resolves with the new terminal's pty once it has one, or null after a while. */
-function waitForPty(tabId: string): Promise<string | null> {
-  return new Promise((resolve) => {
-    const read = (): string | null => useAppStore.getState().ptyIdsByTabId[tabId]?.[0] ?? null
-    const now = read()
-    if (now) {
-      resolve(now)
-      return
-    }
-    const timer = setTimeout(() => {
-      unsubscribe()
-      resolve(null)
-    }, PTY_WAIT_MS)
-    const unsubscribe = subscribeAppStoreKeys(['ptyIdsByTabId'], () => {
-      const ptyId = read()
-      if (ptyId) {
-        clearTimeout(timer)
-        unsubscribe()
-        resolve(ptyId)
-      }
-    })
-  })
-}
-
-/** Waits, backing off, until the shell sits at its prompt (it may still be starting). */
-async function waitForPrompt(ptyId: string): Promise<void> {
+/**
+ * The new terminal's pty once its shell sits at the prompt, checked with a backing-off wait
+ * (the shell may still be starting); null when it never got a pty.
+ */
+async function waitForShell(tabId: string): Promise<string | null> {
   const shellIdle = window.api.fleet?.devServer.shellIdle
-  for (let wait = 300; wait <= 4_800; wait *= 2) {
-    await new Promise((resolve) => setTimeout(resolve, wait))
-    if ((await shellIdle?.(ptyId).catch(() => null)) === true) {
-      return
+  let ptyId: string | null = null
+  // About 15 s in all.
+  for (let wait = 150; wait <= 9_600; wait *= 2) {
+    await sleep(wait)
+    ptyId = useAppStore.getState().ptyIdsByTabId[tabId]?.[0] ?? null
+    if (ptyId && (await shellIdle?.(ptyId).catch(() => null)) === true) {
+      return ptyId
     }
   }
+  return ptyId
 }
 
 /**
@@ -146,11 +128,10 @@ export async function replayInTerminal(
     return
   }
   const tab = state.createTab(worktreeId)
-  const ptyId = await waitForPty(tab.id)
+  const ptyId = await waitForShell(tab.id)
   if (!ptyId) {
     toast.error(translate('fleet.tabRequests.noTerminal', 'The terminal did not start.'))
     return
   }
-  await waitForPrompt(ptyId)
   writePtyOrHoldDuringRelease(ptyId, command, 'driving')
 }
