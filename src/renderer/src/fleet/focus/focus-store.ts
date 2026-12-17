@@ -59,12 +59,17 @@ export type FocusStartInput = {
   locked: boolean
 }
 
+export type FocusPopoverView = 'main' | 'sites' | 'calm'
+
 type FocusState = Saved & {
-  /** This window's Focus popover. */
+  /** This window's Focus popover, and which of its pages shows. */
   popoverOpen: boolean
+  popoverView: FocusPopoverView
   /** This window closed the break card; the pill still shows the break. */
   cardHiddenFor: string | null
+  /** Opens or closes the popover; closing goes back to its main page. */
   setPopoverOpen: (open: boolean) => void
+  setPopoverView: (view: FocusPopoverView) => void
   start: (input: FocusStartInput) => void
   /** Another session like the one that just ended. */
   startNext: () => void
@@ -83,8 +88,11 @@ const shared = createSharedLocalJson({
 export const useFocus = create<FocusState>((set, get) => ({
   ...shared.load(),
   popoverOpen: false,
+  popoverView: 'main',
   cardHiddenFor: null,
-  setPopoverOpen: (popoverOpen) => set({ popoverOpen }),
+  setPopoverOpen: (popoverOpen) =>
+    set(popoverOpen ? { popoverOpen } : { popoverOpen, popoverView: 'main' }),
+  setPopoverView: (popoverView) => set({ popoverView }),
   start: (input) => {
     const session = newFocusSession({
       ...input,
@@ -97,6 +105,7 @@ export const useFocus = create<FocusState>((set, get) => ({
       lastMood: session.mood,
       lastMinutes: session.minutes,
       popoverOpen: false,
+      popoverView: 'main',
       cardHiddenFor: null
     })
     shared.save()
@@ -116,7 +125,7 @@ export const useFocus = create<FocusState>((set, get) => ({
     })
   },
   end: () => {
-    set({ session: null, held: {}, popoverOpen: false, cardHiddenFor: null })
+    set({ session: null, held: {}, popoverOpen: false, popoverView: 'main', cardHiddenFor: null })
     shared.save()
   },
   setQuietAgents: (quietAgents) => {

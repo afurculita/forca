@@ -18,6 +18,7 @@ import { useFocusNow } from './use-focus-now'
 import { useFocusEndNotice } from './use-focus-end-notice'
 import { startFocusBlocksSync } from './focus-blocks-sync'
 import { startFocusBudgetMeter } from './focus-budget-meter'
+import { startCalmPagesCss } from './calm-pages-css'
 import './focus.css'
 
 const DOT: Record<FocusHeldKind, string> = { done: '#3ccf6e', failed: '#ff5f6d', bell: '#ffb02e' }
@@ -47,9 +48,12 @@ export function ForcaFocusHost(): React.JSX.Element | null {
   useEffect(() => {
     const stopSync = startFocusBlocksSync()
     const stopMeter = startFocusBudgetMeter()
+    // Calm pages: their hide rules in every open page of a calm site.
+    const stopCalm = startCalmPagesCss()
     return () => {
       stopSync()
       stopMeter()
+      stopCalm()
     }
   }, [])
   if (!session || hiddenFor === session.id) {
