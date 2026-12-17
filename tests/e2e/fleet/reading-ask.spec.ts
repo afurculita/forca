@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
-import { openPage, setUpShapes, shot } from './reading-shapes-helpers'
+import { openPage, setUpShapes, shot } from './reading-shapes-e2e-setup'
 
 // Forca fork only (fleet/plans/reading-mode.md, step 3): select text in the reading view, press
 // ✦ Ask, and the page's tab chat opens on it. The question carries the selection and the reading

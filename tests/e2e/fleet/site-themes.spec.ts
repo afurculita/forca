@@ -1,7 +1,7 @@
 import { createServer, type Server } from 'node:http'
 import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
-import { openPage } from './reading-shapes-helpers'
+import { openPage } from './reading-shapes-e2e-setup'
 
 // Forca fork only (fleet/plans/site-themes.md): the general site theme, turned on for a site from
 // the ⋯ menu, restyles the live page; "Aa" in the address bar changes its look for the site; the

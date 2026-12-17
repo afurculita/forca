@@ -11,7 +11,7 @@ import {
   waitForActiveWorktree,
   waitForSessionReady
 } from '../desktop/renderer-probes/store'
-import { closeToasts, makeSecondProject } from './spaces-e2e-helpers'
+import { closeToasts, makeSecondProject } from './spaces-e2e-setup'
 import { dismissSetupScriptPrompts } from '../workspaces/sidebar/sidebar-setup-prompt'
 
 // Forca fork only (fleet/plans/link-routing.md, step 1): a link from another app goes where Forca

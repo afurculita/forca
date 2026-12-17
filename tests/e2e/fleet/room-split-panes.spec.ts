@@ -4,7 +4,7 @@ import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-probes/store'
 import { makeChatRoom } from './chat-room-hook'
-import { dragRowTo, pageTabId, run, startChat, stubPathEnv } from './room-tree-e2e-helpers'
+import { dragRowTo, pageTabId, run, startChat, stubPathEnv } from './room-tree-e2e-setup'
 
 // Forca fork only (fleet/plans/room-tree.md, step 8).
 // A fake `claude` (claude-prompts-stub.cjs) answers "Stub reply."; no model is called.

@@ -7,7 +7,7 @@ import { promisify } from 'node:util'
 import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-probes/store'
-import { turnSpacesOn } from './spaces-e2e-helpers'
+import { turnSpacesOn } from './spaces-e2e-setup'
 
 // Forca fork only (fleet/plans/space-folders.md, "Chat tabs"): what a chat opens sits under its
 // row, a page opened by that page joins the chat too, a row's menu moves a tab out of the chat, tabs nobody looked at for hours list under "Left open", a file the chat

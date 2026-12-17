@@ -4,7 +4,7 @@ import path from 'node:path'
 import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-probes/store'
-import { turnSpacesOn } from './spaces-e2e-helpers'
+import { turnSpacesOn } from './spaces-e2e-setup'
 import { makeChatRoom } from './chat-room-hook'
 
 // Forca fork only (fleet/plans/launcher-sidebar.md, steps 3 and 4): with a room on screen, the

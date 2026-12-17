@@ -5,7 +5,7 @@ import path from 'node:path'
 import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
-import { activeRepo, shownSpace, turnSpacesOn } from './spaces-e2e-helpers'
+import { activeRepo, shownSpace, turnSpacesOn } from './spaces-e2e-setup'
 
 // Forca fork only: the sidebar's Tabs list shows a short AI name for each tab, with the tab's own
 // title on hover. The fake `claude` names every tab "Named <title>" (tab-titles-stub.cjs).
