@@ -11,7 +11,7 @@ describe('tabTitleSource', () => {
       '/repo'
     )
     expect(found).toEqual({
-      key: 'page|admin.example.com/queue|Funding Queue | Admin',
+      key: 'page|admin.example.com/queue?page=2|Funding Queue | Admin',
       source: {
         id: 't1',
         kind: 'page',
@@ -19,6 +19,24 @@ describe('tabTitleSource', () => {
         where: 'admin.example.com/queue'
       }
     })
+  })
+
+  it('tells videos on one path apart, and ignores an unread count', () => {
+    const tab = { id: 't1', entityId: 'b1', contentType: 'browser' as const }
+    const key = (url: string, label: string) => tabTitleSource(tab, { ...row, url, label }, '')?.key
+    const a = 'https://www.youtube.com/watch?v=a#t=10'
+    const b = 'https://www.youtube.com/watch?v=b'
+    // The address changes before the title: video B must not get video A's saved name.
+    expect(key(b, '(9) Video A - YouTube')).not.toBe(key(a, '(9) Video A - YouTube'))
+    expect(key(a, '(9) Video A - YouTube')).toBe(key(a, '(16) Video A - YouTube'))
+    expect(key(a, '(99+) Video A - YouTube')).toBe(
+      'page|www.youtube.com/watch?v=a|Video A - YouTube'
+    )
+    expect(tabTitleSource(tab, { ...row, url: a, label: '(9) Video A' }, '')?.source.title).toBe(
+      'Video A'
+    )
+    // A count in the middle of a title is part of it.
+    expect(key(a, 'Top (10) songs')).toBe('page|www.youtube.com/watch?v=a|Top (10) songs')
   })
 
   it('skips pages still loading or blank', () => {

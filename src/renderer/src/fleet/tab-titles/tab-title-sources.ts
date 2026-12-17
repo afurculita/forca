@@ -17,6 +17,28 @@ export type TitleRow = {
 // A terminal title that says nothing about the work: a default name or a bare shell.
 const PLAIN_TERMINAL_TITLE = /^(terminal( \d+)?|-?(zsh|bash|fish|sh|nu|pwsh|powershell)|shell)$/i
 
+// An unread count some sites put before the title: "(9) Inbox", "(99+) Feed".
+const UNREAD_COUNT = /^\(\d+\+?\)\s+/
+
+/** A page title without its unread count, which changes often and says nothing about the page. */
+export function pageTitleText(title: string): string {
+  return title.replace(UNREAD_COUNT, '')
+}
+
+/**
+ * The address part of a page's key: host, path and query, no fragment. The query matters: on
+ * YouTube every video is /watch, told apart only by ?v=, and the title catches up after the
+ * address, so a key without the query would give the new video the old one's name.
+ */
+function pageKeyAddress(url: string): string {
+  try {
+    const parsed = new URL(url)
+    return `${parsed.host}${parsed.pathname.replace(/\/$/, '')}${parsed.search}`
+  } catch {
+    return url
+  }
+}
+
 /** The terminal title part of a terminal's key: its command, or nothing for an idle shell. */
 export function terminalCommandTitle(title: string): string {
   const trimmed = title.trim()
@@ -26,7 +48,7 @@ export function terminalCommandTitle(title: string): string {
 /**
  * The tab to name and its key, or null for a tab that keeps its own name: one the person renamed,
  * a chat, a page still loading or blank. The key changes when the tab shows something new: a page
- * by its address and title, a file by its path, a terminal by the command it runs, any other view
+ * by its address (with its query) and title (without an unread count), a file by its path, a terminal by the command it runs, any other view
  * by its title.
  */
 export function tabTitleSource(
@@ -46,7 +68,11 @@ export function tabTitleSource(
         return null
       }
       const where = pageAddress(url)
-      return { key: `page|${where}|${title}`, source: { id: tab.id, kind: 'page', title, where } }
+      const text = pageTitleText(title)
+      return {
+        key: `page|${pageKeyAddress(url)}|${text}`,
+        source: { id: tab.id, kind: 'page', title: text, where }
+      }
     }
     case 'editor':
     case 'diff':
