@@ -133,7 +133,9 @@ export const fleetApi: FleetApi = {
         ipcRenderer.invoke(FLEET_APP_STATE_CHANNELS.save, browserPageId, name),
       restore: (browserPageId, id) =>
         ipcRenderer.invoke(FLEET_APP_STATE_CHANNELS.restore, browserPageId, id),
-      remove: (id) => ipcRenderer.invoke(FLEET_APP_STATE_CHANNELS.remove, id)
+      remove: (id) => ipcRenderer.invoke(FLEET_APP_STATE_CHANNELS.remove, id),
+      reset: (browserPageId, keepCookies) =>
+        ipcRenderer.invoke(FLEET_APP_STATE_CHANNELS.reset, browserPageId, keepCookies)
     }
   },
   tabChat: {

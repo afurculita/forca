@@ -1,4 +1,4 @@
-import type { Session, WebContents } from 'electron'
+import { webContents, type Session, type WebContents } from 'electron'
 import {
   STORAGE_READ_SCRIPT,
   cookieAppliesToHost,
@@ -8,6 +8,7 @@ import {
   type FleetAppStateData,
   type FleetSavedCookie
 } from '../../../../shared/fleet/app-states'
+import { browserManager } from '../../../browser/guest-lifecycle/manager/browser-manager'
 import { cookieSetDetails } from '../profile-cookie-copy'
 
 // Forca fork (LOCAL-270): reads and writes one local origin's cookies and storage in a page's
@@ -15,6 +16,31 @@ import { cookieSetDetails } from '../profile-cookie-copy'
 
 // A world of our own: the page's scripts never see these reads and writes.
 const STATE_WORLD_ID = 4723
+const SETTLE_TIMEOUT_MS = 10_000
+
+/** The live page behind a browser page id, or null when it is gone. */
+export function pageGuest(browserPageId: unknown): WebContents | null {
+  const id =
+    typeof browserPageId === 'string' ? browserManager.getGuestWebContentsId(browserPageId) : null
+  const guest = id === null ? null : webContents.fromId(id)
+  return guest && !guest.isDestroyed() ? guest : null
+}
+
+/** Waits for a page that is still loading, so storage is written into the page that stays. */
+export function settled(guest: WebContents): Promise<void> {
+  if (!guest.isLoading()) {
+    return Promise.resolve()
+  }
+  return new Promise((resolve) => {
+    const done = (): void => {
+      clearTimeout(timer)
+      guest.off('did-stop-loading', done)
+      resolve()
+    }
+    const timer = setTimeout(done, SETTLE_TIMEOUT_MS)
+    guest.once('did-stop-loading', done)
+  })
+}
 
 export function hostOfOrigin(origin: string): string {
   return new URL(origin).hostname

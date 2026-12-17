@@ -44,6 +44,7 @@ import { AppRouteDialog } from '../app-routes/AppRouteDialog'
 import { AppStatesSubmenu } from '../app-states/AppStatesSubmenu'
 import { SaveAppStateDialog } from '../app-states/SaveAppStateDialog'
 import { TwoUsersDialog, TwoUsersMenuItem } from '../app-states/TwoUsersDialog'
+import { ResetSiteDialog, ResetSiteMenuItem } from '../app-states/ResetSiteDialog'
 import { StableHostStoppedBadge } from '../stable-hosts/StableHostStoppedBadge'
 import { StableAddressCopyItems } from '../stable-hosts/StableAddressCopyItems'
 import { buildWatchHint } from '../../../../../shared/fleet/build-status'
@@ -294,6 +295,7 @@ export function DevServerBadge({
           />
           <AppStatesSubmenu url={url} browserPageId={browserPageId} />
           <TwoUsersMenuItem worktreeId={worktreeId} browserTabId={browserTabId} url={url} />
+          <ResetSiteMenuItem browserPageId={browserPageId} url={url} />
           <DropdownMenuItem
             onSelect={() => setServerLogView(browserTabId, logView === 'open' ? null : 'open')}
           >
@@ -338,6 +340,7 @@ export function DevServerBadge({
       <AppRouteDialog browserPageId={browserPageId} />
       <SaveAppStateDialog browserPageId={browserPageId} />
       <TwoUsersDialog browserTabId={browserTabId} />
+      <ResetSiteDialog browserPageId={browserPageId} />
     </span>
   )
 }
