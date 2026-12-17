@@ -1,6 +1,6 @@
 # Plan: block ads and trackers with Brave's engine
 
-Status: approved 2026-12-16; steps 1 to 4 built (a105d31da); step 5 (Block an element) built 2026-12-17; step 6 (clean links: Remove tracking from links, on by default, AdGuard's URL tracking list from Brave's catalog, applied when a page opens and on Copy Link) built 2026-12-17. uBlock's procedural rules (`:has-text`, `:upward`, `:remove`, `:style`, `:xpath`, `:matches-css`/`-attr`/`-path`, `:min-text-length`, `:remove-attr`/`-class`) run in the page preload (LOCAL-338), built 2026-12-17. Each build carries only its own platform's engine, in Resources/fleet/adblock (LOCAL-339).
+Status: done 2026-12-17 (goal g-a8107ce1, LOCAL-330 to 339). Approved 2026-12-16. Steps 1 to 4 (engine, lists, shield, Settings) f977a715e; step 5 (Block an element) 4bb379815; step 6 (Remove tracking from links: AdGuard's URL tracking list from Brave's catalog, on page open and Copy Link) ede4fdd22; uBlock's procedural rules in the page preload (LOCAL-338) 2d4f26e9f; each build ships only its own platform's engine, in Resources/fleet/adblock (LOCAL-339) 502ec4dfa. Checked on real sites and on the Linux server (LOCAL-336, 337).
 
 Goal: pages in Forca's browser load without ads, trackers or cookie notices, the way they do in
 Brave. It works from the first launch, with no extension to install. If a site breaks, one click in
