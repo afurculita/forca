@@ -19,6 +19,7 @@ import { openTabApiRoutes } from './TabApiRoutesDialog'
 import { openTabFakes } from './TabFakesDialog'
 import { openTabRequests } from './tab-requests-store'
 import { TabEmulationSubmenu } from './TabEmulationSubmenu'
+import { ScreenSizesMenuItem } from '../screen-sizes/ScreenSizesMenuItem'
 
 // Forca fork (LOCAL-273, LOCAL-276, LOCAL-277, LOCAL-274): "Network" in the page menu, next to
 // Viewport Size: slow this one tab or take it offline, add request headers, skip its cache, switch
@@ -130,6 +131,8 @@ export function TabNetworkSubmenu({ browserPageId }: { browserPageId: string }):
       </DropdownMenuSub>
       {/* LOCAL-279: color scheme, motion, contrast and language sit right below. */}
       <TabEmulationSubmenu browserPageId={browserPageId} />
+      {/* LOCAL-278: the page at several widths, side by side. */}
+      <ScreenSizesMenuItem browserPageId={browserPageId} />
     </>
   )
 }

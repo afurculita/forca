@@ -2,6 +2,7 @@ import { headersOriginOf, parseTabHeaders, type TabHeader } from './tab-network-
 import { parseApiRoutes, type ApiRoute } from './tab-network-routes'
 import { parseFakes, type FakeResponse } from './tab-fakes'
 import type { FleetTabRequestsApi } from './tab-requests'
+import type { FleetScreenSizesApi } from './screen-sizes'
 import {
   NO_TAB_EMULATION,
   isTabEmulationDefault,
@@ -68,6 +69,8 @@ export type FleetTabNetworkApi = {
   onChanged: (listener: (event: FleetTabNetworkEvent) => void) => () => void
   /** The tab's recent requests (LOCAL-274, LOCAL-275). */
   requests: FleetTabRequestsApi
+  /** One page at several widths, scrolling and reloading together (LOCAL-278). */
+  screenSizes: FleetScreenSizesApi
 }
 
 export type NetworkConditions = {

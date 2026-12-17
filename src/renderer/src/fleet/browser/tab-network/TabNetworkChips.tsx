@@ -20,6 +20,7 @@ import { TabRequestsDialog } from './TabRequestsDialog'
 import { TabReplayDialog } from './TabReplayDialog'
 import { emulationLabel, setTabEmulation } from './tab-emulation-labels'
 import { NO_TAB_EMULATION } from '../../../../../shared/fleet/tab-emulation'
+import { ScreenSizesChip } from '../screen-sizes/ScreenSizesChip'
 
 // Forca fork (LOCAL-273, LOCAL-276, LOCAL-277, LOCAL-274, LOCAL-279): what this tab changes about its
 // requests shows in the address bar, in warning colours, so nobody forgets it is on.
@@ -198,6 +199,8 @@ export function TabNetworkChips({
           <span className="max-w-48 truncate">{toggles}</span>
         </Chip>
       ) : null}
+      {/* LOCAL-278: which width this page of a "Screen sizes" view shows. */}
+      <ScreenSizesChip browserPageId={browserPageId} />
       <TabHeadersDialog browserPageId={browserPageId} url={url} />
       <TabRequestsDialog browserPageId={browserPageId} />
       <TabFakesDialog browserPageId={browserPageId} />

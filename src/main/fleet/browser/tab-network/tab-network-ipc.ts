@@ -13,6 +13,7 @@ import {
 import { pageGuest } from '../app-states/app-state-session'
 import { applyTabNetwork, hasTabNetwork } from './tab-network-guest'
 import { registerTabRequestsIpc } from './tab-requests-ipc'
+import { registerScreenSizesIpc } from '../screen-sizes'
 
 // Forca fork (LOCAL-273): each browser tab's network settings, by browser page id. Kept in
 // memory only, so nothing outlives the app. A page that gets a new guest (the window reloaded)
@@ -77,6 +78,7 @@ async function setSettings(
 
 export function registerTabNetworkIpc(): void {
   registerTabRequestsIpc()
+  registerScreenSizesIpc()
   ipcMain.handle(FLEET_TAB_NETWORK_CHANNELS.read, (event, browserPageId: unknown) => {
     if (!isTrustedBrowserRenderer(event.sender) || typeof browserPageId !== 'string') {
       return NO_TAB_NETWORK
