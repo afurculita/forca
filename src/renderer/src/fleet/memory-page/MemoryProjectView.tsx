@@ -75,6 +75,18 @@ export function MemoryProjectView({
             'What agents learned in this repo. All of it is added to every new session here.'
           )}
         </p>
+        <p className="mt-0.5 text-[12px] text-muted-foreground">
+          {shelf.repoFile
+            ? t(
+                'fleet.memoryPage.projectInRepo',
+                'Kept in the repo at {{path}}. Orca never commits it; commit it with your work.',
+                { path: shelf.repoFile }
+              )
+            : t(
+                'fleet.memoryPage.projectAtHome',
+                "Kept in Orca's memory folder, because this repo is not on this computer."
+              )}
+        </p>
       </header>
       <div className="flex flex-col gap-4">
         <MemoryInboxBanner

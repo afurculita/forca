@@ -17,11 +17,14 @@ import {
 } from '../../shared/agent-memory/agent-memory-history-rows'
 import type { AgentMemoryFiles } from './agent-memory-files'
 import { type AgentMemoryScope, scopeOfKey } from './agent-memory-scopes'
+import { repoMemoryFile } from './agent-memory-repo-memory'
 
 /** Who made a change: Orca's name for them (null: the person) and the chat they wrote from. */
 export type AgentMemoryAuthor = { source: string | null; sessionId: string | null }
 
-export const agentMemoryFile = (scope: AgentMemoryScope): string => join(scope.folder, 'MEMORY.md')
+/** A scope's MEMORY.md. Forca fork: a project's lives in its repo when the repo is here. */
+export const agentMemoryFile = (scope: AgentMemoryScope): string =>
+  repoMemoryFile(scope) ?? join(scope.folder, 'MEMORY.md')
 
 /** Lines that stop being true go to the scope's archive.md with when and why they ended, so a
  *  search can still answer "what did we use before?". */

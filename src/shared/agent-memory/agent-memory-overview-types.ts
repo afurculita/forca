@@ -4,7 +4,14 @@ import type { AgentMemoryKnowledgeNote } from './agent-memory-knowledge'
 import type { AgentMemoryTopic } from './agent-memory-topics'
 
 /** One scope's whole MEMORY.md, as Settings → Memory shows it. */
-export type AgentMemoryScopeView = { key: string; label: string; text: string }
+export type AgentMemoryScopeView = {
+  key: string
+  label: string
+  text: string
+  /** Forca fork: where a project's MEMORY.md is in its repo (docs/knowledge/MEMORY.md); none when
+   *  it is kept in ~/.orca/memory because the repo is not on this machine. */
+  repoFile?: string | null
+}
 
 /** `memory.overview`: every scope, You first, and the inbox. */
 export type AgentMemoryOverview = {

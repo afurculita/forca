@@ -1,10 +1,12 @@
 // Where each scope of the shared agent memory lives: `~/.orca/memory/you/` for the person, and
 // `~/.orca/memory/projects/<slug>/` for a repo, keyed by its remote so every worktree shares it.
+// Forca fork: a repo's MEMORY.md itself lives in the repo when it is here (agent-memory-repo-memory).
 import { createHash } from 'node:crypto'
 import { basename, join, relative, isAbsolute } from 'node:path'
 import type { Repo } from '../../shared/repository/repo-types'
 import { getRepoIdFromWorktreeId } from '../../shared/worktree/id'
 import { connectorStateFolder } from '../bots/profile-state-root'
+import { noteAgentMemoryRepo } from './agent-memory-repo-memory'
 
 export type AgentMemoryScope =
   | { kind: 'you'; key: 'you'; label: string; folder: string }
@@ -31,6 +33,8 @@ export function projectScope(
   repo: Pick<Repo, 'path' | 'displayName' | 'gitRemoteIdentity'>
 ): AgentMemoryScope {
   const slug = projectSlug(repo)
+  // Forca fork: so a scope made from its key alone still finds the repo its memory lives in.
+  noteAgentMemoryRepo(slug, repo.path)
   return {
     kind: 'project',
     key: `project:${slug}`,

@@ -27,7 +27,8 @@ import {
   parseMemoryLayers
 } from '../../../shared/fleet/memory-layers/memory-layer-state'
 import { agentMemory } from '../../agent-memory/agent-memory-runtime'
-import { agentMemoryRoot, youScope } from '../../agent-memory/agent-memory-scopes'
+import { agentMemoryFile } from '../../agent-memory/agent-memory-history'
+import { agentMemoryRoot, scopeOfKey, youScope } from '../../agent-memory/agent-memory-scopes'
 import { dropMemoryLayerClient, memoryLayerClient } from './memory-layer-pool'
 
 export const RECALL_WAIT_MS = 2_000
@@ -157,7 +158,13 @@ async function memoryFacts(scopes: MemoryLayerConnection['scopes']): Promise<Set
   const files = [join(youScope(root).folder, 'MEMORY.md')]
   if (scopes === 'all') {
     const projects = await readdir(join(root, 'projects')).catch((): string[] => [])
-    files.push(...projects.map((slug) => join(root, 'projects', slug, 'MEMORY.md')))
+    // A project's MEMORY.md may live in its repo; agentMemoryFile finds it either way.
+    files.push(
+      ...projects.flatMap((slug) => {
+        const scope = scopeOfKey(root, `project:${slug}`)
+        return scope ? [agentMemoryFile(scope)] : []
+      })
+    )
   }
   const facts = new Set<string>()
   for (const file of files) {

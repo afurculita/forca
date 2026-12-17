@@ -37435,7 +37435,9 @@
       "pastePlaceholder": "Paste the whole answer here, code block and all.",
       "pasteImport": "Import the answer",
       "pasteTitle": "From ChatGPT, Gemini or another AI",
-      "pasteBody": "Copy the prompt, run it there, and paste its whole answer here. Rules, preferences and facts are told apart by the sections in the answer."
+      "pasteBody": "Copy the prompt, run it there, and paste its whole answer here. Rules, preferences and facts are told apart by the sections in the answer.",
+      "projectInRepo": "Kept in the repo at {{path}}. Orca never commits it; commit it with your work.",
+      "projectAtHome": "Kept in Orca's memory folder, because this repo is not on this computer."
     },
     "decision": {
       "close": "Close",
