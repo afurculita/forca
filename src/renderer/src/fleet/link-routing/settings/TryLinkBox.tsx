@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
-import { place } from '../land-link'
+import { place } from '../link-moves'
 import { linkReasonText } from '../link-reason-text'
 import { useLinkRouting, type LinkFallback } from '../link-routing-store'
 import { HANDOFF_APP_NAMES, prepareLink } from '../link-handoff'
@@ -45,6 +45,8 @@ function useFallbackText(fallback: LinkFallback): string {
       return t('fleet.linkRouting.try.fallbackLast', 'where the last link went')
     case 'link-window':
       return t('fleet.linkRouting.try.fallbackWindow', 'the link window')
+    case 'unsorted':
+      return t('fleet.linkRouting.try.fallbackUnsorted', 'the Unsorted list in the sidebar')
   }
 }
 

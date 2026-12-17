@@ -37713,7 +37713,13 @@
         "searchZoom": "zoom",
         "searchMeet": "google meet",
         "searchFigma": "figma",
-        "searchMeeting": "meeting"
+        "searchMeeting": "meeting",
+        "searchUnsorted": "unsorted",
+        "landing": "Land quietly",
+        "landingDescription": "A link that belongs in another space opens there without switching your screen. Its dock square shows a count; click it to go there.",
+        "searchQuiet": "quiet",
+        "searchBackground": "background",
+        "searchDock": "dock"
       },
       "smart": {
         "openTab": "Tabs already open",
@@ -37736,7 +37742,8 @@
       "fallback": {
         "onScreen": "Workspace on screen",
         "lastLink": "Where the last link went",
-        "linkWindow": "Link window"
+        "linkWindow": "Link window",
+        "unsorted": "Unsorted list"
       },
       "try": {
         "fallbackScreen": "the workspace on screen",
@@ -37750,7 +37757,8 @@
         "noSender": "No app",
         "titlePlaceholder": "Its window title, if any",
         "title": "Sender window title",
-        "cleaned": "Cleaned to {{address}}"
+        "cleaned": "Cleaned to {{address}}",
+        "fallbackUnsorted": "the Unsorted list in the sidebar"
       },
       "target": {
         "onScreen": "Workspace on screen",
@@ -37781,7 +37789,22 @@
         "review": "Ask the agent to fix this",
         "ci": "Fix the failing check",
         "error": "Investigate in a new chat"
-      }
+      },
+      "unsorted": {
+        "moveTo": "Move to",
+        "from": "from {{app}}",
+        "move": "Move to a workspace",
+        "remove": "Remove",
+        "title": "Unsorted · {{count}}",
+        "clear": "Clear",
+        "fewer": "Show fewer",
+        "all": "Show all {{count}}"
+      },
+      "sentTo": "Sent to {{place}}",
+      "moveHere": "Here, in {{place}}",
+      "show": "Show",
+      "quietCount_one": "{{count}} new link",
+      "quietCount_other": "{{count}} new links"
     },
     "wrongWorkspace": {
       "message": "This page is served by {{workspace}}, not by this workspace.",
