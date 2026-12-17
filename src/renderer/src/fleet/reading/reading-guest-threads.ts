@@ -26,7 +26,8 @@ export function readHackerNews(doc: Document, kit: ReadingKit): GuestThread | nu
     return {
       row,
       body: text,
-      author: kit.line(head?.querySelector('.hnuser')),
+      // Hacker News dropped the hnuser class (2026): a name is the link to the user's page.
+      author: kit.line(head?.querySelector('.hnuser, a[href^="user?id="]')),
       age: kit.line(when),
       time: (when?.getAttribute('title') ?? '').split(' ')[0],
       depth: Number.isFinite(depth) ? depth : 0,
@@ -37,7 +38,7 @@ export function readHackerNews(doc: Document, kit: ReadingKit): GuestThread | nu
   return {
     site: 'Hacker News',
     title: kit.line(titleLink) || doc.title.replace(/ \| Hacker News$/, ''),
-    author: kit.line(sub?.querySelector('.hnuser')),
+    author: kit.line(sub?.querySelector('.hnuser, a[href^="user?id="]')),
     age: kit.line(age),
     time: (age?.getAttribute('title') ?? '').split(' ')[0],
     score: kit.num(kit.line(sub?.querySelector('.score'))),

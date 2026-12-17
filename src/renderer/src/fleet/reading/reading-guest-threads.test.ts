@@ -50,6 +50,21 @@ ${hnRow(7, 0, 'frank', '[flagged]').replace('commtext c00', 'commtext cdd')}
 </td></tr></table></center>`
 
 describe('Hacker News', () => {
+  it('reads names from plain user links, as Hacker News writes them since it dropped hnuser', () => {
+    const article = readPage(HN_PAGE.replace(/ class="hnuser"/g, ''))
+    expect(article?.byline).toBe('poster')
+    const found = comments(article)
+    expect(found.map((comment) => comment.author)).toEqual([
+      'alice',
+      'poster',
+      'bob',
+      'carol',
+      'dave',
+      'erin'
+    ])
+    expect(found[1]?.op).toBe(true)
+  })
+
   it('reads the post and the comment tree with depth, authors and paragraphs', () => {
     const article = readPage(HN_PAGE)
     expect(article?.title).toBe('Why the web got dumber')

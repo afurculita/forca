@@ -82,7 +82,9 @@ export function hnFoldTools(ctx: HnCtx): void {
 /** Marks: top-level threads, the poster, you, new comments, and `code` in backticks. */
 export function hnMarks(ctx: HnCtx): void {
   const { comments, doc } = ctx
-  const poster = (doc.querySelector('.fatitem .hnuser')?.textContent ?? '').trim()
+  const poster = (
+    doc.querySelector('.fatitem .hnuser, .fatitem .subline a[href^="user?id="]')?.textContent ?? ''
+  ).trim()
   const me = (doc.querySelector('#me')?.textContent ?? '').trim()
   for (const comment of comments) {
     if (comment.depth === 0) {
