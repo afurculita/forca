@@ -36780,6 +36780,12 @@
         "title": "Room map",
         "hint": "· {{count}} views · click any box to open it",
         "close": "Close the map (Esc)"
+      },
+      "sound": {
+        "playing": "A page here is playing sound",
+        "muted": "A page here is muted",
+        "mute": "Mute this page",
+        "unmute": "Unmute this page"
       }
     },
     "spaces": {

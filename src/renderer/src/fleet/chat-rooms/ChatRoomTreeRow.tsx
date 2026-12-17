@@ -25,6 +25,20 @@ import { TabIcon } from '../browser/sidebar-tabs/PageIcon'
 import { LeftOpenMark } from '../browser/sidebar-tabs/LeftOpenMark'
 import { tabLastSeen } from '../browser/sidebar-tabs/left-open'
 import { openStartBox, useStartBox } from '../start-box/start-box-store'
+import { PageSoundButton, usePagesSound } from './RoomPageSound'
+
+const NO_PAGES: readonly string[] = []
+
+// Room for the buttons at the row's end: + and ✕ (and ⇱), plus the speaker while a page plays.
+function rowEndPadding(room: boolean, moveOut: boolean, sound: boolean): string {
+  if (!room) {
+    return sound ? 'pe-[4.25rem]' : 'pe-12'
+  }
+  if (moveOut) {
+    return sound ? 'pe-[7rem]' : 'pe-[5.75rem]'
+  }
+  return sound ? 'pe-[5.5rem]' : 'pe-[4.25rem]'
+}
 
 export const ROOM_TREE_ROW = cn(
   'flex h-6 w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 text-left text-xs text-muted-foreground hover:bg-accent hover:text-foreground',
@@ -92,6 +106,7 @@ export function ChatRoomTreeRow({
   const asleep = useTabAsleep(tab)
   const [menuAt, setMenuAt] = useState<TabRowMenuAt | null>(null)
   const Icon = KIND_ICONS[tab.contentType]
+  const sound = usePagesSound(tab.contentType === 'browser' ? [tab.entityId] : NO_PAGES)
   // Forca fork: with the sidebar Start box, + opens it aimed at this view (launcher-sidebar.md).
   const startBox = useStartBox((state) => state.anchor !== null)
   // A new page or terminal lands on the room's right side, under the view showing there.
@@ -112,10 +127,7 @@ export function ChatRoomTreeRow({
         aria-current={selected ? 'true' : undefined}
         data-forca-active-glass={selected}
         onClick={onSelect}
-        className={cn(
-          ROOM_TREE_ROW,
-          room ? (onMoveOut ? 'pe-[5.75rem]' : 'pe-[4.25rem]') : 'pe-12'
-        )}
+        className={cn(ROOM_TREE_ROW, rowEndPadding(room, Boolean(onMoveOut), sound !== null))}
         style={{ paddingInlineStart: roomTreeIndent(depth) }}
       >
         <TabIcon
@@ -163,6 +175,7 @@ export function ChatRoomTreeRow({
         ) : null}
       </button>
       <div className="absolute end-0.5 flex items-center">
+        {tab.contentType === 'browser' ? <PageSoundButton browserTabId={tab.entityId} /> : null}
         {room && startBox ? (
           <button
             type="button"

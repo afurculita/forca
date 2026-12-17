@@ -35,6 +35,7 @@ import { roomTabAncestors, roomTree } from './room-tree-model'
 import { closeTabWithSharedToast } from './shared-tab-close'
 import { workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
+import { useChatSideTabIds } from './use-chat-room-view'
 import { TabIcon } from '../browser/sidebar-tabs/PageIcon'
 import { openStartBox, useStartBox } from '../start-box/start-box-store'
 
@@ -80,7 +81,14 @@ export function RoomViewHead({
   const mapOpen = useChatRooms((s) => s.mapFor === worktreeId)
   const sidebarOpen = useAppStoreKey('sidebarOpen')
   const rightSidebarOpen = useAppStoreKey('rightSidebarOpen')
-  const tab = tabs?.find((entry) => entry.id === activeTabId) ?? null
+  // The pane's active tab may be another chat's, kept in the pane but covered by
+  // "Nothing open yet": only a tab this chat's side shows gets the crumb and its ✕.
+  const sideView = useMemo(() => ({ ...view, room: true }), [view])
+  const shownIds = useChatSideTabIds(worktreeId, sideView, groupId)
+  const tab =
+    activeTabId && shownIds.includes(activeTabId)
+      ? (tabs?.find((entry) => entry.id === activeTabId) ?? null)
+      : null
   const ancestors = useMemo(() => {
     if (!tab || !tabs) {
       return []
