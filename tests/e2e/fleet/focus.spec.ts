@@ -116,3 +116,46 @@ test('focus: start a session, hold agent news, list it on the break card', async
   await popover.locator('[data-forca-focus-end]').click()
   await expect(orcaPage.locator('[data-forca-focus-pill="idle"]')).toBeVisible()
 })
+
+test('focus: an agent asking you something shows as a count on the pill', async ({ orcaPage }) => {
+  await waitForSessionReady(orcaPage)
+  await orcaPage.locator('[data-forca-focus-pill="idle"]').click()
+  await orcaPage.locator('[data-forca-focus-popover] [data-forca-focus-mood="write"]').click()
+  await orcaPage.locator('[data-forca-focus-popover] [data-forca-focus-begin]').click()
+  const pill = orcaPage.locator('[data-forca-focus-pill="focus"]')
+  await expect(pill).toBeVisible()
+  await expect(pill.locator('[data-forca-focus-questions]')).toHaveCount(0)
+
+  // Two agents ask something and one finishes, as the notification path would hold them.
+  const saved = await storedFocus(orcaPage)
+  const at = Date.now()
+  const held = {
+    'tab-1:leaf-1': { id: 'tab-1:leaf-1', at, title: 'Finisher', kind: 'done' },
+    'tab-2:leaf-1': { id: 'tab-2:leaf-1', at: at + 1, title: 'Asker one', kind: 'question' },
+    'tab-3:leaf-1': { id: 'tab-3:leaf-1', at: at + 2, title: 'Asker two', kind: 'question' }
+  }
+  await orcaPage.evaluate(
+    ({ key, raw }) => {
+      localStorage.setItem(key, raw)
+      window.dispatchEvent(
+        new StorageEvent('storage', { key, newValue: raw, storageArea: localStorage })
+      )
+    },
+    { key: FOCUS_KEY, raw: JSON.stringify({ ...saved, held }) }
+  )
+  const count = pill.locator('[data-forca-focus-questions="2"]')
+  await expect(count).toContainText('?2')
+  await expect(count).toContainText('Agents asking you something: 2')
+
+  // At the break the questions come first.
+  await shiftSessionStart(orcaPage, 26)
+  const card = orcaPage.locator('[data-forca-focus-break="break"]')
+  await expect(card).toBeVisible()
+  await expect(card.locator('[data-forca-focus-notice]')).toHaveText([
+    /Asker one.*asks you something/,
+    /Asker two.*asks you something/,
+    /Finisher.*finished/
+  ])
+  // The pill shows the break now, without the count.
+  await expect(orcaPage.locator('[data-forca-focus-questions]')).toHaveCount(0)
+})

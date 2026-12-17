@@ -145,7 +145,10 @@ export function FocusStartPanel(): React.JSX.Element {
         />
       </label>
       <p className="text-[11px] leading-snug text-muted-foreground">
-        {t('fleet.focus.quietHint', 'An agent asking you something still gets through.')}
+        {t(
+          'fleet.focus.quietHint',
+          'An agent asking you something shows only as a count on the pill.'
+        )}
       </p>
       <FocusSoundPicker mood={mood} sound={sound} onPick={setSound} />
       {parkable > 0 ? (

@@ -37,8 +37,8 @@ are named in 2026 productivity roundups (Zapier, Superhuman, ClickUp) without us
    anchor). No browser error pages, no system dialogs.
 3. **Kind, not preachy.** No guilt text, no scores, no trees. Plain facts: "Blocked until 12:30".
 4. **Agents keep working, quietly.** During a session, agent notifications, sounds and dock bounces
-   are held. An agent that is blocked on a question still gets through (it costs you time if it
-   waits). The rest arrive as one short digest at the break.
+   are held. An agent that is blocked on a question is held too, but the focus pill shows how many
+   are asking, so you can choose to look. Everything arrives as one short digest at the break.
 5. **Local only.** Rules, sessions, reasons and site times stay on this Mac. Nothing goes to a model.
 6. **Off by default.** No site is blocked until you add it. Calm pages ship with suggested sites,
    each off until switched on.
@@ -88,7 +88,8 @@ are named in 2026 productivity roundups (Zapier, Superhuman, ClickUp) without us
 ### Agent quiet
 
 - While a session runs, the fleet notification path holds agent notices instead of showing them.
-  Notices of type "waiting for your answer" still show.
+  Notices of type "waiting for your answer" are held too; the pill shows their count (`?2`), and
+  the break card lists them first (decided 2026-12-17, built 2026-12-18).
 - The break card lists the held notices in one line each, with a link to the chat.
 
 ## Design choices (2026-12-16, from `variants.html`)
