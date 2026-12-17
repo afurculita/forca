@@ -36845,6 +36845,7 @@
         "viewer": "Image",
         "count": "{{at}} of {{count}}",
         "page": "Image page",
+        "by": "By",
         "close": "Close",
         "previous": "Previous image",
         "next": "Next image",
