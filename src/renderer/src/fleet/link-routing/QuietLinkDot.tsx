@@ -11,7 +11,7 @@ import { useLinkRouting, type QuietLink } from './link-routing-store'
 /**
  * Forca fork (fleet/plans/link-routing.md, step 6): links that landed quietly in a space, as a
  * count on its dock square and its card in the All sheet, like unread mail. The All button adds
- * up the spaces the dock does not show. Showing the workspace marks its links seen; a click
+ * up the spaces the dock does not show. Looking at a page marks its link seen; a click
  * on the square opens the newest one.
  */
 
@@ -68,14 +68,18 @@ export function quietOutside(
   return total
 }
 
-/** The workspace on screen has been seen: its quiet links stop counting. */
+/**
+ * A quiet link stops counting once you look at its page, not when you open its workspace: a
+ * workspace can hold several new links (link-routing-next.md, step 2).
+ */
 export function useSeeQuietLinks(): void {
-  const active = useAppStoreKey('activeWorktreeId')
+  const kind = useAppStoreKey('activeTabType')
+  const page = useAppStoreKey('activeBrowserTabId')
   useEffect(() => {
-    if (active) {
-      useLinkRouting.getState().seeQuiet(active)
+    if (kind === 'browser' && page) {
+      useLinkRouting.getState().dropQuiet(page)
     }
-  }, [active])
+  }, [kind, page])
 }
 
 /** Opens the newest quiet link in a space. False when there is none, so the click goes on. */
@@ -88,7 +92,7 @@ export function goToQuietLink(spaceId: string): boolean {
   if (!newest) {
     return false
   }
-  useLinkRouting.getState().seeQuiet(newest.worktreeId)
+  useLinkRouting.getState().dropQuiet(newest.tabId)
   goToWorkspaceTab(newest.worktreeId, newest.tabId)
   return true
 }

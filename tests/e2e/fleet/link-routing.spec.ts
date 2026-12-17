@@ -11,7 +11,8 @@ import {
   waitForActiveWorktree,
   waitForSessionReady
 } from '../desktop/renderer-probes/store'
-import { closeToasts, makeSecondProject } from './spaces-e2e-setup'
+import { closeToasts, makeSecondProject, turnSpacesOn } from './spaces-e2e-setup'
+import { moveFromTabMenu, pageTabId } from './link-tab-menu-e2e'
 import { dismissSetupScriptPrompts } from '../workspaces/sidebar/sidebar-setup-prompt'
 
 // Forca fork only (fleet/plans/link-routing.md, step 1): a link from another app goes where Forca
@@ -131,7 +132,7 @@ test('outside links go to the tab already open, and to the workspace of their re
       .poll(async () => (await getBrowserTabs(orcaPage, home)).some((tab) => tab.url === repoLink))
       .toBe(true)
 
-    // 3. A link no clue knows opens on screen; its chip only offers to teach.
+    // 3. A link no clue knows opens on screen, with no chip; its tab menu can still teach.
     await closeToasts(orcaPage)
     await sendLink(`${url}?unknown`)
     await expect
@@ -140,7 +141,7 @@ test('outside links go to the tab already open, and to the workspace of their re
       )
       .toBe(true)
     expect(await getActiveWorktreeId(orcaPage)).toBe(home)
-    await expect(chip).toContainText('Opened here')
+    await expect(chip).toHaveCount(0)
   } finally {
     server.close()
   }
@@ -192,6 +193,8 @@ test('Settings › Links imports Arc rules, tries a link, and rules and the rule
     )
   await expect.poll(() => firstWorktreeOf(repoId)).not.toBeNull()
   const other = (await firstWorktreeOf(repoId)) ?? ''
+  // The space sidebar: a page's row menu teaches Forca where a link belongs.
+  await turnSpacesOn(orcaPage)
   const arcFolder = writeArcFolder('acme')
   await electronApp.evaluate((_electron, folder) => {
     process.env.FORCA_ARC_DATA_DIR = folder
@@ -289,11 +292,9 @@ test('Settings › Links imports Arc rules, tries a link, and rules and the rule
       await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(home)
       // Upstream's "Add a setup script" card sits where the chip shows and keeps moving it.
       await dismissSetupScriptPrompts(orcaPage)
-      // No closeToasts here: a chip has no close button, and the next link replaces it.
+      // A link no clue knows shows no chip: teach Forca from its tab menu.
       await sendLink(`${url}?${query}`)
-      await expect(chip).toContainText('Opened here')
-      await chip.getByRole('button', { name: 'Move' }).click()
-      await orcaPage.getByRole('menuitem', { name: 'acme · main' }).click()
+      await moveFromTabMenu(orcaPage, home, `${url}?${query}`, 'acme · main')
       await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(other)
     }
     const offer = shownChip(orcaPage, 'fleet-link-rule-offer')
@@ -325,6 +326,8 @@ test('links from the same Slack channel, moved twice, offer a channel rule that 
     )
   await expect.poll(() => firstWorktreeOf(repoId)).not.toBeNull()
   const other = (await firstWorktreeOf(repoId)) ?? ''
+  // The space sidebar: a page's row menu teaches Forca where a link belongs.
+  await turnSpacesOn(orcaPage)
   // Main reads this instead of the app in front (fleet/link/link-sender.ts).
   const sentFrom = (title: string) =>
     electronApp.evaluate(
@@ -349,9 +352,7 @@ test('links from the same Slack channel, moved twice, offer a channel rule that 
       await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(home)
       await dismissSetupScriptPrompts(orcaPage)
       await sendLink(link)
-      await expect(chip).toContainText('Opened here')
-      await chip.getByRole('button', { name: 'Move' }).click()
-      await orcaPage.getByRole('menuitem', { name: 'acme · main' }).click()
+      await moveFromTabMenu(orcaPage, home, link, 'acme · main')
       await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(other)
     }
     const offer = shownChip(orcaPage, 'fleet-link-rule-offer')
@@ -363,7 +364,7 @@ test('links from the same Slack channel, moved twice, offer a channel rule that 
     await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(home)
     await sentFrom('general (Channel) - Acme - Slack')
     await sendLink(`${url}?c`)
-    await expect(chip).toContainText('Opened here')
+    await expect.poll(() => pageTabId(orcaPage, home, `${url}?c`)).not.toBeNull()
     await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(home)
 
     // A link from #payments goes to acme by the new rule.

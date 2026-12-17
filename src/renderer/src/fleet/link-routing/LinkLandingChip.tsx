@@ -1,25 +1,16 @@
-import { ChevronDown, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import type { LinkAction } from './link-actions'
 import type { LinkReason } from './route-link'
 import { linkReasonText } from './link-reason-text'
+import { LinkMoveMenu, placeLabel, type LandingPlace } from './LinkMoveMenu'
 
 /**
  * Forca fork (fleet/plans/link-routing.md, "the landing chip"): a link from another app opened
  * somewhere other than the screen you were on. Says where and why, with Undo and Move.
  */
-
-export type LandingPlace = { worktreeId: string; name: string; spaceName: string | null }
 
 export type LandingChipProps = {
   place: LandingPlace
@@ -74,12 +65,6 @@ function ActionButton({
       {label}
     </Button>
   )
-}
-
-export function placeLabel(place: LandingPlace): string {
-  return place.spaceName && place.spaceName !== place.name
-    ? `${place.spaceName} · ${place.name}`
-    : place.name
 }
 
 export function LinkLandingChip({
@@ -157,42 +142,8 @@ export function LinkLandingChip({
         ) : null}
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2">
-        {onMove && (backTo || recent.length > 0) ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button type="button" variant="ghost-muted" size="sm-notice">
-                {t('fleet.linkRouting.move', 'Move')}
-                <ChevronDown />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-56">
-              {backTo ? (
-                <DropdownMenuItem onSelect={() => onMove(backTo.worktreeId)}>
-                  {quiet
-                    ? t('fleet.linkRouting.moveHere', 'Here, in {{place}}', {
-                        place: placeLabel(backTo)
-                      })
-                    : t('fleet.linkRouting.moveBack', 'Back to {{place}}', {
-                        place: placeLabel(backTo)
-                      })}
-                </DropdownMenuItem>
-              ) : null}
-              {recent.length > 0 ? (
-                <>
-                  {backTo ? <DropdownMenuSeparator /> : null}
-                  <DropdownMenuLabel>{t('fleet.linkRouting.recent', 'Recent')}</DropdownMenuLabel>
-                  {recent.map((target) => (
-                    <DropdownMenuItem
-                      key={target.worktreeId}
-                      onSelect={() => onMove(target.worktreeId)}
-                    >
-                      {placeLabel(target)}
-                    </DropdownMenuItem>
-                  ))}
-                </>
-              ) : null}
-            </DropdownMenuContent>
-          </DropdownMenu>
+        {onMove ? (
+          <LinkMoveMenu backTo={backTo} recent={recent} here={Boolean(quiet)} onMove={onMove} />
         ) : null}
         {onUndo ? (
           <Button
