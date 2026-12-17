@@ -1,4 +1,4 @@
-import { ipcMain, webContents, type WebContents } from 'electron'
+import { ipcMain } from 'electron'
 import {
   FLEET_APP_STATE_CHANNELS,
   MAX_STATE_BYTES,
@@ -8,29 +8,22 @@ import {
   type FleetAppStateResult,
   type FleetAppStateSummary
 } from '../../../../shared/fleet/app-states'
-import { browserManager } from '../../../browser/guest-lifecycle/manager/browser-manager'
 import { isTrustedBrowserRenderer } from '../../../ipc/browser/browser-renderer-trust'
+import { registerOriginResetIpc } from './origin-reset'
 import { addAppState, readAppStateData, readAppStates, removeAppState } from './app-state-store'
 import {
   clearHostCookies,
   hostOfOrigin,
+  pageGuest,
   readHostCookies,
   readPageStorage,
+  settled,
   writeCookies,
   writePageStorage
 } from './app-state-session'
 
 // Forca fork (LOCAL-270): the dev badge's "Saved app states". Only pages served from this Mac
 // (local origins) can be saved or restored. Failures say what failed, never what the state holds.
-
-const SETTLE_TIMEOUT_MS = 10_000
-
-function pageGuest(browserPageId: unknown): WebContents | null {
-  const id =
-    typeof browserPageId === 'string' ? browserManager.getGuestWebContentsId(browserPageId) : null
-  const guest = id === null ? null : webContents.fromId(id)
-  return guest && !guest.isDestroyed() ? guest : null
-}
 
 function fail(reason: FleetAppStateFailure, origin?: string): FleetAppStateResult {
   return { ok: false, reason, origin }
@@ -69,22 +62,6 @@ async function saveState(browserPageId: unknown, name: unknown): Promise<FleetAp
   return { ok: true, state }
 }
 
-/** Waits for a page that is still loading, so storage is written into the page that stays. */
-function settled(guest: WebContents): Promise<void> {
-  if (!guest.isLoading()) {
-    return Promise.resolve()
-  }
-  return new Promise((resolve) => {
-    const done = (): void => {
-      clearTimeout(timer)
-      guest.off('did-stop-loading', done)
-      resolve()
-    }
-    const timer = setTimeout(done, SETTLE_TIMEOUT_MS)
-    guest.once('did-stop-loading', done)
-  })
-}
-
 async function restoreState(browserPageId: unknown, id: unknown): Promise<FleetAppStateResult> {
   const state =
     typeof id === 'string' ? (await readAppStates()).find((entry) => entry.id === id) : null
@@ -118,6 +95,8 @@ async function restoreState(browserPageId: unknown, id: unknown): Promise<FleetA
 }
 
 export function registerAppStateIpc(): void {
+  // The dev badge's one-click reset (LOCAL-272).
+  registerOriginResetIpc()
   ipcMain.handle(
     FLEET_APP_STATE_CHANNELS.list,
     async (event, pageUrl: unknown): Promise<FleetAppStateSummary[]> => {

@@ -38245,6 +38245,18 @@
       "title": "Two users side by side",
       "body": "Opens {{origin}} twice, side by side. Each side has its own cookies and storage, so you can be signed in as two people at once.",
       "menu": "Open as two users…"
+    },
+    "resetSite": {
+      "notLocal": "Only pages served from this Mac can be reset.",
+      "failed": "Resetting the site did not work. Try again.",
+      "done": "Reset {{origin}}",
+      "menu": "Reset this site…",
+      "keepCookies": "Keep cookies, so I stay signed in",
+      "keepCookiesHint": "A sign-in kept in local storage is still cleared.",
+      "cancel": "Cancel",
+      "reset": "Reset and reload",
+      "title": "Reset {{origin}}?",
+      "body": "Clears the cache, service workers, local and session storage, IndexedDB and cookies of this address, then reloads the page. Cookies are shared by every port on the same host. Other sites are not touched."
     }
   },
   "projectSetup": {

@@ -10,7 +10,8 @@ export const FLEET_APP_STATE_CHANNELS = {
   list: 'fleet:appStates:list',
   save: 'fleet:appStates:save',
   restore: 'fleet:appStates:restore',
-  remove: 'fleet:appStates:remove'
+  remove: 'fleet:appStates:remove',
+  reset: 'fleet:appStates:reset'
 } as const
 
 export type FleetSavedCookie = {
@@ -68,7 +69,14 @@ export type FleetAppStatesApi = {
   /** Clears the page's cookies and storage, writes the saved ones back, then reloads it. */
   restore: (browserPageId: string, id: string) => Promise<FleetAppStateResult>
   remove: (id: string) => Promise<boolean>
+  /**
+   * Clears the page origin's cache, service workers and storage, and its host's cookies unless
+   * `keepCookies`, then reloads it (LOCAL-272).
+   */
+  reset: (browserPageId: string, keepCookies: boolean) => Promise<FleetOriginResetResult>
 }
+
+export type FleetOriginResetResult = { ok: true } | { ok: false; reason: 'not-local' | 'failed' }
 
 export const MAX_STATE_NAME_LENGTH = 60
 export const MAX_STATES_PER_ORIGIN = 30
