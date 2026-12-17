@@ -1,6 +1,7 @@
 import { ipcMain } from 'electron'
 import { setGitHubWorkItemMutationPort } from '../../github/work-items/github-work-item-mutation-port'
 import { electronPRRefreshRenderer } from '../../host/electron-pr-refresh-renderer'
+import { PR_REFRESH_BACKEND_INCARNATION } from '../../../shared/github/pull-requests/refresh/pull-request-refresh-types'
 import type { Store } from '../../persistence/loading-store/store'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { StatsCollector } from '../../stats/collector'
@@ -45,6 +46,10 @@ export function registerGitHubHandlers(
 ): void {
   setGitHubWorkItemMutationPort(broadcastGitHubWorkItemMutation)
   registerGitHubPRRefreshHandlers(store, stats, runtime, ipcMain, electronPRRefreshRenderer)
+  // Forca fork: with main owning the core there is no backend incarnation. The preload still asks
+  // for one on every window load; answer null instead of logging a missing handler each time.
+  ipcMain.removeHandler(PR_REFRESH_BACKEND_INCARNATION)
+  ipcMain.handle(PR_REFRESH_BACKEND_INCARNATION, () => null)
 
   clearChannels(GITHUB_WORK_ITEM_CHANNELS)
   registerLazyIpcHandleGroup(GITHUB_WORK_ITEM_CHANNELS, async (ipc) => {
