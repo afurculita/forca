@@ -52,7 +52,16 @@ export function StartBoxMenuPortal({
       if (event.key === 'Alt') {
         setStartBoxAlt(true)
       } else if (event.key === 'Enter' && inMenu(event.target)) {
-        noteStartBoxPick(event.altKey)
+        const newRoom = event.altKey || event.metaKey
+        noteStartBoxPick(newRoom)
+        // ⌥Enter and ⌘Enter start the top result in a new room. The search field's form does not
+        // submit by itself with a modifier held, so submit it here.
+        const field = event.target
+        if (newRoom && field instanceof HTMLInputElement && field.form) {
+          event.preventDefault()
+          event.stopPropagation()
+          field.form.requestSubmit()
+        }
       }
     }
     const onKeyUp = (event: KeyboardEvent): void => {

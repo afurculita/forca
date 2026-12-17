@@ -45,8 +45,8 @@ export function focusedGroupId(): string | null {
   return (worktreeId ? state.activeGroupIdByWorktree[worktreeId] : null) ?? null
 }
 
-/** Opens the focused pane's "+" menu under the box. False when no pane is in focus. */
-export function openStartBox(target: string | null = null): boolean {
+/** The pane whose "+" menu the box would open, or null when there is none or no box. */
+function startBoxPaneFor(target: string | null): string | null {
   const state = useAppStore.getState()
   const worktreeId = state.activeWorktreeId
   const targetGroup =
@@ -58,7 +58,13 @@ export function openStartBox(target: string | null = null): boolean {
     targetGroup,
     room: worktreeId ? currentChatRoomView(worktreeId) : null
   })
-  if (!groupId || !useStartBox.getState().anchor) {
+  return groupId && useStartBox.getState().anchor ? groupId : null
+}
+
+/** Opens the focused pane's "+" menu under the box. False when no pane is in focus. */
+export function openStartBox(target: string | null = null): boolean {
+  const groupId = startBoxPaneFor(target)
+  if (!groupId) {
     return false
   }
   useStartBox.setState({ groupId, target, alt: false })
@@ -129,13 +135,32 @@ function startBoxQuery(): string {
  * closes it, and the caller opens a terminal under the view the box was aimed at. True when the
  * box took the key, so the caller opens nothing.
  */
-export function startBoxTakesNewTerminal(): boolean {
+export function startBoxTakesNewTerminal(event: Event): boolean {
+  // A focused terminal hands the same key event to the app twice; both get the first answer.
+  const seen = newTerminalAnswers.get(event)
+  if (seen !== undefined) {
+    return seen
+  }
+  const taken = takeNewTerminal()
+  newTerminalAnswers.set(event, taken)
+  return taken
+}
+
+const newTerminalAnswers = new WeakMap<Event, boolean>()
+
+function takeNewTerminal(): boolean {
   const { anchor, groupId, alt } = useStartBox.getState()
   if (!FORCA_START_BOX_IN_SIDEBAR || !anchor) {
     return false
   }
   if (groupId === null) {
-    return openStartBox()
+    if (!startBoxPaneFor(null)) {
+      return false
+    }
+    // Open once the key event is over: a focused terminal keeps the focus through its own key
+    // handling, and a menu opened inside the same event loses the focus to it and closes.
+    window.setTimeout(() => openStartBox(), 0)
+    return true
   }
   if (startBoxQuery().trim() !== '') {
     return true

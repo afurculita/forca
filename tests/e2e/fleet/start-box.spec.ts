@@ -1,3 +1,6 @@
+import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
@@ -5,6 +8,19 @@ import { turnSpacesOn } from './spaces-e2e-helpers'
 
 // Forca fork only (fleet/plans/launcher-sidebar.md): the Start box at the top of the left sidebar
 // opens the focused pane's "+" menu right under it. Typed text starts an agent with it.
+// A fake `claude` (claude-prompts-stub.cjs) answers the chats it starts.
+
+const stubRoot = mkdtempSync(path.join(os.tmpdir(), 'forca-start-box-'))
+const wrapperPath = path.join(stubRoot, 'claude')
+writeFileSync(
+  wrapperPath,
+  `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(
+    path.join(process.cwd(), 'tests', 'e2e', 'fleet', 'claude-prompts-stub.cjs')
+  )} ${JSON.stringify(path.join(stubRoot, 'claude-stub.jsonl'))} "$@"\n`
+)
+chmodSync(wrapperPath, 0o755)
+
+test.use({ orcaAppExtraEnv: { PATH: `${stubRoot}${path.delimiter}${process.env.PATH ?? ''}` } })
 
 const T = { timeout: 15_000 }
 
@@ -111,6 +127,8 @@ test('start box: a new view lands under the view on screen, or alone with ⌥', 
   // ⌘T opens the box. With text typed, ⌘T leaves it open; on the empty box it opens a terminal
   // under the view on screen.
   const beforeKey = await tabIds()
+  // The new terminal takes the focus once it is up; a menu opened before that would lose it.
+  await expect(orcaPage.locator('.xterm-helper-textarea:focus')).toHaveCount(1, T)
   await orcaPage.keyboard.press('ControlOrMeta+t')
   await expect(box).toHaveAttribute('aria-expanded', 'true', T)
   const field = orcaPage.getByRole('menu').last().locator('input').first()
@@ -127,4 +145,85 @@ test('start box: a new view lands under the view on screen, or alone with ⌥', 
   await expect(depthOf(keyed)).toHaveAttribute('data-forca-open-tab-depth', '1', T)
   // The tab bar's own menu did not open in the box's place.
   await expect(orcaPage.getByRole('menu')).toHaveCount(0, T)
+})
+
+test('start box: typed text — a URL opens under the view, ⌥Enter starts a room, a task starts a chat', async ({
+  orcaPage
+}) => {
+  // Two pages open, then a fake Claude chat starts and answers.
+  test.setTimeout(150_000)
+  await waitForSessionReady(orcaPage)
+  await orcaPage.evaluate(async (claude) => {
+    await window.__store!.getState().updateSettings({
+      nativeChatProviders: { claude: true, codex: true },
+      defaultTuiAgent: 'claude',
+      claudeCodeThemeSyncOffer: 'settled',
+      agentCmdOverrides: { claude }
+    })
+  }, wrapperPath)
+  await turnSpacesOn(orcaPage)
+
+  const tabs = () =>
+    orcaPage.evaluate(() => {
+      const state = window.__store!.getState()
+      return (state.unifiedTabsByWorktree[state.activeWorktreeId ?? ''] ?? []).map((tab) => ({
+        id: tab.id,
+        contentType: tab.contentType,
+        entityId: tab.entityId
+      }))
+    })
+  const newTab = async (before: { id: string }[]) => {
+    await expect.poll(async () => (await tabs()).length, T).toBe(before.length + 1)
+    return (await tabs()).find((tab) => !before.some((old) => old.id === tab.id))!
+  }
+  const depthOf = (tabId: string) =>
+    orcaPage.locator(`[data-forca-workspace-open-tab="${tabId}"]`).first()
+  const box = orcaPage.getByTestId('sidebar-start-box')
+  const typeInBox = async (text: string) => {
+    await box.click()
+    const field = orcaPage.getByRole('menu').last().locator('input').first()
+    await expect(field).toBeFocused(T)
+    await orcaPage.keyboard.type(text)
+  }
+
+  // A URL opens a page under the view on screen.
+  const beforeUrl = await tabs()
+  await typeInBox('localhost:4173')
+  await orcaPage.keyboard.press('Enter')
+  const page = await newTab(beforeUrl)
+  expect(page.contentType).toBe('browser')
+  await expect(depthOf(page.id)).toHaveAttribute('data-forca-open-tab-depth', '1', T)
+  // A loading page takes the focus when it settles; the next menu opens after that.
+  await expect(orcaPage.getByText(/Nothing is running on localhost:4173/).first()).toBeVisible(T)
+
+  // ⌥Enter opens it in a new room instead: a root of its own.
+  const beforeAlt = await tabs()
+  await typeInBox('localhost:4174')
+  await orcaPage.keyboard.press('Alt+Enter')
+  const alone = await newTab(beforeAlt)
+  expect(alone.contentType).toBe('browser')
+  await expect(depthOf(alone.id)).toHaveAttribute('data-forca-open-tab-depth', '0', T)
+  await expect(orcaPage.getByText(/Nothing is running on localhost:4174/).first()).toBeVisible(T)
+
+  // A task starts Claude with it as the first prompt, in a chat that is a room of its own.
+  const beforeTask = await tabs()
+  await typeInBox('fix the cookie path')
+  await expect(
+    orcaPage
+      .getByRole('menu')
+      .last()
+      .getByText(/^Ask Claude/)
+      .first()
+  ).toBeVisible(T)
+  await orcaPage.keyboard.press('Enter')
+  const chat = await newTab(beforeTask)
+  expect(chat.contentType).toBe('agent-session')
+  const transcript = orcaPage.locator('[data-native-chat-root="true"]').last()
+  await expect(transcript.getByText('fix the cookie path').first()).toBeVisible(T)
+  await expect(transcript.getByText('Stub reply.').first()).toBeVisible(T)
+  // The chat sits in the sidebar's chats, not under the page it was started from.
+  await expect(orcaPage.locator(`[data-forca-workspace-open-tab="${chat.id}"]`)).toHaveCount(0)
+  await expect(
+    orcaPage.locator('[data-forca-space-chats]').getByText('fix the cookie path').first()
+  ).toBeVisible(T)
 })
