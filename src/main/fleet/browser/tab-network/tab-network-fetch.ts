@@ -2,17 +2,18 @@ import type { WebContents } from 'electron'
 import type { FleetTabNetwork } from '../../../../shared/fleet/tab-network'
 import { headersOriginOf, withExtraHeaders } from '../../../../shared/fleet/tab-network-headers'
 import { rewriteUrl, routeFetchPattern } from '../../../../shared/fleet/tab-network-routes'
+import { fakeFetchPatterns, fakeAnswer } from './tab-network-fakes'
 
-// Forca fork (LOCAL-276, LOCAL-277): the part of a tab's settings that must change single
-// requests: headers for one site, and API switches. CDP's Fetch domain pauses only requests that
+// Forca fork (LOCAL-276, LOCAL-277, LOCAL-274): the part of a tab's settings that must change
+// single requests: headers for one site, API switches, and fake answers. CDP's Fetch domain pauses only requests that
 // match our patterns, we change them, and they go on.
 // Nothing here logs a request: its address and headers can hold secrets.
 
 type Pattern = { urlPattern: string; requestStage: 'Request' }
 
-type PausedRequest = {
+export type PausedRequest = {
   requestId: string
-  request: { url: string; headers: Record<string, string> }
+  request: { url: string; method: string; headers: Record<string, string> }
 }
 
 type Watch = {
@@ -22,9 +23,12 @@ type Watch = {
 
 const watchByGuest = new WeakMap<WebContents, Watch>()
 
-/** Requests our settings change: those to the site that gets the extra headers, and API calls. */
+/** Requests our settings change: to the site that gets the headers, API calls, faked ones. */
 export function fetchPatterns(settings: FleetTabNetwork): Pattern[] {
-  const urlPatterns = settings.apiRoutes.map((route) => routeFetchPattern(route.from))
+  const urlPatterns = [
+    ...settings.apiRoutes.map((route) => routeFetchPattern(route.from)),
+    ...fakeFetchPatterns(settings.fakes)
+  ]
   if (settings.headers.length > 0 && settings.headersOrigin) {
     urlPatterns.push(`${settings.headersOrigin}/*`)
   }
@@ -43,6 +47,7 @@ function readPaused(params: unknown): PausedRequest | null {
   }
   const request = params.request
   const url = 'url' in request && typeof request.url === 'string' ? request.url : ''
+  const method = 'method' in request && typeof request.method === 'string' ? request.method : 'GET'
   const headers: Record<string, string> = {}
   if ('headers' in request && typeof request.headers === 'object' && request.headers !== null) {
     for (const [name, value] of Object.entries(request.headers)) {
@@ -51,12 +56,18 @@ function readPaused(params: unknown): PausedRequest | null {
       }
     }
   }
-  return { requestId: params.requestId, request: { url, headers } }
+  return { requestId: params.requestId, request: { url, method, headers } }
 }
 
 function continuePaused(guest: WebContents, settings: FleetTabNetwork, params: unknown): void {
   const paused = readPaused(params)
   if (!paused) {
+    return
+  }
+  // A faked request never reaches the network: main answers it here.
+  const answer = fakeAnswer(settings.fakes, paused)
+  if (answer) {
+    guest.debugger.sendCommand('Fetch.fulfillRequest', answer).catch(() => undefined)
     return
   }
   // Headers follow the address the page asked for, so an API switch keeps them.

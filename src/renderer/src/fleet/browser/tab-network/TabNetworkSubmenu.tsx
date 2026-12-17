@@ -1,4 +1,4 @@
-import { ArrowRightLeft, FileSliders, Gauge } from 'lucide-react'
+import { ArrowRightLeft, FileSliders, FlaskConical, Gauge, ListTree } from 'lucide-react'
 import {
   DropdownMenuCheckboxItem,
   DropdownMenuItem,
@@ -16,9 +16,12 @@ import { speedLabel } from './tab-network-labels'
 import { setTabNetwork, useTabNetwork } from './tab-network-store'
 import { openTabHeaders } from './TabHeadersDialog'
 import { openTabApiRoutes } from './TabApiRoutesDialog'
+import { openTabFakes } from './TabFakesDialog'
+import { openTabRequests } from './tab-requests-store'
 
-// Forca fork (LOCAL-273, LOCAL-276, LOCAL-277): "Network" in the page menu, next to Viewport
-// Size: slow this one tab or take it offline, add request headers, skip its cache, switch its API.
+// Forca fork (LOCAL-273, LOCAL-276, LOCAL-277, LOCAL-274): "Network" in the page menu, next to
+// Viewport Size: slow this one tab or take it offline, add request headers, skip its cache, switch
+// its API, see its requests and fake their answers.
 
 const NO_LIMIT_VALUE = 'none'
 
@@ -96,6 +99,25 @@ export function TabNetworkSubmenu({ browserPageId }: { browserPageId: string }):
                   count: settings.apiRoutes.length
                 })
               : t('fleet.tabNetwork.addRoutes', 'Switch API…')}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            data-forca-tab-requests-item=""
+            onSelect={() => openTabRequests(browserPageId)}
+          >
+            <ListTree className="size-3.5" />
+            {t('fleet.tabNetwork.requests', 'Requests…')}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            data-forca-tab-fakes-item=""
+            onSelect={() => openTabFakes(browserPageId)}
+          >
+            <FlaskConical className="size-3.5" />
+            {settings.fakes.length > 0
+              ? t('fleet.tabNetwork.editFakes', 'Fake responses ({{count}} on)…', {
+                  count: settings.fakes.length
+                })
+              : t('fleet.tabNetwork.addFakes', 'Fake responses…')}
           </DropdownMenuItem>
         </DropdownMenuSubContent>
       </DropdownMenuPortal>
