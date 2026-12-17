@@ -7,6 +7,7 @@ import {
 } from '@/lib/terminal/output/terminal-command-finished-event'
 import type { CommandRun } from './command-runs-model'
 import { useAppStore } from '@/store/index'
+import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { setUnconsumedCommandFinishedListener } from './unconsumed-command-finished'
 
 type CommandRunsState = {
@@ -79,6 +80,50 @@ export const useCommandRuns = create<CommandRunsState>((set) => ({
 
 let listening = false
 
+// Why: a fast command can end before the store links its pty to its tab. Such an end waits here
+// until the link lands, so its card does not stay "running". Bounded like upstream's hand-off buffer.
+const UNMATCHED_END_TTL_MS = 15_000
+const MAX_UNMATCHED_ENDS = 32
+const unmatchedEnds = new Map<string, { exitCode: number | null; at: number }>()
+
+/** Ends the runs whose tab owns this pty and that started by `endedAt`. Returns false when no
+ *  run's tab owns it (yet). */
+function finishRunsOfPty(ptyId: string, exitCode: number | null, endedAt: number): boolean {
+  const ptyIdsByTabId = useAppStore.getState().ptyIdsByTabId
+  const { runs, finish } = useCommandRuns.getState()
+  let matched = false
+  for (const run of Object.values(runs)) {
+    if (run.startedAt <= endedAt && ptyIdsByTabId[run.tabId]?.includes(ptyId)) {
+      finish(run.tabId, exitCode)
+      matched = true
+    }
+  }
+  return matched
+}
+
+function holdUnmatchedEnd(ptyId: string, exitCode: number | null, at: number): void {
+  unmatchedEnds.delete(ptyId)
+  if (unmatchedEnds.size >= MAX_UNMATCHED_ENDS) {
+    const oldest = unmatchedEnds.keys().next().value
+    if (typeof oldest === 'string') {
+      unmatchedEnds.delete(oldest)
+    }
+  }
+  unmatchedEnds.set(ptyId, { exitCode, at })
+}
+
+function retryUnmatchedEnds(): void {
+  if (unmatchedEnds.size === 0) {
+    return
+  }
+  const now = Date.now()
+  for (const [ptyId, end] of unmatchedEnds) {
+    if (now - end.at > UNMATCHED_END_TTL_MS || finishRunsOfPty(ptyId, end.exitCode, end.at)) {
+      unmatchedEnds.delete(ptyId)
+    }
+  }
+}
+
 /** Starts following finished commands once; the sidebar calls it when it first draws. */
 export function listenForFinishedCommands(): void {
   if (listening || typeof window.addEventListener !== 'function') {
@@ -86,14 +131,12 @@ export function listenForFinishedCommands(): void {
   }
   listening = true
   setUnconsumedCommandFinishedListener((ptyId, exitCode) => {
-    const ptyIdsByTabId = useAppStore.getState().ptyIdsByTabId
-    const { runs, finish } = useCommandRuns.getState()
-    for (const tabId of Object.keys(runs)) {
-      if (ptyIdsByTabId[tabId]?.includes(ptyId)) {
-        finish(tabId, exitCode)
-      }
+    const at = Date.now()
+    if (!finishRunsOfPty(ptyId, exitCode, at)) {
+      holdUnmatchedEnd(ptyId, exitCode, at)
     }
   })
+  subscribeAppStoreKeys(['ptyIdsByTabId'], retryUnmatchedEnds)
   window.addEventListener(ORCA_TERMINAL_COMMAND_FINISHED_EVENT, (event) => {
     const detail = (event as CustomEvent<TerminalCommandFinishedEventDetail>).detail
     if (detail?.tabId && useCommandRuns.getState().runs[detail.tabId]) {
