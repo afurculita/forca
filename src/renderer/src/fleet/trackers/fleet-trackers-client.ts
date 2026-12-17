@@ -6,6 +6,7 @@ import type {
   FleetTask,
   FleetTrackersConfig,
   LocalStoreKind,
+  LocalKeys,
   LocalStoreMove,
   NewTask,
   TaskComment,
@@ -47,6 +48,8 @@ export function fleetTrackersClient(target: RuntimeClientTarget) {
     removeCustom: (id: string) => call<{ ok: true }>('removeCustom', { id }),
     setLocalStore: (repoId: string, kind: LocalStoreKind, folder: string | null = null) =>
       call<LocalStoreMove>('setLocalStore', { repoId, kind, folder }),
+    setLocalPrefix: (repoId: string, prefix: string) =>
+      call<LocalKeys>('setLocalPrefix', { repoId, prefix }),
     asanaConnect: (token: string) => call<{ accountLabel: string }>('asanaConnect', { token }),
     asanaDisconnect: () => call<{ ok: true }>('asanaDisconnect'),
     sources: (adapter: TrackerAdapterId) => call<TrackerSource[]>('sources', { adapter }),

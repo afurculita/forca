@@ -16,12 +16,12 @@ const FORMAT = `${['%H', '%h', '%s', '%an', '%aI', '%S', '%B'].join('%x1f')}%x1e
 const LIMIT = 100
 const MAX_BUFFER = 8 * 1024 * 1024
 
-function parseLog(stdout: string, key: string, onHead: boolean): TaskCommit[] {
+function parseLog(stdout: string, keys: readonly string[], onHead: boolean): TaskCommit[] {
   return stdout.split(RECORD).flatMap((record) => {
     const [hash, shortHash, subject, author, date, source, body] = record
       .replace(/^\n+/, '')
       .split(FIELD)
-    if (!hash || body === undefined || !taskKeysIn(body).includes(key)) {
+    if (!hash || body === undefined || !taskKeysIn(body).some((key) => keys.includes(key))) {
       return []
     }
     const branch = onHead ? null : source.replace(/^refs\/heads\//, '') || null
@@ -29,11 +29,19 @@ function parseLog(stdout: string, key: string, onHead: boolean): TaskCommit[] {
   })
 }
 
-/** Only a project whose files are on this computer; one reached over SSH gets a note instead. */
+/**
+ * Only a project whose files are on this computer; one reached over SSH gets a note instead.
+ * `keys` are every name of the task (FOR-12, LOCAL-12), so commits made before a prefix change
+ * still show.
+ */
 export async function localTaskCommits(
   repo: Pick<Repo, 'path' | 'connectionId' | 'executionHostId'>,
-  key: string
+  keys: readonly string[]
 ): Promise<TaskCommits> {
+  const wanted = keys.map((key) => key.toUpperCase())
+  // FOR-12 or LOCAL-12, not FOR-123: git narrows, then each message is checked exactly.
+  const prefixes = wanted.map((key) => key.replace(/-\d+$/, '')).join('|')
+  const id = /-(\d+)$/.exec(wanted[0] ?? '')?.[1] ?? ''
   if (getRepoRoutingConnectionId(repo)) {
     return {
       head: null,
@@ -54,8 +62,9 @@ export async function localTaskCommits(
     `--max-count=${LIMIT}`,
     '--regexp-ignore-case',
     '--all-match',
+    '--extended-regexp',
     '--grep=^Task:',
-    `--grep=${key}`,
+    `--grep=(${prefixes})-${id}([^0-9]|$)`,
     `--format=${FORMAT}`
   ]
   const [head, onHead, elsewhere] = await Promise.all([
@@ -63,10 +72,10 @@ export async function localTaskCommits(
     run(log(['HEAD'])),
     run(log(['--branches', '--not', 'HEAD']))
   ])
-  const merged = parseLog(onHead, key, true)
+  const merged = parseLog(onHead, wanted, true)
   // A rebase keeps the subject and author date; a branch still holding the old copy repeats it.
   const same = (c: TaskCommit) => `${c.date}\n${c.subject}`
   const seen = new Set(merged.map(same))
-  const others = parseLog(elsewhere, key, false).filter((c) => !seen.has(same(c)))
+  const others = parseLog(elsewhere, wanted, false).filter((c) => !seen.has(same(c)))
   return { head: head.trim() || null, commits: [...merged, ...others], note: null }
 }

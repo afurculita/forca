@@ -1042,6 +1042,7 @@
     "fleetTrackers.saveGoal",
     "fleetTrackers.scope",
     "fleetTrackers.search",
+    "fleetTrackers.setLocalPrefix",
     "fleetTrackers.setLocalStore",
     "fleetTrackers.sources",
     "fleetTrackers.status",

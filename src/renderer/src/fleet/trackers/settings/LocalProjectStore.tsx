@@ -12,12 +12,14 @@ import {
 } from '@/components/ui/select'
 import {
   DEFAULT_LOCAL_TASK_FOLDER,
+  type LocalKeys,
   type LocalStoreKind,
   type LocalStoreMove,
   type TrackerSource
 } from '../../../../../shared/fleet/trackers/tracker-types'
 import { errorText, type FleetTrackersClient } from '../fleet-trackers-client'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { LocalProjectKeys } from './LocalProjectKeys'
 
 /** What the change did with the tasks, in a sentence. */
 function moveNote(move: LocalStoreMove, t: Translate): string {
@@ -56,6 +58,7 @@ export function LocalProjectStore({
   project,
   kind,
   folder,
+  keys,
   repoAllowed,
   canBrowse,
   disabled,
@@ -66,6 +69,7 @@ export function LocalProjectStore({
   kind: LocalStoreKind
   /** The saved folder of a folder store. */
   folder: string
+  keys: LocalKeys | undefined
   repoAllowed: boolean
   /** Only a local host can use this Mac's folder picker. */
   canBrowse: boolean
@@ -106,6 +110,15 @@ export function LocalProjectStore({
     <div className="space-y-1.5" data-local-store-project={project.id}>
       <div className="flex items-center gap-3">
         <span className="min-w-0 flex-1 truncate text-sm text-foreground">{project.label}</span>
+        <LocalProjectKeys
+          client={client}
+          project={project}
+          keys={keys}
+          disabled={disabled}
+          onNote={setNote}
+          onError={setError}
+          onChanged={onChanged}
+        />
         <Select
           value={kind}
           disabled={disabled || busy}
