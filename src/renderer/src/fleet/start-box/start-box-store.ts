@@ -2,15 +2,26 @@
 // The tab bar owns everything the menu needs, so the box only names the pane and where to anchor.
 import { create } from 'zustand'
 import { useAppStore } from '@/store/index'
+import type { AppState } from '@/store/types'
+import { noteStartBoxPlacement } from './start-box-placement'
 
 type StartBoxState = {
   /** The box's element; the menu opens under it. */
   anchor: HTMLElement | null
   /** The pane whose "+" menu is open under the box, or null when it is closed. */
   groupId: string | null
+  /** A view picked with a row's +: new views open under it instead of the view on screen. */
+  target: string | null
+  /** ⌥ is held: a new view starts a new room. */
+  alt: boolean
 }
 
-export const useStartBox = create<StartBoxState>(() => ({ anchor: null, groupId: null }))
+export const useStartBox = create<StartBoxState>(() => ({
+  anchor: null,
+  groupId: null,
+  target: null,
+  alt: false
+}))
 
 export function setStartBoxAnchor(anchor: HTMLElement | null): void {
   if (useStartBox.getState().anchor !== anchor) {
@@ -26,18 +37,60 @@ export function focusedGroupId(): string | null {
 }
 
 /** Opens the focused pane's "+" menu under the box. False when no pane is in focus. */
-export function openStartBox(): boolean {
+export function openStartBox(target: string | null = null): boolean {
   const groupId = focusedGroupId()
   if (!groupId || !useStartBox.getState().anchor) {
     return false
   }
-  useStartBox.setState({ groupId })
+  useStartBox.setState({ groupId, target, alt: false })
   return true
 }
 
 export function closeStartBox(): void {
-  if (useStartBox.getState().groupId !== null) {
-    useStartBox.setState({ groupId: null })
+  const { groupId, target, alt } = useStartBox.getState()
+  if (groupId !== null || target !== null || alt) {
+    useStartBox.setState({ groupId: null, target: null, alt: false })
+  }
+}
+
+export function setStartBoxAlt(alt: boolean): void {
+  if (useStartBox.getState().alt !== alt) {
+    useStartBox.setState({ alt })
+  }
+}
+
+/** The view new things open under: the picked row, else the view on screen in the menu's pane. */
+export function startBoxParentTab(
+  state: Pick<AppState, 'groupsByWorktree' | 'unifiedTabsByWorktree' | 'activeWorktreeId'>,
+  groupId: string | null,
+  target: string | null
+): { worktreeId: string; tab: AppState['unifiedTabsByWorktree'][string][number] } | null {
+  const worktreeId = state.activeWorktreeId
+  if (!worktreeId || !groupId) {
+    return null
+  }
+  const tabs = state.unifiedTabsByWorktree[worktreeId] ?? []
+  const shown = state.groupsByWorktree[worktreeId]?.find((group) => group.id === groupId)
+  const id = target ?? shown?.activeTabId ?? null
+  const tab = id ? tabs.find((entry) => entry.id === id) : undefined
+  return tab ? { worktreeId, tab } : null
+}
+
+/** A pick in the open menu: notes where the tab it starts should land. */
+export function noteStartBoxPick(alt: boolean): void {
+  const { groupId, target } = useStartBox.getState()
+  const state = useAppStore.getState()
+  const worktreeId = state.activeWorktreeId
+  if (!groupId || !worktreeId) {
+    return
+  }
+  if (alt) {
+    noteStartBoxPlacement({ worktreeId, mode: 'new-room' })
+    return
+  }
+  const parent = startBoxParentTab(state, groupId, target)
+  if (parent) {
+    noteStartBoxPlacement({ worktreeId, mode: 'under', parentTabId: parent.tab.id })
   }
 }
 

@@ -4,11 +4,32 @@ import React, { useCallback } from 'react'
 import { Search } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { openStartBox, setStartBoxAnchor, useStartBox } from './start-box-store'
+import { useAppStore } from '@/store/index'
+import { openStartBox, setStartBoxAnchor, startBoxParentTab, useStartBox } from './start-box-store'
+
+/** The name of the view new things open under while the menu is open. */
+function useParentName(): string | null {
+  const groupId = useStartBox((state) => state.groupId)
+  const target = useStartBox((state) => state.target)
+  return useAppStore((state) => {
+    const parent = startBoxParentTab(state, groupId, target)
+    return parent ? parent.tab.customLabel || parent.tab.label : null
+  })
+}
 
 export function SidebarStartBox(): React.JSX.Element {
   const t = useTranslate()
   const open = useStartBox((state) => state.groupId !== null)
+  const alt = useStartBox((state) => state.alt)
+  const parentName = useParentName()
+  // While the menu is open, the box says where a new view lands. Agents always start a new room.
+  const where = !open
+    ? null
+    : alt
+      ? t('fleet.startBox.newRoom', 'Opens in a new room')
+      : parentName
+        ? t('fleet.startBox.under', 'Opens under {{name}}', { name: parentName })
+        : null
   const anchorRef = useCallback((node: HTMLDivElement | null) => setStartBoxAnchor(node), [])
 
   return (
@@ -26,9 +47,17 @@ export function SidebarStartBox(): React.JSX.Element {
           )}
         >
           <Search className="size-3.5 shrink-0" />
-          <span className="min-w-0 flex-1 truncate">
-            {t('fleet.startBox.placeholder', 'Start a task, open a URL or file…')}
+          <span className="min-w-0 flex-1 truncate" data-testid="sidebar-start-box-where">
+            {where ?? t('fleet.startBox.placeholder', 'Start a task, open a URL or file…')}
           </span>
+          {where && !alt ? (
+            <span
+              className="shrink-0 text-[11px] text-muted-foreground"
+              title={t('fleet.startBox.altHint', 'Hold ⌥ to open it in a new room')}
+            >
+              ⌥
+            </span>
+          ) : null}
         </button>
       </div>
     </div>
