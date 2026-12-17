@@ -10,7 +10,10 @@ import { neighbourRightPane, roomRightPanes } from './room-right-panes'
  * forgotten. When the main right pane closes (its last tab dragged out), the pane that took its
  * place becomes the main right pane of every room.
  */
-export function trackRoomPanes(state: AppState, previous: AppState): void {
+export function trackRoomPanes(
+  state: AppState,
+  previous: Pick<AppState, 'layoutByWorktree'>
+): void {
   if (state.layoutByWorktree === previous.layoutByWorktree) {
     return
   }

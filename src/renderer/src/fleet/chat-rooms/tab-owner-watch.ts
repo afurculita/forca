@@ -1,4 +1,5 @@
 import { useAppStore } from '@/store/index'
+import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { e2eConfig } from '@/app-shell/startup/e2e-config'
 import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-entries'
 import type { AppState } from '@/store/types'
@@ -85,7 +86,44 @@ function claimChatClick(worktreeTabs: AppState['unifiedTabsByWorktree'][string])
   return chat
 }
 
-function onTabsChanged(state: AppState, previous: AppState): void {
+// What onTabsChanged reads from the state before a change; it wakes only when one of these changes.
+type TabsWatchState = Pick<
+  AppState,
+  | 'unifiedTabsByWorktree'
+  | 'groupsByWorktree'
+  | 'browserTabsByWorktree'
+  | 'browserPagesByWorkspace'
+  | 'openFiles'
+>
+
+const tabsWatchState = (state: AppState): TabsWatchState => ({
+  unifiedTabsByWorktree: state.unifiedTabsByWorktree,
+  groupsByWorktree: state.groupsByWorktree,
+  browserTabsByWorktree: state.browserTabsByWorktree,
+  browserPagesByWorkspace: state.browserPagesByWorkspace,
+  openFiles: state.openFiles
+})
+
+function watchTabs(): () => void {
+  let before = tabsWatchState(useAppStore.getState())
+  return subscribeAppStoreKeys(
+    [
+      'unifiedTabsByWorktree',
+      'groupsByWorktree',
+      'browserTabsByWorktree',
+      'browserPagesByWorkspace',
+      'openFiles'
+    ],
+    () => {
+      const state = useAppStore.getState()
+      const previous = before
+      before = tabsWatchState(state)
+      onTabsChanged(state, previous)
+    }
+  )
+}
+
+function onTabsChanged(state: AppState, previous: TabsWatchState): void {
   if (state.unifiedTabsByWorktree === previous.unifiedTabsByWorktree) {
     return
   }
@@ -163,7 +201,11 @@ function isLooseOpener(before: readonly Tab[], worktreeId: string, tabId: string
 }
 
 /** The tab that was on screen in the pane a new tab landed in, just before it came. */
-function shownBefore(previous: AppState, worktreeId: string, tab: Tab): string | null {
+function shownBefore(
+  previous: Pick<AppState, 'groupsByWorktree'>,
+  worktreeId: string,
+  tab: Tab
+): string | null {
   const group = previous.groupsByWorktree[worktreeId]?.find((entry) => entry.id === tab.groupId)
   const shown = group?.activeTabId
   return shown && shown !== tab.id ? shown : null
@@ -175,7 +217,12 @@ function onTabOwner(event: FleetTabOwnerEvent): void {
   if (!chat) {
     return
   }
-  const tryLink = (state: AppState): boolean => {
+  const tryLink = (
+    state: Pick<
+      AppState,
+      'unifiedTabsByWorktree' | 'browserTabsByWorktree' | 'browserPagesByWorkspace'
+    >
+  ): boolean => {
     const found = event.browserPageId
       ? findBrowserPageTab(state, event.browserPageId)
       : findOpenedFileOrTerminalTab(state, event)
@@ -209,21 +256,24 @@ function onTabOwner(event: FleetTabOwnerEvent): void {
     return
   }
   let timer: ReturnType<typeof setTimeout> | null = null
-  const stop = useAppStore.subscribe((state) => {
-    if (tryLink(state)) {
-      stop()
-      if (timer !== null) {
-        clearTimeout(timer)
+  const stop = subscribeAppStoreKeys(
+    ['unifiedTabsByWorktree', 'browserTabsByWorktree', 'browserPagesByWorkspace'],
+    () => {
+      if (tryLink(useAppStore.getState())) {
+        stop()
+        if (timer !== null) {
+          clearTimeout(timer)
+        }
       }
     }
-  })
+  )
   timer = setTimeout(stop, PAGE_WAIT_MS)
 }
 
 /** Forca fork: starts tracking which chat owns which tab. Called once when the window starts. */
 export function registerFleetChatRoomOwners(): () => void {
   const unsubs = [
-    useAppStore.subscribe(onTabsChanged),
+    watchTabs(),
     registerFleetChatRooms(),
     registerFleetSpaces(),
     registerFleetAgentDrive(),

@@ -1,6 +1,7 @@
 // Forca fork: which workspaces work on which overview task, and what their agents are doing.
 import { useEffect, useMemo } from 'react'
 import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { useWorktreeActivityStatuses } from '@/components/sidebar/workspace-card/activity/use-worktree-activity-statuses'
 import type { WorkspaceAttachment, Worktree } from '../../../../../shared/worktree/types'
@@ -12,7 +13,6 @@ import {
 } from '../../../../../shared/fleet/trackers/tracker-types'
 import { refFromFleetTaskUri } from '../../../../../shared/fleet/trackers/fleet-task-status-match'
 import { linkedFleetItems } from '../work/fleet-task-links'
-import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 
 /** A workspace working on a task the overview does not list (an Asana or Custom task). */
 export type OtherTrackerWork = { worktree: Worktree; item: WorkspaceAttachment }
@@ -29,7 +29,7 @@ export type TaskWork = {
 const PR_REFRESH_MS = 120_000
 
 export function useTaskWork(tasks: readonly FleetTaskSummary[]): TaskWork {
-  const worktreesByRepo = useAppStore(selectWorktreesByRepo)
+  const worktreesByRepo = useAppStoreKey('worktreesByRepo')
   const { byTask, other } = useMemo(() => {
     const keyOf = new Map<string, string>()
     for (const task of tasks) {

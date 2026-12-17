@@ -3,6 +3,9 @@
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
+import type { AppStoreKey } from '@/store/use-app-store-keys'
+import { findKnownWorktreeById } from '@/store/slices/worktrees/listing/detected-worktree-meta'
+import type { WorktreeOperationRouteState } from '@/lib/workspace/ownership/worktree-operation-route'
 import { translate } from '@/i18n/i18n'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import { resolveOwner } from '@/lib/workspace/ownership/resolve-owner'
@@ -32,12 +35,40 @@ type BranchSource = {
   hostId: ExecutionHostId | undefined
 }
 
+/** Every store field branchSource reads (its worktree lookup and owner check), so a React
+ *  selector can wake on these alone. */
+export const BRANCH_SOURCE_KEYS = [
+  'worktreesByRepo',
+  'folderWorkspaces',
+  'repos',
+  'projectGroups',
+  'detectedWorktreesByRepo',
+  'floatingWorkspacePath',
+  'settings',
+  'runtimeEnvironments',
+  'restoredRuntimeHostIdByWorkspaceSessionKey',
+  'activeWorktreeId',
+  'activeWorkspaceExecutionHostId',
+  'runtimeEnvironmentCatalogHydrated',
+  'removedRuntimeEnvironmentIds'
+] as const satisfies readonly AppStoreKey[]
+type BranchSourceKey = (typeof BRANCH_SOURCE_KEYS)[number]
+// Completeness, not just membership: a field the readers take that the list lacks fails to compile.
+type AssertNoMissingKey<T extends never> = T
+export type BranchSourceKeysAreComplete = AssertNoMissingKey<
+  Exclude<
+    keyof WorktreeOperationRouteState | keyof Parameters<typeof findKnownWorktreeById>[0],
+    BranchSourceKey
+  >
+>
+export type BranchSourceState = Pick<AppState, BranchSourceKey>
+
 /** The workspace a chat worktree can branch from: a git worktree on a branch that this window owns. */
-export function branchSource(state: AppState, worktreeId: string): BranchSource | null {
+export function branchSource(state: BranchSourceState, worktreeId: string): BranchSource | null {
   if (worktreeId === FLOATING_TERMINAL_WORKTREE_ID) {
     return null
   }
-  const worktree = state.getKnownWorktreeById(worktreeId)
+  const worktree = findKnownWorktreeById(state, worktreeId)
   const branch = worktree?.branch?.trim().replace(/^refs\/heads\//, '')
   const repo = state.repos.find((entry) => entry.id === worktree?.repoId)
   if (!worktree || !branch || worktree.isArchived || worktree.isBare || !repo) {
@@ -61,7 +92,7 @@ export function branchSource(state: AppState, worktreeId: string): BranchSource 
 }
 
 /** True when a chat in this workspace could get its own worktree. */
-export function canBranchChatWorktree(state: AppState, worktreeId: string): boolean {
+export function canBranchChatWorktree(state: BranchSourceState, worktreeId: string): boolean {
   return branchSource(state, worktreeId) !== null
 }
 

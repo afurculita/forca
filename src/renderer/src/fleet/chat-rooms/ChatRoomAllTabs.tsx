@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
@@ -36,8 +36,8 @@ export function ChatRoomAllTabs({
   const t = useTranslate()
   const labels = useRoomSectionLabels()
   const [query, setQuery] = useState('')
-  const tabs = useAppStore((state) => state.unifiedTabsByWorktree[view.worktreeId])
-  const pages = useAppStore((state) => state.browserTabsByWorktree[view.worktreeId])
+  const tabs = useAppStoreKey('unifiedTabsByWorktree', (byWorktree) => byWorktree[view.worktreeId])
+  const pages = useAppStoreKey('browserTabsByWorktree', (byWorktree) => byWorktree[view.worktreeId])
   const close = (): void => useChatRooms.getState().setAllTabsFor(null)
   const rootRef = useRef<HTMLDivElement>(null)
   useEffect(() => {

@@ -1,4 +1,5 @@
 import { useAppStore } from '@/store/index'
+import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import type { AppState } from '@/store/types'
 import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-entries'
 import {
@@ -11,7 +12,11 @@ import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-typ
 // Main owns the layout and answers a move with a frame; give up waiting after this.
 const MOVE_WAIT_MS = 3_000
 
-export function findTab(state: AppState, worktreeId: string, tabId: string): Tab | undefined {
+export function findTab(
+  state: Pick<AppState, 'unifiedTabsByWorktree'>,
+  worktreeId: string,
+  tabId: string
+): Tab | undefined {
   return (state.unifiedTabsByWorktree[worktreeId] ?? []).find((tab) => tab.id === tabId)
 }
 
@@ -51,7 +56,10 @@ export function dropTabLikeDrag(worktreeId: string, drop: TabDrop, refused?: () 
 }
 
 /** Calls `done` once `landed` holds for the store (main answers a move with a frame), or the wait runs out. */
-export function whenTabsLand(landed: (state: AppState) => boolean, done: () => void): void {
+export function whenTabsLand(
+  landed: (state: Pick<AppState, 'unifiedTabsByWorktree' | 'groupsByWorktree'>) => boolean,
+  done: () => void
+): void {
   if (landed(useAppStore.getState())) {
     done()
     return
@@ -64,8 +72,8 @@ export function whenTabsLand(landed: (state: AppState) => boolean, done: () => v
     }
     done()
   }
-  const stop = useAppStore.subscribe((state) => {
-    if (landed(state)) {
+  const stop = subscribeAppStoreKeys(['unifiedTabsByWorktree', 'groupsByWorktree'], () => {
+    if (landed(useAppStore.getState())) {
       finish()
     }
   })

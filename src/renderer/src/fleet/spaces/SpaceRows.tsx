@@ -6,8 +6,7 @@ import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-ag
 import { ChatRoomTree } from '../chat-rooms/ChatRoomTree'
 import { ChatRoomRootRow } from '../chat-rooms/ChatRoomRootRow'
 import { useIsChatOnScreen } from '../chat-rooms/use-chat-on-screen'
-import { useAppStore } from '@/store/index'
-import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
+import { useFoundWorktree } from './space-data'
 import WorktreeContextMenu from '@/components/sidebar/workspace-actions/context-menu/WorktreeContextMenu'
 
 export function openChat(row: DashboardAgentRow, tabId: string, paneKey: string): void {
@@ -31,7 +30,7 @@ export function SpaceChatRow({
   row: DashboardAgentRow
   now: number
 }): React.JSX.Element {
-  const worktree = useAppStore((state) => findWorktreeById(state, row.tab.worktreeId))
+  const worktree = useFoundWorktree(row.tab.worktreeId)
   // The chat you are in shows as active, the way the workspace card's agent list does.
   const onScreen = useIsChatOnScreen(row.tab.worktreeId, row.activationPaneKey ?? row.paneKey)
   // The chat you are in gets its glass look from active-glass.css.

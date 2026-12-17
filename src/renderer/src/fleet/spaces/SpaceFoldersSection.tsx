@@ -1,9 +1,8 @@
 import React, { useState } from 'react'
 import { Folder, FolderGit2, FolderPlus, GitBranchPlus, HardDrive, Plus } from 'lucide-react'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
-import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,11 +21,10 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 import { isGitRepoKind } from '../../../../shared/repository/repo-kind'
-import type { SpaceInfo } from './space-data'
+import { useFoundWorktree, type SpaceInfo } from './space-data'
 import { workspaceOrder, type SpaceWorkspace } from './space-workspaces'
 import { useSpaceRecords } from './space-records-store'
 import { spaceRepoIds } from './space-records'
-import { homeWorktreeId } from './space-home'
 import { SpaceSquare } from './SpaceIcon'
 import { WorkspaceRow } from './SpaceTreeRows'
 import { FolderRowMenu } from './FolderRowMenu'
@@ -99,9 +97,9 @@ function AskDialog({
 }
 
 function AddMenu({ space, onAsk }: { space: SpaceInfo; onAsk: (ask: Ask) => void }) {
-  const homeIsGit = useAppStore((state) => {
+  const homeIsGit = useAppStoreKey('repos', (repos) => {
     const home = useSpaceRecords.getState().records[space.id]?.homeRepoId
-    const repo = home ? state.repos.find((entry) => entry.id === home) : undefined
+    const repo = home ? repos.find((entry) => entry.id === home) : undefined
     return repo ? isGitRepoKind(repo) : false
   })
   return (
@@ -157,12 +155,14 @@ export function SpaceFoldersSection({
   const [ask, setAsk] = useState<Ask>(null)
   const records = useSpaceRecords((state) => state.records)
   const record = records[space.id]
-  const repos = useAppStore((state) => state.repos)
-  const activeWorktreeId = useAppStore((state) => state.activeWorktreeId)
-  const homeId = useAppStore((state) => homeWorktreeId(state, space.id, records))
-  const homePath = useAppStore((state) =>
-    homeId ? (findWorktreeById(state, homeId)?.path ?? null) : null
+  const repos = useAppStoreKey('repos')
+  const activeWorktreeId = useAppStoreKey('activeWorktreeId')
+  // Same as homeWorktreeId(state, space.id, records): the space folder's only workspace.
+  const homeRepoId = record?.homeRepoId
+  const homeId = useAppStoreKey('worktreesByRepo', (worktreesByRepo) =>
+    homeRepoId ? (worktreesByRepo[homeRepoId]?.[0]?.id ?? null) : null
   )
+  const homePath = useFoundWorktree(homeId)?.path ?? null
   const memberIds = spaceRepoIds(records, space.id).filter((id) => id !== record?.homeRepoId)
   const ordered = workspaceOrder(workspaces)
   const loose = ordered.filter((workspace) => workspace.repoId === null)

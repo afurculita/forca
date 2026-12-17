@@ -1,11 +1,11 @@
 import { Button } from '@/components/ui/button'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
 import { TASK_PROVIDERS } from '../../../../../shared/work-items/task-providers'
 
 /** Profiles saved before the fork list no 'fleet' source; offer to show it instead of migrating settings. */
 export function ShowInTasksRow(): React.JSX.Element | null {
-  const visible = useAppStore((s) => s.settings?.visibleTaskProviders)
+  const visible = useAppStoreKey('settings', (settings) => settings?.visibleTaskProviders)
   if (!visible || visible.includes('fleet')) {
     return null
   }

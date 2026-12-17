@@ -1,4 +1,5 @@
 import { useAppStore } from '@/store'
+import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { findPage } from '@/store/slices/browser/pages/browser-page-records'
 import { applyBrowserViewportPreset } from '@/components/browser-pane/assemble-chrome/viewport/browser-viewport-preset-apply'
 import {
@@ -102,8 +103,14 @@ function evenOut(worktreeId: string, sourceGroupId: string, count: number): void
     unsubscribe()
   }
   const timer = setTimeout(stop, LAYOUT_WAIT_MS)
-  const unsubscribe = useAppStore.subscribe((state, previous) => {
-    if (state.layoutByWorktree !== previous.layoutByWorktree && tryNow()) {
+  let previousLayouts = useAppStore.getState().layoutByWorktree
+  const unsubscribe = subscribeAppStoreKeys(['layoutByWorktree'], () => {
+    const layouts = useAppStore.getState().layoutByWorktree
+    if (layouts === previousLayouts) {
+      return
+    }
+    previousLayouts = layouts
+    if (tryNow()) {
       stop()
     }
   })

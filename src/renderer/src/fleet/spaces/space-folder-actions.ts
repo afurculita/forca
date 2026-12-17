@@ -1,5 +1,6 @@
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
+import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import type { AppState } from '@/store/types'
 import { upsertAddedRepoWithProjectHostSetup } from '@/components/sidebar/project-admission/completion/add-repo-store-upsert'
 import { ensureHomeFolder, spaceLooks } from './space-home'
@@ -46,16 +47,19 @@ export function joinSpace(space: SpaceId, repoId: string): boolean {
 function adoptWhenAdded(space: SpaceId, path: string): void {
   const find = (repos: readonly Repo[]): Repo | undefined =>
     repos.find((repo) => samePath(repo.path, path))
-  const found = find(useAppStore.getState().repos)
+  let repos = useAppStore.getState().repos
+  const found = find(repos)
   if (found) {
     joinSpace(space, found.id)
     return
   }
-  const stop = useAppStore.subscribe((state, previous) => {
-    if (state.repos === previous.repos) {
+  const stop = subscribeAppStoreKeys(['repos'], () => {
+    const previous = repos
+    repos = useAppStore.getState().repos
+    if (repos === previous) {
       return
     }
-    const repo = find(state.repos)
+    const repo = find(repos)
     if (repo) {
       stop()
       clearTimeout(timer)

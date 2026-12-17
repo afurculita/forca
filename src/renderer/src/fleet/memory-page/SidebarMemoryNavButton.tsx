@@ -2,8 +2,7 @@
 import { Brain } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store/index'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { selectAppRailVisible } from '@/components/app-rail/app-rail-layout'
 import { SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME } from '@/components/sidebar/chrome/sidebar-nav-controls'
 import { openMemoryPage } from './memory-page-open'
@@ -13,7 +12,7 @@ export function SidebarMemoryNavButton(): React.JSX.Element | null {
   const on = useAppStoreKey('settings', (settings) => settings?.experimentalSharedMemory === true)
   const active = useAppStoreKey('activeView') === 'memory'
   // With the rail on, Memory is a rail button, as Tasks and Skills are.
-  const railShown = useAppStore(selectAppRailVisible)
+  const railShown = useAppStoreFields(['settings', 'appRailIntroStage'], selectAppRailVisible)
   if (!on || railShown) {
     return null
   }

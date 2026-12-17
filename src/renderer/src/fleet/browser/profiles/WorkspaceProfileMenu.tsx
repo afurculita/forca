@@ -6,12 +6,14 @@ import {
   DropdownMenuSubTrigger
 } from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
-import { useAppStore } from '@/store'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
+import { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
 import { ProfileDot, useProfileName } from './ProfileDot'
 import { PROJECT_DEFAULT_VALUE, ProfilePickerItems } from './ProfilePicker'
 import {
   inheritedProfileId,
   LOCAL_PROFILES_HOST,
+  PROFILE_INHERITANCE_FIELDS,
   projectDefaultProfileId,
   workspacePickFor,
   worktreeUsesDesktopProfiles
@@ -30,10 +32,18 @@ export function useWorkspaceProfiles(worktreeId: string): {
 } {
   const picks = useForcaProfiles((state) => state.workspacePicks)
   return {
-    usesDesktopProfiles: useAppStore((state) => worktreeUsesDesktopProfiles(state, worktreeId)),
-    pick: useAppStore((state) => workspacePickFor(state, worktreeId, picks)),
-    projectDefault: useAppStore((state) => projectDefaultProfileId(state, worktreeId)),
-    inherited: useAppStore((state) => inheritedProfileId(state, worktreeId, picks))
+    usesDesktopProfiles: useAppStoreFields(workspaceOwnerKeys, (state) =>
+      worktreeUsesDesktopProfiles(state, worktreeId)
+    ),
+    pick: useAppStoreFields(PROFILE_INHERITANCE_FIELDS, (state) =>
+      workspacePickFor(state, worktreeId, picks)
+    ),
+    projectDefault: useAppStoreFields(PROFILE_INHERITANCE_FIELDS, (state) =>
+      projectDefaultProfileId(state, worktreeId)
+    ),
+    inherited: useAppStoreFields(PROFILE_INHERITANCE_FIELDS, (state) =>
+      inheritedProfileId(state, worktreeId, picks)
+    )
   }
 }
 
@@ -64,7 +74,9 @@ export function WorkspacePickerItems({
   children?: React.ReactNode
 }): React.JSX.Element {
   const { pick, projectDefault } = useWorkspaceProfiles(worktreeId)
-  const name = useAppStore((state) => worktreeDisplayName(state, worktreeId))
+  const name = useAppStoreFields(['folderWorkspaces', 'worktreesByRepo'], (state) =>
+    worktreeDisplayName(state, worktreeId)
+  )
   return (
     <>
       <DeletedPickNote worktreeId={worktreeId} />

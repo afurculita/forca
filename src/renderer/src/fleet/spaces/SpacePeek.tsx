@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { MessageSquarePlus, Moon, SquareArrowRight } from 'lucide-react'
-import { useAppStore } from '@/store/index'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { formatUiShortTimeAgo } from '@/i18n/short-time-ago'
 import { Button } from '@/components/ui/button'
@@ -110,9 +110,32 @@ export function SpacePeek({
   // Mounted when the peek opens, so its ages count from then.
   const [now] = useState(() => Date.now())
   const workspaces = useSpaceWorkspaces(space.id)
-  const tabsByWorkspace = useAppStore((state) => state.unifiedTabsByWorktree)
-  const pagesByTab = useAppStore((state) => state.browserPagesByWorkspace)
   const asleep = useSpaces((state) => state.asleep)
+  // Each workspace's "tabs:asleep" counts, in `workspaces` order: a string, so it stays stable.
+  const countsKey = useAppStoreFields(
+    ['unifiedTabsByWorktree', 'browserPagesByWorkspace'],
+    ({ unifiedTabsByWorktree, browserPagesByWorkspace }) =>
+      workspaces
+        .map((workspace) => {
+          const tabs = unifiedTabsByWorktree[workspace.id] ?? []
+          const sleeping = tabs.flatMap((tab) =>
+            tab.contentType === 'browser'
+              ? (browserPagesByWorkspace[tab.entityId] ?? []).filter((page) => asleep.has(page.id))
+              : []
+          ).length
+          return `${tabs.length}:${sleeping}`
+        })
+        .join(',')
+  )
+  const counts = useMemo(() => {
+    const byId = new Map<string, { tabs: number; asleep: number }>()
+    const parts = countsKey.split(',')
+    workspaces.forEach((workspace, index) => {
+      const [tabs, sleeping] = (parts[index] ?? '0:0').split(':')
+      byId.set(workspace.id, { tabs: Number(tabs), asleep: Number(sleeping) })
+    })
+    return byId
+  }, [countsKey, workspaces])
   const tasks = useSpaceTasks().get(space.id) ?? []
   const peek = useMemo(
     () =>
@@ -126,15 +149,10 @@ export function SpacePeek({
           row
         })),
         workspaces: workspaceOrder(workspaces),
-        tabs: (id) => tabsByWorkspace[id]?.length ?? 0,
-        asleep: (id) =>
-          (tabsByWorkspace[id] ?? []).flatMap((tab) =>
-            tab.contentType === 'browser'
-              ? (pagesByTab[tab.entityId] ?? []).filter((page) => asleep.has(page.id))
-              : []
-          ).length
+        tabs: (id) => counts.get(id)?.tabs ?? 0,
+        asleep: (id) => counts.get(id)?.asleep ?? 0
       }),
-    [rows, space.id, workspaces, tabsByWorkspace, pagesByTab, asleep]
+    [rows, space.id, workspaces, counts]
   )
   const go = (chat: Chat): void => {
     onDone()

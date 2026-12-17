@@ -6,6 +6,7 @@ import type { RepoIcon } from '../../../../../shared/repository/appearance/repo-
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { mapWithConcurrency } from '../../../../../shared/concurrency/map-with-concurrency'
 import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   demoteSharedAvatars,
   findProjectIcons,
@@ -46,7 +47,7 @@ export type IconFinder = {
 
 /** Mount it only while the review is open: unmounting stops starting new projects. */
 export function useIconFinder(includeWithIcons: boolean, only?: string): IconFinder {
-  const repos = useAppStore((state) => state.repos)
+  const repos = useAppStoreKey('repos')
   const [findings, setFindings] = useState<ReadonlyMap<string, ProjectIconFindings>>(new Map())
   const [looking, setLooking] = useState<ReadonlySet<string>>(new Set())
   const [picks, setPicks] = useState<ReadonlyMap<string, IconChoice>>(new Map())
