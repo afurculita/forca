@@ -15,6 +15,28 @@ const VITEST_DEFAULT_INCLUDE = '**/*.{test,spec}.?(c|m)[jt]s?(x)'
 const TEST_FILE_NAME = /\.(?:test|spec|e2e|bench)\.[cm]?[jt]sx?$/
 
 // Mirror literals must appear in runner sources; list manual rows each run so their lack of CI remains visible.
+// The files dunton/package.json's "test" script names, relative to dunton/.
+const DUNTON_NODE_TESTS = [
+  'scripts/test/feature-contract.test.mjs',
+  'scripts/test/validate-dpps.test.mjs',
+  'scripts/test/competitors.test.mjs',
+  'packages/browser-contracts/test/space-routing.test.ts',
+  'packages/protocol/test/runtime-protocol.test.mjs',
+  'packages/project-store/test/portable-project-store.test.mjs',
+  'packages/runtime-core/test/runtime-service.test.mjs',
+  'packages/runtime-core/test/thread-service.test.mjs',
+  'packages/runtime-core/test/thread-connectors.test.mjs',
+  'packages/runtime-core/test/thread-provisional.test.mjs',
+  'packages/workshop-core/test/workshop-blueprint.test.mjs',
+  'packages/installer/test/extension-identity.test.mjs',
+  'packages/installer/test/native-host-installer.test.mjs',
+  'apps/extension/test/sidepanel-restore.test.mjs',
+  'apps/extension/test/sidepanel-durability.test.mjs',
+  'apps/extension/test/sidepanel-threads.test.mjs',
+  'apps/extension/test/hud.test.mjs',
+  'apps/extension/test/real-extension.e2e.mjs'
+]
+
 const NON_UNIT_TEST_RUNNERS = [
   {
     name: 'Playwright e2e',
@@ -94,7 +116,44 @@ const NON_UNIT_TEST_RUNNERS = [
     include: [`${dir}/${VITEST_DEFAULT_INCLUDE}`],
     sources: [`${dir}/package.json`],
     mirrors: ['vitest run']
-  }))
+  })),
+  {
+    name: 'fleet relay-auth (cd fleet/relay-auth && npm test)',
+    manual: true,
+    include: ['fleet/relay-auth/test/**/*.test.ts'],
+    sources: ['fleet/relay-auth/package.json', 'fleet/relay-auth/vitest.config.ts'],
+    mirrors: ['"test": "vitest run"', "include: ['test/**/*.test.ts']"]
+  },
+  {
+    name: 'dunton (cd dunton && npm test)',
+    manual: true,
+    include: DUNTON_NODE_TESTS.map((file) => `dunton/${file}`),
+    sources: ['dunton/package.json'],
+    mirrors: ['node --experimental-strip-types --test', ...DUNTON_NODE_TESTS]
+  },
+  {
+    name: 'dunton design (cd dunton/design && npm test)',
+    manual: true,
+    include: [`dunton/design/${VITEST_DEFAULT_INCLUDE}`],
+    sources: ['dunton/design/package.json'],
+    mirrors: ['"test": "vitest run"']
+  },
+  {
+    name: 'dunton browse (cd dunton/apps/browser/presentation/browse && bun test test/*.test.mjs)',
+    manual: true,
+    include: ['dunton/apps/browser/presentation/browse/test/*.test.mjs'],
+    sources: ['dunton/apps/browser/presentation/browse/README.md'],
+    mirrors: ['bun test test/*.test.mjs']
+  },
+  {
+    name: 'dunton browser product (cd dunton && node --test apps/browser/product/test/*.test.mjs)',
+    manual: true,
+    include: ['dunton/apps/browser/product/test/*.test.mjs'],
+    sources: [
+      'dunton/docs/features/helium-browser-foundation/.work/plans/2026-08-26-01-own-dunton-identity-onboarding-and-network.md'
+    ],
+    mirrors: ['node --test apps/browser/product/test/*.test.mjs']
+  }
 ]
 
 const DEDICATED_UNIT_FILES = UNIT_EXCLUDE.filter((glob) => !defaultExclude.includes(glob))
