@@ -52,6 +52,17 @@ export function useSiteTheme(url: string): ActiveSiteTheme | null {
   return activeSiteTheme(host, site, themesOn)
 }
 
+/**
+ * How a remembered site shows, from its record alone: the reading view when it opens by itself,
+ * else the theme when the person turned it on (or left a recipe site alone), else the original.
+ */
+export function siteModeOf(host: string, site: ReadingSite): SiteMode {
+  if (site.auto) {
+    return 'reader'
+  }
+  return (site.theme ?? siteRecipeFor(host) !== null) ? 'theme' : 'original'
+}
+
 export function pickSiteMode(host: string, mode: SiteMode): void {
   useReadingSites.getState().update((sites) => setSiteMode(sites, host, mode, Date.now()))
 }
