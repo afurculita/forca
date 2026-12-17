@@ -1,4 +1,3 @@
-/* eslint-disable max-lines -- Forca fork: the transcript tail hook takes this file past 400 lines. */
 import type { NativeChatMessageListProps } from './native-chat-message-list-props'
 import { nativeChatTranscriptOuterClass } from './appearance/native-chat-appearance-style'
 import { NativeChatTranscriptViewport } from './NativeChatTranscriptViewport'
