@@ -130,7 +130,8 @@ export function PaneAllowedTabsBadge({
   if (!allowed || !isSplit) {
     return null
   }
-  const sentence = `New ${kindsSentence(allowed)} open here, and nothing else does`
+  // Why: the old "and nothing else does" read as a contradiction next to tabs already in the pane.
+  const sentence = `Only new ${kindsSentence(allowed)} open in this pane. Other new tabs open in another pane`
   return (
     <Tooltip>
       <DropdownMenu modal={false}>
