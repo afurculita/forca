@@ -1,3 +1,4 @@
+import { getIntlLocale } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
@@ -145,7 +146,7 @@ export function LighthouseResults({
       <p className="text-[12px] text-muted-foreground">
         {previous
           ? t('fleet.lighthouse.comparedTo', 'Changes are from the run before, at {{time}}.', {
-              time: new Date(previous.at).toLocaleString()
+              time: new Date(previous.at).toLocaleString(getIntlLocale())
             })
           : t('fleet.lighthouse.firstRun', 'Run again after a change to see what it did.')}
       </p>

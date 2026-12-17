@@ -10,7 +10,6 @@ import {
 } from '@/components/ui/dialog'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/class-names'
 import type { LighthousePreset } from '../../../../../shared/fleet/lighthouse'
 import { LighthouseResults } from './LighthouseResults'
 import {
@@ -95,7 +94,6 @@ function PresetSwitch({ disabled }: { disabled: boolean }): React.JSX.Element {
           aria-checked={preset === value}
           variant={preset === value ? 'secondary' : 'ghost'}
           disabled={disabled}
-          className={cn(preset === value && 'font-semibold')}
           onClick={() => setLighthousePreset(value)}
         >
           {label}
