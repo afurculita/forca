@@ -37833,6 +37833,16 @@
       "sendFailedTitle": "Could not send the check",
       "title": "Page checked after the agent’s edits",
       "toggle": "Check page after agent edits"
+    },
+    "appRoutes": {
+      "cancel": "Cancel",
+      "fillIn": "Fill in the parts of the address to open it.",
+      "menu": "Go to route",
+      "none": "No routes found in the app’s files",
+      "open": "Open",
+      "optional": "(optional)",
+      "reading": "Reading routes…",
+      "visited": "Visited on this server"
     }
   },
   "projectSetup": {

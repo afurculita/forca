@@ -31,11 +31,9 @@ import {
 } from '../../shared/fleet/screenshot-suggest'
 import { FLEET_TRACKER_CHANNELS } from '../../shared/fleet/trackers/task-change-ipc'
 import { FLEET_LIVE_BUILD_CHANNELS, type FleetLiveBuildState } from '../../shared/fleet/live-build'
-import {
-  FLEET_DEV_SERVER_CHANNELS,
-  type FleetPortClashEvent
-} from '../../shared/fleet/dev-server'
+import { FLEET_DEV_SERVER_CHANNELS, type FleetPortClashEvent } from '../../shared/fleet/dev-server'
 import { FLEET_STABLE_HOST_CHANNELS } from '../../shared/fleet/stable-hosts'
+import { FLEET_APP_ROUTES_CHANNEL } from '../../shared/fleet/app-routes'
 import { FLEET_PAGE_CHECK_CHANNELS } from '../../shared/fleet/page-check'
 import {
   FLEET_PAGE_ERROR_CHANNELS,
@@ -125,7 +123,9 @@ export const fleetApi: FleetApi = {
       ipcRenderer.on(FLEET_DEV_SERVER_CHANNELS.portClash, handler)
       return () => ipcRenderer.removeListener(FLEET_DEV_SERVER_CHANNELS.portClash, handler)
     },
-    guess: (folder) => ipcRenderer.invoke(FLEET_DEV_SERVER_CHANNELS.guess, folder)
+    guess: (folder) => ipcRenderer.invoke(FLEET_DEV_SERVER_CHANNELS.guess, folder),
+    appRoutes: (folder, browserPageId) =>
+      ipcRenderer.invoke(FLEET_APP_ROUTES_CHANNEL, folder, browserPageId)
   },
   tabChat: {
     onSendAsk: (listener) => {
