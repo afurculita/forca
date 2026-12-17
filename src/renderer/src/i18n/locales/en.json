@@ -38045,6 +38045,19 @@
     "otherBrowsers": {
       "menu": "Open in",
       "failed": "Could not open this page in {{browser}}."
+    },
+    "phoneQr": {
+      "menu": "Open on your phone…",
+      "loopback": "This server only listens on this Mac (127.0.0.1), so a phone cannot reach it.",
+      "fixCommand": "Start it so it listens on your network, for example:",
+      "fixGeneric": "Start it so it listens on 0.0.0.0 instead of 127.0.0.1. Most dev servers have a --host option.",
+      "fixScript": "For a package script, add the option after --, like \"pnpm dev -- --host\". Anyone on the same network can then open it.",
+      "qrAlt": "QR code for {{address}}",
+      "copy": "Copy address",
+      "sameWifi": "Your phone must be on the same Wi-Fi as this Mac. If it does not load, allow the server in the macOS firewall.",
+      "title": "Open on your phone",
+      "description": "A phone on the same Wi-Fi can open this page.",
+      "offline": "This Mac is not on a Wi-Fi or wired network, so there is no address for a phone."
     }
   },
   "projectSetup": {
