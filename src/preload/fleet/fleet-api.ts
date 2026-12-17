@@ -35,6 +35,10 @@ import { FLEET_DEV_SERVER_CHANNELS, type FleetPortClashEvent } from '../../share
 import { FLEET_STABLE_HOST_CHANNELS } from '../../shared/fleet/stable-hosts'
 import { FLEET_APP_ROUTES_CHANNEL } from '../../shared/fleet/app-routes'
 import { FLEET_APP_STATE_CHANNELS } from '../../shared/fleet/app-states'
+import {
+  FLEET_TAB_NETWORK_CHANNELS,
+  type FleetTabNetworkEvent
+} from '../../shared/fleet/tab-network'
 import { FLEET_PAGE_CHECK_CHANNELS } from '../../shared/fleet/page-check'
 import {
   FLEET_PAGE_ERROR_CHANNELS,
@@ -136,6 +140,17 @@ export const fleetApi: FleetApi = {
       remove: (id) => ipcRenderer.invoke(FLEET_APP_STATE_CHANNELS.remove, id),
       reset: (browserPageId, keepCookies) =>
         ipcRenderer.invoke(FLEET_APP_STATE_CHANNELS.reset, browserPageId, keepCookies)
+    },
+    tabNetwork: {
+      read: (browserPageId) => ipcRenderer.invoke(FLEET_TAB_NETWORK_CHANNELS.read, browserPageId),
+      set: (browserPageId, change) =>
+        ipcRenderer.invoke(FLEET_TAB_NETWORK_CHANNELS.set, browserPageId, change),
+      onChanged: (listener) => {
+        const handler = (_event: IpcRendererEvent, event: FleetTabNetworkEvent): void =>
+          listener(event)
+        ipcRenderer.on(FLEET_TAB_NETWORK_CHANNELS.changed, handler)
+        return () => ipcRenderer.removeListener(FLEET_TAB_NETWORK_CHANNELS.changed, handler)
+      }
     }
   },
   tabChat: {
