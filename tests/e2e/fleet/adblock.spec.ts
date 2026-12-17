@@ -23,7 +23,13 @@ const LIST = [
   '/banner-ad.',
   'localhost##.sponsored-box',
   '##.generic-ad-slot',
-  'localhost##+js(forca-test, hello)'
+  'localhost##+js(forca-test, hello)',
+  // uBlock's procedural rules (LOCAL-338).
+  'localhost##div.promo:has-text(Sponsored)',
+  'localhost##span.ad-label:upward(.card)',
+  'localhost##.overlay:remove()',
+  'localhost##.dim:style(opacity: 0.25 !important)',
+  'localhost##:xpath(//section[@data-ad])'
 ].join('\n')
 
 const CATALOG = [
@@ -60,11 +66,22 @@ const PAGE = `<!doctype html><title>Ad fixture</title>
 <div class="sponsored-box">Sponsored</div>
 <div id="story">The story</div>
 <aside class="newsletter-box"><p id="pitch">Subscribe to our letter</p></aside>
+<div class="promo" id="promo1">Sponsored pick</div>
+<div class="promo" id="promo2">Our pick</div>
+<div class="card" id="card1"><p><span class="ad-label">Ad</span></p></div>
+<div class="overlay" id="overlay">Sign up!</div>
+<div class="dim" id="dim">Dimmed</div>
+<section data-ad="1" id="xp">Placed ad</section>
 <script>setTimeout(() => {
   const slot = document.createElement('div')
   slot.className = 'generic-ad-slot'
   slot.textContent = 'Ad slot'
   document.body.append(slot)
+  const late = document.createElement('div')
+  late.className = 'promo'
+  late.id = 'promo3'
+  late.textContent = 'Sponsored, added late'
+  document.body.append(late)
 }, 300)</script>`
 
 const server = createServer((request, response) => {
@@ -332,4 +349,38 @@ test('Remove tracking from links opens and copies links without tracking paramet
   expect(await clean(`${BASE}/story?id=2&utm_source=news`)).toBe(
     `${BASE}/story?id=2&utm_source=news`
   )
+})
+
+test('runs uBlock procedural rules: text, parent, remove, style and XPath', async ({
+  orcaPage
+}) => {
+  await waitForSessionReady(orcaPage)
+  await engineReady(orcaPage)
+  await openPage(orcaPage, `${BASE}/page`)
+  const state = `(() => {
+    const shown = (id) => {
+      const element = document.getElementById(id)
+      return element ? getComputedStyle(element).display !== 'none' : 'gone'
+    }
+    return {
+      sponsored: shown('promo1'),
+      ours: shown('promo2'),
+      late: shown('promo3'),
+      card: shown('card1'),
+      overlay: shown('overlay'),
+      xpath: shown('xp'),
+      dim: getComputedStyle(document.getElementById('dim')).opacity
+    }
+  })()`
+  await expect
+    .poll(() => inPage(orcaPage, state), { timeout: 10_000 })
+    .toEqual({
+      sponsored: false,
+      ours: true,
+      late: false,
+      card: false,
+      overlay: 'gone',
+      xpath: false,
+      dim: '0.25'
+    })
 })
