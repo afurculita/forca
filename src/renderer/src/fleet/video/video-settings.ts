@@ -12,6 +12,9 @@ const SETTINGS_KEY = 'forca.video.settings.v1'
 const SPEEDS_KEY = 'forca.video.speeds.v1'
 const MAX_CHANNELS = 500
 
+/** Where the video tools show: docked in the page beside the video, or in the right sidebar. */
+export type VideoPlace = 'page' | 'sidebar'
+
 export type VideoSettings = {
   /** The AI summary and "Find a moment". Off: no transcript goes to the model from the panel. */
   ai: boolean
@@ -29,6 +32,7 @@ export type VideoSettings = {
   hoverCards: boolean
   /** "Sum up the playlist" on a video that plays from a playlist. Loads each video out of sight. */
   playlist: boolean
+  place: VideoPlace
 }
 
 export const DEFAULT_VIDEO_SETTINGS: VideoSettings = {
@@ -40,7 +44,8 @@ export const DEFAULT_VIDEO_SETTINGS: VideoSettings = {
   speedPerChannel: true,
   translateTo: null,
   hoverCards: false,
-  playlist: false
+  playlist: false,
+  place: 'page'
 }
 
 function readJson(key: string): unknown {
@@ -81,7 +86,8 @@ export function toVideoSettings(raw: unknown): VideoSettings {
         ? saved.translateTo
         : null,
     hoverCards: flag(saved.hoverCards, DEFAULT_VIDEO_SETTINGS.hoverCards),
-    playlist: flag(saved.playlist, DEFAULT_VIDEO_SETTINGS.playlist)
+    playlist: flag(saved.playlist, DEFAULT_VIDEO_SETTINGS.playlist),
+    place: saved.place === 'sidebar' ? 'sidebar' : 'page'
   }
 }
 
@@ -136,7 +142,8 @@ export const useVideoSettings = create<VideoSettingsState>((set, get) => {
       speedPerChannel,
       translateTo,
       hoverCards,
-      playlist
+      playlist,
+      place
     } = get()
     writeJson(SETTINGS_KEY, {
       ai,
@@ -147,7 +154,8 @@ export const useVideoSettings = create<VideoSettingsState>((set, get) => {
       speedPerChannel,
       translateTo,
       hoverCards,
-      playlist
+      playlist,
+      place
     })
   }
   return {

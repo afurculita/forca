@@ -2,11 +2,15 @@ import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import { SettingsSection } from '@/components/settings/section-layout/SettingsSection'
 import { SettingsGroup } from '@/components/settings/section-layout/SettingsGroup'
-import { SettingsSwitchRow } from '@/components/settings/form-controls/SettingsFormControls'
+import {
+  SettingsRow,
+  SettingsSwitchRow
+} from '@/components/settings/form-controls/SettingsFormControls'
+import { SettingsSegmentedControl } from '@/components/settings/form-controls/SettingsSegmentedControl'
 import { matchesSettingsSearch } from '@/components/settings/search/settings-search'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { VIDEO_SEGMENT_CATEGORIES } from '../../../../../shared/fleet/video/video-segments'
-import { useVideoSettings } from '../video-settings'
+import { useVideoSettings, type VideoPlace } from '../video-settings'
 import { segmentLabel } from '../video-watch'
 import {
   getVideoSettingsDescription,
@@ -37,6 +41,28 @@ export function VideoSettingsSection(): React.JSX.Element {
       description={getVideoSettingsDescription(t)}
       searchEntries={getVideoSettingsSearchEntries(t)}
     >
+      {visible(entries.place) ? (
+        <SettingsGroup
+          id={entries.place.targetSectionId}
+          title={entries.place.title}
+          description={entries.place.description}
+        >
+          <SettingsRow
+            label={t('fleet.video.settings.placeLabel', 'Show the video tools')}
+            control={
+              <SettingsSegmentedControl<VideoPlace>
+                value={settings.place}
+                ariaLabel={entries.place.title}
+                onChange={(place) => settings.set({ place })}
+                options={[
+                  { value: 'page', label: t('fleet.video.placePage', 'In the page') },
+                  { value: 'sidebar', label: t('fleet.video.placeSidebar', 'Right sidebar') }
+                ]}
+              />
+            }
+          />
+        </SettingsGroup>
+      ) : null}
       {visible(entries.ai) ? (
         <SettingsGroup
           id={entries.ai.targetSectionId}
