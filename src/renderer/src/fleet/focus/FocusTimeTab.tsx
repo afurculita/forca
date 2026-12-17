@@ -113,7 +113,8 @@ export function FocusTimeTab({ now }: { now: number }): React.JSX.Element {
           >
             <span className="flex h-10 items-end">
               <span
-                className="w-3 rounded-sm bg-violet-500/70"
+                className="w-3 rounded-sm"
+                data-forca-focus-week-bar=""
                 style={{ height: `${Math.max(2, ((weekMs[index] ?? 0) / weekMax) * 40)}px` }}
               />
             </span>
