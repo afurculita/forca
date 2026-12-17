@@ -70,6 +70,32 @@ export function adblockOffFor(pageUrl: string): boolean {
   return host === null || adblockOffSiteFor(host, settings.offSites) !== null
 }
 
+/**
+ * The address without its tracking parameters (utm_source, fbclid…), by the lists' removeparam
+ * rules (AdGuard's URL tracking list). The same address when the switch or blocking is off for it.
+ */
+export function cleanAdblockLink(url: string): string {
+  if (!/^https?:\/\/[^?#]*\?/i.test(url) || !readAdblockSettings().cleanLinks) {
+    return url
+  }
+  const found = adblockEngines()
+  if (!found || adblockOffFor(url)) {
+    return url
+  }
+  let clean = url
+  for (const engine of [found.all, found.others]) {
+    try {
+      const rewritten = engine.details(clean, clean, 'document', 'GET').rewritten_url
+      if (typeof rewritten === 'string' && /^https?:\/\//i.test(rewritten)) {
+        clean = rewritten
+      }
+    } catch {
+      // An address the engine can't read stays as it is.
+    }
+  }
+  return clean
+}
+
 function blockedResponse(answer: { redirect?: string | null } | null): Electron.CallbackResponse {
   // A redirect rule loads a harmless stand-in (an empty script, a 1×1 image), so pages don't break.
   return answer?.redirect?.startsWith('data:') ? { redirectURL: answer.redirect } : { cancel: true }
@@ -85,7 +111,9 @@ export function decideAdblockRequest(
     if (guestId !== undefined && countsByGuest.has(guestId)) {
       setCount(guestId, 0)
     }
-    return null
+    // Like Brave, a page opened with tracking parameters loads at its clean address instead.
+    const clean = details.method === 'GET' ? cleanAdblockLink(details.url) : details.url
+    return clean === details.url ? null : { redirectURL: clean }
   }
   const found = adblockEngines()
   if (!found || guestId === undefined) {

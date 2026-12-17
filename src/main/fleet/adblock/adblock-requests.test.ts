@@ -8,17 +8,29 @@ const state = vi.hoisted(() => ({
   settings: null as AdblockSettings | null,
   engines: null as null | Record<
     'others' | 'all',
-    { shouldBlock: (url: string) => boolean; details: () => { redirect: string | null } }
+    {
+      shouldBlock: (url: string) => boolean
+      details: (url: string) => { redirect: string | null; rewritten_url?: string | null }
+    }
   >
 }))
 
 vi.mock('./adblock-settings-store', () => ({ readAdblockSettings: () => state.settings }))
 vi.mock('./adblock-service', () => ({ adblockEngines: () => state.engines }))
 
-const { adblockCount, decideAdblockRequest } = await import('./adblock-requests')
+const { adblockCount, cleanAdblockLink, decideAdblockRequest } = await import('./adblock-requests')
+
+/** Removes utm_source, as a removeparam rule in AdGuard's tracking list does. */
+const withoutUtm = (url: string): string | null => {
+  const clean = url.replace(/[?&]utm_source=[^&#]*/, '').replace(/^([^?]*)&/, '$1?')
+  return clean === url ? null : clean
+}
 
 function engine(blocked: string[], redirect: string | null = null) {
-  return { shouldBlock: (url: string) => blocked.includes(url), details: () => ({ redirect }) }
+  return {
+    shouldBlock: (url: string) => blocked.includes(url),
+    details: (url: string) => ({ redirect, rewritten_url: withoutUtm(url) })
+  }
 }
 
 function request(url: string, page: string, resourceType = 'script', webContentsId = 7) {
@@ -94,5 +106,39 @@ describe('decideAdblockRequest', () => {
     expect(adblockCount(9)).toBe(1)
     decideAdblockRequest(request('https://other.example/', 'https://news.example/', 'mainFrame', 9))
     expect(adblockCount(9)).toBe(0)
+  })
+})
+
+describe('cleanAdblockLink', () => {
+  beforeEach(() => {
+    state.settings = { ...DEFAULT_ADBLOCK_SETTINGS }
+    state.engines = { others: engine([]), all: engine([]) }
+  })
+
+  it('removes tracking parameters from a link and keeps the rest', () => {
+    expect(cleanAdblockLink('https://shop.example/item?utm_source=mail&id=5')).toBe(
+      'https://shop.example/item?id=5'
+    )
+    expect(cleanAdblockLink('https://shop.example/item?id=5')).toBe(
+      'https://shop.example/item?id=5'
+    )
+  })
+
+  it('leaves the link alone when the switch, blocking or the site is off', () => {
+    const link = 'https://shop.example/item?utm_source=mail'
+    state.settings = { ...DEFAULT_ADBLOCK_SETTINGS, cleanLinks: false }
+    expect(cleanAdblockLink(link)).toBe(link)
+    state.settings = { ...DEFAULT_ADBLOCK_SETTINGS, level: 'off' }
+    expect(cleanAdblockLink(link)).toBe(link)
+    state.settings = { ...DEFAULT_ADBLOCK_SETTINGS, offSites: ['shop.example'] }
+    expect(cleanAdblockLink(link)).toBe(link)
+  })
+
+  it('opens a page at its clean address', () => {
+    const open = (url: string) => decideAdblockRequest(request(url, url, 'mainFrame'))
+    expect(open('https://shop.example/item?utm_source=mail&id=5')).toEqual({
+      redirectURL: 'https://shop.example/item?id=5'
+    })
+    expect(open('https://shop.example/item?id=5')).toBeNull()
   })
 })

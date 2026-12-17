@@ -34,6 +34,18 @@ export const getAdblockSettingsEntriesByKey = createLocalizedCatalog(
         ),
         keywords: [...translateSearchKeyword('fleet.adblock.settings.searchCookies', 'cookie')]
       },
+      links: {
+        targetSectionId: 'adblock-links',
+        title: translate('fleet.adblock.settings.links', 'Remove tracking from links'),
+        description: translate(
+          'fleet.adblock.settings.linksDescription',
+          'Removes tracking parts like utm_source and fbclid from pages you open and links you copy. Uses AdGuard’s list from Brave’s catalog.'
+        ),
+        keywords: [
+          ...translateSearchKeyword('fleet.adblock.settings.searchUtm', 'utm'),
+          ...translateSearchKeyword('fleet.adblock.settings.searchCopyLink', 'copy link')
+        ]
+      },
       lists: {
         targetSectionId: 'adblock-lists',
         title: translate('fleet.adblock.settings.lists', 'Filter lists'),

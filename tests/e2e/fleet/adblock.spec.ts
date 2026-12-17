@@ -4,7 +4,7 @@ import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
 
-// Forca fork only (fleet/plans/adblock.md, steps 1 to 4): Brave's engine blocks with a list this
+// Forca fork only (fleet/plans/adblock.md, steps 1 to 6): Brave's engine blocks with a list this
 // test serves, hides elements, runs a page script before the page's own, and the shield and
 // Settings turn it off for a site. Nothing leaves this computer.
 
@@ -35,6 +35,12 @@ const CATALOG = [
     first_party_protections: true,
     permission_mask: 1,
     sources: [{ url: `${BASE}/list.txt` }]
+  },
+  {
+    // AdGuard's URL tracking list in Brave's catalog; the Remove tracking from links switch runs it.
+    uuid: 'E2FA7D98-0BD5-493E-8AF4-950604ADE9CB',
+    title: 'Tracking URL blocker',
+    sources: [{ url: `${BASE}/track.txt` }]
   }
 ]
 
@@ -71,6 +77,8 @@ const server = createServer((request, response) => {
     response.end(JSON.stringify(RESOURCES))
   } else if (url === '/list.txt') {
     response.end(LIST)
+  } else if (url === '/track.txt') {
+    response.end('$removeparam=utm_source\n$removeparam=fbclid')
   } else if (url.startsWith('/banner-ad.png')) {
     response.setHeader('content-type', 'image/png')
     response.end(PNG)
@@ -306,4 +314,22 @@ test('Block an element hides what you pick, now and later, until Show again', as
   await expect
     .poll(() => inPage(orcaPage, hidden('.newsletter-box')), { timeout: 10_000 })
     .toBe(false)
+})
+
+test('Remove tracking from links opens and copies links without tracking parameters', async ({
+  orcaPage
+}) => {
+  await waitForSessionReady(orcaPage)
+  await engineReady(orcaPage)
+  await openPage(orcaPage, `${BASE}/page?utm_source=mail&keep=1&fbclid=abc`)
+  await expect.poll(() => inPage(orcaPage, 'location.href')).toBe(`${BASE}/page?keep=1`)
+
+  const clean = (url: string): Promise<string> =>
+    orcaPage.evaluate((link) => window.api.fleet!.adblock.cleanLink(link), url)
+  expect(await clean(`${BASE}/story?id=2&utm_source=news`)).toBe(`${BASE}/story?id=2`)
+
+  await orcaPage.evaluate(() => window.api.fleet!.adblock.update({ cleanLinks: false }))
+  expect(await clean(`${BASE}/story?id=2&utm_source=news`)).toBe(
+    `${BASE}/story?id=2&utm_source=news`
+  )
 })

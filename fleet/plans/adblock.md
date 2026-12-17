@@ -1,6 +1,6 @@
 # Plan: block ads and trackers with Brave's engine
 
-Status: approved 2026-12-16; steps 1 to 4 built (a105d31da); step 5 (Block an element) built 2026-12-17. Step 6 (clean links) is next.
+Status: approved 2026-12-16; steps 1 to 4 built (a105d31da); step 5 (Block an element) built 2026-12-17; step 6 (clean links: Remove tracking from links, on by default, AdGuard's URL tracking list from Brave's catalog, applied when a page opens and on Copy Link) built 2026-12-17.
 
 Goal: pages in Forca's browser load without ads, trackers or cookie notices, the way they do in
 Brave. It works from the first launch, with no extension to install. If a site breaks, one click in

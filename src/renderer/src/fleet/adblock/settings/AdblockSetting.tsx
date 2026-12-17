@@ -172,6 +172,16 @@ export function AdblockSetting(): React.JSX.Element | null {
           />
         )}
         {row(
+          'links',
+          <SettingsSwitchRow
+            label={entries.links.title}
+            description={entries.links.description}
+            checked={state.settings.cleanLinks}
+            disabled={!on}
+            onChange={() => void updateAdblock({ cleanLinks: !state.settings.cleanLinks })}
+          />
+        )}
+        {row(
           'lists',
           <div className="space-y-2 py-3">
             <SettingsRow

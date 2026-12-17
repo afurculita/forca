@@ -35,6 +35,11 @@ const catalog: AdblockCatalogEntry[] = [
     sources: [{ url: 'https://lists/cookies.txt' }]
   },
   {
+    uuid: 'E2FA7D98-0BD5-493E-8AF4-950604ADE9CB',
+    title: 'Tracking URL blocker',
+    sources: [{ url: 'https://lists/tracking.txt' }]
+  },
+  {
     uuid: '9F38E77A-64AA-4C5F-AF37-727CAE1266FF',
     title: 'Brave IOS-Specific Filters',
     hidden: true,
@@ -73,9 +78,19 @@ describe('chooseAdblockSources', () => {
     expect(all.map((source) => source.url)).toEqual([
       'https://lists/firstparty.txt',
       'https://lists/cookies.txt',
+      'https://lists/tracking.txt',
       'https://lists/ro.txt'
     ])
     expect(others[0].trusted).toBe(true)
+  })
+
+  it('runs the tracking list only while Remove tracking from links is on', () => {
+    const urls = (cleanLinks: boolean): string[] =>
+      chooseAdblockSources(catalog, { ...DEFAULT_ADBLOCK_SETTINGS, cleanLinks }, ['en']).all.map(
+        (source) => source.url
+      )
+    expect(urls(true)).toContain('https://lists/tracking.txt')
+    expect(urls(false)).not.toContain('https://lists/tracking.txt')
   })
 
   it('follows the user’s switches and adds their own lists as untrusted', () => {
@@ -84,6 +99,7 @@ describe('chooseAdblockSources', () => {
       {
         ...DEFAULT_ADBLOCK_SETTINGS,
         cookieNotices: false,
+        cleanLinks: false,
         extraLists: ['annoy'],
         offLists: ['ro'],
         customListUrls: ['https://mine.example/list.txt']

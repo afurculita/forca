@@ -7,7 +7,12 @@ import {
   FLEET_ADBLOCK_CHANNELS as CHANNELS,
   type AdblockSettings
 } from '../../../shared/fleet/adblock/adblock-types'
-import { adblockCount, forgetAdblockCount, onAdblockCount } from './adblock-requests'
+import {
+  adblockCount,
+  cleanAdblockLink,
+  forgetAdblockCount,
+  onAdblockCount
+} from './adblock-requests'
 import {
   adblockState,
   applyAdblockSettings,
@@ -73,7 +78,8 @@ export function registerAdblock(): void {
     CHANNELS.update,
     CHANNELS.site,
     CHANNELS.updateLists,
-    CHANNELS.counts
+    CHANNELS.counts,
+    CHANNELS.cleanLink
   ]) {
     ipcMain.removeHandler(channel)
   }
@@ -105,6 +111,9 @@ export function registerAdblock(): void {
     }
     return counts
   })
+  ipcMain.handle(CHANNELS.cleanLink, (_event, url: unknown) =>
+    typeof url === 'string' ? cleanAdblockLink(url) : ''
+  )
   onAdblockChanged(() => broadcast(CHANNELS.changed))
   pushCounts()
   void startAdblock()
