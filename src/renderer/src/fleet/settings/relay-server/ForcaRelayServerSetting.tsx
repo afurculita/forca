@@ -49,7 +49,7 @@ function AddressField({
   const errorId = `${id}-error`
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id} className="text-xs">
+      <Label htmlFor={id} variant="dialog-field">
         {label}
       </Label>
       <Input
@@ -62,7 +62,6 @@ function AddressField({
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
         onChange={(event) => onChange(event.target.value)}
-        className="h-8 text-sm"
       />
       {error ? (
         <p id={errorId} role="alert" className="text-xs text-destructive">
@@ -142,6 +141,7 @@ export function ForcaRelayServerSetting(): React.JSX.Element | null {
       return
     }
     setSaving(true)
+    const signedInBefore = signedIn
     try {
       const result = await api.set(choice)
       if (result.ok) {
@@ -150,7 +150,7 @@ export function ForcaRelayServerSetting(): React.JSX.Element | null {
           setOwn({ signInUrl: choice.signInUrl, relayUrl: choice.relayUrl })
         }
         setErrors({})
-        setSaved(result.signedOut ? 'signed-out' : 'saved')
+        setSaved(signedInBefore && result.signedOut ? 'signed-out' : 'saved')
       } else if (result.reason === 'invalid') {
         setErrors(result.errors)
       } else {
@@ -158,9 +158,8 @@ export function ForcaRelayServerSetting(): React.JSX.Element | null {
       }
     } catch {
       toast.error(t('fleet.relayServer.saveFailed', 'Could not save the Relay server.'))
-    } finally {
-      setSaving(false)
     }
+    setSaving(false)
   }
 
   const errorText = (error: RelayServerAddressError | undefined): string | null =>
@@ -231,7 +230,7 @@ export function ForcaRelayServerSetting(): React.JSX.Element | null {
               id={`${fieldId}-sign-in`}
               label={t('fleet.relayServer.signInLabel', 'Sign-in server')}
               value={own.signInUrl}
-              placeholder="https://sign-in.example.com"
+              placeholder={t('fleet.relayServer.signInPlaceholder', 'https://sign-in.example.com')}
               error={errorText(errors.signInUrl)}
               disabled={locked}
               onChange={(value) => editOwn('signInUrl', value)}
@@ -240,7 +239,7 @@ export function ForcaRelayServerSetting(): React.JSX.Element | null {
               id={`${fieldId}-relay`}
               label={t('fleet.relayServer.relayLabel', 'Relay server')}
               value={own.relayUrl}
-              placeholder="https://relay.example.com"
+              placeholder={t('fleet.relayServer.relayPlaceholder', 'https://relay.example.com')}
               error={errorText(errors.relayUrl)}
               disabled={locked}
               onChange={(value) => editOwn('relayUrl', value)}
