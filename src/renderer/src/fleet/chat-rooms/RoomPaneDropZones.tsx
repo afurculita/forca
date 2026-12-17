@@ -30,10 +30,10 @@ export function RoomPaneDropZones({
   if (!drag || !tab || sideOnly === 'chat' || panes.length < 2) {
     return null
   }
-  const targets = panes.filter((id) => id !== tab.groupId && paneTakesView(groups ?? [], id, tab))
+  const dropPanes = panes.filter((id) => id !== tab.groupId && paneTakesView(groups ?? [], id, tab))
   return (
     <>
-      {targets.map((groupId) => (
+      {dropPanes.map((groupId) => (
         <DropZone key={groupId} worktreeId={worktreeId} groupId={groupId} />
       ))}
     </>

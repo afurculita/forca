@@ -41,7 +41,7 @@ export function RoomPaneButtons({
     return null
   }
   const tab = tabId ? tabs?.find((entry) => entry.id === tabId) : undefined
-  const targets = tab
+  const otherPanes = tab
     ? panes.filter((id) => id !== groupId && paneTakesView(groups ?? [], id, tab))
     : []
   const paneTitle = (id: string): string => {
@@ -57,7 +57,7 @@ export function RoomPaneButtons({
   const closeLabel = t('fleet.chatRooms.pane.close', 'Close this pane (its views move next door)')
   return (
     <>
-      {tab && targets.length > 0 ? (
+      {tab && otherPanes.length > 0 ? (
         <DropdownMenu modal={false}>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -77,7 +77,7 @@ export function RoomPaneButtons({
             </TooltipContent>
           </Tooltip>
           <DropdownMenuContent align="end" className="min-w-48">
-            {targets.map((id) => (
+            {otherPanes.map((id) => (
               <DropdownMenuItem
                 key={id}
                 data-room-pane-move-to={id}
