@@ -4,12 +4,13 @@ import { join } from 'node:path'
 import { parseArcRules } from '../../../shared/fleet/arc-link-rules'
 import { FLEET_LINK_ROUTING_CHANNELS, type ArcRulesRead } from '../../../shared/fleet/link-routing'
 import { expandShortLink, installedLinkApps, openAppLink, readSlackTeams } from './link-apps'
+import { readCiRun } from './link-ci-run'
 import { linkSenderTitle } from './link-sender'
 import { isWebUrl, openLinkWindow } from './link-window'
 import { openInSystemBrowser } from './system-browser'
 
 /**
- * Forca fork (fleet/plans/link-routing.md, steps 2–4): the actions the renderer's link router needs
+ * Forca fork (fleet/plans/link-routing.md, steps 2–5): the actions the renderer's link router needs
  * from main. Only web addresses are accepted.
  */
 
@@ -53,6 +54,13 @@ export function registerLinkRoutingIpc(): void {
   ipcMain.handle(FLEET_LINK_ROUTING_CHANNELS.slackTeams, () => readSlackTeams())
   ipcMain.handle(FLEET_LINK_ROUTING_CHANNELS.openAppLink, (_event, url: unknown) =>
     typeof url === 'string' ? openAppLink(url) : false
+  )
+  ipcMain.handle(
+    FLEET_LINK_ROUTING_CHANNELS.ciRun,
+    (_event, host: unknown, ownerRepo: unknown, runId: unknown) =>
+      typeof host === 'string' && typeof ownerRepo === 'string' && typeof runId === 'string'
+        ? readCiRun(host, ownerRepo, runId)
+        : null
   )
   ipcMain.handle(FLEET_LINK_ROUTING_CHANNELS.expandShortLink, (_event, url: unknown) =>
     typeof url === 'string' && isWebUrl(url) ? expandShortLink(url) : url

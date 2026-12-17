@@ -38090,6 +38090,11 @@
         "figmaDescription": "Design files, boards and prototypes, at the frame the link points to.",
         "slack": "Slack messages in Slack",
         "slackDescription": "Messages, channels and people of workspaces signed in to the Slack app. The App Store Slack keeps its list private, so its links stay here."
+      },
+      "action": {
+        "review": "Ask the agent to fix this",
+        "ci": "Fix the failing check",
+        "error": "Investigate in a new chat"
       }
     },
     "wrongWorkspace": {

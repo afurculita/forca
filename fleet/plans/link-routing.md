@@ -200,6 +200,21 @@ missing apps say so). Try a link shows the cleaned address. E2E sets `FORCA_LINK
 `FORCA_SLACK_TEAMS`, so nothing launches. Not in step 4: links clicked inside Forca (pages,
 chats, terminals) are not cleaned or handed off; Teams, Webex and Linear app links.
 
+Step 5 makes some links actions (`link-actions.ts`). A review comment on a pull request
+(`#discussion_r…`, `#r…`, `#pullrequestreview-…`, `#issuecomment-…`, GitLab `#note_…`) lands in
+the workspace with that PR, a GitHub Actions run (or a PR's Checks tab) in the workspace of its
+branch or PR: main asks `gh api repos/<o>/<r>/actions/runs/<id>` (`link-ci-run.ts`, at most 2 s)
+for the run's branch, PRs and result. A Sentry, Bugsnag, Rollbar, Honeybadger or Datadog error
+link lands where rules and clues say. A new page from a review comment or a run goes into the
+room of the chat that made the PR (`link-action-room.ts`): the tab that printed the PR link
+(`linkedItems` origins), else the workspace's only agent chat. The landing chip then shows
+"Ask the agent to fix this", "Fix the failing check" (not for a run that passed) or "Investigate
+in a new chat". The first two send a short prompt with the link to the chat that owns the page,
+or start the room's agent when none does (`sendToTabRoomAgent`); the third always starts a new
+room chat that owns the page. E2E sets `FORCA_CI_RUN`. Not in step 5: GitLab pipelines are not
+looked up (they land by repo), and a Sentry link is not matched to its repo's space without a
+rule.
+
 1. **Router and sure clues:** already-open tabs, dev servers, GitHub/GitLab repo and PR links,
    the landing chip with Undo and Move. Zero setup. This is most of the magic.
 2. **Rules and learning:** Settings › Links, rules from moves, Try a link, Arc import.
