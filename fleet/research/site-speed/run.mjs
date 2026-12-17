@@ -13,12 +13,11 @@
 import { app, BrowserWindow, session } from 'electron'
 import http from 'node:http'
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { SITES, CONSENT_COOKIES, METRICS_JS } from './sites.mjs'
 
-const HERE = dirname(fileURLToPath(import.meta.url))
+const HERE = import.meta.dirname
 const arg = (name, fallback) =>
   process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1] ?? fallback
 const RUNS = Number(arg('runs', '3'))
@@ -188,7 +187,9 @@ function summarize(results) {
         (l) => l.site === site.key && l.kind === kind && !String(l.url ?? '').includes('/sorry/')
       )
       row[`${kind}.n`] = samples.length
-      for (const m of metrics) row[`${kind}.${m}`] = median(samples.map((s) => s[m]))
+      for (const m of metrics) {
+        row[`${kind}.${m}`] = median(samples.map((s) => s[m]))
+      }
       row[`${kind}.kb`] = median(samples.map((s) => s.kb))
     }
     rows.push(row)
