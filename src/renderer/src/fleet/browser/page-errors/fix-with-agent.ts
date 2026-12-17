@@ -1,4 +1,4 @@
-import { workspacePortScanKeyForTarget } from '@/lib/workspace-ports/workspace-port-actions'
+import { workspacePortScanKeyForTarget } from '@/lib/workspace-ports/workspace-port-scan-requests'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import type { BrowserWorkspace } from '../../../../../shared/browser/workspaces/browser-workspace-types'
