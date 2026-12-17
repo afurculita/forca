@@ -1,4 +1,11 @@
-import { ArrowRightLeft, FileSliders, FlaskConical, Gauge, WifiOff } from 'lucide-react'
+import {
+  ArrowRightLeft,
+  FileSliders,
+  FlaskConical,
+  Gauge,
+  SlidersHorizontal,
+  WifiOff
+} from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import type { FleetTabNetwork } from '../../../../../shared/fleet/tab-network'
@@ -11,8 +18,10 @@ import { fakeLabel } from '../../../../../shared/fleet/tab-fakes'
 import { TabFakesDialog, openTabFakes } from './TabFakesDialog'
 import { TabRequestsDialog } from './TabRequestsDialog'
 import { TabReplayDialog } from './TabReplayDialog'
+import { emulationLabel, setTabEmulation } from './tab-emulation-labels'
+import { NO_TAB_EMULATION } from '../../../../../shared/fleet/tab-emulation'
 
-// Forca fork (LOCAL-273, LOCAL-276, LOCAL-277, LOCAL-274): what this tab changes about its
+// Forca fork (LOCAL-273, LOCAL-276, LOCAL-277, LOCAL-274, LOCAL-279): what this tab changes about its
 // requests shows in the address bar, in warning colours, so nobody forgets it is on.
 
 // Shaped like the dev badge beside it, so the two read as one group.
@@ -87,6 +96,7 @@ export function TabNetworkChips({
   const speed = settings.speed ? speedLabel(t, settings.speed) : null
   const request = requestLabel(t, settings)
   const routes = routesLabel(t, settings)
+  const toggles = emulationLabel(t, settings.emulation)
   const names = settings.headers.map((header) => header.name).join(', ')
   return (
     <span
@@ -172,6 +182,20 @@ export function TabNetworkChips({
                   count: settings.fakes.length
                 })}
           </span>
+        </Chip>
+      ) : null}
+      {toggles ? (
+        <Chip
+          data={{ 'data-forca-tab-emulation': '' }}
+          tooltip={t(
+            'fleet.tabEmulation.chip.tip',
+            'This tab is shown as: {{list}}. Click to turn these off.',
+            { list: toggles }
+          )}
+          onClick={() => void setTabEmulation(browserPageId, NO_TAB_EMULATION)}
+        >
+          <SlidersHorizontal className="size-3" />
+          <span className="max-w-48 truncate">{toggles}</span>
         </Chip>
       ) : null}
       <TabHeadersDialog browserPageId={browserPageId} url={url} />
