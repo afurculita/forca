@@ -135,10 +135,33 @@ describe('fallbacks and the cover', () => {
   it('puts the infobox picture first, sized by its file', () => {
     const article = toReadingArticle({
       blocks: [{ kind: 'para', text: 'Text', top: 0 }],
-      wiki: { facts: { image: THUMB, caption: 'Ada', imageWidth: 900, rows: [] } }
+      wiki: {
+        facts: {
+          image: THUMB,
+          caption: 'Ada',
+          imageWidth: 900,
+          imageLink: 'https://en.wikipedia.org/wiki/File:Ada.jpg',
+          rows: []
+        }
+      }
     })
     const images = article ? articleImages(article) : []
-    expect(images[0]).toMatchObject({ key: THUMB, caption: 'Ada', width: 900, shown: ORIGINAL })
+    expect(images[0]).toMatchObject({
+      key: THUMB,
+      caption: 'Ada',
+      width: 900,
+      shown: ORIGINAL,
+      link: 'https://en.wikipedia.org/wiki/File:Ada.jpg'
+    })
+  })
+
+  it('drops an infobox picture link that is not a web address', () => {
+    const article = toReadingArticle({
+      blocks: [{ kind: 'para', text: 'Text', top: 0 }],
+      wiki: { facts: { image: THUMB, caption: '', imageLink: 'javascript:alert(1)', rows: [] } }
+    })
+    expect(article?.wiki?.facts?.imageLink).toBeUndefined()
+    expect(article ? articleImages(article)[0]?.link : 'none').toBe('')
   })
 })
 

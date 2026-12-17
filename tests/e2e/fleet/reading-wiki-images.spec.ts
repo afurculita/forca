@@ -38,7 +38,7 @@ const PAGE = `<!doctype html><html lang="en"><head><title>${TITLE}</title><meta 
 <div id="mw-content-text"><div class="mw-parser-output">
 <div class="shortdescription nomobile noexcerpt">Tower that guides ships</div>
 <table class="infobox"><tbody>
-<tr><td colspan="2" class="infobox-image"><img src="/img/tower.svg" alt="Tower" width="220" height="300" data-file-width="1100" data-file-height="1500"><div class="infobox-caption">A stone tower, 1890</div></td></tr>
+<tr><td colspan="2" class="infobox-image"><a href="/wiki/File:Tower.svg" class="mw-file-description"><img src="/img/tower.svg" alt="Tower" width="220" height="300" data-file-width="1100" data-file-height="1500"></a><div class="infobox-caption">A stone tower, 1890</div></td></tr>
 <tr><th scope="row" class="infobox-label">Use</th><td class="infobox-data">Navigation</td></tr>
 </tbody></table>
 <p>A <b>lighthouse</b> is a tower that sends out light to guide ships at sea. <img src="/img/flag.svg" width="24" height="16" alt="flag"></p>
@@ -192,6 +192,8 @@ test('wiki images read large and open in a full-screen viewer', async ({ orcaPag
     await cover.locator('[data-reading-cover-image="lead"]').click()
     await expect(count).toHaveText('1 of 6')
     await expect(box.locator('[data-reading-lightbox-caption]')).toHaveText('A stone tower, 1890')
+    // The cover's main picture links to its own page too (author and license).
+    await expect(box.locator('[data-reading-lightbox-page]')).toBeVisible()
     await box.locator('[data-reading-lightbox-close]').click()
     await expect(box).toHaveCount(0)
     await all.click()

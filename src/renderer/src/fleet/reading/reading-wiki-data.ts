@@ -10,6 +10,8 @@ export type ReadingWikiFacts = {
   caption: string
   /** The image file's own width when the page gave it (0 when not). */
   imageWidth?: number
+  /** The picture's own page, like ".../wiki/File:Ada.jpg" (author and license). */
+  imageLink?: string
   rows: ReadingWikiRow[]
 }
 
@@ -112,7 +114,14 @@ function toFacts(raw: unknown): ReadingWikiFacts | null {
   }
   const width = typeof raw.imageWidth === 'number' ? Math.round(raw.imageWidth) : 0
   const imageWidth = width > 0 && width <= 50_000 ? width : 0
-  return { image, caption: line(raw.caption, 240), ...(imageWidth ? { imageWidth } : {}), rows }
+  const imageLink = image ? (webLink(raw.imageLink) ?? '') : ''
+  return {
+    image,
+    caption: line(raw.caption, 240),
+    ...(imageWidth ? { imageWidth } : {}),
+    ...(imageLink ? { imageLink } : {}),
+    rows
+  }
 }
 
 /** The wiki extras the page sent back, or undefined when the page is not a wiki page. */
