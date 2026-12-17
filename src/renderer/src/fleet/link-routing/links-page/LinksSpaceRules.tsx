@@ -1,4 +1,5 @@
 import { useAppStoreFields } from '@/store/use-app-store-keys'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { useTranslate } from '@/i18n/use-translate'
 import type { LinkRule } from '../link-rules'
 import { AddRuleForm } from '../settings/AddRuleForm'
@@ -16,7 +17,7 @@ const WORKTREE_KEYS = ['worktreesByRepo'] as const
 function useLinkedText(workspaceIds: readonly string[]): string {
   return useAppStoreFields(WORKTREE_KEYS, (state) => {
     const ids = new Set(workspaceIds)
-    const worktrees = Object.values(state.worktreesByRepo)
+    const worktrees = Object.values(selectWorktreesByRepo(state))
       .flat()
       .filter((worktree) => ids.has(worktree.id))
     const prs = worktrees.flatMap((worktree) => (worktree.linkedPR ? [worktree.linkedPR] : []))
@@ -50,7 +51,8 @@ export function LinksSpaceRules({
   const linked = useLinkedText(workspaceIds)
   const knows = [
     t('fleet.linkRouting.page.workspaces', '{{count}} workspaces', {
-      count: workspaceIds.length
+      count: workspaceIds.length,
+      defaultValue_one: '{{count}} workspace'
     }),
     isRepo ? t('fleet.linkRouting.page.repoLinks', 'links to its repo') : '',
     linked

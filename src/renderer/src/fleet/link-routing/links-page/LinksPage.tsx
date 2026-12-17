@@ -86,7 +86,7 @@ export default function LinksPage(): React.JSX.Element {
         }}
       />
       <ArcImportDialog open={arcOpen} onOpenChange={setArcOpen} />
-      <div className="min-h-0 flex-1 overflow-y-auto border-t border-border px-7 pt-5 pb-10">
+      <div className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto border-t border-border px-7 pt-5 pb-10">
         <div className="max-w-4xl">
           <TryLinkBox />
           <div className="pt-4">

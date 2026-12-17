@@ -83,7 +83,10 @@ export function LinksRuleRow({
           className="w-10 text-right font-mono text-[11px] text-muted-foreground tabular-nums"
           title={t('fleet.linkRouting.page.usesTitle', 'Links this rule placed')}
         >
-          {t('fleet.linkRouting.page.uses', '{{count}}×', { count: uses })}
+          {t('fleet.linkRouting.page.uses', '{{count}}×', {
+            count: uses,
+            defaultValue_one: '{{count}}×'
+          })}
         </span>
         <RuleTargetSelect
           value={targetValue(rule.target)}
