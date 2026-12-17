@@ -38041,6 +38041,10 @@
       "chipTip": "Screen sizes: reload or close them",
       "reload": "Reload all sizes",
       "close": "Close the sizes"
+    },
+    "otherBrowsers": {
+      "menu": "Open in",
+      "failed": "Could not open this page in {{browser}}."
     }
   },
   "projectSetup": {
