@@ -27,7 +27,7 @@ import { closeTabRequests, useRecordedRequests, useTabRequestsOpen } from './tab
 import { useRequestActions, type RequestAction } from './tab-request-actions'
 
 // Forca fork (LOCAL-274, LOCAL-275): the tab's recent API calls, recorded while this dialog is
-// open. Right-click (or ⋯) a request to fake its answer.
+// open. Right-click (or ⋯) a request to fake its answer, copy it as curl or replay it.
 
 function shortAddress(url: string): { path: string; host: string } {
   try {
