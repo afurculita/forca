@@ -23,6 +23,7 @@ import { installScreenshotWatcher } from './screenshot-suggest/screenshot-watche
 import { installFleetLiveBuildWatch } from './live-build/live-build-watch'
 import { registerFocusNoticeIpc } from './focus/focus-notice-ipc'
 import { registerFocusBlocksIpc } from './focus/focus-blocks-ipc'
+import { registerRelayServerIpc } from './relay-server/relay-server-ipc'
 
 /** The fork's after-ready setup, loaded by installFleet once the app is ready. */
 export function installFleetWhenReady(): void {
@@ -54,5 +55,7 @@ export function installFleetWhenReady(): void {
   registerFocusNoticeIpc()
   // Sites a focus rule blocks right now (fleet/plans/focus-tools.md, step 2).
   registerFocusBlocksIpc()
+  // Settings → Mobile: Relay through Orca's servers or our own (LOCAL-349).
+  registerRelayServerIpc()
   void askOnceToBecomeDefaultBrowser()
 }
