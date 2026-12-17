@@ -23,6 +23,8 @@ import {
 // Forca fork (LOCAL-270): the dev badge's "Saved app states". Only pages served from this Mac
 // (local origins) can be saved or restored. Failures say what failed, never what the state holds.
 
+const SETTLE_TIMEOUT_MS = 10_000
+
 function pageGuest(browserPageId: unknown): WebContents | null {
   const id =
     typeof browserPageId === 'string' ? browserManager.getGuestWebContentsId(browserPageId) : null
@@ -67,13 +69,35 @@ async function saveState(browserPageId: unknown, name: unknown): Promise<FleetAp
   return { ok: true, state }
 }
 
+/** Waits for a page that is still loading, so storage is written into the page that stays. */
+function settled(guest: WebContents): Promise<void> {
+  if (!guest.isLoading()) {
+    return Promise.resolve()
+  }
+  return new Promise((resolve) => {
+    const done = (): void => {
+      clearTimeout(timer)
+      guest.off('did-stop-loading', done)
+      resolve()
+    }
+    const timer = setTimeout(done, SETTLE_TIMEOUT_MS)
+    guest.once('did-stop-loading', done)
+  })
+}
+
 async function restoreState(browserPageId: unknown, id: unknown): Promise<FleetAppStateResult> {
-  const guest = pageGuest(browserPageId)
-  const origin = guest ? localStateOrigin(guest.getURL()) : null
   const state =
     typeof id === 'string' ? (await readAppStates()).find((entry) => entry.id === id) : null
-  if (!guest || !origin || !state) {
+  if (!state) {
     return fail('gone')
+  }
+  const guest = pageGuest(browserPageId)
+  if (guest) {
+    await settled(guest)
+  }
+  const origin = guest && !guest.isDestroyed() ? localStateOrigin(guest.getURL()) : null
+  if (!guest || !origin) {
+    return fail('not-local')
   }
   // Storage belongs to one origin: it can only be written from a page on that origin.
   if (state.origin !== origin) {

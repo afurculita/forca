@@ -75,18 +75,34 @@ export async function saveAppState(browserPageId: string, name: string): Promise
   return true
 }
 
-/** Clears the page's cookies and storage, writes the saved ones, and reloads it. */
+const NEW_PAGE_RETRY_MS = 500
+const NEW_PAGE_TRIES = 20
+
+/**
+ * Clears the page's cookies and storage, writes the saved ones, and reloads it. A page opened a
+ * moment ago may not have reached the main process yet: `newPage` waits for it a little.
+ */
 export async function restoreAppState(
   browserPageId: string,
-  state: Pick<FleetAppStateSummary, 'id' | 'name'>
+  state: Pick<FleetAppStateSummary, 'id' | 'name'>,
+  newPage = false
 ): Promise<boolean> {
   const api = window.api.fleet?.devServer.appStates
   if (!api) {
     return false
   }
-  const result = await api
-    .restore(browserPageId, state.id)
-    .catch((): FleetAppStateResult => ({ ok: false, reason: 'failed' }))
+  let result: FleetAppStateResult = { ok: false, reason: 'failed' }
+  for (let attempt = 0; attempt < (newPage ? NEW_PAGE_TRIES : 1); attempt += 1) {
+    if (attempt > 0) {
+      await new Promise((resolve) => setTimeout(resolve, NEW_PAGE_RETRY_MS))
+    }
+    result = await api
+      .restore(browserPageId, state.id)
+      .catch((): FleetAppStateResult => ({ ok: false, reason: 'failed' }))
+    if (result.ok || result.reason !== 'not-local') {
+      break
+    }
+  }
   if (!result.ok) {
     toast.error(failureText(result))
     return false
