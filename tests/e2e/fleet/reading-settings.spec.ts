@@ -1,6 +1,6 @@
 import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
-import { makeShapeStub, openPage, pickInMenu, setUpShapes, shot } from './reading-shapes-helpers'
+import { makeShapeStub, openPage, pickInMenu, setUpShapes, shot } from './reading-shapes-e2e-setup'
 import { PAPER_TITLE, serveShapePages } from './reading-shapes-pages'
 
 // Forca fork only (fleet/plans/reading-mode.md, step 4): Settings › Browser › Reading view. The AI

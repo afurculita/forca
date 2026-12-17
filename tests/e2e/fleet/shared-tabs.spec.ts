@@ -5,7 +5,7 @@ import { expect, type Locator, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
 import { makeChatRoom } from './chat-room-hook'
-import { turnSpacesOn } from './spaces-e2e-helpers'
+import { turnSpacesOn } from './spaces-e2e-setup'
 import {
   guests,
   makeChat,
@@ -14,7 +14,7 @@ import {
   roomPanes,
   servePages,
   type Chat
-} from './chat-room-e2e-helpers'
+} from './chat-room-e2e-setup'
 import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-active-pane'
 import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
 import { sendToTerminal } from '../terminal/layout/terminal-pane-operations'

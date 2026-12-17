@@ -17,7 +17,7 @@ import {
   reportAgent,
   shownSpace,
   turnSpacesOn
-} from './spaces-e2e-helpers'
+} from './spaces-e2e-setup'
 import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-active-pane'
 import { waitForActivePanePtyId } from '../terminal/input/terminal'
 import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'

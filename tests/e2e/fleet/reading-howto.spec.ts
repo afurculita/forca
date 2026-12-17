@@ -6,7 +6,7 @@ import {
   setUpShapes,
   shot,
   shotsLightDark
-} from './reading-shapes-helpers'
+} from './reading-shapes-e2e-setup'
 import { HOWTO_TITLE, serveShapePages } from './reading-shapes-pages'
 
 // Forca fork only (fleet/plans/reading-mode.md, step 4): a recipe reads as a how-to, with what you

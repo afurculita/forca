@@ -8,7 +8,7 @@ import {
   waitForActiveWorktree,
   waitForSessionReady
 } from '../desktop/renderer-probes/store'
-import { closeToasts, makeSecondProject } from './spaces-e2e-helpers'
+import { closeToasts, makeSecondProject } from './spaces-e2e-setup'
 
 // Forca fork only (fleet/plans/link-routing.md, step 7): a link opens in the one profile signed in
 // to its site, a meeting link also opens the project its calendar event names with its notes, and

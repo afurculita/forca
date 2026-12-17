@@ -1,7 +1,7 @@
 import { createServer, type Server } from 'node:http'
 import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
-import { makeShapeStub, openPage, setUpShapes, shot } from './reading-shapes-helpers'
+import { makeShapeStub, openPage, setUpShapes, shot } from './reading-shapes-e2e-setup'
 
 // Forca fork only (fleet/plans/wikipedia.md, "Images"): a wiki article's pictures read the way
 // Wikiwand shows them: a cover banner under the title, sharp pictures beside the text, galleries as

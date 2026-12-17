@@ -1,6 +1,6 @@
 import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
-import { openPage } from './reading-shapes-helpers'
+import { openPage } from './reading-shapes-e2e-setup'
 
 // Forca fork only (fleet/plans/hacker-news.md): the Hacker News tools on the live page. The browser's
 // session answers https://news.ycombinator.com/ with small local pages that copy Hacker News's
