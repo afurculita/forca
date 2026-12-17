@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store'
+import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import type { ForcaContainerView } from '../../../../../shared/fleet/browser-containers'
 import type { FleetAppStateSummary } from '../../../../../shared/fleet/app-states'
 import { createContainer, parentProfileOf } from '../containers/container-actions'
@@ -70,7 +71,7 @@ function pageLoaded(workspaceId: string, pageId: string): Promise<boolean> {
       resolve(loaded)
     }
     const timer = setTimeout(() => finish(false), PAGE_LOAD_TIMEOUT_MS)
-    const unsubscribe = useAppStore.subscribe(() => {
+    const unsubscribe = subscribeAppStoreKeys(['browserPagesByWorkspace'], () => {
       if (ready()) {
         finish(true)
       }
