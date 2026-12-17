@@ -18,6 +18,7 @@ import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdow
 import { ShareRowMenuItem } from '../../chat-rooms/ShareRowMenuItem'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import {
   canMoveTabToNewPaneColumn,
   moveTabToNewPaneColumn
@@ -200,7 +201,9 @@ export function TabRowMenuItems({
               owner={getWorkspaceFileRevealOwner(state, worktreeId, {})}
             />
           ) : null}
-          <DropdownMenuItem onSelect={() => void window.api.shell.openUrl(page.url)}>
+          <DropdownMenuItem
+            onSelect={() => openAppHttpLink(page.url, { worktreeId, destination: 'system' })}
+          >
             <Globe className={ICON} />
             Open in Default Browser
           </DropdownMenuItem>
