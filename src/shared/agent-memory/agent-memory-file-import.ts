@@ -96,7 +96,9 @@ export function markdownLines(content: string): string[] {
   return lines
 }
 
-function finish(found: { text: string; kind: BotMemoryKind | null }[]): FileImportFacts {
+export function finishImportFacts(
+  found: { text: string; kind: BotMemoryKind | null }[]
+): FileImportFacts {
   const facts: string[] = []
   let dropped = 0
   const seen = new Set<string>()
@@ -115,7 +117,7 @@ function finish(found: { text: string; kind: BotMemoryKind | null }[]): FileImpo
 
 /** An instruction file's lines: those that read as orders are rules, the rest plain facts. */
 export function instructionFileFacts(content: string): FileImportFacts {
-  return finish(
+  return finishImportFacts(
     markdownLines(content).map((text) => ({ text, kind: RULE_START.test(text) ? 'rule' : 'fact' }))
   )
 }
@@ -129,7 +131,8 @@ const words = (slug: string): string => {
 }
 
 // Claude marks each line with how it knows it, and some exports add a date in brackets.
-const strip = (text: string): string => text.replace(/^(?:\[[^\]]{1,24}\]\s*[-–:]?\s*)+/, '').trim()
+export const stripImportMarks = (text: string): string =>
+  text.replace(/^(?:\[[^\]]{1,24}\]\s*[-–:]?\s*)+/, '').trim()
 
 function profileLine(text: string): string {
   const match = /^([a-z_]{2,24}):\s*(.+)$/.exec(text)
@@ -142,7 +145,7 @@ function claudeMemoryFile(file: ImportedFile): { text: string; kind: BotMemoryKi
   const parts = file.path.split('/').filter(Boolean)
   const name = (parts.at(-1) ?? '').toLowerCase()
   const folder = (parts.at(-2) ?? '').toLowerCase()
-  const lines = markdownLines(file.text).map(strip).filter(Boolean)
+  const lines = markdownLines(file.text).map(stripImportMarks).filter(Boolean)
   if (name === 'profile.md') {
     return lines.map((text) => ({ text: profileLine(text), kind: null }))
   }
@@ -201,5 +204,5 @@ export function claudeExportFacts(files: readonly ImportedFile[]): FileImportFac
       found.push(...claudeMemoryFile(file))
     }
   }
-  return finish(found)
+  return finishImportFacts(found)
 }

@@ -7,6 +7,7 @@ import {
   findAgentMemoryFiles,
   importAgentMemoryFiles,
   importClaudeExport,
+  importPastedMemory,
   readClaudeExport
 } from './agent-memory-file-import-run'
 
@@ -36,7 +37,10 @@ beforeEach(async () => {
   process.env.HOME = join(base, 'home')
   delete process.env.CODEX_HOME
   queued.length = 0
-  await put(join(base, 'home', '.claude', 'CLAUDE.md'), '- Never commit secrets\n- Prefer pnpm over npm\n')
+  await put(
+    join(base, 'home', '.claude', 'CLAUDE.md'),
+    '- Never commit secrets\n- Prefer pnpm over npm\n'
+  )
   await put(join(base, 'garden', 'AGENTS.md'), '# Garden\n\n- Run the tests with pnpm test\n')
   await put(join(base, 'outside', 'CLAUDE.md'), '- Secret line\n')
 })
@@ -99,5 +103,24 @@ describe('file import', () => {
       Array.from({ length: 501 }, (_, i) => [`m/${i}.md`, strToU8('- [stated] a line of text\n')])
     )
     await expect(readClaudeExport('big.zip', zipSync(many))).rejects.toThrow('too large')
+  })
+})
+
+describe('paste import', () => {
+  it('queues a pasted answer into You, named after the AI it came from', async () => {
+    const outcome = await importPastedMemory(memory, {
+      text: '## Preferences\n- [unknown] - Writes in British English',
+      from: 'chatgpt'
+    })
+    expect(outcome).toEqual({ files: 1, queued: 1, skipped: 0 })
+    expect(queued).toEqual([
+      { scope: 'you', fact: 'Prefers: Writes in British English', source: 'paste chatgpt' }
+    ])
+  })
+
+  it('refuses a paste with nothing to import', async () => {
+    await expect(
+      importPastedMemory(memory, { text: 'Sorry, I have no memory.', from: 'gemini' })
+    ).rejects.toThrow('Found no lines')
   })
 })

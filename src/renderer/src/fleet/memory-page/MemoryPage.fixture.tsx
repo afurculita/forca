@@ -323,6 +323,7 @@ const importRpc = {
   ],
   files: async () => ({ files: 2, queued: 21, skipped: 4 }),
   file: async () => ({ files: 1, queued: 3, skipped: 0 }),
+  paste: async () => ({ files: 1, queued: 12, skipped: 1 }),
   claude: async () => ({ files: 6, queued: 24, skipped: 2 })
 }
 
