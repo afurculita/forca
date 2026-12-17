@@ -37548,7 +37548,8 @@
       "under": "Opens under {{name}}",
       "altHint": "Hold ⌥ to open it in a new room",
       "landsHere": "Lands here",
-      "landsNewRoom": "New room"
+      "landsNewRoom": "New room",
+      "recent": "Recent setups"
     },
     "sidebarCommands": {
       "edit": "Edit",

@@ -52,10 +52,7 @@ test('the open chat is active in the sidebar, and a page a plain chat opened sit
     await turnSpacesOn(orcaPage)
 
     // A native chat, picked as a plain chat before its first message.
-    await orcaPage
-      .getByRole('button', { name: 'New tab', exact: true })
-      .last()
-      .click({ force: true })
+    await orcaPage.getByTestId('sidebar-start-box').click()
     await orcaPage
       .getByRole('menuitem', { name: /^Claude(?:\s|$)/ })
       .first()

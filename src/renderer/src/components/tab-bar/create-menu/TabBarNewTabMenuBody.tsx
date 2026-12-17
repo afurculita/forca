@@ -17,6 +17,7 @@ import type { Bot } from '../../../../../shared/bot-types'
 import type { BotGroup } from '../../../../../shared/bots/bot-group'
 import { botHomeOffers, type BotNewChatAgent } from '../../../../../shared/bots/bot-agent-choices'
 import type { BuiltInWindowsTerminalShell } from '../../../../../shared/shell/launch/windows-terminal-shell'
+import { StartBoxRecentSetups } from '@/fleet/start-box/StartBoxRecentSetups'
 
 /** A teammate's: what the owner's computer offers, read while the menu is open. */
 export type SharedBotMenuOptions = {
@@ -222,13 +223,17 @@ export const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
           {bot ? (
             <OpenAgentSettingsMenuItem variant="create" />
           ) : (
-            <ProjectedAgentMenuItems
-              model={agentMenu}
-              pickerInventory={agentPickerInventory}
-              onSelectPickerAgent={selectPickerAgent}
-              hidePickerSearch={!terminalOnly && Boolean(onOpenEntry)}
-              runLaunch={launchAgentRow}
-            />
+            <>
+              {/* Forca fork: the Start box's recent agent setups (fleet/plans/launcher-sidebar.md). */}
+              <StartBoxRecentSetups model={agentMenu} runLaunch={launchAgentRow} />
+              <ProjectedAgentMenuItems
+                model={agentMenu}
+                pickerInventory={agentPickerInventory}
+                onSelectPickerAgent={selectPickerAgent}
+                hidePickerSearch={!terminalOnly && Boolean(onOpenEntry)}
+                runLaunch={launchAgentRow}
+              />
+            </>
           )}
         </>
       ) : null}

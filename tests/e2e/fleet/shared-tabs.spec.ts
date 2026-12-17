@@ -451,7 +451,13 @@ test('agents can only read a shared terminal until the person lets them type', a
     worktreeId
   )
   await head.locator('[data-room-view-add]').click()
-  await orcaPage.getByRole('menuitem', { name: 'New terminal' }).click()
+  // The header's + aims the sidebar Start box (fleet/plans/launcher-sidebar.md).
+  await orcaPage
+    .getByRole('menu')
+    .last()
+    .getByRole('button', { name: 'New Terminal', exact: true })
+    .first()
+    .click()
   let terminalTabId = ''
   await expect
     .poll(async () => {

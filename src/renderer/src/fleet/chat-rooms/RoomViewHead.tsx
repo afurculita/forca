@@ -34,6 +34,7 @@ import { closeTabWithSharedToast } from './shared-tab-close'
 import { workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
 import { TabIcon } from '../browser/sidebar-tabs/PageIcon'
+import { openStartBox, useStartBox } from '../start-box/start-box-store'
 
 const ICON_BUTTON =
   'grid size-6 shrink-0 place-items-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring'
@@ -108,7 +109,7 @@ export function RoomViewHead({
       {tab ? (
         <Crumbs ancestors={ancestors} byId={byId} pages={pages} current={tab} onShow={show} />
       ) : null}
-      <OpenFromMenu worktreeId={worktreeId} groupId={groupId} />
+      <OpenFromMenu worktreeId={worktreeId} groupId={groupId} viewTabId={activeTabId} />
       {/* Upstream marks window-drag areas this way; the buttons around it stay clickable. */}
       <div
         className="h-full min-w-4 flex-1"
@@ -233,8 +234,31 @@ function Crumbs({
 }
 
 /** + : a new page or terminal in this pane, under the view showing here. */
-function OpenFromMenu({ worktreeId, groupId }: { worktreeId: string; groupId: string }) {
+function OpenFromMenu({
+  worktreeId,
+  groupId,
+  viewTabId
+}: {
+  worktreeId: string
+  groupId: string
+  viewTabId: string | null
+}) {
   const t = useTranslate()
+  // While the sidebar Start box is on screen, + aims it at this view instead of a menu of its own.
+  const startBox = useStartBox((state) => state.anchor !== null)
+  if (startBox) {
+    return (
+      <button
+        type="button"
+        data-room-view-add=""
+        aria-label={t('fleet.chatRooms.tree.openFrom', 'Open something from here')}
+        className={ICON_BUTTON}
+        onClick={() => openStartBox(viewTabId)}
+      >
+        <Plus className="size-3.5" />
+      </button>
+    )
+  }
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
