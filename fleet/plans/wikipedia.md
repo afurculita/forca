@@ -173,8 +173,9 @@ coordinates by its title) gets a map as the cover's last tile, or as the whole b
 picture is big enough, zoomed by the kind of place; a click opens it on OpenStreetMap. The map
 comes from Wikimedia's map server, which only draws for Wikimedia sites, so the page fetches it
 and hands it over as a data: address (`reading-wiki-map.ts`); other wikis get a map only when
-their page names a map server. Not yet: the paper shape's figures. e2e:
-`reading-wiki-images.spec.ts`.
+their page names a map server. The paper shape's figure strip uses the same sharp copies: a
+tile's picture opens the viewer, its caption goes to the figure in the text. e2e:
+`reading-wiki-images.spec.ts`, `reading-paper-news.spec.ts`.
 
 ## Risks
 

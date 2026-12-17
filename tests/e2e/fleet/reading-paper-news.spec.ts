@@ -55,14 +55,23 @@ test('a paper shows its abstract, key result, figures and glossary', async ({ or
       .poll(() => screenOffset(view, 'Readers in the calm'), { timeout: 5000 })
       .toBeLessThan(60)
 
-    // Figures: a strip that goes to each figure, which stays in place in the text.
+    // Figures: a strip whose captions go to each figure, which stays in place in the text, and
+    // whose pictures open the full-screen viewer there.
     const tiles = view.locator('[data-reading-figure-tile]')
     await expect(tiles).toHaveCount(3)
     await expect(tiles.nth(2)).toContainText('Figure 3: Self-reported fatigue')
     const third = (await tiles.nth(2).getAttribute('data-reading-figure-tile')) ?? ''
     await toTop(view)
-    await tiles.nth(2).click()
+    await tiles.nth(2).locator('[data-reading-figure-caption]').click()
     await expect.poll(() => idOffset(view, third), { timeout: 5000 }).toBeLessThan(60)
+    await toTop(view)
+    await tiles.nth(1).locator('[data-reading-figure-view]').click()
+    const viewer = orcaPage.locator('[data-reading-lightbox]')
+    await expect(viewer.locator('[data-reading-lightbox-count]')).toHaveText('2 of 3')
+    await expect(viewer.locator('[data-reading-lightbox-caption]')).toContainText('Figure 2')
+    await orcaPage.keyboard.press('Escape')
+    await expect(viewer).toHaveCount(0)
+    await expect(view).toBeVisible()
     await expect(view.locator('figure[data-reading-block] img')).toHaveCount(3)
 
     // The glossary is model text, marked AI; each term goes to where it is first used.
