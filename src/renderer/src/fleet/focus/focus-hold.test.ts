@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { holdAgentNoticeForFocus } from './focus-hold'
-import { useFocus } from './focus-store'
+import { heldNoticesInOrder, heldQuestionCount, useFocus } from './focus-store'
 
 describe('holdAgentNoticeForFocus', () => {
   beforeAll(() => {
@@ -30,16 +30,14 @@ describe('holdAgentNoticeForFocus', () => {
   })
 
   it('holds a finished agent as one line per pane, newest wins', () => {
-    useFocus
-      .getState()
-      .start({
-        mood: 'deep',
-        minutes: 25,
-        task: '',
-        quietAgents: true,
-        blockSites: false,
-        locked: false
-      })
+    useFocus.getState().start({
+      mood: 'deep',
+      minutes: 25,
+      task: '',
+      quietAgents: true,
+      blockSites: false,
+      locked: false
+    })
     const now = new Date('2026-12-16T20:01:00Z').getTime()
     const base = {
       source: 'agent-task-complete' as const,
@@ -60,42 +58,56 @@ describe('holdAgentNoticeForFocus', () => {
   })
 
   it('leaves a notice Settings turn off alone (bells are off by default)', () => {
-    useFocus
-      .getState()
-      .start({
-        mood: 'deep',
-        minutes: 25,
-        task: '',
-        quietAgents: true,
-        blockSites: false,
-        locked: false
-      })
+    useFocus.getState().start({
+      mood: 'deep',
+      minutes: 25,
+      task: '',
+      quietAgents: true,
+      blockSites: false,
+      locked: false
+    })
     expect(holdAgentNoticeForFocus({ source: 'terminal-bell', paneKey: 'tab-1:leaf-1' })).toBe(
       false
     )
     expect(useFocus.getState().held).toEqual({})
   })
 
-  it('lets a waiting agent through', () => {
-    useFocus
-      .getState()
-      .start({
-        mood: 'deep',
-        minutes: 25,
-        task: '',
-        quietAgents: true,
-        blockSites: false,
-        locked: false
+  it('holds an agent asking you something as a question', () => {
+    useFocus.getState().start({
+      mood: 'deep',
+      minutes: 25,
+      task: '',
+      quietAgents: true,
+      blockSites: false,
+      locked: false
+    })
+    expect(
+      holdAgentNoticeForFocus({
+        source: 'agent-task-complete',
+        agentState: 'waiting',
+        paneKey: 'tab-1:leaf-1'
       })
-    expect(holdAgentNoticeForFocus({ source: 'agent-task-complete', agentState: 'waiting' })).toBe(
-      false
-    )
+    ).toBe(true)
     expect(
       holdAgentNoticeForFocus({
         source: 'agent-task-complete',
         agentState: 'done',
-        agentPendingPrompt: { question: 'Which one?' }
+        agentPendingPrompt: { question: 'Which one?' },
+        paneKey: 'tab-2:leaf-1'
       })
-    ).toBe(false)
+    ).toBe(true)
+    const { held } = useFocus.getState()
+    expect(heldQuestionCount(held)).toBe(2)
+    expect(heldNoticesInOrder(held).map((notice) => notice.kind)).toEqual(['question', 'question'])
+
+    // Answered, it finishes: the newer notice replaces the question.
+    holdAgentNoticeForFocus({
+      source: 'agent-task-complete',
+      agentState: 'done',
+      paneKey: 'tab-1:leaf-1'
+    })
+    const after = useFocus.getState().held
+    expect(heldQuestionCount(after)).toBe(1)
+    expect(heldNoticesInOrder(after).map((notice) => notice.kind)).toEqual(['question', 'done'])
   })
 })

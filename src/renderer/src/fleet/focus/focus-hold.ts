@@ -1,5 +1,6 @@
 // Forca fork: agent quiet. While a focus session runs, agent notices (banner, sound, phone push,
-// tray dot) wait for the break card instead. An agent asking you something still gets through.
+// tray dot) wait for the break card instead. An agent asking you something waits too, but the focus
+// pill shows how many are asking, and the break card lists them first.
 import { useAppStore } from '@/store'
 import { isAgentNeedsInputAlert } from '../../../../shared/notifications/mobile-push-alert'
 import { getDefaultNotificationSettings } from '../../../../shared/notifications/notification-settings-defaults'
@@ -19,7 +20,10 @@ export const FOCUS_HELD_RESULT: NotificationDispatchResult = {
 
 const FAILED_OUTCOMES = new Set(['failure', 'interruption'])
 
-function heldKind(request: NotificationDispatchRequest): FocusHeldKind {
+function heldKind(request: NotificationDispatchRequest, needsInput: boolean): FocusHeldKind {
+  if (needsInput) {
+    return 'question'
+  }
   if (request.source === 'terminal-bell') {
     return 'bell'
   }
@@ -49,16 +53,17 @@ export function holdAgentNoticeForFocus(
     return false
   }
   const state = useFocus.getState()
-  if (!focusHoldsNotice(state.session, now, { source: request.source, needsInput })) {
+  if (!focusHoldsNotice(state.session, now, { source: request.source })) {
     return false
   }
-  // One line per agent: its newest news replaces the older one.
+  // One line per agent: its newest news replaces the older one (an answered question that ends in
+  // "finished" stops counting as a question).
   const id = request.paneKey ?? request.notificationId ?? request.attentionKey ?? `notice-${now}`
   state.hold({
     id,
     at: now,
     title: request.terminalTitle || request.worktreeLabel || request.repoLabel || 'Agent',
-    kind: heldKind(request),
+    kind: heldKind(request, needsInput),
     ...(request.worktreeId ? { worktreeId: request.worktreeId } : {}),
     ...(request.paneKey ? { paneKey: request.paneKey } : {})
   })
