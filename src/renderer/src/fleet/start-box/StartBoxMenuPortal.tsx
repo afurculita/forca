@@ -87,7 +87,13 @@ export function StartBoxMenuPortal({
     >
       {createPortal(
         <DropdownMenuTrigger asChild>
-          <span aria-hidden className="pointer-events-none absolute inset-0" />
+          {/* A point just right of the box's top: the menu opens beside the sidebar, so the
+              tree and its dashed "lands here" row stay in view. */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute top-0 h-0 w-0"
+            style={{ insetInlineStart: 'calc(100% + 14px)' }}
+          />
         </DropdownMenuTrigger>,
         anchor
       )}

@@ -4,6 +4,7 @@ import {
   START_BOX_PLACEMENT_MS,
   livePlacement,
   placeStartBoxTab,
+  startBoxPane,
   type StartBoxPlacement
 } from './start-box-placement-model'
 
@@ -132,5 +133,19 @@ describe('placeStartBoxTab', () => {
     expect(
       placeStartBoxTab({ ...base, tab: shownPage, parentTab: shownPage, parentShared: false })
     ).toEqual({ kind: 'default' })
+  })
+})
+
+describe('startBoxPane', () => {
+  const room = { left: 'chat-pane', right: 'view-pane' }
+  it('uses the focused pane, or the picked row pane', () => {
+    expect(startBoxPane({ focused: 'p1', room: null })).toBe('p1')
+    expect(startBoxPane({ focused: 'p1', targetGroup: 'p2', room: null })).toBe('p2')
+    expect(startBoxPane({ focused: null, room: null })).toBeNull()
+  })
+  it('sends what a room chat pane would get to the room right side', () => {
+    expect(startBoxPane({ focused: 'chat-pane', room })).toBe('view-pane')
+    expect(startBoxPane({ focused: 'view-pane', room })).toBe('view-pane')
+    expect(startBoxPane({ focused: 'view-pane', targetGroup: 'chat-pane', room })).toBe('view-pane')
   })
 })

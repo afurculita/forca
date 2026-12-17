@@ -23,6 +23,8 @@ import { giveSharedTabToRoom } from './shared-tab-actions'
 import { workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
 import { ChatRoomTreeRow, ROOM_TREE_ROW, roomTreeIndent } from './ChatRoomTreeRow'
+import { StartBoxLandingRow } from '../start-box/StartBoxLandingRow'
+import { useStartBoxLanding } from '../start-box/use-start-box-landing'
 import '../browser/sidebar-tabs/active-glass.css'
 
 /**
@@ -144,6 +146,8 @@ function ChatRoomTreeBody({
   const sharedCount = useChatTabOwners((s) =>
     room ? Object.keys(workspaceOwners(s.byWorkspace, worktreeId).shared).length : 0
   )
+  // Forca fork: while the Start box is open, a dashed row shows where its new view lands.
+  const landing = useStartBoxLanding(worktreeId)
   const show = (tabId: string): void => showChatTab(worktreeId, chatTab.id, tabId, room)
   // A shared row dropped on the room's own rows is given to this room.
   const giveDrop = roomRowDropProps(
@@ -159,6 +163,9 @@ function ChatRoomTreeBody({
       <div role="group" className="flex flex-col" {...giveDrop}>
         {room ? (
           <ChatRoomSharedGroup worktreeId={worktreeId} selected={selected} onSelect={show} />
+        ) : null}
+        {landing && !landing.newRoom && landing.parentTabId === chatTab.id ? (
+          <StartBoxLandingRow indent={roomTreeIndent(0)} newRoom={false} />
         ) : null}
         {tree.rows.map((row) => {
           if (row.kind === 'more') {
@@ -192,6 +199,9 @@ function ChatRoomTreeBody({
                 room={room}
                 onSelect={() => show(tab.id)}
               />
+              {landing && !landing.newRoom && landing.parentTabId === tab.id ? (
+                <StartBoxLandingRow indent={roomTreeIndent(row.depth + 1)} newRoom={false} />
+              ) : null}
             </div>
           ) : null
         })}

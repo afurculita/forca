@@ -36,6 +36,7 @@ import { captureWorkspaceEmptiedReaction } from '../../lib/workspace/tabs/close/
 import { isFocusKeepingPress } from '@/lib/overlay-interaction/focus-keeping-press'
 import { dispatchWorkspaceTabCommand } from '@/lib/workspace/tabs/workspace-tab-commands'
 import { useChatRoomStripCover } from '@/fleet/chat-rooms/ChatRoomHeaderControls'
+import { StartBoxHiddenStrip, useStartBoxTargetsPane } from '@/fleet/start-box/StartBoxHiddenStrip'
 import { SharedTabContentLine } from '@/fleet/chat-rooms/SharedTabContentLine'
 import { closeRoomRightPane } from '@/fleet/chat-rooms/room-pane-close'
 
@@ -181,6 +182,8 @@ export default function TabGroupPanel({
     reservedRightWidth
   })
 
+  const startBoxHere = useStartBoxTargetsPane(groupId)
+
   const focusGroup = useCallback(() => {
     useAppStore.getState().focusGroup(worktreeId, groupId)
   }, [groupId, worktreeId])
@@ -257,7 +260,28 @@ export default function TabGroupPanel({
     >
       {/* Each visible split needs its own strip; hidden workspaces keep only a height-preserving spacer so body overlay anchors stay exact with zero strip subscriptions. */}
       {isVisible && chatRoomBar ? (
-        chatRoomBar
+        <>
+          {chatRoomBar}
+          {/* Forca fork: the Start box opens this pane's "+" menu, which lives in its strip. */}
+          {startBoxHere ? (
+            <StartBoxHiddenStrip>
+              <TabGroupHeaderStrip
+                groupId={groupId}
+                worktreeId={worktreeId}
+                isFocused={isFocused}
+                hasSplitGroups={hasSplitGroups}
+                isTopEdge={isTopEdge}
+                isShellTopStrip={isShellTopStrip}
+                reservedRightWidth={reservedRightWidth}
+                reserveClosedExplorerToggleSpace={reserveClosedExplorerToggleSpace}
+                reserveCollapsedSidebarHeaderSpace={reserveCollapsedSidebarHeaderSpace}
+                leading={stripLeading}
+                trailing={stripTrailing}
+                hoveredTabInsertion={hoveredTabInsertion}
+              />
+            </StartBoxHiddenStrip>
+          ) : null}
+        </>
       ) : isVisible || quickCommandEditorOpen ? (
         <TabGroupHeaderStrip
           groupId={groupId}
