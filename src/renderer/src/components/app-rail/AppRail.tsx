@@ -237,6 +237,8 @@ export function AppRail({
       // Forca fork: the Memory page.
       case 'memory':
         return t('fleet.memoryPage.title', 'Memory')
+      case 'focus':
+        return t('fleet.focus.pageTitle', 'Focus')
       case 'automations':
         return t('auto.components.sidebar.SidebarNav.f323383e9a', 'Automations')
       case 'artifacts':

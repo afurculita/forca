@@ -116,7 +116,13 @@ test('focus page: the day, parked tabs and the new tab line', async ({ orcaPage 
     ...focus,
     session: { ...running, startedAt: running.startedAt - 20 * 60_000 }
   })
-  await pill.click()
+  // The new tab's address bar can take focus just after a click and close the popover; open it again.
+  await expect(async () => {
+    if (!(await popover.isVisible())) {
+      await pill.click()
+    }
+    await expect(popover.locator('[data-forca-focus-end]')).toBeVisible({ timeout: 2_000 })
+  }).toPass()
   await popover.locator('[data-forca-focus-end]').click()
   await expect
     .poll(() =>
@@ -143,7 +149,13 @@ test('focus page: the day, parked tabs and the new tab line', async ({ orcaPage 
   await popover.locator('[data-forca-focus-open-page]').click()
   const page = orcaPage.locator('[data-forca-focus-page]')
   await expect(page).toHaveAttribute('data-forca-focus-page', 'now')
-  await expect(page.locator('[data-forca-focus-today]')).toContainText('20m')
+  // Just after midnight only the part of the session since midnight counts as today.
+  const midnight = new Date()
+  midnight.setHours(0, 0, 0, 0)
+  const justAfterMidnight = Date.now() - midnight.getTime() < 25 * 60_000
+  await expect(page.locator('[data-forca-focus-today]')).toContainText(
+    justAfterMidnight ? /\d+m/ : '20m'
+  )
   const parked = page.locator('[data-forca-focus-parked="2"]')
   await expect(parked).toContainText('Page one')
   await expect(parked).toContainText('Page two')
@@ -169,4 +181,17 @@ test('focus page: the day, parked tabs and the new tab line', async ({ orcaPage 
   await expect
     .poll(() => browserTitles(orcaPage), { timeout: 20_000 })
     .toEqual(expect.arrayContaining(['Page one', 'Page two', 'Page three']))
+})
+
+test('focus page: the app rail has a Focus button that opens it', async ({ orcaPage }) => {
+  await waitForSessionReady(orcaPage)
+  await orcaPage.evaluate(async () => {
+    await window.__store!.getState().updateSettings({ experimentalAppRail: true })
+  })
+  const button = orcaPage.locator('[data-app-rail-item="focus"]')
+  await expect(button).toBeVisible()
+  await button.click()
+  await expect(orcaPage.locator('[data-forca-focus-page="now"]')).toBeVisible()
+  // The page is a window over the app: the view under it stays where it was.
+  expect(await orcaPage.evaluate(() => window.__store!.getState().activeView)).not.toBe('focus')
 })

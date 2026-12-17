@@ -1,6 +1,15 @@
 // Forca fork: the rail pages' icons, moved out of AppRail.tsx to make room for the Memory page.
 // The list rows' icons, so the rail reads the same.
-import { Blocks, BookOpen, Brain, CalendarClock, Files, List, Smartphone } from 'lucide-react'
+import {
+  Blocks,
+  BookOpen,
+  Brain,
+  CalendarClock,
+  Files,
+  List,
+  Smartphone,
+  Target
+} from 'lucide-react'
 import type { AppRailDestinationId } from './app-rail-layout'
 
 export function appRailDestinationIcon(
@@ -15,6 +24,8 @@ export function appRailDestinationIcon(
       return <List {...props} />
     case 'memory':
       return <Brain {...props} />
+    case 'focus':
+      return <Target {...props} />
     case 'automations':
       return <CalendarClock {...props} />
     case 'artifacts':

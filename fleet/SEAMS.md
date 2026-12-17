@@ -1006,6 +1006,20 @@ card covers the tab. All of it is in `src/renderer/src/fleet/focus/`, `src/main/
 | `src/renderer/src/components/terminal/workbench/WorkspacePaneOverlayLayers.tsx`                     | `<FocusSiteLayer worktreeId={worktreeId} isVisible={isVisible} />` after `<ReadingLayer>`, plus the import | Re-add it next to the reading layer.                 |
 | `src/renderer/src/components/browser-pane/assemble-chrome/toolbar/browser-toolbar-menu-dropdown.tsx` | `<FocusSiteMenuItem>` after `<SiteThemeMenuItem>`, same condition, plus the import          | Re-add it under the Site theme item in the ⋯ menu.   |
 
+## Focus button on the app rail (fleet/plans/focus-tools.md, decided questions)
+
+A Focus rail item after Memory opens the Focus page, which is a window over the app (`openFocusPage('now')`), not
+a page view. So `activeView` is never `'focus'`, and the button is never shown as the current page. It can be hidden
+from Customize like the others (`showFocusButton`). E2E: `tests/e2e/fleet/focus-page.spec.ts`.
+
+| Upstream file                                                                  | Our change                                                                                                                                                                  | If it conflicts                                            |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `src/renderer/src/components/app-rail/app-rail-layout.ts`, `AppRailButton.tsx` | `'focus'` after `'memory'` in `APP_RAIL_DESTINATION_IDS` and `APP_RAIL_ITEM_IDS`                                                                                            | Re-add after Memory.                                       |
+| `src/renderer/src/components/app-rail/app-rail-destinations.ts`                | A `focus` entry in `DESTINATION_VISIBLE` (`showFocusButton` not off), `DESTINATION_SETTING` (and the key union) and `DESTINATION_OPEN` (`openFocusPage('now')`); the import | Re-add the three entries next to Memory's.                 |
+| `src/renderer/src/components/app-rail/AppRail.tsx`                             | A `'focus'` case in `destinationLabel` (`fleet.focus.pageTitle`)                                                                                                            | Re-add after the Memory case.                              |
+| `src/shared/settings/global-settings-base.ts`                                  | `showFocusButton?: boolean` after `showMemoryButton`                                                                                                                        | Re-add the line.                                           |
+| `src/renderer/src/lib/app-commands/app-command-handlers.rail-page.test.ts`     | The list-command test loops over `RAIL_PAGE_IDS` (the destinations without `'focus'`), since Focus opens no page                                                            | Keep upstream's test and filter `'focus'` out of its loop. |
+
 ## Start box in the sidebar
 
 `fleet/plans/launcher-sidebar.md`. The code is in `src/renderer/src/fleet/start-box/`. The sidebar box
