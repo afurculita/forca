@@ -16,6 +16,8 @@ import { sliceAtCodeUnitLimit } from '../../../../../../shared/text/surrogate-sa
 import { copyFailedGrabToastMessage } from '../../annotate/grab/grab-toast-messages'
 import type { BrowserPageContextMenuState } from '../../describe-page/browser-page-types'
 import { BrowserPageExtensionMenuItems } from '../extensions/browser-page-extension-menu-items'
+// Forca fork: Copy Link Address copies the link without tracking parameters (ad blocking, step 6).
+import { copyCleanLink } from '@/fleet/adblock/copy-clean-link'
 
 // Programmatic menu focus represents keyboard navigation, so use focus rather than focus-visible.
 const MENU_ITEM_CLASS =
@@ -182,9 +184,9 @@ function buildMenuSections(
         t('auto.components.browser.pane.BrowserPane.8ce4f6b12e', 'Open Link In Default Browser'),
         linkUrl
       ),
-      copyItem(
+      item(
         t('auto.components.browser.pane.BrowserPane.efb0e8f7f3', 'Copy Link Address'),
-        linkUrl
+        () => void copyCleanLink(linkUrl)
       )
     ])
   }

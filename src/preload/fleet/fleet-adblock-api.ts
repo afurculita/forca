@@ -11,6 +11,7 @@ export const fleetAdblockApi: FleetAdblockApi = {
   setSite: (pageUrl, on) => ipcRenderer.invoke(FLEET_ADBLOCK_CHANNELS.site, pageUrl, on),
   updateLists: () => ipcRenderer.invoke(FLEET_ADBLOCK_CHANNELS.updateLists),
   counts: (webContentsIds) => ipcRenderer.invoke(FLEET_ADBLOCK_CHANNELS.counts, webContentsIds),
+  cleanLink: (url) => ipcRenderer.invoke(FLEET_ADBLOCK_CHANNELS.cleanLink, url),
   onChanged: (listener) => {
     const handler = (): void => listener()
     ipcRenderer.on(FLEET_ADBLOCK_CHANNELS.changed, handler)
