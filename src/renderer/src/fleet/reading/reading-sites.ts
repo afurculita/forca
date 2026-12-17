@@ -1,6 +1,7 @@
 // Forca fork: per-site memory for reading mode (fleet/plans/reading-mode.md, rule 5 and step 3).
 // Pure rules only: the site key of an address, reading and capping the stored list, and which ways
 // of leaving the view keep a site. Nothing here leaves the machine.
+import { siteKeyOf } from '../../../../shared/fleet/site-themes/site-theme-table'
 import { READING_SHAPES, type ReadingShape } from '../../../../shared/fleet/reading/reading-plan'
 import { parseSiteLook, type SiteLook } from './site-themes/site-look'
 
@@ -29,17 +30,7 @@ export type ReadingLeave = 'purpose' | 'link' | 'navigate' | 'tab-closed'
 
 /** The site of a web address: its host, lowercased, without a leading `www.`. Null for others. */
 export function readingSiteKey(url: string): string | null {
-  let parsed: URL
-  try {
-    parsed = new URL(url)
-  } catch {
-    return null
-  }
-  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-    return null
-  }
-  const host = parsed.hostname.toLowerCase().replace(/^www\./, '')
-  return host || null
+  return siteKeyOf(url)
 }
 
 /** Leaving while still in the view keeps the site; Esc, ⌥R or the book forgets it. */

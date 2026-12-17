@@ -32,11 +32,17 @@ and colors, plus small site touches. The person decides, per site, how the site 
 - **Hacker News extras** (`site-theme-guest.ts`): replies deeper than a level fold behind
   "N more replies" (default 4), and the poster's name is marked in the comments. The script undoes
   its last run first, so new options or "off" leave the page clean.
-- **Applying** (`use-site-theme-page.ts`): `webview.insertCSS` after each load (a new document
-  drops inserted styles), removed when the theme changes or turns off. The webview is looked up
-  inside the effect, not while rendering, because React Compiler keeps the first answer of a render
-  read. `site-theme-binding.ts` attaches again when the browser page list changes, so a webview made
-  late or again after a discard still gets the theme.
+- **Applying**: the CSS goes in at document start, before the page first draws (LOCAL-340).
+  The window works out the theme CSS for every site from the person's choices
+  (`site-theme-sync.ts`) and sends the table to main (`src/main/fleet/site-themes/site-theme-ipc.ts`)
+  again after each change. The browser pages' preload (`adblock-page.ts` calls
+  `site-theme-page.ts`, top frame only) asks main for its address's CSS at document start, puts it
+  in with `webFrame.insertCSS`, and swaps it in place when main says the table changed. The table
+  rules live in `src/shared/fleet/site-themes/site-theme-table.ts`: a site the person chose for uses
+  its own entry ('' is off), any other recipe site the recipe's default CSS.
+  `use-site-theme-page.ts` still runs the Hacker News script after each load through
+  `site-theme-binding.ts` (which also carries the calm pages' CSS); the webview is looked up inside
+  the effect, not while rendering, because React Compiler keeps the first answer of a render read.
 - **Controls**: "Aa" in the address bar (`SiteThemeButton.tsx`) shows where a theme is on or a
   recipe exists. It picks Original, Theme or Reading view, and sets size, font, width, colors and
   the recipe's own switches for that site, with "Reset this site's look". The browser ⋯ menu has a
@@ -46,7 +52,8 @@ and colors, plus small site touches. The person decides, per site, how the site 
 
 ## Checks
 
-Unit: `site-themes.test.ts` (recipe matching, choice rules, memory, CSS),
+Unit: `site-themes.test.ts` (recipe matching, choice rules, memory, CSS), `site-theme-sync.test.ts`
+(the table sent to main and the CSS each address gets),
 `site-theme-guest.test.ts` (fold, poster, undo, runs as source text). e2e:
 `tests/e2e/fleet/site-themes.spec.ts` (general theme from the ⋯ menu, Aa size and colors, kept
 after a reload, Original takes it off). Recipe sites match by host, so e2e cannot reach them; the
@@ -56,7 +63,5 @@ Hacker News theme was checked by hand on a real thread.
 
 Tracked as tasks under the goal:
 
-- LOCAL-340: insert the CSS at document start (session preload, like the ad blocker) so a load
-  never shows the unthemed page for a moment.
 - LOCAL-341: more recipes: Lobsters, Discourse forums, Stack Exchange, Hacker News lists (front page).
 - LOCAL-342: a mode picker per site in Settings, not only in "Aa".

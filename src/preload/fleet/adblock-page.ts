@@ -1,4 +1,5 @@
-// Forca fork: a session preload in every frame of browser pages (fleet/plans/adblock.md). At
+// Forca fork: a session preload in every frame of browser pages (fleet/plans/adblock.md). It also
+// puts site themes in at document start (site-theme-page.ts, fleet/plans/site-themes.md). At
 // document start it asks main, with one async request, for this page's hiding rules and page
 // scripts, and applies them as soon as the reply comes, normally before the page's own scripts
 // (YouTube needs that). Then it hides ad elements by class and id as the page adds them.
@@ -9,6 +10,7 @@ import {
 } from '../../shared/fleet/adblock/adblock-types'
 import { parseAdblockProceduralRules } from '../../shared/fleet/adblock/adblock-procedural'
 import { createAdblockProceduralRunner } from './adblock-procedural-run'
+import { startSiteThemePage } from './site-theme-page'
 
 const {
   ipcRenderer,
@@ -151,3 +153,4 @@ function start(): void {
 }
 
 start()
+startSiteThemePage(ipcRenderer, webFrame)
