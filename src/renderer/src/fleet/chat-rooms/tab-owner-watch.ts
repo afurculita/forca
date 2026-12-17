@@ -31,7 +31,12 @@ import { setChatRoomMode } from './chat-room-actions'
 import { registerFleetSpaces } from '../spaces/register-spaces'
 import { registerFleetAgentDrive } from '../agent-drive/register-agent-drive'
 import { registerRoomHistory } from './room-key-actions'
-import { linkNewTabToView, mayOpenFromView, noteTerminalClick } from './loose-tree-actions'
+import {
+  isFreeView,
+  linkNewTabToView,
+  mayOpenFromView,
+  noteTerminalClick
+} from './loose-tree-actions'
 import { useLooseTrees } from './loose-tree-store'
 import { bringAgentOpenedPageIntoRoom } from '../agent-drive/agent-drive-room-rule'
 import { offerToCloseChatTabs } from '../browser/sidebar-tabs/chat-close-offer'
@@ -112,9 +117,11 @@ function onTabsChanged(state: AppState, previous: AppState): void {
       // A click in a chat names the owner first, and the tab sits right under the chat. Else a
       // room on screen owns what lands on its right, under the view that was showing there.
       const clicked = claimChatClick(tabs)
-      const chat = clicked ?? chatRoomOwnerForNewTab(state, worktreeId, tab)
+      const from = clicked ? null : shownBefore(previous, worktreeId, tab)
+      // Opened from a page no chat owns, it stays out of the room, under that page (step 6).
+      const fromLoose = from !== null && isLooseOpener(before, worktreeId, from)
+      const chat = clicked ?? (fromLoose ? null : chatRoomOwnerForNewTab(state, worktreeId, tab))
       if (chat && chatKeyForTab(tab) !== chat) {
-        const from = clicked ? null : shownBefore(previous, worktreeId, tab)
         owners.link(worktreeId, tab.id, chat, 'user', { from })
       } else if (!chat) {
         // No chat took it: it may still sit under the view it was opened from (step 6).
@@ -147,6 +154,12 @@ function onTabsChanged(state: AppState, previous: AppState): void {
       }
     }
   }
+}
+
+/** Whether the view a new tab was opened from is a page, file or terminal no chat owns. */
+function isLooseOpener(before: readonly Tab[], worktreeId: string, tabId: string): boolean {
+  const opener = before.find((tab) => tab.id === tabId)
+  return !!opener && chatKeyForTab(opener) === null && isFreeView(worktreeId, tabId)
 }
 
 /** The tab that was on screen in the pane a new tab landed in, just before it came. */
