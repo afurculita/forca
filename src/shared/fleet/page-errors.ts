@@ -1,4 +1,5 @@
 import { isLocalPageUrl } from './local-pages'
+import type { FleetPageCheckApi } from './page-check'
 
 /** IPC for the error count on local tabs (LOCAL-262). */
 export const FLEET_PAGE_ERROR_CHANNELS = {
@@ -59,6 +60,8 @@ export type FleetPageErrorsApi = {
   /** Errors, failed requests and a screenshot of the page; null when the page is gone. */
   report: (browserPageId: string) => Promise<FleetPageErrorReport | null>
   onChanged: (listener: (counts: FleetPageErrorCounts) => void) => () => void
+  /** The page check after an agent's turn that changed files (LOCAL-268). */
+  check: FleetPageCheckApi
 }
 
 /** The line the in-page watcher logs (at debug level) for each failed request. */

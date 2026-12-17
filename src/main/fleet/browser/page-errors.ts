@@ -13,6 +13,7 @@ import {
 } from '../../../shared/fleet/page-errors'
 import { installPageErrorReport } from './page-error-report'
 import { installBuildStatusWatch } from './build-status'
+import { installPageCheck } from './page-check'
 
 // Forca fork (LOCAL-262): counts console errors and failed requests on pages served from this
 // Mac, per page load, and sends the counts to the app windows for the tab's red count.
@@ -156,8 +157,11 @@ export function installPageErrorWatch(): void {
     return id === null ? [] : (consoleByWebContentsId.get(id) ?? [])
   })
   installBuildStatusWatch(WATCH_WORLD_ID)
-  installPageErrorReport((webContentsId) => ({
+  const kept = (webContentsId: number) => ({
     consoleErrors: consoleByWebContentsId.get(webContentsId) ?? [],
     failedRequests: failedByWebContentsId.get(webContentsId) ?? []
-  }))
+  })
+  installPageErrorReport(kept)
+  // The page check after agent edits reads the same kept errors (LOCAL-268).
+  installPageCheck(kept)
 }

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { FleetPageErrorCounts } from '../../../../../shared/fleet/page-errors'
 import { registerFleetElementSource } from '../element-source/element-source-open'
+import { installPageCheckObserver } from '../page-check/page-check-observer'
 
 // Forca fork (LOCAL-262): error counts per browser page, sent by main (src/main/fleet/browser/page-errors.ts).
 
@@ -22,8 +23,8 @@ function apply(event: FleetPageErrorCounts): void {
 
 /**
  * Listens for counts from main. Called once when the window starts. Also starts the other
- * local-page listener, Option+click to open an element's source (LOCAL-267), so the upstream
- * bridge keeps a single fork line for both.
+ * local-page listeners, Option+click to open an element's source (LOCAL-267) and the page check
+ * after agent edits (LOCAL-268), so the upstream bridge keeps a single fork line for all.
  */
 export function registerFleetPageErrors(): () => void {
   const api = window.api.fleet?.pageErrors
@@ -32,10 +33,12 @@ export function registerFleetPageErrors(): () => void {
   }
   void api.list().then((all) => all.forEach(apply))
   const stopSource = registerFleetElementSource()
+  const stopCheck = installPageCheckObserver()
   const stopCounts = api.onChanged(apply)
   return () => {
     stopCounts()
     stopSource()
+    stopCheck()
   }
 }
 

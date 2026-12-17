@@ -1,6 +1,7 @@
 // Forca fork only: a fake `claude` in stream-json mode that asks for the two prompts the chat must
 // show. A prompt with "approve-me" gets a Bash permission request with a localSettings suggestion; one
-// with "elicit-me" gets an MCP form; one with "offer-next" ends its reply with next steps. "run-calls <base64 JSON>" replays [{command, output}] as Bash calls
+// with "elicit-me" gets an MCP form; one with "offer-next" ends its reply with next steps; one with
+// "edit-file <base64 JSON {file, text}>" writes that file mid-turn. "run-calls <base64 JSON>" replays [{command, output}] as Bash calls
 // and their results. Every answer Forca sends back is logged for the spec to read.
 // Like Claude Code, it keeps each user prompt and assistant reply in a JSONL transcript at
 // `<CLAUDE_CONFIG_DIR or ~/.claude>/projects/<cwd, every non-alphanumeric char a '-'>/<session>.jsonl`,
@@ -230,6 +231,14 @@ function onUser(frame) {
   } else if (/run-calls ([A-Za-z0-9+/=]+)/.test(prompt)) {
     const encoded = /run-calls ([A-Za-z0-9+/=]+)/.exec(prompt)[1]
     replayCalls(JSON.parse(Buffer.from(encoded, 'base64').toString('utf8')))
+  } else if (/edit-file ([A-Za-z0-9+/=]+)/.test(prompt)) {
+    // Writes a file under its working folder mid-turn, like an agent's edit (page-check.spec.ts).
+    const encoded = /edit-file ([A-Za-z0-9+/=]+)/.exec(prompt)[1]
+    const edit = JSON.parse(Buffer.from(encoded, 'base64').toString('utf8'))
+    setTimeout(() => {
+      fs.writeFileSync(path.join(process.cwd(), edit.file), edit.text)
+      setTimeout(() => say('Stub reply.'), 300)
+    }, 1500)
   } else if (prompt.includes('offer-next')) {
     setTimeout(
       () =>

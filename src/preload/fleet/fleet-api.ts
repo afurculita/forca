@@ -36,6 +36,7 @@ import {
   type FleetPortClashEvent
 } from '../../shared/fleet/dev-server'
 import { FLEET_STABLE_HOST_CHANNELS } from '../../shared/fleet/stable-hosts'
+import { FLEET_PAGE_CHECK_CHANNELS } from '../../shared/fleet/page-check'
 import {
   FLEET_PAGE_ERROR_CHANNELS,
   type FleetPageErrorCounts
@@ -82,6 +83,13 @@ export const fleetApi: FleetApi = {
         listener(counts)
       ipcRenderer.on(FLEET_PAGE_ERROR_CHANNELS.changed, handler)
       return () => ipcRenderer.removeListener(FLEET_PAGE_ERROR_CHANNELS.changed, handler)
+    },
+    check: {
+      shot: (browserPageId, label) =>
+        ipcRenderer.invoke(FLEET_PAGE_CHECK_CHANNELS.shot, browserPageId, label),
+      check: (browserPageId) => ipcRenderer.invoke(FLEET_PAGE_CHECK_CHANNELS.check, browserPageId),
+      fingerprint: (worktreePath) =>
+        ipcRenderer.invoke(FLEET_PAGE_CHECK_CHANNELS.fingerprint, worktreePath)
     }
   },
   buildStatus: {
