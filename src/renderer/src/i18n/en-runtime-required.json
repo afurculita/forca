@@ -3465,40 +3465,6 @@
       "quietCount_one": "{{count}} new link",
       "quietCount_other": "{{count}} new links"
     },
-    "memoryPage": {
-      "addTo": "Add to {{topic}}…",
-      "empty": "Nothing yet. {{about}}",
-      "emptyTopic": "Nothing yet. {{about}}",
-      "everySession": "Every session",
-      "inboxAll": "See all {{count}}",
-      "inboxWaiting": "{{count}} fact waits for your OK.",
-      "kindConvention": "Convention",
-      "knowledgeCancel": "Cancel",
-      "knowledgeCreate": "Create note",
-      "knowledgeDelete": "Delete",
-      "knowledgeDeleteSure": "Click again to delete",
-      "knowledgeEdit": "Edit",
-      "knowledgeEmpty": "No notes yet. Write down specs and decisions that are not tied to one project. Every agent can search them; only you change them.",
-      "knowledgeNew": "New note title…",
-      "knowledgePick": "Pick a note, or start a new one.",
-      "knowledgeSave": "Save",
-      "knowledgeText": "Note text",
-      "loads": "When agents read it",
-      "loadsAlways": "Every session reads it",
-      "loadsAsked": "Only when an agent searches",
-      "noFacts": "Nothing here yet.",
-      "privateNote": "Only on this Mac. Never synced or sent to memory layers. Agents find these facts only by search.",
-      "projectAbout": "What agents learn in this repo. Every line loads in every session here.",
-      "projectKnowledge": "Project knowledge",
-      "projectKnowledgeSoon": "Specs and decisions kept in this repo. Coming next: read them here, and save a decision as a file.",
-      "searchOnly": "By search",
-      "shelves": "Shelves",
-      "tabKnowledge": "Knowledge",
-      "tabMemory": "Memory",
-      "thisMachine": "This Mac only",
-      "topic": "Topic",
-      "youAbout": "What every agent knows about you. {{count}} topics load in every session; the rest are found by search."
-    },
     "reading": {
       "glossary_one": "Glossary · AI · {{count}} term",
       "glossary_other": "Glossary · AI · {{count}} terms",
@@ -3521,13 +3487,6 @@
       "terminals_one": "{{count}} terminal",
       "terminals_other": "{{count}} terminals"
     },
-    "sessionRecap": {
-      "rowShowChanges": "Show changes"
-    },
-    "siteTheme": {
-      "hideReplies": "Hide replies",
-      "moreReplies": "{{count}} more replies"
-    },
     "spaces": {
       "activity": {
         "tasks_one": "{{count}} task in progress",
@@ -3535,25 +3494,10 @@
         "working_one": "{{count}} agent working",
         "working_other": "{{count}} agents working"
       },
-      "all": "All",
       "allWaiting_one": "{{count}} chat waiting",
       "allWaiting_other": "{{count}} chats waiting",
       "allWorking_one": "{{count}} agent working",
       "allWorking_other": "{{count}} agents working",
-      "chats": "Chats",
-      "dock": {
-        "waitingLabel_one": "{{name}}, {{count}} chat needs you",
-        "waitingLabel_other": "{{name}}, {{count}} chats need you"
-      },
-      "filter": {
-        "noneDone": "No finished chats today.",
-        "noneWorking": "No chats working right now."
-      },
-      "finder": "Go to project or workspace…",
-      "finderEmpty": "No project or workspace matches",
-      "keepInDock": "Keep in dock",
-      "noChats": "No chats today",
-      "noChatsHere": "No chats in this space",
       "peek": {
         "asleep_one": "{{count}} page asleep",
         "asleep_other": "{{count}} pages asleep",
@@ -3564,22 +3508,10 @@
         "workspaces_one": "{{count}} workspace",
         "workspaces_other": "{{count}} workspaces"
       },
-      "pinned": "Pinned",
-      "removeFromDock": "Remove from dock",
-      "settings": {
-        "linksIn": "Open links from other apps in",
-        "linksInDescription": "They open as tabs of the workspace on screen (the Personal space folder when none is open). The link window asks each time.",
-        "linksInSpace": "Workspace on screen",
-        "linksInWindow": "Link window",
-        "searchBrowser": "browser",
-        "searchLinks": "links"
-      },
       "sheet": {
         "workspaces_one": "{{count}} workspace",
         "workspaces_other": "{{count}} workspaces"
-      },
-      "today": "Today",
-      "workspaces": "Workspaces"
+      }
     },
     "tabChat": {
       "actions": {
@@ -3594,15 +3526,11 @@
         "summarize": "Summarize",
         "translate": "Translate to English",
         "whatHappened": "What just happened?"
-      },
-      "keys": "⏎ ask · ⇧⏎ new line · esc close",
-      "placeholder": "Ask about this tab…"
+      }
     },
     "video": {
-      "noHits": "No match",
       "playlistCount_one": "{{count}} video",
       "playlistCount_other": "{{count}} videos",
-      "search": "Search the transcript",
       "settings": {
         "forgetSpeeds_one": "Forget {{count}} channel",
         "forgetSpeeds_other": "Forget {{count}} channels"
@@ -4011,22 +3939,6 @@
         "staleTerminals_one": "{{count}} agent terminal uses an older MCP setup",
         "staleTerminals_other": "{{count}} agent terminals use an older MCP setup"
       }
-    },
-    "memory": {
-      "history": {
-        "author": "{{who}}, in {{scope}}",
-        "undo": "Undo",
-        "you": "You",
-        "yourMemory": "your memory"
-      },
-      "projectHint": "This repo's decisions, lessons and facts. Agents read them when they work in it.",
-      "scope": "Memory",
-      "tabs": {
-        "history": "History",
-        "inbox": "Inbox",
-        "memory": "What it knows"
-      },
-      "youHint": "Your preferences and rules. Every agent reads them in every project."
     },
     "network": {
       "proxyUrlErrors": {
