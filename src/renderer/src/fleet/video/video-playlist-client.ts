@@ -1,7 +1,8 @@
 // Forca fork: "Sum up the playlist" (fleet/plans/youtube.md, step 6). Each video of the playlist
 // is summed up like the panel does (read out of sight when it is not the one playing, and kept,
 // so opening it later is instant); then Haiku says what the playlist covers and what each video
-// adds. Behind a setting, since every video is a page load. Kept for this run by playlist.
+// adds. Behind a setting, since every video is a page load. Kept between runs by playlist and
+// language, and shown by itself next time.
 import { create } from 'zustand'
 import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
@@ -18,7 +19,7 @@ import {
 } from '../../../../shared/fleet/video/video-playlist'
 import { requestSummary, runInVideoPage } from './video-actions'
 import { appLanguageName } from './video-languages'
-import { savedSummary } from './video-saved'
+import { keepResult, savedResult, savedSummary } from './video-saved'
 import type { VideoSession } from './video-store'
 
 const READ_TIMEOUT_MS = 90_000
@@ -37,6 +38,31 @@ export const useVideoPlaylists = create<{
   byList: {},
   set: (listId, value) => set((state) => ({ byList: { ...state.byList, [listId]: value } }))
 }))
+
+type KeptPlaylist = { result: VideoPlaylist; titles: Record<string, string> }
+
+const keptKey = (listId: string): string => `${listId}:${appLanguageName()}`
+
+/** Shows a kept playlist summary, if there is one. */
+export function showKeptPlaylist(listId: string): void {
+  if (useVideoPlaylists.getState().byList[listId]) {
+    return
+  }
+  const kept = savedResult('playlists', keptKey(listId))
+  if (!kept || typeof kept !== 'object') {
+    return
+  }
+  const { result, titles } = kept as Partial<KeptPlaylist>
+  if (result && typeof result.overview === 'string' && Array.isArray(result.videos)) {
+    useVideoPlaylists
+      .getState()
+      .set(listId, {
+        state: 'ready',
+        result,
+        titles: titles && typeof titles === 'object' ? titles : {}
+      })
+  }
+}
 
 export function toPlaylist(raw: unknown): GuestPlaylist | null {
   if (!raw || typeof raw !== 'object') {
@@ -129,14 +155,11 @@ export async function sumUpPlaylist(
     { timeoutMs: CALL_TIMEOUT_MS }
   ).catch(() => null)
   const result = reply?.result ?? null
-  set(
-    playlist.listId,
-    result
-      ? {
-          state: 'ready',
-          result,
-          titles: Object.fromEntries(items.map((item) => [item.videoId, item.title]))
-        }
-      : { state: 'failed' }
-  )
+  if (!result) {
+    set(playlist.listId, { state: 'failed' })
+    return
+  }
+  const titles = Object.fromEntries(items.map((item) => [item.videoId, item.title]))
+  keepResult('playlists', keptKey(playlist.listId), { result, titles })
+  set(playlist.listId, { state: 'ready', result, titles })
 }

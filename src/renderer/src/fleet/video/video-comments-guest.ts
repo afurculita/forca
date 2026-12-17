@@ -56,10 +56,6 @@ export async function loadCommentsInGuest(
   return read(doc)
 }
 
-export const VIDEO_COMMENTS_READ_SCRIPT = `(function () {
-  try { return (${readCommentsInGuest.toString()})(document) } catch (error) { return { comments: [] } }
-})()`
-
 export const VIDEO_COMMENTS_LOAD_SCRIPT = `(function () {
   try { return (${loadCommentsInGuest.toString()})(document, ${readCommentsInGuest.toString()}).catch(function () { return { comments: [] } }) } catch (error) { return { comments: [] } }
 })()`

@@ -151,7 +151,7 @@ test('the video panel translates transcript lines and sums up what viewers say',
     await expect(translations).toHaveCount(FIXTURE_LINES.length, { timeout: 20_000 })
     await expect(translations.first()).toHaveText(`RO ${FIXTURE_LINES[0][1]}`)
     await expect(panel.locator('[data-video-translation-note]')).toHaveText(
-      'Translated into Română · AI'
+      'Translated into Română'
     )
     const [translate = ''] = prompts('You translate lines')
     expect(translate).toContain('into Romanian.')

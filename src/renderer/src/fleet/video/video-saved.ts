@@ -1,5 +1,6 @@
 // Forca fork: what the video panel keeps between runs (fleet/plans/youtube.md, steps 1 and 2):
-// notes per video and AI summaries per video, in localStorage, capped so they never grow forever.
+// notes per video, and every model answer (summaries, translated lines, comments, playlists,
+// moments), in localStorage, capped so they never grow forever. A kept answer is never asked again.
 import { create } from 'zustand'
 import type { VideoSummary } from '../../../../shared/fleet/video/video-summary'
 import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
@@ -92,4 +93,30 @@ export function keepSummary(videoId: string, language: string, summary: VideoSum
   const current = { ...(summaries ?? load<VideoSummary>(SUMMARIES_KEY)) }
   delete current[key]
   summaries = save(SUMMARIES_KEY, { ...current, [key]: summary }, MAX_SUMMARIES)
+}
+
+/** Model answers kept between runs, by kind. Caps keep the whole store well under 2 MB. */
+const RESULT_CAPS = {
+  translations: 15,
+  viewers: 100,
+  playlists: 50,
+  moments: 200
+} as const
+
+export type SavedKind = keyof typeof RESULT_CAPS
+
+const results: Partial<Record<SavedKind, Record<string, unknown>>> = {}
+const resultsKey = (kind: SavedKind): string => `forca.video.${kind}.v1`
+
+/** A kept answer of this kind, if any. The caller checks its shape. */
+export function savedResult(kind: SavedKind, key: string): unknown {
+  results[kind] ??= load<unknown>(resultsKey(kind))
+  return results[kind][key] ?? null
+}
+
+/** Keeps an answer; the newest ones win when the kind is full. */
+export function keepResult(kind: SavedKind, key: string, value: unknown): void {
+  const current = { ...(results[kind] ?? load<unknown>(resultsKey(kind))) }
+  delete current[key]
+  results[kind] = save(resultsKey(kind), { ...current, [key]: value }, RESULT_CAPS[kind])
 }

@@ -1,6 +1,6 @@
-// Forca fork: "What viewers say" (fleet/plans/youtube.md, step 5). Reads the comments loaded on
-// the page (or loads the first ones when asked) and has Haiku sum them up. Kept for this run by
-// video; a failed call is not retried by itself.
+// Forca fork: "What viewers say" (fleet/plans/youtube.md, step 5). On a click, loads the first
+// comments and has Haiku sum them up. The answer is kept between runs by video and language, and
+// shown by itself next time; nothing is sent without a click. A failed call is not retried.
 import { create } from 'zustand'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type {
@@ -8,15 +8,11 @@ import type {
   VideoViewers
 } from '../../../../shared/fleet/video/video-comments'
 import { runInVideoPage } from './video-actions'
-import {
-  VIDEO_COMMENTS_LOAD_SCRIPT,
-  VIDEO_COMMENTS_READ_SCRIPT,
-  toComments
-} from './video-comments-guest'
+import { VIDEO_COMMENTS_LOAD_SCRIPT, toComments } from './video-comments-guest'
 import { appLanguageName } from './video-languages'
+import { keepResult, savedResult } from './video-saved'
 import type { VideoInfo } from './video-transcript'
 
-const READ_TIMEOUT_MS = 3000
 const LOAD_TIMEOUT_MS = 15_000
 const CALL_TIMEOUT_MS = 90_000
 /** Fewer comments than this say too little to sum up. */
@@ -40,9 +36,24 @@ export const useVideoViewers = create<{
     })
 }))
 
+type KeptViewers = { result: VideoViewers; count: number }
+
+const keptKey = (videoId: string): string => `${videoId}:${appLanguageName()}`
+
+function keptViewers(videoId: string): KeptViewers | null {
+  const kept = savedResult('viewers', keptKey(videoId))
+  if (!kept || typeof kept !== 'object') {
+    return null
+  }
+  const { result, count } = kept as Partial<KeptViewers>
+  return result && typeof result.overview === 'string' && Array.isArray(result.points)
+    ? { result, count: typeof count === 'number' ? count : 0 }
+    : null
+}
+
 /**
- * Sums up the page's comments. `load` scrolls to them first when too few are loaded (a click);
- * without it, too few comments leave the section waiting for that click.
+ * Sums up the page's comments. `load` is a click: it scrolls to the comments first when too few
+ * are loaded, then asks the model. Without it, only a kept answer is shown.
  */
 export async function sumUpViewers(pageId: string, info: VideoInfo, load: boolean): Promise<void> {
   const { set } = useVideoViewers.getState()
@@ -50,15 +61,20 @@ export async function sumUpViewers(pageId: string, info: VideoInfo, load: boolea
   if (known && known.state !== 'none') {
     return
   }
+  const kept = keptViewers(info.videoId)
+  if (kept) {
+    set(info.videoId, { state: 'ready', ...kept })
+    return
+  }
+  if (!load) {
+    return
+  }
   set(info.videoId, { state: 'reading' })
-  const raw = await runInVideoPage(
-    pageId,
-    load ? VIDEO_COMMENTS_LOAD_SCRIPT : VIDEO_COMMENTS_READ_SCRIPT,
-    load ? LOAD_TIMEOUT_MS : READ_TIMEOUT_MS
+  const comments = toComments(
+    await runInVideoPage(pageId, VIDEO_COMMENTS_LOAD_SCRIPT, LOAD_TIMEOUT_MS)
   )
-  const comments = toComments(raw)
   if (comments.length < VIEWERS_MIN_COMMENTS) {
-    set(info.videoId, load ? { state: 'none' } : null)
+    set(info.videoId, { state: 'none' })
     return
   }
   const reply = await callRuntimeRpc<VideoCommentsReply>(
@@ -68,6 +84,9 @@ export async function sumUpViewers(pageId: string, info: VideoInfo, load: boolea
     { timeoutMs: CALL_TIMEOUT_MS }
   ).catch(() => null)
   const result = reply?.result ?? null
+  if (result) {
+    keepResult('viewers', keptKey(info.videoId), { result, count: comments.length })
+  }
   set(
     info.videoId,
     result ? { state: 'ready', result, count: comments.length } : { state: 'failed' }

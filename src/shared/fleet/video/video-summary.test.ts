@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   buildVideoPartPrompt,
   buildVideoSummaryPrompt,
+  compactLines,
   splitTranscript,
   type VideoSummaryRequest
 } from './video-summary'
@@ -60,9 +61,25 @@ describe('prompts', () => {
       expect(part.startsWith('[')).toBe(true)
     }
     expect(parts.join('\n').split('\n')).toHaveLength(100)
-    expect(buildVideoPartPrompt(request, parts[1] ?? '', 1, parts.length)).toContain(
-      `part 2 of ${parts.length}`
-    )
+    const partPrompt = buildVideoPartPrompt(request, parts[1] ?? '', 1, parts.length)
+    expect(partPrompt).toContain(`part 2 of ${parts.length}`)
+    // Notes on a part skip the description; the summary pass reads it once.
+    expect(partPrompt).not.toContain('Description:')
+  })
+
+  it('joins short caption lines into runs of about ten seconds', () => {
+    const runs = compactLines([
+      { t: 0, text: 'Hello and' },
+      { t: 2, text: 'welcome  back.' },
+      { t: 5, text: ' ' },
+      { t: 9, text: 'Today:' },
+      { t: 10, text: 'neural networks.' },
+      { t: 13, text: 'Let us start.' }
+    ])
+    expect(runs).toEqual([
+      { t: 0, text: 'Hello and welcome back. Today:' },
+      { t: 10, text: 'neural networks. Let us start.' }
+    ])
   })
 })
 

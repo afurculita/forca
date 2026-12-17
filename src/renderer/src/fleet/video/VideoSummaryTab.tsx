@@ -2,7 +2,6 @@
 // title and "In short" lead, marked once as written by AI. Then one outline on the video's time
 // axis: chapters with the key points under them, or the detailed parts, with what is playing now
 // marked. What viewers say and the playlist close it. AI parts fade in when they come late.
-import { Sparkles } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import type { VideoSummary } from '../../../../shared/fleet/video/video-summary'
 import { chapterAt, type VideoChapter } from '../../../../shared/fleet/video/video-time'
@@ -224,11 +223,7 @@ export function VideoSummaryTab({
             </h2>
           ) : null}
           <p className="m-0 mt-1.5 text-[13.5px] leading-relaxed">{summary.short}</p>
-          <div className="mt-2.5 flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
-            <Sparkles className="size-3" aria-hidden />
-            <span data-video-ai="">
-              {t('fleet.video.aiWritten', 'Written by AI from the transcript')}
-            </span>
+          <div className="mt-2.5 flex items-center text-[11.5px] text-muted-foreground">
             <DetailSwitch />
           </div>
         </div>
@@ -237,7 +232,7 @@ export function VideoSummaryTab({
       ) : null}
       {!ai ? (
         <p className="m-0 mb-3 text-[12px] text-muted-foreground" data-video-summary-off="">
-          {t('fleet.video.aiOff', 'AI summary is off in Settings › Video.')}
+          {t('fleet.video.summaryOff', 'The summary is off in Settings › Video.')}
         </p>
       ) : null}
       {ai && !summary && !session.summarizing && chapters.length === 0 ? (

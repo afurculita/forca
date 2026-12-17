@@ -37,8 +37,11 @@ export type VideoSummary = {
 
 export type VideoSummaryReply = { summary: VideoSummary | null }
 
-/** Sizes: one call reads at most PART_CHARS of transcript; longer videos go in two passes. */
-export const VIDEO_PART_CHARS = 28_000
+/**
+ * Sizes: one call reads at most PART_CHARS of transcript (about 20k tokens, so most videos under
+ * an hour and a half are one call); longer videos go in two passes.
+ */
+export const VIDEO_PART_CHARS = 80_000
 export const VIDEO_MAX_LINES = 20_000
 export const VIDEO_LINE_CHARS = 1000
 export const VIDEO_LABEL_CHARS = 500
@@ -53,6 +56,31 @@ const EXAMPLE = JSON.stringify({
   sections: [{ t: 0, heading: 'The puzzle', text: 'Why reading a sloppy 3 is easy for people.' }],
   chapters: []
 })
+
+/** Caption lines are a few words each; the model gets them joined into ~10 second runs. */
+export const VIDEO_RUN_SECONDS = 10
+const RUN_CHARS = 400
+
+/**
+ * Joins short caption lines into runs of about VIDEO_RUN_SECONDS, each with the time it starts.
+ * Fewer [m:ss] marks means fewer tokens; a time still points within a few seconds.
+ */
+export function compactLines(lines: readonly VideoLine[]): VideoLine[] {
+  const runs: VideoLine[] = []
+  for (const line of lines) {
+    const text = line.text.replace(/\s+/g, ' ').trim()
+    if (!text) {
+      continue
+    }
+    const last = runs.at(-1)
+    if (last && line.t - last.t < VIDEO_RUN_SECONDS && last.text.length + text.length < RUN_CHARS) {
+      last.text = `${last.text} ${text}`
+    } else {
+      runs.push({ t: line.t, text })
+    }
+  }
+  return runs
+}
 
 export function transcriptLine(line: VideoLine): string {
   return `[${formatVideoTime(line.t)}] ${line.text.replace(/\s+/g, ' ').trim()}`
@@ -79,7 +107,8 @@ export function splitTranscript(lines: readonly VideoLine[], max = VIDEO_PART_CH
   return parts
 }
 
-function header(request: VideoSummaryRequest): string[] {
+/** The video's facts. Part notes skip the description: the summary pass reads it once. */
+function header(request: VideoSummaryRequest, withDescription = true): string[] {
   const chapters = request.chapters.map(
     (chapter) => `${formatVideoTime(chapter.start)} ${chapter.title}`
   )
@@ -87,7 +116,11 @@ function header(request: VideoSummaryRequest): string[] {
     `Title: ${request.title.slice(0, VIDEO_LABEL_CHARS)}`,
     `Channel: ${request.channel.slice(0, VIDEO_LABEL_CHARS)}`,
     `Length: ${formatVideoTime(request.lengthSeconds)}`,
-    `Description: ${request.description.replace(/\s+/g, ' ').slice(0, VIDEO_DESCRIPTION_CHARS)}`,
+    ...(withDescription
+      ? [
+          `Description: ${request.description.replace(/\s+/g, ' ').slice(0, VIDEO_DESCRIPTION_CHARS)}`
+        ]
+      : []),
     chapters.length > 0 ? `Chapters:\n${chapters.join('\n')}` : 'Chapters: none'
   ]
 }
@@ -109,7 +142,7 @@ export function buildVideoPartPrompt(
     "Write in the video's language. Plain text only.",
     UNTRUSTED,
     '',
-    ...header(request),
+    ...header(request, false),
     '',
     'Transcript part:',
     part
