@@ -18,6 +18,8 @@ const VIDEO_ID = /^[\w-]{6,20}$/
 const LOAD_TIMEOUT_MS = 25_000
 const PLAYER_WAIT_MS = 12_000
 const TRANSCRIPT_TIMEOUT_MS = 20_000
+/** How long an empty transcript read is tried again while the page finishes building. */
+const TRANSCRIPT_RETRY_MS = 10_000
 const MAX_AT_ONCE = 2
 const MAX_KEPT = 200
 
@@ -91,9 +93,17 @@ async function read(partition: string, videoId: string): Promise<VideoHiddenRepl
     if (!info || info.videoId !== videoId) {
       return { video: null }
     }
-    const lines = info.hasCaptions
-      ? toVideoLines(await run(VIDEO_TRANSCRIPT_SCRIPT, TRANSCRIPT_TIMEOUT_MS))
-      : []
+    // The player is ready before YouTube builds the description, where "Show transcript" lives,
+    // so an empty read is tried again for a while.
+    let lines: ReturnType<typeof toVideoLines> = []
+    const transcriptUntil = Date.now() + TRANSCRIPT_RETRY_MS
+    while (info.hasCaptions) {
+      lines = toVideoLines(await run(VIDEO_TRANSCRIPT_SCRIPT, TRANSCRIPT_TIMEOUT_MS))
+      if (lines.length > 0 || Date.now() > transcriptUntil) {
+        break
+      }
+      await new Promise((resolve) => setTimeout(resolve, 600))
+    }
     return { video: { info, lines } }
   } catch {
     return { video: null }
@@ -115,7 +125,8 @@ export function readVideoHidden(partition: string, videoId: string): Promise<Vid
   if (!call) {
     call = read(partition, videoId)
       .then((reply) => {
-        if (reply.video) {
+        // A captioned video that came back without lines is tried again next time.
+        if (reply.video && (reply.video.lines.length > 0 || !reply.video.info.hasCaptions)) {
           if (kept.size >= MAX_KEPT) {
             kept.delete(kept.keys().next().value ?? '')
           }
