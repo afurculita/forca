@@ -2,7 +2,7 @@
 // messages since the newest recap row (the whole chat when there is none), like the "since you
 // left" one. The bar's button and the composer's `/recap` both start it.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
 import { sessionRecapErrorText, type SessionRecapClient } from './session-recap-client'
 import {
@@ -26,16 +26,17 @@ export function useSessionRecapNow(input: {
   messages: readonly NativeChatMessage[]
   client: SessionRecapClient
 }): SessionRecapNow {
+  const t = useTranslate()
   const { sessionId, messages, client } = input
   const [writing, setWriting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const part = useMemo(() => sessionRecapPart(messagesSinceLastRecap(messages)), [messages])
   const events = useMemo(() => sessionRecapPartEvents(part), [part])
   const blocked = writing
-    ? translate('fleet.sessionRecap.nowWriting', 'A recap is being written.')
+    ? t('fleet.sessionRecap.nowWriting', 'A recap is being written.')
     : events.trim()
       ? null
-      : translate('fleet.sessionRecap.nowNothing', 'Nothing new since the last recap.')
+      : t('fleet.sessionRecap.nowNothing', 'Nothing new since the last recap.')
   const latest = useRef({ part, events, blocked })
   latest.current = { part, events, blocked }
 
