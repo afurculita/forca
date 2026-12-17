@@ -4,9 +4,10 @@ import type {
   TabGroupLayoutNode
 } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import {
-  chatSideView,
   findRoomSplit,
+  isChatRoomOn,
   layoutLeaves,
+  leftPaneChat,
   type ChatRoomData,
   type ChatRoomPanes
 } from './chat-room-model'
@@ -125,15 +126,11 @@ export function isChatRoomSidePane(
   ownPanes: Readonly<Record<string, readonly string[]>>
 ): boolean {
   const worktreeId = input.groups[0]?.worktreeId
-  const side = worktreeId
-    ? chatSideView(
-        {
-          groupsByWorktree: { [worktreeId]: input.groups },
-          unifiedTabsByWorktree: { [worktreeId]: input.tabs }
-        },
-        data,
-        worktreeId
-      )
-    : null
-  return !!side && (side.right === input.landing || !!ownPanes[side.chat]?.includes(input.landing))
+  const panes = worktreeId ? data.panes[worktreeId] : undefined
+  const left = leftPaneChat(input.groups, input.tabs, panes)
+  // A chat on the left, room or plain chat (a plain terminal counts only as a room).
+  if (!panes || !left || (!left.shownAsChat && !isChatRoomOn(data, left.chat))) {
+    return false
+  }
+  return panes.right === input.landing || !!ownPanes[left.chat]?.includes(input.landing)
 }
