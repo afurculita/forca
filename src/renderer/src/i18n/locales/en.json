@@ -38497,6 +38497,30 @@
     },
     "roomGlance": {
       "usage": "Room: {{memory}} RAM · {{cpu}} CPU"
+    },
+    "relayServer": {
+      "title": "Relay server",
+      "description": "Which servers Relay signs in with and sends your phone’s traffic through. Changing it signs you out.",
+      "managed": "Your organization manages this computer, so Relay always uses {{orca}}’s servers.",
+      "orcaDescription": "{{orca}}’s sign-in and relay servers.",
+      "ownTitle": "My server",
+      "ownDescription": "Your own sign-in server and relay, like Forca’s relay-auth service.",
+      "signInLabel": "Sign-in server",
+      "relayLabel": "Relay server",
+      "inUse": "In use",
+      "fromLaunch": "from launch settings",
+      "notSetUp": "This build has no Relay servers set yet.",
+      "save": "Save",
+      "saveAndSignOut": "Save and sign out",
+      "saveFailed": "Could not save the Relay server.",
+      "signedOut": "You were signed out, because the other server can’t use that sign-in. Sign in again to use Relay.",
+      "signInNow": "Saved. Sign in to use Relay with these servers.",
+      "signIn": "Sign in",
+      "errorEmpty": "Enter an address.",
+      "errorInvalid": "This is not a web address.",
+      "errorPath": "Use only the server address, with nothing after the name, like https://relay.example.com.",
+      "errorHttpsDev": "Use an address that starts with https://. Plain http works only for this computer (localhost).",
+      "errorHttps": "Use an address that starts with https://."
     }
   },
   "projectSetup": {

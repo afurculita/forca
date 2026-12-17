@@ -19,6 +19,7 @@ import type { FleetPageErrorsApi } from './page-errors'
 import type { FleetBuildStatusApi } from './build-status'
 import type { FleetElementSourceApi } from './element-source'
 import type { FleetLinkRoutingApi } from './link-routing'
+import type { FleetRelayServerApi } from './relay-server'
 
 /** A workspace the link window can send a page to, in sidebar tree order. */
 export type FleetLinkWorkspace = {
@@ -90,6 +91,7 @@ export type FleetApi = {
   liveBuild: FleetLiveBuildApi
   focus: FleetFocusApi
   linkRouting: FleetLinkRoutingApi
+  relayServer: FleetRelayServerApi
 }
 
 export const FLEET_LINK_CHANNELS = {

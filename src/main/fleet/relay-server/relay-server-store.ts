@@ -1,0 +1,42 @@
+import { app } from 'electron'
+import { readFileSync } from 'node:fs'
+import { writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { z } from 'zod'
+import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import type { RelayServerChoice } from '../../../shared/fleet/relay-server'
+
+// Forca fork (LOCAL-349): the Settings relay server choice, kept beside the app's settings.
+
+function choiceSchema() {
+  return z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('orca') }),
+    z.object({ kind: z.literal('own'), signInUrl: z.string(), relayUrl: z.string() })
+  ])
+}
+
+const RelayServerChoiceSchema = lazyZodSchema(choiceSchema)
+const StoreSchema = lazyZodSchema(() => z.object({ choice: choiceSchema().optional() }))
+
+function storePath(): string {
+  return join(app.getPath('userData'), 'fleet-relay-server.json')
+}
+
+export function parseRelayServerChoice(value: unknown): RelayServerChoice | null {
+  const parsed = RelayServerChoiceSchema.safeParse(value)
+  return parsed.success ? parsed.data : null
+}
+
+/** Read once at startup, before the relay and sign-in read their servers. */
+export function loadRelayServerChoice(): RelayServerChoice | null {
+  try {
+    const parsed = StoreSchema.safeParse(JSON.parse(readFileSync(storePath(), 'utf8')))
+    return parsed.success ? (parsed.data.choice ?? null) : null
+  } catch {
+    return null
+  }
+}
+
+export async function saveRelayServerChoice(choice: RelayServerChoice): Promise<void> {
+  await writeFile(storePath(), JSON.stringify({ choice }, null, 2))
+}

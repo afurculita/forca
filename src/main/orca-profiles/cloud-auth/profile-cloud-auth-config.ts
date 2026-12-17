@@ -5,6 +5,7 @@ import {
 import { resolvePushGatewayOrigin } from '../../runtime/push/push-gateway-origin'
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { isDeviceManaged } from '../managed-policy/managed-policy-state'
+import { withSavedRelayServer } from '../../fleet/relay-server/relay-server-choice'
 
 export type OrcaCloudAuthConfig = {
   apiBaseUrl: string
@@ -43,7 +44,8 @@ export function getOrcaCloudAuthConfig(
   managed: boolean = isDeviceManaged()
 ): { configured: true; config: OrcaCloudAuthConfig } | { configured: false; setupMessage: string } {
   // Packaged managed builds pin first-party endpoints so local env vars cannot spoof orca-cloud.
-  const effectiveEnv: NodeJS.ProcessEnv = packaged && managed ? {} : env
+  // Forca fork (LOCAL-349): the Settings relay server choice wins over the env.
+  const effectiveEnv: NodeJS.ProcessEnv = packaged && managed ? {} : withSavedRelayServer(env)
   // Plain HTTP token endpoints are development-only.
   const allowLoopbackHttp = !packaged
   const cleanEndpointUrl = (value: string | undefined): string | null =>
