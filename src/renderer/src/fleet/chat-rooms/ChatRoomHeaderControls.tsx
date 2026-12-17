@@ -32,6 +32,7 @@ import { useChatRoomView, useRoomRightPanes } from './use-chat-room-view'
 import { RoomViewHead } from './RoomViewHead'
 import { ChatRoomBackChip } from './quick-chat/ChatRoomBackChip'
 import { RoomBottomPaneMenuItem } from './RoomBottomPaneMenuItem'
+import './room-chat-header.css'
 
 export const ROOM_FOCUS_RING = 'outline-none focus-visible:ring-2 focus-visible:ring-ring'
 

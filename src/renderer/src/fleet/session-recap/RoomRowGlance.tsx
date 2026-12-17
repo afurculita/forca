@@ -12,6 +12,7 @@ import {
   formatMemoryCompact
 } from '@/components/status-bar/resources/popover/resource-usage-metrics'
 import type { RoomTabSection } from '../chat-rooms/chat-room-model'
+import { RoomSoundMark } from '../chat-rooms/RoomPageSound'
 import type { RoomUsage } from './room-usage'
 import { useRoomUsageSeries } from './room-usage-poll'
 import { roomChartPaths } from './room-usage-series'
@@ -95,6 +96,7 @@ export function RoomRowGlance({ agent }: { agent: DashboardAgentRow }): React.JS
       data-forca-room-glance
       className="inline-flex shrink-0 items-center gap-1.5 text-3xs tabular-nums text-muted-foreground/60 transition-colors group-hover/compact-agent-row:text-muted-foreground"
     >
+      <RoomSoundMark browserTabIds={tabs.pageIds} />
       {kinds.map(({ section, Icon }) => {
         const count = tabs.counts[section]
         return (
