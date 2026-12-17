@@ -19,6 +19,8 @@ export type LocalTask = {
   due: string | null
   createdAt: string
   updatedAt: string
+  /** When the task moved into a done-category status; null while it is open. */
+  doneAt: string | null
   comments: LocalComment[]
   /** Goal id (fleet/plans/task-projects.md). */
   goal: string | null
@@ -49,7 +51,9 @@ export const DEFAULT_LOCAL_STATUSES: TaskStatus[] = [
   { id: 'todo', label: 'To do', category: 'todo' },
   { id: 'doing', label: 'In progress', category: 'doing' },
   { id: 'review', label: 'In review', category: 'doing' },
-  { id: 'done', label: 'Done', category: 'done' }
+  { id: 'done', label: 'Done', category: 'done' },
+  // Closed without doing it: hidden with done work, never offered as the "done" step.
+  { id: 'wontdo', label: "Won't do", category: 'done' }
 ]
 
 export const DEFAULT_LOCAL_PRIORITIES = ['urgent', 'high', 'medium', 'low']
@@ -83,6 +87,7 @@ export function normalizeLocalTask(value: unknown): LocalTask | null {
     due: text(raw.due),
     createdAt: text(raw.createdAt) ?? epoch,
     updatedAt: text(raw.updatedAt) ?? text(raw.createdAt) ?? epoch,
+    doneAt: text(raw.doneAt),
     goal: text(raw.goal),
     blocked: text(raw.blocked),
     waitsOn: taskLinks(raw.waitsOn),

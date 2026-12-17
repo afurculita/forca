@@ -28,13 +28,12 @@ import {
 import {
   readTrackersConfig,
   removeCustomTracker,
-  saveCustomTracker,
-  setLocalStoreKind
+  saveCustomTracker
 } from '../../../../fleet/trackers/tracker-config-store'
 import { asanaRequest, asanaToken } from '../../../../fleet/trackers/asana/asana-client'
-import { canUseRepoStore } from '../../../../fleet/trackers/local/local-adapter'
-import { TrackerUserError, type TrackerAdapter } from '../../../../fleet/trackers/tracker-adapter'
-import type { TaskPatch } from '../../../../../shared/fleet/trackers/tracker-types'
+import { canUseRepoStore, placeFor } from '../../../../fleet/trackers/local/local-task-place'
+import { changeLocalStore } from '../../../../fleet/trackers/local/local-store-change'
+import { TrackerUserError } from '../../../../fleet/trackers/tracker-adapter'
 import { listGoals, removeGoal, saveGoal } from '../../../../fleet/trackers/goals/goal-store'
 import { localTaskCommits } from '../../../../fleet/trackers/local/local-task-commits'
 import type { TaskCommits } from '../../../../../shared/fleet/trackers/task-commits'
@@ -44,25 +43,15 @@ import {
   fleetScope
 } from '../../../../fleet/trackers/overview/fleet-overview'
 import { summarizeFleetTask } from '../../../../fleet/trackers/summary/fleet-task-summary'
+import { assertKeptFields, FLEET_TRACKER_HISTORY_METHODS } from './fleet-tracker-history-methods'
 
 const ACCESS_REFUSAL =
   "An agent's CLI cannot change this host's task trackers over a pairing. Change them in Orca Settings > Integrations."
 
 const repos = (context: Pick<RpcContext, 'runtime'>) => () => context.runtime.listRepos()
 
-/** Goals, blocked and waits-on reach only trackers that keep them, so nothing is silently dropped. */
-async function assertPlanning(adapter: TrackerAdapter, patch: TaskPatch): Promise<void> {
-  const planning =
-    patch.goalId !== undefined ||
-    patch.blockedReason !== undefined ||
-    patch.waitsOn !== undefined ||
-    patch.cameFrom !== undefined
-  if (planning && !(await adapter.describe()).capabilities.includes('planning')) {
-    unsupported('planning')
-  }
-}
-
 export const FLEET_TRACKER_METHODS = [
+  ...FLEET_TRACKER_HISTORY_METHODS,
   defineMethod({
     name: 'fleetTrackers.status',
     ...notShared('workspace'),
@@ -75,11 +64,15 @@ export const FLEET_TRACKER_METHODS = [
     params: null,
     handler: async (_params, context) => {
       const config = await readTrackersConfig()
+      const repos = context.runtime.listRepos()
       // Which projects can keep tasks in their own folder on this host.
       const repoStoreAllowed = Object.fromEntries(
-        context.runtime.listRepos().map((repo) => [repo.id, canUseRepoStore(repo)])
+        repos.map((repo) => [repo.id, canUseRepoStore(repo)])
       )
-      return { ...config, repoStoreAllowed }
+      // Where each project's tasks live now, with the default filled in for projects with no choice.
+      const places = await Promise.all(repos.map((repo) => placeFor(repo, config)))
+      const localStores = Object.fromEntries(repos.map((repo, i) => [repo.id, places[i].kind]))
+      return { ...config, localStores, repoStoreAllowed }
     }
   }),
   defineMethod({
@@ -111,13 +104,10 @@ export const FLEET_TRACKER_METHODS = [
       if (!repo) {
         throw new TrackerUserError('That project is not in Orca on this host.')
       }
-      if (params.kind === 'repo' && !canUseRepoStore(repo)) {
-        throw new TrackerUserError(
-          'Tasks can live in the repo only when its files are on this host.'
-        )
-      }
-      await setLocalStoreKind(params.repoId, params.kind)
-      return { ok: true }
+      const repos = context.runtime.listRepos()
+      return noteFleetTasksChanged(
+        await changeLocalStore(repo, repos, params.kind, params.folder ?? null)
+      )
     }
   }),
   defineMethod({
@@ -172,7 +162,7 @@ export const FLEET_TRACKER_METHODS = [
     params: FleetTrackerUpdateParams,
     handler: async ({ ref, patch }, context) => {
       const adapter = await trackerAdapter(ref.adapter, repos(context))
-      await assertPlanning(adapter, patch)
+      await assertKeptFields(adapter, patch)
       return noteFleetTasksChanged(
         await (adapter.update ?? unsupported('update'))(ref.sourceId, ref.id, patch)
       )
@@ -184,7 +174,7 @@ export const FLEET_TRACKER_METHODS = [
     params: FleetTrackerCreateParams,
     handler: async (params, context) => {
       const adapter = await trackerAdapter(params.adapter, repos(context))
-      await assertPlanning(adapter, params.task)
+      await assertKeptFields(adapter, params.task)
       return noteFleetTasksChanged(await (adapter.create ?? unsupported('create'))(params.task))
     }
   }),
@@ -279,13 +269,18 @@ export const FLEET_TRACKER_METHODS = [
     name: 'fleetTrackers.addComment',
     ...notShared('workspace'),
     params: FleetTrackerAddCommentParams,
-    handler: async ({ ref, bodyMarkdown }, context) =>
-      noteFleetTasksChanged(
-        await (
-          (await trackerAdapter(ref.adapter, repos(context))).addComment ??
-          unsupported('addComment')
-        )(ref.sourceId, ref.id, bodyMarkdown)
+    handler: async ({ ref, bodyMarkdown, at }, context) => {
+      const adapter = await trackerAdapter(ref.adapter, repos(context))
+      await assertKeptFields(adapter, { at })
+      return noteFleetTasksChanged(
+        await (adapter.addComment ?? unsupported('addComment'))(
+          ref.sourceId,
+          ref.id,
+          bodyMarkdown,
+          at ? { at } : undefined
+        )
       )
+    }
   }),
   defineMethod({
     name: 'fleetTrackers.fields',

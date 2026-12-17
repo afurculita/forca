@@ -17,7 +17,8 @@ const FRONT_MATTER_KEYS = [
   'from',
   'chats',
   'created',
-  'updated'
+  'updated',
+  'done_at'
 ] as const
 
 const COMMENTS_MARKER = '<!-- orca:comments -->'
@@ -53,7 +54,8 @@ export function serializeLocalTaskMarkdown(task: LocalTask): string {
     from: task.from,
     chats: task.chats,
     created: task.createdAt,
-    updated: task.updatedAt
+    updated: task.updatedAt,
+    done_at: task.doneAt
   }
   const lines = ['---', ...FRONT_MATTER_KEYS.map((key) => `${key}: ${JSON.stringify(values[key])}`)]
   lines.push('---', '')
@@ -140,6 +142,7 @@ export function parseLocalTaskMarkdown(text: string, fallbackId: number): LocalT
     due: asString(front.due),
     createdAt: asString(front.created) ?? now,
     updatedAt: asString(front.updated) ?? asString(front.created) ?? now,
+    doneAt: asString(front.done_at),
     comments,
     goal: asString(front.goal),
     blocked: asString(front.blocked),
