@@ -9,7 +9,7 @@ const row = (id: number, depth: number, user: string, html: string, extra = ''):
   <td class="ind" indent="${depth}"><img src="s.gif" height="1" width="${depth * 40}"></td>
   <td valign="top" class="votelinks"><a id="up_${id}" href="vote?id=${id}"><div class="votearrow"></div></a></td>
   <td class="default"><div><span class="comhead">
-  <a href="user?id=${user}" class="hnuser">${user}</a>
+  <a href="user?id=${user}">${user}</a>
   <span class="age"><a href="item?id=${id}">1 hour ago</a></span>
   <span class="navs"> | <a href="#1" class="clicky">parent</a> <a class="togg clicky" href="javascript:void(0)">[–]</a></span>
   </span></div><br><div class="comment"><div class="commtext c00">${html}</div>
@@ -19,7 +19,7 @@ const row = (id: number, depth: number, user: string, html: string, extra = ''):
 const page = (rows: string): string => `<table id="hnmain"><tr><td>
 <table class="fatitem"><tr class="athing submission" id="100"><td class="title"><span class="titleline">
 <a href="https://example.com/why">Why</a></span></td></tr>
-<tr><td class="subtext"><span class="subline">by <a href="user?id=poster" class="hnuser">poster</a>
+<tr><td class="subtext"><span class="subline">by <a href="user?id=poster">poster</a>
 <a href="item?id=100">5&nbsp;comments</a></span></td></tr></table>
 <table class="comment-tree"><tbody>${rows}</tbody></table></td></tr></table>`
 
@@ -84,7 +84,9 @@ describe('Hacker News page script', () => {
     expect(run(hackerNewsScript(options()))).toBe(6)
     expect(rowOf(1).classList.contains('forca-top')).toBe(true)
     expect(rowOf(2).classList.contains('forca-top')).toBe(false)
-    expect(rowOf(2).querySelector('a.hnuser')?.classList.contains('forca-poster')).toBe(true)
+    expect(rowOf(2).querySelector('a[href^="user?id="]')?.classList.contains('forca-poster')).toBe(
+      true
+    )
     expect(rowOf(1).querySelector('[data-forca-code] code')?.textContent).toBe('grep -r')
     expect(document.querySelector('[data-forca-hn-count]')?.textContent).toBe('6 comments')
   })

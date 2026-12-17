@@ -61,7 +61,7 @@ function hnRow(n: number, depth: number, user: string, extra: string): string {
 <td class="ind" indent="${depth}"><img src="s.gif" height="1" width="${depth * 40}"></td>
 <td valign="top" class="votelinks"><center><a id="up_${id}" href="#"><div class="votearrow" title="upvote"></div></a></center></td>
 <td class="default"><div style="margin-top:2px; margin-bottom:-10px;"><span class="comhead">
-<a href="user?id=${user}" class="hnuser">${user}</a> <span class="age" title="2026-12-15T1${n % 10}:00:00 1765796400"><a href="item?id=${id}">${n} hours ago</a></span>
+<a href="user?id=${user}">${user}</a> <span class="age" title="2026-12-15T1${n % 10}:00:00 1765796400"><a href="item?id=${id}">${n} hours ago</a></span>
 <span class="navs"> | <a href="#" class="clicky">next</a> <a class="togg clicky" href="javascript:void(0)">[–]</a></span></span></div><br>
 <div class="comment"><div class="commtext c00">${hnText(n, extra)}</div>
 <div class="reply"><p><font size="1"><u><a href="reply?id=${id}">reply</a></u></font></p></div></div></td></tr></table></td></tr>`
@@ -78,7 +78,7 @@ export const HN_PAGE = `<!doctype html><html lang="en"><head><title>${HN_TITLE} 
 <tr class="athing submission" id="100"><td class="title"><span class="titleline"><a href="https://example.com/calm">${HN_TITLE}</a>
 <span class="sitebit comhead"> (<a href="from?site=example.com"><span class="sitestr">example.com</span></a>)</span></span></td></tr>
 <tr><td class="subtext"><span class="subline"><span class="score" id="score_100">642 points</span> by
-<a href="user?id=poster" class="hnuser">poster</a> <span class="age" title="2026-12-15T10:00:00 1765792800"><a href="item?id=100">5 hours ago</a></span> |
+<a href="user?id=poster">poster</a> <span class="age" title="2026-12-15T10:00:00 1765792800"><a href="item?id=100">5 hours ago</a></span> |
 <a href="item?id=100">${HN_TREE.length}&nbsp;comments</a></span></td></tr></table><br><br>
 <table border="0" class="comment-tree">
 ${HN_TREE.map(([depth, user, extra], index) => hnRow(index + 1, depth, user, extra)).join('\n')}

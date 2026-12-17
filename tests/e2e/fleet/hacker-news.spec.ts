@@ -39,7 +39,7 @@ test('the Hacker News tools work on the live page', async ({ orcaPage, electronA
       `<tr class="athing comtr" id="${id}"><td><table border="0"><tr>
 <td class="ind" indent="${depth}"><img src="s.gif" height="1" width="${depth * 40}"></td>
 <td valign="top" class="votelinks"><a id="up_${id}" href="vote?id=${id}"><div class="votearrow"></div></a></td>
-<td class="default"><div><span class="comhead"><a href="user?id=${user}" class="hnuser">${user}</a>
+<td class="default"><div><span class="comhead"><a href="user?id=${user}">${user}</a>
 <span class="age" title="2026-12-15T11:00:00 1765796400"><a href="item?id=${id}">1 hour ago</a></span>
 <span class="navs"> | <a href="#100" class="clicky">parent</a> <a class="togg clicky" href="javascript:void(0)">[–]</a></span>
 </span></div><br><div class="comment"><div class="commtext c00">${text}</div>
@@ -59,7 +59,7 @@ test('the Hacker News tools work on the live page', async ({ orcaPage, electronA
       const count = version() === 2 ? 11 : 10
       return `<table class="fatitem"><tr class="athing submission" id="100"><td class="title"><span class="titleline">
 <a href="${'https://news.ycombinator.com'}/article">Why the web got dumber</a></span></td></tr>
-<tr><td class="subtext"><span class="subline">by <a href="user?id=poster" class="hnuser">poster</a>
+<tr><td class="subtext"><span class="subline">by <a href="user?id=poster">poster</a>
 <a href="item?id=100">${count}&nbsp;comments</a></span></td></tr></table><br>
 <table class="comment-tree"><tbody>
 ${row(1, 0, 'alice', 'Use `grep -r` first.')}${fresh}${row(2, 1, 'poster', 'Thanks, I agree.')}${row(3, 2, 'bob', 'Deeper.')}
@@ -143,7 +143,7 @@ ${row(6, 0, 'erin', 'Third thread.')}${row(7, 0, 'frank', 'Fourth thread.')}${ro
   // A name shows the user's card, read from their profile page.
   await inThread(
     orcaPage,
-    `document.querySelector('[id="4"] a.hnuser').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))`
+    `document.querySelector('[id="4"] a[href^="user?id="]').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))`
   )
   await expect
     .poll(() =>

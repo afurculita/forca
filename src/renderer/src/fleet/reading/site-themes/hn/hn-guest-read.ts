@@ -28,7 +28,10 @@ export function readHackerNewsThread(
   for (const row of rows) {
     const raw = Number(row.querySelector('td.ind')?.getAttribute('indent') ?? '0')
     const depth = Number.isFinite(raw) && raw > 0 ? raw : 0
-    const userLink = row.querySelector<HTMLElement>('.comhead a.hnuser')
+    // Hacker News dropped the hnuser class (2026): a name is the link to the user's page.
+    const userLink = row.querySelector<HTMLElement>(
+      '.comhead a.hnuser, .comhead a[href^="user?id="]'
+    )
     const parent = depth > 0 ? (lastAt[depth - 1] ?? -1) : -1
     lastAt[depth] = comments.length
     lastAt.length = depth + 1

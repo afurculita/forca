@@ -160,7 +160,10 @@ export function hnHover(ctx: HnCtx): void {
       }
       return
     }
-    if (ctx.tools.users && link.classList.contains('hnuser')) {
+    const isUser =
+      link.classList.contains('hnuser') ||
+      (href.startsWith('user?id=') && link.closest('.comhead, .subline') !== null)
+    if (ctx.tools.users && isUser) {
       owner = link
       const name = (link.textContent ?? '').trim()
       win.clearTimeout(timer)
