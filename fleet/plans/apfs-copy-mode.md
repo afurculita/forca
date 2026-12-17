@@ -1,6 +1,11 @@
 # Plan: "Fast copy" workspaces (APFS copy-on-write)
 
-Status: proposal, nothing built. Goal: a new workspace starts with `node_modules`, `.env`
+Status: dropped 2026-12-17, not built (goal "Fast copy workspaces (APFS)", LOCAL-351).
+Step 0 test: cloning node_modules took 5.5 s in forca (fresh pnpm install 4.3 s) and 332 s
+in workspace (fresh bun install 19.6 s). pnpm and bun already clone from their caches, so
+this mode would make new workspaces slower. Only .env files are worth adding to Linked paths.
+
+Original goal: a new workspace starts with `node_modules`, `.env`
 and build caches already in place, so it is ready in seconds without a reinstall.
 
 ## What happens today
