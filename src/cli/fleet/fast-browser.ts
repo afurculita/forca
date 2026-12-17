@@ -16,6 +16,7 @@ import {
   useInlineEnvironmentStoreForCli as selectInlineEnvironmentStore
 } from '../../shared/remote-runtime/host-store/runtime-environment-store-execution'
 import { runCliBatch } from './cli-batch'
+import { enforceBrowseLock } from './browse/browse-lock'
 import {
   FAST_BROWSER_HANDLERS,
   FAST_BROWSER_SPECS,
@@ -56,6 +57,7 @@ async function runBrowserCommand(argv: string[], cwd: string): Promise<void> {
     if (process.env.ORCA_TERMINAL_HANDLE) {
       dropForeignTerminalHandle(process.env)
     }
+    enforceBrowseLock(parsed.commandPath, parsed.flags)
     refuseConflictingSessionCallerFlags(
       findCommandSpec(FAST_BROWSER_SPECS, parsed.commandPath),
       parsed.flags
