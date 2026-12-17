@@ -12,17 +12,17 @@ it also quiets agents while you focus.
 
 ## What people use today (and what we take)
 
-| Extension (Chrome users) | What it does | What Forca takes |
-| --- | --- | --- |
+| Extension (Chrome users)                                       | What it does                                                                       | What Forca takes                                                                                        |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | BlockSite (~0.3–1M), StayFocusd (~700k), LeechBlock NG (~100k) | Block sites, schedules, daily time budgets, a "nuclear" lock, a wait before unlock | Site rules: block during focus, or a daily budget; a short pause before "open anyway"; an optional lock |
-| Intention, one sec (mobile) | Ask "why are you opening this?" before a site | The pause card asks for a reason; reasons show in the day's log |
-| Marinara, Forest, FocusBlock | Pomodoro timer, breaks, streaks | Focus sessions: 25/50/custom with breaks, tied to a task |
-| News Feed Eradicator, Unhook, DF Tube | Hide feeds, Shorts, recommendations, comments | Calm pages: per-site switches that hide feeds and suggestions |
-| Just Read, Mercury Reader | Clean reading view | Already built (reading mode). Focus can open readable pages in it |
-| Momentum | New tab shows today's one focus | The new tab shows the current session and its task |
-| Noisli, Rofocus | Background sounds | Built-in rain, brown and white noise, made in the app (no files) |
-| OneTab, Tab Wrangler, The Great Suspender | Park or sleep idle tabs | "Park other tabs" at session start; idle tabs already sleep (keep-loaded) |
-| StayFree, Webtime Tracker | Time spent per site | Time on sites, kept on this Mac only |
+| Intention, one sec (mobile)                                    | Ask "why are you opening this?" before a site                                      | The pause card asks for a reason; reasons show in the day's log                                         |
+| Marinara, Forest, FocusBlock                                   | Pomodoro timer, breaks, streaks                                                    | Focus sessions: 25/50/custom with breaks, tied to a task                                                |
+| News Feed Eradicator, Unhook, DF Tube                          | Hide feeds, Shorts, recommendations, comments                                      | Calm pages: per-site switches that hide feeds and suggestions                                           |
+| Just Read, Mercury Reader                                      | Clean reading view                                                                 | Already built (reading mode). Focus can open readable pages in it                                       |
+| Momentum                                                       | New tab shows today's one focus                                                    | The new tab shows the current session and its task                                                      |
+| Noisli, Rofocus                                                | Background sounds                                                                  | Built-in rain, brown and white noise, made in the app (no files)                                        |
+| OneTab, Tab Wrangler, The Great Suspender                      | Park or sleep idle tabs                                                            | "Park other tabs" at session start; idle tabs already sleep (keep-loaded)                               |
+| StayFree, Webtime Tracker                                      | Time spent per site                                                                | Time on sites, kept on this Mac only                                                                    |
 
 Sources: chrome-stats.com listings for StayFocusd, BlockSite and LeechBlock NG (Dec 2026); the rest
 are named in 2026 productivity roundups (Zapier, Superhuman, ClickUp) without user counts.
