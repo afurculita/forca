@@ -38421,6 +38421,32 @@
       "title": "Open on your phone",
       "description": "A phone on the same Wi-Fi can open this page.",
       "offline": "This Mac is not on a Wi-Fi or wired network, so there is no address for a phone."
+    },
+    "publicLink": {
+      "menu": "Share public link…",
+      "copyMenu": "Copy public link",
+      "chip": "Public",
+      "chipLabel": "Public link on. Actions",
+      "starting": "Starting the tunnel…",
+      "onTitle": "Anyone with this link can open the app",
+      "stopsAt": "Stops at {{time}}",
+      "copy": "Copy link",
+      "stop": "Stop sharing",
+      "minutes": "{{count}} min",
+      "hours": "{{count}} h",
+      "missingShort": "cloudflared is not installed.",
+      "failed": "cloudflared did not give a link.",
+      "copied": "Public link copied: {{url}}",
+      "missing": "Forca uses cloudflared to make the link, and it is not installed. Install it with Homebrew in a terminal:",
+      "copyCommand": "Copy command",
+      "recheck": "Check again",
+      "title": "Share a public link",
+      "description": "Puts port {{port}} on the internet through a free Cloudflare tunnel. No Cloudflare account is needed.",
+      "warning": "Anyone with the link can open this app while it is shared, and use it as you would. Do not share it if the app shows private data or has no login.",
+      "stopAfter": "Stop after",
+      "cancel": "Cancel",
+      "startingButton": "Starting…",
+      "confirm": "Share publicly"
     }
   },
   "projectSetup": {

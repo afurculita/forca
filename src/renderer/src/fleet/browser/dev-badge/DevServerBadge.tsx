@@ -48,6 +48,8 @@ import { ResetSiteDialog, ResetSiteMenuItem } from '../app-states/ResetSiteDialo
 import { StableHostStoppedBadge } from '../stable-hosts/StableHostStoppedBadge'
 import { StableAddressCopyItems } from '../stable-hosts/StableAddressCopyItems'
 import { PhoneQrDialog, PhoneQrMenuItem } from '../phone-qr/PhoneQrDialog'
+import { PublicLinkChip, PublicLinkMenuItem } from '../public-link/PublicLinkChip'
+import { PublicLinkDialog } from '../public-link/PublicLinkDialog'
 import { buildWatchHint } from '../../../../../shared/fleet/build-status'
 import { useBuildStatus } from '../build-status/build-status-store'
 import {
@@ -223,6 +225,7 @@ export function DevServerBadge({
       onClick={(event) => event.stopPropagation()}
       onKeyDown={(event) => event.stopPropagation()}
     >
+      <PublicLinkChip port={port.port} />
       <DropdownMenu modal={false} open={open} onOpenChange={setOpen}>
         <Tooltip>
           <TooltipTrigger asChild>
@@ -341,6 +344,7 @@ export function DevServerBadge({
             ports={ports}
             kind={kind}
           />
+          <PublicLinkMenuItem browserPageId={browserPageId} port={port} />
           <DropdownMenuSeparator />
           <PageCheckMenuItem />
         </DropdownMenuContent>
@@ -350,6 +354,7 @@ export function DevServerBadge({
       <TwoUsersDialog browserTabId={browserTabId} />
       <ResetSiteDialog browserPageId={browserPageId} />
       <PhoneQrDialog browserPageId={browserPageId} />
+      <PublicLinkDialog browserPageId={browserPageId} />
     </span>
   )
 }
