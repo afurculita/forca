@@ -90,6 +90,18 @@ function Dot({ kind }: { kind: 'chapter' | 'point' }): React.JSX.Element {
   )
 }
 
+/** Each row's index among the section rows; -1 for other rows. */
+function sectionIndexes(rows: readonly Row[]): number[] {
+  let count = -1
+  return rows.map((item) => {
+    if (item.kind !== 'section') {
+      return -1
+    }
+    count += 1
+    return count
+  })
+}
+
 function Outline({
   pageId,
   rows,
@@ -107,7 +119,7 @@ function Outline({
   // A click anywhere on a row jumps the video there, like a transcript line.
   const row = '-mx-2 flex cursor-pointer items-start rounded-md px-2 leading-[21px] hover:bg-muted'
   const jump = (seconds: number) => () => seekVideo(pageId, seconds)
-  let sectionIndex = -1
+  const sectionIndex = sectionIndexes(rows)
   return (
     <ol
       data-video-outline=""
@@ -115,7 +127,7 @@ function Outline({
       {...(late ? { 'data-video-late': '' } : {})}
       className="m-0 list-none p-0"
     >
-      {rows.map((item) => {
+      {rows.map((item, index) => {
         if (item.kind === 'point') {
           return (
             <li
@@ -131,8 +143,7 @@ function Outline({
           )
         }
         if (item.kind === 'section') {
-          sectionIndex += 1
-          const on = sectionIndex === playing
+          const on = sectionIndex[index] === playing
           return (
             <li
               key={`s-${item.t}-${item.heading}`}

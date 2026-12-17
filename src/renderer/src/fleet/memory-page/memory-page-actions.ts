@@ -22,23 +22,33 @@ export async function memoryChange<T>(
   }
 }
 
+// Module level because React Compiler skips try/finally inside a hook.
+async function runOnce<T>(
+  running: { current: boolean },
+  setBusy: (busy: boolean) => void,
+  work: () => Promise<T>
+): Promise<T | undefined> {
+  if (running.current) {
+    return undefined
+  }
+  running.current = true
+  setBusy(true)
+  try {
+    return await work()
+  } finally {
+    running.current = false
+    setBusy(false)
+  }
+}
+
 /** A component's changes, one at a time: `busy` is true while one runs, and extra clicks are dropped. */
 export function useMemoryBusy() {
   const running = useRef(false)
   const [busy, setBusy] = useState(false)
-  const run = useCallback(async <T>(work: () => Promise<T>): Promise<T | undefined> => {
-    if (running.current) {
-      return undefined
-    }
-    running.current = true
-    setBusy(true)
-    try {
-      return await work()
-    } finally {
-      running.current = false
-      setBusy(false)
-    }
-  }, [])
+  const run = useCallback(
+    <T>(work: () => Promise<T>): Promise<T | undefined> => runOnce(running, setBusy, work),
+    []
+  )
   return { busy, run }
 }
 

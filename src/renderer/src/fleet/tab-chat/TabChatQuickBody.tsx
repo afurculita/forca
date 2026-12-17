@@ -39,11 +39,12 @@ export function TabChatQuickBody({
     }
   }, [thread.turns.length, thread.busy])
 
+  const patchThread = useTabChat((s) => s.patchThread)
+
   if (!kind) {
     return null
   }
   const KindIcon = KIND_ICON[kind]
-  const { patchThread } = useTabChat.getState()
   const context = thread.context
   // The tab rides on the first question: before it, its chip sits in the box; after, on the
   // message, where × still stops sending it. A new page or folder gets a new chip in the box.

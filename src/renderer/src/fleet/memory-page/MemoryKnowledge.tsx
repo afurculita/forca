@@ -20,6 +20,54 @@ import { memoryDayLabel } from './memory-page-shelves'
 const bodyOf = (text: string): string => text.replace(/^#\s+.*(?:\r?\n)+/, '')
 const draftKey = (name: string): string => `note:${name}`
 
+type Failure = { message: string; retry: () => void }
+type OpenNote = { name: string; text: string }
+
+// Module level so the retry can call the same load again (a component closure can't name itself).
+async function loadNotes(
+  rpc: MemoryKnowledgeRpc,
+  setNotes: (notes: AgentMemoryKnowledgeNote[]) => void,
+  setFailed: (failed: Failure | null) => void
+): Promise<void> {
+  try {
+    setNotes(await rpc.list())
+    setFailed(null)
+  } catch (caught) {
+    setFailed({
+      message: memoryErrorMessage(caught),
+      retry: () => void loadNotes(rpc, setNotes, setFailed)
+    })
+  }
+}
+
+type NoteSetters = {
+  setOpen: (open: OpenNote) => void
+  setDraft: (draft: string | undefined) => void
+  setDeleting: (deleting: boolean) => void
+  setFailed: (failed: Failure | null) => void
+}
+
+async function openNote(
+  rpc: MemoryKnowledgeRpc,
+  name: string,
+  editing: boolean,
+  set: NoteSetters
+): Promise<void> {
+  try {
+    const text = await rpc.read(name)
+    set.setOpen({ name, text })
+    // A draft left earlier comes back, so leaving the note never lost it.
+    set.setDraft(memoryDraft(draftKey(name)) ?? (editing ? text : undefined))
+    set.setDeleting(false)
+    set.setFailed(null)
+  } catch (caught) {
+    set.setFailed({
+      message: memoryErrorMessage(caught),
+      retry: () => void openNote(rpc, name, editing, set)
+    })
+  }
+}
+
 export function MemoryKnowledge({
   rpc = memoryPageRpc.knowledge,
   initialNote = null,
@@ -36,35 +84,18 @@ export function MemoryKnowledge({
 }): React.JSX.Element {
   const t = useTranslate()
   const [notes, setNotes] = useState<AgentMemoryKnowledgeNote[] | null>(null)
-  const [open, setOpen] = useState<{ name: string; text: string } | null>(null)
+  const [open, setOpen] = useState<OpenNote | null>(null)
   // The open note's unsaved text; undefined when it is read, not edited.
   const [draft, setDraft] = useState<string | undefined>(undefined)
   const [deleting, setDeleting] = useState(false)
   const [naming, setNaming] = useState<string | null>(null)
-  const [failed, setFailed] = useState<{ message: string; retry: () => void } | null>(null)
+  const [failed, setFailed] = useState<Failure | null>(null)
   const { busy, run } = useMemoryBusy()
 
-  const reload = useCallback(async () => {
-    try {
-      setNotes(await rpc.list())
-      setFailed(null)
-    } catch (caught) {
-      setFailed({ message: memoryErrorMessage(caught), retry: () => void reload() })
-    }
-  }, [rpc])
+  const reload = useCallback(() => loadNotes(rpc, setNotes, setFailed), [rpc])
   const show = useCallback(
-    async (name: string, editing = false) => {
-      try {
-        const text = await rpc.read(name)
-        setOpen({ name, text })
-        // A draft left earlier comes back, so leaving the note never lost it.
-        setDraft(memoryDraft(draftKey(name)) ?? (editing ? text : undefined))
-        setDeleting(false)
-        setFailed(null)
-      } catch (caught) {
-        setFailed({ message: memoryErrorMessage(caught), retry: () => void show(name, editing) })
-      }
-    },
+    (name: string, editing = false) =>
+      openNote(rpc, name, editing, { setOpen, setDraft, setDeleting, setFailed }),
     [rpc]
   )
   useEffect(() => {

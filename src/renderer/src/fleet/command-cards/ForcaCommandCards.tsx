@@ -40,6 +40,14 @@ type CommandCardsProps = {
 
 const PRUNE_MS = 60_000
 
+type KeptCards = {
+  sessionId: string
+  current: readonly CommandCardEntry[]
+  dismissed: ReadonlySet<string>
+  now: number
+  entries: CommandCardEntry[]
+}
+
 /** The cards, and whether any show. */
 export function useForcaCommandCards(props: CommandCardsProps): {
   shown: boolean
@@ -50,27 +58,37 @@ export function useForcaCommandCards(props: CommandCardsProps): {
   // Everything the cards remember belongs to one chat. The pane can switch to another chat
   // (a new chat in the same tab) without remounting, so a different session starts empty.
   const [memory, setMemory] = useState<CardMemory>(() => emptyMemory(sessionId))
-  const own = memory.sessionId === sessionId ? memory : emptyMemory(sessionId)
-  const kept = useRef<{ sessionId: string; entries: CommandCardEntry[] }>({
-    sessionId,
-    entries: []
-  })
+  const own = useMemo(
+    () => (memory.sessionId === sessionId ? memory : emptyMemory(sessionId)),
+    [memory, sessionId]
+  )
   const current = useMemo(() => commandCardsFrom(props.backgroundTasks), [props.backgroundTasks])
   // The shared clock: ended cards leave after a while even when nothing else changes.
   const now = useNow(PRUNE_MS, props.isVisible)
-  const entries = useMemo(
-    () =>
-      mergeCommandCards(
-        kept.current.sessionId === sessionId ? kept.current.entries : [],
-        current,
-        own.dismissed,
-        now
-      ),
-    [sessionId, current, own.dismissed, now]
-  )
-  useLayoutEffect(() => {
-    kept.current = { sessionId, entries }
-  }, [sessionId, entries])
+  // The cards shown last time, so an ended command stays after it leaves the task list. Merged
+  // again only when an input changes, and dropped when the chat changes.
+  const [kept, setKept] = useState<KeptCards>(() => ({
+    sessionId,
+    current,
+    dismissed: own.dismissed,
+    now,
+    entries: mergeCommandCards([], current, own.dismissed, now)
+  }))
+  let entries = kept.entries
+  if (
+    kept.sessionId !== sessionId ||
+    kept.current !== current ||
+    kept.dismissed !== own.dismissed ||
+    kept.now !== now
+  ) {
+    entries = mergeCommandCards(
+      kept.sessionId === sessionId ? kept.entries : [],
+      current,
+      own.dismissed,
+      now
+    )
+    setKept({ sessionId, current, dismissed: own.dismissed, now, entries })
+  }
   if (!props.isVisible || entries.length === 0) {
     return { shown: false, node: null }
   }

@@ -1,7 +1,7 @@
 // Forca fork: a recap row in the chat opens the full recap panel, which the chat's recap bar owns.
 // The row sends a DOM event up to its chat pane; the bar in the same pane listens there, so no id
 // has to travel with the row.
-import { useEffect, useRef, type RefObject } from 'react'
+import { useEffect, useEffectEvent, type RefObject } from 'react'
 import type { SessionRecapPanelTab } from './SessionRecapPanel'
 
 const EVENT = 'forca-session-recap-open'
@@ -16,8 +16,7 @@ export function useSessionRecapPanelRequests(
   anchor: RefObject<HTMLElement | null>,
   onRequest: (tab: SessionRecapPanelTab) => void
 ): void {
-  const latest = useRef(onRequest)
-  latest.current = onRequest
+  const request = useEffectEvent(onRequest)
   useEffect(() => {
     const root = anchor.current?.closest(CHAT_ROOT)
     if (!root) {
@@ -25,7 +24,7 @@ export function useSessionRecapPanelRequests(
     }
     const listener = (event: Event): void => {
       if (event instanceof CustomEvent && typeof event.detail === 'string') {
-        latest.current(event.detail as SessionRecapPanelTab)
+        request(event.detail as SessionRecapPanelTab)
       }
     }
     root.addEventListener(EVENT, listener)

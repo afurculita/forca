@@ -17,29 +17,34 @@ const holdsAll = (text: string, words: readonly string[]): boolean => {
 
 const escape = (word: string): string => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
+/** Each part with where it starts in the joined text, used as its key. */
+function withStarts(parts: readonly string[]): { part: string; start: number }[] {
+  let at = 0
+  return parts.map((part) => {
+    const start = at
+    at += part.length
+    return { part, start }
+  })
+}
+
 /** `text` with each of `words` wrapped in a mark. */
 function Marked({ text, words }: { text: string; words: readonly string[] }): React.JSX.Element {
   if (words.length === 0) {
     return <>{text}</>
   }
   const pattern = new RegExp(`(${words.map(escape).join('|')})`, 'gi')
-  let at = 0
   return (
     <>
-      {text
-        .split(pattern)
-        .filter(Boolean)
-        .map((part) => {
-          const key = `${at}`
-          at += part.length
-          return words.includes(part.toLowerCase()) ? (
-            <mark key={key} className="rounded-sm bg-accent px-0.5 text-foreground">
-              {part}
-            </mark>
-          ) : (
-            <span key={key}>{part}</span>
-          )
-        })}
+      {withStarts(text.split(pattern).filter(Boolean)).map(({ part, start }) => {
+        const key = `${start}`
+        return words.includes(part.toLowerCase()) ? (
+          <mark key={key} className="rounded-sm bg-accent px-0.5 text-foreground">
+            {part}
+          </mark>
+        ) : (
+          <span key={key}>{part}</span>
+        )
+      })}
     </>
   )
 }

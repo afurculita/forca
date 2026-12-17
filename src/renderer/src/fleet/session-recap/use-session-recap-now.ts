@@ -1,8 +1,9 @@
 // Forca fork: "Recap now", for any agent. It writes a recap row into the chat that covers the
 // messages since the newest recap row (the whole chat when there is none), like the "since you
 // left" one. The bar's button and the composer's `/recap` both start it.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
+import { useLatestHandler } from '@/lib/use-latest-handler'
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
 import { sessionRecapErrorText, type SessionRecapClient } from './session-recap-client'
 import {
@@ -37,29 +38,26 @@ export function useSessionRecapNow(input: {
     : events.trim()
       ? null
       : t('fleet.sessionRecap.nowNothing', 'Nothing new since the last recap.')
-  const latest = useRef({ part, events, blocked })
-  latest.current = { part, events, blocked }
-
-  const run = useCallback((): string | null => {
-    const now = latest.current
-    if (now.blocked) {
-      return now.blocked
+  // Stable, and reads the latest committed part, events and blocked reason when it runs.
+  const run = useLatestHandler((): string | null => {
+    if (blocked) {
+      return blocked
     }
     setWriting(true)
     setError(null)
     client
       .catchUp({
         sessionId,
-        events: now.events,
-        facts: { ...now.part.facts, at: Date.now() },
-        since: now.part.rows.find((row) => row.timestamp !== null)?.timestamp ?? Date.now(),
-        prompts: now.part.prompts,
+        events,
+        facts: { ...part.facts, at: Date.now() },
+        since: part.rows.find((row) => row.timestamp !== null)?.timestamp ?? Date.now(),
+        prompts: part.prompts,
         asked: true
       })
       .catch((reason: unknown) => setError(sessionRecapErrorText(reason)))
       .finally(() => setWriting(false))
     return null
-  }, [client, sessionId])
+  })
 
   useEffect(() => registerSessionRecapNow(sessionId, run), [run, sessionId])
   const dismiss = useCallback(() => setError(null), [])

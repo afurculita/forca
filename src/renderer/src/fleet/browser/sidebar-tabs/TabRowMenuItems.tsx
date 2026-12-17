@@ -70,11 +70,12 @@ function PathItems({
 }: {
   path: string
   relativePath: string | null
-  owner: ReturnType<typeof getOpenFileRevealOwner>
+  /** Read when an item is picked, so it is never a stale answer from an earlier render. */
+  owner: () => ReturnType<typeof getOpenFileRevealOwner>
 }): React.JSX.Element {
   return (
     <>
-      <DropdownMenuItem onSelect={() => copy(formatClipboardFilePath(path, owner))}>
+      <DropdownMenuItem onSelect={() => copy(formatClipboardFilePath(path, owner()))}>
         <Copy className={ICON} />
         Copy Path
       </DropdownMenuItem>
@@ -84,7 +85,7 @@ function PathItems({
           Copy Relative Path
         </DropdownMenuItem>
       ) : null}
-      <DropdownMenuItem onSelect={() => void revealInFileManager(path, owner)}>
+      <DropdownMenuItem onSelect={() => void revealInFileManager(path, owner())}>
         <FolderOpen className={ICON} />
         {getRevealInFileManagerLabel()}
       </DropdownMenuItem>
@@ -135,10 +136,9 @@ export function TabRowMenuItems({
   if (!tab) {
     return null
   }
-  const state = useAppStore.getState()
   const localPath = localPagePath(page?.url ?? null)
   const canSplit = canMoveTabToNewPaneColumn(tabId, tab.groupId)
-  const show = (): void => state.activateTab(tabId, { worktreeId })
+  const show = (): void => useAppStore.getState().activateTab(tabId, { worktreeId })
   return (
     <>
       <ShareRowMenuItem worktreeId={worktreeId} tabId={tabId} onDone={onDone} />
@@ -160,7 +160,14 @@ export function TabRowMenuItems({
       ) : null}
       {windowModel ? <TabWindowMenuItems model={windowModel} menuKind="dropdown" /> : null}
       <DropdownMenuItem
-        onSelect={() => (tab.isPinned ? state.unpinTab(tabId) : state.pinTab(tabId))}
+        onSelect={() => {
+          const state = useAppStore.getState()
+          if (tab.isPinned) {
+            state.unpinTab(tabId)
+          } else {
+            state.pinTab(tabId)
+          }
+        }}
       >
         {tab.isPinned ? <PinOff className={ICON} /> : <Pin className={ICON} />}
         {tab.isPinned ? 'Unpin Tab' : 'Pin Tab'}
@@ -198,7 +205,7 @@ export function TabRowMenuItems({
             <PathItems
               path={localPath}
               relativePath={null}
-              owner={getWorkspaceFileRevealOwner(state, worktreeId, {})}
+              owner={() => getWorkspaceFileRevealOwner(useAppStore.getState(), worktreeId, {})}
             />
           ) : null}
           <DropdownMenuItem
@@ -209,7 +216,7 @@ export function TabRowMenuItems({
           </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={() =>
-              state.createBrowserTab(worktreeId, page.url, {
+              useAppStore.getState().createBrowserTab(worktreeId, page.url, {
                 title: page.title,
                 afterTabId: tabId,
                 sessionProfileId: page.sessionProfileId ?? null,
@@ -228,7 +235,7 @@ export function TabRowMenuItems({
           <PathItems
             path={file.filePath}
             relativePath={file.relativePath}
-            owner={getOpenFileRevealOwner(state, file)}
+            owner={() => getOpenFileRevealOwner(useAppStore.getState(), file)}
           />
         </>
       ) : null}
@@ -253,7 +260,10 @@ export function TabRowMenuItems({
         <X className={ICON} />
         Close Tab
       </DropdownMenuItem>
-      <DropdownMenuItem disabled={tab.isPinned} onSelect={() => state.closeOtherTabs(tabId)}>
+      <DropdownMenuItem
+        disabled={tab.isPinned}
+        onSelect={() => useAppStore.getState().closeOtherTabs(tabId)}
+      >
         <ListX className={ICON} />
         Close Other Tabs
       </DropdownMenuItem>

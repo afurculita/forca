@@ -6,6 +6,19 @@ import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { memoryLayersRpc } from './memory-layers-rpc'
 
+/** Runs the setup with the flag on; module level because React Compiler skips try/finally. */
+async function whileSettingUp(
+  setSettingUp: (settingUp: boolean) => void,
+  work: () => Promise<void>
+): Promise<void> {
+  setSettingUp(true)
+  try {
+    await work()
+  } finally {
+    setSettingUp(false)
+  }
+}
+
 export function GbrainSetupCard({
   busy,
   run
@@ -38,17 +51,14 @@ export function GbrainSetupCard({
         variant="outline"
         disabled={busy}
         onClick={() =>
-          run(async () => {
-            setSettingUp(true)
-            try {
+          run(() =>
+            whileSettingUp(setSettingUp, async () => {
               await memoryLayersRpc.setupGbrain()
               toast.success(
                 t('settings.memory.layers.gbrain.ready', 'GBrain is set up and connected.')
               )
-            } finally {
-              setSettingUp(false)
-            }
-          })
+            })
+          )
         }
       >
         {settingUp

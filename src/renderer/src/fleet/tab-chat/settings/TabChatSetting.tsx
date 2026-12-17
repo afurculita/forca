@@ -35,6 +35,7 @@ export function TabChatSetting({
   const layout = useTabChat((s) => s.layout)
   const englishLine = useTabChat((s) => s.englishLine)
   const risky = useTabChat((s) => s.risky)
+  const setPrefs = useTabChat((s) => s.setPrefs)
   const [riskyDraft, setRiskyDraft] = useState(() => risky.join('\n'))
   const entries = getTabChatSettingsEntriesByKey()
   const title = getTabChatSettingsTitle(t)
@@ -42,7 +43,6 @@ export function TabChatSetting({
   if (!showAll && !matchesSettingsSearch(query, Object.values(entries))) {
     return null
   }
-  const { setPrefs } = useTabChat.getState()
   const row = (key: keyof typeof entries, child: React.ReactNode): React.JSX.Element => (
     <SearchableSetting
       {...entries[key]}

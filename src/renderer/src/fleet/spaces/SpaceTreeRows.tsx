@@ -55,14 +55,13 @@ export function ProjectRow({
   onClick: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const draggable = useSpaceDraggable(space, 'tree')
+  const { ref: dragRef, listeners: dragListeners } = useSpaceDraggable(space, 'tree')
   const chatFilter = useSpaces((state) => state.chatFilter)
   const shownFilter = current ? activeChatFilter(chatFilter, space.id) : null
   // The badge only filters to working or done; a chip's "Needs you" filter leaves it unpressed.
   const filter = shownFilter === 'working' || shownFilter === 'done' ? shownFilter : null
   const working = chats.filter((row) => row.state === 'working').length
   const done = today.filter((row) => row.state === 'done').length
-  const setFilter = useSpaces.getState().setChatFilter
   return (
     <SpaceMenu space={space} spaceIds={spaceIds}>
       <div
@@ -74,8 +73,8 @@ export function ProjectRow({
         )}
       >
         <button
-          ref={draggable.ref}
-          {...draggable.listeners}
+          ref={dragRef}
+          {...dragListeners}
           type="button"
           tabIndex={-1}
           data-forca-space-project-button
@@ -102,9 +101,9 @@ export function ProjectRow({
             filter={filter}
             onToggle={() => {
               const kind = badgeFilterKind(working, done)
-              setFilter(filter || !kind ? null : { space: space.id, kind })
+              useSpaces.getState().setChatFilter(filter || !kind ? null : { space: space.id, kind })
             }}
-            onClear={() => setFilter(null)}
+            onClear={() => useSpaces.getState().setChatFilter(null)}
           />
         ) : null}
       </div>

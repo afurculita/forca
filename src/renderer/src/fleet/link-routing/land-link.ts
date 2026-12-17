@@ -117,7 +117,7 @@ async function senderClue(sender: LinkSender | null): Promise<LinkSenderClue | n
  * it here instead.
  */
 /** A meeting or design link handed to its Mac app, or a Meet call sent to your other browser. */
-async function handOff(url: string, route: Exclude<LinkRoute, { kind: 'tab' }>): Promise<void> {
+async function handLinkOff(url: string, route: Exclude<LinkRoute, { kind: 'tab' }>): Promise<void> {
   if (route.kind === 'app') {
     const opened = await window.api.fleet?.linkRouting.openAppLink(route.appUrl).catch(() => false)
     if (!opened) {
@@ -185,7 +185,7 @@ async function landOne(arrived: string, sender: LinkSender | null): Promise<void
     return
   }
   if (route.kind !== 'tab') {
-    await handOff(url, route)
+    await handLinkOff(url, route)
     return
   }
   const action = route.action ?? fromError

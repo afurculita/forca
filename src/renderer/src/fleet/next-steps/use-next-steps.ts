@@ -1,5 +1,5 @@
 // Forca fork: finds the buttons for a chat's last reply once its turn has ended.
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useEffectEvent, useMemo } from 'react'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
@@ -70,12 +70,12 @@ export function useNextSteps(args: {
   const { sessionId, target, messages, working } = args
   const last = useMemo(() => (working ? null : lastReplyOf(messages)), [messages, working])
   const entry = useNextStepsEntry(last?.id ?? null)
-  const lastRef = useRef(last)
-  lastRef.current = last
+  // The reply when the effect runs; reading it does not re-run the effect.
+  const currentReply = useEffectEvent(() => last)
   const lastId = last?.id
   // Keyed on the reply's id: its text is final once the turn has ended.
   useEffect(() => {
-    const reply = lastRef.current
+    const reply = currentReply()
     if (!reply || !sessionId || !target || nextStepsEntry(reply.id) || Date.now() < pausedUntil) {
       return
     }

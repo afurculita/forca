@@ -1,6 +1,7 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { ArrowUpDown, Brush, Copy, Clock, MessageSquareOff, Trash2 } from 'lucide-react'
 import { useAppStore } from '@/store/index'
+import type { AppState } from '@/store/types'
 import { useNow } from '@/lib/window-activity/use-now'
 import {
   DropdownMenu,
@@ -58,14 +59,12 @@ function tabs(count: number): string {
   return count === 1 ? '1 tab' : `${count} tabs`
 }
 
-/** What each clear would close in the space, read when the menu opens. */
-function usePlan(space: SpaceId, chats: readonly DashboardAgentRow[]): TidyPlan {
+/** What each clear would close in the space, from the store as it was when the menu opened. */
+function usePlan(state: AppState, space: SpaceId, chats: readonly DashboardAgentRow[]): TidyPlan {
   const workspaces = useSpaceWorkspaces(space)
-  const owners = useChatTabOwners((state) => state.byWorkspace)
-  const kept = useKeepLoaded((state) => state.kept)
+  const owners = useChatTabOwners((owned) => owned.byWorkspace)
+  const kept = useKeepLoaded((loaded) => loaded.kept)
   const now = useNow(60_000)
-  // The menu's content mounts each time it opens, so this read is fresh.
-  const state = useAppStore.getState()
   return planTidy(
     tidyCandidates(
       state,
@@ -85,8 +84,9 @@ function ClearItems({
   space: SpaceId
   chats: readonly DashboardAgentRow[]
 }): React.JSX.Element {
-  const plan = usePlan(space, chats)
-  const state = useAppStore.getState()
+  // The menu's content mounts each time it opens, so this read is fresh.
+  const [state] = useState(() => useAppStore.getState())
+  const plan = usePlan(state, space, chats)
   const active = state.activeWorktreeId
   const activeName = active ? (findWorktreeById(state, active)?.displayName ?? '') : ''
   const here = plan.allButKept.filter((tab) => tab.worktreeId === active)
