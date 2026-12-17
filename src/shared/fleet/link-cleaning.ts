@@ -19,8 +19,12 @@ function hostIs(host: string, domain: string): boolean {
 
 /** Wrappers that carry the real address in a query parameter. */
 const REDIRECTS: { matches: (url: URL) => boolean; params: string[] }[] = [
-  // Slack's link redirect in emails and some clients.
-  { matches: (url) => hostIs(url.hostname, 'slack-redirect.com'), params: ['url'] },
+  // Slack's link redirects: slack-redir.net in the app, slack-redirect.com in some emails.
+  {
+    matches: (url) =>
+      hostIs(url.hostname, 'slack-redir.net') || hostIs(url.hostname, 'slack-redirect.com'),
+    params: ['url']
+  },
   // Google search results and Gmail: google.com/url?q=… (or url=…).
   {
     matches: (url) => /(^|\.)google\.[a-z.]+$/.test(url.hostname) && url.pathname === '/url',
