@@ -235,8 +235,11 @@ doesn't need Tailscale.
   `POST https://relay.fork.works/v1/assign` 200 with `cellUrl` `https://relay.fork.works`.
 - Not public: `188.40.67.182:18471` and `:443` do not answer, and `forca-relay-auth`,
   `relay-auth` and the app uuid under `fork.works` give Coolify's 503 "no app" page.
-- `tailscale serve` needs Serve and HTTPS certificates turned on for the tailnet (admin console,
-  one time). Then on `fleet-orca`: `tailscale serve --bg --yes --https=443 http://127.0.0.1:18471`.
+- Tailscale: Serve and HTTPS certificates were turned on for the tailnet (admin console, one time),
+  then on `fleet-orca`: `tailscale serve --bg --yes --https=443 http://127.0.0.1:18471` (kept
+  across restarts; Let's Encrypt certificate). From the Mac: `/health` 200 and
+  `/.well-known/jwks.json` 200 at `https://fleet-orca.tailfdcb79.ts.net`; `capabilities` without a
+  token 401.
 - `fleet/live.sh` now sets `ORCA_CLOUD_API_URL=https://fleet-orca.tailfdcb79.ts.net`,
   `ORCA_CLOUD_CLIENT_ID=forca-desktop` and `ORCA_RELAY_URL=https://relay.fork.works`. After a
   launcher restart: Settings, sign in once (our one-click page opens in the browser), then the
