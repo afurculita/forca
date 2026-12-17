@@ -205,9 +205,14 @@
   outline-offset: -2px;
 }
 
-/* With a cover, the infobox card leaves out its copy of the lead picture. */
+/* With a cover, the infobox card leaves out its copy of the lead picture, and its rows take the
+   card's whole width. */
 [data-reading-wiki-cover] ~ [data-reading-wiki-top] [data-reading-wiki-image] {
   display: none;
+}
+
+[data-reading-wiki-cover] ~ [data-reading-wiki-top] [data-reading-wiki-facts] {
+  display: block;
 }
 
 /* The infobox image opens the viewer too. */

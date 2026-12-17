@@ -15,6 +15,22 @@ describe('wikimediaAt', () => {
     expect(wikimediaAt(THUMB, 0, 5000)).toContain('/1920px-Ada.jpg')
   })
 
+  it('reads an address with the tracking words Wikipedia adds, and drops them', () => {
+    const tracked = `${THUMB}?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail`
+    expect(wikimediaAt(tracked, 4000, 960)).toBe(
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Ada.jpg/960px-Ada.jpg'
+    )
+    expect(wikimediaAt(tracked, 800, 960)).toBe(ORIGINAL)
+  })
+
+  it('keeps the thumbnail host Wikipedia uses, and takes originals from the file host', () => {
+    const thumbHost = THUMB.replace('upload.wikimedia.org', 'thumb.wikimedia.org')
+    expect(wikimediaAt(`${thumbHost}?utm_source=x`, 4000, 960)).toBe(
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Ada.jpg/960px-Ada.jpg'
+    )
+    expect(wikimediaAt(thumbHost, 800, 960)).toBe(ORIGINAL)
+  })
+
   it('uses the original file when it is not wider than wanted', () => {
     expect(wikimediaAt(THUMB, 800, 1280)).toBe(ORIGINAL)
   })
@@ -36,7 +52,7 @@ describe('imageOf and articleImages', () => {
   it('prefers a bigger Wikimedia copy, then the page srcset, then the src', () => {
     const wiki = imageOf({ id: 'b1', kind: 'figure', text: 'Ada', src: THUMB, width: 3000, top: 0 })
     expect(wiki).toMatchObject({ key: THUMB, caption: 'Ada', width: 3000 })
-    expect(wiki?.shown).toContain('/1280px-')
+    expect(wiki?.shown).toContain('/960px-')
     expect(wiki?.full).toContain('/1920px-')
     const other = imageOf({
       id: 'b2',
