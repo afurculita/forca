@@ -16,7 +16,19 @@ describe('site theme table', () => {
     expect(siteThemeCssFor(table, 'https://old.reddit.com/r/x')).toBe(
       SITE_RECIPES.reddit.css(SITE_RECIPES.reddit.defaults)
     )
+    expect(siteThemeCssFor(table, 'https://lobste.rs/s/abc/x')).toBe(
+      SITE_RECIPES.lobsters.css(SITE_RECIPES.lobsters.defaults)
+    )
     expect(siteThemeCssFor(table, 'https://example.com/')).toBe('')
+    // A table sent over IPC keeps every recipe but the general one.
+    expect(Object.keys(parseSiteThemeTable(table).recipes).toSorted()).toEqual([
+      'discourse',
+      'github',
+      'hackernews',
+      'lobsters',
+      'reddit',
+      'stackexchange'
+    ])
   })
 
   it("follows the person's choices: off, a look of their own, the general theme", () => {
