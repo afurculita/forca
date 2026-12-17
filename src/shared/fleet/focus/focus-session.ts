@@ -4,6 +4,14 @@
 export const FOCUS_MOODS = ['deep', 'write', 'review', 'learn'] as const
 export type FocusMood = (typeof FOCUS_MOODS)[number]
 
+/** Background sound during the focus time (step 5); off unless picked. */
+export const FOCUS_SOUNDS = ['off', 'rain', 'brown', 'white'] as const
+export type FocusSound = (typeof FOCUS_SOUNDS)[number]
+
+export function isFocusSound(value: unknown): value is FocusSound {
+  return FOCUS_SOUNDS.some((sound) => sound === value)
+}
+
 export type FocusMoodPreset = {
   mood: FocusMood
   minutes: number
@@ -68,6 +76,8 @@ export type FocusSession = {
   blockSites: boolean
   /** No "Open for 5 min" and no rule changes until the focus time ends. */
   locked: boolean
+  /** Plays during the focus time only. */
+  sound: FocusSound
   /** ms since epoch. */
   startedAt: number
 }
@@ -100,6 +110,7 @@ export function newFocusSession(input: {
   quietAgents: boolean
   blockSites?: boolean
   locked?: boolean
+  sound?: FocusSound
   now: number
 }): FocusSession {
   const minutes = clampFocusMinutes(input.minutes)
@@ -112,6 +123,7 @@ export function newFocusSession(input: {
     quietAgents: input.quietAgents,
     blockSites: input.blockSites ?? false,
     locked: input.locked ?? false,
+    sound: input.sound ?? 'off',
     startedAt: input.now
   }
 }
@@ -198,6 +210,7 @@ export function parseFocusSession(value: unknown): FocusSession | null {
     // Sessions saved before site rules had neither.
     blockSites: value.blockSites === true,
     locked: value.locked === true,
+    sound: isFocusSound(value.sound) ? value.sound : 'off',
     startedAt
   }
 }

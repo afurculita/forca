@@ -19,6 +19,7 @@ import { useFocusEndNotice } from './use-focus-end-notice'
 import { startFocusBlocksSync } from './focus-blocks-sync'
 import { startFocusBudgetMeter } from './focus-budget-meter'
 import { startCalmPagesCss } from './calm-pages-css'
+import { startFocusSoundPlayer } from './focus-sound-player'
 import { FocusPage } from './FocusPage'
 import { FocusParkedTabs } from './FocusParkedTabs'
 import './focus.css'
@@ -52,7 +53,10 @@ export function ForcaFocusHost(): React.JSX.Element | null {
     const stopMeter = startFocusBudgetMeter()
     // Calm pages: their hide rules in every open page of a calm site.
     const stopCalm = startCalmPagesCss()
+    // The session's sound, in one window at a time.
+    const stopSound = startFocusSoundPlayer()
     return () => {
+      stopSound()
       stopSync()
       stopMeter()
       stopCalm()
