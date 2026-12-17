@@ -53,7 +53,7 @@ function RouteForm({
           <Input
             autoFocus={index === 0}
             value={values[param.name] ?? ''}
-            placeholder={param.catchAll ? 'a/b/c' : ''}
+            placeholder={param.catchAll ? t('fleet.appRoutes.catchAllHint', 'a/b/c') : ''}
             onChange={(event) => setValues({ ...values, [param.name]: event.target.value })}
           />
         </label>
@@ -86,7 +86,9 @@ export function AppRouteDialog({ browserPageId }: { browserPageId: string }): Re
     <Dialog open={prompt !== null} onOpenChange={(open) => !open && close()}>
       <DialogContent className="sm:max-w-sm" data-forca-route-dialog="">
         <DialogHeader>
-          <DialogTitle className="font-mono">{template}</DialogTitle>
+          <DialogTitle>
+            <span className="font-mono">{template}</span>
+          </DialogTitle>
           <DialogDescription>
             {t('fleet.appRoutes.fillIn', 'Fill in the parts of the address to open it.')}
           </DialogDescription>

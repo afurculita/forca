@@ -37836,6 +37836,7 @@
     },
     "appRoutes": {
       "cancel": "Cancel",
+      "catchAllHint": "a/b/c",
       "fillIn": "Fill in the parts of the address to open it.",
       "menu": "Go to route",
       "none": "No routes found in the app’s files",
