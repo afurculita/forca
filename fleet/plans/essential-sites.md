@@ -28,7 +28,7 @@ signing in, posting, voting and paying keep working.
 Picked by how often people open them and how much an extension stack changes them today.
 
 **Tier 1 (build first):** Google Search, YouTube, Wikipedia, Gmail, Facebook, Instagram, X,
-Reddit, Stack Overflow, GitHub.
+Reddit, GitHub.
 
 **Tier 2:** LinkedIn, Amazon, Google Maps, Google Docs and Drive, WhatsApp Web, ChatGPT and
 claude.ai. News sites are covered by reading mode.
@@ -40,7 +40,7 @@ these sites open in Apple's WebKit view inside the tab, which has FairPlay DRM o
 
 ## Decisions (user, 2026-12-18)
 
-- Tier 1 is all ten sites above.
+- Tier 1 is the nine sites above. Stack Overflow was dropped: few people use it now (user, 2026-12-18).
 - Social feeds (Facebook, Instagram, X) show as the site serves them, with ads, Reels and Promoted
   posts hidden. "Calm" (feed hidden) is one click away, and Focus mode turns it on.
 - No warm tabs. Only the cheap speed-ups: warm connections, start on press, prefetch, instant back.
@@ -61,6 +61,50 @@ these sites open in Apple's WebKit view inside the tab, which has FairPlay DRM o
 
 ## Speed: what makes a site feel instant
 
+### Measured (step 1, 2026-12-18)
+
+`fleet/research/site-speed/run.mjs` loads each site in Forca's engine (Electron 45.6.1 = Chromium
+156, a `<webview>` with Forca's switches and user agent) and in Google Chrome 159, taking turns, 3
+runs each, signed out. Medians in ms from the start of the page load. "Largest paint" is when the
+main content shows. Raw data: `fleet/research/site-speed/results/2026-12-17T22-28-48-889Z.json`.
+
+| Site          | First byte, Forca / Chrome / Forca after preconnect | Largest paint, first visit: Forca / Chrome / Forca after preconnect | Largest paint, second visit: Forca / Chrome |
+| ------------- | --------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------- |
+| Google        | 99 / – / 120                                        | 1596 / – / 1308                                                     | 1244 / 1420                                 |
+| YouTube home  | 160 / 235 / 159                                     | 944 / 1148 / 924                                                    | 576 / 764                                   |
+| YouTube video | 114 / 233 / 138                                     | 704 / 972 / 868                                                     | 788 / 1312                                  |
+| Wikipedia     | 264 / 160 / 59                                      | 496 / 384 / 280                                                     | 132 / 136                                   |
+| Gmail         | 625 / 709 / 474                                     | 1132 / 1176 / 1060                                                  | 880 / 896                                   |
+| Facebook      | 223 / 174 / 124                                     | 1612 / 1636 / 1800                                                  | 1368 / 1280                                 |
+| Instagram     | 328 / 337 / 282                                     | 884 / 880 / 848                                                     | 740 / 628                                   |
+| X             | 278 / 244 / 213                                     | 700 / 400 / 532                                                     | 320 / 296                                   |
+| Reddit        | 158 / 128 / 162                                     | 1008 / 364 / 928                                                    | 648 / 984                                   |
+| GitHub        | 619 / 211 / 50                                      | 1088 / 636 / 480                                                    | 144 / 172                                   |
+
+What this says:
+
+- **Forca's engine is as fast as Chrome** on most sites, first and second visit. Differences of
+  100–200 ms swing both ways between runs.
+- **Preconnect is the big win for a first visit:** first byte drops by 100–570 ms (GitHub 619 →
+  50, Wikipedia 264 → 59, Gmail 625 → 474) and the main content shows up to 600 ms sooner. Google
+  and YouTube gain nothing; their connections are already fast.
+- **GitHub's first connection is about 400 ms slower in Forca's engine** than in Chrome, in all
+  three runs. Preconnect hides it. The cause is not known yet (to look at in step 2).
+- **Reddit challenges Forca's engine.** Each first visit in Forca went through Reddit's bot check
+  (`?solution=…` in the address) and 1.6 MB; Chrome got a 5-request, 0.5 MB page. Which page is the
+  real one needs a look on a real Forca tab (step 5).
+- **Google blocks automated Chrome** ("unusual traffic" page), so Chrome's Google numbers are
+  missing. Forca's engine was not blocked.
+- **Back-forward cache is on** in Forca's webviews, as in Chrome: going back shows the page from
+  memory, with no new request. Lever 4 needs no work.
+- **Speculation rules work in webviews** the same as in Chrome: a prerender rule made both fetch
+  the page early (`Sec-Purpose: prefetch;prerender`) and reuse it on click. Lever 3 can use them.
+- **Forca's engine is three Chromium versions behind Chrome** (156 vs 159). Upstream Orca picks the
+  Electron version.
+- Not measured: the real Forca app, with the ad blocker on and signed in. The script needs a tab
+  it owns; `orca tab create` timed out and `orca goto` drives the person's open tab. Step 2
+  measures in an e2e build.
+
 Step 1 measures first. These are the levers, cheapest first:
 
 1. **Warm connections.** Electron has `session.preconnect()`. Forca opens the TLS connections to a
@@ -75,9 +119,8 @@ Step 1 measures first. These are the levers, cheapest first:
    background. Google Search already sends them for top results. Step 1 checks whether Electron 45
    webviews honor them. If yes, Forca adds rules for Wikipedia links on hover and the next YouTube
    video in a playlist.
-4. **Instant back.** Check whether the back-forward cache is on in Electron's webviews. If not,
-   turn it on for the browser partition (`--enable-features=BackForwardCache`), so Back shows the
-   last page at once, scroll kept.
+4. **Instant back.** Measured: the back-forward cache is already on in Forca's webviews. Nothing
+   to build; keep it on (no `unload` handlers in Forca's page scripts, they turn it off).
 5. **Bigger disk cache.** Site scripts and images (YouTube's player is about 2 MB of script) stay in
    Chromium's disk cache, which also keeps compiled script. Check the cache size of
    `persist:orca-browser` and raise it if it is the small default.
@@ -90,18 +133,17 @@ Step 1 measures first. These are the levers, cheapest first:
 
 What people install extensions for today, and what Forca builds instead.
 
-| Site           | Extensions people use                                    | Forca tools                                                                                                                                                                                                                                                                  |
-| -------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Google Search  | uBlacklist, Vimium, Tampermonkey cleaners, preview tools | Keyboard: j/k between results, Enter opens, ⌘Enter opens in the background. Hide sites you never want (per person list). Peek a result in a side card without leaving. "Search on" Wikipedia, YouTube, GitHub, Reddit from the same box. Sponsored results marked or folded. |
-| YouTube        | SponsorBlock, Unhook, DeArrow, Enhancer                  | Built. Add: hide Shorts and home feed (Unhook), honest titles from the summary in place of clickbait (DeArrow-like, local only), playback speed and quality per channel, picture-in-picture into the mini player (`media-player.md`).                                        |
-| Wikipedia      | Wikiwand, page previews                                  | Built. Add: preload hovered links, keep read articles for offline reading.                                                                                                                                                                                                   |
-| Facebook       | News Feed Eradicator, FB Purity, Social Fixer            | Reels, Suggested and Sponsored posts hidden. "Calm" (feed hidden) one click away in "Aa"; Focus mode turns it on. Counts hidden on request.                                                                                                                                  |
-| Instagram      | Unhook-style feed blockers                               | Hide Reels and Explore, Following feed by default, Focus hides the home feed.                                                                                                                                                                                                |
-| X              | Control Panel for Twitter, Thread readers                | Following feed by default, Promoted and "Who to follow" hidden, counts hidden on request, a long thread opens in reading view as one article.                                                                                                                                |
-| Reddit         | Reddit Enhancement Suite, Old Reddit Redirect            | Recipe exists. Add: j/k between top-level comments, fold a comment tree, open media inline, Promoted hidden, old/new switch remembered per person.                                                                                                                           |
-| Gmail          | Simplify Gmail, Mailtrack blockers                       | Calm layout (one column, no side noise), unread count on the tab and the space, tracking pixels blocked (the ad blocker can do it), ✦ Ask on a thread already works.                                                                                                         |
-| GitHub         | Refined GitHub, Octotree                                 | Recipe exists. Add: file tree beside code, "Open in Forca" (clone or open the repo as a workspace, open a PR in a worktree). This is a tool only Forca can give.                                                                                                             |
-| Stack Overflow | Stack Exchange recipes (LOCAL-341)                       | Jump to the accepted or top answer, copy code button, hide side noise.                                                                                                                                                                                                       |
+| Site          | Extensions people use                                    | Forca tools                                                                                                                                                                                                                                                                  |
+| ------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Google Search | uBlacklist, Vimium, Tampermonkey cleaners, preview tools | Keyboard: j/k between results, Enter opens, ⌘Enter opens in the background. Hide sites you never want (per person list). Peek a result in a side card without leaving. "Search on" Wikipedia, YouTube, GitHub, Reddit from the same box. Sponsored results marked or folded. |
+| YouTube       | SponsorBlock, Unhook, DeArrow, Enhancer                  | Built. Add: hide Shorts and home feed (Unhook), honest titles from the summary in place of clickbait (DeArrow-like, local only), playback speed and quality per channel, picture-in-picture into the mini player (`media-player.md`).                                        |
+| Wikipedia     | Wikiwand, page previews                                  | Built. Add: preload hovered links, keep read articles for offline reading.                                                                                                                                                                                                   |
+| Facebook      | News Feed Eradicator, FB Purity, Social Fixer            | Reels, Suggested and Sponsored posts hidden. "Calm" (feed hidden) one click away in "Aa"; Focus mode turns it on. Counts hidden on request.                                                                                                                                  |
+| Instagram     | Unhook-style feed blockers                               | Hide Reels and Explore, Following feed by default, Focus hides the home feed.                                                                                                                                                                                                |
+| X             | Control Panel for Twitter, Thread readers                | Following feed by default, Promoted and "Who to follow" hidden, counts hidden on request, a long thread opens in reading view as one article.                                                                                                                                |
+| Reddit        | Reddit Enhancement Suite, Old Reddit Redirect            | Recipe exists. Add: j/k between top-level comments, fold a comment tree, open media inline, Promoted hidden, old/new switch remembered per person.                                                                                                                           |
+| Gmail         | Simplify Gmail, Mailtrack blockers                       | Calm layout (one column, no side noise), unread count on the tab and the space, tracking pixels blocked (the ad blocker can do it), ✦ Ask on a thread already works.                                                                                                         |
+| GitHub        | Refined GitHub, Octotree                                 | Recipe exists. Add: file tree beside code, "Open in Forca" (clone or open the repo as a workspace, open a PR in a worktree). This is a tool only Forca can give.                                                                                                             |
 
 Tier 2 tools beyond these come later, one plan line each when we get there.
 
@@ -127,7 +169,7 @@ Tier 2 tools beyond these come later, one plan line each when we get there.
    cache, cache size, CSS at document start (LOCAL-340). Measure again.
 3. **Google Search pack.**
 4. **Calm social packs:** Facebook, Instagram, X, with Focus hooks.
-5. **Reddit and Stack Overflow packs.**
+5. **Reddit pack.**
 6. **Gmail pack.**
 7. **GitHub pack** with "Open in Forca".
 8. **YouTube and Wikipedia speed extras.**
