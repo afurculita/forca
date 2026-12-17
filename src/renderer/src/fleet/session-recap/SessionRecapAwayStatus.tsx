@@ -1,11 +1,10 @@
 // Forca fork: while a recap is written into the chat ("since you left" or Recap now), or when it
 // failed, one line above the recap bar says so. The recap itself is a row in the chat (SessionRecapChatRow).
 import type React from 'react'
-import { X } from 'lucide-react'
+import { History, TriangleAlert, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import type { SessionRecapAway } from './use-session-recap-away'
-import { OrcaMascot } from '../mascot/OrcaMascot'
 
 export function SessionRecapAwayStatus({
   away,
@@ -26,7 +25,7 @@ export function SessionRecapAwayStatus({
     >
       {away.writing ? (
         <>
-          <OrcaMascot pose="working" size={20} />
+          <History className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
           <span className="min-w-0 flex-1 truncate text-muted-foreground">
             {asked
               ? t('fleet.sessionRecap.nowWritingLine', 'Writing a recap of this chat…')
@@ -38,7 +37,7 @@ export function SessionRecapAwayStatus({
         </>
       ) : (
         <>
-          <OrcaMascot pose="stuck" size={20} still />
+          <TriangleAlert className="size-3.5 shrink-0 text-destructive" aria-hidden />
           <span className="min-w-0 flex-1 truncate text-destructive" title={away.error ?? ''}>
             {t('fleet.sessionRecap.failed', 'Summary failed: {{error}}', { error: away.error })}
           </span>
