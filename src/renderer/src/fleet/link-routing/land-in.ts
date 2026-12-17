@@ -9,7 +9,15 @@ import type { LinkAction } from './link-actions'
 import { placeInPullRequestRoom, runLinkAction, stripTabOf } from './link-action-room'
 import type { LinkProfile } from './link-profile'
 import type { LinkSenderClue } from './link-rules'
-import { currentUrl, moveLinkTo, place, recentPlaces } from './link-moves'
+import { moveLinkTo, place, recentPlaces } from './link-moves'
+import {
+  landingOfTab,
+  pageNow,
+  settleLater,
+  useLinkLog,
+  usedSinceLanding,
+  type LandingRecord
+} from './link-log'
 import { useLinkRouting } from './link-routing-store'
 import type { LinkReason } from './route-link'
 
@@ -75,8 +83,11 @@ export function landIn(
   const routing = useLinkRouting.getState()
   routing.setLastLanded(worktreeId)
   const page = newTabId ?? tabId
+  if (!page) {
+    return null
+  }
   const landed: Landed = { worktreeId, tabId: page }
-  if (quiet && page) {
+  if (quiet) {
     routing.noteQuiet({
       worktreeId,
       tabId: page,
@@ -87,20 +98,76 @@ export function landIn(
   if (newTabId && action) {
     placeInPullRequestRoom(worktreeId, newTabId, action)
   }
+  const landing = useLinkLog.getState().record({
+    url,
+    worktreeId,
+    tabId: page,
+    created: newTabId !== null,
+    quiet,
+    before,
+    reason,
+    sender,
+    profile: profile?.label ?? null
+  })
+  settleLater(landing)
   const movedAway = before !== null && before !== worktreeId
   if (reason && !movedAway && !action && !profile) {
     return landed
   }
-  const state = useAppStore.getState()
-  const where = place(state, worktreeId)
-  if (!where || (!reason && !action && !profile && !useLinkRouting.getState().smart.learn)) {
+  if (!reason && !action && !profile && !useLinkRouting.getState().smart.learn) {
     return landed
   }
+  showLandingChip(landing, { action, late: false })
+  return landed
+}
+
+/** Takes a landing back: closes the page it opened (unless you used it), and goes back. */
+function undoLanding(landing: LandingRecord, late: boolean): void {
+  if (landing.quiet) {
+    useLinkRouting.getState().dropQuiet(landing.tabId)
+  }
+  if (landing.created && !usedSinceLanding(landing)) {
+    useAppStore.getState().closeBrowserTab(landing.tabId)
+  }
+  const movedAway = landing.before !== null && landing.before !== landing.worktreeId
+  if (!late && landing.before && movedAway && !landing.quiet) {
+    activateAndRevealWorkspace(landing.before)
+  }
+  useLinkLog.getState().forget(landing.id)
+}
+
+/** Moves the page the link opened to another workspace, and Forca learns from it. */
+function moveLanding(landing: LandingRecord, target: string): void {
+  const page = pageNow(landing.tabId)
+  useLinkRouting.getState().dropQuiet(landing.tabId)
+  if (page) {
+    useAppStore.getState().closeBrowserTab(landing.tabId)
+  }
+  moveLinkTo(target, page?.url || landing.url, landing.url, landing.sender)
+  useLinkLog.getState().forget(landing.id)
+}
+
+/**
+ * The chip for a landing: as it lands, or later from the tab's "Why did this open here?", where
+ * it stays until closed and Undo shows only while it can still close an unused page.
+ */
+function showLandingChip(
+  landing: LandingRecord,
+  { action, late }: { action: LinkAction | null; late: boolean }
+): void {
+  const state = useAppStore.getState()
+  const worktreeId = pageNow(landing.tabId)?.worktreeId ?? landing.worktreeId
+  const where = place(state, worktreeId)
+  if (!where) {
+    return
+  }
   const space = spaceOfWorktree(state, worktreeId)
-  const created = newTabId
+  const page = landing.tabId
+  const movedAway = landing.before !== null && landing.before !== worktreeId
+  const canUndo = !late || (landing.created && !usedSinceLanding(landing))
   showLinkLandingChip({
     quiet:
-      quiet && page
+      landing.quiet && !late
         ? {
             onShow: () => {
               useLinkRouting.getState().seeQuiet(worktreeId)
@@ -108,43 +175,37 @@ export function landIn(
             }
           }
         : null,
-    action:
-      action && page
-        ? {
-            kind: action.kind,
-            run: () => {
-              const pageTab = stripTabOf(worktreeId, page)
-              if (pageTab) {
-                void runLinkAction(action, url, worktreeId, pageTab).catch(() => {})
-              }
+    action: action
+      ? {
+          kind: action.kind,
+          run: () => {
+            const pageTab = stripTabOf(worktreeId, page)
+            if (pageTab) {
+              void runLinkAction(action, landing.url, worktreeId, pageTab).catch(() => {})
             }
           }
-        : null,
-    place: where,
-    profileName: profile?.label ?? null,
-    spaceColor: space ? (spaceLooks(space)?.color ?? null) : null,
-    reason,
-    backTo: before && movedAway ? place(state, before) : null,
-    recent: recentPlaces(state, worktreeId, before),
-    onUndo: () => {
-      if (quiet && page) {
-        useLinkRouting.getState().dropQuiet(page)
-      }
-      if (created) {
-        useAppStore.getState().closeBrowserTab(created)
-      }
-      if (before && movedAway && !quiet) {
-        activateAndRevealWorkspace(before)
-      }
-    },
-    onMove: created
-      ? (target) => {
-          const address = currentUrl(worktreeId, created, url)
-          useLinkRouting.getState().dropQuiet(created)
-          useAppStore.getState().closeBrowserTab(created)
-          moveLinkTo(target, address, url, sender)
         }
+      : null,
+    place: where,
+    profileName: landing.profile,
+    spaceColor: space ? (spaceLooks(space)?.color ?? null) : null,
+    reason: landing.reason,
+    backTo: landing.before && movedAway ? place(state, landing.before) : null,
+    recent: recentPlaces(state, worktreeId, landing.before),
+    onUndo: canUndo ? () => undoLanding(landing, late) : null,
+    onMove: landing.created ? (target) => moveLanding(landing, target) : null,
+    later: late
+      ? { minutesAgo: Math.round((Date.now() - landing.at) / 60_000), sender: landing.sender }
       : null
   })
-  return landed
+}
+
+/** "Why did this open here?" for a page a link opened: its chip again, with Move and Undo. */
+export function showWhyHere(tabId: string): boolean {
+  const landing = landingOfTab(tabId)
+  if (!landing) {
+    return false
+  }
+  showLandingChip(landing, { action: null, late: true })
+  return true
 }

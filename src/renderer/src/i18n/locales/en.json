@@ -38107,6 +38107,9 @@
         "senderTitle": "App window has"
       },
       "openedHere": "Opened here",
+      "landedAgo": "Came {{ago}}",
+      "landedFrom": "From {{from}}, {{ago}}",
+      "justNow": "just now",
       "offer": "Always send {{site}} to {{space}}?",
       "offerNo": "No",
       "offerYes": "Yes",
