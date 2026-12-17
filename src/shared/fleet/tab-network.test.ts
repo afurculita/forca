@@ -29,10 +29,25 @@ describe('tab network speed', () => {
     expect(parseTabNetworkChange({ speed: '9g' })).toBeNull()
     expect(parseTabNetworkChange('slow-3g')).toBeNull()
     expect(parseTabNetworkChange(null)).toBeNull()
+    expect(
+      parseTabNetworkChange({
+        headers: [{ name: ' X-Debug ', value: '1' }],
+        headersOrigin: 'http://localhost:3000',
+        disableCache: true
+      })
+    ).toEqual({
+      headers: [{ name: 'X-Debug', value: '1' }],
+      headersOrigin: 'http://localhost:3000',
+      disableCache: true
+    })
+    // A bad header or a site that is not an origin refuses the whole change.
+    expect(parseTabNetworkChange({ headers: [{ name: 'Bad Name', value: '1' }] })).toBeNull()
+    expect(parseTabNetworkChange({ headersOrigin: 'http://localhost:3000/path' })).toBeNull()
   })
 
   it('needs the debugger only while something is set', () => {
     expect(isTabNetworkDefault(NO_TAB_NETWORK)).toBe(true)
-    expect(isTabNetworkDefault({ speed: '4g' })).toBe(false)
+    expect(isTabNetworkDefault({ ...NO_TAB_NETWORK, speed: '4g' })).toBe(false)
+    expect(isTabNetworkDefault({ ...NO_TAB_NETWORK, disableCache: true })).toBe(false)
   })
 })
