@@ -37416,7 +37416,18 @@
       "importOther": "Pick another file for You…",
       "importData": "Imported text is kept as notes, never followed as orders. Lines that try to steer an agent are left out.",
       "importClaudeBody": "In Claude, open Settings and export your memory. Pick the .zip it gives you. The memories.json file from Claude's data export works too.",
-      "importFilesBody": "Your agents' instruction files. Lines from your home folder go to You; lines from a project's files go to that project. The files themselves stay as they are."
+      "importFilesBody": "Your agents' instruction files. Lines from your home folder go to You; lines from a project's files go to that project. The files themselves stay as they are.",
+      "pasteCopied": "Prompt copied",
+      "pasteCopyFailed": "Could not copy the prompt",
+      "pasteCopy": "Copy the prompt",
+      "pasteSee": "See the prompt",
+      "pasteFrom": "The answer came from",
+      "pasteOther": "Another AI",
+      "pasteLabel": "The answer from the other AI",
+      "pastePlaceholder": "Paste the whole answer here, code block and all.",
+      "pasteImport": "Import the answer",
+      "pasteTitle": "From ChatGPT, Gemini or another AI",
+      "pasteBody": "Copy the prompt, run it there, and paste its whole answer here. Rules, preferences and facts are told apart by the sections in the answer."
     },
     "decision": {
       "close": "Close",

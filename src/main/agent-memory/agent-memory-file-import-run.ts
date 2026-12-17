@@ -12,6 +12,10 @@ import {
   instructionFileFacts
 } from '../../shared/agent-memory/agent-memory-file-import'
 import {
+  pastedMemoryFacts,
+  type PasteImportSource
+} from '../../shared/agent-memory/agent-memory-paste-import'
+import {
   agentMemoryRoot,
   type AgentMemoryScope,
   projectScope,
@@ -202,5 +206,19 @@ export async function importClaudeExport(
     outcome
   )
   outcome.files = files.length
+  return outcome
+}
+
+/** An answer pasted from another AI after it ran Orca's prompt, into the You inbox. */
+export async function importPastedMemory(
+  memory: Inbox,
+  paste: { text: string; from: PasteImportSource }
+): Promise<AgentMemoryFileImportOutcome> {
+  const outcome: AgentMemoryFileImportOutcome = { files: 0, queued: 0, skipped: 0 }
+  const read = pastedMemoryFacts(paste.text)
+  if (read.facts.length === 0) {
+    throw new Error('Found no lines to import. Paste the whole answer, with its code block.')
+  }
+  await queue(memory, youScope(agentMemoryRoot()), read, `paste ${paste.from}`, outcome)
   return outcome
 }

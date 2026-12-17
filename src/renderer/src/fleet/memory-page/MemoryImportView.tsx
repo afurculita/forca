@@ -1,6 +1,6 @@
-// Forca fork: the Memory page's Import view. Claude's memory export and the instruction files on
-// this computer (CLAUDE.md, AGENTS.md, GEMINI.md) go to the inbox as notes; nothing is saved
-// until the person keeps it there.
+// Forca fork: the Memory page's Import view. Claude's memory export, an answer pasted from another
+// AI, and the instruction files on this computer (CLAUDE.md, AGENTS.md, GEMINI.md) go to the inbox
+// as notes; nothing is saved until the person keeps it there.
 import { FileUp, FolderSearch } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -11,6 +11,7 @@ import type {
   AgentMemoryFileCandidate,
   AgentMemoryFileImportOutcome
 } from '../../../../shared/agent-memory/agent-memory-file-import'
+import { MemoryImportPaste } from './MemoryImportPaste'
 import { memoryImportRpc, type MemoryImportRpc } from './memory-page-rpc'
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024
@@ -81,14 +82,16 @@ export function MemoryImportView({
     }
   }, [rpc])
 
-  const run = async (work: () => Promise<AgentMemoryFileImportOutcome>): Promise<void> => {
+  const run = async (work: () => Promise<AgentMemoryFileImportOutcome>): Promise<boolean> => {
     setStatus({ kind: 'busy' })
     try {
       const outcome = await work()
       setStatus({ kind: 'done', outcome })
       await refresh()
+      return true
     } catch (caught) {
       setStatus({ kind: 'error', message: memoryErrorMessage(caught) })
+      return false
     }
   }
   const upload = (file: File | undefined, as: 'claude' | 'file'): void => {
@@ -177,6 +180,18 @@ export function MemoryImportView({
           <FileUp className="size-3.5" />
           {t('fleet.memoryPage.importChooseExport', 'Choose the export…')}
         </Button>
+      </Card>
+      <Card
+        title={t('fleet.memoryPage.pasteTitle', 'From ChatGPT, Gemini or another AI')}
+        body={t(
+          'fleet.memoryPage.pasteBody',
+          'Copy the prompt, run it there, and paste its whole answer here. Rules, preferences and facts are told apart by the sections in the answer.'
+        )}
+      >
+        <MemoryImportPaste
+          busy={busy}
+          onImport={(text, from) => run(() => rpc.paste(text, from))}
+        />
       </Card>
       <Card
         title={t('fleet.memoryPage.importFiles', 'Files on this computer')}
