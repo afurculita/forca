@@ -44,6 +44,7 @@ const config = (over: Partial<VideoWatchConfig> = {}): VideoWatchConfig => ({
   speed: null,
   focus: false,
   hideComments: false,
+  hover: true,
   css: VIDEO_FOCUS_CSS,
   ...over
 })
@@ -131,7 +132,9 @@ describe('video settings', () => {
       focus: false,
       hideComments: false,
       speedPerChannel: true,
-      translateTo: null
+      translateTo: null,
+      hoverCards: false,
+      playlist: false
     })
     expect(toVideoSettings({ translateTo: 'ro' }).translateTo).toBe('ro')
     expect(toVideoSettings({ translateTo: 'xx' }).translateTo).toBeNull()

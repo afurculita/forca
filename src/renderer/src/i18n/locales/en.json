@@ -36195,6 +36195,18 @@
       "translate": "Translate",
       "translateOff": "No translation",
       "translatedInto": "Translated into {{language}} · AI",
+      "noteWithFrame": "Save with the frame on screen",
+      "addFrame": "With frame",
+      "frameAlt": "Frame at {{time}}",
+      "cardClose": "Close",
+      "cardNote": "AI summary · Esc closes",
+      "cardNone": "No transcript to sum up.",
+      "cardSumming": "Summing it up…",
+      "cardReading": "Reading the video out of sight…",
+      "playlist": "This playlist",
+      "playlistWorking": "Reading video {{done}} of {{total}}…",
+      "playlistRun": "Sum up the playlist ({{count}} videos)",
+      "playlistFailed": "No summary this time.",
       "segment": {
         "sponsor": "Sponsor",
         "selfpromo": "Self-promotion",
@@ -36236,7 +36248,15 @@
         "hideComments": "Hide comments",
         "forgetSpeeds_one": "Forget {{count}} channel",
         "forgetSpeeds_other": "Forget {{count}} channels",
-        "speedSwitch": "Remember the speed for each channel"
+        "speedSwitch": "Remember the speed for each channel",
+        "extras": "Extra tools",
+        "extrasDescription": "Off by default: each loads YouTube pages out of sight, muted and without playing, in the same browser profile.",
+        "searchHover": "hover",
+        "searchPlaylist": "playlist",
+        "hoverCards": "Summary card on ⌥-hover",
+        "hoverCardsDescription": "Hold ⌥ over a video in YouTube's lists to see its summary. Each new video is read out of sight first, which takes a few seconds.",
+        "playlist": "Sum up a playlist",
+        "playlistDescription": "On a video that plays from a playlist, the Summary tab offers to sum up the whole list, up to 25 videos."
       }
     },
     "reading": {

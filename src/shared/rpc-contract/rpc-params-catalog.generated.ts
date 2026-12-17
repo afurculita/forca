@@ -618,6 +618,8 @@ import {
 import {
   FleetVideoCommentsParams,
   FleetVideoFindMomentsParams,
+  FleetVideoPlaylistParams,
+  FleetVideoReadHiddenParams,
   FleetVideoSegmentsParams,
   FleetVideoSummarizeParams,
   FleetVideoTranslateParams
@@ -2058,6 +2060,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'fleetTrackers.update': FleetTrackerUpdateParams,
   'fleetVideo.comments': FleetVideoCommentsParams,
   'fleetVideo.findMoments': FleetVideoFindMomentsParams,
+  'fleetVideo.playlist': FleetVideoPlaylistParams,
+  'fleetVideo.readHidden': FleetVideoReadHiddenParams,
   'fleetVideo.segments': FleetVideoSegmentsParams,
   'fleetVideo.summarize': FleetVideoSummarizeParams,
   'fleetVideo.translate': FleetVideoTranslateParams,
