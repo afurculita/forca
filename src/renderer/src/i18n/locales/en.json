@@ -38396,6 +38396,14 @@
         "contrast": "high contrast",
         "tip": "This tab is shown as: {{list}}. Click to turn these off."
       }
+    },
+    "screenSizes": {
+      "open": "Screen sizes side by side",
+      "chip": "Screen sizes",
+      "width": "{{width}} px",
+      "chipTip": "Screen sizes: reload or close them",
+      "reload": "Reload all sizes",
+      "close": "Close the sizes"
     }
   },
   "projectSetup": {
