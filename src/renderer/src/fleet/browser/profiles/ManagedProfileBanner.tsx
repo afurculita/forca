@@ -1,10 +1,14 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { useAppStore } from '@/store'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { getExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import { localBrowserProfiles, tabProfileId } from './profile-inheritance'
+import {
+  localBrowserProfiles,
+  PROFILE_INHERITANCE_FIELDS,
+  tabProfileId
+} from './profile-inheritance'
 import { useForcaProfiles } from './profile-store'
 import { useNewProfileRequests } from './new-profile-request'
 
@@ -20,7 +24,7 @@ export function ManagedProfileBanner({
   sessionProfileId: string | null
 }): React.JSX.Element | null {
   const profileId = tabProfileId({ sessionProfileId })
-  const profile = useAppStore((state) =>
+  const profile = useAppStoreFields(PROFILE_INHERITANCE_FIELDS, (state) =>
     parseExecutionHostId(getExecutionHostIdForWorktree(state, worktreeId))?.kind === 'local'
       ? localBrowserProfiles(state).find((entry) => entry.id === profileId)
       : undefined

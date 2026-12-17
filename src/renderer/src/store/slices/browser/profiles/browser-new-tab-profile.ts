@@ -3,6 +3,7 @@ import type { AppState } from '../../../types'
 import type { NewBrowserTabProfile } from '../browser-slice-contract'
 import { findFirstIndexedWorktree } from '../../../../lib/workspace/ownership/worktree-runtime-owner-index'
 import { getResourceExecutionHostIdForWorktree } from '../../../../lib/workspace/ownership/worktree-runtime-owner'
+import type { WorktreeRuntimeOwnerState } from '../../../../lib/workspace/ownership/worktree-runtime-owner-state'
 import {
   getBrowserProfileHostId,
   getDefaultBrowserProfileForHost
@@ -76,9 +77,11 @@ export function resolveNewBrowserTabProfile(
   return { sessionProfileId: plan.profileId }
 }
 
+// Forca fork: only the fields it reads, so key-based selectors can call it.
 /** The repo's own profile pick (null = Default), or undefined to follow the Browser setting. */
 export function getRepoBrowserProfileId(
-  state: AppState,
+  state: Omit<WorktreeRuntimeOwnerState, 'settings' | 'repos'> &
+    Pick<AppState, 'repos' | 'browserSessionProfilesByHostId'>,
   worktreeId: string,
   hostId: ExecutionHostId
 ): string | null | undefined {

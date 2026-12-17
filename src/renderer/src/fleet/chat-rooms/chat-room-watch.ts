@@ -1,4 +1,5 @@
 import { useAppStore } from '@/store/index'
+import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { ownWorkspaceKeys } from '@/lib/workspace/ownership/own-workspace-entries'
 import type { AppState } from '@/store/types'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
@@ -48,7 +49,7 @@ export function chatRoomOwnerForNewTab(state: AppState, worktreeId: string, tab:
  */
 function keepOwnSide(
   state: AppState,
-  previous: AppState,
+  previous: Pick<AppState, 'groupsByWorktree'>,
   view: ChatSideView,
   paneId: string
 ): void {
@@ -139,7 +140,25 @@ function unfillWhenFocusLeaves(state: AppState, rooms: ReturnType<typeof useChat
   }
 }
 
-function onStateChanged(state: AppState, previous: AppState): void {
+// What the room watch reads from the state before a change; it wakes only when one of these changes.
+type RoomWatchState = Pick<
+  AppState,
+  | 'groupsByWorktree'
+  | 'activeGroupIdByWorktree'
+  | 'activeWorktreeId'
+  | 'unifiedTabsByWorktree'
+  | 'layoutByWorktree'
+>
+
+const roomWatchState = (state: AppState): RoomWatchState => ({
+  groupsByWorktree: state.groupsByWorktree,
+  activeGroupIdByWorktree: state.activeGroupIdByWorktree,
+  activeWorktreeId: state.activeWorktreeId,
+  unifiedTabsByWorktree: state.unifiedTabsByWorktree,
+  layoutByWorktree: state.layoutByWorktree
+})
+
+function onStateChanged(state: AppState, previous: RoomWatchState): void {
   if (
     state.groupsByWorktree === previous.groupsByWorktree &&
     state.activeGroupIdByWorktree === previous.activeGroupIdByWorktree &&
@@ -216,7 +235,14 @@ function pruneRooms(state: AppState): void {
   )
 }
 
-function onTabsLoaded(state: AppState, previous: AppState): void {
+type TabsLoadedState = Pick<AppState, 'workspaceSessionReady' | 'unifiedTabsByWorktree'>
+
+const tabsLoadedState = (state: AppState): TabsLoadedState => ({
+  workspaceSessionReady: state.workspaceSessionReady,
+  unifiedTabsByWorktree: state.unifiedTabsByWorktree
+})
+
+function onTabsLoaded(state: AppState, previous: TabsLoadedState): void {
   const ready = state.workspaceSessionReady && !previous.workspaceSessionReady
   // A workspace loaded later (another host, another window's hand-over) is checked then.
   const grew =
@@ -231,8 +257,32 @@ function onTabsLoaded(state: AppState, previous: AppState): void {
 
 /** Forca fork: keeps rooms laid out and swaps their sides. Started with the owner watcher. */
 export function registerFleetChatRooms(): () => void {
-  const stop = useAppStore.subscribe(onStateChanged)
-  const stopPrune = useAppStore.subscribe(onTabsLoaded)
+  let roomsBefore = roomWatchState(useAppStore.getState())
+  const stop = subscribeAppStoreKeys(
+    [
+      'groupsByWorktree',
+      'activeGroupIdByWorktree',
+      'activeWorktreeId',
+      'unifiedTabsByWorktree',
+      'layoutByWorktree'
+    ],
+    () => {
+      const state = useAppStore.getState()
+      const previous = roomsBefore
+      roomsBefore = roomWatchState(state)
+      onStateChanged(state, previous)
+    }
+  )
+  let tabsBefore = tabsLoadedState(useAppStore.getState())
+  const stopPrune = subscribeAppStoreKeys(
+    ['workspaceSessionReady', 'unifiedTabsByWorktree'],
+    () => {
+      const state = useAppStore.getState()
+      const previous = tabsBefore
+      tabsBefore = tabsLoadedState(state)
+      onTabsLoaded(state, previous)
+    }
+  )
   const stopLoose = registerLooseViewWatch()
   if (useAppStore.getState().workspaceSessionReady) {
     pruneRooms(useAppStore.getState())

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   Select,
@@ -46,7 +46,7 @@ const USER_CHOICE = 'user'
 type ProjectChoice = { value: string; label: string; repo: string; environmentId: string | null }
 
 function useProjectChoices(): ProjectChoice[] {
-  const repos = useAppStore((state) => state.repos)
+  const repos = useAppStoreKey('repos')
   return useMemo(
     () =>
       userManagedRepos(repos)

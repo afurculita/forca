@@ -31,7 +31,11 @@ export function isHiddenByFilledRoom(
 }
 
 /** Whether a pane is out of sight now because the room on screen fills the window. */
-export function isPaneHiddenByRoom(state: AppState, worktreeId: string, groupId: string): boolean {
+export function isPaneHiddenByRoom(
+  state: Pick<AppState, 'groupsByWorktree' | 'unifiedTabsByWorktree' | 'layoutByWorktree'>,
+  worktreeId: string,
+  groupId: string
+): boolean {
   const rooms = useChatRooms.getState()
   if (!rooms.filled[worktreeId]) {
     return false

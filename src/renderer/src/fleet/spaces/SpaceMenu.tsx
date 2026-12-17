@@ -15,6 +15,7 @@ import {
   Trash2
 } from 'lucide-react'
 import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
@@ -212,10 +213,10 @@ export function SpaceMenu({
   )
   // A new space's colour, icon and settings are its space folder's project's.
   const homeRepoId = useSpaceRecords((state) => state.records[space.id]?.homeRepoId)
-  const repo = useAppStore(
-    (state) =>
-      state.repos.find((entry) => entry.id === space.id) ??
-      state.repos.find((entry) => entry.id === homeRepoId)
+  const repo = useAppStoreKey(
+    'repos',
+    (repos) =>
+      repos.find((entry) => entry.id === space.id) ?? repos.find((entry) => entry.id === homeRepoId)
   )
   const onContextMenu = (event: React.MouseEvent<HTMLDivElement>): void => {
     event.preventDefault()

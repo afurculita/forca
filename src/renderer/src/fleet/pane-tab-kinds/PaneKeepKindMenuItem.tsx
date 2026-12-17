@@ -1,5 +1,5 @@
 import { ContextMenuItem } from '@/components/ui/context-menu'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { findTabAndWorktree } from '@/store/slices/tabs/tab-group-state'
 import { PANE_TAB_KIND_LABELS, paneTabKindOf, usePaneTabKinds } from './pane-tab-kinds'
 import { KIND_ICONS } from './PaneAllowedTabsMenu'
@@ -15,15 +15,16 @@ export function PaneKeepKindMenuItem({
   // Why: selectors must return stable values. findTabAndWorktree builds a new
   // object on every call, which made the store re-render forever (React #185)
   // the moment the tab menu opened. Read plain strings instead.
-  const worktreeId = useAppStore(
-    (state) => findTabAndWorktree(state.unifiedTabsByWorktree, unifiedTabId)?.worktreeId ?? null
+  const worktreeId = useAppStoreKey(
+    'unifiedTabsByWorktree',
+    (byWorktree) => findTabAndWorktree(byWorktree, unifiedTabId)?.worktreeId ?? null
   )
-  const kind = useAppStore((state) => {
-    const found = findTabAndWorktree(state.unifiedTabsByWorktree, unifiedTabId)
+  const kind = useAppStoreKey('unifiedTabsByWorktree', (byWorktree) => {
+    const found = findTabAndWorktree(byWorktree, unifiedTabId)
     return found ? paneTabKindOf(found.tab.contentType, found.tab.viewMode) : null
   })
-  const isSplit = useAppStore((state) =>
-    worktreeId ? (state.groupsByWorktree[worktreeId]?.length ?? 0) > 1 : false
+  const isSplit = useAppStoreKey('groupsByWorktree', (groupsByWorktree) =>
+    worktreeId ? (groupsByWorktree[worktreeId]?.length ?? 0) > 1 : false
   )
   const allowed = usePaneTabKinds((state) => state.allowedByGroupId[groupId] ?? null)
   const setAllowed = usePaneTabKinds((state) => state.setAllowed)

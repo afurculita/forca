@@ -1,5 +1,6 @@
 import { useCallback, useContext, useState } from 'react'
 import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { NativeChatViewTabContext } from '@/components/native-chat/pane/ownership/native-chat-view-memory'
 import { chatKeyForTab } from './tab-owner-resolve'
 import type { ChatKey } from './tab-owner-model'
@@ -45,9 +46,9 @@ export function useChatOfTab(chatTab: ChatTabRef | null): {
   chat: ChatKey | null
   createdAt: number | null
 } {
-  const tab = useAppStore((s) =>
+  const tab = useAppStoreKey('unifiedTabsByWorktree', (byWorktree) =>
     chatTab
-      ? s.unifiedTabsByWorktree[chatTab.worktreeId]?.find((entry) => entry.id === chatTab.tabId)
+      ? byWorktree[chatTab.worktreeId]?.find((entry) => entry.id === chatTab.tabId)
       : undefined
   )
   return { chat: tab ? chatKeyForTab(tab) : null, createdAt: tab?.createdAt ?? null }

@@ -1,5 +1,6 @@
 import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-entries'
 import { useAppStore } from '@/store/index'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import type { AppState } from '@/store/types'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { translate } from '@/i18n/i18n'
@@ -56,7 +57,9 @@ type ChatFacts = {
 
 const NO_FACTS: ChatFacts = { status: null, agent: null, chatTabId: null }
 
-function readChatFacts(state: AppState, page: PageDrive | undefined): ChatFacts {
+type ChatFactState = Pick<AppState, 'unifiedTabsByWorktree' | 'agentStatusByPaneKey'>
+
+function readChatFacts(state: ChatFactState, page: PageDrive | undefined): ChatFacts {
   const tab = page ? findChatTab(state, page.worktreeId, page.agentSessionId) : null
   if (!tab) {
     return NO_FACTS
@@ -124,9 +127,18 @@ export function useFleetAgentDrive(pageIds: readonly string[]): AgentDrive | nul
   const page = useAgentDrive((store) => pickPage(store.pages, pageIds))
   // The store's clock, so a "done" label that runs out re-renders.
   const now = useAgentDrive((store) => store.now)
-  const status = useAppStore((state) => readChatFacts(state, page).status)
-  const agent = useAppStore((state) => readChatFacts(state, page).agent)
-  const chatTabId = useAppStore((state) => readChatFacts(state, page).chatTabId)
+  const status = useAppStoreFields(
+    ['unifiedTabsByWorktree', 'agentStatusByPaneKey'],
+    (state) => readChatFacts(state, page).status
+  )
+  const agent = useAppStoreFields(
+    ['unifiedTabsByWorktree', 'agentStatusByPaneKey'],
+    (state) => readChatFacts(state, page).agent
+  )
+  const chatTabId = useAppStoreFields(
+    ['unifiedTabsByWorktree', 'agentStatusByPaneKey'],
+    (state) => readChatFacts(state, page).chatTabId
+  )
   return buildAgentDrive(page, { status, agent, chatTabId }, now)
 }
 

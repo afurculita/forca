@@ -1,7 +1,7 @@
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { Label } from '../../ui/label'
 import { Switch } from '../../ui/switch'
-import { useAppStore } from '../../../store/index'
+import { useAppStoreKey } from '../../../store/use-app-store-keys'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { getExperimentalSearchEntry } from './experimental-search'
@@ -17,7 +17,7 @@ export function SharedMemoryExperimentalSetting({
   updateSettings
 }: Props): React.JSX.Element | null {
   const t = useTranslate()
-  const searchQuery = useAppStore((s) => s.settingsSearchQuery)
+  const searchQuery = useAppStoreKey('settingsSearchQuery')
   const entry = getExperimentalSearchEntry().sharedMemory
   if (!matchesSettingsSearch(searchQuery, [entry])) {
     return null
