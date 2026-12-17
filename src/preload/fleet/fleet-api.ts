@@ -34,6 +34,7 @@ import { FLEET_LIVE_BUILD_CHANNELS, type FleetLiveBuildState } from '../../share
 import { FLEET_DEV_SERVER_CHANNELS, type FleetPortClashEvent } from '../../shared/fleet/dev-server'
 import { FLEET_STABLE_HOST_CHANNELS } from '../../shared/fleet/stable-hosts'
 import { FLEET_APP_ROUTES_CHANNEL } from '../../shared/fleet/app-routes'
+import { FLEET_APP_STATE_CHANNELS } from '../../shared/fleet/app-states'
 import { FLEET_PAGE_CHECK_CHANNELS } from '../../shared/fleet/page-check'
 import {
   FLEET_PAGE_ERROR_CHANNELS,
@@ -125,7 +126,15 @@ export const fleetApi: FleetApi = {
     },
     guess: (folder) => ipcRenderer.invoke(FLEET_DEV_SERVER_CHANNELS.guess, folder),
     appRoutes: (folder, browserPageId) =>
-      ipcRenderer.invoke(FLEET_APP_ROUTES_CHANNEL, folder, browserPageId)
+      ipcRenderer.invoke(FLEET_APP_ROUTES_CHANNEL, folder, browserPageId),
+    appStates: {
+      list: (pageUrl) => ipcRenderer.invoke(FLEET_APP_STATE_CHANNELS.list, pageUrl),
+      save: (browserPageId, name) =>
+        ipcRenderer.invoke(FLEET_APP_STATE_CHANNELS.save, browserPageId, name),
+      restore: (browserPageId, id) =>
+        ipcRenderer.invoke(FLEET_APP_STATE_CHANNELS.restore, browserPageId, id),
+      remove: (id) => ipcRenderer.invoke(FLEET_APP_STATE_CHANNELS.remove, id)
+    }
   },
   tabChat: {
     onSendAsk: (listener) => {

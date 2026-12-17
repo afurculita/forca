@@ -37844,6 +37844,33 @@
       "optional": "(optional)",
       "reading": "Reading routes…",
       "visited": "Visited on this server"
+    },
+    "appStates": {
+      "notLocal": "Only pages served from this Mac can be saved or restored.",
+      "noName": "Give the state a name.",
+      "storageRead": "The page’s storage could not be read.",
+      "storageWrite": "The page’s storage could not be written.",
+      "tooBig": "This page stores too much to save.",
+      "gone": "That saved state is gone.",
+      "otherOrigin": "Open {{origin}} to restore this state.",
+      "failed": "That did not work. Try again.",
+      "saved": "Saved “{{name}}”",
+      "restored": "Restored “{{name}}”",
+      "reading": "Reading…",
+      "none": "No saved states for this address",
+      "savedAt": "Saved {{when}}",
+      "counts": "{{cookies}} cookies · {{items}} stored items",
+      "delete": "Delete “{{name}}”",
+      "menu": "Saved app states",
+      "saveCurrent": "Save current state…",
+      "privacy": "Saved states hold sign-in cookies. They stay on this Mac, readable only by you, and are never sent anywhere.",
+      "saveTitle": "Save app state",
+      "saveBody": "Saves the cookies, local storage and session storage of {{origin}}, so you can come back to them later. Cookies are shared by every port on the same host.",
+      "namePlaceholder": "admin logged in",
+      "nameLabel": "Name",
+      "secretWarning": "This saves sign-in cookies. Anyone with them can act as you on this app. Forca keeps them on this Mac only, readable only by you, and never sends them anywhere.",
+      "cancel": "Cancel",
+      "save": "Save"
     }
   },
   "projectSetup": {
