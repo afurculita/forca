@@ -11,6 +11,7 @@ import { readMinutes } from './reading-math'
 import { READING_MONO, READING_SANS } from './reading-theme'
 import { ReadingCopyButton } from './ReadingCopyButton'
 import { ReadingCommentView } from './ReadingComment'
+import { ReadingFigure } from './ReadingFigure'
 import { LinkedText, type OnLink } from './ReadingLinkedText'
 import { WikiSimplerBox, WikiSimplerButton } from './ReadingWikiSimpler'
 
@@ -154,27 +155,7 @@ export function ReadingBlockView({
         </div>
       )
     case 'figure':
-      return (
-        <figure {...data} className="my-[1.6em]">
-          {block.src ? (
-            <img
-              src={block.src}
-              alt={block.text}
-              loading="lazy"
-              referrerPolicy="no-referrer"
-              className="mx-auto block h-auto max-w-full rounded-sm"
-            />
-          ) : null}
-          {block.text ? (
-            <figcaption
-              className="mt-2 text-center text-[0.72em] text-[color:var(--rd-muted)]"
-              style={{ fontFamily: READING_SANS }}
-            >
-              {block.text}
-            </figcaption>
-          ) : null}
-        </figure>
-      )
+      return <ReadingFigure block={block} data={data} />
     case 'comment':
       return <ReadingCommentView block={block} onLink={onLink} />
     case 'quote':

@@ -1,0 +1,314 @@
+/* Forca fork: images in the reading view and the full-screen viewer (reading-mode.md, "Images"). */
+
+[data-reading-figure] {
+  margin: 2em 0;
+}
+
+[data-reading-figure] figcaption {
+  max-width: 62ch;
+  margin: 0.7em auto 0;
+  font-size: 0.74em;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--rd-muted);
+}
+
+[data-reading-figure='small'] img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+[data-reading-figure-open] {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  cursor: zoom-in;
+  border-radius: 10px;
+}
+
+[data-reading-figure-open] img {
+  display: block;
+  margin: 0 auto;
+  background: var(--rd-code-bg);
+  border-radius: 10px;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.08),
+    0 12px 32px -12px rgb(0 0 0 / 0.28);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+/* Wide: the whole column. Tall: up to most of the window's height, centred. */
+[data-reading-figure='wide'] [data-reading-figure-open] img {
+  width: 100%;
+  height: auto;
+}
+
+[data-reading-figure='tall'] [data-reading-figure-open] img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(78vh, 760px);
+}
+
+[data-reading-figure-open]:hover img {
+  transform: scale(1.006);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.1),
+    0 18px 44px -14px rgb(0 0 0 / 0.36);
+}
+
+[data-reading-figure-open]:focus-visible {
+  outline: 2px solid var(--rd-link);
+  outline-offset: 4px;
+}
+
+[data-reading-figure-expand] {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  color: #fff;
+  background: rgb(0 0 0 / 0.55);
+  border-radius: 999px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+[data-reading-figure='tall'] [data-reading-figure-expand] {
+  right: 50%;
+  transform: translateX(calc(50% + 0px));
+}
+
+[data-reading-figure-open]:hover [data-reading-figure-expand],
+[data-reading-figure-open]:focus-visible [data-reading-figure-expand] {
+  opacity: 1;
+}
+
+/* The infobox image opens the viewer too. */
+[data-reading-wiki-image] img {
+  cursor: zoom-in;
+}
+
+[data-reading-images-button] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 1.75rem;
+  padding: 0 0.55rem;
+  font-size: 12px;
+  color: var(--rd-muted);
+  border-radius: 6px;
+}
+
+[data-reading-images-button]:hover,
+[data-reading-images-button]:focus-visible {
+  color: var(--rd-fg);
+  background: var(--rd-code-bg);
+}
+
+/* The viewer: always dark, whatever the reading theme. */
+[data-reading-lightbox] {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  color: rgb(255 255 255 / 0.92);
+  background: rgb(12 12 14 / 0.96);
+  outline: none;
+  animation: reading-lightbox-in 0.18s ease-out;
+}
+
+@keyframes reading-lightbox-in {
+  from {
+    opacity: 0;
+  }
+}
+
+[data-reading-lightbox-bar] {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 1rem;
+  font-size: 13px;
+}
+
+[data-reading-lightbox-count] {
+  color: rgb(255 255 255 / 0.6);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-reading-lightbox-bar] button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 2rem;
+  padding: 0 0.6rem;
+  color: rgb(255 255 255 / 0.85);
+  border-radius: 8px;
+}
+
+[data-reading-lightbox-bar] button:hover,
+[data-reading-lightbox-bar] button:focus-visible {
+  color: #fff;
+  background: rgb(255 255 255 / 0.12);
+}
+
+[data-reading-lightbox-stage] {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 0 4.5rem;
+  overflow: hidden;
+}
+
+[data-reading-lightbox-backdrop] {
+  position: absolute;
+  inset: 0;
+  cursor: default;
+}
+
+[data-reading-lightbox-zoom] {
+  position: relative;
+  display: grid;
+  place-items: center;
+  max-width: 100%;
+  max-height: 100%;
+  cursor: zoom-in;
+}
+
+[data-reading-lightbox-zoom] img {
+  max-width: 100%;
+  max-height: calc(100vh - 13rem);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 4px;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 0.6);
+  animation: reading-lightbox-in 0.2s ease-out;
+}
+
+/* Full size: the image at its own size, scrolled inside the stage. */
+[data-reading-lightbox][data-zoomed] [data-reading-lightbox-stage] {
+  display: block;
+  padding: 0;
+  overflow: auto;
+}
+
+[data-reading-lightbox][data-zoomed] [data-reading-lightbox-zoom] {
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  cursor: zoom-out;
+}
+
+[data-reading-lightbox][data-zoomed] [data-reading-lightbox-zoom] img {
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+}
+
+[data-reading-lightbox-prev],
+[data-reading-lightbox-next] {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: #fff;
+  background: rgb(255 255 255 / 0.1);
+  border-radius: 999px;
+  transform: translateY(-50%);
+}
+
+[data-reading-lightbox-prev] {
+  left: 1rem;
+}
+
+[data-reading-lightbox-next] {
+  right: 1rem;
+}
+
+[data-reading-lightbox-prev]:hover,
+[data-reading-lightbox-next]:hover,
+[data-reading-lightbox-prev]:focus-visible,
+[data-reading-lightbox-next]:focus-visible {
+  background: rgb(255 255 255 / 0.22);
+}
+
+[data-reading-lightbox-foot] {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem 1rem;
+}
+
+[data-reading-lightbox-caption] {
+  max-width: 70ch;
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  text-align: center;
+  color: rgb(255 255 255 / 0.85);
+}
+
+[data-reading-lightbox-strip] {
+  display: flex;
+  gap: 0.4rem;
+  max-width: 100%;
+  padding: 0.2rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+[data-reading-lightbox-strip] button {
+  flex: none;
+  width: 3.5rem;
+  height: 2.6rem;
+  overflow: hidden;
+  border-radius: 5px;
+  opacity: 0.5;
+  outline: 2px solid transparent;
+  transition: opacity 0.15s ease;
+}
+
+[data-reading-lightbox-strip] button:hover,
+[data-reading-lightbox-strip] button:focus-visible {
+  opacity: 0.85;
+}
+
+[data-reading-lightbox-strip] button[aria-current='true'] {
+  opacity: 1;
+  outline-color: #fff;
+}
+
+[data-reading-lightbox-strip] img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reading-lightbox],
+  [data-reading-lightbox-zoom] img,
+  [data-reading-figure-open] img {
+    animation: none;
+    transition: none;
+  }
+}
