@@ -13,6 +13,11 @@ export const FLEET_HANDLER_GROUPS: readonly HandlerGroup[] = [
     load: async () => (await import('./mcp/mcp-add-remove.js')).FLEET_MCP_HANDLERS
   },
   {
+    name: 'fleet-browse',
+    keys: ['browse'],
+    load: async () => (await import('./browse/browse-command.js')).FLEET_BROWSE_HANDLERS
+  },
+  {
     name: 'fleet-keybindings',
     keys: ['keybindings reload'],
     load: async () =>

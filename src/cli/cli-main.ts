@@ -12,6 +12,7 @@ import { specPaths } from './discovery/command-spec'
 import { readOrcaCliVersion } from './cli-version'
 import { dispatch } from './dispatch/dispatch'
 import { fleetArgvForParsing } from './fleet/fleet-argv'
+import { browseLockBlocksEarly, enforceBrowseLock } from './fleet/browse/browse-lock'
 import {
   resolveEnvironmentSelectorForStore,
   resolveHostFlagEnvironmentId
@@ -81,6 +82,12 @@ export async function runCliMain(
     })
     return
   }
+  // Forca fork: a locked `orca browse` agent runs only page commands (fleet/browse/browse-lock.ts).
+  if (browseLockBlocksEarly(argv)) {
+    process.stderr.write('Here orca runs only commands on this page.\n')
+    process.exitCode = 2
+    return
+  }
   if (argv[0] === 'agent-teams-tmux') {
     configureExecutable?.(['agent-teams-tmux'])
     await runAgentTeamsTmuxShim(argv.slice(1))
@@ -133,6 +140,7 @@ export async function runCliMain(
   try {
     // Report invalid commands before runtime lookup can mask them with connection errors.
     validateCommandAndFlags(COMMAND_SPECS, parsed)
+    enforceBrowseLock(parsed.commandPath, parsed.flags)
     if (isInertAntigravityMcpConnect(parsed.commandPath, parsed.flags, process.env)) {
       const { serveNoTools } = await import('../main/mcp-servers/agent-files/mcp-connect-bridge.js')
       await serveNoTools(readOrcaCliVersion() ?? '0.0.0')

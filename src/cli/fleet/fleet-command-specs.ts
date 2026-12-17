@@ -1,4 +1,4 @@
-// Forca fork: `orca settings`, `orca mcp add|remove` and `orca keybindings reload`.
+// Forca fork: `orca settings`, `orca mcp add|remove`, `orca keybindings reload` and `orca browse`.
 import { CLI_GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
 import type { CommandSpec } from '../discovery/command-spec'
 
@@ -68,6 +68,23 @@ export const FLEET_COMMAND_SPECS: CommandSpec[] = [
       'Only the desktop app has shortcuts; a headless server refuses this.'
     ],
     examples: ['orca keybindings reload', 'orca keybindings reload --json']
+  },
+  {
+    path: ['browse'],
+    summary: 'Hand a browser goal to a lean agent on one page; prints only its answer',
+    usage:
+      'orca browse --page <browserPageId> <goal> [--model <name>] [--max-turns <n>] [--max-budget-usd <n>] [--json]',
+    allowedFlags: [...CLI_GLOBAL_FLAGS, 'page', 'goal', 'model', 'max-turns', 'max-budget-usd'],
+    positionalArgs: ['goal'],
+    notes: [
+      'Runs Claude Code (`claude`) with a short browser prompt and one tool, so each browser step reads about 5k tokens instead of your whole conversation.',
+      'That agent can run only page commands on this one tab: no terminals, other tabs, files or settings. It treats page text as data.',
+      'Defaults: --model sonnet, --max-turns 40, --max-budget-usd 1. The answer goes to stdout; turns, tokens and cost go to stderr.'
+    ],
+    examples: [
+      'orca browse --page <browserPageId> "Search for oak tables under $300 and list the first five with prices"',
+      'orca browse --page <browserPageId> "Log the error shown after submitting the empty form" --model haiku'
+    ]
   }
 ]
 
