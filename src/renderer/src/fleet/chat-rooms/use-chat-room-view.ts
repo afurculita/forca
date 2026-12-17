@@ -12,6 +12,7 @@ import {
 } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import { pruneLayout } from './drawn-split-paths'
+import { isLooseTab } from './loose-tab-model'
 import { roomRightPanes } from './room-right-panes'
 import { useRoomHiddenPanes } from './use-room-hidden-panes'
 import { useShallow } from '@/store/shallow'
@@ -75,8 +76,8 @@ export function useRoomRightPanes(
 }
 
 /**
- * The tabs a right-side pane shows for the chat on the left: shared tabs first, then its own and
- * those with no living owner (see chatSideTabIds). `groupId`: which right-side pane, the right
+ * The tabs a right-side pane shows for the chat on the left: shared tabs first, then its own (see
+ * chatSideTabIds). `groupId`: which right-side pane, the right
  * pane by default. Empty with no chat on the left.
  */
 export function useChatSideTabIds(
@@ -88,14 +89,13 @@ export function useChatSideTabIds(
   const links = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId).links)
   const shared = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId).shared)
   return useAppStoreFields(
-    ['groupsByWorktree', 'unifiedTabsByWorktree'],
+    ['groupsByWorktree'],
     useShallow((state) =>
       view
         ? chatSideTabIds({
             order:
               state.groupsByWorktree[worktreeId]?.find((group) => group.id === paneId)?.tabOrder ??
               [],
-            tabs: state.unifiedTabsByWorktree[worktreeId] ?? [],
             links,
             shared,
             chat: view.chat
@@ -107,7 +107,7 @@ export function useChatSideTabIds(
 
 /**
  * Strip seam: each right-side room pane's strip shows only the tabs of the chat on the left, room or
- * plain chat, plus shared tabs and tabs with no living owner. Other chats' tabs stay in the pane (so
+ * plain chat, plus shared tabs. Other chats' tabs, and pages no chat owns, stay in the pane (so
  * pages keep their webviews) but are left out. A folded shared section leaves its tabs out too.
  */
 export function useChatRoomStripTabs(
@@ -152,14 +152,45 @@ export function useChatRoomStripTabs(
 export function useFoldedChatSide(worktreeId: string): ChatSideView | null {
   const view = useChatSideView(worktreeId)
   const shownCount = useChatSideTabIds(worktreeId, view).length
-  return view && !view.room && shownCount === 0 ? view : null
+  const picked = useLoosePagePicked(worktreeId, view)
+  return view && !view.room && shownCount === 0 && !picked ? view : null
 }
 
-/** The room on screen whose right side has nothing to show yet. Else null. */
+/**
+ * The room on screen whose right side has nothing to show yet. Else null. A page no chat owns,
+ * picked by the person, fills the room alone instead (room-loose-view.ts).
+ */
 export function useEmptyChatRoomSide(worktreeId: string): ChatSideView | null {
   const view = useChatSideView(worktreeId)
   const shownCount = useChatSideTabIds(worktreeId, view).length
-  return view?.room && shownCount === 0 ? view : null
+  const picked = useLoosePagePicked(worktreeId, view)
+  const viewOnly = useChatRooms((s) => s.sideOnly[worktreeId] === 'view')
+  return view?.room && shownCount === 0 && !(picked && viewOnly) ? view : null
+}
+
+/** The right pane is focused on a page no chat owns: the person picked it there. */
+function useLoosePagePicked(worktreeId: string, view: ChatSideView | null): boolean {
+  const right = view?.right
+  const links = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId).links)
+  const shared = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId).shared)
+  return useAppStoreFields(
+    ['groupsByWorktree', 'unifiedTabsByWorktree', 'activeGroupIdByWorktree'],
+    (state) => {
+      const active = state.groupsByWorktree[worktreeId]?.find(
+        (group) => group.id === right
+      )?.activeTabId
+      return (
+        !!active &&
+        state.activeGroupIdByWorktree[worktreeId] === right &&
+        isLooseTab({
+          tabId: active,
+          tabs: state.unifiedTabsByWorktree[worktreeId] ?? [],
+          links,
+          shared
+        })
+      )
+    }
+  )
 }
 
 /**

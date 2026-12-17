@@ -329,25 +329,20 @@ export function canTakeChatPane(
 }
 
 /**
- * The right-pane tabs a chat's side shows: its own, and every tab with no living owner (no link,
- * or a chat no longer open in the workspace, such as a deleted one). Those belong to no chat, so
- * every chat's side shows them rather than none.
+ * The right-pane tabs a chat's side shows: its own, and shared tabs first. A tab with no living
+ * owner (no link, or a chat no longer open, such as a deleted one) is not shown: the sidebar lists
+ * it under Pages, not under any chat, so a room shows only what its sidebar tree lists.
  */
 export function chatSideTabIds(input: {
   order: readonly string[]
-  tabs: readonly Pick<Tab, 'id' | 'entityId' | 'contentType'>[]
   links: Readonly<Record<string, TabOwnerLink>>
   /** Tabs shown in every room. They come first, so the strip can draw them as one section. */
   shared?: Readonly<Record<string, unknown>>
   chat: ChatKey
 }): string[] {
-  const { order, tabs, links, shared = {}, chat } = input
-  const living = new Set(tabs.map((tab) => chatKeyForTab(tab)))
+  const { order, links, shared = {}, chat } = input
   const isShared = (id: string): boolean => Object.hasOwn(shared, id)
-  const shown = order.filter((id) => {
-    const owner = links[id]?.chat
-    return owner === undefined || owner === chat || !living.has(owner)
-  })
+  const shown = order.filter((id) => isShared(id) || links[id]?.chat === chat)
   return [...shown.filter(isShared), ...shown.filter((id) => !isShared(id))]
 }
 
