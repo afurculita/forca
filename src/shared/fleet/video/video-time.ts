@@ -48,7 +48,7 @@ export function videoTimeLink(videoId: string, seconds: number): string {
   return `https://youtu.be/${encodeURIComponent(videoId)}?t=${Math.max(0, Math.floor(seconds))}`
 }
 
-const CHAPTER_LINE = /^\s*[[(]?((?:\d{1,2}:)?\d{1,3}:\d{2})[\])]?\s*[-–—:|.]*\s*(.+?)\s*$/
+const CHAPTER_LINE = /^\s*[[(]?((?:\d{1,2}:)?\d{1,3}:\d{2})[\])]?\s*[-\u2013\u2014:|.]*\s*(.+?)\s*$/
 
 /**
  * Chapters written in a description, by YouTube's own rule: at least three lines that start with a

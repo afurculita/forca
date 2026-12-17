@@ -65,7 +65,7 @@ export function isSingleEmoji(value: string): boolean {
   if (!value || value.length > 16) {
     return false
   }
-  return /^\p{Extended_Pictographic}(?:\p{Emoji_Modifier}|️|‍\p{Extended_Pictographic})*$/u.test(
+  return /^\p{Extended_Pictographic}(?:\p{Emoji_Modifier}|\ufe0f|\u200d\p{Extended_Pictographic})*$/u.test(
     value
   )
 }

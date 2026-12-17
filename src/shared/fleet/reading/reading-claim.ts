@@ -69,7 +69,7 @@ export function claimTerms(text: string): string[] {
  * short, and a retry can ask for fewer.
  */
 export function claimSearchQuery(claim: string, size: number): string {
-  const words = claim.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) ?? []
+  const words = claim.match(/[\p{L}\p{N}][\p{L}\p{N}'\u2019-]*/gu) ?? []
   const named: string[] = []
   const numbers: string[] = []
   const rest: string[] = []
@@ -233,9 +233,9 @@ function loose(text: string): string {
   return text
     .toLowerCase()
     .replace(/\[\d+\]|\[[a-z]\]/g, '')
-    .replace(/[‘’ʼ`´]/g, "'")
-    .replace(/[“”«»„]/g, '"')
-    .replace(/[‐‑‒–—―]/g, '-')
+    .replace(/[\u2018\u2019\u02bc`\u00b4]/g, "'")
+    .replace(/[\u201c\u201d\u00ab\u00bb\u201e]/g, '"')
+    .replace(/[\u2010\u2011\u2012\u2013\u2014\u2015]/g, '-')
     .replace(/\s+/g, ' ')
     .trim()
 }
@@ -244,7 +244,7 @@ function loose(text: string): string {
 export function quoteIsIn(quote: string, text: string): boolean {
   const body = loose(text)
   const parts = quote
-    .split(/\s*(?:\.\.\.|…)\s*/)
+    .split(/\s*(?:\.\.\.|\u2026)\s*/)
     .map(loose)
     .map((part) => part.replace(/^["']|["']$/g, '').trim())
     .filter((part) => part.length > 0)

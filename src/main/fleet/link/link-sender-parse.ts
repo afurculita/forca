@@ -7,7 +7,7 @@ export function parseVisibleApps(output: string): { asn: string; name: string }[
   return [...output.matchAll(/(ASN:0x[0-9a-f]+-0x[0-9a-f]+)-"([^"]*)"/gi)].map((found) => ({
     asn: found[1] ?? '',
     // Some names start with an invisible direction mark (WhatsApp does).
-    name: (found[2] ?? '').replace(/^[‎‏]+/, '').trim()
+    name: (found[2] ?? '').replace(/^[\u200e\u200f]+/, '').trim()
   }))
 }
 

@@ -153,7 +153,7 @@ function toBlock(raw: unknown, id: string, fallbackTop: number): ReadingBlock | 
 }
 
 export function countWords(text: string): number {
-  const matches = text.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu)
+  const matches = text.match(/[\p{L}\p{N}][\p{L}\p{N}'\u2019-]*/gu)
   return matches ? matches.length : 0
 }
 

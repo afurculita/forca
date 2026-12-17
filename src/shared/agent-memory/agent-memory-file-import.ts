@@ -59,7 +59,7 @@ function pieces(text: string): string[] {
  *  comments, `@file` includes or rules. Each long line splits into its sentences. */
 export function markdownLines(content: string): string[] {
   const lines: string[] = []
-  const raw = content.replace(/^﻿/, '').split(/\r?\n/)
+  const raw = content.replace(/^\ufeff/, '').split(/\r?\n/)
   let start = 0
   if (raw[0]?.trim() === '---') {
     const end = raw.findIndex((line, index) => index > 0 && line.trim() === '---')
@@ -132,7 +132,7 @@ const words = (slug: string): string => {
 
 // Claude marks each line with how it knows it, and some exports add a date in brackets.
 export const stripImportMarks = (text: string): string =>
-  text.replace(/^(?:\[[^\]]{1,24}\]\s*[-–:]?\s*)+/, '').trim()
+  text.replace(/^(?:\[[^\]]{1,24}\]\s*[-\u2013:]?\s*)+/, '').trim()
 
 function profileLine(text: string): string {
   const match = /^([a-z_]{2,24}):\s*(.+)$/.exec(text)

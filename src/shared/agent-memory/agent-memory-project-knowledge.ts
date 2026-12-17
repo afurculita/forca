@@ -119,7 +119,7 @@ export function projectKnowledgeIndexText(index: ProjectKnowledgeIndex | undefin
 
 /** A decision's title from its text: the first sentence, cut at a word before 80 characters. */
 export function decisionTitle(text: string): string {
-  const first = text.trim().split(/(?<=[.!?])\s+|;\s+|\s+—\s+/)[0] ?? ''
+  const first = text.trim().split(/(?<=[.!?])\s+|;\s+|\s+\u2014\s+/)[0] ?? ''
   const clean = first.replace(/[.!?]+$/, '').trim()
   if (clean.length <= 80) {
     return clean
