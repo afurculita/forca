@@ -1,7 +1,7 @@
 import { useAppStore } from '@/store/index'
 import { openOutsideLink } from '../browser/sidebar-tabs/open-tabs'
 import type { LinkSender } from '../../../../shared/fleet/link-routing'
-import { showHandoffChip } from './LinkLandingChip'
+import { showHandoffChip } from './LinkHandoffChip'
 import { HANDOFF_APP_NAMES, prepareLink } from './link-handoff'
 import { errorAction, type LinkAction } from './link-actions'
 import { askHaikuLater, type UnsureLanding } from './link-haiku-ask'

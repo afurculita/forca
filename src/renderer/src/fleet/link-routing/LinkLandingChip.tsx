@@ -1,4 +1,4 @@
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
@@ -9,6 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
+import { getIntlLocale } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import type { LinkAction } from './link-actions'
 import type { LinkReason } from './route-link'
@@ -40,6 +41,8 @@ export type LandingChipProps = {
    * Such a chip stays until closed.
    */
   later?: { minutesAgo: number; sender: LinkSenderClue | null } | null
+  /** Closes a chip that stays (one shown again later). */
+  onClose?: (() => void) | null
   /** A review comment, failed run or error: a button that hands the link to an agent (step 5). */
   action?: { kind: LinkAction['kind']; run: () => void } | null
   /** It landed quietly (step 6): the chip says "Sent to", and Show goes there. */
@@ -93,7 +96,7 @@ function useLaterText(
   const ago =
     minutes < 1
       ? t('fleet.linkRouting.justNow', 'just now')
-      : new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }).format(-value, unit)
+      : new Intl.RelativeTimeFormat(getIntlLocale(), { numeric: 'auto' }).format(-value, unit)
   const sender = later.sender
   if (!sender) {
     return t('fleet.linkRouting.landedAgo', 'Came {{ago}}', { ago })
@@ -119,7 +122,8 @@ export function LinkLandingChip({
   action,
   quiet,
   profileName,
-  later
+  later,
+  onClose
 }: LandingChipProps): React.JSX.Element {
   const t = useTranslate()
   const when = useLaterText(later ?? null)
@@ -131,7 +135,18 @@ export function LinkLandingChip({
       data-testid="fleet-link-landing-chip"
       className="relative flex w-full flex-col gap-3 rounded-xl border border-[var(--notice-border)] bg-[var(--notice-surface)] p-4 text-popover-foreground shadow-notice"
     >
-      <div className="min-w-0">
+      {onClose ? (
+        <button
+          type="button"
+          data-testid="fleet-link-landing-close"
+          aria-label={t('fleet.linkRouting.close', 'Close')}
+          onClick={onClose}
+          className="absolute right-2 top-2 grid size-6 place-items-center rounded-md text-[var(--notice-description)] hover:bg-accent hover:text-foreground"
+        >
+          <X className="size-3.5" />
+        </button>
+      ) : null}
+      <div className={onClose ? 'min-w-0 pr-6' : 'min-w-0'}>
         <p className="flex items-center gap-2 text-[15px] font-semibold leading-[1.3] tracking-[-0.005em] [overflow-wrap:anywhere]">
           {spaceColor ? (
             <span
@@ -239,19 +254,25 @@ function nextToastId(kind: 'landing' | 'offer'): string {
   chipCount += 1
   return `fleet-link-${kind}-${chipCount}`
 }
-const CHIP_DURATION_MS = 6000
+export const CHIP_DURATION_MS = 6000
 // A link no rule placed opened where you are; its chip only offers to teach, so it leaves sooner.
 const UNSURE_CHIP_DURATION_MS = 4000
 // A chip that offers to hand the link to an agent stays longer, so there is time to read it.
 const ACTION_CHIP_DURATION_MS = 15_000
 
 /** One chip at a time: a second link's chip replaces the first one's. */
-export function showLinkLandingChip(props: LandingChipProps): void {
+/** A new landing chip's toast id; the chip on screen goes, as a second link's chip would. */
+export function replaceLandingToast(): string {
   if (shownChip) {
     toast.dismiss(shownChip)
   }
   const id = nextToastId('landing')
   shownChip = id
+  return id
+}
+
+export function showLinkLandingChip(props: LandingChipProps): void {
+  const id = replaceLandingToast()
   const close = (run: () => void) => () => {
     toast.dismiss(id)
     run()
@@ -261,6 +282,7 @@ export function showLinkLandingChip(props: LandingChipProps): void {
       <LinkLandingChip
         {...props}
         onUndo={props.onUndo ? close(props.onUndo) : null}
+        onClose={props.later ? () => toast.dismiss(id) : null}
         onMove={props.onMove ? (worktreeId) => close(() => props.onMove?.(worktreeId))() : null}
         action={props.action ? { kind: props.action.kind, run: close(props.action.run) } : null}
         quiet={props.quiet ? { onShow: close(props.quiet.onShow) } : null}
@@ -276,8 +298,8 @@ export function showLinkLandingChip(props: LandingChipProps): void {
           : props.reason
             ? CHIP_DURATION_MS
             : UNSURE_CHIP_DURATION_MS,
-      // A chip shown again from the tab menu stays, so it needs its own way to close.
-      closeButton: Boolean(props.later),
+      // A chip shown again from the tab menu stays; it brings its own close button.
+      closeButton: false,
       dismissible: true
     }
   )
@@ -374,67 +396,6 @@ export function showRuleOffer(props: RuleOfferProps): void {
       id,
       className: 'w-[var(--width)]',
       duration: OFFER_DURATION_MS,
-      closeButton: false,
-      dismissible: true
-    }
-  )
-}
-
-export type HandoffChipProps = {
-  /** The app's name, or null for "your other browser" (Meet). */
-  appName: string | null
-  reason: LinkReason
-  onOpenHere: () => void
-}
-
-/** "Opened in Zoom", with a way to open the page in Forca instead (step 4). */
-export function HandoffChip({ appName, reason, onOpenHere }: HandoffChipProps): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <div
-      data-testid="fleet-link-handoff-chip"
-      className="relative flex w-full flex-col gap-3 rounded-xl border border-[var(--notice-border)] bg-[var(--notice-surface)] p-4 text-popover-foreground shadow-notice"
-    >
-      <div className="min-w-0">
-        <p className="text-[15px] font-semibold leading-[1.3] tracking-[-0.005em] [overflow-wrap:anywhere]">
-          {appName
-            ? t('fleet.linkRouting.handoff.openedInApp', 'Opened in {{app}}', { app: appName })
-            : t('fleet.linkRouting.handoff.openedInBrowser', 'Opened in your other browser')}
-        </p>
-        <p className="mt-0.5 text-[13px] leading-[1.45] text-[var(--notice-description)] [overflow-wrap:anywhere]">
-          {linkReasonText(t, reason)}
-        </p>
-      </div>
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button type="button" variant="ghost-muted" size="sm-notice" onClick={onOpenHere}>
-          {t('fleet.linkRouting.handoff.openHere', 'Open here instead')}
-        </Button>
-      </div>
-    </div>
-  )
-}
-
-/** Replaces the landing chip, like a second link's chip would. */
-export function showHandoffChip(props: HandoffChipProps): void {
-  if (shownChip) {
-    toast.dismiss(shownChip)
-  }
-  const id = nextToastId('landing')
-  shownChip = id
-  toast.custom(
-    () => (
-      <HandoffChip
-        {...props}
-        onOpenHere={() => {
-          toast.dismiss(id)
-          props.onOpenHere()
-        }}
-      />
-    ),
-    {
-      id,
-      className: 'w-[var(--width)]',
-      duration: CHIP_DURATION_MS,
       closeButton: false,
       dismissible: true
     }

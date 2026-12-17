@@ -38110,6 +38110,7 @@
       "landedAgo": "Came {{ago}}",
       "landedFrom": "From {{from}}, {{ago}}",
       "justNow": "just now",
+      "close": "Close",
       "offer": "Always send {{site}} to {{space}}?",
       "offerNo": "No",
       "offerYes": "Yes",
