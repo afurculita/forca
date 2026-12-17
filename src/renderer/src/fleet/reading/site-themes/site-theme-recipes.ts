@@ -2,10 +2,11 @@
 // CSS: the page stays the site's own, so voting, replying, folding and signing in keep working. A
 // site with a recipe gets its theme by itself; the general recipe works on any site, only when the
 // person turns it on. Rules use !important because they go in after the page's own styles.
-import { READING_FONTS, READING_THEMES } from '../reading-theme'
+import { READING_THEMES } from '../reading-theme'
 import { hackerNewsCss } from './hn/hn-css'
 import { HN_TOOL_DEFAULTS } from './hn/hn-guest-types'
 import type { SiteLook } from './site-look'
+import { discourseCss, fontRule, lobstersCss, stackExchangeCss } from './site-recipes-more'
 import {
   siteRecipeIdFor,
   type SiteRecipeId
@@ -19,12 +20,6 @@ export type SiteRecipe = {
   supports: { width: boolean; colors: boolean; fold: boolean; poster: boolean; tools: boolean }
   defaults: SiteLook
   css: (look: SiteLook) => string
-}
-
-function fontRule(selectors: string, look: SiteLook): string {
-  return look.font === 'site'
-    ? ''
-    : `${selectors} { font-family: ${READING_FONTS[look.font]} !important; }`
 }
 
 // Reddit: the new site keeps comment and post text in the page's own DOM (slots), old Reddit uses
@@ -115,6 +110,48 @@ export const SITE_RECIPES: Record<SiteRecipeId, SiteRecipe> = {
       extras: {}
     },
     css: githubCss
+  },
+  lobsters: {
+    id: 'lobsters',
+    supports: { width: false, colors: false, fold: false, poster: false, tools: false },
+    defaults: {
+      size: 17,
+      font: 'site',
+      width: 'site',
+      colors: 'site',
+      fold: 0,
+      markPoster: false,
+      extras: {}
+    },
+    css: lobstersCss
+  },
+  stackexchange: {
+    id: 'stackexchange',
+    supports: { width: false, colors: false, fold: false, poster: false, tools: false },
+    defaults: {
+      size: 16,
+      font: 'site',
+      width: 'site',
+      colors: 'site',
+      fold: 0,
+      markPoster: false,
+      extras: {}
+    },
+    css: stackExchangeCss
+  },
+  discourse: {
+    id: 'discourse',
+    supports: { width: false, colors: false, fold: false, poster: false, tools: false },
+    defaults: {
+      size: 17,
+      font: 'site',
+      width: 'site',
+      colors: 'site',
+      fold: 0,
+      markPoster: false,
+      extras: {}
+    },
+    css: discourseCss
   },
   general: {
     id: 'general',

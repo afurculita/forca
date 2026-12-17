@@ -10,7 +10,17 @@ describe('siteRecipeFor', () => {
     expect(siteRecipeFor('reddit.com')?.id).toBe('reddit')
     expect(siteRecipeFor('old.reddit.com')?.id).toBe('reddit')
     expect(siteRecipeFor('github.com')?.id).toBe('github')
+    expect(siteRecipeFor('lobste.rs')?.id).toBe('lobsters')
+    expect(siteRecipeFor('stackoverflow.com')?.id).toBe('stackexchange')
+    expect(siteRecipeFor('ru.stackoverflow.com')?.id).toBe('stackexchange')
+    expect(siteRecipeFor('unix.stackexchange.com')?.id).toBe('stackexchange')
+    expect(siteRecipeFor('superuser.com')?.id).toBe('stackexchange')
+    expect(siteRecipeFor('meta.stackoverflow.com')?.id).toBe('stackexchange')
+    expect(siteRecipeFor('meta.discourse.org')?.id).toBe('discourse')
+    expect(siteRecipeFor('users.rust-lang.org')?.id).toBe('discourse')
+    expect(siteRecipeFor('community.openai.com')?.id).toBe('discourse')
     expect(siteRecipeFor('notreddit.com')).toBeNull()
+    expect(siteRecipeFor('notstackoverflow.com')).toBeNull()
     expect(siteRecipeFor('example.com')).toBeNull()
   })
 })
@@ -95,5 +105,36 @@ describe('recipe CSS', () => {
     const css = SITE_RECIPES.general.css({ ...SITE_RECIPES.general.defaults, colors: 'sepia' })
     expect(css).toContain('#f6eedd')
     expect(css).toContain('color-scheme: light')
+  })
+})
+
+describe('more recipes', () => {
+  it('restyles only Discourse pages, by the generator tag in their head', () => {
+    const css = SITE_RECIPES.discourse.css(SITE_RECIPES.discourse.defaults)
+    const rules = css.split('\n').filter(Boolean)
+    expect(rules.length).toBeGreaterThan(0)
+    for (const rule of rules) {
+      expect(
+        rule.startsWith('html:has(> head > meta[name="generator"][content^="Discourse"])')
+      ).toBe(true)
+    }
+  })
+
+  it('sizes the text people write on Lobsters and Stack Exchange', () => {
+    const look = { ...SITE_RECIPES.lobsters.defaults, size: 19, font: 'serif' as const }
+    expect(SITE_RECIPES.lobsters.css(look)).toContain(
+      '.comment_text, .story_text { font-size: 19px'
+    )
+    expect(SITE_RECIPES.lobsters.css(look)).toContain('font-family')
+    expect(SITE_RECIPES.stackexchange.css(look)).toContain('.s-prose { font-size: 19px')
+    expect(SITE_RECIPES.stackexchange.css(SITE_RECIPES.stackexchange.defaults)).not.toContain(
+      'font-family'
+    )
+  })
+
+  it('gives Hacker News lists smaller titles than a story page', () => {
+    const css = SITE_RECIPES.hackernews.css({ ...SITE_RECIPES.hackernews.defaults, size: 16 })
+    expect(css).toContain('.titleline { font-size: 17px')
+    expect(css).toContain('.fatitem .titleline { font-size: 19px')
   })
 })
