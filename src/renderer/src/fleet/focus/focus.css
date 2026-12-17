@@ -78,3 +78,17 @@
     transition: none;
   }
 }
+
+/* The Focus page's Time tab (step 4): "opened anyway" in amber, site bars in focus violet, and a
+   site with a daily budget in amber. */
+[data-forca-focus-stat-tone='amber'] {
+  color: #ffb02e;
+}
+
+[data-forca-focus-site-bar='plain'] {
+  background: linear-gradient(90deg, #5b5bff, #a34bff);
+}
+
+[data-forca-focus-site-bar='budget'] {
+  background: linear-gradient(90deg, #ffb02e, #ff5f6d);
+}

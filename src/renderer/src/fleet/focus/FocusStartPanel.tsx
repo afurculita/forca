@@ -10,6 +10,7 @@ import {
 import { useFocus } from './focus-store'
 import { useFocusSites } from './focus-sites-store'
 import { MOOD_SYMBOL, moodGradient, moodName } from './focus-look'
+import { parkOtherTabs, parkableTabCount } from './focus-park'
 
 /** Pick a mood, a length and what the session is for, then Start. Enter in the task field starts. */
 export function FocusStartPanel(): React.JSX.Element {
@@ -23,6 +24,9 @@ export function FocusStartPanel(): React.JSX.Element {
   const [quietAgents, setQuietAgents] = useState(FOCUS_MOOD_PRESETS[lastMood].quietAgents)
   const [blockSites, setBlockSites] = useState(FOCUS_MOOD_PRESETS[lastMood].blockSites)
   const [locked, setLocked] = useState(false)
+  // Counted once, as the popover opens: what is open in the background does not change under it.
+  const [parkable] = useState(parkableTabCount)
+  const [park, setPark] = useState(false)
   const focusRuleCount = useFocusSites(
     (state) => Object.values(state.rules).filter((rule) => rule.mode === 'focus').length
   )
@@ -36,8 +40,12 @@ export function FocusStartPanel(): React.JSX.Element {
     setQuietAgents(FOCUS_MOOD_PRESETS[next].quietAgents)
     setBlockSites(FOCUS_MOOD_PRESETS[next].blockSites)
   }
-  const begin = (): void =>
+  const begin = (): void => {
+    if (park && parkable > 0) {
+      parkOtherTabs()
+    }
     start({ mood, minutes, task, quietAgents, blockSites, locked: blockSites && locked })
+  }
 
   return (
     <div className="flex flex-col gap-2.5" data-forca-focus-start="">
@@ -135,6 +143,21 @@ export function FocusStartPanel(): React.JSX.Element {
       <p className="text-[11px] leading-snug text-muted-foreground">
         {t('fleet.focus.quietHint', 'An agent asking you something still gets through.')}
       </p>
+      {parkable > 0 ? (
+        <label className="flex items-center justify-between gap-2 text-[12px]">
+          <span>
+            {t('fleet.focus.parkTabs', 'Park tabs not on screen ({{number}})', {
+              number: parkable
+            })}
+          </span>
+          <Switch
+            size="compact"
+            checked={park}
+            onCheckedChange={setPark}
+            data-forca-focus-park=""
+          />
+        </label>
+      ) : null}
       <button
         type="button"
         className="h-8 rounded-md text-[12px] font-semibold"

@@ -93,7 +93,7 @@ export function FocusSitesPanel({
   onBack
 }: {
   locked: boolean
-  onBack: () => void
+  onBack?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const modeName = useModeName()
@@ -114,15 +114,17 @@ export function FocusSitesPanel({
   return (
     <div className="flex flex-col gap-2.5" data-forca-focus-sites="">
       <div className="flex items-center gap-1.5">
-        <button
-          type="button"
-          className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-          onClick={onBack}
-          aria-label={t('fleet.focus.back', 'Back')}
-          data-forca-focus-sites-back=""
-        >
-          <ArrowLeft size={13} />
-        </button>
+        {onBack ? (
+          <button
+            type="button"
+            className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+            onClick={onBack}
+            aria-label={t('fleet.focus.back', 'Back')}
+            data-forca-focus-sites-back=""
+          >
+            <ArrowLeft size={13} />
+          </button>
+        ) : null}
         <span className="text-[12.5px] font-semibold">
           {t('fleet.focus.sitesTitle', 'Distracting sites')}
         </span>

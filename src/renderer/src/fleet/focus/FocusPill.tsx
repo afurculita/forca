@@ -20,6 +20,7 @@ import { useFocusSites } from './focus-sites-store'
 import { focusLockedAt } from '../../../../shared/fleet/focus/focus-sites'
 import { useFocusNow } from './use-focus-now'
 import { FocusCalmPanel } from './FocusCalmPanel'
+import { openFocusPage } from './focus-actions'
 import { useCalmSwitches } from './calm-store'
 import './focus.css'
 
@@ -124,6 +125,15 @@ export function ForcaFocusPill(): React.JSX.Element {
               <span>
                 {t('fleet.focus.calmLink', 'Calm pages: {{number}} on', { number: calmCount })}
               </span>
+              <ChevronRight size={12} />
+            </button>
+            <button
+              type="button"
+              className="flex w-full items-center justify-between rounded-md px-1 py-1 text-[11.5px] text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+              onClick={() => openFocusPage('now')}
+              data-forca-focus-open-page=""
+            >
+              <span>{t('fleet.focus.pageLink', 'Focus page: your day and all rules')}</span>
               <ChevronRight size={12} />
             </button>
           </>

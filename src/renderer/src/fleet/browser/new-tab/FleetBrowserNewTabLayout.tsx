@@ -27,6 +27,7 @@ import { visiblePins } from './pins-model'
 import { useFleetPins } from './pins-store'
 import { useWorkspaceAgentLinks } from './agent-links-store'
 import { useNewTabSuggestions } from './use-new-tab-suggestions'
+import { FocusNewTabLine } from '../../focus/FocusNewTabLine'
 
 /**
  * Forca's New Tab page for a workspace: upstream's workspace rows and Suggested tiles, plus pins,
@@ -178,6 +179,8 @@ export function FleetBrowserNewTabLayout({
         <CustomizePanel isFolder={isFolder} hasRemote={projectLinks !== null} />
       </div>
       <div className="mx-auto flex max-w-[680px] flex-col gap-7 px-3 pt-12 pb-12 @xs:px-6">
+        {/* The running focus session, if any (fleet/plans/focus-tools.md, step 4). */}
+        <FocusNewTabLine />
         {firstRun ? (
           <FirstRunHero
             scope={scope}
