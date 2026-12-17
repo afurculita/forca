@@ -51,6 +51,8 @@ import {
   type BrowserToolbarImportCookiesProps
 } from '../profile-routing/browser-toolbar-import-cookies-item'
 import { BrowserDataImportDialog } from '../../import/BrowserDataImportDialog'
+// Forca fork: per-tab network speed next to Viewport Size (LOCAL-273).
+import { TabNetworkSubmenu } from '@/fleet/browser/tab-network/TabNetworkSubmenu'
 
 /** Page actions that used to be toolbar buttons or hidden behind a right-click on Reload. */
 export type BrowserToolbarPageActions = {
@@ -195,6 +197,8 @@ export function BrowserToolbarMenuDropdown({
               </DropdownMenuPortal>
             </DropdownMenuSub>
           ) : null}
+          {/* Forca fork: only where the page is a guest of this app, like Viewport Size. */}
+          {onApplyViewportPreset ? <TabNetworkSubmenu browserPageId={browserPageId} /> : null}
           {onSetSiteColorScheme ? (
             <BrowserToolbarAppearanceSub
               browserPageId={browserPageId}

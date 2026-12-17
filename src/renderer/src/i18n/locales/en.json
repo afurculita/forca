@@ -37894,6 +37894,22 @@
       "reset": "Reset and reload",
       "title": "Reset {{origin}}?",
       "body": "Clears the cache, service workers, local and session storage, IndexedDB and cookies of this address, then reloads the page. Cookies are shared by every port on the same host. Other sites are not touched."
+    },
+    "tabNetwork": {
+      "busy": "Could not change this tab’s network. Close its DevTools and try again.",
+      "noPage": "This tab’s page is not loaded.",
+      "failed": "Changing this tab’s network did not work.",
+      "menu": "Network",
+      "speed": {
+        "none": "No limit",
+        "offline": "Offline",
+        "slow3g": "Slow 3G",
+        "fast3g": "Fast 3G",
+        "4g": "4G"
+      },
+      "chip": {
+        "speed": "This tab’s network is set to {{value}}. Click for no limit."
+      }
     }
   },
   "projectSetup": {

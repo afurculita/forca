@@ -971,3 +971,15 @@ through `setCertificateVerifyProc`, and only on `*.forca.localhost`.
 | `src/main/ipc/register-core-handlers/register-core-handlers.ts`                                   | after `registerLazySetupIpcHandlers(...)`, a lazy `import(...stable-host-ipc)` that calls `installStableHosts(store)`     | Keep upstream's calls; add the import line back |
 | `src/renderer/src/components/sidebar/workspace-actions/context-menu/WorktreeContextMenuPopup.tsx` | `<StableAddressMenuItem worktreeId={worktree.id} disabled={isDeleting} />` after `WorktreeMergeMenuItem`, with its import | Keep upstream's menu; add the item back         |
 | `src/main/browser/certificate-trust/browser-certificate-trust-controller.ts`                      | LOCAL-259: `installStableHostCertificateTrust` / `removeStableHostCertificateTrust` in the session guard install/remove   | Keep upstream's guard; add both calls back      |
+
+## Per-tab network: speed, headers, API switch (LOCAL-273, LOCAL-276, LOCAL-277)
+
+The code is in `src/main/fleet/browser/tab-network/`, `src/renderer/src/fleet/browser/tab-network/`
+and `src/shared/fleet/tab-network.ts`. Main sends the settings to the page through the DevTools
+Protocol on Orca's shared debugger lease (`acquireElectronDebugger`), never a session webRequest
+listener. Settings live in main's memory only.
+
+| Upstream file                                                                                        | Our change                                                                                                                       | On conflict                                           |
+| ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `src/renderer/src/components/browser-pane/assemble-chrome/browser-page-toolbar.tsx`                  | `<TabNetworkChips browserPageId />` right after `<DevServerBadge>` in `trailing`, plus its import                                | Re-add the line and its import                        |
+| `src/renderer/src/components/browser-pane/assemble-chrome/toolbar/browser-toolbar-menu-dropdown.tsx` | `<TabNetworkSubmenu browserPageId />` after the Viewport Size submenu, only when `onApplyViewportPreset` is set, plus its import | Keep it after Viewport Size, under the same condition |

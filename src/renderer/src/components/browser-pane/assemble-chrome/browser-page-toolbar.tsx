@@ -32,6 +32,8 @@ import { PageReadButton } from '@/fleet/video/PageReadButton'
 import { ProfileChip } from '@/fleet/browser/profiles/ProfileChip'
 // Forca fork: `:3000 · vite` on pages served from this Mac (LOCAL-255).
 import { DevServerBadge } from '@/fleet/browser/dev-badge/DevServerBadge'
+// Forca fork: a slowed or offline tab says so in the address bar (LOCAL-273).
+import { TabNetworkChips } from '@/fleet/browser/tab-network/TabNetworkChips'
 import {
   getShareableBrowserArtifactFile,
   readBrowserHtmlArtifactRequest
@@ -215,6 +217,8 @@ export function BrowserPageToolbar({
                 browserPageId={browserPageId}
                 worktreeId={worktreeId}
               />
+              {/* Forca fork: this tab's network speed (LOCAL-273). */}
+              <TabNetworkChips browserPageId={browserPageId} />
               <BrowserPasswordSaveButton browserPageId={browserPageId} isActive={isActive} />
               <BrowserPageStateChips
                 browserPageId={browserPageId}
