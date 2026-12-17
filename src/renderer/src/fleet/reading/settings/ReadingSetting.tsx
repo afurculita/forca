@@ -12,7 +12,9 @@ import { matchesSettingsSearch } from '@/components/settings/search/settings-sea
 import type { ReadingShape } from '../../../../../shared/fleet/reading/reading-plan'
 import { useReadingPrefs } from '../reading-prefs'
 import { dropAllReadingSites, dropReadingSite, useReadingSites } from '../reading-site-memory'
-import type { ReadingSite } from '../reading-sites'
+import type { ReadingSite, SiteMode } from '../reading-sites'
+import { Segments } from '../ReadingLookControls'
+import { pickSiteMode, siteModeOf } from '../site-themes/site-theme-state'
 import { getReadingSettingsEntriesByKey, getReadingSettingsTitle } from './reading-settings-search'
 
 function shapeLabel(t: Translate, shape: ReadingShape): string {
@@ -30,17 +32,14 @@ function shapeLabel(t: Translate, shape: ReadingShape): string {
   return labels[shape]
 }
 
-/** What the memory does for a site, in words. */
+/** What else the memory keeps for a site, in words; how it shows is the picker beside it. */
 function siteDetail(t: Translate, site: ReadingSite): string {
   const parts = [
-    site.auto ? t('fleet.reading.settings.siteAuto', 'Opens in the reading view') : '',
     site.shape
       ? t('fleet.reading.settings.siteShape', 'Shown as {{shape}}', {
           shape: shapeLabel(t, site.shape)
         })
       : '',
-    site.theme === true ? t('fleet.reading.settings.siteThemeOn', 'Site theme on') : '',
-    site.theme === false ? t('fleet.reading.settings.siteThemeOff', 'Site theme off') : '',
     site.look ? t('fleet.reading.settings.siteLook', 'Own look') : ''
   ]
   return parts.filter(Boolean).join(' · ')
@@ -49,6 +48,12 @@ function siteDetail(t: Translate, site: ReadingSite): string {
 function SitesList(): React.JSX.Element {
   const t = useTranslate()
   const sites = useReadingSites((s) => s.sites)
+  // The same three ways to show a site as "Aa" in the address bar (LOCAL-342).
+  const modes: { value: SiteMode; label: string }[] = [
+    { value: 'original', label: t('fleet.siteTheme.original', 'Original') },
+    { value: 'theme', label: t('fleet.siteTheme.theme', 'Theme') },
+    { value: 'reader', label: t('fleet.siteTheme.reader', 'Reading view') }
+  ]
   const rows = Object.entries(sites).sort(([, a], [, b]) => b.at - a.at)
   if (rows.length === 0) {
     return (
@@ -72,16 +77,27 @@ function SitesList(): React.JSX.Element {
             <div className="truncate text-sm">{host}</div>
             <div className="truncate text-xs text-muted-foreground">{siteDetail(t, site)}</div>
           </div>
-          <Button
-            type="button"
-            size="xs"
-            variant="ghost-muted"
-            data-reading-site-forget={host}
-            aria-label={t('fleet.reading.settings.forgetSite', 'Forget {{site}}', { site: host })}
-            onClick={() => dropReadingSite(host)}
-          >
-            {t('fleet.reading.settings.forget', 'Forget')}
-          </Button>
+          <div className="flex shrink-0 items-center gap-1">
+            <div data-reading-site-mode={host} className="w-64 whitespace-nowrap">
+              <Segments
+                name={`site-mode-${host}`}
+                value={siteModeOf(host, site)}
+                options={modes}
+                onChange={(mode) => pickSiteMode(host, mode)}
+                fill
+              />
+            </div>
+            <Button
+              type="button"
+              size="xs"
+              variant="ghost-muted"
+              data-reading-site-forget={host}
+              aria-label={t('fleet.reading.settings.forgetSite', 'Forget {{site}}', { site: host })}
+              onClick={() => dropReadingSite(host)}
+            >
+              {t('fleet.reading.settings.forget', 'Forget')}
+            </Button>
+          </div>
         </div>
       ))}
     </div>

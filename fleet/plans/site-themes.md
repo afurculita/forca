@@ -55,7 +55,8 @@ and colors, plus small site touches. The person decides, per site, how the site 
   the recipe's own switches for that site, with "Reset this site's look". The browser ⋯ menu has a
   "Site theme" check item for any site (`SiteThemeMenuItem.tsx`), the way to theme a site with no
   recipe. Settings › Browser › Reading view has a "Site themes" switch (off: no page is restyled)
-  and the remembered sites list says "Site theme on/off" and "Own look".
+  and the remembered sites list, where each site has the same Original, Theme or Reading view
+  picker as "Aa" (`siteModeOf` reads it from the site's record, LOCAL-342) and says "Own look".
 
 ## Checks
 
@@ -70,6 +71,4 @@ Discourse selectors were read off the live sites in December 2026.
 
 ## Later
 
-Tracked as tasks under the goal:
-
-- LOCAL-342: a mode picker per site in Settings, not only in "Aa".
+Nothing open: LOCAL-340, LOCAL-341 and LOCAL-342 are built.

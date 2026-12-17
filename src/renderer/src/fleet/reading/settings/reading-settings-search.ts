@@ -61,7 +61,7 @@ export const getReadingSettingsEntriesByKey = createLocalizedCatalog(
         title: translate('fleet.reading.settings.themes', 'Site themes'),
         description: translate(
           'fleet.reading.settings.themesDescription',
-          'Hacker News, Reddit and GitHub get an easier-to-read look on the live page, so voting, replying and signing in still work. Turn a theme on for any other site from the ⋯ menu. Aa in the address bar changes it for each site.'
+          'Hacker News, Reddit, GitHub, Lobsters, Stack Overflow and Discourse forums get an easier-to-read look on the live page, so voting, replying and signing in still work. Turn a theme on for any other site from the ⋯ menu. Aa in the address bar changes it for each site.'
         ),
         keywords: [
           ...translateSearchKeyword('fleet.reading.settings.searchTheme', 'theme'),
