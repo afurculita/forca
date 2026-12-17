@@ -40,12 +40,17 @@ function liveHost(): SessionRecapRouteHost | null {
   if (!host) {
     return null
   }
-  const { adapter, store } = host.deps
+  const { adapter, agents, store } = host.deps
+  const provider = (sessionId: string): string | undefined => store.getRecord(sessionId)?.provider
   return {
-    provider: (sessionId) => store.getRecord(sessionId)?.provider,
+    provider,
     cacheClock: (sessionId) => adapter.promptCacheClock?.(sessionId) ?? null,
-    askSideQuestion: (sessionId, question, signal) =>
-      adapter.askSideQuestion?.(sessionId, question, signal) ?? null
+    // Asks the chat's own agent adapter; it answers null when that chat's agent is not running.
+    askSideQuestion: (sessionId, question, signal) => {
+      const agent = provider(sessionId)
+      const owner = agent ? agents.registration(agent)?.adapter : undefined
+      return owner?.askSideQuestion?.(sessionId, question, signal) ?? null
+    }
   }
 }
 

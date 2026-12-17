@@ -11,7 +11,7 @@ import { withoutRejectedClaudeApiKey } from './configuration/claude-rejected-api
 import {
   createClaudeControlSurface,
   type ClaudeControlSurface
-} from './sdk-transport/claude-agent-sdk-control-requests'
+} from './sdk-transport/fleet/claude-control-surface'
 import { withTimeout } from '../../shared/concurrency/promise-timeout-fallback'
 import type { DescendantTreeVerdict } from '../pty/process-retirement/pty-descendant-exit-verification'
 import { claudeChildCloseProven } from './child-process/claude-child-exit-proof-ladder'

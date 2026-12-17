@@ -69,11 +69,3 @@ export function claudeSessionSideQuestion(
     return connection.askSideQuestion(question, signal)
   }
 }
-
-/** The adapter router's member: the question goes to whichever adapter owns the live chat. */
-export function routedSideQuestion(
-  live: (sessionId: string) => { askSideQuestion?: ForcaSideQuestion } | null | undefined
-): ForcaSideQuestion {
-  return (sessionId, question, signal) =>
-    live(sessionId)?.askSideQuestion?.(sessionId, question, signal) ?? null
-}

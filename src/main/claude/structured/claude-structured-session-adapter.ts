@@ -1,4 +1,3 @@
-/* eslint-disable max-lines -- Forca fork: the recap side question seam; the file sat at its limit */
 import { dispatchClaudeCommand } from './turns/claude-structured-command-dispatch'
 import { isKillDeliveredExitReceipt } from './lifecycle/claude-kill-delivered-exit-receipt'
 import * as mcpSkills from './mcp-skills/claude-mcp-skill-session'
