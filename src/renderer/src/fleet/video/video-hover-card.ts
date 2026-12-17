@@ -26,7 +26,12 @@ export type HoverTarget = {
 export type CardState =
   | { state: 'reading' }
   | { state: 'summing' }
-  | { state: 'ready'; summary: VideoSummary }
+  | {
+      state: 'ready'
+      summary: VideoSummary
+      /** Channel and length, when the video was read just now. */
+      about?: { channel: string; lengthSeconds: number }
+    }
   | { state: 'none' }
 
 export const useVideoCards = create<{
@@ -93,7 +98,16 @@ async function loadCard(pageId: string, videoId: string): Promise<void> {
   }
   set(videoId, { state: 'summing' })
   const summary = await requestSummary(`${pageId}:card`, video.info, video.lines)
-  set(videoId, summary ? { state: 'ready', summary } : { state: 'none' })
+  set(
+    videoId,
+    summary
+      ? {
+          state: 'ready',
+          summary,
+          about: { channel: video.info.channel, lengthSeconds: video.info.lengthSeconds }
+        }
+      : { state: 'none' }
+  )
 }
 
 /** Listens to the page's hover reports while the setting (and the AI parts) are on. */

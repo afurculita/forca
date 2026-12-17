@@ -127,7 +127,7 @@ test('the video panel translates transcript lines and sums up what viewers say',
       'VIEWERS Most viewers liked the drawings.',
       { timeout: 20_000 }
     )
-    await expect(panel.locator('[data-video-viewers="ready"]')).toContainText('AI · 6 comments')
+    await expect(panel.locator('[data-video-viewers="ready"]')).toContainText('From 6 comments')
     const [asked = ''] = prompts('You sum up')
     expect(asked).toContain('(1200 likes) Loved the drawings')
     expect(asked).toContain('(3 likes) Great pacing')
@@ -142,7 +142,10 @@ test('the video panel translates transcript lines and sums up what viewers say',
     // Translate: a Romanian line under each transcript line, marked AI.
     await panel.locator('[data-video-language]').click()
     await orcaPage.locator('[data-video-language-option="ro"]').click()
-    await expect(panel.locator('[data-video-language="ro"]')).toHaveText('Română')
+    await expect(panel.locator('[data-video-language="ro"]')).toHaveAttribute(
+      'aria-label',
+      'Translate: Română'
+    )
     await panel.locator('[data-video-tab="transcript"]').click()
     const translations = panel.locator('[data-video-translation]')
     await expect(translations).toHaveCount(FIXTURE_LINES.length, { timeout: 20_000 })
@@ -160,7 +163,10 @@ test('the video panel translates transcript lines and sums up what viewers say',
     await panel.locator('[data-video-language]').click()
     await orcaPage.locator('[data-video-language-off]').click()
     await expect(translations).toHaveCount(0)
-    await expect(panel.locator('[data-video-language=""]')).toContainText('Translate')
+    await expect(panel.locator('[data-video-language=""]')).toHaveAttribute(
+      'aria-label',
+      'Translate'
+    )
   } finally {
     await new Promise((resolve) => server.close(resolve))
   }

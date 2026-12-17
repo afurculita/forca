@@ -129,3 +129,51 @@
 [data-video-segment='outro'] {
   background: oklch(0.7 0.12 220);
 }
+
+/* The outline: chapters and points on one time axis. The rail runs down the middle of the dot
+   column, between the 36px time column (plus its 12px gap) and the text. */
+[data-video-outline] {
+  position: relative;
+}
+[data-video-outline]::before {
+  content: '';
+  position: absolute;
+  left: 53.5px;
+  top: 12px;
+  bottom: 12px;
+  width: 1px;
+  background: var(--border);
+}
+[data-video-dot] {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin: 0 auto;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--muted-foreground) 70%, transparent);
+  background: var(--background);
+}
+[data-video-dot='point'] {
+  width: 3px;
+  height: 3px;
+  border: 0;
+  background: var(--muted-foreground);
+}
+[data-now] > [data-video-dot-cell] [data-video-dot] {
+  border-color: var(--foreground);
+  background: var(--foreground);
+}
+
+/* The timeline under the panel header: played part, chapter ticks, segments, the playhead. */
+[data-video-timeline] [data-video-tick] {
+  position: absolute;
+  top: 50%;
+  width: 1px;
+  height: 7px;
+  transform: translateY(-50%);
+  background: var(--muted-foreground);
+  opacity: 0.5;
+  pointer-events: none;
+}

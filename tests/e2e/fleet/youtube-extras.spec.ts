@@ -163,7 +163,10 @@ test('frame grabs, the ⌥-hover card and the playlist summary', async ({ orcaPa
     // A note with the frame on screen.
     await panel.locator('[data-video-tab="notes"]').click()
     await panel.locator('[data-video-note-input]').fill('The digit')
+    // "With the frame" stays as it was left; Enter saves the note with the picture.
     await panel.locator('[data-video-note-frame]').click()
+    await expect(panel.locator('[data-video-note-frame]')).toHaveAttribute('data-state', 'checked')
+    await panel.locator('[data-video-note-input]').press('Enter')
     await expect(panel.locator('[data-video-note]')).toContainText('The digit')
     await expect(panel.locator('[data-video-note-image]')).toHaveAttribute(
       'src',
@@ -203,7 +206,7 @@ test('frame grabs, the ⌥-hover card and the playlist summary', async ({ orcaPa
     await orcaPage.locator('[data-video-button]:visible').click({ timeout: 15_000 })
     const listPanel = orcaPage.locator('[data-video-panel]:visible')
     const run = listPanel.locator('[data-video-playlist-run]')
-    await expect(run).toHaveText('Sum up the playlist (3 videos)', { timeout: 20_000 })
+    await expect(run).toHaveText(/^Sum up the playlist\s*3 videos$/, { timeout: 20_000 })
     await run.click()
     const section = listPanel.locator('[data-video-playlist="ready"]')
     await expect(section).toContainText('PLAYLIST A fixture course in three videos.', {

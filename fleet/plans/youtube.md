@@ -250,6 +250,18 @@ about this video stays, since the person starts it by hand.
   the read finds nothing until the person accepts it in a tab, since the hidden window shares the
   tab's session. Not checked while signed in.
 
+**Panel redesign (2026-12-17).** The panel is laid out along the video's own timeline. The header
+shows the title, the channel and length, and one timeline: what has played, a tick per chapter,
+the sponsor and other segments, and the playhead (a click or the arrow keys jump;
+`VideoTimeline.tsx` replaced the separate segments bar). The Summary tab leads with the honest
+title and "In short", marked once as written by AI, then one outline: chapters with the key points
+under them on a single time column, the playing chapter marked (Parts shows the detailed parts
+instead). "What viewers say" and "This playlist" start from one clear row each. The footer is
+"Ask about this video" plus three icon tools: Focus, Translate and a Copy menu
+(`VideoFooterTools.tsx`). Notes start with the time, and "With the frame" is a checkbox that is
+remembered. The hover card shows the channel and length, points as rows, and "Open video". Times
+everywhere are quiet numbers in a time column instead of grey boxes.
+
 ## Not in this plan
 
 Speech-to-text for videos with no captions, dual subtitles drawn on the video itself, word lookup and
