@@ -254,13 +254,21 @@ about this video stays, since the person starts it by hand.
 shows the title, the channel and length, and one timeline: what has played, a tick per chapter,
 the sponsor and other segments, and the playhead (a click or the arrow keys jump;
 `VideoTimeline.tsx` replaced the separate segments bar). The Summary tab leads with the honest
-title and "In short", marked once as written by AI, then one outline: chapters with the key points
+title and "In short", then one outline: chapters with the key points
 under them on a single time column, the playing chapter marked (Parts shows the detailed parts
 instead). "What viewers say" and "This playlist" start from one clear row each. The footer is
 "Ask about this video" plus three icon tools: Focus, Translate and a Copy menu
 (`VideoFooterTools.tsx`). Notes start with the time, and "With the frame" is a checkbox that is
 remembered. The hover card shows the channel and length, points as rows, and "Open video". Times
 everywhere are quiet numbers in a time column instead of grey boxes.
+
+**Fewer tokens, no AI labels (2026-12-17).** Every model answer is kept between runs in
+localStorage (`video-saved.ts`): summaries as before, and now translated lines, "What viewers say",
+playlist summaries and "Find a moment" answers, so nothing is asked twice. "What viewers say" only
+asks the model on a click; a kept answer shows by itself. The transcript goes to the model as runs
+of about 10 seconds (`compactLines`: fewer [m:ss] marks), in parts of up to 80k characters, so most
+videos take one call; part notes skip the description. The panel, hover card and transcript no
+longer show sparkle icons or "AI" labels. Settings › Video still says what is sent to Claude Haiku.
 
 ## Not in this plan
 
@@ -274,7 +282,7 @@ its own plan later if wanted.
   read leaves the panel with whatever parts still work.
 - **Opening the transcript panel could flash.** The hidden-panel style goes in before the click and
   stays until the panel is closed again. Checked by e2e and by hand on real videos.
-- **Long videos** (3 h+) make big prompts. Two-pass summary over parts, capped at about 30k
-  characters per call.
+- **Long videos** (3 h+) make big prompts. Two-pass summary over parts, capped at about 80k
+  characters per call (since 2026-12-17; most videos under an hour and a half are one call).
 - **SponsorBlock is a third party.** Only a 4-character hash prefix leaves the machine; the feature
   can be turned off.

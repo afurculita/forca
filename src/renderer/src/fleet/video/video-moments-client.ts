@@ -1,16 +1,15 @@
 // Forca fork: asks `fleetVideo.findMoments` (Haiku) where a video answers a question
-// (fleet/plans/youtube.md, step 3). Answers are kept for this run by video and question, so asking
+// (fleet/plans/youtube.md, step 3). Answers are kept between runs by video and question, so asking
 // again is instant and free. A failed call gives null.
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { VideoMoments, VideoMomentsReply } from '../../../../shared/fleet/video/video-moments'
 import { VIDEO_QUESTION_CHARS } from '../../../../shared/fleet/video/video-moments'
 import type { VideoLine } from '../../../../shared/fleet/video/video-summary'
+import { keepResult, savedResult } from './video-saved'
 import type { VideoInfo } from './video-transcript'
 
 const TIMEOUT_MS = 120_000
-const MAX_KEPT = 200
 
-const kept = new Map<string, VideoMoments>()
 const inFlight = new Map<string, Promise<VideoMoments | null>>()
 
 function keyOf(videoId: string, question: string): string {
@@ -18,7 +17,12 @@ function keyOf(videoId: string, question: string): string {
 }
 
 export function keptMoments(videoId: string, question: string): VideoMoments | null {
-  return kept.get(keyOf(videoId, question)) ?? null
+  const kept = savedResult('moments', keyOf(videoId, question))
+  if (!kept || typeof kept !== 'object') {
+    return null
+  }
+  const { answer, moments } = kept as Partial<VideoMoments>
+  return typeof answer === 'string' && Array.isArray(moments) ? { answer, moments } : null
 }
 
 export function findMoments(
@@ -28,7 +32,7 @@ export function findMoments(
   question: string
 ): Promise<VideoMoments | null> {
   const key = keyOf(info.videoId, question)
-  const known = kept.get(key)
+  const known = keptMoments(info.videoId, question)
   if (known) {
     return Promise.resolve(known)
   }
@@ -52,10 +56,7 @@ export function findMoments(
     .then((reply) => {
       const result = reply?.result ?? null
       if (result) {
-        kept.set(key, result)
-        if (kept.size > MAX_KEPT) {
-          kept.delete(kept.keys().next().value ?? '')
-        }
+        keepResult('moments', key, result)
       }
       return result
     })

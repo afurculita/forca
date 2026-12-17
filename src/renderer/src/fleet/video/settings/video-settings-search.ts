@@ -16,7 +16,7 @@ export const getVideoSettingsTitle = (t: Translate = translate): string =>
 export const getVideoSettingsDescription = (t: Translate = translate): string =>
   t(
     'fleet.video.settings.description',
-    'Watching YouTube in Forca: AI help, skip sponsors, Focus, and the speed each channel plays at.'
+    'Watching YouTube in Forca: summaries, skip sponsors, Focus, and the speed each channel plays at.'
   )
 
 export const getVideoSettingsEntriesByKey = createLocalizedCatalog(
@@ -24,7 +24,7 @@ export const getVideoSettingsEntriesByKey = createLocalizedCatalog(
     ({
       ai: {
         targetSectionId: 'video-ai',
-        title: translate('fleet.video.settings.ai', 'AI in the video panel'),
+        title: translate('fleet.video.settings.ai', 'Summaries and translation'),
         description: translate(
           'fleet.video.settings.aiDescription',
           'The summary, "Find a moment", translated lines and "What viewers say" send the transcript or comments to Claude Haiku, using your Claude sign-in.'

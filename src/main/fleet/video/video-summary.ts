@@ -5,6 +5,7 @@
 import {
   buildVideoPartPrompt,
   buildVideoSummaryPrompt,
+  compactLines,
   splitTranscript,
   VIDEO_MAX_PARTS,
   type VideoSummaryReply,
@@ -19,7 +20,7 @@ export async function summarizeVideo(
   signal?: AbortSignal
 ): Promise<VideoSummaryReply> {
   const lane = `fleet-video-summary:${request.pageId}`
-  const parts = splitTranscript(request.lines)
+  const parts = splitTranscript(compactLines(request.lines))
   let body: { kind: 'transcript' | 'notes'; text: string }
   if (parts.length <= 1) {
     body = { kind: 'transcript', text: parts[0] ?? '' }

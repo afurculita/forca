@@ -2,7 +2,7 @@
 // sits beside the video under the pointer; a click on a point opens the video at that moment.
 // Esc, a click in the page or scrolling closes it.
 import { createPortal } from 'react-dom'
-import { Sparkles, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
 import { formatVideoTime } from '../../../../shared/fleet/video/video-time'
@@ -103,9 +103,7 @@ export function VideoHoverCard({ pageId }: { pageId: string }): React.JSX.Elemen
               </li>
             ))}
           </ul>
-          <div className="mt-2 flex items-center gap-1.5 border-t border-border pt-2 text-[11.5px] text-muted-foreground">
-            <Sparkles className="size-3" aria-hidden />
-            <span className="flex-1">{t('fleet.video.cardAi', 'AI summary')}</span>
+          <div className="mt-2 flex items-center justify-end border-t border-border pt-2 text-[11.5px] text-muted-foreground">
             <button
               type="button"
               data-video-card-open=""

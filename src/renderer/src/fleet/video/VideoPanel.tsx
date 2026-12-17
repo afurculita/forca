@@ -4,7 +4,7 @@
 // page and never covers the player. Its left edge drags to resize.
 import { useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Sparkles, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { BROWSER_SIDE_PANEL_WIDTH_VARIABLE } from '@/components/browser-pane/host-guest/viewport/browser-page-viewport'
 import { acquireWebviewsDragPassthrough } from '@/components/browser-pane/host-guest/drag/webview-drag-passthrough'
@@ -179,7 +179,6 @@ function PanelBody({ pageId, session }: { pageId: string; session: VideoSession 
             title={t('fleet.video.askHint', 'Opens the page chat, which reads this video (⌥Space)')}
             className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-lg border border-input px-2.5 text-left text-[12.5px] text-muted-foreground hover:border-ring hover:text-foreground focus-visible:border-ring focus-visible:outline-none"
           >
-            <Sparkles className="size-3.5 shrink-0" aria-hidden />
             <span className="truncate">{t('fleet.video.askBox', 'Ask about this video')}</span>
           </button>
           <FocusButton />

@@ -3,7 +3,7 @@
 // ("Back to now" returns). Click a line to jump there. Search marks matches and steps through them;
 // "✦ Find a moment" (⌘Enter) asks the model instead and shows the moments that answer (step 3).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDown, ChevronUp, Search, Sparkles } from 'lucide-react'
+import { ChevronDown, ChevronUp, Search } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import type { VideoChapter } from '../../../../shared/fleet/video/video-time'
 import type { VideoLine } from '../../../../shared/fleet/video/video-summary'
@@ -205,16 +205,17 @@ export function VideoTranscriptTab({
               aria-label={t('fleet.video.findMoment', 'Find a moment (⌘Enter)')}
               title={t('fleet.video.findMoment', 'Find a moment (⌘Enter)')}
               onClick={ask}
-              className="inline-flex shrink-0 items-center gap-1 rounded px-1 text-[11px] text-foreground hover:bg-accent hover:text-accent-foreground"
+              className="inline-flex shrink-0 items-center rounded px-1 text-[11px] text-foreground hover:bg-accent hover:text-accent-foreground"
             >
-              <Sparkles className="size-3.5" aria-hidden />
-              {hits.length === 0 ? t('fleet.video.findMomentShort', 'Find a moment') : null}
+              {hits.length === 0
+                ? t('fleet.video.findMomentShort', 'Find a moment')
+                : t('fleet.video.findMomentShorter', 'Find')}
             </button>
           ) : null}
         </label>
         {translated && language ? (
           <p data-video-translation-note="" className="m-0 mt-1 text-[11px] text-muted-foreground">
-            {t('fleet.video.translatedInto', 'Translated into {{language}} · AI', {
+            {t('fleet.video.translatedNote', 'Translated into {{language}}', {
               language: language.native
             })}
           </p>

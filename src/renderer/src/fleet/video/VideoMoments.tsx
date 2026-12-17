@@ -59,10 +59,7 @@ export function VideoMoments({
     >
       <div className="mb-1 flex items-start gap-2 text-[11px] text-muted-foreground">
         <span className="min-w-0 flex-1 truncate">
-          ✦ {t('fleet.video.momentsFor', 'Moments for “{{question}}”', { question })}
-        </span>
-        <span className="rounded border border-border px-1 text-[10.5px]">
-          {t('fleet.video.aiShort', 'AI')}
+          {t('fleet.video.momentsFor', 'Moments for “{{question}}”', { question })}
         </span>
         <button
           type="button"
