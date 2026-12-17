@@ -159,6 +159,24 @@ switch is Settings › Video › Focus (fleet/plans/youtube.md), which already h
 feed and suggestions; calm adds only the search box on its home and Shorts pages. No new upstream
 lines: the card uses the step 2 layer and the menu item uses the step 2 menu slot.
 
+**Step 4 built (2026-12-17).** The Focus page opens from the popover ("Focus page: your day and
+all rules") as a large window over the app, not a top-level view like Memory: that would need three
+more upstream files, and a window is enough for a page you visit for a minute. Tabs:
+- **Now**: the start or running panel, today's focused time (a click opens Time), and parked tabs.
+- **Rules**: the distracting sites list and the calm pages list, the same components as the popover.
+- **Time** (variant A): focused time, sessions and "opened anyway" for the day; the day as a ribbon
+  by mood with amber ticks where a blocked site was opened; the last 7 days as small bars (a click
+  picks the day); time per site, with budgets in amber as "14 of 20 min" and "calm on" marks; the
+  day's reasons. "Count time on sites" turns the counting off.
+
+Sessions are logged in `forca.focusLog.v1` when they end or the next one starts, with the real
+focus length (`src/shared/fleet/focus/focus-log.ts`); under a minute is not kept. Time per site is
+counted by the same 10 second meter as budgets: the window in front, pages shown, blocked pages not.
+Both are kept 30 days. "Park tabs not on screen (N)" in the start panel closes the open workspace's
+browser tabs that are not on screen, kept loaded, pinned or opened by a chat (the tab tidy list),
+and keeps them in a list like OneTab; "Reopen all" on the break card and the Now tab brings them
+back. The new tab page shows the running session as one mood-coloured line with the time left.
+
 ## Open questions
 
 - Where the control lives: title bar pill (proposed) or a sidebar rail button.

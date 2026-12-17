@@ -6,21 +6,23 @@ import { Switch } from '@/components/ui/switch'
 import { CALM_SITES } from '../../../../shared/fleet/focus/calm-rules'
 import { setCalmSite, useCalmSwitches } from './calm-store'
 
-export function FocusCalmPanel({ onBack }: { onBack: () => void }): React.JSX.Element {
+export function FocusCalmPanel({ onBack }: { onBack?: () => void }): React.JSX.Element {
   const t = useTranslate()
   const switches = useCalmSwitches()
   return (
     <div className="flex flex-col gap-2.5" data-forca-calm-panel="">
       <div className="flex items-center gap-1.5">
-        <button
-          type="button"
-          className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-          onClick={onBack}
-          aria-label={t('fleet.focus.back', 'Back')}
-          data-forca-calm-back=""
-        >
-          <ArrowLeft size={13} />
-        </button>
+        {onBack ? (
+          <button
+            type="button"
+            className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+            onClick={onBack}
+            aria-label={t('fleet.focus.back', 'Back')}
+            data-forca-calm-back=""
+          >
+            <ArrowLeft size={13} />
+          </button>
+        ) : null}
         <span className="text-[12.5px] font-semibold">
           {t('fleet.focus.calmTitle', 'Calm pages')}
         </span>
