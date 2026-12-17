@@ -111,11 +111,11 @@ export function landIn(
     profile: profile?.label ?? null
   })
   settleLater(landing)
+  // A chip only when the screen changed, the link landed quietly (which is a change of place),
+  // or there is more to say (an agent action, the signed-in profile). A plain link on the screen
+  // you are on gets none; its tab menu still says why (link-routing-next.md, step 2).
   const movedAway = before !== null && before !== worktreeId
-  if (reason && !movedAway && !action && !profile) {
-    return landed
-  }
-  if (!reason && !action && !profile && !useLinkRouting.getState().smart.learn) {
+  if (!movedAway && !action && !profile) {
     return landed
   }
   showLandingChip(landing, { action, late: false })
@@ -192,7 +192,7 @@ function showLandingChip(
       landing.quiet && !late
         ? {
             onShow: () => {
-              useLinkRouting.getState().seeQuiet(worktreeId)
+              useLinkRouting.getState().dropQuiet(page)
               goToWorkspaceTab(worktreeId, page)
             }
           }

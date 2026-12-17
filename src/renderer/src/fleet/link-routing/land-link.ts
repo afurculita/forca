@@ -2,6 +2,8 @@ import { useAppStore } from '@/store/index'
 import { openOutsideLink } from '../browser/sidebar-tabs/open-tabs'
 import type { LinkSender } from '../../../../shared/fleet/link-routing'
 import { showHandoffChip } from './LinkHandoffChip'
+import { showUnsortedChip } from './LinkUnsortedChip'
+import { moveUnsortedTo, place, recentPlaces } from './link-moves'
 import { HANDOFF_APP_NAMES, prepareLink } from './link-handoff'
 import { errorAction, type LinkAction } from './link-actions'
 import { askHaikuLater, type UnsureLanding } from './link-haiku-ask'
@@ -26,6 +28,10 @@ import { routeLink, type LinkRoute } from './route-link'
 // A link waits this long for its sender's window title, only when a rule reads that title.
 const TITLE_WAIT_MS = 800
 
+function siteOf(url: string): string {
+  return URL.canParse(url) ? new URL(url).host : url
+}
+
 function openOutside(kind: 'link-window' | 'system-browser', url: string): void {
   const api = window.api.fleet?.linkRouting
   void (kind === 'link-window' ? api?.openLinkWindow(url) : api?.openInSystemBrowser(url))
@@ -46,6 +52,15 @@ async function landUnsure(
   if (fallback === 'unsorted') {
     // Step 6: kept in the sidebar's Unsorted list; nothing opens and the screen stays put.
     const id = useLinkRouting.getState().addUnsorted({ url, sender: sender ? { ...sender } : null })
+    // Nothing opens, so a chip says where the link went (step 2 of link-routing-next.md).
+    const state = useAppStore.getState()
+    showUnsortedChip({
+      site: siteOf(url),
+      here: before ? place(state, before) : null,
+      recent: recentPlaces(state, before, null),
+      onOpenHere: () => void openUnsortedHere(id),
+      onMove: (target) => moveUnsortedTo(id, target)
+    })
     return { kind: 'unsorted', id }
   }
   const profile = await signedInProfile(url)
@@ -70,7 +85,7 @@ async function landUnsure(
   return null
 }
 
-/** An Unsorted link, opened in the workspace on screen; its chip offers Move, to teach Forca. */
+/** An Unsorted link, opened in the workspace on screen; its tab menu can still teach Forca. */
 export async function openUnsortedHere(id: string): Promise<void> {
   const link = useLinkRouting.getState().unsorted.find((entry) => entry.id === id)
   if (!link) {

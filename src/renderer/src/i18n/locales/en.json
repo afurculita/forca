@@ -37704,6 +37704,11 @@
       "landedFrom": "From {{from}}, {{ago}}",
       "justNow": "just now",
       "close": "Close",
+      "unsortedChip": {
+        "title": "Kept in Unsorted",
+        "why": "Forca is not sure where {{site}} belongs. It waits in the sidebar.",
+        "openHere": "Open here"
+      },
       "offer": "Always send {{site}} to {{space}}?",
       "offerNo": "No",
       "offerYes": "Yes",

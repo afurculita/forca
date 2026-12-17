@@ -1,6 +1,6 @@
 # Plan: link routing, round two (records, Links page, more automation)
 
-Status: approved to build, 2026-12-17. Step 1 built (LOCAL-371). Follows `link-routing.md` (steps 1–7, all built).
+Status: approved to build, 2026-12-17. Steps 1–2 built (LOCAL-371, LOCAL-372). Follows `link-routing.md` (steps 1–7, all built).
 
 Source: a two-round review by Fable and Astra of the built feature, the settings screenshots, our
 design system (`dunton/DESIGN.md`) and the Memory page redesign (`src/renderer/src/fleet/memory-page/`).
@@ -91,8 +91,9 @@ profile that has used this site".
 7. **Small automation (S–M).** Arc row in "Needs you", local name match as a suggestion, meeting
    and profile fixes, Unsorted files itself when a rule fits.
 
-## Open questions
+## Decisions (founder, 2026-12-17)
 
-- Learned rules without asking (step 3) change `link-routing.md`'s "It never makes a rule
-  silently". Both reviewers back it for narrow matches only. Needs the founder's yes.
-- No chip on plain unknown links (step 2). Needs the founder's yes.
+- Learned rules without asking (step 3): yes, for narrow matches only, as above. This replaces
+  `link-routing.md`'s "It never makes a rule silently".
+- No chip on plain unknown links (step 2): yes. Teaching moves to the tab's "Why did this open
+  here?".
