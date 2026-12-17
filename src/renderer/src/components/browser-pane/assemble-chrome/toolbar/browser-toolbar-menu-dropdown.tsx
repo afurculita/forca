@@ -53,6 +53,8 @@ import {
 import { BrowserDataImportDialog } from '../../import/BrowserDataImportDialog'
 // Forca fork: per-tab network speed next to Viewport Size (LOCAL-273).
 import { TabNetworkSubmenu } from '@/fleet/browser/tab-network/TabNetworkSubmenu'
+// Forca fork: open the page in another installed browser (LOCAL-283).
+import { OpenInBrowserSubmenu } from '@/fleet/browser/other-browsers/OpenInBrowserSubmenu'
 
 /** Page actions that used to be toolbar buttons or hidden behind a right-click on Reload. */
 export type BrowserToolbarPageActions = {
@@ -232,6 +234,10 @@ export function BrowserToolbarMenuDropdown({
             <ExternalLink className="size-3.5" />
             {t('auto.components.browser.pane.BrowserPane.0f41bf80c7', 'Open in default browser')}
           </DropdownMenuItem>
+          {/* Forca fork: other browsers on this computer, only for a guest of this app (LOCAL-283). */}
+          {onApplyViewportPreset && pageActions.onOpenExternal ? (
+            <OpenInBrowserSubmenu browserPageId={browserPageId} />
+          ) : null}
 
           <DropdownMenuSeparator />
 
