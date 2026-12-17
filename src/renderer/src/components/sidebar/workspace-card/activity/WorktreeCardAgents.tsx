@@ -28,6 +28,7 @@ import { IdleChildAgentGroupRow } from './worktree-card-idle-child-agents'
 import type { AgentChildren } from '@/store/slices/agent-status/projection/agent-row-display-model'
 import type { DashboardAgentRow as AgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 import { ChatRoomTree } from '@/fleet/chat-rooms/ChatRoomTree'
+import { ChatRoomRootRow } from '@/fleet/chat-rooms/ChatRoomRootRow'
 
 const stopBubble = (event: React.SyntheticEvent) => event.stopPropagation()
 type Props = {
@@ -316,6 +317,8 @@ const AgentBranch = React.memo(function AgentBranch({
   )
   return (
     <div className={compact ? cn('min-w-0', root && 'ms-2') : undefined}>
+      {/* Forca fork: a room started from a page, file or terminal shows that view above its chat. */}
+      <ChatRoomRootRow worktreeId={context.worktreeId} paneKey={paneKey} />
       {compact ? (
         <CompactAgentRow
           {...common}

@@ -349,6 +349,17 @@ describe('parseChatRoomData', () => {
     expect(parseChatRoomData(undefined)).toEqual({ rooms: {}, panes: {} })
   })
 
+  it('keeps the view a room started from, and drops a broken one', () => {
+    const rooms = parseChatRoomData({
+      rooms: {
+        'session:s': { on: true, rootTabId: 'term-1' },
+        'session:t': { on: true, rootTabId: 7 }
+      }
+    }).rooms
+    expect(rooms['session:s']?.rootTabId).toBe('term-1')
+    expect(rooms['session:t']).not.toHaveProperty('rootTabId')
+  })
+
   it('forgets a terminal chat once its workspace is loaded without it, and keeps the rest', () => {
     const entry = { ...newChatRoomEntry() }
     const rooms = {
