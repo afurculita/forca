@@ -90,9 +90,9 @@ export function LocalProjectStore({
       await onChanged()
     } catch (caught) {
       setError(errorText(caught))
-    } finally {
-      setBusy(false)
     }
+    // After the catch, not in a finally: React Compiler cannot compile try/finally.
+    setBusy(false)
   }
 
   const browse = async (): Promise<void> => {
