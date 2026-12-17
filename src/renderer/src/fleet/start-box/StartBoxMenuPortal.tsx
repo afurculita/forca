@@ -20,10 +20,14 @@ export function StartBoxMenuPortal({
   const anchor = useStartBox((state) => state.anchor)
   const open = useStartBox((state) => groupId !== undefined && state.groupId === groupId)
 
-  // The menu closes itself after it starts something; the box then closes with it.
+  // The menu closes itself after it starts something; the box then closes with it. When the box
+  // closes first (⌘T on the empty box), the tab bar's menu closes too, so it never opens at its "+".
   const shownRef = useRef(false)
   useEffect(() => {
     if (!open) {
+      if (shownRef.current && menuOpen) {
+        setMenuOpen(false)
+      }
       shownRef.current = false
       return
     }

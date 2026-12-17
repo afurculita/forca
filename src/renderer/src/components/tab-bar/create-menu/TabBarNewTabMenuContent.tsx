@@ -22,6 +22,7 @@ import { advanceAgentSessionsTourPastNewTab } from '@/components/contextual-tour
 import { floatingTerminalCreateActions } from '@/components/floating-terminal/workspace/use-floating-terminal-create-actions'
 import { isFloatingWorkspaceId } from '../../../../../shared/workspace/identity/floating-workspace-worktree'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
+import { StartBoxRecentSetups } from '@/fleet/start-box/StartBoxRecentSetups'
 
 export type TabBarNewTabMenuContentProps = {
   props: TabBarProps
@@ -236,13 +237,17 @@ const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
           {bot ? (
             <OpenAgentSettingsMenuItem variant="create" />
           ) : (
-            <ProjectedAgentMenuItems
-              model={agentMenu}
-              pickerInventory={agentPickerInventory}
-              onSelectPickerAgent={selectPickerAgent}
-              hidePickerSearch={!terminalOnly && Boolean(onOpenEntry)}
-              runLaunch={launchAgentRow}
-            />
+            <>
+              {/* Forca fork: the Start box's recent agent setups (fleet/plans/launcher-sidebar.md). */}
+              <StartBoxRecentSetups model={agentMenu} runLaunch={launchAgentRow} />
+              <ProjectedAgentMenuItems
+                model={agentMenu}
+                pickerInventory={agentPickerInventory}
+                onSelectPickerAgent={selectPickerAgent}
+                hidePickerSearch={!terminalOnly && Boolean(onOpenEntry)}
+                runLaunch={launchAgentRow}
+              />
+            </>
           )}
         </>
       ) : null}

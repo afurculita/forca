@@ -27,6 +27,7 @@ import {
 import { handleTerminalWorkspaceEditorShortcut } from './terminal-workspace-editor-shortcuts'
 import type { TerminalActivationController } from '../tab-lifecycle/use-terminal-activation-actions'
 import { handleFleetWorkspaceShortcut } from '@/fleet/fleet-workspace-shortcuts'
+import { startBoxTakesNewTerminal } from '@/fleet/start-box/start-box-store'
 
 export function handleTerminalWorkspaceKeyDown(
   event: KeyboardEvent,
@@ -84,7 +85,8 @@ export function handleTerminalWorkspaceKeyDown(
       if (agentShortcut.actionId === 'tab.newTerminal') {
         if (floatingWorkspaceFocused) {
           floatingTerminalCreateActions.createFloatingTerminalTab()
-        } else {
+        } else if (!startBoxTakesNewTerminal()) {
+          // Forca fork: ⌘T opens the sidebar Start box first (fleet/plans/launcher-sidebar.md).
           handleNewTab()
         }
         return

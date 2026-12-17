@@ -20,6 +20,7 @@ import type {
 } from '../model/use-tab-bar-runtime-model'
 import type { TabBarCreateMenuController } from './tab-bar-create-menu-contract'
 import type { TabBarCreateMenuShell } from './use-tab-bar-create-menu-shell'
+import { useRecentSetupNote } from '@/fleet/start-box/recent-setups-store'
 import { usePluginNewFileMenuOptions } from './use-plugin-new-file-menu-options'
 
 export function useTabBarCreateMenuController({
@@ -202,15 +203,18 @@ export function useTabBarCreateMenuController({
     handleBaseSelectCreateMenuOption,
     resolvedGroupId
   )
-  const launchAgentRow = useTabAgentMenuLaunch({
-    worktreeId,
-    groupId: resolvedGroupId,
-    launchSource: 'tab_bar_quick_launch',
-    onFocusTerminal: queueTerminalTabFocusAfterNewTabMenuClose,
-    onFocusHostTerminal: queueNewActiveTerminalFocusAfterNewTabMenuClose,
-    onFocusChat: (tabId) =>
-      queueFocusAfterNewTabMenuClose(() => requestNativeChatComposerFocus(tabId), true)
-  })
+  // Forca fork: a setup started here is kept for the Start box's recent setups.
+  const launchAgentRow = useRecentSetupNote(
+    useTabAgentMenuLaunch({
+      worktreeId,
+      groupId: resolvedGroupId,
+      launchSource: 'tab_bar_quick_launch',
+      onFocusTerminal: queueTerminalTabFocusAfterNewTabMenuClose,
+      onFocusHostTerminal: queueNewActiveTerminalFocusAfterNewTabMenuClose,
+      onFocusChat: (tabId) =>
+        queueFocusAfterNewTabMenuClose(() => requestNativeChatComposerFocus(tabId), true)
+    })
+  )
   const launchAgentFromNewTabEntry = (option: TabAgentLaunchOption) => {
     if (option.row) {
       return option.setup
