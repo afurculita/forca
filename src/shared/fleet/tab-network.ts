@@ -2,8 +2,14 @@ import { headersOriginOf, parseTabHeaders, type TabHeader } from './tab-network-
 import { parseApiRoutes, type ApiRoute } from './tab-network-routes'
 import { parseFakes, type FakeResponse } from './tab-fakes'
 import type { FleetTabRequestsApi } from './tab-requests'
+import {
+  NO_TAB_EMULATION,
+  isTabEmulationDefault,
+  parseTabEmulation,
+  type TabEmulation
+} from './tab-emulation'
 
-// Forca fork (LOCAL-273, LOCAL-276, LOCAL-277, LOCAL-274): network settings for one browser tab, applied through the
+// Forca fork (LOCAL-273, LOCAL-276, LOCAL-277, LOCAL-274, LOCAL-279): network and page settings for one browser tab, applied through the
 // Chrome DevTools Protocol on that tab only. Main keeps them in memory, so they end with the app.
 
 export const FLEET_TAB_NETWORK_CHANNELS = {
@@ -30,6 +36,8 @@ export type FleetTabNetwork = {
   apiRoutes: ApiRoute[]
   /** Fake answers turned on in this tab (LOCAL-274); the project keeps the saved list. */
   fakes: FakeResponse[]
+  /** Color scheme, motion, contrast and language (LOCAL-279). */
+  emulation: TabEmulation
 }
 
 export const NO_TAB_NETWORK: FleetTabNetwork = {
@@ -39,7 +47,8 @@ export const NO_TAB_NETWORK: FleetTabNetwork = {
   disableCache: false,
   bypassServiceWorker: false,
   apiRoutes: [],
-  fakes: []
+  fakes: [],
+  emulation: NO_TAB_EMULATION
 }
 
 export type FleetTabNetworkChange = Partial<FleetTabNetwork>
@@ -117,7 +126,8 @@ export function isTabNetworkDefault(settings: FleetTabNetwork): boolean {
     !settings.disableCache &&
     !settings.bypassServiceWorker &&
     settings.apiRoutes.length === 0 &&
-    settings.fakes.length === 0
+    settings.fakes.length === 0 &&
+    isTabEmulationDefault(settings.emulation)
   )
 }
 
@@ -164,6 +174,13 @@ export function parseTabNetworkChange(value: unknown): FleetTabNetworkChange | n
       return null
     }
     change.fakes = fakes
+  }
+  if ('emulation' in value) {
+    const emulation = parseTabEmulation(value.emulation)
+    if (!emulation) {
+      return null
+    }
+    change.emulation = emulation
   }
   return Object.keys(change).length > 0 ? change : null
 }

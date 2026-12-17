@@ -38017,6 +38017,22 @@
       "cancel": "Cancel",
       "type": "Type in terminal",
       "run": "Run"
+    },
+    "tabEmulation": {
+      "menu": "Page toggles",
+      "scheme": "Color scheme",
+      "schemeSite": "As the site is set",
+      "light": "Light",
+      "dark": "Dark",
+      "reducedMotion": "Reduce motion",
+      "forcedColors": "High contrast (forced colors)",
+      "language": "Language (reloads the page)",
+      "languageApp": "Same as the app",
+      "chip": {
+        "motion": "reduced motion",
+        "contrast": "high contrast",
+        "tip": "This tab is shown as: {{list}}. Click to turn these off."
+      }
     }
   },
   "projectSetup": {

@@ -8,10 +8,17 @@ import {
   speedConditions,
   type FleetTabNetwork
 } from '../../../../shared/fleet/tab-network'
+import { isTabEmulationDefault } from '../../../../shared/fleet/tab-emulation'
 import { headerRecord } from '../../../../shared/fleet/tab-network-headers'
 import { stopTabFetch, syncTabFetch } from './tab-network-fetch'
+import {
+  forgetTabEmulation,
+  hasTabEmulation,
+  languageHeader,
+  sendTabEmulation
+} from './tab-emulation-guest'
 
-// Forca fork (LOCAL-273, LOCAL-276): applies a tab's network settings to its page through the
+// Forca fork (LOCAL-273, LOCAL-276, LOCAL-279): applies a tab's network and page settings to its page through the
 // DevTools Protocol. It shares Orca's one debugger attachment through a lease (attaching twice
 // fails), and holds the lease only while something is set. No session-wide webRequest listener:
 // those are held by Orca's request gate and would slow every tab.
@@ -37,6 +44,7 @@ function release(guest: WebContents, held: Held): void {
     heldByGuest.delete(guest)
   }
   stopTabFetch(guest)
+  forgetTabEmulation(guest)
   try {
     held.stopWatching()
   } catch {
@@ -80,11 +88,20 @@ async function sendAll(guest: WebContents, settings: FleetTabNetwork): Promise<v
   await send(guest, 'Network.emulateNetworkConditions', speedConditions(settings.speed))
   // Headers for one site go through Fetch instead, so other sites never see them.
   await send(guest, 'Network.setExtraHTTPHeaders', {
-    headers: settings.headersOrigin === null ? headerRecord(settings.headers) : {}
+    headers: {
+      ...languageHeader(settings.emulation),
+      ...(settings.headersOrigin === null ? headerRecord(settings.headers) : {})
+    }
   })
   await send(guest, 'Network.setCacheDisabled', { cacheDisabled: settings.disableCache })
   await send(guest, 'Network.setBypassServiceWorker', { bypass: settings.bypassServiceWorker })
   await syncTabFetch(guest, settings)
+  // A tab that never touched its toggles leaves Orca's per-site Appearance alone.
+  if (!isTabEmulationDefault(settings.emulation) || hasTabEmulation(guest)) {
+    await sendTabEmulation(guest, settings.emulation, (method, params) =>
+      send(guest, method, params)
+    )
+  }
 }
 
 async function apply(
