@@ -48,8 +48,15 @@ export type ReadingBlock = {
   rows?: string[][]
   /** A table whose first row is data, not column names. A table's `text` is its caption. */
   header?: false
-  /** A figure's image. */
+  /** A figure's image, as the page shows it. */
   src?: string
+  /** A figure's full size in px (the file's own size when the page says it), for its shape. */
+  width?: number
+  height?: number
+  /** A sharper copy of the image from the page's srcset, when it has one. */
+  big?: string
+  /** Where the image links: its file page on a wiki, or the full image. */
+  link?: string
   links?: ReadingLink[]
   /** A comment on a discussion page; its text is its parts, paragraphs apart. */
   comment?: ReadingComment
@@ -138,6 +145,20 @@ function toBlock(raw: unknown, id: string, fallbackTop: number): ReadingBlock | 
     const src = webLink(raw.src)
     if (src) {
       block.src = src
+      const width = num(raw.width)
+      const height = num(raw.height)
+      if (width && height && width > 0 && height > 0 && width <= 50_000 && height <= 50_000) {
+        block.width = Math.round(width)
+        block.height = Math.round(height)
+      }
+      const big = webLink(raw.big)
+      if (big && big !== src) {
+        block.big = big
+      }
+      const link = webLink(raw.link)
+      if (link) {
+        block.link = link
+      }
     }
     if (!src && !block.text) {
       return null

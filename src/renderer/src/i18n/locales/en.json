@@ -36411,7 +36411,20 @@
         "siteThemeOff": "Site theme off",
         "siteLook": "Own look"
       },
-      "lookButtonText": "Aa"
+      "lookButtonText": "Aa",
+      "images": {
+        "all": "Images ({{count}})",
+        "viewer": "Image",
+        "count": "{{at}} of {{count}}",
+        "page": "Image page",
+        "close": "Close",
+        "previous": "Previous image",
+        "next": "Next image",
+        "fit": "Fit to the window",
+        "zoom": "Full size",
+        "openNamed": "Open image: {{caption}}",
+        "open": "Open image"
+      }
     },
     "browserContainers": {
       "openIn": "Open in container",

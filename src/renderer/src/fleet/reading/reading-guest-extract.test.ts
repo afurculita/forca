@@ -130,6 +130,25 @@ describe('tables, spec lists and figures', () => {
     const figure = read()?.blocks.find((block) => block.kind === 'figure')
     expect(figure).toMatchObject({ text: 'Figure 1: The setup', src: 'https://example.com/f1.png' })
   })
+
+  it('reads the file size of an image,, its largest srcset copy and its file page', () => {
+    load(`<main><article><h1>The Long Read</h1>
+      <p>${words(60, 'Lorem')}</p>
+      <figure><a href="/wiki/File:Ada.jpg"><img src="https://example.com/250px-Ada.jpg"
+        srcset="https://example.com/375px-Ada.jpg 1.5x, https://example.com/500px-Ada.jpg 2x"
+        data-file-width="2000" data-file-height="2600" width="250" height="325"></a>
+        <figcaption>Ada, aged seventeen</figcaption></figure>
+      <p>${words(60, 'Ipsum')}</p></article></main>`)
+    const figure = read()?.blocks.find((block) => block.kind === 'figure')
+    expect(figure).toMatchObject({
+      text: 'Ada, aged seventeen',
+      src: 'https://example.com/250px-Ada.jpg',
+      width: 2000,
+      height: 2600,
+      big: 'https://example.com/500px-Ada.jpg'
+    })
+    expect(figure?.link).toMatch(/\/wiki\/File:Ada\.jpg$/)
+  })
 })
 
 describe('guest scripts', () => {
