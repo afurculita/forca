@@ -390,6 +390,29 @@
   color: rgb(255 255 255 / 0.85);
 }
 
+[data-reading-lightbox-credit] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.9rem;
+  max-width: 70ch;
+  margin: -0.4rem 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.6);
+}
+
+button[data-reading-lightbox-license] {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.35);
+  text-underline-offset: 2px;
+}
+
+button[data-reading-lightbox-license]:hover {
+  color: rgb(255 255 255 / 0.9);
+}
+
 [data-reading-lightbox-strip] {
   display: flex;
   gap: 0.4rem;

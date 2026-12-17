@@ -62,6 +62,20 @@ test.use({ orcaAppExtraEnv: { FORCA_E2E_WIKI_API: `http://127.0.0.1:${WIKI_PORT}
 function serveWiki(): Promise<{ server: Server; base: string }> {
   const server = createServer((request, response) => {
     const url = request.url ?? '/'
+    if (url.startsWith('/w/api.php') && url.includes('prop=imageinfo')) {
+      // The viewer asks who made a picture: the coast photo has an author and a license.
+      const title = new URL(url, 'http://wiki.test').searchParams.get('titles')
+      const meta = {
+        Artist: { value: '<a href="//commons.wikimedia.org/wiki/User:Jane">Jane Keeper</a>' },
+        LicenseShortName: { value: 'CC BY-SA 4.0' },
+        LicenseUrl: { value: 'https://creativecommons.org/licenses/by-sa/4.0' }
+      }
+      const pages =
+        title === 'File:Coast.jpg' ? [{ title, imageinfo: [{ extmetadata: meta }] }] : []
+      response.setHeader('content-type', 'application/json')
+      response.end(JSON.stringify({ query: { pages } }))
+      return
+    }
     if (url.startsWith('/w/api.php')) {
       response.setHeader('content-type', 'application/json')
       response.end(JSON.stringify({ query: { search: [], pages: { '-1': { missing: '' } } } }))
@@ -157,9 +171,15 @@ test('wiki images read large and open in a full-screen viewer', async ({ orcaPag
       'The light over a rocky coast at dusk'
     )
     await expect(box.locator('[data-reading-lightbox-strip] button')).toHaveCount(6)
+    // Its author and license, read from the wiki, as plain text; the license links to its terms.
+    const credit = box.locator('[data-reading-lightbox-credit]')
+    await expect(credit.locator('[data-reading-lightbox-author]')).toHaveText('By Jane Keeper')
+    await expect(credit.locator('button[data-reading-lightbox-license]')).toHaveText('CC BY-SA 4.0')
     await shot(orcaPage, 'reading-images-viewer.png')
     await orcaPage.keyboard.press('ArrowRight')
     await expect(count).toHaveText('3 of 6')
+    // A picture the wiki knows nothing about shows no credit line.
+    await expect(credit).toHaveCount(0)
     await expect(box.locator('[data-reading-lightbox-caption]')).toHaveText(
       'The lamp room, seen from below'
     )

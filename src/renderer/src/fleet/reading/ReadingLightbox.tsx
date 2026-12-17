@@ -1,13 +1,14 @@
 // Forca fork: the full-screen image viewer of a reading view (fleet/plans/reading-mode.md, "Images").
 // Like Wikipedia's Media Viewer and Wikiwand: the image as large as the window allows, its caption,
 // "3 of 12", ← and → through every image of the article, a strip of all of them, a click to see it
-// at full size, and a link to the image's page (author and license on a wiki). Esc closes.
+// at full size, and a link to the image's page. On a wiki it names the author and license. Esc closes.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight, ExternalLink, Images, X } from 'lucide-react'
 import { create } from 'zustand'
 import { useTranslate } from '@/i18n/use-translate'
 import type { ReadingArticle } from './reading-article'
+import { useImageCredit } from './reading-image-credit'
 import { articleImages, imageChain, type ImageSize, type ReadingImage } from './reading-images'
 import { READING_SANS } from './reading-theme'
 import type { OnLink } from './ReadingLinkedText'
@@ -141,6 +142,7 @@ function Viewer({
   const frame = useRef<HTMLDivElement | null>(null)
   const image = images[index]
   const many = images.length > 1
+  const credit = useImageCredit(pageId, image.link)
   const go = (step: number): void => {
     const next = images[(index + step + images.length) % images.length]
     setZoomed(false)
@@ -277,6 +279,32 @@ function Viewer({
       ) : null}
       <div data-reading-lightbox-foot="">
         {image.caption ? <p data-reading-lightbox-caption="">{image.caption}</p> : null}
+        {credit ? (
+          <p data-reading-lightbox-credit="">
+            {credit.author ? (
+              <span data-reading-lightbox-author="">
+                {/* "Version 1 by Nohat" already says who; "Antoine Claudet" gets "By". */}
+                {/\bby\b/i.test(credit.author)
+                  ? credit.author
+                  : `${t('fleet.reading.images.by', 'By')} ${credit.author}`}
+              </span>
+            ) : null}
+            {credit.license && credit.licenseUrl ? (
+              <button
+                type="button"
+                data-reading-lightbox-license=""
+                onClick={() => {
+                  close()
+                  onLink(credit.licenseUrl)
+                }}
+              >
+                {credit.license}
+              </button>
+            ) : credit.license ? (
+              <span data-reading-lightbox-license="">{credit.license}</span>
+            ) : null}
+          </p>
+        ) : null}
         {many ? (
           <div data-reading-lightbox-strip="">
             {images.map((item, at) => (
