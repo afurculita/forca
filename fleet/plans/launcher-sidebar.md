@@ -1,7 +1,9 @@
 # Plan: the "+" launcher moves to the left sidebar as a Start box
 
-Status: drafted 2026-12-16. The user picked option D and answered the open questions the same
-day (see Decisions). Nothing built yet.
+Status: built 2026-12-17, steps 1 to 6 (Forca Tasks LOCAL-319 to LOCAL-324). Two differences
+from this text: the box opens the tab bar's "+" menu beside the sidebar instead of its own results
+list in place of the tree, so there is no agent chip yet and the recent setups sit at the top of that
+menu's agent rows; and the recent setups are kept in local storage, not in Settings.
 
 Mockup: `fleet/plans/launcher-sidebar-mockups/index.html`. Open it in a browser. Tab "D · Start
 box" is the chosen design. Tabs A to C are the options we did not pick. When this text and the

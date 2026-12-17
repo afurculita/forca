@@ -85,7 +85,7 @@ export function handleTerminalWorkspaceKeyDown(
       if (agentShortcut.actionId === 'tab.newTerminal') {
         if (floatingWorkspaceFocused) {
           floatingTerminalCreateActions.createFloatingTerminalTab()
-        } else if (!startBoxTakesNewTerminal()) {
+        } else if (!startBoxTakesNewTerminal(event)) {
           // Forca fork: ⌘T opens the sidebar Start box first (fleet/plans/launcher-sidebar.md).
           handleNewTab()
         }
