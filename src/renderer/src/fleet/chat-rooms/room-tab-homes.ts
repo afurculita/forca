@@ -1,7 +1,7 @@
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import { paneTabKindOf, paneTakesKind } from '../pane-tab-kinds/pane-tab-kinds'
-import { moveTabsToGroup } from './chat-room-actions'
+import { moveTabsToGroup, showChatRoomSide } from './chat-room-actions'
 import { chatSideView, type ChatSideView } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import { useRoomOwnPanes } from './room-own-panes-store'
@@ -94,13 +94,18 @@ export function settleRoomTabs(worktreeId: string): void {
   const groups = state.groupsByWorktree[worktreeId] ?? []
   const tabs = state.unifiedTabsByWorktree[worktreeId] ?? []
   const { moves, homes } = roomTabMoves({
-    tabs,
+    tabs: tabs.map((tab) => ({
+      id: tab.id,
+      groupId: tab.groupId,
+      chat: paneTabKindOf(tab.contentType, tab.viewMode) === 'chat'
+    })),
     shared: owners.shared,
     links: owners.links,
     chat: view.chat,
     mainRight: view.right,
     rightPanes: roomRightPanes(state.layoutByWorktree[worktreeId], view),
-    hidden: new Set(roomHiddenPanes(state, view))
+    hidden: new Set(roomHiddenPanes(state, view)),
+    room: view.room
   })
   if (Object.keys(homes).length > 0) {
     useChatTabOwners.getState().setSharedHomes(worktreeId, homes)
@@ -112,6 +117,12 @@ export function settleRoomTabs(worktreeId: string): void {
     return tab && paneTakesKind(groups, move.groupId, paneTabKindOf(tab.contentType, tab.viewMode))
   })
   if (allowed.length > 0) {
-    moveTabsToGroup(worktreeId, allowed, () => {})
+    // Own tabs gathered into the room: its side is picked again, so its last-used page can show.
+    const gathered = allowed.some((move) => !Object.hasOwn(owners.shared, move.tabId))
+    moveTabsToGroup(worktreeId, allowed, () => {
+      if (gathered) {
+        showChatRoomSide(worktreeId)
+      }
+    })
   }
 }

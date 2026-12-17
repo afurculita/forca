@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { roomTabMoves } from './room-tab-homes-model'
 import { setSharedHomes } from './shared-tab-home'
-import type { TabOwnersByWorkspace } from './tab-owner-model'
+import type { TabOwnerLink, TabOwnersByWorkspace } from './tab-owner-model'
 
 const base = {
   chat: 'tab:b',
@@ -63,6 +63,30 @@ describe('shared tabs when a room comes on screen', () => {
         hidden: new Set(['B'])
       }).moves
     ).toEqual([{ tabId: 'mine', groupId: 'R' }])
+  })
+
+  it('a room gathers its own tabs from panes outside its right side, but not chats', () => {
+    const links: Record<string, TabOwnerLink> = {
+      stray: { chat: 'tab:b', by: 'user', at: 1 },
+      inRoom: { chat: 'tab:b', by: 'user', at: 2 },
+      subChat: { chat: 'tab:b', by: 'user', at: 3 },
+      theirs: { chat: 'tab:a', by: 'user', at: 4 }
+    }
+    const input = {
+      ...base,
+      links,
+      tabs: [
+        { id: 'stray', groupId: 'X' },
+        { id: 'inRoom', groupId: 'B' },
+        { id: 'subChat', groupId: 'X', chat: true },
+        { id: 'theirs', groupId: 'X' }
+      ],
+      shared: {},
+      hidden: new Set<string>()
+    }
+    expect(roomTabMoves({ ...input, room: true }).moves).toEqual([{ tabId: 'stray', groupId: 'R' }])
+    // A plain chat's side leaves them where they are.
+    expect(roomTabMoves(input).moves).toEqual([])
   })
 
   it('saves and clears homes on shared tabs only', () => {
