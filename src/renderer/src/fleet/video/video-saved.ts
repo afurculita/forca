@@ -37,16 +37,18 @@ function save<T>(key: string, record: Record<string, T>, max: number): Record<st
 type NotesState = {
   /** Video id -> its notes, oldest first. */
   notes: Record<string, VideoNote[]>
-  add: (videoId: string, t: number, text: string) => void
+  /** Gives back the new note's id (a frame grab is kept under it). */
+  add: (videoId: string, t: number, text: string) => string
   remove: (videoId: string, noteId: string) => void
 }
 
 export const useVideoNotes = create<NotesState>((set) => ({
   notes: load<VideoNote[]>(NOTES_KEY),
-  add: (videoId, t, text) =>
+  add: (videoId, t, text) => {
+    const id = createNonSecureContextUuid()
     set((s) => {
       const note: VideoNote = {
-        id: createNonSecureContextUuid(),
+        id,
         t: Math.floor(t),
         text,
         at: Date.now()
@@ -56,7 +58,9 @@ export const useVideoNotes = create<NotesState>((set) => ({
       // Re-inserted last, so the cap drops videos noted longest ago.
       delete rest[videoId]
       return { notes: save(NOTES_KEY, { ...rest, [videoId]: list }, MAX_NOTED_VIDEOS) }
-    }),
+    })
+    return id
+  },
   remove: (videoId, noteId) =>
     set((s) => {
       const list = (s.notes[videoId] ?? []).filter((note) => note.id !== noteId)

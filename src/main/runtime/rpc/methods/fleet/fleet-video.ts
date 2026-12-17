@@ -1,16 +1,24 @@
 // Forca fork: runtime methods for the video panel's AI summary, "Find a moment", sponsor segments,
-// translated lines and "What viewers say" (fleet/plans/youtube.md, steps 2 to 5).
+// translated lines, "What viewers say", hidden reads and playlists (fleet/plans/youtube.md, steps 2
+// to 6).
 // The model runs on this host with the user's Claude sign-in, and only when a video panel opens.
 import { defineMethod, notShared, type RpcContext } from '../../core'
 import {
   FleetVideoCommentsParams,
   FleetVideoFindMomentsParams,
+  FleetVideoPlaylistParams,
+  FleetVideoReadHiddenParams,
   FleetVideoSegmentsParams,
   FleetVideoSummarizeParams,
   FleetVideoTranslateParams
 } from '../../../../../shared/rpc-contract/fleet/fleet-video-params'
 import { findVideoMoments } from '../../../../fleet/video/video-moments'
-import { sumUpVideoComments, translateVideoLines } from '../../../../fleet/video/video-extras'
+import {
+  sumUpVideoComments,
+  sumUpVideoPlaylist,
+  translateVideoLines
+} from '../../../../fleet/video/video-extras'
+import { readVideoHiddenOnHost } from '../../../../fleet/video/video-hidden-port'
 import { lookupVideoSegments } from '../../../../fleet/video/video-segments'
 import { summarizeVideo } from '../../../../fleet/video/video-summary'
 import type { TabChatHost } from '../../../../fleet/tab-chat/tab-chat-ask'
@@ -71,5 +79,18 @@ export const FLEET_VIDEO_METHODS = [
     params: FleetVideoCommentsParams,
     handler: async (request, context) =>
       sumUpVideoComments(modelHost(context), request, context.signal)
+  }),
+  defineMethod({
+    name: 'fleetVideo.readHidden',
+    ...notShared('workspace'),
+    params: FleetVideoReadHiddenParams,
+    handler: async (request) => readVideoHiddenOnHost(request.partition, request.videoId)
+  }),
+  defineMethod({
+    name: 'fleetVideo.playlist',
+    ...notShared('workspace'),
+    params: FleetVideoPlaylistParams,
+    handler: async (request, context) =>
+      sumUpVideoPlaylist(modelHost(context), request, context.signal)
   })
 ]

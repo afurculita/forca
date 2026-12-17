@@ -152,6 +152,7 @@ export function useVideoWatch(
   const focus = useVideoSettings((s) => s.focus)
   const hideComments = useVideoSettings((s) => s.hideComments)
   const speedPerChannel = useVideoSettings((s) => s.speedPerChannel)
+  const hover = useVideoSettings((s) => s.hoverCards && s.ai)
   const channels = useRef(new Map<string, string>())
   /** A setup is under way: a missing helper is not a reload yet. */
   const installing = useRef(false)
@@ -184,6 +185,7 @@ export function useVideoWatch(
           speed: speedPerChannel && channel ? (speeds[channel] ?? null) : null,
           focus,
           hideComments,
+          hover,
           css: VIDEO_FOCUS_CSS
         }),
         SCRIPT_TIMEOUT_MS
@@ -206,7 +208,8 @@ export function useVideoWatch(
     skipKey,
     focus,
     hideComments,
-    speedPerChannel
+    speedPerChannel,
+    hover
   ])
 
   useEffect(() => {

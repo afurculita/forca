@@ -13,6 +13,8 @@ export type VideoWatchConfig = {
   speed: number | null
   focus: boolean
   hideComments: boolean
+  /** ⌥ over a video in a list reports it, for the summary card (step 6). */
+  hover: boolean
   css: string
 }
 
@@ -137,6 +139,68 @@ export function installVideoWatchInGuest(config: VideoWatchConfig): boolean {
       }
     }
   }
+  // ⌥-hover card (step 6): the video under the pointer, reported through the console, which Forca
+  // listens to. It waits a moment so sweeping across a list reports nothing.
+  let hovered: Element | null = null
+  let shown = ''
+  let wait = 0
+  const itemOf = (target: EventTarget | null): Element | null => {
+    const link = target instanceof Element ? target.closest('a[href*="/watch?v="]') : null
+    return link
+      ? (link.closest(
+          'ytd-rich-item-renderer, ytd-video-renderer, ytd-compact-video-renderer, ytd-grid-video-renderer, ytd-playlist-video-renderer, yt-lockup-view-model'
+        ) ?? link)
+      : null
+  }
+  const report = (item: Element | null): void => {
+    if (!item) {
+      if (shown) {
+        shown = ''
+        console.debug('__forca_hover__null')
+      }
+      return
+    }
+    const link = item.matches('a') ? item : item.querySelector('a[href*="/watch?v="]')
+    const href = link instanceof HTMLAnchorElement ? link.href : ''
+    const id = href ? (new URL(href, location.href).searchParams.get('v') ?? '') : ''
+    if (!state.config.hover || !/^[\w-]{6,20}$/.test(id) || id === shown) {
+      return
+    }
+    const named = item.querySelector('#video-title, h3')
+    const title = (named?.textContent || link?.getAttribute('title') || '').trim().slice(0, 300)
+    const box = item.getBoundingClientRect()
+    shown = id
+    console.debug(
+      `__forca_hover__${JSON.stringify({ videoId: id, title, rect: [box.left, box.top, box.width, box.height] })}`
+    )
+  }
+  const later = (item: Element | null): void => {
+    window.clearTimeout(wait)
+    if (item) {
+      wait = window.setTimeout(() => report(item), 300)
+    }
+  }
+  doc.addEventListener(
+    'mouseover',
+    (event) => {
+      hovered = itemOf(event.target)
+      later(event.altKey ? hovered : null)
+    },
+    true
+  )
+  doc.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Alt') {
+        later(hovered)
+      } else if (event.key === 'Escape') {
+        report(null)
+      }
+    },
+    true
+  )
+  doc.addEventListener('mousedown', () => report(null), true)
+  window.addEventListener('scroll', () => report(null), { capture: true, passive: true })
   window.setInterval(() => {
     const player = doc.getElementById('movie_player') as GuestPlayer | null
     const id = player ? playingId(player) : ''

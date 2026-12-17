@@ -3,7 +3,15 @@
 // button and the transcript panel YouTube fills after a moment. Checked against youtube.com on
 // 2026-12-16. It records what Forca did to it in window.__forca* for the test to read.
 
-export type FixtureVideo = { id: string; title: string; captions: boolean }
+export type FixtureVideo = {
+  id: string
+  title: string
+  captions: boolean
+  /** Videos in the related list beside the player: [id, title]. */
+  related?: [string, string][]
+  /** The playlist the video plays from, shown beside the player like YouTube does. */
+  playlist?: { title: string; videos: [string, string][] }
+}
 
 export const FIXTURE_LINES: [string, string][] = [
   ['0:04', 'This is a 3, sloppily written at a low resolution.'],
@@ -39,7 +47,21 @@ ytd-engagement-panel-section-list-renderer{display:block}ytd-engagement-panel-se
 <div id="secondary"><div id="panels">
 <ytd-engagement-panel-section-list-renderer target-id="engagement-panel-macro-markers-description-chapters" visibility="ENGAGEMENT_PANEL_VISIBILITY_HIDDEN">${chapters}</ytd-engagement-panel-section-list-renderer>
 <ytd-engagement-panel-section-list-renderer id="transcript-panel" visibility="ENGAGEMENT_PANEL_VISIBILITY_HIDDEN"><div id="visibility-button"><button aria-label="Close">x</button></div><div id="segments"></div></ytd-engagement-panel-section-list-renderer>
-</div><div id="related">Up next</div></div><div style="height:3000px"></div><ytd-comments id="comments" style="display:block">Comments</ytd-comments>
+</div><div id="related">Up next${(video.related ?? [])
+    .map(
+      ([id, title]) =>
+        `<ytd-compact-video-renderer><a href="/watch?v=${id}"><img alt="" width="160" height="90"></a><h3 id="video-title">${title}</h3></ytd-compact-video-renderer>`
+    )
+    .join('')}</div>${
+    video.playlist
+      ? `<ytd-playlist-panel-renderer><div id="header-description"><h3>${video.playlist.title}</h3></div>${video.playlist.videos
+          .map(
+            ([id, title]) =>
+              `<ytd-playlist-panel-video-renderer><a href="/watch?v=${id}&list=PLfix"><span id="video-title">${title}</span></a></ytd-playlist-panel-video-renderer>`
+          )
+          .join('')}</ytd-playlist-panel-renderer>`
+      : ''
+  }</div><div style="height:3000px"></div><ytd-comments id="comments" style="display:block">Comments</ytd-comments>
 <button class="ytp-autonav-toggle-button" aria-checked="true">Autoplay</button></ytd-app>
 <script>
 (function () {

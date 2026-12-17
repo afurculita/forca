@@ -60,6 +60,18 @@ export const getVideoSettingsEntriesByKey = createLocalizedCatalog(
           ...translateSearchKeyword('fleet.video.settings.searchComments', 'comments')
         ]
       },
+      extras: {
+        targetSectionId: 'video-extras',
+        title: translate('fleet.video.settings.extras', 'Extra tools'),
+        description: translate(
+          'fleet.video.settings.extrasDescription',
+          'Off by default: each loads YouTube pages out of sight, muted and without playing, in the same browser profile.'
+        ),
+        keywords: [
+          ...translateSearchKeyword('fleet.video.settings.searchHover', 'hover'),
+          ...translateSearchKeyword('fleet.video.settings.searchPlaylist', 'playlist')
+        ]
+      },
       speed: {
         targetSectionId: 'video-speed',
         title: translate('fleet.video.settings.speed', 'Speed per channel'),

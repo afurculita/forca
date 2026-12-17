@@ -1,6 +1,7 @@
 // Forca fork: params for `fleetVideo.summarize` (the video panel's AI summary) and
 // `fleetVideo.findMoments` ("Find a moment" in its transcript search), and `fleetVideo.segments`
-// (sponsor skip), `fleetVideo.translate` and `fleetVideo.comments` (step 5).
+// (sponsor skip), `fleetVideo.translate` and `fleetVideo.comments` (step 5),
+// `fleetVideo.readHidden` and `fleetVideo.playlist` (step 6).
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import {
@@ -12,6 +13,7 @@ import {
 import { VIDEO_QUESTION_CHARS } from '../../fleet/video/video-moments'
 import { VIDEO_LANGUAGE_CHARS, VIDEO_TRANSLATE_BATCH } from '../../fleet/video/video-translate'
 import { VIDEO_COMMENT_CHARS, VIDEO_MAX_COMMENTS } from '../../fleet/video/video-comments'
+import { VIDEO_PLAYLIST_MAX } from '../../fleet/video/video-playlist'
 
 const seconds = z.number().min(0).max(1_000_000)
 
@@ -76,5 +78,32 @@ export const FleetVideoCommentsParams = lazyZodSchema(() =>
       .min(1)
       .max(VIDEO_MAX_COMMENTS),
     language: z.string().min(1).max(VIDEO_LANGUAGE_CHARS)
+  })
+)
+
+const videoId = () => z.string().regex(/^[\w-]{6,20}$/)
+
+export const FleetVideoReadHiddenParams = lazyZodSchema(() =>
+  z.object({
+    partition: z.string().regex(/^persist:orca-browser(?:-[\w-]{1,120})?$/),
+    videoId: videoId()
+  })
+)
+
+export const FleetVideoPlaylistParams = lazyZodSchema(() =>
+  z.object({
+    pageId: z.string().min(1).max(500),
+    title: z.string().max(VIDEO_LABEL_CHARS),
+    language: z.string().min(1).max(VIDEO_LANGUAGE_CHARS),
+    videos: z
+      .array(
+        z.object({
+          videoId: videoId(),
+          title: z.string().max(VIDEO_LABEL_CHARS),
+          short: z.string().max(2000)
+        })
+      )
+      .min(2)
+      .max(VIDEO_PLAYLIST_MAX)
   })
 )

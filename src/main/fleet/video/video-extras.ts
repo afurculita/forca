@@ -1,6 +1,7 @@
 // Forca fork: the video panel's translated lines and "What viewers say" (fleet/plans/youtube.md,
-// step 5). Haiku on this host with the user's Claude sign-in, one lane per page and kind: a new
-// batch for the same page replaces the one before. A bad reply gives null.
+// step 5), and the playlist summary (step 6). Haiku on this host with the user's Claude sign-in,
+// one lane per page and kind: a new call for the same page replaces the one before. A bad reply
+// gives null.
 import {
   buildVideoCommentsPrompt,
   parseVideoViewers,
@@ -13,6 +14,12 @@ import {
   type VideoTranslateReply,
   type VideoTranslateRequest
 } from '../../../shared/fleet/video/video-translate'
+import {
+  buildVideoPlaylistPrompt,
+  parseVideoPlaylist,
+  type VideoPlaylistReply,
+  type VideoPlaylistRequest
+} from '../../../shared/fleet/video/video-playlist'
 import { runHaiku, type TabChatHost } from '../tab-chat/tab-chat-ask'
 
 export async function translateVideoLines(
@@ -46,6 +53,29 @@ export async function sumUpVideoComments(
       signal
     )
     return { result: parseVideoViewers(raw) }
+  } catch {
+    return { result: null }
+  }
+}
+
+export async function sumUpVideoPlaylist(
+  host: TabChatHost,
+  request: VideoPlaylistRequest,
+  signal?: AbortSignal
+): Promise<VideoPlaylistReply> {
+  try {
+    const raw = await runHaiku(
+      host,
+      `fleet-video-playlist:${request.pageId}`,
+      buildVideoPlaylistPrompt(request),
+      signal
+    )
+    return {
+      result: parseVideoPlaylist(
+        raw,
+        request.videos.map((video) => video.videoId)
+      )
+    }
   } catch {
     return { result: null }
   }

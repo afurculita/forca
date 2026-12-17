@@ -25,6 +25,10 @@ export type VideoSettings = {
   speedPerChannel: boolean
   /** The language transcript lines are translated into (a code from VIDEO_LANGUAGES), or null. */
   translateTo: string | null
+  /** ⌥ over a video in YouTube's lists shows a summary card. Loads the video out of sight. */
+  hoverCards: boolean
+  /** "Sum up the playlist" on a video that plays from a playlist. Loads each video out of sight. */
+  playlist: boolean
 }
 
 export const DEFAULT_VIDEO_SETTINGS: VideoSettings = {
@@ -34,7 +38,9 @@ export const DEFAULT_VIDEO_SETTINGS: VideoSettings = {
   focus: false,
   hideComments: false,
   speedPerChannel: true,
-  translateTo: null
+  translateTo: null,
+  hoverCards: false,
+  playlist: false
 }
 
 function readJson(key: string): unknown {
@@ -73,7 +79,9 @@ export function toVideoSettings(raw: unknown): VideoSettings {
     translateTo:
       typeof saved.translateTo === 'string' && videoLanguage(saved.translateTo)
         ? saved.translateTo
-        : null
+        : null,
+    hoverCards: flag(saved.hoverCards, DEFAULT_VIDEO_SETTINGS.hoverCards),
+    playlist: flag(saved.playlist, DEFAULT_VIDEO_SETTINGS.playlist)
   }
 }
 
@@ -119,7 +127,17 @@ type VideoSettingsState = VideoSettings & {
 
 export const useVideoSettings = create<VideoSettingsState>((set, get) => {
   const save = (): void => {
-    const { ai, segments, skip, focus, hideComments, speedPerChannel, translateTo } = get()
+    const {
+      ai,
+      segments,
+      skip,
+      focus,
+      hideComments,
+      speedPerChannel,
+      translateTo,
+      hoverCards,
+      playlist
+    } = get()
     writeJson(SETTINGS_KEY, {
       ai,
       segments,
@@ -127,7 +145,9 @@ export const useVideoSettings = create<VideoSettingsState>((set, get) => {
       focus,
       hideComments,
       speedPerChannel,
-      translateTo
+      translateTo,
+      hoverCards,
+      playlist
     })
   }
   return {

@@ -4,7 +4,11 @@
 import { useAppStore } from '@/store/index'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
-import type { VideoLine, VideoSummaryReply } from '../../../../shared/fleet/video/video-summary'
+import type {
+  VideoLine,
+  VideoSummary,
+  VideoSummaryReply
+} from '../../../../shared/fleet/video/video-summary'
 import { readingPageInPane } from '../reading/reading-actions'
 import {
   VIDEO_CHECK_SCRIPT,
@@ -49,10 +53,21 @@ export async function checkVideo(pageId: string): Promise<boolean> {
 /** Summaries being made, by video and language: opening the video again waits for the same call. */
 const inFlight = new Map<string, Promise<VideoSummaryReply | null>>()
 
-async function summarize(pageId: string, info: VideoInfo, lines: VideoLine[]): Promise<void> {
-  const { update } = useVideo.getState()
-  update(pageId, info.videoId, { summarizing: true })
+/**
+ * The AI summary of a video in the app's language: a kept one, or a new one that is then kept.
+ * `lane` names the model call; a new call on the same lane replaces the one before, so the panel,
+ * the hover card and the playlist each use their own.
+ */
+export async function requestSummary(
+  lane: string,
+  info: VideoInfo,
+  lines: VideoLine[]
+): Promise<VideoSummary | null> {
   const language = appLanguageName()
+  const kept = savedSummary(info.videoId, language)
+  if (kept) {
+    return kept
+  }
   const key = `${info.videoId}:${language}`
   let call = inFlight.get(key)
   if (!call) {
@@ -60,7 +75,7 @@ async function summarize(pageId: string, info: VideoInfo, lines: VideoLine[]): P
       { kind: 'local' },
       'fleetVideo.summarize',
       {
-        pageId,
+        pageId: lane,
         videoId: info.videoId,
         title: info.title,
         channel: info.channel,
@@ -80,6 +95,13 @@ async function summarize(pageId: string, info: VideoInfo, lines: VideoLine[]): P
   if (summary) {
     keepSummary(info.videoId, language, summary)
   }
+  return summary
+}
+
+async function summarize(pageId: string, info: VideoInfo, lines: VideoLine[]): Promise<void> {
+  const { update } = useVideo.getState()
+  update(pageId, info.videoId, { summarizing: true })
+  const summary = await requestSummary(pageId, info, lines)
   update(pageId, info.videoId, { summarizing: false, ...(summary ? { summary } : {}) })
 }
 

@@ -11,6 +11,7 @@ import { acquireWebviewsDragPassthrough } from '@/components/browser-pane/host-g
 import { closeVideo } from './video-actions'
 import { askAboutVideo } from './video-ask-open'
 import { FocusChip, LanguageChip } from './VideoFooterChips'
+import { usePageShell } from './use-page-shell'
 import { VideoSegmentsBar } from './VideoSegmentsBar'
 import { notesMarkdown, transcriptMarkdown, transcriptText } from './video-export'
 import { useVideoNotes } from './video-saved'
@@ -24,34 +25,6 @@ import './video-panel.css'
 const COPIED_MS = 1500
 
 /** The page's viewport shell and its address-bar spacer; looked up again if the shell is rebuilt. */
-function usePageShell(pageId: string): { shell: HTMLElement | null; top: number } {
-  const [shell, setShell] = useState<HTMLElement | null>(null)
-  const [top, setTop] = useState(0)
-  useEffect(() => {
-    const find = (): void => {
-      const next = document.querySelector<HTMLElement>(
-        `[data-browser-page-viewport-id="${CSS.escape(pageId)}"]`
-      )
-      setShell((current) => (current === next ? current : next))
-    }
-    find()
-    const timer = setInterval(find, 1000)
-    return () => clearInterval(timer)
-  }, [pageId])
-  useLayoutEffect(() => {
-    const inset = shell?.querySelector<HTMLElement>('[data-browser-page-chrome-inset]')
-    if (!inset) {
-      return
-    }
-    const measure = (): void => setTop(inset.offsetHeight)
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(inset)
-    return () => observer.disconnect()
-  }, [shell])
-  return { shell, top }
-}
-
 function CopyChip({ label, text, name }: { label: string; text: () => string; name: string }) {
   const t = useTranslate()
   const [copied, setCopied] = useState(false)

@@ -1,6 +1,6 @@
 // Forca fork only: a fake `claude -p` for the video panel's summary (fleet/plans/youtube.md,
-// steps 2, 3 and 5). It logs the prompt and answers with a fixed summary, fixed moments for "Find a
-// moment", a fixed ✦ Ask answer with [m:ss] times, translated lines or what viewers say, after a short wait, so the test can see the panel before and after. A video titled
+// steps 2, 3, 5 and 6). It logs the prompt and answers with a fixed summary, fixed moments for "Find a
+// moment", a fixed ✦ Ask answer with [m:ss] times, translated lines, what viewers say or a playlist summary, after a short wait, so the test can see the panel before and after. A video titled
 // "Broken" makes every call fail; a question with "nothing" finds no moment. No model is called.
 const fs = require('node:fs')
 
@@ -28,6 +28,17 @@ process.stdin.on('end', () => {
     process.stdout.write(
       'ASKED The bias comes in at [2:41], right after the weighted sum at [2:20].\n'
     )
+    return
+  }
+  if (prompt.startsWith('You sum up a YouTube playlist')) {
+    // Step 6: one line for each video listed as "N. [id] title - summary".
+    const videos = prompt
+      .split('\n')
+      .map((line) => /^\d+\. \[([\w-]+)\]/.exec(line))
+      .filter(Boolean)
+      .map((match) => ({ videoId: match[1], line: `LINE for ${match[1]}` }))
+    const playlist = { overview: 'PLAYLIST A fixture course in three videos.', videos }
+    setTimeout(() => process.stdout.write(`${JSON.stringify(playlist)}\n`), 500)
     return
   }
   if (prompt.startsWith('You translate lines')) {
