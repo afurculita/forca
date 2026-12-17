@@ -30,6 +30,7 @@ import { useTabRunning } from './chat-room-status'
 import { useChatRooms } from './chat-room-store'
 import { ChatRoomStripButtons } from './ChatRoomStripButtons'
 import { toggleRoomMap } from './room-map-actions'
+import { RoomPaneButtons } from './RoomPaneButtons'
 import { KIND_ICONS } from './ChatTabChip'
 import { roomTabAncestors, roomTree } from './room-tree-model'
 import { closeTabWithSharedToast } from './shared-tab-close'
@@ -127,6 +128,7 @@ export function RoomViewHead({
         data-terminal-focus-release-surface={space.isTopEdge ? 'true' : undefined}
       />
       <ChatRoomStripButtons worktreeId={worktreeId} groupId={groupId} />
+      <RoomPaneButtons view={view} groupId={groupId} tabId={tab?.id ?? null} />
       <HeadButton
         data-room-view-map={mapOpen ? 'on' : 'off'}
         label={t('fleet.chatRooms.head.map', 'See the whole room as a map (⌃⌘M)')}
