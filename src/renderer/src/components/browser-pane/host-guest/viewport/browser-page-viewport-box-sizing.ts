@@ -1,3 +1,6 @@
+// Forca fork (LOCAL-278): pages of a "Screen sizes" view fit their pane.
+import { isScreenSizesFitPage } from '@/fleet/browser/screen-sizes/screen-sizes-store'
+
 export type BrowserPageBoxSize = { width: number; height: number }
 
 export type BrowserPageViewportScrollState = {
@@ -130,7 +133,9 @@ export function syncBrowserPageBoxSizeStyles(
   flushLayout: boolean,
   getCurrent: () => { viewport: BrowserPageBoxElements; screencastSize: BrowserPageBoxSize } | null
 ): void {
-  const fitToScroller = screencastSize !== undefined
+  // Forca fork (LOCAL-278): a "Screen sizes" page scales to fit its pane like a screencast.
+  const fitToScroller =
+    screencastSize !== undefined || (fallbackSize !== null && isScreenSizesFitPage(browserPageId))
   applyViewportPresetSizeStyles(viewport, screencastSize ?? fallbackSize, { fitToScroller })
   // Flush layout only on screencast clear (fitToScroller already read offsetWidth) so hidden tabs restore immediately.
   if (flushLayout && !fitToScroller) {
@@ -140,6 +145,9 @@ export function syncBrowserPageBoxSizeStyles(
     const current = getCurrent()
     if (current) {
       updateScreencastFitTransform(current.viewport)
+    } else if (isScreenSizesFitPage(browserPageId)) {
+      // Forca fork (LOCAL-278): no screencast, so refit the page's own box.
+      updateScreencastFitTransform(viewport)
     }
   })
 }

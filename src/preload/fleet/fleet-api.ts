@@ -40,6 +40,7 @@ import {
   type FleetTabNetworkEvent
 } from '../../shared/fleet/tab-network'
 import { tabRequestsApi } from './tab-requests-api'
+import { screenSizesApi } from './screen-sizes-api'
 import { FLEET_PAGE_CHECK_CHANNELS } from '../../shared/fleet/page-check'
 import {
   FLEET_PAGE_ERROR_CHANNELS,
@@ -152,7 +153,8 @@ export const fleetApi: FleetApi = {
         ipcRenderer.on(FLEET_TAB_NETWORK_CHANNELS.changed, handler)
         return () => ipcRenderer.removeListener(FLEET_TAB_NETWORK_CHANNELS.changed, handler)
       },
-      requests: tabRequestsApi
+      requests: tabRequestsApi,
+      screenSizes: screenSizesApi
     }
   },
   tabChat: {
