@@ -93,6 +93,123 @@
   opacity: 1;
 }
 
+/* A wiki gallery's pictures: tiles, three to a row. */
+[data-reading-figure='tile'] {
+  display: inline-block;
+  width: calc((100% - 2.25em) / 3 - 0.5px);
+  margin: 0 0.75em 0.75em 0;
+  vertical-align: top;
+}
+
+[data-reading-figure='tile'] [data-reading-figure-open] img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  box-shadow: none;
+}
+
+[data-reading-figure='tile'] figcaption {
+  margin-top: 0.45em;
+  font-size: 0.66em;
+  line-height: 1.35;
+}
+
+[data-reading-figure='tile'] [data-reading-figure-expand] {
+  display: none;
+}
+
+/* The wiki view lays pictures out as Wikiwand does: beside the text, a third of the column wide,
+   so the article reads on around them. A narrow column keeps them full width. */
+[data-reading-shape='wiki'] article {
+  container: reading-article / inline-size;
+}
+
+@container reading-article (min-width: 560px) {
+  [data-reading-shape='wiki'] [data-reading-figure='wide'],
+  [data-reading-shape='wiki'] [data-reading-figure='tall'] {
+    float: right;
+    clear: right;
+    width: 40%;
+    min-width: 220px;
+    max-width: 22em;
+    margin: 0.35em 0 1em 1.5em;
+  }
+
+  [data-reading-shape='wiki'] [data-reading-figure] figcaption {
+    font-size: 0.68em;
+    line-height: 1.4;
+  }
+
+  [data-reading-shape='wiki'] [data-reading-figure='tall'] [data-reading-figure-open] img {
+    width: 100%;
+    max-height: none;
+  }
+
+  /* A section starts below the pictures of the one before. */
+  [data-reading-shape='wiki'] article h2 {
+    clear: right;
+  }
+}
+
+/* The cover: the lead picture and up to two tiles, a wide banner under the title. */
+[data-reading-wiki-cover] {
+  display: grid;
+  gap: 3px;
+  aspect-ratio: 16 / 7;
+  margin: 1.4em 0 1.6em;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+[data-reading-wiki-cover='pair'],
+[data-reading-wiki-cover='tiles'] {
+  grid-template-columns: 1.7fr 1fr;
+}
+
+[data-reading-wiki-cover='tiles'] {
+  grid-template-rows: 1fr 1fr;
+}
+
+[data-reading-wiki-cover='tiles'] [data-reading-cover-image='lead'] {
+  grid-row: 1 / 3;
+}
+
+[data-reading-cover-image] {
+  position: relative;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  cursor: zoom-in;
+  background: var(--rd-code-bg);
+}
+
+[data-reading-cover-image] img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Portraits keep their faces: the crop leans to the top. */
+  object-position: 50% 22%;
+  transition: transform 0.4s ease;
+}
+
+[data-reading-cover-image]:hover img {
+  transform: scale(1.03);
+}
+
+[data-reading-cover-image]:focus-visible {
+  outline: 2px solid var(--rd-link);
+  outline-offset: -2px;
+}
+
+/* With a cover, the infobox card leaves out its copy of the lead picture. */
+[data-reading-wiki-cover] ~ [data-reading-wiki-top] [data-reading-wiki-image] {
+  display: none;
+}
+
 /* The infobox image opens the viewer too. */
 [data-reading-wiki-image] img {
   cursor: zoom-in;
@@ -123,7 +240,7 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   color: rgb(255 255 255 / 0.92);
-  background: rgb(12 12 14 / 0.96);
+  background: #000;
   outline: none;
   animation: reading-lightbox-in 0.18s ease-out;
 }
@@ -170,7 +287,7 @@
   display: grid;
   place-items: center;
   min-height: 0;
-  padding: 0 4.5rem;
+  padding: 0 4rem;
   overflow: hidden;
 }
 
@@ -191,7 +308,7 @@
 
 [data-reading-lightbox-zoom] img {
   max-width: 100%;
-  max-height: calc(100vh - 13rem);
+  max-height: calc(100vh - 10.5rem);
   width: auto;
   height: auto;
   object-fit: contain;
@@ -307,7 +424,8 @@
 @media (prefers-reduced-motion: reduce) {
   [data-reading-lightbox],
   [data-reading-lightbox-zoom] img,
-  [data-reading-figure-open] img {
+  [data-reading-figure-open] img,
+  [data-reading-cover-image] img {
     animation: none;
     transition: none;
   }

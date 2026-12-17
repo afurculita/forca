@@ -29,34 +29,60 @@ export function wikimediaAt(url: string, fileWidth: number, want: number): strin
   return `${root}/thumb/${path}/${width}px-${name}`
 }
 
+/** The original file behind a Wikimedia thumbnail, when an <img> can show it. */
+function wikimediaOriginal(url: string): string | null {
+  const match = THUMB.exec(url)
+  return match && SHOWABLE.test(match[2]) ? `${match[1]}/${match[2]}` : null
+}
+
 export type ReadingImage = {
-  /** The image as the page showed it: the fallback when a bigger copy fails. */
+  /** The image as the page showed it: the last fallback when a bigger copy fails. */
   key: string
   /** Sharp enough for the article column. */
   shown: string
   /** For the full-screen viewer. */
   full: string
+  /** For a tile: a gallery picture or a small cover tile. */
+  thumb: string
   caption: string
   link: string
   width: number
   height: number
 }
 
-/** A figure's sources for the column and the viewer. */
-export function imageOf(block: ReadingBlock): ReadingImage | null {
-  const src = block.src
-  if (!src) {
-    return null
-  }
-  const width = block.width ?? 0
+export type ImageSize = 'shown' | 'full' | 'thumb'
+
+/**
+ * The addresses to try in order: the wanted copy, then (on Wikimedia) the original file, which is
+ * there when a thumbnail wider than the file is refused, then the page's own copy.
+ */
+export function imageChain(image: ReadingImage, size: ImageSize): string[] {
+  const chain = [image[size], wikimediaOriginal(image.key), image.key]
+  return chain.filter((url, index): url is string => !!url && chain.indexOf(url) === index)
+}
+
+function wikiImage(src: string, width: number, height: number, big?: string): ReadingImage {
   return {
     key: src,
-    shown: wikimediaAt(src, width, 1280) ?? block.big ?? src,
-    full: wikimediaAt(src, width, 1920) ?? block.big ?? src,
-    caption: block.text,
-    link: block.link ?? '',
+    shown: wikimediaAt(src, width, 1280) ?? big ?? src,
+    full: wikimediaAt(src, width, 1920) ?? big ?? src,
+    thumb: wikimediaAt(src, width, 500) ?? big ?? src,
+    caption: '',
+    link: '',
     width,
-    height: block.height ?? 0
+    height
+  }
+}
+
+/** A figure's sources for the column, a tile and the viewer. */
+export function imageOf(block: ReadingBlock): ReadingImage | null {
+  if (!block.src) {
+    return null
+  }
+  return {
+    ...wikiImage(block.src, block.width ?? 0, block.height ?? 0, block.big),
+    caption: block.text,
+    link: block.link ?? ''
   }
 }
 
@@ -65,15 +91,7 @@ export function articleImages(article: ReadingArticle): ReadingImage[] {
   const images: ReadingImage[] = []
   const facts = article.wiki?.facts
   if (facts?.image) {
-    images.push({
-      key: facts.image,
-      shown: wikimediaAt(facts.image, 0, 960) ?? facts.image,
-      full: wikimediaAt(facts.image, 0, 1920) ?? facts.image,
-      caption: facts.caption,
-      link: '',
-      width: 0,
-      height: 0
-    })
+    images.push({ ...wikiImage(facts.image, facts.imageWidth ?? 0, 0), caption: facts.caption })
   }
   for (const block of article.blocks) {
     const image = block.kind === 'figure' ? imageOf(block) : null
@@ -83,4 +101,20 @@ export function articleImages(article: ReadingArticle): ReadingImage[] {
     }
   }
   return images
+}
+
+/** Under this width a lead picture would blur across the cover; the cover is left out. */
+const COVER_MIN_PX = 400
+
+/**
+ * A wiki's cover, like Wikiwand's: the lead picture and up to two more as tiles beside it. Empty
+ * when the lead is too small to fill it.
+ */
+export function coverImages(images: ReadingImage[]): ReadingImage[] {
+  const lead = images[0]
+  if (!lead || (lead.width > 0 && lead.width < COVER_MIN_PX)) {
+    return []
+  }
+  const tiles = images.slice(1).filter((image) => !image.width || image.width >= COVER_MIN_PX)
+  return [lead, ...tiles.slice(0, 2)]
 }

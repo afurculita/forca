@@ -5,7 +5,13 @@ import { isRecord, line, lines, str, webLink } from './reading-sanitize'
 
 export type ReadingWikiRow = { kind: 'row' | 'head'; label: string; value: string }
 
-export type ReadingWikiFacts = { image: string; caption: string; rows: ReadingWikiRow[] }
+export type ReadingWikiFacts = {
+  image: string
+  caption: string
+  /** The image file's own width when the page gave it (0 when not). */
+  imageWidth?: number
+  rows: ReadingWikiRow[]
+}
 
 /** A footnote: its text, and the cited page's address with its archive copy, when it links them. */
 export type WikiNote = { text: string; urls: string[] }
@@ -104,7 +110,9 @@ function toFacts(raw: unknown): ReadingWikiFacts | null {
   if (rows.length === 0 && !image) {
     return null
   }
-  return { image, caption: line(raw.caption, 240), rows }
+  const width = typeof raw.imageWidth === 'number' ? Math.round(raw.imageWidth) : 0
+  const imageWidth = width > 0 && width <= 50_000 ? width : 0
+  return { image, caption: line(raw.caption, 240), ...(imageWidth ? { imageWidth } : {}), rows }
 }
 
 /** The wiki extras the page sent back, or undefined when the page is not a wiki page. */

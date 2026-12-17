@@ -149,6 +149,20 @@ describe('tables, spec lists and figures', () => {
     })
     expect(figure?.link).toMatch(/\/wiki\/File:Ada\.jpg$/)
   })
+
+  it('turns a wiki gallery into one tile figure per picture', () => {
+    load(`<main><article><h1>The Long Read</h1>
+      <p>${words(60, 'Lorem')}</p>
+      <ul class="gallery mw-gallery-traditional">
+        <li class="gallerybox"><div class="thumb"><a href="/wiki/File:A.jpg"><img src="https://example.com/120px-A.jpg" data-file-width="1600" data-file-height="1200"></a></div><div class="gallerytext">First picture</div></li>
+        <li class="gallerybox"><div class="thumb"><a href="/wiki/File:B.jpg"><img src="https://example.com/120px-B.jpg" data-file-width="800" data-file-height="1000"></a></div><div class="gallerytext">Second picture</div></li>
+      </ul>
+      <p>${words(60, 'Ipsum')}</p></article></main>`)
+    const tiles = read()?.blocks.filter((block) => block.kind === 'figure') ?? []
+    expect(tiles).toHaveLength(2)
+    expect(tiles[0]).toMatchObject({ gallery: true, text: 'First picture', width: 1600 })
+    expect(tiles[1]).toMatchObject({ gallery: true, text: 'Second picture' })
+  })
 })
 
 describe('guest scripts', () => {

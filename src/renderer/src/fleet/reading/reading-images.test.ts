@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { toReadingArticle } from './reading-article'
-import { articleImages, imageOf, wikimediaAt } from './reading-images'
+import { articleImages, coverImages, imageChain, imageOf, wikimediaAt } from './reading-images'
+import type { ReadingImage } from './reading-images'
 
 const THUMB = 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Ada.jpg/250px-Ada.jpg'
 const ORIGINAL = 'https://upload.wikimedia.org/wikipedia/commons/a/ab/Ada.jpg'
@@ -69,6 +70,59 @@ describe('imageOf and articleImages', () => {
     expect(article).not.toBeNull()
     const images = article ? articleImages(article) : []
     expect(images.map((image) => image.caption)).toEqual(['One', 'Two'])
+  })
+})
+
+describe('fallbacks and the cover', () => {
+  it('tries the wanted copy, then the original file, then the page copy', () => {
+    const image = imageOf({ id: 'b1', kind: 'figure', text: '', src: THUMB, top: 0 })
+    expect(image && imageChain(image, 'full')).toEqual([
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Ada.jpg/1920px-Ada.jpg',
+      ORIGINAL,
+      THUMB
+    ])
+    expect(image?.thumb).toContain('/500px-Ada.jpg')
+    const plain = imageOf({
+      id: 'b2',
+      kind: 'figure',
+      text: '',
+      src: 'https://a.test/s.jpg',
+      top: 0
+    })
+    expect(plain && imageChain(plain, 'shown')).toEqual(['https://a.test/s.jpg'])
+  })
+
+  const pic = (key: string, width: number): ReadingImage => ({
+    key,
+    shown: key,
+    full: key,
+    thumb: key,
+    caption: '',
+    link: '',
+    width,
+    height: 0
+  })
+
+  it('makes a cover of the lead and up to two large pictures', () => {
+    const covered = coverImages([
+      pic('lead', 0),
+      pic('small', 300),
+      pic('a', 900),
+      pic('b', 0),
+      pic('c', 2000)
+    ])
+    expect(covered.map((image) => image.key)).toEqual(['lead', 'a', 'b'])
+    expect(coverImages([pic('lead', 250), pic('a', 900)])).toEqual([])
+    expect(coverImages([])).toEqual([])
+  })
+
+  it('puts the infobox picture first, sized by its file', () => {
+    const article = toReadingArticle({
+      blocks: [{ kind: 'para', text: 'Text', top: 0 }],
+      wiki: { facts: { image: THUMB, caption: 'Ada', imageWidth: 900, rows: [] } }
+    })
+    const images = article ? articleImages(article) : []
+    expect(images[0]).toMatchObject({ key: THUMB, caption: 'Ada', width: 900, shown: ORIGINAL })
   })
 })
 
