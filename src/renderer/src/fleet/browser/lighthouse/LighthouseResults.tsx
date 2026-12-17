@@ -1,5 +1,4 @@
-import { getIntlLocale } from '@/i18n/i18n'
-import { useTranslate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
   LIGHTHOUSE_CATEGORIES,
@@ -110,6 +109,7 @@ export function LighthouseResults({
   previous: LighthouseRun | null
 }): React.JSX.Element {
   const t = useTranslate()
+  const intlLocale = useIntlLocale()
   const delta = previous ? runDelta(previous, run) : null
   return (
     <div className="flex flex-col gap-3 text-[13px]" data-forca-lighthouse-results="">
@@ -146,7 +146,7 @@ export function LighthouseResults({
       <p className="text-[12px] text-muted-foreground">
         {previous
           ? t('fleet.lighthouse.comparedTo', 'Changes are from the run before, at {{time}}.', {
-              time: new Date(previous.at).toLocaleString(getIntlLocale())
+              time: new Date(previous.at).toLocaleString(intlLocale)
             })
           : t('fleet.lighthouse.firstRun', 'Run again after a change to see what it did.')}
       </p>
