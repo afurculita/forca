@@ -155,10 +155,13 @@ test('the recap bar sits above the composer, and a return writes a recap into th
   const back = visibleChat(orcaPage)
   const row = back.locator('[data-forca-session-recap-row]')
   await expect(row).toBeVisible({ timeout: 30_000 })
+  // Since 1b17ed8b4 the card is short: no prompt count and no goal, just the headline and results.
+  // The goal stays in the full recap.
   await expect(row).toContainText('since you left at')
-  await expect(row).toContainText('1 prompts')
+  await expect(row).not.toContainText('prompts')
   await expect(row).toContainText('Hello recap is answered; next, check the reply.')
-  await expect(row).toContainText('Goal: Say hello to the recap')
+  await expect(row).toContainText('Answered the hello')
+  await expect(row).not.toContainText('Goal:')
   const lastReply = await box(back.getByText('Stub reply.').last())
   expect((await box(row)).y).toBeGreaterThan(lastReply.y)
   await row.scrollIntoViewIfNeeded()
@@ -166,5 +169,7 @@ test('the recap bar sits above the composer, and a return writes a recap into th
 
   // The row opens the same full recap.
   await row.getByRole('button', { name: 'Open full recap' }).click()
-  await expect(orcaPage.getByRole('dialog').getByRole('tab', { name: 'Timeline' })).toBeVisible()
+  const fullRecap = orcaPage.getByRole('dialog')
+  await expect(fullRecap.getByRole('tab', { name: 'Timeline' })).toBeVisible()
+  await expect(fullRecap).toContainText('Goal: Say hello to the recap', { timeout: 30_000 })
 })
