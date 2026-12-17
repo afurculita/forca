@@ -244,3 +244,23 @@ doesn't need Tailscale.
   `ORCA_CLOUD_CLIENT_ID=forca-desktop` and `ORCA_RELAY_URL=https://relay.fork.works`. After a
   launcher restart: Settings, sign in once (our one-click page opens in the browser), then the
   pairing screen shows Relay as available.
+
+## Step 5 results (2026-12-17, LOCAL-348)
+
+- `forca-relay` now builds from `afurculita/forca` branch `fleet` through the same GitHub App source
+  as `forca-relay-auth` (`old-fashioned-orangutan`), commit `HEAD`. Base `/cloud`, Dockerfile
+  `apps/relay/Dockerfile`, env vars, the volume at `/home/node` and `https://relay.fork.works` are
+  unchanged. `cloud/` on `fleet` was identical to the old pin `1744fa683`, so the code did not
+  change.
+- Auto-deploy on push is on for both apps, with watch paths: `forca-relay` watches `cloud/**`,
+  `forca-relay-auth` watches `fleet/relay-auth/**`. Coolify gets pushes from the GitHub App's
+  webhook (no repo webhook, no new GitHub permissions); `forca-relay-auth` already redeployed this
+  way on the 16:55 push. Coolify matches a push by the GitHub repo id, which the API cannot set; the
+  first deploy from the new source filled it in (`1491470304`).
+- Hand deploy at `4a07d244e`: new container 17:16:22, `listening on https://relay.fork.works`;
+  `assignment granted lane=sticky hinted=true host=83fe26218378 cell=combined` at 17:16:34; then
+  metrics with `"controls":1`. `/health` 200, `/ready` 200 `{"ok":true}`. The SQLite file (made
+  11:06) stayed on the same volume, with both phone credentials (`relay_devices` = 2).
+- To see auto-deploy work: push a commit to `fleet` that touches `cloud/` (or `fleet/relay-auth/`).
+  Coolify's deployment list for that app shows a new webhook deployment at that commit, and the
+  container image tag becomes the new commit. A push that touches neither starts no deploy.
