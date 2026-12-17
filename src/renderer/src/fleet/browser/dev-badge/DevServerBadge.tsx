@@ -50,6 +50,7 @@ import { StableAddressCopyItems } from '../stable-hosts/StableAddressCopyItems'
 import { PhoneQrDialog, PhoneQrMenuItem } from '../phone-qr/PhoneQrDialog'
 import { PublicLinkChip, PublicLinkMenuItem } from '../public-link/PublicLinkChip'
 import { PublicLinkDialog } from '../public-link/PublicLinkDialog'
+import { LighthouseDialog, LighthouseMenuItem } from '../lighthouse/LighthouseDialog'
 import { buildWatchHint } from '../../../../../shared/fleet/build-status'
 import { useBuildStatus } from '../build-status/build-status-store'
 import {
@@ -345,6 +346,7 @@ export function DevServerBadge({
             kind={kind}
           />
           <PublicLinkMenuItem browserPageId={browserPageId} port={port} />
+          <LighthouseMenuItem browserPageId={browserPageId} worktreeId={worktreeId} url={url} />
           <DropdownMenuSeparator />
           <PageCheckMenuItem />
         </DropdownMenuContent>
@@ -355,6 +357,7 @@ export function DevServerBadge({
       <ResetSiteDialog browserPageId={browserPageId} />
       <PhoneQrDialog browserPageId={browserPageId} />
       <PublicLinkDialog browserPageId={browserPageId} />
+      <LighthouseDialog browserPageId={browserPageId} />
     </span>
   )
 }

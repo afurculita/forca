@@ -2,6 +2,7 @@ import type { FleetAppRoutes } from './app-routes'
 import type { FleetAppStatesApi } from './app-states'
 import type { FleetTabNetworkApi } from './tab-network'
 import type { FleetOtherBrowsersApi } from './other-browsers'
+import type { FleetLighthouseApi } from './lighthouse'
 import type { FleetPublicLinkApi } from './public-link'
 import type { FleetStableHostTarget, StableAddressScheme } from './stable-hosts'
 
@@ -85,4 +86,6 @@ export type FleetDevServerApi = {
   otherBrowsers: FleetOtherBrowsersApi
   /** Share the server on the internet through a Cloudflare quick tunnel (LOCAL-282). */
   publicLink: FleetPublicLinkApi
+  /** Lighthouse in a separate headless Chrome, with the last runs per page (LOCAL-280). */
+  lighthouse: FleetLighthouseApi
 }

@@ -44,6 +44,7 @@ import {
 import { tabRequestsApi } from './tab-requests-api'
 import { screenSizesApi } from './screen-sizes-api'
 import { otherBrowsersApi } from './other-browsers-api'
+import { lighthouseApi } from './lighthouse-api'
 import { publicLinkApi } from './public-link-api'
 import { FLEET_PAGE_CHECK_CHANNELS } from '../../shared/fleet/page-check'
 import {
@@ -162,7 +163,8 @@ export const fleetApi: FleetApi = {
       screenSizes: screenSizesApi
     },
     otherBrowsers: otherBrowsersApi,
-    publicLink: publicLinkApi
+    publicLink: publicLinkApi,
+    lighthouse: lighthouseApi
   },
   tabChat: {
     onSendAsk: (listener) => {
