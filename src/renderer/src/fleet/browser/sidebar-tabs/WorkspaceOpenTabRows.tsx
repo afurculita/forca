@@ -1,12 +1,10 @@
 import React from 'react'
-import { useAppStore } from '@/store/index'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
-import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 import type { AppState } from '@/store/types'
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { SpaceId } from '../../spaces/spaces-model'
-import { spaceOfWorktree } from '../../spaces/space-data'
+import { useSpaceCatalog } from '../../spaces/space-data'
 import { paneTabKindOf, type PaneTabKind } from '../../pane-tab-kinds/pane-tab-kinds'
 import { useChatTabOwners } from '../../chat-rooms/tab-owner-store'
 import { useChatRooms } from '../../chat-rooms/chat-room-store'
@@ -73,10 +71,13 @@ export function useWorkspaceOpenTabs(
   const owners = useChatTabOwners((state) => state.byWorkspace)
   const rooms = useChatRooms((state) => state.rooms)
   const active = useAppStoreKey('activeWorktreeId', (id) => id)
-  // Read when the workspace in use changes; space membership and names rarely change otherwise.
-  const state = useAppStore.getState()
-  const listed = Boolean(active) && spaceOfWorktree(state, active) === space
-  const name = listed && active ? (findWorktreeById(state, active)?.displayName ?? '') : ''
+  // The space catalog follows membership and names; a folder workspace has no worktree name.
+  const catalog = useSpaceCatalog()
+  const listed = active ? catalog.spaceOf.get(active) === space : false
+  const entry = listed
+    ? catalog.bySpace.get(space)?.find((workspace) => workspace.id === active)
+    : undefined
+  const name = entry && !entry.folder ? entry.displayName : ''
   // One string, so the list redraws only when a row changes.
   const json = useAppStoreFields(
     [

@@ -1,7 +1,7 @@
 // Forca fork: "while you were away" (fleet/plans/session-recap.md, D). Remembers the newest message
 // you saw in each chat and when. Coming back after the chosen minutes with new messages since then
 // writes a recap row into the chat: the facts of only the new part, and a short summary of it.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
 import type { SessionRecapConfig } from '../../../../shared/fleet/session-recap/session-recap-types'
 import { sessionRecapErrorText, type SessionRecapClient } from './session-recap-client'
@@ -55,8 +55,8 @@ export function useSessionRecapAway(input: {
   // Keyed by the absence it describes, so an older one never shows for a newer return.
   const [answer, setAnswer] = useState<{ after: string; error: string | null } | null>(null)
   const [writing, setWriting] = useState(false)
-  const latest = useRef(messages)
-  latest.current = messages
+  // The rows on screen when the effect runs; reading them does not re-run it.
+  const currentMessages = useEffectEvent(() => messages)
 
   // Coming into view: compare with what was seen last time, before marking the new rows seen.
   useEffect(() => {
@@ -64,7 +64,7 @@ export function useSessionRecapAway(input: {
       return
     }
     const seen = readSeen(sessionId)
-    const rows = latest.current
+    const rows = currentMessages()
     const last = rows.at(-1)?.id
     const minutes = config.awayMinutes
     if (

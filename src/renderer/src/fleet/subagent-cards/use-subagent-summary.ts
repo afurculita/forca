@@ -1,6 +1,6 @@
 // Forca fork: the Haiku line on each subagent card. One model call at a time per subagent; while it
 // runs, a new summary at most every REFRESH_MS; once it ends, one more for its result.
-import { useEffect, useReducer, useRef } from 'react'
+import { useEffect, useEffectEvent, useSyncExternalStore } from 'react'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { NativeChatSubagentEntry } from '../../../../shared/native-chat/native-chat-types'
@@ -24,6 +24,13 @@ let pausedUntil = 0
 function notify(): void {
   for (const listener of listeners) {
     listener()
+  }
+}
+
+function subscribeSlots(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
   }
 }
 
@@ -83,18 +90,12 @@ export function useSubagentSummary(
   target: RuntimeClientTarget,
   entry: NativeChatSubagentEntry
 ): { text: string | null; busy: boolean } {
-  const [, rerender] = useReducer((count: number) => count + 1, 0)
-  useEffect(() => {
-    listeners.add(rerender)
-    return () => {
-      listeners.delete(rerender)
-    }
-  }, [])
-  const targetRef = useRef(target)
-  targetRef.current = target
-  const entryRef = useRef(entry)
-  entryRef.current = entry
-  const slot = slots.get(entry.id)
+  // Each change replaces the slot object, so the snapshot is stable until this subagent's changes.
+  const slot = useSyncExternalStore(subscribeSlots, () => slots.get(entry.id))
+  // Asks with the target and entry of the moment the timer fires.
+  const request = useEffectEvent(() => {
+    void requestSummary(target, entry, subagentSummaryKey(entry))
+  })
   const key = subagentSummaryKey(entry)
   const hasMessage = Boolean(entry.lastMessage?.trim())
   const busy = slot?.busy ?? false
@@ -112,11 +113,7 @@ export function useSubagentSummary(
     )
     const timer = setTimeout(() => {
       if (Date.now() >= pausedUntil) {
-        void requestSummary(
-          targetRef.current,
-          entryRef.current,
-          subagentSummaryKey(entryRef.current)
-        )
+        request()
       }
     }, wait)
     return () => clearTimeout(timer)

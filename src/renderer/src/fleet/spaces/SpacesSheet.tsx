@@ -121,7 +121,7 @@ function SpaceCard({
     count: workspaces,
     defaultValue_one: '{{count}} workspace'
   })
-  const draggable = useSpaceDraggable(space, 'sheet')
+  const { ref: dragRef, listeners: dragListeners } = useSpaceDraggable(space, 'sheet')
   const last = status?.lastActivityAt ?? 0
   const quiet = last > 0 ? `${counts} · ${formatUiRelativeTime(last - now)}` : counts
   const sub =
@@ -134,8 +134,8 @@ function SpaceCard({
     <div className="group/card relative min-w-0">
       <SpaceMenu space={space} spaceIds={spaceIds}>
         <button
-          ref={draggable.ref}
-          {...draggable.listeners}
+          ref={dragRef}
+          {...dragListeners}
           type="button"
           tabIndex={-1}
           data-forca-space-sheet-card={space.id}
