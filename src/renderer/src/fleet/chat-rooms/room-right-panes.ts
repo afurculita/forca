@@ -1,5 +1,15 @@
-import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import { findRoomSplit, layoutLeaves, type ChatRoomPanes } from './chat-room-model'
+import type {
+  Tab,
+  TabGroup,
+  TabGroupLayoutNode
+} from '../../../../shared/workspace-layout/tab-groups/tab-types'
+import {
+  chatSideView,
+  findRoomSplit,
+  layoutLeaves,
+  type ChatRoomData,
+  type ChatRoomPanes
+} from './chat-room-model'
 import type { RoomBottomPane } from './room-bottom-pane-store'
 import { chatKeyForTab } from './tab-owner-resolve'
 
@@ -103,4 +113,27 @@ export function roomHiddenPaneIds(input: {
   })
   const folded = bottom?.folded ? liveBottomPane(layout, view, bottom.groupId) : null
   return folded ? [...hidden, folded] : hidden
+}
+
+/**
+ * Whether a tab bound for `landing` is opened on a chat's right side: its right pane, or a pane the
+ * room made there (`ownPanes`). Such a tab stays in the room, so no "Browsers" pane pulls it away.
+ */
+export function isChatRoomSidePane(
+  input: { groups: readonly TabGroup[]; tabs: readonly Tab[]; landing: string },
+  data: ChatRoomData,
+  ownPanes: Readonly<Record<string, readonly string[]>>
+): boolean {
+  const worktreeId = input.groups[0]?.worktreeId
+  const side = worktreeId
+    ? chatSideView(
+        {
+          groupsByWorktree: { [worktreeId]: input.groups },
+          unifiedTabsByWorktree: { [worktreeId]: input.tabs }
+        },
+        data,
+        worktreeId
+      )
+    : null
+  return !!side && (side.right === input.landing || !!ownPanes[side.chat]?.includes(input.landing))
 }

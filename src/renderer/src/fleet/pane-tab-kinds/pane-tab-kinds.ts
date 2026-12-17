@@ -5,7 +5,9 @@ import type {
   TabGroup
 } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { chatRoomRightPane } from '../chat-rooms/chat-room-model'
+import { isChatRoomSidePane } from '../chat-rooms/room-right-panes'
 import { useChatRooms } from '../chat-rooms/chat-room-store'
+import { useRoomOwnPanes } from '../chat-rooms/room-own-panes-store'
 
 /** The tab kinds a split pane can be limited to. A new kind of view adds one row here and in paneTabKindOf. */
 export type PaneTabKind = 'terminal' | 'chat' | 'browser' | 'file' | 'simulator'
@@ -161,6 +163,17 @@ export function pickPaneForKind(input: {
   )
   if (roomRight && paneTakesKind(groups, roomRight, kind)) {
     return roomRight
+  }
+  // A tab opened on a room's right side (+ in its header, a link in its page) stays in the room.
+  if (
+    paneTakesKind(groups, landing, kind) &&
+    isChatRoomSidePane(
+      { groups, tabs: input.tabs, landing },
+      useChatRooms.getState(),
+      useRoomOwnPanes.getState().byRoom
+    )
+  ) {
+    return undefined
   }
   if (paneClaimsKind(groups, landing, kind)) {
     return undefined

@@ -27,7 +27,7 @@ import {
   type ChatRoomData
 } from './chat-room-model'
 import { parseChatRoomData, pruneChatRooms } from './chat-room-saved'
-import { neighbourRightPane, roomRightPanes } from './room-right-panes'
+import { isChatRoomSidePane, neighbourRightPane, roomRightPanes } from './room-right-panes'
 
 const W = 'wt-1'
 
@@ -183,6 +183,21 @@ describe('chatRoomRightPane', () => {
   it('leaves chats and tabs bound elsewhere alone', () => {
     expect(chatRoomRightPane({ groups, tabs, landing: 'L', isChat: true }, data)).toBeUndefined()
     expect(chatRoomRightPane({ groups, tabs, landing: 'R', isChat: false }, data)).toBeUndefined()
+  })
+})
+
+describe('isChatRoomSidePane', () => {
+  it("is true for the room's right pane and the panes the room made, and false elsewhere", () => {
+    const withPages = [...groups, group('P', null, [])]
+    const side = (landing: string, own: Record<string, string[]> = {}) =>
+      isChatRoomSidePane({ groups: withPages, tabs, landing }, data, own)
+    expect(side('R')).toBe(true)
+    expect(side('P')).toBe(false)
+    expect(side('P', { 'tab:chatA': ['P'] })).toBe(true)
+    expect(side('L')).toBe(false)
+    expect(
+      isChatRoomSidePane({ groups: withPages, tabs, landing: 'R' }, { ...data, panes: {} }, {})
+    ).toBe(false)
   })
 })
 
