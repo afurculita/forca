@@ -40,7 +40,8 @@ export async function openLocalSiteWithBadge(
   page: Page,
   electronApp: ElectronApplication,
   port: number,
-  folderName: string
+  folderName: string,
+  files: Record<string, string> = {}
 ): Promise<LocalSite> {
   await waitForSessionReady(page)
   await dismissSetupScriptPrompts(page)
@@ -54,6 +55,9 @@ export async function openLocalSiteWithBadge(
   const site = path.join(worktreePath, folderName)
   mkdirSync(site, { recursive: true })
   writeFileSync(path.join(site, 'index.html'), '<!doctype html><title>Local app</title><p>app</p>')
+  for (const [name, text] of Object.entries(files)) {
+    writeFileSync(path.join(site, name), text)
+  }
   const stop = (): void => {
     stopServer(port)
     rmSync(site, { recursive: true, force: true })
