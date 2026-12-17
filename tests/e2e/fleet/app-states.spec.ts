@@ -9,7 +9,7 @@ import {
   runInPage,
   setPageCookie,
   type LocalSite
-} from './local-site-helpers'
+} from './local-site-pages'
 
 // Forca fork only (LOCAL-270): the dev badge saves a local page's cookies and storage under a
 // name, and restoring it clears the page's state, writes the saved one back and reloads.
