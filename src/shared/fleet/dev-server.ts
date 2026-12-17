@@ -10,7 +10,8 @@ export const FLEET_DEV_SERVER_CHANNELS = {
   shellIdle: 'fleet:devServer:shellIdle',
   hostIsThisMac: 'fleet:devServer:hostIsThisMac',
   portClash: 'fleet:devServer:portClash',
-  guess: 'fleet:devServer:guess'
+  guess: 'fleet:devServer:guess',
+  lanAddress: 'fleet:devServer:lanAddress'
 } as const
 
 /** The command that likely starts a workspace's dev server, read from its project files (LOCAL-261). */
@@ -77,6 +78,8 @@ export type FleetDevServerApi = {
   appStates: FleetAppStatesApi
   /** One tab's network speed, set from its page menu (LOCAL-273). */
   tabNetwork: FleetTabNetworkApi
+  /** This computer's IPv4 address on the local network (Wi-Fi first), or null (LOCAL-281). */
+  lanAddress: () => Promise<string | null>
   /** Open the page in another installed browser (LOCAL-283). */
   otherBrowsers: FleetOtherBrowsersApi
 }

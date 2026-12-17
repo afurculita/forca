@@ -132,6 +132,7 @@ export const fleetApi: FleetApi = {
       return () => ipcRenderer.removeListener(FLEET_DEV_SERVER_CHANNELS.portClash, handler)
     },
     guess: (folder) => ipcRenderer.invoke(FLEET_DEV_SERVER_CHANNELS.guess, folder),
+    lanAddress: () => ipcRenderer.invoke(FLEET_DEV_SERVER_CHANNELS.lanAddress),
     appRoutes: (folder, browserPageId) =>
       ipcRenderer.invoke(FLEET_APP_ROUTES_CHANNEL, folder, browserPageId),
     appStates: {

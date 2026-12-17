@@ -1,4 +1,5 @@
 import { readlink } from 'node:fs/promises'
+import { networkInterfaces } from 'node:os'
 import { runProcess } from '@orca/process-host'
 import { BrowserWindow, ipcMain } from 'electron'
 import { listRegisteredPtys } from '../../memory/pty-registry'
@@ -19,6 +20,7 @@ import { readAppRoutes } from './app-routes'
 import { registerAppStateIpc } from './app-states/app-state-ipc'
 import { registerTabNetworkIpc } from './tab-network/tab-network-ipc'
 import { registerOtherBrowsersIpc } from './other-browsers'
+import { pickLanAddress } from '../../../shared/fleet/phone-qr'
 import { FLEET_APP_ROUTES_CHANNEL } from '../../../shared/fleet/app-routes'
 
 const PS_TIMEOUT_MS = 3_000
@@ -122,6 +124,14 @@ export function registerDevServerInfoIpc(): void {
   registerAppStateIpc()
   // Per-tab network speed (LOCAL-273).
   registerTabNetworkIpc()
+  // The dev badge's phone QR code: this Mac's address on the Wi-Fi (LOCAL-281).
+  ipcMain.handle(FLEET_DEV_SERVER_CHANNELS.lanAddress, () =>
+    pickLanAddress(
+      Object.entries(networkInterfaces()).flatMap(([name, entries]) =>
+        (entries ?? []).map((entry) => ({ ...entry, name }))
+      )
+    )
+  )
   // Open the page in another installed browser (LOCAL-283).
   registerOtherBrowsersIpc()
   // A server that failed on a taken port: every window may hold its terminal (LOCAL-260).
