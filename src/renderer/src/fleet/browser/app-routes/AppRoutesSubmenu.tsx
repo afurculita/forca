@@ -109,7 +109,7 @@ function RouteList(props: Props): React.JSX.Element {
       {visited.length > 0 ? (
         <>
           {routes && routes.length > 0 ? <DropdownMenuSeparator /> : null}
-          <DropdownMenuLabel className="text-muted-foreground">
+          <DropdownMenuLabel>
             {t('fleet.appRoutes.visited', 'Visited on this server')}
           </DropdownMenuLabel>
           {visited.map((entry) => (
@@ -142,7 +142,7 @@ export function AppRoutesSubmenu(props: Props): React.JSX.Element {
         <Route />
         {t('fleet.appRoutes.menu', 'Go to route')}
       </DropdownMenuSubTrigger>
-      <DropdownMenuSubContent className="max-h-80 w-64 overflow-y-auto">
+      <DropdownMenuSubContent className="scrollbar-sleek max-h-80 w-64 overflow-y-auto">
         <RouteList {...props} />
       </DropdownMenuSubContent>
     </DropdownMenuSub>
