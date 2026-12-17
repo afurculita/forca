@@ -2,6 +2,7 @@ import type { FleetAppRoutes } from './app-routes'
 import type { FleetAppStatesApi } from './app-states'
 import type { FleetTabNetworkApi } from './tab-network'
 import type { FleetOtherBrowsersApi } from './other-browsers'
+import type { FleetPublicLinkApi } from './public-link'
 import type { FleetStableHostTarget, StableAddressScheme } from './stable-hosts'
 
 /** IPC for the dev badge in the address bar (LOCAL-255): facts about a local server's process. */
@@ -82,4 +83,6 @@ export type FleetDevServerApi = {
   lanAddress: () => Promise<string | null>
   /** Open the page in another installed browser (LOCAL-283). */
   otherBrowsers: FleetOtherBrowsersApi
+  /** Share the server on the internet through a Cloudflare quick tunnel (LOCAL-282). */
+  publicLink: FleetPublicLinkApi
 }

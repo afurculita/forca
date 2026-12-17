@@ -20,6 +20,7 @@ import { readAppRoutes } from './app-routes'
 import { registerAppStateIpc } from './app-states/app-state-ipc'
 import { registerTabNetworkIpc } from './tab-network/tab-network-ipc'
 import { registerOtherBrowsersIpc } from './other-browsers'
+import { registerPublicLinkIpc } from './public-link/public-link-ipc'
 import { pickLanAddress } from '../../../shared/fleet/phone-qr'
 import { FLEET_APP_ROUTES_CHANNEL } from '../../../shared/fleet/app-routes'
 
@@ -134,6 +135,8 @@ export function registerDevServerInfoIpc(): void {
   )
   // Open the page in another installed browser (LOCAL-283).
   registerOtherBrowsersIpc()
+  // Public link through a Cloudflare quick tunnel (LOCAL-282).
+  registerPublicLinkIpc()
   // A server that failed on a taken port: every window may hold its terminal (LOCAL-260).
   setFleetPortClashSink((event) => {
     for (const window of BrowserWindow.getAllWindows()) {

@@ -42,6 +42,7 @@ import {
 import { tabRequestsApi } from './tab-requests-api'
 import { screenSizesApi } from './screen-sizes-api'
 import { otherBrowsersApi } from './other-browsers-api'
+import { publicLinkApi } from './public-link-api'
 import { FLEET_PAGE_CHECK_CHANNELS } from '../../shared/fleet/page-check'
 import {
   FLEET_PAGE_ERROR_CHANNELS,
@@ -158,7 +159,8 @@ export const fleetApi: FleetApi = {
       requests: tabRequestsApi,
       screenSizes: screenSizesApi
     },
-    otherBrowsers: otherBrowsersApi
+    otherBrowsers: otherBrowsersApi,
+    publicLink: publicLinkApi
   },
   tabChat: {
     onSendAsk: (listener) => {
