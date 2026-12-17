@@ -24,6 +24,7 @@ import {
 } from '../../shared/fleet/tab-chat/terminal-send-approval'
 import { FLEET_AGENT_WHEEL_CHANNELS } from '../../shared/fleet/browser-agent-wheel'
 import { FLEET_PAGE_FREEZE_CHANNELS } from '../../shared/fleet/browser-page-freeze'
+import { fleetAdblockApi } from './fleet-adblock-api'
 import { FLEET_SPACE_SWIPE_CHANNELS } from '../../shared/fleet/spaces/space-swipe'
 import { FLEET_SPACE_FOLDER_CHANNELS } from '../../shared/fleet/spaces/space-folders-ipc'
 import {
@@ -220,6 +221,7 @@ export const fleetApi: FleetApi = {
     setKeptLoaded: (browserPageIds) =>
       ipcRenderer.send(FLEET_PAGE_FREEZE_CHANNELS.setKeptLoaded, browserPageIds)
   },
+  adblock: fleetAdblockApi,
   spaces: {
     onSwipe: (listener) => {
       const handler = (_event: IpcRendererEvent, update: HistorySwipeUpdate): void =>

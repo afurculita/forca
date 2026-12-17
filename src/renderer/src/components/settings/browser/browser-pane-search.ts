@@ -9,6 +9,7 @@ import { getBrowserExtensionsSearchEntry } from './extensions/browser-extensions
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 // Forca fork: the reading view group.
 import { getReadingSettingsSearchEntries } from '@/fleet/reading/settings/reading-settings-search'
+import { getAdblockSettingsSearchEntries } from '@/fleet/adblock/settings/adblock-settings-search'
 
 const getMacBrowserPaneSearchEntries = createLocalizedCatalog(() =>
   getBrowserPaneSearchEntries({ isMac: true })
@@ -57,6 +58,7 @@ export const getBrowserPaneCombinedSearchEntries = createLocalizedCatalog(
     ...getRemoteBrowserPaneSearchEntries(),
     getBrowserPasswordsSearchEntry(),
     getBrowserExtensionsSearchEntry(),
-    ...getReadingSettingsSearchEntries() // Forca fork: the reading view group.
+    ...getReadingSettingsSearchEntries(), // Forca fork: the reading view group.
+    ...getAdblockSettingsSearchEntries() // Forca fork: the ad blocking group.
   ]
 )

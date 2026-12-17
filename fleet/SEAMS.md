@@ -801,6 +801,22 @@ remembered sites. All of it is in `src/renderer/src/fleet/reading/settings/`.
 | `src/renderer/src/components/settings/page/settings-interface-primary-section-renderers.tsx` | in `renderBrowserSettingsSection`, `<ReadingSetting />` after `<BrowserPane>` in a fragment, plus its import | Re-add it after the Browser page; `BrowserPane.tsx` is at its 400-line limit. |
 | `src/renderer/src/components/settings/browser/browser-pane-search.ts`                        | `...getReadingSettingsSearchEntries()` at the end of `getBrowserPaneCombinedSearchEntries`, plus its import  | Re-add it; without it search does not find the rows.                          |
 
+## Ad blocking (fleet/plans/adblock.md)
+
+Brave's engine (adblock-rust, prebuilt in `resources/fleet/adblock/<platform>-<arch>/adblock.node`
+by `fleet/adblock/build-engine.sh`) blocks requests, hides elements and runs page scripts in every
+browser-tab session. Our code is in `src/main/fleet/adblock/`, `src/preload/fleet/adblock-page.ts`,
+`src/renderer/src/fleet/adblock/` and `src/shared/fleet/adblock/`.
+
+| Upstream file                                                                                | Change                                                                                                                                                 | On conflict                                                              |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| `src/main/browser/sessions/requests/browser-session-request-decisions.ts`                    | `setFleetBeforeRequestCheck` and one `??` in `answerBrowserSessionBeforeRequest`, so the blocker answers before the extension decider                  | Keep the check first; it returns null to let the decider run             |
+| `src/main/browser/sessions/partition-policies/browser-session-partition-policies.ts`         | `installAdblockSession(sess)` after the certificate guard (not for `permissions: 'deny'` sessions), `removeAdblockSession(sess)` in the clear function | Keep both calls; the install holds the request gate while blocking is on |
+| `config/build-plugins/sandboxed-script-bundles.ts`                                           | One `GUEST_PRELOADS` entry for `fleet-adblock-preload.js`                                                                                              | Re-add the entry                                                         |
+| `src/renderer/src/components/browser-pane/assemble-chrome/browser-page-toolbar.tsx`          | `<AdblockShieldButton>` before `<PageReadButton>`                                                                                                      | Re-add the line and its import                                           |
+| `src/renderer/src/components/settings/page/settings-interface-primary-section-renderers.tsx` | `<AdblockSetting />` after `<ReadingSetting />`                                                                                                        | Re-add it                                                                |
+| `src/renderer/src/components/settings/browser/browser-pane-search.ts`                        | `...getAdblockSettingsSearchEntries()`                                                                                                                 | Re-add it                                                                |
+
 ## Adding a new seam
 
 A commit that changes an upstream file adds its row here, in the same commit, and its message ends
