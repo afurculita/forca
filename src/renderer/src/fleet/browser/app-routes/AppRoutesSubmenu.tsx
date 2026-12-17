@@ -142,8 +142,10 @@ export function AppRoutesSubmenu(props: Props): React.JSX.Element {
         <Route />
         {t('fleet.appRoutes.menu', 'Go to route')}
       </DropdownMenuSubTrigger>
-      <DropdownMenuSubContent className="scrollbar-sleek max-h-80 w-64 overflow-y-auto">
-        <RouteList {...props} />
+      <DropdownMenuSubContent className="w-64">
+        <div className="scrollbar-sleek max-h-80 overflow-y-auto">
+          <RouteList {...props} />
+        </div>
       </DropdownMenuSubContent>
     </DropdownMenuSub>
   )
