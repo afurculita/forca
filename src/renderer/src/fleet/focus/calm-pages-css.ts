@@ -43,11 +43,7 @@ export function startCalmPagesCss(): () => void {
     }
   }
   sync()
-  const stopPages = useAppStore.subscribe((state, before) => {
-    if (state.browserPagesByWorkspace !== before.browserPagesByWorkspace) {
-      sync()
-    }
-  })
+  const stopPages = useAppStore.subscribeKeys(['browserPagesByWorkspace'], sync)
   const stopCalm = useCalm.subscribe((state, before) => {
     if (state.sites !== before.sites) {
       sync()
