@@ -74,10 +74,11 @@ test('a paper shows its abstract, key result, figures and glossary', async ({ or
     await expect(view).toBeVisible()
     await expect(view.locator('figure[data-reading-block] img')).toHaveCount(3)
 
-    // The glossary is model text, marked AI; each term goes to where it is first used.
+    // The glossary has a plain label (no AI mark); each term goes to where it is first used.
     await toTop(view)
     const glossary = view.locator('[data-reading-glossary]')
-    await expect(glossary.locator('[data-reading-ai]')).toContainText('AI')
+    await expect(glossary.locator('[data-reading-ai]')).toContainText('Glossary')
+    await expect(glossary.locator('[data-reading-ai]')).not.toContainText('AI')
     await glossary.locator('summary').click()
     const terms = glossary.locator('[data-reading-term]')
     await expect(terms).toHaveCount(2)

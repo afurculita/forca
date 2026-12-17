@@ -255,7 +255,7 @@ test('a wiki article reads with its infobox, footnotes and link peeks', async ({
     await earlyButton.click()
     const box = view.locator('[data-reading-simpler]')
     await expect(box).toHaveCount(1)
-    await expect(box).toContainText('In simpler words · AI')
+    await expect(box).toContainText('In simpler words')
     await expect(box.locator('p').first()).toHaveText(
       'In simple words, Early life tells how Ada grew up.'
     )

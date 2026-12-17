@@ -25,7 +25,7 @@ export function ReadingTimeline({
   const toSource = t('fleet.reading.toSource', 'Go to where this comes from')
   return (
     <section data-reading-timeline="">
-      <ReadingAiLabel>{t('fleet.reading.timeline', 'Timeline · AI')}</ReadingAiLabel>
+      <ReadingAiLabel>{t('fleet.reading.timeline', 'Timeline')}</ReadingAiLabel>
       <ol>
         {shown.map((entry) => (
           <li key={`${entry.date}-${entry.from}`}>

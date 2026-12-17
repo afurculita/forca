@@ -25,10 +25,10 @@ export const getReadingSettingsEntriesByKey = createLocalizedCatalog(
       },
       shaping: {
         targetSectionId: 'reading-shaping',
-        title: translate('fleet.reading.settings.shaping', 'Arrange pages with AI'),
+        title: translate('fleet.reading.settings.shaping', 'Arrange pages for reading'),
         description: translate(
           'fleet.reading.settings.shapingDescription',
-          'A fast model picks the layout, a short summary and what to fold. Off: the view uses only the page’s own text and sends nothing. Simpler and ✦ Ask still work when you use them.'
+          'A fast model picks the layout, a short summary and what to fold. Off: the view uses only the page’s own text and sends nothing. Simpler and Ask still work when you use them.'
         ),
         keywords: [
           ...translateSearchKeyword('fleet.reading.settings.searchSummary', 'summary'),

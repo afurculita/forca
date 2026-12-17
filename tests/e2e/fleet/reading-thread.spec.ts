@@ -194,7 +194,7 @@ test('a Hacker News thread reads as a calm comment tree', async ({ orcaPage }) =
     await scroller.evaluate((node) => node.scrollTo(0, 0))
     const bullets = view.locator('[data-reading-summary-item]')
     await expect(bullets).toHaveCount(2)
-    await expect(view.locator('[data-reading-ai]')).toHaveText('AI summary')
+    await expect(view.locator('[data-reading-ai]')).toHaveText('Summary')
     const lifted = view.locator('[data-thread-lifted]')
     await expect(lifted).toContainText('Best answer')
     await expect(lifted.locator('[data-thread-author]')).toHaveText('hal')

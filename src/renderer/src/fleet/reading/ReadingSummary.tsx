@@ -33,9 +33,7 @@ export function ReadingSummary({
       className="mb-9 rounded-lg border border-[color:var(--rd-rule)] px-4 py-3"
     >
       <ReadingAiLabel>
-        {facts
-          ? t('fleet.reading.keyFacts', 'Key facts · AI')
-          : t('fleet.reading.aiSummary', 'AI summary')}
+        {facts ? t('fleet.reading.keyFacts', 'Key facts') : t('fleet.reading.aiSummary', 'Summary')}
       </ReadingAiLabel>
       <ul className="m-0 list-none p-0">
         {items.map((entry) => (
