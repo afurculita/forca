@@ -38,9 +38,7 @@ export function TabEmulationSubmenu({
       </DropdownMenuSubTrigger>
       <DropdownMenuPortal>
         <DropdownMenuSubContent data-browser-page-menu-id={browserPageId}>
-          <DropdownMenuLabel className="text-xs text-muted-foreground">
-            {t('fleet.tabEmulation.scheme', 'Color scheme')}
-          </DropdownMenuLabel>
+          <DropdownMenuLabel>{t('fleet.tabEmulation.scheme', 'Color scheme')}</DropdownMenuLabel>
           <DropdownMenuRadioGroup
             value={emulation.colorScheme ?? UNSET}
             onValueChange={(value) =>
@@ -73,7 +71,7 @@ export function TabEmulationSubmenu({
             {t('fleet.tabEmulation.forcedColors', 'High contrast (forced colors)')}
           </DropdownMenuCheckboxItem>
           <DropdownMenuSeparator />
-          <DropdownMenuLabel className="text-xs text-muted-foreground">
+          <DropdownMenuLabel>
             {t('fleet.tabEmulation.language', 'Language (reloads the page)')}
           </DropdownMenuLabel>
           <DropdownMenuRadioGroup
