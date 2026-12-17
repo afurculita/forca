@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { parseReadingSites, setSiteLook, setSiteMode, setSiteShape } from '../reading-sites'
 import { DEFAULT_SITE_LOOK, parseSiteLook, stepSiteSize } from './site-look'
 import { SITE_RECIPES, siteRecipeFor } from './site-theme-recipes'
-import { activeSiteTheme } from './site-theme-state'
+import { activeSiteTheme, siteModeOf } from './site-theme-state'
 
 describe('siteRecipeFor', () => {
   it('finds the recipes made for a site', () => {
@@ -136,5 +136,18 @@ describe('more recipes', () => {
     const css = SITE_RECIPES.hackernews.css({ ...SITE_RECIPES.hackernews.defaults, size: 16 })
     expect(css).toContain('.titleline { font-size: 17px')
     expect(css).toContain('.fatitem .titleline { font-size: 19px')
+  })
+})
+
+describe('siteModeOf', () => {
+  it('reads how a remembered site shows from its record', () => {
+    expect(siteModeOf('example.com', { auto: true, at: 1 })).toBe('reader')
+    expect(siteModeOf('example.com', { auto: false, at: 1 })).toBe('original')
+    expect(siteModeOf('example.com', { auto: false, theme: true, at: 1 })).toBe('theme')
+    // A recipe site the person left alone shows its theme; turned off, the original.
+    expect(siteModeOf('news.ycombinator.com', { auto: false, at: 1 })).toBe('theme')
+    expect(siteModeOf('news.ycombinator.com', { auto: false, theme: false, at: 1 })).toBe(
+      'original'
+    )
   })
 })

@@ -75,6 +75,17 @@ test('the reading view settings turn it and its AI layout off, and forget sites'
     await shot(orcaPage, 'reading-settings-dark.png')
     await orcaPage.evaluate(() => window.__store!.getState().updateSettings({ theme: 'light' }))
 
+    // The row picks how the site shows, like "Aa" in the address bar (LOCAL-342).
+    const mode = (value: string) =>
+      siteRow.locator(`[data-reading-look="site-mode-${HOST}-${value}"]`)
+    await expect(mode('original')).toHaveAttribute('aria-pressed', 'true')
+    await mode('theme').click()
+    await expect(mode('theme')).toHaveAttribute('aria-pressed', 'true')
+    expect((await storedSites(orcaPage))[HOST]).toMatchObject({ auto: false, theme: true })
+    await mode('reader').click()
+    await expect(mode('reader')).toHaveAttribute('aria-pressed', 'true')
+    expect((await storedSites(orcaPage))[HOST]).toMatchObject({ auto: true, theme: false })
+
     // Forget drops it, here and in storage.
     await orcaPage.locator(`[data-reading-site-forget="${HOST}"]`).click()
     await expect(siteRow).toHaveCount(0)
