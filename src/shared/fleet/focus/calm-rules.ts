@@ -1,6 +1,7 @@
 // Forca fork: calm pages (fleet/plans/focus-tools.md, step 3). Per site: which pages are the feed
 // (covered by one search box), what to hide on its other pages, and where a search goes. Kept as
-// data so a site that changes its page is a one-line fix. Checked against the sites on 2026-12-17.
+// data so a site that changes its page is a one-line fix. Written 2026-12-17 from each site's known
+// markup; not yet checked on the live sites (the e2e test uses local copies).
 
 export const CALM_SITE_IDS = [
   'youtube',
