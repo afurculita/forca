@@ -37,7 +37,7 @@ const project = [
 const overview: AgentMemoryOverview = {
   scopes: [
     { key: 'you', label: 'You', text: you },
-    { key: 'project:forca', label: 'forca', text: project },
+    { key: 'project:forca', label: 'forca', text: project, repoFile: 'docs/knowledge/MEMORY.md' },
     {
       key: 'project:site',
       label: 'site',

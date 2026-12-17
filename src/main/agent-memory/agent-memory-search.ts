@@ -3,6 +3,7 @@
 import { join } from 'node:path'
 import { searchAgentMemoryText } from '../../shared/agent-memory/agent-memory-facts'
 import type { AgentMemoryFiles } from './agent-memory-files'
+import { agentMemoryFile } from './agent-memory-history'
 import type { AgentMemoryScope } from './agent-memory-scopes'
 
 export type AgentMemorySearchHit = { scope: string; file: string; line: string }
@@ -21,7 +22,9 @@ export async function searchScopes(
       join('topics', name)
     )
     for (const file of ['MEMORY.md', 'archive.md', ...topics]) {
-      const text = (await files.read(join(scope.folder, file))) ?? ''
+      // Forca fork: a project's MEMORY.md may live in its repo.
+      const path = file === 'MEMORY.md' ? agentMemoryFile(scope) : join(scope.folder, file)
+      const text = (await files.read(path)) ?? ''
       for (const hit of searchAgentMemoryText(text, query)) {
         hits.push({ scope: scope.key, file, ...hit })
       }

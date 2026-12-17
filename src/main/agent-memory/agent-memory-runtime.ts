@@ -5,6 +5,7 @@ import type { Repo } from '../../shared/repository/repo-types'
 import { CLAUDE_AUTO_MEMORY_OFF_ENV } from '../../shared/agent-memory/agent-memory-claude-env'
 import { askedTopicIds } from '../../shared/agent-memory/agent-memory-topics'
 import { createAgentMemoryFiles } from './agent-memory-files'
+import { moveProjectMemoryIntoRepo } from './agent-memory-repo-memory'
 import { type AgentMemoryTopicStore, createAgentMemoryTopicStore } from './agent-memory-topic-store'
 import type { AgentMemoryStore } from './agent-memory-store-registry'
 import { agentMemoryInstructions } from './agent-memory-instructions'
@@ -179,4 +180,20 @@ export async function agentMemoryTurnPlan(
     console.warn('[agent-memory] Could not read the shared memory for a turn:', error)
     return null
   }
+}
+
+/** Forca fork: moves each project's memory from ~/.orca/memory into its repo on this machine;
+ *  later runs find nothing left to move. How many projects moved comes back. */
+export async function moveAgentMemoryIntoRepos(repos: readonly Repo[]): Promise<number> {
+  const root = agentMemoryRoot()
+  const files = createAgentMemoryFiles()
+  let moved = 0
+  for (const repo of repos) {
+    const done = await moveProjectMemoryIntoRepo(files, projectScope(root, repo)).catch((error) => {
+      console.warn(`[agent-memory] Could not move ${repo.path}'s memory into the repo:`, error)
+      return false
+    })
+    moved += done ? 1 : 0
+  }
+  return moved
 }
