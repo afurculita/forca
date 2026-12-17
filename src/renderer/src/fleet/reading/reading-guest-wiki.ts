@@ -87,11 +87,20 @@ export function readWikiExtras(live: Document, copy: Document, kit: ReadingKit):
     } catch {
       image = ''
     }
+    // The picture's own page (author and license), for the viewer's "Image page" button.
+    let imageLink = ''
+    try {
+      const anchor = img?.closest('a[href]')
+      imageLink = anchor ? new URL(anchor.getAttribute('href') ?? '', live.baseURI).href : ''
+    } catch {
+      imageLink = ''
+    }
     if (rows.length > 0 || image) {
       facts = {
         image: /^https?:/i.test(image) ? image : '',
         caption: caption ? plain(caption, 200) : '',
         imageWidth: Number(img?.getAttribute('data-file-width')) || 0,
+        imageLink,
         rows
       }
     }

@@ -96,7 +96,11 @@ export function articleImages(article: ReadingArticle): ReadingImage[] {
   const images: ReadingImage[] = []
   const facts = article.wiki?.facts
   if (facts?.image) {
-    images.push({ ...wikiImage(facts.image, facts.imageWidth ?? 0, 0), caption: facts.caption })
+    images.push({
+      ...wikiImage(facts.image, facts.imageWidth ?? 0, 0),
+      caption: facts.caption,
+      link: facts.imageLink ?? ''
+    })
   }
   for (const block of article.blocks) {
     const image = block.kind === 'figure' ? imageOf(block) : null
