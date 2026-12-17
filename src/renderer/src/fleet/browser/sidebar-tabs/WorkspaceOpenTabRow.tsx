@@ -122,7 +122,7 @@ export function WorkspaceOpenTabRow({
       />
       <button
         type="button"
-        aria-label="Close tab"
+        aria-label={t('auto.components.tab.bar.SortableTab.95db5f2f7d', 'Close tab')}
         onClick={(event) => {
           event.stopPropagation()
           closeChipTab(worktreeId, row.tabId)
