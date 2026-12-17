@@ -4,8 +4,7 @@ import { reloadFleetKeybindings } from './keybindings/fleet-keybindings-reload'
 import { configureNodeToolchain } from './node-toolchain/node-toolchain-install'
 import { setHiddenVideoReader } from './video/video-hidden-port'
 import { readVideoHidden } from './video/video-hidden-reader'
-import { setSavedRelayServer } from './relay-server/relay-server-choice'
-import { loadRelayServerChoice } from './relay-server/relay-server-store'
+import { startLoadingRelayServerChoice } from './relay-server/relay-server-store'
 
 // Kept here, not imported from link-window: that file reaches the in-app browser, which
 // upstream keeps out of main-process startup.
@@ -28,7 +27,7 @@ function routeOutsideLink(url: string): void {
  */
 export function installFleet(): void {
   // The Settings relay server choice, read before sign-in or the relay start (LOCAL-349).
-  setSavedRelayServer(loadRelayServerChoice())
+  startLoadingRelayServerChoice()
   // MCP servers started with npx work on a computer with no Node of its own.
   configureNodeToolchain(app.getPath('userData'))
   // `orca keybindings reload` reaches the shortcuts through this, so the runtime never loads Electron.

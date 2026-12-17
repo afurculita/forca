@@ -38543,7 +38543,9 @@
       "errorInvalid": "This is not a web address.",
       "errorPath": "Use only the server address, with nothing after the name, like https://relay.example.com.",
       "errorHttpsDev": "Use an address that starts with https://. Plain http works only for this computer (localhost).",
-      "errorHttps": "Use an address that starts with https://."
+      "errorHttps": "Use an address that starts with https://.",
+      "signInPlaceholder": "https://sign-in.example.com",
+      "relayPlaceholder": "https://relay.example.com"
     }
   },
   "projectSetup": {
