@@ -22,6 +22,18 @@ export const getVideoSettingsDescription = (t: Translate = translate): string =>
 export const getVideoSettingsEntriesByKey = createLocalizedCatalog(
   () =>
     ({
+      place: {
+        targetSectionId: 'video-place',
+        title: translate('fleet.video.settings.place', 'Where the tools show'),
+        description: translate(
+          'fleet.video.settings.placeDescription',
+          'In the page beside the video, or as the Video tab of the right sidebar, which follows the video on screen. "Move to" in the panel switches it too.'
+        ),
+        keywords: [
+          ...translateSearchKeyword('fleet.video.settings.searchSidebar', 'sidebar'),
+          ...translateSearchKeyword('fleet.video.settings.searchPanel', 'panel')
+        ]
+      },
       ai: {
         targetSectionId: 'video-ai',
         title: translate('fleet.video.settings.ai', 'Summaries and translation'),

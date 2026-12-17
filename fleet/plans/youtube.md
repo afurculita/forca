@@ -270,6 +270,13 @@ of about 10 seconds (`compactLines`: fewer [m:ss] marks), in parts of up to 80k 
 videos take one call; part notes skip the description. The panel, hover card and transcript no
 longer show sparkle icons or "AI" labels. Settings › Video still says what is sent to Claude Haiku.
 
+**Where the tools show (2026-12-18).** The tools can sit in the page beside the video (the
+default) or in the right sidebar as a "Video" tab (`video-place.ts`, `VideoSidebarPanel.tsx`). The
+tab follows the video in the focused pane and keeps the last video while another tab is in front;
+the page then keeps its whole width. "Move to" in the panel header and Settings › Video › Where the
+tools show switch it, and the choice is remembered. In the sidebar, ▶︎ and ⌥R show or hide the Video
+tab. Other places from the review (below the video, floating) are not built.
+
 ## Not in this plan
 
 Speech-to-text for videos with no captions, dual subtitles drawn on the video itself, word lookup and

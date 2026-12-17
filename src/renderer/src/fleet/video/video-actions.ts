@@ -17,6 +17,7 @@ import {
   seekVideoScript
 } from './video-guest-scripts'
 import { appLanguageName } from './video-languages'
+import { hideVideoSidebar, showVideoSidebar, videoSidebarShown } from './video-place'
 import { keepSummary, savedSummary } from './video-saved'
 import { useVideoSettings } from './video-settings'
 import { useVideo } from './video-store'
@@ -176,8 +177,19 @@ export function closeVideo(pageId: string): void {
   useVideo.getState().hide(pageId)
 }
 
-/** The ▶︎ button of a page. */
+/** The ▶︎ button of a page (and ⌥R). With the tools in the right sidebar, it shows or hides that tab. */
 export function toggleVideoFor(pageId: string, videoId: string): void {
+  if (useVideoSettings.getState().place === 'sidebar') {
+    if (videoSidebarShown()) {
+      hideVideoSidebar()
+      return
+    }
+    if (!useVideo.getState().open[pageId]) {
+      openVideo(pageId, videoId)
+    }
+    showVideoSidebar()
+    return
+  }
   if (useVideo.getState().open[pageId]) {
     closeVideo(pageId)
     return

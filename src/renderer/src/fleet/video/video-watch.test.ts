@@ -151,8 +151,11 @@ describe('video settings', () => {
       speedPerChannel: true,
       translateTo: null,
       hoverCards: false,
-      playlist: false
+      playlist: false,
+      place: 'page'
     })
+    expect(toVideoSettings({ place: 'sidebar' }).place).toBe('sidebar')
+    expect(toVideoSettings({ place: 'left' }).place).toBe('page')
     expect(toVideoSettings({ translateTo: 'ro' }).translateTo).toBe('ro')
     expect(toVideoSettings({ translateTo: 'xx' }).translateTo).toBeNull()
     expect(toVideoSettings({ skip: ['intro', 'nope', 'sponsor'], focus: true }).skip).toEqual([

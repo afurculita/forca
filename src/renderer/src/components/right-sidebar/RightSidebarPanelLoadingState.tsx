@@ -32,6 +32,8 @@ export function getRightSidebarTabLabel(
       return t('bots.people.title', 'People')
     case 'bot-automations':
       return t('bots.automations.title', 'Automations')
+    case 'video':
+      return t('fleet.video.sidebarTab', 'Video')
     default:
       return ''
   }
