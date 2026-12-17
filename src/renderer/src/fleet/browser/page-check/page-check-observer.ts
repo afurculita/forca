@@ -1,5 +1,6 @@
 import { workspacePortScanKeyForTarget } from '@/lib/workspace-ports/workspace-port-actions'
 import { useAppStore } from '@/store/index'
+import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import type { AppState } from '@/store/types'
 import { findKnownWorktreeById } from '@/store/slices/worktrees/listing/detected-worktree-meta'
 import type { AgentStatusState } from '../../../../../shared/agent-status/contracts/agent-status-types'
@@ -117,9 +118,5 @@ function onStatuses(state: AppState): void {
 
 /** Starts watching agents' turns. Called once when the window starts; returns its stop. */
 export function installPageCheckObserver(): () => void {
-  return useAppStore.subscribe((state, previous) => {
-    if (state.agentStatusByPaneKey !== previous.agentStatusByPaneKey) {
-      onStatuses(state)
-    }
-  })
+  return subscribeAppStoreKeys(['agentStatusByPaneKey'], () => onStatuses(useAppStore.getState()))
 }
