@@ -3,7 +3,7 @@
 import React, { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { closeStartBox, useStartBox } from './start-box-store'
+import { closeStartBox, noteStartBoxPick, setStartBoxAlt, useStartBox } from './start-box-store'
 
 export function StartBoxMenuPortal({
   groupId,
@@ -35,6 +35,41 @@ export function StartBoxMenuPortal({
       setMenuOpen(true)
     }
   }, [open, menuOpen, setMenuOpen])
+
+  // A pick in the menu (Enter or a click) notes where its new tab lands; ⌥ makes it a new room.
+  // Capture runs before the menu's own handlers start the tab.
+  useEffect(() => {
+    if (!open) {
+      return
+    }
+    const inMenu = (target: EventTarget | null): boolean =>
+      target instanceof Element && target.closest('[role="menu"]') !== null
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Alt') {
+        setStartBoxAlt(true)
+      } else if (event.key === 'Enter' && inMenu(event.target)) {
+        noteStartBoxPick(event.altKey)
+      }
+    }
+    const onKeyUp = (event: KeyboardEvent): void => {
+      if (event.key === 'Alt') {
+        setStartBoxAlt(false)
+      }
+    }
+    const onClick = (event: MouseEvent): void => {
+      if (inMenu(event.target)) {
+        noteStartBoxPick(event.altKey)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown, true)
+    window.addEventListener('keyup', onKeyUp, true)
+    window.addEventListener('click', onClick, true)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown, true)
+      window.removeEventListener('keyup', onKeyUp, true)
+      window.removeEventListener('click', onClick, true)
+    }
+  }, [open])
 
   if (!open || !anchor) {
     return null
