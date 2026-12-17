@@ -3,9 +3,6 @@
     "filePath": "src/renderer/src/fleet/link-routing/settings/LinksSettingsSection.tsx"
   },
   {
-    "filePath": "src/renderer/src/fleet/link-routing/settings/LinkRulesList.tsx"
-  },
-  {
     "filePath": "src/renderer/src/fleet/link-routing/settings/ArcImportDialog.tsx"
   },
   {
