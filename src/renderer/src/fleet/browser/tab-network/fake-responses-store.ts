@@ -47,16 +47,22 @@ function store(byProject: SavedFakes): boolean {
 
 const NONE: FakeResponse[] = []
 
-/** The project a browser page belongs to: its workspace's repo. Null for an unknown page. */
-export function pageProjectId(browserPageId: string): string | null {
-  // Only when a dialog opens or saves, never while drawing.
+/** The workspace a browser page belongs to, or null for an unknown page. */
+export function pageWorktreeId(browserPageId: string): string | null {
+  // Only when a dialog opens or an action runs, never while drawing.
   for (const pages of Object.values(useAppStore.getState().browserPagesByWorkspace)) {
     const page = pages.find((candidate) => candidate.id === browserPageId)
     if (page) {
-      return getRepoIdFromWorktreeId(page.worktreeId)
+      return page.worktreeId
     }
   }
   return null
+}
+
+/** The project a browser page belongs to: its workspace's repo. */
+export function pageProjectId(browserPageId: string): string | null {
+  const worktreeId = pageWorktreeId(browserPageId)
+  return worktreeId ? getRepoIdFromWorktreeId(worktreeId) : null
 }
 
 export function useProjectFakes(projectId: string | null): FakeResponse[] {

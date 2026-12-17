@@ -10,6 +10,7 @@ import { routeTargetLabel } from '../../../../../shared/fleet/tab-network-routes
 import { fakeLabel } from '../../../../../shared/fleet/tab-fakes'
 import { TabFakesDialog, openTabFakes } from './TabFakesDialog'
 import { TabRequestsDialog } from './TabRequestsDialog'
+import { TabReplayDialog } from './TabReplayDialog'
 
 // Forca fork (LOCAL-273, LOCAL-276, LOCAL-277, LOCAL-274): what this tab changes about its
 // requests shows in the address bar, in warning colours, so nobody forgets it is on.
@@ -176,6 +177,7 @@ export function TabNetworkChips({
       <TabHeadersDialog browserPageId={browserPageId} url={url} />
       <TabRequestsDialog browserPageId={browserPageId} />
       <TabFakesDialog browserPageId={browserPageId} />
+      <TabReplayDialog browserPageId={browserPageId} />
       <TabApiRoutesDialog browserPageId={browserPageId} />
     </span>
   )
