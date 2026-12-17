@@ -1,5 +1,5 @@
 /**
- * Forca fork (fleet/plans/link-routing.md, steps 2–4): what the renderer's link router asks main to
+ * Forca fork (fleet/plans/link-routing.md, steps 2–5): what the renderer's link router asks main to
  * do, and the Arc rules main reads from disk for the import.
  */
 
@@ -11,8 +11,12 @@ export const FLEET_LINK_ROUTING_CHANNELS = {
   installedApps: 'fleet:linkRouting:installedApps',
   slackTeams: 'fleet:linkRouting:slackTeams',
   openAppLink: 'fleet:linkRouting:openAppLink',
-  expandShortLink: 'fleet:linkRouting:expandShortLink'
+  expandShortLink: 'fleet:linkRouting:expandShortLink',
+  ciRun: 'fleet:linkRouting:ciRun'
 } as const
+
+/** A GitHub Actions run, as link routing needs it (step 5). `failed` is null while it runs. */
+export type CiRunFacts = { branch: string | null; prNumbers: number[]; failed: boolean | null }
 
 /** Which Mac apps can open their own links here (step 4). */
 export type LinkAppsInstalled = { zoom: boolean; figma: boolean; slack: boolean }
@@ -59,4 +63,6 @@ export type FleetLinkRoutingApi = {
   openAppLink: (url: string) => Promise<boolean>
   /** Follows a short link (bit.ly, t.co…) to its real address, without opening it. */
   expandShortLink: (url: string) => Promise<string>
+  /** A GitHub Actions run's branch, pull requests and result, through `gh`. */
+  ciRun: (host: string, ownerRepo: string, runId: string) => Promise<CiRunFacts | null>
 }

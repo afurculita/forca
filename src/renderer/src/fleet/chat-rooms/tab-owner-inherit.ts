@@ -46,7 +46,7 @@ export function linkBrowserTabOwnerWhenReady(
 }
 
 /** Calls `then` with the strip tab of a browser tab once it is there. Gives up after 10 seconds. */
-function whenBrowserStripTab(
+export function whenBrowserStripTab(
   worktreeId: string,
   browserTabId: string,
   then: (tabId: string) => void

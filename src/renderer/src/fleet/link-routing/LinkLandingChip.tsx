@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
+import type { LinkAction } from './link-actions'
 import type { LinkReason } from './route-link'
 import { linkReasonText } from './link-reason-text'
 
@@ -32,6 +33,35 @@ export type LandingChipProps = {
   /** Null when the page was already open, so there is nothing to move. */
   onMove: ((worktreeId: string) => void) | null
   onUndo: () => void
+  /** A review comment, failed run or error: a button that hands the link to an agent (step 5). */
+  action?: { kind: LinkAction['kind']; run: () => void } | null
+}
+
+function useActionLabel(kind: LinkAction['kind']): string {
+  const t = useTranslate()
+  switch (kind) {
+    case 'review-comment':
+      return t('fleet.linkRouting.action.review', 'Ask the agent to fix this')
+    case 'ci-run':
+      return t('fleet.linkRouting.action.ci', 'Fix the failing check')
+    case 'error':
+      return t('fleet.linkRouting.action.error', 'Investigate in a new chat')
+  }
+}
+
+function ActionButton({
+  kind,
+  run
+}: {
+  kind: LinkAction['kind']
+  run: () => void
+}): React.JSX.Element {
+  const label = useActionLabel(kind)
+  return (
+    <Button type="button" variant="default" size="sm-notice" onClick={run}>
+      {label}
+    </Button>
+  )
 }
 
 function placeLabel(place: LandingPlace): string {
@@ -47,7 +77,8 @@ export function LinkLandingChip({
   backTo,
   recent,
   onMove,
-  onUndo
+  onUndo,
+  action
 }: LandingChipProps): React.JSX.Element {
   const t = useTranslate()
   const why = reason
@@ -109,9 +140,15 @@ export function LinkLandingChip({
             </DropdownMenuContent>
           </DropdownMenu>
         ) : null}
-        <Button type="button" variant="default" size="sm-notice" onClick={onUndo}>
+        <Button
+          type="button"
+          variant={action ? 'ghost-muted' : 'default'}
+          size="sm-notice"
+          onClick={onUndo}
+        >
           {t('fleet.linkRouting.undo', 'Undo')}
         </Button>
+        {action ? <ActionButton kind={action.kind} run={action.run} /> : null}
       </div>
     </div>
   )
@@ -130,6 +167,8 @@ function nextToastId(kind: 'landing' | 'offer'): string {
 const CHIP_DURATION_MS = 6000
 // A link no rule placed opened where you are; its chip only offers to teach, so it leaves sooner.
 const UNSURE_CHIP_DURATION_MS = 4000
+// A chip that offers to hand the link to an agent stays longer, so there is time to read it.
+const ACTION_CHIP_DURATION_MS = 15_000
 
 /** One chip at a time: a second link's chip replaces the first one's. */
 export function showLinkLandingChip(props: LandingChipProps): void {
@@ -148,12 +187,17 @@ export function showLinkLandingChip(props: LandingChipProps): void {
         {...props}
         onUndo={close(props.onUndo)}
         onMove={props.onMove ? (worktreeId) => close(() => props.onMove?.(worktreeId))() : null}
+        action={props.action ? { kind: props.action.kind, run: close(props.action.run) } : null}
       />
     ),
     {
       id,
       className: 'w-[var(--width)]',
-      duration: props.reason ? CHIP_DURATION_MS : UNSURE_CHIP_DURATION_MS,
+      duration: props.action
+        ? ACTION_CHIP_DURATION_MS
+        : props.reason
+          ? CHIP_DURATION_MS
+          : UNSURE_CHIP_DURATION_MS,
       closeButton: false,
       dismissible: true
     }

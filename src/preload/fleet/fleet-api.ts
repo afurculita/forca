@@ -287,6 +287,8 @@ export const fleetApi: FleetApi = {
     slackTeams: () => ipcRenderer.invoke(FLEET_LINK_ROUTING_CHANNELS.slackTeams),
     openAppLink: (url) => ipcRenderer.invoke(FLEET_LINK_ROUTING_CHANNELS.openAppLink, url),
     expandShortLink: (url) => ipcRenderer.invoke(FLEET_LINK_ROUTING_CHANNELS.expandShortLink, url),
+    ciRun: (host, ownerRepo, runId) =>
+      ipcRenderer.invoke(FLEET_LINK_ROUTING_CHANNELS.ciRun, host, ownerRepo, runId),
     openInSystemBrowser: (url) =>
       ipcRenderer.invoke(FLEET_LINK_ROUTING_CHANNELS.openInSystemBrowser, url),
     readArcRules: () => ipcRenderer.invoke(FLEET_LINK_ROUTING_CHANNELS.readArcRules)
