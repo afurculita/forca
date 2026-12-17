@@ -432,7 +432,13 @@ test('views opened from a tab outside any chat sit under it in the Tabs list', a
     let before = await tabs()
     await row(terminal).hover()
     await orcaPage.locator(`[data-forca-open-tab-add="${terminal}"]`).click()
-    await orcaPage.getByRole('menuitem', { name: 'New page' }).click()
+    // The sidebar Start box opens aimed at the row (fleet/plans/launcher-sidebar.md).
+    await orcaPage
+      .getByRole('menu')
+      .last()
+      .getByRole('button', { name: 'New Browser Tab', exact: true })
+      .first()
+      .click()
     let fromPlus = ''
     await expect
       .poll(async () => (fromPlus = (await tabs()).find((id) => !before.includes(id)) ?? ''), T)
@@ -514,7 +520,13 @@ test('Ask about this on a root view, then Let it act moves its tree into the cha
   const before = await tabs()
   await row(terminal).hover()
   await orcaPage.locator(`[data-forca-open-tab-add="${terminal}"]`).click()
-  await orcaPage.getByRole('menuitem', { name: 'New page' }).click()
+  // The sidebar Start box opens aimed at the row (fleet/plans/launcher-sidebar.md).
+  await orcaPage
+    .getByRole('menu')
+    .last()
+    .getByRole('button', { name: 'New Browser Tab', exact: true })
+    .first()
+    .click()
   let page = ''
   await expect
     .poll(async () => (page = (await tabs()).find((id) => !before.includes(id)) ?? ''), T)

@@ -4,6 +4,8 @@ import { create } from 'zustand'
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import { noteStartBoxPlacement } from './start-box-placement'
+import { startBoxPane } from './start-box-placement-model'
+import { currentChatRoomView } from '../chat-rooms/chat-room-actions'
 
 type StartBoxState = {
   /** The box's element; the menu opens under it. */
@@ -38,7 +40,17 @@ export function focusedGroupId(): string | null {
 
 /** Opens the focused pane's "+" menu under the box. False when no pane is in focus. */
 export function openStartBox(target: string | null = null): boolean {
-  const groupId = focusedGroupId()
+  const state = useAppStore.getState()
+  const worktreeId = state.activeWorktreeId
+  const targetGroup =
+    target && worktreeId
+      ? (state.unifiedTabsByWorktree[worktreeId] ?? []).find((tab) => tab.id === target)?.groupId
+      : undefined
+  const groupId = startBoxPane({
+    focused: focusedGroupId(),
+    targetGroup,
+    room: worktreeId ? currentChatRoomView(worktreeId) : null
+  })
   if (!groupId || !useStartBox.getState().anchor) {
     return false
   }

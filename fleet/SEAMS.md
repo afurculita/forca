@@ -984,9 +984,10 @@ unless an agent asks you something; the break card lists them. All of it is in
 `fleet/plans/launcher-sidebar.md`. The code is in `src/renderer/src/fleet/start-box/`. The sidebar box
 asks the focused pane's tab bar to open its own "+" menu, anchored under the box.
 
-| File                                                            | Our change                                                                                                                          | On conflict                                                     |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `src/renderer/src/components/tab-bar/strip/tab-bar-surface.tsx` | The "+" `DropdownMenu` stays closed while `isStartBoxOpenFor(groupId)`; `<StartBoxMenuPortal>` after it hosts the same menu content | Keep upstream's menu; add the `open` guard and the portal back. |
+| File                                                            | Our change                                                                                                                                                                        | On conflict                                                            |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `src/renderer/src/components/tab-bar/strip/tab-bar-surface.tsx` | The "+" `DropdownMenu` stays closed while `isStartBoxOpenFor(groupId)`; `<StartBoxMenuPortal>` after it hosts the same menu content                                               | Keep upstream's menu; add the `open` guard and the portal back.        |
+| `src/renderer/src/components/tab-group/TabGroupPanel.tsx`       | In a room pane (`chatRoomBar`), a second `<TabGroupHeaderStrip>` inside `<StartBoxHiddenStrip>` while `useStartBoxTargetsPane(groupId)`, so the box can open that pane's "+" menu | Keep upstream's strip; add the hidden copy back next to `chatRoomBar`. |
 
 ## Fixed local names: `*.forca.localhost` (LOCAL-258)
 

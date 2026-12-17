@@ -70,3 +70,20 @@ export function placeStartBoxTab({
   }
   return { kind: 'loose', parent: parentTab.id }
 }
+
+/**
+ * The pane whose "+" menu the box opens, which is where the new tab goes: the picked row's pane,
+ * else the focused one. A room's chat pane hands it to the room's right side.
+ */
+export function startBoxPane({
+  focused,
+  targetGroup,
+  room
+}: {
+  focused: string | null
+  targetGroup?: string
+  room: { left: string; right: string } | null
+}): string | null {
+  const pane = targetGroup ?? focused
+  return room && pane === room.left ? room.right : pane
+}

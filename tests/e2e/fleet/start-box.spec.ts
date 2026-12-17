@@ -21,13 +21,13 @@ test('start box: the + menu opens under the sidebar box and starts a chat', asyn
   await box.click()
   await expect(box).toHaveAttribute('aria-expanded', 'true')
 
-  // The menu hangs under the box, not under the tab bar's "+".
+  // The menu opens beside the box, level with it, so the sidebar tree stays in view.
   const menu = orcaPage.getByRole('menu').last()
   await expect(menu).toBeVisible(T)
   const boxRect = (await box.boundingBox())!
   const menuRect = (await menu.boundingBox())!
-  expect(Math.abs(menuRect.x - boxRect.x)).toBeLessThan(24)
-  expect(menuRect.y).toBeGreaterThanOrEqual(boxRect.y)
+  expect(menuRect.x).toBeGreaterThanOrEqual(boxRect.x + boxRect.width)
+  expect(Math.abs(menuRect.y - boxRect.y)).toBeLessThan(24)
 
   // Esc closes it and the box shows closed.
   await orcaPage.keyboard.press('Escape')
@@ -55,7 +55,7 @@ test('start box: the + menu opens under the sidebar box and starts a chat', asyn
   await expect(box).toHaveAttribute('aria-expanded', 'false', T)
   await expect.poll(tabCount, T).toBe(before + 1)
 
-  // The tab bar's own "+" still opens its menu under the button.
+  // The tab bar's own "+" still opens its menu under its button, right of the box's menu spot.
   const plus = orcaPage.getByRole('button', { name: 'New tab', exact: true }).last()
   await plus.click({ force: true })
   const plusMenu = orcaPage.getByRole('menu').last()
