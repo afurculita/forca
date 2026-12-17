@@ -8,5 +8,6 @@ export const FLEET_ROOM_KEY_TITLES = {
   'fleet.room.forward': () =>
     translate('keybindings.title.fleetRoomForward', 'Forward to the room’s next view'),
   'fleet.room.toggleView': () =>
-    translate('keybindings.title.fleetRoomToggleView', 'Hide or show the room’s view')
+    translate('keybindings.title.fleetRoomToggleView', 'Hide or show the room’s view'),
+  'fleet.room.map': () => translate('keybindings.title.fleetRoomMap', 'Show or hide the room’s map')
 } satisfies Record<FleetRoomKeyActionId, () => string>

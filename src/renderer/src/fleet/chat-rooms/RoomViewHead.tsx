@@ -4,6 +4,7 @@ import {
   Globe,
   Maximize2,
   Minimize2,
+  Network,
   PanelRightClose,
   Plus,
   SquareTerminal,
@@ -28,6 +29,7 @@ import type { ChatRoomView } from './chat-room-model'
 import { useTabRunning } from './chat-room-status'
 import { useChatRooms } from './chat-room-store'
 import { ChatRoomStripButtons } from './ChatRoomStripButtons'
+import { toggleRoomMap } from './room-map-actions'
 import { KIND_ICONS } from './ChatTabChip'
 import { roomTabAncestors, roomTree } from './room-tree-model'
 import { closeTabWithSharedToast } from './shared-tab-close'
@@ -75,6 +77,7 @@ export function RoomViewHead({
   const pages = useAppStoreKey('browserTabsByWorktree', (all) => all[worktreeId])
   const owners = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId))
   const sideOnly = useChatRooms((s) => s.sideOnly[worktreeId] ?? null)
+  const mapOpen = useChatRooms((s) => s.mapFor === worktreeId)
   const sidebarOpen = useAppStoreKey('sidebarOpen')
   const rightSidebarOpen = useAppStoreKey('rightSidebarOpen')
   const tab = tabs?.find((entry) => entry.id === activeTabId) ?? null
@@ -116,6 +119,13 @@ export function RoomViewHead({
         data-terminal-focus-release-surface={space.isTopEdge ? 'true' : undefined}
       />
       <ChatRoomStripButtons worktreeId={worktreeId} groupId={groupId} />
+      <HeadButton
+        data-room-view-map={mapOpen ? 'on' : 'off'}
+        label={t('fleet.chatRooms.head.map', 'See the whole room as a map (⌃⌘M)')}
+        onClick={() => toggleRoomMap(worktreeId)}
+      >
+        <Network className="size-3.5" />
+      </HeadButton>
       <HeadButton
         data-room-view-fill={filled ? 'on' : 'off'}
         label={

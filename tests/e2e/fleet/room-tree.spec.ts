@@ -702,3 +702,105 @@ test("+ › New page in a room's header opens the page inside the room", async (
     server.close()
   }
 })
+
+// Step 7: Map shows the whole room as boxes, and ⇱ moves a branch out into a new room (with no
+// chat yet, so it is listed in Tabs), with Undo.
+test("a room's Map shows its views, and ⇱ moves a branch into a new room", async ({
+  electronApp,
+  orcaPage
+}) => {
+  const T = { timeout: 30_000 }
+  const server = createServer((request, response) => {
+    response.setHeader('content-type', 'text/html')
+    response.end(`<title>Page ${request.url}</title><h1>${request.url}</h1>`)
+  })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const address = server.address()
+  const base = `http://127.0.0.1:${typeof address === 'object' && address ? address.port : 0}`
+  try {
+    await waitForSessionReady(orcaPage)
+    await waitForActiveWorktree(orcaPage)
+    const chat = await startChat(orcaPage, 'room')
+    const key = `session:${chat.sessionId}`
+    const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
+    const env = {
+      ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('ORCA_'))),
+      ORCA_USER_DATA_PATH: userDataPath
+    }
+    const cli = (args: string[], extra: Record<string, string>) =>
+      run(process.execPath, [path.join(process.cwd(), 'out', 'cli', 'index.js'), ...args], {
+        env: { ...env, ...extra }
+      })
+    const where = ['--worktree', `id:${chat.worktreeId}`, '--json']
+
+    // The chat's terminal, and a page opened from it.
+    const made = await cli(['terminal', 'create', ...where], {
+      ORCA_AGENT_SESSION_ID: chat.sessionId
+    })
+    const terminal = /"tabId"\s*:\s*"([^"]+)"/.exec(made.stdout)?.[1] ?? ''
+    expect(terminal).toBeTruthy()
+    const tree = orcaPage.locator(`[data-forca-space-chats] [data-chat-room-tree="${key}"]`)
+    await expect(tree.locator(`[data-chat-room-tree-row="${terminal}"]`)).toBeVisible(T)
+    await cli(['tab', 'create', '--url', `${base}/branch`, ...where], { ORCA_TAB_ID: terminal })
+    let page: string | null = null
+    await expect
+      .poll(async () => (page = await pageTabId(orcaPage, chat.worktreeId, `${base}/branch`)), T)
+      .not.toBeNull()
+    await makeChatRoom(orcaPage, key)
+    await tree.locator(`[data-chat-room-tree-row="${terminal}"]`).click()
+    const head = orcaPage.locator('[data-room-view-head]')
+    await expect(head.locator(`[data-room-view-current="${terminal}"]`)).toBeVisible(T)
+
+    // Map: the chat, the terminal and the page; the terminal on screen is marked.
+    await head.locator('[data-room-view-map]').click()
+    const map = orcaPage.locator(`[data-room-map="${key}"]`)
+    await expect(map).toBeVisible(T)
+    await expect(map.locator('[data-room-map-kind="chat"]')).toHaveCount(1)
+    await expect(map.locator(`[data-room-map-box="${terminal}"]`)).toHaveAttribute(
+      'aria-current',
+      'true'
+    )
+    await expect(map.locator('[data-room-map-lines] path')).toHaveCount(2)
+    // A box opens its view and closes the map.
+    await map.locator(`[data-room-map-box="${page}"]`).click()
+    await expect(map).toHaveCount(0)
+    await expect(head.locator(`[data-room-view-current="${page}"]`)).toBeVisible(T)
+    // ⌃⌘M opens it again; Esc closes it.
+    await tree.locator(`[data-chat-room-tree-row="${terminal}"]`).click()
+    await orcaPage.keyboard.press('Control+Meta+KeyM')
+    await expect(map).toBeVisible(T)
+    await orcaPage.keyboard.press('Escape')
+    await expect(map).toHaveCount(0)
+
+    // ⇱ on the terminal: it and its page leave the room and keep their shape in Tabs.
+    await tree.locator(`[data-chat-room-tree-row="${terminal}"]`).hover()
+    await orcaPage.locator(`[data-chat-room-tree-move-out="${terminal}"]`).click()
+    await expect(tree.locator(`[data-chat-room-tree-row="${terminal}"]`)).toHaveCount(0, T)
+    await expect(tree.locator(`[data-chat-room-tree-row="${page}"]`)).toHaveCount(0)
+    const tabsRow = (id: string) => orcaPage.locator(`[data-forca-workspace-open-tab="${id}"]`)
+    await expect(tabsRow(terminal)).toHaveAttribute('data-forca-open-tab-depth', '0', T)
+    await expect(tabsRow(page!)).toHaveAttribute('data-forca-open-tab-depth', '1', T)
+    const toast = orcaPage.locator('[data-sonner-toast]', { hasText: 'moved into a new room' })
+    await expect(toast).toBeVisible(T)
+
+    // Undo puts the branch back in the room, the page still under the terminal.
+    await toast.getByRole('button', { name: 'Undo' }).click()
+    await expect(tree.locator(`[data-chat-room-tree-row="${terminal}"]`)).toBeVisible(T)
+    await expect(tabsRow(terminal)).toHaveCount(0, T)
+    await expect
+      .poll(
+        () =>
+          orcaPage.evaluate(
+            ({ worktreeId, page }) => {
+              const saved = JSON.parse(localStorage.getItem('forca.chatRooms.tabOwners.v1') ?? '{}')
+              return saved[worktreeId]?.links?.[page]?.from ?? null
+            },
+            { worktreeId: chat.worktreeId, page }
+          ),
+        T
+      )
+      .toBe(terminal)
+  } finally {
+    server.close()
+  }
+})
