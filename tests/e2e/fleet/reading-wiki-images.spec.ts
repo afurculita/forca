@@ -3,9 +3,10 @@ import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { makeShapeStub, openPage, setUpShapes, shot } from './reading-shapes-helpers'
 
-// Forca fork only (fleet/plans/reading-mode.md, "Images"): a wiki article's pictures read large and
-// sharp, and open in a full-screen viewer with the article's other images, like Wikipedia's own
-// Media Viewer. A local page stands in for Wikipedia; its APIs answer "nothing" so no call leaves.
+// Forca fork only (fleet/plans/wikipedia.md, "Images"): a wiki article's pictures read the way
+// Wikiwand shows them: a cover banner under the title, sharp pictures beside the text, galleries as
+// tiles, and a full-screen viewer with every picture of the article. A local page stands in for
+// Wikipedia; its APIs answer "nothing" so no call leaves.
 
 const TITLE = 'Lighthouse - Wikipedia'
 
@@ -24,7 +25,10 @@ const IMAGES: Record<string, string> = {
   '/img/coast-250.svg': svg(250, 160, '#3f6e8c'),
   '/img/coast-500.svg': svg(1000, 640, '#2f5e7c'),
   '/img/lamp-200.svg': svg(200, 320, '#b58b3d'),
-  '/img/flag.svg': svg(24, 16, '#c33')
+  '/img/flag.svg': svg(24, 16, '#c33'),
+  '/img/g1.svg': svg(400, 300, '#5b7f5a'),
+  '/img/g2.svg': svg(300, 400, '#8a5b7f'),
+  '/img/g3.svg': svg(400, 300, '#7f6a5b')
 }
 
 const PAGE = `<!doctype html><html lang="en"><head><title>${TITLE}</title><meta charset="utf-8">
@@ -34,7 +38,7 @@ const PAGE = `<!doctype html><html lang="en"><head><title>${TITLE}</title><meta 
 <div id="mw-content-text"><div class="mw-parser-output">
 <div class="shortdescription nomobile noexcerpt">Tower that guides ships</div>
 <table class="infobox"><tbody>
-<tr><td colspan="2" class="infobox-image"><img src="/img/tower.svg" alt="Tower" width="220" height="300"><div class="infobox-caption">A stone tower, 1890</div></td></tr>
+<tr><td colspan="2" class="infobox-image"><img src="/img/tower.svg" alt="Tower" width="220" height="300" data-file-width="1100" data-file-height="1500"><div class="infobox-caption">A stone tower, 1890</div></td></tr>
 <tr><th scope="row" class="infobox-label">Use</th><td class="infobox-data">Navigation</td></tr>
 </tbody></table>
 <p>A <b>lighthouse</b> is a tower that sends out light to guide ships at sea. <img src="/img/flag.svg" width="24" height="16" alt="flag"></p>
@@ -43,6 +47,13 @@ ${many(4)}
 ${many(4)}
 <figure typeof="mw:File/Thumb"><a href="/wiki/File:Lamp.jpg" class="mw-file-description"><img src="/img/lamp-200.svg" width="200" height="320" data-file-width="1200" data-file-height="1920" class="mw-file-element"></a><figcaption>The lamp room, seen from below</figcaption></figure>
 ${many(4)}
+<div class="mw-heading mw-heading2"><h2 id="Gallery">Gallery</h2></div>
+<ul class="gallery mw-gallery-traditional">
+<li class="gallerybox"><div class="thumb"><a href="/wiki/File:G1.jpg" class="mw-file-description"><img src="/img/g1.svg" width="120" height="90" data-file-width="800" data-file-height="600"></a></div><div class="gallerytext">A keeper's cottage</div></li>
+<li class="gallerybox"><div class="thumb"><a href="/wiki/File:G2.jpg" class="mw-file-description"><img src="/img/g2.svg" width="90" height="120" data-file-width="600" data-file-height="800"></a></div><div class="gallerytext">The spiral stair</div></li>
+<li class="gallerybox"><div class="thumb"><a href="/wiki/File:G3.jpg" class="mw-file-description"><img src="/img/g3.svg" width="120" height="90" data-file-width="800" data-file-height="600"></a></div><div class="gallerytext">Fog over the bay</div></li>
+</ul>
+${many(2)}
 </div></div></body></html>`
 
 const WIKI_PORT = 20_000 + Math.floor(Math.random() * 20_000)
@@ -92,39 +103,76 @@ test('wiki images read large and open in a full-screen viewer', async ({ orcaPag
     await button.click()
     await expect(view).toHaveAttribute('data-reading-shape', 'wiki')
 
-    // A wide picture fills the column with its sharper srcset copy; a tall one stays whole.
+    // A cover under the title, as on Wikiwand: the lead picture and two tiles. The infobox card
+    // then leaves out its own copy of the lead picture.
+    const cover = view.locator('[data-reading-wiki-cover]')
+    await expect(cover).toHaveAttribute('data-reading-wiki-cover', 'tiles')
+    await expect(cover.locator('button')).toHaveCount(3)
+    await expect(view.locator('[data-reading-wiki-image]')).toBeHidden()
+    const coverBox = await cover.boundingBox()
+    expect((coverBox?.width ?? 0) / (coverBox?.height ?? 1)).toBeCloseTo(16 / 7, 1)
+
+    // A picture in the text sits beside it, a third of the column wide, from its sharper copy.
     const wide = view.locator('[data-reading-figure="wide"]')
     await expect(wide).toHaveCount(1)
     await expect(wide.locator('img')).toHaveAttribute('src', /\/img\/coast-500\.svg$/)
     await expect(wide.locator('figcaption')).toHaveText('The light over a rocky coast at dusk')
-    const columnWidth = await view.locator('article').evaluate((node) => node.clientWidth)
-    const shownWidth = await wide.locator('img').evaluate((node) => node.clientWidth)
-    expect(shownWidth).toBeGreaterThan(Math.min(columnWidth - 40, 500))
+    const layout = await wide.evaluate((node) => ({
+      float: getComputedStyle(node).float,
+      width: node.getBoundingClientRect().width,
+      column: node.closest('article')?.clientWidth ?? 0
+    }))
+    expect(layout.float).toBe('right')
+    expect(layout.width).toBeGreaterThanOrEqual(220)
+    expect(layout.width).toBeLessThan(layout.column * 0.5)
     await expect(view.locator('[data-reading-figure="tall"]')).toHaveCount(1)
+    // An icon in the text stays small, with no caption made from its alt text.
+    const icon = view.locator('[data-reading-figure="small"]')
+    await expect(icon.locator('figcaption')).toHaveCount(0)
+    expect(await icon.evaluate((node) => getComputedStyle(node).float)).toBe('none')
+
+    // A gallery is a row of tiles.
+    const tiles = view.locator('[data-reading-figure="tile"]')
+    await expect(tiles).toHaveCount(3)
+    const tops = await tiles.evaluateAll((nodes) =>
+      nodes.map((node) => Math.round(node.getBoundingClientRect().top))
+    )
+    expect(new Set(tops).size).toBe(1)
+    await expect(tiles.first().locator('figcaption')).toHaveText("A keeper's cottage")
 
     // The bar counts the article's pictures (the infobox one first); the flag icon is not one.
     const all = view.locator('[data-reading-images-button]')
-    await expect(all).toContainText('3')
-    await shot(orcaPage, 'reading-images-column.png')
+    await expect(all).toContainText('6')
+    await shot(orcaPage, 'reading-images-cover.png')
+    await wide.scrollIntoViewIfNeeded()
+    await shot(orcaPage, 'reading-images-float.png')
+    await tiles.first().scrollIntoViewIfNeeded()
+    await shot(orcaPage, 'reading-images-gallery.png')
 
     // A picture opens the viewer at itself; arrows step through the others.
     await wide.locator('[data-reading-figure-open]').click()
     await expect(box).toBeVisible()
-    await expect(count).toHaveText('2 of 3')
+    await expect(count).toHaveText('2 of 6')
     await expect(box.locator('[data-reading-lightbox-caption]')).toHaveText(
       'The light over a rocky coast at dusk'
     )
-    await expect(box.locator('[data-reading-lightbox-strip] button')).toHaveCount(3)
+    await expect(box.locator('[data-reading-lightbox-strip] button')).toHaveCount(6)
     await shot(orcaPage, 'reading-images-viewer.png')
     await orcaPage.keyboard.press('ArrowRight')
-    await expect(count).toHaveText('3 of 3')
+    await expect(count).toHaveText('3 of 6')
     await expect(box.locator('[data-reading-lightbox-caption]')).toHaveText(
       'The lamp room, seen from below'
     )
     await orcaPage.keyboard.press('ArrowRight')
-    await expect(count).toHaveText('1 of 3')
+    await expect(box.locator('[data-reading-lightbox-caption]')).toHaveText("A keeper's cottage")
+    await expect(count).toHaveText('4 of 6')
+    // Back past the first picture wraps round to the last.
+    for (let step = 0; step < 4; step++) {
+      await orcaPage.keyboard.press('ArrowLeft')
+    }
+    await expect(count).toHaveText('6 of 6')
     await box.locator('[data-reading-lightbox-strip] button').nth(1).click()
-    await expect(count).toHaveText('2 of 3')
+    await expect(count).toHaveText('2 of 6')
 
     // Z shows the picture at full size and back.
     await orcaPage.keyboard.press('z')
@@ -137,13 +185,17 @@ test('wiki images read large and open in a full-screen viewer', async ({ orcaPag
     await expect(box).toHaveCount(0)
     await expect(view).toBeVisible()
 
-    // The infobox picture opens it too, and the bar button opens it at the first picture.
-    await view.locator('[data-reading-wiki-image] img').click()
-    await expect(count).toHaveText('1 of 3')
+    // A gallery tile and the cover open it too, and the bar button opens it at the first picture.
+    await tiles.nth(2).locator('[data-reading-figure-open]').click()
+    await expect(count).toHaveText('6 of 6')
+    await box.locator('[data-reading-lightbox-close]').click()
+    await cover.locator('[data-reading-cover-image="lead"]').click()
+    await expect(count).toHaveText('1 of 6')
+    await expect(box.locator('[data-reading-lightbox-caption]')).toHaveText('A stone tower, 1890')
     await box.locator('[data-reading-lightbox-close]').click()
     await expect(box).toHaveCount(0)
     await all.click()
-    await expect(count).toHaveText('1 of 3')
+    await expect(count).toHaveText('1 of 6')
     await box.locator('[data-reading-lightbox-backdrop]').click({ position: { x: 5, y: 5 } })
     await expect(box).toHaveCount(0)
     await expect(view).toBeVisible()

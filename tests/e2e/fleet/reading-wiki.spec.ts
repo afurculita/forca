@@ -170,7 +170,8 @@ test('a wiki article reads with its infobox, footnotes and link peeks', async ({
     )
     await expect(view.locator('[data-reading-hatnote]')).toContainText('Ada (programming language)')
     const facts = view.locator('[data-reading-wiki-facts]')
-    await expect(facts.locator('img')).toBeVisible()
+    // The infobox picture leads the cover above the card (reading-wiki-images.spec.ts).
+    await expect(view.locator('[data-reading-cover-image="lead"] img')).toBeVisible()
     await expect(facts.locator('[data-reading-wiki-row]')).toHaveCount(3)
     await expect(facts.locator('[data-reading-wiki-row]').first()).toHaveText(
       /Born\s*10 December 1815$/

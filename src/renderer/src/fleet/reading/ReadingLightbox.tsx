@@ -8,7 +8,7 @@ import { ChevronLeft, ChevronRight, ExternalLink, Images, X } from 'lucide-react
 import { create } from 'zustand'
 import { useTranslate } from '@/i18n/use-translate'
 import type { ReadingArticle } from './reading-article'
-import { articleImages, type ReadingImage } from './reading-images'
+import { articleImages, imageChain, type ImageSize, type ReadingImage } from './reading-images'
 import { READING_SANS } from './reading-theme'
 import type { OnLink } from './ReadingLinkedText'
 import './reading-images.css'
@@ -26,33 +26,40 @@ function close(): void {
   useReadingLightbox.setState({ at: null })
 }
 
-/** An image that falls back to the page's own copy when the bigger one fails. */
+/** An image that falls back to the original file, then the page's own copy, when one fails. */
 export function FallbackImage({
   image,
   which,
+  eager,
   className,
   style
 }: {
   image: ReadingImage
-  which: 'shown' | 'full'
+  which: ImageSize
+  eager?: boolean
   className?: string
   style?: React.CSSProperties
 }): React.JSX.Element {
-  const [failed, setFailed] = useState<string | null>(null)
-  const wanted = image[which]
-  const src = failed === wanted ? image.key : wanted
+  const chain = imageChain(image, which)
+  const [failed, setFailed] = useState({ from: '', count: 0 })
+  const at = failed.from === chain[0] ? failed.count : 0
+  const src = chain[Math.min(at, chain.length - 1)]
   return (
     <img
       src={src}
       alt={image.caption}
       width={image.width || undefined}
       height={image.height || undefined}
-      loading={which === 'shown' ? 'lazy' : undefined}
+      loading={which === 'full' || eager ? undefined : 'lazy'}
       referrerPolicy="no-referrer"
       draggable={false}
       className={className}
       style={style}
-      onError={() => setFailed(wanted)}
+      onError={() => {
+        if (at < chain.length - 1) {
+          setFailed({ from: chain[0], count: at + 1 })
+        }
+      }}
     />
   )
 }

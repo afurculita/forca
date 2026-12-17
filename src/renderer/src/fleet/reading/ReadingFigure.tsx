@@ -1,6 +1,7 @@
 // Forca fork: a figure in the reading view, large and sharp (fleet/plans/reading-mode.md, "Images").
 // Wide images fill the column; tall ones stand up to most of the window's height; icons, flags and
-// logos keep their own size. A click opens the full-screen viewer.
+// logos keep their own size; a wiki gallery's pictures are tiles. In the wiki view figures float
+// beside the text, as on Wikiwand (reading-images.css). A click opens the full-screen viewer.
 import { Maximize2 } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import type { ReadingBlock } from './reading-article'
@@ -20,11 +21,20 @@ export function ReadingFigure({
   const image = imageOf(block)
   const small = image !== null && image.width > 0 && image.width < SMALL_IMAGE_PX
   const ratio = image && image.width && image.height ? image.width / image.height : 0
-  const shape = small ? 'small' : ratio > 0 && ratio < 0.95 ? 'tall' : 'wide'
-  const caption = block.text ? (
-    <figcaption style={{ fontFamily: READING_SANS }}>{block.text}</figcaption>
-  ) : null
-  if (!image || small) {
+  const shape = block.gallery
+    ? 'tile'
+    : small
+      ? 'small'
+      : ratio > 0 && ratio < 0.95
+        ? 'tall'
+        : 'wide'
+  // An icon or flag (48px or less): its alt text is no caption.
+  const icon = small && image.width <= 48 && image.height > 0 && image.height <= 48
+  const caption =
+    block.text && !icon ? (
+      <figcaption style={{ fontFamily: READING_SANS }}>{block.text}</figcaption>
+    ) : null
+  if (!image || (small && !block.gallery)) {
     return (
       <figure {...data} data-reading-figure="small">
         {image ? <FallbackImage image={image} which="shown" /> : null}
@@ -54,7 +64,7 @@ export function ReadingFigure({
       >
         <FallbackImage
           image={image}
-          which="shown"
+          which={shape === 'tile' ? 'thumb' : 'shown'}
           // A wide image never grows past its own size, so it stays sharp.
           style={shape === 'wide' && image.width ? { maxWidth: `${image.width}px` } : undefined}
         />
