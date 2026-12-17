@@ -1,0 +1,222 @@
+import { createServer } from 'node:http'
+import path from 'node:path'
+import { expect, type Page } from '@stablyai/playwright-test'
+import { test } from '../desktop/electron-fixtures/orca-app'
+import { waitForSessionReady } from '../desktop/renderer-probes/store'
+
+// Forca fork only (fleet/plans/adblock.md, steps 1 to 4): Brave's engine blocks with a list this
+// test serves, hides elements, runs a page script before the page's own, and the shield and
+// Settings turn it off for a site. Nothing leaves this computer.
+
+const SCREENSHOTS = process.env.FORCA_E2E_SCREENSHOT_DIR
+// The app reads the catalog address at launch, so the port is fixed before it starts.
+const PORT = 47_000 + (process.pid % 1000)
+const BASE = `http://localhost:${PORT}`
+
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  'base64'
+)
+
+const LIST = [
+  '||adserver.invalid^',
+  '/banner-ad.',
+  'localhost##.sponsored-box',
+  '##.generic-ad-slot',
+  'localhost##+js(forca-test, hello)'
+].join('\n')
+
+const CATALOG = [
+  {
+    uuid: 'default',
+    title: 'Test default list',
+    hidden: true,
+    default_enabled: true,
+    first_party_protections: true,
+    permission_mask: 1,
+    sources: [{ url: `${BASE}/list.txt` }]
+  }
+]
+
+const RESOURCES = [
+  {
+    name: 'forca-test.js',
+    aliases: [],
+    kind: { mime: 'application/javascript' },
+    content: Buffer.from("window.__forcaScriptlet = '{{1}}';").toString('base64')
+  }
+]
+
+const PAGE = `<!doctype html><title>Ad fixture</title>
+<script>window.__seenEarly = window.__forcaScriptlet || 'missing'</script>
+<script src="http://adserver.invalid/ad.js"></script>
+<img id="own" src="/banner-ad.png">
+<div class="sponsored-box">Sponsored</div>
+<div id="story">The story</div>
+<script>setTimeout(() => {
+  const slot = document.createElement('div')
+  slot.className = 'generic-ad-slot'
+  slot.textContent = 'Ad slot'
+  document.body.append(slot)
+}, 300)</script>`
+
+const server = createServer((request, response) => {
+  const url = request.url ?? '/'
+  if (url === '/catalog.json') {
+    response.setHeader('content-type', 'application/json')
+    response.end(JSON.stringify(CATALOG))
+  } else if (url === '/resources.json') {
+    response.setHeader('content-type', 'application/json')
+    response.end(JSON.stringify(RESOURCES))
+  } else if (url === '/list.txt') {
+    response.end(LIST)
+  } else if (url.startsWith('/banner-ad.png')) {
+    response.setHeader('content-type', 'image/png')
+    response.end(PNG)
+  } else {
+    response.setHeader('content-type', 'text/html')
+    response.end(PAGE)
+  }
+})
+server.listen(PORT, '127.0.0.1')
+
+test.use({
+  launchEnv: {
+    FORCA_ADBLOCK_CATALOG_URL: `${BASE}/catalog.json`,
+    FORCA_ADBLOCK_RESOURCES_URL: `${BASE}/resources.json`
+  }
+})
+test.afterAll(() => server.close())
+
+async function openPage(orca: Page, url: string): Promise<void> {
+  await orca.evaluate((target) => {
+    const state = window.__store!.getState()
+    state.createBrowserTab(state.activeWorktreeId ?? '', target, {
+      browserRuntimeEnvironmentId: null
+    })
+  }, url)
+  await expect
+    .poll(
+      () =>
+        orca.evaluate(() =>
+          Object.values(window.__store!.getState().browserPagesByWorkspace)
+            .flat()
+            .some((page) => page.title === 'Ad fixture' && !page.loading)
+        ),
+      { timeout: 20_000, message: 'the fixture page did not load' }
+    )
+    .toBe(true)
+}
+
+function inPage(orca: Page, script: string): Promise<unknown> {
+  return orca.evaluate(async (code): Promise<unknown> => {
+    const webview = Array.from(document.querySelectorAll<Electron.WebviewTag>('webview')).find(
+      (candidate) => {
+        try {
+          return candidate.getURL().includes('/page')
+        } catch {
+          return false
+        }
+      }
+    )
+    if (!webview) {
+      throw new Error('no fixture page')
+    }
+    return webview.executeJavaScript(code, true)
+  }, script)
+}
+
+const hidden = (selector: string): string =>
+  `(() => { const el = document.querySelector(${JSON.stringify(selector)}); return el ? getComputedStyle(el).display === 'none' : null })()`
+
+async function shot(orca: Page, name: string): Promise<void> {
+  if (SCREENSHOTS) {
+    await orca.screenshot({ path: path.join(SCREENSHOTS, name) })
+  }
+}
+
+test('blocks, hides and runs page scripts, and the shield turns it off for a site', async ({
+  orcaPage
+}) => {
+  await waitForSessionReady(orcaPage)
+  // The lists download and build at start; wait until the engine is in.
+  await expect
+    .poll(
+      () => orcaPage.evaluate(async () => (await window.api.fleet!.adblock.state()).ruleCount),
+      { timeout: 30_000, message: 'the engine was not built' }
+    )
+    .toBeGreaterThan(0)
+
+  await openPage(orcaPage, `${BASE}/page`)
+  const shield = orcaPage.locator('[data-adblock-shield]:visible')
+  await expect(shield).toHaveAttribute('data-adblock-shield', 'on')
+  // The ad server is blocked (main counts it); the site's own banner is spared at Standard.
+  await expect
+    .poll(
+      () =>
+        orcaPage.evaluate(async () => {
+          const ids = Array.from(document.querySelectorAll<Electron.WebviewTag>('webview')).map(
+            (webview) => webview.getWebContentsId()
+          )
+          const counts = await window.api.fleet!.adblock.counts(ids)
+          return Math.max(0, ...Object.values(counts))
+        }),
+      { timeout: 10_000, message: 'main counted no blocked request' }
+    )
+    .toBe(1)
+  await expect(orcaPage.locator('[data-adblock-count]:visible')).toHaveAttribute(
+    'data-adblock-count',
+    '1',
+    { timeout: 10_000 }
+  )
+  expect(await inPage(orcaPage, `document.getElementById('own').naturalWidth`)).toBe(1)
+  // The page script ran before the page's first script.
+  expect(await inPage(orcaPage, 'window.__seenEarly')).toBe('hello')
+  expect(await inPage(orcaPage, hidden('.sponsored-box'))).toBe(true)
+  expect(await inPage(orcaPage, hidden('#story'))).toBe(false)
+  // An element the page adds later is hidden by the generic rule.
+  await expect.poll(() => inPage(orcaPage, hidden('.generic-ad-slot'))).toBe(true)
+
+  await shield.click()
+  const panel = orcaPage.locator('[data-adblock-panel]')
+  await expect(panel).toContainText('1 blocked on this page')
+  await shot(orcaPage, 'adblock-shield.png')
+
+  // Off for the site: the page reloads with everything shown.
+  await panel.locator('[data-adblock-site-switch]').click()
+  await expect(shield).toHaveAttribute('data-adblock-shield', 'off', { timeout: 10_000 })
+  await expect.poll(() => inPage(orcaPage, hidden('.sponsored-box'))).toBe(false)
+  expect(await inPage(orcaPage, 'window.__seenEarly')).toBe('missing')
+  await orcaPage.keyboard.press('Escape')
+
+  // Settings lists the site; Block again and Aggressive (the site's own banner goes too).
+  await orcaPage.evaluate(() => {
+    const state = window.__store!.getState()
+    state.openSettingsTarget({ pane: 'browser', repoId: null, sectionId: 'adblock' })
+    state.openSettingsPage()
+  })
+  const row = orcaPage.locator('[data-adblock-site-row="localhost"]')
+  await expect(row).toBeVisible({ timeout: 10_000 })
+  await shot(orcaPage, 'adblock-settings.png')
+  await orcaPage.locator('[data-adblock-block-again="localhost"]').click()
+  await expect(row).toHaveCount(0)
+  await orcaPage.locator('[data-adblock-level-option="aggressive"]').click()
+  await expect(orcaPage.locator('[data-adblock-level]')).toHaveAttribute(
+    'data-adblock-level',
+    'aggressive'
+  )
+  await orcaPage.evaluate(() => window.__store!.getState().closeSettingsPage())
+
+  await inPage(orcaPage, 'location.reload()')
+  await expect
+    .poll(() => inPage(orcaPage, `document.getElementById('own')?.naturalWidth ?? -1`), {
+      timeout: 10_000
+    })
+    .toBe(0)
+  await expect(shield).toHaveAttribute('data-adblock-shield', 'on')
+  await expect(orcaPage.locator('[data-adblock-count]:visible')).toHaveAttribute(
+    'data-adblock-count',
+    '2',
+    { timeout: 10_000 }
+  )
+})

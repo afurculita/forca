@@ -32,7 +32,9 @@ const GUEST_PRELOADS = [
     fileName: 'browser-system-dialogs-preload.js'
   },
   { entry: 'src/preload/doc-preview-link.ts', fileName: 'doc-preview-link-preload.js' },
-  { entry: 'src/preload/plugin-frame-guest.ts', fileName: 'plugin-frame-guest-preload.js' }
+  { entry: 'src/preload/plugin-frame-guest.ts', fileName: 'plugin-frame-guest-preload.js' },
+  // Forca fork: hides ads and runs the blocker's page scripts (fleet/plans/adblock.md).
+  { entry: 'src/preload/fleet/adblock-page.ts', fileName: 'fleet-adblock-preload.js' }
 ]
 
 const WORKER_SHIM = {
