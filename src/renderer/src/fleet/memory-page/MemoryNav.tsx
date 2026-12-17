@@ -1,6 +1,6 @@
 // Forca fork: the Memory page's one list: a search over memory and notes, then You, each project
-// (the one in use marked), General notes, and at the bottom Inbox, History and the settings.
-import { BookOpen, History, Inbox, Search, Settings } from 'lucide-react'
+// (the one in use marked), General notes, and at the bottom Inbox, History, Import and the settings.
+import { BookOpen, History, Import, Inbox, Search, Settings } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { appStoreActions } from '@/store/actions'
@@ -11,6 +11,7 @@ export type MemoryView =
   | { kind: 'notes'; note?: string | null }
   | { kind: 'inbox' }
   | { kind: 'history' }
+  | { kind: 'import' }
 
 const itemClass = (on: boolean): string =>
   cn(
@@ -149,6 +150,15 @@ export function MemoryNav({
       >
         <History className="size-4 shrink-0" />
         {t('fleet.memoryPage.history', 'History')}
+      </button>
+      <button
+        type="button"
+        className={itemClass(on('import'))}
+        aria-current={on('import') ? 'page' : undefined}
+        onClick={() => onView({ kind: 'import' })}
+      >
+        <Import className="size-4 shrink-0" />
+        {t('fleet.memoryPage.import', 'Import')}
       </button>
       <button type="button" className={itemClass(false)} onClick={openSettings}>
         <Settings className="size-4 shrink-0" />

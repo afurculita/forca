@@ -1442,7 +1442,8 @@
     "memory.topics",
     "memory.private",
     "memory.knowledge",
-    "memory.projectKnowledge"
+    "memory.projectKnowledge",
+    "memory.importFiles"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],

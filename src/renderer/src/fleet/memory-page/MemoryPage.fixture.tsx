@@ -303,3 +303,38 @@ export const history = defineFixture({
     />
   )
 })
+
+const importRpc = {
+  find: async () => [
+    {
+      path: '/Users/sam/.claude/CLAUDE.md',
+      shown: '~/.claude/CLAUDE.md',
+      scopeKey: 'you',
+      scopeLabel: 'You',
+      lines: 18
+    },
+    {
+      path: '/Users/sam/code/garden-app/AGENTS.md',
+      shown: '~/code/garden-app/AGENTS.md',
+      scopeKey: 'project:garden-app',
+      scopeLabel: 'garden-app',
+      lines: 7
+    }
+  ],
+  files: async () => ({ files: 2, queued: 21, skipped: 4 }),
+  file: async () => ({ files: 1, queued: 3, skipped: 0 }),
+  claude: async () => ({ files: 6, queued: 24, skipped: 2 })
+}
+
+// Import: Claude's export and the instruction files found on this computer.
+export const importFiles = defineFixture({
+  width: 1200,
+  render: () => (
+    <MemoryPageBody
+      overview={overview}
+      refresh={refresh}
+      initialView={{ kind: 'import' }}
+      importRpc={importRpc}
+    />
+  )
+})
