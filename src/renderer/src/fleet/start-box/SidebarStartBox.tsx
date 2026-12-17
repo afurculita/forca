@@ -4,40 +4,14 @@ import React, { useCallback } from 'react'
 import { Search } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
-import type { AppState } from '@/store/types'
 import { openStartBox, setStartBoxAnchor, useStartBox } from './start-box-store'
-
-/** The name of the view new things open under while the menu is open. */
-function useParentName(): string | null {
-  const groupId = useStartBox((state) => state.groupId)
-  const target = useStartBox((state) => state.target)
-  const worktreeId = useAppStoreKey('activeWorktreeId')
-  const pickShown = useCallback(
-    (groups: AppState['groupsByWorktree']) =>
-      worktreeId && groupId
-        ? (groups[worktreeId]?.find((group) => group.id === groupId)?.activeTabId ?? null)
-        : null,
-    [worktreeId, groupId]
-  )
-  const shownId = useAppStoreKey('groupsByWorktree', pickShown)
-  const id = target ?? shownId
-  const pickName = useCallback(
-    (tabs: AppState['unifiedTabsByWorktree']) => {
-      const tab =
-        worktreeId && id ? (tabs[worktreeId] ?? []).find((entry) => entry.id === id) : undefined
-      return tab ? tab.customLabel || tab.label : null
-    },
-    [worktreeId, id]
-  )
-  return useAppStoreKey('unifiedTabsByWorktree', pickName)
-}
+import { useStartBoxParentName } from './use-start-box-landing'
 
 export function SidebarStartBox(): React.JSX.Element {
   const t = useTranslate()
   const open = useStartBox((state) => state.groupId !== null)
   const alt = useStartBox((state) => state.alt)
-  const parentName = useParentName()
+  const parentName = useStartBoxParentName()
   // While the menu is open, the box says where a new view lands. Agents always start a new room.
   const where = !open
     ? null

@@ -24,6 +24,7 @@ import {
 import { TabIcon } from '../browser/sidebar-tabs/PageIcon'
 import { LeftOpenMark } from '../browser/sidebar-tabs/LeftOpenMark'
 import { tabLastSeen } from '../browser/sidebar-tabs/left-open'
+import { openStartBox, useStartBox } from '../start-box/start-box-store'
 
 export const ROOM_TREE_ROW = cn(
   'flex h-6 w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 text-left text-xs text-muted-foreground hover:bg-accent hover:text-foreground',
@@ -88,6 +89,8 @@ export function ChatRoomTreeRow({
   const asleep = useTabAsleep(tab)
   const [menuAt, setMenuAt] = useState<TabRowMenuAt | null>(null)
   const Icon = KIND_ICONS[tab.contentType]
+  // Forca fork: with the sidebar Start box, + opens it aimed at this view (launcher-sidebar.md).
+  const startBox = useStartBox((state) => state.anchor !== null)
   // A new page or terminal lands on the room's right side, under the view showing there.
   const openFrom = (kind: 'browser' | 'terminal'): void => {
     onSelect()
@@ -154,7 +157,20 @@ export function ChatRoomTreeRow({
         ) : null}
       </button>
       <div className="absolute end-0.5 flex items-center">
-        {room ? (
+        {room && startBox ? (
+          <button
+            type="button"
+            data-chat-room-tree-add={tab.id}
+            aria-label={t('fleet.chatRooms.tree.openFrom', 'Open something from here')}
+            onClick={() => {
+              onSelect()
+              openStartBox(tab.id)
+            }}
+            className={TAB_ROW_BUTTON}
+          >
+            <Plus className="size-3.5" />
+          </button>
+        ) : room ? (
           <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
               <button

@@ -14,6 +14,8 @@ import { workspaceOwners } from '../../chat-rooms/tab-owner-model'
 import { liveTabTitle } from '../../chat-rooms/chat-chips-model'
 import type { TabRowMenuAt } from './TabRowMenu'
 import { WorkspaceOpenTabRow } from './WorkspaceOpenTabRow'
+import { StartBoxLandingRow } from '../../start-box/StartBoxLandingRow'
+import { useStartBoxLanding } from '../../start-box/use-start-box-landing'
 import { useLooseTrees } from '../../chat-rooms/loose-tree-store'
 import { looseTreeRows, looseTrees, workspaceLooseLinks } from '../../chat-rooms/loose-tree-model'
 import { tabLastSeen } from './left-open'
@@ -150,6 +152,7 @@ export function WorkspaceOpenTabRows({
   const grouping = useTabTidy((state) => state.group)
   // Forca fork: short AI names; the tab's own title stays on hover.
   const aiTitles = useTabAiTitles(view?.worktreeId ?? null, view?.rows ?? [])
+  const landing = useStartBoxLanding(view?.worktreeId ?? '')
   const loose = useLooseTrees((state) =>
     view ? workspaceLooseLinks(state.byWorkspace, view.worktreeId) : null
   )
@@ -173,18 +176,28 @@ export function WorkspaceOpenTabRows({
     grouping
   )
   const draw = (row: (typeof titled)[number], depth: number) => (
-    <WorkspaceOpenTabRow
-      key={row.tabId}
-      worktreeId={worktreeId}
-      row={row}
-      title={row.title}
-      depth={depth}
-      menuAt={menu?.tabId === row.tabId ? menu.at : null}
-      onMenuAt={(at) => setMenu(at ? { tabId: row.tabId, at } : null)}
-    />
+    <React.Fragment key={row.tabId}>
+      <WorkspaceOpenTabRow
+        worktreeId={worktreeId}
+        row={row}
+        title={row.title}
+        depth={depth}
+        menuAt={menu?.tabId === row.tabId ? menu.at : null}
+        onMenuAt={(at) => setMenu(at ? { tabId: row.tabId, at } : null)}
+      />
+      {/* Forca fork: while the Start box is open, a dashed row shows where its view lands. */}
+      {landing && !landing.newRoom && landing.parentTabId === row.tabId ? (
+        <StartBoxLandingRow indent={6 + (depth + 1) * 12} newRoom={false} />
+      ) : null}
+    </React.Fragment>
   )
   return (
     <div data-forca-workspace-open-tabs={worktreeId}>
+      {landing?.newRoom ? (
+        <div className="px-1">
+          <StartBoxLandingRow indent={6} newRoom />
+        </div>
+      ) : null}
       {groups.map((group) => (
         <div key={group.label ?? ''} className="flex flex-col gap-px px-1">
           {group.label ? (

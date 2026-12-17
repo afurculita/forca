@@ -11,6 +11,7 @@ import {
 import { KIND_ICONS } from '../../pane-tab-kinds/PaneAllowedTabsMenu'
 import { closeChipTab } from '../../chat-rooms/chat-chips-actions'
 import { openFromView } from '../../chat-rooms/loose-tree-actions'
+import { openStartBox, useStartBox } from '../../start-box/start-box-store'
 import { TabRowMenu, TAB_ROW_BUTTON, menuAtPointer, type TabRowMenuAt } from './TabRowMenu'
 import { LeftOpenMark } from './LeftOpenMark'
 import { FileIcon, PageIcon } from './PageIcon'
@@ -37,6 +38,8 @@ export function WorkspaceOpenTabRow({
 }): React.JSX.Element {
   const t = useTranslate()
   const Icon = KIND_ICONS[row.kind]
+  // Forca fork: with the sidebar Start box, + opens it aimed at this view (launcher-sidebar.md).
+  const startBox = useStartBox((state) => state.anchor !== null)
   const show = (): void => {
     useAppStore.getState().activateTab(row.tabId, { worktreeId })
   }
@@ -71,29 +74,45 @@ export function WorkspaceOpenTabRow({
         {title}
       </span>
       <LeftOpenMark lastSeen={row.lastSeen} pageId={row.pageId} />
-      <DropdownMenu modal={false}>
-        <DropdownMenuTrigger asChild>
-          <button
-            type="button"
-            data-forca-open-tab-add={row.tabId}
-            aria-label={t('fleet.chatRooms.tree.openFrom', 'Open something from here')}
-            onClick={(event) => event.stopPropagation()}
-            className={TAB_ROW_BUTTON}
-          >
-            <Plus className="size-3.5" />
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="min-w-40">
-          <DropdownMenuItem onSelect={() => openFromView(worktreeId, row.tabId, 'browser')}>
-            <Globe className="size-3.5" />
-            {t('fleet.chatRooms.newPage', 'New page')}
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => openFromView(worktreeId, row.tabId, 'terminal')}>
-            <SquareTerminal className="size-3.5" />
-            {t('fleet.chatRooms.newTerminal', 'New terminal')}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      {startBox ? (
+        <button
+          type="button"
+          data-forca-open-tab-add={row.tabId}
+          aria-label={t('fleet.chatRooms.tree.openFrom', 'Open something from here')}
+          onClick={(event) => {
+            event.stopPropagation()
+            show()
+            openStartBox(row.tabId)
+          }}
+          className={TAB_ROW_BUTTON}
+        >
+          <Plus className="size-3.5" />
+        </button>
+      ) : (
+        <DropdownMenu modal={false}>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              data-forca-open-tab-add={row.tabId}
+              aria-label={t('fleet.chatRooms.tree.openFrom', 'Open something from here')}
+              onClick={(event) => event.stopPropagation()}
+              className={TAB_ROW_BUTTON}
+            >
+              <Plus className="size-3.5" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="min-w-40">
+            <DropdownMenuItem onSelect={() => openFromView(worktreeId, row.tabId, 'browser')}>
+              <Globe className="size-3.5" />
+              {t('fleet.chatRooms.newPage', 'New page')}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => openFromView(worktreeId, row.tabId, 'terminal')}>
+              <SquareTerminal className="size-3.5" />
+              {t('fleet.chatRooms.newTerminal', 'New terminal')}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
       <TabRowMenu
         worktreeId={worktreeId}
         tabId={row.tabId}

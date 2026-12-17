@@ -37899,7 +37899,9 @@
       "placeholder": "Start a task, open a URL or file…",
       "newRoom": "Opens in a new room",
       "under": "Opens under {{name}}",
-      "altHint": "Hold ⌥ to open it in a new room"
+      "altHint": "Hold ⌥ to open it in a new room",
+      "landsHere": "Lands here",
+      "landsNewRoom": "New room"
     },
     "sidebarCommands": {
       "edit": "Edit",
