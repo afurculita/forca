@@ -15,6 +15,8 @@ import {
 import { hostIsThisMac } from './host-is-this-mac'
 import { setFleetPortClashSink } from './port-clash'
 import { readDevServerGuess } from './dev-server-guess'
+import { readAppRoutes } from './app-routes'
+import { FLEET_APP_ROUTES_CHANNEL } from '../../../shared/fleet/app-routes'
 
 const PS_TIMEOUT_MS = 3_000
 
@@ -105,6 +107,13 @@ export function registerDevServerInfoIpc(): void {
   )
   ipcMain.handle(FLEET_DEV_SERVER_CHANNELS.guess, (_event, folder: unknown) =>
     typeof folder === 'string' ? readDevServerGuess(folder) : null
+  )
+  // The dev badge's "Go to route" menu (LOCAL-269).
+  ipcMain.handle(FLEET_APP_ROUTES_CHANNEL, (_event, folder: unknown, browserPageId: unknown) =>
+    readAppRoutes(
+      typeof folder === 'string' ? folder : null,
+      typeof browserPageId === 'string' ? browserPageId : null
+    )
   )
   // A server that failed on a taken port: every window may hold its terminal (LOCAL-260).
   setFleetPortClashSink((event) => {
