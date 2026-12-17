@@ -63,7 +63,7 @@ export function removeAdblockSession(session: Session): void {
   unregisterBrowserSessionFramePreload(session, PRELOAD_ID)
 }
 
-function topUrlOf(event: Electron.IpcMainEvent | Electron.IpcMainInvokeEvent): string {
+function topUrlOf(event: Electron.IpcMainInvokeEvent): string {
   try {
     return event.senderFrame?.top?.url ?? event.sender.getURL()
   } catch {
@@ -120,15 +120,13 @@ export function registerAdblockPageIpc(): void {
       decideFocusRequest(details) ??
       (readAdblockSettings().level === 'off' ? null : decideAdblockRequest(details))
   )
-  ipcMain.removeAllListeners(FLEET_ADBLOCK_CHANNELS.cosmetics)
-  // Synchronous so the page scripts run before the page's own scripts do.
-  ipcMain.on(FLEET_ADBLOCK_CHANNELS.cosmetics, (event, frameUrl: unknown) => {
+  ipcMain.removeHandler(FLEET_ADBLOCK_CHANNELS.cosmetics)
+  ipcMain.handle(FLEET_ADBLOCK_CHANNELS.cosmetics, (event, frameUrl: unknown): AdblockCosmetics => {
     try {
-      event.returnValue =
-        typeof frameUrl === 'string' ? cosmeticsFor(frameUrl, topUrlOf(event)) : NO_COSMETICS
+      return typeof frameUrl === 'string' ? cosmeticsFor(frameUrl, topUrlOf(event)) : NO_COSMETICS
     } catch (error) {
       console.warn('[adblock] page rules failed:', error)
-      event.returnValue = NO_COSMETICS
+      return NO_COSMETICS
     }
   })
   ipcMain.removeHandler(FLEET_ADBLOCK_CHANNELS.classIdSelectors)

@@ -85,9 +85,11 @@ Origin is Manifest V2, and its own UI would not look like Forca.
    Brave's small stand-in file (for example an empty script) so pages do not break. The blocker holds
    the request gate on for every browser session.
 3. **Hiding and page scripts.** A session frame preload asks main, at document start and in one
-   quick synchronous call, for this page's cosmetic rules (`urlCosmeticResources`). It adds the CSS
-   at once and runs the scriptlets in the page's own JavaScript world before the page's scripts.
-   That timing is what YouTube needs. A light watcher hides ad elements by class and id as the page
+   quick async request (`ipcRenderer.invoke`), for this page's cosmetic rules
+   (`urlCosmeticResources`). When the reply comes it adds the CSS and runs the scriptlets in the
+   page's own JavaScript world. The reply normally lands before the page's first script, which is
+   the timing YouTube needs; it is no longer guaranteed, since a synchronous call would block the
+   page's process. A light watcher hides ad elements by class and id as the page
    adds them (`hiddenClassIdSelectors`).
 4. **Per site.** A site where blocking is off is kept per profile in the site store. The decider and
    the preload both skip it.
