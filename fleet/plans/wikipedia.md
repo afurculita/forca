@@ -11,15 +11,16 @@ controls it already has: 📖 reading mode and ✦ Ask. No new toolbar buttons.
 
 ## What the extensions do
 
-| Extension (Chrome / Firefox)                                                 | What it adds                                                                                                      | Forca                                                                                                 |
-| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Wikiwand (the most used Wikipedia reader)                                    | Clean layout, contents rail, AI summary, "Top questions", timelines, Ask chat grounded in the article, read aloud | 📖 wiki view; AI summary, top questions and timeline in the plan; ✦ Ask with section links            |
-| Hoverpedia, Wikipedia Peek, Wiki Preview (and Wikipedia's own Page Previews) | Hover a link to see the article's first lines                                                                     | Link peek in the wiki view; footnote peek for `[3]` markers                                           |
-| WikiWarp, ELI5, ExplainThis                                                  | Explain an article or a selection at a simpler level                                                              | "Simpler": the Simple English article when there is one, else an ✦ simple version beside the original |
-| Wikimedia's Citation Needed                                                  | Select a claim on any site, check it against Wikipedia                                                            | "Check on Wikipedia" for a selection on any page; "Does the source say this?" on a footnote           |
-| Wikipedia AI Helper, Spider                                                  | Summary plus Q&A chat about the article                                                                           | Tab chat with the wiki view as its page context                                                       |
-| SmartRefer                                                                   | Related articles                                                                                                  | "Read next" at the end of the view                                                                    |
-| wiki-learn (research project)                                                | Questions to test what you read                                                                                   | "Test me" (last step, optional)                                                                       |
+| Extension (Chrome / Firefox)                                                 | What it adds                                                                                                        | Forca                                                                                                 |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Wikiwand (the most used Wikipedia reader)                                    | Clean layout, contents rail, AI summary, "Top questions", timelines, Ask chat grounded in the article, read aloud   | 📖 wiki view; AI summary, top questions and timeline in the plan; ✦ Ask with section links            |
+| Hoverpedia, Wikipedia Peek, Wiki Preview (and Wikipedia's own Page Previews) | Hover a link to see the article's first lines                                                                       | Link peek in the wiki view; footnote peek for `[3]` markers                                           |
+| WikiWarp, ELI5, ExplainThis                                                  | Explain an article or a selection at a simpler level                                                                | "Simpler": the Simple English article when there is one, else an ✦ simple version beside the original |
+| Wikimedia's Citation Needed                                                  | Select a claim on any site, check it against Wikipedia                                                              | "Check on Wikipedia" for a selection on any page; "Does the source say this?" on a footnote           |
+| Wikipedia AI Helper, Spider                                                  | Summary plus Q&A chat about the article                                                                             | Tab chat with the wiki view as its page context                                                       |
+| SmartRefer                                                                   | Related articles                                                                                                    | "Read next" at the end of the view                                                                    |
+| Wikipedia's Media Viewer, Wikiwand's image gallery                           | Big, sharp images; click to open full screen; next and previous through the article's images; caption and file page | Large figures and a full-screen image viewer in the 📖 view                                           |
+| wiki-learn (research project)                                                | Questions to test what you read                                                                                     | "Test me" (last step, optional)                                                                       |
 
 ## Rules (the UX contract)
 
@@ -149,6 +150,20 @@ default: "Wiki link previews" (off: hovering shows nothing; clicking a footnote 
 its citation and the source check) and "Read next" (off: nothing is asked). Not built: "Test me"
 (optional; left out). e2e: `reading-wiki.spec.ts` checks the languages list, the three cards, both
 switches and opening a card.
+
+**Images (done after step 5, not a numbered step).** Figures were drawn at the page's own small
+thumbnail size (often 250px). Now each figure asks for a sharp copy: on Wikimedia a standard
+thumbnail width (1280px for the column, 1920px for the viewer, the original file when it is
+smaller), elsewhere the page's largest `srcset` copy; a failed copy falls back to the page's own.
+The extractor keeps the file's real size (`data-file-width`), the largest srcset copy and the file
+page link. Wide pictures fill the column; tall ones show whole up to most of the window's height;
+icons under 160px keep their size and are not counted. A click (or the infobox picture) opens a
+full-screen viewer like Wikipedia's Media Viewer: the article's images in order with a count,
+arrows and ←/→, a thumbnail strip, the caption, Z or a click for full size, "Image page", and
+Escape that closes only the viewer. "Images (n)" next to "Aa" opens it at the first image when an
+article has two or more (`reading-images.ts`, `ReadingFigure.tsx`, `ReadingLightbox.tsx`). Not yet:
+`<ul class="gallery">` grids, license and author lines (they need the file page's API), and the
+paper shape's figures. e2e: `reading-wiki-images.spec.ts`.
 
 ## Risks
 

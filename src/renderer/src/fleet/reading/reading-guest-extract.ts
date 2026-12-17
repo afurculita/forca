@@ -131,6 +131,47 @@ export function extractReadingInGuest(
       return tool.url(loaded || img.getAttribute('src') || img.getAttribute('data-src'))
     },
     /**
+     * A figure's image with what makes it show well: its full size (a wiki's file size first), the
+     * largest copy in its srcset, and where it links (a wiki's file page).
+     */
+    picture(node: Element): {
+      src: string
+      width: number
+      height: number
+      big: string
+      link: string
+    } {
+      const src = tool.image(node)
+      const img = node.tagName === 'IMG' ? node : node.querySelector('img')
+      if (!img) {
+        return { src, width: 0, height: 0, big: '', link: '' }
+      }
+      const live = originals.get(img)
+      const shown = live instanceof HTMLImageElement ? live : null
+      const size = (value: string | null): number => {
+        const parsed = Number(value)
+        return Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : 0
+      }
+      const fileWidth = size(img.getAttribute('data-file-width'))
+      const fileHeight = size(img.getAttribute('data-file-height'))
+      const width = fileWidth || shown?.naturalWidth || size(img.getAttribute('width'))
+      const height = fileHeight || shown?.naturalHeight || size(img.getAttribute('height'))
+      let big = ''
+      let best = 0
+      for (const entry of (img.getAttribute('srcset') ?? '').split(',')) {
+        const [url, descriptor = '1x'] = entry.trim().split(/\s+/)
+        const value = Number.parseFloat(descriptor)
+        const score = descriptor.endsWith('w') ? value : value * 1000
+        if (url && Number.isFinite(score) && score > best) {
+          best = score
+          big = tool.url(url)
+        }
+      }
+      const anchor = img.closest('a[href]')
+      const link = anchor ? tool.url(anchor.getAttribute('href')) : ''
+      return { src, width, height, big, link }
+    },
+    /**
      * A table's own rows (not a nested table's), its caption as its text, and whether its first
      * row names the columns.
      */
@@ -224,11 +265,11 @@ export function extractReadingInGuest(
         }
         const img = tag === 'IMG' ? node : node.querySelector('img')
         const text = caption ? tool.text(caption) : (img?.getAttribute('alt') ?? '').trim()
-        tool.push(node, { kind: 'figure', src: tool.image(node), text })
+        tool.push(node, { kind: 'figure', text, ...tool.picture(node) })
       } else if (tool.hasBlockChild(node)) {
         tool.walk(node)
       } else if (tag === 'P' && !tool.text(node) && node.querySelector('img')) {
-        tool.push(node, { kind: 'figure', src: tool.image(node), text: '' })
+        tool.push(node, { kind: 'figure', text: '', ...tool.picture(node) })
       } else {
         tool.paras(node, Array.from(node.childNodes))
       }

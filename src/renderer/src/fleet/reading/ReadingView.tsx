@@ -38,6 +38,7 @@ import { ReadingThreadBody } from './ReadingThread'
 import { ReadingWikiLinks, ReadingWikiTop } from './ReadingWiki'
 import { ReadingWikiNext } from './ReadingWikiNext'
 import { ReadingClaimCard } from './ReadingClaimCard'
+import { ReadingImagesButton, ReadingLightbox } from './ReadingLightbox'
 import { registerReadingJump } from './reading-jump'
 import './reading-shape.css'
 import './reading-thread.css'
@@ -219,7 +220,8 @@ export function ReadingView({
         }
       }}
     >
-      <div className="absolute top-2 right-3 z-10">
+      <div className="absolute top-2 right-3 z-10 flex items-center gap-1">
+        <ReadingImagesButton pageId={pageId} article={article} />
         <ReadingLookMenu
           onClosed={focusView}
           shape={shape}
@@ -285,6 +287,7 @@ export function ReadingView({
         </ReadingWikiLinks>
       </div>
       <ReadingClaimCard host="reading" pageId={pageId} />
+      <ReadingLightbox pageId={pageId} article={article} onLink={onLink} />
       <div
         data-reading-progress=""
         className="pointer-events-none absolute right-4 bottom-2.5 text-[11px] text-[color:var(--rd-muted)] tabular-nums"
