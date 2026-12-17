@@ -12,20 +12,36 @@ const SITES_KEY = 'forca.reading.sites.v1'
 const HOST = '127.0.0.1'
 const TITLE = 'Quiet Pages'
 
-function page(): string {
+/** How long the slow page's script keeps the page loading. */
+const STALL_MS = 4000
+
+/**
+ * `slow`: the page then holds its parser on a script that takes `STALL_MS`, and notes its text size
+ * part way through, long before the page has loaded.
+ */
+function page(slow = false): string {
   const paragraphs = Array.from(
     { length: 4 },
     (_, index) => `<p>Paragraph ${index + 1} of a plain page with small text on it.</p>`
   ).join('\n')
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${TITLE}</title>
 <style>body{font:15px/1.4 sans-serif;background:#ffffff;margin:24px}</style>
-</head><body><h1>${TITLE}</h1>${paragraphs}</body></html>`
+</head><body><h1>${TITLE}</h1>${paragraphs}${slow ? STALL : ''}</body></html>`
 }
 
+const STALL = `<script>setTimeout(() => {
+  window.earlySize = getComputedStyle(document.querySelector('p')).fontSize
+}, ${STALL_MS / 4})</script><script src="/stall.js"></script>`
+
 function serve(): Promise<{ server: Server; base: string }> {
-  const server = createServer((_request, response) => {
+  const server = createServer((request, response) => {
+    if (request.url === '/stall.js') {
+      response.setHeader('content-type', 'text/javascript')
+      setTimeout(() => response.end(''), STALL_MS)
+      return
+    }
     response.setHeader('content-type', 'text/html; charset=utf-8')
-    response.end(page())
+    response.end(page(request.url === '/slow'))
   })
   return new Promise((resolve) => {
     server.listen(0, HOST, () => {
@@ -91,6 +107,12 @@ test('a site theme restyles the live page and keeps its look per site', async ({
     await inPage(orcaPage, base, 'location.reload()')
     await expect.poll(() => textSize(orcaPage, base), { timeout: 20_000 }).toBe('19px')
     await expect.poll(() => pageBackground(orcaPage, base)).toBe('rgb(28, 28, 30)')
+
+    // The theme is in at document start: it is on while the page is still loading (LOCAL-340).
+    await inPage(orcaPage, base, `location.href = '${base}/slow'`)
+    await expect
+      .poll(() => inPage(orcaPage, base, 'window.earlySize ?? null'), { timeout: 20_000 })
+      .toBe('19px')
 
     // "Original" takes the theme off and remembers that for the site; the look stays kept.
     await button.click()

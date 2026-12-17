@@ -6,8 +6,12 @@ import { READING_FONTS, READING_THEMES } from '../reading-theme'
 import { hackerNewsCss } from './hn/hn-css'
 import { HN_TOOL_DEFAULTS } from './hn/hn-guest-types'
 import type { SiteLook } from './site-look'
+import {
+  siteRecipeIdFor,
+  type SiteRecipeId
+} from '../../../../../shared/fleet/site-themes/site-theme-table'
 
-export type SiteRecipeId = 'hackernews' | 'reddit' | 'github' | 'general'
+export type { SiteRecipeId }
 
 export type SiteRecipe = {
   id: SiteRecipeId
@@ -130,14 +134,6 @@ export const SITE_RECIPES: Record<SiteRecipeId, SiteRecipe> = {
 
 /** The recipe made for a site, or null when only the general one fits. */
 export function siteRecipeFor(host: string): SiteRecipe | null {
-  if (host === 'news.ycombinator.com') {
-    return SITE_RECIPES.hackernews
-  }
-  if (host === 'reddit.com' || host.endsWith('.reddit.com')) {
-    return SITE_RECIPES.reddit
-  }
-  if (host === 'github.com') {
-    return SITE_RECIPES.github
-  }
-  return null
+  const id = siteRecipeIdFor(host)
+  return id ? SITE_RECIPES[id] : null
 }

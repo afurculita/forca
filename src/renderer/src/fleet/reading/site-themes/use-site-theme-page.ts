@@ -1,6 +1,6 @@
-// Forca fork: the site theme a live page shows (fleet/plans/site-themes.md): its CSS and, on Hacker
-// News, the page script with the reading tools (fleet/plans/hacker-news.md). `bindSiteTheme` puts
-// them in.
+// Forca fork: the site theme a live page shows (fleet/plans/site-themes.md). Its CSS goes in from the
+// page preload at document start (site-theme-sync.ts); on Hacker News, `bindSiteTheme` also runs the
+// page script with the reading tools after each load (fleet/plans/hacker-news.md).
 import { useEffect } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
@@ -9,6 +9,7 @@ import { HN_TOOL_DEFAULTS, type HnOptions } from './hn/hn-guest-types'
 import { hackerNewsScript, readHnMessage } from './hn/hn-script'
 import { hnWords } from './hn/hn-words'
 import { bindSiteTheme } from './site-theme-binding'
+import { ensureSiteThemeSync } from './site-theme-sync'
 import { useSiteTheme } from './site-theme-state'
 
 /** "Article beside" from the Hacker News page: the story opens in a split next to the thread. */
@@ -30,7 +31,6 @@ function onHackerNewsMessage(pageId: string, line: string): void {
 export function useSiteThemePage(pageId: string, url: string): void {
   const t = useTranslate()
   const theme = useSiteTheme(url)
-  const css = theme ? theme.recipe.css(theme.look) : ''
   const options: HnOptions | null =
     theme?.recipe.id === 'hackernews'
       ? {
@@ -46,9 +46,13 @@ export function useSiteThemePage(pageId: string, url: string): void {
   const onMessage = options ? onHackerNewsMessage : undefined
 
   useEffect(() => {
-    if (!css && !script) {
+    ensureSiteThemeSync()
+  }, [])
+
+  useEffect(() => {
+    if (!script) {
       return
     }
-    return bindSiteTheme(pageId, { css, script, undo, onMessage })
-  }, [pageId, css, script, undo, onMessage])
+    return bindSiteTheme(pageId, { css: '', script, undo, onMessage })
+  }, [pageId, script, undo, onMessage])
 }
