@@ -11,7 +11,33 @@ export const FLEET_SITE_THEME_CHANNELS = {
   changed: 'fleet:siteTheme:changed'
 } as const
 
-export type SiteRecipeId = 'hackernews' | 'reddit' | 'github' | 'general'
+export const SITE_RECIPE_IDS = [
+  'hackernews',
+  'reddit',
+  'github',
+  'lobsters',
+  'stackexchange',
+  'discourse',
+  'general'
+] as const
+
+export type SiteRecipeId = (typeof SITE_RECIPE_IDS)[number]
+
+/** Stack Exchange sites that do not live under stackexchange.com. */
+const STACK_EXCHANGE_HOSTS = new Set([
+  'stackoverflow.com',
+  'superuser.com',
+  'serverfault.com',
+  'askubuntu.com',
+  'mathoverflow.net',
+  'stackapps.com'
+])
+
+/**
+ * Hosts many Discourse forums use. A match only offers the recipe: its CSS applies only to pages
+ * that say they are Discourse, so a non-Discourse forum on such a host is left as it is.
+ */
+const DISCOURSE_HOST = /^(discourse|discuss|forum|forums|community|talk|meta|internals|users)\./
 
 export type SiteThemeTable = {
   /** Sites the person chose for, by site key; '' means the theme is off there. */
@@ -52,6 +78,19 @@ export function siteRecipeIdFor(host: string): Exclude<SiteRecipeId, 'general'> 
   if (host === 'github.com') {
     return 'github'
   }
+  if (host === 'lobste.rs') {
+    return 'lobsters'
+  }
+  if (
+    STACK_EXCHANGE_HOSTS.has(host) ||
+    host.endsWith('.stackexchange.com') ||
+    host.endsWith('.stackoverflow.com')
+  ) {
+    return 'stackexchange'
+  }
+  if (DISCOURSE_HOST.test(host)) {
+    return 'discourse'
+  }
   return null
 }
 
@@ -88,12 +127,11 @@ export function parseSiteThemeTable(value: unknown): SiteThemeTable {
   }
   const record: Record<string, unknown> = { ...value }
   const recipes = stringRecord(record.recipes)
-  return {
-    sites: stringRecord(record.sites),
-    recipes: {
-      ...(recipes.hackernews ? { hackernews: recipes.hackernews } : {}),
-      ...(recipes.reddit ? { reddit: recipes.reddit } : {}),
-      ...(recipes.github ? { github: recipes.github } : {})
+  const kept: SiteThemeTable['recipes'] = {}
+  for (const id of SITE_RECIPE_IDS) {
+    if (id !== 'general' && recipes[id]) {
+      kept[id] = recipes[id]
     }
   }
+  return { sites: stringRecord(record.sites), recipes: kept }
 }

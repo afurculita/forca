@@ -98,7 +98,12 @@ export function hackerNewsCss(look: SiteLook): string {
     `${HN_TEXT} { font-size: ${look.size}px !important; line-height: 1.6 !important; }`,
     `.commtext p, .toptext p { margin: 0.6em 0 0 !important; }`,
     `.commtext pre, .toptext pre { font-family: ${READING_MONO} !important; font-size: ${look.size - 3}px !important; white-space: pre-wrap !important; }`,
-    `.titleline { font-size: ${look.size + 3}px !important; line-height: 1.3 !important; }`,
+    // Lists (front page, new, ask, show): titles a little above the text, rows with room between
+    // them. A story's own page keeps its title larger.
+    `.titleline { font-size: ${look.size + 1}px !important; line-height: 1.35 !important; }`,
+    `.fatitem .titleline { font-size: ${look.size + 3}px !important; line-height: 1.3 !important; }`,
+    `tr.spacer { height: 0.75em !important; }`,
+    `td.subtext { padding-top: 0.25em !important; }`,
     `${HN_SMALL} { font-size: ${Math.max(12, look.size - 4)}px !important; }`,
     `.comhead a.hnuser, .comhead a[href^="user?id="] { font-weight: 600 !important; }`,
     `tr.athing.comtr > td { padding-top: 0.55em !important; }`,

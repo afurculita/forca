@@ -24,11 +24,18 @@ and colors, plus small site touches. The person decides, per site, how the site 
 
 ## How it works
 
-- **Recipes** (`src/renderer/src/fleet/reading/site-themes/site-theme-recipes.ts`): Hacker News,
-  Reddit (new and old), GitHub, and a general recipe for any site. Each says which look settings it
-  honors and builds its CSS from the look. Reddit and GitHub keep their own colors and width (they
-  have their own dark modes and app layouts); the general recipe sets text font and size, and on
-  request one calm palette over the whole page.
+- **Recipes** (`src/renderer/src/fleet/reading/site-themes/site-theme-recipes.ts`): Hacker News
+  (story pages, and lists such as the front page with smaller titles and roomier rows), Reddit (new
+  and old), GitHub, Lobsters, Stack Exchange (Stack Overflow, Super User, *.stackexchange.com and
+  the rest) and Discourse forums (`site-recipes-more.ts`, LOCAL-341), and a general recipe for any
+  site. Hosts are matched in `src/shared/fleet/site-themes/site-theme-table.ts`. Each recipe says
+  which look settings it honors and builds its CSS from the look. All but Hacker News and the
+  general recipe restyle only the text people write and keep the site's own colors and width (they
+  have their own dark modes and layouts); the general recipe sets text font and size, and on
+  request one calm palette over the whole page. Discourse runs on many hosts, so its recipe is
+  offered on common forum hosts (forum., community., discuss., meta. and the like) but its CSS
+  only applies to pages whose head names Discourse as their generator; a non-Discourse forum on
+  such a host shows "Aa" but is left as it is.
 - **Hacker News extras** (`site-theme-guest.ts`): replies deeper than a level fold behind
   "N more replies" (default 4), and the poster's name is marked in the comments. The script undoes
   its last run first, so new options or "off" leave the page clean.
@@ -56,12 +63,13 @@ Unit: `site-themes.test.ts` (recipe matching, choice rules, memory, CSS), `site-
 (the table sent to main and the CSS each address gets),
 `site-theme-guest.test.ts` (fold, poster, undo, runs as source text). e2e:
 `tests/e2e/fleet/site-themes.spec.ts` (general theme from the ⋯ menu, Aa size and colors, kept
-after a reload, Original takes it off). Recipe sites match by host, so e2e cannot reach them; the
-Hacker News theme was checked by hand on a real thread.
+after a reload, Original takes it off, the theme is on while a page is still loading) and
+`site-recipes.spec.ts` (a faked Discourse host is restyled, a faked non-Discourse forum host is not).
+The Hacker News theme was checked by hand on a real thread; the Lobsters, Stack Exchange and
+Discourse selectors were read off the live sites in December 2026.
 
 ## Later
 
 Tracked as tasks under the goal:
 
-- LOCAL-341: more recipes: Lobsters, Discourse forums, Stack Exchange, Hacker News lists (front page).
 - LOCAL-342: a mode picker per site in Settings, not only in "Aa".

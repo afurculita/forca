@@ -22,15 +22,14 @@ export function siteThemeTable(sites: ReadingSites, themesOn: boolean): SiteThem
     const theme = activeSiteTheme(host, site, true)
     out[host] = theme ? theme.recipe.css(theme.look) : ''
   }
-  const { hackernews, reddit, github } = SITE_RECIPES
-  return {
-    sites: out,
-    recipes: {
-      hackernews: hackernews.css(hackernews.defaults),
-      reddit: reddit.css(reddit.defaults),
-      github: github.css(github.defaults)
+  const recipes: SiteThemeTable['recipes'] = {}
+  for (const recipe of Object.values(SITE_RECIPES)) {
+    // The general recipe is only ever on by choice, so it has no default entry.
+    if (recipe.id !== 'general') {
+      recipes[recipe.id] = recipe.css(recipe.defaults)
     }
   }
+  return { sites: out, recipes }
 }
 
 let started = false
