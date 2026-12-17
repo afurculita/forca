@@ -38363,7 +38363,23 @@
       "title": "Requests in this tab",
       "body": "The page’s last calls, newest first, recorded while this window is open. Right-click one for more.",
       "gone": "This request is no longer kept.",
-      "fake": "Fake response…"
+      "fake": "Fake response…",
+      "bodyCut": "The request body was long, so the command has only its start.",
+      "copiedNoSecrets": "Copied as curl, without cookies or sign-in headers.",
+      "copied": "Copied as curl.",
+      "noWorkspace": "This tab has no workspace to open a terminal in.",
+      "noTerminal": "The terminal did not start.",
+      "copyCurl": "Copy as curl",
+      "replay": "Replay in terminal…",
+      "includeSecrets": "Include secrets (cookies, Authorization, API keys)"
+    },
+    "tabReplay": {
+      "title": "Replay in a terminal",
+      "body": "A new terminal opens in this tab’s workspace. Type the command to check or change it before you press Enter, or run it now.",
+      "command": "Command",
+      "cancel": "Cancel",
+      "type": "Type in terminal",
+      "run": "Run"
     }
   },
   "projectSetup": {
