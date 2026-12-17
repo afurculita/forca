@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { videoIdFromUrl } from '../../../../shared/fleet/video/video-time'
 import { ReadingAddressButton } from '../reading/ReadingAddressButton'
+import { SiteThemeButton } from '../reading/site-themes/SiteThemeButton'
+import { useSiteThemePage } from '../reading/site-themes/use-site-theme-page'
 import { checkVideo, closeVideo, openVideo, toggleVideoFor } from './video-actions'
 import { useVideo } from './video-store'
 import { useVideoWatch } from './video-watch'
@@ -119,9 +121,12 @@ export function PageReadButton({
   useVideoWatch(browserPageId, url, videoId && isVideo ? videoId : null, loading)
   // The ⌥-hover summary card (step 6), on any YouTube page when its setting is on.
   useVideoHover(browserPageId)
+  // Site themes restyle the live page (fleet/plans/site-themes.md), panel or not.
+  useSiteThemePage(browserPageId, url)
   if (!videoId || !isVideo) {
     return (
       <>
+        <SiteThemeButton pageId={browserPageId} url={url} />
         <ReadingAddressButton browserPageId={browserPageId} workspaceId={workspaceId} />
         <VideoHoverCard pageId={browserPageId} />
       </>
@@ -129,6 +134,7 @@ export function PageReadButton({
   }
   return (
     <>
+      <SiteThemeButton pageId={browserPageId} url={url} />
       <VideoAddressButton pageId={browserPageId} videoId={videoId} />
       <VideoPanel pageId={browserPageId} />
       <VideoHoverCard pageId={browserPageId} />

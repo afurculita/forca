@@ -2,12 +2,26 @@
 // Pure rules only: the site key of an address, reading and capping the stored list, and which ways
 // of leaving the view keep a site. Nothing here leaves the machine.
 import { READING_SHAPES, type ReadingShape } from '../../../../shared/fleet/reading/reading-plan'
+import { parseSiteLook, type SiteLook } from './site-themes/site-look'
 
 export const READING_SITES_KEY = 'forca.reading.sites.v1'
 export const MAX_READING_SITES = 500
 
-/** `auto`: the view opens by itself on this site. `shape`: the "Show as" pick for it. */
-export type ReadingSite = { auto: boolean; shape?: ReadingShape; at: number }
+/**
+ * `auto`: the view opens by itself on this site. `shape`: the "Show as" pick for it. `theme`: the
+ * person turned the site theme on or off (absent: on where a recipe exists, fleet/plans/site-themes.md).
+ * `look`: the theme's look for this site, once changed.
+ */
+export type ReadingSite = {
+  auto: boolean
+  shape?: ReadingShape
+  theme?: boolean
+  look?: SiteLook
+  at: number
+}
+
+/** How a site is shown: the page as served, restyled by a theme, or in the reading view. */
+export type SiteMode = 'original' | 'theme' | 'reader'
 export type ReadingSites = Record<string, ReadingSite>
 
 /** How a reading view was left. */
@@ -44,8 +58,19 @@ function parseSite(value: unknown): ReadingSite | null {
   if (!Number.isFinite(record.at)) {
     return null
   }
+  const site: ReadingSite = { auto: record.auto, at: record.at }
   const shape = READING_SHAPES.find((option) => option === record.shape)
-  return shape ? { auto: record.auto, shape, at: record.at } : { auto: record.auto, at: record.at }
+  if (shape) {
+    site.shape = shape
+  }
+  if (typeof record.theme === 'boolean') {
+    site.theme = record.theme
+  }
+  const look = parseSiteLook(record.look)
+  if (look) {
+    site.look = look
+  }
+  return site
 }
 
 /** Keeps the most recent sites, at most `MAX_READING_SITES`. */
@@ -79,10 +104,10 @@ export function parseReadingSites(raw: string | null): ReadingSites {
   return capSites(sites)
 }
 
-/** An entry that says nothing (not remembered, no shape) is dropped. */
+/** An entry that says nothing (not remembered, no shape, no theme choice) is dropped. */
 function put(sites: ReadingSites, host: string, site: ReadingSite): ReadingSites {
   const next = { ...sites }
-  if (site.auto || site.shape) {
+  if (site.auto || site.shape || site.theme !== undefined || site.look) {
     next[host] = site
   } else {
     delete next[host]
@@ -121,6 +146,33 @@ export function setSiteShape(
   shape: ReadingShape | null,
   now: number
 ): ReadingSites {
-  const auto = sites[host]?.auto === true
-  return put(sites, host, shape ? { auto, shape, at: now } : { auto, at: now })
+  const site: ReadingSite = { ...(sites[host] ?? { auto: false }), at: now }
+  delete site.shape
+  return put(sites, host, shape ? { ...site, shape } : site)
+}
+
+/**
+ * The person picks how the site shows. Theme: the theme is on and the view stops opening by itself.
+ * Reading view: the view opens by itself and the theme is off. Original: neither.
+ */
+export function setSiteMode(
+  sites: ReadingSites,
+  host: string,
+  mode: SiteMode,
+  now: number
+): ReadingSites {
+  const site = sites[host] ?? { auto: false, at: now }
+  return put(sites, host, { ...site, auto: mode === 'reader', theme: mode === 'theme', at: now })
+}
+
+/** The theme's look for the site, kept as a whole so later default changes do not move it. */
+export function setSiteLook(
+  sites: ReadingSites,
+  host: string,
+  look: SiteLook | null,
+  now: number
+): ReadingSites {
+  const site: ReadingSite = { ...(sites[host] ?? { auto: false }), at: now }
+  delete site.look
+  return put(sites, host, look ? { ...site, look } : site)
 }
