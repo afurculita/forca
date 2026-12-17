@@ -14,6 +14,7 @@ import {
   agentMemoryTopics
 } from '../../../agent-memory/agent-memory-runtime'
 import { AGENT_MEMORY_KNOWLEDGE_METHODS } from './agent-memory-knowledge-methods'
+import { AGENT_MEMORY_IMPORT_FILES_METHODS } from './agent-memory-import-files-methods'
 import { AGENT_MEMORY_PROJECT_KNOWLEDGE_METHODS } from './agent-memory-project-knowledge-methods'
 import { agentMemorySyncStatus } from '../../../agent-memory/agent-memory-sync-runtime'
 import { lastAgentMemoryReflect } from './agent-memory-reflect-methods'
@@ -59,6 +60,7 @@ export const AGENT_MEMORY_TOPIC_METHODS = [
   }),
   ...AGENT_MEMORY_KNOWLEDGE_METHODS,
   ...AGENT_MEMORY_PROJECT_KNOWLEDGE_METHODS,
+  ...AGENT_MEMORY_IMPORT_FILES_METHODS,
   defineMethod({
     name: 'memory.private',
     permission: 'workspace',
