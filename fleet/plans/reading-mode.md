@@ -113,7 +113,8 @@ their caption. Paper: the abstract in a quiet box, "Key result" shown again with
 AI, references and appendices folded, the outline pinned like docs. News: "Key facts · AI" (the
 summary is dropped when there are facts), a "Timeline · AI" in the model's time order (an event
 with a date only shows the start of its block), and pull quotes drawn larger where they are in the
-story. Without a plan ("Show as", or a failed agent) small local rules fill in: the table with the
+story. (2026-12-17: these labels no longer say "AI" or show a sparkle icon: "Summary", "Key facts",
+"Timeline", "Glossary", "Top questions", "In simpler words", "Fact check".) Without a plan ("Show as", or a failed agent) small local rules fill in: the table with the
 most cells, short blocks with a price and the notes that carry its footnote mark, "Pros"/"Cons"
 headings, an "Abstract" heading, figures, "References"/"Appendix" sections, and quote blocks as
 pull quotes. Extraction: a table keeps its caption and says whether its first row names the

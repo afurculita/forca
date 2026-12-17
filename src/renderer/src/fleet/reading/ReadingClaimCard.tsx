@@ -175,7 +175,7 @@ function ClaimVerdictView({
   }[reply.verdict]
   return (
     <>
-      <ReadingAiLabel>{t('fleet.reading.claim.aiLabel', 'Checked by AI')}</ReadingAiLabel>
+      <ReadingAiLabel>{t('fleet.reading.claim.aiLabel', 'Fact check')}</ReadingAiLabel>
       <p data-reading-claim-verdict={reply.verdict}>{verdictText}</p>
       {reply.why ? <p data-reading-claim-why="">{reply.why}</p> : null}
       {reply.quote && reply.source ? (

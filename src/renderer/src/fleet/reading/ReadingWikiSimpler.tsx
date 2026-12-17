@@ -2,7 +2,6 @@
 // long section's heading (and above the intro) asks the model for the section in plain words. The
 // answer shows in a box marked AI, above the section's own text, which stays as it is.
 import { useContext } from 'react'
-import { Sparkles } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { ReadingWikiContext } from './reading-wiki-context'
 import { askSimpler, closeSimpler, simplerKey, useSimpler } from './reading-simpler-client'
@@ -37,13 +36,12 @@ export function WikiSimplerButton({ sectionId }: { sectionId: string }): React.J
         }
       }}
     >
-      <Sparkles aria-hidden className="size-3" />
       {t('fleet.reading.wiki.simpler', 'Simpler')}
     </button>
   )
 }
 
-/** The section in plain words, when asked; marked AI, with a way to hide it. */
+/** The section in plain words, when asked, with a way to hide it. */
 export function WikiSimplerBox({ sectionId }: { sectionId: string }): React.JSX.Element | null {
   const t = useTranslate()
   const wiki = useContext(ReadingWikiContext)
@@ -55,9 +53,7 @@ export function WikiSimplerBox({ sectionId }: { sectionId: string }): React.JSX.
   return (
     <aside data-reading-simpler={sectionId} aria-live="polite">
       <div data-reading-simpler-head="">
-        <ReadingAiLabel>
-          {t('fleet.reading.wiki.simplerLabel', 'In simpler words · AI')}
-        </ReadingAiLabel>
+        <ReadingAiLabel>{t('fleet.reading.wiki.simplerLabel', 'In simpler words')}</ReadingAiLabel>
         <button
           type="button"
           data-reading-simpler-close=""
@@ -87,7 +83,7 @@ export function WikiSimplerBox({ sectionId }: { sectionId: string }): React.JSX.
       <p data-reading-simpler-note="">
         {t(
           'fleet.reading.wiki.simplerNote',
-          'Written by AI from the text below, which is unchanged.'
+          'A simpler version of the text below, which is unchanged.'
         )}
       </p>
     </aside>

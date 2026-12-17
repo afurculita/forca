@@ -14,7 +14,7 @@ function Questions({ items, onJump }: { items: ReadingQuestion[]; onJump: OnJump
   const toSource = t('fleet.reading.toSource', 'Go to where this comes from')
   return (
     <section data-reading-questions="">
-      <ReadingAiLabel>{t('fleet.reading.wiki.questions', 'Top questions · AI')}</ReadingAiLabel>
+      <ReadingAiLabel>{t('fleet.reading.wiki.questions', 'Top questions')}</ReadingAiLabel>
       <ul>
         {items.map((item) => (
           <li key={item.q}>
