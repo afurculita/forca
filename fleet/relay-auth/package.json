@@ -1,0 +1,26 @@
+{
+  "name": "forca-relay-auth",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Token service and owner sign-in for Forca's self-hosted mobile relay",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/index.js",
+    "generate-key": "node scripts/generate-key.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "jose": "^6.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

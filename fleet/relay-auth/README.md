@@ -1,0 +1,71 @@
+# forca-relay-auth
+
+The token service for Forca's self-hosted mobile relay (plan: `fleet/plans/self-hosted-relay.md`,
+option A). It does two jobs:
+
+1. **Owner sign-in for the Mac.** It answers the same desktop sign-in calls Forca makes to Orca
+   Cloud (`src/main/orca-profiles/cloud-auth/`), for one owner account. The browser page approves
+   with one click, or asks for `OWNER_PASSWORD` when it is set. Capabilities always include
+   `relay.use: true`, so Relay shows as available.
+2. **Relay tokens.** It signs the short ES256 tokens the relay checks
+   (`cloud/apps/relay/src/authentication/relay-token-verifier.ts`) and serves their public key.
+
+It is meant to be reachable only over Tailscale. It has no public domain.
+
+## Endpoints
+
+| Method   | Path                            | What it does                                                                  |
+| -------- | ------------------------------- | ----------------------------------------------------------------------------- |
+| GET      | `/health`                       | `{"ok":true}`                                                                 |
+| GET      | `/.well-known/jwks.json`        | The public signing key                                                        |
+| GET/POST | `/v1/desktop/auth/authorize`    | Browser page; PKCE S256; redirects to `http://127.0.0.1:<port>/auth/callback` |
+| POST     | `/v1/desktop/auth/session`      | Code + verifier → access token, refresh token, profile, capabilities          |
+| POST     | `/v1/desktop/auth/refresh`      | Rotates the refresh token (a lost answer may be retried for 60 s)             |
+| POST     | `/v1/desktop/auth/capabilities` | `flags: {"relay.use": true}` and `refreshedAt`                                |
+| POST     | `/v1/desktop/auth/relay-token`  | `{relayHostId, hostPublicKeyB64}` → exactly `{relayToken, expiresAt}`         |
+| POST     | `/v1/desktop/auth/profile`      | Hands back the current session (one profile per sign-in)                      |
+| POST     | `/v1/desktop/auth/org`          | 404 `org_not_found` (there are no organizations)                              |
+| POST     | `/v1/desktop/auth/logout`       | Ends the session                                                              |
+
+Relay tokens: `iss` = `ISSUER`, `aud` = `orca-relay`, `sub` = `OWNER_ID`, `prof` = the cloud
+profile id, `relayHostId` (checked against the first 16 characters of the base64url sha256 of the
+Mac's public key), `purpose` = `host-control`, 5 minutes to live.
+
+## Settings
+
+| Variable                                | Needed | Meaning                                                                                                                                  |
+| --------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `SIGNING_KEY`                           | yes    | ES256 (P-256) private key, PKCS#8 PEM (literal `\n` is fine) or JWK JSON. Make one with `npm run generate-key` (add `-- --jwk` for JWK). |
+| `ISSUER`                                | yes    | This service's https origin, no trailing slash. The relay's `ORCA_RELAY_AUTH_ISSUER` must be the same.                                   |
+| `DATA_DIR`                              | yes    | Folder for `relay-auth-sessions.json` (token hashes only). The Docker image sets `/data`.                                                |
+| `PORT`                                  | no     | Default `8080`.                                                                                                                          |
+| `CLIENT_ID`                             | no     | Default `forca-desktop`. The Mac's `ORCA_CLOUD_CLIENT_ID` must be the same.                                                              |
+| `OWNER_PASSWORD`                        | no     | When set, the sign-in page asks for it (5 wrong tries lock it for 10 minutes).                                                           |
+| `OWNER_ID`, `OWNER_EMAIL`, `OWNER_NAME` | no     | Shown in Forca; `OWNER_ID` is the token's `sub`. Defaults `forca-owner`, `owner@forca.local`, `Forca owner`.                             |
+
+The service refuses to start if `SIGNING_KEY`, `ISSUER` or `DATA_DIR` is missing, if the key is
+not P-256, or if it cannot write to `DATA_DIR`.
+
+## Wiring
+
+- Relay (`forca-relay`): `ORCA_RELAY_AUTH_ISSUER` = `ISSUER`; `ORCA_RELAY_JWKS_URL` = this
+  service's key list as the relay reaches it inside Coolify's network, for example
+  `http://<forca-relay-auth container>:8080/.well-known/jwks.json`.
+- Mac (`fleet/live.sh`): `ORCA_CLOUD_API_URL` = `ISSUER` (https, for example the
+  `tailscale serve` address), `ORCA_CLOUD_CLIENT_ID` = `CLIENT_ID`,
+  `ORCA_RELAY_URL=https://relay.fork.works`.
+
+## Develop
+
+```sh
+npm install
+npm test          # vitest; needs the repo root's node_modules (the tests import Forca's own client code)
+npm run typecheck
+npm run build && SIGNING_KEY="$(npm run -s generate-key)" ISSUER=http://127.0.0.1:8080 DATA_DIR=./data npm start
+```
+
+The tests start the real service and drive it with Forca's own sign-in and relay-token code
+(`src/main/...`) and the relay's own verifier (`cloud/apps/relay/...`), so a change on either side
+that breaks the contract fails here.
+
+Docker: `docker build -t forca-relay-auth .` (port 8080, keep a volume at `/data`).

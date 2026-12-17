@@ -192,3 +192,25 @@ doesn't need Tailscale.
   records, host-to-cell assignments and audit rows. Losing the file voids every phone's relay
   credential: the phone must pair again, or get a new relay credential over a direct (same
   network) link to the Mac. So the volume must be kept.
+
+## Step 2 results (2026-12-17, LOCAL-345)
+
+- `fleet/relay-auth/`: a standalone Node + TypeScript service (`jose` only at runtime, own
+  `package-lock.json`, Dockerfile on port 8080). It serves the key list, `relay-token`, and the
+  whole option A sign-in: `authorize` (one-click page, or `OWNER_PASSWORD` when set), `session`,
+  `refresh`, `capabilities` (`relay.use: true`), plus `profile`, `org` and `logout`. Sessions keep
+  only token hashes, in `DATA_DIR/relay-auth-sessions.json`. Settings are in its README.
+- Tests (15 pass) start the real service and drive it with Forca's own code: the PKCE flow
+  (`beginOrcaCloudPkceFlow`), `exchangeOrcaCloudAuthCode`, `refreshOrcaCloudSession`,
+  `refreshOrcaCloudCapabilities`, `revokeOrcaCloudSession` and `exchangeRelayAuthorization`. The
+  issued relay token passes the relay's own `createRelayTokenVerifier`, which reads the key list
+  over HTTP. A wrong `relayHostId` gets 403; the relay-token reply has exactly
+  `{relayToken, expiresAt}`.
+- The image creates `/data` owned by `node`, so a fresh Coolify volume at `/data` is writable
+  (the problem step 1 hit). The service also writes its file at start, so an unwritable folder
+  stops it at once.
+- Left for LOCAL-346/348: deploy as `forca-relay-auth` with `SIGNING_KEY` as a secret, `ISSUER` =
+  its `tailscale serve` https address, and a volume at `/data`; set the relay's
+  `ORCA_RELAY_AUTH_ISSUER` to the same origin and `ORCA_RELAY_JWKS_URL` to the key list inside
+  Coolify's network; check `/ready` turns green; then step 3 sets `ORCA_CLOUD_API_URL`,
+  `ORCA_CLOUD_CLIENT_ID=forca-desktop` and `ORCA_RELAY_URL` in `fleet/live.sh`.
