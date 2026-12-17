@@ -7,8 +7,13 @@ import { readVideoHidden } from './video/video-hidden-reader'
 
 // Kept here, not imported from link-window: that file reaches the in-app browser, which
 // upstream keeps out of main-process startup.
-function isWebUrl(url: string): boolean {
-  return url.startsWith('https://') || url.startsWith('http://')
+// The scheme may come in capitals (HTTP://); the parsed address is always lower case.
+function webUrl(url: string): string | null {
+  if (!URL.canParse(url)) {
+    return null
+  }
+  const parsed = new URL(url)
+  return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href : null
 }
 
 function routeOutsideLink(url: string): void {
@@ -29,8 +34,9 @@ export function installFleet(): void {
   // Links that arrive while the app starts wait for it to be ready.
   const pendingLinks: string[] = []
   // Upstream's own listener ignores http(s), so this one claims them.
-  app.on('open-url', (event, url) => {
-    if (!isWebUrl(url)) {
+  app.on('open-url', (event, arrived) => {
+    const url = webUrl(arrived)
+    if (!url) {
       return
     }
     event.preventDefault()

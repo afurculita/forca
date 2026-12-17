@@ -150,15 +150,29 @@ async function handOff(url: string, route: Exclude<LinkRoute, { kind: 'tab' }>):
   }
 }
 
+// The link now landing; the next one waits for it.
+let landing: Promise<unknown> = Promise.resolve()
+const QUEUE_WAIT_MS = 5000
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
 /**
  * A link from another app: cleaned (step 4), then placed by rules and clues. A Zoom, Figma or
  * Slack link opens in its app, a Meet call in your other browser, each with a chip that can open
  * it here instead.
  */
-export async function landOutsideLink(
-  arrived: string,
-  sender: LinkSender | null = null
-): Promise<void> {
+export function landOutsideLink(arrived: string, sender: LinkSender | null = null): Promise<void> {
+  // One at a time, in the order they came: a quick second link must not land first, and the
+  // first must see the screen as it was. A stuck link holds the next one back only so long.
+  const previous = landing
+  const next = Promise.race([previous, wait(QUEUE_WAIT_MS)]).then(() => landOne(arrived, sender))
+  landing = next.catch(() => undefined)
+  return next
+}
+
+async function landOne(arrived: string, sender: LinkSender | null): Promise<void> {
   const before = useAppStore.getState().activeWorktreeId
   const clue = await senderClue(sender)
   const url = await prepareLink(arrived, useLinkRouting.getState().smart).catch(() => arrived)
