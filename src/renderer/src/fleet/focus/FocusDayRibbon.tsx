@@ -45,7 +45,7 @@ export function FocusDayRibbon({
         {openedAt.map((at) => (
           <div
             key={at}
-            className="absolute inset-y-0 w-[3px] bg-amber-400/80"
+            className="absolute inset-y-0 w-[3px]"
             style={{ left: `${percent(at)}%` }}
             data-forca-focus-opened=""
           />
