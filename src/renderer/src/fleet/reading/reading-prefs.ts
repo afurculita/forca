@@ -15,16 +15,19 @@ export type ReadingPrefs = {
   wikiPeeks: boolean
   /** Wiki articles end with three related articles, asked from the page's wiki. */
   readNext: boolean
+  /** Site themes (fleet/plans/site-themes.md): off, no page is restyled. */
+  themes: boolean
 }
 
 export const DEFAULT_READING_PREFS: ReadingPrefs = {
   enabled: true,
   shaping: true,
   wikiPeeks: true,
-  readNext: true
+  readNext: true,
+  themes: true
 }
 
-const PREF_KEYS = ['enabled', 'shaping', 'wikiPeeks', 'readNext'] as const
+const PREF_KEYS = ['enabled', 'shaping', 'wikiPeeks', 'readNext', 'themes'] as const
 
 /** Saved prefs; a missing or broken value keeps the default. */
 export function parseReadingPrefs(raw: string | null): ReadingPrefs {
@@ -66,7 +69,8 @@ export const useReadingPrefs = create<PrefsState>((set, get) => ({
       enabled: next.enabled,
       shaping: next.shaping,
       wikiPeeks: next.wikiPeeks,
-      readNext: next.readNext
+      readNext: next.readNext,
+      themes: next.themes
     }
     const { enabled } = prefs
     set(prefs)

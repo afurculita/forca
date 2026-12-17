@@ -38,7 +38,10 @@ function siteDetail(t: Translate, site: ReadingSite): string {
       ? t('fleet.reading.settings.siteShape', 'Shown as {{shape}}', {
           shape: shapeLabel(t, site.shape)
         })
-      : ''
+      : '',
+    site.theme === true ? t('fleet.reading.settings.siteThemeOn', 'Site theme on') : '',
+    site.theme === false ? t('fleet.reading.settings.siteThemeOff', 'Site theme off') : '',
+    site.look ? t('fleet.reading.settings.siteLook', 'Own look') : ''
   ]
   return parts.filter(Boolean).join(' · ')
 }
@@ -93,6 +96,7 @@ export function ReadingSetting(): React.JSX.Element | null {
   const shaping = useReadingPrefs((s) => s.shaping)
   const wikiPeeks = useReadingPrefs((s) => s.wikiPeeks)
   const readNext = useReadingPrefs((s) => s.readNext)
+  const themes = useReadingPrefs((s) => s.themes)
   const setPrefs = useReadingPrefs((s) => s.setPrefs)
   const siteCount = useReadingSites((s) => Object.keys(s.sites).length)
   const entries = getReadingSettingsEntriesByKey()
@@ -152,6 +156,15 @@ export function ReadingSetting(): React.JSX.Element | null {
             checked={readNext}
             disabled={!enabled}
             onChange={() => setPrefs({ readNext: !readNext })}
+          />
+        )}
+        {row(
+          'themes',
+          <SettingsSwitchRow
+            label={entries.themes.title}
+            description={entries.themes.description}
+            checked={themes}
+            onChange={() => setPrefs({ themes: !themes })}
           />
         )}
         {row(

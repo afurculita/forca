@@ -8,6 +8,7 @@ import { toReadingArticle } from './reading-article'
 import { EXTRACT_SCRIPT, READERABLE_SCRIPT, scrollPageScript } from './reading-guest-scripts'
 import { useReadingPrefs } from './reading-prefs'
 import { useReading } from './reading-store'
+import { siteThemeFor } from './site-themes/site-theme-state'
 import { cachedReadingPlan, readingPlanKey } from './reading-plan-cache'
 import { shapeReading } from './reading-plan-client'
 import {
@@ -81,7 +82,13 @@ export async function checkReadable(pageId: string, url: string): Promise<void> 
     return
   }
   useReading.getState().setReadable(pageId, readable)
-  if (readable && !useReading.getState().open[pageId] && claimAutoOpen(pageId, url)) {
+  // A site shown with its theme is not also opened in the view (fleet/plans/site-themes.md).
+  if (
+    readable &&
+    !useReading.getState().open[pageId] &&
+    !siteThemeFor(url) &&
+    claimAutoOpen(pageId, url)
+  ) {
     void openReading(pageId)
   }
 }

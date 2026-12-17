@@ -56,12 +56,24 @@ export const getReadingSettingsEntriesByKey = createLocalizedCatalog(
         ),
         keywords: [...translateSearchKeyword('fleet.reading.settings.searchRelated', 'related')]
       },
+      themes: {
+        targetSectionId: 'reading-site-themes',
+        title: translate('fleet.reading.settings.themes', 'Site themes'),
+        description: translate(
+          'fleet.reading.settings.themesDescription',
+          'Hacker News, Reddit and GitHub get an easier-to-read look on the live page, so voting, replying and signing in still work. Turn a theme on for any other site from the ⋯ menu. Aa in the address bar changes it for each site.'
+        ),
+        keywords: [
+          ...translateSearchKeyword('fleet.reading.settings.searchTheme', 'theme'),
+          ...translateSearchKeyword('fleet.reading.settings.searchFont', 'font')
+        ]
+      },
       sites: {
         targetSectionId: 'reading-sites',
         title: translate('fleet.reading.settings.sites', 'Remembered sites'),
         description: translate(
           'fleet.reading.settings.sitesDescription',
-          'Sites that open in the reading view by themselves, or keep a “Show as” pick. Nothing here leaves this computer.'
+          'Sites that open in the reading view by themselves, keep a “Show as” pick, or have a theme choice. Nothing here leaves this computer.'
         ),
         keywords: [...translateSearchKeyword('fleet.reading.settings.searchSites', 'sites')]
       }
