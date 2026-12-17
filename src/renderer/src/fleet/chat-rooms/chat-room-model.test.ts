@@ -99,7 +99,7 @@ describe('chatSideView', () => {
 })
 
 describe('chatSideTabIds', () => {
-  it('shows the chat’s own tabs and tabs with no living owner, never another open chat’s', () => {
+  it('shows only the chat’s own tabs: never another chat’s, nor tabs no open chat owns', () => {
     const at = 1
     const links = {
       a1: { chat: 'tab:chatA', by: 'agent', at },
@@ -107,36 +107,20 @@ describe('chatSideTabIds', () => {
       gone1: { chat: 'session:deleted', by: 'agent', at }
     } as const
     const order = ['a1', 'b1', 'gone1', 'loose']
-    expect(chatSideTabIds({ order, tabs, links, chat: 'tab:chatA' })).toEqual([
-      'a1',
-      'gone1',
-      'loose'
-    ])
-    expect(chatSideTabIds({ order, tabs, links, chat: 'tab:chatB' })).toEqual([
-      'b1',
-      'gone1',
-      'loose'
-    ])
-    // Chat B's tab closed: its pages belong to no living chat, so A's side shows them too.
-    const withoutB = tabs.filter((entry) => entry.id !== 'chatB')
-    expect(chatSideTabIds({ order, tabs: withoutB, links, chat: 'tab:chatA' })).toEqual(order)
+    expect(chatSideTabIds({ order, links, chat: 'tab:chatA' })).toEqual(['a1'])
+    expect(chatSideTabIds({ order, links, chat: 'tab:chatB' })).toEqual(['b1'])
   })
 
   it('shows shared tabs first, in every chat, in their own order', () => {
     const links = { a1: { chat: 'tab:chatA', by: 'agent', at: 1 } } as const
     const order = ['a1', 'dev', 'loose', 'app']
     const shared = { app: { at: 2 }, dev: { at: 3 } }
-    expect(chatSideTabIds({ order, tabs, links, shared, chat: 'tab:chatA' })).toEqual([
+    expect(chatSideTabIds({ order, links, shared, chat: 'tab:chatA' })).toEqual([
       'dev',
       'app',
-      'a1',
-      'loose'
+      'a1'
     ])
-    expect(chatSideTabIds({ order, tabs, links, shared, chat: 'tab:chatB' })).toEqual([
-      'dev',
-      'app',
-      'loose'
-    ])
+    expect(chatSideTabIds({ order, links, shared, chat: 'tab:chatB' })).toEqual(['dev', 'app'])
   })
 })
 

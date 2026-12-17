@@ -18,6 +18,7 @@ import {
 import { useChatRooms } from './chat-room-store'
 import { trackRoomPanes } from './room-panes-watch'
 import { roomRightPanes } from './room-right-panes'
+import { registerLooseViewWatch, settleLooseView } from './room-loose-view'
 import { settleRoomTabs } from './room-tab-homes'
 import { findOwnTab } from './workspace-tabs'
 import { chatClosedTabs, chatOpenTabIds, workspaceOwners } from './tab-owner-model'
@@ -40,8 +41,8 @@ export function chatRoomOwnerForNewTab(state: AppState, worktreeId: string, tab:
 }
 
 /**
- * Keeps a right-side pane on the tabs the left chat's side shows (its own, and tabs with no living
- * owner). Upstream picks the most recent tab in a pane after a close, which can be another chat's;
+ * Keeps a right-side pane on the tabs the left chat's side shows (its own and shared ones). A page
+ * no chat owns is settled by room-loose-view.ts. Upstream picks the most recent tab in a pane after a close, which can be another chat's;
  * then the nearest shown tab comes up instead.
  */
 function keepOwnSide(
@@ -56,18 +57,21 @@ function keepOwnSide(
   const owners = workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId)
   const ownIds = chatOpenTabIds(owners, view.chat)
   const was = previous.groupsByWorktree[worktreeId]?.find((group) => group.id === paneId)
-  const shownIn = (s: AppState, order: readonly string[] | undefined): string[] =>
+  const shownIn = (order: readonly string[] | undefined): string[] =>
     chatSideTabIds({
       order: order ?? [],
-      tabs: s.unifiedTabsByWorktree[worktreeId] ?? [],
       links: owners.links,
+      shared: owners.shared,
       chat: view.chat
     })
-  const shownIds = shownIn(state, right?.tabOrder)
+  const shownIds = shownIn(right?.tabOrder)
   const isShown = (id: string | null | undefined): id is string => !!id && shownIds.includes(id)
   const active = right?.activeTabId
   if (active && ownIds.includes(active)) {
     rooms.setLastTab(view.chat, active)
+  }
+  if (settleLooseView(state, view, paneId)) {
+    return
   }
   if (shownIds.length === 0) {
     if (state.activeGroupIdByWorktree[worktreeId] === paneId) {
@@ -81,7 +85,7 @@ function keepOwnSide(
   // pane settle on their own.
   const leftShown =
     !!left &&
-    (shownIn(previous, was?.tabOrder).includes(left) ||
+    (shownIn(was?.tabOrder).includes(left) ||
       chatClosedTabs(owners, view.chat).some((entry) => entry.tabId === left))
   if (isShown(active) || !leftShown) {
     return
@@ -228,6 +232,7 @@ function onTabsLoaded(state: AppState, previous: AppState): void {
 export function registerFleetChatRooms(): () => void {
   const stop = useAppStore.subscribe(onStateChanged)
   const stopPrune = useAppStore.subscribe(onTabsLoaded)
+  const stopLoose = registerLooseViewWatch()
   if (useAppStore.getState().workspaceSessionReady) {
     pruneRooms(useAppStore.getState())
   }
@@ -235,6 +240,7 @@ export function registerFleetChatRooms(): () => void {
   return () => {
     stop()
     stopPrune()
+    stopLoose()
     document.removeEventListener('dblclick', onDoubleClick)
   }
 }
