@@ -20,7 +20,7 @@ let pendingPlus: { worktreeId: string; parent: string; at: number } | null = nul
 let lastTerminalClick: { tabId: string; at: number } | null = null
 
 /** A view no chat owns and no room shares: the only kind that grows a loose tree. */
-function isFreeView(worktreeId: string, tabId: string): boolean {
+export function isFreeView(worktreeId: string, tabId: string): boolean {
   const owners = workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId)
   return !owners.links[tabId] && !isSharedTab(owners, tabId)
 }
