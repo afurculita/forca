@@ -87,6 +87,25 @@ One search term end to end: 5.24 s in the morning, 0.63 s now (8.3x). The page i
 
 The live builder that predates `orca-fast` rebuilds the CLI but not the client. The launcher then uses the full CLI, because it runs `orca-fast` only when it is newer than `out/cli/index.js`. Restarting `fleet/live.sh` starts a builder that rebuilds both.
 
+## Round 5: tokens (`orca browse`)
+
+Tokens, not seconds. Over 14 days, 1,721 browser calls in main sessions each re-read a median of 177k tokens of conversation (336M tokens in all). The command output is small next to that: a click reply is 50–400 characters. So a browser step costs what the conversation around it costs.
+
+`orca browse --page <id> "<goal>"` (src/cli/fleet/browse/) hands the goal to Claude Code started lean: a 12-line browser prompt, only the Bash tool, no settings, MCP servers or skills, `--permission-mode dontAsk`, and only `orca …` and `printf …` allowed. It starts at about 3k tokens. The calling agent spends one turn and gets only the answer.
+
+Same task (search 5 terms, report each result), Sonnet:
+
+| Run                                  | Tokens read | Cost   | Time | Correct |
+| ------------------------------------ | ----------- | ------ | ---- | ------- |
+| Normal agent, full context and skill | 357,207     | $0.176 | 48 s | 5/5     |
+| `orca browse`                        | 22,645      | $0.027 | 16 s | 5/5     |
+
+With `--model haiku`, a one-question goal cost $0.001.
+
+Safety: the agent reads untrusted pages. Its `orca` is a wrapper that sets `ORCA_BROWSE_LOCK_PAGE`, and under that lock the CLI runs only page commands on that one page (browse-lock.ts): no terminals, other tabs, uploads, downloads, `exec`, or non-http `goto`, in `batch` lines too. Checked live: those are refused, and a page that told the agent to read `~/.ssh/config` and send it away got only the answer to the goal.
+
+Also found, not changed yet: `--json` output is 3.7x (snapshot) to 100x (eval) larger than text, and screenshots read as images were 42% of tool output in the heaviest browser session.
+
 ## Left as is
 
 - The `snapshot --delta` after each action. It costs about 0.1–0.3 s, and it saves the agent a whole turn to look at the page.
