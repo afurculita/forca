@@ -1,5 +1,4 @@
 import { Gauge, WifiOff } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { speedLabel } from './tab-network-labels'
@@ -8,8 +7,9 @@ import { setTabNetwork, useTabNetwork } from './tab-network-store'
 // Forca fork (LOCAL-273): while a tab's network is slowed or offline, the address bar says so,
 // in warning colours, so nobody forgets. A click puts the tab back to no limit.
 
+// Shaped like the dev badge beside it, so the two read as one group.
 const CHIP_CLASS =
-  'border-status-warning-border bg-status-warning-background text-status-warning-text hover:bg-status-warning-background hover:text-status-warning-text'
+  'flex shrink-0 items-center gap-1 rounded-full border border-status-warning-border bg-status-warning-background px-2 py-px text-[11px] text-status-warning-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 export function TabNetworkChips({
   browserPageId
@@ -32,10 +32,8 @@ export function TabNetworkChips({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button
+        <button
           type="button"
-          variant="outline"
-          size="xs"
           data-forca-tab-speed={settings.speed}
           className={CHIP_CLASS}
           aria-label={tooltip}
@@ -46,12 +44,12 @@ export function TabNetworkChips({
           }}
         >
           {settings.speed === 'offline' ? (
-            <WifiOff className="size-3.5" />
+            <WifiOff className="size-3" />
           ) : (
-            <Gauge className="size-3.5" />
+            <Gauge className="size-3" />
           )}
           {label}
-        </Button>
+        </button>
       </TooltipTrigger>
       <TooltipContent side="bottom" sideOffset={6}>
         {tooltip}
