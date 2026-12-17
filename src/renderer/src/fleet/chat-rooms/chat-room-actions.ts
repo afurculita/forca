@@ -192,6 +192,9 @@ export function arrangeChatRoom(worktreeId: string, chatTabId: string): void {
   if (!panes) {
     return
   }
+  // Arranged again while on screen (an agent's new page): the person's "show my other panes" stays.
+  const keepUnfilled =
+    currentChatRoomView(worktreeId)?.chat === chat && !useChatRooms.getState().filled[worktreeId]
   useChatRooms.getState().setPanes(worktreeId, panes)
   const { left, right } = panes
   const groups = useAppStore.getState().groupsByWorktree[worktreeId] ?? []
@@ -214,6 +217,9 @@ export function arrangeChatRoom(worktreeId: string, chatTabId: string): void {
   moveTabsToGroup(worktreeId, moves, () => {
     useAppStore.getState().activateTab(chatTabId, { worktreeId })
     showChatRoomSide(worktreeId)
+    if (keepUnfilled) {
+      useChatRooms.getState().setFilled(worktreeId, false)
+    }
   })
 }
 

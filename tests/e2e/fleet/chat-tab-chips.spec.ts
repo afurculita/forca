@@ -1,11 +1,10 @@
-import { execFile } from 'node:child_process'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { promisify } from 'node:util'
 import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
+import { openPageFromChat } from './chat-room-e2e-setup'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
 import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-active-pane'
 import {
@@ -19,7 +18,6 @@ import {
 // the end of the chat. A closed tab's chip turns dashed, and clicking it opens the tab again.
 
 const STORAGE_KEY = 'forca.chatRooms.tabOwners.v1'
-const run = promisify(execFile)
 
 function servePages(): Promise<{ server: Server; base: string }> {
   const server = createServer((request, response) => {
@@ -94,26 +92,10 @@ test('a chat lists its tabs as chips, and a closed chip opens its tab again', as
     await toggleTerminalTabToChatView(orcaPage, { tabId: terminalId, worktreeId })
     await expect(orcaPage.getByText('I opened both pages beside this chat.')).toBeVisible()
 
-    // The agent in that terminal opens two pages with the CLI.
-    const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
-    const env = Object.fromEntries(
-      Object.entries(process.env).filter(([key]) => !key.startsWith('ORCA_'))
-    )
+    // The person opens two pages from the chat (an agent's pages would make it a room).
+    const chatRef = { tabId: chatTabId, terminalId, key: `tab:${chatTabId}` }
     for (const url of [`${base}/one`, `${base}/two`]) {
-      await run(
-        process.execPath,
-        [
-          path.join(process.cwd(), 'out', 'cli', 'index.js'),
-          'tab',
-          'create',
-          '--url',
-          url,
-          '--worktree',
-          `id:${worktreeId}`,
-          '--json'
-        ],
-        { env: { ...env, ORCA_USER_DATA_PATH: userDataPath, ORCA_TAB_ID: chatTabId } }
-      )
+      await openPageFromChat(electronApp, orcaPage, worktreeId, chatRef, url)
     }
     const chat = `tab:${chatTabId}`
     await expect.poll(() => ownedTabIds(orcaPage, worktreeId, chat)).toHaveLength(2)

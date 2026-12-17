@@ -16,6 +16,7 @@ import {
   toggleTerminalTabToChatView
 } from '../agents/session-fixtures/native-chat-transcript-fixture'
 import { showActivePaneAsNativeChat } from '../agents/session-fixtures/native-chat-view'
+import { openPageFromChat } from './chat-room-e2e-setup'
 
 // Forca fork only (fleet/plans/spaces-rooms.md, step 4): a chat starts as Chat or Room, picked in
 // the prompt box before the first message, and a chat that opened 3 tabs is offered a room once.
@@ -266,6 +267,8 @@ test('a chat with 3 open tabs is offered a room once, and Undo turns it back', a
   try {
     const { tabId, terminalId, paneKey, worktreeId } = await activeTerminal(orcaPage)
     const chat = `tab:${tabId}`
+    // Pages the person opens from the chat; an agent's pages would make it a room at once.
+    const asChat = { tabId, terminalId, key: chat }
     const transcriptPath = path.join(mkdtempSync(path.join(tmpdir(), 'forca-offer-')), 'chat.jsonl')
     writeFileSync(
       transcriptPath,
@@ -290,7 +293,7 @@ test('a chat with 3 open tabs is offered a room once, and Undo turns it back', a
 
     const offer = orcaPage.locator('[data-chat-room-offer]')
     for (const name of ['one', 'two']) {
-      await openPage(electronApp, worktreeId, tabId, `${base}/${name}`)
+      await openPageFromChat(electronApp, orcaPage, worktreeId, asChat, `${base}/${name}`)
     }
     await orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), tabId)
     await expect(orcaPage.locator('[data-chat-tab-chip]')).toHaveCount(2)
@@ -299,7 +302,7 @@ test('a chat with 3 open tabs is offered a room once, and Undo turns it back', a
     const chipLink = orcaPage.locator('[data-chat-room-open]:visible')
     await expect(chipLink).toHaveText('Make it a room')
 
-    await openPage(electronApp, worktreeId, tabId, `${base}/three`)
+    await openPageFromChat(electronApp, orcaPage, worktreeId, asChat, `${base}/three`)
     await orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), tabId)
     await expect(offer).toBeVisible()
     await expect(offer).toContainText('This chat opened 3 pages. Keep them together in a room?')
