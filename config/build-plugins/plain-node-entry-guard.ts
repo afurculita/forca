@@ -40,6 +40,8 @@ const PLAIN_NODE_ENTRY_NAMES: readonly string[] = [
   'parcel-watcher-process-entry',
   // Utility process on desktop, forked child in orcad.
   'stt-worker',
+  // Forca fork: Lighthouse utility process (LOCAL-280).
+  'fleet-lighthouse-entry',
   'utility-worker-host-entry',
   'session-scanner-service-entry',
   'computer-sidecar',

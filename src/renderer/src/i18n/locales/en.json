@@ -38177,6 +38177,33 @@
       "cancel": "Cancel",
       "startingButton": "Starting…",
       "confirm": "Share publicly"
+    },
+    "lighthouse": {
+      "menu": "Lighthouse…",
+      "title": "Lighthouse",
+      "description": "Runs in a separate headless Chrome without your cookies, so a page behind a sign-in is measured signed out.",
+      "mobile": "Mobile",
+      "desktop": "Desktop",
+      "running": "Running Lighthouse. This takes about half a minute…",
+      "openReport": "Open full report",
+      "stop": "Stop",
+      "runAgain": "Run again",
+      "run": "Run Lighthouse",
+      "noChrome": "Lighthouse needs Google Chrome, and it is not installed. Install Google Chrome, then run again.",
+      "cancelled": "Stopped.",
+      "busy": "Another Lighthouse run is still going. Wait for it to end.",
+      "notLocal": "Lighthouse runs only on pages served from this computer.",
+      "failed": "Lighthouse did not finish: {{message}}",
+      "unknown": "unknown error",
+      "performance": "Performance",
+      "accessibility": "Accessibility",
+      "bestPractices": "Best practices",
+      "seo": "SEO",
+      "lcp": "Largest paint (LCP)",
+      "cls": "Layout shift (CLS)",
+      "tbt": "Blocking time (TBT)",
+      "comparedTo": "Changes are from the run before, at {{time}}.",
+      "firstRun": "Run again after a change to see what it did."
     }
   },
   "projectSetup": {
