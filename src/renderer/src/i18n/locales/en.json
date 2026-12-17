@@ -37818,6 +37818,21 @@
       "cookieSecureFix": "Leave out Secure while developing, or open the page over https.",
       "csp": "The page's Content Security Policy blocked {{target}} ({{directive}}).",
       "cspFix": "Add {{target}} to {{directive}} in the page's Content-Security-Policy."
+    },
+    "pageCheck": {
+      "after": "After",
+      "before": "Before",
+      "buildFailed": "Build failed",
+      "checking": "Reloading the page to check the agent’s edits…",
+      "clean": "No errors after the reload",
+      "dismiss": "Dismiss",
+      "kind": "Page check",
+      "label": "Page check after this turn",
+      "send": "Send to agent",
+      "sendFailed": "The agent could not take the check.",
+      "sendFailedTitle": "Could not send the check",
+      "title": "Page checked after the agent’s edits",
+      "toggle": "Check page after agent edits"
     }
   },
   "projectSetup": {

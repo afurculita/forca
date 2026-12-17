@@ -65,6 +65,11 @@ function attach(guest: WebContents, inject: () => void): void {
   })
 }
 
+/** The page's build status now, for the page check after agent edits (LOCAL-268). */
+export function currentBuildStatus(webContentsId: number): FleetBuildStatus | null {
+  return statuses.get(webContentsId) ?? null
+}
+
 export function installBuildStatusWatch(worldId: number): void {
   const inject = (guest: WebContents): void => {
     if (guest.isDestroyed() || !isLocalPageUrl(guest.getURL())) {

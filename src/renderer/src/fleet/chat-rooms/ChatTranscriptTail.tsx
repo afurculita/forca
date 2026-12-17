@@ -1,5 +1,6 @@
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
 import { NextStepsChips } from '../next-steps/NextStepsChips'
+import { PageCheckCard } from '../browser/page-check/PageCheckCard'
 import { ScreenshotTranscriptOffer } from '../screenshot-suggest/ScreenshotTranscriptOffer'
 import { ChatTabChips } from './ChatTabChips'
 
@@ -17,6 +18,7 @@ export function ChatTranscriptTail({
     <>
       <NextStepsChips sessionId={sessionId} messages={messages} working={working} />
       <ChatTabChips />
+      <PageCheckCard sessionId={sessionId} />
       <ScreenshotTranscriptOffer />
     </>
   )
