@@ -199,6 +199,14 @@ Each step ships on its own and keeps the app working.
    a move leaves empty closes too, as with the strip (`room-panes.ts`). These buttons show only
    while the right side is split. e2e: seventh test in `room-tree.spec.ts`.
 
+9. **A dev-server page sits under its terminal (LOCAL-316).** Built 2026-12-17. When the chat's
+   agent opens a local page (`localhost:<port>`), Forca finds the process listening on that port
+   (the dev badge's port scan and `devServer.info`), then the terminal that runs it. If that
+   terminal belongs to the same chat, the page moves under it (`dev-page-parent.ts`). It looks a
+   few times over 8 seconds, since a server the agent just started may not be in the last port
+   scan yet. With no match, the page stays right under the chat, as before. A page the person
+   moved meanwhile is left alone. e2e: `room-dev-page.spec.ts`.
+
 Every step adds or updates an e2e test under `tests/e2e/fleet/`. Before a step counts as done,
 it is checked by hand in the running app.
 
