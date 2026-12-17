@@ -3,6 +3,7 @@
 // reaches the agent. Claude keeps its own `/recap`.
 import { useMemo, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import type { SlashCommandSuggestion } from '../../../../shared/native-chat/input/commands/native-chat-slash-commands'
 import type { AgentSessionSlashCommand } from '../../../../shared/agent-session/agent-session-wire'
 import type { NativeChatResumeCommand } from '@/components/native-chat/composer/pickers/use-native-chat-resume-command'
@@ -53,6 +54,7 @@ export function useForcaRecapCommand(
     setNotice: (notice: string | null) => void
   }
 ): NativeChatResumeCommand {
+  const t = useTranslate()
   const { structuredTransport, setNotice } = args
   const { textareaRef, setDraft, setCaret, setActiveSuggestion } = args.editor
   const sessionId = structuredTransport?.sessionId
@@ -69,7 +71,7 @@ export function useForcaRecapCommand(
         const run = sessionRecapNowFor(sessionId)
         const refused = run
           ? run()
-          : translate('fleet.sessionRecap.nowNothing', 'Nothing new since the last recap.')
+          : t('fleet.sessionRecap.nowNothing', 'Nothing new since the last recap.')
         setNotice(refused)
         if (refused === null) {
           setDraft('')
@@ -84,5 +86,15 @@ export function useForcaRecapCommand(
       },
       interceptPick: base.interceptPick
     }
-  }, [agentOwns, base, sessionId, setActiveSuggestion, setCaret, setDraft, setNotice, textareaRef])
+  }, [
+    agentOwns,
+    base,
+    sessionId,
+    setActiveSuggestion,
+    setCaret,
+    setDraft,
+    setNotice,
+    t,
+    textareaRef
+  ])
 }
