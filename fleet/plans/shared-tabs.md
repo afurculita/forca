@@ -20,7 +20,9 @@ room. A tab dropped there shows in every room of the space, in the same pane.
   (2026-12-15). A shared tab remembers its pane. A room without that pane shows it in its first
   right pane. That is step 7.
 - Tabs with no owner stay plain room tabs, shown in every room as today. They are not shared
-  (2026-12-15).
+  (2026-12-15). **Changed 2026-12-17:** a room shows only its own and shared tabs. A tab with no
+  owner lists under Pages, not under any chat, so the room left it out of the sidebar. Picked from
+  Pages, it fills the room's space alone (`room-loose-view.ts`); the chat brings the room back.
 - "Share with all rooms" stays in the tab's right-click menu after drag and drop ships, for
   keyboard users. "Give to this room" is its pair (2026-12-15).
 - ⌘J folds and unfolds the bottom pane. The person confirmed it is free (2026-12-15).
@@ -42,7 +44,8 @@ first round of options is in `fleet/plans/shared-tabs-mockups/index.html`.
   The store is `tab-owner-store.ts`. It is saved in renderer localStorage
   (`forca.chatRooms.tabOwners.v1`). Main never sees it.
 - **The room filter.** `chatSideTabIds` (`chat-room-model.ts:321`) decides which tabs a room shows:
-  tabs owned by this chat, tabs with no owner, and tabs whose owner chat is gone. It is used by
+  tabs owned by this chat and shared tabs (until 2026-12-17 also tabs with no owner, and tabs whose
+  owner chat is gone; see `loose-tab-model.ts`). It is used by
   `useChatRoomStripTabs` (`use-chat-room-view.ts:82`).
 - **One right pane for all rooms.** Every room in a workspace uses the same right tab group.
   Switching rooms does not move tabs. It only changes what the strip shows (`keepOwnSide` in
@@ -84,7 +87,7 @@ first round of options is in `fleet/plans/shared-tabs-mockups/index.html`.
    the toast needs the close to come from the person and Undo only for pages and files.
 5. Deleting a chat, or "Make it a chat", leaves shared tabs alone.
 6. Tabs with no owner keep showing in every room, as today, in the room section. They are not
-   shared.
+   shared. (Replaced 2026-12-17: rooms no longer show them; see the first list above.)
 
 ### 2. The shared section (strip)
 

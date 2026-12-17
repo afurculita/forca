@@ -108,11 +108,10 @@ export function showChatRoomSide(worktreeId: string): void {
   const ids = roomTabIds(worktreeId, view.chat, view.right).filter((id) =>
     right?.tabOrder.includes(id)
   )
-  // With none of its own, a tab with no living owner (shown on every side) comes up.
+  // With none of its own, a shared tab comes up.
   const owners = workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId)
   const shown = chatSideTabIds({
     order: right?.tabOrder ?? [],
-    tabs: state.unifiedTabsByWorktree[worktreeId] ?? [],
     links: owners.links,
     shared: owners.shared,
     chat: view.chat
