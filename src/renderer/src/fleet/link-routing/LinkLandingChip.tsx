@@ -9,12 +9,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { getIntlLocale } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import type { LinkAction } from './link-actions'
 import type { LinkReason } from './route-link'
 import { linkReasonText } from './link-reason-text'
-import type { LinkSenderClue } from './link-rules'
 
 /**
  * Forca fork (fleet/plans/link-routing.md, "the landing chip"): a link from another app opened
@@ -40,7 +38,7 @@ export type LandingChipProps = {
    * Shown again later from the tab's "Why did this open here?": when it landed and from where.
    * Such a chip stays until closed.
    */
-  later?: { minutesAgo: number; sender: LinkSenderClue | null } | null
+  later?: { text: string } | null
   /** Closes a chip that stays (one shown again later). */
   onClose?: (() => void) | null
   /** A review comment, failed run or error: a button that hands the link to an agent (step 5). */
@@ -78,33 +76,6 @@ function ActionButton({
   )
 }
 
-/** "From Slack · #payments · 5 minutes ago", for a chip shown again later. */
-function useLaterText(
-  later: { minutesAgo: number; sender: LinkSenderClue | null } | null
-): string | null {
-  const t = useTranslate()
-  if (!later) {
-    return null
-  }
-  const minutes = later.minutesAgo
-  const [value, unit]: [number, Intl.RelativeTimeFormatUnit] =
-    minutes < 60
-      ? [minutes, 'minute']
-      : minutes < 24 * 60
-        ? [Math.round(minutes / 60), 'hour']
-        : [Math.round(minutes / (24 * 60)), 'day']
-  const ago =
-    minutes < 1
-      ? t('fleet.linkRouting.justNow', 'just now')
-      : new Intl.RelativeTimeFormat(getIntlLocale(), { numeric: 'auto' }).format(-value, unit)
-  const sender = later.sender
-  if (!sender) {
-    return t('fleet.linkRouting.landedAgo', 'Came {{ago}}', { ago })
-  }
-  const from = sender.title ? `${sender.name} · ${sender.title}` : sender.name
-  return t('fleet.linkRouting.landedFrom', 'From {{from}}, {{ago}}', { from, ago })
-}
-
 export function placeLabel(place: LandingPlace): string {
   return place.spaceName && place.spaceName !== place.name
     ? `${place.spaceName} · ${place.name}`
@@ -126,7 +97,7 @@ export function LinkLandingChip({
   onClose
 }: LandingChipProps): React.JSX.Element {
   const t = useTranslate()
-  const when = useLaterText(later ?? null)
+  const when = later?.text ?? null
   const why = reason
     ? linkReasonText(t, reason)
     : t('fleet.linkRouting.why.unsure', 'No rule or clue matched. Move it to teach Forca.')
