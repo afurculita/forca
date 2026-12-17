@@ -3465,6 +3465,14 @@
       "quietCount_one": "{{count}} new link",
       "quietCount_other": "{{count}} new links"
     },
+    "localStore": {
+      "leftBehind_one": "{{place}} already had {{found}} tasks, so the {{count}} task from before stayed where it was. Switch back to see it.",
+      "leftBehind_other": "{{place}} already had {{found}} tasks, so the {{count}} tasks from before stayed where they were. Switch back to see them.",
+      "moved_one": "Moved {{count}} task to {{place}}.",
+      "moved_other": "Moved {{count}} tasks to {{place}}.",
+      "showing_one": "Now showing the {{count}} task in {{place}}.",
+      "showing_other": "Now showing the {{count}} tasks in {{place}}."
+    },
     "reading": {
       "glossary_one": "Glossary · AI · {{count}} term",
       "glossary_other": "Glossary · AI · {{count}} terms",

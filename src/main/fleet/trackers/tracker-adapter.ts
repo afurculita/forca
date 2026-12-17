@@ -1,7 +1,10 @@
 import type {
   FleetTask,
+  NewComment,
   NewTask,
   TaskComment,
+  TaskImportItem,
+  TaskImportResult,
   TaskPage,
   TaskPatch,
   TaskQuery,
@@ -21,8 +24,21 @@ export type TrackerAdapter = {
   update?(sourceId: string, id: string, patch: TaskPatch): Promise<FleetTask>
   create?(task: NewTask): Promise<FleetTask>
   comments?(sourceId: string, id: string): Promise<TaskComment[]>
-  addComment?(sourceId: string, id: string, bodyMarkdown: string): Promise<TaskComment>
+  addComment?(
+    sourceId: string,
+    id: string,
+    bodyMarkdown: string,
+    options?: NewComment
+  ): Promise<TaskComment>
   fields?(sourceId: string): Promise<TrackerFields>
+  /** Removes tasks for good; all or nothing. */
+  delete?(sourceId: string, ids: string[]): Promise<{ key: string; title: string }[]>
+  /** Makes many tasks at once; all or nothing. A dry run checks the file and saves nothing. */
+  importTasks?(
+    sourceId: string,
+    items: TaskImportItem[],
+    dryRun: boolean
+  ): Promise<TaskImportResult>
 }
 
 export class TrackerUserError extends Error {

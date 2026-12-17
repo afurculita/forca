@@ -77,6 +77,7 @@ export function FleetTrackersSettings({
         client={client}
         config={state.config}
         disabled={!hostScope.available}
+        canBrowse={hostScope.target.kind === 'local'}
         onChanged={refresh}
       />
       <CustomTrackersRow

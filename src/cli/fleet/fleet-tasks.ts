@@ -9,17 +9,16 @@ import {
 import { readCommandBody } from '../arguments/command-body-input'
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
-import {
-  isTrackerAdapterId,
-  type FleetTask,
-  type FleetTaskRef,
-  type TaskComment,
-  type TaskPage,
-  type TaskPatch,
-  type TrackerAdapterId,
-  type TrackerFields,
-  type TrackerSource,
-  type TrackerStatus
+import type {
+  FleetTask,
+  FleetTaskRef,
+  TaskComment,
+  TaskPage,
+  TaskPatch,
+  TrackerAdapterId,
+  TrackerFields,
+  TrackerSource,
+  TrackerStatus
 } from '../../shared/fleet/trackers/tracker-types'
 import {
   formatFleetComments,
@@ -35,17 +34,8 @@ import { FLEET_GOAL_HANDLERS, goalsOf, planningPatchFromFlags } from './fleet-ta
 import { resolveTaskArg } from './fleet-task-arg'
 import { statusForEvent } from '../../shared/fleet/trackers/fleet-auto-status'
 import { handoffComment } from '../../shared/fleet/trackers/phase-start'
-
-function trackerFlag(context: HandlerContext): TrackerAdapterId {
-  const value = getRequiredStringFlag(context.flags, 'tracker').trim()
-  if (!isTrackerAdapterId(value)) {
-    throw new RuntimeClientError(
-      'invalid_argument',
-      '--tracker must be asana, local or custom:<id>. See `orca fleet-tasks trackers`.'
-    )
-  }
-  return value
-}
+import { FLEET_TASK_IMPORT_HANDLERS, timeFlag, trackerFlag } from './fleet-tasks-import'
+import { FLEET_TASK_STORE_HANDLERS } from './fleet-tasks-store'
 
 function taskRef(context: HandlerContext): Promise<FleetTaskRef> {
   return resolveTaskArg(context, getRequiredStringFlag(context.flags, 'task'), 'task')
@@ -140,6 +130,10 @@ async function patchFromFlags(
       .map((label) => label.trim())
       .filter(Boolean)
   }
+  const doneAt = timeFlag(context, 'done-at', true)
+  if (doneAt !== undefined) {
+    patch.doneAt = doneAt
+  }
   return { ...patch, ...(await planningPatchFromFlags(context, sourceId)) }
 }
 
@@ -163,6 +157,8 @@ async function printTask(
 
 export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
   ...FLEET_GOAL_HANDLERS,
+  ...FLEET_TASK_IMPORT_HANDLERS,
+  ...FLEET_TASK_STORE_HANDLERS,
   'fleet-tasks trackers': async (context) => {
     const response = await context.client.call<TrackerStatus[]>('fleetTrackers.status')
     printResult(response, context.json, formatFleetTrackers)
@@ -197,9 +193,10 @@ export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
     const sourceId = getRequiredStringFlag(context.flags, 'source')
     const title = getRequiredStringFlag(context.flags, 'title')
     const patch = await patchFromFlags(context, adapter, sourceId)
+    const createdAt = timeFlag(context, 'created')
     const response = await context.client.call<FleetTask>('fleetTrackers.create', {
       adapter,
-      task: { ...patch, ...chatOf(adapter), sourceId, title }
+      task: { ...patch, ...chatOf(adapter), sourceId, title, ...(createdAt ? { createdAt } : {}) }
     })
     await printTask(context, response)
   },
@@ -224,9 +221,11 @@ export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
   'fleet-tasks comment add': async (context) => {
     const ref = await taskRef(context)
     const bodyMarkdown = await readBody(context, true)
+    const at = timeFlag(context, 'at')
     const response = await context.client.call<TaskComment>('fleetTrackers.addComment', {
       ref,
-      bodyMarkdown
+      bodyMarkdown,
+      ...(at ? { at } : {})
     })
     printResult(response, context.json, (comment) => `Added comment ${comment.id}`)
   },

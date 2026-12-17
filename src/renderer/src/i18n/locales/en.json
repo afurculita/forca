@@ -38833,6 +38833,21 @@
       "errorHttps": "Use an address that starts with https://.",
       "signInPlaceholder": "https://sign-in.example.com",
       "relayPlaceholder": "https://relay.example.com"
+    },
+    "localStore": {
+      "appDataPlace": "the app data folder",
+      "moved_one": "Moved {{count}} task to {{place}}.",
+      "moved_other": "Moved {{count}} tasks to {{place}}.",
+      "leftBehind_one": "{{place}} already had {{found}} tasks, so the {{count}} task from before stayed where it was. Switch back to see it.",
+      "leftBehind_other": "{{place}} already had {{found}} tasks, so the {{count}} tasks from before stayed where they were. Switch back to see them.",
+      "showing_one": "Now showing the {{count}} task in {{place}}.",
+      "showing_other": "Now showing the {{count}} tasks in {{place}}.",
+      "goesIn": "Tasks now go in {{place}}.",
+      "appData": "App data folder",
+      "folder": "Markdown files in a folder",
+      "folderLabel": "Task folder for {{project}}",
+      "save": "Save",
+      "choose": "Choose…"
     }
   },
   "projectSetup": {
