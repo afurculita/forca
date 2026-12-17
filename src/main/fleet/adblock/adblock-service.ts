@@ -114,7 +114,7 @@ async function rebuild(force: boolean): Promise<void> {
     fetchResources(force)
   ])
   const output = await buildEnginesInWorker({
-    nativePath: adblockNativePath().replace(/app\.asar([/\\])/, 'app.asar.unpacked$1'),
+    nativePath: adblockNativePath(),
     others: others.lists,
     all: all.lists,
     myFilters: settings.myFilters
