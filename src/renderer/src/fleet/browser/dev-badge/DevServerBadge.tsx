@@ -43,6 +43,7 @@ import { AppRoutesSubmenu } from '../app-routes/AppRoutesSubmenu'
 import { AppRouteDialog } from '../app-routes/AppRouteDialog'
 import { AppStatesSubmenu } from '../app-states/AppStatesSubmenu'
 import { SaveAppStateDialog } from '../app-states/SaveAppStateDialog'
+import { TwoUsersDialog, TwoUsersMenuItem } from '../app-states/TwoUsersDialog'
 import { StableHostStoppedBadge } from '../stable-hosts/StableHostStoppedBadge'
 import { StableAddressCopyItems } from '../stable-hosts/StableAddressCopyItems'
 import { buildWatchHint } from '../../../../../shared/fleet/build-status'
@@ -292,6 +293,7 @@ export function DevServerBadge({
             folder={info?.launchCwd ?? (port.kind === 'workspace' ? port.owner.path : null)}
           />
           <AppStatesSubmenu url={url} browserPageId={browserPageId} />
+          <TwoUsersMenuItem worktreeId={worktreeId} browserTabId={browserTabId} url={url} />
           <DropdownMenuItem
             onSelect={() => setServerLogView(browserTabId, logView === 'open' ? null : 'open')}
           >
@@ -335,6 +337,7 @@ export function DevServerBadge({
       </DropdownMenu>
       <AppRouteDialog browserPageId={browserPageId} />
       <SaveAppStateDialog browserPageId={browserPageId} />
+      <TwoUsersDialog browserTabId={browserTabId} />
     </span>
   )
 }

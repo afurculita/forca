@@ -37871,6 +37871,17 @@
       "secretWarning": "This saves sign-in cookies. Anyone with them can act as you on this app. Forca keeps them on this Mac only, readable only by you, and never sends them anywhere.",
       "cancel": "Cancel",
       "save": "Save"
+    },
+    "twoUsers": {
+      "userA": "User A",
+      "userB": "User B",
+      "own": "Its own sign-in",
+      "ownHint": "“Its own sign-in” keeps whatever that side was signed in as last time. Save states from the dev badge to start a side as someone.",
+      "cancel": "Cancel",
+      "open": "Open side by side",
+      "title": "Two users side by side",
+      "body": "Opens {{origin}} twice, side by side. Each side has its own cookies and storage, so you can be signed in as two people at once.",
+      "menu": "Open as two users…"
     }
   },
   "projectSetup": {
