@@ -4,7 +4,12 @@ import { useEffect, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
 import type { GuestPlaylist } from '../../../../shared/fleet/video/video-guest-scripts'
-import { readPlaylist, sumUpPlaylist, useVideoPlaylists } from './video-playlist-client'
+import {
+  readPlaylist,
+  showKeptPlaylist,
+  sumUpPlaylist,
+  useVideoPlaylists
+} from './video-playlist-client'
 import { useVideoSettings } from './video-settings'
 import type { VideoSession } from './video-store'
 import { RunRow, SummaryHeading } from './VideoSummaryParts'
@@ -43,6 +48,9 @@ export function VideoPlaylistSection({
     let stale = false
     void readPlaylist(pageId).then((read) => {
       if (!stale) {
+        if (read) {
+          showKeptPlaylist(read.listId)
+        }
         setPlaylist(read)
       }
     })

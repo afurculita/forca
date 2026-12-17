@@ -47,7 +47,7 @@ export function VideoSettingsSection(): React.JSX.Element {
             label={t('fleet.video.settings.aiSwitch', 'Summary and Find a moment')}
             description={t(
               'fleet.video.settings.aiSwitchDescription',
-              `Also translated lines and "What viewers say". Off: the panel shows only the video's own chapters, the transcript and your notes, and nothing is sent. ✦ Ask about this video still works when you use it.`
+              `Also translated lines and "What viewers say". Off: the panel shows only the video's own chapters, the transcript and your notes, and nothing is sent. Ask about this video still works when you use it.`
             )}
             checked={settings.ai}
             onChange={() => settings.set({ ai: !settings.ai })}
