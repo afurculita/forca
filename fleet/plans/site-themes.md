@@ -1,6 +1,7 @@
 # Site themes
 
 Status: built (2026-12-17). Decided in chat ("Ask HN reading view is wrong").
+Tracked in Forca Tasks: goal "Site themes: restyle discussion sites" (g-05aec77d). Built: LOCAL-350.
 
 ## Goal
 
@@ -34,7 +35,8 @@ and colors, plus small site touches. The person decides, per site, how the site 
 - **Applying** (`use-site-theme-page.ts`): `webview.insertCSS` after each load (a new document
   drops inserted styles), removed when the theme changes or turns off. The webview is looked up
   inside the effect, not while rendering, because React Compiler keeps the first answer of a render
-  read; a check each second picks up a webview made late or again after a discard.
+  read. `site-theme-binding.ts` attaches again when the browser page list changes, so a webview made
+  late or again after a discard still gets the theme.
 - **Controls**: "Aa" in the address bar (`SiteThemeButton.tsx`) shows where a theme is on or a
   recipe exists. It picks Original, Theme or Reading view, and sets size, font, width, colors and
   the recipe's own switches for that site, with "Reset this site's look". The browser ⋯ menu has a
@@ -52,7 +54,9 @@ Hacker News theme was checked by hand on a real thread.
 
 ## Later
 
-- Insert the CSS at document start (session preload, like the ad blocker) so a load never shows
-  the unthemed page for a moment.
-- More recipes: Lobsters, Discourse forums, Stack Exchange, Hacker News lists (front page).
-- A mode picker per site in Settings, not only in "Aa".
+Tracked as tasks under the goal:
+
+- LOCAL-340: insert the CSS at document start (session preload, like the ad blocker) so a load
+  never shows the unthemed page for a moment.
+- LOCAL-341: more recipes: Lobsters, Discourse forums, Stack Exchange, Hacker News lists (front page).
+- LOCAL-342: a mode picker per site in Settings, not only in "Aa".
