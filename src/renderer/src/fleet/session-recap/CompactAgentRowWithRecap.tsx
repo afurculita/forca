@@ -18,6 +18,7 @@ import { resolveAgentRowMenuTab } from '@/components/sidebar/workspace-actions/c
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store/index'
+import { useTranslate } from '@/i18n/use-translate'
 import { chatPaneKeySessionId } from '../../../../shared/agent-session/view/chat-pane-address'
 import { useChatTask } from '../trackers/sidebar/chat-task-index'
 import { ChatTaskKey } from '../trackers/sidebar/ChatTaskKey'
@@ -36,11 +37,14 @@ function ChatRowMenuItems({
   agent: DashboardAgentRow
   open: () => void
 }): React.JSX.Element {
+  const t = useTranslate()
   const worktreeId = agent.tab.worktreeId
   const [tab] = useState(() => resolveAgentRowMenuTab(useAppStore.getState(), worktreeId, agent))
   return (
     <>
-      <DropdownMenuItem onSelect={open}>Open</DropdownMenuItem>
+      <DropdownMenuItem onSelect={open}>
+        {t('components.sidebar.agentRowMenu.open', 'Open')}
+      </DropdownMenuItem>
       {tab ? (
         <ChatRowMoreMenuItems
           tab={tab}
@@ -60,8 +64,11 @@ const ROW_BUTTON =
 
 /** One click archives the chat; on an archived chat it brings it back. */
 function ChatRowArchiveButton({ paneKey }: { paneKey: string }): React.JSX.Element {
+  const t = useTranslate()
   const archived = useChatArchive((state) => paneKey in state.archived)
-  const label = archived ? 'Unarchive chat' : 'Archive chat'
+  const label = archived
+    ? t('fleet.chatRow.unarchiveChat', 'Unarchive chat')
+    : t('fleet.chatRow.archiveChat', 'Archive chat')
   const Icon = archived ? ArchiveRestore : Archive
   return (
     <button
@@ -93,14 +100,15 @@ function ChatRowMenuButton({
   agent: DashboardAgentRow
   open: () => void
 }): React.JSX.Element {
+  const t = useTranslate()
   const [shown, setShown] = useState(false)
   return (
     <DropdownMenu modal={false} open={shown} onOpenChange={setShown}>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label="Chat actions"
-          title="Chat actions"
+          aria-label={t('bots.chats.actions', 'Chat actions')}
+          title={t('bots.chats.actions', 'Chat actions')}
           data-forca-chat-row-menu
           // The row opens the chat on click; the button only opens the menu.
           onClick={(event) => event.stopPropagation()}

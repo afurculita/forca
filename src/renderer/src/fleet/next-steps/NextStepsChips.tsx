@@ -2,6 +2,7 @@ import { ArrowRight, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
+import { translate } from '@/i18n/i18n'
 import { structuredAgentSessionDraftScopeKey } from '@/components/native-chat/drafts/native-chat-draft-scope'
 import { returnMessageToComposer } from '@/components/native-chat/session/structured/delivery/structured-agent-session-message-hand-back'
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
@@ -27,7 +28,12 @@ function sendAction(
   }
   const fallBack = (): void => {
     toComposer(scope, messageId, action.message)
-    toast.message('The message is in the message box. Press Enter to send it.')
+    toast.message(
+      translate(
+        'fleet.nextSteps.inComposer',
+        'The message is in the message box. Press Enter to send it.'
+      )
+    )
   }
   try {
     const sent = chat.send(action.message, [])
