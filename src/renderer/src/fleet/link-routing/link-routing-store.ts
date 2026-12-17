@@ -14,7 +14,7 @@ import {
 } from './link-rules'
 
 /**
- * Forca fork (fleet/plans/link-routing.md, steps 2–6): Settings › Links, kept in localStorage like
+ * Forca fork (fleet/plans/link-routing.md, steps 2–7): Settings › Links, kept in localStorage like
  * the other fork stores.
  */
 
@@ -36,6 +36,8 @@ export type UnsortedLink = {
   /** The app that sent it, kept so a Move from the list still teaches per sender. */
   sender: { app: string; name: string; title: string | null } | null
   at: number
+  /** The space Haiku thinks it belongs to (step 7), offered as a one-click Move. */
+  suggestion?: string | null
 }
 
 // The Unsorted list keeps this many links, newest first.
@@ -58,6 +60,12 @@ export type SmartRoutes = {
   meetBrowser: boolean
   figmaApp: boolean
   slackApp: boolean
+  /** A new tab opens in the one profile signed in to the site (step 7). */
+  profile: boolean
+  /** A call whose calendar event names a project opens that project and its notes (step 7). */
+  meetings: boolean
+  /** Ask Haiku about unsure links: sends the address and page title (step 7, off by default). */
+  haiku: boolean
 }
 
 const ALL_SMART: SmartRoutes = {
@@ -72,7 +80,10 @@ const ALL_SMART: SmartRoutes = {
   zoomApp: true,
   meetBrowser: true,
   figmaApp: true,
-  slackApp: true
+  slackApp: true,
+  profile: true,
+  meetings: true,
+  haiku: false
 }
 
 /** An app that sent links lately, for the rule form and Try a link. */
@@ -126,7 +137,10 @@ const SavedSchema = lazyZodSchema(() => {
         zoomApp: z.boolean(),
         meetBrowser: z.boolean(),
         figmaApp: z.boolean(),
-        slackApp: z.boolean()
+        slackApp: z.boolean(),
+        profile: z.boolean(),
+        meetings: z.boolean(),
+        haiku: z.boolean()
       })
       .partial()
       .catch({}),
@@ -143,7 +157,8 @@ const SavedSchema = lazyZodSchema(() => {
           sender: z
             .object({ app: z.string(), name: z.string(), title: z.string().nullable() })
             .nullable(),
-          at: z.number()
+          at: z.number(),
+          suggestion: z.string().nullable().optional()
         })
       )
       .catch([]),
@@ -206,7 +221,9 @@ type LinkRoutingState = LinkRoutingSettings & {
   seeQuiet: (worktreeId: string) => void
   /** A quiet link's tab was undone or moved. */
   dropQuiet: (tabId: string) => void
-  addUnsorted: (link: Omit<UnsortedLink, 'id' | 'at'>) => void
+  /** Returns the new entry's id. */
+  addUnsorted: (link: Omit<UnsortedLink, 'id' | 'at'>) => string
+  suggestUnsorted: (id: string, spaceId: string) => void
   removeUnsorted: (id: string) => void
   clearUnsorted: () => void
   addRules: (
@@ -224,7 +241,7 @@ type LinkRoutingState = LinkRoutingSettings & {
   noteSender: (sender: KnownSender) => void
 }
 
-export const useLinkRouting = create<LinkRoutingState>((set) => ({
+export const useLinkRouting = create<LinkRoutingState>((set, get) => ({
   ...load(),
   quiet: [],
   setLanding: (landing) => set({ landing }),
@@ -240,12 +257,21 @@ export const useLinkRouting = create<LinkRoutingState>((set) => ({
     ),
   dropQuiet: (tabId) =>
     set((state) => ({ quiet: state.quiet.filter((link) => link.tabId !== tabId) })),
-  addUnsorted: (link) =>
-    set((state) => ({
+  addUnsorted: (link) => {
+    const id = createNonSecureContextUuid()
+    set({
       unsorted: [
-        { ...link, id: createNonSecureContextUuid(), at: Date.now() },
-        ...state.unsorted.filter((known) => known.url !== link.url)
+        { ...link, id, at: Date.now() },
+        ...get().unsorted.filter((known) => known.url !== link.url)
       ].slice(0, MAX_UNSORTED)
+    })
+    return id
+  },
+  suggestUnsorted: (id, spaceId) =>
+    set((state) => ({
+      unsorted: state.unsorted.map((link) =>
+        link.id === id ? { ...link, suggestion: spaceId } : link
+      )
     })),
   removeUnsorted: (id) =>
     set((state) => ({ unsorted: state.unsorted.filter((link) => link.id !== id) })),

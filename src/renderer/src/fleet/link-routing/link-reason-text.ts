@@ -79,5 +79,14 @@ export function linkReasonText(t: Translate, reason: LinkReason): string {
         'fleet.linkRouting.why.meeting',
         'Meet calls open in your other browser, where your camera and sign-in already work'
       )
+    case 'meeting-event':
+      return t(
+        'fleet.linkRouting.why.meetingEvent',
+        'Notes for “{{title}}”, which names {{space}}',
+        {
+          title: reason.title,
+          space: reason.space
+        }
+      )
   }
 }

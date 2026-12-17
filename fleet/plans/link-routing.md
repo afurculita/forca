@@ -1,6 +1,6 @@
 # Plan: link routing ("air traffic control")
 
-Status: plan with decisions made (2026-12-16). Nothing here is built yet.
+Status: built, steps 1–7 (2026-12-17).
 
 Goal: a link you click in another app lands in the right place in Forca, in the right space,
 workspace or chat, signed in with the right profile, with no setup. When Forca is not sure,
@@ -228,6 +228,21 @@ Forca like a chip's Move (`link-moves.ts`); X removes it. A space the dock does 
 count on its card in the All sheet, and the All button adds those counts up; opening the card
 goes to the newest link, as the dock square does. Not in step 6: a link for the workspace on
 screen still opens in view.
+
+Step 7 adds three clues. **Signed-in profile:** before a new tab opens, main reads each
+browser profile's and container's cookies for the address (`link-profiles.ts`, analytics and
+consent cookies do not count). When exactly one is signed in, the tab opens there and the chip
+says "In your Work profile, the one signed in here". **Meetings:** after a Zoom or Meet link goes
+to its app, main looks in the default Google account's primary calendar, three hours either side
+of now, for the event that holds the call's id (`link-meeting.ts`). If its title, else its
+notes, names a space (whole words, longest name first), that space opens with the event's
+attached notes doc, or just switches there when there is none; quiet landing keeps it in the
+background. **Ask Haiku** (off by default): an unsure link still lands at once; Haiku then gets
+its address, page title (read by main with no cookies) and the space names through
+`fleetLinkRouting.ask`. If it names another space, a chip offers "Move there", or the Unsorted
+row shows "→ Space". Nothing moves by itself. Settings › Links has a switch for each. E2E sets
+`FORCA_MEETING_EVENT` and `FORCA_LINK_HAIKU_FAKE`. Not in step 7: Try a link does not show the
+profile, meeting or Haiku clues; meetings read only the default Google account.
 
 1. **Router and sure clues:** already-open tabs, dev servers, GitHub/GitLab repo and PR links,
    the landing chip with Undo and Move. Zero setup. This is most of the magic.

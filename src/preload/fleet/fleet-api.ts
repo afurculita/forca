@@ -59,7 +59,8 @@ import {
   FLEET_ELEMENT_SOURCE_CHANNELS,
   type FleetElementSourcePickedEvent
 } from '../../shared/fleet/element-source'
-import { FLEET_LINK_ROUTING_CHANNELS, type LinkSender } from '../../shared/fleet/link-routing'
+import type { LinkSender } from '../../shared/fleet/link-routing'
+import { fleetLinkRoutingApi } from './fleet-link-routing-api'
 import type { HistorySwipeUpdate } from '../../shared/history-swipe/history-swipe-gesture'
 
 const channels = FLEET_LINK_CHANNELS
@@ -283,18 +284,5 @@ export const fleetApi: FleetApi = {
     reload: () => ipcRenderer.invoke(channels.reload),
     close: () => ipcRenderer.invoke(channels.close)
   },
-  linkRouting: {
-    openLinkWindow: (url) => ipcRenderer.invoke(FLEET_LINK_ROUTING_CHANNELS.openLinkWindow, url),
-    senderTitle: (arrivalId) =>
-      ipcRenderer.invoke(FLEET_LINK_ROUTING_CHANNELS.senderTitle, arrivalId),
-    installedApps: () => ipcRenderer.invoke(FLEET_LINK_ROUTING_CHANNELS.installedApps),
-    slackTeams: () => ipcRenderer.invoke(FLEET_LINK_ROUTING_CHANNELS.slackTeams),
-    openAppLink: (url) => ipcRenderer.invoke(FLEET_LINK_ROUTING_CHANNELS.openAppLink, url),
-    expandShortLink: (url) => ipcRenderer.invoke(FLEET_LINK_ROUTING_CHANNELS.expandShortLink, url),
-    ciRun: (host, ownerRepo, runId) =>
-      ipcRenderer.invoke(FLEET_LINK_ROUTING_CHANNELS.ciRun, host, ownerRepo, runId),
-    openInSystemBrowser: (url) =>
-      ipcRenderer.invoke(FLEET_LINK_ROUTING_CHANNELS.openInSystemBrowser, url),
-    readArcRules: () => ipcRenderer.invoke(FLEET_LINK_ROUTING_CHANNELS.readArcRules)
-  }
+  linkRouting: fleetLinkRoutingApi
 }

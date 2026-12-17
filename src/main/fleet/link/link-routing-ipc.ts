@@ -2,15 +2,22 @@ import { app, ipcMain } from 'electron'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parseArcRules } from '../../../shared/fleet/arc-link-rules'
-import { FLEET_LINK_ROUTING_CHANNELS, type ArcRulesRead } from '../../../shared/fleet/link-routing'
+import {
+  FLEET_LINK_ROUTING_CHANNELS,
+  type ArcRulesRead,
+  type LinkProfileCandidate
+} from '../../../shared/fleet/link-routing'
 import { expandShortLink, installedLinkApps, openAppLink, readSlackTeams } from './link-apps'
 import { readCiRun } from './link-ci-run'
+import { findMeetingEvent } from './link-meeting'
+import { readPageTitle } from './link-page-title'
+import { signedInProfiles } from './link-profiles'
 import { linkSenderTitle } from './link-sender'
 import { isWebUrl, openLinkWindow } from './link-window'
 import { openInSystemBrowser } from './system-browser'
 
 /**
- * Forca fork (fleet/plans/link-routing.md, steps 2–5): the actions the renderer's link router needs
+ * Forca fork (fleet/plans/link-routing.md, steps 2–7): the actions the renderer's link router needs
  * from main. Only web addresses are accepted.
  */
 
@@ -64,5 +71,29 @@ export function registerLinkRoutingIpc(): void {
   )
   ipcMain.handle(FLEET_LINK_ROUTING_CHANNELS.expandShortLink, (_event, url: unknown) =>
     typeof url === 'string' && isWebUrl(url) ? expandShortLink(url) : url
+  )
+  ipcMain.handle(
+    FLEET_LINK_ROUTING_CHANNELS.signedInProfiles,
+    (_event, url: unknown, candidates: unknown) =>
+      typeof url === 'string' && Array.isArray(candidates)
+        ? signedInProfiles(url, candidates.filter(isCandidate))
+        : []
+  )
+  ipcMain.handle(FLEET_LINK_ROUTING_CHANNELS.meetingEvent, (_event, url: unknown) =>
+    typeof url === 'string' ? findMeetingEvent(url) : null
+  )
+  ipcMain.handle(FLEET_LINK_ROUTING_CHANNELS.pageTitle, (_event, url: unknown) =>
+    typeof url === 'string' && isWebUrl(url) ? readPageTitle(url) : null
+  )
+}
+
+function isCandidate(value: unknown): value is LinkProfileCandidate {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'id' in value &&
+    typeof value.id === 'string' &&
+    'partition' in value &&
+    typeof value.partition === 'string'
   )
 }

@@ -1026,3 +1026,17 @@ listener. Settings live in main's memory only.
 | `src/renderer/src/components/browser-pane/host-guest/viewport/browser-page-viewport-box-sizing.ts`   | LOCAL-278: `fitToScroller` also when `isScreenSizesFitPage(browserPageId)`; the fit observer refits that page, plus import         | Keep upstream's sizing; re-add both checks            |
 | `src/renderer/src/components/browser-pane/assemble-chrome/toolbar/browser-toolbar-menu-dropdown.tsx` | LOCAL-283: `<OpenInBrowserSubmenu browserPageId />` after "Open in default browser" for guests with an address, + import           | Keep it under "Open in default browser"               |
 | `src/renderer/src/components/browser-pane/assemble-chrome/toolbar/browser-toolbar-menu-dropdown.tsx` | Site themes: `<SiteThemeMenuItem browserPageId />` after the Appearance submenu, only when `onSetSiteColorScheme` is set, + import | Keep it under Appearance, under the same condition    |
+
+## Link routing: ask Haiku (fleet/plans/link-routing.md, step 7)
+
+The router lives in `src/renderer/src/fleet/link-routing/` and `src/main/fleet/link/`, behind the
+existing outside-link hook. Step 7 adds one runtime method, `fleetLinkRouting.ask`
+(`src/main/runtime/rpc/methods/fleet/fleet-link-routing.ts`), which asks Haiku which space an unsure
+link belongs to. It runs only when Settings › Links › "Ask Haiku about unsure links" is on.
+
+| Upstream file                                                        | Our change                                                                                   | If it conflicts                                                    |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `src/main/runtime/rpc/methods/rpc-method-registry.ts`                | `...FLEET_LINK_ROUTING_METHODS` after `...FLEET_VIDEO_METHODS`, plus its import              | Re-add both lines, then run `pnpm run generate:rpc-params-catalog`. |
+| `src/main/runtime/rpc/methods/lazy-integration-rpc-method-groups.ts` | A `fleetLinkRouting.` prefix group after the `fleetVideo.` one                               | Re-add the group.                                                  |
+| `src/main/runtime/rpc/callers/teammate-method-classes.json`          | `"fleetLinkRouting.ask"` under `refused`, after `fleetReading.simpler`                       | Re-add the entry.                                                  |
+| `src/shared/rpc-contract/rpc-params-catalog.generated.ts`            | Generated: the `fleetLinkRouting.ask` params entry                                           | Run `pnpm run generate:rpc-params-catalog`.                         |

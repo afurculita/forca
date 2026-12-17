@@ -37,6 +37,8 @@ export type LandingChipProps = {
   action?: { kind: LinkAction['kind']; run: () => void } | null
   /** It landed quietly (step 6): the chip says "Sent to", and Show goes there. */
   quiet?: { onShow: () => void } | null
+  /** The one profile signed in to the site, which the new tab opened in (step 7). */
+  profileName?: string | null
 }
 
 function useActionLabel(kind: LinkAction['kind']): string {
@@ -81,7 +83,8 @@ export function LinkLandingChip({
   onMove,
   onUndo,
   action,
-  quiet
+  quiet,
+  profileName
 }: LandingChipProps): React.JSX.Element {
   const t = useTranslate()
   const why = reason
@@ -112,6 +115,16 @@ export function LinkLandingChip({
         <p className="mt-0.5 text-[13px] leading-[1.45] text-[var(--notice-description)] [overflow-wrap:anywhere]">
           {why}
         </p>
+        {profileName ? (
+          <p
+            data-testid="fleet-link-landing-profile"
+            className="mt-0.5 text-[13px] leading-[1.45] text-[var(--notice-description)] [overflow-wrap:anywhere]"
+          >
+            {t('fleet.linkRouting.profile', 'In your {{profile}} profile, the one signed in here', {
+              profile: profileName
+            })}
+          </p>
+        ) : null}
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2">
         {onMove && (backTo || recent.length > 0) ? (
