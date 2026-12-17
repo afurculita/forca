@@ -14,6 +14,7 @@ import {
 import { heldNoticesInOrder, useFocus } from './focus-store'
 import { MOOD_SYMBOL, moodGradient, moodName } from './focus-look'
 import { useFocusNow } from './use-focus-now'
+import { useFocusEndNotice } from './use-focus-end-notice'
 import './focus.css'
 
 const DOT: Record<FocusHeldKind, string> = { done: '#3ccf6e', failed: '#ff5f6d', bell: '#ffb02e' }
@@ -38,6 +39,7 @@ export function ForcaFocusHost(): React.JSX.Element | null {
   const startNext = useFocus((state) => state.startNext)
   const hideCard = useFocus((state) => state.hideCard)
   const now = useFocusNow()
+  useFocusEndNotice()
   if (!session || hiddenFor === session.id) {
     return null
   }

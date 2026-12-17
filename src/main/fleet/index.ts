@@ -25,6 +25,7 @@ import { configureNodeToolchain } from './node-toolchain/node-toolchain-install'
 import { installAgentSandboxDenials } from './agent-sandbox/agent-sandbox-denials'
 import { installScreenshotWatcher } from './screenshot-suggest/screenshot-watcher'
 import { installFleetLiveBuildWatch } from './live-build/live-build-watch'
+import { registerFocusNoticeIpc } from './focus/focus-notice-ipc'
 
 /**
  * Forca fork entry point, called once from `src/main/index.ts` before `app.whenReady`.
@@ -72,6 +73,8 @@ export function installFleet(): void {
     installScreenshotWatcher()
     // A build that updates on save offers a reload or restart (fleet/live.sh --build).
     installFleetLiveBuildWatch()
+    // The "focus time is up" notice while Forca is in the background (fleet/plans/focus-tools.md).
+    registerFocusNoticeIpc()
     for (const url of pendingLinks.splice(0)) {
       void routeOutsideLink(url)
     }
