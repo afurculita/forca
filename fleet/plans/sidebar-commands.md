@@ -26,6 +26,8 @@ Decided 2026-12-16: variants C + D from the mockups (run bar with a sheet, plus 
 - The end comes from the shell's OSC 133;D (exit code). The finished event now carries the tab id.
 - A command that ends before its terminal view starts listening loses that fact upstream. The fact
   router hands it to `unconsumed-command-finished.ts` first, so instant commands still end.
+  The end can also come before the store links the new pty to its tab. Then it waits (up to 15
+  seconds) until the link lands (`command-runs-store.ts`).
 - Output is read from the live terminal once a second (`use-command-run-output.ts`). A terminal
   that is not on screen keeps the last line it had.
 
