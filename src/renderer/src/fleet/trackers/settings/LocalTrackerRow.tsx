@@ -45,7 +45,7 @@ export function LocalTrackerRow({
   return (
     <TrackerRow
       title="Local"
-      description="Tasks Forca keeps itself, per project. By default they are Markdown files in the project's .orca/tasks folder, so git tracks them and agents can edit them. Pick another folder, or the app data folder to keep them out of the repo. A path is relative to the project folder unless it starts with / or ~. Changing the place moves the project's tasks along."
+      description="Tasks Forca keeps itself, per project. By default they are Markdown files in the project's .orca/tasks folder, so git tracks them and agents can edit them. Pick another folder, or the app data folder to keep them out of the repo. A path is relative to the project folder unless it starts with / or ~. Changing the place moves the project's tasks along. The letters next to a project start its task keys, like FOR-12; old keys keep working when you change them."
     >
       {projects.length === 0 ? (
         <p className="text-xs text-muted-foreground">No projects on this host yet.</p>
@@ -58,6 +58,7 @@ export function LocalTrackerRow({
               project={project}
               kind={config?.localStores[project.id] ?? 'app'}
               folder={config?.localFolders[project.id] ?? DEFAULT_LOCAL_TASK_FOLDER}
+              keys={config?.localKeys?.[project.id]}
               repoAllowed={config?.repoStoreAllowed[project.id] ?? false}
               canBrowse={canBrowse}
               disabled={disabled}

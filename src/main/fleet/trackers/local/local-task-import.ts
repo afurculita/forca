@@ -2,6 +2,7 @@
 // (`orca fleet-tasks import`, fleet/plans/task-trackers.md).
 import {
   fleetTaskUri,
+  type LocalKeys,
   type TaskImportItem,
   type TaskImportResult,
   type TaskPatch
@@ -9,6 +10,7 @@ import {
 import type { FleetGoal } from '../../../../shared/fleet/trackers/goal-types'
 import { refFromFleetTaskUri } from '../../../../shared/fleet/trackers/fleet-task-status-match'
 import { laterTime, parseTaskTime } from '../../../../shared/fleet/trackers/task-time'
+import { parseTaskKey, prefixesOf, taskKey } from '../../../../shared/fleet/trackers/task-keys'
 import { DEFAULT_LOCAL_PRIORITIES, type LocalTask } from './local-task-model'
 import {
   addLocalComment,
@@ -19,13 +21,16 @@ import {
   nextLocalId
 } from './local-task-patch'
 
-const LOCAL_KEY = /^LOCAL-(\d+)$/i
 const MAX_WAITS_ON = 20
 /** Errors shown at most; a file with a wrong column usually fails every row the same way. */
 const MAX_ERRORS = 30
 
 export type LocalImportInput = {
   sourceId: string
+  /** This project's key prefixes: FOR-12, an older prefix and LOCAL-12 all name its task 12. */
+  keys: LocalKeys
+  /** The project another prefix names (AVO in AVO-3), or null. */
+  ownerOf: (prefix: string) => string | null
   existing: readonly LocalTask[]
   items: readonly TaskImportItem[]
   goals: readonly FleetGoal[]
@@ -46,6 +51,8 @@ export function planLocalImport(input: LocalImportInput): LocalImportPlan {
   const firstId = nextLocalId(input.existing)
   const linkOf = (id: number) =>
     fleetTaskUri({ adapter: 'local', sourceId: input.sourceId, id: String(id) })
+  const ownPrefixes = prefixesOf(input.keys)
+  const isOwnKey = (text: string) => ownPrefixes.includes(parseTaskKey(text)?.prefix ?? '')
 
   // Each item's own key points at the id it will get.
   const keyLinks = new Map<string, string>()
@@ -54,8 +61,10 @@ export function planLocalImport(input: LocalImportInput): LocalImportPlan {
     if (!key) {
       return
     }
-    if (LOCAL_KEY.test(key)) {
-      errors.push(`Item ${index + 1}: key "${key}" looks like a Local key; pick another.`)
+    if (isOwnKey(key)) {
+      errors.push(
+        `Item ${index + 1}: key "${key}" looks like this project's task key; pick another.`
+      )
     } else if (keyLinks.has(key)) {
       errors.push(`Item ${index + 1}: key "${key}" is used by another item too.`)
     } else {
@@ -89,20 +98,26 @@ export function planLocalImport(input: LocalImportInput): LocalImportPlan {
       if (own) {
         return own
       }
-      const local = LOCAL_KEY.exec(text)
-      if (local) {
-        const target = Number(local[1])
+      const key = parseTaskKey(text)
+      if (key && ownPrefixes.includes(key.prefix)) {
+        const target = Number(key.id)
         if (existingIds.has(target) || (target >= firstId && target <= lastId)) {
           return linkOf(target)
         }
         fail(`${field}: ${text.toUpperCase()} is not a task in this project.`)
         return null
       }
+      const owner = key ? input.ownerOf(key.prefix) : null
+      if (key && owner) {
+        return fleetTaskUri({ adapter: 'local', sourceId: owner, id: key.id })
+      }
       const ref = refFromFleetTaskUri(text)
       if (ref) {
         return fleetTaskUri(ref)
       }
-      fail(`${field}: "${value}" is not an item key, a key like LOCAL-12, or a forca-task link.`)
+      fail(
+        `${field}: "${value}" is not an item key, a task key like ${taskKey(input.keys, 12)}, or a forca-task link.`
+      )
       return null
     }
 
@@ -202,7 +217,7 @@ export function planLocalImport(input: LocalImportInput): LocalImportPlan {
     task.updatedAt = updatedAt ?? (createdAt ? lastSeen : input.now)
     tasks.push(task)
     result.push({
-      key: `LOCAL-${id}`,
+      key: taskKey(input.keys, id),
       itemKey: item.key?.trim() || null,
       title: task.title,
       status: localStatusOf(task.status).label,

@@ -38880,6 +38880,11 @@
       "signInPlaceholder": "https://sign-in.example.com",
       "relayPlaceholder": "https://relay.example.com"
     },
+    "localKeys": {
+      "saved": "Task keys now look like {{key}}. Old keys still work: {{older}}.",
+      "label": "Task key prefix for {{project}}",
+      "hint": "Letters in this project’s task keys, like FOR in FOR-12"
+    },
     "localStore": {
       "appDataPlace": "the app data folder",
       "moved_one": "Moved {{count}} task to {{place}}.",

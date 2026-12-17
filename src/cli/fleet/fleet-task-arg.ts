@@ -1,14 +1,13 @@
-// Forca fork: a task given to `orca fleet-tasks` as a forca-task:/// link or a key like LOCAL-12
+// Forca fork: a task given to `orca fleet-tasks` as a forca-task:/// link or a key like FOR-12
 // (fleet/plans/work-tracking.md, phase B).
 import { resolve, sep } from 'node:path'
 import type { HandlerContext } from '../dispatch/dispatch'
 import { getOptionalStringFlag } from '../arguments/flags'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { refFromFleetTaskUri } from '../../shared/fleet/trackers/fleet-task-status-match'
-import type { FleetTaskRef } from '../../shared/fleet/trackers/tracker-types'
+import type { FleetTaskRef, FleetTrackersConfig } from '../../shared/fleet/trackers/tracker-types'
+import { OLD_LOCAL_PREFIX, parseTaskKey, prefixesOf } from '../../shared/fleet/trackers/task-keys'
 import type { Repo } from '../../shared/repository/repo-types'
-
-const LOCAL_KEY = /^LOCAL-(\d+)$/i
 
 /** The Orca project whose folder holds the command's working folder, deepest first. */
 async function projectOfCwd(context: HandlerContext): Promise<string | null> {
@@ -39,20 +38,56 @@ export async function resolveTaskArg(
   if (ref) {
     return ref
   }
-  const key = LOCAL_KEY.exec(text)
+  const key = parseTaskKey(text)
   if (!key) {
     throw new RuntimeClientError(
       'invalid_argument',
-      `--${flag} takes a key like LOCAL-12 or a forca-task:/// link, not "${value}".`
+      `--${flag} takes a key like FOR-12 or a forca-task:/// link, not "${value}".`
     )
   }
-  const source =
-    sourceId ?? getOptionalStringFlag(context.flags, 'source') ?? (await projectOfCwd(context))
+  const given = sourceId ?? getOptionalStringFlag(context.flags, 'source') ?? null
+  if (key.prefix !== OLD_LOCAL_PREFIX) {
+    return {
+      adapter: 'local',
+      sourceId: await projectOfPrefix(context, key.prefix, given),
+      id: key.id
+    }
+  }
+  const source = given ?? (await projectOfCwd(context))
   if (!source) {
     throw new RuntimeClientError(
       'invalid_argument',
-      `${text.toUpperCase()} is a Local key; pass --source <projectId> (see \`orca fleet-tasks sources --tracker local\`) or run inside the project's folder.`
+      `${text.toUpperCase()} is an old Local key; use the project's own key (like FOR-12), pass --source <projectId> (see \`orca fleet-tasks sources --tracker local\`) or run inside the project's folder.`
     )
   }
-  return { adapter: 'local', sourceId: source, id: key[1] }
+  return { adapter: 'local', sourceId: source, id: key.id }
+}
+
+/** The project whose tasks a prefix names (now or before); `given` wins when it is one of them. */
+async function projectOfPrefix(
+  context: HandlerContext,
+  prefix: string,
+  given: string | null
+): Promise<string> {
+  const { result } = await context.client.call<FleetTrackersConfig>('fleetTrackers.config')
+  const owners = Object.entries(result.localKeys ?? {})
+    .filter(([, keys]) => prefixesOf(keys).includes(prefix))
+    .map(([repoId]) => repoId)
+  if (given && owners.includes(given)) {
+    return given
+  }
+  if (owners.length === 1) {
+    return owners[0]
+  }
+  // Two clones of one repo can share a prefix: the one the command runs in wins.
+  const cwd = owners.length > 1 ? await projectOfCwd(context) : null
+  if (cwd && owners.includes(cwd)) {
+    return cwd
+  }
+  throw new RuntimeClientError(
+    'invalid_argument',
+    owners.length
+      ? `${prefix} names the tasks of more than one project. Pass --source <projectId>.`
+      : `No project uses the key prefix ${prefix}. See \`orca fleet-tasks store --source <projectId>\`.`
+  )
 }

@@ -3,7 +3,7 @@ import type { CommandSpec } from '../discovery/command-spec'
 import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
 
 const TASK_NOTE =
-  '<task> is a forca-task:/// link, as `list` and `show` print, or a Local key like LOCAL-12. A key is looked up in --source <projectId>, or else the project the command runs in.'
+  '<task> is a forca-task:/// link, as `list` and `show` print, or a Local key like FOR-12. Each project has its own key prefix (see `store`), so a key finds its project from any folder. LOCAL-12, the old form, is looked up in --source <projectId>, or else the project the command runs in.'
 const EDIT_FLAGS = [
   'title',
   'body',
@@ -70,7 +70,7 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     examples: [
       'orca fleet-tasks create --tracker local --source <repoId> --title "Fix login"',
       'orca fleet-tasks create --tracker local --source <repoId> --title "Billing" --goal "Launch v2"',
-      'orca fleet-tasks create --tracker local --source <repoId> --title "Verify: login on Safari" --labels verify --from LOCAL-4',
+      'orca fleet-tasks create --tracker local --source <repoId> --title "Verify: login on Safari" --labels verify --from FOR-4',
       'orca fleet-tasks create --tracker local --source <repoId> --title "Old bug" --created 2025-03-14 --status "Won\'t do" --done-at 2025-04-02'
     ],
     notes: [
@@ -90,7 +90,7 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     examples: [
       'orca fleet-tasks update forca-task:///local/<repoId>/3 --status Done',
       'orca fleet-tasks update forca-task:///local/<repoId>/3 --blocked "Needs the API key"',
-      'orca fleet-tasks update LOCAL-3 --status "In progress"'
+      'orca fleet-tasks update FOR-3 --status "In progress"'
     ],
     notes: [
       TASK_NOTE,
@@ -116,7 +116,7 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     positionalArgs: ['task'],
     examples: [
       'orca fleet-tasks comment add forca-task:///local/<repoId>/3 --body "Done in #42"',
-      'orca fleet-tasks comment add LOCAL-3 --body "Worked 2h on the parser" --at 2025-03-15T16:00:00Z'
+      'orca fleet-tasks comment add FOR-3 --body "Worked 2h on the parser" --at 2025-03-15T16:00:00Z'
     ],
     notes: [
       TASK_NOTE,
@@ -132,8 +132,8 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     variadicPositional: true,
     repeatableFlags: ['task'],
     examples: [
-      'orca fleet-tasks delete LOCAL-12',
-      'orca fleet-tasks delete $(seq -f "LOCAL-%g" 100 560) --source <repoId>'
+      'orca fleet-tasks delete FOR-12',
+      'orca fleet-tasks delete $(seq -f "FOR-%g" 100 560)'
     ],
     notes: [
       TASK_NOTE,
@@ -142,20 +142,23 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
   },
   {
     path: ['fleet-tasks', 'store'],
-    summary: 'Show or change where a project keeps its Local tasks, so git can track them',
-    usage: 'orca fleet-tasks store --source <projectId> [--folder <path|none>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'source', 'folder'],
+    summary: 'Show or change where a project keeps its Local tasks, and its task key prefix',
+    usage:
+      'orca fleet-tasks store --source <projectId> [--folder <path|none>] [--prefix <letters>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'source', 'folder', 'prefix'],
     examples: [
       'orca fleet-tasks store --source <repoId>',
       'orca fleet-tasks store --source <repoId> --folder docs/tasks',
       'orca fleet-tasks store --source <repoId> --folder ~/notes/avocabo-tasks',
-      'orca fleet-tasks store --source <repoId> --folder none'
+      'orca fleet-tasks store --source <repoId> --folder none',
+      'orca fleet-tasks store --source <repoId> --prefix AVO'
     ],
     notes: [
       'By default a project on this host keeps its tasks as Markdown files in its own .orca/tasks folder, ready to commit; a project that already had tasks in the app data folder stays there until you change it.',
       'With --folder, tasks become Markdown files in that folder, one per task, ready to commit. A relative path is from where the command runs; inside the project it is saved relative to the project. --folder none goes back to the app data folder.',
       "The project's tasks move to the new place when it has none. When it already has tasks (a folder cloned with the repo), both sets stay where they are and switching back shows the old ones.",
-      'A folder holding other numbered Markdown files (01-intro.md), or used by another project, is refused. Only a project on this host can use a folder.'
+      'A folder holding other numbered Markdown files (01-intro.md), or used by another project, is refused. Only a project on this host can use a folder.',
+      "--prefix sets the letters in the project's task keys (AVO in AVO-12): 2 to 6 letters, not used by another project. Keys with the old prefix, and LOCAL-12, keep working. A project in a folder also keeps its prefix in the folder's project.json, so clones show the same keys."
     ]
   },
   {
@@ -170,10 +173,10 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     ],
     notes: [
       'The file is a JSON list of tasks (or {"tasks": [...]}). Each task: {"title" (required), "key", "body", "status", "assignee", "labels": [...], "priority", "due": "YYYY-MM-DD", "goal", "blocked", "from", "waitsOn": [...], "createdAt", "doneAt", "updatedAt", "comments": [{"body", "at", "author"}]}.',
-      'Status, priority and goal match by name or id. "key" is your own id for the item; "from" and "waitsOn" take another item\'s key, a key like LOCAL-12, or a forca-task:/// link.',
+      'Status, priority and goal match by name or id. "key" is your own id for the item; "from" and "waitsOn" take another item\'s key, a task key like FOR-12, or a forca-task:/// link.',
       'Times are a day like 2025-03-14 or an ISO time. Without "updatedAt", a task with "createdAt" gets its latest date (created, closed or last comment) as its last change.',
       'All or nothing: every item is checked first and one bad item saves none. --dry-run checks the file and shows the keys the tasks would get, without saving.',
-      'One file can be up to about 1 MB. Split a bigger one; a later file can point at earlier tasks with keys like LOCAL-12.'
+      'One file can be up to about 1 MB. Split a bigger one; a later file can point at earlier tasks with keys like FOR-12.'
     ]
   },
   {
@@ -182,10 +185,10 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     usage: 'orca fleet-tasks commits <task> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'task', 'source'],
     positionalArgs: ['task'],
-    examples: ['orca fleet-tasks commits LOCAL-12'],
+    examples: ['orca fleet-tasks commits FOR-12'],
     notes: [
       TASK_NOTE,
-      'Commits are found by message, so a rebase keeps them. Put `Task: LOCAL-12` (several keys may share the line) in the body.',
+      'Commits are found by message, so a rebase keeps them. Put `Task: FOR-12` (several keys may share the line) in the body. Commits that name an older key (LOCAL-12) still count.',
       'Commits on the checked-out branch come first; ones only on other branches name their branch.'
     ]
   },
@@ -245,7 +248,7 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS, 'task', 'source', 'handoff'],
     positionalArgs: ['task'],
     examples: [
-      'orca fleet-tasks finish LOCAL-12 --handoff "Shipped the sidebar rows. Left: the empty state. Watch: the 60 s poll on remote hosts."'
+      'orca fleet-tasks finish FOR-12 --handoff "Shipped the sidebar rows. Left: the empty state. Watch: the 60 s poll on remote hosts."'
     ],
     notes: [
       TASK_NOTE,
