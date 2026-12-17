@@ -13,13 +13,15 @@ import {
   isPackagedOrcaBuild
 } from '../../orca-profiles/cloud-auth/profile-cloud-auth-config'
 import { isDeviceManaged } from '../../orca-profiles/managed-policy/managed-policy-state'
-import { getCurrentOrcaProfileAuthStatus } from '../../orca-profiles/cloud-auth/profile-cloud-service'
-import { getProfileUserDataPath } from '../../orca-profiles/profile-storage-paths'
 import { broadcastOrcaProfileAuthStatusChanged } from '../../ipc/profiles/orca-profile-auth-status-broadcast'
 import { startMainProcessRelayService } from '../../startup/cloud-startup/main-process-relay-startup'
 import { mainProcessState as state } from '../../startup/main-process-state'
 import { getSavedRelayServer, setSavedRelayServer } from './relay-server-choice'
-import { parseRelayServerChoice, saveRelayServerChoice } from './relay-server-store'
+import {
+  parseRelayServerChoice,
+  saveRelayServerChoice,
+  whenRelayServerChoiceLoaded
+} from './relay-server-store'
 
 // Forca fork (LOCAL-349): the Settings → Mobile "Relay server" switch.
 
@@ -58,11 +60,6 @@ function targetServers(choice: RelayServerChoice): { signInUrl: string; relayUrl
   return choice.kind === 'orca' ? ORCA_RELAY_SERVERS : choice
 }
 
-function isSignedIn(): boolean {
-  const auth = getCurrentOrcaProfileAuthStatus(getProfileUserDataPath())
-  return auth.state === 'connected' || auth.state === 'reconnect-required'
-}
-
 /** A new relay host reads the new servers; the old one keeps the config it was built with. */
 function restartRelayHost(): void {
   const runtimeRpc = state.core.runtimeRpc
@@ -76,6 +73,7 @@ function restartRelayHost(): void {
 }
 
 async function setRelayServer(input: unknown): Promise<RelayServerSetResult> {
+  await whenRelayServerChoiceLoaded()
   if (isManaged()) {
     return { ok: false, reason: 'managed' }
   }
@@ -96,9 +94,9 @@ async function setRelayServer(input: unknown): Promise<RelayServerSetResult> {
   const serversChange =
     before === null || before.signInUrl !== target.signInUrl || before.relayUrl !== target.relayUrl
   // Sign out while the old servers are still in use, so the revoke reaches the server that
-  // issued the session; the other server cannot use it anyway.
-  const signOut = serversChange && isSignedIn() && state.core.orcaAccount !== null
-  if (signOut) {
+  // issued the session; the other server cannot use it anyway. Signed out already, this only
+  // ends a sign-in still waiting in the browser, which also belongs to the old server.
+  if (serversChange) {
     await state.core.orcaAccount?.signOut()
   }
   await saveRelayServerChoice(choice)
@@ -107,13 +105,16 @@ async function setRelayServer(input: unknown): Promise<RelayServerSetResult> {
     restartRelayHost()
   }
   broadcastOrcaProfileAuthStatusChanged()
-  return { ok: true, state: relayServerState(), signedOut: signOut }
+  return { ok: true, state: relayServerState(), signedOut: serversChange }
 }
 
 let pending: Promise<unknown> = Promise.resolve()
 
 export function registerRelayServerIpc(): void {
-  ipcMain.handle(FLEET_RELAY_SERVER_CHANNELS.get, () => relayServerState())
+  ipcMain.handle(FLEET_RELAY_SERVER_CHANNELS.get, async () => {
+    await whenRelayServerChoiceLoaded()
+    return relayServerState()
+  })
   ipcMain.handle(FLEET_RELAY_SERVER_CHANNELS.set, (_event, input: unknown) => {
     // One switch at a time: each signs out and restarts the relay host.
     const run = pending.then(() => setRelayServer(input))

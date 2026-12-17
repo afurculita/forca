@@ -1,10 +1,10 @@
 import { app } from 'electron'
-import { readFileSync } from 'node:fs'
-import { writeFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import type { RelayServerChoice } from '../../../shared/fleet/relay-server'
+import { setSavedRelayServer } from './relay-server-choice'
 
 // Forca fork (LOCAL-349): the Settings relay server choice, kept beside the app's settings.
 
@@ -27,14 +27,27 @@ export function parseRelayServerChoice(value: unknown): RelayServerChoice | null
   return parsed.success ? parsed.data : null
 }
 
-/** Read once at startup, before the relay and sign-in read their servers. */
-export function loadRelayServerChoice(): RelayServerChoice | null {
+async function loadRelayServerChoice(): Promise<RelayServerChoice | null> {
   try {
-    const parsed = StoreSchema.safeParse(JSON.parse(readFileSync(storePath(), 'utf8')))
+    const parsed = StoreSchema.safeParse(JSON.parse(await readFile(storePath(), 'utf8')))
     return parsed.success ? (parsed.data.choice ?? null) : null
   } catch {
     return null
   }
+}
+
+let loaded: Promise<void> = Promise.resolve()
+
+/**
+ * Started before the app is ready: a few-byte read that ends long before the relay host's first
+ * install, which waits for the window and the proxy.
+ */
+export function startLoadingRelayServerChoice(): void {
+  loaded = loadRelayServerChoice().then(setSavedRelayServer)
+}
+
+export function whenRelayServerChoiceLoaded(): Promise<void> {
+  return loaded
 }
 
 export async function saveRelayServerChoice(choice: RelayServerChoice): Promise<void> {

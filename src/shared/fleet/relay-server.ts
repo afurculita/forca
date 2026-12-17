@@ -38,6 +38,7 @@ export type RelayServerState = {
 export type RelayServerAddressError = 'empty' | 'invalid' | 'not-https' | 'has-path'
 
 export type RelayServerSetResult =
+  /** `signedOut`: the servers changed, so any session was signed out. */
   | { ok: true; state: RelayServerState; signedOut: boolean }
   | {
       ok: false
