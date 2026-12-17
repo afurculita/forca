@@ -92,7 +92,8 @@ export type KnownSender = { app: string; name: string }
 // How many sending apps Settings › Links offers to pick from.
 const MAX_SENDERS = 12
 
-const SavedSchema = lazyZodSchema(() => {
+/** One rule as saved. The link log keeps a copy of the rule that placed each link. */
+export const LinkRuleSchema = lazyZodSchema(() => {
   const match = z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('site'), value: z.string() }),
     z.object({ kind: z.literal('contains'), value: z.string() }),
@@ -105,7 +106,6 @@ const SavedSchema = lazyZodSchema(() => {
       value: z.string()
     })
   ])
-  const sender = z.object({ app: z.string(), name: z.string() })
   const target = z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('space'), spaceId: z.string() }),
     z.object({ kind: z.literal('on-screen') }),
@@ -113,17 +113,18 @@ const SavedSchema = lazyZodSchema(() => {
     z.object({ kind: z.literal('system-browser') })
   ])
   return z.object({
-    rules: z
-      .array(
-        z.object({
-          id: z.string(),
-          enabled: z.boolean(),
-          match,
-          target,
-          source: z.enum(['manual', 'learned', 'arc'])
-        })
-      )
-      .catch([]),
+    id: z.string(),
+    enabled: z.boolean(),
+    match,
+    target,
+    source: z.enum(['manual', 'learned', 'arc'])
+  })
+})
+
+const SavedSchema = lazyZodSchema(() => {
+  const sender = z.object({ app: z.string(), name: z.string() })
+  return z.object({
+    rules: z.array(LinkRuleSchema).catch([]),
     smart: z
       .object({
         openTab: z.boolean(),

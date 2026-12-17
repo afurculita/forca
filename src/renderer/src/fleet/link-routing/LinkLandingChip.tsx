@@ -13,6 +13,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { LinkAction } from './link-actions'
 import type { LinkReason } from './route-link'
 import { linkReasonText } from './link-reason-text'
+import type { LinkSenderClue } from './link-rules'
 
 /**
  * Forca fork (fleet/plans/link-routing.md, "the landing chip"): a link from another app opened
@@ -32,7 +33,13 @@ export type LandingChipProps = {
   recent: readonly LandingPlace[]
   /** Null when the page was already open, so there is nothing to move. */
   onMove: ((worktreeId: string) => void) | null
-  onUndo: () => void
+  /** Null when there is nothing left to take back (a page you used since it landed). */
+  onUndo: (() => void) | null
+  /**
+   * Shown again later from the tab's "Why did this open here?": when it landed and from where.
+   * Such a chip stays until closed.
+   */
+  later?: { minutesAgo: number; sender: LinkSenderClue | null } | null
   /** A review comment, failed run or error: a button that hands the link to an agent (step 5). */
   action?: { kind: LinkAction['kind']; run: () => void } | null
   /** It landed quietly (step 6): the chip says "Sent to", and Show goes there. */
@@ -68,6 +75,33 @@ function ActionButton({
   )
 }
 
+/** "From Slack · #payments · 5 minutes ago", for a chip shown again later. */
+function useLaterText(
+  later: { minutesAgo: number; sender: LinkSenderClue | null } | null
+): string | null {
+  const t = useTranslate()
+  if (!later) {
+    return null
+  }
+  const minutes = later.minutesAgo
+  const [value, unit]: [number, Intl.RelativeTimeFormatUnit] =
+    minutes < 60
+      ? [minutes, 'minute']
+      : minutes < 24 * 60
+        ? [Math.round(minutes / 60), 'hour']
+        : [Math.round(minutes / (24 * 60)), 'day']
+  const ago =
+    minutes < 1
+      ? t('fleet.linkRouting.justNow', 'just now')
+      : new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }).format(-value, unit)
+  const sender = later.sender
+  if (!sender) {
+    return t('fleet.linkRouting.landedAgo', 'Came {{ago}}', { ago })
+  }
+  const from = sender.title ? `${sender.name} · ${sender.title}` : sender.name
+  return t('fleet.linkRouting.landedFrom', 'From {{from}}, {{ago}}', { from, ago })
+}
+
 export function placeLabel(place: LandingPlace): string {
   return place.spaceName && place.spaceName !== place.name
     ? `${place.spaceName} · ${place.name}`
@@ -84,9 +118,11 @@ export function LinkLandingChip({
   onUndo,
   action,
   quiet,
-  profileName
+  profileName,
+  later
 }: LandingChipProps): React.JSX.Element {
   const t = useTranslate()
+  const when = useLaterText(later ?? null)
   const why = reason
     ? linkReasonText(t, reason)
     : t('fleet.linkRouting.why.unsure', 'No rule or clue matched. Move it to teach Forca.')
@@ -115,6 +151,14 @@ export function LinkLandingChip({
         <p className="mt-0.5 text-[13px] leading-[1.45] text-[var(--notice-description)] [overflow-wrap:anywhere]">
           {why}
         </p>
+        {when ? (
+          <p
+            data-testid="fleet-link-landing-when"
+            className="mt-0.5 text-[13px] leading-[1.45] text-[var(--notice-description)] [overflow-wrap:anywhere]"
+          >
+            {when}
+          </p>
+        ) : null}
         {profileName ? (
           <p
             data-testid="fleet-link-landing-profile"
@@ -164,14 +208,16 @@ export function LinkLandingChip({
             </DropdownMenuContent>
           </DropdownMenu>
         ) : null}
-        <Button
-          type="button"
-          variant={action || quiet ? 'ghost-muted' : 'default'}
-          size="sm-notice"
-          onClick={onUndo}
-        >
-          {t('fleet.linkRouting.undo', 'Undo')}
-        </Button>
+        {onUndo ? (
+          <Button
+            type="button"
+            variant={action || quiet ? 'ghost-muted' : 'default'}
+            size="sm-notice"
+            onClick={onUndo}
+          >
+            {t('fleet.linkRouting.undo', 'Undo')}
+          </Button>
+        ) : null}
         {quiet && !action ? (
           <Button type="button" size="sm-notice" onClick={quiet.onShow}>
             {t('fleet.linkRouting.show', 'Show')}
@@ -214,7 +260,7 @@ export function showLinkLandingChip(props: LandingChipProps): void {
     () => (
       <LinkLandingChip
         {...props}
-        onUndo={close(props.onUndo)}
+        onUndo={props.onUndo ? close(props.onUndo) : null}
         onMove={props.onMove ? (worktreeId) => close(() => props.onMove?.(worktreeId))() : null}
         action={props.action ? { kind: props.action.kind, run: close(props.action.run) } : null}
         quiet={props.quiet ? { onShow: close(props.quiet.onShow) } : null}
@@ -223,12 +269,15 @@ export function showLinkLandingChip(props: LandingChipProps): void {
     {
       id,
       className: 'w-[var(--width)]',
-      duration: props.action
-        ? ACTION_CHIP_DURATION_MS
-        : props.reason
-          ? CHIP_DURATION_MS
-          : UNSURE_CHIP_DURATION_MS,
-      closeButton: false,
+      duration: props.later
+        ? Number.POSITIVE_INFINITY
+        : props.action
+          ? ACTION_CHIP_DURATION_MS
+          : props.reason
+            ? CHIP_DURATION_MS
+            : UNSURE_CHIP_DURATION_MS,
+      // A chip shown again from the tab menu stays, so it needs its own way to close.
+      closeButton: Boolean(props.later),
       dismissible: true
     }
   )

@@ -11,6 +11,7 @@ import {
   Pin,
   PinOff,
   RotateCw,
+  Signpost,
   X
 } from 'lucide-react'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
@@ -39,6 +40,8 @@ import { useChatRename } from '../../sidebar-menus/chat-rename-store'
 import { KeepLoadedMenuItem } from '../keep-loaded/KeepLoadedMenuItem'
 import { localPagePath } from './PageIcon'
 import { copyCleanLink } from '../../adblock/copy-clean-link'
+import { useLinkLog } from '../../link-routing/link-log'
+import { showWhyHere } from '../../link-routing/land-in'
 
 const ICON = 'size-3.5 shrink-0'
 
@@ -118,6 +121,10 @@ export function TabRowMenuItems({
       ? (files.find((entry) => entry.id === tab.entityId) ?? null)
       : null
   )
+  // A link from another app opened this page: the menu can say why it landed here.
+  const cameByLink = useLinkLog((log) =>
+    page ? log.landings.some((entry) => entry.tabId === page.id) : false
+  )
   const windowModel = useTabWindowMenuModel({
     worktreeId,
     tabId,
@@ -172,6 +179,12 @@ export function TabRowMenuItems({
       {page ? (
         <>
           <DropdownMenuSeparator />
+          {cameByLink ? (
+            <DropdownMenuItem data-forca-tab-why-here onSelect={() => showWhyHere(page.id)}>
+              <Signpost className={ICON} />
+              Why did this open here?
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuItem onSelect={() => reloadPage(page, show)}>
             <RotateCw className={ICON} />
             Reload
