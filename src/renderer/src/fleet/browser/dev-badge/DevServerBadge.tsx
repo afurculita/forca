@@ -47,6 +47,7 @@ import { TwoUsersDialog, TwoUsersMenuItem } from '../app-states/TwoUsersDialog'
 import { ResetSiteDialog, ResetSiteMenuItem } from '../app-states/ResetSiteDialog'
 import { StableHostStoppedBadge } from '../stable-hosts/StableHostStoppedBadge'
 import { StableAddressCopyItems } from '../stable-hosts/StableAddressCopyItems'
+import { PhoneQrDialog, PhoneQrMenuItem } from '../phone-qr/PhoneQrDialog'
 import { buildWatchHint } from '../../../../../shared/fleet/build-status'
 import { useBuildStatus } from '../build-status/build-status-store'
 import {
@@ -333,6 +334,13 @@ export function DevServerBadge({
           {port.kind === 'workspace' ? (
             <StableAddressCopyItems worktreeId={port.owner.worktreeId} pageUrl={url} />
           ) : null}
+          <PhoneQrMenuItem
+            browserPageId={browserPageId}
+            url={url}
+            port={port}
+            ports={ports}
+            kind={kind}
+          />
           <DropdownMenuSeparator />
           <PageCheckMenuItem />
         </DropdownMenuContent>
@@ -341,6 +349,7 @@ export function DevServerBadge({
       <SaveAppStateDialog browserPageId={browserPageId} />
       <TwoUsersDialog browserTabId={browserTabId} />
       <ResetSiteDialog browserPageId={browserPageId} />
+      <PhoneQrDialog browserPageId={browserPageId} />
     </span>
   )
 }
