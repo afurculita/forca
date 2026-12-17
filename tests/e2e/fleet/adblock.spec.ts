@@ -53,6 +53,7 @@ const PAGE = `<!doctype html><title>Ad fixture</title>
 <img id="own" src="/banner-ad.png">
 <div class="sponsored-box">Sponsored</div>
 <div id="story">The story</div>
+<aside class="newsletter-box"><p id="pitch">Subscribe to our letter</p></aside>
 <script>setTimeout(() => {
   const slot = document.createElement('div')
   slot.className = 'generic-ad-slot'
@@ -219,4 +220,90 @@ test('blocks, hides and runs page scripts, and the shield turns it off for a sit
     '2',
     { timeout: 10_000 }
   )
+})
+
+/** Waits until the engine is built and not rebuilding. */
+async function engineReady(orca: Page): Promise<void> {
+  await expect
+    .poll(
+      () =>
+        orca.evaluate(async () => {
+          const state = await window.api.fleet!.adblock.state()
+          return state.ruleCount > 0 && !state.updating
+        }),
+      { timeout: 30_000, message: 'the engine was not built' }
+    )
+    .toBe(true)
+}
+
+/** Moves to and clicks the middle of an element, as the picker sees a real pointer. */
+const pointAt = (selector: string, type: 'mousemove' | 'click'): string => `(() => {
+  const rect = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect()
+  const x = rect.left + rect.width / 2
+  const y = rect.top + rect.height / 2
+  document.elementFromPoint(x, y).dispatchEvent(
+    new MouseEvent(${JSON.stringify(type)}, { bubbles: true, cancelable: true, clientX: x, clientY: y })
+  )
+})()`
+
+const pressKey = (key: string): string =>
+  `document.dispatchEvent(new KeyboardEvent('keydown', { key: ${JSON.stringify(key)}, bubbles: true, cancelable: true }))`
+
+test('Block an element hides what you pick, now and later, until Show again', async ({
+  orcaPage
+}) => {
+  await waitForSessionReady(orcaPage)
+  await engineReady(orcaPage)
+  await openPage(orcaPage, `${BASE}/page`)
+
+  await orcaPage.locator('[data-adblock-shield]:visible').click()
+  await orcaPage.locator('[data-adblock-pick]').click()
+  await expect
+    .poll(() => inPage(orcaPage, `Boolean(document.querySelector('forca-element-picker'))`))
+    .toBe(true)
+  await shot(orcaPage, 'adblock-picker.png')
+
+  // Pick the paragraph, widen to its box with ↑, and block with Enter. Picking clicks no link.
+  await inPage(orcaPage, pointAt('#pitch', 'mousemove'))
+  await inPage(orcaPage, pointAt('#pitch', 'click'))
+  await inPage(orcaPage, pressKey('ArrowUp'))
+  await inPage(orcaPage, pressKey('Enter'))
+  await expect
+    .poll(() => inPage(orcaPage, `Boolean(document.querySelector('forca-element-picker'))`))
+    .toBe(false)
+  expect(await inPage(orcaPage, hidden('.newsletter-box'))).toBe(true)
+  expect(await inPage(orcaPage, hidden('#story'))).toBe(false)
+
+  // The rule is in My filters, and the rebuilt engine hides the box on the next visit.
+  await expect
+    .poll(() =>
+      orcaPage.evaluate(async () => (await window.api.fleet!.adblock.state()).settings.myFilters)
+    )
+    .toBe('localhost##aside.newsletter-box')
+  await engineReady(orcaPage)
+  await inPage(orcaPage, 'location.reload()')
+  await expect
+    .poll(() => inPage(orcaPage, hidden('.newsletter-box')), { timeout: 10_000 })
+    .toBe(true)
+
+  // Settings lists it; Show again brings it back.
+  await orcaPage.evaluate(() => {
+    const state = window.__store!.getState()
+    state.openSettingsTarget({ pane: 'browser', repoId: null, sectionId: 'adblock-hidden' })
+    state.openSettingsPage()
+  })
+  const row = orcaPage.locator('[data-adblock-hidden-row="localhost##aside.newsletter-box"]')
+  await expect(row).toBeVisible({ timeout: 10_000 })
+  await expect(orcaPage.locator('[data-adblock-my-filters]')).toHaveValue(
+    'localhost##aside.newsletter-box'
+  )
+  await shot(orcaPage, 'adblock-hidden-settings.png')
+  await row.locator('[data-adblock-show-again]').click()
+  await expect(row).toHaveCount(0)
+  await orcaPage.evaluate(() => window.__store!.getState().closeSettingsPage())
+  await engineReady(orcaPage)
+  await inPage(orcaPage, 'location.reload()')
+  await expect
+    .poll(() => inPage(orcaPage, hidden('.newsletter-box')), { timeout: 10_000 })
+    .toBe(false)
 })

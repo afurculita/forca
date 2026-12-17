@@ -123,10 +123,43 @@ export function AdblockListSection({ state }: { state: AdblockState }): React.JS
   )
 }
 
+/** Keyed by the saved text, so a rule Block an element adds shows here at once. */
+function MyFiltersEditor({ saved }: { saved: string }): React.JSX.Element {
+  const t = useTranslate()
+  const [filters, setFilters] = useState(saved)
+  return (
+    <div className="space-y-2">
+      <div className="text-xs font-medium text-muted-foreground">
+        {t('fleet.adblock.settings.myFilters', 'My filters')}
+      </div>
+      <Textarea
+        value={filters}
+        rows={5}
+        spellCheck={false}
+        data-adblock-my-filters=""
+        className="font-mono text-xs"
+        placeholder={'||ads.example.com^\nexample.com##.sponsored'}
+        onChange={(event) => setFilters(event.target.value)}
+      />
+      <div className="flex justify-end">
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          data-adblock-my-filters-save=""
+          disabled={filters === saved}
+          onClick={() => void updateAdblock({ myFilters: filters })}
+        >
+          {t('fleet.adblock.settings.saveFilters', 'Save filters')}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
 export function AdblockCustomSection({ state }: { state: AdblockState }): React.JSX.Element {
   const t = useTranslate()
   const [address, setAddress] = useState('')
-  const [filters, setFilters] = useState(state.settings.myFilters)
   const urls = state.settings.customListUrls
   const validAddress = /^https?:\/\/\S+$/i.test(address.trim())
   const addList = (): void => {
@@ -182,32 +215,7 @@ export function AdblockCustomSection({ state }: { state: AdblockState }): React.
           </Button>
         </div>
       ) : null}
-      <div className="space-y-2">
-        <div className="text-xs font-medium text-muted-foreground">
-          {t('fleet.adblock.settings.myFilters', 'My filters')}
-        </div>
-        <Textarea
-          value={filters}
-          rows={5}
-          spellCheck={false}
-          data-adblock-my-filters=""
-          className="font-mono text-xs"
-          placeholder={'||ads.example.com^\nexample.com##.sponsored'}
-          onChange={(event) => setFilters(event.target.value)}
-        />
-        <div className="flex justify-end">
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            data-adblock-my-filters-save=""
-            disabled={filters === state.settings.myFilters}
-            onClick={() => void updateAdblock({ myFilters: filters })}
-          >
-            {t('fleet.adblock.settings.saveFilters', 'Save filters')}
-          </Button>
-        </div>
-      </div>
+      <MyFiltersEditor key={state.settings.myFilters} saved={state.settings.myFilters} />
     </div>
   )
 }
