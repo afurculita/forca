@@ -47,7 +47,9 @@ async function saveAsOtherWindow(orca: Page, key: string, value: unknown): Promi
   )
 }
 
-function readSaved(orca: Page, key: string): Promise<Record<string, unknown>> {
+type Saved = Record<string, unknown> & { session?: { startedAt: number } }
+
+function readSaved(orca: Page, key: string): Promise<Saved> {
   return orca.evaluate((name) => JSON.parse(localStorage.getItem(name) ?? '{}'), key)
 }
 
@@ -106,7 +108,10 @@ test('focus page: the day, parked tabs and the new tab line', async ({ orcaPage 
 
   // Ended early, 20 minutes in: the log keeps 20 minutes, not 50.
   const focus = await readSaved(orcaPage, FOCUS_KEY)
-  const running: { startedAt: number } = Reflect.get(focus, 'session')
+  const running = focus.session
+  if (!running) {
+    throw new Error('no running session saved')
+  }
   await saveAsOtherWindow(orcaPage, FOCUS_KEY, {
     ...focus,
     session: { ...running, startedAt: running.startedAt - 20 * 60_000 }

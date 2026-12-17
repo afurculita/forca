@@ -72,7 +72,7 @@ export function FocusPage(): React.JSX.Element | null {
           data-forca-focus-page={tab}
         >
           <div className="flex items-center gap-4">
-            <DialogTitle className="text-[15px]">{t('fleet.focus.pageTitle', 'Focus')}</DialogTitle>
+            <DialogTitle>{t('fleet.focus.pageTitle', 'Focus')}</DialogTitle>
             <div className="flex gap-1 rounded-md bg-muted p-0.5" role="tablist">
               {tabs.map((entry) => (
                 <button

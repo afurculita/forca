@@ -92,3 +92,12 @@
 [data-forca-focus-site-bar='budget'] {
   background: linear-gradient(90deg, #ffb02e, #ff5f6d);
 }
+
+[data-forca-focus-week-bar] {
+  background: rgb(163 75 255 / 0.7);
+}
+
+/* A blocked site opened anyway, on the day ribbon. */
+[data-forca-focus-opened] {
+  background: rgb(255 176 46 / 0.8);
+}
