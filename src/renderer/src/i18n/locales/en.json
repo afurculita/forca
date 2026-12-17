@@ -37839,7 +37839,10 @@
       "continueInParentHint": "Merges this worktree first, then the chat carries on there. This worktree goes once it is empty."
     },
     "startBox": {
-      "placeholder": "Start a task, open a URL or file…"
+      "placeholder": "Start a task, open a URL or file…",
+      "newRoom": "Opens in a new room",
+      "under": "Opens under {{name}}",
+      "altHint": "Hold ⌥ to open it in a new room"
     },
     "sidebarCommands": {
       "edit": "Edit",

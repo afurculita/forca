@@ -35,6 +35,7 @@ import { linkNewTabToView, mayOpenFromView, noteTerminalClick } from './loose-tr
 import { useLooseTrees } from './loose-tree-store'
 import { bringAgentOpenedPageIntoRoom } from '../agent-drive/agent-drive-room-rule'
 import { offerToCloseChatTabs } from '../browser/sidebar-tabs/chat-close-offer'
+import { hasStartBoxPlacement, placeNewTabFromStartBox } from '../start-box/start-box-placement'
 
 // A link's "Open in..." menu can take a few seconds to answer; later tabs are not the chat's.
 const CLICK_CLAIM_MS = 15_000
@@ -94,12 +95,17 @@ function onTabsChanged(state: AppState, previous: AppState): void {
       !lastChatClick &&
       !owners.byWorkspace[worktreeId] &&
       !useChatRooms.getState().panes[worktreeId] &&
-      !mayOpenFromView(worktreeId)
+      !mayOpenFromView(worktreeId) &&
+      !hasStartBoxPlacement(worktreeId)
     ) {
       continue
     }
     const { added, removed } = diffWorkspaceTabs(before, tabs)
     for (const tab of added) {
+      // Started from the sidebar Start box: it lands where the box said (launcher-sidebar.md).
+      if (placeNewTabFromStartBox(state, worktreeId, tab)) {
+        continue
+      }
       if (!canHaveChatOwner(tab)) {
         continue
       }
