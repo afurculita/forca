@@ -62,6 +62,7 @@ function TreeGuides({ depth }: { depth: number }): React.JSX.Element | null {
 export function ChatRoomTreeRow({
   tab,
   title,
+  fullTitle,
   depth,
   foldedCount,
   isNew,
@@ -71,6 +72,8 @@ export function ChatRoomTreeRow({
 }: {
   tab: Tab
   title: string
+  /** The tab's own title, on hover when `title` is its AI name. */
+  fullTitle?: string
   depth: number
   /** Views folded inside this one ("+3"). */
   foldedCount: number
@@ -113,7 +116,9 @@ export function ChatRoomTreeRow({
           fallback={Icon}
           className="size-3.5"
         />
-        <span className={cn('min-w-0 flex-1 truncate', asleep && 'opacity-60')}>{title}</span>
+        <span className={cn('min-w-0 flex-1 truncate', asleep && 'opacity-60')} title={fullTitle}>
+          {title}
+        </span>
         {foldedCount > 0 ? (
           <span
             data-chat-room-tree-folded={foldedCount}

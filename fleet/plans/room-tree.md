@@ -1,6 +1,6 @@
 # Plan: a room's views live only in the sidebar, as a tree
 
-Status: approved 2026-12-16. Steps 1 to 5 built 2026-12-16.
+Status: approved 2026-12-16. Steps 1 to 6 built 2026-12-16 and 2026-12-17.
 
 Decisions (user, 2026-12-16):
 
@@ -173,8 +173,12 @@ Each step ships on its own and keeps the app working.
      `TabChatLayer`); it opens the tab chat, and ✕ hides it for that view until reload. "Let it
      act" (`startRoomAgentFor`) now also calls `moveLooseTreeIntoChat`: the views under the root
      become the chat's links, parents first, each keeping its parent and open time
-     (`takeLooseBranch`). e2e: fifth test in `room-tree.spec.ts`. **6c**: in Chats, the root on
-     top of the room's tree.
+     (`takeLooseBranch`). e2e: fifth test in `room-tree.spec.ts`. **6c** (built 2026-12-17):
+     "Let it act" saves the tab as the room's root (`rootTabId` in the room's saved entry). In
+     Chats, `ChatRoomRootRow` draws the root's row right before the chat's row, and a CSS sibling
+     rule moves the chat's row and its tree one step in. The root leaves the tree under the chat,
+     so its children show at the tree's top level. One-line seam in `WorktreeCardAgents.tsx`;
+     `SpaceRows.tsx` is fork code. e2e: the fifth test checks the layout.
 7. **⇱ Move a branch into a new room, and Map.** Map is an overlay that shows the whole room as a
    graph.
 

@@ -4,6 +4,7 @@ import '../browser/sidebar-tabs/active-glass.css'
 import { activateWorktreeAgentPane } from '@/components/sidebar/workspace-card/activity/use-worktree-agent-activation'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 import { ChatRoomTree } from '../chat-rooms/ChatRoomTree'
+import { ChatRoomRootRow } from '../chat-rooms/ChatRoomRootRow'
 import { useIsChatOnScreen } from '../chat-rooms/use-chat-on-screen'
 import { useAppStore } from '@/store/index'
 import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
@@ -47,6 +48,7 @@ export function SpaceChatRow({
   )
   return (
     <div className="min-w-0" data-forca-space-chat={row.paneKey}>
+      <ChatRoomRootRow worktreeId={row.tab.worktreeId} paneKey={row.paneKey} />
       {worktree ? <WorktreeContextMenu worktree={worktree}>{chat}</WorktreeContextMenu> : chat}
       <ChatRoomTree worktreeId={row.tab.worktreeId} paneKey={row.paneKey} />
     </div>

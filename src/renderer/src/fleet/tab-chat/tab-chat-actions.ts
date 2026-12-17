@@ -148,6 +148,8 @@ export function startRoomAgentFor(tab: Tab, text: string): void {
       // Views opened from this one while it had no chat come along, under it.
       moveLooseTreeIntoChat(tab.worktreeId, tab.id, chat)
       useChatRooms.getState().setLastTab(chat, tab.id)
+      // The room started from this tab: it is the room's top row, the chat under it.
+      useChatRooms.getState().setRoot(chat, tab.id)
       const tabChat = useTabChat.getState()
       tabChat.setFloating(chat, true)
       tabChat.setMode(tab.worktreeId, 'agent')

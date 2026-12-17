@@ -36,6 +36,7 @@ import { chatPaneKey } from '#shared/agent-session/view/structured-agent-session
 import type { AgentChildren } from '@/store/slices/agent-status/projection/agent-row-display-model'
 import type { DashboardAgentRow as AgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
 import { ChatRoomTree } from '@/fleet/chat-rooms/ChatRoomTree'
+import { ChatRoomRootRow } from '@/fleet/chat-rooms/ChatRoomRootRow'
 
 const stopBubble = (event: React.SyntheticEvent) => event.stopPropagation()
 type Props = {
@@ -457,6 +458,8 @@ const AgentBranchChildren = React.memo(
               layout={compact ? 'compact' : 'full'}
               ariaLevel={(row.lineage?.depth ?? 0) + 2}
             />
+      {/* Forca fork: a room started from a page, file or terminal shows that view above its chat. */}
+      <ChatRoomRootRow worktreeId={context.worktreeId} paneKey={paneKey} />
             {compact ? (
               <CompactAgentExpansion expanded={idleExpanded}>
                 <AgentBranches

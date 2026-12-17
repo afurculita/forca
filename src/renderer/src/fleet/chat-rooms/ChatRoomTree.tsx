@@ -7,6 +7,7 @@ import { cn } from '@/lib/class-names'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { chatPaneKeySessionId } from '../../../../shared/agent-session/view/chat-pane-address'
 import { liveTabTitle } from './chat-chips-model'
+import { useRoomTabAiTitles } from '../tab-titles/use-room-tab-ai-titles'
 import { selectChatRoomTab } from './chat-room-actions'
 import { roomTabSection } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
@@ -15,6 +16,7 @@ import { chatKeyForTab } from './tab-owner-resolve'
 import { useChatOpenTabIds } from './tab-owner-store'
 import { useChatRoomView } from './use-chat-room-view'
 import { useRoomTreeRows } from './use-room-tree-rows'
+import { useRoomRootTabId } from './use-room-root'
 import { ChatRoomSharedGroup } from './ChatRoomSharedGroup'
 import { roomRowDragProps, roomRowDropProps } from './room-row-drag-store'
 import { giveSharedTabToRoom } from './shared-tab-actions'
@@ -127,13 +129,17 @@ function ChatRoomTreeBody({
       }),
     [ownedIds, tabs]
   )
+  // The view the room started from is its top row, above the chat (ChatRoomRootRow).
+  const rootTabId = useRoomRootTabId(worktreeId, chat)
   // Chats and room tabs themselves are not views of this room.
   const listed = useMemo(
-    () => owned.filter((tab) => roomTabSection(tab.contentType) !== null),
-    [owned]
+    () => owned.filter((tab) => roomTabSection(tab.contentType) !== null && tab.id !== rootTabId),
+    [owned, rootTabId]
   )
   const tree = useRoomTreeRows(worktreeId, chat, listed, selected)
   const byId = useMemo(() => new Map(listed.map((tab) => [tab.id, tab])), [listed])
+  // Forca fork: short AI names; the tab's own title stays on hover.
+  const aiTitles = useRoomTabAiTitles(worktreeId, listed, pages, (tab) => liveTabTitle(tab, pages))
   // A room also lists the workspace's shared tabs (they used to sit in its tab strip).
   const sharedCount = useChatTabOwners((s) =>
     room ? Object.keys(workspaceOwners(s.byWorkspace, worktreeId).shared).length : 0
@@ -177,7 +183,8 @@ function ChatRoomTreeBody({
             >
               <ChatRoomTreeRow
                 tab={tab}
-                title={liveTabTitle(tab, pages)}
+                title={aiTitles[tab.id] ?? liveTabTitle(tab, pages)}
+                fullTitle={liveTabTitle(tab, pages)}
                 depth={row.depth}
                 foldedCount={row.foldedCount}
                 isNew={tree.newIds.has(tab.id)}

@@ -33,6 +33,8 @@ type ChatRoomState = ChatRoomData & {
   setRatio: (chat: ChatKey, ratio: number) => void
   setLastTab: (chat: ChatKey, tabId: string) => void
   setTreeOpen: (chat: ChatKey, open: boolean) => void
+  /** The view the room started from: its top row, with the chat under it. */
+  setRoot: (chat: ChatKey, tabId: string) => void
   setPanes: (worktreeId: string, panes: ChatRoomPanes) => void
   setAllTabsFor: (worktreeId: string | null) => void
   /** The chat was deleted, or its terminal closed: its entry goes. */
@@ -64,6 +66,7 @@ export const useChatRooms = create<ChatRoomState>((set, get) => {
       next.ratio === current.ratio &&
       next.lastTabId === current.lastTabId &&
       next.treeOpen === current.treeOpen &&
+      next.rootTabId === current.rootTabId &&
       (saved ? !blank : blank)
     ) {
       return
@@ -116,6 +119,7 @@ export const useChatRooms = create<ChatRoomState>((set, get) => {
     setRatio: (chat, ratio) =>
       updateRoom(chat, (entry) => ({ ...entry, ratio: clampRoomRatio(ratio) })),
     setLastTab: (chat, tabId) => updateRoom(chat, (entry) => ({ ...entry, lastTabId: tabId })),
+    setRoot: (chat, tabId) => updateRoom(chat, (entry) => ({ ...entry, rootTabId: tabId })),
     setTreeOpen: (chat, open) => updateRoom(chat, (entry) => ({ ...entry, treeOpen: open })),
     setPanes: (worktreeId, panes) => {
       const current = get().panes[worktreeId]

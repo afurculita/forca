@@ -481,7 +481,8 @@ test('views opened from a tab outside any chat sit under it in the Tabs list', a
 })
 
 // A view others were opened from is a room's root with no chat: it shows "Ask about this…", and
-// "Let it act" makes the agent its chat, which takes the whole tree with it (step 6b).
+// "Let it act" makes the agent its chat, which takes the whole tree with it (step 6b). In Chats
+// the view stays the room's top row, the chat under it (step 6c).
 test('Ask about this on a root view, then Let it act moves its tree into the chat', async ({
   orcaPage
 }) => {
@@ -557,6 +558,28 @@ test('Ask about this on a root view, then Let it act moves its tree into the cha
     )
     .toEqual({ sameChat: true, pageFrom: terminal, loose: 0 })
   await expect(ask).toHaveCount(0)
+
+  // In Chats the terminal is the room's top row; the chat sits under it, a step in, and the
+  // page is in the chat's tree instead of under a second terminal row (step 6c).
+  const rootRow = orcaPage.locator(`[data-chat-room-root="${terminal}"]:visible`)
+  await expect(rootRow).toHaveCount(1, T)
+  await expect(rootRow.locator('[data-chat-room-tree-row]')).toHaveAttribute(
+    'aria-current',
+    'true',
+    T
+  )
+  const tree = orcaPage.locator('[data-chat-room-tree]:visible')
+  await expect(tree.locator(`[data-chat-room-tree-row="${page}"]`)).toHaveAttribute(
+    'data-chat-room-tree-depth',
+    '0',
+    T
+  )
+  await expect(tree.locator(`[data-chat-room-tree-row="${terminal}"]`)).toHaveCount(0)
+  const rootBox = await rootRow.boundingBox()
+  const chatBox = await orcaPage
+    .locator(`[data-chat-room-root="${terminal}"]:visible + *`)
+    .boundingBox()
+  expect(rootBox && chatBox ? chatBox.y > rootBox.y && chatBox.x > rootBox.x : false).toBe(true)
 })
 
 // A page opened with + in a room's header stays in the room: the room stays on screen and shows
