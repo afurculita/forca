@@ -19,7 +19,9 @@ export const FLEET_ADBLOCK_CHANNELS = {
   /** Page preload → main (sync): this frame's hiding rules and page scripts. */
   cosmetics: 'fleet:adblock:cosmetics',
   /** Page preload → main (sync): generic hiding rules for these classes and ids. */
-  classIdSelectors: 'fleet:adblock:classIdSelectors'
+  classIdSelectors: 'fleet:adblock:classIdSelectors',
+  /** Renderer → main: a link with its tracking parameters removed, for copying. */
+  cleanLink: 'fleet:adblock:cleanLink'
 } as const
 
 /** Brave's two levels. Standard spares a site's own requests; Aggressive blocks them too. */
@@ -29,6 +31,8 @@ export type AdblockSettings = {
   level: AdblockLevel
   /** Hide cookie notices (Brave's "Cookie notice blocker" lists). */
   cookieNotices: boolean
+  /** Remove tracking parameters (utm_source, fbclid…) from pages opened and links copied. */
+  cleanLinks: boolean
   /** Optional lists from Brave's catalog the user turned on, by catalog uuid. */
   extraLists: string[]
   /** Default lists the user turned off, by catalog uuid. */
@@ -44,6 +48,7 @@ export type AdblockSettings = {
 export const DEFAULT_ADBLOCK_SETTINGS: AdblockSettings = {
   level: 'standard',
   cookieNotices: true,
+  cleanLinks: true,
   extraLists: [],
   offLists: [],
   customListUrls: [],
@@ -108,6 +113,9 @@ const COOKIE_LIST_UUIDS = new Set([
   '9683A6F7-009D-46D9-AD66-E9CBCBDF06FB'
 ])
 
+/** AdGuard's URL tracking list in Brave's catalog; the Remove tracking from links switch runs it. */
+const TRACKING_LIST_UUID = 'E2FA7D98-0BD5-493E-8AF4-950604ADE9CB'
+
 /** Lists that only make sense in Brave's iOS or mobile apps. */
 const SKIPPED_LIST_UUIDS = new Set(['9F38E77A-64AA-4C5F-AF37-727CAE1266FF'])
 
@@ -161,6 +169,9 @@ export function isAdblockListOn(
   if (COOKIE_LIST_UUIDS.has(entry.uuid)) {
     return settings.cookieNotices
   }
+  if (entry.uuid === TRACKING_LIST_UUID) {
+    return settings.cleanLinks
+  }
   if (entry.langs && entry.langs.length > 0) {
     return matchesLanguage(entry, languages)
   }
@@ -172,7 +183,10 @@ export function adblockListViews(
   settings: AdblockSettings,
   languages: string[]
 ): AdblockListView[] {
-  return catalog.filter(isAdblockListShown).map((entry) => ({
+  // The tracking list has its own switch (Remove tracking from links), as the cookie lists do.
+  const listed = (entry: AdblockCatalogEntry): boolean =>
+    isAdblockListShown(entry) && entry.uuid !== TRACKING_LIST_UUID
+  return catalog.filter(listed).map((entry) => ({
     uuid: entry.uuid,
     title: entry.title,
     desc: entry.desc ?? '',
@@ -283,6 +297,8 @@ export function parseAdblockSettings(value: unknown): AdblockSettings {
       typeof raw.cookieNotices === 'boolean'
         ? raw.cookieNotices
         : DEFAULT_ADBLOCK_SETTINGS.cookieNotices,
+    cleanLinks:
+      typeof raw.cleanLinks === 'boolean' ? raw.cleanLinks : DEFAULT_ADBLOCK_SETTINGS.cleanLinks,
     extraLists: stringList(raw.extraLists, 200),
     offLists: stringList(raw.offLists, 200),
     customListUrls: stringList(raw.customListUrls, ADBLOCK_CUSTOM_LISTS_MAX).filter((url) =>
@@ -307,4 +323,6 @@ export type FleetAdblockApi = {
   counts: (webContentsIds: number[]) => Promise<Record<number, number>>
   onChanged: (listener: () => void) => () => void
   onCount: (listener: (counts: Record<number, number>) => void) => () => void
+  /** The link without its tracking parameters; the same link when there is nothing to remove. */
+  cleanLink: (url: string) => Promise<string>
 }

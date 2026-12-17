@@ -38,6 +38,7 @@ import { closeChipTab } from '../../chat-rooms/chat-chips-actions'
 import { useChatRename } from '../../sidebar-menus/chat-rename-store'
 import { KeepLoadedMenuItem } from '../keep-loaded/KeepLoadedMenuItem'
 import { localPagePath } from './PageIcon'
+import { copyCleanLink } from '../../adblock/copy-clean-link'
 
 const ICON = 'size-3.5 shrink-0'
 
@@ -175,7 +176,7 @@ export function TabRowMenuItems({
             <RotateCw className={ICON} />
             Reload
           </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => copy(page.url)}>
+          <DropdownMenuItem onSelect={() => void copyCleanLink(page.url)}>
             <Copy className={ICON} />
             Copy Link
           </DropdownMenuItem>
