@@ -15,6 +15,8 @@ export type RoomTabs = {
   counts: RoomTabCounts
   tabIds: ReadonlySet<string>
   agentSessionIds: ReadonlySet<string>
+  /** The room's pages, by their browser tab ids. */
+  pageIds: readonly string[]
 }
 
 /** The room's tabs by kind, and the ids its processes go by. */
@@ -30,6 +32,7 @@ export function useRoomTabs(agent: DashboardAgentRow): RoomTabs {
     const tabIds = new Set<string>([agent.tab.id])
     const sessionId = chatPaneKeySessionId(agent.paneKey)
     const agentSessionIds = new Set<string>(sessionId ? [sessionId] : [])
+    const pageIds: string[] = []
     if (chatTab) {
       tabIds.add(chatTab.id).add(chatTab.entityId)
       if (chatTab.contentType === 'agent-session') {
@@ -45,12 +48,15 @@ export function useRoomTabs(agent: DashboardAgentRow): RoomTabs {
       if (section) {
         counts[section] += 1
       }
+      if (tab.contentType === 'browser') {
+        pageIds.push(tab.entityId)
+      }
       if (tab.contentType === 'terminal') {
         tabIds.add(tab.id).add(tab.entityId)
       } else if (tab.contentType === 'agent-session') {
         agentSessionIds.add(tab.entityId)
       }
     }
-    return { counts, tabIds, agentSessionIds }
+    return { counts, tabIds, agentSessionIds, pageIds }
   }, [agent.tab.id, agent.paneKey, chatTab, ownedIds, tabs])
 }

@@ -401,3 +401,44 @@ test('a room leaves the person’s terminal in its own pane, with its strip', as
   await expect(strip.locator('[data-tab-id]')).toHaveCount(1)
   await orcaPage.screenshot({ path: '/tmp/forca-fix3-left-pane.png' })
 })
+
+test("an empty room's head names no other chat's page, and its chat header is solid", async ({
+  electronApp,
+  orcaPage
+}) => {
+  // Two chats, a terminal and a served page take longer to set up than the default allows.
+  test.setTimeout(180_000)
+  await waitForSessionReady(orcaPage)
+  const hits = new Map<string, number>()
+  const { server, base } = await servePages(hits)
+  try {
+    const { worktreeId } = await waitForActivePaneHookDescriptor(orcaPage)
+    await enableNativeChatSetting(orcaPage)
+    const chatA = await makeChat(orcaPage, worktreeId, 'a')
+    await createTerminalTabFromMenu(orcaPage)
+    const chatB = await makeChat(orcaPage, worktreeId, 'b')
+    await openPage(electronApp, worktreeId, chatB, `${base}/b1`)
+    await expect.poll(() => hits.get('/b1') ?? 0).toBe(1)
+    const show = (chat: Chat) =>
+      orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), chat.tabId)
+    await show(chatB)
+    await makeChatRoom(orcaPage, chatB.key)
+    await expect(orcaPage.locator('[data-room-view-current]:visible')).toHaveCount(1)
+
+    // Room A owns nothing; B's page stays the right pane's active tab, under "Nothing open yet".
+    await show(chatA)
+    await makeChatRoom(orcaPage, chatA.key)
+    await expect(orcaPage.locator('[data-chat-room-cover="empty"]')).toBeVisible()
+    await expect(orcaPage.locator('[data-room-view-head]:visible')).toHaveCount(1)
+    await expect(orcaPage.locator('[data-room-view-current]')).toHaveCount(0)
+    await expect(orcaPage.locator('[data-room-view-close]')).toHaveCount(0)
+
+    // The header with the room's name hides message text that scrolls under it.
+    const headerBackground = await orcaPage
+      .locator(`.pane-title-bar:has([data-chat-room-tree-button="${chatA.key}"])`)
+      .evaluate((element) => getComputedStyle(element).backgroundColor)
+    expect(headerBackground).not.toBe('rgba(0, 0, 0, 0)')
+  } finally {
+    server.close()
+  }
+})

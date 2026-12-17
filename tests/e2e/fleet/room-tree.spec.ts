@@ -804,3 +804,83 @@ test("a room's Map shows its views, and ⇱ moves a branch into a new room", asy
     server.close()
   }
 })
+
+test("a page playing sound shows a speaker on its chat's row and its tree row", async ({
+  electronApp,
+  orcaPage
+}) => {
+  const T = { timeout: 30_000 }
+  const server = createServer((request, response) => {
+    response.setHeader('content-type', 'text/html')
+    response.end(`<title>Page ${request.url}</title><h1>${request.url}</h1>`)
+  })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const address = server.address()
+  const base = `http://127.0.0.1:${typeof address === 'object' && address ? address.port : 0}`
+  try {
+    await waitForSessionReady(orcaPage)
+    await waitForActiveWorktree(orcaPage)
+    const chat = await startChat(orcaPage, 'room')
+    const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
+    const env = {
+      ...Object.fromEntries(
+        Object.entries(process.env).filter(([key]) => !key.startsWith('ORCA_'))
+      ),
+      ORCA_USER_DATA_PATH: userDataPath,
+      ORCA_AGENT_SESSION_ID: chat.sessionId
+    }
+    await run(
+      process.execPath,
+      [
+        path.join(process.cwd(), 'out', 'cli', 'index.js'),
+        'tab',
+        'create',
+        '--url',
+        `${base}/song`,
+        '--worktree',
+        `id:${chat.worktreeId}`
+      ],
+      { env }
+    )
+    let tabId: string | null = null
+    await expect
+      .poll(async () => (tabId = await pageTabId(orcaPage, chat.worktreeId, `${base}/song`)), T)
+      .not.toBeNull()
+    const tree = orcaPage.locator(
+      `[data-forca-space-chats] [data-chat-room-tree="session:${chat.sessionId}"]`
+    )
+    await expect(tree.locator(`[data-chat-room-tree-row="${tabId}"]`)).toBeVisible(T)
+    await expect(orcaPage.locator('[data-forca-room-sound]')).toHaveCount(0)
+
+    // The page starts playing: the main process reports it audible.
+    const browserTabId = await orcaPage.evaluate(
+      ({ worktreeId, tabId }) =>
+        window
+          .__store!.getState()
+          .unifiedTabsByWorktree[worktreeId]?.find((tab) => tab.id === tabId)?.entityId ?? '',
+      { worktreeId: chat.worktreeId, tabId }
+    )
+    await orcaPage.evaluate((id) => {
+      const state = window.__store!.getState()
+      for (const page of state.browserPagesByWorkspace[id] ?? []) {
+        state.setBrowserPageAudible(page.id, true)
+      }
+    }, browserTabId)
+    await expect(orcaPage.locator('[data-forca-room-sound="playing"]').first()).toBeVisible(T)
+    const speaker = tree.locator('[data-chat-room-tree-sound]')
+    await expect(speaker).toHaveAttribute('data-chat-room-tree-sound', 'playing', T)
+
+    // A click mutes it; both marks say so.
+    await speaker.click()
+    await expect(speaker).toHaveAttribute('data-chat-room-tree-sound', 'muted', T)
+    await expect(orcaPage.locator('[data-forca-room-sound="muted"]').first()).toBeVisible(T)
+    expect(
+      await orcaPage.evaluate(
+        (id) => window.__store!.getState().browserAudioMutedTabIds[id] === true,
+        browserTabId
+      )
+    ).toBe(true)
+  } finally {
+    server.close()
+  }
+})

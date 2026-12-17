@@ -1,0 +1,6 @@
+/* Forca fork: a chat's title bar is see-through upstream and floats over the transcript. In a
+   room it also holds the tree button and the chat's name, which collide with message text that
+   scrolls under them; give that bar the chat's own background. */
+.pane-title-bar:has([data-chat-room-tree-button]) {
+  background: var(--orca-pane-title-bg, var(--background));
+}
