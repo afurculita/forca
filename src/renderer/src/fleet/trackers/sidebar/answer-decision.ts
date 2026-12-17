@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { useAppStore } from '@/store'
 import { translate } from '@/i18n/i18n'
 import { sendMessageToAgent } from '@/lib/agent-session/messaging/agent-message-send'
+import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-entries'
 import type { AppState } from '@/store/types'
 import { statusForEvent } from '../../../../../shared/fleet/trackers/fleet-auto-status'
 import {
@@ -15,9 +16,9 @@ import type { FleetTask } from '../../../../../shared/fleet/trackers/tracker-typ
 import { errorText, type FleetTrackersClient } from '../fleet-trackers-client'
 import { notifyFleetTasksChanged } from '../work/fleet-task-change-events'
 
-/** The workspace where the chat is open, or null when no tab shows it. */
+/** This window's workspace where the chat is open, or null when none of its tabs shows it. */
 export function chatWorktree(state: AppState, chatId: string): string | null {
-  for (const [worktreeId, tabs] of Object.entries(state.unifiedTabsByWorktree)) {
+  for (const [worktreeId, tabs] of ownWorkspaceEntries(state.unifiedTabsByWorktree)) {
     if (tabs.some((t) => t.contentType === 'agent-session' && t.entityId === chatId)) {
       return worktreeId
     }
