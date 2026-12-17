@@ -65,6 +65,10 @@ start_file="$state_dir/electron-start"
 running_file="$state_dir/running"
 
 export ORCA_DEV_KEEP_TERMINALS=1
+# A source build has no Orca Cloud defaults (only packaged builds do), so sign-in and the
+# mobile Relay stay off. Give it the same public endpoint and client ID a packaged build uses.
+export ORCA_CLOUD_API_URL="${ORCA_CLOUD_API_URL:-https://login.onorca.dev}"
+export ORCA_CLOUD_CLIENT_ID="${ORCA_CLOUD_CLIENT_ID:-orca-desktop}"
 # The Dock name, and the dev app bundle's folder name (out/electron-dev/<hash>/<name>.app):
 # Forca once it is the only Forca (fleet/live-cutover.sh), Forca Dev next to the installed app.
 if [ "${FORCA_LIVE_ONLY:-}" = 1 ]; then
