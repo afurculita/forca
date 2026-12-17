@@ -56,7 +56,8 @@ async function setSettings(
   if (!change) {
     return { ok: false, reason: 'failed' }
   }
-  const next = { ...settingsOf(browserPageId), ...change }
+  const previous = settingsOf(browserPageId)
+  const next = { ...previous, ...change }
   const outcome = await applyTabNetwork(guest, next)
   if (outcome !== 'ok') {
     return { ok: false, reason: outcome }
@@ -67,6 +68,10 @@ async function setSettings(
     settingsByPage.set(browserPageId, next)
   }
   broadcast({ browserPageId, settings: next })
+  // LOCAL-279: the page's first request and its scripts read the language at load.
+  if (previous.emulation.locale !== next.emulation.locale && !guest.isDestroyed()) {
+    guest.reload()
+  }
   return { ok: true, settings: next }
 }
 

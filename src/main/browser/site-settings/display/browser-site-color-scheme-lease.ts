@@ -4,6 +4,8 @@ import {
 } from '../../cdp/debugger/electron-debugger-lease'
 import type { BrowserSiteColorScheme } from '../../../../shared/browser/site-settings/browser-site-display'
 import { errorMessage } from '../../../../shared/errors/error-message'
+// Forca fork (LOCAL-279): per-tab media toggles.
+import { fleetEmulatedMediaFeatures } from '../../../fleet/browser/tab-network/tab-emulation-guest'
 
 export type GuestColorSchemeLease = {
   lease: ElectronDebuggerLease
@@ -30,7 +32,9 @@ export function applyGuestColorScheme(args: {
   // Reapply on navigation because an agent's setEmulatedMedia replaces all emulated features.
   guest.debugger
     .sendCommand('Emulation.setEmulatedMedia', {
-      features: [{ name: 'prefers-color-scheme', value: colorScheme ?? '' }]
+      // Forca fork (LOCAL-279): a tab's own scheme, motion and contrast toggles join the list,
+      // because each call replaces every emulated feature.
+      features: fleetEmulatedMediaFeatures(guest, colorScheme ?? '')
     })
     .catch((error: unknown) => {
       console.warn('[browser-site-display] failed to set the page color scheme', {
