@@ -1,6 +1,6 @@
 # Video tools for YouTube
 
-Status: approved 2026-12-16; steps 1 to 4 built. Mockup: `fleet/plans/youtube-mockups/index.html`.
+Status: approved 2026-12-16; steps 1 to 5 built. Mockup: `fleet/plans/youtube-mockups/index.html`.
 
 User, 2026-12-16: the reading book (and ⌥R) turns into the video panel on video pages; sponsor
 skipping is on by default; steps 1 and 2 are built together.
@@ -194,6 +194,27 @@ The e2e test `tests/e2e/fleet/youtube-watch.spec.ts` uses a fake SponsorBlock
 default). Off: no summary is made or shown (kept ones stay saved), the Summary tab says the AI
 summary is off, and transcript search is words only. Turning it back on fills open panels. ✦ Ask
 about this video stays, since the person starts it by hand.
+
+**Step 5, two languages and comments, built (2026-12-16).**
+- **Translate.** A footer chip ("Translate", then the language's own name) picks one of 17
+  languages (`video-languages.ts`); the choice is kept in Settings › Video's store. Haiku
+  (`fleetVideo.translate`) translates 40 lines at a time, from 5 lines before the one playing to
+  60 after, one batch at a time per video and language, and the panel shows each translation in
+  grey under its line, with "Translated into Română · AI" on top. A failed batch is not asked
+  again. Kept for the run only.
+- **What viewers say.** At the end of the Summary tab. If 5 or more comments are already loaded
+  on the page, Haiku (`fleetVideo.comments`) sums them up by itself; otherwise "Read the comments"
+  scrolls the page to the comments until YouTube loads them, scrolls back, and sums them up (an
+  overview and up to 5 points; `[m:ss]` in a point is a time chip). Up to 100 comments with their
+  likes. Hidden when comments are hidden or the AI parts are off. Kept for the run.
+- Both follow the "Summary and Find a moment" switch: off hides them and sends nothing.
+- **Summary language (2026-12-17).** The summary and "What viewers say" are written in the app's
+  language (`appLanguageName()`, the English name of the app locale, like "Romanian"), even when
+  the video is in another one. Notes on parts of a long video stay in the video's language, so
+  facts stay exact. Saved summaries are kept by video and language. Real Haiku wrote a Romanian
+  summary of an English transcript correctly.
+- e2e: `tests/e2e/fleet/youtube-languages.spec.ts` (the fixture's comments load only when they
+  scroll into view, like YouTube's).
 
 ## Not in this plan
 

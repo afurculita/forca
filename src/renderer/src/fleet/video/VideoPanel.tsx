@@ -10,7 +10,7 @@ import { BROWSER_SIDE_PANEL_WIDTH_VARIABLE } from '@/components/browser-pane/hos
 import { acquireWebviewsDragPassthrough } from '@/components/browser-pane/host-guest/drag/webview-drag-passthrough'
 import { closeVideo } from './video-actions'
 import { askAboutVideo } from './video-ask-open'
-import { useVideoSettings } from './video-settings'
+import { FocusChip, LanguageChip } from './VideoFooterChips'
 import { VideoSegmentsBar } from './VideoSegmentsBar'
 import { notesMarkdown, transcriptMarkdown, transcriptText } from './video-export'
 import { useVideoNotes } from './video-saved'
@@ -50,31 +50,6 @@ function usePageShell(pageId: string): { shell: HTMLElement | null; top: number 
     return () => observer.disconnect()
   }, [shell])
   return { shell, top }
-}
-
-/** Focus: hides Shorts, feed suggestions, the up-next list and end screens; autoplay off. */
-function FocusChip() {
-  const t = useTranslate()
-  const focus = useVideoSettings((s) => s.focus)
-  return (
-    <button
-      type="button"
-      data-video-focus=""
-      aria-pressed={focus}
-      title={t(
-        'fleet.video.focusHint',
-        'Hide Shorts, suggestions, up next and end screens, and turn autoplay off'
-      )}
-      onClick={() => useVideoSettings.getState().set({ focus: !focus })}
-      className={
-        focus
-          ? 'rounded-full border border-foreground bg-foreground px-2 py-0.5 text-[12px] text-background'
-          : 'rounded-full border border-border bg-card px-2 py-0.5 text-[12px] text-card-foreground hover:bg-accent hover:text-accent-foreground'
-      }
-    >
-      {t('fleet.video.focus', 'Focus')}
-    </button>
-  )
 }
 
 function CopyChip({ label, text, name }: { label: string; text: () => string; name: string }) {
@@ -236,6 +211,7 @@ function PanelBody({ pageId, session }: { pageId: string; session: VideoSession 
             {t('fleet.video.ask', '✦ Ask about this video')}
           </button>
           <FocusChip />
+          {transcript.state === 'ready' ? <LanguageChip /> : null}
           {transcript.state === 'ready' ? (
             <>
               <CopyChip

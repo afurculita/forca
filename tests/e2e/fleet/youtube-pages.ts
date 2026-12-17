@@ -39,7 +39,7 @@ ytd-engagement-panel-section-list-renderer{display:block}ytd-engagement-panel-se
 <div id="secondary"><div id="panels">
 <ytd-engagement-panel-section-list-renderer target-id="engagement-panel-macro-markers-description-chapters" visibility="ENGAGEMENT_PANEL_VISIBILITY_HIDDEN">${chapters}</ytd-engagement-panel-section-list-renderer>
 <ytd-engagement-panel-section-list-renderer id="transcript-panel" visibility="ENGAGEMENT_PANEL_VISIBILITY_HIDDEN"><div id="visibility-button"><button aria-label="Close">x</button></div><div id="segments"></div></ytd-engagement-panel-section-list-renderer>
-</div><div id="related">Up next</div></div><ytd-comments id="comments">Comments</ytd-comments>
+</div><div id="related">Up next</div></div><div style="height:3000px"></div><ytd-comments id="comments" style="display:block">Comments</ytd-comments>
 <button class="ytp-autonav-toggle-button" aria-checked="true">Autoplay</button></ytd-app>
 <script>
 (function () {
@@ -67,6 +67,20 @@ ytd-engagement-panel-section-list-renderer{display:block}ytd-engagement-panel-se
     event.currentTarget.setAttribute('aria-checked', 'false');
   });
   player.seekTo = function (t) { time = t; window.__forcaSeeks.push(t); };
+  // Like YouTube, comments load only once they scroll into view.
+  var COMMENTS = [['Loved the drawings', '1.2K'], ['Please make part two', '310'], ['1:18 made it click for me', '95'], ['Best explanation of neurons', '40'], ['Watching for my exam', '12'], ['Great pacing', '3']];
+  var commentsBox = document.getElementById('comments');
+  window.__forcaCommentLoads = 0;
+  new IntersectionObserver(function (entries, observer) {
+    if (!entries.some(function (entry) { return entry.isIntersecting; })) { return; }
+    observer.disconnect();
+    window.__forcaCommentLoads += 1;
+    setTimeout(function () {
+      commentsBox.innerHTML += COMMENTS.map(function (comment) {
+        return '<ytd-comment-thread-renderer><span id="content-text">' + comment[0] + '</span><span id="vote-count-middle">' + comment[1] + '</span></ytd-comment-thread-renderer>';
+      }).join('');
+    }, 300);
+  }).observe(commentsBox);
   var panel = document.getElementById('transcript-panel');
   document.querySelector('ytd-video-description-transcript-section-renderer button').addEventListener('click', function () {
     window.__forcaTranscriptOpens += 1;

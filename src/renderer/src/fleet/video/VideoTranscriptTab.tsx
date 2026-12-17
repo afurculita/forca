@@ -13,6 +13,8 @@ import { groupByChapter, lineAt, searchLines, type VideoInfo } from './video-tra
 import { VideoMoments } from './VideoMoments'
 import { VideoTime } from './VideoTime'
 import { useVideoSettings } from './video-settings'
+import { videoLanguage } from './video-languages'
+import { useLineTranslations } from './video-translations'
 
 /** After the person scrolls, the list stops following the video for this long. */
 const HAND_SCROLL_MS = 6000
@@ -59,6 +61,9 @@ export function VideoTranscriptTab({
   // Settings › Video can turn the AI parts off: then search is words only.
   const ai = useVideoSettings((s) => s.ai)
   const asking = ai ? asked : null
+  // Step 5: a translated line under each line, filled in around where the video plays.
+  const translated = useLineTranslations(pageId, info.videoId, lines, now)
+  const language = useVideoSettings((s) => videoLanguage(s.translateTo))
   const groups = useMemo(() => groupByChapter(lines, chapters), [lines, chapters])
   const hits = useMemo(() => (asking ? [] : searchLines(lines, query)), [asking, lines, query])
   const words = useMemo(
@@ -207,6 +212,13 @@ export function VideoTranscriptTab({
             </button>
           ) : null}
         </label>
+        {translated && language ? (
+          <p data-video-translation-note="" className="m-0 mt-1 text-[11px] text-muted-foreground">
+            {t('fleet.video.translatedInto', 'Translated into {{language}} · AI', {
+              language: language.native
+            })}
+          </p>
+        ) : null}
       </div>
       {asking ? (
         <VideoMoments
@@ -236,6 +248,14 @@ export function VideoTranscriptTab({
                   <VideoTime pageId={pageId} seconds={line.t} />
                   <span>
                     <Marked text={line.text} words={words} />
+                    {translated?.[index] ? (
+                      <span
+                        data-video-translation=""
+                        className="mt-0.5 block text-[12px] text-muted-foreground"
+                      >
+                        {translated[index]}
+                      </span>
+                    ) : null}
                   </span>
                 </div>
               )

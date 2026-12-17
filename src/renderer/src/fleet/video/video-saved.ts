@@ -74,14 +74,18 @@ export const useVideoNotes = create<NotesState>((set) => ({
 
 let summaries: Record<string, VideoSummary> | null = null
 
-/** A kept summary for this video, if any. */
-export function savedSummary(videoId: string): VideoSummary | null {
+/** Summaries are kept by video and the language they are written in. */
+const summaryKey = (videoId: string, language: string): string => `${videoId}:${language}`
+
+/** A kept summary for this video in this language, if any. */
+export function savedSummary(videoId: string, language: string): VideoSummary | null {
   summaries ??= load<VideoSummary>(SUMMARIES_KEY)
-  return summaries[videoId] ?? null
+  return summaries[summaryKey(videoId, language)] ?? null
 }
 
-export function keepSummary(videoId: string, summary: VideoSummary): void {
+export function keepSummary(videoId: string, language: string, summary: VideoSummary): void {
+  const key = summaryKey(videoId, language)
   const current = { ...(summaries ?? load<VideoSummary>(SUMMARIES_KEY)) }
-  delete current[videoId]
-  summaries = save(SUMMARIES_KEY, { ...current, [videoId]: summary }, MAX_SUMMARIES)
+  delete current[key]
+  summaries = save(SUMMARIES_KEY, { ...current, [key]: summary }, MAX_SUMMARIES)
 }

@@ -12,6 +12,7 @@ import {
   VIDEO_TRANSCRIPT_SCRIPT,
   seekVideoScript
 } from './video-guest-scripts'
+import { appLanguageName } from './video-languages'
 import { keepSummary, savedSummary } from './video-saved'
 import { useVideoSettings } from './video-settings'
 import { useVideo } from './video-store'
@@ -45,13 +46,15 @@ export async function checkVideo(pageId: string): Promise<boolean> {
   return video
 }
 
-/** Summaries being made, by video id: opening the video again waits for the same call. */
+/** Summaries being made, by video and language: opening the video again waits for the same call. */
 const inFlight = new Map<string, Promise<VideoSummaryReply | null>>()
 
 async function summarize(pageId: string, info: VideoInfo, lines: VideoLine[]): Promise<void> {
   const { update } = useVideo.getState()
   update(pageId, info.videoId, { summarizing: true })
-  let call = inFlight.get(info.videoId)
+  const language = appLanguageName()
+  const key = `${info.videoId}:${language}`
+  let call = inFlight.get(key)
   if (!call) {
     call = callRuntimeRpc<VideoSummaryReply>(
       { kind: 'local' },
@@ -64,17 +67,18 @@ async function summarize(pageId: string, info: VideoInfo, lines: VideoLine[]): P
         lengthSeconds: info.lengthSeconds,
         description: info.description.slice(0, 2000),
         chapters: info.chapters.slice(0, 200),
-        lines: lines.slice(0, 20_000)
+        lines: lines.slice(0, 20_000),
+        language
       },
       { timeoutMs: SUMMARY_TIMEOUT_MS }
     )
       .catch(() => null)
-      .finally(() => inFlight.delete(info.videoId))
-    inFlight.set(info.videoId, call)
+      .finally(() => inFlight.delete(key))
+    inFlight.set(key, call)
   }
   const summary = (await call)?.summary ?? null
   if (summary) {
-    keepSummary(info.videoId, summary)
+    keepSummary(info.videoId, language, summary)
   }
   update(pageId, info.videoId, { summarizing: false, ...(summary ? { summary } : {}) })
 }
@@ -88,7 +92,7 @@ async function loadVideo(pageId: string): Promise<void> {
   }
   // Settings › Video can turn the AI parts off: then no summary is shown or made.
   const ai = useVideoSettings.getState().ai
-  const kept = ai ? savedSummary(info.videoId) : null
+  const kept = ai ? savedSummary(info.videoId, appLanguageName()) : null
   state.show(pageId, {
     videoId: info.videoId,
     info,
@@ -125,7 +129,7 @@ useVideoSettings.subscribe((settings, before) => {
     if (!info || transcript.state !== 'ready' || session.summary || session.summarizing) {
       continue
     }
-    const kept = savedSummary(info.videoId)
+    const kept = savedSummary(info.videoId, appLanguageName())
     if (kept) {
       useVideo.getState().update(pageId, info.videoId, { summary: kept })
     } else {

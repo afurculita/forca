@@ -27,7 +27,7 @@ export const getVideoSettingsEntriesByKey = createLocalizedCatalog(
         title: translate('fleet.video.settings.ai', 'AI in the video panel'),
         description: translate(
           'fleet.video.settings.aiDescription',
-          'The summary and "Find a moment" send the transcript to Claude Haiku, using your Claude sign-in.'
+          'The summary, "Find a moment", translated lines and "What viewers say" send the transcript or comments to Claude Haiku, using your Claude sign-in.'
         ),
         keywords: [
           ...translateSearchKeyword('fleet.video.settings.searchSummary', 'summary'),

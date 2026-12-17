@@ -6,6 +6,7 @@ import {
   VIDEO_SEGMENT_CATEGORIES,
   type VideoSegmentCategory
 } from '../../../../shared/fleet/video/video-segments'
+import { videoLanguage } from './video-languages'
 
 const SETTINGS_KEY = 'forca.video.settings.v1'
 const SPEEDS_KEY = 'forca.video.speeds.v1'
@@ -22,6 +23,8 @@ export type VideoSettings = {
   focus: boolean
   hideComments: boolean
   speedPerChannel: boolean
+  /** The language transcript lines are translated into (a code from VIDEO_LANGUAGES), or null. */
+  translateTo: string | null
 }
 
 export const DEFAULT_VIDEO_SETTINGS: VideoSettings = {
@@ -30,7 +33,8 @@ export const DEFAULT_VIDEO_SETTINGS: VideoSettings = {
   skip: ['sponsor'],
   focus: false,
   hideComments: false,
-  speedPerChannel: true
+  speedPerChannel: true,
+  translateTo: null
 }
 
 function readJson(key: string): unknown {
@@ -65,7 +69,11 @@ export function toVideoSettings(raw: unknown): VideoSettings {
     skip,
     focus: flag(saved.focus, DEFAULT_VIDEO_SETTINGS.focus),
     hideComments: flag(saved.hideComments, DEFAULT_VIDEO_SETTINGS.hideComments),
-    speedPerChannel: flag(saved.speedPerChannel, DEFAULT_VIDEO_SETTINGS.speedPerChannel)
+    speedPerChannel: flag(saved.speedPerChannel, DEFAULT_VIDEO_SETTINGS.speedPerChannel),
+    translateTo:
+      typeof saved.translateTo === 'string' && videoLanguage(saved.translateTo)
+        ? saved.translateTo
+        : null
   }
 }
 
@@ -111,8 +119,16 @@ type VideoSettingsState = VideoSettings & {
 
 export const useVideoSettings = create<VideoSettingsState>((set, get) => {
   const save = (): void => {
-    const { ai, segments, skip, focus, hideComments, speedPerChannel } = get()
-    writeJson(SETTINGS_KEY, { ai, segments, skip, focus, hideComments, speedPerChannel })
+    const { ai, segments, skip, focus, hideComments, speedPerChannel, translateTo } = get()
+    writeJson(SETTINGS_KEY, {
+      ai,
+      segments,
+      skip,
+      focus,
+      hideComments,
+      speedPerChannel,
+      translateTo
+    })
   }
   return {
     ...toVideoSettings(readJson(SETTINGS_KEY)),
