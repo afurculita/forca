@@ -69,6 +69,13 @@ const WRITING_RULES = [
 const GOAL_RULE =
   '- goal: what the user wants done, in one sentence, from their messages. null when it is not clear.'
 const DONE_RULE = `- done: up to ${DONE_MAX} things built, fixed or decided, oldest first. Each one an outcome, in one short sentence. Empty when nothing was finished.`
+/** "Since you left" recaps sit in the chat as a card, so they keep to what matters most. */
+const AWAY_DONE_MAX = 3
+const AWAY_DONE_RULE = `- done: up to ${AWAY_DONE_MAX} results from the time away that matter most for the goal, oldest first. One short sentence each. Skip housekeeping (commits, pushes, syncs, formatting, checks that passed) unless it was the task itself. Empty when nothing was finished.`
+const AWAY_HEADLINE_RULE =
+  '- headline: under 25 words, 1-2 plain sentences. Say where the work stands now and the one next action.'
+const AWAY_PROBLEMS_RULE =
+  '- problems: only problems still open that the user should know about, at most 2. Empty when there are none.'
 const PROBLEMS_RULE = `- problems: up to ${PROBLEMS_MAX} roadblocks or problems the work hit: what went wrong, and whether it is solved or still open. Empty when there were none.`
 
 export function buildSessionRecapPrompt(input: {
@@ -181,10 +188,10 @@ export function buildSessionRecapCatchUpPrompt(input: {
     '',
     'Answer with ONE JSON object and nothing else:',
     '{"headline": string, "goal": string | null, "done": string[], "problems": string[]}',
-    `${HEADLINE_RULE} Say what moved while they were away.`,
+    AWAY_HEADLINE_RULE,
     GOAL_RULE,
-    DONE_RULE.replace('oldest first', 'oldest first, only from the time away'),
-    PROBLEMS_RULE.replace('the work hit', 'the work hit while they were away'),
+    AWAY_DONE_RULE,
+    AWAY_PROBLEMS_RULE,
     'Use the background only to understand the goal. Report only what happened while they were away.',
     ...WRITING_RULES,
     '',
@@ -227,10 +234,10 @@ export function buildSessionRecapSideQuestion(input: {
     away
       ? `{"headline": string, "goal": string | null, "done": string[], "problems": string[]${titleField}}`
       : `{"headline": string, "goal": string | null, "done": string[], "problems": string[], "now": string | null, "needsYou": string | null${titleField}}`,
-    HEADLINE_RULE,
+    away ? AWAY_HEADLINE_RULE : HEADLINE_RULE,
     GOAL_RULE,
-    away ? DONE_RULE.replace('oldest first', 'oldest first, only from the time away') : DONE_RULE,
-    PROBLEMS_RULE,
+    away ? AWAY_DONE_RULE : DONE_RULE,
+    away ? AWAY_PROBLEMS_RULE : PROBLEMS_RULE,
     ...(away ? [] : [NOW_RULE, NEEDS_YOU_RULE]),
     ...titleRules(input.title),
     ...WRITING_RULES,

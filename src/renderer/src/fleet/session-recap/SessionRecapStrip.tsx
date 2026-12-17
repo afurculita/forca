@@ -225,7 +225,8 @@ export function SessionRecapStripView({
     <div
       ref={anchorRef}
       data-forca-session-recap
-      className="@container shrink-0 border-t border-border bg-card/60 text-card-foreground"
+      // mt-2: the dock cards above (command cards, worker cards) end flush; this keeps the shared gap.
+      className="@container mt-2 shrink-0 border-t border-border bg-card/60 text-card-foreground"
     >
       {/* Open, the details sit above the line, so the line stays next to the composer. */}
       {open ? (
