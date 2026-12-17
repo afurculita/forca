@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { ChatGoalWork } from '../../../../shared/fleet/trackers/overview-types'
 import { fleetTrackersClient } from '../trackers/fleet-trackers-client'
+import { installVisibleRefresh } from '../visible-refresh'
 import { onFleetTasksChanged } from '../trackers/work/fleet-task-change-events'
 
 const NONE: readonly ChatGoalWork[] = []
@@ -30,8 +31,7 @@ export function useChatWork({
     if (!working || !enabled) {
       return
     }
-    const timer = window.setInterval(() => setTick((n) => n + 1), WORKING_POLL_MS)
-    return () => window.clearInterval(timer)
+    return installVisibleRefresh(() => setTick((n) => n + 1), WORKING_POLL_MS)
   }, [enabled, working])
   useEffect(() => {
     if (!enabled) {

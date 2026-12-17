@@ -7,6 +7,7 @@ import { create } from 'zustand'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import type {
   VideoSegment,
   VideoSegmentCategory,
@@ -217,7 +218,7 @@ export function useVideoWatch(
       return
     }
     let busy = false
-    const timer = setInterval(() => {
+    const collect = (): void => {
       if (busy) {
         return
       }
@@ -246,7 +247,9 @@ export function useVideoWatch(
         .finally(() => {
           busy = false
         })
-    }, POLL_MS)
-    return () => clearInterval(timer)
+    }
+    // Each second while the window shows. The page keeps what happened while it was hidden, and
+    // it is collected as soon as the window shows again.
+    return installWindowVisibilityInterval({ run: collect, intervalMs: POLL_MS })
   }, [pageId, active, loading])
 }

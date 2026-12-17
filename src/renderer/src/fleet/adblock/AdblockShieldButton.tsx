@@ -26,6 +26,10 @@ export function openAdblockSettings(): void {
   appStoreActions.openSettingsPage()
 }
 
+const GUEST_LOOKUP_FIRST_MS = 250
+const GUEST_LOOKUP_MAX_MS = 4000
+const GUEST_LOOKUP_GIVE_UP_MS = 60_000
+
 /** Shows a count up to 99, then "99+". */
 function shortCount(count: number): string {
   return count > 99 ? '99+' : String(count)
@@ -33,7 +37,8 @@ function shortCount(count: number): string {
 
 /**
  * The page's guest id. The registry is a plain map the page fills after this button first draws, so
- * it is looked up again on each new address and, until found, every quarter second.
+ * it is looked up again on each new address and, until found, after a quarter second, then less
+ * often (doubling up to every few seconds), and not at all after a minute.
  */
 function useGuestId(browserPageId: string, url: string): number | undefined {
   const [id, setId] = useState(() => registeredWebContentsIds.get(browserPageId))
@@ -46,12 +51,20 @@ function useGuestId(browserPageId: string, url: string): number | undefined {
     if (read()) {
       return
     }
-    const timer = setInterval(() => {
-      if (read()) {
-        clearInterval(timer)
-      }
-    }, 250)
-    return () => clearInterval(timer)
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let delay = GUEST_LOOKUP_FIRST_MS
+    let waited = 0
+    const lookLater = (): void => {
+      timer = setTimeout(() => {
+        waited += delay
+        delay = Math.min(delay * 2, GUEST_LOOKUP_MAX_MS)
+        if (!read() && waited < GUEST_LOOKUP_GIVE_UP_MS) {
+          lookLater()
+        }
+      }, delay)
+    }
+    lookLater()
+    return () => clearTimeout(timer)
   }, [browserPageId, url])
   return id
 }

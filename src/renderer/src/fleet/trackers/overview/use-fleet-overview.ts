@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import type { FleetOverview } from '../../../../../shared/fleet/trackers/overview-types'
 import { errorText, type FleetTrackersClient } from '../fleet-trackers-client'
 import { onFleetTasksChanged } from '../work/fleet-task-change-events'
+import { installVisibleRefresh } from '../../visible-refresh'
 
 // Tasks change outside this page too (the CLI, an agent, another window).
 const POLL_MS = 60_000
@@ -20,10 +21,7 @@ export function useFleetOverview(client: FleetTrackersClient): {
   const reload = (): void => setReloadKey((key) => key + 1)
 
   useEffect(() => onFleetTasksChanged(() => setReloadKey((key) => key + 1)), [])
-  useEffect(() => {
-    const timer = setInterval(() => setReloadKey((key) => key + 1), POLL_MS)
-    return () => clearInterval(timer)
-  }, [])
+  useEffect(() => installVisibleRefresh(() => setReloadKey((key) => key + 1), POLL_MS), [])
 
   useEffect(() => {
     let live = true

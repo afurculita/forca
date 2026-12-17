@@ -1,6 +1,7 @@
 // Forca fork: the page's viewport shell, where the video panel and the hover card are drawn
 // (fleet/plans/youtube.md, steps 1 and 6), and how far down the page itself starts in it.
 import { useEffect, useLayoutEffect, useState } from 'react'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 
 export function usePageShell(pageId: string): { shell: HTMLElement | null; top: number } {
   const [shell, setShell] = useState<HTMLElement | null>(null)
@@ -12,9 +13,9 @@ export function usePageShell(pageId: string): { shell: HTMLElement | null; top: 
       )
       setShell((current) => (current === next ? current : next))
     }
-    find()
-    const timer = setInterval(find, 1000)
-    return () => clearInterval(timer)
+    // The shell can mount after this, or be replaced: look at once, then each second while the
+    // window shows.
+    return installWindowVisibilityInterval({ run: find, intervalMs: 1000 })
   }, [pageId])
   useLayoutEffect(() => {
     const inset = shell?.querySelector<HTMLElement>('[data-browser-page-chrome-inset]')

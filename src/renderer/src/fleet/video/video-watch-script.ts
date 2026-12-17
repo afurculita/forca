@@ -1,7 +1,7 @@
 // Forca fork: the watching tools that run inside a YouTube page (fleet/plans/youtube.md, step 4):
-// sponsor skip, speed per channel, and Focus. One small helper lives in the page; Forca sends it
-// what to do and collects what happened every second. It uses the player's own API (seekTo,
-// setPlaybackRate), so YouTube's controls stay in step.
+// sponsor skip, speed per channel, and Focus. One small helper lives in the page and acts on the
+// player's own events; Forca sends it what to do and collects what happened every second. It uses
+// the player's own API (seekTo, setPlaybackRate), so YouTube's controls stay in step.
 import type { VideoSegment } from '../../../../shared/fleet/video/video-segments'
 
 export type VideoWatchConfig = {
@@ -43,6 +43,8 @@ type GuestWatch = {
   autoSpeed: boolean
   spedFor: string
   autoplayOffFor: string
+  /** Applies the tools to the player now; a helper set up by an older Forca has none. */
+  check?: () => void
 }
 
 /** Runs in the page (as text): sets up or updates the helper. No outside names. */
@@ -61,6 +63,7 @@ export function installVideoWatchInGuest(config: VideoWatchConfig): boolean {
   style.textContent = config.css
   if (win.__forcaWatch) {
     win.__forcaWatch.config = config
+    win.__forcaWatch.check?.()
     return true
   }
   const state: GuestWatch = {
@@ -201,7 +204,7 @@ export function installVideoWatchInGuest(config: VideoWatchConfig): boolean {
   )
   doc.addEventListener('mousedown', () => report(null), true)
   window.addEventListener('scroll', () => report(null), { capture: true, passive: true })
-  window.setInterval(() => {
+  const check = (): void => {
     const player = doc.getElementById('movie_player') as GuestPlayer | null
     const id = player ? playingId(player) : ''
     // Mid-navigation the player can still hold the last video: wait until it has this one.
@@ -215,7 +218,15 @@ export function installVideoWatchInGuest(config: VideoWatchConfig): boolean {
     } catch {
       // A YouTube change broke one tool; the page keeps working.
     }
-  }, 250)
+  }
+  state.check = check
+  // The player's own events drive the tools: about four times a second while a video plays (as
+  // often as a skip needs), on a speed change and on a new video; nothing while the page is idle.
+  // Media events do not bubble, so they are caught on the way down.
+  for (const type of ['timeupdate', 'ratechange', 'loadedmetadata', 'play']) {
+    doc.addEventListener(type, check, true)
+  }
+  check()
   return true
 }
 

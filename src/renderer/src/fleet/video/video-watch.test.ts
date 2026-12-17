@@ -34,8 +34,14 @@ function fakePlayer(videoId: string) {
     getVideoData: () => ({ video_id: player.playing })
   })
   player.id = 'movie_player'
+  player.append(document.createElement('video'))
   document.body.append(player)
   return player
+}
+
+/** The player's video reports `type` (as it does about four times a second while playing). */
+function playerEvent(type = 'timeupdate'): void {
+  document.querySelector('#movie_player video')?.dispatchEvent(new Event(type))
 }
 
 const config = (over: Partial<VideoWatchConfig> = {}): VideoWatchConfig => ({
@@ -66,12 +72,23 @@ describe('the in-page watching helper', () => {
     const player = fakePlayer('vid0000001')
     installVideoWatchInGuest(config())
     player.time = 31
-    vi.advanceTimersByTime(300)
+    playerEvent()
     expect(player.seeks).toEqual([60])
     expect(watch().events.map((event) => event.kind)).toEqual(['skip'])
     watch().letPlay.s1 = true
     player.time = 31
-    vi.advanceTimersByTime(300)
+    playerEvent()
+    expect(player.seeks).toEqual([60])
+  })
+
+  it('runs no timer: it acts only when the player reports', () => {
+    const player = fakePlayer('vid0000001')
+    installVideoWatchInGuest(config())
+    player.time = 31
+    expect(vi.getTimerCount()).toBe(0)
+    vi.advanceTimersByTime(5000)
+    expect(player.seeks).toEqual([])
+    playerEvent()
     expect(player.seeks).toEqual([60])
   })
 
@@ -80,31 +97,31 @@ describe('the in-page watching helper', () => {
     installVideoWatchInGuest(config())
     player.state = 2
     player.time = 40
-    vi.advanceTimersByTime(300)
+    playerEvent()
     player.state = 1
     player.playing = 'vid0000002'
-    vi.advanceTimersByTime(300)
+    playerEvent()
     expect(player.seeks).toEqual([])
   })
 
   it("sets the channel's speed, then reports the person's own change", () => {
     const player = fakePlayer('vid0000001')
     installVideoWatchInGuest(config({ speed: 1.5 }))
-    vi.advanceTimersByTime(300)
+    playerEvent()
     expect(player.rate).toBe(1.5)
     expect(watch().events).toEqual([])
     player.rate = 2
-    vi.advanceTimersByTime(300)
+    playerEvent('ratechange')
     expect(watch().events).toEqual([{ kind: 'speed', videoId: 'vid0000001', speed: 2 }])
   })
 
   it('goes back to normal speed on a channel with none, only when Forca sped it up', () => {
     const player = fakePlayer('vid0000001')
     installVideoWatchInGuest(config({ speed: 1.5 }))
-    vi.advanceTimersByTime(300)
+    playerEvent()
     player.playing = 'vid0000002'
     installVideoWatchInGuest(config({ videoId: 'vid0000002', speed: null }))
-    vi.advanceTimersByTime(300)
+    playerEvent()
     expect(player.rate).toBe(1)
     expect(watch().events).toEqual([])
   })

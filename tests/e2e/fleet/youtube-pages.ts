@@ -42,7 +42,7 @@ export function youtubeFixture(video: FixtureVideo): string {
   return `<!doctype html><html><head><title>${video.title} - YouTube</title>
 <style>body{margin:0;font:14px sans-serif;background:#0f0f0f;color:#eee}#movie_player{width:100%;aspect-ratio:16/9;background:#223}
 ytd-engagement-panel-section-list-renderer{display:block}ytd-engagement-panel-section-list-renderer[visibility="ENGAGEMENT_PANEL_VISIBILITY_HIDDEN"]{display:none}</style></head>
-<body><ytd-app><div id="primary"><div id="movie_player"></div><h1>${video.title}</h1>
+<body><ytd-app><div id="primary"><div id="movie_player"><video></video></div><h1>${video.title}</h1>
 <ytd-video-description-transcript-section-renderer><button aria-label="Show transcript">Show transcript</button></ytd-video-description-transcript-section-renderer></div>
 <div id="secondary"><div id="panels">
 <ytd-engagement-panel-section-list-renderer target-id="engagement-panel-macro-markers-description-chapters" visibility="ENGAGEMENT_PANEL_VISIBILITY_HIDDEN">${chapters}</ytd-engagement-panel-section-list-renderer>
@@ -82,9 +82,14 @@ ytd-engagement-panel-section-list-renderer{display:block}ytd-engagement-panel-se
   player.getCurrentTime = function () { return time; };
   player.getPlayerState = function () { return state; };
   player.getPlaybackRate = function () { return rate; };
-  player.setPlaybackRate = function (r) { rate = r; };
+  // Like YouTube's <video>: a speed change says so, and while playing it reports the time about
+  // four times a second.
+  var media = player.querySelector('video');
+  var report = function (type) { media.dispatchEvent(new Event(type)); };
+  player.setPlaybackRate = function (r) { rate = r; report('ratechange'); };
+  setInterval(function () { if (state === 1) { report('timeupdate'); } }, 250);
   // The test plays from a time without it counting as a seek.
-  window.__forcaPlay = function (t) { time = t; state = 1; };
+  window.__forcaPlay = function (t) { time = t; state = 1; report('play'); };
   document.querySelector('.ytp-autonav-toggle-button').addEventListener('click', function (event) {
     event.currentTarget.setAttribute('aria-checked', 'false');
   });
