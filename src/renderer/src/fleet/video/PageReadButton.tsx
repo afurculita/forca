@@ -13,6 +13,8 @@ import { ReadingAddressButton } from '../reading/ReadingAddressButton'
 import { checkVideo, closeVideo, openVideo, toggleVideoFor } from './video-actions'
 import { useVideo } from './video-store'
 import { useVideoWatch } from './video-watch'
+import { useVideoHover } from './video-hover-card'
+import { VideoHoverCard } from './VideoHoverCard'
 import { VideoPanel } from './VideoPanel'
 import './video-panel.css'
 
@@ -115,13 +117,21 @@ export function PageReadButton({
   )
   // Sponsor skip, speed per channel and Focus (step 4), with or without the panel open.
   useVideoWatch(browserPageId, url, videoId && isVideo ? videoId : null, loading)
+  // The ⌥-hover summary card (step 6), on any YouTube page when its setting is on.
+  useVideoHover(browserPageId)
   if (!videoId || !isVideo) {
-    return <ReadingAddressButton browserPageId={browserPageId} workspaceId={workspaceId} />
+    return (
+      <>
+        <ReadingAddressButton browserPageId={browserPageId} workspaceId={workspaceId} />
+        <VideoHoverCard pageId={browserPageId} />
+      </>
+    )
   }
   return (
     <>
       <VideoAddressButton pageId={browserPageId} videoId={videoId} />
       <VideoPanel pageId={browserPageId} />
+      <VideoHoverCard pageId={browserPageId} />
     </>
   )
 }

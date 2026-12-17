@@ -1,13 +1,13 @@
-// Forca fork: the video panel's Summary tab (fleet/plans/youtube.md, steps 1, 2 and 5): "In short"
-// with key points or the detailed parts, the chapters with the one playing marked, and what
-// viewers say. AI parts
-// are labelled and fade in when they come after the panel opened.
+// Forca fork: the video panel's Summary tab (fleet/plans/youtube.md, steps 1, 2, 5, 6): "In short"
+// with key points or the detailed parts, the chapters with the one playing marked, what viewers
+// say and the playlist. AI parts are labelled and fade in when they come after the panel opened.
 import { useTranslate } from '@/i18n/use-translate'
 import { chapterAt } from '../../../../shared/fleet/video/video-time'
 import { useVideo, type VideoSession } from './video-store'
 import { VideoTime } from './VideoTime'
 import { useVideoSettings } from './video-settings'
 import { VideoViewers } from './VideoViewers'
+import { VideoPlaylistSection } from './VideoPlaylistSection'
 
 function Label({ text, note }: { text: string; note?: string }): React.JSX.Element {
   return (
@@ -166,6 +166,7 @@ export function VideoSummaryTab({
         </p>
       ) : null}
       {info ? <VideoViewers pageId={pageId} info={info} /> : null}
+      <VideoPlaylistSection pageId={pageId} session={session} />
     </div>
   )
 }

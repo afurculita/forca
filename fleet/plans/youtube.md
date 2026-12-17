@@ -216,6 +216,33 @@ about this video stays, since the person starts it by hand.
 - e2e: `tests/e2e/fleet/youtube-languages.spec.ts` (the fixture's comments load only when they
   scroll into view, like YouTube's).
 
+**Step 6, the later tools, built (2026-12-17).** Two of them sit behind Settings › Video ›
+"Extra tools", off by default and shown only while the AI parts are on.
+- **Frame grabs in notes.** Not behind a setting. "With frame" in the Notes tab saves the note with
+  a picture of the video at that moment (`video-frames.ts`: the player's box is captured with
+  `capturePage`, then shrunk to a 480 px JPEG). A note may be only a frame. Frames are kept for the
+  last 60 notes that have one; deleting a note drops its frame. Markdown export puts the frame under
+  its note as an image.
+- **Summary card on ⌥-hover.** Holding ⌥ over a video in YouTube's lists (home, search, up next,
+  playlists) for 300 ms shows a card beside it: the honest title, "In short" and three points
+  with times; a time opens the video there. Esc, a click or a scroll closes it. A kept summary
+  shows at once. Otherwise main reads the video in a hidden, muted window that uses the page's
+  own browser session, without playing it (`src/main/fleet/video/video-hidden-reader.ts`,
+  `fleetVideo.readHidden`: at most 2 at a time, 12 s each, results kept for the run; the runtime
+  method reaches it through `video-hidden-port.ts`, since the plain-Node backend has no Electron), then the
+  normal summary is made and kept. The page scripts moved to `src/shared/fleet/video/` so main can
+  run them too.
+- **Sum up a playlist.** On a video opened from a playlist, the Summary tab gets "This playlist"
+  with "Sum up the playlist (N videos)". Each video (up to 25) gets its own short summary, kept
+  ones first and the rest read hidden, two at a time, with progress shown. Then Haiku
+  (`fleetVideo.playlist`) writes an overview and one line per video, in the app's language.
+  Videos with no captions are listed as "(no summary)". Clicking a line opens that video in the
+  playlist.
+- e2e: `tests/e2e/fleet/youtube-extras.spec.ts` (a local server stands in for YouTube through
+  `FORCA_YOUTUBE_URL`, so hidden reads stay on the machine).
+- Not yet checked on real youtube.com: the hidden window on YouTube's consent page, the
+  transcript button inside a hidden window, and whether a hidden load counts toward watch history.
+
 ## Not in this plan
 
 Speech-to-text for videos with no captions, dual subtitles drawn on the video itself, word lookup and

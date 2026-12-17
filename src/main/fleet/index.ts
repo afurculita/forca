@@ -27,6 +27,8 @@ import { installAgentSandboxDenials } from './agent-sandbox/agent-sandbox-denial
 import { installScreenshotWatcher } from './screenshot-suggest/screenshot-watcher'
 import { installFleetLiveBuildWatch } from './live-build/live-build-watch'
 import { registerFocusNoticeIpc } from './focus/focus-notice-ipc'
+import { setHiddenVideoReader } from './video/video-hidden-port'
+import { readVideoHidden } from './video/video-hidden-reader'
 
 /**
  * Forca fork entry point, called once from `src/main/index.ts` before `app.whenReady`.
@@ -37,6 +39,8 @@ export function installFleet(): void {
   configureNodeToolchain(app.getPath('userData'))
   // `orca keybindings reload` reaches the shortcuts through this, so the runtime never loads Electron.
   setFleetKeybindingsReloader(reloadFleetKeybindings)
+  // The ⌥-hover card and playlist summary read videos in hidden windows (fleet/plans/youtube.md).
+  setHiddenVideoReader(readVideoHidden)
   // Links that arrive while the app starts wait for it to be ready.
   const pendingLinks: string[] = []
   // Upstream's own listener ignores http(s), so this one claims them.

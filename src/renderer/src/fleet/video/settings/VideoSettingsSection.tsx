@@ -105,6 +105,32 @@ export function VideoSettingsSection(): React.JSX.Element {
           />
         </SettingsGroup>
       ) : null}
+      {visible(entries.extras) && settings.ai ? (
+        <SettingsGroup
+          id={entries.extras.targetSectionId}
+          title={entries.extras.title}
+          description={entries.extras.description}
+        >
+          <SettingsSwitchRow
+            label={t('fleet.video.settings.hoverCards', 'Summary card on ⌥-hover')}
+            description={t(
+              'fleet.video.settings.hoverCardsDescription',
+              "Hold ⌥ over a video in YouTube's lists to see its summary. Each new video is read out of sight first, which takes a few seconds."
+            )}
+            checked={settings.hoverCards}
+            onChange={() => settings.set({ hoverCards: !settings.hoverCards })}
+          />
+          <SettingsSwitchRow
+            label={t('fleet.video.settings.playlist', 'Sum up a playlist')}
+            description={t(
+              'fleet.video.settings.playlistDescription',
+              'On a video that plays from a playlist, the Summary tab offers to sum up the whole list, up to 25 videos.'
+            )}
+            checked={settings.playlist}
+            onChange={() => settings.set({ playlist: !settings.playlist })}
+          />
+        </SettingsGroup>
+      ) : null}
       {visible(entries.speed) ? (
         <SettingsGroup
           id={entries.speed.targetSectionId}

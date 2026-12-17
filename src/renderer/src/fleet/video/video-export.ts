@@ -3,6 +3,7 @@
 import { formatVideoTime, videoTimeLink } from '../../../../shared/fleet/video/video-time'
 import type { VideoLine } from '../../../../shared/fleet/video/video-summary'
 import { groupByChapter, type VideoInfo } from './video-transcript'
+import { frameOf } from './video-frames'
 
 export type VideoNote = { id: string; t: number; text: string; at: number }
 
@@ -40,7 +41,11 @@ export function transcriptMarkdown(info: VideoInfo, lines: readonly VideoLine[])
 export function notesMarkdown(info: VideoInfo, notes: readonly VideoNote[]): string {
   const out = heading(info)
   for (const note of [...notes].sort((a, b) => a.t - b.t)) {
-    out.push(`- ${stamp(info, note.t)} ${note.text.replace(/\n+/g, ' ')}`)
+    out.push(`- ${stamp(info, note.t)} ${note.text.replace(/\n+/g, ' ')}`.trimEnd())
+    const frame = frameOf(note.id)
+    if (frame) {
+      out.push(`  ![Frame at ${formatVideoTime(note.t)}](${frame})`)
+    }
   }
   return `${out.join('\n').trimEnd()}\n`
 }
