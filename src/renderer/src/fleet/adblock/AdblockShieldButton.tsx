@@ -1,7 +1,7 @@
 // Forca fork: the shield in the address bar (fleet/plans/adblock.md, step 3). It shows how many ads
 // and trackers this page had blocked, and turns blocking off or on for the site.
 import { useEffect, useState } from 'react'
-import { Shield, ShieldOff } from 'lucide-react'
+import { MousePointerClick, Shield, ShieldOff } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { appStoreActions } from '@/store/actions'
 import { Button } from '@/components/ui/button'
@@ -19,6 +19,7 @@ import {
   setAdblockSite,
   useAdblock
 } from './adblock-store'
+import { blockElementOnPage } from './block-element'
 
 export function openAdblockSettings(): void {
   appStoreActions.openSettingsTarget({ pane: 'browser', repoId: null, sectionId: 'adblock' })
@@ -138,6 +139,22 @@ export function AdblockShieldButton({
             />
           </label>
         )}
+        {blocking ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="w-full"
+            data-adblock-pick=""
+            onClick={() => {
+              setOpen(false)
+              void blockElementOnPage(browserPageId)
+            }}
+          >
+            <MousePointerClick className="size-3.5" />
+            {t('fleet.adblock.blockElement', 'Block an element')}
+          </Button>
+        ) : null}
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] text-muted-foreground">
             {t('fleet.adblock.reloads', 'Changing it reloads the page.')}
