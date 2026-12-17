@@ -5,6 +5,7 @@ import {
   type FleetLinkWindowState
 } from '../../shared/fleet/link-window-types'
 import { FORCA_ICON_CHANNELS } from '../../shared/fleet/forca-icon'
+import { FLEET_FOCUS_CHANNELS } from '../../shared/fleet/focus/focus-notice'
 import { CHAT_EXPORT_CHANNELS } from '../../shared/fleet/chat-export/chat-export-types'
 import { CHAT_NAMING_CHANNELS } from '../../shared/fleet/chat-naming/chat-naming-style'
 import {
@@ -207,6 +208,9 @@ export const fleetApi: FleetApi = {
       return () => ipcRenderer.removeListener(FLEET_LIVE_BUILD_CHANNELS.changed, handler)
     },
     restart: () => ipcRenderer.invoke(FLEET_LIVE_BUILD_CHANNELS.restart)
+  },
+  focus: {
+    notifyEnded: (notice) => ipcRenderer.invoke(FLEET_FOCUS_CHANNELS.notifyEnded, notice)
   },
   agentWheel: {
     set: (browserPageId, held) =>

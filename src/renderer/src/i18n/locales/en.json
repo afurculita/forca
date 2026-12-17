@@ -36492,7 +36492,12 @@
       "whileYouFocused": "While you focused:",
       "kindFailed": "stopped with an error",
       "kindBell": "wants a look",
-      "kindDone": "finished"
+      "kindDone": "finished",
+      "noticeDone": "{{minutes}} minutes of {{mood}} done.",
+      "noticeBreak": "Take a {{minutes}} minute break.",
+      "noticeHeld": "Agent updates waiting: {{number}}",
+      "noticeTitleTask": "Focus time is up: {{task}}",
+      "noticeTitle": "Focus time is up"
     },
     "video": {
       "open": "Video panel: summary, transcript, notes (⌥R)",
