@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Globe, Moon, Plus, SquareTerminal, X } from 'lucide-react'
+import { Globe, Moon, Plus, SquareArrowOutUpRight, SquareTerminal, X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
@@ -59,7 +59,7 @@ function TreeGuides({ depth }: { depth: number }): React.JSX.Element | null {
   )
 }
 
-/** One view in a room's sidebar tree: icon, title, marks, and on hover +, ✕ and "…". */
+/** One view in a room's sidebar tree: icon, title, marks, and on hover +, ⇱, ✕ and "…". */
 export function ChatRoomTreeRow({
   tab,
   title,
@@ -69,7 +69,8 @@ export function ChatRoomTreeRow({
   isNew,
   selected,
   room,
-  onSelect
+  onSelect,
+  onMoveOut
 }: {
   tab: Tab
   title: string
@@ -83,6 +84,8 @@ export function ChatRoomTreeRow({
   /** In a room, + opens a page or terminal from this view. */
   room: boolean
   onSelect: () => void
+  /** ⇱: moves this view and the views under it into a new room (room-tree step 7). */
+  onMoveOut?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const running = useTabRunning(tab)
@@ -109,7 +112,10 @@ export function ChatRoomTreeRow({
         aria-current={selected ? 'true' : undefined}
         data-forca-active-glass={selected}
         onClick={onSelect}
-        className={cn(ROOM_TREE_ROW, room ? 'pe-[4.25rem]' : 'pe-12')}
+        className={cn(
+          ROOM_TREE_ROW,
+          room ? (onMoveOut ? 'pe-[5.75rem]' : 'pe-[4.25rem]') : 'pe-12'
+        )}
         style={{ paddingInlineStart: roomTreeIndent(depth) }}
       >
         <TabIcon
@@ -193,6 +199,18 @@ export function ChatRoomTreeRow({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+        ) : null}
+        {onMoveOut ? (
+          <button
+            type="button"
+            data-chat-room-tree-move-out={tab.id}
+            aria-label={t('fleet.chatRooms.tree.moveOut', 'Move this branch into a new room')}
+            title={t('fleet.chatRooms.tree.moveOut', 'Move this branch into a new room')}
+            onClick={onMoveOut}
+            className={TAB_ROW_BUTTON}
+          >
+            <SquareArrowOutUpRight className="size-3.5" />
+          </button>
         ) : null}
         <button
           type="button"

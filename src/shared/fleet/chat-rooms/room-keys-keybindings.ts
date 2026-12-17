@@ -3,13 +3,14 @@ import type { KeybindingDefinition, PlatformBindings } from '../../keybindings/t
 /**
  * Forca fork: a room's keys (fleet/plans/room-tree.md, step 5). ⌃⌘[ and ⌃⌘] go back and forward
  * through the views looked at in the room on screen; ⌘[ and ⌘] stay page back/forward and terminal
- * pane focus. ⌘\ hides or shows the room's view. macOS only by default: on Linux and Windows ⌃ and
+ * pane focus. ⌘\ hides or shows the room's view. ⌃⌘M opens or closes the room's Map (step 7). macOS only by default: on Linux and Windows ⌃ and
  * ⌘ are one key, and Ctrl+\ is a terminal's quit signal.
  */
 export const FLEET_ROOM_KEY_ACTION_IDS = [
   'fleet.room.back',
   'fleet.room.forward',
-  'fleet.room.toggleView'
+  'fleet.room.toggleView',
+  'fleet.room.map'
 ] as const
 
 export type FleetRoomKeyActionId = (typeof FLEET_ROOM_KEY_ACTION_IDS)[number]
@@ -51,5 +52,11 @@ export const FLEET_ROOM_KEYBINDINGS: readonly KeybindingDefinition[] = [
     'show',
     'toggle',
     'pane'
+  ]),
+  roomKey('fleet.room.map', 'Show or hide the room’s map', 'Mod+Ctrl+M', [
+    'map',
+    'graph',
+    'overview',
+    'tree'
   ])
 ]
