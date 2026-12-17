@@ -13,11 +13,16 @@ import {
 import type { AgentMemoryOverview } from '../../../../shared/agent-memory/agent-memory-overview-types'
 import type { AgentMemoryHistoryRowView } from '../../../../shared/agent-memory/agent-memory-overview-types'
 import { closeMemoryPage, type MemoryPageTab, useMemoryPageTarget } from './memory-page-open'
-import type { MemoryKnowledgeRpc, MemoryProjectKnowledgeRpc } from './memory-page-rpc'
+import type {
+  MemoryImportRpc,
+  MemoryKnowledgeRpc,
+  MemoryProjectKnowledgeRpc
+} from './memory-page-rpc'
 import { memoryShelves } from './memory-page-shelves'
 import { MemoryHistoryView } from './MemoryHistoryView'
 import { MemoryInboxBanner } from './MemoryInboxBanner'
 import { MemoryKnowledge } from './MemoryKnowledge'
+import { MemoryImportView } from './MemoryImportView'
 import { MemoryNav, type MemoryView } from './MemoryNav'
 import { MemoryProjectView } from './MemoryProjectView'
 import { MemorySearchResults } from './MemorySearchResults'
@@ -32,7 +37,8 @@ export function MemoryPageBody({
   initialQuery = '',
   knowledgeRpc,
   projectKnowledgeRpc,
-  historyLoad
+  historyLoad,
+  importRpc
 }: {
   overview: AgentMemoryOverview
   refresh: () => Promise<void>
@@ -46,6 +52,7 @@ export function MemoryPageBody({
   knowledgeRpc?: MemoryKnowledgeRpc
   projectKnowledgeRpc?: MemoryProjectKnowledgeRpc
   historyLoad?: () => Promise<AgentMemoryHistoryRowView[]>
+  importRpc?: MemoryImportRpc
 }): React.JSX.Element {
   const t = useTranslate()
   const [view, setView] = useState<MemoryView>(
@@ -119,6 +126,14 @@ export function MemoryPageBody({
               />
             )}
           </>
+        )
+      case 'import':
+        return (
+          <MemoryImportView
+            refresh={refresh}
+            onOpenInbox={() => go({ kind: 'inbox' })}
+            {...(importRpc ? { rpc: importRpc } : {})}
+          />
         )
       case 'history':
         return (

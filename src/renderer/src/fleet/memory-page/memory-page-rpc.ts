@@ -5,6 +5,10 @@ import type {
   AgentMemoryKnowledgeMatch,
   AgentMemoryKnowledgeNote
 } from '../../../../shared/agent-memory/agent-memory-knowledge'
+import type {
+  AgentMemoryFileCandidate,
+  AgentMemoryFileImportOutcome
+} from '../../../../shared/agent-memory/agent-memory-file-import'
 import type { ProjectKnowledgeFile } from '../../../../shared/agent-memory/agent-memory-project-knowledge'
 import type {
   AgentMemoryTopic,
@@ -111,3 +115,34 @@ export const memoryProjectKnowledgeRpc = {
 }
 
 export type MemoryProjectKnowledgeRpc = typeof memoryProjectKnowledgeRpc
+
+/** Forca fork: the Import view. Finding files reads; every import only queues to the inbox. */
+export const memoryImportRpc = {
+  find: async () =>
+    (
+      await callRuntimeRpc<{ files: AgentMemoryFileCandidate[] }>(LOCAL, 'memory.importFiles', {
+        action: 'find'
+      })
+    ).files,
+  files: (paths: string[]) =>
+    callRuntimeRpc<AgentMemoryFileImportOutcome>(LOCAL, 'memory.importFiles', {
+      action: 'files',
+      paths
+    }),
+  file: (name: string, text: string) =>
+    callRuntimeRpc<AgentMemoryFileImportOutcome>(LOCAL, 'memory.importFiles', {
+      action: 'file',
+      name,
+      text,
+      scopeKey: 'you'
+    }),
+  /** Claude's export, as base64 so it travels over the runtime's JSON calls. */
+  claude: (name: string, data: string) =>
+    callRuntimeRpc<AgentMemoryFileImportOutcome>(LOCAL, 'memory.importFiles', {
+      action: 'claude',
+      name,
+      data
+    })
+}
+
+export type MemoryImportRpc = typeof memoryImportRpc

@@ -146,3 +146,22 @@ export const MemoryLayers = lazyZodSchema(() =>
     scopes: z.enum(['you', 'all']).optional()
   })
 )
+
+/** Forca fork: import from files: list the instruction files found here, queue some of them, a
+ *  Markdown file the person picked, or Claude's memory export (base64 .zip, .json or .md). */
+export const MemoryImportFiles = lazyZodSchema(() =>
+  z.object({
+    action: z.enum(['find', 'files', 'file', 'claude']),
+    paths: z.array(z.string().min(1).max(1000)).max(100).optional(),
+    name: z.string().trim().min(1).max(300).optional(),
+    text: z
+      .string()
+      .max(512 * 1024)
+      .optional(),
+    data: z
+      .string()
+      .max(16 * 1024 * 1024)
+      .optional(),
+    scopeKey: z.string().trim().min(1).max(200).optional()
+  })
+)
