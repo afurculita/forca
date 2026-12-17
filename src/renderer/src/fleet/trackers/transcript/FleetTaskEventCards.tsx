@@ -66,28 +66,27 @@ export function FleetTaskEventCard({ event }: { event: FleetTaskEvent }): React.
   const canOpen = event.ref !== null || event.note !== null
   const Chevron = open ? ChevronDown : ChevronRight
   return (
-    <div data-forca-task-event={event.kind} className="w-full max-w-[min(100%,40rem)]">
+    <div data-forca-task-event={event.kind} className="w-full">
       <button
         type="button"
         disabled={!canOpen}
         aria-expanded={canOpen ? open : undefined}
         onClick={() => setOpen((was) => !was)}
         className={cn(
-          'flex w-full min-w-0 items-center gap-2 rounded-md border border-border bg-card px-2 py-1 text-left text-[12px]',
-          canOpen && 'hover:bg-accent hover:text-accent-foreground',
-          (event.kind === 'asked' || event.kind === 'check') &&
-            'border-status-warning-border bg-status-warning-background'
+          'flex w-full min-w-0 items-center gap-2 rounded-lg border px-3 py-2 text-left text-[13px] text-foreground',
+          event.kind === 'asked' || event.kind === 'check'
+            ? 'border-status-warning-border bg-status-warning-background'
+            : 'border-border bg-chat-canvas bg-[linear-gradient(var(--chat-composer-surface),var(--chat-composer-surface))]',
+          canOpen && 'hover:bg-accent hover:bg-none hover:text-accent-foreground'
         )}
       >
         <span className={cn('size-1.5 shrink-0 rounded-full', DOT[event.kind])} />
-        <span className="shrink-0 text-muted-foreground">{verb(event.kind)}</span>
+        <span className="shrink-0 text-xs text-muted-foreground">{verb(event.kind)}</span>
         {event.key ? (
-          <span className="shrink-0 font-mono text-[10.5px] text-muted-foreground">
-            {event.key}
-          </span>
+          <span className="shrink-0 font-mono text-[11px] text-muted-foreground">{event.key}</span>
         ) : null}
-        <span className="min-w-0 flex-1 truncate">{event.title ?? ''}</span>
-        {canOpen ? <Chevron className="size-3.5 shrink-0 text-muted-foreground" /> : null}
+        <span className="min-w-0 flex-1 truncate font-medium">{event.title ?? ''}</span>
+        {canOpen ? <Chevron className="size-4 shrink-0 text-muted-foreground" /> : null}
       </button>
       {open ? (
         <div className="mt-1 flex flex-col gap-1">
