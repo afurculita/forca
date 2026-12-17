@@ -30,17 +30,59 @@ export function readWikiExtras(live: Document, copy: Document, kit: ReadingKit):
         .trim(),
       max
     )
-  // The wiki's own name ("Wikipedia"), from MediaWiki's page config when the page has it.
-  let site = ''
-  try {
-    const mw: unknown = live.defaultView ? Reflect.get(live.defaultView, 'mw') : undefined
-    const config: unknown = mw && typeof mw === 'object' ? Reflect.get(mw, 'config') : undefined
-    const get: unknown =
-      config && typeof config === 'object' ? Reflect.get(config, 'get') : undefined
-    const name: unknown = typeof get === 'function' ? get.call(config, 'wgSiteName') : ''
-    site = typeof name === 'string' ? name : ''
-  } catch {
-    site = ''
+  // MediaWiki's page config (mw.config), when the page has it.
+  const setting = (key: string): unknown => {
+    try {
+      const mw: unknown = live.defaultView ? Reflect.get(live.defaultView, 'mw') : undefined
+      const config: unknown = mw && typeof mw === 'object' ? Reflect.get(mw, 'config') : undefined
+      const get: unknown =
+        config && typeof config === 'object' ? Reflect.get(config, 'get') : undefined
+      return typeof get === 'function' ? get.call(config, key) : undefined
+    } catch {
+      return undefined
+    }
+  }
+  // The wiki's own name ("Wikipedia").
+  const siteName = setting('wgSiteName')
+  const site = typeof siteName === 'string' ? siteName : ''
+
+  // Where the article's place is, for the map beside the cover: the coordinates by the title, then
+  // the page config's, then the infobox's. The coordinates link's "params" say what kind of place
+  // it is ("type:city"), which sets the map's zoom.
+  let place: Record<string, unknown> | null = null
+  const geo = live.querySelector('#coordinates .geo') ?? content.querySelector('.infobox .geo')
+  const pair = /^\s*(-?\d+(?:\.\d+)?)\s*[;,]\s*(-?\d+(?:\.\d+)?)\s*$/.exec(geo?.textContent ?? '')
+  const known = setting('wgCoordinates')
+  let lat = pair ? Number(pair[1]) : Number.NaN
+  let lon = pair ? Number(pair[2]) : Number.NaN
+  if (!pair && known && typeof known === 'object') {
+    lat = Number(Reflect.get(known, 'lat'))
+    lon = Number(Reflect.get(known, 'lon'))
+  }
+  if (Number.isFinite(lat) && Number.isFinite(lon)) {
+    let params = ''
+    try {
+      const hack = geo?.closest('a[href*="params="]')
+      params = hack
+        ? (new URL(hack.getAttribute('href') ?? '', live.baseURI).searchParams.get('params') ?? '')
+        : ''
+    } catch {
+      params = ''
+    }
+    // Wikimedia's map server only draws maps for Wikimedia sites; another wiki names its own.
+    const host = live.defaultView?.location.hostname ?? ''
+    const wikimedia =
+      /(^|\.)(wikipedia|wikivoyage|wikimedia|wiktionary|wikinews|wikiquote|wikisource|wikiversity|wikibooks|wikidata|mediawiki)\.org$/i.test(
+        host
+      )
+    const named = setting('wgKartographerMapServer')
+    let mapServer = wikimedia ? 'https://maps.wikimedia.org' : ''
+    try {
+      mapServer = typeof named === 'string' && named ? new URL(named, live.baseURI).href : mapServer
+    } catch {
+      // A bad address keeps the default.
+    }
+    place = { lat, lon, params, mapServer }
   }
   const heading = live.querySelector('#firstHeading')
   const title = heading ? kit.line(heading) : ''
@@ -218,6 +260,7 @@ export function readWikiExtras(live: Document, copy: Document, kit: ReadingKit):
     facts,
     notes,
     simpleUrl,
-    langs
+    langs,
+    place
   }
 }

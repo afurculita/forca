@@ -207,12 +207,51 @@
 
 /* With a cover, the infobox card leaves out its copy of the lead picture, and its rows take the
    card's whole width. */
-[data-reading-wiki-cover] ~ [data-reading-wiki-top] [data-reading-wiki-image] {
+[data-reading-wiki-cover]:not([data-reading-wiki-cover='map'])
+  ~ [data-reading-wiki-top]
+  [data-reading-wiki-image] {
   display: none;
 }
 
-[data-reading-wiki-cover] ~ [data-reading-wiki-top] [data-reading-wiki-facts] {
+[data-reading-wiki-cover]:not([data-reading-wiki-cover='map'])
+  ~ [data-reading-wiki-top]
+  [data-reading-wiki-facts] {
   display: block;
+}
+
+/* The map tile: centered on the place, with a pin on it and the map data's credit. */
+[data-reading-cover-image='map'] {
+  cursor: pointer;
+}
+
+[data-reading-cover-image='map'] img {
+  object-position: 50% 50%;
+}
+
+[data-reading-cover-pin] {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  transform: translate(-50%, -100%);
+  color: #fff;
+  fill: #d33;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.45));
+  pointer-events: none;
+}
+
+[data-reading-cover-credit] {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 1px 6px;
+  font-size: 10px;
+  line-height: 1.5;
+  color: #333;
+  background: rgb(255 255 255 / 0.75);
+  border-top-left-radius: 4px;
+  pointer-events: none;
 }
 
 /* The infobox image opens the viewer too. */

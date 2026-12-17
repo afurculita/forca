@@ -272,7 +272,9 @@ export function ReadingView({
             ) : (
               <>
                 <ReadingHeader article={article} />
-                {article.wiki ? <ReadingWikiCover pageId={pageId} article={article} /> : null}
+                {article.wiki ? (
+                  <ReadingWikiCover pageId={pageId} article={article} onLink={onLink} />
+                ) : null}
                 {article.wiki ? <ReadingWikiTop wiki={article.wiki} onLink={onLink} /> : null}
                 <ReadingBody
                   arrangement={arrangement}
