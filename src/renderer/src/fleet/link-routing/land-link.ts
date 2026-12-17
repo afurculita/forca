@@ -45,7 +45,7 @@ async function landUnsure(
   sender: LinkSenderClue | null,
   action: LinkAction | null
 ): Promise<UnsureLanding> {
-  const { fallback, lastLanded } = useLinkRouting.getState()
+  const { fallback } = useLinkRouting.getState()
   if (fallback === 'link-window') {
     openOutside('link-window', url)
     return null
@@ -65,17 +65,6 @@ async function landUnsure(
     return { kind: 'unsorted', id }
   }
   const profile = await signedInProfile(url)
-  const state = useAppStore.getState()
-  const last = lastLanded ? state.getKnownWorktreeById(lastLanded) : null
-  if (fallback === 'last-link' && last && !last.isArchived) {
-    const landed = landIn(url, last.id, null, { clue: 'last-link' }, before, sender, {
-      action,
-      profile
-    })
-    if (landed) {
-      return { kind: 'tab', ...landed }
-    }
-  }
   const landed = before
     ? landIn(url, before, null, null, before, sender, { action, profile })
     : null
@@ -195,6 +184,9 @@ async function landOne(arrived: string, sender: LinkSender | null): Promise<void
   const route = await routeLink(url, undefined, clue).catch(() => null)
   // An error tracker's link offers a new chat wherever it lands.
   const fromError = errorAction(url)
+  if (route?.reason.clue === 'rule') {
+    useLinkRouting.getState().countRuleUse(route.reason.rule.id)
+  }
   if (!route) {
     const landed = await landUnsure(url, before, clue, fromError)
     askHaikuLater(url, landed, clue)

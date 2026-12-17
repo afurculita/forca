@@ -195,6 +195,17 @@ export function createUiViewActions(set: UISliceSet, get: UISliceGet): Partial<U
       set((state) => ({
         activeView: state.previousViewBeforeMemory
       })),
+    // Forca fork: the Links page (fleet/link-routing/links-page).
+    openLinksPage: () =>
+      set((state) => ({
+        activeView: 'links',
+        previousViewBeforeLinks:
+          state.activeView === 'links' ? state.previousViewBeforeLinks : state.activeView
+      })),
+    closeLinksPage: () =>
+      set((state) => ({
+        activeView: state.previousViewBeforeLinks
+      })),
     setNewWorkspaceDraft: (draft) => set({ newWorkspaceDraft: draft }),
     clearNewWorkspaceDraft: () => set({ newWorkspaceDraft: null })
   }
