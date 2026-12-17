@@ -55,6 +55,8 @@ import { BrowserDataImportDialog } from '../../import/BrowserDataImportDialog'
 import { TabNetworkSubmenu } from '@/fleet/browser/tab-network/TabNetworkSubmenu'
 // Forca fork: open the page in another installed browser (LOCAL-283).
 import { OpenInBrowserSubmenu } from '@/fleet/browser/other-browsers/OpenInBrowserSubmenu'
+// Forca fork: turn a site theme on or off for the page's site (fleet/plans/site-themes.md).
+import { SiteThemeMenuItem } from '@/fleet/reading/site-themes/SiteThemeMenuItem'
 
 /** Page actions that used to be toolbar buttons or hidden behind a right-click on Reload. */
 export type BrowserToolbarPageActions = {
@@ -208,6 +210,8 @@ export function BrowserToolbarMenuDropdown({
               onSetColorScheme={onSetSiteColorScheme}
             />
           ) : null}
+          {/* Forca fork: only where the page is a guest of this app, like Appearance. */}
+          {onSetSiteColorScheme ? <SiteThemeMenuItem browserPageId={browserPageId} /> : null}
 
           <DropdownMenuSeparator />
 

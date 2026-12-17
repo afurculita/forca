@@ -161,6 +161,10 @@ in localStorage `forca.reading.prefs.v1` (`reading-prefs.ts`, unit tests); the g
 shape now has an e2e: article and docs (`reading-agent`), thread, product, paper and news, wiki,
 how-to (`reading-howto`, new) and plain; the settings in `reading-settings.spec.ts`.
 
+**Site themes (2026-12-17).** Sites where Readability is the wrong tool (discussions, web apps)
+can be restyled live instead, with a per-site pick of Original, Theme or Reading view: see
+`fleet/plans/site-themes.md`. A themed site does not open in the reading view by itself.
+
 ## Risks
 
 - Pages that build their text late (apps, infinite feeds): the readable check runs after the page

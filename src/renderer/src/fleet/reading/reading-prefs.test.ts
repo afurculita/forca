@@ -8,8 +8,10 @@ describe('parseReadingPrefs', () => {
 
   it('reads saved switches', () => {
     expect(
-      parseReadingPrefs('{"enabled":false,"shaping":false,"wikiPeeks":false,"readNext":false}')
-    ).toEqual({ enabled: false, shaping: false, wikiPeeks: false, readNext: false })
+      parseReadingPrefs(
+        '{"enabled":false,"shaping":false,"wikiPeeks":false,"readNext":false,"themes":false}'
+      )
+    ).toEqual({ enabled: false, shaping: false, wikiPeeks: false, readNext: false, themes: false })
   })
 
   it('keeps the default for a missing or wrong field', () => {

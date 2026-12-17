@@ -2,7 +2,6 @@
 // page (fleet/plans/reading-mode.md, step 1), "Show as" to change the shape, kept for the site, with
 // "Auto" for the agent's choice (steps 2, 3), and "Always for <site>" (step 3).
 import { Minus, Plus } from 'lucide-react'
-import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {
@@ -16,75 +15,7 @@ import {
 import { READING_FONTS, READING_THEMES } from './reading-theme'
 import type { ReadingShape } from '../../../../shared/fleet/reading/reading-plan'
 import { ReadingSiteSwitch } from './ReadingSiteSwitch'
-
-function Row({ label, children }: { label: string; children: React.ReactNode }): React.JSX.Element {
-  return (
-    <div className="flex items-center justify-between gap-4">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      {children}
-    </div>
-  )
-}
-
-function Segments<T extends string>({
-  name,
-  value,
-  options,
-  onChange,
-  fill = false,
-  grid = false,
-  marked
-}: {
-  name: string
-  value: T
-  options: { value: T; label: string; style?: React.CSSProperties }[]
-  onChange: (value: T) => void
-  /** Spread the options over the whole row. */
-  fill?: boolean
-  /** Three to a row, for a long list. */
-  grid?: boolean
-  /** An option shown as in use without being picked (the shape "Auto" chose): dotted underline. */
-  marked?: T
-}): React.JSX.Element {
-  return (
-    <div
-      className={cn(
-        'rounded-md bg-accent p-0.5',
-        grid ? 'grid grid-cols-3 gap-0.5' : 'flex',
-        fill && 'w-full'
-      )}
-    >
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          data-reading-look={`${name}-${option.value}`}
-          aria-pressed={value === option.value}
-          data-reading-look-marked={
-            marked === option.value && value !== option.value ? '' : undefined
-          }
-          onClick={() => onChange(option.value)}
-          style={option.style}
-          className={cn(
-            'rounded py-0.5 text-xs',
-            fill ? 'flex-1 px-1' : 'px-2',
-            value === option.value
-              ? 'bg-background text-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground',
-            marked === option.value &&
-              value !== option.value &&
-              'text-foreground underline decoration-dotted underline-offset-2'
-          )}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-const ICON_BUTTON =
-  'flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40'
+import { ICON_BUTTON, Row, Segments } from './ReadingLookControls'
 
 type ShapeChoice = ReadingShape | 'auto'
 
@@ -158,7 +89,7 @@ export function ReadingLookMenu({
           className="rounded-md px-2 py-1 text-[13px] text-[color:var(--rd-muted)] hover:bg-[color:var(--rd-code-bg)] hover:text-[color:var(--rd-fg)] data-[state=open]:bg-[color:var(--rd-code-bg)]"
           style={{ fontFamily: READING_FONTS.serif }}
         >
-          Aa
+          {t('fleet.reading.lookButtonText', 'Aa')}
         </button>
       </PopoverTrigger>
       <PopoverContent
