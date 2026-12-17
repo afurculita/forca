@@ -236,6 +236,8 @@ test('Settings › Links imports Arc rules, tries a link, and rules and the rule
     // Drag the second rule above the first by its handle; the keyboard moves it back.
     const [firstText] = await ruleTexts()
     const handles = orcaPage.getByTestId('fleet-link-rule-drag')
+    // The list sits below the switches; the mouse only reaches what is on screen.
+    await handles.nth(1).scrollIntoViewIfNeeded()
     const from = await handles.nth(1).boundingBox()
     const to = await handles.nth(0).boundingBox()
     if (!from || !to) {

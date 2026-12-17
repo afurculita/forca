@@ -25,7 +25,7 @@ import {
 } from './links-settings-search'
 
 /**
- * Forca fork (fleet/plans/link-routing.md, steps 2–6): Settings › Links. Where unsure links go,
+ * Forca fork (fleet/plans/link-routing.md, steps 2–7): Settings › Links. Where unsure links go,
  * the clues Forca uses with no setup, which links open in their apps, your rules (with the Arc
  * import), and Try a link.
  */
@@ -95,6 +95,30 @@ function useSmartRows(): { key: keyof SmartRoutes; label: string; description: s
       description: t(
         'fleet.linkRouting.smart.learnDescription',
         'After you move links of one site, or from one Slack channel, to the same space twice, Forca offers a rule. It never makes one by itself.'
+      )
+    },
+    {
+      key: 'profile',
+      label: t('fleet.linkRouting.smart.profile', 'Open in the signed-in profile'),
+      description: t(
+        'fleet.linkRouting.smart.profileDescription',
+        'When only one browser profile or container is signed in to a site, its links open there. Forca looks at cookies on this computer only.'
+      )
+    },
+    {
+      key: 'meetings',
+      label: t('fleet.linkRouting.smart.meetings', 'Meetings open their project'),
+      description: t(
+        'fleet.linkRouting.smart.meetingsDescription',
+        "When a Zoom or Meet call's calendar event names a project, that project opens too, with the event's notes doc. Uses the Google account connected in Settings."
+      )
+    },
+    {
+      key: 'haiku',
+      label: t('fleet.linkRouting.smart.haiku', 'Ask Haiku about unsure links'),
+      description: t(
+        'fleet.linkRouting.smart.haikuDescription',
+        "Sends the link's address, its page title and your space names to Claude Haiku, with your Claude sign-in. If it names a space, Forca offers to move the link there."
       )
     }
   ]

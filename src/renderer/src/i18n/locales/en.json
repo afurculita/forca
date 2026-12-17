@@ -37653,7 +37653,8 @@
         "lastLink": "Where the last link went",
         "unsure": "No rule or clue matched. Move it to teach Forca.",
         "app": "{{app}} links open in the {{app}} app",
-        "meeting": "Meet calls open in your other browser, where your camera and sign-in already work"
+        "meeting": "Meet calls open in your other browser, where your camera and sign-in already work",
+        "meetingEvent": "Notes for “{{title}}”, which names {{space}}"
       },
       "match": {
         "containsText": "contains \"{{value}}\"",
@@ -37746,7 +37747,10 @@
         "landingDescription": "A link that belongs in another space opens there without switching your screen. Its dock square shows a count; click it to go there.",
         "searchQuiet": "quiet",
         "searchBackground": "background",
-        "searchDock": "dock"
+        "searchDock": "dock",
+        "searchProfile": "profile",
+        "searchCalendar": "calendar",
+        "searchHaiku": "haiku"
       },
       "smart": {
         "openTab": "Tabs already open",
@@ -37764,7 +37768,13 @@
         "clean": "Clean links",
         "cleanDescription": "Take links out of Outlook, Slack and Google \"safe link\" wrappers and drop tracking like utm_source, so the page and your rules see the real address.",
         "expand": "Follow short links",
-        "expandDescription": "Ask bit.ly, t.co and other shorteners where a link goes, without opening it, so it lands in the right space."
+        "expandDescription": "Ask bit.ly, t.co and other shorteners where a link goes, without opening it, so it lands in the right space.",
+        "profile": "Open in the signed-in profile",
+        "profileDescription": "When only one browser profile or container is signed in to a site, its links open there. Forca looks at cookies on this computer only.",
+        "meetings": "Meetings open their project",
+        "meetingsDescription": "When a Zoom or Meet call's calendar event names a project, that project opens too, with the event's notes doc. Uses the Google account connected in Settings.",
+        "haiku": "Ask Haiku about unsure links",
+        "haikuDescription": "Sends the link's address, its page title and your space names to Claude Haiku, with your Claude sign-in. If it names a space, Forca offers to move the link there."
       },
       "fallback": {
         "onScreen": "Workspace on screen",
@@ -37825,13 +37835,22 @@
         "title": "Unsorted · {{count}}",
         "clear": "Clear",
         "fewer": "Show fewer",
-        "all": "Show all {{count}}"
+        "all": "Show all {{count}}",
+        "suggestTitle": "Haiku thinks this is for {{space}}",
+        "suggest": "→ {{space}}"
       },
       "sentTo": "Sent to {{place}}",
       "moveHere": "Here, in {{place}}",
       "show": "Show",
       "quietCount_one": "{{count}} new link",
-      "quietCount_other": "{{count}} new links"
+      "quietCount_other": "{{count}} new links",
+      "suggest": {
+        "title": "Haiku thinks this is for {{space}}",
+        "why": "From the address, the page title and your space names.",
+        "keep": "Keep here",
+        "move": "Move there"
+      },
+      "profile": "In your {{profile}} profile, the one signed in here"
     },
     "wrongWorkspace": {
       "message": "This page is served by {{workspace}}, not by this workspace.",
