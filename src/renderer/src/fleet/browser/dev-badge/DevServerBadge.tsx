@@ -39,6 +39,8 @@ import {
 } from './dev-badge-actions'
 import { useStableHostServer } from '../stable-hosts/use-stable-host-server'
 import { PageCheckMenuItem } from '../page-check/PageCheckMenuItem'
+import { AppRoutesSubmenu } from '../app-routes/AppRoutesSubmenu'
+import { AppRouteDialog } from '../app-routes/AppRouteDialog'
 import { StableHostStoppedBadge } from '../stable-hosts/StableHostStoppedBadge'
 import { StableAddressCopyItems } from '../stable-hosts/StableAddressCopyItems'
 import { buildWatchHint } from '../../../../../shared/fleet/build-status'
@@ -282,6 +284,11 @@ export function DevServerBadge({
               ? t('fleet.devBadge.openTerminal', 'Open its terminal')
               : t('fleet.devBadge.noTerminal', 'Not started in a Forca terminal')}
           </DropdownMenuItem>
+          <AppRoutesSubmenu
+            url={url}
+            browserPageId={browserPageId}
+            folder={info?.launchCwd ?? (port.kind === 'workspace' ? port.owner.path : null)}
+          />
           <DropdownMenuItem
             onSelect={() => setServerLogView(browserTabId, logView === 'open' ? null : 'open')}
           >
@@ -323,6 +330,7 @@ export function DevServerBadge({
           <PageCheckMenuItem />
         </DropdownMenuContent>
       </DropdownMenu>
+      <AppRouteDialog browserPageId={browserPageId} />
     </span>
   )
 }

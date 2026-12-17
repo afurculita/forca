@@ -1,3 +1,4 @@
+import type { FleetAppRoutes } from './app-routes'
 import type { FleetStableHostTarget, StableAddressScheme } from './stable-hosts'
 
 /** IPC for the dev badge in the address bar (LOCAL-255): facts about a local server's process. */
@@ -64,4 +65,9 @@ export type FleetDevServerApi = {
   onPortClash: (listener: (event: FleetPortClashEvent) => void) => () => void
   /** The dev server command for the project in `folder` (an absolute path), or null. */
   guess: (folder: string) => Promise<FleetDevServerGuess | null>
+  /**
+   * The app's routes read from its route folders' file names, and the page's own history
+   * (LOCAL-269). A null folder reads only the history.
+   */
+  appRoutes: (folder: string | null, browserPageId: string) => Promise<FleetAppRoutes>
 }
