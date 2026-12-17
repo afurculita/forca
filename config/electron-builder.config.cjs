@@ -265,6 +265,19 @@ function createPlatformRustHelperResources(platform) {
     }
   ]
 }
+
+// Forca fork: Brave's ad blocking engine (fleet/plans/adblock.md). Each build ships only its own
+// platform's file, on real disk at resources/fleet/adblock/adblock.node; there is none for Windows.
+function createAdblockEngineResources(platform) {
+  return [
+    {
+      from: `resources/fleet/adblock/${platform}-\${arch}`,
+      to: 'fleet/adblock',
+      filter: ['adblock.node']
+    }
+  ]
+}
+
 const commonExtraResources = [
   {
     from: `${journalFileLockBuildDir}/\${arch}`,
@@ -418,6 +431,8 @@ module.exports = {
     '!{.claude,.grok,.agents,.codex}{,/**/*}',
     // Forca fork: fork-only folders and local agent memory are never app resources.
     '!{fleet,dunton,.remember,.local,test-results}{,/**/*}',
+    // Forca fork: the ad blocking engine ships through extraResources, one platform per build.
+    '!resources/fleet/adblock{,/**/*}',
     '!Casks{,/**/*}',
     '!{AGENTS.md,CLAUDE.md,DEVELOPING.md,bundle-size-progress.md,ORCHESTRATION_IMPLEMENTATION_CHECKLIST.md,ORCHESTRATION_STRUCTURED_OUTPUT_DESIGN.md}',
     '!out/**/*.test.js',
@@ -1064,6 +1079,7 @@ module.exports = {
       browserRelayResource,
       worktreeCowCloneExtraResource,
       ...createPlatformRustHelperResources('darwin'),
+      ...createAdblockEngineResources('darwin'),
       ...createPackagedRuntimeNodeModuleResources('darwin'),
       {
         from: 'resources/darwin/bin/orca',
@@ -1153,6 +1169,7 @@ module.exports = {
       browserRelayResource,
       worktreeCowCloneExtraResource,
       ...createPlatformRustHelperResources('linux'),
+      ...createAdblockEngineResources('linux'),
       ...createPackagedRuntimeNodeModuleResources('linux'),
       {
         from: 'native/wayland-clipboard/.build/${arch}/orca-wayland-clipboard',

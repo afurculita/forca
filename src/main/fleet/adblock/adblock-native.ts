@@ -1,6 +1,6 @@
 // Forca fork: loads Brave's ad-blocking engine (adblock-rust, MPL-2.0), prebuilt per platform in
 // resources/fleet/adblock/<platform>-<arch>/adblock.node by fleet/adblock/build-engine.sh.
-// The file is unpacked from app.asar (electron-builder asarUnpack 'resources/**').
+// A packaged build carries only its own platform's file, in Resources/fleet/adblock (LOCAL-339).
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { app } from 'electron'
@@ -55,7 +55,14 @@ export type AdblockUrlCosmetics = {
 
 let loaded: AdblockNativeModule | null | undefined
 
+/**
+ * Where this computer's engine file is. A packaged build has only its own platform's file, in
+ * Resources/fleet/adblock (electron-builder extraResources); a run from source picks it by folder.
+ */
 export function adblockNativePath(): string {
+  if (app.isPackaged) {
+    return join(process.resourcesPath, 'fleet', 'adblock', 'adblock.node')
+  }
   return join(
     app.getAppPath(),
     'resources',
@@ -71,8 +78,7 @@ export function loadAdblockNative(): AdblockNativeModule | null {
   if (loaded !== undefined) {
     return loaded
   }
-  // A .node file loads only from real disk, so read the unpacked copy of app.asar.
-  const path = adblockNativePath().replace(/app\.asar([/\\])/, 'app.asar.unpacked$1')
+  const path = adblockNativePath()
   if (!existsSync(path)) {
     console.warn('[adblock] no engine for this computer:', path)
     loaded = null
