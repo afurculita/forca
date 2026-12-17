@@ -240,8 +240,15 @@ about this video stays, since the person starts it by hand.
   playlist.
 - e2e: `tests/e2e/fleet/youtube-extras.spec.ts` (a local server stands in for YouTube through
   `FORCA_YOUTUBE_URL`, so hidden reads stay on the machine).
-- Not yet checked on real youtube.com: the hidden window on YouTube's consent page, the
-  transcript button inside a hidden window, and whether a hidden load counts toward watch history.
+- **Checked on real youtube.com (2026-12-17)**, in a fresh profile, on the 3Blue1Brown deep
+  learning playlist. The card read 145 transcript lines in about 4 s. "Sum up the playlist" read
+  all 10 videos in 26 s, each hidden window open about 3 s. The player is ready before YouTube
+  builds "Show transcript", so an empty transcript read is tried again for up to 10 s; a captioned
+  video that came back empty is not kept. The hidden windows sent only YouTube's quality ping
+  (`/api/stats/qoe`): no `playback` or `watchtime` ping, which is what puts a video in watch
+  history, and no video started playing. No consent page showed from here; if one shows elsewhere,
+  the read finds nothing until the person accepts it in a tab, since the hidden window shares the
+  tab's session. Not checked while signed in.
 
 ## Not in this plan
 
