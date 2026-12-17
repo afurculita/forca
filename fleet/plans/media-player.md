@@ -1,0 +1,89 @@
+# Now playing and the mini player
+
+Status: design picked (2026-12-17), not built yet. Mockups: `fleet/plans/media-player-mockups/index.html`
+(open it in a browser).
+
+## Goal
+
+When a page in any space plays video or sound, you always see it and can control it without
+going there. A small mini player can float over everything, even other apps. Clicking the card or
+the mini player brings Forca forward, switches to the space, and opens the page that plays.
+
+## What the prototypes cover
+
+1. **Sidebar card** above the space dock (A = the screenshot the user sent; B slim strip; C live
+   picture; D only a glowing space icon with a hover card).
+   1b. **Left rail** (always visible, also with the sidebar closed): A sound icon in the bottom group
+   with a hover card; B the video's picture with a progress ring; C a thin upright player in the
+   rail's empty middle; D a "Playing" rail page listing all media in all spaces; E the card above
+   the Build button; F rail only, sidebar closed.
+2. **Audio**: music card, podcast card (back 15 / forward 30, speed), and Focus sounds use the
+   same card.
+3. **More places**: title bar pill next to Focus, sound bars and mute on the tab's sidebar row,
+   red dot on the space in the dock, ⌘K "Now playing" commands, macOS Control Center and the media
+   keys, Mac dock icon menu, New Tab "Continue", the spaces overview, and attaching the video at
+   the current time to a chat.
+4. **Two things at once**: stacked cards or a short list; the newest sound is on top.
+5. **Mini player**: video window over all apps, sound pill, in-window corner player, fold to the
+   screen edge.
+6. **Mini player controls**: play, seek with chapter marks, ±10 s, previous and next, speed,
+   subtitles, quality, volume, loop, skip sponsors, ✦ Ask, keyboard keys, three sizes.
+7. **Click to go there**: space, room or folder, tab, then scroll to the video.
+
+## What Forca already has
+
+- Main tells the renderer when a page starts or stops making sound
+  (`browser-state-ipc-bridge.ts`). The store keeps it in `browserAudiblePageIds`. Tab mute
+  already works (`setBrowserTabAudioMuted`).
+- The YouTube panel (`fleet/plans/youtube.md`) already reads the video's title, chapters,
+  transcript and current time.
+- Focus sounds (`fleet/plans/focus-tools.md`) are made by Forca, not by a page.
+
+## How it could be built (to check in step 1)
+
+- **What plays**: a small script in each page reads `navigator.mediaSession.metadata` (title,
+  artist, cover) and the playing `<video>`/`<audio>` element (time, length, paused). Sites that
+  do not set metadata fall back to the tab title and favicon.
+- **Control**: send play, pause, seek, speed and volume to that element. Previous and next use the
+  page's own media session actions when the site has them.
+- **Mini player over all apps**: Chromium's own picture-in-picture shows the real video in a
+  window that stays on top of every app. Its built-in controls are few. Check whether Electron
+  supports Document picture-in-picture (our own controls in that window). If not, show our own
+  small always-on-top window for the controls, next to the native video window.
+- **macOS Now Playing and media keys**: Chromium reports the page's media session to macOS. Check
+  that this works in Forca's `<webview>` tabs, and that clicking it focuses the right tab.
+- **Pages that sleep**: a tab that plays sound is already kept awake (`browser-guest-idle-protection.ts`).
+
+## Decisions (2026-12-17)
+
+- **Rail: B + A.** The rail shows the video's picture (or album cover) with a red ring that fills
+  as it plays. Hovering it opens the card with controls (A's card). Clicking it opens the space and
+  the page. It shows only while something plays or is paused.
+- **More places: 2 + 3.** The playing tab's sidebar row gets sound bars and a mute button. The
+  space that plays gets a red dot in the workspace dock.
+- **Mini player: A and B.** Video gets a window over all apps; sound only gets a small pill near
+  the top of the screen.
+- **Mini player controls: A.** Controls on hover plus a ⋯ menu (speed, quality, subtitles, loop,
+  skip sponsors, always on top, open the YouTube panel). Chapter marks on the time line. Keys:
+  space, ← →, ↑ ↓, < >, C, M, N.
+- No sidebar card (section 1): the rail covers it.
+- Not picked yet, using the marked defaults until told otherwise: audio cards (2A music, 2B
+  podcast, 2C Focus sounds share the card), two at once (4A stacked cards), click to go there (7).
+
+## Build steps
+
+1. **What plays, everywhere.** Main keeps a "now playing" list per page: title, artist, cover,
+   time, length, paused, and which space and tab. A small script in each page reads the media
+   session and the playing element. Controls: play, pause, seek, speed, volume, previous, next.
+   Spike first: Document picture-in-picture in Electron, and macOS Now Playing from `<webview>`.
+2. **Rail button + hover card.** Picture with progress ring; card with controls; click goes to the
+   space, tab and video.
+3. **Sidebar row and dock dot.** Sound bars and mute on the tab's row; red dot on the space.
+4. **Mini player.** Video window over all apps with hover controls and the ⋯ menu; sound pill for
+   audio. Click the title goes to the page and closes the mini player.
+5. **Audio cards and two at once.** Music, podcast and Focus sound shapes; stacked cards.
+
+## Open questions for the user
+
+- Should leaving a playing video tab open the mini player by itself? Default: off.
+- Should starting a new video pause the old one? Default: on.

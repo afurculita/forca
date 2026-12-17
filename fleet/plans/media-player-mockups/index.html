@@ -1,0 +1,2151 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Now playing + mini player — prototypes</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 18px 22px 60px;
+        background: #0b0b0f;
+        color: #e8e8ee;
+        font:
+          13px/1.45 system-ui,
+          sans-serif;
+      }
+      h1 {
+        font-size: 18px;
+        margin: 0 0 4px;
+      }
+      h2 {
+        font-size: 15px;
+        margin: 30px 0 2px;
+      }
+      p.sub {
+        margin: 0 0 12px;
+        color: #9a9aa6;
+        font-size: 12.5px;
+        max-width: 900px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 16px;
+      }
+      .v {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .lab {
+        font-size: 12px;
+        font-weight: 650;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .lab .k {
+        display: inline-grid;
+        place-items: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        font-size: 11px;
+        color: #fff;
+        background: linear-gradient(135deg, #ff4e45, #b3261e);
+      }
+      .lab .pick {
+        margin-left: auto;
+        font-size: 10.5px;
+        font-weight: 600;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #ff4e45, #ff9f43);
+        color: #fff;
+      }
+      .note {
+        font-size: 11.5px;
+        color: #9a9aa6;
+      }
+      /* app frame */
+      .scr {
+        --ink: #ececf3;
+        --dim: #9b8f8c;
+        --line: rgba(255, 255, 255, 0.08);
+        --side: #2a1513;
+        --pane: #141214;
+        position: relative;
+        height: 330px;
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--pane);
+        border: 1px solid #2a2a36;
+        color: var(--ink);
+        font-size: 11.5px;
+        display: flex;
+        flex-direction: column;
+      }
+      .scr.tall {
+        height: 400px;
+      }
+      .top {
+        height: 28px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 10px;
+        background: #1b1719;
+        border-bottom: 1px solid var(--line);
+        flex: none;
+      }
+      .dots {
+        display: flex;
+        gap: 5px;
+      }
+      .dots i {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        display: block;
+      }
+      .dots i:nth-child(1) {
+        background: #ff5f57;
+      }
+      .dots i:nth-child(2) {
+        background: #febc2e;
+      }
+      .dots i:nth-child(3) {
+        background: #28c840;
+      }
+      .grow {
+        flex: 1;
+      }
+      .body {
+        flex: 1;
+        display: flex;
+        min-height: 0;
+        position: relative;
+      }
+      .side {
+        width: 178px;
+        background: linear-gradient(180deg, #3a1714, #24100f);
+        border-right: 1px solid var(--line);
+        padding: 8px 7px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex: none;
+        position: relative;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 20px;
+        padding: 0 5px;
+        border-radius: 6px;
+        color: #e6d9d6;
+        white-space: nowrap;
+        overflow: hidden;
+        font-size: 11px;
+      }
+      .row .ic {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        background: #5a3a36;
+        flex: none;
+      }
+      .row.on {
+        background: rgba(255, 255, 255, 0.09);
+      }
+      .row .t {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .main {
+        flex: 1;
+        position: relative;
+        overflow: hidden;
+      }
+      .lines {
+        position: absolute;
+        inset: 12px;
+        background: repeating-linear-gradient(0deg, #1e1b1f 0 10px, transparent 10px 20px);
+        border-radius: 6px;
+      }
+      .dock {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 5px 4px 2px;
+      }
+      .dock .sp {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        display: grid;
+        place-items: center;
+        font-size: 13px;
+        position: relative;
+      }
+      .dock .sp.cur {
+        background: rgba(255, 255, 255, 0.14);
+      }
+      .dock .tray {
+        display: flex;
+        gap: 3px;
+        padding: 3px;
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.25);
+        margin: 0 auto;
+      }
+      .yt {
+        display: inline-grid;
+        place-items: center;
+        width: 16px;
+        height: 11px;
+        border-radius: 3px;
+        background: #ff0033;
+        flex: none;
+      }
+      .yt:after {
+        content: '';
+        border-left: 5px solid #fff;
+        border-top: 3px solid transparent;
+        border-bottom: 3px solid transparent;
+        margin-left: 1px;
+      }
+      .thumb {
+        border-radius: 6px;
+        background: linear-gradient(135deg, #0d2b3a, #1f6f8b 45%, #7be0c3);
+        flex: none;
+        position: relative;
+        overflow: hidden;
+      }
+      .thumb:after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(circle at 30% 45%, rgba(255, 255, 255, 0.55) 0 3px, transparent 4px),
+          radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.4) 0 2px, transparent 3px);
+      }
+      .thumb.pod {
+        background: linear-gradient(135deg, #f7b733, #fc4a1a);
+      }
+      .thumb.music {
+        background: linear-gradient(135deg, #1db954, #0b3d20);
+      }
+      .card {
+        background: rgba(70, 28, 24, 0.75);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 11px;
+        padding: 8px;
+        backdrop-filter: blur(12px);
+      }
+      .ttl {
+        font-weight: 650;
+        font-size: 11px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .by {
+        font-size: 10px;
+        color: #c9b4b0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .cb {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: rgba(255, 255, 255, 0.12);
+        font-size: 9px;
+        flex: none;
+      }
+      .cb.big {
+        width: 26px;
+        height: 26px;
+        background: rgba(255, 255, 255, 0.2);
+      }
+      .cb.ghost {
+        background: transparent;
+      }
+      .bar {
+        height: 3px;
+        border-radius: 2px;
+        background: rgba(255, 255, 255, 0.16);
+        position: relative;
+        overflow: hidden;
+      }
+      .bar i {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 38%;
+        background: #ff4e45;
+        border-radius: 2px;
+      }
+      .eq {
+        display: inline-flex;
+        gap: 1.5px;
+        align-items: flex-end;
+        height: 9px;
+      }
+      .eq i {
+        height: 6px;
+        width: 2px;
+        background: #ff6b5e;
+        border-radius: 1px;
+        animation: eq 0.9s ease-in-out infinite;
+      }
+      .eq i:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      .eq i:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+      @keyframes eq {
+        0%,
+        100% {
+          height: 3px;
+        }
+        50% {
+          height: 9px;
+        }
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 rgba(255, 78, 69, 0.6);
+        }
+        50% {
+          box-shadow: 0 0 0 3px rgba(255, 78, 69, 0);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+        }
+      }
+      .pip {
+        position: absolute;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: #000;
+      }
+      .pip .vid {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, #0d2b3a, #1f6f8b 45%, #7be0c3);
+      }
+      .pip .ov {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          180deg,
+          rgba(0, 0, 0, 0.55),
+          transparent 35%,
+          transparent 55%,
+          rgba(0, 0, 0, 0.75)
+        );
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 7px 8px;
+      }
+      .pip .ctl {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-size: 10px;
+        background: rgba(255, 255, 255, 0.14);
+      }
+      .desk {
+        background: radial-gradient(circle at 20% 20%, #3b4a7a, #151a2c 60%);
+      }
+      .win {
+        position: absolute;
+        border-radius: 9px;
+        background: #1e1e24;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      }
+      .menubar {
+        height: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 10px;
+        background: rgba(20, 20, 28, 0.6);
+        font-size: 10.5px;
+        backdrop-filter: blur(8px);
+      }
+      .cursor {
+        position: absolute;
+        width: 0;
+        height: 0;
+        border-left: 6px solid #fff;
+        border-bottom: 9px solid transparent;
+        transform: rotate(-20deg);
+        filter: drop-shadow(0 1px 1px #000);
+      }
+      .tag {
+        position: absolute;
+        font-size: 9.5px;
+        padding: 2px 6px;
+        border-radius: 5px;
+        background: #ffd84d;
+        color: #222;
+        font-weight: 650;
+        white-space: nowrap;
+      }
+      .kbd {
+        font:
+          10px ui-monospace,
+          monospace;
+        padding: 1px 4px;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: #0b0b0fee;
+        padding: 8px 0;
+        margin: 0 0 6px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 12px;
+      }
+      .nav a {
+        color: #ffb3ab;
+        text-decoration: none;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: #2a1513;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Now playing + mini player</h1>
+    <p class="sub">
+      When a page in <b>any space</b> plays video or sound, Forca shows it in one place you can
+      always see, and lets you control it without going there. A floating mini player can sit over
+      everything, even other apps. Clicking the card or the mini player opens the space and the page
+      that is playing. Everything below is a prototype: pick one variant per section.
+    </p>
+    <div class="nav">
+      <a href="#s1">1 · Sidebar card</a><a href="#s1b">1b · Left rail</a><a href="#s2">2 · Audio</a
+      ><a href="#s3">3 · More places</a><a href="#s4">4 · Several at once</a
+      ><a href="#s5">5 · Mini player</a><a href="#s6">6 · Mini player controls</a
+      ><a href="#s7">7 · Click to go there</a>
+    </div>
+
+    <!-- ================= 1. SIDEBAR CARD ================= -->
+    <h2 id="s1">1 · The sidebar card (video)</h2>
+    <p class="sub">
+      Your screenshot is variant A. It sits right above the space dock, so it stays put when you
+      switch spaces.
+    </p>
+    <div class="grid">
+      <div class="v">
+        <div class="lab">
+          <span class="k">A</span>Card above the dock (your screenshot)<span class="pick"
+            >my pick</span
+          >
+        </div>
+        <div class="scr">
+          <div class="top">
+            <div class="dots"><i></i><i></i><i></i></div>
+          </div>
+          <div class="body">
+            <div class="side">
+              <div class="row">
+                <span class="ic"></span><span class="t">Domain Reseller Programs</span>
+              </div>
+              <div class="row">
+                <span class="ic"></span><span class="t">Authentication – Core API</span>
+              </div>
+              <div class="row on">
+                <span class="ic" style="background: #ff7a1a"></span
+                ><span class="t">Realtime Register</span>
+              </div>
+              <div class="row"><span class="ic"></span><span class="t">[OTE] Login</span></div>
+              <div class="card" style="margin-top: auto">
+                <div style="display: flex; align-items: center">
+                  <span class="ttl" style="flex: 1">The Physics of A.I. – YouTube</span
+                  ><span style="opacity: 0.7">✕</span>
+                </div>
+                <div style="display: flex; gap: 7px; align-items: center; margin: 7px 0">
+                  <div class="thumb" style="width: 40px; height: 24px"></div>
+                  <div style="min-width: 0">
+                    <div class="ttl">The Physics of A.I.</div>
+                    <div class="by">ScienceClic English</div>
+                  </div>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between">
+                  <span class="yt"></span><span class="cb big">▶</span
+                  ><span style="font-size: 11px">🔊</span>
+                </div>
+              </div>
+              <div class="dock">
+                <span class="sp">◫</span
+                ><span class="tray"
+                  ><span class="sp">📁</span><span class="sp">🏠</span><span class="sp">🛍</span
+                  ><span class="sp">📽</span><span class="sp cur">🐶</span></span
+                ><span class="sp">▥</span>
+              </div>
+            </div>
+            <div class="main"><div class="lines"></div></div>
+          </div>
+        </div>
+        <div class="note">
+          Close (✕) only hides the card; the page keeps playing. Play/pause and mute work without
+          leaving the space you are in. Same look as the screenshot, plus a thin progress line when
+          you hover.
+        </div>
+      </div>
+
+      <div class="v">
+        <div class="lab"><span class="k">B</span>Slim strip in the dock</div>
+        <div class="scr">
+          <div class="top">
+            <div class="dots"><i></i><i></i><i></i></div>
+          </div>
+          <div class="body">
+            <div class="side">
+              <div class="row">
+                <span class="ic"></span><span class="t">Domain Reseller Programs</span>
+              </div>
+              <div class="row on">
+                <span class="ic" style="background: #ff7a1a"></span
+                ><span class="t">Realtime Register</span>
+              </div>
+              <div class="row"><span class="ic"></span><span class="t">[OTE] Login</span></div>
+              <div
+                style="
+                  margin-top: auto;
+                  display: flex;
+                  align-items: center;
+                  gap: 6px;
+                  padding: 5px 6px;
+                  border-radius: 9px;
+                  background: rgba(0, 0, 0, 0.28);
+                "
+              >
+                <div class="thumb" style="width: 26px; height: 16px; border-radius: 4px"></div>
+                <div style="min-width: 0; flex: 1">
+                  <div class="ttl" style="font-size: 10.5px">The Physics of A.I.</div>
+                  <div class="bar" style="margin-top: 3px"><i></i></div>
+                </div>
+                <span class="cb ghost">⏸</span>
+              </div>
+              <div class="dock">
+                <span class="sp">◫</span
+                ><span class="tray"
+                  ><span class="sp">📁</span><span class="sp">🏠</span><span class="sp">🛍</span
+                  ><span class="sp">📽</span><span class="sp cur">🐶</span></span
+                ><span class="sp">▥</span>
+              </div>
+            </div>
+            <div class="main"><div class="lines"></div></div>
+          </div>
+        </div>
+        <div class="note">
+          One line, about a third of A's height. Hover grows it into A. Good if the sidebar list is
+          long.
+        </div>
+      </div>
+
+      <div class="v">
+        <div class="lab"><span class="k">C</span>Live picture in the card</div>
+        <div class="scr">
+          <div class="top">
+            <div class="dots"><i></i><i></i><i></i></div>
+          </div>
+          <div class="body">
+            <div class="side">
+              <div class="row">
+                <span class="ic"></span><span class="t">Domain Reseller Programs</span>
+              </div>
+              <div class="row on">
+                <span class="ic" style="background: #ff7a1a"></span
+                ><span class="t">Realtime Register</span>
+              </div>
+              <div
+                style="
+                  margin-top: auto;
+                  border-radius: 11px;
+                  overflow: hidden;
+                  position: relative;
+                  height: 96px;
+                  border: 1px solid rgba(255, 255, 255, 0.12);
+                "
+              >
+                <div class="thumb" style="position: absolute; inset: 0; border-radius: 0"></div>
+                <div
+                  style="
+                    position: absolute;
+                    inset: 0;
+                    background: linear-gradient(180deg, transparent 40%, rgba(0, 0, 0, 0.8));
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: flex-end;
+                    padding: 6px 7px;
+                  "
+                >
+                  <div class="ttl">The Physics of A.I.</div>
+                  <div style="display: flex; align-items: center; gap: 6px; margin-top: 4px">
+                    <span class="cb">⏮</span><span class="cb big">⏸</span><span class="cb">⏭</span
+                    ><span class="grow"></span
+                    ><span style="font-size: 10px; opacity: 0.8">12:04</span>
+                  </div>
+                  <div class="bar" style="margin-top: 4px"><i></i></div>
+                </div>
+              </div>
+              <div class="dock">
+                <span class="sp">◫</span
+                ><span class="tray"
+                  ><span class="sp">📁</span><span class="sp">🏠</span><span class="sp">🛍</span
+                  ><span class="sp">📽</span><span class="sp cur">🐶</span></span
+                ><span class="sp">▥</span>
+              </div>
+            </div>
+            <div class="main"><div class="lines"></div></div>
+          </div>
+        </div>
+        <div class="note">
+          The card shows the moving video (a small live copy, a few frames a second). Feels like a
+          tiny TV in the sidebar. Costs some CPU; falls back to the still thumbnail when the battery
+          is low.
+        </div>
+      </div>
+
+      <div class="v">
+        <div class="lab"><span class="k">D</span>Space icon glows, card on hover</div>
+        <div class="scr">
+          <div class="top">
+            <div class="dots"><i></i><i></i><i></i></div>
+          </div>
+          <div class="body">
+            <div class="side">
+              <div class="row">
+                <span class="ic"></span><span class="t">Domain Reseller Programs</span>
+              </div>
+              <div class="row on">
+                <span class="ic" style="background: #ff7a1a"></span
+                ><span class="t">Realtime Register</span>
+              </div>
+              <div
+                class="card"
+                style="
+                  position: absolute;
+                  left: 52px;
+                  bottom: 34px;
+                  width: 150px;
+                  z-index: 2;
+                  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+                "
+              >
+                <div style="display: flex; gap: 7px; align-items: center">
+                  <div class="thumb" style="width: 38px; height: 22px"></div>
+                  <div style="min-width: 0">
+                    <div class="ttl">The Physics of A.I.</div>
+                    <div class="by">in 📽 Movies</div>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 6px; justify-content: center; margin-top: 6px">
+                  <span class="cb">⏪</span><span class="cb big">⏸</span><span class="cb">⏩</span
+                  ><span class="cb">🔊</span>
+                </div>
+              </div>
+              <div class="dock">
+                <span class="sp">◫</span
+                ><span class="tray"
+                  ><span class="sp">📁</span><span class="sp">🏠</span><span class="sp">🛍</span
+                  ><span
+                    class="sp"
+                    style="background: rgba(255, 78, 69, 0.25); animation: pulse 1.6s infinite"
+                    >📽<span
+                      class="eq"
+                      style="
+                        position: absolute;
+                        right: -2px;
+                        bottom: -2px;
+                        background: #2a1513;
+                        border-radius: 3px;
+                        padding: 1px;
+                      "
+                      ><i></i><i></i><i></i></span></span
+                  ><span class="sp cur">🐶</span></span
+                ><span class="sp">▥</span>
+              </div>
+            </div>
+            <div class="main"><div class="lines"></div></div>
+          </div>
+        </div>
+        <div class="note">
+          No card takes room. The space that plays gets small moving sound bars. Hover the icon to
+          get the controls. Quietest option, but easy to miss.
+        </div>
+      </div>
+    </div>
+    <!-- ================= 1b. RAIL ================= -->
+    <style>
+      .app {
+        --rail: #1d1a19;
+        --sb: #2a2523;
+        position: relative;
+        height: 440px;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #2a2a36;
+        display: flex;
+        font-size: 11px;
+        color: #e9e4e1;
+        background: #151313;
+      }
+      .rail {
+        width: 34px;
+        flex: none;
+        background: var(--rail);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 9px;
+        padding: 10px 0 8px;
+        border-right: 1px solid rgba(255, 255, 255, 0.06);
+        position: relative;
+      }
+      .rail .ri {
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        display: grid;
+        place-items: center;
+        color: #a8a09c;
+        font-size: 11px;
+        position: relative;
+      }
+      .rail .ri.on {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+      }
+      .rail .gap {
+        flex: 1;
+      }
+      .rail .av {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #3a3533;
+        display: grid;
+        place-items: center;
+        font-size: 9px;
+      }
+      .sb {
+        width: 200px;
+        flex: none;
+        background: var(--sb);
+        display: flex;
+        flex-direction: column;
+        padding: 8px;
+        gap: 5px;
+        position: relative;
+      }
+      .sb .srch {
+        height: 22px;
+        border-radius: 7px;
+        background: rgba(255, 255, 255, 0.06);
+        display: flex;
+        align-items: center;
+        padding: 0 7px;
+        color: #9d9592;
+        font-size: 10px;
+      }
+      .sb .ws {
+        border-radius: 9px;
+        background: linear-gradient(180deg, #1f3b37, #22302d);
+        padding: 7px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .sb .ws .start {
+        height: 20px;
+        border-radius: 6px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        font-size: 9.5px;
+        color: #a9b8b4;
+        display: flex;
+        align-items: center;
+        padding: 0 6px;
+      }
+      .sb .h {
+        font-size: 9px;
+        letter-spacing: 0.06em;
+        color: #8f8784;
+        margin-top: 4px;
+      }
+      .sb .ln {
+        height: 15px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        color: #d9d2cf;
+        font-size: 10px;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .sb .ln .dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #e0a526;
+        flex: none;
+      }
+      .sb .build {
+        margin-top: auto;
+        height: 24px;
+        border-radius: 7px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 8px;
+        font-weight: 600;
+        font-size: 10.5px;
+      }
+      .sb .wsd {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        padding-top: 4px;
+      }
+      .sb .wsd .w {
+        width: 17px;
+        height: 17px;
+        border-radius: 5px;
+        background: #3b3431;
+        flex: none;
+        display: grid;
+        place-items: center;
+        font-size: 9px;
+      }
+      .sb .wsd .w.cur {
+        outline: 1.5px solid #8fb6ae;
+      }
+      .pane2 {
+        flex: 1;
+        position: relative;
+      }
+      .fly {
+        position: absolute;
+        z-index: 3;
+        width: 196px;
+        border-radius: 12px;
+        background: rgba(58, 26, 22, 0.96);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+        padding: 9px;
+      }
+      .ring {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        padding: 2px;
+        background: conic-gradient(#ff4e45 0 38%, rgba(255, 255, 255, 0.15) 38%);
+      }
+      .ring > div {
+        width: 100%;
+        height: 100%;
+        border-radius: 5px;
+      }
+    </style>
+    <h2 id="s1b">1b · In the left rail</h2>
+    <p class="sub">
+      The rail is always visible, in every space, even when the sidebar is closed. That makes it the
+      most stable home for "something is playing". These frames copy the real layout: rail,
+      workspace card, Build button, workspace dock.
+    </p>
+    <div class="grid">
+      <div class="v">
+        <div class="lab">
+          <span class="k">A</span>Sound icon in the rail, card on hover<span class="pick"
+            >my pick</span
+          >
+        </div>
+        <div class="app">
+          <div class="rail">
+            <span class="ri on">◈</span><span class="ri">🔔</span><span class="ri">☰</span
+            ><span class="ri">◍</span><span class="ri">▦</span><span class="ri">⧉</span
+            ><span class="ri">▢</span><span class="ri">⋯</span><span class="gap"></span>
+            <span class="ri" style="background: rgba(255, 78, 69, 0.22)"
+              ><span class="eq"><i></i><i></i><i></i></span></span
+            ><span class="ri">◎</span><span class="ri">⫼</span><span class="av">F</span>
+          </div>
+          <div class="fly" style="left: 38px; bottom: 84px">
+            <div style="display: flex; align-items: center; gap: 6px">
+              <span class="yt"></span><span class="ttl" style="flex: 1">The Physics of A.I.</span
+              ><span style="opacity: 0.7">⧉</span>
+            </div>
+            <div style="display: flex; gap: 7px; align-items: center; margin: 7px 0">
+              <div class="thumb" style="width: 52px; height: 30px"></div>
+              <div style="min-width: 0">
+                <div class="by">ScienceClic English</div>
+                <div class="by">in 🌀 forca · Learning</div>
+              </div>
+            </div>
+            <div class="bar"><i></i></div>
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-top: 6px;
+              "
+            >
+              <span class="cb ghost">⏪</span><span class="cb big">⏸</span
+              ><span class="cb ghost">⏩</span><span class="cb ghost">🔊</span>
+            </div>
+          </div>
+          <div class="sb">
+            <div class="srch">⌕ Search</div>
+            <div class="ws">
+              <b>🌀 forca</b>
+              <div class="start">⌕ Start a task, open a URL…</div>
+            </div>
+            <div class="h">WORK</div>
+            <div class="ln"><span class="dot"></span>LOCAL-365 Wikipedia images</div>
+            <div class="ln"><span class="dot"></span>LOCAL-372 Link routing 2</div>
+            <div class="h">TABS</div>
+            <div class="ln">▤ Orca tab layouts review</div>
+            <div class="ln">▤ Sidebar only tabs draft</div>
+            <div class="build">✳ Build</div>
+            <div class="wsd">
+              <span class="w">▤</span><span class="w cur">🌀</span><span class="w">🏠</span
+              ><span class="w">📚</span><span class="w">🥑</span><span class="w">⭐</span
+              ><span style="margin-left: auto; color: #9d9592; font-size: 9.5px">All 38</span>
+            </div>
+          </div>
+          <div class="pane2"><div class="lines"></div></div>
+        </div>
+        <div class="note">
+          A new icon joins the bottom group (above Focus ◎) only while something plays or is paused.
+          Its bars move with the sound. Hover shows the card; click the icon goes to the page; ⧉
+          pops out the mini player. Gone when nothing plays.
+        </div>
+      </div>
+
+      <div class="v">
+        <div class="lab"><span class="k">B</span>Cover in the rail with a progress ring</div>
+        <div class="app">
+          <div class="rail">
+            <span class="ri on">◈</span><span class="ri">🔔</span><span class="ri">☰</span
+            ><span class="ri">◍</span><span class="ri">▦</span><span class="ri">⧉</span
+            ><span class="ri">▢</span><span class="ri">⋯</span><span class="gap"></span>
+            <div class="ring" title="The Physics of A.I.">
+              <div class="thumb" style="width: 100%; height: 100%; border-radius: 5px"></div>
+            </div>
+            <span class="ri">◎</span><span class="ri">⫼</span><span class="av">F</span>
+          </div>
+          <div class="sb">
+            <div class="srch">⌕ Search</div>
+            <div class="ws">
+              <b>🌀 forca</b>
+              <div class="start">⌕ Start a task, open a URL…</div>
+            </div>
+            <div class="h">WORK</div>
+            <div class="ln"><span class="dot"></span>LOCAL-365 Wikipedia images</div>
+            <div class="h">TABS</div>
+            <div class="ln">▤ Orca tab layouts review</div>
+            <div class="build">✳ Build</div>
+            <div class="wsd">
+              <span class="w">▤</span><span class="w cur">🌀</span><span class="w">🏠</span
+              ><span class="w">📚</span><span class="w">🥑</span
+              ><span style="margin-left: auto; color: #9d9592; font-size: 9.5px">All 38</span>
+            </div>
+          </div>
+          <div class="pane2">
+            <div class="lines"></div>
+            <span class="tag" style="left: -198px; bottom: 104px"
+              >← ring fills as the video plays</span
+            >
+          </div>
+        </div>
+        <div class="note">
+          The video's own picture (or the album cover) sits in the rail, framed by a red ring that
+          fills as it plays. Hover dims it and shows ⏸ on top; click the ⏸ pauses, click the edge
+          goes to the page. More personal than an icon.
+        </div>
+      </div>
+
+      <div class="v">
+        <div class="lab"><span class="k">C</span>Tall mini player in the empty rail space</div>
+        <div class="app">
+          <div class="rail">
+            <span class="ri on">◈</span><span class="ri">🔔</span><span class="ri">☰</span
+            ><span class="ri">◍</span><span class="ri">▦</span><span class="ri">⧉</span
+            ><span class="ri">▢</span><span class="ri">⋯</span><span class="gap"></span>
+            <div
+              style="
+                width: 26px;
+                border-radius: 9px;
+                background: rgba(255, 78, 69, 0.14);
+                border: 1px solid rgba(255, 78, 69, 0.3);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 6px;
+                padding: 4px 0 6px;
+              "
+            >
+              <div class="thumb" style="width: 20px; height: 20px; border-radius: 5px"></div>
+              <span style="font-size: 10px">⏸</span>
+              <div
+                style="
+                  width: 3px;
+                  height: 36px;
+                  border-radius: 2px;
+                  background: rgba(255, 255, 255, 0.15);
+                  position: relative;
+                "
+              >
+                <div
+                  style="
+                    position: absolute;
+                    left: 0;
+                    right: 0;
+                    top: 0;
+                    height: 38%;
+                    background: #ff4e45;
+                    border-radius: 2px;
+                  "
+                ></div>
+              </div>
+              <span style="font-size: 9px">⏩</span><span style="font-size: 9px">🔊</span>
+            </div>
+            <span class="ri">◎</span><span class="ri">⫼</span><span class="av">F</span>
+          </div>
+          <div class="sb">
+            <div class="srch">⌕ Search</div>
+            <div class="ws">
+              <b>🌀 forca</b>
+              <div class="start">⌕ Start a task, open a URL…</div>
+            </div>
+            <div class="h">WORK</div>
+            <div class="ln"><span class="dot"></span>LOCAL-365 Wikipedia images</div>
+            <div class="h">TABS</div>
+            <div class="ln">▤ Orca tab layouts review</div>
+            <div class="build">✳ Build</div>
+            <div class="wsd">
+              <span class="w">▤</span><span class="w cur">🌀</span><span class="w">🏠</span
+              ><span class="w">📚</span><span class="w">🥑</span
+              ><span style="margin-left: auto; color: #9d9592; font-size: 9.5px">All 38</span>
+            </div>
+          </div>
+          <div class="pane2"><div class="lines"></div></div>
+        </div>
+        <div class="note">
+          The rail has a lot of empty room in the middle. A thin upright player lives there:
+          picture, pause, a vertical time line you can drag, skip, volume. Controls with no hover
+          needed.
+        </div>
+      </div>
+
+      <div class="v">
+        <div class="lab"><span class="k">D</span>A "Playing" rail page</div>
+        <div class="app">
+          <div class="rail">
+            <span class="ri">◈</span><span class="ri">🔔</span><span class="ri">☰</span
+            ><span class="ri">◍</span><span class="ri">▦</span><span class="ri">⧉</span
+            ><span class="ri">▢</span
+            ><span class="ri on"
+              >♫<span
+                style="
+                  position: absolute;
+                  right: -1px;
+                  top: -1px;
+                  width: 6px;
+                  height: 6px;
+                  border-radius: 50%;
+                  background: #ff4e45;
+                "
+              ></span></span
+            ><span class="ri">⋯</span><span class="gap"></span><span class="ri">◎</span
+            ><span class="ri">⫼</span><span class="av">F</span>
+          </div>
+          <div class="sb" style="gap: 6px">
+            <b style="font-size: 12px">Playing</b>
+            <div class="fly" style="position: static; width: auto; box-shadow: none">
+              <div class="thumb" style="height: 84px; border-radius: 7px"></div>
+              <div class="ttl" style="margin-top: 6px">The Physics of A.I.</div>
+              <div class="by">ScienceClic · 🌀 forca</div>
+              <div class="bar" style="margin: 6px 0"><i></i></div>
+              <div style="display: flex; justify-content: space-between">
+                <span class="cb ghost">⏪</span><span class="cb big">⏸</span
+                ><span class="cb ghost">⏩</span><span class="cb ghost">⧉</span>
+              </div>
+            </div>
+            <div class="h">ALSO PLAYING</div>
+            <div class="ln">
+              <span class="thumb music" style="width: 12px; height: 12px; border-radius: 3px"></span
+              >Midnight City · 🏠 Home<span style="margin-left: auto">▶</span>
+            </div>
+            <div class="h">PAUSED, NOT FINISHED</div>
+            <div class="ln">
+              <span class="thumb pod" style="width: 12px; height: 12px; border-radius: 3px"></span
+              >Ep. 212 · 38 min left
+            </div>
+            <div class="ln"><span class="yt"></span>Attention is all… · 4:12</div>
+            <div class="h">FOCUS SOUND</div>
+            <div class="ln">🌧 Rain · off</div>
+          </div>
+          <div class="pane2"><div class="lines"></div></div>
+        </div>
+        <div class="note">
+          A rail button opens a full sidebar page for all media in all spaces: what plays, what else
+          plays, what you paused and did not finish, and Focus sounds. Shows a red dot when
+          something plays. Best if you use media a lot; works together with A.
+        </div>
+      </div>
+
+      <div class="v">
+        <div class="lab">
+          <span class="k">E</span>Card above Build (sidebar 1A in the real layout)
+        </div>
+        <div class="app">
+          <div class="rail">
+            <span class="ri on">◈</span><span class="ri">🔔</span><span class="ri">☰</span
+            ><span class="ri">◍</span><span class="ri">▦</span><span class="ri">⧉</span
+            ><span class="ri">▢</span><span class="ri">⋯</span><span class="gap"></span
+            ><span class="ri">◎</span><span class="ri">⫼</span><span class="av">F</span>
+          </div>
+          <div class="sb">
+            <div class="srch">⌕ Search</div>
+            <div class="ws">
+              <b>🌀 forca</b>
+              <div class="start">⌕ Start a task, open a URL…</div>
+            </div>
+            <div class="h">WORK</div>
+            <div class="ln"><span class="dot"></span>LOCAL-365 Wikipedia images</div>
+            <div class="h">TABS</div>
+            <div class="ln">▤ Orca tab layouts review</div>
+            <div class="card" style="margin-top: auto">
+              <div style="display: flex; align-items: center">
+                <span class="ttl" style="flex: 1">The Physics of A.I. – YouTube</span
+                ><span style="opacity: 0.7">✕</span>
+              </div>
+              <div style="display: flex; gap: 7px; align-items: center; margin: 6px 0">
+                <div class="thumb" style="width: 40px; height: 24px"></div>
+                <div style="min-width: 0">
+                  <div class="ttl">The Physics of A.I.</div>
+                  <div class="by">ScienceClic English</div>
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; justify-content: space-between">
+                <span class="yt"></span><span class="cb big">⏸</span><span>🔊</span>
+              </div>
+            </div>
+            <div class="build" style="margin-top: 0">✳ Build</div>
+            <div class="wsd">
+              <span class="w">▤</span><span class="w cur">🌀</span><span class="w">🏠</span
+              ><span class="w">📚</span><span class="w">🥑</span
+              ><span style="margin-left: auto; color: #9d9592; font-size: 9.5px">All 38</span>
+            </div>
+          </div>
+          <div class="pane2"><div class="lines"></div></div>
+        </div>
+        <div class="note">
+          Your screenshot's card placed in today's sidebar, between the lists and the Build button.
+          Pushes the lists up by about 90 px while it shows. With the sidebar closed, the rail icon
+          (A) takes over.
+        </div>
+      </div>
+
+      <div class="v">
+        <div class="lab"><span class="k">F</span>Rail + sidebar closed</div>
+        <div class="app">
+          <div class="rail">
+            <span class="ri on">◈</span><span class="ri">🔔</span><span class="ri">☰</span
+            ><span class="ri">◍</span><span class="ri">▦</span><span class="ri">⧉</span
+            ><span class="ri">▢</span><span class="ri">⋯</span><span class="gap"></span>
+            <div class="ring">
+              <div class="thumb" style="width: 100%; height: 100%; border-radius: 5px"></div>
+            </div>
+            <span class="ri">◎</span><span class="ri">⫼</span><span class="av">F</span>
+          </div>
+          <div class="pane2" style="background: #000">
+            <div
+              class="thumb"
+              style="position: absolute; inset: 14px 14px 30px; border-radius: 6px; opacity: 0.25"
+            ></div>
+            <div class="pip" style="right: 12px; bottom: 12px; width: 170px; height: 96px">
+              <div class="vid"></div>
+              <div class="ov">
+                <div class="ctl">
+                  <span class="chip">🌀 forca</span><span class="grow"></span>↗ ✕
+                </div>
+                <div class="ctl" style="justify-content: center; gap: 12px">
+                  <span>⏪</span><span>⏸</span><span>⏩</span>
+                </div>
+                <div class="bar"><i></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="note">
+          Full-width work with the sidebar hidden: only the rail's cover ring says something plays.
+          The mini player (section 5) can float in the corner at the same time.
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 2. AUDIO ================= -->
+    <h2 id="s2">2 · Audio (music, podcasts, Focus sounds)</h2>
+    <p class="sub">
+      Same card, shaped for sound: square cover, artist, and a skip-15s pair for podcasts. Forca's
+      own Focus sounds (rain, brown, white noise) use the same card, so there is one place for
+      everything that makes noise.
+    </p>
+    <div class="grid">
+      <div class="v">
+        <div class="lab"><span class="k">A</span>Music card<span class="pick">my pick</span></div>
+        <div class="scr" style="height: 230px">
+          <div class="body">
+            <div class="side" style="width: 210px; padding: 10px">
+              <div class="card" style="margin-top: auto">
+                <div style="display: flex; gap: 8px; align-items: center">
+                  <div class="thumb music" style="width: 38px; height: 38px"></div>
+                  <div style="min-width: 0; flex: 1">
+                    <div class="ttl">Midnight City</div>
+                    <div class="by">M83 · open.spotify.com</div>
+                  </div>
+                  <span class="eq"><i></i><i></i><i></i></span>
+                </div>
+                <div class="bar" style="margin: 8px 0 3px">
+                  <i style="width: 62%; background: #1db954"></i>
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    font-size: 9.5px;
+                    color: #c9b4b0;
+                  "
+                >
+                  <span>2:31</span><span>4:03</span>
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 10px;
+                    margin-top: 4px;
+                  "
+                >
+                  <span class="cb ghost">⏮</span><span class="cb big">⏸</span
+                  ><span class="cb ghost">⏭</span>
+                </div>
+              </div>
+              <div class="dock">
+                <span class="tray"
+                  ><span class="sp">📁</span><span class="sp">🏠</span
+                  ><span class="sp cur">🎧</span></span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="note">
+          Previous/next only show when the site supports them (Spotify, YouTube Music, SoundCloud
+          do).
+        </div>
+      </div>
+
+      <div class="v">
+        <div class="lab"><span class="k">B</span>Podcast card</div>
+        <div class="scr" style="height: 230px">
+          <div class="body">
+            <div class="side" style="width: 210px; padding: 10px">
+              <div class="card" style="margin-top: auto">
+                <div style="display: flex; gap: 8px; align-items: center">
+                  <div class="thumb pod" style="width: 38px; height: 38px"></div>
+                  <div style="min-width: 0; flex: 1">
+                    <div class="ttl">Ep. 212 — Shipping faster</div>
+                    <div class="by">Changelog · 38 min left</div>
+                  </div>
+                </div>
+                <div class="bar" style="margin: 8px 0">
+                  <i style="width: 45%; background: #f7b733"></i>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: center; gap: 10px">
+                  <span class="cb">↺15</span><span class="cb big">⏸</span><span class="cb">30↻</span
+                  ><span class="chip" style="margin-left: 6px">1.5×</span>
+                </div>
+              </div>
+              <div class="dock">
+                <span class="tray"><span class="sp">📁</span><span class="sp cur">🎙</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="note">
+          Spoken audio gets back 15 / forward 30 and a speed chip instead of previous/next.
+        </div>
+      </div>
+
+      <div class="v">
+        <div class="lab"><span class="k">C</span>Focus sounds share the card</div>
+        <div class="scr" style="height: 230px">
+          <div class="body">
+            <div class="side" style="width: 210px; padding: 10px">
+              <div
+                class="card"
+                style="
+                  margin-top: auto;
+                  background: linear-gradient(
+                    135deg,
+                    rgba(91, 91, 255, 0.45),
+                    rgba(163, 75, 255, 0.35)
+                  );
+                "
+              >
+                <div style="display: flex; gap: 8px; align-items: center">
+                  <div
+                    style="
+                      width: 38px;
+                      height: 38px;
+                      border-radius: 8px;
+                      display: grid;
+                      place-items: center;
+                      background: rgba(255, 255, 255, 0.12);
+                      font-size: 18px;
+                    "
+                  >
+                    🌧
+                  </div>
+                  <div style="min-width: 0; flex: 1">
+                    <div class="ttl">Rain</div>
+                    <div class="by">Focus · Deep work · 18 min left</div>
+                  </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px; margin-top: 8px">
+                  <span class="cb big">⏸</span>
+                  <div class="bar" style="flex: 1">
+                    <i style="width: 70%; background: #fff"></i>
+                  </div>
+                  <span style="font-size: 10px">vol</span>
+                </div>
+              </div>
+              <div class="dock">
+                <span class="tray"><span class="sp cur">🏠</span><span class="sp">📁</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="note">
+          If a video starts during focus, the rain fades down while the video plays, then comes
+          back.
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 3. MORE PLACES ================= -->
+    <h2 id="s3">3 · More places it can show</h2>
+    <p class="sub">
+      These are extra spots, not instead of the sidebar card. Each one is cheap once Forca knows
+      "what is playing, where".
+    </p>
+    <div class="grid">
+      <div class="v">
+        <div class="lab"><span class="k">1</span>Title bar pill<span class="pick">yes</span></div>
+        <div class="scr" style="height: 150px">
+          <div class="top">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <span class="grow"></span>
+            <span class="chip" style="background: rgba(255, 78, 69, 0.2); gap: 6px"
+              ><span class="eq"><i></i><i></i><i></i></span>The Physics of A.I.<span
+                style="opacity: 0.8"
+                >⏸</span
+              ></span
+            >
+            <span class="chip" style="background: linear-gradient(90deg, #5b5bff, #a34bff)"
+              >◔ 18:42</span
+            >
+          </div>
+          <div class="body">
+            <div class="main"><div class="lines"></div></div>
+          </div>
+        </div>
+        <div class="note">
+          Next to the Focus pill. Visible even with the sidebar closed. Click = go there, the ⏸ =
+          pause.
+        </div>
+      </div>
+
+      <div class="v">
+        <div class="lab">
+          <span class="k">2</span>Row in the sidebar tree<span class="pick">yes</span>
+        </div>
+        <div class="scr" style="height: 150px">
+          <div class="body">
+            <div class="side" style="width: 100%">
+              <div class="row"><span class="ic"></span><span class="t">Research chat</span></div>
+              <div class="row on" style="padding-left: 16px">
+                <span class="yt"></span><span class="t" style="flex: 1">The Physics of A.I.</span
+                ><span class="eq"><i></i><i></i><i></i></span
+                ><span style="font-size: 10px; opacity: 0.8">🔇</span>
+              </div>
+              <div class="row" style="padding-left: 16px">
+                <span class="ic"></span><span class="t">arxiv.org/abs/2412…</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="note">
+          The playing tab's row gets sound bars and a mute button, like the tab strip does today.
+        </div>
+      </div>
+
+      <div class="v">
+        <div class="lab"><span class="k">3</span>Space dock badge</div>
+        <div class="scr" style="height: 150px">
+          <div class="body">
+            <div class="side" style="width: 100%; justify-content: flex-end">
+              <div class="dock" style="justify-content: center">
+                <span class="tray"
+                  ><span class="sp">📁</span><span class="sp">🏠</span
+                  ><span class="sp"
+                    >📽<span
+                      style="
+                        position: absolute;
+                        right: -3px;
+                        top: -3px;
+                        width: 8px;
+                        height: 8px;
+                        border-radius: 50%;
+                        background: #ff4e45;
+                        border: 2px solid #2a1513;
+                      "
+                    ></span></span
+                  ><span class="sp cur">🐶</span></span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="note">
+          A red dot on the space that plays, so you know where the sound comes from.
+        </div>
+      </div>
+
+      <div class="v">
+        <div class="lab"><span class="k">4</span>⌘K "Now playing"</div>
+        <div class="scr" style="height: 150px">
+          <div class="body">
+            <div class="main" style="display: grid; place-items: start center; padding-top: 12px">
+              <div class="card" style="width: 84%; background: #221d22">
+                <div style="opacity: 0.6; margin-bottom: 6px">▸ pause</div>
+                <div style="font-size: 10px; color: #9b8f8c; margin-bottom: 4px">NOW PLAYING</div>
+                <div class="row on">
+                  <span class="yt"></span
+                  ><span class="t" style="flex: 1">Pause · The Physics of A.I.</span
+                  ><span class="kbd">↵</span>
+                </div>
+                <div class="row">
+                  <span class="ic" style="background: #1db954"></span
+                  ><span class="t">Pause all sound</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="note">
+          Type "pause", "mute", "next" in ⌘K. Works on whatever plays in any space.
+        </div>
+      </div>
+
+      <div class="v">
+        <div class="lab">
+          <span class="k">5</span>Mac Control Center + media keys<span class="pick">yes</span>
+        </div>
+        <div class="scr desk" style="height: 150px">
+          <div class="menubar">
+            <b></b><span class="grow"></span><span>▶︎</span><span>⚙︎</span><span>11:42</span>
+          </div>
+          <div
+            class="win"
+            style="
+              right: 10px;
+              top: 26px;
+              width: 190px;
+              padding: 9px;
+              background: rgba(40, 40, 50, 0.85);
+              backdrop-filter: blur(10px);
+            "
+          >
+            <div style="display: flex; gap: 8px; align-items: center">
+              <div class="thumb" style="width: 34px; height: 34px"></div>
+              <div style="min-width: 0">
+                <div class="ttl">The Physics of A.I.</div>
+                <div class="by" style="color: #aaa">ScienceClic · Forca</div>
+              </div>
+            </div>
+            <div style="display: flex; justify-content: center; gap: 14px; margin-top: 6px">
+              <span>⏮</span><span>⏸</span><span>⏭</span>
+            </div>
+          </div>
+        </div>
+        <div class="note">
+          macOS's own "Now Playing" and the ⏯ key on the keyboard and AirPods control the same
+          media. Clicking the art there opens Forca on the page.
+        </div>
+      </div>
+
+      <div class="v">
+        <div class="lab"><span class="k">6</span>Dock icon menu</div>
+        <div class="scr desk" style="height: 150px">
+          <div
+            class="win"
+            style="
+              left: 50%;
+              transform: translateX(-50%);
+              bottom: 28px;
+              width: 190px;
+              padding: 5px;
+              background: rgba(40, 40, 50, 0.92);
+            "
+          >
+            <div class="row" style="color: #999; font-size: 10px">Now playing</div>
+            <div class="row on">⏸ The Physics of A.I.</div>
+            <div class="row">🔇 Mute all tabs</div>
+          </div>
+          <div
+            style="
+              position: absolute;
+              bottom: 4px;
+              left: 50%;
+              transform: translateX(-50%);
+              width: 26px;
+              height: 20px;
+              border-radius: 6px;
+              background: #1b1719;
+              border: 1px solid #444;
+            "
+          ></div>
+        </div>
+        <div class="note">Right-click Forca in the Mac dock. Handy when Forca is hidden.</div>
+      </div>
+
+      <div class="v">
+        <div class="lab"><span class="k">7</span>New Tab: continue watching</div>
+        <div class="scr" style="height: 150px">
+          <div class="body">
+            <div class="main" style="padding: 12px">
+              <div style="font-size: 10px; color: #9b8f8c; margin-bottom: 6px">CONTINUE</div>
+              <div style="display: flex; gap: 8px">
+                <div style="width: 96px">
+                  <div class="thumb" style="height: 54px; position: relative">
+                    <div
+                      style="
+                        position: absolute;
+                        left: 0;
+                        right: 0;
+                        bottom: 0;
+                        height: 3px;
+                        background: rgba(255, 255, 255, 0.2);
+                      "
+                    >
+                      <div style="width: 38%; height: 100%; background: #ff4e45"></div>
+                    </div>
+                  </div>
+                  <div class="ttl" style="margin-top: 3px">The Physics of A.I.</div>
+                  <div class="by">12:04 of 31:50</div>
+                </div>
+                <div style="width: 96px">
+                  <div class="thumb pod" style="height: 54px"></div>
+                  <div class="ttl" style="margin-top: 3px">Ep. 212</div>
+                  <div class="by">38 min left</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="note">
+          Paused videos and podcasts you did not finish, with where you stopped. Click resumes at
+          that time.
+        </div>
+      </div>
+
+      <div class="v">
+        <div class="lab"><span class="k">8</span>Space peek / overview</div>
+        <div class="scr" style="height: 150px">
+          <div class="body">
+            <div
+              class="main"
+              style="padding: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px"
+            >
+              <div class="card" style="background: #221d22; padding: 6px">
+                <div style="font-size: 10px">🏠 Home</div>
+                <div class="lines" style="position: static; height: 40px; margin-top: 5px"></div>
+              </div>
+              <div
+                class="card"
+                style="background: #221d22; padding: 6px; outline: 1.5px solid #ff4e45"
+              >
+                <div style="font-size: 10px; display: flex; gap: 5px; align-items: center">
+                  📽 Movies<span class="eq"><i></i><i></i><i></i></span>
+                </div>
+                <div class="thumb" style="height: 40px; margin-top: 5px"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="note">
+          In the spaces overview, the space that plays shows its video frame and a red edge.
+        </div>
+      </div>
+
+      <div class="v">
+        <div class="lab"><span class="k">9</span>Chat with an agent</div>
+        <div class="scr" style="height: 150px">
+          <div class="body">
+            <div class="main" style="padding: 10px">
+              <div style="display: flex; gap: 6px; align-items: center; margin-bottom: 6px">
+                <span class="chip" style="background: rgba(255, 78, 69, 0.18)"
+                  ><span class="yt"></span> The Physics of A.I. · 12:04</span
+                ><span style="font-size: 10px; color: #9b8f8c">attached</span>
+              </div>
+              <div class="card" style="background: #221d22; color: #ddd">
+                What did he mean by "energy landscape" just now?
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="note">
+          The composer offers the playing video as context, at the current time, so "just now"
+          works. Uses the YouTube panel's transcript.
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 4. SEVERAL ================= -->
+    <h2 id="s4">4 · Two things playing at once</h2>
+    <p class="sub">
+      Rule: the newest sound is on top. Starting a new video can pause the old one (a setting, on by
+      default).
+    </p>
+    <div class="grid">
+      <div class="v">
+        <div class="lab">
+          <span class="k">A</span>Stacked cards<span class="pick">my pick</span>
+        </div>
+        <div class="scr" style="height: 220px">
+          <div class="body">
+            <div class="side" style="width: 210px; padding: 10px">
+              <div style="margin-top: auto; position: relative; height: 96px">
+                <div
+                  class="card"
+                  style="
+                    position: absolute;
+                    left: 8px;
+                    right: 8px;
+                    top: 0;
+                    height: 60px;
+                    opacity: 0.55;
+                  "
+                ></div>
+                <div class="card" style="position: absolute; left: 0; right: 0; top: 10px">
+                  <div style="display: flex; gap: 7px; align-items: center">
+                    <div class="thumb" style="width: 40px; height: 24px"></div>
+                    <div style="min-width: 0; flex: 1">
+                      <div class="ttl">The Physics of A.I.</div>
+                      <div class="by">📽 Movies · +1 more</div>
+                    </div>
+                  </div>
+                  <div style="display: flex; justify-content: center; gap: 10px; margin-top: 6px">
+                    <span class="cb ghost">⏮</span><span class="cb big">⏸</span
+                    ><span class="cb ghost">⏭</span>
+                  </div>
+                </div>
+              </div>
+              <div class="dock">
+                <span class="tray"><span class="sp">📁</span><span class="sp cur">📽</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="note">
+          The second card peeks out behind. Scroll or click the edge to flip between them.
+        </div>
+      </div>
+
+      <div class="v">
+        <div class="lab"><span class="k">B</span>List with one tap each</div>
+        <div class="scr" style="height: 220px">
+          <div class="body">
+            <div class="side" style="width: 210px; padding: 10px">
+              <div class="card" style="margin-top: auto; padding: 5px">
+                <div class="row">
+                  <span class="thumb" style="width: 22px; height: 13px; border-radius: 3px"></span
+                  ><span class="t" style="flex: 1">The Physics of A.I.</span
+                  ><span class="eq"><i></i><i></i><i></i></span><span>⏸</span>
+                </div>
+                <div class="row">
+                  <span
+                    class="thumb music"
+                    style="width: 13px; height: 13px; border-radius: 3px"
+                  ></span
+                  ><span class="t" style="flex: 1; opacity: 0.7">Midnight City</span><span>▶</span>
+                </div>
+                <div class="row" style="justify-content: center; color: #c9b4b0; font-size: 10px">
+                  ⏸ Pause all
+                </div>
+              </div>
+              <div class="dock">
+                <span class="tray"><span class="sp">📁</span><span class="sp cur">📽</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="note">
+          Every playing or recently paused page on its own line. Best when you often have music + a
+          video.
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 5. MINI PLAYER ================= -->
+    <h2 id="s5">5 · The mini player that floats over everything</h2>
+    <p class="sub">
+      Starts from the card's ⧉ button, the title bar pill, ⌥⌘P, or by itself when you leave a
+      playing tab (setting). It stays on top of all windows, also outside Forca. Drag it to any
+      corner; it snaps.
+    </p>
+    <div class="grid">
+      <div class="v">
+        <div class="lab">
+          <span class="k">A</span>Video window over all apps<span class="pick">my pick</span>
+        </div>
+        <div class="scr desk tall">
+          <div class="menubar"><span class="grow"></span><span>11:42</span></div>
+          <div class="win" style="left: 14px; top: 34px; width: 62%; height: 62%">
+            <div style="padding: 8px; color: #aaa; font-size: 10px">Slack</div>
+            <div class="lines" style="top: 28px"></div>
+          </div>
+          <div class="win" style="left: 30%; top: 120px; width: 50%; height: 45%; opacity: 0.9">
+            <div style="padding: 8px; color: #aaa; font-size: 10px">VS Code</div>
+          </div>
+          <div class="pip" style="right: 14px; bottom: 14px; width: 220px; height: 124px">
+            <div class="vid"></div>
+            <div class="ov">
+              <div class="ctl">
+                <span class="chip">📽 Movies</span><span class="grow"></span><span>⤢</span
+                ><span>✕</span>
+              </div>
+              <div
+                style="
+                  display: flex;
+                  justify-content: center;
+                  gap: 14px;
+                  align-items: center;
+                  font-size: 14px;
+                "
+              >
+                <span>⏪</span><span class="cb big" style="width: 32px; height: 32px">⏸</span
+                ><span>⏩</span>
+              </div>
+              <div>
+                <div class="bar"><i></i></div>
+                <div class="ctl" style="margin-top: 4px; font-size: 10px">
+                  <span>12:04 / 31:50</span><span class="grow"></span><span>CC</span><span>1×</span
+                  ><span>🔊</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="note">
+          The real video, live, at full quality. Controls show on hover and hide after 2 s. Resize
+          from any edge.
+        </div>
+      </div>
+
+      <div class="v">
+        <div class="lab"><span class="k">B</span>Pill for sound</div>
+        <div class="scr desk tall">
+          <div class="menubar"><span class="grow"></span><span>11:42</span></div>
+          <div class="win" style="left: 14px; top: 34px; width: 80%; height: 72%">
+            <div style="padding: 8px; color: #aaa; font-size: 10px">Figma</div>
+          </div>
+          <div
+            style="
+              position: absolute;
+              right: 14px;
+              top: 34px;
+              display: flex;
+              align-items: center;
+              gap: 8px;
+              padding: 5px 10px 5px 5px;
+              border-radius: 999px;
+              background: rgba(30, 26, 30, 0.9);
+              border: 1px solid rgba(255, 255, 255, 0.12);
+              box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            "
+          >
+            <div class="thumb music" style="width: 26px; height: 26px; border-radius: 50%"></div>
+            <div style="min-width: 0; width: 110px">
+              <div class="ttl">Midnight City</div>
+              <div class="by" style="color: #aaa">M83</div>
+            </div>
+            <span>⏮</span><span class="cb">⏸</span><span>⏭</span>
+          </div>
+        </div>
+        <div class="note">
+          No video means no big window. A small pill near the top, like Dynamic Island. Hover shows
+          a progress line.
+        </div>
+      </div>
+
+      <div class="v">
+        <div class="lab"><span class="k">C</span>Inside Forca only</div>
+        <div class="scr tall">
+          <div class="top">
+            <div class="dots"><i></i><i></i><i></i></div>
+          </div>
+          <div class="body">
+            <div class="side">
+              <div class="row on"><span class="ic"></span><span class="t">Research chat</span></div>
+              <div class="row"><span class="ic"></span><span class="t">PR review</span></div>
+            </div>
+            <div class="main">
+              <div class="lines"></div>
+              <div class="pip" style="right: 10px; bottom: 10px; width: 170px; height: 96px">
+                <div class="vid"></div>
+                <div class="ov">
+                  <div class="ctl"><span class="grow"></span><span>⧉</span><span>✕</span></div>
+                  <div class="ctl" style="justify-content: center; gap: 12px">
+                    <span>⏪</span><span>⏸</span><span>⏩</span>
+                  </div>
+                  <div class="bar"><i></i></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="note">
+          Floats in the corner of Forca's window, over any space. Moves aside when a chat composer
+          or a card needs the corner. ⧉ pops it out to variant A.
+        </div>
+      </div>
+
+      <div class="v">
+        <div class="lab"><span class="k">D</span>Hides to the screen edge</div>
+        <div class="scr desk tall">
+          <div class="menubar"><span class="grow"></span><span>11:42</span></div>
+          <div class="win" style="left: 14px; top: 34px; width: 86%; height: 80%">
+            <div style="padding: 8px; color: #aaa; font-size: 10px">Slack</div>
+          </div>
+          <div
+            style="
+              position: absolute;
+              right: 0;
+              top: 45%;
+              width: 22px;
+              height: 70px;
+              border-radius: 10px 0 0 10px;
+              background: linear-gradient(135deg, #0d2b3a, #1f6f8b 45%, #7be0c3);
+              box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+              display: grid;
+              place-items: center;
+            "
+          >
+            <span class="eq"
+              ><i style="background: #fff"></i><i style="background: #fff"></i
+              ><i style="background: #fff"></i
+            ></span>
+          </div>
+          <span class="tag" style="right: 28px; top: calc(45% + 26px)">sound keeps playing</span>
+        </div>
+        <div class="note">
+          Throw the mini player at the screen edge: it folds into a small tab. Sound keeps going.
+          Pull it back out to see the video.
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 6. CONTROLS ================= -->
+    <h2 id="s6">6 · Controlling the video "in any way" from the mini player</h2>
+    <p class="sub">
+      Everything you can do on the page, without going to the page. Big view on hover; keys work
+      while the mini player is focused.
+    </p>
+    <div class="grid">
+      <div class="v">
+        <div class="lab">
+          <span class="k">A</span>Hover controls + more menu<span class="pick">my pick</span>
+        </div>
+        <div class="scr desk tall">
+          <div
+            class="pip"
+            style="left: 50%; top: 22px; transform: translateX(-50%); width: 300px; height: 170px"
+          >
+            <div class="vid"></div>
+            <div class="ov">
+              <div class="ctl">
+                <span class="yt"></span
+                ><span class="ttl" style="max-width: 140px">The Physics of A.I.</span
+                ><span class="grow"></span><span title="Go to page">↗</span
+                ><span title="Back into the page">⧈</span><span>✕</span>
+              </div>
+              <div
+                style="
+                  display: flex;
+                  justify-content: center;
+                  gap: 16px;
+                  align-items: center;
+                  font-size: 15px;
+                "
+              >
+                <span>⏮</span><span>⏪10</span
+                ><span class="cb big" style="width: 36px; height: 36px">⏸</span><span>10⏩</span
+                ><span>⏭</span>
+              </div>
+              <div>
+                <div style="position: relative; height: 14px">
+                  <div class="bar" style="position: absolute; left: 0; right: 0; top: 5px">
+                    <i></i>
+                  </div>
+                  <span
+                    style="
+                      position: absolute;
+                      left: 20%;
+                      top: 3px;
+                      width: 2px;
+                      height: 7px;
+                      background: #fff;
+                    "
+                  ></span
+                  ><span
+                    style="
+                      position: absolute;
+                      left: 55%;
+                      top: 3px;
+                      width: 2px;
+                      height: 7px;
+                      background: #fff;
+                    "
+                  ></span>
+                  <span
+                    class="chip"
+                    style="position: absolute; left: 30%; top: -22px; background: #000"
+                    >Ch. 2 · Gradients</span
+                  >
+                </div>
+                <div class="ctl" style="font-size: 10px">
+                  <span>12:04 / 31:50</span><span class="grow"></span><span>CC</span
+                  ><span class="chip">1.25×</span><span>🔊 ▬▬▬</span><span>⋯</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div
+            class="win"
+            style="
+              left: 50%;
+              top: 200px;
+              transform: translateX(-50%);
+              width: 200px;
+              padding: 6px;
+              background: rgba(40, 36, 42, 0.96);
+            "
+          >
+            <div class="row">Speed · 0.75 1 <b>1.25</b> 1.5 2</div>
+            <div class="row">Quality · Auto</div>
+            <div class="row">Subtitles · English</div>
+            <div class="row">Loop this video</div>
+            <div class="row">Skip sponsors · on</div>
+            <div class="row">Always on top · on</div>
+            <div class="row">Open YouTube panel (transcript, notes)</div>
+          </div>
+        </div>
+        <div class="note">
+          Chapter marks on the line, scrub to seek. Keys: space pause, ← → 10 s, ↑ ↓ volume, &lt;
+          &gt; speed, C subtitles, M mute, N note.
+        </div>
+      </div>
+
+      <div class="v">
+        <div class="lab"><span class="k">B</span>Sizes: dot, small, big</div>
+        <div class="scr desk tall">
+          <div
+            class="pip"
+            style="left: 14px; top: 20px; width: 66px; height: 66px; border-radius: 50%"
+          >
+            <div class="vid"></div>
+            <div style="position: absolute; inset: 0; display: grid; place-items: center">⏸</div>
+          </div>
+          <div class="pip" style="left: 96px; top: 20px; width: 160px; height: 90px">
+            <div class="vid"></div>
+            <div class="ov">
+              <div></div>
+              <div class="ctl" style="justify-content: center; gap: 10px">
+                <span>⏪</span><span>⏸</span><span>⏩</span>
+              </div>
+              <div class="bar"><i></i></div>
+            </div>
+          </div>
+          <div class="pip" style="left: 14px; top: 126px; right: 14px; height: 210px">
+            <div class="vid"></div>
+            <div class="ov">
+              <div class="ctl">
+                <span class="ttl">The Physics of A.I.</span><span class="grow"></span>↗ ✕
+              </div>
+              <div></div>
+              <div>
+                <div class="bar"><i></i></div>
+              </div>
+            </div>
+          </div>
+          <span class="tag" style="left: 14px; bottom: 10px">double-click cycles the size</span>
+        </div>
+        <div class="note">
+          A round dot (just "it's on"), a small window, or a big one for watching while you work.
+        </div>
+      </div>
+
+      <div class="v">
+        <div class="lab"><span class="k">C</span>Ask about it from the mini player</div>
+        <div class="scr desk tall">
+          <div
+            class="pip"
+            style="left: 50%; top: 18px; transform: translateX(-50%); width: 260px; height: 146px"
+          >
+            <div class="vid"></div>
+            <div class="ov">
+              <div class="ctl"><span class="grow"></span>↗ ✕</div>
+              <div></div>
+              <div class="bar"><i></i></div>
+            </div>
+          </div>
+          <div
+            class="win"
+            style="
+              left: 50%;
+              top: 172px;
+              transform: translateX(-50%);
+              width: 260px;
+              padding: 8px;
+              background: rgba(40, 36, 42, 0.96);
+            "
+          >
+            <div style="font-size: 10px; color: #aaa; margin-bottom: 4px">✦ Ask · at 12:04</div>
+            <div class="card" style="background: #2c262e; font-size: 10.5px">
+              Explain the last 30 seconds simply
+            </div>
+            <div style="font-size: 10.5px; margin-top: 6px; color: #ddd">
+              He compares training to a ball rolling downhill on a bumpy surface…
+            </div>
+          </div>
+        </div>
+        <div class="note">
+          ⌥Space on the mini player opens the same ✦ Ask as the page, pinned under the video.
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 7. CLICK ================= -->
+    <h2 id="s7">7 · Click it, land on the page</h2>
+    <p class="sub">
+      Clicking the card, the pill, or the mini player's title: Forca comes to the front, switches to
+      the space, opens the room or folder that holds the tab, selects the tab, and scrolls to the
+      video. The mini player then closes (the video is back in the page). Buttons inside it (play,
+      seek, volume) never switch.
+    </p>
+    <div class="grid">
+      <div class="v">
+        <div class="lab"><span class="k">1</span>Before</div>
+        <div class="scr" style="height: 190px">
+          <div class="top">
+            <div class="dots"><i></i><i></i><i></i></div>
+          </div>
+          <div class="body">
+            <div class="side">
+              <div class="row on">
+                <span class="ic"></span><span class="t">Shop: checkout bug</span>
+              </div>
+              <div class="row"><span class="ic"></span><span class="t">Orders</span></div>
+              <div class="dock">
+                <span class="tray"
+                  ><span class="sp">📁</span><span class="sp">📽</span
+                  ><span class="sp cur">🛍</span></span
+                >
+              </div>
+            </div>
+            <div class="main">
+              <div class="lines"></div>
+              <div class="pip" style="right: 10px; bottom: 10px; width: 120px; height: 68px">
+                <div class="vid"></div>
+              </div>
+              <div class="cursor" style="right: 60px; bottom: 40px"></div>
+            </div>
+          </div>
+        </div>
+        <div class="note">You are in 🛍 Shop. The video plays in 📽 Movies.</div>
+      </div>
+      <div class="v">
+        <div class="lab"><span class="k">2</span>After</div>
+        <div class="scr" style="height: 190px">
+          <div class="top">
+            <div class="dots"><i></i><i></i><i></i></div>
+          </div>
+          <div class="body">
+            <div class="side">
+              <div class="row"><span class="ic"></span><span class="t">Learning</span></div>
+              <div class="row on" style="padding-left: 16px">
+                <span class="yt"></span><span class="t" style="flex: 1">The Physics of A.I.</span
+                ><span class="eq"><i></i><i></i><i></i></span>
+              </div>
+              <div class="dock">
+                <span class="tray"
+                  ><span class="sp">📁</span><span class="sp cur">📽</span
+                  ><span class="sp">🛍</span></span
+                >
+              </div>
+            </div>
+            <div class="main" style="background: #000">
+              <div
+                class="thumb"
+                style="position: absolute; inset: 16px 16px 40px; border-radius: 6px"
+              ></div>
+            </div>
+          </div>
+        </div>
+        <div class="note">
+          Now in 📽 Movies, the tab is open and keeps playing with no gap. ⌃⌘[ (room history) takes
+          you back to Shop.
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
