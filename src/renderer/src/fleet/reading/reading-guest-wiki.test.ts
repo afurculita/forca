@@ -152,6 +152,29 @@ describe('readWikiExtras', () => {
     })
   })
 
+  it('reads the place by the title and its kind, for the map beside the cover', () => {
+    const coordinates =
+      '<span id="coordinates"><a href="https://geohack.toolforge.org/geohack.php?pagename=London&amp;params=51_30_26_N_0_7_39_W_region:GB_type:city(9122909)">' +
+      '<span class="geo-dec">51.50722°N 0.12750°W</span><span style="display:none"><span class="geo">51.50722; -0.12750</span></span></a></span>'
+    load(
+      WIKI_HTML.replace('<div id="mw-content-text">', `${coordinates}<div id="mw-content-text">`)
+    )
+    expect(read()?.wiki?.place).toEqual({
+      lat: 51.50722,
+      lon: -0.1275,
+      zoom: 9,
+      mapServer: 'https://maps.wikimedia.org'
+    })
+    // Another wiki has no map server unless its page config names one.
+    load(
+      WIKI_HTML.replace('<div id="mw-content-text">', `${coordinates}<div id="mw-content-text">`),
+      'https://wiki.example.org/wiki/London'
+    )
+    expect(read()?.wiki?.place).toBeNull()
+    load(WIKI_HTML)
+    expect(read()?.wiki?.place).toBeNull()
+  })
+
   it('leaves pages that are not wiki pages alone', () => {
     load(`<article><h1>Plain</h1><p>${words(80, 'Plain')}</p></article>`, 'https://example.com/')
     const article = read()

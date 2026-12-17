@@ -2,6 +2,7 @@
 // how its links read: an article link (it gets a peek), a footnote mark, or a "citation needed" tag.
 // The page is not trusted: every field is checked here.
 import { isRecord, line, lines, str, webLink } from './reading-sanitize'
+import { toPlace, type WikiPlace } from './reading-wiki-map'
 
 export type ReadingWikiRow = { kind: 'row' | 'head'; label: string; value: string }
 
@@ -37,6 +38,8 @@ export type ReadingWiki = {
   simpleUrl: string
   /** The article in other languages, in the page's order. */
   langs: WikiLang[]
+  /** Where the article's place is, for the map beside the cover; null when it is not a place. */
+  place: WikiPlace | null
 }
 
 const MAX_LANGS = 400
@@ -153,7 +156,8 @@ export function toWikiInfo(raw: unknown): ReadingWiki | undefined {
     facts: toFacts(raw.facts),
     notes,
     simpleUrl: webLink(raw.simpleUrl) ?? '',
-    langs: toLangs(raw.langs)
+    langs: toLangs(raw.langs),
+    place: toPlace(raw.place)
   }
 }
 
