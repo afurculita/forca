@@ -87,7 +87,8 @@ describe('placeStartBoxTab', () => {
   })
 
   it('treats a terminal as a room chat only once it owns views', () => {
-    const termRoom = { 'page-0': { chat: 'tab:term-1', by: 'agent', at: 1 } as TabOwnerLink }
+    const termLink: TabOwnerLink = { chat: 'tab:term-1', by: 'agent', at: 1 }
+    const termRoom = { 'page-0': termLink }
     expect(
       placeStartBoxTab({
         placement: under('term-1'),

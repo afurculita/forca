@@ -4,17 +4,33 @@ import React, { useCallback } from 'react'
 import { Search } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { useAppStore } from '@/store/index'
-import { openStartBox, setStartBoxAnchor, startBoxParentTab, useStartBox } from './start-box-store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import type { AppState } from '@/store/types'
+import { openStartBox, setStartBoxAnchor, useStartBox } from './start-box-store'
 
 /** The name of the view new things open under while the menu is open. */
 function useParentName(): string | null {
   const groupId = useStartBox((state) => state.groupId)
   const target = useStartBox((state) => state.target)
-  return useAppStore((state) => {
-    const parent = startBoxParentTab(state, groupId, target)
-    return parent ? parent.tab.customLabel || parent.tab.label : null
-  })
+  const worktreeId = useAppStoreKey('activeWorktreeId')
+  const pickShown = useCallback(
+    (groups: AppState['groupsByWorktree']) =>
+      worktreeId && groupId
+        ? (groups[worktreeId]?.find((group) => group.id === groupId)?.activeTabId ?? null)
+        : null,
+    [worktreeId, groupId]
+  )
+  const shownId = useAppStoreKey('groupsByWorktree', pickShown)
+  const id = target ?? shownId
+  const pickName = useCallback(
+    (tabs: AppState['unifiedTabsByWorktree']) => {
+      const tab =
+        worktreeId && id ? (tabs[worktreeId] ?? []).find((entry) => entry.id === id) : undefined
+      return tab ? tab.customLabel || tab.label : null
+    },
+    [worktreeId, id]
+  )
+  return useAppStoreKey('unifiedTabsByWorktree', pickName)
 }
 
 export function SidebarStartBox(): React.JSX.Element {
