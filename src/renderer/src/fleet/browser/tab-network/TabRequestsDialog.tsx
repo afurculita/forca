@@ -52,7 +52,7 @@ function RequestRow({
     <ContextMenu>
       <ContextMenuTrigger asChild>
         <li
-          className="group flex items-center gap-2 rounded-md px-1.5 py-0.5 hover:bg-accent/50"
+          className="flex items-center gap-2 rounded-md px-1.5 py-0.5 hover:bg-accent/50"
           data-forca-tab-request-row={request.url}
           title={request.url}
         >
@@ -77,7 +77,6 @@ function RequestRow({
                 type="button"
                 variant="ghost-muted"
                 size="icon-xs"
-                className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100"
                 aria-label={t('fleet.tabRequests.actions', 'Request actions')}
               >
                 <MoreHorizontal />

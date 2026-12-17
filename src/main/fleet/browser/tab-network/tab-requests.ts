@@ -26,9 +26,18 @@ type Recorder = {
   entries: Entry[]
   /** Full headers (cookies included) can arrive before the request itself. */
   extraHeaders: Map<string, TabHeader[]>
+  /** Tells the dialog its list changed, at most once per `NOTIFY_MS`. */
+  notifyTimer: ReturnType<typeof setTimeout> | null
 }
 
 const MAX_RESPONSE_CHARS = 500_000
+const NOTIFY_MS = 300
+const NETWORK_EVENTS = new Set([
+  'Network.requestWillBeSent',
+  'Network.requestWillBeSentExtraInfo',
+  'Network.responseReceived',
+  'Network.loadingFailed'
+])
 const recorders = new WeakMap<WebContents, Recorder>()
 
 function record(value: unknown): Record<string, unknown> | null {
@@ -145,16 +154,21 @@ function stopRecorder(guest: WebContents, recorder: Recorder): void {
   }
   recorder.lease = null
   recorder.extraHeaders.clear()
+  if (recorder.notifyTimer) {
+    clearTimeout(recorder.notifyTimer)
+    recorder.notifyTimer = null
+  }
 }
 
 /** Starts recording; false when the debugger is not free (DevTools open, for one). */
-export async function startTabRequests(guest: WebContents): Promise<boolean> {
+export async function startTabRequests(guest: WebContents, onChange: () => void): Promise<boolean> {
   const recorder = recorders.get(guest) ?? {
     lease: null,
     onMessage: null,
     onGone: null,
     entries: [],
-    extraHeaders: new Map()
+    extraHeaders: new Map(),
+    notifyTimer: null
   }
   recorders.set(guest, recorder)
   if (recorder.lease && guest.debugger.isAttached()) {
@@ -171,6 +185,12 @@ export async function startTabRequests(guest: WebContents): Promise<boolean> {
     // The page's own target only; frames in other processes have their own sessions.
     if (!sessionId && values) {
       onMessage(recorder, method, values)
+      if (NETWORK_EVENTS.has(method) && !recorder.notifyTimer) {
+        recorder.notifyTimer = setTimeout(() => {
+          recorder.notifyTimer = null
+          onChange()
+        }, NOTIFY_MS)
+      }
     }
   }
   const onGone = (): void => stopRecorder(guest, recorder)
