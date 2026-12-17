@@ -2,11 +2,11 @@ import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-entries'
+import { workspacePortScanKeyForTarget } from '@/lib/workspace-ports/workspace-port-scan-requests'
 import {
   scanWorkspacePortsForTarget,
-  workspacePortOwnerWorktreeId,
-  workspacePortScanKeyForTarget
-} from '@/lib/workspace-ports/workspace-port-actions'
+  workspacePortOwnerWorktreeId
+} from '@/fleet/browser/port-scan-compat'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { WorkspacePort } from '../../../../shared/workspace/ports/workspace-ports'
 import { localPageAddress } from '../../../../shared/fleet/local-pages'

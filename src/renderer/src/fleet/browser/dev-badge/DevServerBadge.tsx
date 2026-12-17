@@ -13,8 +13,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { revealTerminalPane } from '@/lib/workspace/activation/reveal-terminal-pane'
-import { workspacePortScanKeyForTarget } from '@/lib/workspace-ports/workspace-port-actions'
-import { useQuietPortScan } from '@/lib/workspace-ports/use-quiet-port-scan'
+import { workspacePortScanKeyForTarget } from '@/lib/workspace-ports/workspace-port-scan-requests'
+import { useFleetPortScan } from '@/fleet/browser/port-scan-compat'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import type { FleetDevServerInfo } from '../../../../../shared/fleet/dev-server'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
@@ -106,7 +106,7 @@ export function DevServerBadge({
   const [read, setRead] = useState<{ pid: number; info: ReadInfo } | null>(null)
   const info = read && read.pid === pid ? read.info : null
   const [open, setOpen] = useState(false)
-  const { scan } = useQuietPortScan()
+  const { scan } = useFleetPortScan()
 
   // A server started a moment ago is not in the 30-second scan yet: look once for this address.
   const scannedFor = useRef<string | null>(null)

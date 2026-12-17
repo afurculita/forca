@@ -3,9 +3,9 @@ import { translate } from '@/i18n/i18n'
 import {
   canStopWorkspacePort,
   killWorkspacePortForTarget,
-  refreshWorkspacePortScanAfterStop,
-  workspacePortScanKeyForTarget
+  refreshWorkspacePortScanAfterStop
 } from '@/lib/workspace-ports/workspace-port-actions'
+import { workspacePortScanKeyForTarget } from '@/lib/workspace-ports/workspace-port-scan-requests'
 import { refreshWorkspacePortScanForTarget } from '@/lib/workspace-ports/workspace-port-scan-refresh'
 import { browserUrlForPort } from '@/lib/workspace-ports/workspace-port-urls'
 import { writePtyOrHoldDuringRelease } from '@/runtime/window-ownership/pty-ownership-release-hold'
