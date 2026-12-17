@@ -215,6 +215,19 @@ room chat that owns the page. E2E sets `FORCA_CI_RUN`. Not in step 5: GitLab pip
 looked up (they land by repo), and a Sentry link is not matched to its repo's space without a
 rule.
 
+Step 6 adds quiet landing and the Unsorted list. With "Land quietly" on (Settings › Links, off
+by default, per decision 1), a link placed in another workspace opens there as a background tab
+(`openTabIn(..., { quiet: true })`, which passes `activate: false`); the screen stays put. The
+chip says "Sent to …" with Undo, Move and Show. The space's dock square shows a violet count in
+its free top-left corner (`QuietLinkDot.tsx`). A click on the square opens the newest quiet link,
+and showing a workspace marks its quiet links seen. The counts are kept for this run only, and
+only for tabs still open. "When Forca is not sure" gains "Unsorted list": unsure links then wait
+in the sidebar (`UnsortedLinks.tsx`, saved, newest first, at most 30) instead of opening. A click
+opens one on screen with the teaching chip; Move sends it to a recent workspace and teaches
+Forca like a chip's Move (`link-moves.ts`); X removes it. Not in step 6: a space that is not on
+the dock shows no count (the "All" button does not add them up), and a link for the workspace on
+screen still opens in view.
+
 1. **Router and sure clues:** already-open tabs, dev servers, GitHub/GitLab repo and PR links,
    the landing chip with Undo and Move. Zero setup. This is most of the magic.
 2. **Rules and learning:** Settings › Links, rules from moves, Try a link, Arc import.

@@ -35,6 +35,8 @@ export type LandingChipProps = {
   onUndo: () => void
   /** A review comment, failed run or error: a button that hands the link to an agent (step 5). */
   action?: { kind: LinkAction['kind']; run: () => void } | null
+  /** It landed quietly (step 6): the chip says "Sent to", and Show goes there. */
+  quiet?: { onShow: () => void } | null
 }
 
 function useActionLabel(kind: LinkAction['kind']): string {
@@ -64,7 +66,7 @@ function ActionButton({
   )
 }
 
-function placeLabel(place: LandingPlace): string {
+export function placeLabel(place: LandingPlace): string {
   return place.spaceName && place.spaceName !== place.name
     ? `${place.spaceName} · ${place.name}`
     : place.name
@@ -78,7 +80,8 @@ export function LinkLandingChip({
   recent,
   onMove,
   onUndo,
-  action
+  action,
+  quiet
 }: LandingChipProps): React.JSX.Element {
   const t = useTranslate()
   const why = reason
@@ -98,9 +101,13 @@ export function LinkLandingChip({
               style={{ backgroundColor: spaceColor }}
             />
           ) : null}
-          {reason
-            ? t('fleet.linkRouting.openedIn', 'Opened in {{place}}', { place: placeLabel(place) })
-            : t('fleet.linkRouting.openedHere', 'Opened here')}
+          {quiet
+            ? t('fleet.linkRouting.sentTo', 'Sent to {{place}}', { place: placeLabel(place) })
+            : reason
+              ? t('fleet.linkRouting.openedIn', 'Opened in {{place}}', {
+                  place: placeLabel(place)
+                })
+              : t('fleet.linkRouting.openedHere', 'Opened here')}
         </p>
         <p className="mt-0.5 text-[13px] leading-[1.45] text-[var(--notice-description)] [overflow-wrap:anywhere]">
           {why}
@@ -118,9 +125,13 @@ export function LinkLandingChip({
             <DropdownMenuContent align="end" className="min-w-56">
               {backTo ? (
                 <DropdownMenuItem onSelect={() => onMove(backTo.worktreeId)}>
-                  {t('fleet.linkRouting.moveBack', 'Back to {{place}}', {
-                    place: placeLabel(backTo)
-                  })}
+                  {quiet
+                    ? t('fleet.linkRouting.moveHere', 'Here, in {{place}}', {
+                        place: placeLabel(backTo)
+                      })
+                    : t('fleet.linkRouting.moveBack', 'Back to {{place}}', {
+                        place: placeLabel(backTo)
+                      })}
                 </DropdownMenuItem>
               ) : null}
               {recent.length > 0 ? (
@@ -142,12 +153,17 @@ export function LinkLandingChip({
         ) : null}
         <Button
           type="button"
-          variant={action ? 'ghost-muted' : 'default'}
+          variant={action || quiet ? 'ghost-muted' : 'default'}
           size="sm-notice"
           onClick={onUndo}
         >
           {t('fleet.linkRouting.undo', 'Undo')}
         </Button>
+        {quiet && !action ? (
+          <Button type="button" size="sm-notice" onClick={quiet.onShow}>
+            {t('fleet.linkRouting.show', 'Show')}
+          </Button>
+        ) : null}
         {action ? <ActionButton kind={action.kind} run={action.run} /> : null}
       </div>
     </div>
@@ -188,6 +204,7 @@ export function showLinkLandingChip(props: LandingChipProps): void {
         onUndo={close(props.onUndo)}
         onMove={props.onMove ? (worktreeId) => close(() => props.onMove?.(worktreeId))() : null}
         action={props.action ? { kind: props.action.kind, run: close(props.action.run) } : null}
+        quiet={props.quiet ? { onShow: close(props.quiet.onShow) } : null}
       />
     ),
     {

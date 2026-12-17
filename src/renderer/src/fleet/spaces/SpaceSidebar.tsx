@@ -24,6 +24,7 @@ import { SpaceDragContext } from './SpaceDragContext'
 import { useSpaceActivity, useSpaceTaskLoader } from './space-tasks'
 import { SidebarStartBox } from '../start-box/SidebarStartBox'
 import { FORCA_START_BOX_IN_SIDEBAR } from '../start-box/start-box-flag'
+import { UnsortedLinks } from '../link-routing/UnsortedLinks'
 
 /** A minute clock for the rows' ages and for when finished chats leave Today. */
 function useMinuteClock(): number {
@@ -140,6 +141,7 @@ export function SpaceSidebar(): React.JSX.Element {
                 <>
                   {FORCA_START_BOX_IN_SIDEBAR ? <SidebarStartBox /> : null}
                   <SpaceFavorites />
+                  <UnsortedLinks />
                   {needsYouOn ? (
                     <NeedsYou rows={rows} shown={shownId} spaces={spaces} now={now} />
                   ) : null}

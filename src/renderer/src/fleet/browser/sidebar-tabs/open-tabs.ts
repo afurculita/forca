@@ -7,21 +7,25 @@ import { ensureHomeFolder } from '../../spaces/space-home'
 import { ensurePersonalSpace } from '../../spaces/personal-space'
 import type { BrowserWorkspace } from '../../../../../shared/browser/workspaces/browser-workspace-types'
 
-/** Opens a page as an ordinary tab of a workspace and shows it. Null when it could not. */
+/**
+ * Opens a page as an ordinary tab of a workspace and shows it. Null when it could not. `quiet`
+ * adds the tab without showing it or leaving the screen you are on (link routing step 6).
+ */
 export function openTabIn(
   worktreeId: string,
   url: string,
-  options: { focusAddressBar?: boolean } = {}
+  options: { focusAddressBar?: boolean; quiet?: boolean } = {}
 ): BrowserWorkspace | null {
   const tab = useAppStore.getState().createBrowserTab(worktreeId, url, {
     title: options.focusAddressBar
       ? translate('auto.components.Terminal.37da0d736f', 'New Browser Tab')
       : undefined,
     focusAddressBar: options.focusAddressBar,
-    browserRuntimeEnvironmentId: null
+    browserRuntimeEnvironmentId: null,
+    ...(options.quiet ? { activate: false } : {})
   })
-  if (!tab) {
-    return null
+  if (!tab || options.quiet) {
+    return tab ?? null
   }
   if (useAppStore.getState().activeWorktreeId !== worktreeId) {
     activateAndRevealWorkspace(worktreeId)
