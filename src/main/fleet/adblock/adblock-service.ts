@@ -1,7 +1,7 @@
 // Forca fork: keeps the running engines, rebuilds them when lists or settings change, and updates
 // the lists once a day (fleet/plans/adblock.md).
 import { createHash } from 'node:crypto'
-import { app } from 'electron'
+import { app, powerMonitor } from 'electron'
 import {
   adblockListViews,
   chooseAdblockSources,
@@ -27,7 +27,8 @@ import { readAdblockSettings, writeAdblockSettings } from './adblock-settings-st
 export type AdblockEngines = { others: AdblockEngine; all: AdblockEngine }
 
 const DAY_MS = 24 * 60 * 60_000
-const CHECK_EVERY_MS = 60 * 60_000
+// A failed update tries again after an hour, then two, four… up to a day.
+const RETRY_FIRST_MS = 60 * 60_000
 
 let engines: AdblockEngines | null = null
 let catalog: AdblockCatalogEntry[] = []
@@ -36,6 +37,9 @@ let ruleCount = 0
 let error: string | null = null
 let running: Promise<void> | null = null
 let again: { force: boolean } | null = null
+let started = false
+let failedUpdates = 0
+let staleTimer: ReturnType<typeof setTimeout> | null = null
 const listeners = new Set<() => void>()
 
 export function adblockEngines(): AdblockEngines | null {
@@ -128,6 +132,36 @@ async function rebuild(force: boolean): Promise<void> {
   await saveEngines(output, key)
 }
 
+function isStale(): boolean {
+  return !updatedAt || Date.now() - updatedAt > DAY_MS
+}
+
+/**
+ * One timer for the moment the lists turn a day old, in place of an hourly check. While blocking
+ * is off there is none; turning it on sets it again.
+ */
+function scheduleStaleCheck(): void {
+  if (staleTimer) {
+    clearTimeout(staleTimer)
+    staleTimer = null
+  }
+  // A running update schedules again when it ends.
+  if (!started || running || readAdblockSettings().level === 'off') {
+    return
+  }
+  const dueIn = updatedAt ? updatedAt + DAY_MS - Date.now() + 1 : 0
+  const delay = dueIn > 0 ? dueIn : Math.min(DAY_MS, RETRY_FIRST_MS * 2 ** failedUpdates)
+  staleTimer = setTimeout(() => {
+    staleTimer = null
+    if (readAdblockSettings().level !== 'off' && isStale()) {
+      void updateAdblockLists(false)
+    } else {
+      scheduleStaleCheck()
+    }
+  }, delay)
+  staleTimer.unref()
+}
+
 /** Downloads (when old, or always with `force`) and rebuilds; calls made meanwhile run once after. */
 export function updateAdblockLists(force: boolean): Promise<void> {
   if (running) {
@@ -135,7 +169,11 @@ export function updateAdblockLists(force: boolean): Promise<void> {
     return running
   }
   running = rebuild(force)
+    .then(() => {
+      failedUpdates = 0
+    })
     .catch((buildError: unknown) => {
+      failedUpdates += 1
       error = buildError instanceof Error ? buildError.message : String(buildError)
       console.warn('[adblock] update failed:', buildError)
     })
@@ -146,6 +184,8 @@ export function updateAdblockLists(force: boolean): Promise<void> {
       again = null
       if (next) {
         void updateAdblockLists(next.force)
+      } else {
+        scheduleStaleCheck()
       }
     })
   changed()
@@ -158,6 +198,7 @@ export function applyAdblockSettings(change: Partial<AdblockSettings>): AdblockS
   if (next.level !== 'off' && (engineKey(next) !== before || !engines)) {
     void updateAdblockLists(false)
   }
+  scheduleStaleCheck()
   changed()
   return next
 }
@@ -175,17 +216,16 @@ export async function startAdblock(): Promise<void> {
     ruleCount = saved.ruleCount
     changed()
   }
+  started = true
+  // Timers do not count time asleep, so a wake works the due time out again from the clock.
+  powerMonitor.on('resume', scheduleStaleCheck)
   const settings = readAdblockSettings()
-  const stale = (): boolean => !updatedAt || Date.now() - updatedAt > DAY_MS
   if (
     settings.level !== 'off' &&
-    (!saved || stale() || catalog.length === 0 || saved.key !== engineKey(settings))
+    (!saved || isStale() || catalog.length === 0 || saved.key !== engineKey(settings))
   ) {
     void updateAdblockLists(false)
+  } else {
+    scheduleStaleCheck()
   }
-  setInterval(() => {
-    if (readAdblockSettings().level !== 'off' && stale()) {
-      void updateAdblockLists(false)
-    }
-  }, CHECK_EVERY_MS).unref()
 }

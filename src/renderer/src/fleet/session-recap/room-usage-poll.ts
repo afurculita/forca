@@ -3,6 +3,7 @@
 // least one row watches and the window is in front, and stops when none do.
 import { useEffect, useMemo } from 'react'
 import { create } from 'zustand'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import type { MemorySnapshot } from '../../../../shared/diagnostics/process-stats-types'
 import { sumRoomUsage, type RoomUsage } from './room-usage'
 import { appendRoomSample } from './room-usage-series'
@@ -18,12 +19,12 @@ type RoomUsagePollState = {
 const useRoomUsagePoll = create<RoomUsagePollState>(() => ({ snapshot: null, seq: 0 }))
 
 let watchers = 0
-let timer: ReturnType<typeof setInterval> | null = null
+let stopPolling: (() => void) | null = null
 
 function read(): void {
   // Tests and previews run without the app's bridge; the rows then show no chart.
   const memory = window.api?.memory
-  if (!memory || document.hidden) {
+  if (!memory) {
     return
   }
   memory
@@ -39,14 +40,14 @@ function read(): void {
 function watch(): () => void {
   watchers += 1
   if (watchers === 1) {
-    read()
-    timer = setInterval(read, POLL_MS)
+    // Reads at once, then every POLL_MS while the window shows; a hidden window reads nothing.
+    stopPolling = installWindowVisibilityInterval({ run: read, intervalMs: POLL_MS })
   }
   return () => {
     watchers -= 1
-    if (watchers === 0 && timer !== null) {
-      clearInterval(timer)
-      timer = null
+    if (watchers === 0 && stopPolling !== null) {
+      stopPolling()
+      stopPolling = null
     }
   }
 }

@@ -3,7 +3,7 @@ import { RefreshCw } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import type { FleetLiveBuildState, FleetLiveStamp } from '../../../../shared/fleet/live-build'
-import { isIdleEnough, liveUpdateFor, type LiveUpdate } from './live-build-model'
+import { isIdleEnough, LIVE_IDLE_MS, liveUpdateFor, type LiveUpdate } from './live-build-model'
 
 // Open dialogs and menus hold an update back: a reload would close them under the person.
 // Lists that are always there (the sidebar's worktree listbox) must not count.
@@ -14,7 +14,6 @@ function isSomethingOpen(): boolean {
     (element) => element.getClientRects().length > 0
   )
 }
-const IDLE_CHECK_MS = 5_000
 
 function applyUpdate(update: LiveUpdate): void {
   if (update === 'restart') {
@@ -64,8 +63,24 @@ export function ForcaLiveBuildHost(): React.JSX.Element | null {
     if (!update) {
       return
     }
+    // One timer for the end of the quiet time. A key, click or scroll meanwhile moves the end
+    // later; an open dialog or menu waits for the next one, which is how it closes.
+    let timer: ReturnType<typeof setTimeout> | null = null
+    const check = (): void => {
+      timer = null
+      const now = Date.now()
+      if (isIdleEnough(now, lastActivity.current, isSomethingOpen())) {
+        applyUpdate(update)
+        return
+      }
+      const left = lastActivity.current + LIVE_IDLE_MS - now
+      if (left > 0) {
+        timer = setTimeout(check, left)
+      }
+    }
     const markActive = (): void => {
       lastActivity.current = Date.now()
+      timer ??= setTimeout(check, LIVE_IDLE_MS)
     }
     // The 30 quiet seconds count from when the update arrives, so it never lands at once.
     markActive()
@@ -73,13 +88,10 @@ export function ForcaLiveBuildHost(): React.JSX.Element | null {
     window.addEventListener('keydown', markActive, options)
     window.addEventListener('pointerdown', markActive, options)
     window.addEventListener('wheel', markActive, options)
-    const timer = setInterval(() => {
-      if (isIdleEnough(Date.now(), lastActivity.current, isSomethingOpen())) {
-        applyUpdate(update)
-      }
-    }, IDLE_CHECK_MS)
     return () => {
-      clearInterval(timer)
+      if (timer) {
+        clearTimeout(timer)
+      }
       window.removeEventListener('keydown', markActive, options)
       window.removeEventListener('pointerdown', markActive, options)
       window.removeEventListener('wheel', markActive, options)

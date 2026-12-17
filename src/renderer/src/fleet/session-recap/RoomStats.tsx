@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react'
 import type React from 'react'
 import { useTranslate } from '@/i18n/use-translate'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 import {
   formatCpu,
@@ -40,11 +41,11 @@ function useRoomUsage(
         })
         .catch(() => undefined)
     }
-    read()
-    const timer = setInterval(read, POLL_MS)
+    // Reads at once, then every POLL_MS while the window shows; a hidden window reads nothing.
+    const stop = installWindowVisibilityInterval({ run: read, intervalMs: POLL_MS })
     return () => {
       live = false
-      clearInterval(timer)
+      stop()
     }
   }, [local, worktreeId, tabIds, agentSessionIds])
   return local ? usage : null
