@@ -331,26 +331,30 @@ test('claims are checked on Wikipedia and against a footnote source; ✦ Ask lin
     await expect(view).toHaveAttribute('data-reading-shape', 'wiki')
 
     // Select a sentence: a chip offers the check; the card shows the verdict, quote and source.
-    await view.locator('p', { hasText: 'She was the first to see' }).evaluate((paragraph) => {
-      const sentence = 'She was the first to see that the machine had uses beyond calculation.'
-      const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT)
-      let text = walker.nextNode()
-      while (text && !text.textContent?.includes(sentence)) {
-        text = walker.nextNode()
-      }
-      if (!text?.textContent) {
-        throw new Error('no text')
-      }
-      const at = text.textContent.indexOf(sentence)
-      const range = document.createRange()
-      range.setStart(text, at)
-      range.setEnd(text, at + sentence.length)
-      const selection = window.getSelection()
-      selection?.removeAllRanges()
-      selection?.addRange(range)
-    })
+    // The view may still redraw the paragraph just after it opens, which drops a selection made
+    // by script; select again until the chip shows.
     const chip = orcaPage.locator('[data-reading-claim-chip]')
-    await expect(chip).toHaveText('Check on Wikipedia')
+    await expect(async () => {
+      await view.locator('p', { hasText: 'She was the first to see' }).evaluate((paragraph) => {
+        const sentence = 'She was the first to see that the machine had uses beyond calculation.'
+        const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT)
+        let text = walker.nextNode()
+        while (text && !text.textContent?.includes(sentence)) {
+          text = walker.nextNode()
+        }
+        if (!text?.textContent) {
+          throw new Error('no text')
+        }
+        const at = text.textContent.indexOf(sentence)
+        const range = document.createRange()
+        range.setStart(text, at)
+        range.setEnd(text, at + sentence.length)
+        const selection = window.getSelection()
+        selection?.removeAllRanges()
+        selection?.addRange(range)
+      })
+      await expect(chip).toHaveText('Check on Wikipedia', { timeout: 2000 })
+    }).toPass({ timeout: 15_000 })
     await chip.click()
     const card = orcaPage.locator('[data-reading-claim]')
     await expect(card).toHaveAttribute('data-reading-claim', 'done', { timeout: 15_000 })
