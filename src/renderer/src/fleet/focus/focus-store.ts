@@ -4,14 +4,17 @@
 import { create } from 'zustand'
 import {
   FOCUS_MOOD_PRESETS,
+  FOCUS_MOODS,
   isFocusMood,
+  isFocusSound,
   isStoredRecord,
   newFocusSession,
   parseFocusHeldNotice,
   parseFocusSession,
   type FocusHeldNotice,
   type FocusMood,
-  type FocusSession
+  type FocusSession,
+  type FocusSound
 } from '../../../../shared/fleet/focus/focus-session'
 import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
 import { useFocusLog } from './focus-log-store'
@@ -28,7 +31,13 @@ type Saved = {
   /** What the start panel offers next time. */
   lastMood: FocusMood
   lastMinutes: number
+  /** The sound each mood last played (step 5); off until picked. */
+  soundByMood: Partial<Record<FocusMood, FocusSound>>
+  /** 0 to 1. */
+  volume: number
 }
+
+export const FOCUS_DEFAULT_VOLUME = 0.5
 
 function parseSaved(value: unknown): Saved {
   const raw = isStoredRecord(value) ? value : {}
@@ -42,7 +51,21 @@ function parseSaved(value: unknown): Saved {
     }
   }
   const lastMood = isFocusMood(raw.lastMood) ? raw.lastMood : 'deep'
+  const soundByMood: Partial<Record<FocusMood, FocusSound>> = {}
+  const sounds = isStoredRecord(raw.soundByMood) ? raw.soundByMood : {}
+  for (const mood of FOCUS_MOODS) {
+    const sound = sounds[mood]
+    if (isFocusSound(sound)) {
+      soundByMood[mood] = sound
+    }
+  }
+  const volume =
+    typeof raw.volume === 'number' && raw.volume >= 0 && raw.volume <= 1
+      ? raw.volume
+      : FOCUS_DEFAULT_VOLUME
   return {
+    soundByMood,
+    volume,
     session: parseFocusSession(raw.session),
     held,
     lastMood,
@@ -58,6 +81,8 @@ export type FocusStartInput = {
   quietAgents: boolean
   blockSites: boolean
   locked: boolean
+  /** Off when not given. */
+  sound?: FocusSound
 }
 
 export type FocusPopoverView = 'main' | 'sites' | 'calm'
@@ -79,6 +104,9 @@ type FocusState = Saved & {
   startNext: () => void
   end: () => void
   setQuietAgents: (quiet: boolean) => void
+  /** Changes the running session's sound, and remembers it for the mood. */
+  setSound: (sound: FocusSound) => void
+  setVolume: (volume: number) => void
   hold: (notice: FocusHeldNotice) => void
   hideCard: () => void
 }
@@ -114,6 +142,7 @@ export const useFocus = create<FocusState>((set, get) => ({
       held: {},
       lastMood: session.mood,
       lastMinutes: session.minutes,
+      soundByMood: { ...get().soundByMood, [session.mood]: session.sound },
       popoverOpen: false,
       popoverView: 'main',
       cardHiddenFor: null
@@ -131,7 +160,8 @@ export const useFocus = create<FocusState>((set, get) => ({
       task: session.task,
       quietAgents: session.quietAgents,
       blockSites: session.blockSites,
-      locked: session.locked
+      locked: session.locked,
+      sound: session.sound
     })
   },
   end: () => {
@@ -149,6 +179,18 @@ export const useFocus = create<FocusState>((set, get) => ({
       return
     }
     set({ session: { ...session, quietAgents } })
+    shared.save()
+  },
+  setSound: (sound) => {
+    const { session, soundByMood } = get()
+    if (!session) {
+      return
+    }
+    set({ session: { ...session, sound }, soundByMood: { ...soundByMood, [session.mood]: sound } })
+    shared.save()
+  },
+  setVolume: (volume) => {
+    set({ volume: Math.min(1, Math.max(0, volume)) })
     shared.save()
   },
   hold: (notice) => {
@@ -169,8 +211,8 @@ export const useFocus = create<FocusState>((set, get) => ({
 
 shared.connect(
   () => {
-    const { session, held, lastMood, lastMinutes } = useFocus.getState()
-    return { session, held, lastMood, lastMinutes }
+    const { session, held, lastMood, lastMinutes, soundByMood, volume } = useFocus.getState()
+    return { session, held, lastMood, lastMinutes, soundByMood, volume }
   },
   (value) => useFocus.setState(value)
 )

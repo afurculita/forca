@@ -9,6 +9,7 @@ import {
 } from '../../../../shared/fleet/focus/focus-session'
 import { useFocus } from './focus-store'
 import { MOOD_SYMBOL, moodGradient, moodName } from './focus-look'
+import { FocusSoundPicker } from './FocusSoundPicker'
 
 /** The session on now: time left, its task, the agent-quiet switch, and how to end it. */
 export function FocusRunningPanel({
@@ -22,6 +23,7 @@ export function FocusRunningPanel({
   const end = useFocus((state) => state.end)
   const startNext = useFocus((state) => state.startNext)
   const setQuietAgents = useFocus((state) => state.setQuietAgents)
+  const setSound = useFocus((state) => state.setSound)
   const heldCount = useFocus((state) => Object.keys(state.held).length)
   const phase = focusPhaseAt(session, now)
   const clock = formatFocusClock(focusPhaseLeftMs(session, now))
@@ -68,6 +70,7 @@ export function FocusRunningPanel({
                   })}
             </p>
           )}
+          <FocusSoundPicker mood={session.mood} sound={session.sound} onPick={setSound} />
           {session.locked ? (
             <p className="text-[11.5px] text-muted-foreground" data-forca-focus-locked="">
               {t('fleet.focus.lockedUntil', 'Locked until {{time}}.', {

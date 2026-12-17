@@ -11,6 +11,7 @@ import { useFocus } from './focus-store'
 import { useFocusSites } from './focus-sites-store'
 import { MOOD_SYMBOL, moodGradient, moodName } from './focus-look'
 import { parkOtherTabs, parkableTabCount } from './focus-park'
+import { FocusSoundPicker } from './FocusSoundPicker'
 
 /** Pick a mood, a length and what the session is for, then Start. Enter in the task field starts. */
 export function FocusStartPanel(): React.JSX.Element {
@@ -18,12 +19,14 @@ export function FocusStartPanel(): React.JSX.Element {
   const lastMood = useFocus((state) => state.lastMood)
   const lastMinutes = useFocus((state) => state.lastMinutes)
   const start = useFocus((state) => state.start)
+  const soundByMood = useFocus((state) => state.soundByMood)
   const [mood, setMood] = useState<FocusMood>(lastMood)
   const [minutes, setMinutes] = useState(lastMinutes)
   const [task, setTask] = useState('')
   const [quietAgents, setQuietAgents] = useState(FOCUS_MOOD_PRESETS[lastMood].quietAgents)
   const [blockSites, setBlockSites] = useState(FOCUS_MOOD_PRESETS[lastMood].blockSites)
   const [locked, setLocked] = useState(false)
+  const [sound, setSound] = useState(soundByMood[lastMood] ?? 'off')
   // Counted once, as the popover opens: what is open in the background does not change under it.
   const [parkable] = useState(parkableTabCount)
   const [park, setPark] = useState(false)
@@ -39,12 +42,13 @@ export function FocusStartPanel(): React.JSX.Element {
     setMinutes(FOCUS_MOOD_PRESETS[next].minutes)
     setQuietAgents(FOCUS_MOOD_PRESETS[next].quietAgents)
     setBlockSites(FOCUS_MOOD_PRESETS[next].blockSites)
+    setSound(soundByMood[next] ?? 'off')
   }
   const begin = (): void => {
     if (park && parkable > 0) {
       parkOtherTabs()
     }
-    start({ mood, minutes, task, quietAgents, blockSites, locked: blockSites && locked })
+    start({ mood, minutes, task, quietAgents, blockSites, locked: blockSites && locked, sound })
   }
 
   return (
@@ -143,6 +147,7 @@ export function FocusStartPanel(): React.JSX.Element {
       <p className="text-[11px] leading-snug text-muted-foreground">
         {t('fleet.focus.quietHint', 'An agent asking you something still gets through.')}
       </p>
+      <FocusSoundPicker mood={mood} sound={sound} onPick={setSound} />
       {parkable > 0 ? (
         <label className="flex items-center justify-between gap-2 text-[12px]">
           <span>

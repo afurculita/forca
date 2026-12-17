@@ -36550,7 +36550,13 @@
       "newTabBreak": "Break · {{clock}} left",
       "parkedTitle": "{{number}} tabs parked",
       "reopenAll": "Reopen all",
-      "parkedMore": "and {{number}} more"
+      "parkedMore": "and {{number}} more",
+      "sound": "Sound",
+      "soundOff": "Off",
+      "soundRain": "Rain",
+      "soundBrown": "Brown noise",
+      "soundWhite": "White noise",
+      "volume": "Volume"
     },
     "video": {
       "open": "Video panel: summary, transcript, notes (⌥R)",

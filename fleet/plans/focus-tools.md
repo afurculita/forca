@@ -162,6 +162,7 @@ lines: the card uses the step 2 layer and the menu item uses the step 2 menu slo
 **Step 4 built (2026-12-17).** The Focus page opens from the popover ("Focus page: your day and
 all rules") as a large window over the app, not a top-level view like Memory: that would need three
 more upstream files, and a window is enough for a page you visit for a minute. Tabs:
+
 - **Now**: the start or running panel, today's focused time (a click opens Time), and parked tabs.
 - **Rules**: the distracting sites list and the calm pages list, the same components as the popover.
 - **Time** (variant A): focused time, sessions and "opened anyway" for the day; the day as a ribbon
@@ -176,6 +177,14 @@ Both are kept 30 days. "Park tabs not on screen (N)" in the start panel closes t
 browser tabs that are not on screen, kept loaded, pinned or opened by a chat (the tab tidy list),
 and keeps them in a list like OneTab; "Reopen all" on the break card and the Now tab brings them
 back. The new tab page shows the running session as one mood-coloured line with the time left.
+
+**Step 5 built (2026-12-17).** The start and running panels have a "Sound" row: Off, Rain, Brown
+noise, White noise, and a volume slider once a sound is on. The sound is part of the session
+(`sound` in `forca.focus.v1`), "Next" keeps it, and each mood remembers its last sound; the volume
+is one setting for all. The noise is made in the renderer (`focus-noise.ts`): 12 seconds of white,
+brown or rain (pink noise plus soft drops), made to loop without a click, played through Web Audio
+with a short fade in and out (`focus-sound-player.ts`). It plays only in the focus time, not in the
+break. Every window runs the player, but a Web Lock lets only one play at a time.
 
 ## Open questions
 
