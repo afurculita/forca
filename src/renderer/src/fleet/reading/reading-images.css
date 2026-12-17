@@ -323,6 +323,22 @@
 }
 
 /* Full size: the image at its own size, scrolled inside the stage. */
+/* Wheel or pinch zoom: the picture grows in place and is dragged around. */
+[data-reading-lightbox-zoom][data-scaled] {
+  z-index: 1;
+  cursor: grab;
+  touch-action: none;
+}
+
+[data-reading-lightbox-zoom][data-scaled]:active {
+  cursor: grabbing;
+}
+
+[data-reading-lightbox-zoom][data-scaled] img {
+  box-shadow: none;
+  animation: none;
+}
+
 [data-reading-lightbox][data-zoomed] [data-reading-lightbox-stage] {
   display: block;
   padding: 0;

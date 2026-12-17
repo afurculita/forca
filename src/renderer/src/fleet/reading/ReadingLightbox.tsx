@@ -9,6 +9,7 @@ import { create } from 'zustand'
 import { useTranslate } from '@/i18n/use-translate'
 import type { ReadingArticle } from './reading-article'
 import { useImageCredit } from './reading-image-credit'
+import { useWheelZoom } from './reading-lightbox-zoom'
 import { articleImages, imageChain, type ImageSize, type ReadingImage } from './reading-images'
 import { READING_SANS } from './reading-theme'
 import type { OnLink } from './ReadingLinkedText'
@@ -140,9 +141,14 @@ function Viewer({
   const t = useTranslate()
   const [zoomed, setZoomed] = useState(false)
   const frame = useRef<HTMLDivElement | null>(null)
+  const stage = useRef<HTMLDivElement | null>(null)
+  const picture = useRef<HTMLButtonElement | null>(null)
   const image = images[index]
   const many = images.length > 1
   const credit = useImageCredit(pageId, image.link)
+  // The wheel and a pinch zoom while the picture fits the window; Z (full size) scrolls instead.
+  const pinch = useWheelZoom(stage, picture, !zoomed, `${image.key}|${zoomed}`)
+  const scaled = pinch.zoom.scale > 1
   const go = (step: number): void => {
     const next = images[(index + step + images.length) % images.length]
     setZoomed(false)
@@ -235,7 +241,7 @@ function Viewer({
           </button>
         </span>
       </div>
-      <div data-reading-lightbox-stage="">
+      <div ref={stage} data-reading-lightbox-stage="">
         {/* The dark area: a click there closes, like Escape. */}
         <button
           type="button"
@@ -246,13 +252,36 @@ function Viewer({
         />
         <button
           type="button"
+          ref={picture}
           data-reading-lightbox-zoom=""
+          data-scaled={scaled ? '' : undefined}
           aria-label={
-            zoomed
+            zoomed || scaled
               ? t('fleet.reading.images.fit', 'Fit to the window')
               : t('fleet.reading.images.zoom', 'Full size')
           }
-          onClick={() => setZoomed((now) => !now)}
+          style={
+            scaled
+              ? {
+                  transform: `translate(${pinch.zoom.x}px, ${pinch.zoom.y}px) scale(${pinch.zoom.scale})`
+                }
+              : undefined
+          }
+          onPointerDown={pinch.onPointerDown}
+          onPointerMove={pinch.onPointerMove}
+          onPointerUp={pinch.onPointerUp}
+          onPointerCancel={pinch.onPointerUp}
+          onClick={() => {
+            // A drag ends in a click: it only moved the picture. A wheel zoom goes back to the fit.
+            if (pinch.dragged()) {
+              return
+            }
+            if (scaled) {
+              pinch.fit()
+              return
+            }
+            setZoomed((now) => !now)
+          }}
         >
           <FallbackImage key={image.key} image={image} which="full" />
         </button>
