@@ -69,6 +69,45 @@ export function restoreAnchor(
 }
 
 /** Opens the fold around a block, if any, and scrolls the block to the reading line. */
+/** How far off the reading line a jump may end before it is put right. */
+const SETTLE_SLACK_PX = 24
+/** A smooth scroll that never says it ended is checked after this long. */
+const SETTLE_WAIT_MS = 1500
+
+/**
+ * A smooth scroll stops short when the text above grows while it runs (a picture loading): the
+ * browser keeps the visible line still, and that cancels the scroll. When the scroll ends, a block
+ * that is not at the reading line goes there at once. A reader who scrolls, clicks or types in the
+ * meantime keeps their own place.
+ */
+function settleOn(scroller: HTMLElement, id: string, readLine: number): void {
+  let timer = 0
+  const stop = (): void => {
+    window.clearTimeout(timer)
+    scroller.removeEventListener('scrollend', check)
+    for (const type of ['wheel', 'pointerdown', 'keydown', 'touchstart']) {
+      scroller.removeEventListener(type, stop, true)
+    }
+  }
+  function check(): void {
+    stop()
+    const top = blockTopIn(scroller, id)
+    if (!Number.isFinite(top)) {
+      return
+    }
+    const end = Math.max(0, scroller.scrollHeight - scroller.clientHeight)
+    const want = Math.min(end, Math.max(0, top - readLine))
+    if (Math.abs(scroller.scrollTop - want) > SETTLE_SLACK_PX) {
+      scroller.scrollTo({ top: want, behavior: 'auto' })
+    }
+  }
+  scroller.addEventListener('scrollend', check)
+  for (const type of ['wheel', 'pointerdown', 'keydown', 'touchstart']) {
+    scroller.addEventListener(type, stop, true)
+  }
+  timer = window.setTimeout(check, SETTLE_WAIT_MS)
+}
+
 export function revealBlock(scroller: HTMLElement, id: string, readLine: number): void {
   const node = blockNode(scroller, id)
   if (!node) {
@@ -87,6 +126,7 @@ export function revealBlock(scroller: HTMLElement, id: string, readLine: number)
     top: Math.max(0, blockTopIn(scroller, id) - readLine),
     behavior: reduce ? 'auto' : 'smooth'
   })
+  settleOn(scroller, id, readLine)
   node.removeAttribute('data-reading-flash')
   // Restart the highlight even when the same block is picked twice.
   void node.offsetWidth
