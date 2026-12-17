@@ -1,7 +1,7 @@
 // Forca fork: a session preload in every frame of browser pages (fleet/plans/adblock.md). At
-// document start it asks main, in one synchronous call, for this page's hiding rules and page
-// scripts, so the scripts run before the page's own (YouTube needs that). Then it hides ad
-// elements by class and id as the page adds them.
+// document start it asks main, with one async request, for this page's hiding rules and page
+// scripts, and applies them as soon as the reply comes, normally before the page's own scripts
+// (YouTube needs that). Then it hides ad elements by class and id as the page adds them.
 import type { IpcRenderer, WebFrame } from 'electron'
 import {
   FLEET_ADBLOCK_CHANNELS,
@@ -89,7 +89,11 @@ function watchClassesAndIds(exceptions: string[]): void {
     attributes: true,
     attributeFilter: ['class', 'id']
   })
-  document.addEventListener('DOMContentLoaded', () => scan(document), { once: true })
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => scan(document), { once: true })
+  } else {
+    scan(document)
+  }
 }
 
 /** Runs uBlock's procedural rules once the page is read, then again as it changes. */
@@ -117,21 +121,9 @@ function runProcedural(texts: string[]): void {
   }
 }
 
-function start(): void {
-  if (location.protocol !== 'http:' && location.protocol !== 'https:') {
-    return
-  }
-  let rules: AdblockCosmetics | null = null
-  try {
-    rules = ipcRenderer.sendSync(FLEET_ADBLOCK_CHANNELS.cosmetics, location.href)
-  } catch {
-    return
-  }
-  if (!rules) {
-    return
-  }
+function apply(rules: AdblockCosmetics): void {
   if (rules.script) {
-    // Runs in the page's own world now, before its scripts, and not subject to its script policy.
+    // Runs in the page's own world, not subject to its script policy.
     void webFrame.executeJavaScript(rules.script).catch(() => {})
   }
   addCss(rules.css)
@@ -141,6 +133,21 @@ function start(): void {
   if (rules.procedural?.length) {
     runProcedural(rules.procedural)
   }
+}
+
+function start(): void {
+  if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+    return
+  }
+  // Asked at document start; the rules apply as soon as main replies.
+  void ipcRenderer
+    .invoke(FLEET_ADBLOCK_CHANNELS.cosmetics, location.href)
+    .then((rules: AdblockCosmetics | null) => {
+      if (rules) {
+        apply(rules)
+      }
+    })
+    .catch(() => {})
 }
 
 start()
