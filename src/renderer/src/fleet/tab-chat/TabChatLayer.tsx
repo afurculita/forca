@@ -5,6 +5,7 @@ import { useChatRoomView } from '../chat-rooms/use-chat-room-view'
 import { TerminalApprovalBars } from './TerminalApprovalBar'
 import { RootAskBars } from './RootAskBars'
 import { RoomMapLayer } from '../chat-rooms/RoomMap'
+import { RoomPaneDropZones } from '../chat-rooms/RoomPaneDropZones'
 
 /**
  * Overlay seam: the floating tab chat over a pane of this workspace, while it is on screen. It
@@ -34,6 +35,7 @@ export function TabChatLayer({
       <RootAskBars worktreeId={worktreeId} />
       {/* The room's Map (room-tree step 7) rides on this overlay seam too. */}
       <RoomMapLayer worktreeId={worktreeId} />
+      <RoomPaneDropZones worktreeId={worktreeId} />
     </>
   )
 }

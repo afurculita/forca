@@ -1,89 +1,18 @@
-import { execFile } from 'node:child_process'
-import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
-import os from 'node:os'
 import path from 'node:path'
-import { promisify } from 'node:util'
-import { expect, type Page } from '@stablyai/playwright-test'
+import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-probes/store'
 import { turnSpacesOn } from './spaces-e2e-helpers'
 import { makeChatRoom } from './chat-room-hook'
+import { pageTabId, run, startChat, stubPathEnv, wrapperPath } from './room-tree-e2e-helpers'
 
 // Forca fork only (fleet/plans/room-tree.md, step 3): a chat's views show in the sidebar as a
 // tree. A page opened from the chat's terminal sits under that terminal; views off the open path
 // fold into "N more"; closing a parent moves its children up.
 // A fake `claude` (claude-prompts-stub.cjs) answers "Stub reply."; no model is called.
 
-const run = promisify(execFile)
-const stubRoot = mkdtempSync(path.join(os.tmpdir(), 'forca-room-tree-'))
-const wrapperPath = path.join(stubRoot, 'claude')
-writeFileSync(
-  wrapperPath,
-  `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(
-    path.join(process.cwd(), 'tests', 'e2e', 'fleet', 'claude-prompts-stub.cjs')
-  )} ${JSON.stringify(path.join(stubRoot, 'claude-stub.jsonl'))} "$@"\n`
-)
-chmodSync(wrapperPath, 0o755)
-
-test.use({ orcaAppExtraEnv: { PATH: `${stubRoot}${path.delimiter}${process.env.PATH ?? ''}` } })
-
-type Chat = { worktreeId: string; sessionId: string }
-
-/** A native chat that has answered once: a room (the default), or picked as a plain chat. */
-async function startChat(orcaPage: Page, as: 'room' | 'chat'): Promise<Chat> {
-  const T = { timeout: 30_000 }
-  await orcaPage.evaluate(async (claude) => {
-    await window.__store!.getState().updateSettings({
-      nativeChatProviders: { claude: true, codex: true },
-      defaultTuiAgent: 'claude',
-      claudeCodeThemeSyncOffer: 'settled',
-      agentCmdOverrides: { claude }
-    })
-  }, wrapperPath)
-  await turnSpacesOn(orcaPage)
-  await orcaPage.getByTestId('sidebar-start-box').click()
-  await orcaPage
-    .getByRole('menuitem', { name: /^Claude(?:\s|$)/ })
-    .first()
-    .click({ force: true })
-  const chatBox = orcaPage.locator('[data-native-chat-root="true"]').last().getByRole('textbox')
-  await expect(chatBox).toBeVisible(T)
-  if (as === 'chat') {
-    await orcaPage.locator('[data-chat-room-start]').click()
-    await orcaPage
-      .locator('[data-chat-room-start-menu]')
-      .getByRole('menuitemradio', { name: /Chat/ })
-      .click()
-  }
-  await chatBox.click({ force: true })
-  await orcaPage.keyboard.type('tree chat')
-  await orcaPage.keyboard.press('Enter')
-  await expect(orcaPage.getByText('Stub reply.').first()).toBeVisible(T)
-  return orcaPage.evaluate(() => {
-    const state = window.__store!.getState()
-    const worktreeId = state.activeWorktreeId ?? ''
-    const tab = (state.unifiedTabsByWorktree[worktreeId] ?? []).find(
-      (entry) => entry.contentType === 'agent-session'
-    )
-    return { worktreeId, sessionId: tab?.entityId ?? '' }
-  })
-}
-
-function pageTabId(orcaPage: Page, worktreeId: string, url: string): Promise<string | null> {
-  return orcaPage.evaluate(
-    ({ worktreeId, url }) => {
-      const state = window.__store!.getState()
-      const page = state.browserTabsByWorktree[worktreeId]?.find((tab) => tab.url === url)
-      return (
-        state.unifiedTabsByWorktree[worktreeId]?.find(
-          (tab) => tab.contentType === 'browser' && tab.entityId === page?.id
-        )?.id ?? null
-      )
-    },
-    { worktreeId, url }
-  )
-}
+test.use({ orcaAppExtraEnv: stubPathEnv })
 
 test('a chat lists its views as a tree that folds around what is on screen', async ({
   electronApp,
@@ -793,7 +722,7 @@ test("a room's Map shows its views, and ⇱ moves a branch into a new room", asy
           orcaPage.evaluate(
             ({ worktreeId, page }) => {
               const saved = JSON.parse(localStorage.getItem('forca.chatRooms.tabOwners.v1') ?? '{}')
-              return saved[worktreeId]?.links?.[page]?.from ?? null
+              return saved[worktreeId]?.links?.[page ?? '']?.from ?? null
             },
             { worktreeId: chat.worktreeId, page }
           ),

@@ -37158,6 +37158,13 @@
         "muted": "A page here is muted",
         "mute": "Mute this page",
         "unmute": "Unmute this page"
+      },
+      "pane": {
+        "moveTo": "Move this view to another pane",
+        "withView": "The pane with {{title}}",
+        "empty": "The empty pane",
+        "close": "Close this pane (its views move next door)",
+        "dropHere": "Move here"
       }
     },
     "spaces": {
