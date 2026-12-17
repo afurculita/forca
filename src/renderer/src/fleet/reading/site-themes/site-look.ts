@@ -22,6 +22,8 @@ export type SiteLook = {
   fold: number
   /** The post's author is marked in the comments. */
   markPoster: boolean
+  /** A recipe's own switches, like the Hacker News tools; only the recipe's keys are kept. */
+  extras: Record<string, boolean>
 }
 
 export const DEFAULT_SITE_LOOK: SiteLook = {
@@ -30,11 +32,22 @@ export const DEFAULT_SITE_LOOK: SiteLook = {
   width: 'site',
   colors: 'site',
   fold: 0,
-  markPoster: false
+  markPoster: false,
+  extras: {}
 }
 
 function pick<T extends string | number>(value: unknown, options: readonly T[], fallback: T): T {
   return options.find((option) => option === value) ?? fallback
+}
+
+function parseExtras(value: unknown, fallback: Record<string, boolean>): Record<string, boolean> {
+  const stored: Record<string, unknown> =
+    typeof value === 'object' && value !== null && !Array.isArray(value) ? { ...value } : {}
+  const out: Record<string, boolean> = {}
+  for (const [key, on] of Object.entries(fallback)) {
+    out[key] = typeof stored[key] === 'boolean' ? stored[key] : on
+  }
+  return out
 }
 
 /** A stored look; a missing or broken field takes the fallback's value. Null when not a look. */
@@ -52,7 +65,8 @@ export function parseSiteLook(
     width: pick(record.width, SITE_WIDTHS, fallback.width),
     colors: pick(record.colors, SITE_COLORS, fallback.colors),
     fold: pick(record.fold, SITE_FOLDS, fallback.fold),
-    markPoster: typeof record.markPoster === 'boolean' ? record.markPoster : fallback.markPoster
+    markPoster: typeof record.markPoster === 'boolean' ? record.markPoster : fallback.markPoster,
+    extras: parseExtras(record.extras, fallback.extras)
   }
 }
 

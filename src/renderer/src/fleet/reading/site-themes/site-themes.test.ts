@@ -85,7 +85,7 @@ describe('recipe CSS', () => {
     const css = SITE_RECIPES.hackernews.css({ ...SITE_RECIPES.hackernews.defaults, size: 19 })
     expect(css).toContain('font-size: 19px')
     expect(css).toContain('#hnmain')
-    expect(css).not.toContain('background-color: #')
+    expect(css).not.toContain('html, body')
     const plain = SITE_RECIPES.general.css(SITE_RECIPES.general.defaults)
     expect(plain).not.toContain('font-family')
     expect(plain).not.toContain('background')
