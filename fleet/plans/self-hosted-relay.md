@@ -169,3 +169,26 @@ doesn't need Tailscale.
    our tailnet; Coolify answers on that address. The token service stays private on Tailscale.
 3. **Relay domain: `relay.fork.works`**, decided 2026-12-17. It is already covered by the
    `*.fork.works` tunnel record.
+
+## Step 1 results (2026-12-17, LOCAL-344)
+
+- Coolify project `Forca Relay` (`2fu6i5f2gffftrsgev5ebuzh`), app `forca-relay`
+  (`54vvmryaab9swztkgctetocp`). Built from public `stablyai/orca` at `1744fa683`, base `/cloud`,
+  Dockerfile `apps/relay/Dockerfile`, port 8080, domain `https://relay.fork.works`, health check
+  `/health`.
+- Storage: the image runs as user `node`, and a fresh volume at `/data` is owned by root, so SQLite
+  could not open its file. The volume is mounted at `/home/node` instead (Docker gives it the
+  `node` owner), with `ORCA_RELAY_DATA_DIR=/home/node/relay`.
+- `/health` 200 `{"ok":true,...}`. `/ready` 503 `{"error":"dependency_unavailable"}` (log:
+  `jwks_fetch_failed`), as expected until the token service exists. `/v1/regions` 200
+  `{"v":1,"regions":[]}`: it lists only cells marked ready, so it fills once `/ready` is green.
+  `POST /v1/assign` without a token gives 401. Logs show no Google metadata calls; 0 restarts.
+- `ORCA_RELAY_AUTH_ISSUER` and `ORCA_RELAY_JWKS_URL` are placeholders; LOCAL-346 replaces them.
+- Keep-alive: on the Mac's control socket the relay sends a JSON `ping` every 15 s and closes after
+  75 s with no `pong`, well under Cloudflare's ~100 s. The relay sends nothing on phone sockets;
+  the phone itself sends a liveness probe (through to the Mac) after 20 s of quiet, so a
+  foreground phone socket stays busy too.
+- SQLite keeps invites, each phone's relay credential (`relay_devices`, hashed), connection
+  records, host-to-cell assignments and audit rows. Losing the file voids every phone's relay
+  credential: the phone must pair again, or get a new relay credential over a direct (same
+  network) link to the Mac. So the volume must be kept.
