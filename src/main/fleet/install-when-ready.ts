@@ -22,6 +22,7 @@ import { installAgentSandboxDenials } from './agent-sandbox/agent-sandbox-denial
 import { installScreenshotWatcher } from './screenshot-suggest/screenshot-watcher'
 import { installFleetLiveBuildWatch } from './live-build/live-build-watch'
 import { registerFocusNoticeIpc } from './focus/focus-notice-ipc'
+import { registerFocusBlocksIpc } from './focus/focus-blocks-ipc'
 
 /** The fork's after-ready setup, loaded by installFleet once the app is ready. */
 export function installFleetWhenReady(): void {
@@ -51,5 +52,7 @@ export function installFleetWhenReady(): void {
   installFleetLiveBuildWatch()
   // The "focus time is up" notice while Forca is in the background (fleet/plans/focus-tools.md).
   registerFocusNoticeIpc()
+  // Sites a focus rule blocks right now (fleet/plans/focus-tools.md, step 2).
+  registerFocusBlocksIpc()
   void askOnceToBecomeDefaultBrowser()
 }

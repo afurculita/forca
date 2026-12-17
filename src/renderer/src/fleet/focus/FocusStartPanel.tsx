@@ -8,6 +8,7 @@ import {
   type FocusMood
 } from '../../../../shared/fleet/focus/focus-session'
 import { useFocus } from './focus-store'
+import { useFocusSites } from './focus-sites-store'
 import { MOOD_SYMBOL, moodGradient, moodName } from './focus-look'
 
 /** Pick a mood, a length and what the session is for, then Start. Enter in the task field starts. */
@@ -20,6 +21,11 @@ export function FocusStartPanel(): React.JSX.Element {
   const [minutes, setMinutes] = useState(lastMinutes)
   const [task, setTask] = useState('')
   const [quietAgents, setQuietAgents] = useState(FOCUS_MOOD_PRESETS[lastMood].quietAgents)
+  const [blockSites, setBlockSites] = useState(FOCUS_MOOD_PRESETS[lastMood].blockSites)
+  const [locked, setLocked] = useState(false)
+  const focusRuleCount = useFocusSites(
+    (state) => Object.values(state.rules).filter((rule) => rule.mode === 'focus').length
+  )
   const lengths = [...new Set<number>([...FOCUS_LENGTHS, FOCUS_MOOD_PRESETS[mood].minutes])].sort(
     (a, b) => a - b
   )
@@ -28,8 +34,10 @@ export function FocusStartPanel(): React.JSX.Element {
     setMood(next)
     setMinutes(FOCUS_MOOD_PRESETS[next].minutes)
     setQuietAgents(FOCUS_MOOD_PRESETS[next].quietAgents)
+    setBlockSites(FOCUS_MOOD_PRESETS[next].blockSites)
   }
-  const begin = (): void => start({ mood, minutes, task, quietAgents })
+  const begin = (): void =>
+    start({ mood, minutes, task, quietAgents, blockSites, locked: blockSites && locked })
 
   return (
     <div className="flex flex-col gap-2.5" data-forca-focus-start="">
@@ -91,6 +99,30 @@ export function FocusStartPanel(): React.JSX.Element {
           {t('fleet.focus.minutesUnit', 'min')}
         </span>
       </div>
+      <label className="flex items-center justify-between gap-2 text-[12px]">
+        <span>
+          {t('fleet.focus.blockSites', 'Block distracting sites ({{number}})', {
+            number: focusRuleCount
+          })}
+        </span>
+        <Switch
+          size="compact"
+          checked={blockSites}
+          onCheckedChange={setBlockSites}
+          data-forca-focus-block-sites=""
+        />
+      </label>
+      {blockSites && (
+        <label className="flex items-center justify-between gap-2 text-[12px]">
+          <span>{t('fleet.focus.lock', 'Lock until the focus time ends')}</span>
+          <Switch
+            size="compact"
+            checked={locked}
+            onCheckedChange={setLocked}
+            data-forca-focus-lock=""
+          />
+        </label>
+      )}
       <label className="flex items-center justify-between gap-2 text-[12px]">
         <span>{t('fleet.focus.quietAgents', 'Hold agent pings until the break')}</span>
         <Switch

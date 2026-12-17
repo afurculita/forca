@@ -15,6 +15,8 @@ import { setFleetBeforeRequestCheck } from '../../browser/sessions/requests/brow
 import { adblockOffFor, decideAdblockRequest } from './adblock-requests'
 import { adblockEngines } from './adblock-service'
 import { readAdblockSettings } from './adblock-settings-store'
+// Focus site rules share the one request check (fleet/plans/focus-tools.md, step 2).
+import { decideFocusRequest, focusBlocksActive } from '../focus/focus-blocks'
 
 const PRELOAD_ID = 'forca-adblock'
 /** Every session with the blocker, and its hold on the request gate while blocking is on. */
@@ -22,9 +24,9 @@ const sessions = new Map<Session, (() => void) | null>()
 
 const NO_COSMETICS: AdblockCosmetics = { css: '', script: '', generic: false, exceptions: [] }
 
-/** Holds every request of the session for a decision while blocking is on, and only then. */
+/** Holds every request of the session for a decision while blocking (ads or focus sites) is on, and only then. */
 export function syncAdblockSessionHolds(): void {
-  const on = readAdblockSettings().level !== 'off'
+  const on = readAdblockSettings().level !== 'off' || focusBlocksActive()
   for (const [session, release] of sessions) {
     if (on && !release) {
       sessions.set(session, holdBrowserSessionRequestGate(session))
@@ -101,7 +103,13 @@ function stringArray(value: unknown): string[] {
 }
 
 export function registerAdblockPageIpc(): void {
-  setFleetBeforeRequestCheck((_session, details) => decideAdblockRequest(details))
+  // A page of a site focus blocks is stopped first; everything else goes to the ad blocker.
+  // Focus may hold the gate with ad blocking off; the ad blocker then stays out of it.
+  setFleetBeforeRequestCheck(
+    (_session, details) =>
+      decideFocusRequest(details) ??
+      (readAdblockSettings().level === 'off' ? null : decideAdblockRequest(details))
+  )
   ipcMain.removeAllListeners(FLEET_ADBLOCK_CHANNELS.cosmetics)
   // Synchronous so the page scripts run before the page's own scripts do.
   ipcMain.on(FLEET_ADBLOCK_CHANNELS.cosmetics, (event, frameUrl: unknown) => {

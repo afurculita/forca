@@ -3,7 +3,9 @@
 import { isStoredRecord } from './focus-session'
 
 export const FLEET_FOCUS_CHANNELS = {
-  notifyEnded: 'fleet:focus:notify-ended'
+  notifyEnded: 'fleet:focus:notify-ended',
+  /** The sites blocked right now; main stops their pages from loading. */
+  setBlockedSites: 'fleet:focus:set-blocked-sites'
 } as const
 
 export type FocusEndedNotice = {
@@ -16,6 +18,7 @@ export type FocusEndedNotice = {
 export type FleetFocusApi = {
   /** True when main showed it; false when Forca is in front, it was shown already, or notices are unsupported. */
   notifyEnded: (notice: FocusEndedNotice) => Promise<boolean>
+  setBlockedSites: (sites: readonly string[]) => Promise<void>
 }
 
 /** A late timer (a sleeping Mac) should not announce a break that ended long ago. */

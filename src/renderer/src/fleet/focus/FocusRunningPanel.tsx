@@ -1,6 +1,7 @@
 import { Switch } from '@/components/ui/switch'
 import { useTranslate } from '@/i18n/use-translate'
 import {
+  focusEndsAt,
   focusPhaseAt,
   focusPhaseLeftMs,
   formatFocusClock,
@@ -67,14 +68,25 @@ export function FocusRunningPanel({
                   })}
             </p>
           )}
-          <button
-            type="button"
-            className="h-8 rounded-md border border-border text-[12px]"
-            onClick={end}
-            data-forca-focus-end=""
-          >
-            {t('fleet.focus.end', 'End session')}
-          </button>
+          {session.locked ? (
+            <p className="text-[11.5px] text-muted-foreground" data-forca-focus-locked="">
+              {t('fleet.focus.lockedUntil', 'Locked until {{time}}.', {
+                time: new Date(focusEndsAt(session)).toLocaleTimeString([], {
+                  hour: '2-digit',
+                  minute: '2-digit'
+                })
+              })}
+            </p>
+          ) : (
+            <button
+              type="button"
+              className="h-8 rounded-md border border-border text-[12px]"
+              onClick={end}
+              data-forca-focus-end=""
+            >
+              {t('fleet.focus.end', 'End session')}
+            </button>
+          )}
         </>
       ) : (
         <div className="flex gap-2">

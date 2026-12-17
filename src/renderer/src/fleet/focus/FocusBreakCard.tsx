@@ -1,5 +1,6 @@
 // Forca fork: the break card (fleet/plans/focus-tools.md). When a session's focus time ends it
 // shows what the held agent notices were, each a link to its chat, and how to go on.
+import { useEffect } from 'react'
 import { X } from 'lucide-react'
 import { activateWorktreeAgentPane } from '@/components/sidebar/workspace-card/activity/use-worktree-agent-activation'
 import { useTranslate } from '@/i18n/use-translate'
@@ -15,6 +16,8 @@ import { heldNoticesInOrder, useFocus } from './focus-store'
 import { MOOD_SYMBOL, moodGradient, moodName } from './focus-look'
 import { useFocusNow } from './use-focus-now'
 import { useFocusEndNotice } from './use-focus-end-notice'
+import { startFocusBlocksSync } from './focus-blocks-sync'
+import { startFocusBudgetMeter } from './focus-budget-meter'
 import './focus.css'
 
 const DOT: Record<FocusHeldKind, string> = { done: '#3ccf6e', failed: '#ff5f6d', bell: '#ffb02e' }
@@ -40,6 +43,15 @@ export function ForcaFocusHost(): React.JSX.Element | null {
   const hideCard = useFocus((state) => state.hideCard)
   const now = useFocusNow()
   useFocusEndNotice()
+  // Site rules: keep the browser's blocked list in step and count time on budget sites.
+  useEffect(() => {
+    const stopSync = startFocusBlocksSync()
+    const stopMeter = startFocusBudgetMeter()
+    return () => {
+      stopSync()
+      stopMeter()
+    }
+  }, [])
   if (!session || hiddenFor === session.id) {
     return null
   }

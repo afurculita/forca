@@ -982,6 +982,19 @@ unless an agent asks you something; the break card lists them. All of it is in
 | `src/shared/keybindings/definitions-core-4.ts`                            | `FLEET_FOCUS_KEYBINDING` (⌥⇧⌘F) after `FLEET_READING_MODE_KEYBINDING`, plus the import                                                                 | Re-add it; ⌘⇧F stays upstream's Search.                          |
 | `src/renderer/src/components/settings/shortcuts/keybinding-title-copy.ts` | `'fleet.focus'` title                                                                                                                                  | Re-add it; `tc:web` fails without it.                            |
 
+## Focus site rules (fleet/plans/focus-tools.md, step 2)
+
+Sites on the distracting list are stopped while a session that blocks sites runs (or all day, or
+after their minutes a day). Main cancels the page through the fleet request check the ad blocker
+already set (`src/main/fleet/adblock/adblock-session.ts` asks `decideFocusRequest` first), and a
+card covers the tab. All of it is in `src/renderer/src/fleet/focus/`, `src/main/fleet/focus/` and
+`src/shared/fleet/focus/`. E2E: `tests/e2e/fleet/focus-sites.spec.ts`.
+
+| Upstream file                                                                                       | Our change                                                                                  | If it conflicts                                      |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `src/renderer/src/components/terminal/workbench/WorkspacePaneOverlayLayers.tsx`                     | `<FocusSiteLayer worktreeId={worktreeId} isVisible={isVisible} />` after `<ReadingLayer>`, plus the import | Re-add it next to the reading layer.                 |
+| `src/renderer/src/components/browser-pane/assemble-chrome/toolbar/browser-toolbar-menu-dropdown.tsx` | `<FocusSiteMenuItem>` after `<SiteThemeMenuItem>`, same condition, plus the import          | Re-add it under the Site theme item in the ⋯ menu.   |
+
 ## Start box in the sidebar
 
 `fleet/plans/launcher-sidebar.md`. The code is in `src/renderer/src/fleet/start-box/`. The sidebar box
