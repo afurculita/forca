@@ -24,6 +24,7 @@ import {
   writeHandled
 } from './fleet-auto-status-memory'
 import { notifyFleetTasksChanged } from './fleet-task-change-events'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 
 // Caches (PR state) fill in after startup; what an older workspace shows in its first
 // two minutes is adopted, not acted on.
@@ -63,7 +64,7 @@ export function collectMoves(
   seen: Map<string, { worktree: Worktree; hostId: ExecutionHostId }>
 ): Move[] {
   const moves: Move[] = []
-  for (const worktree of Object.values(state.worktreesByRepo).flat()) {
+  for (const worktree of Object.values(selectWorktreesByRepo(state)).flat()) {
     if (isWorktreeRetiredByRemoval(worktree)) {
       continue
     }
