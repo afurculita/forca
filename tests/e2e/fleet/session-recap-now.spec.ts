@@ -81,15 +81,17 @@ test('Recap now writes a recap row, and a bare /recap does too without reaching 
   const bar = chat.locator('[data-forca-session-recap]')
   await expect(bar).toBeVisible({ timeout: 30_000 })
 
-  // The bar's button: one row, titled as asked for, covering the one prompt so far.
+  // The bar's button: one row, titled as asked for. Since 1b17ed8b4 the short card's title has no
+  // prompt count; it shows the headline and the results.
   const recapNow = bar.getByRole('button', { name: 'Recap now', exact: true })
   await recapNow.click()
   const rows = chat.locator('[data-forca-session-recap-row]')
   await expect(rows).toHaveCount(1, { timeout: 30_000 })
   await expect(rows.first()).toContainText('Recap · since')
   await expect(rows.first()).not.toContainText('since you left')
-  await expect(rows.first()).toContainText('1 prompts')
+  await expect(rows.first()).not.toContainText('prompts')
   await expect(rows.first()).toContainText('Hello recap is answered')
+  await expect(rows.first()).toContainText('Answered the hello')
   // Nothing new since that row.
   await expect(recapNow).toBeDisabled()
   await expect(recapNow).toHaveAttribute('title', 'Nothing new since the last recap.')
@@ -102,7 +104,8 @@ test('Recap now writes a recap row, and a bare /recap does too without reaching 
   await orcaPage.keyboard.type('/recap')
   await chat.getByRole('button', { name: 'Send', exact: true }).click({ force: true })
   await expect(rows).toHaveCount(2, { timeout: 30_000 })
-  await expect(rows.last()).toContainText('1 prompts')
+  await expect(rows.last()).toContainText('Recap · since')
+  await expect(rows.last()).toContainText('Hello recap is answered')
   await expect(chat.getByText('Stub reply.')).toHaveCount(2)
   await expect(chat.getByRole('textbox')).not.toContainText('/recap')
 
