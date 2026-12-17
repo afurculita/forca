@@ -38271,8 +38271,35 @@
         "4g": "4G"
       },
       "chip": {
-        "speed": "This tab’s network is set to {{value}}. Click for no limit."
-      }
+        "speed": "This tab’s network is set to {{value}}. Click for no limit.",
+        "oneHeader": "1 header",
+        "headers": "{{count}} headers",
+        "noCache": "no cache",
+        "noWorker": "no service worker",
+        "sends": "This tab sends {{names}} to {{target}}. Click to change.",
+        "everySite": "every site",
+        "flags": "This tab changes how it loads. Click to change."
+      },
+      "editHeaders": "Extra headers ({{count}})…",
+      "addHeaders": "Extra headers…"
+    },
+    "tabHeaders": {
+      "namePlaceholder": "X-Debug",
+      "nameLabel": "Header name",
+      "valuePlaceholder": "Value",
+      "valueLabel": "Header value",
+      "remove": "Remove header",
+      "problem": "A name may hold only letters, digits and - _ . characters, and Host or Content-Length cannot be set.",
+      "add": "Add header",
+      "everywhere": "Also send them to other sites",
+      "onlyTo": "Now sent only to {{origin}}.",
+      "everywhereHint": "Every server this tab calls gets them, ads and analytics too.",
+      "disableCache": "Disable cache",
+      "bypassServiceWorker": "Bypass the service worker",
+      "cancel": "Cancel",
+      "save": "Save",
+      "title": "Headers and flags for this tab",
+      "body": "Added to this tab’s requests only, for example a feature flag or Authorization. Values stay in memory and are gone when Forca quits."
     }
   },
   "projectSetup": {

@@ -217,8 +217,8 @@ export function BrowserPageToolbar({
                 browserPageId={browserPageId}
                 worktreeId={worktreeId}
               />
-              {/* Forca fork: this tab's network speed (LOCAL-273). */}
-              <TabNetworkChips browserPageId={browserPageId} />
+              {/* Forca fork: this tab's network speed and extra headers (LOCAL-273, LOCAL-276). */}
+              <TabNetworkChips browserPageId={browserPageId} url={currentBrowserUrl} />
               <BrowserPasswordSaveButton browserPageId={browserPageId} isActive={isActive} />
               <BrowserPageStateChips
                 browserPageId={browserPageId}
