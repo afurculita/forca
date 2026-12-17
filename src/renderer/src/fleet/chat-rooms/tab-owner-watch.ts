@@ -40,6 +40,7 @@ import {
 } from './loose-tree-actions'
 import { useLooseTrees } from './loose-tree-store'
 import { bringAgentOpenedPageIntoRoom } from '../agent-drive/agent-drive-room-rule'
+import { placeDevPageUnderItsTerminal } from './dev-page-parent'
 import { offerToCloseChatTabs } from '../browser/sidebar-tabs/chat-close-offer'
 import { hasStartBoxPlacement, placeNewTabFromStartBox } from '../start-box/start-box-placement'
 
@@ -242,6 +243,15 @@ function onTabOwner(event: FleetTabOwnerEvent): void {
       // owns (a script, a dev server) puts it under that terminal.
       const from = owner === chat ? null : chat.slice('tab:'.length)
       owners.link(found.worktreeId, found.tab.id, owner, 'agent', { from })
+      // A local page from the chat itself goes under the room terminal serving it (LOCAL-316).
+      if (event.browserPageId && from === null) {
+        void placeDevPageUnderItsTerminal(
+          found.worktreeId,
+          found.tab.id,
+          owner,
+          event.browserPageId
+        )
+      }
       // A page an agent opens opens in a room with its chat. A plain terminal is no chat to sit by.
       if (
         event.browserPageId &&
