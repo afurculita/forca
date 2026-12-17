@@ -146,6 +146,19 @@ second steps while the window has focus and a matching page is shown. The start 
 ends", which hides Open for 5 min, End, and removing rules. Sites are added in the popover's
 "Distracting sites" page or with "Block during focus" in a page's ⋯ menu.
 
+**Step 3 built (2026-12-17).** Calm rules are data in `src/shared/fleet/focus/calm-rules.ts` for
+YouTube, X, Reddit, LinkedIn, Facebook and Instagram: each site's feed pages, what to hide on its
+other pages, and its search address. On a feed page with calm on, `FocusSiteLayer` covers the page
+with one search box in the mood colour (variant A); a search goes to the site's own search. "Show
+feed once" shows that page's feed until the tab leaves it; "Settings" opens the calm list in the
+Focus popover. Other pages get the hide CSS through the site theme binding
+(`calm-pages-css.ts`), so it comes back after each load and leaves when calm goes off. Calm works
+all day, not only in a session. Switches: "Calm this site" in a page's ⋯ menu and "Calm pages" in
+the Focus popover (`forca.calm.v1`). Overlap with YouTube: there is one switch. YouTube's calm
+switch is Settings › Video › Focus (fleet/plans/youtube.md), which already hides Shorts, the home
+feed and suggestions; calm adds only the search box on its home and Shorts pages. No new upstream
+lines: the card uses the step 2 layer and the menu item uses the step 2 menu slot.
+
 ## Open questions
 
 - Where the control lives: title bar pill (proposed) or a sidebar rail button.

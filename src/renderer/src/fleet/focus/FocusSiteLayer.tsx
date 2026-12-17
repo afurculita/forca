@@ -1,16 +1,19 @@
-// Forca fork: overlay seam for focus site rules (fleet/plans/focus-tools.md, step 2): the blocked
-// card over each pane of this workspace whose page a rule blocks. Main already stopped the page;
-// the card covers upstream's load failure under it. The toolbar above stays usable.
+// Forca fork: overlay seam for focus site rules and calm pages (fleet/plans/focus-tools.md, steps 2
+// and 3): the blocked card over each pane of this workspace whose page a rule blocks (main already
+// stopped the page), or the calm search box over a calm site's feed. The toolbar stays usable.
 import { useLayoutEffect, useState } from 'react'
 import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
 import { tabGroupBodyAnchorName } from '@/components/tab-group/retained-pane/tab-group-body-anchor'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { focusBlockForUrl, focusLockedAt } from '../../../../shared/fleet/focus/focus-sites'
+import { calmSiteOfUrl, isCalmFeedUrl } from '../../../../shared/fleet/focus/calm-rules'
 import { readingPageInPane } from '../reading/reading-actions'
 import { useFocusBlocks } from './focus-blocks-sync'
 import { useFocus } from './focus-store'
 import { useFocusNow } from './use-focus-now'
 import { FocusBlockedCard } from './FocusBlockedCard'
+import { CalmFeedCard } from './CalmFeedCard'
+import { useCalm, useCalmOn, useCalmSwitches } from './calm-store'
 
 const PANE_SEP = '\u0001'
 const PART_SEP = '\u0002'
@@ -63,7 +66,12 @@ function PaneCard({
   const now = useFocusNow()
   const offset = useToolbarOffset(groupId, pageId)
   const block = focusBlockForUrl(blocks, url)
-  if (!block) {
+  const calmSite = calmSiteOfUrl(url)
+  const calmOn = useCalmOn(calmSite)
+  const shownOnce = useCalm((state) => state.shownOnce[pageId] === url)
+  const calmFeed =
+    calmSite && calmOn && !shownOnce && isCalmFeedUrl(calmSite, url) ? calmSite : null
+  if (!block && !calmFeed) {
     return null
   }
   const anchor = tabGroupBodyAnchorName(groupId)
@@ -79,7 +87,11 @@ function PaneCard({
         zIndex: 30
       }}
     >
-      <FocusBlockedCard pageId={pageId} block={block} locked={focusLockedAt(session, now)} />
+      {block ? (
+        <FocusBlockedCard pageId={pageId} block={block} locked={focusLockedAt(session, now)} />
+      ) : calmFeed ? (
+        <CalmFeedCard pageId={pageId} url={url} site={calmFeed} />
+      ) : null}
     </div>
   )
 }
@@ -92,6 +104,7 @@ export function FocusSiteLayer({
   isVisible: boolean
 }): React.JSX.Element | null {
   const anyBlocks = useFocusBlocks((state) => state.blocks.length > 0)
+  const anyCalm = Object.values(useCalmSwitches()).some(Boolean)
   // One string, so the layer re-renders only when a pane's page or its address changes.
   const panes = useAppStoreFields(
     [
@@ -113,7 +126,7 @@ export function FocusSiteLayer({
         .join(PANE_SEP)
     }
   )
-  if (!isVisible || !anyBlocks || !panes) {
+  if (!isVisible || (!anyBlocks && !anyCalm) || !panes) {
     return null
   }
   return (
