@@ -13,8 +13,21 @@ export const FLEET_DEV_SERVER_CHANNELS = {
   hostIsThisMac: 'fleet:devServer:hostIsThisMac',
   portClash: 'fleet:devServer:portClash',
   guess: 'fleet:devServer:guess',
-  lanAddress: 'fleet:devServer:lanAddress'
+  lanAddress: 'fleet:devServer:lanAddress',
+  proxyRoute: 'fleet:devServer:proxyRoute'
 } as const
+
+/**
+ * A local reverse proxy (nginx, Caddy) that serves a page's host and port by forwarding to an app
+ * server on this Mac. Read from the proxy's config files, which Forca never changes.
+ */
+export type FleetProxyRoute = {
+  /** The loopback port the proxy forwards to, e.g. 3010. */
+  port: number
+  proxy: 'nginx' | 'caddy'
+  /** The config file that holds the rule. */
+  file: string
+}
 
 /** The command that likely starts a workspace's dev server, read from its project files (LOCAL-261). */
 export type FleetDevServerGuess = {
@@ -80,6 +93,8 @@ export type FleetDevServerApi = {
   appStates: FleetAppStatesApi
   /** One tab's network speed, set from its page menu (LOCAL-273). */
   tabNetwork: FleetTabNetworkApi
+  /** The app server a local reverse proxy forwards `host:port` to, or null when none does. */
+  proxyRoute: (host: string, port: number) => Promise<FleetProxyRoute | null>
   /** This computer's IPv4 address on the local network (Wi-Fi first), or null (LOCAL-281). */
   lanAddress: () => Promise<string | null>
   /** Open the page in another installed browser (LOCAL-283). */

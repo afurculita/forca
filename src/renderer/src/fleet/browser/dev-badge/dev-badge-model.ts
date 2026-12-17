@@ -12,19 +12,28 @@ export function findDevServerPort(
   localNameIsThisMac = false
 ): WorkspacePort | null {
   const address = localPageAddress(pageUrl)
-  if (!address || !ports || (address.kind === 'local-name' && !localNameIsThisMac)) {
+  if (!address || (address.kind === 'local-name' && !localNameIsThisMac)) {
     return null
   }
+  return findServerOnPort(ports, address.port, address.host)
+}
+
+/** The user's server listening on `port` on this Mac, a workspace's first. */
+export function findServerOnPort(
+  ports: readonly WorkspacePort[] | null | undefined,
+  port: number,
+  host?: string
+): WorkspacePort | null {
   // Forca's own listeners (the localhost-name proxy) are not the user's server.
-  const matches = ports.filter(
-    (port) => port.port === address.port && port.processName !== 'Electron'
+  const matches = (ports ?? []).filter(
+    (entry) => entry.port === port && entry.processName !== 'Electron'
   )
   if (matches.length === 0) {
     return null
   }
   return (
-    matches.find((port) => port.kind === 'workspace' && port.connectHost === address.host) ??
-    matches.find((port) => port.kind === 'workspace') ??
+    matches.find((entry) => entry.kind === 'workspace' && entry.connectHost === host) ??
+    matches.find((entry) => entry.kind === 'workspace') ??
     matches[0]
   )
 }

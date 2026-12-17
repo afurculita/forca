@@ -5,8 +5,8 @@ import { useTranslate } from '@/i18n/use-translate'
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
 import { workspacePortScanKeyForTarget } from '@/lib/workspace-ports/workspace-port-scan-requests'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { findDevServerPort, otherServingWorkspace } from './dev-badge-model'
-import { useLocalNameIsThisMac } from './use-local-name-is-this-mac'
+import { otherServingWorkspace } from './dev-badge-model'
+import { useServingPort } from './use-serving-port'
 
 const LOCAL_SCAN_KEY = workspacePortScanKeyForTarget({ kind: 'local' })
 
@@ -28,11 +28,9 @@ export function WrongWorkspaceBar({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const ports = useAppStoreKey('workspacePortScansByKey', (scans) => scans[LOCAL_SCAN_KEY]?.ports)
-  const localNameIsThisMac = useLocalNameIsThisMac(url)
-  const other = useMemo(
-    () => otherServingWorkspace(findDevServerPort(url, ports, localNameIsThisMac), worktreeId),
-    [url, ports, localNameIsThisMac, worktreeId]
-  )
+  // A page behind a local nginx or Caddy counts its app server (LOCAL-255).
+  const served = useServingPort(url, ports).port
+  const other = useMemo(() => otherServingWorkspace(served, worktreeId), [served, worktreeId])
   const [, setDismissCount] = useState(0)
   const key = other ? `${browserPageId}:${other.worktreeId}` : null
   if (!other || !key || dismissed.has(key)) {

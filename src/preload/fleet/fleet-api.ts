@@ -137,6 +137,8 @@ export const fleetApi: FleetApi = {
     },
     guess: (folder) => ipcRenderer.invoke(FLEET_DEV_SERVER_CHANNELS.guess, folder),
     lanAddress: () => ipcRenderer.invoke(FLEET_DEV_SERVER_CHANNELS.lanAddress),
+    proxyRoute: (host, port) =>
+      ipcRenderer.invoke(FLEET_DEV_SERVER_CHANNELS.proxyRoute, host, port),
     appRoutes: (folder, browserPageId) =>
       ipcRenderer.invoke(FLEET_APP_ROUTES_CHANNEL, folder, browserPageId),
     appStates: {
