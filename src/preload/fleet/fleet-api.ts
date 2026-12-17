@@ -25,6 +25,7 @@ import {
 import { FLEET_AGENT_WHEEL_CHANNELS } from '../../shared/fleet/browser-agent-wheel'
 import { FLEET_PAGE_FREEZE_CHANNELS } from '../../shared/fleet/browser-page-freeze'
 import { fleetAdblockApi } from './fleet-adblock-api'
+import { FLEET_SITE_THEME_CHANNELS } from '../../shared/fleet/site-themes/site-theme-table'
 import { FLEET_SPACE_SWIPE_CHANNELS } from '../../shared/fleet/spaces/space-swipe'
 import { FLEET_SPACE_FOLDER_CHANNELS } from '../../shared/fleet/spaces/space-folders-ipc'
 import {
@@ -229,6 +230,9 @@ export const fleetApi: FleetApi = {
       ipcRenderer.send(FLEET_PAGE_FREEZE_CHANNELS.setKeptLoaded, browserPageIds)
   },
   adblock: fleetAdblockApi,
+  siteThemes: {
+    setTable: (table) => ipcRenderer.send(FLEET_SITE_THEME_CHANNELS.table, table)
+  },
   spaces: {
     onSwipe: (listener) => {
       const handler = (_event: IpcRendererEvent, update: HistorySwipeUpdate): void =>
