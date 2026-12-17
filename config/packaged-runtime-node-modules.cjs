@@ -138,6 +138,14 @@ function resolvePackageJsonPath(packageName, fromDir = projectDir) {
   if (existsSync(nested)) {
     return nested
   }
+  // Forca fork: pnpm keeps a package's dependencies beside it, and a types-only one (type-fest,
+  // under lighthouse) cannot be found through require.resolve.
+  const parent = dirname(fromDir)
+  const storeDir = basename(parent).startsWith('@') ? dirname(parent) : parent
+  const sibling = join(storeDir, packageName, 'package.json')
+  if (basename(storeDir) === 'node_modules' && existsSync(sibling)) {
+    return sibling
+  }
   // serve-sim exports middleware/state but no root; resolve package.json directly instead of require.resolve("serve-sim").
   if (packageName === 'serve-sim') {
     const direct = join(projectDir, 'node_modules', 'serve-sim', 'package.json')
@@ -171,8 +179,25 @@ function readPackage(packageName, fromDir = projectDir) {
   return {
     name: packageJson.name ?? packageName,
     packageDir,
-    dependencies: Object.keys(packageJson.dependencies ?? {})
+    dependencies: Object.keys(packageJson.dependencies ?? {}),
+    ...(isTypesOnlyPackage(packageJson) ? { typesOnly: true } : {})
   }
+}
+
+// Forca fork: a package whose entry points are all .d.ts files (type-fest, typed-query-selector,
+// under lighthouse) has no runtime code; shipping it only leaves an entry the .d.ts prune deletes.
+function isTypesOnlyPackage(packageJson) {
+  const targets = []
+  const collect = (value) => {
+    if (typeof value === 'string') {
+      targets.push(value)
+    } else if (value && typeof value === 'object') {
+      Object.values(value).forEach(collect)
+    }
+  }
+  collect(packageJson.main)
+  collect(packageJson.exports)
+  return targets.length > 0 && targets.every((target) => /\.d\.[cm]?ts$/.test(target))
 }
 
 function isKnownOmittedServeSimDependency(packageName, fromDir) {
@@ -207,7 +232,7 @@ function collectPackagedRuntimePackages(electronPlatformName = process.platform)
       }
       throw error
     }
-    if (packages.has(packageInfo.name)) {
+    if (packages.has(packageInfo.name) || packageInfo.typesOnly) {
       return
     }
     packages.set(packageInfo.name, packageInfo.packageDir)

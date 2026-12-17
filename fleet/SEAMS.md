@@ -825,13 +825,13 @@ Lighthouse runs in its own Electron utility process (`src/main/fleet/lighthouse/
 separate headless Chrome. The tab is never touched. Results live in `forca-lighthouse.json` in
 Forca's user data; reports in the temp folder.
 
-| Upstream file                                     | Change                                                                  | On conflict                                       |
-| ------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------- |
-| `package.json`, `pnpm-lock.yaml`                  | `lighthouse` and `chrome-launcher` dependencies                         | Keep both; re-run `pnpm install`                  |
-| `config/build-plugins/main-build-entry-points.ts` | `'fleet-lighthouse-entry'` main build input                             | Re-add the entry                                  |
-| `config/build-plugins/plain-node-entry-guard.ts`  | `'fleet-lighthouse-entry'` in `PLAIN_NODE_ENTRY_NAMES`                  | Re-add it; the build refuses unguarded entries    |
-| `config/packaged-runtime-node-modules.cjs`        | `'chrome-launcher'`, `'lighthouse'` in `PACKAGED_RUNTIME_PACKAGE_ROOTS` | Re-add both, or the packaged app cannot load them |
-| `config/knip.json`                                | The worker entry in `entry`                                             | Re-add it                                         |
+| Upstream file                                     | Change                                                                                                                                                                                                          | On conflict                                                                                                  |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `package.json`, `pnpm-lock.yaml`                  | `lighthouse` and `chrome-launcher` dependencies                                                                                                                                                                 | Keep both; re-run `pnpm install`                                                                             |
+| `config/build-plugins/main-build-entry-points.ts` | `'fleet-lighthouse-entry'` main build input                                                                                                                                                                     | Re-add the entry                                                                                             |
+| `config/build-plugins/plain-node-entry-guard.ts`  | `'fleet-lighthouse-entry'` in `PLAIN_NODE_ENTRY_NAMES`                                                                                                                                                          | Re-add it; the build refuses unguarded entries                                                               |
+| `config/packaged-runtime-node-modules.cjs`        | `'chrome-launcher'`, `'lighthouse'` in `PACKAGED_RUNTIME_PACKAGE_ROOTS`; the pnpm sibling lookup in `resolvePackageJsonPath`; `isTypesOnlyPackage` and the `typesOnly` skip in `collectPackagedRuntimePackages` | Re-add all, or the packaged app cannot load them, or the Mac build fails on type-fest / typed-query-selector |
+| `config/knip.json`                                | The worker entry in `entry`                                                                                                                                                                                     | Re-add it                                                                                                    |
 
 ## Adding a new seam
 
