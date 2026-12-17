@@ -7,20 +7,24 @@ import { spaceOfWorktree } from '../spaces/space-data'
 import { spaceLooks } from '../spaces/space-home'
 import { showRuleOffer } from './LinkLandingChip'
 import type { LandingPlace } from './LinkMoveMenu'
+import { translate } from '@/i18n/i18n'
+import { showLearnedChip } from './LinkLearnedChip'
 import {
+  isNarrowSite,
   learnedSite,
   offerKey,
   senderOffer,
   senderPlace,
   shouldOfferRule,
   type LearnedMove,
+  type LinkRuleMatch,
   type LinkSenderClue
 } from './link-rules'
 import { useLinkRouting } from './link-routing-store'
 
 /**
- * Forca fork (fleet/plans/link-routing.md, steps 2–6): where a link can be moved to, and what a
- * move teaches. Used by the landing chip's Move and the sidebar's Unsorted list.
+ * Forca fork (fleet/plans/link-routing.md, steps 2–6; link-routing-next.md, step 3): where a
+ * link can be moved to, and what a move teaches. Used by the landing chip's Move and the sidebar's Unsorted list.
  */
 
 // How many recent workspaces Move offers after "Back to …".
@@ -60,14 +64,65 @@ export function currentUrl(worktreeId: string, tabId: string, fallback: string):
   return tabs.find((tab) => tab.id === tabId)?.url || fallback
 }
 
-/** A move teaches Forca; the same move twice offers a rule, for the site or the sender. */
-function learnFromMove(url: string, target: string, sender: LinkSenderClue | null): void {
+type SpaceLooks = { spaceName: string; spaceColor: string | null }
+
+/** The same links, for two rules: a learned rule turned off is replaced, not stacked. */
+function sameLinks(a: LinkRuleMatch, b: LinkRuleMatch): boolean {
+  if (a.kind === 'site' && b.kind === 'site') {
+    return a.value === b.value
+  }
+  if (a.kind === 'sender-title' && b.kind === 'sender-title') {
+    return a.app === b.app && a.value.toLowerCase() === b.value.toLowerCase()
+  }
+  return false
+}
+
+/**
+ * Makes a narrow rule by itself (link-routing-next.md, step 3, founder yes 2026-12-17) and says so
+ * with a receipt. Undo removes it and Forca does not learn it again.
+ */
+function learnRule(
+  match: LinkRuleMatch,
+  spaceId: string,
+  key: string,
+  what: string,
+  space: SpaceLooks
+): void {
+  const routing = useLinkRouting.getState()
+  for (const old of routing.rules) {
+    if (old.source === 'learned' && !old.enabled && sameLinks(old.match, match)) {
+      routing.removeRule(old.id)
+    }
+  }
+  const [rule] = routing.addRules([
+    { match, target: { kind: 'space', spaceId }, source: 'learned' }
+  ])
+  showLearnedChip({
+    kind: 'learned',
+    what,
+    ...space,
+    onUndo: () => {
+      const after = useLinkRouting.getState()
+      if (rule) {
+        after.removeRule(rule.id)
+      }
+      after.decline(key)
+    }
+  })
+}
+
+/**
+ * A move teaches Forca. The same move twice in a row makes a rule: by itself for a team's path
+ * (`linear.app/acme`) or a channel; with a Yes/No offer for a whole site or a whole app, which
+ * cover too much to guess. True when it showed a chip.
+ */
+function learnFromMove(url: string, target: string, sender: LinkSenderClue | null): boolean {
   const routing = useLinkRouting.getState()
   const state = useAppStore.getState()
   const site = learnedSite(url)
   const spaceId = spaceOfWorktree(state, target)
   if (!routing.smart.learn || !site || !spaceId) {
-    return
+    return false
   }
   const move: LearnedMove = { site, spaceId, at: Date.now() }
   if (sender) {
@@ -83,6 +138,11 @@ function learnFromMove(url: string, target: string, sender: LinkSenderClue | nul
   const space = { spaceName: looks?.name ?? spaceId, spaceColor: looks?.color ?? null }
   const ruleTarget = { kind: 'space' as const, spaceId }
   if (shouldOfferRule({ ...after, site, spaceId })) {
+    const key = offerKey(site, spaceId)
+    if (isNarrowSite(site)) {
+      learnRule({ kind: 'site', value: site }, spaceId, key, site, space)
+      return true
+    }
     showRuleOffer({
       ...space,
       what: { kind: 'site', site },
@@ -92,29 +152,35 @@ function learnFromMove(url: string, target: string, sender: LinkSenderClue | nul
           .addRules([
             { match: { kind: 'site', value: site }, target: ruleTarget, source: 'learned' }
           ]),
-      onNo: () => useLinkRouting.getState().decline(offerKey(site, spaceId))
+      onNo: () => useLinkRouting.getState().decline(key)
     })
-    return
+    return true
   }
   const offer = senderOffer({ ...after, move })
-  if (offer) {
-    const { app, name, place: channel } = offer
-    showRuleOffer({
-      ...space,
-      what: { kind: 'sender', app: name, place: channel },
-      onYes: () =>
-        useLinkRouting.getState().addRules([
-          {
-            match: channel
-              ? { kind: 'sender-title', app, name, value: channel }
-              : { kind: 'sender-app', app, name },
-            target: ruleTarget,
-            source: 'learned'
-          }
-        ]),
-      onNo: () => useLinkRouting.getState().decline(offer.key)
-    })
+  if (!offer) {
+    return false
   }
+  const { app, name, place: channel } = offer
+  if (channel) {
+    const what = translate('fleet.linkRouting.learned.sender', '{{place}} in {{app}}', {
+      place: channel,
+      app: name
+    })
+    learnRule({ kind: 'sender-title', app, name, value: channel }, spaceId, offer.key, what, space)
+    return true
+  }
+  showRuleOffer({
+    ...space,
+    what: { kind: 'sender', app: name, place: null },
+    onYes: () =>
+      useLinkRouting
+        .getState()
+        .addRules([
+          { match: { kind: 'sender-app', app, name }, target: ruleTarget, source: 'learned' }
+        ]),
+    onNo: () => useLinkRouting.getState().decline(offer.key)
+  })
+  return true
 }
 
 /**
@@ -126,7 +192,7 @@ export function moveLinkTo(
   address: string,
   url: string,
   sender: LinkSenderClue | null
-): void {
+): boolean {
   const routing = useLinkRouting.getState()
   const active = useAppStore.getState().activeWorktreeId
   const quiet = routing.landing === 'quiet' && active !== null && active !== target
@@ -140,7 +206,7 @@ export function moveLinkTo(
       at: Date.now()
     })
   }
-  learnFromMove(url, target, sender)
+  return learnFromMove(url, target, sender)
 }
 
 /** An Unsorted link, moved to a workspace you picked: Forca learns as from a chip's Move. */

@@ -12,7 +12,8 @@ import { signedInProfile } from './link-profile'
 import { needsSenderTitle, type LinkSenderClue } from './link-rules'
 import { landIn } from './land-in'
 import { useLinkRouting } from './link-routing-store'
-import { routeLink, type LinkRoute } from './route-link'
+import type { LinkRoute } from './link-route-types'
+import { routeLink } from './route-link'
 
 /**
  * Forca fork (fleet/plans/link-routing.md, steps 1–7): a link from another app goes where the

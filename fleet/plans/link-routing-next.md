@@ -1,6 +1,6 @@
 # Plan: link routing, round two (records, Links page, more automation)
 
-Status: approved to build, 2026-12-17. Steps 1–2 built (LOCAL-371, LOCAL-372). Follows `link-routing.md` (steps 1–7, all built).
+Status: approved to build, 2026-12-17. Steps 1–3 built (LOCAL-371…373). A rule accepted with Yes is a learned rule too: it ranks below sure clues and turns off after a move against it. Follows `link-routing.md` (steps 1–7, all built).
 
 Source: a two-round review by Fable and Astra of the built feature, the settings screenshots, our
 design system (`dunton/DESIGN.md`) and the Memory page redesign (`src/renderer/src/fleet/memory-page/`).
