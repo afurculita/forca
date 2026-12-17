@@ -3,6 +3,16 @@
   -webkit-app-region: no-drag;
 }
 
+/* Agents asking you something during a session: a small quiet count on the pill. */
+[data-forca-focus-questions] {
+  flex: none;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 10px;
+  line-height: 15px;
+  background: color-mix(in srgb, currentColor 22%, transparent);
+}
+
 [data-forca-focus-ring] {
   --forca-focus-progress: 0;
   width: 14px;

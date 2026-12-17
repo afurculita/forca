@@ -11,7 +11,7 @@ import {
   focusPhaseProgress,
   formatFocusClock
 } from '../../../../shared/fleet/focus/focus-session'
-import { useFocus } from './focus-store'
+import { heldQuestionCount, useFocus } from './focus-store'
 import { moodAccent, moodGradient } from './focus-look'
 import { FocusRunningPanel } from './FocusRunningPanel'
 import { FocusStartPanel } from './FocusStartPanel'
@@ -30,6 +30,7 @@ export function ForcaFocusPill(): React.JSX.Element {
   const open = useFocus((state) => state.popoverOpen)
   const setPopoverOpen = useFocus((state) => state.setPopoverOpen)
   const view = useFocus((state) => state.popoverView)
+  const questions = useFocus((state) => heldQuestionCount(state.held))
   const setView = useFocus((state) => state.setPopoverView)
   const ruleCount = useFocusSites((state) => Object.keys(state.rules).length)
   const calmCount = Object.values(useCalmSwitches()).filter(Boolean).length
@@ -74,6 +75,17 @@ export function ForcaFocusPill(): React.JSX.Element {
       </span>
       {phase === 'focus' && session.task && (
         <span className="min-w-0 truncate font-medium opacity-90">· {session.task}</span>
+      )}
+      {phase === 'focus' && questions > 0 && (
+        // Agents asking you something wait for the break; this is the only sign of them until then.
+        <span data-forca-focus-questions={questions}>
+          <span aria-hidden="true">?{questions}</span>
+          <span className="sr-only">
+            {t('fleet.focus.questionsWaiting', 'Agents asking you something: {{number}}', {
+              number: questions
+            })}
+          </span>
+        </span>
       )}
     </button>
   )

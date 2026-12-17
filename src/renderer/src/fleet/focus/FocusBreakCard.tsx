@@ -24,7 +24,12 @@ import { FocusPage } from './FocusPage'
 import { FocusParkedTabs } from './FocusParkedTabs'
 import './focus.css'
 
-const DOT: Record<FocusHeldKind, string> = { done: '#3ccf6e', failed: '#ff5f6d', bell: '#ffb02e' }
+const DOT: Record<FocusHeldKind, string> = {
+  question: '#8b7cff',
+  done: '#3ccf6e',
+  failed: '#ff5f6d',
+  bell: '#ffb02e'
+}
 
 function openNotice(notice: FocusHeldNotice): void {
   const pane = notice.paneKey ? parsePaneKey(notice.paneKey) : null
@@ -71,11 +76,13 @@ export function ForcaFocusHost(): React.JSX.Element | null {
   }
   const notices = heldNoticesInOrder(held)
   const kindText = (kind: FocusHeldKind): string =>
-    kind === 'failed'
-      ? t('fleet.focus.kindFailed', 'stopped with an error')
-      : kind === 'bell'
-        ? t('fleet.focus.kindBell', 'wants a look')
-        : t('fleet.focus.kindDone', 'finished')
+    kind === 'question'
+      ? t('fleet.focus.kindQuestion', 'asks you something')
+      : kind === 'failed'
+        ? t('fleet.focus.kindFailed', 'stopped with an error')
+        : kind === 'bell'
+          ? t('fleet.focus.kindBell', 'wants a look')
+          : t('fleet.focus.kindDone', 'finished')
 
   return (
     <>

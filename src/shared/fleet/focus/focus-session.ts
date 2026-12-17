@@ -218,11 +218,10 @@ export function parseFocusSession(value: unknown): FocusSession | null {
 /** The facts about an agent notice that decide whether a session holds it. */
 export type FocusNoticeFacts = {
   source: string
-  /** True when the agent waits on the person: a question or an approval. */
-  needsInput: boolean
 }
 
-/** A notice waits for the break when agents are quiet, the session is in its focus phase, and no agent is waiting on you. */
+/** A notice waits for the break when agents are quiet and the session is in its focus phase. An agent
+ *  asking you something waits too, but shows as a count on the focus pill (decided 2026-12-17). */
 export function focusHoldsNotice(
   session: FocusSession | null,
   now: number,
@@ -231,13 +230,13 @@ export function focusHoldsNotice(
   if (!session || !session.quietAgents || focusPhaseAt(session, now) !== 'focus') {
     return false
   }
-  if (notice.source === 'test' || notice.needsInput) {
+  if (notice.source === 'test') {
     return false
   }
   return true
 }
 
-export type FocusHeldKind = 'done' | 'failed' | 'bell'
+export type FocusHeldKind = 'question' | 'done' | 'failed' | 'bell'
 
 /** A notice held for the break card: one line, and where it leads. */
 export type FocusHeldNotice = {
@@ -258,7 +257,7 @@ export function parseFocusHeldNotice(value: unknown): FocusHeldNotice | null {
     typeof id !== 'string' ||
     typeof at !== 'number' ||
     typeof title !== 'string' ||
-    (kind !== 'done' && kind !== 'failed' && kind !== 'bell')
+    (kind !== 'question' && kind !== 'done' && kind !== 'failed' && kind !== 'bell')
   ) {
     return null
   }

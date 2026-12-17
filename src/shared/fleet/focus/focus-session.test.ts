@@ -65,19 +65,12 @@ describe('focus session timer', () => {
 })
 
 describe('agent quiet', () => {
-  const done = { source: 'agent-task-complete', needsInput: false }
+  const done = { source: 'agent-task-complete' }
 
   it('holds an agent finishing during the focus phase', () => {
     const s = session()
     expect(focusHoldsNotice(s, s.startedAt + MIN, done)).toBe(true)
-    expect(
-      focusHoldsNotice(s, s.startedAt + MIN, { source: 'terminal-bell', needsInput: false })
-    ).toBe(true)
-  })
-
-  it('lets an agent asking you something through', () => {
-    const s = session()
-    expect(focusHoldsNotice(s, s.startedAt + MIN, { ...done, needsInput: true })).toBe(false)
+    expect(focusHoldsNotice(s, s.startedAt + MIN, { source: 'terminal-bell' })).toBe(true)
   })
 
   it('holds nothing without a session, with agents on, in the break, or for a test notice', () => {
@@ -85,9 +78,7 @@ describe('agent quiet', () => {
     expect(focusHoldsNotice(null, 0, done)).toBe(false)
     expect(focusHoldsNotice(session({ quietAgents: false }), s.startedAt + MIN, done)).toBe(false)
     expect(focusHoldsNotice(s, s.startedAt + 26 * MIN, done)).toBe(false)
-    expect(focusHoldsNotice(s, s.startedAt + MIN, { source: 'test', needsInput: false })).toBe(
-      false
-    )
+    expect(focusHoldsNotice(s, s.startedAt + MIN, { source: 'test' })).toBe(false)
   })
 })
 

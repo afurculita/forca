@@ -218,6 +218,13 @@ shared.connect(
 )
 
 /** The held notices, oldest first. */
+/** Questions first (an agent is waiting on you), then the rest, oldest first. */
 export function heldNoticesInOrder(held: Record<string, FocusHeldNotice>): FocusHeldNotice[] {
-  return Object.values(held).sort((a, b) => a.at - b.at)
+  const rank = (notice: FocusHeldNotice): number => (notice.kind === 'question' ? 0 : 1)
+  return Object.values(held).sort((a, b) => rank(a) - rank(b) || a.at - b.at)
+}
+
+/** How many held notices are an agent asking you something. */
+export function heldQuestionCount(held: Record<string, FocusHeldNotice>): number {
+  return Object.values(held).filter((notice) => notice.kind === 'question').length
 }
