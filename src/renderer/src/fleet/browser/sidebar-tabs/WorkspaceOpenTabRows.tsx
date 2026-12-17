@@ -25,15 +25,6 @@ import { workspaceOpenTabs } from './workspace-open-tabs'
 import { useTabAiTitles } from '../../tab-titles/use-tab-ai-titles'
 import './active-glass.css'
 
-const FIELDS = [
-  'activeWorktreeId',
-  'unifiedTabsByWorktree',
-  'browserTabsByWorktree',
-  'tabsByWorktree',
-  'groupsByWorktree',
-  'openFiles'
-] as const
-
 export type WorkspaceOpenTabRowData = {
   tabId: string
   label: string
@@ -87,57 +78,67 @@ export function useWorkspaceOpenTabs(
   const listed = Boolean(active) && spaceOfWorktree(state, active) === space
   const name = listed && active ? (findWorktreeById(state, active)?.displayName ?? '') : ''
   // One string, so the list redraws only when a row changes.
-  const json = useAppStoreFields(FIELDS, (state) => {
-    if (!listed || !active || state.activeWorktreeId !== active) {
-      return 'null'
-    }
-    const chatTerminalIds = new Set<string>()
-    for (const row of chats) {
-      if (row.tab.worktreeId === active) {
-        chatTerminalIds.add(row.tab.id)
-        chatTerminalIds.add(row.paneKey.split(':')[0] ?? '')
+  const json = useAppStoreFields(
+    [
+      'activeWorktreeId',
+      'unifiedTabsByWorktree',
+      'browserTabsByWorktree',
+      'tabsByWorktree',
+      'groupsByWorktree',
+      'openFiles'
+    ],
+    (state) => {
+      if (!listed || !active || state.activeWorktreeId !== active) {
+        return 'null'
       }
-    }
-    const mine = workspaceOwners(owners, active)
-    const tabs = workspaceOpenTabs(
-      state.unifiedTabsByWorktree[active] ?? [],
-      chatTerminalIds,
-      mine.links,
-      {
-        ids: new Set(Object.keys(mine.shared)),
-        isRoom: (chat) => rooms[chat]?.on === true
-      }
-    )
-    const pages = state.browserTabsByWorktree[active]
-    const groups = state.groupsByWorktree[active] ?? []
-    const view: View = {
-      worktreeId: active,
-      name,
-      rows: tabs.map((tab) => {
-        const page =
-          tab.contentType === 'browser'
-            ? pages?.find((candidate) => candidate.id === tab.entityId)
-            : undefined
-        return {
-          tabId: tab.id,
-          label: page ? liveTabTitle(tab, pages) : terminalOrTabTitle(state, active, tab),
-          kind: paneTabKindOf(tab.contentType, tab.viewMode),
-          pageId: page?.id ?? null,
-          favicon: page?.faviconUrl ?? null,
-          loading: page?.loading ?? false,
-          shown: groups.some((group) => group.activeTabId === tab.id),
-          lastSeen: tabLastSeen(tab),
-          url: page?.url ?? null,
-          filePath:
-            tab.contentType === 'editor' || tab.contentType === 'diff'
-              ? (state.openFiles.find((file) => file.id === tab.entityId)?.filePath ?? null)
-              : null,
-          openedAt: tab.createdAt
+      const chatTerminalIds = new Set<string>()
+      for (const row of chats) {
+        if (row.tab.worktreeId === active) {
+          chatTerminalIds.add(row.tab.id)
+          chatTerminalIds.add(row.paneKey.split(':')[0] ?? '')
         }
-      })
+      }
+      const mine = workspaceOwners(owners, active)
+      const tabs = workspaceOpenTabs(
+        state.unifiedTabsByWorktree[active] ?? [],
+        chatTerminalIds,
+        mine.links,
+        {
+          ids: new Set(Object.keys(mine.shared)),
+          isRoom: (chat) => rooms[chat]?.on === true
+        }
+      )
+      const pages = state.browserTabsByWorktree[active]
+      const groups = state.groupsByWorktree[active] ?? []
+      const view: View = {
+        worktreeId: active,
+        name,
+        rows: tabs.map((tab) => {
+          const page =
+            tab.contentType === 'browser'
+              ? pages?.find((candidate) => candidate.id === tab.entityId)
+              : undefined
+          return {
+            tabId: tab.id,
+            label: page ? liveTabTitle(tab, pages) : terminalOrTabTitle(state, active, tab),
+            kind: paneTabKindOf(tab.contentType, tab.viewMode),
+            pageId: page?.id ?? null,
+            favicon: page?.faviconUrl ?? null,
+            loading: page?.loading ?? false,
+            shown: groups.some((group) => group.activeTabId === tab.id),
+            lastSeen: tabLastSeen(tab),
+            url: page?.url ?? null,
+            filePath:
+              tab.contentType === 'editor' || tab.contentType === 'diff'
+                ? (state.openFiles.find((file) => file.id === tab.entityId)?.filePath ?? null)
+                : null,
+            openedAt: tab.createdAt
+          }
+        })
+      }
+      return JSON.stringify(view)
     }
-    return JSON.stringify(view)
-  })
+  )
   return JSON.parse(json) as View
 }
 

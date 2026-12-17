@@ -28,14 +28,6 @@ import { leftOpenAge, leftOpenTabs, tabLastSeen } from './left-open'
 import { terminalOrTabTitle } from './WorkspaceOpenTabRows'
 import { TAB_ROW_BUTTON } from './TabRowMenu'
 
-const FIELDS = [
-  'activeWorktreeId',
-  'unifiedTabsByWorktree',
-  'browserTabsByWorktree',
-  'tabsByWorktree',
-  'groupsByWorktree'
-] as const
-
 type Row = {
   worktreeId: string
   tabId: string
@@ -77,63 +69,74 @@ export function LeftOpenReview({
   const [open, setOpen] = React.useState(false)
   const names = new Map(workspaces.map((workspace) => [workspace.id, workspace.displayName]))
   // One string, so the header redraws only when the list changes.
-  const json = useAppStoreFields(FIELDS, (state) => {
-    const chatTerminalIds = new Set(
-      chats.flatMap((row) => [row.tab.id, row.paneKey.split(':')[0] ?? ''])
-    )
-    const groups = new Map<string, Group>()
-    for (const [worktreeId, name] of names) {
-      const tabs = state.unifiedTabsByWorktree[worktreeId] ?? []
-      const pages = state.browserTabsByWorktree[worktreeId]
-      const links = workspaceOwners(owners, worktreeId).links
-      const onScreen = new Set(
-        worktreeId === state.activeWorktreeId
-          ? (state.groupsByWorktree[worktreeId] ?? []).map((group) => group.activeTabId)
-          : []
+  const json = useAppStoreFields(
+    [
+      'activeWorktreeId',
+      'unifiedTabsByWorktree',
+      'browserTabsByWorktree',
+      'tabsByWorktree',
+      'groupsByWorktree'
+    ],
+    (state) => {
+      const chatTerminalIds = new Set(
+        chats.flatMap((row) => [row.tab.id, row.paneKey.split(':')[0] ?? ''])
       )
-      const candidates = tabs.map((tab) => ({
-        tab,
-        worktreeId,
-        tabId: tab.id,
-        lastSeen: tabLastSeen(tab),
-        shown: onScreen.has(tab.id),
-        chat:
-          tab.contentType === 'agent-session' ||
-          (tab.contentType === 'terminal' &&
-            (chatTerminalIds.has(tab.entityId) || chatTerminalIds.has(tab.id))),
-        kept:
-          tab.isPinned === true || (tab.contentType === 'browser' && kept[tab.entityId] === true)
-      }))
-      for (const entry of leftOpenTabs(candidates, now)) {
-        const { tab } = entry
-        const owner = links[tab.id]?.chat
-        const chatTab = owner ? tabs.find((candidate) => chatKeyForTab(candidate) === owner) : null
-        const key = owner ?? `workspace:${worktreeId}`
-        const title = chatTab
-          ? chatTitle(chatTab)
-          : owner
-            ? `A closed chat · ${name}`
-            : `Not from a chat · ${name}`
-        const page =
-          tab.contentType === 'browser'
-            ? pages?.find((candidate) => candidate.id === tab.entityId)
-            : undefined
-        const group = groups.get(key) ?? { key, title, rows: [] }
-        group.rows.push({
+      const groups = new Map<string, Group>()
+      for (const [worktreeId, name] of names) {
+        const tabs = state.unifiedTabsByWorktree[worktreeId] ?? []
+        const pages = state.browserTabsByWorktree[worktreeId]
+        const links = workspaceOwners(owners, worktreeId).links
+        const onScreen = new Set(
+          worktreeId === state.activeWorktreeId
+            ? (state.groupsByWorktree[worktreeId] ?? []).map((group) => group.activeTabId)
+            : []
+        )
+        const candidates = tabs.map((tab) => ({
+          tab,
           worktreeId,
           tabId: tab.id,
-          label: page ? liveTabTitle(tab, pages) : terminalOrTabTitle(state, worktreeId, tab),
-          kind: paneTabKindOf(tab.contentType, tab.viewMode),
-          pageId: page?.id ?? null,
-          favicon: page?.faviconUrl ?? null,
-          url: page?.url ?? null,
-          age: leftOpenAge(entry.lastSeen, now)
-        })
-        groups.set(key, group)
+          lastSeen: tabLastSeen(tab),
+          shown: onScreen.has(tab.id),
+          chat:
+            tab.contentType === 'agent-session' ||
+            (tab.contentType === 'terminal' &&
+              (chatTerminalIds.has(tab.entityId) || chatTerminalIds.has(tab.id))),
+          kept:
+            tab.isPinned === true || (tab.contentType === 'browser' && kept[tab.entityId] === true)
+        }))
+        for (const entry of leftOpenTabs(candidates, now)) {
+          const { tab } = entry
+          const owner = links[tab.id]?.chat
+          const chatTab = owner
+            ? tabs.find((candidate) => chatKeyForTab(candidate) === owner)
+            : null
+          const key = owner ?? `workspace:${worktreeId}`
+          const title = chatTab
+            ? chatTitle(chatTab)
+            : owner
+              ? `A closed chat · ${name}`
+              : `Not from a chat · ${name}`
+          const page =
+            tab.contentType === 'browser'
+              ? pages?.find((candidate) => candidate.id === tab.entityId)
+              : undefined
+          const group = groups.get(key) ?? { key, title, rows: [] }
+          group.rows.push({
+            worktreeId,
+            tabId: tab.id,
+            label: page ? liveTabTitle(tab, pages) : terminalOrTabTitle(state, worktreeId, tab),
+            kind: paneTabKindOf(tab.contentType, tab.viewMode),
+            pageId: page?.id ?? null,
+            favicon: page?.faviconUrl ?? null,
+            url: page?.url ?? null,
+            age: leftOpenAge(entry.lastSeen, now)
+          })
+          groups.set(key, group)
+        }
       }
+      return JSON.stringify([...groups.values()])
     }
-    return JSON.stringify([...groups.values()])
-  })
+  )
   const groups = JSON.parse(json) as Group[]
   const count = groups.reduce((sum, group) => sum + group.rows.length, 0)
   if (count === 0) {
