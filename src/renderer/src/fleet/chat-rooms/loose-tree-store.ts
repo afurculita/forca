@@ -4,8 +4,10 @@ import {
   addLooseLink,
   dropLooseTab,
   parseLooseLinks,
+  takeLooseBranch,
   workspaceLooseLinks,
-  type LooseLinksByWorkspace
+  type LooseLinksByWorkspace,
+  type LooseTaken
 } from './loose-tree-model'
 
 const STORAGE_KEY = 'forca.chatRooms.looseParents.v1'
@@ -16,6 +18,8 @@ type LooseTreeState = {
   add: (worktreeId: string, tabId: string, from: string) => void
   /** The view closed or joined a chat; its children move up. */
   drop: (worktreeId: string, tabId: string) => void
+  /** A chat took `rootId`: removes its tree and returns the views under it, parents first. */
+  take: (worktreeId: string, rootId: string) => LooseTaken[]
 }
 
 // One entry per view, so windows saving at once keep each other's.
@@ -44,7 +48,15 @@ export const useLooseTrees = create<LooseTreeState>((set, get) => {
         addLooseLink(workspaceLooseLinks(get().byWorkspace, worktreeId), tabId, from, Date.now())
       ),
     drop: (worktreeId, tabId) =>
-      update(worktreeId, dropLooseTab(workspaceLooseLinks(get().byWorkspace, worktreeId), tabId))
+      update(worktreeId, dropLooseTab(workspaceLooseLinks(get().byWorkspace, worktreeId), tabId)),
+    take: (worktreeId, rootId) => {
+      const { taken, rest } = takeLooseBranch(
+        workspaceLooseLinks(get().byWorkspace, worktreeId),
+        rootId
+      )
+      update(worktreeId, rest)
+      return taken
+    }
   }
 })
 

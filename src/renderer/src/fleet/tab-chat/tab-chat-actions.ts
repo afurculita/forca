@@ -8,6 +8,7 @@ import type { ChatRoomView } from '../chat-rooms/chat-room-model'
 import { useChatRooms } from '../chat-rooms/chat-room-store'
 import { startQuickChat } from '../chat-rooms/quick-chat/quick-chat-launch'
 import { getChatTabOwner, useChatTabOwners } from '../chat-rooms/tab-owner-store'
+import { moveLooseTreeIntoChat } from '../chat-rooms/loose-tree-actions'
 import { tabChatLaunchInputs } from '../../../../shared/fleet/tab-chat/tab-chat-choice-draft'
 import { letItActPrompt } from './room-float-model'
 import { getTabChatThread, useTabChat, type TabChatPane } from './tab-chat-store'
@@ -129,7 +130,8 @@ export async function letItAct(tab: Tab): Promise<void> {
 }
 
 /**
- * A new agent chat with this first message; it owns the tab, becomes a room, and floats over it.
+ * A new agent chat with this first message; it owns the tab and the views opened from it, becomes
+ * a room, and floats over it.
  * It runs the agent picked in the tab chat, with its model, effort, Fast and Ultracode.
  */
 export function startRoomAgentFor(tab: Tab, text: string): void {
@@ -143,6 +145,8 @@ export function startRoomAgentFor(tab: Tab, text: string): void {
     launchInputs: tabChatLaunchInputs(choice),
     onStarted: (chat) => {
       useChatTabOwners.getState().link(tab.worktreeId, tab.id, chat, 'user')
+      // Views opened from this one while it had no chat come along, under it.
+      moveLooseTreeIntoChat(tab.worktreeId, tab.id, chat)
       useChatRooms.getState().setLastTab(chat, tab.id)
       const tabChat = useTabChat.getState()
       tabChat.setFloating(chat, true)
