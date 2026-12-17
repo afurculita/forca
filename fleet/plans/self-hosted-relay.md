@@ -264,3 +264,23 @@ doesn't need Tailscale.
 - To see auto-deploy work: push a commit to `fleet` that touches `cloud/` (or `fleet/relay-auth/`).
   Coolify's deployment list for that app shows a new webhook deployment at that commit, and the
   container image tag becomes the new commit. A push that touches neither starts no deploy.
+
+## Step 6 results (2026-12-17, LOCAL-349)
+
+- Settings → Mobile → **Relay server**: "Orca" (login.onorca.dev, client `orca-desktop`,
+  relay.onorca.dev) or "My server" (a Sign-in server and a Relay server the user types; client
+  `forca-desktop`). Code: `src/main/fleet/relay-server/`, `src/shared/fleet/relay-server.ts`,
+  `src/renderer/src/fleet/settings/relay-server/`.
+- The choice is saved in `fleet-relay-server.json` in the app's user data. A saved choice wins over
+  `ORCA_CLOUD_*` and `ORCA_RELAY_URL`; with no saved choice nothing changes (launch settings, then
+  the build's defaults). The form starts from the servers in use, so on our Mac it shows the
+  `fleet/live.sh` addresses as "from launch settings" until saved.
+- Addresses must be https origins (plain http only for localhost, and only in source builds). The
+  form says what is wrong next to each field; main checks again.
+- A switch applies live: it signs out first (so the old server gets the revoke), saves, then stops
+  the relay host and starts a new one, which reads the new servers. The Settings row then asks to
+  sign in again. A packaged, managed Mac keeps Orca's servers and shows the switch disabled.
+- Not covered: orcad and `orca serve` on other machines still use only launch settings. The Orca
+  connector service (Slack, Linear, GitHub events) is not restarted by a switch; it needs an Orca
+  account anyway.
+

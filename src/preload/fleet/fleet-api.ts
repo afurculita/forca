@@ -61,6 +61,7 @@ import {
 } from '../../shared/fleet/element-source'
 import type { LinkSender } from '../../shared/fleet/link-routing'
 import { fleetLinkRoutingApi } from './fleet-link-routing-api'
+import { relayServerApi } from './relay-server-api'
 import type { HistorySwipeUpdate } from '../../shared/history-swipe/history-swipe-gesture'
 
 const channels = FLEET_LINK_CHANNELS
@@ -285,5 +286,6 @@ export const fleetApi: FleetApi = {
     reload: () => ipcRenderer.invoke(channels.reload),
     close: () => ipcRenderer.invoke(channels.close)
   },
-  linkRouting: fleetLinkRoutingApi
+  linkRouting: fleetLinkRoutingApi,
+  relayServer: relayServerApi
 }

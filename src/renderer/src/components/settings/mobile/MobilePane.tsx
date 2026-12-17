@@ -32,6 +32,7 @@ import { copyMobileRelayDiagnostics } from './mobile-relay-diagnostics'
 import { useAutoGenerateMobileQr } from './pairing/mobile-qr-auto-generate'
 import { appStoreActions } from '@/store/actions'
 import { useMobilePairingPolicySync } from './use-mobile-pairing-policy-sync'
+import { ForcaRelayServerSetting } from '@/fleet/settings/relay-server/ForcaRelayServerSetting'
 
 export function MobilePane(): React.JSX.Element {
   const t = useTranslate()
@@ -421,6 +422,8 @@ export function MobilePane(): React.JSX.Element {
 
         <WslHostsSignedOutMobileNotice visible={signedIn && connectionMode === 'automatic'} />
       </div>
+
+      <ForcaRelayServerSetting />
 
       <div id={MOBILE_SETTING_ANCHORS.devices} data-settings-row="" className="py-4">
         <MobilePairedDevicesSection
