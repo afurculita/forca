@@ -61,6 +61,7 @@ async function addSite(orca: Page, site: string): Promise<void> {
 }
 
 test('focus: distracting sites wait until the focus time ends', async ({ orcaPage }) => {
+  // The open-anyway pause is a real 15 seconds, on top of three page loads.
   test.setTimeout(120_000)
   await waitForSessionReady(orcaPage)
   const local = `http://localhost:${port()}/`
@@ -114,12 +115,13 @@ test('focus: distracting sites wait until the focus time ends', async ({ orcaPag
   await confirm.click()
   await expect(card).toHaveCount(0)
   await expect.poll(() => pageLoaded(orcaPage, local), { timeout: 20_000 }).toBe(true)
-  const reasons = await orcaPage.evaluate(
-    () => JSON.parse(localStorage.getItem('forca.focusSites.v1') ?? '{}').reasons ?? {}
-  )
-  expect(Object.values(reasons).map((entry) => (entry as { reason: string }).reason)).toEqual([
-    'Checking a bug report'
-  ])
+  const reasons = await orcaPage.evaluate((): string[] => {
+    const saved: { reasons?: Record<string, { reason: string }> } = JSON.parse(
+      localStorage.getItem('forca.focusSites.v1') ?? '{}'
+    )
+    return Object.values(saved.reasons ?? {}).map((entry) => entry.reason)
+  })
+  expect(reasons).toEqual(['Checking a bug report'])
 
   // A locked session: no way around the card, and no End until the focus time is up.
   await orcaPage.locator('[data-forca-focus-pill="focus"]').click()

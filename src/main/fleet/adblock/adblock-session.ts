@@ -16,7 +16,7 @@ import { adblockOffFor, decideAdblockRequest } from './adblock-requests'
 import { adblockEngines } from './adblock-service'
 import { readAdblockSettings } from './adblock-settings-store'
 // Focus site rules share the one request check (fleet/plans/focus-tools.md, step 2).
-import { decideFocusRequest, focusBlocksActive } from '../focus/focus-blocks'
+import { decideFocusRequest, focusBlocksActive, onFocusBlocksChanged } from '../focus/focus-blocks'
 
 const PRELOAD_ID = 'forca-adblock'
 /** Every session with the blocker, and its hold on the request gate while blocking is on. */
@@ -103,6 +103,7 @@ function stringArray(value: unknown): string[] {
 }
 
 export function registerAdblockPageIpc(): void {
+  onFocusBlocksChanged(syncAdblockSessionHolds)
   // A page of a site focus blocks is stopped first; everything else goes to the ad blocker.
   // Focus may hold the gate with ad blocking off; the ad blocker then stays out of it.
   setFleetBeforeRequestCheck(
