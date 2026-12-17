@@ -36487,9 +36487,7 @@
         "fit": "Fit to the window",
         "zoom": "Full size",
         "openNamed": "Open image: {{caption}}",
-        "open": "Open image",
-        "map": "Open the map",
-        "mapCredit": "© OpenStreetMap"
+        "open": "Open image"
       }
     },
     "browserContainers": {
@@ -37688,7 +37686,8 @@
         "unsure": "No rule or clue matched. Move it to teach Forca.",
         "app": "{{app}} links open in the {{app}} app",
         "meeting": "Meet calls open in your other browser, where your camera and sign-in already work",
-        "meetingEvent": "Notes for “{{title}}”, which names {{space}}"
+        "meetingEvent": "Notes for “{{title}}”, which names {{space}}",
+        "learnedRule": "Learned from your moves: {{rule}}"
       },
       "match": {
         "containsText": "contains \"{{value}}\"",
@@ -37894,7 +37893,14 @@
         "keep": "Keep here",
         "move": "Move there"
       },
-      "profile": "In your {{profile}} profile, the one signed in here"
+      "profile": "In your {{profile}} profile, the one signed in here",
+      "learned": {
+        "title": "Learned: {{what}} → {{space}}",
+        "why": "You moved links like this there twice, so they will go there now.",
+        "offTitle": "Turned off: {{what}} → {{space}}",
+        "offWhy": "You moved a link away from where this learned rule sent it.",
+        "sender": "{{place}} in {{app}}"
+      }
     },
     "wrongWorkspace": {
       "message": "This page is served by {{workspace}}, not by this workspace.",

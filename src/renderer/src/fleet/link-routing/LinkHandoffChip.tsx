@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { CHIP_DURATION_MS, replaceLandingToast } from './LinkLandingChip'
 import { linkReasonText } from './link-reason-text'
-import type { LinkReason } from './route-link'
+import type { LinkReason } from './link-route-types'
 
 /**
  * Forca fork (fleet/plans/link-routing.md, step 4): a Zoom, Figma or Slack link opened in its app,

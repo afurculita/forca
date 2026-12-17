@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import type { LinkAction } from './link-actions'
-import type { LinkReason } from './route-link'
+import type { LinkReason } from './link-route-types'
 import { linkReasonText } from './link-reason-text'
 import { LinkMoveMenu, placeLabel, type LandingPlace } from './LinkMoveMenu'
 
