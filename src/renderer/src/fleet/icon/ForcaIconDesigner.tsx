@@ -32,6 +32,19 @@ const COLOR_FIELDS: { key: keyof ForcaIconColors; label: string }[] = [
 const sameDesign = (left: ForcaIconDesign, right: ForcaIconDesign | null): boolean =>
   right !== null && JSON.stringify(left) === JSON.stringify(right)
 
+/** Runs the work with the busy flag on; module level because React Compiler skips try/finally. */
+async function whileBusy(
+  setBusy: (busy: boolean) => void,
+  work: () => Promise<void>
+): Promise<void> {
+  setBusy(true)
+  try {
+    await work()
+  } finally {
+    setBusy(false)
+  }
+}
+
 function OptionLabel({ children }: { children: React.ReactNode }): React.JSX.Element {
   return (
     <div className="text-2xs font-semibold tracking-wider text-muted-foreground uppercase">
@@ -106,24 +119,22 @@ export function ForcaIconDesigner({
       colors: { ...current.colors, [key]: value.toUpperCase() }
     }))
 
-  const apply = async (): Promise<void> => {
-    setBusy(true)
-    try {
-      const result = await api.apply(design, await renderForcaIconPng(design))
-      if (!result.ok) {
-        toast.error(result.message)
-        return
+  const apply = (): Promise<void> =>
+    whileBusy(setBusy, async () => {
+      try {
+        const result = await api.apply(design, await renderForcaIconPng(design))
+        if (!result.ok) {
+          toast.error(result.message)
+          return
+        }
+        setSaved(design)
+        onApplied()
+        toast.success('App icon updated')
+      } catch (error) {
+        console.warn('[forca-icon] failed to apply icon:', error)
+        toast.error('Could not make the app icon.')
       }
-      setSaved(design)
-      onApplied()
-      toast.success('App icon updated')
-    } catch (error) {
-      console.warn('[forca-icon] failed to apply icon:', error)
-      toast.error('Could not make the app icon.')
-    } finally {
-      setBusy(false)
-    }
-  }
+    })
 
   const canApply = !busy && (!isActive || !sameDesign(design, saved))
 

@@ -41,11 +41,12 @@ export function TabChatWindow({ pane }: { pane: TabChatOpen }): React.JSX.Elemen
     sheetTop
   )
   const startDrag = useFrameDrag(pane.worktreeId, offset)
+  const clearThread = useTabChat((s) => s.clearThread)
+  const close = useTabChat((s) => s.close)
   // The chat belongs to the tab it was opened on: another tab in this pane hides it.
   if (!tab || !kind || tab.id !== pane.tabId) {
     return null
   }
-  const { clearThread, close } = useTabChat.getState()
   const roomHere = room?.right === pane.groupId ? room : null
   const title = {
     page: t('fleet.tabChat.titlePage', 'Ask this page'),

@@ -1,6 +1,7 @@
 // Forca fork: one chat's recap. Facts are counted live from the pane's messages and saved to the
 // chat's host (so the sidebar peek can show them); the summary is written when a turn ends.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useLatestHandler } from '@/lib/use-latest-handler'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
 import type { StructuredAgentSubagentRoster } from '../../../../shared/agent-session/view/structured-agent-session-subagent-roster'
@@ -108,38 +109,33 @@ export function useSessionRecap(source: SessionRecapSource): SessionRecapView {
     return () => clearTimeout(timer)
   }, [client, facts, messages.length, sessionId])
 
-  const latest = useRef({ facts, summary, messages, writing })
-  latest.current = { facts, summary, messages, writing }
-  const refresh = useCallback(
-    (force = false) => {
-      const state = latest.current
-      if (state.writing || model === null || model === 'off') {
-        return
-      }
-      const after = force ? null : (state.summary?.cursor ?? null)
-      const events = buildSessionRecapEvents(state.messages, after)
-      if (!events.text.trim() || events.cursor === null) {
-        return
-      }
-      setWriting(true)
-      setError(null)
-      client
-        .summarize({
-          sessionId,
-          events: events.text,
-          cursor: events.cursor,
-          facts: { ...state.facts, at: Date.now() },
-          ...(state.summary && !force ? { previous: state.summary } : {})
-        })
-        .then((record) => {
-          setSummary(record.summary ?? null)
-          setSkipped(record.skipped ?? null)
-        })
-        .catch((reason: unknown) => setError(sessionRecapErrorText(reason)))
-        .finally(() => setWriting(false))
-    },
-    [client, model, sessionId]
-  )
+  // Stable, and reads the latest committed facts, summary, messages and model when it runs.
+  const refresh = useLatestHandler((force = false): void => {
+    if (writing || model === null || model === 'off') {
+      return
+    }
+    const after = force ? null : (summary?.cursor ?? null)
+    const events = buildSessionRecapEvents(messages, after)
+    if (!events.text.trim() || events.cursor === null) {
+      return
+    }
+    setWriting(true)
+    setError(null)
+    client
+      .summarize({
+        sessionId,
+        events: events.text,
+        cursor: events.cursor,
+        facts: { ...facts, at: Date.now() },
+        ...(summary && !force ? { previous: summary } : {})
+      })
+      .then((record) => {
+        setSummary(record.summary ?? null)
+        setSkipped(record.skipped ?? null)
+      })
+      .catch((reason: unknown) => setError(sessionRecapErrorText(reason)))
+      .finally(() => setWriting(false))
+  })
 
   // A turn that just ended is the moment the summary is worth rewriting.
   const wasWorking = useRef(working)

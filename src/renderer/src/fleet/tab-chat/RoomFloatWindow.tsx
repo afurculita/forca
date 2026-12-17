@@ -54,7 +54,8 @@ export function RoomFloatWindow({ view }: { view: ChatRoomView }): React.JSX.Ele
     sheetTop
   )
   const startDrag = useFrameDrag(view.worktreeId, offset)
-  const { setCollapsed, setMode } = useTabChat.getState()
+  const setCollapsed = useTabChat((s) => s.setCollapsed)
+  const setMode = useTabChat((s) => s.setMode)
   const anchor = (
     <div
       aria-hidden

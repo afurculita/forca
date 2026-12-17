@@ -219,10 +219,10 @@ export function SpaceDock({
   const saved = useDock(rows)
   const preview = useDockPreview(saved)
   const spaceIds = spaces.map((space) => space.id)
-  const squares = useSquaresInView(preview.order)
+  const { ref: squaresRef, inView } = useSquaresInView(preview.order)
   // Busy projects join the dock, so what it does not show is what is scrolled out of view.
-  const outside = outsideDock(activity, squares.inView)
-  const outsideLinks = quietOutside(links, squares.inView)
+  const outside = outsideDock(activity, inView)
+  const outsideLinks = quietOutside(links, inView)
   const outsideParts = [
     outside.working > 0
       ? t('fleet.spaces.allWorking', '{{count}} agents working', {
@@ -257,7 +257,7 @@ export function SpaceDock({
       )}
     >
       <div
-        ref={squares.ref}
+        ref={squaresRef}
         className="flex min-w-0 items-center gap-2 overflow-x-auto py-2 ps-1.5 pe-2 scrollbar-none"
       >
         {preview.order.map((id) => {

@@ -1,7 +1,10 @@
 // Forca fork: short AI names (4 to 5 words) for the sidebar's open tabs. Tabs without a saved name
 // are asked for in batches, one call at a time, after the list has settled for a moment.
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useWorktreeById } from '@/store/workspaces/selection/use-selected-worktree'
+import type { AppState } from '@/store/types'
 import { e2eConfig } from '@/app-shell/startup/e2e-config'
 import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
@@ -70,21 +73,16 @@ async function pump(): Promise<void> {
   void pump()
 }
 
+type RowKey = { key: string; source: Omit<TabTitleSource, 'text'>; entityId: string }
+type WorkspaceTab = AppState['unifiedTabsByWorktree'][string][number]
+
 /** Each row's key, for rows whose tab can get an AI name. */
-function rowKeys(
-  worktreeId: string | null,
+function rowKeysFrom(
+  tabs: readonly WorkspaceTab[],
+  workspacePath: string,
   rows: readonly TitleRow[]
-): Map<string, { key: string; source: Omit<TabTitleSource, 'text'>; entityId: string }> {
-  const keys = new Map<
-    string,
-    { key: string; source: Omit<TabTitleSource, 'text'>; entityId: string }
-  >()
-  if (!worktreeId) {
-    return keys
-  }
-  const state = useAppStore.getState()
-  const tabs = state.unifiedTabsByWorktree[worktreeId] ?? []
-  const workspacePath = findWorktreeById(state, worktreeId)?.path ?? ''
+): Map<string, RowKey> {
+  const keys = new Map<string, RowKey>()
   for (const row of rows) {
     const tab = tabs.find((candidate) => candidate.id === row.tabId)
     const found = tab ? tabTitleSource(tab, row, workspacePath) : null
@@ -93,6 +91,19 @@ function rowKeys(
     }
   }
   return keys
+}
+
+/** Each row's key, read from the store now; for async work outside render. */
+function rowKeys(worktreeId: string | null, rows: readonly TitleRow[]): Map<string, RowKey> {
+  if (!worktreeId) {
+    return new Map()
+  }
+  const state = useAppStore.getState()
+  return rowKeysFrom(
+    state.unifiedTabsByWorktree[worktreeId] ?? [],
+    findWorktreeById(state, worktreeId)?.path ?? '',
+    rows
+  )
 }
 
 /**
@@ -133,13 +144,40 @@ async function collect(
   return waiting
 }
 
+/**
+ * Runs `run` once the list has settled; when it says a terminal had nothing to read, calls `retry`
+ * a while later. Returns the cleanup that stops both timers.
+ */
+function collectWhenSettled(run: () => Promise<boolean>, retry: () => void): () => void {
+  let cancelled = false
+  let retryTimer: ReturnType<typeof setTimeout> | undefined
+  const timer = setTimeout(() => {
+    void run().then((waiting) => {
+      if (waiting && !cancelled) {
+        retryTimer = setTimeout(retry, RETRY_MS)
+      }
+    })
+  }, SETTLE_MS)
+  return () => {
+    cancelled = true
+    clearTimeout(timer)
+    clearTimeout(retryTimer)
+  }
+}
+
 /** The AI name for each row's tab id. A row without one keeps its own label. */
 export function useTabAiTitles(
   worktreeId: string | null,
   rows: readonly TitleRow[]
 ): Record<string, string> {
   const byKey = useTabTitles((state) => state.byKey)
-  const keys = namesOn() ? rowKeys(worktreeId, rows) : new Map()
+  // Subscribed, so the keys follow the workspace's tabs and folder as they change.
+  const tabs = useAppStoreKey('unifiedTabsByWorktree', (all) =>
+    worktreeId ? all[worktreeId] : undefined
+  )
+  const workspacePath = useWorktreeById(worktreeId)?.path ?? ''
+  const keys: Map<string, RowKey> =
+    namesOn() && worktreeId ? rowKeysFrom(tabs ?? [], workspacePath, rows) : new Map()
   const titles: Record<string, string> = {}
   const missing: string[] = []
   for (const [tabId, entry] of keys) {
@@ -154,26 +192,16 @@ export function useTabAiTitles(
   const wanted = missing.join('\u0000')
   // Bumped to look again at terminals that had nothing to read.
   const [retry, setRetry] = useState(0)
+  // `rows` is read when the timer fires; `wanted` already changes with every row that matters.
+  const collectRows = useEffectEvent((id: string, want: string) => collect(id, rows, want))
   useEffect(() => {
     if (!wanted || !worktreeId) {
       return
     }
-    let cancelled = false
-    let retryTimer: ReturnType<typeof setTimeout> | undefined
-    const timer = setTimeout(() => {
-      void collect(worktreeId, rows, wanted).then((waiting) => {
-        if (waiting && !cancelled) {
-          retryTimer = setTimeout(() => setRetry((count) => count + 1), RETRY_MS)
-        }
-      })
-    }, SETTLE_MS)
-    return () => {
-      cancelled = true
-      clearTimeout(timer)
-      clearTimeout(retryTimer)
-    }
-    // `rows` is read when the timer fires; `wanted` already changes with every row that matters.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return collectWhenSettled(
+      () => collectRows(worktreeId, wanted),
+      () => setRetry((count) => count + 1)
+    )
   }, [wanted, worktreeId, retry])
   return titles
 }

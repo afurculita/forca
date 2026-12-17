@@ -24,6 +24,48 @@ function applyUpdate(update: LiveUpdate): void {
 }
 
 /**
+ * Applies `update` once the window has been quiet for LIVE_IDLE_MS, counting from now. Returns
+ * the cleanup that stops the timer and the activity listeners.
+ */
+function applyWhenQuiet(update: LiveUpdate, lastActivity: { current: number }): () => void {
+  // One timer for the end of the quiet time. A key, click or scroll meanwhile moves the end
+  // later; an open dialog or menu waits for the next one, which is how it closes.
+  let timer: ReturnType<typeof setTimeout> | null = null
+  const check = (): void => {
+    timer = null
+    const now = Date.now()
+    if (isIdleEnough(now, lastActivity.current, isSomethingOpen())) {
+      applyUpdate(update)
+      return
+    }
+    const left = lastActivity.current + LIVE_IDLE_MS - now
+    if (left > 0) {
+      timer = setTimeout(check, left)
+    }
+  }
+  const markActive = (): void => {
+    lastActivity.current = Date.now()
+    if (timer === null) {
+      timer = setTimeout(check, LIVE_IDLE_MS)
+    }
+  }
+  // The 30 quiet seconds count from when the update arrives, so it never lands at once.
+  markActive()
+  const options = { capture: true, passive: true }
+  window.addEventListener('keydown', markActive, options)
+  window.addEventListener('pointerdown', markActive, options)
+  window.addEventListener('wheel', markActive, options)
+  return () => {
+    if (timer) {
+      clearTimeout(timer)
+    }
+    window.removeEventListener('keydown', markActive, options)
+    window.removeEventListener('pointerdown', markActive, options)
+    window.removeEventListener('wheel', markActive, options)
+  }
+}
+
+/**
  * Forca fork: while Forca runs from a build that updates on save (fleet/live.sh --build), a quiet
  * "Update ready" chip once a newer build is in. Clicking it applies the update; so does 30 seconds
  * without a key, click or scroll. Renders nothing otherwise.
@@ -42,9 +84,11 @@ export function ForcaLiveBuildHost(): React.JSX.Element | null {
     let stopped = false
     const onState = (state: FleetLiveBuildState): void => {
       // The build on disk when this window first asks is the one it drew with.
-      loaded.current ??= state.latest
-        ? { preload: state.latest.preload, renderer: state.latest.renderer }
-        : null
+      if (loaded.current === null) {
+        loaded.current = state.latest
+          ? { preload: state.latest.preload, renderer: state.latest.renderer }
+          : null
+      }
       setUpdate(liveUpdateFor(state, loaded.current))
     }
     void api.state().then((state) => {
@@ -63,39 +107,7 @@ export function ForcaLiveBuildHost(): React.JSX.Element | null {
     if (!update) {
       return
     }
-    // One timer for the end of the quiet time. A key, click or scroll meanwhile moves the end
-    // later; an open dialog or menu waits for the next one, which is how it closes.
-    let timer: ReturnType<typeof setTimeout> | null = null
-    const check = (): void => {
-      timer = null
-      const now = Date.now()
-      if (isIdleEnough(now, lastActivity.current, isSomethingOpen())) {
-        applyUpdate(update)
-        return
-      }
-      const left = lastActivity.current + LIVE_IDLE_MS - now
-      if (left > 0) {
-        timer = setTimeout(check, left)
-      }
-    }
-    const markActive = (): void => {
-      lastActivity.current = Date.now()
-      timer ??= setTimeout(check, LIVE_IDLE_MS)
-    }
-    // The 30 quiet seconds count from when the update arrives, so it never lands at once.
-    markActive()
-    const options = { capture: true, passive: true }
-    window.addEventListener('keydown', markActive, options)
-    window.addEventListener('pointerdown', markActive, options)
-    window.addEventListener('wheel', markActive, options)
-    return () => {
-      if (timer) {
-        clearTimeout(timer)
-      }
-      window.removeEventListener('keydown', markActive, options)
-      window.removeEventListener('pointerdown', markActive, options)
-      window.removeEventListener('wheel', markActive, options)
-    }
+    return applyWhenQuiet(update, lastActivity)
   }, [update])
 
   if (!update) {

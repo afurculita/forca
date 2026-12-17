@@ -1,7 +1,7 @@
 // Forca fork: "Meet your first bot". Shown after onboarding to a user with no bots, and from the
 // bots sidebar's New bot before any bot exists. Two clicks to a bot that talks: pick what powers
 // it (a ready agent is picked already), then Create. No account needed.
-import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from 'react'
+import { useCallback, useEffect, useMemo, useState, type JSX } from 'react'
 import { toast } from 'sonner'
 import { LoaderCircle, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -34,6 +34,23 @@ import {
 } from './FirstBotBrainRows'
 import { closeFirstBotScreen } from './first-bot-screen-store'
 
+type BrainReporter = (status: FirstBotBrainStatus) => void
+
+/** Hands out one reporter per brain and keeps it, so each brain's reporter stays the same. */
+function reporterCache(
+  report: (key: BrainKey, status: FirstBotBrainStatus) => void
+): (key: BrainKey) => BrainReporter {
+  const cache = new Map<BrainKey, BrainReporter>()
+  return (key) => {
+    let reporter = cache.get(key)
+    if (!reporter) {
+      reporter = (status) => report(key, status)
+      cache.set(key, reporter)
+    }
+    return reporter
+  }
+}
+
 export function FirstBotScreen(): JSX.Element {
   const menu = useNewBotAgentMenu(LOCAL_EXECUTION_HOST_ID, true)
   const rows = useMemo(
@@ -56,15 +73,8 @@ export function FirstBotScreen(): JSX.Element {
         : { ...current, [key]: status }
     })
   }, [])
-  const reporters = useRef(new Map<BrainKey, (status: FirstBotBrainStatus) => void>())
-  const reporterFor = (key: BrainKey): ((status: FirstBotBrainStatus) => void) => {
-    let reporter = reporters.current.get(key)
-    if (!reporter) {
-      reporter = (status) => report(key, status)
-      reporters.current.set(key, reporter)
-    }
-    return reporter
-  }
+  // One stable reporter per brain, so a row's status effect does not re-run on every render.
+  const reporterFor = useMemo(() => reporterCache(report), [report])
 
   const [picked, setPicked] = useState<BrainKey | null>(null)
   // Until the user picks, a ready agent is picked for them, else the free models.
