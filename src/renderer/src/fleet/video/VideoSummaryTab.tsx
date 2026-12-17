@@ -6,6 +6,7 @@ import { Sparkles } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import type { VideoSummary } from '../../../../shared/fleet/video/video-summary'
 import { chapterAt, type VideoChapter } from '../../../../shared/fleet/video/video-time'
+import { seekVideo } from './video-actions'
 import { useVideo, type VideoSession } from './video-store'
 import { VideoTime } from './VideoTime'
 import { useVideoSettings } from './video-settings'
@@ -103,7 +104,9 @@ function Outline({
 }): React.JSX.Element {
   const t = useTranslate()
   const now = (on: boolean) => (on ? { 'data-now': '' } : {})
-  const row = '-mx-2 flex items-start rounded-md px-2 leading-[21px]'
+  // A click anywhere on a row jumps the video there, like a transcript line.
+  const row = '-mx-2 flex cursor-pointer items-start rounded-md px-2 leading-[21px] hover:bg-muted'
+  const jump = (seconds: number) => () => seekVideo(pageId, seconds)
   let sectionIndex = -1
   return (
     <ol
@@ -115,7 +118,12 @@ function Outline({
       {rows.map((item) => {
         if (item.kind === 'point') {
           return (
-            <li key={`p-${item.t}-${item.text}`} data-video-point="" className={`${row} py-0.5`}>
+            <li
+              key={`p-${item.t}-${item.text}`}
+              data-video-point=""
+              onClick={jump(item.t)}
+              className={`${row} py-0.5`}
+            >
               <VideoTime pageId={pageId} seconds={item.t} />
               <Dot kind="point" />
               <span className="ml-2.5 min-w-0">{item.text}</span>
@@ -130,6 +138,7 @@ function Outline({
               key={`s-${item.t}-${item.heading}`}
               data-video-section=""
               {...now(on)}
+              onClick={jump(item.t)}
               className={`${row} py-1 ${on ? 'bg-muted' : ''}`}
             >
               <VideoTime pageId={pageId} seconds={item.t} />
@@ -147,6 +156,7 @@ function Outline({
             key={`c-${item.t}-${item.title}`}
             data-video-chapter=""
             {...now(on)}
+            onClick={jump(item.t)}
             className={`${row} mt-1.5 py-0.5 font-medium first:mt-0 ${on ? 'bg-muted' : ''}`}
           >
             <VideoTime pageId={pageId} seconds={item.t} />
