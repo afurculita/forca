@@ -1,4 +1,5 @@
 import type { FleetAppRoutes } from './app-routes'
+import type { FleetAppStatesApi } from './app-states'
 import type { FleetStableHostTarget, StableAddressScheme } from './stable-hosts'
 
 /** IPC for the dev badge in the address bar (LOCAL-255): facts about a local server's process. */
@@ -70,4 +71,6 @@ export type FleetDevServerApi = {
    * (LOCAL-269). A null folder reads only the history.
    */
   appRoutes: (folder: string | null, browserPageId: string) => Promise<FleetAppRoutes>
+  /** Saved cookies and storage of a local page, by name (LOCAL-270). */
+  appStates: FleetAppStatesApi
 }

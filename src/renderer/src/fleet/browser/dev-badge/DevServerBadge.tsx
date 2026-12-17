@@ -41,6 +41,8 @@ import { useStableHostServer } from '../stable-hosts/use-stable-host-server'
 import { PageCheckMenuItem } from '../page-check/PageCheckMenuItem'
 import { AppRoutesSubmenu } from '../app-routes/AppRoutesSubmenu'
 import { AppRouteDialog } from '../app-routes/AppRouteDialog'
+import { AppStatesSubmenu } from '../app-states/AppStatesSubmenu'
+import { SaveAppStateDialog } from '../app-states/SaveAppStateDialog'
 import { StableHostStoppedBadge } from '../stable-hosts/StableHostStoppedBadge'
 import { StableAddressCopyItems } from '../stable-hosts/StableAddressCopyItems'
 import { buildWatchHint } from '../../../../../shared/fleet/build-status'
@@ -289,6 +291,7 @@ export function DevServerBadge({
             browserPageId={browserPageId}
             folder={info?.launchCwd ?? (port.kind === 'workspace' ? port.owner.path : null)}
           />
+          <AppStatesSubmenu url={url} browserPageId={browserPageId} />
           <DropdownMenuItem
             onSelect={() => setServerLogView(browserTabId, logView === 'open' ? null : 'open')}
           >
@@ -331,6 +334,7 @@ export function DevServerBadge({
         </DropdownMenuContent>
       </DropdownMenu>
       <AppRouteDialog browserPageId={browserPageId} />
+      <SaveAppStateDialog browserPageId={browserPageId} />
     </span>
   )
 }
