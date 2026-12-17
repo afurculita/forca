@@ -14,7 +14,10 @@ beforeAll(async () => {
     join(dir, 'servers', 'app.conf'),
     'server { listen 443 ssl; server_name app.local; location / { proxy_pass http://localhost:3010; } }'
   )
-  await writeFile(join(dir, 'Caddyfile'), 'shop.localhost:8443 {\n\treverse_proxy localhost:4000\n}\n')
+  await writeFile(
+    join(dir, 'Caddyfile'),
+    'shop.localhost:8443 {\n\treverse_proxy localhost:4000\n}\n'
+  )
   process.env.ORCA_E2E_HEADLESS = '1'
   globalThis.__forcaProxyConfigFiles = {
     nginx: [join(dir, 'nginx.conf')],
@@ -54,8 +57,8 @@ describe('readProxyRoute', () => {
       file,
       'server { listen 443 ssl; server_name app.local; location / { proxy_pass http://localhost:3011; } }'
     )
-    // A later mtime than the first read, and past the short recheck window.
-    const later = new Date(Date.now() + 60_000)
+    // A fixed mtime unlike the first read's; the poll waits out the short recheck window.
+    const later = new Date('2030-01-01T00:00:00Z')
     await utimes(file, later, later)
     await expect
       .poll(() => readProxyRoute('app.local', 443).then((route) => route?.port), {
