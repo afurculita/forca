@@ -14,14 +14,32 @@ import {
 } from './link-rules'
 
 /**
- * Forca fork (fleet/plans/link-routing.md, steps 2–4): Settings › Links, kept in localStorage like
+ * Forca fork (fleet/plans/link-routing.md, steps 2–6): Settings › Links, kept in localStorage like
  * the other fork stores.
  */
 
 const STORAGE_KEY = 'forca.link-rules.v1'
 
 /** Where a link goes when no rule or clue placed it. */
-export type LinkFallback = 'on-screen' | 'last-link' | 'link-window'
+export type LinkFallback = 'on-screen' | 'last-link' | 'link-window' | 'unsorted'
+
+/** A link routed to another workspace: switch there (default), or land quietly (step 6). */
+export type LinkLanding = 'switch' | 'quiet'
+
+/** A link that landed quietly and is not seen yet: its space's dock square counts it. */
+export type QuietLink = { worktreeId: string; tabId: string; spaceId: string | null; at: number }
+
+/** A link Forca was not sure about, kept in the sidebar's Unsorted list. */
+export type UnsortedLink = {
+  id: string
+  url: string
+  /** The app that sent it, kept so a Move from the list still teaches per sender. */
+  sender: { app: string; name: string; title: string | null } | null
+  at: number
+}
+
+// The Unsorted list keeps this many links, newest first.
+const MAX_UNSORTED = 30
 
 export type SmartRoutes = {
   openTab: boolean
@@ -112,7 +130,23 @@ const SavedSchema = lazyZodSchema(() => {
       })
       .partial()
       .catch({}),
-    fallback: z.enum(['on-screen', 'last-link', 'link-window']).optional().catch(undefined),
+    fallback: z
+      .enum(['on-screen', 'last-link', 'link-window', 'unsorted'])
+      .optional()
+      .catch(undefined),
+    landing: z.enum(['switch', 'quiet']).optional().catch(undefined),
+    unsorted: z
+      .array(
+        z.object({
+          id: z.string(),
+          url: z.string(),
+          sender: z
+            .object({ app: z.string(), name: z.string(), title: z.string().nullable() })
+            .nullable(),
+          at: z.number()
+        })
+      )
+      .catch([]),
     lastLanded: z.string().nullable().catch(null),
     moves: z
       .array(
@@ -133,6 +167,9 @@ export type LinkRoutingSettings = {
   rules: LinkRule[]
   smart: SmartRoutes
   fallback: LinkFallback
+  landing: LinkLanding
+  /** Unsure links waiting in the sidebar, newest first. */
+  unsorted: UnsortedLink[]
   /** The workspace the last outside link opened in, for the "where the last link went" fallback. */
   lastLanded: string | null
   moves: LearnedMove[]
@@ -151,6 +188,8 @@ function load(): LinkRoutingSettings {
     rules: data?.rules ?? [],
     smart: { ...ALL_SMART, ...data?.smart },
     fallback: data?.fallback ?? oldChoice,
+    landing: data?.landing ?? 'switch',
+    unsorted: data?.unsorted ?? [],
     lastLanded: data?.lastLanded ?? null,
     moves: data?.moves ?? [],
     declined: data?.declined ?? [],
@@ -159,6 +198,17 @@ function load(): LinkRoutingSettings {
 }
 
 type LinkRoutingState = LinkRoutingSettings & {
+  /** Quiet landings not seen yet. Not saved: they are about this run's tabs. */
+  quiet: QuietLink[]
+  setLanding: (landing: LinkLanding) => void
+  noteQuiet: (link: QuietLink) => void
+  /** You looked at a workspace: its quiet links are seen. */
+  seeQuiet: (worktreeId: string) => void
+  /** A quiet link's tab was undone or moved. */
+  dropQuiet: (tabId: string) => void
+  addUnsorted: (link: Omit<UnsortedLink, 'id' | 'at'>) => void
+  removeUnsorted: (id: string) => void
+  clearUnsorted: () => void
   addRules: (
     rules: { match: LinkRuleMatch; target: LinkRuleTarget; source: LinkRule['source'] }[]
   ) => void
@@ -176,6 +226,30 @@ type LinkRoutingState = LinkRoutingSettings & {
 
 export const useLinkRouting = create<LinkRoutingState>((set) => ({
   ...load(),
+  quiet: [],
+  setLanding: (landing) => set({ landing }),
+  noteQuiet: (link) =>
+    set((state) => ({
+      quiet: [...state.quiet.filter((known) => known.tabId !== link.tabId), link]
+    })),
+  seeQuiet: (worktreeId) =>
+    set((state) =>
+      state.quiet.some((link) => link.worktreeId === worktreeId)
+        ? { quiet: state.quiet.filter((link) => link.worktreeId !== worktreeId) }
+        : state
+    ),
+  dropQuiet: (tabId) =>
+    set((state) => ({ quiet: state.quiet.filter((link) => link.tabId !== tabId) })),
+  addUnsorted: (link) =>
+    set((state) => ({
+      unsorted: [
+        { ...link, id: createNonSecureContextUuid(), at: Date.now() },
+        ...state.unsorted.filter((known) => known.url !== link.url)
+      ].slice(0, MAX_UNSORTED)
+    })),
+  removeUnsorted: (id) =>
+    set((state) => ({ unsorted: state.unsorted.filter((link) => link.id !== id) })),
+  clearUnsorted: () => set({ unsorted: [] }),
   addRules: (added) =>
     set((state) => ({
       rules: [
@@ -205,6 +279,16 @@ export const useLinkRouting = create<LinkRoutingState>((set) => ({
 }))
 
 useLinkRouting.subscribe((state) => {
-  const { rules, smart, fallback, lastLanded, moves, declined, senders } = state
-  writeLocalJson(STORAGE_KEY, { rules, smart, fallback, lastLanded, moves, declined, senders })
+  const { rules, smart, fallback, landing, unsorted, lastLanded, moves, declined, senders } = state
+  writeLocalJson(STORAGE_KEY, {
+    rules,
+    smart,
+    fallback,
+    landing,
+    unsorted,
+    lastLanded,
+    moves,
+    declined,
+    senders
+  })
 })

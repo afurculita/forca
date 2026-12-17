@@ -25,7 +25,7 @@ import {
 } from './links-settings-search'
 
 /**
- * Forca fork (fleet/plans/link-routing.md, steps 2–4): Settings › Links. Where unsure links go,
+ * Forca fork (fleet/plans/link-routing.md, steps 2–6): Settings › Links. Where unsure links go,
  * the clues Forca uses with no setup, which links open in their apps, your rules (with the Arc
  * import), and Try a link.
  */
@@ -104,6 +104,7 @@ export function LinksSettingsSection(): React.JSX.Element {
   const t = useTranslate()
   const query = useAppStoreKey('settingsSearchQuery', (value) => value)
   const fallback = useLinkRouting((state) => state.fallback)
+  const landing = useLinkRouting((state) => state.landing)
   const smart = useLinkRouting((state) => state.smart)
   const smartRows = useSmartRows()
   const [arcOpen, setArcOpen] = useState(false)
@@ -144,10 +145,26 @@ export function LinksSettingsSection(): React.JSX.Element {
                     {
                       value: 'link-window' as const,
                       label: t('fleet.linkRouting.fallback.linkWindow', 'Link window')
+                    },
+                    {
+                      value: 'unsorted' as const,
+                      label: t('fleet.linkRouting.fallback.unsorted', 'Unsorted list')
                     }
                   ]}
                 />
               }
+            />
+          </SearchableSetting>
+        </SettingsGroup>
+      ) : null}
+      {visible(entries.landing) ? (
+        <SettingsGroup id={entries.landing.targetSectionId}>
+          <SearchableSetting {...entries.landing} forceVisible={showAll} className="max-w-none">
+            <SettingsSwitchRow
+              label={entries.landing.title}
+              description={entries.landing.description}
+              checked={landing === 'quiet'}
+              onChange={() => store().setLanding(landing === 'quiet' ? 'switch' : 'quiet')}
             />
           </SearchableSetting>
         </SettingsGroup>

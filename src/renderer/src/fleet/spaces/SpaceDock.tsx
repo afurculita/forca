@@ -14,6 +14,13 @@ import { SpacePeek } from './SpacePeek'
 import { SpaceSquare } from './SpaceIcon'
 import { SpaceMenu } from './SpaceMenu'
 import { useDockDrag, useDockPreview, useSpaceDraggable } from './SpaceDragContext'
+import {
+  QuietLinkDot,
+  goToQuietLink,
+  quietLinkLabel,
+  useQuietLinkCount,
+  useSeeQuietLinks
+} from '../link-routing/QuietLinkDot'
 
 let pointer: { x: number; y: number } | null = null
 let following = false
@@ -78,6 +85,9 @@ function DockSquare({
   const dragging = useDockDrag((state) => state.drag !== null)
   const [peek, setPeek] = useState(false)
   const buttonRef = useRef<HTMLButtonElement | null>(null)
+  // Links that landed here quietly (link routing step 6); a click opens the newest.
+  const links = useQuietLinkCount(space.id)
+  const linksLabel = quietLinkLabel(t, links)
   useEffect(followPointer, [])
   // A drag closes the peek; it opens again only on a new hover.
   useEffect(() => {
@@ -105,10 +115,16 @@ function DockSquare({
             type="button"
             data-forca-space-dock-square={space.id}
             data-placeholder={placeholder ? 'true' : undefined}
-            aria-label={activityLabel(t, space.name, activity)}
+            aria-label={[activityLabel(t, space.name, activity), linksLabel]
+              .filter(Boolean)
+              .join(', ')}
             aria-current={on ? 'true' : undefined}
             title={key ? `${space.name}  ${key}` : space.name}
-            onClick={() => switchToSpace(space.id)}
+            onClick={() => {
+              if (!goToQuietLink(space.id)) {
+                switchToSpace(space.id)
+              }
+            }}
             className={cn(
               // Every square keeps its full colour; the ring alone marks the current space.
               'relative shrink-0 touch-none rounded-[7px] outline-none focus-visible:ring-2 focus-visible:ring-ring',
@@ -119,6 +135,7 @@ function DockSquare({
           >
             <SpaceSquare space={space} />
             <ActivityBadges activity={activity} />
+            <QuietLinkDot count={links} />
           </button>
         </HoverCardTrigger>
       </SpaceMenu>
@@ -200,6 +217,7 @@ export function SpaceDock({
   activity: ReadonlyMap<SpaceId, SpaceActivity>
 }): React.JSX.Element {
   const t = useTranslate()
+  useSeeQuietLinks()
   const saved = useDock(rows)
   const preview = useDockPreview(saved)
   const spaceIds = spaces.map((space) => space.id)

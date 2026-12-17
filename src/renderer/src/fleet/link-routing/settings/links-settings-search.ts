@@ -31,7 +31,21 @@ export const getLinksSettingsEntriesByKey = createLocalizedCatalog(
         ),
         keywords: [
           ...translateSearchKeyword('fleet.linkRouting.settings.searchBrowser', 'browser'),
-          ...translateSearchKeyword('fleet.linkRouting.settings.searchLinkWindow', 'link window')
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchLinkWindow', 'link window'),
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchUnsorted', 'unsorted')
+        ]
+      },
+      landing: {
+        targetSectionId: 'links-landing',
+        title: translate('fleet.linkRouting.settings.landing', 'Land quietly'),
+        description: translate(
+          'fleet.linkRouting.settings.landingDescription',
+          'A link that belongs in another space opens there without switching your screen. Its dock square shows a count; click it to go there.'
+        ),
+        keywords: [
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchQuiet', 'quiet'),
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchBackground', 'background'),
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchDock', 'dock')
         ]
       },
       smart: {

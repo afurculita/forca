@@ -3470,6 +3470,10 @@
         "summary_other": "Room · {{count}} tabs"
       }
     },
+    "linkRouting": {
+      "quietCount_one": "{{count}} new link",
+      "quietCount_other": "{{count}} new links"
+    },
     "spaces": {
       "activity": {
         "tasks_one": "{{count}} task in progress",
