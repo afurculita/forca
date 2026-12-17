@@ -10,7 +10,8 @@ const TITLE_ASKED = 'Recap you asked for'
 const GOAL = 'Goal: '
 const DONE = '- '
 const PROBLEM = '! '
-const STATS = /^Files: (\d+) \(\+(\d+) −(\d+)\) · Subagents: (\d+) · Prompts: (\d+) · Since: (\S+)$/
+const STATS =
+  /^Files: (\d+) \(\+(\d+) \u2212(\d+)\) \u00b7 Subagents: (\d+) \u00b7 Prompts: (\d+) \u00b7 Since: (\S+)$/
 
 export type SessionRecapChatRow = {
   /** Null when no model wrote one (summaries off or failed): the card shows the facts only. */
