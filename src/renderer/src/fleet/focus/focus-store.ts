@@ -55,6 +55,8 @@ export type FocusStartInput = {
   minutes: number
   task: string
   quietAgents: boolean
+  blockSites: boolean
+  locked: boolean
 }
 
 type FocusState = Saved & {
@@ -108,7 +110,9 @@ export const useFocus = create<FocusState>((set, get) => ({
       mood: session.mood,
       minutes: session.minutes,
       task: session.task,
-      quietAgents: session.quietAgents
+      quietAgents: session.quietAgents,
+      blockSites: session.blockSites,
+      locked: session.locked
     })
   },
   end: () => {

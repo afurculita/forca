@@ -30,7 +30,16 @@ describe('holdAgentNoticeForFocus', () => {
   })
 
   it('holds a finished agent as one line per pane, newest wins', () => {
-    useFocus.getState().start({ mood: 'deep', minutes: 25, task: '', quietAgents: true })
+    useFocus
+      .getState()
+      .start({
+        mood: 'deep',
+        minutes: 25,
+        task: '',
+        quietAgents: true,
+        blockSites: false,
+        locked: false
+      })
     const now = new Date('2026-12-16T20:01:00Z').getTime()
     const base = {
       source: 'agent-task-complete' as const,
@@ -51,7 +60,16 @@ describe('holdAgentNoticeForFocus', () => {
   })
 
   it('leaves a notice Settings turn off alone (bells are off by default)', () => {
-    useFocus.getState().start({ mood: 'deep', minutes: 25, task: '', quietAgents: true })
+    useFocus
+      .getState()
+      .start({
+        mood: 'deep',
+        minutes: 25,
+        task: '',
+        quietAgents: true,
+        blockSites: false,
+        locked: false
+      })
     expect(holdAgentNoticeForFocus({ source: 'terminal-bell', paneKey: 'tab-1:leaf-1' })).toBe(
       false
     )
@@ -59,7 +77,16 @@ describe('holdAgentNoticeForFocus', () => {
   })
 
   it('lets a waiting agent through', () => {
-    useFocus.getState().start({ mood: 'deep', minutes: 25, task: '', quietAgents: true })
+    useFocus
+      .getState()
+      .start({
+        mood: 'deep',
+        minutes: 25,
+        task: '',
+        quietAgents: true,
+        blockSites: false,
+        locked: false
+      })
     expect(holdAgentNoticeForFocus({ source: 'agent-task-complete', agentState: 'waiting' })).toBe(
       false
     )

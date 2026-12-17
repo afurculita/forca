@@ -9,6 +9,8 @@ export type FocusMoodPreset = {
   minutes: number
   /** Agent notices wait for the break, except an agent asking you something. */
   quietAgents: boolean
+  /** Sites with a "during focus" rule stay closed. */
+  blockSites: boolean
   /** The mood's two colours, start and end of its gradient. */
   colors: readonly [string, string]
   /** Text drawn on the gradient. */
@@ -20,6 +22,7 @@ export const FOCUS_MOOD_PRESETS: Record<FocusMood, FocusMoodPreset> = {
     mood: 'deep',
     minutes: 50,
     quietAgents: true,
+    blockSites: true,
     colors: ['#5b5bff', '#a34bff'],
     ink: '#fff'
   },
@@ -27,6 +30,7 @@ export const FOCUS_MOOD_PRESETS: Record<FocusMood, FocusMoodPreset> = {
     mood: 'write',
     minutes: 25,
     quietAgents: true,
+    blockSites: true,
     colors: ['#11c5a4', '#5be37d'],
     ink: '#04291f'
   },
@@ -34,6 +38,7 @@ export const FOCUS_MOOD_PRESETS: Record<FocusMood, FocusMoodPreset> = {
     mood: 'review',
     minutes: 25,
     quietAgents: false,
+    blockSites: false,
     colors: ['#ffb02e', '#ff5f6d'],
     ink: '#fff'
   },
@@ -41,6 +46,7 @@ export const FOCUS_MOOD_PRESETS: Record<FocusMood, FocusMoodPreset> = {
     mood: 'learn',
     minutes: 45,
     quietAgents: true,
+    blockSites: true,
     colors: ['#ff5fa2', '#7c5cff'],
     ink: '#fff'
   }
@@ -58,6 +64,10 @@ export type FocusSession = {
   minutes: number
   breakMinutes: number
   quietAgents: boolean
+  /** Sites with a "during focus" rule stay closed during the focus time. */
+  blockSites: boolean
+  /** No "Open for 5 min" and no rule changes until the focus time ends. */
+  locked: boolean
   /** ms since epoch. */
   startedAt: number
 }
@@ -88,6 +98,8 @@ export function newFocusSession(input: {
   task: string
   minutes: number
   quietAgents: boolean
+  blockSites?: boolean
+  locked?: boolean
   now: number
 }): FocusSession {
   const minutes = clampFocusMinutes(input.minutes)
@@ -98,6 +110,8 @@ export function newFocusSession(input: {
     minutes,
     breakMinutes: breakMinutesFor(minutes),
     quietAgents: input.quietAgents,
+    blockSites: input.blockSites ?? false,
+    locked: input.locked ?? false,
     startedAt: input.now
   }
 }
@@ -181,6 +195,9 @@ export function parseFocusSession(value: unknown): FocusSession | null {
     minutes: clampFocusMinutes(minutes),
     breakMinutes: Math.max(0, Math.round(breakMinutes)),
     quietAgents,
+    // Sessions saved before site rules had neither.
+    blockSites: value.blockSites === true,
+    locked: value.locked === true,
     startedAt
   }
 }

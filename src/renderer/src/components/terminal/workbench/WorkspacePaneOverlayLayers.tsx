@@ -11,6 +11,7 @@ import { ChatRoomCoverLayer } from '@/fleet/chat-rooms/ChatRoomCoverLayer'
 import { TabChatLayer } from '@/fleet/tab-chat/TabChatLayer'
 // Forca fork: the reading view over a browser pane (fleet/plans/reading-mode.md).
 import { ReadingLayer } from '@/fleet/reading/ReadingLayer'
+import { FocusSiteLayer } from '@/fleet/focus/FocusSiteLayer'
 
 const LazyRetainedBrowserPaneOverlayLayer = lazy(() =>
   import('../../browser-pane/assemble-chrome/BrowserPaneOverlayLayer').then((module) => ({
@@ -86,6 +87,7 @@ export function WorkspacePaneOverlayLayers({
       <TabChatLayer worktreeId={worktreeId} isVisible={isVisible} />
       {/* Forca fork: the reading view over a browser pane (fleet/plans/reading-mode.md). */}
       <ReadingLayer worktreeId={worktreeId} isVisible={isVisible} />
+      <FocusSiteLayer worktreeId={worktreeId} isVisible={isVisible} />
       <TerminalPaneOverlayLayer
         worktreeId={worktreeId}
         worktreePath={worktreePath}
