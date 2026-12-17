@@ -279,7 +279,20 @@ test("a room's keys follow its tree and history, and closing a view shows its pa
     // The agent opens a page: the room keeps showing the served page; the new one waits, marked new.
     const later = await openPage('later', asChat)
     await expect(row(later).locator('[data-chat-room-tree-new]')).toBeVisible(T)
-    await orcaPage.waitForTimeout(1500)
+    // Once the new page has loaded, any switch to it would have happened; the view stays put.
+    await expect
+      .poll(
+        () =>
+          orcaPage.evaluate(
+            ({ worktreeId, url }) =>
+              window
+                .__store!.getState()
+                .browserTabsByWorktree[worktreeId]?.find((tab) => tab.url === url)?.title ?? '',
+            { worktreeId: chat.worktreeId, url: `${base}/later` }
+          ),
+        T
+      )
+      .toBe('Page /later')
     await showing(served)
 
     // ⌃Tab follows the tree: terminal, its page, then the later page.

@@ -925,9 +925,6 @@
           "imported_other": "Imported {{value0}} themes",
           "over_limit_one": "Importing these themes would exceed the {{value0}} custom terminal theme limit. Deselect {{value1}} new theme and try again.",
           "over_limit_other": "Importing these themes would exceed the {{value0}} custom terminal theme limit. Deselect {{value1}} new themes and try again."
-        },
-        "agent-workspace-trust-copy": {
-          "description": "Agents Orca starts can skip their \"Do you trust this folder?\" prompt, so the project's agent hooks and settings run right away. You can turn this off for one repository in that repository's settings. Turn this off to let agents always ask. An agent that asks while running without you watching, such as an orchestration worker, an automation or an agent started from your phone, waits until you answer in its terminal. Folders already trusted stay trusted."
         }
       },
       "sidebar": {
@@ -3462,17 +3459,74 @@
         "terminals": "{{count}} terminals",
         "terminals_one": "a terminal",
         "terminals_other": "{{count}} terminals"
-      },
-      "tree": {
-        "plainSummary_one": "{{count}} tab",
-        "plainSummary_other": "{{count}} tabs",
-        "summary_one": "Room · {{count}} tab",
-        "summary_other": "Room · {{count}} tabs"
       }
     },
     "linkRouting": {
       "quietCount_one": "{{count}} new link",
       "quietCount_other": "{{count}} new links"
+    },
+    "memoryPage": {
+      "addTo": "Add to {{topic}}…",
+      "empty": "Nothing yet. {{about}}",
+      "emptyTopic": "Nothing yet. {{about}}",
+      "everySession": "Every session",
+      "inboxAll": "See all {{count}}",
+      "inboxWaiting": "{{count}} fact waits for your OK.",
+      "kindConvention": "Convention",
+      "knowledgeCancel": "Cancel",
+      "knowledgeCreate": "Create note",
+      "knowledgeDelete": "Delete",
+      "knowledgeDeleteSure": "Click again to delete",
+      "knowledgeEdit": "Edit",
+      "knowledgeEmpty": "No notes yet. Write down specs and decisions that are not tied to one project. Every agent can search them; only you change them.",
+      "knowledgeNew": "New note title…",
+      "knowledgePick": "Pick a note, or start a new one.",
+      "knowledgeSave": "Save",
+      "knowledgeText": "Note text",
+      "loads": "When agents read it",
+      "loadsAlways": "Every session reads it",
+      "loadsAsked": "Only when an agent searches",
+      "noFacts": "Nothing here yet.",
+      "privateNote": "Only on this Mac. Never synced or sent to memory layers. Agents find these facts only by search.",
+      "projectAbout": "What agents learn in this repo. Every line loads in every session here.",
+      "projectKnowledge": "Project knowledge",
+      "projectKnowledgeSoon": "Specs and decisions kept in this repo. Coming next: read them here, and save a decision as a file.",
+      "searchOnly": "By search",
+      "shelves": "Shelves",
+      "tabKnowledge": "Knowledge",
+      "tabMemory": "Memory",
+      "thisMachine": "This Mac only",
+      "topic": "Topic",
+      "youAbout": "What every agent knows about you. {{count}} topics load in every session; the rest are found by search."
+    },
+    "reading": {
+      "glossary_one": "Glossary · AI · {{count}} term",
+      "glossary_other": "Glossary · AI · {{count}} terms",
+      "thread": {
+        "comments_one": "{{count}} comment",
+        "comments_other": "{{count}} comments",
+        "points_one": "{{count}} point",
+        "points_other": "{{count}} points",
+        "replies_one": "{{count}} reply",
+        "replies_other": "{{count}} replies"
+      }
+    },
+    "roomStats": {
+      "changes_one": "{{count}} diff",
+      "changes_other": "{{count}} diffs",
+      "files_one": "{{count}} file",
+      "files_other": "{{count}} files",
+      "pages_one": "{{count}} page",
+      "pages_other": "{{count}} pages",
+      "terminals_one": "{{count}} terminal",
+      "terminals_other": "{{count}} terminals"
+    },
+    "sessionRecap": {
+      "rowShowChanges": "Show changes"
+    },
+    "siteTheme": {
+      "hideReplies": "Hide replies",
+      "moreReplies": "{{count}} more replies"
     },
     "spaces": {
       "activity": {
@@ -3512,12 +3566,49 @@
       },
       "pinned": "Pinned",
       "removeFromDock": "Remove from dock",
+      "settings": {
+        "linksIn": "Open links from other apps in",
+        "linksInDescription": "They open as tabs of the workspace on screen (the Personal space folder when none is open). The link window asks each time.",
+        "linksInSpace": "Workspace on screen",
+        "linksInWindow": "Link window",
+        "searchBrowser": "browser",
+        "searchLinks": "links"
+      },
       "sheet": {
         "workspaces_one": "{{count}} workspace",
         "workspaces_other": "{{count}} workspaces"
       },
       "today": "Today",
       "workspaces": "Workspaces"
+    },
+    "tabChat": {
+      "actions": {
+        "commitMessage": "Write a commit message",
+        "explainFile": "Explain this file",
+        "explainSelection": "Explain the selection",
+        "findBugs": "Look for bugs",
+        "keyFacts": "Key facts and numbers",
+        "lastError": "Explain the last error",
+        "nextCommand": "Suggest the next command",
+        "review": "Review these changes",
+        "summarize": "Summarize",
+        "translate": "Translate to English",
+        "whatHappened": "What just happened?"
+      },
+      "keys": "⏎ ask · ⇧⏎ new line · esc close",
+      "placeholder": "Ask about this tab…"
+    },
+    "video": {
+      "noHits": "No match",
+      "playlistCount_one": "{{count}} video",
+      "playlistCount_other": "{{count}} videos",
+      "search": "Search the transcript",
+      "settings": {
+        "forgetSpeeds_one": "Forget {{count}} channel",
+        "forgetSpeeds_other": "Forget {{count}} channels"
+      },
+      "viewersCount_one": "From {{count}} comment",
+      "viewersCount_other": "From {{count}} comments"
     }
   },
   "gitGraph": {
@@ -3922,6 +4013,12 @@
       }
     },
     "memory": {
+      "history": {
+        "author": "{{who}}, in {{scope}}",
+        "undo": "Undo",
+        "you": "You",
+        "yourMemory": "your memory"
+      },
       "projectHint": "This repo's decisions, lessons and facts. Agents read them when they work in it.",
       "scope": "Memory",
       "tabs": {
