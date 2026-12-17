@@ -580,6 +580,7 @@ import {
 } from './fleet/fleet-agent-rules-params'
 import { FleetCommandOutputTailParams } from './fleet/fleet-command-output-params'
 import { FleetIconsAiPickParams } from './fleet/fleet-icons-params'
+import { FleetLinkRoutingAskParams } from './fleet/fleet-link-routing-params'
 import { FleetNextStepsSuggestParams } from './fleet/fleet-next-steps-params'
 import {
   FleetReadingClaimParams,
@@ -2034,6 +2035,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'fleetCommandOutput.tail': FleetCommandOutputTailParams,
   'fleetIcons.aiPick': FleetIconsAiPickParams,
   'fleetKeybindings.reload': null,
+  'fleetLinkRouting.ask': FleetLinkRoutingAskParams,
   'fleetNextSteps.suggest': FleetNextStepsSuggestParams,
   'fleetReading.checkClaim': FleetReadingClaimParams,
   'fleetReading.plan': FleetReadingPlanParams,

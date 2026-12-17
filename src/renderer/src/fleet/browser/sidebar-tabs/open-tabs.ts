@@ -14,7 +14,12 @@ import type { BrowserWorkspace } from '../../../../../shared/browser/workspaces/
 export function openTabIn(
   worktreeId: string,
   url: string,
-  options: { focusAddressBar?: boolean; quiet?: boolean } = {}
+  options: {
+    focusAddressBar?: boolean
+    quiet?: boolean
+    /** A browser profile or container to open in (link routing step 7); else Settings decides. */
+    profile?: { sessionProfileId: string; sessionPartition: string }
+  } = {}
 ): BrowserWorkspace | null {
   const tab = useAppStore.getState().createBrowserTab(worktreeId, url, {
     title: options.focusAddressBar
@@ -22,7 +27,8 @@ export function openTabIn(
       : undefined,
     focusAddressBar: options.focusAddressBar,
     browserRuntimeEnvironmentId: null,
-    ...(options.quiet ? { activate: false } : {})
+    ...(options.quiet ? { activate: false } : {}),
+    ...options.profile
   })
   if (!tab || options.quiet) {
     return tab ?? null

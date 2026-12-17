@@ -9,10 +9,13 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
+import type { AppState } from '@/store/types'
 import { SectionLabel } from '../spaces/SpaceRows'
 import { placeLabel } from './LinkLandingChip'
 import { openUnsortedHere } from './land-link'
 import { moveUnsortedTo, recentPlaces } from './link-moves'
+import { spaceLooks } from '../spaces/space-home'
+import { spaceWorkspace } from './link-spaces'
 import { useLinkRouting, type UnsortedLink } from './link-routing-store'
 
 /**
@@ -38,10 +41,15 @@ function addressParts(url: string): { host: string; rest: string } {
   }
 }
 
+/** The store now, read outside render hooks: the Move menu reads it once as it opens. */
+function readAppState(): AppState {
+  return useAppStore.getState()
+}
+
 function MovePlaces({ id }: { id: string }): React.JSX.Element {
   const t = useTranslate()
   // Read once while the menu is open; it closes before the list could change.
-  const places = recentPlaces(useAppStore.getState(), null, null)
+  const places = recentPlaces(readAppState(), null, null)
   return (
     <>
       <DropdownMenuLabel>{t('fleet.linkRouting.unsorted.moveTo', 'Move to')}</DropdownMenuLabel>
@@ -54,6 +62,34 @@ function MovePlaces({ id }: { id: string }): React.JSX.Element {
         </DropdownMenuItem>
       ))}
     </>
+  )
+}
+
+/** Haiku's guess for this link (step 7): one click moves it to that space and teaches Forca. */
+function SuggestedMove({ link }: { link: UnsortedLink }): React.JSX.Element | null {
+  const t = useTranslate()
+  const name = link.suggestion ? spaceLooks(link.suggestion)?.name : null
+  if (!link.suggestion || !name) {
+    return null
+  }
+  const spaceId = link.suggestion
+  return (
+    <button
+      type="button"
+      data-testid="fleet-unsorted-suggestion"
+      title={t('fleet.linkRouting.unsorted.suggestTitle', 'Haiku thinks this is for {{space}}', {
+        space: name
+      })}
+      onClick={() => {
+        const target = spaceWorkspace(readAppState(), spaceId)
+        if (target) {
+          moveUnsortedTo(link.id, target)
+        }
+      }}
+      className="max-w-24 shrink-0 truncate rounded-md px-1.5 py-0.5 text-[11px] text-muted-foreground outline-none hover:bg-foreground/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {t('fleet.linkRouting.unsorted.suggest', '→ {{space}}', { space: name })}
+    </button>
   )
 }
 
@@ -79,6 +115,7 @@ function UnsortedRow({ link }: { link: UnsortedLink }): React.JSX.Element {
           {[rest, from].filter(Boolean).join(' · ')}
         </span>
       </button>
+      <SuggestedMove link={link} />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button

@@ -40,6 +40,8 @@ export type LinkReason =
   | { clue: 'app'; app: MacApp }
   /** A Google Meet call, sent to your other browser (step 4). */
   | { clue: 'meeting' }
+  /** Notes of a meeting whose calendar event names this space (step 7). */
+  | { clue: 'meeting-event'; title: string; space: string }
 
 export type LinkRoute =
   | {
@@ -134,14 +136,14 @@ function forgeRepos(state: AppState): ForgeRepo[] {
   }))
 }
 
-function liveWorktrees(state: AppState): Worktree[] {
+export function liveWorktrees(state: AppState): Worktree[] {
   return Object.values(selectWorktreesByRepo(state) ?? {})
     .flat()
     .filter((worktree) => !worktree.isArchived)
 }
 
 /** Of some workspaces: the one on screen, else the one used last in its space, else the newest. */
-function bestWorkspace(state: AppState, candidates: readonly Worktree[]): string | null {
+export function bestWorkspace(state: AppState, candidates: readonly Worktree[]): string | null {
   const active = candidates.find((worktree) => worktree.id === state.activeWorktreeId)
   if (active) {
     return active.id

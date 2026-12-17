@@ -154,6 +154,11 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
     ['fleetVideo.'],
     async () => (await import('./fleet/fleet-video')).FLEET_VIDEO_METHODS
   ),
+  // Forca fork: asking Haiku where an unsure link belongs (link routing step 7).
+  prefixRpcMethodGroup(
+    ['fleetLinkRouting.'],
+    async () => (await import('./fleet/fleet-link-routing')).FLEET_LINK_ROUTING_METHODS
+  ),
   // Forca fork: shared terminals that agents may only read.
   prefixRpcMethodGroup(
     ['fleetSharedTabs.'],

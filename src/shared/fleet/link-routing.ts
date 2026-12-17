@@ -1,5 +1,5 @@
 /**
- * Forca fork (fleet/plans/link-routing.md, steps 2–5): what the renderer's link router asks main to
+ * Forca fork (fleet/plans/link-routing.md, steps 2–7): what the renderer's link router asks main to
  * do, and the Arc rules main reads from disk for the import.
  */
 
@@ -12,8 +12,23 @@ export const FLEET_LINK_ROUTING_CHANNELS = {
   slackTeams: 'fleet:linkRouting:slackTeams',
   openAppLink: 'fleet:linkRouting:openAppLink',
   expandShortLink: 'fleet:linkRouting:expandShortLink',
-  ciRun: 'fleet:linkRouting:ciRun'
+  ciRun: 'fleet:linkRouting:ciRun',
+  signedInProfiles: 'fleet:linkRouting:signedInProfiles',
+  meetingEvent: 'fleet:linkRouting:meetingEvent',
+  pageTitle: 'fleet:linkRouting:pageTitle'
 } as const
+
+/** A browser profile or container whose cookies main can look at (step 7). */
+export type LinkProfileCandidate = { id: string; partition: string }
+
+/** The calendar event of a meeting link (step 7), from the default Google account. */
+export type MeetingEvent = {
+  title: string
+  /** The event's notes, cut short; a project's name may be here instead of in the title. */
+  description: string
+  /** An attached doc (meeting notes), opened in the project's space. */
+  notesUrl: string | null
+}
 
 /** A GitHub Actions run, as link routing needs it (step 5). `failed` is null while it runs. */
 export type CiRunFacts = { branch: string | null; prNumbers: number[]; failed: boolean | null }
@@ -65,4 +80,10 @@ export type FleetLinkRoutingApi = {
   expandShortLink: (url: string) => Promise<string>
   /** A GitHub Actions run's branch, pull requests and result, through `gh`. */
   ciRun: (host: string, ownerRepo: string, runId: string) => Promise<CiRunFacts | null>
+  /** Which of these profiles hold sign-in cookies for the address (step 7). */
+  signedInProfiles: (url: string, candidates: LinkProfileCandidate[]) => Promise<string[]>
+  /** The calendar event for a Zoom or Meet link, now or soon. Null without Google or no match. */
+  meetingEvent: (url: string) => Promise<MeetingEvent | null>
+  /** The page's title, for asking Haiku. Null when it does not answer in time. */
+  pageTitle: (url: string) => Promise<string | null>
 }
