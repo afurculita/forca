@@ -6,6 +6,7 @@ import type { AppState } from '@/store/types'
 import { noteStartBoxPlacement } from './start-box-placement'
 import { startBoxPane } from './start-box-placement-model'
 import { currentChatRoomView } from '../chat-rooms/chat-room-actions'
+import { FORCA_START_BOX_IN_SIDEBAR } from './start-box-flag'
 
 type StartBoxState = {
   /** The box's element; the menu opens under it. */
@@ -28,6 +29,12 @@ export const useStartBox = create<StartBoxState>(() => ({
 export function setStartBoxAnchor(anchor: HTMLElement | null): void {
   if (useStartBox.getState().anchor !== anchor) {
     useStartBox.setState({ anchor })
+  }
+  // The tab bars hide their own "+" while the box is on screen (a CSS rule on this flag).
+  if (anchor && FORCA_START_BOX_IN_SIDEBAR) {
+    document.documentElement.dataset.forcaStartBox = ''
+  } else {
+    delete document.documentElement.dataset.forcaStartBox
   }
 }
 
@@ -109,4 +116,31 @@ export function noteStartBoxPick(alt: boolean): void {
 /** Read during the tab bar's render, which re-runs when the menu's open state changes. */
 export function isStartBoxOpenFor(groupId: string | undefined): boolean {
   return groupId !== undefined && useStartBox.getState().groupId === groupId
+}
+
+/** The text typed in the open menu's search field; empty when nothing is typed. */
+function startBoxQuery(): string {
+  const field = document.querySelector('[role="menu"] input')
+  return field instanceof HTMLInputElement ? field.value : ''
+}
+
+/**
+ * ⌘T while the box is on screen: the first press opens the box; a second press on the empty box
+ * closes it, and the caller opens a terminal under the view the box was aimed at. True when the
+ * box took the key, so the caller opens nothing.
+ */
+export function startBoxTakesNewTerminal(): boolean {
+  const { anchor, groupId, alt } = useStartBox.getState()
+  if (!FORCA_START_BOX_IN_SIDEBAR || !anchor) {
+    return false
+  }
+  if (groupId === null) {
+    return openStartBox()
+  }
+  if (startBoxQuery().trim() !== '') {
+    return true
+  }
+  noteStartBoxPick(alt)
+  closeStartBox()
+  return false
 }

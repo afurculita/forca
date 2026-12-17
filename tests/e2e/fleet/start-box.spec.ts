@@ -55,13 +55,15 @@ test('start box: the + menu opens under the sidebar box and starts a chat', asyn
   await expect(box).toHaveAttribute('aria-expanded', 'false', T)
   await expect.poll(tabCount, T).toBe(before + 1)
 
-  // The tab bar's own "+" still opens its menu under its button, right of the box's menu spot.
-  const plus = orcaPage.getByRole('button', { name: 'New tab', exact: true }).last()
-  await plus.click({ force: true })
-  const plusMenu = orcaPage.getByRole('menu').last()
-  await expect(plusMenu).toBeVisible(T)
-  expect((await plusMenu.boundingBox())!.x).toBeGreaterThan(boxRect.x + boxRect.width)
-  await orcaPage.keyboard.press('Escape')
+  // The box replaces the tab bar's own "+", which no pane shows while the box is there.
+  const shownPlusButtons = () =>
+    orcaPage.evaluate(
+      () =>
+        [...document.querySelectorAll('[data-contextual-tour-target="tab-create-menu"]')].filter(
+          (node) => node instanceof HTMLElement && node.offsetParent !== null
+        ).length
+    )
+  await expect.poll(shownPlusButtons, T).toBe(0)
 })
 
 test('start box: a new view lands under the view on screen, or alone with ⌥', async ({
@@ -105,4 +107,24 @@ test('start box: a new view lands under the view on screen, or alone with ⌥', 
   await expect.poll(async () => (await tabIds()).length, T).toBe(beforeAlt.length + 1)
   const alone = (await tabIds()).find((id) => !beforeAlt.includes(id))!
   await expect(depthOf(alone)).toHaveAttribute('data-forca-open-tab-depth', '0', T)
+
+  // ⌘T opens the box. With text typed, ⌘T leaves it open; on the empty box it opens a terminal
+  // under the view on screen.
+  const beforeKey = await tabIds()
+  await orcaPage.keyboard.press('ControlOrMeta+t')
+  await expect(box).toHaveAttribute('aria-expanded', 'true', T)
+  const field = orcaPage.getByRole('menu').last().locator('input').first()
+  await expect(field).toBeFocused(T)
+  await orcaPage.keyboard.type('abc')
+  await orcaPage.keyboard.press('ControlOrMeta+t')
+  await expect(box).toHaveAttribute('aria-expanded', 'true')
+  expect(await tabIds()).toHaveLength(beforeKey.length)
+  await field.fill('')
+  await orcaPage.keyboard.press('ControlOrMeta+t')
+  await expect(box).toHaveAttribute('aria-expanded', 'false', T)
+  await expect.poll(async () => (await tabIds()).length, T).toBe(beforeKey.length + 1)
+  const keyed = (await tabIds()).find((id) => !beforeKey.includes(id))!
+  await expect(depthOf(keyed)).toHaveAttribute('data-forca-open-tab-depth', '1', T)
+  // The tab bar's own menu did not open in the box's place.
+  await expect(orcaPage.getByRole('menu')).toHaveCount(0, T)
 })

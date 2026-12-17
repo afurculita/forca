@@ -36,7 +36,7 @@ async function startRoom(orcaPage: Page): Promise<void> {
     })
   }, wrapperPath)
   await turnSpacesOn(orcaPage)
-  await orcaPage.getByRole('button', { name: 'New tab', exact: true }).last().click({ force: true })
+  await orcaPage.getByTestId('sidebar-start-box').click()
   await orcaPage
     .getByRole('menuitem', { name: /^Claude(?:\s|$)/ })
     .first()
@@ -112,4 +112,12 @@ test('start box in a room: row + aims it, and a dashed row shows where things la
   )
   // The dashed row goes once the menu closes.
   await expect(landing).toHaveCount(0, T)
+
+  // The room header's + aims the sidebar box at the view on screen; it has no menu of its own.
+  await orcaPage.locator('[data-room-view-add]').last().click()
+  await expect(box).toHaveAttribute('aria-expanded', 'true', T)
+  await expect(where).toHaveText(/^Opens under /, T)
+  await expect(orcaPage.getByRole('menu')).toHaveCount(1, T)
+  await orcaPage.keyboard.press('Escape')
+  await expect(box).toHaveAttribute('aria-expanded', 'false', T)
 })

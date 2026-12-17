@@ -42,7 +42,7 @@ async function startChat(orcaPage: Page, as: 'room' | 'chat'): Promise<Chat> {
     })
   }, wrapperPath)
   await turnSpacesOn(orcaPage)
-  await orcaPage.getByRole('button', { name: 'New tab', exact: true }).last().click({ force: true })
+  await orcaPage.getByTestId('sidebar-start-box').click()
   await orcaPage
     .getByRole('menuitem', { name: /^Claude(?:\s|$)/ })
     .first()
@@ -244,7 +244,13 @@ test("a room's right side shows the path to its view instead of a tab strip", as
       chat.worktreeId
     )
     await head.locator('[data-room-view-add]').click()
-    await orcaPage.getByRole('menuitem', { name: 'New page' }).click()
+    // The header's + aims the sidebar Start box (fleet/plans/launcher-sidebar.md).
+    await orcaPage
+      .getByRole('menu')
+      .last()
+      .getByRole('button', { name: 'New Browser Tab', exact: true })
+      .first()
+      .click()
     await expect
       .poll(
         () =>
@@ -382,7 +388,13 @@ test("a room's keys follow its tree and history, and closing a view shows its pa
 
     // ⌘W in a terminal opened from the view on screen closes it and shows that view again.
     await head.locator('[data-room-view-add]').click()
-    await orcaPage.getByRole('menuitem', { name: 'New terminal' }).click()
+    // The header's + aims the sidebar Start box (fleet/plans/launcher-sidebar.md).
+    await orcaPage
+      .getByRole('menu')
+      .last()
+      .getByRole('button', { name: 'New Terminal', exact: true })
+      .first()
+      .click()
     await expect(head.locator('[data-room-view-current]')).not.toHaveAttribute(
       'data-room-view-current',
       terminal,
@@ -662,7 +674,13 @@ test("+ › New page in a room's header opens the page inside the room", async (
     await expect(head.locator(`[data-room-view-current="${served}"]`)).toBeVisible(T)
 
     await head.locator('[data-room-view-add]').click()
-    await orcaPage.getByRole('menuitem', { name: 'New page' }).click()
+    // The header's + aims the sidebar Start box (fleet/plans/launcher-sidebar.md).
+    await orcaPage
+      .getByRole('menu')
+      .last()
+      .getByRole('button', { name: 'New Browser Tab', exact: true })
+      .first()
+      .click()
     await expect(head.locator(`[data-room-view-current="${served}"]`)).toHaveCount(0, T)
     const added =
       (await head.locator('[data-room-view-current]').getAttribute('data-room-view-current')) ?? ''

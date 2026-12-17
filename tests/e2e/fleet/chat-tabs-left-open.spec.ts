@@ -55,10 +55,7 @@ test('chat tabs: tree, move out, left open and the close offer', async ({
     await turnSpacesOn(orcaPage)
 
     // A plain native chat.
-    await orcaPage
-      .getByRole('button', { name: 'New tab', exact: true })
-      .last()
-      .click({ force: true })
+    await orcaPage.getByTestId('sidebar-start-box').click()
     await orcaPage
       .getByRole('menuitem', { name: /^Claude(?:\s|$)/ })
       .first()
