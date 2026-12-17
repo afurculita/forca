@@ -1,0 +1,102 @@
+// Forca fork (LOCAL-273): network settings for one browser tab, applied through the Chrome
+// DevTools Protocol on that tab only. Main keeps them in memory, so they end with the app.
+
+export const FLEET_TAB_NETWORK_CHANNELS = {
+  read: 'fleet:tabNetwork:read',
+  set: 'fleet:tabNetwork:set',
+  /** Main → app windows: a tab's settings changed. */
+  changed: 'fleet:tabNetwork:changed'
+} as const
+
+/** Fastest first, the order the menu lists them in. */
+export const TAB_NETWORK_SPEEDS = ['4g', 'fast-3g', 'slow-3g', 'offline'] as const
+export type TabNetworkSpeed = (typeof TAB_NETWORK_SPEEDS)[number]
+
+export type FleetTabNetwork = {
+  /** Null: no limit. */
+  speed: TabNetworkSpeed | null
+}
+
+export const NO_TAB_NETWORK: FleetTabNetwork = { speed: null }
+
+export type FleetTabNetworkChange = Partial<FleetTabNetwork>
+
+export type FleetTabNetworkFailure = 'no-page' | 'busy' | 'failed'
+
+export type FleetTabNetworkResult =
+  | { ok: true; settings: FleetTabNetwork }
+  | { ok: false; reason: FleetTabNetworkFailure }
+
+export type FleetTabNetworkEvent = { browserPageId: string; settings: FleetTabNetwork }
+
+export type FleetTabNetworkApi = {
+  read: (browserPageId: string) => Promise<FleetTabNetwork>
+  set: (browserPageId: string, change: FleetTabNetworkChange) => Promise<FleetTabNetworkResult>
+  /** Returns unsubscribe. */
+  onChanged: (listener: (event: FleetTabNetworkEvent) => void) => () => void
+}
+
+export type NetworkConditions = {
+  offline: boolean
+  /** Milliseconds added to each request. */
+  latency: number
+  /** Bytes per second; -1 is no limit. */
+  downloadThroughput: number
+  uploadThroughput: number
+}
+
+const NO_LIMIT: NetworkConditions = {
+  offline: false,
+  latency: 0,
+  downloadThroughput: -1,
+  uploadThroughput: -1
+}
+
+// The same numbers as Chrome DevTools' presets (Fast 4G for "4G").
+const CONDITIONS: Record<TabNetworkSpeed, NetworkConditions> = {
+  offline: { ...NO_LIMIT, offline: true },
+  'slow-3g': {
+    offline: false,
+    latency: 2_000,
+    downloadThroughput: ((500 * 1000) / 8) * 0.8,
+    uploadThroughput: ((500 * 1000) / 8) * 0.8
+  },
+  'fast-3g': {
+    offline: false,
+    latency: 562.5,
+    downloadThroughput: ((1.6 * 1000 * 1000) / 8) * 0.9,
+    uploadThroughput: ((750 * 1000) / 8) * 0.9
+  },
+  '4g': {
+    offline: false,
+    latency: 165,
+    downloadThroughput: ((9 * 1000 * 1000) / 8) * 0.9,
+    uploadThroughput: ((1.5 * 1000 * 1000) / 8) * 0.9
+  }
+}
+
+/** Parameters for CDP `Network.emulateNetworkConditions`. */
+export function speedConditions(speed: TabNetworkSpeed | null): NetworkConditions {
+  return speed ? CONDITIONS[speed] : NO_LIMIT
+}
+
+export function isTabNetworkSpeed(value: unknown): value is TabNetworkSpeed {
+  return TAB_NETWORK_SPEEDS.some((speed) => speed === value)
+}
+
+/** True when the tab has nothing set, so nothing needs the debugger. */
+export function isTabNetworkDefault(settings: FleetTabNetwork): boolean {
+  return settings.speed === null
+}
+
+/** A change from the renderer, checked field by field. Null when it holds nothing valid. */
+export function parseTabNetworkChange(value: unknown): FleetTabNetworkChange | null {
+  if (typeof value !== 'object' || value === null) {
+    return null
+  }
+  const change: FleetTabNetworkChange = {}
+  if ('speed' in value && (value.speed === null || isTabNetworkSpeed(value.speed))) {
+    change.speed = value.speed
+  }
+  return Object.keys(change).length > 0 ? change : null
+}
