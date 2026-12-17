@@ -3,11 +3,21 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { isTrackerAdapterId, type TrackerAdapterId } from '../../fleet/trackers/tracker-types'
 import { GOAL_APPROVALS, GOAL_COLORS } from '../../fleet/trackers/goal-types'
+import { parseTaskTime } from '../../fleet/trackers/task-time'
 
 // Factories, not constants: each schema is built lazily, the first time a method parses params.
 const adapterId = () => z.custom<TrackerAdapterId>(isTrackerAdapterId, 'Unknown tracker')
 const id = () => z.string().trim().min(1).max(512)
 const date = () => z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD')
+/** A full ISO time, as the CLI sends it after reading a day or a time. */
+const isoTime = () =>
+  z
+    .string()
+    .max(64)
+    .refine(
+      (value) => parseTaskTime(value) === value,
+      'Use an ISO time like 2025-03-14T09:30:00.000Z'
+    )
 const taskRef = () => z.object({ adapter: adapterId(), sourceId: id(), id: id() })
 const taskPatch = () =>
   z.object({
@@ -22,7 +32,8 @@ const taskPatch = () =>
     blockedReason: z.string().max(2000).nullable().optional(),
     waitsOn: z.array(taskRef()).max(20).optional(),
     cameFrom: taskRef().nullable().optional(),
-    chatId: id().optional()
+    chatId: id().optional(),
+    doneAt: isoTime().nullable().optional()
   })
 
 export const FleetTrackerAdapterParams = lazyZodSchema(() => z.object({ adapter: adapterId() }))
@@ -59,12 +70,66 @@ export const FleetTrackerUpdateParams = lazyZodSchema(() =>
 export const FleetTrackerCreateParams = lazyZodSchema(() =>
   z.object({
     adapter: adapterId(),
-    task: taskPatch().extend({ sourceId: id(), title: z.string().trim().min(1).max(1024) })
+    task: taskPatch().extend({
+      sourceId: id(),
+      title: z.string().trim().min(1).max(1024),
+      createdAt: isoTime().optional()
+    })
   })
 )
 
 export const FleetTrackerAddCommentParams = lazyZodSchema(() =>
-  z.object({ ref: taskRef(), bodyMarkdown: z.string().trim().min(1).max(100_000) })
+  z.object({
+    ref: taskRef(),
+    bodyMarkdown: z.string().trim().min(1).max(100_000),
+    at: isoTime().optional()
+  })
+)
+
+export const FleetTrackerDeleteParams = lazyZodSchema(() =>
+  z.object({ adapter: adapterId(), sourceId: id(), ids: z.array(id()).min(1).max(2000) })
+)
+
+// Times stay as typed here; the import checks each one and names the item when one is wrong.
+const importText = (max: number) => z.string().max(max)
+export const FleetTrackerImportParams = lazyZodSchema(() =>
+  z.object({
+    adapter: adapterId(),
+    sourceId: id(),
+    dryRun: z.boolean(),
+    items: z
+      .array(
+        z.object({
+          key: importText(128).optional(),
+          title: z.string().trim().min(1).max(1024),
+          body: importText(200_000).optional(),
+          status: importText(64).optional(),
+          assignee: importText(512).optional(),
+          labels: z.array(z.string().max(128)).max(64).optional(),
+          priority: importText(64).optional(),
+          due: importText(32).optional(),
+          goal: importText(512).optional(),
+          blocked: importText(2000).optional(),
+          from: importText(1024).optional(),
+          waitsOn: z.array(importText(1024)).max(64).optional(),
+          createdAt: importText(64).optional(),
+          doneAt: importText(64).optional(),
+          updatedAt: importText(64).optional(),
+          comments: z
+            .array(
+              z.object({
+                body: z.string().trim().min(1).max(100_000),
+                at: importText(64).optional(),
+                author: importText(256).optional()
+              })
+            )
+            .max(1000)
+            .optional()
+        })
+      )
+      .min(1)
+      .max(2000)
+  })
 )
 
 export const FleetTrackerAsanaConnectParams = lazyZodSchema(() =>
@@ -92,7 +157,12 @@ export const FleetTrackerRemoveCustomParams = lazyZodSchema(() =>
 )
 
 export const FleetTrackerLocalStoreParams = lazyZodSchema(() =>
-  z.object({ repoId: id(), kind: z.enum(['app', 'repo']) })
+  z.object({
+    repoId: id(),
+    kind: z.enum(['app', 'repo']),
+    /** For 'repo': relative to the project, `~/...`, or absolute; default `.orca/tasks`. */
+    folder: z.string().trim().max(1024).nullable().optional()
+  })
 )
 
 export const FleetTrackerSaveGoalParams = lazyZodSchema(() =>

@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { writeFileAtomic } from './atomic-write'
 import {
+  DEFAULT_LOCAL_TASK_FOLDER,
   EMPTY_FLEET_TRACKERS_CONFIG,
   type CustomTrackerConfig,
   type FleetTrackersConfig,
@@ -48,6 +49,14 @@ function normalizeConfig(raw: unknown): FleetTrackersConfig {
     for (const [repoId, kind] of Object.entries(localStores)) {
       if (kind === 'app' || kind === 'repo') {
         config.localStores[repoId] = kind
+      }
+    }
+  }
+  const localFolders = jsonRecord(value.localFolders)
+  if (localFolders) {
+    for (const [repoId, folder] of Object.entries(localFolders)) {
+      if (typeof folder === 'string' && folder.trim()) {
+        config.localFolders[repoId] = folder.trim()
       }
     }
   }
@@ -106,12 +115,21 @@ export async function removeCustomTracker(id: string): Promise<void> {
   await writeConfig(config)
 }
 
-export async function setLocalStoreKind(repoId: string, kind: LocalStoreKind): Promise<void> {
+/**
+ * Saves the choice, 'app' too: with no choice saved a project defaults to a folder.
+ * `folder` is kept only for a 'repo' store; null or the default folder clears it.
+ */
+export async function setLocalStoreKind(
+  repoId: string,
+  kind: LocalStoreKind,
+  folder: string | null = null
+): Promise<void> {
   const config = await readTrackersConfig()
-  if (kind === 'app') {
-    delete config.localStores[repoId]
+  config.localStores[repoId] = kind
+  if (kind === 'repo' && folder && folder !== DEFAULT_LOCAL_TASK_FOLDER) {
+    config.localFolders[repoId] = folder
   } else {
-    config.localStores[repoId] = kind
+    delete config.localFolders[repoId]
   }
   await writeConfig(config)
 }

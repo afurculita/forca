@@ -87,6 +87,8 @@ export function formatFleetTask(task: FleetTask, goals: FleetGoal[] = []): strin
     ...(task.due ? [`Due: ${task.due}`] : []),
     ...(task.labels.length ? [`Labels: ${task.labels.join(', ')}`] : []),
     ...planningLines(task, goals),
+    ...(task.createdAt ? [`Created: ${task.createdAt}`] : []),
+    ...(task.doneAt ? [`Closed: ${task.doneAt}`] : []),
     ...(task.updatedAt ? [`Updated: ${task.updatedAt}`] : [])
   ]
   if (task.descriptionMarkdown.trim()) {

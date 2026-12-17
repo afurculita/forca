@@ -76,11 +76,29 @@ category (`todo` / `doing` / `done`), assignee, labels, priority, due date, URL 
 
 - **App data store** (default): one JSON file per project under `~/.orca/fleet-tasks/`, written
   atomically. Works for folder workspaces with no repo.
+- **Default** (2026-12-17): a project on this host with no choice saved keeps its tasks in its own
+  `.orca/tasks` folder. A project that already has an app data file stays in app data, so its
+  tasks never drop out of sight; choosing app data is now saved explicitly.
+- **Folder store** (2026-12-17): each project picks its folder in Settings (Local row) or with
+  `orca fleet-tasks store --source <id> --folder <path|none>`. Default `.orca/tasks`; a path is
+  relative to the project unless it starts with `/` or `~`, so another git repo works too. The
+  config keeps it in `localFolders`. Switching moves the tasks when the new place is empty, and
+  leaves both sets alone when it is not. Refused: the project folder itself, a folder another
+  project uses, and a folder with other numbered Markdown files (`01-intro.md` would read as a
+  task). Goals stay in `~/.orca`, so a cloned task folder shows goal ids without names.
 - **Repo store**: one Markdown file per task in `.orca/tasks/` in the repo, with front matter
   (`id`, `status`, `assignee`, `labels`, `priority`, `due`). Git tracks them; agents can edit them
   directly. The parser gets a round-trip test.
-- Statuses: a default list (Backlog, To do, In progress, Done), editable per project.
+- Statuses: a default list (Backlog, To do, In progress, In review, Done, Won't do). Won't do is
+  in the done group: it hides with done work and never counts as the "done" step of auto-status.
+  It does count toward a goal's done share, like Done.
 - Comments: kept in the same file (JSON) or a `## Comments` section (Markdown).
+- **Moving history in** (2026-12-17): `create --created <time>`, `--done-at <time|none>` on create
+  and update, `comment add --at <time>`, `delete <task>...` and `import --file <json> [--dry-run]`.
+  A task keeps `doneAt` (Markdown front matter `done_at`): set when it enters a done-group status,
+  kept from Done to Won't do, cleared on reopening. A task with its own created time gets its
+  latest date as its last change, so lists sort by history. Import and delete are all or nothing.
+  Set times are Local only; other trackers refuse them.
 
 ### Custom (command adapter)
 
@@ -150,7 +168,7 @@ The exact list is written into `fleet/SEAMS.md` in the phase 2 commit.
   needs no upstream edit.
 - **Cmd-J**: searches the first 6 sources of every connected tracker (the one last open on the Tasks
   page first), 6 results each. Enter opens the task on the Tasks page; Cmd-Enter starts a workspace.
-- **CLI**: `orca fleet-tasks trackers|sources|list|show|create|update|comment list|comment add|summarize`.
+- **CLI**: `orca fleet-tasks trackers|sources|list|show|create|update|comment list|comment add|delete|import|summarize`.
   A task is named by its `forca-task:///` link, which `list` and `show` print.
 - **Automations (not built)**: Orca starts an automation only from a trigger saved on it, and every
   trigger source (Slack, GitHub, Linear, Gmail…) is listed in about 20 upstream files: the source

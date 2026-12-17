@@ -12,6 +12,10 @@ export type TrackerCapability =
   | 'fields'
   /** Goals, blocked and waits-on (fleet/plans/task-projects.md); Local only for now. */
   | 'planning'
+  /** Remove tasks for good; Local only. */
+  | 'delete'
+  /** Many tasks from one JSON file, with their dates and comments; Local only. */
+  | 'import'
 
 export type TrackerDescription = {
   id: TrackerAdapterId
@@ -70,6 +74,8 @@ export type FleetTask = {
   url: string | null
   createdAt: string | null
   updatedAt: string | null
+  /** When the task was closed; Local only, null while open or when nobody knows. */
+  doneAt?: string | null
   /** Present when the tracker has the 'planning' capability. */
   planning?: TaskPlanning
 }
@@ -130,9 +136,62 @@ export type TaskPatch = {
   cameFrom?: FleetTaskRef | null
   /** The Orca chat making this change; it joins the task's chats. Not a change by itself. */
   chatId?: string
+  /**
+   * When the task was closed (ISO time). Local only. Setting it on an open task also moves it
+   * to Done; null clears it. Without it, moving into a done status stamps the current time.
+   */
+  doneAt?: string | null
 }
 
-export type NewTask = TaskPatch & { sourceId: string; title: string }
+export type NewTask = TaskPatch & {
+  sourceId: string
+  title: string
+  /** When the task was made (ISO time), for tasks brought over from another tool. Local only. */
+  createdAt?: string
+}
+
+/** Options for a new comment. */
+export type NewComment = {
+  /** When it was written (ISO time), for comments brought over from another tool. Local only. */
+  at?: string
+}
+
+/** One comment in an import file. */
+export type TaskImportComment = {
+  body: string
+  at?: string
+  author?: string
+}
+
+/**
+ * One task in an import file (`orca fleet-tasks import`). Status, priority and goal match by
+ * name or id. `from` and `waitsOn` take another item's `key`, a key like LOCAL-12, or a
+ * forca-task:/// link.
+ */
+export type TaskImportItem = {
+  key?: string
+  title: string
+  body?: string
+  status?: string
+  assignee?: string
+  labels?: string[]
+  priority?: string
+  due?: string
+  goal?: string
+  blocked?: string
+  from?: string
+  waitsOn?: string[]
+  createdAt?: string
+  doneAt?: string
+  updatedAt?: string
+  comments?: TaskImportComment[]
+}
+
+export type TaskImportResult = {
+  dryRun: boolean
+  /** The tasks made, or that would be made, in file order. */
+  tasks: { key: string; itemKey: string | null; title: string; status: string; comments: number }[]
+}
 
 export type TaskComment = {
   id: string
@@ -163,14 +222,38 @@ export type CustomTrackerConfig = {
 export type FleetTrackersConfig = {
   version: 1
   custom: CustomTrackerConfig[]
-  /** Repo id → where its Local tasks live. Missing means the app data folder. */
+  /**
+   * Repo id → where its Local tasks live. Missing means the project's own folder
+   * (DEFAULT_LOCAL_TASK_FOLDER), or the app data folder when it kept tasks there before.
+   */
   localStores: Record<string, LocalStoreKind>
+  /**
+   * Repo id → the folder of a 'repo' store: relative to the project folder, or absolute (another
+   * git repo, say). Missing means DEFAULT_LOCAL_TASK_FOLDER.
+   */
+  localFolders: Record<string, string>
+}
+
+/** Where a project's task files go when no folder was chosen. */
+export const DEFAULT_LOCAL_TASK_FOLDER = '.orca/tasks'
+
+/** What changing a project's task store did with the tasks already there. */
+export type LocalStoreMove = {
+  /** Tasks moved from the old place to the new one. */
+  moved: number
+  /** Tasks left in the old place because the new one already had tasks. */
+  leftBehind: number
+  /** Tasks the new place already had. */
+  found: number
+  /** The folder as saved: relative to the project when inside it; null for app data. */
+  folder: string | null
 }
 
 export const EMPTY_FLEET_TRACKERS_CONFIG: FleetTrackersConfig = {
   version: 1,
   custom: [],
-  localStores: {}
+  localStores: {},
+  localFolders: {}
 }
 
 export function customAdapterId(configId: string): TrackerAdapterId {

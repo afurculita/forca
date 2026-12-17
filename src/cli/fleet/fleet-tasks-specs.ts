@@ -16,8 +16,11 @@ const EDIT_FLAGS = [
   'goal',
   'blocked',
   'waits-on',
-  'from'
+  'from',
+  'done-at'
 ]
+const TIME_NOTE =
+  "Local tasks only: --done-at <time|none> sets when the task was closed; on an open task it also marks it Done. Moving a task to Done or Won't do without it stamps the current time. A time is a day like 2025-03-14 or an ISO time like 2025-03-14T09:30:00Z (no zone means UTC)."
 const PLANNING_NOTE =
   'Local tasks only: --goal <name|id|none>, --blocked <reason|none>, --waits-on <task> (repeat it; "none" clears), --from <task|none> (the task this one came from). <task> may be a key like LOCAL-12.'
 
@@ -61,21 +64,26 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     path: ['fleet-tasks', 'create'],
     summary: 'Create a task',
     usage:
-      'orca fleet-tasks create --tracker <id> --source <id> --title <text> [--body <text> | --body-file <path|->] [--status <name>] [--assignee <name>] [--priority <name>] [--due <YYYY-MM-DD>] [--labels <a,b>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'tracker', 'source', ...EDIT_FLAGS],
+      'orca fleet-tasks create --tracker <id> --source <id> --title <text> [--body <text> | --body-file <path|->] [--status <name>] [--assignee <name>] [--priority <name>] [--due <YYYY-MM-DD>] [--labels <a,b>] [--created <time>] [--done-at <time>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'tracker', 'source', ...EDIT_FLAGS, 'created'],
     repeatableFlags: ['waits-on'],
     examples: [
       'orca fleet-tasks create --tracker local --source <repoId> --title "Fix login"',
       'orca fleet-tasks create --tracker local --source <repoId> --title "Billing" --goal "Launch v2"',
-      'orca fleet-tasks create --tracker local --source <repoId> --title "Verify: login on Safari" --labels verify --from LOCAL-4'
+      'orca fleet-tasks create --tracker local --source <repoId> --title "Verify: login on Safari" --labels verify --from LOCAL-4',
+      'orca fleet-tasks create --tracker local --source <repoId> --title "Old bug" --created 2025-03-14 --status "Won\'t do" --done-at 2025-04-02'
     ],
-    notes: [PLANNING_NOTE]
+    notes: [
+      PLANNING_NOTE,
+      "Local tasks only: --created <time> keeps the date the task was first made in another tool; the task's last change becomes its latest date, so lists sort by its history.",
+      TIME_NOTE
+    ]
   },
   {
     path: ['fleet-tasks', 'update'],
     summary: "Change a task's title, description, status, assignee, priority, due date or labels",
     usage:
-      'orca fleet-tasks update <task> [--title <text>] [--body <text> | --body-file <path|->] [--status <name>] [--assignee <name|none>] [--priority <name|none>] [--due <YYYY-MM-DD|none>] [--labels <a,b>] [--json]',
+      'orca fleet-tasks update <task> [--title <text>] [--body <text> | --body-file <path|->] [--status <name>] [--assignee <name|none>] [--priority <name|none>] [--due <YYYY-MM-DD|none>] [--labels <a,b>] [--done-at <time|none>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'task', 'source', ...EDIT_FLAGS],
     repeatableFlags: ['waits-on'],
     positionalArgs: ['task'],
@@ -87,7 +95,8 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     notes: [
       TASK_NOTE,
       'Status, assignee and priority match by name or id. --labels "" clears them.',
-      PLANNING_NOTE
+      PLANNING_NOTE,
+      TIME_NOTE
     ]
   },
   {
@@ -101,11 +110,71 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['fleet-tasks', 'comment', 'add'],
     summary: 'Add a comment to a task',
-    usage: 'orca fleet-tasks comment add <task> (--body <text> | --body-file <path|->) [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'task', 'source', 'body', 'body-file'],
+    usage:
+      'orca fleet-tasks comment add <task> (--body <text> | --body-file <path|->) [--at <time>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'task', 'source', 'body', 'body-file', 'at'],
     positionalArgs: ['task'],
-    examples: ['orca fleet-tasks comment add forca-task:///local/<repoId>/3 --body "Done in #42"'],
-    notes: [TASK_NOTE]
+    examples: [
+      'orca fleet-tasks comment add forca-task:///local/<repoId>/3 --body "Done in #42"',
+      'orca fleet-tasks comment add LOCAL-3 --body "Worked 2h on the parser" --at 2025-03-15T16:00:00Z'
+    ],
+    notes: [
+      TASK_NOTE,
+      'Local tasks only: --at <time> keeps when the comment was first written; comments stay in time order. A time is a day like 2025-03-14 or an ISO time.'
+    ]
+  },
+  {
+    path: ['fleet-tasks', 'delete'],
+    summary: 'Delete Local tasks for good',
+    usage: 'orca fleet-tasks delete <task> [<task>...] [--source <projectId>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'task', 'source'],
+    positionalArgs: ['task'],
+    variadicPositional: true,
+    repeatableFlags: ['task'],
+    examples: [
+      'orca fleet-tasks delete LOCAL-12',
+      'orca fleet-tasks delete $(seq -f "LOCAL-%g" 100 560) --source <repoId>'
+    ],
+    notes: [
+      TASK_NOTE,
+      'All the tasks must be in one project. All or nothing: if one is not found, none is deleted. There is no undo; a project that keeps its tasks in a folder (see `store`) can get files back from git.'
+    ]
+  },
+  {
+    path: ['fleet-tasks', 'store'],
+    summary: 'Show or change where a project keeps its Local tasks, so git can track them',
+    usage: 'orca fleet-tasks store --source <projectId> [--folder <path|none>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'source', 'folder'],
+    examples: [
+      'orca fleet-tasks store --source <repoId>',
+      'orca fleet-tasks store --source <repoId> --folder docs/tasks',
+      'orca fleet-tasks store --source <repoId> --folder ~/notes/avocabo-tasks',
+      'orca fleet-tasks store --source <repoId> --folder none'
+    ],
+    notes: [
+      'By default a project on this host keeps its tasks as Markdown files in its own .orca/tasks folder, ready to commit; a project that already had tasks in the app data folder stays there until you change it.',
+      'With --folder, tasks become Markdown files in that folder, one per task, ready to commit. A relative path is from where the command runs; inside the project it is saved relative to the project. --folder none goes back to the app data folder.',
+      "The project's tasks move to the new place when it has none. When it already has tasks (a folder cloned with the repo), both sets stay where they are and switching back shows the old ones.",
+      'A folder holding other numbered Markdown files (01-intro.md), or used by another project, is refused. Only a project on this host can use a folder.'
+    ]
+  },
+  {
+    path: ['fleet-tasks', 'import'],
+    summary: 'Make many Local tasks from a JSON file, with their dates and comments',
+    usage:
+      'orca fleet-tasks import --tracker local --source <projectId> --file <path|-> [--dry-run] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'tracker', 'source', 'file', 'dry-run'],
+    examples: [
+      'orca fleet-tasks import --tracker local --source <repoId> --file tasks.json --dry-run',
+      'orca fleet-tasks import --tracker local --source <repoId> --file tasks.json'
+    ],
+    notes: [
+      'The file is a JSON list of tasks (or {"tasks": [...]}). Each task: {"title" (required), "key", "body", "status", "assignee", "labels": [...], "priority", "due": "YYYY-MM-DD", "goal", "blocked", "from", "waitsOn": [...], "createdAt", "doneAt", "updatedAt", "comments": [{"body", "at", "author"}]}.',
+      'Status, priority and goal match by name or id. "key" is your own id for the item; "from" and "waitsOn" take another item\'s key, a key like LOCAL-12, or a forca-task:/// link.',
+      'Times are a day like 2025-03-14 or an ISO time. Without "updatedAt", a task with "createdAt" gets its latest date (created, closed or last comment) as its last change.',
+      'All or nothing: every item is checked first and one bad item saves none. --dry-run checks the file and shows the keys the tasks would get, without saving.',
+      'One file can be up to about 1 MB. Split a bigger one; a later file can point at earlier tasks with keys like LOCAL-12.'
+    ]
   },
   {
     path: ['fleet-tasks', 'commits'],

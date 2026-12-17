@@ -11,11 +11,17 @@ import {
   serializeLocalTaskMarkdown
 } from './local-task-markdown'
 
+/** What one write changes: tasks to save (new or changed) and task ids to remove. */
+export type LocalTaskChange<T> = { save?: LocalTask | LocalTask[]; remove?: number[]; result: T }
+
 export type LocalTaskStore = {
   list(): Promise<LocalTask[]>
   /** Runs read-modify-write steps one at a time for this store. */
-  write<T>(change: (tasks: LocalTask[]) => { save?: LocalTask; result: T }): Promise<T>
+  write<T>(change: (tasks: LocalTask[]) => LocalTaskChange<T>): Promise<T>
 }
+
+const savesOf = (save: LocalTask | LocalTask[] | undefined): LocalTask[] =>
+  save === undefined ? [] : Array.isArray(save) ? save : [save]
 
 const queues = new Map<string, Promise<unknown>>()
 
@@ -36,10 +42,14 @@ function isMissing(error: unknown): boolean {
 
 type AppStoreFile = { version: 1; tasks: LocalTask[] }
 
+/** A project's file in the app data folder, which exists once it has kept tasks there. */
+export function appDataTaskFile(repoId: string): string {
+  return join(fleetTrackersDir(), 'local', `${Buffer.from(repoId).toString('base64url')}.json`)
+}
+
 /** One JSON file per project under ~/.orca/fleet-trackers/local/. */
 export function appDataTaskStore(repoId: string): LocalTaskStore {
-  const dir = join(fleetTrackersDir(), 'local')
-  const file = join(dir, `${Buffer.from(repoId).toString('base64url')}.json`)
+  const file = appDataTaskFile(repoId)
   const read = async (): Promise<LocalTask[]> => {
     try {
       const tasks = jsonRecord(JSON.parse(await readFile(file, 'utf8')))?.tasks
@@ -58,15 +68,19 @@ export function appDataTaskStore(repoId: string): LocalTaskStore {
     write: (change) =>
       serialized(file, async () => {
         const tasks = await read()
-        const { save, result } = change(tasks)
-        if (save) {
-          const index = tasks.findIndex((task) => task.id === save.id)
-          if (index !== -1) {
-            tasks[index] = save
-          } else {
-            tasks.push(save)
+        const { save, remove = [], result } = change(tasks)
+        const saves = savesOf(save)
+        if (saves.length || remove.length) {
+          for (const task of saves) {
+            const index = tasks.findIndex((candidate) => candidate.id === task.id)
+            if (index !== -1) {
+              tasks[index] = task
+            } else {
+              tasks.push(task)
+            }
           }
-          const body: AppStoreFile = { version: 1, tasks }
+          const gone = new Set(remove)
+          const body: AppStoreFile = { version: 1, tasks: tasks.filter((t) => !gone.has(t.id)) }
           await writeFileAtomic(file, `${JSON.stringify(body, null, 2)}\n`)
         }
         return result
@@ -74,9 +88,8 @@ export function appDataTaskStore(repoId: string): LocalTaskStore {
   }
 }
 
-/** One Markdown file per task in `<repo>/.orca/tasks/`, tracked by git. */
-export function repoTaskStore(repoPath: string): LocalTaskStore {
-  const dir = join(repoPath, '.orca', 'tasks')
+/** One Markdown file per task in `dir` (by default `<repo>/.orca/tasks/`), tracked by git. */
+export function folderTaskStore(dir: string): LocalTaskStore {
   const readAll = async (): Promise<{ task: LocalTask; fileName: string }[]> => {
     let names: string[]
     try {
@@ -105,15 +118,21 @@ export function repoTaskStore(repoPath: string): LocalTaskStore {
     write: (change) =>
       serialized(dir, async () => {
         const entries = await readAll()
-        const { save, result } = change(entries.map((entry) => entry.task))
-        if (save) {
-          const fileName = localTaskFileName(save)
-          await writeFileAtomic(join(dir, fileName), serializeLocalTaskMarkdown(save))
+        const { save, remove = [], result } = change(entries.map((entry) => entry.task))
+        for (const task of savesOf(save)) {
+          const fileName = localTaskFileName(task)
+          await writeFileAtomic(join(dir, fileName), serializeLocalTaskMarkdown(task))
           // A new title renames the file; drop the old name.
           for (const entry of entries) {
-            if (entry.task.id === save.id && entry.fileName !== fileName) {
+            if (entry.task.id === task.id && entry.fileName !== fileName) {
               await rm(join(dir, entry.fileName), { force: true })
             }
+          }
+        }
+        const gone = new Set(remove)
+        for (const entry of entries) {
+          if (gone.has(entry.task.id)) {
+            await rm(join(dir, entry.fileName), { force: true })
           }
         }
         return result
