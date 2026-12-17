@@ -27,6 +27,8 @@ import { getNativeChatSplitQuickActions } from './native-chat-split-quick-action
 import { getEditorReloadQuickAction } from './editor-reload-quick-action'
 // Forca fork: Open Project Memory.
 import { getMemoryQuickAction } from '@/fleet/memory-page/memory-quick-action'
+// Forca fork: Block an element (ad blocking).
+import { getBlockElementQuickAction } from '@/fleet/adblock/adblock-quick-action'
 
 export type CmdJQuickActionRunResult =
   | { status: 'ok' }
@@ -207,6 +209,8 @@ export const getCmdJQuickActions = createLocalizedCatalog((): CmdJQuickAction[] 
   getEditorReloadQuickAction(),
   // Forca fork: the Memory page, on the project in use.
   getMemoryQuickAction(),
+  // Forca fork: pick an element on the page on screen to hide it.
+  getBlockElementQuickAction(),
   {
     id: CREATE_WORKSPACE_QUICK_ACTION_ID,
     kind: 'action',

@@ -38206,8 +38206,28 @@
         "listAddress": "Filter list address (https://…)",
         "addList": "Add",
         "myFilters": "My filters",
-        "saveFilters": "Save filters"
-      }
+        "saveFilters": "Save filters",
+        "hidden": "Hidden elements",
+        "hiddenDescription": "Parts of pages you hid with Block an element (the shield, or ⌘K).",
+        "searchHide": "hide",
+        "searchElement": "element",
+        "hiddenEmpty": "None yet. Open the shield in the address bar and pick Block an element.",
+        "showAgain": "Show again"
+      },
+      "picker": {
+        "hint": "Click what you want to block. ↑ around it, ↓ inside, Enter blocks, Esc cancels.",
+        "around": "Around it",
+        "inside": "Inside",
+        "block": "Block",
+        "cancel": "Cancel",
+        "count": "{{count}} elements"
+      },
+      "blockElement": "Block an element",
+      "paletteTitle": "Block an element",
+      "paletteDescription": "Pick something on the page to hide it there from now on.",
+      "paletteVerbHide": "hide element",
+      "paletteVerbBlock": "block element",
+      "paletteVerbAd": "block ad"
     },
     "stableHost": {
       "downTitle": "Nothing runs in {{name}} yet",

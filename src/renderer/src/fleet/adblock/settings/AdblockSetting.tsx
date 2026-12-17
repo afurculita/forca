@@ -12,6 +12,10 @@ import {
 } from '@/components/settings/form-controls/SettingsFormControls'
 import { matchesSettingsSearch } from '@/components/settings/search/settings-search'
 import type { AdblockLevel, AdblockState } from '../../../../../shared/fleet/adblock/adblock-types'
+import {
+  adblockHideRules,
+  withoutAdblockFilterLine
+} from '../../../../../shared/fleet/adblock/adblock-filters'
 import { listenToAdblock, updateAdblock, useAdblock } from '../adblock-store'
 import { AdblockCustomSection, AdblockListSection } from './AdblockLists'
 import { getAdblockSettingsEntriesByKey, getAdblockSettingsTitle } from './adblock-settings-search'
@@ -43,6 +47,55 @@ function SitesList({ state }: { state: AdblockState }): React.JSX.Element {
             onClick={() => void updateAdblock({ offSites: sites.filter((item) => item !== site) })}
           >
             {t('fleet.adblock.settings.blockAgain', 'Block again')}
+          </Button>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function HiddenList({ state }: { state: AdblockState }): React.JSX.Element {
+  const t = useTranslate()
+  const rules = adblockHideRules(state.settings.myFilters)
+  if (rules.length === 0) {
+    return (
+      <p data-adblock-hidden-empty="" className="text-xs text-muted-foreground">
+        {t(
+          'fleet.adblock.settings.hiddenEmpty',
+          'None yet. Open the shield in the address bar and pick Block an element.'
+        )}
+      </p>
+    )
+  }
+  return (
+    <div className="scrollbar-sleek max-h-60 divide-y divide-border overflow-y-auto rounded-md border border-border">
+      {rules.map((rule) => (
+        <div
+          key={rule.line}
+          data-adblock-hidden-row={rule.line}
+          className="flex items-center justify-between gap-3 px-3 py-2"
+        >
+          <span className="min-w-0">
+            <span className="block truncate text-sm">{rule.site}</span>
+            <span
+              className="block truncate font-mono text-xs text-muted-foreground"
+              title={rule.selector}
+            >
+              {rule.selector}
+            </span>
+          </span>
+          <Button
+            type="button"
+            size="xs"
+            variant="ghost-muted"
+            data-adblock-show-again={rule.line}
+            onClick={() =>
+              void updateAdblock({
+                myFilters: withoutAdblockFilterLine(state.settings.myFilters, rule.line)
+              })
+            }
+          >
+            {t('fleet.adblock.settings.showAgain', 'Show again')}
           </Button>
         </div>
       ))}
@@ -138,6 +191,17 @@ export function AdblockSetting(): React.JSX.Element | null {
               control={null}
             />
             <AdblockCustomSection state={state} />
+          </div>
+        )}
+        {row(
+          'hidden',
+          <div className="space-y-2 py-3">
+            <SettingsRow
+              label={entries.hidden.title}
+              description={entries.hidden.description}
+              control={null}
+            />
+            <HiddenList state={state} />
           </div>
         )}
         {row(

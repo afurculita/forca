@@ -816,6 +816,7 @@ browser-tab session. Our code is in `src/main/fleet/adblock/`, `src/preload/flee
 | `src/renderer/src/components/browser-pane/assemble-chrome/browser-page-toolbar.tsx`          | `<AdblockShieldButton>` before `<PageReadButton>`                                                                                                      | Re-add the line and its import                                           |
 | `src/renderer/src/components/settings/page/settings-interface-primary-section-renderers.tsx` | `<AdblockSetting />` after `<ReadingSetting />`                                                                                                        | Re-add it                                                                |
 | `src/renderer/src/components/settings/browser/browser-pane-search.ts`                        | `...getAdblockSettingsSearchEntries()`                                                                                                                 | Re-add it                                                                |
+| `src/renderer/src/components/cmd-j/quick-actions.ts`                                         | `getBlockElementQuickAction()` after `getMemoryQuickAction()` (Cmd+K "Block an element")                                                               | Re-add the line and its import                                           |
 
 ## Lighthouse (LOCAL-280)
 

@@ -55,6 +55,18 @@ export const getAdblockSettingsEntriesByKey = createLocalizedCatalog(
         ),
         keywords: [...translateSearchKeyword('fleet.adblock.settings.searchFilters', 'filters')]
       },
+      hidden: {
+        targetSectionId: 'adblock-hidden',
+        title: translate('fleet.adblock.settings.hidden', 'Hidden elements'),
+        description: translate(
+          'fleet.adblock.settings.hiddenDescription',
+          'Parts of pages you hid with Block an element (the shield, or ⌘K).'
+        ),
+        keywords: [
+          ...translateSearchKeyword('fleet.adblock.settings.searchHide', 'hide'),
+          ...translateSearchKeyword('fleet.adblock.settings.searchElement', 'element')
+        ]
+      },
       sites: {
         targetSectionId: 'adblock-sites',
         title: translate('fleet.adblock.settings.sites', 'Sites without blocking'),
