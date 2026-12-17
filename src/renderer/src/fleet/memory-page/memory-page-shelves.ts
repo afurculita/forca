@@ -18,6 +18,8 @@ export type MemoryShelf = {
   label: string
   topics: AgentMemoryTopicGroup[]
   factCount: number
+  /** Forca fork: a project's MEMORY.md inside its repo; null when it is kept in Orca's folder. */
+  repoFile: string | null
 }
 
 export function memoryShelves(overview: AgentMemoryOverview): MemoryShelf[] {
@@ -37,7 +39,8 @@ export function memoryShelves(overview: AgentMemoryOverview): MemoryShelf[] {
       kind: you ? 'you' : 'project',
       label: scope.label,
       topics: groups.filter((group) => group.facts.length > 0 || showEmpty(group)),
-      factCount
+      factCount,
+      repoFile: scope.repoFile ?? null
     }
   })
 }

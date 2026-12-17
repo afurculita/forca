@@ -4,7 +4,7 @@ import type { CommitMessageAgentEnvironmentResolvers } from '../text-generation/
 import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
 import { reflectGenerator } from './agent-memory-reflect-generate'
 import { createReflectSchedule, type ReflectSchedule } from './agent-memory-reflect-schedule'
-import { agentMemory, agentMemoryEnabled } from './agent-memory-runtime'
+import { agentMemory, agentMemoryEnabled, moveAgentMemoryIntoRepos } from './agent-memory-runtime'
 import { agentMemoryRoot, youScope } from './agent-memory-scopes'
 import { agentMemoryReflectsHere, startAgentMemorySync } from './agent-memory-sync-runtime'
 import { startMemoryLayers } from '../fleet/memory-layers/memory-layers-runtime'
@@ -38,6 +38,8 @@ export function startAgentMemoryReflect(
   schedule.start()
   // Forca fork: facts saved before topics existed are filed once; later starts find none left.
   if (agentMemoryEnabled(store)) {
+    // Forca fork: each project's memory moves into its repo (docs/knowledge/MEMORY.md).
+    void moveAgentMemoryIntoRepos(store.getRepos()).catch(() => undefined)
     void agentMemory()
       .sortTopics(youScope(agentMemoryRoot()), { source: 'Orca topic sort', sessionId: null })
       .catch(() => undefined)

@@ -14,7 +14,7 @@ export const MEMORY_COMMAND_SPECS: CommandSpec[] = [
     notes: [
       SCOPE_NOTE,
       'Sessions skip topics read only by search (career, life, health…) and list them instead. --topic <topic> shows one topic in full, loaded or not; a project takes conventions, lessons, facts or decisions.',
-      'The files live in ~/.orca/memory: you/MEMORY.md and projects/<repo>/MEMORY.md, plus topics/ notes.'
+      "The files live in ~/.orca/memory (you/MEMORY.md, topics/ notes), except a project's MEMORY.md, which lives in its repo (docs/knowledge/MEMORY.md by default) when the repo is on this machine."
     ]
   },
   {

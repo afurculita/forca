@@ -2,7 +2,8 @@
 // writes there. The folder each project uses is kept in its memory folder (`knowledge-folder`, one
 // line), so every machine and worktree of the repo reads the same one. The one exception: when the
 // person clicks Save as decision file, a new file goes into decisions/. It is never committed and
-// never replaces a file already there.
+// never replaces a file already there. The project's own MEMORY.md also sits in this folder; it is
+// written through the memory service (agent-memory-repo-memory), never listed here as a note.
 import { mkdir, readdir, stat, writeFile } from 'node:fs/promises'
 import { join, relative, resolve, sep } from 'node:path'
 import { searchAgentMemoryText } from '../../shared/agent-memory/agent-memory-facts'
@@ -19,6 +20,7 @@ import {
   sortProjectKnowledge
 } from '../../shared/agent-memory/agent-memory-project-knowledge'
 import type { AgentMemoryFiles } from './agent-memory-files'
+import { moveRepoMemoryFile, PROJECT_MEMORY_FILE, repoMemoryFile } from './agent-memory-repo-memory'
 import type { AgentMemoryScope } from './agent-memory-scopes'
 import type { AgentMemorySearchHit } from './agent-memory-search'
 
@@ -53,10 +55,18 @@ export function createAgentMemoryProjectKnowledge(deps: { files: AgentMemoryFile
   const markdown = async (full: string): Promise<string[]> => {
     try {
       const names = await readdir(full, { recursive: true })
-      return names
-        .filter((name) => name.toLowerCase().endsWith('.md') && !SKIPPED.test(name))
-        .sort()
-        .slice(0, FILE_CAP)
+      return (
+        names
+          // Forca fork: the project's memory file sits here too; it loads whole, not as a note.
+          .filter(
+            (name) =>
+              name.toLowerCase().endsWith('.md') &&
+              !SKIPPED.test(name) &&
+              name !== PROJECT_MEMORY_FILE
+          )
+          .sort()
+          .slice(0, FILE_CAP)
+      )
     } catch {
       return []
     }
@@ -88,7 +98,13 @@ export function createAgentMemoryProjectKnowledge(deps: { files: AgentMemoryFile
         throw new Error('Name a folder inside the repo, like docs/knowledge.')
       }
       const clean = normalKnowledgeFolder(folder)
+      const before = repoMemoryFile(scope)
       await files.update(settingPath(scope), '', () => ({ text: `${clean}\n`, result: undefined }))
+      // The project's memory moves with its knowledge base.
+      const after = repoMemoryFile(scope)
+      if (before && after) {
+        await moveRepoMemoryFile(before, after)
+      }
       return clean
     },
 
