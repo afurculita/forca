@@ -14,6 +14,7 @@ import {
   parseProcessRows
 } from './dev-server-process'
 import { hostIsThisMac } from './host-is-this-mac'
+import { readProxyRoute } from './reverse-proxy/proxy-route'
 import { setFleetPortClashSink } from './port-clash'
 import { readDevServerGuess } from './dev-server-guess'
 import { readAppRoutes } from './app-routes'
@@ -111,6 +112,10 @@ export function registerDevServerInfoIpc(): void {
   )
   ipcMain.handle(FLEET_DEV_SERVER_CHANNELS.hostIsThisMac, (_event, host: unknown) =>
     typeof host === 'string' ? hostIsThisMac(host) : false
+  )
+  // A page that a local nginx or Caddy serves: the app server behind it, from their configs.
+  ipcMain.handle(FLEET_DEV_SERVER_CHANNELS.proxyRoute, (_event, host: unknown, port: unknown) =>
+    typeof host === 'string' && typeof port === 'number' ? readProxyRoute(host, port) : null
   )
   ipcMain.handle(FLEET_DEV_SERVER_CHANNELS.guess, (_event, folder: unknown) =>
     typeof folder === 'string' ? readDevServerGuess(folder) : null

@@ -20,7 +20,6 @@ import type { FleetDevServerInfo } from '../../../../../shared/fleet/dev-server'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { agentForTerminal } from '../new-tab/agent-links-model'
 import {
-  findDevServerPort,
   findTerminalTab,
   formatUptime,
   localAddressKey,
@@ -28,7 +27,8 @@ import {
   serverKindLabel
 } from './dev-badge-model'
 import { rememberDevServer } from './dev-server-memory'
-import { useLocalNameIsThisMac } from './use-local-name-is-this-mac'
+import { useServingPort } from './use-serving-port'
+import { ProxyNote } from './ProxyNote'
 import { setServerLogView, useServerLogView } from '../server-log/server-log-state'
 import {
   canRestartFromBadge,
@@ -94,13 +94,12 @@ export function DevServerBadge({
   const t = useTranslate()
   const logView = useServerLogView(browserTabId)
   const ports = useAppStoreKey('workspacePortScansByKey', (scans) => scans[LOCAL_SCAN_KEY]?.ports)
-  const localNameIsThisMac = useLocalNameIsThisMac(url)
+  // A page behind a local nginx or Caddy shows the app server the proxy forwards to.
+  const served = useServingPort(url, ports)
   // A `*.forca.localhost` page is served through Forca's proxy: show the server behind it (LOCAL-258).
   const stableHost = useStableHostServer(url, ports)
-  const port = useMemo(
-    () => findDevServerPort(url, ports, localNameIsThisMac) ?? stableHost.port,
-    [url, ports, localNameIsThisMac, stableHost.port]
-  )
+  const port = served.port ?? stableHost.port
+  const via = served.port ? served.via : null
   const pid = port?.pid
   // Tagged with its pid, so a new server never shows the old one's facts.
   const [read, setRead] = useState<{ pid: number; info: ReadInfo } | null>(null)
@@ -205,9 +204,11 @@ export function DevServerBadge({
   const kind = serverKindLabel(info?.commandLine, port.processName)
   const worktreeName = port.kind === 'workspace' ? port.owner.displayName : null
   const uptime = info?.uptimeMs != null ? formatUptime(info.uptimeMs) : null
-  const label = `:${port.port} · ${kind}`
+  const viaLabel = via ? t('fleet.devBadge.via', 'via {{proxy}}', { proxy: via.proxy }) : null
+  const label = [`:${port.port}`, kind, viaLabel].filter(Boolean).join(' · ')
   const summary = [
     t('fleet.devBadge.summary', '{{kind}} on port {{port}}', { kind, port: port.port }),
+    viaLabel,
     worktreeName,
     uptime ? t('fleet.devBadge.uptime', 'up {{value}}', { value: uptime }) : null,
     buildStatusSummary(t, buildStatus)
@@ -267,6 +268,7 @@ export function DevServerBadge({
                 ? t('fleet.devBadge.runsIn', 'Runs in {{value}}', { value: worktreeName })
                 : t('fleet.devBadge.outsideWorkspaces', 'Not started from a workspace')}
             </span>
+            {via ? <ProxyNote via={via} url={url} /> : null}
           </DropdownMenuLabel>
           <BuildStatusMenuItems
             status={buildStatus}
