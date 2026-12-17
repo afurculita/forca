@@ -8,9 +8,11 @@ import {
   EMPTY_FLEET_TRACKERS_CONFIG,
   type CustomTrackerConfig,
   type FleetTrackersConfig,
+  type LocalKeys,
   type LocalStoreKind
 } from '../../../shared/fleet/trackers/tracker-types'
 import { jsonRecord } from '../../../shared/fleet/trackers/json-record'
+import { prefixProblem } from '../../../shared/fleet/trackers/task-keys'
 
 export function fleetTrackersDir(): string {
   return join(homedir(), '.orca', 'fleet-trackers')
@@ -60,7 +62,32 @@ function normalizeConfig(raw: unknown): FleetTrackersConfig {
       }
     }
   }
+  const localKeys = jsonRecord(value.localKeys)
+  if (localKeys) {
+    for (const [repoId, keys] of Object.entries(localKeys)) {
+      const normal = normalizeLocalKeys(keys)
+      if (normal) {
+        config.localKeys[repoId] = normal
+      }
+    }
+  }
   return config
+}
+
+/** A saved `{ prefix, old }`, or null when the prefix is not a valid one. */
+export function normalizeLocalKeys(raw: unknown): LocalKeys | null {
+  const value = jsonRecord(raw)
+  if (!value || typeof value.prefix !== 'string' || prefixProblem(value.prefix)) {
+    return null
+  }
+  const prefix = value.prefix.trim().toUpperCase()
+  const old = Array.isArray(value.old)
+    ? value.old
+        .filter((entry): entry is string => typeof entry === 'string' && !prefixProblem(entry))
+        .map((entry) => entry.trim().toUpperCase())
+        .filter((entry) => entry !== prefix)
+    : []
+  return { prefix, old: [...new Set(old)] }
 }
 
 function normalizeCustom(entry: unknown): CustomTrackerConfig | null {
@@ -131,5 +158,12 @@ export async function setLocalStoreKind(
   } else {
     delete config.localFolders[repoId]
   }
+  await writeConfig(config)
+}
+
+/** Saves key prefixes for the given projects; others stay as they are. */
+export async function saveLocalKeys(changes: Record<string, LocalKeys>): Promise<void> {
+  const config = await readTrackersConfig()
+  Object.assign(config.localKeys, changes)
   await writeConfig(config)
 }

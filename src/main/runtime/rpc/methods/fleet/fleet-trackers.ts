@@ -36,6 +36,8 @@ import { changeLocalStore } from '../../../../fleet/trackers/local/local-store-c
 import { TrackerUserError } from '../../../../fleet/trackers/tracker-adapter'
 import { listGoals, removeGoal, saveGoal } from '../../../../fleet/trackers/goals/goal-store'
 import { localTaskCommits } from '../../../../fleet/trackers/local/local-task-commits'
+import { localKeysFor, localKeysOf } from '../../../../fleet/trackers/local/local-task-keys'
+import { keyNames } from '../../../../../shared/fleet/trackers/task-keys'
 import type { TaskCommits } from '../../../../../shared/fleet/trackers/task-commits'
 import {
   fleetChatWork,
@@ -44,6 +46,7 @@ import {
 } from '../../../../fleet/trackers/overview/fleet-overview'
 import { summarizeFleetTask } from '../../../../fleet/trackers/summary/fleet-task-summary'
 import { assertKeptFields, FLEET_TRACKER_HISTORY_METHODS } from './fleet-tracker-history-methods'
+import { FLEET_TRACKER_KEY_METHODS } from './fleet-tracker-key-methods'
 
 const ACCESS_REFUSAL =
   "An agent's CLI cannot change this host's task trackers over a pairing. Change them in Orca Settings > Integrations."
@@ -52,6 +55,7 @@ const repos = (context: Pick<RpcContext, 'runtime'>) => () => context.runtime.li
 
 export const FLEET_TRACKER_METHODS = [
   ...FLEET_TRACKER_HISTORY_METHODS,
+  ...FLEET_TRACKER_KEY_METHODS,
   defineMethod({
     name: 'fleetTrackers.status',
     ...notShared('workspace'),
@@ -72,7 +76,8 @@ export const FLEET_TRACKER_METHODS = [
       // Where each project's tasks live now, with the default filled in for projects with no choice.
       const places = await Promise.all(repos.map((repo) => placeFor(repo, config)))
       const localStores = Object.fromEntries(repos.map((repo, i) => [repo.id, places[i].kind]))
-      return { ...config, localStores, repoStoreAllowed }
+      const localKeys = Object.fromEntries(await localKeysOf(repos))
+      return { ...config, localStores, localKeys, repoStoreAllowed }
     }
   }),
   defineMethod({
@@ -235,7 +240,8 @@ export const FLEET_TRACKER_METHODS = [
       if (ref.adapter !== 'local' || !repo) {
         return { head: null, commits: [], note: 'Only Local tasks list their commits.' }
       }
-      return localTaskCommits(repo, `LOCAL-${ref.id}`)
+      const keys = await localKeysFor(repo, context.runtime.listRepos())
+      return localTaskCommits(repo, keyNames(keys, ref.id))
     }
   }),
   defineMethod({

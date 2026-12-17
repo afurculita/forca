@@ -232,6 +232,15 @@ export type FleetTrackersConfig = {
    * git repo, say). Missing means DEFAULT_LOCAL_TASK_FOLDER.
    */
   localFolders: Record<string, string>
+  /** Repo id → its task key prefix, like FOR in FOR-12 (fleet/plans/task-keys-features.md). */
+  localKeys: Record<string, LocalKeys>
+}
+
+/** A project's task key prefix, and the prefixes it had before, which keep working. */
+export type LocalKeys = {
+  prefix: string
+  /** Older prefixes, newest first. LOCAL is always a second name too and is not listed. */
+  old: string[]
 }
 
 /** Where a project's task files go when no folder was chosen. */
@@ -253,7 +262,8 @@ export const EMPTY_FLEET_TRACKERS_CONFIG: FleetTrackersConfig = {
   version: 1,
   custom: [],
   localStores: {},
-  localFolders: {}
+  localFolders: {},
+  localKeys: {}
 }
 
 export function customAdapterId(configId: string): TrackerAdapterId {

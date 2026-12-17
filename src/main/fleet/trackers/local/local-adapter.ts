@@ -1,10 +1,8 @@
-import { userInfo } from 'node:os'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import {
   fleetTaskUri,
   type FleetTask,
-  type FleetTaskSummary,
-  type TaskComment,
+  type LocalKeys,
   type TaskQuery,
   type TrackerCapability
 } from '../../../../shared/fleet/trackers/tracker-types'
@@ -18,7 +16,7 @@ import {
 } from './local-task-model'
 import type { LocalTaskStore } from './local-task-stores'
 import { placeFor, placeLabel, storeAt } from './local-task-place'
-import { linkedTask, linksOf, type WaitsLookup } from './local-task-links'
+import { linksOf, type WaitsLookup } from './local-task-links'
 import { pageOf, matchesQuery } from '../tracker-query'
 import {
   addLocalComment,
@@ -30,6 +28,14 @@ import {
 import { planLocalImport } from './local-task-import'
 import { listGoals } from '../goals/goal-store'
 import { laterTime } from '../../../../shared/fleet/trackers/task-time'
+import {
+  OLD_LOCAL_PREFIX,
+  keyNames,
+  prefixesOf,
+  taskKey
+} from '../../../../shared/fleet/trackers/task-keys'
+import { localKeysFor, localKeysOf } from './local-task-keys'
+import { author, toComment, toSummary, toTask, type Keyed } from './local-task-view'
 
 const CAPABILITIES: TrackerCapability[] = [
   'search',
@@ -44,57 +50,6 @@ const CAPABILITIES: TrackerCapability[] = [
   'import'
 ]
 
-function author(): string {
-  try {
-    return userInfo().username || 'me'
-  } catch {
-    return 'me'
-  }
-}
-
-function planningOf(task: LocalTask, waits: WaitsLookup): FleetTaskSummary['planning'] {
-  const waitsOn = task.waitsOn.map((link) => linkedTask(link, waits))
-  return {
-    goalId: task.goal,
-    blockedReason: task.blocked,
-    waitsOn,
-    cameFrom: task.from ? linkedTask(task.from, waits) : null,
-    chats: task.chats,
-    blocked: task.blocked !== null || waitsOn.some((wait) => wait.done !== true)
-  }
-}
-
-function toSummary(repoId: string, task: LocalTask, waits: WaitsLookup): FleetTaskSummary {
-  return {
-    ref: { adapter: 'local', sourceId: repoId, id: String(task.id) },
-    key: `LOCAL-${task.id}`,
-    title: task.title,
-    status: statusOf(task.status),
-    assignee: task.assignee ? { id: task.assignee, name: task.assignee } : null,
-    labels: task.labels,
-    priority: task.priority,
-    due: task.due,
-    url: null,
-    createdAt: task.createdAt,
-    updatedAt: task.updatedAt,
-    doneAt: task.doneAt,
-    planning: planningOf(task, waits)
-  }
-}
-
-function toTask(repoId: string, task: LocalTask, waits: WaitsLookup): FleetTask {
-  return { ...toSummary(repoId, task, waits), descriptionMarkdown: task.description }
-}
-
-function toComment(comment: LocalTask['comments'][number]): TaskComment {
-  return {
-    id: comment.id,
-    author: comment.author,
-    bodyMarkdown: comment.body,
-    createdAt: comment.createdAt
-  }
-}
-
 export function createLocalAdapter(listRepos: () => Repo[]): TrackerAdapter {
   const repoFor = (repoId: string): Repo => {
     const repo = listRepos().find((candidate) => candidate.id === repoId)
@@ -107,10 +62,14 @@ export function createLocalAdapter(listRepos: () => Repo[]): TrackerAdapter {
     const repo = repoFor(repoId)
     return storeAt(repo, await placeFor(repo, await readTrackersConfig()))
   }
-  const findTask = (tasks: LocalTask[], id: string): LocalTask => {
+  const keyed = async (repoId: string): Promise<Keyed> => ({
+    repoId,
+    keys: await localKeysFor(repoFor(repoId), listRepos())
+  })
+  const findTask = (tasks: LocalTask[], id: string, keys: LocalKeys): LocalTask => {
     const task = tasks.find((candidate) => String(candidate.id) === id)
     if (!task) {
-      throw new TrackerUserError(`Task LOCAL-${id} was not found.`)
+      throw new TrackerUserError(`Task ${taskKey(keys, id)} was not found.`)
     }
     return task
   }
@@ -122,6 +81,7 @@ export function createLocalAdapter(listRepos: () => Repo[]): TrackerAdapter {
     tasks: LocalTask[]
   ): Promise<WaitsLookup> => {
     const lookup: WaitsLookup = new Map()
+    let keys: Map<string, LocalKeys> | null = null
     const lists = new Map<string, Promise<LocalTask[] | null>>([[sourceId, Promise.resolve(own)]])
     const listOf = (repoId: string): Promise<LocalTask[] | null> => {
       let list = lists.get(repoId)
@@ -139,9 +99,11 @@ export function createLocalAdapter(listRepos: () => Repo[]): TrackerAdapter {
         continue
       }
       const found = (await listOf(ref.sourceId))?.find((task) => String(task.id) === ref.id)
+      keys ??= found ? await localKeysOf(listRepos()) : null
+      const theirs = keys?.get(ref.sourceId)
       lookup.set(link, {
         ref,
-        key: found ? `LOCAL-${found.id}` : null,
+        key: found && theirs ? taskKey(theirs, found.id) : null,
         title: found?.title ?? null,
         done: found ? statusOf(found.status).category === 'done' : null
       })
@@ -153,7 +115,7 @@ export function createLocalAdapter(listRepos: () => Repo[]): TrackerAdapter {
   /** The saved task, with what it waits on looked up after the write. */
   const fullTask = async (sourceId: string, task: LocalTask): Promise<FleetTask> => {
     const own = linksOf(task).length ? await (await storeFor(sourceId)).list() : []
-    return toTask(sourceId, task, await resolveWaits(sourceId, own, [task]))
+    return toTask(await keyed(sourceId), task, await resolveWaits(sourceId, own, [task]))
   }
 
   return {
@@ -179,24 +141,31 @@ export function createLocalAdapter(listRepos: () => Repo[]): TrackerAdapter {
     search: async (query: TaskQuery) => {
       const tasks = await (await storeFor(query.sourceId)).list()
       const waits = await resolveWaits(query.sourceId, tasks, tasks)
+      const source = await keyed(query.sourceId)
+      // Old keys (LOCAL-12, an older prefix) find the task too.
+      const alsoNamed = (task: LocalTask) => keyNames(source.keys, task.id).slice(1).join(' ')
       const summaries = tasks
-        .map((task) => ({ task, summary: toSummary(query.sourceId, task, waits) }))
-        .filter(({ task, summary }) => matchesQuery(summary, query, task.description))
+        .map((task) => ({ task, summary: toSummary(source, task, waits) }))
+        .filter(({ task, summary }) =>
+          matchesQuery(summary, query, `${alsoNamed(task)} ${task.description}`)
+        )
         .map(({ summary }) => summary)
         .sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''))
       return pageOf(summaries, query)
     },
     get: async (sourceId, id) => {
       const tasks = await (await storeFor(sourceId)).list()
-      const task = findTask(tasks, id)
-      return toTask(sourceId, task, await resolveWaits(sourceId, tasks, [task]))
+      const source = await keyed(sourceId)
+      const task = findTask(tasks, id, source.keys)
+      return toTask(source, task, await resolveWaits(sourceId, tasks, [task]))
     },
     update: async (sourceId, id, patch) => {
+      const { keys } = await keyed(sourceId)
       const saved = await (
         await storeFor(sourceId)
       ).write((tasks) => {
         const now = new Date().toISOString()
-        const save = applyLocalPatch(findTask(tasks, id), patch, now, selfLink(sourceId, id))
+        const save = applyLocalPatch(findTask(tasks, id, keys), patch, now, selfLink(sourceId, id))
         return { save, result: save }
       })
       return fullTask(sourceId, saved)
@@ -215,31 +184,48 @@ export function createLocalAdapter(listRepos: () => Repo[]): TrackerAdapter {
           return { save, result: save }
         })
         .then((saved) => fullTask(input.sourceId, saved)),
-    comments: async (sourceId, id) =>
-      findTask(await (await storeFor(sourceId)).list(), id).comments.map(toComment),
-    addComment: async (sourceId, id, bodyMarkdown, options) =>
-      (await storeFor(sourceId)).write((tasks) => {
+    comments: async (sourceId, id) => {
+      const { keys } = await keyed(sourceId)
+      return findTask(await (await storeFor(sourceId)).list(), id, keys).comments.map(toComment)
+    },
+    addComment: async (sourceId, id, bodyMarkdown, options) => {
+      const { keys } = await keyed(sourceId)
+      return (await storeFor(sourceId)).write((tasks) => {
         const { task, comment } = addLocalComment(
-          findTask(tasks, id),
+          findTask(tasks, id, keys),
           { body: bodyMarkdown, author: author(), at: options?.at },
           new Date().toISOString()
         )
         return { save: task, result: toComment(comment) }
-      }),
-    delete: async (sourceId, ids) =>
-      (await storeFor(sourceId)).write((tasks) => {
+      })
+    },
+    delete: async (sourceId, ids) => {
+      const { keys } = await keyed(sourceId)
+      return (await storeFor(sourceId)).write((tasks) => {
         // All or nothing: one wrong key deletes none.
-        const gone = [...new Set(ids)].map((id) => findTask(tasks, id))
+        const gone = [...new Set(ids)].map((id) => findTask(tasks, id, keys))
         return {
           remove: gone.map((task) => task.id),
-          result: gone.map((task) => ({ key: `LOCAL-${task.id}`, title: task.title }))
+          result: gone.map((task) => ({ key: taskKey(keys, task.id), title: task.title }))
         }
-      }),
+      })
+    },
     importTasks: async (sourceId, items, dryRun) => {
       const goals = items.some((item) => item.goal !== undefined) ? await listGoals() : []
+      const all = await localKeysOf(listRepos())
+      const keys = all.get(sourceId) ?? (await keyed(sourceId)).keys
+      // Another project's key (AVO-3) links to that project's task.
+      const ownerOf = (prefix: string): string | null =>
+        prefix === OLD_LOCAL_PREFIX
+          ? null
+          : ([...all].find(
+              ([id, theirs]) => id !== sourceId && prefixesOf(theirs).includes(prefix)
+            )?.[0] ?? null)
       return (await storeFor(sourceId)).write((tasks) => {
         const plan = planLocalImport({
           sourceId,
+          keys,
+          ownerOf,
           existing: tasks,
           items,
           goals,

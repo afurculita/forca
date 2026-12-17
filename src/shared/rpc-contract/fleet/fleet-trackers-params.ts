@@ -165,6 +165,14 @@ export const FleetTrackerLocalStoreParams = lazyZodSchema(() =>
   })
 )
 
+/** A project's new task key prefix, like AVO (fleet/plans/task-keys-features.md). */
+export const FleetTrackerLocalPrefixParams = lazyZodSchema(() =>
+  z.object({
+    repoId: id(),
+    prefix: z.string().trim().min(2).max(6)
+  })
+)
+
 export const FleetTrackerSaveGoalParams = lazyZodSchema(() =>
   z.object({
     goal: z.object({

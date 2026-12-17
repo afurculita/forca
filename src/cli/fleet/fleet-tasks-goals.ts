@@ -47,7 +47,7 @@ async function findGoal(context: HandlerContext, value: string): Promise<FleetGo
 
 /**
  * The goal, blocked, waits-on and came-from parts of a task change, from the command's flags.
- * Keys like LOCAL-12 resolve in the task's own project.
+ * Keys like FOR-12 find their project; the old LOCAL-12 resolves in the task's own project.
  */
 export async function planningPatchFromFlags(
   context: HandlerContext,

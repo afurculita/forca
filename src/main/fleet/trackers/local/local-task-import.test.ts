@@ -21,6 +21,8 @@ const goal: FleetGoal = {
 function plan(items: LocalImportInput['items']) {
   return planLocalImport({
     sourceId: 'repo',
+    keys: { prefix: 'AVO', old: ['AVOC'] },
+    ownerOf: (prefix) => (prefix === 'FOR' ? 'forca' : null),
     existing: [newLocalTask(4, 'Old', NOW)],
     items,
     goals: [goal],
@@ -47,7 +49,7 @@ describe('planLocalImport', () => {
       { title: 'Child', from: 'AV-1', waitsOn: ['LOCAL-4', 'AV-1'], priority: 'High' }
     ])
     expect(errors).toEqual([])
-    expect(result.map((r) => r.key)).toEqual(['LOCAL-5', 'LOCAL-6'])
+    expect(result.map((r) => r.key)).toEqual(['AVO-5', 'AVO-6'])
     expect(tasks[0]).toMatchObject({
       status: 'wontdo',
       goal: 'g1',
@@ -90,5 +92,16 @@ describe('planLocalImport', () => {
     const { tasks, errors } = plan([{ title: 'First', waitsOn: ['LOCAL-6'] }, { title: 'Second' }])
     expect(errors).toEqual([])
     expect(tasks[0].waitsOn).toEqual(['forca-task:///local/repo/6'])
+  })
+
+  it('reads every name of the project tasks, and keys of other projects', () => {
+    const { tasks, errors } = plan([
+      { title: 'A', waitsOn: ['AVO-4', 'AVOC-4', 'LOCAL-4', 'FOR-2'] },
+      { title: 'B', key: 'avo-9' }
+    ])
+    expect(errors).toEqual([
+      'Item 2: key "avo-9" looks like this project\'s task key; pick another.'
+    ])
+    expect(tasks[0].waitsOn).toEqual(['forca-task:///local/repo/4', 'forca-task:///local/forca/2'])
   })
 })
