@@ -15,6 +15,8 @@ import {
   type LandingPlace
 } from './LinkLandingChip'
 import { HANDOFF_APP_NAMES, prepareLink } from './link-handoff'
+import { errorAction, type LinkAction } from './link-actions'
+import { placeInPullRequestRoom, runLinkAction, stripTabOf } from './link-action-room'
 import {
   learnedSite,
   needsSenderTitle,
@@ -138,7 +140,8 @@ function landIn(
   tabId: string | null,
   reason: LinkReason | null,
   before: string | null,
-  sender: LinkSenderClue | null
+  sender: LinkSenderClue | null,
+  action: LinkAction | null = null
 ): boolean {
   let newTabId: string | null = null
   if (tabId) {
@@ -150,18 +153,34 @@ function landIn(
     }
   }
   useLinkRouting.getState().setLastLanded(worktreeId)
+  if (newTabId && action) {
+    placeInPullRequestRoom(worktreeId, newTabId, action)
+  }
   const movedAway = before !== null && before !== worktreeId
-  if (reason && !movedAway) {
+  if (reason && !movedAway && !action) {
     return true
   }
   const state = useAppStore.getState()
   const landed = place(state, worktreeId)
-  if (!landed || (!reason && !useLinkRouting.getState().smart.learn)) {
+  if (!landed || (!reason && !action && !useLinkRouting.getState().smart.learn)) {
     return true
   }
   const space = spaceOfWorktree(state, worktreeId)
   const created = newTabId
+  const page = newTabId ?? tabId
   showLinkLandingChip({
+    action:
+      action && page
+        ? {
+            kind: action.kind,
+            run: () => {
+              const pageTab = stripTabOf(worktreeId, page)
+              if (pageTab) {
+                void runLinkAction(action, url, worktreeId, pageTab).catch(() => {})
+              }
+            }
+          }
+        : null,
     place: landed,
     spaceColor: space ? (spaceLooks(space)?.color ?? null) : null,
     reason,
@@ -197,7 +216,8 @@ function openOutside(kind: 'link-window' | 'system-browser', url: string): void 
 async function landUnsure(
   url: string,
   before: string | null,
-  sender: LinkSenderClue | null
+  sender: LinkSenderClue | null,
+  action: LinkAction | null
 ): Promise<void> {
   const { fallback, lastLanded } = useLinkRouting.getState()
   if (fallback === 'link-window') {
@@ -207,11 +227,11 @@ async function landUnsure(
   const state = useAppStore.getState()
   const last = lastLanded ? state.getKnownWorktreeById(lastLanded) : null
   if (fallback === 'last-link' && last && !last.isArchived) {
-    if (landIn(url, last.id, null, { clue: 'last-link' }, before, sender)) {
+    if (landIn(url, last.id, null, { clue: 'last-link' }, before, sender, action)) {
       return
     }
   }
-  if (before && landIn(url, before, null, null, before, sender)) {
+  if (before && landIn(url, before, null, null, before, sender, action)) {
     return
   }
   await openOutsideLink(url)
@@ -255,8 +275,10 @@ export async function landOutsideLink(
   const clue = await senderClue(sender)
   const url = await prepareLink(arrived, useLinkRouting.getState().smart).catch(() => arrived)
   const route = await routeLink(url, undefined, clue).catch(() => null)
+  // An error tracker's link offers a new chat wherever it lands.
+  const fromError = errorAction(url)
   if (!route) {
-    await landUnsure(url, before, clue)
+    await landUnsure(url, before, clue, fromError)
     return
   }
   if (route.kind === 'app') {
@@ -288,7 +310,8 @@ export async function landOutsideLink(
     }
     return
   }
-  if (!landIn(url, route.worktreeId, route.tabId, route.reason, before, clue)) {
+  const action = route.action ?? fromError
+  if (!landIn(url, route.worktreeId, route.tabId, route.reason, before, clue, action)) {
     await openOutsideLink(url)
   }
 }

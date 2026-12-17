@@ -16,7 +16,8 @@ import { useFleetAgentLinks } from '../browser/new-tab/agent-links-store'
 import { spaceOfWorktree } from '../spaces/space-data'
 import { useSpaces } from '../spaces/spaces-store'
 import type { MacApp } from './app-links'
-import { matchForgeLink, type ForgeMatch, type ForgeRepo } from './forge-link'
+import { matchForgeLink, shortBranch, type ForgeMatch, type ForgeRepo } from './forge-link'
+import { forgeAction, type LinkAction } from './link-actions'
 import { handoffFor } from './link-handoff'
 import { firstMatchingRule, type LinkRule, type LinkSenderClue } from './link-rules'
 import { useLinkRouting, type LinkRoutingSettings } from './link-routing-store'
@@ -50,6 +51,8 @@ export type LinkRoute =
       /** An open tab to show instead of opening a new one. */
       tabId: string | null
       reason: LinkReason
+      /** A review comment or a failed run: the chip offers to hand it to the agent (step 5). */
+      action?: LinkAction
     }
   /** A rule that keeps the link on screen, or sends it out of the workspaces. */
   | { kind: 'on-screen' | 'link-window' | 'system-browser'; reason: LinkReason }
@@ -169,19 +172,103 @@ function forgeReason(match: ForgeMatch): LinkReason {
   return { clue: 'repo', repo: match.repoName }
 }
 
-function forgeRoute(state: AppState, url: string): LinkRoute | null {
+// A run link waits at most this long for GitHub to say which branch the run was on.
+const CI_RUN_WAIT_MS = 2000
+
+/** `github.com/acme/api` → host `github.com`, `acme/api`, from the link's own address. */
+function ownerRepoOf(url: string, repoName: string): { host: string; ownerRepo: string } | null {
+  try {
+    const { hostname } = new URL(url)
+    return repoName.includes('/') ? { host: hostname, ownerRepo: repoName } : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Where a CI link belongs: a Checks tab names its pull request; a GitHub Actions run is looked up
+ * for its branch and pull requests. A run that passed asks for nothing.
+ */
+async function ciPlace(
+  url: string,
+  match: ForgeMatch,
+  action: Extract<LinkAction, { kind: 'ci-run' }>,
+  inRepo: readonly Worktree[]
+): Promise<{ worktreeId: string | null; reason: LinkReason | null; action: LinkAction | null }> {
+  if (action.number !== null) {
+    const byPr = inRepo.find((worktree) => worktree.linkedPR === action.number)
+    return {
+      worktreeId: byPr?.id ?? null,
+      reason: byPr ? { clue: 'pr', number: action.number } : null,
+      action
+    }
+  }
+  const where = ownerRepoOf(url, match.repoName)
+  const api = window.api.fleet?.linkRouting
+  if (!action.runId || !where || !api) {
+    return { worktreeId: null, reason: null, action }
+  }
+  const run = await Promise.race([
+    api.ciRun(where.host, where.ownerRepo, action.runId).catch(() => null),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), CI_RUN_WAIT_MS))
+  ])
+  const keep = run?.failed === false ? null : action
+  const prNumber = run?.prNumbers.find((number) =>
+    inRepo.some((worktree) => worktree.linkedPR === number)
+  )
+  if (prNumber !== undefined) {
+    const byPr = inRepo.find((worktree) => worktree.linkedPR === prNumber)
+    return { worktreeId: byPr?.id ?? null, reason: { clue: 'pr', number: prNumber }, action: keep }
+  }
+  const branch = run?.branch
+  const byBranch = branch
+    ? inRepo.find((worktree) => shortBranch(worktree.branch) === branch)
+    : undefined
+  return {
+    worktreeId: byBranch?.id ?? null,
+    reason: byBranch && branch ? { clue: 'branch', branch } : null,
+    action: keep
+  }
+}
+
+function hashOf(url: string): string {
+  try {
+    return new URL(url).hash
+  } catch {
+    return ''
+  }
+}
+
+/** The action of a forge link whose page is already open; no run lookup, so it stays quick. */
+function openTabAction(state: AppState, url: string): LinkAction | null {
+  const match = matchForgeLink(url, forgeRepos(state), liveWorktrees(state))
+  return match ? forgeAction(match.rest, hashOf(url)) : null
+}
+
+async function forgeRoute(state: AppState, url: string): Promise<LinkRoute | null> {
   const worktrees = liveWorktrees(state)
   const match = matchForgeLink(url, forgeRepos(state), worktrees)
   if (!match) {
     return null
   }
-  const worktreeId =
-    match.workspaceId ??
-    bestWorkspace(
-      state,
-      worktrees.filter((worktree) => match.repoIds.includes(worktree.repoId))
-    )
-  return worktreeId ? { kind: 'tab', worktreeId, tabId: null, reason: forgeReason(match) } : null
+  const inRepo = worktrees.filter((worktree) => match.repoIds.includes(worktree.repoId))
+  const found = forgeAction(match.rest, hashOf(url))
+  let worktreeId = match.workspaceId
+  let reason = forgeReason(match)
+  let action: LinkAction | null = found
+  if (found?.kind === 'ci-run' && !worktreeId) {
+    const placed = await ciPlace(url, match, found, inRepo)
+    worktreeId = placed.worktreeId
+    reason = placed.reason ?? reason
+    action = placed.action
+  }
+  worktreeId ??= bestWorkspace(state, inRepo)
+  if (!worktreeId) {
+    return null
+  }
+  return action
+    ? { kind: 'tab', worktreeId, tabId: null, reason, action }
+    : { kind: 'tab', worktreeId, tabId: null, reason }
 }
 
 /** A rule's place: its space's best workspace (or this link's open tab there), or out of Forca. */
@@ -234,12 +321,15 @@ export async function routeLink(
   }
   const open = smart.openTab ? findOpenTab(url, openTabs(state), state.activeWorktreeId) : null
   if (open && liveWorktree(state, open.worktreeId)) {
-    return {
+    // A review comment on a pull request already open still offers the agent.
+    const action = smart.forge ? openTabAction(state, url) : null
+    const route: LinkRoute = {
       kind: 'tab',
       worktreeId: open.worktreeId,
       tabId: open.tabId,
       reason: { clue: 'open-tab' }
     }
+    return action ? { ...route, action } : route
   }
   const isLocalPage = localPageAddress(url) !== null
   if (isLocalPage && smart.devServer) {
@@ -250,6 +340,6 @@ export async function routeLink(
   }
   return (
     (smart.agentLinks ? agentRoute(state, url, isLocalPage) : null) ??
-    (smart.forge ? forgeRoute(state, url) : null)
+    (smart.forge ? await forgeRoute(state, url) : null)
   )
 }

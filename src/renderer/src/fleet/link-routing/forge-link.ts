@@ -38,6 +38,8 @@ export type ForgeMatch = {
   target: ForgeTarget
   /** The branch a `tree/` link named, once matched to a workspace. */
   branch?: string
+  /** The path after `owner/repo` (GitLab: after `/-/`), for link actions (step 5). */
+  rest: string[]
 }
 
 function lower(value: string | null | undefined): string | null {
@@ -189,6 +191,7 @@ export function matchForgeLink(
     repoName: repo.repoName,
     workspaceId: named?.id ?? null,
     target,
+    rest: repo.rest,
     ...(named?.branch ? { branch: named.branch } : {})
   }
 }
