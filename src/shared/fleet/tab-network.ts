@@ -1,6 +1,7 @@
 import { headersOriginOf, parseTabHeaders, type TabHeader } from './tab-network-headers'
+import { parseApiRoutes, type ApiRoute } from './tab-network-routes'
 
-// Forca fork (LOCAL-273, LOCAL-276): network settings for one browser tab, applied through the
+// Forca fork (LOCAL-273, LOCAL-276, LOCAL-277): network settings for one browser tab, applied through the
 // Chrome DevTools Protocol on that tab only. Main keeps them in memory, so they end with the app.
 
 export const FLEET_TAB_NETWORK_CHANNELS = {
@@ -23,6 +24,8 @@ export type FleetTabNetwork = {
   headersOrigin: string | null
   disableCache: boolean
   bypassServiceWorker: boolean
+  /** API switches (LOCAL-277): requests to one address go to another. */
+  apiRoutes: ApiRoute[]
 }
 
 export const NO_TAB_NETWORK: FleetTabNetwork = {
@@ -30,7 +33,8 @@ export const NO_TAB_NETWORK: FleetTabNetwork = {
   headers: [],
   headersOrigin: null,
   disableCache: false,
-  bypassServiceWorker: false
+  bypassServiceWorker: false,
+  apiRoutes: []
 }
 
 export type FleetTabNetworkChange = Partial<FleetTabNetwork>
@@ -104,7 +108,8 @@ export function isTabNetworkDefault(settings: FleetTabNetwork): boolean {
     settings.speed === null &&
     settings.headers.length === 0 &&
     !settings.disableCache &&
-    !settings.bypassServiceWorker
+    !settings.bypassServiceWorker &&
+    settings.apiRoutes.length === 0
   )
 }
 
@@ -137,6 +142,13 @@ export function parseTabNetworkChange(value: unknown): FleetTabNetworkChange | n
   }
   if ('bypassServiceWorker' in value && typeof value.bypassServiceWorker === 'boolean') {
     change.bypassServiceWorker = value.bypassServiceWorker
+  }
+  if ('apiRoutes' in value) {
+    const routes = parseApiRoutes(value.apiRoutes)
+    if (!routes) {
+      return null
+    }
+    change.apiRoutes = routes
   }
   return Object.keys(change).length > 0 ? change : null
 }

@@ -1,9 +1,11 @@
 import type { WebContents } from 'electron'
 import type { FleetTabNetwork } from '../../../../shared/fleet/tab-network'
 import { headersOriginOf, withExtraHeaders } from '../../../../shared/fleet/tab-network-headers'
+import { rewriteUrl, routeFetchPattern } from '../../../../shared/fleet/tab-network-routes'
 
-// Forca fork (LOCAL-276): the part of a tab's settings that must change single requests. CDP's
-// Fetch domain pauses only requests that match our patterns, we change them, and they go on.
+// Forca fork (LOCAL-276, LOCAL-277): the part of a tab's settings that must change single
+// requests: headers for one site, and API switches. CDP's Fetch domain pauses only requests that
+// match our patterns, we change them, and they go on.
 // Nothing here logs a request: its address and headers can hold secrets.
 
 type Pattern = { urlPattern: string; requestStage: 'Request' }
@@ -20,11 +22,13 @@ type Watch = {
 
 const watchByGuest = new WeakMap<WebContents, Watch>()
 
-/** Requests our settings change: those to the one site that gets the extra headers. */
+/** Requests our settings change: those to the site that gets the extra headers, and API calls. */
 export function fetchPatterns(settings: FleetTabNetwork): Pattern[] {
-  return settings.headers.length > 0 && settings.headersOrigin
-    ? [{ urlPattern: `${settings.headersOrigin}/*`, requestStage: 'Request' }]
-    : []
+  const urlPatterns = settings.apiRoutes.map((route) => routeFetchPattern(route.from))
+  if (settings.headers.length > 0 && settings.headersOrigin) {
+    urlPatterns.push(`${settings.headersOrigin}/*`)
+  }
+  return urlPatterns.map((urlPattern) => ({ urlPattern, requestStage: 'Request' }))
 }
 
 function readPaused(params: unknown): PausedRequest | null {
@@ -55,14 +59,17 @@ function continuePaused(guest: WebContents, settings: FleetTabNetwork, params: u
   if (!paused) {
     return
   }
+  // Headers follow the address the page asked for, so an API switch keeps them.
   const addHeaders =
     settings.headers.length > 0 &&
     settings.headersOrigin !== null &&
     headersOriginOf(paused.request.url) === settings.headersOrigin
+  const url = rewriteUrl(paused.request.url, settings.apiRoutes)
   // Every paused request must go on, changed or not, or the page waits for it forever.
   guest.debugger
     .sendCommand('Fetch.continueRequest', {
       requestId: paused.requestId,
+      ...(url ? { url } : {}),
       ...(addHeaders ? { headers: withExtraHeaders(paused.request.headers, settings.headers) } : {})
     })
     .catch(() => undefined)
