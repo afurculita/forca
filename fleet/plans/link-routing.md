@@ -224,8 +224,9 @@ and showing a workspace marks its quiet links seen. The counts are kept for this
 only for tabs still open. "When Forca is not sure" gains "Unsorted list": unsure links then wait
 in the sidebar (`UnsortedLinks.tsx`, saved, newest first, at most 30) instead of opening. A click
 opens one on screen with the teaching chip; Move sends it to a recent workspace and teaches
-Forca like a chip's Move (`link-moves.ts`); X removes it. Not in step 6: a space that is not on
-the dock shows no count (the "All" button does not add them up), and a link for the workspace on
+Forca like a chip's Move (`link-moves.ts`); X removes it. A space the dock does not show has the
+count on its card in the All sheet, and the All button adds those counts up; opening the card
+goes to the newest link, as the dock square does. Not in step 6: a link for the workspace on
 screen still opens in view.
 
 1. **Router and sure clues:** already-open tabs, dev servers, GitHub/GitLab repo and PR links,

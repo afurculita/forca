@@ -11,7 +11,8 @@ import {
 import { closeToasts, makeSecondProject, turnSpacesOn } from './spaces-e2e-helpers'
 
 // Forca fork only (fleet/plans/link-routing.md, step 6): with "Land quietly" on, a link for
-// another space opens there without leaving your screen, and that space's dock square counts it.
+// another space opens there without leaving your screen, and that space's dock square counts it
+// (or its All-sheet card and the All button, when the dock does not show it).
 // With unsure links set to the Unsorted list, they wait in the sidebar instead of opening.
 
 function shownChip(page: Page): Locator {
@@ -157,6 +158,33 @@ test('links land quietly with a count on the dock, and unsure links wait in Unso
     await rows.first().getByRole('button', { name: 'Remove' }).click()
     await expect(orcaPage.getByTestId('fleet-unsorted-links')).toHaveCount(0)
     expect(await hasTab(home, third)).toBe(false)
+
+    // 3. A space not on the dock: its card in the All sheet shows the count, and the All button
+    // adds it up. Opening the card goes to the link.
+    const allButton = orcaPage.locator('[data-forca-space-all-button]')
+    await allButton.click()
+    const card = orcaPage.locator('[data-forca-space-sheet-card]', { hasText: 'quietly' }).first()
+    await expect(card.locator('[data-forca-space-links]')).toHaveAttribute(
+      'data-forca-space-links',
+      '1'
+    )
+    const spaceId = (await card.getAttribute('data-forca-space-sheet-card')) ?? ''
+    const pin = orcaPage.locator(`[data-forca-space-sheet-pin="${spaceId}"]`).first()
+    await card.hover()
+    await pin.click()
+    await expect(pin).toHaveAttribute('aria-pressed', 'false')
+    await orcaPage.keyboard.press('Escape')
+    await expect(orcaPage.locator(`[data-forca-space-dock-square="${spaceId}"]`)).toHaveCount(0)
+    await expect(allButton.locator('[data-forca-space-all-links]')).toHaveAttribute(
+      'data-forca-space-all-links',
+      '1'
+    )
+    await expect(allButton).toHaveAttribute('aria-label', /1 new link in projects not shown/)
+    await orcaPage.screenshot({ path: testInfo.outputPath('all-button-links.png') })
+    await allButton.click()
+    await card.click()
+    await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(other)
+    await expect(allButton.locator('[data-forca-space-all-links]')).toHaveCount(0)
   } finally {
     server.close()
   }
