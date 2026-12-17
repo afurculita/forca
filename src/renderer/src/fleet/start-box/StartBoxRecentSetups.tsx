@@ -56,9 +56,7 @@ export function StartBoxRecentSetups({
   }
   return (
     <>
-      <DropdownMenuLabel className="text-[11px] font-normal text-muted-foreground">
-        {t('fleet.startBox.recent', 'Recent setups')}
-      </DropdownMenuLabel>
+      <DropdownMenuLabel>{t('fleet.startBox.recent', 'Recent setups')}</DropdownMenuLabel>
       {shown.map(({ setup, row }) => {
         const label = [getCatalogEntry(setup.agent)?.label ?? setup.agent]
           .concat(recentSetupParts(setup))
