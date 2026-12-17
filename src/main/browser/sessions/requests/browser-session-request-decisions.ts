@@ -40,6 +40,17 @@ export function setBrowserSessionRequestDecider(next: BrowserSessionRequestDecid
   decider = next
 }
 
+// Forca fork: the ad blocker answers before the extension decider (fleet/SEAMS.md, "Ad blocking").
+type FleetBeforeRequestCheck = (
+  session: Electron.Session,
+  details: Electron.OnBeforeRequestListenerDetails
+) => Electron.CallbackResponse | null
+let fleetBeforeRequestCheck: FleetBeforeRequestCheck | null = null
+
+export function setFleetBeforeRequestCheck(next: FleetBeforeRequestCheck | null): void {
+  fleetBeforeRequestCheck = next
+}
+
 function warn(event: string, error: unknown): void {
   console.warn(`[browser] request decision for ${event} failed:`, error)
 }
@@ -100,7 +111,10 @@ export function answerBrowserSessionBeforeRequest(
   }
   let decision: ReturnType<BrowserSessionRequestDecider['beforeRequest']> = null
   try {
-    decision = decider?.beforeRequest(session, details) ?? null
+    decision =
+      fleetBeforeRequestCheck?.(session, details) ??
+      decider?.beforeRequest(session, details) ??
+      null
   } catch (error) {
     warn('onBeforeRequest', error)
   }

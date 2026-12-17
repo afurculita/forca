@@ -9,6 +9,7 @@ import {
 import { installBrowserSessionUserAgentPolicy } from '../../identity/requests/browser-session-ua'
 import { getBrowserProcessUserAgentIdentity } from '../../identity/browser-process-user-agent'
 import { clearBrowserWebAuthnAccessHandlers } from '../../webauthn/browser-webauthn-access'
+import { installAdblockSession, removeAdblockSession } from '../../../fleet/adblock/adblock-session'
 import {
   handleWillDownload,
   handleDeniedWillDownload,
@@ -92,6 +93,10 @@ export function installBrowserSessionPartitionPoliciesSync(
   if (options.certificateRequestGuard !== false) {
     browserManager.installCertificateRequestGuard(sess)
   }
+  if (options?.permissions !== 'deny') {
+    // Forca fork: ads and trackers blocked in browser tabs (fleet/plans/adblock.md).
+    installAdblockSession(sess)
+  }
   if (options?.permissions === 'deny') {
     sess.setPermissionRequestHandler((_webContents, permission, callback) =>
       callback(isGrantedInPermissionDenyingSession(permission))
@@ -152,6 +157,7 @@ export function clearBrowserSessionPartitionPolicies(partition: string, sess: Se
   retireBrowserSessionUserAgentPolicy(sess)
   configuredPartitions.delete(partition)
   browserManager.removeCertificateRequestGuard(sess)
+  removeAdblockSession(sess)
   sess.removeListener('will-download', handleWillDownload)
   sess.removeListener('will-download', handleDeniedWillDownload)
   sess.removeListener('file-system-access-restricted', denyRestrictedFileSystemAccess)

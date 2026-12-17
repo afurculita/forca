@@ -28,6 +28,7 @@ import { TabChatAddressButton } from '@/fleet/tab-chat/TabChatAddressButton'
 // Forca fork: the reading view's book, or ▶︎ on a video page, in the address bar
 // (fleet/plans/reading-mode.md, fleet/plans/youtube.md).
 import { PageReadButton } from '@/fleet/video/PageReadButton'
+import { AdblockShieldButton } from '@/fleet/adblock/AdblockShieldButton'
 // Forca fork: the browser profile chip at the left of the address bar.
 import { ProfileChip } from '@/fleet/browser/profiles/ProfileChip'
 // Forca fork: `:3000 · vite` on pages served from this Mac (LOCAL-255).
@@ -245,7 +246,8 @@ export function BrowserPageToolbar({
                   }
                 />
               ) : null}
-              {/* Forca fork: the reading view's book (▶︎ on videos), then ✦ Ask about this page. */}
+              {/* Forca fork: the ad blocker's shield, the reading view's book (▶︎ on videos), then ✦ Ask about this page. */}
+              <AdblockShieldButton browserPageId={browserPageId} url={currentBrowserUrl} />
               <PageReadButton browserPageId={browserPageId} workspaceId={workspaceId} />
               <TabChatAddressButton worktreeId={worktreeId} browserTabId={workspaceId} />
             </>

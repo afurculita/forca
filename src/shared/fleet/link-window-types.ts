@@ -8,6 +8,7 @@ import type { FleetChatRoomsApi } from './chat-rooms/tab-owner-ids'
 import type { FleetTabChatApi } from './tab-chat/terminal-send-approval'
 import type { FleetAgentWheelApi } from './browser-agent-wheel'
 import type { FleetPageFreezeApi } from './browser-page-freeze'
+import type { FleetAdblockApi } from './adblock/adblock-types'
 import type { FleetSpacesApi } from './spaces/space-swipe'
 import type { FleetScreenshotsApi } from './screenshot-suggest'
 import type { FleetTrackersApi } from './trackers/task-change-ipc'
@@ -83,6 +84,7 @@ export type FleetApi = {
   spaces: FleetSpacesApi
   agentWheel: FleetAgentWheelApi
   pageFreeze: FleetPageFreezeApi
+  adblock: FleetAdblockApi
   screenshots: FleetScreenshotsApi
   trackers: FleetTrackersApi
   liveBuild: FleetLiveBuildApi
