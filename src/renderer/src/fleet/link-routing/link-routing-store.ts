@@ -21,7 +21,7 @@ import {
 const STORAGE_KEY = 'forca.link-rules.v1'
 
 /** Where a link goes when no rule or clue placed it. */
-export type LinkFallback = 'on-screen' | 'last-link' | 'link-window' | 'unsorted'
+export type LinkFallback = 'on-screen' | 'link-window' | 'unsorted'
 
 /** A link routed to another workspace: switch there (default), or land quietly (step 6). */
 export type LinkLanding = 'switch' | 'quiet'
@@ -117,7 +117,8 @@ export const LinkRuleSchema = lazyZodSchema(() => {
     enabled: z.boolean(),
     match,
     target,
-    source: z.enum(['manual', 'learned', 'arc'])
+    source: z.enum(['manual', 'learned', 'arc']),
+    uses: z.number().optional().catch(undefined)
   })
 })
 
@@ -147,6 +148,8 @@ const SavedSchema = lazyZodSchema(() => {
       .catch({}),
     fallback: z
       .enum(['on-screen', 'last-link', 'link-window', 'unsorted'])
+      // "Where the last link went" is gone (link-routing-next.md): nobody could predict it.
+      .transform((value) => (value === 'last-link' ? 'on-screen' : value))
       .optional()
       .catch(undefined),
     landing: z.enum(['switch', 'quiet']).optional().catch(undefined),
@@ -163,7 +166,6 @@ const SavedSchema = lazyZodSchema(() => {
         })
       )
       .catch([]),
-    lastLanded: z.string().nullable().catch(null),
     moves: z
       .array(
         z.object({
@@ -186,8 +188,6 @@ export type LinkRoutingSettings = {
   landing: LinkLanding
   /** Unsure links waiting in the sidebar, newest first. */
   unsorted: UnsortedLink[]
-  /** The workspace the last outside link opened in, for the "where the last link went" fallback. */
-  lastLanded: string | null
   moves: LearnedMove[]
   declined: string[]
   /** Apps that sent links lately, newest first. */
@@ -206,7 +206,6 @@ function load(): LinkRoutingSettings {
     fallback: data?.fallback ?? oldChoice,
     landing: data?.landing ?? 'switch',
     unsorted: data?.unsorted ?? [],
-    lastLanded: data?.lastLanded ?? null,
     moves: data?.moves ?? [],
     declined: data?.declined ?? [],
     senders: data?.senders ?? []
@@ -236,7 +235,8 @@ type LinkRoutingState = LinkRoutingSettings & {
   moveRule: (from: number, to: number) => void
   setSmart: (key: keyof SmartRoutes, on: boolean) => void
   setFallback: (fallback: LinkFallback) => void
-  setLastLanded: (worktreeId: string) => void
+  /** A rule placed a link: its use count goes up. */
+  countRuleUse: (id: string) => void
   recordMove: (move: LearnedMove) => void
   /** The user said No to an offer; `key` is from `offerKey` or `senderOfferKey`. */
   decline: (key: string) => void
@@ -291,7 +291,12 @@ export const useLinkRouting = create<LinkRoutingState>((set, get) => ({
   moveRule: (from, to) => set((state) => ({ rules: reorderRules(state.rules, from, to) })),
   setSmart: (key, on) => set((state) => ({ smart: { ...state.smart, [key]: on } })),
   setFallback: (fallback) => set({ fallback }),
-  setLastLanded: (worktreeId) => set({ lastLanded: worktreeId }),
+  countRuleUse: (id) =>
+    set((state) => ({
+      rules: state.rules.map((rule) =>
+        rule.id === id ? { ...rule, uses: (rule.uses ?? 0) + 1 } : rule
+      )
+    })),
   recordMove: (move) => set((state) => ({ moves: [...state.moves, move].slice(-MAX_MOVES) })),
   decline: (key) => set((state) => ({ declined: [...state.declined, key] })),
   noteSender: (sender) =>
@@ -305,14 +310,13 @@ export const useLinkRouting = create<LinkRoutingState>((set, get) => ({
 }))
 
 useLinkRouting.subscribe((state) => {
-  const { rules, smart, fallback, landing, unsorted, lastLanded, moves, declined, senders } = state
+  const { rules, smart, fallback, landing, unsorted, moves, declined, senders } = state
   writeLocalJson(STORAGE_KEY, {
     rules,
     smart,
     fallback,
     landing,
     unsorted,
-    lastLanded,
     moves,
     declined,
     senders

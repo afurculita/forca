@@ -35,6 +35,8 @@ export type LinkRule = {
   target: LinkRuleTarget
   /** How the rule was made, shown as a small label. */
   source: 'manual' | 'learned' | 'arc'
+  /** How many links this rule placed; shown on the Links page. */
+  uses?: number
 }
 
 function parse(href: string): URL | null {

@@ -92,12 +92,16 @@ export function SenderSelect({
   )
 }
 
-export function AddRuleForm(): React.JSX.Element {
+/** `fixedTarget`: the Links page's space sections add rules for their own space only. */
+export function AddRuleForm({
+  fixedTarget = null
+}: { fixedTarget?: string | null } = {}): React.JSX.Element {
   const t = useTranslate()
   const [kind, setKind] = useState<MatchKind>('site')
   const [value, setValue] = useState('')
   const [app, setApp] = useState('')
-  const [target, setTarget] = useState('on-screen')
+  const [picked, setTarget] = useState('on-screen')
+  const target = fixedTarget ?? picked
   const addRules = useLinkRouting((state) => state.addRules)
   const senders = useLinkRouting((state) => state.senders)
   const bySender = kind === 'sender-app' || kind === 'sender-title'
@@ -160,11 +164,13 @@ export function AddRuleForm(): React.JSX.Element {
           className="h-8 min-w-40 flex-1"
         />
       )}
-      <RuleTargetSelect
-        value={target}
-        onChange={setTarget}
-        ariaLabel={t('fleet.linkRouting.rules.sendTo', 'Send to')}
-      />
+      {fixedTarget ? null : (
+        <RuleTargetSelect
+          value={target}
+          onChange={setTarget}
+          ariaLabel={t('fleet.linkRouting.rules.sendTo', 'Send to')}
+        />
+      )}
       <Button type="submit" size="sm" disabled={!match}>
         {t('fleet.linkRouting.rules.add', 'Add rule')}
       </Button>

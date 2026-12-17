@@ -22,6 +22,21 @@ export const getLinksSettingsDescription = (t: Translate = translate): string =>
 export const getLinksSettingsEntriesByKey = createLocalizedCatalog(
   () =>
     ({
+      page: {
+        targetSectionId: 'links-page',
+        title: translate('fleet.linkRouting.settings.page', 'Rules and recent links'),
+        description: translate(
+          'fleet.linkRouting.settings.pageDescription',
+          'Your rules by space, links that need you, and a box to try a link, on the Links page.'
+        ),
+        keywords: [
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchRules', 'rules'),
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchArc', 'arc'),
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchAtc', 'air traffic control'),
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchRouting', 'routing'),
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchTest', 'test')
+        ]
+      },
       fallback: {
         targetSectionId: 'links-fallback',
         title: translate('fleet.linkRouting.settings.fallback', 'When Forca is not sure'),
@@ -50,10 +65,10 @@ export const getLinksSettingsEntriesByKey = createLocalizedCatalog(
       },
       smart: {
         targetSectionId: 'links-smart',
-        title: translate('fleet.linkRouting.settings.smart', 'What Forca knows'),
+        title: translate('fleet.linkRouting.settings.smartUses', 'What Forca uses'),
         description: translate(
-          'fleet.linkRouting.settings.smartDescription',
-          'Clues Forca uses with no setup. Your rules come first.'
+          'fleet.linkRouting.settings.smartUsesDescription',
+          'Clues Forca uses with no setup. Your own rules come first.'
         ),
         keywords: [
           ...translateSearchKeyword('fleet.linkRouting.settings.searchGithub', 'github'),
@@ -63,22 +78,17 @@ export const getLinksSettingsEntriesByKey = createLocalizedCatalog(
           ...translateSearchKeyword('fleet.linkRouting.settings.searchTracking', 'tracking'),
           ...translateSearchKeyword('fleet.linkRouting.settings.searchShortLink', 'short link'),
           ...translateSearchKeyword('fleet.linkRouting.settings.searchProfile', 'profile'),
-          ...translateSearchKeyword('fleet.linkRouting.settings.searchCalendar', 'calendar'),
-          ...translateSearchKeyword('fleet.linkRouting.settings.searchHaiku', 'haiku')
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchCalendar', 'calendar')
         ]
       },
-      rules: {
-        targetSectionId: 'links-rules',
-        title: translate('fleet.linkRouting.settings.rules', 'Rules'),
+      haiku: {
+        targetSectionId: 'links-haiku',
+        title: translate('fleet.linkRouting.smart.haiku', 'Ask Haiku about unsure links'),
         description: translate(
-          'fleet.linkRouting.settings.rulesDescription',
-          'In order: the first rule that is on and matches wins.'
+          'fleet.linkRouting.smart.haikuDescription',
+          "Sends the link's address, its page title and your space names to Claude Haiku, with your Claude sign-in. If it names a space, Forca offers to move the link there."
         ),
-        keywords: [
-          ...translateSearchKeyword('fleet.linkRouting.settings.searchArc', 'arc'),
-          ...translateSearchKeyword('fleet.linkRouting.settings.searchAtc', 'air traffic control'),
-          ...translateSearchKeyword('fleet.linkRouting.settings.searchRouting', 'routing')
-        ]
+        keywords: [...translateSearchKeyword('fleet.linkRouting.settings.searchHaiku', 'haiku')]
       },
       apps: {
         targetSectionId: 'links-apps',
@@ -93,15 +103,6 @@ export const getLinksSettingsEntriesByKey = createLocalizedCatalog(
           ...translateSearchKeyword('fleet.linkRouting.settings.searchFigma', 'figma'),
           ...translateSearchKeyword('fleet.linkRouting.settings.searchMeeting', 'meeting')
         ]
-      },
-      tryLink: {
-        targetSectionId: 'links-try',
-        title: translate('fleet.linkRouting.settings.try', 'Try a link'),
-        description: translate(
-          'fleet.linkRouting.settings.tryDescription',
-          'Paste an address to see where it would open, and why.'
-        ),
-        keywords: [...translateSearchKeyword('fleet.linkRouting.settings.searchTest', 'test')]
       }
     }) satisfies Record<string, SettingsSearchEntry>
 )

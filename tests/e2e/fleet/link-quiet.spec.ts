@@ -133,6 +133,13 @@ test('links land quietly with a count on the dock, and unsure links wait in Unso
     await expect(unsortedChip).toContainText('Kept in Unsorted')
     await expect(unsortedChip).toContainText('127.0.0.1')
     await orcaPage.screenshot({ path: testInfo.outputPath('unsorted-list.png') })
+    // The Links page lists it under "Needs you" too.
+    await orcaPage.evaluate(() => window.__store?.getState().openLinksPage())
+    const needsYou = orcaPage.locator(
+      '[data-testid="fleet-links-section"][data-section="needs-you"]'
+    )
+    await expect(needsYou.getByTestId('fleet-unsorted-link')).toContainText('127.0.0.1')
+    await orcaPage.evaluate(() => window.__store?.getState().closeLinksPage())
 
     // A click opens it where you are.
     await rows

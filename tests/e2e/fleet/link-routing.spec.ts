@@ -179,7 +179,7 @@ function writeArcFolder(spaceName: string): string {
   return folder
 }
 
-test('Settings › Links imports Arc rules, tries a link, and rules and the rule offer route links', async ({
+test('the Links page imports Arc rules, tries a link, counts rule uses, and flags a hidden rule', async ({
   electronApp,
   orcaPage
 }, testInfo) => {
@@ -210,10 +210,9 @@ test('Settings › Links imports Arc rules, tries a link, and rules and the rule
       const rules = saved && typeof saved === 'object' && 'rules' in saved ? saved.rules : null
       return Array.isArray(rules) ? rules.length : 0
     })
-  const ruleTexts = () => orcaPage.getByTestId('fleet-link-rule').allInnerTexts()
 
   try {
-    // Settings › Links: import the Arc routes.
+    // Settings › Links keeps only real choices, and opens the Links page.
     await switchToWorktree(orcaPage, home)
     await orcaPage.evaluate(() => {
       const state = window.__store?.getState()
@@ -224,60 +223,34 @@ test('Settings › Links imports Arc rules, tries a link, and rules and the rule
       .locator('[data-settings-sidebar]')
       .getByRole('button', { name: 'Links', exact: true })
       .click()
-    await orcaPage.getByRole('button', { name: 'Import from Arc…' }).click()
+    await expect(orcaPage.getByText('Where the last link went')).toHaveCount(0)
+    await orcaPage.screenshot({ path: testInfo.outputPath('links-settings.png') })
+    await orcaPage.getByTestId('fleet-links-open-page').click()
+    const page = orcaPage.getByTestId('fleet-links-page')
+    await expect(page).toBeVisible()
+
+    // The Links page: import the Arc routes.
+    await page.getByRole('button', { name: 'Import from Arc…' }).click()
     const dialog = orcaPage.getByTestId('fleet-arc-import')
     await expect(dialog.getByTestId('fleet-arc-rule')).toHaveCount(2)
     await expect(dialog.getByTestId('fleet-arc-rule').first()).toContainText('Arc space acme')
     await orcaPage.screenshot({ path: testInfo.outputPath('arc-import.png') })
     await dialog.getByRole('button', { name: 'Import 2 rules' }).click()
-    await expect(orcaPage.getByTestId('fleet-link-rule')).toHaveCount(2)
+    await expect(page.getByTestId('fleet-links-rule')).toHaveCount(2)
     await expect.poll(savedRules).toBe(2)
-    // The closing dialog's fading overlay would catch the drag.
     await expect(dialog).toBeHidden()
-    await expect(orcaPage.locator('[data-slot="dialog-overlay"]')).toHaveCount(0)
-
-    // Drag the second rule above the first by its handle; the keyboard moves it back.
-    const [firstText] = await ruleTexts()
-    const handles = orcaPage.getByTestId('fleet-link-rule-drag')
-    // The list sits below the switches; the mouse only reaches what is on screen.
-    await handles.nth(1).scrollIntoViewIfNeeded()
-    const from = await handles.nth(1).boundingBox()
-    const to = await handles.nth(0).boundingBox()
-    if (!from || !to) {
-      throw new Error('rule drag handles are not on screen')
-    }
-    await orcaPage.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
-    await orcaPage.mouse.down()
-    // dnd-kit starts a drag only after the pointer moves a few pixels.
-    await orcaPage.mouse.move(from.x + from.width / 2, from.y + from.height / 2 - 10, { steps: 4 })
-    await expect(handles.nth(1)).toHaveAttribute('aria-pressed', 'true')
-    await orcaPage.mouse.move(to.x + to.width / 2, to.y + to.height / 2 - 4, { steps: 12 })
-    await orcaPage.mouse.up()
-    await expect.poll(async () => (await ruleTexts())[1]).toBe(firstText)
-    await handles.nth(0).focus()
-    await orcaPage.keyboard.press('Space')
-    await expect(handles.nth(0)).toHaveAttribute('aria-pressed', 'true')
-    // The first arrow can land before dnd-kit has measured the rows, so press until it moves.
-    await expect(async () => {
-      await orcaPage.keyboard.press('ArrowDown')
-      await expect(orcaPage.getByTestId('fleet-link-rule').nth(0)).toHaveAttribute(
-        'style',
-        /translate3d\(0px, [1-9]/,
-        { timeout: 500 }
-      )
-    }).toPass()
-    await expect(orcaPage.getByRole('status').filter({ hasText: 'position 2 of 2' })).toHaveCount(1)
-    await orcaPage.keyboard.press('Space')
-    await expect.poll(async () => (await ruleTexts())[0]).toBe(firstText)
 
     // Try a link says where a link would go, and why.
-    await orcaPage.getByRole('textbox', { name: 'Link to try' }).fill(`${url}/acme-docs`)
-    await orcaPage.getByRole('button', { name: 'Try', exact: true }).click()
-    const result = orcaPage.getByTestId('fleet-try-link-result')
+    await page.getByRole('textbox', { name: 'Link to try' }).fill(`${url}/acme-docs`)
+    await page.getByRole('button', { name: 'Try', exact: true }).click()
+    const result = page.getByTestId('fleet-try-link-result')
     await expect(result).toContainText('Goes to acme')
     await expect(result).toContainText('Your rule: contains "acme-docs"')
-    await orcaPage.screenshot({ path: testInfo.outputPath('links-settings.png') })
-    await orcaPage.evaluate(() => window.__store?.getState().closeSettingsPage())
+    await orcaPage.evaluate(() => {
+      const state = window.__store?.getState()
+      state?.closeLinksPage()
+      state?.closeSettingsPage()
+    })
 
     // The imported rule routes an outside link to the acme space.
     await closeToasts(orcaPage)
@@ -307,6 +280,29 @@ test('Settings › Links imports Arc rules, tries a link, and rules and the rule
     await sendLink(`${url}?c`)
     await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(other)
     await expect(chip).toContainText('Learned from your moves: 127.0.0.1')
+
+    // The Links page counts each rule's links and lists recent ones.
+    await orcaPage.evaluate(() => window.__store?.getState().openLinksPage())
+    await expect(page).toBeVisible()
+    const acme = page
+      .getByTestId('fleet-links-section')
+      .filter({ has: orcaPage.getByRole('button', { name: /^acme\s*\d*$/ }) })
+    await expect(acme.getByTestId('fleet-links-rule')).toHaveCount(2)
+    await expect(
+      acme.getByTestId('fleet-links-rule').filter({ hasText: 'acme-docs' })
+    ).toContainText('1×')
+    await expect(page.getByTestId('fleet-links-recent').first()).toContainText(
+      'Learned from your moves: 127.0.0.1'
+    )
+
+    // Your own rule for the same site comes first, so the learned one is never used.
+    await acme.getByRole('textbox', { name: 'Rule text' }).fill('127.0.0.1')
+    await acme.getByRole('button', { name: 'Add rule' }).click()
+    await expect(acme.getByTestId('fleet-links-rule-warning')).toContainText(
+      'Never used: “127.0.0.1” comes first'
+    )
+    await orcaPage.screenshot({ path: testInfo.outputPath('links-page.png') })
+    await orcaPage.evaluate(() => window.__store?.getState().closeLinksPage())
   } finally {
     server.close()
   }

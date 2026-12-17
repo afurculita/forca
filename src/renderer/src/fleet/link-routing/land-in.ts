@@ -84,7 +84,6 @@ export function landIn(
     }
   }
   const routing = useLinkRouting.getState()
-  routing.setLastLanded(worktreeId)
   const page = newTabId ?? tabId
   if (!page) {
     return null
@@ -125,7 +124,7 @@ export function landIn(
 }
 
 /** Takes a landing back: closes the page it opened (unless you used it), and goes back. */
-function undoLanding(landing: LandingRecord, late: boolean): void {
+export function undoLanding(landing: LandingRecord, late: boolean): void {
   if (landing.quiet) {
     useLinkRouting.getState().dropQuiet(landing.tabId)
   }
@@ -140,7 +139,7 @@ function undoLanding(landing: LandingRecord, late: boolean): void {
 }
 
 /** Moves the page the link opened to another workspace, and Forca learns from it. */
-function moveLanding(landing: LandingRecord, target: string): void {
+export function moveLanding(landing: LandingRecord, target: string): void {
   const page = pageNow(landing.tabId)
   useLinkRouting.getState().dropQuiet(landing.tabId)
   if (page) {

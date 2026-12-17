@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import { SettingsSection } from '@/components/settings/section-layout/SettingsSection'
@@ -12,10 +13,8 @@ import { SettingsSegmentedControl } from '@/components/settings/form-controls/Se
 import { matchesSettingsSearch } from '@/components/settings/search/settings-search'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useLinkRouting, type SmartRoutes } from '../link-routing-store'
-import { ArcImportDialog } from './ArcImportDialog'
 import { LinkAppsGroup } from './LinkAppsGroup'
-import { LinkRulesList } from './LinkRulesList'
-import { TryLinkBox } from './TryLinkBox'
+import { openLinksPage } from '../links-page/links-page-open'
 import {
   getLinksSettingsDescription,
   getLinksSettingsEntriesByKey,
@@ -25,9 +24,9 @@ import {
 } from './links-settings-search'
 
 /**
- * Forca fork (fleet/plans/link-routing.md, steps 2–7): Settings › Links. Where unsure links go,
- * the clues Forca uses with no setup, which links open in their apps, your rules (with the Arc
- * import), and Try a link.
+ * Forca fork (fleet/plans/link-routing-next.md, step 4): Settings › Links keeps only real choices.
+ * Rules, recent links and Try a link live on the Links page. Which links open in their apps, and
+ * the clues Forca uses, fold away; a search opens them.
  */
 
 function useSmartRows(): { key: keyof SmartRoutes; label: string; description: string }[] {
@@ -94,7 +93,7 @@ function useSmartRows(): { key: keyof SmartRoutes; label: string; description: s
       label: t('fleet.linkRouting.smart.learn', 'Learn from my moves'),
       description: t(
         'fleet.linkRouting.smart.learnDescription',
-        'After you move links of one site, or from one Slack channel, to the same space twice, Forca offers a rule. It never makes one by itself.'
+        'After you move links of one team site or Slack channel to the same space twice, Forca learns a rule and tells you, with Undo. For a whole site or app, it asks first.'
       )
     },
     {
@@ -112,16 +111,20 @@ function useSmartRows(): { key: keyof SmartRoutes; label: string; description: s
         'fleet.linkRouting.smart.meetingsDescription',
         "When a Zoom or Meet call's calendar event names a project, that project opens too, with the event's notes doc. Uses the Google account connected in Settings."
       )
-    },
-    {
-      key: 'haiku',
-      label: t('fleet.linkRouting.smart.haiku', 'Ask Haiku about unsure links'),
-      description: t(
-        'fleet.linkRouting.smart.haikuDescription',
-        "Sends the link's address, its page title and your space names to Claude Haiku, with your Claude sign-in. If it names a space, Forca offers to move the link there."
-      )
     }
   ]
+}
+
+function FoldButton({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  const t = useTranslate()
+  return (
+    <Button type="button" variant="ghost-muted" size="sm" aria-expanded={open} onClick={onToggle}>
+      {open
+        ? t('fleet.linkRouting.settings.hide', 'Hide')
+        : t('fleet.linkRouting.settings.show', 'Show')}
+      <ChevronDown className={open ? 'rotate-180' : undefined} />
+    </Button>
+  )
 }
 
 export function LinksSettingsSection(): React.JSX.Element {
@@ -131,12 +134,15 @@ export function LinksSettingsSection(): React.JSX.Element {
   const landing = useLinkRouting((state) => state.landing)
   const smart = useLinkRouting((state) => state.smart)
   const smartRows = useSmartRows()
-  const [arcOpen, setArcOpen] = useState(false)
+  const [appsOpen, setAppsOpen] = useState(false)
+  const [smartOpen, setSmartOpen] = useState(false)
   const entries = getLinksSettingsEntriesByKey()
   const title = getLinksSettingsTitle(t)
   const showAll = matchesSettingsSearch(query, [{ title }])
   const visible = (entry: { title: string; description?: string; keywords?: string[] }) =>
     showAll || matchesSettingsSearch(query, [entry])
+  // A search shows folded groups open, so the match is in sight.
+  const searching = query.trim() !== ''
   const store = useLinkRouting.getState
   return (
     <SettingsSection
@@ -145,6 +151,27 @@ export function LinksSettingsSection(): React.JSX.Element {
       description={getLinksSettingsDescription(t)}
       searchEntries={getLinksSettingsSearchEntries(t)}
     >
+      {visible(entries.page) ? (
+        <SettingsGroup id={entries.page.targetSectionId}>
+          <SearchableSetting {...entries.page} forceVisible={showAll} className="max-w-none">
+            <SettingsRow
+              label={entries.page.title}
+              description={entries.page.description}
+              control={
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  data-testid="fleet-links-open-page"
+                  onClick={openLinksPage}
+                >
+                  {t('fleet.linkRouting.settings.openPage', 'Open Links')}
+                </Button>
+              }
+            />
+          </SearchableSetting>
+        </SettingsGroup>
+      ) : null}
       {visible(entries.fallback) ? (
         <SettingsGroup id={entries.fallback.targetSectionId}>
           <SearchableSetting {...entries.fallback} forceVisible={showAll} className="max-w-none">
@@ -163,16 +190,12 @@ export function LinksSettingsSection(): React.JSX.Element {
                       label: t('fleet.linkRouting.fallback.onScreen', 'Workspace on screen')
                     },
                     {
-                      value: 'last-link' as const,
-                      label: t('fleet.linkRouting.fallback.lastLink', 'Where the last link went')
+                      value: 'unsorted' as const,
+                      label: t('fleet.linkRouting.fallback.unsorted', 'Unsorted list')
                     },
                     {
                       value: 'link-window' as const,
                       label: t('fleet.linkRouting.fallback.linkWindow', 'Link window')
-                    },
-                    {
-                      value: 'unsorted' as const,
-                      label: t('fleet.linkRouting.fallback.unsorted', 'Unsorted list')
                     }
                   ]}
                 />
@@ -181,25 +204,53 @@ export function LinksSettingsSection(): React.JSX.Element {
           </SearchableSetting>
         </SettingsGroup>
       ) : null}
-      {visible(entries.landing) ? (
+      {visible(entries.landing) || visible(entries.haiku) ? (
         <SettingsGroup id={entries.landing.targetSectionId}>
-          <SearchableSetting {...entries.landing} forceVisible={showAll} className="max-w-none">
-            <SettingsSwitchRow
-              label={entries.landing.title}
-              description={entries.landing.description}
-              checked={landing === 'quiet'}
-              onChange={() => store().setLanding(landing === 'quiet' ? 'switch' : 'quiet')}
-            />
-          </SearchableSetting>
+          {visible(entries.landing) ? (
+            <SearchableSetting {...entries.landing} forceVisible={showAll} className="max-w-none">
+              <SettingsSwitchRow
+                label={entries.landing.title}
+                description={entries.landing.description}
+                checked={landing === 'quiet'}
+                onChange={() => store().setLanding(landing === 'quiet' ? 'switch' : 'quiet')}
+              />
+            </SearchableSetting>
+          ) : null}
+          {visible(entries.haiku) ? (
+            <SearchableSetting {...entries.haiku} forceVisible={showAll} className="max-w-none">
+              <SettingsSwitchRow
+                label={entries.haiku.title}
+                description={entries.haiku.description}
+                checked={smart.haiku}
+                onChange={() => store().setSmart('haiku', !smart.haiku)}
+              />
+            </SearchableSetting>
+          ) : null}
         </SettingsGroup>
+      ) : null}
+      {visible(entries.apps) ? (
+        <LinkAppsGroup
+          entry={entries.apps}
+          open={appsOpen || searching}
+          action={
+            searching ? null : (
+              <FoldButton open={appsOpen} onToggle={() => setAppsOpen(!appsOpen)} />
+            )
+          }
+        />
       ) : null}
       {visible(entries.smart) ? (
         <SettingsGroup
           id={entries.smart.targetSectionId}
           title={entries.smart.title}
           description={entries.smart.description}
+          action={
+            searching ? null : (
+              <FoldButton open={smartOpen} onToggle={() => setSmartOpen(!smartOpen)} />
+            )
+          }
         >
-          {smartRows.map((row) => (
+          {(smartOpen || searching ? smartRows : []).map((row) => (
             <SettingsSwitchRow
               key={row.key}
               label={row.label}
@@ -210,32 +261,6 @@ export function LinksSettingsSection(): React.JSX.Element {
           ))}
         </SettingsGroup>
       ) : null}
-      {visible(entries.rules) ? (
-        <SettingsGroup
-          id={entries.rules.targetSectionId}
-          title={entries.rules.title}
-          description={entries.rules.description}
-          action={
-            <Button type="button" variant="outline" size="sm" onClick={() => setArcOpen(true)}>
-              {t('fleet.linkRouting.arc.open', 'Import from Arc…')}
-            </Button>
-          }
-        >
-          <LinkRulesList />
-          <ArcImportDialog open={arcOpen} onOpenChange={setArcOpen} />
-        </SettingsGroup>
-      ) : null}
-      {visible(entries.tryLink) ? (
-        <SettingsGroup
-          id={entries.tryLink.targetSectionId}
-          title={entries.tryLink.title}
-          description={entries.tryLink.description}
-        >
-          <TryLinkBox />
-        </SettingsGroup>
-      ) : null}
-      {/* Last: it fills in which apps are installed after a moment, so nothing below it moves. */}
-      {visible(entries.apps) ? <LinkAppsGroup entry={entries.apps} /> : null}
     </SettingsSection>
   )
 }

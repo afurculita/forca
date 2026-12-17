@@ -71,6 +71,8 @@ export function createUiTaskActions(set: AppStoreSet, get: AppStoreGet): Partial
     previousViewBeforePlugins: 'terminal',
     // Forca fork: the Memory page.
     previousViewBeforeMemory: 'terminal',
+    // Forca fork: the Links page.
+    previousViewBeforeLinks: 'terminal',
     previousViewBeforeArtifacts: 'terminal',
     setActiveView: (view) => set({ activeView: view }),
     taskPageData: {},
