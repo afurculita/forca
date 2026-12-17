@@ -59,12 +59,20 @@ describe('session recap focus', () => {
       buildSessionRecapCatchUpPrompt({ events: 'x', facts })
     ]) {
       expect(prompt).toContain(
-        'Lead with the overall goal and current task, then the one next action.'
-      )
-      expect(prompt).toContain(
         'Skip root-cause narrative, fix internals, secondary to-dos, and em-dash tangents.'
       )
     }
+    expect(buildSessionRecapPrompt({ events: 'x', facts })).toContain(
+      'Lead with the overall goal and current task, then the one next action.'
+    )
+  })
+
+  it('keeps the since-you-left recap short: 3 results, no housekeeping, open problems only', () => {
+    const prompt = buildSessionRecapCatchUpPrompt({ events: 'x', facts })
+    expect(prompt).toContain('headline: under 25 words')
+    expect(prompt).toContain('done: up to 3 results')
+    expect(prompt).toContain('Skip housekeeping (commits, pushes')
+    expect(prompt).toContain('only problems still open')
   })
 
   it('gives the away recap the chat background', () => {
