@@ -3,8 +3,7 @@ import { LayoutPanelLeft, X } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useShallow } from '@/store/shallow'
 import { Button } from '@/components/ui/button'
-import { getIntlLocale } from '@/i18n/i18n'
-import { useTranslate } from '@/i18n/use-translate'
+import { useTranslate, useIntlLocale } from '@/i18n/use-translate'
 import type { NativeChatComposerProps } from '@/components/native-chat/composer/native-chat-composer-types'
 import type { TabContentType } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { RoomTabSection } from './chat-room-model'
@@ -88,6 +87,7 @@ export function ChatRoomComposerTop({
 }
 
 function useTabCountsPhrase(worktreeId: string, ids: readonly string[]): string {
+  const intlLocale = useIntlLocale()
   const t = useTranslate()
   const kinds = useAppStore(
     useShallow((s) => {
@@ -123,7 +123,7 @@ function useTabCountsPhrase(worktreeId: string, ids: readonly string[]): string 
     }
   }
   return tabCountsPhrase(countTabsBySection(kinds), word, (parts) =>
-    new Intl.ListFormat(getIntlLocale(), { type: 'conjunction' }).format(parts)
+    new Intl.ListFormat(intlLocale, { type: 'conjunction' }).format(parts)
   )
 }
 
