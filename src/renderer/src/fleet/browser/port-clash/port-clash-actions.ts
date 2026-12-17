@@ -24,6 +24,8 @@ function delay(ms: number): Promise<void> {
 export async function scanLocalPortsNow(): Promise<readonly WorkspacePort[]> {
   await refreshWorkspacePortScanForTarget({
     runtimeTarget: LOCAL_TARGET,
+    // Upstream joins a scan already running unless asked; that one may miss the new holder.
+    fresh: true,
     replaceWorkspacePortScans: useAppStore.getState().replaceWorkspacePortScans,
     getWorkspacePortScansByKey: () => useAppStore.getState().workspacePortScansByKey
   })

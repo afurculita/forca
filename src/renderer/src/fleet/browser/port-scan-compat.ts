@@ -15,13 +15,18 @@ export function workspacePortOwnerWorktreeId(port: WorkspacePort): string | null
   return port.kind === 'workspace' ? port.owner.worktreeId : null
 }
 
-/** One scan of a host, returned to the caller and not published to the store. */
+/** One new scan of a host (never one already running), returned and not published to the store. */
 export function scanWorkspacePortsForTarget(
   target: RuntimeClientTarget,
   repoId?: string,
   options?: { background?: boolean }
 ): Promise<WorkspacePortScanResult> {
-  return runWorkspacePortScanForTarget(target, repoId, options?.background ? 'poll' : 'manual')
+  return runWorkspacePortScanForTarget(
+    target,
+    repoId,
+    options?.background ? 'poll' : 'manual',
+    true
+  )
 }
 
 /** Scan one host now and publish the result, without the shared spinner. */
@@ -29,6 +34,8 @@ export function useFleetPortScan(): { scan: (runtimeTarget: RuntimeClientTarget)
   const scan = useCallback((runtimeTarget: RuntimeClientTarget) => {
     void refreshWorkspacePortScanForTarget({
       runtimeTarget,
+      // A scan already running may have started before the server listened.
+      fresh: true,
       replaceWorkspacePortScans: useAppStore.getState().replaceWorkspacePortScans,
       getWorkspacePortScansByKey: () => useAppStore.getState().workspacePortScansByKey
     })

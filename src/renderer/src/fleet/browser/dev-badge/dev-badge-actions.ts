@@ -32,6 +32,8 @@ function delay(ms: number): Promise<void> {
 function scanLocalPorts(): void {
   void refreshWorkspacePortScanForTarget({
     runtimeTarget: LOCAL_TARGET,
+    // Not a scan already running: it may predate the server.
+    fresh: true,
     replaceWorkspacePortScans: useAppStore.getState().replaceWorkspacePortScans,
     getWorkspacePortScansByKey: () => useAppStore.getState().workspacePortScansByKey
   })
@@ -97,6 +99,8 @@ export async function restartDevServer(args: {
 async function currentListener(port: WorkspacePort): Promise<StoppablePort | null> {
   await refreshWorkspacePortScanForTarget({
     runtimeTarget: LOCAL_TARGET,
+    // Not a scan already running: it may predate the server.
+    fresh: true,
     replaceWorkspacePortScans: useAppStore.getState().replaceWorkspacePortScans,
     getWorkspacePortScansByKey: () => useAppStore.getState().workspacePortScansByKey
   })
