@@ -38,6 +38,7 @@ import {
   stopDevServer
 } from './dev-badge-actions'
 import { useStableHostServer } from '../stable-hosts/use-stable-host-server'
+import { PageCheckMenuItem } from '../page-check/PageCheckMenuItem'
 import { StableHostStoppedBadge } from '../stable-hosts/StableHostStoppedBadge'
 import { StableAddressCopyItems } from '../stable-hosts/StableAddressCopyItems'
 import { buildWatchHint } from '../../../../../shared/fleet/build-status'
@@ -318,6 +319,8 @@ export function DevServerBadge({
           {port.kind === 'workspace' ? (
             <StableAddressCopyItems worktreeId={port.owner.worktreeId} pageUrl={url} />
           ) : null}
+          <DropdownMenuSeparator />
+          <PageCheckMenuItem />
         </DropdownMenuContent>
       </DropdownMenu>
     </span>

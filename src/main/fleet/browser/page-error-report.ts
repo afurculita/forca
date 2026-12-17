@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { app, ipcMain, webContents, type WebContents } from 'electron'
+import { app, ipcMain, webContents, type NativeImage, type WebContents } from 'electron'
 import { browserManager } from '../../browser/guest-lifecycle/manager/browser-manager'
 import {
   FLEET_PAGE_ERROR_CHANNELS,
@@ -15,19 +15,48 @@ type KeptErrors = Pick<FleetPageErrorReport, 'consoleErrors' | 'failedRequests'>
 
 const SHOT_DIR_NAME = 'forca-fix-with-agent'
 
-/** One file per page, written over on each use, so the folder never grows past the open pages. */
-async function saveScreenshot(guest: WebContents, browserPageId: string): Promise<string | null> {
+const CAPTURE_TRIES = 6
+const CAPTURE_RETRY_MS = 250
+
+/**
+ * A tab in the background draws for the shot without being shown once main holds its paint (the
+ * way the agent's screenshots do); its first frame can take a moment, so an empty one is retried.
+ */
+async function capture(guest: WebContents): Promise<NativeImage | null> {
+  const release = browserManager.holdPaintForCapture(guest.id)
   try {
-    // A tab in the background still draws for the shot without being shown.
-    const image = await guest.capturePage(undefined, { stayHidden: true })
-    if (image.isEmpty()) {
+    for (let attempt = 0; attempt < CAPTURE_TRIES && !guest.isDestroyed(); attempt += 1) {
+      const image = await guest.capturePage(undefined, { stayHidden: true })
+      if (!image.isEmpty()) {
+        return image
+      }
+      guest.invalidate()
+      await new Promise((resolve) => setTimeout(resolve, CAPTURE_RETRY_MS))
+    }
+    return null
+  } finally {
+    release()
+  }
+}
+
+/**
+ * One file per page and `stem`, written over on each use, so the folder never grows past the open
+ * pages. The page check after agent edits (LOCAL-268) saves its before and after shots here too.
+ */
+export async function savePageScreenshot(
+  guest: WebContents,
+  stem: string
+): Promise<{ file: string; image: NativeImage } | null> {
+  try {
+    const image = await capture(guest)
+    if (!image) {
       return null
     }
     const dir = join(app.getPath('temp'), SHOT_DIR_NAME)
     await mkdir(dir, { recursive: true })
-    const file = join(dir, `page-${browserPageId.replace(/[^\w-]/g, '_')}.png`)
+    const file = join(dir, `${stem.replace(/[^\w-]/g, '_')}.png`)
     await writeFile(file, image.toPNG())
-    return file
+    return { file, image }
   } catch {
     return null
   }
@@ -49,7 +78,7 @@ export function installPageErrorReport(kept: (webContentsId: number) => KeptErro
         url: guest.getURL(),
         title: guest.getTitle(),
         ...kept(id),
-        screenshotPath: await saveScreenshot(guest, browserPageId)
+        screenshotPath: (await savePageScreenshot(guest, `page-${browserPageId}`))?.file ?? null
       }
     }
   )
