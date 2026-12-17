@@ -4,6 +4,12 @@
 import { focusSiteMatches, normalizeFocusSite } from '../../../shared/fleet/focus/focus-sites'
 
 let blockedSites: readonly string[] = []
+let onChange: (() => void) | null = null
+
+/** The ad blocker listens here, so it holds browser requests while any site is blocked. */
+export function onFocusBlocksChanged(listener: () => void): void {
+  onChange = listener
+}
 
 /** True when it changed. */
 export function setFocusBlockedSites(raw: unknown): boolean {
@@ -22,6 +28,7 @@ export function setFocusBlockedSites(raw: unknown): boolean {
     return false
   }
   blockedSites = next
+  onChange?.()
   return true
 }
 
