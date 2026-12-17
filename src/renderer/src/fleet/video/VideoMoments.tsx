@@ -98,7 +98,7 @@ export function VideoMoments({
               key={moment.t}
               data-video-moment=""
               onClick={() => seekVideo(pageId, moment.t)}
-              className="-mx-1.5 flex cursor-pointer rounded-md px-1.5 py-[3px] hover:bg-muted"
+              className="-mx-1.5 flex cursor-pointer items-baseline rounded-md px-1.5 py-[3px] hover:bg-muted"
             >
               <VideoTime pageId={pageId} seconds={moment.t} />
               <span>{moment.why}</span>

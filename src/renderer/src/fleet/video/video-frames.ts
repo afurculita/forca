@@ -5,6 +5,8 @@ import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-re
 import { runInVideoPage } from './video-actions'
 
 const FRAMES_KEY = 'forca.video.frames.v1'
+/** Whether new notes take the frame; the checkbox stays as the person last left it. */
+const WITH_FRAME_KEY = 'forca.video.noteFrame.v1'
 const MAX_FRAMES = 60
 const FRAME_WIDTH = 480
 const FRAME_QUALITY = 0.72
@@ -44,6 +46,22 @@ function store(next: Record<string, string>): void {
     window.localStorage.setItem(FRAMES_KEY, JSON.stringify(frames))
   } catch {
     // Full storage: the frame lasts for this run only.
+  }
+}
+
+export function withFrameByDefault(): boolean {
+  try {
+    return window.localStorage.getItem(WITH_FRAME_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+export function rememberWithFrame(on: boolean): void {
+  try {
+    window.localStorage.setItem(WITH_FRAME_KEY, on ? '1' : '0')
+  } catch {
+    // Storage full or off: the choice lasts until the panel closes.
   }
 }
 

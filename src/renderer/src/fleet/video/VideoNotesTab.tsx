@@ -1,12 +1,21 @@
 // Forca fork: the video panel's Notes tab (fleet/plans/youtube.md, steps 1 and 6). A note is taken
-// at the moment the video is at; Enter saves it, the camera saves it with the frame on screen.
-// Notes and frames stay per video on this machine.
+// at the moment the video is at, shown at the start of the box; Enter saves it. "With the frame"
+// saves a picture of the video with it and stays as the person left it. Notes sit on the same time
+// column as the Summary outline. Notes and frames stay per video on this machine.
 import { useState } from 'react'
-import { Camera, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
+import { Checkbox } from '@/components/ui/checkbox'
 import { formatVideoTime } from '../../../../shared/fleet/video/video-time'
 import type { VideoNote } from './video-export'
-import { dropFrame, frameOf, grabVideoFrame, keepFrame } from './video-frames'
+import {
+  dropFrame,
+  frameOf,
+  grabVideoFrame,
+  keepFrame,
+  rememberWithFrame,
+  withFrameByDefault
+} from './video-frames'
 import { useVideoNotes } from './video-saved'
 import { useVideo } from './video-store'
 import { VideoTime } from './VideoTime'
@@ -28,28 +37,24 @@ export function VideoNotesTab({
   const [draft, setDraft] = useState('')
   // The time is caught when typing starts, so a slow note keeps its moment.
   const [at, setAt] = useState<number | null>(null)
-  const [grabbing, setGrabbing] = useState(false)
+  const [withFrame, setWithFrame] = useState(withFrameByDefault)
+  const [saving, setSaving] = useState(false)
   const sorted = [...notes].sort((a, b) => a.t - b.t)
 
-  const save = (): void => {
+  /** Saves the note; with the frame on, a note may be only the frame. */
+  const save = async (): Promise<void> => {
     const text = draft.trim()
-    if (text) {
-      add(videoId, at ?? now, text)
+    const moment = at ?? now
+    let frame: string | null = null
+    if (withFrame) {
+      setSaving(true)
+      frame = await grabVideoFrame(pageId)
+      setSaving(false)
     }
-    setDraft('')
-    setAt(null)
-  }
-
-  /** Saves the note (text optional) with the frame the video shows now. */
-  const saveWithFrame = async (): Promise<void> => {
-    setGrabbing(true)
-    const frame = await grabVideoFrame(pageId)
-    setGrabbing(false)
-    const text = draft.trim()
-    if (!frame && !text) {
+    if (!text && !frame) {
       return
     }
-    const id = add(videoId, at ?? now, text)
+    const id = add(videoId, moment, text)
     if (frame) {
       keepFrame(id, frame)
     }
@@ -59,80 +64,103 @@ export function VideoNotesTab({
 
   return (
     <div className="text-[13px] leading-snug">
-      <div className="mb-2 rounded-lg border border-input focus-within:border-ring">
-        <textarea
-          data-video-note-input=""
-          value={draft}
-          rows={2}
-          onChange={(event) => {
-            setDraft(event.target.value)
-            if (at === null) {
-              setAt(now)
-            }
-          }}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' && !event.shiftKey) {
-              event.preventDefault()
-              save()
-            }
-          }}
-          placeholder={t('fleet.video.notePlaceholder', 'Note at {{time}} (Enter saves)', {
-            time: formatVideoTime(at ?? now)
-          })}
-          className="block w-full resize-none bg-transparent px-2 py-1.5 text-[13px] outline-none placeholder:text-muted-foreground"
-        />
-        <div className="flex justify-end px-1.5 pb-1">
-          <button
-            type="button"
-            data-video-note-frame=""
-            disabled={grabbing}
-            onClick={() => void saveWithFrame()}
-            title={t('fleet.video.noteWithFrame', 'Save with the frame on screen')}
-            className="inline-flex items-center gap-1 rounded px-1 text-[11.5px] text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
+      <div className="rounded-lg border border-input focus-within:border-ring">
+        <div className="flex items-start gap-2 px-2.5 pt-2">
+          <span
+            data-video-note-at=""
+            className="mt-px shrink-0 rounded bg-secondary px-1.5 text-[11.5px] leading-[18px] font-semibold text-foreground tabular-nums"
           >
-            <Camera className="size-3.5" aria-hidden />
-            {t('fleet.video.addFrame', 'With frame')}
-          </button>
+            {formatVideoTime(at ?? now)}
+          </span>
+          <textarea
+            data-video-note-input=""
+            value={draft}
+            rows={2}
+            aria-label={t('fleet.video.noteLabel', 'Note at {{time}}', {
+              time: formatVideoTime(at ?? now)
+            })}
+            onChange={(event) => {
+              setDraft(event.target.value)
+              if (at === null) {
+                setAt(now)
+              }
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault()
+                void save()
+              }
+            }}
+            placeholder={t('fleet.video.notePrompt', 'Write a note…')}
+            className="block min-w-0 flex-1 resize-none bg-transparent text-[13px] leading-[20px] outline-none placeholder:text-muted-foreground"
+          />
+        </div>
+        <div className="flex items-center gap-2 px-2.5 pt-1 pb-2 text-[12px] text-muted-foreground">
+          <label className="inline-flex cursor-pointer items-center gap-1.5">
+            <Checkbox
+              data-video-note-frame=""
+              checked={withFrame}
+              onCheckedChange={(next) => {
+                const on = next === true
+                setWithFrame(on)
+                rememberWithFrame(on)
+              }}
+              className="size-3.5"
+            />
+            {t('fleet.video.noteFrameToggle', 'With the frame')}
+          </label>
+          <span className="ml-auto">
+            {saving
+              ? t('fleet.video.noteSaving', 'Saving…')
+              : t('fleet.video.noteEnter', 'Enter saves')}
+          </span>
         </div>
       </div>
       {sorted.length === 0 ? (
-        <p className="m-0 text-muted-foreground">
+        <p className="m-0 mt-3 text-muted-foreground">
           {t('fleet.video.noNotes', 'Notes you take here stay with this video.')}
         </p>
       ) : (
-        sorted.map((note) => (
-          <div
-            key={note.id}
-            data-video-note=""
-            className="group mb-1.5 flex items-start rounded-lg border border-border px-2 py-1.5"
-          >
-            <VideoTime pageId={pageId} seconds={note.t} />
-            <span className="min-w-0 flex-1 whitespace-pre-wrap">
-              {note.text}
-              {frameOf(note.id) ? (
-                <img
-                  data-video-note-image=""
-                  src={frameOf(note.id) ?? undefined}
-                  alt={t('fleet.video.frameAlt', 'Frame at {{time}}', {
-                    time: formatVideoTime(note.t)
-                  })}
-                  className="mt-1 block w-full rounded border border-border"
-                />
-              ) : null}
-            </span>
-            <button
-              type="button"
-              aria-label={t('fleet.video.deleteNote', 'Delete note')}
-              onClick={() => {
-                dropFrame(note.id)
-                remove(videoId, note.id)
-              }}
-              className="ml-1 rounded text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-foreground focus-visible:opacity-100"
-            >
-              <X className="size-3.5" />
-            </button>
-          </div>
-        ))
+        <ul className="m-0 mt-4 flex list-none flex-col gap-3 p-0">
+          {sorted.map((note) => {
+            const frame = frameOf(note.id)
+            return (
+              <li
+                key={note.id}
+                data-video-note=""
+                className="group flex items-start leading-[20px]"
+              >
+                <VideoTime pageId={pageId} seconds={note.t} />
+                <div className="min-w-0 flex-1">
+                  {note.text ? (
+                    <div className="leading-[20px] whitespace-pre-wrap">{note.text}</div>
+                  ) : null}
+                  {frame ? (
+                    <img
+                      data-video-note-image=""
+                      src={frame}
+                      alt={t('fleet.video.frameAlt', 'Frame at {{time}}', {
+                        time: formatVideoTime(note.t)
+                      })}
+                      className={`block aspect-video w-full rounded-md bg-muted object-cover ${note.text ? 'mt-1.5' : ''}`}
+                    />
+                  ) : null}
+                </div>
+                <button
+                  type="button"
+                  aria-label={t('fleet.video.deleteNote', 'Delete note')}
+                  onClick={() => {
+                    dropFrame(note.id)
+                    remove(videoId, note.id)
+                  }}
+                  className="ml-1.5 self-start rounded p-0.5 text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-accent hover:text-accent-foreground focus-visible:opacity-100"
+                >
+                  <X className="size-3.5" />
+                </button>
+              </li>
+            )
+          })}
+        </ul>
       )}
     </div>
   )
