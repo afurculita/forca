@@ -5,6 +5,7 @@ import { Check, Pencil, Play, Plus, Search, Trash2, X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
+import { HostCombobox } from '@/components/host-picker/HostCombobox'
 import type {
   HostedTerminalQuickCommand,
   TerminalQuickCommandHost
@@ -162,19 +163,33 @@ export function SidebarCommandSheet(props: SheetProps): React.JSX.Element {
         <span>{t('fleet.sidebarCommands.hintRun', '↵ run')}</span>
         <span>{t('fleet.sidebarCommands.hintEdit', '⌘E edit')}</span>
         <span className="ml-auto flex items-center gap-1">
-          {props.hosts.map((host) => (
+          {props.hosts.length === 1 ? (
             <button
-              key={host.hostId}
               type="button"
-              onClick={() => props.onAdd(host.hostId)}
+              onClick={() => props.onAdd(props.hosts[0].hostId)}
               className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 hover:bg-foreground/10 hover:text-foreground"
             >
               <Plus className="size-3" />
-              {props.hosts.length === 1
-                ? t('fleet.sidebarCommands.new', 'New')
-                : t('fleet.sidebarCommands.newOn', 'New on {{host}}', { host: host.label })}
+              {t('fleet.sidebarCommands.new', 'New')}
             </button>
-          ))}
+          ) : props.hosts.length > 1 ? (
+            // More than one host: pick where the new command goes from the bounded host picker.
+            <HostCombobox
+              inline
+              value=""
+              notifyOnReselect
+              placeholder={t('fleet.sidebarCommands.newOnHost', 'New on…')}
+              ariaLabel={t('fleet.sidebarCommands.newOnHost', 'New on…')}
+              options={props.hosts.map((host) => ({ id: host.hostId, label: host.label }))}
+              onChange={(id) => {
+                const host = props.hosts.find((entry) => entry.hostId === id)
+                if (host) {
+                  props.onAdd(host.hostId)
+                }
+              }}
+              className="h-5 gap-1 border-0 bg-transparent px-1.5 text-[10.5px] text-muted-foreground shadow-none hover:bg-foreground/10 hover:text-foreground"
+            />
+          ) : null}
         </span>
       </div>
     </div>
