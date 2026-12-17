@@ -118,7 +118,9 @@ export const TopLevelViewSchema = lazyZodSchema(() =>
       'artifacts',
       'mobile',
       // Forca fork: the Memory page.
-      'memory'
+      'memory',
+      // Forca fork: the Links page.
+      'links'
     ])
     .transform((view) => (view === 'botTemplates' ? 'terminal' : view))
 )

@@ -197,7 +197,6 @@ export function moveLinkTo(
   const active = useAppStore.getState().activeWorktreeId
   const quiet = routing.landing === 'quiet' && active !== null && active !== target
   const tab = openTabIn(target, address, { quiet })
-  routing.setLastLanded(target)
   if (quiet && tab) {
     routing.noteQuiet({
       worktreeId: target,

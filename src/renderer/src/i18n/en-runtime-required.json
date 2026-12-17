@@ -3462,6 +3462,12 @@
       }
     },
     "linkRouting": {
+      "page": {
+        "uses_one": "{{count}}×",
+        "uses_other": "{{count}}×",
+        "workspaces_one": "{{count}} workspace",
+        "workspaces_other": "{{count}} workspaces"
+      },
       "quietCount_one": "{{count}} new link",
       "quietCount_other": "{{count}} new links"
     },

@@ -37,9 +37,14 @@ function useInstalledApps(): LinkAppsInstalled | null {
 }
 
 export function LinkAppsGroup({
-  entry
+  entry,
+  open = true,
+  action = null
 }: {
   entry: { targetSectionId: string; title: string; description: string }
+  /** Folded, only the heading shows (Settings › Links folds technical groups away). */
+  open?: boolean
+  action?: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
   const smart = useLinkRouting((state) => state.smart)
@@ -88,8 +93,13 @@ export function LinkAppsGroup({
     }
   ]
   return (
-    <SettingsGroup id={entry.targetSectionId} title={entry.title} description={entry.description}>
-      {rows.map((row) => {
+    <SettingsGroup
+      id={entry.targetSectionId}
+      title={entry.title}
+      description={entry.description}
+      action={action}
+    >
+      {(open ? rows : []).map((row) => {
         const absent = row.app !== null && installed !== null && !installed[row.app]
         return (
           <SettingsSwitchRow

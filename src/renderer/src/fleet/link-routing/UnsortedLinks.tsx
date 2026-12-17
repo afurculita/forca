@@ -93,7 +93,7 @@ function SuggestedMove({ link }: { link: UnsortedLink }): React.JSX.Element | nu
   )
 }
 
-function UnsortedRow({ link }: { link: UnsortedLink }): React.JSX.Element {
+export function UnsortedRow({ link }: { link: UnsortedLink }): React.JSX.Element {
   const t = useTranslate()
   const { host, rest } = addressParts(link.url)
   const from = link.sender

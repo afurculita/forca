@@ -57,8 +57,6 @@ function useFallbackText(fallback: LinkFallback): string {
   switch (fallback) {
     case 'on-screen':
       return t('fleet.linkRouting.try.fallbackScreen', 'the workspace on screen')
-    case 'last-link':
-      return t('fleet.linkRouting.try.fallbackLast', 'where the last link went')
     case 'link-window':
       return t('fleet.linkRouting.try.fallbackWindow', 'the link window')
     case 'unsorted':
