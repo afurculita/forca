@@ -191,6 +191,14 @@ Each step ships on its own and keeps the app working.
      button or ⌃⌘M (`fleet.room.map`; ⌘⇧M is upstream's New markdown tab). The breadcrumb's "…"
      still unfolds the path in place, as built in step 4. e2e: sixth test in `room-tree.spec.ts`.
 
+8. **Split panes in a room (LOCAL-313).** Built 2026-12-17. A room has no tab strip, so a split
+   right side lost the strip's drag between panes and its "Close split pane". Now: drag a view's
+   sidebar row onto another pane ("Move here" targets show over the room's other panes during the
+   drag, `RoomPaneDropZones.tsx`), or use ⇄ in the pane's head to pick a pane. The head's close
+   button closes its pane and its views move to the pane next to it (`closeRoomRightPane`). A pane
+   a move leaves empty closes too, as with the strip (`room-panes.ts`). These buttons show only
+   while the right side is split. e2e: seventh test in `room-tree.spec.ts`.
+
 Every step adds or updates an e2e test under `tests/e2e/fleet/`. Before a step counts as done,
 it is checked by hand in the running app.
 
