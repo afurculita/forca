@@ -1,4 +1,6 @@
 import { useAppStore } from '@/store/index'
+import type { AppState } from '@/store/types'
+import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { openQuickChat } from '../chat-rooms/quick-chat/quick-chat-launch'
 import { stepSpace, type SpaceId } from './spaces-model'
@@ -107,14 +109,32 @@ export function followActiveWorkspace(): () => void {
       useSpaces.getState().enter(space, worktreeId, Date.now())
     }
   }
-  sync(useAppStore.getState().activeWorktreeId)
-  return useAppStore.subscribe((state, previous) => {
+  let previous = followedFields(useAppStore.getState())
+  sync(previous.activeWorktreeId)
+  return subscribeAppStoreKeys(FOLLOWED_KEYS, () => {
+    const state = followedFields(useAppStore.getState())
+    const before = previous
+    previous = state
     const catalogArrived =
-      useSpaces.getState().current === null && spaceCatalog(state) !== spaceCatalog(previous)
-    if (state.activeWorktreeId !== previous.activeWorktreeId || catalogArrived) {
+      useSpaces.getState().current === null && spaceCatalog(state) !== spaceCatalog(before)
+    if (state.activeWorktreeId !== before.activeWorktreeId || catalogArrived) {
       sync(state.activeWorktreeId)
     }
   })
+}
+
+// The active workspace and every field the space catalog is built from.
+const FOLLOWED_KEYS = [
+  'activeWorktreeId',
+  'repos',
+  'projectGroups',
+  'worktreesByRepo',
+  'folderWorkspaces'
+] as const
+
+function followedFields(state: AppState): Pick<AppState, (typeof FOLLOWED_KEYS)[number]> {
+  const { activeWorktreeId, repos, projectGroups, worktreesByRepo, folderWorkspaces } = state
+  return { activeWorktreeId, repos, projectGroups, worktreesByRepo, folderWorkspaces }
 }
 
 /** Projects still on the default grey get distinct palette colours, as the colour picker sets them. */
@@ -137,7 +157,7 @@ export function setSpacesOn(on: boolean): void {
 /** A project added while spaces mode is on gets its own colour too. */
 export function colorNewProjects(): () => void {
   let known: Set<string> | null = null
-  const check = (state: ReturnType<typeof useAppStore.getState>): void => {
+  const check = (state: AppState): void => {
     if (!state.workspaceSessionReady) {
       return
     }
@@ -152,12 +172,16 @@ export function colorNewProjects(): () => void {
       colorGreySpaces(new Set(added))
     }
   }
-  check(useAppStore.getState())
-  return useAppStore.subscribe((state, previous) => {
-    if (
-      state.repos !== previous.repos ||
-      state.workspaceSessionReady !== previous.workspaceSessionReady
-    ) {
+  const initial = useAppStore.getState()
+  let repos = initial.repos
+  let ready = initial.workspaceSessionReady
+  check(initial)
+  return subscribeAppStoreKeys(['repos', 'workspaceSessionReady'], () => {
+    const state = useAppStore.getState()
+    const changed = state.repos !== repos || state.workspaceSessionReady !== ready
+    repos = state.repos
+    ready = state.workspaceSessionReady
+    if (changed) {
       check(state)
     }
   })

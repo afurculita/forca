@@ -12,7 +12,7 @@ import { createTerminalQuickCommandDraft } from '@/components/terminal-quick-com
 import { getTerminalQuickCommandHostPromptMaxLength } from '@/lib/terminal/quick-commands/terminal-quick-command-host-prompt-limit'
 import { useShortcutKeyComboDetails } from '@/lib/keyboard/useShortcutLabel'
 import type { HostedTerminalQuickCommand } from '@/lib/terminal/quick-commands/use-terminal-quick-command-hosts'
-import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
+import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
@@ -94,9 +94,10 @@ export function SidebarCommands(): React.JSX.Element | null {
     onOpenChange: openSheet
   })
 
-  const promptMaxLength = useAppStoreWithHostStatuses((_state, statuses) =>
-    editor ? getTerminalQuickCommandHostPromptMaxLength(statuses, editor.hostId) : undefined
-  )
+  const runtimeStatuses = useRuntimeStatusByEnvironmentId()
+  const promptMaxLength = editor
+    ? getTerminalQuickCommandHostPromptMaxLength(runtimeStatuses, editor.hostId)
+    : undefined
   if (!commands.repoId) {
     return null
   }

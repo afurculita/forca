@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { chatChips, oneLineChips, type ChatChip } from './chat-chips-model'
@@ -41,9 +41,12 @@ function ChatTabChipList({
   trailing?: ChatTabChipsTrailing
 }): React.JSX.Element | null {
   const { worktreeId, tabId: chatTabId } = chatTab
-  const tabs = useAppStore((s) => s.unifiedTabsByWorktree[worktreeId])
-  const browserTabs = useAppStore((s) => s.browserTabsByWorktree[worktreeId])
-  const groups = useAppStore((s) => s.groupsByWorktree[worktreeId])
+  const tabs = useAppStoreKey('unifiedTabsByWorktree', (byWorktree) => byWorktree[worktreeId])
+  const browserTabs = useAppStoreKey(
+    'browserTabsByWorktree',
+    (byWorktree) => byWorktree[worktreeId]
+  )
+  const groups = useAppStoreKey('groupsByWorktree', (byWorktree) => byWorktree[worktreeId])
   const owners = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId))
   const chatTabEntry = tabs?.find((tab) => tab.id === chatTabId)
   const chat = chatTabEntry ? chatKeyForTab(chatTabEntry) : null

@@ -1,7 +1,7 @@
 // Forca fork: one task in the Tasks overview, with its goal, project and live work.
 import { GitPullRequest } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { useAppStore } from '@/store'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
 import { selectWorktreeCardReviewState } from '@/components/sidebar/workspace-card/review/worktree-card-review-resolution'
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
@@ -29,8 +29,12 @@ export function WorkChip({
   worktree: Worktree
   status: WorktreeStatus | undefined
 }): React.JSX.Element {
-  const repo = useAppStore((s) => s.repos.find((candidate) => candidate.id === worktree.repoId))
-  const review = useAppStore((s) => selectWorktreeCardReviewState(s, worktree, repo))
+  const repo = useAppStoreKey('repos', (repos) =>
+    repos.find((candidate) => candidate.id === worktree.repoId)
+  )
+  const review = useAppStoreFields(['hostedReviewCache', 'prCache', 'settings'], (state) =>
+    selectWorktreeCardReviewState(state, worktree, repo)
+  )
   const agent = agentStateLabel(status)
   return (
     <button

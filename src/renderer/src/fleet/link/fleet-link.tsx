@@ -9,6 +9,7 @@ import { buildAppFontFamily } from '../../app-shell/appearance/app-font-family'
 import { getOrCreateRendererRoot } from '../../app-shell/startup/react-renderer-root'
 import { I18nProvider } from '../../i18n/I18nProvider'
 import { useAppStore } from '../../store/index'
+import { useAppStoreKey } from '../../store/use-app-store-keys'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { LinkWindowApp } from './LinkWindowApp'
 
@@ -33,7 +34,7 @@ applyStartupAppTheme(startupSettings)
 applyFonts(startupSettings)
 
 function SettingsSync(): null {
-  const settings = useAppStore((state) => state.settings)
+  const settings = useAppStoreKey('settings')
   useAppThemePaint()
   useEffect(() => {
     const offChanged = window.api.settings.onChanged((updates) => {

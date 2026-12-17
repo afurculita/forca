@@ -1,10 +1,11 @@
-import { useAppStore } from '@/store'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { ProfileDot, useProfileName } from './ProfileDot'
 import { useForcaProfiles } from './profile-store'
 import { useContainer } from '../containers/container-store'
 import { ContainerTabIndicator } from '../containers/ContainerTabIndicator'
 import {
   inheritedProfileId,
+  PROFILE_INHERITANCE_FIELDS,
   tabProfileId,
   worktreeUsesDesktopProfiles
 } from './profile-inheritance'
@@ -19,7 +20,7 @@ export function ProfileTabDot({
   tab: { worktreeId: string; sessionProfileId?: string | null; clientHost?: unknown }
 }): React.JSX.Element | null {
   const picks = useForcaProfiles((state) => state.workspacePicks)
-  const ownProfile = useAppStore((state) => {
+  const ownProfile = useAppStoreFields(PROFILE_INHERITANCE_FIELDS, (state) => {
     // A paired host's tabs use that host's profiles, which this computer cannot compare.
     if (tab.clientHost || !worktreeUsesDesktopProfiles(state, tab.worktreeId)) {
       return null

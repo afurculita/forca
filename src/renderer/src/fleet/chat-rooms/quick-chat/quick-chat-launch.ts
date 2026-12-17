@@ -1,5 +1,6 @@
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
+import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import type { AppState } from '@/store/types'
 import { translate } from '@/i18n/i18n'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
@@ -111,8 +112,8 @@ function whenNewChat(
     done(now.chat, now.tabId)
     return
   }
-  const stop = useAppStore.subscribe((state) => {
-    const found = find(state)
+  const stop = subscribeAppStoreKeys(['unifiedTabsByWorktree'], () => {
+    const found = find(useAppStore.getState())
     if (found) {
       finish()
       done(found.chat, found.tabId)

@@ -2,7 +2,7 @@
 // its own worktree (fleet/plans/chat-worktrees.md, phase 2).
 import { useState } from 'react'
 import { Check, ChevronDown, Copy, Folder, GitBranchPlus, GitMerge, Undo2 } from 'lucide-react'
-import { useAppStore } from '@/store'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import {
@@ -12,19 +12,19 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { canBranchChatWorktree } from './chat-worktree-launch'
+import { BRANCH_SOURCE_KEYS, canBranchChatWorktree } from './chat-worktree-launch'
 import { useChatCanContinueElsewhere, useChatIsEmpty } from './chat-empty-registry'
 import {
   continueChatInParent,
   moveChatBackToParent,
   moveChatToOwnWorktree
 } from './move-chat-to-worktree'
-import { mergeIntoParent, mergeParentName } from './merge-into-parent-action'
+import { MERGE_PARENT_KEYS, mergeIntoParent, mergeParentName } from './merge-into-parent-action'
 
 /** True when an empty chat here can move into its own worktree. */
 function useCanMove(terminalTabId: string, worktreeId: string | undefined, isWorking: boolean) {
   const empty = useChatIsEmpty(terminalTabId)
-  const canBranch = useAppStore((state) =>
+  const canBranch = useAppStoreFields(BRANCH_SOURCE_KEYS, (state) =>
     worktreeId ? canBranchChatWorktree(state, worktreeId) : false
   )
   return empty && !isWorking && canBranch
@@ -38,7 +38,9 @@ export function useChatWorkspaceMenuShown(
   isWorking: boolean
 ): boolean {
   const canMove = useCanMove(terminalTabId, worktreeId, isWorking)
-  const parentName = useAppStore((state) => mergeParentName(state, worktreeId))
+  const parentName = useAppStoreFields(MERGE_PARENT_KEYS, (state) =>
+    mergeParentName(state, worktreeId)
+  )
   return canMove || parentName !== null
 }
 
@@ -63,7 +65,9 @@ export function ChatWorkspaceMenu({
   const t = useTranslate()
   const [moving, setMoving] = useState(false)
   const canMove = useCanMove(terminalTabId, worktreeId, isWorking)
-  const parentName = useAppStore((state) => mergeParentName(state, worktreeId))
+  const parentName = useAppStoreFields(MERGE_PARENT_KEYS, (state) =>
+    mergeParentName(state, worktreeId)
+  )
   const empty = useChatIsEmpty(terminalTabId)
   // An empty chat in a chat worktree goes back to its parent instead of nesting deeper.
   const canMoveBack = empty && !isWorking && parentName !== null

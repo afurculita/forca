@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { resolveWorktreeDisplayName } from '@/lib/workspace/display/worktree-default-display-name'
 import type {
   BrowserNewTabImportTarget,
@@ -70,8 +70,8 @@ export function FleetBrowserNewTabLayout({
   )
   const hasPins = useFleetPins((s) => visiblePins(s.pins, scope).length > 0)
   const hasAgentLinks = useWorkspaceAgentLinks(worktree.id).length > 0
-  const sshLabel = useAppStore((s) =>
-    repo?.connectionId ? (s.sshTargetLabels.get(repo.connectionId) ?? repo.connectionId) : null
+  const sshLabel = useAppStoreKey('sshTargetLabels', (labels) =>
+    repo?.connectionId ? (labels.get(repo.connectionId) ?? repo.connectionId) : null
   )
 
   const workspaceName = resolveWorktreeDisplayName(worktree)

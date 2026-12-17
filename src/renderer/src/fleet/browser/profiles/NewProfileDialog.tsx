@@ -8,7 +8,7 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
-import { useAppStore } from '@/store'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import {
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId
@@ -29,7 +29,7 @@ function NewProfileForm({
   onDone: () => void
 }): React.JSX.Element {
   const existingLook = useProfileLook(target.kind === 'existing' ? target.profileId : '')
-  const workspaceName = useAppStore((state) =>
+  const workspaceName = useAppStoreFields(['folderWorkspaces', 'worktreesByRepo'], (state) =>
     target.kind === 'new' && target.worktreeId
       ? worktreeDisplayName(state, target.worktreeId)
       : null
@@ -37,7 +37,8 @@ function NewProfileForm({
   const lastStart = useForcaProfiles((state) => state.lastStart)
   // Copying and importing fill this computer's own jars; other hosts' profiles start empty.
   // Settings mirrors one host's list by reference; when it is this computer's, Settings shows local.
-  const settingsShowsLocal = useAppStore(
+  const settingsShowsLocal = useAppStoreFields(
+    ['browserSessionProfiles', 'browserSessionProfilesByHostId'],
     (state) =>
       state.browserSessionProfiles === state.browserSessionProfilesByHostId[LOCAL_EXECUTION_HOST_ID]
   )

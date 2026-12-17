@@ -7,7 +7,7 @@ import {
   DropdownMenuSeparator
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
-import { useAppStore } from '@/store'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
 import { ProfileDot, useProfileName } from './ProfileDot'
 import { localBrowserProfiles } from './profile-inheritance'
@@ -31,7 +31,7 @@ export function openBrowserProfileSettings(): void {
 
 /** This computer's profiles in display order (Default first), with Forca names. */
 export function usePickerProfiles(): { id: string; name: string }[] {
-  const allProfiles = useAppStore(localBrowserProfiles)
+  const allProfiles = useAppStoreFields(['browserSessionProfilesByHostId'], localBrowserProfiles)
   const containerIds = useContainerIds()
   const profiles = withoutContainers(allProfiles, containerIds)
   const looks = useForcaProfiles((state) => state.looks)

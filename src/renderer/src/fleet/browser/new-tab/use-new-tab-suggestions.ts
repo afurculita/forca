@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useNow } from '@/lib/window-activity/use-now'
 import {
   historyHost,
@@ -21,7 +21,7 @@ export type NewTabSuggestions = {
 
 /** Suggested tiles (this project's visits first, then global history) without pinned sites. */
 export function useNewTabSuggestions(scope: string | null, tiles: number): NewTabSuggestions {
-  const history = useAppStore((s) => s.browserUrlHistory)
+  const history = useAppStoreKey('browserUrlHistory')
   const allPins = useFleetPins((s) => s.pins)
   const visits = useFleetVisitLog((s) => (scope ? s.log[scope] : undefined))
   // Recency weights only need to move every few minutes.

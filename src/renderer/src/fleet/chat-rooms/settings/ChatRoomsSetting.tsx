@@ -1,5 +1,5 @@
 import React from 'react'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { SettingsGroup } from '@/components/settings/section-layout/SettingsGroup'
 import { SearchableSetting } from '@/components/settings/section-layout/SearchableSetting'
@@ -23,7 +23,7 @@ export function ChatRoomsSetting({
   forceVisible?: boolean
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const query = useAppStore((state) => state.settingsSearchQuery)
+  const query = useAppStoreKey('settingsSearchQuery')
   const runDefault = useChatRunDefault()
   const offerOff = useChatRoomStart((state) => state.offer.off)
   const chipsStyle = useChatChipsStyle((state) => state.style)

@@ -19,7 +19,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   PANE_TAB_KIND_LABELS,
   PANE_TAB_KINDS,
@@ -41,7 +41,10 @@ function useAllowedKinds(groupId: string): readonly PaneTabKind[] | null {
 }
 
 function useIsSplit(worktreeId: string): boolean {
-  return useAppStore((state) => (state.groupsByWorktree[worktreeId]?.length ?? 0) > 1)
+  return useAppStoreKey(
+    'groupsByWorktree',
+    (groupsByWorktree) => (groupsByWorktree[worktreeId]?.length ?? 0) > 1
+  )
 }
 
 function PaneAllowedTabsItems({ groupId }: { groupId: string }): React.JSX.Element {

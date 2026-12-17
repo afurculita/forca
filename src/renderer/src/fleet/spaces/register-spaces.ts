@@ -4,6 +4,7 @@ import { colorNewProjects, followActiveWorkspace, stepFleetSpace } from './space
 import { registerSpaceSleep, sleepLeftSpaces } from './space-sleep'
 import { useSpaces } from './spaces-store'
 import { useAppStore } from '@/store/index'
+import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { landOutsideLink } from '../link-routing/land-link'
 import { ensurePersonalSpace } from './personal-space'
 import { useSpaceRecords } from './space-records-store'
@@ -54,8 +55,8 @@ function personalOnFirstRun(): () => void {
   if (check(useAppStore.getState())) {
     return () => {}
   }
-  const stop = useAppStore.subscribe((state) => {
-    if (check(state)) {
+  const stop = subscribeAppStoreKeys(['workspaceSessionReady', 'repos'], () => {
+    if (check(useAppStore.getState())) {
       stop()
     }
   })

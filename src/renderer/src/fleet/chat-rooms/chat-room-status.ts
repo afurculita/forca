@@ -1,4 +1,4 @@
-import { useAppStore } from '@/store/index'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import type { AgentStatusState } from '../../../../shared/agent-status/contracts/agent-status-types'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 
@@ -41,7 +41,9 @@ function newestTabStatus(
 export function useTabAgentState(
   tab: Pick<Tab, 'id' | 'entityId'> | null
 ): AgentStatusState | null {
-  return useAppStore((state) => (tab ? tabAgentState(state.agentStatusByPaneKey, tab) : null))
+  return useAppStoreKey('agentStatusByPaneKey', (statuses) =>
+    tab ? tabAgentState(statuses, tab) : null
+  )
 }
 
 /**
@@ -51,7 +53,7 @@ export function useTabAgentState(
 export function useTabRunning(
   tab: Pick<Tab, 'id' | 'entityId' | 'contentType' | 'worktreeId'>
 ): boolean {
-  return useAppStore((state) => {
+  return useAppStoreFields(['browserTabsByWorktree', 'agentStatusByPaneKey'], (state) => {
     if (tab.contentType === 'browser') {
       return (
         state.browserTabsByWorktree[tab.worktreeId]?.find((page) => page.id === tab.entityId)

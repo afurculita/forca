@@ -1,4 +1,5 @@
 import { useAppStore } from '@/store/index'
+import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import type { AppState } from '@/store/types'
 import { currentChatRoomView, selectChatRoomTab } from './chat-room-actions'
 import { stepTabId, type ChatRoomView } from './chat-room-model'
@@ -72,13 +73,9 @@ export function toggleFleetRoomView(): boolean {
 /** Window only: each room's history of views looked at. */
 const histories = new Map<ChatKey, RoomHistory>()
 
-function recordShownView(state: AppState, previous: AppState): void {
-  if (
-    state.groupsByWorktree === previous.groupsByWorktree &&
-    state.activeWorktreeId === previous.activeWorktreeId
-  ) {
-    return
-  }
+// Runs only when the panes or the workspace on screen change (registerRoomHistory's keys).
+function recordShownView(): void {
+  const state = useAppStore.getState()
   const view = state.activeWorktreeId ? currentChatRoomView(state.activeWorktreeId) : null
   const shown = view ? shownInRoom(state, view) : null
   if (view && shown) {
@@ -110,7 +107,7 @@ export function stepFleetRoomHistory(direction: 1 | -1): boolean {
 
 /** Starts recording what each room shows. */
 export function registerRoomHistory(): () => void {
-  return useAppStore.subscribe(recordShownView)
+  return subscribeAppStoreKeys(['groupsByWorktree', 'activeWorktreeId'], recordShownView)
 }
 
 /**

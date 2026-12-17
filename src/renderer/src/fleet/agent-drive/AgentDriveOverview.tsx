@@ -13,6 +13,8 @@ import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-
 import { useTranslate } from '@/i18n/use-translate'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { useAppStore } from '@/store/index'
+import type { AppState } from '@/store/types'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { selectChatRoomTab } from '../chat-rooms/chat-room-actions'
 import { findBrowserPageTab } from '../chat-rooms/tab-owner-resolve'
 import { useShallow } from '@/store/shallow'
@@ -31,6 +33,8 @@ import './agent-drive.css'
 // every page an agent drives or just drove, in every room, with a live picture of each.
 
 const THUMB_REFRESH_MS = 2_000
+
+type PageInfoField = 'browserTabsByWorktree' | 'browserPagesByWorkspace' | 'unifiedTabsByWorktree'
 const THUMB_WIDTH = 360
 
 const useOverviewOpen = create<{
@@ -127,8 +131,9 @@ function PageCard({
   const thumb = useLiveThumbnail(page.pageId)
   const now = useAgentDrive((store) => store.now)
   const drive = useFleetAgentDrive([page.pageId])
-  const info = useAppStore(
-    useShallow((state) => {
+  const info = useAppStoreFields(
+    ['browserTabsByWorktree', 'browserPagesByWorkspace', 'unifiedTabsByWorktree'],
+    useShallow((state: Pick<AppState, PageInfoField>) => {
       const found = findBrowserPageTab(state, page.pageId)
       if (!found) {
         return null

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { LayoutPanelLeft, X } from 'lucide-react'
-import { useAppStore } from '@/store/index'
-import { useShallow } from '@/store/shallow'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { Button } from '@/components/ui/button'
 import { useTranslate, useIntlLocale } from '@/i18n/use-translate'
 import type { NativeChatComposerProps } from '@/components/native-chat/composer/native-chat-composer-types'
@@ -89,15 +88,11 @@ export function ChatRoomComposerTop({
 function useTabCountsPhrase(worktreeId: string, ids: readonly string[]): string {
   const intlLocale = useIntlLocale()
   const t = useTranslate()
-  const kinds = useAppStore(
-    useShallow((s) => {
-      const tabs = s.unifiedTabsByWorktree[worktreeId] ?? []
-      return ids.flatMap((id): TabContentType[] => {
-        const tab = tabs.find((entry) => entry.id === id)
-        return tab ? [tab.contentType] : []
-      })
-    })
-  )
+  const tabs = useAppStoreKey('unifiedTabsByWorktree', (byWorktree) => byWorktree[worktreeId])
+  const kinds = ids.flatMap((id): TabContentType[] => {
+    const tab = tabs?.find((entry) => entry.id === id)
+    return tab ? [tab.contentType] : []
+  })
   const word = (section: RoomTabSection, count: number): string => {
     switch (section) {
       case 'pages':

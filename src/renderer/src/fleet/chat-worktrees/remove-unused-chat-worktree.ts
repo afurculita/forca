@@ -2,6 +2,7 @@
 // (fleet/plans/chat-worktrees.md, moving back).
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
+import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { translate } from '@/i18n/i18n'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
@@ -19,7 +20,7 @@ function whenNoTabs(worktreeId: string): Promise<boolean> {
     return Promise.resolve(true)
   }
   return new Promise((resolve) => {
-    const stop = useAppStore.subscribe(() => {
+    const stop = subscribeAppStoreKeys(['unifiedTabsByWorktree'], () => {
       if (empty()) {
         finish(true)
       }

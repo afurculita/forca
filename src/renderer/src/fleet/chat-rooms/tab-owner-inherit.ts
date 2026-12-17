@@ -1,4 +1,5 @@
 import { useAppStore } from '@/store/index'
+import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import type { AppState } from '@/store/types'
 import { workspaceOwners, type TabOwnerLink } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
@@ -51,7 +52,7 @@ export function whenBrowserStripTab(
   browserTabId: string,
   then: (tabId: string) => void
 ): void {
-  const tryLink = (state: AppState): boolean => {
+  const tryLink = (state: Pick<AppState, 'unifiedTabsByWorktree'>): boolean => {
     const tab = state.unifiedTabsByWorktree[worktreeId]?.find(
       (entry) => entry.contentType === 'browser' && entry.entityId === browserTabId
     )
@@ -64,8 +65,8 @@ export function whenBrowserStripTab(
     return
   }
   let timer: ReturnType<typeof setTimeout> | null = null
-  const stop = useAppStore.subscribe((state) => {
-    if (tryLink(state)) {
+  const stop = subscribeAppStoreKeys(['unifiedTabsByWorktree'], () => {
+    if (tryLink(useAppStore.getState())) {
       stop()
       if (timer !== null) {
         clearTimeout(timer)

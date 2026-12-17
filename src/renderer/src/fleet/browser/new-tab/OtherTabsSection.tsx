@@ -3,6 +3,7 @@ import { ChevronRight, Clock } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { BrowserFavicon } from '@/components/browser-pane/describe-page/browser-favicon'
 import { BrowserNewTabRow } from '@/components/browser-pane/new-tab/browser-new-tab-row'
 import { isBlankBrowserUrl } from '@/lib/browser/palette/browser-palette-search'
@@ -39,10 +40,25 @@ function otherWorkspaceTabs(
     .slice(0, MAX_OTHER_TABS)
 }
 
+/** Recomputes only when the tabs record changes, so the list keeps its identity between reads. */
+function createOtherWorkspaceTabsSelector(
+  worktreeId: string
+): (tabsByWorktree: Readonly<Record<string, BrowserWorkspace[]>>) => OtherTab[] {
+  let lastTabsByWorktree: Readonly<Record<string, BrowserWorkspace[]>> | null = null
+  let lastTabs: OtherTab[] = []
+  return (tabsByWorktree) => {
+    if (tabsByWorktree !== lastTabsByWorktree) {
+      lastTabsByWorktree = tabsByWorktree
+      lastTabs = otherWorkspaceTabs(tabsByWorktree, worktreeId)
+    }
+    return lastTabs
+  }
+}
+
 function useOtherWorkspaceTabs(worktreeId: string): OtherTab[] {
-  // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- lists every other workspace's tabs.
-  const tabsByWorktree = useAppStore((s) => s.browserTabsByWorktree)
-  return useMemo(() => otherWorkspaceTabs(tabsByWorktree, worktreeId), [tabsByWorktree, worktreeId])
+  // Lists every other workspace's tabs, so it wakes on any change to the tabs record.
+  const select = useMemo(() => createOtherWorkspaceTabsSelector(worktreeId), [worktreeId])
+  return useAppStoreKey('browserTabsByWorktree', select)
 }
 
 export function hostAndPath(url: string): string {
@@ -66,7 +82,10 @@ export function OtherTabsSection({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const others = useOtherWorkspaceTabs(worktreeId)
-  const closedAll = useAppStore((s) => s.recentlyClosedBrowserTabsByWorktree[worktreeId])
+  const closedAll = useAppStoreKey(
+    'recentlyClosedBrowserTabsByWorktree',
+    (byWorktree) => byWorktree[worktreeId]
+  )
   const closed = showClosed
     ? (closedAll ?? [])
         .filter((entry) => !isBlankBrowserUrl(entry.workspace.url))

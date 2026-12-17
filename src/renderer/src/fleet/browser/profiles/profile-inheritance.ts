@@ -1,5 +1,6 @@
 import type { AppState } from '@/store/types'
 import { getExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
+import { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
 import { getRepoBrowserProfileId } from '@/store/slices/browser/profiles/browser-new-tab-profile'
 import { getDefaultBrowserProfileForHost } from '@/store/slices/browser/hosts/browser-host-state'
 import type { BrowserSessionProfile } from '../../../../../shared/browser/workspaces/browser-workspace-types'
@@ -19,13 +20,24 @@ export const LOCAL_PROFILES_HOST = LOCAL_EXECUTION_HOST_ID
 
 const NO_PROFILES: BrowserSessionProfile[] = []
 
+type OwnerState = Pick<AppState, (typeof workspaceOwnerKeys)[number]>
+
+/** Every store field the helpers below read, including upstream getRepoBrowserProfileId. */
+export const PROFILE_INHERITANCE_FIELDS = [
+  ...workspaceOwnerKeys,
+  'browserSessionProfilesByHostId'
+] as const
+type ProfileInheritanceState = Pick<AppState, (typeof PROFILE_INHERITANCE_FIELDS)[number]>
+
 /** This computer's profiles; local and SSH pages render in them. */
-export function localBrowserProfiles(state: AppState): BrowserSessionProfile[] {
+export function localBrowserProfiles(
+  state: Pick<AppState, 'browserSessionProfilesByHostId'>
+): BrowserSessionProfile[] {
   return state.browserSessionProfilesByHostId[LOCAL_EXECUTION_HOST_ID] ?? NO_PROFILES
 }
 
 /** True for local and SSH workspaces. A paired host's pages use that host's own profiles. */
-export function worktreeUsesDesktopProfiles(state: AppState, worktreeId: string): boolean {
+export function worktreeUsesDesktopProfiles(state: OwnerState, worktreeId: string): boolean {
   const kind = parseExecutionHostId(getExecutionHostIdForWorktree(state, worktreeId))?.kind
   return kind === 'local' || kind === 'ssh'
 }
@@ -35,7 +47,10 @@ export function worktreeUsesDesktopProfiles(state: AppState, worktreeId: string)
  * own profile under the per-project or per-workspace setting, else the default. Null while a
  * managed profile is still being made.
  */
-export function projectDefaultProfileId(state: AppState, worktreeId: string): string | null {
+export function projectDefaultProfileId(
+  state: ProfileInheritanceState,
+  worktreeId: string
+): string | null {
   const hostId = getExecutionHostIdForWorktree(state, worktreeId)
   const repoPick = getRepoBrowserProfileId(state, worktreeId, hostId)
   if (repoPick !== undefined) {
@@ -56,7 +71,7 @@ export function projectDefaultProfileId(state: AppState, worktreeId: string): st
 /** The profile this workspace's tabs follow unless a tab has its own. */
 /** The workspace's own pick, if it still names a profile; undefined when it follows its project. */
 export function workspacePickFor(
-  state: AppState,
+  state: ProfileInheritanceState,
   worktreeId: string,
   picks: Readonly<Record<string, string>>
 ): string | undefined {
@@ -72,7 +87,7 @@ export function workspacePickFor(
  * the project default. Pass the fork store's picks so callers re-render when they change.
  */
 export function inheritedProfileId(
-  state: AppState,
+  state: ProfileInheritanceState,
   worktreeId: string,
   picks: Readonly<Record<string, string>>
 ): string | null {

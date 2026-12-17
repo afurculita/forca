@@ -1,4 +1,5 @@
 import { useAppStore } from '@/store/index'
+import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import type { AppState } from '@/store/types'
 import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import { sideGroupPlacement } from '@/lib/browser/documents/side-group-placement'
@@ -81,7 +82,7 @@ function onNextNewTab(
   before: ReadonlySet<string>,
   found: (tab: Tab) => void
 ): void {
-  const pick = (state: AppState): Tab | undefined =>
+  const pick = (state: Pick<AppState, 'unifiedTabsByWorktree'>): Tab | undefined =>
     (state.unifiedTabsByWorktree[worktreeId] ?? []).find(
       (tab) => tab.contentType === kind && !before.has(tab.id)
     )
@@ -91,8 +92,8 @@ function onNextNewTab(
     return
   }
   let timer: ReturnType<typeof setTimeout> | null = null
-  const stop = useAppStore.subscribe((state) => {
-    const tab = pick(state)
+  const stop = subscribeAppStoreKeys(['unifiedTabsByWorktree'], () => {
+    const tab = pick(useAppStore.getState())
     if (tab) {
       stop()
       if (timer !== null) {

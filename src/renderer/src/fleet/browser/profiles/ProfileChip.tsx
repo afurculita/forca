@@ -6,7 +6,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
-import { useAppStore } from '@/store'
+import { useAppStoreEntry } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
 import { ProfileDot, useProfileName } from './ProfileDot'
 import { ProfilePickerItems } from './ProfilePicker'
@@ -47,8 +47,8 @@ export function ProfileChip({
 }): React.JSX.Element | null {
   const wrapRef = useRef<HTMLSpanElement>(null)
   const narrow = useIsNarrow(wrapRef)
-  const tabProfile = useAppStore((state) => {
-    const tab = state.browserTabsByWorktree[worktreeId]?.find((entry) => entry.id === browserTabId)
+  const tabProfile = useAppStoreEntry('browserTabsByWorktree', worktreeId, (tabs) => {
+    const tab = tabs?.find((entry) => entry.id === browserTabId)
     return tab ? tabProfileId(tab) : null
   })
   const { usesDesktopProfiles, pick, inherited } = useWorkspaceProfiles(worktreeId)

@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { tabGroupBodyAnchorName } from '@/components/tab-group/retained-pane/tab-group-body-anchor'
 import { useChatRooms } from './chat-room-store'
 import type { ChatRoomView } from './chat-room-model'
@@ -82,15 +82,16 @@ function FoldedSideAnchor({ groupId }: { groupId: string }): React.JSX.Element {
 
 function ChatRoomCover({ view }: { view: ChatRoomView }): React.JSX.Element | null {
   const owned = useChatOpenTabIds(view.worktreeId, view.chat)
-  const live = useAppStore((state) => {
-    const tabs = state.unifiedTabsByWorktree[view.worktreeId] ?? []
+  const live = useAppStoreKey('unifiedTabsByWorktree', (byWorktree) => {
+    const tabs = byWorktree[view.worktreeId] ?? []
     return owned.filter((id) => tabs.some((tab) => tab.id === id)).join('\0')
   })
   const liveIds = useMemo(() => (live ? live.split('\0') : []), [live])
-  const activeRight = useAppStore(
-    (state) =>
-      state.groupsByWorktree[view.worktreeId]?.find((group) => group.id === view.right)
-        ?.activeTabId ?? null
+  const activeRight = useAppStoreKey(
+    'groupsByWorktree',
+    (groupsByWorktree) =>
+      groupsByWorktree[view.worktreeId]?.find((group) => group.id === view.right)?.activeTabId ??
+      null
   )
   const allTabs = useChatRooms((s) => s.allTabsFor === view.worktreeId)
   if (!allTabs || liveIds.length === 0) {

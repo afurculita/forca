@@ -1,15 +1,13 @@
 import React from 'react'
 import { Folder, FolderGit2, Pin } from 'lucide-react'
-import { useAppStore } from '@/store/index'
 import { cn } from '@/lib/class-names'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
-import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import WorktreeContextMenu from '@/components/sidebar/workspace-actions/context-menu/WorktreeContextMenu'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 import type { SpaceWorkspace } from './space-workspaces'
 import { isWaitingForYou } from './spaces-model'
-import type { SpaceInfo } from './space-data'
+import { useFoundWorktree, type SpaceInfo } from './space-data'
 import { SpaceSquare } from './SpaceIcon'
 import { ActivityBadges, activityLabel } from './SpaceBadges'
 import type { SpaceActivity } from './space-activity'
@@ -122,7 +120,7 @@ export function WorkspaceRow({
   active: boolean
   cursor: boolean
 }): React.JSX.Element {
-  const record = useAppStore((state) => findWorktreeById(state, worktree.id))
+  const record = useFoundWorktree(worktree.id)
   const mine = chats.filter((row) => row.tab.worktreeId === worktree.id)
   const state = chatState(mine)
   const row = (

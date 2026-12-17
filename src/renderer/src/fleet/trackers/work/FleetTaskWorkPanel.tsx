@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { ArrowUpRight, GitPullRequest } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { useAppStore } from '@/store'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { useWorktreeActivityStatuses } from '@/components/sidebar/workspace-card/activity/use-worktree-activity-statuses'
 import { selectWorktreeCardReviewState } from '@/components/sidebar/workspace-card/review/worktree-card-review-resolution'
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
@@ -12,7 +12,6 @@ import type { Worktree } from '../../../../../shared/worktree/types'
 import type { WorktreeStatus } from '../../../../../shared/worktree/row-display/worktree-status-rollup'
 import type { FleetTaskSummary } from '../../../../../shared/fleet/trackers/tracker-types'
 import { itemLinksTask, linkedFleetItems } from './fleet-task-links'
-import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 
 type Tone = 'warning' | 'success' | 'destructive' | 'secondary' | 'outline'
 
@@ -46,7 +45,7 @@ const PR_LABEL: Record<string, string> = {
 
 /** Workspaces that link this task, archived ones last. */
 export function useTaskWorkspaces(task: Pick<FleetTaskSummary, 'ref' | 'url'>): Worktree[] {
-  const worktreesByRepo = useAppStore(selectWorktreesByRepo)
+  const worktreesByRepo = useAppStoreKey('worktreesByRepo')
   return useMemo(
     () =>
       Object.values(worktreesByRepo)
@@ -68,8 +67,12 @@ function WorkRow({
   worktree: Worktree
   status: WorktreeStatus | undefined
 }): React.JSX.Element {
-  const repo = useAppStore((s) => s.repos.find((candidate) => candidate.id === worktree.repoId))
-  const review = useAppStore((s) => selectWorktreeCardReviewState(s, worktree, repo))
+  const repo = useAppStoreKey('repos', (repos) =>
+    repos.find((candidate) => candidate.id === worktree.repoId)
+  )
+  const review = useAppStoreFields(['hostedReviewCache', 'prCache', 'settings'], (state) =>
+    selectWorktreeCardReviewState(state, worktree, repo)
+  )
   const agent = agentStateLabel(status)
   return (
     <li className="flex items-center gap-2 px-3 py-2 text-sm">

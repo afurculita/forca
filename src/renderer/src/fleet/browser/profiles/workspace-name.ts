@@ -7,7 +7,10 @@ import {
 import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 
 /** The name the sidebar shows for a workspace or folder. */
-export function worktreeDisplayName(state: AppState, worktreeId: string): string {
+export function worktreeDisplayName(
+  state: Pick<AppState, 'folderWorkspaces' | 'worktreesByRepo'>,
+  worktreeId: string
+): string {
   const scope = parseWorkspaceKey(worktreeId)
   return (
     (scope?.type === 'folder'

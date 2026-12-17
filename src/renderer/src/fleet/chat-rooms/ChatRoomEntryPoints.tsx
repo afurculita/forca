@@ -1,6 +1,6 @@
 import { useContext } from 'react'
 import { LayoutPanelLeft, MessageSquare } from 'lucide-react'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
@@ -59,8 +59,8 @@ export function ChatRoomMenuItem({ tabId }: { tabId?: string }): React.JSX.Eleme
   const t = useTranslate()
   const viewTab = useContext(NativeChatViewTabContext)
   const id = tabId ?? viewTab?.tabId
-  const chat = useAppStore((state) => {
-    const found = findOwnTab(state.unifiedTabsByWorktree, (entry) => entry.id === id)
+  const chat = useAppStoreKey('unifiedTabsByWorktree', (byWorktree) => {
+    const found = findOwnTab(byWorktree, (entry) => entry.id === id)
     return found ? chatKeyForTab(found.tab) : null
   })
   const isRoom = useIsChatRoom(chat)

@@ -8,7 +8,7 @@ import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-
 import { extractIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import { runWorktreeDelete } from '@/components/sidebar/workspace-actions/deletion/delete-worktree-flow'
 import type { WorktreeMergeResult } from '../../../../shared/fleet/chat-worktrees/worktree-merge-types'
-import { branchSource } from './chat-worktree-launch'
+import { BRANCH_SOURCE_KEYS, branchSource } from './chat-worktree-launch'
 
 const MERGE_TIMEOUT_MS = 120_000
 
@@ -22,8 +22,12 @@ export type MergeParent = {
 
 const isLocal = (hostId: string | undefined): boolean => !hostId || hostId === 'local'
 
+/** Every store field mergeParentOf reads, so a React selector can wake on these alone. */
+export const MERGE_PARENT_KEYS = [...BRANCH_SOURCE_KEYS, 'worktreeLineageById'] as const
+type MergeParentState = Pick<AppState, (typeof MERGE_PARENT_KEYS)[number]>
+
 /** The workspace this one came from, when both are git worktrees of one repo on this computer. */
-export function mergeParentOf(state: AppState, worktreeId: string): MergeParent | null {
+export function mergeParentOf(state: MergeParentState, worktreeId: string): MergeParent | null {
   const parentId = state.worktreeLineageById[worktreeId]?.parentWorktreeId
   if (!parentId) {
     return null
@@ -46,7 +50,10 @@ export function mergeParentOf(state: AppState, worktreeId: string): MergeParent 
 }
 
 /** The parent's name, or null; a stable string for React selectors. */
-export function mergeParentName(state: AppState, worktreeId: string | undefined): string | null {
+export function mergeParentName(
+  state: MergeParentState,
+  worktreeId: string | undefined
+): string | null {
   return worktreeId ? (mergeParentOf(state, worktreeId)?.parentName ?? null) : null
 }
 

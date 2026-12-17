@@ -1,5 +1,4 @@
-import { useAppStore } from '@/store'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { selectAppRailWidth, selectWorkspaceListOpen } from '@/components/app-rail/app-rail-layout'
 
 /** Narrowest the notification column gets, so a narrow sidebar does not squeeze toasts into slivers. */
@@ -29,9 +28,15 @@ export function resolveLeftPaneNotificationArea({
 
 /** The notification column for this window; windows without the left sidebar pass false. */
 export function useLeftPaneNotificationArea(followLeftPane = true): NotificationArea {
-  const sidebarOpen = useAppStore(selectWorkspaceListOpen)
+  const sidebarOpen = useAppStoreFields(
+    ['sidebarOpen', 'settings', 'activeView', 'appRailIntroStage'],
+    selectWorkspaceListOpen
+  )
   const sidebarWidth = useAppStoreKey('sidebarWidth')
-  const railWidth = useAppStore(selectAppRailWidth)
+  const railWidth = useAppStoreFields(
+    ['settings', 'appRailPreview', 'appRailIntroStage'],
+    selectAppRailWidth
+  )
   return resolveLeftPaneNotificationArea({
     sidebarOpen: followLeftPane && sidebarOpen,
     sidebarWidth,

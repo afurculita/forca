@@ -1,5 +1,5 @@
 import { cn } from '@/lib/class-names'
-import { useAppStore } from '@/store'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { translateBrowserSessionProfileLabel } from '@/lib/browser/profiles/browser-session-profile-label'
 import { profileDisplayName, resolveProfileLook, type ProfileLook } from './profile-look'
 import { useForcaProfiles } from './profile-store'
@@ -17,7 +17,8 @@ export function useProfileLook(profileId: string): ProfileLook {
 
 /** The name to show for one of this computer's profiles, with the Forca rename applied. */
 export function useProfileName(profileId: string): string {
-  const label = useAppStore(
+  const label = useAppStoreFields(
+    ['browserSessionProfilesByHostId'],
     (state) => localBrowserProfiles(state).find((profile) => profile.id === profileId)?.label
   )
   const look = useForcaProfiles((state) => state.looks[profileId])

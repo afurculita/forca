@@ -1,5 +1,5 @@
 import { ArrowLeft } from 'lucide-react'
-import { useAppStore } from '@/store/index'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import { isPaneHiddenByRoom } from '../chat-room-fill'
@@ -19,7 +19,8 @@ export function ChatRoomBackChip({ view }: { view: ChatRoomView }): React.JSX.El
   // Open but out of sight: a chat still in view beside the room needs no way back.
   // A room filling the window hides the other panes, so their tabs count as out of sight.
   const filled = useChatRooms((s) => s.filled[view.worktreeId] === true)
-  const stillOpen = useAppStore(
+  const stillOpen = useAppStoreFields(
+    ['unifiedTabsByWorktree', 'activeWorktreeId', 'groupsByWorktree', 'layoutByWorktree'],
     (state) =>
       !!from &&
       from.tabId !== view.chatTabId &&
