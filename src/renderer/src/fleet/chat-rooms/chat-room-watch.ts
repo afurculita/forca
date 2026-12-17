@@ -1,4 +1,5 @@
 import { useAppStore } from '@/store/index'
+import { ownWorkspaceKeys } from '@/lib/workspace/ownership/own-workspace-entries'
 import type { AppState } from '@/store/types'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import {
@@ -221,8 +222,8 @@ function onTabsLoaded(state: AppState, previous: AppState): void {
   const grew =
     state.workspaceSessionReady &&
     state.unifiedTabsByWorktree !== previous.unifiedTabsByWorktree &&
-    Object.keys(state.unifiedTabsByWorktree).length >
-      Object.keys(previous.unifiedTabsByWorktree).length
+    ownWorkspaceKeys(state.unifiedTabsByWorktree).length >
+      ownWorkspaceKeys(previous.unifiedTabsByWorktree).length
   if (ready || grew) {
     pruneRooms(state)
   }

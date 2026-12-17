@@ -1,4 +1,5 @@
 import type { AgentMessageTarget } from '@/lib/agent-session/messaging/agent-message-target'
+import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-entries'
 import type { AgentStatusState } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import { chatPaneKeySessionId } from '../../../../../shared/agent-session/view/chat-pane-address'
 import { isLocalPageUrl } from '../../../../../shared/fleet/local-pages'
@@ -44,7 +45,7 @@ export function paneTarget(paneKey: string): AgentMessageTarget | null {
 
 type TabLike = { id: string; contentType?: string; entityId?: string | null }
 
-/** The workspace whose tab holds this agent. Walks the workspaces, so call it once per turn. */
+/** This window's workspace whose tab holds this agent. Walks them all, so call it once per turn. */
 export function paneWorktreeId(
   entry: { worktreeId?: string },
   target: AgentMessageTarget,
@@ -53,7 +54,7 @@ export function paneWorktreeId(
   if (entry.worktreeId) {
     return entry.worktreeId
   }
-  for (const [worktreeId, tabs] of Object.entries(tabsByWorktree)) {
+  for (const [worktreeId, tabs] of ownWorkspaceEntries(tabsByWorktree)) {
     const found = tabs?.some((tab) =>
       target.kind === 'structured-session'
         ? tab.contentType === 'agent-session' && tab.entityId === target.sessionId
