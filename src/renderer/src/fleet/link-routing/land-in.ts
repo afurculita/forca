@@ -1,4 +1,5 @@
 import { useAppStore } from '@/store/index'
+import { getIntlLocale, translate } from '@/i18n/i18n'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { goToWorkspaceTab } from '../browser/new-tab/new-tab-open'
 import { openTabIn } from '../browser/sidebar-tabs/open-tabs'
@@ -147,6 +148,27 @@ function moveLanding(landing: LandingRecord, target: string): void {
   useLinkLog.getState().forget(landing.id)
 }
 
+/** "From Slack · #payments, 5 minutes ago", for a chip shown again later. */
+function laterText(landing: LandingRecord): string {
+  const minutes = Math.round((Date.now() - landing.at) / 60_000)
+  const [value, unit]: [number, Intl.RelativeTimeFormatUnit] =
+    minutes < 60
+      ? [minutes, 'minute']
+      : minutes < 24 * 60
+        ? [Math.round(minutes / 60), 'hour']
+        : [Math.round(minutes / (24 * 60)), 'day']
+  const ago =
+    minutes < 1
+      ? translate('fleet.linkRouting.justNow', 'just now')
+      : new Intl.RelativeTimeFormat(getIntlLocale(), { numeric: 'auto' }).format(-value, unit)
+  const sender = landing.sender
+  if (!sender) {
+    return translate('fleet.linkRouting.landedAgo', 'Came {{ago}}', { ago })
+  }
+  const from = sender.title ? `${sender.name} · ${sender.title}` : sender.name
+  return translate('fleet.linkRouting.landedFrom', 'From {{from}}, {{ago}}', { from, ago })
+}
+
 /**
  * The chip for a landing: as it lands, or later from the tab's "Why did this open here?", where
  * it stays until closed and Undo shows only while it can still close an unused page.
@@ -194,9 +216,7 @@ function showLandingChip(
     recent: recentPlaces(state, worktreeId, landing.before),
     onUndo: canUndo ? () => undoLanding(landing, late) : null,
     onMove: landing.created ? (target) => moveLanding(landing, target) : null,
-    later: late
-      ? { minutesAgo: Math.round((Date.now() - landing.at) / 60_000), sender: landing.sender }
-      : null
+    later: late ? { text: laterText(landing) } : null
   })
 }
 
