@@ -1,7 +1,9 @@
 import { headersOriginOf, parseTabHeaders, type TabHeader } from './tab-network-headers'
 import { parseApiRoutes, type ApiRoute } from './tab-network-routes'
+import { parseFakes, type FakeResponse } from './tab-fakes'
+import type { FleetTabRequestsApi } from './tab-requests'
 
-// Forca fork (LOCAL-273, LOCAL-276, LOCAL-277): network settings for one browser tab, applied through the
+// Forca fork (LOCAL-273, LOCAL-276, LOCAL-277, LOCAL-274): network settings for one browser tab, applied through the
 // Chrome DevTools Protocol on that tab only. Main keeps them in memory, so they end with the app.
 
 export const FLEET_TAB_NETWORK_CHANNELS = {
@@ -26,6 +28,8 @@ export type FleetTabNetwork = {
   bypassServiceWorker: boolean
   /** API switches (LOCAL-277): requests to one address go to another. */
   apiRoutes: ApiRoute[]
+  /** Fake answers turned on in this tab (LOCAL-274); the project keeps the saved list. */
+  fakes: FakeResponse[]
 }
 
 export const NO_TAB_NETWORK: FleetTabNetwork = {
@@ -34,7 +38,8 @@ export const NO_TAB_NETWORK: FleetTabNetwork = {
   headersOrigin: null,
   disableCache: false,
   bypassServiceWorker: false,
-  apiRoutes: []
+  apiRoutes: [],
+  fakes: []
 }
 
 export type FleetTabNetworkChange = Partial<FleetTabNetwork>
@@ -52,6 +57,8 @@ export type FleetTabNetworkApi = {
   set: (browserPageId: string, change: FleetTabNetworkChange) => Promise<FleetTabNetworkResult>
   /** Returns unsubscribe. */
   onChanged: (listener: (event: FleetTabNetworkEvent) => void) => () => void
+  /** The tab's recent requests (LOCAL-274, LOCAL-275). */
+  requests: FleetTabRequestsApi
 }
 
 export type NetworkConditions = {
@@ -109,7 +116,8 @@ export function isTabNetworkDefault(settings: FleetTabNetwork): boolean {
     settings.headers.length === 0 &&
     !settings.disableCache &&
     !settings.bypassServiceWorker &&
-    settings.apiRoutes.length === 0
+    settings.apiRoutes.length === 0 &&
+    settings.fakes.length === 0
   )
 }
 
@@ -149,6 +157,13 @@ export function parseTabNetworkChange(value: unknown): FleetTabNetworkChange | n
       return null
     }
     change.apiRoutes = routes
+  }
+  if ('fakes' in value) {
+    const fakes = parseFakes(value.fakes)
+    if (!fakes) {
+      return null
+    }
+    change.fakes = fakes
   }
   return Object.keys(change).length > 0 ? change : null
 }
