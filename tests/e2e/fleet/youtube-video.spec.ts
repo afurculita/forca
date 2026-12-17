@@ -265,6 +265,35 @@ test('the video panel reads the video, follows it, and summarizes it', async ({ 
     await expect(panel.locator('[data-video-summary-wait]')).toHaveCount(0)
     await orcaPage.waitForTimeout(1500)
     expect(summaryPrompts()).toHaveLength(1)
+
+    // Move to › Right sidebar: the tools leave the page for the right sidebar's Video tab, and
+    // the page gets its whole width back. The kept summary comes along, with no new model call.
+    const pagePanel = orcaPage.locator('[data-video-panel][data-video-place="page"]:visible')
+    const inSidebar = orcaPage.locator(
+      '[data-right-sidebar-panel] [data-video-panel][data-video-place="sidebar"]'
+    )
+    await panel.locator('[data-video-place-menu]').click()
+    await orcaPage.locator('[data-video-move="sidebar"]').click()
+    await expect(inSidebar).toBeVisible()
+    await expect(inSidebar).toContainText('Neural Networks Fixture')
+    await expect(inSidebar.locator('[data-video-summary]')).toBeVisible()
+    await expect(pagePanel).toHaveCount(0)
+    await expect(videoButton).toHaveAttribute('aria-pressed', 'true')
+    await shot(orcaPage, 'video-sidebar.png')
+    // ▶︎ hides and shows the Video tab; its outline still jumps the video.
+    await videoButton.click()
+    await expect(inSidebar).toBeHidden()
+    await expect(videoButton).toHaveAttribute('aria-pressed', 'false')
+    await videoButton.click()
+    await expect(inSidebar).toBeVisible()
+    await inSidebar.locator('[data-video-section]').first().click()
+    await expect.poll(() => inPage(orcaPage, 'fixture0001', 'window.__forcaSeeks.at(-1)')).toBe(0)
+    // Move to › In the page brings the tools back beside the video.
+    await inSidebar.locator('[data-video-place-menu]').click()
+    await orcaPage.locator('[data-video-move="page"]').click()
+    await expect(pagePanel).toBeVisible()
+    await expect(inSidebar).toBeHidden()
+    expect(summaryPrompts()).toHaveLength(1)
     await videoButton.click()
 
     // A video with no captions: no transcript, no model call, chapters still there.

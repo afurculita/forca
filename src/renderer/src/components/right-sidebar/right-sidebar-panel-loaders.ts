@@ -13,7 +13,9 @@ export const rightSidebarPanelLoaders = {
   botActivity: () => import('../bots/BotActivityPanel'),
   botConnectors: () => import('../bots/BotConnectorsPanel'),
   botChats: () => import('../bots/BotChatsPanel'),
-  botPeople: () => import('../bots/people/BotPeoplePanel')
+  botPeople: () => import('../bots/people/BotPeoplePanel'),
+  // Forca fork: the video tools, when moved to the right sidebar.
+  video: () => import('@/fleet/video/VideoSidebarPanel')
 } as const
 
 export const FileExplorer = lazyWithPreload(rightSidebarPanelLoaders.explorer)

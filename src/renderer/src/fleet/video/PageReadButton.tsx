@@ -13,6 +13,8 @@ import { ReadingAddressButton } from '../reading/ReadingAddressButton'
 import { SiteThemeButton } from '../reading/site-themes/SiteThemeButton'
 import { useSiteThemePage } from '../reading/site-themes/use-site-theme-page'
 import { checkVideo, closeVideo, openVideo, toggleVideoFor } from './video-actions'
+import { useVideoSidebarShown } from './video-place'
+import { useVideoSettings } from './video-settings'
 import { useVideo } from './video-store'
 import { useVideoWatch } from './video-watch'
 import { useVideoHover } from './video-hover-card'
@@ -64,7 +66,11 @@ function useVideoCheck(pageId: string, url: string, loading: boolean): void {
 
 function VideoAddressButton({ pageId, videoId }: { pageId: string; videoId: string }) {
   const t = useTranslate()
-  const open = useVideo((s) => s.open[pageId] !== undefined)
+  // With the tools in the right sidebar, the button is pressed while that tab shows them.
+  const inSidebar = useVideoSettings((s) => s.place === 'sidebar')
+  const sidebarShown = useVideoSidebarShown()
+  const hasSession = useVideo((s) => s.open[pageId] !== undefined)
+  const open = hasSession && (!inSidebar || sidebarShown)
   const working = useVideo((s) => {
     const session = s.open[pageId]
     return session ? session.summarizing || session.transcript.state === 'loading' : false

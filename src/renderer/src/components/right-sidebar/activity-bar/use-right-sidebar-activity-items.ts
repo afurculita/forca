@@ -41,6 +41,10 @@ import type { Bot } from '../../../../../shared/bot-types'
 import { usePublishedBotsNeedsYou } from '../../bots/bot-needs-you-published'
 import { useBotGroupMembers } from '../../bots/use-bot-group-members'
 import { useCanViewTeammates } from '@/runtime/teammate-view/teammate-view-owner'
+import {
+  useVideoSidebarTabOn,
+  videoSidebarActivityItems
+} from '@/fleet/video/video-sidebar-activity'
 
 export type RightSidebarActivityItems = {
   visibleItems: ActivityBarItem[]
@@ -148,6 +152,8 @@ export function useRightSidebarActivityItems({
     [installedPlugins]
   )
   // Why here: the checks tab announces this status, so a plugin tab's name is judged against it.
+  // Forca fork: the Video tab, while the video tools are set to show here.
+  const videoTabOn = useVideoSidebarTabOn()
   const checksStatus = useAppStore((s) =>
     s.rightSidebarOpen && !creatingWorktree ? getActiveChecksStatus(s) : null
   )
@@ -168,6 +174,7 @@ export function useRightSidebarActivityItems({
     })
     return [
       ...builtInItems,
+      ...videoSidebarActivityItems(videoTabOn, t),
       // Append plugin tabs to preserve built-in navigation positions. Checked against every built-in
       // label, not only the visible ones, so a plugin tab's name never depends on what is shown.
       ...getPluginPanelActivityItems(
@@ -192,6 +199,7 @@ export function useRightSidebarActivityItems({
     needsYou,
     connectorsNeedingOwner,
     showsPeopleTab,
+    videoTabOn,
     languageRevision,
     t
   ])

@@ -1,7 +1,8 @@
 // Forca fork: the video panel (fleet/plans/youtube.md, steps 1 and 2). It is drawn inside the
 // page's own viewport shell, docked on the right; the page leaves it room through the
 // `--browser-side-panel-width` seam the extension side panel uses. So it shows and hides with its
-// page and never covers the player. Its left edge drags to resize.
+// page and never covers the player. Its left edge drags to resize. The same body also shows in the
+// right sidebar's Video tab when the tools are moved there (VideoSidebarPanel.tsx).
 import { useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
@@ -9,6 +10,8 @@ import { useTranslate } from '@/i18n/use-translate'
 import { BROWSER_SIDE_PANEL_WIDTH_VARIABLE } from '@/components/browser-pane/host-guest/viewport/browser-page-viewport'
 import { acquireWebviewsDragPassthrough } from '@/components/browser-pane/host-guest/drag/webview-drag-passthrough'
 import { closeVideo } from './video-actions'
+import { hideVideoSidebar } from './video-place'
+import { VideoPlaceMenu } from './VideoPlaceMenu'
 import { askAboutVideo } from './video-ask-open'
 import { CopyMenu, FocusButton, LanguageButton, type CopyChoice } from './VideoFooterTools'
 import { usePageShell } from './use-page-shell'
@@ -18,6 +21,7 @@ import { useVideoNotes } from './video-saved'
 import { formatVideoTime } from '../../../../shared/fleet/video/video-time'
 import { useVideo, type VideoSession, type VideoTab } from './video-store'
 import { useVideoClock } from './use-video-clock'
+import { useVideoSettings } from './video-settings'
 import { VideoNotesTab } from './VideoNotesTab'
 import { VideoSummaryTab } from './VideoSummaryTab'
 import { VideoTranscriptTab } from './VideoTranscriptTab'
@@ -50,7 +54,16 @@ function ResizeEdge(): React.JSX.Element {
   )
 }
 
-function PanelBody({ pageId, session }: { pageId: string; session: VideoSession }) {
+export function PanelBody({
+  pageId,
+  session,
+  inSidebar = false
+}: {
+  pageId: string
+  session: VideoSession
+  /** In the right sidebar, closing hides the sidebar; the video stays open there. */
+  inSidebar?: boolean
+}): React.JSX.Element {
   const t = useTranslate()
   const tab = useVideo((s) => s.tab)
   const setTab = useVideo((s) => s.setTab)
@@ -103,10 +116,12 @@ function PanelBody({ pageId, session }: { pageId: string; session: VideoSession 
             </div>
           ) : null}
         </div>
+        <VideoPlaceMenu />
         <button
           type="button"
+          data-video-close=""
           aria-label={t('fleet.video.close', 'Close the video panel (⌥R)')}
-          onClick={() => closeVideo(pageId)}
+          onClick={() => (inSidebar ? hideVideoSidebar() : closeVideo(pageId))}
           className="rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
         >
           <X className="size-3.5" />
@@ -191,7 +206,9 @@ function PanelBody({ pageId, session }: { pageId: string; session: VideoSession 
 }
 
 export function VideoPanel({ pageId }: { pageId: string }): React.JSX.Element | null {
-  const session = useVideo((s) => s.open[pageId])
+  // With the tools in the right sidebar, the page keeps its whole width.
+  const inPage = useVideoSettings((s) => s.place === 'page')
+  const session = useVideo((s) => (inPage ? s.open[pageId] : undefined))
   const width = useVideo((s) => s.width)
   const { shell, top } = usePageShell(pageId)
   const [panel, setPanel] = useState<HTMLDivElement | null>(null)
@@ -212,6 +229,7 @@ export function VideoPanel({ pageId }: { pageId: string }): React.JSX.Element | 
     <div
       ref={setPanel}
       data-video-panel=""
+      data-video-place="page"
       data-video-id={session.videoId}
       style={{ top, width }}
       className="absolute right-0 bottom-0 z-10 flex flex-col border-l border-border bg-background text-foreground"
