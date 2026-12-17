@@ -262,6 +262,7 @@ test('the right side shows only the chat on the left: after a close, and for a p
   electronApp,
   orcaPage
 }) => {
+  // Two chats, a terminal and three pages, then a dozen room and chat switches.
   test.setTimeout(180_000)
   await waitForSessionReady(orcaPage)
   const hits = new Map<string, number>()
@@ -367,6 +368,7 @@ test('the right side shows only the chat on the left: after a close, and for a p
 test('a room leaves the person’s terminal in its own pane, with its strip', async ({
   orcaPage
 }) => {
+  // A chat, a terminal and the room's own pane each wait on main's layout frames.
   test.setTimeout(120_000)
   await waitForSessionReady(orcaPage)
   const { worktreeId } = await waitForActivePaneHookDescriptor(orcaPage)
