@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { useTranslate } from '@/i18n/use-translate'
-import { workspacePortScanKeyForTarget } from '@/lib/workspace-ports/workspace-port-actions'
+import { workspacePortScanKeyForTarget } from '@/lib/workspace-ports/workspace-port-scan-requests'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   MAX_API_ROUTES,

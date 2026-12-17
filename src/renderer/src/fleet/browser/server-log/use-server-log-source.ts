@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { workspacePortScanKeyForTarget } from '@/lib/workspace-ports/workspace-port-actions'
+import { workspacePortScanKeyForTarget } from '@/lib/workspace-ports/workspace-port-scan-requests'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import type { FleetDevServerInfo } from '../../../../../shared/fleet/dev-server'
 import { findDevServerPort, findTerminalTab, serverKindLabel } from '../dev-badge/dev-badge-model'

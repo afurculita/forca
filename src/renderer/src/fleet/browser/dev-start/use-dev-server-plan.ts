@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { workspacePortScanKeyForTarget } from '@/lib/workspace-ports/workspace-port-actions'
+import { workspacePortScanKeyForTarget } from '@/lib/workspace-ports/workspace-port-scan-requests'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { FleetDevServerGuess } from '../../../../../shared/fleet/dev-server'
 import { splitWorktreeId } from '../../../../../shared/worktree/id'

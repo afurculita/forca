@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useQuietPortScan } from '@/lib/workspace-ports/use-quiet-port-scan'
+import { useFleetPortScan } from '@/fleet/browser/port-scan-compat'
 import {
   stableHostOfUrl,
   type FleetStableHostTarget
@@ -43,7 +43,7 @@ export function useStableHostServer(
   )
   const [tick, setTick] = useState(0)
   const target = read && read.host === host ? read.target : null
-  const { scan } = useQuietPortScan()
+  const { scan } = useFleetPortScan()
 
   useEffect(() => {
     const api = window.api.fleet?.devServer
