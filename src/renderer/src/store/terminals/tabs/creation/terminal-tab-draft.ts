@@ -1,4 +1,5 @@
 import { ownWorkspaceValues } from '@/lib/workspace/ownership/own-workspace-entries'
+import { routeTerminalTargetGroup } from '@/fleet/pane-tab-kinds/pane-tab-kinds-hooks'
 import { resolveTerminalCreatedShell } from './terminal-created-shell'
 import {
   isValidHostTerminalTabId,
@@ -232,10 +233,16 @@ export function buildMainFirstTerminalTabCreateCommand(
   options: CreateTabOptions
 ): CommandOf<'createTerminalTab'> & { tabId: string; leafId: string } {
   const worktreeGroups = state.groupsByWorktree[worktreeId]
-  const validTargetGroupId =
-    targetGroupId && worktreeGroups?.some((group) => group.id === targetGroupId)
-      ? targetGroupId
-      : undefined
+  // Forca fork: a split pane limited to other tab kinds sends this terminal to one that takes it.
+  const validTargetGroupId = routeTerminalTargetGroup({
+    groups: worktreeGroups,
+    tabs: state.unifiedTabsByWorktree[worktreeId],
+    requestedGroupId: targetGroupId,
+    activeGroupId: state.activeGroupIdByWorktree[worktreeId],
+    viewMode: options?.viewMode,
+    tabId: draft.tab.id,
+    fixed: false
+  })
   const groupId =
     validTargetGroupId ?? state.activeGroupIdByWorktree[worktreeId] ?? worktreeGroups?.[0]?.id
   const existingUnifiedTabs = state.unifiedTabsByWorktree[worktreeId] ?? []
