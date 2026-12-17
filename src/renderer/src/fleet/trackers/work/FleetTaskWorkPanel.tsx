@@ -12,6 +12,7 @@ import type { Worktree } from '../../../../../shared/worktree/types'
 import type { WorktreeStatus } from '../../../../../shared/worktree/row-display/worktree-status-rollup'
 import type { FleetTaskSummary } from '../../../../../shared/fleet/trackers/tracker-types'
 import { itemLinksTask, linkedFleetItems } from './fleet-task-links'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 
 type Tone = 'warning' | 'success' | 'destructive' | 'secondary' | 'outline'
 
@@ -45,7 +46,7 @@ const PR_LABEL: Record<string, string> = {
 
 /** Workspaces that link this task, archived ones last. */
 export function useTaskWorkspaces(task: Pick<FleetTaskSummary, 'ref' | 'url'>): Worktree[] {
-  const worktreesByRepo = useAppStore((s) => s.worktreesByRepo)
+  const worktreesByRepo = useAppStore(selectWorktreesByRepo)
   return useMemo(
     () =>
       Object.values(worktreesByRepo)

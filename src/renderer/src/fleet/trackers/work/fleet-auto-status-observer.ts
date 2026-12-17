@@ -1,6 +1,7 @@
 // Forca fork: watches workspaces for work that should move their linked fleet tasks.
 // Installed with Orca's store observers; the deciding code loads only once something changes.
 import type { StoreObserverHost } from '@/store/store-observer-installers'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 
 const SETTLE_MS = 1500
 
@@ -21,7 +22,7 @@ export function installFleetAutoStatus(store: StoreObserverHost): void {
   store.subscribe((state, previous) => {
     if (
       timer === null &&
-      (state.worktreesByRepo !== previous.worktreesByRepo ||
+      (selectWorktreesByRepo(state) !== selectWorktreesByRepo(previous) ||
         state.hostedReviewCache !== previous.hostedReviewCache ||
         state.prCache !== previous.prCache)
     ) {

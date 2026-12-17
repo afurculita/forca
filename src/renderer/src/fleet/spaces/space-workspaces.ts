@@ -2,6 +2,10 @@ import { folderWorkspaceKey } from '../../../../shared/workspace/identity/worksp
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import type { Worktree } from '../../../../shared/worktree/types'
 import type { SpaceId } from './spaces-model'
+import {
+  selectFolderWorkspaces,
+  selectWorktreesByRepo
+} from '@/store/workspaces/catalog/workspace-record-fields'
 
 /** A workspace as a space lists it: a git worktree, or a folder or multi-repo workspace. */
 export type SpaceWorkspace = {
@@ -78,7 +82,7 @@ export function buildSpaceCatalog(input: SpaceCatalogInput): SpaceCatalog {
   }
   const spaceOfRepo = (repoId: string): SpaceId => input.repoSpace?.get(repoId) ?? repoId
   for (const repo of input.repos) {
-    for (const worktree of input.worktreesByRepo[repo.id] ?? []) {
+    for (const worktree of selectWorktreesByRepo(input)[repo.id] ?? []) {
       if (!worktree.isArchived) {
         add(spaceOfRepo(repo.id), {
           id: worktree.id,
@@ -94,7 +98,7 @@ export function buildSpaceCatalog(input: SpaceCatalogInput): SpaceCatalog {
   const repoIds = new Set(input.repos.map((repo) => repo.id))
   const groupIds = new Set(input.projectGroups.map((group) => group.id))
   const folderGroups: string[] = []
-  for (const folder of input.folderWorkspaces) {
+  for (const folder of selectFolderWorkspaces(input)) {
     const owner = folderWorkspaceSpace(folder, input.repos)
     if (folder.isArchived || (!repoIds.has(owner) && !groupIds.has(owner))) {
       continue

@@ -8,6 +8,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useWorktreeRuntimeTarget } from '@/runtime/rpc/targets/use-worktree-runtime-target'
 import type { FleetTask } from '../../../../../shared/fleet/trackers/tracker-types'
 import { startPhaseChat } from '../sidebar/start-phase-chat'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 
 /** The workspace on screen when it is in the project, else the project's main one. */
 function useProjectWorktreeId(repoId: string | null): string | null {
@@ -15,7 +16,7 @@ function useProjectWorktreeId(repoId: string | null): string | null {
     if (!repoId) {
       return null
     }
-    const worktrees = s.worktreesByRepo[repoId] ?? []
+    const worktrees = selectWorktreesByRepo(s)[repoId] ?? []
     if (worktrees.some((w) => w.id === s.activeWorktreeId)) {
       return s.activeWorktreeId
     }
