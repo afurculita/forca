@@ -67,7 +67,8 @@ export function parseChatRoomData(raw: unknown): ChatRoomData {
       ratio: clampRoomRatio(typeof entry.ratio === 'number' ? entry.ratio : DEFAULT_ROOM_RATIO),
       lastTabId: typeof entry.lastTabId === 'string' ? entry.lastTabId : null,
       treeOpen: entry.treeOpen !== false,
-      ...(typeof entry.worktreeId === 'string' ? { worktreeId: entry.worktreeId } : {})
+      ...(typeof entry.worktreeId === 'string' ? { worktreeId: entry.worktreeId } : {}),
+      ...(typeof entry.rootTabId === 'string' ? { rootTabId: entry.rootTabId } : {})
     }
   }
   const panes: ChatRoomData['panes'] = {}

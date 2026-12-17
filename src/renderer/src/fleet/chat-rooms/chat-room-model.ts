@@ -22,6 +22,11 @@ export type ChatRoomEntry = {
   treeOpen: boolean
   /** A terminal chat's workspace, so its entry goes once its tab is gone from there. */
   worktreeId?: string
+  /**
+   * The page, file or terminal the room started from ("Let it act" on it). It is the room's top
+   * row in the sidebar, with the chat under it (fleet/plans/room-tree.md, step 6).
+   */
+  rootTabId?: string
 }
 
 /** The two panes rooms use in a workspace: the chat on the left, its tabs on the right. */
