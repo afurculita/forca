@@ -1,13 +1,29 @@
 // Forca fork: the site theme a live page shows (fleet/plans/site-themes.md): its CSS and, on Hacker
-// News, the page script for folded replies and the marked poster. `bindSiteTheme` puts them in.
+// News, the page script with the reading tools (fleet/plans/hacker-news.md). `bindSiteTheme` puts
+// them in.
 import { useEffect } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
+import { useAppStore } from '@/store/index'
+import { openUrlInSplit } from '../../browser/new-tab/new-tab-open'
+import { HN_TOOL_DEFAULTS, type HnOptions } from './hn/hn-guest-types'
+import { hackerNewsScript, readHnMessage } from './hn/hn-script'
+import { hnWords } from './hn/hn-words'
 import { bindSiteTheme } from './site-theme-binding'
-import { hackerNewsExtrasInGuest, type HackerNewsExtras } from './site-theme-guest'
 import { useSiteTheme } from './site-theme-state'
 
-function extrasScript(options: HackerNewsExtras): string {
-  return `(function () { try { return (${hackerNewsExtrasInGuest.toString()})(document, ${JSON.stringify(options)}) } catch (error) { return 0 } })()`
+/** "Article beside" from the Hacker News page: the story opens in a split next to the thread. */
+function onHackerNewsMessage(pageId: string, line: string): void {
+  const message = readHnMessage(line)
+  if (message?.type !== 'beside') {
+    return
+  }
+  for (const pages of Object.values(useAppStore.getState().browserPagesByWorkspace)) {
+    const page = pages.find((candidate) => candidate.id === pageId)
+    if (page) {
+      openUrlInSplit(page.worktreeId, message.url)
+      return
+    }
+  }
 }
 
 /** Applies the page's site theme while the page lives. */
@@ -15,22 +31,24 @@ export function useSiteThemePage(pageId: string, url: string): void {
   const t = useTranslate()
   const theme = useSiteTheme(url)
   const css = theme ? theme.recipe.css(theme.look) : ''
-  const extras: HackerNewsExtras | null =
+  const options: HnOptions | null =
     theme?.recipe.id === 'hackernews'
       ? {
+          off: false,
           fold: theme.look.fold,
           markPoster: theme.look.markPoster,
-          more: t('fleet.siteTheme.moreReplies', '{{count}} more replies'),
-          less: t('fleet.siteTheme.hideReplies', 'Hide replies')
+          tools: { ...HN_TOOL_DEFAULTS, ...theme.look.extras },
+          words: hnWords(t)
         }
       : null
-  const script = extras ? extrasScript(extras) : ''
-  const undo = extras ? extrasScript({ ...extras, fold: 0, markPoster: false }) : ''
+  const script = options ? hackerNewsScript(options) : ''
+  const undo = options ? hackerNewsScript({ ...options, off: true }) : ''
+  const onMessage = options ? onHackerNewsMessage : undefined
 
   useEffect(() => {
     if (!css && !script) {
       return
     }
-    return bindSiteTheme(pageId, { css, script, undo })
-  }, [pageId, css, script, undo])
+    return bindSiteTheme(pageId, { css, script, undo, onMessage })
+  }, [pageId, css, script, undo, onMessage])
 }

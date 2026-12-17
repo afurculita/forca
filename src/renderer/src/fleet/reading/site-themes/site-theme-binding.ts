@@ -11,6 +11,8 @@ export type SiteThemeParts = {
   script: string
   /** Runs once when the theme comes out, to undo `script`. */
   undo: string
+  /** Gets the page's console lines: how its script asks Forca for things. */
+  onMessage?: (pageId: string, line: string) => void
 }
 
 /** Keeps the theme on the page's webview until the returned function is called. */
@@ -46,6 +48,12 @@ export function bindSiteTheme(pageId: string, parts: SiteThemeParts): () => void
       apply(webview)
     }
   }
+  const onConsole = (event: Event): void => {
+    const line: unknown = Reflect.get(event, 'message')
+    if (typeof line === 'string') {
+      parts.onMessage?.(pageId, line)
+    }
+  }
   const release = (): void => {
     const target = webview
     webview = null
@@ -53,6 +61,7 @@ export function bindSiteTheme(pageId: string, parts: SiteThemeParts): () => void
       return
     }
     target.removeEventListener('dom-ready', onReady)
+    target.removeEventListener('console-message', onConsole)
     try {
       for (const key of keys) {
         void target.removeInsertedCSS(key).catch(() => undefined)
@@ -72,9 +81,13 @@ export function bindSiteTheme(pageId: string, parts: SiteThemeParts): () => void
     }
     // A webview made again after a discard: the old one is dropped.
     webview?.removeEventListener('dom-ready', onReady)
+    webview?.removeEventListener('console-message', onConsole)
     keys.length = 0
     webview = found
     found.addEventListener('dom-ready', onReady)
+    if (parts.onMessage) {
+      found.addEventListener('console-message', onConsole)
+    }
     apply(found)
   }
   attach()

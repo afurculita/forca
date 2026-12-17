@@ -22,6 +22,7 @@ import {
   type SiteLook,
   type SiteWidth
 } from './site-look'
+import { HnToolRows } from './hn/HnToolRows'
 import { siteRecipeFor } from './site-theme-recipes'
 import { patchSiteLook, pickSiteMode, useSiteTheme, type ActiveSiteTheme } from './site-theme-state'
 
@@ -151,6 +152,7 @@ function LookRows({ host, theme }: { host: string; theme: ActiveSiteTheme }): Re
           />
         </Row>
       ) : null}
+      {recipe.supports.tools ? <HnToolRows look={look} set={set} /> : null}
       <button
         type="button"
         data-site-theme="reset"
@@ -221,7 +223,7 @@ export function SiteThemeButton({
         </TooltipContent>
       </Tooltip>
       <PopoverContent align="end" sideOffset={6} className="w-80" data-site-theme-menu="">
-        <div className="flex flex-col gap-3 p-3">
+        <div className="scrollbar-sleek flex max-h-[80vh] flex-col gap-3 overflow-y-auto p-3">
           <div className="flex flex-col gap-1.5">
             <span className="truncate text-xs text-muted-foreground" title={host}>
               {t('fleet.siteTheme.showSite', 'Show {{site}}', { site: host })}

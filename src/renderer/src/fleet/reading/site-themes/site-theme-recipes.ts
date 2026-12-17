@@ -2,7 +2,9 @@
 // CSS: the page stays the site's own, so voting, replying, folding and signing in keep working. A
 // site with a recipe gets its theme by itself; the general recipe works on any site, only when the
 // person turns it on. Rules use !important because they go in after the page's own styles.
-import { READING_FONTS, READING_MONO, READING_THEMES } from '../reading-theme'
+import { READING_FONTS, READING_THEMES } from '../reading-theme'
+import { hackerNewsCss } from './hn/hn-css'
+import { HN_TOOL_DEFAULTS } from './hn/hn-guest-types'
 import type { SiteLook } from './site-look'
 
 export type SiteRecipeId = 'hackernews' | 'reddit' | 'github' | 'general'
@@ -10,58 +12,15 @@ export type SiteRecipeId = 'hackernews' | 'reddit' | 'github' | 'general'
 export type SiteRecipe = {
   id: SiteRecipeId
   /** Which look settings the recipe can honor. */
-  supports: { width: boolean; colors: boolean; fold: boolean; poster: boolean }
+  supports: { width: boolean; colors: boolean; fold: boolean; poster: boolean; tools: boolean }
   defaults: SiteLook
   css: (look: SiteLook) => string
 }
-
-const PAGE_WIDTHS = { narrow: '720px', medium: '880px', wide: '1080px' } as const
 
 function fontRule(selectors: string, look: SiteLook): string {
   return look.font === 'site'
     ? ''
     : `${selectors} { font-family: ${READING_FONTS[look.font]} !important; }`
-}
-
-const HN_TEXT = '.toptext, .commtext, .comment'
-const HN_SMALL = '.subtext, .subline, .comhead, .sitebit, .navs, .reply, .reply font'
-
-function hackerNewsCss(look: SiteLook): string {
-  const rules = [
-    fontRule(`${HN_TEXT}, .titleline, ${HN_SMALL}, .pagetop, td.title`, look),
-    `${HN_TEXT} { font-size: ${look.size}px !important; line-height: 1.6 !important; }`,
-    `.commtext p, .toptext p { margin: 0.6em 0 0 !important; }`,
-    `.commtext pre, .toptext pre { font-family: ${READING_MONO} !important; font-size: ${look.size - 3}px !important; white-space: pre-wrap !important; }`,
-    `.titleline { font-size: ${look.size + 3}px !important; line-height: 1.3 !important; }`,
-    `${HN_SMALL} { font-size: ${Math.max(12, look.size - 4)}px !important; }`,
-    `.comhead a.hnuser { font-weight: 600 !important; }`,
-    `tr.athing.comtr > td { padding-top: 0.55em !important; }`,
-    // A thin line per level shows who answers whom; the indent cell is 40px a level.
-    `td.ind:not([indent="0"]) { background-image: repeating-linear-gradient(to right, transparent 0 18px, rgba(128, 128, 128, 0.28) 18px 19px, transparent 19px 40px) !important; }`,
-    `a.togg { display: inline-block !important; padding: 0 0.35em !important; }`,
-    `a.hnuser.forca-poster { padding: 0 0.3em !important; border-radius: 3px !important; background: rgba(255, 102, 0, 0.16) !important; }`,
-    `tr.forca-folded { display: none !important; }`,
-    `button[data-forca-fold] { all: unset; cursor: pointer; display: inline-block; margin-top: 0.5em; font-size: ${Math.max(12, look.size - 4)}px; color: #828282; }`,
-    `button[data-forca-fold]:hover { text-decoration: underline; }`
-  ]
-  if (look.width !== 'site') {
-    rules.push(
-      `#hnmain { width: 100% !important; max-width: ${PAGE_WIDTHS[look.width]} !important; margin: 0 auto !important; }`
-    )
-  }
-  if (look.colors !== 'site') {
-    const c = READING_THEMES[look.colors]
-    rules.push(
-      `html, body, #hnmain, #hnmain td:not([bgcolor]) { background-color: ${c.bg} !important; }`,
-      `body, td, .commtext, .toptext, .titleline > a, .title a { color: ${c.fg} !important; }`,
-      `${HN_SMALL}, .comhead a, .subtext a, .sitestr, .rank { color: ${c.muted} !important; }`,
-      `.commtext a, .toptext a { color: ${c.link} !important; }`,
-      // Down-voted comments keep fading, now by opacity: their own grays would fight the colors.
-      `.commtext:not(.c00) { opacity: 0.62 !important; }`,
-      `input, textarea { background: ${c.codeBg} !important; color: ${c.fg} !important; border: 1px solid ${c.rule} !important; }`
-    )
-  }
-  return rules.filter(Boolean).join('\n')
 }
 
 // Reddit: the new site keeps comment and post text in the page's own DOM (slots), old Reddit uses
@@ -113,33 +72,58 @@ function generalCss(look: SiteLook): string {
 export const SITE_RECIPES: Record<SiteRecipeId, SiteRecipe> = {
   hackernews: {
     id: 'hackernews',
-    supports: { width: true, colors: true, fold: true, poster: true },
+    supports: { width: true, colors: true, fold: true, poster: true, tools: true },
     defaults: {
       size: 16,
       font: 'sans',
       width: 'medium',
       colors: 'site',
       fold: 4,
-      markPoster: true
+      markPoster: true,
+      extras: { ...HN_TOOL_DEFAULTS }
     },
     css: hackerNewsCss
   },
   reddit: {
     id: 'reddit',
-    supports: { width: false, colors: false, fold: false, poster: false },
-    defaults: { size: 17, font: 'site', width: 'site', colors: 'site', fold: 0, markPoster: false },
+    supports: { width: false, colors: false, fold: false, poster: false, tools: false },
+    defaults: {
+      size: 17,
+      font: 'site',
+      width: 'site',
+      colors: 'site',
+      fold: 0,
+      markPoster: false,
+      extras: {}
+    },
     css: redditCss
   },
   github: {
     id: 'github',
-    supports: { width: false, colors: false, fold: false, poster: false },
-    defaults: { size: 16, font: 'site', width: 'site', colors: 'site', fold: 0, markPoster: false },
+    supports: { width: false, colors: false, fold: false, poster: false, tools: false },
+    defaults: {
+      size: 16,
+      font: 'site',
+      width: 'site',
+      colors: 'site',
+      fold: 0,
+      markPoster: false,
+      extras: {}
+    },
     css: githubCss
   },
   general: {
     id: 'general',
-    supports: { width: false, colors: true, fold: false, poster: false },
-    defaults: { size: 18, font: 'site', width: 'site', colors: 'site', fold: 0, markPoster: false },
+    supports: { width: false, colors: true, fold: false, poster: false, tools: false },
+    defaults: {
+      size: 18,
+      font: 'site',
+      width: 'site',
+      colors: 'site',
+      fold: 0,
+      markPoster: false,
+      extras: {}
+    },
     css: generalCss
   }
 }
