@@ -558,3 +558,94 @@ test('Ask about this on a root view, then Let it act moves its tree into the cha
     .toEqual({ sameChat: true, pageFrom: terminal, loose: 0 })
   await expect(ask).toHaveCount(0)
 })
+
+// A page opened with + in a room's header stays in the room: the room stays on screen and shows
+// the new page, which the room's chat owns.
+test("+ › New page in a room's header opens the page inside the room", async ({
+  electronApp,
+  orcaPage
+}) => {
+  const T = { timeout: 30_000 }
+  const server = createServer((request, response) => {
+    response.setHeader('content-type', 'text/html')
+    response.end(`<title>Page ${request.url}</title><h1>${request.url}</h1>`)
+  })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const address = server.address()
+  const base = `http://127.0.0.1:${typeof address === 'object' && address ? address.port : 0}`
+  try {
+    await waitForSessionReady(orcaPage)
+    await waitForActiveWorktree(orcaPage)
+    const chat = await startChat(orcaPage, 'room')
+    const key = `session:${chat.sessionId}`
+    const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
+    const env = {
+      ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('ORCA_'))),
+      ORCA_USER_DATA_PATH: userDataPath
+    }
+    const where = ['--worktree', `id:${chat.worktreeId}`, '--json']
+    // The chat opens a page; the room shows it on the right.
+    await run(
+      process.execPath,
+      [
+        path.join(process.cwd(), 'out', 'cli', 'index.js'),
+        'tab',
+        'create',
+        '--url',
+        `${base}/p`,
+        ...where
+      ],
+      { env: { ...env, ORCA_AGENT_SESSION_ID: chat.sessionId } }
+    )
+    let served: string | null = null
+    await expect
+      .poll(async () => (served = await pageTabId(orcaPage, chat.worktreeId, `${base}/p`)), T)
+      .not.toBeNull()
+    await makeChatRoom(orcaPage, key)
+    const tree = orcaPage.locator(`[data-forca-space-chats] [data-chat-room-tree="${key}"]`)
+    await tree.locator(`[data-chat-room-tree-row="${served}"]`).click()
+    const head = orcaPage.locator('[data-room-view-head]')
+    await expect(head.locator(`[data-room-view-current="${served}"]`)).toBeVisible(T)
+
+    // A pane outside the room that takes only pages (Pane Actions › Tabs in this pane › Browsers).
+    const pages = await orcaPage.evaluate((worktreeId) => {
+      const state = window.__store!.getState()
+      const chatPane = (state.unifiedTabsByWorktree[worktreeId] ?? []).find(
+        (entry) => entry.contentType === 'agent-session'
+      )?.groupId
+      return chatPane ? state.createEmptySplitGroup(worktreeId, chatPane, 'left') : null
+    }, chat.worktreeId)
+    expect(pages).toBeTruthy()
+    await orcaPage
+      .locator(`[data-tab-group-strip-id="${pages}"] [data-pane-actions-menu-trigger]`)
+      .click()
+    await orcaPage.getByRole('menuitem', { name: /Tabs in this pane/ }).click()
+    await orcaPage.getByRole('menuitemcheckbox', { name: 'Browsers' }).click()
+    await orcaPage.keyboard.press('Escape')
+    await orcaPage.keyboard.press('Escape')
+    await tree.locator(`[data-chat-room-tree-row="${served}"]`).click()
+    await expect(head.locator(`[data-room-view-current="${served}"]`)).toBeVisible(T)
+
+    await head.locator('[data-room-view-add]').click()
+    await orcaPage.getByRole('menuitem', { name: 'New page' }).click()
+    await expect(head.locator(`[data-room-view-current="${served}"]`)).toHaveCount(0, T)
+    const added =
+      (await head.locator('[data-room-view-current]').getAttribute('data-room-view-current')) ?? ''
+    // Still in the room's right pane, not the "Pages" pane; the chat owns it and lists it.
+    await expect(head).toBeVisible()
+    await expect
+      .poll(() =>
+        orcaPage.evaluate(
+          ({ worktreeId, id }) =>
+            window
+              .__store!.getState()
+              .unifiedTabsByWorktree[worktreeId]?.find((entry) => entry.id === id)?.groupId,
+          { worktreeId: chat.worktreeId, id: added }
+        )
+      )
+      .toBe(await head.getAttribute('data-room-view-head'))
+    await expect(tree.locator(`[data-chat-room-tree-row="${added}"]`)).toBeVisible(T)
+  } finally {
+    server.close()
+  }
+})
