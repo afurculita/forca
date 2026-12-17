@@ -124,6 +124,13 @@ export async function bottomLeft(
 export async function turnSpacesOn(page: Page): Promise<void> {
   // Upstream's setup-script card sits over the bottom of the sidebar, where the dock is.
   await dismissSetupScriptPrompts(page)
+  // Toasts sit over the bottom of the left sidebar since 4d89e987b, so the Claude theme offer
+  // (shown once a Claude agent runs, open until answered) would cover the dock. Answer it first so
+  // it never comes back, then close one that is already open.
+  await page.evaluate(async () => {
+    await window.__store?.getState().updateSettings({ claudeCodeThemeSyncOffer: 'settled' })
+  })
+  await closeToasts(page)
   await page
     .getByRole('button', { name: /^Workspace options/ })
     .first()
@@ -133,7 +140,7 @@ export async function turnSpacesOn(page: Page): Promise<void> {
   await expect(page.locator('[data-forca-space-sidebar]')).toBeVisible()
 }
 
-/** Closes upstream's toasts (such as the Claude theme offer), which sit over the bottom right. */
+/** Closes upstream's toasts (such as the Claude theme offer), which sit over the bottom left. */
 export async function closeToasts(page: Page): Promise<void> {
   const toasts = page.locator('[data-sonner-toast]')
   await expect(async () => {
