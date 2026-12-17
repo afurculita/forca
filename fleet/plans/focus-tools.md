@@ -186,8 +186,11 @@ brown or rain (pink noise plus soft drops), made to loop without a click, played
 with a short fade in and out (`focus-sound-player.ts`). It plays only in the focus time, not in the
 break. Every window runs the player, but a Web Lock lets only one play at a time.
 
-## Open questions
+## Decided questions (2026-12-17)
 
-- Where the control lives: title bar pill (proposed) or a sidebar rail button.
-- How strict "open anyway" is: 15 second pause (proposed), or no way around during a session.
-- Agent quiet default: hold everything except questions (proposed), or hold everything.
+- Where the control lives: **both**. The title bar pill stays, and a sidebar rail button opens the
+  Focus page.
+- How strict "open anyway" is: **as built**. A reason and a 15 second pause, then 5 minutes; the
+  session's Lock switch removes it.
+- Agent quiet: **questions as a quiet badge**. During a session an agent's question shows no notice;
+  it shows as a small count on the focus pill until the break, and the break card lists it first.
