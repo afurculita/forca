@@ -1,0 +1,42 @@
+/* Forca fork: the blocked-site card (fleet/plans/focus-tools.md, step 2). */
+@keyframes forca-focus-breathe {
+  0%,
+  100% {
+    transform: scale(0.8);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+[data-forca-focus-orb] {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  /* 4 s in, 4 s out. */
+  animation: forca-focus-breathe 8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-forca-focus-orb] {
+    animation: none;
+  }
+}
+
+@keyframes forca-focus-pause {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+[data-forca-focus-pause-bar] {
+  width: 100%;
+  animation-name: forca-focus-pause;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}

@@ -130,6 +130,22 @@ is in front, a system notice says so (task, break length, how many updates wait)
 asks at that moment and main shows it once per session (`src/main/fleet/focus/focus-notice-ipc.ts`).
 Clicking it brings the window forward. It follows the Settings master switch for notices.
 
+**Step 2 built (2026-12-17).** The site list lives in `forca.focusSites.v1` (shared across
+windows): rules, minutes used per day (30 days kept), open-anyway passes and the last 100 reasons.
+A rule is a site (host, optional path) with a mode: during focus, always, or minutes a day. The
+renderer works out what is blocked now (`activeFocusBlocks` in
+`src/shared/fleet/focus/focus-sites.ts`) and sends the list to main, which cancels those pages
+through the ad blocker's request check (`src/main/fleet/focus/focus-blocks.ts`). This differs from
+the plan's "watch navigations in the renderer": a cancelled request never loads at all. The
+renderer only wakes at the next change (focus end, a pass running out, midnight), not on a timer.
+`FocusSiteLayer` covers the tab with the breathing card. "Back to work" goes to the page the tab
+showed before, or closes a tab that opened straight onto the site. "Open for 5 min…" asks why
+(three quick reasons or your own words) and unlocks after a 15 second pause. Budgets count 10
+second steps while the window has focus and a matching page is shown. The start panel has
+"Block distracting sites" (on for Deep work, Write and Learn) and "Lock until the focus time
+ends", which hides Open for 5 min, End, and removing rules. Sites are added in the popover's
+"Distracting sites" page or with "Block during focus" in a page's ⋯ menu.
+
 ## Open questions
 
 - Where the control lives: title bar pill (proposed) or a sidebar rail button.

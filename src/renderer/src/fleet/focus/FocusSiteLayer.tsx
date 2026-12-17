@@ -1,0 +1,127 @@
+// Forca fork: overlay seam for focus site rules (fleet/plans/focus-tools.md, step 2): the blocked
+// card over each pane of this workspace whose page a rule blocks. Main already stopped the page;
+// the card covers upstream's load failure under it. The toolbar above stays usable.
+import { useLayoutEffect, useState } from 'react'
+import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { tabGroupBodyAnchorName } from '@/components/tab-group/retained-pane/tab-group-body-anchor'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
+import { focusBlockForUrl, focusLockedAt } from '../../../../shared/fleet/focus/focus-sites'
+import { readingPageInPane } from '../reading/reading-actions'
+import { useFocusBlocks } from './focus-blocks-sync'
+import { useFocus } from './focus-store'
+import { useFocusNow } from './use-focus-now'
+import { FocusBlockedCard } from './FocusBlockedCard'
+
+const PANE_SEP = '\u0001'
+const PART_SEP = '\u0002'
+
+/** Space the browser toolbar takes at the top of the pane. The webview is hidden on a failed load, so its box is read. */
+function useToolbarOffset(groupId: string, pageId: string): number {
+  const [offset, setOffset] = useState(0)
+  useLayoutEffect(() => {
+    const body = document.querySelector<HTMLElement>(
+      `[data-tab-group-body-id="${CSS.escape(groupId)}"]`
+    )
+    let frame = 0
+    const measure = (): void => {
+      const outer = body?.getBoundingClientRect()
+      const page = webviewRegistry.get(pageId)?.parentElement?.getBoundingClientRect()
+      if (outer && page && page.height > 0) {
+        setOffset(Math.max(0, Math.round(page.top - outer.top)))
+        return
+      }
+      // A tab whose first page is blocked makes its webview a moment later; look again next frame.
+      frame = requestAnimationFrame(measure)
+    }
+    measure()
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame)
+      measure()
+    })
+    if (body) {
+      observer.observe(body)
+    }
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+    }
+  }, [groupId, pageId])
+  return offset
+}
+
+function PaneCard({
+  groupId,
+  pageId,
+  url
+}: {
+  groupId: string
+  pageId: string
+  url: string
+}): React.JSX.Element | null {
+  const blocks = useFocusBlocks((state) => state.blocks)
+  const session = useFocus((state) => state.session)
+  const now = useFocusNow()
+  const offset = useToolbarOffset(groupId, pageId)
+  const block = focusBlockForUrl(blocks, url)
+  if (!block) {
+    return null
+  }
+  const anchor = tabGroupBodyAnchorName(groupId)
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        positionAnchor: anchor,
+        top: `calc(anchor(${anchor} top) + ${offset}px)`,
+        left: `anchor(${anchor} left)`,
+        width: `anchor-size(${anchor} width)`,
+        height: `calc(anchor-size(${anchor} height) - ${offset}px)`,
+        zIndex: 30
+      }}
+    >
+      <FocusBlockedCard pageId={pageId} block={block} locked={focusLockedAt(session, now)} />
+    </div>
+  )
+}
+
+export function FocusSiteLayer({
+  worktreeId,
+  isVisible
+}: {
+  worktreeId: string
+  isVisible: boolean
+}): React.JSX.Element | null {
+  const anyBlocks = useFocusBlocks((state) => state.blocks.length > 0)
+  // One string, so the layer re-renders only when a pane's page or its address changes.
+  const panes = useAppStoreFields(
+    [
+      'groupsByWorktree',
+      'unifiedTabsByWorktree',
+      'browserTabsByWorktree',
+      'browserPagesByWorkspace'
+    ],
+    (state) => {
+      const pages = Object.values(state.browserPagesByWorkspace).flat()
+      return (state.groupsByWorktree[worktreeId] ?? [])
+        .map((group) => {
+          const pageId = readingPageInPane(state, worktreeId, group.id)
+          const page = pageId ? pages.find((candidate) => candidate.id === pageId) : undefined
+          const url = page?.loadError?.validatedUrl || page?.url || ''
+          return page && url ? [group.id, page.id, url].join(PART_SEP) : ''
+        })
+        .filter(Boolean)
+        .join(PANE_SEP)
+    }
+  )
+  if (!isVisible || !anyBlocks || !panes) {
+    return null
+  }
+  return (
+    <>
+      {panes.split(PANE_SEP).map((pane) => {
+        const [groupId = '', pageId = '', url = ''] = pane.split(PART_SEP)
+        return <PaneCard key={pageId} groupId={groupId} pageId={pageId} url={url} />
+      })}
+    </>
+  )
+}

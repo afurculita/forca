@@ -216,7 +216,8 @@ export const fleetApi: FleetApi = {
     restart: () => ipcRenderer.invoke(FLEET_LIVE_BUILD_CHANNELS.restart)
   },
   focus: {
-    notifyEnded: (notice) => ipcRenderer.invoke(FLEET_FOCUS_CHANNELS.notifyEnded, notice)
+    notifyEnded: (notice) => ipcRenderer.invoke(FLEET_FOCUS_CHANNELS.notifyEnded, notice),
+    setBlockedSites: (sites) => ipcRenderer.invoke(FLEET_FOCUS_CHANNELS.setBlockedSites, sites)
   },
   agentWheel: {
     set: (browserPageId, held) =>
