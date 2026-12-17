@@ -49,7 +49,7 @@ export function FocusSoundPicker({
       </div>
       {sound !== 'off' && (
         <Slider
-          className="py-1"
+          className="my-1"
           min={0}
           max={100}
           step={5}
