@@ -43,6 +43,8 @@ export const APP_RAIL_DESTINATION_IDS = [
   'tasks',
   // Forca fork: the Memory page (memory and knowledge base).
   'memory',
+  // Forca fork: opens the Focus page (a window over the app, not a page view).
+  'focus',
   'automations',
   'artifacts',
   'skills',

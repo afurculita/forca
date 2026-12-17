@@ -12,6 +12,8 @@ import { shouldShowPluginsRailPage } from './plugins-rail-page-visibility'
 import { APP_RAIL_DESTINATION_IDS, type AppRailDestinationId } from './app-rail-layout'
 // Forca fork: the Memory page opens on the project in use.
 import { openMemoryPage } from '@/fleet/memory-page/memory-page-open'
+// Forca fork: the Focus page is a window over the app.
+import { openFocusPage } from '@/fleet/focus/focus-actions'
 
 export { APP_RAIL_DESTINATION_IDS, type AppRailDestinationId } from './app-rail-layout'
 
@@ -24,6 +26,8 @@ const DESTINATION_VISIBLE: Record<
   // Forca fork: while shared memory is on.
   memory: (settings) =>
     settings?.experimentalSharedMemory === true && settings?.showMemoryButton !== false,
+  // Forca fork: the Focus page.
+  focus: (settings) => settings?.showFocusButton !== false,
   automations: shouldShowAutomationsButton,
   artifacts: shouldShowArtifactsButton,
   skills: shouldShowSkillsButton,
@@ -36,6 +40,7 @@ const DESTINATION_SETTING: Record<
   AppRailDestinationId,
   | 'showTasksButton'
   | 'showMemoryButton'
+  | 'showFocusButton'
   | 'showAutomationsButton'
   | 'showArtifactsButton'
   | 'showSkillsButton'
@@ -44,6 +49,7 @@ const DESTINATION_SETTING: Record<
 > = {
   tasks: 'showTasksButton',
   memory: 'showMemoryButton',
+  focus: 'showFocusButton',
   automations: 'showAutomationsButton',
   artifacts: 'showArtifactsButton',
   skills: 'showSkillsButton',
@@ -59,6 +65,7 @@ export function setRailDestinationShown(id: AppRailDestinationId, shown: boolean
 const DESTINATION_OPEN: Record<AppRailDestinationId, (state: AppState) => void> = {
   tasks: (state) => state.openTaskPage(),
   memory: () => openMemoryPage(),
+  focus: () => openFocusPage('now'),
   automations: (state) => state.openAutomationsPage(),
   artifacts: (state) => state.openArtifactsPage(),
   skills: (state) => state.openSkillsPage(),
