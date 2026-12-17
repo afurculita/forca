@@ -1,13 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useFleetPortScan } from '@/fleet/browser/port-scan-compat'
+import { scanLocalPortsNow } from '../port-clash/port-clash-actions'
 import {
   stableHostOfUrl,
   type FleetStableHostTarget
 } from '../../../../../shared/fleet/stable-hosts'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { WorkspacePort } from '../../../../../shared/workspace/ports/workspace-ports'
 
-const LOCAL_TARGET: RuntimeClientTarget = { kind: 'local' }
 /** While nothing runs, ask again this often so the badge turns back once the server starts. */
 const STOPPED_POLL_MS = 3_000
 
@@ -43,7 +41,6 @@ export function useStableHostServer(
   )
   const [tick, setTick] = useState(0)
   const target = read && read.host === host ? read.target : null
-  const { scan } = useFleetPortScan()
 
   useEffect(() => {
     const api = window.api.fleet?.devServer
@@ -78,9 +75,9 @@ export function useStableHostServer(
   const missingPort = target && target.port !== null && !port ? target.port : null
   useEffect(() => {
     if (missingPort !== null) {
-      scan(LOCAL_TARGET)
+      void scanLocalPortsNow()
     }
-  }, [missingPort, scan])
+  }, [missingPort])
 
   return { port, stopped }
 }

@@ -3,10 +3,7 @@ import type { AppState } from '@/store/types'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-entries'
 import { workspacePortScanKeyForTarget } from '@/lib/workspace-ports/workspace-port-scan-requests'
-import {
-  scanWorkspacePortsForTarget,
-  workspacePortOwnerWorktreeId
-} from '@/fleet/browser/port-scan-compat'
+import { runWorkspacePortScanForTarget } from '@/lib/workspace-ports/workspace-port-scan-client'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { WorkspacePort } from '../../../../shared/workspace/ports/workspace-ports'
 import { localPageAddress } from '../../../../shared/fleet/local-pages'
@@ -84,7 +81,8 @@ async function portsWithServer(url: string): Promise<readonly WorkspacePort[]> {
   }
   // A server started a moment ago is not in the 30-second scan yet: look once, briefly.
   const fresh = await Promise.race([
-    scanWorkspacePortsForTarget(LOCAL_TARGET, undefined, { background: true }).then(
+    // A new background scan, not one already running that may predate the server.
+    runWorkspacePortScanForTarget(LOCAL_TARGET, undefined, 'poll', true).then(
       (result) => result.ports,
       () => null
     ),
@@ -95,7 +93,7 @@ async function portsWithServer(url: string): Promise<readonly WorkspacePort[]> {
 
 async function devServerRoute(state: AppState, url: string): Promise<LinkRoute | null> {
   const port = findDevServerPort(url, await portsWithServer(url))
-  const owner = port ? workspacePortOwnerWorktreeId(port) : null
+  const owner = port?.kind === 'workspace' ? port.owner.worktreeId : null
   return port && liveWorktree(state, owner) && owner
     ? {
         kind: 'tab',
