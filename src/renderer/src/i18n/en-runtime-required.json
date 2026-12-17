@@ -3454,8 +3454,8 @@
       "showing_other": "Now showing the {{count}} tasks in {{place}}."
     },
     "reading": {
-      "glossary_one": "Glossary · AI · {{count}} term",
-      "glossary_other": "Glossary · AI · {{count}} terms",
+      "glossary_one": "Glossary · {{count}} term",
+      "glossary_other": "Glossary · {{count}} terms",
       "thread": {
         "comments_one": "{{count}} comment",
         "comments_other": "{{count}} comments",

@@ -85,9 +85,9 @@ function Glossary({ items, onJump }: { items: ReadingGlossaryItem[]; onJump: OnJ
       <summary>
         <ChevronRight aria-hidden className="size-3.5 transition-transform group-open:rotate-90" />
         <ReadingAiLabel>
-          {t('fleet.reading.glossary', 'Glossary · AI · {{count}} terms', {
+          {t('fleet.reading.glossary', 'Glossary · {{count}} terms', {
             count: items.length,
-            defaultValue_one: 'Glossary · AI · {{count}} term'
+            defaultValue_one: 'Glossary · {{count}} term'
           })}
         </ReadingAiLabel>
       </summary>

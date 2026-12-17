@@ -195,10 +195,10 @@ test('the agent arranges the reading view without moving the line being read', a
     await expect(fold.locator('p').first()).toBeHidden()
     await shot(orcaPage, 'reading2-planned-middle.png')
 
-    // The AI summary is marked as such, and its bullets go to their source blocks.
+    // The summary has a plain label, and its bullets go to their source blocks.
     await view.locator('[data-reading-scroller]').evaluate((node) => node.scrollTo(0, 0))
     const summary = view.locator('[data-reading-summary]')
-    await expect(summary.locator('[data-reading-ai]')).toHaveText('AI summary')
+    await expect(summary.locator('[data-reading-ai]')).toHaveText('Summary')
     const bullets = summary.locator('[data-reading-summary-item]')
     await expect(bullets).toHaveCount(2)
     const outline = view.locator('[data-reading-outline="contents"]')

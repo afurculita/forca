@@ -69,7 +69,8 @@ controls it already has: 📖 reading mode and ✦ Ask. No new toolbar buttons.
 3. **Simpler.** "Simpler" on each long section's heading and above the intro: an ✦ simple version
    per section (Haiku, cached by text hash), plus a link to the Simple English article when the
    page has one. Decided 2026-12-16: AI text is allowed here, only when asked, marked AI, with the
-   original kept.
+   original kept. Changed 2026-12-17: no AI mark or sparkle icon any more; the box says
+   "In simpler words" and that the text below is unchanged.
 4. **Check claims.** "Check on Wikipedia" in the page right-click menu and on a reading view
    selection: Wikipedia search, top 3 articles, Haiku verdict (supported / contradicted / not
    found) with the quote and link. On a footnote peek: "Does the source say this?" reads the cited
