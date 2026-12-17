@@ -200,6 +200,42 @@ test('wiki images read large and open in a full-screen viewer', async ({ orcaPag
     await box.locator('[data-reading-lightbox-zoom]').click()
     await expect(box).not.toHaveAttribute('data-zoomed', '')
 
+    // The wheel zooms in toward the pointer; a drag moves the zoomed picture; a click fits it again.
+    const picture = box.locator('[data-reading-lightbox-zoom]')
+    const transform = (): Promise<string> =>
+      picture.evaluate((node) => (node instanceof HTMLElement ? node.style.transform : ''))
+    const area = await picture.boundingBox()
+    if (!area) {
+      throw new Error('the picture has no box')
+    }
+    const at = { x: area.x + area.width * 0.75, y: area.y + area.height / 2 }
+    await orcaPage.mouse.move(at.x, at.y)
+    await orcaPage.mouse.wheel(0, -400)
+    await expect(picture).toHaveAttribute('data-scaled', '')
+    const zoomedIn = await transform()
+    expect(zoomedIn).toContain('scale(')
+    await orcaPage.mouse.down()
+    await orcaPage.mouse.move(at.x - 80, at.y + 30, { steps: 4 })
+    await orcaPage.mouse.up()
+    await expect(picture).toHaveAttribute('data-scaled', '')
+    expect(await transform()).not.toBe(zoomedIn)
+    await picture.click()
+    await expect(picture).not.toHaveAttribute('data-scaled', '')
+    // A trackpad pinch reaches the page as a wheel with ctrlKey; the next picture starts at the fit.
+    await picture.dispatchEvent('wheel', {
+      deltaY: -40,
+      ctrlKey: true,
+      clientX: at.x,
+      clientY: at.y,
+      bubbles: true,
+      cancelable: true
+    })
+    await expect(picture).toHaveAttribute('data-scaled', '')
+    await orcaPage.keyboard.press('ArrowRight')
+    await expect(count).toHaveText('3 of 6')
+    await expect(picture).not.toHaveAttribute('data-scaled', '')
+    await orcaPage.keyboard.press('ArrowLeft')
+
     // Escape closes only the viewer; the reading view stays.
     await orcaPage.keyboard.press('Escape')
     await expect(box).toHaveCount(0)
