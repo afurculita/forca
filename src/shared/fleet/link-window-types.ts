@@ -12,6 +12,7 @@ import type { FleetSpacesApi } from './spaces/space-swipe'
 import type { FleetScreenshotsApi } from './screenshot-suggest'
 import type { FleetTrackersApi } from './trackers/task-change-ipc'
 import type { FleetLiveBuildApi } from './live-build'
+import type { FleetFocusApi } from './focus/focus-notice'
 import type { FleetDevServerApi } from './dev-server'
 import type { FleetPageErrorsApi } from './page-errors'
 import type { FleetBuildStatusApi } from './build-status'
@@ -85,6 +86,7 @@ export type FleetApi = {
   screenshots: FleetScreenshotsApi
   trackers: FleetTrackersApi
   liveBuild: FleetLiveBuildApi
+  focus: FleetFocusApi
   linkRouting: FleetLinkRoutingApi
 }
 

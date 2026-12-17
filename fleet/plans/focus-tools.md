@@ -125,8 +125,10 @@ from the break until Next or Done; × hides it in that window. Agent quiet holds
 `deliverAgentAttentionNotification`, so terminal and chat agents both go through it; it holds only
 notices Settings would show, keeps one line per agent (newest wins), and lets an agent that waits
 on you through. Small choices: Review starts with agents not held; the card's rows open their chat
-with `activateWorktreeAgentPane`. Not yet: a sign when the focus time ends while Forca is in the
-background (the card shows when you come back).
+with `activateWorktreeAgentPane`. When the focus time ends while no Forca window
+is in front, a system notice says so (task, break length, how many updates wait); every window
+asks at that moment and main shows it once per session (`src/main/fleet/focus/focus-notice-ipc.ts`).
+Clicking it brings the window forward. It follows the Settings master switch for notices.
 
 ## Open questions
 

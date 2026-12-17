@@ -1,4 +1,4 @@
-import { expect, type Page } from '@stablyai/playwright-test'
+import { expect, type ElectronApplication, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
 import { waitForActivePanePtyId } from '../terminal/input/terminal'
@@ -32,8 +32,32 @@ async function shiftSessionStart(page: Page, minutes: number): Promise<void> {
   )
 }
 
-test('focus: start a session, hold agent news, list it on the break card', async ({ orcaPage }) => {
+/** Records the "focus time is up" notices main is asked for, instead of showing them. */
+async function recordFocusNotices(app: ElectronApplication): Promise<void> {
+  await app.evaluate(({ ipcMain }) => {
+    const notices: unknown[] = []
+    Object.assign(globalThis, { __forcaFocusNotices: notices })
+    ipcMain.removeHandler('fleet:focus:notify-ended')
+    ipcMain.handle('fleet:focus:notify-ended', (_event, notice: unknown) => {
+      notices.push(notice)
+      return true
+    })
+  })
+}
+
+async function focusNotices(app: ElectronApplication): Promise<unknown[]> {
+  return app.evaluate(() => {
+    const value: unknown = Reflect.get(globalThis, '__forcaFocusNotices')
+    return Array.isArray(value) ? value : []
+  })
+}
+
+test('focus: start a session, hold agent news, list it on the break card', async ({
+  orcaPage,
+  electronApp
+}) => {
   await waitForSessionReady(orcaPage)
+  await recordFocusNotices(electronApp)
   // Bell notices are off by default; a session holds only what Settings would show.
   await orcaPage.evaluate(async () => {
     const state = window.__store!.getState()
@@ -70,6 +94,16 @@ test('focus: start a session, hold agent news, list it on the break card', async
   const card = orcaPage.locator('[data-forca-focus-break="break"]')
   await expect(card).toBeVisible()
   await expect(card).toContainText('25 minutes of Write')
+  // Main is asked for the system notice; it shows it only when Forca is in the background.
+  await expect
+    .poll(() => focusNotices(electronApp))
+    .toEqual([
+      {
+        key: expect.stringMatching(/:break$/),
+        title: 'Focus time is up: Write the focus plan',
+        body: '25 minutes of Write done. Take a 5 minute break. Agent updates waiting: 1'
+      }
+    ])
   await expect(card.locator('[data-forca-focus-notice="bell"]')).toHaveCount(1)
   await expect(orcaPage.locator('[data-forca-focus-pill="break"]')).toContainText('Break')
   await card.locator('[data-forca-focus-next]').click()
