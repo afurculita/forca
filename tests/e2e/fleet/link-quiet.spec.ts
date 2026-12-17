@@ -124,6 +124,14 @@ test('links land quietly with a count on the dock, and unsure links wait in Unso
     await expect(rows).toHaveCount(1)
     await expect(rows.first()).toContainText('127.0.0.1')
     expect(await hasTab(home, unsure)).toBe(false)
+    // Nothing opened, so a chip says where the link went.
+    const unsortedChip = orcaPage
+      .locator(
+        '[data-sonner-toast]:not([data-removed="true"]) [data-testid="fleet-link-unsorted-chip"]'
+      )
+      .first()
+    await expect(unsortedChip).toContainText('Kept in Unsorted')
+    await expect(unsortedChip).toContainText('127.0.0.1')
     await orcaPage.screenshot({ path: testInfo.outputPath('unsorted-list.png') })
 
     // A click opens it where you are.
@@ -158,6 +166,14 @@ test('links land quietly with a count on the dock, and unsure links wait in Unso
     await rows.first().getByRole('button', { name: 'Remove' }).click()
     await expect(orcaPage.getByTestId('fleet-unsorted-links')).toHaveCount(0)
     expect(await hasTab(home, third)).toBe(false)
+
+    // The chip's Open here opens it where you are and takes it off the list.
+    const fourth = `${url}?fourth`
+    await sendLink(fourth)
+    await expect(rows).toHaveCount(1)
+    await unsortedChip.getByRole('button', { name: 'Open here' }).click()
+    await expect.poll(() => hasTab(home, fourth)).toBe(true)
+    await expect(orcaPage.getByTestId('fleet-unsorted-links')).toHaveCount(0)
 
     // 3. A space not on the dock: its card in the All sheet shows the count, and the All button
     // adds it up. Opening the card goes to the link.

@@ -5,7 +5,8 @@ import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-reco
 import { openTabIn } from '../browser/sidebar-tabs/open-tabs'
 import { spaceOfWorktree } from '../spaces/space-data'
 import { spaceLooks } from '../spaces/space-home'
-import { showRuleOffer, type LandingPlace } from './LinkLandingChip'
+import { showRuleOffer } from './LinkLandingChip'
+import type { LandingPlace } from './LinkMoveMenu'
 import {
   learnedSite,
   offerKey,
