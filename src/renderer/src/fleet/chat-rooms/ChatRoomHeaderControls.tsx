@@ -18,6 +18,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { NativeChatSettingsButton } from '@/components/native-chat/appearance/NativeChatSettingsButton'
 import { useWorktreeAgentRow } from '@/components/sidebar/workspace-card/activity/useWorktreeAgentRows'
 import { useAgentRowConversationName } from '@/components/dashboard/rows/use-agent-row-conversation-name'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
@@ -244,6 +245,24 @@ function ChatRoomName({ view }: { view: ChatRoomView }): React.JSX.Element {
 function ChatRowName({ row, fallback }: { row: DashboardAgentRow; fallback: string }) {
   const name = useAgentRowConversationName(row)
   return <>{name || getAgentRowPrimaryText(row.entry) || fallback}</>
+}
+
+type HeaderEndProps = HeaderProps & { isActivePane: boolean; canShowTerminal?: boolean }
+
+/**
+ * Terminal pane header seam (TerminalPaneHeaderOverlay): the end of the active pane's actions, the
+ * room's ⋯ menu and then upstream's chat settings button, which shows only for a chat pane.
+ */
+export function ChatRoomHeaderEnd({ isActivePane, canShowTerminal, ...ids }: HeaderEndProps) {
+  if (!isActivePane) {
+    return null
+  }
+  return (
+    <>
+      <ChatRoomHeaderMenu {...ids} />
+      {canShowTerminal ? <NativeChatSettingsButton /> : null}
+    </>
+  )
 }
 
 type StripProps = {

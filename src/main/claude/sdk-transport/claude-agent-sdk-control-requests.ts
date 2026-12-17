@@ -1,4 +1,3 @@
-/* eslint-disable max-lines -- Forca fork: the recap side question seam; the file sat at its limit */
 import type {
   McpServerStatus,
   PermissionMode,
@@ -10,7 +9,6 @@ import {
   withProviderDiagnostic
 } from '../../../shared/agent-session/failures/agent-session-failure'
 import * as appControls from './claude-agent-sdk-mcp-app-controls'
-import { forcaClaudeSideQuestion } from '../../fleet/session-recap/claude-side-question' // Forca fork
 
 export class ClaudeControlRequestError extends Error {
   constructor(
@@ -257,7 +255,6 @@ export type ClaudeControlSurface = {
   mcp?: ClaudeMcpControls
   /** Stops or restarts the CLI generating prompt suggestions; a new process starts unpaused. */
   setPromptSuggestionsPaused?: (paused: boolean, options?: ClaudeControlOptions) => Promise<void>
-  askSideQuestion?: ReturnType<typeof forcaClaudeSideQuestion> // Forca fork: recap side question
 }
 
 type InterruptingQuery = {
@@ -351,7 +348,6 @@ export function createClaudeControlSurface(query: ClaudeControlQuery): ClaudeCon
           return read ? read() : missingClaudeControl('get_settings')
         },
         options?.timeoutMs
-      ),
-    askSideQuestion: forcaClaudeSideQuestion(run, missingClaudeControl) // Forca fork: recap
+      )
   }
 }

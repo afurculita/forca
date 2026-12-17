@@ -1,4 +1,3 @@
-/* eslint-disable max-lines -- Forca fork: the two chat room header hooks take this file past 400 lines. */
 import { TerminalPaneRecentImages } from './TerminalRecentImages'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { PaneTitleOverlayRect } from './pane-title-overlay-rects'
@@ -19,7 +18,6 @@ import type { PtyTransport } from '../pty-transport/pty-transport-types'
 import { TerminalPaneHeaderDropSurface } from '../input/file-drop/TerminalPaneHeaderDropSurface'
 import { TerminalPaneResumeInChatButton } from '../chat/TerminalPaneResumeInChatButton'
 import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
-import { NativeChatSettingsButton } from '../../native-chat/appearance/NativeChatSettingsButton'
 import { PaneHeaderTitle } from './PaneHeaderTitle'
 import { usePaneHeaderTabSources } from './use-pane-header-title'
 import {
@@ -27,8 +25,9 @@ import {
   SESSION_RESUME_UNAVAILABLE_BANNER_TEXT
 } from '../session-restore/SessionRestoredBanner'
 import type { SessionRestoredBannerPaneReasons } from '../session-restore/session-restored-banner-pane-state'
-// Forca fork: a chat room's tree button and ⋯ menu sit in its chat's header (active pane only).
-import { ChatRoomHeaderMenu, ChatRoomTreeButton } from '@/fleet/chat-rooms/ChatRoomHeaderControls'
+// Forca fork: a chat room's tree button and ⋯ menu sit in its chat's header (active pane only);
+// ChatRoomHeaderEnd also draws upstream's chat settings button after the menu.
+import { ChatRoomHeaderEnd, ChatRoomTreeButton } from '@/fleet/chat-rooms/ChatRoomHeaderControls'
 
 function restoredNotice(reasons: SessionRestoredBannerPaneReasons, paneId: number): string | null {
   const reason = reasons.get(paneId)
@@ -383,8 +382,7 @@ export default function TerminalPaneHeaderOverlay({
                     </TooltipContent>
                   </Tooltip>
                 ) : null}
-                {isActivePane ? <ChatRoomHeaderMenu worktreeId={worktreeId} tabId={tabId} /> : null}
-                {canShowTerminal && isActivePane ? <NativeChatSettingsButton /> : null}
+                <ChatRoomHeaderEnd {...{ worktreeId, tabId, isActivePane, canShowTerminal }} />
               </div>
             ) : null}
           </>
