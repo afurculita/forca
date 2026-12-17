@@ -10,7 +10,7 @@ import {
   shot,
   shotsLightDark,
   toTop
-} from './reading-shapes-helpers'
+} from './reading-shapes-e2e-setup'
 import { BROKEN_TITLE, PRODUCT_TITLE, serveShapePages } from './reading-shapes-pages'
 
 // Forca fork only (fleet/plans/reading-mode.md, step 3): a product page reads as a card with the

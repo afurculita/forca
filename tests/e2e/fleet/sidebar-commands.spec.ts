@@ -1,7 +1,7 @@
 import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
-import { turnSpacesOn } from './spaces-e2e-helpers'
+import { turnSpacesOn } from './spaces-e2e-setup'
 
 // Forca fork only (fleet/plans/sidebar-commands.md): quick commands live at the foot of the left
 // sidebar. The run bar runs the last one, the sheet lists them all, and a running or failed run

@@ -7,7 +7,7 @@ import { promisify } from 'node:util'
 import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-probes/store'
-import { turnSpacesOn } from './spaces-e2e-helpers'
+import { turnSpacesOn } from './spaces-e2e-setup'
 
 // Forca fork only: in one-space-at-a-time mode, the chat you are in shows as active in the Chats
 // list, and a page a plain chat (not a room) opened shows under that chat's row.

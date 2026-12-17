@@ -11,7 +11,7 @@ import {
   roomPanes,
   servePages,
   type Chat
-} from './chat-room-e2e-helpers'
+} from './chat-room-e2e-setup'
 import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-active-pane'
 import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
 import { enableNativeChatSetting } from '../agents/session-fixtures/native-chat-transcript-fixture'

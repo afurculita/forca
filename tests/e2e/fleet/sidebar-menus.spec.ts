@@ -1,7 +1,7 @@
 import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
-import { activeRepo, reportAgent, shownSpace, turnSpacesOn } from './spaces-e2e-helpers'
+import { activeRepo, reportAgent, shownSpace, turnSpacesOn } from './spaces-e2e-setup'
 
 // Forca fork only: right-click menus in the spaces sidebar. A chat row gets its tab's actions
 // (rename, pin, close…), a folder row gets Show in Finder / Copy Path, and a page row its menu.

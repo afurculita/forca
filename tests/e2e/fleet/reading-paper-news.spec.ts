@@ -12,7 +12,7 @@ import {
   shot,
   shotsLightDark,
   toTop
-} from './reading-shapes-helpers'
+} from './reading-shapes-e2e-setup'
 import { NEWS_TITLE, PAPER_TITLE, serveShapePages } from './reading-shapes-pages'
 
 // Forca fork only (fleet/plans/reading-mode.md, step 3): a paper reads with its abstract, key

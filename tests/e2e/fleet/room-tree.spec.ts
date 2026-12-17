@@ -3,9 +3,9 @@ import path from 'node:path'
 import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-probes/store'
-import { turnSpacesOn } from './spaces-e2e-helpers'
+import { turnSpacesOn } from './spaces-e2e-setup'
 import { makeChatRoom } from './chat-room-hook'
-import { pageTabId, run, startChat, stubPathEnv, wrapperPath } from './room-tree-e2e-helpers'
+import { pageTabId, run, startChat, stubPathEnv, wrapperPath } from './room-tree-e2e-setup'
 
 // Forca fork only (fleet/plans/room-tree.md, step 3): a chat's views show in the sidebar as a
 // tree. A page opened from the chat's terminal sits under that terminal; views off the open path

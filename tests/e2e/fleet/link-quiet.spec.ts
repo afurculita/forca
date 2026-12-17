@@ -8,7 +8,7 @@ import {
   waitForActiveWorktree,
   waitForSessionReady
 } from '../desktop/renderer-probes/store'
-import { closeToasts, makeSecondProject, turnSpacesOn } from './spaces-e2e-helpers'
+import { closeToasts, makeSecondProject, turnSpacesOn } from './spaces-e2e-setup'
 
 // Forca fork only (fleet/plans/link-routing.md, step 6): with "Land quietly" on, a link for
 // another space opens there without leaving your screen, and that space's dock square counts it

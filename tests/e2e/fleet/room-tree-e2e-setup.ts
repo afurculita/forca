@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { promisify } from 'node:util'
 import { expect, type Locator, type Page } from '@stablyai/playwright-test'
-import { turnSpacesOn } from './spaces-e2e-helpers'
+import { turnSpacesOn } from './spaces-e2e-setup'
 
 // Shared by the room tree specs (fleet/plans/room-tree.md). A fake `claude`
 // (claude-prompts-stub.cjs) answers "Stub reply."; no model is called.

@@ -1,7 +1,7 @@
 import { createServer, type Server, type ServerResponse } from 'node:http'
 import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
-import { makeShapeStub, openPage, setUpShapes, shot } from './reading-shapes-helpers'
+import { makeShapeStub, openPage, setUpShapes, shot } from './reading-shapes-e2e-setup'
 
 // Forca fork only (fleet/plans/wikipedia.md, steps 1 to 5): a wiki article reads with its infobox
 // as a card, its contents pinned, footnotes and "citation needed" drawn small, and a peek card for

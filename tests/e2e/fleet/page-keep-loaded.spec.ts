@@ -2,7 +2,7 @@ import { createServer, type Server } from 'node:http'
 import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
-import { activeRepo, shownSpace, turnSpacesOn } from './spaces-e2e-helpers'
+import { activeRepo, shownSpace, turnSpacesOn } from './spaces-e2e-setup'
 
 // Forca fork only (fleet/SEAMS.md, "Page freeze and Keep loaded"): a page stays loaded while you
 // move between workspaces; out of sight a while it is paused and wakes as it was; a page kept

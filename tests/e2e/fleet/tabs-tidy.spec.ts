@@ -3,7 +3,7 @@ import { createServer, type Server } from 'node:http'
 import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
-import { activeRepo, closeToasts, shownSpace, turnSpacesOn } from './spaces-e2e-helpers'
+import { activeRepo, closeToasts, shownSpace, turnSpacesOn } from './spaces-e2e-setup'
 
 // Forca fork only (fleet/plans/space-folders.md, "Sort and tidy"): the Tabs header's menu sorts
 // and groups the sidebar's tab lists, closes duplicates with Undo, and keeps the auto-tidy choice.

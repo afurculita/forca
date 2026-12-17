@@ -9,7 +9,7 @@ import {
   waitForActiveWorktree,
   waitForSessionReady
 } from '../desktop/renderer-probes/store'
-import { makeSecondProject } from './spaces-e2e-helpers'
+import { makeSecondProject } from './spaces-e2e-setup'
 import { dismissSetupScriptPrompts } from '../workspaces/sidebar/sidebar-setup-prompt'
 
 // Forca fork only (fleet/plans/link-routing.md, step 5): a review comment, a failed CI run and an

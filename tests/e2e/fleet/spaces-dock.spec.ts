@@ -17,7 +17,7 @@ import {
   reportAgent,
   shownSpace,
   turnSpacesOn
-} from './spaces-e2e-helpers'
+} from './spaces-e2e-setup'
 
 // Forca fork only (fleet/plans/spaces-rooms.md, "Navigating many spaces"): the dock is reordered
 // by dragging, projects drop onto it from the All sheet, and a square dragged off unpins.

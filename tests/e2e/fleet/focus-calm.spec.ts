@@ -2,7 +2,7 @@ import path from 'node:path'
 import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
-import { openPage } from './reading-shapes-helpers'
+import { openPage } from './reading-shapes-e2e-setup'
 
 // Forca fork only: calm pages (fleet/plans/focus-tools.md, step 3). The browser's session answers
 // https://www.reddit.com/ and https://www.youtube.com/ with small local pages that copy the parts

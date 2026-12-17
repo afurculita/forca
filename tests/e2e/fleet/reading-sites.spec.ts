@@ -2,7 +2,7 @@ import { createServer, type Server } from 'node:http'
 import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
-import { makeShapeStub, openPage, pickInMenu, setUpShapes, shot } from './reading-shapes-helpers'
+import { makeShapeStub, openPage, pickInMenu, setUpShapes, shot } from './reading-shapes-e2e-setup'
 
 // Forca fork only (fleet/plans/reading-mode.md, step 3, "Per-site memory built"): leaving a page
 // while in the reading view keeps its site, so the next readable page there opens in the view by

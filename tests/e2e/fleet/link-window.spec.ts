@@ -7,7 +7,7 @@ import {
   getBrowserTabs,
   waitForSessionReady
 } from '../desktop/renderer-probes/store'
-import { sendOutsideLinksToLinkWindow } from './spaces-e2e-helpers'
+import { sendOutsideLinksToLinkWindow } from './spaces-e2e-setup'
 
 // Forca fork only: a link from another app opens the link window, and the picker sends it to a workspace.
 // Run after each upstream sync: it fails when an upstream change breaks one of the fork's hooks.

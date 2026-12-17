@@ -4,7 +4,7 @@ import path from 'node:path'
 import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
-import { turnSpacesOn } from './spaces-e2e-helpers'
+import { turnSpacesOn } from './spaces-e2e-setup'
 
 // Forca fork only (fleet/plans/launcher-sidebar.md): the Start box at the top of the left sidebar
 // opens the focused pane's "+" menu right under it. Typed text starts an agent with it.
