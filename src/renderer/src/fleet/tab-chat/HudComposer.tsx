@@ -122,7 +122,7 @@ export function HudComposer({
                 data-tab-chat-action={action.id}
                 onSelect={() => send(action.prompt)}
               >
-                {t(action.label[0], action.label[1])}
+                {t(action.labelKey, action.labelDefault)}
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>

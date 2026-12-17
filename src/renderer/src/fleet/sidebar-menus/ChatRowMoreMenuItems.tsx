@@ -20,6 +20,7 @@ import { useTabWindowMenuModel } from '@/components/tab-bar/pane-actions/tab-win
 import type { AgentRowMenuTab } from '@/components/sidebar/workspace-actions/context-menu/agent-row-menu-target'
 import { canExportChat, runChatExport } from '../chat-export/run-chat-export'
 import { useChatRename } from './chat-rename-store'
+import { useTranslate } from '@/i18n/use-translate'
 
 /**
  * Forca fork: the extra actions on a chat row's right-click menu in the sidebar, the same ones
@@ -38,6 +39,7 @@ export function ChatRowMoreMenuItems({
   /** The chat row's pane key; set, the menu offers Archive. */
   archiveKey?: string
 }): React.JSX.Element | null {
+  const t = useTranslate()
   const unifiedTabId = tab.reference.unifiedTabId
   const unified = useAppStoreKey(
     'unifiedTabsByWorktree',
@@ -76,7 +78,7 @@ export function ChatRowMoreMenuItems({
           }}
         >
           <Columns2 className="size-3.5" />
-          Open to the Side
+          {t('fleet.chatRow.openToSide', 'Open to the Side')}
         </DropdownMenuItem>
       ) : null}
       {windowModel ? <TabWindowMenuItems model={windowModel} menuKind="dropdown" /> : null}
@@ -89,7 +91,7 @@ export function ChatRowMoreMenuItems({
         }
       >
         <Pencil className="size-3.5" />
-        Rename…
+        {t('auto.components.sidebar.HostSectionHeaderMenu.8d1e2f3a4b', 'Rename…')}
       </DropdownMenuItem>
       <DropdownMenuItem
         onSelect={() => {
@@ -102,13 +104,15 @@ export function ChatRowMoreMenuItems({
         }}
       >
         {unified.isPinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
-        {unified.isPinned ? 'Unpin Tab' : 'Pin Tab'}
+        {unified.isPinned
+          ? t('auto.components.tab.bar.SortableTabContextMenu.417722e9c2', 'Unpin Tab')
+          : t('auto.components.tab.bar.SortableTabContextMenu.60f958ec75', 'Pin Tab')}
       </DropdownMenuItem>
       {nativeChat && canExportChat() ? (
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>
             <FileDown className="size-3.5" />
-            Export chat…
+            {t('fleet.chatRow.export', 'Export chat…')}
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent className="min-w-[10rem]">
             <DropdownMenuItem
@@ -117,7 +121,7 @@ export function ChatRowMoreMenuItems({
               }
             >
               <FileText className="size-3.5" />
-              Markdown (.md)
+              {t('fleet.chatRow.exportMarkdown', 'Markdown (.md)')}
             </DropdownMenuItem>
             <DropdownMenuItem
               onSelect={() =>
@@ -125,7 +129,7 @@ export function ChatRowMoreMenuItems({
               }
             >
               <Braces className="size-3.5" />
-              JSON (.json)
+              {t('fleet.chatRow.exportJson', 'JSON (.json)')}
             </DropdownMenuItem>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
@@ -142,7 +146,7 @@ export function ChatRowMoreMenuItems({
         }
       >
         <X className="size-3.5" />
-        Close Chat
+        {t('fleet.chatRow.close', 'Close Chat')}
       </DropdownMenuItem>
     </>
   )

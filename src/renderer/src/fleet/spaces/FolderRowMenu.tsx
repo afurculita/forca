@@ -8,6 +8,7 @@ import {
   ContextMenuTrigger
 } from '@/components/ui/context-menu'
 import { openWorktreePath } from '@/components/sidebar/workspace-actions/open/WorktreeOpenInMenu'
+import { useTranslate } from '@/i18n/use-translate'
 
 /** Right-click menu for a folder row in a space: open it, show it in Finder, copy its path, remove it. */
 export function FolderRowMenu({
@@ -24,6 +25,7 @@ export function FolderRowMenu({
   onRemove?: () => void
   children: React.ReactElement
 }): React.JSX.Element {
+  const t = useTranslate()
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
@@ -31,7 +33,7 @@ export function FolderRowMenu({
         {onOpen ? (
           <ContextMenuItem onSelect={onOpen}>
             <SquareArrowOutUpRight className="size-3.5" />
-            Open
+            {t('fleet.spaces.menu.open', 'Open')}
           </ContextMenuItem>
         ) : null}
         {path ? (
@@ -47,11 +49,11 @@ export function FolderRowMenu({
               }
             >
               <FolderOpen className="size-3.5" />
-              Show in Finder
+              {t('auto.components.settings.CliSection.6f894ef9c2', 'Show in Finder')}
             </ContextMenuItem>
             <ContextMenuItem onSelect={() => window.api.ui.writeClipboardText(path)}>
               <Copy className="size-3.5" />
-              Copy Path
+              {t('fleet.spaces.menu.copyPath', 'Copy Path')}
             </ContextMenuItem>
           </>
         ) : null}
@@ -60,7 +62,7 @@ export function FolderRowMenu({
             <ContextMenuSeparator />
             <ContextMenuItem variant="destructive" onSelect={onRemove}>
               <LogOut className="size-3.5" />
-              Remove from Space…
+              {t('fleet.spaces.menu.removeFolder', 'Remove from Space…')}
             </ContextMenuItem>
           </>
         ) : null}

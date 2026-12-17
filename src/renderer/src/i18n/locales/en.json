@@ -36942,7 +36942,8 @@
         "changeColor": "Change Colour",
         "settings": "Project Settings",
         "showIn": "Show in {{name}}",
-        "copyPath": "Copy Path"
+        "copyPath": "Copy Path",
+        "removeFolder": "Remove from Space…"
       },
       "peek": {
         "working": "{{count}} working",
@@ -37542,7 +37543,8 @@
     "nextSteps": {
       "label": "Suggested next steps",
       "actionTitle": "Sends: {{message}}\nAlt-click to edit it first.",
-      "dismiss": "Hide suggestions"
+      "dismiss": "Hide suggestions",
+      "inComposer": "The message is in the message box. Press Enter to send it."
     },
     "chatWorktrees": {
       "title": "Where new chats work",
@@ -38485,6 +38487,18 @@
       "folderLabel": "Task folder for {{project}}",
       "save": "Save",
       "choose": "Choose…"
+    },
+    "chatRow": {
+      "openToSide": "Open to the Side",
+      "export": "Export chat…",
+      "exportMarkdown": "Markdown (.md)",
+      "exportJson": "JSON (.json)",
+      "close": "Close Chat",
+      "unarchive": "Unarchive",
+      "archiveChat": "Archive chat",
+      "unarchiveChat": "Unarchive chat",
+      "renameTitle": "Rename chat",
+      "nameLabel": "Chat name"
     }
   },
   "projectSetup": {

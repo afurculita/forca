@@ -240,6 +240,38 @@
     "filePath": "src/renderer/src/fleet/browser/profiles/new-profile-create.ts"
   },
   {
+    "filePath": "src/renderer/src/fleet/adblock/settings/AdblockLists.tsx",
+    "kind": "jsx-attribute:placeholder",
+    "text": "||ads.example.com^ example.com##.sponsored",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Sample ad-block filter syntax; filter rules are code and are not translated."
+  },
+  {
+    "filePath": "src/renderer/src/fleet/memory-page/MemoryProjectKnowledge.tsx",
+    "kind": "jsx-attribute:placeholder",
+    "text": "docs/knowledge",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Sample folder path inside a repo; paths are not translated."
+  },
+  {
+    "filePath": "src/renderer/src/fleet/spaces/SpacesSheet.tsx",
+    "kind": "jsx-text",
+    "text": "esc",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Name of the Escape key printed on a key cap hint; it matches the key, not prose."
+  },
+  {
+    "filePath": "src/renderer/src/fleet/tab-chat/settings/TabChatSetting.tsx",
+    "kind": "jsx-attribute:placeholder",
+    "text": "terraform apply npm publish",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Sample shell commands; commands are not translated."
+  },
+  {
     "filePath": "src/renderer/src/components/settings/appearance/appearance-search.ts",
     "kind": "object-property:keywords",
     "text": "Idioma",
