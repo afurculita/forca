@@ -217,6 +217,16 @@ export function extractReadingInGuest(
       }
       if (/^H[1-6]$/.test(tag)) {
         tool.push(node, { kind: 'heading', level: Number(tag[1]), text: tool.text(node) })
+      } else if (tag === 'UL' && (originals.get(node) ?? node).classList.contains('gallery')) {
+        // A wiki gallery: each picture is a figure, drawn together as tiles.
+        for (const box of Array.from(node.children)) {
+          if (box.tagName !== 'LI' || !box.querySelector('img')) {
+            continue
+          }
+          const note = (originals.get(box) ?? box).querySelector('.gallerytext')
+          const text = note ? tool.text(note) : ''
+          tool.push(box, { kind: 'figure', gallery: true, text, ...tool.picture(box) })
+        }
       } else if (tag === 'UL' || tag === 'OL') {
         const items = Array.from(node.children)
           .filter((child) => child.tagName === 'LI')

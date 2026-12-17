@@ -37,6 +37,7 @@ import { ReadingBody, ReadingOutline } from './ReadingPlanParts'
 import { ReadingThreadBody } from './ReadingThread'
 import { ReadingWikiLinks, ReadingWikiTop } from './ReadingWiki'
 import { ReadingWikiNext } from './ReadingWikiNext'
+import { ReadingWikiCover } from './ReadingWikiCover'
 import { ReadingClaimCard } from './ReadingClaimCard'
 import { ReadingImagesButton, ReadingLightbox } from './ReadingLightbox'
 import { registerReadingJump } from './reading-jump'
@@ -271,6 +272,7 @@ export function ReadingView({
             ) : (
               <>
                 <ReadingHeader article={article} />
+                {article.wiki ? <ReadingWikiCover pageId={pageId} article={article} /> : null}
                 {article.wiki ? <ReadingWikiTop wiki={article.wiki} onLink={onLink} /> : null}
                 <ReadingBody
                   arrangement={arrangement}

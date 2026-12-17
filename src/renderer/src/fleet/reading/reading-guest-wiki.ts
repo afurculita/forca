@@ -91,6 +91,7 @@ export function readWikiExtras(live: Document, copy: Document, kit: ReadingKit):
       facts = {
         image: /^https?:/i.test(image) ? image : '',
         caption: caption ? plain(caption, 200) : '',
+        imageWidth: Number(img?.getAttribute('data-file-width')) || 0,
         rows
       }
     }

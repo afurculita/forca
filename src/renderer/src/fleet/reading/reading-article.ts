@@ -55,6 +55,8 @@ export type ReadingBlock = {
   height?: number
   /** A sharper copy of the image from the page's srcset, when it has one. */
   big?: string
+  /** A picture of a wiki gallery: drawn as a tile beside the others. */
+  gallery?: boolean
   /** Where the image links: its file page on a wiki, or the full image. */
   link?: string
   links?: ReadingLink[]
@@ -158,6 +160,9 @@ function toBlock(raw: unknown, id: string, fallbackTop: number): ReadingBlock | 
       const link = webLink(raw.link)
       if (link) {
         block.link = link
+      }
+      if (raw.gallery === true) {
+        block.gallery = true
       }
     }
     if (!src && !block.text) {
