@@ -1,12 +1,14 @@
-import { FileSliders, Gauge, WifiOff } from 'lucide-react'
+import { ArrowRightLeft, FileSliders, Gauge, WifiOff } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import type { FleetTabNetwork } from '../../../../../shared/fleet/tab-network'
 import { speedLabel } from './tab-network-labels'
 import { setTabNetwork, useTabNetwork } from './tab-network-store'
 import { TabHeadersDialog, openTabHeaders } from './TabHeadersDialog'
+import { TabApiRoutesDialog, openTabApiRoutes } from './TabApiRoutesDialog'
+import { routeTargetLabel } from '../../../../../shared/fleet/tab-network-routes'
 
-// Forca fork (LOCAL-273, LOCAL-276): what this tab changes about its requests shows in the
+// Forca fork (LOCAL-273, LOCAL-276, LOCAL-277): what this tab changes about its requests shows in the
 // address bar, in warning colours, so nobody forgets it is on.
 
 // Shaped like the dev badge beside it, so the two read as one group.
@@ -44,6 +46,19 @@ function Chip({
   )
 }
 
+/** `API → localhost:8080`, or null when no API is switched. */
+function routesLabel(t: Translate, settings: FleetTabNetwork): string | null {
+  const routes = settings.apiRoutes
+  if (routes.length === 0) {
+    return null
+  }
+  return routes.length === 1
+    ? t('fleet.tabNetwork.chip.route', 'API → {{target}}', {
+        target: routeTargetLabel(routes[0].to)
+      })
+    : t('fleet.tabNetwork.chip.routes', '{{count}} API switches', { count: routes.length })
+}
+
 /** `2 headers · no cache`, or null when no header or flag is on. */
 function requestLabel(t: Translate, settings: FleetTabNetwork): string | null {
   const count = settings.headers.length
@@ -67,6 +82,7 @@ export function TabNetworkChips({
   const settings = useTabNetwork(browserPageId)
   const speed = settings.speed ? speedLabel(t, settings.speed) : null
   const request = requestLabel(t, settings)
+  const routes = routesLabel(t, settings)
   const names = settings.headers.map((header) => header.name).join(', ')
   return (
     <span
@@ -116,7 +132,24 @@ export function TabNetworkChips({
           {request}
         </Chip>
       ) : null}
+      {routes ? (
+        <Chip
+          data={{ 'data-forca-tab-routes': '' }}
+          tooltip={t(
+            'fleet.tabNetwork.chip.routesTip',
+            'This tab sends {{list}}. Click to change.',
+            {
+              list: settings.apiRoutes.map((route) => `${route.from} → ${route.to}`).join(', ')
+            }
+          )}
+          onClick={() => openTabApiRoutes(browserPageId)}
+        >
+          <ArrowRightLeft className="size-3" />
+          {routes}
+        </Chip>
+      ) : null}
       <TabHeadersDialog browserPageId={browserPageId} url={url} />
+      <TabApiRoutesDialog browserPageId={browserPageId} />
     </span>
   )
 }

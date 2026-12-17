@@ -1,4 +1,4 @@
-import { FileSliders, Gauge } from 'lucide-react'
+import { ArrowRightLeft, FileSliders, Gauge } from 'lucide-react'
 import {
   DropdownMenuCheckboxItem,
   DropdownMenuItem,
@@ -15,9 +15,10 @@ import { TAB_NETWORK_SPEEDS, isTabNetworkSpeed } from '../../../../../shared/fle
 import { speedLabel } from './tab-network-labels'
 import { setTabNetwork, useTabNetwork } from './tab-network-store'
 import { openTabHeaders } from './TabHeadersDialog'
+import { openTabApiRoutes } from './TabApiRoutesDialog'
 
-// Forca fork (LOCAL-273, LOCAL-276): "Network" in the page menu, next to Viewport Size: slow this
-// one tab to a phone network or take it offline, add request headers, skip its cache.
+// Forca fork (LOCAL-273, LOCAL-276, LOCAL-277): "Network" in the page menu, next to Viewport
+// Size: slow this one tab or take it offline, add request headers, skip its cache, switch its API.
 
 const NO_LIMIT_VALUE = 'none'
 
@@ -84,6 +85,17 @@ export function TabNetworkSubmenu({ browserPageId }: { browserPageId: string }):
                   count: settings.headers.length
                 })
               : t('fleet.tabNetwork.addHeaders', 'Extra headers…')}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            data-forca-tab-routes-item=""
+            onSelect={() => openTabApiRoutes(browserPageId)}
+          >
+            <ArrowRightLeft className="size-3.5" />
+            {settings.apiRoutes.length > 0
+              ? t('fleet.tabNetwork.editRoutes', 'Switch API ({{count}})…', {
+                  count: settings.apiRoutes.length
+                })
+              : t('fleet.tabNetwork.addRoutes', 'Switch API…')}
           </DropdownMenuItem>
         </DropdownMenuSubContent>
       </DropdownMenuPortal>

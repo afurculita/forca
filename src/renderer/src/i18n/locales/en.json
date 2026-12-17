@@ -37915,10 +37915,15 @@
         "noWorker": "no service worker",
         "sends": "This tab sends {{names}} to {{target}}. Click to change.",
         "everySite": "every site",
-        "flags": "This tab changes how it loads. Click to change."
+        "flags": "This tab changes how it loads. Click to change.",
+        "route": "API → {{target}}",
+        "routes": "{{count}} API switches",
+        "routesTip": "This tab sends {{list}}. Click to change."
       },
       "editHeaders": "Extra headers ({{count}})…",
-      "addHeaders": "Extra headers…"
+      "addHeaders": "Extra headers…",
+      "editRoutes": "Switch API ({{count}})…",
+      "addRoutes": "Switch API…"
     },
     "tabHeaders": {
       "namePlaceholder": "X-Debug",
@@ -37937,6 +37942,19 @@
       "save": "Save",
       "title": "Headers and flags for this tab",
       "body": "Added to this tab’s requests only, for example a feature flag or Authorization. Values stay in memory and are gone when Forca quits."
+    },
+    "tabRoutes": {
+      "fromLabel": "Requests to",
+      "toLabel": "Go to",
+      "fromPlaceholder": "https://api.example.com",
+      "toPlaceholder": "http://localhost:8080",
+      "remove": "Remove switch",
+      "problem": "Each side needs an http or https address without ? or #, and the two must differ.",
+      "add": "Add switch",
+      "cancel": "Cancel",
+      "save": "Save",
+      "title": "Switch API for this tab",
+      "body": "Requests from this tab to the first address go to the second, path and query kept. The page still sees its own addresses. The new server must allow the page’s origin (CORS)."
     }
   },
   "projectSetup": {
