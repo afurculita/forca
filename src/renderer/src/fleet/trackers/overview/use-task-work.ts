@@ -1,6 +1,7 @@
 // Forca fork: which workspaces work on which overview task, and what their agents are doing.
 import { useEffect, useMemo } from 'react'
 import { useAppStore } from '@/store'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { useWorktreeActivityStatuses } from '@/components/sidebar/workspace-card/activity/use-worktree-activity-statuses'
 import type { WorkspaceAttachment, Worktree } from '../../../../../shared/worktree/types'
 import type { WorktreeStatus } from '../../../../../shared/worktree/row-display/worktree-status-rollup'
@@ -78,9 +79,8 @@ export function useTaskWork(tasks: readonly FleetTaskSummary[]): TaskWork {
         .filter(Boolean)
         .forEach((id) => enqueue(id, 'visible', 10))
     }
-    refresh()
-    const timer = setInterval(refresh, PR_REFRESH_MS)
-    return () => clearInterval(timer)
+    // At once, then every two minutes while the window shows.
+    return installWindowVisibilityInterval({ run: refresh, intervalMs: PR_REFRESH_MS })
   }, [idsKey])
 
   const needsYou = (task: FleetTaskSummary): boolean =>

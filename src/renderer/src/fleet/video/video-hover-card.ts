@@ -5,6 +5,7 @@
 import { useEffect } from 'react'
 import { create } from 'zustand'
 import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { VideoHiddenReply } from '../../../../shared/fleet/video/video-playlist'
 import type { VideoSummary } from '../../../../shared/fleet/video/video-summary'
@@ -140,10 +141,10 @@ export function useVideoHover(pageId: string): void {
       webview = next
       webview?.addEventListener('console-message', listen)
     }
-    attach()
-    const timer = setInterval(attach, 1000)
+    // At once, then each second while the window shows (no hover happens in a hidden window).
+    const stop = installWindowVisibilityInterval({ run: attach, intervalMs: 1000 })
     return () => {
-      clearInterval(timer)
+      stop()
       webview?.removeEventListener('console-message', listen)
       useVideoCards.getState().show(pageId, null)
     }

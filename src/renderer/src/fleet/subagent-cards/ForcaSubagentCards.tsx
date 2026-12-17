@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { ChevronDown, PanelRightOpen, X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { openNativeChatSubagent } from '@/components/native-chat/subagents/native-chat-open-subagent'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { StructuredAgentSubagentRoster } from '../../../../shared/agent-session/view/structured-agent-session-subagent-roster'
@@ -40,9 +41,8 @@ export function useForcaSubagentCards(props: SubagentCardsProps): {
     if (!hasAny || !props.isVisible) {
       return
     }
-    setNow(Date.now())
-    const timer = setInterval(() => setNow(Date.now()), TICK_MS)
-    return () => clearInterval(timer)
+    // The cards' ages move on at once, then every TICK_MS while the window shows.
+    return installWindowVisibilityInterval({ run: () => setNow(Date.now()), intervalMs: TICK_MS })
   }, [hasAny, props.isVisible])
   const entries = useMemo(
     () =>

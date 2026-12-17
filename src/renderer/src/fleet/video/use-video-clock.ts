@@ -1,6 +1,7 @@
 // Forca fork: where the video is playing, read four times a second while its panel is open and on
 // screen (fleet/plans/youtube.md, step 1). Hidden panels and hidden windows cost nothing.
 import { useEffect } from 'react'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { VIDEO_CLOCK_SCRIPT } from './video-guest-scripts'
 import { runInVideoPage } from './video-actions'
 import { useVideo } from './video-store'
@@ -13,9 +14,9 @@ export function useVideoClock(pageId: string, panel: HTMLElement | null): void {
       return
     }
     let busy = false
-    const timer = setInterval(() => {
+    const tick = (): void => {
       // offsetParent is null while the page's shell is hidden (another tab is showing).
-      if (busy || document.hidden || panel.offsetParent === null) {
+      if (busy || panel.offsetParent === null) {
         return
       }
       busy = true
@@ -28,7 +29,8 @@ export function useVideoClock(pageId: string, panel: HTMLElement | null): void {
         .finally(() => {
           busy = false
         })
-    }, TICK_MS)
-    return () => clearInterval(timer)
+    }
+    // The timer itself stops while the window is hidden.
+    return installWindowVisibilityInterval({ run: tick, intervalMs: TICK_MS })
   }, [pageId, panel])
 }
