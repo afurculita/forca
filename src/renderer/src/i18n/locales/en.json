@@ -37987,7 +37987,10 @@
       "full": "This project has too many fakes. Delete one first.",
       "editTitle": "Fake response",
       "title": "Fake responses",
-      "description": "Saved for this project. A fake that is on in this tab answers the tab’s matching requests itself; the server never sees them."
+      "description": "Saved for this project. A fake that is on in this tab answers the tab’s matching requests itself; the server never sees them.",
+      "patternPlaceholder": "/api/cart",
+      "headersPlaceholder": "Content-Type: application/json",
+      "bodyPlaceholder": "{ \"items\": [] }"
     },
     "tabRequests": {
       "actions": "Request actions",

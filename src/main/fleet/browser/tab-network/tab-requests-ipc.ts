@@ -1,4 +1,4 @@
-import { ipcMain } from 'electron'
+import { BrowserWindow, ipcMain } from 'electron'
 import { isTrustedBrowserRenderer } from '../../../ipc/browser/browser-renderer-trust'
 import { FLEET_TAB_REQUESTS_CHANNELS } from '../../../../shared/fleet/tab-requests'
 import { pageGuest } from '../app-states/app-state-session'
@@ -17,7 +17,17 @@ export function registerTabRequestsIpc(): void {
   const C = FLEET_TAB_REQUESTS_CHANNELS
   ipcMain.handle(C.start, (event, browserPageId: unknown) => {
     const guest = isTrustedBrowserRenderer(event.sender) ? pageGuest(browserPageId) : null
-    return guest ? startTabRequests(guest) : false
+    if (!guest || typeof browserPageId !== 'string') {
+      return false
+    }
+    // Only the page id goes out; the dialog asks for the list itself.
+    return startTabRequests(guest, () => {
+      for (const window of BrowserWindow.getAllWindows()) {
+        if (!window.isDestroyed()) {
+          window.webContents.send(C.changed, browserPageId)
+        }
+      }
+    })
   })
   ipcMain.handle(C.stop, (event, browserPageId: unknown) => {
     const guest = isTrustedBrowserRenderer(event.sender) ? pageGuest(browserPageId) : null

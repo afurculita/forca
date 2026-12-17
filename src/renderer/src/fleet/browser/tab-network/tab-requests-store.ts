@@ -5,8 +5,6 @@ import type { TabRequestSummary } from '../../../../../shared/fleet/tab-requests
 // Forca fork (LOCAL-274, LOCAL-275): which tab's Requests dialog is open, and its live list.
 // Main records only while the dialog is open.
 
-const LIST_EVERY_MS = 1_000
-
 const useRequestsPrompt = create<{ browserPageId: string | null }>(() => ({
   browserPageId: null
 }))
@@ -25,7 +23,7 @@ export function useTabRequestsOpen(browserPageId: string): boolean {
 
 export type RecordingState = 'starting' | 'recording' | 'busy'
 
-/** Records the tab's requests while mounted; the list refreshes each second, newest first. */
+/** Records the tab's requests while mounted; main says when the list changed. Newest first. */
 export function useRecordedRequests(browserPageId: string): {
   state: RecordingState
   requests: TabRequestSummary[]
@@ -58,10 +56,14 @@ export function useRecordedRequests(browserPageId: string): {
         }
       })
       .catch(() => !stopped && setState('busy'))
-    const timer = window.setInterval(refresh, LIST_EVERY_MS)
+    const unsubscribe = api.onChanged((changedPageId) => {
+      if (changedPageId === browserPageId) {
+        refresh()
+      }
+    })
     return () => {
       stopped = true
-      window.clearInterval(timer)
+      unsubscribe()
       void api.stop(browserPageId).catch(() => undefined)
     }
   }, [browserPageId])

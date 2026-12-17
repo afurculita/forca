@@ -9,7 +9,9 @@ export const FLEET_TAB_REQUESTS_CHANNELS = {
   stop: 'fleet:tabRequests:stop',
   list: 'fleet:tabRequests:list',
   detail: 'fleet:tabRequests:detail',
-  responseBody: 'fleet:tabRequests:responseBody'
+  responseBody: 'fleet:tabRequests:responseBody',
+  /** Main → app windows: a recording tab's list changed (its page id only). */
+  changed: 'fleet:tabRequests:changed'
 } as const
 
 export const MAX_TAB_REQUESTS = 50
@@ -51,6 +53,8 @@ export type FleetTabRequestsApi = {
   detail: (browserPageId: string, requestId: string) => Promise<TabRequestDetail | null>
   /** The answer's text while the page still holds it; null for binary or gone answers. */
   responseBody: (browserPageId: string, requestId: string) => Promise<TabResponseBody | null>
+  /** Called with the page id when its list changed. Returns unsubscribe. */
+  onChanged: (listener: (browserPageId: string) => void) => () => void
 }
 
 /** Only the calls a person would fake or replay; images, scripts and styles crowd them out. */
