@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { workspacePortScanKeyForTarget } from '@/lib/workspace-ports/workspace-port-scan-requests'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import type { FleetDevServerInfo } from '../../../../../shared/fleet/dev-server'
-import { findDevServerPort, findTerminalTab, serverKindLabel } from '../dev-badge/dev-badge-model'
-import { useLocalNameIsThisMac } from '../dev-badge/use-local-name-is-this-mac'
+import { findTerminalTab, serverKindLabel } from '../dev-badge/dev-badge-model'
+import { useServingPort } from '../dev-badge/use-serving-port'
 
 // Forca fork (LOCAL-264): the terminal that runs a local page's server, found the way the dev
 // badge finds it (LOCAL-255): the port scan gives the server's process, main gives its terminal.
@@ -20,11 +20,8 @@ export type ServerLogSource = {
 
 export function useServerLogSource(url: string): ServerLogSource | null {
   const ports = useAppStoreKey('workspacePortScansByKey', (scans) => scans[LOCAL_SCAN_KEY]?.ports)
-  const localNameIsThisMac = useLocalNameIsThisMac(url)
-  const port = useMemo(
-    () => findDevServerPort(url, ports, localNameIsThisMac),
-    [url, ports, localNameIsThisMac]
-  )
+  // A page behind a local nginx or Caddy shows its app server's log (LOCAL-255).
+  const port = useServingPort(url, ports).port
   const pid = port?.pid
   // Tagged with its pid, so a new server never shows the old one's terminal.
   const [read, setRead] = useState<{ pid: number; info: FleetDevServerInfo } | null>(null)

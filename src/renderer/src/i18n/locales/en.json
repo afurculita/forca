@@ -37592,7 +37592,10 @@
       "unavailable": "Not available here.",
       "restartDidNotStop": "The server on :{{value}} did not stop, so it was not started again.",
       "stopped": "Stopped the server on :{{value}}",
-      "nothingToStop": "Nothing is running on :{{value}} now."
+      "nothingToStop": "Nothing is running on :{{value}} now.",
+      "via": "via {{proxy}}",
+      "throughProxy": "Through {{proxy}} ({{file}})",
+      "throughProxyPort": "Through {{proxy}} on :{{port}} ({{file}})"
     },
     "devServerDown": {
       "lastRun": "Last started by {{command}} in {{workspace}}.",
