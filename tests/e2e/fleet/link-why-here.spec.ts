@@ -101,9 +101,8 @@ test('a page a link opened says why it is there, and can still be moved or undon
     )
   )
   await orcaPage.screenshot({ path: testInfo.outputPath('why-here.png') })
-  // Longer than a landing chip lives.
-  await orcaPage.waitForTimeout(7000)
-  await expect(chip).toBeVisible()
+  // It stays until closed, so it brings its own close button (a landing chip has none).
+  await expect(chip.getByTestId('fleet-link-landing-close')).toBeVisible()
 
   // 3. Move still works from it: back to the first workspace.
   await chip.getByRole('button', { name: 'Move' }).click()
@@ -122,5 +121,15 @@ test('a page a link opened says why it is there, and can still be moved or undon
   await (await rowMenu(other, secondTab)).click()
   await shownChip(orcaPage).getByRole('button', { name: 'Undo' }).click()
   await expect.poll(async () => (await tabOf(other, second)) === null).toBe(true)
+
+  // 5. Close puts the chip away and leaves the page where it is.
+  const third = 'https://github.com/forca-e2e/whyhere/issues/3'
+  await sendLink(third)
+  await expect.poll(async () => (await tabOf(other, third)) !== null).toBe(true)
+  await closeToasts(orcaPage)
+  await (await rowMenu(other, (await tabOf(other, third))?.id ?? '')).click()
+  await shownChip(orcaPage).getByTestId('fleet-link-landing-close').click()
+  await expect(shownChip(orcaPage)).toHaveCount(0)
+  expect(await tabOf(other, third)).not.toBeNull()
   // A page you used since it landed keeps Undo away (link-log.test.ts).
 })
