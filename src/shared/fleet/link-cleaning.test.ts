@@ -7,6 +7,7 @@ describe('unwrapRedirect', () => {
   it('takes the address out of Slack, Google, Outlook and Teams wrappers', () => {
     const encoded = encodeURIComponent(real)
     expect(unwrapRedirect(`https://slack-redirect.com/link?url=${encoded}&v=3`)).toBe(real)
+    expect(unwrapRedirect(`https://slack-redir.net/link?url=${encoded}`)).toBe(real)
     expect(unwrapRedirect(`https://www.google.com/url?q=${encoded}&sa=D&ust=1`)).toBe(real)
     expect(unwrapRedirect(`https://www.google.co.uk/url?url=${encoded}`)).toBe(real)
     expect(

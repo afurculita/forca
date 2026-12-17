@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useTranslate } from '@/i18n/use-translate'
@@ -8,6 +8,7 @@ import { linkReasonText } from '../link-reason-text'
 import { useLinkRouting, type LinkFallback } from '../link-routing-store'
 import { HANDOFF_APP_NAMES, prepareLink } from '../link-handoff'
 import { routeLink, type LinkRoute } from '../route-link'
+import { signedInProfile } from '../link-profile'
 import { NO_SENDER, SenderSelect } from './AddRuleForm'
 
 /**
@@ -21,7 +22,21 @@ type Tried = {
   workspace: string | null
   /** The address after cleaning, when it differs from what was pasted. */
   cleaned: string | null
+  /** The one profile signed in to the site, when the link would open a new tab there. */
+  profile: string | null
 } | null
+
+/** A web address Forca would route: http(s), with a host that looks like a site. */
+export function isTryableLink(href: string): boolean {
+  if (!URL.canParse(href)) {
+    return false
+  }
+  const url = new URL(href)
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    return false
+  }
+  return url.hostname === 'localhost' || /[.:]/.test(url.hostname)
+}
 
 function workspaceText(route: LinkRoute | null): string | null {
   if (route?.kind !== 'tab') {
@@ -59,14 +74,27 @@ function CleanedLine({ cleaned }: { cleaned: string | null }): React.JSX.Element
   ) : null
 }
 
+function ProfileLine({ profile }: { profile: string | null }): React.JSX.Element | null {
+  const t = useTranslate()
+  return profile ? (
+    <p className="text-muted-foreground">
+      {t('fleet.linkRouting.profile', 'In your {{profile}} profile, the one signed in here', {
+        profile
+      })}
+    </p>
+  ) : null
+}
+
 function TryResult({
   route,
   workspace,
-  cleaned
+  cleaned,
+  profile
 }: {
   route: LinkRoute | null
   workspace: string | null
   cleaned: string | null
+  profile: string | null
 }): React.JSX.Element {
   const t = useTranslate()
   const fallbackSetting = useLinkRouting((state) => state.fallback)
@@ -81,6 +109,7 @@ function TryResult({
             { place: fallback }
           )}
         </p>
+        <ProfileLine profile={profile} />
         <CleanedLine cleaned={cleaned} />
       </div>
     )
@@ -103,6 +132,7 @@ function TryResult({
         {t('fleet.linkRouting.try.goesTo', 'Goes to {{place}}', { place: where })}
       </p>
       <p className="text-muted-foreground">{linkReasonText(t, route.reason)}</p>
+      <ProfileLine profile={profile} />
       <CleanedLine cleaned={cleaned} />
     </div>
   )
@@ -112,26 +142,43 @@ export function TryLinkBox(): React.JSX.Element {
   const t = useTranslate()
   const [value, setValue] = useState('')
   const [tried, setTried] = useState<Tried>(null)
+  const [invalid, setInvalid] = useState(false)
   const [busy, setBusy] = useState(false)
   const [app, setApp] = useState(NO_SENDER)
   const [title, setTitle] = useState('')
   const senders = useLinkRouting((state) => state.senders)
   const smart = useLinkRouting((state) => state.smart)
   const sender = senders.find((known) => known.app === app)
+  // The box sits at the bottom of Settings › Links; the answer would land below the screen.
+  const answer = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (tried || invalid) {
+      answer.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    }
+  }, [tried, invalid])
   const run = async (): Promise<void> => {
     const url = value.trim()
     if (!url) {
       return
     }
     const withScheme = /^[a-z]+:\/\//i.test(url) ? url : `https://${url}`
+    setInvalid(!isTryableLink(withScheme))
+    if (!isTryableLink(withScheme)) {
+      setTried(null)
+      return
+    }
     setBusy(true)
     const clue = sender ? { ...sender, title: title.trim() || null } : null
     const cleaned = await prepareLink(withScheme, smart).catch(() => withScheme)
     const route = await routeLink(cleaned, undefined, clue).catch(() => null)
+    // As a landing does: only a new tab picks a profile; an open tab or an app keeps its own.
+    const newTab = !route || (route.kind === 'tab' && !route.tabId)
+    const profile = newTab ? await signedInProfile(cleaned) : null
     setTried({
       route,
       workspace: workspaceText(route),
-      cleaned: cleaned === withScheme ? null : cleaned
+      cleaned: cleaned === withScheme ? null : cleaned,
+      profile: profile?.label ?? null
     })
     setBusy(false)
   }
@@ -146,7 +193,10 @@ export function TryLinkBox(): React.JSX.Element {
       >
         <Input
           value={value}
-          onChange={(event) => setValue(event.target.value)}
+          onChange={(event) => {
+            setValue(event.target.value)
+            setInvalid(false)
+          }}
           placeholder="https://github.com/acme/api/pull/42"
           aria-label={t('fleet.linkRouting.try.label', 'Link to try')}
           className="h-8 flex-1"
@@ -174,9 +224,24 @@ export function TryLinkBox(): React.JSX.Element {
           />
         ) : null}
       </div>
-      {tried ? (
-        <TryResult route={tried.route} workspace={tried.workspace} cleaned={tried.cleaned} />
-      ) : null}
+      <div ref={answer}>
+        {invalid ? (
+          <p data-testid="fleet-try-link-result" className="text-sm text-muted-foreground">
+            {t(
+              'fleet.linkRouting.try.invalid',
+              'That is not a web address. Paste a link that starts with https:// or a site name.'
+            )}
+          </p>
+        ) : null}
+        {tried ? (
+          <TryResult
+            route={tried.route}
+            workspace={tried.workspace}
+            cleaned={tried.cleaned}
+            profile={tried.profile}
+          />
+        ) : null}
+      </div>
     </div>
   )
 }

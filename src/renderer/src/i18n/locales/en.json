@@ -37862,6 +37862,7 @@
         "fallbackScreen": "the workspace on screen",
         "fallbackLast": "where the last link went",
         "fallbackWindow": "the link window",
+        "invalid": "That is not a web address. Paste a link that starts with https:// or a site name.",
         "unsure": "No rule or clue knows it, so it opens in {{place}}.",
         "goesTo": "Goes to {{place}}",
         "label": "Link to try",
