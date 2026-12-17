@@ -14,6 +14,7 @@ import {
   type FocusSession
 } from '../../../../shared/fleet/focus/focus-session'
 import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
+import { useFocusLog } from './focus-log-store'
 import { createSharedLocalJson } from '../shared-local-json/shared-local-json'
 
 const STORAGE_KEY = 'forca.focus.v1'
@@ -60,11 +61,14 @@ export type FocusStartInput = {
 }
 
 export type FocusPopoverView = 'main' | 'sites' | 'calm'
+export type FocusPageTab = 'now' | 'rules' | 'time'
 
 type FocusState = Saved & {
   /** This window's Focus popover, and which of its pages shows. */
   popoverOpen: boolean
   popoverView: FocusPopoverView
+  /** The Focus page, open on this tab; null when closed. */
+  pageTab: FocusPageTab | null
   /** This window closed the break card; the pill still shows the break. */
   cardHiddenFor: string | null
   /** Opens or closes the popover; closing goes back to its main page. */
@@ -89,15 +93,21 @@ export const useFocus = create<FocusState>((set, get) => ({
   ...shared.load(),
   popoverOpen: false,
   popoverView: 'main',
+  pageTab: null,
   cardHiddenFor: null,
   setPopoverOpen: (popoverOpen) =>
     set(popoverOpen ? { popoverOpen } : { popoverOpen, popoverView: 'main' }),
   setPopoverView: (popoverView) => set({ popoverView }),
   start: (input) => {
+    const now = Date.now()
+    const previous = get().session
+    if (previous) {
+      useFocusLog.getState().logSession(previous, now)
+    }
     const session = newFocusSession({
       ...input,
       id: createNonSecureContextUuid(),
-      now: Date.now()
+      now
     })
     set({
       session,
@@ -125,6 +135,11 @@ export const useFocus = create<FocusState>((set, get) => ({
     })
   },
   end: () => {
+    const { session } = get()
+    if (session) {
+      // Ending early keeps the real length.
+      useFocusLog.getState().logSession(session, Date.now())
+    }
     set({ session: null, held: {}, popoverOpen: false, popoverView: 'main', cardHiddenFor: null })
     shared.save()
   },
