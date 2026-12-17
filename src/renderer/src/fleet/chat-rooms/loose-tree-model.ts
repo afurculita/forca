@@ -29,7 +29,12 @@ function ancestors(loose: LooseLinks, tabId: string): string[] {
 }
 
 /** Records that `tabId` was opened from `from`. Ignored when it would make a loop. */
-export function addLooseLink(loose: LooseLinks, tabId: string, from: string, at: number): LooseLinks {
+export function addLooseLink(
+  loose: LooseLinks,
+  tabId: string,
+  from: string,
+  at: number
+): LooseLinks {
   if (tabId === from || ancestors(loose, from).includes(tabId)) {
     return loose
   }
@@ -63,6 +68,46 @@ export function dropLooseTab(loose: LooseLinks, tabId: string): LooseLinks {
 /** Every view in the tree under `rootId`, nearest first. */
 export function looseDescendants(loose: LooseLinks, rootId: string): string[] {
   return Object.keys(loose).filter((id) => ancestors(loose, id).includes(rootId))
+}
+
+/** Whether a view has views opened from it: a room's root with no chat yet. */
+export function hasLooseChildren(loose: LooseLinks, tabId: string): boolean {
+  return Object.values(loose).some((link) => link.from === tabId)
+}
+
+export type LooseTaken = { tabId: string; from: string; at: number }
+
+/**
+ * A chat took `rootId` ("Let it act"): its tree leaves the loose links. The views under it come
+ * back parents first, oldest first among siblings, so each can link to the chat under its parent.
+ * `rootId` itself loses its own parent and becomes the room's root.
+ */
+export function takeLooseBranch(
+  loose: LooseLinks,
+  rootId: string
+): { taken: LooseTaken[]; rest: LooseLinks } {
+  const taken: LooseTaken[] = []
+  const gone = new Set([rootId])
+  for (let level = [rootId]; level.length > 0;) {
+    const next = Object.entries(loose)
+      .filter(([id, link]) => level.includes(link.from) && !gone.has(id))
+      .sort(([, a], [, b]) => a.at - b.at)
+    for (const [id, link] of next) {
+      gone.add(id)
+      taken.push({ tabId: id, from: link.from, at: link.at })
+    }
+    level = next.map(([id]) => id)
+  }
+  if (taken.length === 0 && !Object.hasOwn(loose, rootId)) {
+    return { taken, rest: loose }
+  }
+  const rest: Record<string, LooseLink> = {}
+  for (const [id, link] of Object.entries(loose)) {
+    if (!gone.has(id)) {
+      rest[id] = link
+    }
+  }
+  return { taken, rest }
 }
 
 /**

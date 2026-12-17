@@ -6,7 +6,7 @@ import { openNewTerminalTabInWorkspace } from '@/store/terminals/tabs/creation/t
 import { translate } from '@/i18n/i18n'
 import { workspaceLooseLinks } from './loose-tree-model'
 import { useLooseTrees } from './loose-tree-store'
-import { isSharedTab, workspaceOwners } from './tab-owner-model'
+import { isSharedTab, workspaceOwners, type ChatKey } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
 
 // Forca fork (fleet/plans/room-tree.md, step 6): what is opened from a view no chat owns sits
@@ -95,5 +95,16 @@ export function linkNewTabToView(state: AppState, worktreeId: string, tab: Tab):
 export function linkPopupToView(worktreeId: string, openerTabId: string, tabId: string): void {
   if (isFreeView(worktreeId, openerTabId)) {
     useLooseTrees.getState().add(worktreeId, tabId, openerTabId)
+  }
+}
+
+/**
+ * "Let it act" made a chat for `rootId`, and the chat owns it now. The views opened under it join
+ * the chat too, each under the same parent, so the room's tree keeps their shape.
+ */
+export function moveLooseTreeIntoChat(worktreeId: string, rootId: string, chat: ChatKey): void {
+  const owners = useChatTabOwners.getState()
+  for (const view of useLooseTrees.getState().take(worktreeId, rootId)) {
+    owners.link(worktreeId, view.tabId, chat, 'user', { at: view.at, from: view.from })
   }
 }

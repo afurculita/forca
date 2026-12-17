@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest'
 import {
   addLooseLink,
   dropLooseTab,
+  hasLooseChildren,
   looseDescendants,
   looseTreeRows,
   looseTrees,
   parseLooseLinks,
+  takeLooseBranch,
   type LooseLinks
 } from './loose-tree-model'
 
@@ -18,6 +20,21 @@ describe('loose trees', () => {
     expect(addLooseLink(loose, 'a', 'c', 9)).toBe(loose)
     expect(addLooseLink(loose, 'a', 'a', 9)).toBe(loose)
     expect(looseDescendants(loose, 'a').sort()).toEqual(['b', 'c'])
+  })
+
+  it('hands a branch to a chat, parents first', () => {
+    const loose = tree(['b', 'a'], ['c', 'b'], ['d', 'a'], ['a', 'r'], ['x', 'r'])
+    expect(hasLooseChildren(loose, 'a')).toBe(true)
+    expect(hasLooseChildren(loose, 'c')).toBe(false)
+    const { taken, rest } = takeLooseBranch(loose, 'a')
+    expect(taken).toEqual([
+      { tabId: 'b', from: 'a', at: 1 },
+      { tabId: 'd', from: 'a', at: 3 },
+      { tabId: 'c', from: 'b', at: 2 }
+    ])
+    // The root leaves its own parent too; the rest of r's tree stays.
+    expect(rest).toEqual({ x: { from: 'r', at: 5 } })
+    expect(takeLooseBranch(loose, 'zz').rest).toBe(loose)
   })
 
   it('moves children up when a view leaves', () => {

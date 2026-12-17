@@ -36668,7 +36668,9 @@
         "showView": "Show the view",
         "path": "Where this view came from",
         "unfold": "Show the whole path"
-      }
+      },
+      "askAboutThis": "Ask about this…",
+      "askHide": "Hide the Ask bar"
     },
     "spaces": {
       "asleep": "Asleep",
