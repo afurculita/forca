@@ -37675,7 +37675,7 @@
       "hintRun": "↵ run",
       "hintEdit": "⌘E edit",
       "new": "New",
-      "newOn": "New on {{host}}",
+      "newOnHost": "New on…",
       "deleteHint": "This quick command will be removed from your saved list.",
       "runLast": "Run {{label}}",
       "addFirst": "Add a quick command",
