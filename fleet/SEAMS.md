@@ -817,6 +817,20 @@ browser-tab session. Our code is in `src/main/fleet/adblock/`, `src/preload/flee
 | `src/renderer/src/components/settings/page/settings-interface-primary-section-renderers.tsx` | `<AdblockSetting />` after `<ReadingSetting />`                                                                                                        | Re-add it                                                                |
 | `src/renderer/src/components/settings/browser/browser-pane-search.ts`                        | `...getAdblockSettingsSearchEntries()`                                                                                                                 | Re-add it                                                                |
 
+## Lighthouse (LOCAL-280)
+
+Lighthouse runs in its own Electron utility process (`src/main/fleet/lighthouse/`), which starts a
+separate headless Chrome. The tab is never touched. Results live in `forca-lighthouse.json` in
+Forca's user data; reports in the temp folder.
+
+| Upstream file                                     | Change                                                                  | On conflict                                       |
+| ------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------- |
+| `package.json`, `pnpm-lock.yaml`                  | `lighthouse` and `chrome-launcher` dependencies                         | Keep both; re-run `pnpm install`                  |
+| `config/build-plugins/main-build-entry-points.ts` | `'fleet-lighthouse-entry'` main build input                             | Re-add the entry                                  |
+| `config/build-plugins/plain-node-entry-guard.ts`  | `'fleet-lighthouse-entry'` in `PLAIN_NODE_ENTRY_NAMES`                  | Re-add it; the build refuses unguarded entries    |
+| `config/packaged-runtime-node-modules.cjs`        | `'chrome-launcher'`, `'lighthouse'` in `PACKAGED_RUNTIME_PACKAGE_ROOTS` | Re-add both, or the packaged app cannot load them |
+| `config/knip.json`                                | The worker entry in `entry`                                             | Re-add it                                         |
+
 ## Adding a new seam
 
 A commit that changes an upstream file adds its row here, in the same commit, and its message ends
