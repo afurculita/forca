@@ -172,6 +172,13 @@ test('the video panel reads the video, follows it, and summarizes it', async ({ 
     await panel.locator('[data-video-point] [data-video-time]').nth(1).click()
     expect(await inPage(orcaPage, 'fixture0001', 'window.__forcaSeeks')).toEqual([141])
     await expect(panel.locator('[data-video-chapter][data-now]')).toHaveText(/Weights and biases/)
+    // A click on the words of an outline row jumps there too.
+    await panel
+      .locator('[data-video-point]')
+      .nth(1)
+      .getByText(/Weights pick/)
+      .click()
+    expect(await inPage(orcaPage, 'fixture0001', 'window.__forcaSeeks')).toEqual([141, 141])
     await panel.locator('[data-video-detail="detailed"]').click()
     await expect(panel.locator('[data-video-section]')).toHaveCount(2)
 
