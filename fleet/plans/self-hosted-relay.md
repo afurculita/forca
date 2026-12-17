@@ -214,3 +214,30 @@ doesn't need Tailscale.
   `ORCA_RELAY_AUTH_ISSUER` to the same origin and `ORCA_RELAY_JWKS_URL` to the key list inside
   Coolify's network; check `/ready` turns green; then step 3 sets `ORCA_CLOUD_API_URL`,
   `ORCA_CLOUD_CLIENT_ID=forca-desktop` and `ORCA_RELAY_URL` in `fleet/live.sh`.
+
+## Step 3 results (2026-12-17, LOCAL-346)
+
+- Coolify app `forca-relay-auth` (`ydxnaf7hbwhl4zyqkmujpnkk`) in project `Forca Relay`, built from
+  `afurculita/forca` branch `fleet` (GitHub app source), base `/fleet/relay-auth`, its
+  `Dockerfile`, port 8080. No domain. The port is published only on the server's loopback,
+  `127.0.0.1:18471`. Volume `forca-relay-auth-data` at `/data` (owned by `node`, session file
+  written). `SIGNING_KEY` is a Coolify secret (shown once, made with `generate-key.mjs`).
+  `ISSUER=https://fleet-orca.tailfdcb79.ts.net`, `CLIENT_ID=forca-desktop`.
+- The relay reaches it on the `coolify` Docker network through the fixed network alias
+  `forca-relay-auth` (the container name has a deploy timestamp, so it changes):
+  `ORCA_RELAY_JWKS_URL=http://forca-relay-auth:8080/.well-known/jwks.json`,
+  `ORCA_RELAY_AUTH_ISSUER=https://fleet-orca.tailfdcb79.ts.net`.
+- Relay checks: `/health` 200, `/ready` 200 `{"ok":true}`. `/v1/regions` stays
+  `{"v":1,"regions":[]}`: only `director` cells send heartbeats, so a `combined` relay never lists a
+  region. That is harmless: placement skips the heartbeat check outside `director` mode, and the
+  Mac treats an empty list as "no region hint". End to end from inside the server: sign-in page,
+  approve, `session` (relay.use true), `relay-token` (exactly `{relayToken, expiresAt}`) and
+  `POST https://relay.fork.works/v1/assign` 200 with `cellUrl` `https://relay.fork.works`.
+- Not public: `188.40.67.182:18471` and `:443` do not answer, and `forca-relay-auth`,
+  `relay-auth` and the app uuid under `fork.works` give Coolify's 503 "no app" page.
+- `tailscale serve` needs Serve and HTTPS certificates turned on for the tailnet (admin console,
+  one time). Then on `fleet-orca`: `tailscale serve --bg --yes --https=443 http://127.0.0.1:18471`.
+- `fleet/live.sh` now sets `ORCA_CLOUD_API_URL=https://fleet-orca.tailfdcb79.ts.net`,
+  `ORCA_CLOUD_CLIENT_ID=forca-desktop` and `ORCA_RELAY_URL=https://relay.fork.works`. After a
+  launcher restart: Settings, sign in once (our one-click page opens in the browser), then the
+  pairing screen shows Relay as available.
