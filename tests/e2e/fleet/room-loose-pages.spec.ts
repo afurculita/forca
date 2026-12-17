@@ -59,6 +59,36 @@ test('a page no chat owns stays out of a room until picked, then shows alone', a
     await expect(orcaPage.locator(`[data-tab-group-body-id="${right}"]`)).toBeVisible()
     await orcaPage.screenshot({ path: '/tmp/forca-loose-page-alone.png' })
 
+    // A link it opens in a new tab sits under it in Pages; room A's chat does not take it.
+    await electronApp.evaluate(async ({ webContents }, url) => {
+      const guest = webContents.getAllWebContents().find((entry) => entry.getURL() === url)
+      await guest?.executeJavaScript(
+        `const a = document.createElement('a'); a.href = '/loose2'; a.target = '_blank';
+         document.body.append(a); a.click()`,
+        true
+      )
+    }, `${base}/loose1`)
+    await expect.poll(() => pageTabId(orcaPage, worktreeId, 'Page LOOSE2')).not.toBe('')
+    const opened = await pageTabId(orcaPage, worktreeId, 'Page LOOSE2')
+    await expect
+      .poll(() =>
+        orcaPage.evaluate(
+          ({ worktreeId, opened }) => {
+            const owners = JSON.parse(localStorage.getItem('forca.chatRooms.tabOwners.v1') ?? '{}')
+            const raw = localStorage.getItem('forca.chatRooms.looseParents.v1')
+            const loose = raw?.startsWith('{') ? JSON.parse(raw) : {}
+            return {
+              owner: owners[worktreeId]?.links?.[opened]?.chat ?? null,
+              from: loose[worktreeId]?.[opened]?.from ?? null
+            }
+          },
+          { worktreeId, opened }
+        )
+      )
+      .toEqual({ owner: null, from: loose })
+    await orcaPage.evaluate((id) => window.__store?.getState().closeUnifiedTab(id), opened)
+    await show(loose)
+
     // Back to the chat: the room again, with its own (empty) side.
     await show(chatA.tabId)
     await expect(chatPane).toBeVisible()

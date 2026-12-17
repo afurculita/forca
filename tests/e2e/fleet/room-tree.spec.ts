@@ -546,6 +546,20 @@ test('Ask about this on a root view, then Let it act moves its tree into the cha
     .locator(`[data-chat-room-root="${terminal}"]:visible + *`)
     .boundingBox()
   expect(rootBox && chatBox ? chatBox.y > rootBox.y && chatBox.x > rootBox.x : false).toBe(true)
+
+  // The chat floats over the room now: its Map covers the room's view, not the small window, and
+  // the chat's box brings the window back.
+  await expect(orcaPage.locator('[data-tab-chat-room-window]')).toBeVisible(T)
+  await orcaPage.locator('[data-room-view-map]').first().click()
+  const map = orcaPage.locator('[data-room-map]')
+  await expect(map).toBeVisible(T)
+  const mapBox = await map.boundingBox()
+  const viewHead = await orcaPage.locator('[data-room-view-head]').first().boundingBox()
+  expect(mapBox && viewHead ? Math.abs(mapBox.x - viewHead.x) < 2 : false).toBe(true)
+  expect(mapBox && viewHead ? mapBox.width > viewHead.width - 2 : false).toBe(true)
+  await map.locator('[data-room-map-kind="chat"]').click()
+  await expect(map).toHaveCount(0)
+  await expect(orcaPage.locator('[data-tab-chat-room-window="agent"]')).toBeVisible(T)
 })
 
 // A page opened with + in a room's header stays in the room: the room stays on screen and shows

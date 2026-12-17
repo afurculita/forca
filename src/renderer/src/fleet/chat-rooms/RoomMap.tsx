@@ -25,6 +25,7 @@ import { workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
 import { useChatRoomView } from './use-chat-room-view'
 import { useRoomRootTabId } from './use-room-root'
+import { useTabChat } from '../tab-chat/tab-chat-store'
 
 /**
  * Overlay part (fleet/plans/room-tree.md, step 7): the Map of the room on screen, when it is open.
@@ -57,6 +58,10 @@ function RoomMap({ view }: { view: ChatRoomView }): React.JSX.Element {
   )
   const owners = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId))
   const sideOnly = useChatRooms((s) => s.sideOnly[worktreeId] ?? null)
+  // A chat folded into the floating window ("Let it act") has no pane: its body anchor is the
+  // window, so the Map covers the room's view side and the window shows the chat.
+  const floating = useTabChat((s) => s.floating[view.chat] === true)
+  const windowOpen = useTabChat((s) => s.collapsed[worktreeId] !== true)
   const rootTabId = useRoomRootTabId(worktreeId, view.chat)
   const byId = useMemo(() => new Map((tabs ?? []).map((tab) => [tab.id, tab])), [tabs])
   const layout = useMemo(() => {
@@ -79,13 +84,15 @@ function RoomMap({ view }: { view: ChatRoomView }): React.JSX.Element {
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
   }, [])
+  const chatShown = floating ? windowOpen : sideOnly !== 'view'
   const onScreen = new Set(
-    [sideOnly === 'view' ? null : view.chatTabId, sideOnly === 'chat' ? null : rightActive].filter(
-      (id): id is string => id !== null
-    )
+    [
+      chatShown ? view.chatTabId : null,
+      sideOnly === 'chat' && !floating ? null : rightActive
+    ].filter((id): id is string => id !== null)
   )
-  const first = tabGroupBodyAnchorName(sideOnly === 'view' ? view.right : view.left)
-  const last = tabGroupBodyAnchorName(sideOnly === 'chat' ? view.left : view.right)
+  const first = tabGroupBodyAnchorName(sideOnly === 'view' || floating ? view.right : view.left)
+  const last = tabGroupBodyAnchorName(sideOnly === 'chat' && !floating ? view.left : view.right)
   const style: React.CSSProperties = {
     position: 'absolute',
     left: `anchor(${first} left)`,
@@ -97,7 +104,9 @@ function RoomMap({ view }: { view: ChatRoomView }): React.JSX.Element {
   const open = (box: RoomMapBox): void => {
     const rooms = useChatRooms.getState()
     if (box.kind === 'chat') {
-      if (sideOnly === 'view') {
+      if (floating) {
+        useTabChat.getState().setCollapsed(worktreeId, false)
+      } else if (sideOnly === 'view') {
         rooms.setSideOnly(worktreeId, null)
       }
       useAppStore.getState().focusGroup(worktreeId, view.left)
