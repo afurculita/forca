@@ -8,11 +8,13 @@ import {
   speedConditions,
   type FleetTabNetwork
 } from '../../../../shared/fleet/tab-network'
+import { headerRecord } from '../../../../shared/fleet/tab-network-headers'
+import { stopTabFetch, syncTabFetch } from './tab-network-fetch'
 
-// Forca fork (LOCAL-273): applies a tab's network settings to its page through the DevTools
-// Protocol. It shares Orca's one debugger attachment through a lease (attaching twice fails),
-// and holds the lease only while something is set. No session-wide webRequest listener: those
-// are held by Orca's request gate and would slow every tab.
+// Forca fork (LOCAL-273, LOCAL-276): applies a tab's network settings to its page through the
+// DevTools Protocol. It shares Orca's one debugger attachment through a lease (attaching twice
+// fails), and holds the lease only while something is set. No session-wide webRequest listener:
+// those are held by Orca's request gate and would slow every tab.
 
 type Held = {
   lease: ElectronDebuggerLease
@@ -34,6 +36,7 @@ function release(guest: WebContents, held: Held): void {
   if (heldByGuest.get(guest) === held) {
     heldByGuest.delete(guest)
   }
+  stopTabFetch(guest)
   try {
     held.stopWatching()
   } catch {
@@ -72,6 +75,18 @@ function hold(guest: WebContents): Held | null {
   return held
 }
 
+/** Every setting, each sent even when off, so turning one off undoes it. */
+async function sendAll(guest: WebContents, settings: FleetTabNetwork): Promise<void> {
+  await send(guest, 'Network.emulateNetworkConditions', speedConditions(settings.speed))
+  // Headers for one site go through Fetch instead, so other sites never see them.
+  await send(guest, 'Network.setExtraHTTPHeaders', {
+    headers: settings.headersOrigin === null ? headerRecord(settings.headers) : {}
+  })
+  await send(guest, 'Network.setCacheDisabled', { cacheDisabled: settings.disableCache })
+  await send(guest, 'Network.setBypassServiceWorker', { bypass: settings.bypassServiceWorker })
+  await syncTabFetch(guest, settings)
+}
+
 async function apply(
   guest: WebContents,
   settings: FleetTabNetwork
@@ -84,9 +99,7 @@ async function apply(
   if (isTabNetworkDefault(settings)) {
     if (current) {
       // Other clients may keep the attachment: undo what we set before letting go.
-      await send(guest, 'Network.emulateNetworkConditions', speedConditions(null)).catch(
-        () => undefined
-      )
+      await sendAll(guest, settings).catch(() => undefined)
       release(guest, current)
     }
     return 'ok'
@@ -100,7 +113,7 @@ async function apply(
   }
   try {
     await send(guest, 'Network.enable')
-    await send(guest, 'Network.emulateNetworkConditions', speedConditions(settings.speed))
+    await sendAll(guest, settings)
     held.applied = key
     return 'ok'
   } catch {

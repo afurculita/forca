@@ -1,5 +1,7 @@
-import { Gauge } from 'lucide-react'
+import { FileSliders, Gauge } from 'lucide-react'
 import {
+  DropdownMenuCheckboxItem,
+  DropdownMenuItem,
   DropdownMenuPortal,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
@@ -12,9 +14,10 @@ import { useTranslate } from '@/i18n/use-translate'
 import { TAB_NETWORK_SPEEDS, isTabNetworkSpeed } from '../../../../../shared/fleet/tab-network'
 import { speedLabel } from './tab-network-labels'
 import { setTabNetwork, useTabNetwork } from './tab-network-store'
+import { openTabHeaders } from './TabHeadersDialog'
 
-// Forca fork (LOCAL-273): "Network" in the page menu, next to Viewport Size: slow this one tab
-// to a phone network, or take it offline.
+// Forca fork (LOCAL-273, LOCAL-276): "Network" in the page menu, next to Viewport Size: slow this
+// one tab to a phone network or take it offline, add request headers, skip its cache.
 
 const NO_LIMIT_VALUE = 'none'
 
@@ -53,6 +56,35 @@ export function TabNetworkSubmenu({ browserPageId }: { browserPageId: string }):
               </DropdownMenuRadioItem>
             ))}
           </DropdownMenuRadioGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuCheckboxItem
+            checked={settings.disableCache}
+            data-forca-tab-disable-cache-item=""
+            onCheckedChange={(checked) =>
+              void setTabNetwork(browserPageId, { disableCache: checked === true })
+            }
+          >
+            {t('fleet.tabHeaders.disableCache', 'Disable cache')}
+          </DropdownMenuCheckboxItem>
+          <DropdownMenuCheckboxItem
+            checked={settings.bypassServiceWorker}
+            onCheckedChange={(checked) =>
+              void setTabNetwork(browserPageId, { bypassServiceWorker: checked === true })
+            }
+          >
+            {t('fleet.tabHeaders.bypassServiceWorker', 'Bypass the service worker')}
+          </DropdownMenuCheckboxItem>
+          <DropdownMenuItem
+            data-forca-tab-headers-item=""
+            onSelect={() => openTabHeaders(browserPageId)}
+          >
+            <FileSliders className="size-3.5" />
+            {settings.headers.length > 0
+              ? t('fleet.tabNetwork.editHeaders', 'Extra headers ({{count}})…', {
+                  count: settings.headers.length
+                })
+              : t('fleet.tabNetwork.addHeaders', 'Extra headers…')}
+          </DropdownMenuItem>
         </DropdownMenuSubContent>
       </DropdownMenuPortal>
     </DropdownMenuSub>

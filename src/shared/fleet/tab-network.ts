@@ -1,5 +1,7 @@
-// Forca fork (LOCAL-273): network settings for one browser tab, applied through the Chrome
-// DevTools Protocol on that tab only. Main keeps them in memory, so they end with the app.
+import { headersOriginOf, parseTabHeaders, type TabHeader } from './tab-network-headers'
+
+// Forca fork (LOCAL-273, LOCAL-276): network settings for one browser tab, applied through the
+// Chrome DevTools Protocol on that tab only. Main keeps them in memory, so they end with the app.
 
 export const FLEET_TAB_NETWORK_CHANNELS = {
   read: 'fleet:tabNetwork:read',
@@ -15,9 +17,21 @@ export type TabNetworkSpeed = (typeof TAB_NETWORK_SPEEDS)[number]
 export type FleetTabNetwork = {
   /** Null: no limit. */
   speed: TabNetworkSpeed | null
+  /** Extra request headers (LOCAL-276). Values may be secrets: never logged, never saved. */
+  headers: TabHeader[]
+  /** The one site the headers go to, e.g. `http://localhost:3000`; null sends them everywhere. */
+  headersOrigin: string | null
+  disableCache: boolean
+  bypassServiceWorker: boolean
 }
 
-export const NO_TAB_NETWORK: FleetTabNetwork = { speed: null }
+export const NO_TAB_NETWORK: FleetTabNetwork = {
+  speed: null,
+  headers: [],
+  headersOrigin: null,
+  disableCache: false,
+  bypassServiceWorker: false
+}
 
 export type FleetTabNetworkChange = Partial<FleetTabNetwork>
 
@@ -86,7 +100,12 @@ export function isTabNetworkSpeed(value: unknown): value is TabNetworkSpeed {
 
 /** True when the tab has nothing set, so nothing needs the debugger. */
 export function isTabNetworkDefault(settings: FleetTabNetwork): boolean {
-  return settings.speed === null
+  return (
+    settings.speed === null &&
+    settings.headers.length === 0 &&
+    !settings.disableCache &&
+    !settings.bypassServiceWorker
+  )
 }
 
 /** A change from the renderer, checked field by field. Null when it holds nothing valid. */
@@ -97,6 +116,27 @@ export function parseTabNetworkChange(value: unknown): FleetTabNetworkChange | n
   const change: FleetTabNetworkChange = {}
   if ('speed' in value && (value.speed === null || isTabNetworkSpeed(value.speed))) {
     change.speed = value.speed
+  }
+  if ('headers' in value) {
+    const headers = parseTabHeaders(value.headers)
+    if (!headers) {
+      return null
+    }
+    change.headers = headers
+  }
+  if ('headersOrigin' in value) {
+    const origin =
+      typeof value.headersOrigin === 'string' ? headersOriginOf(value.headersOrigin) : null
+    if (value.headersOrigin !== null && origin !== value.headersOrigin) {
+      return null
+    }
+    change.headersOrigin = origin
+  }
+  if ('disableCache' in value && typeof value.disableCache === 'boolean') {
+    change.disableCache = value.disableCache
+  }
+  if ('bypassServiceWorker' in value && typeof value.bypassServiceWorker === 'boolean') {
+    change.bypassServiceWorker = value.bypassServiceWorker
   }
   return Object.keys(change).length > 0 ? change : null
 }
