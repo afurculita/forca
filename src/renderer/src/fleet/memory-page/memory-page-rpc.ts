@@ -9,6 +9,7 @@ import type {
   AgentMemoryFileCandidate,
   AgentMemoryFileImportOutcome
 } from '../../../../shared/agent-memory/agent-memory-file-import'
+import type { PasteImportSource } from '../../../../shared/agent-memory/agent-memory-paste-import'
 import type { ProjectKnowledgeFile } from '../../../../shared/agent-memory/agent-memory-project-knowledge'
 import type {
   AgentMemoryTopic,
@@ -135,6 +136,13 @@ export const memoryImportRpc = {
       name,
       text,
       scopeKey: 'you'
+    }),
+  /** An answer pasted from another AI after it ran Orca's prompt. */
+  paste: (text: string, from: PasteImportSource) =>
+    callRuntimeRpc<AgentMemoryFileImportOutcome>(LOCAL, 'memory.importFiles', {
+      action: 'paste',
+      text,
+      from
     }),
   /** Claude's export, as base64 so it travels over the runtime's JSON calls. */
   claude: (name: string, data: string) =>

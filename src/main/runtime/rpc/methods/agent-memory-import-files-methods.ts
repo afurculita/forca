@@ -5,7 +5,8 @@ import {
   findAgentMemoryFiles,
   importAgentMemoryFiles,
   importAgentMemoryPickedFile,
-  importClaudeExport
+  importClaudeExport,
+  importPastedMemory
 } from '../../../agent-memory/agent-memory-file-import-run'
 import { agentMemory } from '../../../agent-memory/agent-memory-runtime'
 import { defineMethod, InvalidArgumentError } from '../core'
@@ -37,6 +38,11 @@ export const AGENT_MEMORY_IMPORT_FILES_METHODS = [
             return await importClaudeExport(agentMemory(), {
               name: params.name ?? 'export.zip',
               data: Buffer.from(params.data ?? '', 'base64')
+            })
+          case 'paste':
+            return await importPastedMemory(agentMemory(), {
+              text: params.text ?? '',
+              from: params.from ?? 'other'
             })
         }
       } catch (error) {

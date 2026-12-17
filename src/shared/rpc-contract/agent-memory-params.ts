@@ -148,10 +148,13 @@ export const MemoryLayers = lazyZodSchema(() =>
 )
 
 /** Forca fork: import from files: list the instruction files found here, queue some of them, a
- *  Markdown file the person picked, or Claude's memory export (base64 .zip, .json or .md). */
+ *  Markdown file the person picked, Claude's memory export (base64 .zip, .json or .md), or an
+ *  answer pasted from another AI. */
 export const MemoryImportFiles = lazyZodSchema(() =>
   z.object({
-    action: z.enum(['find', 'files', 'file', 'claude']),
+    action: z.enum(['find', 'files', 'file', 'claude', 'paste']),
+    /** For `paste`: the AI the answer came from. */
+    from: z.enum(['chatgpt', 'gemini', 'other']).optional(),
     paths: z.array(z.string().min(1).max(1000)).max(100).optional(),
     name: z.string().trim().min(1).max(300).optional(),
     text: z
