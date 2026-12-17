@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   firstMatchingRule,
+  isNarrowSite,
   learnedSite,
+  movesInARow,
   offerKey,
   reorderRules,
   ruleMatches,
@@ -120,6 +122,44 @@ describe('shouldOfferRule', () => {
         spaceId: 'acme'
       })
     ).toBe(false)
+  })
+  it('offers again when the rule for the site was turned off', () => {
+    expect(
+      shouldOfferRule({
+        moves: [move, move],
+        rules: [rule('r', { kind: 'site', value: move.site }, false)],
+        declined: [],
+        site: move.site,
+        spaceId: 'acme'
+      })
+    ).toBe(true)
+  })
+})
+
+describe('movesInARow', () => {
+  const at = (spaceId: string, site = 'linear.app/acme') => ({ site, spaceId, at: 1 })
+  const sameSite = (move: { site: string }) => move.site === 'linear.app/acme'
+
+  it('counts the newest moves to the space', () => {
+    expect(movesInARow([at('acme'), at('acme')], sameSite, 'acme')).toBe(2)
+  })
+
+  it('stops at a newer move elsewhere, so a correction is never outvoted', () => {
+    expect(movesInARow([at('acme'), at('acme'), at('home')], sameSite, 'acme')).toBe(0)
+    expect(movesInARow([at('home'), at('acme')], sameSite, 'acme')).toBe(1)
+  })
+
+  it('skips moves of another kind', () => {
+    expect(
+      movesInARow([at('acme'), at('home', 'github.com/x'), at('acme')], sameSite, 'acme')
+    ).toBe(2)
+  })
+})
+
+describe('isNarrowSite', () => {
+  it('learns a team path by itself, but not a bare host', () => {
+    expect(isNarrowSite('linear.app/acme')).toBe(true)
+    expect(isNarrowSite('docs.google.com')).toBe(false)
   })
 })
 

@@ -6,7 +6,7 @@ import { useAppStore } from '@/store/index'
 import { readLocalJson, writeLocalJson } from '../browser/new-tab/local-json'
 import type { LinkSenderClue } from './link-rules'
 import { LinkRuleSchema } from './link-routing-store'
-import type { LinkReason } from './route-link'
+import type { LinkReason } from './link-route-types'
 
 /**
  * Forca fork (fleet/plans/link-routing-next.md, step 1): a record of each link that landed in a

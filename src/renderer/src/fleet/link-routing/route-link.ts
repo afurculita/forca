@@ -12,12 +12,12 @@ import { findDevServerPort } from '../browser/dev-badge/dev-badge-model'
 import { useFleetAgentLinks } from '../browser/new-tab/agent-links-store'
 import { spaceOfWorktree } from '../spaces/space-data'
 import { useSpaces } from '../spaces/spaces-store'
-import type { MacApp } from './app-links'
+import type { LinkReason, LinkRoute, RouteSettings } from './link-route-types'
 import { matchForgeLink, shortBranch, type ForgeMatch, type ForgeRepo } from './forge-link'
 import { forgeAction, type LinkAction } from './link-actions'
 import { handoffFor } from './link-handoff'
 import { firstMatchingRule, type LinkRule, type LinkSenderClue } from './link-rules'
-import { useLinkRouting, type LinkRoutingSettings } from './link-routing-store'
+import { useLinkRouting } from './link-routing-store'
 import { findOpenTab, findPrintedLink, type OpenTab, type PrintedLink } from './same-address'
 
 /**
@@ -25,40 +25,6 @@ import { findOpenTab, findPrintedLink, type OpenTab, type PrintedLink } from './
  * what Forca already knows. No rules, no setup. Null means no clue: the caller falls back to
  * the workspace on screen.
  */
-
-export type LinkReason =
-  | { clue: 'open-tab' }
-  | { clue: 'dev-server'; port: number }
-  | { clue: 'agent'; agent: string | null }
-  | { clue: 'pr' | 'mr' | 'issue'; number: number }
-  | { clue: 'branch'; branch: string }
-  | { clue: 'repo'; repo: string }
-  | { clue: 'rule'; rule: LinkRule }
-  /** The fallback "where the last link went" (Settings › Links). */
-  | { clue: 'last-link' }
-  /** A Zoom, Figma or Slack link, opened in its Mac app (step 4). */
-  | { clue: 'app'; app: MacApp }
-  /** A Google Meet call, sent to your other browser (step 4). */
-  | { clue: 'meeting' }
-  /** Notes of a meeting whose calendar event names this space (step 7). */
-  | { clue: 'meeting-event'; title: string; space: string }
-
-export type LinkRoute =
-  | {
-      kind: 'tab'
-      worktreeId: string
-      /** An open tab to show instead of opening a new one. */
-      tabId: string | null
-      reason: LinkReason
-      /** A review comment or a failed run: the chip offers to hand it to the agent (step 5). */
-      action?: LinkAction
-    }
-  /** A rule that keeps the link on screen, or sends it out of the workspaces. */
-  | { kind: 'on-screen' | 'link-window' | 'system-browser'; reason: LinkReason }
-  /** Opens in a Mac app through its own link (`zoommtg:`, `figma:`, `slack:`). */
-  | { kind: 'app'; app: MacApp; appUrl: string; reason: LinkReason }
-
-export type RouteSettings = Pick<LinkRoutingSettings, 'rules' | 'smart'>
 
 const LOCAL_TARGET: RuntimeClientTarget = { kind: 'local' }
 const LOCAL_SCAN_KEY = workspacePortScanKeyForTarget(LOCAL_TARGET)
@@ -305,11 +271,30 @@ export async function routeLink(
   sender: LinkSenderClue | null = null
 ): Promise<LinkRoute | null> {
   const state = useAppStore.getState()
-  const rule = firstMatchingRule(settings.rules, url, settings.smart.sender ? sender : null)
+  const clue = settings.smart.sender ? sender : null
+  // Rules you made (or imported) come first. Rules Forca learned from your moves come after the
+  // sure clues (link-routing-next.md, step 3), so they never beat an open tab or a PR's branch.
+  const own = settings.rules.filter((rule) => rule.source !== 'learned')
+  const rule = firstMatchingRule(own, url, clue)
   const byRule = rule ? ruleRoute(state, url, rule) : null
   if (byRule) {
     return byRule
   }
+  const sure = await sureRoute(state, url, settings)
+  if (sure) {
+    return sure
+  }
+  const learned = settings.rules.filter((rule) => rule.source === 'learned')
+  const learnedRule = firstMatchingRule(learned, url, clue)
+  return learnedRule ? ruleRoute(state, url, learnedRule) : null
+}
+
+/** The sure clues: an app hand-off, an open tab, a dev server, an agent's link, a forge link. */
+async function sureRoute(
+  state: AppState,
+  url: string,
+  settings: RouteSettings
+): Promise<LinkRoute | null> {
   const { smart } = settings
   const handoff = await handoffFor(url, smart).catch(() => null)
   if (handoff?.app === 'meet') {

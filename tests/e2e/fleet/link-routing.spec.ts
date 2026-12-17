@@ -12,7 +12,7 @@ import {
   waitForSessionReady
 } from '../desktop/renderer-probes/store'
 import { closeToasts, makeSecondProject, turnSpacesOn } from './spaces-e2e-setup'
-import { moveFromTabMenu, pageTabId } from './link-tab-menu-e2e'
+import { moveFromTabMenu, pageTabId, whyHere } from './link-tab-menu-e2e'
 import { dismissSetupScriptPrompts } from '../workspaces/sidebar/sidebar-setup-prompt'
 
 // Forca fork only (fleet/plans/link-routing.md, step 1): a link from another app goes where Forca
@@ -306,13 +306,13 @@ test('Settings › Links imports Arc rules, tries a link, and rules and the rule
     await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(home)
     await sendLink(`${url}?c`)
     await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(other)
-    await expect(chip).toContainText('Your rule: 127.0.0.1')
+    await expect(chip).toContainText('Learned from your moves: 127.0.0.1')
   } finally {
     server.close()
   }
 })
 
-test('links from the same Slack channel, moved twice, offer a channel rule that routes them', async ({
+test('links from the same Slack channel, moved twice, teach a channel rule; a move against it turns it off', async ({
   electronApp,
   orcaPage
 }) => {
@@ -355,9 +355,10 @@ test('links from the same Slack channel, moved twice, offer a channel rule that 
       await moveFromTabMenu(orcaPage, home, link, 'acme · main')
       await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(other)
     }
-    const offer = shownChip(orcaPage, 'fleet-link-rule-offer')
-    await expect(offer).toContainText('Always send links from payments (Channel) in Slack to acme?')
-    await offer.getByRole('button', { name: 'Yes' }).click()
+    // A channel is narrow, so Forca learns it by itself and shows a receipt.
+    const learned = shownChip(orcaPage, 'fleet-link-learned-chip')
+    await expect(learned).toHaveAttribute('data-kind', 'learned')
+    await expect(learned).toContainText('Learned: payments (Channel) in Slack → acme')
 
     // A link from another channel stays on screen.
     await switchToWorktree(orcaPage, home)
@@ -371,7 +372,23 @@ test('links from the same Slack channel, moved twice, offer a channel rule that 
     await sentFrom('payments (Channel) - Acme - Slack')
     await sendLink(`${url}?d`)
     await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(other)
-    await expect(chip).toContainText('Your rule: from Slack, window has "payments (Channel)"')
+    await expect(chip).toContainText(
+      'Learned from your moves: from Slack, window has "payments (Channel)"'
+    )
+
+    // Moving it back home once turns the learned rule off.
+    const why = await whyHere(orcaPage, other, `${url}?d`)
+    await why.getByRole('button', { name: 'Move' }).click()
+    await orcaPage.getByRole('menuitem').first().click()
+    await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(home)
+    const off = shownChip(orcaPage, 'fleet-link-learned-chip')
+    await expect(off).toHaveAttribute('data-kind', 'turned-off')
+    await expect(off).toContainText('Turned off:')
+
+    // The next #payments link stays on screen.
+    await sendLink(`${url}?e`)
+    await expect.poll(() => pageTabId(orcaPage, home, `${url}?e`)).not.toBeNull()
+    await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(home)
   } finally {
     server.close()
   }

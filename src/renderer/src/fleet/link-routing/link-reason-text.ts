@@ -1,7 +1,7 @@
 import type { Translate } from '@/i18n/use-translate'
 import { HANDOFF_APP_NAMES } from './link-handoff'
 import type { LinkRuleMatch } from './link-rules'
-import type { LinkReason } from './route-link'
+import type { LinkReason } from './link-route-types'
 
 /**
  * A rule's "when" in words: `linear.app/acme`, `contains "asana"`, `is https://…`,
@@ -65,9 +65,13 @@ export function linkReasonText(t: Translate, reason: LinkReason): string {
     case 'repo':
       return t('fleet.linkRouting.why.repo', 'A link to {{repo}}', { repo: reason.repo })
     case 'rule':
-      return t('fleet.linkRouting.why.rule', 'Your rule: {{rule}}', {
-        rule: ruleMatchText(t, reason.rule.match)
-      })
+      return reason.rule.source === 'learned'
+        ? t('fleet.linkRouting.why.learnedRule', 'Learned from your moves: {{rule}}', {
+            rule: ruleMatchText(t, reason.rule.match)
+          })
+        : t('fleet.linkRouting.why.rule', 'Your rule: {{rule}}', {
+            rule: ruleMatchText(t, reason.rule.match)
+          })
     case 'last-link':
       return t('fleet.linkRouting.why.lastLink', 'Where the last link went')
     case 'app':

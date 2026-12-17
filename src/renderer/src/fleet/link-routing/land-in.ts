@@ -9,7 +9,9 @@ import { showLinkLandingChip } from './LinkLandingChip'
 import type { LinkAction } from './link-actions'
 import { placeInPullRequestRoom, runLinkAction, stripTabOf } from './link-action-room'
 import type { LinkProfile } from './link-profile'
-import type { LinkSenderClue } from './link-rules'
+import type { LinkRule, LinkSenderClue } from './link-rules'
+import { ruleMatchText } from './link-reason-text'
+import { showLearnedChip } from './LinkLearnedChip'
 import { moveLinkTo, place, recentPlaces } from './link-moves'
 import {
   landingOfTab,
@@ -20,7 +22,7 @@ import {
   type LandingRecord
 } from './link-log'
 import { useLinkRouting } from './link-routing-store'
-import type { LinkReason } from './route-link'
+import type { LinkReason } from './link-route-types'
 
 /**
  * Forca fork (fleet/plans/link-routing.md, steps 1–7): one link landing in a workspace, with its
@@ -144,8 +146,50 @@ function moveLanding(landing: LandingRecord, target: string): void {
   if (page) {
     useAppStore.getState().closeBrowserTab(landing.tabId)
   }
-  moveLinkTo(target, page?.url || landing.url, landing.url, landing.sender)
+  const turnedOff = turnOffLearnedRule(landing, target)
+  const shown = moveLinkTo(target, page?.url || landing.url, landing.url, landing.sender)
   useLinkLog.getState().forget(landing.id)
+  // A new rule's receipt says more than this one; it shows only when nothing else did.
+  if (turnedOff && !shown) {
+    showTurnedOff(turnedOff)
+  }
+}
+
+/**
+ * A link a learned rule placed, moved to another space: one move against a learned rule turns it
+ * off (link-routing-next.md, step 3). Your own rules stay as you made them.
+ */
+function turnOffLearnedRule(landing: LandingRecord, target: string): LinkRule | null {
+  const reason = landing.reason
+  if (reason?.clue !== 'rule' || reason.rule.source !== 'learned') {
+    return null
+  }
+  const rule = reason.rule
+  if (
+    rule.target.kind === 'space' &&
+    rule.target.spaceId === spaceOfWorktree(useAppStore.getState(), target)
+  ) {
+    return null
+  }
+  const routing = useLinkRouting.getState()
+  const live = routing.rules.find((entry) => entry.id === rule.id && entry.enabled)
+  if (!live) {
+    return null
+  }
+  routing.updateRule(live.id, { enabled: false })
+  return live
+}
+
+function showTurnedOff(rule: LinkRule): void {
+  const spaceId = rule.target.kind === 'space' ? rule.target.spaceId : null
+  const looks = spaceId ? spaceLooks(spaceId) : null
+  showLearnedChip({
+    kind: 'turned-off',
+    what: ruleMatchText(translate, rule.match),
+    spaceName: looks?.name ?? spaceId ?? '',
+    spaceColor: looks?.color ?? null,
+    onUndo: () => useLinkRouting.getState().updateRule(rule.id, { enabled: true })
+  })
 }
 
 /** "From Slack · #payments, 5 minutes ago", for a chip shown again later. */

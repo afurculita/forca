@@ -41,8 +41,11 @@ export async function whyHere(page: Page, worktreeId: string, address: string): 
       null,
     { worktreeId, browserTabId }
   )
-  await page.locator(`[data-forca-workspace-open-tab="${rowId}"]`).click({ button: 'right' })
-  await page.locator('[data-forca-tab-why-here]').click()
+  // The row re-renders while the page loads, which can close its menu: open it again.
+  await expect(async () => {
+    await page.locator(`[data-forca-workspace-open-tab="${rowId}"]`).click({ button: 'right' })
+    await page.locator('[data-forca-tab-why-here]').click({ timeout: 2_000 })
+  }).toPass()
   const chip = landingChip(page)
   await expect(chip).toBeVisible()
   return chip

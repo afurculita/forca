@@ -172,6 +172,37 @@ export const MAX_MOVES = 200
 // The same move this many times makes Forca offer a rule.
 export const MOVES_BEFORE_OFFER = 2
 
+/**
+ * How many moves of one kind, newest first, went to this space before one went elsewhere. A move
+ * the other way resets it, so a correction is never outvoted by older moves.
+ */
+export function movesInARow(
+  moves: readonly LearnedMove[],
+  sameKind: (move: LearnedMove) => boolean,
+  spaceId: string
+): number {
+  let run = 0
+  for (let index = moves.length - 1; index >= 0; index--) {
+    const move = moves[index]
+    if (!move || !sameKind(move)) {
+      continue
+    }
+    if (move.spaceId !== spaceId) {
+      break
+    }
+    run += 1
+  }
+  return run
+}
+
+/**
+ * A site narrow enough for Forca to learn by itself: it names a team (`linear.app/acme`). A bare
+ * host such as `docs.google.com` covers too much, so Forca asks first.
+ */
+export function isNarrowSite(site: string): boolean {
+  return site.includes('/')
+}
+
 export function offerKey(site: string, spaceId: string): string {
   return `${site} → ${spaceId}`
 }
@@ -191,11 +222,13 @@ export function shouldOfferRule(args: {
   if (declined.includes(offerKey(site, spaceId))) {
     return false
   }
-  if (rules.some((rule) => rule.match.kind === 'site' && rule.match.value === site)) {
+  // A rule turned off (by a move against it) does not block learning a new place.
+  if (
+    rules.some((rule) => rule.enabled && rule.match.kind === 'site' && rule.match.value === site)
+  ) {
     return false
   }
-  const same = moves.filter((move) => move.site === site && move.spaceId === spaceId)
-  return same.length >= MOVES_BEFORE_OFFER
+  return movesInARow(moves, (move) => move.site === site, spaceId) >= MOVES_BEFORE_OFFER
 }
 
 // An app-wide offer ("every link from Mail") needs more moves, and none of them elsewhere.
@@ -234,20 +267,19 @@ export function senderOffer(args: {
     const key = senderOfferKey(sender.app, sender.place, move.spaceId)
     const covered = rules.some(
       (rule) =>
+        rule.enabled &&
         rule.match.kind === 'sender-title' &&
         rule.match.app === sender.app &&
         rule.match.value.toLowerCase() === sender.place?.toLowerCase()
     )
-    const same = fromApp.filter(
-      (item) => item.sender?.place === sender.place && item.spaceId === move.spaceId
-    )
-    return !covered && !declined.includes(key) && same.length >= MOVES_BEFORE_OFFER
+    const inARow = movesInARow(fromApp, (item) => item.sender?.place === sender.place, move.spaceId)
+    return !covered && !declined.includes(key) && inARow >= MOVES_BEFORE_OFFER
       ? { app: sender.app, name: sender.name, place: sender.place, key }
       : null
   }
   const key = senderOfferKey(sender.app, null, move.spaceId)
   const covered = rules.some(
-    (rule) => rule.match.kind === 'sender-app' && rule.match.app === sender.app
+    (rule) => rule.enabled && rule.match.kind === 'sender-app' && rule.match.app === sender.app
   )
   const allHere = fromApp.every((item) => item.spaceId === move.spaceId)
   return !covered && !declined.includes(key) && allHere && fromApp.length >= APP_MOVES_BEFORE_OFFER

@@ -227,9 +227,10 @@ type LinkRoutingState = LinkRoutingSettings & {
   suggestUnsorted: (id: string, spaceId: string) => void
   removeUnsorted: (id: string) => void
   clearUnsorted: () => void
+  /** Adds rules, turned on, and returns them as made. */
   addRules: (
     rules: { match: LinkRuleMatch; target: LinkRuleTarget; source: LinkRule['source'] }[]
-  ) => void
+  ) => LinkRule[]
   updateRule: (id: string, change: Partial<Pick<LinkRule, 'enabled' | 'match' | 'target'>>) => void
   removeRule: (id: string) => void
   moveRule: (from: number, to: number) => void
@@ -277,13 +278,11 @@ export const useLinkRouting = create<LinkRoutingState>((set, get) => ({
   removeUnsorted: (id) =>
     set((state) => ({ unsorted: state.unsorted.filter((link) => link.id !== id) })),
   clearUnsorted: () => set({ unsorted: [] }),
-  addRules: (added) =>
-    set((state) => ({
-      rules: [
-        ...state.rules,
-        ...added.map((rule) => ({ ...rule, id: createNonSecureContextUuid(), enabled: true }))
-      ]
-    })),
+  addRules: (added) => {
+    const made = added.map((rule) => ({ ...rule, id: createNonSecureContextUuid(), enabled: true }))
+    set((state) => ({ rules: [...state.rules, ...made] }))
+    return made
+  },
   updateRule: (id, change) =>
     set((state) => ({
       rules: state.rules.map((rule) => (rule.id === id ? { ...rule, ...change } : rule))
