@@ -1,0 +1,149 @@
+// Forca fork (fleet/plans/start-box-results.md, step 2): every key and click the open Start box
+// handles itself, in one place. The search field and results are the tab bar's own, so these run
+// as window listeners in the capture phase, ahead of the field's own handlers.
+//
+//   Enter      open the selected result where the box says (under the view on screen)
+//   ⌥/⌘Enter   open it in a new room
+//   ⇧Enter     open it in the background: the view on screen stays, the box stays open
+//   ⌥ held     the box says "Opens in a new room"
+//   Esc        own list only: clear the text, then close the box
+//   →          own list only: at the end of the text, open the selected agent's options
+//
+// A click on a result works the same way with ⌥ (new room) or ⇧ (background) held.
+import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
+import {
+  dismissStartBox,
+  noteStartBoxPick,
+  setStartBoxAlt,
+  setStartBoxQuery
+} from './start-box-store'
+import { startBoxPickFor } from './start-box-pick'
+import { isInAgentSetupInline } from './agent-setup-inline'
+
+/** Marks the sidebar layer that holds the own list. */
+export const START_BOX_LIST_ATTR = 'data-start-box-list'
+
+function inBox(target: EventTarget | null): boolean {
+  return (
+    target instanceof Element &&
+    target.closest(`[role="menu"], [${START_BOX_LIST_ATTR}]`) !== null &&
+    !isInAgentSetupInline(target)
+  )
+}
+
+function inList(target: EventTarget | null): HTMLElement | null {
+  return target instanceof Element ? target.closest<HTMLElement>(`[${START_BOX_LIST_ATTR}]`) : null
+}
+
+export function startBoxSearchField(target: EventTarget | null): HTMLInputElement | null {
+  return target instanceof HTMLInputElement && target.getAttribute('role') === 'combobox'
+    ? target
+    : null
+}
+
+function isResultRow(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest('[role="option"]') !== null
+}
+
+/** Sets a React-owned text field's value the way typing does, so its own change handler runs. */
+export function typeIntoStartBox(field: HTMLInputElement, value: string): void {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(field, value)
+  field.dispatchEvent(new Event('input', { bubbles: true }))
+}
+
+/** The › of the selected result, when that result is an agent with options. */
+function selectedAgentOptionsButton(list: HTMLElement): HTMLButtonElement | null {
+  const row = list.querySelector('[role="option"][aria-selected="true"]')
+  return (
+    row
+      ?.closest('[data-agent-launch-row]')
+      ?.querySelector<HTMLButtonElement>('button[aria-label][aria-expanded]') ?? null
+  )
+}
+
+function stop(event: Event): void {
+  event.preventDefault()
+  event.stopPropagation()
+}
+
+/** The own list's Esc and →. True when the key was handled. */
+function ownListKey(event: KeyboardEvent, field: HTMLInputElement, list: HTMLElement): boolean {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+    return false
+  }
+  if (event.key === 'Escape') {
+    stop(event)
+    if (field.value) {
+      typeIntoStartBox(field, '')
+    } else {
+      dismissStartBox()
+    }
+    return true
+  }
+  const atEnd =
+    field.selectionStart === field.value.length && field.selectionEnd === field.value.length
+  const options = event.key === 'ArrowRight' && atEnd ? selectedAgentOptionsButton(list) : null
+  if (options && options.getAttribute('aria-expanded') !== 'true') {
+    stop(event)
+    options.click()
+    return true
+  }
+  return false
+}
+
+function onKeyDown(event: KeyboardEvent): void {
+  if (event.key === 'Alt') {
+    setStartBoxAlt(true)
+  }
+  if (event.defaultPrevented || isImeOwnedKeyboardEvent(event) || !inBox(event.target)) {
+    return
+  }
+  const field = startBoxSearchField(event.target)
+  const list = inList(event.target)
+  if (field && list && ownListKey(event, field, list)) {
+    return
+  }
+  if (event.key !== 'Enter') {
+    return
+  }
+  const pick = startBoxPickFor(event, field !== null)
+  noteStartBoxPick(pick)
+  // The search field's form does not submit by itself with a modifier held, so submit it here.
+  if ((pick.newRoom || pick.background) && field?.form) {
+    stop(event)
+    field.form.requestSubmit()
+  }
+}
+
+function onKeyUp(event: KeyboardEvent): void {
+  if (event.key === 'Alt') {
+    setStartBoxAlt(false)
+  }
+}
+
+function onClick(event: MouseEvent): void {
+  if (inBox(event.target)) {
+    noteStartBoxPick(startBoxPickFor(event, isResultRow(event.target)))
+  }
+}
+
+function onInput(event: Event): void {
+  const field = startBoxSearchField(event.target)
+  if (field && inBox(field)) {
+    setStartBoxQuery(field.value)
+  }
+}
+
+/** Listens while the box is open; returns the function that stops listening. */
+export function watchStartBoxKeys(): () => void {
+  window.addEventListener('keydown', onKeyDown, true)
+  window.addEventListener('keyup', onKeyUp, true)
+  window.addEventListener('click', onClick, true)
+  window.addEventListener('input', onInput, true)
+  return () => {
+    window.removeEventListener('keydown', onKeyDown, true)
+    window.removeEventListener('keyup', onKeyUp, true)
+    window.removeEventListener('click', onClick, true)
+    window.removeEventListener('input', onInput, true)
+  }
+}

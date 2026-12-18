@@ -7,9 +7,18 @@ import { canHaveChatOwner, chatKeyForTab } from '../chat-rooms/tab-owner-resolve
 /** How long after a pick in the menu a new tab still counts as started from it. */
 export const START_BOX_PLACEMENT_MS = 8000
 
+/** ⇧Enter: the new tab opens behind the view on screen, which stays shown in its pane. */
+export type StartBoxBackground = { groupId: string; tabId: string }
+
 export type StartBoxPlacement =
-  | { worktreeId: string; mode: 'new-room'; at: number }
-  | { worktreeId: string; mode: 'under'; parentTabId: string; at: number }
+  | { worktreeId: string; mode: 'new-room'; at: number; background?: StartBoxBackground }
+  | {
+      worktreeId: string
+      mode: 'under'
+      parentTabId: string
+      at: number
+      background?: StartBoxBackground
+    }
 
 export type StartBoxPlacementResult =
   /** Nobody owns it: a view in a new room, or an agent chat, which is a room of its own. */

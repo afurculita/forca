@@ -4,6 +4,7 @@ import { create } from 'zustand'
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import { noteStartBoxPlacement } from './start-box-placement'
+import type { StartBoxPick } from './start-box-pick'
 import { startBoxPane } from './start-box-placement-model'
 import { currentChatRoomView } from '../chat-rooms/chat-room-actions'
 import { FORCA_START_BOX_IN_SIDEBAR } from './start-box-flag'
@@ -21,7 +22,7 @@ type StartBoxState = {
   ownList: boolean
   /** The layer over the sidebar where the pane's search field and results show (own list only). */
   listSlot: HTMLElement | null
-  /** The text typed in the box (own list only); kept here so a pane change does not lose it. */
+  /** The text typed in the box's search field; kept so an open in the background keeps it. */
   query: string
 }
 
@@ -177,36 +178,46 @@ export function startBoxParentTab(
   return tab ? { worktreeId, tab } : null
 }
 
+let backgroundPick = false
+
 /** A pick in the open menu: notes where the tab it starts should land. */
-export function noteStartBoxPick(alt: boolean): void {
+export function noteStartBoxPick({ newRoom, background = false }: StartBoxPick): void {
   const { groupId, target } = useStartBox.getState()
   const state = useAppStore.getState()
   const worktreeId = state.activeWorktreeId
+  backgroundPick = false
   if (!groupId || !worktreeId) {
     return
   }
-  if (alt) {
-    noteStartBoxPlacement({ worktreeId, mode: 'new-room' })
+  const shownTabId =
+    state.groupsByWorktree[worktreeId]?.find((group) => group.id === groupId)?.activeTabId ?? null
+  const behind = background && shownTabId ? { groupId, tabId: shownTabId } : undefined
+  backgroundPick = behind !== undefined
+  if (newRoom) {
+    noteStartBoxPlacement({ worktreeId, mode: 'new-room', background: behind })
     return
   }
   const parent = startBoxParentTab(state, groupId, target)
   if (parent) {
-    noteStartBoxPlacement({ worktreeId, mode: 'under', parentTabId: parent.tab.id })
+    noteStartBoxPlacement({
+      worktreeId,
+      mode: 'under',
+      parentTabId: parent.tab.id,
+      background: behind
+    })
   }
+}
+
+/** Whether the last pick was ⇧ (open in the background); reading it clears it. */
+export function takeStartBoxBackgroundPick(): boolean {
+  const picked = backgroundPick
+  backgroundPick = false
+  return picked
 }
 
 /** Read during the tab bar's render, which re-runs when the menu's open state changes. */
 export function isStartBoxOpenFor(groupId: string | undefined): boolean {
   return groupId !== undefined && useStartBox.getState().groupId === groupId
-}
-
-/** The text typed in the open menu's search field; empty when nothing is typed. */
-function startBoxQuery(): string {
-  if (useStartBox.getState().ownList) {
-    return useStartBox.getState().query
-  }
-  const field = document.querySelector('[role="menu"] input')
-  return field instanceof HTMLInputElement ? field.value : ''
 }
 
 /**
@@ -241,10 +252,10 @@ function takeNewTerminal(): boolean {
     window.setTimeout(() => openStartBox(), 0)
     return true
   }
-  if (startBoxQuery().trim() !== '') {
+  if (useStartBox.getState().query.trim() !== '') {
     return true
   }
-  noteStartBoxPick(alt)
+  noteStartBoxPick({ newRoom: alt })
   closeStartBox()
   return false
 }

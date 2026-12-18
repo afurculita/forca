@@ -3,13 +3,12 @@
 // down to the bottom of the sidebar, so the results cover the tree. The focused pane's tab bar
 // draws its search field and results into the slot here; the line under them says where a pick
 // lands.
-import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react'
+import React, { useCallback, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { noteStartBoxPick, setStartBoxListSlot, useStartBox } from './start-box-store'
-import { START_BOX_LIST_ATTR } from './StartBoxMenuPortal'
-import { watchStartBoxListKeys } from './start-box-list-keys'
+import { START_BOX_LIST_ATTR } from './start-box-keys'
 
 type Place = { root: HTMLElement; top: number; left: number; width: number; room: number }
 
@@ -31,10 +30,7 @@ export function StartBoxListLayer({ where }: { where: string | null }): React.JS
   const typed = useStartBox((state) => state.query.trim() !== '')
   const alt = useStartBox((state) => state.alt)
   const [place, setPlace] = useState<Place | null>(null)
-  const [layer, setLayer] = useState<HTMLDivElement | null>(null)
   const slotRef = useCallback((node: HTMLDivElement | null) => setStartBoxListSlot(node), [])
-
-  useEffect(() => (layer ? watchStartBoxListKeys(layer) : undefined), [layer])
 
   useLayoutEffect(() => {
     const anchor = useStartBox.getState().anchor
@@ -66,7 +62,6 @@ export function StartBoxListLayer({ where }: { where: string | null }): React.JS
   }
   return createPortal(
     <div
-      ref={setLayer}
       {...{ [START_BOX_LIST_ATTR]: '' }}
       data-testid="start-box-list"
       className={cn(CARD_CLASS, typed ? 'rounded-xl shadow-lg' : 'rounded-[9px] shadow-sm')}
@@ -101,7 +96,7 @@ export function StartBoxListLayer({ where }: { where: string | null }): React.JS
               onClick={() => {
                 // Starts the selected result in a new room, like ⌥Enter.
                 const form = useStartBox.getState().listSlot?.querySelector('form')
-                noteStartBoxPick(true)
+                noteStartBoxPick({ newRoom: true })
                 form?.requestSubmit()
               }}
             >
