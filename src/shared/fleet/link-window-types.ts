@@ -11,6 +11,7 @@ import type { FleetPageFreezeApi } from './browser-page-freeze'
 import type { FleetSiteSpeedApi } from './site-speed/site-speed'
 import type { FleetAdblockApi } from './adblock/adblock-types'
 import type { FleetForcaUrlApi } from './forca-url/forca-url-ipc'
+import type { FleetTrayApi } from './tray/tray-digest'
 import type { FleetSiteThemesApi } from './site-themes/site-theme-table'
 import type { FleetSpacesApi } from './spaces/space-swipe'
 import type { FleetScreenshotsApi } from './screenshot-suggest'
@@ -100,6 +101,7 @@ export type FleetApi = {
   linkRouting: FleetLinkRoutingApi
   relayServer: FleetRelayServerApi
   forcaUrl: FleetForcaUrlApi
+  tray: FleetTrayApi
 }
 
 export const FLEET_LINK_CHANNELS = {

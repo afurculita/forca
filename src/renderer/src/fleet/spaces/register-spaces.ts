@@ -11,6 +11,7 @@ import { fileUnsortedOnNewRules } from '../link-routing/unsorted-file'
 import { ensurePersonalSpace } from './personal-space'
 import { useSpaceRecords } from './space-records-store'
 import { takeForcaUrls } from '../forca-url/take-forca-urls'
+import { publishTrayDigest } from '../tray/tray-digest-publish'
 
 /** What a swipe over the sidebar does: slide while it moves, change space when it lands. */
 export function onSpaceSwipe(update: HistorySwipeUpdate): void {
@@ -80,6 +81,8 @@ export function registerFleetSpaces(): () => void {
     takeOutsideLinks(),
     // forca:// links from other apps and `orca go` (fleet/plans/forca-urls.md, FOR-424).
     takeForcaUrls(),
+    // The menu bar menu's "Needs you" list and its clicks.
+    publishTrayDigest(),
     personalOnFirstRun(),
     window.api.fleet?.spaces.onSwipe(onSpaceSwipe) ?? (() => {})
   ]
