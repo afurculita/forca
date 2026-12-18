@@ -1,4 +1,4 @@
-import { ArrowRightLeft, PanelBottomClose } from 'lucide-react'
+import { ArrowRightLeft, Undo2 } from 'lucide-react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import {
@@ -17,9 +17,9 @@ const ICON_BUTTON =
   'grid size-6 shrink-0 place-items-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring'
 
 /**
- * Forca fork (LOCAL-313): at the end of a split right-side pane's tab row, move the tab on screen
- * to another pane, and close the pane (its tabs move to the pane next to it). Draws nothing while
- * the right side is not split.
+ * Forca fork (LOCAL-313, simple-screens.md step 3): at the end of a part's tab row, move the tab on
+ * screen to another part, and "Put back" (its tabs join the part before it). Draws nothing while
+ * the right side has one part.
  */
 export function RoomPaneButtons({
   view,
@@ -48,13 +48,13 @@ export function RoomPaneButtons({
     const shown = groups?.find((group) => group.id === id)?.activeTabId
     const shownTab = shown ? tabs?.find((entry) => entry.id === shown) : undefined
     return shownTab
-      ? t('fleet.chatRooms.pane.withView', 'The pane with {{title}}', {
+      ? t('fleet.chatRooms.pane.withView', 'The part with {{title}}', {
           title: liveTabTitle(shownTab, pages)
         })
-      : t('fleet.chatRooms.pane.empty', 'The empty pane')
+      : t('fleet.chatRooms.pane.empty', 'The empty part')
   }
-  const moveLabel = t('fleet.chatRooms.pane.moveTo', 'Move this view to another pane')
-  const closeLabel = t('fleet.chatRooms.pane.close', 'Close this pane (its views move next door)')
+  const moveLabel = t('fleet.chatRooms.pane.moveTo', 'Move this tab to another part')
+  const closeLabel = t('fleet.chatRooms.pane.putBack', 'Put back (its tabs join the part before)')
   return (
     <>
       {tab && otherPanes.length > 0 ? (
@@ -94,11 +94,12 @@ export function RoomPaneButtons({
           <button
             type="button"
             data-room-pane-close={groupId}
+            data-room-put-back={groupId}
             aria-label={closeLabel}
             onClick={() => closeRoomRightPane(worktreeId, groupId)}
             className={ICON_BUTTON}
           >
-            <PanelBottomClose className="size-3.5" />
+            <Undo2 className="size-3.5" />
           </button>
         </TooltipTrigger>
         <TooltipContent side="bottom" sideOffset={4}>

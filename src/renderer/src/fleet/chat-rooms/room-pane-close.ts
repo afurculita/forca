@@ -4,17 +4,14 @@ import { moveTabsToGroup } from './chat-room-actions'
 import { useChatRooms } from './chat-room-store'
 import { chatSideView } from './chat-room-model'
 import { useRoomOwnPanes } from './room-own-panes-store'
-import {
-  livingChatKeys,
-  neighbourRightPane,
-  roomHiddenPaneIds,
-  roomRightPanes
-} from './room-right-panes'
+import { putBackTarget } from './room-parts-model'
+import { livingChatKeys, roomHiddenPaneIds, roomRightPanes } from './room-right-panes'
 
 /**
- * Forca fork: closing a pane on a room's right side (when that side is split) moves its tabs to
- * the pane next to it instead of closing them, then closes the empty pane. When it was the room's
- * main right pane, the neighbour takes that role first. False when the pane is not one of them.
+ * Forca fork: "Put back" on a part of a room's right side (fleet/plans/simple-screens.md, "Inside
+ * a room"). Its tabs join the part before it (the first part's join the one after), then the empty
+ * pane closes. Nothing closes but the pane. When it was the room's main right pane, the part it
+ * joins takes that role first. False when the pane is not one of the parts.
  */
 export function closeRoomRightPane(worktreeId: string, groupId: string): boolean {
   const panes = useChatRooms.getState().panes[worktreeId]
@@ -34,7 +31,7 @@ export function closeRoomRightPane(worktreeId: string, groupId: string): boolean
         bottom: undefined
       })
     : []
-  const neighbour = neighbourRightPane(
+  const neighbour = putBackTarget(
     roomRightPanes(layout, panes).filter((id) => id === groupId || !hidden.includes(id)),
     groupId
   )

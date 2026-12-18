@@ -28,14 +28,11 @@ export function menuAtPointer(event: React.MouseEvent): TabRowMenuAt {
 export function TabRowMenu({
   worktreeId,
   tabId,
-  inChat,
   at,
   onAtChange
 }: {
   worktreeId: string
   tabId: string
-  /** The tab belongs to a chat, so "Move out of the chat" shows. */
-  inChat: boolean
   /** Open at this point; null when closed. */
   at: TabRowMenuAt | null
   onAtChange: (at: TabRowMenuAt | null) => void
@@ -77,7 +74,6 @@ export function TabRowMenu({
             <TabRowMenuItems
               worktreeId={worktreeId}
               tabId={tabId}
-              inChat={inChat}
               onDone={() => onAtChange(null)}
             />
           </DropdownMenuContent>

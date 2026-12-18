@@ -15,8 +15,6 @@ import { TabIcon } from '../browser/sidebar-tabs/PageIcon'
 import { openStartBox, useStartBox } from '../start-box/start-box-store'
 import { TabChatStripButton } from '../tab-chat/TabChatStripButton'
 import { menuAtPointer, type TabRowMenuAt } from '../browser/sidebar-tabs/TabRowMenu'
-import { workspaceOwners } from '../chat-rooms/tab-owner-model'
-import { useChatTabOwners } from '../chat-rooms/tab-owner-store'
 import { PaneHeadMenu } from './PaneHeadMenu'
 import { roomRowDragProps } from '../chat-rooms/room-row-drag-store'
 import { renameTargetFor, usePaneHeadRename } from './use-pane-head-rename'
@@ -76,9 +74,6 @@ export function PaneHead({
         : null
   const focusLine = split && isFocused
   const [menuAt, setMenuAt] = useState<TabRowMenuAt | null>(null)
-  const inChat = useChatTabOwners((s) =>
-    tab ? workspaceOwners(s.byWorkspace, worktreeId).links[tab.id] !== undefined : false
-  )
   const title = tab ? liveTabTitle(tab, pages) : ''
   const rename = usePaneHeadRename(tab, title)
   return (
@@ -173,7 +168,6 @@ export function PaneHead({
           worktreeId={worktreeId}
           groupId={groupId}
           tabId={tab?.id ?? null}
-          inChat={inChat}
           split={split}
           at={menuAt}
           onAtChange={setMenuAt}

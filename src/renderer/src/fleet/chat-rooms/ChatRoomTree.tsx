@@ -17,6 +17,7 @@ import { useChatRoomView, useRoomRightPanes } from './use-chat-room-view'
 import { useRoomTreeRows } from './use-room-tree-rows'
 import { useRoomRootTabId } from './use-room-root'
 import { ChatRoomSharedGroup } from './ChatRoomSharedGroup'
+import { showTooOnAltClick } from './room-show-too'
 import { roomRowDragProps, roomRowDropProps } from './room-row-drag-store'
 import { giveSharedTabToRoom } from './shared-tab-actions'
 import { moveBranchToNewRoom } from './room-branch-actions'
@@ -25,7 +26,6 @@ import { useChatTabOwners } from './tab-owner-store'
 import { ChatRoomTreeRow, roomTreeIndent } from './ChatRoomTreeRow'
 import { StartBoxLandingRow } from '../start-box/StartBoxLandingRow'
 import { useStartBoxLanding } from '../start-box/use-start-box-landing'
-import { useSidebarOnlyTabs } from '../no-tab-strip/use-sidebar-only-tabs'
 import '../browser/sidebar-tabs/active-glass.css'
 
 /**
@@ -145,8 +145,7 @@ function ChatRoomTreeBody({
   // Forca fork: while the Start box is open, a dashed row shows where its new view lands.
   const landing = useStartBoxLanding(worktreeId)
   const show = (tabId: string): void => showChatTab(worktreeId, chatTab.id, tabId, room)
-  // No tab strip: a plain chat's rows drag into panes too (no-tab-strip.md, step 3).
-  const sidebarOnly = useSidebarOnlyTabs(worktreeId)
+  // Every row drags: into a pane, onto another chat's row or onto Tabs (FOR-450).
   // A shared row dropped on the room's own rows is given to this room.
   const giveDrop = roomRowDropProps(
     (drag) => room && drag.shared && drag.worktreeId === worktreeId,
@@ -173,9 +172,13 @@ function ChatRoomTreeBody({
               return tab ? (
                 <div
                   key={tab.id}
-                  {...(room || sidebarOnly
-                    ? roomRowDragProps({ worktreeId, tabId: tab.id, shared: false })
-                    : {})}
+                  {...roomRowDragProps({ worktreeId, tabId: tab.id, shared: false })}
+                  // ⌥-click on a room's row: "Show too", the tab gets its own part.
+                  onClickCapture={
+                    room
+                      ? (event) => showTooOnAltClick(event, worktreeId, chatTab.id, tab.id)
+                      : undefined
+                  }
                 >
                   <ChatRoomTreeRow
                     tab={tab}

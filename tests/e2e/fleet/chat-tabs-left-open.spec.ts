@@ -141,15 +141,15 @@ test('chat tabs: tree, move out, left open and the close offer', async ({
     const second = await tabIdOf('/second')
     expect(second).not.toBe('')
 
-    // Move out of the chat: it leaves the tree and lists under Tabs.
+    // "Move out of room" (FOR-450): it leaves the tree and lists under Tabs.
     await tree.locator(`[data-chat-room-tree-row="${second}"]`).click({ button: 'right' })
-    await orcaPage.getByRole('menuitem', { name: 'Move out of the chat' }).click()
+    await orcaPage.getByRole('menuitem', { name: 'Move out of room' }).click()
     await expect(tree.locator('[data-chat-room-tree-row]')).toHaveCount(1, T)
     await expect(orcaPage.locator(`[data-forca-workspace-open-tab="${second}"]`)).toBeVisible(T)
 
     // The other one too: the chat has no tabs left, so its tree goes.
     await tree.locator(`[data-chat-room-tree-row="${first}"]`).click({ button: 'right' })
-    await orcaPage.getByRole('menuitem', { name: 'Move out of the chat' }).click()
+    await orcaPage.getByRole('menuitem', { name: 'Move out of room' }).click()
     await expect(tree).toHaveCount(0, T)
     await expect(orcaPage.locator(`[data-forca-workspace-open-tab="${first}"]`)).toBeVisible(T)
 

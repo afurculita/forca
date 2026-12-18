@@ -44,7 +44,6 @@ export function PaneHeadMenu({
   worktreeId,
   groupId,
   tabId,
-  inChat,
   split,
   at,
   onAtChange,
@@ -53,7 +52,6 @@ export function PaneHeadMenu({
   worktreeId: string
   groupId: string
   tabId: string | null
-  inChat: boolean
   split: boolean
   at: TabRowMenuAt
   onAtChange: (at: TabRowMenuAt | null) => void
@@ -83,7 +81,6 @@ export function PaneHeadMenu({
           <TabRowMenuItems
             worktreeId={worktreeId}
             tabId={tabId}
-            inChat={inChat}
             onDone={close}
             onRename={onRename}
           />

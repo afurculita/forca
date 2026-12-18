@@ -8,6 +8,7 @@ import { LeftOpenReview } from './LeftOpenReview'
 import { TabAutoTidy, TabsTidyMenu } from './TabsTidyMenu'
 import { openNewTabHere } from './open-tabs'
 import { moveSpaceFolderPages } from './retire-space-tabs'
+import { TabsMoveOutDrop } from '../../chat-rooms/RoomMoveDrops'
 
 /**
  * The tabs of the workspace on screen: pages, terminals and files, the same tabs as its tab
@@ -33,36 +34,39 @@ export function SidebarTabsSection({
   }, [space.id, active, ready])
   return (
     <div data-forca-sidebar-tabs={space.id}>
-      {label(
-        <>
-          <span>Tabs</span>
-          <span className="ms-auto flex items-center gap-1">
-            <LeftOpenReview space={space.id} chats={chats} />
-            <TabsTidyMenu space={space.id} chats={chats} />
-            <TabAutoTidy space={space.id} chats={chats} />
-            <button
-              type="button"
-              aria-label="New tab"
-              title="New tab"
-              onClick={openNewTabHere}
-              className="grid size-5 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
-            >
-              <Plus className="size-3.5" />
-            </button>
-          </span>
-        </>
-      )}
-      {view && view.rows.length > 0 ? (
-        <WorkspaceOpenTabRows view={view} />
-      ) : (
-        <button
-          type="button"
-          onClick={openNewTabHere}
-          className="w-full px-2 py-1 text-left text-[12px] text-muted-foreground hover:text-foreground"
-        >
-          No tabs open{view?.name ? ` in ${view.name}` : ''}.
-        </button>
-      )}
+      {/* A room's row dropped here leaves its room and is yours (FOR-450). */}
+      <TabsMoveOutDrop worktreeId={view?.worktreeId ?? active}>
+        {label(
+          <>
+            <span>Tabs</span>
+            <span className="ms-auto flex items-center gap-1">
+              <LeftOpenReview space={space.id} chats={chats} />
+              <TabsTidyMenu space={space.id} chats={chats} />
+              <TabAutoTidy space={space.id} chats={chats} />
+              <button
+                type="button"
+                aria-label="New tab"
+                title="New tab"
+                onClick={openNewTabHere}
+                className="grid size-5 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
+              >
+                <Plus className="size-3.5" />
+              </button>
+            </span>
+          </>
+        )}
+        {view && view.rows.length > 0 ? (
+          <WorkspaceOpenTabRows view={view} />
+        ) : (
+          <button
+            type="button"
+            onClick={openNewTabHere}
+            className="w-full px-2 py-1 text-left text-[12px] text-muted-foreground hover:text-foreground"
+          >
+            No tabs open{view?.name ? ` in ${view.name}` : ''}.
+          </button>
+        )}
+      </TabsMoveOutDrop>
     </div>
   )
 }
