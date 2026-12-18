@@ -4,7 +4,12 @@ import { siteRecipeIdFor } from '../../../../../../shared/fleet/site-themes/site
 import { extractThread } from '../../reading-guest-scripts'
 import { socialCss } from './social-css'
 import { readSocialMessage, socialScript } from './social-script'
-import { SOCIAL_TOOL_DEFAULTS, type SocialOptions, type SocialSite } from './social-types'
+import {
+  EMPTY_X_DATA,
+  SOCIAL_TOOL_DEFAULTS,
+  type SocialOptions,
+  type SocialSite
+} from './social-types'
 
 // Small pages shaped like each site's markup (made-up content).
 const words = {
@@ -21,6 +26,7 @@ const options = (site: SocialSite, patch: Partial<SocialOptions> = {}): SocialOp
   tools: { ...SOCIAL_TOOL_DEFAULTS },
   showFolded: false,
   words,
+  x: EMPTY_X_DATA,
   ...patch
 })
 

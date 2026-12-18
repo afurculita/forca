@@ -46,7 +46,21 @@ export function SocialToolRows({
         ? t('fleet.siteTheme.social.toolWhoToFollow', 'Fold “Who to follow”')
         : t('fleet.siteTheme.social.toolSuggested', 'Fold Reels and Suggested'),
     hideCounts: t('fleet.siteTheme.social.toolCounts', 'Hide counts (hover shows them)'),
-    followingFirst: t('fleet.siteTheme.social.toolFollowing', 'Open home on Following')
+    followingFirst: t('fleet.siteTheme.social.toolFollowing', 'Open home on Following'),
+    layout: t('fleet.siteTheme.social.toolLayout', 'Reading layout: one calm column'),
+    wholePost: t(
+      'fleet.siteTheme.social.toolWholePost',
+      'Always the whole post, in its own language'
+    ),
+    conversation: t('fleet.siteTheme.social.toolConversation', 'Replies as a thread in 📖'),
+    media: t('fleet.siteTheme.social.toolMedia', 'Full-size pictures, no autoplay'),
+    caughtUp: t('fleet.siteTheme.social.toolCaughtUp', 'Mark new posts and where you stopped'),
+    quietReplies: t(
+      'fleet.siteTheme.social.toolQuietReplies',
+      'Fold paid-boost and one-word replies'
+    ),
+    mute: t('fleet.siteTheme.social.toolMute', 'Fold posts with muted words'),
+    linksBeside: t('fleet.siteTheme.social.toolLinksBeside', 'Open links beside the timeline')
   }
   return (
     <div className="flex flex-col gap-1.5 border-t border-border/60 pt-2" data-social-tools={site}>

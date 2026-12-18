@@ -13,7 +13,12 @@ import { hiddenSiteList, useGoogleHiddenSites } from './google/google-hidden-sit
 import { onGooglePageMessage } from './google/google-page'
 import { onSocialPageMessage, useSocialPages } from './social/social-page'
 import { socialScript } from './social/social-script'
-import { isSocialSite, SOCIAL_TOOL_DEFAULTS, type SocialOptions } from './social/social-types'
+import {
+  EMPTY_X_DATA,
+  isSocialSite,
+  SOCIAL_TOOL_DEFAULTS,
+  type SocialOptions
+} from './social/social-types'
 import { socialWords } from './social/social-words'
 import { googleScript } from './google/google-script'
 import { googleWords } from './google/google-words'
@@ -72,7 +77,8 @@ export function useSiteThemePage(pageId: string, url: string): void {
           site: recipeId,
           tools: { ...SOCIAL_TOOL_DEFAULTS, ...theme.look.extras },
           showFolded,
-          words: socialWords(t)
+          words: socialWords(t),
+          x: EMPTY_X_DATA
         }
       : null
   const script = options
