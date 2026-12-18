@@ -7,22 +7,21 @@ import { createPortal } from 'react-dom'
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import {
   closeStartBox,
-  noteStartBoxPick,
   restoreStartBoxFocus,
-  setStartBoxAlt,
+  takeStartBoxBackgroundPick,
   takeStartBoxEscape,
   useStartBox
 } from './start-box-store'
-import { AgentSetupInlineContext, isInAgentSetupInline } from './agent-setup-inline'
-
-/** Marks the sidebar layer that holds the own list; picks and clicks inside it count as in the box. */
-export const START_BOX_LIST_ATTR = 'data-start-box-list'
+import { AgentSetupInlineContext } from './agent-setup-inline'
+import { START_BOX_LIST_ATTR, watchStartBoxKeys } from './start-box-keys'
+import { restoreStartBoxSearch } from './start-box-search-restore'
 
 export function StartBoxMenuPortal({
   groupId,
   menuOpen,
   setMenuOpen,
   onListClosed,
+  onBackgroundPick,
   list,
   children
 }: {
@@ -32,6 +31,8 @@ export function StartBoxMenuPortal({
   setMenuOpen: (open: boolean) => void
   /** The own list closed: the tab bar hands focus to what was started (the menu does this itself). */
   onListClosed?: (escape: boolean) => void
+  /** ⇧Enter opened something behind the view on screen: the tab bar drops its queued focus. */
+  onBackgroundPick?: () => void
   /** The search field and results for the own list; absent for panes that keep the menu. */
   list?: React.ReactNode
   children: React.ReactNode
@@ -63,62 +64,20 @@ export function StartBoxMenuPortal({
     }
     if (menuOpen) {
       shownRef.current = true
+    } else if (shownRef.current && takeStartBoxBackgroundPick()) {
+      // ⇧Enter: the box stays open with the same text, ready for the next pick.
+      onBackgroundPick?.()
+      setMenuOpen(true)
+      restoreStartBoxSearch()
     } else if (shownRef.current) {
       closeStartBox()
     } else {
       setMenuOpen(true)
     }
-  }, [open, menuOpen, setMenuOpen, ownList, onListClosed])
+  }, [open, menuOpen, setMenuOpen, ownList, onListClosed, onBackgroundPick])
 
-  // A pick in the menu (Enter or a click) notes where its new tab lands; ⌥ makes it a new room.
-  // Capture runs before the menu's own handlers start the tab.
-  useEffect(() => {
-    if (!open) {
-      return
-    }
-    const inMenu = (target: EventTarget | null): boolean =>
-      target instanceof Element &&
-      target.closest(`[role="menu"], [${START_BOX_LIST_ATTR}]`) !== null
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Alt') {
-        setStartBoxAlt(true)
-      } else if (
-        event.key === 'Enter' &&
-        inMenu(event.target) &&
-        // An agent's inline options launch on their own; the search form must not submit.
-        !isInAgentSetupInline(event.target)
-      ) {
-        const newRoom = event.altKey || event.metaKey
-        noteStartBoxPick(newRoom)
-        // ⌥Enter and ⌘Enter start the top result in a new room. The search field's form does not
-        // submit by itself with a modifier held, so submit it here.
-        const field = event.target
-        if (newRoom && field instanceof HTMLInputElement && field.form) {
-          event.preventDefault()
-          event.stopPropagation()
-          field.form.requestSubmit()
-        }
-      }
-    }
-    const onKeyUp = (event: KeyboardEvent): void => {
-      if (event.key === 'Alt') {
-        setStartBoxAlt(false)
-      }
-    }
-    const onClick = (event: MouseEvent): void => {
-      if (inMenu(event.target)) {
-        noteStartBoxPick(event.altKey)
-      }
-    }
-    window.addEventListener('keydown', onKeyDown, true)
-    window.addEventListener('keyup', onKeyUp, true)
-    window.addEventListener('click', onClick, true)
-    return () => {
-      window.removeEventListener('keydown', onKeyDown, true)
-      window.removeEventListener('keyup', onKeyUp, true)
-      window.removeEventListener('click', onClick, true)
-    }
-  }, [open])
+  // Enter, ⌥Enter, ⇧Enter, Esc, → and clicks: one listener set while the box is open.
+  useEffect(() => (open ? watchStartBoxKeys() : undefined), [open])
 
   // The own list has no menu to close it: a press outside the box, or the window losing focus (a
   // click in a page counts), closes it, as the menu does.

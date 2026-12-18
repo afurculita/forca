@@ -8,15 +8,18 @@ import { useLooseTrees } from '../chat-rooms/loose-tree-store'
 import {
   livePlacement,
   placeStartBoxTab,
+  type StartBoxBackground,
   type StartBoxPlacement
 } from './start-box-placement-model'
+import { keepStartBoxTabInBackground } from './start-box-background'
 
 let pending: StartBoxPlacement | null = null
 
 export function noteStartBoxPlacement(
-  placement:
+  placement: (
     | { worktreeId: string; mode: 'new-room' }
     | { worktreeId: string; mode: 'under'; parentTabId: string }
+  ) & { background?: StartBoxBackground }
 ): void {
   pending = { ...placement, at: Date.now() }
 }
@@ -32,6 +35,9 @@ export function placeNewTabFromStartBox(state: AppState, worktreeId: string, tab
     return false
   }
   pending = null
+  if (placement.background) {
+    keepStartBoxTabInBackground(worktreeId, placement.background, tab.id)
+  }
   const owners = workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId)
   const parentTab =
     placement.mode === 'under'

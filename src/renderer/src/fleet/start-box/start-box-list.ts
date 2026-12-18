@@ -15,7 +15,14 @@ export function startBoxListAllowed(
   return bot === null && botGroup === null && !isFloatingWorkspaceId(worktreeId)
 }
 
-/** The tab bar's close-focus step expects the menu's close event; the own list makes one. */
-export function startBoxCloseEvent(): Event {
-  return new Event('start-box-close', { cancelable: true })
+/**
+ * The tab bar's close-focus step expects the menu's close event; the own list makes one. A
+ * cancelled one (an open in the background) drops the focus the tab bar had queued for it.
+ */
+export function startBoxCloseEvent(cancelled = false): Event {
+  const event = new Event('start-box-close', { cancelable: true })
+  if (cancelled) {
+    event.preventDefault()
+  }
+  return event
 }
