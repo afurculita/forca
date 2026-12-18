@@ -9,6 +9,7 @@ import { googleCss } from './google/google-css'
 import { GOOGLE_TOOL_DEFAULTS } from './google/google-guest-types'
 import { socialCss } from './social/social-css'
 import { SOCIAL_TOOL_DEFAULTS, type SocialSite } from './social/social-types'
+import { xLayoutCss } from './social/x-layout-css'
 import type { SiteLook } from './site-look'
 import { discourseCss, fontRule, lobstersCss, stackExchangeCss } from './site-recipes-more'
 import {
@@ -79,12 +80,14 @@ function generalCss(look: SiteLook): string {
   return rules.filter(Boolean).join('\n')
 }
 
-/** Facebook, Instagram and X keep their own look; the recipe carries only the tools
- * (fleet/plans/essential-sites.md, step 4). */
+/** Facebook and Instagram keep their own look; the recipe carries only the tools
+ * (fleet/plans/essential-sites.md, step 4). X also sets post text and the column width, used by its
+ * reading layout tool (FOR-455). */
 function socialRecipe(site: SocialSite): SiteRecipe {
+  const x = site === 'x'
   return {
     id: site,
-    supports: { width: false, colors: false, fold: false, poster: false, tools: true, text: false },
+    supports: { width: x, colors: false, fold: false, poster: false, tools: true, text: x },
     defaults: {
       size: 16,
       font: 'site',
@@ -94,7 +97,11 @@ function socialRecipe(site: SocialSite): SiteRecipe {
       markPoster: false,
       extras: { ...SOCIAL_TOOL_DEFAULTS }
     },
-    css: (look) => socialCss(site, { ...SOCIAL_TOOL_DEFAULTS, ...look.extras })
+    css: (look) => {
+      const tools = { ...SOCIAL_TOOL_DEFAULTS, ...look.extras }
+      const css = socialCss(site, tools)
+      return x ? [css, xLayoutCss(look, tools.layout)].filter(Boolean).join('\n') : css
+    }
   }
 }
 

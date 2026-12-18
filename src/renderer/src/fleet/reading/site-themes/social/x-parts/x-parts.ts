@@ -4,5 +4,6 @@
 import type { SocialPart } from '../social-types'
 import { xConversation } from './x-conversation'
 import { xLinksBeside } from './x-links-beside'
+import { xMedia } from './x-media'
 
-export const X_PARTS: SocialPart[] = [xConversation, xLinksBeside]
+export const X_PARTS: SocialPart[] = [xMedia, xConversation, xLinksBeside]
