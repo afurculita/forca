@@ -74,6 +74,10 @@ export function PaneHead({
   return (
     <div
       data-pane-head={groupId}
+      // Upstream code finds a pane's top row by the strip's marks: title bar colour, split handle
+      // grab areas, and a terminal pane dropped on it (moves into this pane).
+      data-tab-group-strip-id={groupId}
+      data-shell-top-strip={space.isShellTopStrip ? '' : undefined}
       data-worktree-id={worktreeId}
       data-pane-head-focused={focusLine ? '' : undefined}
       className={cn(

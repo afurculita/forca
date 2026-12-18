@@ -5,7 +5,7 @@ import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import { chatPaneKeySessionId } from '../../../../shared/agent-session/view/chat-pane-address'
+import { chatTabForPane } from '../no-tab-strip/sidebar-tab-order'
 import { liveTabTitle } from './chat-chips-model'
 import { useRoomTabAiTitles } from '../tab-titles/use-room-tab-ai-titles'
 import { selectChatRoomTab } from './chat-room-actions'
@@ -34,16 +34,8 @@ import '../browser/sidebar-tabs/active-glass.css'
  * chat's names its conversation, not its tab (chat-pane-address.ts), so it is matched by session.
  */
 export function useChatTabForPane(worktreeId: string, paneKey: string): Tab | null {
-  const tabId = paneKey.split(':')[0] ?? ''
-  const sessionId = chatPaneKeySessionId(paneKey)
-  return useAppStoreKey(
-    'unifiedTabsByWorktree',
-    (tabsByWorktree) =>
-      tabsByWorktree[worktreeId]?.find((tab) =>
-        sessionId !== null
-          ? tab.contentType === 'agent-session' && tab.entityId === sessionId
-          : tab.id === tabId || (tab.contentType === 'terminal' && tab.entityId === tabId)
-      ) ?? null
+  return useAppStoreKey('unifiedTabsByWorktree', (tabsByWorktree) =>
+    chatTabForPane(tabsByWorktree[worktreeId] ?? [], paneKey)
   )
 }
 

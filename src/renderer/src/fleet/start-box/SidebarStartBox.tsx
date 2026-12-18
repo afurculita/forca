@@ -8,6 +8,8 @@ import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { openStartBox, setStartBoxAnchor, useStartBox } from './start-box-store'
 import { useStartBoxParentName } from './use-start-box-landing'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useSidebarOnlyTabs } from '../no-tab-strip/use-sidebar-only-tabs'
 import { StartBoxListLayer } from './StartBoxListLayer'
 
 export function SidebarStartBox(): React.JSX.Element {
@@ -24,6 +26,9 @@ export function SidebarStartBox(): React.JSX.Element {
       : parentName
         ? t('fleet.startBox.under', 'Opens under {{name}}', { name: parentName })
         : null
+  // With no tab strip, upstream's "New agents start here" tour points here instead of at its "+".
+  const activeWorktreeId = useAppStoreKey('activeWorktreeId')
+  const tourTarget = useSidebarOnlyTabs(activeWorktreeId ?? '') && activeWorktreeId !== null
   const anchorRef = useCallback((node: HTMLDivElement | null) => setStartBoxAnchor(node), [])
 
   return (
@@ -32,6 +37,7 @@ export function SidebarStartBox(): React.JSX.Element {
         <button
           type="button"
           data-testid="sidebar-start-box"
+          data-contextual-tour-target={tourTarget ? 'tab-create-menu' : undefined}
           aria-haspopup={ownList ? 'listbox' : 'menu'}
           aria-expanded={open}
           onClick={() => openStartBox()}

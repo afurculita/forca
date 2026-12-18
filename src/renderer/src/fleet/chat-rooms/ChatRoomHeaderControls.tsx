@@ -275,6 +275,7 @@ type StripProps = {
   reserveClosedExplorerToggleSpace: boolean
   reservedRightWidth?: number
   isFocused?: boolean
+  isShellTopStrip?: boolean
 }
 
 /**

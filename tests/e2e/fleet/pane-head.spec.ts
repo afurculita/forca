@@ -65,7 +65,11 @@ test('a normal workspace switches tabs from the sidebar, and each pane shows a q
     // No tab strip: one quiet head for the one pane.
     const heads = orcaPage.locator(`[data-pane-head][data-worktree-id="${worktreeId}"]`)
     await expect(heads).toHaveCount(1, T)
-    await expect(orcaPage.locator('[data-tab-group-strip-id]:visible')).toHaveCount(0)
+    // The head carries the strip's marks, so upstream code that finds a pane's top row finds it.
+    await expect(
+      orcaPage.locator('[data-tab-group-strip-id]:not([data-pane-head]):visible')
+    ).toHaveCount(0)
+    await expect(heads).toHaveAttribute('data-tab-group-strip-id', /.+/)
 
     // Tabs are switched from the sidebar; the head names the view on screen.
     const row = (id: string) => orcaPage.locator(`[data-forca-workspace-open-tab="${id}"]`)

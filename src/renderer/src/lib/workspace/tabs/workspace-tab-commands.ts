@@ -32,6 +32,7 @@ import { displayedTabNavOrder } from '@/lib/workspace/tabs/order/bot-home-tab-or
 import { reorderTabInGroup } from '@/runtime/workspace-layout/commands/tab-group-layout-owner-commands'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
 import { showRoomParentBeforeClose } from '@/fleet/chat-rooms/room-key-actions'
+import { stepSidebarTab } from '@/fleet/no-tab-strip/sidebar-tab-step'
 
 export type WorkspaceTabTarget =
   | { kind: 'tab'; worktreeId: string; tabId: string }
@@ -278,6 +279,10 @@ export function dispatchWorkspaceTabCommand(command: WorkspaceTabCommand): boole
   }
   if (command.floatingPanelOwned || isFloatingWorkspacePanelFocused()) {
     switchFloatingWorkspaceTab(state, command.direction, command.scope)
+    return true
+  }
+  // Forca fork: with tabs switched from the sidebar, next and previous follow its rows.
+  if (command.scope !== 'terminal' && stepSidebarTab(command.direction, command.scope)) {
     return true
   }
   switch (command.scope) {

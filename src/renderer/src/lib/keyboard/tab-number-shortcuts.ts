@@ -14,6 +14,7 @@ import {
   withBotHomeFirstTabIds,
   type HomeBotLookup
 } from '@/lib/workspace/tabs/order/pinned-home-order'
+import { sidebarTabNumberTarget } from '@/fleet/no-tab-strip/sidebar-tab-keys'
 
 type TabNumberShortcutState = Pick<
   AppState,
@@ -70,7 +71,15 @@ export function resolveTabNumberShortcutTarget(
 
 export function activateTabNumberShortcut(index: number, workspaceId?: string): boolean {
   const store = useAppStore.getState()
-  const target = resolveTabNumberShortcutTarget(store, index, undefined, workspaceId)
+  // Forca fork: with tabs switched from the sidebar, the digits follow its rows (no-tab-strip.md).
+  const sidebar = sidebarTabNumberTarget(
+    index,
+    workspaceId ?? (store.activeView === 'terminal' ? store.activeWorktreeId : null)
+  )
+  const target =
+    sidebar === undefined
+      ? resolveTabNumberShortcutTarget(store, index, undefined, workspaceId)
+      : sidebar
   if (!target) {
     return false
   }
