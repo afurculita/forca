@@ -7,7 +7,7 @@ import {
   terminalLaunchPublicFacts
 } from './terminal-launch-result'
 import { revealCreatedTerminal } from './terminal-create-reveal'
-import { inCallerTabGroup } from './caller-pane-placement'
+import { fleetOwnedPaneIdentity, inAgentRoom } from '../../../fleet/chat-rooms/agent-homes'
 import type { PaneSpawnOperation } from '../../../ipc/pty/pane/pane-spawn-operation'
 import { OrcaRuntimeWithTerminalCreateDeduplication } from './terminal-create-deduplication'
 import { type PaneStartArgsOf, spawnInAdmittedPane } from './runtime-pane-admission'
@@ -18,10 +18,7 @@ import {
   getTerminalViewerColors
 } from '../view/terminal-view-attribute-store'
 import { resolveTerminalPresentation } from './terminal-presentation'
-import {
-  allocateTerminalPaneIdentity,
-  materializedStablePaneReply
-} from '../identity/runtime-terminal-pane-identity'
+import { materializedStablePaneReply } from '../identity/runtime-terminal-pane-identity'
 import { randomUUID } from 'node:crypto'
 import { SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV } from '../../../../shared/agent-launch/startup/setup-agent-sequencing'
 import { mergeTerminalEnvDeletionKeys } from './runtime-agent-launch-resolution'
@@ -51,7 +48,7 @@ export abstract class OrcaRuntimeWithCreateTerminal extends OrcaRuntimeWithTermi
       opts.terminalColorQueryReplies,
       opts.terminalViewAttributes
     )
-    const presentation = resolveTerminalPresentation(opts)
+    let presentation = resolveTerminalPresentation(opts)
     // Why: this process starts every terminal it can place, so a slow window only delays showing
     // it; a window-made create that timed out here still ran later, and a retry duplicated it.
     if (selector !== undefined) {
@@ -64,7 +61,9 @@ export abstract class OrcaRuntimeWithCreateTerminal extends OrcaRuntimeWithTermi
       // The workspace it is filed under: a teammate's own for theirs, else the one it runs in.
       const list = tabListOfPty({ worktreeId: workspace.id, holder: agentOpts.holder })
       const saved = this.getWorkspaceSessionForWorktree(list)
-      const launchOpts = inCallerTabGroup(saved, list, heldTerminalCreate({ id: list }, agentOpts))
+      // Forca fork: an agent's terminal is made in its chat's room, in the background (FOR-448).
+      const launchOpts = inAgentRoom(saved, list, heldTerminalCreate({ id: list }, agentOpts))
+      presentation = launchOpts.presentation ?? presentation
       const launchTitleAt = { sequence: this.nextTitleObservationSequence(), epochMs: Date.now() }
       let cwd = this.resolveWorkspaceTerminalStartupCwd(workspace, launchOpts.cwd) ?? workspace.path
       // The window's latest published active group is where its reveal places the tab.
@@ -80,7 +79,8 @@ export abstract class OrcaRuntimeWithCreateTerminal extends OrcaRuntimeWithTermi
         groupId,
         initialSize: opts.initialSize
       })
-      let { tabId, leafId, paneKey } = allocateTerminalPaneIdentity(launchOpts)
+      // Forca fork: an agent's terminal is announced to its chat before it is made (FOR-448).
+      let { tabId, leafId, paneKey } = fleetOwnedPaneIdentity(list, launchOpts)
       let preAllocatedHandle = launchOpts.preAllocatedHandle ?? this.handleForPaneSpawn(paneKey)
       const hint = migratedPaneRestoreHint(this.store, workspace, paneKey)
       const commit = createIdempotentCallback(hint.consumeThen(launchOpts.onPtySpawnCommitted))

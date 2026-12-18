@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
+import { useAppStoreFields, useAppStoreKey, useAppStoreKeyWhen } from '@/store/use-app-store-keys'
 import type { TabGroupWorktreeSnapshot } from '@/components/tab-group/workspace-model/useTabGroupItemProjections'
 import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { filledRoomLayout } from './chat-room-fill'
@@ -11,6 +11,9 @@ import {
   type ChatSideView
 } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
+import { screenDrawing, screenFromFocus } from './screen-model'
+import { screenPanesFrom } from './screen-state'
+import { useScreens } from './screen-store'
 import { pruneLayout } from './drawn-split-paths'
 import { isLooseTab } from './loose-tab-model'
 import { roomRightPanes } from './room-right-panes'
@@ -194,10 +197,10 @@ function useLoosePagePicked(worktreeId: string, view: ChatSideView | null): bool
 }
 
 /**
- * Layout seam for TabGroupSplitNodeTree. A room that fills the window draws as its split alone,
- * over the whole work area; `path` is that split's place in the real layout, so its divider saves
- * to the right split. Other panes stay in main's layout (terminals and pages keep running) and come
- * back when the person goes to one of their tabs. While the plain chat on the left has nothing to
+ * Layout seam for TabGroupSplitNodeTree. The screen shows one thing (screen-model.ts). A room on
+ * screen draws as its split alone, over the whole work area; `path` is that split's place in the
+ * real layout, so its divider saves to the right split. The person's own panes draw without the
+ * room's. What is not drawn stays in main's layout (terminals and pages keep running). While the plain chat on the left has nothing to
  * show on the right, the split is drawn as the chat pane alone. Other rooms' own splits, and a
  * folded bottom pane, are left out.
  */
@@ -207,14 +210,23 @@ export function useChatRoomShownLayout(
 ): { layout: TabGroupLayoutNode; path: string } {
   const folded = useFoldedChatSide(worktreeId)
   const room = useChatRoomView(worktreeId)
-  const filled = useChatRooms((s) => s.filled[worktreeId] === true)
+  // What the screen shows (screen-model.ts): the room alone, the person's panes alone, or both.
+  const screen = useScreens((s) => s.screens[worktreeId])
+  // Only before anything is saved does focus pick the side (screenFromFocus).
+  const focused = useAppStoreKeyWhen(
+    !screen,
+    'activeGroupIdByWorktree',
+    (groups) => groups[worktreeId],
+    undefined
+  )
   const sideOnly = useChatRooms((s) => (room ? (s.sideOnly[worktreeId] ?? null) : null))
   const onlyLeft = room?.left
   const onlyRight = room?.right
   const left = folded?.left
   const right = folded?.right
-  const roomLeft = filled ? room?.left : undefined
-  const roomRight = filled ? room?.right : undefined
+  const roomLeft = room?.left
+  const roomRight = room?.right
+  const roomChat = room?.chat
   // Forca fork: a room chat folded into the floating tab chat leaves its pane out.
   const floating = useTabChat((s) => (room ? s.floating[room.chat] === true : false))
   const floatLeft = floating ? room?.left : undefined
@@ -228,12 +240,19 @@ export function useChatRoomShownLayout(
   )
   return useMemo(() => {
     const shown = (): { layout: TabGroupLayoutNode; path: string } => {
-      const fill =
-        roomLeft && roomRight
-          ? filledRoomLayout(layout, { left: roomLeft, right: roomRight })
+      const roomPanes =
+        roomLeft && roomRight && roomChat
+          ? { left: roomLeft, right: roomRight, chat: roomChat }
           : null
+      const panes = screenPanesFrom(givenLayout, roomPanes)
+      const drawing = screenDrawing(screen ?? screenFromFocus(panes, focused), panes)
+      const fill = drawing === 'room' && roomPanes ? filledRoomLayout(layout, roomPanes) : null
       if (fill) {
         return fill
+      }
+      if (drawing === 'own') {
+        // The person's own panes alone; the room's stay in main's layout, running.
+        return { layout: pruneLayout(layout, new Set(panes.roomPanes)) ?? layout, path: '' }
       }
       return { layout: left && right ? foldRoomSplit(layout, { left, right }) : layout, path: '' }
     }
@@ -257,10 +276,14 @@ export function useChatRoomShownLayout(
       : result
   }, [
     layout,
+    givenLayout,
+    screen,
+    focused,
     left,
     right,
     roomLeft,
     roomRight,
+    roomChat,
     floatLeft,
     floatRight,
     sideOnly,

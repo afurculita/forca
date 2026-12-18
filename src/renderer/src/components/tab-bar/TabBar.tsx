@@ -43,6 +43,8 @@ import {
   useRoomSharedStrip
 } from '@/fleet/chat-rooms/use-room-shared-strip'
 import { sharedSlotIds } from '@/fleet/chat-rooms/shared-tabs-model'
+// Forca fork: a room pane's tabs carry their room tab id and the agent's "new" dot.
+import { RoomTabSlotsContext, useRoomTabSlots } from '@/fleet/chat-rooms/room-tab-slots'
 import { withSharedCloseToast } from '@/fleet/chat-rooms/shared-tab-close'
 
 const EMPTY_ROWS: readonly ClientHostedBrowserRow[] = []
@@ -155,6 +157,7 @@ function TabBarInner(props: TabBarProps): React.JSX.Element {
     () => (roomShared ? roomSharedSlots(sharedSlotIds(orderedItems, roomShared.sharedIds)) : null),
     [orderedItems, roomShared]
   )
+  const roomTabSlots = useRoomTabSlots(worktreeId, inRoomPane, orderedItems)
   // Read here, not just where the rows render: the real tabs have to know when a row took over.
   const activeClientHostedBrowserRowId = useActiveClientHostedBrowserRowId({
     worktreeId,
@@ -223,7 +226,7 @@ function TabBarInner(props: TabBarProps): React.JSX.Element {
   )
   return roomSharedSlotMap ? (
     <RoomSharedSlotsContext.Provider value={roomSharedSlotMap}>
-      {surface}
+      <RoomTabSlotsContext.Provider value={roomTabSlots}>{surface}</RoomTabSlotsContext.Provider>
     </RoomSharedSlotsContext.Provider>
   ) : (
     surface

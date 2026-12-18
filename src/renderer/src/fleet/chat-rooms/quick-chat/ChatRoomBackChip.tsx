@@ -4,7 +4,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import { isPaneHiddenByRoom } from '../chat-room-fill'
 import type { ChatRoomView } from '../chat-room-model'
-import { useChatRooms } from '../chat-room-store'
+import { useScreens } from '../screen-store'
 import { goBackFromQuickChat } from './quick-chat-launch'
 import { isTabOnScreen } from './quick-chat-model'
 import { useQuickChat } from './quick-chat-store'
@@ -17,10 +17,16 @@ export function ChatRoomBackChip({ view }: { view: ChatRoomView }): React.JSX.El
   const t = useTranslate()
   const from = useQuickChat((s) => s.cameFrom[view.chat])
   // Open but out of sight: a chat still in view beside the room needs no way back.
-  // A room filling the window hides the other panes, so their tabs count as out of sight.
-  const filled = useChatRooms((s) => s.filled[view.worktreeId] === true)
+  // Panes behind what the screen shows count as out of sight; read here so a change re-renders.
+  const screen = useScreens((s) => s.screens[view.worktreeId])
   const stillOpen = useAppStoreFields(
-    ['unifiedTabsByWorktree', 'activeWorktreeId', 'groupsByWorktree', 'layoutByWorktree'],
+    [
+      'unifiedTabsByWorktree',
+      'activeWorktreeId',
+      'groupsByWorktree',
+      'layoutByWorktree',
+      'activeGroupIdByWorktree'
+    ],
     (state) =>
       !!from &&
       from.tabId !== view.chatTabId &&
@@ -28,7 +34,7 @@ export function ChatRoomBackChip({ view }: { view: ChatRoomView }): React.JSX.El
       !isTabOnScreen(
         state,
         from,
-        (groupId) => filled && isPaneHiddenByRoom(state, from.worktreeId, groupId)
+        (groupId) => !!screen && isPaneHiddenByRoom(state, from.worktreeId, groupId)
       )
   )
   if (!from || !stillOpen) {

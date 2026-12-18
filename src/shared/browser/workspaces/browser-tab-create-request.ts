@@ -1,4 +1,5 @@
 import type { BrowserTabSplitDirection } from './browser-tab-split-direction'
+import type { FleetTabOwnerIds } from '../../fleet/chat-rooms/tab-owner-ids'
 
 // Payload of main's `browser:requestTabCreate` IPC to the renderer that owns the window.
 export type BrowserTabCreateRequest = {
@@ -23,4 +24,6 @@ export type BrowserTabCreateRequest = {
   targetGroupId?: string
   /** Layout owner: the tab-bar entry the new tab follows in its group. */
   afterTabId?: string
+  /** Forca fork: the chat whose agent asked for the page; it is made in that chat's room (FOR-448). */
+  fleetOwner?: FleetTabOwnerIds
 }

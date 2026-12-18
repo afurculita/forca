@@ -1,6 +1,7 @@
 import type { WorktreeStartupFollowup } from '../../workspaces/startup/runtime-worktree-agent-startup'
 import type { WorktreeStartupLaunch } from '../../../../shared/worktree/creation/launch-types'
 import type { TeammateTabListKey } from '../../../bots/team-share/teammate-rules'
+import type { FleetTabOwnerIds } from '../../../../shared/fleet/chat-rooms/tab-owner-ids'
 import type {
   AgentProviderSessionMetadata,
   SleepingAgentLaunchConfig
@@ -80,6 +81,8 @@ export type TerminalCreateOptions = {
   afterTabId?: string
   /** The pane a CLI create ran in; the new tab goes last in the group of the tab showing it. */
   callerPaneKey?: string
+  /** Forca fork: the chat that asked; its terminal is made in that chat's room (FOR-448). */
+  fleetOwner?: FleetTabOwnerIds
   startupCommandDelivery?: WorktreeStartupLaunch['startupCommandDelivery']
   telemetry?: WorktreeStartupLaunch['telemetry']
   /** Attribute host-built startupAgent launches by surface; missing/unknown surface becomes unknown. Ignore without startupAgent. */

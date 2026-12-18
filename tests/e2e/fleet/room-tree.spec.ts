@@ -6,15 +6,15 @@ import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-
 import { turnSpacesOn } from './spaces-e2e-setup'
 import { makeChatRoom } from './chat-room-hook'
 import { pageTabId, run, startChat, stubPathEnv, wrapperPath } from './room-tree-e2e-setup'
+import { closeSelectedRoomTab, roomTab, roomTabRow, selectedRoomTab } from './room-tabs-e2e'
 
-// Forca fork only (fleet/plans/room-tree.md, step 3): a chat's views show in the sidebar as a
-// tree. A page opened from the chat's terminal sits under that terminal; views off the open path
-// fold into "N more"; closing a parent moves its children up.
+// Forca fork only (fleet/plans/room-tree.md; flat since fleet/plans/simple-screens.md step 1): a
+// chat's views show in the sidebar as flat rows in the order of its tabs. Nothing folds.
 // A fake `claude` (claude-prompts-stub.cjs) answers "Stub reply."; no model is called.
 
 test.use({ orcaAppExtraEnv: stubPathEnv })
 
-test('a chat lists its views as a tree that folds around what is on screen', async ({
+test('a chat lists its views as flat rows in tab order, with no folding', async ({
   electronApp,
   orcaPage
 }) => {
@@ -70,49 +70,49 @@ test('a chat lists its views as a tree that folds around what is on screen', asy
     const first = await openPage('first', asChat)
     const served = await openPage('served', { ORCA_TAB_ID: terminal })
 
-    // On screen, the served page sits one level under its terminal.
+    // Flat rows (fleet/plans/simple-screens.md): the served page is an equal row, not nested
+    // under its terminal.
     await activate(served)
-    await expect(row(served)).toHaveAttribute('data-chat-room-tree-depth', '1', T)
+    await expect(row(served)).toHaveAttribute('data-chat-room-tree-depth', '0', T)
     await expect(row(terminal)).toHaveAttribute('data-chat-room-tree-depth', '0')
     await expect(row(first)).toHaveAttribute('data-chat-room-tree-depth', '0')
 
-    // Two more pages from the chat. With the newest on screen, the two oldest top-level views
-    // fold into "2 more"; opening it shows them, the terminal with its page folded inside.
+    // Two more pages from the chat. Nothing folds into "N more": every view keeps its row, in
+    // the order of the panes' tabs.
     const third = await openPage('third', asChat)
     const fourth = await openPage('fourth', asChat)
     for (const id of [first, third, terminal, fourth]) {
       await activate(id)
     }
-    await expect(tree.locator('[data-chat-room-tree-more="2"]')).toBeVisible(T)
-    await expect(row(terminal)).toHaveCount(0)
-    await expect(row(first)).toHaveCount(0)
-    await expect(row(third)).toBeVisible()
-    await tree.locator('[data-chat-room-tree-more]').click()
-    await expect(row(terminal)).toBeVisible(T)
-    await expect(row(first)).toBeVisible()
-    await expect(row(terminal).locator('[data-chat-room-tree-folded="1"]')).toHaveCount(1)
+    await expect(tree.locator('[data-chat-room-tree-more]')).toHaveCount(0)
+    for (const id of [terminal, first, served, third, fourth]) {
+      await expect(row(id)).toBeVisible(T)
+    }
+    const tabOrder = await orcaPage.evaluate(
+      (worktreeId) =>
+        (window.__store!.getState().groupsByWorktree[worktreeId] ?? []).flatMap(
+          (group) => group.tabOrder
+        ),
+      chat.worktreeId
+    )
+    const rowOrder = await tree
+      .locator('[data-chat-room-tree-row]')
+      .evaluateAll((rows) => rows.map((entry) => entry.getAttribute('data-chat-room-tree-row')))
+    expect(rowOrder).toEqual(tabOrder.filter((id) => rowOrder.includes(id)))
     await orcaPage.screenshot({ path: '/tmp/forca-room-tree.png' })
 
     // ✕ on a row closes its view.
     await row(first).hover()
     await tree.locator(`[data-chat-room-tree-close="${first}"]`).click()
     await expect(row(first)).toHaveCount(0, T)
-
-    // Closing the terminal moves its page up to the top level.
-    await orcaPage.evaluate((id) => window.__store!.getState().closeUnifiedTab(id), terminal)
-    await activate(served)
-    await expect(row(served)).toHaveAttribute('data-chat-room-tree-depth', '0', T)
   } finally {
     server.close()
   }
 })
 
-// fleet/plans/room-tree.md, step 4: a room's right side has no tab strip. Its header shows the
-// path to the view on screen, + to open a page from it, and buttons to hide or fill the view.
-test("a room's right side shows the path to its view instead of a tab strip", async ({
-  electronApp,
-  orcaPage
-}) => {
+// fleet/plans/simple-screens.md, step 1: a room's right side shows a tab row of its things, with
+// + to open a page from it and buttons to hide or fill the view.
+test("a room's right side shows a tab row of its things", async ({ electronApp, orcaPage }) => {
   const T = { timeout: 30_000 }
   const server = createServer((request, response) => {
     response.setHeader('content-type', 'text/html')
@@ -155,17 +155,20 @@ test("a room's right side shows the path to its view instead of a tab strip", as
     await expect(orcaPage.locator(`[data-chat-room-tree-button="${key}"]`)).toBeVisible(T)
     await tree.locator(`[data-chat-room-tree-row="${served}"]`).click()
 
-    // The right side: the path "terminal › page", and no tab strip.
-    const head = orcaPage.locator('[data-room-view-head]')
-    await expect(head.locator(`[data-room-view-current="${served}"]`)).toBeVisible(T)
-    await expect(head.locator(`[data-room-view-crumb="${terminal}"]`)).toBeVisible()
-    const right = (await head.getAttribute('data-room-view-head')) ?? ''
-    await expect(orcaPage.locator(`[data-tab-group-strip-id="${right}"]`)).toHaveCount(0)
+    // The right side: a tab row with the room's terminal and page, the page selected.
+    const head = roomTabRow(orcaPage)
+    await expect(selectedRoomTab(head, served)).toBeVisible(T)
+    await expect(roomTab(head, terminal)).toBeVisible()
     await orcaPage.screenshot({ path: '/tmp/forca-room-view-head.png' })
 
-    // A step of the path shows that view.
-    await head.locator(`[data-room-view-crumb="${terminal}"]`).click()
-    await expect(head.locator(`[data-room-view-current="${terminal}"]`)).toBeVisible(T)
+    // A tab shows that view, and its sidebar row lights up.
+    await roomTab(head, terminal).click()
+    await expect(selectedRoomTab(head, terminal)).toBeVisible(T)
+    await expect(tree.locator(`[data-chat-room-tree-row="${terminal}"]`)).toHaveAttribute(
+      'aria-current',
+      'true',
+      T
+    )
 
     // + opens a new page from the view on screen: it sits under the terminal.
     const before = await orcaPage.evaluate(
@@ -201,14 +204,13 @@ test("a room's right side shows the path to its view instead of a tab strip", as
 
     // Hide: only the chat shows; its header brings the view back.
     await head.locator('[data-room-view-hide]').click()
-    await expect(orcaPage.locator('[data-room-view-head]')).toHaveCount(0, T)
+    await expect(roomTabRow(orcaPage)).toHaveCount(0, T)
     await orcaPage.locator('[data-room-view-show]').click()
-    await expect(orcaPage.locator('[data-room-view-head]')).toBeVisible(T)
+    await expect(roomTabRow(orcaPage)).toBeVisible(T)
 
     // Fill: only the view shows, so its header moves to the room's left edge (the chat pane stays
     // mounted but out of the layout). A second press brings the chat back.
-    const headX = async () =>
-      (await orcaPage.locator('[data-room-view-head]').boundingBox())?.x ?? 0
+    const headX = async () => (await roomTabRow(orcaPage).boundingBox())?.x ?? 0
     const beside = await headX()
     await orcaPage.locator('[data-room-view-fill]').click()
     await expect(orcaPage.locator('[data-room-view-fill]')).toHaveAttribute(
@@ -224,9 +226,9 @@ test("a room's right side shows the path to its view instead of a tab strip", as
   }
 })
 
-// fleet/plans/room-tree.md, step 5: a view the agent opens waits in the tree; ⌃Tab follows the
-// tree; ⌃⌘[ and ⌃⌘] go back and forward; ⌘\ hides the view; closing a view shows its parent.
-test("a room's keys follow its tree and history, and closing a view shows its parent", async ({
+// fleet/plans/room-tree.md, step 5: a view the agent opens waits as a tab; ⌃Tab follows the
+// tab order; ⌃⌘[ and ⌃⌘] go back and forward; ⌘\ hides the view; closing a view shows its parent.
+test("a room's keys follow its tab order and history, and closing a view shows its parent", async ({
   electronApp,
   orcaPage
 }) => {
@@ -270,14 +272,15 @@ test("a room's keys follow its tree and history, and closing a view shows its pa
     const served = await openPage('served', { ORCA_TAB_ID: terminal })
     await makeChatRoom(orcaPage, key)
     await row(served).click()
-    const head = orcaPage.locator('[data-room-view-head]')
-    const showing = (id: string) =>
-      expect(head.locator(`[data-room-view-current="${id}"]`)).toBeVisible(T)
+    const head = roomTabRow(orcaPage)
+    const showing = (id: string) => expect(selectedRoomTab(head, id)).toBeVisible(T)
     await showing(served)
 
-    // The agent opens a page: the room keeps showing the served page; the new one waits, marked new.
+    // The agent opens a page: the room keeps showing the served page; the new one waits as a tab,
+    // marked new on its tab and its row.
     const later = await openPage('later', asChat)
     await expect(row(later).locator('[data-chat-room-tree-new]')).toBeVisible(T)
+    await expect(roomTab(head, later)).toHaveAttribute('data-room-new', '', T)
     // Once the new page has loaded, any switch to it would have happened; the view stays put.
     await expect
       .poll(
@@ -294,7 +297,7 @@ test("a room's keys follow its tree and history, and closing a view shows its pa
       .toBe('Page /later')
     await showing(served)
 
-    // ⌃Tab follows the tree: terminal, its page, then the later page.
+    // ⌃Tab follows the flat tab order: terminal, its page, then the later page.
     const chatBox = orcaPage.locator('[data-native-chat-root="true"]').last().getByRole('textbox')
     const press = async (keys: string) => {
       await chatBox.click({ force: true })
@@ -323,7 +326,7 @@ test("a room's keys follow its tree and history, and closing a view shows its pa
     await showing(served)
 
     // Closing the view on screen shows its parent.
-    await head.locator('[data-room-view-close]').click()
+    await closeSelectedRoomTab(head)
     await expect(row(served)).toHaveCount(0, T)
     await showing(terminal)
 
@@ -335,14 +338,9 @@ test("a room's keys follow its tree and history, and closing a view shows its pa
       .getByRole('button', { name: 'New Terminal', exact: true })
       .first()
       .click()
-    await expect(head.locator('[data-room-view-current]')).not.toHaveAttribute(
-      'data-room-view-current',
-      terminal,
-      T
-    )
-    const added =
-      (await head.locator('[data-room-view-current]').getAttribute('data-room-view-current')) ?? ''
-    await expect(head.locator(`[data-room-view-crumb="${terminal}"]`)).toBeVisible(T)
+    await expect(selectedRoomTab(head)).not.toHaveAttribute('data-room-tab', terminal, T)
+    const added = (await selectedRoomTab(head).getAttribute('data-room-tab')) ?? ''
+    await expect(roomTab(head, terminal)).toBeVisible(T)
     await orcaPage.locator('.xterm-helper-textarea').last().focus()
     await orcaPage.keyboard.press('Meta+w')
     await expect(row(added)).toHaveCount(0, T)
@@ -578,7 +576,7 @@ test('Ask about this on a root view, then Let it act moves its tree into the cha
   const map = orcaPage.locator('[data-room-map]')
   await expect(map).toBeVisible(T)
   const mapBox = await map.boundingBox()
-  const viewHead = await orcaPage.locator('[data-room-view-head]').first().boundingBox()
+  const viewHead = await roomTabRow(orcaPage).first().boundingBox()
   expect(mapBox && viewHead ? Math.abs(mapBox.x - viewHead.x) < 2 : false).toBe(true)
   expect(mapBox && viewHead ? mapBox.width > viewHead.width - 2 : false).toBe(true)
   await map.locator('[data-room-map-kind="chat"]').click()
@@ -631,8 +629,8 @@ test("+ › New page in a room's header opens the page inside the room", async (
     await makeChatRoom(orcaPage, key)
     const tree = orcaPage.locator(`[data-forca-space-chats] [data-chat-room-tree="${key}"]`)
     await tree.locator(`[data-chat-room-tree-row="${served}"]`).click()
-    const head = orcaPage.locator('[data-room-view-head]')
-    await expect(head.locator(`[data-room-view-current="${served}"]`)).toBeVisible(T)
+    const head = roomTabRow(orcaPage)
+    await expect(selectedRoomTab(head, served)).toBeVisible(T)
 
     // A pane outside the room that takes only pages (Pane Actions › Tabs in this pane › Browsers).
     const pages = await orcaPage.evaluate((worktreeId) => {
@@ -651,7 +649,7 @@ test("+ › New page in a room's header opens the page inside the room", async (
     await orcaPage.keyboard.press('Escape')
     await orcaPage.keyboard.press('Escape')
     await tree.locator(`[data-chat-room-tree-row="${served}"]`).click()
-    await expect(head.locator(`[data-room-view-current="${served}"]`)).toBeVisible(T)
+    await expect(selectedRoomTab(head, served)).toBeVisible(T)
 
     await head.locator('[data-room-view-add]').click()
     // The header's + aims the sidebar Start box (fleet/plans/launcher-sidebar.md).
@@ -660,9 +658,8 @@ test("+ › New page in a room's header opens the page inside the room", async (
       .getByRole('button', { name: 'New Browser Tab', exact: true })
       .first()
       .click()
-    await expect(head.locator(`[data-room-view-current="${served}"]`)).toHaveCount(0, T)
-    const added =
-      (await head.locator('[data-room-view-current]').getAttribute('data-room-view-current')) ?? ''
+    await expect(selectedRoomTab(head, served)).toHaveCount(0, T)
+    const added = (await selectedRoomTab(head).getAttribute('data-room-tab')) ?? ''
     // Still in the room's right pane, not the "Pages" pane; the chat owns it and lists it.
     await expect(head).toBeVisible()
     await expect
@@ -675,7 +672,7 @@ test("+ › New page in a room's header opens the page inside the room", async (
           { worktreeId: chat.worktreeId, id: added }
         )
       )
-      .toBe(await head.getAttribute('data-room-view-head'))
+      .toBe(await head.getAttribute('data-tab-group-strip-id'))
     await expect(tree.locator(`[data-chat-room-tree-row="${added}"]`)).toBeVisible(T)
   } finally {
     server.close()
@@ -727,8 +724,8 @@ test("a room's Map shows its views, and ⇱ moves a branch into a new room", asy
       .not.toBeNull()
     await makeChatRoom(orcaPage, key)
     await tree.locator(`[data-chat-room-tree-row="${terminal}"]`).click()
-    const head = orcaPage.locator('[data-room-view-head]')
-    await expect(head.locator(`[data-room-view-current="${terminal}"]`)).toBeVisible(T)
+    const head = roomTabRow(orcaPage)
+    await expect(selectedRoomTab(head, terminal)).toBeVisible(T)
 
     // Map: the chat, the terminal and the page; the terminal on screen is marked.
     await head.locator('[data-room-view-map]').click()
@@ -743,7 +740,7 @@ test("a room's Map shows its views, and ⇱ moves a branch into a new room", asy
     // A box opens its view and closes the map.
     await map.locator(`[data-room-map-box="${page}"]`).click()
     await expect(map).toHaveCount(0)
-    await expect(head.locator(`[data-room-view-current="${page}"]`)).toBeVisible(T)
+    await expect(selectedRoomTab(head, page)).toBeVisible(T)
     // ⌃⌘M opens it again; Esc closes it.
     await tree.locator(`[data-chat-room-tree-row="${terminal}"]`).click()
     await orcaPage.keyboard.press('Control+Meta+KeyM')

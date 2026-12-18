@@ -5,6 +5,7 @@ import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-probes/store'
 import { makeChatRoom } from './chat-room-hook'
 import { dragRowTo, pageTabId, run, startChat, stubPathEnv } from './room-tree-e2e-setup'
+import { roomTabRow, selectedRoomTab } from './room-tabs-e2e'
 
 // Forca fork only (fleet/plans/room-tree.md, step 8).
 // A fake `claude` (claude-prompts-stub.cjs) answers "Stub reply."; no model is called.
@@ -57,9 +58,9 @@ test('a split room moves views between panes and closes a pane', async ({
       .not.toBe('')
     await makeChatRoom(orcaPage, key)
     await tree.locator(`[data-chat-room-tree-row="${terminal}"]`).click()
-    const heads = orcaPage.locator('[data-room-view-head]')
-    await expect(heads.locator(`[data-room-view-current="${terminal}"]`)).toBeVisible(T)
-    const right = (await heads.first().getAttribute('data-room-view-head')) ?? ''
+    const heads = roomTabRow(orcaPage)
+    await expect(selectedRoomTab(heads, terminal)).toBeVisible(T)
+    const right = (await heads.first().getAttribute('data-tab-group-strip-id')) ?? ''
     // One pane: no pane buttons.
     await expect(orcaPage.locator('[data-room-pane-close]')).toHaveCount(0)
 
@@ -70,7 +71,7 @@ test('a split room moves views between panes and closes a pane', async ({
       { worktreeId: chat.worktreeId, right }
     )
     expect(bottom).toBeTruthy()
-    const head = (groupId: string) => orcaPage.locator(`[data-room-view-head="${groupId}"]`)
+    const head = (groupId: string) => roomTabRow(orcaPage, groupId)
     await expect(head(bottom)).toBeVisible(T)
     await expect(head(right).locator(`[data-room-pane-close="${right}"]`)).toBeVisible()
     const groupOf = (tabId: string) =>
@@ -89,14 +90,14 @@ test('a split room moves views between panes and closes a pane', async ({
       orcaPage.locator(`[data-room-pane-drop="${bottom}"]`)
     )
     await expect.poll(() => groupOf(page), T).toBe(bottom)
-    await expect(head(bottom).locator(`[data-room-view-current="${page}"]`)).toBeVisible(T)
+    await expect(selectedRoomTab(head(bottom), page)).toBeVisible(T)
     await expect(orcaPage.locator('[data-room-pane-drop]')).toHaveCount(0)
 
     // The bottom head's menu moves it back up; the bottom pane, now empty, closes.
     await head(bottom).locator(`[data-room-pane-move="${bottom}"]`).click()
     await orcaPage.locator(`[data-room-pane-move-to="${right}"]`).click()
     await expect.poll(() => groupOf(page), T).toBe(right)
-    await expect(head(right).locator(`[data-room-view-current="${page}"]`)).toBeVisible(T)
+    await expect(selectedRoomTab(head(right), page)).toBeVisible(T)
     await expect(head(bottom)).toHaveCount(0, T)
 
     // Split again, move the page down from the top head's menu, then close the bottom pane from
@@ -110,7 +111,7 @@ test('a split room moves views between panes and closes a pane', async ({
     await head(right).locator(`[data-room-pane-move="${right}"]`).click()
     await orcaPage.locator(`[data-room-pane-move-to="${again}"]`).click()
     await expect.poll(() => groupOf(page), T).toBe(again)
-    await expect(head(right).locator(`[data-room-view-current="${terminal}"]`)).toBeVisible(T)
+    await expect(selectedRoomTab(head(right), terminal)).toBeVisible(T)
     await head(again).locator(`[data-room-pane-close="${again}"]`).click()
     await expect(head(again)).toHaveCount(0, T)
     await expect.poll(() => groupOf(page), T).toBe(right)

@@ -11,10 +11,7 @@ import {
 } from '../../shared/fleet/browser-agent-links'
 import { FORCA_BROWSER_PROFILE_CHANNELS } from '../../shared/fleet/browser-profiles'
 import { FORCA_BROWSER_CONTAINER_CHANNELS } from '../../shared/fleet/browser-containers'
-import {
-  FLEET_CHAT_ROOM_CHANNELS,
-  type FleetTabOwnerEvent
-} from '../../shared/fleet/chat-rooms/tab-owner-ids'
+import { chatRoomsApi } from './chat-rooms-api'
 import {
   TERMINAL_SEND_APPROVAL_CHANNELS,
   type TerminalSendApprovalRequest
@@ -184,13 +181,7 @@ export const fleetApi: FleetApi = {
     },
     answerSend: (answer) => ipcRenderer.send(TERMINAL_SEND_APPROVAL_CHANNELS.answer, answer)
   },
-  chatRooms: {
-    onTabOwner: (listener) => {
-      const handler = (_event: IpcRendererEvent, event: FleetTabOwnerEvent): void => listener(event)
-      ipcRenderer.on(FLEET_CHAT_ROOM_CHANNELS.tabOwner, handler)
-      return () => ipcRenderer.removeListener(FLEET_CHAT_ROOM_CHANNELS.tabOwner, handler)
-    }
-  },
+  chatRooms: chatRoomsApi(),
   screenshots: {
     onScreenshot: (listener) => {
       const handler = (_event: IpcRendererEvent, event: FleetScreenshotEvent): void =>

@@ -22,7 +22,7 @@ function freePort(): Promise<number> {
   )
 }
 
-test("a dev-server page the agent opens sits under the room's terminal serving its port", async ({
+test('a dev-server page the agent opens joins its room as a flat tab, next to the terminal serving its port', async ({
   electronApp,
   orcaPage
 }) => {
@@ -94,11 +94,12 @@ test("a dev-server page the agent opens sits under the room's terminal serving i
         { worktreeId: chat.worktreeId, tabId }
       )
 
-    // The agent opens its dev page from the chat itself: it goes under the serving terminal.
+    // The agent opens its dev page from the chat itself: it joins the room as an equal, flat row
+    // beside the serving terminal (fleet/plans/simple-screens.md, "Tabs are flat").
     const dev = await openPage(devUrl)
     await activate(dev)
     await expect(row(terminal)).toHaveAttribute('data-chat-room-tree-depth', '0', T)
-    await expect(row(dev)).toHaveAttribute('data-chat-room-tree-depth', '1', T)
+    await expect(row(dev)).toHaveAttribute('data-chat-room-tree-depth', '0', T)
 
     // A local page no room terminal serves stays right under the chat.
     const loose = await openPage(outsideUrl)

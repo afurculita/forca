@@ -1,14 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  foldRoomTree,
-  roomTabAncestors,
-  roomTree,
-  roomTreeOrder,
-  ROOM_ROOT_LEVEL,
-  type RoomFoldOptions,
-  type RoomTreeNode,
-  type RoomTreeRow
-} from './room-tree-model'
+import { roomTabRows, roomTree, type RoomTreeNode } from './room-tree-model'
 import type { ChatKey, TabOwnerLink, WorkspaceTabOwners } from './tab-owner-model'
 
 const CHAT: ChatKey = 'session:a'
@@ -30,20 +21,6 @@ type Shape = (string | [string, Shape])[]
 function shape(tree: readonly RoomTreeNode[]): Shape {
   return tree.map((node) =>
     node.children.length ? [node.tabId, shape(node.children)] : node.tabId
-  )
-}
-
-function fold(tree: readonly RoomTreeNode[], options: Partial<RoomFoldOptions> = {}) {
-  return foldRoomTree(tree, {
-    onScreen: [],
-    keep: new Set(),
-    newest: 2,
-    openLevels: new Set(),
-    ...options
-  }).map((row: RoomTreeRow) =>
-    row.kind === 'more'
-      ? `${'  '.repeat(row.depth)}${row.count} more`
-      : `${'  '.repeat(row.depth)}${row.tabId}${row.expanded ? ' v' : ''}${row.foldedCount ? ` +${row.foldedCount}` : ''}`
   )
 }
 
@@ -85,71 +62,38 @@ describe('room tree', () => {
     ])
     expect(shape(roomTree(state, CHAT))).toEqual(['x', 'y', 'z'])
   })
-
-  it('lists views in sidebar order and gives the path above a view', () => {
-    const tree = roomTree(ROOM, CHAT)
-    expect(roomTreeOrder(tree)).toEqual([
-      'page',
-      'link',
-      'file',
-      'diff',
-      'server',
-      'preview',
-      'tests',
-      'spec'
-    ])
-    expect(roomTabAncestors(tree, 'preview')).toEqual(['server'])
-    expect(roomTabAncestors(tree, 'page')).toEqual([])
-    expect(roomTabAncestors(tree, 'nope')).toBeNull()
-  })
 })
 
-describe('folded room tree', () => {
-  const tree = roomTree(ROOM, CHAT)
+describe('flat room rows', () => {
+  const panes = [
+    { id: 'left', tabOrder: ['chat'] },
+    { id: 'right', tabOrder: ['page', 'theirs', 'file', 'server'] },
+    { id: 'below', tabOrder: ['tests', 'spec'] }
+  ]
 
-  it('opens the path to what is on screen and folds the rest', () => {
-    expect(fold(tree, { onScreen: ['link'] })).toEqual([
-      'page v',
-      '  link',
-      'server +1',
-      'tests +1',
-      '1 more'
+  it('lists the tabs flat, in the tab row order, with no nesting', () => {
+    expect(roomTabRows(['server', 'file', 'page'], panes, ['right'])).toEqual([
+      ['page', 'file', 'server']
     ])
   })
 
-  it('shows all views of a level once its "more" row is opened', () => {
-    expect(fold(tree, { onScreen: ['link'], openLevels: new Set([ROOM_ROOT_LEVEL]) })).toEqual([
-      'page v',
-      '  link',
-      'file +1',
-      'server +1',
-      'tests +1'
+  it('makes one list per pane, the room panes first in their order', () => {
+    expect(roomTabRows(['spec', 'page', 'tests', 'file'], panes, ['below', 'right'])).toEqual([
+      ['tests', 'spec'],
+      ['page', 'file']
     ])
   })
 
-  it('keeps running and new views visible, with the path to them open', () => {
-    expect(fold(tree, { onScreen: ['link'], keep: new Set(['diff']), newest: 0 })).toEqual([
-      'page v',
-      '  link',
-      'file v',
-      '  diff',
-      '2 more'
+  it('puts tabs in other panes after the room panes, and tabs in no pane last', () => {
+    expect(roomTabRows(['page', 'chat', 'lost'], panes, ['right'])).toEqual([
+      ['page'],
+      ['chat'],
+      ['lost']
     ])
   })
 
-  it('shows only the path when no newest views are kept', () => {
-    expect(fold(tree, { onScreen: ['spec'], newest: 0 })).toEqual(['tests v', '  spec', '3 more'])
-  })
-
-  it('folds a deep branch into one "+N" count', () => {
-    const deep = roomTree(owners([['a'], ['b', 'a'], ['c', 'b'], ['d', 'c']]), CHAT)
-    expect(fold(deep)).toEqual(['a +3'])
-    // The view on screen shows its own children too.
-    expect(fold(deep, { onScreen: ['c'] })).toEqual(['a v', '  b v', '    c v', '      d'])
-    expect(fold(deep, { onScreen: ['b'] })).toEqual(['a v', '  b v', '    c +1'])
-  })
-
-  it('shows nothing for an empty room', () => {
-    expect(fold([])).toEqual([])
+  it('never folds: every tab gets a row', () => {
+    const many = Array.from({ length: 12 }, (_, index) => `t${index}`)
+    expect(roomTabRows(many, [{ id: 'right', tabOrder: many }], ['right'])).toEqual([many])
   })
 })

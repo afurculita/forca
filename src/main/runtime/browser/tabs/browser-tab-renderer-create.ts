@@ -1,4 +1,5 @@
 import { getRuntimeDesktopSurface } from '../../construction/runtime-desktop-surface'
+import { fleetPageOwner } from '../../../fleet/chat-rooms/agent-homes'
 import { captureRemoteCliBrowserRevocation } from '../../desktop-browser-bridge/remote-cli-browser-scope'
 import { captureActiveRpcCall } from '../../rpc/callers/active-call'
 import { retainBrowserMemoryPageForAgent } from '../../../browser/guest-lifecycle/browser-page-memory'
@@ -85,7 +86,9 @@ export async function createBrowserTabInRenderer(
     ...(split ? { split: split.direction, splitFromTabId: split.fromTabId } : {}),
     ...(place?.browserTabId ? { browserTabId: place.browserTabId } : {}),
     ...(place?.targetGroupId ? { targetGroupId: place.targetGroupId } : {}),
-    ...(place?.afterTabId ? { afterTabId: place.afterTabId } : {})
+    ...(place?.afterTabId ? { afterTabId: place.afterTabId } : {}),
+    // Forca fork: the chat whose agent asked, so the window makes the page in its room.
+    ...fleetPageOwner()
   }
   const reply = await desktop.requestRenderer<{
     requestId: string

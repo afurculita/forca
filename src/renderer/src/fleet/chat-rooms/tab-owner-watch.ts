@@ -6,13 +6,7 @@ import type { AppState } from '@/store/types'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { FleetTabOwnerEvent } from '../../../../shared/fleet/chat-rooms/tab-owner-ids'
 import { isChatRoomOn } from './chat-room-model'
-import {
-  chatHasTabs,
-  chatOpenTabIds,
-  ownerThroughTerminal,
-  workspaceOwners,
-  type ChatKey
-} from './tab-owner-model'
+import { chatHasTabs, chatOpenTabIds, workspaceOwners, type ChatKey } from './tab-owner-model'
 import {
   canHaveChatOwner,
   chatKeyForTab,
@@ -24,8 +18,15 @@ import {
   findOpenedFileOrTerminalTab,
   isInPopup
 } from './tab-owner-resolve'
-import { useChatTabOwners } from './tab-owner-store'
+import { getChatTabOwner, useChatTabOwners } from './tab-owner-store'
 import { bringChatOutOfRoomSide, moveViewOutOfOtherRoom } from './chat-out-of-room-side'
+import {
+  hasComingAgentTabs,
+  noteComingAgentTab,
+  registerAgentHomes,
+  takeComingAgentTab
+} from './agent-home'
+import { agentOwnerOf, ownerHasRoom } from './agent-home-model'
 import { chatRoomOwnerForNewTab, registerFleetChatRooms } from './chat-room-watch'
 import { registerFleetSharedTerminalGuard } from './shared-terminal-guard-sync'
 import { useChatRooms } from './chat-room-store'
@@ -138,6 +139,7 @@ function onTabsChanged(state: AppState, previous: TabsWatchState): void {
     }
     if (
       !lastChatClick &&
+      !hasComingAgentTabs() &&
       !owners.byWorkspace[worktreeId] &&
       !useChatRooms.getState().panes[worktreeId] &&
       !mayOpenFromView(worktreeId) &&
@@ -147,6 +149,12 @@ function onTabsChanged(state: AppState, previous: TabsWatchState): void {
     }
     const { added, removed } = diffWorkspaceTabs(before, tabs)
     for (const tab of added) {
+      // An agent's tab, made in its chat's room: owned from the moment it lands (FOR-448).
+      const agent = takeComingAgentTab(state, worktreeId, tab)
+      if (agent) {
+        owners.link(worktreeId, tab.id, agent.owner, 'agent', { from: agent.from })
+        continue
+      }
       // A new chat that landed on a room's right side (another chat's panes) moves to the chat pane.
       if (tab.contentType === 'agent-session') {
         queueMicrotask(() => bringChatOutOfRoomSide(worktreeId, tab.id))
@@ -223,6 +231,11 @@ function onTabOwner(event: FleetTabOwnerEvent): void {
   if (!chat) {
     return
   }
+  // Sent before main makes the tab: it is linked as it lands (onTabsChanged).
+  if (event.coming) {
+    noteComingAgentTab(event)
+    return
+  }
   const tryLink = (
     state: Pick<
       AppState,
@@ -233,23 +246,22 @@ function onTabOwner(event: FleetTabOwnerEvent): void {
       ? findBrowserPageTab(state, event.browserPageId)
       : findOpenedFileOrTerminalTab(state, event)
     if (found) {
-      const owners = useChatTabOwners.getState()
-      const terminal = state.unifiedTabsByWorktree[found.worktreeId]?.find(
-        (tab) => chatKeyForTab(tab) === chat
+      const tabs = state.unifiedTabsByWorktree[found.worktreeId] ?? []
+      const rooms = useChatRooms.getState()
+      const { owner, from } = agentOwnerOf(
+        tabs,
+        workspaceOwners(useChatTabOwners.getState().byWorkspace, found.worktreeId),
+        rooms,
+        chat
       )
-      const terminalIsChat =
-        terminal?.viewMode === 'chat' || isChatRoomOn(useChatRooms.getState(), chat)
-      const owner = ownerThroughTerminal(
-        workspaceOwners(owners.byWorkspace, found.worktreeId),
-        chat,
-        terminalIsChat
-      )
-      // The chat's own call puts the tab right under the chat. A call from a terminal the chat
-      // owns (a script, a dev server) puts it under that terminal.
-      const from = owner === chat ? null : chat.slice('tab:'.length)
-      owners.link(found.worktreeId, found.tab.id, owner, 'agent', { from })
-      // Placed by focus before its owner was known, it may sit in another chat's room.
-      moveViewOutOfOtherRoom(found.worktreeId, found.tab.id, owner)
+      const terminal = tabs.find((tab) => chatKeyForTab(tab) === chat)
+      const terminalIsChat = terminal?.viewMode === 'chat' || isChatRoomOn(rooms, chat)
+      useChatTabOwners.getState().link(found.worktreeId, found.tab.id, owner, 'agent', { from })
+      // An owner with a room had the tab made there (agent-home.ts). One without (a plain
+      // terminal) had it placed by focus, maybe in a chat's room: it moves out to the person's panes.
+      if (!ownerHasRoom(tabs, rooms, owner)) {
+        moveViewOutOfOtherRoom(found.worktreeId, found.tab.id, owner)
+      }
       // A local page from the chat itself goes under the room terminal serving it (LOCAL-316).
       if (event.browserPageId && from === null) {
         void placeDevPageUnderItsTerminal(
@@ -296,13 +308,15 @@ export function registerFleetChatRoomOwners(): () => void {
     registerFleetAgentDrive(),
     registerFleetSharedTerminalGuard(),
     registerRoomHistory(),
+    registerAgentHomes(),
     window.api.fleet?.chatRooms.onTabOwner(onTabOwner) ?? (() => {})
   ]
   document.addEventListener('pointerdown', onPointerDown, true)
   document.addEventListener('keydown', onKeyDown, true)
   if (import.meta.env.DEV || e2eConfig.exposeStore) {
     // E2E turns a chat with one tab into a room (its chip-row link shows from 2 tabs).
-    Object.assign(window, { __forcaChatRooms: { setChatRoomMode } })
+    // E2E also reads which chat owns a tab, and who opened it (FOR-448).
+    Object.assign(window, { __forcaChatRooms: { setChatRoomMode, ownerOf: getChatTabOwner } })
   }
   return () => {
     unsubs.forEach((unsub) => unsub())

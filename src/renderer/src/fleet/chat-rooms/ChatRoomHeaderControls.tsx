@@ -26,11 +26,12 @@ import { getAgentRowPrimaryText } from '../../../../shared/agent-status/presenta
 import { liveTabTitle } from './chat-chips-model'
 import { setChatRoomMode } from './chat-room-actions'
 import { filledRoomLayout } from './chat-room-fill'
+import { OWN_SCREEN, toggleRoomBeside } from './screen-model'
+import { useScreens } from './screen-store'
 import type { ChatRoomView } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import { tabAgentPaneKey } from './chat-room-status'
 import { useChatRoomView, useRoomRightPanes } from './use-chat-room-view'
-import { RoomViewHead } from './RoomViewHead'
 import { PaneHead } from '../no-tab-strip/PaneHead'
 import { useSidebarOnlyTabs } from '../no-tab-strip/use-sidebar-only-tabs'
 import { ChatRoomBackChip } from './quick-chat/ChatRoomBackChip'
@@ -149,7 +150,9 @@ function ShowViewButton({ view }: { view: ChatRoomView }) {
  */
 function FillButton({ view }: { view: ChatRoomView }) {
   const t = useTranslate()
-  const filled = useChatRooms((s) => s.filled[view.worktreeId] === true)
+  // The room alone on screen; else it sits beside the person's panes (screen-model.ts).
+  const screen = useScreens((s) => s.screens[view.worktreeId])
+  const filled = screen?.kind !== 'split'
   const hasOthers = useAppStoreKey(
     'layoutByWorktree',
     (layouts) => filledRoomLayout(layouts[view.worktreeId], view) !== null
@@ -173,7 +176,9 @@ function FillButton({ view }: { view: ChatRoomView }) {
           aria-pressed={filled}
           onClick={(event) => {
             event.stopPropagation()
-            useChatRooms.getState().setFilled(view.worktreeId, !filled)
+            useScreens
+              .getState()
+              .setScreen(view.worktreeId, toggleRoomBeside(screen ?? OWN_SCREEN, view.chat))
           }}
         >
           <Icon aria-hidden className="size-3" />
@@ -279,11 +284,12 @@ type StripProps = {
 }
 
 /**
- * Strip seam for TabGroupPanel: a room has no tab strip. Its left pane's chat never changes, so its
+ * Strip seam for TabGroupPanel. A room's left pane has no tab strip: its chat never changes, so its
  * own header carries the room's controls; only where the collapsed sidebar's window controls sit
  * over the pane does an empty row stay, so they cover nothing. Each pane of its right side shows
- * `RoomViewHead`, the path to the view on screen. Other panes show `PaneHead` when tabs are
- * switched from the sidebar only, else upstream's strip (null).
+ * upstream's strip (null here), with only the room's own and shared tabs in it
+ * (useChatRoomStripTabs; fleet/plans/simple-screens.md, "Inside a room"). Other panes show
+ * `PaneHead` when tabs are switched from the sidebar only, else upstream's strip (null).
  */
 export function useChatRoomStripCover(props: StripProps): React.ReactNode {
   const view = useChatRoomView(props.worktreeId)
@@ -291,7 +297,8 @@ export function useChatRoomStripCover(props: StripProps): React.ReactNode {
   const rightPanes = useRoomRightPanes(props.worktreeId, view)
   const sidebarOnly = useSidebarOnlyTabs(props.worktreeId)
   if (view && rightPanes.includes(props.groupId)) {
-    return <RoomViewHead view={view} groupId={props.groupId} space={props} />
+    // A room's things are tabs: its right side keeps a tab row even with sidebar-only tabs.
+    return null
   }
   // Not a room pane: with tabs switched from the sidebar only, a quiet head (no-tab-strip.md),
   // also beside a room on screen.

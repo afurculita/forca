@@ -15,7 +15,12 @@ export type FleetTabOwnerIds = {
  * its browser page id; a file (`orca file open`), by workspace and relative path; a terminal
  * (`orca terminal create`), by workspace and terminal tab id.
  */
-export type FleetTabOwnerEvent = FleetTabOwnerIds & FleetOpenedTab & { at: number }
+export type FleetTabOwnerEvent = FleetTabOwnerIds &
+  FleetOpenedTab & {
+    at: number
+    /** Sent before the tab is made: the window links it the moment it lands (FOR-448). */
+    coming?: true
+  }
 
 export type FleetOpenedTab = {
   browserPageId?: string
@@ -24,13 +29,30 @@ export type FleetOpenedTab = {
   terminalTabId?: string
 }
 
+/**
+ * Renderer to main (FOR-448): per workspace, the pane where each chat's agent views go, by chat
+ * key (`session:<id>` or `tab:<id>`, a terminal a chat owns maps to its chat's pane). Main makes an
+ * agent's new terminal there, in the background. Chats missing here keep upstream's placement.
+ */
+export type FleetAgentHomes = Record<string, Record<string, string>>
+
 export type FleetChatRoomsApi = {
   onTabOwner: (listener: (event: FleetTabOwnerEvent) => void) => () => void
+  setAgentHomes: (homes: FleetAgentHomes) => void
 }
 
 export const FLEET_CHAT_ROOM_CHANNELS = {
-  tabOwner: 'fleet:chatRooms:tabOwner'
+  tabOwner: 'fleet:chatRooms:tabOwner',
+  agentHomes: 'fleet:chatRooms:agentHomes'
 } as const
+
+/** The chat keys an owner may be filed under, the agent's session first. */
+export function fleetOwnerChatKeys(ids: FleetTabOwnerIds | null | undefined): string[] {
+  return [
+    ...(ids?.ownerAgentSessionId ? [`session:${ids.ownerAgentSessionId}`] : []),
+    ...(ids?.ownerTabId ? [`tab:${ids.ownerTabId}`] : [])
+  ]
+}
 
 /** The owner ids the CLI sends, read from the caller's environment. Empty outside an agent. */
 export function fleetTabOwnerParams(env: Record<string, string | undefined>): FleetTabOwnerIds {

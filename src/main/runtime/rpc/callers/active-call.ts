@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { isOrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address'
 import type { RpcCallerIdentity } from './rpc-caller-identity'
+import type { FleetTabOwnerIds } from '../../../../shared/fleet/chat-rooms/tab-owner-ids'
 
 export type ActiveRpcDesktopBridgeRequester = {
   peerKey?: string
@@ -17,6 +18,8 @@ type ActiveRpcCall = {
   desktopBridgeRequester?: ActiveRpcDesktopBridgeRequester
   /** Forca fork: the RPC method, so the browser tab can say what the agent is doing. */
   method?: string
+  /** Forca fork: the chat that sent this call, as its CLI names it (FOR-448). */
+  fleetOwner?: FleetTabOwnerIds
 }
 
 // Lets code far below a handler tell an agent's CLI call from a person's relayed input.
@@ -29,7 +32,8 @@ export function runWithActiveRpcCaller<T>(
   clientInstanceId?: string,
   mobileFiles = false,
   desktopBridgeRequester?: ActiveRpcDesktopBridgeRequester,
-  method?: string
+  method?: string,
+  fleetOwner?: FleetTabOwnerIds | null
 ): T {
   // Only this host's CLI can name a chat here; as in the handoff card, other callers act for a person.
   const agentSessionId =
@@ -43,7 +47,8 @@ export function runWithActiveRpcCaller<T>(
       mobileFiles,
       ...(clientInstanceId ? { clientInstanceId } : {}),
       ...(desktopBridgeRequester ? { desktopBridgeRequester } : {}),
-      ...(method ? { method } : {})
+      ...(method ? { method } : {}),
+      ...(fleetOwner ? { fleetOwner } : {})
     },
     run
   )
@@ -81,4 +86,10 @@ export function getActiveRpcMethod(): string | undefined {
 export function captureActiveRpcCall(): <T>(run: () => T) => T {
   const call = activeCall.getStore()
   return (run) => (call ? activeCall.run(call, run) : activeCall.exit(run))
+}
+
+/** Forca fork: the RPC method and the chat that sent it, as its CLI names it (FOR-448). */
+export function getActiveRpcFleetOwner(): { method?: string; owner?: FleetTabOwnerIds } {
+  const call = activeCall.getStore()
+  return { method: call?.method, owner: call?.fleetOwner }
 }
