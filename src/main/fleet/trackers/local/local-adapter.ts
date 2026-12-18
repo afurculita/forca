@@ -25,8 +25,7 @@ import {
   newLocalTask,
   nextLocalId
 } from './local-task-patch'
-import { planLocalImport } from './local-task-import'
-import { listGoals } from '../goals/goal-store'
+import { runLocalImport } from './local-import-run'
 import { laterTime } from '../../../../shared/fleet/trackers/task-time'
 import {
   OLD_LOCAL_PREFIX,
@@ -210,8 +209,7 @@ export function createLocalAdapter(listRepos: () => Repo[]): TrackerAdapter {
         }
       })
     },
-    importTasks: async (sourceId, items, dryRun) => {
-      const goals = items.some((item) => item.goal !== undefined) ? await listGoals() : []
+    importTasks: async (sourceId, items, dryRun, features = []) => {
       const all = await localKeysOf(listRepos())
       const keys = all.get(sourceId) ?? (await keyed(sourceId)).keys
       // Another project's key (AVO-3) links to that project's task.
@@ -221,24 +219,15 @@ export function createLocalAdapter(listRepos: () => Repo[]): TrackerAdapter {
           : ([...all].find(
               ([id, theirs]) => id !== sourceId && prefixesOf(theirs).includes(prefix)
             )?.[0] ?? null)
-      return (await storeFor(sourceId)).write((tasks) => {
-        const plan = planLocalImport({
-          sourceId,
-          keys,
-          ownerOf,
-          existing: tasks,
-          items,
-          goals,
-          now: new Date().toISOString(),
-          author: author()
-        })
-        if (plan.errors.length) {
-          throw new TrackerUserError(
-            `Nothing was imported. Fix these and run it again:\n${plan.errors.join('\n')}`
-          )
-        }
-        const result = { dryRun, tasks: plan.result }
-        return dryRun ? { result } : { save: plan.tasks, result }
+      return runLocalImport({
+        sourceId,
+        items,
+        features,
+        dryRun,
+        store: await storeFor(sourceId),
+        keys,
+        ownerOf,
+        author: author()
       })
     },
     fields: async (sourceId) => {

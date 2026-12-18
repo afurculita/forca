@@ -33,7 +33,10 @@ export type LocalImportInput = {
   ownerOf: (prefix: string) => string | null
   existing: readonly LocalTask[]
   items: readonly TaskImportItem[]
+  /** The goals this project sees, features the file makes included. */
   goals: readonly FleetGoal[]
+  /** A feature's file key, lower-case name or id → its goal id. */
+  features?: ReadonlyMap<string, string>
   now: string
   author: string
 }
@@ -167,6 +170,19 @@ export function planLocalImport(input: LocalImportInput): LocalImportPlan {
             ? `more than one goal is named "${item.goal}"; use its id.`
             : `no goal named "${item.goal}".`
         )
+      }
+    }
+    if (item.feature !== undefined) {
+      const ref = item.feature.trim()
+      const featureId = input.features?.get(ref) ?? input.features?.get(ref.toLowerCase())
+      const goal = input.goals.find((g) => g.id === patch.goalId)
+      if (!featureId) {
+        fail(`no feature "${item.feature}" in this project or the file's features.`)
+      } else if (!goal) {
+        patch.goalId = featureId
+      } else if (goal.id !== featureId && goal.featureId !== featureId) {
+        // A goal and a feature together: the goal must be a plan in that feature.
+        fail(`goal "${item.goal}" is not a plan in feature "${item.feature}".`)
       }
     }
     if (item.blocked?.trim()) {

@@ -57,9 +57,14 @@ export const FLEET_TRACKER_HISTORY_METHODS = [
     name: 'fleetTrackers.import',
     ...notShared('workspace'),
     params: FleetTrackerImportParams,
-    handler: async ({ adapter, sourceId, items, dryRun }, context) => {
+    handler: async ({ adapter, sourceId, items, dryRun, features }, context) => {
       const tracker = await trackerAdapter(adapter, repos(context))
-      const result = await (tracker.importTasks ?? unsupported('import'))(sourceId, items, dryRun)
+      const result = await (tracker.importTasks ?? unsupported('import'))(
+        sourceId,
+        items,
+        dryRun,
+        features ?? []
+      )
       return dryRun ? result : noteFleetTasksChanged(result)
     }
   })

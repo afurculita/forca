@@ -109,6 +109,7 @@ export const FleetTrackerImportParams = lazyZodSchema(() =>
           priority: importText(64).optional(),
           due: importText(32).optional(),
           goal: importText(512).optional(),
+          feature: importText(512).optional(),
           blocked: importText(2000).optional(),
           from: importText(1024).optional(),
           waitsOn: z.array(importText(1024)).max(64).optional(),
@@ -128,7 +129,17 @@ export const FleetTrackerImportParams = lazyZodSchema(() =>
         })
       )
       .min(1)
-      .max(2000)
+      .max(2000),
+    features: z
+      .array(
+        z.object({
+          key: importText(128).optional(),
+          name: z.string().trim().min(1).max(200),
+          description: importText(20_000).optional()
+        })
+      )
+      .max(500)
+      .optional()
   })
 )
 

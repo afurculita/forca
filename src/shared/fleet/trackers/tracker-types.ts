@@ -178,6 +178,8 @@ export type TaskImportItem = {
   priority?: string
   due?: string
   goal?: string
+  /** A feature of the project (name or id), or the key of one in the file's `features`. */
+  feature?: string
   blocked?: string
   from?: string
   waitsOn?: string[]
@@ -187,8 +189,17 @@ export type TaskImportItem = {
   comments?: TaskImportComment[]
 }
 
+/** A feature an import file brings; one with the same name in the project is reused. */
+export type TaskImportFeature = {
+  key?: string
+  name: string
+  description?: string
+}
+
 export type TaskImportResult = {
   dryRun: boolean
+  /** The file's features: made (or that would be made), or found in the project already. */
+  features: { name: string; created: boolean }[]
   /** The tasks made, or that would be made, in file order. */
   tasks: { key: string; itemKey: string | null; title: string; status: string; comments: number }[]
 }

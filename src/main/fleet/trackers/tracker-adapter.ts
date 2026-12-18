@@ -3,6 +3,7 @@ import type {
   NewComment,
   NewTask,
   TaskComment,
+  TaskImportFeature,
   TaskImportItem,
   TaskImportResult,
   TaskPage,
@@ -37,7 +38,8 @@ export type TrackerAdapter = {
   importTasks?(
     sourceId: string,
     items: TaskImportItem[],
-    dryRun: boolean
+    dryRun: boolean,
+    features?: TaskImportFeature[]
   ): Promise<TaskImportResult>
 }
 
