@@ -1143,3 +1143,18 @@ The query parser and the shortcut store are fork-only, in `src/renderer/src/flee
 | `src/renderer/src/components/settings/page/settings-lazy-section-groups.tsx`     | `'command-box'` in `INTERFACE_SECONDARY_SECTIONS`; `<CommandBoxSettingsSection />` after `<VideoSettingsSection />`; its import | Re-add all three; without the set entry the page lands in the Advanced group.                          |
 | `src/renderer/src/components/settings/navigation/settings-navigation-interface-sections.ts` | `buildFleetCommandBoxSettingsSection(t)` after the Video row, plus its import                               | Re-add the row after the other fleet rows.                                                             |
 | `src/renderer/src/i18n/locales/en.json`                                          | the `fleet.commandBox.*` keys                                                                              | Take upstream's file, then run `pnpm run sync:localization-catalog`.                                   |
+
+## Now playing: what plays in every page (fleet/plans/media-player.md, step 1, LOCAL-387)
+
+A watcher reads every page that makes sound (and paused ones now and then) and keeps title, cover,
+time and paused state in `useNowPlaying` (`src/renderer/src/fleet/now-playing/`). It can play,
+pause, seek, change speed and volume, go to the next or previous item, and open picture-in-picture.
+Chromium's `HardwareMediaKeyHandling` is turned on so Mac Now Playing and the media keys control
+the page that plays.
+
+| Upstream file                          | Our change                                                                          | If it conflicts                                   |
+| -------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `src/renderer/src/App.tsx`             | Import plus `{desktop && <ForcaNowPlayingHost />}` after `<ForcaFocusHost />`       | Put the line back with the other Forca hosts.     |
+| `src/main/startup/configure-process.ts` | `'HardwareMediaKeyHandling'` in the `enable-features` list, before `existingFeatures` | Put the feature back in the list Forca appends.   |
+| `src/renderer/src/components/app-rail/AppRail.tsx` | Import plus `<ForcaNowPlayingRailButton />` first in the bottom group, before Reveal current (LOCAL-388) | Put the line back at the top of the bottom group. |
+| `src/renderer/src/i18n/locales/en.json` | `fleet.nowPlaying.*` keys | Keep them inside `fleet`. |

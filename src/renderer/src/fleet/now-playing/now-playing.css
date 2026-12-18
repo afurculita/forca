@@ -1,0 +1,51 @@
+/* Forca fork: the rail's "now playing" picture and its card (fleet/plans/media-player.md, step 2). */
+.forca-now-playing {
+  --forca-now-playing-accent: #ff4e45;
+}
+
+.forca-now-playing-ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.forca-now-playing-ring circle {
+  fill: none;
+  stroke-width: 2;
+}
+
+.forca-now-playing-ring .track {
+  stroke: color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.forca-now-playing-ring .played {
+  stroke: var(--forca-now-playing-accent);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.9s linear;
+}
+
+.forca-now-playing[data-paused='true'] .forca-now-playing-ring .played {
+  opacity: 0.45;
+}
+
+.forca-now-playing-bar {
+  position: relative;
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  cursor: pointer;
+}
+
+.forca-now-playing-bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 2px;
+  background: var(--forca-now-playing-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forca-now-playing-ring .played {
+    transition: none;
+  }
+}
