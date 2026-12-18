@@ -37789,7 +37789,8 @@
         "littleArc": "Little Arc",
         "space": "Arc space {{name}}",
         "gone": "An Arc space that no longer exists",
-        "imported": "Imported {{count}} rules from Arc",
+        "imported_one": "Imported {{count}} rule from Arc",
+        "imported_other": "Imported {{count}} rules from Arc",
         "title": "Import rules from Arc",
         "description": "Your Air Traffic Control routes from Arc. Pick where each one goes in Forca.",
         "loading": "Reading Arc…",
@@ -37798,7 +37799,8 @@
         "unreadable": "{{count}} Arc routes use options Forca cannot read yet and were left out.",
         "cancel": "Cancel",
         "nothing": "Nothing to import",
-        "import": "Import {{count}} rules",
+        "import_one": "Import {{count}} rule",
+        "import_other": "Import {{count}} rules",
         "open": "Import from Arc…"
       },
       "rules": {
@@ -37889,7 +37891,9 @@
         "previews": "Preview deploys",
         "previewsDescription": "A Vercel, Netlify or Cloudflare Pages preview goes to the workspace on its branch, or with its pull request linked.",
         "haiku": "Ask Haiku about unsure links",
-        "haikuDescription": "Sends the link's address, its page title and your space names to Claude Haiku, with your Claude sign-in. If it names a space, Forca offers to move the link there."
+        "haikuDescription": "Sends the link's address, its page title and your space names to Claude Haiku, with your Claude sign-in. If it names a space, Forca offers to move the link there.",
+        "names": "Space names",
+        "namesDescription": "When an unsure link’s Slack channel, page title or address names one of your spaces, Forca offers to move it there. It never moves it by itself."
       },
       "fallback": {
         "onScreen": "Workspace on screen",
@@ -37910,7 +37914,8 @@
         "title": "Sender window title",
         "cleaned": "Cleaned to {{address}}",
         "fallbackUnsorted": "the Unsorted list in the sidebar",
-        "meeting": "Its calendar event “{{title}}” names {{space}}, so that project opens too"
+        "meeting": "Its calendar event “{{title}}” names {{space}}, so that project opens too",
+        "meetingAsk": "Its calendar event “{{title}}” may be about {{space}}, so Forca asks before opening it"
       },
       "target": {
         "onScreen": "Workspace on screen",
@@ -37951,7 +37956,8 @@
         "fewer": "Show fewer",
         "all": "Show all {{count}}",
         "suggestTitle": "Haiku thinks this is for {{space}}",
-        "suggest": "→ {{space}}"
+        "suggest": "→ {{space}}",
+        "suggestNameTitle": "Its name points to {{space}}"
       },
       "sentTo": "Sent to {{place}}",
       "moveHere": "Here, in {{place}}",
@@ -37962,9 +37968,17 @@
         "title": "Haiku thinks this is for {{space}}",
         "why": "From the address, the page title and your space names.",
         "keep": "Keep here",
-        "move": "Move there"
+        "move": "Move there",
+        "meetingTitle": "Is “{{title}}” about {{space}}?",
+        "meetingWhy": "Its name is short, or names more than one project, so Forca asks first.",
+        "open": "Open {{space}}",
+        "notNow": "Not now",
+        "nameLooks": "This looks like {{space}}",
+        "nameChannel": "The channel it came from names this space.",
+        "nameTitle": "The page title names this space.",
+        "nameAddress": "The address names this space."
       },
-      "profile": "In your {{profile}} profile, the one signed in here",
+      "profile": "In your {{profile}} profile, the only one that has used this site",
       "learned": {
         "title": "Learned: {{what}} → {{space}}",
         "why": "You moved links like this there twice, so they will go there now.",
@@ -38005,6 +38019,18 @@
         "moreMatches_other": "{{count}} more. Type more to narrow.",
         "moreAll_one": "{{count}} more. Type to find it.",
         "moreAll_other": "{{count}} more. Type to find them."
+      },
+      "arcOffer": {
+        "title_one": "Arc has {{count}} link route Forca can use",
+        "title_other": "Arc has {{count}} link routes Forca can use",
+        "why": "Arc stops working on 22 December. Bring its routes over before then.",
+        "notNow": "Not now",
+        "import": "Import…"
+      },
+      "filed": {
+        "title_one": "Filed {{count}} Unsorted link in {{space}}",
+        "title_other": "Filed {{count}} Unsorted links in {{space}}",
+        "why": "A new rule fits them: {{what}}"
       }
     },
     "wrongWorkspace": {

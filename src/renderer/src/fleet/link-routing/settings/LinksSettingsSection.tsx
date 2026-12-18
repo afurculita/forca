@@ -135,6 +135,14 @@ function useSmartRows(): { key: keyof SmartRoutes; label: string; description: s
         'fleet.linkRouting.smart.previewsDescription',
         'A Vercel, Netlify or Cloudflare Pages preview goes to the workspace on its branch, or with its pull request linked.'
       )
+    },
+    {
+      key: 'names',
+      label: t('fleet.linkRouting.smart.names', 'Space names'),
+      description: t(
+        'fleet.linkRouting.smart.namesDescription',
+        'When an unsure link’s Slack channel, page title or address names one of your spaces, Forca offers to move it there. It never moves it by itself.'
+      )
     }
   ]
 }

@@ -6,6 +6,8 @@ import { useSpaces } from './spaces-store'
 import { useAppStore } from '@/store/index'
 import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { landOutsideLink } from '../link-routing/land-link'
+import { checkArcOnce } from '../link-routing/arc-offer'
+import { fileUnsortedOnNewRules } from '../link-routing/unsorted-file'
 import { ensurePersonalSpace } from './personal-space'
 import { useSpaceRecords } from './space-records-store'
 
@@ -34,8 +36,13 @@ function takeOutsideLinks(): () => void {
   }
   void api.setLinkHandler('space')
   const stopLinks = api.onOpenLink((url, sender) => void landOutsideLink(url, sender))
+  // Link routing round two, step 7: Unsorted links file themselves when a new rule fits, and
+  // Arc's routes are looked for once.
+  const stopFiling = fileUnsortedOnNewRules()
+  void checkArcOnce()
   return () => {
     stopLinks()
+    stopFiling()
   }
 }
 

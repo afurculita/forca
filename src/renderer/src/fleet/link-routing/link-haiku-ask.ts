@@ -4,17 +4,18 @@ import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-
 import type { LinkHaikuResult } from '../../../../shared/fleet/link-haiku-prompt'
 import { spaceOfWorktree } from '../spaces/space-data'
 import { spaceLooks } from '../spaces/space-home'
-import { showLinkSuggestion } from './LinkSuggestionChip'
+import { showLinkSuggestion, type SuggestionWhy } from './LinkSuggestionChip'
 import { currentUrl, moveLinkTo } from './link-moves'
-import type { LinkSenderClue } from './link-rules'
+import { senderPlace, type LinkSenderClue } from './link-rules'
 import { useLinkRouting } from './link-routing-store'
-import { namedSpaces, spaceWorkspace } from './link-spaces'
+import { namedSpaces, spaceNamedInTexts, spaceWorkspace } from './link-spaces'
 
 /**
- * Forca fork (fleet/plans/link-routing.md, step 7, "ask Haiku"): with the switch on in Settings ›
- * Links (off by default), an unsure link still lands at once; Haiku then gets its address, page
- * title and your space names. When it names a space, a chip offers to move the link there, or the
- * Unsorted row offers it. Nothing moves by itself.
+ * Forca fork (fleet/plans/link-routing.md, step 7, "ask Haiku"; link-routing-next.md, step 7): an
+ * unsure link still lands at once. Then a space named in its Slack channel, page title or address,
+ * else Haiku (switch off by default: it gets the address, page title and your space names), may
+ * point to a space. A chip offers to move the link there, or the Unsorted row offers it. Nothing
+ * moves by itself.
  */
 
 /** Where an unsure link went: a tab, the Unsorted list, or out of Forca (null). */
@@ -42,17 +43,77 @@ async function askHaiku(url: string): Promise<string | null> {
   return spaces.some((space) => space.id === spaceId) ? spaceId : null
 }
 
+type Suggested = { spaceId: string; why: SuggestionWhy }
+
+/** The host and path as words: `linear.app/acme/payments`. */
+function addressText(url: string): string | null {
+  if (!URL.canParse(url)) {
+    return null
+  }
+  const { hostname, pathname } = new URL(url)
+  const text = `${hostname.replace(/^www\./, '')}${pathname}`
+  try {
+    return decodeURIComponent(text)
+  } catch {
+    return text
+  }
+}
+
+/**
+ * A space named in the Slack channel, the page title or the address (link-routing-next.md, step
+ * 7). The first of these that names a space decides; an unclear name suggests nothing.
+ */
+async function nameSuggestion(
+  url: string,
+  sender: LinkSenderClue | null
+): Promise<Suggested | null> {
+  const spaces = namedSpaces(useAppStore.getState())
+  if (spaces.length === 0) {
+    return null
+  }
+  const channel = sender ? senderPlace(sender.title, sender.name) : null
+  const texts: [Extract<SuggestionWhy, { kind: 'name' }>['where'], () => Promise<string | null>][] =
+    [
+      ['channel', async () => channel],
+      [
+        'title',
+        async () => (await window.api.fleet?.linkRouting.pageTitle(url).catch(() => null)) ?? null
+      ],
+      ['address', async () => addressText(url)]
+    ]
+  for (const [where, read] of texts) {
+    const found = spaceNamedInTexts([await read()], spaces)
+    if (found) {
+      return found.clear ? { spaceId: found.space.id, why: { kind: 'name', where } } : null
+    }
+  }
+  return null
+}
+
+async function suggestion(url: string, sender: LinkSenderClue | null): Promise<Suggested | null> {
+  const { smart } = useLinkRouting.getState()
+  const named = smart.names ? await nameSuggestion(url, sender) : null
+  if (named || !smart.haiku) {
+    return named
+  }
+  const spaceId = await askHaiku(url)
+  return spaceId ? { spaceId, why: { kind: 'haiku' } } : null
+}
+
 async function suggest(
   url: string,
   landed: Exclude<UnsureLanding, null>,
   sender: LinkSenderClue | null
 ): Promise<void> {
-  const spaceId = await askHaiku(url)
-  if (!spaceId) {
+  const found = await suggestion(url, sender)
+  if (!found) {
     return
   }
+  const { spaceId, why } = found
   if (landed.kind === 'unsorted') {
-    useLinkRouting.getState().suggestUnsorted(landed.id, spaceId)
+    useLinkRouting
+      .getState()
+      .suggestUnsorted(landed.id, spaceId, why.kind === 'name' ? 'name' : 'haiku')
     return
   }
   const state = useAppStore.getState()
@@ -62,6 +123,7 @@ async function suggest(
   }
   const looks = spaceLooks(spaceId)
   showLinkSuggestion({
+    why,
     spaceName: looks?.name ?? spaceId,
     spaceColor: looks?.color ?? null,
     onMove: () => {
@@ -77,12 +139,14 @@ async function suggest(
   })
 }
 
-export function askHaikuLater(
+/** After an unsure link lands: a space name in it, else Haiku (when on), may suggest a space. */
+export function suggestLater(
   url: string,
   landed: UnsureLanding,
   sender: LinkSenderClue | null
 ): void {
-  if (landed && useLinkRouting.getState().smart.haiku) {
+  const { smart } = useLinkRouting.getState()
+  if (landed && (smart.names || smart.haiku)) {
     void suggest(url, landed, sender).catch(() => {})
   }
 }

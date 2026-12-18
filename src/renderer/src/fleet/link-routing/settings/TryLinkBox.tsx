@@ -27,7 +27,7 @@ type Tried = {
   /** The one profile signed in to the site, when the link would open a new tab there. */
   profile: string | null
   /** A call whose calendar event names a project: that project opens too. */
-  meeting: { title: string; space: string } | null
+  meeting: { title: string; space: string; clear: boolean } | null
 } | null
 
 /** A web address Forca would route: http(s), with a host that looks like a site. */
@@ -80,9 +80,13 @@ function ProfileLine({ profile }: { profile: string | null }): React.JSX.Element
   const t = useTranslate()
   return profile ? (
     <p className="text-muted-foreground">
-      {t('fleet.linkRouting.profile', 'In your {{profile}} profile, the one signed in here', {
-        profile
-      })}
+      {t(
+        'fleet.linkRouting.profile',
+        'In your {{profile}} profile, the only one that has used this site',
+        {
+          profile
+        }
+      )}
     </p>
   ) : null
 }
@@ -90,16 +94,22 @@ function ProfileLine({ profile }: { profile: string | null }): React.JSX.Element
 function MeetingLine({
   meeting
 }: {
-  meeting: { title: string; space: string } | null
+  meeting: { title: string; space: string; clear: boolean } | null
 }): React.JSX.Element | null {
   const t = useTranslate()
   return meeting ? (
     <p className="text-muted-foreground">
-      {t(
-        'fleet.linkRouting.try.meeting',
-        'Its calendar event “{{title}}” names {{space}}, so that project opens too',
-        meeting
-      )}
+      {meeting.clear
+        ? t(
+            'fleet.linkRouting.try.meeting',
+            'Its calendar event “{{title}}” names {{space}}, so that project opens too',
+            meeting
+          )
+        : t(
+            'fleet.linkRouting.try.meetingAsk',
+            'Its calendar event “{{title}}” may be about {{space}}, so Forca asks before opening it',
+            meeting
+          )}
     </p>
   ) : null
 }
@@ -115,7 +125,7 @@ function TryResult({
   workspace: string | null
   cleaned: string | null
   profile: string | null
-  meeting: { title: string; space: string } | null
+  meeting: { title: string; space: string; clear: boolean } | null
 }): React.JSX.Element {
   const t = useTranslate()
   const fallbackSetting = useLinkRouting((state) => state.fallback)
@@ -204,7 +214,9 @@ export function TryLinkBox(): React.JSX.Element {
       workspace: workspaceText(route),
       cleaned: cleaned === withScheme ? null : cleaned,
       profile: profile?.label ?? null,
-      meeting: meeting ? { title: meeting.title, space: meeting.spaceName } : null
+      meeting: meeting
+        ? { title: meeting.title, space: meeting.spaceName, clear: meeting.clear }
+        : null
     })
     setBusy(false)
   }
