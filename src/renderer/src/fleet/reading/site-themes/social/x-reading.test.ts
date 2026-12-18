@@ -17,7 +17,10 @@ const options = (patch: Partial<SocialOptions> = {}): SocialOptions => ({
     reels: 'Reels',
     open: 'Open',
     threadLine: '{{count}}-post thread',
-    readThread: 'Read as one article'
+    readThread: 'Read as one article',
+    paidReply: 'Paid-boost reply',
+    shortReply: 'Short reply',
+    muted: 'Muted: {{entry}}'
   },
   x: EMPTY_X_DATA,
   ...patch
