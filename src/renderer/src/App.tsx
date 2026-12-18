@@ -13,6 +13,8 @@ import { ForcaSessionsOverviewHost } from './fleet/session-recap/FleetSessionsOv
 // Forca fork: the Huecode look (warm colours, four-colour ring, glass touches).
 import { ForcaLookHost } from './fleet/huecode/ForcaLookHost'
 import { ForcaLiveBuildHost } from './fleet/live-build/LiveBuildHost'
+// Forca fork: open the most-used sites' connections after launch (fleet/plans/essential-sites.md).
+import { ForcaSiteSpeedHost } from './fleet/site-speed/SiteSpeedHost'
 // Forca fork: the focus break card (fleet/plans/focus-tools.md).
 import { ForcaFocusHost } from './fleet/focus/FocusBreakCard'
 import { BrowserPagePrompts } from './components/browser-pane/page-prompts/browser-page-prompts'
@@ -217,6 +219,7 @@ function App(): React.JSX.Element {
                 <ForcaSessionsOverviewHost />
                 <ForcaLookHost />
                 {desktop && <ForcaLiveBuildHost />}
+                {desktop && <ForcaSiteSpeedHost />}
                 <ForcaFocusHost />
               </LinkRoutingPreferenceDialogProvider>
             </ConfirmationDialogProvider>

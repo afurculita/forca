@@ -30,6 +30,8 @@ import { toDisplayUrl } from '../../describe-page/browser-page-url-display'
 import BrowserHistoryDialog from '../../history/BrowserHistoryDialog'
 import { clearTimerRef, useClearTimersOnFormUnmount } from './use-browser-address-bar-close-timers'
 import { splitUnfocusedBrowserAddress } from './browser-address-display'
+// Forca fork: open the connections for what Enter would open (fleet/plans/essential-sites.md).
+import { useAddressPreconnect } from '@/fleet/site-speed/use-address-preconnect'
 
 type BrowserAddressBarProps = {
   /** The page this bar edits; its worktree's other open pages are offered as "Switch to tab". */
@@ -180,6 +182,7 @@ export default function BrowserAddressBar({
         ? ''
         : (suggestions[0]?.url ?? '')
   const selectedRow = suggestions.find((suggestion) => suggestion.url === selectedValue)
+  useAddressPreconnect(pageId, selectedValue)
   const switchFocused = switchToTab.focusedUrl === selectedValue
 
   const handleFocus = useCallback(() => {
