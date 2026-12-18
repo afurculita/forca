@@ -240,6 +240,24 @@ Tier 2 tools beyond these come later, one plan line each when we get there.
    each X selector has both forms. The "Aa" menu holds the switches, Calm, and "N folded on this
    page · Show them".
 
+   **Built 2026-12-18.** Code: `src/renderer/src/fleet/reading/site-themes/social/`, one file per
+   site (`social-facebook.ts`, `social-instagram.ts`, `social-x.ts`) and one shared page engine
+   (`social-guest.ts`). The fold line sits inside the post, so X's list still measures its rows.
+   Rows of one kind in a row ("Who to follow", its people, "Show more") share one line. The X
+   reading adapter (`reading/reading-guest-x.ts`) reads only the posts the page script marked.
+   Per-mood Calm lists: `src/shared/fleet/focus/calm-mood.ts`; the start card shows "Calms X,
+   Facebook, Instagram · Change". Defaults: Deep work and Write calm all six sites; Review all but
+   YouTube; Learn only Facebook, Instagram and X. A Deep work or Write session also turns on
+   YouTube's video Focus. Checked with unit tests on made-up markup only: the live sites need a
+   signed-in check.
+
+   **Ideas from popular X extensions (research 2026-12-18), not yet decided:** keep Following
+   when X itself moves you to For you, and sort it by Recent (Control Panel for Twitter, 200K
+   users); hide clutter in X's nav (Grok, Premium, Jobs); reposts and quotes in their own tab;
+   "Show original" in place of X's automatic translation; save a post's pictures and video from
+   X's own "…" menu. X is moving accounts to a new web app ("xweb"; `x.com/i/xweb` opens it in one
+   tab), and tools that only know the old one are breaking.
+
 5. **Reddit pack.**
 6. **Gmail pack.**
 7. **GitHub pack** with "Open in Forca".
