@@ -38079,7 +38079,9 @@
       "recent": "Recent setups",
       "opensHere": "Opens in this pane",
       "newRoomButton": "⌥ New room",
-      "kinds": "Open a new view"
+      "kinds": "Open a new view",
+      "agentChip": "Default agent: {{agent}}",
+      "defaultAgent": "Default agent"
     },
     "sidebarCommands": {
       "edit": "Edit",

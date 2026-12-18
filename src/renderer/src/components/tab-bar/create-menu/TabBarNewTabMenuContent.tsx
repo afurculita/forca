@@ -25,6 +25,7 @@ import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-ke
 import { StartBoxRecentSetups } from '@/fleet/start-box/StartBoxRecentSetups'
 import { StartBoxListFrame } from '@/fleet/start-box/StartBoxListFrame'
 import { StartBoxKindChips } from '@/fleet/start-box/StartBoxKindChips'
+import { StartBoxAgentChip } from '@/fleet/start-box/StartBoxAgentChip'
 
 export type TabBarNewTabMenuContentProps = {
   props: TabBarProps
@@ -223,8 +224,8 @@ const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
           {showStaticCreateMenuItems ? <DropdownMenuSeparator /> : null}
         </>
       ) : null}
-      {/* Forca fork: the own list shows the kinds as chips under the box (start-box-results.md step 3). */}
-      {showStaticCreateMenuItems || (startBoxList && controllerShowsStaticItems) ? (
+      {/* Forca fork: the own list's chip row: agent chip and kinds (start-box-results.md steps 3, 4). */}
+      {showStaticCreateMenuItems || startBoxList ? (
         <TabBarStaticCreateMenu
           props={staticCreateMenuActions}
           groupId={resolvedGroupId}
@@ -243,6 +244,16 @@ const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
             startBoxList
               ? (items, layoutSetting) => (
                   <StartBoxKindChips
+                    agent={
+                      showAgentLaunchItems && !terminalOnly ? (
+                        <StartBoxAgentChip
+                          model={agentMenu}
+                          runLaunch={launchAgentRow}
+                          onLaunched={() => setNewTabMenuOpen(false)}
+                        />
+                      ) : null
+                    }
+                    showKinds={controllerShowsStaticItems}
                     items={items}
                     layoutSetting={layoutSetting}
                     onDone={() => setNewTabMenuOpen(false)}
