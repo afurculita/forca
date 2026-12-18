@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Splits outside a room: design storm</title>
+<style>
+  body { margin: 0; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1f2328; background: #f6f7f9; }
+  header { padding: 14px 20px 10px; background: #fff; border-bottom: 1px solid #e3e5e8; }
+  h1 { font-size: 16px; margin: 0 0 4px; }
+  header p { margin: 0; color: #59636e; }
+  nav { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  nav button { border: 1px solid #d0d4d9; background: #fff; border-radius: 6px; padding: 5px 10px; cursor: pointer; font: inherit; }
+  nav button[aria-pressed="true"] { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+  .notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 12px 20px; }
+  .note { background: #fff; border: 1px solid #e3e5e8; border-radius: 8px; padding: 10px 12px; }
+  .note h2 { font-size: 13px; margin: 0 0 6px; }
+  .note ol { margin: 0; padding-left: 18px; }
+  .note li { margin-bottom: 4px; }
+  .pick { color: #1a7f37; font-weight: 600; }
+  iframe { display: block; width: calc(100% - 40px); height: 820px; margin: 0 20px 20px; border: 1px solid #e3e5e8; border-radius: 8px; background: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>How the sidebar shows a split outside a room: 9 ideas from 3 designers</h1>
+  <p>Same scene everywhere: "google.com | Fix the checkout bug" is on screen, "Staging site | db shell" is saved. With no split, every idea looks like today's sidebar. Pick a designer below; each file has its own switcher for its three ideas.</p>
+  <nav>
+    <button data-src="split-storm-1.html" aria-pressed="true">Designer 1: through existing rows</button>
+    <button data-src="split-storm-2.html">Designer 2: a split is its own thing</button>
+    <button data-src="split-storm-3.html">Designer 3: wild card</button>
+    <button data-src="index.html">Current proposal (shelf at top of Tabs)</button>
+  </nav>
+</header>
+<div class="notes">
+  <div class="note"><h2>Designer 1</h2><ol>
+    <li><span class="pick">A. Neighbour on the row (their pick):</span> a part's row shows a small split mark and its partner's name. Click either row to bring the split back; × undoes it.</li>
+    <li>B. The Start box remembers: rows never change; saved splits are the first lines of the Start box list, with a small count.</li>
+    <li>C. A line in the gutter: a thin bracket in the left margin joins a split's rows; click it to bring the split back.</li>
+  </ol></div>
+  <div class="note"><h2>Designer 2</h2><ol>
+    <li><span class="pick">1. Side by side shelf (their pick):</span> each split is one combined row in a small section above Tabs that exists only while a split exists.</li>
+    <li>2. One screen line: one line under the Start box names your last split; "+1" opens the others.</li>
+    <li>3. Partner tag: no new row; a row in a split carries a small tag with its partner's name.</li>
+  </ol></div>
+  <div class="note"><h2>Designer 3</h2><ol>
+    <li>1. Folded edge: the sidebar only highlights; the window title names the parts; a saved split is a slim folded strip on the screen edge.</li>
+    <li>2. Partner marks: a small icon of the partner at the end of the row.</li>
+    <li><span class="pick">3. Way-back line (their pick):</span> a saved split is one slim line under the Start box, like a phone's "return to call" bar; it goes away after a day unless you press "Keep".</li>
+  </ol></div>
+</div>
+<iframe id="view" src="split-storm-1.html" title="Variant"></iframe>
+<script>
+  const view = document.getElementById('view')
+  for (const button of document.querySelectorAll('nav button')) {
+    button.addEventListener('click', () => {
+      view.src = button.dataset.src
+      for (const other of document.querySelectorAll('nav button')) {
+        other.setAttribute('aria-pressed', String(other === button))
+      }
+    })
+  }
+</script>
+</body>
+</html>
