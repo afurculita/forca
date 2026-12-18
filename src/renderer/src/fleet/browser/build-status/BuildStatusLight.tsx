@@ -50,7 +50,8 @@ export function buildStatusSummary(t: Translate, status: FleetBuildStatus | null
     : t('fleet.buildStatus.failed', 'build failed')
 }
 
-function fixBuildWithAgent(
+/** Sends the page's errors (and a build error, if any) to the room's agent; warns when it cannot. */
+export function fixWithAgentOrWarn(
   workspace: { id: string; worktreeId: string },
   browserPageId: string,
   buildError: string | null
@@ -101,7 +102,7 @@ export function BuildStatusMenuItems({
       </div>
       <DropdownMenuItem
         onSelect={() =>
-          fixBuildWithAgent({ id: browserTabId, worktreeId }, browserPageId, status.error)
+          fixWithAgentOrWarn({ id: browserTabId, worktreeId }, browserPageId, status.error)
         }
       >
         <Sparkles />
