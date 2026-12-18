@@ -17,6 +17,8 @@ import { ForcaLiveBuildHost } from './fleet/live-build/LiveBuildHost'
 import { ForcaSiteSpeedHost } from './fleet/site-speed/SiteSpeedHost'
 // Forca fork: the focus break card (fleet/plans/focus-tools.md).
 import { ForcaFocusHost } from './fleet/focus/FocusBreakCard'
+// Forca fork: what plays in every page (fleet/plans/media-player.md).
+import { ForcaNowPlayingHost } from './fleet/now-playing/NowPlayingHost'
 import { BrowserPagePrompts } from './components/browser-pane/page-prompts/browser-page-prompts'
 import { LinkRoutingPreferenceDialogProvider } from './components/link-actions/link-routing-preference-dialog'
 import PinnedTabCloseDialog from './components/terminal-pane/layout/close/PinnedTabCloseDialog'
@@ -226,6 +228,7 @@ function App(): React.JSX.Element {
                 {desktop && <ForcaLiveBuildHost />}
                 {desktop && <ForcaSiteSpeedHost />}
                 <ForcaFocusHost />
+                {desktop && <ForcaNowPlayingHost />}
               </LinkRoutingPreferenceDialogProvider>
             </ConfirmationDialogProvider>
             <PlainSshTerminalPanels />

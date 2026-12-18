@@ -36560,6 +36560,21 @@
       "questionsWaiting": "Agents asking you something: {{number}}",
       "kindQuestion": "asks you something"
     },
+    "nowPlaying": {
+      "open": "Open the page",
+      "seek": "Position",
+      "live": "Live",
+      "back": "Back {{seconds}} seconds",
+      "forward": "Forward {{seconds}} seconds",
+      "play": "Play",
+      "pause": "Pause",
+      "next": "Next",
+      "mute": "Mute",
+      "unmute": "Unmute",
+      "popOut": "Pop out over all apps",
+      "railPlaying": "Playing: {{title}}. Open it",
+      "railPaused": "Paused: {{title}}. Open it"
+    },
     "video": {
       "open": "Video panel: summary, transcript, notes (⌥R)",
       "leave": "Close the video panel (⌥R)",

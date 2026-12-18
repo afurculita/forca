@@ -360,6 +360,9 @@ export function enableMainProcessGpuFeatures(): void {
   const features = [
     // Use conservative GPU-channel flags; xterm acceleration needs WebGL rather than global Vulkan/Graphite/WebGPU.
     ...(waylandSession ? [] : ['EarlyEstablishGpuChannel', 'EstablishGpuChannelAsync']),
+    // Forca fork: Mac Now Playing and the media keys control the page that plays; Electron leaves
+    // this off (fleet/plans/media-player.md, spike results).
+    'HardwareMediaKeyHandling',
     existingFeatures
   ]
     .filter(Boolean)

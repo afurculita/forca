@@ -1,0 +1,191 @@
+// Forca fork: what plays in each browser page, as plain data (fleet/plans/media-player.md, step 1).
+// The watcher reads pages with the scripts in now-playing-scripts.ts; this file checks what came
+// back, keeps the order "newest sound on top", and says which pages to read next.
+
+export type NowPlayingKind = 'video' | 'audio'
+
+/** What one page's main video or audio element shows right now. */
+export type NowPlayingMedia = {
+  title: string
+  artist: string
+  album: string
+  /** Cover picture from the page's media session, or null. */
+  artwork: string | null
+  kind: NowPlayingKind
+  paused: boolean
+  ended: boolean
+  /** Seconds. */
+  time: number
+  /** Seconds; null for live streams and unknown lengths. */
+  duration: number | null
+  rate: number
+  volume: number
+  muted: boolean
+  /** Media session actions the page set after Forca first read it (play, nexttrack, ...). */
+  actions: string[]
+  /** The element is in a picture-in-picture window. */
+  pip: boolean
+}
+
+export type NowPlayingEntry = NowPlayingMedia & {
+  pageId: string
+  /** The browser tab that holds the page. */
+  tabId: string
+  /** The workspace the tab lives in; its space comes from spaceOfWorktree. */
+  worktreeId: string
+  url: string
+  faviconUrl: string | null
+  /** When it last started playing (ms); orders the list, newest on top. */
+  startedAt: number
+  /** When Forca last read it (ms). */
+  readAt: number
+}
+
+export type NowPlayingCommand =
+  | { type: 'play' }
+  | { type: 'pause' }
+  | { type: 'toggle' }
+  | { type: 'next' }
+  | { type: 'previous' }
+  | { type: 'seekTo'; time: number }
+  | { type: 'seekBy'; seconds: number }
+  | { type: 'rate'; rate: number }
+  | { type: 'volume'; volume: number }
+  | { type: 'mute'; muted: boolean }
+  | { type: 'pip' }
+  /** Scrolls the player into view (after Forca opens the page). */
+  | { type: 'reveal' }
+
+export type NowPlayingPageHome = {
+  tabId: string
+  worktreeId: string
+  url: string
+  faviconUrl: string | null
+}
+
+type PageRow = {
+  id: string
+  workspaceId: string
+  worktreeId: string
+  url: string
+  faviconUrl: string | null
+}
+
+/** Paused pages are read on every Nth tick only (their state rarely changes). */
+export const PAUSED_READ_EVERY = 5
+
+function text(value: unknown, max: number): string {
+  return typeof value === 'string' ? value.trim().slice(0, max) : ''
+}
+
+function finite(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null
+}
+
+/** Checks a page script's answer; anything odd means "nothing to show". */
+export function toNowPlayingMedia(raw: unknown): NowPlayingMedia | null {
+  if (!raw || typeof raw !== 'object') {
+    return null
+  }
+  const row = raw as Record<string, unknown>
+  const time = finite(row.time)
+  if (time === null || time < 0) {
+    return null
+  }
+  const duration = finite(row.duration)
+  const artwork = text(row.artwork, 2000)
+  return {
+    title: text(row.title, 300),
+    artist: text(row.artist, 200),
+    album: text(row.album, 200),
+    artwork: /^(https?:|data:image\/)/.test(artwork) ? artwork : null,
+    kind: row.kind === 'video' ? 'video' : 'audio',
+    paused: row.paused === true,
+    ended: row.ended === true,
+    time,
+    duration: duration !== null && duration > 0 ? duration : null,
+    rate: finite(row.rate) ?? 1,
+    volume: Math.min(1, Math.max(0, finite(row.volume) ?? 1)),
+    muted: row.muted === true,
+    actions: Array.isArray(row.actions)
+      ? row.actions.filter((action): action is string => typeof action === 'string').slice(0, 20)
+      : [],
+    pip: row.pip === true
+  }
+}
+
+/** Where a page lives: its tab and workspace. Null when the page is gone. */
+export function findPageHome(
+  pagesByWorkspace: Record<string, readonly PageRow[]>,
+  pageId: string
+): NowPlayingPageHome | null {
+  for (const pages of Object.values(pagesByWorkspace)) {
+    const page = pages.find((candidate) => candidate.id === pageId)
+    if (page) {
+      return {
+        tabId: page.workspaceId,
+        worktreeId: page.worktreeId,
+        url: page.url,
+        faviconUrl: page.faviconUrl
+      }
+    }
+  }
+  return null
+}
+
+/** The page's new entry. It keeps its start time while it keeps playing the same thing. */
+export function nextEntry(
+  previous: NowPlayingEntry | undefined,
+  pageId: string,
+  media: NowPlayingMedia,
+  home: NowPlayingPageHome,
+  now: number
+): NowPlayingEntry {
+  const same = previous !== undefined && previous.title === media.title
+  const startedNow = !media.paused && (!same || previous.paused)
+  return {
+    ...media,
+    ...home,
+    pageId,
+    startedAt: startedNow || !same ? now : previous.startedAt,
+    readAt: now
+  }
+}
+
+/** What the rail shows: the newest thing playing, else the newest paused; finished ones never. */
+export function topNowPlaying(byPage: Record<string, NowPlayingEntry>): NowPlayingEntry | null {
+  return nowPlayingList(byPage).find((entry) => !entry.ended) ?? null
+}
+
+/** How far it has played, 0 to 1; a live stream or unknown length counts as full. */
+export function playedFraction(entry: Pick<NowPlayingEntry, 'time' | 'duration'>): number {
+  if (entry.duration === null) {
+    return 1
+  }
+  return Math.min(1, Math.max(0, entry.time / entry.duration))
+}
+
+/** Playing first, then paused; newest start on top in each group. */
+export function nowPlayingList(byPage: Record<string, NowPlayingEntry>): NowPlayingEntry[] {
+  return Object.values(byPage).sort((a, b) => {
+    if (a.paused !== b.paused) {
+      return a.paused ? 1 : -1
+    }
+    return b.startedAt - a.startedAt
+  })
+}
+
+/** Pages to read on this tick: those making sound, those playing, and paused ones now and then. */
+export function pagesToRead(args: {
+  audible: Record<string, true>
+  entries: Record<string, NowPlayingEntry>
+  tick: number
+}): string[] {
+  const pages = new Set(Object.keys(args.audible))
+  for (const entry of Object.values(args.entries)) {
+    if (!entry.paused || args.tick % PAUSED_READ_EVERY === 0) {
+      pages.add(entry.pageId)
+    }
+  }
+  return [...pages]
+}

@@ -1,0 +1,215 @@
+import { createServer, type Server } from 'node:http'
+import path from 'node:path'
+import { expect, type Page } from '@stablyai/playwright-test'
+import { test } from '../desktop/electron-fixtures/orca-app'
+import { waitForSessionReady } from '../desktop/renderer-probes/store'
+
+// Forca fork only (fleet/plans/media-player.md, step 1, LOCAL-387): a page that plays a quiet tone
+// shows up in Forca's "now playing" list with its media session title, and Forca can pause it,
+// seek it and change its speed from outside the page.
+
+const SCREENSHOTS = process.env.FORCA_E2E_SCREENSHOT_DIR
+const PORT = 41000 + Math.floor(Math.random() * 9000)
+const base = `http://127.0.0.1:${PORT}`
+
+/** 20 seconds of a quiet 220 Hz tone as a 16-bit mono WAV. */
+function toneWav(): Buffer {
+  const rate = 8000
+  const samples = rate * 20
+  const data = Buffer.alloc(samples * 2)
+  for (let i = 0; i < samples; i++) {
+    data.writeInt16LE(Math.round(Math.sin((2 * Math.PI * 220 * i) / rate) * 3000), i * 2)
+  }
+  const head = Buffer.alloc(44)
+  head.write('RIFF', 0)
+  head.writeUInt32LE(36 + data.length, 4)
+  head.write('WAVEfmt ', 8)
+  head.writeUInt32LE(16, 16)
+  head.writeUInt16LE(1, 20)
+  head.writeUInt16LE(1, 22)
+  head.writeUInt32LE(rate, 24)
+  head.writeUInt32LE(rate * 2, 28)
+  head.writeUInt16LE(2, 32)
+  head.writeUInt16LE(16, 34)
+  head.write('data', 36)
+  head.writeUInt32LE(data.length, 40)
+  return Buffer.concat([head, data])
+}
+
+const PAGE = `<!doctype html><html><head><title>Tone Fixture - Page</title></head><body>
+<audio id="tone" src="/tone.wav" loop></audio>
+<script>navigator.mediaSession.metadata = new MediaMetadata({ title: 'Tone Fixture Song', artist: 'Forca Tests' })</script>
+</body></html>`
+
+function serve(): Promise<Server> {
+  const wav = toneWav()
+  const server = createServer((request, response) => {
+    if ((request.url ?? '').startsWith('/tone.wav')) {
+      // Why: a browser can only seek a file whose server answers byte ranges, like real sites do.
+      response.setHeader('content-type', 'audio/wav')
+      response.setHeader('accept-ranges', 'bytes')
+      const range = /bytes=(\d+)-(\d*)/.exec(request.headers.range ?? '')
+      if (range) {
+        const start = Number(range[1])
+        const end = range[2] ? Number(range[2]) : wav.length - 1
+        response.statusCode = 206
+        response.setHeader('content-range', `bytes ${start}-${end}/${wav.length}`)
+        response.end(wav.subarray(start, end + 1))
+        return
+      }
+      response.end(wav)
+      return
+    }
+    response.setHeader('content-type', 'text/html')
+    response.end(
+      (request.url ?? '').startsWith('/plain')
+        ? '<!doctype html><title>Plain Fixture</title><p>quiet</p>'
+        : PAGE
+    )
+  })
+  return new Promise((resolve) => server.listen(PORT, '127.0.0.1', () => resolve(server)))
+}
+
+type Entry = {
+  pageId: string
+  tabId: string
+  title: string
+  artist: string
+  paused: boolean
+  time: number
+  rate: number
+}
+
+function entries(orca: Page): Promise<Entry[]> {
+  return orca.evaluate(() => {
+    const store = (
+      window as unknown as Record<string, { getState: () => { byPage: Record<string, Entry> } }>
+    ).__forcaNowPlayingStore
+    return store ? Object.values(store.getState().byPage) : []
+  })
+}
+
+function inTone(orca: Page, script: string): Promise<unknown> {
+  return orca.evaluate(async (code): Promise<unknown> => {
+    const webview = Array.from(document.querySelectorAll<Electron.WebviewTag>('webview')).find(
+      (candidate) => {
+        try {
+          return candidate.getURL().startsWith('http://127.0.0.1')
+        } catch {
+          return false
+        }
+      }
+    )
+    if (!webview) {
+      throw new Error('no tone page')
+    }
+    return webview.executeJavaScript(code, true)
+  }, script)
+}
+
+test('a playing page shows in now playing and Forca can pause, seek and speed it', async ({
+  orcaPage
+}) => {
+  const server = await serve()
+  try {
+    await waitForSessionReady(orcaPage)
+    await orcaPage.evaluate((url) => {
+      const state = window.__store!.getState()
+      state.createBrowserTab(state.activeWorktreeId ?? '', url, {
+        browserRuntimeEnvironmentId: null
+      })
+    }, `${base}/`)
+    await expect
+      .poll(() => inTone(orcaPage, 'document.readyState').catch(() => null), { timeout: 20_000 })
+      .toBe('complete')
+
+    await inTone(orcaPage, "document.getElementById('tone').play().then(() => true)")
+    await expect
+      .poll(
+        async () => (await entries(orcaPage)).find((entry) => entry.title === 'Tone Fixture Song'),
+        { timeout: 15_000, message: 'the playing page never showed in now playing' }
+      )
+      .toMatchObject({ artist: 'Forca Tests', paused: false })
+    const [entry] = await entries(orcaPage)
+
+    const control = (command: Record<string, unknown>): Promise<boolean> =>
+      orcaPage.evaluate(
+        ({ pageId, cmd }) =>
+          (
+            window as unknown as Record<
+              string,
+              (pageId: string, command: Record<string, unknown>) => Promise<boolean>
+            >
+          ).__forcaNowPlayingControl(pageId, cmd),
+        { pageId: entry.pageId, cmd: command }
+      )
+
+    expect(await control({ type: 'seekTo', time: 12 })).toBe(true)
+    expect(await control({ type: 'rate', rate: 1.5 })).toBe(true)
+    expect(await control({ type: 'pause' })).toBe(true)
+    expect(await inTone(orcaPage, "document.getElementById('tone').paused")).toBe(true)
+    const after = (await entries(orcaPage)).find((item) => item.pageId === entry.pageId)
+    expect(after).toMatchObject({ paused: true, rate: 1.5 })
+    expect(after!.time).toBeGreaterThanOrEqual(12)
+
+    expect(await control({ type: 'play' })).toBe(true)
+    expect(await inTone(orcaPage, "document.getElementById('tone').paused")).toBe(false)
+  } finally {
+    server.close()
+  }
+})
+
+test('the rail shows what plays; its card pauses it and a click opens the page', async ({
+  orcaPage
+}) => {
+  const server = await serve()
+  try {
+    await waitForSessionReady(orcaPage)
+    const openTab = (url: string): Promise<void> =>
+      orcaPage.evaluate((target) => {
+        const state = window.__store!.getState()
+        state.createBrowserTab(state.activeWorktreeId ?? '', target, {
+          browserRuntimeEnvironmentId: null
+        })
+      }, url)
+    // The rail is an experimental setting; the person's own setup has it on.
+    await orcaPage.evaluate(() =>
+      window.__store!.getState().updateSettings({ experimentalAppRail: true })
+    )
+    await openTab(`${base}/`)
+    await expect
+      .poll(() => inTone(orcaPage, 'document.readyState').catch(() => null), { timeout: 20_000 })
+      .toBe('complete')
+    await inTone(orcaPage, "document.getElementById('tone').play().then(() => true)")
+
+    const rail = orcaPage.locator('[data-now-playing-rail]')
+    await expect(rail).toBeVisible({ timeout: 15_000 })
+    await expect(rail).toHaveAttribute('data-paused', 'false')
+    const [entry] = await entries(orcaPage)
+
+    // Hover opens the card; its Pause pauses the page without leaving where you are.
+    await rail.hover()
+    const card = orcaPage.locator('[data-now-playing-card]')
+    await expect(card).toBeVisible()
+    await expect(card).toContainText('Tone Fixture Song')
+    if (SCREENSHOTS) {
+      await orcaPage.screenshot({ path: path.join(SCREENSHOTS, 'now-playing-rail-card.png') })
+    }
+    await card.getByRole('button', { name: 'Pause', exact: true }).click()
+    await expect.poll(() => inTone(orcaPage, "document.getElementById('tone').paused")).toBe(true)
+    await expect(rail).toHaveAttribute('data-paused', 'true')
+
+    // Another tab comes to the front; a click on the rail picture takes you back to the page.
+    await openTab(`${base}/plain`)
+    await expect
+      .poll(() => orcaPage.evaluate(() => window.__store!.getState().activeBrowserTabId))
+      .not.toBe(entry.tabId)
+    await orcaPage.mouse.move(0, 0)
+    await rail.click()
+    await expect
+      .poll(() => orcaPage.evaluate(() => window.__store!.getState().activeBrowserTabId))
+      .toBe(entry.tabId)
+  } finally {
+    server.close()
+  }
+})
