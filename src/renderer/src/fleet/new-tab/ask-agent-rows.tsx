@@ -82,7 +82,12 @@ export function askAgentPresentation(option: TabAgentLaunchOption): {
 } {
   return {
     detail: option.setup?.prompt ?? '',
-    icon: <AgentIcon agent={option.agent} size={16} />,
+    // The mark lets ⌃Enter find the first "Ask" row (start-box-keys.ts).
+    icon: (
+      <span data-command-box-ask="" className="contents">
+        <AgentIcon agent={option.agent} size={16} />
+      </span>
+    ),
     label: `Ask ${option.label}`,
     showDetail: true
   }

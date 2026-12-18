@@ -32,11 +32,11 @@ one button that finishes it.
 A child can live in one of three places. The parent link is only a record, so any workspace can be the parent of
 any other:
 
-| Where the child lives | Made as | The finishing button |
-|---|---|---|
-| **This repo** (the default) | a new branch of the parent, from its last commit | **Merge** into the parent |
-| **Another repo** | a new branch in that repo, from its usual base | **Create PR** in that repo, as today |
-| **A folder** (no git) | the folder as it is | **Done**: no code to move |
+| Where the child lives       | Made as                                          | The finishing button                 |
+| --------------------------- | ------------------------------------------------ | ------------------------------------ |
+| **This repo** (the default) | a new branch of the parent, from its last commit | **Merge** into the parent            |
+| **Another repo**            | a new branch in that repo, from its usual base   | **Create PR** in that repo, as today |
+| **A folder** (no git)       | the folder as it is                              | **Done**: no code to move            |
 
 Most children are the first kind, so it is what ⌃Enter and "+" make. The other two are one pick away.
 
@@ -122,12 +122,12 @@ It runs today's merge: rebase the child onto the parent, then fast-forward (`mer
 
 When something is in the way, the preview says so and offers one button:
 
-| Case | Preview says | Button |
-|---|---|---|
-| Child has uncommitted files | lists them | **Commit and merge** |
-| Files clash (rebase undone, as today) | "These files clash with main: a.ts, b.ts" | **Ask the agent to fix it** |
-| Parent has edits in the same files | "main has edits in x.ts. Commit them first." | **Open main** |
-| Agent still running | — | greyed, "Still working" |
+| Case                                  | Preview says                                 | Button                      |
+| ------------------------------------- | -------------------------------------------- | --------------------------- |
+| Child has uncommitted files           | lists them                                   | **Commit and merge**        |
+| Files clash (rebase undone, as today) | "These files clash with main: a.ts, b.ts"    | **Ask the agent to fix it** |
+| Parent has edits in the same files    | "main has edits in x.ts. Commit them first." | **Open main**               |
+| Agent still running                   | —                                            | greyed, "Still working"     |
 
 **The key change:** uncommitted edits in the parent stop the merge only when they touch the child's files. Edits
 in other files are fine; git's fast-forward keeps them. Forca never commits the parent's files for you.
@@ -165,7 +165,7 @@ login? 3 commits will be lost." An empty child is removed by itself when you lea
 - The task page's Work panel shows the same state word and the same finishing button.
 - Status moves by itself: child made → In progress; merged into the default-branch checkout → Done; merged into a
   parent that is itself a child → stays In progress until that parent lands; a child in another repo → today's PR
-rules (PR → In review, merged → Done); a folder child marked Done → Done.
+  rules (PR → In review, merged → Done); a folder child marked Done → Done.
 - The toast after merging a phase adds **"Start next: FOR-13 Wire the API"**. A whole plan can then run as: start,
   merge, start next, with no worktree choices.
 
@@ -196,13 +196,17 @@ rules (PR → In review, merged → Done); a folder child marked Done → Done.
 
 ## Steps
 
-1. **Start is easy (this repo).** Header always shown with "+" (`src/renderer/src/fleet/spaces/SpaceLineageSection.tsx`); the
-   "In a child of <parent> ×" chip and ⌃Enter in the Start box (`src/renderer/src/fleet/start-box/start-box-keys.ts`,
-   `start-box-pick.ts`; check ⌃Enter is not taken by the chat input); reuse `createChatWorktree`
-   (`src/renderer/src/fleet/chat-worktrees/chat-worktree-launch.ts`) from the parent's branch; name from the prompt
-   or task; agent of the current chat; set `lineage.taskId` for a # task; the "commit when you finish" line;
-   "Setting up" state; the grey "edits stayed in main" line; greyed "New branch" with a reason. Ships alone.
-1b. **Other places.** The chip as a place picker (and `@` in the box): recent repos, recent folders, Choose
+1. **Start is easy (this repo)** (FOR-434, done). The "Child workspaces" header shows whenever the active
+   workspace can branch, with a "+" (greyed with the reason where it can't) that opens the Start box set to "In a
+   child of <name>" (× turns it off). ⌃Enter in the Start box's search field (Ctrl+⇧+Enter off the Mac) sends the
+   text to the first "Ask" row in a child. Both go through `launchChatInOwnWorktree`: a new branch from the
+   parent's last commit, named after the task's first five words, with the "Commit your work when you finish"
+   line. Code: `start-box-child.ts` (the switch), `start-box-keys.ts`, `start-box-pick.ts` (`isChildEnter`),
+   `SidebarStartBox.tsx`, `SpaceLineageSection.tsx`, `chat-worktree-launch.ts`; e2e
+   `tests/e2e/fleet/child-workspaces.spec.ts`. Moved out: the "Setting up" word and the grey "edits stayed in
+   main" line go to step 2 (they need its git call); `lineage.taskId` for a # task goes to step 5; ⌃Enter in the
+   Start box's chat input (the command box, not on by default yet) is FOR-459.
+   1b. **Other places.** The chip as a place picker (and `@` in the box): recent repos, recent folders, Choose
    folder…, Existing workspace…. A child in another repo is made with the normal create path (its usual base) and
    the lineage record; a folder child uses the folder lineage record (`WorkspaceLineage`). The grey place label on
    rows. The "started from main" first-message line.

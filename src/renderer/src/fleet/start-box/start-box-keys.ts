@@ -5,25 +5,43 @@
 //   Enter      open the selected result where the box says (under the view on screen)
 //   ⌥/⌘Enter   open it in a new room
 //   ⇧Enter     open it in the background: the view on screen stays, the box stays open
+//   ⌃Enter     send the typed text to an agent in a new child workspace (fleet/plans/child-workspaces.md)
 //   ⌥ held     the box says "Opens in a new room"
 //   Esc        own list only: clear the text, then close the box
 //   →          own list only: at the end of the text, open the selected agent's options
 //
 // A click on a result works the same way with ⌥ (new room) or ⇧ (background) held.
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
+import { isMacPlatform } from '@/components/native-chat/pane/routing/native-chat-shortcut'
 import {
   dismissStartBox,
   noteStartBoxPick,
   setStartBoxAlt,
   setStartBoxQuery
 } from './start-box-store'
-import { startBoxPickFor } from './start-box-pick'
+import { setStartBoxInChild } from './start-box-child'
+import { isChildEnter, startBoxPickFor } from './start-box-pick'
 import { isInAgentSetupInline } from './agent-setup-inline'
 
 /** Marks the sidebar layer that holds the own list. */
 export const START_BOX_LIST_ATTR = 'data-start-box-list'
 /** Marks controls in the box that open nothing, like the agent chip, so no pick is noted. */
 export const START_BOX_NO_PICK_ATTR = 'data-start-box-no-pick'
+
+/** Marks an "Ask <agent>" row's icon, so a key can find the first one in the list. */
+export const START_BOX_ASK_ATTR = 'data-command-box-ask'
+
+/** Clicks the first "Ask <agent>" row in `scope`. False when the list has none. */
+export function clickFirstAskRow(scope: ParentNode | null | undefined): boolean {
+  const row = scope
+    ?.querySelector(`[${START_BOX_ASK_ATTR}]`)
+    ?.closest<HTMLElement>('[role="option"]')
+  if (!row) {
+    return false
+  }
+  row.click()
+  return true
+}
 
 function inBox(target: EventTarget | null): boolean {
   return (
@@ -107,6 +125,16 @@ function onKeyDown(event: KeyboardEvent): void {
     return
   }
   if (event.key !== 'Enter') {
+    return
+  }
+  // ⌃Enter from the plain search field; the chat input handles its own (CommandBoxComposer).
+  if (field && field.value.trim() && isChildEnter(event, isMacPlatform())) {
+    stop(event)
+    setStartBoxInChild(true)
+    noteStartBoxPick({ newRoom: false })
+    if (!clickFirstAskRow(field.closest(`[role="menu"], [${START_BOX_LIST_ATTR}]`))) {
+      setStartBoxInChild(false)
+    }
     return
   }
   const pick = startBoxPickFor(event, field !== null)
