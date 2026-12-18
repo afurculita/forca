@@ -28,6 +28,7 @@ import { BrowserFavicon } from '@/components/browser-pane/describe-page/browser-
 import { AgentLaunchSetupButton } from '../../agent/AgentLaunchSetupButton'
 import type { AgentPickerDraft } from '../../../../../shared/agent-launch/picker/agent-launch-picker'
 import { askAgentPresentation, isAskAgentOption } from '@/fleet/new-tab/ask-agent-rows'
+import { useAgentSetupInline } from '@/fleet/start-box/agent-setup-inline'
 
 export const RESULT_LISTBOX_ID = 'tab-create-entry-results'
 
@@ -59,6 +60,8 @@ export function useEntrySetupSubmenu(): {
 } {
   const [openId, setOpenId] = useState<string | null>(null)
   const closeTimer = useRef<number | null>(null)
+  // Forca fork: inline options (Start box) stay open while the pointer crosses other rows.
+  const inline = useAgentSetupInline()
   const cancelClose = () => {
     if (closeTimer.current !== null) {
       window.clearTimeout(closeTimer.current)
@@ -73,6 +76,9 @@ export function useEntrySetupSubmenu(): {
       setOpenId((current) => (open ? optionId : current === optionId ? null : current))
     },
     hover: (optionId) => {
+      if (inline) {
+        return
+      }
       if (openId === optionId) {
         cancelClose()
       } else if (openId !== null && closeTimer.current === null) {

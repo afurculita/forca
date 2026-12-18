@@ -8,8 +8,22 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger
 } from '@/components/ui/dropdown-menu'
+import { useAgentSetupInline } from '@/fleet/start-box/agent-setup-inline'
+import {
+  AgentLaunchSetupInline,
+  type AgentLaunchSetupInlineProps
+} from '@/fleet/start-box/AgentLaunchSetupInline'
 
-export function AgentLaunchSetupSubmenu({
+// Forca fork: inside the Start box the options open inline (fleet/plans/start-box-results.md).
+export function AgentLaunchSetupSubmenu(props: AgentLaunchSetupInlineProps) {
+  return useAgentSetupInline() ? (
+    <AgentLaunchSetupInline {...props} />
+  ) : (
+    <AgentLaunchSetupSidePanel {...props} />
+  )
+}
+
+function AgentLaunchSetupSidePanel({
   open,
   onOpenChange,
   renderAnchor,

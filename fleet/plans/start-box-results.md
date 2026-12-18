@@ -1,6 +1,8 @@
 # Plan: the Start box gets its own results list and agent chip
 
 Status: draft, 2026-12-17. Follow-up to `fleet/plans/launcher-sidebar.md` (steps 1 to 6 are built).
+Step 5 is built first (the user's call, 2026-12-18). It works in today's menu, so it does not wait
+for step 1.
 
 Mockup: tab "D · Start box" in `fleet/plans/launcher-sidebar-mockups/index.html`. This plan builds
 the parts of that mockup that step 2 left out.
@@ -80,9 +82,12 @@ moves out).
    Settings default agent (`defaultTuiAgent` in `global-settings-types.ts`). The agent list is
    already ordered by that setting, so the "Ask ‹agent›" rows and Enter on the empty box follow
    it with no extra state. Picking a recent setup launches it and does not change the default.
-5. **Agent options inline.** Replace the side submenu (`useEntrySetupSubmenu`,
-   `AgentLaunchSetupButton`) with rows inside the list when `layout` is `'sidebar'`. The tab
-   bar menu keeps its side menu.
+5. **Agent options inline (built first).** Inside the Start box, an agent's › or → opens its
+   options as a panel right under the row, in the same list. ← on the empty model search or Esc
+   closes it. Done with a React context (`fleet/start-box/agent-setup-inline.ts`) that the Start
+   box menu turns on; `AgentLaunchSetupSubmenu` then renders `AgentLaunchSetupInline` instead of
+   the side menu. It covers both the typed results and the agent rows of the empty menu. The tab
+   bar menu (bot homes, floating panels) keeps its side menu.
 6. **Tests, then flag on.** Update the fixture with the open list, the chips and the inline
    options. Move `tests/e2e/fleet/start-box.spec.ts` from the menu to the sidebar list. Add:
    a chip pick changes the Ask row; a kind chip opens a terminal under the view; Esc brings the
