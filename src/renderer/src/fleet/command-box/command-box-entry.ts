@@ -1,0 +1,128 @@
+// Forca fork (fleet/plans/command-box.md, step 2): the command box inside the Start box's list.
+// The pane's tab bar entry still owns the list; this swaps its rows for a sigil's rows (/ # ! =
+// and web keywords) and leaves a short word or a sentence to the entry's own results.
+import type { ActiveOption } from '@/components/tab-bar/create-entry/tab-create-entry-active-option'
+import { findMatchingTabCreateMenuOptions } from '@/components/tab-bar/create-menu/tab-create-menu-options'
+import type { TabCreateMenuOption } from '@/components/tab-bar/create-menu/tab-create-menu-options'
+import type { AgentPickerEntry } from '../../../../shared/agent-launch/picker/agent-launch-picker'
+import type { FleetTaskSummary } from '../../../../shared/fleet/trackers/tracker-types'
+import { withAskAgentRows } from '../new-tab/ask-agent-rows'
+import type { CommandBoxQuery } from './command-box-query'
+import { commandBoxPlan, type CommandBoxOwnRow } from './command-box-rows'
+
+/** A row the command box adds to the entry's list (`ActiveOption` kind `forca`). */
+export type CommandBoxEntryOption = {
+  id: string
+  row: CommandBoxOwnRow | { kind: 'task'; task: FleetTaskSummary }
+}
+
+const MAX_TASKS = 6
+
+const rowId = (row: CommandBoxOwnRow): string => {
+  switch (row.kind) {
+    case 'web':
+      return `forca-box:web:${row.shortcut.id}:${row.query}`
+    case 'run':
+      return `forca-box:run:${row.command}`
+    case 'calc':
+      return `forca-box:calc:${row.expression}`
+    case 'send':
+      return `forca-box:send:${row.target}`
+    case 'start-task':
+      return 'forca-box:start-task'
+    case 'hint':
+      return `forca-box:hint:${row.hint}`
+  }
+}
+
+const own = (row: CommandBoxOwnRow): ActiveOption => ({
+  kind: 'forca',
+  option: { id: rowId(row), row }
+})
+
+/**
+ * Tasks for a `#` search, open ones first. A number matches the end of the key, so `#317` finds
+ * FOR-317; words match the key or the title.
+ */
+export function matchCommandBoxTasks(
+  tasks: readonly FleetTaskSummary[],
+  query: string,
+  limit = MAX_TASKS
+): FleetTaskSummary[] {
+  const text = query.trim().toLowerCase()
+  const matches = (task: FleetTaskSummary): boolean => {
+    if (!text) {
+      return true
+    }
+    const key = (task.key ?? '').toLowerCase()
+    if (/^\d+$/.test(text)) {
+      return key.endsWith(`-${text}`) || key === text
+    }
+    return key.includes(text) || task.title.toLowerCase().includes(text)
+  }
+  const open = (task: FleetTaskSummary): number => (task.status?.category === 'done' ? 1 : 0)
+  return tasks
+    .filter(matches)
+    .sort((left, right) => open(left) - open(right))
+    .slice(0, limit)
+}
+
+/** The first line of a task for an agent: its key and title. */
+export function taskPrompt(task: FleetTaskSummary): string {
+  return `Work on ${task.key ? `${task.key}: ` : ''}${task.title}`
+}
+
+export type CommandBoxEntryInput = {
+  query: CommandBoxQuery
+  tasks: readonly FleetTaskSummary[]
+  menuOptions: readonly TabCreateMenuOption[]
+  agentPickerEntries: readonly AgentPickerEntry[] | undefined
+  terminalPending: boolean | undefined
+}
+
+/**
+ * The rows for a sigil or web keyword, or `rows` unchanged for an empty box, a short word, a
+ * sentence or a mention (those keep the entry's own results and its "Ask" rows).
+ */
+export function withCommandBoxRows(
+  rows: ActiveOption[],
+  input: CommandBoxEntryInput
+): ActiveOption[] {
+  const { query } = input
+  switch (query.mode) {
+    case 'web':
+    case 'run':
+    case 'calc':
+      return commandBoxPlan(query, { roomHasChat: false }).lead.map(own)
+    case 'task': {
+      const found = matchCommandBoxTasks(input.tasks, query.query)
+      const taskRows: ActiveOption[] = found.map((task) => ({
+        kind: 'forca',
+        option: {
+          id: `forca-box:task:${task.ref.sourceId}:${task.ref.id}`,
+          row: { kind: 'task', task }
+        }
+      }))
+      // "Start Claude on FOR-317": the Ask row for the first task found, once something is typed.
+      const start =
+        query.query && found[0]
+          ? withAskAgentRows(
+              [],
+              input.agentPickerEntries,
+              taskPrompt(found[0]),
+              input.terminalPending,
+              undefined
+            ).slice(0, 1)
+          : []
+      return [...taskRows, ...start]
+    }
+    case 'command': {
+      const menu = query.query
+        ? findMatchingTabCreateMenuOptions(query.query, input.menuOptions)
+        : [...input.menuOptions]
+      return menu.map((option) => ({ kind: 'menu', option }))
+    }
+    default:
+      return rows
+  }
+}

@@ -45,7 +45,8 @@ import { EMPTY_AGENT_OPTIONS, EMPTY_MENU_OPTIONS } from './tab-create-entry-empt
 import type { TabEntryActionClassification } from './tab-create-entry-classifier'
 import type { TabBarCreateEntryProps } from './tab-create-entry-props'
 import { useTranslate } from '@/i18n/use-translate'
-import { OmniboxSearchIcon, withAskAgentRows } from '@/fleet/new-tab/ask-agent-rows'
+import { OmniboxSearchIcon } from '@/fleet/new-tab/ask-agent-rows'
+import { runForcaRow, useForcaEntryRows } from '@/fleet/command-box/forca-entry-rows'
 
 export default function TabBarCreateEntry(props: TabBarCreateEntryProps): React.JSX.Element {
   return <TabBarCreateEntrySession key={String(props.menuOpen)} {...props} />
@@ -156,27 +157,20 @@ function TabBarCreateEntrySession({
   const domainReadiness = recomputeOn([parserStatus], () =>
     !terminalQueryMode && hasQuery ? getHostClassificationReadiness(query.trim()) : 'ready'
   )
-  // Forca fork: "Ask <agent>" rows start a chat with the typed text.
-  const activeOptions: ActiveOption[] = withAskAgentRows(
+  // Forca fork: "Ask <agent>" rows start a chat with the typed text; the command box (sigils,
+  // web keywords) swaps in its own rows (fleet/plans/command-box.md).
+  const activeOptions: ActiveOption[] = useForcaEntryRows(
     [
-      ...tabResults.map((option) => ({
-        kind: 'tab' as const,
-        option
-      })),
-      ...matchingMenuOptions.map((option) => ({
-        kind: 'menu' as const,
-        option
-      })),
-      ...matchingAgentOptions.map((option) => ({
-        kind: 'agent' as const,
-        option
-      })),
+      ...tabResults.map((option) => ({ kind: 'tab' as const, option })),
+      ...matchingMenuOptions.map((option) => ({ kind: 'menu' as const, option })),
+      ...matchingAgentOptions.map((option) => ({ kind: 'agent' as const, option })),
       ...placeHistoryRowsInEntryOptions(options, historyRows)
     ],
     terminalQueryMode ? undefined : agentPickerEntries,
     query,
     terminalPending,
-    options[0]?.classification.kind
+    options[0]?.classification.kind,
+    menuOptions
   )
   const { activeSelectedIndex, selectedActiveOption, blockedOnlyByDomainParser } =
     useNetworkSafeTabEntrySelection({
@@ -283,6 +277,14 @@ function TabBarCreateEntrySession({
         onDidOpenEntry?.()
       }
       return accepted
+    }
+    if (selectedOption.kind === 'forca') {
+      return runForcaRow(selectedOption.option, {
+        worktreeId,
+        groupId,
+        runOpenEntry,
+        onDidOpenEntry
+      })
     }
     // Route history through typed-URL navigation to preserve workspace targeting and SSH resolution.
     runOpenEntry(

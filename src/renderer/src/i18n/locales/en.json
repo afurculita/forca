@@ -38782,7 +38782,26 @@
       "problemKeywordTaken": "Another shortcut in the same place already uses this keyword.",
       "problemNameEmpty": "Give it a name.",
       "problemUrlInvalid": "Use a web address that starts with https:// or http://.",
-      "problemUrlNoSlot": "Put %s in the address where the search words go."
+      "problemUrlNoSlot": "Put %s in the address where the search words go.",
+      "copied": "Copied {{value}}",
+      "copyFailed": "Could not copy the answer",
+      "row": {
+        "calcDetail": "{{expression}} · Enter copies it",
+        "calcEmpty": "Type a sum after =, like 12*7",
+        "calcNotYet": "Not a whole sum yet",
+        "openSite": "Open {{site}}",
+        "run": "Run “{{command}}”",
+        "runDetail": "In a new terminal",
+        "runEmpty": "Type a shell command after !",
+        "search": "Search {{site}} for “{{query}}”"
+      },
+      "sigil": {
+        "commands": "commands",
+        "run": "run",
+        "sum": "sum",
+        "tasks": "tasks",
+        "web": "web"
+      }
     },
     "devPill": {
       "building": "building…",
