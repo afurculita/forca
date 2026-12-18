@@ -2,5 +2,7 @@
 // tools"). Each part is its own file, self-contained (it goes to the page as source text), and
 // runs on every page change through the social engine's kit (`SocialKit`). Add a part here.
 import type { SocialPart } from '../social-types'
+import { xConversation } from './x-conversation'
+import { xLinksBeside } from './x-links-beside'
 
-export const X_PARTS: SocialPart[] = []
+export const X_PARTS: SocialPart[] = [xConversation, xLinksBeside]
