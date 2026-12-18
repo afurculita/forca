@@ -167,6 +167,14 @@ Tier 2 tools beyond these come later, one plan line each when we get there.
    speculation rules work in webviews, is back-forward cache on, how big is the disk cache.
 2. **Speed layer.** Site registry, warm connections, start on press, hover prefetch, back-forward
    cache, cache size, CSS at document start (LOCAL-340). Measure again.
+   **Built 2026-12-18 (`1db8f289a`): site registry and warm connections.** The registry
+   (`src/shared/fleet/site-speed/essential-sites.ts`) holds each essential site's asset hosts,
+   measured with `fleet/research/site-speed/origins.mjs`. Main opens a site's connections
+   (`session.preconnect`) when a link stays 80 ms under the pointer in any page, when the address
+   bar's Enter target changes (in the tab's own session), and for the five most-used sites 4 s
+   after launch. The same origin is not opened again within 10 s, and addresses on this machine,
+   the local network or an IP are never opened. Left in this step: start on press, hover
+   prefetch, cache size.
 3. **Google Search pack.**
 4. **Calm social packs:** Facebook, Instagram, X, with Focus hooks.
 5. **Reddit pack.**
