@@ -58,8 +58,11 @@ export function trackerFlag(context: HandlerContext): TrackerAdapterId {
   return value
 }
 
-/** The file holds a JSON list of tasks, or an object with a `tasks` list. */
-function importItems(text: string): unknown[] {
+/**
+ * The file holds a JSON list of tasks, or an object with a `tasks` list and, if it brings them,
+ * a `features` list.
+ */
+function importFile(text: string): { items: unknown[]; features: unknown[] } {
   let parsed: unknown
   try {
     parsed = JSON.parse(text)
@@ -71,14 +74,26 @@ function importItems(text: string): unknown[] {
   if (!Array.isArray(list) || !list.length) {
     throw new RuntimeClientError(
       'invalid_argument',
-      'The import file must be a JSON list of tasks, or {"tasks": [...]}, with at least one task.'
+      'The import file must be a JSON list of tasks, or {"tasks": [...], "features": [...]}, with at least one task.'
     )
   }
+  const features = Array.isArray(parsed) ? [] : jsonRecord(parsed)?.features
+  if (features !== undefined && !Array.isArray(features)) {
+    throw new RuntimeClientError('invalid_argument', '"features" must be a JSON list.')
+  }
   // The runtime checks each item's fields and names the item when one is wrong.
-  return list
+  return { items: list, features: features ?? [] }
 }
 
 function formatImport(result: TaskImportResult): string {
+  const made = result.features.filter((feature) => feature.created)
+  const found = result.features.length - made.length
+  const featureLines = result.features.length
+    ? [
+        `${result.dryRun ? 'Features to make' : 'Features made'}: ${made.length ? made.map((f) => f.name).join(', ') : 'none'}${found ? ` (${found} already in the project)` : ''}`,
+        ''
+      ]
+    : []
   const lines = result.tasks.map((task) => {
     const from = task.itemKey ? ` (${task.itemKey})` : ''
     const comments = task.comments ? `, ${task.comments} comments` : ''
@@ -93,7 +108,7 @@ function formatImport(result: TaskImportResult): string {
       ? `Dry run: ${result.tasks.length} tasks would be made as ${span}. Nothing was saved.`
       : `Made ${result.tasks.length} tasks: ${span}.`
   )
-  return lines.join('\n')
+  return [...featureLines, ...lines].join('\n')
 }
 
 export const FLEET_TASK_IMPORT_HANDLERS: Record<string, CommandHandler> = {
@@ -129,14 +144,14 @@ export const FLEET_TASK_IMPORT_HANDLERS: Record<string, CommandHandler> = {
       adapter,
       sourceId,
       dryRun: context.flags.has('dry-run'),
-      items: importItems(text)
+      ...importFile(text)
     }
     const bytes = Buffer.byteLength(JSON.stringify(params))
     // Leave room for the request's envelope around the params.
     if (bytes > MAX_LOCAL_RUNTIME_RPC_MESSAGE_BYTES - 16 * 1024) {
       throw new RuntimeClientError(
         'invalid_argument',
-        `The import file is too big for one import (${Math.round(bytes / 1024)} KB; the limit is about 1 MB). Split it into smaller files. A later file can point at tasks from an earlier one with keys like LOCAL-12.`
+        `The import file is too big for one import (${Math.round(bytes / 1024)} KB; the limit is about 1 MB). Split it into smaller files. A later file can point at tasks from an earlier one with keys like FOR-12.`
       )
     }
     const response = await context.client.call<TaskImportResult>('fleetTrackers.import', params, {
