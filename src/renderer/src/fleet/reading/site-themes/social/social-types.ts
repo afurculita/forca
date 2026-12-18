@@ -74,6 +74,8 @@ export type SocialWords = {
   shortReply: string
   /** Mute words (FOR-456): "Muted: {{entry}}" */
   muted: string
+  /** "You're caught up · seen at {{time}}" */
+  caughtUp: string
 }
 
 /** The home feed's Following switch: already on, a tab to press, or an address to go to. */
@@ -107,6 +109,10 @@ export type XData = {
   muted: string[]
   /** The newest Following post seen on the last visit, for the caught-up line. */
   seen: { id: string; at: number } | null
+  /** The home visit `seen` was set for: the caught-up line waits for it, so its marks stay put. */
+  seenVisit?: string
+  /** The app's UI language, for the time on the caught-up line (the page cannot read it). */
+  locale?: string
 }
 
 export const EMPTY_X_DATA: XData = { muted: [], seen: null }
@@ -141,6 +147,8 @@ export type SocialMessage =
   | { type: 'beside'; url: string }
   /** Caught-up line: the newest Following post now on screen. */
   | { type: 'seen'; id: string; at: number }
+  /** Caught-up line: a new visit to home began (a fresh load, or back from another page). */
+  | { type: 'visit'; visit: string }
 
 export function isSocialSite(id: string): id is SocialSite {
   return SOCIAL_SITES.some((site) => site === id)
