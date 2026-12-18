@@ -1250,3 +1250,10 @@ The menu bar (tray) menu says Forca, lists the chats that need you (a click open
 | `src/main/tray/system-tray.ts`           | Imports, `forcaTrayMenu(buildTrayMenu(...), opts)` in `setTrayMenu`, and `forcaBrandShown(...)` around the two `baseTooltip` returns         | Wrap upstream's menu and tooltip again.                                                               |
 | `src/main/tray/mac-menu-bar-protocol.ts` | `ForcaTrayAction` in `MenuBarAction`, `sublabel` and `'header'` on `MenuBarItem`, `...FORCA_TRAY_ACTIONS` in `ACTIONS`                       | Re-add; the helper rejects unknown actions, so keep this list and the Swift one the same.             |
 | `native/menu-bar-macos/main.swift`       | `sublabel` on `Item`, the `forca-*` actions in `actions`, menu limit 24 (was 16), `header` rows as section headers, `subtitle` from sublabel | Re-add; keep the action list equal to `FORCA_TRAY_ACTIONS` in `src/shared/fleet/tray/tray-digest.ts`. |
+
+## forca:// links: bare addresses and the sanitizer (FOR-426, fleet/plans/forca-urls.md step 5)
+
+| Upstream file | Our change | If it conflicts |
+| --- | --- | --- |
+| `src/shared/markdown/comment-markdown-remark-plugins.ts` | `remarkForcaLinks` last in `commentMarkdownRemarkPlugins`, plus the import | Re-add the entry and the import. |
+| `src/shared/markdown/comment-markdown-sanitize-schema.ts` | `'forca'` after `'file'` in `protocols.href` | Re-add `'forca'`; without it every forca:// link renders with no address. |
