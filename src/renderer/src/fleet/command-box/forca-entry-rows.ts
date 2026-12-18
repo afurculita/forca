@@ -9,6 +9,8 @@ import type { AgentPickerEntry } from '../../../../shared/agent-launch/picker/ag
 import { withAskAgentRows } from '../new-tab/ask-agent-rows'
 import { withCommandBoxRows, type CommandBoxEntryOption } from './command-box-entry'
 import { runCommandBoxOption, useCommandBoxEntry } from './command-box-entry-row'
+import type { TabAgentLaunchOption } from '@/components/tab-bar/create-entry/tab-agent-launch-options'
+import { sendCommandBoxMessage } from './command-box-composer-store'
 
 export function useForcaEntryRows(
   rows: ActiveOption[],
@@ -36,6 +38,31 @@ export function useForcaEntryRows(
     : withAsks
 }
 
+/**
+ * An "Ask" row from the chat input: the input resolves its message, then the agent launches with
+ * it as the first prompt, and the box closes once the launch is taken.
+ */
+function sendAsk(
+  option: TabAgentLaunchOption,
+  launchAgent: ((option: TabAgentLaunchOption) => boolean | void | Promise<boolean>) | undefined,
+  onDidOpenEntry: (() => void) | undefined
+): boolean {
+  if (!launchAgent || !option.setup) {
+    return false
+  }
+  const setup = option.setup
+  return sendCommandBoxMessage((prompt) => {
+    const accepted = launchAgent({ ...option, setup: { ...setup, prompt } })
+    const done = (ok: boolean | void): boolean => {
+      if (ok !== false) {
+        onDidOpenEntry?.()
+      }
+      return ok !== false
+    }
+    return accepted instanceof Promise ? accepted.then(done) : done(accepted)
+  })
+}
+
 /** Runs a picked command box row; false when it had nothing to do (a hint, an unfinished sum). */
 export function runForcaRow(
   option: CommandBoxEntryOption,
@@ -44,8 +71,12 @@ export function runForcaRow(
     groupId: string
     runOpenEntry: (classification?: TabEntryActionClassification) => void
     onDidOpenEntry?: () => void
+    onLaunchAgentOption?: (option: TabAgentLaunchOption) => boolean | void | Promise<boolean>
   }
 ): boolean {
+  if (option.row.kind === 'ask') {
+    return sendAsk(option.row.option, entry.onLaunchAgentOption, entry.onDidOpenEntry)
+  }
   const outcome = runCommandBoxOption(option, entry, translate)
   if (outcome.kind === 'open-url') {
     entry.runOpenEntry({ kind: 'explicit-url', url: outcome.url })

@@ -15,6 +15,7 @@ import {
 import { AgentSetupInlineContext } from './agent-setup-inline'
 import { START_BOX_LIST_ATTR, watchStartBoxKeys } from './start-box-keys'
 import { restoreStartBoxSearch } from './start-box-search-restore'
+import { useCommandBoxComposer } from '../command-box/command-box-composer-store'
 
 export function StartBoxMenuPortal({
   groupId,
@@ -91,13 +92,25 @@ export function StartBoxMenuPortal({
         target instanceof Element &&
         (target.closest(`[${START_BOX_LIST_ATTR}]`) ||
           target.closest('[data-radix-popper-content-wrapper]') ||
+          // The command box's chat input draws its @ and / menus on the page body.
+          target.closest('[data-focus-behavior="composer-suggestions"]') ||
           useStartBox.getState().anchor?.contains(target))
       ) {
         return
       }
       closeStartBox()
     }
-    const onBlur = (): void => closeStartBox()
+    const onBlur = (): void => {
+      // The command box's chat input opens the file picker for Attach: the window loses focus,
+      // but the focus stays in the box. A click in a page moves the focus to the page.
+      if (
+        useCommandBoxComposer.getState().active &&
+        document.activeElement?.closest(`[${START_BOX_LIST_ATTR}]`)
+      ) {
+        return
+      }
+      closeStartBox()
+    }
     window.addEventListener('pointerdown', onPointerDown, true)
     window.addEventListener('blur', onBlur)
     return () => {

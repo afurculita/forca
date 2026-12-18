@@ -60,13 +60,15 @@ export function PickerListbox({
     }
     let disposed = false
     let seq = 0
+    // Forca fork: the Start box's chat input sits at the top of the sidebar, so its menus open below.
+    const below = anchor.closest('[data-composer-menus-below]') !== null
     // autoUpdate also follows moves with no resize or scroll, like dragging the floating panel.
     const stopAutoUpdate = autoUpdate(anchor, floating, () => {
       seq = seq + 1
       const currentSeq = seq
       void computePosition(anchor, floating, {
         strategy: 'fixed',
-        placement: 'top-start',
+        placement: below ? 'bottom-start' : 'top-start',
         middleware: [
           offset(4),
           size({
