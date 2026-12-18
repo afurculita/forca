@@ -1,8 +1,8 @@
 import type { AppState } from '@/store/types'
 import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import { chatRoomView, findRoomSplit, type ChatRoomPanes } from './chat-room-model'
+import { findRoomSplit, type ChatRoomPanes } from './chat-room-model'
 import { roomRightPanes } from './room-right-panes'
-import { useChatRooms } from './chat-room-store'
+import { isPaneHiddenByScreen } from './screen-state'
 
 /**
  * The layout as drawn while a room fills the window: its split alone, with the split's place in
@@ -30,16 +30,14 @@ export function isHiddenByFilledRoom(
   )
 }
 
-/** Whether a pane is out of sight now because the room on screen fills the window. */
+/** Whether a pane is out of sight now, behind what the screen shows (screen-model.ts). */
 export function isPaneHiddenByRoom(
-  state: Pick<AppState, 'groupsByWorktree' | 'unifiedTabsByWorktree' | 'layoutByWorktree'>,
+  state: Pick<
+    AppState,
+    'groupsByWorktree' | 'unifiedTabsByWorktree' | 'layoutByWorktree' | 'activeGroupIdByWorktree'
+  >,
   worktreeId: string,
   groupId: string
 ): boolean {
-  const rooms = useChatRooms.getState()
-  if (!rooms.filled[worktreeId]) {
-    return false
-  }
-  const view = chatRoomView(state, rooms, worktreeId)
-  return view ? isHiddenByFilledRoom(state.layoutByWorktree[worktreeId], view, groupId) : false
+  return isPaneHiddenByScreen(state, worktreeId, groupId)
 }

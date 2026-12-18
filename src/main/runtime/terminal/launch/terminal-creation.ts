@@ -1,3 +1,5 @@
+// Forca fork: agent terminals open in their chat's room (FOR-448).
+import { fleetOwnedPaneIdentity, inAgentRoom } from '../../../fleet/chat-rooms/agent-homes'
 import {
   admitPairedCreateColors,
   getTerminalViewerColors
@@ -5,13 +7,9 @@ import {
 import { floatingCreateCwd } from '../../../workspaces/paths/floating-workspace-directory'
 import { resolveTerminalPresentation } from './terminal-presentation'
 import { tabListOfPty } from '../../session-tabs/person/person-workspace-target'
-import { inCallerTabGroup } from './caller-pane-placement'
 import { heldTerminalCreate } from '../../session-tabs/person/teammate-workspace-surfaces'
 import { resolveTerminalStartupCwd } from '#shared/shell/launch/terminal-startup-cwd'
-import {
-  allocateTerminalPaneIdentity,
-  materializedStablePaneReply
-} from '../identity/runtime-terminal-pane-identity'
+import { materializedStablePaneReply } from '../identity/runtime-terminal-pane-identity'
 import { migratedPaneRestoreHint } from '../recovery/migrated-pane-restore-cwd'
 import { createIdempotentCallback } from './pty-spawn-commit-callback'
 import { agentLaunchTokenFor, withAgentLaunchToken } from '../../../agent-launch/agent-launch-token'
@@ -55,7 +53,7 @@ export class TerminalCreation {
       opts.terminalViewAttributes,
       opts.colorDevice
     )
-    const presentation = resolveTerminalPresentation(opts)
+    let presentation = resolveTerminalPresentation(opts)
     // Why: this process starts every terminal it can place, so a slow window only delays showing
     // it; a window-made create that timed out here still ran later, and a retry duplicated it.
     if (selector !== undefined) {
@@ -76,7 +74,9 @@ export class TerminalCreation {
       // The workspace it is filed under: a teammate's own for theirs, else the one it runs in.
       const list = tabListOfPty({ worktreeId: workspace.id, holder: agentOpts.holder })
       const saved = this.host.getWorkspaceSession(list)
-      const launchOpts = inCallerTabGroup(saved, list, heldTerminalCreate({ id: list }, agentOpts))
+      // Forca fork: an agent's terminal is made in its chat's room, in the background (FOR-448).
+      const launchOpts = inAgentRoom(saved, list, heldTerminalCreate({ id: list }, agentOpts))
+      presentation = launchOpts.presentation ?? presentation
       const launchStart = this.starts.launchRecords.startNow()
       let cwd = resolveTerminalStartupCwd(workspace.path, launchOpts.cwd) ?? workspace.path
       // The window's latest published active group is where its reveal places the tab.
@@ -91,7 +91,8 @@ export class TerminalCreation {
         groupId,
         initialSize: opts.initialSize
       })
-      let { tabId, leafId, paneKey } = allocateTerminalPaneIdentity(launchOpts)
+      // Forca fork: an agent's terminal is announced to its chat before it is made (FOR-448).
+      let { tabId, leafId, paneKey } = fleetOwnedPaneIdentity(list, launchOpts)
       let preAllocatedHandle =
         launchOpts.preAllocatedHandle ?? this.host.handleForPaneSpawn(paneKey)
       const hint = migratedPaneRestoreHint(this.host.getStore(), workspace, paneKey)

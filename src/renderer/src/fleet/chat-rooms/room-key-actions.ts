@@ -10,21 +10,29 @@ import {
   visitRoomView,
   type RoomHistory
 } from './room-history-model'
-import { roomTree, roomTreeOrder } from './room-tree-model'
-import { workspaceOwners, type ChatKey } from './tab-owner-model'
+import { roomRightPanes } from './room-right-panes'
+import { roomTabRows } from './room-tree-model'
+import { chatOpenTabIds, workspaceOwners, type ChatKey } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
+import { isRoomOnScreen } from './screen-state'
 
 // Forca fork: a room's keys and focus (fleet/plans/room-tree.md, step 5).
 
 function roomOnScreen(): ChatRoomView | null {
   const worktreeId = useAppStore.getState().activeWorktreeId
-  return worktreeId ? currentChatRoomView(worktreeId) : null
+  // A room out of sight (the person's own panes on screen) takes no room keys.
+  return worktreeId && isRoomOnScreen(worktreeId) ? currentChatRoomView(worktreeId) : null
 }
 
+/** The tab selected in the room's focused right-side pane, or in its first one. */
 function shownInRoom(state: AppState, view: ChatRoomView): string | null {
+  const focused = state.activeGroupIdByWorktree[view.worktreeId]
+  const pane =
+    focused && roomRightPanes(state.layoutByWorktree[view.worktreeId], view).includes(focused)
+      ? focused
+      : view.right
   return (
-    state.groupsByWorktree[view.worktreeId]?.find((group) => group.id === view.right)
-      ?.activeTabId ?? null
+    state.groupsByWorktree[view.worktreeId]?.find((group) => group.id === pane)?.activeTabId ?? null
   )
 }
 
@@ -32,16 +40,26 @@ function liveTabIds(state: AppState, worktreeId: string): Set<string> {
   return new Set((state.unifiedTabsByWorktree[worktreeId] ?? []).map((tab) => tab.id))
 }
 
-/** The room's views in sidebar order: the Shared group first, then the tree, each view after its parent. */
+/**
+ * The room's views in sidebar order: the Shared group first, then its tabs flat, pane by pane, in
+ * each tab row's order (fleet/plans/simple-screens.md).
+ */
 export function roomViewOrder(state: AppState, worktreeId: string, chat: ChatKey): string[] {
   const owners = workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId)
+  const live = liveTabIds(state, worktreeId)
   const shared = (state.unifiedTabsByWorktree[worktreeId] ?? [])
     .filter((tab) => Object.hasOwn(owners.shared, tab.id))
     .map((tab) => tab.id)
-  return [...shared, ...roomTreeOrder(roomTree(owners, chat, liveTabIds(state, worktreeId)))]
+  const panes = useChatRooms.getState().panes[worktreeId]
+  const own = roomTabRows(
+    chatOpenTabIds(owners, chat).filter((id) => live.has(id)),
+    state.groupsByWorktree[worktreeId] ?? [],
+    panes ? roomRightPanes(state.layoutByWorktree[worktreeId], panes) : []
+  )
+  return [...shared, ...own.flat()]
 }
 
-/** ⌃Tab and ⌃⇧Tab in a room step through its views in sidebar order. False outside a room. */
+/** ⌃Tab and ⌃⇧Tab in a room step through its tabs in sidebar (and tab row) order. False outside a room. */
 export function stepFleetChatRoomTab(direction: 1 | -1): boolean {
   const view = roomOnScreen()
   if (!view) {

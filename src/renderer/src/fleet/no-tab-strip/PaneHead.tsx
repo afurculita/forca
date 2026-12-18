@@ -3,13 +3,13 @@ import { Columns2, Ellipsis, Plus, X } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
+import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { cn } from '@/lib/class-names'
 import { CollapsedSidebarHeaderSpacer } from '@/app-shell/chrome/CollapsedSidebarHeaderSpacer'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { liveTabTitle } from '../chat-rooms/chat-chips-model'
 import { useTabRunning } from '../chat-rooms/chat-room-status'
 import { KIND_ICONS } from '../chat-rooms/ChatTabChip'
-import type { RoomViewHeadSpace } from '../chat-rooms/RoomViewHead'
 import { closeTabWithSharedToast } from '../chat-rooms/shared-tab-close'
 import { TabIcon } from '../browser/sidebar-tabs/PageIcon'
 import { openStartBox, useStartBox } from '../start-box/start-box-store'
@@ -25,6 +25,16 @@ import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-typ
 const ICON_BUTTON =
   'grid size-5 shrink-0 place-items-center rounded text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring'
 
+/** Where the head's right-side controls must leave room for window or right-sidebar buttons. */
+export type PaneHeadSpace = {
+  isTopEdge: boolean
+  reserveCollapsedSidebarHeaderSpace: boolean
+  reserveClosedExplorerToggleSpace: boolean
+  reservedRightWidth?: number
+  /** The pane's top row is the window's top row (upstream's `isShellTopStrip`). */
+  isShellTopStrip?: boolean
+}
+
 /**
  * Forca fork (fleet/plans/no-tab-strip.md, head B "quiet head"): in place of the tab strip, a slim
  * muted row with the pane's view. Its buttons (+, split, ✦ Ask, ✕) show on hover. A focused pane
@@ -39,7 +49,7 @@ export function PaneHead({
   worktreeId: string
   groupId: string
   isFocused: boolean
-  space: RoomViewHeadSpace
+  space: PaneHeadSpace
 }): React.JSX.Element {
   const t = useTranslate()
   const activeTabId = useAppStoreKey(
@@ -219,6 +229,9 @@ function HeadTitle({
           onBlur={rename.commit}
           onKeyDown={(event) => {
             event.stopPropagation()
+            if (isImeOwnedKeyboardEvent(event)) {
+              return
+            }
             if (event.key === 'Enter') {
               rename.commit()
             } else if (event.key === 'Escape') {

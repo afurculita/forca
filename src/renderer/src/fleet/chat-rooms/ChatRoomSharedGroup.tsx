@@ -22,7 +22,8 @@ export function ChatRoomSharedGroup({
   onSelect
 }: {
   worktreeId: string
-  selected: string | null
+  /** The tab selected in each pane on screen. */
+  selected: ReadonlySet<string>
   onSelect: (tabId: string) => void
 }): React.JSX.Element | null {
   const t = useTranslate()
@@ -86,7 +87,7 @@ export function ChatRoomSharedGroup({
                 depth={1}
                 foldedCount={0}
                 isNew={false}
-                selected={tab.id === selected}
+                selected={selected.has(tab.id)}
                 room
                 onSelect={() => onSelect(tab.id)}
               />

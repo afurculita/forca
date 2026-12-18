@@ -17,9 +17,9 @@ const ICON_BUTTON =
   'grid size-6 shrink-0 place-items-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring'
 
 /**
- * Forca fork (LOCAL-313): a split pane on a room's right side has no tab strip, so its head gets
- * the two things the strip gave it: move the view on screen to another pane, and close the pane
- * (its views move to the pane next to it). Draws nothing while the right side is not split.
+ * Forca fork (LOCAL-313): at the end of a split right-side pane's tab row, move the tab on screen
+ * to another pane, and close the pane (its tabs move to the pane next to it). Draws nothing while
+ * the right side is not split.
  */
 export function RoomPaneButtons({
   view,

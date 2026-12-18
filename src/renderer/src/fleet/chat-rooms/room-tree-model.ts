@@ -1,43 +1,11 @@
 import { chatOpenTabIds, tabParent, type ChatKey, type WorkspaceTabOwners } from './tab-owner-model'
 
 /**
- * A room's views as a tree (fleet/plans/room-tree.md). The chat is the root and is not a node:
- * the top level is what sits right under the chat. Children keep the order they were opened in.
+ * A room's views as a tree (fleet/plans/room-tree.md), for the room map. The chat is the root and
+ * is not a node: the top level is what sits right under the chat. Children keep the order they
+ * were opened in. The sidebar and the tab rows list them flat (roomTabRows).
  */
 export type RoomTreeNode = { tabId: string; at: number; children: RoomTreeNode[] }
-
-/** One row of the folded tree, top to bottom. */
-export type RoomTreeRow =
-  | {
-      kind: 'tab'
-      tabId: string
-      depth: number
-      /** Its children are shown below it. */
-      expanded: boolean
-      /** How many views are folded inside it ("+3"); 0 when expanded or a leaf. */
-      foldedCount: number
-    }
-  | {
-      kind: 'more'
-      /** The level it opens: the parent's tab id, or `ROOM_ROOT_LEVEL` for the top level. */
-      level: string
-      depth: number
-      count: number
-    }
-
-/** Key of the top level (right under the chat) in `openLevels`. */
-export const ROOM_ROOT_LEVEL = ''
-
-export type RoomFoldOptions = {
-  /** Views on screen now. The path to each one is open. */
-  onScreen: readonly string[]
-  /** Views that always show, with the path to them open: running terminals, new views. */
-  keep: ReadonlySet<string>
-  /** How many of the newest views stay visible at each open level. */
-  newest: number
-  /** Levels whose "N more" row was opened, so all their views show. */
-  openLevels: ReadonlySet<string>
-}
 
 /**
  * Builds the tree of a chat's open views. `openTabIds` limits it to tabs still in the strip. A view
@@ -86,83 +54,32 @@ function shownParent(
   return chain.find((id) => inTree.has(id)) ?? null
 }
 
-/**
- * The rows the sidebar shows. Only the paths to the views on screen and to the `keep` views are
- * open. At each open level, those views plus the `newest` ones show; the rest fold into one
- * "N more" row. A shown view that is not on an open path folds its children into "+N".
- */
-export function foldRoomTree(
-  tree: readonly RoomTreeNode[],
-  options: RoomFoldOptions
-): RoomTreeRow[] {
-  const open = new Set<string>()
-  for (const id of [...options.onScreen, ...options.keep]) {
-    const ancestors = roomTabAncestors(tree, id)
-    if (ancestors) {
-      ancestors.forEach((ancestor) => open.add(ancestor))
-      open.add(id)
-    }
-  }
-  const rows: RoomTreeRow[] = []
-  const showLevel = (nodes: readonly RoomTreeNode[], depth: number, level: string): void => {
-    const newest = new Set(
-      [...nodes]
-        .sort((a, b) => b.at - a.at)
-        .slice(0, Math.max(0, options.newest))
-        .map((node) => node.tabId)
-    )
-    const showAll = options.openLevels.has(level)
-    let hidden = 0
-    for (const node of nodes) {
-      if (showAll || open.has(node.tabId) || newest.has(node.tabId)) {
-        showNode(node, depth)
-      } else {
-        hidden += 1
-      }
-    }
-    if (hidden > 0) {
-      rows.push({ kind: 'more', level, depth, count: hidden })
-    }
-  }
-  const showNode = (node: RoomTreeNode, depth: number): void => {
-    const expanded = node.children.length > 0 && open.has(node.tabId)
-    rows.push({
-      kind: 'tab',
-      tabId: node.tabId,
-      depth,
-      expanded,
-      foldedCount: expanded ? 0 : countBelow(node)
-    })
-    if (expanded) {
-      showLevel(node.children, depth + 1, node.tabId)
-    }
-  }
-  showLevel(tree, 0, ROOM_ROOT_LEVEL)
-  return rows
-}
-
-function countBelow(node: RoomTreeNode): number {
-  return node.children.reduce((sum, child) => sum + 1 + countBelow(child), 0)
-}
-
-/** Every view in sidebar order (parent before its children), for ⌃Tab. */
-export function roomTreeOrder(tree: readonly RoomTreeNode[]): string[] {
-  return tree.flatMap((node) => [node.tabId, ...roomTreeOrder(node.children)])
-}
+/** A pane and its tabs in strip order, as the layout keeps them. */
+export type PaneTabOrder = { id: string; tabOrder: readonly string[] }
 
 /**
- * The views above a view, top first, for the breadcrumb. Empty for a view right under the chat;
- * null when the view is not in the tree.
+ * A room's tabs as its sidebar rows list them (fleet/plans/simple-screens.md, "Inside a room"):
+ * flat, one list per pane, each in its pane's tab order, so the rows match the tab rows. The room's
+ * right-side panes come first, in order; tabs in other panes follow; tabs in no pane come last.
+ * Panes with none of the tabs are left out.
  */
-export function roomTabAncestors(tree: readonly RoomTreeNode[], tabId: string): string[] | null {
-  for (const node of tree) {
-    if (node.tabId === tabId) {
-      return []
-    }
-    const below = roomTabAncestors(node.children, tabId)
-    if (below) {
-      return [node.tabId, ...below]
+export function roomTabRows(
+  tabIds: readonly string[],
+  panes: readonly PaneTabOrder[],
+  roomPanes: readonly string[]
+): string[][] {
+  const left = new Set(tabIds)
+  const ordered = [
+    ...roomPanes.flatMap((id) => panes.filter((pane) => pane.id === id)),
+    ...panes.filter((pane) => !roomPanes.includes(pane.id))
+  ]
+  const lists: string[][] = []
+  for (const pane of ordered) {
+    const list = pane.tabOrder.filter((id) => left.delete(id))
+    if (list.length > 0) {
+      lists.push(list)
     }
   }
-  return null
+  const rest = tabIds.filter((id) => left.has(id))
+  return rest.length > 0 ? [...lists, rest] : lists
 }

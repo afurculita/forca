@@ -106,7 +106,7 @@ test('start box in a room: row + aims it, and a dashed row shows where things la
   const page = await newId(beforePage)
   await expect(orcaPage.locator(`[data-chat-room-tree-row="${page}"]`)).toHaveAttribute(
     'data-chat-room-tree-depth',
-    '1',
+    '0',
     T
   )
   // The dashed row goes once the box closes.

@@ -1,80 +1,48 @@
-import { useCallback, useMemo, useState } from 'react'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useMemo } from 'react'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import { tabAgentState } from './chat-room-status'
 import { useChatRooms } from './chat-room-store'
-import { foldRoomTree, roomTree, type RoomTreeRow } from './room-tree-model'
-import { workspaceOwners, type ChatKey } from './tab-owner-model'
+import { roomRightPanes } from './room-right-panes'
+import { roomTabRows } from './room-tree-model'
+import { workspaceOwners, type WorkspaceTabOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
 
-/** How many of the newest views stay visible at each open level (fleet/plans/room-tree.md). */
-const NEWEST_SIBLINGS = 2
-
 export type RoomTreeRows = {
-  rows: RoomTreeRow[]
+  /** One list of tab ids per pane, each in its tab row's order. */
+  panes: string[][]
   /** Views the agent opened that the person has not looked at yet. */
   newIds: ReadonlySet<string>
-  /** Shows every view of a level folded into "N more". */
-  openLevel: (level: string) => void
+}
+
+/** An agent opened this tab and the person has not looked at it yet: it gets the blue dot. */
+export function isNewAgentTab(owners: WorkspaceTabOwners, tab: Tab): boolean {
+  return owners.links[tab.id]?.by === 'agent' && tab.lastFocusedAt === undefined
 }
 
 /**
- * The sidebar rows of a chat's views, folded around the views on screen: the one selected (or,
- * when the room is not on screen, the last view it showed) and each pane's own view. Running
- * terminals and new views always show.
+ * The sidebar rows of a chat's views (fleet/plans/simple-screens.md, "Inside a room"): flat and in
+ * the same order as the tab rows, one list per pane. No tree and no "N more".
  */
-export function useRoomTreeRows(
-  worktreeId: string,
-  chat: ChatKey,
-  listed: readonly Tab[],
-  selected: string | null
-): RoomTreeRows {
+export function useRoomTreeRows(worktreeId: string, listed: readonly Tab[]): RoomTreeRows {
   const owners = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId))
-  const lastTabId = useChatRooms((s) => s.rooms[chat]?.lastTabId ?? null)
-  // A string, so the selector's answer compares by value and only changes when the set does.
-  const runningKey = useAppStoreKey('agentStatusByPaneKey', (statuses) =>
-    listed
-      .filter((tab) => tab.contentType === 'terminal' && tabAgentState(statuses, tab) === 'working')
-      .map((tab) => tab.id)
+  const roomPanes = useChatRooms((s) => s.panes[worktreeId])
+  // A string, so the selector's answer compares by value and only changes when the order does.
+  const key = useAppStoreFields(['groupsByWorktree', 'layoutByWorktree'], (state) => {
+    const right = roomPanes
+      ? roomRightPanes(state.layoutByWorktree[worktreeId], roomPanes)
+      : ([] as string[])
+    return roomTabRows(
+      listed.map((tab) => tab.id),
+      state.groupsByWorktree[worktreeId] ?? [],
+      right
+    )
+      .map((list) => list.join('\t'))
       .join('\n')
-  )
-  // The view each pane shows: on screen, so never folded away (a room's bottom pane, a split).
-  const paneViewsKey = useAppStoreKey('groupsByWorktree', (groups) =>
-    (groups[worktreeId] ?? [])
-      .map((group) => group.activeTabId)
-      .filter((id): id is string => !!id)
-      .join('\n')
-  )
-  const [openLevels, setOpenLevels] = useState<ReadonlySet<string>>(() => new Set())
+  })
+  const panes = useMemo(() => (key ? key.split('\n').map((list) => list.split('\t')) : []), [key])
   const newIds = useMemo(
-    () =>
-      new Set(
-        listed
-          .filter((tab) => owners.links[tab.id]?.by === 'agent' && tab.lastFocusedAt === undefined)
-          .map((tab) => tab.id)
-      ),
+    () => new Set(listed.filter((tab) => isNewAgentTab(owners, tab)).map((tab) => tab.id)),
     [listed, owners]
   )
-  const tree = useMemo(
-    () => roomTree(owners, chat, new Set(listed.map((tab) => tab.id))),
-    [owners, chat, listed]
-  )
-  const shown = selected ?? lastTabId
-  const rows = useMemo(
-    () =>
-      foldRoomTree(tree, {
-        onScreen: [
-          ...new Set([...(shown ? [shown] : []), ...paneViewsKey.split('\n').filter(Boolean)])
-        ],
-        keep: new Set([...newIds, ...runningKey.split('\n').filter(Boolean)]),
-        newest: NEWEST_SIBLINGS,
-        openLevels
-      }),
-    [tree, shown, paneViewsKey, newIds, runningKey, openLevels]
-  )
-  const openLevel = useCallback(
-    (level: string) => setOpenLevels((current) => new Set([...current, level])),
-    []
-  )
-  return { rows, newIds, openLevel }
+  return { panes, newIds }
 }

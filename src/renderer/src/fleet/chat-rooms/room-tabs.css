@@ -1,0 +1,18 @@
+/* Forca fork: the blue "new, an agent opened it" dot on a room's tab, the same dot its sidebar row
+   shows (fleet/plans/simple-screens.md). It goes when the person looks at the tab. */
+
+.terminal-tab-strip > [data-room-new] {
+  position: relative;
+}
+
+.terminal-tab-strip > [data-room-new]::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  inset-inline-start: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-activity-bell-dot);
+  pointer-events: none;
+}

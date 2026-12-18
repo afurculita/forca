@@ -6,7 +6,10 @@ import type { Page } from '@stablyai/playwright-test'
 declare global {
   // oxlint-disable-next-line typescript-eslint/consistent-type-definitions -- declaration merging requires interface
   interface Window {
-    __forcaChatRooms?: { setChatRoomMode: (chat: string, on: boolean) => void }
+    __forcaChatRooms?: {
+      setChatRoomMode: (chat: string, on: boolean) => void
+      ownerOf: (worktreeId: string, tabId: string) => { chat: string; by: string } | null
+    }
   }
 }
 

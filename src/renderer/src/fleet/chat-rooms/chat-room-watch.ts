@@ -20,6 +20,7 @@ import {
 import { useChatRooms } from './chat-room-store'
 import { trackRoomPanes } from './room-panes-watch'
 import { roomRightPanes } from './room-right-panes'
+import { settleScreens } from './screen-watch'
 import { registerLooseViewWatch, settleLooseView } from './room-loose-view'
 import { settleRoomTabs } from './room-tab-homes'
 import { findOwnTab } from './workspace-tabs'
@@ -124,24 +125,6 @@ function roomChatNeedingLayout(state: AppState): { worktreeId: string; tabId: st
   return view?.chatTabId === tab.id ? null : { worktreeId, tabId: tab.id }
 }
 
-/**
- * A room fills the window until the person goes to a tab in a pane outside the room (the sidebar,
- * Back, a pane shortcut): then every pane shows again.
- */
-function unfillWhenFocusLeaves(state: AppState, rooms: ReturnType<typeof useChatRooms.getState>) {
-  const worktreeId = state.activeWorktreeId
-  const panes = worktreeId ? rooms.panes[worktreeId] : undefined
-  if (!worktreeId || !panes || !rooms.filled[worktreeId]) {
-    return
-  }
-  const focused = state.activeGroupIdByWorktree[worktreeId]
-  // The room's own panes (its bottom pane and other splits on its right side) are still the room.
-  const inside = new Set([panes.left, ...roomRightPanes(state.layoutByWorktree[worktreeId], panes)])
-  if (focused && !inside.has(focused)) {
-    rooms.setFilled(worktreeId, false)
-  }
-}
-
 // What the room watch reads from the state before a change; it wakes only when one of these changes.
 type RoomWatchState = Pick<
   AppState,
@@ -172,8 +155,9 @@ function onStateChanged(state: AppState, previous: RoomWatchState): void {
   }
   // Each room's own splits follow the layout first, so the views below see the right panes.
   trackRoomPanes(state, previous)
+  // What the screen shows changes only on purpose; focus moving between panes never changes it.
+  settleScreens(state, previous)
   const rooms = useChatRooms.getState()
-  unfillWhenFocusLeaves(state, rooms)
   for (const worktreeId of Object.keys(rooms.panes)) {
     const view = chatSideView(state, rooms, worktreeId)
     if (!view) {

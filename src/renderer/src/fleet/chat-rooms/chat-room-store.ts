@@ -23,9 +23,6 @@ type ChatRoomState = ChatRoomData & {
   setMapFor: (worktreeId: string | null) => void
   /** Window only: chats the person turned into a room or a chat, saved entry or not. */
   decided: Partial<Record<ChatKey, true>>
-  /** Window only: workspaces whose room fills the window, its other panes out of sight. */
-  filled: Partial<Record<string, true>>
-  setFilled: (worktreeId: string, on: boolean) => void
   /**
    * Window only: workspaces whose room shows one side alone: the chat (its view hidden) or the
    * view (filling the room's space). fleet/plans/room-tree.md, step 4.
@@ -89,7 +86,6 @@ export const useChatRooms = create<ChatRoomState>((set, get) => {
     mapFor: null,
     setMapFor: (worktreeId) => set({ mapFor: worktreeId }),
     decided: {},
-    filled: {},
     sideOnly: {},
     setSideOnly: (worktreeId, side) => {
       if ((get().sideOnly[worktreeId] ?? null) === side) {
@@ -102,18 +98,6 @@ export const useChatRooms = create<ChatRoomState>((set, get) => {
         delete sideOnly[worktreeId]
       }
       set({ sideOnly })
-    },
-    setFilled: (worktreeId, on) => {
-      if (!!get().filled[worktreeId] === on) {
-        return
-      }
-      const filled = { ...get().filled }
-      if (on) {
-        filled[worktreeId] = true
-      } else {
-        delete filled[worktreeId]
-      }
-      set({ filled })
     },
     setOn: (chat, on) => {
       if (!get().decided[chat]) {

@@ -74,7 +74,7 @@ function joinChatRoom(
   useChatTabOwners.getState().link(worktreeId, pageTabId, chat, 'agent')
   useChatRooms.getState().setOn(chat, true)
   if (arrangeNow({ pageOnScreen, chatOnScreen })) {
-    arrangeChatRoom(worktreeId, chatTabId)
+    arrangeChatRoom(worktreeId, chatTabId, { show: false })
     if (!keepShown) {
       showPageInRoom(worktreeId, chat, pageTabId)
     }

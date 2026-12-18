@@ -33,6 +33,14 @@ function stringField(value: unknown, key: string): string | undefined {
   return typeof field === 'string' && field.length > 0 ? field : undefined
 }
 
+/** The owner ids a call's raw params carry (schemas drop unknown fields), or null. */
+export function fleetTabOwnerOfRawParams(rawParams: unknown): FleetTabOwnerIds | null {
+  return pickFleetTabOwnerIds({
+    ownerAgentSessionId: stringField(rawParams, 'ownerAgentSessionId'),
+    ownerTabId: stringField(rawParams, 'ownerTabId')
+  })
+}
+
 /**
  * Seam after every RPC answer: `files.open`, `files.openDiff` and `terminal.create` called by a
  * chat (the CLI sends its ids, see `fleetTabOwnerParams`) tell the window which chat opened the
@@ -42,14 +50,7 @@ export function noteFleetRpcTabOwner(method: string, result: unknown, rawParams:
   if (method !== 'files.open' && method !== 'files.openDiff' && method !== 'terminal.create') {
     return
   }
-  const owner: FleetTabOwnerIds = {
-    ...(stringField(rawParams, 'ownerAgentSessionId')
-      ? { ownerAgentSessionId: stringField(rawParams, 'ownerAgentSessionId') }
-      : {}),
-    ...(stringField(rawParams, 'ownerTabId')
-      ? { ownerTabId: stringField(rawParams, 'ownerTabId') }
-      : {})
-  }
+  const owner = fleetTabOwnerOfRawParams(rawParams) ?? {}
   if (method === 'terminal.create') {
     const terminal: unknown =
       result !== null && typeof result === 'object' ? Reflect.get(result, 'terminal') : undefined
@@ -71,11 +72,20 @@ export function noteFleetRpcTabOwner(method: string, result: unknown, rawParams:
   }
 }
 
-function noteFleetOpenedTab(params: FleetTabOwnerIds, opened: FleetOpenedTab): void {
+/** Before an agent's tab is made: the window links the tab to its chat the moment it lands. */
+export function noteFleetComingTab(params: FleetTabOwnerIds, opened: FleetOpenedTab): void {
+  noteFleetOpenedTab(params, opened, true)
+}
+
+function noteFleetOpenedTab(
+  params: FleetTabOwnerIds,
+  opened: FleetOpenedTab,
+  coming = false
+): void {
   const owner = pickFleetTabOwnerIds(params)
   if (sink && owner) {
     try {
-      sink({ ...owner, ...opened, at: Date.now() })
+      sink({ ...owner, ...opened, at: Date.now(), ...(coming ? { coming: true as const } : {}) })
     } catch {
       // The tab is already made; a failed note must never fail the CLI call.
     }
