@@ -52,6 +52,7 @@ type SpacesState = SpacesSaved & {
   unpinFromDock: (spaces: readonly SpaceId[], id: SpaceId) => void
   setFinishedAfterMs: (ms: number) => void
   setSwipeOn: (on: boolean) => void
+  setSidebarOnlyTabs: (on: boolean) => void
   setSleepAfter: (value: SleepAfter) => void
   setNeedsYou: (on: boolean) => void
   setLinksIn: (linksIn: SpacesSaved['linksIn']) => void
@@ -65,7 +66,7 @@ type SpacesState = SpacesSaved & {
 
 function saved(state: SpacesState): SpacesSaved {
   const { on, docked, lastWorktree, sleepAfter, needsYou, finishedAfterMs, swipeOn } = state
-  const { foldedGroups, linksIn, chatSort, sheetView } = state
+  const { foldedGroups, linksIn, chatSort, sheetView, sidebarOnlyTabs } = state
   return {
     on,
     docked,
@@ -74,6 +75,7 @@ function saved(state: SpacesState): SpacesSaved {
     needsYou,
     finishedAfterMs,
     swipeOn,
+    sidebarOnlyTabs,
     foldedGroups,
     linksIn,
     chatSort,
@@ -128,6 +130,7 @@ export const useSpaces = create<SpacesState>((set, get) => {
     unpinFromDock: (spaces, id) => update({ docked: unpinFromDock(get().docked, spaces, id) }),
     setFinishedAfterMs: (finishedAfterMs) => update({ finishedAfterMs }),
     setSwipeOn: (swipeOn) => update({ swipeOn }),
+    setSidebarOnlyTabs: (sidebarOnlyTabs) => update({ sidebarOnlyTabs }),
     setSleepAfter: (sleepAfter) => update({ sleepAfter }),
     setNeedsYou: (needsYou) => update({ needsYou }),
     setLinksIn: (linksIn) => update({ linksIn }),

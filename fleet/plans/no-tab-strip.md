@@ -1,0 +1,83 @@
+# Plan: every workspace switches tabs from the sidebar (no tab strip)
+
+Status: approved 2026-12-18. Head: variant B, the quiet head. Task: LOCAL-317 (goal g-ddc1a0f7, room tree).
+
+Decided 2026-12-16 (LOCAL-315): normal workspaces lose the tab strip too, so the app has one way
+to switch tabs: the sidebar. Rooms already work this way (`room-tree.md`, steps 4 and 8).
+
+## What the strip does today, and what replaces it
+
+Paths are under `src/renderer/src/`.
+
+| Today, in the strip                                                                                | After                                                                                                                                                                 |
+| -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Click a tab to show it                                                                             | The sidebar: Tabs list and each chat's tree. ⌃Tab overlay stays.                                                                                                      |
+| ✕ on a tab, middle-click                                                                           | ✕ on the pane's head and on the sidebar row. ⌘W stays.                                                                                                                |
+| "+" new-tab menu                                                                                   | The sidebar Start box (already there). The head's + aims it at this pane, as in rooms.                                                                                |
+| Tab right-click menu (pin, rename, colour, split, window, share, export, containers, keep loaded…) | The same menu on the head's ⋯ and on a right-click of the head. The sidebar row menu keeps its own.                                                                   |
+| Double-click to rename, ⌘R                                                                         | Double-click the head's title. ⌘R opens the head's rename.                                                                                                            |
+| Drag a tab: reorder, to another pane, to a pane edge (new split), out of the window                | Drag a sidebar row onto a pane ("Move here") or onto a pane's edge (new split). Out of the window: the row menu's "Move to window". No manual order (see question 4). |
+| Pane "⋯" menu (move group to window, tabs in this pane, close split pane)                          | The head's ⋯, below the tab's items.                                                                                                                                  |
+| Fork strip buttons (allowed kinds, ✦ Ask), window chips                                            | On the head, right side.                                                                                                                                              |
+| Ctrl+1–9, ⌘⇧[ ], ⌘⌥[ ] (strip order)                                                               | Follow sidebar order. `tab.moveLeft/Right` (unbound) hidden.                                                                                                          |
+| Window drag area                                                                                   | The head is a drag area, as the room head is.                                                                                                                         |
+
+The head is `RoomViewHead.tsx` made general: the view's icon and title (with the path from its
+parent when it has one), then ✕, +, split, ✦ Ask and ⋯. One head per pane. A pane split in two
+shows two heads.
+
+## Not changed
+
+- The floating terminal panel keeps its strip. It is its own window-like panel.
+- The sidebar Start box keeps its hidden strip (`fleet/start-box/StartBoxHiddenStrip.tsx`). It
+  only borrows the "+" menu and draws nothing.
+- Rooms: no change. They already have heads.
+
+## Code that reads the strip and must move
+
+- The "New agents start here" tour points at the "+" (`contextual-tours.ts:95`, required to
+  start). Point it at the Start box.
+- Title bar colour (`app-shell/chrome/sync-title-bar-overlay-colors.ts:259`) and split handles
+  (`pane-resize/PaneSplitResizeHandle.tsx:20,72`) look for `[data-tab-group-strip-id]`. The head
+  carries the same attribute.
+- Terminal pane detach onto a strip (`terminal-tab-strip-drop-target.ts`): detaching drops onto
+  a head instead.
+- `fleet/huecode/use-forca-tab-lens.ts` looks for the active pill. It reads the head instead.
+- e2e tests that click strip pills (`[data-tab-id]`). A shared helper shows a tab from the
+  sidebar, and the tests use it. Upstream tests run with the strip (see question 2).
+
+## Steps
+
+Each step ships on its own, behind a setting, and keeps the app working.
+
+1. **The head for every pane.** Make `RoomViewHead` general (`ViewHead`). With the setting on,
+   every pane of a normal workspace draws it instead of `TabGroupHeaderStrip`
+   (`components/tab-group/TabGroupPanel.tsx`, the same seam rooms use). ✕, + and ✦ Ask work.
+   e2e: switch from the sidebar, close from the head.
+   - Built 2026-12-18: `fleet/no-tab-strip/PaneHead.tsx` (head B), drawn by
+     `useChatRoomStripCover` when `useSidebarOnlyTabs` is true (main window, Spaces on, setting on;
+     not the floating panel or a teammate's workspace). The top pane's head keeps the title-bar
+     height for the window buttons; lower split panes get the 26 px row. Its split button opens
+     the new pane's landing. The setting is `sidebarOnlyTabs` in the spaces store, with a switch in
+     Settings › Workspaces. e2e: `pane-head.spec.ts`. `turnSpacesOn` keeps the strip unless a spec
+     asks for `sidebarOnlyTabs`.
+2. **Menus and rename.** The head's ⋯ and right-click show the tab's own menu (terminal, editor
+   or browser kind) plus the pane items. Double-click and ⌘R rename. e2e: pin, rename, close
+   split pane from the head.
+3. **Drag from the sidebar into panes.** `RoomPaneDropZones` grows to normal workspaces, and
+   gains edge bands that make a new split. The head can be dragged too. e2e: move a tab to
+   another pane and to a new split.
+4. **Keys and the moved code.** Ctrl+1–9 and next/previous follow sidebar order. Tour, title bar
+   colour, split handles, pane detach and the tab lens read the head. e2e for the keys.
+5. **Turn it on.** Set the default (question 2). Check every step by hand in the running app.
+
+## Decided (2026-12-18)
+
+1. **Spaces off:** the strip stays. It goes only when Spaces is on, where the sidebar lists every
+   tab.
+2. **Rollout:** a setting "Switch tabs from the sidebar only", on by default (with Spaces on).
+   Upstream e2e tests run with it off.
+3. **The head's look:** variant B, the quiet head (`no-tab-strip-mockups/index.html`). A 26 px
+   muted row: the view's icon and title, with buttons (+, split, ✦ Ask, ⋯, ✕) shown on hover. The
+   focused pane gets a thin blue line under its head. Rooms keep their own head for now.
+4. **Tab order:** no manual order for now. The Tabs list keeps its order, and Ctrl+1–9 follow it.

@@ -21,6 +21,7 @@ describe('parseSpacesSaved', () => {
         needsYou: false,
         finishedAfterMs: -1,
         swipeOn: false,
+        sidebarOnlyTabs: false,
         foldedGroups: ['g1', 4],
         chatSort: 'sideways'
       })
@@ -32,6 +33,7 @@ describe('parseSpacesSaved', () => {
       needsYou: false,
       finishedAfterMs: DAY_MS,
       swipeOn: false,
+      sidebarOnlyTabs: false,
       foldedGroups: ['g1'],
       linksIn: 'space',
       chatSort: 'attention',

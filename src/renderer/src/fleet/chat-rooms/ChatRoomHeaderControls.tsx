@@ -31,6 +31,8 @@ import { useChatRooms } from './chat-room-store'
 import { tabAgentPaneKey } from './chat-room-status'
 import { useChatRoomView, useRoomRightPanes } from './use-chat-room-view'
 import { RoomViewHead } from './RoomViewHead'
+import { PaneHead } from '../no-tab-strip/PaneHead'
+import { useSidebarOnlyTabs } from '../no-tab-strip/use-sidebar-only-tabs'
 import { ChatRoomBackChip } from './quick-chat/ChatRoomBackChip'
 import { RoomBottomPaneMenuItem } from './RoomBottomPaneMenuItem'
 import './room-chat-header.css'
@@ -272,6 +274,7 @@ type StripProps = {
   reserveCollapsedSidebarHeaderSpace: boolean
   reserveClosedExplorerToggleSpace: boolean
   reservedRightWidth?: number
+  isFocused?: boolean
 }
 
 /**
@@ -284,8 +287,20 @@ export function useChatRoomStripCover(props: StripProps): React.ReactNode {
   const view = useChatRoomView(props.worktreeId)
   const sidebarOpen = useAppStoreKey('sidebarOpen')
   const rightPanes = useRoomRightPanes(props.worktreeId, view)
+  const sidebarOnly = useSidebarOnlyTabs(props.worktreeId)
   if (view && rightPanes.includes(props.groupId)) {
     return <RoomViewHead view={view} groupId={props.groupId} space={props} />
+  }
+  // Not a room: with tabs switched from the sidebar only, a quiet head (no-tab-strip.md).
+  if (!view && sidebarOnly) {
+    return (
+      <PaneHead
+        worktreeId={props.worktreeId}
+        groupId={props.groupId}
+        isFocused={props.isFocused === true}
+        space={props}
+      />
+    )
   }
   if (view?.left !== props.groupId) {
     return null

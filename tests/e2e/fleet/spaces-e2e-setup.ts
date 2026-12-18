@@ -26,6 +26,7 @@ type SpacesHook = {
       docked?: string[] | null
       chatFilter?: ChatFilter | null
       linksIn?: 'space' | 'window'
+      sidebarOnlyTabs?: boolean
     }) => void
   }
   sleepNow: (now: number) => Promise<string[]>
@@ -121,7 +122,15 @@ export async function bottomLeft(
   return { x: 0, y: bottom - height, width: 560, height }
 }
 
-export async function turnSpacesOn(page: Page): Promise<void> {
+/** `sidebarOnlyTabs`: panes show the quiet head instead of a tab strip (no-tab-strip.md). Off by
+ *  default here, so specs written for the strip keep it. */
+export async function turnSpacesOn(
+  page: Page,
+  options: { sidebarOnlyTabs?: boolean } = {}
+): Promise<void> {
+  await page.evaluate((on) => {
+    window.__forcaSpaces?.store.setState({ sidebarOnlyTabs: on })
+  }, options.sidebarOnlyTabs === true)
   // Upstream's setup-script card sits over the bottom of the sidebar, where the dock is.
   await dismissSetupScriptPrompts(page)
   // Toasts sit over the bottom of the left sidebar since 4d89e987b, so the Claude theme offer

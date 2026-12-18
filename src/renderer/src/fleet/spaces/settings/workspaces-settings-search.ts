@@ -56,6 +56,18 @@ export const getWorkspacesSettingsEntriesByKey = createLocalizedCatalog(
         ),
         keywords: [...translateSearchKeyword('fleet.spaces.settings.searchGesture', 'gesture')]
       },
+      sidebarOnlyTabs: {
+        targetSectionId: 'workspaces-sidebar-only-tabs',
+        title: translate(
+          'fleet.spaces.settings.sidebarOnlyTabs',
+          'Switch tabs from the sidebar only'
+        ),
+        description: translate(
+          'fleet.spaces.settings.sidebarOnlyTabsDescription',
+          'Panes show a slim head instead of a tab strip. Tabs are listed in the sidebar.'
+        ),
+        keywords: [...translateSearchKeyword('fleet.spaces.settings.searchTabStrip', 'tab strip')]
+      },
       needsYou: {
         targetSectionId: 'workspaces-needs-you',
         title: translate('fleet.spaces.settings.needsYou', 'Show chats that need you'),

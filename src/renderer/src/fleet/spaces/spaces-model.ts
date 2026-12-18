@@ -45,6 +45,8 @@ export type SpacesSaved = {
   finishedAfterMs: number
   /** A two-finger swipe over the sidebar changes space. */
   swipeOn: boolean
+  /** Tabs are switched from the sidebar only: each pane shows a quiet head, not a tab strip. */
+  sidebarOnlyTabs: boolean
   /** Project groups folded in the spaces tree. */
   foldedGroups: string[]
   /** Links from other apps open as a tab in the current space, or in the link window. */
@@ -63,6 +65,7 @@ export const DEFAULT_SPACES: SpacesSaved = {
   needsYou: true,
   finishedAfterMs: DAY_MS,
   swipeOn: true,
+  sidebarOnlyTabs: true,
   foldedGroups: [],
   linksIn: 'space',
   chatSort: 'attention',
@@ -109,6 +112,7 @@ export function parseSpacesSaved(value: unknown): SpacesSaved {
         ? finished
         : DEFAULT_SPACES.finishedAfterMs,
     swipeOn: value.swipeOn !== false,
+    sidebarOnlyTabs: value.sidebarOnlyTabs !== false,
     foldedGroups: Array.isArray(value.foldedGroups)
       ? value.foldedGroups.filter((id): id is string => typeof id === 'string')
       : [],
