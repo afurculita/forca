@@ -1,9 +1,5 @@
 import { ipcRenderer, type IpcRendererEvent } from 'electron'
-import {
-  FLEET_LINK_CHANNELS,
-  type FleetApi,
-  type FleetLinkWindowState
-} from '../../shared/fleet/link-window-types'
+import type { FleetApi } from '../../shared/fleet/link-window-types'
 import { FORCA_ICON_CHANNELS } from '../../shared/fleet/forca-icon'
 import { fleetFocusApi } from './fleet-focus-api'
 import { fleetMiniPlayerApi } from './fleet-mini-player-api'
@@ -66,9 +62,9 @@ import type { LinkSender } from '../../shared/fleet/link-routing'
 import { fleetLinkRoutingApi } from './fleet-link-routing-api'
 import { relayServerApi } from './relay-server-api'
 import { forcaUrlApi } from './forca-url-api'
+import { fleetTrayApi } from './fleet-tray-api'
+import { fleetLinkApi } from './fleet-link-api'
 import type { HistorySwipeUpdate } from '../../shared/history-swipe/history-swipe-gesture'
-
-const channels = FLEET_LINK_CHANNELS
 
 export const fleetApi: FleetApi = {
   chatNaming: {
@@ -278,25 +274,10 @@ export const fleetApi: FleetApi = {
     getDesign: () => ipcRenderer.invoke(FORCA_ICON_CHANNELS.getDesign),
     apply: (design, png) => ipcRenderer.invoke(FORCA_ICON_CHANNELS.apply, design, png)
   },
-  link: {
-    getState: () => ipcRenderer.invoke(channels.getState),
-    onState: (listener) => {
-      const handler = (_event: IpcRendererEvent, state: FleetLinkWindowState): void =>
-        listener(state)
-      ipcRenderer.on(channels.state, handler)
-      return () => ipcRenderer.removeListener(channels.state, handler)
-    },
-    listWorkspaces: () => ipcRenderer.invoke(channels.listWorkspaces),
-    send: (workspaceId) => ipcRenderer.invoke(channels.send, workspaceId),
-    openInSystemBrowser: () => ipcRenderer.invoke(channels.openInSystemBrowser),
-    copyUrl: () => ipcRenderer.invoke(channels.copyUrl),
-    setPickerOpen: (open) => ipcRenderer.invoke(channels.setPickerOpen, open),
-    goBack: () => ipcRenderer.invoke(channels.goBack),
-    goForward: () => ipcRenderer.invoke(channels.goForward),
-    reload: () => ipcRenderer.invoke(channels.reload),
-    close: () => ipcRenderer.invoke(channels.close)
-  },
+  link: fleetLinkApi,
+
   linkRouting: fleetLinkRoutingApi,
   relayServer: relayServerApi,
-  forcaUrl: forcaUrlApi
+  forcaUrl: forcaUrlApi,
+  tray: fleetTrayApi
 }

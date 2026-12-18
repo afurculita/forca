@@ -1240,3 +1240,13 @@ right under it, or shows a sound pill near the top of the screen. ⌥⇧⌘P ope
 | `src/renderer/src/components/comment-markdown/comment-markdown-element-renderers.tsx` | In `handleMarkdownAnchorClick`, `if (openForcaLinkClick(event, href)) return` after `stopPropagation()`, plus the import | Re-add both. |
 | `src/main/window/security/privileged-window-navigation.ts` | `openForcaLinkFromWindow(url)` first in `setWindowOpenHandler` (deny) and in `will-navigate` after the own-document check (preventDefault), plus the import | Re-add both checks and the import. |
 | `src/cli/skills/bundled-skill-guides.ts` | Generated from the guide's `## Links to places in Forca` section | Run `pnpm run generate:bundled-skill-guides`. |
+
+## Menu bar menu: Forca name, Needs you, quick actions
+
+The menu bar (tray) menu says Forca, lists the chats that need you (a click opens the chat), shows how many agents work, and adds New Chat, Go to… and Tasks. The window sends the list (`src/renderer/src/fleet/tray/`); main builds the menu (`src/main/fleet/tray/`).
+
+| Upstream file                            | Seam                                                                                                                                         | On conflict                                                                                           |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `src/main/tray/system-tray.ts`           | Imports, `forcaTrayMenu(buildTrayMenu(...), opts)` in `setTrayMenu`, and `forcaBrandShown(...)` around the two `baseTooltip` returns         | Wrap upstream's menu and tooltip again.                                                               |
+| `src/main/tray/mac-menu-bar-protocol.ts` | `ForcaTrayAction` in `MenuBarAction`, `sublabel` and `'header'` on `MenuBarItem`, `...FORCA_TRAY_ACTIONS` in `ACTIONS`                       | Re-add; the helper rejects unknown actions, so keep this list and the Swift one the same.             |
+| `native/menu-bar-macos/main.swift`       | `sublabel` on `Item`, the `forca-*` actions in `actions`, menu limit 24 (was 16), `header` rows as section headers, `subtitle` from sublabel | Re-add; keep the action list equal to `FORCA_TRAY_ACTIONS` in `src/shared/fleet/tray/tray-digest.ts`. |
