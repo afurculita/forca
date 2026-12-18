@@ -188,7 +188,7 @@ function newRoomPanes(
 export function arrangeChatRoom(
   worktreeId: string,
   chatTabId: string,
-  { show = true }: { show?: boolean } = {}
+  { show = true, select, done }: { show?: boolean; select?: string; done?: () => void } = {}
 ): void {
   const state = useAppStore.getState()
   const chatTab = findTab(state, worktreeId, chatTabId)
@@ -231,6 +231,11 @@ export function arrangeChatRoom(
       .getState()
       .activateTab(chatTabId, show ? { worktreeId } : { worktreeId, recordFocus: false })
     showChatRoomSide(worktreeId)
+    // A tab in another part of the room is selected there once the room is back.
+    if (select && findTab(useAppStore.getState(), worktreeId, select)?.groupId !== right) {
+      useAppStore.getState().activateTab(select, { worktreeId })
+    }
+    done?.()
   })
 }
 
@@ -289,10 +294,15 @@ export function selectChatRoomTab(worktreeId: string, chatTabId: string, tabId: 
   // The room comes on screen (or gathers its tabs) and then shows this tab, its last-used one.
   const chatTab = findTab(state, worktreeId, chatTabId)
   const chat = chatTab ? chatKeyForTab(chatTab) : null
-  if (chat) {
-    useChatRooms.getState().setLastTab(chat, tabId)
-    arrangeChatRoom(worktreeId, chatTabId)
+  if (!chat) {
+    return
   }
+  // The room's main right pane remembers its last tab; a tab in another part is selected there.
+  const parts = view ? roomRightPanes(state.layoutByWorktree[worktreeId], view) : ([] as string[])
+  if (!groupId || !parts.includes(groupId) || groupId === view?.right) {
+    useChatRooms.getState().setLastTab(chat, tabId)
+  }
+  arrangeChatRoom(worktreeId, chatTabId, { select: tabId })
 }
 
 /** The tree shortcut: opens or closes the tree of the room on screen. False outside a room. */

@@ -6,6 +6,8 @@ import { leafPath } from '../splits/split-geometry'
 import { currentChatRoomView } from './chat-room-actions'
 import type { ChatRoomView } from './chat-room-model'
 import { useRoomBottomPane } from './room-bottom-pane-store'
+import { roomPartsNow } from './room-parts'
+import { canAddRoomPart } from './room-parts-model'
 import { roomBottomPaneState } from './room-right-panes'
 
 /** How much of the right side the pane above a new bottom pane keeps. */
@@ -13,14 +15,20 @@ const BOTTOM_PANE_TOP_RATIO = 0.7
 
 /**
  * Splits the room's right pane down for a bottom pane, the top keeping most of the height. The
- * new pane's id, or null. It is an ordinary right-side pane: filtered to the room, with its own
- * shared section, and (made while this room is on screen) one of its own splits.
+ * new pane's id, or null (also when the room has three parts already). It is an ordinary
+ * right-side pane: filtered to the room, with its own shared section, and (made while this room is
+ * on screen) one of its own splits.
  */
 export function makeRoomBottomSplit(
   view: ChatRoomView,
   ratio = BOTTOM_PANE_TOP_RATIO
 ): string | null {
   const { worktreeId } = view
+  // A room has at most three parts.
+  const room = roomPartsNow(useAppStore.getState(), worktreeId)
+  if (room && !canAddRoomPart(room.parts)) {
+    return null
+  }
   const groupId = useAppStore
     .getState()
     .createEmptySplitGroup(worktreeId, view.right, 'down', { activate: false })

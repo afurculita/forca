@@ -6,7 +6,6 @@ import {
   FolderOpen,
   Globe,
   ListX,
-  LogOut,
   Pencil,
   Pin,
   PinOff,
@@ -16,6 +15,7 @@ import {
 } from 'lucide-react'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { ShareRowMenuItem } from '../../chat-rooms/ShareRowMenuItem'
+import { ShowTooRowMenuItem } from '../../chat-rooms/ShowTooRowMenuItem'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
@@ -35,7 +35,7 @@ import { formatClipboardFilePath } from '@/lib/clipboard/clipboard-file-path'
 import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
 import { reloadBrowserPageWebview } from '@/components/browser-pane/navigate/browser-reload-action'
 import type { BrowserWorkspace } from '../../../../../shared/browser/workspaces/browser-workspace-types'
-import { useChatTabOwners } from '../../chat-rooms/tab-owner-store'
+import { RoomMoveMenuItems } from '../../chat-rooms/RoomMoveMenuItems'
 import { closeChipTab } from '../../chat-rooms/chat-chips-actions'
 import { useChatRename } from '../../sidebar-menus/chat-rename-store'
 import { KeepLoadedMenuItem } from '../keep-loaded/KeepLoadedMenuItem'
@@ -98,18 +98,16 @@ function PathItems({
 /**
  * Everything a sidebar tab row offers, by the tab's kind: open it beside, move it to another
  * window, pin it; copy a page's link or a file's path, reveal it, open a page elsewhere or twice,
- * rename a terminal; take it out of its chat, keep a page loaded; close it or the others.
+ * rename a terminal; move it into or out of a room, keep a page loaded; close it or the others.
  */
 export function TabRowMenuItems({
   worktreeId,
   tabId,
-  inChat,
   onDone,
   onRename
 }: {
   worktreeId: string
   tabId: string
-  inChat: boolean
   onDone: () => void
   /** Rename in place (the pane head, no-tab-strip.md); terminals and chats only. */
   onRename?: () => void
@@ -147,6 +145,7 @@ export function TabRowMenuItems({
   return (
     <>
       <ShareRowMenuItem worktreeId={worktreeId} tabId={tabId} onDone={onDone} />
+      <ShowTooRowMenuItem worktreeId={worktreeId} tabId={tabId} onDone={onDone} />
       {canSplit ? (
         <DropdownMenuItem
           onSelect={() => {
@@ -252,16 +251,9 @@ export function TabRowMenuItems({
           />
         </>
       ) : null}
-      {inChat || page ? <DropdownMenuSeparator /> : null}
-      {inChat ? (
-        <DropdownMenuItem
-          data-forca-tab-move-out
-          onSelect={() => useChatTabOwners.getState().release(worktreeId, tabId)}
-        >
-          <LogOut className={ICON} />
-          Move out of the chat
-        </DropdownMenuItem>
-      ) : null}
+      <DropdownMenuSeparator />
+      {/* Forca fork (FOR-450): "Move to chat…" and "Move out of room" change its room. */}
+      <RoomMoveMenuItems worktreeId={worktreeId} tabId={tabId} onDone={onDone} />
       {page ? <KeepLoadedMenuItem browserTabId={page.id} menuKind="dropdown" /> : null}
       <DropdownMenuSeparator />
       <DropdownMenuItem
