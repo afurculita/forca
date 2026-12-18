@@ -2,7 +2,23 @@
 // list and what it does when picked. The hook reads the box's switch, the space's web shortcuts
 // and the task list, so the tab bar entry needs one call.
 import React from 'react'
-import { Calculator, CircleDot, Globe, Info, SquareTerminal } from 'lucide-react'
+import {
+  Calculator,
+  CircleDot,
+  Globe,
+  Info,
+  MessageSquare,
+  MessagesSquare,
+  SquareTerminal
+} from 'lucide-react'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import {
+  mentionedChats,
+  stripChatMention,
+  type CommandBoxChat,
+  type CommandBoxRoomTarget
+} from './command-box-target-model'
+import { useRoomTarget, useWorkspaceChats } from './command-box-targets'
 import { useAppStore } from '@/store/index'
 import type { Translate } from '@/i18n/use-translate'
 import { copyClipboardText } from '@/lib/clipboard/copy-clipboard-text'
@@ -24,6 +40,12 @@ export type CommandBoxEntryState = {
   tasks: readonly FleetTaskSummary[]
   /** The chat input is the box's text field (step 3). */
   composer: boolean
+  /** The workspace's open chats, which `@` lists (step 4). */
+  chats: readonly CommandBoxChat[]
+  /** The chats `@`-mentioned in the message. */
+  sendChats: readonly CommandBoxChat[]
+  /** The room on screen, for "Ask in this room". */
+  room: CommandBoxRoomTarget | null
 }
 
 /**
@@ -38,16 +60,28 @@ export function useCommandBoxEntry(text: string): CommandBoxEntryState | null {
   const all = useWebShortcuts((state) => state.shortcuts)
   const space = useShownSpace()
   const tasks = useLocalTaskList()
+  const worktreeId = useAppStoreKey('activeWorktreeId') ?? null
+  const chats = useWorkspaceChats(on && composer ? worktreeId : null)
+  const room = useRoomTarget(on && composer ? worktreeId : null)
   if (!on) {
     return null
   }
   const shortcuts = shortcutsForSpace(all, space)
+  const sendChats = composer ? mentionedChats(composerText, chats) : []
   return {
+    // A mentioned chat makes the text a message, like any other pill.
     query: composer
-      ? parseCommandBoxQuery({ text: composerText, pillCount, shortcuts })
+      ? parseCommandBoxQuery({
+          text: composerText,
+          pillCount: pillCount + sendChats.length,
+          shortcuts
+        })
       : parseCommandBoxQuery({ text, shortcuts }),
     tasks,
-    composer
+    composer,
+    chats,
+    sendChats,
+    room
   }
 }
 
@@ -123,6 +157,36 @@ export function commandBoxPresentation(
         showDetail: true
       }
     }
+    case 'send-chat':
+      return {
+        icon: (
+          <span data-command-box-ask="">
+            <MessageSquare className={ICON} aria-hidden="true" />
+          </span>
+        ),
+        label: t('fleet.commandBox.row.sendTo', 'Send to {{name}}', { name: row.chat.name }),
+        detail: stripChatMention(
+          flatComposerText(useCommandBoxComposer.getState().text),
+          row.chat.name
+        ),
+        showDetail: true
+      }
+    case 'ask-room':
+      return {
+        icon: (
+          <span data-command-box-ask="">
+            <MessagesSquare className={ICON} aria-hidden="true" />
+          </span>
+        ),
+        label: t('fleet.commandBox.row.askRoom', 'Ask in this room'),
+        detail:
+          row.target.kind === 'chat'
+            ? row.target.name
+            : t('fleet.commandBox.row.askRoomNew', 'A new chat for {{name}}', {
+                name: row.target.name
+              }),
+        showDetail: true
+      }
     case 'send':
     case 'start-task':
       // Messages and "start on a task" use the entry's own Ask rows; these never reach the list.

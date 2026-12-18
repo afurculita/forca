@@ -4,6 +4,7 @@
 // list under the box searches as before, and hands it ↑↓ and Enter. A picked "Ask" row sends the
 // message from here (command-box-composer-store.ts).
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { MessageSquare, SquareTerminal, X } from 'lucide-react'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
@@ -11,7 +12,10 @@ import { isMacPlatform } from '@/components/native-chat/pane/routing/native-chat
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { NativeChatComposer } from '@/components/native-chat/composer/NativeChatComposer'
-import type { NativeChatComposerHandle } from '@/components/native-chat/composer/native-chat-composer-types'
+import type {
+  NativeChatComposerHandle,
+  NativeChatComposerRoom
+} from '@/components/native-chat/composer/native-chat-composer-types'
 import type { NativeChatStructuredComposerTransport } from '@/components/native-chat/composer/submit/native-chat-structured-composer-transport'
 import { nativeChatLaunchPromptDraftScopeKey } from '@/components/native-chat/drafts/native-chat-launch-draft-source'
 import {
@@ -32,9 +36,12 @@ import {
   flatComposerText,
   setCommandBoxComposerActive,
   setCommandBoxComposerDraft,
+  useCommandBoxComposer,
   takeCommandBoxLaunch
 } from './command-box-composer-store'
 import { useCommandBoxEntry } from './command-box-entry-row'
+import { withTerminalOutput, type CommandBoxTerminalContext } from './command-box-target-model'
+import { readTerminalTail, roomTerminal } from './command-box-targets'
 
 const NO_OPTIONS_SURFACE: SessionOptionsSurface = {
   getSnapshot: () => [],
@@ -85,6 +92,41 @@ export function CommandBoxComposer(): React.JSX.Element {
   )
   const entry = useCommandBoxEntry('')
   const message = entry?.query.mode === 'message'
+  const empty = entry?.query.mode === 'empty'
+  // A message carries the room's terminal output, shown as a pill until its × is pressed.
+  const [contextOff, setContextOff] = useState(false)
+  if (contextOff && empty) {
+    setContextOff(false)
+  }
+  const room = entry?.room ?? null
+  const typed = useCommandBoxComposer((state) => state.text)
+  const terminal = useMemo(
+    (): CommandBoxTerminalContext | null =>
+      message && worktreeId ? roomTerminal(useAppStore.getState(), worktreeId) : null,
+    // Read again as the message is typed: a command can still be printing when the box opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [message, worktreeId, room?.tabId, typed]
+  )
+  const attached = terminal && !contextOff ? terminal : null
+  const attachedRef = useRef(attached)
+  attachedRef.current = attached
+  // `@` lists the workspace's open chats with its files; a picked one becomes "Send to".
+  const chats = entry?.chats
+  const mentionRoom = useMemo(
+    (): NativeChatComposerRoom | undefined =>
+      chats?.length
+        ? {
+            mentions: chats.map((chat) => ({
+              name: chat.name,
+              recentKey: chat.chat,
+              icon: <MessageSquare className="size-3.5 text-muted-foreground" aria-hidden="true" />
+            })),
+            placeholder: '',
+            withFiles: true
+          }
+        : undefined,
+    [chats]
+  )
   // Esc clears the text by starting a fresh input on the cleared draft.
   const [generation, setGeneration] = useState(0)
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -169,7 +211,12 @@ export function CommandBoxComposer(): React.JSX.Element {
               .map(({ name, path }) => `${name}: ${formatNativeChatFileReference(path)}`)
               .join('\n')}`
           : text
-        const result = launch(prompt)
+        const context = attachedRef.current
+        const result = launch(
+          context && worktreeId
+            ? withTerminalOutput(prompt, context.name, readTerminalTail(worktreeId, context.tabId))
+            : prompt
+        )
         return result instanceof Promise ? result : result !== false
       },
       optionsSurface: NO_OPTIONS_SURFACE,
@@ -263,7 +310,34 @@ export function CommandBoxComposer(): React.JSX.Element {
         canSend
         structuredTransport={transport}
         launchPrompt={launchPrompt}
+        room={mentionRoom}
       />
+      {attached ? (
+        <div className="flex px-0.5 pt-1" data-testid="command-box-context">
+          <span className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-md border border-foreground/10 bg-foreground/[0.06] py-0.5 ps-1.5 pe-0.5 text-[11px] text-muted-foreground">
+            <SquareTerminal className="size-3 shrink-0" aria-hidden="true" />
+            <span className="min-w-0 truncate">
+              {t('fleet.commandBox.context.terminal', 'Output of {{name}}', {
+                name: attached.name
+              })}
+            </span>
+            <button
+              type="button"
+              className="shrink-0 rounded p-0.5 hover:bg-foreground/10 hover:text-foreground"
+              aria-label={t('fleet.commandBox.context.remove', 'Leave out the terminal output')}
+              title={t('fleet.commandBox.context.remove', 'Leave out the terminal output')}
+              // A click keeps the caret in the message; Tab still reaches the button.
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                setContextOff(true)
+                handleRef.current?.focus({ caretAtEnd: true })
+              }}
+            >
+              <X className="size-3" aria-hidden="true" />
+            </button>
+          </span>
+        </div>
+      ) : null}
     </div>
   )
 }

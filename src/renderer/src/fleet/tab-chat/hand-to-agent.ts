@@ -24,7 +24,8 @@ export type TerminalTask = {
   recent: string
 }
 
-function chatTarget(chat: ChatKey): AgentMessageTarget | null {
+/** Where a message for this chat goes: its native session, or its terminal's active pane. */
+export function chatTarget(chat: ChatKey): AgentMessageTarget | null {
   if (chat.startsWith('session:')) {
     return { kind: 'structured-session', sessionId: chat.slice('session:'.length) }
   }
