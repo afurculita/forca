@@ -38645,7 +38645,6 @@
         "4g": "4G"
       },
       "chip": {
-        "speed": "This tab’s network is set to {{value}}. Click for no limit.",
         "oneHeader": "1 header",
         "headers": "{{count}} headers",
         "noCache": "no cache",
@@ -38767,8 +38766,7 @@
       "languageApp": "Same as the app",
       "chip": {
         "motion": "reduced motion",
-        "contrast": "high contrast",
-        "tip": "This tab is shown as: {{list}}. Click to turn these off."
+        "contrast": "high contrast"
       }
     },
     "screenSizes": {
@@ -39057,6 +39055,20 @@
       "problemNameEmpty": "Give it a name.",
       "problemUrlInvalid": "Use a web address that starts with https:// or http://.",
       "problemUrlNoSlot": "Put %s in the address where the search words go."
+    },
+    "devPill": {
+      "building": "building…",
+      "errors": "{{count}} errors on this page. Open the dev panel",
+      "errorsTip": "{{console}} console errors · {{requests}} failed requests",
+      "change": "Change…",
+      "more": "{{count}} more changes",
+      "speedTip": "This tab’s network is set to {{value}}.",
+      "speedUndo": "No speed limit",
+      "routesUndo": "Remove the API switches",
+      "fakesUndo": "Turn the fakes off",
+      "requestsUndo": "Remove the headers and flags",
+      "togglesTip": "This tab is shown as: {{list}}.",
+      "togglesUndo": "Turn the page toggles off"
     }
   },
   "projectSetup": {

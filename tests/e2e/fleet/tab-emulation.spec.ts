@@ -96,8 +96,8 @@ test('page toggles: scheme, motion, contrast and language for one tab', async ({
     // The other tab is untouched.
     expect(await state(other)).toEqual(before)
 
-    // The chip turns everything off and the page is back to how it started.
-    await chip.click()
+    // The token's ✕ turns everything off and the page is back to how it started.
+    await orcaPage.locator('[data-forca-pill-undo="toggles"]:visible').click()
     await expect(chip).toHaveCount(0)
     await expect
       .poll(async () => (await state(mine))?.header, { timeout: 30_000 })
