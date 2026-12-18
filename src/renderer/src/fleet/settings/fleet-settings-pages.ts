@@ -36,5 +36,12 @@ export const FLEET_SETTINGS_PAGES: readonly FleetSettingsPage[] = [
     titleKey: 'fleet.video.settings.title',
     titleDefault: 'Video',
     members: ['video']
+  },
+  {
+    id: 'command-box',
+    group: 'app',
+    titleKey: 'fleet.commandBox.settings.title',
+    titleDefault: 'Command box',
+    members: ['command-box']
   }
 ]
