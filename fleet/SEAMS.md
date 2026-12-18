@@ -1257,3 +1257,10 @@ The menu bar (tray) menu says Forca, lists the chats that need you (a click open
 | --- | --- | --- |
 | `src/shared/markdown/comment-markdown-remark-plugins.ts` | `remarkForcaLinks` last in `commentMarkdownRemarkPlugins`, plus the import | Re-add the entry and the import. |
 | `src/shared/markdown/comment-markdown-sanitize-schema.ts` | `'forca'` after `'file'` in `protocols.href` | Re-add `'forca'`; without it every forca:// link renders with no address. |
+
+## forca:// links: Start box and address bar (FOR-427, fleet/plans/forca-urls.md step 6)
+
+| Upstream file | Our change | If it conflicts |
+| --- | --- | --- |
+| `src/renderer/src/components/browser-pane/assemble-chrome/address-bar/BrowserAddressBar.tsx` | Import, and in `submitTypedValue` a `goToTypedForcaAddress(value)` check before `onSubmit()` that puts the page address back | Re-add the check before `onSubmit()`; without it a forca:// address becomes a web search. |
+| `src/renderer/src/components/browser-pane/assemble-chrome/address-bar/browser-address-bar-suggestions.ts` | Import, and `buildSuggestionRows` returns no rows for a forca:// address | Re-add the early return. |

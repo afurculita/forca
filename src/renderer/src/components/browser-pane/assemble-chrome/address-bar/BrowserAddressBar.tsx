@@ -34,6 +34,8 @@ import { splitUnfocusedBrowserAddress } from './browser-address-display'
 import { useAddressPreconnect } from '@/fleet/site-speed/use-address-preconnect'
 // Forca fork: Tab out of the bar lands on the dev pill (fleet/plans/dev-pill.md).
 import { closeSuggestionsOnTabOut } from '@/fleet/browser/dev-pill/tab-out-of-address'
+// Forca fork: a forca:// address goes to its place in Forca, not the page (fleet/plans/forca-urls.md).
+import { goToTypedForcaAddress } from '@/fleet/forca-url/go/typed-forca-address'
 
 type BrowserAddressBarProps = {
   /** The page this bar edits; its worktree's other open pages are offered as "Switch to tab". */
@@ -249,8 +251,12 @@ export default function BrowserAddressBar({
     setOpen(false)
     clearSuggestionPreview()
     noteTyped(null)
+    if (goToTypedForcaAddress(value)) {
+      onChange(committedValue ?? pageAddress)
+      return
+    }
     onSubmit()
-  }, [clearSuggestionPreview, noteTyped, onSubmit, value])
+  }, [clearSuggestionPreview, committedValue, noteTyped, onChange, onSubmit, pageAddress, value])
 
   const handleKeyDown = useBrowserAddressBarKeyDown({
     open,

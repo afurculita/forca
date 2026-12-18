@@ -23,6 +23,8 @@ export type CommandBoxEntryOption = {
     // Step 4: the message into a chat `@`-mentioned in it, or into the room on screen.
     | { kind: 'send-chat'; chat: CommandBoxChat }
     | { kind: 'ask-room'; target: CommandBoxRoomTarget }
+    // FOR-427: a forca:// address typed in the box; `valid` is false when it names no place.
+    | { kind: 'go'; url: string; valid: boolean }
 }
 
 const MAX_TASKS = 6
