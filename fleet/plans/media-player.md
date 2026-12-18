@@ -122,6 +122,15 @@ What this means for the build:
    the time, not only on hover (it is a separate window, so it cannot see the mouse over the
    video); snapping to corners is left to Chromium's own window.
 5. **Audio cards and two at once.** Music, podcast and Focus sound shapes; stacked cards.
+   **Built (LOCAL-391, 2026-12-18), with the marked defaults.** Music (2A): square cover, and
+   previous / next when the site has them (else back and forward 10 s). Podcasts (2B): back 15 s,
+   forward 30 s, a speed chip (1× to 2×) and "N min left". A page counts as a podcast on podcast
+   sites, on episode pages, when it sets skip actions but no tracks, or when it runs 20 min or more
+   with no tracks. Focus sounds (2C): their own card in the same place, with play or pause (for this
+   session only; the mood keeps its sound), volume and the time left; the rail shows the Focus
+   sound when nothing else plays. While a page plays, the Focus sound goes down to a quarter and
+   comes back after. Two at once (4A): newest sound on top, paused ones after, the Focus sound
+   last; the next card peeks out above, and a click on it or a scroll flips between them.
 
 ## Open questions for the user
 

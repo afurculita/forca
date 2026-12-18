@@ -36582,7 +36582,15 @@
       "popOut": "Pop out over all apps",
       "railPlaying": "Playing: {{title}}. Open it",
       "railPaused": "Paused: {{title}}. Open it",
-      "spacePlaying": "something plays here"
+      "spacePlaying": "something plays here",
+      "focus": "Focus",
+      "minutesLeft": "{{minutes}} min left",
+      "openFocus": "Open Focus",
+      "previous": "Previous",
+      "speed": "Speed",
+      "focusSound": "Focus sound",
+      "showNext": "Show the next one",
+      "peekMore": "{{title}} · +{{count}} more"
     },
     "miniPlayer": {
       "goToPage": "Go to the page",
