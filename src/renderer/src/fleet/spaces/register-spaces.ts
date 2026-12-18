@@ -10,6 +10,7 @@ import { checkArcOnce } from '../link-routing/arc-offer'
 import { fileUnsortedOnNewRules } from '../link-routing/unsorted-file'
 import { ensurePersonalSpace } from './personal-space'
 import { useSpaceRecords } from './space-records-store'
+import { takeForcaUrls } from '../forca-url/take-forca-urls'
 
 /** What a swipe over the sidebar does: slide while it moves, change space when it lands. */
 export function onSpaceSwipe(update: HistorySwipeUpdate): void {
@@ -77,6 +78,8 @@ export function registerFleetSpaces(): () => void {
     colorNewProjects(),
     registerSpaceSleep(),
     takeOutsideLinks(),
+    // forca:// links from other apps and `orca go` (fleet/plans/forca-urls.md, FOR-424).
+    takeForcaUrls(),
     personalOnFirstRun(),
     window.api.fleet?.spaces.onSwipe(onSpaceSwipe) ?? (() => {})
   ]

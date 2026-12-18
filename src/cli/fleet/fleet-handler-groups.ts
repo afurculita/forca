@@ -13,6 +13,11 @@ export const FLEET_HANDLER_GROUPS: readonly HandlerGroup[] = [
     load: async () => (await import('./mcp/mcp-add-remove.js')).FLEET_MCP_HANDLERS
   },
   {
+    name: 'fleet-forca-url',
+    keys: ['go'],
+    load: async () => (await import('./forca-url/forca-url-go.js')).FLEET_FORCA_URL_HANDLERS
+  },
+  {
     name: 'fleet-browse',
     keys: ['browse'],
     load: async () => (await import('./browse/browse-command.js')).FLEET_BROWSE_HANDLERS

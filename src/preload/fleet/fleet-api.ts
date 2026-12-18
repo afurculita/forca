@@ -65,6 +65,7 @@ import {
 import type { LinkSender } from '../../shared/fleet/link-routing'
 import { fleetLinkRoutingApi } from './fleet-link-routing-api'
 import { relayServerApi } from './relay-server-api'
+import { forcaUrlApi } from './forca-url-api'
 import type { HistorySwipeUpdate } from '../../shared/history-swipe/history-swipe-gesture'
 
 const channels = FLEET_LINK_CHANNELS
@@ -296,5 +297,6 @@ export const fleetApi: FleetApi = {
     close: () => ipcRenderer.invoke(channels.close)
   },
   linkRouting: fleetLinkRoutingApi,
-  relayServer: relayServerApi
+  relayServer: relayServerApi,
+  forcaUrl: forcaUrlApi
 }
