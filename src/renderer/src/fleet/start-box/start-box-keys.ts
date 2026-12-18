@@ -22,6 +22,10 @@ import {
 import { setStartBoxInChild } from './start-box-child'
 import { isChildEnter, startBoxPickFor } from './start-box-pick'
 import { isInAgentSetupInline } from './agent-setup-inline'
+import {
+  focusCommandBoxComposer,
+  useCommandBoxComposer
+} from '../command-box/command-box-composer-store'
 
 /** Marks the sidebar layer that holds the own list. */
 export const START_BOX_LIST_ATTR = 'data-start-box-list'
@@ -73,7 +77,7 @@ export function typeIntoStartBox(field: HTMLInputElement, value: string): void {
 }
 
 /** The › of the selected result, when that result is an agent with options. */
-function selectedAgentOptionsButton(list: HTMLElement): HTMLButtonElement | null {
+export function selectedAgentOptionsButton(list: ParentNode): HTMLButtonElement | null {
   const row = list.querySelector('[role="option"][aria-selected="true"]')
   return (
     row
@@ -112,9 +116,44 @@ function ownListKey(event: KeyboardEvent, field: HTMLInputElement, list: HTMLEle
   return false
 }
 
+/**
+ * With the command box, ← in an agent's empty model search closes its options from here: the
+ * panel's own ← handler does not reliably get the key there. True when the key was handled.
+ */
+function closeAgentOptionsKey(event: KeyboardEvent): boolean {
+  const target = event.target
+  if (
+    event.key !== 'ArrowLeft' ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    !useCommandBoxComposer.getState().active ||
+    !(target instanceof HTMLInputElement) ||
+    !target.matches('[cmdk-input]') ||
+    target.value !== '' ||
+    !isInAgentSetupInline(target)
+  ) {
+    return false
+  }
+  const options = inList(target)?.querySelector<HTMLButtonElement>(
+    '[data-agent-launch-row] button[aria-label][aria-expanded="true"]'
+  )
+  if (!options) {
+    return false
+  }
+  stop(event)
+  options.click()
+  focusCommandBoxComposer()
+  return true
+}
+
 function onKeyDown(event: KeyboardEvent): void {
   if (event.key === 'Alt') {
     setStartBoxAlt(true)
+  }
+  if (closeAgentOptionsKey(event)) {
+    return
   }
   if (event.defaultPrevented || isImeOwnedKeyboardEvent(event) || !inBox(event.target)) {
     return

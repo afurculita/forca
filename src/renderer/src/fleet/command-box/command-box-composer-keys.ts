@@ -7,6 +7,7 @@
 //   ⇧Enter  while writing a message: a new line
 //   ⌘Enter  always send the text as a message
 //   Esc     clear the text, then close the box; in the wide box (⌘J) put it back in the sidebar
+//   Tab     take the grey suggestion, when there is one
 
 export type CommandBoxComposerKey =
   | 'composer'
@@ -17,6 +18,7 @@ export type CommandBoxComposerKey =
   | 'clear'
   | 'dismiss'
   | 'narrow'
+  | 'accept'
 
 type KeyEvent = {
   key: string
@@ -28,7 +30,15 @@ type KeyEvent = {
 
 export function commandBoxComposerKey(
   event: KeyEvent,
-  state: { pickerOpen: boolean; message: boolean; text: string; mac: boolean; wide?: boolean }
+  state: {
+    pickerOpen: boolean
+    message: boolean
+    text: string
+    mac: boolean
+    wide?: boolean
+    /** A grey suggestion shows under the text. */
+    suggestion?: boolean
+  }
 ): CommandBoxComposerKey {
   if (state.pickerOpen) {
     return 'composer'
@@ -50,6 +60,10 @@ export function commandBoxComposerKey(
         return state.message ? 'composer' : 'background'
       }
       return 'submit'
+    case 'Tab':
+      return state.suggestion && !(event.shiftKey || event.altKey || event.metaKey || event.ctrlKey)
+        ? 'accept'
+        : 'composer'
     case 'Escape':
       if (event.shiftKey || event.altKey || event.metaKey || event.ctrlKey) {
         return 'composer'

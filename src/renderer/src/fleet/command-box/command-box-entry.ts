@@ -11,6 +11,7 @@ import { isAskAgentOption, withAskAgentRows } from '../new-tab/ask-agent-rows'
 import type { CommandBoxQuery } from './command-box-query'
 import { commandBoxPlan, type CommandBoxOwnRow } from './command-box-rows'
 import type { CommandBoxChat, CommandBoxRoomTarget } from './command-box-target-model'
+import type { CommandBoxSolved } from './command-box-solved'
 
 /** A row the command box adds to the entry's list (`ActiveOption` kind `forca`). */
 export type CommandBoxEntryOption = {
@@ -23,6 +24,8 @@ export type CommandBoxEntryOption = {
     // Step 4: the message into a chat `@`-mentioned in it, or into the room on screen.
     | { kind: 'send-chat'; chat: CommandBoxChat }
     | { kind: 'ask-room'; target: CommandBoxRoomTarget }
+    // Step 6: a memory line that answers the question, last of the message rows.
+    | { kind: 'solved'; solved: CommandBoxSolved }
     // FOR-427: a forca:// address typed in the box; `valid` is false when it names no place.
     | { kind: 'go'; url: string; valid: boolean }
 }
@@ -95,6 +98,8 @@ export type CommandBoxEntryInput = {
   sendChats?: readonly CommandBoxChat[]
   /** The room on screen, for "Ask in this room". */
   room?: CommandBoxRoomTarget | null
+  /** "Solved before": memory lines for the question typed. */
+  solved?: readonly CommandBoxSolved[]
 }
 
 /** The entry's "Ask" rows, made to send the chat input's message with its pills and lines. */
@@ -114,7 +119,7 @@ function askFromComposer(rows: ActiveOption[]): ActiveOption[] {
 
 /**
  * A message's rows (fleet/plans/command-box.md, "Plain text"): "Send to ‹chat›" for each chat
- * mentioned, the "Ask ‹agent›" rows (a new room), then "Ask in this room", then the rest.
+ * mentioned, the "Ask ‹agent›" rows (a new room), "Ask in this room", "Solved before", then the rest.
  */
 function messageRows(rows: ActiveOption[], input: CommandBoxEntryInput): ActiveOption[] {
   const sends: ActiveOption[] = (input.sendChats ?? []).map((chat) => ({
@@ -130,10 +135,14 @@ function messageRows(rows: ActiveOption[], input: CommandBoxEntryInput): ActiveO
         }
       ]
     : []
+  const solved: ActiveOption[] = (input.solved ?? []).map((line, index) => ({
+    kind: 'forca',
+    option: { id: `forca-box:solved:${index}:${line.text}`, row: { kind: 'solved', solved: line } }
+  }))
   const isAsk = (row: ActiveOption): boolean =>
     row.kind === 'forca' && row.option.row.kind === 'ask'
   const asks = asked.filter(isAsk)
-  return [...sends, ...asks, ...room, ...asked.filter((row) => !isAsk(row))]
+  return [...sends, ...asks, ...room, ...solved, ...asked.filter((row) => !isAsk(row))]
 }
 
 /**

@@ -33,7 +33,13 @@ import {
   setStartBoxWide,
   useStartBox
 } from '../start-box/start-box-store'
-import { startBoxSearchField, typeIntoStartBox } from '../start-box/start-box-keys'
+import {
+  clickFirstAskRow,
+  selectedAgentOptionsButton,
+  startBoxSearchField
+} from '../start-box/start-box-keys'
+import { isChildEnter } from '../start-box/start-box-pick'
+import { setStartBoxInChild } from '../start-box/start-box-child'
 import { commandBoxComposerKey } from './command-box-composer-keys'
 import {
   attachCommandBoxComposer,
@@ -47,6 +53,21 @@ import {
 import { useCommandBoxEntry } from './command-box-entry-row'
 import { withTerminalOutput, type CommandBoxTerminalContext } from './command-box-target-model'
 import { readTerminalTail, roomTerminal } from './command-box-targets'
+import {
+  commandBoxHistory,
+  commandBoxSuggestion,
+  rememberCommandBoxMessage
+} from './command-box-history'
+import { useSolvedBeforeSearch } from './command-box-solved-search'
+import {
+  caretAtEnd,
+  holdFocusInCommandBox,
+  listField,
+  mirrorIntoList,
+  passListFieldFocus,
+  reclaimLostFocus,
+  submitWhenListReady
+} from './command-box-composer-dom'
 
 const NO_OPTIONS_SURFACE: SessionOptionsSurface = {
   getSnapshot: () => [],
@@ -65,26 +86,12 @@ function useDefaultAgent(worktreeId: string | null): AgentType {
   return chosen && chosen !== 'blank' ? chosen : 'claude'
 }
 
-/** The tab bar's search field the list reads, hidden under this input. */
-function listField(): HTMLInputElement | null {
-  return startBoxSearchField(
-    useStartBox.getState().listSlot?.querySelector('input[role="combobox"]') ?? null
-  )
-}
-
-function mirrorIntoList(text: string): void {
-  const field = listField()
-  const flat = flatComposerText(text)
-  if (field && field.value !== flat) {
-    typeIntoStartBox(field, flat)
-  }
-}
-
 /** The text and pills now in the input, told to the list. */
 function syncDraft(scopeKey: string): void {
   const draft = readNativeChatComposerDraft(scopeKey)
   setCommandBoxComposerDraft(draft.text, countComposerPills(draft.document) + draft.images.length)
   mirrorIntoList(draft.text)
+  passListFieldFocus()
 }
 
 export function CommandBoxComposer(): React.JSX.Element {
@@ -105,14 +112,29 @@ export function CommandBoxComposer(): React.JSX.Element {
   }
   const room = entry?.room ?? null
   const typed = useCommandBoxComposer((state) => state.text)
+  // A message with no terminal output yet looks again each second: a command run just before the
+  // box opened can still be printing.
+  const [recheck, setRecheck] = useState(0)
   const terminal = useMemo(
     (): CommandBoxTerminalContext | null =>
       message && worktreeId ? roomTerminal(useAppStore.getState(), worktreeId) : null,
     // Read again as the message is typed: a command can still be printing when the box opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [message, worktreeId, room?.tabId, typed]
+    [message, worktreeId, room?.tabId, typed, recheck]
   )
+  useEffect(() => {
+    if (!message || terminal) {
+      return
+    }
+    const timer = window.setInterval(() => setRecheck((value) => value + 1), 1000)
+    return () => window.clearInterval(timer)
+  }, [message, terminal])
   const attached = terminal && !contextOff ? terminal : null
+  // The grey suggestion: a message sent before that starts with what is typed. Tab takes it.
+  const pills = useCommandBoxComposer((state) => state.pills)
+  const suggestion = commandBoxSuggestion(typed, commandBoxHistory(), pills)
+  // "Solved before": memory searched for a question, a moment after typing stops.
+  useSolvedBeforeSearch(message && pills === 0 ? typed : '', worktreeId)
   const attachedRef = useRef(attached)
   attachedRef.current = attached
   // `@` lists the workspace's open chats with its files; a picked one becomes "Send to".
@@ -159,6 +181,8 @@ export function CommandBoxComposer(): React.JSX.Element {
     // subscription above stops hearing it. Reading the draft follows the move.
     let frame = 0
     const observer = new MutationObserver(() => {
+      // Right away: frames keep being put off while the list redraws.
+      reclaimLostFocus()
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => syncDraft(scopeKey))
     })
@@ -181,8 +205,10 @@ export function CommandBoxComposer(): React.JSX.Element {
   useEffect(() => {
     const onFocusIn = (event: FocusEvent): void => {
       const field = startBoxSearchField(event.target)
-      if (field && field === listField()) {
-        handleRef.current?.focus({ caretAtEnd: true })
+      // Any search field in the list: while the list redraws, an old and a new one can both be there.
+      if (field && useStartBox.getState().listSlot?.contains(field)) {
+        passListFieldFocus()
+        holdFocusInCommandBox()
       }
     }
     document.addEventListener('focusin', onFocusIn, true)
@@ -216,6 +242,7 @@ export function CommandBoxComposer(): React.JSX.Element {
               .map(({ name, path }) => `${name}: ${formatNativeChatFileReference(path)}`)
               .join('\n')}`
           : text
+        rememberCommandBoxMessage(flatComposerText(text))
         const context = attachedRef.current
         const result = launch(
           context && worktreeId
@@ -249,13 +276,42 @@ export function CommandBoxComposer(): React.JSX.Element {
       return
     }
     const text = readNativeChatComposerDraft(scopeKey).text
+    // ⌃Enter: the text goes to an agent in a new child workspace (fleet/plans/child-workspaces.md),
+    // from the first "Ask" row, as from the plain field.
+    if (text.trim() && isChildEnter(event, isMacPlatform())) {
+      event.preventDefault()
+      event.stopPropagation()
+      mirrorIntoList(text)
+      setStartBoxInChild(true)
+      noteStartBoxPick({ newRoom: false })
+      if (!clickFirstAskRow(useStartBox.getState().listSlot)) {
+        setStartBoxInChild(false)
+      }
+      return
+    }
+    // → at the end of the text opens the selected agent's options, as in the plain field.
+    if (
+      event.key === 'ArrowRight' &&
+      !(event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) &&
+      caretAtEnd(wrapperRef.current?.querySelector('[contenteditable="true"]') ?? null)
+    ) {
+      const slot = useStartBox.getState().listSlot
+      const options = slot ? selectedAgentOptionsButton(slot) : null
+      if (options && options.getAttribute('aria-expanded') !== 'true') {
+        event.preventDefault()
+        event.stopPropagation()
+        options.click()
+        return
+      }
+    }
     const action = commandBoxComposerKey(event, {
       pickerOpen:
         wrapperRef.current?.querySelector('[aria-expanded="true"][aria-controls]') != null,
       message,
       text,
       mac: isMacPlatform(),
-      wide: useStartBox.getState().wide
+      wide: useStartBox.getState().wide,
+      suggestion: suggestion !== null
     })
     if (action === 'composer') {
       return
@@ -273,7 +329,7 @@ export function CommandBoxComposer(): React.JSX.Element {
       case 'background':
         mirrorIntoList(text)
         noteStartBoxPick({ newRoom: event.altKey, background: action === 'background' })
-        field?.form?.requestSubmit()
+        submitWhenListReady()
         return
       case 'send': {
         // The first "Ask" row sends the text, whatever row is selected.
@@ -296,6 +352,14 @@ export function CommandBoxComposer(): React.JSX.Element {
         return
       case 'narrow':
         setStartBoxWide(false)
+        return
+      case 'accept': {
+        // The rest of the suggestion goes in at the caret, which sits at the end while typing.
+        const now = commandBoxSuggestion(text, commandBoxHistory(), pills)
+        if (now) {
+          handleRef.current?.insertTypedText(now.slice(text.length))
+        }
+      }
     }
   }
 
@@ -321,6 +385,19 @@ export function CommandBoxComposer(): React.JSX.Element {
         launchPrompt={launchPrompt}
         room={mentionRoom}
       />
+      {suggestion ? (
+        <div
+          data-testid="command-box-ghost"
+          className="truncate px-1 pt-1 text-[11.5px] text-muted-foreground"
+          title={t('fleet.commandBox.ghost', 'Tab fills in a message you sent before')}
+        >
+          <kbd className="me-1.5 rounded border border-foreground/15 px-1 font-sans text-[10px]">
+            ⇥
+          </kbd>
+          {typed}
+          <span className="font-medium text-foreground/70">{suggestion.slice(typed.length)}</span>
+        </div>
+      ) : null}
       {attached ? (
         <div className="flex px-0.5 pt-1" data-testid="command-box-context">
           <span className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-md border border-foreground/10 bg-foreground/[0.06] py-0.5 ps-1.5 pe-0.5 text-[11px] text-muted-foreground">

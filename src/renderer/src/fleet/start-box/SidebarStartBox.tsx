@@ -13,6 +13,7 @@ import { useStartBoxParentName } from './use-start-box-landing'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useSidebarOnlyTabs } from '../no-tab-strip/use-sidebar-only-tabs'
 import { StartBoxListLayer } from './StartBoxListLayer'
+import { useCommandBoxFlag } from '../command-box/command-box-flag'
 
 export function SidebarStartBox(): React.JSX.Element {
   const t = useTranslate()
@@ -20,6 +21,8 @@ export function SidebarStartBox(): React.JSX.Element {
   const ownList = useStartBox((state) => state.ownList)
   const alt = useStartBox((state) => state.alt)
   const inChild = useStartBoxChild((state) => state.inChild) && open
+  // With the command box, its card covers the box and shows "in a child" and its × itself.
+  const cardShowsChild = useCommandBoxFlag((state) => state.on) && ownList
   const childPlace = useStartBoxChild((state) => state.place)
   const parentName = useStartBoxParentName()
   const activeWorktreeId = useAppStoreKey('activeWorktreeId')
@@ -87,7 +90,7 @@ export function SidebarStartBox(): React.JSX.Element {
             </span>
           ) : null}
         </button>
-        {inChild ? (
+        {inChild && !cardShowsChild ? (
           // A sibling, not inside the box's button: a button can't hold another.
           <button
             type="button"

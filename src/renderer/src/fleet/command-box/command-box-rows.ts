@@ -2,6 +2,7 @@
 // Pure: it names the rows the box makes itself (run, sum, web search, ask an agent) and which
 // result sources to search, in order. The Start box list fills the sources with real results.
 import { evaluateSum, formatSum } from './command-box-calc'
+import { convertUnits } from './command-box-units'
 import type { CommandBoxQuery } from './command-box-query'
 import { webShortcutUrl, type WebShortcut } from './web-shortcuts'
 
@@ -134,7 +135,8 @@ export function commandBoxPlan(
           {
             kind: 'calc',
             expression: query.expression,
-            value: value === null ? null : formatSum(value)
+            // A plain sum, else a unit conversion like `3 km in mi`.
+            value: value === null ? convertUnits(query.expression) : formatSum(value)
           }
         ]
       })

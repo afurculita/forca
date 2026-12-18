@@ -38926,7 +38926,10 @@
         "search": "Search {{site}} for “{{query}}”",
         "sendTo": "Send to {{name}}",
         "askRoom": "Ask in this room",
-        "askRoomNew": "A new chat for {{name}}"
+        "askRoomNew": "A new chat for {{name}}",
+        "solvedKnowledge": "Solved before · knowledge",
+        "solvedProject": "Solved before · project memory",
+        "solvedYou": "Solved before · your memory"
       },
       "sigil": {
         "commands": "commands",
@@ -38944,7 +38947,8 @@
       "wide": {
         "close": "Back to the sidebar (Esc)",
         "open": "Wide box (⌘J)"
-      }
+      },
+      "ghost": "Tab fills in a message you sent before"
     },
     "devPill": {
       "building": "building…",

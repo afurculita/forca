@@ -1,5 +1,5 @@
 // Forca fork (fleet/plans/command-box.md): the `=` sigil's sums. A small parser, never eval, so
-// typed text can only ever do arithmetic. Units come later (step 6).
+// typed text can only ever do arithmetic. Units are in command-box-units.ts.
 
 type Token = { kind: 'number'; value: number } | { kind: 'op'; value: string }
 
