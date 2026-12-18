@@ -19,6 +19,7 @@ import { botHomeOffers, type BotNewChatAgent } from '../../../../../shared/bots/
 import type { BuiltInWindowsTerminalShell } from '../../../../../shared/shell/launch/windows-terminal-shell'
 import { StartBoxRecentSetups } from '@/fleet/start-box/StartBoxRecentSetups'
 import { StartBoxKindChips } from '@/fleet/start-box/StartBoxKindChips'
+import { StartBoxAgentChip } from '@/fleet/start-box/StartBoxAgentChip'
 
 /** A teammate's: what the owner's computer offers, read while the menu is open. */
 export type SharedBotMenuOptions = {
@@ -206,8 +207,8 @@ export const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
           {showStaticCreateMenuItems ? <DropdownMenuSeparator /> : null}
         </>
       ) : null}
-      {/* Forca fork: the own list shows the kinds as chips under the box (start-box-results.md step 3). */}
-      {showStaticCreateMenuItems || (startBoxList && controllerShowsStaticItems) ? (
+      {/* Forca fork: the own list's chip row: agent chip and kinds (start-box-results.md steps 3, 4). */}
+      {showStaticCreateMenuItems || startBoxList ? (
         <TabBarStaticCreateMenu
           props={staticCreateMenuActions}
           groupId={resolvedGroupId}
@@ -226,6 +227,16 @@ export const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
             startBoxList
               ? (items, layoutSetting) => (
                   <StartBoxKindChips
+                    agent={
+                      showAgentLaunchItems && !terminalOnly ? (
+                        <StartBoxAgentChip
+                          model={agentMenu}
+                          runLaunch={launchAgentRow}
+                          onLaunched={() => setNewTabMenuOpen(false)}
+                        />
+                      ) : null
+                    }
+                    showKinds={controllerShowsStaticItems}
                     items={items}
                     layoutSetting={layoutSetting}
                     onDone={() => setNewTabMenuOpen(false)}

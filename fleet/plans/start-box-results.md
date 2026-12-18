@@ -99,10 +99,19 @@ moves out).
    the box is empty, at the right end of the row, where the C+ toolbar will go; no ⌘T hint. The
    dashed "Lands here" row already shows while the box is open, so hover adds nothing. The chips
    are for the mouse only for now; from the keyboard, ⌘T twice still opens a terminal.
-4. **Agent chip.** Its menu holds `StartBoxRecentSetups` and the agent list. A pick writes the
-   Settings default agent (`defaultTuiAgent` in `global-settings-types.ts`). The agent list is
-   already ordered by that setting, so the "Ask ‹agent›" rows and Enter on the empty box follow
-   it with no extra state. Picking a recent setup launches it and does not change the default.
+4. **Agent chip (built 2026-12-18).** `StartBoxAgentChip.tsx` sits at the left of the chip row
+   under the box (`StartBoxKindChips.tsx` holds both). It shows the default agent: the saved
+   `defaultTuiAgent` when that agent is here, else the first ready agent, which is the one the
+   menu puts first. Its menu has `StartBoxRecentSetups` on top (a pick launches it, closes the
+   box and leaves the default alone), then "Default agent" with every agent ready on this host
+   (`start-box-agents.ts`). A pick writes the default the way Settings and the new workspace
+   composer do (`start-box-default-agent.ts`): this computer's settings, or the paired server's
+   own when it has them. The agent rows are ordered by that setting, so the "Ask ‹agent›" rows and
+   Enter follow with no extra state. The chip stays while text is typed; the row then sits under
+   the results, above the foot line. Picking a default notes no place for a new view
+   (`START_BOX_NO_PICK_ATTR` in `start-box-keys.ts`). Not in the chip: Auto and Blank Terminal,
+   which stay in Settings. The own list has no menu rows, so there the
+   recent setups live only in the chip; the floating menu keeps its own.
 5. **Agent options inline (built first).** Inside the Start box, an agent's › or → opens its
    options as a panel right under the row, in the same list. ← on the empty model search or Esc
    closes it. Done with a React context (`fleet/start-box/agent-setup-inline.ts`) that the Start
