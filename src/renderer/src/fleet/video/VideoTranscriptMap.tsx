@@ -7,8 +7,8 @@ import { useTranslate } from '@/i18n/use-translate'
 export type MapMark = { t: number; kind: 'key' | 'note' | 'hit' }
 
 const MARK_CLASS: Record<MapMark['kind'], string> = {
-  key: 'bg-yellow-400',
-  note: 'bg-sky-500',
+  key: 'bg-yellow-500',
+  note: 'bg-sky-600',
   hit: 'bg-foreground'
 }
 
@@ -44,18 +44,21 @@ export function VideoTranscriptMap({
         const box = event.currentTarget.getBoundingClientRect()
         onPick(((event.clientY - box.top) / box.height) * duration)
       }}
-      className="sticky -ml-1 w-[7px] shrink-0 cursor-pointer self-start overflow-hidden rounded-full bg-muted"
+      className="sticky w-3 shrink-0 cursor-pointer self-start overflow-hidden rounded-full bg-foreground/10 ring-1 ring-foreground/15 ring-inset transition-colors hover:bg-foreground/15"
     >
-      <div className="absolute inset-x-0 top-0 bg-foreground/10" style={{ height: at(now) }} />
+      <div className="absolute inset-x-0 top-0 bg-foreground/25" style={{ height: at(now) }} />
       {marks.map((mark, index) => (
         <div
           key={index}
           data-video-map-mark={mark.kind}
-          className={`absolute inset-x-0 h-[3px] rounded-full ${MARK_CLASS[mark.kind]}`}
+          className={`absolute inset-x-0 h-1 -translate-y-1/2 ${MARK_CLASS[mark.kind]}`}
           style={{ top: at(mark.t) }}
         />
       ))}
-      <div className="absolute inset-x-[-2px] h-[2px] bg-primary" style={{ top: at(now) }} />
+      <div
+        className="absolute inset-x-0 h-[3px] -translate-y-1/2 bg-foreground"
+        style={{ top: at(now) }}
+      />
     </div>
   )
 }
