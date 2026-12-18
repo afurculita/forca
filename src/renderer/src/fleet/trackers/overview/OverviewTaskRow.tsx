@@ -144,7 +144,7 @@ export function OverviewTaskRow({
         {goal || task.planning?.goalId ? (
           <span className="hidden max-w-32 shrink-0 items-center gap-1 text-xs text-muted-foreground lg:flex">
             <span className={cn('size-2 shrink-0 rounded-full', goalDot(goal))} />
-            <span className="truncate">{goal?.name ?? 'Unknown goal'}</span>
+            <span className="truncate">{goal?.name ?? 'Unknown plan'}</span>
           </span>
         ) : null}
         <span className="hidden w-28 shrink-0 truncate text-right text-xs text-muted-foreground sm:block">

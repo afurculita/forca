@@ -27,7 +27,7 @@ import { useTaskWork } from '../overview/use-task-work'
 import { GoalEditor } from './GoalEditor'
 import { GoalFeatureLine } from './GoalFeatureLine'
 import { GoalApprovalBox } from '../sidebar/GoalApprovalBox'
-import { isDraftGoal } from '../../../../../shared/fleet/trackers/goal-types'
+import { isDraftGoal, isFeature } from '../../../../../shared/fleet/trackers/goal-types'
 import { WorkTree } from './WorkTree'
 import { workLeft, workLeftText } from '../../../../../shared/fleet/trackers/work-kinds'
 import { useFleetScope } from './use-fleet-scope'
@@ -90,6 +90,7 @@ export function FleetScopePage({
   const projectLabel = new Map(projects.map((p) => [p.id, p.label]))
   const goal = scope.kind === 'goal' ? goals.find((g) => g.id === scope.id) : undefined
   const isProject = scope.kind === 'project'
+  const noun = goal && isFeature(goal) ? 'feature' : 'plan'
   // Local projects share one set of statuses, so any of the page's projects gives the board columns.
   const fieldsSource = isProject ? scope.id : (tasks[0]?.ref.sourceId ?? null)
   const fields = useFleetTaskFields(client, 'local', fieldsSource, FIELDS_CAPABILITY)
@@ -106,7 +107,7 @@ export function FleetScopePage({
     loading,
     hasMore: false,
     loadMore: () => undefined,
-    emptyText: isProject ? 'No tasks in this project yet.' : 'No tasks in this goal yet.'
+    emptyText: isProject ? 'No tasks in this project yet.' : `No tasks in this ${noun} yet.`
   }
 
   const moveTask = async (task: FleetTaskSummary, statusId: string): Promise<void> => {
@@ -127,7 +128,9 @@ export function FleetScopePage({
           <ArrowLeft />
           Tasks
         </Button>
-        <span className="text-xs text-muted-foreground">{isProject ? 'Project' : 'Goal'}</span>
+        <span className="text-xs text-muted-foreground">
+          {isProject ? 'Project' : noun === 'feature' ? 'Feature' : 'Plan'}
+        </span>
         {loading ? <LoaderCircle className="size-4 animate-spin text-muted-foreground" /> : null}
         <span className="flex-1" />
         <FleetViewToggle view={view} onChange={setView} tree />
@@ -147,7 +150,7 @@ export function FleetScopePage({
         </>
       ) : (
         <h2 className="text-lg font-semibold text-foreground">
-          {isProject ? (projectLabel.get(scope.id) ?? 'Project') : 'Unknown goal'}
+          {isProject ? (projectLabel.get(scope.id) ?? 'Project') : 'Unknown plan'}
         </h2>
       )}
 
