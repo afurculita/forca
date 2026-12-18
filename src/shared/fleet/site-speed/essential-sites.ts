@@ -9,6 +9,11 @@ export type EssentialSite = {
   hosts: readonly string[]
   /** Other origins worth opening with the page's own. */
   origins: readonly string[]
+  /**
+   * Fetch a same-site link after a short hover, not only on mouse press. Only for sites whose
+   * links load whole pages; sites that handle clicks in their own code would waste the fetch.
+   */
+  hoverPrefetch?: boolean
 }
 
 // More specific hosts first: mail.google.com is Gmail, not Google Search.
@@ -37,7 +42,8 @@ export const ESSENTIAL_SITES: readonly EssentialSite[] = [
   {
     key: 'wikipedia',
     hosts: ['wikipedia.org'],
-    origins: ['https://upload.wikimedia.org', 'https://thumb.wikimedia.org']
+    origins: ['https://upload.wikimedia.org', 'https://thumb.wikimedia.org'],
+    hoverPrefetch: true
   },
   { key: 'facebook', hosts: ['facebook.com'], origins: ['https://static.xx.fbcdn.net'] },
   { key: 'instagram', hosts: ['instagram.com'], origins: ['https://static.cdninstagram.com'] },

@@ -173,8 +173,22 @@ Tier 2 tools beyond these come later, one plan line each when we get there.
    (`session.preconnect`) when a link stays 80 ms under the pointer in any page, when the address
    bar's Enter target changes (in the tab's own session), and for the five most-used sites 4 s
    after launch. The same origin is not opened again within 10 s, and addresses on this machine,
-   the local network or an IP are never opened. Left in this step: start on press, hover
-   prefetch, cache size.
+   the local network or an IP are never opened.
+
+   **Built 2026-12-18: start on press and hover prefetch.** Each new web page gets Chromium
+   speculation rules, added from a separate script world (4741): a same-site link is fetched the
+   moment the mouse is pressed on it, so the click about 80 ms later uses the fetched page. On
+   Wikipedia, where every link loads a whole page, the fetch starts after a short hover instead.
+   Sign-out, delete, remove, unsubscribe, vote, hide and flag links and download links are never
+   fetched early (`src/shared/fleet/site-speed/speculation-rules.ts`). Checked in Electron with
+   `fleet/research/site-speed/press-check.mjs` and `press-rules.mjs`. Navigating on press was
+   ruled out: sites that handle clicks in their own code would break.
+
+   Pages with a strict Content-Security-Policy (GitHub, X, Facebook) refuse the rules. Adding
+   `'inline-speculation-rules'` to their policy works (tested), but needs a response-header hook,
+   and that hook makes every response of the session wait on the main process. Left out; those
+   sites handle clicks in their own code, where a fetched page helps little. Left in this step:
+   cache size.
 3. **Google Search pack.**
 4. **Calm social packs:** Facebook, Instagram, X, with Focus hooks.
 5. **Reddit pack.**
