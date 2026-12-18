@@ -23,13 +23,15 @@ type Props = {
   terminal: ServerTerminal | null
   restartPtyId: string | null
   buildStatus: FleetBuildStatus | null
+  /** What the search starts with: a tool opened from the hover row or ⌘K fills it in. */
+  initialQuery: string
 }
 
 /** Mounted only while the panel is open, so the search starts empty each time. */
 function DevPanelBody(
   props: Props & { searchRef: React.RefObject<HTMLInputElement | null> }
 ): React.JSX.Element {
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(props.initialQuery)
   const searching = query.trim() !== ''
   return (
     <>

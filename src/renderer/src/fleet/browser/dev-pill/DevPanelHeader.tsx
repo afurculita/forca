@@ -1,5 +1,4 @@
 import { RotateCw, Square, SquareTerminal } from 'lucide-react'
-import { toast } from 'sonner'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { revealTerminalPane } from '@/lib/workspace/activation/reveal-terminal-pane'
@@ -7,11 +6,13 @@ import type { WorkspacePort } from '../../../../../shared/workspace/ports/worksp
 import type { FleetBuildStatus } from '../../../../../shared/fleet/build-status'
 import { formatUptime } from '../dev-badge/dev-badge-model'
 import { ProxyNote } from '../dev-badge/ProxyNote'
-import { canStopFromBadge, restartDevServer, stopDevServer } from '../dev-badge/dev-badge-actions'
+import { canStopFromBadge, stopDevServer } from '../dev-badge/dev-badge-actions'
 import { BuildStatusLight, BuildStatusMenuItems } from '../build-status/BuildStatusLight'
 import type { DevServer } from './use-dev-server'
 import type { ServerTerminal } from './use-server-terminal'
 import { HEADER_BUTTON, HEADER_ICON } from './dev-panel-styles'
+import { restartServer } from './dev-tool-actions'
+import { PinnableTile } from './PinnableTile'
 
 /**
  * Forca fork (LOCAL-255, fleet/plans/dev-pill.md): the top of the dev panel. The server, how long
@@ -61,21 +62,15 @@ export function DevPanelHeader({
         ) : null}
         <span className="ml-auto flex shrink-0 items-center gap-1">
           {restartPtyId && pid ? (
-            <DropdownMenuItem
-              className={HEADER_BUTTON}
-              onSelect={() => {
-                void restartDevServer({ ptyId: restartPtyId, pid, port: port.port }).then(
-                  (result) => {
-                    if (!result.ok) {
-                      toast.error(result.reason)
-                    }
-                  }
-                )
-              }}
-            >
-              <RotateCw />
-              {t('fleet.devBadge.restart', 'Restart')}
-            </DropdownMenuItem>
+            <PinnableTile id="restart">
+              <DropdownMenuItem
+                className={HEADER_BUTTON}
+                onSelect={() => restartServer(port, restartPtyId)}
+              >
+                <RotateCw />
+                {t('fleet.devBadge.restart', 'Restart')}
+              </DropdownMenuItem>
+            </PinnableTile>
           ) : null}
           {canStopFromBadge(port) ? (
             <DropdownMenuItem

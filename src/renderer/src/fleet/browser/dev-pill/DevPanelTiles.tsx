@@ -1,4 +1,3 @@
-import { Fragment } from 'react'
 import { ArrowRightLeft, Copy, FileSliders, FlaskConical, ListTree, ScrollText } from 'lucide-react'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
@@ -22,13 +21,16 @@ import { openTabApiRoutes } from '../tab-network/TabApiRoutesDialog'
 import { openTabHeaders } from '../tab-network/TabHeadersDialog'
 import type { DevServer } from './use-dev-server'
 import { matchesQuery } from './dev-panel-search'
+import type { DevToolId } from './dev-tools-model'
+import { PinnableTile } from './PinnableTile'
 import { PANEL_SECTION, TILE_GRID } from './dev-panel-styles'
 
 // Forca fork (fleet/plans/dev-pill.md, step 2): the dev panel's tools, in three groups. Each tile
 // is the menu item the old badge menu (or the page ⋯ menu) had, so names and dialogs stay the same.
+// Right-click a tile to pin it to the pill's hover row (step 3).
 
 /** `words`: what the search matches, in English, beside the tile's own name. */
-type Tile = { id: string; words: string; node: React.ReactNode }
+type Tile = { id: DevToolId; words: string; node: React.ReactNode }
 
 function Group({
   title,
@@ -48,7 +50,9 @@ function Group({
       <div className={PANEL_SECTION}>{title}</div>
       <div className={TILE_GRID}>
         {shown.map((tile) => (
-          <Fragment key={tile.id}>{tile.node}</Fragment>
+          <PinnableTile key={tile.id} id={tile.id}>
+            {tile.node}
+          </PinnableTile>
         ))}
       </div>
     </>

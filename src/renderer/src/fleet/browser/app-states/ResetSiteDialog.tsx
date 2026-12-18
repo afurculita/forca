@@ -35,6 +35,11 @@ const useResetPrompt = create<{
   close: () => set({ prompt: null })
 }))
 
+/** Opens the reset dialog for a page (the panel tile, the pill's hover row and ⌘K). */
+export function askResetSite(prompt: ResetPrompt): void {
+  useResetPrompt.getState().ask(prompt)
+}
+
 async function resetSite(prompt: ResetPrompt, keepCookies: boolean): Promise<void> {
   const api = window.api.fleet?.devServer.appStates
   if (!api) {
