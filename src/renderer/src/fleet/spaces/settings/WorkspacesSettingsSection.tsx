@@ -189,6 +189,7 @@ export function WorkspacesSettingsSection(): React.JSX.Element {
   const query = useAppStoreKey('settingsSearchQuery', (query) => query)
   const on = useSpaces((state) => state.on)
   const swipeOn = useSpaces((state) => state.swipeOn)
+  const sidebarOnlyTabs = useSpaces((state) => state.sidebarOnlyTabs)
   const needsYou = useSpaces((state) => state.needsYou)
   const finishedAfterMs = useSpaces((state) => state.finishedAfterMs)
   const sleepAfter = useSpaces((state) => state.sleepAfter)
@@ -229,6 +230,7 @@ export function WorkspacesSettingsSection(): React.JSX.Element {
           </SettingsGroup>
         ) : null}
         {visible(entries.swipe) ||
+        visible(entries.sidebarOnlyTabs) ||
         visible(entries.needsYou) ||
         visible(entries.finishedAfter) ||
         visible(entries.sleepAfter) ? (
@@ -244,6 +246,19 @@ export function WorkspacesSettingsSection(): React.JSX.Element {
                 description={entries.swipe.description}
                 checked={swipeOn}
                 onChange={() => store().setSwipeOn(!swipeOn)}
+              />
+            </SearchableSetting>
+            <SearchableSetting
+              {...entries.sidebarOnlyTabs}
+              id={entries.sidebarOnlyTabs.targetSectionId}
+              forceVisible={showAll}
+              className="max-w-none"
+            >
+              <SettingsSwitchRow
+                label={entries.sidebarOnlyTabs.title}
+                description={entries.sidebarOnlyTabs.description}
+                checked={sidebarOnlyTabs}
+                onChange={() => store().setSidebarOnlyTabs(!sidebarOnlyTabs)}
               />
             </SearchableSetting>
             <SearchableSetting
