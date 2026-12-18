@@ -12,6 +12,7 @@ import { useFocusSites } from './focus-sites-store'
 import { MOOD_SYMBOL, moodGradient, moodName } from './focus-look'
 import { parkOtherTabs, parkableTabCount } from './focus-park'
 import { FocusSoundPicker } from './FocusSoundPicker'
+import { FocusMoodCalmLine } from './FocusMoodCalmLine'
 
 /** Pick a mood, a length and what the session is for, then Start. Enter in the task field starts. */
 export function FocusStartPanel(): React.JSX.Element {
@@ -79,6 +80,7 @@ export function FocusStartPanel(): React.JSX.Element {
           </button>
         ))}
       </div>
+      <FocusMoodCalmLine mood={mood} />
       <input
         autoFocus
         value={task}

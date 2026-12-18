@@ -16,7 +16,7 @@ import { FOCUS_MOOD_PRESETS, FOCUS_MOODS } from '../../../../shared/fleet/focus/
 import { focusDayKey, focusSiteMatches } from '../../../../shared/fleet/focus/focus-sites'
 import { calmSiteOfUrl } from '../../../../shared/fleet/focus/calm-rules'
 import { FocusDayRibbon } from './FocusDayRibbon'
-import { useCalmSwitches } from './calm-store'
+import { useCalmNow } from './calm-store'
 import { moodName } from './focus-look'
 import { useFocusLog } from './focus-log-store'
 import { useFocusSites } from './focus-sites-store'
@@ -48,7 +48,7 @@ export function FocusTimeTab({ now }: { now: number }): React.JSX.Element {
   const reasons = useFocusSites((state) => state.reasons)
   const rules = useFocusSites((state) => state.rules)
   const usage = useFocusSites((state) => state.usage)
-  const calm = useCalmSwitches()
+  const calm = useCalmNow()
   const days = lastFocusDays(now, 7)
   const today = days.at(-1) ?? focusDayKey(now)
   const [day, setDay] = useState(today)
