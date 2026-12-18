@@ -75,6 +75,11 @@ export function setServerLogView(tabId: string, view: ServerLogView | null): voi
   write({ ...saved, views: kept })
 }
 
+/** Shows the log open, or hides it when it is open (the pill's hover row and ⌘K). */
+export function toggleServerLog(tabId: string): void {
+  setServerLogView(tabId, read().views[tabId] === 'open' ? null : 'open')
+}
+
 export function setServerLogHeight(height: number): void {
   write({ ...read(), height: Math.max(SERVER_LOG_MIN_HEIGHT, Math.round(height)) })
 }
