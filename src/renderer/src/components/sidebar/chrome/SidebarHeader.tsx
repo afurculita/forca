@@ -13,6 +13,8 @@ import { Bell } from 'lucide-react'
 import { lazyWithPreload } from '@/app-shell/startup/lazy-with-retry'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
 import { appStoreActions } from '@/store/actions'
+// Forca fork: in spaces mode with the rail on, the project's own header tops the list.
+import { useForcaHidesProjectsHeader } from '@/fleet/spaces/use-forca-projects-header'
 
 const LazyAgentsSidebarIntroPopoverContent = lazyWithPreload(
   () =>
@@ -92,6 +94,7 @@ const SidebarHeader = React.memo(function SidebarHeader({
   )
   const toggleCollapsedGroup = appStoreActions.toggleCollapsedGroup
   const inboxShowing = !scopedWindow && activityInbox && agentsViewActive
+  const forcaHidden = useForcaHidesProjectsHeader(scopedWindow || agentsViewActive)
   const sidebarTitle = inboxShowing
     ? t('appRail.activity', 'Activity')
     : groupBy === 'repo'
@@ -119,6 +122,9 @@ const SidebarHeader = React.memo(function SidebarHeader({
       }
     : undefined
 
+  if (forcaHidden) {
+    return null
+  }
   return (
     <SidebarSectionHeader
       title={sidebarTitle}

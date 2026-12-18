@@ -127,11 +127,14 @@ const SidebarNav = React.memo(function SidebarNav({
 
   return (
     <div
-      className="flex flex-col gap-0.5 px-2 pt-2 pb-1"
+      // Forca fork: the row folds away when every entry in it is hidden (Search and the Agent Dashboard on the rail).
+      className="flex flex-col gap-0.5 px-2 pt-2 pb-1 [&:not(:has(>:not([hidden])))]:hidden"
       data-contextual-tour-target="sidebar-navigation"
     >
       <button
         type="button"
+        // Forca fork: with the rail on, Search is a rail button.
+        hidden={appRailVisible && !projectScoped}
         onClick={() => openModal('worktree-palette')}
         onPointerEnter={WorktreeJumpPalette.preload}
         onFocus={WorktreeJumpPalette.preload}
@@ -270,7 +273,8 @@ const SidebarNav = React.memo(function SidebarNav({
               <HideSidebarMenu onHide={hideAutomationsButton} />
             </ContextMenu>
           ) : null}
-          {showAgentDashboardButton ? (
+          {/* Forca fork: with the rail on, the Agent Dashboard is a rail button. */}
+          {showAgentDashboardButton && !appRailVisible ? (
             <React.Suspense fallback={null}>
               <AgentDashboardSidebarEntry />
             </React.Suspense>
