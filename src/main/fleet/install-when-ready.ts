@@ -19,6 +19,7 @@ import { askOnceToBecomeDefaultBrowser } from './link/default-browser'
 import { registerLinkWindowIpc } from './link/link-ipc'
 import { registerLinkRoutingIpc } from './link/link-routing-ipc'
 import { registerSpaceFoldersIpc } from './spaces/space-folders-ipc'
+import { registerForcaUrlIpc } from './forca-url/forca-url-open'
 import { outsideLinkModeKnown } from './link/outside-link-route'
 import { installAgentSandboxDenials } from './agent-sandbox/agent-sandbox-denials'
 import { installScreenshotWatcher } from './screenshot-suggest/screenshot-watcher'
@@ -37,6 +38,7 @@ export function installFleetWhenReady(): void {
   registerLinkWindowIpc()
   registerLinkRoutingIpc()
   registerSpaceFoldersIpc(outsideLinkModeKnown)
+  registerForcaUrlIpc()
   registerForcaIconIpc()
   registerChatNamingIpc()
   registerChatExportIpc()

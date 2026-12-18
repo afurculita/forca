@@ -90,7 +90,7 @@ Rules:
 2. **Router.** `navigate(url)` in the renderer calls the existing openers (`openSettingsTarget`,
    `openTaskPage`, `openFocusPage`, memory, chats, files, workspaces). Handles gone things (rule 5).
 3. **Links from outside.** Register `forca://` with macOS and Windows; route it through the
-   `open-url` seam. Add `orca open <url>` to the CLI. Enforce rules 3 and 4.
+   `open-url` seam. Add `orca go <url>` to the CLI (upstream already uses `orca open <target>`, so the fork's command is `go`). Enforce rules 3 and 4.
 
 ### Phase 2: use the links
 

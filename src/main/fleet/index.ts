@@ -1,4 +1,5 @@
 import { app } from 'electron'
+import { startsWithForcaScheme } from '../../shared/fleet/forca-url/forca-url-ipc'
 import { loadBrowserHub } from '../browser/hub/browser-hub-loader'
 import { setFleetKeybindingsReloader } from './keybindings/fleet-keybindings-port'
 import { reloadFleetKeybindings } from './keybindings/fleet-keybindings-reload'
@@ -16,6 +17,10 @@ function webUrl(url: string): string | null {
   }
   const parsed = new URL(url)
   return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href : null
+}
+
+function openPlace(url: string): void {
+  void import('./forca-url/forca-url-open').then((open) => open.openForcaUrlInApp(url))
 }
 
 function routeOutsideLink(url: string): void {
@@ -37,6 +42,19 @@ export function installFleet(): void {
   setHiddenVideoReader(readVideoHidden)
   // Links that arrive while the app starts wait for it to be ready.
   const pendingLinks: string[] = []
+  const pendingPlaces: string[] = []
+  // forca:// links (FOR-424): a place in Forca, not a web page; upstream's listener ignores them.
+  app.on('open-url', (event, arrived) => {
+    if (!startsWithForcaScheme(arrived)) {
+      return
+    }
+    event.preventDefault()
+    if (app.isReady()) {
+      openPlace(arrived)
+    } else {
+      pendingPlaces.push(arrived)
+    }
+  })
   // Upstream's own listener ignores http(s), so this one claims them.
   app.on('open-url', (event, arrived) => {
     const url = webUrl(arrived)
@@ -58,6 +76,9 @@ export function installFleet(): void {
     installFleetWhenReady()
     for (const url of pendingLinks.splice(0)) {
       routeOutsideLink(url)
+    }
+    for (const url of pendingPlaces.splice(0)) {
+      openPlace(url)
     }
   })
 }

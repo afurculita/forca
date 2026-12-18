@@ -1019,6 +1019,7 @@
     "fleetReading.plan",
     "fleetReading.simpler",
     "fleetLinkRouting.ask",
+    "fleetLinkRouting.goTo",
     "fleetSharedTabs.setReadOnlyTerminals",
     "fleetCommandOutput.tail",
     "fleetKeybindings.reload",
