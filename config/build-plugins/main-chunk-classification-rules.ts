@@ -52,7 +52,19 @@ export const DESKTOP_BROWSER_MODULE_PATHS = [
   '/src/main/runtime/browser/',
   '/src/main/ipc/browser/',
   '/src/main/ipc/runtime-environments/browser-hosting/',
-  '/src/main/ipc/doc-preview-grant-ipc.ts'
+  '/src/main/ipc/doc-preview-grant-ipc.ts',
+  // Forca fork: our browser features load with the hub (src/main/fleet/index.ts loads it first).
+  '/src/main/fleet/install-when-ready.ts',
+  '/src/main/fleet/browser/',
+  '/src/main/fleet/adblock/',
+  '/src/main/fleet/focus/',
+  '/src/main/fleet/link/',
+  '/src/shared/fleet/focus/',
+  '/src/shared/fleet/adblock/',
+  '/src/shared/fleet/tab-network.ts',
+  '/src/shared/fleet/tab-emulation.ts',
+  '/src/shared/fleet/stable-hosts.ts',
+  '/src/shared/fleet/element-source.ts'
 ] as const
 
 export const WSL_STARTUP_ROOT_SUFFIXES = [

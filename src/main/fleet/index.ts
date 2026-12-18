@@ -1,4 +1,5 @@
 import { app } from 'electron'
+import { loadBrowserHub } from '../browser/hub/browser-hub-loader'
 import { setFleetKeybindingsReloader } from './keybindings/fleet-keybindings-port'
 import { reloadFleetKeybindings } from './keybindings/fleet-keybindings-reload'
 import { configureNodeToolchain } from './node-toolchain/node-toolchain-install'
@@ -50,8 +51,9 @@ export function installFleet(): void {
     }
   })
   void app.whenReady().then(async () => {
-    // Loaded after ready: these reach the in-app browser, which upstream keeps out of startup
-    // (the main-chunk budget guard fails the build otherwise).
+    // Loaded after ready and after the browser hub: these reach the in-app browser, which
+    // upstream keeps out of startup (the main-chunk budget guard fails the build otherwise).
+    await loadBrowserHub()
     const { installFleetWhenReady } = await import('./install-when-ready')
     installFleetWhenReady()
     for (const url of pendingLinks.splice(0)) {
