@@ -206,10 +206,15 @@ login? 3 commits will be lost." An empty child is removed by itself when you lea
    `tests/e2e/fleet/child-workspaces.spec.ts`. Moved out: the "Setting up" word and the grey "edits stayed in
    main" line go to step 2 (they need its git call); `lineage.taskId` for a # task goes to step 5; ⌃Enter in the
    Start box's chat input (the command box, not on by default yet) is FOR-459.
-   1b. **Other places.** The chip as a place picker (and `@` in the box): recent repos, recent folders, Choose
-   folder…, Existing workspace…. A child in another repo is made with the normal create path (its usual base) and
-   the lineage record; a folder child uses the folder lineage record (`WorkspaceLineage`). The grey place label on
-   rows. The "started from main" first-message line.
+   1b. **Other places** (FOR-445). A small ⌄ menu beside the header's "+" (the "+" itself on a workspace that
+   can't branch) lists: New branch of <name>, other git repos (a new branch from that repo's usual base), folder
+   projects (the folder as it is), and Choose folder… (adds the folder as a project). A pick opens the Start box
+   saying "In a child of <name> · in <place>". The child is linked to the workspace it was started from
+   (`assignWorktreeParent` takes any repo), and its first message says where it was started from. Rows in another
+   repo or a folder show the place in grey after the name. Code: `child-place-launch.ts`, `ChildPlacesMenu.tsx`,
+   `child-places.ts`, `start-box-child.ts` (the place). Changed from the first sketch: the place picker sits beside
+   the "+" instead of on the Start box chip (a second menu over the box's menu would close it); `@` in the box and
+   "Existing workspace…" are left to step 6's "Move under…", which does the same job.
 2. **Rows show state.** One small main-process call returns, per child, commits the parent lacks and the count of
    uncommitted files; refresh when an agent turn ends, after a merge and on window focus. For another-repo
    children, commits ahead of that repo's base and the existing PR state. State words, rows to finish first, the
