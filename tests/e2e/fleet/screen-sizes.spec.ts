@@ -1,10 +1,36 @@
-import { expect, type ElectronApplication } from '@stablyai/playwright-test'
+import { expect, type ElectronApplication, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
 import { listen, openTab, runIn } from './tab-network-pages'
 
 // Forca fork only (LOCAL-278): "Screen sizes side by side" opens the page at phone, tablet and
 // laptop widths in splits, on the same session; they scroll together and reload together.
+
+/**
+ * Opens the screen sizes menu from the pane showing `width`. A narrow pane folds its token into the
+ * dev pill's `+N` (fleet/plans/dev-pill.md step 5); then the menu is in that fold.
+ */
+async function openSizesMenu(page: Page, width: string): Promise<void> {
+  const chip = page.locator(`[data-forca-screen-sizes-chip="${width}"]:visible`)
+  if ((await chip.count()) > 0) {
+    await chip.click()
+    return
+  }
+  const folds = page.locator('[data-forca-pill-more]:visible')
+  const count = await folds.count()
+  for (let index = 0; index < count; index += 1) {
+    await folds.nth(index).click()
+    const menu = page.getByRole('menu')
+    await expect(menu).toBeVisible()
+    const folded = menu.locator(`[data-forca-screen-sizes-chip="${width}"]`)
+    if ((await folded.count()) > 0) {
+      await folded.hover()
+      return
+    }
+    await page.keyboard.press('Escape')
+  }
+  throw new Error(`No screen sizes token for ${width}`)
+}
 
 /** Runs `code` in every page at `url`, the oldest first. */
 function runInAll(electronApp: ElectronApplication, url: string, code: string): Promise<unknown[]> {
@@ -49,8 +75,11 @@ test('screen sizes: one page at three widths, same session, scrolling and reload
     await orcaPage.getByRole('button', { name: 'Browser menu' }).locator('visible=true').click()
     await orcaPage.locator('[data-forca-screen-sizes-item]:visible').click()
     await expect.poll(widths, { timeout: 30_000 }).toEqual([1440, 375, 768])
-    await expect(orcaPage.locator('[data-forca-screen-sizes-chip="375"]:visible')).toHaveCount(1)
-    await expect(orcaPage.locator('[data-forca-screen-sizes-chip="1440"]:visible')).toHaveCount(1)
+    // Each pane's dev pill names its width; a narrow pane folds it into `+N` (dev-pill.md step 5).
+    const sized = orcaPage
+      .locator('[data-forca-dev-pill]:visible')
+      .filter({ has: orcaPage.locator('[data-forca-screen-sizes-chip], [data-forca-pill-more]') })
+    await expect(sized).toHaveCount(4)
     // The four panes share the width evenly.
     await expect
       .poll(() =>
@@ -84,7 +113,7 @@ test('screen sizes: one page at three widths, same session, scrolling and reload
 
     // Reload all: every page loads again.
     await runInAll(electronApp, url, 'window.__before = 1')
-    await orcaPage.locator('[data-forca-screen-sizes-chip="375"]:visible').click()
+    await openSizesMenu(orcaPage, '375')
     await orcaPage.locator('[data-forca-screen-sizes-reload]:visible').click()
     await expect
       .poll(async () => (await runInAll(electronApp, url, 'window.__before ?? 0')).join(','), {
@@ -93,7 +122,7 @@ test('screen sizes: one page at three widths, same session, scrolling and reload
       .toBe('0,0,0,0')
 
     // Close the sizes: only the page stays.
-    await orcaPage.locator('[data-forca-screen-sizes-chip="source"]:visible').click()
+    await openSizesMenu(orcaPage, 'source')
     await orcaPage.locator('[data-forca-screen-sizes-close]:visible').click()
     await expect.poll(async () => (await runInAll(electronApp, url, '1')).length).toBe(1)
   } finally {
