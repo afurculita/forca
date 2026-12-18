@@ -2,6 +2,8 @@ import React from 'react'
 import { isTrustedCompactImageSrc } from './comment-markdown-sanitize'
 import type { Components } from 'react-markdown'
 import { NATIVE_CHAT_FILE_HREF_PREFIX } from '../../../../shared/native-chat/file-access/native-chat-href-routing'
+// Forca fork: forca:// links go to the router (FOR-426).
+import { openForcaLinkClick } from '@/fleet/forca-url/links/forca-markdown-link'
 import {
   CommentMarkdownDocumentCode,
   CommentMarkdownDocumentPre
@@ -80,6 +82,10 @@ function handleMarkdownAnchorClick(
 ): void {
   // Link clicks must not activate outer cards; images consume clicks only with a wired handler.
   event.stopPropagation()
+  // Forca fork: a forca:// link opens its place in Forca (FOR-426).
+  if (openForcaLinkClick(event, href)) {
+    return
+  }
   const trimmedHref = href?.trim()
   if (
     trimmedHref?.toLowerCase().startsWith('file:') ||
