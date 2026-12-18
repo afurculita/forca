@@ -16,6 +16,7 @@ import { PillTokens } from './PillTokens'
 import { DevPanel } from './DevPanel'
 import { DevPillDialogs } from './DevPillDialogs'
 import { PillHoverRow } from './PillHoverRow'
+import { useDevToolPage } from './use-dev-tool-page'
 import { takeDevPanelRequest, useDevPanelRequest } from './dev-panel-requests'
 
 /**
@@ -46,6 +47,15 @@ export function DevPill({
     buildWatchHint(kind, info?.commandLine)
   )
   const tokens = usePillTokens(browserPageId, port?.port ?? null)
+  const toolPage = useDevToolPage({
+    url,
+    browserTabId,
+    browserPageId,
+    worktreeId,
+    server,
+    restartPtyId,
+    terminal
+  })
   const hasServer = port !== null
   // A tool from the hover row or a key asks for the panel, maybe already searched. Taken once.
   useEffect(
@@ -93,18 +103,7 @@ export function DevPill({
         >
           {port ? (
             <span className="flex h-full shrink-0 items-stretch">
-              <PillHoverRow
-                ctx={{
-                  url,
-                  browserTabId,
-                  browserPageId,
-                  worktreeId,
-                  port,
-                  ports: server.ports,
-                  kind,
-                  restartPtyId
-                }}
-              />
+              <PillHoverRow ctx={toolPage} />
               <DropdownMenu
                 modal={false}
                 open={open}

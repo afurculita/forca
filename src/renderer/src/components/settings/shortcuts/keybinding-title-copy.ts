@@ -102,6 +102,8 @@ const STATIC_TITLE_COPY = {
   ...FLEET_ROOM_KEY_TITLES,
   'fleet.tabChat': () => translate('keybindings.title.fleetTabChat', 'Ask about this tab'),
   'fleet.readingMode': () => translate('keybindings.title.fleetReadingMode', 'Reading view'),
+  // Forca fork: the dev panel (fleet/plans/dev-pill.md).
+  'fleet.devPanel': () => translate('keybindings.title.fleetDevPanel', 'Dev panel'),
   'fleet.focus': () => translate('keybindings.title.fleetFocus', 'Focus session'),
   'fleet.roomBottomPane': () =>
     translate('keybindings.title.fleetRoomBottomPane', 'Show or hide the room’s bottom pane'),

@@ -16,6 +16,7 @@ import { toggleTabChat } from './tab-chat/tab-chat-actions'
 import { toggleReadingMode } from './reading/reading-actions'
 import { toggleVideoMode } from './video/video-actions'
 import { toggleFocusPopover } from './focus/focus-actions'
+import { openDevPanelOnScreen } from './browser/dev-pill/dev-commands'
 
 /**
  * Forca fork: the fork's workspace shortcuts, in one place so upstream's keydown handler keeps a
@@ -48,6 +49,8 @@ export function handleFleetWorkspaceShortcut(
     (matchShortcut('fleet.tabChat') && toggleTabChat()) ||
     // The video panel of the video on screen, else the reading view of the page on screen.
     (matchShortcut('fleet.readingMode') && (toggleVideoMode() || toggleReadingMode())) ||
+    // The dev panel of the local page on screen.
+    (matchShortcut('fleet.devPanel') && openDevPanelOnScreen()) ||
     // The Focus popover in the title bar.
     (matchShortcut('fleet.focus') && toggleFocusPopover()) ||
     // The bottom pane of the room on screen.

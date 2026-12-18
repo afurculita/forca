@@ -1,5 +1,6 @@
 // Forca fork (fleet/plans/dev-pill.md, steps 3 and 4): each dev tool's short name and icon, for
-// the pill's hover row and the "Dev: …" commands in ⌘K.
+// the pill's hover row and the "Dev: …" commands in ⌘K (which also has the panel, Stop, the
+// terminal and the page check).
 import {
   AppWindow,
   ArrowRightLeft,
@@ -11,19 +12,24 @@ import {
   Gauge,
   Globe,
   Link,
+  ListChecks,
   ListTree,
   MonitorSmartphone,
   RotateCw,
   Route,
   ScrollText,
   Smartphone,
+  Square,
+  SquareTerminal,
   Users,
+  Wrench,
   type LucideIcon
 } from 'lucide-react'
 import type { Translate } from '@/i18n/use-translate'
-import type { DevToolId } from './dev-tools-model'
+import type { DevCommandId } from './dev-tools-model'
 
-export const DEV_TOOL_ICONS: Record<DevToolId, LucideIcon> = {
+export const DEV_TOOL_ICONS: Record<DevCommandId, LucideIcon> = {
+  panel: Wrench,
   restart: RotateCw,
   log: ScrollText,
   sizes: MonitorSmartphone,
@@ -40,11 +46,16 @@ export const DEV_TOOL_ICONS: Record<DevToolId, LucideIcon> = {
   public: Globe,
   'open-in': AppWindow,
   copy: Copy,
-  stable: Link
+  stable: Link,
+  stop: Square,
+  terminal: SquareTerminal,
+  check: ListChecks
 }
 
-export function devToolName(t: Translate, id: DevToolId): string {
+export function devToolName(t: Translate, id: DevCommandId): string {
   switch (id) {
+    case 'panel':
+      return t('fleet.devTools.panel', 'Open dev panel')
     case 'restart':
       return t('fleet.devTools.restart', 'Restart server')
     case 'log':
@@ -79,5 +90,11 @@ export function devToolName(t: Translate, id: DevToolId): string {
       return t('fleet.devTools.copy', 'Copy address')
     case 'stable':
       return t('fleet.devTools.stable', 'Copy stable address')
+    case 'stop':
+      return t('fleet.devTools.stop', 'Stop server')
+    case 'terminal':
+      return t('fleet.devTools.terminal', 'Open server terminal')
+    case 'check':
+      return t('fleet.devTools.check', 'Check page after agent edits')
   }
 }

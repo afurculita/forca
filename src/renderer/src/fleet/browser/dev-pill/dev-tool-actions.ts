@@ -16,7 +16,8 @@ import { usePhoneQrPrompt } from '../phone-qr/phone-qr-store'
 import { usePublicLinks } from '../public-link/public-link-store'
 import { copyAddress } from '../new-tab/new-tab-open'
 import { requestDevPanel } from './dev-panel-requests'
-import { devToolFacts, devToolWorks, type DevToolId } from './dev-tools-model'
+import { devToolFacts, devToolWorks, type DevToolFacts, type DevToolId } from './dev-tools-model'
+import type { ServerTerminal } from './use-server-terminal'
 
 /** The page a tool works on, and the local server that answers it (if any). */
 export type DevToolContext = {
@@ -29,6 +30,14 @@ export type DevToolContext = {
   /** The server's tool label, e.g. `vite`. */
   kind: string
   restartPtyId: string | null
+  /** Forca may stop the server. */
+  canStop: boolean
+  /** The Forca terminal the server runs in. */
+  terminal: ServerTerminal | null
+}
+
+export function devToolFactsOf(ctx: DevToolContext): DevToolFacts {
+  return devToolFacts({ ...ctx, hasTerminal: ctx.terminal !== null })
 }
 
 export function restartServer(port: WorkspacePort, ptyId: string): void {
@@ -49,7 +58,7 @@ function protocolOf(port: WorkspacePort): 'http' | 'https' {
 /** Runs the tool when it works on this page; does nothing otherwise. */
 export function runDevTool(id: DevToolId, ctx: DevToolContext): void {
   const { port, browserPageId, url } = ctx
-  if (!devToolWorks(id, devToolFacts(ctx))) {
+  if (!devToolWorks(id, devToolFactsOf(ctx))) {
     return
   }
   switch (id) {

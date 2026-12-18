@@ -34,6 +34,17 @@ async function setNetwork(page: Page, pageId: string, change: NetworkChange): Pr
   expect(ok).toBe(true)
 }
 
+/** Opens ⌘K's palette with `query` typed in. */
+async function openPalette(page: Page, query: string): Promise<void> {
+  await page.evaluate(
+    (value) => window.__store?.getState().openModal('worktree-palette', { query: value }),
+    query
+  )
+  await expect
+    .poll(() => page.evaluate(() => window.__store?.getState().activeModal))
+    .toBe('worktree-palette')
+}
+
 /** `panel`: the open dev panel under the pill, not just the address bar. */
 async function shoot(page: Page, name: string, panel = false): Promise<void> {
   if (!SCREENSHOTS) {
@@ -158,6 +169,11 @@ test('dev pill: a page no local server serves shows only its tokens', async ({ o
     await expect(pill.locator('[data-forca-dev-badge]')).toHaveCount(0)
     await pill.locator('[data-forca-pill-undo="speed"]').click()
     await expect(pill).toHaveCount(0)
+
+    // ⌘K offers no "Dev: …" command on a page without a web address.
+    await openPalette(orcaPage, 'Dev:')
+    await expect(orcaPage.getByText('Dev: Open dev panel', { exact: true })).toHaveCount(0)
+    await expect(orcaPage.getByText('Dev: Extra headers', { exact: true })).toHaveCount(0)
   } finally {
     rmSync(folder, { recursive: true, force: true })
   }
@@ -249,6 +265,29 @@ test('dev panel: header, quick switches, tiles, search and the errors foot', asy
     await search.fill('headers')
     await panel.locator('[data-forca-panel-tile="headers"]').click()
     await expect(orcaPage.locator('[data-forca-tab-headers-dialog]:visible')).toBeVisible()
+    await orcaPage.keyboard.press('Escape')
+    await expect(orcaPage.locator('[data-forca-tab-headers-dialog]:visible')).toHaveCount(0)
+
+    // Step 4: ⌥D opens the panel of the tab on screen, search first.
+    await expect(panel).toHaveCount(0)
+    await orcaPage.evaluate(() => {
+      const focused = document.activeElement
+      if (focused instanceof HTMLElement) {
+        focused.blur()
+      }
+    })
+    await orcaPage.keyboard.press('Alt+KeyD')
+    await expect(panel).toBeVisible()
+    await expect(search).toBeFocused()
+    await orcaPage.keyboard.press('Escape')
+    await expect(panel).toHaveCount(0)
+
+    // ⌘K has every tool as "Dev: …"; running one does what its tile does.
+    await openPalette(orcaPage, 'Dev:')
+    await expect(orcaPage.getByText('Dev: Lighthouse', { exact: true })).toBeVisible()
+    await expect(orcaPage.getByText('Dev: Stop server', { exact: true })).toBeVisible()
+    await orcaPage.getByText('Dev: Requests', { exact: true }).click()
+    await expect(orcaPage.locator('[data-forca-tab-requests-dialog]:visible')).toBeVisible()
   } finally {
     site.stop()
   }
