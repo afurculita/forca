@@ -32,7 +32,8 @@ export const commentMarkdownSanitizeSchema: SanitizeSchema = {
   protocols: {
     ...defaultSchema.protocols,
     // Allow file links through sanitize for native chat; other surfaces still strip them in URL transformation.
-    href: [...(defaultSchema.protocols?.href ?? []), 'file'],
+    // Forca fork: forca:// links to places in Forca (fleet/plans/forca-urls.md, FOR-426).
+    href: [...(defaultSchema.protocols?.href ?? []), 'file', 'forca'],
     src: [...(defaultSchema.protocols?.src ?? []), 'data', 'blob', 'orca-jira-image']
   }
 }
