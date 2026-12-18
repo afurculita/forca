@@ -165,6 +165,17 @@ export function playedFraction(entry: Pick<NowPlayingEntry, 'time' | 'duration'>
   return Math.min(1, Math.max(0, entry.time / entry.duration))
 }
 
+/** The workspaces where something plays now (not paused), as one stable string. */
+export function playingWorktreesKey(byPage: Record<string, NowPlayingEntry>): string {
+  const worktrees = new Set<string>()
+  for (const entry of Object.values(byPage)) {
+    if (!entry.paused && !entry.ended) {
+      worktrees.add(entry.worktreeId)
+    }
+  }
+  return [...worktrees].sort().join('\n')
+}
+
 /** Playing first, then paused; newest start on top in each group. */
 export function nowPlayingList(byPage: Record<string, NowPlayingEntry>): NowPlayingEntry[] {
   return Object.values(byPage).sort((a, b) => {
