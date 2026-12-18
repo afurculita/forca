@@ -2,22 +2,35 @@
 // Start box draws its own list. It sits exactly on the box; once something is typed it reaches
 // down to the bottom of the sidebar, so the results cover the tree. The focused pane's tab bar
 // draws its search field and results into the slot here; the line under them says where a pick
-// lands.
+// lands. ⌘J in the command box draws the same card wide over the main pane (command-box.md, step
+// 5): only its place changes, so nothing remounts and the text, pills and focus stay.
 import React, { useCallback, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { Maximize2, Minimize2 } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { noteStartBoxPick, setStartBoxListSlot, useStartBox } from './start-box-store'
+import {
+  noteStartBoxPick,
+  setStartBoxListSlot,
+  setStartBoxWide,
+  useStartBox
+} from './start-box-store'
 import { START_BOX_LIST_ATTR } from './start-box-keys'
 import { CommandBoxSigilLine } from '../command-box/CommandBoxSigilLine'
 import { useCommandBoxEntry } from '../command-box/command-box-entry-row'
 import { CommandBoxComposer } from '../command-box/CommandBoxComposer'
+import { widePlace, type Rect } from '../command-box/command-box-wide-place'
 
-type Place = { root: HTMLElement; top: number; left: number; width: number; room: number }
+/**
+ * Both on the window: in the sidebar, on the box; wide, centred over the main pane. The card is drawn
+ * on the page body, not inside the sidebar, which clips what reaches past its edge. One container
+ * for both, so the wide switch moves the card without remounting it.
+ */
+type Place = Rect & { wide: Rect }
 
 // The card: the box it covers while empty, and the box with its results and foot line once typed.
 const CARD_CLASS =
-  'absolute z-40 flex flex-col overflow-hidden border border-foreground/25 bg-popover text-[12.5px] ring-2 ring-ring/30'
+  'fixed z-40 flex flex-col overflow-hidden border border-foreground/25 bg-popover text-[12.5px] text-popover-foreground ring-2 ring-ring/30'
 
 // The tab bar's search field, restyled as the box it covers, with its results below it.
 const SLOT_CLASS = [
@@ -32,6 +45,7 @@ export function StartBoxListLayer({ where }: { where: string | null }): React.JS
   const t = useTranslate()
   const typed = useStartBox((state) => state.query.trim() !== '')
   const alt = useStartBox((state) => state.alt)
+  const wide = useStartBox((state) => state.wide)
   // With the command box on, a line under the box lists the sigils (fleet/plans/command-box.md).
   const commandBox = useCommandBoxEntry(useStartBox((state) => state.query))
   const [place, setPlace] = useState<Place | null>(null)
@@ -47,19 +61,26 @@ export function StartBoxListLayer({ where }: { where: string | null }): React.JS
       const box = anchor.getBoundingClientRect()
       const frame = root.getBoundingClientRect()
       setPlace({
-        root,
-        top: box.top - frame.top,
-        left: box.left - frame.left,
+        top: box.top,
+        left: box.left,
         width: box.width,
         // The results grow with what they hold, down to the bottom of the sidebar at most.
-        room: frame.bottom - box.top - 8
+        room: frame.bottom - box.top - 8,
+        wide: widePlace(frame, { width: window.innerWidth, height: window.innerHeight })
       })
     }
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(root)
     observer.observe(anchor)
-    return () => observer.disconnect()
+    window.addEventListener('resize', measure)
+    // The card no longer moves with the sidebar: follow the box when the sidebar scrolls.
+    document.addEventListener('scroll', measure, true)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+      document.removeEventListener('scroll', measure, true)
+    }
   }, [])
 
   if (!place) {
@@ -69,13 +90,30 @@ export function StartBoxListLayer({ where }: { where: string | null }): React.JS
     <div
       {...{ [START_BOX_LIST_ATTR]: '' }}
       data-testid="start-box-list"
-      className={cn(CARD_CLASS, typed ? 'rounded-xl shadow-lg' : 'rounded-[9px] shadow-sm')}
-      style={{
-        top: place.top,
-        left: place.left,
-        width: place.width,
-        maxHeight: typed ? place.room : undefined
-      }}
+      data-wide={wide ? '' : undefined}
+      className={cn(
+        CARD_CLASS,
+        wide
+          ? 'z-50 rounded-2xl bg-popover/90 text-[13px] shadow-2xl backdrop-blur-xl'
+          : typed
+            ? 'rounded-xl shadow-lg'
+            : 'rounded-[9px] shadow-sm'
+      )}
+      style={
+        wide
+          ? {
+              top: place.wide.top,
+              left: place.wide.left,
+              width: place.wide.width,
+              maxHeight: place.wide.room
+            }
+          : {
+              top: place.top,
+              left: place.left,
+              width: place.width,
+              maxHeight: typed ? place.room : undefined
+            }
+      }
     >
       {commandBox ? <CommandBoxComposer /> : null}
       <div
@@ -97,6 +135,28 @@ export function StartBoxListLayer({ where }: { where: string | null }): React.JS
               ? t('fleet.startBox.newRoom', 'Opens in a new room')
               : (where ?? t('fleet.startBox.opensHere', 'Opens in this pane'))}
           </span>
+          {commandBox ? (
+            <button
+              type="button"
+              data-testid="command-box-wide-toggle"
+              className="grid size-5 shrink-0 place-items-center rounded hover:bg-foreground/10 hover:text-foreground"
+              aria-label={
+                wide
+                  ? t('fleet.commandBox.wide.close', 'Back to the sidebar (Esc)')
+                  : t('fleet.commandBox.wide.open', 'Wide box (⌘J)')
+              }
+              title={
+                wide
+                  ? t('fleet.commandBox.wide.close', 'Back to the sidebar (Esc)')
+                  : t('fleet.commandBox.wide.open', 'Wide box (⌘J)')
+              }
+              // A click keeps the caret in the message.
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => setStartBoxWide(!wide)}
+            >
+              {wide ? <Minimize2 className="size-3" /> : <Maximize2 className="size-3" />}
+            </button>
+          ) : null}
           {alt ? null : (
             <button
               type="button"
@@ -115,6 +175,6 @@ export function StartBoxListLayer({ where }: { where: string | null }): React.JS
         </div>
       ) : null}
     </div>,
-    place.root
+    document.body
   )
 }
