@@ -7,6 +7,8 @@ import type { AppState } from '@/store/types'
 import { sidebarSectionVisibility } from '../../sidebar-section-visibility'
 import { selectSidebarShowingAgents } from '@/lib/activity-center-enabled'
 import { selectBotsEnabled } from '@/lib/bots-enabled'
+// Forca fork: with the app rail on, Bots open from the rail instead of the list.
+import { isAppRailOn } from '@/components/app-rail/app-rail-layout'
 import {
   isProjectWindow,
   isSecondaryAppWindow,
@@ -38,7 +40,8 @@ export function selectSidebarBotsShown(
   return (
     !isSecondaryAppWindow() &&
     !selectSidebarShowingAgents(state) &&
-    sidebarSectionVisibility(state.settings, selectBotsEnabled(state)).bots
+    sidebarSectionVisibility(state.settings, selectBotsEnabled(state)).bots &&
+    !isAppRailOn(state)
   )
 }
 

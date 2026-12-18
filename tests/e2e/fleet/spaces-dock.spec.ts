@@ -394,10 +394,10 @@ test('spaces dock: the hover peek shows what a project is doing and jumps to a c
   await orcaPage.keyboard.press('Escape')
   await expect(quiet).toHaveCount(0)
 
-  // The status badge filters Chats to working chats across all of the project's workspaces: a
+  // The status line's "working" filters Chats to working chats across all of the project's workspaces: a
   // second workspace (listed under Folders) gets a working chat too.
   const status = orcaPage.locator(
-    `[data-forca-space-overview="${first}"] [data-forca-space-status-button]`
+    `[data-forca-space-overview="${first}"] [data-forca-space-status-part="working"]`
   )
   const otherWorkspace = orcaPage
     .locator(`[data-forca-space-folders] [data-forca-space-workspace]`)
@@ -422,8 +422,8 @@ test('spaces dock: the hover peek shows what a project is doing and jumps to a c
   await orcaPage
     .locator('[data-sidebar-content-shell]')
     .screenshot({ path: '/tmp/forca-badge-filter.png' })
-  // × Clear goes back to all chats of every workspace in the space, waiting ones too.
-  await orcaPage.locator('[data-forca-space-status-clear]').click()
+  // A second click goes back to all chats of every workspace in the space, waiting ones too.
+  await status.click()
   await expect(status).toHaveAttribute('aria-pressed', 'false')
   await expect(orcaPage.locator('[data-forca-space-filtered]')).toHaveCount(0)
   await expect(chats.filter({ hasText: 'Write the invoice migration' })).toHaveCount(1)

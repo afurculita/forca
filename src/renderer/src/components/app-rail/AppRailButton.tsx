@@ -10,6 +10,10 @@ export const APP_RAIL_ICON_STROKE_WIDTH = 1.75
 const APP_RAIL_ITEM_IDS = [
   'workspaces',
   'activity',
+  // Forca fork: Search, Agent Dashboard and Bots moved from the sidebar to the rail.
+  'forcaSearch',
+  'forcaDashboard',
+  'forcaBots',
   'tasks',
   // Forca fork: the Memory page.
   'memory',

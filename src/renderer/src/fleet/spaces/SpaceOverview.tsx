@@ -1,17 +1,11 @@
 import React from 'react'
 import type { SpaceId } from './spaces-model'
 import { useSpaces } from './spaces-store'
-import {
-  todayRows,
-  usePinnedSpaces,
-  useSpaceWorkspaces,
-  type SpaceInfo,
-  type SpaceRows
-} from './space-data'
+import { todayRows, useSpaceWorkspaces, type SpaceInfo, type SpaceRows } from './space-data'
 import { activeChatFilter } from './space-chat-filter'
 import { NO_ACTIVITY, type SpaceActivity } from './space-activity'
 import { SpaceChatsSection } from './SpaceChatsSection'
-import { ProjectRow } from './SpaceTreeRows'
+import { SpaceHead } from './SpaceHead'
 import { SpaceFoldersSection } from './SpaceFoldersSection'
 import { SpaceChildWorkspaces, SpaceLineagePath } from './SpaceLineageSection'
 import { SidebarTabsSection } from '../browser/sidebar-tabs/SidebarTabsSection'
@@ -38,6 +32,7 @@ export function SpaceOverview({
   rows,
   activity,
   now,
+  head,
   top
 }: {
   space: SpaceInfo
@@ -45,6 +40,8 @@ export function SpaceOverview({
   rows: SpaceRows
   activity: ReadonlyMap<SpaceId, SpaceActivity>
   now: number
+  /** Pinned under the project's name and status line: the Start box. */
+  head?: React.ReactNode
   /** Favorites and Needs you. */
   top: React.ReactNode
 }): React.JSX.Element {
@@ -53,7 +50,6 @@ export function SpaceOverview({
     useSpaces((state) => state.chatFilter),
     space.id
   )
-  const pinnedIds = usePinnedSpaces()
   const workspaces = useSpaceWorkspaces(space.id)
   const chats = rows.get(space.id) ?? []
   // Today's chats only feed the status badge's "done" count; the Chats list shows them all.
@@ -70,41 +66,42 @@ export function SpaceOverview({
           useSpaces.getState().setChatFilter(null)
         }
       }}
-      className="worktree-sidebar-scrollbar relative flex min-h-0 flex-1 flex-col overflow-y-auto pb-2"
+      className="relative flex min-h-0 flex-1 flex-col"
     >
-      <div className="px-1.5 pt-1.5">
-        <ProjectRow
-          space={space}
-          chats={chats}
-          activity={activity.get(space.id) ?? NO_ACTIVITY}
-          today={today}
-          current
-          open
-          pinned={pinnedIds.includes(space.id)}
-          cursor={false}
-          spaceIds={spaceIds}
-          onClick={() => {}}
-        />
-      </div>
-      <SpaceLineagePath workspaces={workspaces} />
-      {top}
-      <SidebarTabsSection space={space} chats={chats} label={label} />
-      <SpaceChatsSection
-        space={space.id}
+      {/* Forca fork: the name, status line and Start box stay put while the rest scrolls. */}
+      <SpaceHead
+        space={space}
+        spaceIds={spaceIds}
         chats={chats}
-        workspaces={workspaces}
-        filter={filter}
-        now={now}
-        label={label}
-      />
-      <SpaceChildWorkspaces
-        space={space.id}
-        spaces={spaces}
-        workspaces={workspaces}
-        rows={rows}
-        label={label}
-      />
-      <SpaceFoldersSection space={space} workspaces={workspaces} chats={chats} label={label} />
+        today={today}
+        activity={activity.get(space.id) ?? NO_ACTIVITY}
+      >
+        {head}
+      </SpaceHead>
+      <div
+        data-forca-space-scroll
+        className="worktree-sidebar-scrollbar relative flex min-h-0 flex-1 flex-col overflow-y-auto pb-2"
+      >
+        <SpaceLineagePath workspaces={workspaces} />
+        {top}
+        <SidebarTabsSection space={space} chats={chats} label={label} />
+        <SpaceChatsSection
+          space={space.id}
+          chats={chats}
+          workspaces={workspaces}
+          filter={filter}
+          now={now}
+          label={label}
+        />
+        <SpaceChildWorkspaces
+          space={space.id}
+          spaces={spaces}
+          workspaces={workspaces}
+          rows={rows}
+          label={label}
+        />
+        <SpaceFoldersSection space={space} workspaces={workspaces} chats={chats} label={label} />
+      </div>
     </div>
   )
 }
