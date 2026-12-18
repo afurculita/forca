@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto'
 import { writeFileAtomic } from '../atomic-write'
 import { fleetTrackersDir } from '../tracker-config-store'
 import { TrackerUserError } from '../tracker-adapter'
+import { agentApprovalProblem } from './goal-approval-guard'
 import { jsonRecord } from '../../../../shared/fleet/trackers/json-record'
 import {
   GOAL_APPROVALS,
@@ -156,13 +157,21 @@ function checkPlace(saved: FleetGoal, goals: readonly FleetGoal[]): void {
 const sameProject = (plan: string | null, feature: string | null) =>
   feature === null || plan === feature
 
-export function saveGoal(input: FleetGoalInput): Promise<FleetGoal> {
+/** `byPerson: false`: an agent (the `orca` CLI) or plugin saves, so it may not approve a draft. */
+export function saveGoal(
+  input: FleetGoalInput,
+  options: { byPerson?: boolean } = {}
+): Promise<FleetGoal> {
   return serialized(async () => {
     const goals = await listGoals()
     const now = new Date().toISOString()
     const existing = input.id ? goals.find((goal) => goal.id === input.id) : undefined
     if (input.id && !existing) {
       throw new TrackerUserError('That goal no longer exists.')
+    }
+    const refused = options.byPerson === false ? agentApprovalProblem(existing, input) : null
+    if (refused) {
+      throw new TrackerUserError(refused)
     }
     const name = input.name?.trim() ?? existing?.name
     if (!name) {
