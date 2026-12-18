@@ -95,6 +95,15 @@ Each step ships on its own, behind a setting, and keeps the app working.
      the tour still moves on when that menu closes. The tab lens is drawn only by the strip, so
      with no strip it is simply not there; the sidebar row already shows which tab is on screen.
 5. **Turn it on.** Set the default (question 2). Check every step by hand in the running app.
+   Checked 2026-12-18. The setting was already on by default from step 1 (`spaces-model.ts`:
+   a missing value counts as on). A walk-through in a fresh test copy of the app, with the
+   default left alone, passed every step: Spaces off keeps the strip; Spaces on shows one quiet
+   head and no strip; sidebar rows switch the view; the head's buttons show on hover; ⋯ and
+   right-click open the tab's menu with a "This pane" group; a terminal renames by
+   double-clicking its title; dragging a row to a pane's edge splits it; Ctrl+1 and next tab
+   follow the sidebar's order; Settings → Spaces shows the switch on; turning it off brings the
+   strip back in every pane. Screenshots were looked at by eye. Rooms were not walked again;
+   their e2e specs cover them.
 
 ## Decided (2026-12-18)
 
