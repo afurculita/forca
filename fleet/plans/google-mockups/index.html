@@ -1,0 +1,492 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Google Search pack: choices</title>
+    <style>
+      body {
+        margin: 0;
+        font: 14px/1.5 var(--font-sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+        background: var(--background, #fff);
+        color: var(--foreground, #171717);
+      }
+      h2 {
+        font-size: 16px;
+        margin: 28px 0 4px;
+      }
+      h2:first-child {
+        margin-top: 4px;
+      }
+      p.lead {
+        margin: 0 0 12px;
+        color: var(--muted-foreground, #666);
+      }
+      .row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 14px;
+      }
+      .v {
+        border: 1px solid var(--border, #e5e5e5);
+        border-radius: var(--radius, 10px);
+        padding: 16px;
+        background: var(--card, #fff);
+        color: var(--card-foreground, #171717);
+      }
+      .v h3 {
+        margin: 0 0 2px;
+        font-size: 14px;
+      }
+      .v .why {
+        margin: 0 0 10px;
+        font-size: 12.5px;
+        color: var(--muted-foreground, #666);
+      }
+      .rec {
+        display: inline-block;
+        font-size: 11px;
+        padding: 1px 7px;
+        border-radius: 99px;
+        background: var(--primary, #4f46e5);
+        color: var(--primary-foreground, #fff);
+        margin-left: 6px;
+        vertical-align: 1px;
+      }
+      /* the page mock keeps a fixed light palette, like the real site */
+      .serp {
+        background: #fff;
+        color: #202124;
+        border-radius: 8px;
+        padding: 16px;
+        border: 1px solid #ececec;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 13px;
+      }
+      .q {
+        border: 1px solid #dfe1e5;
+        border-radius: 20px;
+        padding: 6px 14px;
+        margin-bottom: 10px;
+        color: #202124;
+      }
+      .tabs {
+        display: flex;
+        gap: 14px;
+        font-size: 12px;
+        color: #5f6368;
+        margin-bottom: 10px;
+      }
+      .tabs b {
+        color: #1a0dab;
+        border-bottom: 2px solid #1a0dab;
+        font-weight: normal;
+      }
+      .r {
+        padding: 6px 8px;
+        margin: 0 -8px 4px;
+        border-radius: 6px;
+        position: relative;
+      }
+      .r .u {
+        font-size: 11.5px;
+        color: #4d5156;
+      }
+      .r .t {
+        color: #1a0dab;
+        font-size: 15px;
+        line-height: 1.3;
+      }
+      .r .s {
+        color: #4d5156;
+        font-size: 12px;
+      }
+      .ai {
+        background: #f1f4f9;
+        border-radius: 10px;
+        padding: 10px;
+        margin-bottom: 10px;
+        color: #3c4043;
+        font-size: 12px;
+      }
+      .ad .u b {
+        color: #202124;
+      }
+      .fold {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px dashed #d0d4da;
+        border-radius: 8px;
+        padding: 5px 10px;
+        margin-bottom: 8px;
+        color: #5f6368;
+        font-size: 12px;
+      }
+      .fold a,
+      .lnk {
+        color: #6d28d9;
+        cursor: default;
+      }
+      .forca {
+        color: #6d28d9;
+      }
+      .focus {
+        background: #f5f0ff;
+        box-shadow: inset 3px 0 0 #6d28d9;
+      }
+      .focus2 {
+        outline: 2px solid #6d28d9;
+        outline-offset: -2px;
+      }
+      .x {
+        position: absolute;
+        right: 6px;
+        top: 6px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #efe9fb;
+        color: #6d28d9;
+        font-size: 12px;
+        text-align: center;
+        line-height: 18px;
+      }
+      .gone {
+        color: #80868b;
+        font-size: 12px;
+        padding: 4px 0;
+      }
+      .keys {
+        display: inline-flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        font-size: 11px;
+        color: #5f6368;
+        margin-top: 8px;
+      }
+      kbd {
+        font: 11px var(--font-mono, ui-monospace, Menlo, monospace);
+        border: 1px solid #dadce0;
+        border-bottom-width: 2px;
+        border-radius: 4px;
+        padding: 0 4px;
+        background: #fafafa;
+        color: #202124;
+      }
+      .chips {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin: -2px 0 10px;
+      }
+      .chip {
+        border: 1px solid #e2d9f7;
+        background: #faf7ff;
+        color: #5b21b6;
+        border-radius: 99px;
+        padding: 1px 9px;
+        font-size: 11.5px;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: 8px;
+      }
+      .pane {
+        border: 1px solid #e5e5e5;
+        border-radius: 6px;
+        padding: 8px;
+        font-size: 11.5px;
+        color: #3c4043;
+        background: #fcfcfc;
+      }
+      .pane .bar {
+        font-size: 10.5px;
+        color: #80868b;
+        border-bottom: 1px solid #eee;
+        margin: -2px -2px 6px;
+        padding-bottom: 4px;
+      }
+      .card {
+        position: absolute;
+        right: -6px;
+        top: 30px;
+        width: 58%;
+        background: #fff;
+        border: 1px solid #e2d9f7;
+        border-radius: 10px;
+        box-shadow: 0 8px 24px rgba(60, 40, 120, 0.15);
+        padding: 10px;
+        font-size: 11.5px;
+        color: #3c4043;
+        z-index: 2;
+      }
+      .card img,
+      .ph {
+        display: block;
+        height: 46px;
+        border-radius: 6px;
+        background: linear-gradient(135deg, #e9e3fb, #f6f2ff);
+        margin-bottom: 6px;
+      }
+      .note {
+        font-size: 12.5px;
+        color: var(--muted-foreground, #666);
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>1. AI Overview and ads</h2>
+    <p class="lead">What a Google search shows by default in Forca.</p>
+    <div class="row">
+      <div class="v">
+        <h3>A · Web results by default <span class="rec">pick?</span></h3>
+        <p class="why">
+          Forca opens Google's own "Web" view (udm=14): no AI Overview, no cards. One click goes
+          back to "All".
+        </p>
+        <div class="serp">
+          <div class="q">best ergonomic keyboard</div>
+          <div class="tabs">
+            <span>All</span><b>Web</b><span>Images</span><span>Videos</span
+            ><span style="margin-left: auto" class="forca"
+              >Web view · <span class="lnk">show All</span></span
+            >
+          </div>
+          <div class="r">
+            <div class="u">rtings.com › keyboard</div>
+            <div class="t">The 6 Best Ergonomic Keyboards of 2026</div>
+            <div class="s">We've tested over 300 keyboards…</div>
+          </div>
+          <div class="r">
+            <div class="u">reddit.com › r/ErgoMechKeyboards</div>
+            <div class="t">What ergonomic board did you end up with?</div>
+            <div class="s">After two years with a split…</div>
+          </div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>B · Google's page, folded</h3>
+        <p class="why">
+          The normal page, but the AI Overview and the sponsored block fold into one line each.
+          Click to open.
+        </p>
+        <div class="serp">
+          <div class="q">best ergonomic keyboard</div>
+          <div class="fold"><span>AI Overview</span><span class="lnk">Show</span></div>
+          <div class="fold"><span>4 sponsored results</span><span class="lnk">Show</span></div>
+          <div class="r">
+            <div class="u">rtings.com › keyboard</div>
+            <div class="t">The 6 Best Ergonomic Keyboards of 2026</div>
+            <div class="s">We've tested over 300 keyboards…</div>
+          </div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>C · As Google serves it</h3>
+        <p class="why">Nothing hidden. Only the other tools below.</p>
+        <div class="serp">
+          <div class="q">best ergonomic keyboard</div>
+          <div class="ai">AI Overview · An ergonomic keyboard reduces strain by…</div>
+          <div class="r ad">
+            <div class="u"><b>Sponsored</b> · shop.example.com</div>
+            <div class="t">Ergo Keyboards – Free Shipping</div>
+          </div>
+          <div class="r">
+            <div class="u">rtings.com › keyboard</div>
+            <div class="t">The 6 Best Ergonomic Keyboards of 2026</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2>2. Moving with the keyboard</h2>
+    <p class="lead">
+      j / k or ↓ / ↑ move between results (never while typing in the box). Google keeps
+      <kbd>/</kbd> and Tab.
+    </p>
+    <div class="row">
+      <div class="v">
+        <h3>A · Bar on the left <span class="rec">pick?</span></h3>
+        <p class="why">A thin bar and a soft tint. Calm, easy to follow.</p>
+        <div class="serp">
+          <div class="r">
+            <div class="u">rtings.com › keyboard</div>
+            <div class="t">The 6 Best Ergonomic Keyboards of 2026</div>
+          </div>
+          <div class="r focus">
+            <div class="u">reddit.com › r/ErgoMechKeyboards</div>
+            <div class="t">What ergonomic board did you end up with?</div>
+          </div>
+          <div class="r">
+            <div class="u">wikipedia.org › Ergonomic_keyboard</div>
+            <div class="t">Ergonomic keyboard – Wikipedia</div>
+          </div>
+          <div class="keys">
+            <kbd>j</kbd><kbd>k</kbd> move <kbd>↵</kbd> open <kbd>⌘↵</kbd> background tab
+            <kbd>x</kbd> hide site <kbd>space</kbd> peek
+          </div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>B · Outline</h3>
+        <p class="why">A full outline, like keyboard focus. Stronger, more "app-like".</p>
+        <div class="serp">
+          <div class="r">
+            <div class="u">rtings.com › keyboard</div>
+            <div class="t">The 6 Best Ergonomic Keyboards of 2026</div>
+          </div>
+          <div class="r focus2">
+            <div class="u">reddit.com › r/ErgoMechKeyboards</div>
+            <div class="t">What ergonomic board did you end up with?</div>
+          </div>
+          <div class="r">
+            <div class="u">wikipedia.org › Ergonomic_keyboard</div>
+            <div class="t">Ergonomic keyboard – Wikipedia</div>
+          </div>
+          <div class="keys"><kbd>?</kbd> shows the keys</div>
+        </div>
+      </div>
+    </div>
+
+    <h2>3. Hiding a site</h2>
+    <p class="lead">
+      Like uBlacklist: results from sites you hid never show again. The list lives in "Aa" for
+      google.com.
+    </p>
+    <div class="row">
+      <div class="v">
+        <h3>A · × on hover, Undo in place <span class="rec">pick?</span></h3>
+        <p class="why">
+          A small × on the result you point at (or <kbd>x</kbd>). The result turns into one line
+          with Undo. Hidden results gather at the end.
+        </p>
+        <div class="serp">
+          <div class="r">
+            <div class="u">rtings.com › keyboard</div>
+            <div class="t">The 6 Best Ergonomic Keyboards of 2026</div>
+            <span class="x">×</span>
+          </div>
+          <div class="gone">Hid <b>contentfarm.example</b> · <span class="lnk">Undo</span></div>
+          <div class="r">
+            <div class="u">wikipedia.org › Ergonomic_keyboard</div>
+            <div class="t">Ergonomic keyboard – Wikipedia</div>
+          </div>
+          <div class="gone">3 results from hidden sites · <span class="lnk">Show</span></div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>B · Only from the menu</h3>
+        <p class="why">
+          No ×. "Hide this site" sits in the result's right-click menu and the <kbd>x</kbd> key.
+          Nothing new on the page.
+        </p>
+        <div class="serp">
+          <div class="r">
+            <div class="u">rtings.com › keyboard</div>
+            <div class="t">The 6 Best Ergonomic Keyboards of 2026</div>
+          </div>
+          <div class="r">
+            <div class="u">wikipedia.org › Ergonomic_keyboard</div>
+            <div class="t">Ergonomic keyboard – Wikipedia</div>
+          </div>
+          <div class="gone">3 results from hidden sites · <span class="lnk">Show</span></div>
+        </div>
+      </div>
+    </div>
+
+    <h2>4. Peek at a result</h2>
+    <p class="lead"><kbd>space</kbd> on a result, or ⌥-click. Look without leaving the results.</p>
+    <div class="row">
+      <div class="v">
+        <h3>A · Split beside the results <span class="rec">pick?</span></h3>
+        <p class="why">
+          The real page opens in a Forca split on the right. j/k swaps it. Esc closes, ↵ keeps it as
+          a tab.
+        </p>
+        <div class="serp split">
+          <div>
+            <div class="r focus">
+              <div class="u">rtings.com</div>
+              <div class="t">The 6 Best Ergonomic Keyboards</div>
+            </div>
+            <div class="r">
+              <div class="u">reddit.com</div>
+              <div class="t">What board did you end up with?</div>
+            </div>
+          </div>
+          <div class="pane">
+            <div class="bar">rtings.com · Esc close · ↵ keep</div>
+            <div class="ph"></div>
+            Best overall: the split board with tenting…
+          </div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>B · Reading card</h3>
+        <p class="why">
+          A card over the right column with the page's text in reading view. Lighter, but loads the
+          page in the background.
+        </p>
+        <div class="serp" style="position: relative; min-height: 150px">
+          <div class="r focus" style="width: 40%">
+            <div class="u">rtings.com</div>
+            <div class="t">The 6 Best Ergonomic Keyboards</div>
+          </div>
+          <div class="r" style="width: 40%">
+            <div class="u">reddit.com</div>
+            <div class="t">What board did you end up with?</div>
+          </div>
+          <div class="card">
+            <div class="ph"></div>
+            <b>The 6 Best Ergonomic Keyboards of 2026</b><br />Best overall: the split board with
+            tenting…<br /><span class="lnk">Open</span> ·
+            <span class="lnk">Open in background</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2>5. Search somewhere else</h2>
+    <p class="lead">The same words, on another site, in one click.</p>
+    <div class="row">
+      <div class="v">
+        <h3>A · Chips under the box <span class="rec">pick?</span></h3>
+        <p class="why">
+          "Reddit" adds site:reddit.com on Google (better than Reddit's own search). The others open
+          that site's search. Time chips set "Past year" and the like.
+        </p>
+        <div class="serp">
+          <div class="q">best ergonomic keyboard</div>
+          <div class="chips">
+            <span class="chip">Reddit</span><span class="chip">Wikipedia</span
+            ><span class="chip">YouTube</span><span class="chip">GitHub</span
+            ><span class="chip">Maps</span><span class="chip">Past year</span>
+          </div>
+          <div class="r">
+            <div class="u">rtings.com › keyboard</div>
+            <div class="t">The 6 Best Ergonomic Keyboards of 2026</div>
+          </div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>B · Keywords only</h3>
+        <p class="why">
+          Nothing on the page. Type "r ", "w ", "yt " in the Start box or address bar, like the
+          planned search shortcuts.
+        </p>
+        <div class="serp">
+          <div class="q"><span class="forca">r</span> best ergonomic keyboard</div>
+          <div class="r">
+            <div class="u">reddit.com › r/ErgoMechKeyboards</div>
+            <div class="t">What ergonomic board did you end up with?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note">
+      Sketches only, not the final look. All tools turn off for google.com in one click from "Aa".
+    </p>
+  </body>
+</html>

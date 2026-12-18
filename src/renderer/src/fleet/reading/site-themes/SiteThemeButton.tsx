@@ -23,6 +23,7 @@ import {
   type SiteWidth
 } from './site-look'
 import { HnToolRows } from './hn/HnToolRows'
+import { GoogleToolRows } from './google/GoogleToolRows'
 import { siteRecipeFor } from './site-theme-recipes'
 import { patchSiteLook, pickSiteMode, useSiteTheme, type ActiveSiteTheme } from './site-theme-state'
 
@@ -62,41 +63,45 @@ function LookRows({ host, theme }: { host: string; theme: ActiveSiteTheme }): Re
   }))
   return (
     <>
-      <Row label={t('fleet.reading.size', 'Size')}>
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            data-site-theme="size-down"
-            aria-label={t('fleet.reading.smaller', 'Smaller text')}
-            disabled={look.size <= SITE_SIZES[0]}
-            onClick={() => set({ size: stepSiteSize(look.size, -1) })}
-            className={ICON_BUTTON}
-          >
-            <Minus className="size-3.5" />
-          </button>
-          <span className="w-7 text-center text-xs tabular-nums" data-site-theme-size="">
-            {look.size}
-          </span>
-          <button
-            type="button"
-            data-site-theme="size-up"
-            aria-label={t('fleet.reading.larger', 'Larger text')}
-            disabled={look.size >= (SITE_SIZES.at(-1) ?? look.size)}
-            onClick={() => set({ size: stepSiteSize(look.size, 1) })}
-            className={ICON_BUTTON}
-          >
-            <Plus className="size-3.5" />
-          </button>
-        </div>
-      </Row>
-      <Row label={t('fleet.reading.font', 'Font')}>
-        <Segments
-          name="site-font"
-          value={look.font}
-          options={fonts}
-          onChange={(font) => set({ font })}
-        />
-      </Row>
+      {recipe.supports.text !== false ? (
+        <>
+          <Row label={t('fleet.reading.size', 'Size')}>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                data-site-theme="size-down"
+                aria-label={t('fleet.reading.smaller', 'Smaller text')}
+                disabled={look.size <= SITE_SIZES[0]}
+                onClick={() => set({ size: stepSiteSize(look.size, -1) })}
+                className={ICON_BUTTON}
+              >
+                <Minus className="size-3.5" />
+              </button>
+              <span className="w-7 text-center text-xs tabular-nums" data-site-theme-size="">
+                {look.size}
+              </span>
+              <button
+                type="button"
+                data-site-theme="size-up"
+                aria-label={t('fleet.reading.larger', 'Larger text')}
+                disabled={look.size >= (SITE_SIZES.at(-1) ?? look.size)}
+                onClick={() => set({ size: stepSiteSize(look.size, 1) })}
+                className={ICON_BUTTON}
+              >
+                <Plus className="size-3.5" />
+              </button>
+            </div>
+          </Row>
+          <Row label={t('fleet.reading.font', 'Font')}>
+            <Segments
+              name="site-font"
+              value={look.font}
+              options={fonts}
+              onChange={(font) => set({ font })}
+            />
+          </Row>
+        </>
+      ) : null}
       {recipe.supports.width ? (
         <Row label={t('fleet.reading.width', 'Width')}>
           <Segments
@@ -152,7 +157,13 @@ function LookRows({ host, theme }: { host: string; theme: ActiveSiteTheme }): Re
           />
         </Row>
       ) : null}
-      {recipe.supports.tools ? <HnToolRows look={look} set={set} /> : null}
+      {recipe.supports.tools ? (
+        recipe.id === 'google' ? (
+          <GoogleToolRows look={look} set={set} />
+        ) : (
+          <HnToolRows look={look} set={set} />
+        )
+      ) : null}
       <button
         type="button"
         data-site-theme="reset"

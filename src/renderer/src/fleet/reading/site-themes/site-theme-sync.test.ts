@@ -24,6 +24,7 @@ describe('site theme table', () => {
     expect(Object.keys(parseSiteThemeTable(table).recipes).toSorted()).toEqual([
       'discourse',
       'github',
+      'google',
       'hackernews',
       'lobsters',
       'reddit',
