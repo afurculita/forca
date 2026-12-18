@@ -20,6 +20,7 @@ import {
   type SocialOptions
 } from './social/social-types'
 import { socialWords } from './social/social-words'
+import { useXMuted, xMutedList } from './social/x-muted-store'
 import { googleScript } from './google/google-script'
 import { googleWords } from './google/google-words'
 import { bindSiteTheme } from './site-theme-binding'
@@ -70,6 +71,7 @@ export function useSiteThemePage(pageId: string, url: string): void {
   // threads (fleet/plans/essential-sites.md, step 4).
   const showFolded = useSocialPages((state) => state.showFolded[pageId] === true)
   const recipeId = theme?.recipe.id
+  const xMuted = useXMuted((state) => state.words)
   const social: SocialOptions | null =
     theme && recipeId && isSocialSite(recipeId)
       ? {
@@ -78,7 +80,7 @@ export function useSiteThemePage(pageId: string, url: string): void {
           tools: { ...SOCIAL_TOOL_DEFAULTS, ...theme.look.extras },
           showFolded,
           words: socialWords(t),
-          x: EMPTY_X_DATA
+          x: { ...EMPTY_X_DATA, muted: xMutedList(xMuted) }
         }
       : null
   const script = options

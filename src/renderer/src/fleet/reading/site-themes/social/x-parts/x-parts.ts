@@ -5,5 +5,16 @@ import type { SocialPart } from '../social-types'
 import { xConversation } from './x-conversation'
 import { xLinksBeside } from './x-links-beside'
 import { xMedia } from './x-media'
+import { xMute } from './x-mute'
+import { xQuietReplies } from './x-quiet-replies'
+import { xWholePost } from './x-whole-post'
 
-export const X_PARTS: SocialPart[] = [xMedia, xConversation, xLinksBeside]
+// Whole posts first, so mute and quiet replies read the full text.
+export const X_PARTS: SocialPart[] = [
+  xWholePost,
+  xMute,
+  xQuietReplies,
+  xMedia,
+  xConversation,
+  xLinksBeside
+]

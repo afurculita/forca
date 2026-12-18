@@ -38694,7 +38694,14 @@
         "reels": "Reels",
         "open": "Open",
         "threadLine": "{{count}}-post thread",
-        "readThread": "Read as one article"
+        "readThread": "Read as one article",
+        "paidReply": "Paid-boost reply",
+        "shortReply": "Short reply",
+        "muted": "Muted: {{entry}}",
+        "mutedTitle": "Muted words",
+        "mutedRemove": "Remove",
+        "mutedPlaceholder": "Word, #topic or @handle",
+        "mutedAdd": "Add"
       }
     },
     "roomStats": {

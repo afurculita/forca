@@ -18,7 +18,10 @@ const words = {
   reels: 'Reels',
   open: 'Open',
   threadLine: '{{count}}-post thread',
-  readThread: 'Read as one article'
+  readThread: 'Read as one article',
+  paidReply: 'Paid-boost reply',
+  shortReply: 'Short reply',
+  muted: 'Muted: {{entry}}'
 }
 const options = (site: SocialSite, patch: Partial<SocialOptions> = {}): SocialOptions => ({
   off: false,
@@ -122,7 +125,7 @@ describe('X page tools', () => {
     ]
     open(
       'https://x.com/dan/status/10',
-      `<main>${posts.map((text, i) => cell(tweet('dan', String(10 + i), text))).join('')}${cell(tweet('eve', '99', 'Nice!'))}</main>`
+      `<main>${posts.map((text, i) => cell(tweet('dan', String(10 + i), text))).join('')}${cell(tweet('eve', '99', 'Nice, I will try this today.'))}</main>`
     )
     run(socialScript(options('x')))
     expect(document.documentElement.getAttribute('data-forca-x-thread')).toBe('4')
@@ -133,7 +136,7 @@ describe('X page tools', () => {
     const thread = extractThread(document, window)
     expect(thread).toMatchObject({ title: 'How we cut our build time in half', byline: 'dan name' })
     expect(JSON.stringify(thread)).toContain('Step three: ship.')
-    expect(JSON.stringify(thread)).not.toContain('Nice!')
+    expect(JSON.stringify(thread)).not.toContain('Nice, I will')
   })
 
   it('puts no line over a short thread', () => {
