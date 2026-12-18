@@ -191,6 +191,32 @@ process.stdin.on('end', () => {
     process.stdout.write(`Her legacy is told near the end${mark ? ` [§${mark}]` : ''}.\n`)
     return
   }
+  // "Test me" for a wiki article (fleet/plans/wikipedia.md, step 6): two questions; the first one's
+  // answer comes from the section marked "Legacy".
+  if (prompt.startsWith('Write ') && prompt.includes('multiple-choice questions')) {
+    const legacy = /^\[(S\d+)\] Legacy$/m.exec(prompt)?.[1] ?? 'S1'
+    process.stdout.write(
+      JSON.stringify({
+        questions: [
+          {
+            q: 'What did Ada see in the machine?',
+            options: ['Uses beyond calculation', 'Only faster sums', 'A way to weave cloth'],
+            answer: 0,
+            why: 'The article says she saw uses beyond calculation.',
+            section: legacy
+          },
+          {
+            q: 'Who built the machine?',
+            options: ['Charles Babbage', 'Ada herself', 'Lord Byron'],
+            answer: 0,
+            why: 'It was Babbage who built it.',
+            section: 'S1'
+          }
+        ]
+      })
+    )
+    return
+  }
   // "Simpler" for a wiki section (fleet/plans/wikipedia.md, step 3): plain paragraphs.
   if (prompt.startsWith('Rewrite ')) {
     const part = /the section "([^"]+)"/.exec(prompt)?.[1] ?? 'the introduction'

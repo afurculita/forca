@@ -1,6 +1,6 @@
 # Wikipedia tools
 
-Status: built, steps 1 to 5 (2026-12-16); "Test me" left out. Builds on reading mode (`fleet/plans/reading-mode.md`) and tab chat
+Status: built, steps 1 to 5 (2026-12-16) and "Test me" (2026-12-18). Builds on reading mode (`fleet/plans/reading-mode.md`) and tab chat
 (`fleet/plans/tab-chat.md`).
 
 ## Goal
@@ -148,9 +148,17 @@ article": a list of the page's own interlanguage links, the reader's languages f
 and system's language list), Simple English left out; a pick opens that article in the tab
 (`ReadingWikiLanguages.tsx`). Settings › Browser › Reading view gets two switches, both on by
 default: "Wiki link previews" (off: hovering shows nothing; clicking a footnote number still shows
-its citation and the source check) and "Read next" (off: nothing is asked). Not built: "Test me"
-(optional; left out). e2e: `reading-wiki.spec.ts` checks the languages list, the three cards, both
-switches and opening a card.
+its citation and the source check) and "Read next" (off: nothing is asked). e2e:
+`reading-wiki.spec.ts` checks the languages list, the three cards, both switches and opening a card.
+
+Step 6, "Test me" (built 2026-12-18), like wiki-learn: a quiet card at the article's end, before
+"Read next". Only a click asks Haiku (`fleetReading.quiz`) for four multiple-choice questions on
+the main ideas, spread over the sections; the article goes in its top-level sections, each cut to a
+fair share of 12,000 characters. Each reply is checked: 3 or 4 distinct options, one right answer
+(turned round so it is not always first), one line on why, and the section it comes from. An answer
+shows right or not, the right option, why, and "Read again: <section>", which scrolls there. The
+score shows at the end with "New questions". No AI label, as in the rest of reading mode
+(`reading-quiz.ts`, `reading-quiz-client.ts`, `ReadingWikiQuiz.tsx`; e2e in `reading-wiki.spec.ts`).
 
 **Images (done after step 5, not a numbered step; Wikiwand is the target).** Figures were drawn
 at the page's own small thumbnail size (often 250px). Now each asks for a sharp copy: on Wikimedia

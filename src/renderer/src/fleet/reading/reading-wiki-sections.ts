@@ -13,7 +13,8 @@ const MAX_LEVEL = 3
 /** A section shorter than this is already short: no button. */
 const MIN_CHARS = 280
 
-function readable(block: ReadingBlock): string {
+/** A block as plain text for the model: headings on their own line, lists as "- " lines. */
+export function readable(block: ReadingBlock): string {
   if (block.kind === 'list') {
     return (block.items ?? []).map((item) => `- ${item}`).join('\n')
   }

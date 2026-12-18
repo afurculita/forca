@@ -1,13 +1,16 @@
 // Forca fork: runtime method for the reading view's layout plan. The model runs on this host with
-// the user's Claude sign-in, and only when a reading view opens or the reader asks for "Simpler".
+// the user's Claude sign-in, and only when a reading view opens or the reader asks for "Simpler",
+// a claim check or "Test me".
 import { defineMethod, notShared } from '../../core'
 import {
   FleetReadingClaimParams,
   FleetReadingPlanParams,
+  FleetReadingQuizParams,
   FleetReadingSimplerParams
 } from '../../../../../shared/rpc-contract/fleet/fleet-reading-params'
 import { planReading } from '../../../../fleet/reading/reading-plan'
 import { checkClaim } from '../../../../fleet/reading/reading-claim'
+import { quizReading } from '../../../../fleet/reading/reading-quiz'
 import { simplifyReading } from '../../../../fleet/reading/reading-simpler'
 
 export const FLEET_READING_METHODS = [
@@ -31,6 +34,20 @@ export const FLEET_READING_METHODS = [
     params: FleetReadingSimplerParams,
     handler: async (request, context) =>
       simplifyReading(
+        {
+          getSettings: () => context.runtime.requireStore().getSettings(),
+          getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()
+        },
+        request,
+        context.signal
+      )
+  }),
+  defineMethod({
+    name: 'fleetReading.quiz',
+    ...notShared('workspace'),
+    params: FleetReadingQuizParams,
+    handler: async (request, context) =>
+      quizReading(
         {
           getSettings: () => context.runtime.requireStore().getSettings(),
           getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers()

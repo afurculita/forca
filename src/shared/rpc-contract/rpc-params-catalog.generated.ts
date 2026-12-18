@@ -624,6 +624,7 @@ import { FleetNextStepsSuggestParams } from './fleet/fleet-next-steps-params'
 import {
   FleetReadingClaimParams,
   FleetReadingPlanParams,
+  FleetReadingQuizParams,
   FleetReadingSimplerParams
 } from './fleet/fleet-reading-params'
 import {
@@ -2139,6 +2140,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'fleetNextSteps.suggest': FleetNextStepsSuggestParams,
   'fleetReading.checkClaim': FleetReadingClaimParams,
   'fleetReading.plan': FleetReadingPlanParams,
+  'fleetReading.quiz': FleetReadingQuizParams,
   'fleetReading.simpler': FleetReadingSimplerParams,
   'fleetSessionRecap.catchUp': FleetSessionRecapCatchUpParams,
   'fleetSessionRecap.config': null,

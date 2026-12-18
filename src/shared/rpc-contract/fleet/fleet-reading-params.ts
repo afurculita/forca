@@ -16,6 +16,12 @@ import {
   CLAIM_URL_CHARS
 } from '../../fleet/reading/reading-claim'
 import {
+  QUIZ_INPUT_CHARS,
+  QUIZ_LABEL_CHARS,
+  QUIZ_MAX_SECTIONS,
+  QUIZ_SECTION_ID_CHARS
+} from '../../fleet/reading/reading-quiz'
+import {
   SIMPLER_INPUT_CHARS,
   SIMPLER_LABEL_CHARS,
   SIMPLER_SECTION_ID_CHARS
@@ -52,6 +58,25 @@ export const FleetReadingSimplerParams = lazyZodSchema(() =>
     heading: z.string().max(SIMPLER_LABEL_CHARS),
     text: z.string().min(1).max(SIMPLER_INPUT_CHARS),
     lang: z.string().max(20)
+  })
+)
+
+/** `fleetReading.quiz`: "Test me" questions about a wiki article (fleet/plans/wikipedia.md, step 6). */
+export const FleetReadingQuizParams = lazyZodSchema(() =>
+  z.object({
+    pageId: z.string().min(1).max(500),
+    title: z.string().max(QUIZ_LABEL_CHARS),
+    lang: z.string().max(20),
+    sections: z
+      .array(
+        z.object({
+          id: z.string().min(1).max(QUIZ_SECTION_ID_CHARS),
+          heading: z.string().max(QUIZ_LABEL_CHARS),
+          text: z.string().min(1).max(QUIZ_INPUT_CHARS)
+        })
+      )
+      .min(1)
+      .max(QUIZ_MAX_SECTIONS)
   })
 )
 
