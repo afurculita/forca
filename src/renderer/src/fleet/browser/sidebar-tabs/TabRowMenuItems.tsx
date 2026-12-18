@@ -102,12 +102,15 @@ export function TabRowMenuItems({
   worktreeId,
   tabId,
   inChat,
-  onDone
+  onDone,
+  onRename
 }: {
   worktreeId: string
   tabId: string
   inChat: boolean
   onDone: () => void
+  /** Rename in place (the pane head, no-tab-strip.md); terminals and chats only. */
+  onRename?: () => void
 }): React.JSX.Element | null {
   const tab = useAppStoreKey(
     'unifiedTabsByWorktree',
@@ -172,7 +175,12 @@ export function TabRowMenuItems({
         {tab.isPinned ? <PinOff className={ICON} /> : <Pin className={ICON} />}
         {tab.isPinned ? 'Unpin Tab' : 'Pin Tab'}
       </DropdownMenuItem>
-      {tab.contentType === 'terminal' ? (
+      {onRename && (tab.contentType === 'terminal' || tab.contentType === 'agent-session') ? (
+        <DropdownMenuItem data-forca-tab-rename onSelect={onRename}>
+          <Pencil className={ICON} />
+          Rename…
+        </DropdownMenuItem>
+      ) : tab.contentType === 'terminal' ? (
         <DropdownMenuItem
           onSelect={() =>
             useChatRename

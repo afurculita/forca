@@ -64,6 +64,11 @@ Each step ships on its own, behind a setting, and keeps the app working.
 2. **Menus and rename.** The head's ⋯ and right-click show the tab's own menu (terminal, editor
    or browser kind) plus the pane items. Double-click and ⌘R rename. e2e: pin, rename, close
    split pane from the head.
+   - Built 2026-12-18: ⋯ and right-click open `PaneHeadMenu.tsx`. It shows the sidebar row's
+     tab items (`TabRowMenuItems`, now the one tab menu for row and head), then the pane's: window
+     moves, which tabs it takes, close split pane. Rename is in place (`use-pane-head-rename.ts`)
+     for terminals and chats, as in the strip; ⌘R reaches it through the strip's rename event.
+     Not carried over yet: tab colour, Copy Tab ID, containers, chat export, re-title with AI.
 3. **Drag from the sidebar into panes.** `RoomPaneDropZones` grows to normal workspaces, and
    gains edge bands that make a new split. The head can be dragged too. e2e: move a tab to
    another pane and to a new split.
