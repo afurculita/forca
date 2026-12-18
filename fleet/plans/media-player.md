@@ -132,7 +132,7 @@ What this means for the build:
    comes back after. Two at once (4A): newest sound on top, paused ones after, the Focus sound
    last; the next card peeks out above, and a click on it or a scroll flips between them.
 
-## Open questions for the user
+## Decisions (LOCAL-392)
 
-- Should leaving a playing video tab open the mini player by itself? Default: off.
-- Should starting a new video pause the old one? Default: on.
+- Leaving a playing video tab does not open the mini player by itself. The user opens it with ⌥⇧⌘P or the card's button.
+- Starting a video pauses any other video that is playing, in any space. Music and podcasts play on. It is a switch in Settings › Video › Now playing, "Starting a video pauses the other one", on by default.
