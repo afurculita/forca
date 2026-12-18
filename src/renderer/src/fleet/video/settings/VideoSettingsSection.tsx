@@ -12,6 +12,7 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { VIDEO_SEGMENT_CATEGORIES } from '../../../../../shared/fleet/video/video-segments'
 import { useVideoSettings, type VideoPlace } from '../video-settings'
 import { segmentLabel } from '../video-watch'
+import { useNowPlayingSettings } from '../../now-playing/now-playing-settings'
 import {
   getVideoSettingsDescription,
   getVideoSettingsEntriesByKey,
@@ -22,12 +23,14 @@ import {
 
 /**
  * Forca fork (fleet/plans/youtube.md, step 4 and rule 6): Settings › Video. The AI parts of the
- * panel, sponsor skip and which kinds of segments skip by themselves, Focus, and speed per channel.
+ * panel, sponsor skip and which kinds of segments skip by themselves, Focus, speed per channel,
+ * and whether a new video pauses the other one (fleet/plans/media-player.md).
  */
 export function VideoSettingsSection(): React.JSX.Element {
   const t = useTranslate()
   const query = useAppStoreKey('settingsSearchQuery', (value) => value)
   const settings = useVideoSettings()
+  const nowPlaying = useNowPlayingSettings()
   const channels = Object.keys(settings.speeds).length
   const entries = getVideoSettingsEntriesByKey()
   const title = getVideoSettingsTitle(t)
@@ -186,6 +189,22 @@ export function VideoSettingsSection(): React.JSX.Element {
             label={t('fleet.video.settings.speedSwitch', 'Remember the speed for each channel')}
             checked={settings.speedPerChannel}
             onChange={() => settings.set({ speedPerChannel: !settings.speedPerChannel })}
+          />
+        </SettingsGroup>
+      ) : null}
+      {visible(entries.nowPlaying) ? (
+        <SettingsGroup
+          id={entries.nowPlaying.targetSectionId}
+          title={entries.nowPlaying.title}
+          description={entries.nowPlaying.description}
+        >
+          <SettingsSwitchRow
+            label={t(
+              'fleet.video.settings.pauseOtherVideo',
+              'Starting a video pauses the other one'
+            )}
+            checked={nowPlaying.pauseOtherVideo}
+            onChange={() => nowPlaying.set({ pauseOtherVideo: !nowPlaying.pauseOtherVideo })}
           />
         </SettingsGroup>
       ) : null}
