@@ -36908,8 +36908,6 @@
         "unfill": "Show the chat again",
         "hide": "Hide the view",
         "showView": "Show the view",
-        "path": "Where this view came from",
-        "unfold": "Show the whole path",
         "map": "See the whole room as a map (⌃⌘M)"
       },
       "askAboutThis": "Ask about this…",

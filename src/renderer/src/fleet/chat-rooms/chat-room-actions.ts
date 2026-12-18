@@ -19,6 +19,7 @@ import {
 } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import { roomRightPanes } from './room-right-panes'
+import { isPaneHiddenByScreen, isRoomOnScreen, settleScreenAfterArrange } from './screen-state'
 import { chatOpenTabIds, workspaceOwners, type ChatKey } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
@@ -32,7 +33,7 @@ export function currentChatRoomView(worktreeId: string): ChatRoomView | null {
 /** The room on screen in the workspace in view, for shortcuts. */
 function activeChatRoomView(): ChatRoomView | null {
   const worktreeId = useAppStore.getState().activeWorktreeId
-  return worktreeId ? currentChatRoomView(worktreeId) : null
+  return worktreeId && isRoomOnScreen(worktreeId) ? currentChatRoomView(worktreeId) : null
 }
 
 /** The open tabs a chat owns, in the order its room's strip shows them. */
@@ -125,11 +126,14 @@ export function showChatRoomSide(worktreeId: string): void {
     return
   }
   applyRoomRatio(worktreeId, view.chat, view)
-  if (useAppStore.getState().activeGroupIdByWorktree[worktreeId] !== view.left) {
+  // Only a room on screen takes focus: what the screen shows changes only when the person asks
+  // (screen-model.ts), so a room out of sight swaps its sides without coming up.
+  if (
+    isRoomOnScreen(worktreeId) &&
+    useAppStore.getState().activeGroupIdByWorktree[worktreeId] !== view.left
+  ) {
     useAppStore.getState().focusGroup(worktreeId, view.left)
   }
-  // A room on screen fills the window; the person's other panes wait out of sight.
-  useChatRooms.getState().setFilled(worktreeId, true)
 }
 
 /**
@@ -177,9 +181,15 @@ function newRoomPanes(
 
 /**
  * Lays a room out on real tab groups: the chat in the workspace's left room pane, and every open
- * tab it owns in the right pane. Makes the right pane when there is none yet.
+ * tab it owns in the right pane. Makes the right pane when there is none yet. `show`: the person
+ * asked, so the room comes on screen; an agent passes false and the screen stays (a chat the
+ * person was looking at stays in sight as its room).
  */
-export function arrangeChatRoom(worktreeId: string, chatTabId: string): void {
+export function arrangeChatRoom(
+  worktreeId: string,
+  chatTabId: string,
+  { show = true }: { show?: boolean } = {}
+): void {
   const state = useAppStore.getState()
   const chatTab = findTab(state, worktreeId, chatTabId)
   const chat = chatTab ? chatKeyForTab(chatTab) : null
@@ -192,9 +202,9 @@ export function arrangeChatRoom(worktreeId: string, chatTabId: string): void {
   if (!panes) {
     return
   }
-  // Arranged again while on screen (an agent's new page): the person's "show my other panes" stays.
-  const keepUnfilled =
-    currentChatRoomView(worktreeId)?.chat === chat && !useChatRooms.getState().filled[worktreeId]
+  const wasOnScreen =
+    state.activeWorktreeId === worktreeId &&
+    !isPaneHiddenByScreen(state, worktreeId, chatTab.groupId)
   useChatRooms.getState().setPanes(worktreeId, panes)
   const { left, right } = panes
   const groups = useAppStore.getState().groupsByWorktree[worktreeId] ?? []
@@ -215,11 +225,12 @@ export function arrangeChatRoom(worktreeId: string, chatTabId: string): void {
       .map((tabId) => ({ tabId, groupId: right }))
   ]
   moveTabsToGroup(worktreeId, moves, () => {
-    useAppStore.getState().activateTab(chatTabId, { worktreeId })
+    settleScreenAfterArrange(worktreeId, chat, { show, wasOnScreen })
+    // An agent's arranging is not the person going to the chat: no focus stamp (screen-watch.ts).
+    useAppStore
+      .getState()
+      .activateTab(chatTabId, show ? { worktreeId } : { worktreeId, recordFocus: false })
     showChatRoomSide(worktreeId)
-    if (keepUnfilled) {
-      useChatRooms.getState().setFilled(worktreeId, false)
-    }
   })
 }
 
@@ -265,7 +276,13 @@ export function selectChatRoomTab(worktreeId: string, chatTabId: string, tabId: 
     activateAndRevealWorkspace(worktreeId)
   }
   const view = currentChatRoomView(worktreeId)
-  if (view?.chatTabId === chatTabId && findTab(state, worktreeId, tabId)?.groupId === view.right) {
+  const groupId = findTab(state, worktreeId, tabId)?.groupId
+  // A tab already in one of the room's right-side panes is selected where it is.
+  if (
+    view?.chatTabId === chatTabId &&
+    groupId &&
+    roomRightPanes(state.layoutByWorktree[worktreeId], view).includes(groupId)
+  ) {
     state.activateTab(tabId, { worktreeId })
     return
   }

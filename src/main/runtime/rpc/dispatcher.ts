@@ -21,6 +21,7 @@ import { createDispatcherStreamingFeatureEmitter } from './dispatch/dispatcher-s
 import { recordRuntimeFeatureInteraction } from './dispatch/runtime-feature-interaction'
 import type { RpcCallerScope } from './callers/rpc-caller-scope'
 import { runWithActiveRpcCaller } from './callers/active-call'
+import { fleetTabOwnerOfRawParams } from '../../fleet/chat-rooms/tab-owner-notify'
 import { admitRpcRequest } from './dispatch/rpc-request-admission-prologue'
 import { resolveOrcadFeatureRequirement, rpcMethodFeatureWait } from './startup/orcad-readiness'
 import { LazyRpcMethodLoader, type LazyRpcMethodGroup } from './lazy-rpc-method-group'
@@ -293,8 +294,9 @@ export class RpcDispatcher {
           context.clientKind === 'mobile' &&
             context.clientCapabilities?.includes('mobile.task-folders.v1') === true &&
             MOBILE_TASK_FILE_METHODS.has(request.method),
-          // Forca fork: names the agent's browser action on its tab.
-          request.method
+          // Forca fork: names the agent's browser action on its tab, and the chat that sent it.
+          request.method,
+          fleetTabOwnerOfRawParams(request.params)
         )
       }
     )

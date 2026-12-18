@@ -16,6 +16,7 @@ import {
 import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-active-pane'
 import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
 import { enableNativeChatSetting } from '../agents/session-fixtures/native-chat-transcript-fixture'
+import { roomTabRow, selectedRoomTab } from './room-tabs-e2e'
 
 // Forca fork only (fleet/plans/spaces-rooms.md, step 3): two chats in one workspace become rooms.
 // Switching between them swaps both sides; each keeps its own tabs and width; pages never reload.
@@ -432,15 +433,15 @@ test("an empty room's head names no other chat's page, and its chat header is so
       orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), chat.tabId)
     await show(chatB)
     await makeChatRoom(orcaPage, chatB.key)
-    await expect(orcaPage.locator('[data-room-view-current]:visible')).toHaveCount(1)
+    await expect(selectedRoomTab(roomTabRow(orcaPage))).toHaveCount(1)
 
     // Room A owns nothing; B's page stays the right pane's active tab, under "Nothing open yet".
     await show(chatA)
     await makeChatRoom(orcaPage, chatA.key)
     await expect(orcaPage.locator('[data-chat-room-cover="empty"]')).toBeVisible()
-    await expect(orcaPage.locator('[data-room-view-head]:visible')).toHaveCount(1)
-    await expect(orcaPage.locator('[data-room-view-current]')).toHaveCount(0)
-    await expect(orcaPage.locator('[data-room-view-close]')).toHaveCount(0)
+    // Its tab row is there, with none of B's tabs in it.
+    await expect(roomTabRow(orcaPage)).toHaveCount(1)
+    await expect(roomTabRow(orcaPage).locator('[data-room-tab]')).toHaveCount(0)
 
     // The header with the room's name hides message text that scrolls under it.
     const headerBackground = await orcaPage

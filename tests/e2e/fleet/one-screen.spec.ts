@@ -1,0 +1,125 @@
+import { expect, type Page } from '@stablyai/playwright-test'
+import { test } from '../desktop/electron-fixtures/orca-app'
+import { waitForSessionReady } from '../desktop/renderer-probes/store'
+import { makeChatRoom } from './chat-room-hook'
+import { makeChat, roomPanes } from './chat-room-e2e-setup'
+import { turnSpacesOn } from './spaces-e2e-setup'
+import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-active-pane'
+import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
+import { enableNativeChatSetting } from '../agents/session-fixtures/native-chat-transcript-fixture'
+
+// Forca fork only: one screen model (fleet/plans/simple-screens.md, build step 5). The screen
+// shows the room or the person's own panes, and changes only when the person asks: focus moving
+// between the room's panes (its bottom pane too) never changes it.
+
+const T = { timeout: 30_000 }
+
+function groupOf(page: Page, worktreeId: string, tabId: string): Promise<string> {
+  return page.evaluate(
+    ({ worktreeId, tabId }) =>
+      window.__store?.getState().unifiedTabsByWorktree[worktreeId]?.find((t) => t.id === tabId)
+        ?.groupId ?? '',
+    { worktreeId, tabId }
+  )
+}
+
+function focusPane(page: Page, worktreeId: string, groupId: string): Promise<void> {
+  return page.evaluate(
+    ({ worktreeId, groupId }) => window.__store?.getState().focusGroup(worktreeId, groupId),
+    { worktreeId, groupId }
+  )
+}
+
+function focusedPane(page: Page, worktreeId: string): Promise<string> {
+  return page.evaluate(
+    (id) => window.__store?.getState().activeGroupIdByWorktree[id] ?? '',
+    worktreeId
+  )
+}
+
+/** What the screen shows, as saved: 'room', 'own' or 'split'. */
+function savedScreen(page: Page, worktreeId: string): Promise<string> {
+  return page.evaluate(
+    (id) => JSON.parse(localStorage.getItem('forca.screens.v1') ?? '{}')?.screens?.[id]?.kind ?? '',
+    worktreeId
+  )
+}
+
+test('the screen changes only on purpose: focus moving inside a room never drops it', async ({
+  orcaPage
+}) => {
+  // A chat, a terminal, the room's panes and a bottom pane each wait on main's layout frames.
+  test.setTimeout(180_000)
+  await waitForSessionReady(orcaPage)
+  const { worktreeId } = await waitForActivePaneHookDescriptor(orcaPage)
+  await enableNativeChatSetting(orcaPage)
+  await turnSpacesOn(orcaPage)
+  const chat = await makeChat(orcaPage, worktreeId, 'screen')
+  await createTerminalTabFromMenu(orcaPage)
+  const own = await orcaPage.evaluate(
+    ({ id, chatTabId }) =>
+      window.__store
+        ?.getState()
+        .unifiedTabsByWorktree[id]?.find(
+          (tab) => tab.contentType === 'terminal' && tab.id !== chatTabId
+        )?.id ?? '',
+    { id: worktreeId, chatTabId: chat.tabId }
+  )
+  expect(own).not.toBe('')
+  const ownPane = await groupOf(orcaPage, worktreeId, own)
+
+  // The room comes on screen and fills the window.
+  await orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), chat.tabId)
+  await makeChatRoom(orcaPage, chat.key)
+  const { left, right } = await roomPanes(orcaPage, worktreeId)
+  await expect.poll(() => groupOf(orcaPage, worktreeId, chat.tabId), T).toBe(left)
+  const body = (pane: string) => orcaPage.locator(`[data-tab-group-body-id="${pane}"]`)
+  const roomShown = async (): Promise<void> => {
+    await expect(body(left)).toHaveCount(1, T)
+    await expect(body(ownPane)).toHaveCount(0, T)
+  }
+  await roomShown()
+
+  // Its right side gets a bottom pane. Focus moves between the room's panes: the screen stays.
+  const bottom = await orcaPage.evaluate(
+    ({ id, pane }) => window.__store?.getState().createEmptySplitGroup(id, pane, 'down') ?? '',
+    { id: worktreeId, pane: right }
+  )
+  expect(bottom).not.toBe('')
+  // (An empty right-side pane hands focus back to the chat by itself; the screen stays all along.)
+  const roomPaneIds = [left, right, bottom]
+  for (const pane of [right, left, bottom, right, bottom]) {
+    await focusPane(orcaPage, worktreeId, pane)
+    await roomShown()
+    expect(await savedScreen(orcaPage, worktreeId)).toBe('room')
+  }
+  await expect(body(bottom)).toHaveCount(1)
+
+  // Focus moved to a pane out of sight by code (not the person): the screen stays, and focus
+  // goes back into the room.
+  await focusPane(orcaPage, worktreeId, ownPane)
+  await expect
+    .poll(async () => roomPaneIds.includes(await focusedPane(orcaPage, worktreeId)), T)
+    .toBe(true)
+  await roomShown()
+  expect(await savedScreen(orcaPage, worktreeId)).toBe('room')
+
+  // The person clicks their own terminal in the sidebar: their panes show, the room does not.
+  await orcaPage.locator(`[data-forca-workspace-open-tab="${own}"]`).first().click()
+  await expect(body(ownPane)).toHaveCount(1, T)
+  await expect(body(left)).toHaveCount(0, T)
+  await expect(body(bottom)).toHaveCount(0, T)
+  await expect.poll(() => savedScreen(orcaPage, worktreeId), T).toBe('own')
+  await orcaPage.screenshot({ path: '/tmp/forca-one-screen-own.png' })
+
+  // The chat's row brings the room back, its chat on the left.
+  await orcaPage
+    .locator(`[data-forca-space-chat^="${chat.terminalId}:"] [data-forca-chat-glass]`)
+    .first()
+    .click()
+  await roomShown()
+  await expect(body(bottom)).toHaveCount(1)
+  expect(await groupOf(orcaPage, worktreeId, chat.tabId)).toBe(left)
+  await expect.poll(() => savedScreen(orcaPage, worktreeId), T).toBe('room')
+  await orcaPage.screenshot({ path: '/tmp/forca-one-screen-room.png' })
+})

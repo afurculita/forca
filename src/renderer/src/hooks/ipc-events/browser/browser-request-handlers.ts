@@ -19,6 +19,7 @@ import {
 import { createClientHostedTabBesideBrowserPage } from '@/lib/browser/palette/open-client-hosted-link-beside-page'
 // Forca fork: "Links from agents" on the New Tab page.
 import { recordFleetAgentOpenedLink } from '@/fleet/browser/new-tab/agent-links-store'
+import { agentPagePlacement } from '@/fleet/chat-rooms/agent-home'
 
 function pairedServerWorkspaceError(): string {
   return translate(
@@ -164,27 +165,30 @@ export function createRequestedBrowserTab(
         sessionPartition ??= data.hostDefaultPartition
       }
     }
+    // Forca fork: an agent's page is made in its chat's room, unselected (FOR-448).
+    const agentHome = agentPagePlacement(worktreeId, data.fleetOwner, naming.browserPageId)
     // Foreground explicit user opens; agent/automation/paired-device background opens stay in the browser group without moving this host’s view.
     const workspace = store.createBrowserTab(worktreeId, data.url, {
       title: data.url,
       browserPageId: naming.browserPageId,
       ...(naming.namedByPage ? { namedByPage: true } : {}),
-      ...(data.split && !browserPaneGroupId
-        ? { split: browserTabSplitTarget(store, worktreeId, data.split, data.splitFromTabId) }
-        : {
-            targetGroupId:
-              browserPaneGroupId ??
-              requestedGroupId ??
-              (data.activate ? undefined : activeBrowserUnifiedTab?.groupId)
-          }),
+      ...(agentHome ??
+        (data.split && !browserPaneGroupId
+          ? { split: browserTabSplitTarget(store, worktreeId, data.split, data.splitFromTabId) }
+          : {
+              targetGroupId:
+                browserPaneGroupId ??
+                requestedGroupId ??
+                (data.activate ? undefined : activeBrowserUnifiedTab?.groupId)
+            })),
       // A split open asked to see the page beside the caller: show it there, keeping focus.
-      ...(browserPaneGroupId ? { showInGroup: true } : {}),
-      ...(data.afterTabId ? { afterTabId: data.afterTabId } : {}),
+      ...(browserPaneGroupId && !agentHome ? { showInGroup: true } : {}),
+      ...(data.afterTabId && !agentHome ? { afterTabId: data.afterTabId } : {}),
       sessionProfileId,
       sessionPartition,
       // This runtime asks for desktop-rendered pages, including managed-SSH workspaces; explicit null prevents streaming another host’s page.
       browserRuntimeEnvironmentId: null,
-      activate: data.activate === true
+      activate: data.activate === true && !agentHome
     })
     // Why: registerGuest fires with the page ID, not the workspace ID; return it so waitForTabRegistration can correlate.
     const pages = useAppStore.getState().browserPagesByWorkspace[workspace.id] ?? []
