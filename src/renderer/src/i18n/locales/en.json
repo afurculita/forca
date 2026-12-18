@@ -37207,6 +37207,11 @@
         "more": "{{n}} more…",
         "moveOut": "Move this branch into a new room"
       },
+      "move": {
+        "toChat": "Move to chat…",
+        "outOfRoom": "Move out of room",
+        "dropOut": "Drop here to take it out of its room"
+      },
       "newPageFailed": "Could not open a new page",
       "section": {
         "pages": "Pages",
@@ -37291,11 +37296,16 @@
         "unmute": "Unmute this page"
       },
       "pane": {
-        "moveTo": "Move this view to another pane",
-        "withView": "The pane with {{title}}",
-        "empty": "The empty pane",
-        "close": "Close this pane (its views move next door)",
+        "moveTo": "Move this tab to another part",
+        "withView": "The part with {{title}}",
+        "empty": "The empty part",
+        "putBack": "Put back (its tabs join the part before)",
         "dropHere": "Move here"
+      },
+      "showToo": {
+        "label": "Show too (⌥-click)",
+        "full": "A room shows up to three parts",
+        "alone": "It has a part of its own already"
       }
     },
     "spaces": {

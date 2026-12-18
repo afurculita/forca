@@ -70,7 +70,9 @@ function keepOwnSide(
   const shownIds = shownIn(right?.tabOrder)
   const isShown = (id: string | null | undefined): id is string => !!id && shownIds.includes(id)
   const active = right?.activeTabId
-  if (active && ownIds.includes(active)) {
+  // The main right pane is every room's, so it remembers each room's tab there. Other parts are
+  // the room's own and keep their selected tab by themselves.
+  if (paneId === view.right && active && ownIds.includes(active)) {
     rooms.setLastTab(view.chat, active)
   }
   if (settleLooseView(state, view, paneId)) {

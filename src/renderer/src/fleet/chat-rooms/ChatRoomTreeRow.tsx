@@ -234,13 +234,7 @@ export function ChatRoomTreeRow({
         >
           <X className="size-3.5" />
         </button>
-        <TabRowMenu
-          worktreeId={tab.worktreeId}
-          tabId={tab.id}
-          inChat
-          at={menuAt}
-          onAtChange={setMenuAt}
-        />
+        <TabRowMenu worktreeId={tab.worktreeId} tabId={tab.id} at={menuAt} onAtChange={setMenuAt} />
       </div>
     </div>
   )

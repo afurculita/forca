@@ -15,6 +15,7 @@ import {
   isDesktopCreatedTabInFrameDrawnServerWorkspace,
   serverTabCount
 } from '@/store/workspace-layout/frames/frame-drawn-desktop-created-tabs'
+import { roomTabSplitAllowed } from '@/fleet/chat-rooms/room-parts'
 
 export type TabGroupPanelGeometryEntry = {
   groupId: string
@@ -277,5 +278,9 @@ export function resolveActivePaneColumnSplitTarget({
     panelRect,
     bodyRect: targetGeometry?.bodyRect
   })
+  // Forca fork: inside a room, at most three parts, and a room tab never splits the chat side.
+  if (splitTarget && !roomTabSplitAllowed(worktreeId, activeData.unifiedTabId, targetGroupId)) {
+    return null
+  }
   return splitTarget ? { ...splitTarget, panelRect } : null
 }
