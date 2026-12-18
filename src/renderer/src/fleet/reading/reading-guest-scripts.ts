@@ -10,6 +10,7 @@ import { makeReadingKit } from './reading-guest-kit'
 import { readHackerNews, readLobsters, readReddit } from './reading-guest-threads'
 import { readDiscourse, readGitHub, readStackExchange } from './reading-guest-threads-more'
 import { readWikiExtras } from './reading-guest-wiki'
+import { readXThread } from './reading-guest-x'
 
 /** Site adapters, tried in order. Each returns null when the page is not its kind of thread. */
 export const THREAD_ADAPTERS = [
@@ -18,7 +19,8 @@ export const THREAD_ADAPTERS = [
   readGitHub,
   readStackExchange,
   readDiscourse,
-  readLobsters
+  readLobsters,
+  readXThread
 ]
 
 /** Cheap marks of a discussion page the adapters can read: the 📖 shows for these too. */
@@ -31,7 +33,9 @@ export const THREAD_PAGE_SELECTOR = [
   '[data-testid="issue-viewer-issue-container"]',
   '#question .js-post-body',
   '.topic-post .cooked',
-  'div.comment[data-shortid]'
+  'div.comment[data-shortid]',
+  // A long X thread, as the X page script marks it (fleet/plans/essential-sites.md, step 4).
+  '[data-forca-x-thread]'
 ].join(', ')
 
 /** A MediaWiki article (fleet/plans/wikipedia.md): even a short stub gets the 📖. */

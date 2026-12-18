@@ -19,6 +19,9 @@ export const SITE_RECIPE_IDS = [
   'stackexchange',
   'discourse',
   'google',
+  'facebook',
+  'instagram',
+  'x',
   'general'
 ] as const
 
@@ -96,6 +99,17 @@ export function siteRecipeIdFor(host: string): Exclude<SiteRecipeId, 'general'> 
   // only on /search (fleet/plans/essential-sites.md, step 3).
   if (GOOGLE_HOST.test(host)) {
     return 'google'
+  }
+  // Facebook, Instagram and X keep their own look; the recipes carry their tools
+  // (fleet/plans/essential-sites.md, step 4).
+  if (host === 'facebook.com' || host === 'm.facebook.com' || host === 'web.facebook.com') {
+    return 'facebook'
+  }
+  if (host === 'instagram.com') {
+    return 'instagram'
+  }
+  if (host === 'x.com' || host === 'twitter.com' || host === 'mobile.x.com') {
+    return 'x'
   }
   return null
 }
