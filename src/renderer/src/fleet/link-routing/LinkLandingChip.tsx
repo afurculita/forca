@@ -19,8 +19,6 @@ export type LandingChipProps = {
   reason: LinkReason | null
   /** Where you were before the link moved you, offered first by Move. */
   backTo: LandingPlace | null
-  /** Recent workspaces Move also offers. */
-  recent: readonly LandingPlace[]
   /** Null when the page was already open, so there is nothing to move. */
   onMove: ((worktreeId: string) => void) | null
   /** Null when there is nothing left to take back (a page you used since it landed). */
@@ -72,7 +70,6 @@ export function LinkLandingChip({
   spaceColor,
   reason,
   backTo,
-  recent,
   onMove,
   onUndo,
   action,
@@ -143,7 +140,12 @@ export function LinkLandingChip({
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2">
         {onMove ? (
-          <LinkMoveMenu backTo={backTo} recent={recent} here={Boolean(quiet)} onMove={onMove} />
+          <LinkMoveMenu
+            backTo={backTo}
+            here={Boolean(quiet)}
+            except={place.worktreeId}
+            onMove={onMove}
+          />
         ) : null}
         {onUndo ? (
           <Button

@@ -17,8 +17,6 @@ import { LinkMoveMenu, type LandingPlace } from '../LinkMoveMenu'
 
 // Landings shown, newest first.
 const SHOWN = 8
-// Places the Move menu offers.
-const MOVE_PLACES = 6
 
 /** Shows the page the link opened, or opens it again where it landed if it was closed. */
 function showLanding(landing: LandingRecord): void {
@@ -42,7 +40,6 @@ function addressText(url: string): string {
 export type PlaceBook = {
   place: (worktreeId: string) => LandingPlace | null
   color: (worktreeId: string) => string | null
-  recent: (except: string) => LandingPlace[]
 }
 
 /** Names and colours of workspaces, from the space catalog the page already reads. */
@@ -62,13 +59,7 @@ export function placeBook(catalog: SpaceCatalog, spaces: readonly SpaceInfo[]): 
       const entry = find(worktreeId)
       return entry ? toPlace(entry) : null
     },
-    color: (worktreeId) => find(worktreeId)?.space?.color ?? null,
-    recent: (except) =>
-      all
-        .filter((entry) => entry.workspace.id !== except)
-        .sort((a, b) => b.workspace.lastActivityAt - a.workspace.lastActivityAt)
-        .slice(0, MOVE_PLACES)
-        .map(toPlace)
+    color: (worktreeId) => find(worktreeId)?.space?.color ?? null
   }
 }
 
@@ -115,8 +106,8 @@ function RecentRow({ landing, book }: { landing: LandingRecord; book: PlaceBook 
       </Button>
       <LinkMoveMenu
         backTo={backTo ? book.place(backTo) : null}
-        recent={book.recent(landing.worktreeId).filter((entry) => entry.worktreeId !== backTo)}
         here={false}
+        except={landing.worktreeId}
         onMove={(target) => moveLanding(landing, target)}
       />
       <Button

@@ -14,7 +14,6 @@ export type UnsortedChipProps = {
   site: string
   /** The workspace on screen, offered first by Move. */
   here: LandingPlace | null
-  recent: readonly LandingPlace[]
   onOpenHere: () => void
   onMove: (worktreeId: string) => void
 }
@@ -22,7 +21,6 @@ export type UnsortedChipProps = {
 export function UnsortedChip({
   site,
   here,
-  recent,
   onOpenHere,
   onMove
 }: UnsortedChipProps): React.JSX.Element {
@@ -45,12 +43,7 @@ export function UnsortedChip({
         </p>
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <LinkMoveMenu
-          backTo={null}
-          recent={here ? [here, ...recent] : recent}
-          here
-          onMove={onMove}
-        />
+        <LinkMoveMenu backTo={here} here onMove={onMove} />
         <Button type="button" size="sm-notice" onClick={onOpenHere}>
           {t('fleet.linkRouting.unsortedChip.openHere', 'Open here')}
         </Button>

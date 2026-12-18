@@ -106,7 +106,13 @@ test('a page a link opened says why it is there, and can still be moved or undon
 
   // 3. Move still works from it: back to the first workspace.
   await chip.getByRole('button', { name: 'Move' }).click()
-  await orcaPage.getByRole('menuitem', { name: /^Back to / }).click()
+  const picker = orcaPage.getByTestId('fleet-link-move-picker')
+  // A search with no match says so; clearing it brings "Back to …" again.
+  const find = picker.getByPlaceholder('Find a space or workspace…')
+  await find.fill('zzz-no-such-place')
+  await expect(picker).toContainText('No space or workspace matches')
+  await find.fill('')
+  await picker.getByRole('option', { name: /^Back to / }).click()
   await expect.poll(async () => (await tabOf(home, first)) !== null).toBe(true)
   await expect.poll(async () => (await tabOf(other, first)) === null).toBe(true)
 

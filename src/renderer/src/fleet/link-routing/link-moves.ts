@@ -1,7 +1,6 @@
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import { resolveWorktreeDisplayName } from '@/lib/workspace/display/worktree-default-display-name'
-import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { openTabIn } from '../browser/sidebar-tabs/open-tabs'
 import { spaceOfWorktree } from '../spaces/space-data'
 import { spaceLooks } from '../spaces/space-home'
@@ -27,9 +26,6 @@ import { useLinkRouting } from './link-routing-store'
  * link can be moved to, and what a move teaches. Used by the landing chip's Move and the sidebar's Unsorted list.
  */
 
-// How many recent workspaces Move offers after "Back to …".
-const MOVE_RECENT = 5
-
 /** A workspace's name and its space's name, for the chip and Try a link. */
 export function place(state: AppState, worktreeId: string): LandingPlace | null {
   const worktree = state.getKnownWorktreeById(worktreeId)
@@ -42,20 +38,6 @@ export function place(state: AppState, worktreeId: string): LandingPlace | null 
     name: resolveWorktreeDisplayName(worktree),
     spaceName: space ? (spaceLooks(space)?.name ?? null) : null
   }
-}
-
-export function recentPlaces(
-  state: AppState,
-  landed: string | null,
-  before: string | null
-): LandingPlace[] {
-  return Object.values(selectWorktreesByRepo(state) ?? {})
-    .flat()
-    .filter((worktree) => !worktree.isArchived && worktree.id !== landed && worktree.id !== before)
-    .sort((a, b) => b.lastActivityAt - a.lastActivityAt)
-    .slice(0, MOVE_RECENT)
-    .map((worktree) => place(state, worktree.id))
-    .filter((entry): entry is LandingPlace => entry !== null)
 }
 
 /** The page's address now (it may have redirected), else the link as it came. */

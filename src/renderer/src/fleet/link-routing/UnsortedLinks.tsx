@@ -1,19 +1,12 @@
 import React, { useState } from 'react'
 import { FolderInput, X } from 'lucide-react'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import { SectionLabel } from '../spaces/SpaceRows'
-import { placeLabel } from './LinkMoveMenu'
+import { LinkMoveMenu } from './LinkMoveMenu'
 import { openUnsortedHere } from './land-link'
-import { moveUnsortedTo, recentPlaces } from './link-moves'
+import { moveUnsortedTo } from './link-moves'
 import { spaceLooks } from '../spaces/space-home'
 import { spaceWorkspace } from './link-spaces'
 import { useLinkRouting, type UnsortedLink } from './link-routing-store'
@@ -41,28 +34,9 @@ function addressParts(url: string): { host: string; rest: string } {
   }
 }
 
-/** The store now, read outside render hooks: the Move menu reads it once as it opens. */
+/** The store now, read in a click handler. */
 function readAppState(): AppState {
   return useAppStore.getState()
-}
-
-function MovePlaces({ id }: { id: string }): React.JSX.Element {
-  const t = useTranslate()
-  // Read once while the menu is open; it closes before the list could change.
-  const places = recentPlaces(readAppState(), null, null)
-  return (
-    <>
-      <DropdownMenuLabel>{t('fleet.linkRouting.unsorted.moveTo', 'Move to')}</DropdownMenuLabel>
-      {places.map((target) => (
-        <DropdownMenuItem
-          key={target.worktreeId}
-          onSelect={() => moveUnsortedTo(id, target.worktreeId)}
-        >
-          {placeLabel(target)}
-        </DropdownMenuItem>
-      ))}
-    </>
-  )
 }
 
 /** Haiku's guess for this link (step 7): one click moves it to that space and teaches Forca. */
@@ -116,8 +90,11 @@ export function UnsortedRow({ link }: { link: UnsortedLink }): React.JSX.Element
         </span>
       </button>
       <SuggestedMove link={link} />
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+      <LinkMoveMenu
+        backTo={null}
+        here={false}
+        onMove={(target) => moveUnsortedTo(link.id, target)}
+        trigger={
           <button
             type="button"
             aria-label={t('fleet.linkRouting.unsorted.move', 'Move to a workspace')}
@@ -125,11 +102,8 @@ export function UnsortedRow({ link }: { link: UnsortedLink }): React.JSX.Element
           >
             <FolderInput />
           </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-56">
-          <MovePlaces id={link.id} />
-        </DropdownMenuContent>
-      </DropdownMenu>
+        }
+      />
       <button
         type="button"
         aria-label={t('fleet.linkRouting.unsorted.remove', 'Remove')}

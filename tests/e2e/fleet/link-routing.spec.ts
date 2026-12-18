@@ -123,7 +123,10 @@ test('outside links go to the tab already open, and to the workspace of their re
 
     // Move sends the new page back to where you were.
     await chip.getByRole('button', { name: 'Move' }).click()
-    await orcaPage.getByRole('menuitem', { name: /^Back to / }).click()
+    await orcaPage
+      .getByTestId('fleet-link-move-picker')
+      .getByRole('option', { name: /^Back to / })
+      .click()
     await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(home)
     await expect
       .poll(async () => (await getBrowserTabs(orcaPage, other)).map((tab) => tab.id))
@@ -375,7 +378,7 @@ test('links from the same Slack channel, moved twice, teach a channel rule; a mo
     // Moving it back home once turns the learned rule off.
     const why = await whyHere(orcaPage, other, `${url}?d`)
     await why.getByRole('button', { name: 'Move' }).click()
-    await orcaPage.getByRole('menuitem').first().click()
+    await orcaPage.getByTestId('fleet-link-move-picker').getByRole('option').first().click()
     await expect.poll(() => getActiveWorktreeId(orcaPage)).toBe(home)
     const off = shownChip(orcaPage, 'fleet-link-learned-chip')
     await expect(off).toHaveAttribute('data-kind', 'turned-off')
