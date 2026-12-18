@@ -295,3 +295,99 @@ test('start box: an agent’s options open inside the list, not as a side menu',
   await expect(box).toHaveAttribute('aria-expanded', 'false', T)
   await expect.poll(tabCount, T).toBe(before + 1)
 })
+
+test('start box own list: type in the box itself, results cover the sidebar', async ({
+  orcaPage
+}) => {
+  // fleet/plans/start-box-results.md step 1, behind its switch. A page opens, then Claude's options.
+  test.setTimeout(150_000)
+  await waitForSessionReady(orcaPage)
+  await turnSpacesOn(orcaPage)
+  await orcaPage.evaluate(() =>
+    (
+      window as unknown as { __forcaStartBox: { setOwnList: (on: boolean) => void } }
+    ).__forcaStartBox.setOwnList(true)
+  )
+
+  const box = orcaPage.getByTestId('sidebar-start-box')
+  const list = orcaPage.getByTestId('start-box-list')
+  const field = list.getByRole('combobox')
+  const results = list.locator('#tab-create-entry-results')
+
+  // The box itself takes the typing; no menu opens beside it, and the empty box covers only itself.
+  await box.click()
+  await expect(field).toBeFocused(T)
+  await expect(box).toHaveAttribute('aria-expanded', 'true')
+  await expect(orcaPage.getByRole('menu')).toHaveCount(0)
+  const boxRect = (await box.boundingBox())!
+  const emptyRect = (await list.boundingBox())!
+  expect(Math.abs(emptyRect.y - boxRect.y)).toBeLessThan(4)
+  expect(emptyRect.height).toBeLessThan(48)
+  await expect(results).toBeHidden()
+
+  // Typing shows the results under the box, inside the sidebar, with where a pick lands.
+  await orcaPage.keyboard.type('localhost:4173')
+  await expect(results).toBeVisible(T)
+  const typedRect = (await list.boundingBox())!
+  const sidebarRect = (await orcaPage.locator('[data-forca-space-sidebar]').first().boundingBox())!
+  expect(typedRect.y + typedRect.height).toBeGreaterThan(boxRect.y + boxRect.height + 20)
+  expect(typedRect.x + typedRect.width).toBeLessThanOrEqual(sidebarRect.x + sidebarRect.width + 1)
+  await expect(list.getByTestId('start-box-list-where')).toBeVisible()
+  if (process.env.START_BOX_LIST_SHOT) {
+    await orcaPage.screenshot({ path: process.env.START_BOX_LIST_SHOT })
+  }
+
+  // Esc clears the text and keeps the box open; Esc on the empty box closes it.
+  await orcaPage.keyboard.press('Escape')
+  await expect(field).toHaveValue('')
+  await expect(results).toBeHidden()
+  await expect(box).toHaveAttribute('aria-expanded', 'true')
+  await orcaPage.keyboard.press('Escape')
+  await expect(list).toHaveCount(0, T)
+  await expect(box).toHaveAttribute('aria-expanded', 'false')
+
+  // Enter opens the page under the view on screen.
+  const tabs = () =>
+    orcaPage.evaluate(() => {
+      const state = window.__store!.getState()
+      return (state.unifiedTabsByWorktree[state.activeWorktreeId ?? ''] ?? []).map((tab) => ({
+        id: tab.id,
+        contentType: tab.contentType
+      }))
+    })
+  const before = await tabs()
+  await box.click()
+  await expect(field).toBeFocused(T)
+  await orcaPage.keyboard.type('localhost:4173')
+  await expect(results).toBeVisible(T)
+  await orcaPage.keyboard.press('Enter')
+  await expect.poll(async () => (await tabs()).length, T).toBe(before.length + 1)
+  const page = (await tabs()).find((tab) => !before.some((old) => old.id === tab.id))!
+  expect(page.contentType).toBe('browser')
+  await expect(
+    orcaPage.locator(`[data-forca-workspace-open-tab="${page.id}"]`).first()
+  ).toHaveAttribute('data-forca-open-tab-depth', '1', T)
+  await expect(list).toHaveCount(0, T)
+  // A loading page takes the focus when it settles; open the box again after that.
+  await expect(orcaPage.getByText(/Nothing is running on localhost:4173/).first()).toBeVisible(T)
+
+  // → at the end of the text opens the selected agent's options inline; Esc closes only them.
+  await box.click()
+  await expect(field).toBeFocused(T)
+  await orcaPage.keyboard.type('claude')
+  const panel = list.locator('[data-agent-setup-inline]')
+  await expect(list.getByRole('button', { name: 'Configure Claude' }).first()).toBeVisible(T)
+  await orcaPage.keyboard.press('ArrowRight')
+  await expect(panel).toBeVisible(T)
+  await expect(panel.getByRole('button', { name: /^Launch/ }).first()).toBeVisible(T)
+  await orcaPage.keyboard.press('Escape')
+  await expect(panel).toBeHidden(T)
+  await expect(field).toHaveValue('claude')
+  await expect(box).toHaveAttribute('aria-expanded', 'true')
+
+  // A press outside the box closes it.
+  const pane = (await orcaPage.locator('[data-forca-space-sidebar]').first().boundingBox())!
+  await orcaPage.mouse.click(pane.x + pane.width + 200, pane.y + pane.height / 2)
+  await expect(list).toHaveCount(0, T)
+  await expect(box).toHaveAttribute('aria-expanded', 'false')
+})

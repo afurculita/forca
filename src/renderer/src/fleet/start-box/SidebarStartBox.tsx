@@ -1,15 +1,19 @@
 // Forca fork: the Start box at the top of the left sidebar (fleet/plans/launcher-sidebar.md).
 // A click opens the focused pane's "+" menu right under it: type a task, a URL, a file or a tab.
+// With the own list on (fleet/plans/start-box-results.md), the box itself becomes the search field
+// and the results cover the sidebar below it.
 import React, { useCallback } from 'react'
 import { Search } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { openStartBox, setStartBoxAnchor, useStartBox } from './start-box-store'
 import { useStartBoxParentName } from './use-start-box-landing'
+import { StartBoxListLayer } from './StartBoxListLayer'
 
 export function SidebarStartBox(): React.JSX.Element {
   const t = useTranslate()
   const open = useStartBox((state) => state.groupId !== null)
+  const ownList = useStartBox((state) => state.ownList)
   const alt = useStartBox((state) => state.alt)
   const parentName = useStartBoxParentName()
   // While the menu is open, the box says where a new view lands. Agents always start a new room.
@@ -28,7 +32,7 @@ export function SidebarStartBox(): React.JSX.Element {
         <button
           type="button"
           data-testid="sidebar-start-box"
-          aria-haspopup="menu"
+          aria-haspopup={ownList ? 'listbox' : 'menu'}
           aria-expanded={open}
           onClick={() => openStartBox()}
           className={cn(
@@ -49,6 +53,7 @@ export function SidebarStartBox(): React.JSX.Element {
             </span>
           ) : null}
         </button>
+        {open && ownList ? <StartBoxListLayer where={where} /> : null}
       </div>
     </div>
   )

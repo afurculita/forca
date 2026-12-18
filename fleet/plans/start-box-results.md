@@ -70,9 +70,16 @@ moves out).
 
 ## Steps
 
-1. **Results in the sidebar.** Add the sidebar slot to `SidebarStartBox.tsx`, the `layout` prop,
-   and `StartBoxResultsPortal`, behind a new flag `FORCA_START_BOX_OWN_LIST` (same pattern as
-   `start-box-flag.ts`). Esc rules, the text kept in the store, and the foot line.
+1. **Results in the sidebar (built 2026-12-18).** The open box draws a layer over the sidebar
+   (`StartBoxListLayer.tsx`); the pane's tab bar draws its own search field and results into it
+   through `StartBoxMenuPortal`'s `list` prop, with the menu rows left out (`startBoxList`). The
+   empty box covers only itself, so the tree stays in view; typed text shows the results under it,
+   as tall as they need up to the sidebar's bottom, with the foot line. Esc clears the text, then
+   closes the box and puts the focus back; → on an agent opens its options; a press outside
+   closes it. Behind a switch that is off: `localStorage['forca.startBox.ownList.v1'] = '1'`, or
+   `window.__forcaStartBox.setOwnList(true)`. Different from the text above: no `layout` prop on
+   the upstream search field. That file is at its line limit, so the layer restyles the field and
+   handles Esc, → and the typed text from outside (`start-box-list-keys.ts`).
 2. **Clean up the keys.** Move ⌥Enter, ⌘Enter and the placement note into `onBeforeOpen`. Remove
    the window capture listeners. Add ⇧Enter: open the selected result in the background, and
    keep the box open with the cursor in it. Check that ⌘T, ⌘T twice and ⌥ still work.

@@ -30,6 +30,7 @@ import { PinnedHomeTabSlot } from './PinnedHomeTabSlot'
 // Forca fork: the shared section's icon starts a room pane's strip.
 import { RoomSharedHead } from '@/fleet/chat-rooms/RoomSharedHead'
 import { StartBoxMenuPortal } from '@/fleet/start-box/StartBoxMenuPortal'
+import { startBoxCloseEvent, startBoxListAllowed } from '@/fleet/start-box/start-box-list'
 import { isStartBoxOpenFor } from '@/fleet/start-box/start-box-store'
 import { startBoxHidesPlusClassName } from '@/fleet/start-box/start-box-plus'
 import type { RoomSharedStrip } from '@/fleet/chat-rooms/use-room-shared-strip'
@@ -278,6 +279,24 @@ export function renderTabBarSurface(
         groupId={props.groupId}
         menuOpen={newTabMenuOpen}
         setMenuOpen={setNewTabMenuOpen}
+        onListClosed={(escape) =>
+          createMenu.handleNewTabMenuCloseAutoFocus(startBoxCloseEvent(), escape)
+        }
+        list={
+          startBoxListAllowed(props.worktreeId, bot, botGroup) ? (
+            <TabBarNewTabMenuContentHost
+              props={props}
+              runtime={runtime}
+              createMenu={createMenu}
+              activeUnifiedTabId={itemProjection.activeUnifiedTabId}
+              activeClientHostedBrowserRowId={activeClientHostedBrowserRowId}
+              bot={bot}
+              sharedBot={sharedBot}
+              botGroup={botGroup}
+              startBoxList
+            />
+          ) : undefined
+        }
       >
         <TabBarNewTabMenuContentHost
           props={props}
