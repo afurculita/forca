@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Split storm 3: how the sidebar shows a split outside a room</title>
+<style>
+  :root {
+    --bg: #fbfbfc; --ink: #24242b; --soft: #6d6d78; --faint: #9a9aa5; --line: #e4e4ea;
+    --side: #f5f5f8; --hover: #ebebf1; --card: #ffffff; --accent: #5856c9; --accent-soft: #ecebfb;
+    --blue: #3b82f6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 22px 20px 60px; }
+  h1 { font-size: 19px; margin: 0 0 4px; font-weight: 650; }
+  .lede { color: var(--soft); margin: 0 0 16px; max-width: 860px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .sw { display: flex; background: #eeeef3; border-radius: 9px; padding: 3px; gap: 2px; }
+  .sw button { border: 0; background: transparent; padding: 6px 12px; border-radius: 7px; color: var(--soft); }
+  .sw button.is { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); font-weight: 600; }
+  .scene { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+  .scene button { border: 1px solid var(--line); background: #fff; border-radius: 7px; padding: 5px 10px; font-size: 12.5px; color: var(--soft); }
+  .scene button:hover { color: var(--ink); border-color: #cfcfda; }
+  .try { font-size: 12.5px; color: var(--soft); margin: 0 0 10px; }
+  .try b { color: var(--ink); font-weight: 600; }
+
+  /* the app */
+  .app { display: flex; height: 590px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #eeeef2; }
+  .side { width: 276px; flex: none; background: var(--side); border-right: 1px solid var(--line); padding: 10px 8px; overflow: auto; font-size: 13px; }
+  .proj { font-weight: 600; padding: 2px 8px 8px; display: flex; align-items: center; gap: 8px; }
+  .proj i { width: 16px; height: 16px; border-radius: 5px; background: #e2574c; display: inline-block; }
+  .start { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; color: var(--faint); background: #fff; font-size: 12.5px; }
+  .sec { font-size: 10.5px; letter-spacing: .07em; color: var(--faint); margin: 14px 8px 4px; text-transform: uppercase; }
+  .row { display: flex; align-items: center; gap: 7px; height: 27px; padding: 0 8px; border-radius: 7px; cursor: pointer; position: relative; user-select: none; }
+  .row:hover { background: var(--hover); }
+  .row.on { background: #fff; box-shadow: 0 0 0 1px #dcdbf3, 0 1px 2px rgba(0,0,0,.05); }
+  .row.on::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--accent); }
+  .row.soft { background: #efeff6; }
+  .row svg, .head svg, .mk svg, .ret svg, .strip svg { width: 14px; height: 14px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; color: #777783; }
+  .row .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row.chat .nm { font-weight: 550; }
+  .kid { margin-left: 18px; color: #4d4d58; font-size: 12.5px; height: 25px; }
+  .box { margin: 2px 0 2px 18px; background: #eaeaf1; border-radius: 8px; padding: 1px; }
+  .box .kid { margin-left: 0; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); flex: none; }
+  .beside { display: none; border: 1px solid var(--line); background: #fff; border-radius: 6px; font-size: 11px; padding: 1px 7px; color: var(--soft); flex: none; }
+  .row:hover .beside { display: inline-block; }
+  .beside:hover { color: var(--accent); border-color: #c9c8ef; }
+
+  /* variant 2: partner marks */
+  .mk { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 1px 5px 1px 6px; border-radius: 6px; border-left: 1.5px solid #c9c9d3; margin-left: 2px; max-width: 150px; }
+  .mk svg { width: 12px; height: 12px; color: #9a9aa5; }
+  .mk.live { border-left-color: var(--accent); }
+  .mk.live svg { color: var(--accent); }
+  .mk:hover { background: #fff; box-shadow: 0 0 0 1px var(--line); }
+  .mk .mkn, .mk .x { display: none; font-size: 11px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row:hover .mk .mkn, .row:hover .mk .x { display: inline; }
+  .row:hover .mk ~ .beside, .row:hover .has-mk ~ .beside { display: none; }
+  .x { border: 0; background: transparent; padding: 0 3px; border-radius: 4px; color: var(--faint); font-size: 13px; line-height: 1; }
+  .x:hover { background: #f0dede; color: #a33; }
+  .more { font-size: 11px; color: var(--faint); padding: 0 3px; }
+
+  /* variant 3: the way-back line */
+  .rets { margin: 8px 0 0; }
+  .ret { display: flex; align-items: center; gap: 7px; height: 26px; padding: 0 6px 0 8px; border-radius: 13px; cursor: pointer; color: #4d4d58; font-size: 12.5px; border: 1px dashed #cfcfdc; background: #fbfbfd; margin-top: 4px; transition: opacity .5s, transform .5s; }
+  .ret:hover { border-style: solid; border-color: #c9c8ef; background: #fff; }
+  .ret .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ret .arrow { color: var(--accent); font-size: 13px; }
+  .ret .life { width: 13px; height: 13px; flex: none; }
+  .ret .keep { display: none; border: 0; background: transparent; font-size: 11px; color: var(--soft); padding: 0 4px; border-radius: 4px; }
+  .ret .keep:hover { color: var(--accent); }
+  .ret:hover .keep { display: inline; }
+  .ret:hover .life { display: none; }
+  .ret .kept { font-size: 10.5px; color: var(--accent); }
+  .ret.melt { opacity: 0; transform: translateY(-4px); }
+  .ret .x { display: none; }
+  .ret:hover .x { display: inline; }
+  .plus { border: 0; background: transparent; font-size: 11px; color: var(--faint); padding: 2px 8px; }
+  .plus:hover { color: var(--ink); }
+
+  /* the screen */
+  .screen { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .title { height: 34px; flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12.5px; color: #55555f; position: relative; }
+  .title .sep { color: #b9b9c4; padding: 0 2px; }
+  .tbtn { border: 0; background: transparent; font-size: 11.5px; color: var(--faint); padding: 2px 7px; border-radius: 6px; }
+  .tbtn:hover { background: #e2e2ea; color: var(--ink); }
+  .menu { position: absolute; top: 30px; left: 50%; transform: translateX(-50%); background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(20,20,40,.12); padding: 5px; z-index: 5; min-width: 270px; text-align: left; }
+  .menu .mh { font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--faint); padding: 4px 8px 2px; }
+  .mi { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 6px; cursor: pointer; font-size: 12.5px; color: var(--ink); }
+  .mi:hover { background: var(--hover); }
+  .mi .nm { flex: 1; }
+  .mi .now { font-size: 11px; color: var(--accent); }
+  .stage { flex: 1; min-height: 0; display: flex; padding: 0 10px 10px; }
+  .pane { flex: 1; min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; display: flex; flex-direction: column; overflow: hidden; }
+  .pane.room { flex: 1.9; }
+  .head { height: 30px; flex: none; border-bottom: 1px solid #eeeef2; display: flex; align-items: center; gap: 7px; padding: 0 6px 0 10px; font-size: 12px; }
+  .head .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .head .own { color: var(--faint); font-size: 11px; flex: 1; white-space: nowrap; }
+  .head .tbtn { visibility: hidden; }
+  .pane:hover .head .tbtn { visibility: visible; }
+  @keyframes paneflash { 0% { box-shadow: 0 0 0 3px rgba(88,86,201,.45); } 100% { box-shadow: 0 0 0 3px rgba(88,86,201,0); } }
+  @keyframes headflash { 0% { background: var(--accent-soft); } 100% { background: transparent; } }
+  .pane.flash { animation: paneflash 1.2s ease-out; }
+  .pane.flash > .head { animation: headflash 1.6s ease-out; }
+  .gap { width: 14px; flex: none; position: relative; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .gap::before { content: ""; width: 3px; height: 26px; border-radius: 2px; background: #cfcfda; }
+  .gap .un { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); white-space: nowrap; background: #fff; border: 1px solid #c9c8ef; color: var(--accent); font-size: 11px; padding: 2px 8px; border-radius: 10px; opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 3; box-shadow: 0 2px 8px rgba(20,20,40,.1); }
+  .gap:hover .un { opacity: 1; }
+  .body { flex: 1; min-height: 0; padding: 12px 14px; overflow: hidden; font-size: 12.5px; color: var(--soft); }
+  .url { background: #f3f3f6; border-radius: 6px; padding: 3px 9px; font-size: 11.5px; color: var(--faint); margin-bottom: 12px; }
+  .body h3 { margin: 0 0 8px; font-size: 16px; color: var(--ink); }
+  .ln { height: 8px; border-radius: 4px; background: #efeff3; margin: 7px 0; }
+  .term { font: 11.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color: #55555f; background: #fafafb; white-space: pre-wrap; }
+  .roomrow { flex: 1; min-height: 0; display: flex; }
+  .conv { width: 40%; min-width: 150px; border-right: 1px solid #eeeef2; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 12px; }
+  .bub { background: #f3f3f6; border-radius: 10px; padding: 7px 10px; align-self: flex-end; max-width: 92%; color: var(--ink); }
+  .rep { color: var(--soft); }
+  .ask { margin-top: auto; border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; color: var(--faint); }
+  .things { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .thing { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .thing + .thing { border-top: 1px solid #e9e9ee; }
+  .thead { font-size: 11.5px; color: #55555f; padding: 5px 12px 0; display: flex; gap: 6px; align-items: center; }
+  .thead svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 1.4; color: #8b8b96; }
+  /* variant 1: folded strips */
+  .strips { display: flex; flex-direction: column; gap: 8px; width: 34px; flex: none; }
+  .strips.left { margin-right: 8px; } .strips.right { margin-left: 8px; }
+  .strip { flex: 1; min-height: 0; border: 1px dashed #c9c9d8; border-radius: 10px; background: #f8f8fb; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 9px 0; color: #5f5f6b; font-size: 12px; position: relative; overflow: hidden; }
+  .strip:hover { border-style: solid; border-color: var(--accent); background: #fff; color: var(--ink); }
+  .strip .v { writing-mode: vertical-rl; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-height: 0; }
+  .strip .x { visibility: hidden; }
+  .strip:hover .x { visibility: visible; }
+
+  /* notes */
+  .notes { margin-top: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .note { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 13px; }
+  .note h4 { margin: 0 0 4px; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
+  .note p { margin: 0; color: #3d3d47; }
+  .note ul { margin: 0; padding-left: 16px; color: #3d3d47; }
+  .vname { margin: 18px 0 0; font-size: 16px; font-weight: 650; }
+  .vline { margin: 2px 0 0; color: var(--soft); }
+  .pick { margin-top: 22px; background: var(--accent-soft); border-radius: 10px; padding: 12px 14px; font-size: 13.5px; }
+  @media (max-width: 900px) { .notes { grid-template-columns: 1fr; } .app { height: 520px; } .side { width: 230px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Split storm 3 (wild card): a split outside a room, with a quiet sidebar</h1>
+  <p class="lede">Three ideas. In all three the rows stay under their owner: google.com stays in Tabs, the room stays under Chats. No layout map. No picture on every row. With no split, the sidebar looks exactly as it does today.</p>
+
+  <div class="bar">
+    <div class="sw" id="sw"></div>
+    <div class="scene">
+      <button data-act="scene" data-id="reset">Reset the scene</button>
+      <button data-act="scene" data-id="none">No splits at all</button>
+      <button data-act="scene" data-id="third">Add a third split</button>
+      <button data-act="scene" data-id="day" id="daybtn">A day passes</button>
+    </div>
+  </div>
+  <p class="try" id="try"></p>
+
+  <div class="app">
+    <div class="side" id="side"></div>
+    <div class="screen" id="screen"></div>
+  </div>
+
+  <div id="notes"></div>
+
+  <div class="pick"><b>My pick: 3, the way-back line.</b> A split outside a room is a short-lived thing, so it should not need looking after. One line appears only when a split is away, it names the parts in words, and it leaves by itself. I would also take the pane heads and the "Unsplit" gap from idea 1, because they cost the sidebar nothing.</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var ICON = {
+    term: '<svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M4.5 6.5l2 1.7-2 1.7M8.5 10.3h3"/></svg>',
+    page: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c2.2 2 2.2 10 0 12M8 2c-2.2 2-2.2 10 0 12"/></svg>',
+    chat: '<svg viewBox="0 0 16 16"><path d="M8 2v12M2 8h12M3.8 3.8l8.4 8.4M12.2 3.8l-8.4 8.4"/></svg>'
+  };
+  var T = {
+    t1: { n: 'Terminal 1', k: 'term' },
+    db: { n: 'db shell', k: 'term' },
+    stg: { n: 'Staging site', k: 'page' },
+    stripe: { n: 'Stripe API docs', k: 'page' },
+    goog: { n: 'google.com', k: 'page' },
+    fix: { n: 'Fix the checkout bug', k: 'chat', kids: ['dev', 'checkout', 'unit', 'pr', 'sentry'], box: ['checkout', 'unit'] },
+    notes: { n: 'Write the release notes', k: 'chat', kids: ['nb', 'cl'], box: [] },
+    dev: { n: 'dev server', k: 'term', room: 'fix' },
+    unit: { n: 'unit tests', k: 'term', room: 'fix' },
+    checkout: { n: 'Checkout', k: 'page', room: 'fix' },
+    pr: { n: 'PR #142', k: 'page', room: 'fix', dot: true },
+    sentry: { n: 'Sentry 881', k: 'page', room: 'fix', dot: true },
+    nb: { n: 'notes build', k: 'term', room: 'notes' },
+    cl: { n: 'Changelog draft', k: 'page', room: 'notes' }
+  };
+  var TABS = ['t1', 'db', 'stg', 'stripe', 'goog'];
+  var CHATS = ['fix', 'notes'];
+  var TEXT = {
+    t1: '~/shop % git status\nOn branch main\nnothing to commit',
+    db: 'shop=# select count(*) from orders;\n count\n-------\n  1284',
+    dev: '> vite dev\n  Local: http://localhost:5173/\n  ready in 412 ms',
+    unit: '> vitest run\n 12 passed, 1 failed: coupon.test.ts',
+    nb: '> pnpm notes:build\n built release-notes.md in 1.2 s'
+  };
+  var URLS = { stg: 'staging.shop.dev', stripe: 'docs.stripe.com/api', goog: 'google.com', checkout: 'localhost:5173/checkout', pr: 'github.com/shop/pull/142', sentry: 'sentry.io/issues/881', cl: 'localhost:4000/changelog' };
+
+  var VARIANTS = [
+    {
+      tab: '1. Folded edge',
+      name: '1. Folded edge: the screen carries the split, the sidebar says almost nothing',
+      line: 'The sidebar only highlights the rows that are on screen. Everything else about a split lives on the screen itself.',
+      tryit: '<b>Try:</b> click "Stripe API docs", then "Staging site". A folded strip appears on the right edge. Click the strip. Hover the gap between two panes to unsplit. Click the small arrow next to the window title.',
+      look: 'Nothing new. When a split is on screen, each of its rows has the normal "on screen" highlight. A split that is away leaves no mark in the sidebar at all.',
+      screen: 'The window title names the parts: "google.com | Fix the checkout bug". Each pane head says the name and the owner ("your tab" or "room"). When a thing that has a saved split is on screen alone, the missing neighbour shows as a slim folded strip on the edge where it used to sit.',
+      make: 'Drag a row to an edge of the screen, or press "Beside" on a row.',
+      back: 'Click the folded strip. It unfolds on the same side. The small arrow next to the window title also lists every saved split.',
+      undo: 'Click the gap between the panes ("Unsplit"). Or press x on a folded strip. Nothing closes.',
+      many: 'Each thing shows only its own strips, stacked on the edge. The title menu lists all of them. The sidebar still shows nothing.',
+      pros: ['The sidebar does not change. It is not about splits at all.', 'The strip sits on the side where the neighbour was, so the place tells the story.', 'The pane heads answer "whose is this?" right where the eye is.'],
+      cons: ['From the sidebar alone you cannot see that a saved split exists. You see it when you visit a part or open the title menu.', 'New things on the screen: strips and a title menu.', 'A thing that is in three splits gets three strips.'],
+      calm: 'Invisible. No strip, no arrow, a plain window title.'
+    },
+    {
+      tab: '2. Partner marks',
+      name: '2. Partner marks: a row carries a small icon of the thing it is paired with',
+      line: 'Like the small faces on a call in a chat app. No new row and no new section.',
+      tryit: '<b>Try:</b> hover "Staging site" to read its partner. Click the small mark to bring the pair back. Click the x in the mark to unsplit. Click "google.com" while the split is on screen and watch its pane light up.',
+      look: 'A row that is in a split has a small mark at its right end: a thin bar and the icon of its partner. The mark is tinted when the pair is on screen and grey when it is away. On hover it shows the partner\'s name and an x.',
+      screen: 'Panes with a gap between them, a head on each pane, and the window title.',
+      make: 'Drag a row to an edge of the screen, or press "Beside" on a row.',
+      back: 'Click the mark on either row. Clicking the row itself shows that thing alone.',
+      undo: 'Hover the row and press x in the mark. Or click the gap on screen. Both rows lose the mark.',
+      many: 'A row in two splits has two marks. A third becomes "+1". Rows in no split stay bare.',
+      pros: ['The mark is on the rows of the parts, so you see what is tied without looking elsewhere.', 'Rows stay under their owner. Nothing is listed twice.', 'Only rows in a split get a mark. Two splits means four small marks.'],
+      cons: ['It is still a mark on rows. That is close to what the owner rejected, even though it is an icon and not a layout picture.', 'The icon tells the kind of the partner. The name needs a hover.', 'The mark is a small click target, and clicking the row does something else than clicking the mark.'],
+      calm: 'Invisible. No row has a mark.'
+    },
+    {
+      tab: '3. Way-back line',
+      name: '3. Way-back line: one line to go back, and splits go away by themselves',
+      line: 'The unusual one. A split is treated like a phone call you stepped away from, not like a thing you own.',
+      tryit: '<b>Try:</b> click the line under the Start box. Now the other split becomes the line. Hover it for "Keep" and x. Press "Add a third split", then "A day passes" and watch the lines that are not kept go away.',
+      look: 'A split on screen shows as two highlighted rows and nothing else. A split that is away gets one slim line under the Start box: "Staging site | db shell" with a back arrow. It is like the "return to call" bar on a phone.',
+      screen: 'Panes with a gap between them, a head on each pane, and the window title.',
+      make: 'Drag a row to an edge of the screen, or press "Beside" on a row.',
+      back: 'Click the line. The back shortcut works too.',
+      undo: 'Mostly you do nothing. A split you have not looked at for a day goes away by itself. "Keep" on the line stops that. Press x on the line to forget it now. Click the gap on screen to unsplit what you see.',
+      many: 'The line shows the split you left last. "+1 more" opens the others. Old ones leave by themselves, so the list stays short.',
+      pros: ['At most one line, and only while a split is away.', 'It names the parts in words. No icon to learn.', 'No cleaning up. Temporary things end by themselves.', 'The rows in Tabs and Chats never change.'],
+      cons: ['A split can go away when the person still wanted it. "Keep" fixes this, but they must know it is there.', 'The line is not next to the rows of its parts.', 'A timer is a new rule to learn. The small ring that shows it must stay very quiet.'],
+      calm: 'Invisible. No line under the Start box.'
+    }
+  ];
+
+  var S, tick = 0;
+  function fresh(v) {
+    return {
+      v: v, menu: false, more: false, nextId: 4,
+      splits: [{ id: 1, parts: ['goog', 'fix'], left: 0, kept: false }, { id: 2, parts: ['stg', 'db'], left: 1, kept: false }],
+      screen: { split: 1 },
+      shown: { fix: 'box', notes: 'cl' }
+    };
+  }
+  S = fresh(0);
+
+  function split(id) { for (var i = 0; i < S.splits.length; i++) if (S.splits[i].id === id) return S.splits[i]; return null; }
+  function onParts() { if (S.screen.split) { var sp = split(S.screen.split); return sp ? sp.parts : []; } return [S.screen.single]; }
+  function top(id) { return T[id].room || id; }
+  function names(parts) { return parts.map(function (p) { return T[p].n; }).join(' | '); }
+  function setScreen(sc) {
+    if (S.screen.split && S.screen.split !== sc.split) { var old = split(S.screen.split); if (old) old.left = ++tick + 10; }
+    S.screen = sc; S.menu = false;
+  }
+  function away() {
+    return S.splits.filter(function (s) { return s.id !== S.screen.split; }).sort(function (a, b) { return b.left - a.left; });
+  }
+
+  var flashIds = [];
+  function clickRow(id) {
+    var p = top(id);
+    if (T[id].room) S.shown[p] = T[p].box.indexOf(id) >= 0 ? 'box' : id;
+    if (onParts().indexOf(p) < 0) setScreen({ single: p });
+    flashIds = [p]; render();
+  }
+  function showSplit(id) { var sp = split(id); if (!sp) return; setScreen({ split: id }); flashIds = sp.parts.slice(); render(); }
+  function unsplit(id, keep) {
+    var sp = split(id); if (!sp) return;
+    S.splits = S.splits.filter(function (s) { return s.id !== id; });
+    if (S.screen.split === id) { S.screen = { single: keep || sp.parts[0] }; flashIds = [S.screen.single]; }
+    S.menu = false; render();
+  }
+  function alone(id) { setScreen({ single: id }); flashIds = [id]; render(); }
+  function beside(id) {
+    var p = top(id), cur = onParts();
+    if (cur.indexOf(p) >= 0) { flashIds = [p]; render(); return; }
+    if (S.screen.split) {
+      var sp = split(S.screen.split);
+      if (sp.parts.length < 3) { sp.parts.push(p); flashIds = [p]; render(); return; }
+    }
+    var first = cur[0];
+    var same = S.splits.filter(function (s) { return s.parts.length === 2 && s.parts.indexOf(first) >= 0 && s.parts.indexOf(p) >= 0; })[0];
+    if (same) { showSplit(same.id); return; }
+    var n = { id: S.nextId++, parts: [first, p], left: 0, kept: false };
+    S.splits.push(n); setScreen({ split: n.id }); flashIds = [p]; render();
+  }
+  function scene(what) {
+    if (what === 'reset') { S = fresh(S.v); }
+    if (what === 'none') { S = fresh(S.v); S.splits = []; S.screen = { single: 'fix' }; }
+    if (what === 'third') {
+      var has = S.splits.some(function (s) { return s.parts.join() === 't1,stripe'; });
+      if (!has) S.splits.push({ id: S.nextId++, parts: ['t1', 'stripe'], left: ++tick + 10, kept: false });
+    }
+    if (what === 'day') {
+      var going = away().filter(function (s) { return !s.kept; });
+      if (!going.length) return;
+      going.forEach(function (s) { s.melting = true; });
+      render();
+      setTimeout(function () { S.splits = S.splits.filter(function (s) { return !s.melting; }); render(); }, 550);
+      return;
+    }
+    render();
+  }
+
+  /* ---------- sidebar ---------- */
+  function marks(id) {
+    if (S.v !== 1) return '';
+    var mine = S.splits.filter(function (s) { return s.parts.indexOf(id) >= 0; });
+    if (!mine.length) return '';
+    var h = mine.slice(0, 2).map(function (s) {
+      var others = s.parts.filter(function (p) { return p !== id; });
+      var live = S.screen.split === s.id;
+      return '<span class="mk' + (live ? ' live' : '') + '" data-act="split" data-id="' + s.id + '" title="Beside ' + names(others) + (live ? '. On screen now.' : '. Click to show them together.') + '">' +
+        others.map(function (o) { return ICON[T[o].k]; }).join('') +
+        '<span class="mkn">' + names(others) + '</span>' +
+        '<button class="x" data-act="unsplit" data-id="' + s.id + '" title="Unsplit">&times;</button></span>';
+    }).join('');
+    if (mine.length > 2) h += '<span class="more">+' + (mine.length - 2) + '</span>';
+    return '<span class="has-mk" style="display:contents">' + h + '</span>';
+  }
+  function row(id, cls) {
+    var t = T[id], on = onParts();
+    var isOn = !t.room && on.indexOf(id) >= 0;
+    var soft = false;
+    if (t.room && on.indexOf(t.room) >= 0) {
+      var sh = S.shown[t.room];
+      soft = sh === id || (sh === 'box' && T[t.room].box.indexOf(id) >= 0);
+    }
+    var canBeside = !t.room && !isOn;
+    return '<div class="row ' + (cls || '') + (isOn ? ' on' : '') + (soft ? ' soft' : '') + '" data-act="row" data-id="' + id + '">' +
+      ICON[t.k] + '<span class="nm">' + t.n + '</span>' +
+      (t.dot ? '<span class="dot" title="New. The agent opened it."></span>' : '') +
+      (t.room ? '' : marks(id)) +
+      (canBeside ? '<button class="beside" data-act="beside" data-id="' + id + '" title="Show beside what is on screen">Beside</button>' : '') +
+      '</div>';
+  }
+  function retLine(s) {
+    return '<div class="ret' + (s.melting ? ' melt' : '') + '" data-act="split" data-id="' + s.id + '" title="Show them side by side again">' +
+      '<span class="arrow">&#8617;</span><span class="nm">' + names(s.parts) + '</span>' +
+      (s.kept ? '<span class="kept" title="Kept. It will not go away by itself.">kept</span>'
+        : '<svg class="life" viewBox="0 0 16 16"><title>Goes away by itself tomorrow</title><circle cx="8" cy="8" r="5.5" stroke="#e1e1ea" stroke-width="2" fill="none"/><circle cx="8" cy="8" r="5.5" stroke="#b9b8e6" stroke-width="2" fill="none" stroke-dasharray="24 35" transform="rotate(-90 8 8)"/></svg>') +
+      '<button class="keep" data-act="keep" data-id="' + s.id + '">' + (s.kept ? 'Let go' : 'Keep') + '</button>' +
+      '<button class="x" data-act="unsplit" data-id="' + s.id + '" title="Forget this split">&times;</button></div>';
+  }
+  function renderSide() {
+    var h = '<div class="proj"><i></i>shop</div><div class="start">Start a task, open a URL or file&hellip;</div>';
+    if (S.v === 2) {
+      var aw = away();
+      if (aw.length) {
+        h += '<div class="rets">' + retLine(aw[0]);
+        if (aw.length > 1) {
+          if (S.more) h += aw.slice(1).map(retLine).join('') + '<button class="plus" data-act="more">Show less</button>';
+          else h += '<button class="plus" data-act="more">+' + (aw.length - 1) + ' more</button>';
+        }
+        h += '</div>';
+      }
+    }
+    h += '<div class="sec">Tabs</div>' + TABS.map(function (id) { return row(id); }).join('');
+    h += '<div class="sec">Chats</div>';
+    CHATS.forEach(function (c) {
+      h += row(c, 'chat');
+      var box = T[c].box, inBox = false;
+      T[c].kids.forEach(function (k) {
+        var b = box.indexOf(k) >= 0;
+        if (b && !inBox) { h += '<div class="box" title="These share the chat\'s screen. This belongs to the room. It is not a split.">'; inBox = true; }
+        if (!b && inBox) { h += '</div>'; inBox = false; }
+        h += row(k, 'kid');
+      });
+      if (inBox) h += '</div>';
+    });
+    h += '<div class="sec">Folders</div><div class="row" style="cursor:default"><span class="nm" style="color:#6d6d78">shop</span></div>';
+    document.getElementById('side').innerHTML = h;
+  }
+
+  /* ---------- screen ---------- */
+  function bodyOf(id) {
+    var t = T[id];
+    if (t.k === 'term') return '<div class="body term">' + TEXT[id] + '</div>';
+    return '<div class="body"><div class="url">' + URLS[id] + '</div><h3>' + t.n + '</h3><div class="ln" style="width:82%"></div><div class="ln" style="width:64%"></div><div class="ln" style="width:73%"></div><div class="ln" style="width:40%"></div></div>';
+  }
+  function pane(id, inSplit) {
+    var t = T[id], h;
+    var head = '<div class="head">' + ICON[t.k] + '<span class="nm">' + t.n + '</span><span class="own">' + (t.k === 'chat' ? 'room' : 'your tab') + '</span>' +
+      (inSplit ? '<button class="tbtn" data-act="alone" data-id="' + id + '" title="Show only this. The split is kept for later.">Alone</button>' : '') + '</div>';
+    if (t.k !== 'chat') return '<div class="pane" data-pane="' + id + '">' + head + bodyOf(id) + '</div>';
+    var sh = S.shown[id], list = sh === 'box' ? t.box : [sh];
+    h = '<div class="pane room" data-pane="' + id + '">' + head + '<div class="roomrow"><div class="conv">' +
+      '<div class="bub">' + (id === 'fix' ? 'Fix the checkout bug where the total ignores the coupon' : 'Write the release notes for 2.4') + '</div>' +
+      '<div class="rep">' + (id === 'fix' ? 'I opened Checkout and ran the unit tests. One test fails: coupon.test.ts.' : 'I built the notes and opened the Changelog draft.') + '</div>' +
+      '<div class="ask">Ask anything&hellip;</div></div><div class="things">' +
+      list.map(function (k) { return '<div class="thing"><div class="thead">' + ICON[T[k].k] + T[k].n + '</div>' + bodyOf(k) + '</div>'; }).join('') +
+      '</div></div></div>';
+    return h;
+  }
+  function strips(side) {
+    if (S.v !== 0 || S.screen.split) return '';
+    var me = S.screen.single;
+    var mine = S.splits.filter(function (s) {
+      var i = s.parts.indexOf(me);
+      return i >= 0 && (side === 'left' ? i > 0 : i === 0);
+    });
+    if (!mine.length) return '';
+    return '<div class="strips ' + side + '">' + mine.map(function (s) {
+      var others = s.parts.filter(function (p) { return p !== me; });
+      return '<div class="strip" data-act="split" data-id="' + s.id + '" title="Unfold: show ' + names(others) + ' beside this again">' +
+        ICON[T[others[0]].k] + '<span class="v">' + names(others) + '</span>' +
+        '<button class="x" data-act="unsplit" data-id="' + s.id + '" title="Unsplit. Nothing closes.">&times;</button></div>';
+    }).join('') + '</div>';
+  }
+  function renderScreen() {
+    var parts = onParts(), sp = S.screen.split ? split(S.screen.split) : null;
+    var title = parts.map(function (p) { return '<span>' + T[p].n + '</span>'; }).join('<span class="sep">|</span>');
+    var h = '<div class="title">' + title;
+    if (S.v === 0 && S.splits.length) {
+      h += '<button class="tbtn" data-act="menu" title="Saved splits" style="font-size:14px;color:#6d6d78">&#9662;</button>';
+      if (S.menu) {
+        h += '<div class="menu"><div class="mh">Side by side</div>' + S.splits.map(function (s) {
+          return '<div class="mi" data-act="split" data-id="' + s.id + '"><span class="nm">' + names(s.parts) + '</span>' +
+            (S.screen.split === s.id ? '<span class="now">on screen</span>' : '') +
+            '<button class="x" data-act="unsplit" data-id="' + s.id + '" title="Unsplit">&times;</button></div>';
+        }).join('') + '</div>';
+      }
+    }
+    h += '</div><div class="stage">' + strips('left');
+    parts.forEach(function (p, i) {
+      if (i > 0) h += '<div class="gap" data-act="unsplit" data-id="' + sp.id + '"><span class="un">Unsplit</span></div>';
+      h += pane(p, !!sp);
+    });
+    h += strips('right') + '</div>';
+    document.getElementById('screen').innerHTML = h;
+    flashIds.forEach(function (id) {
+      var el = document.querySelector('[data-pane="' + id + '"]');
+      if (el) el.classList.add('flash');
+    });
+    flashIds = [];
+  }
+
+  /* ---------- notes ---------- */
+  function renderNotes() {
+    var v = VARIANTS[S.v];
+    function li(a) { return '<ul>' + a.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; }
+    function n(t, b) { return '<div class="note"><h4>' + t + '</h4>' + (typeof b === 'string' ? '<p>' + b + '</p>' : li(b)) + '</div>'; }
+    document.getElementById('notes').innerHTML =
+      '<p class="vname">' + v.name + '</p><p class="vline">' + v.line + '</p><div class="notes">' +
+      n('In the sidebar', v.look) + n('On the screen', v.screen) + n('Make a split', v.make) +
+      n('Bring it back', v.back) + n('Undo it', v.undo) + n('Two or three splits saved', v.many) +
+      n('Good', v.pros) + n('Not so good', v.cons) + n('With no split', v.calm) + '</div>';
+    document.getElementById('try').innerHTML = v.tryit;
+    document.getElementById('sw').innerHTML = VARIANTS.map(function (x, i) {
+      return '<button data-act="variant" data-id="' + i + '"' + (i === S.v ? ' class="is"' : '') + '>' + x.tab + '</button>';
+    }).join('');
+    document.getElementById('daybtn').style.display = S.v === 2 ? '' : 'none';
+  }
+  function render() { renderSide(); renderScreen(); renderNotes(); }
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el) { if (S.menu) { S.menu = false; render(); } return; }
+    var act = el.getAttribute('data-act'), raw = el.getAttribute('data-id'), num = parseInt(raw, 10);
+    if (act === 'row') clickRow(raw);
+    else if (act === 'beside') beside(raw);
+    else if (act === 'split') showSplit(num);
+    else if (act === 'unsplit') unsplit(num);
+    else if (act === 'alone') alone(raw);
+    else if (act === 'menu') { S.menu = !S.menu; render(); }
+    else if (act === 'more') { S.more = !S.more; render(); }
+    else if (act === 'keep') { var sp = split(num); if (sp) sp.kept = !sp.kept; render(); }
+    else if (act === 'variant') { S.v = num; S.menu = false; render(); }
+    else if (act === 'scene') scene(raw);
+  });
+  window.__storm = { state: function () { return S; } };
+  render();
+})();
+</script>
+</body>
+</html>
