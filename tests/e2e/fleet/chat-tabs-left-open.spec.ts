@@ -8,6 +8,7 @@ import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-probes/store'
 import { turnSpacesOn } from './spaces-e2e-setup'
+import { startAgentFromStartBox } from './start-box-e2e'
 
 // Forca fork only (fleet/plans/space-folders.md, "Chat tabs"): what a chat opens sits under its
 // row, a page opened by that page joins the chat too, a row's menu moves a tab out of the chat, tabs nobody looked at for hours list under "Left open", a file the chat
@@ -55,11 +56,7 @@ test('chat tabs: tree, move out, left open and the close offer', async ({
     await turnSpacesOn(orcaPage)
 
     // A plain native chat.
-    await orcaPage.getByTestId('sidebar-start-box').click()
-    await orcaPage
-      .getByRole('menuitem', { name: /^Claude(?:\s|$)/ })
-      .first()
-      .click({ force: true })
+    await startAgentFromStartBox(orcaPage)
     const chatBox = orcaPage.locator('[data-native-chat-root="true"]').last().getByRole('textbox')
     await expect(chatBox).toBeVisible(T)
     await orcaPage.locator('[data-chat-room-start]').click()

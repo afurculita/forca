@@ -6,6 +6,7 @@ import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-probes/store'
 import { turnSpacesOn } from './spaces-e2e-setup'
 import { dragRowTo, pageTabId, run, stubPathEnv, wrapperPath } from './room-tree-e2e-setup'
+import { startAgentFromStartBox } from './start-box-e2e'
 
 // Forca fork only: a busy workspace with two chats, found in a blind study (2026-12-18). A room
 // split down keeps filling the window; a second chat started while focus sits in the first
@@ -39,11 +40,7 @@ function chatSessions(page: Page, worktreeId: string): Promise<string[]> {
 /** Starts a Claude chat from the Start box and sends one message; returns its session id. */
 async function startChat(page: Page, worktreeId: string, message: string): Promise<string> {
   const before = await chatSessions(page, worktreeId)
-  await page.getByTestId('sidebar-start-box').click()
-  await page
-    .getByRole('menuitem', { name: /^Claude(?:\s|$)/ })
-    .first()
-    .click({ force: true })
+  await startAgentFromStartBox(page)
   const box = page
     .locator('[data-native-chat-root="true"]')
     .filter({ hasNotText: 'Stub reply.' })

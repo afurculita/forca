@@ -453,8 +453,7 @@ test('agents can only read a shared terminal until the person lets them type', a
   await head.locator('[data-room-view-add]').click()
   // The header's + aims the sidebar Start box (fleet/plans/launcher-sidebar.md).
   await orcaPage
-    .getByRole('menu')
-    .last()
+    .getByTestId('start-box-kinds')
     .getByRole('button', { name: 'New Terminal', exact: true })
     .first()
     .click()

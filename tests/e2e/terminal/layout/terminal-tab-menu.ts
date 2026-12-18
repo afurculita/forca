@@ -37,8 +37,16 @@ export async function openNewTabMenu(page: Page, tabBar?: Locator): Promise<void
         // Re-resolve the active strip on each attempt: WSL runtime switches can replace the group id mid-click.
         const root = tabBar ?? (await activeTabBarRoot(page))
         // Forca fork: with spaces on, the sidebar Start box replaces the tab bar's +
-        // (fleet/plans/launcher-sidebar.md) and opens the focused pane's menu.
+        // (fleet/plans/launcher-sidebar.md). Its own sidebar list has none of the menu's rows, so
+        // these tests switch it to the pane's floating menu (fleet/plans/start-box-results.md).
         const startBox = page.getByTestId('sidebar-start-box')
+        if (await startBox.isVisible()) {
+          await page.evaluate(() =>
+            (
+              window as unknown as { __forcaStartBox?: { setOwnList: (on: boolean) => void } }
+            ).__forcaStartBox?.setOwnList(false)
+          )
+        }
         try {
           await (
             (await startBox.isVisible()) ? startBox : root.getByRole('button', { name: 'New tab' })
