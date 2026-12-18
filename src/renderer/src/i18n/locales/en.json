@@ -37701,7 +37701,8 @@
       "landsNewRoom": "New room",
       "recent": "Recent setups",
       "opensHere": "Opens in this pane",
-      "newRoomButton": "⌥ New room"
+      "newRoomButton": "⌥ New room",
+      "kinds": "Open a new view"
     },
     "sidebarCommands": {
       "edit": "Edit",
