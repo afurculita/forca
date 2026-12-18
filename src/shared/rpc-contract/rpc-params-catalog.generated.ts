@@ -621,6 +621,7 @@ import {
   FleetTrackerSearchParams,
   FleetTrackerSourceParams,
   FleetTrackerTaskRefParams,
+  FleetTrackerUndoTidyParams,
   FleetTrackerUpdateParams,
   FleetTrackerWorkspaceIdsParams
 } from './fleet/fleet-trackers-params'
@@ -2083,6 +2084,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'fleetTrackers.sources': FleetTrackerAdapterParams,
   'fleetTrackers.status': null,
   'fleetTrackers.summarize': FleetTrackerTaskRefParams,
+  'fleetTrackers.tidy': null,
+  'fleetTrackers.undoTidy': FleetTrackerUndoTidyParams,
   'fleetTrackers.update': FleetTrackerUpdateParams,
   'fleetVideo.comments': FleetVideoCommentsParams,
   'fleetVideo.findMoments': FleetVideoFindMomentsParams,

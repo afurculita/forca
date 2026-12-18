@@ -45,6 +45,7 @@ import { summarizeFleetTask } from '../../../../fleet/trackers/summary/fleet-tas
 import { assertKeptFields, FLEET_TRACKER_HISTORY_METHODS } from './fleet-tracker-history-methods'
 import { FLEET_TRACKER_KEY_METHODS } from './fleet-tracker-key-methods'
 import { FLEET_TRACKER_GOAL_METHODS } from './fleet-tracker-goal-methods'
+import { FLEET_TRACKER_TIDY_METHODS } from './fleet-tracker-tidy-methods'
 
 const ACCESS_REFUSAL =
   "An agent's CLI cannot change this host's task trackers over a pairing. Change them in Orca Settings > Integrations."
@@ -55,6 +56,7 @@ export const FLEET_TRACKER_METHODS = [
   ...FLEET_TRACKER_HISTORY_METHODS,
   ...FLEET_TRACKER_KEY_METHODS,
   ...FLEET_TRACKER_GOAL_METHODS,
+  ...FLEET_TRACKER_TIDY_METHODS,
   defineMethod({
     name: 'fleetTrackers.status',
     ...notShared('workspace'),

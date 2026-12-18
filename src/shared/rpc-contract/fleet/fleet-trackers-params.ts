@@ -215,3 +215,6 @@ export const FleetTrackerChatWorkParams = lazyZodSchema(() => z.object({ chatId:
 export const FleetTrackerWorkspaceIdsParams = lazyZodSchema(() =>
   z.object({ ids: z.array(z.string().min(1).max(4096)).max(500) })
 )
+
+/** Undo one tidy receipt (fleet/plans/task-keys-features.md, phase 5). */
+export const FleetTrackerUndoTidyParams = lazyZodSchema(() => z.object({ id: id() }))

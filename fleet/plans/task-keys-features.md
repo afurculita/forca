@@ -1,6 +1,6 @@
 # Plan: project keys, features, and less clerk work in Tasks
 
-Status: approved 2026-12-18; phases 1 to 4 built. Goal "Tasks: project keys and features" (forca
+Status: approved 2026-12-18; all 5 phases built. Goal "Tasks: project keys and features" (forca
 project, g-c9e72101): phases FOR-379, FOR-381 to FOR-384, decision FOR-385. Keys were LOCAL-n
 before phase 1; both forms still work. Follows `task-trackers.md`, `task-projects.md` and `work-in-forca.md`.
 
@@ -170,6 +170,15 @@ Each change prints a receipt the person can undo, in the app and as a task comme
 
 Files: `src/main/fleet/trackers/` (a new `tidy/` folder), `sidebar/answer-decision.ts`,
 `work/fleet-auto-status-*.ts`.
+
+Built 2026-12-18. The app window drives it: `fleetTrackers.tidy` runs one pass and returns the
+receipts no window has shown yet, and each window asks 2 minutes after opening, every 30 minutes
+and 5 seconds after a task changes (`renderer/.../tidy/fleet-tidy-observer.ts`). A chat has
+ended only when a person closed it (`observeChatAssignee`, which follows `/clear`); a chat that
+cannot be checked counts as open. Receipts and the plans a person reopened live in
+`~/.orca/fleet-trackers/tidy.json`; a reopened plan is not closed again by itself. Plans get no
+comment (goals have none); a sent-back task does. A late answer starts its chat with Start's
+brief plus the answer, and only when the asking chat is closed and the task it came from is open.
 
 ## Later, not in this plan
 

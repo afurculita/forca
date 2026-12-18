@@ -37915,6 +37915,7 @@
       "close": "Close",
       "answer": "Answer",
       "sent": "Answered. The chat that asked has your answer.",
+      "newChat": "Answered. The chat that asked is closed, so a new chat on the task it came from has your answer.",
       "chatClosed": "Answered. The chat that asked is closed; the answer is saved on the task.",
       "noChat": "Answered. The answer is saved on the task.",
       "notSent": "Answered, but the chat that asked could not take a message now. The answer is saved on the task.",
@@ -38995,6 +38996,17 @@
       "errorHttps": "Use an address that starts with https://.",
       "signInPlaceholder": "https://sign-in.example.com",
       "relayPlaceholder": "https://relay.example.com"
+    },
+    "tidy": {
+      "taskReset": "{{key}} went back to To do",
+      "taskResetWhy": "Its chats have ended and nothing changed for a day. A comment on the task says so.",
+      "planClosed": "Closed the finished plan {{name}}",
+      "plansClosed_one": "Closed {{count}} finished plan",
+      "plansClosed_other": "Closed {{count}} finished plans",
+      "planClosedWhy": "All its tasks are closed.",
+      "plansClosedMore": "{{names}} and {{more}} more",
+      "undo": "Undo",
+      "undoFailed": "Could not undo"
     },
     "goalPlace": {
       "kind": "Kind",
