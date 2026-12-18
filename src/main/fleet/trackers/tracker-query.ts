@@ -24,6 +24,9 @@ export function matchesQuery(
   if (query.label && !task.labels.includes(query.label)) {
     return false
   }
+  if (query.goalId !== undefined && (task.planning?.goalId ?? null) !== query.goalId) {
+    return false
+  }
   const text = query.text?.trim().toLowerCase()
   if (text) {
     const haystack = `${task.key} ${task.title} ${description ?? ''}`.toLowerCase()

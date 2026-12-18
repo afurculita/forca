@@ -42,4 +42,8 @@ export type ChatGoalWork = {
 }
 
 /** Goals whose tasks the chat made or changed, the most recently touched first. */
-export type ChatWork = { goals: ChatGoalWork[] }
+export type ChatWork = {
+  goals: ChatGoalWork[]
+  /** The task the chat works on now, in any goal or none (`chatCurrentTask`). */
+  current?: FleetTaskSummary | null
+}

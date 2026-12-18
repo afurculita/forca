@@ -141,6 +141,7 @@ export async function fleetChatWork(listRepos: () => Repo[], chatId: string): Pr
     }
   }
   return {
+    current: chatCurrentTask(tasks, chatId),
     goals: goals
       .filter((goal) => latest.has(goal.id))
       .sort((a, b) => (latest.get(b.id) ?? '').localeCompare(latest.get(a.id) ?? ''))

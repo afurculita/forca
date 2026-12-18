@@ -34,7 +34,7 @@ export async function goalsOf(context: HandlerContext): Promise<FleetGoal[]> {
  * A goal by id, or by name when only one goal has it. With a project, a name is looked up among
  * that project's goals (and those for every project) first, so two projects may share a name.
  */
-async function findGoal(
+export async function findGoal(
   context: HandlerContext,
   value: string,
   projectId: string | null = null
