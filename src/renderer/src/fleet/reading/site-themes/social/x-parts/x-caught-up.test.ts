@@ -13,6 +13,10 @@ const words = {
   threadLine: '{{count}}-post thread',
   readThread: 'Read as one article',
   caughtUp: 'You’re caught up · seen at {{time}}',
+  replies: '{{count}} replies',
+  oneReply: '1 reply',
+  newReplies: '{{count}} new',
+  newSince: '{{count}} new since {{time}}',
   paidReply: 'Paid-boost reply',
   shortReply: 'Short reply',
   muted: 'Muted: {{entry}}'

@@ -1,8 +1,9 @@
-// Forca fork: builds the Facebook, Instagram and X page script (fleet/plans/essential-sites.md,
+// Forca fork: builds the Facebook, Instagram, X and Reddit page script (fleet/plans/essential-sites.md,
 // step 4, LOCAL-398) and reads the messages it sends back.
 import { readFacebookPage } from './social-facebook'
 import { socialInGuest } from './social-guest'
 import { readInstagramPage } from './social-instagram'
+import { readRedditPage } from './social-reddit'
 import {
   SOCIAL_MESSAGE_PREFIX,
   type SocialMessage,
@@ -11,17 +12,20 @@ import {
 } from './social-types'
 import { readXPage } from './social-x'
 import { X_PARTS } from './x-parts/x-parts'
+import { REDDIT_PARTS } from './reddit-parts/reddit-parts'
 
 const PARTS: Record<SocialSite, string> = {
   facebook: '[]',
   instagram: '[]',
-  x: `[${X_PARTS.map((part) => part.toString()).join(',\n')}]`
+  x: `[${X_PARTS.map((part) => part.toString()).join(',\n')}]`,
+  reddit: `[${REDDIT_PARTS.map((part) => part.toString()).join(',\n')}]`
 }
 
 const READERS: Record<SocialSite, string> = {
   facebook: readFacebookPage.toString(),
   instagram: readInstagramPage.toString(),
-  x: readXPage.toString()
+  x: readXPage.toString(),
+  reddit: readRedditPage.toString()
 }
 
 export function socialScript(options: SocialOptions): string {
@@ -64,6 +68,14 @@ export function readSocialMessage(line: string): SocialMessage | null {
   const visit = 'visit' in value && typeof value.visit === 'string' ? value.visit : ''
   if (value.type === 'visit' && /^[a-z0-9-]{1,40}$/.test(visit)) {
     return { type: 'visit', visit }
+  }
+  const thread = 'thread' in value && typeof value.thread === 'string' ? value.thread : ''
+  if (value.type === 'reddit-visit' && /^[a-z0-9]{3,12}$/.test(thread)) {
+    return { type: 'reddit-visit', thread }
+  }
+  const old = 'old' in value ? value.old : null
+  if (value.type === 'reddit-site' && (old === 0 || old === 1)) {
+    return { type: 'reddit-site', old: old === 1 }
   }
   return null
 }

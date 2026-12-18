@@ -77,13 +77,21 @@ export function socialInGuest(
           : ''
       mark(box, 'data-forca-s-fold', kind)
       mark(box, 'data-forca-s-group', group || String(++groups))
+      // A site element that draws itself (Reddit's shreddit-ad-post) would not show a line put
+      // inside it: the line goes just before it and the element hides.
+      if (box.localName.includes('-')) {
+        mark(box, 'data-forca-s-outside')
+      }
       if (group) {
         mark(box, 'data-forca-s-joined')
       }
     }
+    const outside = box.hasAttribute('data-forca-s-outside')
     if (
       box.hasAttribute('data-forca-s-joined') ||
-      box.querySelector(':scope > [data-forca-s-line]')
+      (outside
+        ? box.previousElementSibling?.getAttribute('data-forca-s-line') === 'fold'
+        : box.querySelector(':scope > [data-forca-s-line]'))
     ) {
       return
     }
@@ -105,7 +113,11 @@ export function socialInGuest(
       el.remove()
     })
     el.append(who, what, open)
-    box.prepend(el)
+    if (outside) {
+      box.before(el)
+    } else {
+      box.prepend(el)
+    }
   }
   const listen = (target: EventTarget, type: string, handler: (event: Event) => void): void => {
     target.addEventListener(type, handler, true)

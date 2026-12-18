@@ -7,8 +7,10 @@ import { useReading } from '../../reading-store'
 import { readSocialMessage } from './social-script'
 import { openUrlInSplit } from '../../../browser/new-tab/new-tab-open'
 import { useAppStore } from '@/store'
+import { navigatePage } from '../../../focus/focus-site-actions'
 import { ownWorkspaceValues } from '@/lib/workspace/ownership/own-workspace-entries'
 import { useXSeen } from './x-seen'
+import { useReddit } from './reddit-store'
 
 type SocialPageState = {
   /** Page id -> posts folded there now. */
@@ -47,15 +49,44 @@ export function onSocialPageMessage(pageId: string, line: string): void {
     }
   } else if (message.type === 'seen' || message.type === 'visit') {
     useXSeen.getState().take(message)
+  } else if (message.type === 'reddit-visit') {
+    useReddit.getState().visit(message.thread, Date.now())
+  } else if (message.type === 'reddit-site') {
+    useReddit.getState().setOld(message.old)
   }
 }
 
 function worktreeOfPage(pageId: string): string | null {
+  return pageOf(pageId)?.worktreeId ?? null
+}
+
+function pageOf(pageId: string): { worktreeId: string; url: string } | null {
   for (const pages of ownWorkspaceValues(useAppStore.getState().browserPagesByWorkspace)) {
     const page = pages.find((candidate) => candidate.id === pageId)
     if (page) {
-      return page.worktreeId
+      return page
     }
   }
   return null
+}
+
+/** Old or new Reddit from "Aa": remembers the choice and moves this page to that site. */
+export function switchRedditSite(pageId: string, old: boolean): void {
+  useReddit.getState().setOld(old)
+  const url = pageOf(pageId)?.url
+  if (!url) {
+    return
+  }
+  try {
+    const parsed = new URL(url)
+    if (!/(^|\.)reddit\.com$/.test(parsed.hostname)) {
+      return
+    }
+    parsed.hostname = old ? 'old.reddit.com' : 'www.reddit.com'
+    if (parsed.toString() !== url) {
+      navigatePage(pageId, parsed.toString())
+    }
+  } catch {
+    // Not an address.
+  }
 }

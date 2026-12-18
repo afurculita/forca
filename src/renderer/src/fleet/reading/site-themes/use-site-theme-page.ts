@@ -22,6 +22,7 @@ import {
 import { socialWords } from './social/social-words'
 import { useXMuted, xMutedList } from './social/x-muted-store'
 import { useXSeen } from './social/x-seen'
+import { redditThreadOf, useReddit } from './social/reddit-store'
 import { googleScript } from './google/google-script'
 import { googleWords } from './google/google-words'
 import { bindSiteTheme } from './site-theme-binding'
@@ -77,6 +78,12 @@ export function useSiteThemePage(pageId: string, url: string): void {
   const xSeenVisit = useXSeen((state) => state.visit)
   const recipeId = theme?.recipe.id
   const xMuted = useXMuted((state) => state.words)
+  // Reddit: old or new, and when this thread's last visit began (changes only as a visit begins).
+  const redditOld = useReddit((state) => state.old)
+  const redditThread = recipeId === 'reddit' ? redditThreadOf(url) : null
+  const redditSince = useReddit((state) =>
+    redditThread ? (state.visits[redditThread]?.prev ?? null) : null
+  )
   const social: SocialOptions | null =
     theme && recipeId && isSocialSite(recipeId)
       ? {
@@ -94,7 +101,10 @@ export function useSiteThemePage(pageId: string, url: string): void {
                   seenVisit: xSeenVisit,
                   locale
                 }
-              : EMPTY_X_DATA
+              : EMPTY_X_DATA,
+          ...(recipeId === 'reddit'
+            ? { reddit: { old: redditOld, since: redditSince, locale } }
+            : {})
         }
       : null
   const script = options
