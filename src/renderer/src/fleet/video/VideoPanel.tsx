@@ -12,6 +12,14 @@ import { acquireWebviewsDragPassthrough } from '@/components/browser-pane/host-g
 import { closeVideo } from './video-actions'
 import { hideVideoSidebar } from './video-place'
 import { VideoPlaceMenu } from './VideoPlaceMenu'
+import { VideoFloatingCard } from './VideoFloatingCard'
+import { VideoSideOverlay } from './VideoSideOverlay'
+import { useYoutubeSide } from './video-youtube-side'
+import {
+  useVideoLayout,
+  VIDEO_BELOW_MIN_HEIGHT,
+  VIDEO_BOTTOM_PANEL_HEIGHT_VARIABLE
+} from './video-layout'
 import { askAboutVideo } from './video-ask-open'
 import { CopyMenu, FocusButton, LanguageButton, type CopyChoice } from './VideoFooterTools'
 import { usePageShell } from './use-page-shell'
@@ -27,20 +35,25 @@ import { VideoSummaryTab } from './VideoSummaryTab'
 import { VideoTranscriptTab } from './VideoTranscriptTab'
 import './video-panel.css'
 
-function ResizeEdge(): React.JSX.Element {
+/** The panel's left edge (beside the video) or top edge (below it) drags to resize. */
+function ResizeEdge({ below = false }: { below?: boolean }): React.JSX.Element {
   const t = useTranslate()
   return (
     <div
       role="separator"
-      aria-orientation="vertical"
+      aria-orientation={below ? 'horizontal' : 'vertical'}
       aria-label={t('fleet.video.resize', 'Resize the video panel')}
       onPointerDown={(event) => {
         event.preventDefault()
         const startX = event.clientX
+        const startY = event.clientY
         const startWidth = useVideo.getState().width
+        const startHeight = useVideoLayout.getState().below
         const release = acquireWebviewsDragPassthrough()
         const move = (next: PointerEvent): void =>
-          useVideo.getState().setWidth(startWidth + (startX - next.clientX))
+          below
+            ? useVideoLayout.getState().setBelow(startHeight + (startY - next.clientY))
+            : useVideo.getState().setWidth(startWidth + (startX - next.clientX))
         const up = (): void => {
           release()
           window.removeEventListener('pointermove', move)
@@ -49,7 +62,11 @@ function ResizeEdge(): React.JSX.Element {
         window.addEventListener('pointermove', move)
         window.addEventListener('pointerup', up)
       }}
-      className="absolute top-0 bottom-0 -left-1 z-20 w-2 cursor-col-resize"
+      className={
+        below
+          ? 'absolute -top-1 right-0 left-0 z-20 h-2 cursor-row-resize'
+          : 'absolute top-0 bottom-0 -left-1 z-20 w-2 cursor-col-resize'
+      }
     />
   )
 }
@@ -205,36 +222,77 @@ export function PanelBody({
   )
 }
 
+/** The page keeps at least this much height for the video when the tools sit below it. */
+const VIDEO_KEEPS = 160
+
 export function VideoPanel({ pageId }: { pageId: string }): React.JSX.Element | null {
-  // With the tools in the right sidebar, the page keeps its whole width.
-  const inPage = useVideoSettings((s) => s.place === 'page')
-  const session = useVideo((s) => (inPage ? s.open[pageId] : undefined))
+  // In the right sidebar the tools show there (VideoSidebarPanel.tsx); the page keeps its size.
+  const place = useVideoSettings((s) => s.place)
+  const session = useVideo((s) => (place === 'sidebar' ? undefined : s.open[pageId]))
   const width = useVideo((s) => s.width)
-  const { shell, top } = usePageShell(pageId)
+  const below = useVideoLayout((s) => s.below)
+  const { shell, top, height } = usePageShell(pageId)
   const [panel, setPanel] = useState<HTMLDivElement | null>(null)
   useVideoClock(pageId, session ? panel : null)
+  // In YouTube's sidebar while YouTube shows one beside the player; else docked beside the page.
+  const side = useYoutubeSide(pageId, shell, place === 'youtube' && session !== undefined)
+  const docked = place === 'youtube' && side === null ? 'page' : place
+  const belowHeight = Math.max(VIDEO_BELOW_MIN_HEIGHT, Math.min(below, height - top - VIDEO_KEEPS))
   useLayoutEffect(() => {
-    if (!shell || !session) {
+    if (!shell || !session || (docked !== 'page' && docked !== 'below')) {
       return
     }
-    shell.style.setProperty(BROWSER_SIDE_PANEL_WIDTH_VARIABLE, `${width}px`)
+    const [variable, size] =
+      docked === 'below'
+        ? [VIDEO_BOTTOM_PANEL_HEIGHT_VARIABLE, belowHeight]
+        : [BROWSER_SIDE_PANEL_WIDTH_VARIABLE, width]
+    shell.style.setProperty(variable, `${size}px`)
     return () => {
-      shell.style.removeProperty(BROWSER_SIDE_PANEL_WIDTH_VARIABLE)
+      shell.style.removeProperty(variable)
     }
-  }, [shell, session, width])
+  }, [shell, session, docked, width, belowHeight])
   if (!shell || !session) {
     return null
+  }
+  if (docked === 'youtube') {
+    // Not measured yet, or the video is full screen: nothing over the page.
+    return side && side !== 'full'
+      ? createPortal(
+          <VideoSideOverlay side={side} videoId={session.videoId} panelRef={setPanel}>
+            <PanelBody pageId={pageId} session={session} />
+          </VideoSideOverlay>,
+          shell
+        )
+      : null
+  }
+  if (place === 'floating') {
+    return createPortal(
+      <VideoFloatingCard
+        pageId={pageId}
+        session={session}
+        top={top}
+        shellHeight={height}
+        panelRef={setPanel}
+      >
+        <PanelBody pageId={pageId} session={session} />
+      </VideoFloatingCard>,
+      shell
+    )
   }
   return createPortal(
     <div
       ref={setPanel}
       data-video-panel=""
-      data-video-place="page"
+      data-video-place={docked}
       data-video-id={session.videoId}
-      style={{ top, width }}
-      className="absolute right-0 bottom-0 z-10 flex flex-col border-l border-border bg-background text-foreground"
+      style={docked === 'below' ? { height: belowHeight } : { top, width }}
+      className={
+        docked === 'below'
+          ? 'absolute right-0 bottom-0 left-0 z-10 flex flex-col border-t border-border bg-background text-foreground'
+          : 'absolute right-0 bottom-0 z-10 flex flex-col border-l border-border bg-background text-foreground'
+      }
     >
-      <ResizeEdge />
+      <ResizeEdge below={docked === 'below'} />
       <PanelBody pageId={pageId} session={session} />
     </div>,
     shell

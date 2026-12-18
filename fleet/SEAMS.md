@@ -967,6 +967,7 @@ viewport shell and sets `--browser-side-panel-width` on that shell, so only that
 | `src/renderer/src/components/right-sidebar/right-sidebar-panel-loaders.ts` | a `video` loader for `@/fleet/video/VideoSidebarPanel` | Keep the loader last. |
 | `src/renderer/src/components/right-sidebar/right-sidebar-panel-content.tsx` | `VideoSidebarPanel` (lazy) shown when `effectiveTab === 'video'` | Keep the line after the bot panels. |
 | `src/renderer/src/components/right-sidebar/RightSidebarPanelLoadingState.tsx` | a `'video'` case in `getRightSidebarTabLabel` | Keep the case. |
+| `src/renderer/src/components/browser-pane/host-guest/viewport/browser-page-viewport.ts` | `devToolsSplit.style.marginBottom = 'var(--forca-browser-bottom-panel-height, 0px)'` after the side panel's `marginRight` line, so a page leaves room for the video tools below it | Keep the line next to `marginRight`. |
 
 ## Check claims from the page menu (fleet/plans/wikipedia.md, step 4)
 

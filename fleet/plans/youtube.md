@@ -275,7 +275,18 @@ default) or in the right sidebar as a "Video" tab (`video-place.ts`, `VideoSideb
 tab follows the video in the focused pane and keeps the last video while another tab is in front;
 the page then keeps its whole width. "Move to" in the panel header and Settings › Video › Where the
 tools show switch it, and the choice is remembered. In the sidebar, ▶︎ and ⌥R show or hide the Video
-tab. Other places from the review (below the video, floating) are not built.
+tab. Since 2026-12-18 "Move to" also offers "Below the video" (the panel sits under the page,
+which leaves room through `--forca-browser-bottom-panel-height`; its top edge drags to resize) and
+"Floating" (a card over the page with a drag strip on top, `VideoFloatingCard.tsx`; it folds to a
+pill showing the chapter playing). Sizes and the card's spot are kept (`video-layout.ts`).
+
+"YouTube's sidebar" (2026-12-18) puts the tools where YouTube's own right column is (up next,
+playlist): that column stays in the page but unseen (`html[data-forca-tools-side] #secondary`), and
+the tools are drawn over its room, from under YouTube's header to the bottom (`video-youtube-side.ts`,
+`VideoSideOverlay.tsx`). A switch on top shows YouTube's column again, with a small "Video tools"
+button left in its corner. When YouTube shows one column (narrow window, theater mode) the tools
+dock beside the page; in full screen they hide. Forca's own right sidebar is now called "Forca
+sidebar" in the menu.
 
 ## Not in this plan
 

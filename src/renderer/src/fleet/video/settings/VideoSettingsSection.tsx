@@ -56,8 +56,12 @@ export function VideoSettingsSection(): React.JSX.Element {
                 onChange={(place) => settings.set({ place })}
                 options={[
                   { value: 'page', label: t('fleet.video.placePage', 'In the page') },
-                  { value: 'sidebar', label: t('fleet.video.placeSidebar', 'Right sidebar') }
+                  { value: 'youtube', label: t('fleet.video.placeYoutube', "YouTube's sidebar") },
+                  { value: 'sidebar', label: t('fleet.video.placeSidebar', 'Forca sidebar') },
+                  { value: 'below', label: t('fleet.video.placeBelow', 'Below the video') },
+                  { value: 'floating', label: t('fleet.video.placeFloating', 'Floating') }
                 ]}
+                wrap
               />
             }
           />
