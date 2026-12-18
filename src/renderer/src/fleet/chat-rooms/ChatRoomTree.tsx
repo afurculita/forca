@@ -26,6 +26,7 @@ import { useChatTabOwners } from './tab-owner-store'
 import { ChatRoomTreeRow, ROOM_TREE_ROW, roomTreeIndent } from './ChatRoomTreeRow'
 import { StartBoxLandingRow } from '../start-box/StartBoxLandingRow'
 import { useStartBoxLanding } from '../start-box/use-start-box-landing'
+import { useSidebarOnlyTabs } from '../no-tab-strip/use-sidebar-only-tabs'
 import '../browser/sidebar-tabs/active-glass.css'
 
 /**
@@ -150,6 +151,8 @@ function ChatRoomTreeBody({
   // Forca fork: while the Start box is open, a dashed row shows where its new view lands.
   const landing = useStartBoxLanding(worktreeId)
   const show = (tabId: string): void => showChatTab(worktreeId, chatTab.id, tabId, room)
+  // No tab strip: a plain chat's rows drag into panes too (no-tab-strip.md, step 3).
+  const sidebarOnly = useSidebarOnlyTabs(worktreeId)
   // A shared row dropped on the room's own rows is given to this room.
   const giveDrop = roomRowDropProps(
     (drag) => room && drag.shared && drag.worktreeId === worktreeId,
@@ -187,7 +190,9 @@ function ChatRoomTreeBody({
           return tab ? (
             <div
               key={tab.id}
-              {...(room ? roomRowDragProps({ worktreeId, tabId: tab.id, shared: false }) : {})}
+              {...(room || sidebarOnly
+                ? roomRowDragProps({ worktreeId, tabId: tab.id, shared: false })
+                : {})}
             >
               <ChatRoomTreeRow
                 tab={tab}

@@ -11,6 +11,8 @@ import {
 import { KIND_ICONS } from '../../pane-tab-kinds/PaneAllowedTabsMenu'
 import { closeChipTab } from '../../chat-rooms/chat-chips-actions'
 import { openFromView } from '../../chat-rooms/loose-tree-actions'
+import { roomRowDragProps } from '../../chat-rooms/room-row-drag-store'
+import { useSidebarOnlyTabs } from '../../no-tab-strip/use-sidebar-only-tabs'
 import { openStartBox, useStartBox } from '../../start-box/start-box-store'
 import { TabRowMenu, TAB_ROW_BUTTON, menuAtPointer, type TabRowMenuAt } from './TabRowMenu'
 import { LeftOpenMark } from './LeftOpenMark'
@@ -75,8 +77,11 @@ export function WorkspaceOpenTabRow({
   const show = (): void => {
     useAppStore.getState().activateTab(row.tabId, { worktreeId })
   }
+  // No tab strip: the row is how a tab is dragged into a pane (no-tab-strip.md, step 3).
+  const draggable = useSidebarOnlyTabs(worktreeId)
   return (
     <div
+      {...(draggable ? roomRowDragProps({ worktreeId, tabId: row.tabId, shared: false }) : {})}
       data-forca-workspace-open-tab={row.tabId}
       data-forca-open-tab-depth={depth}
       data-forca-active-glass={row.shown}

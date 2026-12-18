@@ -18,6 +18,7 @@ import { menuAtPointer, type TabRowMenuAt } from '../browser/sidebar-tabs/TabRow
 import { workspaceOwners } from '../chat-rooms/tab-owner-model'
 import { useChatTabOwners } from '../chat-rooms/tab-owner-store'
 import { PaneHeadMenu } from './PaneHeadMenu'
+import { roomRowDragProps } from '../chat-rooms/room-row-drag-store'
 import { renameTargetFor, usePaneHeadRename } from './use-pane-head-rename'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 
@@ -187,6 +188,10 @@ function HeadTitle({
   const running = useTabRunning(tab)
   return (
     <span
+      // Dragged onto another pane or a pane's edge, as a strip tab was (step 3).
+      {...(rename.value === null
+        ? roomRowDragProps({ worktreeId: tab.worktreeId, tabId: tab.id, shared: false })
+        : {})}
       data-pane-head-title={tab.id}
       className="flex min-w-0 items-center gap-1.5"
       onDoubleClick={canRename ? rename.start : undefined}
