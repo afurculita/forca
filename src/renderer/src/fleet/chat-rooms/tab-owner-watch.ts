@@ -25,6 +25,7 @@ import {
   isInPopup
 } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
+import { bringChatOutOfRoomSide, moveViewOutOfOtherRoom } from './chat-out-of-room-side'
 import { chatRoomOwnerForNewTab, registerFleetChatRooms } from './chat-room-watch'
 import { registerFleetSharedTerminalGuard } from './shared-terminal-guard-sync'
 import { useChatRooms } from './chat-room-store'
@@ -146,6 +147,10 @@ function onTabsChanged(state: AppState, previous: TabsWatchState): void {
     }
     const { added, removed } = diffWorkspaceTabs(before, tabs)
     for (const tab of added) {
+      // A new chat that landed on a room's right side (another chat's panes) moves to the chat pane.
+      if (tab.contentType === 'agent-session') {
+        queueMicrotask(() => bringChatOutOfRoomSide(worktreeId, tab.id))
+      }
       // Started from the sidebar Start box: it lands where the box said (launcher-sidebar.md).
       if (placeNewTabFromStartBox(state, worktreeId, tab)) {
         continue
@@ -243,6 +248,8 @@ function onTabOwner(event: FleetTabOwnerEvent): void {
       // owns (a script, a dev server) puts it under that terminal.
       const from = owner === chat ? null : chat.slice('tab:'.length)
       owners.link(found.worktreeId, found.tab.id, owner, 'agent', { from })
+      // Placed by focus before its owner was known, it may sit in another chat's room.
+      moveViewOutOfOtherRoom(found.worktreeId, found.tab.id, owner)
       // A local page from the chat itself goes under the room terminal serving it (LOCAL-316).
       if (event.browserPageId && from === null) {
         void placeDevPageUnderItsTerminal(
