@@ -92,5 +92,23 @@ export function linkReasonText(t: Translate, reason: LinkReason): string {
           space: reason.space
         }
       )
+    case 'preview':
+      return reason.number !== null
+        ? t('fleet.linkRouting.why.previewPr', 'A preview of PR #{{number}}, linked here', {
+            number: reason.number
+          })
+        : t('fleet.linkRouting.why.previewBranch', 'A preview of {{branch}}, this branch', {
+            branch: reason.branch ?? ''
+          })
+    case 'task':
+      return t('fleet.linkRouting.why.task', 'This workspace is linked to {{task}}', {
+        task: reason.task
+      })
+    case 'sign-in':
+      return t(
+        'fleet.linkRouting.why.signIn',
+        'A sign-in for {{site}}, back where you have it open',
+        { site: reason.site }
+      )
   }
 }

@@ -21,6 +21,12 @@ export type LinkReason =
   | { clue: 'meeting' }
   /** Notes of a meeting whose calendar event names this space (step 7). */
   | { clue: 'meeting-event'; title: string; space: string }
+  /** A preview deploy of this workspace's branch, or of its linked pull request (next, step 6). */
+  | { clue: 'preview'; branch: string | null; number: number | null }
+  /** A task link: this workspace is linked to the task. */
+  | { clue: 'task'; task: string }
+  /** A sign-in return: back to the workspace with a tab on that site. */
+  | { clue: 'sign-in'; site: string }
 
 export type LinkRoute =
   | {

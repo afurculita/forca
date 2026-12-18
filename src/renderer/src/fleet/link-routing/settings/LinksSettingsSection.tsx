@@ -111,6 +111,30 @@ function useSmartRows(): { key: keyof SmartRoutes; label: string; description: s
         'fleet.linkRouting.smart.meetingsDescription',
         "When a Zoom or Meet call's calendar event names a project, that project opens too, with the event's notes doc. Uses the Google account connected in Settings."
       )
+    },
+    {
+      key: 'signIn',
+      label: t('fleet.linkRouting.smart.signIn', 'Sign-in links'),
+      description: t(
+        'fleet.linkRouting.smart.signInDescription',
+        'A magic sign-in link or sign-in callback goes back to the workspace where you have that site open.'
+      )
+    },
+    {
+      key: 'tasks',
+      label: t('fleet.linkRouting.smart.tasks', 'Task links'),
+      description: t(
+        'fleet.linkRouting.smart.tasksDescription',
+        'A Linear, Asana, Jira or Forca task goes to the workspace linked to it.'
+      )
+    },
+    {
+      key: 'previews',
+      label: t('fleet.linkRouting.smart.previews', 'Preview deploys'),
+      description: t(
+        'fleet.linkRouting.smart.previewsDescription',
+        'A Vercel, Netlify or Cloudflare Pages preview goes to the workspace on its branch, or with its pull request linked.'
+      )
     }
   ]
 }
