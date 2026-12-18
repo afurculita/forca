@@ -17,3 +17,16 @@ export function startBoxPickFor(modifiers: Modifiers, onSearchOrResult: boolean)
     background: modifiers.shiftKey && onSearchOrResult
   }
 }
+
+type EnterModifiers = Modifiers & { ctrlKey: boolean }
+
+/**
+ * The key that starts the typed task in a new child workspace (fleet/plans/child-workspaces.md):
+ * ⌃Enter on a Mac. Elsewhere Ctrl is the command key (Ctrl+Enter sends), so it is Ctrl+⇧+Enter.
+ */
+export function isChildEnter(event: EnterModifiers & { key: string }, mac: boolean): boolean {
+  if (event.key !== 'Enter' || event.altKey || !event.ctrlKey) {
+    return false
+  }
+  return mac ? !event.metaKey && !event.shiftKey : event.shiftKey && !event.metaKey
+}

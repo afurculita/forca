@@ -22,7 +22,9 @@ import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-s
 import {
   chatNeedsOwnWorktree,
   chatWorkspaceChoice,
-  chatWorktreeName
+  chatWorktreeName,
+  childTitleFromPrompt,
+  childWorktreeName
 } from '../../../../shared/fleet/chat-worktrees/chat-workspace-choice'
 
 type LaunchArgs = Parameters<typeof launchAgentInNewTabWithOutcome>[0]
@@ -110,8 +112,12 @@ export function wantsOwnChatWorktree(worktreeId: string): boolean {
   })
 }
 
-/** Makes a child worktree of `worktreeId` on a new branch from its branch. Null (with a toast) on failure. */
-export async function createChatWorktree(worktreeId: string): Promise<string | null> {
+/** Makes a child worktree of `worktreeId` on a new branch from its branch. Null (with a toast) on failure.
+ *  `title` (the task's first words) names it; without one it is "Chat from <parent>". */
+export async function createChatWorktree(
+  worktreeId: string,
+  options: { title?: string | null } = {}
+): Promise<string | null> {
   const store = useAppStore.getState()
   const source = branchSource(store, worktreeId)
   if (!source) {
@@ -129,13 +135,16 @@ export async function createChatWorktree(worktreeId: string): Promise<string | n
   if (confirmed === 'cancelled') {
     return null
   }
-  const name = chatWorktreeName(
-    slugifyForWorkspaceName(source.name),
-    createNonSecureContextUuid().slice(0, 4)
-  )
-  const displayName = translate('fleet.chatWorktrees.displayName', 'Chat from {{name}}', {
-    name: source.name
-  })
+  const suffix = createNonSecureContextUuid().slice(0, 4)
+  const title = options.title ?? null
+  const name = title
+    ? childWorktreeName(slugifyForWorkspaceName(title), suffix)
+    : chatWorktreeName(slugifyForWorkspaceName(source.name), suffix)
+  const displayName =
+    title ??
+    translate('fleet.chatWorktrees.displayName', 'Chat from {{name}}', {
+      name: source.name
+    })
   try {
     const created = await store.createWorktree(
       source.repoId,
@@ -184,13 +193,36 @@ export async function createChatWorktree(worktreeId: string): Promise<string | n
   }
 }
 
+/** The line a child's first message ends with, so the agent leaves its work ready to merge. */
+function childPromptNote(prompt: string, parentName: string): string {
+  const note = translate(
+    'fleet.childWorkspaces.promptNote',
+    'You are in a child workspace of {{name}}, on its own branch. Commit your work when you finish.',
+    { name: parentName }
+  )
+  return `${prompt.trimEnd()}\n\n${note}`
+}
+
 /** Starts the chat in a new child worktree; if that can't be made, starts it here as asked.
- *  `onWorkspace` hears where the chat went before it opens. */
+ *  `onWorkspace` hears where the chat went before it opens. `asked`: the person asked for a child
+ *  (⌃Enter or "+" in the Start box), so a workspace that can't have one says why. */
 export async function launchChatInOwnWorktree(
   launch: LaunchArgs,
-  onWorkspace?: (worktreeId: string) => void
+  onWorkspace?: (worktreeId: string) => void,
+  options: { asked?: boolean } = {}
 ): Promise<void> {
-  const childId = await createChatWorktree(launch.worktreeId)
+  const source = branchSource(useAppStore.getState(), launch.worktreeId)
+  if (!source && options.asked) {
+    toast.info(
+      translate(
+        'fleet.childWorkspaces.startedHere',
+        "Started here: this workspace can't have a child branch."
+      )
+    )
+  }
+  const childId = source
+    ? await createChatWorktree(launch.worktreeId, { title: childTitleFromPrompt(launch.prompt) })
+    : null
   if (!childId) {
     onWorkspace?.(launch.worktreeId)
     launchAgentInNewTabWithOutcome(launch)
@@ -200,8 +232,13 @@ export async function launchChatInOwnWorktree(
   launch.focusIntent?.cancel()
   const { focusIntent: _focus, groupId: _group, ...rest } = launch
   onWorkspace?.(childId)
+  const prompt =
+    rest.prompt?.trim() && rest.promptDelivery !== 'draft'
+      ? childPromptNote(rest.prompt, source?.name ?? '')
+      : rest.prompt
   launchAgentInNewTabWithOutcome({
     ...rest,
+    ...(prompt !== undefined ? { prompt } : {}),
     worktreeId: childId,
     beforeSurfaceOpen: () =>
       activateAndRevealWorktree(childId, {

@@ -8,6 +8,7 @@ import type { StartBoxPick } from './start-box-pick'
 import { startBoxPane } from './start-box-placement-model'
 import { currentChatRoomView } from '../chat-rooms/chat-room-actions'
 import { FORCA_START_BOX_IN_SIDEBAR } from './start-box-flag'
+import { setStartBoxInChild } from './start-box-child'
 
 type StartBoxState = {
   /** The box's element; the menu opens under it. */
@@ -130,10 +131,21 @@ export function openStartBox(target: string | null = null): boolean {
     focusBeforeOpen = active instanceof HTMLElement && active !== document.body ? active : null
   }
   useStartBox.setState({ groupId, target, alt: false, query: '' })
+  setStartBoxInChild(false)
+  return true
+}
+
+/** Opens the box set to start a new chat in a child of the active workspace ("+" on Child workspaces). */
+export function openStartBoxInChild(): boolean {
+  if (!openStartBox()) {
+    return false
+  }
+  setStartBoxInChild(true)
   return true
 }
 
 export function closeStartBox(): void {
+  setStartBoxInChild(false)
   const { groupId, target, alt, query } = useStartBox.getState()
   if (groupId !== null || target !== null || alt || query !== '') {
     useStartBox.setState({ groupId: null, target: null, alt: false, query: '' })

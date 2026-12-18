@@ -27,6 +27,7 @@ import {
   launchChatInOwnWorktree,
   wantsOwnChatWorktree
 } from '../../../fleet/chat-worktrees/chat-worktree-launch'
+import { startBoxLaunchesInChild } from '../../../fleet/start-box/start-box-child'
 
 export type QuickLaunchAgentMenuItemsProps = {
   worktreeId: string
@@ -119,9 +120,11 @@ export function useTabAgentMenuLaunch({
         // Notes keep their text until it goes out, so the new chat's composer never gets a copy.
         ...(onPromptHandedOff ? { promptKeptByCaller: true as const } : {})
       }
-      // Forca fork: the setting can start the chat in its own worktree (fleet/plans/chat-worktrees.md).
-      if (!onPromptHandedOff && wantsOwnChatWorktree(worktreeId)) {
-        void launchChatInOwnWorktree(launch)
+      // Forca fork: the setting, or ⌃Enter / "+" in the Start box, starts the chat in a child workspace
+      // (fleet/plans/chat-worktrees.md, fleet/plans/child-workspaces.md).
+      const inChild = !onPromptHandedOff && startBoxLaunchesInChild()
+      if (inChild || (!onPromptHandedOff && wantsOwnChatWorktree(worktreeId))) {
+        void launchChatInOwnWorktree(launch, undefined, { asked: inChild })
         return true
       }
       const result = launchAgentInNewTabWithOutcome(launch)
