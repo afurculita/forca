@@ -46,60 +46,12 @@ function protocolOf(port: WorkspacePort): 'http' | 'https' {
   return port.protocol === 'https' ? 'https' : 'http'
 }
 
-function runServerTool(id: DevToolId, ctx: DevToolContext, port: WorkspacePort): void {
-  const { browserPageId, url } = ctx
-  switch (id) {
-    case 'restart':
-      if (ctx.restartPtyId) {
-        restartServer(port, ctx.restartPtyId)
-      }
-      return
-    case 'two-users':
-      useTwoUsersPrompt.getState().ask({
-        worktreeId: ctx.worktreeId,
-        browserTabId: ctx.browserTabId,
-        pageUrl: url
-      })
-      return
-    case 'reset':
-      askResetSite({ browserPageId, pageUrl: url })
-      return
-    case 'lighthouse':
-      openLighthouse(browserPageId, ctx.worktreeId, url)
-      return
-    case 'phone':
-      usePhoneQrPrompt.getState().ask({
-        browserPageId,
-        pageUrl: url,
-        port: port.port,
-        protocol: protocolOf(port),
-        bindHosts: (ctx.ports ?? [port])
-          .filter((entry) => entry.port === port.port)
-          .map((entry) => entry.bindHost),
-        kind: ctx.kind
-      })
-      return
-    case 'public': {
-      const links = usePublicLinks.getState()
-      const running = links.links[port.port]?.url
-      if (running) {
-        copyAddress(running)
-      } else {
-        links.ask({ browserPageId, port: port.port, protocol: protocolOf(port) })
-      }
-      return
-    }
-    case 'copy':
-      copyDevServerAddress(port)
-  }
-}
-
 /** Runs the tool when it works on this page; does nothing otherwise. */
 export function runDevTool(id: DevToolId, ctx: DevToolContext): void {
+  const { port, browserPageId, url } = ctx
   if (!devToolWorks(id, devToolFacts(ctx))) {
     return
   }
-  const { browserPageId } = ctx
   switch (id) {
     case 'log':
       toggleServerLog(ctx.browserTabId)
@@ -132,8 +84,61 @@ export function runDevTool(id: DevToolId, ctx: DevToolContext): void {
     case 'stable':
       requestDevPanel(browserPageId, 'stable')
       return
+    case 'two-users':
+      useTwoUsersPrompt.getState().ask({
+        worktreeId: ctx.worktreeId,
+        browserTabId: ctx.browserTabId,
+        pageUrl: url
+      })
+      return
+    case 'reset':
+      askResetSite({ browserPageId, pageUrl: url })
+      return
+    case 'lighthouse':
+      openLighthouse(browserPageId, ctx.worktreeId, url)
+      return
+    case 'restart':
+      if (port && ctx.restartPtyId) {
+        restartServer(port, ctx.restartPtyId)
+      }
+      return
+    case 'phone':
+      if (port) {
+        askPhone(ctx, port)
+      }
+      return
+    case 'public':
+      if (port) {
+        sharePublicLink(browserPageId, port)
+      }
+      return
+    case 'copy':
+      if (port) {
+        copyDevServerAddress(port)
+      }
   }
-  if (ctx.port) {
-    runServerTool(id, ctx, ctx.port)
+}
+
+function askPhone(ctx: DevToolContext, port: WorkspacePort): void {
+  usePhoneQrPrompt.getState().ask({
+    browserPageId: ctx.browserPageId,
+    pageUrl: ctx.url,
+    port: port.port,
+    protocol: protocolOf(port),
+    bindHosts: (ctx.ports ?? [port])
+      .filter((entry) => entry.port === port.port)
+      .map((entry) => entry.bindHost),
+    kind: ctx.kind
+  })
+}
+
+/** A running link is copied; otherwise the confirm dialog opens. */
+function sharePublicLink(browserPageId: string, port: WorkspacePort): void {
+  const links = usePublicLinks.getState()
+  const running = links.links[port.port]?.url
+  if (running) {
+    copyAddress(running)
+  } else {
+    links.ask({ browserPageId, port: port.port, protocol: protocolOf(port) })
   }
 }
