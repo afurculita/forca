@@ -12,8 +12,19 @@ const SETTINGS_KEY = 'forca.video.settings.v1'
 const SPEEDS_KEY = 'forca.video.speeds.v1'
 const MAX_CHANNELS = 500
 
-/** Where the video tools show: docked in the page beside the video, or in the right sidebar. */
-export type VideoPlace = 'page' | 'sidebar'
+/**
+ * Where the video tools show: docked in the page beside the video, in YouTube's own sidebar, in
+ * Forca's right sidebar, below the video, or as a card floating over the page.
+ */
+export type VideoPlace = 'page' | 'youtube' | 'sidebar' | 'below' | 'floating'
+
+export const VIDEO_PLACES: readonly VideoPlace[] = [
+  'page',
+  'youtube',
+  'sidebar',
+  'below',
+  'floating'
+]
 
 export type VideoSettings = {
   /** The AI summary and "Find a moment". Off: no transcript goes to the model from the panel. */
@@ -87,7 +98,7 @@ export function toVideoSettings(raw: unknown): VideoSettings {
         : null,
     hoverCards: flag(saved.hoverCards, DEFAULT_VIDEO_SETTINGS.hoverCards),
     playlist: flag(saved.playlist, DEFAULT_VIDEO_SETTINGS.playlist),
-    place: saved.place === 'sidebar' ? 'sidebar' : 'page'
+    place: VIDEO_PLACES.find((place) => place === saved.place) ?? 'page'
   }
 }
 

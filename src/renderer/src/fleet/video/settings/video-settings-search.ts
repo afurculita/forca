@@ -27,11 +27,12 @@ export const getVideoSettingsEntriesByKey = createLocalizedCatalog(
         title: translate('fleet.video.settings.place', 'Where the tools show'),
         description: translate(
           'fleet.video.settings.placeDescription',
-          'In the page beside the video, or as the Video tab of the right sidebar, which follows the video on screen. "Move to" in the panel switches it too.'
+          "Beside the video, in place of YouTube's own sidebar (a switch shows YouTube's list again), as the Video tab of Forca's right sidebar (it follows the video on screen), below the video, or as a card floating over the page. \"Move to\" in the panel switches it too."
         ),
         keywords: [
           ...translateSearchKeyword('fleet.video.settings.searchSidebar', 'sidebar'),
-          ...translateSearchKeyword('fleet.video.settings.searchPanel', 'panel')
+          ...translateSearchKeyword('fleet.video.settings.searchPanel', 'panel'),
+          ...translateSearchKeyword('fleet.video.settings.searchFloating', 'floating')
         ]
       },
       ai: {

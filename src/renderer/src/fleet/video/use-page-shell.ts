@@ -1,11 +1,17 @@
 // Forca fork: the page's viewport shell, where the video panel and the hover card are drawn
-// (fleet/plans/youtube.md, steps 1 and 6), and how far down the page itself starts in it.
+// (fleet/plans/youtube.md, steps 1 and 6), how far down the page itself starts in it, and the
+// shell's height (the tools below the video and the floating card size themselves by it).
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 
-export function usePageShell(pageId: string): { shell: HTMLElement | null; top: number } {
+export function usePageShell(pageId: string): {
+  shell: HTMLElement | null
+  top: number
+  height: number
+} {
   const [shell, setShell] = useState<HTMLElement | null>(null)
   const [top, setTop] = useState(0)
+  const [height, setHeight] = useState(0)
   useEffect(() => {
     const find = (): void => {
       const next = document.querySelector<HTMLElement>(
@@ -28,5 +34,15 @@ export function usePageShell(pageId: string): { shell: HTMLElement | null; top: 
     observer.observe(inset)
     return () => observer.disconnect()
   }, [shell])
-  return { shell, top }
+  useLayoutEffect(() => {
+    if (!shell) {
+      return
+    }
+    const measure = (): void => setHeight(shell.clientHeight)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(shell)
+    return () => observer.disconnect()
+  }, [shell])
+  return { shell, top, height }
 }

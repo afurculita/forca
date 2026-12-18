@@ -1,6 +1,7 @@
 // Forca fork: where the video tools show (fleet/plans/youtube.md, "Where the tools show"). In the
-// page, docked beside the video (the default), or as the "Video" tab of the right sidebar, which
-// follows the video on screen. The panel's "Move to" menu and Settings › Video switch it.
+// page, docked beside the video (the default); as the "Video" tab of the right sidebar, which
+// follows the video on screen; below the video; or as a card floating over the page. The panel's
+// "Move to" menu and Settings › Video switch it.
 import { useAppStore } from '@/store/index'
 import { useVideoSettings, type VideoPlace } from './video-settings'
 

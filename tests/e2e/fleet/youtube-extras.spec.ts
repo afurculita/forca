@@ -203,7 +203,10 @@ test('frame grabs, the ⌥-hover card and the playlist summary', async ({ orcaPa
 
     // A video from a playlist: sum up the whole list. The second video's summary is already kept.
     await openPage(orcaPage, `${base}/watch?v=fixture0001&list=PLfix`, 'Neural Networks Fixture')
-    await orcaPage.locator('[data-video-button]:visible').click({ timeout: 15_000 })
+    // The new tab's button: the old tab's (pressed) one can still be on screen for a moment.
+    await orcaPage
+      .locator('[data-video-button][aria-pressed="false"]:visible')
+      .click({ timeout: 15_000 })
     const listPanel = orcaPage.locator('[data-video-panel]:visible')
     const run = listPanel.locator('[data-video-playlist-run]')
     await expect(run).toHaveText(/^Sum up the playlist\s*3 videos$/, { timeout: 20_000 })

@@ -41,6 +41,7 @@ export function youtubeFixture(video: FixtureVideo): string {
   ).join('')
   return `<!doctype html><html><head><title>${video.title} - YouTube</title>
 <style>body{margin:0;font:14px sans-serif;background:#0f0f0f;color:#eee}#movie_player{width:100%;aspect-ratio:16/9;background:#223}
+ytd-app{display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:24px}ytd-app>*{grid-column:1}ytd-app>#secondary{grid-column:2;grid-row:1 / span 4}
 ytd-engagement-panel-section-list-renderer{display:block}ytd-engagement-panel-section-list-renderer[visibility="ENGAGEMENT_PANEL_VISIBILITY_HIDDEN"]{display:none}</style></head>
 <body><ytd-app><div id="primary"><div id="movie_player"><video></video></div><h1>${video.title}</h1>
 <ytd-video-description-transcript-section-renderer><button aria-label="Show transcript">Show transcript</button></ytd-video-description-transcript-section-renderer></div>
