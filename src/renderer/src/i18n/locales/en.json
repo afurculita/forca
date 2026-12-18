@@ -38973,6 +38973,7 @@
       "invalid": "This link doesn’t go anywhere in Forca",
       "goRow": "Go to {{url}}",
       "goRowDetail": "In Forca",
+      "settingsTitle": "Settings",
       "copyLink": "Copy Link",
       "linkCopied": "Link copied",
       "linkCopyFailed": "Could not copy the link",
