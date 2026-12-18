@@ -6,6 +6,7 @@ import { installDiffCommentFailureOwnerRetirement } from './slices/diff-comments
 // Forca fork: fleet tasks follow their workspaces' work (fleet/plans/task-projects.md).
 import { installFleetAutoStatus } from '@/fleet/trackers/work/fleet-auto-status-observer'
 import { installFleetShowTrackersOnce } from '@/fleet/trackers/settings/fleet-show-trackers-once'
+import { installFleetTidy } from '@/fleet/trackers/tidy/fleet-tidy-observer'
 
 export type StoreObserverHost = {
   getState: () => AppState
@@ -21,5 +22,6 @@ export const STORE_OBSERVER_INSTALLERS: readonly StoreObserverInstaller[] = [
   installTabGroupScopedStateRetirement,
   installDiffCommentFailureOwnerRetirement,
   installFleetAutoStatus,
-  installFleetShowTrackersOnce
+  installFleetShowTrackersOnce,
+  installFleetTidy
 ]

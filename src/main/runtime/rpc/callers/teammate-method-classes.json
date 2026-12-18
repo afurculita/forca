@@ -1047,6 +1047,8 @@
     "fleetTrackers.sources",
     "fleetTrackers.status",
     "fleetTrackers.summarize",
+    "fleetTrackers.tidy",
+    "fleetTrackers.undoTidy",
     "fleetTrackers.update",
     "jira.addIssueComment",
     "jira.attachmentImage",
