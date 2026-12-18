@@ -38996,6 +38996,28 @@
         "tools": "Google Search tools",
         "hiddenSites": "Hidden sites",
         "unhide": "Show again"
+      },
+      "social": {
+        "toolsFacebook": "Facebook tools",
+        "toolsInstagram": "Instagram tools",
+        "toolsX": "X tools",
+        "toolPromoted": "Fold Promoted posts",
+        "toolAds": "Fold ads",
+        "toolWhoToFollow": "Fold “Who to follow”",
+        "toolSuggested": "Fold Reels and Suggested",
+        "toolCounts": "Hide counts (hover shows them)",
+        "toolFollowing": "Open home on Following",
+        "calm": "Calm: cover the feed with a search box",
+        "foldedShown": "Folded posts are shown",
+        "foldedCount": "Folded on this page: {{count}}",
+        "foldAgain": "Fold them again",
+        "showFolded": "Show them",
+        "ad": "Sponsored",
+        "suggested": "Suggested",
+        "reels": "Reels",
+        "open": "Open",
+        "threadLine": "{{count}}-post thread",
+        "readThread": "Read as one article"
       }
     },
     "roomStats": {
