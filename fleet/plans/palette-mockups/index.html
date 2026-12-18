@@ -1,0 +1,1383 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Forca palette: 4 variants</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+        background: var(--background, #fff);
+        color: var(--foreground, #171717);
+        font-size: 13px;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 2px 0 6px;
+        flex-wrap: wrap;
+      }
+      .seg {
+        display: inline-flex;
+        border: 1px solid var(--border, #ddd);
+        border-radius: 8px;
+        overflow: hidden;
+        flex-wrap: wrap;
+      }
+      .seg button {
+        all: unset;
+        cursor: pointer;
+        padding: 6px 11px;
+        font-size: 12px;
+        color: var(--foreground, #171717);
+        border-right: 1px solid var(--border, #ddd);
+      }
+      .seg button:last-child {
+        border-right: 0;
+      }
+      .seg button:hover {
+        background: var(--accent, #f2f2f2);
+        color: var(--accent-foreground, #171717);
+      }
+      .seg button.on {
+        background: var(--primary, #171717);
+        color: var(--primary-foreground, #fff);
+      }
+      .desc {
+        margin: 4px 0 8px;
+        color: var(--muted-foreground, #555);
+        line-height: 1.55;
+      }
+      .desc b {
+        color: var(--foreground, #171717);
+      }
+      .try {
+        margin: 0 0 10px;
+        font-size: 12px;
+        color: var(--muted-foreground, #555);
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .try button {
+        all: unset;
+        cursor: pointer;
+        background: var(--muted, #f2f2f2);
+        color: var(--foreground, #171717);
+        padding: 2px 7px;
+        border-radius: 5px;
+        font-family: var(--font-mono, ui-monospace, monospace);
+        font-size: 11.5px;
+      }
+      .try button:hover {
+        background: var(--accent, #e8e8e8);
+      }
+      .pc {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 10px;
+        margin: 10px 0 4px;
+      }
+      .pc > div {
+        border: 1px solid var(--border, #ddd);
+        border-radius: var(--radius, 8px);
+        padding: 10px 12px;
+        line-height: 1.5;
+        font-size: 12.5px;
+      }
+      .pc h4 {
+        margin: 0 0 4px;
+        font-size: 12px;
+      }
+      .pc ul {
+        margin: 0;
+        padding-left: 16px;
+      }
+
+      .win {
+        --bg: #1b1b1d;
+        --side: #151517;
+        --pane: #202023;
+        --line: #2c2c30;
+        --fg: #e8e8ea;
+        --mut: #8d8d95;
+        --hov: #2a2a2e;
+        --sel: #323238;
+        --acc: #d97757;
+        --ok: #4ec07a;
+        background: var(--bg);
+        color: var(--fg);
+        border-radius: var(--radius, 10px);
+        overflow: hidden;
+        display: flex;
+        height: 600px;
+        border: 1px solid var(--line);
+        position: relative;
+        font-size: 12.5px;
+        user-select: none;
+      }
+      .side {
+        width: 288px;
+        flex: none;
+        background: var(--side);
+        border-right: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 10px 6px;
+      }
+      .lights {
+        display: flex;
+        gap: 6px;
+      }
+      .lights i {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #444;
+        display: block;
+      }
+      .space {
+        flex: 1;
+        font-weight: 600;
+        font-size: 12px;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .sdot {
+        width: 8px;
+        height: 8px;
+        border-radius: 3px;
+        background: var(--acc);
+      }
+      .main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background: var(--pane);
+        min-width: 0;
+      }
+      .addr {
+        height: 34px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        padding: 0 12px;
+        color: var(--mut);
+        gap: 8px;
+      }
+      .addr span {
+        background: #18181a;
+        border-radius: 6px;
+        padding: 4px 10px;
+        flex: 1;
+      }
+      .page {
+        flex: 1;
+        padding: 22px 28px;
+        color: #b9b9c0;
+        line-height: 1.7;
+      }
+      .page h2 {
+        color: var(--fg);
+        margin: 0 0 8px;
+        font-size: 18px;
+      }
+      .page .ln {
+        height: 9px;
+        border-radius: 4px;
+        background: #2b2b30;
+        margin: 10px 0;
+      }
+
+      .inp {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 2px 8px 6px;
+        padding: 0 8px;
+        height: 34px;
+        border-radius: 9px;
+        background: #1f1f22;
+        border: 1px solid var(--line);
+      }
+      .inp.focus {
+        border-color: #4a4a52;
+        box-shadow: 0 0 0 3px rgba(217, 119, 87, 0.14);
+      }
+      .inp input {
+        all: unset;
+        flex: 1;
+        min-width: 0;
+        color: var(--fg);
+        font-size: 12.5px;
+        user-select: text;
+      }
+      input::placeholder {
+        color: #6d6d75;
+      }
+      .kbd {
+        font-size: 10.5px;
+        color: var(--mut);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 0 4px;
+        line-height: 16px;
+        flex: none;
+        white-space: nowrap;
+      }
+      .lock {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border-radius: 999px;
+        padding: 2px 8px 2px 3px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #fff;
+        flex: none;
+      }
+      @keyframes pop {
+        from {
+          transform: scale(0.85);
+          opacity: 0;
+        }
+        to {
+          transform: none;
+          opacity: 1;
+        }
+      }
+      .pills {
+        display: flex;
+        gap: 5px;
+        padding: 0 8px 8px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        flex: none;
+      }
+      .pills::-webkit-scrollbar {
+        display: none;
+      }
+      .pill {
+        all: unset;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border-radius: 999px;
+        padding: 2px 9px 2px 3px;
+        font-family: var(--font-mono, ui-monospace, monospace);
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #fff;
+        flex: none;
+        opacity: 0.55;
+        transition:
+          opacity 0.12s,
+          transform 0.12s;
+        white-space: nowrap;
+      }
+      .pill:hover {
+        opacity: 0.85;
+      }
+      .pill.hit {
+        opacity: 1;
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18);
+      }
+      .pill.top {
+        opacity: 1;
+        transform: translateY(-1px);
+        box-shadow: 0 0 0 2px #fff;
+      }
+      .pill .tab {
+        font-size: 10px;
+        opacity: 0.8;
+        margin-left: 1px;
+      }
+      .pill.sp {
+        outline: 1px dashed rgba(255, 255, 255, 0.5);
+        outline-offset: 1px;
+      }
+      .pi {
+        width: 17px;
+        height: 17px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.95);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        font-weight: 700;
+        flex: none;
+        font-family: var(--font-sans, system-ui);
+      }
+      .legend {
+        padding: 0 12px 8px;
+        color: var(--mut);
+        font-size: 11px;
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      .legend b {
+        color: var(--fg);
+        font-family: var(--font-mono, ui-monospace, monospace);
+      }
+      .chips {
+        display: flex;
+        gap: 4px;
+        padding: 0 8px 8px;
+        align-items: center;
+      }
+      .agent {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 3px 8px;
+        color: var(--fg);
+        font-size: 11.5px;
+      }
+      .kind {
+        width: 28px;
+        height: 24px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--mut);
+      }
+      .kind:hover {
+        background: var(--hov);
+        color: var(--fg);
+      }
+
+      .list {
+        flex: 1;
+        overflow: auto;
+        padding: 0 6px 6px;
+        min-height: 0;
+      }
+      .sec {
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--mut);
+        padding: 9px 8px 4px;
+      }
+      .it {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 5px 8px;
+        border-radius: 8px;
+        cursor: pointer;
+        min-height: 24px;
+      }
+      .it:hover {
+        background: var(--hov);
+      }
+      .it.on {
+        background: var(--sel);
+      }
+      .it .ic {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        background: #2a2a2f;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .it .tx {
+        flex: 1;
+        min-width: 0;
+      }
+      .it .t {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .it .s {
+        color: var(--mut);
+        font-size: 11px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .it .s i {
+        font-style: normal;
+        color: #a9a9b2;
+      }
+      .it .h {
+        color: var(--mut);
+        font-size: 11px;
+        white-space: nowrap;
+        display: none;
+        align-items: center;
+        gap: 5px;
+      }
+      .it.on .h {
+        display: inline-flex;
+      }
+      .it .ans {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--fg);
+      }
+      .it.hero {
+        background: #f6f2ea;
+        color: #1b1b1d;
+      }
+      .it.hero .s {
+        color: #5d5d66;
+      }
+      .it.hero .h {
+        color: #5d5d66;
+        display: inline-flex;
+      }
+      .it.hero .ic {
+        background: #e9e4da;
+        color: #1b1b1d;
+      }
+      .it.hero .s i {
+        color: #3c3c44;
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        flex: none;
+      }
+      .foot {
+        border-top: 1px solid var(--line);
+        padding: 7px 10px;
+        color: var(--mut);
+        font-size: 11px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex: none;
+      }
+      .foot b {
+        color: var(--fg);
+        font-weight: 500;
+      }
+      .foot .sp {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .tree .row {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        height: 26px;
+        padding: 0 8px;
+        border-radius: 6px;
+        color: var(--mut);
+        white-space: nowrap;
+      }
+      .tree .row.r {
+        color: var(--fg);
+        font-weight: 500;
+      }
+      .tree .row.on {
+        background: var(--sel);
+        color: var(--fg);
+      }
+      .tree .row.ind {
+        padding-left: 24px;
+      }
+      .run {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--ok);
+      }
+
+      .veil {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding-top: 44px;
+      }
+      @keyframes fade {
+        from {
+          opacity: 0;
+        }
+      }
+      .glass {
+        width: 700px;
+        max-width: calc(100% - 40px);
+        background: rgba(38, 38, 42, 0.86);
+        backdrop-filter: blur(22px) saturate(1.4);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+        display: flex;
+        flex-direction: column;
+        max-height: 510px;
+        overflow: hidden;
+      }
+      .glass.pv {
+        width: 900px;
+      }
+      .ginp {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 14px 16px 10px;
+      }
+      .ginp input {
+        all: unset;
+        flex: 1;
+        font-size: 17px;
+        color: var(--fg);
+        min-width: 0;
+        user-select: text;
+      }
+      .eng {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 999px;
+        padding: 4px 11px 4px 4px;
+        font-weight: 600;
+        color: #fff;
+        font-size: 12.5px;
+      }
+      .ghint {
+        color: var(--mut);
+        font-size: 11.5px;
+        display: flex;
+        gap: 4px;
+        align-items: center;
+      }
+      .x {
+        color: var(--mut);
+        font-size: 15px;
+        padding: 0 3px;
+      }
+      .gbody {
+        display: flex;
+        min-height: 0;
+        flex: 1;
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+      }
+      .gbody .list {
+        padding: 4px 10px 10px;
+      }
+      .glass .it {
+        padding: 8px 12px;
+        border-radius: 10px;
+        margin: 2px 0;
+      }
+      .glass .it .ic {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        font-size: 14px;
+      }
+      .glass .it .t {
+        font-weight: 600;
+      }
+      .prev {
+        width: 250px;
+        flex: none;
+        border-left: 1px solid rgba(255, 255, 255, 0.07);
+        padding: 14px;
+        color: var(--mut);
+        font-size: 11.5px;
+        line-height: 1.55;
+        overflow: hidden;
+      }
+      .prev .shot {
+        height: 120px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #34343a, #24242a);
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        color: #fff;
+      }
+      .prev h5 {
+        margin: 0 0 4px;
+        color: var(--fg);
+        font-size: 12.5px;
+      }
+      .gfoot {
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+        padding: 8px 16px;
+        color: var(--mut);
+        font-size: 11px;
+        display: flex;
+        gap: 14px;
+      }
+      .toast {
+        position: absolute;
+        left: 50%;
+        bottom: 18px;
+        transform: translateX(-50%);
+        background: #f6f2ea;
+        color: #1b1b1d;
+        border-radius: 8px;
+        padding: 7px 13px;
+        font-size: 12px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        animation: pop 0.15s;
+      }
+      .door {
+        position: absolute;
+        right: 12px;
+        top: 8px;
+        display: flex;
+        gap: 4px;
+      }
+      .door button {
+        all: unset;
+        cursor: pointer;
+        font-size: 11px;
+        color: var(--mut);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 2px 8px;
+      }
+      .door button.on {
+        color: var(--fg);
+        background: var(--sel);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bar"><div class="seg" id="vs"></div></div>
+    <div class="desc" id="desc"></div>
+    <div class="try" id="try"></div>
+    <div class="win" id="win"></div>
+    <div class="pc" id="pc"></div>
+    <script>
+      const PILLS = [
+        { k: 'g', n: 'Google', c: '#3b7cf0', i: 'G', w: 1, u: 'google.com' },
+        { k: 'gh', n: 'GitHub', c: '#7a4fd6', i: '◆', w: 1, u: 'github.com' },
+        { k: 'fi', n: 'Forca issues', c: '#7a4fd6', i: '◆', w: 1, u: 'github.com', sp: 1 },
+        {
+          k: 'yt',
+          n: 'YouTube',
+          c: '#d8332f',
+          i: '▶',
+          w: 1,
+          u: 'youtube.com',
+          note: 'opens in the video panel'
+        },
+        {
+          k: 'w',
+          n: 'Wikipedia',
+          c: '#6b6b74',
+          i: 'W',
+          w: 1,
+          u: 'wikipedia.org',
+          note: 'opens in reading mode'
+        },
+        { k: 'npm', n: 'npm', c: '#c3302f', i: 'n', w: 1, u: 'npmjs.com' },
+        { k: 'mdn', n: 'MDN', c: '#2c2c34', i: 'M', w: 1, u: 'developer.mozilla.org' },
+        { k: 'claude', n: 'Claude', c: '#c96442', i: '✳' },
+        { k: 'codex', n: 'Codex', c: '#13866a', i: '◎' },
+        { k: 'room', n: 'Rooms', c: '#4a5568', i: '▣' },
+        { k: 'task', n: 'Tasks', c: '#3b6f4a', i: '✓' },
+        { k: 'file', n: 'Files', c: '#55607a', i: '▤' },
+        { k: 'term', n: 'Terminals', c: '#2f2f36', i: '›' },
+        { k: 'mem', n: 'Memory', c: '#6a4c8a', i: '◈' },
+        { k: 'tab', n: 'Pages', c: '#3d5a80', i: '◐' },
+        { k: 'cmd', n: 'Commands', c: '#5a5a62', i: '⌘' }
+      ]
+      const SIG = {
+        '>': 'cmd',
+        '@': 'room',
+        '#': 'task',
+        '/': 'file',
+        '!': 'run',
+        '=': 'calc',
+        '?': 'ask'
+      }
+      const D = {
+        tab: [
+          { t: 'Google Gemini', sp: 'Research', h: 'gemini.google.com', i: 'G', c: '#3b7cf0' },
+          {
+            t: 'logic pro tutorials - Google Search',
+            sp: 'MusicMaking',
+            h: 'www.google.com',
+            i: 'G',
+            c: '#3b7cf0'
+          },
+          {
+            t: 'gramrfixr/pages/api/grammar.ts at main',
+            sp: 'Llama Research',
+            h: 'github.com',
+            i: '◆',
+            c: '#7a4fd6'
+          },
+          {
+            t: 'stablyai/orca · Pull request #68016',
+            sp: 'Forca',
+            h: 'github.com',
+            i: '◆',
+            c: '#7a4fd6'
+          },
+          {
+            t: 'Forca dev · localhost:5173',
+            sp: 'Forca',
+            h: 'localhost:5173',
+            i: '◐',
+            c: '#3d5a80',
+            here: 1
+          },
+          { t: 'Hacker News', sp: 'Forca', h: 'news.ycombinator.com', i: 'Y', c: '#e8692c' }
+        ],
+        room: [
+          { t: 'Fix HN thread reading', sp: 'Forca', st: 'done', i: '✳', c: '#c96442' },
+          { t: 'Link routing plan', sp: 'Forca', st: 'asks', i: '✳', c: '#c96442' },
+          { t: 'Brave adblock port', sp: 'Forca', st: 'run', i: '◎', c: '#13866a' },
+          { t: 'Palette with pills', sp: 'Forca', st: 'here', i: '✳', c: '#c96442' }
+        ],
+        task: [
+          { t: 'LOCAL-317 Normal workspaces lose the tab strip', sp: 'In progress' },
+          { t: 'LOCAL-372 Link routing step 2', sp: 'In review' },
+          { t: 'LOCAL-365 Map beside place covers', sp: 'Done' }
+        ],
+        file: [
+          { t: 'palette-results.ts', sp: 'src/renderer/src/components/cmd-j' },
+          { t: 'start-box-store.ts', sp: 'src/renderer/src/fleet/start-box' },
+          { t: 'browser-url.ts', sp: 'src/shared/browser/navigation' },
+          { t: 'VideoPanel.tsx', sp: 'src/renderer/src/fleet/video' },
+          { t: 'palette-pills.ts', sp: 'new file in fleet/palette', nw: 1 }
+        ],
+        term: [
+          { t: 'pnpm dev', sp: 'running · serves :5173', run: 1 },
+          { t: 'zsh · forca', sp: 'idle' }
+        ],
+        mem: [
+          {
+            t: 'Lesson: run unit tests with --config config/vitest.config.ts',
+            sp: 'Project memory'
+          },
+          { t: 'Lesson: e2e builds in main share out/, use a worktree', sp: 'Project memory' }
+        ],
+        cmd: [
+          { t: 'Split right', sp: 'Layout' },
+          { t: 'Close other pages', sp: 'Pages' },
+          { t: 'Toggle reading mode', sp: 'Page' },
+          { t: 'Start focus session', sp: 'Focus' },
+          { t: 'New room', sp: 'Rooms' }
+        ]
+      }
+      const V = {
+        A: {
+          name: 'A · Start box with pills',
+          door: 'side',
+          desc: '<b>The sidebar Start box gets the Crest pill row.</b> ⌘T opens it. Nothing else moves: ⌘J and the address bar stay as they are. Rows are two lines because the sidebar is narrow. The action for the selected row shows in the foot line.',
+          pros: [
+            'Smallest change to the plan we already have',
+            'Everything new starts where you are'
+          ],
+          cons: ['Narrow: the Crest look is cramped', '⌘J stays a second, different box'],
+          cost: 'Medium'
+        },
+        B: {
+          name: 'B · Glass ⌘J palette',
+          door: 'wide',
+          preview: 1,
+          desc: '<b>⌘J becomes a wide glass palette, close to Crest.</b> All pills show at once. A preview pane on the right shows the page, the room\'s last message, or the top of a file. Empty box shows "Waiting for you": rooms where an agent finished or asked you something. ⌘T keeps the sidebar Start box.',
+          pros: [
+            'Closest to Crest, most room for pills and previews',
+            '"Waiting for you" is a great home screen'
+          ],
+          cons: ['Two boxes that both open things', 'Rewrites the most upstream code'],
+          cost: 'Large'
+        },
+        C: {
+          name: 'C · Sigils, no pills',
+          door: 'side',
+          sig: 1,
+          desc: '<b>Keyboard power mode in the Start box.</b> One character picks the scope: <b>&gt;</b> commands, <b>@</b> rooms, <b>#</b> tasks, <b>/</b> files, <b>!</b> run, <b>=</b> calculate, <b>?</b> ask. Web keywords use a space, like <b>gh react</b>. No pill row.',
+          pros: ['Very fast once learned', 'Tiny change, only the classifier'],
+          cons: ['Hidden, hard to discover', 'Not the Crest feel you asked for'],
+          cost: 'Small'
+        },
+        D: {
+          name: 'D · One engine, two doors ★',
+          door: 'both',
+          preview: 1,
+          desc: "<b>Fable's pick.</b> One search engine and one pill set, shown in two places. ⌘T is the compact door in the sidebar (ranks <i>start and open</i> first). ⌘J is the wide glass door (ranks <i>go to</i> first). Press <b>⌘J while typing in the Start box</b> and the same text pops out wide. Adds the smart first row: <code>pnpm test</code> → Run, a question → Ask Claude with this room's last terminal output attached.",
+          pros: ['One box to learn, two sizes', 'Built in slices: A first, then the wide door'],
+          cons: ['The shared engine must be right first', '⌘J ranking edge cases must carry over'],
+          cost: 'Large, in slices'
+        }
+      }
+      let st = { v: 'D', q: '', lock: null, sel: 0, door: 'side', toast: '' }
+      const low = (s) => s.toLowerCase()
+      const fz = (s, q) => {
+        s = low(s)
+        q = low(q)
+        if (s.includes(q)) return 2
+        let j = 0
+        for (const ch of s) {
+          if (ch === q[j]) j++
+          if (j === q.length) return 1
+        }
+        return 0
+      }
+      const isUrl = (q) =>
+        /^(https?:\/\/|localhost)/.test(q) ||
+        (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(q) && !q.includes(' '))
+      const isCmd = (q) => /^(pnpm|npm|git|make|ls|bun|node|npx|cd)\b/.test(q)
+      const isQ = (q) =>
+        /\?$/.test(q) ||
+        /^(why|how|what|where|when|can|does|is|fix)\b/i.test(q) ||
+        q.trim().split(/\s+/).length >= 4
+      const calc = (q) => {
+        if (!/^[\d\s.+\-*/()%^]+$/.test(q) || !/\d\s*[+\-*/%^]\s*\d/.test(q)) return null
+        try {
+          const r = Function('return (' + q.replace(/\^/g, '**') + ')')()
+          return Number.isFinite(r) ? String(+r.toFixed(6)) : null
+        } catch (e) {
+          return null
+        }
+      }
+      const pill = (k) => PILLS.find((p) => p.k === k)
+      const ag = () => (st.v === 'C' ? null : pill('claude'))
+      function rowsFor(src, q, lim = 4) {
+        const a = D[src] || []
+        const m = q
+          ? a
+              .filter((x) => fz(x.t + ' ' + (x.sp || '') + ' ' + (x.h || ''), q))
+              .sort((x, y) => fz(y.t, q) - fz(x.t, q))
+          : a
+        return m.slice(0, lim).map((x) => item(src, x))
+      }
+      function item(src, x) {
+        const map = {
+          tab: { h: 'Switch to page' },
+          room: { h: 'Go to room' },
+          task: { h: 'Open task' },
+          file: { h: x.nw ? 'Create file' : 'Open under this view' },
+          term: { h: 'Go to terminal' },
+          mem: { h: 'Open in Memory' },
+          cmd: { h: 'Run command' }
+        }
+        const ic = { tab: x.i, room: x.i, task: '✓', file: '▤', term: '›', mem: '◈', cmd: '⌘' }[src]
+        const c = {
+          tab: x.c,
+          room: x.c,
+          task: '#3b6f4a',
+          file: '#55607a',
+          term: '#2f2f36',
+          mem: '#6a4c8a',
+          cmd: '#5a5a62'
+        }[src]
+        let sub = x.h ? `<i>${x.sp}</i> · ${x.h}` : x.sp
+        if (src === 'room')
+          sub =
+            `<i>${x.sp}</i> · ` +
+            {
+              done: '<span style="color:#4ec07a">finished · 2 files changed</span>',
+              asks: '<span style="color:#e3b341">asks you a question</span>',
+              run: 'working…',
+              here: 'this room'
+            }[x.st]
+        if (src === 'term' && x.run)
+          sub = '<span style="color:#4ec07a">● running</span> · serves :5173'
+        return { ic, c, t: x.t, s: sub, h: map[src].h, src, x }
+      }
+      function webRow(p, q) {
+        return {
+          ic: p.i,
+          c: p.c,
+          t: q ? `Search ${p.n} for “${q}”` : `Search ${p.n}`,
+          s: p.note ? p.note : p.u + (p.sp ? ' · only in this space' : ''),
+          h: 'Open in new page',
+          hero: 1
+        }
+      }
+      function suggest(p, q) {
+        if (!q) return []
+        return [
+          q + ' tutorial',
+          q + ' vs ' + (p.k === 'npm' ? 'pnpm' : 'alternatives'),
+          q + ' 2026'
+        ].map((s) => ({ ic: p.i, c: p.c, t: s, s: p.n + ' suggestion', h: 'Search' }))
+      }
+      function askRows(q) {
+        const a = ag()
+        return [
+          {
+            ic: '✳',
+            c: '#c96442',
+            t: `Ask Claude: “${q}”`,
+            s: 'New room · attaches the last output of <i>pnpm dev</i>',
+            h: 'Ask Claude',
+            hero: 1
+          },
+          {
+            ic: '✳',
+            c: '#c96442',
+            t: 'Ask in this room',
+            s: 'Sends to <i>Palette with pills</i>',
+            h: 'Send'
+          },
+          { ic: '◎', c: '#13866a', t: `Ask Codex: “${q}”`, s: 'New room', h: 'Ask Codex' }
+        ]
+      }
+      function results() {
+        const q = st.q.trim(),
+          L = st.lock,
+          v = V[st.v],
+          wide = curDoor() === 'wide'
+        const S = []
+        if (L) {
+          const p = pill(L) || {}
+          if (p.w) {
+            S.push({ n: '', it: [webRow(p, q)] })
+            if (q) S.push({ n: 'Suggestions', it: suggest(p, q) })
+            const open = D.tab
+              .filter((t) => t.h.includes(p.u.split('.')[0]))
+              .map((x) => item('tab', x))
+            if (open.length) S.push({ n: 'Open from ' + p.n, it: open })
+            return S
+          }
+          if (L === 'claude' || L === 'codex') {
+            const n = p.n
+            S.push({
+              n: '',
+              it: [
+                {
+                  ic: p.i,
+                  c: p.c,
+                  t: q ? `Ask ${n}: “${q}”` : `Start ${n}`,
+                  s: 'New room',
+                  h: 'Ask ' + n,
+                  hero: 1
+                },
+                {
+                  ic: p.i,
+                  c: p.c,
+                  t: 'Ask in this room',
+                  s: 'Sends to <i>Palette with pills</i>',
+                  h: 'Send'
+                }
+              ]
+            })
+            S.push({
+              n: 'Past ' + n + ' rooms',
+              it: rowsFor('room', q, 3).filter((r) => r.ic === p.i)
+            })
+            return S
+          }
+          if (L === 'run' || L === 'term') {
+            if (q)
+              S.push({
+                n: '',
+                it: [
+                  {
+                    ic: '›',
+                    c: '#2f2f36',
+                    t: 'Run “' + q + '”',
+                    s: 'New terminal under <i>Palette with pills</i>',
+                    h: 'Run',
+                    hero: 1
+                  }
+                ]
+              })
+            S.push({ n: 'Terminals', it: rowsFor('term', q) })
+            return S
+          }
+          if (L === 'calc') {
+            const r = calc(q)
+            S.push({
+              n: '',
+              it: [
+                {
+                  ic: '=',
+                  c: '#3b6f4a',
+                  t: r ? `<span class="ans">${r}</span>` : 'Type a sum, like 12*7',
+                  s: r ? q : 'Also units: 3 km in miles',
+                  h: 'Copy',
+                  hero: 1
+                }
+              ]
+            })
+            return S
+          }
+          if (L === 'ask') {
+            return [{ n: '', it: askRows(q || '…') }]
+          }
+          const src = L === 'tab' ? 'tab' : L
+          S.push({ n: p.n, it: rowsFor(src, q, 8) })
+          return S
+        }
+        if (!q) {
+          if (!wide) return null
+          S.push({ n: 'Waiting for you', it: [item('room', D.room[0]), item('room', D.room[1])] })
+          S.push({
+            n: 'Recent in this room',
+            it: [item('tab', D.tab[4]), item('term', D.term[0]), item('file', D.file[1])]
+          })
+          S.push({ n: 'Pinned & open', it: D.tab.slice(0, 3).map((x) => item('tab', x)) })
+          return S
+        }
+        const r = calc(q)
+        if (r)
+          S.push({
+            n: '',
+            it: [
+              {
+                ic: '=',
+                c: '#3b6f4a',
+                t: `<span class="ans">${r}</span>`,
+                s: q,
+                h: 'Copy',
+                hero: 1
+              }
+            ]
+          })
+        const sp = q.indexOf(' ')
+        const kw = sp > 0 ? pill(q.slice(0, sp)) : null
+        if (kw && kw.w) {
+          S.push({ n: '', it: [webRow(kw, q.slice(sp + 1))] })
+        } else if (isUrl(q)) {
+          const m = D.tab.find((t) => q.includes(t.h))
+          if (m) S.push({ n: '', it: [Object.assign(item('tab', m), { hero: 1 })] })
+          S.push({
+            n: m ? '' : '',
+            it: [
+              {
+                ic: '◐',
+                c: '#3d5a80',
+                t: 'Open ' + q,
+                s: 'Under <i>Forca dev</i> · link rules: Forca space',
+                h: 'Open page',
+                hero: !m
+              }
+            ]
+          })
+        } else if ((isCmd(q) && st.v !== 'A' && st.v !== 'C') || (st.v === 'C' && false)) {
+          S.push({
+            n: '',
+            it: [
+              {
+                ic: '›',
+                c: '#2f2f36',
+                t: 'Run “' + q + '”',
+                s: 'New terminal under <i>Palette with pills</i>',
+                h: 'Run',
+                hero: 1
+              }
+            ]
+          })
+        } else if (isQ(q)) {
+          S.push({ n: '', it: askRows(q).slice(0, st.v === 'A' || st.v === 'C' ? 2 : 3) })
+          S.push({
+            n: 'Solved before',
+            it: rowsFor('mem', 'build', 2).concat(rowsFor('room', 'reading', 1))
+          })
+        }
+        const exact = pill(q)
+        if (exact && exact.w && st.v !== 'C')
+          S.push({
+            n: '',
+            it: [
+              Object.assign(webRow(exact, ''), { s: exact.u + ' · press Tab to search ' + exact.n })
+            ]
+          })
+        const order = wide
+          ? ['tab', 'room', 'task', 'file', 'cmd', 'term']
+          : ['room', 'tab', 'file', 'term', 'task', 'cmd']
+        for (const s of order) {
+          const it = rowsFor(s, q, s === 'tab' ? 4 : 3)
+          if (it.length)
+            S.push({
+              n: {
+                tab: 'Pinned & open pages',
+                room: 'Rooms',
+                task: 'Tasks',
+                file: 'Files',
+                cmd: 'Commands',
+                term: 'Terminals'
+              }[s],
+              it
+            })
+        }
+        if (!isUrl(q))
+          S.push({ n: '', it: [Object.assign(webRow(pill('g'), q), { hero: 0, h: 'Search' })] })
+        // first row is hero
+        let first = true
+        for (const s of S)
+          for (const i of s.it) {
+            if (first) {
+              i.hero = 1
+              first = false
+            } else if (s.n) i.hero = 0
+          }
+        return S
+      }
+      function curDoor() {
+        const v = V[st.v]
+        return v.door === 'both' ? st.door : v.door
+      }
+      function pillRow() {
+        const q = st.q.trim()
+        if (st.lock) return ''
+        const hits = q ? PILLS.filter((p) => p.k.startsWith(low(q)) && !q.includes(' ')) : []
+        const ord = q ? [...hits, ...PILLS.filter((p) => !hits.includes(p))] : PILLS
+        const top = hits[0]
+        return `<div class="pills">${ord.map((p) => `<button class="pill ${p === top ? 'top' : hits.includes(p) ? 'hit' : ''} ${p.sp ? 'sp' : ''}" style="background:${p.c}" data-pill="${p.k}" title="${p.n}${p.sp ? ' (this space only)' : ''}"><span class="pi" style="color:${p.c}">${p.i}</span>${p.k}${p === top ? '<span class="tab">⇥</span>' : ''}</button>`).join('')}</div>`
+      }
+      function lockChip() {
+        if (!st.lock) return ''
+        const p = pill(st.lock) || {
+          n: { run: 'Run', calc: 'Calc', ask: 'Ask' }[st.lock],
+          c: '#444',
+          i: Object.keys(SIG).find((k) => SIG[k] === st.lock)
+        }
+        return `<span class="lock" style="background:${p.c}"><span class="pi" style="color:${p.c}">${p.i}</span>${p.n}</span>`
+      }
+      function rowHtml(i, idx) {
+        return `<div class="it ${i.hero ? 'hero' : ''} ${idx === st.sel ? 'on' : ''}" data-i="${idx}"><span class="ic" style="${i.hero ? '' : `background:${i.c || '#2a2a2f'};color:#fff`}">${i.ic}</span><span class="tx"><div class="t">${i.t}</div>${i.s ? `<div class="s">${i.s}</div>` : ''}</span><span class="h">${i.h} <span class="kbd">⏎</span></span></div>`
+      }
+      function listHtml(S) {
+        let n = 0
+        let h = ''
+        for (const s of S) {
+          if (!s.it.length) continue
+          if (s.n) h += `<div class="sec">${s.n}</div>`
+          for (const i of s.it) h += rowHtml(i, n++)
+        }
+        return h
+      }
+      function flat(S) {
+        return S ? S.flatMap((s) => s.it) : []
+      }
+      function tree() {
+        return `<div class="list tree"><div class="sec">Chats</div>
+<div class="row r on"><span style="color:#d97757">✳</span>Palette with pills</div>
+<div class="row ind">◐ Forca dev · localhost:5173</div><div class="row ind"><span class="run"></span> pnpm dev</div><div class="row ind">▤ start-box-store.ts</div>
+<div class="row r"><span style="color:#d97757">✳</span>Fix HN thread reading <span style="margin-left:auto;color:#4ec07a">✓</span></div>
+<div class="row r"><span style="color:#d97757">✳</span>Link routing plan <span style="margin-left:auto;color:#e3b341">?</span></div>
+<div class="row r"><span style="color:#13866a">◎</span>Brave adblock port</div></div>`
+      }
+      function render() {
+        const v = V[st.v]
+        document.getElementById('vs').innerHTML = Object.keys(V)
+          .map(
+            (k) => `<button class="${k === st.v ? 'on' : ''}" data-v="${k}">${V[k].name}</button>`
+          )
+          .join('')
+        document.getElementById('desc').innerHTML = v.desc
+        const tries =
+          st.v === 'C'
+            ? [
+                '',
+                'gh react',
+                '@hn',
+                '#317',
+                '/palette',
+                '!pnpm test',
+                '=12*7',
+                '?why is the build failing'
+              ]
+            : [
+                '',
+                'g',
+                'gh react',
+                'github.com/stablyai/orca/pull/68016',
+                'why is the build failing',
+                'palette',
+                'pnpm test',
+                '12*7'
+              ]
+        document.getElementById('try').innerHTML =
+          'Try: ' +
+          tries.map((t) => `<button data-try="${t}">${t || 'empty box'}</button>`).join('') +
+          (st.v === 'C'
+            ? ''
+            : ' · then press <b>Tab</b> on a lit pill, <b>Backspace</b> to unlock, ↑↓ ⏎')
+        document.getElementById('pc').innerHTML =
+          `<div><h4>Good</h4><ul>${v.pros.map((x) => `<li>${x}</li>`).join('')}</ul></div><div><h4>Weak</h4><ul>${v.cons.map((x) => `<li>${x}</li>`).join('')}</ul></div><div><h4>Cost</h4>${v.cost}</div>`
+        const door = curDoor()
+        const S = results()
+        const F = flat(S)
+        if (st.sel >= F.length) st.sel = Math.max(0, F.length - 1)
+        const selI = F[st.sel]
+        const ph = st.v === 'C' ? 'Search, or > @ # / ! = ?' : 'Search or type a keyword'
+        let side = `<div class="top"><div class="lights"><i></i><i></i><i></i></div><div class="space"><span class="sdot"></span>Forca</div></div>`
+        if (door === 'side') {
+          side += `<div class="inp focus">${lockChip()}<input id="q" placeholder="${ph}" value="${st.q.replace(/"/g, '&quot;')}"><span class="kbd">⌘T</span></div>`
+          if (v.sig)
+            side += `<div class="legend">${Object.entries(SIG)
+              .map(([k, s]) => `<span><b>${k}</b> ${s}</span>`)
+              .join('')}</div>`
+          else if (!st.q && !st.lock && st.v === 'A')
+            side +=
+              `<div class="chips"><span class="agent">✳ Claude ⌄</span><span class="kind">›_</span><span class="kind">◐</span><span class="kind">▤</span><span class="kind">⎘</span><span style="flex:1"></span></div>` +
+              pillRow()
+          else side += pillRow()
+          side += S
+            ? `<div class="list">${listHtml(S)}</div><div class="foot"><span class="sp">${selI ? `<b>⏎ ${selI.h}</b>` : ''}</span><span>⌥⏎ new room · ⇧⏎ background${st.v === 'D' ? ' · ⌘J wider' : ''}</span></div>`
+            : tree() +
+              `<div class="foot"><span class="sp">⏎ on empty box starts <b>Claude</b></span><span>⌘T⌘T terminal</span></div>`
+        } else {
+          side +=
+            `<div class="inp"><span style="color:#6d6d75;flex:1">Start…</span><span class="kbd">⌘T</span></div>` +
+            tree()
+        }
+        let main = `<div class="main"><div class="addr"><span>localhost:5173</span></div><div class="page"><h2>Forca dev</h2><div class="ln" style="width:80%"></div><div class="ln" style="width:65%"></div><div class="ln" style="width:72%"></div><div class="ln" style="width:40%"></div></div></div>`
+        let over = ''
+        if (door === 'wide') {
+          const p = st.lock
+            ? null
+            : (() => {
+                const q = st.q.trim()
+                return q && !q.includes(' ')
+                  ? PILLS.find((x) => x.k.startsWith(low(q)) && x.w)
+                  : pill('g')
+              })()
+          const pv = v.preview && selI
+          over = `<div class="veil"><div class="glass ${pv ? 'pv' : ''}"><div class="ginp"><span style="color:#8d8d95;font-size:16px">⌕</span>${lockChip()}<input id="q" placeholder="Search everything, or type a keyword" value="${st.q.replace(/"/g, '&quot;')}">${p ? `<span class="eng" style="background:${p.c}"><span class="pi" style="color:${p.c}">${p.i}</span>${p.n}</span><span class="ghint"><span class="kbd">⇥</span> Tab</span>` : ''}<span class="x">×</span></div>${pillRow()}
+  <div class="gbody"><div class="list">${listHtml(S)}</div>${pv ? `<div class="prev"><div class="shot" style="background:${selI.c || '#333'}">${selI.ic}</div><h5>${selI.t}</h5>${selI.s || ''}<p>${selI.src === 'room' ? 'Last message: “Done. I fixed the comment nesting and added an e2e test.”' : selI.src === 'file' ? '<code>export function paletteResults(…)</code>' : 'Live page preview. ⌘⏎ opens it in the background.'}</p></div>` : ''}</div>
+  <div class="gfoot"><span>⏎ ${selI ? selI.h : 'open'}</span><span>⌥⏎ new room</span><span>⇧⏎ background</span><span>⇥ lock pill</span><span>⌘K actions</span>${v.door === 'both' ? '<span>⌘T back to sidebar</span>' : ''}</div></div></div>`
+        }
+        const win = document.getElementById('win')
+        win.innerHTML = `<div class="side">${side}</div>${main}${over}${v.door === 'both' ? `<div class="door"><button class="${door === 'side' ? 'on' : ''}" data-door="side">⌘T door</button><button class="${door === 'wide' ? 'on' : ''}" data-door="wide">⌘J door</button></div>` : ''}${st.toast ? `<div class="toast">${st.toast}</div>` : ''}`
+        const inp = document.getElementById('q')
+        if (inp) {
+          inp.focus()
+          inp.setSelectionRange(inp.value.length, inp.value.length)
+        }
+        const on = win.querySelector('.it.on')
+        if (on) on.scrollIntoView({ block: 'nearest' })
+      }
+      function setQ(q) {
+        st.q = q
+        st.sel = 0
+        st.toast = ''
+        if (st.v === 'C') {
+          const c = q[0]
+          if (c && SIG[c] && !st.lock) {
+            st.lock = SIG[c] === 'cmd' ? 'cmd' : SIG[c]
+            st.q = q.slice(1)
+          }
+        }
+        render()
+      }
+      document.addEventListener('click', (e) => {
+        const t = e.target.closest('[data-v],[data-try],[data-pill],[data-door],.it')
+        if (!t) return
+        if (t.dataset.v) {
+          st = { v: t.dataset.v, q: '', lock: null, sel: 0, door: 'side', toast: '' }
+          render()
+        } else if (t.dataset.try !== undefined) {
+          st.lock = null
+          if (V[st.v].door === 'both' && /^(g|github)/.test(t.dataset.try) && false)
+            st.door = 'wide'
+          setQ(t.dataset.try)
+        } else if (t.dataset.pill) {
+          st.lock = t.dataset.pill
+          st.q = ''
+          st.sel = 0
+          render()
+        } else if (t.dataset.door) {
+          st.door = t.dataset.door
+          render()
+        } else if (t.dataset.i) {
+          st.sel = +t.dataset.i
+          act()
+        }
+      })
+      function act() {
+        const F = flat(results())
+        const i = F[st.sel]
+        if (!i) return
+        st.toast = '→ ' + i.h + ': ' + i.t.replace(/<[^>]+>/g, '')
+        render()
+        setTimeout(() => {
+          st.toast = ''
+          render()
+        }, 1600)
+      }
+      document.addEventListener('input', (e) => {
+        if (e.target.id === 'q') setQ(e.target.value)
+      })
+      document.addEventListener('keydown', (e) => {
+        if (e.target.id !== 'q') return
+        const F = flat(results())
+        if (e.key === 'Tab') {
+          e.preventDefault()
+          const q = st.q.trim()
+          const p = PILLS.find((x) => x.k.startsWith(low(q)))
+          if (q && p && !st.lock) {
+            st.lock = p.k
+            st.q = ''
+            st.sel = 0
+            render()
+          }
+        } else if (e.key === 'Backspace' && !st.q && st.lock) {
+          e.preventDefault()
+          st.lock = null
+          render()
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault()
+          st.sel = Math.min(F.length - 1, st.sel + 1)
+          render()
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault()
+          st.sel = Math.max(0, st.sel - 1)
+          render()
+        } else if (e.key === 'Enter') {
+          e.preventDefault()
+          act()
+        } else if (e.key === 'Escape') {
+          e.preventDefault()
+          st.q = ''
+          st.lock = null
+          if (V[st.v].door === 'both') st.door = 'side'
+          render()
+        } else if (
+          e.key.toLowerCase() === 'j' &&
+          (e.metaKey || e.ctrlKey) &&
+          V[st.v].door === 'both'
+        ) {
+          e.preventDefault()
+          st.door = 'wide'
+          render()
+        } else if (
+          e.key.toLowerCase() === 't' &&
+          (e.metaKey || e.ctrlKey) &&
+          V[st.v].door === 'both'
+        ) {
+          e.preventDefault()
+          st.door = 'side'
+          render()
+        }
+      })
+      render()
+    </script>
+  </body>
+</html>
