@@ -12,6 +12,8 @@ import { isDocPreviewUrl } from '../../../../../../shared/document-preview/doc-p
 import { basename } from '@/lib/path'
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
 import { translate } from '@/i18n/i18n'
+// Forca fork: a forca:// page tab keeps its page's title (fleet/plans/forca-urls.md).
+import { forcaTabPageTitle } from '@/fleet/forca-url/page-tab/forca-page-tab'
 
 export function normalizeUrl(url: string): string {
   const trimmed = url.trim()
@@ -27,6 +29,10 @@ export function normalizeBrowserTitle(
   url: string,
   docLocation?: BrowserPageDocLocation | null
 ): string {
+  const forcaTitle = forcaTabPageTitle(url)
+  if (forcaTitle) {
+    return forcaTitle
+  }
   title = title ? redactKagiSessionToken(title) : title
   if (docLocation) {
     // Document blank URLs cannot supply titles; use file fallback. Reject grant-URL title echoes: persisted/mirrored titles would retain expired read authority.

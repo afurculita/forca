@@ -30,6 +30,8 @@ import { openSshRoutedUrlInSystemBrowser } from '@/lib/workspace-ports/forwarded
 import type { BrowserLoadFailureAutoRetry } from '../navigate/browser-load-failure-auto-retry'
 import BrowserFind from './find/BrowserFind'
 import { BrowserNewTabPage } from '../new-tab/BrowserNewTabPage'
+// Forca fork: a forca:// page shows over the blank webview (fleet/plans/forca-urls.md).
+import { ForcaPageInTab } from '@/fleet/forca-url/page-tab/ForcaPageInTab'
 import { BrowserGuestAnnotateOverlays } from '../annotate/browser-guest-annotate-overlays'
 import { BrowserPasswordFillDropdown } from '../passwords/BrowserPasswordFillDropdown'
 import type { MarkupModeController } from '../annotate/capture/useMarkupMode'
@@ -164,6 +166,7 @@ export function BrowserPageViewportOverlays({
           }}
         />
       ) : null}
+      <ForcaPageInTab url={browserTab.url} />
       {isBlankTab ? (
         <BrowserNewTabPage
           worktreeId={worktreeId}

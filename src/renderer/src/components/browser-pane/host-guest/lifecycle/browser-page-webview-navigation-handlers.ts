@@ -1,4 +1,9 @@
 import { cachedBrowserGuestMetadata } from '../metadata/browser-guest-metadata-cache'
+// Forca fork: forca:// page tabs (fleet/plans/forca-urls.md).
+import {
+  keepsForcaPageAddress,
+  lastKnownForcaPageUrl
+} from '@/fleet/forca-url/page-tab/forca-page-tab-store'
 import type { Dispatch, MutableRefObject, RefObject, SetStateAction } from 'react'
 import type { BrowserSlice } from '@/store/slices/browser/browser-slice-contract'
 import {
@@ -131,6 +136,10 @@ export function createBrowserPageWebviewNavigationHandlers({
     }
     const currentUrl = event.url ?? cachedBrowserGuestMetadata(webview)?.url ?? 'about:blank'
     if (isChromiumErrorPage(currentUrl)) {
+      return false
+    }
+    // Forca fork: the blank webview under a forca:// page never blanks the tab's address.
+    if (keepsForcaPageAddress(lastKnownForcaPageUrl(browserTabId), currentUrl)) {
       return false
     }
     const browserModelUrl = redactKagiSessionToken(currentUrl)
