@@ -1,0 +1,240 @@
+# Child workspaces: one key out, one button back
+
+Goal g-085a8af6 (draft until approved). Mockups: `fleet/plans/child-workspaces-mockups/index.html`.
+
+Child workspaces work today, but they are hard to use, so they rarely get used. The aim: make a child so easy to
+start and so safe to bring back that it becomes the normal way to do any piece of work.
+
+How this plan was made (2026-12-18): a blind study. Six designers worked alone, three on Fable and three on Opus,
+each from a different starting point (tasks, chat, sidebar, fully automatic, landing first, simplest possible).
+Two judges, one Fable and one Opus, scored the six without knowing who wrote them. They picked nearly the same
+design (Fable picked P4, Opus picked P3; both are "one key out, one button back"). This plan joins their two
+final designs.
+
+## Why it is hard today
+
+- Making a child is buried: right-click > "Parent & Children" > "New Child Worktree..." and then the full
+  new-workspace form, or the "Nest under" row hidden in the form's Advanced section.
+- A child made that way starts from the repo's default branch, not from the parent's branch.
+- The "Child workspaces" section in the Spaces sidebar only lists children. No "+", no actions.
+- "Merge into <parent>" shows nothing before it runs: no commits, no files.
+- Any uncommitted edit in the parent stops the merge. The main checkout almost always has some, because plain
+  chats work there and several sessions edit it at once.
+- No row says "this child has work to bring back".
+- "Start" on a task phase makes a child only if the "Where new chats work" setting says so, and never records the
+  task (`WorktreeLineage.taskId` exists but nothing sets it).
+
+## The rule the person learns
+
+A child is a piece of work you started from here. One key or one click sends work out. Its row always shows the
+one button that finishes it.
+
+A child can live in one of three places. The parent link is only a record, so any workspace can be the parent of
+any other:
+
+| Where the child lives | Made as | The finishing button |
+|---|---|---|
+| **This repo** (the default) | a new branch of the parent, from its last commit | **Merge** into the parent |
+| **Another repo** | a new branch in that repo, from its usual base | **Create PR** in that repo, as today |
+| **A folder** (no git) | the folder as it is | **Done**: no code to move |
+
+Most children are the first kind, so it is what ⌃Enter and "+" make. The other two are one pick away.
+
+No new settings. No new modes. The name stays "child workspace".
+
+## Start: no form
+
+Two ways in, both through the Start box:
+
+1. **"+" on the "Child workspaces" header** (tooltip "New child"). It opens the Start box with a chip:
+   **"In a child of main ×"**. Type and press Enter. × removes the chip, so the chat starts here.
+2. **Keyboard:** ⌘T, type, press **⌃Enter**. The hint under the box reads **"Enter: here · ⌃Enter: in a child"**.
+   ⌘Enter and ⌥Enter already mean "open in a new room" there, and ⇧Enter means "open in the background", so ⌃Enter
+   is the free key.
+
+The header shows for every workspace, even with no children yet, so the "+" is always there. A folder workspace
+has no "this repo" place, so its "+" starts with "Another repo or folder" open.
+
+**Picking the place.** The chip is also the place picker. Click it, or type `@` in the box:
+
+- **New branch of main** (the default; shown as "In a child of main")
+- Recent repos (for example "forca-site", "arki"): a new branch in that repo
+- Recent folders
+- **Choose folder…**
+- **Existing workspace…**: puts a workspace you already have under this one, with no new branch
+
+The chip then reads "In a child of main · in forca-site" or "· in ~/Notes".
+
+Forca fills in the rest by itself:
+
+- Parent: the workspace you are in.
+- Base: in this repo, the parent's current branch at its last commit (fixes today's default-base surprise). In
+  another repo, that repo's usual base, as the new-workspace form picks today.
+- Name: the task key and title ("FOR-12 fix login"), or the first words of the prompt. Never "Chat from X".
+- Branch: `<parent-branch>-<slug>` in this repo; `<slug>` in another repo. A folder gets no branch.
+- Agent: the agent of the chat you are in; with no chat, the default agent.
+- Setup: the repo's usual setup choice.
+- Task: when the text has a # task, link it (`forca-task:///`) and set `lineage.taskId`.
+- First message: your text, plus one line. In this repo: "You are in a child of main. Commit your work when you
+  finish." In another repo or folder: "You were started from main (path). Read it if you need its code."
+
+The chat opens at once. The row says **"Setting up"** until setup ends, so a slow install never feels frozen.
+
+If the parent has uncommitted edits, one grey line says: **"Started from the last commit. 3 edited files stayed in
+main."**
+
+If this repo cannot branch here (a remote workspace, a detached HEAD), "New branch of main" is greyed out with
+the reason; the other places still work. If the child cannot be made at all, the chat starts here with a toast.
+The typed text is never lost.
+
+## While it works
+
+Each child row shows: status dot · name · task key · one word on the right:
+
+- **Setting up**
+- **Working**
+- **Needs you** (the agent asked something, or a merge is blocked)
+- This repo: **3 to merge** (commits the parent lacks), or **Edits to merge** when nothing is committed yet
+- Another repo: **3 commits**, then the PR's state as today (**PR open**, **PR merged**)
+- A folder: **Done** once the agent's turn ends with nothing asked
+
+A child in another repo or folder also shows that place in grey after its name ("· forca-site", "· ~/Notes"), so
+it is never mistaken for a branch of the parent.
+
+Rows with something to finish sort first and show their button: **Merge**, **Create PR** or **Done**. Other rows
+show it on hover. Right-click: the same finishing action, **Throw away** (or **Remove from list** for a folder or
+an existing workspace), and **Move under…**. Grandchildren stay folded, as today.
+
+The parent's row gets one small chip, **"1 to finish"**. It takes the waiting colour when a child needs you.
+
+Inside a child, the finishing button sits next to the existing "↖ main" link in the pane head (**"Merge · 3"**,
+**"Create PR · 3"** or **"Done"**). It is always shown, not hidden behind the "Show folder and branch" setting.
+
+## Bring it back: 2 clicks (a child in this repo)
+
+**Merge** opens a small preview next to the row:
+
+- Title: **"Merge fix login into main"**
+- **"3 commits · 5 files · +120 −14"**, the commit subjects and the file list. Click a file to see its diff.
+- Button **"Merge into main"** (Enter), and Cancel (Esc).
+
+It runs today's merge: rebase the child onto the parent, then fast-forward (`merge-into-parent.ts`).
+
+When something is in the way, the preview says so and offers one button:
+
+| Case | Preview says | Button |
+|---|---|---|
+| Child has uncommitted files | lists them | **Commit and merge** |
+| Files clash (rebase undone, as today) | "These files clash with main: a.ts, b.ts" | **Ask the agent to fix it** |
+| Parent has edits in the same files | "main has edits in x.ts. Commit them first." | **Open main** |
+| Agent still running | — | greyed, "Still working" |
+
+**The key change:** uncommitted edits in the parent stop the merge only when they touch the child's files. Edits
+in other files are fine; git's fast-forward keeps them. Forca never commits the parent's files for you.
+
+After a good merge, with no more clicks:
+
+- The child's tabs close. Its chat stays in history.
+- The worktree and branch are removed, but only after git confirms the parent holds the child's last commit.
+- Toast: **"Merged 3 commits into main."** No "Remove worktree" button any more.
+
+**Throw away** removes at once when there are no commits and no edits. Otherwise it asks once: "Throw away fix
+login? 3 commits will be lost." An empty child is removed by itself when you leave it.
+
+## Finishing a child in another repo or folder
+
+- **Another repo:** there is nothing to merge into the parent, because the parent is different code. **Create PR**
+  runs the existing Create PR flow in that repo. After the PR merges, the row says "PR merged" and offers
+  **Remove**, which deletes the worktree the usual way. Uncommitted files: the button reads **"Commit and create
+  PR"** and lists them first.
+- **A folder:** **Done** closes the child's tabs and takes it off the list. Forca never deletes or moves the
+  folder's files.
+- **An existing workspace you moved under this one:** it keeps its own way to finish. **Remove from list** only
+  removes the parent link; the workspace stays where it was.
+
+## Forca Tasks
+
+- "Start" on a goal's next phase and "Start chat" on a task page become **"Start in a child"**: one click, the
+  same first message as today (plan file and last handoff note). This is the only place a chat goes to a child
+  without being asked; plain chats keep working in the main checkout by default.
+- To start a task here instead: type #task in the Start box and press Enter.
+- Start on a task that already has a live child opens that child. It never makes a second one.
+- Place: if the task's project is the repo you are in, the child is a new branch of this workspace. If the
+  task's project is another repo, the child is made there, still under the workspace you started from. So a plan
+  in one repo can send a phase to another repo with the same one click.
+- The task page's Work panel shows the same state word and the same finishing button.
+- Status moves by itself: child made → In progress; merged into the default-branch checkout → Done; merged into a
+  parent that is itself a child → stays In progress until that parent lands; a child in another repo → today's PR
+rules (PR → In review, merged → Done); a folder child marked Done → Done.
+- The toast after merging a phase adds **"Start next: FOR-13 Wire the API"**. A whole plan can then run as: start,
+  merge, start next, with no worktree choices.
+
+## What goes away
+
+- The "Parent & Children" submenu and "New Child Worktree...". "New child" and "Merge into main" move to the top
+  level of the workspace menu.
+- "Set Parent Worktree..." / "Change Parent Worktree..." / "Remove from Parent" become one top-level item,
+  **"Move under…"**, with "None" at the top of its list. It is how a workspace from another repo, or a folder,
+  becomes a child. Dragging a row still works too.
+- The "Nest under" row in the new-workspace form.
+- "Work in its own worktree", "Work in <parent>" and "Continue in <parent>" as separate menu items. Merge and Throw
+  away cover them; the empty-child cleanup stays automatic.
+- The toast's "Remove worktree" button.
+- The names "Chat from <name>" and `<slug>-chat-xxxx`, and the word "worktree" in these labels. The setting reads
+  "This workspace / A child / A child when busy".
+
+## Not in the first version
+
+- Merging by itself when the agent seems done (P1). Forca would have to guess "done" and then change files in a
+  checkout you are editing. A filled Merge button is the nudge instead.
+- Undo after a merge. It means moving main back, and other sessions commit to main all the time. The preview is
+  the safety check.
+- A dry run with `git merge-tree` so the preview says "Fits cleanly" before anything runs (needs git 2.38+). Good
+  later step.
+- New names ("Branches", "Side work", "Side chats"), `/child` commands, a key in every chat composer, background
+  starts, jump keys, "Bring back all", "Start ready phases".
+
+## Steps
+
+1. **Start is easy (this repo).** Header always shown with "+" (`src/renderer/src/fleet/spaces/SpaceLineageSection.tsx`); the
+   "In a child of <parent> ×" chip and ⌃Enter in the Start box (`src/renderer/src/fleet/start-box/start-box-keys.ts`,
+   `start-box-pick.ts`; check ⌃Enter is not taken by the chat input); reuse `createChatWorktree`
+   (`src/renderer/src/fleet/chat-worktrees/chat-worktree-launch.ts`) from the parent's branch; name from the prompt
+   or task; agent of the current chat; set `lineage.taskId` for a # task; the "commit when you finish" line;
+   "Setting up" state; the grey "edits stayed in main" line; greyed "New branch" with a reason. Ships alone.
+1b. **Other places.** The chip as a place picker (and `@` in the box): recent repos, recent folders, Choose
+   folder…, Existing workspace…. A child in another repo is made with the normal create path (its usual base) and
+   the lineage record; a folder child uses the folder lineage record (`WorkspaceLineage`). The grey place label on
+   rows. The "started from main" first-message line.
+2. **Rows show state.** One small main-process call returns, per child, commits the parent lacks and the count of
+   uncommitted files; refresh when an agent turn ends, after a merge and on window focus. For another-repo
+   children, commits ahead of that repo's base and the existing PR state. State words, rows to finish first, the
+   finishing button on the row (Merge / Create PR / Done), the parent's "1 to finish" chip.
+3. **Merge preview.** In `src/main/fleet/chat-worktrees/merge-into-parent.ts`, stop on parent edits only when they
+   touch the child's files. The preview popover: title, counts, commits, file list that opens the existing diff
+   view, and the blocked states with "Commit and merge", "Ask the agent to fix it", "Open main", "Still working".
+4. **Clean up and the button inside a child.** After a merge: close the child's tabs, remove worktree and branch
+   once git confirms the parent holds the last commit. Throw away; Remove from list for folders and moved-in
+   workspaces (never deletes their files). Create PR and Done for the other places. The finishing button in the
+   child's pane head.
+5. **Forca Tasks.** "Start in a child" (`src/renderer/src/fleet/trackers/sidebar/start-phase-chat.ts`, task page
+   composer `fleet-task-composer.ts`); open a live child instead of making a second; state word and Merge in
+   `FleetTaskWorkPanel.tsx`; a task in another repo's project starts its child in that repo; the status rules;
+   "Start next: <phase>" in the toast.
+6. **Remove the old paths.** The "Parent & Children" submenu, "New Child Worktree...", the three parent items
+   (folded into "Move under…"), "Nest under", the separate Work in / Continue in items, the "Remove worktree" toast button, the old names and the
+   word "worktree" in these labels.
+7. **End-to-end check.** Fleet e2e for the whole loop: "+" → type → child starts from the parent's branch →
+   commit → "1 to merge" → preview → merge with a dirty parent in other files → child gone, task Done; plus the
+   clash case, a task "Start in a child" → "Start next", a child in another repo → Create PR, and a folder child
+   → Done (its files untouched).
+
+## Open questions (Decide tasks)
+
+1. Should task "Start" make a child by default? This plan says yes, for task starts only.
+2. Which key starts a child in the Start box: ⌃Enter (this plan), or change ⌘Enter to mean "in a child"?
+3. When a phase is merged into main, is the task Done (this plan) or In review?
+4. After a merge, does the child's chat close (this plan; it stays in history), or does a Claude or Codex chat carry
+   on in the parent by itself, as "Continue in <parent>" does today?
+5. For a child in another repo, is Create PR the right way to finish (this plan), or should it also be able to
+   merge straight into that repo's own checkout, the way a same-repo child merges into its parent?
