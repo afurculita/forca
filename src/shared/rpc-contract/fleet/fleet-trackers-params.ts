@@ -2,7 +2,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { isTrackerAdapterId, type TrackerAdapterId } from '../../fleet/trackers/tracker-types'
-import { GOAL_APPROVALS, GOAL_COLORS } from '../../fleet/trackers/goal-types'
+import { GOAL_APPROVALS, GOAL_COLORS, GOAL_KINDS } from '../../fleet/trackers/goal-types'
 import { parseTaskTime } from '../../fleet/trackers/task-time'
 
 // Factories, not constants: each schema is built lazily, the first time a method parses params.
@@ -184,7 +184,10 @@ export const FleetTrackerSaveGoalParams = lazyZodSchema(() =>
       done: z.boolean().optional(),
       approval: z.enum(GOAL_APPROVALS).optional(),
       planChat: id().nullable().optional(),
-      sentBack: z.string().trim().min(1).max(20_000).nullable().optional()
+      sentBack: z.string().trim().min(1).max(20_000).nullable().optional(),
+      kind: z.enum(GOAL_KINDS).optional(),
+      projectId: id().nullable().optional(),
+      featureId: id().nullable().optional()
     })
   })
 )

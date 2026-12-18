@@ -9,9 +9,16 @@ import { jsonRecord } from '../../../../shared/fleet/trackers/json-record'
 import {
   GOAL_APPROVALS,
   GOAL_COLORS,
+  GOAL_KINDS,
   type FleetGoal,
   type FleetGoalInput
 } from '../../../../shared/fleet/trackers/goal-types'
+
+/**
+ * Version 2 files have goals with projects (fleet/plans/task-keys-features.md, phase 2). Goals
+ * read from version 1 get their project once, from their tasks (`assignGoalProjects`).
+ */
+const VERSION = 2
 
 const goalsPath = () => join(fleetTrackersDir(), 'goals.json')
 
@@ -40,26 +47,45 @@ function normalizeGoal(value: unknown): FleetGoal | null {
     approval: GOAL_APPROVALS.find((known) => known === raw.approval) ?? 'approved',
     planChat: text(raw.planChat),
     sentBack: text(raw.sentBack),
+    kind: GOAL_KINDS.find((known) => known === raw.kind) ?? 'plan',
+    projectId: text(raw.projectId),
+    featureId: raw.kind === 'feature' ? null : text(raw.featureId),
     createdAt: text(raw.createdAt) ?? epoch,
     updatedAt: text(raw.updatedAt) ?? text(raw.createdAt) ?? epoch
   }
 }
 
-export async function listGoals(): Promise<FleetGoal[]> {
+type GoalsFile = { version: number; goals: FleetGoal[] }
+
+async function readGoalsFile(): Promise<GoalsFile> {
   let raw: unknown
   try {
     raw = JSON.parse(await readFile(goalsPath(), 'utf8'))
   } catch (error) {
     const code = error instanceof Error && 'code' in error ? error.code : null
     if (code === 'ENOENT') {
-      return []
+      return { version: VERSION, goals: [] }
     }
     throw new TrackerUserError(`Could not read ${goalsPath()}: ${String(error)}`)
   }
-  const goals = jsonRecord(raw)?.goals
-  return Array.isArray(goals)
-    ? goals.map(normalizeGoal).filter((goal): goal is FleetGoal => goal !== null)
-    : []
+  const file = jsonRecord(raw)
+  const goals = file?.goals
+  return {
+    version: typeof file?.version === 'number' ? file.version : 1,
+    goals: Array.isArray(goals)
+      ? goals.map(normalizeGoal).filter((goal): goal is FleetGoal => goal !== null)
+      : []
+  }
+}
+
+export async function listGoals(): Promise<FleetGoal[]> {
+  return (await readGoalsFile()).goals
+}
+
+/** True while goals from before projects still wait for theirs. */
+export async function goalsNeedProjects(): Promise<boolean> {
+  const file = await readGoalsFile()
+  return file.version < VERSION && file.goals.length > 0
 }
 
 // One change at a time, so two quick edits never overwrite each other.
@@ -70,9 +96,65 @@ function serialized<T>(run: () => Promise<T>): Promise<T> {
   return next
 }
 
-async function writeGoals(goals: FleetGoal[]): Promise<void> {
-  await writeFileAtomic(goalsPath(), `${JSON.stringify({ version: 1, goals }, null, 2)}\n`)
+async function writeGoals(goals: FleetGoal[], version?: number): Promise<void> {
+  const kept = version ?? (await readGoalsFile()).version
+  const body = { version: kept, goals }
+  await writeFileAtomic(goalsPath(), `${JSON.stringify(body, null, 2)}\n`)
 }
+
+/**
+ * Gives each goal from before projects the one project all its tasks sit in. A goal with tasks
+ * in several projects, or none, stays for every project. Runs once; returns how many moved.
+ */
+export function assignGoalProjects(projectsOf: Map<string, Set<string>>): Promise<number> {
+  return serialized(async () => {
+    const file = await readGoalsFile()
+    if (file.version >= VERSION) {
+      return 0
+    }
+    let moved = 0
+    const goals = file.goals.map((goal) => {
+      const projects = [...(projectsOf.get(goal.id) ?? [])]
+      if (goal.projectId || projects.length !== 1) {
+        return goal
+      }
+      moved += 1
+      return { ...goal, projectId: projects[0] }
+    })
+    await writeGoals(goals, VERSION)
+    return moved
+  })
+}
+
+/** Checks a goal's kind, project and feature against the other goals; throws a user error. */
+function checkPlace(saved: FleetGoal, goals: readonly FleetGoal[]): void {
+  if (saved.kind === 'feature') {
+    const plans = goals.filter((goal) => goal.featureId === saved.id)
+    const elsewhere = plans.filter((plan) => !sameProject(plan.projectId, saved.projectId))
+    if (elsewhere.length && saved.projectId !== null) {
+      throw new TrackerUserError(
+        `Plans in another project build this feature (${elsewhere[0].name}). Move them out first.`
+      )
+    }
+    return
+  }
+  if (goals.some((goal) => goal.featureId === saved.id)) {
+    throw new TrackerUserError('Plans build this feature. Move them out before making it a plan.')
+  }
+  if (!saved.featureId) {
+    return
+  }
+  const feature = goals.find((goal) => goal.id === saved.featureId)
+  if (!feature || feature.kind !== 'feature') {
+    throw new TrackerUserError('That feature does not exist.')
+  }
+  if (feature.projectId !== null && feature.projectId !== saved.projectId) {
+    throw new TrackerUserError(`The feature "${feature.name}" belongs to another project.`)
+  }
+}
+
+const sameProject = (plan: string | null, feature: string | null) =>
+  feature === null || plan === feature
 
 export function saveGoal(input: FleetGoalInput): Promise<FleetGoal> {
   return serialized(async () => {
@@ -86,7 +168,10 @@ export function saveGoal(input: FleetGoalInput): Promise<FleetGoal> {
     if (!name) {
       throw new TrackerUserError('A goal needs a name.')
     }
-    const approval = input.approval ?? existing?.approval ?? 'approved'
+    const kind = input.kind ?? existing?.kind ?? 'plan'
+    // A feature is never a draft: only plans wait for approval.
+    const approval =
+      kind === 'feature' ? 'approved' : (input.approval ?? existing?.approval ?? 'approved')
     const saved: FleetGoal = {
       id: existing?.id ?? `g-${randomUUID().slice(0, 8)}`,
       name,
@@ -104,9 +189,21 @@ export function saveGoal(input: FleetGoalInput): Promise<FleetGoal> {
           : input.sentBack !== undefined
             ? input.sentBack
             : (existing?.sentBack ?? null),
+      kind,
+      projectId: input.projectId !== undefined ? input.projectId : (existing?.projectId ?? null),
+      featureId:
+        kind === 'feature'
+          ? null
+          : input.featureId !== undefined
+            ? input.featureId
+            : (existing?.featureId ?? null),
       createdAt: existing?.createdAt ?? now,
       updatedAt: now
     }
+    checkPlace(
+      saved,
+      goals.filter((goal) => goal.id !== saved.id)
+    )
     await writeGoals(
       existing ? goals.map((g) => (g.id === saved.id ? saved : g)) : [...goals, saved]
     )
@@ -114,11 +211,18 @@ export function saveGoal(input: FleetGoalInput): Promise<FleetGoal> {
   })
 }
 
-/** Tasks keep the id; they show "Unknown goal" until a goal with that id exists again. */
+/**
+ * Tasks keep the id; they show "Unknown goal" until a goal with that id exists again. Plans in a
+ * removed feature stay, with no feature.
+ */
 export function removeGoal(id: string): Promise<{ ok: true }> {
   return serialized(async () => {
     const goals = await listGoals()
-    await writeGoals(goals.filter((goal) => goal.id !== id))
+    await writeGoals(
+      goals
+        .filter((goal) => goal.id !== id)
+        .map((goal) => (goal.featureId === id ? { ...goal, featureId: null } : goal))
+    )
     return { ok: true as const }
   })
 }

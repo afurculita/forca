@@ -202,27 +202,48 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
   },
   {
     path: ['fleet-tasks', 'goals', 'list'],
-    summary: 'List goals: groups of Local tasks across projects',
-    usage: 'orca fleet-tasks goals list [--all] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'all'],
-    notes: ['Done goals are hidden unless you pass --all.']
+    summary: "List a project's goals: plans, and the features they build",
+    usage:
+      'orca fleet-tasks goals list [--project <id|all>] [--kind plan|feature] [--all] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'all', 'project', 'kind'],
+    notes: [
+      'Shows the goals of the project the command runs in (or --project), plus goals for every project. --project all shows every goal.',
+      'Plans are listed under the feature they build. Done goals are hidden unless you pass --all.'
+    ]
   },
   {
     path: ['fleet-tasks', 'goals', 'create'],
     summary: 'Create a goal',
     usage:
-      'orca fleet-tasks goals create --name <text> [--description <text>] [--target <YYYY-MM-DD>] [--color <name>] [--draft] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'name', 'description', 'target', 'color', 'draft'],
-    examples: ['orca fleet-tasks goals create --name "Launch v2" --target 2027-01-10'],
+      'orca fleet-tasks goals create --name <text> [--kind plan|feature] [--in <feature>] [--project <id|all>] [--description <text>] [--target <YYYY-MM-DD>] [--color <name>] [--draft] [--json]',
+    allowedFlags: [
+      ...GLOBAL_FLAGS,
+      'name',
+      'description',
+      'target',
+      'color',
+      'draft',
+      'kind',
+      'in',
+      'project'
+    ],
+    examples: [
+      'orca fleet-tasks goals create --name "Launch v2" --target 2027-01-10',
+      'orca fleet-tasks goals create --name "Search" --kind feature',
+      'orca fleet-tasks goals create --name "Search, round two" --in "Search"'
+    ],
     notes: [
-      'A goal created from an Orca chat starts as a draft: its phases cannot start until the user approves it in the sidebar. --draft does the same from a terminal.'
+      'A plan (the default) is one run of work with phases and approval. A feature (--kind feature) is a lasting part of the project; plans and tasks belong to it, and it never waits for approval.',
+      'The goal belongs to the project the command runs in, or --project; --project all makes it a goal for every project. --in puts a plan in a feature of its project.',
+      'A plan created from an Orca chat starts as a draft: its phases cannot start until the user approves it in the sidebar. --draft does the same from a terminal.'
     ]
   },
   {
     path: ['fleet-tasks', 'goals', 'update'],
-    summary: 'Rename a goal, change its target date or color, approve it, or mark it done',
+    summary:
+      'Rename a goal, move it to a feature or project, change its target date or color, approve it, or mark it done',
     usage:
-      'orca fleet-tasks goals update <goal> [--name <text>] [--description <text>] [--target <YYYY-MM-DD|none>] [--color <name|none>] [--done|--not-done] [--approve|--draft] [--json]',
+      'orca fleet-tasks goals update <goal> [--name <text>] [--kind plan|feature] [--in <feature|none>] [--project <id|all>] [--description <text>] [--target <YYYY-MM-DD|none>] [--color <name|none>] [--done|--not-done] [--approve|--draft] [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'goal',
@@ -233,7 +254,10 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
       'done',
       'not-done',
       'approve',
-      'draft'
+      'draft',
+      'kind',
+      'in',
+      'project'
     ],
     positionalArgs: ['goal'],
     notes: [
