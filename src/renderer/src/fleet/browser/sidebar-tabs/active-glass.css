@@ -106,14 +106,13 @@
   animation: forca-glass-bar 0.45s cubic-bezier(0.34, 1.6, 0.5, 1) both;
 }
 
-/* Room for the bar: the content slides right a little when the row becomes active. */
-[data-forca-workspace-open-tab],
+/* Room for the bar: a chat's content slides right a little when it becomes active. Rows under
+   Tabs keep the room all the time (WorkspaceOpenTabRow), so their tree's steps stay even. */
 [data-forca-chat-glass] {
   transition: padding-left 0.3s cubic-bezier(0.34, 1.45, 0.5, 1);
 }
 
 [data-forca-workspace-open-tab][data-forca-active-glass='true'] {
-  padding-left: 11px;
   font-weight: 500;
 }
 
@@ -182,7 +181,6 @@
     animation: none;
   }
 
-  [data-forca-workspace-open-tab],
   [data-forca-chat-glass] {
     transition: none;
   }
