@@ -20,6 +20,7 @@ export function SidebarStartBox(): React.JSX.Element {
   const ownList = useStartBox((state) => state.ownList)
   const alt = useStartBox((state) => state.alt)
   const inChild = useStartBoxChild((state) => state.inChild) && open
+  const childPlace = useStartBoxChild((state) => state.place)
   const parentName = useStartBoxParentName()
   const activeWorktreeId = useAppStoreKey('activeWorktreeId')
   const workspaceName = useWorktreeMap().get(activeWorktreeId ?? '')?.displayName ?? ''
@@ -27,7 +28,12 @@ export function SidebarStartBox(): React.JSX.Element {
   const where = !open
     ? null
     : inChild
-      ? t('fleet.childWorkspaces.inChildOf', 'In a child of {{name}}', { name: workspaceName })
+      ? childPlace.kind === 'branch'
+        ? t('fleet.childWorkspaces.inChildOf', 'In a child of {{name}}', { name: workspaceName })
+        : t('fleet.childWorkspaces.inChildOfIn', 'In a child of {{name}} · in {{place}}', {
+            name: workspaceName,
+            place: childPlace.name
+          })
       : alt
         ? t('fleet.startBox.newRoom', 'Opens in a new room')
         : parentName

@@ -1,6 +1,7 @@
-import React, { useMemo } from 'react'
+import React, { useCallback, useMemo } from 'react'
 import { ChevronRight, CornerLeftUp, FolderGit2, Plus } from 'lucide-react'
 import { useAppStore } from '@/store/index'
+import type { AppState } from '@/store/types'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
@@ -18,26 +19,21 @@ import { descendantIds, lineagePath, lineageTree, type LineageNode } from './spa
 import { SpaceSquare } from './SpaceIcon'
 import { BRANCH_SOURCE_KEYS, canBranchChatWorktree } from '../chat-worktrees/chat-worktree-launch'
 import { openStartBoxInChild } from '../start-box/start-box-store'
+import { ChildPlacesMenu } from './ChildPlacesMenu'
 
-/** "+" on the header: opens the Start box set to start a task in a new child of the active workspace
- *  (fleet/plans/child-workspaces.md). Greyed, with the reason, where that workspace can't branch. */
-function NewChildButton({ canBranch }: { canBranch: boolean }): React.JSX.Element {
+/** "+" on the header: opens the Start box set to start a task in a new branch of the active
+ *  workspace (fleet/plans/child-workspaces.md). The menu beside it picks another repo or a folder. */
+function NewChildButton(): React.JSX.Element {
   const t = useTranslate()
-  const title = canBranch
-    ? t('fleet.childWorkspaces.newChild', 'New child')
-    : t(
-        'fleet.childWorkspaces.cantBranch',
-        "This workspace can't have a child branch (a folder, a remote workspace or no branch)."
-      )
+  const title = t('fleet.childWorkspaces.newChild', 'New child')
   return (
     <button
       type="button"
       data-testid="forca-new-child"
       aria-label={title}
       title={title}
-      disabled={!canBranch}
       onClick={() => openStartBoxInChild()}
-      className="ms-auto grid size-5 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40 disabled:hover:bg-transparent"
+      className="grid size-5 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
     >
       <Plus className="size-3.5" />
     </button>
@@ -162,6 +158,16 @@ function ChildRow({
   const open = useSpaces((state) => state.foldedGroups.includes(openKey))
   const activeId = useAppStoreKey('activeWorktreeId')
   const worktree = lineage.worktrees.get(node.id)
+  // A child in another repo or a folder says where it lives, so it never looks like a branch here.
+  const parentRepoId = lineage.worktrees.get(lineage.parentById.get(node.id) ?? '')?.repoId
+  const otherRepoId =
+    worktree && parentRepoId && worktree.repoId !== parentRepoId ? worktree.repoId : null
+  const pickPlace = useCallback(
+    (repos: AppState['repos']) =>
+      otherRepoId ? (repos.find((repo) => repo.id === otherRepoId)?.displayName ?? null) : null,
+    [otherRepoId]
+  )
+  const place = useAppStoreKey('repos', pickPlace)
   if (!worktree) {
     return null
   }
@@ -209,7 +215,15 @@ function ChildRow({
           ) : (
             <FolderGit2 aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
           )}
-          <span className="min-w-0 flex-1 truncate">{worktree.displayName}</span>
+          <span className="min-w-0 flex-1 truncate">
+            {worktree.displayName}
+            {place ? (
+              <span className="text-muted-foreground" data-forca-child-place>
+                {' · '}
+                {place}
+              </span>
+            ) : null}
+          </span>
           {hasChildren && !open ? (
             <span className="text-[11px] text-muted-foreground tabular-nums">
               {descendantIds(node).length}
@@ -285,8 +299,9 @@ export function SpaceChildWorkspaces({
     }
     return map
   }, [rows])
+  const activeWorktree = activeId ? lineage.worktrees.get(activeId) : undefined
   // The header stays with no children yet, so "+" is always one click away.
-  if (tree.length === 0 && !canBranch) {
+  if (tree.length === 0 && !activeHere) {
     return null
   }
   return (
@@ -294,7 +309,14 @@ export function SpaceChildWorkspaces({
       {label(
         <>
           <span>{t('fleet.spaces.lineage.title', 'Child workspaces')}</span>
-          {activeHere ? <NewChildButton canBranch={canBranch} /> : null}
+          {activeHere ? (
+            <ChildPlacesMenu
+              parentName={activeWorktree?.displayName ?? ''}
+              parentRepoId={activeWorktree?.repoId ?? null}
+              canBranch={canBranch}
+            />
+          ) : null}
+          {activeHere && canBranch ? <NewChildButton /> : null}
         </>
       )}
       <div className="flex flex-col gap-px px-1">

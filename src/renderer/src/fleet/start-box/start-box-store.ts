@@ -8,7 +8,7 @@ import type { StartBoxPick } from './start-box-pick'
 import { startBoxPane } from './start-box-placement-model'
 import { currentChatRoomView } from '../chat-rooms/chat-room-actions'
 import { FORCA_START_BOX_IN_SIDEBAR } from './start-box-flag'
-import { setStartBoxInChild } from './start-box-child'
+import { setStartBoxChildPlace, setStartBoxInChild, type ChildPlace } from './start-box-child'
 
 type StartBoxState = {
   /** The box's element; the menu opens under it. */
@@ -138,12 +138,17 @@ export function openStartBox(target: string | null = null): boolean {
   return true
 }
 
-/** Opens the box set to start a new chat in a child of the active workspace ("+" on Child workspaces). */
-export function openStartBoxInChild(): boolean {
+/** Opens the box set to start a new chat in a child of the active workspace ("+" on Child
+ *  workspaces): a new branch of it, or the place picked in the places menu. */
+export function openStartBoxInChild(place?: ChildPlace): boolean {
   if (!openStartBox()) {
     return false
   }
-  setStartBoxInChild(true)
+  if (place) {
+    setStartBoxChildPlace(place)
+  } else {
+    setStartBoxInChild(true)
+  }
   return true
 }
 

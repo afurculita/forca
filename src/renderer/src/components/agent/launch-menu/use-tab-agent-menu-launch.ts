@@ -27,7 +27,8 @@ import {
   launchChatInOwnWorktree,
   wantsOwnChatWorktree
 } from '../../../fleet/chat-worktrees/chat-worktree-launch'
-import { startBoxLaunchesInChild } from '../../../fleet/start-box/start-box-child'
+import { startBoxChildPlace } from '../../../fleet/start-box/start-box-child'
+import { launchChatInChildPlace } from '../../../fleet/chat-worktrees/child-place-launch'
 
 export type QuickLaunchAgentMenuItemsProps = {
   worktreeId: string
@@ -125,7 +126,12 @@ export function useTabAgentMenuLaunch({
       }
       // Forca fork: the setting, or ⌃Enter / "+" in the Start box, starts the chat in a child workspace
       // (fleet/plans/chat-worktrees.md, fleet/plans/child-workspaces.md).
-      const inChild = !onPromptHandedOff && startBoxLaunchesInChild()
+      const place = onPromptHandedOff ? null : startBoxChildPlace()
+      if (place && place.kind !== 'branch') {
+        void launchChatInChildPlace(launch, place)
+        return true
+      }
+      const inChild = place !== null
       if (inChild || (!onPromptHandedOff && wantsOwnChatWorktree(worktreeId))) {
         void launchChatInOwnWorktree(launch, undefined, { asked: inChild })
         return true

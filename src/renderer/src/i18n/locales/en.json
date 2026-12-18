@@ -38052,12 +38052,20 @@
       "inComposer": "The message is in the message box. Press Enter to send it."
     },
     "childWorkspaces": {
-      "cantBranch": "This workspace can't have a child branch (a folder, a remote workspace or no branch).",
+      "anotherRepo": "Another repo · new branch",
+      "chooseFolder": "Choose folder…",
+      "createFailed": "Could not make the child workspace.",
+      "folderFailed": "Could not open that folder.",
+      "folders": "Folder · as it is",
       "inChildOf": "In a child of {{name}}",
+      "inChildOfIn": "In a child of {{name}} · in {{place}}",
       "keyHint": "⌃Enter starts it in a new child workspace",
+      "newBranchOf": "New branch of {{name}}",
       "newChild": "New child",
+      "places": "New child in another repo or folder",
       "promptNote": "You are in a child workspace of {{name}}, on its own branch. Commit your work when you finish.",
       "startHere": "Start it here instead",
+      "startedFromNote": "You were started from {{name}} ({{path}}). Read it if you need its code.",
       "startedHere": "Started here: this workspace can't have a child branch."
     },
     "chatWorktrees": {
