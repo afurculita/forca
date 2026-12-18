@@ -1,6 +1,6 @@
 # Plan: link routing, round two (records, Links page, more automation)
 
-Status: approved to build, 2026-12-17. Steps 1–5 built (LOCAL-371…375). The Links page replaced drag-to-reorder with "Put first" on a rule an earlier rule always beats; Import from Arc sits in its header; "Where the last link went" is gone (saved choices become "Workspace on screen"). A rule accepted with Yes is a learned rule too: it ranks below sure clues and turns off after a move against it. Follows `link-routing.md` (steps 1–7, all built).
+Status: approved to build, 2026-12-17. Steps 1–6 built (LOCAL-371…376). Step 6 adds three sure clues: preview deploys (Vercel, Netlify, Cloudflare Pages; by PR number or branch), task links (Linear, Asana, Jira, Forca tasks linked to a workspace) and sign-in returns (to the one workspace with that site open; the screen's workspace or the newest tab breaks a tie). Try a link also names the meeting project a call link opens. The Links page replaced drag-to-reorder with "Put first" on a rule an earlier rule always beats; Import from Arc sits in its header; "Where the last link went" is gone (saved choices become "Workspace on screen"). A rule accepted with Yes is a learned rule too: it ranks below sure clues and turns off after a move against it. Follows `link-routing.md` (steps 1–7, all built).
 
 Source: a two-round review by Fable and Astra of the built feature, the settings screenshots, our
 design system (`dunton/DESIGN.md`) and the Memory page redesign (`src/renderer/src/fleet/memory-page/`).

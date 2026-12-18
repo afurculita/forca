@@ -37737,7 +37737,11 @@
         "app": "{{app}} links open in the {{app}} app",
         "meeting": "Meet calls open in your other browser, where your camera and sign-in already work",
         "meetingEvent": "Notes for “{{title}}”, which names {{space}}",
-        "learnedRule": "Learned from your moves: {{rule}}"
+        "learnedRule": "Learned from your moves: {{rule}}",
+        "previewPr": "A preview of PR #{{number}}, linked here",
+        "previewBranch": "A preview of {{branch}}, this branch",
+        "task": "This workspace is linked to {{task}}",
+        "signIn": "A sign-in for {{site}}, back where you have it open"
       },
       "match": {
         "containsText": "contains \"{{value}}\"",
@@ -37827,6 +37831,9 @@
         "searchDock": "dock",
         "searchProfile": "profile",
         "searchCalendar": "calendar",
+        "searchSignIn": "sign in",
+        "searchTask": "task",
+        "searchPreview": "preview deploy",
         "searchHaiku": "haiku",
         "page": "Rules and recent links",
         "pageDescription": "Your rules by space, links that need you, and a box to try a link, on the Links page.",
@@ -37858,6 +37865,12 @@
         "profileDescription": "When only one browser profile or container is signed in to a site, its links open there. Forca looks at cookies on this computer only.",
         "meetings": "Meetings open their project",
         "meetingsDescription": "When a Zoom or Meet call's calendar event names a project, that project opens too, with the event's notes doc. Uses the Google account connected in Settings.",
+        "signIn": "Sign-in links",
+        "signInDescription": "A magic sign-in link or sign-in callback goes back to the workspace where you have that site open.",
+        "tasks": "Task links",
+        "tasksDescription": "A Linear, Asana, Jira or Forca task goes to the workspace linked to it.",
+        "previews": "Preview deploys",
+        "previewsDescription": "A Vercel, Netlify or Cloudflare Pages preview goes to the workspace on its branch, or with its pull request linked.",
         "haiku": "Ask Haiku about unsure links",
         "haikuDescription": "Sends the link's address, its page title and your space names to Claude Haiku, with your Claude sign-in. If it names a space, Forca offers to move the link there."
       },
@@ -37879,7 +37892,8 @@
         "titlePlaceholder": "Its window title, if any",
         "title": "Sender window title",
         "cleaned": "Cleaned to {{address}}",
-        "fallbackUnsorted": "the Unsorted list in the sidebar"
+        "fallbackUnsorted": "the Unsorted list in the sidebar",
+        "meeting": "Its calendar event “{{title}}” names {{space}}, so that project opens too"
       },
       "target": {
         "onScreen": "Workspace on screen",
