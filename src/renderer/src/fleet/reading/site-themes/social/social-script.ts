@@ -10,6 +10,13 @@ import {
   type SocialSite
 } from './social-types'
 import { readXPage } from './social-x'
+import { X_PARTS } from './x-parts/x-parts'
+
+const PARTS: Record<SocialSite, string> = {
+  facebook: '[]',
+  instagram: '[]',
+  x: `[${X_PARTS.map((part) => part.toString()).join(',\n')}]`
+}
 
 const READERS: Record<SocialSite, string> = {
   facebook: readFacebookPage.toString(),
@@ -19,7 +26,7 @@ const READERS: Record<SocialSite, string> = {
 
 export function socialScript(options: SocialOptions): string {
   return `(function () {
-try { return (${socialInGuest.toString()})(document, ${JSON.stringify(options)}, ${READERS[options.site]}) } catch (error) { return 0 }
+try { return (${socialInGuest.toString()})(document, ${JSON.stringify(options)}, ${READERS[options.site]}, ${PARTS[options.site]}) } catch (error) { return 0 }
 })()`
 }
 
@@ -44,6 +51,15 @@ export function readSocialMessage(line: string): SocialMessage | null {
   }
   if (value.type === 'read-thread') {
     return { type: 'read-thread' }
+  }
+  const url = 'url' in value && typeof value.url === 'string' ? value.url : ''
+  if (value.type === 'beside' && /^https?:\/\//i.test(url)) {
+    return { type: 'beside', url }
+  }
+  const id = 'id' in value && typeof value.id === 'string' ? value.id : ''
+  const at = 'at' in value && typeof value.at === 'number' ? value.at : -1
+  if (value.type === 'seen' && /^\d{1,25}$/.test(id) && at >= 0) {
+    return { type: 'seen', id, at }
   }
   return null
 }
