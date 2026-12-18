@@ -8,7 +8,7 @@ import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-probes/store'
 import { dismissSetupScriptPrompts } from '../workspaces/sidebar/sidebar-setup-prompt'
 import { makeSecondProject, turnSpacesOn } from './spaces-e2e-setup'
-import { startBoxList } from './start-box-e2e'
+import { startBoxInput, startBoxList } from './start-box-e2e'
 
 // Forca fork only (fleet/plans/child-workspaces.md, step 1): start a task in a new child workspace
 // with no form. ⌃Enter in the Start box, or "+" on the sidebar's Child workspaces header.
@@ -102,8 +102,8 @@ test('⌃Enter in the Start box starts the task in a new child, named after it',
   await expect(startBoxList(orcaPage).list).toBeVisible(T)
   // While the box is open it hints at ⌃ for a child.
   await expect(box.getByText('⌃', { exact: true })).toBeVisible(T)
-  await expect(startBoxList(orcaPage).field).toBeFocused(T)
-  await startBoxList(orcaPage).field.fill('try the new icon set on the sidebar')
+  await expect(await startBoxInput(orcaPage)).toBeFocused(T)
+  await (await startBoxInput(orcaPage)).fill('try the new icon set on the sidebar')
   await expect(
     startBoxList(orcaPage)
       .list.getByText(/^Ask Claude/)
@@ -135,10 +135,11 @@ test('a child row says what it has to finish, and Merge brings it back', async (
   // An edit the parent has not committed stays there; the child says so when it starts.
   writeFileSync(path.join(parentPath, 'scratch.txt'), 'not committed\n')
 
-  const { field, list } = startBoxList(orcaPage)
+  const { list } = startBoxList(orcaPage)
   await orcaPage.getByTestId('sidebar-start-box').click()
-  await expect(field).toBeFocused(T)
-  await field.fill('tidy the readme wording')
+  const input = await startBoxInput(orcaPage)
+  await expect(input).toBeFocused(T)
+  await input.fill('tidy the readme wording')
   await expect(list.getByText(/^Ask Claude/).first()).toBeVisible(T)
   await orcaPage.keyboard.press('Control+Enter')
   await dismissSetupScriptPrompts(orcaPage)
@@ -205,15 +206,15 @@ test('"+" on Child workspaces opens the Start box set to a child; × starts it h
   await orcaPage.getByTestId('sidebar-start-box-child-off').click()
   await expect(where).not.toHaveText(`In a child of ${parentName}`, T)
   await expect(orcaPage.getByTestId('sidebar-start-box-child-off')).toHaveCount(0)
-  await startBoxList(orcaPage).field.focus()
+  await (await startBoxInput(orcaPage)).focus()
   await orcaPage.keyboard.press('Escape')
   await expect(box).toHaveAttribute('aria-expanded', 'false', T)
 
   // "+" again, then plain Enter: the chat starts in a child.
   await plus.click()
   await expect(where).toHaveText(`In a child of ${parentName}`, T)
-  await expect(startBoxList(orcaPage).field).toBeFocused(T)
-  await startBoxList(orcaPage).field.fill('fix the login error message')
+  await expect(await startBoxInput(orcaPage)).toBeFocused(T)
+  await (await startBoxInput(orcaPage)).fill('fix the login error message')
   await expect(
     startBoxList(orcaPage)
       .list.getByText(/^Ask Claude/)
@@ -255,9 +256,8 @@ async function startFromPlace(page: Page, parentId: string, placeAttr: string, t
   const box = page.getByTestId('sidebar-start-box')
   await expect(box).toHaveAttribute('aria-expanded', 'true', T)
   // The cursor moves into the box's search field once its list has settled.
-  await expect(startBoxList(page).field).toBeFocused(T)
-  await expect(startBoxList(page).field).toBeFocused(T)
-  await startBoxList(page).field.fill(task)
+  await expect(await startBoxInput(page)).toBeFocused(T)
+  await (await startBoxInput(page)).fill(task)
   await expect(
     startBoxList(page)
       .list.getByText(/^Ask Claude/)

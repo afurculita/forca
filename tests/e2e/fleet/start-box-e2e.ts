@@ -14,14 +14,32 @@ export function startBoxList(page: Page): { list: Locator; field: Locator } {
 
 /**
  * Opens the box and puts text in it. The text is filled, not typed key by key: a page that just
- * opened can take the keyboard for a moment and drop a key.
+ * opened can take the keyboard for a moment and drop a key. With the command box on (the default,
+ * fleet/plans/command-box.md), the box's field is the chat input, which hands its text to the list's
+ * field; with it off, the list's own field takes the text.
  */
 export async function fillStartBox(page: Page, text: string): Promise<Locator> {
   const { list, field } = startBoxList(page)
+  const input = await startBoxInput(page)
   await page.getByTestId('sidebar-start-box').click()
-  await expect(field).toBeFocused(T)
-  await field.fill(text)
+  await expect(input).toBeFocused(T)
+  await input.fill(text)
+  await expect(field).toHaveValue(text, T)
   return list
+}
+
+/**
+ * The open box's text field as a person types in it: the chat input with the command box on (the
+ * default), else the list's own search field.
+ */
+export async function startBoxInput(page: Page): Promise<Locator> {
+  const { list, field } = startBoxList(page)
+  const commandBox = await page.evaluate(
+    () => window.localStorage.getItem('forca.commandBox.on.v1') !== '0'
+  )
+  return commandBox
+    ? list.getByTestId('command-box-composer').locator('[contenteditable="true"]').first()
+    : field
 }
 
 /** Starts an agent from its row in the box's list: what the "+" menu's agent row did. */

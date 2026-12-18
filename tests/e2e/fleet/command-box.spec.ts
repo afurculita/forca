@@ -261,3 +261,66 @@ test('command box: a message carries the terminal output, asks in this room, or 
   await expect(list).toBeVisible()
   await expect(input).toContainText('also check the logs')
 })
+
+test('command box: units in =, the grey suggestion, and "Solved before" from memory', async ({
+  orcaPage
+}) => {
+  test.setTimeout(150_000)
+  await waitForSessionReady(orcaPage)
+  await turnSpacesOn(orcaPage)
+  // The command box is on by default now: this test turns no switch on. A message sent before,
+  // and a lesson in memory (this run's own home folder, not the person's).
+  await orcaPage.evaluate(async () => {
+    window.localStorage.setItem(
+      'forca.commandBox.history.v1',
+      JSON.stringify(['fix the failing link-routing e2e test'])
+    )
+    await window.api.runtime.call({
+      method: 'memory.add',
+      params: {
+        scope: 'you',
+        kind: 'lesson',
+        fact: 'Lesson: the widget build fails when its cache folder is stale'
+      }
+    })
+  })
+
+  const box = orcaPage.getByTestId('sidebar-start-box')
+  const list = orcaPage.getByTestId('start-box-list')
+  const input = list.getByTestId('command-box-composer').locator('[contenteditable="true"]').first()
+  const options = list.locator('#tab-create-entry-results').getByRole('option')
+
+  await box.click()
+  await expect(input).toBeFocused(T)
+
+  // `=` converts units.
+  await orcaPage.keyboard.type('=3 km in mi')
+  await expect(options.first()).toContainText('1.86411 mi', T)
+  await orcaPage.keyboard.press('Escape')
+  await expect(input).toHaveText('', T)
+
+  // The start of a message sent before shows the rest in grey; Tab takes it.
+  await orcaPage.keyboard.type('fix the fa')
+  const ghost = list.getByTestId('command-box-ghost')
+  await expect(ghost).toContainText('iling link-routing e2e test', T)
+  await orcaPage.keyboard.press('Tab')
+  await expect(input).toHaveText('fix the failing link-routing e2e test', T)
+  await expect(ghost).toHaveCount(0)
+  await expect(input).toBeFocused()
+  await orcaPage.keyboard.press('Escape')
+  await expect(input).toHaveText('', T)
+
+  // A question finds the lesson in memory, under the "Ask" rows; picking it opens Memory.
+  await orcaPage.keyboard.type('why does the widget build fail?')
+  const solved = options.filter({ hasText: 'the widget build fails when its cache folder' })
+  await expect(solved).toBeVisible(T)
+  await expect(solved).toContainText('Solved before · your memory')
+  await expect(options.first()).not.toContainText('Solved before')
+  if (process.env.COMMAND_BOX_SOLVED_SHOT) {
+    await orcaPage.screenshot({ path: process.env.COMMAND_BOX_SOLVED_SHOT })
+  }
+  await solved.click()
+  await expect
+    .poll(() => orcaPage.evaluate(() => window.__store!.getState().activeView), T)
+    .toBe('memory')
+})

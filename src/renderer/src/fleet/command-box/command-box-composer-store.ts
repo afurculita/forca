@@ -45,6 +45,21 @@ export function attachCommandBoxComposer(handle: NativeChatComposerHandle | null
  * Sends the input's message through `launch`: the input resolves its pills, skills and pasted
  * files first, then hands the text to `takeCommandBoxLaunch`. False with no input to send from.
  */
+/**
+ * Puts the cursor at the end of the box's chat input; false when it is not on screen. The input's
+ * own focus waits a frame, so its editable element is focused straight away as well.
+ */
+export function focusCommandBoxComposer(): boolean {
+  const asked = composer?.focus({ caretAtEnd: true }) ?? false
+  const editable = document.querySelector<HTMLElement>(
+    '[data-testid="command-box-composer"] [contenteditable="true"]'
+  )
+  if (editable && !editable.contains(document.activeElement)) {
+    editable.focus()
+  }
+  return asked || editable !== null
+}
+
 export function sendCommandBoxMessage(launch: CommandBoxLaunch): boolean {
   if (!composer?.submit) {
     return false

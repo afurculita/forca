@@ -7,6 +7,7 @@ import {
   CircleDot,
   Globe,
   Info,
+  Lightbulb,
   Link2,
   MessageSquare,
   MessagesSquare,
@@ -35,6 +36,9 @@ import type { CommandBoxEntryOption } from './command-box-entry'
 import { shortcutsForSpace } from './web-shortcuts'
 import { useWebShortcuts } from './web-shortcuts-store'
 import type { FleetTaskSummary } from '../../../../shared/fleet/trackers/tracker-types'
+import type { CommandBoxSolved } from './command-box-solved'
+import { solvedBeforeFor, useSolvedBefore } from './command-box-solved-search'
+import { openMemoryPage } from '../memory-page/memory-page-open'
 
 export type CommandBoxEntryState = {
   query: CommandBoxQuery
@@ -47,6 +51,8 @@ export type CommandBoxEntryState = {
   sendChats: readonly CommandBoxChat[]
   /** The room on screen, for "Ask in this room". */
   room: CommandBoxRoomTarget | null
+  /** "Solved before": memory lines for the question typed. */
+  solved: readonly CommandBoxSolved[]
 }
 
 /**
@@ -64,6 +70,8 @@ export function useCommandBoxEntry(text: string): CommandBoxEntryState | null {
   const worktreeId = useAppStoreKey('activeWorktreeId') ?? null
   const chats = useWorkspaceChats(on && composer ? worktreeId : null)
   const room = useRoomTarget(on && composer ? worktreeId : null)
+  const solvedText = useSolvedBefore((state) => state.text)
+  const solvedRows = useSolvedBefore((state) => state.rows)
   if (!on) {
     return null
   }
@@ -82,7 +90,8 @@ export function useCommandBoxEntry(text: string): CommandBoxEntryState | null {
     composer,
     chats,
     sendChats,
-    room
+    room,
+    solved: composer ? solvedBeforeFor({ text: solvedText, rows: solvedRows }, composerText) : []
   }
 }
 
@@ -188,6 +197,18 @@ export function commandBoxPresentation(
               }),
         showDetail: true
       }
+    case 'solved':
+      return {
+        icon: <Lightbulb className={ICON} aria-hidden="true" />,
+        label: row.solved.text,
+        detail:
+          row.solved.source === 'you'
+            ? t('fleet.commandBox.row.solvedYou', 'Solved before · your memory')
+            : row.solved.source === 'knowledge'
+              ? t('fleet.commandBox.row.solvedKnowledge', 'Solved before · knowledge')
+              : t('fleet.commandBox.row.solvedProject', 'Solved before · project memory'),
+        showDetail: true
+      }
     case 'go':
       return row.valid
         ? {
@@ -249,6 +270,9 @@ export function runCommandBoxOption(
       return { kind: 'done' }
     case 'task':
       openFleetTaskPage(row.task.ref)
+      return { kind: 'done' }
+    case 'solved':
+      openMemoryPage({ workspaceId: target.worktreeId })
       return { kind: 'done' }
     default:
       return { kind: 'none' }

@@ -6,7 +6,7 @@
 // 5): only its place changes, so nothing remounts and the text, pills and focus stay.
 import React, { useCallback, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Maximize2, Minimize2 } from 'lucide-react'
+import { GitBranch, Maximize2, Minimize2, X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
@@ -16,6 +16,7 @@ import {
   useStartBox
 } from './start-box-store'
 import { START_BOX_LIST_ATTR } from './start-box-keys'
+import { setStartBoxInChild, useStartBoxChild } from './start-box-child'
 import { CommandBoxSigilLine } from '../command-box/CommandBoxSigilLine'
 import { useCommandBoxEntry } from '../command-box/command-box-entry-row'
 import { CommandBoxComposer } from '../command-box/CommandBoxComposer'
@@ -46,6 +47,7 @@ export function StartBoxListLayer({ where }: { where: string | null }): React.JS
   const typed = useStartBox((state) => state.query.trim() !== '')
   const alt = useStartBox((state) => state.alt)
   const wide = useStartBox((state) => state.wide)
+  const inChild = useStartBoxChild((state) => state.inChild)
   // With the command box on, a line under the box lists the sigils (fleet/plans/command-box.md).
   const commandBox = useCommandBoxEntry(useStartBox((state) => state.query))
   const [place, setPlace] = useState<Place | null>(null)
@@ -115,6 +117,24 @@ export function StartBoxListLayer({ where }: { where: string | null }): React.JS
             }
       }
     >
+      {commandBox && inChild ? (
+        // The chat input covers the box and its ×: "in a child" shows here instead.
+        <div className="flex h-7 shrink-0 items-center gap-1.5 border-b border-black/10 px-2.5 text-[11.5px] dark:border-white/10">
+          <GitBranch className="size-3.5 shrink-0" aria-hidden="true" />
+          <span className="min-w-0 flex-1 truncate">{where}</span>
+          <button
+            type="button"
+            data-testid="sidebar-start-box-child-off"
+            aria-label={t('fleet.childWorkspaces.startHere', 'Start it here instead')}
+            title={t('fleet.childWorkspaces.startHere', 'Start it here instead')}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => setStartBoxInChild(false)}
+            className="grid size-4 shrink-0 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
+          >
+            <X className="size-3" />
+          </button>
+        </div>
+      ) : null}
       {commandBox ? <CommandBoxComposer /> : null}
       <div
         ref={slotRef}
