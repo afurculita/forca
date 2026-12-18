@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react'
-import { ChevronRight, CornerLeftUp, FolderGit2 } from 'lucide-react'
+import { ChevronRight, CornerLeftUp, FolderGit2, Plus } from 'lucide-react'
 import { useAppStore } from '@/store/index'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { useWorktreeMap } from '@/store/slices/worktrees/listing/use-worktree-catalog'
@@ -16,6 +16,33 @@ import { spaceOfWorktree, useSpaceCatalog, type SpaceInfo, type SpaceRows } from
 import { workspaceOrder, type SpaceWorkspace } from './space-workspaces'
 import { descendantIds, lineagePath, lineageTree, type LineageNode } from './space-lineage'
 import { SpaceSquare } from './SpaceIcon'
+import { BRANCH_SOURCE_KEYS, canBranchChatWorktree } from '../chat-worktrees/chat-worktree-launch'
+import { openStartBoxInChild } from '../start-box/start-box-store'
+
+/** "+" on the header: opens the Start box set to start a task in a new child of the active workspace
+ *  (fleet/plans/child-workspaces.md). Greyed, with the reason, where that workspace can't branch. */
+function NewChildButton({ canBranch }: { canBranch: boolean }): React.JSX.Element {
+  const t = useTranslate()
+  const title = canBranch
+    ? t('fleet.childWorkspaces.newChild', 'New child')
+    : t(
+        'fleet.childWorkspaces.cantBranch',
+        "This workspace can't have a child branch (a folder, a remote workspace or no branch)."
+      )
+  return (
+    <button
+      type="button"
+      data-testid="forca-new-child"
+      aria-label={title}
+      title={title}
+      disabled={!canBranch}
+      onClick={() => openStartBoxInChild()}
+      className="ms-auto grid size-5 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40 disabled:hover:bg-transparent"
+    >
+      <Plus className="size-3.5" />
+    </button>
+  )
+}
 
 function chatState(chats: readonly DashboardAgentRow[]): 'waiting' | 'working' | null {
   return chats.some((row) => isWaitingForYou(row.state))
@@ -230,6 +257,12 @@ export function SpaceChildWorkspaces({
   const t = useTranslate()
   const lineage = useLineage()
   const catalog = useSpaceCatalog()
+  // The "+" makes a child of the active workspace, so it shows only while that workspace is here.
+  const activeId = useAppStoreKey('activeWorktreeId')
+  const activeHere = workspaces.some((workspace) => workspace.id === activeId)
+  const canBranch = useAppStoreFields(BRANCH_SOURCE_KEYS, (state) =>
+    activeId && activeHere ? canBranchChatWorktree(state, activeId) : false
+  )
   const tree = useMemo(
     () =>
       lineageTree(
@@ -252,12 +285,18 @@ export function SpaceChildWorkspaces({
     }
     return map
   }, [rows])
-  if (tree.length === 0) {
+  // The header stays with no children yet, so "+" is always one click away.
+  if (tree.length === 0 && !canBranch) {
     return null
   }
   return (
     <div data-forca-space-children={space}>
-      {label(<span>{t('fleet.spaces.lineage.title', 'Child workspaces')}</span>)}
+      {label(
+        <>
+          <span>{t('fleet.spaces.lineage.title', 'Child workspaces')}</span>
+          {activeHere ? <NewChildButton canBranch={canBranch} /> : null}
+        </>
+      )}
       <div className="flex flex-col gap-px px-1">
         {tree.map((node) => (
           <ChildRow
