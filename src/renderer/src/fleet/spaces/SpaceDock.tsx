@@ -12,6 +12,7 @@ import { ActivityBadges, activityLabel } from './SpaceBadges'
 import { SpacePeek } from './SpacePeek'
 import { SpaceSquare } from './SpaceIcon'
 import { SpaceMenu } from './SpaceMenu'
+import { useDockClearance } from './use-dock-clearance'
 import { useDockDrag, useDockPreview, useSpaceDraggable } from './SpaceDragContext'
 import {
   QuietLinkDot,
@@ -215,6 +216,8 @@ export function SpaceDock({
 }): React.JSX.Element {
   const t = useTranslate()
   useSeeQuietLinks()
+  const dockRef = useRef<HTMLDivElement>(null)
+  useDockClearance(dockRef)
   const links = useQuietLinkCounts()
   const saved = useDock(rows)
   const preview = useDockPreview(saved)
@@ -249,6 +252,7 @@ export function SpaceDock({
   ).join('')
   return (
     <div
+      ref={dockRef}
       data-forca-space-dock
       data-drop={preview.incoming ? 'true' : undefined}
       className={cn(
