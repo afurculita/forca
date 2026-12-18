@@ -141,11 +141,21 @@ if [ "$build_mac" = 1 ]; then
 fi
 
 if [ -n "$run_id" ]; then
-  say "waiting for the server build…"
-  "$GH" run watch "$run_id" --repo "$FORK_REPO" --exit-status --interval 30 >/dev/null || {
-    say "server build failed: https://github.com/$FORK_REPO/actions/runs/$run_id"
+  # Why only x64: the server is x86_64. The arm64 package can fail on its own (its smoke
+  # test's temp folder cleanup races), and that must not block the x64 server.
+  say "waiting for the server build (x64 package)…"
+  x64_state=""
+  for _ in $(seq 1 180); do
+    x64_state="$("$GH" run view "$run_id" --repo "$FORK_REPO" --json jobs \
+      --jq '.jobs[] | select(.name | startswith("package (x64")) | "\(.status) \(.conclusion)"' \
+      2>/dev/null | head -1 || true)"
+    case "$x64_state" in completed\ *) break ;; esac
+    sleep 30
+  done
+  if [ "$x64_state" != "completed success" ]; then
+    say "server build failed (x64 package: ${x64_state:-not found}): https://github.com/$FORK_REPO/actions/runs/$run_id"
     exit 4
-  }
+  fi
   "$GH" run download "$run_id" --repo "$FORK_REPO" --name orca-server-linux-x64 --dir "$out/server"
   tarball="$(find "$out/server" -name 'orca-server-linux-x64.tar.gz' | head -1)"
   mv "$tarball" "$out/orca-server-linux-x64.tar.gz"
