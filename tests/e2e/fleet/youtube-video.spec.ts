@@ -263,6 +263,7 @@ test('the video panel reads the video, follows it, and summarizes it', async ({ 
     await panel.locator('[data-video-tab="summary"]').click()
     await expect(panel.locator('[data-video-summary]')).toBeVisible()
     await expect(panel.locator('[data-video-summary-wait]')).toHaveCount(0)
+    // ast-grep-ignore: test-no-real-time-wait -- proves no new model call starts; there is no event to wait on
     await orcaPage.waitForTimeout(1500)
     expect(summaryPrompts()).toHaveLength(1)
 
