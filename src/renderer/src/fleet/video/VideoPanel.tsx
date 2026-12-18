@@ -33,7 +33,10 @@ import { useVideoSettings } from './video-settings'
 import { VideoNotesTab } from './VideoNotesTab'
 import { VideoSummaryTab } from './VideoSummaryTab'
 import { VideoTranscriptTab } from './VideoTranscriptTab'
+import type { VideoPoint } from '../../../../shared/fleet/video/video-summary'
 import './video-panel.css'
+
+const NO_POINTS: VideoPoint[] = []
 
 /** The panel's left edge (beside the video) or top edge (below it) drags to resize. */
 function ResizeEdge({ below = false }: { below?: boolean }): React.JSX.Element {
@@ -187,6 +190,7 @@ export function PanelBody({
               info={info}
               lines={transcript.lines}
               chapters={chapters}
+              points={session.summary?.points ?? NO_POINTS}
               scroller={scroller}
             />
           ) : (

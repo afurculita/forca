@@ -1,54 +1,54 @@
-// Forca fork: the video panel's Transcript tab (fleet/plans/youtube.md, step 1). Lines sit under
-// their chapters; the line being said is marked and kept in view until the person scrolls away
-// ("Back to now" returns). Click a line to jump there. Search marks matches and steps through them;
-// "✦ Find a moment" (⌘Enter) asks the model instead and shows the moments that answer (step 3).
+// Forca fork: the video panel's Transcript tab (fleet/plans/youtube.md, step 1 and "Transcript as
+// an article"). Captions read as paragraphs under the chapters; the sentence being said is tinted
+// and kept in view until the person scrolls away ("Back to now" returns). Key points and notes
+// are marked and a thin map beside it shows them over the whole video; chips narrow the list to
+// them. "Follow" shows the sentence being said big, like song lyrics. Selected words can be
+// saved as a note, copied as a quote or asked about. Search marks matches and steps through them;
+// "Find a moment" (⌘Enter) asks the model instead and shows the moments that answer (step 3).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, Search } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import type { VideoChapter } from '../../../../shared/fleet/video/video-time'
-import type { VideoLine } from '../../../../shared/fleet/video/video-summary'
-import { seekVideo } from './video-actions'
+import type { VideoLine, VideoPoint } from '../../../../shared/fleet/video/video-summary'
+import { keySentences, searchSentences, sentenceAt, toArticle, toSentences } from './video-article'
+import type { VideoNote } from './video-export'
+import { useVideoLayout } from './video-layout'
+import { useVideoNotes } from './video-saved'
 import { useVideo } from './video-store'
-import { groupByChapter, lineAt, searchLines, type VideoInfo } from './video-transcript'
+import type { VideoInfo } from './video-transcript'
+import { VideoArticle } from './VideoArticle'
+import { VideoFollowView } from './VideoFollowView'
 import { VideoMoments } from './VideoMoments'
-import { VideoTime } from './VideoTime'
+import { VideoSelectionBar } from './VideoSelectionBar'
+import {
+  MarkedList,
+  TranscriptFilters,
+  useHeight,
+  type TranscriptFilter
+} from './VideoTranscriptBits'
+import { VideoTranscriptMap, type MapMark } from './VideoTranscriptMap'
 import { useVideoSettings } from './video-settings'
 import { videoLanguage } from './video-languages'
 import { useLineTranslations } from './video-translations'
 
 /** After the person scrolls, the list stops following the video for this long. */
 const HAND_SCROLL_MS = 6000
-
-function Marked({ text, words }: { text: string; words: string[] }): React.JSX.Element {
-  if (words.length === 0) {
-    return <>{text}</>
-  }
-  const pattern = new RegExp(
-    `(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`,
-    'gi'
-  )
-  return (
-    <>
-      {text
-        .split(pattern)
-        .map((part, index) =>
-          index % 2 === 1 ? <mark key={index}>{part}</mark> : <span key={index}>{part}</span>
-        )}
-    </>
-  )
-}
+const NO_NOTES: VideoNote[] = []
 
 export function VideoTranscriptTab({
   pageId,
   info,
   lines,
   chapters,
+  points,
   scroller
 }: {
   pageId: string
   info: VideoInfo
   lines: VideoLine[]
   chapters: VideoChapter[]
+  /** The summary's key points, once there is a summary. */
+  points: VideoPoint[]
   scroller: HTMLElement | null
 }): React.JSX.Element {
   const t = useTranslate()
@@ -56,29 +56,53 @@ export function VideoTranscriptTab({
   const [query, setQuery] = useState('')
   const [hit, setHit] = useState(0)
   const [byHand, setByHand] = useState(false)
+  const [filter, setFilter] = useState<TranscriptFilter>('all')
+  const follow = useVideoLayout((s) => s.follow)
   // The question sent to "Find a moment"; while it shows, word search is off.
   const [asked, setAsked] = useState<string | null>(null)
-  // Settings › Video can turn the AI parts off: then search is words only.
+  // Settings › Video can turn the model parts off: then search is words only.
   const ai = useVideoSettings((s) => s.ai)
   const asking = ai ? asked : null
-  // Step 5: a translated line under each line, filled in around where the video plays.
+  // Step 5: translated caption lines under each paragraph, filled in around where the video plays.
   const translated = useLineTranslations(pageId, info.videoId, lines, now)
   const language = useVideoSettings((s) => videoLanguage(s.translateTo))
-  const groups = useMemo(() => groupByChapter(lines, chapters), [lines, chapters])
-  const hits = useMemo(() => (asking ? [] : searchLines(lines, query)), [asking, lines, query])
+  const notes = useVideoNotes((s) => s.notes[info.videoId] ?? NO_NOTES)
+
+  const sentences = useMemo(() => toSentences(lines), [lines])
+  const article = useMemo(
+    () => toArticle(sentences, chapters, lines.length),
+    [sentences, chapters, lines.length]
+  )
+  const keys = useMemo(() => keySentences(sentences, points), [sentences, points])
+  const noted = useMemo(
+    () => new Set(notes.map((note) => sentenceAt(sentences, note.t)).filter((at) => at >= 0)),
+    [notes, sentences]
+  )
+  const hits = useMemo(
+    () => (asking ? [] : searchSentences(sentences, query)),
+    [asking, sentences, query]
+  )
   const words = useMemo(
     () => (asking ? [] : query.toLowerCase().split(/\s+/).filter(Boolean)),
     [asking, query]
   )
-  const current = lineAt(lines, now)
-  const following = !byHand && hits.length === 0
+  const current = sentenceAt(sentences, now)
+  const searching = hits.length > 0
+  const showFollow = follow && !searching && !asking && filter === 'all'
+  const following = !byHand && !searching && !showFollow && filter === 'all'
   const listRef = useRef<HTMLDivElement>(null)
+  const [list, setList] = useState<HTMLDivElement | null>(null)
+  const [header, setHeader] = useState<HTMLDivElement | null>(null)
   const ownScroll = useRef(0)
   const handTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const scrollerHeight = useHeight(scroller)
+  const headerHeight = useHeight(header)
+  const room = Math.max(0, scrollerHeight - headerHeight - 24)
+  const duration = info.lengthSeconds || (sentences.at(-1)?.end ?? 0)
 
-  const scrollToLine = useCallback(
+  const scrollToSentence = useCallback(
     (index: number): void => {
-      const node = listRef.current?.querySelector<HTMLElement>(`[data-video-line="${index}"]`)
+      const node = listRef.current?.querySelector<HTMLElement>(`[data-video-sentence="${index}"]`)
       if (node && scroller) {
         ownScroll.current = Date.now()
         const top =
@@ -92,18 +116,26 @@ export function VideoTranscriptTab({
     [scroller]
   )
 
-  // Only a new line or a new follow state moves the list.
+  const holdByHand = useCallback((): void => {
+    setByHand(true)
+    if (handTimer.current) {
+      clearTimeout(handTimer.current)
+    }
+    handTimer.current = setTimeout(() => setByHand(false), HAND_SCROLL_MS)
+  }, [])
+
+  // Only a new sentence or a new follow state moves the list.
   useEffect(() => {
     if (following && current >= 0) {
-      scrollToLine(current)
+      scrollToSentence(current)
     }
-  }, [current, following, scrollToLine])
+  }, [current, following, scrollToSentence])
 
   useEffect(() => {
     if (hits.length > 0) {
-      scrollToLine(hits[Math.min(hit, hits.length - 1)] ?? 0)
+      scrollToSentence(hits[Math.min(hit, hits.length - 1)] ?? 0)
     }
-  }, [hits, hit, scrollToLine])
+  }, [hits, hit, scrollToSentence])
 
   useEffect(() => {
     if (!scroller) {
@@ -112,11 +144,7 @@ export function VideoTranscriptTab({
     // Wheel and touch mean a person scrolled; our own smooth scroll does not count.
     const onHand = (): void => {
       if (Date.now() - ownScroll.current > 400) {
-        setByHand(true)
-        if (handTimer.current) {
-          clearTimeout(handTimer.current)
-        }
-        handTimer.current = setTimeout(() => setByHand(false), HAND_SCROLL_MS)
+        holdByHand()
       }
     }
     scroller.addEventListener('wheel', onHand, { passive: true })
@@ -128,7 +156,42 @@ export function VideoTranscriptTab({
         clearTimeout(handTimer.current)
       }
     }
-  }, [scroller])
+  }, [scroller, holdByHand])
+
+  const marks = useMemo((): MapMark[] => {
+    const out: MapMark[] = []
+    for (const point of keys.values()) {
+      out.push({ t: point.t, kind: 'key' })
+    }
+    for (const note of notes) {
+      out.push({ t: note.t, kind: 'note' })
+    }
+    for (const index of hits) {
+      const sentence = sentences[index]
+      if (sentence) {
+        out.push({ t: sentence.t, kind: 'hit' })
+      }
+    }
+    return out
+  }, [keys, notes, hits, sentences])
+
+  const marked = useMemo(() => {
+    const said = (seconds: number): string | null =>
+      sentences[sentenceAt(sentences, seconds)]?.text ?? null
+    if (filter === 'key') {
+      return [...keys.entries()]
+        .sort(([a], [b]) => a - b)
+        .map(([index, point]) => ({
+          t: sentences[index]?.t ?? point.t,
+          label: point.text,
+          said: sentences[index]?.text ?? null,
+          kind: 'key' as const
+        }))
+    }
+    return [...notes]
+      .sort((a, b) => a.t - b.t)
+      .map((note) => ({ t: note.t, label: note.text, said: said(note.t), kind: 'note' as const }))
+  }, [filter, keys, notes, sentences])
 
   const ask = (): void => {
     const question = query.trim()
@@ -143,9 +206,18 @@ export function VideoTranscriptTab({
     }
   }
 
+  const pickOnMap = (seconds: number): void => {
+    setFilter('all')
+    holdByHand()
+    scrollToSentence(Math.max(0, sentenceAt(sentences, seconds)))
+  }
+
   return (
     <div className="text-[13px] leading-snug">
-      <div className="sticky top-0 z-10 -mx-3 -mt-2.5 mb-1 bg-background px-3 pt-2.5 pb-1.5">
+      <div
+        ref={setHeader}
+        className="sticky top-0 z-10 -mx-3 -mt-2.5 mb-1 bg-background px-3 pt-2.5 pb-1.5"
+      >
         <label className="flex items-center gap-1.5 rounded-md border border-input px-2 py-1 text-muted-foreground focus-within:border-ring">
           <Search className="size-3.5 shrink-0" aria-hidden />
           <input
@@ -155,6 +227,7 @@ export function VideoTranscriptTab({
               setQuery(event.target.value)
               setHit(0)
               setAsked(null)
+              setFilter('all')
             }}
             onKeyDown={(event) => {
               if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
@@ -213,6 +286,14 @@ export function VideoTranscriptTab({
             </button>
           ) : null}
         </label>
+        {!asking && !query ? (
+          <TranscriptFilters
+            filter={filter}
+            keyCount={keys.size}
+            noteCount={notes.length}
+            onFilter={setFilter}
+          />
+        ) : null}
         {translated && language ? (
           <p data-video-translation-note="" className="m-0 mt-1 text-[11px] text-muted-foreground">
             {t('fleet.video.translatedNote', 'Translated into {{language}}', {
@@ -230,41 +311,52 @@ export function VideoTranscriptTab({
           onClose={() => setAsked(null)}
         />
       ) : null}
-      <div ref={listRef} className="relative">
-        {groups.map((group) => (
-          <section key={group.from}>
-            {group.chapter ? (
-              <h3 className="mt-2.5 mb-0.5 text-[12px] font-semibold">{group.chapter.title}</h3>
-            ) : null}
-            {lines.slice(group.from, group.to).map((line, offset) => {
-              const index = group.from + offset
-              return (
-                <div
-                  key={index}
-                  data-video-line={index}
-                  {...(index === current ? { 'data-now': '' } : {})}
-                  onClick={() => seekVideo(pageId, line.t)}
-                  className="-mx-1.5 flex cursor-pointer items-baseline rounded-md px-1.5 py-[3px] hover:bg-muted"
-                >
-                  <VideoTime pageId={pageId} seconds={line.t} />
-                  <span>
-                    <Marked text={line.text} words={words} />
-                    {translated?.[index] ? (
-                      <span
-                        data-video-translation=""
-                        className="mt-0.5 block text-[12px] text-muted-foreground"
-                      >
-                        {translated[index]}
-                      </span>
-                    ) : null}
-                  </span>
-                </div>
-              )
-            })}
-          </section>
-        ))}
+      <div className="flex gap-3">
+        {showFollow ? null : (
+          <VideoTranscriptMap
+            duration={duration}
+            now={now}
+            marks={marks}
+            top={headerHeight + 6}
+            height={room}
+            onPick={pickOnMap}
+          />
+        )}
+        <div
+          ref={(node) => {
+            listRef.current = node
+            setList(node)
+          }}
+          className="relative min-w-0 flex-1"
+        >
+          {showFollow ? (
+            <VideoFollowView
+              pageId={pageId}
+              sentences={sentences}
+              current={current}
+              now={now}
+              height={room}
+            />
+          ) : filter !== 'all' ? (
+            <MarkedList pageId={pageId} items={marked} />
+          ) : (
+            <VideoArticle
+              pageId={pageId}
+              sentences={sentences}
+              article={article}
+              current={current}
+              keys={keys}
+              noted={noted}
+              words={words}
+              translated={translated}
+            />
+          )}
+        </div>
       </div>
-      {!following && hits.length === 0 && current >= 0 ? (
+      {showFollow ? null : (
+        <VideoSelectionBar pageId={pageId} info={info} sentences={sentences} list={list} />
+      )}
+      {!following && !showFollow && filter === 'all' && hits.length === 0 && current >= 0 ? (
         <div className="pointer-events-none sticky bottom-2 flex justify-center">
           <button
             type="button"
