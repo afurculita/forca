@@ -19,7 +19,8 @@ import {
 } from '../../../../../shared/fleet/trackers/goal-types'
 import type { FleetTaskSummary } from '../../../../../shared/fleet/trackers/tracker-types'
 import { errorText, type FleetTrackersClient } from '../fleet-trackers-client'
-import { forgetFleetGoals, GOAL_DOT, goalDot } from '../task-page/use-fleet-goals'
+import { forgetFleetGoals, GOAL_DOT, goalDot, useFleetGoals } from '../task-page/use-fleet-goals'
+import { GoalPlaceEditor } from './GoalPlaceEditor'
 import { NONE } from '../task-page/FleetTaskFieldEditors'
 import { notifyFleetTasksChanged } from '../work/fleet-task-change-events'
 
@@ -40,6 +41,7 @@ export function GoalEditor({
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const goals = useFleetGoals(client)
 
   const save = async (patch: Omit<FleetGoalInput, 'id'>): Promise<boolean> => {
     setBusy(true)
@@ -122,6 +124,12 @@ export function GoalEditor({
       )}
 
       <div className="flex flex-wrap items-center gap-2">
+        <GoalPlaceEditor
+          goal={goal}
+          goals={goals}
+          busy={busy}
+          onSave={(patch) => void save(patch)}
+        />
         <Select
           value={goal.color ?? NONE}
           disabled={busy}

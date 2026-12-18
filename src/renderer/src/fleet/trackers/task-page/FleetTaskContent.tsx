@@ -126,6 +126,7 @@ export function FleetTaskContent({
           scope={scope}
           onBack={() => setScope(null)}
           onOpen={setOpenRef}
+          onOpenScope={setScope}
           onStart={(task) => void start(task)}
         />
       ) : (

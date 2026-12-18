@@ -9,6 +9,7 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
 import type { Worktree } from '../../../../../shared/worktree/types'
 import { fleetTaskUri } from '../../../../../shared/fleet/trackers/tracker-types'
 import { workKind } from '../../../../../shared/fleet/trackers/work-kinds'
+import { goalsByFeature } from '../../../../../shared/fleet/trackers/sidebar-work'
 import { fleetTrackersClient } from '../fleet-trackers-client'
 import { openFleetTasksPage } from './open-in-tasks'
 import { SidebarDecisionRow } from './SidebarDecisionRow'
@@ -47,7 +48,7 @@ function WorkBody({
   target: RuntimeClientTarget
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const { work } = useSidebarWork(worktree, target)
+  const { work, goals: allGoals } = useSidebarWork(worktree, target)
   const client = useMemo(() => fleetTrackersClient(target), [target])
   const [open, setOpen] = useState(readOpen)
   // Goals start folded, except the first one, which shows its phases.
@@ -134,18 +135,27 @@ function WorkBody({
           {goals.length ? (
             <Label count={work.goals.length}>{t('fleet.sidebarWork.goals', 'Goals')}</Label>
           ) : null}
-          {goals.slice(0, showDone ? goals.length : GOAL_LIMIT).map((goal, index) => (
-            <SidebarGoalRow
-              key={goal.goal.id}
-              client={client}
-              work={goal}
-              expanded={expanded(goal.goal.id, index)}
-              onToggle={() => toggle(goal.goal.id)}
-              onStart={(ref) =>
-                void startPhaseChat({ target, worktreeId: worktree.id, ref, source: 'sidebar' })
-              }
-            />
-          ))}
+          {goalsByFeature(goals.slice(0, showDone ? goals.length : GOAL_LIMIT)).map(
+            ({ work: goal, heading }, index) => (
+              <div key={goal.goal.id}>
+                {heading ? (
+                  <p className="truncate px-2 pt-1 text-[11px] text-muted-foreground">
+                    {allGoals.find((feature) => feature.id === heading)?.name ??
+                      t('fleet.sidebarWork.unknownFeature', 'Unknown feature')}
+                  </p>
+                ) : null}
+                <SidebarGoalRow
+                  client={client}
+                  work={goal}
+                  expanded={expanded(goal.goal.id, index)}
+                  onToggle={() => toggle(goal.goal.id)}
+                  onStart={(ref) =>
+                    void startPhaseChat({ target, worktreeId: worktree.id, ref, source: 'sidebar' })
+                  }
+                />
+              </div>
+            )
+          )}
           {work.doneGoals.length || work.goals.length > GOAL_LIMIT ? (
             <button
               type="button"
