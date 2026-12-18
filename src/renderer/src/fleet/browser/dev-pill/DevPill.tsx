@@ -46,22 +46,22 @@ export function DevPill({
     buildWatchHint(kind, info?.commandLine)
   )
   const tokens = usePillTokens(browserPageId, port?.port ?? null)
-  const request = useDevPanelRequest((state) =>
-    state.request?.browserPageId === browserPageId ? state.request : null
-  )
   const hasServer = port !== null
-  // A tool from the hover row or a key asks for the panel, maybe already searched.
-  // Taken once: a pill drawn again later must not open the panel again.
-  useEffect(() => {
-    if (!request) {
-      return
-    }
-    takeDevPanelRequest(request)
-    if (hasServer) {
-      setInitialQuery(request.query)
-      setOpen(true)
-    }
-  }, [request, hasServer])
+  // A tool from the hover row or a key asks for the panel, maybe already searched. Taken once.
+  useEffect(
+    () =>
+      useDevPanelRequest.subscribe(({ request }) => {
+        if (!request || request.browserPageId !== browserPageId) {
+          return
+        }
+        takeDevPanelRequest(request)
+        if (hasServer) {
+          setInitialQuery(request.query)
+          setOpen(true)
+        }
+      }),
+    [browserPageId, hasServer]
+  )
 
   const viaLabel = via ? t('fleet.devBadge.via', 'via {{proxy}}', { proxy: via.proxy }) : null
   const worktreeName = port?.kind === 'workspace' ? port.owner.displayName : null
