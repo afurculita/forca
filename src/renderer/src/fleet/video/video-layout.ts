@@ -1,5 +1,6 @@
 // Forca fork: the size and spot of the video tools below the video and floating
-// (fleet/plans/youtube.md, "Where the tools show"). Kept in localStorage like the panel's width.
+// (fleet/plans/youtube.md, "Where the tools show"), and the transcript's Follow switch. Kept in
+// localStorage like the panel's width.
 import { create } from 'zustand'
 
 /** Set on the page's shell while the tools sit below the video; the page leaves that much room. */
@@ -8,6 +9,7 @@ export const VIDEO_BOTTOM_PANEL_HEIGHT_VARIABLE = '--forca-browser-bottom-panel-
 export const VIDEO_BELOW_MIN_HEIGHT = 180
 const BELOW_KEY = 'forca.video.belowHeight'
 const FLOAT_KEY = 'forca.video.float.v1'
+const FOLLOW_KEY = 'forca.video.follow'
 const DEFAULT_BELOW = 320
 
 /** The floating card's gap from the shell's right and bottom edges. */
@@ -56,6 +58,9 @@ type VideoLayoutState = {
   setBelow: (height: number) => void
   setSpot: (spot: VideoFloatSpot) => void
   setFolded: (folded: boolean) => void
+  /** The transcript shows the sentence being said big, like song lyrics ("Follow"). */
+  follow: boolean
+  setFollow: (follow: boolean) => void
 }
 
 export const useVideoLayout = create<VideoLayoutState>((set) => ({
@@ -75,5 +80,10 @@ export const useVideoLayout = create<VideoLayoutState>((set) => ({
     write(FLOAT_KEY, next)
     set({ spot: next })
   },
-  setFolded: (folded) => set({ folded })
+  setFolded: (folded) => set({ folded }),
+  follow: read(FOLLOW_KEY) === true,
+  setFollow: (follow) => {
+    write(FOLLOW_KEY, follow)
+    set({ follow })
+  }
 }))
