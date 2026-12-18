@@ -19,6 +19,38 @@ import type { WorkspaceOpenTabRowData } from './WorkspaceOpenTabRows'
 
 /** Indent of a row: what was opened from a view sits one step in (fleet/plans/room-tree.md). */
 const INDENT_PX = 12
+/**
+ * Where a top-level row's icon starts. It leaves room for the glass bar of the tab on screen
+ * (active-glass.css), so a row does not move when it comes on screen and every level is the same
+ * 12px step, as in a chat's tree (ChatRoomTreeRow).
+ */
+const FIRST_PX = 11
+/** Half the 16px icon: a level's line runs under the middle of its parent's icon. */
+const ICON_MIDDLE_PX = 8
+
+function rowStart(depth: number): number {
+  return FIRST_PX + depth * INDENT_PX
+}
+
+/** The faint lines that join a row to the rows above it, one per level. */
+function TreeGuides({ depth }: { depth: number }): React.JSX.Element | null {
+  if (depth === 0) {
+    return null
+  }
+  return (
+    <>
+      {Array.from({ length: depth }, (_, level) => (
+        <span
+          key={level}
+          aria-hidden
+          data-forca-open-tab-guide={level}
+          className="pointer-events-none absolute inset-y-0 w-px bg-border"
+          style={{ insetInlineStart: rowStart(level) + ICON_MIDDLE_PX }}
+        />
+      ))}
+    </>
+  )
+}
 
 /** One row under Tabs. + opens a page or terminal from it, which then sits under it. */
 export function WorkspaceOpenTabRow({
@@ -59,9 +91,9 @@ export function WorkspaceOpenTabRow({
           show()
         }
       }}
-      style={depth > 0 ? { paddingInlineStart: 6 + depth * INDENT_PX } : undefined}
+      style={{ paddingInlineStart: rowStart(depth) }}
       // The tab on screen gets its look from active-glass.css.
-      className="group flex h-7 min-w-0 cursor-default items-center gap-2 rounded-md px-1.5 text-[12.5px] text-foreground/85 outline-none hover:bg-accent/60 focus-visible:ring-1 focus-visible:ring-ring"
+      className="group relative flex h-7 min-w-0 cursor-default items-center gap-2 rounded-md px-1.5 text-[12.5px] text-foreground/85 outline-none hover:bg-accent/60 focus-visible:ring-1 focus-visible:ring-ring"
     >
       {row.pageId ? (
         <PageIcon url={row.url} favicon={row.favicon} loading={row.loading} />
@@ -131,6 +163,8 @@ export function WorkspaceOpenTabRow({
       >
         <X className="size-3.5" />
       </button>
+      {/* Last, not first: the icon of the tab on screen is the row's first child (active-glass.css). */}
+      <TreeGuides depth={depth} />
     </div>
   )
 }

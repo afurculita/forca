@@ -398,6 +398,34 @@ test('views opened from a tab outside any chat sit under it in the Tabs list', a
       .poll(async () => (fromPlus = (await tabs()).find((id) => !before.includes(id)) ?? ''), T)
       .not.toBe('')
     await expect(row(fromPlus)).toHaveAttribute('data-forca-open-tab-depth', '1', T)
+    // One even 12px step, as in a chat's tree, and a faint line under the middle of the parent's
+    // icon, whichever of the two is on screen.
+    const layout = (): Promise<{ step: number; line: number; lines: number }> =>
+      orcaPage.evaluate(
+        ({ parent, child }) => {
+          const box = (id: string, part: string) =>
+            document
+              .querySelector(`[data-forca-workspace-open-tab="${id}"] ${part}`)!
+              .getBoundingClientRect()
+          const parentIcon = box(parent, '> :first-child')
+          const guides = document.querySelectorAll(
+            `[data-forca-workspace-open-tab="${child}"] [data-forca-open-tab-guide]`
+          )
+          return {
+            step: Math.round(box(child, '> :first-child').left - parentIcon.left),
+            line: Math.round(
+              (guides[0]?.getBoundingClientRect().left ?? 0) -
+                (parentIcon.left + parentIcon.width / 2)
+            ),
+            lines: guides.length
+          }
+        },
+        { parent: terminal, child: fromPlus }
+      )
+    await expect.poll(layout, T).toEqual({ step: 12, line: 0, lines: 1 })
+    await row(terminal).click()
+    await expect(row(terminal)).toHaveAttribute('data-forca-active-glass', 'true', T)
+    await expect.poll(layout, T).toEqual({ step: 12, line: 0, lines: 1 })
 
     // A click in the terminal, then a page opens (as a URL clicked there does): it sits under it.
     await orcaPage.evaluate(
