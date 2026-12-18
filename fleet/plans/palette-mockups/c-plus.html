@@ -1,0 +1,1160 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Forca palette C+: sigils with the chat input</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+        background: var(--background, #fff);
+        color: var(--foreground, #171717);
+        font-size: 13px;
+      }
+      .desc {
+        margin: 2px 0 8px;
+        color: var(--muted-foreground, #555);
+        line-height: 1.55;
+      }
+      .desc b {
+        color: var(--foreground, #171717);
+      }
+      .try {
+        margin: 0 0 10px;
+        font-size: 12px;
+        color: var(--muted-foreground, #555);
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .try button {
+        all: unset;
+        cursor: pointer;
+        background: var(--muted, #f2f2f2);
+        color: var(--foreground, #171717);
+        padding: 2px 7px;
+        border-radius: 5px;
+        font-family: var(--font-mono, ui-monospace, monospace);
+        font-size: 11.5px;
+      }
+      .try button:hover {
+        background: var(--accent, #e8e8e8);
+        color: var(--accent-foreground, #171717);
+      }
+      .keys {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin: 10px 0 4px;
+      }
+      .keys > div {
+        border: 1px solid var(--border, #ddd);
+        border-radius: var(--radius, 8px);
+        padding: 10px 12px;
+        line-height: 1.5;
+        font-size: 12.5px;
+      }
+      .keys h4 {
+        margin: 0 0 4px;
+        font-size: 12px;
+      }
+      .keys code {
+        font-family: var(--font-mono, ui-monospace, monospace);
+        font-size: 11.5px;
+        background: var(--muted, #f2f2f2);
+        padding: 0 4px;
+        border-radius: 4px;
+      }
+
+      .win {
+        --bg: #1b1b1d;
+        --side: #151517;
+        --pane: #202023;
+        --line: #2c2c30;
+        --fg: #e8e8ea;
+        --mut: #8d8d95;
+        --hov: #2a2a2e;
+        --sel: #323238;
+        --acc: #d97757;
+        --ok: #4ec07a;
+        background: var(--bg);
+        color: var(--fg);
+        border-radius: var(--radius, 10px);
+        overflow: hidden;
+        display: flex;
+        height: 640px;
+        border: 1px solid var(--line);
+        position: relative;
+        font-size: 12.5px;
+      }
+      .side {
+        width: 304px;
+        flex: none;
+        background: var(--side);
+        border-right: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 10px 6px;
+      }
+      .lights {
+        display: flex;
+        gap: 6px;
+      }
+      .lights i {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #444;
+        display: block;
+      }
+      .space {
+        flex: 1;
+        font-weight: 600;
+        font-size: 12px;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .sdot {
+        width: 8px;
+        height: 8px;
+        border-radius: 3px;
+        background: var(--acc);
+      }
+      .main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background: var(--pane);
+        min-width: 0;
+      }
+      .addr {
+        height: 34px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        padding: 0 12px;
+        color: var(--mut);
+      }
+      .addr span {
+        background: #18181a;
+        border-radius: 6px;
+        padding: 4px 10px;
+        flex: 1;
+      }
+      .page {
+        flex: 1;
+        padding: 22px 28px;
+      }
+      .page h2 {
+        margin: 0 0 8px;
+        font-size: 18px;
+      }
+      .page .ln {
+        height: 9px;
+        border-radius: 4px;
+        background: #2b2b30;
+        margin: 10px 0;
+      }
+
+      .box {
+        margin: 2px 8px 6px;
+        border-radius: 11px;
+        background: #1f1f22;
+        border: 1px solid #4a4a52;
+        box-shadow: 0 0 0 3px rgba(217, 119, 87, 0.14);
+      }
+      .ed {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        align-items: flex-start;
+        padding: 8px 9px 4px;
+      }
+      .ed textarea {
+        all: unset;
+        flex: 1 1 120px;
+        min-width: 80px;
+        color: var(--fg);
+        font-size: 12.5px;
+        line-height: 19px;
+        white-space: pre-wrap;
+        resize: none;
+        user-select: text;
+      }
+      textarea::placeholder {
+        color: #6d6d75;
+      }
+      .ghost {
+        padding: 0 10px 4px;
+        color: #6d6d75;
+        font-size: 11.5px;
+      }
+      .ghost b {
+        color: #a9a9b2;
+        font-weight: 500;
+      }
+      .mp {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        border-radius: 6px;
+        padding: 1px 6px 1px 4px;
+        font-size: 11.5px;
+        line-height: 17px;
+        background: #2e2e34;
+        color: var(--fg);
+        white-space: nowrap;
+        max-width: 200px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .mp .x {
+        color: var(--mut);
+        cursor: pointer;
+        margin-left: 2px;
+      }
+      .mp.img {
+        padding: 1px 6px 1px 1px;
+      }
+      .mp.img i {
+        width: 26px;
+        height: 17px;
+        border-radius: 4px;
+        background: linear-gradient(135deg, #d97757, #6a4c8a);
+        display: inline-block;
+      }
+      .mp.skill {
+        background: #3a2a4d;
+      }
+      .mp.chat {
+        background: #4a3226;
+      }
+      .mp.task {
+        background: #25402d;
+      }
+      .mp.term {
+        background: #26262b;
+        font-family: var(--font-mono, ui-monospace, monospace);
+      }
+      .tb {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        padding: 4px 6px 6px;
+        border-top: 1px solid #2a2a2f;
+      }
+      .chip {
+        all: unset;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        border-radius: 6px;
+        padding: 2px 5px;
+        flex: none;
+        font-size: 11px;
+        color: var(--mut);
+        white-space: nowrap;
+      }
+      .chip:hover {
+        background: var(--hov);
+        color: var(--fg);
+      }
+      .chip.on {
+        color: var(--fg);
+        background: #2e2e34;
+      }
+      .chip.ag {
+        color: var(--fg);
+      }
+      .chip.plan.on {
+        background: #2f3d58;
+        color: #cfe0ff;
+      }
+      .chip.mic.on {
+        background: #5a2323;
+        color: #ffd0d0;
+      }
+      .sp {
+        flex: 1;
+      }
+      .legend {
+        padding: 0 12px 6px;
+        color: var(--mut);
+        font-size: 11px;
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      .legend b {
+        color: var(--fg);
+        font-family: var(--font-mono, ui-monospace, monospace);
+      }
+      .legend span.on {
+        color: var(--fg);
+      }
+      .legend span.on b {
+        color: var(--acc);
+      }
+      .list {
+        flex: 1;
+        overflow: auto;
+        padding: 0 6px 6px;
+        min-height: 0;
+      }
+      .sec {
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--mut);
+        padding: 9px 8px 4px;
+      }
+      .it {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 5px 8px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .it:hover {
+        background: var(--hov);
+      }
+      .it.on {
+        background: var(--sel);
+      }
+      .it .ic {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        font-size: 12px;
+        font-weight: 700;
+        color: #fff;
+      }
+      .it .tx {
+        flex: 1;
+        min-width: 0;
+      }
+      .it .t {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .it .s {
+        color: var(--mut);
+        font-size: 11px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .it .s i {
+        font-style: normal;
+        color: #a9a9b2;
+      }
+      .it .ans {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .it.hero {
+        background: #f6f2ea;
+        color: #1b1b1d;
+      }
+      .it.hero .s {
+        color: #5d5d66;
+      }
+      .it.hero .s i {
+        color: #3c3c44;
+      }
+      .foot {
+        border-top: 1px solid var(--line);
+        padding: 7px 10px;
+        color: var(--mut);
+        font-size: 11px;
+        display: flex;
+        gap: 8px;
+        flex: none;
+        flex-wrap: wrap;
+      }
+      .foot b {
+        color: var(--fg);
+        font-weight: 500;
+      }
+      .kbd {
+        font-size: 10.5px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 0 4px;
+        line-height: 16px;
+      }
+      .tree .row {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        height: 26px;
+        padding: 0 8px;
+        border-radius: 6px;
+        color: var(--mut);
+        white-space: nowrap;
+      }
+      .tree .row.r {
+        color: var(--fg);
+        font-weight: 500;
+      }
+      .tree .row.on {
+        background: var(--sel);
+      }
+      .tree .row.ind {
+        padding-left: 24px;
+      }
+      .run {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--ok);
+      }
+      .toast {
+        position: absolute;
+        left: 50%;
+        bottom: 18px;
+        transform: translateX(-50%);
+        background: #f6f2ea;
+        color: #1b1b1d;
+        border-radius: 8px;
+        padding: 7px 13px;
+        font-size: 12px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        max-width: 70%;
+      }
+      .menu {
+        position: absolute;
+        left: 14px;
+        background: #26262b;
+        border: 1px solid #3a3a40;
+        border-radius: 8px;
+        padding: 4px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        z-index: 3;
+        min-width: 220px;
+      }
+      .menu div {
+        padding: 5px 8px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 12px;
+        display: flex;
+        gap: 8px;
+      }
+      .menu div:hover {
+        background: var(--sel);
+      }
+      .menu small {
+        color: var(--mut);
+        margin-left: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="desc">
+      <b>C+ · The sigil box is a real chat input.</b> It's the ⌘T Start box in the sidebar, with no
+      pill row. One character picks what you're doing. The sigils use the chat's own meanings, so
+      your fingers learn them once: <b>/</b> commands and skills, <b>@</b> mention anything,
+      <b>#</b> tasks, <b>!</b> run, <b>=</b> calculate, <b>g␣</b> web. Everything the chat input can
+      do works here too: @ pills, pasted images, skills, agent, model and effort, Plan mode, where
+      it runs, voice, and multi-line text. A short word jumps to things. A sentence becomes a
+      message to an agent.
+    </div>
+    <div class="try" id="try"></div>
+    <div class="win" id="win">
+      <div class="side">
+        <div class="top">
+          <div class="lights"><i></i><i></i><i></i></div>
+          <div class="space"><span class="sdot"></span>Forca</div>
+          <span class="kbd" style="color: #8d8d95">⌘T</span>
+        </div>
+        <div class="box">
+          <div class="ed" id="ed">
+            <span id="pills" style="display: contents"></span
+            ><textarea id="q" rows="1" placeholder="Ask, search, or type / @ # ! ="></textarea>
+          </div>
+          <div class="ghost" id="ghost"></div>
+          <div class="tb" id="tb"></div>
+        </div>
+        <div class="legend" id="legend"></div>
+        <div id="out" style="flex: 1; display: flex; flex-direction: column; min-height: 0"></div>
+      </div>
+      <div class="main">
+        <div class="addr"><span>localhost:5173</span></div>
+        <div class="page">
+          <h2>Forca dev</h2>
+          <div class="ln" style="width: 80%"></div>
+          <div class="ln" style="width: 65%"></div>
+          <div class="ln" style="width: 72%"></div>
+          <div class="ln" style="width: 40%"></div>
+        </div>
+      </div>
+      <div id="float"></div>
+    </div>
+    <div class="keys">
+      <div>
+        <h4>⏎ Enter</h4>
+        Does the top row. For a short word that means open it. For a sentence it means send it to
+        the agent, in a <b>new room</b>.
+      </div>
+      <div>
+        <h4>⌥⏎ / ⌘⏎</h4>
+        <code>⌥⏎</code> new room, as today. <code>⌘⏎</code> always sends the text as a message, even
+        if it looks like a search.
+      </div>
+      <div>
+        <h4>⇧⏎ Shift-Enter</h4>
+        On a row that opens something, it opens it <b>in the background</b>. While you write a
+        message, it adds a <b>new line</b>, as in the chat.
+      </div>
+      <div>
+        <h4>⇥ Tab</h4>
+        Accepts the grey suggestion, or completes the selected @ or / item as a pill. Backspace on a
+        pill removes it.
+      </div>
+    </div>
+    <script>
+      const AG = [
+        { n: 'Claude', i: '✳', c: '#c96442', m: 'Opus 5.5', e: 'high' },
+        { n: 'Codex', i: '◎', c: '#13866a', m: 'gpt-5.4', e: 'medium' }
+      ]
+      const D = {
+        tab: [
+          { t: 'Google Gemini', s: '<i>Research</i> · gemini.google.com', i: 'G', c: '#3b7cf0' },
+          {
+            t: 'stablyai/orca · Pull request #68016',
+            s: '<i>Forca</i> · github.com',
+            i: '◆',
+            c: '#7a4fd6'
+          },
+          { t: 'Forca dev · localhost:5173', s: '<i>Forca</i> · this room', i: '◐', c: '#3d5a80' },
+          { t: 'Hacker News', s: '<i>Forca</i> · news.ycombinator.com', i: 'Y', c: '#e8692c' }
+        ],
+        room: [
+          {
+            t: 'Fix HN thread reading',
+            s: '<span style="color:#4ec07a">finished · 2 files changed</span>',
+            i: '✳',
+            c: '#c96442'
+          },
+          {
+            t: 'Link routing plan',
+            s: '<span style="color:#e3b341">asks you a question</span>',
+            i: '✳',
+            c: '#c96442'
+          },
+          { t: 'Brave adblock port', s: 'working…', i: '◎', c: '#13866a' }
+        ],
+        file: [
+          { t: 'start-box-store.ts', s: 'src/renderer/src/fleet/start-box', i: '▤', c: '#55607a' },
+          { t: 'palette-results.ts', s: 'src/renderer/src/components/cmd-j', i: '▤', c: '#55607a' },
+          {
+            t: 'NativeChatPromptEditor.tsx',
+            s: 'native-chat/composer/editor',
+            i: '▤',
+            c: '#55607a'
+          }
+        ],
+        term: [
+          {
+            t: 'pnpm dev',
+            s: '<span style="color:#4ec07a">● running</span> · attaches its last output',
+            i: '›',
+            c: '#2f2f36'
+          },
+          { t: 'pnpm test:e2e', s: 'failed 2 min ago · attaches the failure', i: '›', c: '#7a2f2f' }
+        ],
+        task: [
+          {
+            t: 'LOCAL-317 Normal workspaces lose the tab strip',
+            s: 'In progress',
+            i: '#',
+            c: '#3b6f4a'
+          },
+          { t: 'LOCAL-372 Link routing step 2', s: 'In review', i: '#', c: '#3b6f4a' },
+          { t: 'LOCAL-396 Site speed layer', s: 'To do', i: '#', c: '#3b6f4a' }
+        ],
+        cmd: [
+          { t: 'Split right', s: 'Forca · Layout', i: '⌘', c: '#5a5a62' },
+          { t: 'Toggle reading mode', s: 'Forca · Page', i: '⌘', c: '#5a5a62' },
+          { t: 'Start focus session', s: 'Forca · Focus', i: '⌘', c: '#5a5a62' },
+          { t: 'Close other pages', s: 'Forca · Pages', i: '⌘', c: '#5a5a62' }
+        ],
+        slash: [
+          { t: '/review', s: 'Claude command · review the current diff', i: '/', c: '#c96442' },
+          { t: '/compact', s: 'Claude command', i: '/', c: '#c96442' },
+          { t: '/init', s: 'Claude command', i: '/', c: '#c96442' }
+        ],
+        skill: [
+          {
+            t: 'frontend-gold-principles',
+            s: 'Skill · six rules for web pages',
+            i: '◇',
+            c: '#6a4c8a'
+          },
+          { t: 'orca-cli', s: 'Skill · drive Orca worktrees and browser', i: '◇', c: '#6a4c8a' },
+          { t: 'code-review', s: 'Skill · review for bugs', i: '◇', c: '#6a4c8a' }
+        ]
+      }
+      const WEB = {
+        g: ['Google', 'G', '#3b7cf0', 'opens a new page'],
+        gh: ['GitHub', '◆', '#7a4fd6', 'opens a new page'],
+        yt: ['YouTube', '▶', '#d8332f', 'opens in the video panel'],
+        w: ['Wikipedia', 'W', '#6b6b74', 'opens in reading mode'],
+        npm: ['npm', 'n', '#c3302f', 'opens a new page']
+      }
+      const SUG = [
+        'fix the failing link-routing e2e test',
+        'why does ⌘T open the menu twice?',
+        'review the start box diff and suggest cleanups'
+      ]
+      let st = {
+        pills: [],
+        sel: 0,
+        ag: 0,
+        plan: false,
+        wt: 0,
+        mic: false,
+        attach: true,
+        menu: null,
+        toast: ''
+      }
+      const q = document.getElementById('q')
+      const low = (s) => s.toLowerCase()
+      const fz = (s, x) => {
+        s = low(s)
+        x = low(x)
+        if (!x) return 1
+        if (s.includes(x)) return 2
+        if (x.length > 3) return 0
+        let j = 0
+        for (const ch of s) {
+          if (ch === x[j]) j++
+          if (j === x.length) return 1
+        }
+        return 0
+      }
+      const isQ = (t) =>
+        /\?$/.test(t) ||
+        /^(why|how|what|where|when|can|does|is|fix|add|make|review|explain|write|find out)\b/i.test(
+          t
+        ) ||
+        t.split(/\s+/).length >= 4 ||
+        t.includes('\n')
+      const calc = (t) => {
+        if (!/^[\d\s.+\-*/()%^]+$/.test(t) || !/\d/.test(t)) return null
+        try {
+          const r = Function('return (' + t.replace(/\^/g, '**') + ')')()
+          return Number.isFinite(r) ? String(+r.toFixed(6)) : null
+        } catch (e) {
+          return null
+        }
+      }
+      const pick = (src, x, lim = 4) =>
+        (D[src] || []).filter((r) => fz(r.t + ' ' + r.s.replace(/<[^>]+>/g, ''), x)).slice(0, lim)
+      const kindOf = {
+        tab: 'page',
+        room: 'chat',
+        file: 'file',
+        term: 'term',
+        task: 'task',
+        skill: 'skill'
+      }
+      function row(src, r, o = {}) {
+        return Object.assign(
+          {
+            ic: r.i,
+            c: r.c,
+            t: r.t,
+            s: r.s,
+            src,
+            r,
+            k: 'open',
+            h: {
+              tab: 'Switch to page',
+              room: 'Go to room',
+              file: 'Open under this view',
+              term: 'Go to terminal',
+              task: 'Open task',
+              cmd: 'Run command',
+              slash: 'Insert command',
+              skill: 'Add skill'
+            }[src]
+          },
+          o
+        )
+      }
+      function ag() {
+        return AG[st.ag]
+      }
+      function sendRows(t) {
+        const a = ag()
+        const ctx = [...st.pills.map((p) => p.t)]
+        if (st.attach && !st.pills.some((p) => p.k === 'term')) ctx.push('last output of pnpm dev')
+        const chat = st.pills.find((p) => p.k === 'chat')
+        const R = []
+        const sub =
+          (ctx.length
+            ? 'with ' + ctx.slice(0, 2).join(', ') + (ctx.length > 2 ? ' +' + (ctx.length - 2) : '')
+            : '') +
+          (st.plan ? ' · Plan mode' : '') +
+          (st.wt ? ' · own worktree' : '')
+        if (chat)
+          R.push({
+            ic: '✳',
+            c: '#c96442',
+            t: `Send to “${chat.t}”`,
+            s: "That room's chat · " + sub,
+            h: 'Send',
+            k: 'send'
+          })
+        R.push({
+          ic: a.i,
+          c: a.c,
+          t: t
+            ? `Ask ${a.n}: “${t.length > 48 ? t.slice(0, 48) + '…' : t}”`
+            : `Start ${a.n} with ${st.pills.length} item${st.pills.length > 1 ? 's' : ''}`,
+          s: 'New room · ' + sub,
+          h: 'Ask ' + a.n,
+          k: 'send'
+        })
+        R.push({
+          ic: '✳',
+          c: '#c96442',
+          t: 'Ask in this room',
+          s: 'Palette with pills · ' + sub,
+          h: 'Send',
+          k: 'send'
+        })
+        return R
+      }
+      function model() {
+        const text = q.value,
+          t = text.trim(),
+          S = []
+        let mode = 'jump'
+        const men = /(^|\s)@([^\s@]*)$/.exec(text)
+        if (men) {
+          mode = '@'
+          const x = men[2]
+          for (const [src, n] of [
+            ['file', 'Files'],
+            ['tab', 'Open pages'],
+            ['term', 'Terminals'],
+            ['room', 'Rooms and chats'],
+            ['task', 'Tasks']
+          ]) {
+            const it = pick(src, x, 3).map((r) => row(src, r, { k: 'insert', h: 'Add as context' }))
+            if (it.length) S.push({ n, it })
+          }
+          return { mode, S }
+        }
+        if (/^\/\S*$/.test(t)) {
+          mode = '/'
+          const x = t.slice(1)
+          const c = pick('cmd', x).map((r) => row('cmd', r))
+          const sl = pick('slash', x.replace(/^\//, '')).map((r) =>
+            row('slash', r, { k: 'insert' })
+          )
+          const sk = pick('skill', x).map((r) => row('skill', r, { k: 'insert' }))
+          if (c.length) S.push({ n: 'Forca commands', it: c })
+          if (sl.length) S.push({ n: ag().n + ' commands', it: sl })
+          if (sk.length) S.push({ n: 'Skills', it: sk })
+          return { mode, S }
+        }
+        if (t.startsWith('#')) {
+          mode = '#'
+          S.push({ n: 'Tasks', it: pick('task', t.slice(1), 5).map((r) => row('task', r)) })
+          if (S[0].it[0])
+            S.push({
+              n: '',
+              it: [
+                {
+                  ic: ag().i,
+                  c: ag().c,
+                  t: `Start ${ag().n} on ${S[0].it[0].t.split(' ')[0]}`,
+                  s: 'New room, task linked · ⌘⏎',
+                  h: 'Start',
+                  k: 'send'
+                }
+              ]
+            })
+          return { mode, S }
+        }
+        if (t.startsWith('!')) {
+          mode = '!'
+          const c = t.slice(1).trim()
+          S.push({
+            n: '',
+            it: [
+              {
+                ic: '›',
+                c: '#2f2f36',
+                t: c ? `Run “${c}”` : 'Type a shell command',
+                s: 'New terminal under <i>Palette with pills</i>',
+                h: 'Run',
+                k: 'open'
+              }
+            ]
+          })
+          S.push({ n: 'Terminals', it: pick('term', c, 2).map((r) => row('term', r)) })
+          return { mode, S }
+        }
+        if (t.startsWith('=')) {
+          mode = '='
+          const r = calc(t.slice(1))
+          S.push({
+            n: '',
+            it: [
+              {
+                ic: '=',
+                c: '#3b6f4a',
+                t: r ? `<span class="ans">${r}</span>` : 'Type a sum, like 12*7',
+                s: r ? t.slice(1) : 'Units work too: 3 km in mi',
+                h: 'Copy',
+                k: 'open'
+              }
+            ]
+          })
+          return { mode, S }
+        }
+        const w = /^(g|gh|yt|w|npm)\s+(.*)$/.exec(t)
+        if (w) {
+          mode = 'web'
+          const e = WEB[w[1]]
+          S.push({
+            n: '',
+            it: [
+              {
+                ic: e[1],
+                c: e[2],
+                t: `Search ${e[0]} for “${w[2]}”`,
+                s: e[3],
+                h: 'Search',
+                k: 'open'
+              }
+            ]
+          })
+          if (w[2])
+            S.push({
+              n: 'Suggestions',
+              it: [w[2] + ' docs', w[2] + ' examples'].map((s) => ({
+                ic: e[1],
+                c: e[2],
+                t: s,
+                s: e[0] + ' suggestion',
+                h: 'Search',
+                k: 'open'
+              }))
+            })
+          return { mode, S }
+        }
+        if (!t && !st.pills.length) return { mode: 'empty', S: null }
+        if (st.pills.length || isQ(t)) {
+          mode = 'msg'
+          S.push({ n: '', it: sendRows(t) })
+          if (isQ(t) && !st.pills.length)
+            S.push({
+              n: 'Solved before',
+              it: [
+                {
+                  ic: '◈',
+                  c: '#6a4c8a',
+                  t: 'Lesson: e2e builds in main share out/, use a worktree',
+                  s: 'Project memory',
+                  h: 'Open in Memory',
+                  k: 'open'
+                },
+                row('room', D.room[0])
+              ]
+            })
+          return { mode, S }
+        }
+        for (const [src, n] of [
+          ['room', 'Rooms'],
+          ['tab', 'Open pages'],
+          ['file', 'Files'],
+          ['term', 'Terminals'],
+          ['cmd', 'Commands'],
+          ['task', 'Tasks']
+        ]) {
+          const it = pick(src, t, 3).map((r) => row(src, r))
+          if (it.length) S.push({ n, it })
+        }
+        S.push({ n: '', it: [sendRows(t)[0]] })
+        return { mode, S }
+      }
+      function flat(S) {
+        return S ? S.flatMap((s) => s.it) : []
+      }
+      function render() {
+        const M = model(),
+          F = flat(M.S)
+        if (st.sel >= F.length) st.sel = Math.max(0, F.length - 1)
+        const cur = F[st.sel]
+        if (F[0] && !st.selMoved) F.forEach((r, i) => (r.hero = i === 0))
+        else F.forEach((r, i) => (r.hero = 0))
+        document.getElementById('pills').innerHTML = st.pills
+          .map(
+            (p, i) =>
+              `<span class="mp ${p.k}">${p.k === 'img' ? '<i></i>' : p.ic + ' '}${p.t}<span class="x" data-rm="${i}">×</span></span>`
+          )
+          .join('')
+        const t = q.value.trim()
+        const g =
+          t.length >= 3 && !/^[\/@#!=]/.test(t)
+            ? SUG.find((s) => s.startsWith(low(t)) && s !== low(t))
+            : null
+        st.ghost = g
+        document.getElementById('ghost').innerHTML = g
+          ? `<span class="kbd">⇥</span> ${t}<b>${g.slice(t.length)}</b>`
+          : st.mic
+            ? '<span style="color:#ff9b9b">● Listening… speak, and the words land in the box</span>'
+            : ''
+        const a = ag()
+        document.getElementById('tb').innerHTML =
+          `<button class="chip ag" data-c="ag">${`<span style="color:${a.c}">${a.i}</span>`} ${a.n} · ${a.e} ⌄</button><button class="chip plan ${st.plan ? 'on' : ''}" data-c="plan">Plan</button><button class="chip ${st.wt ? 'on' : ''}" data-c="wt" title="Where it runs: main checkout or its own worktree">⎇ ${st.wt ? 'Own' : 'Main'}</button><span class="sp"></span><button class="chip" data-c="att" title="Attach a file">📎</button><button class="chip" data-c="img" title="Paste a screenshot">🖼</button><button class="chip mic ${st.mic ? 'on' : ''}" data-c="mic" title="Dictate">🎙</button>`
+        document.getElementById('legend').innerHTML = [
+          ['/', 'commands'],
+          ['@', 'mention'],
+          ['#', 'tasks'],
+          ['!', 'run'],
+          ['=', 'calc'],
+          ['g␣', 'web']
+        ]
+          .map(
+            ([k, n]) =>
+              `<span class="${M.mode === k || (M.mode === 'web' && k === 'g␣') ? 'on' : ''}"><b>${k}</b> ${n}</span>`
+          )
+          .join('')
+        const out = document.getElementById('out')
+        if (!M.S) {
+          out.innerHTML = `<div class="list tree"><div class="sec">Chats</div><div class="row r on"><span style="color:#d97757">✳</span>Palette with pills</div><div class="row ind">◐ Forca dev · localhost:5173</div><div class="row ind"><span class="run"></span> pnpm dev</div><div class="row r"><span style="color:#d97757">✳</span>Fix HN thread reading <span style="margin-left:auto;color:#4ec07a">✓</span></div><div class="row r"><span style="color:#d97757">✳</span>Link routing plan <span style="margin-left:auto;color:#e3b341">?</span></div><div class="row r"><span style="color:#13866a">◎</span>Brave adblock port</div></div><div class="foot"><span><b>⏎</b> on the empty box starts ${a.n}</span><span>⌘T⌘T terminal</span></div>`
+        } else {
+          let n = 0,
+            h = ''
+          for (const s of M.S) {
+            if (!s.it.length) continue
+            if (s.n) h += `<div class="sec">${s.n}</div>`
+            for (const r of s.it) {
+              h += `<div class="it ${r.hero ? 'hero' : ''} ${n === st.sel ? 'on' : ''}" data-i="${n}"><span class="ic" style="background:${r.hero ? '#e9e4da;color:#1b1b1d' : r.c}">${r.ic}</span><span class="tx"><div class="t">${r.t}</div><div class="s">${r.s || ''}</div></span></div>`
+              n++
+            }
+          }
+          const shift = cur
+            ? cur.k === 'open'
+              ? '⇧⏎ background'
+              : cur.k === 'send'
+                ? '⇧⏎ new line'
+                : '⇥ add'
+            : ''
+          out.innerHTML = `<div class="list">${h}</div><div class="foot"><span><b>⏎ ${cur ? cur.h : ''}</b></span><span>${shift}</span><span>⌥⏎ new room</span>${M.mode === 'jump' ? '<span>⌘⏎ send as message</span>' : ''}</div>`
+          const on = out.querySelector('.it.on')
+          if (on) on.scrollIntoView({ block: 'nearest' })
+        }
+        const fl = document.getElementById('float')
+        fl.innerHTML =
+          (st.menu === 'ag'
+            ? `<div class="menu" style="top:150px">${AG.map((x, i) => `<div data-ag="${i}"><span style="color:${x.c}">${x.i}</span>${x.n}<small>${x.m} · ${x.e}</small></div>`).join('')}<div style="color:#8d8d95">Model, effort and recent setups…</div></div>`
+            : '') + (st.toast ? `<div class="toast">${st.toast}</div>` : '')
+        q.style.height = 'auto'
+        q.style.height = q.scrollHeight + 'px'
+      }
+      function toast(s) {
+        st.toast = s
+        render()
+        clearTimeout(st.tt)
+        st.tt = setTimeout(() => {
+          st.toast = ''
+          render()
+        }, 1800)
+      }
+      function addPill(r) {
+        const k = r.src === 'slash' ? 'skill' : kindOf[r.src] || 'file'
+        q.value = q.value.replace(/(^|\s)@[^\s@]*$/, '$1').replace(/^\/\S*$/, '')
+        st.pills.push({ k, t: r.t, ic: r.ic })
+        st.sel = 0
+        st.selMoved = 0
+        q.focus()
+        render()
+      }
+      function act(r, how) {
+        if (!r) return
+        if (r.k === 'insert') {
+          addPill(r)
+          return
+        }
+        const where =
+          how === 'alt'
+            ? ' · in a new room'
+            : how === 'bg'
+              ? ' · in the background (you stay here)'
+              : ''
+        toast('→ ' + r.h + ': ' + r.t.replace(/<[^>]+>/g, '') + where)
+        if (r.k === 'send' && how !== 'bg') {
+          q.value = ''
+          st.pills = []
+          st.sel = 0
+          st.selMoved = 0
+          render()
+        }
+      }
+      q.addEventListener('input', () => {
+        st.sel = 0
+        st.selMoved = 0
+        render()
+      })
+      q.addEventListener('keydown', (e) => {
+        const F = flat(model().S)
+        const cur = F[st.sel]
+        if (e.key === 'ArrowDown' && F.length) {
+          e.preventDefault()
+          st.sel = Math.min(F.length - 1, st.sel + 1)
+          st.selMoved = 1
+          render()
+        } else if (e.key === 'ArrowUp' && F.length) {
+          e.preventDefault()
+          st.sel = Math.max(0, st.sel - 1)
+          st.selMoved = st.sel > 0
+          render()
+        } else if (e.key === 'Tab') {
+          e.preventDefault()
+          if (st.ghost) {
+            q.value = st.ghost
+            render()
+          } else if (cur && cur.k === 'insert') addPill(cur)
+        } else if (
+          e.key === 'Backspace' &&
+          q.selectionStart === 0 &&
+          q.selectionEnd === 0 &&
+          st.pills.length
+        ) {
+          e.preventDefault()
+          st.pills.pop()
+          render()
+        } else if (e.key === 'Enter' && e.shiftKey) {
+          if (cur && cur.k === 'open') {
+            e.preventDefault()
+            act(cur, 'bg')
+          } else {
+            setTimeout(render)
+          }
+        } else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+          e.preventDefault()
+          const t = q.value.trim()
+          if (t || st.pills.length)
+            act(sendRows(t)[st.pills.some((p) => p.k === 'chat') ? 1 : 0], '')
+        } else if (e.key === 'Enter') {
+          e.preventDefault()
+          if (!cur && !q.value.trim()) {
+            toast('→ Start ' + ag().n + ' in a new room')
+            return
+          }
+          act(cur, e.altKey ? 'alt' : '')
+        } else if (e.key === 'Escape') {
+          e.preventDefault()
+          q.value = ''
+          st.pills = []
+          st.menu = null
+          render()
+        }
+      })
+      document.addEventListener('click', (e) => {
+        const el = e.target.closest('[data-c],[data-ag],[data-rm],[data-i],[data-try]')
+        if (!el) {
+          if (st.menu) {
+            st.menu = null
+            render()
+          }
+          return
+        }
+        const c = el.dataset.c
+        if (el.dataset.try !== undefined) {
+          const v = JSON.parse(el.dataset.try)
+          q.value = v.q || ''
+          st.pills = v.p || []
+          st.sel = 0
+          st.selMoved = 0
+          st.menu = null
+          q.focus()
+          render()
+          return
+        }
+        if (c === 'ag') {
+          st.menu = st.menu ? null : 'ag'
+        } else if (el.dataset.ag) {
+          st.ag = +el.dataset.ag
+          st.menu = null
+        } else if (c === 'plan') st.plan = !st.plan
+        else if (c === 'wt') st.wt = 1 - st.wt
+        else if (c === 'att') st.pills.push({ k: 'file', t: 'design-notes.pdf', ic: '▤' })
+        else if (c === 'img') st.pills.push({ k: 'img', t: 'Screenshot 09:41' })
+        else if (c === 'mic') {
+          st.mic = !st.mic
+          if (!st.mic && !q.value) q.value = 'why does the start box lose focus after a reload?'
+        } else if (el.dataset.rm) {
+          st.pills.splice(+el.dataset.rm, 1)
+        } else if (el.dataset.i) {
+          const F = flat(model().S)
+          st.sel = +el.dataset.i
+          act(F[st.sel], '')
+        }
+        q.focus()
+        render()
+      })
+      const TRY = [
+        ['empty box', {}],
+        ['palette', { q: 'palette' }],
+        ['/', { q: '/' }],
+        ['/rev', { q: '/rev' }],
+        ['@start', { q: 'fix the bug in @start' }],
+        ['#317', { q: '#317' }],
+        ['!pnpm test', { q: '!pnpm test' }],
+        ['=12*7', { q: '=12*7' }],
+        ['gh react', { q: 'gh react' }],
+        ['fix the', { q: 'fix the' }],
+        ['question', { q: 'why does ⌘T open the menu twice?' }],
+        [
+          'pills + text',
+          {
+            q: 'make it match this',
+            p: [
+              { k: 'img', t: 'Screenshot 09:41' },
+              { k: 'file', t: 'start-box-store.ts', ic: '▤' }
+            ]
+          }
+        ],
+        [
+          'send to a chat',
+          {
+            q: 'can you also cover reddit?',
+            p: [{ k: 'chat', t: 'Fix HN thread reading', ic: '✳' }]
+          }
+        ]
+      ]
+      document.getElementById('try').innerHTML =
+        'Try: ' +
+        TRY.map(
+          ([l, v]) => `<button data-try='${JSON.stringify(v).replace(/'/g, '&#39;')}'>${l}</button>`
+        ).join('') +
+        ' · ↑↓ ⏎ ⇧⏎ ⌘⏎ ⇥ work in the box'
+      render()
+      q.focus()
+    </script>
+  </body>
+</html>
