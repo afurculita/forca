@@ -120,7 +120,7 @@ test('the video panel reads the video, follows it, and summarizes it', async ({ 
   try {
     await waitForSessionReady(orcaPage)
     await orcaPage.evaluate(async (claude) => {
-      for (const key of ['forca.video.summaries', 'forca.video.notes']) {
+      for (const key of ['forca.video.summaries', 'forca.video.notes', 'forca.video.labelVideos']) {
         window.localStorage.removeItem(key)
       }
       await window.__store!.getState().updateSettings({ agentCmdOverrides: { claude } })
@@ -131,16 +131,25 @@ test('the video panel reads the video, follows it, and summarizes it', async ({ 
     await expect(videoButton).toHaveCount(1, { timeout: 10_000 })
     await expect(orcaPage.locator('[data-reading-button]:visible')).toHaveCount(0)
     expect(prompts()).toHaveLength(0)
+    // On the first videos the button says what it is; no model call for that.
+    await expect(orcaPage.locator('[data-video-button-words]:visible')).toHaveText('Summary')
 
     await videoButton.click()
     await expect(panel).toBeVisible()
     await expect(panel).toContainText('Neural Networks Fixture')
-    // The page leaves room: the panel sits beside the page, not over it.
+    // By default the tools cover YouTube's own suggestions column, so the video keeps its size:
+    // the panel sits on the right part of the page, inside it.
+    await expect(panel).toHaveAttribute('data-video-place', 'youtube')
     const pageBox = await orcaPage.locator('webview:visible').first().boundingBox()
     const panelBox = await panel.boundingBox()
-    expect(pageBox && panelBox && pageBox.x + pageBox.width).toBeLessThanOrEqual(
-      (panelBox?.x ?? 0) + 1
+    expect(panelBox && pageBox && panelBox.x).toBeGreaterThan(
+      (pageBox?.x ?? 0) + (pageBox?.width ?? 0) / 2
     )
+    expect(panelBox && panelBox.x + panelBox.width).toBeLessThanOrEqual(
+      (pageBox?.x ?? 0) + (pageBox?.width ?? 0) + 1
+    )
+    // The words on the URL-field button are gone while the panel is open.
+    await expect(orcaPage.locator('[data-video-button-words]')).toHaveCount(0)
     // Chapters show at once from the page, the summary is on its way.
     await expect(panel.locator('[data-video-chapter]')).toHaveCount(3)
     await expect(panel.locator('[data-video-summary-wait]')).toBeVisible()
@@ -285,6 +294,19 @@ test('the video panel reads the video, follows it, and summarizes it', async ({ 
     await quoteChat.locator('[data-tab-chat-input]').press('Escape')
     await expect(quoteChat).toHaveCount(0)
 
+    // Edit a note: click its words, change them, Enter saves (and goes to the video's file).
+    await panel.locator('[data-video-tab="notes"]').click()
+    await panel.locator('[data-video-note-text]').first().click()
+    await panel.locator('[data-video-note-edit]').fill('Ten output neurons, one per digit')
+    await panel.locator('[data-video-note-edit]').press('Enter')
+    await expect(panel.locator('[data-video-note-text]').first()).toHaveText(
+      'Ten output neurons, one per digit'
+    )
+    // N anywhere in the panel starts a note.
+    await panel.locator('[data-video-tab="summary"]').click()
+    await panel.locator('[data-video-tab="summary"]').press('n')
+    await expect(panel.locator('[data-video-note-input]')).toBeFocused()
+
     // ✦ Ask about this video: the chat gets the transcript with times, and its [m:ss] jump.
     await panel.locator('[data-video-ask]').click()
     const chat = orcaPage.locator('[data-tab-chat-window="page"]')
@@ -313,6 +335,7 @@ test('the video panel reads the video, follows it, and summarizes it', async ({ 
     // Close and open again: the kept summary shows at once, with no new model call.
     await videoButton.click()
     await expect(panel).toHaveCount(0)
+    await expect(orcaPage.locator('[data-video-button-words]:visible')).toHaveText('Summary ready')
     await videoButton.click()
     await panel.locator('[data-video-tab="summary"]').click()
     await expect(panel.locator('[data-video-summary]')).toBeVisible()
@@ -362,6 +385,11 @@ test('the video panel reads the video, follows it, and summarizes it', async ({ 
         return page && tools ? page.y + page.height - tools.y : 999
       })
       .toBeLessThanOrEqual(1)
+    // Two columns: Summary (or Notes) on the left, the transcript on the right.
+    await expect(
+      belowPanel.locator('[data-video-transcript-column] [data-video-sentence]')
+    ).toHaveCount(FIXTURE_LINES.length)
+    await expect(belowPanel.locator('[data-video-tab="transcript"]')).toHaveCount(0)
     await shot(orcaPage, 'video-below.png')
 
     // Floating: a card over the page that drags anywhere, folds to a pill and opens again.
@@ -435,7 +463,7 @@ test('the video panel reads the video, follows it, and summarizes it', async ({ 
     expect(summaryPrompts()).toHaveLength(1)
     await videoButton.click()
 
-    // A failed model: the local parts stay, with no error and no retry.
+    // A failed model: the local parts stay, and the panel says so plainly with "Try again".
     await openPage(orcaPage, `${base}/watch?v=broken00001`, 'Broken Fixture')
     await expect(videoButton).toHaveCount(1, { timeout: 10_000 })
     await videoButton.click()
@@ -444,10 +472,16 @@ test('the video panel reads the video, follows it, and summarizes it', async ({ 
     await panel.locator('[data-video-tab="summary"]').click()
     await expect(panel.locator('[data-video-summary]')).toHaveCount(0)
     await expect(panel.locator('[data-video-chapter]')).toHaveCount(3)
+    await expect(panel.locator('[data-video-summary-failed]')).toContainText(
+      'Could not sum this up.'
+    )
     const text = ((await panel.textContent()) ?? '').toLowerCase()
     expect(text).not.toContain('error')
-    expect(text).not.toContain('retry')
     await shot(orcaPage, 'video-failed.png')
+    // Try again: one more call, only on the click.
+    await panel.locator('[data-video-summary-retry]').click()
+    await expect.poll(() => summaryPrompts().length, { timeout: 20_000 }).toBe(3)
+    await expect(panel.locator('[data-video-summary-failed]')).toBeVisible({ timeout: 20_000 })
   } finally {
     server.close()
   }

@@ -1,7 +1,7 @@
 // Forca fork: the thin map beside the transcript (fleet/plans/youtube.md, "Transcript as an
 // article"). The whole video top to bottom: the part already played is shaded, key points are
-// yellow, notes blue, search hits dark, and a line marks where the video is. A click shows that
-// part of the transcript.
+// yellow, notes blue, search hits dark, and a line marks where the video is. A click scrolls the
+// text there; the video keeps playing (the header's timeline is the one that seeks).
 import { useTranslate } from '@/i18n/use-translate'
 
 export type MapMark = { t: number; kind: 'key' | 'note' | 'hit' }
@@ -38,7 +38,10 @@ export function VideoTranscriptMap({
     <div
       data-video-map=""
       role="presentation"
-      title={t('fleet.video.mapTitle', 'The whole video: key points, notes and matches')}
+      title={t(
+        'fleet.video.mapTitle',
+        'The whole video: key points, notes and matches. A click scrolls the text; the video keeps playing.'
+      )}
       style={{ top, height }}
       onClick={(event) => {
         const box = event.currentTarget.getBoundingClientRect()

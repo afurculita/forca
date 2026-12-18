@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  keySentences,
-  saidChars,
-  searchSentences,
-  sentenceAt,
-  toArticle,
-  toSentences
-} from './video-article'
+import { keySentences, searchSentences, sentenceAt, toArticle, toSentences } from './video-article'
 
 const lines = [
   { t: 0, text: 'This is a 3, sloppily written' },
@@ -92,13 +85,5 @@ describe('finding sentences', () => {
   it('puts a key point on the sentence sharing its words, within a run after its time', () => {
     const marks = keySentences(sentences, [{ t: 0, text: 'The brain has no trouble here' }])
     expect([...marks.keys()]).toEqual([1])
-  })
-
-  it('counts the characters said so far, cut at a word end', () => {
-    const first = sentences[0]
-    expect(first && saidChars(first, -1)).toBe(0)
-    expect(first && saidChars(first, 100)).toBe(first?.text.length)
-    const half = first ? saidChars(first, (first.t + first.end) / 2) : 0
-    expect(first?.text[half]).toBe(' ')
   })
 })

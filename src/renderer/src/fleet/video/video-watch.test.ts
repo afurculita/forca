@@ -152,13 +152,14 @@ describe('video settings', () => {
       translateTo: null,
       hoverCards: false,
       playlist: false,
-      place: 'page'
+      place: 'youtube'
     })
     expect(toVideoSettings({ place: 'sidebar' }).place).toBe('sidebar')
     expect(toVideoSettings({ place: 'youtube' }).place).toBe('youtube')
     expect(toVideoSettings({ place: 'below' }).place).toBe('below')
     expect(toVideoSettings({ place: 'floating' }).place).toBe('floating')
-    expect(toVideoSettings({ place: 'left' }).place).toBe('page')
+    expect(toVideoSettings({ place: 'page' }).place).toBe('page')
+    expect(toVideoSettings({ place: 'left' }).place).toBe('youtube')
     expect(toVideoSettings({ translateTo: 'ro' }).translateTo).toBe('ro')
     expect(toVideoSettings({ translateTo: 'xx' }).translateTo).toBeNull()
     expect(toVideoSettings({ skip: ['intro', 'nope', 'sponsor'], focus: true }).skip).toEqual([

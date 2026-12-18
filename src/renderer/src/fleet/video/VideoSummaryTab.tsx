@@ -5,7 +5,7 @@
 import { useTranslate } from '@/i18n/use-translate'
 import type { VideoSummary } from '../../../../shared/fleet/video/video-summary'
 import { chapterAt, type VideoChapter } from '../../../../shared/fleet/video/video-time'
-import { seekVideo } from './video-actions'
+import { retrySummary, seekVideo } from './video-actions'
 import { useVideo, type VideoSession } from './video-store'
 import { VideoTime } from './VideoTime'
 import { useVideoSettings } from './video-settings'
@@ -229,17 +229,34 @@ export function VideoSummaryTab({
         </div>
       ) : ai && session.summarizing ? (
         <Skeleton />
+      ) : ai && session.summaryFailed ? (
+        <p
+          data-video-summary-failed=""
+          className="m-0 mb-3 flex items-center gap-2 text-[12.5px] text-muted-foreground"
+        >
+          {t('fleet.video.summaryFailed', 'Could not sum this up.')}
+          <button
+            type="button"
+            data-video-summary-retry=""
+            onClick={() => retrySummary(pageId)}
+            className="rounded px-1.5 py-0.5 font-medium text-foreground underline decoration-muted-foreground/50 underline-offset-2 hover:bg-muted"
+          >
+            {t('fleet.video.summaryRetry', 'Try again')}
+          </button>
+        </p>
       ) : null}
       {!ai ? (
         <p className="m-0 mb-3 text-[12px] text-muted-foreground" data-video-summary-off="">
           {t('fleet.video.summaryOff', 'The summary is off in Settings › Video.')}
         </p>
       ) : null}
-      {ai && !summary && !session.summarizing && chapters.length === 0 ? (
+      {ai && !summary && !session.summarizing && !session.summaryFailed && chapters.length === 0 ? (
         <p className="m-0 text-muted-foreground" data-video-summary-empty="">
           {session.transcript.state === 'loading'
             ? t('fleet.video.reading', 'Reading the video…')
-            : t('fleet.video.noSummary', 'No summary for this video yet.')}
+            : session.transcript.state === 'none'
+              ? t('fleet.video.noTranscriptSummary', 'No transcript, so no summary.')
+              : t('fleet.video.noSummary', 'No summary for this video yet.')}
         </p>
       ) : null}
       {rows.length > 0 ? (
