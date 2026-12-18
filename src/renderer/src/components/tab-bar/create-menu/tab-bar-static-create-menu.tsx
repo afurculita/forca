@@ -15,6 +15,7 @@ import type { TabBarProps } from '../tab-bar-props'
 import { TabBarCreateRow } from './TabBarCreateRow'
 import {
   NEW_TAB_MENU_LAYOUT_SETTING,
+  type NewTabMenuSettings,
   type NewTabMenuSurface
 } from '../../../../../shared/new-tab-menu/new-tab-menu-layout'
 import {
@@ -49,7 +50,8 @@ export function TabBarStaticCreateMenu({
   props,
   windowsShellEntries,
   shellLaunchTarget,
-  queueNewActiveTerminalFocusAfterNewTabMenuClose
+  queueNewActiveTerminalFocusAfterNewTabMenuClose,
+  renderRow
 }: {
   props: TabBarStaticCreateMenuActions
   groupId: string
@@ -62,6 +64,11 @@ export function TabBarStaticCreateMenu({
   windowsShellEntries: WindowsShellMenuEntry[] | undefined
   shellLaunchTarget: TabBarCreateMenuController['shellLaunchTarget']
   queueNewActiveTerminalFocusAfterNewTabMenuClose: () => void
+  /** Forca fork (fleet/plans/start-box-results.md, step 3): draws the same items another way. */
+  renderRow?: (
+    items: readonly TabBarCreateRowItem[],
+    layoutSetting: keyof NewTabMenuSettings
+  ) => React.ReactNode
 }): React.ReactNode {
   const t = useTranslate()
   const {
@@ -203,6 +210,9 @@ export function TabBarStaticCreateMenu({
           ...simulatorItems
         ]
 
+  if (renderRow) {
+    return renderRow(items, NEW_TAB_MENU_LAYOUT_SETTING[newTabMenuSurface])
+  }
   return (
     <TabBarCreateRow
       items={items}
