@@ -121,9 +121,10 @@ Step 1 measures first. These are the levers, cheapest first:
    video in a playlist.
 4. **Instant back.** Measured: the back-forward cache is already on in Forca's webviews. Nothing
    to build; keep it on (no `unload` handlers in Forca's page scripts, they turn it off).
-5. **Bigger disk cache.** Site scripts and images (YouTube's player is about 2 MB of script) stay in
-   Chromium's disk cache, which also keeps compiled script. Check the cache size of
-   `persist:orca-browser` and raise it if it is the small default.
+5. **Disk cache.** Checked 2026-12-18: nothing to change. `persist:orca-browser` holds 1.4 GB
+   (about 106,000 entries, the oldest from 24 November, so nothing has been pushed out) plus
+   457 MB of compiled script and WebAssembly. Chrome's own cache on the same Mac is 332 MB.
+   Chromium sizes the cache from free disk space; with 140 GB free it is far from its limit.
 6. **Themes without a flash.** Insert site CSS at document start (LOCAL-340), so a page never
    shows unstyled for a moment.
 7. **Forca's own data cached.** Video summaries and transcripts are already cached. Add: Wikipedia
@@ -187,8 +188,10 @@ Tier 2 tools beyond these come later, one plan line each when we get there.
    Pages with a strict Content-Security-Policy (GitHub, X, Facebook) refuse the rules. Adding
    `'inline-speculation-rules'` to their policy works (tested), but needs a response-header hook,
    and that hook makes every response of the session wait on the main process. Left out; those
-   sites handle clicks in their own code, where a fetched page helps little. Left in this step:
-   cache size.
+   sites handle clicks in their own code, where a fetched page helps little.
+
+   **Disk cache checked 2026-12-18:** big enough, no change (lever 5). Step 2 is done. Measuring
+   the real Forca app (ad blocker on, signed in) needs a test build; tracked as its own task.
 3. **Google Search pack.**
 4. **Calm social packs:** Facebook, Instagram, X, with Focus hooks.
 5. **Reddit pack.**
