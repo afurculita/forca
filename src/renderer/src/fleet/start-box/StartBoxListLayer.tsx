@@ -9,6 +9,8 @@ import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { noteStartBoxPick, setStartBoxListSlot, useStartBox } from './start-box-store'
 import { START_BOX_LIST_ATTR } from './start-box-keys'
+import { CommandBoxSigilLine } from '../command-box/CommandBoxSigilLine'
+import { useCommandBoxEntry } from '../command-box/command-box-entry-row'
 
 type Place = { root: HTMLElement; top: number; left: number; width: number; room: number }
 
@@ -29,6 +31,8 @@ export function StartBoxListLayer({ where }: { where: string | null }): React.JS
   const t = useTranslate()
   const typed = useStartBox((state) => state.query.trim() !== '')
   const alt = useStartBox((state) => state.alt)
+  // With the command box on, a line under the box lists the sigils (fleet/plans/command-box.md).
+  const commandBox = useCommandBoxEntry(useStartBox((state) => state.query))
   const [place, setPlace] = useState<Place | null>(null)
   const slotRef = useCallback((node: HTMLDivElement | null) => setStartBoxListSlot(node), [])
 
@@ -81,6 +85,7 @@ export function StartBoxListLayer({ where }: { where: string | null }): React.JS
             '[&_#tab-create-entry-results]:hidden [&_.tab-entry-omnibox]:border-b-0 [&_[role=status]]:hidden'
         )}
       />
+      {commandBox ? <CommandBoxSigilLine mode={commandBox.query.mode} /> : null}
       {typed ? (
         <div className="flex h-7 shrink-0 items-center gap-1.5 border-t border-black/10 px-2.5 text-[11px] text-muted-foreground dark:border-white/10">
           <span className="min-w-0 flex-1 truncate" data-testid="start-box-list-where">

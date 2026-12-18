@@ -29,6 +29,7 @@ import { AgentLaunchSetupButton } from '../../agent/AgentLaunchSetupButton'
 import type { AgentPickerDraft } from '../../../../../shared/agent-launch/picker/agent-launch-picker'
 import { askAgentPresentation, isAskAgentOption } from '@/fleet/new-tab/ask-agent-rows'
 import { useAgentSetupInline } from '@/fleet/start-box/agent-setup-inline'
+import { commandBoxPresentation } from '@/fleet/command-box/command-box-entry-row'
 
 export const RESULT_LISTBOX_ID = 'tab-create-entry-results'
 
@@ -347,7 +348,10 @@ function getActionPresentation(
       showDetail: true
     }
   }
-  // Forca fork: "Ask <agent>" rows from the typed text.
+  // Forca fork: command box rows and "Ask <agent>" rows from the typed text.
+  if (option.kind === 'forca') {
+    return commandBoxPresentation(option.option, t)
+  }
   if (option.kind === 'agent' && isAskAgentOption(option.option)) {
     return askAgentPresentation(option.option)
   }

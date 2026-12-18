@@ -1148,6 +1148,22 @@ The query parser and the shortcut store are fork-only, in `src/renderer/src/flee
 | `src/renderer/src/components/settings/navigation/settings-navigation-interface-sections.ts` | `buildFleetCommandBoxSettingsSection(t)` after the Video row, plus its import                                                   | Re-add the row after the other fleet rows.                                    |
 | `src/renderer/src/i18n/locales/en.json`                                                     | the `fleet.commandBox.*` keys                                                                                                   | Take upstream's file, then run `pnpm run sync:localization-catalog`.          |
 
+## Command box: sigils in the Start box list (FOR-412, fleet/plans/command-box.md step 2)
+
+With the switch `forca.commandBox.on.v1` on, the "+" entry's list reads the typed text as a
+command box query: `!` runs a command, `=` works out a sum, `#` finds a task, `/` lists the create
+commands, and a web keyword ("gh react") searches that site. The rows and their actions live in
+`src/renderer/src/fleet/command-box/` (`forca-entry-rows.ts`, `command-box-entry.ts`,
+`command-box-entry-row.tsx`); the Start box shows a sigil line under the box.
+
+| Upstream file                                                                         | Change                                                                                                    | On conflict                                                                                   |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `src/renderer/src/components/tab-bar/create-entry/tab-create-entry-active-option.ts` | `{ kind: 'forca'; option: CommandBoxEntryOption }` added to `ActiveOption`, plus its type import          | Re-add the member; every `ActiveOption` switch must still compile.                            |
+| `src/renderer/src/components/tab-bar/create-entry/TabBarCreateEntry.tsx`             | `useForcaEntryRows(...)` (wraps `withAskAgentRows`) builds `activeOptions`, with `menuOptions` as last argument; `submitOption` hands `'forca'` rows to `runForcaRow` before the history fallthrough | Keep upstream's row list and wrap it again; the file sits at the 400-line lint limit, so add logic to `forca-entry-rows.ts`, not here. |
+| `src/renderer/src/components/tab-bar/create-entry/TabBarCreateEntryRow.tsx`          | `getActionPresentation` returns `commandBoxPresentation(...)` for `'forca'` rows, before the Ask-agent branch | Re-add the branch and its import.                                                             |
+| `src/renderer/src/i18n/locales/en.json`                                               | `fleet.commandBox.copied`, `copyFailed`, `row.*`, `sigil.*`                                                | Take upstream's file, then run `pnpm run sync:localization-catalog`.                          |
+
+
 ## Now playing: what plays in every page (fleet/plans/media-player.md, step 1, LOCAL-387)
 
 A watcher reads every page that makes sound (and paused ones now and then) and keeps title, cover,

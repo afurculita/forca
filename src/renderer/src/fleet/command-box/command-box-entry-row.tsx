@@ -1,0 +1,150 @@
+// Forca fork (fleet/plans/command-box.md, step 2): how a command box row looks in the Start box
+// list and what it does when picked. The hook reads the box's switch, the space's web shortcuts
+// and the task list, so the tab bar entry needs one call.
+import React from 'react'
+import { Calculator, CircleDot, Globe, Info, SquareTerminal } from 'lucide-react'
+import { useAppStore } from '@/store/index'
+import type { Translate } from '@/i18n/use-translate'
+import { copyClipboardText } from '@/lib/clipboard/copy-clipboard-text'
+import { persistAgentLaunchTabOrder } from '@/lib/agent-session/launch/pane/launch-agent-tab-order'
+import { useShownSpace } from '../spaces/space-data'
+import { useLocalTaskList } from '../spaces/space-tasks'
+import { openFleetTaskPage } from '../trackers/sidebar/open-in-tasks'
+import { useCommandBoxFlag } from './command-box-flag'
+import { parseCommandBoxQuery, type CommandBoxQuery } from './command-box-query'
+import type { CommandBoxEntryOption } from './command-box-entry'
+import { shortcutsForSpace } from './web-shortcuts'
+import { useWebShortcuts } from './web-shortcuts-store'
+import type { FleetTaskSummary } from '../../../../shared/fleet/trackers/tracker-types'
+
+export type CommandBoxEntryState = { query: CommandBoxQuery; tasks: readonly FleetTaskSummary[] }
+
+/** The parsed box text and what it searches, or null while the command box switch is off. */
+export function useCommandBoxEntry(text: string): CommandBoxEntryState | null {
+  const on = useCommandBoxFlag((state) => state.on)
+  const all = useWebShortcuts((state) => state.shortcuts)
+  const space = useShownSpace()
+  const tasks = useLocalTaskList()
+  if (!on) {
+    return null
+  }
+  return {
+    query: parseCommandBoxQuery({ text, shortcuts: shortcutsForSpace(all, space) }),
+    tasks
+  }
+}
+
+const ICON = 'size-4 shrink-0 text-muted-foreground'
+
+export function commandBoxPresentation(
+  option: CommandBoxEntryOption,
+  t: Translate
+): { icon: React.ReactNode; label: string; detail: string; showDetail: boolean } {
+  const { row } = option
+  switch (row.kind) {
+    case 'web': {
+      let host = row.url
+      try {
+        host = new URL(row.url).host
+      } catch {
+        // Keep the raw address.
+      }
+      return {
+        icon: <Globe className={ICON} aria-hidden="true" />,
+        label: row.query
+          ? t('fleet.commandBox.row.search', 'Search {{site}} for “{{query}}”', {
+              site: row.shortcut.name,
+              query: row.query
+            })
+          : t('fleet.commandBox.row.openSite', 'Open {{site}}', { site: row.shortcut.name }),
+        detail: host,
+        showDetail: true
+      }
+    }
+    case 'run':
+      return {
+        icon: <SquareTerminal className={ICON} aria-hidden="true" />,
+        label: t('fleet.commandBox.row.run', 'Run “{{command}}”', { command: row.command }),
+        detail: t('fleet.commandBox.row.runDetail', 'In a new terminal'),
+        showDetail: true
+      }
+    case 'calc':
+      return {
+        icon: <Calculator className={ICON} aria-hidden="true" />,
+        label: row.value ?? t('fleet.commandBox.row.calcNotYet', 'Not a whole sum yet'),
+        detail: row.value
+          ? t('fleet.commandBox.row.calcDetail', '{{expression}} · Enter copies it', {
+              expression: row.expression
+            })
+          : row.expression,
+        showDetail: true
+      }
+    case 'task':
+      return {
+        icon: <CircleDot className={ICON} aria-hidden="true" />,
+        label: row.task.key ? `${row.task.key} ${row.task.title}` : row.task.title,
+        detail: row.task.status?.label ?? '',
+        showDetail: Boolean(row.task.status)
+      }
+    case 'hint':
+      return {
+        icon: <Info className={ICON} aria-hidden="true" />,
+        label:
+          row.hint === 'run-empty'
+            ? t('fleet.commandBox.row.runEmpty', 'Type a shell command after !')
+            : t('fleet.commandBox.row.calcEmpty', 'Type a sum after =, like 12*7'),
+        detail: '',
+        showDetail: false
+      }
+    case 'send':
+    case 'start-task':
+      // Messages and "start on a task" use the entry's own Ask rows; these never reach the list.
+      return { icon: null, label: '', detail: '', showDetail: false }
+  }
+}
+
+export type CommandBoxRunOutcome =
+  | { kind: 'open-url'; url: string }
+  | { kind: 'done' }
+  | { kind: 'none' }
+
+/**
+ * Does what a picked row asks. A new terminal goes through the store like any new tab, so the
+ * Start box places it (under the view, a new room with ⌥, behind the view with ⇧).
+ */
+export function runCommandBoxOption(
+  option: CommandBoxEntryOption,
+  target: { worktreeId: string; groupId: string },
+  t: Translate
+): CommandBoxRunOutcome {
+  const { row } = option
+  switch (row.kind) {
+    case 'web':
+      return { kind: 'open-url', url: row.url }
+    case 'run': {
+      const state = useAppStore.getState()
+      const tab = state.createTab(target.worktreeId, target.groupId, undefined, {
+        pendingStartup: { command: row.command },
+        quickCommandLabel: row.command
+      })
+      state.setActiveTabType('terminal', target.worktreeId)
+      persistAgentLaunchTabOrder(target.worktreeId, tab.id)
+      return { kind: 'done' }
+    }
+    case 'calc':
+      if (!row.value) {
+        return { kind: 'none' }
+      }
+      void copyClipboardText({
+        text: row.value,
+        failureMessage: t('fleet.commandBox.copyFailed', 'Could not copy the answer'),
+        successMessage: t('fleet.commandBox.copied', 'Copied {{value}}', { value: row.value })
+      })
+      return { kind: 'done' }
+    case 'task':
+      openFleetTaskPage(row.task.ref)
+      return { kind: 'done' }
+    default:
+      return { kind: 'none' }
+  }
+}
