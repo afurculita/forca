@@ -47,7 +47,7 @@ function PickerBody({
   const draftScope = useAgentPickerDraftScope()
   const [paneAgent, setPaneAgent] = useState<TuiAgent>()
   // The chat page's switcher list: agents installed and turned on here, with their models.
-  const entries = useHarnessSwitcherEntries(
+  const { entries, loadingAgents } = useHarnessSwitcherEntries(
     { worktreeId, activeAgent: choice.agent, selectedAgent: choice.agent },
     paneAgent
   )
@@ -55,6 +55,7 @@ function PickerBody({
   return (
     <AgentLaunchPickerDropdown
       entries={entries}
+      loadingAgents={loadingAgents}
       agent={choice.agent}
       keptAgent={choice.agent}
       value={value}
