@@ -16,6 +16,7 @@ import type {
 import { formatVideoTime } from '../../../../shared/fleet/video/video-time'
 import { runInVideoPage } from './video-actions'
 import { VIDEO_INFO_SCRIPT } from './video-guest-scripts'
+import { useCalmNow } from '../focus/calm-store'
 import { useVideoSettings } from './video-settings'
 import { useVideo } from './video-store'
 import { toVideoInfo } from './video-transcript'
@@ -150,7 +151,8 @@ export function useVideoWatch(
   const active = videoId !== null || isYouTube(url)
   const segmentsOn = useVideoSettings((s) => s.segments)
   const skipKey = useVideoSettings((s) => s.skip.join(','))
-  const focus = useVideoSettings((s) => s.focus)
+  // YouTube's calm: the video Focus switch, or a running Focus session whose mood calms YouTube.
+  const focus = useCalmNow().youtube
   const hideComments = useVideoSettings((s) => s.hideComments)
   const speedPerChannel = useVideoSettings((s) => s.speedPerChannel)
   const hover = useVideoSettings((s) => s.hoverCards && s.ai)

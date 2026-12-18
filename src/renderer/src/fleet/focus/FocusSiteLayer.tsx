@@ -13,7 +13,7 @@ import { useFocus } from './focus-store'
 import { useFocusNow } from './use-focus-now'
 import { FocusBlockedCard } from './FocusBlockedCard'
 import { CalmFeedCard } from './CalmFeedCard'
-import { useCalm, useCalmOn, useCalmSwitches } from './calm-store'
+import { useCalm, useCalmNow } from './calm-store'
 
 const PANE_SEP = '\u0001'
 const PART_SEP = '\u0002'
@@ -67,10 +67,10 @@ function PaneCard({
   const offset = useToolbarOffset(groupId, pageId)
   const block = focusBlockForUrl(blocks, url)
   const calmSite = calmSiteOfUrl(url)
-  const calmOn = useCalmOn(calmSite)
+  const calmNow = useCalmNow()
   const shownOnce = useCalm((state) => state.shownOnce[pageId] === url)
   const calmFeed =
-    calmSite && calmOn && !shownOnce && isCalmFeedUrl(calmSite, url) ? calmSite : null
+    calmSite && calmNow[calmSite.id] && !shownOnce && isCalmFeedUrl(calmSite, url) ? calmSite : null
   if (!block && !calmFeed) {
     return null
   }
@@ -104,7 +104,7 @@ export function FocusSiteLayer({
   isVisible: boolean
 }): React.JSX.Element | null {
   const anyBlocks = useFocusBlocks((state) => state.blocks.length > 0)
-  const anyCalm = Object.values(useCalmSwitches()).some(Boolean)
+  const anyCalm = Object.values(useCalmNow()).some(Boolean)
   // One string, so the layer re-renders only when a pane's page or its address changes.
   const panes = useAppStoreFields(
     [
