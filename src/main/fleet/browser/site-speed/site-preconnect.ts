@@ -2,9 +2,15 @@
 // Three triggers: a link held under the pointer in any page, the address the address bar would open,
 // and the person's most-used sites once after launch. Measured gain on a first visit: the first byte
 // comes 100–570 ms sooner (GitHub 619 → 50 ms, Wikipedia 264 → 59 ms).
+// Each page also gets speculation rules that fetch a same-site link on mouse press.
 import { app, ipcMain, session, webContents, type Session, type WebContents } from 'electron'
 import { browserSessionRegistry } from '../../../browser/sessions/profiles/browser-session-registry'
 import { planPreconnect, sameOrigin } from '../../../../shared/fleet/site-speed/essential-sites'
+import {
+  SPECULATION_RULES_WORLD_ID,
+  speculationRulesFor,
+  speculationRulesScript
+} from '../../../../shared/fleet/site-speed/speculation-rules'
 import {
   FLEET_SITE_SPEED_CHANNELS,
   WARM_SITES_COUNT
@@ -70,10 +76,30 @@ function watchLinkHover(guest: WebContents): void {
   guest.once('destroyed', cancel)
 }
 
+/**
+ * Each new page gets speculation rules, so a same-site link is fetched on mouse press (see
+ * speculation-rules.ts). Pages with a strict Content-Security-Policy refuse the rules; changing
+ * their policy would need a response-header hook, which makes every response wait on main.
+ */
+function addPressPrefetch(guest: WebContents): void {
+  guest.on('dom-ready', () => {
+    const rules = speculationRulesFor(guest.getURL())
+    if (!rules || guest.isDestroyed()) {
+      return
+    }
+    guest
+      .executeJavaScriptInIsolatedWorld(SPECULATION_RULES_WORLD_ID, [
+        { code: speculationRulesScript(rules) }
+      ])
+      .catch(() => {})
+  })
+}
+
 export function installSitePreconnect(): void {
   app.on('web-contents-created', (_event, contents) => {
     if (contents.getType() === 'webview') {
       watchLinkHover(contents)
+      addPressPrefetch(contents)
     }
   })
   ipcMain.removeAllListeners(FLEET_SITE_SPEED_CHANNELS.preconnect)
