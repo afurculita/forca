@@ -23,15 +23,24 @@ export const PIN_DOT = [
 export const PANEL_SECTION =
   'mx-0.5 mt-2 mb-1 text-[10px] tracking-wider text-muted-foreground uppercase'
 
-export const HEADER_BUTTON =
-  'h-6 gap-1 rounded-md bg-foreground/[0.06] px-2 py-0 text-[11.5px] [&_svg]:size-3.5!'
+/**
+ * On a row of panel actions (header, errors foot): its menu items as small buttons. An item marks
+ * itself `data-forca-panel-button` (icon and words) or `data-forca-panel-icon` (icon only), so the
+ * menu items keep their own static classes.
+ */
+export const PANEL_ACTIONS = [
+  '[&_[data-forca-panel-button]]:h-6 [&_[data-forca-panel-button]]:gap-1 [&_[data-forca-panel-button]]:rounded-md [&_[data-forca-panel-button]]:bg-foreground/[0.06]',
+  '[&_[data-forca-panel-button]]:px-2 [&_[data-forca-panel-button]]:py-0 [&_[data-forca-panel-button]]:text-[11.5px] [&_[data-forca-panel-button]_svg]:size-3.5!',
+  '[&_[data-forca-panel-icon]]:size-6 [&_[data-forca-panel-icon]]:justify-center [&_[data-forca-panel-icon]]:rounded-md [&_[data-forca-panel-icon]]:bg-foreground/[0.06]',
+  '[&_[data-forca-panel-icon]]:p-0 [&_[data-forca-panel-icon]_svg]:size-3.5!'
+].join(' ')
 
-export const HEADER_ICON =
-  'size-6 justify-center rounded-md bg-foreground/[0.06] p-0 [&_svg]:size-3.5!'
-
-/** A quick switch: a round chip; amber when it changes the page. */
-export const SWITCH_CHIP =
-  'h-6 gap-1 rounded-full bg-foreground/[0.06] px-2 py-0 text-[11.5px] text-muted-foreground [&>span:first-child]:hidden [&_svg]:size-3.5!'
-
-export const SWITCH_ON =
-  'bg-status-warning-background text-status-warning-text [&_svg]:text-status-warning-text!'
+/** On the quick switches' row: each switch a round chip; amber (`data-on`) when it changes the page. */
+export const SWITCH_ROW = [
+  '[&_[data-forca-panel-switch]]:h-6 [&_[data-forca-panel-switch]]:gap-1 [&_[data-forca-panel-switch]]:rounded-full [&_[data-forca-panel-switch]]:bg-foreground/[0.06]',
+  '[&_[data-forca-panel-switch]]:px-2 [&_[data-forca-panel-switch]]:py-0 [&_[data-forca-panel-switch]]:text-[11.5px] [&_[data-forca-panel-switch]]:text-muted-foreground',
+  // No check mark: the chip's color says it is on.
+  '[&_[data-forca-panel-switch]>span:first-child]:hidden [&_[data-forca-panel-switch]_svg]:size-3.5!',
+  '[&_[data-forca-panel-switch][data-on]]:bg-status-warning-background [&_[data-forca-panel-switch][data-on]]:text-status-warning-text',
+  '[&_[data-forca-panel-switch][data-on]_svg]:text-status-warning-text!'
+].join(' ')

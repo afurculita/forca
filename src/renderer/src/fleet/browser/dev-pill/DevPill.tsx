@@ -106,7 +106,7 @@ export function DevPill({
         <span
           data-forca-dev-pill=""
           data-forca-pill-room={room}
-          className="group/pill mx-0.5 flex h-[22px] shrink-0 items-stretch overflow-hidden [&>*+*]:border-l [&>*+*]:border-background rounded-[7px] bg-foreground/[0.07] text-foreground"
+          className="group/pill mx-0.5 flex h-[22px] shrink-0 items-stretch overflow-hidden divide-x divide-background rounded-[7px] bg-foreground/[0.07] text-foreground"
         >
           {port ? (
             <span className="flex h-full shrink-0 items-stretch">

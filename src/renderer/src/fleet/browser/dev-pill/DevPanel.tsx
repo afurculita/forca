@@ -57,7 +57,7 @@ export function DevPanel(props: Props): React.JSX.Element {
       align="end"
       side="bottom"
       sideOffset={6}
-      className="w-[392px] p-2.5"
+      className="w-[392px]"
       data-forca-dev-panel=""
       // Arrows move through the tile grids by row and column; Esc gives focus back to the pill.
       onKeyDownCapture={onPanelArrowKey}
@@ -67,7 +67,9 @@ export function DevPanel(props: Props): React.JSX.Element {
         searchRef.current?.focus()
       }}
     >
-      <DevPanelBody {...props} searchRef={searchRef} />
+      <div className="p-1.5">
+        <DevPanelBody {...props} searchRef={searchRef} />
+      </div>
     </DropdownMenuContent>
   )
 }

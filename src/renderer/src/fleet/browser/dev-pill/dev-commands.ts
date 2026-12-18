@@ -53,31 +53,32 @@ export function runDevCommand(id: DevCommandId, ctx: DevToolContext): void {
   if (!devToolWorks(id, devToolFactsOf(ctx))) {
     return
   }
-  switch (id) {
-    case 'panel':
-      requestDevPanel(ctx.browserPageId)
-      return
-    case 'stop':
-      if (ctx.port) {
-        void stopDevServer(ctx.port)
-      }
-      return
-    case 'terminal':
-      if (ctx.terminal) {
-        revealTerminalPane({
-          worktreeId: ctx.terminal.worktreeId,
-          tabId: ctx.terminal.tabId,
-          leafId: null,
-          executionHostId: null
-        })
-      }
-      return
-    case 'check':
-      togglePageCheck()
-      return
-    default:
-      runDevTool(id, ctx)
+  if (id === 'panel') {
+    requestDevPanel(ctx.browserPageId)
+    return
   }
+  if (id === 'stop') {
+    if (ctx.port) {
+      void stopDevServer(ctx.port)
+    }
+    return
+  }
+  if (id === 'terminal') {
+    if (ctx.terminal) {
+      revealTerminalPane({
+        worktreeId: ctx.terminal.worktreeId,
+        tabId: ctx.terminal.tabId,
+        leafId: null,
+        executionHostId: null
+      })
+    }
+    return
+  }
+  if (id === 'check') {
+    togglePageCheck()
+    return
+  }
+  runDevTool(id, ctx)
 }
 
 /** ⌥D: the dev panel of the browser tab on screen. False when it has no local server. */
