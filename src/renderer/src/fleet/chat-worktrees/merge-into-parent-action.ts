@@ -9,6 +9,7 @@ import { extractIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import { runWorktreeDelete } from '@/components/sidebar/workspace-actions/deletion/delete-worktree-flow'
 import type { WorktreeMergeResult } from '../../../../shared/fleet/chat-worktrees/worktree-merge-types'
 import { BRANCH_SOURCE_KEYS, branchSource } from './chat-worktree-launch'
+import { refreshChildStates } from '../spaces/child-state-store'
 
 const MERGE_TIMEOUT_MS = 120_000
 
@@ -127,6 +128,8 @@ export async function mergeIntoParent(
       toast.dismiss(toastId)
       return true
     }
+    // The child rows count commits again: a merge leaves nothing, a stop may have changed files.
+    void refreshChildStates([worktreeId])
     if (!result.ok) {
       toast.error(stopMessage(result, parent), { id: toastId })
       return false

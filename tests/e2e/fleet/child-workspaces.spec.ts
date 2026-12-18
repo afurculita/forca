@@ -127,6 +127,55 @@ test('⌃Enter in the Start box starts the task in a new child, named after it',
   await orcaPage.screenshot({ path: '/tmp/forca-child-workspaces-ctrl-enter.png' })
 })
 
+test('a child row says what it has to finish, and Merge brings it back', async ({ orcaPage }) => {
+  // Making a worktree, running its setup and starting the fake Claude takes well over the default.
+  test.setTimeout(150_000)
+  const parentId = await setUp(orcaPage)
+  const parentPath = await workspacePath(orcaPage, parentId)
+  // An edit the parent has not committed stays there; the child says so when it starts.
+  writeFileSync(path.join(parentPath, 'scratch.txt'), 'not committed\n')
+
+  const { field, list } = startBoxList(orcaPage)
+  await orcaPage.getByTestId('sidebar-start-box').click()
+  await expect(field).toBeFocused(T)
+  await field.fill('tidy the readme wording')
+  await expect(list.getByText(/^Ask Claude/).first()).toBeVisible(T)
+  await orcaPage.keyboard.press('Control+Enter')
+  await dismissSetupScriptPrompts(orcaPage)
+  const child = await activeChild(orcaPage, parentId)
+  await expect(
+    orcaPage.getByText(/^Started from the last commit\. \d+ edited files? stayed in /)
+  ).toBeVisible(T)
+  const chat = orcaPage.locator('[data-native-chat-root="true"]').last()
+  await expect(chat.getByText('Stub reply.')).toHaveCount(1, T)
+
+  // The agent's commit: the row counts it and offers Merge; the parent row says 1 to finish.
+  writeFileSync(path.join(child.path, 'README-tidy.md'), 'tidier\n')
+  const gitIn = (cwd: string, ...args: string[]) =>
+    execFileSync('git', ['-c', 'user.email=e2e@example.com', '-c', 'user.name=E2E', ...args], {
+      cwd
+    })
+  gitIn(child.path, 'add', 'README-tidy.md')
+  gitIn(child.path, '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'Tidy the readme')
+  await orcaPage.evaluate(() => window.dispatchEvent(new Event('focus')))
+  const row = orcaPage.locator(`[data-forca-space-child="${child.id}"]`)
+  await expect(row.locator('[data-forca-child-word]').first()).toHaveText('1 to merge', T)
+  await expect(
+    orcaPage.locator(`[data-forca-space-workspace="${parentId}"] [data-forca-parent-finish]`)
+  ).toHaveText('1 to finish', T)
+  await orcaPage.screenshot({ path: '/tmp/forca-child-workspaces-to-merge.png' })
+
+  // Today's merge still stops on any parent edit (step 3 narrows that), so clear it first.
+  execFileSync('rm', ['-f', path.join(parentPath, 'scratch.txt')])
+  await row.locator('[data-forca-child-finish="merge"]').first().click()
+  await expect(orcaPage.getByText('Merged 1 commit into', { exact: false })).toBeVisible(T)
+  expect(head(parentPath)).toBe(head(child.path))
+  await expect(row.locator('[data-forca-child-finish]')).toHaveCount(0, T)
+  await expect(
+    orcaPage.locator(`[data-forca-space-workspace="${parentId}"] [data-forca-parent-finish]`)
+  ).toHaveCount(0, T)
+})
+
 test('"+" on Child workspaces opens the Start box set to a child; × starts it here', async ({
   orcaPage
 }) => {

@@ -11,7 +11,6 @@ import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 import type { Worktree } from '../../../../shared/worktree/types'
 import { getProjectedWorktreeLineageChildrenByParentId } from '../../../../shared/sidebar-list/lineage/worktree-lineage-projection'
-import { isWaitingForYou } from './spaces-model'
 import { useSpaces } from './spaces-store'
 import { spaceOfWorktree, useSpaceCatalog, type SpaceInfo, type SpaceRows } from './space-data'
 import { workspaceOrder, type SpaceWorkspace } from './space-workspaces'
@@ -20,6 +19,9 @@ import { SpaceSquare } from './SpaceIcon'
 import { BRANCH_SOURCE_KEYS, canBranchChatWorktree } from '../chat-worktrees/chat-worktree-launch'
 import { openStartBoxInChild } from '../start-box/start-box-store'
 import { ChildPlacesMenu } from './ChildPlacesMenu'
+import { ChildFinishButton, ChildWordLabel } from './ChildFinish'
+import { finishFirst, type ChildStatus } from './child-finish'
+import { chatState, useChildStatuses } from './use-child-statuses'
 
 /** "+" on the header: opens the Start box set to start a task in a new branch of the active
  *  workspace (fleet/plans/child-workspaces.md). The menu beside it picks another repo or a folder. */
@@ -40,12 +42,14 @@ function NewChildButton(): React.JSX.Element {
   )
 }
 
-function chatState(chats: readonly DashboardAgentRow[]): 'waiting' | 'working' | null {
-  return chats.some((row) => isWaitingForYou(row.state))
-    ? 'waiting'
-    : chats.some((row) => row.state === 'working')
-      ? 'working'
-      : null
+const NO_STATUS: ChildStatus = { word: null, finish: null }
+
+/** Children with something to finish come first (fleet/plans/child-workspaces.md, step 2). */
+function sortedNodes(
+  nodes: readonly LineageNode[],
+  statusOf: (worktreeId: string) => ChildStatus
+): LineageNode[] {
+  return finishFirst(nodes, (node) => statusOf(node.id).finish !== null)
 }
 
 // A node is folded until opened; the open ones are saved with the folded groups under this prefix.
@@ -143,7 +147,8 @@ function ChildRow({
   chatsOf,
   spaceOf,
   spaces,
-  current
+  current,
+  statusOf
 }: {
   node: LineageNode
   depth: number
@@ -152,6 +157,7 @@ function ChildRow({
   spaceOf: (worktreeId: string) => string | undefined
   spaces: readonly SpaceInfo[]
   current: string
+  statusOf: (worktreeId: string) => ChildStatus
 }): React.JSX.Element | null {
   const t = useTranslate()
   const openKey = OPEN_PREFIX + node.id
@@ -176,6 +182,7 @@ function ChildRow({
   const ids = open ? [node.id] : [node.id, ...descendantIds(node)]
   const state = chatState(ids.flatMap(chatsOf))
   const space = spaces.find((entry) => entry.id === spaceOf(node.id))
+  const status = statusOf(node.id)
   return (
     <div data-forca-space-child={node.id}>
       <div
@@ -229,11 +236,13 @@ function ChildRow({
               {descendantIds(node).length}
             </span>
           ) : null}
+          <ChildWordLabel status={status} />
           {state ? <AgentStateDot state={state} size="sm" /> : null}
         </button>
+        <ChildFinishButton status={status} childId={node.id} />
       </div>
       {open
-        ? node.children.map((child) => (
+        ? sortedNodes(node.children, statusOf).map((child) => (
             <ChildRow
               key={child.id}
               node={child}
@@ -243,6 +252,7 @@ function ChildRow({
               spaceOf={spaceOf}
               spaces={spaces}
               current={current}
+              statusOf={statusOf}
             />
           ))
         : null}
@@ -285,6 +295,7 @@ export function SpaceChildWorkspaces({
       ),
     [workspaces, lineage]
   )
+  const allIds = useMemo(() => tree.flatMap((node) => [node.id, ...descendantIds(node)]), [tree])
   const chatsByWorktree = useMemo(() => {
     const map = new Map<string, DashboardAgentRow[]>()
     for (const list of rows.values()) {
@@ -299,6 +310,12 @@ export function SpaceChildWorkspaces({
     }
     return map
   }, [rows])
+  const chatsOf = useCallback(
+    (id: string): readonly DashboardAgentRow[] => chatsByWorktree.get(id) ?? [],
+    [chatsByWorktree]
+  )
+  const statuses = useChildStatuses(allIds, lineage, chatsOf)
+  const statusOf = useCallback((id: string) => statuses.get(id) ?? NO_STATUS, [statuses])
   const activeWorktree = activeId ? lineage.worktrees.get(activeId) : undefined
   // The header stays with no children yet, so "+" is always one click away.
   if (tree.length === 0 && !activeHere) {
@@ -320,16 +337,17 @@ export function SpaceChildWorkspaces({
         </>
       )}
       <div className="flex flex-col gap-px px-1">
-        {tree.map((node) => (
+        {sortedNodes(tree, statusOf).map((node) => (
           <ChildRow
             key={node.id}
             node={node}
             depth={0}
             lineage={lineage}
-            chatsOf={(id) => chatsByWorktree.get(id) ?? []}
+            chatsOf={chatsOf}
             spaceOf={(id) => catalog.spaceOf.get(id)}
             spaces={spaces}
             current={space}
+            statusOf={statusOf}
           />
         ))}
       </div>

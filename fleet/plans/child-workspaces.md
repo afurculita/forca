@@ -215,10 +215,20 @@ login? 3 commits will be lost." An empty child is removed by itself when you lea
    `child-places.ts`, `start-box-child.ts` (the place). Changed from the first sketch: the place picker sits beside
    the "+" instead of on the Start box chip (a second menu over the box's menu would close it); `@` in the box and
    "Existing workspace…" are left to step 6's "Move under…", which does the same job.
-2. **Rows show state.** One small main-process call returns, per child, commits the parent lacks and the count of
-   uncommitted files; refresh when an agent turn ends, after a merge and on window focus. For another-repo
-   children, commits ahead of that repo's base and the existing PR state. State words, rows to finish first, the
-   finishing button on the row (Merge / Create PR / Done), the parent's "1 to finish" chip.
+2. **Rows show state** (FOR-435). One main-process call, `fleetWorktreeMerge.childState`
+   (`src/main/fleet/chat-worktrees/child-git-state.ts`), returns per child the commits its parent's branch lacks
+   (a child in this repo) or the commits ahead of its base branch (another repo), and its uncommitted files. The
+   rows read it again when the children change, when an agent starts or ends a turn, after a merge and when the
+   window gets focus (`child-state-store.ts`, `use-child-statuses.ts`). A child in another repo shows its PR
+   state from the PR cache, which the rows ask to refresh. The rules are in `child-finish.ts`: Working, Needs
+   you, N to merge, Edits to merge, N commits, Edits, PR open, PR merged, Done (a folder whose agent stopped).
+   Rows with a button sort first. The button: Merge runs today's merge; Create PR opens the child's Source
+   Control panel, which holds the Create PR flow (step 4 makes it one click); Done takes a folder child off the
+   list and never touches its files (step 4 also closes its tabs). The parent's row in the folders list gets the
+   "N to finish" chip, in the waiting colour when a child needs you. When the parent has uncommitted edits, a
+   new child says "Started from the last commit. N edited files stayed in <parent>." Left out: the "Setting up"
+   word. The setup script runs in an ordinary shell tab and nothing tells the app when it ends, so the word
+   needs that signal first; it moves to step 4.
 3. **Merge preview.** In `src/main/fleet/chat-worktrees/merge-into-parent.ts`, stop on parent edits only when they
    touch the child's files. The preview popover: title, counts, commits, file list that opens the existing diff
    view, and the blocked states with "Commit and merge", "Ask the agent to fix it", "Open main", "Still working".
