@@ -132,8 +132,8 @@ export function GoalSelect({
       <span className="flex items-center gap-1">
         <Input
           autoFocus
-          aria-label="New goal name"
-          placeholder="New goal name"
+          aria-label="New plan name"
+          placeholder="New plan name"
           className="h-8 w-48"
           value={naming}
           onChange={(event) => setNaming(event.target.value)}
@@ -161,12 +161,12 @@ export function GoalSelect({
         next === NEW_GOAL ? setNaming('') : onChange(next === NONE ? null : next)
       }
     >
-      <SelectTrigger size="sm" className="w-48" aria-label="Goal">
-        <SelectValue placeholder="Goal" />
+      <SelectTrigger size="sm" className="w-48" aria-label="Plan">
+        <SelectValue placeholder="Plan" />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value={NONE}>No goal</SelectItem>
-        {value && !known ? <SelectItem value={value}>Unknown goal</SelectItem> : null}
+        <SelectItem value={NONE}>No plan</SelectItem>
+        {value && !known ? <SelectItem value={value}>Unknown plan</SelectItem> : null}
         {groups.map(({ feature, plans }) => (
           <SelectGroup key={feature?.id ?? 'no-feature'}>
             {feature ? (
@@ -185,7 +185,7 @@ export function GoalSelect({
           </SelectGroup>
         ))}
         <SelectSeparator />
-        <SelectItem value={NEW_GOAL}>New goal…</SelectItem>
+        <SelectItem value={NEW_GOAL}>New plan…</SelectItem>
       </SelectContent>
     </Select>
   )

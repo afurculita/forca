@@ -107,7 +107,7 @@ export function SidebarGoalRow({
         </button>
         <button
           type="button"
-          title={t('fleet.sidebarWork.openGoal', 'Open the goal page')}
+          title={t('fleet.sidebarWork.openGoal', 'Open its page')}
           onClick={() => openFleetGoalPage(goal.id)}
           className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md px-1 text-left text-[12.5px] hover:bg-accent hover:text-accent-foreground"
         >

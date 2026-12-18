@@ -133,7 +133,7 @@ function WorkBody({
             </>
           ) : null}
           {goals.length ? (
-            <Label count={work.goals.length}>{t('fleet.sidebarWork.goals', 'Goals')}</Label>
+            <Label count={work.goals.length}>{t('fleet.sidebarWork.goals', 'Plans')}</Label>
           ) : null}
           {goalsByFeature(goals.slice(0, showDone ? goals.length : GOAL_LIMIT)).map(
             ({ work: goal, heading }, index) => (
@@ -164,7 +164,7 @@ function WorkBody({
             >
               {showDone
                 ? t('fleet.sidebarWork.fewerGoals', 'Show fewer')
-                : t('fleet.sidebarWork.allGoals', 'Show all goals ({{count}})', {
+                : t('fleet.sidebarWork.allGoals', 'Show all plans ({{count}})', {
                     count: work.goals.length + work.doneGoals.length
                   })}
             </button>
