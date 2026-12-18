@@ -173,6 +173,8 @@ export function ensureBrowserPageViewport(
   devToolsSplit.className = BROWSER_DEVTOOLS_DOCK_SPLIT_CLASS_NAME
   // Room for an extension side panel, which the workspace slot sets while one shows.
   devToolsSplit.style.marginRight = `var(${BROWSER_SIDE_PANEL_WIDTH_VARIABLE}, 0px)`
+  // Forca fork: room under the page for the video tools placed below it (fleet/plans/youtube.md).
+  devToolsSplit.style.marginBottom = 'var(--forca-browser-bottom-panel-height, 0px)'
 
   const container = document.createElement('div')
   container.dataset.browserPageContainer = ''

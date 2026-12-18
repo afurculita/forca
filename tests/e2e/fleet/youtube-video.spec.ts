@@ -293,6 +293,80 @@ test('the video panel reads the video, follows it, and summarizes it', async ({ 
     await orcaPage.locator('[data-video-move="page"]').click()
     await expect(pagePanel).toBeVisible()
     await expect(inSidebar).toBeHidden()
+
+    // Below the video: the page leaves room under itself for the tools.
+    await pagePanel.locator('[data-video-place-menu]').click()
+    await orcaPage.locator('[data-video-move="below"]').click()
+    const belowPanel = orcaPage.locator('[data-video-panel][data-video-place="below"]:visible')
+    await expect(belowPanel.locator('[data-video-summary]')).toBeVisible()
+    await expect(pagePanel).toHaveCount(0)
+    await expect
+      .poll(async () => {
+        const page = await orcaPage.locator('webview:visible').first().boundingBox()
+        const tools = await belowPanel.boundingBox()
+        return page && tools ? page.y + page.height - tools.y : 999
+      })
+      .toBeLessThanOrEqual(1)
+    await shot(orcaPage, 'video-below.png')
+
+    // Floating: a card over the page that drags anywhere, folds to a pill and opens again.
+    await belowPanel.locator('[data-video-place-menu]').click()
+    await orcaPage.locator('[data-video-move="floating"]').click()
+    const floating = orcaPage.locator('[data-video-panel][data-video-place="floating"]:visible')
+    await expect(floating.locator('[data-video-summary]')).toBeVisible()
+    const before = await floating.boundingBox()
+    const grip = await floating.locator('[data-video-float-grip]').boundingBox()
+    expect(before && grip).toBeTruthy()
+    await orcaPage.mouse.move((grip?.x ?? 0) + 20, (grip?.y ?? 0) + 5)
+    await orcaPage.mouse.down()
+    await orcaPage.mouse.move((grip?.x ?? 0) - 180, (grip?.y ?? 0) - 95, { steps: 6 })
+    await orcaPage.mouse.up()
+    await expect
+      .poll(async () => (await floating.boundingBox())?.x ?? 0)
+      .toBeLessThan((before?.x ?? 0) - 100)
+    await shot(orcaPage, 'video-floating.png')
+    await floating.locator('[data-video-fold]').click()
+    await expect(floating.locator('[data-video-float-pill]')).toBeVisible()
+    await expect(floating.locator('[data-video-summary]')).toHaveCount(0)
+    await floating.locator('[data-video-float-pill]').click()
+    await expect(floating.locator('[data-video-summary]')).toBeVisible()
+    await floating.locator('[data-video-place-menu]').click()
+    await orcaPage.locator('[data-video-move="page"]').click()
+    await expect(pagePanel).toBeVisible()
+
+    // YouTube's sidebar: the tools take the place of YouTube's own column, which stays in the page
+    // but unseen; a switch shows YouTube's column again.
+    const columnSeen = (): Promise<unknown> =>
+      inPage(
+        orcaPage,
+        'fixture0001',
+        "getComputedStyle(document.querySelector('#secondary')).visibility"
+      )
+    await pagePanel.locator('[data-video-place-menu]').click()
+    await orcaPage.locator('[data-video-move="youtube"]').click()
+    const inYoutube = orcaPage.locator('[data-video-panel][data-video-place="youtube"]:visible')
+    await expect(inYoutube.locator('[data-video-summary]')).toBeVisible()
+    await expect(pagePanel).toHaveCount(0)
+    await expect.poll(columnSeen).toBe('hidden')
+    // Over the page's right column, not beside the page.
+    const page = await orcaPage.locator('webview:visible').first().boundingBox()
+    const tools = await inYoutube.boundingBox()
+    expect(page && tools).toBeTruthy()
+    expect(tools?.x ?? 0).toBeGreaterThan((page?.x ?? 0) + (page?.width ?? 0) / 2)
+    expect((tools?.x ?? 0) + (tools?.width ?? 0)).toBeLessThanOrEqual(
+      (page?.x ?? 0) + (page?.width ?? 0) + 1
+    )
+    await shot(orcaPage, 'video-youtube-side.png')
+    await inYoutube.locator('[data-video-side-tab="youtube"]').click()
+    await expect(inYoutube).toHaveCount(0)
+    await expect.poll(columnSeen).toBe('visible')
+    await orcaPage.locator('[data-video-side-tab="tools"]:visible').click()
+    await expect(inYoutube.locator('[data-video-summary]')).toBeVisible()
+    await expect.poll(columnSeen).toBe('hidden')
+    await inYoutube.locator('[data-video-place-menu]').click()
+    await orcaPage.locator('[data-video-move="page"]').click()
+    await expect(pagePanel).toBeVisible()
+    await expect.poll(columnSeen).toBe('visible')
     expect(summaryPrompts()).toHaveLength(1)
     await videoButton.click()
 

@@ -18,7 +18,10 @@ export function VideoPlaceMenu(): React.JSX.Element {
   const label = t('fleet.video.moveTo', 'Move to')
   const places: [VideoPlace, string][] = [
     ['page', t('fleet.video.placePage', 'In the page')],
-    ['sidebar', t('fleet.video.placeSidebar', 'Right sidebar')]
+    ['youtube', t('fleet.video.placeYoutube', "YouTube's sidebar")],
+    ['sidebar', t('fleet.video.placeSidebar', 'Forca sidebar')],
+    ['below', t('fleet.video.placeBelow', 'Below the video')],
+    ['floating', t('fleet.video.placeFloating', 'Floating')]
   ]
   return (
     <DropdownMenu>
