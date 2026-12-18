@@ -3,7 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
-import { waitForSessionReady } from '../desktop/renderer-probes/store'
+import { ensureTerminalVisible, waitForSessionReady } from '../desktop/renderer-probes/store'
 import { turnSpacesOn } from './spaces-e2e-setup'
 
 // Forca fork only (fleet/plans/command-box.md, step 3): the chat's own input is the Start box's
@@ -119,4 +119,112 @@ test('command box: the chat input is the Start box field and sends a many-line m
   await box.click()
   await expect(input).toBeFocused(T)
   await expect(field).toHaveValue('')
+})
+
+test('command box: a message carries the terminal output, asks in this room, or goes to a chat', async ({
+  orcaPage
+}) => {
+  test.setTimeout(150_000)
+  await waitForSessionReady(orcaPage)
+  await turnSpacesOn(orcaPage)
+  await orcaPage.evaluate(() => {
+    const forca = window as unknown as {
+      __forcaStartBox: { setOwnList: (on: boolean) => void }
+      __forcaCommandBox: { setOn: (on: boolean) => void }
+    }
+    forca.__forcaStartBox.setOwnList(true)
+    forca.__forcaCommandBox.setOn(true)
+  })
+
+  // The terminal on screen prints a line the agent should see.
+  await ensureTerminalVisible(orcaPage)
+  const terminal = orcaPage.locator('.xterm').first()
+  await expect(terminal).toBeVisible(T)
+  await terminal.click()
+  await orcaPage.keyboard.type('echo forca-ctx-$((40+2))')
+  await orcaPage.keyboard.press('Enter')
+
+  const box = orcaPage.getByTestId('sidebar-start-box')
+  const list = orcaPage.getByTestId('start-box-list')
+  const input = list.getByTestId('command-box-composer').locator('[contenteditable="true"]').first()
+  const results = list.locator('#tab-create-entry-results')
+  const pill = list.getByTestId('command-box-context')
+
+  // A short word is a search: no pill. A message gets the terminal's output as a pill.
+  await box.click()
+  await expect(input).toBeFocused(T)
+  await orcaPage.keyboard.type('fix')
+  await expect(results.getByRole('option').first()).toBeVisible(T)
+  await expect(pill).toHaveCount(0)
+  await orcaPage.keyboard.type(' the failing echo please')
+  await expect(pill).toBeVisible(T)
+  await expect(pill).toContainText('Output of')
+
+  // "Ask in this room" offers a new chat for the terminal on screen, after the Ask rows.
+  const options = results.getByRole('option')
+  // The agents load a moment after the box opens.
+  await expect(options.filter({ hasText: /^Ask Claude/ }).first()).toBeVisible(T)
+  await expect(options.filter({ hasText: 'Ask in this room' })).toBeVisible(T)
+  const labels = await options.allInnerTexts()
+  const askAt = labels.findIndex((text) => text.startsWith('Ask Claude'))
+  const roomAt = labels.findIndex((text) => text.startsWith('Ask in this room'))
+  expect(askAt).toBeGreaterThanOrEqual(0)
+  expect(roomAt).toBeGreaterThan(askAt)
+
+  // × leaves the output out; the pill stays gone while the message is written.
+  await pill.getByRole('button').click()
+  await expect(pill).toHaveCount(0)
+  await expect(input).toBeFocused(T)
+  await orcaPage.keyboard.type(' now')
+  await expect(pill).toHaveCount(0)
+
+  // A new message gets it again; "Ask Claude" sends it with the output under the text.
+  await orcaPage.keyboard.press('Escape')
+  await expect(input).toBeFocused(T)
+  await orcaPage.keyboard.type('why does the echo print that?')
+  await expect(pill).toBeVisible(T)
+  const tabs = () =>
+    orcaPage.evaluate(() => {
+      const state = window.__store!.getState()
+      return (state.unifiedTabsByWorktree[state.activeWorktreeId ?? ''] ?? []).map((tab) => ({
+        id: tab.id,
+        label: tab.label
+      }))
+    })
+  const before = await tabs()
+  await expect(options.first()).toContainText('Ask Claude', T)
+  await orcaPage.keyboard.press('Enter')
+  await expect.poll(async () => (await tabs()).length, T).toBe(before.length + 1)
+  await expect(list).toHaveCount(0, T)
+  await expect
+    .poll(() => startedPrompts().find((prompt) => prompt.startsWith('why does the echo')) ?? '', T)
+    .toContain('Last output of the terminal')
+  expect(startedPrompts().find((prompt) => prompt.startsWith('why does the echo'))).toContain(
+    'forca-ctx-42'
+  )
+
+  // The new chat can be @-mentioned: "Send to" it comes first, and Enter sends it there.
+  const chat = (await tabs()).find((tab) => !before.some((old) => old.id === tab.id))!
+  // Back on the terminal first, so sending shows the chat.
+  await orcaPage.evaluate((tabId) => {
+    const state = window.__store!.getState()
+    state.activateTab(tabId, { worktreeId: state.activeWorktreeId ?? undefined })
+  }, before[0].id)
+  await box.click()
+  await expect(input).toBeFocused(T)
+  // `@` lists the open chats; Enter picks the one named.
+  await orcaPage.keyboard.type(`@${chat.label}`)
+  await expect(
+    orcaPage.locator('[data-focus-behavior="composer-suggestions"]').getByText(chat.label).first()
+  ).toBeVisible(T)
+  await orcaPage.keyboard.press('Enter')
+  await expect(input).toContainText(`@${chat.label}`)
+  await orcaPage.keyboard.type('also check the logs')
+  await expect(options.first()).toContainText(`Send to ${chat.label}`, T)
+  // Enter sends it to that chat. The fake `claude` never reports a running agent, so the chat
+  // can't take it here: a notice names the chat, and the message stays in the box.
+  await orcaPage.keyboard.press('Enter')
+  await expect(orcaPage.getByText(`${chat.label} can’t take a message right now`)).toBeVisible(T)
+  await expect(input).toContainText('also check the logs')
+  await expect(list).toBeVisible()
 })

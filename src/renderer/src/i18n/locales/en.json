@@ -38874,7 +38874,10 @@
         "run": "Run “{{command}}”",
         "runDetail": "In a new terminal",
         "runEmpty": "Type a shell command after !",
-        "search": "Search {{site}} for “{{query}}”"
+        "search": "Search {{site}} for “{{query}}”",
+        "sendTo": "Send to {{name}}",
+        "askRoom": "Ask in this room",
+        "askRoomNew": "A new chat for {{name}}"
       },
       "sigil": {
         "commands": "commands",
@@ -38882,7 +38885,13 @@
         "sum": "sum",
         "tasks": "tasks",
         "web": "web"
-      }
+      },
+      "context": {
+        "terminal": "Output of {{name}}",
+        "remove": "Leave out the terminal output"
+      },
+      "sendRefused": "{{name}} can’t take a message right now",
+      "sendRefusedDetail": "Your message is still in the box. Try again once its agent is running."
     },
     "devPill": {
       "building": "building…",

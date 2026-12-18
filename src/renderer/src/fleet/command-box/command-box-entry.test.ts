@@ -109,3 +109,43 @@ describe('taskPrompt', () => {
     expect(taskPrompt(TASKS[2])).toBe('Work on FOR-412: Sigils in the Start box list')
   })
 })
+
+describe('withCommandBoxRows: a message from the chat input (step 4)', () => {
+  const ask = {
+    kind: 'agent',
+    option: { id: 'forca-ask:claude', agent: 'claude', label: 'Claude' }
+  } as ActiveOption
+  const kinds = (rows: ActiveOption[]): string[] =>
+    rows.map((row) =>
+      row.kind === 'forca' ? `forca:${row.option.row.kind}` : `${row.kind}:${row.option.id}`
+    )
+  const message = (input: Partial<Parameters<typeof withCommandBoxRows>[1]>) =>
+    withCommandBoxRows([...ENTRY_ROWS, ask], {
+      query: { mode: 'message', text: 'why does it fail?' },
+      tasks: [],
+      menuOptions: MENU,
+      agentPickerEntries: undefined,
+      terminalPending: undefined,
+      composer: true,
+      ...input
+    })
+
+  it('sends to a mentioned chat first, then asks, then asks in this room, then the rest', () => {
+    expect(
+      kinds(
+        message({
+          sendChats: [{ chat: 'session:a', tabId: 't-a', name: 'Fix login' }],
+          room: { kind: 'chat', chat: 'tab:r', tabId: 'r', name: 'Docs' }
+        })
+      )
+    ).toEqual(['forca:send-chat', 'forca:ask', 'forca:ask-room', 'menu:terminal'])
+  })
+
+  it('has no "Send to" without a mention, and no room row without a view', () => {
+    expect(kinds(message({ sendChats: [], room: null }))).toEqual(['forca:ask', 'menu:terminal'])
+  })
+
+  it('keeps the entry rows as they are without the chat input', () => {
+    expect(kinds(message({ composer: false }))).toEqual(['menu:terminal', 'agent:forca-ask:claude'])
+  })
+})
