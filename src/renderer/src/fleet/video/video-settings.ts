@@ -56,7 +56,8 @@ export const DEFAULT_VIDEO_SETTINGS: VideoSettings = {
   translateTo: null,
   hoverCards: false,
   playlist: false,
-  place: 'page'
+  // Over YouTube's own suggestions column, so the video keeps its size (falls back to 'page').
+  place: 'youtube'
 }
 
 function readJson(key: string): unknown {
@@ -98,7 +99,7 @@ export function toVideoSettings(raw: unknown): VideoSettings {
         : null,
     hoverCards: flag(saved.hoverCards, DEFAULT_VIDEO_SETTINGS.hoverCards),
     playlist: flag(saved.playlist, DEFAULT_VIDEO_SETTINGS.playlist),
-    place: VIDEO_PLACES.find((place) => place === saved.place) ?? 'page'
+    place: VIDEO_PLACES.find((place) => place === saved.place) ?? 'youtube'
   }
 }
 

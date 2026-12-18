@@ -302,6 +302,34 @@ button left in its corner. When YouTube shows one column (narrow window, theater
 dock beside the page; in full screen they hide. Forca's own right sidebar is now called "Forca
 sidebar" in the menu.
 
+## Review with Fable (2026-12-18)
+
+An independent review (Fable) and one round of debate found real gaps; the person chose to build
+all five fixes, with YouTube's sidebar as the default place:
+
+1. **No pull-back.** After the person scrolls the transcript it stays there until they jump
+   (click a sentence, a time or a marked moment) or press "Back to now". The map strip's tooltip
+   says it scrolls the text and the video keeps playing. Follow highlights the sentence only (the
+   word underline was a guess) and shows more sentences when the panel is tall.
+2. **Points grow with length.** About one key point per 5 minutes and one part per 8, from the
+   old 4 to 8 and 3 to 10 up to 12 to 24 and 10 to 20 (`summaryShape`). Same single call.
+3. **Honest failure, translate on a click.** A failed summary says "Could not sum this up." with
+   "Try again" (one call, on the click). Picking a language translates this video; another video
+   shows "Translate into …" and makes no call until clicked. Lines kept from before show free.
+4. **Notes.** N anywhere in the panel starts a note; a click on a note's words edits it. Notes go
+   to one JSON file per video in the app data folder (`forca-video-notes/<videoId>.json`, through
+   `fleetVideo.notesRead` / `notesWrite`); the file wins when a panel opens, so the localStorage
+   cap never loses a note. Frames stay in localStorage for now.
+5. **Places and finding it.** YouTube's sidebar is the default place (it falls back to the page
+   dock when YouTube shows no column); its second tab row is gone, a header button shows
+   YouTube's list again. The URL-field button says "Summary" on the first 5 videos and "Summary
+   ready" when one is kept, with no call. Below the video is two columns: Summary or Notes on the
+   left, the transcript on the right, each at a readable width.
+
+Not taken: one list instead of tabs (the right direction, but a big change; first fold chapters
+in the transcript on long videos), "Save notes to knowledge", right-click "What is this video
+about?" instead of the ⌥-hover card.
+
 ## Not in this plan
 
 Speech-to-text for videos with no captions, dual subtitles drawn on the video itself, word lookup and

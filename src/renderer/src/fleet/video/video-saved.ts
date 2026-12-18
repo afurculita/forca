@@ -1,9 +1,12 @@
 // Forca fork: what the video panel keeps between runs (fleet/plans/youtube.md, steps 1 and 2):
 // notes per video, and every model answer (summaries, translated lines, comments, playlists,
 // moments), in localStorage, capped so they never grow forever. A kept answer is never asked again.
+// Notes also go to a file per video in the app's data folder (`fleetVideo.notesWrite`), with no
+// cap; the file wins when a panel opens, so the localStorage cap never loses a note.
 import { create } from 'zustand'
 import type { VideoSummary } from '../../../../shared/fleet/video/video-summary'
 import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
+import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { VideoNote } from './video-export'
 
 const NOTES_KEY = 'forca.video.notes'
@@ -41,40 +44,75 @@ type NotesState = {
   /** Gives back the new note's id (a frame grab is kept under it). */
   add: (videoId: string, t: number, text: string) => string
   remove: (videoId: string, noteId: string) => void
+  edit: (videoId: string, noteId: string, text: string) => void
+  /** Puts the video's notes from its file in place (when the panel opens). */
+  loadFile: (videoId: string) => Promise<void>
 }
 
-export const useVideoNotes = create<NotesState>((set) => ({
+/** The video's notes to its file; a failed write keeps the localStorage copy. */
+function writeFile(videoId: string, notes: VideoNote[]): void {
+  void callRuntimeRpc(
+    { kind: 'local' },
+    'fleetVideo.notesWrite',
+    { videoId, notes },
+    { timeoutMs: 10_000 }
+  ).catch(() => undefined)
+}
+
+/** One video's notes replaced (or removed when empty), kept last so the cap drops old videos. */
+function withList(
+  notes: Record<string, VideoNote[]>,
+  videoId: string,
+  list: VideoNote[]
+): Record<string, VideoNote[]> {
+  const rest = { ...notes }
+  delete rest[videoId]
+  return save(NOTES_KEY, list.length > 0 ? { ...rest, [videoId]: list } : rest, MAX_NOTED_VIDEOS)
+}
+
+export const useVideoNotes = create<NotesState>((set, get) => ({
   notes: load<VideoNote[]>(NOTES_KEY),
   add: (videoId, t, text) => {
     const id = createNonSecureContextUuid()
-    set((s) => {
-      const note: VideoNote = {
-        id,
-        t: Math.floor(t),
-        text,
-        at: Date.now()
-      }
-      const rest = { ...s.notes }
-      const list = [...(rest[videoId] ?? []), note]
-      // Re-inserted last, so the cap drops videos noted longest ago.
-      delete rest[videoId]
-      return { notes: save(NOTES_KEY, { ...rest, [videoId]: list }, MAX_NOTED_VIDEOS) }
-    })
+    const note: VideoNote = { id, t: Math.floor(t), text, at: Date.now() }
+    const list = [...(get().notes[videoId] ?? []), note]
+    set((s) => ({ notes: withList(s.notes, videoId, list) }))
+    writeFile(videoId, list)
     return id
   },
-  remove: (videoId, noteId) =>
-    set((s) => {
-      const list = (s.notes[videoId] ?? []).filter((note) => note.id !== noteId)
-      const rest = { ...s.notes }
-      delete rest[videoId]
-      return {
-        notes: save(
-          NOTES_KEY,
-          list.length > 0 ? { ...rest, [videoId]: list } : rest,
-          MAX_NOTED_VIDEOS
-        )
-      }
-    })
+  remove: (videoId, noteId) => {
+    const list = (get().notes[videoId] ?? []).filter((note) => note.id !== noteId)
+    set((s) => ({ notes: withList(s.notes, videoId, list) }))
+    writeFile(videoId, list)
+  },
+  edit: (videoId, noteId, text) => {
+    const list = (get().notes[videoId] ?? []).map((note) =>
+      note.id === noteId ? { ...note, text } : note
+    )
+    set((s) => ({ notes: withList(s.notes, videoId, list) }))
+    writeFile(videoId, list)
+  },
+  loadFile: async (videoId) => {
+    const reply = await callRuntimeRpc<{ notes: VideoNote[] | null }>(
+      { kind: 'local' },
+      'fleetVideo.notesRead',
+      { videoId },
+      { timeoutMs: 10_000 }
+    ).catch(() => null)
+    if (!reply) {
+      return
+    }
+    if (reply.notes) {
+      const notes = reply.notes
+      set((s) => ({ notes: withList(s.notes, videoId, notes) }))
+      return
+    }
+    // No file yet: notes from before files existed move into one.
+    const local = get().notes[videoId] ?? []
+    if (local.length > 0) {
+      writeFile(videoId, local)
+    }
+  }
 }))
 
 let summaries: Record<string, VideoSummary> | null = null
@@ -93,6 +131,22 @@ export function keepSummary(videoId: string, language: string, summary: VideoSum
   const current = { ...(summaries ?? load<VideoSummary>(SUMMARIES_KEY)) }
   delete current[key]
   summaries = save(SUMMARIES_KEY, { ...current, [key]: summary }, MAX_SUMMARIES)
+  useKeptSummaries.getState().mark(key)
+}
+
+/** Summaries kept in this run, so what shows "Summary ready" draws again when one lands. */
+const useKeptSummaries = create<{ kept: Record<string, true>; mark: (key: string) => void }>(
+  (set) => ({
+    kept: {},
+    mark: (key) => set((state) => ({ kept: { ...state.kept, [key]: true } }))
+  })
+)
+
+/** Whether a summary of this video in this language is kept (from before, or made this run). */
+export function useSummaryKept(videoId: string, language: string): boolean {
+  const key = summaryKey(videoId, language)
+  const madeNow = useKeptSummaries((state) => state.kept[key] === true)
+  return madeNow || savedSummary(videoId, language) !== null
 }
 
 /** Model answers kept between runs, by kind. Caps keep the whole store well under 2 MB. */

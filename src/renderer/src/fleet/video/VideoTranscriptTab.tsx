@@ -29,10 +29,8 @@ import {
 import { VideoTranscriptMap, type MapMark } from './VideoTranscriptMap'
 import { useVideoSettings } from './video-settings'
 import { videoLanguage } from './video-languages'
-import { useLineTranslations } from './video-translations'
+import { useLineTranslations, useVideoTranslations } from './video-translations'
 
-/** After the person scrolls, the list stops following the video for this long. */
-const HAND_SCROLL_MS = 6000
 const NO_NOTES: VideoNote[] = []
 
 export function VideoTranscriptTab({
@@ -64,7 +62,7 @@ export function VideoTranscriptTab({
   const ai = useVideoSettings((s) => s.ai)
   const asking = ai ? asked : null
   // Step 5: translated caption lines under each paragraph, filled in around where the video plays.
-  const translated = useLineTranslations(pageId, info.videoId, lines, now)
+  const { texts: translated, waiting } = useLineTranslations(pageId, info.videoId, lines, now)
   const language = useVideoSettings((s) => videoLanguage(s.translateTo))
   const notes = useVideoNotes((s) => s.notes[info.videoId] ?? NO_NOTES)
 
@@ -94,7 +92,6 @@ export function VideoTranscriptTab({
   const [list, setList] = useState<HTMLDivElement | null>(null)
   const [header, setHeader] = useState<HTMLDivElement | null>(null)
   const ownScroll = useRef(0)
-  const handTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const scrollerHeight = useHeight(scroller)
   const headerHeight = useHeight(header)
   const room = Math.max(0, scrollerHeight - headerHeight - 24)
@@ -116,13 +113,9 @@ export function VideoTranscriptTab({
     [scroller]
   )
 
-  const holdByHand = useCallback((): void => {
-    setByHand(true)
-    if (handTimer.current) {
-      clearTimeout(handTimer.current)
-    }
-    handTimer.current = setTimeout(() => setByHand(false), HAND_SCROLL_MS)
-  }, [])
+  // After the person scrolls, the list stays where they put it until they jump somewhere or
+  // press "Back to now"; it never pulls them back by itself.
+  const holdByHand = useCallback((): void => setByHand(true), [])
 
   // Only a new sentence or a new follow state moves the list.
   useEffect(() => {
@@ -152,9 +145,6 @@ export function VideoTranscriptTab({
     return () => {
       scroller.removeEventListener('wheel', onHand)
       scroller.removeEventListener('touchmove', onHand)
-      if (handTimer.current) {
-        clearTimeout(handTimer.current)
-      }
     }
   }, [scroller, holdByHand])
 
@@ -294,7 +284,18 @@ export function VideoTranscriptTab({
             onFilter={setFilter}
           />
         ) : null}
-        {translated && language ? (
+        {waiting && language ? (
+          <button
+            type="button"
+            data-video-translate-start=""
+            onClick={() => useVideoTranslations.getState().allow(info.videoId)}
+            className="mt-1 text-[11.5px] text-muted-foreground underline decoration-muted-foreground/50 underline-offset-2 hover:text-foreground"
+          >
+            {t('fleet.video.translateStart', 'Translate into {{language}}', {
+              language: language.native
+            })}
+          </button>
+        ) : translated && language ? (
           <p data-video-translation-note="" className="m-0 mt-1 text-[11px] text-muted-foreground">
             {t('fleet.video.translatedNote', 'Translated into {{language}}', {
               language: language.native
@@ -327,6 +328,16 @@ export function VideoTranscriptTab({
             listRef.current = node
             setList(node)
           }}
+          // A jump from the text (a sentence, a time, a marked moment) follows the video again.
+          onClickCapture={(event) => {
+            const target = event.target instanceof Element ? event.target : null
+            const jump = target?.closest(
+              '[data-video-sentence],[data-video-time],[data-video-marked]'
+            )
+            if (jump && window.getSelection()?.isCollapsed !== false) {
+              setByHand(false)
+            }
+          }}
           className="relative min-w-0 flex-1"
         >
           {showFollow ? (
@@ -334,7 +345,6 @@ export function VideoTranscriptTab({
               pageId={pageId}
               sentences={sentences}
               current={current}
-              now={now}
               height={room}
             />
           ) : filter !== 'all' ? (
