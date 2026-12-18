@@ -1,26 +1,23 @@
 // Forca fork: the card that opens from the rail's "now playing" picture (fleet/plans/media-player.md,
-// step 2, decided 1b B+A). Controls work in place; the title row takes you to the page.
+// step 2, decided 1b B+A). Controls work in place; the title row takes you to the page. Music,
+// podcasts and video each get their own controls (step 5, 2A and 2B).
 import React from 'react'
-import {
-  Pause,
-  PictureInPicture2,
-  Play,
-  RotateCcw,
-  RotateCw,
-  SkipForward,
-  Volume2,
-  VolumeX
-} from 'lucide-react'
+import { PictureInPicture2, Volume2, VolumeX } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { formatVideoTime } from '../../../../shared/fleet/video/video-time'
 import { useSpaceCatalog, useSpaceList } from '../spaces/space-data'
-import { playedFraction, type NowPlayingCommand, type NowPlayingEntry } from './now-playing-model'
+import {
+  minutesLeft,
+  nowPlayingShape,
+  playedFraction,
+  type NowPlayingCommand,
+  type NowPlayingEntry
+} from './now-playing-model'
+import { CardButton, ShapeControls } from './NowPlayingControls'
 import { openNowPlaying } from './now-playing-open'
 import { openMiniPlayer } from './mini-player-actions'
 import { controlNowPlaying } from './now-playing-watch'
 import { NowPlayingPicture } from './NowPlayingPicture'
-
-const SKIP_SECONDS = 10
 
 function siteName(url: string): string {
   try {
@@ -28,34 +25,6 @@ function siteName(url: string): string {
   } catch {
     return ''
   }
-}
-
-function CardButton({
-  label,
-  onClick,
-  children,
-  big
-}: {
-  label: string
-  onClick: () => void
-  children: React.ReactNode
-  big?: boolean
-}): React.JSX.Element {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-      className={
-        big
-          ? 'flex size-8 items-center justify-center rounded-full bg-foreground/10 text-foreground outline-none hover:bg-foreground/15 focus-visible:ring-2 focus-visible:ring-ring'
-          : 'flex size-7 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-foreground/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring'
-      }
-    >
-      {children}
-    </button>
-  )
 }
 
 export function NowPlayingCard({
@@ -85,10 +54,25 @@ export function NowPlayingCard({
     const fraction = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width))
     send({ type: 'seekTo', time: fraction * entry.duration })
   }
+  const shape = nowPlayingShape(entry)
+  const left = shape === 'podcast' ? minutesLeft(entry) : null
   const where = [space?.name, siteName(entry.url)].filter(Boolean).join(' · ')
+  const byline = [
+    entry.artist,
+    left === null
+      ? ''
+      : t('fleet.nowPlaying.minutesLeft', '{{minutes}} min left', { minutes: left })
+  ]
+    .filter(Boolean)
+    .join(' · ')
   const picture = entry.artwork ?? entry.faviconUrl
   return (
-    <div data-forca-now-playing className="flex flex-col gap-2" data-now-playing-card>
+    <div
+      data-forca-now-playing
+      className="flex flex-col gap-2"
+      data-now-playing-card
+      data-now-playing-shape={shape}
+    >
       <button
         type="button"
         onClick={open}
@@ -99,17 +83,20 @@ export function NowPlayingCard({
           src={picture}
           iconSize={18}
           className={
-            entry.kind === 'video' && entry.artwork
-              ? 'h-9 w-16 shrink-0 rounded-md object-cover'
-              : 'size-9 shrink-0 rounded-md object-cover'
+            shape === 'video'
+              ? entry.artwork
+                ? 'h-9 w-16 shrink-0 rounded-md object-cover'
+                : 'size-9 shrink-0 rounded-md object-cover'
+              : // Sound gets a square cover, bigger (2A, 2B).
+                'size-11 shrink-0 rounded-md object-cover'
           }
         />
         <span className="min-w-0 flex-1">
           <span className="line-clamp-2 text-[13px] leading-tight font-medium text-foreground">
             {entry.title || siteName(entry.url)}
           </span>
-          {entry.artist ? (
-            <span className="block truncate text-xs text-muted-foreground">{entry.artist}</span>
+          {byline ? (
+            <span className="block truncate text-xs text-muted-foreground">{byline}</span>
           ) : null}
           {where ? (
             <span className="block truncate text-[11px] text-muted-foreground">{where}</span>
@@ -139,37 +126,7 @@ export function NowPlayingCard({
         </div>
       </div>
       <div className="flex items-center justify-between">
-        <CardButton
-          label={t('fleet.nowPlaying.back', 'Back {{seconds}} seconds', { seconds: SKIP_SECONDS })}
-          onClick={() => send({ type: 'seekBy', seconds: -SKIP_SECONDS })}
-        >
-          <RotateCcw size={15} aria-hidden />
-        </CardButton>
-        <CardButton
-          big
-          label={
-            entry.paused ? t('fleet.nowPlaying.play', 'Play') : t('fleet.nowPlaying.pause', 'Pause')
-          }
-          onClick={() => send({ type: entry.paused ? 'play' : 'pause' })}
-        >
-          {entry.paused ? <Play size={15} aria-hidden /> : <Pause size={15} aria-hidden />}
-        </CardButton>
-        <CardButton
-          label={t('fleet.nowPlaying.forward', 'Forward {{seconds}} seconds', {
-            seconds: SKIP_SECONDS
-          })}
-          onClick={() => send({ type: 'seekBy', seconds: SKIP_SECONDS })}
-        >
-          <RotateCw size={15} aria-hidden />
-        </CardButton>
-        {entry.actions.includes('nexttrack') ? (
-          <CardButton
-            label={t('fleet.nowPlaying.next', 'Next')}
-            onClick={() => send({ type: 'next' })}
-          >
-            <SkipForward size={15} aria-hidden />
-          </CardButton>
-        ) : null}
+        <ShapeControls entry={entry} shape={shape} send={send} />
         <CardButton
           label={
             entry.muted
