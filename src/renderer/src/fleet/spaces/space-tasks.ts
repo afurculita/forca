@@ -28,6 +28,11 @@ const POLL_MS = 60_000
 /** Window only: this computer's Local tasks, open or done lately (the Tasks overview's list). */
 const useTaskList = create<{ tasks: readonly FleetTaskSummary[] }>(() => ({ tasks: [] }))
 
+/** The same list for the command box's `#` search; filled while the sidebar is mounted. */
+export function useLocalTaskList(): readonly FleetTaskSummary[] {
+  return useTaskList((state) => state.tasks)
+}
+
 let loading = false
 
 function loadTasks(): void {

@@ -3,6 +3,7 @@ import type { TabEntryActionClassification, TabEntryOption } from './tab-create-
 import type { OpenTabSearchResult } from './open-tab-search'
 import type { TabAgentLaunchOption } from './tab-agent-launch-options'
 import type { TabCreateMenuOption } from '../create-menu/tab-create-menu-options'
+import type { CommandBoxEntryOption } from '@/fleet/command-box/command-box-entry'
 
 export type ActiveEntryOption = TabEntryOption & {
   classification: TabEntryActionClassification
@@ -35,6 +36,11 @@ export type ActiveOption =
   | {
       kind: 'menu'
       option: TabCreateMenuOption
+    }
+  // Forca fork: command box rows (run, sum, web keyword, task) from fleet/command-box.
+  | {
+      kind: 'forca'
+      option: CommandBoxEntryOption
     }
 
 export function isActiveEntryOption(option: TabEntryOption): option is ActiveEntryOption {
