@@ -1,0 +1,128 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Child workspaces mockups</title><style>
+body{margin:0;padding:16px;background:var(--background,#141414);color:var(--foreground,#e8e8e8);font:13px/1.45 var(--font-sans,-apple-system,system-ui,sans-serif)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px}
+h4{margin:0 0 6px;font-size:12.5px}
+.cap{color:var(--muted-foreground,#999);font-size:12px;margin:6px 0 0}
+.m{--bg:#1e1e1e;--line:#343434;--fg:#e6e6e6;--mut:#8d8d8d;--grn:#3fb950;--amb:#d29922;--blu:#4c8dff;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:var(--radius,10px);padding:14px;font-size:12.5px;position:relative}
+.m *{box-sizing:border-box}
+.mut{color:var(--mut)}
+.sec{font-size:10.5px;letter-spacing:.06em;color:var(--mut);display:flex;justify-content:space-between;align-items:center;padding:10px 6px 4px}
+.plus{border:1px solid #3d3d3d;border-radius:5px;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;color:#cfcfcf}
+.plus.hl{border-color:var(--blu);color:#fff;box-shadow:0 0 0 2px #4c8dff40}
+.row{display:flex;gap:7px;align-items:center;padding:4px 6px;border-radius:6px;white-space:nowrap}
+.row.hov{background:#2a2a2a}
+.row .end{margin-left:auto;display:flex;gap:6px;align-items:center}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}
+.g{background:var(--grn)}.n{background:#666}.a{background:var(--amb)}
+.key{font:10.5px ui-monospace,Menlo,monospace;color:#bdbdbd;background:#2e2e2e;border:1px solid #3a3a3a;border-radius:4px;padding:0 4px}
+.st{font-size:11.5px;color:var(--mut)}
+.st.amb{color:var(--amb)}.st.grn{color:var(--grn)}
+.chip{border:1px solid #3d3d3d;border-radius:6px;padding:1px 7px;color:#cfcfcf;font-size:11.5px}
+.chip.grn{border-color:#2f6b3a;color:#7ee08f;background:#1d2b20}
+.btn{border:1px solid #3d3d3d;background:#2c2c2c;border-radius:6px;padding:2px 9px;font-size:11.5px;display:inline-block;white-space:nowrap}
+.btn.pri{background:var(--fg);color:#111;border-color:var(--fg)}
+.btn.grn{background:#238636;border-color:#2ea043;color:#fff}
+.btn.dis{opacity:.45}
+.box{border:1px solid var(--blu);border-radius:10px;background:#232323}
+.box .in{padding:10px 12px}
+.box .ft{display:flex;gap:10px;align-items:center;padding:6px 10px;border-top:1px solid #2c2c2c;color:var(--mut);font-size:11px}
+.pop{background:#262626;border:1px solid #3d3d3d;border-radius:10px;box-shadow:0 12px 30px #000a;padding:12px}
+.files div{display:flex;justify-content:space-between;padding:2px 0;font:11.5px ui-monospace,Menlo,monospace}
+.plus-n{color:#7ee08f}.minus-n{color:#f47067}
+.warn{border:1px solid #6b5a2f;background:#2b2618;border-radius:8px;padding:8px;margin-top:8px}
+.head{display:flex;align-items:center;gap:8px;height:26px;padding:0 8px;border-bottom:2px solid var(--blu);color:var(--mut);font-size:11.5px}
+.menu{background:#262626;border:1px solid #3d3d3d;border-radius:9px;box-shadow:0 12px 30px #000a;padding:5px;margin-top:6px;width:280px}
+.mi{padding:4px 8px;border-radius:6px;display:flex;gap:8px;align-items:center}.mi.on{background:#2f2f2f}.mi .r{margin-left:auto;color:var(--mut);font-size:11px}
+.msec{font-size:10.5px;color:var(--mut);padding:5px 8px 2px}
+.place{color:var(--mut);font-size:11.5px}
+.toast{background:#262626;border:1px solid #3d3d3d;border-radius:9px;padding:9px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px #0009}
+hr{border:0;border-top:1px solid #2c2c2c;margin:8px 0}
+</style></head><body>
+<h3 style="margin:0 0 4px">Child workspaces: one key out, one button back</h3>
+<p class="cap" style="margin:0 0 14px">Plan: fleet/plans/child-workspaces.md</p>
+<div class="grid">
+
+<div><h4>1 · The sidebar: children with one state word each</h4>
+<div class="m">
+<div class="row"><span class="dot g"></span><b>main</b><span class="end"><span class="chip grn">2 to finish</span></span></div>
+<div class="row" style="padding-left:20px"><span class="mut">PayPal Topup Ticket Work</span></div>
+<div class="row" style="padding-left:20px"><span class="mut">BrandBucket token rotation</span></div>
+<div class="sec"><span>CHILD WORKSPACES</span><span class="plus" title="New child">+</span></div>
+<div class="row hov"><span class="dot n"></span>fix login <span class="key">FOR-12</span><span class="end"><span class="st grn">3 to merge</span><span class="btn grn">Merge</span></span></div>
+<div class="row"><span class="dot a"></span>wire the API <span class="key">FOR-13</span><span class="end"><span class="st amb">Needs you</span></span></div>
+<div class="row"><span class="dot g"></span>try new icon set<span class="end"><span class="st">Working</span></span></div>
+<div class="row"><span class="dot n"></span>landing page copy <span class="place">· forca-site</span><span class="end"><span class="st">3 commits</span><span class="btn">Create PR</span></span></div>
+<div class="row"><span class="dot n"></span>launch notes <span class="place">· ~/Notes</span><span class="end"><span class="st grn">Done</span></span></div>
+<div class="row"><span class="dot n"></span>BrandNewName<span class="end"><span class="st">Setting up</span></span></div>
+<div class="sec"><span>FOLDERS</span><span class="plus">+</span></div>
+</div>
+<p class="cap">The header is always there, so "+" is always one click away. A child can live in this repo (Merge), another repo (Create PR) or a folder (Done); the grey place after the name says which. Rows with something to finish sort first.</p></div>
+
+<div><h4>2 · Start: "+" or ⌃Enter, and the chip picks where</h4>
+<div class="m">
+<div class="box"><div class="in"><span class="chip" style="border-color:var(--blu)">⑂ In a child of main ×</span>&nbsp; try the new icon set on the sidebar|</div>
+<div class="ft"><span>Claude</span><span style="margin-left:auto"><span class="key">↩</span> here · <span class="key">⌃↩</span> in a child</span></div></div>
+<div class="menu">
+<div class="msec">WHERE</div>
+<div class="mi on">⑂ New branch of main<span class="r">default</span></div>
+<div class="msec">ANOTHER REPO</div>
+<div class="mi">▣ forca-site<span class="r">new branch</span></div>
+<div class="mi">▣ arki<span class="r">new branch</span></div>
+<div class="msec">FOLDER</div>
+<div class="mi">▢ ~/Notes</div>
+<div class="mi mut">Choose folder…</div>
+<div class="mi mut">Existing workspace…</div>
+</div>
+<p class="mut" style="font-size:11.5px;margin:8px 2px 0">Started from the last commit. 3 edited files stayed in main.</p>
+<hr>
+<div class="mut" style="font-size:11.5px">Forca fills in: parent <b style="color:#ccc">main</b> · base <b style="color:#ccc">main @ 65ed14e</b> · branch <b style="color:#ccc">main-try-new-icon-set</b> · agent from this chat · repo setup · task link for a # task</div>
+</div>
+<p class="cap">No form. Click the chip (or type @) to pick the place: this repo by default, another repo, a folder, or an existing workspace. × starts the chat here instead.</p></div>
+
+<div><h4>3 · Merge: a 2-click preview</h4>
+<div class="m">
+<div class="pop">
+<b>Merge fix login into main</b>
+<div class="mut" style="font-size:11.5px;margin:2px 0 8px">3 commits · 5 files · <span class="plus-n">+120</span> <span class="minus-n">−14</span></div>
+<div style="font-size:11.5px">• Check token expiry before refresh<br>• Show login error under the field<br>• Test for expired token</div>
+<hr>
+<div class="files">
+<div><span>src/auth/login.ts</span><span><span class="plus-n">+64</span> <span class="minus-n">−9</span></span></div>
+<div><span>src/auth/token.ts</span><span><span class="plus-n">+22</span> <span class="minus-n">−5</span></span></div>
+<div><span>src/ui/LoginForm.tsx</span><span><span class="plus-n">+18</span></span></div>
+<div class="mut"><span>+ 2 more</span><span></span></div>
+</div>
+<div style="display:flex;gap:6px;justify-content:flex-end;margin-top:10px"><span class="btn">Cancel</span><span class="btn pri">Merge into main ↩</span></div>
+</div>
+</div>
+<p class="cap">Click a file to see its diff. Runs today's rebase + fast-forward. After it: tabs close, worktree and branch go, toast "Merged 3 commits into main."</p></div>
+
+<div><h4>4 · When something is in the way: one button</h4>
+<div class="m">
+<div class="warn"><b>2 files are not committed</b><div class="mut" style="font-size:11.5px">src/auth/login.ts, src/auth/token.ts</div><div style="margin-top:6px"><span class="btn pri">Commit and merge</span></div></div>
+<div class="warn"><b>These files clash with main:</b> <span style="font:11.5px ui-monospace,Menlo,monospace">login.ts, token.ts</span><div class="mut" style="font-size:11.5px">Nothing was changed.</div><div style="margin-top:6px"><span class="btn pri">Ask the agent to fix it</span></div></div>
+<div class="warn"><b>main has edits in login.ts.</b> Commit them first.<div class="mut" style="font-size:11.5px">Edits in other files are fine and stay as they are.</div><div style="margin-top:6px"><span class="btn">Open main</span></div></div>
+<div style="margin-top:8px"><span class="btn dis">Still working</span></div>
+</div>
+<p class="cap">The big change: edits in main block a merge only when they touch the child's files. Forca never commits main's files for you.</p></div>
+
+<div><h4>5 · Inside a child: the way home is always in view</h4>
+<div class="m" style="padding:0;overflow:hidden">
+<div class="head"><span>↖ main</span><span>›</span><span style="color:#ddd">fix login</span><span class="key">FOR-12</span><span style="margin-left:auto"><span class="btn grn">Merge · 3</span></span></div>
+<div style="padding:14px;height:96px" class="mut">… the child's chat …</div>
+</div>
+<p class="cap">Sits in the quiet pane head next to the existing "↖ main" link. Shown always, not only with "Show folder and branch" on.</p></div>
+
+<div><h4>6 · Forca Tasks: a phase is a child</h4>
+<div class="m">
+<div class="sec" style="padding-top:0"><span>WORK · Login cleanup</span></div>
+<div class="row"><span class="mut">Next:</span> FOR-12 Fix token refresh<span class="end"><span class="btn pri">Start in a child</span></span></div>
+<hr>
+<div class="mut" style="font-size:11.5px;margin-bottom:6px">Task page · Work panel</div>
+<div class="row"><span class="dot n"></span>fix login<span class="end"><span class="st grn">3 to merge</span><span class="btn grn">Merge</span></span></div>
+<hr>
+<div class="toast"><span>Merged 3 commits into main.</span><span class="btn">Start next: FOR-13 Wire the API</span></div>
+</div>
+<p class="cap">One click starts the phase in a child with the plan and last handoff note. Merge → task Done → "Start next". A task with a live child opens that child instead of a second one.</p></div>
+
+</div></body></html>
