@@ -11,26 +11,43 @@ import { useShownSpace } from '../spaces/space-data'
 import { useLocalTaskList } from '../spaces/space-tasks'
 import { openFleetTaskPage } from '../trackers/sidebar/open-in-tasks'
 import { useCommandBoxFlag } from './command-box-flag'
+import { flatComposerText, useCommandBoxComposer } from './command-box-composer-store'
+import { askAgentPresentation } from '../new-tab/ask-agent-rows'
 import { parseCommandBoxQuery, type CommandBoxQuery } from './command-box-query'
 import type { CommandBoxEntryOption } from './command-box-entry'
 import { shortcutsForSpace } from './web-shortcuts'
 import { useWebShortcuts } from './web-shortcuts-store'
 import type { FleetTaskSummary } from '../../../../shared/fleet/trackers/tracker-types'
 
-export type CommandBoxEntryState = { query: CommandBoxQuery; tasks: readonly FleetTaskSummary[] }
+export type CommandBoxEntryState = {
+  query: CommandBoxQuery
+  tasks: readonly FleetTaskSummary[]
+  /** The chat input is the box's text field (step 3). */
+  composer: boolean
+}
 
-/** The parsed box text and what it searches, or null while the command box switch is off. */
+/**
+ * The parsed box text and what it searches, or null while the command box switch is off. With the
+ * chat input in the box, its own text (lines and pills) is read instead of the one-line `text`.
+ */
 export function useCommandBoxEntry(text: string): CommandBoxEntryState | null {
   const on = useCommandBoxFlag((state) => state.on)
+  const composer = useCommandBoxComposer((state) => state.active)
+  const composerText = useCommandBoxComposer((state) => state.text)
+  const pillCount = useCommandBoxComposer((state) => state.pills)
   const all = useWebShortcuts((state) => state.shortcuts)
   const space = useShownSpace()
   const tasks = useLocalTaskList()
   if (!on) {
     return null
   }
+  const shortcuts = shortcutsForSpace(all, space)
   return {
-    query: parseCommandBoxQuery({ text, shortcuts: shortcutsForSpace(all, space) }),
-    tasks
+    query: composer
+      ? parseCommandBoxQuery({ text: composerText, pillCount, shortcuts })
+      : parseCommandBoxQuery({ text, shortcuts }),
+    tasks,
+    composer
   }
 }
 
@@ -96,6 +113,16 @@ export function commandBoxPresentation(
         detail: '',
         showDetail: false
       }
+    case 'ask': {
+      const ask = askAgentPresentation(row.option)
+      return {
+        ...ask,
+        // Marks the row for ⌘Enter, which sends from the first "Ask" row.
+        icon: <span data-command-box-ask="">{ask.icon}</span>,
+        detail: flatComposerText(useCommandBoxComposer.getState().text.trim()),
+        showDetail: true
+      }
+    }
     case 'send':
     case 'start-task':
       // Messages and "start on a task" use the entry's own Ask rows; these never reach the list.

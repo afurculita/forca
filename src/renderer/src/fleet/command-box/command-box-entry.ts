@@ -6,14 +6,19 @@ import { findMatchingTabCreateMenuOptions } from '@/components/tab-bar/create-me
 import type { TabCreateMenuOption } from '@/components/tab-bar/create-menu/tab-create-menu-options'
 import type { AgentPickerEntry } from '../../../../shared/agent-launch/picker/agent-launch-picker'
 import type { FleetTaskSummary } from '../../../../shared/fleet/trackers/tracker-types'
-import { withAskAgentRows } from '../new-tab/ask-agent-rows'
+import type { TabAgentLaunchOption } from '@/components/tab-bar/create-entry/tab-agent-launch-options'
+import { isAskAgentOption, withAskAgentRows } from '../new-tab/ask-agent-rows'
 import type { CommandBoxQuery } from './command-box-query'
 import { commandBoxPlan, type CommandBoxOwnRow } from './command-box-rows'
 
 /** A row the command box adds to the entry's list (`ActiveOption` kind `forca`). */
 export type CommandBoxEntryOption = {
   id: string
-  row: CommandBoxOwnRow | { kind: 'task'; task: FleetTaskSummary }
+  row:
+    | CommandBoxOwnRow
+    | { kind: 'task'; task: FleetTaskSummary }
+    // An "Ask <agent>" row that sends the chat input's message (step 3), not the search text.
+    | { kind: 'ask'; option: TabAgentLaunchOption }
 }
 
 const MAX_TASKS = 6
@@ -78,6 +83,23 @@ export type CommandBoxEntryInput = {
   menuOptions: readonly TabCreateMenuOption[]
   agentPickerEntries: readonly AgentPickerEntry[] | undefined
   terminalPending: boolean | undefined
+  /** The chat input is the box's text field: its "Ask" rows send what it holds. */
+  composer?: boolean
+}
+
+/** The entry's "Ask" rows, made to send the chat input's message with its pills and lines. */
+function askFromComposer(rows: ActiveOption[]): ActiveOption[] {
+  return rows.map((row) =>
+    row.kind === 'agent' && isAskAgentOption(row.option)
+      ? {
+          kind: 'forca',
+          option: {
+            id: row.option.id ?? `forca-box:ask:${row.option.agent}`,
+            row: { kind: 'ask', option: row.option }
+          }
+        }
+      : row
+  )
 }
 
 /**
@@ -123,6 +145,6 @@ export function withCommandBoxRows(
       return menu.map((option) => ({ kind: 'menu', option }))
     }
     default:
-      return rows
+      return input.composer ? askFromComposer(rows) : rows
   }
 }

@@ -268,7 +268,8 @@ function TabBarCreateEntrySession({
         worktreeId,
         groupId,
         runOpenEntry,
-        onDidOpenEntry
+        onDidOpenEntry,
+        onLaunchAgentOption
       })
     }
     // Route history through typed-URL navigation to preserve workspace targeting and SSH resolution.

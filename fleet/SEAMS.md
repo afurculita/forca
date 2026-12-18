@@ -1163,6 +1163,18 @@ commands, and a web keyword ("gh react") searches that site. The rows and their 
 | `src/renderer/src/components/tab-bar/create-entry/TabBarCreateEntryRow.tsx`          | `getActionPresentation` returns `commandBoxPresentation(...)` for `'forca'` rows, before the Ask-agent branch | Re-add the branch and its import.                                                             |
 | `src/renderer/src/i18n/locales/en.json`                                               | `fleet.commandBox.copied`, `copyFailed`, `row.*`, `sigil.*`                                                | Take upstream's file, then run `pnpm run sync:localization-catalog`.                          |
 
+## Command box: the chat input in the Start box (FOR-413, fleet/plans/command-box.md step 3)
+
+With the command box switch on, the chat's own input is the Start box's text field
+(`src/renderer/src/fleet/command-box/CommandBoxComposer.tsx`). The tab bar's plain search field
+stays mounted out of sight: the input types its text into it and hands it ↑↓ and Enter, so the list
+works as before. An "Ask" row sends the input's whole message (lines, pills, skills).
+
+| Upstream file                                                                      | Change                                                                                                  | On conflict                                                                         |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `src/renderer/src/components/native-chat/composer/pickers/NativeChatPickerParts.tsx` | `placement` is `'bottom-start'` when the anchor sits inside `[data-composer-menus-below]`                | Re-add the check; without it the @ and / menus open above the sidebar and get cut off. |
+| `src/renderer/src/components/tab-bar/create-entry/TabBarCreateEntry.tsx`           | `runForcaRow(...)` also gets `onLaunchAgentOption`, so a command box "Ask" row can launch the agent      | Re-add the argument (see the FOR-412 row for the rest of this file).                |
+
 
 ## Now playing: what plays in every page (fleet/plans/media-player.md, step 1, LOCAL-387)
 
