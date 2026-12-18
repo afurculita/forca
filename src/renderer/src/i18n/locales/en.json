@@ -30058,7 +30058,8 @@
       "fleetRoomBack": "Back to the room’s previous view",
       "fleetRoomForward": "Forward to the room’s next view",
       "fleetRoomToggleView": "Hide or show the room’s view",
-      "fleetRoomMap": "Show or hide the room’s map"
+      "fleetRoomMap": "Show or hide the room’s map",
+      "fleetDevPanel": "Dev panel"
     },
     "group": {
       "global": "Global",
@@ -38789,7 +38790,16 @@
       "public": "Public link",
       "openIn": "Open in another browser",
       "copy": "Copy address",
-      "stable": "Copy stable address"
+      "stable": "Copy stable address",
+      "panel": "Open dev panel",
+      "stop": "Stop server",
+      "terminal": "Open server terminal",
+      "check": "Check page after agent edits",
+      "checkOn": "Pages are checked after agent edits",
+      "checkOff": "Pages are no longer checked after agent edits",
+      "command": "Dev: {{name}}",
+      "commandDescription": "A dev tool for the local page on screen.",
+      "verb": "dev"
     }
   },
   "projectSetup": {

@@ -31,6 +31,8 @@ import { getMemoryQuickAction } from '@/fleet/memory-page/memory-quick-action'
 import { getLinksQuickAction } from '@/fleet/link-routing/links-page/links-quick-action'
 // Forca fork: Block an element (ad blocking).
 import { getBlockElementQuickAction } from '@/fleet/adblock/adblock-quick-action'
+// Forca fork: the dev tools as "Dev: …" commands.
+import { getDevToolQuickActions } from '@/fleet/browser/dev-pill/dev-quick-actions'
 
 export type CmdJQuickActionRunResult =
   | { status: 'ok' }
@@ -215,6 +217,8 @@ export const getCmdJQuickActions = createLocalizedCatalog((): CmdJQuickAction[] 
   getLinksQuickAction(),
   // Forca fork: pick an element on the page on screen to hide it.
   getBlockElementQuickAction(),
+  // Forca fork: "Dev: …" commands for the local page on screen.
+  ...getDevToolQuickActions(),
   {
     id: CREATE_WORKSPACE_QUICK_ACTION_ID,
     kind: 'action',
