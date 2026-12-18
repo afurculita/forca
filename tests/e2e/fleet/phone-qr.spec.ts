@@ -33,7 +33,7 @@ async function answers(port: number): Promise<boolean> {
 
 async function openPhoneDialog(page: Page, port: number): Promise<void> {
   const badge = page.locator('[data-forca-dev-badge]:visible')
-  await expect(badge).toHaveText(`:${port} · python http`, { timeout: 45_000 })
+  await expect(badge).toHaveText(`:${port} python http`, { timeout: 45_000 })
   await badge.click()
   await page.locator('[data-forca-phone-qr]:visible').click()
 }

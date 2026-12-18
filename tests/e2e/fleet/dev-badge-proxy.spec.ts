@@ -61,7 +61,7 @@ test('dev badge: a page behind nginx shows the app server, via nginx', async ({
 
     expect(await openTab(orcaPage, `http://proxied.localhost:${PAGE_PORT}/`)).not.toBe('')
     const badge = orcaPage.locator('[data-forca-dev-badge]:visible')
-    await expect(badge).toHaveText(`:${APP_PORT} · python http · via nginx`, { timeout: 45_000 })
+    await expect(badge).toHaveText(`:${APP_PORT} python http · via nginx`, { timeout: 45_000 })
 
     await badge.click()
     await expect(orcaPage.locator('[data-forca-dev-badge-proxy]:visible')).toHaveText(

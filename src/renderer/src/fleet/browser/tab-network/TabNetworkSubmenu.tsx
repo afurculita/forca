@@ -3,15 +3,12 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuItem,
   DropdownMenuPortal,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
-import { TAB_NETWORK_SPEEDS, isTabNetworkSpeed } from '../../../../../shared/fleet/tab-network'
 import { speedLabel } from './tab-network-labels'
 import { setTabNetwork, useTabNetwork } from './tab-network-store'
 import { openTabHeaders } from './TabHeadersDialog'
@@ -19,13 +16,12 @@ import { openTabApiRoutes } from './TabApiRoutesDialog'
 import { openTabFakes } from './TabFakesDialog'
 import { openTabRequests } from './tab-requests-store'
 import { TabEmulationSubmenu } from './TabEmulationSubmenu'
+import { TabSpeedItems } from './TabSpeedItems'
 import { ScreenSizesMenuItem } from '../screen-sizes/ScreenSizesMenuItem'
 
 // Forca fork (LOCAL-273, LOCAL-276, LOCAL-277, LOCAL-274): "Network" in the page menu, next to
 // Viewport Size: slow this one tab or take it offline, add request headers, skip its cache, switch
 // its API, see its requests and fake their answers. Page toggles (LOCAL-279) follow it.
-
-const NO_LIMIT_VALUE = 'none'
 
 export function TabNetworkSubmenu({ browserPageId }: { browserPageId: string }): React.JSX.Element {
   const t = useTranslate()
@@ -44,29 +40,7 @@ export function TabNetworkSubmenu({ browserPageId }: { browserPageId: string }):
         </DropdownMenuSubTrigger>
         <DropdownMenuPortal>
           <DropdownMenuSubContent data-browser-page-menu-id={browserPageId}>
-            {/* Radix values are strings, so "no limit" is a word, not null. */}
-            <DropdownMenuRadioGroup
-              value={settings.speed ?? NO_LIMIT_VALUE}
-              onValueChange={(value) =>
-                void setTabNetwork(browserPageId, {
-                  speed: isTabNetworkSpeed(value) ? value : null
-                })
-              }
-            >
-              <DropdownMenuRadioItem value={NO_LIMIT_VALUE} data-forca-tab-speed-option="none">
-                {speedLabel(t, null)}
-              </DropdownMenuRadioItem>
-              <DropdownMenuSeparator />
-              {TAB_NETWORK_SPEEDS.map((speed) => (
-                <DropdownMenuRadioItem
-                  key={speed}
-                  value={speed}
-                  data-forca-tab-speed-option={speed}
-                >
-                  {speedLabel(t, speed)}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
+            <TabSpeedItems browserPageId={browserPageId} />
             <DropdownMenuSeparator />
             <DropdownMenuCheckboxItem
               checked={settings.disableCache}

@@ -10,7 +10,7 @@ import {
 } from '../../../../../shared/fleet/build-status'
 import { fixPageWithAgent } from '../page-errors/fix-with-agent'
 
-// Forca fork (LOCAL-263): the dev badge's light shows what the live-reload socket says: green when
+// Forca fork (LOCAL-263): the dev pill's light shows what the live-reload socket says: green when
 // built (or when nothing is known), amber and pulsing while it rebuilds, red when the build failed.
 
 export function BuildStatusLight({
@@ -22,12 +22,12 @@ export function BuildStatusLight({
     <span
       data-forca-build-status={status?.state ?? 'unknown'}
       className={cn(
-        'size-1.5 shrink-0 rounded-full',
+        'size-[7px] shrink-0 rounded-full ring-[3px]',
         status?.state === 'building'
-          ? 'animate-pulse bg-status-warning'
+          ? 'animate-pulse bg-status-warning ring-status-warning/20'
           : status?.state === 'error'
-            ? 'bg-destructive'
-            : 'bg-status-success'
+            ? 'bg-destructive ring-destructive/20'
+            : 'bg-status-success ring-status-success/15'
       )}
       aria-hidden
     />

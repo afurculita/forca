@@ -60,7 +60,7 @@ test('local names: .localhost and this Mac’s .local get the badge, others do n
     const badge = orcaPage.locator('[data-forca-dev-badge]:visible')
 
     await openPage(orcaPage, id, `http://dev.app.localhost:${PORT}/`)
-    await expect(badge).toHaveText(`:${PORT} · python http`, { timeout: 45_000 })
+    await expect(badge).toHaveText(`:${PORT} python http`, { timeout: 45_000 })
 
     const ownName = hostname()
     if (ownName.toLowerCase().endsWith('.local')) {
@@ -68,7 +68,7 @@ test('local names: .localhost and this Mac’s .local get the badge, others do n
       await expect(orcaPage.locator('input[aria-label="Search or enter URL"]:visible')).toHaveValue(
         new RegExp(ownName, 'i')
       )
-      await expect(badge).toHaveText(`:${PORT} · python http`, { timeout: 45_000 })
+      await expect(badge).toHaveText(`:${PORT} python http`, { timeout: 45_000 })
     }
 
     // A .local name that does not resolve here is someone else's machine: no badge.

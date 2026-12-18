@@ -56,7 +56,7 @@ test('dev badge: shows the local server, restarts and stops it', async ({ orcaPa
 
   const badge = orcaPage.locator('[data-forca-dev-badge]')
   await expect(badge).toBeVisible({ timeout: 45_000 })
-  await expect(badge).toHaveText(`:${PORT} · python http`)
+  await expect(badge).toHaveText(`:${PORT} python http`)
 
   await badge.click()
   const menu = orcaPage.getByRole('menu')

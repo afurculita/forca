@@ -64,8 +64,8 @@ test('tab network: slow 3G and offline for one tab, shown in its address bar', a
     await expect.poll(() => timed(mine)).toBe(-1)
     expect(await timed(other)).toBeGreaterThan(0)
 
-    // The chip puts the tab back to no limit.
-    await chip.click()
+    // The token's ✕ puts the tab back to no limit.
+    await orcaPage.locator('[data-forca-pill-undo="speed"]:visible').click()
     await expect(chip).toHaveCount(0)
     await expect.poll(() => timed(mine)).toBeGreaterThan(0)
     expect(await timed(mine)).toBeLessThan(1_500)

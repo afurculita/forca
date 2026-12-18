@@ -72,7 +72,7 @@ test('stable address: reaches the workspace server and says when it stopped', as
   )
   const badge = orcaPage.locator('[data-forca-dev-badge]:visible')
   await expect(badge).toBeVisible({ timeout: 45_000 })
-  await expect(badge).toHaveText(`:${PORT} · python http`)
+  await expect(badge).toHaveText(`:${PORT} python http`)
   await badge.click()
   await expect(
     orcaPage.getByRole('menu').getByRole('menuitem', { name: 'Copy stable address' })
