@@ -10,7 +10,7 @@ import { OLD_LOCAL_PREFIX, parseTaskKey, prefixesOf } from '../../shared/fleet/t
 import type { Repo } from '../../shared/repository/repo-types'
 
 /** The Orca project whose folder holds the command's working folder, deepest first. */
-async function projectOfCwd(context: HandlerContext): Promise<string | null> {
+export async function projectOfCwd(context: HandlerContext): Promise<string | null> {
   if (context.client.isRemote) {
     return null
   }

@@ -10,7 +10,8 @@ import {
 } from '../../../../shared/fleet/trackers/overview-types'
 import type { FleetTaskSummary } from '../../../../shared/fleet/trackers/tracker-types'
 import { trackerAdapter } from '../tracker-service'
-import { listGoals } from '../goals/goal-store'
+import { assignGoalProjects, goalsNeedProjects, listGoals } from '../goals/goal-store'
+import { featureGoalIds, type FleetGoal } from '../../../../shared/fleet/trackers/goal-types'
 import { workProgressText } from '../../../../shared/fleet/trackers/work-kinds'
 import { chatCurrentTask } from '../../../../shared/fleet/trackers/chat-goal-tasks'
 
@@ -46,8 +47,37 @@ async function localProjects(
   return projects
 }
 
+/**
+ * Goals from before projects get theirs once, from where their tasks sit
+ * (fleet/plans/task-keys-features.md, phase 2). `found` is every project's tasks, when loaded.
+ */
+async function goalsWithProjects(
+  listRepos: () => Repo[],
+  found: ProjectTasks[] | null = null
+): Promise<FleetGoal[]> {
+  if (await goalsNeedProjects()) {
+    const projectsOf = new Map<string, Set<string>>()
+    for (const project of found ?? (await localProjects(listRepos))) {
+      for (const task of project.tasks) {
+        const goalId = task.planning?.goalId
+        if (goalId) {
+          projectsOf.set(goalId, (projectsOf.get(goalId) ?? new Set()).add(project.id))
+        }
+      }
+    }
+    const moved = await assignGoalProjects(projectsOf)
+    console.log(`[fleet-trackers] gave ${moved} goals their project`)
+  }
+  return listGoals()
+}
+
+/** Every goal, each with its project (given once to goals from before projects). */
+export const fleetGoals = (listRepos: () => Repo[]) => goalsWithProjects(listRepos)
+
 export async function fleetOverview(listRepos: () => Repo[]): Promise<FleetOverview> {
-  const [found, goals] = await Promise.all([localProjects(listRepos), listGoals()])
+  const found = await localProjects(listRepos)
+  const goals = await goalsWithProjects(listRepos, found)
+  const featureOf = new Map(goals.map((goal) => [goal.id, goal.featureId]))
   const since = Date.now() - RECENT_DONE_DAYS * 24 * 60 * 60 * 1000
   const progress: FleetOverview['progress'] = { goals: {}, projects: {} }
   const tasks: FleetTaskSummary[] = []
@@ -55,8 +85,14 @@ export async function fleetOverview(listRepos: () => Repo[]): Promise<FleetOverv
     for (const task of project.tasks) {
       const done = task.status?.category === 'done'
       count(progress.projects, project.id, done)
-      if (task.planning?.goalId) {
-        count(progress.goals, task.planning.goalId, done)
+      const goalId = task.planning?.goalId
+      if (goalId) {
+        count(progress.goals, goalId, done)
+        // A plan's tasks count toward its feature too.
+        const featureId = featureOf.get(goalId)
+        if (featureId) {
+          count(progress.goals, featureId, done)
+        }
       }
       if (!done || Date.parse(task.updatedAt ?? '') >= since) {
         tasks.push(task)
@@ -73,10 +109,13 @@ export async function fleetScope(
   scope: FleetScopeRef
 ): Promise<FleetScope> {
   const only = scope.kind === 'project' ? scope.id : null
-  const [found, goals] = await Promise.all([localProjects(listRepos, only), listGoals()])
+  const found = await localProjects(listRepos, only)
+  const goals = await goalsWithProjects(listRepos, only === null ? found : null)
+  // A feature's page holds its own tasks and its plans' tasks.
+  const inScope = new Set(scope.kind === 'goal' ? featureGoalIds(goals, scope.id) : [])
   const tasks = found
     .flatMap((project) => project.tasks)
-    .filter((task) => scope.kind === 'project' || task.planning?.goalId === scope.id)
+    .filter((task) => scope.kind === 'project' || inScope.has(task.planning?.goalId ?? ''))
   const projects = found.map(({ id, label }) => ({ id, label }))
   return { tasks, goals, projects }
 }
@@ -89,7 +128,8 @@ const CHAT_GOALS = 3
  * changed first, each with its whole progress (fleet/plans/work-tracking.md, phase C).
  */
 export async function fleetChatWork(listRepos: () => Repo[], chatId: string): Promise<ChatWork> {
-  const [found, goals] = await Promise.all([localProjects(listRepos), listGoals()])
+  const found = await localProjects(listRepos)
+  const goals = await goalsWithProjects(listRepos, found)
   const tasks = found.flatMap((project) => project.tasks)
   const latest = new Map<string, string>()
   for (const task of tasks) {

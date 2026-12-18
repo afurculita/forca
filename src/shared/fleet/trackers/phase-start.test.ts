@@ -28,6 +28,9 @@ const goal: FleetGoal = {
   approval: 'approved',
   planChat: null,
   sentBack: null,
+  kind: 'plan',
+  projectId: null,
+  featureId: null,
   createdAt: '',
   updatedAt: ''
 }
