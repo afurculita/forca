@@ -182,11 +182,12 @@ test('the video panel reads the video, follows it, and summarizes it', async ({ 
     await panel.locator('[data-video-detail="detailed"]').click()
     await expect(panel.locator('[data-video-section]')).toHaveCount(2)
 
-    // Transcript: grouped, the line being said is marked, clicking a line jumps there.
+    // Transcript: read as paragraphs under the chapters (one sentence per fixture line), the
+    // sentence being said is marked, clicking a sentence jumps there.
     await panel.locator('[data-video-tab="transcript"]').click()
-    await expect(panel.locator('[data-video-line]')).toHaveCount(FIXTURE_LINES.length)
+    await expect(panel.locator('[data-video-sentence]')).toHaveCount(FIXTURE_LINES.length)
     await expect(panel.locator('h3')).toHaveText(['The puzzle', 'Layers', 'Weights and biases'])
-    await expect(panel.locator('[data-video-line][data-now]')).toContainText('weighted sum')
+    await expect(panel.locator('[data-video-sentence][data-now]')).toContainText('weighted sum')
     await panel.locator('[data-video-search]').fill('weights')
     await expect(panel.locator('[data-video-hits]')).toHaveText('1 of 1')
     await panel.locator('[data-video-search]').fill('neuron')
@@ -212,15 +213,36 @@ test('the video panel reads the video, follows it, and summarizes it', async ({ 
     expect(asked[0]).toContain('[2:41] A bias says how high the sum must be before it lights up.')
     await shot(orcaPage, 'video-moments.png')
     await panel.locator('[data-video-moment]').first().click()
-    await expect(panel.locator('[data-video-line="10"][data-now]')).toHaveCount(1)
+    await expect(panel.locator('[data-video-sentence="10"][data-now]')).toHaveCount(1)
     // ⌘Enter asks too; a question the video does not cover says so.
     await panel.locator('[data-video-search]').fill('nothing about cooking')
     await panel.locator('[data-video-search]').press('ControlOrMeta+Enter')
     await expect(panel.locator('[data-video-moments-none]')).toBeVisible({ timeout: 20_000 })
     await panel.locator('[data-video-search]').fill('')
     await expect(panel.locator('[data-video-moments]')).toHaveCount(0)
-    await panel.locator('[data-video-line="5"]').click()
-    await expect(panel.locator('[data-video-line="5"][data-now]')).toHaveCount(1)
+    await panel.locator('[data-video-sentence="5"]').click()
+    await expect(panel.locator('[data-video-sentence="5"][data-now]')).toHaveCount(1)
+
+    // Key points are marked in the text and on the map beside it; a chip narrows to them.
+    await expect(panel.locator('[data-video-paragraph]').first()).toBeVisible()
+    await expect(panel.locator('[data-video-key]')).toHaveCount(2)
+    await expect(panel.locator('[data-video-key]').first()).toContainText('Each neuron holds')
+    await expect(panel.locator('[data-video-map-mark="key"]')).toHaveCount(2)
+    await panel.locator('[data-video-filter="key"]').click()
+    await expect(panel.locator('[data-video-marked="key"]')).toHaveText([
+      /1:18.*POINT Each neuron/,
+      /2:20.*POINT Weights/
+    ])
+    await panel.locator('[data-video-filter="all"]').click()
+    await expect(panel.locator('[data-video-marked]')).toHaveCount(0)
+    await shot(orcaPage, 'video-article.png')
+
+    // Follow: the sentence being said, big, like song lyrics.
+    await panel.locator('[data-video-follow-toggle]').click()
+    await expect(panel.locator('[data-video-follow] [data-now]')).toContainText('Each neuron holds')
+    await shot(orcaPage, 'video-follow.png')
+    await panel.locator('[data-video-follow-toggle]').click()
+    await expect(panel.locator('[data-video-follow]')).toHaveCount(0)
 
     // Notes: taken at the moment the video is at, kept per video.
     await panel.locator('[data-video-tab="notes"]').click()
@@ -230,6 +252,38 @@ test('the video panel reads the video, follows it, and summarizes it', async ({ 
     await expect(panel.locator('[data-video-note] [data-video-time]')).toHaveText('1:18')
     await expect(panel.locator('[data-video-tab="notes"]')).toHaveText(/^Notes\s*1$/)
     await shot(orcaPage, 'video-notes.png')
+
+    // Select words in the transcript: save them as a note at their moment, or ask about them.
+    const selectSentence = async (index: number): Promise<void> => {
+      await panel.locator(`[data-video-sentence="${index}"]`).evaluate((node) => {
+        const range = document.createRange()
+        range.selectNodeContents(node)
+        window.getSelection()?.removeAllRanges()
+        window.getSelection()?.addRange(range)
+        node.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }))
+      })
+    }
+    await panel.locator('[data-video-tab="transcript"]').click()
+    await selectSentence(6)
+    await orcaPage.locator('[data-video-selection-bar] [data-video-quote-note]').click()
+    await expect(orcaPage.locator('[data-video-selection-done="saved"]')).toBeVisible()
+    await expect(panel.locator('[data-video-tab="notes"]')).toHaveText(/^Notes\s*2$/)
+    await expect(panel.locator('[data-video-noted]')).toHaveCount(2)
+    await expect(panel.locator('[data-video-map-mark="note"]')).toHaveCount(2)
+    await panel.locator('[data-video-filter="notes"]').click()
+    await expect(panel.locator('[data-video-marked="note"]')).toHaveText([
+      /1:18.*Ten output neurons/,
+      /1:35.*“The last layer has ten neurons, one for each digit\.”/
+    ])
+    await panel.locator('[data-video-filter="all"]').click()
+    await selectSentence(6)
+    await orcaPage.locator('[data-video-selection-bar] [data-video-quote-ask]').click()
+    const quoteChat = orcaPage.locator('[data-tab-chat-window="page"]')
+    await expect(quoteChat.locator('[data-tab-chat-input]')).toHaveValue(
+      'About “The last layer has ten neurons, one for each digit.” (1:35): '
+    )
+    await quoteChat.locator('[data-tab-chat-input]').press('Escape')
+    await expect(quoteChat).toHaveCount(0)
 
     // ✦ Ask about this video: the chat gets the transcript with times, and its [m:ss] jump.
     await panel.locator('[data-video-ask]').click()

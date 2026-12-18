@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { NativeChatDictationButton } from '@/components/native-chat/composer/controls/NativeChatDictationButton'
 import { useBotItemOtherDictation } from '@/components/bots/items/use-bot-item-other-dictation'
+import { useTabChatSeed } from './tab-chat-seed'
 import type { TabChatKind } from '../../../../shared/fleet/tab-chat/tab-chat-prompt'
 import { quickActionsFor } from './hud-quick-actions'
 import { TabChatModelPicker } from './TabChatModelPicker'
@@ -58,6 +59,16 @@ export function HudComposer({
       inputRef.current?.focus()
     }
   }, [tabId])
+
+  // Text another tool put in for this tab (the video transcript's "Ask"): taken once.
+  const seed = useTabChatSeed((s) => (s.seed?.tabId === tabId ? s.seed.text : null))
+  useEffect(() => {
+    if (seed !== null) {
+      setDraft(seed)
+      useTabChatSeed.getState().clear()
+      inputRef.current?.focus()
+    }
+  }, [seed])
 
   const send = (text: string): void => {
     if (!text.trim() || busy) {

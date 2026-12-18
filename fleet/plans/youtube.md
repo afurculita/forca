@@ -96,11 +96,22 @@ Tabs: **Summary · Transcript · Notes**. Footer chips: Copy transcript, Markdow
 - **Summary.** "In short" (2–3 sentences) with a Short / Detailed switch; key points with time
   chips; chapters (YouTube's own, else AI chapters marked AI), the current one highlighted while it
   plays; "What viewers say" (comment summary, only when comments are loaded on the page).
-- **Transcript.** Grouped under chapter headings, joined into sentences. The line being spoken is
-  highlighted and kept in view unless the person scrolls away (a "Back to now" pill brings it back).
-  Click a line to jump. Search with match count and next/previous; "✦ find a moment" turns the
-  search into a question ("where does he explain biases?") answered with moments. Select text to
-  ask about it or save it as a note.
+- **Transcript.** Read like an article (built 2026-12-18): caption pieces are joined into
+  sentences (a sentence starting inside a caption line gets its time from how far in it starts) and
+  the sentences into paragraphs under the chapter headings, a new paragraph at a new speaker (">>")
+  or after a few sentences once long or slow. A time sits only where a paragraph starts. What was
+  said is grey, the sentence being said is tinted and kept in view unless the person scrolls away
+  (a "Back to now" pill brings it back). The summary's key points get a marker highlight (each on
+  the sentence sharing most words with it, within a run after its time), sentences with a note are
+  underlined, numbers are bold. A thin map beside the text shows the whole video: played part,
+  key points, notes, search matches. Chips (All · Key moments · My notes) narrow the list to those.
+  A **Follow** switch shows the sentence being said big, like song lyrics, its words underlined as
+  they are said. Select words to save them as a note at their moment (with the frame when notes take
+  frames), copy them as a quote with a link to the moment, or ask about them (the tab chat opens
+  with the quote in its box). Click a sentence to jump. Search with match count and next/previous;
+  "Find a moment" turns the search into a question answered with moments. No new model calls:
+  the key points come from the kept summary. Later: chapter cards for long videos, speaker turns
+  when the transcript marks speakers, short definitions for terms.
 - **Notes.** N adds a note at the current time, ⇧N adds the current frame as a picture too.
   Saved per video in local storage. Export the notes, or the whole transcript, as Markdown with
   timestamp links (`[3:34](https://youtu.be/ID?t=214)`), or copy as text / SRT.
