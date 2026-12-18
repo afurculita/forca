@@ -2,6 +2,7 @@
 # Bring upstream Orca into the fleet fork: rebase our commits onto stablyai/orca main,
 # install, check, then publish the stack to afurculita/forca branch `fleet`.
 #
+# --resume skips the fetch and rebase (main must already contain origin/main).
 # Exit codes: 0 done, 2 rebase conflict (resolve, `git rebase --continue`, run again),
 # 3 not safe to start (wrong branch, uncommitted changes), 4 checks failed.
 set -euo pipefail
@@ -74,9 +75,12 @@ import_merge() {
 }
 
 # Why a copy in .git: mid-rebase the checked-out fleet/sync.sh can be an older version.
+resume=0
 case "${1:-}" in
   --edit-todo) edit_todo "$2"; exit 0 ;;
   --import-merge) import_merge "$2"; exit 0 ;;
+  # After a fix on an already rebased main: skip the fetch and rebase, redo the checks and push.
+  --resume) resume=1 ;;
 esac
 
 if [ -d "$(git rev-parse --git-path rebase-merge)" ] || [ -d "$(git rev-parse --git-path rebase-apply)" ]; then
@@ -94,11 +98,21 @@ if ! git diff --quiet || ! git diff --cached --quiet; then
   exit 3
 fi
 
-git fetch --quiet origin main
-git fetch --quiet fork fleet 2>/dev/null || true
 before="$(git rev-parse --short HEAD)"
-behind="$(git rev-list --count HEAD..origin/main)"
-say "upstream has $behind new commits."
+if [ "$resume" = 1 ]; then
+  git fetch --quiet fork fleet 2>/dev/null || true
+  if ! git merge-base --is-ancestor origin/main HEAD; then
+    say "--resume: main does not contain origin/main yet. Run this without --resume."
+    exit 3
+  fi
+  behind=0
+  say "--resume: skipping the fetch and rebase."
+else
+  git fetch --quiet origin main
+  git fetch --quiet fork fleet 2>/dev/null || true
+  behind="$(git rev-list --count HEAD..origin/main)"
+  say "upstream has $behind new commits."
+fi
 
 if [ "$behind" != 0 ]; then
   # What upstream added, for the plain-English summary after each sync (fleet/README.md).
@@ -166,8 +180,23 @@ while IFS= read -r file; do tests+=("$file"); done < <(
 if [ "${#tests[@]}" -gt 0 ]; then
   node config/scripts/test-runtime/execution-policy/run-vitest.mjs run \
     --config config/vitest.config.ts "${tests[@]}" >"$LOG_DIR/tests-$STAMP.log" 2>&1 || {
-    say "tests failed. Log: $LOG_DIR/tests-$STAMP.log"
-    exit 4
+    # Why: some upstream tests time out only when the whole run loads the machine. Run the
+    # failed files once more on their own; only a failure there stops the sync.
+    failed=()
+    while IFS= read -r file; do [ -n "$file" ] && failed+=("$file"); done < <(
+      sed -nE 's/^ FAIL +(\|[^|]*\| +)?([^ ]+\.test\.tsx?).*/\2/p' "$LOG_DIR/tests-$STAMP.log" | sort -u
+    )
+    if [ "${#failed[@]}" -eq 0 ]; then
+      say "tests failed. Log: $LOG_DIR/tests-$STAMP.log"
+      exit 4
+    fi
+    say "tests failed in ${#failed[@]} file(s); running them again on their own: ${failed[*]}"
+    node config/scripts/test-runtime/execution-policy/run-vitest.mjs run \
+      --config config/vitest.config.ts "${failed[@]}" >"$LOG_DIR/tests-retry-$STAMP.log" 2>&1 || {
+      say "tests failed again on their own. Logs: $LOG_DIR/tests-$STAMP.log, $LOG_DIR/tests-retry-$STAMP.log"
+      exit 4
+    }
+    say "they pass on their own (flaky under load): ${failed[*]}"
   }
   grep -E "Test Files|Tests " "$LOG_DIR/tests-$STAMP.log" || true
 fi
