@@ -43,6 +43,8 @@ import { localPagePath } from './PageIcon'
 import { copyCleanLink } from '../../adblock/copy-clean-link'
 import { useLinkLog } from '../../link-routing/link-log'
 import { showWhyHere } from '../../link-routing/land-in'
+import { CopyLinkMenuItem } from '../../forca-url/copy-link/CopyLinkMenuItem'
+import { linkForTab } from '../../forca-url/copy-link/tab-link'
 
 const ICON = 'size-3.5 shrink-0'
 
@@ -192,6 +194,9 @@ export function TabRowMenuItems({
           Rename…
         </DropdownMenuItem>
       ) : null}
+      {/* A page copies its own address below; chats, terminals and files copy their forca:// or
+          file:// link (FOR-425). */}
+      {page ? null : <CopyLinkMenuItem url={linkForTab(tab, file?.filePath ?? null)} />}
       {page ? (
         <>
           <DropdownMenuSeparator />

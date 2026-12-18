@@ -33,6 +33,8 @@ import { getLinksQuickAction } from '@/fleet/link-routing/links-page/links-quick
 import { getBlockElementQuickAction } from '@/fleet/adblock/adblock-quick-action'
 // Forca fork: the dev tools as "Dev: …" commands.
 import { getDevToolQuickActions } from '@/fleet/browser/dev-pill/dev-quick-actions'
+// Forca fork: Copy Link to This (forca:// links, FOR-425).
+import { getCopyLinkQuickAction } from '@/fleet/forca-url/copy-link/copy-link-quick-action'
 
 export type CmdJQuickActionRunResult =
   | { status: 'ok' }
@@ -219,6 +221,8 @@ export const getCmdJQuickActions = createLocalizedCatalog((): CmdJQuickAction[] 
   getBlockElementQuickAction(),
   // Forca fork: "Dev: …" commands for the local page on screen.
   ...getDevToolQuickActions(),
+  // Forca fork: copy the forca:// link of what is on screen.
+  getCopyLinkQuickAction(),
   {
     id: CREATE_WORKSPACE_QUICK_ACTION_ID,
     kind: 'action',

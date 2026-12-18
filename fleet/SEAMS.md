@@ -1209,3 +1209,13 @@ right under it, or shows a sound pill near the top of the screen. ⌥⇧⌘P ope
 | File                                                                                         | What                                                                                                                             | When upstream changes                                             |
 | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | `src/renderer/src/components/browser-pane/assemble-chrome/address-bar/BrowserAddressBar.tsx` | The input's `onKeyDown` calls `closeSuggestionsOnTabOut(event, open, dismissSuggestions)` after `handleKeyDown`, plus the import | Re-add it. Without it, Tab out of the address skips the dev pill. |
+
+## forca:// links: Copy Link everywhere (FOR-425, fleet/plans/forca-urls.md step 4)
+
+| Upstream file | Our change | If it conflicts |
+| --- | --- | --- |
+| `src/renderer/src/components/tab-bar/pane-actions/CopyTabIdMenuItem.tsx` | Returns a fragment: the Copy Tab ID item, then `<CopyTabLinkMenuItem reference={reference} menuKind={menuKind} />`, plus the import | Re-add the fragment and the import. |
+| `src/renderer/src/components/settings/section-layout/SettingsSection.tsx` | `group/settings-heading` in the `h2` classes and `<SettingsSectionLinkButton sectionId={id} />` after `{badgeAccessory}`, plus the import | Re-add the class, the button and the import. |
+| `src/renderer/src/components/sidebar/workspace-actions/context-menu/WorktreeContextMenuPopup.tsx` | `<CopyWorkspaceLinkMenuItem worktreeId={worktree.id} />` after `WorkspaceMemoryMenuItem`, plus the import | Re-add both lines. |
+| `src/renderer/src/components/cmd-j/quick-actions.ts` | `getCopyLinkQuickAction()` after `...getDevToolQuickActions()`, plus the import | Re-add both lines. |
+| `src/renderer/src/i18n/locales/en.json` | `fleet.forcaUrl.copyLink`, `linkCopied`, `linkCopyFailed`, `copySectionLink`, `copyLinkToThis*`, `verb*` keys | Keep both sides' keys. |

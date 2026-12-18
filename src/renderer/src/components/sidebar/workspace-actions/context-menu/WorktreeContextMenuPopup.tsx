@@ -49,6 +49,8 @@ import { WorktreeMergeMenuItem } from '@/fleet/chat-worktrees/WorktreeMergeMenuI
 import { StableAddressMenuItem } from '@/fleet/browser/stable-hosts/StableAddressMenuItem'
 // Forca fork: "Start dev server" for a workspace with no server running (LOCAL-261).
 import { StartDevServerMenuItem } from '@/fleet/browser/dev-start/StartDevServerMenuItem'
+// Forca fork: copy the workspace's forca:// link (FOR-425).
+import { CopyWorkspaceLinkMenuItem } from '@/fleet/forca-url/copy-link/CopyLinkMenuItem'
 
 export function WorktreeContextMenuPopup({
   model,
@@ -240,6 +242,8 @@ export function WorktreeContextMenuPopup({
                   <WorktreeMergeMenuItem worktreeId={worktree.id} disabled={isDeleting} />
                   {/* Forca fork: copy its fixed *.forca.localhost address. */}
                   <StableAddressMenuItem worktreeId={worktree.id} disabled={isDeleting} />
+                  {/* Forca fork: copy its forca:// link. */}
+                  <CopyWorkspaceLinkMenuItem worktreeId={worktree.id} />
                   {/* Forca fork: start its dev server when none runs (LOCAL-261). */}
                   <StartDevServerMenuItem worktree={worktree} disabled={isDeleting} />
                 </>
