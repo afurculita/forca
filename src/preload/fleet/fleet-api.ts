@@ -24,6 +24,7 @@ import {
 } from '../../shared/fleet/tab-chat/terminal-send-approval'
 import { FLEET_AGENT_WHEEL_CHANNELS } from '../../shared/fleet/browser-agent-wheel'
 import { FLEET_PAGE_FREEZE_CHANNELS } from '../../shared/fleet/browser-page-freeze'
+import { FLEET_SITE_SPEED_CHANNELS } from '../../shared/fleet/site-speed/site-speed'
 import { fleetAdblockApi } from './fleet-adblock-api'
 import { FLEET_SITE_THEME_CHANNELS } from '../../shared/fleet/site-themes/site-theme-table'
 import { FLEET_SPACE_SWIPE_CHANNELS } from '../../shared/fleet/spaces/space-swipe'
@@ -228,6 +229,11 @@ export const fleetApi: FleetApi = {
   pageFreeze: {
     setKeptLoaded: (browserPageIds) =>
       ipcRenderer.send(FLEET_PAGE_FREEZE_CHANNELS.setKeptLoaded, browserPageIds)
+  },
+  siteSpeed: {
+    preconnect: (guestWebContentsId, url) =>
+      ipcRenderer.send(FLEET_SITE_SPEED_CHANNELS.preconnect, guestWebContentsId, url),
+    warmSites: (urls) => ipcRenderer.send(FLEET_SITE_SPEED_CHANNELS.warmSites, urls)
   },
   adblock: fleetAdblockApi,
   siteThemes: {
