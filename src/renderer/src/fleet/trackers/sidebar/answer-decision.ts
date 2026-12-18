@@ -15,6 +15,8 @@ import {
 import type { FleetTask } from '../../../../../shared/fleet/trackers/tracker-types'
 import { errorText, type FleetTrackersClient } from '../fleet-trackers-client'
 import { notifyFleetTasksChanged } from '../work/fleet-task-change-events'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
+import { startPhaseChat } from './start-phase-chat'
 
 /** This window's workspace where the chat is open, or null when none of its tabs shows it. */
 export function chatWorktree(state: AppState, chatId: string): string | null {
@@ -26,16 +28,54 @@ export function chatWorktree(state: AppState, chatId: string): string | null {
   return null
 }
 
-export type DecisionAnswerOutcome = 'sent' | 'chat-closed' | 'no-chat' | 'not-sent'
+export type DecisionAnswerOutcome = 'sent' | 'new-chat' | 'chat-closed' | 'no-chat' | 'not-sent'
 
-async function tellChat(task: FleetTask, answer: string): Promise<DecisionAnswerOutcome> {
+/** The workspace on screen when it is in the project, else the project's main one. */
+function projectWorktree(state: AppState, repoId: string): string | null {
+  const worktrees = selectWorktreesByRepo(state)[repoId] ?? []
+  if (worktrees.some((w) => w.id === state.activeWorktreeId)) {
+    return state.activeWorktreeId
+  }
+  return (worktrees.find((w) => w.isMainWorktree) ?? worktrees[0])?.id ?? null
+}
+
+/**
+ * The chat that asked has ended: a new chat on the open task the question came from gets the
+ * answer in its first message (fleet/plans/task-keys-features.md, phase 5).
+ */
+async function answerInNewChat(
+  client: FleetTrackersClient,
+  task: FleetTask,
+  answer: string
+): Promise<boolean> {
+  const origin = task.planning?.cameFrom
+  if (!origin || origin.done !== false || origin.ref.adapter !== 'local') {
+    return false
+  }
+  const worktreeId = projectWorktree(useAppStore.getState(), origin.ref.sourceId)
+  return worktreeId
+    ? startPhaseChat({
+        target: client.target,
+        worktreeId,
+        ref: origin.ref,
+        source: 'task_page',
+        opening: decisionAnswerMessage(task, answer)
+      })
+    : false
+}
+
+async function tellChat(
+  client: FleetTrackersClient,
+  task: FleetTask,
+  answer: string
+): Promise<DecisionAnswerOutcome> {
   const chatId = askingChat(task)
   if (!chatId) {
     return 'no-chat'
   }
   const worktreeId = chatWorktree(useAppStore.getState(), chatId)
   if (!worktreeId) {
-    return 'chat-closed'
+    return (await answerInNewChat(client, task, answer)) ? 'new-chat' : 'chat-closed'
   }
   const result = await sendMessageToAgent({
     worktreeId,
@@ -49,6 +89,11 @@ function outcomeText(outcome: DecisionAnswerOutcome): string {
   switch (outcome) {
     case 'sent':
       return translate('fleet.decision.sent', 'Answered. The chat that asked has your answer.')
+    case 'new-chat':
+      return translate(
+        'fleet.decision.newChat',
+        'Answered. The chat that asked is closed, so a new chat on the task it came from has your answer.'
+      )
     case 'chat-closed':
       return translate(
         'fleet.decision.chatClosed',
@@ -90,7 +135,7 @@ export async function answerDecision(
     )
     return false
   }
-  const outcome = await tellChat(task, text).catch((): DecisionAnswerOutcome => 'not-sent')
+  const outcome = await tellChat(client, task, text).catch((): DecisionAnswerOutcome => 'not-sent')
   toast.success(outcomeText(outcome))
   return true
 }

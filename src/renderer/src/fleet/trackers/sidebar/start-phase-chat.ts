@@ -61,7 +61,9 @@ export async function startPhaseChat(args: {
   worktreeId: string
   ref: FleetTaskRef
   source: 'sidebar' | 'task_page'
-}): Promise<void> {
+  /** Added after the task's brief, like a late answer to a question the task asked. */
+  opening?: string
+}): Promise<boolean> {
   const client = fleetTrackersClient(args.target)
   try {
     const task = await client.get(args.ref)
@@ -78,7 +80,7 @@ export async function startPhaseChat(args: {
           'No agent CLI detected — install one or pick a default agent in Settings.'
         )
       )
-      return
+      return false
     }
     const goal = goals.find((entry) => entry.id === goalId) ?? null
     const context = captureAgentTabLaunchContext(args.worktreeId)
@@ -97,16 +99,20 @@ export async function startPhaseChat(args: {
         worktreeId: args.worktreeId,
         groupId: context.groupId,
         launchSource: args.source,
-        prompt: phaseStartPrompt({ task, goal, handoffs }),
+        prompt: [phaseStartPrompt({ task, goal, handoffs }), args.opening]
+          .filter(Boolean)
+          .join('\n\n'),
         promptDelivery: 'submit-after-ready'
       },
       watch
     )
+    return true
   } catch (caught) {
     toast.error(
       translate('fleet.sidebarWork.startFailed', 'Could not start the phase: {{error}}', {
         error: errorText(caught)
       })
     )
+    return false
   }
 }

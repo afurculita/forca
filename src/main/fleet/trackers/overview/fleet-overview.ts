@@ -29,7 +29,7 @@ function count(map: Record<string, Progress>, key: string, done: boolean): void 
 type ProjectTasks = { id: string; label: string; tasks: FleetTaskSummary[] }
 
 /** Each project's whole Local task list; a project whose tasks can't be read is skipped. */
-async function localProjects(
+export async function localProjects(
   listRepos: () => Repo[],
   only: string | null = null
 ): Promise<ProjectTasks[]> {

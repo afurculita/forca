@@ -20,6 +20,7 @@ import type {
   FleetTaskRef
 } from '../../../../shared/fleet/trackers/tracker-types'
 import type { TaskCommits } from '../../../../shared/fleet/trackers/task-commits'
+import type { TidyReceipt } from '../../../../shared/fleet/trackers/tidy-types'
 import type { FleetGoal, FleetGoalInput } from '../../../../shared/fleet/trackers/goal-types'
 import type {
   ChatWork,
@@ -41,6 +42,7 @@ export function fleetTrackersClient(target: RuntimeClientTarget) {
   const call = <T>(method: string, params?: unknown) =>
     callRuntimeRpc<T>(target, `fleetTrackers.${method}`, params, SLOW)
   return {
+    target,
     status: () => call<TrackerStatus[]>('status'),
     config: () => call<FleetTrackersHostConfig>('config'),
     saveCustom: (custom: Omit<CustomTrackerConfig, 'id'> & { id?: string }) =>
@@ -72,6 +74,8 @@ export function fleetTrackersClient(target: RuntimeClientTarget) {
     chatWork: (chatId: string) => call<ChatWork>('chatWork', { chatId }),
     saveGoal: (goal: FleetGoalInput) => call<FleetGoal>('saveGoal', { goal }),
     removeGoal: (id: string) => call<{ ok: true }>('removeGoal', { id }),
+    tidy: () => call<TidyReceipt[]>('tidy'),
+    undoTidy: (id: string) => call<TidyReceipt>('undoTidy', { id }),
     summarize: (ref: FleetTaskRef) =>
       callRuntimeRpc<{ summary: string; agentLabel?: string }>(
         target,
