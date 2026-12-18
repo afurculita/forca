@@ -192,7 +192,27 @@ Tier 2 tools beyond these come later, one plan line each when we get there.
 
    **Disk cache checked 2026-12-18:** big enough, no change (lever 5). Step 2 is done. Measuring
    the real Forca app (ad blocker on, signed in) needs a test build; tracked as its own task.
-3. **Google Search pack.**
+
+3. **Google Search pack.** Mockup: `google-mockups/index.html`.
+   **Built 2026-12-18.** A site recipe (`google`, any country domain) adds tools to the results
+   page and leaves the page as Google serves it, AI Overview and ads included. Each tool can be
+   switched off in the page's "Aa" menu, which also lists the hidden sites with "Show again".
+   - Keys: j/k move between results (arrows too, once a result is picked), Enter opens, ⌘Enter
+     opens in a background tab, Escape lets go. Keys are left alone while typing.
+   - Hide a site: a × on the result under the pointer, or x. The result becomes one line with
+     Undo; results from sites hidden before gather at the end behind "Show". The list is kept
+     per person (`google-hidden-sites.ts`).
+   - Peek: space or ⌥-click opens the result in a split on the right. j/k swap the page, Enter
+     keeps it as a tab, Escape closes it.
+   - Searching other sites stays with the search shortcuts (FOR-411); nothing is added to the page.
+
+   Results are found by what stays stable: links holding a heading inside `#search`. In 2026
+   Google wraps links as `/goto?url=<sealed token>` that only its redirect can read, so such a
+   result opens through that redirect and its site is read from the address line (`cite`), the
+   "more from this site" link, or a picture's "from host" text. Checked on a saved real results
+   page (`fleet/research/google/real-check.mjs`): 9 of 9 results found with the right sites.
+   Code: `src/renderer/src/fleet/reading/site-themes/google/`.
+
 4. **Calm social packs:** Facebook, Instagram, X, with Focus hooks.
 5. **Reddit pack.**
 6. **Gmail pack.**
