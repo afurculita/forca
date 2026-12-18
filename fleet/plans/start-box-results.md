@@ -1,0 +1,118 @@
+# Plan: the Start box gets its own results list and agent chip
+
+Status: draft, 2026-12-17. Follow-up to `fleet/plans/launcher-sidebar.md` (steps 1 to 6 are built).
+
+Mockup: tab "D · Start box" in `fleet/plans/launcher-sidebar-mockups/index.html`. This plan builds
+the parts of that mockup that step 2 left out.
+
+## Where we are
+
+Today a click on the Start box opens the focused pane's tab bar "+" menu as a floating menu
+beside the sidebar. That was the quick way: every launch action (open a terminal, a page, a file,
+start an agent) comes from that pane's tab bar (`TabBarProps`), so we borrowed the whole menu.
+
+What the mockup has and we still lack:
+
+- You type in the box itself, and the results show in the sidebar in place of the tree.
+- A row of chips under the box: an agent chip ("✳ Claude ⌄") and one-click kind icons.
+- Agent options (model, effort, own worktree) open as rows inside the list, not as a side menu
+  that covers the main pane.
+
+## What changes for the user
+
+- **The box is a real text field.** ⌘T or a click puts the cursor in it. The tree stays in view
+  while the box is empty. As soon as you type, the results cover the sidebar below the box. Esc
+  clears the text and brings the tree back. Esc on the empty box leaves it and returns focus to
+  where you were.
+- **The line at the foot of the results** says where the selected item goes: "Opens under pnpm
+  dev · ⌥ New room" or "Starts a new room". It is a button too: a click sends the item to a new
+  room.
+- **The chips under the box** are always shown, as in the mockup:
+  - The agent chip shows the default agent, the same one Settings sets. Its menu has the recent
+    setups on top (moved here from the "+" menu), then every agent. Picking an agent changes the
+    default agent in Settings, so the box, ⌥⌘T and every other new-chat button agree. It also
+    changes the "Ask ‹agent›" row and what Enter on the empty box starts.
+  - Kind icons: Terminal, Browser, New Markdown, Open Markdown…, plugin kinds, Mobile emulator.
+    One click opens that kind under the view on screen. Hovering shows the dashed "Lands here"
+    row in the tree. The existing Customize setting still hides and orders them.
+  - ⌘T shows at the end of the row as a hint.
+- **Agent options inline.** An agent row has a ›. → or a click opens its options as rows under
+  it in the same list. ← closes them.
+- **⌘T twice** still opens a terminal under the view on screen.
+
+## How to build it
+
+The trick that keeps this small: the pane's tab bar stays the owner of the launch actions. It
+already mounts for the box's target pane, unseen inside rooms (`StartBoxHiddenStrip`). Instead
+of opening its dropdown, it renders the search field and results with `createPortal` into a slot
+in the sidebar. The React tree stays in the tab bar, so all its actions keep working. The page
+layout puts it in the sidebar.
+
+- `TabBarCreateEntry` (the search field and results) does not need a dropdown around it. Its
+  rows are a plain listbox. So it can render in the sidebar as it is, with a new
+  `layout: 'menu' | 'sidebar'` prop for the narrow width and the foot line.
+- `StartBoxMenuPortal` becomes `StartBoxResultsPortal`: a plain portal into the sidebar slot, no
+  `DropdownMenu`. The window-level key hacks go away: the entry tells the store about ⌥Enter
+  and ⌘Enter through a new `onBeforeOpen(newRoom)` prop.
+- The typed text lives in the start-box store, not only in the entry. If focus moves to another
+  pane while you type, the portal source changes but the text stays.
+- The agent chip and the kind chips render through the same portal, because they also need
+  the tab bar's launch actions (`launchAgentRow`, the create-row actions).
+- Up/Down at the end of the list stops there. Today it jumps into the menu's kind row, which the
+  sidebar does not have.
+
+Upstream files this touches, each needing a row in `fleet/SEAMS.md`:
+`TabBarCreateEntry.tsx` and `TabBarCreateEntryRow.tsx` (layout prop, inline options),
+`tab-bar-surface.tsx` (the new portal), and `TabBarNewTabMenuContent.tsx` (the recents line
+moves out).
+
+## Steps
+
+1. **Results in the sidebar.** Add the sidebar slot to `SidebarStartBox.tsx`, the `layout` prop,
+   and `StartBoxResultsPortal`, behind a new flag `FORCA_START_BOX_OWN_LIST` (same pattern as
+   `start-box-flag.ts`). Esc rules, the text kept in the store, and the foot line.
+2. **Clean up the keys.** Move ⌥Enter, ⌘Enter and the placement note into `onBeforeOpen`. Remove
+   the window capture listeners. Add ⇧Enter: open the selected result in the background, and
+   keep the box open with the cursor in it. Check that ⌘T, ⌘T twice and ⌥ still work.
+3. **Kind chips.** Reuse the icons and actions from `TabBarCreateRowIcons.tsx`, with the dashed
+   row on hover.
+4. **Agent chip.** Its menu holds `StartBoxRecentSetups` and the agent list. A pick writes the
+   Settings default agent (`defaultTuiAgent` in `global-settings-types.ts`). The agent list is
+   already ordered by that setting, so the "Ask ‹agent›" rows and Enter on the empty box follow
+   it with no extra state. Picking a recent setup launches it and does not change the default.
+5. **Agent options inline.** Replace the side submenu (`useEntrySetupSubmenu`,
+   `AgentLaunchSetupButton`) with rows inside the list when `layout` is `'sidebar'`. The tab
+   bar menu keeps its side menu.
+6. **Tests, then flag on.** Update the fixture with the open list, the chips and the inline
+   options. Move `tests/e2e/fleet/start-box.spec.ts` from the menu to the sidebar list. Add:
+   a chip pick changes the Ask row; a kind chip opens a terminal under the view; Esc brings the
+   tree back; ⇧Enter opens a page and the box stays open; inline options start the agent with
+   the chosen model. Then turn the flag on. The floating menu stays only for bot homes and
+   floating panels.
+
+## Risks
+
+- The sidebar is narrow (about 240px). Long file paths and page titles must cut off cleanly.
+  The rows already put the file name first (`FilenameFirstPath`).
+- Focus: the entry's focus hooks (`useTabEntryMenuOpenFocus`, `useTabEntryMenuReturnFocus`)
+  expect a menu. In the sidebar they must return focus to the pane, not to a "+" button.
+- A pane with a bot home or a floating panel shows a different menu today. Those panes keep the
+  floating menu until they get their own check.
+
+## Decisions
+
+Answered by the user on 2026-12-17 and 2026-12-18:
+
+- The agent chip shows and sets the same default agent as Settings, so every new-chat button
+  agrees.
+- Bot homes and floating panels keep the floating menu until they are checked. Every other pane
+  uses the sidebar list once the flag is on.
+- From the search palette chat (`fleet/plans/palette-mockups/`), shared with the Start box:
+  ⇧Enter opens the selected result in the background and focus stays in the box; ⌥Enter stays
+  "new room". Open pages show as results when the typed text matches them; the empty box still
+  shows the tree, never a list of open pages.
+
+## Open questions
+
+1. **Inline agent options (step 5): now or later?** It touches the upstream row code the most.
+   Recommended: build steps 1 to 4 and 6 first, and step 5 last as its own task.

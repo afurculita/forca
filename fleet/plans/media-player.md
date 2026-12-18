@@ -54,6 +54,34 @@ the mini player brings Forca forward, switches to the space, and opens the page 
   that this works in Forca's `<webview>` tabs, and that clicking it focuses the right tab.
 - **Pages that sleep**: a tab that plays sound is already kept awake (`browser-guest-idle-protection.ts`).
 
+## Spike results (LOCAL-386, 2026-12-18)
+
+Tested with Forca's Electron (45.6.1) and Forca's Chromium flags: a window with a `<webview>` tab
+playing a real mp4 file. Scripts and logs: `/tmp/np-spike` (not kept).
+
+| Question                                                                       | Result                                                                                                                                                                              |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Video picture-in-picture from a `<webview>` tab                                | **Works.** `video.requestPictureInPicture()` opened a 476×268 window at the floating window level (layer 3), so it stays over other apps.                                           |
+| Keeps playing when the tab is hidden (another space)                           | **Yes.** With the webview set to `display: none`, the video kept playing in the window.                                                                                             |
+| Document picture-in-picture (our own HTML and controls in the floating window) | **No.** The API exists, but `requestWindow()` fails: "Internal error: no window". Electron does not support it.                                                                     |
+| Mac Now Playing (Control Center) and media keys, Forca as it is today          | **No.** Forca never shows in Now Playing; the Mac kept showing the last app (Crest).                                                                                                |
+| Same, with Chromium feature `HardwareMediaKeyHandling` turned on               | **Works.** Now Playing showed the page's own title and "playing". A pause sent by macOS reached the page's media session `pause` handler. `MediaSessionService` alone does nothing. |
+
+What this means for the build:
+
+- **Step 1 (LOCAL-387)** turns on `HardwareMediaKeyHandling` in `configure-process.ts`
+  (`enable-features`). Then the keyboard and AirPods play/pause keys and Control Center control
+  the page that plays in Forca. Side effect: Forca takes those keys from other apps while it plays.
+- **Mini player (LOCAL-390)**: the video window is Chromium's own picture-in-picture. Its buttons
+  come from the page's media session actions (play, pause, previous, next, seek). Forca adds the
+  missing actions to each page (for example ±10 s on YouTube), so those buttons work everywhere.
+  Our richer controls (speed, subtitles, chapters, ⋯ menu) live in a small Forca window of our
+  own, always on top, that sits next to the video window. The sound pill is the same kind of
+  Forca window.
+- **Not tested yet**: what happens when you click Now Playing in Control Center (likely only
+  brings Forca forward; Forca must then open the playing tab itself), Chromium's "back to tab"
+  button in the video window, and the video window over full-screen apps and on all Mac desktops.
+
 ## Decisions (2026-12-17)
 
 - **Rail: B + A.** The rail shows the video's picture (or album cover) with a red ring that fills

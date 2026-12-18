@@ -36098,7 +36098,7 @@
       "taskPlaceholder": "What are you working on? (optional)",
       "minutesUnit": "min",
       "quietAgents": "Hold agent pings until the break",
-      "quietHint": "An agent asking you something still gets through.",
+      "quietHint": "An agent asking you something shows only as a count on the pill.",
       "start": "Start {{mood}}",
       "breakLabel": "Break",
       "breakOver": "Break is over",
@@ -36193,7 +36193,9 @@
       "soundRain": "Rain",
       "soundBrown": "Brown noise",
       "soundWhite": "White noise",
-      "volume": "Volume"
+      "volume": "Volume",
+      "questionsWaiting": "Agents asking you something: {{number}}",
+      "kindQuestion": "asks you something"
     },
     "video": {
       "open": "Video panel: summary, transcript, notes (⌥R)",

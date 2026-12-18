@@ -3,7 +3,8 @@
 Status: built 2026-12-17, steps 1 to 6 (Forca Tasks LOCAL-319 to LOCAL-324). Two differences
 from this text: the box opens the tab bar's "+" menu beside the sidebar instead of its own results
 list in place of the tree, so there is no agent chip yet and the recent setups sit at the top of that
-menu's agent rows; and the recent setups are kept in local storage, not in Settings.
+menu's agent rows; and the recent setups are kept in local storage, not in Settings. The
+follow-up that adds the own results list and the agent chip is `fleet/plans/start-box-results.md`.
 
 Mockup: `fleet/plans/launcher-sidebar-mockups/index.html`. Open it in a browser. Tab "D · Start
 box" is the chosen design. Tabs A to C are the options we did not pick. When this text and the
