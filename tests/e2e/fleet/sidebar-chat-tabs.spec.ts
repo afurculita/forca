@@ -8,6 +8,7 @@ import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-probes/store'
 import { turnSpacesOn } from './spaces-e2e-setup'
+import { startAgentFromStartBox } from './start-box-e2e'
 
 // Forca fork only: in one-space-at-a-time mode, the chat you are in shows as active in the Chats
 // list, and a page a plain chat (not a room) opened shows under that chat's row.
@@ -52,11 +53,7 @@ test('the open chat is active in the sidebar, and a page a plain chat opened sit
     await turnSpacesOn(orcaPage)
 
     // A native chat, picked as a plain chat before its first message.
-    await orcaPage.getByTestId('sidebar-start-box').click()
-    await orcaPage
-      .getByRole('menuitem', { name: /^Claude(?:\s|$)/ })
-      .first()
-      .click({ force: true })
+    await startAgentFromStartBox(orcaPage)
     const chatBox = orcaPage.locator('[data-native-chat-root="true"]').last().getByRole('textbox')
     await expect(chatBox).toBeVisible(T)
     // New chats start as rooms; this one is picked as a plain chat.

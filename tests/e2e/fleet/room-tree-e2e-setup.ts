@@ -5,6 +5,7 @@ import path from 'node:path'
 import { promisify } from 'node:util'
 import { expect, type Locator, type Page } from '@stablyai/playwright-test'
 import { turnSpacesOn } from './spaces-e2e-setup'
+import { startAgentFromStartBox } from './start-box-e2e'
 
 // Shared by the room tree specs (fleet/plans/room-tree.md). A fake `claude`
 // (claude-prompts-stub.cjs) answers "Stub reply."; no model is called.
@@ -37,11 +38,7 @@ export async function startChat(orcaPage: Page, as: 'room' | 'chat'): Promise<Ch
     })
   }, wrapperPath)
   await turnSpacesOn(orcaPage)
-  await orcaPage.getByTestId('sidebar-start-box').click()
-  await orcaPage
-    .getByRole('menuitem', { name: /^Claude(?:\s|$)/ })
-    .first()
-    .click({ force: true })
+  await startAgentFromStartBox(orcaPage)
   const chatBox = orcaPage.locator('[data-native-chat-root="true"]').last().getByRole('textbox')
   await expect(chatBox).toBeVisible(T)
   if (as === 'chat') {

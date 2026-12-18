@@ -175,8 +175,7 @@ test("a room's right side shows the path to its view instead of a tab strip", as
     await head.locator('[data-room-view-add]').click()
     // The header's + aims the sidebar Start box (fleet/plans/launcher-sidebar.md).
     await orcaPage
-      .getByRole('menu')
-      .last()
+      .getByTestId('start-box-kinds')
       .getByRole('button', { name: 'New Browser Tab', exact: true })
       .first()
       .click()
@@ -332,8 +331,7 @@ test("a room's keys follow its tree and history, and closing a view shows its pa
     await head.locator('[data-room-view-add]').click()
     // The header's + aims the sidebar Start box (fleet/plans/launcher-sidebar.md).
     await orcaPage
-      .getByRole('menu')
-      .last()
+      .getByTestId('start-box-kinds')
       .getByRole('button', { name: 'New Terminal', exact: true })
       .first()
       .click()
@@ -388,8 +386,7 @@ test('views opened from a tab outside any chat sit under it in the Tabs list', a
     await orcaPage.locator(`[data-forca-open-tab-add="${terminal}"]`).click()
     // The sidebar Start box opens aimed at the row (fleet/plans/launcher-sidebar.md).
     await orcaPage
-      .getByRole('menu')
-      .last()
+      .getByTestId('start-box-kinds')
       .getByRole('button', { name: 'New Browser Tab', exact: true })
       .first()
       .click()
@@ -504,8 +501,7 @@ test('Ask about this on a root view, then Let it act moves its tree into the cha
   await orcaPage.locator(`[data-forca-open-tab-add="${terminal}"]`).click()
   // The sidebar Start box opens aimed at the row (fleet/plans/launcher-sidebar.md).
   await orcaPage
-    .getByRole('menu')
-    .last()
+    .getByTestId('start-box-kinds')
     .getByRole('button', { name: 'New Browser Tab', exact: true })
     .first()
     .click()
@@ -660,8 +656,7 @@ test("+ › New page in a room's header opens the page inside the room", async (
     await head.locator('[data-room-view-add]').click()
     // The header's + aims the sidebar Start box (fleet/plans/launcher-sidebar.md).
     await orcaPage
-      .getByRole('menu')
-      .last()
+      .getByTestId('start-box-kinds')
       .getByRole('button', { name: 'New Browser Tab', exact: true })
       .first()
       .click()

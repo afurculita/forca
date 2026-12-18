@@ -19,7 +19,10 @@ type StartBoxState = {
   target: string | null
   /** ⌥ is held: a new view starts a new room. */
   alt: boolean
-  /** Own results list (fleet/plans/start-box-results.md): type in the box, results in the sidebar. */
+  /**
+   * Own results list (fleet/plans/start-box-results.md): type in the box, results in the sidebar.
+   * On by default since step 6; '0' under OWN_LIST_KEY turns it off and brings the floating menu back.
+   */
   ownList: boolean
   /** The layer over the sidebar where the pane's search field and results show (own list only). */
   listSlot: HTMLElement | null
@@ -31,9 +34,9 @@ const OWN_LIST_KEY = 'forca.startBox.ownList.v1'
 
 function readOwnList(): boolean {
   try {
-    return window.localStorage.getItem(OWN_LIST_KEY) === '1'
+    return window.localStorage.getItem(OWN_LIST_KEY) !== '0'
   } catch {
-    return false
+    return true
   }
 }
 
@@ -58,7 +61,7 @@ export function setStartBoxOwnList(on: boolean): void {
   useStartBox.setState({ ownList: on })
 }
 
-// e2e tests turn the own list on the same way a user would, without a restart.
+// e2e tests that check the floating menu's own rows turn the list off, without a restart.
 Object.assign(window, { __forcaStartBox: { setOwnList: setStartBoxOwnList } })
 
 export function setStartBoxListSlot(listSlot: HTMLElement | null): void {

@@ -34,9 +34,6 @@ test('start box agent chip: shows the Settings default agent, and a pick changes
   await waitForSessionReady(orcaPage)
   await turnSpacesOn(orcaPage)
   await orcaPage.evaluate(async () => {
-    ;(
-      window as unknown as { __forcaStartBox: { setOwnList: (on: boolean) => void } }
-    ).__forcaStartBox.setOwnList(true)
     await window.__store!.getState().updateSettings({ defaultTuiAgent: 'claude' })
   })
   const savedDefault = () =>

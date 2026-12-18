@@ -1,8 +1,9 @@
 # Plan: the Start box gets its own results list and agent chip
 
-Status: draft, 2026-12-17. Follow-up to `fleet/plans/launcher-sidebar.md` (steps 1 to 6 are built).
-Step 5 is built first (the user's call, 2026-12-18). It works in today's menu, so it does not wait
-for step 1.
+Status: built, 2026-12-18 (steps 1 to 6). Follow-up to `fleet/plans/launcher-sidebar.md`. Step 5
+was built first (the user's call, 2026-12-18). The own list is on by default;
+`localStorage['forca.startBox.ownList.v1'] = '0'` (or `window.__forcaStartBox.setOwnList(false)`)
+brings the floating menu back.
 
 Mockup: tab "D · Start box" in `fleet/plans/launcher-sidebar-mockups/index.html`. This plan builds
 the parts of that mockup that step 2 left out.
@@ -118,12 +119,19 @@ moves out).
    box menu turns on; `AgentLaunchSetupSubmenu` then renders `AgentLaunchSetupInline` instead of
    the side menu. It covers both the typed results and the agent rows of the empty menu. The tab
    bar menu (bot homes, floating panels) keeps its side menu.
-6. **Tests, then flag on.** Update the fixture with the open list, the chips and the inline
-   options. Move `tests/e2e/fleet/start-box.spec.ts` from the menu to the sidebar list. Add:
-   a chip pick changes the Ask row; a kind chip opens a terminal under the view; Esc brings the
-   tree back; ⇧Enter opens a page and the box stays open; inline options start the agent with
-   the chosen model. Then turn the flag on. The floating menu stays only for bot homes and
-   floating panels.
+6. **Tests, then flag on (built 2026-12-18).** The list is on by default: `readOwnList()` in
+   `start-box-store.ts` now reads any value but '0' as on. `tests/e2e/fleet/start-box.spec.ts`
+   moved to the list: opening and Esc, where a view lands (kind chips, ⌥), ⌘T, typed text, and
+   the inline options, which now pick Sonnet and check the new chat's model pill says so. One test still
+   checks ⇧Enter in the floating menu, which bot homes and floating panels keep. The kind chips,
+   the agent chip and the list itself already had their tests (steps 1 to 4). Shared helpers in
+   `tests/e2e/fleet/start-box-e2e.ts`: `fillStartBox`, `startAgentFromStartBox` (used by the
+   chat and room specs that started Claude from the menu) and `switchStartBoxToMenu`. Upstream's
+   `openNewTabMenu` helper turns the list off first, since those tests check the menu's own rows.
+   `start-box-room.spec.ts` uses the kind chips. Fixture: `StartBoxChips.fixture.tsx` (empty box,
+   typed text, agent menu); the open list itself needs a live tab bar, so the e2e tests cover it.
+   Typed text in the tests is filled, not typed key by key: a page that just opened can take the
+   keyboard for a moment and drop a key.
 
 ## Risks
 
