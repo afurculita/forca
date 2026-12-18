@@ -28,6 +28,8 @@ type StartBoxState = {
   listSlot: HTMLElement | null
   /** The text typed in the box's search field; kept so an open in the background keeps it. */
   query: string
+  /** ⌘J popped the box out wide over the main pane (fleet/plans/command-box.md, step 5). */
+  wide: boolean
 }
 
 const OWN_LIST_KEY = 'forca.startBox.ownList.v1'
@@ -47,7 +49,8 @@ export const useStartBox = create<StartBoxState>(() => ({
   alt: false,
   ownList: readOwnList(),
   listSlot: null,
-  query: ''
+  query: '',
+  wide: false
 }))
 
 /** Turns the own results list on or off; kept across restarts. Off by default until step 6. */
@@ -133,7 +136,7 @@ export function openStartBox(target: string | null = null): boolean {
     const active = document.activeElement
     focusBeforeOpen = active instanceof HTMLElement && active !== document.body ? active : null
   }
-  useStartBox.setState({ groupId, target, alt: false, query: '' })
+  useStartBox.setState({ groupId, target, alt: false, query: '', wide: false })
   setStartBoxInChild(false)
   return true
 }
@@ -154,9 +157,16 @@ export function openStartBoxInChild(place?: ChildPlace): boolean {
 
 export function closeStartBox(): void {
   setStartBoxInChild(false)
-  const { groupId, target, alt, query } = useStartBox.getState()
-  if (groupId !== null || target !== null || alt || query !== '') {
-    useStartBox.setState({ groupId: null, target: null, alt: false, query: '' })
+  const { groupId, target, alt, query, wide } = useStartBox.getState()
+  if (groupId !== null || target !== null || alt || query !== '' || wide) {
+    useStartBox.setState({ groupId: null, target: null, alt: false, query: '', wide: false })
+  }
+}
+
+/** The open box drawn wide over the main pane, or back in the sidebar. Same box, same text. */
+export function setStartBoxWide(wide: boolean): void {
+  if (useStartBox.getState().wide !== wide) {
+    useStartBox.setState({ wide })
   }
 }
 
@@ -262,6 +272,11 @@ function takeNewTerminal(): boolean {
   const { anchor, groupId, alt } = useStartBox.getState()
   if (!FORCA_START_BOX_IN_SIDEBAR || !anchor) {
     return false
+  }
+  // ⌘T in the wide box puts it back in the sidebar, text and all.
+  if (groupId !== null && useStartBox.getState().wide) {
+    setStartBoxWide(false)
+    return true
   }
   if (groupId === null) {
     if (!startBoxPaneFor(null)) {

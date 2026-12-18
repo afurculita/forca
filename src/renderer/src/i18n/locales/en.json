@@ -38899,7 +38899,11 @@
         "remove": "Leave out the terminal output"
       },
       "sendRefused": "{{name}} can’t take a message right now",
-      "sendRefusedDetail": "Your message is still in the box. Try again once its agent is running."
+      "sendRefusedDetail": "Your message is still in the box. Try again once its agent is running.",
+      "wide": {
+        "close": "Back to the sidebar (Esc)",
+        "open": "Wide box (⌘J)"
+      }
     },
     "devPill": {
       "building": "building…",
