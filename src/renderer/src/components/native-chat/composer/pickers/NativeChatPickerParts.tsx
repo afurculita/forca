@@ -61,6 +61,8 @@ export function PickerListbox({
     const launch = anchor.closest('[data-agent-launch-card]')
     let disposed = false
     let seq = 0
+    // Forca fork: the Start box's chat input sits at the top of the sidebar, so its menus open below.
+    const below = anchor.closest('[data-composer-menus-below]') !== null
     // autoUpdate also follows moves with no resize or scroll, like dragging the floating panel.
     const stopAutoUpdate = autoUpdate(anchor, floating, () => {
       seq = seq + 1
@@ -70,7 +72,8 @@ export function PickerListbox({
         strategy: 'fixed',
         // Why: a launch card opens near the window's top, so its prompt has little room above.
         placement:
-          room && document.documentElement.clientHeight - room.bottom > room.top
+          below ||
+          (room && document.documentElement.clientHeight - room.bottom > room.top)
             ? 'bottom-start'
             : 'top-start',
         middleware: [

@@ -11,6 +11,7 @@ import { noteStartBoxPick, setStartBoxListSlot, useStartBox } from './start-box-
 import { START_BOX_LIST_ATTR } from './start-box-keys'
 import { CommandBoxSigilLine } from '../command-box/CommandBoxSigilLine'
 import { useCommandBoxEntry } from '../command-box/command-box-entry-row'
+import { CommandBoxComposer } from '../command-box/CommandBoxComposer'
 
 type Place = { root: HTMLElement; top: number; left: number; width: number; room: number }
 
@@ -76,10 +77,13 @@ export function StartBoxListLayer({ where }: { where: string | null }): React.JS
         maxHeight: typed ? place.room : undefined
       }}
     >
+      {commandBox ? <CommandBoxComposer /> : null}
       <div
         ref={slotRef}
         className={cn(
           SLOT_CLASS,
+          // The chat input above is the text field: the plain one stays mounted, out of sight.
+          commandBox && '[&_.tab-entry-omnibox]:sr-only! [&_.tab-entry-omnibox]:border-b-0',
           // The empty box shows no results: the tree below stays in view.
           !typed &&
             '[&_#tab-create-entry-results]:hidden [&_.tab-entry-omnibox]:border-b-0 [&_[role=status]]:hidden'
