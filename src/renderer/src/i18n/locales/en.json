@@ -38858,6 +38858,17 @@
       "command": "Dev: {{name}}",
       "commandDescription": "A dev tool for the local page on screen.",
       "verb": "dev"
+    },
+    "forcaUrl": {
+      "chatGone": "This chat is gone",
+      "terminalClosed": "This terminal is closed",
+      "taskGone": "This task is gone",
+      "workspaceGone": "This workspace is gone",
+      "fileGone": "This file is gone",
+      "fileNoWorkspace": "No workspace holds this file",
+      "noWorkspace": "Open a workspace first",
+      "placeGone": "This place is gone",
+      "invalid": "This link doesn’t go anywhere in Forca"
     }
   },
   "projectSetup": {
