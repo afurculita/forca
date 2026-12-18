@@ -66,6 +66,10 @@ export type SmartRoutes = {
   meetings: boolean
   /** Ask Haiku about unsure links: sends the address and page title (step 7, off by default). */
   haiku: boolean
+  /** Sign-in returns, task links and preview deploys (link-routing-next.md, step 6). */
+  signIn: boolean
+  tasks: boolean
+  previews: boolean
 }
 
 const ALL_SMART: SmartRoutes = {
@@ -83,7 +87,10 @@ const ALL_SMART: SmartRoutes = {
   slackApp: true,
   profile: true,
   meetings: true,
-  haiku: false
+  haiku: false,
+  signIn: true,
+  tasks: true,
+  previews: true
 }
 
 /** An app that sent links lately, for the rule form and Try a link. */
@@ -142,7 +149,10 @@ const SavedSchema = lazyZodSchema(() => {
         slackApp: z.boolean(),
         profile: z.boolean(),
         meetings: z.boolean(),
-        haiku: z.boolean()
+        haiku: z.boolean(),
+        signIn: z.boolean(),
+        tasks: z.boolean(),
+        previews: z.boolean()
       })
       .partial()
       .catch({}),

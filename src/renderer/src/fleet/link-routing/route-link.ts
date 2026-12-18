@@ -16,6 +16,7 @@ import type { LinkReason, LinkRoute, RouteSettings } from './link-route-types'
 import { matchForgeLink, shortBranch, type ForgeMatch, type ForgeRepo } from './forge-link'
 import { forgeAction, type LinkAction } from './link-actions'
 import { handoffFor } from './link-handoff'
+import { moreSureRoute } from './route-sure-more'
 import { firstMatchingRule, type LinkRule, type LinkSenderClue } from './link-rules'
 import { useLinkRouting } from './link-routing-store'
 import { findOpenTab, findPrintedLink, type OpenTab, type PrintedLink } from './same-address'
@@ -325,6 +326,7 @@ async function sureRoute(
   }
   return (
     (smart.agentLinks ? agentRoute(state, url, isLocalPage) : null) ??
-    (smart.forge ? await forgeRoute(state, url) : null)
+    (smart.forge ? await forgeRoute(state, url) : null) ??
+    moreSureRoute(state, url, smart)
   )
 }

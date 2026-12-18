@@ -78,7 +78,10 @@ export const getLinksSettingsEntriesByKey = createLocalizedCatalog(
           ...translateSearchKeyword('fleet.linkRouting.settings.searchTracking', 'tracking'),
           ...translateSearchKeyword('fleet.linkRouting.settings.searchShortLink', 'short link'),
           ...translateSearchKeyword('fleet.linkRouting.settings.searchProfile', 'profile'),
-          ...translateSearchKeyword('fleet.linkRouting.settings.searchCalendar', 'calendar')
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchCalendar', 'calendar'),
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchSignIn', 'sign in'),
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchTask', 'task'),
+          ...translateSearchKeyword('fleet.linkRouting.settings.searchPreview', 'preview deploy')
         ]
       },
       haiku: {

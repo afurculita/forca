@@ -52,7 +52,14 @@ const RecordsSchema = lazyZodSchema(() => {
     z.object({ clue: z.literal('last-link') }),
     z.object({ clue: z.literal('app'), app: z.enum(['zoom', 'figma', 'slack']) }),
     z.object({ clue: z.literal('meeting') }),
-    z.object({ clue: z.literal('meeting-event'), title: z.string(), space: z.string() })
+    z.object({ clue: z.literal('meeting-event'), title: z.string(), space: z.string() }),
+    z.object({
+      clue: z.literal('preview'),
+      branch: z.string().nullable(),
+      number: z.number().nullable()
+    }),
+    z.object({ clue: z.literal('task'), task: z.string() }),
+    z.object({ clue: z.literal('sign-in'), site: z.string() })
   ])
   const record = z.object({
     id: z.string(),

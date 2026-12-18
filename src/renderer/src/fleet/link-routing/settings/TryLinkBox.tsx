@@ -10,6 +10,7 @@ import { HANDOFF_APP_NAMES, prepareLink } from '../link-handoff'
 import type { LinkRoute } from '../link-route-types'
 import { routeLink } from '../route-link'
 import { signedInProfile } from '../link-profile'
+import { meetingSpaceFor } from '../link-meeting-space'
 import { NO_SENDER, SenderSelect } from './AddRuleForm'
 
 /**
@@ -25,6 +26,8 @@ type Tried = {
   cleaned: string | null
   /** The one profile signed in to the site, when the link would open a new tab there. */
   profile: string | null
+  /** A call whose calendar event names a project: that project opens too. */
+  meeting: { title: string; space: string } | null
 } | null
 
 /** A web address Forca would route: http(s), with a host that looks like a site. */
@@ -84,16 +87,35 @@ function ProfileLine({ profile }: { profile: string | null }): React.JSX.Element
   ) : null
 }
 
+function MeetingLine({
+  meeting
+}: {
+  meeting: { title: string; space: string } | null
+}): React.JSX.Element | null {
+  const t = useTranslate()
+  return meeting ? (
+    <p className="text-muted-foreground">
+      {t(
+        'fleet.linkRouting.try.meeting',
+        'Its calendar event “{{title}}” names {{space}}, so that project opens too',
+        meeting
+      )}
+    </p>
+  ) : null
+}
+
 function TryResult({
   route,
   workspace,
   cleaned,
-  profile
+  profile,
+  meeting
 }: {
   route: LinkRoute | null
   workspace: string | null
   cleaned: string | null
   profile: string | null
+  meeting: { title: string; space: string } | null
 }): React.JSX.Element {
   const t = useTranslate()
   const fallbackSetting = useLinkRouting((state) => state.fallback)
@@ -131,6 +153,7 @@ function TryResult({
         {t('fleet.linkRouting.try.goesTo', 'Goes to {{place}}', { place: where })}
       </p>
       <p className="text-muted-foreground">{linkReasonText(t, route.reason)}</p>
+      <MeetingLine meeting={meeting} />
       <ProfileLine profile={profile} />
       <CleanedLine cleaned={cleaned} />
     </div>
@@ -173,11 +196,15 @@ export function TryLinkBox(): React.JSX.Element {
     // As a landing does: only a new tab picks a profile; an open tab or an app keeps its own.
     const newTab = !route || (route.kind === 'tab' && !route.tabId)
     const profile = newTab ? await signedInProfile(cleaned) : null
+    // As a landing does: a call link also opens the project its calendar event names.
+    const call = route?.reason.clue === 'meeting' || (route?.kind === 'app' && route.app === 'zoom')
+    const meeting = call ? await meetingSpaceFor(cleaned).catch(() => null) : null
     setTried({
       route,
       workspace: workspaceText(route),
       cleaned: cleaned === withScheme ? null : cleaned,
-      profile: profile?.label ?? null
+      profile: profile?.label ?? null,
+      meeting: meeting ? { title: meeting.title, space: meeting.spaceName } : null
     })
     setBusy(false)
   }
@@ -238,6 +265,7 @@ export function TryLinkBox(): React.JSX.Element {
             workspace={tried.workspace}
             cleaned={tried.cleaned}
             profile={tried.profile}
+            meeting={tried.meeting}
           />
         ) : null}
       </div>
