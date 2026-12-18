@@ -20,6 +20,8 @@ import {
 } from './app-rail-list-state'
 import { ActivityRailButton } from './ActivityRailButton'
 import { RevealCurrentRailButton } from './RevealCurrentRailButton'
+// Forca fork: the rail's now playing picture.
+import { ForcaNowPlayingRailButton } from '@/fleet/now-playing/NowPlayingRailButton'
 import { WorkspaceBoardRailButton } from './WorkspaceBoardRailButton'
 import { isWorkspaceBoardAvailable } from '../../../../shared/settings/workspace-board-availability'
 import {
@@ -403,6 +405,8 @@ export function AppRail({
           )}
         </div>
         <div className="flex flex-col items-center gap-3.5">
+          {/* Forca fork: what plays in any space (fleet/plans/media-player.md). */}
+          <ForcaNowPlayingRailButton />
           {revealCurrentShown ? (
             <RevealCurrentRailButton tabStop={tabStopItem === 'revealCurrent'} />
           ) : null}
