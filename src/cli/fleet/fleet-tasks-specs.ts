@@ -172,6 +172,7 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
       'orca fleet-tasks import --tracker local --source <repoId> --file tasks.json'
     ],
     notes: [
+      'The file may be {"tasks": [...], "features": [{"key": "f1", "name": "Search", "description": "..."}]}. A task\'s "feature" names one of them by key, or a feature already in the project by name. A feature with the same name as one in the project is reused, so running a file twice makes no copies. Features are made only when the whole file is fine.',
       'The file is a JSON list of tasks (or {"tasks": [...]}). Each task: {"title" (required), "key", "body", "status", "assignee", "labels": [...], "priority", "due": "YYYY-MM-DD", "goal", "blocked", "from", "waitsOn": [...], "createdAt", "doneAt", "updatedAt", "comments": [{"body", "at", "author"}]}.',
       'Status, priority and goal match by name or id. "key" is your own id for the item; "from" and "waitsOn" take another item\'s key, a task key like FOR-12, or a forca-task:/// link.',
       'Times are a day like 2025-03-14 or an ISO time. Without "updatedAt", a task with "createdAt" gets its latest date (created, closed or last comment) as its last change.',
