@@ -157,7 +157,8 @@ test('links land quietly with a count on the dock, and unsure links wait in Unso
     await rows.first().hover()
     await rows.first().getByRole('button', { name: 'Move to a workspace' }).click()
     await orcaPage
-      .getByRole('menuitem', { name: /quietly/ })
+      .getByTestId('fleet-link-move-picker')
+      .getByRole('option', { name: /quietly/ })
       .first()
       .click()
     await expect.poll(() => hasTab(other, second)).toBe(true)

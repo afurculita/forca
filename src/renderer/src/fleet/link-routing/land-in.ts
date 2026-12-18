@@ -12,7 +12,7 @@ import type { LinkProfile } from './link-profile'
 import type { LinkRule, LinkSenderClue } from './link-rules'
 import { ruleMatchText } from './link-reason-text'
 import { showLearnedChip } from './LinkLearnedChip'
-import { moveLinkTo, place, recentPlaces } from './link-moves'
+import { moveLinkTo, place } from './link-moves'
 import {
   landingOfTab,
   pageNow,
@@ -256,7 +256,6 @@ function showLandingChip(
     spaceColor: space ? (spaceLooks(space)?.color ?? null) : null,
     reason: landing.reason,
     backTo: landing.before && movedAway ? place(state, landing.before) : null,
-    recent: recentPlaces(state, worktreeId, landing.before),
     onUndo: canUndo ? () => undoLanding(landing, late) : null,
     onMove: landing.created ? (target) => moveLanding(landing, target) : null,
     later: late ? { text: laterText(landing) } : null

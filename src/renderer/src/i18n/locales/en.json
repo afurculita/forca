@@ -36213,18 +36213,6 @@
       "prevHit": "Previous match",
       "nextHit": "Next match",
       "backToNow": "Back to now",
-      "mapTitle": "The whole video: key points, notes and matches",
-      "askQuote": "About “{{quote}}” ({{time}}): ",
-      "quoteSaved": "Saved to notes",
-      "quoteCopied": "Copied",
-      "quoteNote": "Save as note",
-      "quoteCopy": "Copy quote",
-      "quoteAsk": "Ask",
-      "filterAll": "All",
-      "filterKey": "Key moments",
-      "filterNotes": "My notes",
-      "followTitle": "Show the sentence being said big",
-      "follow": "Follow",
       "noNotes": "Notes you take here stay with this video.",
       "deleteNote": "Delete note",
       "copyTranscript": "Copy transcript",
@@ -37897,7 +37885,6 @@
         "error": "Investigate in a new chat"
       },
       "unsorted": {
-        "moveTo": "Move to",
         "from": "from {{app}}",
         "move": "Move to a workspace",
         "remove": "Remove",
@@ -37951,6 +37938,15 @@
         "paletteDescription": "Where links from other apps went, your link rules by space, and a box to try a link.",
         "paletteVerbRules": "link rules",
         "paletteVerbRouting": "link routing"
+      },
+      "picker": {
+        "find": "Find a space or workspace…",
+        "none": "No space or workspace matches “{{query}}”",
+        "matches": "Matches",
+        "moreMatches_one": "{{count}} more. Type more to narrow.",
+        "moreMatches_other": "{{count}} more. Type more to narrow.",
+        "moreAll_one": "{{count}} more. Type to find it.",
+        "moreAll_other": "{{count}} more. Type to find them."
       }
     },
     "wrongWorkspace": {
@@ -38577,10 +38573,7 @@
     "noTabStrip": {
       "add": "Open something here",
       "split": "Split right",
-      "close": "Close (⌘W)",
-      "more": "More",
-      "thisPane": "This pane",
-      "rename": "Tab name"
+      "close": "Close (⌘W)"
     }
   },
   "projectSetup": {

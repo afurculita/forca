@@ -3,7 +3,7 @@ import { openOutsideLink } from '../browser/sidebar-tabs/open-tabs'
 import type { LinkSender } from '../../../../shared/fleet/link-routing'
 import { showHandoffChip } from './LinkHandoffChip'
 import { showUnsortedChip } from './LinkUnsortedChip'
-import { moveUnsortedTo, place, recentPlaces } from './link-moves'
+import { moveUnsortedTo, place } from './link-moves'
 import { HANDOFF_APP_NAMES, prepareLink } from './link-handoff'
 import { errorAction, type LinkAction } from './link-actions'
 import { askHaikuLater, type UnsureLanding } from './link-haiku-ask'
@@ -58,7 +58,6 @@ async function landUnsure(
     showUnsortedChip({
       site: siteOf(url),
       here: before ? place(state, before) : null,
-      recent: recentPlaces(state, before, null),
       onOpenHere: () => void openUnsortedHere(id),
       onMove: (target) => moveUnsortedTo(id, target)
     })
