@@ -12,6 +12,8 @@ import type {
   SettingsRenderContext
 } from './page/settings-render-context'
 import { useTranslate } from '../../i18n/use-translate'
+// Forca fork: in a Settings tab the address follows the section (fleet/plans/forca-urls.md).
+import { useSettingsTabAddress } from '@/fleet/forca-url/page-tab/settings-tab-context'
 
 function Settings(): React.JSX.Element {
   const t = useTranslate()
@@ -22,6 +24,7 @@ function Settings(): React.JSX.Element {
   const terminal = useSettingsTerminalModel(model, navigation)
   useSettingsRepoScrollEffects(model, interactions, navigation, terminal)
   const actions = useSettingsNavigationActions(model, interactions)
+  useSettingsTabAddress(model.activeSectionId)
 
   if (!model.settings) {
     return renderSettingsLoading(interactions, t)

@@ -166,7 +166,7 @@ export function BrowserPageViewportOverlays({
           }}
         />
       ) : null}
-      <ForcaPageInTab url={browserTab.url} />
+      <ForcaPageInTab url={browserTab.url} pageId={browserTab.id} />
       {isBlankTab ? (
         <BrowserNewTabPage
           worktreeId={worktreeId}
