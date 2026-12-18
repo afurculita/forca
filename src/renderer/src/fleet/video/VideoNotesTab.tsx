@@ -1,7 +1,8 @@
 // Forca fork: the video panel's Notes tab (fleet/plans/youtube.md, steps 1 and 6). A note is taken
 // at the moment the video is at, shown at the start of the box; Enter saves it. "With the frame"
 // saves a picture of the video with it and stays as the person left it. Notes sit on the same time
-// column as the Summary outline. Notes and frames stay per video on this machine.
+// column as the Summary outline. Notes and frames stay per video on this machine. N anywhere in the
+// panel starts a note; a click on a note's text edits it (Enter saves, Esc leaves it as it was).
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
@@ -34,6 +35,8 @@ export function VideoNotesTab({
   const notes = useVideoNotes((s) => s.notes[videoId] ?? NO_NOTES)
   const add = useVideoNotes((s) => s.add)
   const remove = useVideoNotes((s) => s.remove)
+  const edit = useVideoNotes((s) => s.edit)
+  const [editing, setEditing] = useState<{ id: string; text: string } | null>(null)
   const [draft, setDraft] = useState('')
   // The time is caught when typing starts, so a slow note keeps its moment.
   const [at, setAt] = useState<number | null>(null)
@@ -118,7 +121,10 @@ export function VideoNotesTab({
       </div>
       {sorted.length === 0 ? (
         <p className="m-0 mt-3 text-muted-foreground">
-          {t('fleet.video.noNotes', 'Notes you take here stay with this video.')}
+          {t(
+            'fleet.video.noNotesKey',
+            'Notes you take here stay with this video. Press N anywhere in the panel to add one.'
+          )}
         </p>
       ) : (
         <ul className="m-0 mt-4 flex list-none flex-col gap-3 p-0">
@@ -132,9 +138,46 @@ export function VideoNotesTab({
               >
                 <VideoTime pageId={pageId} seconds={note.t} />
                 <div className="min-w-0 flex-1">
-                  {note.text ? (
-                    <div className="leading-[20px] whitespace-pre-wrap">{note.text}</div>
-                  ) : null}
+                  {editing?.id === note.id ? (
+                    <textarea
+                      data-video-note-edit=""
+                      autoFocus
+                      value={editing.text}
+                      rows={Math.min(8, Math.max(2, editing.text.split('\n').length))}
+                      onChange={(event) => setEditing({ id: note.id, text: event.target.value })}
+                      onBlur={() => {
+                        edit(videoId, note.id, editing.text.trim())
+                        setEditing(null)
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' && !event.shiftKey) {
+                          event.preventDefault()
+                          event.currentTarget.blur()
+                        } else if (event.key === 'Escape') {
+                          event.preventDefault()
+                          event.stopPropagation()
+                          setEditing(null)
+                        }
+                      }}
+                      className="block w-full resize-none rounded-md border border-input bg-transparent px-1.5 py-1 text-[13px] leading-[20px] outline-none focus:border-ring"
+                    />
+                  ) : (
+                    <div
+                      data-video-note-text=""
+                      role="button"
+                      tabIndex={0}
+                      title={t('fleet.video.noteEditHint', 'Click to edit')}
+                      onClick={() => setEditing({ id: note.id, text: note.text })}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter') {
+                          setEditing({ id: note.id, text: note.text })
+                        }
+                      }}
+                      className={`cursor-text rounded leading-[20px] whitespace-pre-wrap hover:bg-muted ${note.text ? '' : 'text-muted-foreground'}`}
+                    >
+                      {note.text || (frame ? '' : t('fleet.video.noteEmpty', 'Add words…'))}
+                    </div>
+                  )}
                   {frame ? (
                     <img
                       data-video-note-image=""

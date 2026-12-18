@@ -13,7 +13,7 @@ import { closeVideo } from './video-actions'
 import { hideVideoSidebar } from './video-place'
 import { VideoPlaceMenu } from './VideoPlaceMenu'
 import { VideoFloatingCard } from './VideoFloatingCard'
-import { VideoSideOverlay } from './VideoSideOverlay'
+import { VideoSideOverlay, YoutubeListButton } from './VideoSideOverlay'
 import { useYoutubeSide } from './video-youtube-side'
 import {
   useVideoLayout,
@@ -77,25 +77,53 @@ function ResizeEdge({ below = false }: { below?: boolean }): React.JSX.Element {
 export function PanelBody({
   pageId,
   session,
-  inSidebar = false
+  inSidebar = false,
+  wide = false
 }: {
   pageId: string
   session: VideoSession
   /** In the right sidebar, closing hides the sidebar; the video stays open there. */
   inSidebar?: boolean
+  /** Below the video: two columns, Summary or Notes on the left and the transcript on the right,
+   * each kept to a readable width. */
+  wide?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const tab = useVideo((s) => s.tab)
   const setTab = useVideo((s) => s.setTab)
   const notes = useVideoNotes((s) => s.notes[session.videoId]?.length ?? 0)
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
+  const [sideScroller, setSideScroller] = useState<HTMLDivElement | null>(null)
   const { info, transcript } = session
+  // Wide: the transcript has its own column, so the tabs are Summary and Notes.
+  const shown = wide && tab === 'transcript' ? 'summary' : tab
   const chapters = (info?.chapters.length ? info.chapters : session.summary?.chapters) ?? []
   const tabs: [VideoTab, string, number][] = [
     ['summary', t('fleet.video.summary', 'Summary'), 0],
     ['transcript', t('fleet.video.transcript', 'Transcript'), 0],
     ['notes', t('fleet.video.notes', 'Notes'), notes]
   ]
+  const shownTabs = wide ? tabs.filter(([id]) => id !== 'transcript') : tabs
+  const transcriptBody = (column: HTMLDivElement | null): React.JSX.Element =>
+    transcript.state === 'ready' && info ? (
+      <VideoTranscriptTab
+        pageId={pageId}
+        info={info}
+        lines={transcript.lines}
+        chapters={chapters}
+        points={session.summary?.points ?? NO_POINTS}
+        scroller={column}
+      />
+    ) : (
+      <p
+        data-video-transcript-state={transcript.state}
+        className="m-0 text-[13px] text-muted-foreground"
+      >
+        {transcript.state === 'loading'
+          ? t('fleet.video.reading', 'Reading the video…')
+          : t('fleet.video.noTranscript', 'No transcript for this video.')}
+      </p>
+    )
   const copies: CopyChoice[] = []
   if (info && transcript.state === 'ready') {
     copies.push(
@@ -118,8 +146,27 @@ export function PanelBody({
       text: () => notesMarkdown(info, useVideoNotes.getState().notes[session.videoId] ?? [])
     })
   }
+  // N anywhere in the panel (outside a text box) starts a note at the moment the video is at.
+  const noteKey = (event: React.KeyboardEvent<HTMLDivElement>): void => {
+    const target = event.target instanceof Element ? event.target : null
+    if (
+      event.key.toLowerCase() !== 'n' ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.altKey ||
+      target?.closest('input, textarea, [contenteditable="true"]')
+    ) {
+      return
+    }
+    event.preventDefault()
+    setTab('notes')
+    const root = event.currentTarget
+    requestAnimationFrame(() =>
+      root.querySelector<HTMLTextAreaElement>('[data-video-note-input]')?.focus()
+    )
+  }
   return (
-    <>
+    <div className="contents" onKeyDown={noteKey}>
       <div className="flex items-start gap-2 px-3 pt-3">
         <div className="min-w-0 flex-1">
           <div className="line-clamp-2 text-[13px] leading-snug font-semibold" title={info?.title}>
@@ -136,6 +183,7 @@ export function PanelBody({
             </div>
           ) : null}
         </div>
+        <YoutubeListButton />
         <VideoPlaceMenu />
         <button
           type="button"
@@ -156,16 +204,16 @@ export function PanelBody({
         />
       ) : null}
       <div role="tablist" className="mt-1 flex gap-0.5 border-b border-border px-2">
-        {tabs.map(([id, label, count]) => (
+        {shownTabs.map(([id, label, count]) => (
           <button
             key={id}
             type="button"
             role="tab"
             data-video-tab={id}
-            aria-selected={tab === id}
+            aria-selected={shown === id}
             onClick={() => setTab(id)}
             className={
-              tab === id
+              shown === id
                 ? '-mb-px border-b-2 border-foreground px-2 py-1.5 text-[12.5px] font-medium text-foreground'
                 : '-mb-px border-b-2 border-transparent px-2 py-1.5 text-[12.5px] text-muted-foreground hover:text-foreground'
             }
@@ -177,34 +225,27 @@ export function PanelBody({
           </button>
         ))}
       </div>
-      <div
-        ref={setScroller}
-        data-video-scroller=""
-        className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto px-3.5 py-3.5"
-      >
-        {tab === 'summary' ? <VideoSummaryTab pageId={pageId} session={session} /> : null}
-        {tab === 'transcript' ? (
-          transcript.state === 'ready' && info ? (
-            <VideoTranscriptTab
-              pageId={pageId}
-              info={info}
-              lines={transcript.lines}
-              chapters={chapters}
-              points={session.summary?.points ?? NO_POINTS}
-              scroller={scroller}
-            />
-          ) : (
-            <p
-              data-video-transcript-state={transcript.state}
-              className="m-0 text-[13px] text-muted-foreground"
-            >
-              {transcript.state === 'loading'
-                ? t('fleet.video.reading', 'Reading the video…')
-                : t('fleet.video.noTranscript', 'No transcript for this video.')}
-            </p>
-          )
+      <div className="flex min-h-0 flex-1">
+        <div
+          ref={setScroller}
+          data-video-scroller=""
+          className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto px-3.5 py-3.5"
+        >
+          <div className={wide ? 'mx-auto max-w-[640px]' : undefined}>
+            {shown === 'summary' ? <VideoSummaryTab pageId={pageId} session={session} /> : null}
+            {shown === 'transcript' ? transcriptBody(scroller) : null}
+            {shown === 'notes' ? <VideoNotesTab pageId={pageId} videoId={session.videoId} /> : null}
+          </div>
+        </div>
+        {wide ? (
+          <div
+            ref={setSideScroller}
+            data-video-transcript-column=""
+            className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto border-l border-border px-3.5 py-3.5"
+          >
+            <div className="mx-auto max-w-[680px]">{transcriptBody(sideScroller)}</div>
+          </div>
         ) : null}
-        {tab === 'notes' ? <VideoNotesTab pageId={pageId} videoId={session.videoId} /> : null}
       </div>
       {info ? (
         <div className="flex items-center gap-1 border-t border-border px-2.5 py-2">
@@ -218,11 +259,11 @@ export function PanelBody({
             <span className="truncate">{t('fleet.video.askBox', 'Ask about this video')}</span>
           </button>
           <FocusButton />
-          {transcript.state === 'ready' ? <LanguageButton /> : null}
+          {transcript.state === 'ready' ? <LanguageButton videoId={session.videoId} /> : null}
           <CopyMenu choices={copies} />
         </div>
       ) : null}
-    </>
+    </div>
   )
 }
 
@@ -297,7 +338,7 @@ export function VideoPanel({ pageId }: { pageId: string }): React.JSX.Element | 
       }
     >
       <ResizeEdge below={docked === 'below'} />
-      <PanelBody pageId={pageId} session={session} />
+      <PanelBody pageId={pageId} session={session} wide={docked === 'below'} />
     </div>,
     shell
   )

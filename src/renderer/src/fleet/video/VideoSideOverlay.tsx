@@ -1,11 +1,10 @@
 // Forca fork: the video tools drawn over YouTube's own sidebar (fleet/plans/youtube.md, "Where the
-// tools show"). A switch on top flips between the tools and YouTube's column (up next, playlist);
-// with YouTube's column showing, a small "Video tools" button stays in its top corner.
+// tools show"). A button in the panel's header (YoutubeListButton) shows YouTube's column again
+// (up next, playlist); with it showing, a small "Video tools" button stays in its top corner.
+import { ListVideo } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
+import { useVideoSettings } from './video-settings'
 import { useYoutubeSideTab, type YoutubeSide } from './video-youtube-side'
-
-const SWITCH =
-  'rounded-md px-2 py-0.5 text-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 export function VideoSideOverlay({
   side,
@@ -21,7 +20,6 @@ export function VideoSideOverlay({
   const t = useTranslate()
   const tab = useYoutubeSideTab((s) => s.tab)
   const setTab = useYoutubeSideTab((s) => s.setTab)
-  const tools = t('fleet.video.sideTools', 'Video tools')
   if (tab === 'youtube') {
     return (
       <div
@@ -34,7 +32,7 @@ export function VideoSideOverlay({
           onClick={() => setTab('tools')}
           className="pointer-events-auto rounded-full border border-border bg-popover px-3 py-1 text-[12px] text-popover-foreground shadow-md hover:bg-accent hover:text-accent-foreground"
         >
-          {tools}
+          {t('fleet.video.sideTools', 'Video tools')}
         </button>
       </div>
     )
@@ -48,28 +46,30 @@ export function VideoSideOverlay({
       style={{ left: side.left, top: side.top, width: side.width, height: side.height }}
       className="absolute z-10 flex flex-col overflow-hidden rounded-xl border border-border bg-background text-foreground"
     >
-      <div role="tablist" className="flex gap-1 px-3 pt-2">
-        <button
-          type="button"
-          role="tab"
-          aria-selected
-          data-video-side-tab="tools"
-          className={`${SWITCH} bg-secondary font-medium text-foreground`}
-        >
-          {tools}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={false}
-          data-video-side-tab="youtube"
-          onClick={() => setTab('youtube')}
-          className={`${SWITCH} text-muted-foreground hover:bg-accent hover:text-accent-foreground`}
-        >
-          {t('fleet.video.sideYoutube', 'YouTube')}
-        </button>
-      </div>
       {children}
     </div>
+  )
+}
+
+/** In the panel's header while the tools cover YouTube's column: show that column again. */
+export function YoutubeListButton(): React.JSX.Element | null {
+  const t = useTranslate()
+  const place = useVideoSettings((s) => s.place)
+  const setTab = useYoutubeSideTab((s) => s.setTab)
+  if (place !== 'youtube') {
+    return null
+  }
+  const label = t('fleet.video.sideYoutubeList', "Show YouTube's list")
+  return (
+    <button
+      type="button"
+      data-video-side-tab="youtube"
+      aria-label={label}
+      title={label}
+      onClick={() => setTab('youtube')}
+      className="rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+    >
+      <ListVideo className="size-3.5" aria-hidden />
+    </button>
   )
 }

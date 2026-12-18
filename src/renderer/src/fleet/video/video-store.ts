@@ -21,6 +21,8 @@ export type VideoSession = {
   /** The summary came after the panel showed: its parts fade in. */
   summaryLate: boolean
   summarizing: boolean
+  /** The last try to sum it up gave nothing; the panel says so and offers "Try again". */
+  summaryFailed?: boolean
 }
 
 export const VIDEO_PANEL_MIN_WIDTH = 280

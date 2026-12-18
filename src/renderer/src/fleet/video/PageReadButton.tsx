@@ -2,7 +2,7 @@
 // video page it is ▶︎ and opens the video panel; elsewhere it is reading mode's 📖. ⌥R does the
 // same as the button. The video panel is drawn from here so it lives exactly as long as its page,
 // and so do the watching tools (sponsor skip, speed per channel, Focus).
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { TvMinimalPlay } from 'lucide-react'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
@@ -13,7 +13,10 @@ import { ReadingAddressButton } from '../reading/ReadingAddressButton'
 import { SiteThemeButton } from '../reading/site-themes/SiteThemeButton'
 import { useSiteThemePage } from '../reading/site-themes/use-site-theme-page'
 import { checkVideo, closeVideo, openVideo, toggleVideoFor } from './video-actions'
+import { introLabelFor } from './video-button-label'
+import { appLanguageName } from './video-languages'
 import { useVideoSidebarShown } from './video-place'
+import { useSummaryKept } from './video-saved'
 import { useVideoSettings } from './video-settings'
 import { useVideo } from './video-store'
 import { useVideoWatch } from './video-watch'
@@ -78,6 +81,20 @@ function VideoAddressButton({ pageId, videoId }: { pageId: string; videoId: stri
   const label = open
     ? t('fleet.video.leave', 'Close the video panel (⌥R)')
     : t('fleet.video.open', 'Video panel: summary, transcript, notes (⌥R)')
+  // Words beside the icon while the panel is closed: "Summary ready" when one is kept, else
+  // "Summary" on the first few videos. No model call either way.
+  const ai = useVideoSettings((s) => s.ai)
+  const [intro] = useState(() => introLabelFor(videoId))
+  const kept = useSummaryKept(videoId, appLanguageName())
+  const ready = ai && kept
+  const words =
+    open || !ai
+      ? null
+      : ready
+        ? t('fleet.video.buttonReady', 'Summary ready')
+        : intro
+          ? t('fleet.video.buttonIntro', 'Summary')
+          : null
   return (
     <span className="relative inline-flex">
       <Tooltip>
@@ -90,8 +107,14 @@ function VideoAddressButton({ pageId, videoId }: { pageId: string; videoId: stri
             aria-label={label}
             aria-pressed={open}
             onClick={() => toggleVideoFor(pageId, videoId)}
+            className={words ? 'w-auto gap-1 px-1.5' : undefined}
           >
             <TvMinimalPlay aria-hidden className="size-3.5" />
+            {words ? (
+              <span data-video-button-words="" className="text-[11.5px] font-medium">
+                {words}
+              </span>
+            ) : null}
           </Button>
         </TooltipTrigger>
         <TooltipContent side="bottom" sideOffset={6}>
@@ -141,7 +164,7 @@ export function PageReadButton({
   return (
     <>
       <SiteThemeButton pageId={browserPageId} url={url} />
-      <VideoAddressButton pageId={browserPageId} videoId={videoId} />
+      <VideoAddressButton key={videoId} pageId={browserPageId} videoId={videoId} />
       <VideoPanel pageId={browserPageId} />
       <VideoHoverCard pageId={browserPageId} />
     </>

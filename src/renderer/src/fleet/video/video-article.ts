@@ -1,8 +1,7 @@
 // Forca fork: the transcript read like an article (fleet/plans/youtube.md, "Transcript as an
 // article"). Caption pieces are joined into sentences and the sentences into paragraphs under the
 // video's chapters. A sentence that starts inside a caption line gets a time from how far into
-// the line it starts, so jumps and the "words said so far" underline land close. Pure: lines in,
-// sentences and paragraphs out.
+// the line it starts, so jumps land close. Pure: lines in, sentences and paragraphs out.
 import type { VideoChapter } from '../../../../shared/fleet/video/video-time'
 import type { VideoLine, VideoPoint } from '../../../../shared/fleet/video/video-summary'
 
@@ -234,16 +233,4 @@ export function keySentences(
     }
   }
   return found
-}
-
-/** How many characters of a sentence are said at `seconds`, cut at a word end. */
-export function saidChars(sentence: VideoSentence, seconds: number): number {
-  const span = sentence.end - sentence.t
-  if (seconds <= sentence.t || span <= 0) {
-    return seconds >= sentence.end ? sentence.text.length : 0
-  }
-  const share = Math.min(1, (seconds - sentence.t) / span)
-  const at = Math.round(sentence.text.length * share)
-  const space = sentence.text.indexOf(' ', at)
-  return space === -1 ? sentence.text.length : space
 }

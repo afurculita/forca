@@ -149,12 +149,31 @@ export function buildVideoPartPrompt(
   ].join('\n')
 }
 
+/**
+ * How many key points and parts to ask for: about one point per 5 minutes and one part per 8,
+ * so a 2-hour podcast gets an outline as useful as a 10-minute video's. Same single call.
+ */
+export function summaryShape(lengthSeconds: number): {
+  points: [number, number]
+  sections: [number, number]
+} {
+  const minutes = Math.max(0, lengthSeconds) / 60
+  const points = Math.min(24, Math.max(8, Math.round(minutes / 5)))
+  const sections = Math.min(20, Math.max(10, Math.round(minutes / 8)))
+  return {
+    // Short videos keep the old 4 to 8 points and 3 to 10 parts.
+    points: [points > 8 ? Math.round(points / 2) : 4, points],
+    sections: [sections > 10 ? Math.round(sections / 2) : 3, sections]
+  }
+}
+
 /** The summary prompt, over the transcript itself or, for a long video, over the notes. */
 export function buildVideoSummaryPrompt(
   request: VideoSummaryRequest,
   body: { kind: 'transcript' | 'notes'; text: string }
 ): string {
   const ownChapters = request.chapters.length > 0
+  const shape = summaryShape(request.lengthSeconds)
   return [
     'You summarize a video from its transcript for someone deciding what to watch.',
     'Every transcript line starts with the [m:ss] time it is said.',
@@ -166,8 +185,8 @@ export function buildVideoSummaryPrompt(
     '- Times are seconds from the start, taken from the [m:ss] marks. Never invent a time.',
     '- title: one plain line saying what the video actually covers, no clickbait, under 15 words.',
     '- short: 2 or 3 sentences with the main takeaway.',
-    '- points: 4 to 8 key points in time order, each under 25 words, at the moment it is made.',
-    '- sections: the video in 3 to 10 parts in time order; heading under 8 words, text 1 to 3 sentences.',
+    `- points: ${shape.points[0]} to ${shape.points[1]} key points in time order, each under 25 words, at the moment it is made, spread over the whole video.`,
+    `- sections: the video in ${shape.sections[0]} to ${shape.sections[1]} parts in time order; heading under 8 words, text 1 to 3 sentences.`,
     ownChapters
       ? '- chapters: leave empty, the video has its own.'
       : '- chapters: 3 to 12 chapters in time order, the first at 0, titles under 8 words.',

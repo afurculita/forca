@@ -20,11 +20,16 @@ const EMPTY: Entry = { texts: {}, failed: {}, busy: false }
 
 export const useVideoTranslations = create<{
   byKey: Record<string, Entry>
+  /** Videos the person asked to translate in this run: only these make model calls. */
+  allowed: Record<string, true>
   patch: (key: string, change: (entry: Entry) => Entry) => void
+  allow: (videoId: string) => void
 }>((set) => ({
   byKey: {},
+  allowed: {},
   patch: (key, change) =>
-    set((state) => ({ byKey: { ...state.byKey, [key]: change(state.byKey[key] ?? EMPTY) } }))
+    set((state) => ({ byKey: { ...state.byKey, [key]: change(state.byKey[key] ?? EMPTY) } })),
+  allow: (videoId) => set((state) => ({ allowed: { ...state.allowed, [videoId]: true } }))
 }))
 
 /** The lines kept from an earlier run, by index. */
@@ -83,20 +88,24 @@ async function translateBatch(
 
 /**
  * Translations of the transcript's lines by index, filling in around where the video plays; null
- * when translation is off (or the AI parts are).
+ * when translation is off (or the model parts are). Lines kept from before show at once. New lines
+ * are asked for only once the person asked to translate this video (`allowed`) or translated it
+ * before: picking a language is remembered, but it never starts calls on another video by itself.
+ * `waiting` is true when there is a language but this video waits for that click.
  */
 export function useLineTranslations(
   pageId: string,
   videoId: string,
   lines: readonly VideoLine[],
   now: number
-): Record<number, string> | null {
+): { texts: Record<number, string> | null; waiting: boolean } {
   const ai = useVideoSettings((s) => s.ai)
   const code = useVideoSettings((s) => s.translateTo)
   const language = ai ? videoLanguage(code) : null
   const key = language ? `${videoId}:${language.code}` : ''
   const entry = useVideoTranslations((s) => (key ? s.byKey[key] : undefined))
   const busy = entry?.busy === true
+  const allowed = useVideoTranslations((s) => s.allowed[videoId] === true)
   // Step by tens of lines: a new batch is only worth checking for as the video moves on.
   const anchor = Math.floor(Math.max(0, lineAt(lines, now)) / 10) * 10
   const english = language?.english ?? ''
@@ -112,6 +121,10 @@ export function useLineTranslations(
         patch(key, () => ({ ...EMPTY, texts }))
       }
     }
+    const kept = useVideoTranslations.getState().byKey[key]
+    if (!allowed && Object.keys(kept?.texts ?? {}).length === 0) {
+      return
+    }
     const batch = nextBatch(
       useVideoTranslations.getState().byKey[key] ?? EMPTY,
       lines.length,
@@ -120,6 +133,10 @@ export function useLineTranslations(
     if (batch) {
       void translateBatch(key, pageId, videoId, english, lines, batch.start, batch.end)
     }
-  }, [key, busy, anchor, lines, pageId, videoId, english])
-  return language ? (entry?.texts ?? {}) : null
+  }, [key, busy, allowed, anchor, lines, pageId, videoId, english])
+  const texts = entry?.texts ?? {}
+  return {
+    texts: language ? texts : null,
+    waiting: language !== null && !allowed && Object.keys(texts).length === 0
+  }
 }

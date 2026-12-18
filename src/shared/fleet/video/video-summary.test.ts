@@ -4,6 +4,7 @@ import {
   buildVideoSummaryPrompt,
   compactLines,
   splitTranscript,
+  summaryShape,
   type VideoSummaryRequest
 } from './video-summary'
 import { parseVideoSummary } from './video-summary-check'
@@ -80,6 +81,14 @@ describe('prompts', () => {
       { t: 0, text: 'Hello and welcome back. Today:' },
       { t: 10, text: 'neural networks. Let us start.' }
     ])
+  })
+})
+
+describe('summaryShape', () => {
+  it('keeps short videos as they were and grows with length, up to a cap', () => {
+    expect(summaryShape(10 * 60)).toEqual({ points: [4, 8], sections: [3, 10] })
+    expect(summaryShape(2 * 3600)).toEqual({ points: [12, 24], sections: [8, 15] })
+    expect(summaryShape(6 * 3600)).toEqual({ points: [12, 24], sections: [10, 20] })
   })
 })
 

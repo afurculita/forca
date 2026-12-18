@@ -1,7 +1,8 @@
 // Forca fork: params for `fleetVideo.summarize` (the video panel's AI summary) and
 // `fleetVideo.findMoments` ("Find a moment" in its transcript search), and `fleetVideo.segments`
 // (sponsor skip), `fleetVideo.translate` and `fleetVideo.comments` (step 5),
-// `fleetVideo.readHidden` and `fleetVideo.playlist` (step 6).
+// `fleetVideo.readHidden` and `fleetVideo.playlist` (step 6), and `fleetVideo.notesRead` /
+// `fleetVideo.notesWrite` (notes in a file per video).
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import {
@@ -106,4 +107,19 @@ export const FleetVideoPlaylistParams = lazyZodSchema(() =>
       .min(2)
       .max(VIDEO_PLAYLIST_MAX)
   })
+)
+
+const note = () =>
+  z.object({
+    id: z.string().min(1).max(100),
+    t: seconds,
+    text: z.string().max(20_000),
+    at: z.number().min(0)
+  })
+
+/** `fleetVideo.notesRead` and `fleetVideo.notesWrite`: a video's notes kept in a file. */
+export const FleetVideoNotesReadParams = lazyZodSchema(() => z.object({ videoId: videoId() }))
+
+export const FleetVideoNotesWriteParams = lazyZodSchema(() =>
+  z.object({ videoId: videoId(), notes: z.array(note()).max(5000) })
 )

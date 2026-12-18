@@ -18,7 +18,7 @@ import {
 } from './video-guest-scripts'
 import { appLanguageName } from './video-languages'
 import { hideVideoSidebar, showVideoSidebar, videoSidebarShown } from './video-place'
-import { keepSummary, savedSummary } from './video-saved'
+import { keepSummary, savedSummary, useVideoNotes } from './video-saved'
 import { useVideoSettings } from './video-settings'
 import { useVideo } from './video-store'
 import { toVideoInfo, toVideoLines, type VideoInfo } from './video-transcript'
@@ -101,9 +101,22 @@ export async function requestSummary(
 
 async function summarize(pageId: string, info: VideoInfo, lines: VideoLine[]): Promise<void> {
   const { update } = useVideo.getState()
-  update(pageId, info.videoId, { summarizing: true })
+  update(pageId, info.videoId, { summarizing: true, summaryFailed: false })
   const summary = await requestSummary(pageId, info, lines)
-  update(pageId, info.videoId, { summarizing: false, ...(summary ? { summary } : {}) })
+  update(pageId, info.videoId, {
+    summarizing: false,
+    summaryFailed: !summary,
+    ...(summary ? { summary } : {})
+  })
+}
+
+/** "Try again" after a summary that failed: one more call, only on the person's click. */
+export function retrySummary(pageId: string): void {
+  const session = useVideo.getState().open[pageId]
+  if (!session?.info || session.transcript.state !== 'ready' || session.summarizing) {
+    return
+  }
+  void summarize(pageId, session.info, session.transcript.lines)
 }
 
 /** Reads the video on the page into its panel: facts first, then the transcript, then the summary. */
@@ -124,6 +137,8 @@ async function loadVideo(pageId: string): Promise<void> {
     summaryLate: false,
     summarizing: false
   })
+  // Notes from the video's file (the localStorage copy shows until it arrives).
+  void useVideoNotes.getState().loadFile(info.videoId)
   const lines = info.hasCaptions
     ? toVideoLines(await runInVideoPage(pageId, VIDEO_TRANSCRIPT_SCRIPT, TRANSCRIPT_TIMEOUT_MS))
     : []

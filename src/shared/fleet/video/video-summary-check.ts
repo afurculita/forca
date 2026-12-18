@@ -4,8 +4,9 @@
 import type { VideoChapter } from './video-time'
 import type { VideoPoint, VideoSection, VideoSummary } from './video-summary'
 
-const MAX_POINTS = 10
-const MAX_SECTIONS = 12
+// As many as summaryShape asks for on the longest videos.
+const MAX_POINTS = 24
+const MAX_SECTIONS = 20
 const MAX_CHAPTERS = 30
 const TEXT_CHARS = 400
 const SHORT_CHARS = 900

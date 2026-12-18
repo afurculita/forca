@@ -4,6 +4,7 @@
 import { Check, Copy, Focus, Languages } from 'lucide-react'
 import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
+import { useVideoTranslations } from './video-translations'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -43,7 +44,7 @@ export function FocusButton(): React.JSX.Element {
 
 /** A translated line under each transcript line, in the language picked here. AI, so it goes with
  * the AI parts. */
-export function LanguageButton(): React.JSX.Element | null {
+export function LanguageButton({ videoId }: { videoId: string }): React.JSX.Element | null {
   const t = useTranslate()
   const ai = useVideoSettings((s) => s.ai)
   const code = useVideoSettings((s) => s.translateTo)
@@ -51,7 +52,13 @@ export function LanguageButton(): React.JSX.Element | null {
   if (!ai) {
     return null
   }
-  const pick = (next: string | null) => useVideoSettings.getState().set({ translateTo: next })
+  // Picking a language is the click that translates this video.
+  const pick = (next: string | null): void => {
+    useVideoSettings.getState().set({ translateTo: next })
+    if (next) {
+      useVideoTranslations.getState().allow(videoId)
+    }
+  }
   const label = language
     ? t('fleet.video.translatedTo', 'Translate: {{language}}', { language: language.native })
     : t('fleet.video.translate', 'Translate')
