@@ -1,0 +1,68 @@
+import { useRef, useState } from 'react'
+import { DropdownMenuContent } from '@/components/ui/dropdown-menu'
+import type { WorkspacePort } from '../../../../../shared/workspace/ports/workspace-ports'
+import type { FleetBuildStatus } from '../../../../../shared/fleet/build-status'
+import type { DevServer } from './use-dev-server'
+import type { ServerTerminal } from './use-server-terminal'
+import { DevPanelHeader } from './DevPanelHeader'
+import { DevPanelSearch } from './DevPanelSearch'
+import { DevPanelSwitches } from './DevPanelSwitches'
+import { DevPanelTiles } from './DevPanelTiles'
+import { DevPanelFooter } from './DevPanelFooter'
+
+// Forca fork (fleet/plans/dev-pill.md, step 2): the dev panel under the pill. It replaces the old
+// badge menu and is still a `role="menu"`, so the keyboard and the tools' menu items work as before.
+
+type Props = {
+  url: string
+  browserTabId: string
+  browserPageId: string
+  worktreeId: string
+  server: DevServer
+  port: WorkspacePort
+  terminal: ServerTerminal | null
+  restartPtyId: string | null
+  buildStatus: FleetBuildStatus | null
+}
+
+/** Mounted only while the panel is open, so the search starts empty each time. */
+function DevPanelBody(
+  props: Props & { searchRef: React.RefObject<HTMLInputElement | null> }
+): React.JSX.Element {
+  const [query, setQuery] = useState('')
+  const searching = query.trim() !== ''
+  return (
+    <>
+      <DevPanelHeader {...props} />
+      <DevPanelSearch value={query} onChange={setQuery} inputRef={props.searchRef} />
+      {searching ? null : <DevPanelSwitches browserPageId={props.browserPageId} />}
+      <DevPanelTiles {...props} query={query} />
+      <DevPanelFooter
+        browserTabId={props.browserTabId}
+        browserPageId={props.browserPageId}
+        worktreeId={props.worktreeId}
+        buildFailed={props.buildStatus?.state === 'error'}
+      />
+    </>
+  )
+}
+
+export function DevPanel(props: Props): React.JSX.Element {
+  const searchRef = useRef<HTMLInputElement>(null)
+  return (
+    <DropdownMenuContent
+      align="end"
+      side="bottom"
+      sideOffset={6}
+      className="w-[392px] p-2.5"
+      data-forca-dev-panel=""
+      // Typing goes straight into the search.
+      onOpenAutoFocus={(event) => {
+        event.preventDefault()
+        searchRef.current?.focus()
+      }}
+    >
+      <DevPanelBody {...props} searchRef={searchRef} />
+    </DropdownMenuContent>
+  )
+}

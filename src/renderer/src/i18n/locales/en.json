@@ -38745,6 +38745,17 @@
       "requestsUndo": "Remove the headers and flags",
       "togglesTip": "This tab is shown as: {{list}}.",
       "togglesUndo": "Turn the page toggles off"
+    },
+    "devPanel": {
+      "search": "Search dev tools",
+      "searchHint": "Search dev tools…",
+      "lessMotion": "Less motion",
+      "noCache": "No cache",
+      "language": "Language",
+      "noMatch": "No dev tool matches “{{query}}”",
+      "look": "Look & debug",
+      "change": "Change & test",
+      "share": "Share"
     }
   },
   "projectSetup": {
