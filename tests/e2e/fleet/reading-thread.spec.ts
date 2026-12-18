@@ -120,6 +120,29 @@ async function scrollViewTo(view: Locator, n: number, at: number): Promise<void>
   await expect.poll(async () => Math.abs((await offset(view, n)) - at)).toBeLessThanOrEqual(2)
 }
 
+/**
+ * Waits until the view has not scrolled for 300 ms. A summary jump scrolls smoothly and then puts
+ * its block right when the scroll ends (reading-anchor.ts); a test scroll made before that would be
+ * undone by it.
+ */
+async function scrollSettled(view: Locator): Promise<void> {
+  await view.locator('[data-reading-scroller]').evaluate(
+    (node) =>
+      new Promise<void>((resolve) => {
+        let timer = window.setTimeout(done, 300)
+        function onScroll(): void {
+          window.clearTimeout(timer)
+          timer = window.setTimeout(done, 300)
+        }
+        function done(): void {
+          node.removeEventListener('scroll', onScroll)
+          resolve()
+        }
+        node.addEventListener('scroll', onScroll)
+      })
+  )
+}
+
 async function shot(orca: Page, name: string): Promise<void> {
   if (SCREENSHOTS) {
     await orca.screenshot({ path: path.join(SCREENSHOTS, name) })
@@ -210,6 +233,7 @@ test('a Hacker News thread reads as a calm comment tree', async ({ orcaPage }) =
     await shot(orcaPage, 'thread-hn-planned-top.png')
     await bullets.nth(1).click()
     await expect.poll(() => offset(view, 18), { timeout: 5000 }).toBeLessThan(60)
+    await scrollSettled(view)
     expect(await offset(view, 18)).toBeGreaterThanOrEqual(0)
 
     // Folding a branch by its line keeps the comment in place; "N replies" opens it again.
