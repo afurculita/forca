@@ -7,6 +7,7 @@ import { CALM_SITES } from '../../../../../../shared/fleet/focus/calm-rules'
 import { setCalmSite, useCalmOn } from '../../../focus/calm-store'
 import type { SiteLook } from '../site-look'
 import { useSocialPages } from './social-page'
+import { XMuteRows } from './XMuteRows'
 import {
   SOCIAL_SITE_TOOLS,
   SOCIAL_TOOL_DEFAULTS,
@@ -76,6 +77,7 @@ export function SocialToolRows({
           />
         </label>
       ))}
+      {site === 'x' ? <XMuteRows /> : null}
       {calmSite ? (
         <label className="flex items-center justify-between gap-3 text-xs">
           <span>{t('fleet.siteTheme.social.calm', 'Calm: cover the feed with a search box')}</span>

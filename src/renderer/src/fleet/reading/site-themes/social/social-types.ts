@@ -68,6 +68,12 @@ export type SocialWords = {
   /** "{{count}}-post thread" */
   threadLine: string
   readThread: string
+  /** Quiet replies (FOR-456): a reply X boosts because the account pays. */
+  paidReply: string
+  /** Quiet replies (FOR-456): a reply of only emoji or one or two short words. */
+  shortReply: string
+  /** Mute words (FOR-456): "Muted: {{entry}}" */
+  muted: string
 }
 
 /** The home feed's Following switch: already on, a tab to press, or an address to go to. */
