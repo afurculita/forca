@@ -21,6 +21,8 @@ import { displayableFaviconUrl } from '../../../../../../shared/browser/browser-
 import { formatBrowserPaletteUrl } from '@/lib/browser/palette/browser-palette-search'
 import { isClipboardTextByteLengthOverLimit } from '../../../../../../shared/clipboard/clipboard-text'
 import { translate } from '@/i18n/i18n'
+// Forca fork: forca:// addresses go to Forca (fleet/plans/forca-urls.md).
+import { typedForcaAddress } from '@/fleet/forca-url/go/typed-forca-address'
 
 export const MAX_BROWSER_ADDRESS_BAR_SUGGESTIONS = 8
 export const BROWSER_ADDRESS_BAR_QUERY_MAX_BYTES = 2 * 1024
@@ -175,6 +177,10 @@ function buildSuggestionRows({
   inline = null
 }: BrowserAddressBarSuggestionInput): BrowserAddressBarSuggestion[] {
   if (isBrowserAddressBarQueryTooLarge(value)) {
+    return []
+  }
+  // Forca fork: Enter takes a forca:// address to Forca; no row may turn it into a web search.
+  if (typedForcaAddress(value)) {
     return []
   }
   const trimmed = value.trim()
