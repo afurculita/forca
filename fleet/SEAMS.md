@@ -1264,3 +1264,13 @@ The menu bar (tray) menu says Forca, lists the chats that need you (a click open
 | --- | --- | --- |
 | `src/renderer/src/components/browser-pane/assemble-chrome/address-bar/BrowserAddressBar.tsx` | Import, and in `submitTypedValue` a `goToTypedForcaAddress(value)` check before `onSubmit()` that puts the page address back | Re-add the check before `onSubmit()`; without it a forca:// address becomes a web search. |
 | `src/renderer/src/components/browser-pane/assemble-chrome/address-bar/browser-address-bar-suggestions.ts` | Import, and `buildSuggestionRows` returns no rows for a forca:// address | Re-add the early return. |
+
+## forca:// pages as tabs: hosting (FOR-428, fleet/plans/forca-urls.md step 7)
+
+| Upstream file | Our change | If it conflicts |
+| --- | --- | --- |
+| `src/renderer/src/components/browser-pane/assemble-chrome/browser-page-viewport-overlays.tsx` | Import, and `<ForcaPageInTab url={browserTab.url} />` just before the New Browser Tab page | Re-add the line; it draws nothing for web pages. |
+| `src/renderer/src/store/slices/browser/pages/browser-page-records.ts` | Import, and `normalizeBrowserTitle` returns `forcaTabPageTitle(url)` first | Re-add the early return, or the tab is called "New Tab". |
+| `src/renderer/src/store/slices/browser/pages/browser-page-state-actions.ts` | Import, and `setBrowserPageUrl` returns early when `keepsForcaPageAddress(...)` | Re-add the early return, or the blank webview blanks the address. |
+| `src/renderer/src/components/browser-pane/host-guest/lifecycle/browser-page-webview-navigation-handlers.ts` | Import, and the URL commit returns `false` when `keepsForcaPageAddress(...)` | Re-add the check after the Chromium error page check. |
+| `src/renderer/src/components/browser-pane/host-guest/lifecycle/browser-page-webview-loading-handlers.ts` | Import, and the stop-loading update returns `{ loading: false }` when `keepsForcaPageAddress(...)` | Re-add the check after `activeLoadFailureRef.current = null`. |

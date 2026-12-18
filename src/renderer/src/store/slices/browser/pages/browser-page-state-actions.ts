@@ -2,6 +2,8 @@ import { redactBrowserMetadata } from '#shared/browser/browser-metadata-redactio
 import { discardKagiPrivateInitialNavigation } from '@/lib/kagi-private-initial-navigation'
 import type { BrowserSlice } from '../browser-slice-contract'
 import type { AppState, AppStoreGet, AppStoreSet } from '../../../types'
+// Forca fork: a forca:// page tab keeps its address (fleet/plans/forca-urls.md).
+import { keepsForcaPageAddress } from '@/fleet/forca-url/page-tab/forca-page-tab'
 import {
   assignBrowserPageLoadingOwner,
   preserveBrowserPageLoadingOwner,
@@ -202,6 +204,9 @@ export function createBrowserPageStateActions(
     setBrowserPageUrl: (pageId, url, options) => {
       discardKagiPrivateInitialNavigation(pageId)
       const nextUrl = normalizeUrl(url)
+      if (keepsForcaPageAddress(findPage(get().browserPagesByWorkspace, pageId)?.url, nextUrl)) {
+        return
+      }
       if (nextUrl !== 'about:blank' && nextUrl !== ORCA_BROWSER_BLANK_URL) {
         const currentPage = findPage(get().browserPagesByWorkspace, pageId)
         if (currentPage) {

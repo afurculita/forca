@@ -1,4 +1,9 @@
 import { cachedBrowserGuestMetadata } from '@/lib/browser/guest/browser-guest-metadata-cache'
+// Forca fork: forca:// page tabs (fleet/plans/forca-urls.md).
+import {
+  keepsForcaPageAddress,
+  lastKnownForcaPageUrl
+} from '@/fleet/forca-url/page-tab/forca-page-tab-store'
 import type { Dispatch, MutableRefObject, RefObject, SetStateAction } from 'react'
 import {
   normalizeBrowserNavigationUrl,
@@ -111,6 +116,10 @@ export function createBrowserPageWebviewLoadingHandlers({
       }
     }
     activeLoadFailureRef.current = null
+    // Forca fork: the blank webview under a forca:// page never blanks the tab's address.
+    if (keepsForcaPageAddress(lastKnownForcaPageUrl(browserTabId), browserModelUrl)) {
+      return { loading: false }
+    }
     const normalizedUrl = normalizeBrowserNavigationUrl(browserModelUrl) ?? browserModelUrl
     const urlChanged = lastKnownWebviewUrlRef.current !== normalizedUrl
     lastKnownWebviewUrlRef.current = normalizedUrl
