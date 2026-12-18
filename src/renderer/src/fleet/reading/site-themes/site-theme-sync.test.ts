@@ -23,12 +23,15 @@ describe('site theme table', () => {
     // A table sent over IPC keeps every recipe but the general one.
     expect(Object.keys(parseSiteThemeTable(table).recipes).toSorted()).toEqual([
       'discourse',
+      'facebook',
       'github',
       'google',
       'hackernews',
+      'instagram',
       'lobsters',
       'reddit',
-      'stackexchange'
+      'stackexchange',
+      'x'
     ])
   })
 

@@ -24,10 +24,20 @@ import {
 } from './site-look'
 import { HnToolRows } from './hn/HnToolRows'
 import { GoogleToolRows } from './google/GoogleToolRows'
+import { SocialToolRows } from './social/SocialToolRows'
+import { isSocialSite } from './social/social-types'
 import { siteRecipeFor } from './site-theme-recipes'
 import { patchSiteLook, pickSiteMode, useSiteTheme, type ActiveSiteTheme } from './site-theme-state'
 
-function LookRows({ host, theme }: { host: string; theme: ActiveSiteTheme }): React.JSX.Element {
+function LookRows({
+  host,
+  pageId,
+  theme
+}: {
+  host: string
+  pageId: string
+  theme: ActiveSiteTheme
+}): React.JSX.Element {
   const t = useTranslate()
   const { look, recipe } = theme
   const set = (patch: Partial<SiteLook>): void => patchSiteLook(host, look, patch)
@@ -160,6 +170,8 @@ function LookRows({ host, theme }: { host: string; theme: ActiveSiteTheme }): Re
       {recipe.supports.tools ? (
         recipe.id === 'google' ? (
           <GoogleToolRows look={look} set={set} />
+        ) : isSocialSite(recipe.id) ? (
+          <SocialToolRows site={recipe.id} pageId={pageId} look={look} set={set} />
         ) : (
           <HnToolRows look={look} set={set} />
         )
@@ -241,7 +253,9 @@ export function SiteThemeButton({
             </span>
             <Segments name="site-mode" value={mode} options={modes} onChange={onMode} fill />
           </div>
-          {theme && mode === 'theme' ? <LookRows host={host} theme={theme} /> : null}
+          {theme && mode === 'theme' ? (
+            <LookRows host={host} pageId={pageId} theme={theme} />
+          ) : null}
         </div>
       </PopoverContent>
     </Popover>

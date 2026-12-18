@@ -7,6 +7,8 @@ import { hackerNewsCss } from './hn/hn-css'
 import { HN_TOOL_DEFAULTS } from './hn/hn-guest-types'
 import { googleCss } from './google/google-css'
 import { GOOGLE_TOOL_DEFAULTS } from './google/google-guest-types'
+import { socialCss } from './social/social-css'
+import { SOCIAL_TOOL_DEFAULTS, type SocialSite } from './social/social-types'
 import type { SiteLook } from './site-look'
 import { discourseCss, fontRule, lobstersCss, stackExchangeCss } from './site-recipes-more'
 import {
@@ -77,7 +79,29 @@ function generalCss(look: SiteLook): string {
   return rules.filter(Boolean).join('\n')
 }
 
+/** Facebook, Instagram and X keep their own look; the recipe carries only the tools
+ * (fleet/plans/essential-sites.md, step 4). */
+function socialRecipe(site: SocialSite): SiteRecipe {
+  return {
+    id: site,
+    supports: { width: false, colors: false, fold: false, poster: false, tools: true, text: false },
+    defaults: {
+      size: 16,
+      font: 'site',
+      width: 'site',
+      colors: 'site',
+      fold: 0,
+      markPoster: false,
+      extras: { ...SOCIAL_TOOL_DEFAULTS }
+    },
+    css: (look) => socialCss(site, { ...SOCIAL_TOOL_DEFAULTS, ...look.extras })
+  }
+}
+
 export const SITE_RECIPES: Record<SiteRecipeId, SiteRecipe> = {
+  facebook: socialRecipe('facebook'),
+  instagram: socialRecipe('instagram'),
+  x: socialRecipe('x'),
   // Google Search keeps its own look (decided 2026-12-18); the recipe carries only the tools
   // (fleet/plans/essential-sites.md, step 3).
   google: {

@@ -11,6 +11,10 @@ import { hnWords } from './hn/hn-words'
 import { GOOGLE_TOOL_DEFAULTS, type GoogleOptions } from './google/google-guest-types'
 import { hiddenSiteList, useGoogleHiddenSites } from './google/google-hidden-sites'
 import { onGooglePageMessage } from './google/google-page'
+import { onSocialPageMessage, useSocialPages } from './social/social-page'
+import { socialScript } from './social/social-script'
+import { isSocialSite, SOCIAL_TOOL_DEFAULTS, type SocialOptions } from './social/social-types'
+import { socialWords } from './social/social-words'
 import { googleScript } from './google/google-script'
 import { googleWords } from './google/google-words'
 import { bindSiteTheme } from './site-theme-binding'
@@ -57,13 +61,41 @@ export function useSiteThemePage(pageId: string, url: string): void {
           words: googleWords(t)
         }
       : null
-  const script = options ? hackerNewsScript(options) : google ? googleScript(google) : ''
+  // Facebook, Instagram and X: folded ads and suggestions, counts, Following first, long X
+  // threads (fleet/plans/essential-sites.md, step 4).
+  const showFolded = useSocialPages((state) => state.showFolded[pageId] === true)
+  const recipeId = theme?.recipe.id
+  const social: SocialOptions | null =
+    theme && recipeId && isSocialSite(recipeId)
+      ? {
+          off: false,
+          site: recipeId,
+          tools: { ...SOCIAL_TOOL_DEFAULTS, ...theme.look.extras },
+          showFolded,
+          words: socialWords(t)
+        }
+      : null
+  const script = options
+    ? hackerNewsScript(options)
+    : google
+      ? googleScript(google)
+      : social
+        ? socialScript(social)
+        : ''
   const undo = options
     ? hackerNewsScript({ ...options, off: true })
     : google
       ? googleScript({ ...google, off: true })
-      : ''
-  const onMessage = options ? onHackerNewsMessage : google ? onGooglePageMessage : undefined
+      : social
+        ? socialScript({ ...social, off: true })
+        : ''
+  const onMessage = options
+    ? onHackerNewsMessage
+    : google
+      ? onGooglePageMessage
+      : social
+        ? onSocialPageMessage
+        : undefined
 
   useEffect(() => {
     ensureSiteThemeSync()

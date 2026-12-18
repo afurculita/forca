@@ -1,0 +1,18 @@
+// Forca fork: the words the Facebook, Instagram and X page script shows (fleet/plans/
+// essential-sites.md, step 4), translated here and handed to the page, which cannot reach the
+// app's translations.
+import type { useTranslate } from '@/i18n/use-translate'
+import type { SocialWords } from './social-types'
+
+type Translate = ReturnType<typeof useTranslate>
+
+export function socialWords(t: Translate): SocialWords {
+  return {
+    ad: t('fleet.siteTheme.social.ad', 'Sponsored'),
+    suggested: t('fleet.siteTheme.social.suggested', 'Suggested'),
+    reels: t('fleet.siteTheme.social.reels', 'Reels'),
+    open: t('fleet.siteTheme.social.open', 'Open'),
+    threadLine: t('fleet.siteTheme.social.threadLine', '{{count}}-post thread'),
+    readThread: t('fleet.siteTheme.social.readThread', 'Read as one article')
+  }
+}
