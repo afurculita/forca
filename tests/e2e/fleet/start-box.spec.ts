@@ -5,9 +5,12 @@ import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
 import { turnSpacesOn } from './spaces-e2e-setup'
+import { fillStartBox, startBoxList, switchStartBoxToMenu } from './start-box-e2e'
 
-// Forca fork only (fleet/plans/launcher-sidebar.md): the Start box at the top of the left sidebar
-// opens the focused pane's "+" menu right under it. Typed text starts an agent with it.
+// Forca fork only (fleet/plans/launcher-sidebar.md, fleet/plans/start-box-results.md): the Start
+// box at the top of the left sidebar opens its own list there: the focused pane's search field and
+// results, with chips under it. Typed text starts an agent with it. The floating "+" menu stays
+// for bot homes and floating panels; one test below still checks it.
 // A fake `claude` (claude-prompts-stub.cjs) answers the chats it starts.
 
 const stubRoot = mkdtempSync(path.join(os.tmpdir(), 'forca-start-box-'))
@@ -24,7 +27,7 @@ test.use({ orcaAppExtraEnv: { PATH: `${stubRoot}${path.delimiter}${process.env.P
 
 const T = { timeout: 15_000 }
 
-test('start box: the + menu opens under the sidebar box and starts a chat', async ({
+test('start box: the box opens its own list in the sidebar and starts a chat', async ({
   orcaPage
 }) => {
   // Starting Claude in a new tab waits for its terminal to come up.
@@ -33,21 +36,19 @@ test('start box: the + menu opens under the sidebar box and starts a chat', asyn
   await turnSpacesOn(orcaPage)
 
   const box = orcaPage.getByTestId('sidebar-start-box')
+  const { list, field } = startBoxList(orcaPage)
   await expect(box).toBeVisible(T)
   await box.click()
   await expect(box).toHaveAttribute('aria-expanded', 'true')
 
-  // The menu opens beside the box, level with it, so the sidebar tree stays in view.
-  const menu = orcaPage.getByRole('menu').last()
-  await expect(menu).toBeVisible(T)
-  const boxRect = (await box.boundingBox())!
-  const menuRect = (await menu.boundingBox())!
-  expect(menuRect.x).toBeGreaterThanOrEqual(boxRect.x + boxRect.width)
-  expect(Math.abs(menuRect.y - boxRect.y)).toBeLessThan(24)
+  // The list opens in the sidebar, over the box; no menu opens beside it.
+  await expect(list).toBeVisible(T)
+  await expect(field).toBeFocused(T)
+  await expect(orcaPage.getByRole('menu')).toHaveCount(0)
 
-  // Esc closes it and the box shows closed.
+  // Esc on the empty box closes it and the box shows closed.
   await orcaPage.keyboard.press('Escape')
-  await expect(menu).toBeHidden(T)
+  await expect(list).toHaveCount(0, T)
   await expect(box).toHaveAttribute('aria-expanded', 'false')
 
   // A typed sentence puts "Ask Claude" first; Enter starts Claude in a new tab.
@@ -57,16 +58,8 @@ test('start box: the + menu opens under the sidebar box and starts a chat', asyn
       return (state.unifiedTabsByWorktree[state.activeWorktreeId ?? ''] ?? []).length
     })
   const before = await tabCount()
-  await box.click()
-  await expect(orcaPage.getByRole('menu').last()).toBeVisible(T)
-  await orcaPage.keyboard.type('fix the cookie path')
-  await expect(
-    orcaPage
-      .getByRole('menu')
-      .last()
-      .getByText(/^Ask Claude/)
-      .first()
-  ).toBeVisible(T)
+  await fillStartBox(orcaPage, 'fix the cookie path')
+  await expect(list.getByText(/^Ask Claude/).first()).toBeVisible(T)
   await orcaPage.keyboard.press('Enter')
   await expect(box).toHaveAttribute('aria-expanded', 'false', T)
   await expect.poll(tabCount, T).toBe(before + 1)
@@ -97,8 +90,9 @@ test('start box: a new view lands under the view on screen, or alone with ⌥', 
     })
   const depthOf = (tabId: string) =>
     orcaPage.locator(`[data-forca-workspace-open-tab="${tabId}"]`).first()
+  const { list, field } = startBoxList(orcaPage)
   const newTerminal = () =>
-    orcaPage.getByRole('menu').last().getByRole('button', { name: 'New Terminal', exact: true })
+    list.getByTestId('start-box-kinds').getByRole('button', { name: 'New Terminal', exact: true })
 
   // The box says where a view goes: under the terminal on screen.
   const box = orcaPage.getByTestId('sidebar-start-box')
@@ -127,11 +121,10 @@ test('start box: a new view lands under the view on screen, or alone with ⌥', 
   // ⌘T opens the box. With text typed, ⌘T leaves it open; on the empty box it opens a terminal
   // under the view on screen.
   const beforeKey = await tabIds()
-  // The new terminal takes the focus once it is up; a menu opened before that would lose it.
+  // The new terminal takes the focus once it is up; a box opened before that would lose it.
   await expect(orcaPage.locator('.xterm-helper-textarea:focus')).toHaveCount(1, T)
   await orcaPage.keyboard.press('ControlOrMeta+t')
   await expect(box).toHaveAttribute('aria-expanded', 'true', T)
-  const field = orcaPage.getByRole('menu').last().locator('input').first()
   await expect(field).toBeFocused(T)
   await orcaPage.keyboard.type('abc')
   await orcaPage.keyboard.press('ControlOrMeta+t')
@@ -178,27 +171,20 @@ test('start box: typed text — a URL opens under the view, ⌥Enter starts a ro
   }
   const depthOf = (tabId: string) =>
     orcaPage.locator(`[data-forca-workspace-open-tab="${tabId}"]`).first()
-  const box = orcaPage.getByTestId('sidebar-start-box')
-  const typeInBox = async (text: string) => {
-    await box.click()
-    const field = orcaPage.getByRole('menu').last().locator('input').first()
-    await expect(field).toBeFocused(T)
-    await orcaPage.keyboard.type(text)
-  }
 
   // A URL opens a page under the view on screen.
   const beforeUrl = await tabs()
-  await typeInBox('localhost:4173')
+  await fillStartBox(orcaPage, 'localhost:4173')
   await orcaPage.keyboard.press('Enter')
   const page = await newTab(beforeUrl)
   expect(page.contentType).toBe('browser')
   await expect(depthOf(page.id)).toHaveAttribute('data-forca-open-tab-depth', '1', T)
-  // A loading page takes the focus when it settles; the next menu opens after that.
+  // A loading page takes the focus when it settles; the box opens again after that.
   await expect(orcaPage.getByText(/Nothing is running on localhost:4173/).first()).toBeVisible(T)
 
   // ⌥Enter opens it in a new room instead: a root of its own.
   const beforeAlt = await tabs()
-  await typeInBox('localhost:4174')
+  await fillStartBox(orcaPage, 'localhost:4174')
   // Sent straight to the field: the new page takes the keyboard while a real press is still
   // finishing, and the press then never returns. The box's own key listener handles it the same.
   await orcaPage.evaluate(() =>
@@ -213,14 +199,8 @@ test('start box: typed text — a URL opens under the view, ⌥Enter starts a ro
 
   // A task starts Claude with it as the first prompt, in a chat that is a room of its own.
   const beforeTask = await tabs()
-  await typeInBox('fix the cookie path')
-  await expect(
-    orcaPage
-      .getByRole('menu')
-      .last()
-      .getByText(/^Ask Claude/)
-      .first()
-  ).toBeVisible(T)
+  const list = await fillStartBox(orcaPage, 'fix the cookie path')
+  await expect(list.getByText(/^Ask Claude/).first()).toBeVisible(T)
   await orcaPage.keyboard.press('Enter')
   const chat = await newTab(beforeTask)
   expect(chat.contentType).toBe('agent-session')
@@ -234,48 +214,43 @@ test('start box: typed text — a URL opens under the view, ⌥Enter starts a ro
   ).toBeVisible(T)
 })
 
-test('start box: an agent’s options open inside the list, not as a side menu', async ({
+test('start box: an agent’s options open inside the list and launch the chosen model', async ({
   orcaPage
 }) => {
-  // fleet/plans/start-box-results.md step 5. Launching Claude waits for its terminal.
+  // fleet/plans/start-box-results.md steps 5 and 6. Launching Claude waits for its terminal.
   test.setTimeout(120_000)
   await waitForSessionReady(orcaPage)
   await turnSpacesOn(orcaPage)
 
-  const box = orcaPage.getByTestId('sidebar-start-box')
-  await expect(box).toBeVisible(T)
-  await box.click()
-  const menu = orcaPage.getByRole('menu').last()
-  await expect(menu).toBeVisible(T)
-  await orcaPage.keyboard.type('claude')
-
-  const configure = menu.getByRole('button', { name: 'Configure Claude' }).first()
+  const list = await fillStartBox(orcaPage, 'claude')
+  const { field } = startBoxList(orcaPage)
+  const configure = list.getByRole('button', { name: 'Configure Claude' }).first()
   await expect(configure).toBeVisible(T)
-  const panel = menu.locator('[data-agent-setup-inline]')
+  const panel = list.locator('[data-agent-setup-inline]')
 
-  // The › opens the options under the row, inside the menu; no side menu opens.
+  // The › opens the options under the row, inside the list; no side menu opens.
   await configure.click()
   await expect(panel).toBeVisible(T)
   await expect(configure).toHaveAttribute('aria-expanded', 'true')
   await expect(orcaPage.locator('[data-slot="dropdown-menu-sub-content"]')).toHaveCount(0)
-  const menuRect = (await menu.boundingBox())!
+  const listRect = (await list.boundingBox())!
   const panelRect = (await panel.boundingBox())!
-  expect(panelRect.x).toBeGreaterThanOrEqual(menuRect.x)
-  expect(panelRect.x + panelRect.width).toBeLessThanOrEqual(menuRect.x + menuRect.width + 1)
+  expect(panelRect.x).toBeGreaterThanOrEqual(listRect.x)
+  expect(panelRect.x + panelRect.width).toBeLessThanOrEqual(listRect.x + listRect.width + 1)
   await expect(panel.getByRole('button', { name: /^Launch/ }).first()).toBeVisible(T)
   if (process.env.START_BOX_SHOT) {
-    await menu.screenshot({ path: process.env.START_BOX_SHOT })
+    await list.screenshot({ path: process.env.START_BOX_SHOT })
   }
 
   // Focus is inside the options (the model search, or the panel while models load).
   const focusInPanel = () =>
     orcaPage.evaluate(() => document.activeElement?.closest('[data-agent-setup-inline]') != null)
-  // Esc closes only the options; the menu stays open with the typed text.
+  // Esc closes only the options; the box stays open with the typed text.
   await expect.poll(focusInPanel, T).toBe(true)
   await orcaPage.keyboard.press('Escape')
   await expect(panel).toBeHidden(T)
-  await expect(menu).toBeVisible()
-  await expect(menu.getByRole('combobox')).toHaveValue('claude')
+  await expect(list).toBeVisible()
+  await expect(field).toHaveValue('claude')
 
   // ← on the empty model search closes them too, and typing goes back to the search field.
   await configure.click()
@@ -283,9 +258,9 @@ test('start box: an agent’s options open inside the list, not as a side menu',
   await expect.poll(focusInPanel, T).toBe(true)
   await orcaPage.keyboard.press('ArrowLeft')
   await expect(panel).toBeHidden(T)
-  await expect(menu.getByRole('combobox')).toBeFocused(T)
+  await expect(field).toBeFocused(T)
 
-  // Launch from the options starts Claude in a new tab and closes the box.
+  // A model picked in the options is the one Claude starts with; the box closes.
   const tabCount = () =>
     orcaPage.evaluate(() => {
       const state = window.__store!.getState()
@@ -295,25 +270,30 @@ test('start box: an agent’s options open inside the list, not as a side menu',
   await configure.click()
   await expect(panel).toBeVisible(T)
   await panel
+    .getByRole('option', { name: /Sonnet/ })
+    .first()
+    .click()
+  await panel
     .getByRole('button', { name: /^Launch/ })
     .first()
     .click()
+  const box = orcaPage.getByTestId('sidebar-start-box')
   await expect(box).toHaveAttribute('aria-expanded', 'false', T)
   await expect.poll(tabCount, T).toBe(before + 1)
+  // The new chat's model pill names the pick.
+  await expect(
+    orcaPage
+      .locator('[data-native-chat-root="true"]')
+      .last()
+      .getByRole('button', { name: /^Sonnet/ })
+  ).toBeVisible(T)
 })
 
-test('start box own list: type in the box itself, results cover the sidebar', async ({
-  orcaPage
-}) => {
-  // fleet/plans/start-box-results.md step 1, behind its switch. A page opens, then Claude's options.
+test('start box list: type in the box itself, results cover the sidebar', async ({ orcaPage }) => {
+  // fleet/plans/start-box-results.md step 1. A page opens, then Claude's options.
   test.setTimeout(150_000)
   await waitForSessionReady(orcaPage)
   await turnSpacesOn(orcaPage)
-  await orcaPage.evaluate(() =>
-    (
-      window as unknown as { __forcaStartBox: { setOwnList: (on: boolean) => void } }
-    ).__forcaStartBox.setOwnList(true)
-  )
 
   const box = orcaPage.getByTestId('sidebar-start-box')
   const list = orcaPage.getByTestId('start-box-list')
@@ -382,7 +362,7 @@ test('start box own list: type in the box itself, results cover the sidebar', as
   // → at the end of the text opens the selected agent's options inline; Esc closes only them.
   await box.click()
   await expect(field).toBeFocused(T)
-  await orcaPage.keyboard.type('claude')
+  await field.fill('claude')
   const panel = list.locator('[data-agent-setup-inline]')
   await expect(list.getByRole('button', { name: 'Configure Claude' }).first()).toBeVisible(T)
   await orcaPage.keyboard.press('ArrowRight')
@@ -400,18 +380,13 @@ test('start box own list: type in the box itself, results cover the sidebar', as
   await expect(box).toHaveAttribute('aria-expanded', 'false')
 })
 
-test('start box own list: kind chips open a view under the one on screen, or in a new room', async ({
+test('start box list: kind chips open a view under the one on screen, or in a new room', async ({
   orcaPage
 }) => {
   // fleet/plans/start-box-results.md step 3.
   test.setTimeout(120_000)
   await waitForSessionReady(orcaPage)
   await turnSpacesOn(orcaPage)
-  await orcaPage.evaluate(() =>
-    (
-      window as unknown as { __forcaStartBox: { setOwnList: (on: boolean) => void } }
-    ).__forcaStartBox.setOwnList(true)
-  )
   const box = orcaPage.getByTestId('sidebar-start-box')
   const list = orcaPage.getByTestId('start-box-list')
   const field = list.getByRole('combobox')
@@ -472,10 +447,12 @@ test('start box own list: kind chips open a view under the one on screen, or in 
 test('start box: ⇧Enter opens a page in the background and keeps the box open', async ({
   orcaPage
 }) => {
-  // fleet/plans/start-box-results.md step 2: in the menu, then in the own list.
+  // fleet/plans/start-box-results.md step 2: in the floating menu (bot homes and floating panels
+  // keep it), then in the list.
   test.setTimeout(150_000)
   await waitForSessionReady(orcaPage)
   await turnSpacesOn(orcaPage)
+  await switchStartBoxToMenu(orcaPage)
 
   const box = orcaPage.getByTestId('sidebar-start-box')
   const tabs = () =>
@@ -524,7 +501,7 @@ test('start box: ⇧Enter opens a page in the background and keeps the box open'
   await orcaPage.keyboard.press('Escape')
   await expect(box).toHaveAttribute('aria-expanded', 'false', T)
 
-  // In the own list.
+  // In the list.
   await orcaPage.evaluate(() =>
     (
       window as unknown as { __forcaStartBox: { setOwnList: (on: boolean) => void } }
