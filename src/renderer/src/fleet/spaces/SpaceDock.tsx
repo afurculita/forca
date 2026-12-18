@@ -22,6 +22,8 @@ import {
   useQuietLinkCounts,
   useSeeQuietLinks
 } from '../link-routing/QuietLinkDot'
+import { usePlayingSpaces } from '../now-playing/use-playing-spaces'
+import '../now-playing/now-playing.css'
 
 let pointer: { x: number; y: number } | null = null
 let following = false
@@ -66,6 +68,7 @@ function DockSquare({
   on,
   activity,
   links,
+  playing,
   rows,
   spaceIds,
   digitPrefix,
@@ -80,6 +83,8 @@ function DockSquare({
   activity: SpaceActivity
   /** Links that landed here quietly (link routing step 6); a click opens the newest. */
   links: number
+  /** Something plays in this space now (media-player.md step 3). */
+  playing: boolean
   rows: SpaceRows
   spaceIds: readonly string[]
 }): React.JSX.Element {
@@ -117,7 +122,11 @@ function DockSquare({
             type="button"
             data-forca-space-dock-square={space.id}
             data-placeholder={placeholder ? 'true' : undefined}
-            aria-label={[activityLabel(t, space.name, activity), linksLabel]
+            aria-label={[
+              activityLabel(t, space.name, activity),
+              linksLabel,
+              playing ? t('fleet.nowPlaying.spacePlaying', 'something plays here') : ''
+            ]
               .filter(Boolean)
               .join(', ')}
             aria-current={on ? 'true' : undefined}
@@ -134,6 +143,12 @@ function DockSquare({
             <SpaceSquare space={space} />
             <ActivityBadges activity={activity} />
             <QuietLinkDot count={links} />
+            {playing ? (
+              <span
+                data-forca-space-playing
+                className="forca-now-playing-dot ring-2 ring-worktree-sidebar"
+              />
+            ) : null}
           </button>
         </HoverCardTrigger>
       </SpaceMenu>
@@ -219,6 +234,7 @@ export function SpaceDock({
   const dockRef = useRef<HTMLDivElement>(null)
   useDockClearance(dockRef)
   const links = useQuietLinkCounts()
+  const playingSpaces = usePlayingSpaces()
   const saved = useDock(rows)
   const preview = useDockPreview(saved)
   const spaceIds = spaces.map((space) => space.id)
@@ -275,6 +291,7 @@ export function SpaceDock({
               on={id === shown}
               activity={activity.get(id) ?? NO_ACTIVITY}
               links={links.get(id) ?? 0}
+              playing={playingSpaces.has(id)}
               rows={rows}
               spaceIds={spaceIds}
               digitPrefix={digitPrefix}

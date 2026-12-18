@@ -1,12 +1,14 @@
 // Forca fork: rooms hide the tab strip, and with it upstream's speaker on a page that plays sound.
 // A page another chat opened can play on, out of sight. These marks show where the sound comes
-// from: on the chat's sidebar row, and on the page's row in the room tree (click to mute).
+// from: on the chat's sidebar row, and on the page's row in the room tree and the Tabs list
+// (click to mute).
 import type React from 'react'
 import { Volume2, VolumeX } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { SoundBars } from '../now-playing/SoundBars'
 
 export type PagesSound = 'playing' | 'muted' | null
 
@@ -78,11 +80,19 @@ export function PageSoundButton({
       title={label}
       onClick={() => useAppStore.getState().setBrowserTabAudioMuted(browserTabId, !muted)}
       className={cn(
-        'grid size-5 shrink-0 place-items-center rounded text-foreground/80 hover:bg-accent hover:text-foreground',
+        'group/sound grid size-5 shrink-0 place-items-center rounded text-foreground/80 hover:bg-accent hover:text-foreground',
         className
       )}
     >
-      {muted ? <VolumeX className="size-3.5" /> : <Volume2 className="size-3.5" />}
+      {muted ? (
+        <VolumeX className="size-3.5" />
+      ) : (
+        <>
+          {/* Moving bars while it plays (media-player.md step 3); the speaker on hover says a click mutes. */}
+          <SoundBars className="group-hover/sound:hidden" />
+          <Volume2 className="hidden size-3.5 group-hover/sound:block" />
+        </>
+      )}
     </button>
   )
 }
