@@ -11,12 +11,13 @@ import React, {
 } from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import * as DropdownMenuPrimitive from 'radix-ui/dropdown-menu'
+import * as Slot from 'radix-ui/slot'
 import { Button } from '@/components/ui/button'
 import { menuSubTriggerVariants, useMenuDensity } from '@/components/ui/menu-item'
 import { keepItemFromStealingFocus } from '@/components/ui/menu-item-focus-guard'
 import { submenuArrowLeftOwnedByTarget } from '@/components/agent/agent-launch-submenu-keys'
 import { cn } from '@/lib/class-names'
-import { AGENT_SETUP_INLINE_ATTR } from './agent-setup-inline'
+import { AGENT_SETUP_INLINE_ATTR, useAgentSetupInline } from './agent-setup-inline'
 
 export type AgentLaunchSetupInlineProps = {
   open: boolean
@@ -38,6 +39,8 @@ export function AgentLaunchSetupInline({
   children
 }: AgentLaunchSetupInlineProps): React.JSX.Element {
   const density = useMenuDensity(undefined)
+  // In the sidebar list there is no menu around the row, so it cannot be a menu item.
+  const inMenu = useAgentSetupInline() !== 'list'
   const item = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const panelId = useId()
@@ -151,33 +154,43 @@ export function AgentLaunchSetupInline({
     </Button>
   )
 
+  const rowProps = {
+    ref: item,
+    'data-slot': 'dropdown-menu-item',
+    'data-state': open ? 'open' : 'closed',
+    className: menuSubTriggerVariants({ density, variant: 'launch-row', menu: 'dropdown' }),
+    onPointerMove: keepItemFromStealingFocus(undefined),
+    onPointerLeave: keepItemFromStealingFocus(undefined),
+    onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>): void => {
+      if (disabled || event.target !== event.currentTarget) {
+        return
+      }
+      if (event.key === 'ArrowRight') {
+        event.preventDefault()
+        openPanel()
+      } else if (event.key === 'ArrowLeft' && open) {
+        event.preventDefault()
+        close()
+      }
+    }
+  }
+
   return (
     <>
-      <DropdownMenuPrimitive.Item
-        asChild
-        ref={item}
-        disabled={disabled}
-        data-slot="dropdown-menu-item"
-        data-state={open ? 'open' : 'closed'}
-        className={menuSubTriggerVariants({ density, variant: 'launch-row', menu: 'dropdown' })}
-        onSelect={(event) => event.preventDefault()}
-        onPointerMove={keepItemFromStealingFocus(undefined)}
-        onPointerLeave={keepItemFromStealingFocus(undefined)}
-        onKeyDown={(event) => {
-          if (disabled || event.target !== event.currentTarget) {
-            return
-          }
-          if (event.key === 'ArrowRight') {
-            event.preventDefault()
-            openPanel()
-          } else if (event.key === 'ArrowLeft' && open) {
-            event.preventDefault()
-            close()
-          }
-        }}
-      >
-        {renderAnchor(trigger)}
-      </DropdownMenuPrimitive.Item>
+      {inMenu ? (
+        <DropdownMenuPrimitive.Item
+          asChild
+          disabled={disabled}
+          onSelect={(event) => event.preventDefault()}
+          {...rowProps}
+        >
+          {renderAnchor(trigger)}
+        </DropdownMenuPrimitive.Item>
+      ) : (
+        <Slot.Root data-disabled={disabled ? '' : undefined} {...rowProps}>
+          {renderAnchor(trigger)}
+        </Slot.Root>
+      )}
       {open ? (
         <div
           ref={panel}

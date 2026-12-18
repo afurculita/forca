@@ -57,6 +57,8 @@ type TabBarNewTabMenuBodyProps = {
   bot: Bot | null
   sharedBot: SharedBotMenuOptions
   botGroup: BotGroup | null
+  /** Forca fork: only the search field and results, as the Start box's own sidebar list. */
+  startBoxList?: boolean
 }
 
 const NO_HOST_SHELLS: readonly BuiltInWindowsTerminalShell[] = []
@@ -93,7 +95,8 @@ export const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
   onOpenEntry,
   bot,
   sharedBot,
-  botGroup
+  botGroup,
+  startBoxList = false
 }: TabBarNewTabMenuBodyProps): React.JSX.Element {
   const createMenu = useTabBarCreateMenuController({
     worktreeId,
@@ -134,8 +137,10 @@ export const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
     shellLaunchTarget,
     handleSelectCreateMenuOption,
     launchAgentFromNewTabEntry,
-    showStaticCreateMenuItems
+    showStaticCreateMenuItems: controllerShowsStaticItems
   } = createMenu
+  // Forca fork (fleet/plans/start-box-results.md): the sidebar list shows no menu rows.
+  const showStaticCreateMenuItems = controllerShowsStaticItems && !startBoxList
   const staticCreateMenuActions: TabBarStaticCreateMenuActions = {
     newTabMenuSurface,
     onNewTerminalTab,

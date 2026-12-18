@@ -10,6 +10,7 @@ import { advanceAgentSessionsTourPastNewTab } from '@/components/contextual-tour
 import { floatingTerminalCreateActions } from '@/components/floating-terminal/workspace/use-floating-terminal-create-actions'
 import { isFloatingWorkspaceId } from '../../../../../shared/workspace/identity/floating-workspace-worktree'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
+import { StartBoxListFrame } from '@/fleet/start-box/StartBoxListFrame'
 
 export type TabBarNewTabMenuContentProps = {
   props: TabBarProps
@@ -20,6 +21,8 @@ export type TabBarNewTabMenuContentProps = {
   bot: Bot | null
   sharedBot: SharedBotMenuOptions
   botGroup: BotGroup | null
+  /** Forca fork: draw only the search field and results, into the Start box's sidebar list. */
+  startBoxList?: boolean
 }
 
 export function TabBarNewTabMenuContent({
@@ -30,7 +33,8 @@ export function TabBarNewTabMenuContent({
   activeClientHostedBrowserRowId,
   bot,
   sharedBot,
-  botGroup
+  botGroup,
+  startBoxList = false
 }: TabBarNewTabMenuContentProps): React.JSX.Element {
   // The floating panel's menu leads with Markdown, opens local documents and has no agent picker.
   const floatingPanel = isFloatingWorkspaceId(props.worktreeId)
@@ -56,8 +60,10 @@ export function TabBarNewTabMenuContent({
       window.removeEventListener('blur', clear)
     }
   }, [menuOpen])
+  // Forca fork: the Start box's sidebar list has no menu around it.
+  const Frame = startBoxList ? StartBoxListFrame : NewTabMenuContent
   return (
-    <NewTabMenuContent
+    <Frame
       align="start"
       sideOffset={6}
       className="w-[26rem] max-w-[calc(100vw-1rem)] rounded-xl border-black/15 p-1 shadow-[0_24px_56px_rgba(0,0,0,0.28),0_4px_12px_rgba(0,0,0,0.12)] dark:border-white/15"
@@ -108,7 +114,8 @@ export function TabBarNewTabMenuContent({
         bot={bot}
         sharedBot={sharedBot}
         botGroup={botGroup}
+        startBoxList={startBoxList}
       />
-    </NewTabMenuContent>
+    </Frame>
   )
 }

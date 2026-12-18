@@ -2,10 +2,13 @@
 // open as rows under it in the same list, not as a side menu that covers the main pane.
 import { createContext, useContext } from 'react'
 
-export const AgentSetupInlineContext = createContext(false)
+/** Where the inline options sit: in the Start box's menu, in its own sidebar list, or not inline. */
+export type AgentSetupInlineMode = false | 'menu' | 'list'
 
-/** True inside the Start box: agent options show inline instead of as a side menu. */
-export function useAgentSetupInline(): boolean {
+export const AgentSetupInlineContext = createContext<AgentSetupInlineMode>(false)
+
+/** Truthy inside the Start box: agent options show inline instead of as a side menu. */
+export function useAgentSetupInline(): AgentSetupInlineMode {
   return useContext(AgentSetupInlineContext)
 }
 
