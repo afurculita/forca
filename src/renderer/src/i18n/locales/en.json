@@ -36871,6 +36871,21 @@
         "open": "Open image",
         "map": "Open the map",
         "mapCredit": "© OpenStreetMap"
+      },
+      "quiz": {
+        "title": "Test yourself",
+        "close": "Close",
+        "intro": "A few questions about this article, to see what stayed with you.",
+        "start": "Test me",
+        "loading": "Writing questions…",
+        "failed": "The questions could not be written.",
+        "retry": "Try again",
+        "right": "Right.",
+        "wrong": "Not quite.",
+        "reread": "Read again",
+        "rereadIntro": "Read the introduction again",
+        "score": "{{right}} of {{count}} right",
+        "again": "New questions"
       }
     },
     "browserContainers": {
