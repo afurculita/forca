@@ -15,21 +15,34 @@ import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { PillToken } from './use-pill-tokens'
 import { PILL_OVERRIDE, PILL_SEGMENT } from './pill-styles'
-import { splitTokens } from './pill-fold'
+import { splitTokens, type PillRoom } from './pill-fold'
 
 // Forca fork (fleet/plans/dev-pill.md): the dev pill's override tokens. Each shows what it changes
 // and a ✕ that undoes it. Past three, the rest fold into `+N`; a public link never folds away.
 
-function TokenBody({ token }: { token: PillToken }): React.JSX.Element {
+/** `iconOnly`: a narrow address bar; the words stay in the token's label and tooltip. */
+function TokenBody({
+  token,
+  iconOnly
+}: {
+  token: PillToken
+  iconOnly?: boolean
+}): React.JSX.Element {
   return (
     <>
       <token.Icon className={cn('size-3 shrink-0', token.spin && 'animate-spin')} />
-      <span className="max-w-36 truncate">{token.label}</span>
+      {iconOnly ? null : <span className="max-w-36 truncate">{token.label}</span>}
     </>
   )
 }
 
-function TokenView({ token }: { token: PillToken }): React.JSX.Element {
+function TokenView({
+  token,
+  iconOnly
+}: {
+  token: PillToken
+  iconOnly: boolean
+}): React.JSX.Element {
   const button = (
     <button
       type="button"
@@ -38,7 +51,7 @@ function TokenView({ token }: { token: PillToken }): React.JSX.Element {
       className={cn(PILL_SEGMENT, 'pr-0.5 hover:brightness-110')}
       onClick={'dialog' in token.open ? token.open.dialog : undefined}
     >
-      <TokenBody token={token} />
+      <TokenBody token={token} iconOnly={iconOnly} />
     </button>
   )
   return (
@@ -110,13 +123,19 @@ function FoldedToken({ token }: { token: PillToken }): React.JSX.Element {
   )
 }
 
-export function PillTokens({ tokens }: { tokens: readonly PillToken[] }): React.JSX.Element {
+export function PillTokens({
+  tokens,
+  room
+}: {
+  tokens: readonly PillToken[]
+  room: PillRoom
+}): React.JSX.Element {
   const t = useTranslate()
-  const { shown, folded } = splitTokens(tokens)
+  const { shown, folded } = splitTokens(tokens, room)
   return (
     <>
       {shown.map((token) => (
-        <TokenView key={token.id} token={token} />
+        <TokenView key={token.id} token={token} iconOnly={room === 'narrow'} />
       ))}
       {folded.length > 0 ? (
         <DropdownMenu modal={false}>

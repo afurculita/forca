@@ -48,7 +48,7 @@ function Group({
   return (
     <>
       <div className={PANEL_SECTION}>{title}</div>
-      <div className={TILE_GRID}>
+      <div data-forca-tile-grid="" className={TILE_GRID}>
         {shown.map((tile) => (
           <PinnableTile key={tile.id} id={tile.id}>
             {tile.node}

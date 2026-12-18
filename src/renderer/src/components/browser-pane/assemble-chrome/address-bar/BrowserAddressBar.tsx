@@ -32,6 +32,8 @@ import { clearTimerRef, useClearTimersOnFormUnmount } from './use-browser-addres
 import { splitUnfocusedBrowserAddress } from './browser-address-display'
 // Forca fork: open the connections for what Enter would open (fleet/plans/essential-sites.md).
 import { useAddressPreconnect } from '@/fleet/site-speed/use-address-preconnect'
+// Forca fork: Tab out of the bar lands on the dev pill (fleet/plans/dev-pill.md).
+import { closeSuggestionsOnTabOut } from '@/fleet/browser/dev-pill/tab-out-of-address'
 
 type BrowserAddressBarProps = {
   /** The page this bar edits; its worktree's other open pages are offered as "Switch to tab". */
@@ -342,7 +344,11 @@ export default function BrowserAddressBar({
                   onMouseDown={addressBarClickSelect.onMouseDown}
                   onClick={addressBarClickSelect.onClick}
                   onBlur={handleBlur}
-                  onKeyDown={handleKeyDown}
+                  onKeyDown={(event) => {
+                    handleKeyDown(event)
+                    // Forca fork: Tab out closes the suggestions first, so it lands on the dev pill.
+                    closeSuggestionsOnTabOut(event, open, dismissSuggestions)
+                  }}
                   onSelect={acceptOnCaretMove}
                   data-orca-browser-address-bar="true"
                   surface="embedded"
