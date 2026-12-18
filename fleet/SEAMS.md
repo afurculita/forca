@@ -1097,3 +1097,16 @@ settings. A switch signs out, then starts a new relay host, so no restart is nee
 | `src/main/orca-profiles/cloud-auth/profile-cloud-auth-config.ts` | `withSavedRelayServer(env)` in place of `env` in the `effectiveEnv` line (the managed branch keeps `{}`), plus its import                                       | Wrap the env again wherever upstream builds the unmanaged env; `relay-server-choice.test.ts` checks the order of precedence. |
 | `src/renderer/src/components/settings/mobile/MobilePane.tsx`     | `<ForcaRelayServerSetting />` (its own settings row) before the paired devices row, plus its import                                                             | Re-add the line and import; the pane is at its 400-line limit, so keep the row inside the fork component.                    |
 | `src/renderer/src/i18n/locales/en.json`                          | `fleet.relayServer.*` keys                                                                                                                                      | Keep upstream's file and add the keys back.                                                                                   |
+
+## Essential sites: open connections early (LOCAL-396, fleet/plans/essential-sites.md step 2)
+
+Forca opens a site's connections before the person goes there: a link held under the pointer
+(main watches each guest's `update-target-url`, no upstream change), the address the address bar
+would open, and the five most-used sites once after launch. Code in
+`src/main/fleet/browser/site-speed/`, `src/renderer/src/fleet/site-speed/` and
+`src/shared/fleet/site-speed/`.
+
+| Upstream file                                                                                     | Change                                                                                       | On conflict                                                  |
+| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `src/renderer/src/components/browser-pane/assemble-chrome/address-bar/BrowserAddressBar.tsx`      | Import plus `useAddressPreconnect(pageId, selectedValue)` right after `selectedRow`           | Re-add the call wherever upstream computes what Enter opens. |
+| `src/renderer/src/App.tsx`                                                                        | Import plus `{desktop && <ForcaSiteSpeedHost />}` after `<ForcaLiveBuildHost />`              | Put the line back with the other Forca hosts.                |

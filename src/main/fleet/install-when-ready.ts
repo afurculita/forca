@@ -5,6 +5,7 @@ import { registerBrowserProfileCookieIpc } from './browser/profile-cookie-ipc'
 import { registerBrowserContainerIpc } from './browser/containers/container-ipc'
 import { registerAgentWheelIpc } from './browser/agent-wheel-hold'
 import { registerPageFreezeIpc } from './browser/page-freeze-ipc'
+import { installSitePreconnect } from './browser/site-speed/site-preconnect'
 import { registerDevServerInfoIpc } from './browser/dev-server-info'
 import { installPageErrorWatch } from './browser/page-errors'
 import { registerAdblock } from './adblock/adblock-ipc'
@@ -42,6 +43,7 @@ export function installFleetWhenReady(): void {
   registerBrowserContainerIpc()
   registerAgentWheelIpc()
   registerPageFreezeIpc()
+  installSitePreconnect()
   registerDevServerInfoIpc()
   installPageErrorWatch()
   // Ads and trackers blocked with Brave's engine (fleet/plans/adblock.md).
