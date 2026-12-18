@@ -132,6 +132,17 @@ test('links land quietly with a count on the dock, and unsure links wait in Unso
       .first()
     await expect(unsortedChip).toContainText('Kept in Unsorted')
     await expect(unsortedChip).toContainText('127.0.0.1')
+    // The toast stacks above the space dock, so the dock stays usable while it shows.
+    const dockTop = (await orcaPage.locator('[data-forca-space-dock]').boundingBox())?.y ?? 0
+    expect(dockTop).toBeGreaterThan(0)
+    await expect
+      .poll(async () => {
+        const box = await unsortedChip
+          .locator('xpath=ancestor::*[@data-sonner-toast][1]')
+          .boundingBox()
+        return box ? box.y + box.height : Number.POSITIVE_INFINITY
+      })
+      .toBeLessThanOrEqual(dockTop)
     await orcaPage.screenshot({ path: testInfo.outputPath('unsorted-list.png') })
     // The Links page lists it under "Needs you" too.
     await orcaPage.evaluate(() => window.__store?.getState().openLinksPage())
