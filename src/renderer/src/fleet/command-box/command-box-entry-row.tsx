@@ -7,6 +7,7 @@ import {
   CircleDot,
   Globe,
   Info,
+  Link2,
   MessageSquare,
   MessagesSquare,
   SquareTerminal
@@ -187,6 +188,20 @@ export function commandBoxPresentation(
               }),
         showDetail: true
       }
+    case 'go':
+      return row.valid
+        ? {
+            icon: <Link2 className={ICON} aria-hidden="true" />,
+            label: t('fleet.forcaUrl.goRow', 'Go to {{url}}', { url: row.url }),
+            detail: t('fleet.forcaUrl.goRowDetail', 'In Forca'),
+            showDetail: true
+          }
+        : {
+            icon: <Info className={ICON} aria-hidden="true" />,
+            label: t('fleet.forcaUrl.invalid', 'This link doesn’t go anywhere in Forca'),
+            detail: row.url,
+            showDetail: true
+          }
     case 'send':
     case 'start-task':
       // Messages and "start on a task" use the entry's own Ask rows; these never reach the list.

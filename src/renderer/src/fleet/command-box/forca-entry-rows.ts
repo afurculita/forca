@@ -13,6 +13,8 @@ import type { TabAgentLaunchOption } from '@/components/tab-bar/create-entry/tab
 import { sendCommandBoxMessage } from './command-box-composer-store'
 import { askInRoom, sendToChat } from './command-box-targets'
 import { stripChatMention } from './command-box-target-model'
+import { forcaGoRows, startBoxText } from './command-box-go'
+import { goToTypedForcaAddress } from '../forca-url/go/typed-forca-address'
 
 export function useForcaEntryRows(
   rows: ActiveOption[],
@@ -23,6 +25,10 @@ export function useForcaEntryRows(
   menuOptions: readonly TabCreateMenuOption[]
 ): ActiveOption[] {
   const commandBox = useCommandBoxEntry(query)
+  const go = forcaGoRows(startBoxText(query, commandBox?.query ?? null))
+  if (go) {
+    return go
+  }
   const withAsks = withAskAgentRows(
     rows,
     agentPickerEntries,
@@ -91,6 +97,13 @@ export function runForcaRow(
   }
 ): boolean {
   const { row } = option
+  if (row.kind === 'go') {
+    if (!row.valid || !goToTypedForcaAddress(row.url)) {
+      return false
+    }
+    entry.onDidOpenEntry?.()
+    return true
+  }
   if (row.kind === 'ask') {
     return sendAsk(row.option, entry.onLaunchAgentOption, entry.onDidOpenEntry)
   }
