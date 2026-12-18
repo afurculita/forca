@@ -121,7 +121,7 @@ export function PaneHead({
         />
       ) : null}
       {focusLine ? (
-        <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-blue-500" />
+        <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-callout-note" />
       ) : null}
     </div>
   )

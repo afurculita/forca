@@ -1,5 +1,4 @@
 import { createServer } from 'node:http'
-import type { AddressInfo } from 'node:net'
 import path from 'node:path'
 import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
@@ -22,7 +21,11 @@ test('a normal workspace switches tabs from the sidebar, and each pane shows a q
     response.end(`<title>Page ${request.url}</title><h1>${request.url}</h1>`)
   })
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
-  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+  const address = server.address()
+  if (address === null || typeof address === 'string') {
+    throw new Error('The test server has no port.')
+  }
+  const base = `http://127.0.0.1:${address.port}`
   try {
     await waitForSessionReady(orcaPage)
     const worktreeId = await waitForActiveWorktree(orcaPage)
