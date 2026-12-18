@@ -1,14 +1,15 @@
-// Forca fork (fleet/plans/command-box.md, step 2): the FORCA_COMMAND_BOX switch. Off by default
-// until step 6. With it on, the Start box reads sigils (/ # ! =) and web keywords.
+// Forca fork (fleet/plans/command-box.md, step 2): the FORCA_COMMAND_BOX switch. On by default since
+// step 6; '0' under its key turns it off and brings back the plain search field. With it on, the
+// Start box's field is the chat input, and it reads sigils (/ # ! =) and web keywords.
 import { create } from 'zustand'
 
 const KEY = 'forca.commandBox.on.v1'
 
 function read(): boolean {
   try {
-    return window.localStorage.getItem(KEY) === '1'
+    return window.localStorage.getItem(KEY) !== '0'
   } catch {
-    return false
+    return true
   }
 }
 

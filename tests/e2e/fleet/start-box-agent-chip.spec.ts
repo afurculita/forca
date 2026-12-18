@@ -5,6 +5,7 @@ import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
 import { turnSpacesOn } from './spaces-e2e-setup'
+import { startBoxInput } from './start-box-e2e'
 
 // Forca fork only (fleet/plans/start-box-results.md, step 4): the agent chip under the Start box
 // shows and sets the same default agent as Settings. Two fake agents are on PATH: `claude`
@@ -41,13 +42,12 @@ test('start box agent chip: shows the Settings default agent, and a pick changes
 
   const box = orcaPage.getByTestId('sidebar-start-box')
   const list = orcaPage.getByTestId('start-box-list')
-  const field = list.getByRole('combobox')
   const chip = list.getByTestId('start-box-agent-chip')
   const menu = orcaPage.getByTestId('start-box-agent-menu')
 
   // The chip shows the default agent under the empty box.
   await box.click()
-  await expect(field).toBeFocused(T)
+  await expect(await startBoxInput(orcaPage)).toBeFocused(T)
   await expect(chip).toHaveAttribute('data-agent', 'claude', T)
 
   // Its menu lists both agents; Esc closes only the menu and the cursor goes back to the box.
@@ -60,7 +60,7 @@ test('start box agent chip: shows the Settings default agent, and a pick changes
   await orcaPage.keyboard.press('Escape')
   await expect(menu).toHaveCount(0, T)
   await expect(box).toHaveAttribute('aria-expanded', 'true')
-  await expect(field).toBeFocused(T)
+  await expect(await startBoxInput(orcaPage)).toBeFocused(T)
 
   // Picking Codex makes it the default agent in Settings; the box stays open.
   await chip.click()
@@ -68,7 +68,7 @@ test('start box agent chip: shows the Settings default agent, and a pick changes
   await expect.poll(savedDefault, T).toBe('codex')
   await expect(chip).toHaveAttribute('data-agent', 'codex', T)
   await expect(box).toHaveAttribute('aria-expanded', 'true')
-  await expect(field).toBeFocused(T)
+  await expect(await startBoxInput(orcaPage)).toBeFocused(T)
   // Typed text: the chip stays, and the first "Ask" row asks Codex.
   await orcaPage.keyboard.type('fix the cookie path')
   await expect(list.getByText(/^Ask /).first()).toHaveText(/^Ask Codex/, T)

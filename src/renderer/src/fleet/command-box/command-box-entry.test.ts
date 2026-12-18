@@ -141,6 +141,17 @@ describe('withCommandBoxRows: a message from the chat input (step 4)', () => {
     ).toEqual(['forca:send-chat', 'forca:ask', 'forca:ask-room', 'menu:terminal'])
   })
 
+  it('puts "Solved before" after the room row, before the rest', () => {
+    expect(
+      kinds(
+        message({
+          room: { kind: 'chat', chat: 'tab:r', tabId: 'r', name: 'Docs' },
+          solved: [{ text: 'Lesson: use a worktree', source: 'project' }]
+        })
+      )
+    ).toEqual(['forca:ask', 'forca:ask-room', 'forca:solved', 'menu:terminal'])
+  })
+
   it('has no "Send to" without a mention, and no room row without a view', () => {
     expect(kinds(message({ sendChats: [], room: null }))).toEqual(['forca:ask', 'menu:terminal'])
   })

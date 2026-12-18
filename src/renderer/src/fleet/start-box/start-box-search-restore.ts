@@ -2,6 +2,15 @@
 // starts fresh; this puts the box's text back in it and the cursor at its end.
 import { useStartBox } from './start-box-store'
 import { START_BOX_LIST_ATTR, startBoxSearchField, typeIntoStartBox } from './start-box-keys'
+import { useCommandBoxComposer } from '../command-box/command-box-composer-store'
+
+/** The command box's chat input holds the cursor; the list's field then only holds the text. */
+function inCommandBox(element: Element | null): boolean {
+  return (
+    useCommandBoxComposer.getState().active &&
+    element?.closest('[data-testid="command-box-composer"]') != null
+  )
+}
 
 /** How many frames to keep trying, and how many frames the text must stay before we stop. */
 const MAX_FRAMES = 30
@@ -34,7 +43,9 @@ export function restoreStartBoxSearch(): void {
         field.focus({ preventScroll: true })
         field.setSelectionRange(field.value.length, field.value.length)
         stable = 0
-      } else if (document.activeElement !== field) {
+      } else if (document.activeElement !== field && !inCommandBox(document.activeElement)) {
+        // A page opening behind can take the focus; give it back. With the command box the field
+        // passes it on to the chat input (CommandBoxComposer.tsx).
         field.focus({ preventScroll: true })
       }
       last = field

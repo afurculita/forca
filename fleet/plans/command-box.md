@@ -1,6 +1,6 @@
 # Plan: the Start box becomes a command box (palette C+)
 
-Status: decided 2026-12-18. Steps 1 to 5 built (FOR-411 to FOR-415), behind the command box switch. Builds on `fleet/plans/start-box-results.md`
+Status: all six steps built (FOR-411 to FOR-416); the command box is on by default. "Solved before" shows memory lines only, not past rooms yet. Builds on `fleet/plans/start-box-results.md`
 (goal "Start box: own results list and agent chip", FOR-404 to FOR-409).
 
 Mockups: `fleet/plans/palette-mockups/c-plus.html` is the chosen design.
