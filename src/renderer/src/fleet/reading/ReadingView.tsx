@@ -37,6 +37,7 @@ import { ReadingBody, ReadingOutline } from './ReadingPlanParts'
 import { ReadingThreadBody } from './ReadingThread'
 import { ReadingWikiLinks, ReadingWikiTop } from './ReadingWiki'
 import { ReadingWikiNext } from './ReadingWikiNext'
+import { ReadingWikiQuiz } from './ReadingWikiQuiz'
 import { ReadingWikiCover } from './ReadingWikiCover'
 import { ReadingClaimCard } from './ReadingClaimCard'
 import { ReadingImagesButton, ReadingLightbox } from './ReadingLightbox'
@@ -282,6 +283,9 @@ export function ReadingView({
                   onJump={onJump}
                   late={shown?.late === true}
                 />
+                {article.wiki ? (
+                  <ReadingWikiQuiz pageId={pageId} article={article} onJump={onJump} />
+                ) : null}
                 {article.wiki ? (
                   <ReadingWikiNext pageId={pageId} article={article} onLink={onLink} />
                 ) : null}

@@ -433,6 +433,67 @@ test('claims are checked on Wikipedia and against a footnote source; ✦ Ask lin
   }
 })
 
+test('Test me asks a few questions at the end; an answer says why and leads back to its section', async ({
+  orcaPage
+}) => {
+  const { server, base } = await serveWiki()
+  const view = orcaPage.locator('[data-reading-view]')
+  const quizzes = (): string[] =>
+    prompts().filter((prompt) => prompt.includes('multiple-choice questions'))
+  try {
+    await setUpShapes(orcaPage, wrapperPath)
+    await openPage(orcaPage, `${base}/wiki/Ada_Lovelace`, TITLE)
+    await orcaPage.locator('[data-reading-button]:visible').click()
+    await expect(view).toHaveAttribute('data-reading-shape', 'wiki')
+
+    // A quiet card at the end; nothing is asked until the reader clicks "Test me".
+    const quiz = view.locator('[data-reading-quiz]')
+    await expect(quiz).toHaveAttribute('data-reading-quiz', 'idle')
+    expect(quizzes()).toHaveLength(0)
+    await quiz.scrollIntoViewIfNeeded()
+    await quiz.locator('[data-reading-quiz-ask]').click()
+    await expect(quiz).toHaveAttribute('data-reading-quiz', 'ready', { timeout: 15_000 })
+    expect(quizzes()).toHaveLength(1)
+    expect(quizzes()[0]).toContain('] Legacy\n')
+    const questions = quiz.locator('[data-reading-quiz-question]')
+    await expect(questions).toHaveCount(2)
+
+    // A wrong answer is marked, the right one shown, with why and a way back to its section.
+    const first = questions.nth(0)
+    await expect(first.locator('[data-reading-quiz-q]')).toHaveText(
+      'What did Ada see in the machine?'
+    )
+    await first.locator('[data-reading-quiz-option]', { hasText: 'Only faster sums' }).click()
+    await expect(first.locator('[data-mark="wrong"]')).toContainText('Only faster sums')
+    await expect(first.locator('[data-mark="right"]')).toContainText('Uses beyond calculation')
+    await expect(first.locator('[data-reading-quiz-result="wrong"]')).toContainText(
+      'she saw uses beyond calculation'
+    )
+    await expect(first.locator('[data-reading-quiz-option]').first()).toBeDisabled()
+    await shot(orcaPage, 'wiki-quiz.png')
+    await first.locator('[data-reading-quiz-reread]').click()
+    await expect(view.locator('h2', { hasText: 'Legacy' })).toBeInViewport()
+
+    // The right answer to the other; then the score, and new questions on a click.
+    const second = questions.nth(1)
+    await second.scrollIntoViewIfNeeded()
+    await second.locator('[data-reading-quiz-option]', { hasText: 'Charles Babbage' }).click()
+    await expect(second.locator('[data-reading-quiz-result="right"]')).toBeVisible()
+    await expect(second.locator('[data-reading-quiz-reread]')).toHaveText(
+      /Read the introduction again/
+    )
+    await expect(quiz.locator('[data-reading-quiz-score]')).toContainText('1 of 2 right')
+    await quiz.locator('[data-reading-quiz-score] [data-reading-quiz-ask]').click()
+    await expect(quiz.locator('[data-answered]')).toHaveCount(0, { timeout: 15_000 })
+    await expect(questions).toHaveCount(2)
+    expect(quizzes()).toHaveLength(2)
+    await quiz.locator('[data-reading-quiz-close]').click()
+    await expect(quiz).toHaveAttribute('data-reading-quiz', 'idle')
+  } finally {
+    server.close()
+  }
+})
+
 test('other languages, Read next and their switches in Settings', async ({ orcaPage }) => {
   const { server, base, asked } = await serveWiki()
   const view = orcaPage.locator('[data-reading-view]')
