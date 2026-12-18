@@ -6,7 +6,7 @@ import { showUnsortedChip } from './LinkUnsortedChip'
 import { moveUnsortedTo, place } from './link-moves'
 import { HANDOFF_APP_NAMES, prepareLink } from './link-handoff'
 import { errorAction, type LinkAction } from './link-actions'
-import { askHaikuLater, type UnsureLanding } from './link-haiku-ask'
+import { suggestLater, type UnsureLanding } from './link-haiku-ask'
 import { openMeetingSpace } from './link-meeting-space'
 import { signedInProfile } from './link-profile'
 import { needsSenderTitle, type LinkSenderClue } from './link-rules'
@@ -188,7 +188,7 @@ async function landOne(arrived: string, sender: LinkSender | null): Promise<void
   }
   if (!route) {
     const landed = await landUnsure(url, before, clue, fromError)
-    askHaikuLater(url, landed, clue)
+    suggestLater(url, landed, clue)
     return
   }
   if (route.kind !== 'tab') {

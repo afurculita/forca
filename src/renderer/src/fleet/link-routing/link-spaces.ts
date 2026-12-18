@@ -32,21 +32,41 @@ export function namedSpaces(state: AppState): NamedSpace[] {
     .filter((space) => space.name.trim().length > 0)
 }
 
-/** The space a meeting is about: the longest space name its title, else its notes, names. */
-export function spaceNamedIn(
-  event: { title: string; description: string },
+/** A space a text names, and whether the name is clear enough to act on alone. */
+export type NamedMatch = { space: NamedSpace; clear: boolean }
+
+/**
+ * The space the first text that names one names: the longest whole-word name. Clear only when
+ * that name has 4 letters or more and no other space is named there, apart from names inside it
+ * ("Payments" in "Payments API"); else it is only worth a suggestion (link-routing-next.md, step 7).
+ */
+export function spaceNamedInTexts(
+  texts: readonly (string | null)[],
   spaces: readonly NamedSpace[]
-): NamedSpace | null {
+): NamedMatch | null {
   const byLength = spaces
     .filter((space) => space.name.trim().length >= 3)
     .toSorted((a, b) => b.name.length - a.name.length)
-  for (const text of [event.title, event.description]) {
-    const found = byLength.find((space) => namesWord(text, space.name.trim()))
-    if (found) {
-      return found
+  for (const text of texts) {
+    const found = text ? byLength.filter((space) => namesWord(text, space.name.trim())) : []
+    const [space] = found
+    if (space) {
+      const name = space.name.trim().toLowerCase()
+      const others = found.filter(
+        (other) => other.id !== space.id && !name.includes(other.name.trim().toLowerCase())
+      )
+      return { space, clear: name.length >= 4 && others.length === 0 }
     }
   }
   return null
+}
+
+/** The space a meeting is about: named in its title, else its notes. */
+export function spaceNamedIn(
+  event: { title: string; description: string },
+  spaces: readonly NamedSpace[]
+): NamedMatch | null {
+  return spaceNamedInTexts([event.title, event.description], spaces)
 }
 
 function namesWord(text: string, name: string): boolean {

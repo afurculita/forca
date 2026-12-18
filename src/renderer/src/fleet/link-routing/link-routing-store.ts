@@ -36,8 +36,9 @@ export type UnsortedLink = {
   /** The app that sent it, kept so a Move from the list still teaches per sender. */
   sender: { app: string; name: string; title: string | null } | null
   at: number
-  /** The space Haiku thinks it belongs to (step 7), offered as a one-click Move. */
+  /** The space Haiku, or a space name in the link, points to (step 7): a one-click Move. */
   suggestion?: string | null
+  suggestedBy?: 'haiku' | 'name'
 }
 
 // The Unsorted list keeps this many links, newest first.
@@ -70,6 +71,8 @@ export type SmartRoutes = {
   signIn: boolean
   tasks: boolean
   previews: boolean
+  /** A space named in the channel, page title or address is suggested (next.md, step 7). */
+  names: boolean
 }
 
 const ALL_SMART: SmartRoutes = {
@@ -90,7 +93,8 @@ const ALL_SMART: SmartRoutes = {
   haiku: false,
   signIn: true,
   tasks: true,
-  previews: true
+  previews: true,
+  names: true
 }
 
 /** An app that sent links lately, for the rule form and Try a link. */
@@ -152,7 +156,8 @@ const SavedSchema = lazyZodSchema(() => {
         haiku: z.boolean(),
         signIn: z.boolean(),
         tasks: z.boolean(),
-        previews: z.boolean()
+        previews: z.boolean(),
+        names: z.boolean()
       })
       .partial()
       .catch({}),
@@ -172,7 +177,8 @@ const SavedSchema = lazyZodSchema(() => {
             .object({ app: z.string(), name: z.string(), title: z.string().nullable() })
             .nullable(),
           at: z.number(),
-          suggestion: z.string().nullable().optional()
+          suggestion: z.string().nullable().optional(),
+          suggestedBy: z.enum(['haiku', 'name']).optional()
         })
       )
       .catch([]),
@@ -233,7 +239,7 @@ type LinkRoutingState = LinkRoutingSettings & {
   dropQuiet: (tabId: string) => void
   /** Returns the new entry's id. */
   addUnsorted: (link: Omit<UnsortedLink, 'id' | 'at'>) => string
-  suggestUnsorted: (id: string, spaceId: string) => void
+  suggestUnsorted: (id: string, spaceId: string, by: 'haiku' | 'name') => void
   removeUnsorted: (id: string) => void
   clearUnsorted: () => void
   /** Adds rules, turned on, and returns them as made. */
@@ -279,10 +285,10 @@ export const useLinkRouting = create<LinkRoutingState>((set, get) => ({
     })
     return id
   },
-  suggestUnsorted: (id, spaceId) =>
+  suggestUnsorted: (id, spaceId, by) =>
     set((state) => ({
       unsorted: state.unsorted.map((link) =>
-        link.id === id ? { ...link, suggestion: spaceId } : link
+        link.id === id ? { ...link, suggestion: spaceId, suggestedBy: by } : link
       )
     })),
   removeUnsorted: (id) =>

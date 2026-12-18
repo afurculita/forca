@@ -132,9 +132,13 @@ export function LinkLandingChip({
             data-testid="fleet-link-landing-profile"
             className="mt-0.5 text-[13px] leading-[1.45] text-[var(--notice-description)] [overflow-wrap:anywhere]"
           >
-            {t('fleet.linkRouting.profile', 'In your {{profile}} profile, the one signed in here', {
-              profile: profileName
-            })}
+            {t(
+              'fleet.linkRouting.profile',
+              'In your {{profile}} profile, the only one that has used this site',
+              {
+                profile: profileName
+              }
+            )}
           </p>
         ) : null}
       </div>

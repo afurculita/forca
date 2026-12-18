@@ -39,7 +39,7 @@ function readAppState(): AppState {
   return useAppStore.getState()
 }
 
-/** Haiku's guess for this link (step 7): one click moves it to that space and teaches Forca. */
+/** Haiku's guess, or a space its name points to (step 7): one click moves it there and teaches Forca. */
 function SuggestedMove({ link }: { link: UnsortedLink }): React.JSX.Element | null {
   const t = useTranslate()
   const name = link.suggestion ? spaceLooks(link.suggestion)?.name : null
@@ -51,9 +51,15 @@ function SuggestedMove({ link }: { link: UnsortedLink }): React.JSX.Element | nu
     <button
       type="button"
       data-testid="fleet-unsorted-suggestion"
-      title={t('fleet.linkRouting.unsorted.suggestTitle', 'Haiku thinks this is for {{space}}', {
-        space: name
-      })}
+      title={
+        link.suggestedBy === 'name'
+          ? t('fleet.linkRouting.unsorted.suggestNameTitle', 'Its name points to {{space}}', {
+              space: name
+            })
+          : t('fleet.linkRouting.unsorted.suggestTitle', 'Haiku thinks this is for {{space}}', {
+              space: name
+            })
+      }
       onClick={() => {
         const target = spaceWorkspace(readAppState(), spaceId)
         if (target) {

@@ -3462,6 +3462,20 @@
       }
     },
     "linkRouting": {
+      "arc": {
+        "import_one": "Import {{count}} rule",
+        "import_other": "Import {{count}} rules",
+        "imported_one": "Imported {{count}} rule from Arc",
+        "imported_other": "Imported {{count}} rules from Arc"
+      },
+      "arcOffer": {
+        "title_one": "Arc has {{count}} link route Forca can use",
+        "title_other": "Arc has {{count}} link routes Forca can use"
+      },
+      "filed": {
+        "title_one": "Filed {{count}} Unsorted link in {{space}}",
+        "title_other": "Filed {{count}} Unsorted links in {{space}}"
+      },
       "page": {
         "uses_one": "{{count}}×",
         "uses_other": "{{count}}×",
