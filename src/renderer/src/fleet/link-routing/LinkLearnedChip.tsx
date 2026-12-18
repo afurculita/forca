@@ -5,20 +5,33 @@ import { CHIP_DURATION_MS, replaceLandingToast } from './LinkLandingChip'
 
 /**
  * Forca fork (fleet/plans/link-routing-next.md, step 3): a receipt for a rule Forca learned by
- * itself after the same move twice, or turned off after a move against it. Undo takes it back.
+ * itself after the same move twice, or turned off after a move against it; and (step 7) waiting
+ * Unsorted links a new rule filed. Undo takes it back.
  */
 
 export type LearnedChipProps = {
-  kind: 'learned' | 'turned-off'
+  kind: 'learned' | 'turned-off' | 'filed'
   /** What the rule matches: `linear.app/acme`, or `payments (Channel) in Slack`. */
   what: string
+  /** How many Unsorted links were filed (kind `filed`). */
+  count?: number
   spaceName: string
   spaceColor: string | null
   onUndo: () => void
 }
 
-function useTexts(kind: LearnedChipProps['kind'], what: string, space: string) {
+function useTexts(kind: LearnedChipProps['kind'], what: string, space: string, count: number) {
   const t = useTranslate()
+  if (kind === 'filed') {
+    return {
+      title: t('fleet.linkRouting.filed.title', 'Filed {{count}} Unsorted links in {{space}}', {
+        count,
+        space,
+        defaultValue_one: 'Filed {{count}} Unsorted link in {{space}}'
+      }),
+      why: t('fleet.linkRouting.filed.why', 'A new rule fits them: {{what}}', { what })
+    }
+  }
   return kind === 'learned'
     ? {
         title: t('fleet.linkRouting.learned.title', 'Learned: {{what}} → {{space}}', {
@@ -45,12 +58,13 @@ function useTexts(kind: LearnedChipProps['kind'], what: string, space: string) {
 export function LearnedChip({
   kind,
   what,
+  count = 0,
   spaceName,
   spaceColor,
   onUndo
 }: LearnedChipProps): React.JSX.Element {
   const t = useTranslate()
-  const texts = useTexts(kind, what, spaceName)
+  const texts = useTexts(kind, what, spaceName, count)
   return (
     <div
       data-testid="fleet-link-learned-chip"

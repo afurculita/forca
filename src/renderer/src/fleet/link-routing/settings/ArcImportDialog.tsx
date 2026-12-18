@@ -15,6 +15,7 @@ import { useSpaceList } from '../../spaces/space-data'
 import { ruleMatchText } from '../link-reason-text'
 import { useLinkRouting } from '../link-routing-store'
 import { RuleTargetSelect } from './RuleTargetSelect'
+import { useArcOffer } from '../arc-offer'
 import { arcImportRows, rulesToImport, type ArcImportRow } from './rule-target'
 
 /**
@@ -95,9 +96,11 @@ export function ArcImportDialog({
     setChoices((current) => ({ ...current, [index]: choice }))
   const importRules = (): void => {
     addRules(toImport)
+    useArcOffer.getState().finish()
     toast.success(
       t('fleet.linkRouting.arc.imported', 'Imported {{count}} rules from Arc', {
-        count: toImport.length
+        count: toImport.length,
+        defaultValue_one: 'Imported {{count}} rule from Arc'
       })
     )
     onOpenChange(false)
@@ -173,7 +176,8 @@ export function ArcImportDialog({
             {toImport.length === 0
               ? t('fleet.linkRouting.arc.nothing', 'Nothing to import')
               : t('fleet.linkRouting.arc.import', 'Import {{count}} rules', {
-                  count: toImport.length
+                  count: toImport.length,
+                  defaultValue_one: 'Import {{count}} rule'
                 })}
           </Button>
         </DialogFooter>

@@ -7,11 +7,13 @@ import { RailPage } from '@/components/rail-page/RailPage'
 import { RailPageHeader } from '@/components/rail-page/RailPageHeader'
 import { useTranslate } from '@/i18n/use-translate'
 import { useSpaceCatalog, useSpaceList } from '../../spaces/space-data'
+import { useArcOffer } from '../arc-offer'
 import { useLinkRouting } from '../link-routing-store'
 import { ArcImportDialog } from '../settings/ArcImportDialog'
 import { AddRuleForm } from '../settings/AddRuleForm'
 import { TryLinkBox } from '../settings/TryLinkBox'
 import { UnsortedRow } from '../UnsortedLinks'
+import { ArcOfferRow } from './ArcOfferRow'
 import { closeLinksPage } from './links-page-open'
 import { groupRules, hiddenRules } from './links-page-model'
 import { LinksPageSection } from './LinksPageSection'
@@ -20,13 +22,16 @@ import { LinksRuleRow } from './LinksRuleRow'
 import { LinksSpaceRules } from './LinksSpaceRules'
 
 function NeedsYou({
-  broken
+  broken,
+  onImportArc
 }: {
   broken: ReturnType<typeof groupRules>['broken']
+  onImportArc: () => void
 }): React.JSX.Element | null {
   const t = useTranslate()
   const unsorted = useLinkRouting((state) => state.unsorted)
-  const count = unsorted.length + broken.length
+  const arcOffered = useArcOffer((state) => state.status === 'offered')
+  const count = unsorted.length + broken.length + (arcOffered ? 1 : 0)
   if (count === 0) {
     return null
   }
@@ -36,6 +41,7 @@ function NeedsYou({
       title={t('fleet.linkRouting.page.needsYou', 'Needs you')}
       count={count}
     >
+      <ArcOfferRow onImport={onImportArc} />
       {unsorted.map((link) => (
         <UnsortedRow key={link.id} link={link} />
       ))}
@@ -90,7 +96,7 @@ export default function LinksPage(): React.JSX.Element {
         <div className="max-w-4xl">
           <TryLinkBox />
           <div className="pt-4">
-            <NeedsYou broken={groups.broken} />
+            <NeedsYou broken={groups.broken} onImportArc={() => setArcOpen(true)} />
             <LinksPageSection id="recent" title={t('fleet.linkRouting.page.recent', 'Recent')}>
               <LinksRecent book={book} />
             </LinksPageSection>
