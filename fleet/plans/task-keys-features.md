@@ -1,7 +1,8 @@
 # Plan: project keys, features, and less clerk work in Tasks
 
-Status: approved 2026-12-18. Goal "Tasks: project keys and features" (forca project, g-c9e72101): phases LOCAL-379, LOCAL-381 to LOCAL-384, decision LOCAL-385. It holds
-one task per phase. Follows `task-trackers.md`, `task-projects.md` and `work-in-forca.md`.
+Status: approved 2026-12-18; phases 1 and 2 built. Goal "Tasks: project keys and features" (forca
+project, g-c9e72101): phases FOR-379, FOR-381 to FOR-384, decision FOR-385. Keys were LOCAL-n
+before phase 1; both forms still work. Follows `task-trackers.md`, `task-projects.md` and `work-in-forca.md`.
 
 Source: a review of the whole Tasks area by Fable on 2026-12-17, run against the real task data
 (378 tasks, 28 goals). Astra could not run (usage limit until 2026-12-19); its review will be added
@@ -102,6 +103,13 @@ in `src/main/runtime/rpc/methods/fleet/`, `src/cli/fleet/fleet-tasks-goals.ts`,
 
 Tests: old goals read as plans; the project backfill (one project, several, none); scoped lists;
 feature progress counts plan tasks; import with features, dry run and errors.
+
+Built 2026-12-18 (`bae148c47`, `79fc58bbe`, `d3babcd04`). Notes:
+
+- The backfill ran on the live app: all 31 goals were Forca's. It writes no receipt in the app,
+  only a log line (`gave N goals their project`); the plan's receipt was dropped as not worth a
+  surface for a one-time step.
+- The UI still says "Goal" for plans, waiting on FOR-385.
 
 ### 3. Only you approve
 
