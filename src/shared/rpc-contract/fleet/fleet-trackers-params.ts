@@ -55,6 +55,7 @@ export const FleetTrackerSearchParams = lazyZodSchema(() =>
         .optional(),
       assigneeId: id().nullable().optional(),
       label: z.string().max(128).optional(),
+      goalId: id().nullable().optional(),
       cursor: z.string().max(2048).nullable().optional(),
       limit: z.number().int().min(1).max(200).optional()
     })
