@@ -38615,7 +38615,10 @@
       "splitLeft": "Split left",
       "splitRight": "Split right",
       "splitUp": "Split up",
-      "splitDown": "Split down"
+      "splitDown": "Split down",
+      "more": "More",
+      "thisPane": "This pane",
+      "rename": "Tab name"
     },
     "railTools": {
       "search": "Search everything",
