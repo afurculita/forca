@@ -36574,7 +36574,8 @@
       "unmute": "Unmute",
       "popOut": "Pop out over all apps",
       "railPlaying": "Playing: {{title}}. Open it",
-      "railPaused": "Paused: {{title}}. Open it"
+      "railPaused": "Paused: {{title}}. Open it",
+      "spacePlaying": "something plays here"
     },
     "video": {
       "open": "Video panel: summary, transcript, notes (⌥R)",

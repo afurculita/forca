@@ -7,6 +7,7 @@ import {
   nowPlayingList,
   pagesToRead,
   playedFraction,
+  playingWorktreesKey,
   topNowPlaying,
   toNowPlayingMedia,
   type NowPlayingEntry,
@@ -116,6 +117,17 @@ describe('rail helpers', () => {
     expect(playedFraction({ time: 30, duration: 120 })).toBe(0.25)
     expect(playedFraction({ time: 500, duration: 120 })).toBe(1)
     expect(playedFraction({ time: 30, duration: null })).toBe(1)
+  })
+})
+
+describe('playingWorktreesKey', () => {
+  it('lists workspaces that play now, once each, and stays the same as time moves', () => {
+    const a = { ...entry('a', false, 1), worktreeId: 'wt-2' }
+    const b = { ...entry('b', false, 1), worktreeId: 'wt-1' }
+    const c = { ...entry('c', true, 1), worktreeId: 'wt-3' }
+    const d = { ...entry('d', false, 1), worktreeId: 'wt-1', time: 99 }
+    expect(playingWorktreesKey({ a, b, c, d })).toBe('wt-1\nwt-2')
+    expect(playingWorktreesKey({ c })).toBe('')
   })
 })
 

@@ -3,6 +3,7 @@ import path from 'node:path'
 import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
+import { activeRepo, turnSpacesOn } from './spaces-e2e-setup'
 
 // Forca fork only (fleet/plans/media-player.md, step 1, LOCAL-387): a page that plays a quiet tone
 // shows up in Forca's "now playing" list with its media session title, and Forca can pause it,
@@ -209,6 +210,53 @@ test('the rail shows what plays; its card pauses it and a click opens the page',
     await expect
       .poll(() => orcaPage.evaluate(() => window.__store!.getState().activeBrowserTabId))
       .toBe(entry.tabId)
+  } finally {
+    server.close()
+  }
+})
+
+test('the playing tab gets sound bars on its sidebar row, and its space a dot in the dock', async ({
+  orcaPage
+}) => {
+  const server = await serve()
+  try {
+    await waitForSessionReady(orcaPage)
+    const repo = await activeRepo(orcaPage)
+    await turnSpacesOn(orcaPage)
+    await orcaPage.evaluate((id) => window.__forcaSpaces?.store.setState({ docked: [id] }), repo)
+    await orcaPage.evaluate((url) => {
+      const state = window.__store!.getState()
+      state.createBrowserTab(state.activeWorktreeId ?? '', url, {
+        browserRuntimeEnvironmentId: null
+      })
+    }, `${base}/`)
+    await expect
+      .poll(() => inTone(orcaPage, 'document.readyState').catch(() => null), { timeout: 20_000 })
+      .toBe('complete')
+    await inTone(orcaPage, "document.getElementById('tone').play().then(() => true)")
+
+    // The page's row in the Tabs list shows moving bars; a click there mutes the tab.
+    const sound = orcaPage.locator('[data-forca-workspace-open-tab] [data-chat-room-tree-sound]')
+    await expect(sound).toHaveAttribute('data-chat-room-tree-sound', 'playing', {
+      timeout: 15_000
+    })
+    await expect(sound.locator('.forca-sound-bars')).toBeVisible()
+
+    // The space that plays gets a dot under its square in the dock.
+    const dot = orcaPage.locator(
+      `[data-forca-space-dock-square="${repo}"] [data-forca-space-playing]`
+    )
+    await expect(dot).toBeVisible({ timeout: 15_000 })
+    if (SCREENSHOTS) {
+      await orcaPage.screenshot({ path: path.join(SCREENSHOTS, 'now-playing-row-and-dock.png') })
+    }
+
+    await sound.click()
+    await expect(sound).toHaveAttribute('data-chat-room-tree-sound', 'muted')
+
+    // Paused, the dot goes away.
+    await inTone(orcaPage, "document.getElementById('tone').pause()")
+    await expect(dot).toHaveCount(0, { timeout: 15_000 })
   } finally {
     server.close()
   }
