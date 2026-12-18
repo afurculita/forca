@@ -11,6 +11,7 @@ import { openLocalSiteWithBadge, runInPage } from './local-site-pages'
 // and still shows the tokens on a page no local server serves.
 
 const PORT = 51_898
+const PANEL_PORT = 51_899
 const SCREENSHOTS = process.env.FORCA_E2E_SCREENSHOT_DIR
 const THEMES: readonly ('light' | 'dark')[] = ['light', 'dark']
 
@@ -33,7 +34,8 @@ async function setNetwork(page: Page, pageId: string, change: NetworkChange): Pr
   expect(ok).toBe(true)
 }
 
-async function shoot(page: Page, name: string): Promise<void> {
+/** `panel`: the open dev panel under the pill, not just the address bar. */
+async function shoot(page: Page, name: string, panel = false): Promise<void> {
   if (!SCREENSHOTS) {
     return
   }
@@ -47,14 +49,21 @@ async function shoot(page: Page, name: string): Promise<void> {
       .toBe(theme === 'dark')
     // The address bar around the pill, and the menu under it when one is open.
     const box = await page.locator('[data-forca-dev-pill]:visible').boundingBox()
-    const clip = box
-      ? {
-          x: Math.max(0, box.x - 300),
-          y: Math.max(0, box.y - 12),
-          width: box.width + 400,
-          height: 120
-        }
-      : undefined
+    const clip = !box
+      ? undefined
+      : panel
+        ? {
+            x: Math.max(0, box.x + box.width - 480),
+            y: Math.max(0, box.y - 12),
+            width: 500,
+            height: 620
+          }
+        : {
+            x: Math.max(0, box.x - 300),
+            y: Math.max(0, box.y - 12),
+            width: box.width + 400,
+            height: 120
+          }
     await page.screenshot({ path: `${SCREENSHOTS}/dev-pill-${name}-${theme}.png`, clip })
   }
 }
@@ -151,5 +160,50 @@ test('dev pill: a page no local server serves shows only its tokens', async ({ o
     await expect(pill).toHaveCount(0)
   } finally {
     rmSync(folder, { recursive: true, force: true })
+  }
+})
+
+test('dev panel: header, quick switches, tiles, search and the errors foot', async ({
+  orcaPage,
+  electronApp
+}) => {
+  // Why: it starts a real server in a terminal and waits for the port scan to find it.
+  test.setTimeout(150_000)
+  const site = await openLocalSiteWithBadge(orcaPage, electronApp, PANEL_PORT, 'dev-panel-site')
+  try {
+    const pill = orcaPage.locator('[data-forca-dev-pill]:visible')
+    await runInPage(electronApp, PANEL_PORT, "console.error('dev panel test')")
+    await expect(pill.locator('[data-forca-pill-errors]')).toHaveText('1', { timeout: 15_000 })
+
+    await pill.locator('[data-forca-dev-badge]').click()
+    const panel = orcaPage.locator('[data-forca-dev-panel]')
+    await expect(panel).toHaveAttribute('role', 'menu')
+    const search = panel.locator('[data-forca-dev-search]')
+    await expect(search).toBeFocused()
+    await expect(panel.getByRole('menuitem', { name: 'Show server log' })).toBeVisible()
+    await expect(panel.getByRole('menuitem', { name: 'Stop server' })).toBeVisible()
+    await expect(panel.getByRole('menuitem', { name: 'Fix with agent' })).toBeVisible()
+    await shoot(orcaPage, 'panel', true)
+
+    // A quick switch changes the tab and the panel stays open.
+    const dark = panel.locator('[data-forca-panel-switch="dark"]')
+    await dark.click()
+    await expect(dark).toHaveAttribute('aria-checked', 'true')
+    await expect(pill.locator('[data-forca-tab-emulation]')).toContainText('Dark')
+
+    // The search keeps only the tiles that match.
+    await search.fill('lighthouse')
+    await expect(panel.locator('[data-forca-lighthouse]')).toBeVisible()
+    await expect(panel.getByRole('menuitem', { name: 'Show server log' })).toHaveCount(0)
+    await expect(panel.locator('[data-forca-panel-switch]')).toHaveCount(0)
+    await search.fill('nothing like this')
+    await expect(panel).toContainText('No dev tool matches')
+
+    // A tile opens the same dialog the page menu does.
+    await search.fill('headers')
+    await panel.locator('[data-forca-panel-tile="headers"]').click()
+    await expect(orcaPage.locator('[data-forca-tab-headers-dialog]:visible')).toBeVisible()
+  } finally {
+    site.stop()
   }
 })

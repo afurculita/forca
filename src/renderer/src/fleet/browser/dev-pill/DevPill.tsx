@@ -13,7 +13,7 @@ import { PILL_SEGMENT } from './pill-styles'
 import { PillErrors } from './PillErrors'
 import { PillStopped } from './PillStopped'
 import { PillTokens } from './PillTokens'
-import { DevServerMenu } from './DevServerMenu'
+import { DevPanel } from './DevPanel'
 import { DevPillDialogs } from './DevPillDialogs'
 
 /**
@@ -105,7 +105,7 @@ export function DevPill({
                   {summary}
                 </TooltipContent>
               </Tooltip>
-              <DevServerMenu
+              <DevPanel
                 url={url}
                 browserTabId={browserTabId}
                 browserPageId={browserPageId}
