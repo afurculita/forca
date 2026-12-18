@@ -295,3 +295,24 @@ export function flipStack(
   const index = current === null ? -1 : keys.indexOf(current)
   return keys[(index + step + keys.length) % keys.length] ?? null
 }
+
+/**
+ * The videos to pause because this one just started (decided 2026-12-18, a setting that is on by
+ * default): every other video that plays. Music and podcasts play on; only video gives way.
+ */
+export function videosToPause(
+  next: NowPlayingEntry,
+  byPage: Record<string, NowPlayingEntry>
+): string[] {
+  const startedNow =
+    next.kind === 'video' && !next.paused && !next.ended && next.startedAt === next.readAt
+  if (!startedNow) {
+    return []
+  }
+  return Object.values(byPage)
+    .filter(
+      (entry) =>
+        entry.pageId !== next.pageId && entry.kind === 'video' && !entry.paused && !entry.ended
+    )
+    .map((entry) => entry.pageId)
+}

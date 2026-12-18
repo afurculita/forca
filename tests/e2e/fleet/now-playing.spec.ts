@@ -42,6 +42,36 @@ const PAGE = `<!doctype html><html><head><title>Tone Fixture - Page</title></hea
 <script>navigator.mediaSession.metadata = new MediaMetadata({ title: 'Tone Fixture Song', artist: 'Forca Tests' })</script>
 </body></html>`
 
+/** A page with a real video: a canvas picture and a quiet tone, started by window.startVideo(). */
+function videoPage(title: string): string {
+  return `<!doctype html><html><head><title>${title} - Page</title></head><body>
+<canvas id="c" width="160" height="90"></canvas><video id="v" width="160" height="90"></video>
+<script>
+navigator.mediaSession.metadata = new MediaMetadata({ title: '${title}', artist: 'Forca Tests' })
+window.startVideo = async () => {
+  const video = document.getElementById('v')
+  if (!video.srcObject) {
+    const canvas = document.getElementById('c')
+    const paint = canvas.getContext('2d')
+    let frame = 0
+    setInterval(() => { paint.fillStyle = frame++ % 2 ? '#246' : '#642'; paint.fillRect(0, 0, 160, 90) }, 100)
+    const audio = new AudioContext()
+    const tone = audio.createOscillator()
+    const gain = audio.createGain()
+    gain.gain.value = 0.05
+    const out = audio.createMediaStreamDestination()
+    tone.connect(gain).connect(out)
+    tone.start()
+    const loaded = new Promise((done) => video.addEventListener('loadedmetadata', done, { once: true }))
+    video.srcObject = new MediaStream([...canvas.captureStream(10).getVideoTracks(), ...out.stream.getAudioTracks()])
+    await loaded
+  }
+  await video.play()
+  return video.videoWidth > 0
+}
+</script></body></html>`
+}
+
 function serve(): Promise<Server> {
   const wav = toneWav()
   const server = createServer((request, response) => {
@@ -64,11 +94,15 @@ function serve(): Promise<Server> {
     response.setHeader('content-type', 'text/html')
     const url = request.url ?? ''
     response.end(
-      url.startsWith('/plain')
-        ? '<!doctype html><title>Plain Fixture</title><p>quiet</p>'
-        : url.startsWith('/episode')
-          ? PAGE.replace('Tone Fixture Song', 'Episode 212')
-          : PAGE
+      url.startsWith('/video-a')
+        ? videoPage('Video A')
+        : url.startsWith('/video-b')
+          ? videoPage('Video B')
+          : url.startsWith('/plain')
+            ? '<!doctype html><title>Plain Fixture</title><p>quiet</p>'
+            : url.startsWith('/episode')
+              ? PAGE.replace('Tone Fixture Song', 'Episode 212')
+              : PAGE
     )
   })
   return new Promise((resolve) => server.listen(PORT, '127.0.0.1', () => resolve(server)))
@@ -82,6 +116,8 @@ type Entry = {
   paused: boolean
   time: number
   rate: number
+  readAt: number
+  startedAt: number
 }
 
 function entries(orca: Page): Promise<Entry[]> {
@@ -537,5 +573,80 @@ test('music and podcasts get their own cards, the Focus sound shares them, and t
       await orcaPage.locator('[data-forca-focus-pill="focus"]').click()
       await popover.locator('[data-forca-focus-end]').click()
     }
+  }
+})
+
+test('starting a video pauses the other one, unless the setting is off', async ({ orcaPage }) => {
+  const server = await serve()
+  const setPauseOther = (on: boolean): Promise<void> =>
+    orcaPage.evaluate((value) => {
+      const settings: unknown = Reflect.get(window, '__forcaNowPlayingSettings')
+      if (typeof settings !== 'function' || !('getState' in settings)) {
+        throw new Error('no now playing settings store')
+      }
+      const getState = settings.getState
+      const state: unknown = typeof getState === 'function' ? getState() : null
+      if (typeof state !== 'object' || state === null || !('set' in state)) {
+        throw new Error('no now playing settings state')
+      }
+      const set = state.set
+      if (typeof set === 'function') {
+        set({ pauseOtherVideo: value })
+      }
+    }, on)
+  const paused = (where: string): Promise<unknown> =>
+    inPage(orcaPage, where, "document.getElementById('v').paused")
+  const playing = async (title: string): Promise<boolean> =>
+    (await entries(orcaPage)).some((entry) => entry.title === title && !entry.paused)
+  try {
+    await waitForSessionReady(orcaPage)
+    // The switch is on by default, so the first part needs no setup.
+    for (const [where, title] of [
+      ['/video-a', 'Video A'],
+      ['/video-b', 'Video B']
+    ]) {
+      await orcaPage.evaluate((target) => {
+        const state = window.__store!.getState()
+        state.createBrowserTab(state.activeWorktreeId ?? '', target, {
+          browserRuntimeEnvironmentId: null
+        })
+      }, `${base}${where}`)
+      await expect
+        .poll(() => inPage(orcaPage, where, 'document.readyState').catch(() => null), {
+          timeout: 20_000
+        })
+        .toBe('complete')
+      expect(await inPage(orcaPage, where, 'window.startVideo()')).toBe(true)
+      await expect.poll(() => playing(title), { timeout: 15_000 }).toBe(true)
+    }
+
+    // B started, so A paused by itself; B plays on.
+    await expect.poll(() => paused('/video-a'), { timeout: 15_000 }).toBe(true)
+    expect(await paused('/video-b')).toBe(false)
+
+    // With the setting off, both play.
+    await expect
+      .poll(() => orcaPage.evaluate(() => Reflect.has(window, '__forcaNowPlayingSettings')))
+      .toBe(true)
+    await setPauseOther(false)
+    await inPage(orcaPage, '/video-a', 'window.startVideo()')
+    // Why: once A has been read again after it started, any pause it would cause was already sent.
+    await expect
+      .poll(
+        async () =>
+          (await entries(orcaPage)).some(
+            (entry) => entry.title === 'Video A' && !entry.paused && entry.readAt > entry.startedAt
+          ),
+        { timeout: 15_000 }
+      )
+      .toBe(true)
+    expect(await paused('/video-b')).toBe(false)
+    expect(await paused('/video-a')).toBe(false)
+  } finally {
+    await setPauseOther(true).catch(() => null)
+    for (const where of ['/video-a', '/video-b']) {
+      await inPage(orcaPage, where, "document.getElementById('v').pause()").catch(() => null)
+    }
+    server.close()
   }
 })

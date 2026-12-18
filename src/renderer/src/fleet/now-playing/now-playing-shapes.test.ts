@@ -7,8 +7,10 @@ import {
   nowPlayingShape,
   shownStackKey,
   stackKeys,
+  videosToPause,
   type NowPlayingEntry
 } from './now-playing-model'
+import { toNowPlayingSettings } from './now-playing-settings'
 
 const base = { kind: 'audio' as const, url: 'https://example.com/', duration: 240, actions: [] }
 
@@ -96,5 +98,34 @@ describe('the stack', () => {
     expect(flipStack(['b', 'a', 'c'], 'c', 1)).toBe('b')
     expect(flipStack(['b', 'a', 'c'], 'b', -1)).toBe('c')
     expect(flipStack([], null, 1)).toBeNull()
+  })
+})
+
+describe('videosToPause', () => {
+  const video = (pageId: string, startedAt: number, readAt: number, paused = false) => ({
+    ...entry(pageId, startedAt, paused),
+    kind: 'video' as const,
+    readAt
+  })
+
+  it('pauses the other videos that play when a video just started', () => {
+    const next = video('b', 50, 50)
+    const byPage = { a: video('a', 10, 50), b: next, m: entry('m', 20), p: video('p', 5, 50, true) }
+    expect(videosToPause(next, byPage)).toEqual(['a'])
+  })
+
+  it('does nothing for a video that kept playing, a paused one, or music', () => {
+    const byPage = { a: video('a', 10, 50) }
+    expect(videosToPause(video('b', 40, 50), byPage)).toEqual([])
+    expect(videosToPause(video('b', 50, 50, true), byPage)).toEqual([])
+    expect(videosToPause({ ...entry('m', 50), readAt: 50 }, byPage)).toEqual([])
+  })
+})
+
+describe('toNowPlayingSettings', () => {
+  it('pauses the other video by default and keeps a saved choice', () => {
+    expect(toNowPlayingSettings(null)).toEqual({ pauseOtherVideo: true })
+    expect(toNowPlayingSettings({ pauseOtherVideo: false })).toEqual({ pauseOtherVideo: false })
+    expect(toNowPlayingSettings({ pauseOtherVideo: 'no' })).toEqual({ pauseOtherVideo: true })
   })
 })
