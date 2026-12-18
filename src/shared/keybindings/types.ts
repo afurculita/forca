@@ -92,6 +92,7 @@ export type KeybindingActionId =
   | 'fleet.readingMode' // Forca fork: reading view of a page
   | 'fleet.devPanel' // Forca fork: the dev panel of the page on screen
   | 'fleet.focus' // Forca fork: the Focus popover
+  | 'fleet.miniPlayer' // Forca fork: the mini player over all apps
   | 'fleet.roomBottomPane' // Forca fork: a room's bottom pane
   | FleetRoomKeyActionId // Forca fork: a room's history and hide keys
   | 'tab.nextTerminal'

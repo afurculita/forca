@@ -109,6 +109,18 @@ What this means for the build:
 3. **Sidebar row and dock dot.** Sound bars and mute on the tab's row; red dot on the space.
 4. **Mini player.** Video window over all apps with hover controls and the ⋯ menu; sound pill for
    audio. Click the title goes to the page and closes the mini player.
+   **Built (LOCAL-390, 2026-12-18).** The video goes into Chromium's own picture-in-picture
+   window. A small Forca window sits right under it with the controls: title (click opens the
+   space and page and closes the mini player), previous, −10 s, play, +10 s, next, time line with
+   chapter marks, mute, subtitles, loop, speed, close. The ⋯ menu takes the bar's place (the window
+   is only as big as the bar): speed, subtitles, loop, skip sponsors, always on top, YouTube panel,
+   quality. Keys when the bar has focus: space, ← → (5 s), ↑ ↓ (volume), < > (speed), C, M, N.
+   Sound only gets the pill at the top of the screen. Opens from the rail card's pop-out button and
+   ⌥⇧⌘P (⌥⌘P is upstream's "collapse all projects"). Forca finds the video window through the
+   Mac's window list (one small osascript while the bar shows video). Closing the video window
+   closes the bar; closing the bar puts the video back in its page. Not done: the bar shows all
+   the time, not only on hover (it is a separate window, so it cannot see the mouse over the
+   video); snapping to corners is left to Chromium's own window.
 5. **Audio cards and two at once.** Music, podcast and Focus sound shapes; stacked cards.
 
 ## Open questions for the user
