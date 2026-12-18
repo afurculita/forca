@@ -13,6 +13,9 @@ export function socialWords(t: Translate): SocialWords {
     reels: t('fleet.siteTheme.social.reels', 'Reels'),
     open: t('fleet.siteTheme.social.open', 'Open'),
     threadLine: t('fleet.siteTheme.social.threadLine', '{{count}}-post thread'),
-    readThread: t('fleet.siteTheme.social.readThread', 'Read as one article')
+    readThread: t('fleet.siteTheme.social.readThread', 'Read as one article'),
+    paidReply: t('fleet.siteTheme.social.paidReply', 'Paid-boost reply'),
+    shortReply: t('fleet.siteTheme.social.shortReply', 'Short reply'),
+    muted: t('fleet.siteTheme.social.muted', 'Muted: {{entry}}')
   }
 }
