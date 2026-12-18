@@ -1,6 +1,6 @@
 # Plan: project keys, features, and less clerk work in Tasks
 
-Status: approved 2026-12-18; phases 1 to 3 built. Goal "Tasks: project keys and features" (forca
+Status: approved 2026-12-18; phases 1 to 4 built. Goal "Tasks: project keys and features" (forca
 project, g-c9e72101): phases FOR-379, FOR-381 to FOR-384, decision FOR-385. Keys were LOCAL-n
 before phase 1; both forms still work. Follows `task-trackers.md`, `task-projects.md` and `work-in-forca.md`.
 
@@ -146,6 +146,16 @@ the store's lock (`goals/goal-approval-guard.ts`).
 
 Files: `start-phase-chat.ts`, `task-page/StartChatButton.tsx`, the chat launch env,
 `src/cli/fleet/fleet-tasks-specs.ts`, `fleet-tasks.ts`, a new `fleet-tasks-verbs.ts`, AGENTS.md.
+
+Built 2026-12-18 (`3a5f65ace`), with one change from the plan: no `ORCA_TASK` is set at launch.
+Upstream's chat launch has no way to add environment variables, and every chat already has
+`ORCA_AGENT_SESSION_ID`. So "the chat's task" is the one the app's chat goal line already shows
+(`chatCurrentTask`): in progress and linked to the chat, the latest moved first. Start links the
+chat and moves the task to In progress, so a started chat finds its task. Setting a task In
+progress from a chat does the same, so a chat that moves on to the next phase follows it.
+`ORCA_TASK=<KEY>` still works when set by hand. `fleetTrackers.chatWork` returns the task as
+`current`; search takes `goalId`. The verbs live in `fleet-tasks-verbs.ts`, `list` and `next` in
+`fleet-tasks-list.ts`, the defaults in `fleet-task-defaults.ts`.
 
 ### 5. Tidy by itself
 
