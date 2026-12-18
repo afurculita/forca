@@ -273,6 +273,15 @@ Tier 2 tools beyond these come later, one plan line each when we get there.
       4), FOR-456 (2, 6, 7), FOR-457 (5, Following), FOR-458 (3, 8). Each tool is its own page part
       (`site-themes/social/x-parts/`), run by the shared engine on every page change.
 
+   **X reading tools built 2026-12-18** (main `fc5686733`, not pushed; 217 reading tests). Notes
+   from the build: line spacing is fixed at 1.55 (the "Aa" rows have no line-spacing setting);
+   "Show more" in the new X app, the "Show original" check and the old app's photo viewer are
+   guesses from the markup; newest-first wraps `fetch` and `XMLHttpRequest` to set
+   `enableRanking=false` on Following requests (Control Panel for Twitter's way), so the first
+   Following page of a fresh load can still come ranked; the caught-up line keeps "seen" steady
+   for a visit (`x-seen.ts`, `nextXSeen`); a link beside opens as a normal page unless that site
+   is already read in reading view. All need a signed-in check on both X web apps.
+
 5. **Reddit pack.**
 6. **Gmail pack.**
 7. **GitHub pack** with "Open in Forca".
