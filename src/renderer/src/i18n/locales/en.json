@@ -39119,7 +39119,10 @@
       "fakesUndo": "Turn the fakes off",
       "requestsUndo": "Remove the headers and flags",
       "togglesTip": "This tab is shown as: {{list}}.",
-      "togglesUndo": "Turn the page toggles off"
+      "togglesUndo": "Turn the page toggles off",
+      "pinned": "Pinned {{name}} to the pill",
+      "unpinned": "Unpinned {{name}}",
+      "pinsFull": "The pill holds {{count}} tools. Right-click one to unpin it first."
     },
     "devPanel": {
       "search": "Search dev tools",
@@ -39131,6 +39134,25 @@
       "look": "Look & debug",
       "change": "Change & test",
       "share": "Share"
+    },
+    "devTools": {
+      "restart": "Restart server",
+      "log": "Server log",
+      "sizes": "Screen sizes",
+      "routes": "Go to route",
+      "requests": "Requests",
+      "fakes": "Fake reply",
+      "api": "Switch API",
+      "states": "App states",
+      "twoUsers": "Two users",
+      "reset": "Reset site",
+      "lighthouse": "Lighthouse",
+      "headers": "Extra headers",
+      "phone": "Open on phone",
+      "public": "Public link",
+      "openIn": "Open in another browser",
+      "copy": "Copy address",
+      "stable": "Copy stable address"
     }
   },
   "projectSetup": {

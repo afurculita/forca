@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { expect, type Page } from '@stablyai/playwright-test'
+import { expect, type Locator, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { openLocalSiteWithBadge, runInPage } from './local-site-pages'
 
@@ -175,7 +175,34 @@ test('dev panel: header, quick switches, tiles, search and the errors foot', asy
     await runInPage(electronApp, PANEL_PORT, "console.error('dev panel test')")
     await expect(pill.locator('[data-forca-pill-errors]')).toHaveText('1', { timeout: 15_000 })
 
-    await pill.locator('[data-forca-dev-badge]').click()
+    // Step 3: hover slides the pinned tools in at the pill's left edge. Nothing else moves.
+    const badge = pill.locator('[data-forca-dev-badge]')
+    const address = pill.locator('xpath=ancestor::*[.//input][1]').locator('input').first()
+    const row = pill.locator('[data-forca-pill-hover-row]')
+    const badgeBefore = await badge.boundingBox()
+    const addressBefore = await address.boundingBox()
+    await badge.hover()
+    await expect.poll(async () => (await row.boundingBox())?.width ?? 0).toBeGreaterThan(60)
+    for (const id of ['log', 'sizes', 'phone']) {
+      await expect(row.locator(`[data-forca-pill-pin="${id}"]`)).toBeVisible()
+    }
+    expect((await badge.boundingBox())?.x).toBe(badgeBefore?.x)
+    expect((await address.boundingBox())?.x).toBe(addressBefore?.x)
+    await shoot(orcaPage, 'hover-row')
+    // A pinned tool runs straight from the row: the server log opens, and closes again.
+    const logView = (): Promise<unknown> =>
+      orcaPage.evaluate(() => {
+        const saved: unknown = JSON.parse(localStorage.getItem('forca.serverLog.v1') ?? '{}')
+        return typeof saved === 'object' && saved !== null && 'views' in saved
+          ? Object.values(Object(saved.views))
+          : []
+      })
+    await row.locator('[data-forca-pill-pin="log"]').click()
+    await expect.poll(logView).toContain('open')
+    await row.locator('[data-forca-pill-pin="log"]').click()
+    await expect.poll(logView).not.toContain('open')
+
+    await badge.click()
     const panel = orcaPage.locator('[data-forca-dev-panel]')
     await expect(panel).toHaveAttribute('role', 'menu')
     const search = panel.locator('[data-forca-dev-search]')
@@ -199,7 +226,26 @@ test('dev panel: header, quick switches, tiles, search and the errors foot', asy
     await search.fill('nothing like this')
     await expect(panel).toContainText('No dev tool matches')
 
+    // Right-click pins and unpins a tile (four at most); pinned tiles carry a dot.
+    await search.fill('')
+    const tile = (id: string): Locator => panel.locator(`[data-forca-dev-tile="${id}"]`)
+    await expect(tile('sizes')).toHaveAttribute('data-pinned', '')
+    await tile('requests').locator('[role=menuitem]').click({ button: 'right' })
+    await expect(orcaPage.getByText('The pill holds 4 tools')).toBeVisible()
+    await expect(tile('requests')).not.toHaveAttribute('data-pinned', '')
+    await tile('sizes').locator('[role=menuitem]').click({ button: 'right' })
+    await tile('requests').locator('[role=menuitem]').click({ button: 'right' })
+    await expect(tile('sizes')).not.toHaveAttribute('data-pinned', '')
+    await expect(tile('requests')).toHaveAttribute('data-pinned', '')
+    await expect(panel).toBeVisible()
+    await shoot(orcaPage, 'pinned', true)
+    await orcaPage.keyboard.press('Escape')
+    await badge.hover()
+    await expect(row.locator('[data-forca-pill-pin="requests"]')).toBeVisible()
+    await expect(row.locator('[data-forca-pill-pin="sizes"]')).toHaveCount(0)
+
     // A tile opens the same dialog the page menu does.
+    await badge.click()
     await search.fill('headers')
     await panel.locator('[data-forca-panel-tile="headers"]').click()
     await expect(orcaPage.locator('[data-forca-tab-headers-dialog]:visible')).toBeVisible()
