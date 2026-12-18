@@ -258,6 +258,21 @@ Tier 2 tools beyond these come later, one plan line each when we get there.
    X's own "…" menu. X is moving accounts to a new web app ("xweb"; `x.com/i/xweb` opens it in one
    tab), and tools that only know the old one are breaking.
 
+   **X reading tools (user, 2026-12-18: "I stay a lot on X").** Mockup:
+   `x-reading-mockups/index.html`. All eight picked, each a switch in "Aa", on by default:
+   1. Reading layout: text size, font, line spacing, one calm column; the side column and X's
+      clutter (Grok, Premium, Jobs, Communities) hidden. 2. Always the whole post: "Show more"
+      opens by itself, quoted posts in full, the original text in place of X's automatic
+      translation. 3. Conversation as a thread: 📖 on any post shows the replies nested, the
+      author's replies marked, noise folded. 4. Calmer pictures and video: full-size pictures,
+      no autoplay, GIFs play on hover. 5. Caught-up line on Following: a dot on posts new since
+      your last visit and "You're caught up · seen at 18:40". 6. Quiet replies: paid-boost and
+      one-word replies fold to one line. 7. Mute words: a list kept on this computer; matching
+      posts fold with the reason. 8. Links beside: a link in a post opens in a split on the right.
+      Plus Following stays Following when X moves you to For you, newest first. Tasks: FOR-455 (1,
+      4), FOR-456 (2, 6, 7), FOR-457 (5, Following), FOR-458 (3, 8). Each tool is its own page part
+      (`site-themes/social/x-parts/`), run by the shared engine on every page change.
+
 5. **Reddit pack.**
 6. **Gmail pack.**
 7. **GitHub pack** with "Open in Forca".
