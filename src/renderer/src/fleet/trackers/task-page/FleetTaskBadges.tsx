@@ -44,7 +44,7 @@ export function FleetTaskBadges({
       {planning.goalId ? (
         <span className="flex max-w-36 items-center gap-1 text-xs text-muted-foreground">
           <span className={cn('size-2 shrink-0 rounded-full', goalDot(goal))} />
-          <span className="truncate">{goal?.name ?? 'Unknown goal'}</span>
+          <span className="truncate">{goal?.name ?? 'Unknown plan'}</span>
         </span>
       ) : null}
     </span>

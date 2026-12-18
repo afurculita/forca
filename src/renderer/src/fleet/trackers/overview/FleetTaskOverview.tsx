@@ -74,11 +74,11 @@ export function FleetTaskOverview({
           value={filter.goalId ?? NONE}
           onValueChange={(v) => setFilter({ ...filter, goalId: v === NONE ? null : v })}
         >
-          <SelectTrigger size="sm" className="w-48" aria-label="Goal filter">
+          <SelectTrigger size="sm" className="w-48" aria-label="Plan filter">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={NONE}>All goals</SelectItem>
+            <SelectItem value={NONE}>All plans and features</SelectItem>
             {goals.map((goal) => (
               <SelectItem key={goal.id} value={goal.id}>
                 {goal.done ? `${goal.name} (done)` : goal.name}
@@ -131,7 +131,7 @@ export function FleetTaskOverview({
       {openGoals.length > 0 || projects.length > 1 ? (
         <div
           className="scrollbar-sleek flex gap-2 overflow-x-auto pb-1"
-          aria-label="Goals and projects"
+          aria-label="Plans, features and projects"
         >
           {openGoals.map((goal) => (
             <ProgressCard

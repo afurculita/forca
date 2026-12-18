@@ -14,6 +14,7 @@ import {
 import { cn } from '@/lib/class-names'
 import {
   GOAL_COLORS,
+  isFeature,
   type FleetGoal,
   type FleetGoalInput
 } from '../../../../../shared/fleet/trackers/goal-types'
@@ -36,6 +37,8 @@ export function GoalEditor({
   tasks: readonly FleetTaskSummary[]
   onDeleted: () => void
 }): React.JSX.Element {
+  const noun = isFeature(goal) ? 'feature' : 'plan'
+  const Noun = isFeature(goal) ? 'Feature' : 'Plan'
   const [editingName, setEditingName] = useState<string | null>(null)
   const [editingDescription, setEditingDescription] = useState<string | null>(null)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
@@ -98,7 +101,7 @@ export function GoalEditor({
             autoFocus
             variant="heading"
             value={editingName}
-            aria-label="Goal name"
+            aria-label={`${Noun} name`}
             disabled={busy}
             onChange={(event) => setEditingName(event.target.value)}
             onBlur={() => void saveName()}
@@ -114,7 +117,7 @@ export function GoalEditor({
             <Button
               variant="ghost"
               size="xs"
-              aria-label="Rename goal"
+              aria-label={`Rename ${noun}`}
               onClick={() => setEditingName(goal.name)}
             >
               <Pencil />
@@ -137,7 +140,7 @@ export function GoalEditor({
             void save({ color: GOAL_COLORS.find((color) => color === value) ?? null })
           }
         >
-          <SelectTrigger size="sm" className="w-32" aria-label="Goal color">
+          <SelectTrigger size="sm" className="w-32" aria-label={`${Noun} color`}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -168,11 +171,13 @@ export function GoalEditor({
           onClick={() => void save({ done: !goal.done })}
         >
           {goal.done ? <RotateCcw /> : <Check />}
-          {goal.done ? 'Reopen goal' : 'Mark goal done'}
+          {goal.done ? `Reopen ${noun}` : `Mark ${noun} done`}
         </Button>
         {confirmingDelete ? (
           <span className="flex items-center gap-2 text-xs text-muted-foreground">
-            Delete this goal? Its tasks stay, without a goal.
+            {isFeature(goal)
+              ? 'Delete this feature? Its tasks and plans stay, without a feature.'
+              : 'Delete this plan? Its tasks stay, without a plan.'}
             <Button variant="destructive" size="sm" disabled={busy} onClick={() => void remove()}>
               Delete
             </Button>
@@ -194,7 +199,7 @@ export function GoalEditor({
             autoFocus
             value={editingDescription}
             rows={4}
-            aria-label="Goal description"
+            aria-label={`${Noun} description`}
             onChange={(event) => setEditingDescription(event.target.value)}
           />
           <div className="flex gap-2">
@@ -228,7 +233,7 @@ export function GoalEditor({
             <Button
               variant="ghost"
               size="xs"
-              aria-label="Edit goal description"
+              aria-label={`Edit ${noun} description`}
               onClick={() => setEditingDescription(goal.description)}
             >
               <Pencil />

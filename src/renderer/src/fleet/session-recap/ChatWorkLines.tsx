@@ -73,8 +73,8 @@ export function ChatWorkLines({
               data-forca-chat-goal={goal.id}
               title={
                 client
-                  ? t('fleet.sessionRecap.showGoalTasks', "Show the goal's tasks")
-                  : t('fleet.sessionRecap.openGoal', 'Open the goal page')
+                  ? t('fleet.sessionRecap.showGoalTasks', 'Show its tasks')
+                  : t('fleet.sessionRecap.openGoal', 'Open its page')
               }
               onClick={() =>
                 client

@@ -20,7 +20,7 @@ async function saveApproval(
     await client.saveGoal({ id: goal.id, ...change })
   } catch (caught) {
     toast.error(
-      translate('fleet.goalApproval.failed', 'Could not save the goal: {{error}}', {
+      translate('fleet.goalApproval.failed', 'Could not save the plan: {{error}}', {
         error: errorText(caught)
       })
     )
@@ -70,14 +70,14 @@ function sendBackText(outcome: SendBackOutcome): string {
     case 'chat-closed':
       return translate(
         'fleet.goalApproval.chatClosed',
-        'Sent back. The chat that planned it is closed; the note is saved on the goal.'
+        'Sent back. The chat that planned it is closed; the note is saved on the plan.'
       )
     case 'no-chat':
-      return translate('fleet.goalApproval.noChat', 'Sent back. The note is saved on the goal.')
+      return translate('fleet.goalApproval.noChat', 'Sent back. The note is saved on the plan.')
     case 'not-sent':
       return translate(
         'fleet.goalApproval.notSent',
-        'Sent back, but the chat that planned it could not take a message now. The note is saved on the goal.'
+        'Sent back, but the chat that planned it could not take a message now. The note is saved on the plan.'
       )
   }
 }

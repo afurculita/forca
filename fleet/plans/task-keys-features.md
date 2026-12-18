@@ -109,7 +109,8 @@ Built 2026-12-18 (`bae148c47`, `79fc58bbe`, `d3babcd04`). Notes:
 - The backfill ran on the live app: all 31 goals were Forca's. It writes no receipt in the app,
   only a log line (`gave N goals their project`); the plan's receipt was dropped as not worth a
   surface for a one-time step.
-- The UI still says "Goal" for plans, waiting on FOR-385.
+- FOR-385 answered yes on 2026-12-18: the app now says "Plan" or "Feature" where it said "Goal".
+  Code names, the `goals` CLI commands and the chat's own `/goal` stay as they are.
 
 ### 3. Only you approve
 
@@ -168,5 +169,4 @@ From the same review, worth a plan of their own once these land:
 
 ## Open questions
 
-- Rename "Goal" to "Plan" in shown text, now that features exist? Recommendation: yes, in shown
-  text only (code names stay). Asked as a Decide task in the goal.
+- None open. FOR-385 (rename "Goal" to "Plan" in shown text) was answered yes on 2026-12-18.
