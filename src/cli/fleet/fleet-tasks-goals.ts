@@ -12,11 +12,15 @@ import { RuntimeClientError } from '../runtime/connection/types'
 import type { TaskPatch } from '../../shared/fleet/trackers/tracker-types'
 import {
   GOAL_COLORS,
+  GOAL_KINDS,
+  goalsOfProject,
+  groupByFeature,
   type FleetGoal,
   type FleetGoalInput,
-  type GoalColor
+  type GoalColor,
+  type GoalKind
 } from '../../shared/fleet/trackers/goal-types'
-import { resolveTaskArg } from './fleet-task-arg'
+import { projectOfCwd, resolveTaskArg } from './fleet-task-arg'
 import { ORCA_AGENT_SESSION_ID_ENV } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
@@ -26,11 +30,20 @@ export async function goalsOf(context: HandlerContext): Promise<FleetGoal[]> {
   return (await context.client.call<FleetGoal[]>('fleetTrackers.goals')).result
 }
 
-/** A goal by id, or by name when only one goal has it. */
-async function findGoal(context: HandlerContext, value: string): Promise<FleetGoal> {
+/**
+ * A goal by id, or by name when only one goal has it. With a project, a name is looked up among
+ * that project's goals (and those for every project) first, so two projects may share a name.
+ */
+async function findGoal(
+  context: HandlerContext,
+  value: string,
+  projectId: string | null = null
+): Promise<FleetGoal> {
   const goals = await goalsOf(context)
   const byId = goals.find((goal) => goal.id === value.trim())
-  const byName = goals.filter((goal) => same(goal.name, value))
+  const named = goals.filter((goal) => same(goal.name, value))
+  const inProject = projectId === null ? [] : goalsOfProject(named, projectId)
+  const byName = inProject.length ? inProject : named
   if (byId) {
     return byId
   }
@@ -56,7 +69,7 @@ export async function planningPatchFromFlags(
   const patch: TaskPatch = {}
   const goal = getOptionalStringFlagAllowingEmpty(context.flags, 'goal')
   if (goal !== undefined) {
-    patch.goalId = isNone(goal) ? null : (await findGoal(context, goal)).id
+    patch.goalId = isNone(goal) ? null : (await findGoal(context, goal, sourceId)).id
   }
   const blocked = getOptionalStringFlagAllowingEmpty(context.flags, 'blocked')
   if (blocked !== undefined) {
@@ -98,6 +111,46 @@ function targetFlag(context: HandlerContext): string | null | undefined {
   return value.trim()
 }
 
+function kindFlag(context: HandlerContext): GoalKind | undefined {
+  const value = getOptionalStringFlag(context.flags, 'kind')
+  if (value === undefined) {
+    return undefined
+  }
+  const kind = GOAL_KINDS.find((known) => same(known, value))
+  if (!kind) {
+    throw new RuntimeClientError('invalid_argument', `--kind must be ${GOAL_KINDS.join(' or ')}.`)
+  }
+  return kind
+}
+
+/** `--project <id|all>`; with neither, the project the command runs in (null outside one). */
+function projectFlag(context: HandlerContext): string | null | undefined {
+  const value = getOptionalStringFlag(context.flags, 'project')
+  if (value !== undefined) {
+    return same(value, 'all') ? null : value.trim()
+  }
+  return undefined
+}
+
+/** `--in <feature|none>`: the feature a plan builds, looked up in the plan's project. */
+async function featureFlag(
+  context: HandlerContext,
+  projectId: string | null
+): Promise<string | null | undefined> {
+  const value = getOptionalStringFlagAllowingEmpty(context.flags, 'in')
+  if (value === undefined || isNone(value)) {
+    return value === undefined ? undefined : null
+  }
+  const feature = await findGoal(context, value, projectId)
+  if (feature.kind !== 'feature') {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      `"${feature.name}" is a plan, not a feature. Make one with \`goals create --kind feature\`.`
+    )
+  }
+  return feature.id
+}
+
 function approvalText(goal: FleetGoal): string | null {
   if (goal.approval === 'approved') {
     return null
@@ -108,7 +161,7 @@ function approvalText(goal: FleetGoal): string | null {
 function goalLine(goal: FleetGoal): string {
   return [
     goal.id,
-    goal.name,
+    goal.kind === 'feature' ? `${goal.name} (feature)` : goal.name,
     goal.targetDate ? `target ${goal.targetDate}` : null,
     goal.done ? 'done' : approvalText(goal)
   ]
@@ -125,18 +178,39 @@ export const FLEET_GOAL_HANDLERS: Record<string, CommandHandler> = {
   'fleet-tasks goals list': async (context) => {
     const response = await context.client.call<FleetGoal[]>('fleetTrackers.goals')
     const all = context.flags.has('all')
-    const goals = response.result.filter((goal) => all || !goal.done)
-    printResult({ ...response, result: goals }, context.json, (list) =>
-      list.length ? list.map(goalLine).join('\n') : 'No goals.'
+    const given = projectFlag(context)
+    const project = given !== undefined ? given : await projectOfCwd(context)
+    const kind = kindFlag(context)
+    const goals = goalsOfProject(response.result, project).filter(
+      (goal) => (all || !goal.done) && (kind === undefined || goal.kind === kind)
     )
+    printResult({ ...response, result: goals }, context.json, (list) => {
+      if (!list.length) {
+        return 'No goals.'
+      }
+      // Plans sit under their feature, indented.
+      return groupByFeature(list)
+        .flatMap(({ feature, plans }) => [
+          ...(feature ? [goalLine(feature)] : []),
+          ...plans.map((plan) => (feature ? `  ${goalLine(plan)}` : goalLine(plan)))
+        ])
+        .join('\n')
+    })
   },
   'fleet-tasks goals create': async (context) => {
     const target = targetFlag(context)
     const color = colorFlag(context)
     // A goal a chat plans waits for the user's approval (fleet/plans/work-in-forca.md, phase D).
     const planChat = process.env[ORCA_AGENT_SESSION_ID_ENV]?.trim() || null
+    const kind = kindFlag(context) ?? 'plan'
+    const given = projectFlag(context)
+    const projectId = given !== undefined ? given : await projectOfCwd(context)
+    const featureId = await featureFlag(context, projectId)
     await saveGoal(context, {
       name: getRequiredStringFlag(context.flags, 'name'),
+      kind,
+      projectId,
+      ...(featureId !== undefined ? { featureId } : {}),
       approval: planChat || context.flags.has('draft') ? 'draft' : 'approved',
       planChat,
       ...(getOptionalStringFlag(context.flags, 'description') !== undefined
@@ -147,7 +221,11 @@ export const FLEET_GOAL_HANDLERS: Record<string, CommandHandler> = {
     })
   },
   'fleet-tasks goals update': async (context) => {
-    const goal = await findGoal(context, getRequiredStringFlag(context.flags, 'goal'))
+    const goal = await findGoal(
+      context,
+      getRequiredStringFlag(context.flags, 'goal'),
+      await projectOfCwd(context)
+    )
     if (context.flags.has('done') && context.flags.has('not-done')) {
       throw new RuntimeClientError('invalid_argument', 'Pass --done or --not-done, not both.')
     }
@@ -158,8 +236,17 @@ export const FLEET_GOAL_HANDLERS: Record<string, CommandHandler> = {
     const color = colorFlag(context)
     const name = getOptionalStringFlag(context.flags, 'name')
     const description = getOptionalStringFlagAllowingEmpty(context.flags, 'description')
+    const kind = kindFlag(context)
+    const projectId = projectFlag(context)
+    const featureId = await featureFlag(
+      context,
+      projectId !== undefined ? projectId : goal.projectId
+    )
     const change: FleetGoalInput = {
       id: goal.id,
+      ...(kind !== undefined ? { kind } : {}),
+      ...(projectId !== undefined ? { projectId } : {}),
+      ...(featureId !== undefined ? { featureId } : {}),
       ...(name !== undefined ? { name } : {}),
       ...(description !== undefined ? { description } : {}),
       ...(target !== undefined ? { targetDate: target } : {}),

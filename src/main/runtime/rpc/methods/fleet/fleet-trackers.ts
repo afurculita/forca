@@ -8,8 +8,6 @@ import {
   FleetTrackerAsanaConnectParams,
   FleetTrackerCreateParams,
   FleetTrackerCustomConfigParams,
-  FleetTrackerGoalIdParams,
-  FleetTrackerSaveGoalParams,
   FleetTrackerScopeParams,
   FleetTrackerChatWorkParams,
   FleetTrackerWorkspaceIdsParams,
@@ -34,7 +32,6 @@ import { asanaRequest, asanaToken } from '../../../../fleet/trackers/asana/asana
 import { canUseRepoStore, placeFor } from '../../../../fleet/trackers/local/local-task-place'
 import { changeLocalStore } from '../../../../fleet/trackers/local/local-store-change'
 import { TrackerUserError } from '../../../../fleet/trackers/tracker-adapter'
-import { listGoals, removeGoal, saveGoal } from '../../../../fleet/trackers/goals/goal-store'
 import { localTaskCommits } from '../../../../fleet/trackers/local/local-task-commits'
 import { localKeysFor, localKeysOf } from '../../../../fleet/trackers/local/local-task-keys'
 import { keyNames } from '../../../../../shared/fleet/trackers/task-keys'
@@ -47,6 +44,7 @@ import {
 import { summarizeFleetTask } from '../../../../fleet/trackers/summary/fleet-task-summary'
 import { assertKeptFields, FLEET_TRACKER_HISTORY_METHODS } from './fleet-tracker-history-methods'
 import { FLEET_TRACKER_KEY_METHODS } from './fleet-tracker-key-methods'
+import { FLEET_TRACKER_GOAL_METHODS } from './fleet-tracker-goal-methods'
 
 const ACCESS_REFUSAL =
   "An agent's CLI cannot change this host's task trackers over a pairing. Change them in Orca Settings > Integrations."
@@ -56,6 +54,7 @@ const repos = (context: Pick<RpcContext, 'runtime'>) => () => context.runtime.li
 export const FLEET_TRACKER_METHODS = [
   ...FLEET_TRACKER_HISTORY_METHODS,
   ...FLEET_TRACKER_KEY_METHODS,
+  ...FLEET_TRACKER_GOAL_METHODS,
   defineMethod({
     name: 'fleetTrackers.status',
     ...notShared('workspace'),
@@ -211,24 +210,6 @@ export const FLEET_TRACKER_METHODS = [
     ...notShared('workspace'),
     params: FleetTrackerChatWorkParams,
     handler: async ({ chatId }, context) => fleetChatWork(repos(context), chatId)
-  }),
-  defineMethod({
-    name: 'fleetTrackers.goals',
-    ...notShared('workspace'),
-    params: null,
-    handler: async () => listGoals()
-  }),
-  defineMethod({
-    name: 'fleetTrackers.saveGoal',
-    ...notShared('workspace'),
-    params: FleetTrackerSaveGoalParams,
-    handler: async ({ goal }) => noteFleetTasksChanged(await saveGoal(goal))
-  }),
-  defineMethod({
-    name: 'fleetTrackers.removeGoal',
-    ...notShared('workspace'),
-    params: FleetTrackerGoalIdParams,
-    handler: async ({ id }) => noteFleetTasksChanged(await removeGoal(id))
   }),
   defineMethod({
     // A Local task's commits, by their `Task: <KEY>` lines (fleet/plans/work-tracking.md, phase D).

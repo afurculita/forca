@@ -46,6 +46,9 @@ function goal(id: string, done = false): FleetGoal {
     approval: 'approved',
     planChat: null,
     sentBack: null,
+    kind: 'plan',
+    projectId: null,
+    featureId: null,
     createdAt: '',
     updatedAt: ''
   }
