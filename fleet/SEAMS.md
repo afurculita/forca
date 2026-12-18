@@ -1040,6 +1040,8 @@ asks the focused pane's tab bar to open its own "+" menu, anchored under the box
 | `src/renderer/src/components/tab-bar/create-menu/use-tab-bar-create-menu-controller.ts` | `launchAgentRow` is wrapped in `useRecentSetupNote(...)`, plus its import, so a launched setup is kept for the recent setups | Wrap upstream's launch hook again. |
 | `src/renderer/src/components/tab-bar/create-menu/TabBarNewTabMenuBody.tsx` | `<StartBoxRecentSetups>` right before `<ProjectedAgentMenuItems>`, plus its import: up to 3 recent agent setups above the agent rows; the separator under the search box is a `h-1.5` spacer (the "+" menu restyle) | Re-add both on upstream's body. |
 | `tests/e2e/terminal/layout/terminal-tab-menu.ts` | `openNewTabMenu` clicks the sidebar Start box when it is visible, else upstream's tab bar "New tab" button | Re-add the Start box check in the click. |
+| `src/renderer/src/components/agent/AgentLaunchSetupSubmenu.tsx` | Upstream's component is renamed `AgentLaunchSetupSidePanel`; a new exported `AgentLaunchSetupSubmenu` picks `<AgentLaunchSetupInline>` when `useAgentSetupInline()` is true (inside the Start box), plus the imports: agent options open as a panel under the row, not as a side menu (`fleet/plans/start-box-results.md` step 5) | Take upstream's component as `AgentLaunchSetupSidePanel` and re-add the small switch above it. |
+| `src/renderer/src/components/tab-bar/create-entry/TabBarCreateEntryRow.tsx` | In `useEntrySetupSubmenu`, `const inline = useAgentSetupInline()` and an early `return` in `hover` when it is true, plus the import: inline options stay open while the pointer crosses other rows | Re-add the hook call and the early return. |
 
 ## Fixed local names: `*.forca.localhost` (LOCAL-258)
 
