@@ -284,3 +284,14 @@ doesn't need Tailscale.
   connector service (Slack, Linear, GitHub events) is not restarted by a switch; it needs an Orca
   account anyway.
 
+## Incident 2026-12-18: every fork.works site down after a reboot
+
+- The server rebooted at 03:32. `tailscale serve --https=443` (the token service's Tailscale
+  address) came up first and held port 443 on the Tailscale interface, so Coolify's proxy could not
+  bind `0.0.0.0:443` ("address already in use"), exited with 255 and stayed down. Every site behind
+  the proxy, the relay included, returned 502 for about 5 hours.
+- Fix: `tailscale serve --https=443 off`, `docker start coolify-proxy`, and the token service is now
+  served on `https://fleet-orca.tailfdcb79.ts.net:8443`. Its `ISSUER` stays the origin without the
+  port: it is only the token's `iss` label, matched by the relay's `ORCA_RELAY_AUTH_ISSUER`, so
+  neither had to change. `fleet/live.sh` and the Settings "My server" sign-in address use `:8443`.
+- Rule: never run `tailscale serve` on 80 or 443 on the Coolify server.

@@ -68,8 +68,9 @@ export ORCA_DEV_KEEP_TERMINALS=1
 # A source build has no cloud sign-in defaults, so sign-in and the mobile Relay would stay off.
 # Use our own self-hosted Relay (fleet/plans/self-hosted-relay.md): sign-in and relay tokens come
 # from fleet/relay-auth, reached only over Tailscale (tailscale serve on fleet-orca), and phones
-# meet the Mac at relay.fork.works. Its CLIENT_ID must match this client ID.
-export ORCA_CLOUD_API_URL="${ORCA_CLOUD_API_URL:-https://fleet-orca.tailfdcb79.ts.net}"
+# meet the Mac at relay.fork.works. Its CLIENT_ID must match this client ID. Port 8443, not 443:
+# a tailscale serve on 443 takes the port before Coolify's proxy at boot and takes every site down.
+export ORCA_CLOUD_API_URL="${ORCA_CLOUD_API_URL:-https://fleet-orca.tailfdcb79.ts.net:8443}"
 export ORCA_CLOUD_CLIENT_ID="${ORCA_CLOUD_CLIENT_ID:-forca-desktop}"
 export ORCA_RELAY_URL="${ORCA_RELAY_URL:-https://relay.fork.works}"
 # The Dock name, and the dev app bundle's folder name (out/electron-dev/<hash>/<name>.app):
