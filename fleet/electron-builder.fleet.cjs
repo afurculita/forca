@@ -9,4 +9,7 @@ if (!output) {
   throw new Error('fleet/electron-builder.fleet.cjs: set FLEET_BUILDER_OUTPUT')
 }
 
-module.exports = { ...base, directories: { ...base.directories, output } }
+// forca:// links (fleet/plans/forca-urls.md): macOS reads the scheme from the built Info.plist.
+const protocols = [...base.protocols, { name: 'Forca', schemes: ['forca'] }]
+
+module.exports = { ...base, directories: { ...base.directories, output }, protocols }

@@ -1091,8 +1091,8 @@ link belongs to. It runs only when Settings › Links › "Ask Haiku about unsur
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | `src/main/runtime/rpc/methods/rpc-method-registry.ts`                | `...FLEET_LINK_ROUTING_METHODS` after `...FLEET_VIDEO_METHODS`, plus its import | Re-add both lines, then run `pnpm run generate:rpc-params-catalog`. |
 | `src/main/runtime/rpc/methods/lazy-integration-rpc-method-groups.ts` | A `fleetLinkRouting.` prefix group after the `fleetVideo.` one                  | Re-add the group.                                                   |
-| `src/main/runtime/rpc/callers/teammate-method-classes.json`          | `"fleetLinkRouting.ask"` under `refused`, after `fleetReading.simpler`          | Re-add the entry.                                                   |
-| `src/shared/rpc-contract/rpc-params-catalog.generated.ts`            | Generated: the `fleetLinkRouting.ask` params entry                              | Run `pnpm run generate:rpc-params-catalog`.                         |
+| `src/main/runtime/rpc/callers/teammate-method-classes.json`          | `"fleetLinkRouting.ask"` and `"fleetLinkRouting.goTo"` under `refused`, after `fleetReading.simpler` | Re-add the entry.                                                   |
+| `src/shared/rpc-contract/rpc-params-catalog.generated.ts`            | Generated: the `fleetLinkRouting.ask` and `.goTo` params entries | Run `pnpm run generate:rpc-params-catalog`.                         |
 
 ## Relay server: Orca or My server (LOCAL-349, fleet/plans/self-hosted-relay.md step 6)
 

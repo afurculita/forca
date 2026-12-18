@@ -1,4 +1,5 @@
-// Forca fork: `orca settings`, `orca mcp add|remove`, `orca keybindings reload` and `orca browse`.
+// Forca fork: `orca settings`, `orca mcp add|remove`, `orca keybindings reload`, `orca browse` and
+// `orca go`.
 import { CLI_GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
 import type { CommandSpec } from '../discovery/command-spec'
 
@@ -68,6 +69,18 @@ export const FLEET_COMMAND_SPECS: CommandSpec[] = [
       'Only the desktop app has shortcuts; a headless server refuses this.'
     ],
     examples: ['orca keybindings reload', 'orca keybindings reload --json']
+  },
+  {
+    path: ['go'],
+    summary: 'Open a place in Forca by its URL: a page, setting, task, chat, file or web page',
+    usage: 'orca go <url> [--json]',
+    allowedFlags: [...CLI_GLOBAL_FLAGS, 'url'],
+    positionalArgs: ['url'],
+    notes: [
+      'Takes forca:// links (forca://settings/appearance, forca://tasks/FOR-12, forca://chat/<session-id>, forca://memory, forca://focus/rules, forca://links, forca://newtab), file:///path#L42 and http(s) pages. See fleet/plans/forca-urls.md.',
+      'A URL only goes somewhere: it never runs, sends or changes anything. Something that is gone shows a short note in the app.'
+    ],
+    examples: ['orca go forca://settings/appearance', 'orca go forca://tasks/FOR-12']
   },
   {
     path: ['browse'],
