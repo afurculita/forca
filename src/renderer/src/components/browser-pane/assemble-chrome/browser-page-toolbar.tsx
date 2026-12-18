@@ -31,10 +31,8 @@ import { PageReadButton } from '@/fleet/video/PageReadButton'
 import { AdblockShieldButton } from '@/fleet/adblock/AdblockShieldButton'
 // Forca fork: the browser profile chip at the left of the address bar.
 import { ProfileChip } from '@/fleet/browser/profiles/ProfileChip'
-// Forca fork: `:3000 · vite` on pages served from this Mac (LOCAL-255).
-import { DevServerBadge } from '@/fleet/browser/dev-badge/DevServerBadge'
-// Forca fork: a slowed or offline tab says so in the address bar (LOCAL-273).
-import { TabNetworkChips } from '@/fleet/browser/tab-network/TabNetworkChips'
+// Forca fork: the dev pill, `● :3000 vite` and this tab's dev changes (fleet/plans/dev-pill.md).
+import { DevPill } from '@/fleet/browser/dev-pill/DevPill'
 import {
   getShareableBrowserArtifactFile,
   readBrowserHtmlArtifactRequest
@@ -211,15 +209,13 @@ export function BrowserPageToolbar({
           }
           trailing={
             <>
-              {/* Forca fork: the local server badge. */}
-              <DevServerBadge
+              {/* Forca fork: the dev pill, the address bar's one dev control. */}
+              <DevPill
                 url={currentBrowserUrl}
                 browserTabId={workspaceId}
                 browserPageId={browserPageId}
                 worktreeId={worktreeId}
               />
-              {/* Forca fork: this tab's network speed and extra headers (LOCAL-273, LOCAL-276). */}
-              <TabNetworkChips browserPageId={browserPageId} url={currentBrowserUrl} />
               <BrowserPasswordSaveButton browserPageId={browserPageId} isActive={isActive} />
               <BrowserPageStateChips
                 browserPageId={browserPageId}
