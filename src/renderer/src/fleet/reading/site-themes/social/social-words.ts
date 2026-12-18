@@ -17,6 +17,13 @@ export function socialWords(t: Translate): SocialWords {
     paidReply: t('fleet.siteTheme.social.paidReply', 'Paid-boost reply'),
     shortReply: t('fleet.siteTheme.social.shortReply', 'Short reply'),
     muted: t('fleet.siteTheme.social.muted', 'Muted: {{entry}}'),
-    caughtUp: t('fleet.siteTheme.social.caughtUp', 'You’re caught up · seen at {{time}}')
+    caughtUp: t('fleet.siteTheme.social.caughtUp', 'You’re caught up · seen at {{time}}'),
+    oneReply: t('fleet.siteTheme.social.oneReply', '1 reply'),
+    replies: t('fleet.siteTheme.social.replies', '{{count}} replies'),
+    newReplies: t('fleet.siteTheme.social.newReplies', '{{count}} new'),
+    newSince: t(
+      'fleet.siteTheme.social.newSince',
+      '{{count}} new since {{time}} · n jumps to the next'
+    )
   }
 }

@@ -1,7 +1,7 @@
-// Forca fork: the Facebook, Instagram and X tools (fleet/plans/essential-sites.md, step 4,
+// Forca fork: the Facebook, Instagram, X and Reddit tools (fleet/plans/essential-sites.md, step 4,
 // LOCAL-398): shared names for the page script, the site files and the "Aa" rows.
 
-export const SOCIAL_SITES = ['facebook', 'instagram', 'x'] as const
+export const SOCIAL_SITES = ['facebook', 'instagram', 'x', 'reddit'] as const
 export type SocialSite = (typeof SOCIAL_SITES)[number]
 
 export const SOCIAL_TOOLS = [
@@ -17,7 +17,14 @@ export const SOCIAL_TOOLS = [
   'caughtUp',
   'quietReplies',
   'mute',
-  'linksBeside'
+  'linksBeside',
+  // Reddit pack (fleet/plans/essential-sites.md, step 5, FOR-399).
+  'topFirst',
+  'newMarks',
+  'mediaInPlace',
+  'hideNags',
+  'originalLanguage',
+  'keys'
 ] as const
 export type SocialTool = (typeof SOCIAL_TOOLS)[number]
 
@@ -34,7 +41,13 @@ export const SOCIAL_TOOL_DEFAULTS: Record<SocialTool, boolean> = {
   caughtUp: true,
   quietReplies: true,
   mute: true,
-  linksBeside: true
+  linksBeside: true,
+  topFirst: true,
+  newMarks: true,
+  mediaInPlace: true,
+  hideNags: true,
+  originalLanguage: true,
+  keys: true
 }
 
 /** The tools each site has: Facebook has no Following feed to open on. */
@@ -54,6 +67,17 @@ export const SOCIAL_SITE_TOOLS: Record<SocialSite, readonly SocialTool[]> = {
     'quietReplies',
     'mute',
     'linksBeside'
+  ],
+  // Reddit draws its counts inside its own elements, out of reach, so it has no "Hide counts".
+  reddit: [
+    'hideAds',
+    'hideSuggested',
+    'topFirst',
+    'newMarks',
+    'mediaInPlace',
+    'hideNags',
+    'originalLanguage',
+    'keys'
   ]
 }
 
@@ -76,6 +100,14 @@ export type SocialWords = {
   muted: string
   /** "You're caught up · seen at {{time}}" */
   caughtUp: string
+  /** Reddit, top answers first: "{{count}} replies" on a folded reply tree. */
+  replies: string
+  /** Reddit: "1 reply". */
+  oneReply: string
+  /** Reddit: "{{count}} new" after the replies count, and on the line over the comments. */
+  newReplies: string
+  /** Reddit: "{{count}} new since {{time}}" over the comments. */
+  newSince: string
 }
 
 /** The home feed's Following switch: already on, a tab to press, or an address to go to. */
@@ -101,7 +133,21 @@ export type SocialOptions = {
   words: SocialWords
   /** What the X tools need from Forca; empty on other sites. */
   x: XData
+  /** What the Reddit tools need from Forca; absent on other sites. */
+  reddit?: RedditData
 }
+
+/** Forca's own Reddit data, kept on this computer. */
+export type RedditData = {
+  /** Open Reddit links on old.reddit.com (the person's last choice). */
+  old: boolean
+  /** When this thread's last visit began, for the new-comment marks; null on a first visit. */
+  since: number | null
+  /** The app's UI language, for the time on the "new since" line. */
+  locale?: string
+}
+
+export const EMPTY_REDDIT_DATA: RedditData = { old: false, since: null }
 
 /** Forca's own X data, kept on this computer. */
 export type XData = {
@@ -149,6 +195,10 @@ export type SocialMessage =
   | { type: 'seen'; id: string; at: number }
   /** Caught-up line: a new visit to home began (a fresh load, or back from another page). */
   | { type: 'visit'; visit: string }
+  /** Reddit: a visit to this thread (its id) began. */
+  | { type: 'reddit-visit'; thread: string }
+  /** Reddit: the person is on old (or back on new) Reddit; remember it. */
+  | { type: 'reddit-site'; old: boolean }
 
 export function isSocialSite(id: string): id is SocialSite {
   return SOCIAL_SITES.some((site) => site === id)

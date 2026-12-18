@@ -6,7 +6,8 @@ import { Switch } from '@/components/ui/switch'
 import { CALM_SITES } from '../../../../../../shared/fleet/focus/calm-rules'
 import { setCalmSite, useCalmOn } from '../../../focus/calm-store'
 import type { SiteLook } from '../site-look'
-import { useSocialPages } from './social-page'
+import { switchRedditSite, useSocialPages } from './social-page'
+import { useReddit } from './reddit-store'
 import { XMuteRows } from './XMuteRows'
 import {
   SOCIAL_SITE_TOOLS,
@@ -32,20 +33,27 @@ export function SocialToolRows({
   const folded = useSocialPages((state) => state.folded[pageId] ?? 0)
   const shown = useSocialPages((state) => state.showFolded[pageId] === true)
   const showAll = useSocialPages((state) => state.showAll)
+  const redditOld = useReddit((state) => state.old)
   const names: Record<SocialSite, string> = {
     facebook: t('fleet.siteTheme.social.toolsFacebook', 'Facebook tools'),
     instagram: t('fleet.siteTheme.social.toolsInstagram', 'Instagram tools'),
-    x: t('fleet.siteTheme.social.toolsX', 'X tools')
+    x: t('fleet.siteTheme.social.toolsX', 'X tools'),
+    reddit: t('fleet.siteTheme.social.toolsReddit', 'Reddit tools')
   }
   const labels: Record<SocialTool, string> = {
     hideAds:
-      site === 'x'
+      site === 'x' || site === 'reddit'
         ? t('fleet.siteTheme.social.toolPromoted', 'Fold Promoted posts')
         : t('fleet.siteTheme.social.toolAds', 'Fold ads'),
     hideSuggested:
       site === 'x'
         ? t('fleet.siteTheme.social.toolWhoToFollow', 'Fold “Who to follow”')
-        : t('fleet.siteTheme.social.toolSuggested', 'Fold Reels and Suggested'),
+        : site === 'reddit'
+          ? t(
+              'fleet.siteTheme.social.toolRedditSuggested',
+              'Fold posts from communities you have not joined'
+            )
+          : t('fleet.siteTheme.social.toolSuggested', 'Fold Reels and Suggested'),
     hideCounts: t('fleet.siteTheme.social.toolCounts', 'Hide counts (hover shows them)'),
     followingFirst: t('fleet.siteTheme.social.toolFollowing', 'Open home on Following'),
     layout: t('fleet.siteTheme.social.toolLayout', 'Reading layout: one calm column'),
@@ -61,7 +69,19 @@ export function SocialToolRows({
       'Fold paid-boost and one-word replies'
     ),
     mute: t('fleet.siteTheme.social.toolMute', 'Fold posts with muted words'),
-    linksBeside: t('fleet.siteTheme.social.toolLinksBeside', 'Open links beside the timeline')
+    linksBeside: t('fleet.siteTheme.social.toolLinksBeside', 'Open links beside the timeline'),
+    topFirst: t('fleet.siteTheme.social.toolTopFirst', 'Top answers first: fold the replies'),
+    newMarks: t('fleet.siteTheme.social.toolNewMarks', 'Mark comments new since your last visit'),
+    mediaInPlace: t(
+      'fleet.siteTheme.social.toolMediaInPlace',
+      'Open pictures in the feed (old Reddit)'
+    ),
+    hideNags: t('fleet.siteTheme.social.toolHideNags', 'Hide app and sign-in prompts'),
+    originalLanguage: t(
+      'fleet.siteTheme.social.toolOriginalLanguage',
+      'Original language, not Reddit’s translation'
+    ),
+    keys: t('fleet.siteTheme.social.toolRedditKeys', 'Keys: j / k, Enter, n, o')
   }
   return (
     <div className="flex flex-col gap-1.5 border-t border-border/60 pt-2" data-social-tools={site}>
@@ -78,6 +98,17 @@ export function SocialToolRows({
         </label>
       ))}
       {site === 'x' ? <XMuteRows /> : null}
+      {site === 'reddit' ? (
+        <label className="flex items-center justify-between gap-3 text-xs">
+          <span>{t('fleet.siteTheme.social.redditOld', 'Use old Reddit (needs sign-in)')}</span>
+          <Switch
+            size="compact"
+            data-social-reddit-old=""
+            checked={redditOld}
+            onCheckedChange={(on) => switchRedditSite(pageId, on)}
+          />
+        </label>
+      ) : null}
       {calmSite ? (
         <label className="flex items-center justify-between gap-3 text-xs">
           <span>{t('fleet.siteTheme.social.calm', 'Calm: cover the feed with a search box')}</span>

@@ -4,12 +4,14 @@
 import { FACEBOOK_COUNT_SELECTOR, FACEBOOK_SUGGESTED_LINKS } from './social-facebook'
 import { INSTAGRAM_COUNT_SELECTOR, INSTAGRAM_SUGGESTED_LINKS } from './social-instagram'
 import type { SocialSite, SocialTool } from './social-types'
+import { redditToolCss } from './social-reddit'
 import { X_COUNT_SELECTOR } from './social-x'
 
 const COUNTS: Record<SocialSite, string> = {
   facebook: FACEBOOK_COUNT_SELECTOR,
   instagram: INSTAGRAM_COUNT_SELECTOR,
-  x: X_COUNT_SELECTOR
+  x: X_COUNT_SELECTOR,
+  reddit: ''
 }
 
 const SUGGESTED_LINKS: Partial<Record<SocialSite, string>> = {
@@ -20,6 +22,7 @@ const SUGGESTED_LINKS: Partial<Record<SocialSite, string>> = {
 const BASE = `
 [data-forca-s-fold]:not([data-forca-s-open]) > :not([data-forca-s-line]) { display: none !important; }
 [data-forca-s-open] > [data-forca-s-line="fold"] { display: none !important; }
+[data-forca-s-fold][data-forca-s-outside]:not([data-forca-s-open]) { display: none !important; }
 [data-forca-s-line] {
   display: flex !important; align-items: baseline; gap: 4px;
   padding: 6px 12px !important; font: 12.5px/1.4 system-ui, -apple-system, sans-serif !important;
@@ -45,8 +48,8 @@ const BASE = `
 /** The CSS for a site, with only the switched-on tools. */
 export function socialCss(site: SocialSite, tools: Record<SocialTool, boolean>): string {
   const rules = [BASE]
-  if (tools.hideCounts) {
-    const counts = COUNTS[site]
+  const counts = COUNTS[site]
+  if (tools.hideCounts && counts) {
     rules.push(
       `:is(${counts}) { color: transparent !important; text-shadow: none !important; border-bottom: 1px dotted rgb(127 127 127 / 0.6) !important; }`,
       `:is(${counts}):hover, :is(a, button, [role="button"], [role="link"]):hover :is(${counts}) { color: inherit !important; border-bottom-color: transparent !important; }`
@@ -55,6 +58,9 @@ export function socialCss(site: SocialSite, tools: Record<SocialTool, boolean>):
   const links = SUGGESTED_LINKS[site]
   if (tools.hideSuggested && links) {
     rules.push(`:is(${links}) { display: none !important; }`)
+  }
+  if (site === 'reddit') {
+    rules.push(redditToolCss(tools))
   }
   return rules.join('\n')
 }
