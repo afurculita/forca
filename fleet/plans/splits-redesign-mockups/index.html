@@ -1,0 +1,2124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Splits redesign: areas, and a sidebar that shows them</title>
+    <style>
+      :root {
+        --bg: #fff;
+        --fg: #171717;
+        --muted: #6b6b6b;
+        --border: #e2e2e2;
+        --side: #f6f6f5;
+        --hover: #ececeb;
+        --accent: #2f6feb;
+        --pane: #fbfbfa;
+        --cell: #dedede;
+        --green: #2f9e63;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 16px 20px 40px;
+        font:
+          13px/1.4 system-ui,
+          -apple-system,
+          sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+      }
+      h1 {
+        font-size: 16px;
+        margin: 0 0 6px;
+      }
+      .bar {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin: 8px 0;
+      }
+      .lbl {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .seg {
+        display: inline-flex;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .seg button {
+        all: unset;
+        cursor: pointer;
+        padding: 5px 10px;
+        font-size: 12px;
+        border-right: 1px solid var(--border);
+      }
+      .seg button:last-child {
+        border-right: 0;
+      }
+      .seg button:hover {
+        background: var(--hover);
+      }
+      .seg button.on {
+        background: var(--fg);
+        color: var(--bg);
+      }
+      .btn {
+        all: unset;
+        cursor: pointer;
+        padding: 5px 10px;
+        font-size: 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+      }
+      .btn:hover {
+        background: var(--hover);
+      }
+      .desc {
+        color: var(--muted);
+        max-width: 1100px;
+        margin: 4px 0 6px;
+      }
+      .desc b {
+        color: var(--fg);
+      }
+      .try {
+        color: var(--muted);
+        max-width: 1100px;
+        margin: 0 0 10px;
+        padding-left: 18px;
+        font-size: 12px;
+        columns: 2;
+        column-gap: 32px;
+      }
+      .try b {
+        color: var(--fg);
+        font-weight: 600;
+      }
+      .legend {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        font-size: 12px;
+        color: var(--muted);
+        margin: 8px 0;
+        align-items: center;
+      }
+      .legend span.it {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .log {
+        max-width: 1320px;
+        margin: 10px 0 0;
+        padding: 8px 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--pane);
+        min-height: 36px;
+      }
+      .log b {
+        font-weight: 600;
+      }
+
+      /* Window */
+      .win {
+        display: flex;
+        height: 600px;
+        max-width: 1320px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--bg);
+      }
+      .side {
+        width: 280px;
+        background: var(--side);
+        border-right: 1px solid var(--border);
+        padding: 10px 8px;
+        overflow: auto;
+        flex-shrink: 0;
+      }
+      .start {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 6px 8px;
+        color: var(--muted);
+        background: var(--bg);
+        margin-bottom: 4px;
+        cursor: pointer;
+      }
+      .start:hover {
+        border-color: var(--accent);
+      }
+      .start .st {
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .starthint {
+        font-size: 11px;
+        color: var(--muted);
+        margin: 0 6px 8px;
+      }
+      .sec {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        margin: 12px 6px 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .sec .cnt {
+        font-weight: 400;
+        text-transform: none;
+        letter-spacing: 0;
+      }
+      .sec.asec {
+        cursor: pointer;
+      }
+      .sec.asec.focus {
+        color: var(--accent);
+      }
+      .row {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        height: 26px;
+        padding: 0 6px;
+        border-radius: 6px;
+        cursor: pointer;
+        white-space: nowrap;
+        user-select: none;
+      }
+      .row:hover {
+        background: var(--hover);
+      }
+      .row.focused {
+        background: #e4e4e2;
+      }
+      .row.lit {
+        background: rgb(47 111 235 / 0.12);
+      }
+      .row.dim {
+        opacity: 0.32;
+      }
+      .row .nm {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .row.on .nm {
+        font-weight: 600;
+      }
+      .row.away .nm,
+      .row.far .nm {
+        color: var(--muted);
+      }
+      .ico {
+        width: 16px;
+        text-align: center;
+        flex-shrink: 0;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .ico.k-term {
+        font:
+          600 9px ui-monospace,
+          monospace;
+      }
+      .newdot,
+      .rundot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .newdot {
+        background: var(--accent);
+      }
+      .rundot {
+        background: var(--green);
+      }
+      .otag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 10px;
+        color: var(--muted);
+        max-width: 84px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        flex-shrink: 0;
+      }
+      .otag i,
+      .odot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        display: inline-block;
+      }
+      .acts {
+        display: none;
+        gap: 1px;
+        flex-shrink: 0;
+      }
+      .row:hover .acts {
+        display: flex;
+      }
+      .hb {
+        all: unset;
+        cursor: pointer;
+        width: 20px;
+        height: 20px;
+        display: inline-grid;
+        place-items: center;
+        border-radius: 5px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .hb:hover {
+        background: #d9d9d7;
+        color: var(--fg);
+      }
+
+      /* The small picture of the screen on each row */
+      .glyph {
+        display: inline-flex;
+        width: 30px;
+        height: 18px;
+        flex-shrink: 0;
+      }
+      .g {
+        display: flex;
+        flex: 1;
+        gap: 1px;
+        min-width: 0;
+        min-height: 0;
+      }
+      .g.d-col {
+        flex-direction: column;
+      }
+      .gc {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        border-radius: 2px;
+        background: var(--cell);
+      }
+      .gc.on {
+        background: var(--fg);
+      }
+      .gc.behind {
+        background: var(--bg);
+        border: 1.5px solid var(--fg);
+      }
+      .gc.dash {
+        background: var(--bg);
+        border: 1px dashed var(--accent);
+      }
+      .glyph.far {
+        opacity: 0.45;
+      }
+      .mk {
+        width: 9px;
+        height: 9px;
+        border-radius: 2px;
+        flex-shrink: 0;
+        border: 1.5px solid var(--fg);
+      }
+      .mk.on {
+        background: var(--fg);
+      }
+
+      /* The map (B, C) and the move picker */
+      .map,
+      .pkmap {
+        display: flex;
+        height: 78px;
+        margin: 4px 4px 2px;
+      }
+      .mp {
+        display: flex;
+        flex: 1;
+        gap: 3px;
+        min-width: 0;
+        min-height: 0;
+      }
+      .mp.d-col {
+        flex-direction: column;
+      }
+      .mapc {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        border: 1px solid #cfcfcf;
+        border-left-width: 3px;
+        border-radius: 4px;
+        background: var(--bg);
+        padding: 2px 4px;
+        font-size: 10px;
+        line-height: 1.25;
+        overflow: hidden;
+        cursor: pointer;
+        position: relative;
+      }
+      .mapc b {
+        display: block;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .mapc span {
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .mapc.focus {
+        outline: 2px solid var(--accent);
+        outline-offset: -1px;
+      }
+      .mapc.hov,
+      .mapc:hover {
+        background: rgb(47 111 235 / 0.1);
+      }
+      .maphint {
+        font-size: 11px;
+        color: var(--muted);
+        margin: 2px 6px 0;
+      }
+      .picker {
+        margin: 2px 0 6px 20px;
+        padding: 6px;
+        border: 1px solid var(--accent);
+        border-radius: 8px;
+        background: var(--bg);
+      }
+      .pkhint {
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 4px;
+        white-space: normal;
+      }
+      .pkmap {
+        margin: 0;
+        height: 70px;
+      }
+      .edge {
+        all: unset;
+        position: absolute;
+        cursor: pointer;
+        background: var(--accent);
+        color: #fff;
+        font-size: 10px;
+        line-height: 12px;
+        text-align: center;
+        opacity: 0.55;
+      }
+      .edge:hover {
+        opacity: 1;
+      }
+      .edge.r {
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 12px;
+        display: grid;
+        place-items: center;
+      }
+      .edge.b {
+        left: 0;
+        right: 12px;
+        bottom: 0;
+        height: 12px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin: 0 4px 4px;
+      }
+      .chip {
+        all: unset;
+        cursor: pointer;
+        font-size: 11px;
+        padding: 1px 7px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--bg);
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        max-width: 120px;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .chip.on {
+        background: var(--fg);
+        color: var(--bg);
+      }
+      .scr {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        height: 28px;
+        padding: 0 6px;
+        margin-top: 8px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .scr:hover {
+        background: var(--hover);
+      }
+      .scr.cur {
+        background: #e4e4e2;
+      }
+      .scr .nm {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .scr .cnt {
+        font-weight: 400;
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      /* The screen */
+      .main {
+        flex: 1;
+        display: flex;
+        min-width: 0;
+        position: relative;
+        background: var(--border);
+      }
+      .split {
+        display: flex;
+        flex: 1;
+        gap: 1px;
+        min-width: 0;
+        min-height: 0;
+      }
+      .split.d-col {
+        flex-direction: column;
+      }
+      .area {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        background: var(--pane);
+      }
+      .head {
+        height: 28px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 0 4px 0 9px;
+        font-size: 12px;
+        color: var(--muted);
+        white-space: nowrap;
+        background: var(--pane);
+        position: relative;
+      }
+      .area.focus .head {
+        color: var(--fg);
+        box-shadow: inset 0 -2px 0 var(--accent);
+      }
+      .head .own {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        flex: 0 100 auto;
+        min-width: 0;
+      }
+      .head .ttl {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        flex: 0 1 auto;
+        min-width: 48px;
+        font-weight: 600;
+      }
+      .head .btns {
+        margin-left: auto;
+        display: flex;
+        gap: 0;
+        flex-shrink: 0;
+      }
+      .stackbtn {
+        all: unset;
+        cursor: pointer;
+        font-size: 11px;
+        padding: 0 6px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--bg);
+        color: var(--muted);
+        flex-shrink: 0;
+      }
+      .stackbtn:hover {
+        color: var(--fg);
+        border-color: var(--muted);
+      }
+      .newchip {
+        font-size: 10px;
+        padding: 0 6px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #fff;
+        flex-shrink: 0;
+      }
+      .menu {
+        position: absolute;
+        top: 27px;
+        left: 8px;
+        z-index: 6;
+        min-width: 190px;
+        padding: 4px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--bg);
+        box-shadow: 0 6px 20px rgb(0 0 0 / 0.12);
+        color: var(--fg);
+      }
+      .menu .mh {
+        font-size: 11px;
+        color: var(--muted);
+        padding: 2px 6px 4px;
+      }
+      .body {
+        flex: 1;
+        padding: 14px 16px;
+        overflow: hidden;
+        color: var(--muted);
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .body h2 {
+        margin: 0 0 8px;
+        font-size: 15px;
+        color: var(--fg);
+      }
+      .url {
+        font-size: 11px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 2px 10px;
+        margin-bottom: 12px;
+        background: var(--bg);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .fake {
+        height: 9px;
+        border-radius: 4px;
+        background: var(--border);
+        margin: 7px 0;
+      }
+      .term {
+        background: #111;
+        color: #b8e0b8;
+        font:
+          11px/1.5 ui-monospace,
+          monospace;
+        border-radius: 6px;
+        padding: 10px;
+        flex: 1;
+        overflow: hidden;
+        white-space: pre-wrap;
+      }
+      .bub {
+        align-self: flex-end;
+        max-width: 85%;
+        background: var(--hover);
+        color: var(--fg);
+        border-radius: 10px;
+        padding: 6px 10px;
+        margin-bottom: 10px;
+      }
+      .opened {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin: 8px 0;
+      }
+      .ochip {
+        all: unset;
+        cursor: pointer;
+        font-size: 11px;
+        padding: 2px 8px;
+        border: 1px solid var(--accent);
+        color: var(--accent);
+        border-radius: 999px;
+        background: var(--bg);
+      }
+      .ochip:hover {
+        background: rgb(47 111 235 / 0.1);
+      }
+      .box {
+        margin-top: auto;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 8px 10px;
+        background: var(--bg);
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .area.focus .box {
+        border-color: var(--accent);
+      }
+      .area.focus .box::before {
+        content: "";
+        display: inline-block;
+        width: 1.5px;
+        height: 13px;
+        background: var(--fg);
+        vertical-align: -2px;
+        margin-right: 3px;
+        animation: blink 1s steps(1) infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+      .empty {
+        flex: 1;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        border: 1.5px dashed var(--accent);
+        border-radius: 8px;
+        color: var(--accent);
+        padding: 12px;
+      }
+      .hl {
+        position: absolute;
+        inset: 28px 0 0 0;
+        display: none;
+        place-items: center;
+        border: 2px dashed var(--accent);
+        background: rgb(47 111 235 / 0.1);
+        z-index: 3;
+        pointer-events: none;
+      }
+      .hl span {
+        background: var(--accent);
+        color: #fff;
+        border-radius: 999px;
+        padding: 3px 10px;
+        font-size: 12px;
+      }
+      .area.hov .hl {
+        display: grid;
+      }
+      .area.hov.hovR .hl {
+        left: 50%;
+      }
+      .area.flash {
+        animation: flash 0.8s ease-out;
+      }
+      @keyframes flash {
+        0% {
+          box-shadow: inset 0 0 0 4px var(--accent);
+        }
+        100% {
+          box-shadow: inset 0 0 0 0 transparent;
+        }
+      }
+      .drops {
+        position: absolute;
+        inset: 28px 0 0 0;
+        display: none;
+        z-index: 4;
+      }
+      body.dragging .drops {
+        display: block;
+      }
+      .dz {
+        position: absolute;
+        display: grid;
+        place-items: center;
+        font-size: 11px;
+        color: transparent;
+        border: 1px dashed rgb(47 111 235 / 0.35);
+      }
+      .dz.over {
+        background: rgb(47 111 235 / 0.18);
+        border-color: var(--accent);
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .dz.c {
+        inset: 25%;
+        color: rgb(47 111 235 / 0.6);
+      }
+      .dz.l {
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 25%;
+      }
+      .dz.r {
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 25%;
+      }
+      .dz.t {
+        left: 25%;
+        right: 25%;
+        top: 0;
+        height: 25%;
+      }
+      .dz.b {
+        left: 25%;
+        right: 25%;
+        bottom: 0;
+        height: 25%;
+      }
+      .solochip {
+        position: absolute;
+        left: 50%;
+        bottom: 14px;
+        transform: translateX(-50%);
+        z-index: 7;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 6px 8px 6px 14px;
+        border-radius: 999px;
+        background: var(--fg);
+        color: var(--bg);
+        font-size: 12px;
+        white-space: nowrap;
+        box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+      }
+      .solochip button {
+        all: unset;
+        cursor: pointer;
+        background: var(--bg);
+        color: var(--fg);
+        border-radius: 999px;
+        padding: 2px 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Splits redesign: areas, and a sidebar that shows them</h1>
+    <div class="desc">
+      Mockup for <b>fleet/plans/splits-redesign.md</b>. The same busy session in
+      three designs. The sidebar is on the left, the screen on the right.
+      Everything is clickable.
+    </div>
+    <div class="bar">
+      <span class="lbl">Option</span>
+      <span class="seg" id="opts">
+        <button data-act="opt" data-opt="A">
+          A · Sidebar follows the screen
+        </button>
+        <button data-act="opt" data-opt="B">B · By owner, with a map ★</button>
+        <button data-act="opt" data-opt="C">C · One screen per chat</button>
+      </span>
+      <button class="btn" data-act="agent">An agent opens something</button>
+      <button class="btn" data-act="reset">Reset</button>
+    </div>
+    <div class="desc" id="desc"></div>
+    <ol class="try" id="try"></ol>
+    <div class="win">
+      <div class="side" id="side"></div>
+      <div class="main" id="main"></div>
+    </div>
+    <div class="log" id="log"></div>
+    <div class="legend">
+      <span class="it"
+        ><span class="glyph"
+          ><span class="g"
+            ><span class="gc on"></span><span class="gc"></span
+            ><span class="gc"></span></span
+        ></span>
+        On screen, in that area</span
+      >
+      <span class="it"
+        ><span class="glyph"
+          ><span class="g"
+            ><span class="gc behind"></span><span class="gc"></span
+            ><span class="gc"></span></span
+        ></span>
+        Behind: in that area, behind what shows</span
+      >
+      <span class="it"
+        ><span class="glyph"
+          ><span class="g"
+            ><span class="gc dash"></span><span class="gc"></span
+            ><span class="gc"></span></span
+        ></span>
+        Put away: in no area. The dashes show where a click opens it</span
+      >
+      <span class="it"
+        ><span class="newdot"></span> New: an agent opened it</span
+      >
+      <span class="it"><span class="rundot"></span> Running</span>
+    </div>
+
+    <script>
+      // ---------- Scene ----------
+      const ICON = { chat: "✦", term: ">_", page: "◎", file: "▤" };
+      const area = (id) => ({ t: "a", id });
+      const split = (dir, ...kids) => ({ t: "s", dir, kids });
+
+      const DESC = {
+        A: "<b>A. The sidebar is the screen, written as a list.</b> One section per area, in the order the areas sit on screen. The first row of a section is what shows; the rows under it are behind it. Things in no area sit under “Put away”. A colour dot names the chat a thing belongs to. The chips at the top dim everything but one chat.",
+        B: "<b>B. The sidebar keeps your things together and each chat's things together. Every row carries a small picture of the screen.</b> A filled box: on screen, there. An outlined box: behind something, there. Dashes: put away, and a click opens it there. The map at the top shows the split and what each area shows.",
+        C: "<b>C. Every chat gets its own screen. The project has one too.</b> Clicking a chat swaps the whole screen for that chat's areas. Inside a screen, areas and marks work as in B. An agent can only touch its own chat's screen.",
+      };
+      const TRY = {
+        A: [
+          "<b>Hover a row.</b> The screen shows where a click will put it.",
+          "<b>Click Sentry 881.</b> It shows in the right area. Checkout stays there, behind it.",
+          "<b>Click Write release notes.</b> It shows in the middle area, cursor in its box.",
+          "<b>Press ◫ or ⬓ on an area's head.</b> The new empty area takes the next row you click.",
+          "<b>Drag a row onto an area.</b> Middle moves it there; an edge makes a new area. Or use ⇄ on the row.",
+          "<b>Press “An agent opens something”.</b> Nothing on screen changes. The row gets a blue dot.",
+        ],
+        B: [
+          "<b>Hover a row.</b> The screen shows where a click will put it.",
+          "<b>Click Sentry 881.</b> It shows in the right area. Checkout stays there, behind it.",
+          "<b>Click Write release notes.</b> It shows in the middle area, cursor in its box.",
+          "<b>Press ◫ or ⬓ on an area's head.</b> The new empty area takes the next row you click.",
+          "<b>Drag a row onto an area.</b> Middle moves it there; an edge makes a new area. Or use ⇄ on the row.",
+          "<b>Press “An agent opens something”.</b> Nothing on screen changes. The row gets a blue dot.",
+          "<b>Press ◱ on a chat row.</b> The chat shows alone. One button brings your areas back.",
+          "<b>Click the Start box.</b> It says first where the new chat will open.",
+        ],
+        C: [
+          "<b>Click Write release notes.</b> The whole screen swaps to that chat.",
+          "<b>Click Changelog draft.</b> It opens beside its chat, in that chat's screen.",
+          "<b>Click Staging site.</b> The screen swaps to the Project screen.",
+          "<b>Split an area, then click a row of another chat.</b> That thing is brought into this screen.",
+          "<b>Press “An agent opens something”.</b> It only ever lands in its own chat's screen.",
+        ],
+      };
+
+      function fresh(opt) {
+        const s = {
+          opt,
+          owners: {
+            project: { name: "Project", color: "#8d8d8d" },
+            a: { name: "Fix the checkout bug", color: "#e8833a" },
+            b: { name: "Write release notes", color: "#7c5cd6" },
+          },
+          items: [
+            {
+              id: "staging",
+              name: "Staging site",
+              kind: "page",
+              owner: "project",
+            },
+            { id: "db", name: "db shell", kind: "term", owner: "project" },
+            {
+              id: "stripe",
+              name: "Stripe docs",
+              kind: "page",
+              owner: "project",
+            },
+            {
+              id: "chatA",
+              name: "Fix the checkout bug",
+              kind: "chat",
+              owner: "a",
+            },
+            {
+              id: "dev",
+              name: "dev server",
+              kind: "term",
+              owner: "a",
+              run: true,
+            },
+            {
+              id: "checkout",
+              name: "Checkout",
+              kind: "page",
+              owner: "a",
+              sub: 1,
+            },
+            { id: "tests", name: "unit tests", kind: "term", owner: "a" },
+            { id: "pr", name: "PR #142", kind: "page", owner: "a" },
+            { id: "sentry", name: "Sentry 881", kind: "page", owner: "a" },
+            {
+              id: "chatB",
+              name: "Write release notes",
+              kind: "chat",
+              owner: "b",
+            },
+            {
+              id: "notes",
+              name: "notes build",
+              kind: "term",
+              owner: "b",
+              run: true,
+            },
+            {
+              id: "changelog",
+              name: "Changelog draft",
+              kind: "page",
+              owner: "b",
+            },
+          ],
+          isNew: { notes: true, changelog: true },
+          stacks: {},
+          place: {},
+          n: 0,
+          agentN: 0,
+          chatN: 0,
+          filter: null,
+          menu: null,
+          pick: null,
+          solo: null,
+          flash: null,
+        };
+        if (opt === "C") {
+          s.screens = {
+            project: {
+              layout: split("row", area("p1"), area("p2")),
+              focus: "p1",
+            },
+            a: {
+              layout: split(
+                "row",
+                area("a1"),
+                split("col", area("a2"), area("a3")),
+              ),
+              focus: "a1",
+            },
+            b: { layout: area("b1"), focus: "b1" },
+          };
+          s.cur = "a";
+          s.stacks = {
+            p1: ["staging", "db"],
+            p2: ["stripe"],
+            a1: ["chatA"],
+            a2: ["checkout", "dev", "pr", "sentry"],
+            a3: ["tests"],
+            b1: ["chatB"],
+          };
+          s.log =
+            "You are on the screen of <b>Fix the checkout bug</b>. It is split in 3 areas. The project and the other chat have their own screens.";
+        } else {
+          s.screens = {
+            main: {
+              layout: split("row", area("L"), area("M"), area("R")),
+              focus: "M",
+            },
+          };
+          s.cur = "main";
+          s.stacks = {
+            L: ["staging", "db", "stripe"],
+            M: ["chatA", "chatB"],
+            R: ["checkout", "dev", "pr", "sentry", "tests"],
+          };
+          s.log =
+            "The screen is split in 3 areas. Each area shows one thing and can hold more behind it. Two things of <b>Write release notes</b> are put away: its agent opened them and nobody has shown them yet.";
+        }
+        for (const a in s.stacks) for (const id of s.stacks[a]) s.place[id] = a;
+        return s;
+      }
+      let S = fresh("B");
+
+      // ---------- Layout helpers ----------
+      const item = (id) => S.items.find((i) => i.id === id);
+      const esc = (t) =>
+        String(t)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/"/g, "&quot;");
+      function walk(n, f, path = []) {
+        if (n.t === "a") f(n, path);
+        else
+          n.kids.forEach((k, i) =>
+            walk(k, f, path.concat({ dir: n.dir, i, n: n.kids.length })),
+          );
+      }
+      function areaIds(layout) {
+        const r = [];
+        walk(layout, (n) => r.push(n.id));
+        return r;
+      }
+      function mapTree(n, f) {
+        if (n.t === "a") return f(n);
+        const kids = [];
+        for (const k of n.kids) {
+          const r = mapTree(k, f);
+          if (!r) continue;
+          if (r.t === "s" && r.dir === n.dir) kids.push(...r.kids);
+          else kids.push(r);
+        }
+        if (!kids.length) return null;
+        if (kids.length === 1) return kids[0];
+        return { t: "s", dir: n.dir, kids };
+      }
+      function posWord(p) {
+        const row = ["left", "middle", "right"];
+        const col = ["top", "middle", "bottom"];
+        if (p.n === 2)
+          return p.dir === "row"
+            ? p.i
+              ? "right"
+              : "left"
+            : p.i
+              ? "bottom"
+              : "top";
+        if (p.n === 3) return (p.dir === "row" ? row : col)[p.i];
+        if (p.i === 0) return p.dir === "row" ? "left" : "top";
+        if (p.i === p.n - 1) return p.dir === "row" ? "right" : "bottom";
+        return (p.dir === "row" ? "column " : "row ") + (p.i + 1);
+      }
+      function screenOfArea(a) {
+        for (const k in S.screens)
+          if (areaIds(S.screens[k].layout).includes(a)) return k;
+        return S.cur;
+      }
+      function areaName(a) {
+        let name = "only";
+        walk(S.screens[screenOfArea(a)].layout, (n, path) => {
+          if (n.id === a && path.length) name = path.map(posWord).join(" ");
+        });
+        return name;
+      }
+      const areaLabel = (a) =>
+        /column|row/.test(areaName(a)) ? areaName(a) : areaName(a) + " area";
+      const areaPhrase = (a) =>
+        (/column|row/.test(areaName(a)) ? "" : "the ") + areaLabel(a);
+      const cur = () => S.screens[S.cur];
+      const topOf = (a) => S.stacks[a][0];
+
+      // ---------- The rules ----------
+      function itemState(it) {
+        const a = S.place[it.id];
+        if (!a) return "away";
+        return topOf(a) === it.id ? "on" : "behind";
+      }
+      const homeScreen = (it) => (S.opt === "C" ? it.owner : "main");
+      // The area that already holds another thing of the same chat.
+      function thingsArea(it, scrKey) {
+        if (it.kind === "chat" || it.owner === "project") return null;
+        let best = null;
+        for (const a of areaIds(S.screens[scrKey].layout)) {
+          const idx = S.stacks[a].findIndex(
+            (x) =>
+              x !== it.id &&
+              item(x).owner === it.owner &&
+              item(x).kind !== "chat",
+          );
+          if (idx === 0) return a;
+          if (idx > 0 && !best) best = a;
+        }
+        return best;
+      }
+      // Where a click on this row puts the thing. The sidebar shows this before the click.
+      function dest(it) {
+        const st = itemState(it);
+        const f = cur().focus;
+        if (!S.stacks[f].length) return { area: f, how: "fill", screen: S.cur };
+        if (st !== "away") {
+          const a = S.place[it.id];
+          return {
+            area: a,
+            how: st === "on" ? "focus" : "raise",
+            screen: screenOfArea(a),
+          };
+        }
+        const sk = homeScreen(it);
+        const ta = thingsArea(it, sk);
+        if (ta) return { area: ta, how: "open", screen: sk, family: true };
+        const hf = S.screens[sk].focus;
+        const t = topOf(hf) && item(topOf(hf));
+        if (
+          t &&
+          it.kind !== "chat" &&
+          t.kind === "chat" &&
+          t.owner === it.owner
+        )
+          return { area: hf, how: "beside", screen: sk };
+        return { area: hf, how: "open", screen: sk };
+      }
+      function removeArea(a) {
+        const scr = S.screens[screenOfArea(a)];
+        if (areaIds(scr.layout).length === 1) return;
+        scr.layout = mapTree(scr.layout, (n) => (n.id === a ? null : n));
+        delete S.stacks[a];
+        if (scr.focus === a) scr.focus = areaIds(scr.layout)[0];
+      }
+      function takeOut(id, keep) {
+        const a = S.place[id];
+        if (!a) return;
+        S.stacks[a] = S.stacks[a].filter((x) => x !== id);
+        delete S.place[id];
+        if (!S.stacks[a].length && a !== keep) removeArea(a);
+      }
+      function putOnTop(id, a) {
+        S.stacks[a].unshift(id);
+        S.place[id] = a;
+      }
+      function doSplit(a, dir, before) {
+        const id = "n" + ++S.n;
+        const scr = S.screens[screenOfArea(a)];
+        scr.layout = mapTree(scr.layout, (n) =>
+          n.id === a
+            ? split(dir, ...(before ? [area(id), n] : [n, area(id)]))
+            : n,
+        );
+        S.stacks[id] = [];
+        return id;
+      }
+      const B = (t) => "<b>" + esc(t) + "</b>";
+
+      function show(id) {
+        const it = item(id);
+        const d = dest(it);
+        const was = itemState(it);
+        const swapped = d.screen !== S.cur;
+        S.cur = d.screen;
+        let a = d.area;
+        let msg = "";
+        if (d.how === "focus") {
+          msg =
+            B(it.name) +
+            " is already on screen, in " +
+            areaPhrase(a) +
+            ". The cursor moves there.";
+        } else {
+          if (d.how === "beside") a = doSplit(d.area, "row");
+          const prev = topOf(a) && topOf(a) !== id ? item(topOf(a)) : null;
+          takeOut(id, a);
+          putOnTop(id, a);
+          if (d.how === "raise")
+            msg =
+              B(it.name) +
+              " was behind " +
+              (prev ? B(prev.name) : "another thing") +
+              " in " +
+              areaPhrase(a) +
+              ". It now shows there. " +
+              (prev ? B(prev.name) + " stays in that area, behind it." : "");
+          else if (d.how === "fill")
+            msg =
+              B(it.name) +
+              (was === "away" ? " opens in" : " moves into") +
+              " the empty area you made (" +
+              areaPhrase(a) +
+              "). It lives there now.";
+          else if (d.how === "beside")
+            msg =
+              B(it.name) +
+              " was put away. It opens in a new area beside its chat, so it does not cover the chat.";
+          else
+            msg =
+              B(it.name) +
+              " was put away. It opens in " +
+              areaPhrase(a) +
+              (d.family
+                ? ", where that chat's other things are. "
+                : ", the area you are in. ") +
+              (prev ? B(prev.name) + " stays in that area, behind it." : "");
+        }
+        if (it.kind === "chat") msg += " The cursor is in its message box.";
+        if (swapped)
+          msg = "The screen swaps to " + B(S.owners[S.cur].name) + ". " + msg;
+        cur().focus = a;
+        delete S.isNew[id];
+        S.flash = a;
+        S.log = msg;
+        render();
+      }
+      function moveTo(id, a) {
+        const it = item(id);
+        if (S.place[id] === a && topOf(a) === id) {
+          S.log = B(it.name) + " already shows in that area.";
+          return render();
+        }
+        const prev = topOf(a) && topOf(a) !== id ? item(topOf(a)) : null;
+        takeOut(id, a);
+        putOnTop(id, a);
+        S.cur = screenOfArea(a);
+        cur().focus = a;
+        delete S.isNew[id];
+        S.flash = a;
+        S.log =
+          "You moved " +
+          B(it.name) +
+          " to " +
+          areaPhrase(a) +
+          ". It lives there now. " +
+          (prev ? B(prev.name) + " stays in that area, behind it." : "");
+        render();
+      }
+      function moveEdge(id, a, side) {
+        const it = item(id);
+        if (S.place[id] === a && S.stacks[a].length === 1) {
+          S.log =
+            B(it.name) +
+            " is alone in that area, so there is nothing to split off.";
+          return render();
+        }
+        const n = doSplit(
+          a,
+          side === "l" || side === "r" ? "row" : "col",
+          side === "l" || side === "t",
+        );
+        takeOut(id, n);
+        putOnTop(id, n);
+        S.cur = screenOfArea(n);
+        cur().focus = n;
+        delete S.isNew[id];
+        S.flash = n;
+        S.log =
+          "You made a new area (" +
+          areaPhrase(n) +
+          ") and put " +
+          B(it.name) +
+          " in it.";
+        render();
+      }
+      function putAway(id) {
+        const it = item(id);
+        takeOut(id);
+        S.log =
+          B(it.name) +
+          " is put away. It keeps running. Its row stays in the sidebar, and a click brings it back.";
+        render();
+      }
+      function closeArea(a) {
+        const scr = S.screens[screenOfArea(a)];
+        if (areaIds(scr.layout).length === 1) {
+          S.log = "This is the only area. It cannot be closed.";
+          return render();
+        }
+        const n = S.stacks[a].length;
+        for (const id of S.stacks[a]) delete S.place[id];
+        S.stacks[a] = [];
+        removeArea(a);
+        S.log =
+          "The area is closed. " +
+          (n
+            ? "Its " +
+              n +
+              (n === 1 ? " thing is" : " things are") +
+              " put away, not closed. The rows stay in the sidebar."
+            : "");
+        render();
+      }
+      function splitArea(a, dir) {
+        const n = doSplit(a, dir);
+        S.screens[screenOfArea(n)].focus = n;
+        S.flash = n;
+        S.log =
+          "New empty area (" +
+          areaPhrase(n) +
+          "). Nothing else moved. The next row you click goes into it.";
+        render();
+      }
+      function agentOpens() {
+        const k = S.agentN++;
+        const pool = [
+          ["a", "Coverage report"],
+          ["b", "Release preview"],
+          ["a", "Stripe webhook log"],
+          ["b", "Tag list"],
+        ];
+        const [owner, base] = pool[k % pool.length];
+        const name =
+          base +
+          (k >= pool.length ? " " + (Math.floor(k / pool.length) + 1) : "");
+        const it = { id: "ag" + k, name, kind: "page", owner };
+        let at = -1;
+        S.items.forEach((x, i) => {
+          if (x.owner === owner) at = i;
+        });
+        S.items.splice(at + 1, 0, it);
+        S.isNew[it.id] = true;
+        const who =
+          "The agent of " +
+          B(S.owners[owner].name) +
+          " opened " +
+          B(name) +
+          ". ";
+        const ta = thingsArea(it, homeScreen(it));
+        if (ta) {
+          S.stacks[ta].push(it.id);
+          S.place[it.id] = ta;
+          S.log =
+            who +
+            "It waits behind " +
+            B(item(topOf(ta)).name) +
+            " in " +
+            areaPhrase(ta) +
+            (S.opt === "C" && screenOfArea(ta) !== S.cur
+              ? " of its own screen"
+              : "") +
+            ", where that chat's other things are. Nothing on screen changed. Its row has a blue dot, and the area's head says “1 new”.";
+        } else {
+          S.log =
+            who +
+            "That chat has nothing in an area yet, so the new thing is put away. Nothing on screen changed. Its row has a blue dot under its chat.";
+        }
+        render();
+      }
+      function startChat() {
+        const k = S.chatN++;
+        const names = [
+          "Update the README",
+          "Bump the Stripe SDK",
+          "Tidy the CI config",
+        ];
+        const colors = ["#2f9e63", "#c2417a", "#0e8fa8"];
+        const key = "c" + k;
+        S.owners[key] = {
+          name: names[k % 3] + (k > 2 ? " " + k : ""),
+          color: colors[k % 3],
+        };
+        const it = {
+          id: "chat_" + key,
+          name: S.owners[key].name,
+          kind: "chat",
+          owner: key,
+        };
+        S.items.push(it);
+        if (S.opt === "C") {
+          const a = key + "_1";
+          S.screens[key] = { layout: area(a), focus: a };
+          S.stacks[a] = [it.id];
+          S.place[it.id] = a;
+          S.cur = key;
+          S.flash = a;
+          S.log =
+            "New chat " +
+            B(it.name) +
+            ". It gets its own screen. No other screen changed.";
+        } else {
+          const a = cur().focus;
+          const prev = topOf(a) ? item(topOf(a)) : null;
+          putOnTop(it.id, a);
+          S.flash = a;
+          S.log =
+            "New chat " +
+            B(it.name) +
+            " opens in " +
+            areaPhrase(a) +
+            ", the area you are in. The Start box said so before you clicked. " +
+            (prev ? B(prev.name) + " stays in that area, behind it." : "");
+        }
+        render();
+      }
+      function solo(owner) {
+        if (S.solo) S = JSON.parse(S.solo.snap);
+        const snap = JSON.stringify(S);
+        const chat = S.items.find(
+          (i) => i.owner === owner && i.kind === "chat",
+        );
+        const rank = { on: 0, behind: 1, away: 2 };
+        const things = S.items
+          .filter((i) => i.owner === owner && i.kind !== "chat")
+          .sort((x, y) => rank[itemState(x)] - rank[itemState(y)]);
+        S.stacks = { s1: [chat.id] };
+        S.place = { [chat.id]: "s1" };
+        let layout = area("s1");
+        if (things.length) {
+          S.stacks.s2 = things.map((t) => t.id);
+          things.forEach((t) => (S.place[t.id] = "s2"));
+          layout = split("row", area("s1"), area("s2"));
+        }
+        S.screens = { main: { layout, focus: "s1" } };
+        S.cur = "main";
+        S.solo = { owner, snap };
+        S.log =
+          "Only " +
+          B(S.owners[owner].name) +
+          " shows: its conversation on the left, its things on the right. Your areas are kept as they were. “Back to all areas” brings them back.";
+        render();
+      }
+
+      // ---------- Drawing ----------
+      function glyph(scrKey, a, mode, far) {
+        const g = (n) =>
+          n.t === "s"
+            ? '<span class="g d-' +
+              n.dir +
+              '">' +
+              n.kids.map(g).join("") +
+              "</span>"
+            : '<span class="gc ' + (n.id === a ? mode : "") + '"></span>';
+        return (
+          '<span class="glyph' +
+          (far ? " far" : "") +
+          '">' +
+          g(S.screens[scrKey].layout) +
+          "</span>"
+        );
+      }
+      function tipFor(it, st, d) {
+        if (d.how === "fill")
+          return "Click: goes into the empty area you are in.";
+        const sw =
+          d.screen !== S.cur
+            ? " The screen swaps to " + S.owners[d.screen].name + "."
+            : "";
+        if (st === "on")
+          return (
+            "On screen, in " +
+            areaPhrase(d.area) +
+            ". Click: the cursor moves there." +
+            sw
+          );
+        if (st === "behind")
+          return (
+            "Behind " +
+            item(topOf(d.area)).name +
+            " in " +
+            areaPhrase(d.area) +
+            ". Click: it shows there." +
+            sw
+          );
+        if (d.how === "beside")
+          return "Put away. Click: opens in a new area beside its chat." + sw;
+        return (
+          "Put away. Click: opens in " +
+          areaPhrase(d.area) +
+          (d.family
+            ? ", with its chat's other things."
+            : ", the area you are in.") +
+          sw
+        );
+      }
+      function iconHtml(it) {
+        const c =
+          it.kind === "chat"
+            ? ' style="color:' + S.owners[it.owner].color + '"'
+            : "";
+        return (
+          '<span class="ico k-' +
+          it.kind +
+          '"' +
+          c +
+          ">" +
+          ICON[it.kind] +
+          "</span>"
+        );
+      }
+      function rowHtml(it, o = {}) {
+        const st = itemState(it);
+        const d = dest(it);
+        const a = st === "away" ? d.area : S.place[it.id];
+        const sk = st === "away" ? d.screen : screenOfArea(a);
+        const focused = st === "on" && sk === S.cur && cur().focus === a;
+        const dim = S.opt === "A" && S.filter && S.filter !== it.owner;
+        const own = S.owners[it.owner];
+        const name = o.name || it.name;
+        let mark;
+        if (o.mark === "square")
+          mark =
+            st === "away"
+              ? glyph(sk, a, "dash")
+              : '<span class="mk ' + (st === "on" ? "on" : "") + '"></span>';
+        else
+          mark =
+            (sk !== S.cur
+              ? '<span class="otag" title="On another screen">↪</span>'
+              : "") + glyph(sk, a, st === "away" ? "dash" : st, sk !== S.cur);
+        const brought = S.opt === "C" && st !== "away" && sk !== it.owner;
+        return (
+          '<div class="row ' +
+          (sk !== S.cur ? "far" : st) +
+          (focused ? " focused" : "") +
+          (dim ? " dim" : "") +
+          '" draggable="true" data-item="' +
+          it.id +
+          '" data-place="' +
+          (S.place[it.id] || "") +
+          '" title="' +
+          esc(tipFor(it, st, d)) +
+          '" style="padding-left:' +
+          (6 + (o.indent || 0) * 14) +
+          'px">' +
+          iconHtml(it) +
+          '<span class="nm">' +
+          esc(name) +
+          "</span>" +
+          (S.isNew[it.id]
+            ? '<span class="newdot" title="New: an agent opened this"></span>'
+            : "") +
+          (it.run ? '<span class="rundot" title="Running"></span>' : "") +
+          (brought
+            ? '<span class="otag">in ' + esc(S.owners[sk].name) + "</span>"
+            : "") +
+          (o.owner && it.kind !== "chat"
+            ? '<span class="otag" title="Belongs to ' +
+              esc(own.name) +
+              '"><i style="background:' +
+              own.color +
+              '"></i>' +
+              esc(own.name) +
+              "</span>"
+            : "") +
+          '<span class="acts">' +
+          (it.kind === "chat" && S.opt !== "C"
+            ? '<button class="hb" data-act="solo" data-owner="' +
+              it.owner +
+              '" title="Show this chat alone">◱</button>'
+            : "") +
+          '<button class="hb" data-act="pick" data-item="' +
+          it.id +
+          '" title="Move to another area…">⇄</button>' +
+          '<button class="hb" data-act="beside" data-item="' +
+          it.id +
+          '" title="Open in a new area, beside the one you are in">◫</button>' +
+          (st !== "away"
+            ? '<button class="hb" data-act="away" data-item="' +
+              it.id +
+              '" title="Put away (keeps running)">↧</button>'
+            : "") +
+          "</span>" +
+          mark +
+          "</div>" +
+          (S.pick === it.id ? pickerHtml(it) : "")
+        );
+      }
+      function mapHtml(pickFor) {
+        const g = (n) => {
+          if (n.t === "s")
+            return (
+              '<div class="mp d-' +
+              n.dir +
+              '">' +
+              n.kids.map(g).join("") +
+              "</div>"
+            );
+          const st = S.stacks[n.id];
+          const t = st[0] && item(st[0]);
+          const col = t ? S.owners[t.owner].color : "#cfcfcf";
+          const more = st.length > 1 ? "+" + (st.length - 1) + " behind" : "";
+          const inner =
+            "<b>" +
+            (t ? esc(t.name) : "Empty") +
+            "</b><span>" +
+            more +
+            "</span>";
+          if (pickFor)
+            return (
+              '<div class="mapc" style="border-left-color:' +
+              col +
+              '" data-act="moveto" data-item="' +
+              pickFor +
+              '" data-area="' +
+              n.id +
+              '" title="Move here">' +
+              inner +
+              '<button class="edge r" data-act="edge" data-side="r" data-item="' +
+              pickFor +
+              '" data-area="' +
+              n.id +
+              '" title="New area to the right of this one">+</button>' +
+              '<button class="edge b" data-act="edge" data-side="b" data-item="' +
+              pickFor +
+              '" data-area="' +
+              n.id +
+              '" title="New area below this one">+</button></div>'
+            );
+          return (
+            '<div class="mapc' +
+            (cur().focus === n.id ? " focus" : "") +
+            '" style="border-left-color:' +
+            col +
+            '" data-act="focus" data-area="' +
+            n.id +
+            '" title="' +
+            esc(areaPhrase(n.id)) +
+            '. Click to go there.">' +
+            inner +
+            "</div>"
+          );
+        };
+        return g(cur().layout);
+      }
+      function pickerHtml(it) {
+        return (
+          '<div class="picker"><div class="pkhint">Move “' +
+          esc(it.name) +
+          '”: click an area, or a blue + edge for a new area beside it.</div><div class="pkmap">' +
+          mapHtml(it.id) +
+          "</div></div>"
+        );
+      }
+      function startHtml() {
+        const hint =
+          S.opt === "C"
+            ? "A new chat opens in its own new screen."
+            : "A new chat opens in <b>" +
+              areaPhrase(cur().focus) +
+              "</b>, the area you are in.";
+        return (
+          '<div class="start" data-act="start" title="Click to start a new chat"><span>⌕</span><span class="st">Start a task, open a URL or file…</span>' +
+          (S.opt === "C" ? "" : glyph(S.cur, cur().focus, "dash")) +
+          '</div><div class="starthint">' +
+          hint +
+          "</div>"
+        );
+      }
+      const chatOwners = () =>
+        Object.keys(S.owners).filter((k) => k !== "project");
+
+      function sideA() {
+        let h = startHtml();
+        h +=
+          '<div class="chips"><button class="chip' +
+          (!S.filter ? " on" : "") +
+          '" data-act="filter" data-owner="">All</button>';
+        for (const k in S.owners)
+          h +=
+            '<button class="chip' +
+            (S.filter === k ? " on" : "") +
+            '" data-act="filter" data-owner="' +
+            k +
+            '" title="Dim everything else"><i class="odot" style="background:' +
+            S.owners[k].color +
+            '"></i>' +
+            esc(S.owners[k].name) +
+            "</button>";
+        h += "</div>";
+        for (const a of areaIds(cur().layout)) {
+          const st = S.stacks[a];
+          h +=
+            '<div class="sec asec' +
+            (cur().focus === a ? " focus" : "") +
+            '" data-act="focus" data-area="' +
+            a +
+            '" title="Click to go to this area">' +
+            glyph(S.cur, a, "on") +
+            esc(areaLabel(a)) +
+            ' <span class="cnt">' +
+            (st.length ? st.length : "empty") +
+            (cur().focus === a ? " · you are here" : "") +
+            "</span></div>";
+          for (const id of st)
+            h += rowHtml(item(id), { owner: true, mark: "square", indent: 1 });
+          if (!st.length)
+            h +=
+              '<div class="starthint" style="margin-left:26px">Click any row to put it here.</div>';
+        }
+        const away = S.items.filter((i) => !S.place[i.id]);
+        h +=
+          '<div class="sec">Put away <span class="cnt">' +
+          away.length +
+          " · open, in no area</span></div>";
+        for (const it of away)
+          h += rowHtml(it, { owner: true, mark: "square", indent: 1 });
+        return h;
+      }
+      function ownerRows(k) {
+        let h = "";
+        for (const it of S.items.filter((i) => i.owner === k)) {
+          const ind =
+            k === "project" ? 0 : it.kind === "chat" ? 0 : 1 + (it.sub || 0);
+          h += rowHtml(it, { indent: ind });
+        }
+        return h;
+      }
+      function sideB() {
+        let h = startHtml();
+        h +=
+          '<div class="sec">Screen <span class="cnt">' +
+          areaIds(cur().layout).length +
+          " areas</span></div>";
+        h +=
+          '<div class="map">' +
+          mapHtml() +
+          '</div><div class="maphint">Blue outline: the area you are in.</div>';
+        h += '<div class="sec">Project</div>' + ownerRows("project");
+        h +=
+          '<div class="sec">Chats <span class="cnt">' +
+          chatOwners().length +
+          "</span></div>";
+        for (const k of chatOwners()) h += ownerRows(k);
+        return h;
+      }
+      function sideC() {
+        let h = startHtml() + '<div class="sec">Screens</div>';
+        for (const k in S.owners) {
+          const o = S.owners[k];
+          const n = areaIds(S.screens[k].layout).length;
+          h +=
+            '<div class="scr' +
+            (S.cur === k ? " cur" : "") +
+            '" data-act="screen" data-scr="' +
+            k +
+            '" title="Show this screen"><i class="odot" style="background:' +
+            o.color +
+            '"></i><span class="nm">' +
+            esc(o.name) +
+            '</span><span class="cnt">' +
+            n +
+            (n === 1 ? " area" : " areas") +
+            "</span></div>";
+          if (S.cur === k) h += '<div class="map">' + mapHtml() + "</div>";
+          for (const it of S.items.filter((i) => i.owner === k))
+            h += rowHtml(it, {
+              indent: 1 + (it.sub || 0),
+              name: it.kind === "chat" ? "Conversation" : null,
+            });
+        }
+        return h;
+      }
+
+      const TERM = {
+        db: "psql (16.2)\nshop=# select count(*) from orders;\n  1284\nshop=# ",
+        dev: "  VITE v5.4  ready in 312 ms\n  ➜  Local: http://localhost:5173/\n",
+        tests: "$ pnpm test coupon\n 12 passed, 1 failed: coupon.test.ts\n$ ",
+        notes: "$ pnpm notes:build\n building release notes…\n",
+      };
+      function bodyHtml(it) {
+        if (!it)
+          return '<div class="body"><div class="empty">Empty area.<br />Click any row in the sidebar to put it here,<br />or drag one in.</div></div>';
+        if (it.kind === "term")
+          return (
+            '<div class="body"><div class="term">' +
+            esc(TERM[it.id] || "$ ") +
+            "</div></div>"
+          );
+        if (it.kind === "chat") {
+          const news = S.items.filter(
+            (i) => i.owner === it.owner && S.isNew[i.id],
+          );
+          return (
+            '<div class="body"><div class="bub">' +
+            esc(it.name) +
+            '</div><div class="fake" style="width:70%"></div><div class="fake" style="width:52%"></div>' +
+            (news.length
+              ? '<div class="opened">' +
+                news
+                  .map(
+                    (n) =>
+                      '<button class="ochip" data-act="showitem" data-item="' +
+                      n.id +
+                      '" title="Shows it without covering this chat">Opened ' +
+                      esc(n.name) +
+                      " · Show</button>",
+                  )
+                  .join("") +
+                "</div>"
+              : "") +
+            '<div class="box">Ask anything…</div></div>'
+          );
+        }
+        return (
+          '<div class="body"><div class="url">' +
+          esc(it.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")) +
+          ".example</div><h2>" +
+          esc(it.name) +
+          '</h2><div class="fake" style="width:86%"></div><div class="fake" style="width:64%"></div><div class="fake" style="width:74%"></div></div>'
+        );
+      }
+      function areaHtml(a) {
+        const st = S.stacks[a];
+        const t = st[0] && item(st[0]);
+        const foc = cur().focus === a;
+        const news = st.slice(1).filter((x) => S.isNew[x]).length;
+        let head;
+        if (t) {
+          const o = S.owners[t.owner];
+          head =
+            '<i class="odot" style="background:' +
+            o.color +
+            '" title="Belongs to ' +
+            esc(o.name) +
+            '"></i>' +
+            (t.kind === "chat"
+              ? ""
+              : '<span class="own">' + esc(o.name) + " ›</span>") +
+            '<span class="ttl">' +
+            esc(t.name) +
+            "</span>" +
+            (st.length > 1
+              ? '<button class="stackbtn" data-act="menu" data-area="' +
+                a +
+                '" title="Other things in this area">+' +
+                (st.length - 1) +
+                " behind ▾</button>"
+              : "") +
+            (news
+              ? '<span class="newchip" title="An agent opened something. It waits behind.">' +
+                news +
+                " new</span>"
+              : "");
+        } else
+          head = '<span class="ttl" style="font-weight:400">Empty area</span>';
+        let menu = "";
+        if (S.menu === a) {
+          menu =
+            '<div class="menu"><div class="mh">Behind, in this area. Click to show.</div>';
+          for (const id of st.slice(1)) {
+            const x = item(id);
+            menu +=
+              '<div class="row behind" data-item="' +
+              id +
+              '" data-place="' +
+              a +
+              '">' +
+              iconHtml(x) +
+              '<span class="nm">' +
+              esc(x.name) +
+              "</span>" +
+              (S.isNew[id] ? '<span class="newdot"></span>' : "") +
+              '<span class="otag"><i style="background:' +
+              S.owners[x.owner].color +
+              '"></i></span></div>';
+          }
+          menu += "</div>";
+        }
+        return (
+          '<div class="area' +
+          (foc ? " focus" : "") +
+          '" data-area="' +
+          a +
+          '">' +
+          '<div class="head">' +
+          head +
+          '<span class="btns">' +
+          '<button class="hb" data-act="splitr" data-area="' +
+          a +
+          '" title="Split: new area to the right">◫</button>' +
+          '<button class="hb" data-act="splitd" data-area="' +
+          a +
+          '" title="Split: new area below">⬓</button>' +
+          (t
+            ? '<button class="hb" data-act="away" data-item="' +
+              t.id +
+              '" title="Put this away (keeps running)">↧</button>'
+            : "") +
+          '<button class="hb" data-act="closearea" data-area="' +
+          a +
+          '" title="Close this area. Its things are put away, not closed.">✕</button>' +
+          "</span>" +
+          menu +
+          "</div>" +
+          bodyHtml(t) +
+          '<div class="hl"><span></span></div>' +
+          '<div class="drops">' +
+          ["c", "l", "r", "t", "b"]
+            .map(
+              (s) =>
+                '<div class="dz ' +
+                s +
+                '" data-area="' +
+                a +
+                '" data-side="' +
+                s +
+                '">' +
+                (s === "c" ? "Move here" : "New area") +
+                "</div>",
+            )
+            .join("") +
+          "</div></div>"
+        );
+      }
+      const nodeHtml = (n) =>
+        n.t === "s"
+          ? '<div class="split d-' +
+            n.dir +
+            '">' +
+            n.kids.map(nodeHtml).join("") +
+            "</div>"
+          : areaHtml(n.id);
+
+      const $ = (id) => document.getElementById(id);
+      function render() {
+        document
+          .querySelectorAll("#opts button")
+          .forEach((b) => b.classList.toggle("on", b.dataset.opt === S.opt));
+        $("desc").innerHTML = DESC[S.opt];
+        $("try").innerHTML = TRY[S.opt]
+          .map((t) => "<li>" + t + "</li>")
+          .join("");
+        const side = $("side");
+        const y = side.scrollTop;
+        side.innerHTML =
+          S.opt === "A" ? sideA() : S.opt === "B" ? sideB() : sideC();
+        side.scrollTop = y;
+        $("main").innerHTML =
+          nodeHtml(cur().layout) +
+          (S.solo
+            ? '<div class="solochip">Showing only ' +
+              esc(S.owners[S.solo.owner].name) +
+              '. Your areas are kept. <button data-act="back">Back to all areas</button></div>'
+            : "");
+        $("log").innerHTML = S.log;
+        if (S.flash) {
+          const el = document.querySelector(
+            '.area[data-area="' + S.flash + '"]',
+          );
+          if (el) el.classList.add("flash");
+          S.flash = null;
+        }
+      }
+
+      // ---------- Events ----------
+      function act(name, d) {
+        const keepPick = name === "pick";
+        const keepMenu = name === "menu";
+        if (!keepPick) S.pick = null;
+        if (!keepMenu) S.menu = null;
+        if (name === "opt") S = fresh(d.opt);
+        else if (name === "reset") S = fresh(S.opt);
+        else if (name === "agent") return agentOpens();
+        else if (name === "start") return startChat();
+        else if (name === "back") {
+          S = JSON.parse(S.solo.snap);
+          S.log = "Your areas are back, exactly as they were.";
+        } else if (name === "menu") S.menu = S.menu === d.area ? null : d.area;
+        else if (name === "pick") S.pick = S.pick === d.item ? null : d.item;
+        else if (name === "splitr") return splitArea(d.area, "row");
+        else if (name === "splitd") return splitArea(d.area, "col");
+        else if (name === "closearea") return closeArea(d.area);
+        else if (name === "away") return putAway(d.item);
+        else if (name === "moveto") return moveTo(d.item, d.area);
+        else if (name === "edge") return moveEdge(d.item, d.area, d.side);
+        else if (name === "beside") return moveEdge(d.item, cur().focus, "r");
+        else if (name === "solo") return solo(d.owner);
+        else if (name === "showitem") return show(d.item);
+        else if (name === "filter") S.filter = d.owner || null;
+        else if (name === "focus") focusArea(d.area);
+        else if (name === "screen") {
+          S.cur = d.scr;
+          S.log =
+            "The screen swaps to " +
+            B(S.owners[d.scr].name) +
+            ". The other screens keep their areas.";
+        }
+        render();
+      }
+      function focusArea(a) {
+        cur().focus = a;
+        S.log =
+          "You are in " + areaPhrase(a) + ". What you open next lands here.";
+      }
+      document.addEventListener("click", (e) => {
+        const a = e.target.closest("[data-act]");
+        if (a) {
+          e.preventDefault();
+          return act(a.dataset.act, a.dataset);
+        }
+        const row = e.target.closest(".row");
+        if (row) {
+          S.pick = null;
+          S.menu = null;
+          return show(row.dataset.item);
+        }
+        const ar = e.target.closest(".area");
+        S.pick = null;
+        S.menu = null;
+        if (ar) focusArea(ar.dataset.area);
+        render();
+      });
+      const LABEL = {
+        focus: "On screen here",
+        raise: "Shows here",
+        open: "Opens here",
+        beside: "Opens here, in a new area",
+        fill: "Goes here",
+      };
+      function clearHov() {
+        document
+          .querySelectorAll(".hov")
+          .forEach((x) => x.classList.remove("hov", "hovR"));
+        document
+          .querySelectorAll(".lit")
+          .forEach((x) => x.classList.remove("lit"));
+      }
+      document.addEventListener("mouseover", (e) => {
+        clearHov();
+        if (document.body.classList.contains("dragging")) return;
+        const row = e.target.closest(".row");
+        if (row && !e.target.closest(".acts")) {
+          const d = dest(item(row.dataset.item));
+          if (d.screen !== S.cur) return;
+          const el = document.querySelector(
+            '.area[data-area="' + d.area + '"]',
+          );
+          if (!el) return;
+          el.classList.add("hov");
+          if (d.how === "beside") el.classList.add("hovR");
+          el.querySelector(".hl span").textContent = LABEL[d.how];
+          const m = document.querySelector(
+            '.map .mapc[data-area="' + d.area + '"]',
+          );
+          if (m) m.classList.add("hov");
+          return;
+        }
+        const ar = e.target.closest(".area, .map .mapc, .asec");
+        if (ar && ar.dataset.area)
+          document
+            .querySelectorAll(
+              '.side .row[data-place="' + ar.dataset.area + '"]',
+            )
+            .forEach((r) => r.classList.add("lit"));
+      });
+      document.documentElement.addEventListener("mouseleave", clearHov);
+      let dragId = null;
+      document.addEventListener("dragstart", (e) => {
+        const row = e.target.closest && e.target.closest(".row");
+        if (!row) return;
+        dragId = row.dataset.item;
+        e.dataTransfer.setData("text/plain", dragId);
+        e.dataTransfer.effectAllowed = "move";
+        clearHov();
+        setTimeout(() => document.body.classList.add("dragging"), 0);
+      });
+      document.addEventListener("dragend", () => {
+        document.body.classList.remove("dragging");
+        dragId = null;
+      });
+      document.addEventListener("dragover", (e) => {
+        const z = e.target.closest && e.target.closest(".dz");
+        document
+          .querySelectorAll(".dz.over")
+          .forEach((x) => x !== z && x.classList.remove("over"));
+        if (z) {
+          e.preventDefault();
+          z.classList.add("over");
+        }
+      });
+      document.addEventListener("drop", (e) => {
+        const z = e.target.closest && e.target.closest(".dz");
+        if (!z || !dragId) return;
+        e.preventDefault();
+        const id = dragId;
+        dragId = null;
+        document.body.classList.remove("dragging");
+        if (z.dataset.side === "c") moveTo(id, z.dataset.area);
+        else moveEdge(id, z.dataset.area, z.dataset.side);
+      });
+      render();
+    </script>
+  </body>
+</html>
