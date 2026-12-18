@@ -17,14 +17,71 @@ type StartBoxState = {
   target: string | null
   /** ⌥ is held: a new view starts a new room. */
   alt: boolean
+  /** Own results list (fleet/plans/start-box-results.md): type in the box, results in the sidebar. */
+  ownList: boolean
+  /** The layer over the sidebar where the pane's search field and results show (own list only). */
+  listSlot: HTMLElement | null
+  /** The text typed in the box (own list only); kept here so a pane change does not lose it. */
+  query: string
+}
+
+const OWN_LIST_KEY = 'forca.startBox.ownList.v1'
+
+function readOwnList(): boolean {
+  try {
+    return window.localStorage.getItem(OWN_LIST_KEY) === '1'
+  } catch {
+    return false
+  }
 }
 
 export const useStartBox = create<StartBoxState>(() => ({
   anchor: null,
   groupId: null,
   target: null,
-  alt: false
+  alt: false,
+  ownList: readOwnList(),
+  listSlot: null,
+  query: ''
 }))
+
+/** Turns the own results list on or off; kept across restarts. Off by default until step 6. */
+export function setStartBoxOwnList(on: boolean): void {
+  try {
+    window.localStorage.setItem(OWN_LIST_KEY, on ? '1' : '0')
+  } catch {
+    // Private storage can refuse; the switch still works until a restart.
+  }
+  closeStartBox()
+  useStartBox.setState({ ownList: on })
+}
+
+// e2e tests turn the own list on the same way a user would, without a restart.
+Object.assign(window, { __forcaStartBox: { setOwnList: setStartBoxOwnList } })
+
+export function setStartBoxListSlot(listSlot: HTMLElement | null): void {
+  if (useStartBox.getState().listSlot !== listSlot) {
+    useStartBox.setState({ listSlot })
+  }
+}
+
+export function setStartBoxQuery(query: string): void {
+  if (useStartBox.getState().query !== query) {
+    useStartBox.setState({ query })
+  }
+}
+
+/** Where the cursor was before the box opened; Esc on the empty box puts it back there. */
+let focusBeforeOpen: HTMLElement | null = null
+
+/** Gives the focus back to where it was before the box opened, when that is still on screen. */
+export function restoreStartBoxFocus(): void {
+  const element = focusBeforeOpen
+  focusBeforeOpen = null
+  if (element?.isConnected) {
+    element.focus({ preventScroll: true })
+  }
+}
 
 export function setStartBoxAnchor(anchor: HTMLElement | null): void {
   if (useStartBox.getState().anchor !== anchor) {
@@ -67,15 +124,34 @@ export function openStartBox(target: string | null = null): boolean {
   if (!groupId) {
     return false
   }
-  useStartBox.setState({ groupId, target, alt: false })
+  if (useStartBox.getState().groupId === null) {
+    const active = document.activeElement
+    focusBeforeOpen = active instanceof HTMLElement && active !== document.body ? active : null
+  }
+  useStartBox.setState({ groupId, target, alt: false, query: '' })
   return true
 }
 
 export function closeStartBox(): void {
-  const { groupId, target, alt } = useStartBox.getState()
-  if (groupId !== null || target !== null || alt) {
-    useStartBox.setState({ groupId: null, target: null, alt: false })
+  const { groupId, target, alt, query } = useStartBox.getState()
+  if (groupId !== null || target !== null || alt || query !== '') {
+    useStartBox.setState({ groupId: null, target: null, alt: false, query: '' })
   }
+}
+
+let closedByEscape = false
+
+/** Esc on the empty sidebar box: closes it, and the focus goes back to where it was. */
+export function dismissStartBox(): void {
+  closedByEscape = true
+  closeStartBox()
+}
+
+/** Whether the last close was Esc; reading it clears it. */
+export function takeStartBoxEscape(): boolean {
+  const escaped = closedByEscape
+  closedByEscape = false
+  return escaped
 }
 
 export function setStartBoxAlt(alt: boolean): void {
@@ -126,6 +202,9 @@ export function isStartBoxOpenFor(groupId: string | undefined): boolean {
 
 /** The text typed in the open menu's search field; empty when nothing is typed. */
 function startBoxQuery(): string {
+  if (useStartBox.getState().ownList) {
+    return useStartBox.getState().query
+  }
   const field = document.querySelector('[role="menu"] input')
   return field instanceof HTMLInputElement ? field.value : ''
 }

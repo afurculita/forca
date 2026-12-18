@@ -27,6 +27,7 @@ import { floatingTerminalCreateActions } from '@/components/floating-terminal/wo
 import { isFloatingWorkspaceId } from '../../../../../shared/workspace/identity/floating-workspace-worktree'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { StartBoxRecentSetups } from '@/fleet/start-box/StartBoxRecentSetups'
+import { StartBoxListFrame } from '@/fleet/start-box/StartBoxListFrame'
 
 export type TabBarNewTabMenuContentProps = {
   props: TabBarProps
@@ -41,6 +42,8 @@ export type TabBarNewTabMenuContentProps = {
     hostShells: readonly BuiltInWindowsTerminalShell[] | null
   } | null
   botGroup: BotGroup | null
+  /** Forca fork: draw only the search field and results, into the Start box's sidebar list. */
+  startBoxList?: boolean
 }
 
 type TabBarNewTabMenuBodyProps = {
@@ -75,6 +78,8 @@ type TabBarNewTabMenuBodyProps = {
   bot: Bot | null
   sharedBot: TabBarNewTabMenuContentProps['sharedBot']
   botGroup: BotGroup | null
+  /** Forca fork: only the search field and results, as the Start box's own sidebar list. */
+  startBoxList?: boolean
 }
 
 const NO_HOST_SHELLS: readonly BuiltInWindowsTerminalShell[] = []
@@ -111,7 +116,8 @@ const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
   onOpenEntry,
   bot,
   sharedBot,
-  botGroup
+  botGroup,
+  startBoxList = false
 }: TabBarNewTabMenuBodyProps): React.JSX.Element {
   const createMenu = useTabBarCreateMenuController({
     worktreeId,
@@ -152,8 +158,10 @@ const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
     shellLaunchTarget,
     handleSelectCreateMenuOption,
     launchAgentFromNewTabEntry,
-    showStaticCreateMenuItems
+    showStaticCreateMenuItems: controllerShowsStaticItems
   } = createMenu
+  // Forca fork (fleet/plans/start-box-results.md): the sidebar list shows no menu rows.
+  const showStaticCreateMenuItems = controllerShowsStaticItems && !startBoxList
   const staticCreateMenuActions: TabBarStaticCreateMenuActions = {
     newTabMenuSurface,
     onNewTerminalTab,
@@ -277,7 +285,8 @@ export function TabBarNewTabMenuContent({
   activeClientHostedBrowserRowId,
   bot,
   sharedBot,
-  botGroup
+  botGroup,
+  startBoxList = false
 }: TabBarNewTabMenuContentProps): React.JSX.Element {
   // The floating panel's menu leads with Markdown, opens local documents and has no agent picker.
   const floatingPanel = isFloatingWorkspaceId(props.worktreeId)
@@ -303,8 +312,10 @@ export function TabBarNewTabMenuContent({
       window.removeEventListener('blur', clear)
     }
   }, [menuOpen])
+  // Forca fork: the Start box's sidebar list has no menu around it.
+  const Frame = startBoxList ? StartBoxListFrame : NewTabMenuContent
   return (
-    <NewTabMenuContent
+    <Frame
       align="start"
       sideOffset={6}
       className="w-[26rem] max-w-[calc(100vw-1rem)] rounded-xl border-black/15 p-1 shadow-[0_24px_56px_rgba(0,0,0,0.28),0_4px_12px_rgba(0,0,0,0.12)] dark:border-white/15"
@@ -358,7 +369,8 @@ export function TabBarNewTabMenuContent({
         bot={bot}
         sharedBot={sharedBot}
         botGroup={botGroup}
+        startBoxList={startBoxList}
       />
-    </NewTabMenuContent>
+    </Frame>
   )
 }

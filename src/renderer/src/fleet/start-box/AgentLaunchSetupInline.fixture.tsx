@@ -53,7 +53,7 @@ const ENTRIES: AgentPickerEntry[] = [
 function StartBoxMenu(): React.JSX.Element {
   return (
     <div className="h-[760px] bg-background p-4">
-      <AgentSetupInlineContext.Provider value>
+      <AgentSetupInlineContext.Provider value="menu">
         <DropdownMenu open modal={false}>
           <DropdownMenuTrigger className="sr-only">+</DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-[26rem]">
