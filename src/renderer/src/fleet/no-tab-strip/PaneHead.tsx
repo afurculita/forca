@@ -1,4 +1,5 @@
-import { Columns2, Plus, X } from 'lucide-react'
+import { useState } from 'react'
+import { Columns2, Ellipsis, Plus, X } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
@@ -13,6 +14,11 @@ import { closeTabWithSharedToast } from '../chat-rooms/shared-tab-close'
 import { TabIcon } from '../browser/sidebar-tabs/PageIcon'
 import { openStartBox, useStartBox } from '../start-box/start-box-store'
 import { TabChatStripButton } from '../tab-chat/TabChatStripButton'
+import { menuAtPointer, type TabRowMenuAt } from '../browser/sidebar-tabs/TabRowMenu'
+import { workspaceOwners } from '../chat-rooms/tab-owner-model'
+import { useChatTabOwners } from '../chat-rooms/tab-owner-store'
+import { PaneHeadMenu } from './PaneHeadMenu'
+import { renameTargetFor, usePaneHeadRename } from './use-pane-head-rename'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 
 const ICON_BUTTON =
@@ -58,6 +64,12 @@ export function PaneHead({
         ? 'calc(40px + var(--window-controls-width, 0px))'
         : null
   const focusLine = split && isFocused
+  const [menuAt, setMenuAt] = useState<TabRowMenuAt | null>(null)
+  const inChat = useChatTabOwners((s) =>
+    tab ? workspaceOwners(s.byWorkspace, worktreeId).links[tab.id] !== undefined : false
+  )
+  const title = tab ? liveTabTitle(tab, pages) : ''
+  const rename = usePaneHeadRename(tab, title)
   return (
     <div
       data-pane-head={groupId}
@@ -68,11 +80,19 @@ export function PaneHead({
         space.isTopEdge ? 'h-(--app-header-height)' : 'h-6.5',
         focusLine ? 'text-foreground' : 'text-muted-foreground'
       )}
+      onContextMenu={(event) => setMenuAt(menuAtPointer(event))}
     >
       {space.reserveCollapsedSidebarHeaderSpace && !sidebarOpen ? (
         <CollapsedSidebarHeaderSpacer />
       ) : null}
-      {tab ? <HeadTitle tab={tab} pages={pages} /> : null}
+      {tab ? (
+        <HeadTitle
+          tab={tab}
+          title={title}
+          rename={rename}
+          canRename={renameTargetFor(tab) !== null}
+        />
+      ) : null}
       {/* Upstream marks window-drag areas this way; the buttons around it stay clickable. */}
       <div
         className="h-full min-w-4 flex-1"
@@ -80,7 +100,10 @@ export function PaneHead({
       />
       <div
         data-pane-head-buttons=""
-        className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover/pane-head:opacity-100 focus-within:opacity-100"
+        className={cn(
+          'flex items-center gap-0.5 opacity-0 transition-opacity group-hover/pane-head:opacity-100 focus-within:opacity-100',
+          menuAt && 'opacity-100'
+        )}
       >
         {startBox ? (
           <HeadButton
@@ -104,6 +127,16 @@ export function PaneHead({
           <Columns2 className="size-3.5" />
         </HeadButton>
         <TabChatStripButton worktreeId={worktreeId} groupId={groupId} />
+        <HeadButton
+          data-pane-head-more=""
+          label={t('fleet.noTabStrip.more', 'More')}
+          onClick={(event) => {
+            const box = event.currentTarget.getBoundingClientRect()
+            setMenuAt(menuAt ? null : { x: box.left, y: box.bottom })
+          }}
+        >
+          <Ellipsis className="size-3.5" />
+        </HeadButton>
         {tab ? (
           <HeadButton
             data-pane-head-close={tab.id}
@@ -120,6 +153,18 @@ export function PaneHead({
           style={{ width: reserveRight, WebkitAppRegion: 'no-drag' } as React.CSSProperties}
         />
       ) : null}
+      {menuAt ? (
+        <PaneHeadMenu
+          worktreeId={worktreeId}
+          groupId={groupId}
+          tabId={tab?.id ?? null}
+          inChat={inChat}
+          split={split}
+          at={menuAt}
+          onAtChange={setMenuAt}
+          onRename={rename.start}
+        />
+      ) : null}
       {focusLine ? (
         <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-callout-note" />
       ) : null}
@@ -129,15 +174,23 @@ export function PaneHead({
 
 function HeadTitle({
   tab,
-  pages
+  title,
+  rename,
+  canRename
 }: {
   tab: Tab
-  pages: Parameters<typeof liveTabTitle>[1]
+  title: string
+  rename: ReturnType<typeof usePaneHeadRename>
+  canRename: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const running = useTabRunning(tab)
   return (
-    <span data-pane-head-title={tab.id} className="flex min-w-0 items-center gap-1.5">
+    <span
+      data-pane-head-title={tab.id}
+      className="flex min-w-0 items-center gap-1.5"
+      onDoubleClick={canRename ? rename.start : undefined}
+    >
       <TabIcon
         worktreeId={tab.worktreeId}
         contentType={tab.contentType}
@@ -145,7 +198,29 @@ function HeadTitle({
         fallback={KIND_ICONS[tab.contentType]}
         className="size-3.5 shrink-0"
       />
-      <span className="min-w-0 truncate">{liveTabTitle(tab, pages)}</span>
+      {rename.value !== null ? (
+        <input
+          data-pane-head-rename=""
+          aria-label={t('fleet.noTabStrip.rename', 'Tab name')}
+          // oxlint-disable-next-line jsx-a11y/no-autofocus -- the person just asked to rename
+          autoFocus
+          value={rename.value}
+          onChange={(event) => rename.setValue(event.target.value)}
+          onFocus={(event) => event.currentTarget.select()}
+          onBlur={rename.commit}
+          onKeyDown={(event) => {
+            event.stopPropagation()
+            if (event.key === 'Enter') {
+              rename.commit()
+            } else if (event.key === 'Escape') {
+              rename.cancel()
+            }
+          }}
+          className="h-5 w-48 min-w-0 rounded border border-ring bg-background px-1 text-xs text-foreground outline-none"
+        />
+      ) : (
+        <span className="min-w-0 truncate">{title}</span>
+      )}
       {running ? (
         <span
           aria-label={t('fleet.chatRooms.running', 'Still running')}
@@ -163,7 +238,7 @@ function HeadButton({
   ...data
 }: {
   label: string
-  onClick: () => void
+  onClick: (event: React.MouseEvent<HTMLButtonElement>) => void
   children: React.ReactNode
 } & Record<`data-${string}`, string>): React.JSX.Element {
   return (

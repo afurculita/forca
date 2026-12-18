@@ -97,3 +97,81 @@ test('a normal workspace switches tabs from the sidebar, and each pane shows a q
     server.close()
   }
 })
+
+// Step 2: the head's menu (⋯ or right-click) holds the tab's items and the pane's, and a terminal
+// is renamed in place by double-clicking its title, from the menu, or with ⌘R.
+test("the pane head's menu pins and closes a split pane, and its title renames in place", async ({
+  orcaPage
+}) => {
+  const T = { timeout: 30_000 }
+  await waitForSessionReady(orcaPage)
+  const worktreeId = await waitForActiveWorktree(orcaPage)
+  await turnSpacesOn(orcaPage, { sidebarOnlyTabs: true })
+  const terminal = await orcaPage.evaluate((id) => {
+    const state = window.__store!.getState()
+    const tab = (state.unifiedTabsByWorktree[id] ?? []).find(
+      (entry) => entry.contentType === 'terminal'
+    )
+    if (tab) {
+      state.activateTab(tab.id, { worktreeId: id })
+    }
+    return tab?.id ?? ''
+  }, worktreeId)
+  expect(terminal).toBeTruthy()
+  const heads = orcaPage.locator(`[data-pane-head][data-worktree-id="${worktreeId}"]`)
+  const title = heads.locator(`[data-pane-head-title="${terminal}"]`)
+  await expect(title).toBeVisible(T)
+  const input = heads.locator('[data-pane-head-rename]')
+
+  // Double-click the title, type, Enter.
+  await title.dblclick()
+  await expect(input).toBeFocused(T)
+  await input.fill('api server')
+  await input.press('Enter')
+  await expect(title).toContainText('api server', T)
+  await expect(orcaPage.locator(`[data-forca-workspace-open-tab="${terminal}"]`)).toContainText(
+    'api server'
+  )
+
+  // ⌘R opens the same rename; Escape leaves the name as it was.
+  await orcaPage.locator('.xterm').first().click()
+  await orcaPage.keyboard.press('Meta+r')
+  await expect(input).toBeFocused(T)
+  await input.press('Escape')
+  await expect(input).toHaveCount(0)
+  await expect(title).toContainText('api server')
+
+  // Right-click the head: the tab's menu. Pin Tab pins it.
+  await heads.click({ button: 'right' })
+  const menu = orcaPage.locator('[data-pane-head-menu]')
+  await expect(menu).toBeVisible(T)
+  await menu.getByRole('menuitem', { name: 'Pin Tab' }).click()
+  await expect
+    .poll(() =>
+      orcaPage.evaluate(
+        ({ id, tabId }) =>
+          window.__store!.getState().unifiedTabsByWorktree[id]?.find((tab) => tab.id === tabId)
+            ?.isPinned === true,
+        { id: worktreeId, tabId: terminal }
+      )
+    )
+    .toBe(true)
+
+  // ⋯ › Rename… renames in place too.
+  await heads.hover()
+  await heads.locator('[data-pane-head-more]').click()
+  await menu.getByRole('menuitem', { name: 'Rename…' }).click()
+  await expect(input).toBeFocused(T)
+  await input.press('Escape')
+
+  // Split, then close the new pane from its head's menu.
+  await heads.hover()
+  await heads.locator('[data-pane-head-split]').click()
+  await expect(heads).toHaveCount(2, T)
+  const second = heads.nth(1)
+  await second.hover()
+  await second.locator('[data-pane-head-more]').click()
+  await menu.locator('[data-pane-head-close-pane]').click()
+  await expect(heads).toHaveCount(1, T)
+  await expect(title).toBeVisible()
+})
