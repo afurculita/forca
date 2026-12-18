@@ -22,11 +22,14 @@ import { isInAgentSetupInline } from './agent-setup-inline'
 
 /** Marks the sidebar layer that holds the own list. */
 export const START_BOX_LIST_ATTR = 'data-start-box-list'
+/** Marks controls in the box that open nothing, like the agent chip, so no pick is noted. */
+export const START_BOX_NO_PICK_ATTR = 'data-start-box-no-pick'
 
 function inBox(target: EventTarget | null): boolean {
   return (
     target instanceof Element &&
     target.closest(`[role="menu"], [${START_BOX_LIST_ATTR}]`) !== null &&
+    target.closest(`[${START_BOX_NO_PICK_ATTR}]`) === null &&
     !isInAgentSetupInline(target)
   )
 }

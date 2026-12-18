@@ -199,7 +199,13 @@ test('start box: typed text — a URL opens under the view, ⌥Enter starts a ro
   // ⌥Enter opens it in a new room instead: a root of its own.
   const beforeAlt = await tabs()
   await typeInBox('localhost:4174')
-  await orcaPage.keyboard.press('Alt+Enter')
+  // Sent straight to the field: the new page takes the keyboard while a real press is still
+  // finishing, and the press then never returns. The box's own key listener handles it the same.
+  await orcaPage.evaluate(() =>
+    document.activeElement?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', altKey: true, bubbles: true, cancelable: true })
+    )
+  )
   const alone = await newTab(beforeAlt)
   expect(alone.contentType).toBe('browser')
   await expect(depthOf(alone.id)).toHaveAttribute('data-forca-open-tab-depth', '0', T)
