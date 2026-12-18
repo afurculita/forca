@@ -78,4 +78,33 @@ describe('goal store: plans and features', () => {
     await removeGoal(feature.id)
     expect((await listGoals()).find((g) => g.id === plan.id)?.featureId).toBeNull()
   })
+
+  it('lets only the person approve a draft plan', async () => {
+    const plan = await saveGoal({ name: 'Keys', approval: 'draft' })
+    const agent = { byPerson: false }
+    await expect(saveGoal({ id: plan.id, approval: 'approved' }, agent)).rejects.toThrow(
+      /Only the person approves a plan/
+    )
+    await expect(saveGoal({ id: plan.id, kind: 'feature' }, agent)).rejects.toThrow(
+      /cannot become a feature/
+    )
+    // An agent may still edit the draft, and ask again after a send-back.
+    await saveGoal({ id: plan.id, sentBack: 'Split phase 2' })
+    expect(await saveGoal({ id: plan.id, approval: 'draft', sentBack: null }, agent)).toMatchObject(
+      {
+        approval: 'draft',
+        sentBack: null
+      }
+    )
+    expect(await saveGoal({ id: plan.id, name: 'Keys v2' }, agent)).toMatchObject({
+      name: 'Keys v2'
+    })
+    expect(await saveGoal({ id: plan.id, approval: 'approved' })).toMatchObject({
+      approval: 'approved'
+    })
+    // Once approved, an agent's saves go through as before.
+    expect(await saveGoal({ id: plan.id, approval: 'approved', done: true }, agent)).toMatchObject({
+      done: true
+    })
+  })
 })

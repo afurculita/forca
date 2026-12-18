@@ -7,6 +7,7 @@ import {
   FleetTrackerSaveGoalParams
 } from '../../../../../shared/rpc-contract/fleet/fleet-trackers-params'
 import { removeGoal, saveGoal } from '../../../../fleet/trackers/goals/goal-store'
+import { isPersonRpcCaller } from '../../callers/rpc-caller-identity'
 import { fleetGoals } from '../../../../fleet/trackers/overview/fleet-overview'
 
 const repos = (context: Pick<RpcContext, 'runtime'>) => () => context.runtime.listRepos()
@@ -22,7 +23,10 @@ export const FLEET_TRACKER_GOAL_METHODS = [
     name: 'fleetTrackers.saveGoal',
     ...notShared('workspace'),
     params: FleetTrackerSaveGoalParams,
-    handler: async ({ goal }) => noteFleetTasksChanged(await saveGoal(goal))
+    // Approving a plan is the person's: the app's buttons call here as the desktop or a phone;
+    // agents call through the `orca` CLI, plugins as themselves (fleet/plans/task-keys-features.md, phase 3).
+    handler: async ({ goal }, context) =>
+      noteFleetTasksChanged(await saveGoal(goal, { byPerson: isPersonRpcCaller(context) }))
   }),
   defineMethod({
     name: 'fleetTrackers.removeGoal',

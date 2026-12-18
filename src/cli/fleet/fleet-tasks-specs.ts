@@ -242,9 +242,9 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['fleet-tasks', 'goals', 'update'],
     summary:
-      'Rename a goal, move it to a feature or project, change its target date or color, approve it, or mark it done',
+      'Rename a goal, move it to a feature or project, change its target date or color, or mark it done',
     usage:
-      'orca fleet-tasks goals update <goal> [--name <text>] [--kind plan|feature] [--in <feature|none>] [--project <id|all>] [--description <text>] [--target <YYYY-MM-DD|none>] [--color <name|none>] [--done|--not-done] [--approve|--draft] [--json]',
+      'orca fleet-tasks goals update <goal> [--name <text>] [--kind plan|feature] [--in <feature|none>] [--project <id|all>] [--description <text>] [--target <YYYY-MM-DD|none>] [--color <name|none>] [--done|--not-done] [--draft] [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'goal',
@@ -263,7 +263,7 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     positionalArgs: ['goal'],
     notes: [
       '<goal> is a goal name or id.',
-      '--draft puts a sent-back plan up for approval again and clears the note. Only the user approves: agents do not pass --approve.'
+      '--draft puts a sent-back plan up for approval again and clears the note. Only the person approves a plan, in the app: --approve from a shell is refused while the plan is a draft.'
     ]
   },
   {
