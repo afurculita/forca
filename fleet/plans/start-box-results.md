@@ -79,10 +79,16 @@ moves out).
    closes it. Behind a switch that is off: `localStorage['forca.startBox.ownList.v1'] = '1'`, or
    `window.__forcaStartBox.setOwnList(true)`. Different from the text above: no `layout` prop on
    the upstream search field. That file is at its line limit, so the layer restyles the field and
-   handles Esc, → and the typed text from outside (`start-box-list-keys.ts`).
-2. **Clean up the keys.** Move ⌥Enter, ⌘Enter and the placement note into `onBeforeOpen`. Remove
-   the window capture listeners. Add ⇧Enter: open the selected result in the background, and
-   keep the box open with the cursor in it. Check that ⌘T, ⌘T twice and ⌥ still work.
+   handles Esc, → and the typed text from outside (now `start-box-keys.ts`).
+2. **Clean up the keys (built 2026-12-18).** One module, `start-box-keys.ts`, holds every key of
+   the box, with a table of them at its top: Enter, ⌥Enter and ⌘Enter (new room), ⇧Enter
+   (background), Esc, → and clicks, for both the floating menu and the own list. It is set up once
+   while the box is open (`watchStartBoxKeys`), and the typed text lives in the store, not read
+   from the page. ⇧Enter, or ⇧-click on a result, opens the result as a tab behind the view on
+   screen (`start-box-background.ts` puts the shown tab back), keeps the box open, types the text
+   back in and puts the cursor at its end (`start-box-search-restore.ts`). Different from the
+   text above: no `onBeforeOpen` prop on the upstream entry, which is at its line limit; the
+   window listeners stay, in that one module. ⌘T, ⌘T twice and ⌥ are covered by the e2e tests.
 3. **Kind chips.** Reuse the icons and actions from `TabBarCreateRowIcons.tsx`, with the dashed
    row on hover.
 4. **Agent chip.** Its menu holds `StartBoxRecentSetups` and the agent list. A pick writes the

@@ -282,6 +282,9 @@ export function renderTabBarSurface(
         onListClosed={(escape) =>
           createMenu.handleNewTabMenuCloseAutoFocus(startBoxCloseEvent(), escape)
         }
+        onBackgroundPick={() =>
+          createMenu.handleNewTabMenuCloseAutoFocus(startBoxCloseEvent(true), false)
+        }
         list={
           startBoxListAllowed(props.worktreeId, bot, botGroup) ? (
             <TabBarNewTabMenuContentHost

@@ -391,3 +391,73 @@ test('start box own list: type in the box itself, results cover the sidebar', as
   await expect(list).toHaveCount(0, T)
   await expect(box).toHaveAttribute('aria-expanded', 'false')
 })
+
+test('start box: ⇧Enter opens a page in the background and keeps the box open', async ({
+  orcaPage
+}) => {
+  // fleet/plans/start-box-results.md step 2: in the menu, then in the own list.
+  test.setTimeout(150_000)
+  await waitForSessionReady(orcaPage)
+  await turnSpacesOn(orcaPage)
+
+  const box = orcaPage.getByTestId('sidebar-start-box')
+  const tabs = () =>
+    orcaPage.evaluate(() => {
+      const state = window.__store!.getState()
+      return (state.unifiedTabsByWorktree[state.activeWorktreeId ?? ''] ?? []).map((tab) => ({
+        id: tab.id,
+        contentType: tab.contentType
+      }))
+    })
+  const shownTab = () =>
+    orcaPage.evaluate(() => {
+      const state = window.__store!.getState()
+      const worktreeId = state.activeWorktreeId ?? ''
+      const groupId = state.activeGroupIdByWorktree[worktreeId]
+      return state.groupsByWorktree[worktreeId]?.find((group) => group.id === groupId)?.activeTabId
+    })
+
+  const openInBackground = async (
+    field: ReturnType<typeof orcaPage.getByRole>,
+    url: string
+  ): Promise<void> => {
+    const before = await tabs()
+    const shown = await shownTab()
+    await box.click()
+    await expect(field).toBeFocused(T)
+    await orcaPage.keyboard.type(url)
+    await orcaPage.keyboard.press('Shift+Enter')
+    // A page opens under the view on screen, but that view stays shown.
+    await expect.poll(async () => (await tabs()).length, T).toBe(before.length + 1)
+    const page = (await tabs()).find((tab) => !before.some((old) => old.id === tab.id))!
+    expect(page.contentType).toBe('browser')
+    await expect(
+      orcaPage.locator(`[data-forca-workspace-open-tab="${page.id}"]`).first()
+    ).toHaveAttribute('data-forca-open-tab-depth', '1', T)
+    await expect.poll(shownTab, T).toBe(shown)
+    // The box is still open, with the same text and the cursor in it.
+    await expect(box).toHaveAttribute('aria-expanded', 'true')
+    await expect(field).toHaveValue(url, T)
+    await expect(field).toBeFocused(T)
+    await expect.poll(shownTab).toBe(shown)
+  }
+
+  // In the menu beside the box.
+  await openInBackground(orcaPage.getByRole('menu').last().getByRole('combobox'), 'localhost:4175')
+  await orcaPage.keyboard.press('Escape')
+  await expect(box).toHaveAttribute('aria-expanded', 'false', T)
+
+  // In the own list.
+  await orcaPage.evaluate(() =>
+    (
+      window as unknown as { __forcaStartBox: { setOwnList: (on: boolean) => void } }
+    ).__forcaStartBox.setOwnList(true)
+  )
+  await openInBackground(
+    orcaPage.getByTestId('start-box-list').getByRole('combobox'),
+    'localhost:4176'
+  )
+  await orcaPage.keyboard.press('Escape')
+  await orcaPage.keyboard.press('Escape')
+  await expect(box).toHaveAttribute('aria-expanded', 'false', T)
+})
