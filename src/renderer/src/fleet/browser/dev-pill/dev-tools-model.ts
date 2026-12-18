@@ -25,6 +25,11 @@ export const DEV_TOOL_IDS = [
 
 export type DevToolId = (typeof DEV_TOOL_IDS)[number]
 
+/** ⌘K offers each tool as "Dev: …", plus the panel itself, Stop, the terminal and the page check. */
+export const DEV_COMMAND_IDS = ['panel', ...DEV_TOOL_IDS, 'stop', 'terminal', 'check'] as const
+
+export type DevCommandId = (typeof DEV_COMMAND_IDS)[number]
+
 export const MAX_PINS = 4
 
 export const DEFAULT_PINS: readonly DevToolId[] = ['restart', 'log', 'sizes', 'phone']
@@ -43,23 +48,32 @@ export type DevToolFacts = {
   restart: boolean
   /** That server was started from a workspace, so it has a stable address. */
   workspace: boolean
+  /** Forca may stop that server. */
+  stop: boolean
+  /** That server runs in a Forca terminal it can show. */
+  terminal: boolean
 }
 
 export function devToolFacts(page: {
   url: string
   port: WorkspacePort | null
   restartPtyId: string | null
+  canStop?: boolean
+  hasTerminal?: boolean
 }): DevToolFacts {
   const { port } = page
   return {
     web: /^https?:/i.test(page.url),
     server: port !== null,
     restart: port !== null && Boolean(port.pid) && page.restartPtyId !== null,
-    workspace: port?.kind === 'workspace'
+    workspace: port?.kind === 'workspace',
+    stop: port !== null && page.canStop === true,
+    terminal: port !== null && page.hasTerminal === true
   }
 }
 
-const NEEDS: Record<DevToolId, keyof DevToolFacts> = {
+const NEEDS: Record<DevCommandId, keyof DevToolFacts> = {
+  panel: 'server',
   restart: 'restart',
   log: 'server',
   sizes: 'web',
@@ -77,10 +91,13 @@ const NEEDS: Record<DevToolId, keyof DevToolFacts> = {
   // Opens the panel at its submenu, and the panel needs a server. The page ⋯ menu has it too.
   'open-in': 'server',
   copy: 'server',
-  stable: 'workspace'
+  stable: 'workspace',
+  stop: 'stop',
+  terminal: 'terminal',
+  check: 'server'
 }
 
-export function devToolWorks(id: DevToolId, facts: DevToolFacts): boolean {
+export function devToolWorks(id: DevCommandId, facts: DevToolFacts): boolean {
   return facts[NEEDS[id]]
 }
 
@@ -114,4 +131,9 @@ export function togglePin(pins: readonly DevToolId[], id: DevToolId): PinChange 
 /** The pins the hover row shows on this page, in pin order. */
 export function shownPins(pins: readonly DevToolId[], facts: DevToolFacts): DevToolId[] {
   return pins.filter((id) => devToolWorks(id, facts))
+}
+
+/** The "Dev: …" commands ⌘K offers on this page, in panel order. */
+export function devCommandsFor(facts: DevToolFacts): DevCommandId[] {
+  return DEV_COMMAND_IDS.filter((id) => devToolWorks(id, facts))
 }

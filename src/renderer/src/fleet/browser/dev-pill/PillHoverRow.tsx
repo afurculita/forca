@@ -1,9 +1,9 @@
 import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
-import { runDevTool, type DevToolContext } from './dev-tool-actions'
+import { devToolFactsOf, runDevTool, type DevToolContext } from './dev-tool-actions'
 import { DEV_TOOL_ICONS, devToolName } from './dev-tool-look'
 import { toggleDevToolPin, useDevToolPins } from './dev-tool-pins-store'
-import { devToolFacts, shownPins } from './dev-tools-model'
+import { shownPins } from './dev-tools-model'
 
 /**
  * Forca fork (fleet/plans/dev-pill.md, step 3): the four pinned tools, shown while the pointer is
@@ -13,7 +13,7 @@ import { devToolFacts, shownPins } from './dev-tools-model'
 export function PillHoverRow({ ctx }: { ctx: DevToolContext }): React.JSX.Element | null {
   const t = useTranslate()
   const pins = useDevToolPins((state) => state.pins)
-  const shown = shownPins(pins, devToolFacts(ctx))
+  const shown = shownPins(pins, devToolFactsOf(ctx))
   if (shown.length === 0) {
     return null
   }
