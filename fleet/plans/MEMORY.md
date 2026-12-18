@@ -2,6 +2,8 @@
 
 <!-- One line per fact, newest first. Shared by every agent Orca runs. Change it with `orca memory`. -->
 
+- 2026-12-18 Rule: Forca builds and installs run as fast as possible with no intervention: never stop to ask; install the server and Mac right after fleet/build.sh, without waiting for the fleet e2e check; if e2e fails, fix it and do another build and install. · from: Claude Chat "Forca upstream sync and build"
+- 2026-12-18 Lesson: Upstream's main-chunk browser guard (#71997) fails the build when a main-lazy-misc file imports the browser hub. Fork browser main files are listed in DESKTOP_BROWSER_MODULE_PATHS (config/build-plugins/main-chunk-classification-rules.ts); to find a new offender, patch the guard in a temp worktree to print misc-to-browser import edges. · from: Claude Chat "Forca upstream sync and build"
 - 2026-12-18 Lesson: Forca site-speed test (fleet/research/site-speed/run.mjs, 9 tier-1 sites): preconnect gives the first-visit win (GitHub first reply 619 to 50 ms); Back is already instant and preloading works in Forca tabs, so the plan needs no work on those. · from: nightly review
 - 2026-12-18 Lesson: To read Mac Now Playing from a script, use osascript JXA with MediaRemote's MRNowPlayingRequest.localNowPlayingItem; the MediaRemote C functions return nothing for non-Apple processes · from: Claude Chat "Now playing mini player"
 - 2026-12-18 Lesson: Electron 45: video picture-in-picture works from webview tabs; Document picture-in-picture does not; Mac Now Playing and media keys need Chromium feature HardwareMediaKeyHandling (see fleet/plans/media-player.md) · from: Claude Chat "Now playing mini player"
