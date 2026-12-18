@@ -240,7 +240,7 @@ test('the playing tab gets sound bars on its sidebar row, and its space a dot in
     await expect(sound).toHaveAttribute('data-chat-room-tree-sound', 'playing', {
       timeout: 15_000
     })
-    await expect(sound.locator('.forca-sound-bars')).toBeVisible()
+    await expect(sound.locator('[data-forca-sound-bars]')).toBeVisible()
 
     // The space that plays gets a dot under its square in the dock.
     const dot = orcaPage.locator(
@@ -260,4 +260,154 @@ test('the playing tab gets sound bars on its sidebar row, and its space a dot in
   } finally {
     server.close()
   }
+})
+
+test('⌥⇧⌘P opens the sound pill over all apps; it pauses, and its title opens the page', async ({
+  electronApp,
+  orcaPage
+}) => {
+  const server = await serve()
+  try {
+    await waitForSessionReady(orcaPage)
+    await orcaPage.evaluate((url) => {
+      const state = window.__store!.getState()
+      state.createBrowserTab(state.activeWorktreeId ?? '', url, {
+        browserRuntimeEnvironmentId: null
+      })
+    }, `${base}/`)
+    await expect
+      .poll(() => inTone(orcaPage, 'document.readyState').catch(() => null), { timeout: 20_000 })
+      .toBe('complete')
+    await inTone(orcaPage, "document.getElementById('tone').play().then(() => true)")
+    await expect
+      .poll(async () => (await entries(orcaPage)).length, { timeout: 15_000 })
+      .toBeGreaterThan(0)
+    const [entry] = await entries(orcaPage)
+
+    const opened = electronApp.waitForEvent('window', (page) =>
+      page.url().includes('fleet-mini-player.html')
+    )
+    await orcaPage.locator('body').click({ position: { x: 5, y: 5 } })
+    await orcaPage.keyboard.press('Meta+Alt+Shift+P')
+    const mini = await opened
+
+    const pill = mini.locator('[data-mini-player="audio"]')
+    await expect(pill).toBeVisible({ timeout: 15_000 })
+    await expect(pill).toContainText('Tone Fixture Song')
+    // Over every app, on every desktop.
+    expect(
+      await electronApp.evaluate(({ BrowserWindow }) =>
+        BrowserWindow.getAllWindows()
+          .find((win) => win.webContents.getURL().includes('fleet-mini-player.html'))
+          ?.isAlwaysOnTop()
+      )
+    ).toBe(true)
+    if (SCREENSHOTS) {
+      await mini.screenshot({ path: path.join(SCREENSHOTS, 'mini-player-pill.png') })
+    }
+
+    await pill.getByRole('button', { name: 'Pause' }).click()
+    await expect.poll(() => inTone(orcaPage, "document.getElementById('tone').paused")).toBe(true)
+    await expect(pill.getByRole('button', { name: 'Play' })).toBeVisible()
+
+    // The title opens the space and page, and the mini player closes.
+    await orcaPage.evaluate(() => {
+      const state = window.__store!.getState()
+      const other = Object.values(state.browserTabsByWorktree)
+        .flat()
+        .find((tab) => tab.id !== state.activeBrowserTabId)
+      if (other) {
+        state.setActiveBrowserTab(other.id)
+      }
+    })
+    const closed = mini.waitForEvent('close')
+    await mini.locator('[data-mini-player-title]').click()
+    await closed
+    await expect
+      .poll(() => orcaPage.evaluate(() => window.__store!.getState().activeBrowserTabId))
+      .toBe(entry.tabId)
+  } finally {
+    server.close()
+  }
+})
+
+test('the video bar shows chapters and the ⋯ menu, and its buttons reach main', async ({
+  electronApp,
+  orcaPage
+}) => {
+  await waitForSessionReady(orcaPage)
+  const opened = electronApp.waitForEvent('window', (page) =>
+    page.url().includes('fleet-mini-player.html')
+  )
+  const state = {
+    mode: 'video' as const,
+    pageId: 'e2e-video',
+    title: 'A long talk about mini players',
+    artist: 'Forca',
+    artwork: null,
+    faviconUrl: null,
+    site: 'youtube.com',
+    space: 'Work',
+    paused: false,
+    ended: false,
+    time: 95,
+    duration: 600,
+    rate: 1,
+    volume: 1,
+    muted: false,
+    hasNext: true,
+    chapters: [
+      { start: 0, title: 'Intro' },
+      { start: 120, title: 'The bar' },
+      { start: 300, title: 'The pill' }
+    ],
+    captions: false,
+    quality: 'hd1080',
+    qualities: ['hd1080', 'hd720', 'large'],
+    loop: false,
+    skipSponsors: true,
+    alwaysOnTop: true
+  }
+  await orcaPage.evaluate((next) => {
+    window.api.fleet?.miniPlayer.open('video')
+    window.api.fleet?.miniPlayer.update(next)
+  }, state)
+  const mini = await opened
+  const bar = mini.locator('[data-mini-player="video"]')
+  await expect(bar).toBeVisible({ timeout: 15_000 })
+  await expect(bar).toContainText('A long talk about mini players')
+  await expect(bar).toContainText('Work · youtube.com')
+  await expect(bar.locator('[data-mini-chapter]')).toHaveCount(2)
+  if (SCREENSHOTS) {
+    await mini.screenshot({ path: path.join(SCREENSHOTS, 'mini-player-bar.png') })
+  }
+
+  await bar.getByRole('button', { name: 'More' }).click()
+  const menu = mini.locator('[data-mini-player-menu]')
+  await expect(menu).toBeVisible()
+  await expect(menu.getByRole('button', { name: '1080p' })).toHaveAttribute('aria-pressed', 'true')
+  if (SCREENSHOTS) {
+    await mini.screenshot({ path: path.join(SCREENSHOTS, 'mini-player-menu.png') })
+  }
+  // Always on top is main's own switch: off, the window drops to a normal level.
+  await menu.getByRole('button', { name: 'Always on top' }).click()
+  await expect
+    .poll(() =>
+      electronApp.evaluate(({ BrowserWindow }) =>
+        BrowserWindow.getAllWindows()
+          .find((win) => win.webContents.getURL().includes('fleet-mini-player.html'))
+          ?.isAlwaysOnTop()
+      )
+    )
+    .toBe(false)
+  await expect(menu.getByRole('button', { name: 'Always on top' })).toHaveAttribute(
+    'aria-pressed',
+    'false'
+  )
+
+  // Close: the window goes.
+  await mini.keyboard.press('Escape')
+  const closed = mini.waitForEvent('close')
+  await bar.getByRole('button', { name: 'Close the mini player' }).click()
+  await closed
 })

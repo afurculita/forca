@@ -23,7 +23,7 @@ const SCRIPT_TIMEOUT_MS = 2000
 /** Reads in a row that found nothing before a silent page's entry goes. */
 const MISSES_BEFORE_DROP = 2
 
-function runInPage(pageId: string, script: string, gesture: boolean): Promise<unknown> {
+export function runInPage(pageId: string, script: string, gesture: boolean): Promise<unknown> {
   const webview = webviewRegistry.get(pageId)
   if (!webview) {
     return Promise.resolve(null)
@@ -83,11 +83,23 @@ export async function controlNowPlaying(
   return done
 }
 
+/** The page the mini player shows: read every tick, even while Forca's window is hidden. */
+let alwaysRead: string | null = null
+
+export function setNowPlayingAlwaysRead(pageId: string | null): void {
+  alwaysRead = pageId
+}
+
 /** Starts the watcher; returns a stop function. */
 export function startNowPlayingWatch(): () => void {
   let tick = 0
+  let stopped = false
+  let timer: ReturnType<typeof setTimeout> | null = null
   const readDue = (): void => {
     tick += 1
+    if (alwaysRead) {
+      void readNowPlaying(alwaysRead)
+    }
     if (typeof document !== 'undefined' && document.hidden && tick % HIDDEN_EVERY !== 0) {
       return
     }
@@ -95,12 +107,28 @@ export function startNowPlayingWatch(): () => void {
       audible: useAppStore.getState().browserAudiblePageIds,
       entries: useNowPlaying.getState().byPage,
       tick
-    })
+    }).filter((pageId) => pageId !== alwaysRead)
     for (const pageId of pages) {
       void readNowPlaying(pageId)
     }
   }
-  const timer = setInterval(readDue, TICK_MS)
+  // Why a timer that stops: with no page making sound and none in the list there is nothing to
+  // read, so nothing runs. A new sound or a new entry starts it again.
+  const hasWork = (): boolean =>
+    Object.keys(useAppStore.getState().browserAudiblePageIds).length > 0 ||
+    Object.keys(useNowPlaying.getState().byPage).length > 0
+  const schedule = (): void => {
+    if (stopped || timer !== null || !hasWork()) {
+      return
+    }
+    timer = setTimeout(() => {
+      timer = null
+      readDue()
+      schedule()
+    }, TICK_MS)
+  }
+  schedule()
+  const stopEntries = useNowPlaying.subscribe(schedule)
   // A page that starts making sound shows at once, not on the next tick.
   let audibleBefore = useAppStore.getState().browserAudiblePageIds
   const stopAudible = subscribeAppStoreKeys(['browserAudiblePageIds'], () => {
@@ -121,6 +149,7 @@ export function startNowPlayingWatch(): () => void {
         void readNowPlaying(pageId)
       }
     }
+    schedule()
   })
   // Closed pages leave the list without waiting for a read.
   const stopPages = subscribeAppStoreKeys(['browserPagesByWorkspace'], () => {
@@ -133,7 +162,11 @@ export function startNowPlayingWatch(): () => void {
     }
   })
   return () => {
-    clearInterval(timer)
+    stopped = true
+    if (timer !== null) {
+      clearTimeout(timer)
+    }
+    stopEntries()
     stopAudible()
     stopPages()
   }

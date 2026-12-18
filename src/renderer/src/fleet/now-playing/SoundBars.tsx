@@ -5,7 +5,7 @@ import './now-playing.css'
 
 export function SoundBars({ className }: { className?: string }): React.JSX.Element {
   return (
-    <span aria-hidden className={['forca-sound-bars', className].filter(Boolean).join(' ')}>
+    <span aria-hidden data-forca-sound-bars className={className}>
       <i />
       <i />
       <i />

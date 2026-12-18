@@ -45,12 +45,13 @@ export function ForcaNowPlayingRailButton(): React.JSX.Element | null {
               setOpen(false)
             }
           }}
-          className="forca-now-playing relative flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-muted-foreground"
+          data-forca-now-playing
+          className="relative flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-muted-foreground"
         >
-          <svg className="forca-now-playing-ring" viewBox="0 0 28 28" aria-hidden>
-            <circle className="track" cx="14" cy="14" r={RING_RADIUS} />
+          <svg data-forca-now-playing-ring viewBox="0 0 28 28" aria-hidden>
+            <circle data-track cx="14" cy="14" r={RING_RADIUS} />
             <circle
-              className="played"
+              data-played
               cx="14"
               cy="14"
               r={RING_RADIUS}

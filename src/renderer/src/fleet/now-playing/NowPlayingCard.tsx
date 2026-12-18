@@ -16,6 +16,7 @@ import { formatVideoTime } from '../../../../shared/fleet/video/video-time'
 import { useSpaceCatalog, useSpaceList } from '../spaces/space-data'
 import { playedFraction, type NowPlayingCommand, type NowPlayingEntry } from './now-playing-model'
 import { openNowPlaying } from './now-playing-open'
+import { openMiniPlayer } from './mini-player-actions'
 import { controlNowPlaying } from './now-playing-watch'
 import { NowPlayingPicture } from './NowPlayingPicture'
 
@@ -87,7 +88,7 @@ export function NowPlayingCard({
   const where = [space?.name, siteName(entry.url)].filter(Boolean).join(' · ')
   const picture = entry.artwork ?? entry.faviconUrl
   return (
-    <div className="forca-now-playing flex flex-col gap-2" data-now-playing-card>
+    <div data-forca-now-playing className="flex flex-col gap-2" data-now-playing-card>
       <button
         type="button"
         onClick={open}
@@ -117,7 +118,7 @@ export function NowPlayingCard({
       </button>
       <div className="flex flex-col gap-1">
         <div
-          className="forca-now-playing-bar"
+          data-forca-now-playing-bar
           role="slider"
           tabIndex={-1}
           aria-label={t('fleet.nowPlaying.seek', 'Position')}
@@ -179,14 +180,13 @@ export function NowPlayingCard({
         >
           {entry.muted ? <VolumeX size={15} aria-hidden /> : <Volume2 size={15} aria-hidden />}
         </CardButton>
-        {entry.kind === 'video' ? (
-          <CardButton
-            label={t('fleet.nowPlaying.popOut', 'Pop out over all apps')}
-            onClick={() => send({ type: 'pip' })}
-          >
-            <PictureInPicture2 size={15} aria-hidden />
-          </CardButton>
-        ) : null}
+        {/* The mini player over all apps: video window and controls, or the sound pill (step 4). */}
+        <CardButton
+          label={t('fleet.nowPlaying.popOut', 'Pop out over all apps')}
+          onClick={() => openMiniPlayer(entry.pageId)}
+        >
+          <PictureInPicture2 size={15} aria-hidden />
+        </CardButton>
       </div>
     </div>
   )

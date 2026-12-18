@@ -16,6 +16,7 @@ import { toggleTabChat } from './tab-chat/tab-chat-actions'
 import { toggleReadingMode } from './reading/reading-actions'
 import { toggleVideoMode } from './video/video-actions'
 import { toggleFocusPopover } from './focus/focus-actions'
+import { toggleMiniPlayer } from './now-playing/mini-player-actions'
 import { openDevPanelOnScreen } from './browser/dev-pill/dev-commands'
 
 /**
@@ -53,6 +54,8 @@ export function handleFleetWorkspaceShortcut(
     (matchShortcut('fleet.devPanel') && openDevPanelOnScreen()) ||
     // The Focus popover in the title bar.
     (matchShortcut('fleet.focus') && toggleFocusPopover()) ||
+    // The mini player over all apps, for what plays.
+    (matchShortcut('fleet.miniPlayer') && toggleMiniPlayer()) ||
     // The bottom pane of the room on screen.
     (matchShortcut('fleet.roomBottomPane') && toggleRoomBottomPane()) ||
     // Back and forward through the room's views, and hide or show its view.

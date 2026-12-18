@@ -1,0 +1,98 @@
+/* Forca fork: the mini player window (fleet/plans/media-player.md, step 4). Always dark, like a
+   video player; the window itself is see-through so the rounded shell is all that shows. */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+[data-mini-shell] {
+  box-sizing: border-box;
+  height: 100%;
+  border-radius: 12px;
+  background: rgb(24 24 27 / 0.94);
+  color: #f4f4f5;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+[data-mini-shell][data-mini-player='audio'] {
+  border-radius: 999px;
+}
+
+[data-mini-shell] button,
+[data-mini-shell] [role='slider'] {
+  -webkit-app-region: no-drag;
+}
+
+[data-mini-muted] {
+  color: rgb(244 244 245 / 0.6);
+}
+
+[data-mini-button] {
+  color: rgb(244 244 245 / 0.85);
+}
+
+[data-mini-button]:hover {
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+}
+
+[data-mini-button][aria-pressed='true'] {
+  color: #ff4e45;
+}
+
+[data-mini-title] {
+  cursor: pointer;
+}
+
+[data-mini-title]:hover span:first-child {
+  text-decoration: underline;
+}
+
+[data-mini-picture] {
+  background: rgb(255 255 255 / 0.1);
+  color: rgb(244 244 245 / 0.7);
+}
+
+[data-mini-track] {
+  background: rgb(255 255 255 / 0.18);
+}
+
+[data-mini-played] {
+  background: #ff4e45;
+  /* Reads come every second; this fills the gap so the line moves smoothly. */
+  transition: width 1s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-mini-played] {
+    transition: none;
+  }
+}
+
+[data-mini-chapter] {
+  background: rgb(24 24 27 / 0.94);
+}
+
+[data-mini-chip] {
+  background: rgb(255 255 255 / 0.08);
+  color: rgb(244 244 245 / 0.85);
+}
+
+[data-mini-chip]:hover {
+  background: rgb(255 255 255 / 0.16);
+}
+
+[data-mini-chip][aria-pressed='true'] {
+  background: #ff4e45;
+  color: #fff;
+}
+
+[data-mini-chip][aria-pressed='true']:hover {
+  background: #ff6a62;
+}
