@@ -1,6 +1,6 @@
 # Plan: project keys, features, and less clerk work in Tasks
 
-Status: approved 2026-12-18; phases 1 and 2 built. Goal "Tasks: project keys and features" (forca
+Status: approved 2026-12-18; phases 1 to 3 built. Goal "Tasks: project keys and features" (forca
 project, g-c9e72101): phases FOR-379, FOR-381 to FOR-384, decision FOR-385. Keys were LOCAL-n
 before phase 1; both forms still work. Follows `task-trackers.md`, `task-projects.md` and `work-in-forca.md`.
 
@@ -123,6 +123,12 @@ Built 2026-12-18 (`bae148c47`, `79fc58bbe`, `d3babcd04`). Notes:
 Files: the goal update method in `src/main/runtime/rpc/methods/fleet/`, `fleet-tasks-goals.ts`.
 First check how the renderer calls the update (its own IPC or the same runtime method), so only
 the shell path is refused.
+
+Built 2026-12-18 (`54bae0122`): the app and phones call the same `fleetTrackers.saveGoal`, but the
+runtime knows the caller. A save that is not from a person (`isPersonRpcCaller`: the `orca` CLI,
+an agent over a pairing, or a plugin) may not approve a draft plan, nor make it a feature, which
+would approve it too. Editing a draft and `--draft` still work. The check sits in `saveGoal`, under
+the store's lock (`goals/goal-approval-guard.ts`).
 
 ### 4. The chat knows its task
 
