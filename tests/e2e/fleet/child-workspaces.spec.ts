@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { expect } from '@stablyai/playwright-test'
@@ -7,7 +7,8 @@ import type { Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-probes/store'
 import { dismissSetupScriptPrompts } from '../workspaces/sidebar/sidebar-setup-prompt'
-import { turnSpacesOn } from './spaces-e2e-setup'
+import { makeSecondProject, turnSpacesOn } from './spaces-e2e-setup'
+import { startBoxList } from './start-box-e2e'
 
 // Forca fork only (fleet/plans/child-workspaces.md, step 1): start a task in a new child workspace
 // with no form. ⌃Enter in the Start box, or "+" on the sidebar's Child workspaces header.
@@ -46,7 +47,14 @@ async function setUp(page: Page): Promise<string> {
   return parentId
 }
 
-type ChildFacts = { id: string; branch: string; displayName: string; parent: string; path: string }
+type ChildFacts = {
+  id: string
+  branch: string
+  displayName: string
+  parent: string
+  path: string
+  repoId: string
+}
 
 async function activeChild(page: Page, parentId: string): Promise<ChildFacts> {
   await expect
@@ -63,7 +71,8 @@ async function activeChild(page: Page, parentId: string): Promise<ChildFacts> {
       branch: worktree?.branch ?? '',
       displayName: worktree?.displayName ?? '',
       parent: state.worktreeLineageById[id]?.parentWorktreeId ?? '',
-      path: worktree?.path ?? ''
+      path: worktree?.path ?? '',
+      repoId: worktree?.repoId ?? ''
     }
   })
 }
@@ -90,15 +99,14 @@ test('⌃Enter in the Start box starts the task in a new child, named after it',
 
   const box = orcaPage.getByTestId('sidebar-start-box')
   await box.click()
-  await expect(orcaPage.getByRole('menu').last()).toBeVisible(T)
+  await expect(startBoxList(orcaPage).list).toBeVisible(T)
   // While the box is open it hints at ⌃ for a child.
   await expect(box.getByText('⌃', { exact: true })).toBeVisible(T)
-  await orcaPage.keyboard.type('try the new icon set on the sidebar')
+  await expect(startBoxList(orcaPage).field).toBeFocused(T)
+  await startBoxList(orcaPage).field.fill('try the new icon set on the sidebar')
   await expect(
-    orcaPage
-      .getByRole('menu')
-      .last()
-      .getByText(/^Ask Claude/)
+    startBoxList(orcaPage)
+      .list.getByText(/^Ask Claude/)
       .first()
   ).toBeVisible(T)
   await orcaPage.keyboard.press('Control+Enter')
@@ -148,19 +156,18 @@ test('"+" on Child workspaces opens the Start box set to a child; × starts it h
   await orcaPage.getByTestId('sidebar-start-box-child-off').click()
   await expect(where).not.toHaveText(`In a child of ${parentName}`, T)
   await expect(orcaPage.getByTestId('sidebar-start-box-child-off')).toHaveCount(0)
-  await orcaPage.getByRole('menu').last().locator('input').first().focus()
+  await startBoxList(orcaPage).field.focus()
   await orcaPage.keyboard.press('Escape')
   await expect(box).toHaveAttribute('aria-expanded', 'false', T)
 
   // "+" again, then plain Enter: the chat starts in a child.
   await plus.click()
   await expect(where).toHaveText(`In a child of ${parentName}`, T)
-  await orcaPage.keyboard.type('fix the login error message')
+  await expect(startBoxList(orcaPage).field).toBeFocused(T)
+  await startBoxList(orcaPage).field.fill('fix the login error message')
   await expect(
-    orcaPage
-      .getByRole('menu')
-      .last()
-      .getByText(/^Ask Claude/)
+    startBoxList(orcaPage)
+      .list.getByText(/^Ask Claude/)
       .first()
   ).toBeVisible(T)
   await orcaPage.keyboard.press('Enter')
@@ -180,4 +187,115 @@ test('"+" on Child workspaces opens the Start box set to a child; × starts it h
     orcaPage.locator('[data-forca-space-children]').getByText('fix the login error message')
   ).toBeVisible(T)
   await orcaPage.screenshot({ path: '/tmp/forca-child-workspaces-list.png' })
+})
+
+function nameOf(page: Page, id: string): Promise<string> {
+  return page.evaluate(
+    (worktreeId) =>
+      Object.values(window.__store!.getState().worktreesByRepo)
+        .flat()
+        .find((w) => w.id === worktreeId)?.displayName ?? '',
+    id
+  )
+}
+
+async function startFromPlace(page: Page, parentId: string, placeAttr: string, task: string) {
+  await page.evaluate((id) => window.__store!.getState().setActiveWorktree(id), parentId)
+  await page.getByTestId('forca-child-places').click()
+  await page.locator(`[${placeAttr}]`).click()
+  const box = page.getByTestId('sidebar-start-box')
+  await expect(box).toHaveAttribute('aria-expanded', 'true', T)
+  // The cursor moves into the box's search field once its list has settled.
+  await expect(startBoxList(page).field).toBeFocused(T)
+  await expect(startBoxList(page).field).toBeFocused(T)
+  await startBoxList(page).field.fill(task)
+  await expect(
+    startBoxList(page)
+      .list.getByText(/^Ask Claude/)
+      .first()
+  ).toBeVisible(T)
+  await page.keyboard.press('Enter')
+  await dismissSetupScriptPrompts(page)
+}
+
+test('a child can live in another repo: a new branch there, under this workspace', async ({
+  orcaPage
+}) => {
+  // Making a worktree in a second repo and starting the fake Claude takes well over the default.
+  test.setTimeout(150_000)
+  const parentId = await setUp(orcaPage)
+  const parentName = await nameOf(orcaPage, parentId)
+  const siteRepoId = await makeSecondProject(orcaPage, 'site')
+
+  await orcaPage.evaluate((id) => window.__store!.getState().setActiveWorktree(id), parentId)
+  await orcaPage.getByTestId('forca-child-places').click()
+  const item = orcaPage.locator(`[data-forca-child-place-repo="${siteRepoId}"]`)
+  await expect(item).toBeVisible(T)
+  await orcaPage.screenshot({ path: '/tmp/forca-child-workspaces-places.png' })
+  await orcaPage.keyboard.press('Escape')
+
+  await startFromPlace(
+    orcaPage,
+    parentId,
+    `data-forca-child-place-repo="${siteRepoId}"`,
+    'write the landing page copy'
+  )
+  const child = await activeChild(orcaPage, parentId)
+  expect(child.repoId).toBe(siteRepoId)
+  expect(child.parent).toBe(parentId)
+  expect(child.displayName).toBe('write the landing page copy')
+  expect(child.branch).toMatch(/write-the-landing-page-copy-[0-9a-z]{4}$/)
+  const chat = orcaPage.locator('[data-native-chat-root="true"]').last()
+  await expect(chat.getByText('Stub reply.')).toHaveCount(1, T)
+  await expect(chat.getByText(/You were started from/).first()).toBeVisible(T)
+
+  // Back in the parent, the child row says which repo it lives in.
+  await orcaPage.evaluate((id) => window.__store!.getState().setActiveWorktree(id), parentId)
+  const row = orcaPage.locator(`[data-forca-space-child="${child.id}"]`)
+  await expect(row).toBeVisible(T)
+  await expect(row.locator('[data-forca-child-place]')).toHaveText(/site/i, T)
+  expect(parentName).not.toBe('')
+  await orcaPage.screenshot({ path: '/tmp/forca-child-workspaces-other-repo.png' })
+})
+
+test('a child can be a folder as it is: no branch, its files untouched', async ({ orcaPage }) => {
+  // Adding a folder project and starting the fake Claude takes well over the default.
+  test.setTimeout(150_000)
+  const parentId = await setUp(orcaPage)
+  const folder = path.join(mkdtempSync(path.join(os.tmpdir(), 'forca-child-folder-')), 'notes')
+  execFileSync('mkdir', ['-p', folder])
+  writeFileSync(path.join(folder, 'ideas.md'), '# ideas\n')
+  const repoId = await orcaPage.evaluate(
+    async (dir) => (await window.__store!.getState().addRepoPath(dir, 'folder'))?.id ?? '',
+    folder
+  )
+  expect(repoId).not.toBe('')
+  // The folder's workspace shows up in the store a moment after the project is added.
+  await expect
+    .poll(
+      () =>
+        orcaPage.evaluate(
+          (id) => window.__store!.getState().worktreesByRepo[id]?.[0]?.id ?? '',
+          repoId
+        ),
+      T
+    )
+    .not.toBe('')
+  const folderId = await orcaPage.evaluate(
+    (id) => window.__store!.getState().worktreesByRepo[id]?.[0]?.id ?? '',
+    repoId
+  )
+
+  await startFromPlace(
+    orcaPage,
+    parentId,
+    `data-forca-child-place-folder="${folderId}"`,
+    'sort these ideas by theme'
+  )
+  const child = await activeChild(orcaPage, parentId)
+  expect(child.id).toBe(folderId)
+  expect(child.parent).toBe(parentId)
+  const chat = orcaPage.locator('[data-native-chat-root="true"]').last()
+  await expect(chat.getByText('Stub reply.')).toHaveCount(1, T)
+  expect(readdirSync(folder)).toEqual(['ideas.md'])
 })

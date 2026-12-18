@@ -27,7 +27,7 @@ import {
   childWorktreeName
 } from '../../../../shared/fleet/chat-worktrees/chat-workspace-choice'
 
-type LaunchArgs = Parameters<typeof launchAgentInNewTabWithOutcome>[0]
+export type LaunchArgs = Parameters<typeof launchAgentInNewTabWithOutcome>[0]
 
 type BranchSource = {
   repoId: string
@@ -228,14 +228,28 @@ export async function launchChatInOwnWorktree(
     launchAgentInNewTabWithOutcome(launch)
     return
   }
+  launchInChildWorkspace(
+    launch,
+    childId,
+    (text) => childPromptNote(text, source?.name ?? ''),
+    onWorkspace
+  )
+}
+
+/** Opens the chat in `childId` instead of the workspace it was asked in. `note` adds the child's
+ *  line to a first message that is sent (a draft stays as typed). */
+export function launchInChildWorkspace(
+  launch: LaunchArgs,
+  childId: string,
+  note: (prompt: string) => string,
+  onWorkspace?: (worktreeId: string) => void
+): void {
   // The captured focus and pane group belong to the old workspace.
   launch.focusIntent?.cancel()
   const { focusIntent: _focus, groupId: _group, ...rest } = launch
   onWorkspace?.(childId)
   const prompt =
-    rest.prompt?.trim() && rest.promptDelivery !== 'draft'
-      ? childPromptNote(rest.prompt, source?.name ?? '')
-      : rest.prompt
+    rest.prompt?.trim() && rest.promptDelivery !== 'draft' ? note(rest.prompt) : rest.prompt
   launchAgentInNewTabWithOutcome({
     ...rest,
     ...(prompt !== undefined ? { prompt } : {}),
