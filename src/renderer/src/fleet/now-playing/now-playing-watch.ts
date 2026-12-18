@@ -11,10 +11,12 @@ import {
   nextEntry,
   pagesToRead,
   toNowPlayingMedia,
+  videosToPause,
   type NowPlayingCommand
 } from './now-playing-model'
 import { NOW_PLAYING_READ_SCRIPT, nowPlayingCommandScript } from './now-playing-scripts'
 import { useNowPlaying } from './now-playing-store'
+import { useNowPlayingSettings } from './now-playing-settings'
 
 const TICK_MS = 1000
 /** While Forca's window is hidden, read every Nth tick only. */
@@ -66,7 +68,14 @@ export async function readNowPlaying(pageId: string): Promise<void> {
       return
     }
     misses.delete(pageId)
-    store.put(nextEntry(store.byPage[pageId], pageId, media, home, Date.now()))
+    const entry = nextEntry(store.byPage[pageId], pageId, media, home, Date.now())
+    store.put(entry)
+    // A video that just started pauses the other one (a setting, on by default).
+    if (useNowPlayingSettings.getState().pauseOtherVideo) {
+      for (const other of videosToPause(entry, useNowPlaying.getState().byPage)) {
+        void controlNowPlaying(other, { type: 'pause' })
+      }
+    }
   } finally {
     reading.delete(pageId)
   }

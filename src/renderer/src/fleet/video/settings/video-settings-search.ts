@@ -96,6 +96,18 @@ export const getVideoSettingsEntriesByKey = createLocalizedCatalog(
           ...translateSearchKeyword('fleet.video.settings.searchPlayback', 'playback'),
           ...translateSearchKeyword('fleet.video.settings.searchRate', 'rate')
         ]
+      },
+      nowPlaying: {
+        targetSectionId: 'video-now-playing',
+        title: translate('fleet.video.settings.nowPlaying', 'Now playing'),
+        description: translate(
+          'fleet.video.settings.nowPlayingDescription',
+          'Any site, not only YouTube. Music and podcasts play on; only another video pauses.'
+        ),
+        keywords: [
+          ...translateSearchKeyword('fleet.video.settings.searchPause', 'pause'),
+          ...translateSearchKeyword('fleet.video.settings.searchMiniPlayer', 'mini player')
+        ]
       }
     }) satisfies Record<string, SettingsSearchEntry>
 )
