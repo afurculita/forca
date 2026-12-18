@@ -85,11 +85,20 @@ function generalCss(look: SiteLook): string {
  * reading layout tool (FOR-455). */
 function socialRecipe(site: SocialSite): SiteRecipe {
   const x = site === 'x'
+  // Reddit keeps its text size and font rows from before its tools came (step 5, FOR-399).
+  const reddit = site === 'reddit'
   return {
     id: site,
-    supports: { width: x, colors: false, fold: false, poster: false, tools: true, text: x },
+    supports: {
+      width: x,
+      colors: false,
+      fold: false,
+      poster: false,
+      tools: true,
+      text: x || reddit
+    },
     defaults: {
-      size: 16,
+      size: reddit ? 17 : 16,
       font: 'site',
       width: 'site',
       colors: 'site',
@@ -100,6 +109,9 @@ function socialRecipe(site: SocialSite): SiteRecipe {
     css: (look) => {
       const tools = { ...SOCIAL_TOOL_DEFAULTS, ...look.extras }
       const css = socialCss(site, tools)
+      if (reddit) {
+        return [redditCss(look), css].filter(Boolean).join('\n')
+      }
       return x ? [css, xLayoutCss(look, tools.layout)].filter(Boolean).join('\n') : css
     }
   }
@@ -139,20 +151,7 @@ export const SITE_RECIPES: Record<SiteRecipeId, SiteRecipe> = {
     },
     css: hackerNewsCss
   },
-  reddit: {
-    id: 'reddit',
-    supports: { width: false, colors: false, fold: false, poster: false, tools: false },
-    defaults: {
-      size: 17,
-      font: 'site',
-      width: 'site',
-      colors: 'site',
-      fold: 0,
-      markPoster: false,
-      extras: {}
-    },
-    css: redditCss
-  },
+  reddit: socialRecipe('reddit'),
   github: {
     id: 'github',
     supports: { width: false, colors: false, fold: false, poster: false, tools: false },

@@ -19,7 +19,11 @@ const options = (linksBeside = true): SocialOptions => ({
     paidReply: 'Paid-boost reply',
     shortReply: 'Short reply',
     muted: 'Muted: {{entry}}',
-    caughtUp: 'You’re caught up · seen at {{time}}'
+    caughtUp: 'You’re caught up · seen at {{time}}',
+    replies: '{{count}} replies',
+    oneReply: '1 reply',
+    newReplies: '{{count}} new',
+    newSince: '{{count}} new since {{time}}'
   },
   x: EMPTY_X_DATA
 })

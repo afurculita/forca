@@ -22,7 +22,11 @@ const words = {
   paidReply: 'Paid-boost reply',
   shortReply: 'Short reply',
   muted: 'Muted: {{entry}}',
-  caughtUp: 'You’re caught up · seen at {{time}}'
+  caughtUp: 'You’re caught up · seen at {{time}}',
+  replies: '{{count}} replies',
+  oneReply: '1 reply',
+  newReplies: '{{count}} new',
+  newSince: '{{count}} new since {{time}}'
 }
 const options = (site: SocialSite, patch: Partial<SocialOptions> = {}): SocialOptions => ({
   off: false,

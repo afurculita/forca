@@ -39076,7 +39076,20 @@
         "mutedRemove": "Remove",
         "mutedPlaceholder": "Word, #topic or @handle",
         "mutedAdd": "Add",
-        "caughtUp": "You’re caught up · seen at {{time}}"
+        "caughtUp": "You’re caught up · seen at {{time}}",
+        "toolsReddit": "Reddit tools",
+        "toolRedditSuggested": "Fold posts from communities you have not joined",
+        "toolTopFirst": "Top answers first: fold the replies",
+        "toolNewMarks": "Mark comments new since your last visit",
+        "toolMediaInPlace": "Open pictures in the feed (old Reddit)",
+        "toolHideNags": "Hide app and sign-in prompts",
+        "toolOriginalLanguage": "Original language, not Reddit’s translation",
+        "toolRedditKeys": "Keys: j / k, Enter, n, o",
+        "redditOld": "Use old Reddit (needs sign-in)",
+        "replies": "{{count}} replies",
+        "oneReply": "1 reply",
+        "newReplies": "{{count}} new",
+        "newSince": "{{count}} new since {{time}} · n jumps to the next"
       }
     },
     "roomStats": {
