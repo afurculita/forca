@@ -277,7 +277,7 @@ The commands live in `src/cli/fleet/`; the runtime method in `src/main/runtime/r
 | `src/cli/dispatch/handler-group-manifest.ts` | `import { FLEET_HANDLER_GROUPS } from '../fleet/fleet-handler-groups'` and `...FLEET_HANDLER_GROUPS,` after `JIRA_HANDLER_GROUP,`                                     | Re-add both lines. Without them the commands answer `Unknown command`.                           |
 | `src/cli/cli-main.ts`                        | `parseArgs(fleetArgvForParsing(commandArgv), …)` plus its import from `./fleet/fleet-argv`                                                                            | Wrap the argv upstream's `parseArgs` call gets. It hides the words after `--` of `orca mcp add`. |
 | `src/cli/discovery/help.ts`                  | `ROOT_HELP_TEXT` wrapped in `withFleetRootHelp(…)`; last line of `formatCommandFlagHelp` is `return fleetFlagHelp(command, flag) ?? formatFlagHelp(flag)`; one import | Re-apply both wraps on upstream's code.                                                          |
-| `src/cli/skills/guides/orca-cli.md`          | a `## Settings, MCP servers and shortcuts` section before `## Conditional references`                                                                                 | Keep upstream's guide, put the section back, run `pnpm run generate:bundled-skill-guides`.       |
+| `src/cli/skills/guides/orca-cli.md`          | a `## Settings, MCP servers and shortcuts` section and a `## Links to places in Forca` section (FOR-426) before `## Conditional references`                                                                                 | Keep upstream's guide, put the section back, run `pnpm run generate:bundled-skill-guides`.       |
 | `src/cli/skills/bundled-skill-guides.ts`     | generated from the guide                                                                                                                                              | Never merge by hand: take upstream's file, then run `pnpm run generate:bundled-skill-guides`.    |
 
 ## Shared agent memory
@@ -1219,3 +1219,12 @@ right under it, or shows a sound pill near the top of the screen. ⌥⇧⌘P ope
 | `src/renderer/src/components/sidebar/workspace-actions/context-menu/WorktreeContextMenuPopup.tsx` | `<CopyWorkspaceLinkMenuItem worktreeId={worktree.id} />` after `WorkspaceMemoryMenuItem`, plus the import | Re-add both lines. |
 | `src/renderer/src/components/cmd-j/quick-actions.ts` | `getCopyLinkQuickAction()` after `...getDevToolQuickActions()`, plus the import | Re-add both lines. |
 | `src/renderer/src/i18n/locales/en.json` | `fleet.forcaUrl.copyLink`, `linkCopied`, `linkCopyFailed`, `copySectionLink`, `copyLinkToThis*`, `verb*` keys | Keep both sides' keys. |
+
+## forca:// links: clickable in chats, notes and tasks (FOR-426, fleet/plans/forca-urls.md step 5)
+
+| Upstream file | Our change | If it conflicts |
+| --- | --- | --- |
+| `src/renderer/src/components/comment-markdown/comment-markdown-sanitize.ts` | In `commentMarkdownUrlTransform`, `if (key === 'href' && keepsForcaHref(value)) return value` before `defaultUrlTransform`, plus the import | Re-add the check and the import. |
+| `src/renderer/src/components/comment-markdown/comment-markdown-element-renderers.tsx` | In `handleMarkdownAnchorClick`, `if (openForcaLinkClick(event, href)) return` after `stopPropagation()`, plus the import | Re-add both. |
+| `src/main/window/security/privileged-window-navigation.ts` | `openForcaLinkFromWindow(url)` first in `setWindowOpenHandler` (deny) and in `will-navigate` after the own-document check (preventDefault), plus the import | Re-add both checks and the import. |
+| `src/cli/skills/bundled-skill-guides.ts` | Generated from the guide's `## Links to places in Forca` section | Run `pnpm run generate:bundled-skill-guides`. |
