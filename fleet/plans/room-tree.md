@@ -1,6 +1,8 @@
 # Plan: a room's views live only in the sidebar, as a tree
 
-Status: approved 2026-12-16. Steps 1 to 7 built 2026-12-16 and 2026-12-17.
+Status: approved 2026-12-16. Steps 1 to 7 built 2026-12-16 and 2026-12-17. Two decisions are
+replaced by `simple-screens.md` (2026-12-18): a room's things are now tabs on its right side
+(like Claude Desktop), and they are flat, in opening order, not a tree.
 
 Decisions (user, 2026-12-16):
 

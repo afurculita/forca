@@ -1,0 +1,1094 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Simple screens: a room with tabs, and a split outside it</title>
+    <style>
+      :root {
+        --bg: #fff;
+        --fg: #171717;
+        --muted: #6b6b6b;
+        --border: #e2e2e2;
+        --side: #f6f6f5;
+        --hover: #ececeb;
+        --accent: #2f6feb;
+        --pane: #fbfbfa;
+        --a: #e8833a;
+        --b: #2a9d8f;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 16px 20px 28px;
+        font:
+          13px/1.4 system-ui,
+          -apple-system,
+          sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+      }
+      h1 {
+        font-size: 16px;
+        margin: 0 0 4px;
+      }
+      .desc {
+        color: var(--muted);
+        max-width: 980px;
+        margin: 0 0 8px;
+      }
+      .desc b {
+        color: var(--fg);
+      }
+      ol.try {
+        margin: 0 0 10px;
+        padding-left: 20px;
+        color: var(--muted);
+        max-width: 980px;
+      }
+      ol.try b {
+        color: var(--fg);
+        font-weight: 600;
+      }
+      .bar {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin: 8px 0 10px;
+      }
+      .btn {
+        font: inherit;
+        font-size: 12px;
+        padding: 5px 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--bg);
+        color: var(--fg);
+        cursor: pointer;
+      }
+      .btn:hover {
+        background: var(--hover);
+      }
+      .win {
+        display: flex;
+        height: 600px;
+        max-width: 1240px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--bg);
+      }
+      svg {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* sidebar */
+      .side {
+        width: 290px;
+        flex-shrink: 0;
+        background: var(--side);
+        border-right: 1px solid var(--border);
+        padding: 12px 8px;
+        overflow: auto;
+        user-select: none;
+      }
+      .start {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 6px 8px;
+        color: var(--muted);
+        background: var(--bg);
+        margin-bottom: 10px;
+      }
+      .sec {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        margin: 12px 6px 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .row {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        height: 27px;
+        padding: 0 6px;
+        border-radius: 6px;
+        cursor: pointer;
+        color: #333;
+        border: 1px solid transparent;
+      }
+      .row.kid {
+        margin-left: 18px;
+      }
+      .row:hover {
+        background: var(--hover);
+      }
+      .row .lab {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        flex: 1;
+        min-width: 0;
+      }
+      .row.chat .lab {
+        font-weight: 500;
+      }
+      /* the ONE highlight: this row is on screen now */
+      .row.on,
+      .row.on:hover {
+        background: var(--bg);
+        border-color: var(--border);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+        color: var(--fg);
+        font-weight: 600;
+      }
+      .row.on .lab {
+        font-weight: 600;
+      }
+      /* a thin line between the groups of rows: one group per part of the room's right side */
+      .partsep {
+        height: 1px;
+        background: #d6d6d3;
+        margin: 4px 8px 4px 26px;
+      }
+      .row.hint {
+        background: var(--hover);
+      }
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex-shrink: 0;
+      }
+      .mini {
+        all: unset;
+        cursor: pointer;
+        font-size: 11px;
+        color: var(--muted);
+        padding: 1px 5px;
+        border-radius: 5px;
+        display: none;
+        align-items: center;
+        flex-shrink: 0;
+      }
+      .mini:hover {
+        background: #dcdcda;
+        color: var(--fg);
+      }
+      .row:hover .mini {
+        display: inline-flex;
+      }
+      .ca {
+        color: var(--a);
+      }
+      .cb {
+        color: var(--b);
+      }
+
+      /* screen */
+      .screen {
+        flex: 1;
+        display: flex;
+        min-width: 0;
+        position: relative;
+        background: var(--pane);
+      }
+      /* a room: the chat on the left, its things as tabs on the right */
+      .room {
+        flex: 1;
+        display: flex;
+        min-width: 0;
+        min-height: 0;
+        background: var(--bg);
+      }
+      .things {
+        flex: 1;
+        display: flex;
+        min-width: 0;
+        min-height: 0;
+        position: relative;
+      }
+      .things.v {
+        flex-direction: column;
+      }
+      /* one part of the right side: a tab row, and the selected tab under it */
+      .part {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        background: var(--bg);
+      }
+      .things.h > .part + .part {
+        border-left: 1px solid var(--border);
+      }
+      .things.v > .part + .part {
+        border-top: 1px solid var(--border);
+      }
+      .tabrow {
+        display: flex;
+        gap: 2px;
+        align-items: center;
+        height: 34px;
+        padding: 0 6px;
+        border-bottom: 1px solid var(--border);
+        background: var(--side);
+        flex-shrink: 0;
+        overflow: hidden;
+      }
+      .tabrow.hot {
+        background: rgba(47, 111, 235, 0.13);
+        box-shadow: inset 0 0 0 2px var(--accent);
+      }
+      .tab {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        height: 26px;
+        padding: 0 9px;
+        border-radius: 6px;
+        border: 1px solid transparent;
+        color: #444;
+        cursor: pointer;
+        white-space: nowrap;
+        user-select: none;
+        min-width: 0;
+      }
+      .tab span:not(.dot) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .tab:hover {
+        background: var(--hover);
+      }
+      .tab.sel,
+      .tab.sel:hover {
+        background: var(--bg);
+        border-color: var(--border);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+        color: var(--fg);
+        font-weight: 600;
+      }
+      /* the cue: the pane flashes once so the eye finds it */
+      .flash {
+        animation: flash 0.9s ease-out;
+      }
+      @keyframes flash {
+        from {
+          box-shadow: inset 0 0 0 3px var(--accent);
+        }
+        to {
+          box-shadow: inset 0 0 0 3px transparent;
+        }
+      }
+      .sp {
+        flex: 1;
+        display: flex;
+        min-width: 0;
+        min-height: 0;
+      }
+      .sp.v {
+        flex-direction: column;
+      }
+      .sp.h > * + * {
+        border-left: 1px solid var(--border);
+      }
+      .sp.v > * + * {
+        border-top: 1px solid var(--border);
+      }
+      /* a split outside rooms: separate cards with a gap. Inside a room: only thin lines. */
+      .sp.out {
+        gap: 8px;
+        background: #dfdfdc;
+      }
+      .sp.out > * + * {
+        border: 0;
+      }
+      .pane {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        background: var(--bg);
+      }
+      .head {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        height: 30px;
+        padding: 0 10px;
+        border-bottom: 1px solid var(--border);
+        border-top: 2px solid transparent;
+        color: #333;
+        flex-shrink: 0;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .pane.focus > .head {
+        border-top-color: var(--accent);
+      }
+      .head b {
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .head .own {
+        color: var(--muted);
+        font-size: 12px;
+        display: inline-flex;
+        gap: 5px;
+        align-items: center;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .head .own i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        display: inline-block;
+        flex-shrink: 0;
+      }
+      .grow {
+        flex: 1;
+      }
+      .hbtn {
+        all: unset;
+        cursor: pointer;
+        font-size: 12px;
+        color: var(--muted);
+        padding: 2px 7px;
+        border-radius: 6px;
+        flex-shrink: 0;
+      }
+      .hbtn:hover {
+        background: var(--hover);
+        color: var(--fg);
+      }
+      .body {
+        flex: 1;
+        overflow: auto;
+        padding: 18px 22px;
+        min-height: 0;
+      }
+      .body h2 {
+        font-size: 20px;
+        margin: 0 0 8px;
+      }
+      .url {
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 4px 9px;
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 16px;
+        background: var(--pane);
+      }
+      .sk {
+        height: 9px;
+        border-radius: 5px;
+        background: #efefee;
+        margin: 9px 0;
+      }
+      pre {
+        margin: 0;
+        font:
+          12px/1.6 ui-monospace,
+          Menlo,
+          monospace;
+        color: #333;
+        white-space: pre-wrap;
+      }
+      .term {
+        background: #f7f7f5;
+      }
+
+      /* conversation */
+      .conv {
+        display: flex;
+        flex-direction: column;
+        background: var(--bg);
+        min-width: 0;
+        min-height: 0;
+      }
+      .conv.sidecol {
+        flex: 0 0 250px;
+        border-right: 1px solid var(--border);
+      }
+      .conv.alone,
+      .conv.part {
+        flex: 1;
+      }
+      .talk {
+        flex: 1;
+        overflow: auto;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+      }
+      .conv.alone .talk,
+      .conv.alone .boxwrap {
+        max-width: 660px;
+        margin: 0 auto;
+      }
+      .me {
+        align-self: flex-end;
+        background: #f1f1ef;
+        border-radius: 12px;
+        padding: 8px 12px;
+        max-width: 85%;
+      }
+      .opened {
+        color: var(--muted);
+        font-size: 12px;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .opened a {
+        color: var(--accent);
+        cursor: pointer;
+      }
+      .boxwrap {
+        padding: 10px 14px 14px;
+        width: 100%;
+      }
+      .box {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px 12px 26px;
+        color: var(--muted);
+      }
+      .box.cursor {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(47, 111, 235, 0.14);
+      }
+      .box.cursor::before {
+        content: '';
+        display: inline-block;
+        width: 1px;
+        height: 14px;
+        background: var(--fg);
+        vertical-align: -2px;
+        margin-right: 2px;
+        animation: blink 1s steps(1) infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+      .rail {
+        all: unset;
+        cursor: pointer;
+        width: 34px;
+        flex-shrink: 0;
+        border-right: 1px solid var(--border);
+        background: var(--bg);
+        display: flex;
+        justify-content: center;
+        padding-top: 8px;
+      }
+      .rail:hover {
+        background: var(--hover);
+      }
+
+      /* drop sides: only while a row is being dragged */
+      .zone {
+        position: absolute;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        border: 2px dashed transparent;
+        border-radius: 8px;
+        color: transparent;
+        font-weight: 600;
+        font-size: 12px;
+        text-align: center;
+        z-index: 5;
+      }
+      .zone.live {
+        display: flex;
+      }
+      .zone.hot {
+        background: rgba(47, 111, 235, 0.13);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .zone.left {
+        left: 4px;
+        top: 4px;
+        bottom: 4px;
+        width: 30%;
+      }
+      .zone.right {
+        right: 4px;
+        top: 4px;
+        bottom: 4px;
+        width: 30%;
+      }
+      .zone.top {
+        left: 32%;
+        right: 32%;
+        top: 4px;
+        height: 34%;
+      }
+      .zone.bottom {
+        left: 32%;
+        right: 32%;
+        bottom: 4px;
+        height: 34%;
+      }
+      /* inside a room the sides are slimmer, so the tab rows stay free to drop on */
+      .zone.zin.left,
+      .zone.zin.right {
+        width: 22%;
+        top: 40px;
+      }
+      .zone.zin.top {
+        top: 40px;
+        left: 24%;
+        right: 24%;
+        height: 26%;
+      }
+      .zone.zin.bottom {
+        left: 24%;
+        right: 24%;
+        height: 26%;
+      }
+      .tip {
+        display: none;
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        background: var(--fg);
+        color: var(--bg);
+        font-size: 12px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        opacity: 0.85;
+        pointer-events: none;
+        white-space: nowrap;
+        z-index: 4;
+      }
+      .tip.live {
+        display: block;
+      }
+      #say {
+        max-width: 1240px;
+        margin-top: 10px;
+        padding: 8px 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--pane);
+        min-height: 36px;
+      }
+      #say span {
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Simple screens: a room with tabs, and a split outside it</h1>
+    <p class="desc">
+      The same busy session as the blind study. <b>A room is a chat on the left and its things as tabs on the right.</b>
+      The sidebar lists the same things under the chat, in the same order, as a second way in.
+      The room's right side can be cut into <b>parts</b>, each with its own tab row. That stays
+      inside the room. A <b>split</b> is the other kind: independent things side by side, outside
+      any room, with one row in Tabs.
+    </p>
+    <ol class="try">
+      <li><b>Tabs and rows are the same thing.</b> Click the tab "Sentry issue 881", then the row "PR #142 coupon fix". The other one follows.</li>
+      <li><b>Parts.</b> The right side has two parts: pages above, terminals below. In the sidebar a thin line separates the two groups. Drag the tab "dev server" onto the upper tab row. "Put back" joins the parts.</li>
+      <li><b>A new part:</b> drag a tab or its row onto a side of the right side (or hover the row and press "Show too", or ⌥-click).</li>
+      <li><b>Outside.</b> Click "Staging site | db shell" in Tabs. That is a split. Click the chat again: its room is as you left it.</li>
+      <li><b>No mixing:</b> drag "Stripe API docs" or "Changelog draft" (the other chat's page) onto the room. Neither becomes a tab. It makes a split, with the whole room as one part.</li>
+      <li><b>Agent:</b> press the button below. A new tab appears at the end, not selected, with a blue dot on the tab and on its row.</li>
+    </ol>
+    <div class="bar">
+      <button class="btn" id="agentBtn">Simulate: agent opens a page</button>
+      <button class="btn" id="resetBtn">Reset</button>
+    </div>
+
+    <div class="win">
+      <div class="side" id="side"></div>
+      <div class="screen" id="screen"></div>
+    </div>
+    <div id="say" aria-live="polite"></div>
+
+    <script>
+      const I = {
+        term: '<svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M4.5 6.5l2 1.75-2 1.75M8.5 10.5h3"/></svg>',
+        page: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c2.2 2 2.2 10 0 12M8 2c-2.2 2-2.2 10 0 12"/></svg>',
+        chat: '<svg viewBox="0 0 16 16"><path d="M2.5 4A1.5 1.5 0 014 2.5h8A1.5 1.5 0 0113.5 4v5a1.5 1.5 0 01-1.5 1.5H7.5l-3 2.5v-2.5H4A1.5 1.5 0 012.5 9z"/></svg>',
+        h: '<svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M8 2.5v11"/></svg>',
+        v: '<svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M1.5 8h13"/></svg>'
+      }
+      const TERM = {
+        t1: '~/shop % git status\nOn branch main\nnothing to commit, working tree clean\n~/shop % ',
+        db: 'shop=# select count(*) from orders;\n count\n-------\n  1284\nshop=# ',
+        dev: 'VITE v5.4 ready in 412 ms\n\n  Local:   http://localhost:5173/\n  press h + enter to show help',
+        unit: '~/shop % pnpm test\n12 passed, 1 failed: coupon.test.ts\n  expected total 90.00, got 100.00\n~/shop % ',
+        nb: '~/shop % pnpm notes:build\nbuilding notes...\ndone in 3.1 s'
+      }
+      const TALK = {
+        A: ['Fix the checkout bug where the total ignores the coupon', 'Found it. The coupon is applied after tax. I opened the Checkout page and ran the unit tests. One test still fails.'],
+        B: ['Write the release notes for 2.4', 'I am building the notes and drafting the changelog.']
+      }
+      const AGENT = [
+        { id: 'hooks', n: 'Stripe webhook docs', k: 'page', o: 'A', url: 'docs.stripe.com/webhooks' },
+        { id: 'rpr', n: 'Release PR #150', k: 'page', o: 'B', url: 'github.com/shop/pull/150' },
+        { id: 'log', n: 'coupon test log', k: 'term', o: 'A' },
+        { id: 'blog', n: 'Blog post preview', k: 'page', o: 'B', url: 'localhost:4000/blog/2-4' }
+      ]
+      // T: every open thing. R: each chat's room. s: the project's screen.
+      let T, tabs, chats, R, s, seq, drag, flash
+
+      function reset() {
+        T = {
+          t1: { n: 'Terminal 1', k: 'term' },
+          db: { n: 'db shell', k: 'term' },
+          stg: { n: 'Staging site', k: 'page', url: 'staging.shop.test' },
+          stripe: { n: 'Stripe API docs', k: 'page', url: 'docs.stripe.com/api' },
+          A: { n: 'Fix the checkout bug', k: 'chat' },
+          dev: { n: 'dev server', k: 'term', o: 'A' },
+          unit: { n: 'unit tests', k: 'term', o: 'A' },
+          co: { n: 'Checkout', k: 'page', o: 'A', url: 'localhost:5173/checkout' },
+          pr: { n: 'PR #142 coupon fix', k: 'page', o: 'A', url: 'github.com/shop/pull/142' },
+          sentry: { n: 'Sentry issue 881', k: 'page', o: 'A', url: 'sentry.io/issues/881' },
+          B: { n: 'Write the release notes', k: 'chat' },
+          nb: { n: 'notes build', k: 'term', o: 'B' },
+          cl: { n: 'Changelog draft', k: 'page', o: 'B', url: 'localhost:4000/changelog' }
+        }
+        tabs = ['t1', 'db', 'stg', 'stripe']
+        chats = ['A', 'B']
+        // A room: the chat on the left, and its things as tabs on the right.
+        // parts: the right side, cut into one to three parts. Each part has its own tabs and one selected tab.
+        R = {
+          A: {
+            parts: [
+              { id: 'p1', tabs: ['co', 'pr', 'sentry'], sel: 'co' },
+              { id: 'p2', tabs: ['dev', 'unit'], sel: 'unit' }
+            ],
+            dir: 'v',
+            hidden: false
+          },
+          B: { parts: [{ id: 'p3', tabs: ['nb', 'cl'], sel: 'cl' }], dir: 'h', hidden: false }
+        }
+        // cur: what the project's screen shows: one of your things, one room, or one split.
+        s = { cur: 'A', splits: [{ id: 's1', tree: { dir: 'h', kids: ['stg', 'db'] } }], dots: {}, opened: { A: [], B: [] }, part: null, box: null, step: 0 }
+        seq = 3
+        flash = null
+        say('This is the room of "Fix the checkout bug". The chat is on the left. Its things are tabs on the right, in two parts. The sidebar lists the same things under the chat, in the same order. The row "Staging site | db shell" in Tabs is the other kind: a split outside any room.')
+      }
+
+      const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      const nm = (id) => T[id].n
+      const q = (id) => '"' + nm(id) + '"'
+      const isChat = (id) => !!T[id] && T[id].k === 'chat'
+      const split = (id) => s.splits.find((x) => x.id === id)
+      const leaves = (n) => (typeof n === 'string' ? [n] : n.kids.flatMap(leaves))
+      // the parts of the project's screen: your things and whole rooms
+      const parts = () => (split(s.cur) ? leaves(split(s.cur).tree) : [s.cur])
+      const roomOn = (c) => parts().includes(c)
+      const partOf = (c, id) => R[c].parts.find((p) => p.tabs.includes(id))
+      const roomTabs = (c) => R[c].parts.flatMap((p) => p.tabs)
+      const treeName = (n) => (typeof n === 'string' ? nm(n) : n.kids.map(treeName).join(n.dir === 'h' ? ' | ' : ' / '))
+      const splitName = (sp) => treeName(sp.tree)
+      // the highlight means "on screen now". In a room: the row of each selected tab.
+      const hiRow = (id) => (T[id].o ? roomOn(T[id].o) && partOf(T[id].o, id).sel === id : isChat(id) ? s.cur === id && !roomTabs(id).length : s.cur === id)
+      function say(t) {
+        document.getElementById('say').innerHTML = '<span>What just happened: </span>' + esc(t)
+      }
+      function seen() {
+        parts().forEach((id) => (isChat(id) ? R[id].parts.map((p) => p.sel) : [id]).forEach((x) => delete s.dots[x]))
+      }
+      function roomMsg(c) {
+        const n = R[c].parts.length
+        return 'The room of ' + q(c) + ' is on screen, as you left it. The chat is on the left. Its things are tabs on the right' + (n > 1 ? ', in ' + n + ' parts. That is set inside this room. It has no split row.' : '.')
+      }
+
+      function show(id) {
+        s.box = null
+        const sp = split(id)
+        if (sp) {
+          if (s.cur === id) say('That split is already on screen.')
+          else {
+            s.cur = id
+            s.part = null
+            say('The split "' + splitName(sp) + '" is on screen, as you left it. It is a split outside any room, so its row sits in Tabs.' + (leaves(sp.tree).some(isChat) ? ' The room in it shows what it showed last.' : ''))
+          }
+        } else if (isChat(id)) {
+          if (roomOn(id)) {
+            s.box = id
+            say('That room is already on screen. The cursor goes into its message box.')
+          } else {
+            s.cur = id
+            s.part = null
+            say(roomMsg(id))
+          }
+        } else if (T[id].o) {
+          // a room's thing: select its tab. The row and the tab are two ways to the same thing.
+          const c = T[id].o
+          const p = partOf(c, id)
+          const same = p.sel === id && roomOn(c)
+          p.sel = id
+          flash = id
+          if (!roomOn(c)) {
+            s.cur = c
+            s.part = null
+          }
+          say(same ? q(id) + ' is already on screen. It flashes so the eye finds it, and the cursor goes into it.' : 'The tab ' + q(id) + ' is selected in the room of ' + q(c) + '. Its row in the sidebar and its tab are the same thing. Click either.')
+        } else if (parts().includes(id)) {
+          flash = id
+          say(s.cur === id ? q(id) + ' is already on screen.' : q(id) + ' is a part of the split on screen. The split stays. The pane flashes so the eye finds it, and the cursor goes into it.')
+        } else {
+          s.cur = id
+          s.part = null
+          say(q(id) + ' is yours. It fills the screen.')
+        }
+        seen()
+        render()
+      }
+
+      function join(tree, id, side) {
+        const dir = side === 'left' || side === 'right' ? 'h' : 'v'
+        const first = side === 'left' || side === 'top'
+        if (typeof tree !== 'string' && tree.dir === dir) return { dir, kids: first ? [id, ...tree.kids] : [...tree.kids, id] }
+        return { dir, kids: first ? [id, tree] : [tree, id] }
+      }
+
+      // One entry for drag to a side, "Show too", "Beside" and ⌥-click. WHAT you add decides the kind:
+      // a tab of a room that is on screen gets its own part in that room (inside).
+      // Anything else makes a split (outside). The two never mix.
+      function add(id, side) {
+        s.box = null
+        if (!T[id]) return
+        const o = T[id].o
+        if (o && roomOn(o)) return ownPart(o, id, side || 'right')
+        if (o) {
+          // another room's tab: its whole room comes, with that tab selected
+          partOf(o, id).sel = id
+          return outside(o, side || 'right', id)
+        }
+        outside(id, side || 'right')
+      }
+
+      /* ---------- inside a room: tabs and parts ---------- */
+      function pull(c, id) {
+        const r = R[c]
+        const p = partOf(c, id)
+        const i = p.tabs.indexOf(id)
+        p.tabs.splice(i, 1)
+        if (p.sel === id) p.sel = p.tabs[Math.max(0, i - 1)]
+        if (!p.tabs.length) r.parts = r.parts.filter((x) => x !== p)
+      }
+      function ownPart(c, id, side) {
+        const r = R[c]
+        const from = partOf(c, id)
+        if (from.tabs.length === 1) return say(r.parts.length === 1 ? q(id) + ' is the only tab of this room. There is nothing to put beside it.' : q(id) + ' already has its own part.'), render()
+        if (r.parts.length >= 3) return say('A room has three parts at most. Put one back first.'), render()
+        if (r.parts.length === 1) r.dir = side === 'left' || side === 'right' ? 'h' : 'v'
+        pull(c, id)
+        const p = { id: 'p' + ++seq, tabs: [id], sel: id }
+        if (side === 'left' || side === 'top') r.parts.unshift(p)
+        else r.parts.push(p)
+        flash = id
+        seen()
+        say(q(id) + ' now has its own part in the room of ' + q(c) + ', with its own tab row. In the sidebar it sits in its own group under the chat. There is no split row: this is inside the room.')
+        render()
+      }
+      function moveTab(c, id, pid) {
+        const to = R[c].parts.find((p) => p.id === pid)
+        if (partOf(c, id) === to) return say(q(id) + ' is already in this part.'), render()
+        pull(c, id)
+        to.tabs.push(id)
+        to.sel = id
+        flash = id
+        seen()
+        say(q(id) + ' moved to the other part of the room. In the sidebar its row moved to that group.' + (R[c].parts.length === 1 ? ' The part it left was empty, so it is gone.' : ''))
+        render()
+      }
+      function putBack(c, pid) {
+        const r = R[c]
+        const i = r.parts.findIndex((p) => p.id === pid)
+        if (i < 1) return
+        r.parts[i - 1].tabs.push(...r.parts[i].tabs)
+        r.parts.splice(i, 1)
+        say('Put back. The tabs joined the part before. Nothing was closed. In the sidebar the thin line between the groups is gone.')
+        render()
+      }
+
+      /* ---------- outside rooms: splits ---------- */
+      function outside(id, side, via) {
+        const sp = split(s.cur)
+        const roomWasOn = parts().some(isChat)
+        const why = via
+          ? ' ' + q(via) + ' is a tab of the room ' + q(id) + (roomWasOn ? ', so it cannot become a tab of another room this way. Its whole room opened beside.' : ', so its whole room came with it.')
+          : !isChat(id) && roomWasOn
+            ? ' ' + q(id) + ' is yours. It did not become a tab of the room, and it stays in Tabs.'
+            : ''
+        if (sp) {
+          if (leaves(sp.tree).includes(id)) return say(q(id) + ' is already a part of this split.'), render()
+          if (leaves(sp.tree).length >= 4) return say('A split holds four parts at most. Unsplit first.'), render()
+          sp.tree = join(sp.tree, id, side)
+          s.part = id
+          say(q(id) + ' joined the split. The split row in Tabs now reads "' + splitName(sp) + '".' + why)
+        } else {
+          if (id === s.cur) return say('That is already on screen.'), render()
+          const n = { id: 's' + ++seq, tree: join(s.cur, id, side) }
+          s.splits.unshift(n)
+          s.cur = n.id
+          s.part = id
+          say('You made a split. It is one new row at the top of Tabs: "' + splitName(n) + '".' + why)
+        }
+        seen()
+        render()
+      }
+      function unsplit(spId) {
+        const sp = split(spId)
+        s.box = null
+        s.splits = s.splits.filter((x) => x !== sp)
+        if (s.cur === spId) {
+          const ls = leaves(sp.tree)
+          s.cur = ls.includes(s.part) ? s.part : ls[0]
+          s.part = null
+        }
+        say('Unsplit. The split row is gone. Nothing was closed, and no room changed inside. The screen shows ' + q(s.cur) + '.')
+        seen()
+        render()
+      }
+      function agent() {
+        const a = AGENT[s.step]
+        if (!a) return say('No more agent pages in this demo. Press Reset to start again.')
+        s.step++
+        T[a.id] = { n: a.n, k: a.k, o: a.o, url: a.url }
+        // a new tab at the end of the room's first part. Not selected, so the screen does not change.
+        R[a.o].parts[0].tabs.push(a.id)
+        s.dots[a.id] = true
+        s.opened[a.o].push(a.id)
+        say('The agent of ' + q(a.o) + ' opened "' + a.n + '". It joined that room as a new tab at the end. It is not selected. The tab and its row have a blue dot. The screen did not change.')
+        render()
+      }
+
+      /* ---------- sidebar ---------- */
+      const cls = (o) => (o === 'A' ? 'ca' : o === 'B' ? 'cb' : '')
+      const dotHtml = (id) => (s.dots[id] ? '<span class="dot" title="New. An agent opened it."></span>' : '')
+      function rowHtml(id, kid) {
+        const t = T[id]
+        let btn = ''
+        if (t.o && roomOn(t.o)) {
+          if (partOf(t.o, id).tabs.length > 1) btn = '<button class="mini" data-act="add" title="Give this tab its own part in the room (or ⌥-click the row)">Show too</button>'
+        } else if (!parts().includes(id)) btn = '<button class="mini" data-act="add" title="Open beside what is showing, as a split (or ⌥-click the row)">' + I.h + '&nbsp;Beside</button>'
+        return (
+          '<div class="row ' + (kid ? 'kid ' : '') + (t.k === 'chat' ? 'chat ' : '') + (hiRow(id) ? 'on' : '') + '" draggable="true" data-id="' + id + '">' +
+          '<span class="' + (t.k === 'chat' ? cls(id) : '') + '" style="display:inline-flex">' + I[t.k] + '</span>' +
+          '<span class="lab">' + esc(t.n) + '</span>' + dotHtml(id) + btn + '</div>'
+        )
+      }
+      function splitRowHtml(sp) {
+        return (
+          '<div class="row split ' + (s.cur === sp.id ? 'on' : '') + '" data-split="' + sp.id + '" title="Split: ' + esc(splitName(sp)) + '. It is outside any room. Click to show it.">' +
+          I[sp.tree.dir] + '<span class="lab">' + esc(splitName(sp)) + '</span>' +
+          '<button class="mini" data-act="unsplit" title="Remove this split. Nothing closes.">Unsplit</button></div>'
+        )
+      }
+      // a room's rows match its tabs: same flat order, grouped by part with a thin line between
+      function roomRowsHtml(c) {
+        return R[c].parts
+          .map((p, i) => (i ? '<div class="partsep" title="The next part of this room\'s right side"></div>' : '') + p.tabs.map((id) => rowHtml(id, true)).join(''))
+          .join('')
+      }
+      function renderSide() {
+        document.getElementById('side').innerHTML =
+          '<div class="start">Start a task, open a URL or file…</div>' +
+          '<div class="sec">Tabs</div>' + s.splits.map(splitRowHtml).join('') + tabs.map((id) => rowHtml(id, false)).join('') +
+          '<div class="sec">Chats</div>' + chats.map((c) => rowHtml(c, false) + roomRowsHtml(c)).join('')
+      }
+
+      /* ---------- screen ---------- */
+      function bodyHtml(id) {
+        const t = T[id]
+        if (t.k === 'term') return '<div class="body term"><pre>' + esc(TERM[id] || '~/shop % ') + '</pre></div>'
+        return (
+          '<div class="body"><div class="url">' + esc(t.url || '') + '</div><h2>' + esc(t.n) + '</h2>' +
+          '<div class="sk" style="width:82%"></div><div class="sk" style="width:64%"></div><div class="sk" style="width:74%"></div><div class="sk" style="width:40%"></div></div>'
+        )
+      }
+      // one of your own things: a pane with the quiet head
+      function paneHtml(id, yours) {
+        return (
+          '<div class="pane ' + (flash === id ? 'flash' : '') + '" data-top="' + id + '">' +
+          '<div class="head">' + I[T[id].k] + '<b>' + esc(nm(id)) + '</b>' + (yours ? '<span class="own">· yours</span>' : '') + '</div>' + bodyHtml(id) + '</div>'
+        )
+      }
+      function convHtml(c, mode) {
+        const [me, reply] = TALK[c]
+        const opened = s.opened[c]
+          .map((x) => '<div class="opened">' + I[T[x].k] + 'Opened ' + esc(nm(x)) + ' · <a data-act="show" data-id="' + x + '">Show</a></div>')
+          .join('')
+        return (
+          '<div class="conv pane ' + mode + '">' +
+          '<div class="head"><span class="' + cls(c) + '" style="display:inline-flex">' + I.chat + '</span><b>' + esc(nm(c)) + '</b><span class="grow"></span>' +
+          (mode === 'sidecol' ? '<button class="hbtn" data-act="hide" data-id="' + c + '" title="Hide the chat (⌘\\). The tabs get the whole room.">Hide chat</button>' : '') +
+          '</div><div class="talk"><div class="me">' + esc(me) + '</div><div>' + esc(reply) + '</div>' + opened + '</div>' +
+          '<div class="boxwrap"><div class="box ' + (mode === 'alone' || s.box === c ? 'cursor' : '') + '">Ask anything…</div></div></div>'
+        )
+      }
+      const ZL = {
+        zin: [['left', 'New part, on the left'], ['right', 'New part, on the right'], ['top', 'New part, above'], ['bottom', 'New part, below']],
+        zout: [['left', 'Split: on the left'], ['right', 'Split: on the right'], ['top', 'Split: above'], ['bottom', 'Split: below']]
+      }
+      function zonesHtml(kind, c) {
+        const room = c ? ' data-room="' + c + '"' : ''
+        return (
+          ZL[kind].map(([z, label]) => '<div class="zone ' + kind + ' ' + z + '" data-zone="' + z + '"' + room + '>' + label + '</div>').join('') +
+          '<div class="tip ' + kind + '"' + room + '>' + (kind === 'zin' ? 'Drop on a tab row to move it there, or on a side for a new part' : 'Drop on an edge to make a split') + '</div>'
+        )
+      }
+      // one part of a room's right side: its own tab row, and the selected tab under it
+      function partHtml(c, p, i) {
+        return (
+          '<div class="part ' + (flash && p.sel === flash ? 'flash' : '') + '">' +
+          '<div class="tabrow" data-room="' + c + '" data-part="' + p.id + '">' +
+          p.tabs.map((id) => '<div class="tab ' + (p.sel === id ? 'sel' : '') + '" draggable="true" data-tab="' + id + '">' + I[T[id].k] + '<span>' + esc(nm(id)) + '</span>' + dotHtml(id) + '</div>').join('') +
+          '<span class="grow"></span>' +
+          (i ? '<button class="hbtn" data-act="putback" data-room="' + c + '" data-id="' + p.id + '" title="Join these tabs with the part before. Nothing closes.">Put back</button>' : '') +
+          '</div>' + bodyHtml(p.sel) + '</div>'
+        )
+      }
+      function roomHtml(c) {
+        const r = R[c]
+        if (!roomTabs(c).length) return convHtml(c, 'alone')
+        return (
+          '<div class="room" data-top="' + c + '">' +
+          (r.hidden
+            ? '<button class="rail ' + cls(c) + '" data-act="unhide" data-id="' + c + '" title="Show chat: ' + esc(nm(c)) + ' (⌘\\)">' + I.chat + '</button>'
+            : convHtml(c, 'sidecol')) +
+          '<div class="things ' + r.dir + '">' + r.parts.map((p, i) => partHtml(c, p, i)).join('') + zonesHtml('zin', c) + '</div></div>'
+        )
+      }
+      // outside rooms: separate cards with a gap between them
+      function outNode(n) {
+        if (typeof n === 'string') return isChat(n) ? roomHtml(n) : paneHtml(n, true)
+        return '<div class="sp out ' + n.dir + '">' + n.kids.map(outNode).join('') + '</div>'
+      }
+      function render() {
+        renderSide()
+        const sp = split(s.cur)
+        document.getElementById('screen').innerHTML = (sp ? outNode(sp.tree) : isChat(s.cur) ? roomHtml(s.cur) : paneHtml(s.cur, false)) + zonesHtml('zout')
+        flash = null
+      }
+
+      /* ---------- events ---------- */
+      const side = document.getElementById('side')
+      const screen = document.getElementById('screen')
+      side.addEventListener('click', (e) => {
+        const act = e.target.closest('[data-act]')
+        const row = e.target.closest('.row')
+        if (!row) return
+        if (row.dataset.split) return act ? unsplit(row.dataset.split) : show(row.dataset.split)
+        if (act || e.altKey) return add(row.dataset.id)
+        show(row.dataset.id)
+      })
+      // hovering a split row softly marks the rows of its parts
+      side.addEventListener('mouseover', (e) => {
+        const row = e.target.closest('[data-split]')
+        side.querySelectorAll('.hint').forEach((r) => r.classList.remove('hint'))
+        if (!row) return
+        leaves(split(row.dataset.split).tree).forEach((id) => {
+          const r = side.querySelector('[data-id="' + id + '"]')
+          if (r) r.classList.add('hint')
+        })
+      })
+      side.addEventListener('mouseleave', () => side.querySelectorAll('.hint').forEach((r) => r.classList.remove('hint')))
+      // rows and tabs both drag
+      document.addEventListener('dragstart', (e) => {
+        const el = e.target.closest ? e.target.closest('.row[data-id], .tab[data-tab]') : null
+        if (!el) return
+        drag = el.dataset.id || el.dataset.tab
+        e.dataTransfer.setData('text/plain', drag)
+        e.dataTransfer.effectAllowed = 'move'
+        // A tab of a room that is on screen can only move inside that room: light the room.
+        // Anything else can only make a split: light the edges of the whole screen.
+        const o = T[drag].o
+        let sel = '.zout'
+        if (o && roomOn(o)) {
+          const r = R[o]
+          const room = '[data-room="' + o + '"]'
+          const sides = r.parts.length >= 3 ? [] : r.parts.length === 1 ? ['left', 'right', 'top', 'bottom'] : r.dir === 'h' ? ['left', 'right'] : ['top', 'bottom']
+          sel = ['.tip.zin' + room, ...sides.map((z) => '.zin.' + z + room)].join(',')
+        }
+        // wait one tick: changing the page inside dragstart can cancel the drag
+        setTimeout(() => drag && document.querySelectorAll(sel).forEach((z) => z.classList.add('live')), 0)
+      })
+      function dragDone() {
+        drag = null
+        document.querySelectorAll('.live, .hot').forEach((z) => z.classList.remove('live', 'hot'))
+      }
+      document.addEventListener('dragend', dragDone)
+      // where a drop would land: a tab row of the tab's own room, or a lit side
+      function dropTarget(e) {
+        if (!drag) return null
+        const o = T[drag].o
+        const row = o && roomOn(o) && document.elementsFromPoint(e.clientX, e.clientY).find((el) => el.classList.contains('tabrow') && el.dataset.room === o)
+        return row || e.target.closest('.zone.live')
+      }
+      screen.addEventListener('dragover', (e) => {
+        const z = dropTarget(e)
+        screen.querySelectorAll('.hot').forEach((x) => x !== z && x.classList.remove('hot'))
+        if (!z) return
+        e.preventDefault()
+        z.classList.add('hot')
+      })
+      screen.addEventListener('drop', (e) => {
+        const z = dropTarget(e)
+        if (!z) return
+        e.preventDefault()
+        const id = drag
+        dragDone()
+        if (z.classList.contains('tabrow')) moveTab(z.dataset.room, id, z.dataset.part)
+        else add(id, z.dataset.zone)
+      })
+      screen.addEventListener('click', (e) => {
+        const act = e.target.closest('[data-act]')
+        if (act) {
+          const id = act.dataset.id
+          const a = act.dataset.act
+          if (a === 'putback') return putBack(act.dataset.room, id)
+          if (a === 'show') return show(id)
+          R[id].hidden = a === 'hide'
+          say(a === 'hide' ? 'The chat is hidden. The tabs have the whole room. The slim button on the left brings the chat back.' : 'The chat is back on the left.')
+          return render()
+        }
+        const tab = e.target.closest('[data-tab]')
+        if (tab) return show(tab.dataset.tab)
+        const part = e.target.closest('[data-top]')
+        if (part) s.part = part.dataset.top
+      })
+      document.getElementById('agentBtn').addEventListener('click', agent)
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        reset()
+        render()
+      })
+
+      reset()
+      render()
+    </script>
+  </body>
+</html>

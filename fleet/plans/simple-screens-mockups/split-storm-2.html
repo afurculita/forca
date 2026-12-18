@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Split storm 2: a split is its own thing</title>
+<style>
+:root{--bg:#f1f0ec;--side:#f7f6f3;--line:#e3e1da;--ink:#24231e;--text:#3d3b35;--mute:#8a877e;--acc:#4f56c9;--accsoft:#ecedfb;--blue:#3b82f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 20px 48px}
+h1{font-size:19px;margin:0 0 4px;color:var(--ink);font-weight:650}
+.lead{margin:0 0 16px;color:#6b6860;max-width:820px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;background:#e6e4de;border-radius:9px;padding:3px}
+.seg button{border:0;background:transparent;padding:6px 13px;border-radius:7px;font:inherit;font-size:13px;color:#57544c;cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.scene{margin-left:auto;display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute)}
+.scene button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 10px;font:inherit;font-size:12px;color:#57544c;cursor:pointer}
+.scene button:hover{background:#faf9f6}
+button:focus-visible,.row:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+
+/* the mock app */
+.app{display:grid;grid-template-columns:288px 1fr;height:600px;background:#e9e8e3;border:1px solid #d8d6ce;border-radius:12px;overflow:hidden;box-shadow:0 8px 30px rgba(40,38,30,.08)}
+.side{background:var(--side);border-right:1px solid var(--line);overflow:auto;padding:10px 0 14px;user-select:none}
+.proj{display:flex;align-items:center;gap:8px;padding:2px 14px 8px;font-weight:600;color:var(--ink);font-size:13px}
+.proj i{width:18px;height:18px;border-radius:5px;background:#e2574c;display:inline-block}
+.start{margin:0 10px 8px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#a19e95;font-size:12px}
+.sec{padding:11px 16px 4px;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:#9b988f;font-weight:600}
+.row{display:flex;align-items:center;gap:7px;height:27px;padding:0 8px;margin:1px 8px;border-radius:7px;font-size:12.5px;color:var(--text);cursor:pointer;border:1px solid transparent;position:relative}
+.row svg{flex:none;color:#8b887f}
+.row:hover{background:#edece7}
+.row.dead{cursor:default}.row.dead:hover{background:transparent}
+.row.hl{background:#fff;border-color:#d7d6f2;box-shadow:0 1px 2px rgba(40,40,90,.08);color:var(--ink);font-weight:550}
+.row.hl::before{content:"";position:absolute;left:-5px;top:6px;bottom:6px;width:3px;border-radius:2px;background:var(--acc)}
+.row.hl svg{color:var(--acc)}
+.row.hl2{background:#fdfdff;border-color:#e3e2f3}
+.row.part{background:#eeeef6}
+.row.part.cur{color:var(--ink);font-weight:550}
+.row.sub{margin-left:30px;height:24px;font-size:12px;color:#5f5c55}
+.row.sub.shown{color:var(--ink);font-weight:550}
+.nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--blue);flex:none}
+.pair{flex:1;min-width:0;display:flex;gap:5px}
+.pair span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pair i{font-style:normal;color:#b3b0a6;flex:none}
+.mini{display:none;flex:none;border:1px solid #d9d7cf;background:#fff;border-radius:6px;padding:1px 7px;font:inherit;font-size:11px;font-weight:400;color:#57544c;cursor:pointer}
+.mini:hover{border-color:var(--acc);color:var(--acc)}
+.row:hover .mini,.card:hover .chead .mini{display:inline-block}
+/* variant 2: one line */
+.linewrap{position:relative;margin:0 0 2px}
+.cnt{flex:none;border:0;background:#e6e4de;border-radius:9px;padding:1px 7px;font:inherit;font-size:11px;color:#57544c;cursor:pointer}
+.cnt:hover{background:#dad8d0}
+.menu{position:absolute;left:8px;right:8px;top:30px;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 8px 24px rgba(40,38,30,.14);padding:4px 0;z-index:5}
+.menu .row{margin:1px 4px}
+/* variant 3: partner tag */
+.chip{display:inline-flex;align-items:center;gap:4px;max-width:118px;height:18px;padding:0 6px;border-radius:9px;background:#e9e8e2;color:#6a675f;font-size:11px;font-weight:400;flex:none}
+.chip svg{width:11px;height:11px;color:inherit}
+.chip:hover{background:#dddbd3}
+.chip.on{background:var(--accsoft);color:var(--acc)}
+.chip .cn{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip .x{display:none;padding:0 1px;font-size:13px;line-height:1}
+.row:hover .chip .x{display:inline}
+.more{flex:none;font-size:11px;color:var(--mute)}
+
+/* the screen */
+.screen{display:flex;gap:10px;padding:10px;min-width:0}
+.card{flex:1;min-width:0;background:#fff;border:1px solid #dcdad2;border-radius:10px;display:flex;flex-direction:column;overflow:hidden}
+.card.room{flex:1.7}
+.chead{display:flex;align-items:center;gap:7px;height:32px;padding:0 10px;border-bottom:1px solid #eceae4;font-size:12.5px;color:#7a776e;flex:none}
+.chead b{font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chead .sp{flex:1}
+.chead svg{flex:none}
+.tag{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#a29f96;border:1px solid #e3e1da;border-radius:5px;padding:0 5px}
+.card.focus{border-color:#c9c8ee}
+.card.focus .chead{color:var(--ink)}
+.card.focus .chead svg{color:var(--acc)}
+.card.flash{animation:ring 1.1s ease-out}
+.card.flash .chead{animation:head 1.1s ease-out}
+@keyframes ring{0%{box-shadow:0 0 0 4px rgba(79,86,201,.5)}100%{box-shadow:0 0 0 4px rgba(79,86,201,0)}}
+@keyframes head{0%{background:#dfe1fa}100%{background:#fff}}
+@media (prefers-reduced-motion:reduce){.card.flash,.card.flash .chead{animation-duration:.01s}}
+.body{flex:1;min-height:0;padding:16px;overflow:hidden}
+.pg h3{margin:0 0 10px;font-size:17px;color:var(--ink)}
+.ln{height:8px;border-radius:4px;background:#efede8;margin:0 0 9px}
+.search{margin:44px auto 0;max-width:300px;text-align:center}
+.search div{font-size:24px;color:#6f6c64;letter-spacing:-.02em;margin-bottom:12px}
+.search p{border:1px solid #dcdad2;border-radius:18px;height:32px;margin:0}
+.term{font:11.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#4a4841;white-space:pre-wrap}
+.rbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(120px,.8fr) 1.2fr}
+.conv{border-right:1px solid #eceae4;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.bub{align-self:flex-end;background:#f2f1ec;border-radius:10px;padding:7px 10px;font-size:12px;max-width:92%}
+.rep{font-size:12px;color:#5f5c55}
+.inp{margin-top:auto;border:1px solid #dcdad2;border-radius:10px;padding:8px 10px;font-size:12px;color:#a19e95}
+.rthing{display:flex;flex-direction:column;min-width:0}
+.rhead{display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;font-size:12px;color:#6f6c64;border-bottom:1px solid #eceae4}
+.say{margin:10px 2px 0;font-size:12.5px;color:#6b6860;min-height:20px}
+.say b{color:var(--ink);font-weight:600}
+
+/* notes */
+.notes{margin-top:22px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.note{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.note h4{margin:0 0 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#9b988f}
+.note p{margin:0;font-size:13px}
+.vname{margin:22px 0 0;font-size:16px;color:var(--ink);font-weight:650}
+.vone{margin:2px 0 0;color:#6b6860}
+@media (max-width:900px){.notes{grid-template-columns:1fr}.app{grid-template-columns:240px 1fr}.scene{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>A split outside a room, shown as its own thing</h1>
+  <p class="lead">Three ways the sidebar can show a split. The scene is the same in each. Rows click. Hover a row for <b>Beside</b> (make a split) and <b>Unsplit</b>. Keys 1, 2, 3 switch the variant.</p>
+  <div class="bar">
+    <div class="seg" id="seg" role="tablist" aria-label="Variant"></div>
+    <div class="scene">Scene:
+      <button data-act="reset">Start again</button>
+      <button data-act="third">Add a third split</button>
+      <button data-act="none">No splits</button>
+    </div>
+  </div>
+  <div class="app" id="app">
+    <div class="side" id="side"></div>
+    <div class="screen" id="screen"></div>
+  </div>
+  <p class="say" id="say"></p>
+  <div id="notes"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+function svg(d){return '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';}
+var I={
+  term:svg('<rect x="2" y="3" width="12" height="10" rx="2"/><path d="M5 7l2 1.5L5 10M8.5 10.5H11"/>'),
+  page:svg('<circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12"/>'),
+  chat:svg('<path d="M8 2v3M8 11v3M2 8h3M11 8h3M4 4l2 2M10 10l2 2M12 4l-2 2M6 10l-2 2"/>'),
+  split:svg('<rect x="2" y="3" width="12" height="10" rx="2"/><path d="M8 3v10"/>'),
+  folder:svg('<path d="M2 5a1 1 0 011-1h3l1.5 1.5H13a1 1 0 011 1V12a1 1 0 01-1 1H3a1 1 0 01-1-1z"/>')
+};
+var TABS=[
+  {id:'term1',name:'Terminal 1',kind:'term',text:'~/shop-web % git status\nOn branch main\nnothing to commit'},
+  {id:'db',name:'db shell',kind:'term',text:'shop=# select count(*) from orders;\n count\n-------\n  1284'},
+  {id:'staging',name:'Staging site',kind:'page'},
+  {id:'stripe',name:'Stripe API docs',kind:'page'},
+  {id:'google',name:'google.com',kind:'page'}
+];
+var CHATS=[
+  {id:'fix',name:'Fix the checkout bug',ask:'Fix the checkout bug where the total ignores the coupon',things:[
+    {id:'dev',name:'dev server',kind:'term',text:'$ npm run dev\nready on localhost:5173'},
+    {id:'unit',name:'unit tests',kind:'term',text:'$ npm test\n12 passed, 1 failed: coupon.test.ts'},
+    {id:'checkout',name:'Checkout',kind:'page'},
+    {id:'pr',name:'PR #142',kind:'page',dot:1},
+    {id:'sentry',name:'Sentry 881',kind:'page',dot:1}]},
+  {id:'notes',name:'Write the release notes',ask:'Write the release notes for 2.4',things:[
+    {id:'build',name:'notes build',kind:'term',text:'$ npm run notes\nbuilt CHANGELOG.md',dot:1},
+    {id:'changelog',name:'Changelog draft',kind:'page'}]}
+];
+var VARIANTS=[
+ {n:1,name:'Side by side shelf',one:'Each split is one combined row. The rows sit in a small section of their own, above Tabs.',
+  looks:'A small section named "Side by side" sits above Tabs. Each split is one row that names its parts: "google.com | Fix the checkout bug". The rows of the parts stay where they are. While a split is on screen, its parts get a faint tint.',
+  use:'Make: drag a row to an edge of the screen, or press Beside on a row. Bring back: click the split row. Undo: Unsplit on the split row or on a pane. Nothing closes.',
+  many:'One row for each split. Three splits cost three rows and one small heading.',
+  good:'A split is a thing with a row, like everything else, so one click brings it back. It sits under no owner, so google.com never looks like a part of the room. All splits are in view at once.',
+  bad:'One more section while splits exist. Long names get cut. A thing is named twice: once in its own row, once in the split row.',
+  calm:'The section is gone. The sidebar looks exactly like today.'},
+ {n:2,name:'One screen line',one:'One line under the Start box names the split you used last. A small count opens the others.',
+  looks:'One line under the Start box. It names the split you used last. It is highlighted when that split is on screen. A small "+1" opens a short list of the other splits.',
+  use:'Make: the same as variant 1. Bring back: click the line, or press "+1" and pick. Undo: Unsplit on the line, in the list, or on a pane.',
+  many:'Still one line. The other splits wait behind "+2".',
+  good:'It never grows. The lists stay untouched. It works like a "back to my split" button, which is what a short-lived split needs.',
+  bad:'The other splits hide behind a click. The text of the line changes when you switch, so it is not a fixed target. "+1" needs to be learned.',
+  calm:'The line is gone. Nothing is left over.'},
+ {n:3,name:'Partner tag',one:'No new row. A row that is part of a split carries a small tag with its partner’s name.',
+  looks:'No new row and no new section. A row that is part of a split carries a small tag with the name of its partner. google.com says "Fix the checkout bug". The chat says "google.com".',
+  use:'Make: the same as variant 1. Bring back: click the tag. Clicking the row itself shows the thing alone. Undo: the small x on the tag, or Unsplit on a pane.',
+  many:'Four to six rows carry a tag. A thing that is in two splits shows one tag and "+1".',
+  good:'No extra rows. You look at the thing and you see who it is paired with.',
+  bad:'Each split shows twice, once on each part. There is no one place that lists the splits. A "google.com" tag on the chat row can read as "google.com is in this room", which is the mistake to avoid. This is the closest to marks on rows.',
+  calm:'No tags. The sidebar looks exactly like today.'}
+];
+
+function fresh(){return {splits:[{id:'s1',parts:['tab:google','room:fix']},{id:'s2',parts:['tab:staging','tab:db']}],
+  screen:{split:'s1'},focus:'room:fix',last:'s1',show:{fix:'checkout',notes:'changelog'},flash:null,menu:false,n:2,
+  say:'On screen: the split <b>google.com | Fix the checkout bug</b>. Saved, off screen: <b>Staging site | db shell</b>.'};}
+var V=1,S=fresh();
+
+function info(ref){var p=ref.split(':');if(p[0]==='tab'){var t=TABS.filter(function(x){return x.id===p[1];})[0];return {name:t.name,icon:I[t.kind],kind:'tab',t:t};}
+  var c=CHATS.filter(function(x){return x.id===p[1];})[0];return {name:c.name,icon:I.chat,kind:'room',c:c};}
+function getSplit(id){return S.splits.filter(function(s){return s.id===id;})[0]||null;}
+function onRefs(){return S.screen.split?getSplit(S.screen.split).parts:[S.screen.one];}
+function label(s){return info(s.parts[0]).name+' | '+info(s.parts[1]).name;}
+function pair(s){return '<span class="pair"><span>'+info(s.parts[0]).name+'</span><i>|</i><span>'+info(s.parts[1]).name+'</span></span>';}
+
+/* ---------- actions ---------- */
+function showRef(ref){
+  if(onRefs().indexOf(ref)>=0){S.focus=ref;if(S.screen.split){S.flash=ref;S.say='<b>'+info(ref).name+'</b> is already on screen in the split. The split stays. Its pane lights up.';}return;}
+  S.screen={one:ref};S.focus=ref;
+  S.say='<b>'+info(ref).name+'</b> fills the screen.'+(S.splits.length?' The splits are kept. They wait off screen.':'');
+}
+function showSplit(id){var s=getSplit(id);if(!s)return;S.screen={split:id};S.last=id;if(s.parts.indexOf(S.focus)<0)S.focus=s.parts[0];
+  S.say='The split <b>'+label(s)+'</b> is back on screen, as you left it.';}
+function unsplit(id){var s=getSplit(id);if(!s)return;S.splits=S.splits.filter(function(x){return x.id!==id;});
+  if(S.screen.split===id){var keep=s.parts.indexOf(S.focus)>=0?S.focus:s.parts[0];S.screen={one:keep};S.focus=keep;}
+  if(S.last===id)S.last=S.splits.length?S.splits[0].id:null;
+  S.say='Unsplit <b>'+label(s)+'</b>. Nothing closed. Both rows are still in their lists.';}
+function beside(ref){var base=S.focus;if(base===ref)return;
+  var s=S.splits.filter(function(x){return x.parts.indexOf(base)>=0&&x.parts.indexOf(ref)>=0;})[0];
+  if(!s){s={id:'s'+(++S.n),parts:[base,ref]};S.splits.push(s);}
+  S.screen={split:s.id};S.last=s.id;S.focus=ref;S.flash=ref;
+  S.say='New split: <b>'+label(s)+'</b>. Each part stays listed under its owner.';}
+function act(a,d){
+  if(a!=='menu')S.menu=false;
+  if(a==='show')showRef(d.ref);
+  else if(a==='thing'){S.show[d.chat]=d.id;var r='room:'+d.chat,was=onRefs().indexOf(r)>=0;showRef(r);
+    if(was){S.flash=r;S.say='<b>'+d.name+'</b> shows inside its room. The room keeps its place on screen.';}}
+  else if(a==='split')showSplit(d.id);
+  else if(a==='unsplit')unsplit(d.id);
+  else if(a==='beside')beside(d.ref);
+  else if(a==='focus'){if(S.focus!==d.ref){S.focus=d.ref;}}
+  else if(a==='menu')S.menu=!S.menu;
+  else if(a==='variant'){V=+d.v;}
+  else if(a==='reset')S=fresh();
+  else if(a==='none'){S.splits=[];S.last=null;if(S.screen.split){S.screen={one:S.focus};}S.say='No split exists. Look for what is left of the idea in the sidebar.';}
+  else if(a==='third'){var has=S.splits.some(function(x){return x.parts.indexOf('tab:term1')>=0&&x.parts.indexOf('tab:stripe')>=0;});
+    if(!has)S.splits.push({id:'s'+(++S.n),parts:['tab:term1','tab:stripe']});S.say='A third split is saved, off screen: <b>Terminal 1 | Stripe API docs</b>.';}
+  render();
+}
+
+/* ---------- sidebar ---------- */
+function unsplitBtn(id){return '<button class="mini" data-act="unsplit" data-id="'+id+'" title="Undo this split. Nothing closes.">Unsplit</button>';}
+function splitRow(s,cls){var on=S.screen.split===s.id;
+  return '<div class="row srow'+(cls||'')+(on?' hl':'')+'" tabindex="0" data-act="split" data-id="'+s.id+'" title="'+(on?'On screen now':'Bring this split back')+'">'+I.split+pair(s)+unsplitBtn(s.id)+'</div>';}
+function chips(ref){var mine=S.splits.filter(function(s){return s.parts.indexOf(ref)>=0;});if(!mine.length)return '';
+  mine.sort(function(a,b){return (b.id===S.screen.split)-(a.id===S.screen.split);});
+  var s=mine[0],other=info(s.parts[0]===ref?s.parts[1]:s.parts[0]).name;
+  return '<span class="chip'+(S.screen.split===s.id?' on':'')+'" data-act="split" data-id="'+s.id+'" title="Show '+info(ref).name+' beside '+other+'">'+I.split+'<span class="cn">'+other+'</span><span class="x" data-act="unsplit" data-id="'+s.id+'" title="Unsplit">×</span></span>'+(mine.length>1?'<span class="more">+'+(mine.length-1)+'</span>':'');}
+function row(ref){var i=info(ref),on=onRefs().indexOf(ref)>=0,cls='row',extra='';
+  if(on){if(!S.screen.split)cls+=' hl';else if(V===3)cls+=(ref===S.focus?' hl':' hl2');else cls+=' part'+(ref===S.focus?' cur':'');}
+  if(V===3)extra+=chips(ref);
+  if(!on&&!(V===3&&extra))extra+='<button class="mini" data-act="beside" data-ref="'+ref+'" title="Show this beside what is on screen">Beside</button>';
+  return '<div class="'+cls+'" tabindex="0" data-act="show" data-ref="'+ref+'">'+i.icon+'<span class="nm">'+i.name+'</span>'+extra+'</div>';}
+function thingRow(c,th){var on=onRefs().indexOf('room:'+c.id)>=0&&S.show[c.id]===th.id;
+  return '<div class="row sub'+(on?' shown':'')+'" tabindex="0" data-act="thing" data-chat="'+c.id+'" data-id="'+th.id+'" data-name="'+th.name+'">'+I[th.kind]+'<span class="nm">'+th.name+'</span>'+(th.dot?'<span class="dot" title="Opened by the agent. Not seen yet."></span>':'')+'</div>';}
+function line(){if(!S.splits.length)return '';
+  var s=getSplit(S.screen.split||S.last)||S.splits[0],others=S.splits.filter(function(x){return x!==s;}),on=S.screen.split===s.id;
+  var h='<div class="linewrap"><div class="row srow'+(on?' hl':'')+'" tabindex="0" data-act="split" data-id="'+s.id+'" title="'+(on?'On screen now':'Bring this split back')+'">'+I.split+pair(s)+unsplitBtn(s.id)+
+    (others.length?'<button class="cnt" data-act="menu" title="Other splits" aria-expanded="'+S.menu+'">+'+others.length+'</button>':'')+'</div>';
+  if(S.menu&&others.length)h+='<div class="menu">'+others.map(function(o){return splitRow(o);}).join('')+'</div>';
+  return h+'</div>';}
+function sidebar(){
+  var h='<div class="proj"><i></i>shop-web</div><div class="start">Start a task, open a URL or file…</div>';
+  if(V===2)h+=line();
+  if(V===1&&S.splits.length)h+='<div class="sec">Side by side</div>'+S.splits.map(function(s){return splitRow(s);}).join('');
+  h+='<div class="sec">Tabs</div>'+TABS.map(function(t){return row('tab:'+t.id);}).join('');
+  h+='<div class="sec">Chats</div>'+CHATS.map(function(c){return row('room:'+c.id)+c.things.map(function(th){return thingRow(c,th);}).join('');}).join('');
+  h+='<div class="sec">Folders</div><div class="row dead">'+I.folder+'<span class="nm">shop-web</span></div>';
+  return h;}
+
+/* ---------- screen ---------- */
+function content(x){
+  if(x.kind==='term')return '<div class="body term">'+x.text+'</div>';
+  if(x.id==='google')return '<div class="body"><div class="search"><div>google.com</div><p></p></div></div>';
+  return '<div class="body pg"><h3>'+x.name+'</h3><p class="ln" style="width:82%"></p><p class="ln" style="width:64%"></p><p class="ln" style="width:74%"></p><p class="ln" style="width:40%"></p></div>';}
+function card(ref,split){var i=info(ref),cls='card '+i.kind+(split&&ref===S.focus?' focus':'')+(S.flash===ref?' flash':''),body;
+  if(i.kind==='tab')body=content(i.t);
+  else{var c=i.c,th=c.things.filter(function(t){return t.id===S.show[c.id];})[0];
+    body='<div class="rbody"><div class="conv"><div class="bub">'+c.ask+'</div><div class="rep">Working on it. I opened '+c.things.length+' things in this room.</div><div class="inp">Ask anything…</div></div>'+
+      '<div class="rthing"><div class="rhead">'+I[th.kind]+th.name+'</div>'+content(th)+'</div></div>';}
+  return '<div class="'+cls+'" data-act="focus" data-ref="'+ref+'"><div class="chead">'+i.icon+'<b>'+i.name+'</b>'+(i.kind==='room'?'<span class="tag">room</span>':'')+'<span class="sp"></span>'+
+    (split?unsplitBtn(S.screen.split):'')+'</div>'+body+'</div>';}
+
+/* ---------- notes ---------- */
+function notes(){var v=VARIANTS[V-1];
+  function n(t,x){return '<div class="note"><h4>'+t+'</h4><p>'+x+'</p></div>';}
+  return '<p class="vname">Variant '+v.n+': '+v.name+'</p><p class="vone">'+v.one+'</p><div class="notes">'+
+    n('How it looks',v.looks)+n('Make, bring back, undo',v.use)+n('With two or three splits',v.many)+
+    n('Good',v.good)+n('Not so good',v.bad)+n('When no split exists',v.calm)+'</div>';}
+
+function render(){
+  document.getElementById('seg').innerHTML=VARIANTS.map(function(v){return '<button role="tab" aria-selected="'+(v.n===V)+'" class="'+(v.n===V?'on':'')+'" data-act="variant" data-v="'+v.n+'">'+v.n+'. '+v.name+'</button>';}).join('');
+  document.getElementById('side').innerHTML=sidebar();
+  document.getElementById('screen').innerHTML=onRefs().map(function(r){return card(r,!!S.screen.split);}).join('');
+  document.getElementById('say').innerHTML=S.say||'';
+  document.getElementById('notes').innerHTML=notes();
+  S.flash=null;
+}
+document.addEventListener('click',function(e){var el=e.target.closest('[data-act]');
+  if(!el){if(S.menu){S.menu=false;render();}return;}
+  act(el.getAttribute('data-act'),el.dataset);});
+document.addEventListener('keydown',function(e){
+  if(e.target.closest('input,textarea'))return;
+  if(e.key==='1'||e.key==='2'||e.key==='3'){act('variant',{v:e.key});return;}
+  if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('row')&&e.target.dataset.act){e.preventDefault();act(e.target.dataset.act,e.target.dataset);}
+  if(e.key==='Escape'&&S.menu){S.menu=false;render();}});
+render();
+})();
+</script>
+</body>
+</html>

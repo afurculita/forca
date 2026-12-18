@@ -1,6 +1,7 @@
 # Plan: split the screen into areas, and a sidebar that shows them
 
-Status: proposal 2026-12-18. Design only, nothing built. Waiting for the owner's pick.
+Status: rejected 2026-12-18 ("it makes the whole interface about splits"). Replaced by
+`simple-screens.md`.
 
 Mockup: `fleet/plans/splits-redesign-mockups/index.html`. Open it in a browser. It shows the same
 busy session in three designs, and every row and button works. When this text and the mockup
