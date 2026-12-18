@@ -37325,6 +37325,7 @@
       "pickerHint": "Quick answers use the model and effort. Fast and Ultracode apply when an agent starts."
     },
     "sidebarWork": {
+      "unknownFeature": "Unknown feature",
       "hidePhases": "Hide phases",
       "showPhases": "Show phases",
       "openGoal": "Open the goal page",
@@ -38537,6 +38538,16 @@
       "errorHttps": "Use an address that starts with https://.",
       "signInPlaceholder": "https://sign-in.example.com",
       "relayPlaceholder": "https://relay.example.com"
+    },
+    "goalPlace": {
+      "kind": "Kind",
+      "plan": "Plan",
+      "feature": "Feature",
+      "featureOf": "Feature it builds",
+      "noFeature": "No feature",
+      "builds": "Builds the feature",
+      "plans": "Plans in this feature:",
+      "noPlans": "A feature. Its own tasks and the tasks of its plans count here."
     },
     "localKeys": {
       "saved": "Task keys now look like {{key}}. Old keys still work: {{older}}.",
