@@ -178,6 +178,7 @@ test('frame grabs, the ⌥-hover card and the playlist summary', async ({ orcaPa
     // ⌥ over a related video: a card, with that video read in a hidden page and summed up.
     expect(loads('fixture0002')).toBe(0)
     await inPage(orcaPage, 'fixture0001', `document.querySelector('#related').scrollIntoView()`)
+    // ast-grep-ignore: test-no-real-time-wait -- the late scroll event clears the hover card, so let it land before hovering
     await orcaPage.waitForTimeout(400)
     await inPage(
       orcaPage,

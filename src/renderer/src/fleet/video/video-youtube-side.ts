@@ -62,7 +62,7 @@ function toGuestSide(raw: unknown): GuestSide | null {
   if (!raw || typeof raw !== 'object') {
     return null
   }
-  const value = raw as Partial<Record<keyof GuestSide, unknown>>
+  const value: Partial<Record<keyof GuestSide, unknown>> = Object.fromEntries(Object.entries(raw))
   const num = (field: unknown): number =>
     typeof field === 'number' && Number.isFinite(field) ? field : 0
   return {

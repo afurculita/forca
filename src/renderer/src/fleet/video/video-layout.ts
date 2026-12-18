@@ -33,8 +33,8 @@ function write(key: string, value: unknown): void {
 
 function readSpot(): VideoFloatSpot {
   const saved = read(FLOAT_KEY)
-  if (saved && typeof saved === 'object') {
-    const { right, bottom } = saved as Partial<VideoFloatSpot>
+  if (saved && typeof saved === 'object' && 'right' in saved && 'bottom' in saved) {
+    const { right, bottom } = saved
     if (typeof right === 'number' && typeof bottom === 'number' && right >= 0 && bottom >= 0) {
       return { right, bottom }
     }

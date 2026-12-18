@@ -28,7 +28,8 @@ function spotStyle(
 
 /** Drags the card or pill by its spot from the shell's right and bottom edges. */
 function startDrag(event: React.PointerEvent<HTMLElement>, moved: () => void): void {
-  if (event.button !== 0 || (event.target as HTMLElement).closest('[data-video-no-drag]')) {
+  const target = event.target
+  if (event.button !== 0 || (target instanceof Element && target.closest('[data-video-no-drag]'))) {
     return
   }
   const element = event.currentTarget.closest<HTMLElement>('[data-video-float]')

@@ -3,6 +3,7 @@
 // follows the video on screen; below the video; or as a card floating over the page. The panel's
 // "Move to" menu and Settings › Video switch it.
 import { useAppStore } from '@/store/index'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { useVideoSettings, type VideoPlace } from './video-settings'
 
 /** The right sidebar tab that holds the video tools. */
@@ -15,7 +16,10 @@ export function videoSidebarShown(): boolean {
 }
 
 export function useVideoSidebarShown(): boolean {
-  return useAppStore((s) => s.rightSidebarOpen && s.rightSidebarEffectiveTab === VIDEO_SIDEBAR_TAB)
+  return useAppStoreFields(
+    ['rightSidebarOpen', 'rightSidebarEffectiveTab'],
+    (s) => s.rightSidebarOpen && s.rightSidebarEffectiveTab === VIDEO_SIDEBAR_TAB
+  )
 }
 
 export function showVideoSidebar(): void {

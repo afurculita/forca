@@ -38,9 +38,8 @@ export function usePageShell(pageId: string): {
     if (!shell) {
       return
     }
-    const measure = (): void => setHeight(shell.clientHeight)
-    measure()
-    const observer = new ResizeObserver(measure)
+    // The observer also reports the size it starts with.
+    const observer = new ResizeObserver(([entry]) => setHeight(entry.target.clientHeight))
     observer.observe(shell)
     return () => observer.disconnect()
   }, [shell])
