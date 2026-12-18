@@ -18,6 +18,7 @@ export const SITE_RECIPE_IDS = [
   'lobsters',
   'stackexchange',
   'discourse',
+  'google',
   'general'
 ] as const
 
@@ -91,8 +92,15 @@ export function siteRecipeIdFor(host: string): Exclude<SiteRecipeId, 'general'> 
   if (DISCOURSE_HOST.test(host)) {
     return 'discourse'
   }
+  // Google Search on any country domain (google.com, google.ro, google.co.uk); the page script acts
+  // only on /search (fleet/plans/essential-sites.md, step 3).
+  if (GOOGLE_HOST.test(host)) {
+    return 'google'
+  }
   return null
 }
+
+const GOOGLE_HOST = /^(www\.)?google\.[a-z]{2,3}(\.[a-z]{2})?$/
 
 /** The theme CSS for a page at `url`; '' for none. */
 export function siteThemeCssFor(table: SiteThemeTable, url: string): string {

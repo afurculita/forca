@@ -5,6 +5,8 @@
 import { READING_THEMES } from '../reading-theme'
 import { hackerNewsCss } from './hn/hn-css'
 import { HN_TOOL_DEFAULTS } from './hn/hn-guest-types'
+import { googleCss } from './google/google-css'
+import { GOOGLE_TOOL_DEFAULTS } from './google/google-guest-types'
 import type { SiteLook } from './site-look'
 import { discourseCss, fontRule, lobstersCss, stackExchangeCss } from './site-recipes-more'
 import {
@@ -16,8 +18,15 @@ export type { SiteRecipeId }
 
 export type SiteRecipe = {
   id: SiteRecipeId
-  /** Which look settings the recipe can honor. */
-  supports: { width: boolean; colors: boolean; fold: boolean; poster: boolean; tools: boolean }
+  /** Which look settings the recipe can honor. `text: false`: no size or font (tools only). */
+  supports: {
+    width: boolean
+    colors: boolean
+    fold: boolean
+    poster: boolean
+    tools: boolean
+    text?: boolean
+  }
   defaults: SiteLook
   css: (look: SiteLook) => string
 }
@@ -69,6 +78,22 @@ function generalCss(look: SiteLook): string {
 }
 
 export const SITE_RECIPES: Record<SiteRecipeId, SiteRecipe> = {
+  // Google Search keeps its own look (decided 2026-12-18); the recipe carries only the tools
+  // (fleet/plans/essential-sites.md, step 3).
+  google: {
+    id: 'google',
+    supports: { width: false, colors: false, fold: false, poster: false, tools: true, text: false },
+    defaults: {
+      size: 16,
+      font: 'site',
+      width: 'site',
+      colors: 'site',
+      fold: 0,
+      markPoster: false,
+      extras: { ...GOOGLE_TOOL_DEFAULTS }
+    },
+    css: () => googleCss()
+  },
   hackernews: {
     id: 'hackernews',
     supports: { width: true, colors: true, fold: true, poster: true, tools: true },

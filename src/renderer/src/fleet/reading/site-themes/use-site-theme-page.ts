@@ -8,6 +8,11 @@ import { openUrlInSplit } from '../../browser/new-tab/new-tab-open'
 import { HN_TOOL_DEFAULTS, type HnOptions } from './hn/hn-guest-types'
 import { hackerNewsScript, readHnMessage } from './hn/hn-script'
 import { hnWords } from './hn/hn-words'
+import { GOOGLE_TOOL_DEFAULTS, type GoogleOptions } from './google/google-guest-types'
+import { hiddenSiteList, useGoogleHiddenSites } from './google/google-hidden-sites'
+import { onGooglePageMessage } from './google/google-page'
+import { googleScript } from './google/google-script'
+import { googleWords } from './google/google-words'
 import { bindSiteTheme } from './site-theme-binding'
 import { ensureSiteThemeSync } from './site-theme-sync'
 import { useSiteTheme } from './site-theme-state'
@@ -41,9 +46,24 @@ export function useSiteThemePage(pageId: string, url: string): void {
           words: hnWords(t)
         }
       : null
-  const script = options ? hackerNewsScript(options) : ''
-  const undo = options ? hackerNewsScript({ ...options, off: true }) : ''
-  const onMessage = options ? onHackerNewsMessage : undefined
+  // Google Search: keys, hidden sites and peek (fleet/plans/essential-sites.md, step 3).
+  const hiddenSites = useGoogleHiddenSites((state) => state.sites)
+  const google: GoogleOptions | null =
+    theme?.recipe.id === 'google'
+      ? {
+          off: false,
+          tools: { ...GOOGLE_TOOL_DEFAULTS, ...theme.look.extras },
+          hidden: hiddenSiteList(hiddenSites),
+          words: googleWords(t)
+        }
+      : null
+  const script = options ? hackerNewsScript(options) : google ? googleScript(google) : ''
+  const undo = options
+    ? hackerNewsScript({ ...options, off: true })
+    : google
+      ? googleScript({ ...google, off: true })
+      : ''
+  const onMessage = options ? onHackerNewsMessage : google ? onGooglePageMessage : undefined
 
   useEffect(() => {
     ensureSiteThemeSync()

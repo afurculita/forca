@@ -38936,6 +38936,19 @@
         "toolReply": "Reply and edit in place",
         "toolCode": "Show `backticks` as code",
         "tools": "Hacker News tools"
+      },
+      "google": {
+        "hid": "Hid {{site}}",
+        "undo": "Undo",
+        "hiddenCount": "{{count}} results from hidden sites",
+        "show": "Show",
+        "hideSite": "Hide {{site}} from results",
+        "toolKeys": "Keys (j, k, Enter, ⌘Enter, x, space)",
+        "toolHideSites": "Hide sites from results",
+        "toolPeek": "Peek at a result beside the results",
+        "tools": "Google Search tools",
+        "hiddenSites": "Hidden sites",
+        "unhide": "Show again"
       }
     },
     "roomStats": {
