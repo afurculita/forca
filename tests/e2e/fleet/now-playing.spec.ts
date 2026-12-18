@@ -62,10 +62,13 @@ function serve(): Promise<Server> {
       return
     }
     response.setHeader('content-type', 'text/html')
+    const url = request.url ?? ''
     response.end(
-      (request.url ?? '').startsWith('/plain')
+      url.startsWith('/plain')
         ? '<!doctype html><title>Plain Fixture</title><p>quiet</p>'
-        : PAGE
+        : url.startsWith('/episode')
+          ? PAGE.replace('Tone Fixture Song', 'Episode 212')
+          : PAGE
     )
   })
   return new Promise((resolve) => server.listen(PORT, '127.0.0.1', () => resolve(server)))
@@ -159,6 +162,28 @@ test('a playing page shows in now playing and Forca can pause, seek and speed it
     server.close()
   }
 })
+
+/** Runs a script in the test page whose address starts with this path. */
+function inPage(orca: Page, pathStart: string, script: string): Promise<unknown> {
+  return orca.evaluate(
+    async ({ prefix, code }): Promise<unknown> => {
+      const webview = Array.from(document.querySelectorAll<Electron.WebviewTag>('webview')).find(
+        (candidate) => {
+          try {
+            return new URL(candidate.getURL()).pathname.startsWith(prefix)
+          } catch {
+            return false
+          }
+        }
+      )
+      if (!webview) {
+        throw new Error(`no page at ${prefix}`)
+      }
+      return webview.executeJavaScript(code, true)
+    },
+    { prefix: pathStart, code: script }
+  )
+}
 
 test('the rail shows what plays; its card pauses it and a click opens the page', async ({
   orcaPage
@@ -306,9 +331,9 @@ test('⌥⇧⌘P opens the sound pill over all apps; it pauses, and its title op
       await mini.screenshot({ path: path.join(SCREENSHOTS, 'mini-player-pill.png') })
     }
 
-    await pill.getByRole('button', { name: 'Pause' }).click()
+    await pill.getByRole('button', { name: 'Pause', exact: true }).click()
     await expect.poll(() => inTone(orcaPage, "document.getElementById('tone').paused")).toBe(true)
-    await expect(pill.getByRole('button', { name: 'Play' })).toBeVisible()
+    await expect(pill.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
 
     // The title opens the space and page, and the mini player closes.
     await orcaPage.evaluate(() => {
@@ -410,4 +435,107 @@ test('the video bar shows chapters and the ⋯ menu, and its buttons reach main'
   const closed = mini.waitForEvent('close')
   await bar.getByRole('button', { name: 'Close the mini player' }).click()
   await closed
+})
+
+test('music and podcasts get their own cards, the Focus sound shares them, and two at once stack', async ({
+  orcaPage
+}) => {
+  const server = await serve()
+  const popover = orcaPage.locator('[data-forca-focus-popover]')
+  try {
+    await waitForSessionReady(orcaPage)
+    await orcaPage.evaluate(() =>
+      window.__store!.getState().updateSettings({ experimentalAppRail: true })
+    )
+    const rail = orcaPage.locator('[data-now-playing-rail]')
+    const stack = orcaPage.locator('[data-now-playing-stack]')
+    const ducked = (): Promise<string | null> =>
+      orcaPage.evaluate(() => document.documentElement.dataset.forcaFocusDucked ?? null)
+    const focusSound = (): Promise<string | null> =>
+      orcaPage.evaluate(() => document.documentElement.dataset.forcaFocusSound ?? null)
+
+    // A focus session with Rain: the Focus sound has its card in the same place (2C).
+    await orcaPage.locator('[data-forca-focus-pill="idle"]').click()
+    await popover.locator('[data-forca-focus-mood="deep"]').click()
+    await popover.locator('[data-forca-focus-sound="rain"]').click()
+    await popover.locator('[data-forca-focus-begin]').click()
+    await expect.poll(focusSound).toBe('rain')
+    await orcaPage.keyboard.press('Escape')
+    await expect(rail).toBeVisible({ timeout: 15_000 })
+    await rail.hover()
+    const focusCard = stack.locator('[data-now-playing-focus]')
+    await expect(focusCard).toBeVisible()
+    await expect(focusCard).toContainText('Rain')
+    await expect(focusCard).toContainText('min left')
+    await focusCard.getByRole('button', { name: 'Pause', exact: true }).click()
+    await expect.poll(focusSound).toBeNull()
+    await focusCard.getByRole('button', { name: 'Play', exact: true }).click()
+    await expect.poll(focusSound).toBe('rain')
+    await orcaPage.mouse.move(0, 0)
+
+    // Music first, then a podcast episode: the newest sound is on top, Rain goes down.
+    const openTab = (url: string): Promise<void> =>
+      orcaPage.evaluate((target) => {
+        const state = window.__store!.getState()
+        state.createBrowserTab(state.activeWorktreeId ?? '', target, {
+          browserRuntimeEnvironmentId: null
+        })
+      }, url)
+    for (const where of ['/music', '/episode']) {
+      await openTab(`${base}${where}`)
+      await expect
+        .poll(() => inPage(orcaPage, where, 'document.readyState').catch(() => null), {
+          timeout: 20_000
+        })
+        .toBe('complete')
+      await inPage(orcaPage, where, "document.getElementById('tone').play().then(() => true)")
+      await expect
+        .poll(async () =>
+          (await entries(orcaPage)).some(
+            (entry) =>
+              !entry.paused &&
+              entry.title === (where === '/music' ? 'Tone Fixture Song' : 'Episode 212')
+          )
+        )
+        .toBe(true)
+    }
+    await expect.poll(ducked, { timeout: 15_000 }).toBe('true')
+
+    await rail.hover()
+    const card = stack.locator('[data-now-playing-card]')
+    await expect(card).toHaveAttribute('data-now-playing-shape', 'podcast')
+    await expect(card).toContainText('Episode 212')
+    await expect(card).toContainText('min left')
+    await expect(card.getByRole('button', { name: 'Back 15 seconds' })).toBeVisible()
+    await expect(card.getByRole('button', { name: 'Forward 30 seconds' })).toBeVisible()
+    await card.locator('[data-now-playing-speed]').click()
+    await expect
+      .poll(() => inPage(orcaPage, '/episode', "document.getElementById('tone').playbackRate"))
+      .toBe(1.25)
+    const peek = stack.locator('[data-now-playing-peek]')
+    await expect(peek).toContainText('Tone Fixture Song')
+    if (SCREENSHOTS) {
+      await orcaPage.screenshot({ path: path.join(SCREENSHOTS, 'now-playing-stack-podcast.png') })
+    }
+
+    // A click on the edge behind flips to the music card.
+    await peek.click()
+    await expect(card).toHaveAttribute('data-now-playing-shape', 'music')
+    await expect(card).toContainText('Tone Fixture Song')
+    if (SCREENSHOTS) {
+      await orcaPage.screenshot({ path: path.join(SCREENSHOTS, 'now-playing-stack-music.png') })
+    }
+    await orcaPage.mouse.move(0, 0)
+
+    // Both stop: Rain comes back up.
+    await inPage(orcaPage, '/music', "document.getElementById('tone').pause()")
+    await inPage(orcaPage, '/episode', "document.getElementById('tone').pause()")
+    await expect.poll(ducked, { timeout: 15_000 }).toBe('false')
+  } finally {
+    server.close()
+    if (await orcaPage.locator('[data-forca-focus-pill="focus"]').count()) {
+      await orcaPage.locator('[data-forca-focus-pill="focus"]').click()
+      await popover.locator('[data-forca-focus-end]').click()
+    }
+  }
 })

@@ -1,14 +1,18 @@
 // Forca fork: plays the session's sound during its focus time (fleet/plans/focus-tools.md, step 5).
 // Every window runs this, but a Web Lock lets only one of them play at a time; when that window
 // closes, the next one takes over. The sound fades in and out, and stops for the break. One timer
-// waits for the focus time to end; nothing ticks.
+// waits for the focus time to end; nothing ticks. While a page plays video or sound, the Focus
+// sound goes down, and comes back when it stops (fleet/plans/media-player.md, step 5, 2C).
 import {
   focusEndsAt,
   focusPhaseAt,
   type FocusSound
 } from '../../../../shared/fleet/focus/focus-session'
+import { useNowPlaying } from '../now-playing/now-playing-store'
+import type { NowPlayingEntry } from '../now-playing/now-playing-model'
 import { focusNoise } from './focus-noise'
 import { useFocus } from './focus-store'
+import { useFocusSoundPause } from './focus-sound-pause'
 
 const LOCK = 'forca.focus.sound'
 const LOOP_SECONDS = 12
@@ -16,15 +20,26 @@ const FADE_SECONDS = 1.2
 
 type Playing = { sound: Exclude<FocusSound, 'off'>; source: AudioBufferSourceNode; gain: GainNode }
 
+/** How loud the Focus sound stays while a page plays: a quarter. */
+const DUCKED = 0.25
+
 /** The volume slider is a loudness feel, not a raw gain: low settings stay quiet. */
-function gainFor(volume: number): number {
-  return volume * volume * 0.6
+function gainFor(volume: number, ducked: boolean): number {
+  return volume * volume * 0.6 * (ducked ? DUCKED : 1)
+}
+
+/** A page plays (not paused) right now. */
+export function pagePlays(byPage: Record<string, NowPlayingEntry>): boolean {
+  return Object.values(byPage).some((entry) => !entry.paused && !entry.ended)
 }
 
 /** What should play now, or null. */
 function wanted(now: number): Exclude<FocusSound, 'off'> | null {
   const { session } = useFocus.getState()
   if (!session || session.sound === 'off' || focusPhaseAt(session, now) !== 'focus') {
+    return null
+  }
+  if (useFocusSoundPause.getState().pausedFor === session.id) {
     return null
   }
   return session.sound
@@ -57,13 +72,18 @@ export function startFocusSoundPlayer(): () => void {
     source.stop(context.currentTime + FADE_SECONDS)
     playing = null
     mark(null)
+    delete document.documentElement.dataset.forcaFocusDucked
   }
 
   const play = (sound: Exclude<FocusSound, 'off'>): void => {
     const volume = useFocus.getState().volume
+    const ducked = pagePlays(useNowPlaying.getState().byPage)
+    // For tests and the inspector: whether the sound is turned down for a page.
+    document.documentElement.dataset.forcaFocusDucked = ducked ? 'true' : 'false'
     if (playing?.sound === sound) {
       if (context) {
-        playing.gain.gain.setTargetAtTime(gainFor(volume), context.currentTime, 0.1)
+        // Slower when ducking, so the sound fades under the page instead of cutting out.
+        playing.gain.gain.setTargetAtTime(gainFor(volume, ducked), context.currentTime, 0.4)
       }
       return
     }
@@ -81,7 +101,7 @@ export function startFocusSoundPlayer(): () => void {
     source.loop = true
     const gain = context.createGain()
     gain.gain.value = 0
-    gain.gain.setTargetAtTime(gainFor(volume), context.currentTime, FADE_SECONDS / 4)
+    gain.gain.setTargetAtTime(gainFor(volume, ducked), context.currentTime, FADE_SECONDS / 4)
     source.connect(gain).connect(context.destination)
     source.start()
     void context.resume().catch(() => undefined)
@@ -145,8 +165,19 @@ export function startFocusSoundPlayer(): () => void {
       sync()
     }
   })
+  const stopPause = useFocusSoundPause.subscribe(sync)
+  let ducked = pagePlays(useNowPlaying.getState().byPage)
+  const stopDuck = useNowPlaying.subscribe((state) => {
+    const next = pagePlays(state.byPage)
+    if (next !== ducked) {
+      ducked = next
+      sync()
+    }
+  })
   return () => {
     stop()
+    stopPause()
+    stopDuck()
     if (timer !== null) {
       clearTimeout(timer)
     }

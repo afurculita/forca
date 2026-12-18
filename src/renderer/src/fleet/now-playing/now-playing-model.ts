@@ -200,3 +200,98 @@ export function pagesToRead(args: {
   }
   return [...pages]
 }
+
+/** How the card is shaped (media-player.md, step 5): video, music, or spoken audio. */
+export type NowPlayingShape = 'video' | 'music' | 'podcast'
+
+const PODCAST_HOSTS = [
+  'podcasts.apple.com',
+  'overcast.fm',
+  'pocketcasts.com',
+  'castbox.fm',
+  'podbean.com',
+  'podcasts.google.com',
+  'podcastaddict.com',
+  'castro.fm'
+]
+
+/** Spoken audio runs long and has no next track; music is short or has one. */
+const LONG_AUDIO_SECONDS = 20 * 60
+
+function urlParts(url: string): { host: string; path: string } {
+  try {
+    const parsed = new URL(url)
+    return { host: parsed.hostname.replace(/^www\./, ''), path: parsed.pathname }
+  } catch {
+    return { host: '', path: '' }
+  }
+}
+
+export function nowPlayingShape(
+  entry: Pick<NowPlayingEntry, 'kind' | 'url' | 'duration' | 'actions'>
+): NowPlayingShape {
+  if (entry.kind === 'video') {
+    return 'video'
+  }
+  const { host, path } = urlParts(entry.url)
+  if (PODCAST_HOSTS.some((name) => host === name || host.endsWith(`.${name}`))) {
+    return 'podcast'
+  }
+  if (/\/(episode|episodes|podcast|podcasts|show)(\/|$)/.test(path)) {
+    return 'podcast'
+  }
+  const hasTracks = entry.actions.includes('nexttrack') || entry.actions.includes('previoustrack')
+  if (hasTracks) {
+    return 'music'
+  }
+  // Podcast players set the skip actions; music players set next and previous.
+  if (entry.actions.includes('seekforward') || entry.actions.includes('seekbackward')) {
+    return 'podcast'
+  }
+  return entry.duration !== null && entry.duration >= LONG_AUDIO_SECONDS ? 'podcast' : 'music'
+}
+
+/** The podcast card's speed chip steps through these, then back to 1×. */
+export const PODCAST_RATES = [1, 1.25, 1.5, 1.75, 2] as const
+
+export function nextPodcastRate(rate: number): number {
+  const next = PODCAST_RATES.find((value) => value > rate + 0.01)
+  return next ?? PODCAST_RATES[0]
+}
+
+/** Minutes left, rounded up; null when the length is unknown. */
+export function minutesLeft(entry: Pick<NowPlayingEntry, 'time' | 'duration'>): number | null {
+  if (entry.duration === null) {
+    return null
+  }
+  return Math.max(0, Math.ceil((entry.duration - entry.time) / 60))
+}
+
+/** The stack's keys, newest sound on top; the Focus sound (when it plays) goes last. */
+export const FOCUS_STACK_KEY = 'focus-sound'
+
+export function stackKeys(
+  byPage: Record<string, NowPlayingEntry>,
+  focusPlaying: boolean
+): string[] {
+  const keys = nowPlayingList(byPage).map((entry) => entry.pageId)
+  return focusPlaying ? [...keys, FOCUS_STACK_KEY] : keys
+}
+
+/** The key the stack shows: the one picked if it is still there, else the top one. */
+export function shownStackKey(keys: readonly string[], picked: string | null): string | null {
+  return picked !== null && keys.includes(picked) ? picked : (keys[0] ?? null)
+}
+
+/** Flips to the next card (or the one before), going round. */
+export function flipStack(
+  keys: readonly string[],
+  current: string | null,
+  step: 1 | -1
+): string | null {
+  if (keys.length === 0) {
+    return null
+  }
+  const index = current === null ? -1 : keys.indexOf(current)
+  return keys[(index + step + keys.length) % keys.length] ?? null
+}

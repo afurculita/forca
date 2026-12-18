@@ -1,30 +1,45 @@
 // Forca fork: the rail's "now playing" picture (fleet/plans/media-player.md, step 2, decided 1b
 // B+A). It shows only while something plays or is paused: the video's picture (or the site's
 // icon) inside a ring that fills as it plays. Hover opens the card with controls; a click opens
-// the space, the tab and the page.
+// the space, the tab and the page. With only a Focus sound playing, it shows that sound and its
+// session's time, and a click opens Focus (step 5, 2C).
 import React from 'react'
+import { CloudRain } from 'lucide-react'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card'
 import { useTranslate } from '@/i18n/use-translate'
+import { focusPhaseProgress } from '../../../../shared/fleet/focus/focus-session'
+import { useFocus } from '../focus/focus-store'
+import { useFocusNow } from '../focus/use-focus-now'
 import { playedFraction, topNowPlaying } from './now-playing-model'
 import { openNowPlaying } from './now-playing-open'
 import { useNowPlaying } from './now-playing-store'
-import { NowPlayingCard } from './NowPlayingCard'
+import { NowPlayingStack } from './NowPlayingStack'
+import { useFocusSoundNow } from './FocusSoundCard'
 import { NowPlayingPicture } from './NowPlayingPicture'
 import './now-playing.css'
 
 const RING_RADIUS = 12.5
+
+function openFocus(): boolean {
+  useFocus.getState().setPopoverOpen(true)
+  return true
+}
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS
 
 export function ForcaNowPlayingRailButton(): React.JSX.Element | null {
   const t = useTranslate()
   const byPage = useNowPlaying((state) => state.byPage)
   const entry = React.useMemo(() => topNowPlaying(byPage), [byPage])
+  const focus = useFocusSoundNow()
+  const now = useFocusNow()
   const [open, setOpen] = React.useState(false)
-  if (!entry) {
+  if (!entry && !focus) {
     return null
   }
-  const picture = entry.artwork ?? entry.faviconUrl
-  const title = entry.title || entry.url
+  const picture = entry ? (entry.artwork ?? entry.faviconUrl) : null
+  const title = entry ? entry.title || entry.url : t('fleet.nowPlaying.focusSound', 'Focus sound')
+  const paused = entry ? entry.paused : (focus?.paused ?? false)
+  const played = entry ? playedFraction(entry) : focus ? focusPhaseProgress(focus.session, now) : 0
   return (
     <HoverCard open={open} onOpenChange={setOpen} openDelay={120} closeDelay={250}>
       <HoverCardTrigger asChild>
@@ -33,15 +48,15 @@ export function ForcaNowPlayingRailButton(): React.JSX.Element | null {
           // Why the rail attribute: arrow keys move through the rail's buttons by it.
           data-app-rail-item="nowPlaying"
           data-now-playing-rail
-          data-paused={entry.paused ? 'true' : 'false'}
+          data-paused={paused ? 'true' : 'false'}
           tabIndex={-1}
           aria-label={
-            entry.paused
+            paused
               ? t('fleet.nowPlaying.railPaused', 'Paused: {{title}}. Open it', { title })
               : t('fleet.nowPlaying.railPlaying', 'Playing: {{title}}. Open it', { title })
           }
           onClick={() => {
-            if (openNowPlaying(entry)) {
+            if (entry ? openNowPlaying(entry) : openFocus()) {
               setOpen(false)
             }
           }}
@@ -56,18 +71,22 @@ export function ForcaNowPlayingRailButton(): React.JSX.Element | null {
               cy="14"
               r={RING_RADIUS}
               strokeDasharray={RING_LENGTH}
-              strokeDashoffset={RING_LENGTH * (1 - playedFraction(entry))}
+              strokeDashoffset={RING_LENGTH * (1 - played)}
             />
           </svg>
-          <NowPlayingPicture
-            src={picture}
-            className="size-[19px] rounded-full object-cover"
-            iconSize={13}
-          />
+          {entry ? (
+            <NowPlayingPicture
+              src={picture}
+              className="size-[19px] rounded-full object-cover"
+              iconSize={13}
+            />
+          ) : (
+            <CloudRain size={13} aria-hidden />
+          )}
         </button>
       </HoverCardTrigger>
       <HoverCardContent side="right" align="end" className="w-72">
-        <NowPlayingCard entry={entry} onOpened={() => setOpen(false)} />
+        <NowPlayingStack onOpened={() => setOpen(false)} />
       </HoverCardContent>
     </HoverCard>
   )
