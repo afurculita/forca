@@ -6,6 +6,8 @@ import { useAppStoreFields } from '@/store/use-app-store-keys'
 import type { AppState } from '@/store/types'
 import { sidebarSectionVisibility } from '../../sidebar-section-visibility'
 import { selectBotsEnabled } from '@/lib/bots-enabled'
+// Forca fork: with the app rail on, Bots open from the rail instead of the list.
+import { isAppRailOn } from '@/components/app-rail/app-rail-layout'
 import {
   isProjectWindow,
   isSecondaryAppWindow,
@@ -30,12 +32,14 @@ export function selectSidebarCycleOrigin(
 
 /** The sidebar lists Bots, so Projects can be folded; known before the lazy Bots section mounts. */
 export function selectSidebarBotsShown(
-  state: Pick<AppState, 'sidebarBody' | 'settings' | 'orcaProfileAuthStatus'>
+  state: Pick<AppState, 'sidebarBody' | 'settings' | 'orcaProfileAuthStatus'> &
+    Partial<Pick<AppState, 'appRailIntroStage'>>
 ): boolean {
   return (
     !isSecondaryAppWindow() &&
     (state.sidebarBody ?? 'workspaces') !== 'agents' &&
-    sidebarSectionVisibility(state.settings, selectBotsEnabled(state)).bots
+    sidebarSectionVisibility(state.settings, selectBotsEnabled(state)).bots &&
+    !isAppRailOn(state)
   )
 }
 

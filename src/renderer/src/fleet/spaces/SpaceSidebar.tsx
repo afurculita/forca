@@ -137,9 +137,9 @@ export function SpaceSidebar(): React.JSX.Element {
               rows={rows}
               activity={activity}
               now={now}
+              head={FORCA_START_BOX_IN_SIDEBAR ? <SidebarStartBox /> : null}
               top={
                 <>
-                  {FORCA_START_BOX_IN_SIDEBAR ? <SidebarStartBox /> : null}
                   <SpaceFavorites />
                   <UnsortedLinks />
                   {needsYouOn ? (

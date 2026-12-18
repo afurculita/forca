@@ -37349,7 +37349,9 @@
         "settings": "Project Settings",
         "showIn": "Show in {{name}}",
         "copyPath": "Copy Path",
-        "removeFolder": "Remove from Space…"
+        "removeFolder": "Remove from Space…",
+        "newWorkspace": "New Workspace…",
+        "addProject": "Add Project…"
       },
       "peek": {
         "working": "{{count}} working",
@@ -37396,6 +37398,15 @@
         "parents": "Parent workspaces",
         "fold": "Hide child workspaces",
         "unfold": "Show child workspaces"
+      },
+      "head": {
+        "working": "{{count}} working",
+        "needsYou": "{{count}} need you",
+        "done": "{{count}} done today",
+        "menu": "Project menu",
+        "quiet": "No chats running",
+        "showAll": "Show all chats",
+        "showOnly": "Show only these chats"
       }
     },
     "sessionRecap": {
@@ -38968,6 +38979,12 @@
       "splitRight": "Split right",
       "splitUp": "Split up",
       "splitDown": "Split down"
+    },
+    "railTools": {
+      "search": "Search everything",
+      "needYou": "{{count}} need you",
+      "working": "{{count}} working",
+      "bots": "Bots"
     }
   },
   "projectSetup": {

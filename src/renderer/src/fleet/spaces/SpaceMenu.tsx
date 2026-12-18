@@ -4,10 +4,12 @@ import {
   ArrowRight,
   Copy,
   FolderOpen,
+  FolderPlus,
   MessageSquarePlus,
   Palette,
   Pin,
   PinOff,
+  Plus,
   // `Shapes` is lucide-react's own export name; exempted in config/oxlint-anti-slop.json.
   Shapes,
   SlidersHorizontal,
@@ -45,6 +47,7 @@ import { useSpaceRecords } from './space-records-store'
 import type { SpaceInfo } from './space-data'
 import { newChatInSpace, switchToSpace } from './space-actions'
 import { FindIconsDialog } from './icons'
+import { openWorkspaceCreationComposerWithTourHandoff } from '@/components/contextual-tours/workspace-creation-tour-handoff'
 
 function openProjectSettings(repoId: string): void {
   // The same as the project header's Project Settings in the normal sidebar.
@@ -85,6 +88,22 @@ function SpaceMenuItems({
         {t('fleet.spaces.menu.newChat', 'New Chat in Project')}
       </DropdownMenuItem>
       {repo ? <RepoHeaderWindowMenuItems resolvedEntries={windowEntries} /> : null}
+      {/* The sidebar's Workspaces header (New workspace, Add project) is gone in spaces mode. */}
+      <DropdownMenuSeparator />
+      <DropdownMenuItem
+        {...item('new-workspace')}
+        onSelect={() => openWorkspaceCreationComposerWithTourHandoff()}
+      >
+        <Plus />
+        {t('fleet.spaces.menu.newWorkspace', 'New Workspace…')}
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        {...item('add-project')}
+        onSelect={() => useAppStore.getState().openModal('add-repo')}
+      >
+        <FolderPlus />
+        {t('fleet.spaces.menu.addProject', 'Add Project…')}
+      </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem
         data-forca-space-pin={space.id}
@@ -205,7 +224,8 @@ export function SpaceMenu({
   space: SpaceInfo
   spaceIds: readonly SpaceId[]
   className?: string
-  children: React.ReactNode
+  /** A function gets `openBelow`, for a button that opens the menu under itself. */
+  children: React.ReactNode | ((openBelow: (button: HTMLElement) => void) => React.ReactNode)
 }): React.JSX.Element {
   const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null)
   const [windowEntries, setWindowEntries] = useState<readonly ResolvedProjectWindowEntry[] | null>(
@@ -231,9 +251,19 @@ export function SpaceMenu({
         : { x: event.clientX - box.left, y: event.clientY - box.top }
     )
   }
+  const openBelow = (button: HTMLElement): void => {
+    const box = button.closest('[data-forca-space-menu-host]')?.getBoundingClientRect()
+    const at = button.getBoundingClientRect()
+    setWindowEntries(repo ? getProjectHeaderWindowEntries(repo) : null)
+    setAnchor({ x: box ? at.left - box.left : 0, y: box ? at.bottom - box.top + 2 : 0 })
+  }
   return (
-    <div className={cn('relative', className)} onContextMenu={onContextMenu}>
-      {children}
+    <div
+      data-forca-space-menu-host
+      className={cn('relative', className)}
+      onContextMenu={onContextMenu}
+    >
+      {typeof children === 'function' ? children(openBelow) : children}
       {anchor ? (
         <DropdownMenu modal={false} open onOpenChange={(open) => !open && setAnchor(null)}>
           <DropdownMenuTrigger asChild>

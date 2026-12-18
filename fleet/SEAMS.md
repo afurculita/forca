@@ -1113,3 +1113,20 @@ would open, and the five most-used sites once after launch. Code in
 | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | `src/renderer/src/components/browser-pane/assemble-chrome/address-bar/BrowserAddressBar.tsx`      | Import plus `useAddressPreconnect(pageId, selectedValue)` right after `selectedRow`           | Re-add the call wherever upstream computes what Enter opens. |
 | `src/renderer/src/App.tsx`                                                                        | Import plus `{desktop && <ForcaSiteSpeedHost />}` after `<ForcaLiveBuildHost />`              | Put the line back with the other Forca hosts.                |
+
+## Search, Agent Dashboard and Bots on the rail; the space head on top
+
+With the app rail on, Search (the workspace palette), the Agent Dashboard and Bots are rail buttons under Workspaces
+(`src/renderer/src/fleet/rail-tools/ForcaRailTools.tsx`); Bots open as a panel beside the rail. The sidebar drops
+them. In spaces mode the project's name (its menu opens from the arrow), a status line (working, need you, done
+today; each filters Chats) and the Start box sit pinned at the top (`fleet/spaces/SpaceHead.tsx`), and upstream's
+Workspaces header leaves; New Workspace and Add Project move to the project menu. E2E:
+`tests/e2e/fleet/sidebar-rail-tools.spec.ts`.
+
+| Upstream file | Our change |
+| --- | --- |
+| `src/renderer/src/components/app-rail/AppRailButton.tsx` | `'forcaSearch'`, `'forcaDashboard'`, `'forcaBots'` after `'activity'` in `APP_RAIL_ITEM_IDS` |
+| `src/renderer/src/components/app-rail/AppRail.tsx` | `useForcaRailToolIds()` counted in `fixedExtraSlots` and `renderedItems`; `<ForcaRailTools>` after the Activity button |
+| `src/renderer/src/components/sidebar/chrome/SidebarNav.tsx` | Search button `hidden` with the rail on; the Agent Dashboard entry only with the rail off; the row hides when every entry is hidden |
+| `src/renderer/src/components/sidebar/worktree-list/navigation/sidebar-keyboard-cycle-state.ts` | `selectSidebarBotsShown` is false with the rail on (`isAppRailOn`) |
+| `src/renderer/src/components/sidebar/chrome/SidebarHeader.tsx` | Returns null when `useForcaHidesProjectsHeader` says the space head tops the list |
