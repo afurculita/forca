@@ -227,3 +227,71 @@ test('start box: typed text — a URL opens under the view, ⌥Enter starts a ro
     orcaPage.locator('[data-forca-space-chats]').getByText('fix the cookie path').first()
   ).toBeVisible(T)
 })
+
+test('start box: an agent’s options open inside the list, not as a side menu', async ({
+  orcaPage
+}) => {
+  // fleet/plans/start-box-results.md step 5. Launching Claude waits for its terminal.
+  test.setTimeout(120_000)
+  await waitForSessionReady(orcaPage)
+  await turnSpacesOn(orcaPage)
+
+  const box = orcaPage.getByTestId('sidebar-start-box')
+  await expect(box).toBeVisible(T)
+  await box.click()
+  const menu = orcaPage.getByRole('menu').last()
+  await expect(menu).toBeVisible(T)
+  await orcaPage.keyboard.type('claude')
+
+  const configure = menu.getByRole('button', { name: 'Configure Claude' }).first()
+  await expect(configure).toBeVisible(T)
+  const panel = menu.locator('[data-agent-setup-inline]')
+
+  // The › opens the options under the row, inside the menu; no side menu opens.
+  await configure.click()
+  await expect(panel).toBeVisible(T)
+  await expect(configure).toHaveAttribute('aria-expanded', 'true')
+  await expect(orcaPage.locator('[data-slot="dropdown-menu-sub-content"]')).toHaveCount(0)
+  const menuRect = (await menu.boundingBox())!
+  const panelRect = (await panel.boundingBox())!
+  expect(panelRect.x).toBeGreaterThanOrEqual(menuRect.x)
+  expect(panelRect.x + panelRect.width).toBeLessThanOrEqual(menuRect.x + menuRect.width + 1)
+  await expect(panel.getByRole('button', { name: /^Launch/ }).first()).toBeVisible(T)
+  if (process.env.START_BOX_SHOT) {
+    await menu.screenshot({ path: process.env.START_BOX_SHOT })
+  }
+
+  // Focus is inside the options (the model search, or the panel while models load).
+  const focusInPanel = () =>
+    orcaPage.evaluate(() => document.activeElement?.closest('[data-agent-setup-inline]') != null)
+  // Esc closes only the options; the menu stays open with the typed text.
+  await expect.poll(focusInPanel, T).toBe(true)
+  await orcaPage.keyboard.press('Escape')
+  await expect(panel).toBeHidden(T)
+  await expect(menu).toBeVisible()
+  await expect(menu.getByRole('combobox')).toHaveValue('claude')
+
+  // ← on the empty model search closes them too, and typing goes back to the search field.
+  await configure.click()
+  await expect(panel).toBeVisible(T)
+  await expect.poll(focusInPanel, T).toBe(true)
+  await orcaPage.keyboard.press('ArrowLeft')
+  await expect(panel).toBeHidden(T)
+  await expect(menu.getByRole('combobox')).toBeFocused(T)
+
+  // Launch from the options starts Claude in a new tab and closes the box.
+  const tabCount = () =>
+    orcaPage.evaluate(() => {
+      const state = window.__store!.getState()
+      return (state.unifiedTabsByWorktree[state.activeWorktreeId ?? ''] ?? []).length
+    })
+  const before = await tabCount()
+  await configure.click()
+  await expect(panel).toBeVisible(T)
+  await panel
+    .getByRole('button', { name: /^Launch/ })
+    .first()
+    .click()
+  await expect(box).toHaveAttribute('aria-expanded', 'false', T)
+  await expect.poll(tabCount, T).toBe(before + 1)
+})

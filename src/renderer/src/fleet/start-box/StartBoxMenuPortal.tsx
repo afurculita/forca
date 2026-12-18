@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { closeStartBox, noteStartBoxPick, setStartBoxAlt, useStartBox } from './start-box-store'
+import { AgentSetupInlineContext, isInAgentSetupInline } from './agent-setup-inline'
 
 export function StartBoxMenuPortal({
   groupId,
@@ -51,7 +52,12 @@ export function StartBoxMenuPortal({
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Alt') {
         setStartBoxAlt(true)
-      } else if (event.key === 'Enter' && inMenu(event.target)) {
+      } else if (
+        event.key === 'Enter' &&
+        inMenu(event.target) &&
+        // An agent's inline options launch on their own; the search form must not submit.
+        !isInAgentSetupInline(event.target)
+      ) {
         const newRoom = event.altKey || event.metaKey
         noteStartBoxPick(newRoom)
         // ⌥Enter and ⌘Enter start the top result in a new room. The search field's form does not
@@ -110,7 +116,8 @@ export function StartBoxMenuPortal({
         </DropdownMenuTrigger>,
         anchor
       )}
-      {children}
+      {/* Agent options open inline here, not as a side menu (fleet/plans/start-box-results.md). */}
+      <AgentSetupInlineContext.Provider value>{children}</AgentSetupInlineContext.Provider>
     </DropdownMenu>
   )
 }
