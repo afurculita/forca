@@ -12,7 +12,8 @@ export function settingsSectionLink(sectionId: string): string | null {
   if (!page) {
     return null
   }
-  const lone = page.members.length === 1 && page.members[0] === sectionId
-  const url = formatForcaUrl({ kind: 'settings', page: page.id, section: lone ? null : sectionId })
+  // Why: the page's first pane is where a page link lands anyway.
+  const first = page.members[0] === sectionId
+  const url = formatForcaUrl({ kind: 'settings', page: page.id, section: first ? null : sectionId })
   return parseForcaUrl(url) ? url : null
 }

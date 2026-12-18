@@ -1294,3 +1294,12 @@ The menu bar (tray) menu says Forca, lists the chats that need you (a click open
 | `src/renderer/src/store/slices/browser/pages/browser-page-state-actions.ts` | Import, and `setBrowserPageUrl` returns early when `keepsForcaPageAddress(...)` | Re-add the early return, or the blank webview blanks the address. |
 | `src/renderer/src/components/browser-pane/host-guest/lifecycle/browser-page-webview-navigation-handlers.ts` | Import, and the URL commit returns `false` when `keepsForcaPageAddress(...)` | Re-add the check after the Chromium error page check. |
 | `src/renderer/src/components/browser-pane/host-guest/lifecycle/browser-page-webview-loading-handlers.ts` | Import, and the stop-loading update returns `{ loading: false }` when `keepsForcaPageAddress(...)` | Re-add the check after `activeLoadFailureRef.current = null`. |
+
+## forca:// pages as tabs: Settings as one tab (FOR-429, fleet/plans/forca-urls.md step 8)
+
+| Upstream file | Our change | If it conflicts |
+| --- | --- | --- |
+| `src/renderer/src/store/slices/ui/ui-slice-settings-actions.ts` | Import, and `openSettingsPage` returns after `openSettingsInTab()` (a port set by `registerFleetSpaces`) opens or finds the workspace's Settings tab | Re-add the check after `setSettingsSearchQuery('')`; with no workspace on screen Settings still opens full window. |
+| `src/renderer/src/components/settings/Settings.tsx` | Import, and `useSettingsTabAddress(model.activeSectionId)` after `useSettingsNavigationActions` | Re-add the hook call; it does nothing outside a tab. |
+| `src/renderer/src/components/settings/page/use-settings-interaction-controller.ts` | Import, and `closeSettingsPageWithPromptGuard` calls `useCloseSettings(closeSettingsPage)` instead of `closeSettingsPage` | Re-add; in a tab, back and close close the tab. |
+| `src/renderer/src/components/browser-pane/assemble-chrome/browser-page-viewport-overlays.tsx` | `pageId={browserTab.id}` on `<ForcaPageInTab>` (FOR-428 row) | Re-add the prop. |

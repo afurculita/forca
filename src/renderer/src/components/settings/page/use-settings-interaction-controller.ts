@@ -27,6 +27,8 @@ import {
   SETTINGS_TARGET_HIGHLIGHT_MS
 } from '../navigation/settings-navigation-foundations'
 import { cancelPendingSettingsTargetFocus } from '../navigation/settings-target-focus'
+// Forca fork: in a Settings tab, back and close close the tab (fleet/plans/forca-urls.md).
+import { useCloseSettings } from '@/fleet/forca-url/page-tab/settings-tab-context'
 
 const RESOLVED_WRITE_QUEUE = Promise.resolve()
 
@@ -296,12 +298,13 @@ export function useSettingsInteractionController(model: SettingsInteractionModel
     []
   )
 
+  const closeSettingsHere = useCloseSettings(closeSettingsPage)
   const closeSettingsPageWithPromptGuard = useCallback(async (): Promise<void> => {
     if (!(await confirmDiscardSourceControlAiPromptChanges())) {
       return
     }
-    closeSettingsPage()
-  }, [closeSettingsPage, confirmDiscardSourceControlAiPromptChanges])
+    closeSettingsHere()
+  }, [closeSettingsHere, confirmDiscardSourceControlAiPromptChanges])
 
   return {
     compact,
