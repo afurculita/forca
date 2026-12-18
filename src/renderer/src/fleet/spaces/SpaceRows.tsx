@@ -1,16 +1,28 @@
 import React from 'react'
+import { useAppStore } from '@/store'
+import { getStructuredAgentSessionTabsByPaneKey } from '@/components/native-chat/session/status/structured-agent-session-tabs'
 import { CompactAgentRow } from '../session-recap/CompactAgentRowWithRecap'
 import '../browser/sidebar-tabs/active-glass.css'
 import { activateWorktreeAgentPane } from '@/components/sidebar/workspace-card/activity/use-worktree-agent-activation'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 import { ChatRoomTree } from '../chat-rooms/ChatRoomTree'
+import { bringChatOutOfRoomSide } from '../chat-rooms/chat-out-of-room-side'
 import { ChatRoomRootRow } from '../chat-rooms/ChatRoomRootRow'
 import { useIsChatOnScreen } from '../chat-rooms/use-chat-on-screen'
 import { useFoundWorktree } from './space-data'
 import WorktreeContextMenu from '@/components/sidebar/workspace-actions/context-menu/WorktreeContextMenu'
 
 export function openChat(row: DashboardAgentRow, tabId: string, paneKey: string): void {
-  activateWorktreeAgentPane(row.tab.worktreeId, tabId, paneKey)
+  const activate = (): void => activateWorktreeAgentPane(row.tab.worktreeId, tabId, paneKey)
+  // A chat hidden on a room's right side could never come on screen there: it moves out first.
+  // The row names a native chat by its pane key; its tab id is the strip tab's own.
+  const chatTab =
+    getStructuredAgentSessionTabsByPaneKey(useAppStore.getState().unifiedTabsByWorktree).get(
+      paneKey
+    )?.id ?? tabId
+  if (!bringChatOutOfRoomSide(row.tab.worktreeId, chatTab, activate)) {
+    activate()
+  }
 }
 
 export function SectionLabel({ children }: { children: React.ReactNode }): React.JSX.Element {
