@@ -42,6 +42,7 @@ const { FLEET_SITE_SPEED_CHANNELS } = await import('../../../../shared/fleet/sit
 function makeGuest(pageUrl: string) {
   const guest = Object.assign(new EventEmitter(), {
     session: { preconnect: vi.fn() },
+    executeJavaScriptInIsolatedWorld: vi.fn(() => Promise.resolve(true)),
     getType: () => 'webview',
     getURL: () => pageUrl,
     isDestroyed: () => false
@@ -114,6 +115,26 @@ describe('site preconnect', () => {
       ['a', 'b', 'c', 'd', 'e', 'f'].map((n) => `https://${n}.example/`)
     )
     expect(origins(fake.defaultSession.preconnect)).toHaveLength(5)
+  })
+
+  it('adds press-prefetch rules to each new web page, in its own script world', () => {
+    const guest = makeGuest('https://en.wikipedia.org/wiki/Web_browser')
+    fake.appEvents.created?.({}, guest)
+    guest.emit('dom-ready')
+    expect(guest.executeJavaScriptInIsolatedWorld).toHaveBeenCalledTimes(1)
+    const [world, [script]] = guest.executeJavaScriptInIsolatedWorld.mock.calls[0] as unknown as [
+      number,
+      { code: string }[]
+    ]
+    expect(world).toBe(4741)
+    expect(script.code).toContain('speculationrules')
+  })
+
+  it('adds no rules to a page that is not on the web', () => {
+    const guest = makeGuest('about:blank')
+    fake.appEvents.created?.({}, guest)
+    guest.emit('dom-ready')
+    expect(guest.executeJavaScriptInIsolatedWorld).not.toHaveBeenCalled()
   })
 
   it('ignores bad messages', () => {
