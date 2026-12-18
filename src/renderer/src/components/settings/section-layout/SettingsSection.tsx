@@ -7,6 +7,7 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { SettingsSearchEntry } from '../search/settings-search'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { SettingsSectionSearchProvider } from './settings-section-search-context'
+import { SettingsSectionLinkButton } from '@/fleet/forca-url/copy-link/SettingsSectionLinkButton'
 
 // Share active section through context to avoid threading it through every section call.
 const ActiveSettingsSectionContext = createContext<string | null>(null)
@@ -81,7 +82,7 @@ export function SettingsSection({
     <h2
       id={`settings-heading-${id}`}
       className={cn(
-        'flex min-w-0 flex-wrap items-center gap-2 text-2xl font-semibold leading-tight wrap-anywhere text-foreground',
+        'group/settings-heading flex min-w-0 flex-wrap items-center gap-2 text-2xl font-semibold leading-tight wrap-anywhere text-foreground',
         fullWidthDescriptionOnNarrow &&
           '@max-lg/settings-section:text-xl @max-xs/settings-section:text-settings-heading @max-[14rem]/settings-section:text-sm wrap-anywhere'
       )}
@@ -90,6 +91,8 @@ export function SettingsSection({
       {title}
       {badge ? <span className="text-2xs font-normal text-muted-foreground">{badge}</span> : null}
       {badgeAccessory}
+      {/* Forca fork: copy this section's forca:// link (FOR-425). */}
+      <SettingsSectionLinkButton sectionId={id} />
     </h2>
   )
   return (

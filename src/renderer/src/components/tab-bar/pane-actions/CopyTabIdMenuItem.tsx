@@ -4,6 +4,7 @@ import { ContextMenuItem } from '@/components/ui/context-menu'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { formatTabReference, type TabReference } from './tab-reference'
+import { CopyTabLinkMenuItem } from '@/fleet/forca-url/copy-link/CopyLinkMenuItem'
 
 export function CopyTabIdMenuItem({
   reference,
@@ -26,9 +27,13 @@ export function CopyTabIdMenuItem({
   }
 
   return (
-    <Item onSelect={() => void copyTabId()}>
-      <Copy className="size-3.5" />
-      {label ?? t('components.tab.bar.CopyTabIdMenuItem.copy', 'Copy Tab ID')}
-    </Item>
+    <>
+      <Item onSelect={() => void copyTabId()}>
+        <Copy className="size-3.5" />
+        {label ?? t('components.tab.bar.CopyTabIdMenuItem.copy', 'Copy Tab ID')}
+      </Item>
+      {/* Forca fork: the tab's forca:// link (fleet/plans/forca-urls.md, FOR-425). */}
+      <CopyTabLinkMenuItem reference={reference} menuKind={menuKind} />
+    </>
   )
 }

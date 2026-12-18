@@ -42,6 +42,8 @@ import { AgentRowAwareMenuContent } from './AgentRowMenuItems'
 import { WorkspaceProfileMenuItem } from '@/fleet/browser/profiles/WorkspaceProfileMenu'
 // Forca fork: the workspace's project memory.
 import { WorkspaceMemoryMenuItem } from '@/fleet/memory-page/WorkspaceMemoryMenuItem'
+// Forca fork: copy the workspace's forca:// link (FOR-425).
+import { CopyWorkspaceLinkMenuItem } from '@/fleet/forca-url/copy-link/CopyLinkMenuItem'
 // Forca fork: merge a chat worktree into the workspace it came from.
 import { WorktreeMergeMenuItem } from '@/fleet/chat-worktrees/WorktreeMergeMenuItem'
 // Forca fork: copy the workspace's fixed *.forca.localhost address (LOCAL-258).
@@ -217,6 +219,8 @@ export function WorktreeContextMenuPopup({
               <WorkspaceProfileMenuItem worktreeId={worktree.id} disabled={isDeleting} />
               {/* Forca fork: this workspace's project memory. */}
               <WorkspaceMemoryMenuItem worktreeId={worktree.id} disabled={isDeleting} />
+              {/* Forca fork: copy its forca:// link. */}
+              <CopyWorkspaceLinkMenuItem worktreeId={worktree.id} />
               {/* Forca fork: merge a chat worktree into its parent. */}
               <WorktreeMergeMenuItem worktreeId={worktree.id} disabled={isDeleting} />
               {/* Forca fork: copy its fixed *.forca.localhost address. */}

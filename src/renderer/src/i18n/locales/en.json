@@ -38868,7 +38868,16 @@
       "fileNoWorkspace": "No workspace holds this file",
       "noWorkspace": "Open a workspace first",
       "placeGone": "This place is gone",
-      "invalid": "This link doesn’t go anywhere in Forca"
+      "invalid": "This link doesn’t go anywhere in Forca",
+      "copyLink": "Copy Link",
+      "linkCopied": "Link copied",
+      "linkCopyFailed": "Could not copy the link",
+      "copySectionLink": "Copy link to this section",
+      "copyLinkToThis": "Copy Link to This",
+      "copyLinkToThisDescription": "Copy a link to the page, chat, terminal or file on screen.",
+      "verbLink": "link",
+      "verbCopyLink": "copy link",
+      "verbUrl": "url"
     }
   },
   "projectSetup": {
