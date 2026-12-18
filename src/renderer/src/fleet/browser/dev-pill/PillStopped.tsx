@@ -24,10 +24,13 @@ import { PILL_SEGMENT } from './pill-styles'
  */
 export function PillStopped({
   target,
-  url
+  url,
+  narrow
 }: {
   target: FleetStableHostTarget
   url: string
+  /** A narrow address bar: only the ring, the words are in its label. */
+  narrow: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const entry = useRememberedDevServerForWorktree(target.worktreeId)
@@ -42,16 +45,19 @@ export function PillStopped({
           })}
           className={cn(
             PILL_SEGMENT,
-            'max-w-60 gap-1.5 px-2 font-mono text-muted-foreground hover:text-foreground'
+            'max-w-60 gap-1.5 font-mono text-muted-foreground hover:text-foreground',
+            narrow ? 'px-[7px]' : 'px-2'
           )}
         >
           <span
             className="size-[7px] shrink-0 rounded-full border-[1.5px] border-status-warning"
             aria-hidden
           />
-          <span className="truncate">
-            {t('fleet.stableHost.stopped', 'stopped · {{name}}', { name: target.worktreeName })}
-          </span>
+          {narrow ? null : (
+            <span className="truncate">
+              {t('fleet.stableHost.stopped', 'stopped · {{name}}', { name: target.worktreeName })}
+            </span>
+          )}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" side="bottom" sideOffset={6} className="w-64">

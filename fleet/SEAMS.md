@@ -1168,3 +1168,9 @@ the page that plays.
 | `src/renderer/src/components/settings/shortcuts/keybinding-title-copy.ts` | `'fleet.devPanel'` title after `fleet.readingMode`                                                                     | Re-add it; `tc:web` fails without it.                                      |
 | `src/renderer/src/components/cmd-j/quick-actions.ts`                      | `...getDevToolQuickActions()` after `getBlockElementQuickAction()` ("Dev: …" commands), plus the import                | Re-add the line and its import.                                            |
 | `src/renderer/src/i18n/locales/en.json`                                   | `keybindings.title.fleetDevPanel`, `fleet.devTools.*` keys                                                             | Keep them.                                                                 |
+
+## Dev pill: polish (FOR-420, fleet/plans/dev-pill.md step 5)
+
+| File                                                                                         | What                                                                                                                             | When upstream changes                                             |
+| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `src/renderer/src/components/browser-pane/assemble-chrome/address-bar/BrowserAddressBar.tsx` | The input's `onKeyDown` calls `closeSuggestionsOnTabOut(event, open, dismissSuggestions)` after `handleKeyDown`, plus the import | Re-add it. Without it, Tab out of the address skips the dev pill. |

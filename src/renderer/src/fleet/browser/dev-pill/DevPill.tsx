@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
@@ -18,12 +18,14 @@ import { DevPillDialogs } from './DevPillDialogs'
 import { PillHoverRow } from './PillHoverRow'
 import { useDevToolPage } from './use-dev-tool-page'
 import { takeDevPanelRequest, useDevPanelRequest } from './dev-panel-requests'
+import { usePillRoom } from './use-pill-room'
 
 /**
  * Forca fork (fleet/plans/dev-pill.md): the only dev control in the address bar. At rest it is one
  * quiet `● :3010 node` (LOCAL-255) whose light shows the build (LOCAL-263). It grows only when
  * something is off: `○ stopped` (LOCAL-258), `⚠ 3` errors (LOCAL-262), and a token with ✕ for each
- * change to how the tab behaves. On pages no local server serves, only the tokens show.
+ * change to how the tab behaves. On pages no local server serves, only the tokens show. In a narrow
+ * address bar the tokens fold into `+N` first, then the pill shrinks to `● ⚠3 +2`.
  */
 export function DevPill({
   url,
@@ -39,6 +41,9 @@ export function DevPill({
   const t = useTranslate()
   const [open, setOpen] = useState(false)
   const [initialQuery, setInitialQuery] = useState('')
+  const rootRef = useRef<HTMLSpanElement>(null)
+  const room = usePillRoom(rootRef)
+  const narrow = room === 'narrow'
   const server = useDevServer(url, open)
   const { port, info, kind, via, stopped } = server
   const { terminal, restartPtyId } = useServerTerminal(info)
@@ -90,6 +95,7 @@ export function DevPill({
 
   return (
     <span
+      ref={rootRef}
       className="flex shrink-0 items-center"
       // The address field focuses its input on any press; the pill and its menus keep their own.
       onMouseDown={(event) => event.stopPropagation()}
@@ -99,11 +105,11 @@ export function DevPill({
       {showPill ? (
         <span
           data-forca-dev-pill=""
+          data-forca-pill-room={room}
           className="group/pill mx-0.5 flex h-[22px] shrink-0 items-stretch overflow-hidden [&>*+*]:border-l [&>*+*]:border-background rounded-[7px] bg-foreground/[0.07] text-foreground"
         >
           {port ? (
             <span className="flex h-full shrink-0 items-stretch">
-              <PillHoverRow ctx={toolPage} />
               <DropdownMenu
                 modal={false}
                 open={open}
@@ -129,15 +135,18 @@ export function DevPill({
                         )}
                         className={cn(
                           PILL_SEGMENT,
-                          'max-w-60 gap-1.5 px-2 font-mono hover:bg-foreground/[0.06]',
+                          'max-w-60 gap-1.5 font-mono hover:bg-foreground/[0.06]',
+                          narrow ? 'px-[7px]' : 'px-2',
                           open && 'bg-foreground/[0.08]'
                         )}
                       >
                         <BuildStatusLight status={buildStatus} />
-                        <span className="truncate">
-                          {`:${port.port} ${building ? t('fleet.devPill.building', 'building…') : kind}`}
-                          {viaLabel ? ` · ${viaLabel}` : null}
-                        </span>
+                        {narrow ? null : (
+                          <span className="truncate">
+                            {`:${port.port} ${building ? t('fleet.devPill.building', 'building…') : kind}`}
+                            {viaLabel ? ` · ${viaLabel}` : null}
+                          </span>
+                        )}
                       </button>
                     </DropdownMenuTrigger>
                   </TooltipTrigger>
@@ -158,11 +167,13 @@ export function DevPill({
                   initialQuery={initialQuery}
                 />
               </DropdownMenu>
+              {/* After the server part for Tab, but shown at its left (see PillHoverRow). No room in a narrow bar. */}
+              {narrow ? null : <PillHoverRow ctx={toolPage} />}
             </span>
           ) : null}
-          {stopped ? <PillStopped target={stopped} url={url} /> : null}
+          {stopped ? <PillStopped target={stopped} url={url} narrow={narrow} /> : null}
           {port ? <PillErrors browserPageId={browserPageId} onOpen={() => setOpen(true)} /> : null}
-          <PillTokens tokens={tokens} />
+          <PillTokens tokens={tokens} room={room} />
         </span>
       ) : null}
       <DevPillDialogs

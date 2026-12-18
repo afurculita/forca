@@ -2,16 +2,23 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { expect, type Locator, type Page } from '@stablyai/playwright-test'
+import {
+  expect,
+  type ElectronApplication,
+  type Locator,
+  type Page
+} from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { openLocalSiteWithBadge, runInPage } from './local-site-pages'
 
-// Forca fork only (fleet/plans/dev-pill.md, step 1): the dev pill is quiet at rest, grows a
+// Forca fork only (fleet/plans/dev-pill.md, steps 1-5): the dev pill is quiet at rest, grows a
 // token with ✕ for each change to the tab, folds past three into `+N`, counts the page's errors,
-// and still shows the tokens on a page no local server serves.
+// and still shows the tokens on a page no local server serves. It works from the keyboard and
+// shrinks to `● ⚠1 +2` in a narrow address bar.
 
 const PORT = 51_898
 const PANEL_PORT = 51_899
+const KEYS_PORT = 51_897
 const SCREENSHOTS = process.env.FORCA_E2E_SCREENSHOT_DIR
 const THEMES: readonly ('light' | 'dark')[] = ['light', 'dark']
 
@@ -289,6 +296,137 @@ test('dev panel: header, quick switches, tiles, search and the errors foot', asy
     await orcaPage.getByText('Dev: Requests', { exact: true }).click()
     await expect(orcaPage.locator('[data-forca-tab-requests-dialog]:visible')).toBeVisible()
   } finally {
+    site.stop()
+  }
+})
+
+/** Tells the app the page's build state, as main does when the live-reload socket speaks. */
+async function sendBuildState(
+  electronApp: ElectronApplication,
+  browserPageId: string,
+  state: 'building' | null
+): Promise<void> {
+  await electronApp.evaluate(
+    ({ BrowserWindow }, event) => {
+      for (const window of BrowserWindow.getAllWindows()) {
+        window.webContents.send('fleet:buildStatus:changed', event)
+      }
+    },
+    {
+      browserPageId,
+      status: state ? { tool: 'vite', state, error: null } : null
+    }
+  )
+}
+
+/** Presses Tab until the element `selector` finds has focus; fails after `most` presses. */
+async function tabTo(page: Page, selector: string, most: number): Promise<void> {
+  const focused = (): Promise<boolean> =>
+    page.evaluate((value) => document.activeElement?.matches(value) ?? false, selector)
+  for (let presses = 0; presses < most && !(await focused()); presses += 1) {
+    await page.keyboard.press('Tab')
+  }
+  expect(await focused()).toBe(true)
+}
+
+test('dev pill: keyboard path, building light and a narrow address bar', async ({
+  orcaPage,
+  electronApp
+}) => {
+  // Why: it starts a real server in a terminal and waits for the port scan to find it.
+  test.setTimeout(150_000)
+  const site = await openLocalSiteWithBadge(orcaPage, electronApp, KEYS_PORT, 'dev-pill-keys-site')
+  const window = await electronApp.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows()[0]?.getBounds()
+  )
+  try {
+    const pill = orcaPage.locator('[data-forca-dev-pill]:visible')
+    const badge = pill.locator('[data-forca-dev-badge]')
+    await expect(badge).toHaveText(`:${KEYS_PORT} python http`)
+    await expect(pill).toHaveAttribute('data-forca-pill-room', 'full')
+    const pageId = await firstPageId(orcaPage, site.tabId)
+    expect(pageId).not.toBe('')
+
+    // The light pulses amber while the server rebuilds.
+    await sendBuildState(electronApp, pageId, 'building')
+    await expect(badge.locator('[data-forca-build-status]')).toHaveAttribute(
+      'data-forca-build-status',
+      'building'
+    )
+    await expect(badge).toHaveText(`:${KEYS_PORT} building…`)
+    await shoot(orcaPage, 'building')
+    await sendBuildState(electronApp, pageId, null)
+    await expect(badge).toHaveText(`:${KEYS_PORT} python http`)
+
+    // Tab reaches the pill; Enter opens the panel, search first.
+    await orcaPage.locator('[data-orca-browser-address-bar]:visible').focus()
+    await tabTo(orcaPage, '[data-forca-dev-badge]', 4)
+    await expect(badge).toBeFocused()
+    await orcaPage.keyboard.press('Enter')
+    const panel = orcaPage.locator('[data-forca-dev-panel]')
+    await expect(panel).toBeVisible()
+    await expect(panel.locator('[data-forca-dev-search]')).toBeFocused()
+    // ↓ leaves the search for the menu; in the tile grids the arrows go by row and column.
+    await orcaPage.keyboard.press('ArrowDown')
+    await expect(panel.locator('[role^="menuitem"]:focus')).toHaveCount(1)
+    const tile = (id: string): Locator =>
+      panel.locator(`[data-forca-dev-tile="${id}"] > [role^="menuitem"]`)
+    await tile('log').focus()
+    await orcaPage.keyboard.press('ArrowRight')
+    await expect(tile('sizes')).toBeFocused()
+    await orcaPage.keyboard.press('ArrowDown')
+    await expect(tile('api')).toBeFocused()
+    await orcaPage.keyboard.press('ArrowUp')
+    await expect(tile('sizes')).toBeFocused()
+    // Esc closes the panel and gives focus back to the pill.
+    await orcaPage.keyboard.press('Escape')
+    await expect(panel).toHaveCount(0)
+    await expect(badge).toBeFocused()
+    await orcaPage.keyboard.press('Space')
+    await expect(panel).toBeVisible()
+    await orcaPage.keyboard.press('Escape')
+    await expect(badge).toBeFocused()
+
+    // A token's ✕ is a stop on the Tab path, with a name, and Enter undoes the change.
+    await setNetwork(orcaPage, pageId, { speed: 'slow-3g' })
+    const undo = pill.locator('[data-forca-pill-undo="speed"]')
+    await expect(undo).toHaveAttribute('aria-label', /\S/)
+    await tabTo(orcaPage, '[data-forca-pill-undo="speed"]', 8)
+    await orcaPage.keyboard.press('Enter')
+    await expect(pill.locator('[data-forca-tab-speed]')).toHaveCount(0)
+
+    // A narrow address bar (a narrow window or split pane): tokens fold, then only `● ⚠1 +2`.
+    await setNetwork(orcaPage, pageId, { speed: 'slow-3g', disableCache: true })
+    await runInPage(electronApp, KEYS_PORT, "console.error('narrow pill test')")
+    await expect(pill.locator('[data-forca-pill-errors]')).toHaveText('1', { timeout: 15_000 })
+    const field = pill.locator('xpath=ancestor::form[1]')
+    const fieldWidth = (await field.boundingBox())?.width ?? 0
+    const pillHeight = (await pill.boundingBox())?.height
+    await electronApp.evaluate(
+      ({ BrowserWindow }, shrinkBy) => {
+        const win = BrowserWindow.getAllWindows()[0]
+        const bounds = win?.getBounds()
+        if (win && bounds) {
+          win.setBounds({ ...bounds, width: bounds.width - shrinkBy })
+        }
+      },
+      Math.max(0, fieldWidth - 340)
+    )
+    await expect(pill).toHaveAttribute('data-forca-pill-room', 'narrow')
+    await expect(badge).toHaveText('')
+    await expect(badge).toHaveAttribute('aria-label', new RegExp(`port ${KEYS_PORT}`))
+    await expect(pill.locator('[data-forca-pill-token]')).toHaveCount(0)
+    await expect(pill.locator('[data-forca-pill-more]')).toHaveText('+2')
+    await expect(pill.locator('[data-forca-pill-errors]')).toHaveText('1')
+    await expect(pill.locator('[data-forca-pill-hover-row]')).toHaveCount(0)
+    expect((await pill.boundingBox())?.height).toBe(pillHeight)
+    await shoot(orcaPage, 'narrow')
+  } finally {
+    if (window) {
+      await electronApp.evaluate(({ BrowserWindow }, bounds) => {
+        BrowserWindow.getAllWindows()[0]?.setBounds(bounds)
+      }, window)
+    }
     site.stop()
   }
 })
