@@ -61,5 +61,9 @@ export function readSocialMessage(line: string): SocialMessage | null {
   if (value.type === 'seen' && /^\d{1,25}$/.test(id) && at >= 0) {
     return { type: 'seen', id, at }
   }
+  const visit = 'visit' in value && typeof value.visit === 'string' ? value.visit : ''
+  if (value.type === 'visit' && /^[a-z0-9-]{1,40}$/.test(visit)) {
+    return { type: 'visit', visit }
+  }
   return null
 }

@@ -16,6 +16,7 @@ export function socialWords(t: Translate): SocialWords {
     readThread: t('fleet.siteTheme.social.readThread', 'Read as one article'),
     paidReply: t('fleet.siteTheme.social.paidReply', 'Paid-boost reply'),
     shortReply: t('fleet.siteTheme.social.shortReply', 'Short reply'),
-    muted: t('fleet.siteTheme.social.muted', 'Muted: {{entry}}')
+    muted: t('fleet.siteTheme.social.muted', 'Muted: {{entry}}'),
+    caughtUp: t('fleet.siteTheme.social.caughtUp', 'You’re caught up · seen at {{time}}')
   }
 }

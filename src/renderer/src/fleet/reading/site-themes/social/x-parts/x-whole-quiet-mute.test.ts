@@ -20,7 +20,8 @@ const words = {
   readThread: 'Read as one article',
   paidReply: 'Paid-boost reply',
   shortReply: 'Short reply',
-  muted: 'Muted: {{entry}}'
+  muted: 'Muted: {{entry}}',
+  caughtUp: 'You’re caught up · seen at {{time}}'
 }
 const options = (patch: Partial<SocialOptions> = {}): SocialOptions => ({
   off: false,

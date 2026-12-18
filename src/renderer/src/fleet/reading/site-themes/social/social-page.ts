@@ -8,6 +8,7 @@ import { readSocialMessage } from './social-script'
 import { openUrlInSplit } from '../../../browser/new-tab/new-tab-open'
 import { useAppStore } from '@/store'
 import { ownWorkspaceValues } from '@/lib/workspace/ownership/own-workspace-entries'
+import { useXSeen } from './x-seen'
 
 type SocialPageState = {
   /** Page id -> posts folded there now. */
@@ -44,6 +45,8 @@ export function onSocialPageMessage(pageId: string, line: string): void {
     if (worktreeId) {
       openUrlInSplit(worktreeId, message.url)
     }
+  } else if (message.type === 'seen' || message.type === 'visit') {
+    useXSeen.getState().take(message)
   }
 }
 

@@ -32,6 +32,14 @@ const BASE = `
 }
 [data-forca-s-line] button:hover { text-decoration: underline; }
 [data-forca-s-line="thread"] { opacity: 0.75; border-bottom: 1px solid rgb(127 127 127 / 0.2); }
+[data-forca-x-new] {
+  background-image: radial-gradient(circle, #1d9bf0 0 3px, transparent 3.5px) !important;
+  background-repeat: no-repeat !important; background-size: 8px 8px !important;
+  background-position: 4px 22px !important;
+}
+[data-forca-s-line="caught-up"] {
+  justify-content: center; opacity: 0.75; border-bottom: 1px solid rgb(127 127 127 / 0.2);
+}
 `
 
 /** The CSS for a site, with only the switched-on tools. */

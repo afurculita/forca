@@ -2,7 +2,7 @@
 // page preload at document start (site-theme-sync.ts); on Hacker News, `bindSiteTheme` also runs the
 // page script with the reading tools after each load (fleet/plans/hacker-news.md).
 import { useEffect } from 'react'
-import { useTranslate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import { openUrlInSplit } from '../../browser/new-tab/new-tab-open'
 import { HN_TOOL_DEFAULTS, type HnOptions } from './hn/hn-guest-types'
@@ -21,6 +21,7 @@ import {
 } from './social/social-types'
 import { socialWords } from './social/social-words'
 import { useXMuted, xMutedList } from './social/x-muted-store'
+import { useXSeen } from './social/x-seen'
 import { googleScript } from './google/google-script'
 import { googleWords } from './google/google-words'
 import { bindSiteTheme } from './site-theme-binding'
@@ -45,6 +46,7 @@ function onHackerNewsMessage(pageId: string, line: string): void {
 /** Applies the page's site theme while the page lives. */
 export function useSiteThemePage(pageId: string, url: string): void {
   const t = useTranslate()
+  const locale = useIntlLocale()
   const theme = useSiteTheme(url)
   const options: HnOptions | null =
     theme?.recipe.id === 'hackernews'
@@ -70,6 +72,9 @@ export function useSiteThemePage(pageId: string, url: string): void {
   // Facebook, Instagram and X: folded ads and suggestions, counts, Following first, long X
   // threads (fleet/plans/essential-sites.md, step 4).
   const showFolded = useSocialPages((state) => state.showFolded[pageId] === true)
+  // X's caught-up line: changes only when a visit to home begins, so the page keeps its marks.
+  const xSeen = useXSeen((state) => state.seen)
+  const xSeenVisit = useXSeen((state) => state.visit)
   const recipeId = theme?.recipe.id
   const xMuted = useXMuted((state) => state.words)
   const social: SocialOptions | null =
@@ -80,7 +85,16 @@ export function useSiteThemePage(pageId: string, url: string): void {
           tools: { ...SOCIAL_TOOL_DEFAULTS, ...theme.look.extras },
           showFolded,
           words: socialWords(t),
-          x: { ...EMPTY_X_DATA, muted: xMutedList(xMuted) }
+          x:
+            recipeId === 'x'
+              ? {
+                  ...EMPTY_X_DATA,
+                  muted: xMutedList(xMuted),
+                  seen: xSeen,
+                  seenVisit: xSeenVisit,
+                  locale
+                }
+              : EMPTY_X_DATA
         }
       : null
   const script = options
