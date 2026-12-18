@@ -282,7 +282,8 @@ type StripProps = {
  * Strip seam for TabGroupPanel: a room has no tab strip. Its left pane's chat never changes, so its
  * own header carries the room's controls; only where the collapsed sidebar's window controls sit
  * over the pane does an empty row stay, so they cover nothing. Each pane of its right side shows
- * `RoomViewHead`, the path to the view on screen. Null for other panes.
+ * `RoomViewHead`, the path to the view on screen. Other panes show `PaneHead` when tabs are
+ * switched from the sidebar only, else upstream's strip (null).
  */
 export function useChatRoomStripCover(props: StripProps): React.ReactNode {
   const view = useChatRoomView(props.worktreeId)
@@ -292,8 +293,9 @@ export function useChatRoomStripCover(props: StripProps): React.ReactNode {
   if (view && rightPanes.includes(props.groupId)) {
     return <RoomViewHead view={view} groupId={props.groupId} space={props} />
   }
-  // Not a room: with tabs switched from the sidebar only, a quiet head (no-tab-strip.md).
-  if (!view && sidebarOnly) {
+  // Not a room pane: with tabs switched from the sidebar only, a quiet head (no-tab-strip.md),
+  // also beside a room on screen.
+  if (sidebarOnly && view?.left !== props.groupId) {
     return (
       <PaneHead
         worktreeId={props.worktreeId}

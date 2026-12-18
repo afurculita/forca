@@ -19,8 +19,9 @@ export type RoomTreeRows = {
 }
 
 /**
- * The sidebar rows of a chat's views, folded around the view on screen (or, when the room is not
- * on screen, the last view it showed). Running terminals and new views always show.
+ * The sidebar rows of a chat's views, folded around the views on screen: the one selected (or,
+ * when the room is not on screen, the last view it showed) and each pane's own view. Running
+ * terminals and new views always show.
  */
 export function useRoomTreeRows(
   worktreeId: string,
@@ -35,6 +36,13 @@ export function useRoomTreeRows(
     listed
       .filter((tab) => tab.contentType === 'terminal' && tabAgentState(statuses, tab) === 'working')
       .map((tab) => tab.id)
+      .join('\n')
+  )
+  // The view each pane shows: on screen, so never folded away (a room's bottom pane, a split).
+  const paneViewsKey = useAppStoreKey('groupsByWorktree', (groups) =>
+    (groups[worktreeId] ?? [])
+      .map((group) => group.activeTabId)
+      .filter((id): id is string => !!id)
       .join('\n')
   )
   const [openLevels, setOpenLevels] = useState<ReadonlySet<string>>(() => new Set())
@@ -55,12 +63,14 @@ export function useRoomTreeRows(
   const rows = useMemo(
     () =>
       foldRoomTree(tree, {
-        onScreen: shown ? [shown] : [],
+        onScreen: [
+          ...new Set([...(shown ? [shown] : []), ...paneViewsKey.split('\n').filter(Boolean)])
+        ],
         keep: new Set([...newIds, ...runningKey.split('\n').filter(Boolean)]),
         newest: NEWEST_SIBLINGS,
         openLevels
       }),
-    [tree, shown, newIds, runningKey, openLevels]
+    [tree, shown, paneViewsKey, newIds, runningKey, openLevels]
   )
   const openLevel = useCallback(
     (level: string) => setOpenLevels((current) => new Set([...current, level])),

@@ -125,8 +125,8 @@ function roomChatNeedingLayout(state: AppState): { worktreeId: string; tabId: st
 }
 
 /**
- * A room fills the window until the person goes to a tab in another pane (the sidebar, Back, a
- * pane shortcut): then every pane shows again.
+ * A room fills the window until the person goes to a tab in a pane outside the room (the sidebar,
+ * Back, a pane shortcut): then every pane shows again.
  */
 function unfillWhenFocusLeaves(state: AppState, rooms: ReturnType<typeof useChatRooms.getState>) {
   const worktreeId = state.activeWorktreeId
@@ -135,7 +135,9 @@ function unfillWhenFocusLeaves(state: AppState, rooms: ReturnType<typeof useChat
     return
   }
   const focused = state.activeGroupIdByWorktree[worktreeId]
-  if (focused && focused !== panes.left && focused !== panes.right) {
+  // The room's own panes (its bottom pane and other splits on its right side) are still the room.
+  const inside = new Set([panes.left, ...roomRightPanes(state.layoutByWorktree[worktreeId], panes)])
+  if (focused && !inside.has(focused)) {
     rooms.setFilled(worktreeId, false)
   }
 }
