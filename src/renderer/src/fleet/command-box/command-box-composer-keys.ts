@@ -6,7 +6,7 @@
 //   Enter   do the selected row; ⌥ new room; ⇧ open it in the background
 //   ⇧Enter  while writing a message: a new line
 //   ⌘Enter  always send the text as a message
-//   Esc     clear the text, then close the box
+//   Esc     clear the text, then close the box; in the wide box (⌘J) put it back in the sidebar
 
 export type CommandBoxComposerKey =
   | 'composer'
@@ -16,6 +16,7 @@ export type CommandBoxComposerKey =
   | 'send'
   | 'clear'
   | 'dismiss'
+  | 'narrow'
 
 type KeyEvent = {
   key: string
@@ -27,7 +28,7 @@ type KeyEvent = {
 
 export function commandBoxComposerKey(
   event: KeyEvent,
-  state: { pickerOpen: boolean; message: boolean; text: string; mac: boolean }
+  state: { pickerOpen: boolean; message: boolean; text: string; mac: boolean; wide?: boolean }
 ): CommandBoxComposerKey {
   if (state.pickerOpen) {
     return 'composer'
@@ -52,6 +53,9 @@ export function commandBoxComposerKey(
     case 'Escape':
       if (event.shiftKey || event.altKey || event.metaKey || event.ctrlKey) {
         return 'composer'
+      }
+      if (state.wide) {
+        return 'narrow'
       }
       return hasText ? 'clear' : 'dismiss'
     default:

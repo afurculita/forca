@@ -227,4 +227,37 @@ test('command box: a message carries the terminal output, asks in this room, or 
   await expect(orcaPage.getByText(`${chat.label} can’t take a message right now`)).toBeVisible(T)
   await expect(input).toContainText('also check the logs')
   await expect(list).toBeVisible()
+
+  // ⌘J pops the same box out wide over the page: same text, same pill, same rows, focus kept.
+  const narrowWidth = (await list.boundingBox())!.width
+  await orcaPage.keyboard.press('Meta+J')
+  await expect(list).toHaveAttribute('data-wide', '', T)
+  expect((await list.boundingBox())!.width).toBeGreaterThan(narrowWidth + 100)
+  await expect(input).toBeFocused()
+  await expect(input).toContainText('also check the logs')
+  await expect(list.getByTestId('command-box-context')).toBeVisible()
+  await expect(options.first()).toContainText(`Send to ${chat.label}`)
+  if (process.env.COMMAND_BOX_WIDE_SHOT) {
+    await orcaPage.screenshot({ path: process.env.COMMAND_BOX_WIDE_SHOT })
+  }
+  // It is drawn on top of the page under it, and the upstream ⌘J palette stays shut.
+  expect(
+    await list.evaluate((card) => {
+      const rect = card.getBoundingClientRect()
+      return card.contains(document.elementFromPoint(rect.left + rect.width / 2, rect.top + 12))
+    })
+  ).toBe(true)
+  expect(await orcaPage.evaluate(() => window.__store!.getState().activeModal)).not.toBe(
+    'worktree-palette'
+  )
+  // Esc puts it back in the sidebar with the text kept. ⌘J and ⌘T make the same round trip.
+  await orcaPage.keyboard.press('Escape')
+  await expect(list).not.toHaveAttribute('data-wide', '', T)
+  await expect(input).toContainText('also check the logs')
+  await orcaPage.keyboard.press('Meta+J')
+  await expect(list).toHaveAttribute('data-wide', '', T)
+  await orcaPage.keyboard.press('Meta+T')
+  await expect(list).not.toHaveAttribute('data-wide', '', T)
+  await expect(list).toBeVisible()
+  await expect(input).toContainText('also check the logs')
 })

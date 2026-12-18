@@ -18,6 +18,7 @@ import { toggleVideoMode } from './video/video-actions'
 import { toggleFocusPopover } from './focus/focus-actions'
 import { toggleMiniPlayer } from './now-playing/mini-player-actions'
 import { openDevPanelOnScreen } from './browser/dev-pill/dev-commands'
+import { toggleCommandBoxWide } from './command-box/command-box-wide'
 
 /**
  * Forca fork: the fork's workspace shortcuts, in one place so upstream's keydown handler keeps a
@@ -27,6 +28,9 @@ export function handleFleetWorkspaceShortcut(
   matchShortcut: (actionId: KeybindingActionId) => boolean
 ): boolean {
   return (
+    // ⌘J in the open command box pops it out wide, and back (fleet/plans/command-box.md).
+    ((matchShortcut('fleet.roomBottomPane') || matchShortcut('worktree.palette')) &&
+      toggleCommandBoxWide()) ||
     // The tab tree of the chat room on screen.
     (matchShortcut('chatRoom.toggleTree') && toggleFleetChatRoomTree()) ||
     // Every page agents drive.

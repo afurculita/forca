@@ -27,7 +27,12 @@ import { formatNativeChatFileReference } from '../../../../shared/native-chat/in
 import type { SessionOptionsSurface } from '../../../../shared/native-chat/input/native-chat-session-options'
 import type { AgentType } from '../../../../shared/agent-status/contracts/agent-status-types'
 import { readAgentLaunchPreferencesForWorktree } from '@/runtime/agent-launch-settings/use-host-agent-launch-preferences'
-import { dismissStartBox, noteStartBoxPick, useStartBox } from '../start-box/start-box-store'
+import {
+  dismissStartBox,
+  noteStartBoxPick,
+  setStartBoxWide,
+  useStartBox
+} from '../start-box/start-box-store'
 import { startBoxSearchField, typeIntoStartBox } from '../start-box/start-box-keys'
 import { commandBoxComposerKey } from './command-box-composer-keys'
 import {
@@ -249,7 +254,8 @@ export function CommandBoxComposer(): React.JSX.Element {
         wrapperRef.current?.querySelector('[aria-expanded="true"][aria-controls]') != null,
       message,
       text,
-      mac: isMacPlatform()
+      mac: isMacPlatform(),
+      wide: useStartBox.getState().wide
     })
     if (action === 'composer') {
       return
@@ -287,6 +293,9 @@ export function CommandBoxComposer(): React.JSX.Element {
         return
       case 'dismiss':
         dismissStartBox()
+        return
+      case 'narrow':
+        setStartBoxWide(false)
     }
   }
 
