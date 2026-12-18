@@ -6,6 +6,8 @@ import { isFloatingWorkspaceInSettings } from '#shared/settings/floating-workspa
 import type { AppStoreGet, AppStoreSet } from '../../types'
 import { createEditorFocusRequest } from '../editor/focus/editor-focus-reveal'
 import { isEditorTabContentType } from '../editor/tabs/editor-tab-content-type'
+// Forca fork: Settings opens as one tab in the workspace on screen (fleet/plans/forca-urls.md).
+import { openSettingsInTab } from '@/fleet/forca-url/page-tab/settings-tab-port'
 
 export function createUiSettingsActions(set: AppStoreSet, get: AppStoreGet): Partial<UISlice> {
   return {
@@ -24,6 +26,9 @@ export function createUiSettingsActions(set: AppStoreSet, get: AppStoreGet): Par
       }
       // Why: settings search is a transient filter; opening Settings shouldn't inherit hidden sections from last visit.
       get().setSettingsSearchQuery('')
+      if (openSettingsInTab()) {
+        return
+      }
       set((state) => ({
         activeView: 'settings',
         // Why: preserve the originating view so Settings back returns there (e.g. in-progress draft), not always terminal.

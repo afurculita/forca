@@ -7,7 +7,8 @@ vi.mock('@/fleet/focus/focus-store', () => ({
 vi.mock('@/components/settings/navigation/settings-pages', () => ({
   SETTINGS_PAGES: [
     { id: 'appearance', members: ['appearance'] },
-    { id: 'chat-voice', members: ['chat', 'voice'] }
+    { id: 'chat-voice', members: ['chat', 'voice'] },
+    { id: 'terminal', members: ['terminal', 'quick-commands'] }
   ]
 }))
 
@@ -55,6 +56,8 @@ describe('settings section links', () => {
   it('names the page, and the section only when the page has several', () => {
     expect(settingsSectionLink('appearance')).toBe('forca://settings/appearance')
     expect(settingsSectionLink('voice')).toBe('forca://settings/chat-voice#voice')
+    expect(settingsSectionLink('terminal')).toBe('forca://settings/terminal')
+    expect(settingsSectionLink('quick-commands')).toBe('forca://settings/terminal#quick-commands')
     expect(settingsSectionLink('nowhere')).toBeNull()
   })
 })
