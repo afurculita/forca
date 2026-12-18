@@ -314,6 +314,7 @@ export const electronViteConfig: UserConfig = {
           index: resolve('src/renderer/index.html'),
           popout: resolve('src/renderer/popout.html'),
           fleetLink: resolve('src/renderer/fleet-link.html'),
+          fleetMiniPlayer: resolve('src/renderer/fleet-mini-player.html'),
           space: resolve('src/renderer/space.html'),
           web: resolve('src/renderer/web-index.html')
         }

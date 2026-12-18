@@ -146,7 +146,8 @@ function DockSquare({
             {playing ? (
               <span
                 data-forca-space-playing
-                className="forca-now-playing-dot ring-2 ring-worktree-sidebar"
+                data-forca-now-playing-dot
+                className="ring-2 ring-worktree-sidebar"
               />
             ) : null}
           </button>

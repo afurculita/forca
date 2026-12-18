@@ -104,6 +104,7 @@ const STATIC_TITLE_COPY = {
   // Forca fork: the dev panel (fleet/plans/dev-pill.md).
   'fleet.devPanel': () => translate('keybindings.title.fleetDevPanel', 'Dev panel'),
   'fleet.focus': () => translate('keybindings.title.fleetFocus', 'Focus session'),
+  'fleet.miniPlayer': () => translate('keybindings.title.fleetMiniPlayer', 'Mini player'),
   'fleet.roomBottomPane': () =>
     translate('keybindings.title.fleetRoomBottomPane', 'Show or hide the room’s bottom pane'),
   'tab.nextTerminal': () => translate('keybindings.title.tabNextTerminal', 'Next terminal tab'),

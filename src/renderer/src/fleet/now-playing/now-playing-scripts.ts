@@ -1,6 +1,7 @@
 // Forca fork: the scripts Forca runs in a page to read and control its video or audio
 // (fleet/plans/media-player.md, step 1). They run in the page's main frame, so players inside
 // other sites' frames are not seen.
+import type { MiniPlayerCommand } from '../../../../shared/fleet/mini-player/mini-player'
 import type { NowPlayingCommand } from './now-playing-model'
 
 // Why: Chromium has no way to ask which media session actions a page set. Forca wraps
@@ -101,6 +102,64 @@ ${SETUP}
         if (document.pictureInPictureElement) { await document.exitPictureInPicture() }
         else { await el.requestPictureInPicture() }
         return true
+    }
+    return false
+  } catch (error) {
+    return false
+  }
+})()`
+}
+
+/**
+ * What the mini player's ⋯ menu shows (fleet/plans/media-player.md, step 4): subtitles, quality
+ * and loop. Subtitles and quality come from YouTube's own player; other sites give null and [].
+ */
+export const MINI_EXTRAS_READ_SCRIPT = `(function () {
+  try {
+${SETUP}
+    var el = pick()
+    var player = document.getElementById('movie_player')
+    var hasPlayer = !!(player && typeof player.getAvailableQualityLevels === 'function')
+    var cc = document.querySelector('.ytp-subtitles-button')
+    var ccShown = !!cc && getComputedStyle(cc).display !== 'none'
+    return {
+      captions: ccShown ? cc.getAttribute('aria-pressed') === 'true' : null,
+      quality: hasPlayer ? player.getPlaybackQuality() || null : null,
+      qualities: hasPlayer
+        ? player.getAvailableQualityLevels().filter(function (q) { return q !== 'auto' })
+        : [],
+      loop: !!(el && el.loop)
+    }
+  } catch (error) {
+    return null
+  }
+})()`
+
+/** Runs a ⋯ menu command (subtitles, quality, loop). Resolves true when it did something. */
+export function miniExtraCommandScript(
+  command: Extract<MiniPlayerCommand, { type: 'captions' | 'quality' | 'loop' }>
+): string {
+  return `(function () {
+  try {
+${SETUP}
+    var cmd = ${JSON.stringify(command)}
+    var el = pick()
+    var player = document.getElementById('movie_player')
+    if (cmd.type === 'captions') {
+      var cc = document.querySelector('.ytp-subtitles-button')
+      if (!cc) { return false }
+      cc.click()
+      return true
+    }
+    if (cmd.type === 'quality') {
+      if (!player || typeof player.setPlaybackQualityRange !== 'function') { return false }
+      player.setPlaybackQualityRange(cmd.level, cmd.level)
+      return true
+    }
+    if (cmd.type === 'loop') {
+      if (!el) { return false }
+      el.loop = cmd.on
+      return true
     }
     return false
   } catch (error) {

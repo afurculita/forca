@@ -30054,6 +30054,7 @@
       "fleetTabChat": "Ask about this tab",
       "fleetReadingMode": "Reading view",
       "fleetFocus": "Focus session",
+      "fleetMiniPlayer": "Mini player",
       "fleetRoomBottomPane": "Show or hide the room’s bottom pane",
       "fleetRoomBack": "Back to the room’s previous view",
       "fleetRoomForward": "Forward to the room’s next view",
@@ -36213,6 +36214,20 @@
       "railPlaying": "Playing: {{title}}. Open it",
       "railPaused": "Paused: {{title}}. Open it",
       "spacePlaying": "something plays here"
+    },
+    "miniPlayer": {
+      "goToPage": "Go to the page",
+      "back": "Back",
+      "speed": "Speed",
+      "subtitles": "Subtitles",
+      "loop": "Loop",
+      "skipSponsors": "Skip sponsors",
+      "onTop": "Always on top",
+      "panel": "YouTube panel",
+      "quality": "Quality",
+      "more": "More",
+      "close": "Close the mini player",
+      "previous": "Previous"
     },
     "video": {
       "open": "Video panel: summary, transcript, notes (⌥R)",
