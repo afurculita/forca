@@ -72,6 +72,12 @@ Each step ships on its own, behind a setting, and keeps the app working.
 3. **Drag from the sidebar into panes.** `RoomPaneDropZones` grows to normal workspaces, and
    gains edge bands that make a new split. The head can be dragged too. e2e: move a tab to
    another pane and to a new split.
+   - Built 2026-12-18: with the setting on, Tabs-list rows, a plain chat's tree rows and the
+     head's title drag with the room's row drag (`room-row-drag-store.ts`). While one is dragged,
+     `PaneDropTargets.tsx` (on the overlay seam, `TabChatLayer.tsx`) covers each pane: the middle
+     moves the tab in, a band near each edge (a quarter of the pane) splits that side. Drops go
+     through the strip's own calls (`moveTabToGroup`, `dropUnifiedTab` with a split direction).
+     The tab's own pane offers only splits, and only when the tab is not alone there.
 4. **Keys and the moved code.** Ctrl+1–9 and next/previous follow sidebar order. Tour, title bar
    colour, split handles, pane detach and the tab lens read the head. e2e for the keys.
 5. **Turn it on.** Set the default (question 2). Check every step by hand in the running app.

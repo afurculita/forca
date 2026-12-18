@@ -6,6 +6,7 @@ import { TerminalApprovalBars } from './TerminalApprovalBar'
 import { RootAskBars } from './RootAskBars'
 import { RoomMapLayer } from '../chat-rooms/RoomMap'
 import { RoomPaneDropZones } from '../chat-rooms/RoomPaneDropZones'
+import { PaneDropTargets } from '../no-tab-strip/PaneDropTargets'
 
 /**
  * Overlay seam: the floating tab chat over a pane of this workspace, while it is on screen. It
@@ -36,6 +37,8 @@ export function TabChatLayer({
       {/* The room's Map (room-tree step 7) rides on this overlay seam too. */}
       <RoomMapLayer worktreeId={worktreeId} />
       <RoomPaneDropZones worktreeId={worktreeId} />
+      {/* No tab strip: sidebar rows drop into panes and onto their edges (no-tab-strip.md). */}
+      <PaneDropTargets worktreeId={worktreeId} />
     </>
   )
 }

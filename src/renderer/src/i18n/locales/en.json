@@ -38599,7 +38599,12 @@
     "noTabStrip": {
       "add": "Open something here",
       "split": "Split right",
-      "close": "Close (⌘W)"
+      "close": "Close (⌘W)",
+      "dropHere": "Move here",
+      "splitLeft": "Split left",
+      "splitRight": "Split right",
+      "splitUp": "Split up",
+      "splitDown": "Split down"
     }
   },
   "projectSetup": {
