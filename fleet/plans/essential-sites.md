@@ -213,7 +213,33 @@ Tier 2 tools beyond these come later, one plan line each when we get there.
    page (`fleet/research/google/real-check.mjs`): 9 of 9 results found with the right sites.
    Code: `src/renderer/src/fleet/reading/site-themes/google/`.
 
-4. **Calm social packs:** Facebook, Instagram, X, with Focus hooks.
+4. **Calm social packs:** Facebook, Instagram, X, with Focus hooks. Mockup:
+   `social-mockups/index.html`. Calm itself (the feed covered by one search box, "Show feed
+   once") was already built by the Focus plan (`fleet/plans/focus-tools.md`, step 3).
+
+   **Decided (user, 2026-12-18):**
+   - A hidden post is **folded**, not removed: it shrinks to its faded header ("Shoe Outlet ·
+     Sponsored") with Open. Ads, Reels rows, Suggested posts, people and groups to join, X
+     Promoted posts and "Who to follow" are folded.
+   - Focus turns Calm on **per mood**: each mood (Deep work, Write, Review, Learn) keeps its own
+     list of calm sites, used while a session of that mood runs. Your own Calm switches still
+     apply outside sessions.
+   - **Hide counts** (off by default): numbers become a dotted mark, and hovering one shows it.
+   - A long X thread (4 or more posts in a row by the author) lights up 📖, which opens the
+     author's posts joined as one article, **and** a quiet "9-post thread · Read as one article"
+     line sits at the top of the thread.
+   - X home opens on Following every time (For you is one click away); Instagram home opens on
+     the Following feed.
+
+   **Build:** one page script per site (`site-themes/social/`), each keeping a
+   MutationObserver because these feeds load posts as you scroll. Ads are found the way current
+   tools find them (research 2026-12-18): Facebook's obfuscated "Sponsored" label (visible text
+   with invisible characters between letters, and `/ads/about` links), Instagram's "Sponsored"
+   and "Suggested for you" text and `facebook.com/ads/` links, X's `placementTracking` (older web
+   app) and the "Ad" label before the More button (newer `xweb` app). X serves two web apps, so
+   each X selector has both forms. The "Aa" menu holds the switches, Calm, and "N folded on this
+   page · Show them".
+
 5. **Reddit pack.**
 6. **Gmail pack.**
 7. **GitHub pack** with "Open in Forca".
