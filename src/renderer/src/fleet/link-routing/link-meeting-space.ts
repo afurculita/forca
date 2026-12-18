@@ -10,9 +10,7 @@ import { namedSpaces, spaceNamedIn, spaceWorkspace } from './link-spaces'
  * doc attached to the event. Quiet landing keeps the notes in the background.
  */
 /** The project a call's calendar event names, and its workspace; Try a link shows it too. */
-export async function meetingSpaceFor(
-  url: string
-): Promise<{
+export async function meetingSpaceFor(url: string): Promise<{
   title: string
   notesUrl: string | null
   spaceName: string
