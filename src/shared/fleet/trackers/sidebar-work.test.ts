@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { FleetGoal } from './goal-types'
 import type { FleetTaskSummary, TaskStatus } from './tracker-types'
-import { sidebarWork } from './sidebar-work'
+import { goalsByFeature, sidebarWork, type SidebarGoal } from './sidebar-work'
 
 const todo: TaskStatus = { id: 'todo', label: 'To do', category: 'todo' }
 const doing: TaskStatus = { id: 'doing', label: 'In progress', category: 'doing' }
@@ -123,5 +123,30 @@ describe('sidebar work', () => {
       { chatIds: new Set(), linked: new Set() }
     )
     expect(draft.goals[0].startable).toBeNull()
+  })
+})
+
+describe('goalsByFeature', () => {
+  const row = (id: string, featureId: string | null = null): SidebarGoal => ({
+    goal: {
+      ...goal(id),
+      featureId,
+      kind: featureId === null && id.startsWith('f') ? 'feature' : 'plan'
+    },
+    progress: { done: 0, total: 1 },
+    line: '',
+    phases: [],
+    startable: null
+  })
+
+  it('keeps a feature plans together and names the feature when its own row is missing', () => {
+    const list = [row('p1', 'fa'), row('loose'), row('p2', 'fa'), row('fb'), row('p3', 'fb')]
+    expect(goalsByFeature(list).map(({ work, heading }) => [work.goal.id, heading])).toEqual([
+      ['p1', 'fa'],
+      ['p2', null],
+      ['loose', null],
+      ['fb', null],
+      ['p3', null]
+    ])
   })
 })

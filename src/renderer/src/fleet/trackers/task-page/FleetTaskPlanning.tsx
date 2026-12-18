@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectSeparator,
   SelectTrigger,
@@ -15,7 +16,11 @@ import {
 } from '@/components/ui/select'
 import { cn } from '@/lib/class-names'
 import type { FleetTask, TaskPatch } from '../../../../../shared/fleet/trackers/tracker-types'
-import type { FleetGoal } from '../../../../../shared/fleet/trackers/goal-types'
+import {
+  goalsOfProject,
+  groupByFeature,
+  type FleetGoal
+} from '../../../../../shared/fleet/trackers/goal-types'
 import { errorText, type FleetTrackersClient } from '../fleet-trackers-client'
 import { NONE } from './FleetTaskFieldEditors'
 import { CameFromEditor, WaitsOnEditor } from './FleetTaskLinks'
@@ -47,6 +52,7 @@ export function FleetTaskPlanningRow({
         <GoalSelect
           client={client}
           goals={goals}
+          projectId={task.ref.sourceId}
           value={planning.goalId}
           disabled={busy}
           onChange={(goalId) => onSave({ goalId })}
@@ -83,12 +89,15 @@ export function FleetTaskPlanningRow({
 export function GoalSelect({
   client,
   goals,
+  projectId,
   value,
   disabled,
   onChange
 }: {
   client: FleetTrackersClient
   goals: FleetGoal[]
+  /** The task's project: it is offered that project's goals and those for every project. */
+  projectId: string
   value: string | null
   disabled?: boolean
   onChange: (goalId: string | null) => void
@@ -97,7 +106,9 @@ export function GoalSelect({
   const [error, setError] = useState<string | null>(null)
   const known = goals.find((goal) => goal.id === value)
   // Done goals stay pickable only for the task that already has one.
-  const offered = goals.filter((goal) => !goal.done || goal.id === value)
+  const offered = goalsOfProject(goals, projectId).filter((goal) => !goal.done || goal.id === value)
+  // Plans sit under the feature they build; a task may also belong to a feature itself.
+  const groups = groupByFeature(offered)
 
   const create = (): void => {
     const name = naming?.trim()
@@ -107,7 +118,7 @@ export function GoalSelect({
     }
     setError(null)
     client
-      .saveGoal({ name })
+      .saveGoal({ name, projectId })
       .then((goal) => {
         forgetFleetGoals()
         setNaming(null)
@@ -156,11 +167,22 @@ export function GoalSelect({
       <SelectContent>
         <SelectItem value={NONE}>No goal</SelectItem>
         {value && !known ? <SelectItem value={value}>Unknown goal</SelectItem> : null}
-        {offered.map((goal) => (
-          <SelectItem key={goal.id} value={goal.id}>
-            <span className={cn('size-2 rounded-full', goalDot(goal))} />
-            {goal.name}
-          </SelectItem>
+        {groups.map(({ feature, plans }) => (
+          <SelectGroup key={feature?.id ?? 'no-feature'}>
+            {feature ? (
+              <SelectItem value={feature.id}>
+                <span className={cn('size-2 rounded-full', goalDot(feature))} />
+                <span className="font-medium">{feature.name}</span>
+              </SelectItem>
+            ) : null}
+            {plans.map((goal) => (
+              <SelectItem key={goal.id} value={goal.id}>
+                {feature ? <span className="w-2" /> : null}
+                <span className={cn('size-2 rounded-full', goalDot(goal))} />
+                {goal.name}
+              </SelectItem>
+            ))}
+          </SelectGroup>
         ))}
         <SelectSeparator />
         <SelectItem value={NEW_GOAL}>New goal…</SelectItem>

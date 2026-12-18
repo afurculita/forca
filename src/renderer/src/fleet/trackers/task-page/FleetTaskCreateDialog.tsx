@@ -141,7 +141,13 @@ export function FleetTaskCreateDialog({
             />
             <DueInput value={due} onChange={setDue} />
             {planning ? (
-              <GoalSelect client={client} goals={goals} value={goalId} onChange={setGoalId} />
+              <GoalSelect
+                client={client}
+                goals={goals}
+                projectId={sourceId}
+                value={goalId}
+                onChange={setGoalId}
+              />
             ) : null}
           </div>
           <LabelsEditor value={labels} suggestions={fields.labels} onChange={setLabels} />

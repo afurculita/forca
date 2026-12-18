@@ -25,6 +25,7 @@ import { OverviewSectionList } from '../overview/OverviewSectionList'
 import { ProgressBar } from '../overview/ProgressCard'
 import { useTaskWork } from '../overview/use-task-work'
 import { GoalEditor } from './GoalEditor'
+import { GoalFeatureLine } from './GoalFeatureLine'
 import { GoalApprovalBox } from '../sidebar/GoalApprovalBox'
 import { isDraftGoal } from '../../../../../shared/fleet/trackers/goal-types'
 import { WorkTree } from './WorkTree'
@@ -67,11 +68,14 @@ export function FleetScopePage({
   scope,
   onBack,
   onOpen,
+  onOpenScope,
   onStart
 }: {
   client: FleetTrackersClient
   scope: FleetScopeRef
   onBack: () => void
+  /** Opens another goal's page, like a plan's feature. */
+  onOpenScope: (scope: FleetScopeRef) => void
   onOpen: (ref: FleetTaskRef) => void
   onStart: (task: FleetTaskSummary | FleetTask) => void
 }): React.JSX.Element {
@@ -138,6 +142,7 @@ export function FleetScopePage({
       {goal ? (
         <>
           <GoalEditor client={client} goal={goal} tasks={tasks} onDeleted={onBack} />
+          <GoalFeatureLine goal={goal} goals={goals} onOpenScope={onOpenScope} />
           {isDraftGoal(goal) && !goal.done ? <GoalApprovalBox client={client} goal={goal} /> : null}
         </>
       ) : (

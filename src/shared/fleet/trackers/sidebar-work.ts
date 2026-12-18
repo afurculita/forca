@@ -123,3 +123,34 @@ export function sidebarWork(
     chatTask
   }
 }
+
+/**
+ * Plans of one feature sit together, after the feature's own row when it has one, in the order
+ * the first of them appears (fleet/plans/task-keys-features.md, phase 2). `heading` is the
+ * feature to name above a plan that starts its feature's group without the feature's own row.
+ */
+export function goalsByFeature(
+  list: readonly SidebarGoal[]
+): { work: SidebarGoal; heading: string | null }[] {
+  const order: string[] = []
+  const groups = new Map<string, SidebarGoal[]>()
+  for (const work of list) {
+    const key = work.goal.featureId ?? work.goal.id
+    const group = groups.get(key)
+    if (group) {
+      group.push(work)
+    } else {
+      groups.set(key, [work])
+      order.push(key)
+    }
+  }
+  return order.flatMap((key) => {
+    const group = groups.get(key) ?? []
+    const own = group.findIndex((work) => work.goal.id === key)
+    const sorted = own > 0 ? [group[own], ...group.filter((_, i) => i !== own)] : group
+    return sorted.map((work, index) => ({
+      work,
+      heading: index === 0 && work.goal.featureId ? work.goal.featureId : null
+    }))
+  })
+}
