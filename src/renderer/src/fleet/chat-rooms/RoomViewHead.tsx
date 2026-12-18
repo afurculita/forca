@@ -52,6 +52,8 @@ export type RoomViewHeadSpace = {
   reserveCollapsedSidebarHeaderSpace: boolean
   reserveClosedExplorerToggleSpace: boolean
   reservedRightWidth?: number
+  /** The pane's top row is the window's top row (upstream's `isShellTopStrip`). */
+  isShellTopStrip?: boolean
 }
 
 /**

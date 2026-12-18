@@ -180,7 +180,8 @@ export default function TabGroupPanel({
     reserveCollapsedSidebarHeaderSpace,
     reserveClosedExplorerToggleSpace,
     reservedRightWidth,
-    isFocused
+    isFocused,
+    isShellTopStrip
   })
 
   const startBoxHere = useStartBoxTargetsPane(groupId)

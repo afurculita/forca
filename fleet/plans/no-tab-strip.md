@@ -80,6 +80,20 @@ Each step ships on its own, behind a setting, and keeps the app working.
      The tab's own pane offers only splits, and only when the tab is not alone there.
 4. **Keys and the moved code.** Ctrl+1–9 and next/previous follow sidebar order. Tour, title bar
    colour, split handles, pane detach and the tab lens read the head. e2e for the keys.
+   - Built 2026-12-18: the keys read the rows the left sidebar draws, top to bottom (chat rows,
+     their tree rows, Tabs list rows; `sidebar-tab-order.ts`), counting only this workspace's
+     tabs. Folded sections are skipped, as the eye skips them. Ctrl+1–9 pick a row by its place;
+     next and previous step from the focused pane's tab and wrap at the ends. The tab shows in its
+     own pane, which takes focus. Seams: `activateTabNumberShortcut` and the `switch` command in
+     `workspace-tab-commands.ts`. A room on screen keeps its own keys, and with no row drawn the
+     strip's order runs. "Next terminal" keeps its own order. `tab.moveLeft/Right` stay unbound
+     and move nothing you can see, so they were left alone.
+   - The head carries `data-tab-group-strip-id`, `data-worktree-id` and `data-shell-top-strip`, so
+     the title bar colour, the split handles' grab areas and a terminal pane dropped on a head
+     (it moves into that pane) find it with no upstream change. The "New agents start here" tour
+     points at the sidebar Start box (`tab-create-menu` target), which opens the same "+" menu, so
+     the tour still moves on when that menu closes. The tab lens is drawn only by the strip, so
+     with no strip it is simply not there; the sidebar row already shows which tab is on screen.
 5. **Turn it on.** Set the default (question 2). Check every step by hand in the running app.
 
 ## Decided (2026-12-18)
