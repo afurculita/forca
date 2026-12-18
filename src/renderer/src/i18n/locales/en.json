@@ -38053,6 +38053,13 @@
       "anotherRepo": "Another repo · new branch",
       "chooseFolder": "Choose folder…",
       "createFailed": "Could not make the child workspace.",
+      "editStayed": "Started from the last commit. 1 edited file stayed in {{name}}.",
+      "editsStayed": "Started from the last commit. {{count}} edited files stayed in {{name}}.",
+      "finish": {
+        "createPr": "Create PR",
+        "done": "Done",
+        "merge": "Merge"
+      },
       "folderFailed": "Could not open that folder.",
       "folders": "Folder · as it is",
       "inChildOf": "In a child of {{name}}",
@@ -38064,7 +38071,20 @@
       "promptNote": "You are in a child workspace of {{name}}, on its own branch. Commit your work when you finish.",
       "startHere": "Start it here instead",
       "startedFromNote": "You were started from {{name}} ({{path}}). Read it if you need its code.",
-      "startedHere": "Started here: this workspace can't have a child branch."
+      "startedHere": "Started here: this workspace can't have a child branch.",
+      "toFinish": "{{count}} to finish",
+      "word": {
+        "commit": "1 commit",
+        "commits": "{{count}} commits",
+        "done": "Done",
+        "edits": "Edits",
+        "editsToMerge": "Edits to merge",
+        "needsYou": "Needs you",
+        "prMerged": "PR merged",
+        "prOpen": "PR open",
+        "toMerge": "{{count}} to merge",
+        "working": "Working"
+      }
     },
     "chatWorktrees": {
       "title": "Where new chats work",

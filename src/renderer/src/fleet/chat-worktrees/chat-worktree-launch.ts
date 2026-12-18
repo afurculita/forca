@@ -26,6 +26,7 @@ import {
   childTitleFromPrompt,
   childWorktreeName
 } from '../../../../shared/fleet/chat-worktrees/chat-workspace-choice'
+import { uncommittedFiles } from '../spaces/child-state-store'
 
 export type LaunchArgs = Parameters<typeof launchAgentInNewTabWithOutcome>[0]
 
@@ -233,6 +234,28 @@ export async function launchChatInOwnWorktree(
     childId,
     (text) => childPromptNote(text, source?.name ?? ''),
     onWorkspace
+  )
+  void sayEditsStayed(launch.worktreeId, source?.name ?? '')
+}
+
+/** The child starts from the parent's last commit; say so when the parent has edits it left out. */
+async function sayEditsStayed(parentId: string, parentName: string): Promise<void> {
+  const edits = await uncommittedFiles(parentId)
+  if (!edits) {
+    return
+  }
+  toast.message(
+    edits === 1
+      ? translate(
+          'fleet.childWorkspaces.editStayed',
+          'Started from the last commit. 1 edited file stayed in {{name}}.',
+          { name: parentName }
+        )
+      : translate(
+          'fleet.childWorkspaces.editsStayed',
+          'Started from the last commit. {{count}} edited files stayed in {{name}}.',
+          { count: edits, name: parentName }
+        )
   )
 }
 

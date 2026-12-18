@@ -17,6 +17,8 @@ import { OrcaStatusBadge } from '../mascot/OrcaStatusBadge'
 import { useSpaceDraggable } from './SpaceDragContext'
 import { useSpaces } from './spaces-store'
 import { activeChatFilter, badgeFilterKind } from './space-chat-filter'
+import { ParentFinishChip } from './ChildFinish'
+import { parentFinishOf, useParentFinish } from './use-child-statuses'
 
 function chatState(chats: readonly DashboardAgentRow[]): 'waiting' | 'working' | null {
   return chats.some((row) => isWaitingForYou(row.state))
@@ -123,6 +125,7 @@ export function WorkspaceRow({
   const record = useFoundWorktree(worktree.id)
   const mine = chats.filter((row) => row.tab.worktreeId === worktree.id)
   const state = chatState(mine)
+  const finish = parentFinishOf(useParentFinish((store) => store.byParent[worktree.id]))
   const row = (
     <button
       type="button"
@@ -144,6 +147,7 @@ export function WorkspaceRow({
         <FolderGit2 aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
       )}
       <span className="min-w-0 flex-1 truncate">{worktree.displayName}</span>
+      <ParentFinishChip count={finish.count} waiting={finish.waiting} />
       {state ? <AgentStateDot state={state} size="sm" /> : null}
     </button>
   )
