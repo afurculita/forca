@@ -89,8 +89,16 @@ moves out).
    back in and puts the cursor at its end (`start-box-search-restore.ts`). Different from the
    text above: no `onBeforeOpen` prop on the upstream entry, which is at its line limit; the
    window listeners stay, in that one module. ⌘T, ⌘T twice and ⌥ are covered by the e2e tests.
-3. **Kind chips.** Reuse the icons and actions from `TabBarCreateRowIcons.tsx`, with the dashed
-   row on hover.
+3. **Kind chips (built 2026-12-18).** `StartBoxKindChips.tsx` draws the "+" menu's kind items
+   (terminal, browser, Markdown, plugin kinds, mobile emulator) as a row of icons under the box,
+   with `TabBarCreateRowIcons` and the order and hidden items the Customize setting saved. The
+   upstream `TabBarStaticCreateMenu` gets a `renderRow` prop so the same items, with the same
+   actions, draw as chips in the own list. One click opens that kind under the view on screen and
+   closes the box; ⌥-click opens it in a new room. Different from the text above, as the command
+   box plan recommends (`fleet/plans/command-box.md`, open question 2): the chips show only while
+   the box is empty, at the right end of the row, where the C+ toolbar will go; no ⌘T hint. The
+   dashed "Lands here" row already shows while the box is open, so hover adds nothing. The chips
+   are for the mouse only for now; from the keyboard, ⌘T twice still opens a terminal.
 4. **Agent chip.** Its menu holds `StartBoxRecentSetups` and the agent list. A pick writes the
    Settings default agent (`defaultTuiAgent` in `global-settings-types.ts`). The agent list is
    already ordered by that setting, so the "Ask ‹agent›" rows and Enter on the empty box follow

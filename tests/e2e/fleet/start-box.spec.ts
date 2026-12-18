@@ -322,8 +322,10 @@ test('start box own list: type in the box itself, results cover the sidebar', as
   const boxRect = (await box.boundingBox())!
   const emptyRect = (await list.boundingBox())!
   expect(Math.abs(emptyRect.y - boxRect.y)).toBeLessThan(4)
-  expect(emptyRect.height).toBeLessThan(48)
+  // The box and its row of kind chips (step 3).
+  expect(emptyRect.height).toBeLessThan(80)
   await expect(results).toBeHidden()
+  await expect(list.getByTestId('start-box-kinds')).toBeVisible(T)
 
   // Typing shows the results under the box, inside the sidebar, with where a pick lands.
   await orcaPage.keyboard.type('localhost:4173')
@@ -390,6 +392,75 @@ test('start box own list: type in the box itself, results cover the sidebar', as
   await orcaPage.mouse.click(pane.x + pane.width + 200, pane.y + pane.height / 2)
   await expect(list).toHaveCount(0, T)
   await expect(box).toHaveAttribute('aria-expanded', 'false')
+})
+
+test('start box own list: kind chips open a view under the one on screen, or in a new room', async ({
+  orcaPage
+}) => {
+  // fleet/plans/start-box-results.md step 3.
+  test.setTimeout(120_000)
+  await waitForSessionReady(orcaPage)
+  await turnSpacesOn(orcaPage)
+  await orcaPage.evaluate(() =>
+    (
+      window as unknown as { __forcaStartBox: { setOwnList: (on: boolean) => void } }
+    ).__forcaStartBox.setOwnList(true)
+  )
+  const box = orcaPage.getByTestId('sidebar-start-box')
+  const list = orcaPage.getByTestId('start-box-list')
+  const field = list.getByRole('combobox')
+  const kinds = list.getByTestId('start-box-kinds')
+  const tabs = () =>
+    orcaPage.evaluate(() => {
+      const state = window.__store!.getState()
+      return (state.unifiedTabsByWorktree[state.activeWorktreeId ?? ''] ?? []).map((tab) => ({
+        id: tab.id,
+        contentType: tab.contentType
+      }))
+    })
+  const newTab = async (before: { id: string }[]) => {
+    await expect.poll(async () => (await tabs()).length, T).toBe(before.length + 1)
+    return (await tabs()).find((tab) => !before.some((old) => old.id === tab.id))!
+  }
+  const depthOf = (id: string) =>
+    orcaPage.locator(`[data-forca-workspace-open-tab="${id}"]`).first()
+
+  // The chips show only while the box is empty.
+  await box.click()
+  await expect(field).toBeFocused(T)
+  await expect(kinds).toBeVisible(T)
+  await orcaPage.keyboard.type('abc')
+  await expect(kinds).toHaveCount(0, T)
+  await orcaPage.keyboard.press('Escape')
+  await expect(field).toHaveValue('')
+  await expect(kinds).toBeVisible(T)
+  if (process.env.START_BOX_KINDS_SHOT) {
+    await orcaPage
+      .locator('[data-forca-space-sidebar]')
+      .first()
+      .screenshot({ path: process.env.START_BOX_KINDS_SHOT })
+  }
+
+  // A click on Terminal opens one under the view on screen and closes the box.
+  const beforeTerminal = await tabs()
+  await kinds
+    .getByRole('button', { name: /^New Terminal/ })
+    .first()
+    .click()
+  const terminal = await newTab(beforeTerminal)
+  expect(terminal.contentType).toBe('terminal')
+  await expect(depthOf(terminal.id)).toHaveAttribute('data-forca-open-tab-depth', '1', T)
+  await expect(list).toHaveCount(0, T)
+
+  // ⌥-click on Browser opens a page in a new room: a root of its own.
+  await box.click()
+  await expect(kinds).toBeVisible(T)
+  const beforeBrowser = await tabs()
+  await kinds.getByRole('button', { name: 'New Browser Tab' }).click({ modifiers: ['Alt'] })
+  const page = await newTab(beforeBrowser)
+  expect(page.contentType).toBe('browser')
+  await expect(depthOf(page.id)).toHaveAttribute('data-forca-open-tab-depth', '0', T)
+  await expect(list).toHaveCount(0, T)
 })
 
 test('start box: ⇧Enter opens a page in the background and keeps the box open', async ({
