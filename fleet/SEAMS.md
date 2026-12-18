@@ -1130,3 +1130,14 @@ Workspaces header leaves; New Workspace and Add Project move to the project menu
 | `src/renderer/src/components/sidebar/chrome/SidebarNav.tsx` | Search button `hidden` with the rail on; the Agent Dashboard entry only with the rail off; the row hides when every entry is hidden |
 | `src/renderer/src/components/sidebar/worktree-list/navigation/sidebar-keyboard-cycle-state.ts` | `selectSidebarBotsShown` is false with the rail on (`isAppRailOn`) |
 | `src/renderer/src/components/sidebar/chrome/SidebarHeader.tsx` | Returns null when `useForcaHidesProjectsHeader` says the space head tops the list |
+
+## Command box: Settings › Command box (FOR-411, fleet/plans/command-box.md step 1)
+
+The web keywords the ⌘T command box knows ("gh react"), edited in a Settings page of their own.
+The query parser and the shortcut store are fork-only, in `src/renderer/src/fleet/command-box/`.
+
+| Upstream file                                                                    | Change                                                                                                     | On conflict                                                                                            |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `src/renderer/src/components/settings/page/settings-lazy-section-groups.tsx`     | `'command-box'` in `INTERFACE_SECONDARY_SECTIONS`; `<CommandBoxSettingsSection />` after `<VideoSettingsSection />`; its import | Re-add all three; without the set entry the page lands in the Advanced group.                          |
+| `src/renderer/src/components/settings/navigation/settings-navigation-interface-sections.ts` | `buildFleetCommandBoxSettingsSection(t)` after the Video row, plus its import                               | Re-add the row after the other fleet rows.                                                             |
+| `src/renderer/src/i18n/locales/en.json`                                          | the `fleet.commandBox.*` keys                                                                              | Take upstream's file, then run `pnpm run sync:localization-catalog`.                                   |
