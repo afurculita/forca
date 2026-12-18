@@ -10,6 +10,7 @@ import type { TabAgentLaunchOption } from '@/components/tab-bar/create-entry/tab
 import { isAskAgentOption, withAskAgentRows } from '../new-tab/ask-agent-rows'
 import type { CommandBoxQuery } from './command-box-query'
 import { commandBoxPlan, type CommandBoxOwnRow } from './command-box-rows'
+import type { CommandBoxChat, CommandBoxRoomTarget } from './command-box-target-model'
 
 /** A row the command box adds to the entry's list (`ActiveOption` kind `forca`). */
 export type CommandBoxEntryOption = {
@@ -19,6 +20,9 @@ export type CommandBoxEntryOption = {
     | { kind: 'task'; task: FleetTaskSummary }
     // An "Ask <agent>" row that sends the chat input's message (step 3), not the search text.
     | { kind: 'ask'; option: TabAgentLaunchOption }
+    // Step 4: the message into a chat `@`-mentioned in it, or into the room on screen.
+    | { kind: 'send-chat'; chat: CommandBoxChat }
+    | { kind: 'ask-room'; target: CommandBoxRoomTarget }
 }
 
 const MAX_TASKS = 6
@@ -85,6 +89,10 @@ export type CommandBoxEntryInput = {
   terminalPending: boolean | undefined
   /** The chat input is the box's text field: its "Ask" rows send what it holds. */
   composer?: boolean
+  /** Chats `@`-mentioned in the message: "Send to" each, first. */
+  sendChats?: readonly CommandBoxChat[]
+  /** The room on screen, for "Ask in this room". */
+  room?: CommandBoxRoomTarget | null
 }
 
 /** The entry's "Ask" rows, made to send the chat input's message with its pills and lines. */
@@ -100,6 +108,30 @@ function askFromComposer(rows: ActiveOption[]): ActiveOption[] {
         }
       : row
   )
+}
+
+/**
+ * A message's rows (fleet/plans/command-box.md, "Plain text"): "Send to ‹chat›" for each chat
+ * mentioned, the "Ask ‹agent›" rows (a new room), then "Ask in this room", then the rest.
+ */
+function messageRows(rows: ActiveOption[], input: CommandBoxEntryInput): ActiveOption[] {
+  const sends: ActiveOption[] = (input.sendChats ?? []).map((chat) => ({
+    kind: 'forca',
+    option: { id: `forca-box:send-chat:${chat.chat}`, row: { kind: 'send-chat', chat } }
+  }))
+  const asked = askFromComposer(rows)
+  const room: ActiveOption[] = input.room
+    ? [
+        {
+          kind: 'forca',
+          option: { id: 'forca-box:ask-room', row: { kind: 'ask-room', target: input.room } }
+        }
+      ]
+    : []
+  const isAsk = (row: ActiveOption): boolean =>
+    row.kind === 'forca' && row.option.row.kind === 'ask'
+  const asks = asked.filter(isAsk)
+  return [...sends, ...asks, ...room, ...asked.filter((row) => !isAsk(row))]
 }
 
 /**
@@ -144,6 +176,8 @@ export function withCommandBoxRows(
         : [...input.menuOptions]
       return menu.map((option) => ({ kind: 'menu', option }))
     }
+    case 'message':
+      return input.composer ? messageRows(rows, input) : rows
     default:
       return input.composer ? askFromComposer(rows) : rows
   }

@@ -11,6 +11,8 @@ import { withCommandBoxRows, type CommandBoxEntryOption } from './command-box-en
 import { runCommandBoxOption, useCommandBoxEntry } from './command-box-entry-row'
 import type { TabAgentLaunchOption } from '@/components/tab-bar/create-entry/tab-agent-launch-options'
 import { sendCommandBoxMessage } from './command-box-composer-store'
+import { askInRoom, sendToChat } from './command-box-targets'
+import { stripChatMention } from './command-box-target-model'
 
 export function useForcaEntryRows(
   rows: ActiveOption[],
@@ -36,6 +38,20 @@ export function useForcaEntryRows(
         terminalPending
       })
     : withAsks
+}
+
+/** Closes the box once a send is taken. */
+function settle(
+  sent: boolean | Promise<boolean>,
+  onDidOpenEntry: (() => void) | undefined
+): boolean | Promise<boolean> {
+  const done = (ok: boolean): boolean => {
+    if (ok) {
+      onDidOpenEntry?.()
+    }
+    return ok
+  }
+  return sent instanceof Promise ? sent.then(done) : done(sent)
 }
 
 /**
@@ -74,8 +90,19 @@ export function runForcaRow(
     onLaunchAgentOption?: (option: TabAgentLaunchOption) => boolean | void | Promise<boolean>
   }
 ): boolean {
-  if (option.row.kind === 'ask') {
-    return sendAsk(option.row.option, entry.onLaunchAgentOption, entry.onDidOpenEntry)
+  const { row } = option
+  if (row.kind === 'ask') {
+    return sendAsk(row.option, entry.onLaunchAgentOption, entry.onDidOpenEntry)
+  }
+  if (row.kind === 'send-chat' || row.kind === 'ask-room') {
+    return sendCommandBoxMessage((prompt) =>
+      settle(
+        row.kind === 'send-chat'
+          ? sendToChat(entry.worktreeId, row.chat, stripChatMention(prompt, row.chat.name))
+          : askInRoom(entry.worktreeId, row.target, prompt),
+        entry.onDidOpenEntry
+      )
+    )
   }
   const outcome = runCommandBoxOption(option, entry, translate)
   if (outcome.kind === 'open-url') {
