@@ -9,6 +9,7 @@ import { DevPanelSearch } from './DevPanelSearch'
 import { DevPanelSwitches } from './DevPanelSwitches'
 import { DevPanelTiles } from './DevPanelTiles'
 import { DevPanelFooter } from './DevPanelFooter'
+import { onPanelArrowKey } from './dev-panel-keys'
 
 // Forca fork (fleet/plans/dev-pill.md, step 2): the dev panel under the pill. It replaces the old
 // badge menu and is still a `role="menu"`, so the keyboard and the tools' menu items work as before.
@@ -58,6 +59,8 @@ export function DevPanel(props: Props): React.JSX.Element {
       sideOffset={6}
       className="w-[392px] p-2.5"
       data-forca-dev-panel=""
+      // Arrows move through the tile grids by row and column; Esc gives focus back to the pill.
+      onKeyDownCapture={onPanelArrowKey}
       // Typing goes straight into the search.
       onOpenAutoFocus={(event) => {
         event.preventDefault()
