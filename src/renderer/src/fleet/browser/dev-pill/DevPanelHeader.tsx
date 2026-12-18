@@ -10,7 +10,7 @@ import { canStopFromBadge, stopDevServer } from '../dev-badge/dev-badge-actions'
 import { BuildStatusLight, BuildStatusMenuItems } from '../build-status/BuildStatusLight'
 import type { DevServer } from './use-dev-server'
 import type { ServerTerminal } from './use-server-terminal'
-import { HEADER_BUTTON, HEADER_ICON } from './dev-panel-styles'
+import { PANEL_ACTIONS } from './dev-panel-styles'
 import { restartServer } from './dev-tool-actions'
 import { PinnableTile } from './PinnableTile'
 
@@ -60,11 +60,11 @@ export function DevPanelHeader({
             {t('fleet.devBadge.uptime', 'up {{value}}', { value: uptime })}
           </span>
         ) : null}
-        <span className="ml-auto flex shrink-0 items-center gap-1">
+        <span className={`ml-auto flex shrink-0 items-center gap-1 ${PANEL_ACTIONS}`}>
           {restartPtyId && pid ? (
             <PinnableTile id="restart">
               <DropdownMenuItem
-                className={HEADER_BUTTON}
+                data-forca-panel-button=""
                 onSelect={() => restartServer(port, restartPtyId)}
               >
                 <RotateCw />
@@ -75,7 +75,7 @@ export function DevPanelHeader({
           {canStopFromBadge(port) ? (
             <DropdownMenuItem
               variant="destructive"
-              className={HEADER_ICON}
+              data-forca-panel-icon=""
               aria-label={stopLabel}
               title={stopLabel}
               onSelect={() => void stopDevServer(port)}
@@ -85,7 +85,7 @@ export function DevPanelHeader({
           ) : null}
           <DropdownMenuItem
             disabled={!terminal}
-            className={HEADER_ICON}
+            data-forca-panel-icon=""
             aria-label={terminalLabel}
             title={terminalLabel}
             onSelect={() =>

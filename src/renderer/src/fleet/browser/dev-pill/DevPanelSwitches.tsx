@@ -15,13 +15,12 @@ import {
   DropdownMenuSubTrigger
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/class-names'
 import { speedLabel } from '../tab-network/tab-network-labels'
 import { setTabNetwork, useTabNetwork } from '../tab-network/tab-network-store'
 import { setTabEmulation } from '../tab-network/tab-emulation-labels'
 import { TabSpeedItems } from '../tab-network/TabSpeedItems'
 import { TabEmulationItems } from '../tab-network/TabEmulationItems'
-import { SWITCH_CHIP, SWITCH_ON } from './dev-panel-styles'
+import { SWITCH_ROW } from './dev-panel-styles'
 
 // Forca fork (fleet/plans/dev-pill.md, step 2): the dev panel's quick switches for this tab:
 // network speed, dark, less motion, no cache and language. A switch that is on shows amber, like
@@ -44,7 +43,7 @@ function Switch({
     <DropdownMenuCheckboxItem
       data-forca-panel-switch={id}
       checked={on}
-      className={cn(SWITCH_CHIP, on && SWITCH_ON)}
+      data-on={on ? '' : undefined}
       // The panel stays open, so the switch is seen to change.
       onSelect={(event) => event.preventDefault()}
       onCheckedChange={(checked) => onChange(checked === true)}
@@ -73,7 +72,7 @@ function Picker({
       <DropdownMenuSubTrigger
         hideChevron
         data-forca-panel-switch={id}
-        className={cn(SWITCH_CHIP, on && SWITCH_ON)}
+        data-on={on ? '' : undefined}
       >
         <Icon />
         {label}
@@ -91,7 +90,7 @@ export function DevPanelSwitches({ browserPageId }: { browserPageId: string }): 
   const settings = useTabNetwork(browserPageId)
   const emulation = settings.emulation
   return (
-    <div className="flex flex-wrap gap-1 pb-1" data-forca-dev-switches="">
+    <div className={`flex flex-wrap gap-1 pb-1 ${SWITCH_ROW}`} data-forca-dev-switches="">
       <Picker
         id="speed"
         on={settings.speed !== null}
