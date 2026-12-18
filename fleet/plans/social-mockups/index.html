@@ -1,0 +1,619 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Facebook, Instagram and X pack: choices</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 20px 24px 40px;
+        font: 14px/1.5 var(--font-sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+        background: var(--background, #fff);
+        color: var(--foreground, #171717);
+      }
+      h1 {
+        font-size: 18px;
+        margin: 0 0 4px;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 30px 0 4px;
+      }
+      p.lead {
+        margin: 0 0 12px;
+        color: var(--muted-foreground, #666);
+        max-width: 860px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+        gap: 14px;
+      }
+      .v {
+        border: 1px solid var(--border, #e5e5e5);
+        border-radius: var(--radius, 10px);
+        padding: 14px;
+        background: var(--card, #fff);
+        color: var(--card-foreground, #171717);
+      }
+      .v h3 {
+        margin: 0 0 2px;
+        font-size: 14px;
+      }
+      .v .why {
+        margin: 0 0 10px;
+        font-size: 12.5px;
+        color: var(--muted-foreground, #666);
+      }
+      .rec {
+        display: inline-block;
+        font-size: 11px;
+        padding: 1px 7px;
+        border-radius: 99px;
+        background: var(--primary, #4f46e5);
+        color: var(--primary-foreground, #fff);
+        margin-left: 6px;
+        vertical-align: 1px;
+      }
+      /* The page mocks keep a fixed light palette, like the real sites. */
+      .feed {
+        background: #f0f2f5;
+        color: #050505;
+        border-radius: 8px;
+        padding: 10px;
+        font-size: 12.5px;
+      }
+      .post {
+        background: #fff;
+        border-radius: 8px;
+        padding: 9px 11px;
+        margin-bottom: 8px;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+      }
+      .post:last-child {
+        margin-bottom: 0;
+      }
+      .who {
+        font-weight: 600;
+      }
+      .meta {
+        color: #65676b;
+        font-size: 11.5px;
+      }
+      .img {
+        height: 46px;
+        border-radius: 6px;
+        background: linear-gradient(135deg, #c9d6e8, #e7d8c9);
+        margin: 6px 0;
+      }
+      .bar {
+        display: flex;
+        gap: 14px;
+        color: #65676b;
+        font-size: 11.5px;
+        border-top: 1px solid #e4e6eb;
+        padding-top: 5px;
+        margin-top: 6px;
+      }
+      .stub {
+        color: #65676b;
+        font-size: 11.5px;
+        padding: 4px 11px;
+        margin-bottom: 8px;
+      }
+      .stub button,
+      .link {
+        border: 0;
+        background: none;
+        padding: 0;
+        font: inherit;
+        color: #1b74e4;
+        cursor: pointer;
+      }
+      .folded {
+        background: #fff;
+        border-radius: 8px;
+        padding: 6px 11px;
+        margin-bottom: 8px;
+        opacity: 0.55;
+        display: flex;
+        justify-content: space-between;
+        font-size: 11.5px;
+      }
+      /* X */
+      .x {
+        background: #fff;
+        color: #0f1419;
+        border-radius: 8px;
+        border: 1px solid #eff3f4;
+        font-size: 12.5px;
+      }
+      .x .tabs {
+        display: flex;
+        border-bottom: 1px solid #eff3f4;
+      }
+      .x .tabs span {
+        flex: 1;
+        text-align: center;
+        padding: 8px 0;
+        color: #536471;
+      }
+      .x .tabs span.on {
+        color: #0f1419;
+        font-weight: 700;
+        box-shadow: inset 0 -3px 0 #1d9bf0;
+      }
+      .tw {
+        padding: 8px 11px;
+        border-bottom: 1px solid #eff3f4;
+      }
+      .tw:last-child {
+        border-bottom: 0;
+      }
+      .tw .bar {
+        border: 0;
+        padding: 0;
+        margin-top: 4px;
+        color: #536471;
+        gap: 22px;
+      }
+      .reveal {
+        color: #536471;
+        border-bottom: 1px dotted #8b98a5;
+      }
+      .thread-line {
+        background: #f7f9f9;
+        color: #536471;
+        font-size: 11.5px;
+        padding: 6px 11px;
+        border-bottom: 1px solid #eff3f4;
+      }
+      /* Forca chrome bits */
+      .chrome {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--muted, #f4f4f5);
+        border-radius: 8px 8px 0 0;
+        padding: 5px 8px;
+        font-size: 11.5px;
+        color: var(--muted-foreground, #666);
+      }
+      .chrome .addr {
+        flex: 1;
+        background: var(--background, #fff);
+        border-radius: 5px;
+        padding: 2px 8px;
+      }
+      .chrome .btn {
+        border: 1px solid var(--border, #ddd);
+        border-radius: 5px;
+        padding: 0 6px;
+        background: var(--background, #fff);
+      }
+      .chrome .btn.lit {
+        border-color: var(--primary, #4f46e5);
+        color: var(--primary, #4f46e5);
+      }
+      .menu {
+        border: 1px solid var(--border, #e5e5e5);
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 12.5px;
+        background: var(--popover, #fff);
+        box-shadow: 0 6px 20px rgb(0 0 0 / 0.1);
+        max-width: 300px;
+      }
+      .menu .sec {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted-foreground, #666);
+        margin: 8px 0 3px;
+      }
+      .menu .sec:first-child {
+        margin-top: 0;
+      }
+      .sw {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 3px 0;
+      }
+      .sw small {
+        display: block;
+        color: var(--muted-foreground, #777);
+        font-size: 11px;
+      }
+      .toggle {
+        width: 26px;
+        height: 15px;
+        border-radius: 99px;
+        background: #d4d4d8;
+        position: relative;
+        flex: none;
+        margin-left: 10px;
+      }
+      .toggle::after {
+        content: '';
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #fff;
+      }
+      .toggle.on {
+        background: var(--primary, #4f46e5);
+      }
+      .toggle.on::after {
+        left: 13px;
+      }
+      .count {
+        color: var(--muted-foreground, #666);
+        font-size: 11.5px;
+        border-top: 1px solid var(--border, #eee);
+        margin-top: 6px;
+        padding-top: 6px;
+      }
+      .calm {
+        background: #eef2ff;
+        border-radius: 8px;
+        padding: 18px 12px;
+        text-align: center;
+        font-size: 12.5px;
+        color: #3730a3;
+      }
+      .calm input {
+        width: 80%;
+        border: 1px solid #c7d2fe;
+        border-radius: 99px;
+        padding: 5px 10px;
+        margin: 6px 0;
+        font: inherit;
+      }
+      .pill {
+        display: inline-block;
+        border-radius: 99px;
+        padding: 1px 8px;
+        background: #ede9fe;
+        color: #5b21b6;
+        font-size: 11.5px;
+      }
+      .article {
+        background: #fff;
+        color: #1f2328;
+        border-radius: 8px;
+        padding: 12px 16px;
+        font:
+          13px/1.6 Georgia,
+          serif;
+      }
+      .article h4 {
+        margin: 0 0 2px;
+        font:
+          600 15px/1.3 -apple-system,
+          sans-serif;
+      }
+      .article .by {
+        font:
+          11.5px -apple-system,
+          sans-serif;
+        color: #6e7781;
+        margin-bottom: 8px;
+      }
+      .article p {
+        margin: 0 0 8px;
+      }
+      .start {
+        border: 1px solid var(--border, #e5e5e5);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 12.5px;
+        max-width: 300px;
+      }
+      .check {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        margin-top: 6px;
+      }
+      .box {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        background: var(--primary, #4f46e5);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Facebook, Instagram and X pack (LOCAL-398)</h1>
+    <p class="lead">
+      Already decided: feeds show as each site serves them, with ads, Reels, Promoted and Suggested
+      posts taken out. Calm (feed covered by one search box) already exists from the Focus work and
+      stays as it is; this pack puts its switch in “Aa” and lets Focus turn it on. All tools sit in
+      the page’s “Aa” menu, each one can be switched off, and nothing is added to Forca’s toolbar.
+      Content in these pictures is made up.
+    </p>
+
+    <p class="lead">
+      <b>Chosen (2026-12-18):</b> 2 C folded · 3 C per mood · 4 A hover shows · 5 A always Following
+      · 6 B 📖 plus a line on the page.
+    </p>
+
+    <h2>1. The “Aa” menu on a social site</h2>
+    <p class="lead">
+      Not a choice, just what it will hold. Shown for Facebook; Instagram and X get the same rows
+      that apply to them.
+    </p>
+    <div class="row">
+      <div class="v">
+        <div class="menu">
+          <div class="sec">Facebook tools</div>
+          <div class="sw">
+            <span>Hide ads<small>Sponsored posts</small></span
+            ><span class="toggle on"></span>
+          </div>
+          <div class="sw">
+            <span
+              >Hide Reels and Suggested<small
+                >Reels, “Suggested for you”, people and groups to join</small
+              ></span
+            ><span class="toggle on"></span>
+          </div>
+          <div class="sw">
+            <span>Hide counts<small>Likes, comments, shares</small></span
+            ><span class="toggle"></span>
+          </div>
+          <div class="sw">
+            <span>Calm<small>Cover the feed with a search box</small></span
+            ><span class="toggle"></span>
+          </div>
+          <div class="count">
+            14 posts hidden on this page · <button class="link">Show them</button>
+          </div>
+        </div>
+      </div>
+      <div class="v">
+        <div class="menu">
+          <div class="sec">X tools</div>
+          <div class="sw">
+            <span>Hide Promoted<small>Promoted posts, “Who to follow”, Trends</small></span
+            ><span class="toggle on"></span>
+          </div>
+          <div class="sw">
+            <span>Following first<small>Home opens on Following, not For you</small></span
+            ><span class="toggle on"></span>
+          </div>
+          <div class="sw">
+            <span>Hide counts<small>Replies, reposts, likes, views, followers</small></span
+            ><span class="toggle"></span>
+          </div>
+          <div class="sw">
+            <span>Calm<small>Cover the feed with a search box</small></span
+            ><span class="toggle"></span>
+          </div>
+          <div class="count">
+            6 posts hidden on this page · <button class="link">Show them</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2>2. What a hidden post leaves behind</h2>
+    <p class="lead">An ad or a Reels row in the middle of the feed.</p>
+    <div class="row">
+      <div class="v">
+        <h3>A · Gone, count in “Aa”<span class="rec">suggested</span></h3>
+        <p class="why">
+          The feed reads as if the post was never there. “Aa” says how many were hidden on this
+          page, with “Show them”.
+        </p>
+        <div class="feed">
+          <div class="post">
+            <div class="who">Maria Ionescu</div>
+            <div class="meta">2 h</div>
+            Finally finished the garden shed.
+            <div class="img"></div>
+          </div>
+          <div class="post">
+            <div class="who">Hiking Club Cluj</div>
+            <div class="meta">5 h</div>
+            Saturday’s route is up, meet at 8.
+          </div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>B · One quiet line</h3>
+        <p class="why">
+          A grey line where the post was, so you see something was taken out, with a way to see it.
+        </p>
+        <div class="feed">
+          <div class="post">
+            <div class="who">Maria Ionescu</div>
+            <div class="meta">2 h</div>
+            Finally finished the garden shed.
+            <div class="img"></div>
+          </div>
+          <div class="stub">Ad hidden · <button>Show</button></div>
+          <div class="post">
+            <div class="who">Hiking Club Cluj</div>
+            <div class="meta">5 h</div>
+            Saturday’s route is up, meet at 8.
+          </div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>C · Folded</h3>
+        <p class="why">The post shrinks to its header, faded. One click opens it.</p>
+        <div class="feed">
+          <div class="post">
+            <div class="who">Maria Ionescu</div>
+            <div class="meta">2 h</div>
+            Finally finished the garden shed.
+            <div class="img"></div>
+          </div>
+          <div class="folded">
+            <span><b>Shoe Outlet</b> · Sponsored</span><button class="link">Open</button>
+          </div>
+          <div class="post">
+            <div class="who">Hiking Club Cluj</div>
+            <div class="meta">5 h</div>
+            Saturday’s route is up, meet at 8.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2>3. Focus and Calm</h2>
+    <p class="lead">
+      Today Calm is a per-site switch you set by hand. The plan says “Focus mode turns it on”.
+    </p>
+    <div class="row">
+      <div class="v">
+        <h3>A · Every session calms all six sites<span class="rec">suggested</span></h3>
+        <p class="why">
+          While a Focus session runs, Facebook, Instagram, X, YouTube, Reddit and LinkedIn are calm.
+          When it ends, each goes back to your own switch. “Show feed once” still works.
+        </p>
+        <div class="calm">
+          <div>Focus · Deep work · 38 min left</div>
+          <input value="Search Facebook" readonly />
+          <div><button class="link">Show feed once</button></div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>B · A box on the start card</h3>
+        <p class="why">
+          The Focus start card gets “Calm feeds this session”, on at first and remembered. Same as A
+          when ticked.
+        </p>
+        <div class="start">
+          <b>Deep work</b> · 50 min
+          <div class="check"><span class="box"></span> Calm feeds this session</div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>C · Per mood</h3>
+        <p class="why">
+          Each mood (Deep work, Write, Review, Learn) keeps its own list of calm sites. Most
+          control, most to set up.
+        </p>
+        <div class="start">
+          <b>Learn</b> · calm: Facebook, Instagram, X<br /><span class="meta"
+            >YouTube and Reddit stay open for this mood</span
+          >
+        </div>
+      </div>
+    </div>
+
+    <h2>4. Hide counts</h2>
+    <p class="lead">
+      Off by default. When switched on, likes, replies, views and follower numbers go.
+    </p>
+    <div class="row">
+      <div class="v">
+        <h3>A · Hidden, hover shows<span class="rec">suggested</span></h3>
+        <p class="why">
+          The number is replaced by a dotted line; hovering shows it. Buttons still work.
+        </p>
+        <div class="x">
+          <div class="tw">
+            <span class="who">Dan Pop</span> <span class="meta">@danpop · 3h</span><br />Shipped the
+            new build tonight.
+            <div class="bar">
+              <span>💬 <span class="reveal">&nbsp;&nbsp;&nbsp;</span></span
+              ><span>🔁 <span class="reveal">&nbsp;&nbsp;&nbsp;</span></span
+              ><span>♡ 412</span><span>📊 <span class="reveal">&nbsp;&nbsp;&nbsp;</span></span>
+            </div>
+            <div class="meta">(hovering the like count)</div>
+          </div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>B · Hidden, no way to peek</h3>
+        <p class="why">Only the icons stay. Switch the tool off in “Aa” to see numbers again.</p>
+        <div class="x">
+          <div class="tw">
+            <span class="who">Dan Pop</span> <span class="meta">@danpop · 3h</span><br />Shipped the
+            new build tonight.
+            <div class="bar"><span>💬</span><span>🔁</span><span>♡</span><span>📊</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2>5. X: Following first</h2>
+    <div class="row">
+      <div class="v">
+        <h3>A · Always Following<span class="rec">suggested</span></h3>
+        <p class="why">
+          Opening home lands on Following each time. For you is one click away, as today.
+        </p>
+        <div class="x">
+          <div class="tabs"><span>For you</span><span class="on">Following</span></div>
+          <div class="tw">
+            <span class="who">Ana Radu</span> <span class="meta">· 12m</span><br />Slides from
+            today’s talk are up.
+          </div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>B · Remember the last tab</h3>
+        <p class="why">
+          Starts on Following; if you switch to For you, home opens there next time.
+        </p>
+        <div class="x">
+          <div class="tabs"><span class="on">For you</span><span>Following</span></div>
+          <div class="tw"><span class="meta">(you picked For you last time)</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="lead" style="margin-top: 8px">
+      Instagram gets the same: its home opens on the Following feed.
+    </p>
+
+    <h2>6. X: a long thread as one article</h2>
+    <p class="lead">A status page where the author wrote 4 or more posts in a row.</p>
+    <div class="row">
+      <div class="v">
+        <h3>A · The 📖 button lights up<span class="rec">suggested</span></h3>
+        <p class="why">
+          The reading button Forca already has glows on long threads. It opens the author’s posts
+          joined as one article, replies left out.
+        </p>
+        <div class="chrome">
+          <span class="addr">x.com/danpop/status/1873…</span><span class="btn lit">📖</span
+          ><span class="btn">Aa</span>
+        </div>
+        <div class="article">
+          <h4>How we cut our build time in half</h4>
+          <div class="by">Dan Pop · 9 posts · 18 Dec 2026</div>
+          <p>We started with a 14 minute build and a lot of guesses about why.</p>
+          <p>
+            First thing: measure. Most of the time went into one step nobody had looked at in years…
+          </p>
+        </div>
+      </div>
+      <div class="v">
+        <h3>B · Also a line on the page</h3>
+        <p class="why">
+          Same as A, plus one quiet line at the top of the thread, so you notice it without looking
+          at the toolbar.
+        </p>
+        <div class="x">
+          <div class="thread-line">
+            9-post thread · <button class="link" style="color: #1d9bf0">Read as one article</button>
+          </div>
+          <div class="tw">
+            <span class="who">Dan Pop</span> <span class="meta">@danpop</span><br />How we cut our
+            build time in half 🧵
+          </div>
+          <div class="tw">
+            <span class="who">Dan Pop</span><br />We started with a 14 minute build…
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
