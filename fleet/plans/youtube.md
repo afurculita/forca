@@ -177,6 +177,7 @@ chat. Step 3 is done.
 check finds a player on), with or without the panel. A small helper in the page
 (`video-watch-script.ts`) uses the player's own API every 250 ms; Forca sends it the settings and
 collects what happened every second (`video-watch.ts`, driven from `PageReadButton`).
+
 - **Skip sponsors.** `fleetVideo.segments` (main, `src/main/fleet/video/video-segments.ts`) asks
   SponsorBlock with the first 4 characters of the SHA-256 of the video id; answers are kept for the
   run. Only kinds turned on are skipped, only while playing; a toast says "Skipped: Sponsor · 0:30"
@@ -187,8 +188,8 @@ collects what happened every second (`video-watch.ts`, driven from `PageReadButt
 - **Speed per channel.** A speed change the person makes is remembered for the channel; the
   channel's next video starts at it, and a channel with none goes back to normal speed.
 - **Settings › Video** has all of it, plus which kinds skip and "Forget N channels".
-The e2e test `tests/e2e/fleet/youtube-watch.spec.ts` uses a fake SponsorBlock
-(`FORCA_SPONSORBLOCK_URL`).
+  The e2e test `tests/e2e/fleet/youtube-watch.spec.ts` uses a fake SponsorBlock
+  (`FORCA_SPONSORBLOCK_URL`).
 
 **Rule 6 switch built (2026-12-16).** Settings › Video › "Summary and Find a moment" (on by
 default). Off: no summary is made or shown (kept ones stay saved), the Summary tab says the AI
@@ -196,6 +197,7 @@ summary is off, and transcript search is words only. Turning it back on fills op
 about this video stays, since the person starts it by hand.
 
 **Step 5, two languages and comments, built (2026-12-16).**
+
 - **Translate.** A footer chip ("Translate", then the language's own name) picks one of 17
   languages (`video-languages.ts`); the choice is kept in Settings › Video's store. Haiku
   (`fleetVideo.translate`) translates 40 lines at a time, from 5 lines before the one playing to
@@ -218,6 +220,7 @@ about this video stays, since the person starts it by hand.
 
 **Step 6, the later tools, built (2026-12-17).** Two of them sit behind Settings › Video ›
 "Extra tools", off by default and shown only while the AI parts are on.
+
 - **Frame grabs in notes.** Not behind a setting. "With frame" in the Notes tab saves the note with
   a picture of the video at that moment (`video-frames.ts`: the player's box is captured with
   `capturePage`, then shrunk to a 480 px JPEG). A note may be only a frame. Frames are kept for the
