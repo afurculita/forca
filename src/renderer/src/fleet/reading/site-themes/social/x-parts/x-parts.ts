@@ -1,0 +1,6 @@
+// Forca fork: X's reading tools as page parts (fleet/plans/essential-sites.md, "X reading
+// tools"). Each part is its own file, self-contained (it goes to the page as source text), and
+// runs on every page change through the social engine's kit (`SocialKit`). Add a part here.
+import type { SocialPart } from '../social-types'
+
+export const X_PARTS: SocialPart[] = []

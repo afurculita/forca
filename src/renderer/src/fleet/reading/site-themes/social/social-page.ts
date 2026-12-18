@@ -5,6 +5,9 @@ import { create } from 'zustand'
 import { openReading } from '../../reading-actions'
 import { useReading } from '../../reading-store'
 import { readSocialMessage } from './social-script'
+import { openUrlInSplit } from '../../../browser/new-tab/new-tab-open'
+import { useAppStore } from '@/store'
+import { ownWorkspaceValues } from '@/lib/workspace/ownership/own-workspace-entries'
 
 type SocialPageState = {
   /** Page id -> posts folded there now. */
@@ -34,7 +37,22 @@ export function onSocialPageMessage(pageId: string, line: string): void {
     useSocialPages.getState().setFolded(pageId, message.count)
   } else if (message.type === 'thread') {
     useReading.getState().setReadable(pageId, true)
-  } else {
+  } else if (message.type === 'read-thread') {
     void openReading(pageId)
+  } else if (message.type === 'beside') {
+    const worktreeId = worktreeOfPage(pageId)
+    if (worktreeId) {
+      openUrlInSplit(worktreeId, message.url)
+    }
   }
+}
+
+function worktreeOfPage(pageId: string): string | null {
+  for (const pages of ownWorkspaceValues(useAppStore.getState().browserPagesByWorkspace)) {
+    const page = pages.find((candidate) => candidate.id === pageId)
+    if (page) {
+      return page.worktreeId
+    }
+  }
+  return null
 }

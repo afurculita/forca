@@ -4,7 +4,21 @@
 export const SOCIAL_SITES = ['facebook', 'instagram', 'x'] as const
 export type SocialSite = (typeof SOCIAL_SITES)[number]
 
-export const SOCIAL_TOOLS = ['hideAds', 'hideSuggested', 'hideCounts', 'followingFirst'] as const
+export const SOCIAL_TOOLS = [
+  'hideAds',
+  'hideSuggested',
+  'hideCounts',
+  'followingFirst',
+  // X reading tools (fleet/plans/essential-sites.md, "X reading tools").
+  'layout',
+  'wholePost',
+  'conversation',
+  'media',
+  'caughtUp',
+  'quietReplies',
+  'mute',
+  'linksBeside'
+] as const
 export type SocialTool = (typeof SOCIAL_TOOLS)[number]
 
 /** Ads and suggestions fold by themselves; counts stay until asked (decided 2026-12-18). */
@@ -12,14 +26,35 @@ export const SOCIAL_TOOL_DEFAULTS: Record<SocialTool, boolean> = {
   hideAds: true,
   hideSuggested: true,
   hideCounts: false,
-  followingFirst: true
+  followingFirst: true,
+  layout: true,
+  wholePost: true,
+  conversation: true,
+  media: true,
+  caughtUp: true,
+  quietReplies: true,
+  mute: true,
+  linksBeside: true
 }
 
 /** The tools each site has: Facebook has no Following feed to open on. */
 export const SOCIAL_SITE_TOOLS: Record<SocialSite, readonly SocialTool[]> = {
   facebook: ['hideAds', 'hideSuggested', 'hideCounts'],
   instagram: ['hideAds', 'hideSuggested', 'hideCounts', 'followingFirst'],
-  x: ['hideAds', 'hideSuggested', 'hideCounts', 'followingFirst']
+  x: [
+    'hideAds',
+    'hideSuggested',
+    'hideCounts',
+    'followingFirst',
+    'layout',
+    'wholePost',
+    'conversation',
+    'media',
+    'caughtUp',
+    'quietReplies',
+    'mute',
+    'linksBeside'
+  ]
 }
 
 /** What a folded post was: an ad, a suggestion (people, groups, posts you do not follow), Reels. */
@@ -56,7 +91,39 @@ export type SocialOptions = {
   /** "Show them" in "Aa": this page shows its folded posts until it reloads. */
   showFolded: boolean
   words: SocialWords
+  /** What the X tools need from Forca; empty on other sites. */
+  x: XData
 }
+
+/** Forca's own X data, kept on this computer. */
+export type XData = {
+  /** Mute list: words, #topics, or @handle for a person's reposts. */
+  muted: string[]
+  /** The newest Following post seen on the last visit, for the caught-up line. */
+  seen: { id: string; at: number } | null
+}
+
+export const EMPTY_X_DATA: XData = { muted: [], seen: null }
+
+/** What the engine hands each site part (`SocialPart`) on every page change. */
+export type SocialKit = {
+  options: SocialOptions
+  send: (message: Record<string, string | number>) => void
+  /** Sets an attribute that undo takes off again. */
+  mark: (el: Element, name: string, value?: string) => void
+  /** A new line element (`data-forca-s-line=attr`) that undo removes. */
+  line: (attr: string) => HTMLElement
+  /** Folds a post to one faded line "<name> · <text>" with Open; counted in "Aa". */
+  fold: (box: HTMLElement, kind: string, name: string, text: string) => void
+  /** A listener (capture phase) that undo removes. */
+  listen: (target: EventTarget, type: string, handler: (event: Event) => void) => void
+  /** Runs `setup` only the first time a key is seen on this page. */
+  once: (key: string, setup: () => void) => void
+  onUndo: (undo: () => void) => void
+}
+
+/** One site tool in the page: self-contained (goes as source text), runs on every change. */
+export type SocialPart = (doc: Document, kit: SocialKit) => void
 
 export const SOCIAL_MESSAGE_PREFIX = 'forca-social:'
 
@@ -64,6 +131,10 @@ export type SocialMessage =
   | { type: 'folded'; count: number }
   | { type: 'thread'; count: number }
   | { type: 'read-thread' }
+  /** Links beside: open this address in a split on the right. */
+  | { type: 'beside'; url: string }
+  /** Caught-up line: the newest Following post now on screen. */
+  | { type: 'seen'; id: string; at: number }
 
 export function isSocialSite(id: string): id is SocialSite {
   return SOCIAL_SITES.some((site) => site === id)
