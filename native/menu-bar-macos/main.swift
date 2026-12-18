@@ -30,6 +30,7 @@ private struct ImageRepresentation: Decodable { let scale: Double; let png: Stri
 private struct Item: Decodable {
   let id: String?
   let label: String?
+  let sublabel: String?
   let toolTip: String?
   let enabled: Bool?
   let type: String?
@@ -54,7 +55,10 @@ private final class MenuBar: NSObject, NSApplicationDelegate, NSMenuDelegate {
   private var pending: Command?
   private var tracking = false
   private var invokingForQA = false
-  private let actions: Set<String> = ["open", "settings", "updates", "quit-completely", "quit"]
+  // Forca fork: the menu's own actions (src/shared/fleet/tray/tray-digest.ts, fleet/SEAMS.md).
+  private let actions: Set<String> = ["open", "settings", "updates", "quit-completely", "quit",
+    "forca-new-chat", "forca-go-to", "forca-tasks",
+    "forca-chat-0", "forca-chat-1", "forca-chat-2", "forca-chat-3", "forca-chat-4"]
 
   func applicationDidFinishLaunching(_ notification: Notification) { emit(["type": "ready"]) }
 
@@ -84,7 +88,7 @@ private final class MenuBar: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     guard !tracking, let command = pending, let snapshot = command.snapshot, let id = command.id, id > 0 else { return }
     pending = nil
-    guard snapshot.menu.count <= 16, snapshot.images.count <= 2, !snapshot.images.isEmpty else { _exit(1) }
+    guard snapshot.menu.count <= 24, snapshot.images.count <= 2, !snapshot.images.isEmpty else { _exit(1) }
     let image = NSImage(size: .zero)
     for representation in snapshot.images {
       guard [1.0, 2.0].contains(representation.scale),
@@ -108,6 +112,15 @@ private final class MenuBar: NSObject, NSApplicationDelegate, NSMenuDelegate {
     menu.delegate = self
     for entry in snapshot.menu {
       if entry.type == "separator" { menu.addItem(.separator()); continue }
+      // Forca fork: section titles and a grey second line under a row.
+      if entry.type == "header" {
+        if #available(macOS 14.0, *) { menu.addItem(.sectionHeader(title: entry.label ?? "")) } else {
+          let header = NSMenuItem(title: entry.label ?? "", action: nil, keyEquivalent: "")
+          header.isEnabled = false
+          menu.addItem(header)
+        }
+        continue
+      }
       let item = NSMenuItem(title: entry.label ?? "", action: entry.id == nil ? nil : #selector(selected(_:)), keyEquivalent: "")
       if let action = entry.id {
         guard actions.contains(action) else { _exit(1) }
@@ -116,6 +129,7 @@ private final class MenuBar: NSObject, NSApplicationDelegate, NSMenuDelegate {
       }
       item.isEnabled = entry.enabled ?? (entry.id != nil)
       item.toolTip = entry.toolTip
+      if let sublabel = entry.sublabel, #available(macOS 14.4, *) { item.subtitle = sublabel }
       menu.addItem(item)
     }
     if statusItem == nil { statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength) }

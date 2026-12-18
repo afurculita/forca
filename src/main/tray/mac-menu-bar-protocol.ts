@@ -1,12 +1,21 @@
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 import type { spawnProcess } from '@orca/process-host'
-export type MenuBarAction = 'open' | 'settings' | 'updates' | 'quit-completely' | 'quit'
+// Forca fork: the menu bar menu's own actions, header rows and second lines (fleet/SEAMS.md).
+import { FORCA_TRAY_ACTIONS, type ForcaTrayAction } from '../../shared/fleet/tray/tray-digest'
+export type MenuBarAction =
+  | 'open'
+  | 'settings'
+  | 'updates'
+  | 'quit-completely'
+  | 'quit'
+  | ForcaTrayAction
 export type MenuBarItem = {
   id?: MenuBarAction
   label?: string
+  sublabel?: string
   toolTip?: string
   enabled?: boolean
-  type?: 'separator'
+  type?: 'separator' | 'header'
 }
 export type MenuBarQACommand =
   | { operation: 'inspect' | 'tracking' }
@@ -22,7 +31,14 @@ export type MenuBarSnapshot = {
 export type MenuBarState = { menu: MenuBarItem[]; build: () => MenuBarSnapshot }
 
 export const FRAME_LIMIT = 256 * 1024
-const ACTIONS = new Set(['open', 'settings', 'updates', 'quit-completely', 'quit'])
+const ACTIONS = new Set<string>([
+  'open',
+  'settings',
+  'updates',
+  'quit-completely',
+  'quit',
+  ...FORCA_TRAY_ACTIONS
+])
 type Message =
   | { type: 'ready' }
   | { type: 'applied' | 'applying' | 'deferred' | 'pong'; id: number }

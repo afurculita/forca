@@ -20,6 +20,7 @@ import { registerLinkWindowIpc } from './link/link-ipc'
 import { registerLinkRoutingIpc } from './link/link-routing-ipc'
 import { registerSpaceFoldersIpc } from './spaces/space-folders-ipc'
 import { registerForcaUrlIpc } from './forca-url/forca-url-open'
+import { registerTrayDigestIpc } from './tray/tray-digest-ipc'
 import { outsideLinkModeKnown } from './link/outside-link-route'
 import { installAgentSandboxDenials } from './agent-sandbox/agent-sandbox-denials'
 import { installScreenshotWatcher } from './screenshot-suggest/screenshot-watcher'
@@ -39,6 +40,7 @@ export function installFleetWhenReady(): void {
   registerLinkRoutingIpc()
   registerSpaceFoldersIpc(outsideLinkModeKnown)
   registerForcaUrlIpc()
+  registerTrayDigestIpc()
   registerForcaIconIpc()
   registerChatNamingIpc()
   registerChatExportIpc()

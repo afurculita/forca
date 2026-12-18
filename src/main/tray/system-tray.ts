@@ -8,6 +8,9 @@ import { buildTrayMenu, safeMenuAction } from './system-tray-menu'
 import { composeTrayAttentionIcon, tintTrayTemplateForAttention } from './tray-attention-icon'
 import { createMacMenuBarImage, stampMacDevBadge } from './mac-menu-bar-image'
 import { MacMenuBarTray, waitForMacMenuBarRetirement } from './mac-menu-bar-tray'
+// Forca fork: the menu says Forca and lists the chats that need you (fleet/SEAMS.md).
+import { forcaTrayMenu } from '../fleet/tray/forca-tray-menu'
+import { forcaBrandShown } from '../../shared/fleet/forca-brand'
 
 import type { MenuBarQACommand } from './mac-menu-bar-protocol'
 import {
@@ -61,9 +64,9 @@ let nativeThemeUpdatedListener: (() => void) | null = null
 // Per-worktree tooltips distinguish concurrent dev instances.
 function baseTooltip(): string {
   if (!devIndicator) {
-    return 'Orca'
+    return forcaBrandShown('Orca')
   }
-  return devIndicator.label ? `Orca DEV (${devIndicator.label})` : 'Orca DEV'
+  return forcaBrandShown(devIndicator.label ? `Orca DEV (${devIndicator.label})` : 'Orca DEV')
 }
 
 // Downscale the app image for Windows' 16px notification-area slot.
@@ -259,7 +262,7 @@ function replaceFailedHelperTray(failed: MacMenuBarTray, reason: 'fallback' | 'o
 }
 
 function setTrayMenu(opts: SystemTrayOptions): void {
-  const menu = buildTrayMenu(opts, devIndicator ? baseTooltip() : null)
+  const menu = forcaTrayMenu(buildTrayMenu(opts, devIndicator ? baseTooltip() : null), opts)
   if (tray instanceof MacMenuBarTray) {
     tray.setMenu(menu)
   } else {

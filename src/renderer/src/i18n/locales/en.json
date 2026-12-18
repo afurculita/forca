@@ -36085,6 +36085,19 @@
     "loadingPanel": "Loading panel…"
   },
   "fleet": {
+    "tray": {
+      "devTitle": "Forca Dev · {{label}}",
+      "devTitleBare": "Forca Dev",
+      "needsYou": "Needs you",
+      "waiting": "Waiting for you",
+      "finished": "Finished",
+      "more": "{{count}} more…",
+      "working": "Agents working: {{count}}",
+      "allQuiet": "All quiet",
+      "newChat": "New Chat",
+      "goTo": "Go to…",
+      "tasks": "Tasks"
+    },
     "focus": {
       "open": "Focus",
       "tooltip": "Focus (⌥⇧⌘F)",
