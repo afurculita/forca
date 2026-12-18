@@ -635,7 +635,10 @@ import {
   FleetVideoSummarizeParams,
   FleetVideoTranslateParams
 } from './fleet/fleet-video-params'
-import { FleetWorktreeMergeParams } from './fleet/fleet-worktree-merge-params'
+import {
+  FleetChildStateParams,
+  FleetWorktreeMergeParams
+} from './fleet/fleet-worktree-merge-params'
 import { BindableAccounts, ValidateAccountBinding } from './github/github-account-binding-params'
 import { UploadGitHubAttachment } from './github/github-attachment-params'
 import { CreateIssue, Issue, IssueComment, UpdateIssue } from './github/github-issue-params'
@@ -2086,6 +2089,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'fleetVideo.segments': FleetVideoSegmentsParams,
   'fleetVideo.summarize': FleetVideoSummarizeParams,
   'fleetVideo.translate': FleetVideoTranslateParams,
+  'fleetWorktreeMerge.childState': FleetChildStateParams,
   'fleetWorktreeMerge.intoParent': FleetWorktreeMergeParams,
   'fleetWorktreeMerge.isPristine': FleetWorktreeMergeParams,
   'folderWorkspace.create': FolderWorkspaceCreate,
