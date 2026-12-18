@@ -1,6 +1,7 @@
 // Forca fork: `orca fleet-tasks`, the Asana, Local and Custom trackers for agents and scripts.
 import type { CommandSpec } from '../discovery/command-spec'
 import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
+import { CHAT_TASK_NOTE, FLEET_TASK_VERB_SPECS } from './fleet-tasks-verb-specs'
 
 const TASK_NOTE =
   '<task> is a forca-task:/// link, as `list` and `show` print, or a Local key like FOR-12. Each project has its own key prefix (see `store`), so a key finds its project from any folder. LOCAL-12, the old form, is looked up in --source <projectId>, or else the project the command runs in.'
@@ -43,28 +44,41 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     path: ['fleet-tasks', 'list'],
     summary: 'List or search tasks in one source',
     usage:
-      'orca fleet-tasks list --tracker <id> --source <id> [--text <words>] [--all] [--limit <n>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'tracker', 'source', 'text', 'all', 'limit'],
+      'orca fleet-tasks list [--tracker <id>] [--source <id>] [--text <words>] [--status <name>] [--goal <goal|none>] [--label <name>] [--all] [--limit <n>] [--json]',
+    allowedFlags: [
+      ...GLOBAL_FLAGS,
+      'tracker',
+      'source',
+      'text',
+      'status',
+      'goal',
+      'label',
+      'all',
+      'limit'
+    ],
     examples: [
       'orca fleet-tasks list --tracker local --source <repoId>',
       'orca fleet-tasks list --tracker asana --source 1203 --text login --json'
     ],
-    notes: ['Done tasks are hidden unless you pass --all.']
+    notes: [
+      'Done tasks are hidden unless you pass --all or --status.',
+      '--tracker defaults to local, and --source to the project the command runs in. --goal is Local only.'
+    ]
   },
   {
     path: ['fleet-tasks', 'show'],
     summary: 'Read one task with its description',
-    usage: 'orca fleet-tasks show <task> [--json]',
+    usage: 'orca fleet-tasks show [<task>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'task', 'source'],
     positionalArgs: ['task'],
     examples: ['orca fleet-tasks show forca-task:///local/<repoId>/3'],
-    notes: [TASK_NOTE]
+    notes: [TASK_NOTE, CHAT_TASK_NOTE]
   },
   {
     path: ['fleet-tasks', 'create'],
     summary: 'Create a task',
     usage:
-      'orca fleet-tasks create --tracker <id> --source <id> --title <text> [--body <text> | --body-file <path|->] [--status <name>] [--assignee <name>] [--priority <name>] [--due <YYYY-MM-DD>] [--labels <a,b>] [--created <time>] [--done-at <time>] [--json]',
+      'orca fleet-tasks create [--tracker <id>] [--source <id>] --title <text> [--body <text> | --body-file <path|->] [--status <name>] [--assignee <name>] [--priority <name>] [--due <YYYY-MM-DD>] [--labels <a,b>] [--created <time>] [--done-at <time>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'tracker', 'source', ...EDIT_FLAGS, 'created'],
     repeatableFlags: ['waits-on'],
     examples: [
@@ -75,6 +89,7 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     ],
     notes: [
       PLANNING_NOTE,
+      "--tracker defaults to local, and --source to the project the command runs in. In a chat, a new Local task comes from the chat's task and joins its goal unless --from or --goal says otherwise.",
       "Local tasks only: --created <time> keeps the date the task was first made in another tool; the task's last change becomes its latest date, so lists sort by its history.",
       TIME_NOTE
     ]
@@ -102,16 +117,16 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['fleet-tasks', 'comment', 'list'],
     summary: "List a task's comments",
-    usage: 'orca fleet-tasks comment list <task> [--json]',
+    usage: 'orca fleet-tasks comment list [<task>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'task', 'source'],
     positionalArgs: ['task'],
-    notes: [TASK_NOTE]
+    notes: [TASK_NOTE, CHAT_TASK_NOTE]
   },
   {
     path: ['fleet-tasks', 'comment', 'add'],
     summary: 'Add a comment to a task',
     usage:
-      'orca fleet-tasks comment add <task> (--body <text> | --body-file <path|->) [--at <time>] [--json]',
+      'orca fleet-tasks comment add [<task>] (--body <text> | --body-file <path|->) [--at <time>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'task', 'source', 'body', 'body-file', 'at'],
     positionalArgs: ['task'],
     examples: [
@@ -120,6 +135,7 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     ],
     notes: [
       TASK_NOTE,
+      CHAT_TASK_NOTE,
       'Local tasks only: --at <time> keeps when the comment was first written; comments stay in time order. A time is a day like 2025-03-14 or an ISO time.'
     ]
   },
@@ -183,12 +199,13 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['fleet-tasks', 'commits'],
     summary: "List a Local task's commits: those whose message has a `Task: <KEY>` line",
-    usage: 'orca fleet-tasks commits <task> [--json]',
+    usage: 'orca fleet-tasks commits [<task>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'task', 'source'],
     positionalArgs: ['task'],
     examples: ['orca fleet-tasks commits FOR-12'],
     notes: [
       TASK_NOTE,
+      CHAT_TASK_NOTE,
       'Commits are found by message, so a rebase keeps them. Put `Task: FOR-12` (several keys may share the line) in the body. Commits that name an older key (LOCAL-12) still count.',
       'Commits on the checked-out branch come first; ones only on other branches name their branch.'
     ]
@@ -266,18 +283,5 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
       '--draft puts a sent-back plan up for approval again and clears the note. Only the person approves a plan, in the app: --approve from a shell is refused while the plan is a draft.'
     ]
   },
-  {
-    path: ['fleet-tasks', 'finish'],
-    summary: 'Mark a task done and leave a handoff note for the next phase',
-    usage: 'orca fleet-tasks finish <task> --handoff <text> [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'task', 'source', 'handoff'],
-    positionalArgs: ['task'],
-    examples: [
-      'orca fleet-tasks finish FOR-12 --handoff "Shipped the sidebar rows. Left: the empty state. Watch: the 60 s poll on remote hosts."'
-    ],
-    notes: [
-      TASK_NOTE,
-      'Saves the note as a `Handoff: ...` comment. Start on the next phase gives the note to its new chat.'
-    ]
-  }
+  ...FLEET_TASK_VERB_SPECS
 ]

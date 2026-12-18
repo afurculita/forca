@@ -111,6 +111,8 @@ export type TaskQuery = {
   categories?: TaskStatusCategory[]
   assigneeId?: string | null
   label?: string
+  /** Local only: tasks in this goal; null keeps those in no goal. */
+  goalId?: string | null
   cursor?: string | null
   limit?: number
 }

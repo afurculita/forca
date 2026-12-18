@@ -1,7 +1,6 @@
 // Forca fork: handlers for `orca fleet-tasks ...`, calling the `fleetTrackers.*` runtime methods.
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import {
-  getOptionalPositiveIntegerFlag,
   getOptionalStringFlag,
   getOptionalStringFlagAllowingEmpty,
   getRequiredStringFlag
@@ -13,7 +12,6 @@ import type {
   FleetTask,
   FleetTaskRef,
   TaskComment,
-  TaskPage,
   TaskPatch,
   TrackerAdapterId,
   TrackerFields,
@@ -25,17 +23,24 @@ import {
   formatFleetTaskCommits,
   formatFleetSources,
   formatFleetTask,
-  formatFleetTaskPage,
   formatFleetTrackers
 } from './fleet-tasks-format'
 import type { TaskCommits } from '../../shared/fleet/trackers/task-commits'
-import { ORCA_AGENT_SESSION_ID_ENV } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import { FLEET_GOAL_HANDLERS, goalsOf, planningPatchFromFlags } from './fleet-tasks-goals'
 import { resolveTaskArg } from './fleet-task-arg'
 import { statusForEvent } from '../../shared/fleet/trackers/fleet-auto-status'
 import { handoffComment } from '../../shared/fleet/trackers/phase-start'
 import { FLEET_TASK_IMPORT_HANDLERS, timeFlag, trackerFlag } from './fleet-tasks-import'
 import { FLEET_TASK_STORE_HANDLERS } from './fleet-tasks-store'
+import { FLEET_TASK_LIST_HANDLERS } from './fleet-tasks-list'
+import { FLEET_TASK_VERB_HANDLERS } from './fleet-tasks-verbs'
+import {
+  chatOf,
+  chatTaskDefaults,
+  sourceOrProject,
+  taskOrChatTask,
+  trackerOrLocal
+} from './fleet-task-defaults'
 
 function taskRef(context: HandlerContext): Promise<FleetTaskRef> {
   return resolveTaskArg(context, getRequiredStringFlag(context.flags, 'task'), 'task')
@@ -137,15 +142,6 @@ async function patchFromFlags(
   return { ...patch, ...(await planningPatchFromFlags(context, sourceId)) }
 }
 
-/**
- * The Orca chat running this command, so a Local task remembers the chats that worked on it and
- * the chat's recap can show their goal (fleet/plans/work-tracking.md, phase C).
- */
-function chatOf(adapter: string): Pick<TaskPatch, 'chatId'> {
-  const chatId = process.env[ORCA_AGENT_SESSION_ID_ENV]?.trim()
-  return adapter === 'local' && chatId ? { chatId } : {}
-}
-
 /** Prints a task with its goal's name, which the task itself holds only as an id. */
 async function printTask(
   context: HandlerContext,
@@ -159,6 +155,8 @@ export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
   ...FLEET_GOAL_HANDLERS,
   ...FLEET_TASK_IMPORT_HANDLERS,
   ...FLEET_TASK_STORE_HANDLERS,
+  ...FLEET_TASK_LIST_HANDLERS,
+  ...FLEET_TASK_VERB_HANDLERS,
   'fleet-tasks trackers': async (context) => {
     const response = await context.client.call<TrackerStatus[]>('fleetTrackers.status')
     printResult(response, context.json, formatFleetTrackers)
@@ -169,30 +167,20 @@ export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
     })
     printResult(response, context.json, formatFleetSources)
   },
-  'fleet-tasks list': async (context) => {
-    const text = getOptionalStringFlag(context.flags, 'text')?.trim()
-    const response = await context.client.call<TaskPage>('fleetTrackers.search', {
-      adapter: trackerFlag(context),
-      query: {
-        sourceId: getRequiredStringFlag(context.flags, 'source'),
-        ...(text ? { text } : {}),
-        ...(context.flags.has('all') ? {} : { categories: ['todo', 'doing'] }),
-        limit: getOptionalPositiveIntegerFlag(context.flags, 'limit') ?? 50
-      }
-    })
-    printResult(response, context.json, formatFleetTaskPage)
-  },
   'fleet-tasks show': async (context) => {
     const response = await context.client.call<FleetTask>('fleetTrackers.get', {
-      ref: await taskRef(context)
+      ref: await taskOrChatTask(context)
     })
     await printTask(context, response)
   },
   'fleet-tasks create': async (context) => {
-    const adapter = trackerFlag(context)
-    const sourceId = getRequiredStringFlag(context.flags, 'source')
+    const adapter = trackerOrLocal(context)
+    const sourceId = await sourceOrProject(context, adapter)
     const title = getRequiredStringFlag(context.flags, 'title')
-    const patch = await patchFromFlags(context, adapter, sourceId)
+    const patch = {
+      ...(await chatTaskDefaults(context, adapter, sourceId)),
+      ...(await patchFromFlags(context, adapter, sourceId))
+    }
     const createdAt = timeFlag(context, 'created')
     const response = await context.client.call<FleetTask>('fleetTrackers.create', {
       adapter,
@@ -214,12 +202,12 @@ export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
   },
   'fleet-tasks comment list': async (context) => {
     const response = await context.client.call<TaskComment[]>('fleetTrackers.comments', {
-      ref: await taskRef(context)
+      ref: await taskOrChatTask(context)
     })
     printResult(response, context.json, formatFleetComments)
   },
   'fleet-tasks comment add': async (context) => {
-    const ref = await taskRef(context)
+    const ref = await taskOrChatTask(context)
     const bodyMarkdown = await readBody(context, true)
     const at = timeFlag(context, 'at')
     const response = await context.client.call<TaskComment>('fleetTrackers.addComment', {
@@ -231,7 +219,7 @@ export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
   },
   // Done plus the note the next phase's chat reads (fleet/plans/work-in-forca.md, phase D).
   'fleet-tasks finish': async (context) => {
-    const ref = await taskRef(context)
+    const ref = await taskOrChatTask(context)
     const note = getRequiredStringFlag(context.flags, 'handoff').trim()
     if (!note) {
       throw new RuntimeClientError('invalid_argument', 'The handoff note cannot be blank.')
@@ -256,7 +244,7 @@ export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
   },
   'fleet-tasks commits': async (context) => {
     const response = await context.client.call<TaskCommits>('fleetTrackers.commits', {
-      ref: await taskRef(context)
+      ref: await taskOrChatTask(context)
     })
     printResult(response, context.json, formatFleetTaskCommits)
   },
