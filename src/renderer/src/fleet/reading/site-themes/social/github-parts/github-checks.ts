@@ -17,12 +17,13 @@ export const githubChecks: SocialPart = (doc, kit) => {
     const box = doc.querySelector('[data-testid="mini-status"]')
     const text = (box?.textContent ?? '').toLowerCase()
     const ids = Array.from(box?.querySelectorAll('[data-testid^="checks-progress-"]') ?? []).map(
-      (el) => el.getAttribute('data-testid') ?? ''
+      // "checks-progress-success": only the part after the prefix says the state.
+      (el) => (el.getAttribute('data-testid') ?? '').slice('checks-progress-'.length)
     )
     if (ids.some((id) => /fail|error|cancel/.test(id)) || /failing|failed|errored/.test(text)) {
       state = 'bad'
     } else if (
-      ids.some((id) => /pending|progress|queued|waiting/.test(id)) ||
+      ids.some((id) => /pending|in.?progress|queued|waiting|running/.test(id)) ||
       /in progress|pending|queued|expected|not completed|haven.t completed/.test(text)
     ) {
       state = 'run'

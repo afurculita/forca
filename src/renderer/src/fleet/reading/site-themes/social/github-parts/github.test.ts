@@ -126,6 +126,16 @@ describe('GitHub', () => {
     )
   })
 
+  it('reads passed checks as passed (every part is named checks-progress-…)', () => {
+    vi.spyOn(console, 'log').mockImplementation((line: string) => logs.push(line))
+    open(
+      '/acme/app/pull/9',
+      `<section data-testid="mini-status">Checks 25/25 1 successful check 24 skipped checks<span data-testid="checks-progress-success"></span><span data-testid="checks-progress-skipped"></span></section>`
+    )
+    run(options())
+    expect(messages()).toContainEqual({ type: 'checks', state: 'ok' })
+  })
+
   it('sends the checks state, and none off a pull request', () => {
     vi.spyOn(console, 'log').mockImplementation((line: string) => logs.push(line))
     open('/acme/app/pull/812', PR)
