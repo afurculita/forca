@@ -205,7 +205,8 @@ login? 3 commits will be lost." An empty child is removed by itself when you lea
    `SidebarStartBox.tsx`, `SpaceLineageSection.tsx`, `chat-worktree-launch.ts`; e2e
    `tests/e2e/fleet/child-workspaces.spec.ts`. Moved out: the "Setting up" word and the grey "edits stayed in
    main" line go to step 2 (they need its git call); `lineage.taskId` for a # task goes to step 5; ⌃Enter in the
-   Start box's chat input (the command box, not on by default yet) is FOR-459.
+   Start box's chat input (the command box, now on by default) came with it (FOR-416); FOR-459 tests
+   it in both inputs.
    1b. **Other places** (FOR-445). A small ⌄ menu beside the header's "+" (the "+" itself on a workspace that
    can't branch) lists: New branch of <name>, other git repos (a new branch from that repo's usual base), folder
    projects (the folder as it is), and Choose folder… (adds the folder as a project). A pick opens the Start box

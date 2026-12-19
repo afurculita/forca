@@ -113,43 +113,67 @@ async function expectChildGone(
     .toBe(parentId)
 }
 
-test('⌃Enter in the Start box starts the task in a new child, named after it', async ({
-  orcaPage
-}) => {
-  // Making a worktree, running its setup and starting the fake Claude takes well over the default.
-  test.setTimeout(150_000)
-  const parentId = await setUp(orcaPage)
-  const parentPath = await workspacePath(orcaPage, parentId)
+/** Turns the command box (the Start box's chat input) on or off, as its Settings switch does. */
+async function setCommandBox(page: Page, on: boolean): Promise<void> {
+  await page.evaluate((value) => {
+    const hook: unknown = Reflect.get(window, '__forcaCommandBox')
+    if (typeof hook === 'object' && hook !== null && 'setOn' in hook) {
+      const setOn: unknown = hook.setOn
+      if (typeof setOn === 'function') {
+        setOn(value)
+      }
+    }
+  }, on)
+}
 
-  const box = orcaPage.getByTestId('sidebar-start-box')
-  await box.click()
-  await expect(startBoxList(orcaPage).list).toBeVisible(T)
-  // While the box is open it hints at ⌃ for a child.
-  await expect(box.getByText('⌃', { exact: true })).toBeVisible(T)
-  await expect(await startBoxInput(orcaPage)).toBeFocused(T)
-  await (await startBoxInput(orcaPage)).fill('try the new icon set on the sidebar')
-  await expect(
-    startBoxList(orcaPage)
-      .list.getByText(/^Ask Claude/)
-      .first()
-  ).toBeVisible(T)
-  await orcaPage.keyboard.press('Control+Enter')
-  await dismissSetupScriptPrompts(orcaPage)
+// ⌃Enter works the same in both of the box's inputs: the command box's chat input (the default)
+// and the plain search field it replaces when switched off (FOR-459).
+for (const commandBox of [true, false]) {
+  const input = commandBox ? 'the chat input' : 'the plain field'
+  test(`⌃Enter in the Start box (${input}) starts the task in a new child, named after it`, async ({
+    orcaPage
+  }) => {
+    // Making a worktree, running its setup and starting the fake Claude takes well over the default.
+    test.setTimeout(150_000)
+    const parentId = await setUp(orcaPage)
+    const parentPath = await workspacePath(orcaPage, parentId)
+    await setCommandBox(orcaPage, commandBox)
 
-  const child = await activeChild(orcaPage, parentId)
-  expect(child.parent).toBe(parentId)
-  expect(child.displayName).toBe('try the new icon set')
-  expect(child.branch).toMatch(/try-the-new-icon-set-[0-9a-z]{4}$/)
-  // It starts from the parent's last commit, not the repo's default base.
-  expect(head(child.path)).toBe(head(parentPath))
+    const box = orcaPage.getByTestId('sidebar-start-box')
+    await box.click()
+    await expect(startBoxList(orcaPage).list).toBeVisible(T)
+    // While the box is open it hints at ⌃ for a child.
+    await expect(box.getByText('⌃', { exact: true })).toBeVisible(T)
+    await expect(await startBoxInput(orcaPage)).toBeFocused(T)
+    await expect(startBoxList(orcaPage).list.getByTestId('command-box-composer')).toHaveCount(
+      commandBox ? 1 : 0
+    )
+    await (await startBoxInput(orcaPage)).fill('try the new icon set on the sidebar')
+    await expect(
+      startBoxList(orcaPage)
+        .list.getByText(/^Ask Claude/)
+        .first()
+    ).toBeVisible(T)
+    await orcaPage.keyboard.press('Control+Enter')
+    await dismissSetupScriptPrompts(orcaPage)
 
-  // The chat opens in the child with the task, plus the line asking the agent to commit.
-  const chat = orcaPage.locator('[data-native-chat-root="true"]').last()
-  await expect(chat.getByText('Stub reply.')).toHaveCount(1, T)
-  await expect(chat.getByText(/try the new icon set on the sidebar/).first()).toBeVisible(T)
-  await expect(chat.getByText(/Commit your work when you finish\./).first()).toBeVisible(T)
-  await orcaPage.screenshot({ path: '/tmp/forca-child-workspaces-ctrl-enter.png' })
-})
+    const child = await activeChild(orcaPage, parentId)
+    expect(child.parent).toBe(parentId)
+    expect(child.displayName).toBe('try the new icon set')
+    expect(child.branch).toMatch(/try-the-new-icon-set-[0-9a-z]{4}$/)
+    // It starts from the parent's last commit, not the repo's default base.
+    expect(head(child.path)).toBe(head(parentPath))
+
+    // The chat opens in the child with the task, plus the line asking the agent to commit.
+    const chat = orcaPage.locator('[data-native-chat-root="true"]').last()
+    await expect(chat.getByText('Stub reply.')).toHaveCount(1, T)
+    await expect(chat.getByText(/try the new icon set on the sidebar/).first()).toBeVisible(T)
+    await expect(chat.getByText(/Commit your work when you finish\./).first()).toBeVisible(T)
+    await orcaPage.screenshot({
+      path: `/tmp/forca-child-workspaces-ctrl-enter-${commandBox ? 'chat' : 'field'}.png`
+    })
+  })
+}
 
 // The whole loop (step 7): "+" → type → a child from the parent's last commit → its commit →
 // "1 to merge" and "1 to finish" → preview → merge with the parent dirty in another file → gone.
