@@ -85,17 +85,14 @@ test('settings: Spaces turns spaces mode on and off, and sets the sleep time', a
   await expect(orcaPage.locator('[data-forca-space-sidebar]')).toHaveCount(0)
 })
 
-test('settings: Chats & rooms has no choice of how new chats start', async ({ orcaPage }) => {
+test('settings: the Chat page has no Chats & rooms group, since a chat is always a room', async ({
+  orcaPage
+}) => {
   await waitForSessionReady(orcaPage)
   await openSettingsTabAt(orcaPage, 'chat')
-  const group = orcaPage.locator('#chat-rooms')
-  await group.scrollIntoViewIfNeeded()
-  // Every new chat starts as a room, so the group keeps only the offer and the chips rows.
-  await expect(orcaPage.locator('#chat-rooms-offer')).toBeVisible()
-  await expect(orcaPage.locator('#chat-rooms-run-default')).toHaveCount(0)
-  await expect(group.getByText('New chats start as')).toHaveCount(0)
-
-  await group.screenshot({ path: '/tmp/forca-step6-chats-rooms.png' })
+  await expect(orcaPage.locator('#chat-rooms')).toHaveCount(0)
+  await expect(orcaPage.getByText('New chats start as')).toHaveCount(0)
+  await expect(orcaPage.getByText('Offer a room at 3 tabs')).toHaveCount(0)
 })
 
 test.describe('onboarding', () => {

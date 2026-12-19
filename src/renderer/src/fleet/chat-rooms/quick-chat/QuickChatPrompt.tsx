@@ -1,9 +1,6 @@
 import { useState } from 'react'
-import { LayoutPanelLeft, MessageSquare } from 'lucide-react'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/class-names'
-import type { ChatRunMode } from '../chat-room-start-model'
 import { startQuickChat } from './quick-chat-launch'
 import { quickChatKeyAction } from './quick-chat-model'
 import { useQuickChat } from './quick-chat-store'
@@ -40,17 +37,11 @@ function QuickChatBody({
   onDone: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  // Every new chat starts as a room; picking Chat here changes only this one.
-  const [mode, setMode] = useState<ChatRunMode>('room')
   const [text, setText] = useState('')
   const start = (background: boolean): void => {
     onDone()
-    startQuickChat({ worktreeId, text, mode, background })
+    startQuickChat({ worktreeId, text, background })
   }
-  const modes: { mode: ChatRunMode; label: string; Icon: typeof MessageSquare }[] = [
-    { mode: 'chat', label: t('fleet.chatRooms.start.chat', 'Chat'), Icon: MessageSquare },
-    { mode: 'room', label: t('fleet.chatRooms.start.room', 'Room'), Icon: LayoutPanelLeft }
-  ]
   return (
     <div className="flex flex-col gap-3 p-4">
       <DialogTitle className="sr-only">{t('fleet.quickChat.title', 'New chat')}</DialogTitle>
@@ -78,31 +69,6 @@ function QuickChatBody({
         className="max-h-60 min-h-16 w-full resize-none bg-transparent text-sm outline-none placeholder:text-muted-foreground"
       />
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <div
-          role="radiogroup"
-          aria-label={t('fleet.chatRooms.start.title', 'Start this chat as')}
-          className="inline-flex overflow-hidden rounded-md border border-border"
-        >
-          {modes.map(({ mode: value, label, Icon }) => (
-            <button
-              key={value}
-              type="button"
-              role="radio"
-              aria-checked={mode === value}
-              data-forca-quick-chat-mode={value}
-              onClick={() => setMode(value)}
-              className={cn(
-                'flex items-center gap-1 px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                mode === value
-                  ? 'bg-accent text-accent-foreground'
-                  : 'hover:bg-accent/60 hover:text-foreground'
-              )}
-            >
-              <Icon aria-hidden className="size-3.5" />
-              {label}
-            </button>
-          ))}
-        </div>
         <span className="ml-auto">
           {t('fleet.quickChat.keys', '⏎ open · ⌥⏎ start in background · ⇧⏎ new line · esc cancel')}
         </span>

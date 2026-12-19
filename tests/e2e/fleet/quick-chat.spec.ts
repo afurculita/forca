@@ -68,17 +68,8 @@ test('the quick prompt starts a new chat as a room that fills the window, and Ba
     .click({ force: true })
   const chatBox = orcaPage.locator('[data-native-chat-root="true"]').last().getByRole('textbox')
   await expect(chatBox).toBeVisible(T)
-  // The first chat is a plain chat (new chats start as rooms), sharing its pane with a terminal
-  // (made here, so it does not hang on the first one being there): the room gets panes of its own.
-  await orcaPage.locator('[data-chat-room-start]').click()
-  await orcaPage
-    .locator('[data-chat-room-start-menu]')
-    .getByRole('menuitemradio', { name: /Chat/ })
-    .click()
-  await expect(orcaPage.locator('[data-chat-room-start]')).toHaveAttribute(
-    'data-chat-room-start',
-    'chat'
-  )
+  // The first chat shares its pane with a terminal (made here, so it does not hang on the first
+  // one being there): its room gets panes of its own.
   await orcaPage.evaluate(() => {
     const state = window.__store!.getState()
     const id = state.activeWorktreeId ?? ''
@@ -95,12 +86,9 @@ test('the quick prompt starts a new chat as a room that fills the window, and Ba
   expect(first.chats).toBe(1)
   await chatBox.click({ force: true })
 
-  // Esc cancels: nothing moved, nothing new. Room is the default mode.
+  // Esc cancels: nothing moved, nothing new. The prompt has no Chat/Room choice: a chat is a room.
   await openPrompt()
-  await expect(orcaPage.locator('[data-forca-quick-chat-mode="room"]')).toHaveAttribute(
-    'aria-checked',
-    'true'
-  )
+  await expect(orcaPage.locator('[data-forca-quick-chat-mode]')).toHaveCount(0)
   await orcaPage.screenshot({ path: '/tmp/forca-quick-chat-open.png' })
   await orcaPage.keyboard.press('Escape')
   await expect(prompt).toHaveCount(0)
@@ -114,15 +102,28 @@ test('the quick prompt starts a new chat as a room that fills the window, and Ba
   await expect.poll(async () => (await screenState(orcaPage)).active, T).not.toBe(first.active)
   const second = await screenState(orcaPage)
   await expect(orcaPage.locator('[data-chat-room-cover="empty"]')).toBeVisible(T)
-  // The room fills the window: the old chat's pane (with its terminal) is out of sight.
-  const oldPane = orcaPage.locator(`[data-tab-group-body-id="${first.group}"]`)
-  await expect(oldPane).toHaveCount(0)
+  // Both chats are rooms: the new one takes the room's panes, and the old chat is off screen.
+  await expect
+    .poll(
+      () =>
+        orcaPage.evaluate((tabId) => {
+          const state = window.__store!.getState()
+          const id = state.activeWorktreeId ?? ''
+          return (state.groupsByWorktree[id] ?? []).some(
+            (group) =>
+              group.activeTabId === tabId &&
+              document.querySelector(`[data-tab-group-body-id="${group.id}"]`) !== null
+          )
+        }, first.active),
+      T
+    )
+    .toBe(false)
   const back = orcaPage.locator(`[data-chat-room-back="${first.active}"]`)
   await expect(back).toBeVisible(T)
   await orcaPage.screenshot({ path: '/tmp/forca-quick-chat-room.png' })
   await back.click()
   await expect.poll(async () => (await screenState(orcaPage)).active, T).toBe(first.active)
-  await expect(oldPane).toHaveCount(1)
+  await expect(orcaPage.locator(`[data-tab-group-body-id="${first.group}"]`)).toHaveCount(1)
 
   // ⌥Enter: a third chat starts in the background; the chat on screen stays.
   await openPrompt()

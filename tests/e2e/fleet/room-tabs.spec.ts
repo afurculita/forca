@@ -30,7 +30,7 @@ test("a room's things are tabs, and its sidebar rows match them", async ({
   try {
     await waitForSessionReady(orcaPage)
     await waitForActiveWorktree(orcaPage)
-    const chat = await startChat(orcaPage, 'room')
+    const chat = await startChat(orcaPage)
     const key = `session:${chat.sessionId}`
     const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
     const env = {

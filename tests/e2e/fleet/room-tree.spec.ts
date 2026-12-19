@@ -29,7 +29,7 @@ test('a chat lists its views as flat rows in tab order, with no folding', async 
   try {
     await waitForSessionReady(orcaPage)
     await waitForActiveWorktree(orcaPage)
-    const chat = await startChat(orcaPage, 'chat')
+    const chat = await startChat(orcaPage)
     expect(chat.sessionId).not.toBe('')
     const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
     const env = {
@@ -123,7 +123,7 @@ test("a room's right side shows a tab row of its things", async ({ electronApp, 
   try {
     await waitForSessionReady(orcaPage)
     await waitForActiveWorktree(orcaPage)
-    const chat = await startChat(orcaPage, 'room')
+    const chat = await startChat(orcaPage)
     const key = `session:${chat.sessionId}`
     const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
     const env = {
@@ -242,7 +242,7 @@ test("a room's keys follow its tab order and history, and closing a view shows i
   try {
     await waitForSessionReady(orcaPage)
     await waitForActiveWorktree(orcaPage)
-    const chat = await startChat(orcaPage, 'room')
+    const chat = await startChat(orcaPage)
     const key = `session:${chat.sessionId}`
     const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
     const env = {
@@ -596,7 +596,7 @@ test("+ › New page in a room's header opens the page inside the room", async (
   try {
     await waitForSessionReady(orcaPage)
     await waitForActiveWorktree(orcaPage)
-    const chat = await startChat(orcaPage, 'room')
+    const chat = await startChat(orcaPage)
     const key = `session:${chat.sessionId}`
     const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
     const env = {
@@ -691,7 +691,7 @@ test("a room's Map shows its views, and ⇱ moves a branch into a new room", asy
   try {
     await waitForSessionReady(orcaPage)
     await waitForActiveWorktree(orcaPage)
-    const chat = await startChat(orcaPage, 'room')
+    const chat = await startChat(orcaPage)
     const key = `session:${chat.sessionId}`
     const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
     const env = {
@@ -791,7 +791,7 @@ test("a page playing sound shows a speaker on its chat's row and its tree row", 
   try {
     await waitForSessionReady(orcaPage)
     await waitForActiveWorktree(orcaPage)
-    const chat = await startChat(orcaPage, 'room')
+    const chat = await startChat(orcaPage)
     const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
     const env = {
       ...Object.fromEntries(

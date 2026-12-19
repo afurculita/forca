@@ -27,7 +27,7 @@ export const stubPathEnv = { PATH: `${stubRoot}${path.delimiter}${process.env.PA
 export type Chat = { worktreeId: string; sessionId: string }
 
 /** A native chat that has answered once: a room (the default), or picked as a plain chat. */
-export async function startChat(orcaPage: Page, as: 'room' | 'chat'): Promise<Chat> {
+export async function startChat(orcaPage: Page): Promise<Chat> {
   const T = { timeout: 30_000 }
   await orcaPage.evaluate(async (claude) => {
     await window.__store!.getState().updateSettings({
@@ -41,13 +41,6 @@ export async function startChat(orcaPage: Page, as: 'room' | 'chat'): Promise<Ch
   await startAgentFromStartBox(orcaPage)
   const chatBox = orcaPage.locator('[data-native-chat-root="true"]').last().getByRole('textbox')
   await expect(chatBox).toBeVisible(T)
-  if (as === 'chat') {
-    await orcaPage.locator('[data-chat-room-start]').click()
-    await orcaPage
-      .locator('[data-chat-room-start-menu]')
-      .getByRole('menuitemradio', { name: /Chat/ })
-      .click()
-  }
   await chatBox.click({ force: true })
   await orcaPage.keyboard.type('tree chat')
   await orcaPage.keyboard.press('Enter')

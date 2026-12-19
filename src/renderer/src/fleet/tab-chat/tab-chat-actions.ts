@@ -139,7 +139,6 @@ export function startRoomAgentFor(tab: Tab, text: string): void {
   startQuickChat({
     worktreeId: tab.worktreeId,
     text,
-    mode: 'room',
     background: false,
     agent: choice.agent,
     launchInputs: tabChatLaunchInputs(choice),

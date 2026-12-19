@@ -1,7 +1,7 @@
 import type { Page } from '@stablyai/playwright-test'
 
-// Forca fork only: the chip row's "Make it a room" shows from 2 open tabs, so a test turns a chat
-// with one tab into a room through the hook the app exposes for e2e.
+// Forca fork only: a chat becomes a room when it comes on screen; a test that needs it a room
+// before then turns it into one through the hook the app exposes for e2e.
 
 declare global {
   // oxlint-disable-next-line typescript-eslint/consistent-type-definitions -- declaration merging requires interface

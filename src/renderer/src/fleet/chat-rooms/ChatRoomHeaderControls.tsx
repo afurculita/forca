@@ -1,4 +1,4 @@
-import { ListTree, MessageSquare, MoreHorizontal, PanelRightOpen } from 'lucide-react'
+import { ListTree, MoreHorizontal, PanelRightOpen } from 'lucide-react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -17,7 +16,6 @@ import { useAgentRowConversationName } from '@/components/dashboard/rows/use-age
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 import { getAgentRowPrimaryText } from '../../../../shared/agent-status/presentation/agent-row-primary-text'
 import { liveTabTitle } from './chat-chips-model'
-import { setChatRoomMode } from './chat-room-actions'
 import type { ChatRoomView } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import { tabAgentPaneKey } from './chat-room-status'
@@ -163,10 +161,6 @@ export function ChatRoomHeaderMenu({ worktreeId, tabId }: HeaderProps): React.JS
         </TooltipContent>
       </Tooltip>
       <DropdownMenuContent align="end" onClick={(event) => event.stopPropagation()}>
-        <DropdownMenuItem onSelect={() => setChatRoomMode(view.chat, false)}>
-          <MessageSquare />
-          {t('fleet.chatRooms.makeChat', 'Make it a chat')}
-        </DropdownMenuItem>
         <RoomBottomPaneMenuItem view={view} />
       </DropdownMenuContent>
     </DropdownMenu>

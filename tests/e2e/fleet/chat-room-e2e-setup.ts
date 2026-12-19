@@ -16,6 +16,7 @@ import {
   seedClaudeProviderSession,
   toggleTerminalTabToChatView
 } from '../agents/session-fixtures/native-chat-transcript-fixture'
+import { putBeside } from './outside-splits-e2e'
 
 // Forca fork only: helpers shared by the room specs (chat-rooms, shared-tabs). Native chats with a
 // saved conversation, test pages from a local server, and what a room's strip shows.
@@ -69,6 +70,36 @@ export async function makeChat(page: Page, worktreeId: string, name: string): Pr
   return { tabId, terminalId, key: `tab:${tabId}` }
 }
 
+/** The workspace's terminal tabs that are not shown as chats. */
+export function plainTerminals(page: Page, worktreeId: string): Promise<string[]> {
+  return page.evaluate(
+    (id) =>
+      (window.__store?.getState().unifiedTabsByWorktree[id] ?? [])
+        .filter((tab) => tab.contentType === 'terminal' && tab.viewMode !== 'chat')
+        .map((tab) => tab.id),
+    worktreeId
+  )
+}
+
+/**
+ * Makes a chat from a terminal outside the room on screen. A chat is a room at once, and a
+ * terminal made while a room is on screen is that room's tab. So a second room that no other chat
+ * owns starts from a terminal made before: put beside the room, as "Beside" does, then focused.
+ */
+export async function makeChatFromOutside(
+  page: Page,
+  worktreeId: string,
+  terminalTabId: string,
+  name: string
+): Promise<Chat> {
+  await putBeside(page, worktreeId, terminalTabId)
+  await page.evaluate((id) => window.__store?.getState().activateTab(id), terminalTabId)
+  await expect
+    .poll(async () => (await waitForActivePaneHookDescriptor(page)).paneKey.split(':')[0])
+    .toBe(terminalTabId)
+  return makeChat(page, worktreeId, name)
+}
+
 export async function openPage(
   electronApp: ElectronApplication,
   worktreeId: string,
@@ -107,19 +138,20 @@ export async function openPageFromChat(
   chat: Chat,
   url: string
 ): Promise<void> {
-  const pressed = await page.evaluate((tabId) => {
-    // Not a chip: a press on the chat's own tab chips does not name the chat.
-    const target = [
-      ...document.querySelectorAll(
-        `[data-terminal-tab-id="${tabId}"] .native-chat-pane-shell button`
-      )
-    ].find((button) => !button.closest('[data-fleet-chat-tab-chips]'))
-    target?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
-    return target !== undefined
-  }, chat.tabId)
-  if (!pressed) {
-    throw new Error(`No button in chat ${chat.key} to press`)
-  }
+  // A chat made a moment ago may not have drawn its buttons yet.
+  await expect
+    .poll(
+      () =>
+        page.evaluate((tabId) => {
+          const target = document.querySelector(
+            `[data-terminal-tab-id="${tabId}"] .native-chat-pane-shell button`
+          )
+          target?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+          return target !== null
+        }, chat.tabId),
+      { message: `No button in chat ${chat.key} to press` }
+    )
+    .toBe(true)
   const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
   const env = Object.fromEntries(
     Object.entries(process.env).filter(([key]) => !key.startsWith('ORCA_'))

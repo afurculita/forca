@@ -1,8 +1,15 @@
 import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
-import { makeChatRoom } from './chat-room-hook'
-import { makeChat, openPage, pageTabId, roomPanes, servePages } from './chat-room-e2e-setup'
+import {
+  makeChat,
+  makeChatFromOutside,
+  openPage,
+  pageTabId,
+  plainTerminals,
+  roomPanes,
+  servePages
+} from './chat-room-e2e-setup'
 import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-active-pane'
 import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
 import { enableNativeChatSetting } from '../agents/session-fixtures/native-chat-transcript-fixture'
@@ -22,10 +29,14 @@ test('a room gathers its own page from a pane outside the room when it comes on 
   try {
     const { worktreeId } = await waitForActivePaneHookDescriptor(orcaPage)
     await enableNativeChatSetting(orcaPage)
+    // A chat is a room at once. Of three terminals, the last becomes chat A and the second chat B
+    // (put beside room A, so no room owns it). The first stays in a pane outside the rooms.
+    const [first] = await plainTerminals(orcaPage, worktreeId)
+    await createTerminalTabFromMenu(orcaPage)
+    const [, second] = await plainTerminals(orcaPage, worktreeId)
+    await createTerminalTabFromMenu(orcaPage)
     const chatA = await makeChat(orcaPage, worktreeId, 'gather-a')
-    await createTerminalTabFromMenu(orcaPage)
-    const chatB = await makeChat(orcaPage, worktreeId, 'gather-b')
-    await createTerminalTabFromMenu(orcaPage)
+    const chatB = await makeChatFromOutside(orcaPage, worktreeId, second ?? '', 'gather-b')
     const show = (tabId: string) =>
       orcaPage.evaluate(
         ({ worktreeId, tabId }) => window.__store?.getState().activateTab(tabId, { worktreeId }),
@@ -42,8 +53,6 @@ test('a room gathers its own page from a pane outside the room when it comes on 
 
     // Room B opens two pages in its right pane. The second keeps that pane open once the first
     // leaves it, so the room needs no new layout when it comes back (only the gather brings it).
-    await show(chatB.tabId)
-    await makeChatRoom(orcaPage, chatB.key)
     await openPage(electronApp, worktreeId, chatB, `${base}/gather1`)
     await expect.poll(() => hits.get('/gather1') ?? 0).toBe(1)
     await expect.poll(() => pageTabId(orcaPage, worktreeId, 'Page GATHER1')).not.toBe('')
@@ -55,19 +64,13 @@ test('a room gathers its own page from a pane outside the room when it comes on 
     await expect.poll(() => groupOf(page)).toBe(right)
     await expect.poll(() => groupOf(stays)).toBe(right)
 
-    // Room A comes on screen; B's page then lands in the pane outside the rooms (the terminals').
+    // Room A comes on screen; B's page then lands in the pane outside the rooms (the first
+    // terminal's).
     await show(chatA.tabId)
-    await makeChatRoom(orcaPage, chatA.key)
-    const outside = await orcaPage.evaluate(
-      ({ worktreeId, rooms }) =>
-        window.__store
-          ?.getState()
-          .unifiedTabsByWorktree[worktreeId]?.find(
-            (tab) => tab.contentType === 'terminal' && !rooms.includes(tab.groupId)
-          )?.groupId ?? '',
-      { worktreeId, rooms: [left, right] }
-    )
+    await expect(orcaPage.locator(`[data-chat-room-tree-button="${chatA.key}"]`)).toBeVisible()
+    const outside = await groupOf(first ?? '')
     expect(outside).not.toBe('')
+    expect([left, right]).not.toContain(outside)
     await orcaPage.evaluate(
       ({ page, outside }) => window.__store?.getState().dropUnifiedTab(page, { groupId: outside }),
       { page, outside }

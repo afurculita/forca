@@ -13,7 +13,6 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { getChatAppearanceSearchEntries } from '../appearance/chat/chat-appearance-search'
 import { ChatTurnActivitySetting } from './ChatTurnActivitySetting'
 // Forca fork: Chats & rooms.
-import { ChatRoomsSetting } from '@/fleet/chat-rooms/settings/ChatRoomsSetting'
 // Forca fork: Tab chat.
 import { TabChatSetting } from '@/fleet/tab-chat/settings/TabChatSetting'
 import { getChatTurnActivityTitle } from './chat-turn-activity-search'
@@ -125,8 +124,6 @@ export function ChatSettingsSection({
             hostScope={hostScope}
             forceVisible={showAllBehavior}
           />
-          {/* Forca fork: Chats & rooms. */}
-          <ChatRoomsSetting forceVisible={matchesSettingsSearch(query, [{ title }])} />
           {/* Forca fork: Tab chat. */}
           <TabChatSetting forceVisible={matchesSettingsSearch(query, [{ title }])} />
           {showDesktopOnlySettings ? (

@@ -2,7 +2,6 @@ import type { NativeChatMessage } from '../../../../shared/native-chat/native-ch
 import { NextStepsChips } from '../next-steps/NextStepsChips'
 import { PageCheckCard } from '../browser/page-check/PageCheckCard'
 import { ScreenshotTranscriptOffer } from '../screenshot-suggest/ScreenshotTranscriptOffer'
-import { ChatTabChips } from './ChatTabChips'
 
 /** Forca fork: what the fork adds at the end of a chat's transcript. */
 export function ChatTranscriptTail({
@@ -17,7 +16,6 @@ export function ChatTranscriptTail({
   return (
     <>
       <NextStepsChips sessionId={sessionId} messages={messages} working={working} />
-      <ChatTabChips />
       <PageCheckCard sessionId={sessionId} />
       <ScreenshotTranscriptOffer />
     </>

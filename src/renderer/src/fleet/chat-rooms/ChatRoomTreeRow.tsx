@@ -12,7 +12,7 @@ import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-typ
 import { newChatRoomTab } from './chat-room-new-tab'
 import { closeTabWithSharedToast } from './shared-tab-close'
 import { useTabRunning } from './chat-room-status'
-import { KIND_ICONS } from './ChatTabChip'
+import { KIND_ICONS } from './tab-kind-icons'
 import { ROOM_FOCUS_RING } from './ChatRoomHeaderControls'
 import { useTabAsleep } from '../spaces/use-tab-asleep'
 import {

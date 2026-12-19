@@ -24,7 +24,7 @@ import { layOutNewChats, settleScreens } from './screen-watch'
 import { registerLooseViewWatch, settleLooseView } from './room-loose-view'
 import { settleRoomTabs } from './room-tab-homes'
 import { findOwnTab } from './workspace-tabs'
-import { chatClosedTabs, chatOpenTabIds, workspaceOwners } from './tab-owner-model'
+import { chatClosedTabs, chatOpenTabIds, workspaceOwners, type ChatKey } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
 
@@ -108,8 +108,14 @@ function keepOwnSide(
   }
 }
 
-/** The room chat the person is looking at, when its room is not laid out yet. */
-function roomChatNeedingLayout(state: AppState): { worktreeId: string; tabId: string } | null {
+/**
+ * The chat the person is looking at, when its room is not laid out yet. A room is the only way a
+ * chat shows (2026-12-19), so a chat on screen that is not a room yet becomes one: an agent
+ * session, or a terminal shown as a chat. A plain terminal stays a terminal.
+ */
+function roomChatNeedingLayout(
+  state: AppState
+): { worktreeId: string; tabId: string; chat: ChatKey } | null {
   const worktreeId = state.activeWorktreeId
   if (!worktreeId) {
     return null
@@ -120,11 +126,15 @@ function roomChatNeedingLayout(state: AppState): { worktreeId: string; tabId: st
     ? state.unifiedTabsByWorktree[worktreeId]?.find((entry) => entry.id === group.activeTabId)
     : undefined
   const chat = tab ? chatKeyForTab(tab) : null
-  if (!tab || !chat || !isChatRoomOn(useChatRooms.getState(), chat)) {
+  if (!tab || !chat) {
+    return null
+  }
+  const isChat = tab.contentType === 'agent-session' || tab.viewMode === 'chat'
+  if (!isChat && !isChatRoomOn(useChatRooms.getState(), chat)) {
     return null
   }
   const view = chatRoomView(state, useChatRooms.getState(), worktreeId)
-  return view?.chatTabId === tab.id ? null : { worktreeId, tabId: tab.id }
+  return view?.chatTabId === tab.id ? null : { worktreeId, tabId: tab.id, chat }
 }
 
 // What the room watch reads from the state before a change; it wakes only when one of these changes.
@@ -188,6 +198,9 @@ function onStateChanged(state: AppState, previous: RoomWatchState): void {
   }
   const pending = roomChatNeedingLayout(state)
   if (pending) {
+    if (!isChatRoomOn(useChatRooms.getState(), pending.chat)) {
+      queueMicrotask(() => useChatRooms.getState().setOn(pending.chat, true))
+    }
     const key = `${pending.worktreeId}\0${pending.tabId}`
     const now = Date.now()
     if (now - (lastArranged.get(key) ?? 0) > ARRANGE_GUARD_MS) {

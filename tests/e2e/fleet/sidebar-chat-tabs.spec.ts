@@ -56,16 +56,6 @@ test('the open chat is active in the sidebar, and a page a plain chat opened sit
     await startAgentFromStartBox(orcaPage)
     const chatBox = orcaPage.locator('[data-native-chat-root="true"]').last().getByRole('textbox')
     await expect(chatBox).toBeVisible(T)
-    // New chats start as rooms; this one is picked as a plain chat.
-    await orcaPage.locator('[data-chat-room-start]').click()
-    await orcaPage
-      .locator('[data-chat-room-start-menu]')
-      .getByRole('menuitemradio', { name: /Chat/ })
-      .click()
-    await expect(orcaPage.locator('[data-chat-room-start]')).toHaveAttribute(
-      'data-chat-room-start',
-      'chat'
-    )
     await chatBox.click({ force: true })
     await orcaPage.keyboard.type('plain chat')
     await orcaPage.keyboard.press('Enter')

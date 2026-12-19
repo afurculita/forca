@@ -59,11 +59,6 @@ test('chat tabs: tree, move out, left open and the close offer', async ({
     await startAgentFromStartBox(orcaPage)
     const chatBox = orcaPage.locator('[data-native-chat-root="true"]').last().getByRole('textbox')
     await expect(chatBox).toBeVisible(T)
-    await orcaPage.locator('[data-chat-room-start]').click()
-    await orcaPage
-      .locator('[data-chat-room-start-menu]')
-      .getByRole('menuitemradio', { name: /Chat/ })
-      .click()
     await chatBox.click({ force: true })
     await orcaPage.keyboard.type('plain chat')
     await orcaPage.keyboard.press('Enter')
