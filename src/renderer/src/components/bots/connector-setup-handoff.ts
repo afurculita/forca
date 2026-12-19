@@ -8,6 +8,8 @@ import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execu
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotConnectorId } from './AddConnectorDialog'
 import { openBotConnectorsTab } from './bot-settings-open'
+// Forca fork: the Settings tab counts as Settings open (fleet/plans/forca-urls.md, FOR-460).
+import { isSettingsShown } from '@/fleet/forca-url/page-tab/settings-shown'
 
 const pending = new Map<string, BotConnectorId>()
 const listeners = new Set<() => void>()
@@ -22,7 +24,7 @@ export function handOffConnectorSetup(bot: Bot, connector: BotConnectorId): bool
   if (
     bot.hostId === LOCAL_EXECUTION_HOST_ID ||
     (connector !== 'slack' && connector !== 'linear' && connector !== 'discord') ||
-    useAppStore.getState().activeView !== 'settings' ||
+    !isSettingsShown(useAppStore.getState()) ||
     !openBotConnectorsTab(bot)
   ) {
     return false

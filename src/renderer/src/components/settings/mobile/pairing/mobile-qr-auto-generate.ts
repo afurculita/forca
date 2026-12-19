@@ -1,5 +1,7 @@
 import { useEffect, useEffectEvent, useSyncExternalStore } from 'react'
 import { useAppStore } from '@/store/index'
+// Forca fork: the Settings tab counts as Settings open (fleet/plans/forca-urls.md, FOR-460).
+import { isSettingsShown } from '@/fleet/forca-url/page-tab/settings-shown'
 
 type PendingAutoGenerate = { id: number; targetKey: string }
 let pendingAutoGenerate: PendingAutoGenerate | null = null
@@ -30,13 +32,13 @@ function openMobilePairingFromMain(environmentId?: string, resumedSeq?: number):
     if (mountedMobilePairingBridgeCount <= 0) {
       return
     }
-    let sawSettingsOpen = store.activeView === 'settings'
+    let sawSettingsOpen = isSettingsShown(store)
     deferredMobilePairingUnsub = useAppStore.subscribe((state) => {
       if (seq !== mobilePairingOpenSeq || mountedMobilePairingBridgeCount <= 0) {
         clearDeferredMobilePairing()
         return
       }
-      if (state.activeView === 'settings') {
+      if (isSettingsShown(state)) {
         sawSettingsOpen = true
       } else if (sawSettingsOpen) {
         clearDeferredMobilePairing()
@@ -121,13 +123,13 @@ export function requestMobileQrAutoGenerate(targetKey: string): void {
   pendingAutoGenerate = { id: ++nextAutoGenerateId, targetKey }
   stopNavigationWatcher()
   // Clear unconsumed requests if Settings closes or navigates away even if the target pane never mounted.
-  let sawSettingsOpen = useAppStore.getState().activeView === 'settings'
+  let sawSettingsOpen = isSettingsShown(useAppStore.getState())
   clearOnNavigationUnsub = useAppStore.subscribe((state) => {
     if (!pendingAutoGenerate) {
       stopNavigationWatcher()
       return
     }
-    if (state.activeView === 'settings') {
+    if (isSettingsShown(state)) {
       sawSettingsOpen = true
       if (state.settingsNavigationTarget && state.settingsNavigationTarget.pane !== 'mobile') {
         clearPendingAutoGenerate()
