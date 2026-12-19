@@ -1310,3 +1310,13 @@ The menu bar (tray) menu says Forca, lists the chats that need you (a click open
 | Upstream file | Our change | On conflict |
 | --- | --- | --- |
 | `src/renderer/src/i18n/locales/en.json` | `fleet.chatRooms.move.toChat`, `.outOfRoom` and `.dropOut` ("Move to chat…", "Move out of room", the Tabs drop hint) | Keep both sides' keys, then run `pnpm run sync:localization-catalog`. |
+
+## Computer Use helper named Forca Computer Use
+
+| Upstream file | Our change | If it conflicts |
+| --- | --- | --- |
+| `config/scripts/native-build/macos/build-computer-macos.mjs` | The helper app is `Forca Computer Use.app`, bundle id `com.afurculita.forca.computer-use`, and its permission texts say Forca | Keep our name and id; a new id makes macOS ask for permissions again. |
+| `native/computer-use-macos/Sources/OrcaComputerUseMacOSCore/PermissionWindowCopy.swift` | The permission window says "Forca Computer Use" and "Forca can use apps" | Re-apply the name in the new copy. |
+| `native/computer-use-macos/Sources/OrcaComputerUseMacOS/main.swift` | Messages and the window title say "Forca Computer Use" | Re-apply the name. |
+| `config/electron-builder.config.cjs`, `config/scripts/desktop-distribution/macos/thin-macos-fat-binaries.cjs`, `config/scripts/native-build/composition/build-native-for-platform.mjs`, `config/scripts/runtime-verification/desktop-transport/verify-computer-native.mjs`, `config/scripts/performance/macos-computer-owner/macos-computer-helper-owner-loss-benchmark.mjs` | The helper path is `Forca Computer Use.app` | Use our name in every helper path, or packaging cannot find the helper. |
+| `src/main/computer/macos-native/macos-native-provider-paths.ts`, `src/main/computer/macos-native/macos-native-provider-client.ts`, `src/main/computer/macos-permissions/macos-computer-use-permissions.ts`, `src/main/computer/macos-permissions/macos-computer-use-permission-status.ts`, `src/main/computer/computer-provider-unavailable-message.ts`, `src/cli/computer/computer.ts` | The helper path and messages say `Forca Computer Use.app`, and the fallback bundle id for a permission reset is `com.afurculita.forca.computer-use` | Use our name, or Forca cannot find the helper. |

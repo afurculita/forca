@@ -33,13 +33,13 @@ public struct PermissionWindowCopy: Equatable, Sendable {
     }
 
     private static let english = PermissionWindowCopy(
-        windowTitle: "Enable Orca Computer Use",
+        windowTitle: "Enable Forca Computer Use",
         checkingTitle: "Checking Computer Use",
         readyTitle: "Computer Use is Ready",
-        enableTitle: "Enable Orca Computer Use",
+        enableTitle: "Enable Forca Computer Use",
         checkingSubtitle: "Checking Accessibility and Screenshots.",
-        readySubtitle: "Orca can use local apps when you ask.",
-        permissionSubtitle: "Grant permissions so Orca can use apps when you ask.",
+        readySubtitle: "Forca can use local apps when you ask.",
+        permissionSubtitle: "Grant permissions so Forca can use apps when you ask.",
         accessibilityTitle: "Accessibility",
         accessibilityDetail: "Read and control app interfaces",
         screenshotsTitle: "Screenshots",
@@ -47,9 +47,9 @@ public struct PermissionWindowCopy: Equatable, Sendable {
         screenRecordingDescription: "Screen Recording",
         allowButton: "Allow",
         doneButton: "Done",
-        dragWindowTitle: "Drag Orca Computer Use",
-        dragAccessibilityInstruction: "Drag Orca Computer Use into the list above to allow Accessibility.",
-        dragScreenshotsInstruction: "Drag Orca Computer Use into the list above to allow Screenshots.",
+        dragWindowTitle: "Drag Forca Computer Use",
+        dragAccessibilityInstruction: "Drag Forca Computer Use into the list above to allow Accessibility.",
+        dragScreenshotsInstruction: "Drag Forca Computer Use into the list above to allow Screenshots.",
         closeButtonDescription: "Close"
     )
 
@@ -68,9 +68,9 @@ public struct PermissionWindowCopy: Equatable, Sendable {
         screenRecordingDescription: "屏幕录制",
         allowButton: "允许",
         doneButton: "完成",
-        dragWindowTitle: "拖入 Orca Computer Use",
-        dragAccessibilityInstruction: "将 Orca Computer Use 拖入上方列表以允许辅助功能",
-        dragScreenshotsInstruction: "将 Orca Computer Use 拖入上方列表以允许屏幕截图",
+        dragWindowTitle: "拖入 Forca Computer Use",
+        dragAccessibilityInstruction: "将 Forca Computer Use 拖入上方列表以允许辅助功能",
+        dragScreenshotsInstruction: "将 Forca Computer Use 拖入上方列表以允许屏幕截图",
         closeButtonDescription: "关闭"
     )
 

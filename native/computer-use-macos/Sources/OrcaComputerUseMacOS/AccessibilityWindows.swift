@@ -26,7 +26,7 @@ func focusedWindow(appElement: AXUIElement, app: AppDescriptor, inventory: Windo
         }
         var windows: CFTypeRef?
         if AXUIElementCopyAttributeValue(appElement, kAXWindowsAttribute as CFString, &windows) == .apiDisabled {
-            throw ProviderError.coded("permission_denied", "app '\(app.name)' has visible windows but macOS refuses accessibility reads (AX reads stayed blocked for \(outcome.waitedMs)ms after retries). macOS Accessibility may need Orca Computer Use toggled off and on again in System Settings.")
+            throw ProviderError.coded("permission_denied", "app '\(app.name)' has visible windows but macOS refuses accessibility reads (AX reads stayed blocked for \(outcome.waitedMs)ms after retries). macOS Accessibility may need Forca Computer Use toggled off and on again in System Settings.")
         }
     }
     let offScreen = observable.filter { $0.visibility != .onScreen && $0.element != nil }
