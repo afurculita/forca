@@ -10105,10 +10105,7 @@
         },
         "WorktreeParentPickerPopover": {
           "failedSetParent": "無法設定父工作樹",
-          "current": "目前",
-          "searchPlaceholder": "搜尋工作樹...",
-          "empty": "沒有符合的可用工作樹。",
-          "setParentForName": "為 <name>{{name}}</name> 設定父項目"
+          "current": "目前"
         },
         "WorktreeCardStatusSlot": {
           "branchIdentity": "分支",

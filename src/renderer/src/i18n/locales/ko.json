@@ -8993,10 +8993,7 @@
         },
         "WorktreeParentPickerPopover": {
           "failedSetParent": "상위 워크트리를 설정하지 못했습니다",
-          "current": "현재",
-          "searchPlaceholder": "워크트리 검색...",
-          "empty": "일치하는 적격 워크트리가 없습니다.",
-          "setParentForName": "<name>{{name}}</name>의 상위 항목 설정"
+          "current": "현재"
         },
         "WorktreeCardStatusSlot": {
           "branchIdentity": "브랜치",

@@ -26,11 +26,7 @@ import {
   WslMoveProjectMenuItem
 } from '@/components/wsl-move/WslMoveProjectMenuItem'
 import { WorktreeContextMenuDeleteItems } from './WorktreeContextMenuDeleteItems'
-import {
-  WorktreeCopySubMenu,
-  WorktreeLineageSubMenu,
-  WorktreeProjectGroupSubMenu
-} from './WorktreeContextMenuSubMenus'
+import { WorktreeCopySubMenu, WorktreeProjectGroupSubMenu } from './WorktreeContextMenuSubMenus'
 import { shouldRevealWorktreeDeveloperMenu } from './worktree-context-menu-policy'
 import { WorktreeHandToBotMenuItem } from '@/components/bots/hand-to-bot/WorktreeHandToBotMenuItem'
 import {
@@ -43,8 +39,8 @@ import { WorkspaceProfileMenuItem } from '@/fleet/browser/profiles/WorkspaceProf
 // Forca fork: the workspace's project memory.
 import { WorkspaceMemoryMenuItem } from '@/fleet/memory-page/WorkspaceMemoryMenuItem'
 import type { AgentRowMenuTarget } from './agent-row-menu-target'
-// Forca fork: merge a chat worktree into the workspace it came from.
-import { WorktreeMergeMenuItem } from '@/fleet/chat-worktrees/WorktreeMergeMenuItem'
+// Forca fork: New child, the child's finishing action and Move under… at the top (child-workspaces.md).
+import { ChildMenuItems } from '@/fleet/spaces/ChildMenuItems'
 // Forca fork: copy the workspace's fixed *.forca.localhost address (LOCAL-258).
 import { StableAddressMenuItem } from '@/fleet/browser/stable-hosts/StableAddressMenuItem'
 // Forca fork: "Start dev server" for a workspace with no server running (LOCAL-261).
@@ -180,6 +176,8 @@ export function WorktreeContextMenuPopup({
                   {t('auto.components.sidebar.WorktreeContextMenu.workspaceSection', 'Workspace')}
                 </DropdownMenuLabel>
               )}
+              {/* Forca fork: New child, finishing action, Move under… (replaces Parent & Children). */}
+              {!isMultiContext && <ChildMenuItems model={model} />}
               {!isMultiContext && <WorktreeWslHostStartMenuItem worktreeId={worktree.id} />}
               {isMultiContext ? (
                 sleepItems
@@ -238,8 +236,6 @@ export function WorktreeContextMenuPopup({
                   <WorkspaceProfileMenuItem worktreeId={worktree.id} disabled={isDeleting} />
                   {/* Forca fork: this workspace's project memory. */}
                   <WorkspaceMemoryMenuItem worktreeId={worktree.id} disabled={isDeleting} />
-                  {/* Forca fork: merge a chat worktree into its parent. */}
-                  <WorktreeMergeMenuItem worktreeId={worktree.id} disabled={isDeleting} />
                   {/* Forca fork: copy its fixed *.forca.localhost address. */}
                   <StableAddressMenuItem worktreeId={worktree.id} disabled={isDeleting} />
                   {/* Forca fork: copy its forca:// link. */}
@@ -280,7 +276,6 @@ export function WorktreeContextMenuPopup({
                     disabled={isDeleting}
                   />
                   <WorktreeCopySubMenu model={model} />
-                  <WorktreeLineageSubMenu model={model} />
                   <WorktreeProjectGroupSubMenu model={model} />
                   {folderWorkspaceId ? (
                     <WslMoveFolderWorkspaceMenuItem folderWorkspaceId={folderWorkspaceId} />

@@ -12,8 +12,7 @@ import {
   commitAllIn,
   dropChildBranch,
   mergeWorktreeIntoParent,
-  previewWorktreeMerge,
-  worktreeIsPristine
+  previewWorktreeMerge
 } from '../../../../fleet/chat-worktrees/merge-into-parent'
 
 export const FLEET_WORKTREE_MERGE_METHODS = [
@@ -22,12 +21,6 @@ export const FLEET_WORKTREE_MERGE_METHODS = [
     ...notShared('workspace'),
     params: FleetWorktreeMergeParams,
     handler: async (request) => mergeWorktreeIntoParent(request)
-  }),
-  defineMethod({
-    name: 'fleetWorktreeMerge.isPristine',
-    ...notShared('workspace'),
-    params: FleetWorktreeMergeParams,
-    handler: async (request) => ({ pristine: await worktreeIsPristine(request) })
   }),
   // What a merge would bring, for the merge preview (fleet/plans/child-workspaces.md, step 3).
   defineMethod({

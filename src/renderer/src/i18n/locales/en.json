@@ -10293,10 +10293,7 @@
         },
         "WorktreeParentPickerPopover": {
           "failedSetParent": "Failed to set parent worktree",
-          "current": "Current",
-          "searchPlaceholder": "Search worktrees...",
-          "empty": "No matching eligible worktrees.",
-          "setParentForName": "Set parent for <name>{{name}}</name>"
+          "current": "Current"
         },
         "WorktreeCardStatusSlot": {
           "branchIdentity": "Branch",
@@ -38145,24 +38142,29 @@
         "toMerge": "{{count}} to merge",
         "working": "Working"
       },
-      "startNext": "Start next: {{key}} {{title}}"
+      "startNext": "Start next: {{key}} {{title}}",
+      "menu": {
+        "newChild": "New child",
+        "moveUnder": "Move under…",
+        "none": "None",
+        "noneHint": "Top level, under no workspace",
+        "moveTitle": "Move <name>{{name}}</name> under…",
+        "moveSearch": "Search workspaces…",
+        "moveEmpty": "No workspace it can move under."
+      }
     },
     "chatWorktrees": {
       "title": "Where new chats work",
-      "description": "A chat in its own worktree gets a new branch, so two agents never edit the same files. It shows under its workspace in the sidebar.",
+      "description": "A chat in a child gets its own branch, so two agents never edit the same files. The child shows under its workspace in the sidebar.",
       "here": "This workspace",
-      "own": "Own worktree",
-      "ownWhenBusy": "Own worktree when busy",
-      "displayName": "Chat from {{name}}",
-      "createFailed": "Could not make a worktree for the chat.",
+      "own": "A child",
+      "ownWhenBusy": "A child when busy",
+      "createFailed": "Could not make a child workspace for the chat.",
       "keywordWorktree": "worktree",
       "keywordBranch": "branch",
       "keywordParallel": "parallel",
       "keywordChat": "new chat",
       "menuLabel": "Where this chat works: {{name}}",
-      "workHere": "Work here",
-      "workOwn": "Work in its own worktree",
-      "workOwnHint": "A new branch from this one. Your draft comes along.",
       "copyName": "Copy folder name",
       "mergeInto": "Merge into {{name}}",
       "mergeHint": "Rebase onto it, then move it forward. Stops on conflicts or edits not committed.",
@@ -38170,16 +38172,12 @@
       "mergedOne": "Merged 1 commit into {{branch}}.",
       "merged": "Merged {{count}} commits into {{branch}}.",
       "mergeFailed": "Could not merge into {{name}}.",
-      "mergeChildDirty": "This worktree has edits that are not committed ({{files}}). Commit them first.",
-      "mergeNothing": "Nothing to merge: this worktree has no commits that {{branch}} lacks.",
+      "mergeChildDirty": "This child has edits that are not committed ({{files}}). Commit them first.",
+      "mergeNothing": "Nothing to merge: this child has no commits that {{branch}} lacks.",
       "mergeConflict": "Rebasing onto {{branch}} hit conflicts, so nothing changed. Ask the agent to rebase onto {{branch}} and fix them.",
       "mergeParentMoved": "{{branch}} could not move forward, so {{name}} is unchanged.",
       "mergeNotPossible": "These two workspaces cannot be merged: both need to be on a branch of one repo.",
-      "workInParent": "Work in {{name}}",
-      "workInParentHint": "Moves this chat and its draft back. This worktree goes if nothing was done in it.",
-      "worktreeKept": "The worktree {{name}} stays: something was done in it. Remove it from the sidebar when you are done.",
-      "continueInParent": "Continue in {{name}}",
-      "continueInParentHint": "Merges this worktree first, then the chat carries on there. This worktree goes once it is empty."
+      "newChild": "New child"
     },
     "startBox": {
       "placeholder": "Start a task, open a URL or file…",

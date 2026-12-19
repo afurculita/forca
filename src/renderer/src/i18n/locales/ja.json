@@ -8993,10 +8993,7 @@
         },
         "WorktreeParentPickerPopover": {
           "failedSetParent": "親ワークツリーを設定できませんでした",
-          "current": "現在",
-          "searchPlaceholder": "ワークツリーを検索…",
-          "empty": "一致する対象ワークツリーがありません。",
-          "setParentForName": "<name>{{name}}</name> の親を設定"
+          "current": "現在"
         },
         "WorktreeCardStatusSlot": {
           "branchIdentity": "ブランチ",

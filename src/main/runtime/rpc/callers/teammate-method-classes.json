@@ -1014,7 +1014,6 @@
     "fleetWorktreeMerge.commitAll",
     "fleetWorktreeMerge.dropBranch",
     "fleetWorktreeMerge.intoParent",
-    "fleetWorktreeMerge.isPristine",
     "fleetWorktreeMerge.preview",
     "fleetTabChat.ask",
     "fleetTabChat.command",

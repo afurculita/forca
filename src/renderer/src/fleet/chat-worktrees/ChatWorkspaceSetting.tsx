@@ -43,10 +43,10 @@ export function ChatWorkspaceSetting(): React.JSX.Element {
           onChange={choose}
           options={[
             { value: 'here', label: t('fleet.chatWorktrees.here', 'This workspace') },
-            { value: 'own', label: t('fleet.chatWorktrees.own', 'Own worktree') },
+            { value: 'own', label: t('fleet.chatWorktrees.own', 'A child') },
             {
               value: 'own-when-busy',
-              label: t('fleet.chatWorktrees.ownWhenBusy', 'Own worktree when busy')
+              label: t('fleet.chatWorktrees.ownWhenBusy', 'A child when busy')
             }
           ]}
         />

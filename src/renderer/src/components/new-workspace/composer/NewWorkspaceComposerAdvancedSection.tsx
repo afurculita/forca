@@ -20,6 +20,8 @@ import {
 import { useTranslate } from '@/i18n/use-translate'
 import type { SparsePresetDraftState } from '@/components/sparse/SparseCheckoutPresetSelect'
 import type { NewWorkspaceComposerCardProps } from './new-workspace-composer-card-props'
+// Forca fork: the composer has no "Nest under" row (child-workspaces.md, step 6).
+import { forcaShowsNestUnder } from '@/fleet/spaces/child-places'
 
 const LazySparseCheckoutPresetSelect = lazyWithRetry(
   () => import('@/components/sparse/SparseCheckoutPresetSelect'),
@@ -191,7 +193,13 @@ export function NewWorkspaceComposerAdvancedSection({
     !canReuseSelectedBranch &&
     (!smartNameSelection || smartNameSelection.kind === 'branch')
   const showSetupRow = setupControlsEnabled && Boolean(setupConfig)
-  const showNestUnderRow = selectedRepoIsGit && branchesEnabled && Boolean(onParentWorktreeIdChange)
+  // Forca fork: no "Nest under" row; the "+" on Child workspaces and "Move under…" make children
+  // (fleet/plans/child-workspaces.md, step 6).
+  const showNestUnderRow =
+    forcaShowsNestUnder() &&
+    selectedRepoIsGit &&
+    branchesEnabled &&
+    Boolean(onParentWorktreeIdChange)
   const showCheckoutRow = sparseControlsEnabled && selectedRepoIsGit
   // Folder and group targets only have Note below the fold, so a toggle would just add a click.
   const showMoreToggle =

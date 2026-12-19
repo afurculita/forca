@@ -10564,10 +10564,7 @@
         },
         "WorktreeParentPickerPopover": {
           "failedSetParent": "Не удалось задать родительское рабочее дерево",
-          "current": "Текущий",
-          "searchPlaceholder": "Поиск рабочих деревьев…",
-          "empty": "Подходящих доступных рабочих деревьев нет.",
-          "setParentForName": "Задать родительское пространство для <name>{{name}}</name>"
+          "current": "Текущий"
         },
         "WorktreeCardStatusSlot": {
           "branchIdentity": "Ветка",

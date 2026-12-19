@@ -71,7 +71,7 @@ function stopMessage(
     case 'child-dirty':
       return translate(
         'fleet.chatWorktrees.mergeChildDirty',
-        'This worktree has edits that are not committed ({{files}}). Commit them first.',
+        'This child has edits that are not committed ({{files}}). Commit them first.',
         { files: detail }
       )
     case 'parent-dirty':
@@ -89,7 +89,7 @@ function stopMessage(
     case 'nothing':
       return translate(
         'fleet.chatWorktrees.mergeNothing',
-        'Nothing to merge: this worktree has no commits that {{branch}} lacks.',
+        'Nothing to merge: this child has no commits that {{branch}} lacks.',
         { branch: parent.parentBranch }
       )
     case 'conflict':

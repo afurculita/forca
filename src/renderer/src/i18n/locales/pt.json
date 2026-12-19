@@ -16294,10 +16294,7 @@
         },
         "WorktreeParentPickerPopover": {
           "failedSetParent": "Falha ao definir a worktree pai",
-          "current": "Atual",
-          "searchPlaceholder": "Buscar worktrees...",
-          "empty": "Nenhuma worktree elegível correspondente.",
-          "setParentForName": "Definir o espaço de trabalho pai de <name>{{name}}</name>"
+          "current": "Atual"
         },
         "AddProjectFromFolderDialog": {
           "7d1f51678c": "Adicionar Projeto",

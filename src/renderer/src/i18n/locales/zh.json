@@ -8998,10 +8998,7 @@
         },
         "WorktreeParentPickerPopover": {
           "failedSetParent": "无法设置父工作树",
-          "current": "当前",
-          "searchPlaceholder": "搜索工作树...",
-          "empty": "没有匹配的可用工作树",
-          "setParentForName": "为 <name>{{name}}</name> 设置父级"
+          "current": "当前"
         },
         "WorktreeCardStatusSlot": {
           "branchIdentity": "分支",

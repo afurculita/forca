@@ -10074,10 +10074,7 @@
         },
         "WorktreeParentPickerPopover": {
           "failedSetParent": "Üst worktree ayarlanamadı",
-          "current": "Mevcut",
-          "searchPlaceholder": "Worktree'lerde ara...",
-          "empty": "Eşleşen uygun worktree yok.",
-          "setParentForName": "<name>{{name}}</name> için üst öğe ayarla"
+          "current": "Mevcut"
         },
         "WorktreeCardStatusSlot": {
           "branchIdentity": "Branch",

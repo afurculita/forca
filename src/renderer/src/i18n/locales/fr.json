@@ -9822,10 +9822,7 @@
         },
         "WorktreeParentPickerPopover": {
           "failedSetParent": "Échec de la définition du worktree parent",
-          "current": "Actuel",
-          "searchPlaceholder": "Rechercher des worktrees...",
-          "empty": "Aucun worktree éligible correspondant.",
-          "setParentForName": "Définir le parent de <name>{{name}}</name>"
+          "current": "Actuel"
         },
         "WorktreeCardStatusSlot": {
           "branchIdentity": "Branche",
