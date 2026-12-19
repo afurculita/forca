@@ -64,15 +64,20 @@ test('start box: the box opens its own list in the sidebar and starts a chat', a
   await expect(box).toHaveAttribute('aria-expanded', 'false', T)
   await expect.poll(tabCount, T).toBe(before + 1)
 
-  // The box replaces the tab bar's own "+", which no pane shows while the box is there.
-  const shownPlusButtons = () =>
-    orcaPage.evaluate(
-      () =>
-        [...document.querySelectorAll('[data-contextual-tour-target="tab-create-menu"]')].filter(
-          (node) => node instanceof HTMLElement && node.offsetParent !== null
-        ).length
-    )
-  await expect.poll(shownPlusButtons, T).toBe(0)
+  // The tab bar keeps its own "+" after the last tab, beside the box, and its menu opens under it.
+  const plus = orcaPage.locator('[data-contextual-tour-target="tab-create-menu"]:visible').first()
+  await expect(plus).toBeVisible(T)
+  await plus.click()
+  const menu = orcaPage.locator('[data-radix-popper-content-wrapper]:has([role="menu"])').first()
+  await expect(menu).toBeVisible(T)
+  const plusBox = await plus.boundingBox()
+  const menuBox = await menu.boundingBox()
+  expect(plusBox !== null && menuBox !== null).toBe(true)
+  if (plusBox && menuBox) {
+    expect(menuBox.y).toBeGreaterThanOrEqual(plusBox.y + plusBox.height - 1)
+    expect(Math.abs(menuBox.x - plusBox.x)).toBeLessThan(400)
+  }
+  await orcaPage.keyboard.press('Escape')
 })
 
 test('start box: a new view lands under the view on screen, or alone with ⌥', async ({

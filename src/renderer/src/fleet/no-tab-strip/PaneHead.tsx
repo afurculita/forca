@@ -122,7 +122,7 @@ export function PaneHead({
           <HeadButton
             data-pane-head-add=""
             label={t('fleet.noTabStrip.add', 'Open something here')}
-            onClick={() => openStartBox(activeTabId)}
+            onClick={(event) => openStartBox(activeTabId, event.currentTarget)}
           >
             <Plus className="size-3.5" />
           </HeadButton>

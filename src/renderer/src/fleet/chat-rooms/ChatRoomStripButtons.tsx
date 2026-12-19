@@ -162,7 +162,7 @@ function OpenFromMenu({
         data-room-view-add=""
         aria-label={t('fleet.chatRooms.tree.openFrom', 'Open something from here')}
         className={ICON_BUTTON}
-        onClick={() => openStartBox(viewTabId)}
+        onClick={(event) => openStartBox(viewTabId, event.currentTarget)}
       >
         <Plus className="size-3.5" />
       </button>

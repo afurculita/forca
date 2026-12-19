@@ -1,7 +1,8 @@
 // Forca fork: a pane's "+" menu, opened from the sidebar Start box. The content is the tab bar's
 // own, so every search, agent and kind works as it does from "+". It shows either as a menu beside
 // the box, or, with the own list on (fleet/plans/start-box-results.md), as the box's own search
-// field and results drawn into the sidebar.
+// field and results drawn into the sidebar. Opened by a pane's own "+" (a room's strip, a pane
+// head), it shows as a menu right under that button.
 import React, { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -39,8 +40,10 @@ export function StartBoxMenuPortal({
   children: React.ReactNode
 }): React.JSX.Element | null {
   const anchor = useStartBox((state) => state.anchor)
+  const at = useStartBox((state) => state.at)
   const listSlot = useStartBox((state) => state.listSlot)
-  const ownList = useStartBox((state) => state.ownList) && list !== undefined
+  // A pane's own "+" shows the menu under itself, never the sidebar list.
+  const ownList = useStartBox((state) => state.ownList) && list !== undefined && at === null
   const open = useStartBox((state) => groupId !== undefined && state.groupId === groupId)
 
   // The menu closes itself after it starts something; the box then closes with it. When the box
@@ -130,9 +133,11 @@ export function StartBoxMenuPortal({
         )
       : null
   }
-  if (!anchor) {
+  if (!anchor && !at) {
     return null
   }
+  // Under a pane's "+": a box over the button, so the menu opens right under it.
+  const atRect = at?.getBoundingClientRect()
   return (
     <DropdownMenu
       open
@@ -144,18 +149,36 @@ export function StartBoxMenuPortal({
       }}
       modal={false}
     >
-      {createPortal(
-        <DropdownMenuTrigger asChild>
-          {/* A point just right of the box's top: the menu opens beside the sidebar, so the
-              tree and its dashed "lands here" row stay in view. */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute top-0 h-0 w-0"
-            style={{ insetInlineStart: 'calc(100% + 14px)' }}
-          />
-        </DropdownMenuTrigger>,
-        anchor
-      )}
+      {atRect
+        ? createPortal(
+            <DropdownMenuTrigger asChild>
+              <span
+                aria-hidden
+                className="pointer-events-none fixed"
+                style={{
+                  left: atRect.left,
+                  top: atRect.top,
+                  width: atRect.width,
+                  height: atRect.height
+                }}
+              />
+            </DropdownMenuTrigger>,
+            document.body
+          )
+        : anchor
+          ? createPortal(
+              <DropdownMenuTrigger asChild>
+                {/* A point just right of the box's top: the menu opens beside the sidebar, so
+                    the tree and its dashed "lands here" row stay in view. */}
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute top-0 h-0 w-0"
+                  style={{ insetInlineStart: 'calc(100% + 14px)' }}
+                />
+              </DropdownMenuTrigger>,
+              anchor
+            )
+          : null}
       {/* Agent options open inline here, not as a side menu (fleet/plans/start-box-results.md). */}
       <AgentSetupInlineContext.Provider value="menu">{children}</AgentSetupInlineContext.Provider>
     </DropdownMenu>
