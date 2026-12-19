@@ -299,12 +299,10 @@ login? 3 commits will be lost." An empty child is removed by itself when you lea
    Remove from list (only the link goes). Fixed on the way: after "Commit and create PR" nothing read the
    child's state again, so its button still said "Commit and create PR".
 
-## Open questions (Decide tasks)
+## Decisions (Decide tasks, answered 2026-12-19)
 
-1. Should task "Start" make a child by default? This plan says yes, for task starts only.
-2. Which key starts a child in the Start box: ⌃Enter (this plan), or change ⌘Enter to mean "in a child"?
-3. When a phase is merged into main, is the task Done (this plan) or In review?
-4. After a merge, does the child's chat close (this plan; it stays in history), or does a Claude or Codex chat carry
-   on in the parent by itself, as "Continue in <parent>" does today?
-5. For a child in another repo, is Create PR the right way to finish (this plan), or should it also be able to
-   merge straight into that repo's own checkout, the way a same-repo child merges into its parent?
+1. Task "Start" makes a child, for task starts only; plain chats stay where they start (FOR-441).
+2. ⌃Enter starts a child from the Start box (Ctrl+⇧+Enter off the Mac); ⌘Enter keeps "new room" (FOR-442).
+3. A phase merged into the repo's default-branch checkout is Done (FOR-443).
+4. After a merge the child's chat closes and stays in history; nothing carries on in the parent (FOR-444).
+5. A child in another repo finishes with Create PR in that repo; no merge into that repo's checkout (FOR-446).
