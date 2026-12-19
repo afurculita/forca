@@ -5,7 +5,9 @@ import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 export const FleetWorktreeMergeParams = lazyZodSchema(() =>
   z.object({
     childPath: z.string().min(1).max(4096),
-    parentPath: z.string().min(1).max(4096)
+    parentPath: z.string().min(1).max(4096),
+    // "Commit and merge": the message the child's uncommitted files are committed with first.
+    commitMessage: z.string().min(1).max(500).optional()
   })
 )
 

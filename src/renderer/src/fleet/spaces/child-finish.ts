@@ -19,7 +19,12 @@ export type ChildWord =
   | { kind: 'pr-merged' }
   | { kind: 'done' }
 
-export type ChildStatus = { word: ChildWord | null; finish: ChildFinish | null }
+export type ChildStatus = {
+  word: ChildWord | null
+  finish: ChildFinish | null
+  /** The agent is running: the button shows greyed ("Still working"). */
+  busy?: boolean
+}
 
 const NOTHING: ChildStatus = { word: null, finish: null }
 
@@ -61,7 +66,7 @@ function workLeft(
   return NOTHING
 }
 
-/** The row's word and button. A running agent hides the button; one that asked keeps it. */
+/** The row's word and button. A running agent greys the button; one that asked keeps it. */
 export function childStatus(args: {
   kind: ChildKind
   chat: ChildChat
@@ -69,10 +74,12 @@ export function childStatus(args: {
   git: ChildGitState | undefined
   pr: ChildPr
 }): ChildStatus {
-  if (args.chat === 'working') {
-    return { word: { kind: 'working' }, finish: null }
-  }
   const left = workLeft(args.kind, args.git, args.pr, args.hasChats)
+  if (args.chat === 'working') {
+    // A folder is not done while its agent runs.
+    const finish = args.kind === 'folder' ? null : left.finish
+    return { word: { kind: 'working' }, finish, ...(finish ? { busy: true } : {}) }
+  }
   if (args.chat === 'waiting') {
     // A folder is not done while its agent waits for an answer.
     return { word: { kind: 'needs-you' }, finish: args.kind === 'folder' ? null : left.finish }

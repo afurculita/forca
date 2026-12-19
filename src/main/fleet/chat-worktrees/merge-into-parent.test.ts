@@ -3,7 +3,12 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { mergeWorktreeIntoParent, worktreeIsPristine } from './merge-into-parent'
+import {
+  clashingEdits,
+  mergeWorktreeIntoParent,
+  previewWorktreeMerge,
+  worktreeIsPristine
+} from './merge-into-parent'
 
 const git = (cwd: string, ...args: string[]): string =>
   execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
@@ -87,5 +92,87 @@ describe('worktreeIsPristine', () => {
     git(childPath, 'add', 'loose.txt')
     git(childPath, 'commit', '-q', '-m', 'work')
     expect(await worktreeIsPristine({ childPath, parentPath })).toBe(false)
+  })
+})
+
+describe('the dirty-parent rule', () => {
+  it('merges past parent edits in other files and keeps them', async () => {
+    commit(childPath, 'b.txt', 'from the chat\n')
+    writeFileSync(path.join(parentPath, 'notes.txt'), 'not committed\n')
+    writeFileSync(path.join(parentPath, 'a.txt'), 'edited, not committed\n')
+    expect(await mergeWorktreeIntoParent({ childPath, parentPath })).toMatchObject({ ok: true })
+    expect(git(parentPath, 'rev-parse', 'main')).toBe(git(childPath, 'rev-parse', 'HEAD'))
+    expect(git(parentPath, 'status', '--porcelain')).toBe('M a.txt\n?? notes.txt')
+  })
+
+  it("stops when the parent has edits in the child's files", async () => {
+    commit(childPath, 'a.txt', 'chat version\n')
+    writeFileSync(path.join(parentPath, 'a.txt'), 'edited, not committed\n')
+    expect(await mergeWorktreeIntoParent({ childPath, parentPath })).toEqual({
+      ok: false,
+      reason: 'parent-dirty',
+      detail: 'a.txt'
+    })
+  })
+
+  it('an untracked folder clashes with files inside it', () => {
+    expect(clashingEdits(['docs/', 'x.ts'], ['docs/a.md', 'y.ts'])).toEqual(['docs/'])
+  })
+
+  it('"Commit and merge" commits the child\'s edits first', async () => {
+    writeFileSync(path.join(childPath, 'loose.txt'), 'not committed\n')
+    expect(
+      await mergeWorktreeIntoParent({ childPath, parentPath, commitMessage: 'tidy the readme' })
+    ).toMatchObject({ ok: true, commits: 1 })
+    expect(git(parentPath, 'log', '-1', '--format=%s')).toBe('tidy the readme')
+  })
+})
+
+describe('previewWorktreeMerge', () => {
+  it('lists the commits, files and lines a merge brings', async () => {
+    commit(childPath, 'b.txt', 'one\ntwo\n')
+    commit(childPath, 'a.txt', 'changed\n')
+    writeFileSync(path.join(childPath, 'loose.txt'), 'draft\n')
+    const preview = await previewWorktreeMerge({ childPath, parentPath })
+    expect(preview).toMatchObject({
+      ok: true,
+      parentBranch: 'main',
+      childBranch: 'main-chat-ab12',
+      commitCount: 2,
+      fileCount: 2,
+      added: 3,
+      removed: 1,
+      childEdits: ['loose.txt'],
+      childEditCount: 1,
+      parentClash: [],
+      conflicts: []
+    })
+    if (!preview.ok) {
+      throw new Error('expected a preview')
+    }
+    expect(preview.commits.map((entry) => entry.subject)).toEqual(['edit a.txt', 'edit b.txt'])
+    expect(preview.files).toEqual([
+      { path: 'a.txt', status: 'modified', added: 1, removed: 1 },
+      { path: 'b.txt', status: 'added', added: 2, removed: 0 }
+    ])
+    expect(preview.compare.mergeBase).toBe(git(parentPath, 'rev-parse', 'main'))
+  })
+
+  it('names clashing files and parent edits in the way', async () => {
+    commit(childPath, 'a.txt', 'chat version\n')
+    commit(parentPath, 'a.txt', 'main version\n')
+    writeFileSync(path.join(parentPath, 'a.txt'), 'and edited\n')
+    expect(await previewWorktreeMerge({ childPath, parentPath })).toMatchObject({
+      ok: true,
+      conflicts: ['a.txt'],
+      parentClash: ['a.txt']
+    })
+  })
+
+  it('says when there is nothing to merge', async () => {
+    expect(await previewWorktreeMerge({ childPath, parentPath })).toEqual({
+      ok: false,
+      reason: 'nothing'
+    })
   })
 })

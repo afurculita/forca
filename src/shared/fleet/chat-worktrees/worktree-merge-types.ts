@@ -1,4 +1,5 @@
 // Forca fork: the answer of `fleetWorktreeMerge.intoParent` (fleet/plans/chat-worktrees.md, phase 3).
+import type { GitBranchChangeStatus } from '../../git/status/git-status-types'
 
 export type WorktreeMergeStop =
   /** The two paths are not worktrees of one repo. */
@@ -7,7 +8,9 @@ export type WorktreeMergeStop =
   | 'not-branch'
   /** The child has edits that are not committed; they would be left behind. */
   | 'child-dirty'
-  /** The parent has edits that are not committed; moving its branch would touch them. */
+  /** Committing the child's edits first ("Commit and merge") failed. */
+  | 'commit-failed'
+  /** The parent has uncommitted edits in files the child changed; moving its branch would touch them. */
   | 'parent-dirty'
   /** The child has no commits the parent lacks. */
   | 'nothing'
@@ -18,6 +21,38 @@ export type WorktreeMergeStop =
 
 export type WorktreeMergeResult =
   | { ok: true; commits: number; parentBranch: string; childBranch: string }
+  | { ok: false; reason: WorktreeMergeStop; detail?: string }
+
+/** The answer of `fleetWorktreeMerge.preview`: what a merge would bring, and what is in its way
+ *  (fleet/plans/child-workspaces.md, step 3). */
+export type WorktreeMergePreview =
+  | {
+      ok: true
+      parentBranch: string
+      childBranch: string
+      /** The comparison the diff view opens a file with. */
+      compare: {
+        baseRef: string
+        baseOid: string | null
+        compareRef: string
+        headOid: string | null
+        mergeBase: string | null
+      }
+      /** The newest commits first; `commitCount` counts them all. */
+      commits: { oid: string; subject: string }[]
+      commitCount: number
+      files: { path: string; status: GitBranchChangeStatus; added?: number; removed?: number }[]
+      fileCount: number
+      added: number
+      removed: number
+      /** The child's uncommitted files; `childEditCount` counts them all. */
+      childEdits: string[]
+      childEditCount: number
+      /** The parent's uncommitted files the merge would touch. */
+      parentClash: string[]
+      /** Files where the child's commits clash with the parent's. */
+      conflicts: string[]
+    }
   | { ok: false; reason: WorktreeMergeStop; detail?: string }
 
 /** One child for `fleetWorktreeMerge.childState` (fleet/plans/child-workspaces.md, step 2). */
