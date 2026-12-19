@@ -106,6 +106,24 @@ describe('Gmail', () => {
     ).toBeNull()
   })
 
+  it('names a pixel whose real address comes after it lands', async () => {
+    open(
+      '#inbox/FMfcgz',
+      `${NAV}<div role="main"><div class="adn"><div class="a3s"><p>Hi</p></div></div></div>`
+    )
+    run(options())
+    const img = document.createElement('img')
+    img.setAttribute('width', '1')
+    img.setAttribute('height', '1')
+    document.querySelector('.a3s')?.append(img)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(img.getAttribute('data-forca-g-tracker')).toBe('')
+    img.setAttribute('src', `${PROXY}https://mandrillapp.com/track/open.php?u=1`)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(img.getAttribute('data-forca-g-tracker')).toBe('Mailchimp')
+    expect(img.getAttribute('src')).toMatch(/^data:image\/gif/)
+  })
+
   it('leaves pictures alone with the switch off', () => {
     open('#inbox/FMfcgz', MAIL)
     run(options({ tools: { ...SOCIAL_TOOL_DEFAULTS, trackers: false } }))
