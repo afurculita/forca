@@ -36838,7 +36838,9 @@
         "new": "New since you looked",
         "openFrom": "Open something from here",
         "close": "Close",
-        "moveOut": "Move this branch into a new room"
+        "moveOut": "Move this branch into a new room",
+        "part": "Part {{part}}",
+        "partHint": "These show in part {{part}} of this chat's screen"
       },
       "move": {
         "toChat": "Move to chat…",

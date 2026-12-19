@@ -1,18 +1,23 @@
 import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
-import { waitForSessionReady } from '../desktop/renderer-probes/store'
+import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-probes/store'
 import { makeChatRoom } from './chat-room-hook'
 import { makeChat, roomPanes } from './chat-room-e2e-setup'
 import { turnSpacesOn } from './spaces-e2e-setup'
 import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-active-pane'
 import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
 import { enableNativeChatSetting } from '../agents/session-fixtures/native-chat-transcript-fixture'
+import { stubPathEnv } from './room-tree-e2e-setup'
+import { agentTools, startChat } from './room-two-chats-e2e-setup'
 
 // Forca fork only: one screen model (fleet/plans/simple-screens.md, build step 5). The screen
 // shows the room or the person's own panes, and changes only when the person asks: focus moving
 // between the room's panes (its bottom pane too) never changes it.
 
 const T = { timeout: 30_000 }
+
+// A fake `claude` answers the chats started from the Start box.
+test.use({ orcaAppExtraEnv: stubPathEnv })
 
 function groupOf(page: Page, worktreeId: string, tabId: string): Promise<string> {
   return page.evaluate(
@@ -128,4 +133,62 @@ test('the screen changes only on purpose: focus moving inside a room never drops
   await expect(chatGlass).toHaveAttribute('data-forca-chat-glass', 'on', T)
   await expect(ownRow).not.toHaveAttribute('data-forca-active-glass', 'true', T)
   await orcaPage.screenshot({ path: '/tmp/forca-one-screen-room.png' })
+})
+
+test('a new chat from the Start box takes the whole screen, with no stale highlight (FOR-463)', async ({
+  electronApp,
+  orcaPage
+}) => {
+  // Why: two chats start in the real app, and the room waits for main to move tabs.
+  test.setTimeout(240_000)
+  await waitForSessionReady(orcaPage)
+  const wt = await waitForActiveWorktree(orcaPage)
+  const { terminal, openPage, close } = await agentTools(electronApp, orcaPage, wt)
+  try {
+    const own = await terminal('own shell', {})
+    const ownRow = orcaPage.locator(`[data-forca-workspace-open-tab="${own}"]`).first()
+    await expect(ownRow).toBeVisible(T)
+    const ownPane = await groupOf(orcaPage, wt, own)
+
+    // Chat A's room, with a page its agent opened selected on the right.
+    const a = await startChat(orcaPage, wt, 'Fix the checkout bug')
+    await makeChatRoom(orcaPage, `session:${a}`)
+    const checkout = await openPage('checkout', { ORCA_AGENT_SESSION_ID: a })
+    await orcaPage.evaluate(
+      ({ wt, tabId }) => window.__store!.getState().activateTab(tabId, { worktreeId: wt }),
+      { wt, tabId: checkout }
+    )
+    const checkoutRow = orcaPage.locator(`[data-chat-room-tree-row="${checkout}"]`).first()
+    await expect(checkoutRow).toHaveAttribute('data-forca-active-glass', 'true', T)
+    const { left } = await roomPanes(orcaPage, wt)
+
+    // Chat B from the Start box (no pages yet, so no room), then its row clicked.
+    const b = await startChat(orcaPage, wt, 'Write the release notes')
+    const chatRow = (text: string) =>
+      orcaPage.locator('[data-forca-space-chat]').filter({ hasText: text }).first()
+    await chatRow('Write the release notes').getByText('Write the release notes').first().click()
+    const chatB = await orcaPage.evaluate(
+      ({ wt, b }) =>
+        window.__store!.getState().unifiedTabsByWorktree[wt]?.find((t) => t.entityId === b)?.id ??
+        '',
+      { wt, b }
+    )
+    expect(chatB).not.toBe('')
+    await expect.poll(() => groupOf(orcaPage, wt, chatB), T).toBe(left)
+
+    // Chat B fills the screen: no own terminal beside it, and nothing of chat A.
+    const body = (pane: string) => orcaPage.locator(`[data-tab-group-body-id="${pane}"]`)
+    await expect(body(left)).toHaveCount(1, T)
+    await expect(body(ownPane)).toHaveCount(0, T)
+    await expect.poll(() => savedScreen(orcaPage, wt), T).toBe('room')
+    const glass = (text: string) => chatRow(text).locator('[data-forca-chat-glass]').first()
+    await expect(glass('Write the release notes')).toHaveAttribute('data-forca-chat-glass', 'on', T)
+    await expect(glass('Fix the checkout bug')).toHaveAttribute('data-forca-chat-glass', 'off', T)
+    // Only rows of what is really on screen light up: not chat A's page, not the own terminal.
+    await expect(checkoutRow).not.toHaveAttribute('data-forca-active-glass', 'true', T)
+    await expect(ownRow).not.toHaveAttribute('data-forca-active-glass', 'true', T)
+    await orcaPage.screenshot({ path: '/tmp/forca-one-screen-new-chat.png' })
+  } finally {
+    close()
+  }
 })

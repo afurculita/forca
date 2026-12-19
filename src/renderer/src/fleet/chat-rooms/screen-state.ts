@@ -1,7 +1,7 @@
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import { chatRoomView, findRoomSplit, layoutLeaves, type ChatRoomPanes } from './chat-room-model'
+import { chatSideView, findRoomSplit, layoutLeaves, type ChatRoomPanes } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import { roomRightPanes } from './room-right-panes'
 import { hasPart, placeSplitParts, type OutsideSplit } from './outside-split-model'
@@ -15,7 +15,7 @@ import {
 } from './screen-model'
 import { useScreens } from './screen-store'
 import { findSplit } from './split-store'
-import type { ChatKey } from './tab-owner-model'
+import type { ChatKey, TabOwnerLink } from './tab-owner-model'
 
 type ScreenAppState = Pick<
   AppState,
@@ -77,12 +77,24 @@ export function splitOnScreen(worktreeId: string): OutsideSplit | null {
   return screen?.kind === 'split' ? findSplit(worktreeId, screen.id) : null
 }
 
+/**
+ * The chat the screen model treats as the room: the chat in the room panes' left pane, a room or a
+ * plain chat (FOR-463). A plain chat fills the screen too, alone while its right side is empty.
+ */
+export function screenChatOf(
+  state: Pick<AppState, 'groupsByWorktree' | 'unifiedTabsByWorktree'>,
+  worktreeId: string
+): (ChatRoomPanes & { chat: ChatKey }) | null {
+  const side = chatSideView(state, useChatRooms.getState(), worktreeId)
+  return side ? { left: side.left, right: side.right, chat: side.chat } : null
+}
+
 export function screenPanesOf(state: ScreenAppState, worktreeId: string): ScreenPanes {
   const split = splitOnScreen(worktreeId)
   const tabs = state.unifiedTabsByWorktree[worktreeId] ?? []
   return screenPanesFrom(
     state.layoutByWorktree[worktreeId],
-    chatRoomView(state, useChatRooms.getState(), worktreeId),
+    screenChatOf(state, worktreeId),
     split ? { split, groupOfTab: (tabId) => tabs.find((tab) => tab.id === tabId)?.groupId } : null
   )
 }
@@ -112,7 +124,9 @@ export function isPaneHiddenByScreen(
  * The tabs on screen now (fleet/plans/simple-screens.md, "One highlight style, one meaning"): the
  * selected tab of each pane the screen draws, and each own thing a split card shows. One per part,
  * so the sidebar lights one row per part. Empty while another workspace is on screen. `hidden`:
- * panes the drawn layout leaves out (other rooms' own parts, a folded bottom pane).
+ * panes the drawn layout leaves out (other rooms' own parts, a folded bottom pane). `owners`: a
+ * room's right side never draws another chat's tab (the strip leaves it out and the side folds or
+ * says "Nothing open yet"), so such a tab selected there is not on screen (FOR-463).
  */
 export function onScreenTabIds(input: {
   state: ScreenAppState & Pick<AppState, 'activeWorktreeId'>
@@ -121,8 +135,12 @@ export function onScreenTabIds(input: {
   screen: Screen | undefined
   split: OutsideSplit | null
   hidden: ReadonlySet<string>
+  owners?: {
+    links: Readonly<Record<string, Pick<TabOwnerLink, 'chat'>>>
+    shared: Readonly<Record<string, unknown>>
+  }
 }): string[] {
-  const { state, worktreeId, room, split, hidden } = input
+  const { state, worktreeId, room, split, hidden, owners } = input
   if (state.activeWorktreeId !== worktreeId) {
     return []
   }
@@ -134,9 +152,21 @@ export function onScreenTabIds(input: {
   )
   const screen = input.screen ?? screenFromFocus(panes, state.activeGroupIdByWorktree[worktreeId])
   const groups = state.groupsByWorktree[worktreeId] ?? []
+  const otherChats = (groupId: string, tabId: string): boolean => {
+    if (!room || !owners || groupId === room.left || !panes.roomPanes.includes(groupId)) {
+      return false
+    }
+    const owner = owners.links[tabId]?.chat
+    return !!owner && owner !== room.chat && !Object.hasOwn(owners.shared, tabId)
+  }
   const selectedIn = (shown: (groupId: string) => boolean): string[] =>
     groups.flatMap((group) =>
-      group.activeTabId && !hidden.has(group.id) && shown(group.id) ? [group.activeTabId] : []
+      group.activeTabId &&
+      !hidden.has(group.id) &&
+      shown(group.id) &&
+      !otherChats(group.id, group.activeTabId)
+        ? [group.activeTabId]
+        : []
     )
   const cards = screenDrawing(screen, panes) === 'split' ? panes.split : undefined
   if (cards) {
@@ -149,7 +179,7 @@ export function onScreenTabIds(input: {
   return selectedIn((groupId) => isPaneOnScreen(screen, panes, groupId))
 }
 
-/** Whether the room in the room's left pane is on screen (alone, or in a split). */
+/** Whether the chat in the room's left pane (room or plain chat) is on screen, alone or in a split. */
 export function isRoomOnScreen(worktreeId: string): boolean {
   const state = useAppStore.getState()
   const panes = screenPanesOf(state, worktreeId)

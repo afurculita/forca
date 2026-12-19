@@ -50,7 +50,8 @@ This plan gives "where is it?" one answer: under its owner, and one click shows 
 
 **The sidebar is a second way in.** A room's things are still listed under its chat. The rows
 match the tabs: the same flat order. If the right side has parts, the rows are grouped by part,
-with a thin line between the groups and no labels. Clicking a row selects that tab in the room.
+with a thin line between the groups. A tiny muted "Part 2" (or "Part 3") sits on the line, so
+the rows below still read as the same chat (FOR-464). Clicking a row selects that tab in the room.
 Clicking a tab does the same. The row of each selected tab is highlighted while the room is on
 screen: one row per part, the same picture as the tab rows. A blue dot shows on both the row and
 the tab.

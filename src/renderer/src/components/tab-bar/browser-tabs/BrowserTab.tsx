@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { useFleetAgentDrive } from '@/fleet/agent-drive/use-agent-drive'
 import { FleetAgentDriveTabIcon, FleetAgentDriveTabLabel } from '@/fleet/agent-drive/AgentDriveTab'
+// Forca fork: a room tab shows the name its sidebar row shows (FOR-461).
+import { useRoomTabName } from '@/fleet/chat-rooms/room-tab-slots'
 import { useSortable } from '@dnd-kit/sortable'
 import { Volume2, VolumeX } from 'lucide-react'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
@@ -86,7 +88,8 @@ export default function BrowserTab({
   const [menuOpen, setMenuOpen] = useState(false)
   const hasOpenedMenu = useLatchedOpen(menuOpen)
 
-  const tabLabel = getBrowserTabLabel(tab, t)
+  // Forca fork: in a room pane, the short AI name its sidebar row shows (FOR-461).
+  const tabLabel = useRoomTabName(tab.id) ?? getBrowserTabLabel(tab, t)
   const audible = useAppStoreFields(['browserPagesByWorkspace', 'browserAudiblePageIds'], (s) =>
     (s.browserPagesByWorkspace[tab.id] ?? []).some((page) => s.browserAudiblePageIds[page.id])
   )
