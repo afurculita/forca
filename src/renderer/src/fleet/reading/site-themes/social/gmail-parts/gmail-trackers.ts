@@ -23,10 +23,10 @@ export const gmailTrackers: SocialPart = (doc, kit) => {
   ]
   const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='
   const check = (img: HTMLImageElement): void => {
-    if (img.hasAttribute('data-forca-g-tracker') || !img.closest('.a3s')) {
+    const src = img.getAttribute('src') ?? ''
+    if (src === BLANK || !img.closest('.a3s')) {
       return
     }
-    const src = img.getAttribute('src') ?? ''
     // Gmail's proxy keeps the real address after "#".
     const hash = src.indexOf('#')
     const real = /googleusercontent\.com/.test(src) && hash !== -1 ? src.slice(hash + 1) : src
@@ -39,7 +39,13 @@ export const gmailTrackers: SocialPart = (doc, kit) => {
     if (!known && !tiny) {
       return
     }
-    kit.mark(img, 'data-forca-g-tracker', known ? known[0] : '')
+    // Gmail may give a picture its real address after it lands: a later address can name the
+    // tracker of a pixel already emptied.
+    const name = known ? known[0] : ''
+    const before = img.getAttribute('data-forca-g-tracker')
+    if (before === null || (before === '' && name)) {
+      kit.mark(img, 'data-forca-g-tracker', name)
+    }
     img.removeAttribute('srcset')
     img.setAttribute('src', BLANK)
   }
@@ -53,6 +59,10 @@ export const gmailTrackers: SocialPart = (doc, kit) => {
     }
     const observer = new win.MutationObserver((records) => {
       for (const record of records) {
+        if (record.type === 'attributes' && record.target instanceof win.HTMLImageElement) {
+          check(record.target)
+          continue
+        }
         for (const node of record.addedNodes) {
           if (node instanceof win.HTMLImageElement) {
             check(node)
@@ -62,7 +72,12 @@ export const gmailTrackers: SocialPart = (doc, kit) => {
         }
       }
     })
-    observer.observe(doc.body, { childList: true, subtree: true })
+    observer.observe(doc.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['src']
+    })
     kit.onUndo(() => observer.disconnect())
     scan(doc)
   })
