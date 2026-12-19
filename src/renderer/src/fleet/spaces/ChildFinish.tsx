@@ -1,5 +1,5 @@
 // Forca fork: a child row's state word and its finishing button (fleet/plans/child-workspaces.md,
-// step 2). Merge runs today's merge; Create PR opens Source Control in the child; Done takes a
+// step 2). Merge opens the merge preview (step 3); Create PR opens Source Control in the child; Done takes a
 // folder child off the list (its files are never touched).
 import React from 'react'
 import { toast } from 'sonner'
@@ -8,8 +8,8 @@ import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
-import { mergeIntoParent } from '../chat-worktrees/merge-into-parent-action'
 import type { ChildFinish, ChildStatus, ChildWord } from './child-finish'
+import { MergePreviewButton } from './MergePreview'
 
 function wordText(word: ChildWord, t: Translate): string {
   switch (word.kind) {
@@ -49,10 +49,6 @@ function finishText(finish: ChildFinish, t: Translate): string {
 
 async function runFinish(finish: ChildFinish, childId: string): Promise<void> {
   const store = useAppStore.getState()
-  if (finish === 'merge') {
-    await mergeIntoParent(childId)
-    return
-  }
   if (finish === 'create-pr') {
     // The child's own Source Control panel holds the Create PR flow.
     activateAndRevealWorkspace(childId)
@@ -99,12 +95,23 @@ export function ChildFinishButton({
   if (!finish) {
     return null
   }
+  if (finish === 'merge') {
+    // Merge opens the preview first (step 3); it says "Still working" while the agent runs.
+    return (
+      <MergePreviewButton
+        childId={childId}
+        busy={status.busy === true}
+        label={finishText(finish, t)}
+      />
+    )
+  }
   return (
     <button
       type="button"
       data-forca-child-finish={finish}
+      disabled={status.busy === true}
       onClick={() => void runFinish(finish, childId)}
-      className="h-5 shrink-0 rounded border border-border px-1.5 text-[11px] text-foreground/85 hover:bg-background hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+      className="h-5 shrink-0 rounded border border-border px-1.5 text-[11px] text-foreground/85 hover:bg-background hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60"
     >
       {finishText(finish, t)}
     </button>

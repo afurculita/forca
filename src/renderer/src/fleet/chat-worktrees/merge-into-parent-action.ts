@@ -7,7 +7,10 @@ import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 import { extractIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import { runWorktreeDelete } from '@/components/sidebar/workspace-actions/deletion/delete-worktree-flow'
-import type { WorktreeMergeResult } from '../../../../shared/fleet/chat-worktrees/worktree-merge-types'
+import type {
+  WorktreeMergePreview,
+  WorktreeMergeResult
+} from '../../../../shared/fleet/chat-worktrees/worktree-merge-types'
 import { BRANCH_SOURCE_KEYS, branchSource } from './chat-worktree-launch'
 import { refreshChildStates } from '../spaces/child-state-store'
 
@@ -72,9 +75,15 @@ function stopMessage(
       )
     case 'parent-dirty':
       return translate(
-        'fleet.chatWorktrees.mergeParentDirty',
-        '{{name}} has edits that are not committed ({{files}}). Commit or stash them first.',
+        'fleet.childWorkspaces.mergeParentClash',
+        '{{name}} has edits in {{files}}. Commit them first.',
         { name: parent.parentName, files: detail }
+      )
+    case 'commit-failed':
+      return translate(
+        'fleet.childWorkspaces.commitFailed',
+        'Could not commit the edits: {{detail}}',
+        { detail }
       )
     case 'nothing':
       return translate(
@@ -106,7 +115,7 @@ function stopMessage(
  *  Says the outcome in a toast; after a merge the toast offers to remove this worktree. */
 export async function mergeIntoParent(
   worktreeId: string,
-  options: { offerRemove?: boolean } = {}
+  options: { offerRemove?: boolean; commitMessage?: string } = {}
 ): Promise<boolean> {
   const offerRemove = options.offerRemove ?? true
   const parent = mergeParentOf(useAppStore.getState(), worktreeId)
@@ -120,7 +129,11 @@ export async function mergeIntoParent(
     const result = await callRuntimeRpc<WorktreeMergeResult>(
       runtimeTargetForOwnerEnvironment(null),
       'fleetWorktreeMerge.intoParent',
-      { childPath: parent.childPath, parentPath: parent.parentPath },
+      {
+        childPath: parent.childPath,
+        parentPath: parent.parentPath,
+        ...(options.commitMessage ? { commitMessage: options.commitMessage } : {})
+      },
       { timeoutMs: MERGE_TIMEOUT_MS }
     )
     if (!result.ok && result.reason === 'nothing' && !offerRemove) {
@@ -168,4 +181,19 @@ export async function mergeIntoParent(
     )
     return false
   }
+}
+
+/** What "Merge" would bring into the parent and what is in its way, for the merge preview
+ *  (fleet/plans/child-workspaces.md, step 3). Null when the two can't be merged here. */
+export async function previewMerge(worktreeId: string): Promise<WorktreeMergePreview | null> {
+  const parent = mergeParentOf(useAppStore.getState(), worktreeId)
+  if (!parent) {
+    return null
+  }
+  return callRuntimeRpc<WorktreeMergePreview>(
+    runtimeTargetForOwnerEnvironment(null),
+    'fleetWorktreeMerge.preview',
+    { childPath: parent.childPath, parentPath: parent.parentPath },
+    { timeoutMs: MERGE_TIMEOUT_MS }
+  )
 }

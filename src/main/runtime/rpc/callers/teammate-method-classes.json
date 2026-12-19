@@ -1013,6 +1013,7 @@
     "fleetWorktreeMerge.childState",
     "fleetWorktreeMerge.intoParent",
     "fleetWorktreeMerge.isPristine",
+    "fleetWorktreeMerge.preview",
     "fleetTabChat.ask",
     "fleetTabChat.command",
     "fleetTabChat.guardTerminal",
