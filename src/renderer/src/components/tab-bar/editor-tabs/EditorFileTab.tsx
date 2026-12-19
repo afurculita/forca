@@ -35,6 +35,8 @@ import { useTabCustomEditor } from '@/store/plugins/file-editors/plugin-custom-e
 import { EditorFileTabIcon, TabLeadingIcon, type TabLeadingIconSpec } from '../strip/TabLeadingIcon'
 import type { EditorFileTabProps } from './editor-file-tab-props'
 import { appStoreActions } from '@/store/actions'
+// Forca fork: a room tab shows the name its sidebar row shows (FOR-461).
+import { useRoomTabName } from '@/fleet/chat-rooms/room-tab-slots'
 
 export default function EditorFileTab({
   file,
@@ -206,6 +208,7 @@ export default function EditorFileTab({
   })
   const handleMenuOpenChange = useTabContextMenuOpening(setMenuOpen, retirePendingActivation)
   const slotProps = useTabStripSlotProps(file.tabId ?? file.id, isActive)
+  const roomName = useRoomTabName(file.tabId ?? file.id)
 
   const tabRoot = (
     <div
@@ -297,7 +300,8 @@ export default function EditorFileTab({
               openRenameInput()
             }}
           >
-            {getEditorDisplayLabel(file, undefined, t)}
+            {/* Forca fork: in a room pane, the AI name its sidebar row shows (FOR-461). */}
+            {roomName ?? getEditorDisplayLabel(file, undefined, t)}
             {placedElsewhere && repo ? ` · ${repo.displayName}` : ''}
           </span>
         )}

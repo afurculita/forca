@@ -1,12 +1,15 @@
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import { useChatRooms } from './chat-room-store'
+import { layoutLeaves } from './chat-room-model'
 import {
   focusBackOnScreen,
   followRoomChat,
   freshlyVisitedTab,
   isPaneOnScreen,
-  screenAfterVisit
+  needsWatchWithoutRoom,
+  screenAfterVisit,
+  screenWithNewPanes
 } from './screen-model'
 import { screenOf, screenPanesOf } from './screen-state'
 import { useScreens } from './screen-store'
@@ -43,30 +46,53 @@ function bringFocusBack(worktreeId: string, before: string | undefined): void {
   }
 }
 
+/** A chat tab that was not there before this change: one the person just started. */
+function isNewChat(
+  previous: ScreenWatchState,
+  state: ScreenWatchState,
+  worktreeId: string,
+  tabId: string
+): boolean {
+  const tab = state.unifiedTabsByWorktree[worktreeId]?.find((entry) => entry.id === tabId)
+  return (
+    tab?.contentType === 'agent-session' &&
+    !(previous.unifiedTabsByWorktree[worktreeId] ?? []).some((entry) => entry.id === tabId)
+  )
+}
+
 /**
  * After each change to a workspace with room panes: a tab the person went to on purpose brings its
  * side on screen; focus moving by itself never changes the screen, and is brought back when it
  * lands out of sight.
  */
 export function settleScreens(state: ScreenWatchState, previous: ScreenWatchState): void {
-  // Workspaces with room panes, and those showing a split (which may hold no room).
+  // Workspaces with room panes, and those showing a split or one own thing alone (FOR-462).
+  // Both may hold no room, and the next click must still change what they show.
   const screens = useScreens.getState().screens
   const watched = new Set([
     ...Object.keys(useChatRooms.getState().panes),
-    ...Object.keys(screens).filter((id) => screens[id]?.kind === 'split')
+    ...Object.keys(screens).filter((id) => needsWatchWithoutRoom(screens[id]))
   ])
   for (const worktreeId of watched) {
     if (!changedFor(state, previous, worktreeId)) {
       continue
     }
     const panes = screenPanesOf(state, worktreeId)
-    let screen = screenOf(state, worktreeId, panes)
+    const before = previous.layoutByWorktree[worktreeId]
+    // A pane the person split off one on screen shows with it.
+    let screen = screenWithNewPanes(
+      screenOf(state, worktreeId, panes),
+      panes,
+      before ? layoutLeaves(before) : undefined
+    )
     const visited = freshlyVisitedTab(
       previous.unifiedTabsByWorktree[worktreeId],
       state.unifiedTabsByWorktree[worktreeId]
     )
     if (visited) {
-      screen = screenAfterVisit(screen, panes, visited.groupId, visited.id)
+      screen = screenAfterVisit(screen, panes, visited.groupId, visited.id, {
+        alone: isNewChat(previous, state, worktreeId, visited.id)
+      })
     }
     screen = followRoomChat(screen, panes)
     // Saved once a room is laid out; before that every pane shows anyway, and the tabs of a

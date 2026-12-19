@@ -10,7 +10,7 @@ import {
   type ChatSideView
 } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
-import { screenDrawing, screenFromFocus } from './screen-model'
+import { ownPanesShown, screenDrawing, screenFromFocus } from './screen-model'
 import { roomAloneLayout, screenPanesFrom } from './screen-state'
 import { useScreens } from './screen-store'
 import { pruneLayout } from './drawn-split-paths'
@@ -224,16 +224,18 @@ export function useChatRoomShownLayout(
   const onlyRight = room?.right
   const left = folded?.left
   const right = folded?.right
-  const roomLeft = room?.left
-  const roomRight = room?.right
-  const roomChat = room?.chat
+  // The screen treats the chat on the left as the room, plain chat or not (FOR-463).
+  const side = useChatSideView(worktreeId)
+  const roomLeft = side?.left
+  const roomRight = side?.right
+  const roomChat = side?.chat
   // Forca fork: a room chat folded into the floating tab chat leaves its pane out.
   const floating = useTabChat((s) => (room ? s.floating[room.chat] === true : false))
   const floatLeft = floating ? room?.left : undefined
   const floatRight = floating ? room?.right : undefined
   // Forca fork: the chat on screen draws only its own splits (and not its folded bottom pane);
   // the others stay in main's layout, their terminals and pages running.
-  const hidden = useRoomHiddenPanes(worktreeId, useChatSideView(worktreeId), givenLayout)
+  const hidden = useRoomHiddenPanes(worktreeId, side, givenLayout)
   const layout = useMemo(
     () => (hidden.size > 0 ? (pruneLayout(givenLayout, hidden) ?? givenLayout) : givenLayout),
     [hidden, givenLayout]
@@ -261,14 +263,21 @@ export function useChatRoomShownLayout(
     }
     const shown = (): { layout: TabGroupLayoutNode; path: string } => {
       const panes = screenPanesFrom(givenLayout, roomPanes)
-      const drawing = screenDrawing(screen ?? screenFromFocus(panes, focused), panes)
+      const current = screen ?? screenFromFocus(panes, focused)
+      const drawing = screenDrawing(current, panes)
       const alone = drawing === 'room' && roomPanes ? roomAloneLayout(layout, roomPanes) : null
       if (alone) {
-        return alone
+        // A plain chat with nothing on its right draws its chat pane alone.
+        return left && right
+          ? { ...alone, layout: foldRoomSplit(alone.layout, { left, right }) }
+          : alone
       }
       if (drawing === 'own') {
-        // The person's own panes alone; the room's stay in main's layout, running.
-        return { layout: pruneLayout(layout, new Set(panes.roomPanes)) ?? layout, path: '' }
+        // The person's own panes alone, or the ones the screen names (a thing shown alone); the
+        // others stay in main's layout, running.
+        const own = ownPanesShown(current, panes)
+        const out = own ? panes.allPanes.filter((id) => !own.includes(id)) : panes.roomPanes
+        return { layout: pruneLayout(layout, new Set(out)) ?? layout, path: '' }
       }
       return { layout: left && right ? foldRoomSplit(layout, { left, right }) : layout, path: '' }
     }

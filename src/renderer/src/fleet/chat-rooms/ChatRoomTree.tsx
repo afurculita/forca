@@ -25,6 +25,7 @@ import { moveBranchToNewRoom } from './room-branch-actions'
 import { workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
 import { ChatRoomTreeRow, ROOM_ROW_INDENT } from './ChatRoomTreeRow'
+import { ChatRoomPartBreak } from './ChatRoomPartBreak'
 import { StartBoxLandingRow } from '../start-box/StartBoxLandingRow'
 import { useStartBoxLanding } from '../start-box/use-start-box-landing'
 import '../browser/sidebar-tabs/active-glass.css'
@@ -150,8 +151,10 @@ function ChatRoomTreeBody({
           <div
             key={paneIds[0]}
             data-chat-room-tree-pane={index}
-            className={cn('flex flex-col', index > 0 && 'mt-1 border-t border-border/60 pt-1')}
+            className={cn('flex flex-col', index > 0 && 'mt-1')}
           >
+            {/* A labeled break, so a part's rows still read as this chat's (FOR-464). */}
+            {index > 0 ? <ChatRoomPartBreak part={index + 1} /> : null}
             {paneIds.map((id) => {
               const tab = byId.get(id)
               return tab ? (

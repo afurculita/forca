@@ -120,9 +120,20 @@ test('a room keeps up to three parts, and brings them back when you return', asy
     await expect.poll(() => groupOf(orcaPage, wt, t4), T).toBe(second)
     await expect(roomTab(row(second), t4)).toBeVisible(T)
 
-    // The sidebar groups the rows by part, and lights one row per part.
+    // The sidebar groups the rows by part, and lights one row per part. Each break after the
+    // first part is labeled in plain words, so its rows still read as the chat's (FOR-464).
     await expect(tree.locator('[data-chat-room-tree-pane]')).toHaveCount(3, T)
     await expect(litRows).toHaveCount(3, T)
+    await expect(tree.locator('[data-chat-room-part-break]')).toHaveCount(2)
+    await expect(
+      tree.locator('[data-chat-room-tree-pane="0"] [data-chat-room-part-break]')
+    ).toHaveCount(0)
+    await expect(
+      tree.locator('[data-chat-room-tree-pane="1"] [data-chat-room-part-break="2"]')
+    ).toHaveText('Part 2')
+    await expect(
+      tree.locator('[data-chat-room-tree-pane="2"] [data-chat-room-part-break="3"]')
+    ).toHaveText('Part 3')
 
     // "Put back" on the third part: its tabs join the second part, and the third part goes.
     await row(third).locator(`[data-room-put-back="${third}"]`).click()
@@ -130,6 +141,7 @@ test('a room keeps up to three parts, and brings them back when you return', asy
     await expect(row(third)).toHaveCount(0, T)
     await expect(parts).toHaveCount(2, T)
     await expect(tree.locator('[data-chat-room-tree-pane]')).toHaveCount(2, T)
+    await expect(tree.locator('[data-chat-room-part-break]')).toHaveCount(1)
 
     // Pick a tab in each part: one (not the last) above, four below.
     await roomTab(row(top), t1).click()

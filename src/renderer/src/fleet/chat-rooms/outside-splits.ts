@@ -14,7 +14,7 @@ import {
   type SplitBlock,
   type SplitPart
 } from './outside-split-model'
-import { ownPanes } from './screen-model'
+import { isPaneOnScreen, ownPanes } from './screen-model'
 import { screenOf, screenPanesOf, splitOnScreen } from './screen-state'
 import { useScreens } from './screen-store'
 import { findSplit, useSplits } from './split-store'
@@ -51,7 +51,8 @@ function singleOnScreen(worktreeId: string): SplitPart | null {
   const state = useAppStore.getState()
   const panes = screenPanesOf(state, worktreeId)
   const screen = screenOf(state, worktreeId, panes)
-  const own = ownPanes(panes)
+  // The own panes on screen: one thing shown alone leaves the others out.
+  const own = ownPanes(panes).filter((id) => isPaneOnScreen(screen, panes, id))
   if (panes.roomChat && (screen.kind === 'room' || own.length === 0)) {
     return { kind: 'room', chat: panes.roomChat }
   }

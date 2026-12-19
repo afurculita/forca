@@ -96,18 +96,6 @@
   color: var(--background);
 }
 
-.orca-agent-drive-tick {
-  display: inline-block;
-  animation: fleet-drive-tick 0.3s ease-out;
-}
-
-@keyframes fleet-drive-tick {
-  from {
-    transform: translateY(6px);
-    opacity: 0;
-  }
-}
-
 /* ── The page ────────────────────────────────────────────── */
 
 /* The glow, the cursor and its press ring take the state's colour. */
@@ -183,7 +171,6 @@
     background: var(--fleet-drive-color);
     filter: none;
   }
-  .orca-agent-drive-tick,
   .orca-agent-drive-pill {
     animation: none;
   }
