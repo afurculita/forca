@@ -134,5 +134,5 @@ What this means for the build:
 
 ## Decisions (LOCAL-392)
 
-- Leaving a playing video tab does not open the mini player by itself. The user opens it with ⌥⇧⌘P or the card's button.
+- Leaving something that plays opens the mini player by itself (changed 2026-12-19; it was off before). This counts for video, music and podcasts. Leaving means another page, chat, workspace or space comes to the front, or another app does. Coming back to the page closes a mini player that opened by itself; one the user opened with ⌥⇧⌘P or the card's button stays. A switch in Settings › Video › Now playing, "Open the mini player when I leave something playing", is on by default. Built in `mini-player-auto.ts` (signals) and `mini-player-auto-model.ts` (rules).
 - Starting a video pauses any other video that is playing, in any space. Music and podcasts play on. It is a switch in Settings › Video › Now playing, "Starting a video pauses the other one", on by default.

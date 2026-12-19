@@ -3,10 +3,13 @@
 import type React from 'react'
 import { useEffect } from 'react'
 import { startNowPlayingWatch } from './now-playing-watch'
+import { startMiniPlayerAuto } from './mini-player-auto'
 import { MiniPlayerLink } from './MiniPlayerLink'
 
 export function ForcaNowPlayingHost(): React.JSX.Element {
   useEffect(() => startNowPlayingWatch(), [])
+  // Leaving something that plays opens the mini player; coming back closes it (a setting).
+  useEffect(() => startMiniPlayerAuto(), [])
   // The mini player over all apps reads and controls pages through this (step 4).
   return <MiniPlayerLink />
 }

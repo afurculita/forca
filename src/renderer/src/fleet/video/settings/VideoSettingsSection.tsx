@@ -206,6 +206,14 @@ export function VideoSettingsSection(): React.JSX.Element {
             checked={nowPlaying.pauseOtherVideo}
             onChange={() => nowPlaying.set({ pauseOtherVideo: !nowPlaying.pauseOtherVideo })}
           />
+          <SettingsSwitchRow
+            label={t(
+              'fleet.video.settings.openMiniWhenLeaving',
+              'Open the mini player when I leave something playing'
+            )}
+            checked={nowPlaying.openWhenLeaving}
+            onChange={() => nowPlaying.set({ openWhenLeaving: !nowPlaying.openWhenLeaving })}
+          />
         </SettingsGroup>
       ) : null}
     </SettingsSection>
