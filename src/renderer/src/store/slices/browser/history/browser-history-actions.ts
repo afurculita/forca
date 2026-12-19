@@ -30,6 +30,7 @@ import { browserPageDocLocationsEqual } from '#shared/browser/workspaces/browser
 import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
 import { ORCA_BROWSER_BLANK_URL } from '#shared/browser/browser-blank-page'
 import type { AppStoreGet, AppStoreSet } from '../../../types'
+import { isBlankBrowserUrl } from '../../../../../../shared/browser/browser-blank-page'
 
 export function createBrowserHistoryActions(
   set: AppStoreSet,
@@ -124,7 +125,8 @@ export function createBrowserHistoryActions(
       const bump = options?.bump ?? true
       const safeUrl = redactKagiSessionToken(url)
       const safeMetadata = redactBrowserMetadata({ title, faviconUrl })
-      if (safeUrl === ORCA_BROWSER_BLANK_URL || safeUrl === 'about:blank' || !safeUrl) {
+      // Forca fork (FOR-431): isBlankBrowserUrl also skips forca://newtab.
+      if (!safeUrl || isBlankBrowserUrl(safeUrl)) {
         return
       }
       const normalized = normalizeBrowserHistoryUrl(safeUrl)
@@ -200,7 +202,7 @@ export function createBrowserHistoryActions(
         const changes = new Map<string, 'added' | 'updated'>()
         for (const raw of entries) {
           const safeUrl = redactKagiSessionToken(raw.url)
-          if (!safeUrl || safeUrl === ORCA_BROWSER_BLANK_URL || safeUrl === 'about:blank') {
+          if (!safeUrl || isBlankBrowserUrl(safeUrl)) {
             continue
           }
           if (!Number.isFinite(raw.lastVisitedAt) || raw.lastVisitedAt <= 0) {

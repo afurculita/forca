@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { isSettingsShown, settingsTabShown, type SettingsShownState } from './settings-shown'
+import {
+  forcaPageShownFor,
+  isSettingsShown,
+  settingsTabShown,
+  shownPageTabId,
+  type SettingsShownState
+} from './settings-shown'
 
 type Tab = { id: string; url: string }
 
@@ -44,5 +50,29 @@ describe('isSettingsShown', () => {
         })
       )
     ).toBe(false)
+  })
+})
+
+describe('Forca pages shown as tabs (FOR-431)', () => {
+  it('names the page of the tab in front, wherever inside it', () => {
+    const tabs = [{ id: 'b1', url: 'forca://tasks/FOR-12' }]
+    expect(shownPageTabId(state({ activeBrowserTabId: 'b1', tabs }))).toBe('tasks')
+    expect(
+      shownPageTabId(state({ activeBrowserTabId: 'b1', activeTabType: 'terminal', tabs }))
+    ).toBe(null)
+    expect(
+      shownPageTabId(
+        state({ activeBrowserTabId: 'b1', tabs: [{ id: 'b1', url: 'forca://newtab' }] })
+      )
+    ).toBe(null)
+  })
+
+  it('lights a page for its tab or its full-window view', () => {
+    const view = { activeView: 'terminal', activeTabType: 'browser', shownTabUrl: 'forca://skills' }
+    expect(forcaPageShownFor(view, 'skills')).toBe(true)
+    expect(forcaPageShownFor(view, 'tasks')).toBe(false)
+    expect(
+      forcaPageShownFor({ activeView: 'tasks', activeTabType: null, shownTabUrl: null }, 'tasks')
+    ).toBe(true)
   })
 })

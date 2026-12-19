@@ -30,6 +30,15 @@ export const test = electronTest.extend<{
     waitForArtifacts?: Promise<void>
   }
 }>({
+  // Forca fork (FOR-431): these checks are about the full-window pages; Forca opens them as tabs
+  // unless "Open Forca pages full screen" is on.
+  orcaPage: async ({ orcaPage }, provideFixture) => {
+    await waitForSessionReady(orcaPage)
+    await orcaPage.evaluate(() =>
+      window.__store!.getState().updateSettings({ openPagesFullScreen: true })
+    )
+    await provideFixture(orcaPage)
+  },
   // oxlint-disable-next-line no-empty-pattern -- Playwright fixtures require object destructuring.
   inventory: async ({}, provideFixture) => {
     await provideFixture({ artifacts: [], artifactsUnavailable: false, artifactRequests: 0 })

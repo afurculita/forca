@@ -4,12 +4,17 @@ import type { BrowserSlice } from '../browser-slice-contract'
 import type { AppState, AppStoreGet, AppStoreSet } from '../../../types'
 // Forca fork: a forca:// page tab keeps its address (fleet/plans/forca-urls.md).
 import { keepsForcaPageAddress } from '@/fleet/forca-url/page-tab/forca-page-tab'
+import { keepsForcaPageAddress, newTabAddress } from '@/fleet/forca-url/page-tab/forca-page-tab'
 import {
   assignBrowserPageLoadingOwner,
   preserveBrowserPageLoadingOwner,
   revokeBrowserPageLoadingOwner
 } from '@/lib/browser/browser-page-loading-ownership'
 import { ORCA_BROWSER_BLANK_URL } from '#shared/browser/browser-blank-page'
+import {
+  isBlankBrowserUrl,
+  ORCA_BROWSER_BLANK_URL
+} from '../../../../../../shared/browser/browser-blank-page'
 import {
   browserWorkspaceMirrorFieldsEqual,
   findPage,
@@ -203,11 +208,12 @@ export function createBrowserPageStateActions(
 
     setBrowserPageUrl: (pageId, url, options) => {
       discardKagiPrivateInitialNavigation(pageId)
-      const nextUrl = normalizeUrl(url)
+      // Forca fork (FOR-431): the blank page's address is forca://newtab.
+      const nextUrl = newTabAddress(normalizeUrl(url))
       if (keepsForcaPageAddress(findPage(get().browserPagesByWorkspace, pageId)?.url, nextUrl)) {
         return
       }
-      if (nextUrl !== 'about:blank' && nextUrl !== ORCA_BROWSER_BLANK_URL) {
+      if (!isBlankBrowserUrl(nextUrl)) {
         const currentPage = findPage(get().browserPagesByWorkspace, pageId)
         if (currentPage) {
           get().recordFeatureInteraction?.('browser')

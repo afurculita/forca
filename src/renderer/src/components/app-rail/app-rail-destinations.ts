@@ -14,6 +14,8 @@ import { APP_RAIL_DESTINATION_IDS, type AppRailDestinationId } from './app-rail-
 import { openMemoryPage } from '@/fleet/memory-page/memory-page-open'
 // Forca fork: the Focus page is a window over the app.
 import { openFocusPage } from '@/fleet/focus/focus-actions'
+import { openRailPageAsTab } from '@/fleet/forca-url/page-tab/open-page-tab'
+import { shownPageTabId } from '@/fleet/forca-url/page-tab/settings-shown'
 
 export { APP_RAIL_DESTINATION_IDS, type AppRailDestinationId } from './app-rail-layout'
 
@@ -101,8 +103,14 @@ export function shownRailDestinationsFromKey(key: string): AppRailDestinationId[
   return APP_RAIL_DESTINATION_IDS.filter((id) => shown.includes(id))
 }
 
-export const selectCurrentRailDestination = (s: AppState): AppRailDestinationId | null =>
-  isRailDestinationId(s.activeView) ? s.activeView : null
+export const selectCurrentRailDestination = (s: AppState): AppRailDestinationId | null => {
+  if (isRailDestinationId(s.activeView)) {
+    return s.activeView
+  }
+  // Forca fork (FOR-431): a page shown as the tab in front lights its button too.
+  const tabPage = shownPageTabId(s)
+  return tabPage !== null && isRailDestinationId(tabPage) ? tabPage : null
+}
 
 /**
  * Open a rail destination. From Settings this runs only after its discard check approves, and Settings closes first so
@@ -115,6 +123,10 @@ export function activateRailDestination(id: AppRailDestinationId): void {
       useAppStore.getState().closeSettingsPage()
     }
     const state = useAppStore.getState()
+    // Forca fork (FOR-431): the page opens as a tab unless pages open full screen.
+    if (openRailPageAsTab(id)) {
+      return
+    }
     if (state.activeView === id) {
       return
     }

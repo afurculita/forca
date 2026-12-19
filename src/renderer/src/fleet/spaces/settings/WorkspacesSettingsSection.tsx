@@ -1,6 +1,7 @@
 import React from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { appStoreActions } from '@/store/actions'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { Button } from '@/components/ui/button'
@@ -193,6 +194,11 @@ export function WorkspacesSettingsSection(): React.JSX.Element {
   const needsYou = useSpaces((state) => state.needsYou)
   const finishedAfterMs = useSpaces((state) => state.finishedAfterMs)
   const sleepAfter = useSpaces((state) => state.sleepAfter)
+  // FOR-431: Forca pages open as tabs unless this is on.
+  const pagesFullScreen = useAppStoreKey(
+    'settings',
+    (settings) => settings?.openPagesFullScreen === true
+  )
   const entries = getWorkspacesSettingsEntriesByKey()
   const title = getWorkspacesSettingsTitle(t)
   const showAll = matchesSettingsSearch(query, [{ title }])
@@ -323,6 +329,25 @@ export function WorkspacesSettingsSection(): React.JSX.Element {
           </SettingsGroup>
         ) : null}
       </div>
+      {visible(entries.pagesFullScreen) ? (
+        <SettingsGroup title={t('fleet.spaces.settings.pagesGroup', 'Forca pages')}>
+          <SearchableSetting
+            {...entries.pagesFullScreen}
+            id={entries.pagesFullScreen.targetSectionId}
+            forceVisible={showAll}
+            className="max-w-none"
+          >
+            <SettingsSwitchRow
+              label={entries.pagesFullScreen.title}
+              description={entries.pagesFullScreen.description}
+              checked={pagesFullScreen}
+              onChange={() =>
+                void appStoreActions.updateSettings({ openPagesFullScreen: !pagesFullScreen })
+              }
+            />
+          </SearchableSetting>
+        </SettingsGroup>
+      ) : null}
     </SettingsSection>
   )
 }

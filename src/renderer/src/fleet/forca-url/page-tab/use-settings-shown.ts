@@ -1,11 +1,11 @@
-// Forca fork (FOR-460): the hook form of isSettingsShown, for components.
+// Forca fork (FOR-460, FOR-431): the hook form of isSettingsShown, and of any Forca page.
 import { useContext } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { settingsShownFor } from './settings-shown'
+import { forcaPageShownFor } from './settings-shown'
 import { SettingsTabContext } from './settings-tab-context'
 
-/** True while Settings is on screen, full window or as a tab. */
-export function useSettingsShown(): boolean {
+/** True while a Forca page (forcaTabPageId) is on screen, full window or as a tab (FOR-431). */
+export function useForcaPageShown(pageId: string): boolean {
   const activeView = useAppStoreKey('activeView')
   const activeWorktreeId = useAppStoreKey('activeWorktreeId')
   const activeTabType = useAppStoreKey('activeTabType')
@@ -16,7 +16,12 @@ export function useSettingsShown(): boolean {
       ? ((tabs[activeWorktreeId] ?? []).find((tab) => tab.id === activeBrowserTabId)?.url ?? null)
       : null
   )
-  return settingsShownFor({ activeView, activeTabType, shownTabUrl })
+  return forcaPageShownFor({ activeView, activeTabType, shownTabUrl }, pageId)
+}
+
+/** True while Settings is on screen, full window or as a tab. */
+export function useSettingsShown(): boolean {
+  return useForcaPageShown('settings')
 }
 
 /** True for a component drawn inside a Settings tab, shown or not. */

@@ -11,7 +11,8 @@ import { fileUnsortedOnNewRules } from '../link-routing/unsorted-file'
 import { ensurePersonalSpace } from './personal-space'
 import { useSpaceRecords } from './space-records-store'
 import { takeForcaUrls } from '../forca-url/take-forca-urls'
-import { setSettingsTabOpener } from '../forca-url/page-tab/settings-tab-port'
+import { setSettingsTabOpener, setTasksTabOpener } from '../forca-url/page-tab/settings-tab-port'
+import { openRailPageAsTab } from '../forca-url/page-tab/open-page-tab'
 import { openSettingsTab } from '../forca-url/page-tab/settings-tab'
 import { publishTrayDigest } from '../tray/tray-digest-publish'
 
@@ -85,6 +86,7 @@ export function registerFleetSpaces(): () => void {
     takeForcaUrls(),
     // Settings opens as one tab in the workspace on screen (FOR-429).
     setSettingsTabOpener(openSettingsTab),
+    setTasksTabOpener(() => openRailPageAsTab('tasks')),
     // The menu bar menu's "Needs you" list and its clicks.
     publishTrayDigest(),
     personalOnFirstRun(),

@@ -27,6 +27,7 @@ import { localPreflightContextKey } from '../../../runtime/hosts/preflight/local
 import { appStoreActions } from '@/store/actions'
 // Forca fork: Asana, Local and Custom trackers.
 import { FleetTaskShortcut } from '@/fleet/trackers/task-source/FleetTaskShortcut'
+import { useForcaPageShown } from '@/fleet/forca-url/page-tab/use-settings-shown'
 
 function TaskProviderShortcut({
   label,
@@ -62,6 +63,8 @@ export function SidebarTaskNavButton(): React.JSX.Element | null {
   const openTaskPage = appStoreActions.openTaskPage
   const updateSettings = appStoreActions.updateSettings
   const highlightedPage = useHighlightedNavPage()
+  // Forca fork (FOR-431): lit for the Tasks tab too.
+  const tasksShown = useForcaPageShown('tasks')
   const repos = useAppStoreKey('repos')
   const repoMap = useRepoMap()
   const showTasksButton = useAppStoreKey(
@@ -154,7 +157,7 @@ export function SidebarTaskNavButton(): React.JSX.Element | null {
     return null
   }
 
-  const tasksActive = highlightedPage === 'tasks'
+  const tasksActive = tasksShown && highlightedPage !== null
 
   return (
     <ContextMenu>

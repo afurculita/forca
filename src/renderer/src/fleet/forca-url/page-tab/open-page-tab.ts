@@ -7,9 +7,13 @@ import { useAppStore } from '@/store'
 import { forcaTabPageId, forcaTabPageOf } from './forca-page-tab'
 import { setPageTabAddress } from './page-tab-address'
 
-/** True when a workspace is on screen to hold the tab. */
+/**
+ * True when Forca pages open as tabs: a workspace is on screen to hold the tab, and the "Open
+ * Forca pages full screen" setting is off (FOR-431).
+ */
 export function canOpenPageTab(): boolean {
-  return useAppStore.getState().activeWorktreeId !== null
+  const state = useAppStore.getState()
+  return state.activeWorktreeId !== null && state.settings?.openPagesFullScreen !== true
 }
 
 /** The workspace's open tab showing the same page as `url`, if any. */
@@ -53,7 +57,7 @@ export function usePageTabMount(pageId: string): number {
  * Goes to the page's tab at `url`, or opens one. False when the address names no tab page or no
  * workspace is on screen.
  */
-export function openForcaPageTab(url: string): boolean {
+export function openForcaPageTab(url: string, options: { keepPlace?: boolean } = {}): boolean {
   const state = useAppStore.getState()
   const worktreeId = state.activeWorktreeId
   if (!worktreeId || !forcaTabPageOf(url)) {
@@ -73,9 +77,30 @@ export function openForcaPageTab(url: string): boolean {
   const page = state.browserPagesByWorkspace[existing.id]?.find(
     (entry) => entry.id === existing.pageId
   )
-  if (page && page.url !== url) {
+  // keepPlace: the rail goes to the open tab as it is, like Chrome's chrome://settings button.
+  if (page && page.url !== url && !options.keepPlace) {
     setPageTabAddress(existing.pageId, url)
     remountPageTab(existing.pageId)
   }
   return true
+}
+
+const RAIL_PAGE_URLS: Readonly<Record<string, string>> = {
+  tasks: 'forca://tasks',
+  memory: 'forca://memory',
+  focus: 'forca://focus',
+  automations: 'forca://automations',
+  skills: 'forca://skills',
+  plugins: 'forca://plugins',
+  links: 'forca://links'
+}
+
+/**
+ * A rail or sidebar button opens its page as a tab (FOR-431): the page's open tab as it is, or a
+ * new one. False for pages that open full window (Artifacts, Mobile, Activity), with the "Open
+ * Forca pages full screen" setting on, or with no workspace on screen.
+ */
+export function openRailPageAsTab(page: string): boolean {
+  const url = RAIL_PAGE_URLS[page]
+  return url !== undefined && canOpenPageTab() && openForcaPageTab(url, { keepPlace: true })
 }

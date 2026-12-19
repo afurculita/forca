@@ -4,7 +4,7 @@ import { useBrowserPageAnnotateTools } from '../annotate/palette/use-browser-pag
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '@/lib/class-names'
-import { ORCA_BROWSER_BLANK_URL } from '#shared/browser/browser-blank-page'
+import { isBlankBrowserUrl } from '#shared/browser/browser-blank-page'
 import { normalizeExternalBrowserUrl } from '#shared/browser/navigation/browser-url'
 import { useLiveBrowserUrl } from '@/lib/browser/navigation/live-browser-url-registry'
 import { getBrowserViewportPreset } from '#shared/browser/guest-lifecycle/browser-viewport-presets'
@@ -157,7 +157,8 @@ export function BrowserPagePane({
   })
   const markup = useBrowserPageMarkupCapture(webviewRef)
   // Why: a blank tab reads as 'about:blank' or the resolved data: URL, so match both to keep the "New Browser Tab" overlay visible.
-  const isBlankTab = browserTab.url === 'about:blank' || browserTab.url === ORCA_BROWSER_BLANK_URL
+  // Forca fork (FOR-431): and forca://newtab, the New Tab page's own address.
+  const isBlankTab = isBlankBrowserUrl(browserTab.url)
   const {
     grab,
     annotationSend,

@@ -56,6 +56,18 @@ export const getWorkspacesSettingsEntriesByKey = createLocalizedCatalog(
         ),
         keywords: [...translateSearchKeyword('fleet.spaces.settings.searchGesture', 'gesture')]
       },
+      pagesFullScreen: {
+        targetSectionId: 'workspaces-pages-full-screen',
+        title: translate('fleet.spaces.settings.pagesFullScreen', 'Open Forca pages full screen'),
+        description: translate(
+          'fleet.spaces.settings.pagesFullScreenDescription',
+          'Settings, Tasks, Memory and the other Forca pages fill the window instead of opening as a tab.'
+        ),
+        keywords: [
+          ...translateSearchKeyword('fleet.spaces.settings.searchFullScreen', 'full screen'),
+          ...translateSearchKeyword('fleet.spaces.settings.searchPageTabs', 'tabs')
+        ]
+      },
       sidebarOnlyTabs: {
         targetSectionId: 'workspaces-sidebar-only-tabs',
         title: translate(

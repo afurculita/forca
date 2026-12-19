@@ -25,6 +25,8 @@ import { useCurrentWindowProjectClaim } from '@/lib/workspace/ownership/window-o
 import { findProjectWindowRepo } from '@/lib/workspace/creation/project-window-create-target'
 import { appStoreActions } from '@/store/actions'
 import { SidebarMemoryNavButton } from '@/fleet/memory-page/SidebarMemoryNavButton'
+import { openRailPageAsTab } from '@/fleet/forca-url/page-tab/open-page-tab'
+import { useForcaPageShown } from '@/fleet/forca-url/page-tab/use-settings-shown'
 
 export function shouldShowMobileButton(
   settings: Partial<Pick<GlobalSettings, 'showMobileButton'>> | null | undefined
@@ -119,12 +121,13 @@ const SidebarNav = React.memo(function SidebarNav({
   const showSkillsButton = useAppStoreKey('settings', (settings) =>
     shouldShowSkillsButton(settings)
   )
-  const automationsActive = highlightedPage === 'automations'
+  // Forca fork (FOR-431): Automations and Skills light for their tabs too, and open as tabs.
+  const automationsActive = useForcaPageShown('automations') && highlightedPage !== null
   // With the experimental rail on, Tasks, Automations, Artifacts, Skills and Orca Mobile live on the rail instead.
   const appRailVisible = useAppStore(selectAppRailVisible)
   const mobileActive = highlightedPage === 'mobile'
   const artifactsActive = highlightedPage === 'artifacts'
-  const skillsActive = highlightedPage === 'skills'
+  const skillsActive = useForcaPageShown('skills') && highlightedPage !== null
   // The paired-device lookup runs only while the list shows the Mobile row.
   const mobileDevices = usePairedMobileDevices({
     enabled: !projectScoped && showMobileButton && !appRailVisible
@@ -254,7 +257,7 @@ const SidebarNav = React.memo(function SidebarNav({
                 <button
                   type="button"
                   data-workspace-board-dismiss=""
-                  onClick={openSkillsPage}
+                  onClick={() => openRailPageAsTab('skills') || openSkillsPage()}
                   aria-current={skillsActive ? 'page' : undefined}
                   className={cn(
                     'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
@@ -284,7 +287,7 @@ const SidebarNav = React.memo(function SidebarNav({
                 <button
                   type="button"
                   data-workspace-board-dismiss=""
-                  onClick={openAutomationsPage}
+                  onClick={() => openRailPageAsTab('automations') || openAutomationsPage()}
                   aria-current={automationsActive ? 'page' : undefined}
                   className={cn(
                     'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
