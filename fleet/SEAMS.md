@@ -1224,7 +1224,9 @@ works as before. An "Ask" row sends the input's whole message (lines, pills, ski
 
 The video goes into Chromium's own picture-in-picture window; a small Forca window
 (`src/main/fleet/mini-player/`, page `src/renderer/fleet-mini-player.html`) carries the controls
-right under it, or shows a sound pill near the top of the screen. ⌥⇧⌘P opens or closes it
+joined flush to it, or shows a sound pill near the top of the screen. Dragging, corner snaps and
+pinning to a sidebar use the Mac add-on `native/macos-floating-window` (it moves Chromium's video
+window by its window number). ⌥⇧⌘P opens or closes it
 (⌥⌘P is upstream's "collapse all projects"). The key's definition is in Forca's
 `FLEET_MORE_KEYBINDINGS` list (see the Focus rows); the window's entry is in the
 `electron.vite.config.ts` row at the top.
@@ -1234,6 +1236,8 @@ right under it, or shows a sound pill near the top of the screen. ⌥⇧⌘P ope
 | `src/shared/keybindings/types.ts`                                         | `'fleet.miniPlayer'` in `KeybindingActionId`, after `'fleet.focus'`                            | Re-add the line.                      |
 | `src/renderer/src/components/settings/shortcuts/keybinding-title-copy.ts` | `'fleet.miniPlayer'` title, after `'fleet.focus'`                                              | Re-add it; `tc:web` fails without it. |
 | `src/renderer/src/i18n/locales/en.json`                                   | `keybindings.title.fleetMiniPlayer`, and a `fleet.miniPlayer` block after `fleet.nowPlaying`   | Re-add the keys.                      |
+| `config/scripts/native-build/node-addons/ensure-native-runtime.mjs` | `ensureMacNativeAddon('macos-floating-window', …)` after the history-swipe line (dev builds of `native/macos-floating-window`) | Re-add the line. Without it the player cannot move the video window in dev. |
+| `config/electron-builder.config.cjs` | `buildMacNativeAddon(…, 'macos-floating-window', 'forca_floating_window.node')` and its signing, after the history-swipe add-on | Re-add both calls next to the other Mac add-ons. |
 ## Dev pill: ⌥D and ⌘K commands (FOR-419, fleet/plans/dev-pill.md step 4)
 
 | File                                                                      | What                                                                                                                   | When upstream changes                                                      |

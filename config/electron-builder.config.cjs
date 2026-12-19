@@ -721,6 +721,14 @@ module.exports = {
         'History swipe lift monitor',
         context.packager
       )
+      // Forca fork: moves Chromium's video window for the mini player (fleet/plans/media-player.md).
+      const floatingWindowAddon = buildMacNativeAddon(
+        resourcesDir,
+        architecture,
+        'macos-floating-window',
+        'forca_floating_window.node'
+      )
+      await signMacStandaloneHelper(floatingWindowAddon, 'Floating window mover', context.packager)
       const version = context.packager.appInfo.version
       let commit = process.env.ORCA_BUILD_COMMIT || process.env.GITHUB_SHA || 'unknown'
       if (commit === 'unknown') {

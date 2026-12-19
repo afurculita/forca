@@ -473,6 +473,126 @@ test('the video bar shows chapters and the ⋯ menu, and its buttons reach main'
   await closed
 })
 
+test('the mini player drags, snaps to a corner, and opens there next time', async ({
+  electronApp,
+  orcaPage
+}) => {
+  await waitForSessionReady(orcaPage)
+  const state = {
+    mode: 'audio' as const,
+    pageId: 'e2e-drag',
+    title: 'A song to drag around',
+    artist: 'Forca',
+    artwork: null,
+    faviconUrl: null,
+    site: 'music.example',
+    space: '',
+    paused: false,
+    ended: false,
+    time: 10,
+    duration: 200,
+    rate: 1,
+    volume: 1,
+    muted: false,
+    hasNext: false,
+    chapters: [],
+    captions: null,
+    quality: null,
+    qualities: [],
+    loop: false,
+    skipSponsors: null,
+    alwaysOnTop: true
+  }
+  const open = async (): Promise<Page> => {
+    const opened = electronApp.waitForEvent('window', (page) =>
+      page.url().includes('fleet-mini-player.html')
+    )
+    await orcaPage.evaluate((next) => {
+      window.api.fleet?.miniPlayer.open('audio')
+      window.api.fleet?.miniPlayer.update(next)
+    }, state)
+    const mini = await opened
+    await expect(mini.locator('[data-mini-player="audio"]')).toContainText(
+      'A song to drag around',
+      {
+        timeout: 15_000
+      }
+    )
+    return mini
+  }
+  const miniFacts = (): Promise<{
+    bounds: { x: number; y: number; width: number; height: number }
+    area: { x: number; y: number; width: number; height: number }
+  } | null> =>
+    electronApp.evaluate(({ BrowserWindow, screen }) => {
+      const win = BrowserWindow.getAllWindows().find((w) =>
+        w.webContents.getURL().includes('fleet-mini-player.html')
+      )
+      if (!win) {
+        return null
+      }
+      const bounds = win.getBounds()
+      return { bounds, area: screen.getDisplayMatching(bounds).workArea }
+    })
+
+  const mini = await open()
+  const before = (await miniFacts())!
+  // A mouse drag that starts on the title moves the player and does not open the page.
+  const title = mini.locator('[data-mini-player-title]')
+  const box = (await title.boundingBox())!
+  await mini.mouse.move(box.x + 20, box.y + box.height / 2)
+  await mini.mouse.down()
+  await mini.mouse.move(box.x + 80, box.y + box.height / 2 + 30)
+  await mini.mouse.up()
+  await expect.poll(async () => (await miniFacts())?.bounds.x ?? 0).toBeGreaterThan(before.bounds.x)
+  expect(mini.isClosed()).toBe(false)
+
+  // Dropped near the bottom right corner, it snaps into it.
+  const { bounds, area } = (await miniFacts())!
+  const corner = {
+    x: area.x + area.width - bounds.width - 16,
+    y: area.y + area.height - bounds.height - 16
+  }
+  const grab = { x: bounds.x + 10, y: bounds.y + 10 }
+  const drop = { x: corner.x + 10 - 50, y: corner.y + 10 - 40 }
+  await mini.evaluate(
+    ({ from, to }) => {
+      const api = window.api.fleet!.miniPlayer
+      api.drag({ phase: 'start', x: from.x, y: from.y })
+      api.drag({ phase: 'move', x: to.x, y: to.y })
+      api.drag({ phase: 'end', x: to.x, y: to.y })
+    },
+    { from: grab, to: drop }
+  )
+  await expect
+    .poll(async () => (await miniFacts())?.bounds)
+    .toEqual({
+      ...corner,
+      width: bounds.width,
+      height: bounds.height
+    })
+  if (SCREENSHOTS) {
+    await mini.screenshot({ path: path.join(SCREENSHOTS, 'mini-player-pill-corner.png') })
+  }
+
+  // Closed and opened again, it comes back to the same corner.
+  const closed = mini.waitForEvent('close')
+  await mini
+    .locator('[data-mini-player="audio"]')
+    .getByRole('button', { name: 'Close the mini player' })
+    .click()
+  await closed
+  await open()
+  await expect
+    .poll(async () => (await miniFacts())?.bounds)
+    .toEqual({
+      ...corner,
+      width: bounds.width,
+      height: bounds.height
+    })
+  await orcaPage.evaluate(() => window.api.fleet?.miniPlayer.update(null))
+})
+
 test('music and podcasts get their own cards, the Focus sound shares them, and two at once stack', async ({
   orcaPage
 }) => {

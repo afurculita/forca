@@ -33,12 +33,15 @@ export function MiniButton({
   onClick,
   on,
   big,
+  skip,
   children
 }: {
   label: string
   onClick: () => void
   on?: boolean
   big?: boolean
+  /** A ±10 s button; these hide when the player is narrow. */
+  skip?: boolean
   children: React.ReactNode
 }): React.JSX.Element {
   return (
@@ -49,6 +52,7 @@ export function MiniButton({
       aria-pressed={on}
       onClick={onClick}
       data-mini-button
+      data-mini-skip={skip ? '' : undefined}
       className={cn('grid shrink-0 place-items-center rounded-full', big ? 'size-8' : 'size-7')}
     >
       {children}
@@ -202,7 +206,12 @@ export function MiniVideoBar({
 }): React.JSX.Element {
   const t = useTranslate()
   return (
-    <div data-mini-player="video" data-mini-shell className="flex h-full flex-col gap-1 p-2">
+    <div
+      data-mini-player="video"
+      data-mini-shell
+      data-video-side={state.videoSide}
+      className="flex h-full flex-col gap-1 p-2"
+    >
       {menuOpen ? (
         <MiniMenu state={state} send={send} close={() => setMenuOpen(false)} />
       ) : (
@@ -258,6 +267,7 @@ export function MiniVideoBar({
                 <SkipBack size={15} aria-hidden />
               </MiniButton>
               <MiniButton
+                skip
                 label={t('fleet.nowPlaying.back', 'Back {{seconds}} seconds', { seconds: 10 })}
                 onClick={() => send({ type: 'seekBy', seconds: -10 })}
               >
@@ -265,6 +275,7 @@ export function MiniVideoBar({
               </MiniButton>
               <PlayButton state={state} send={send} />
               <MiniButton
+                skip
                 label={t('fleet.nowPlaying.forward', 'Forward {{seconds}} seconds', {
                   seconds: 10
                 })}

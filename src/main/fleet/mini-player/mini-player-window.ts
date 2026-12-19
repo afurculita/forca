@@ -1,7 +1,8 @@
 // Forca fork: the mini player's own window, over every app and on every Mac desktop
-// (fleet/plans/media-player.md, step 4). For video it is a controls bar that follows Chromium's
-// picture-in-picture window; for sound it is a pill near the top of the screen. The main window
-// owns the page that plays; this file only passes state and commands between the two.
+// (fleet/plans/media-player.md, step 4). For video it is a controls bar joined to Chromium's
+// picture-in-picture window; for sound it is a pill near the top of the screen. Where it goes and
+// how it drags lives in mini-player-place.ts. The main window owns the page that plays; this file
+// only passes state and commands between the two.
 import { app, BrowserWindow, ipcMain, screen } from 'electron'
 import { desktopPreloadPath, desktopRendererHtmlPath } from '../../window/desktop-bundle-paths'
 import { sharedPreloadWindowArguments } from '../../window/shared-preload-window-arguments'
@@ -10,18 +11,18 @@ import { mainWindow } from '../../window/app-window-registry'
 import {
   FLEET_MINI_PLAYER_CHANNELS as CHANNELS,
   barBoundsAlone,
-  barBoundsNextTo,
   parseMiniPlayerCommand,
+  parseMiniPlayerDrag,
   parseMiniPlayerMode,
   parseMiniPlayerState,
-  pickVideoWindow,
   pillBounds,
   type Box,
   type MiniPlayerCommand,
   type MiniPlayerMode,
   type MiniPlayerState
 } from '../../../shared/fleet/mini-player/mini-player'
-import { watchFloatingWindows } from './video-window-watch'
+import type { VideoSide } from '../../../shared/fleet/mini-player/mini-player-place'
+import { createMiniPlacer, type MiniPlacer } from './mini-player-place'
 
 const PARTITION = 'fleet-mini-player'
 
@@ -29,9 +30,8 @@ let window: BrowserWindow | null = null
 let mode: MiniPlayerMode = 'audio'
 let state: MiniPlayerState | null = null
 let alwaysOnTop = true
-let stopWatch: (() => void) | null = null
-/** The last place the bar was put, so a still video window does not move it again. */
-let lastBar: Box | null = null
+let placer: MiniPlacer | null = null
+let videoSide: VideoSide | null = null
 
 function workAreaNear(point: { x: number; y: number }): Box {
   return screen.getDisplayNearestPoint(point).workArea
@@ -56,26 +56,6 @@ function setOnTop(win: BrowserWindow, on: boolean): void {
   win.setVisibleOnAllWorkspaces(on, { visibleOnFullScreen: true, skipTransformProcessType: true })
 }
 
-function followVideoWindow(win: BrowserWindow): void {
-  stopWatch?.()
-  const ownId = windowId(win)
-  stopWatch = watchFloatingWindows((windows) => {
-    if (win.isDestroyed() || mode !== 'video') {
-      return
-    }
-    const video = pickVideoWindow(windows, ownId === null ? [] : [ownId])
-    if (!video) {
-      return
-    }
-    const next = barBoundsNextTo(video, workAreaNear({ x: video.x, y: video.y }))
-    if (lastBar && lastBar.x === next.x && lastBar.y === next.y && lastBar.width === next.width) {
-      return
-    }
-    lastBar = next
-    win.setBounds(next)
-  })
-}
-
 function load(win: BrowserWindow): void {
   if (!app.isPackaged && process.env.ELECTRON_RENDERER_URL) {
     void win.loadURL(`${process.env.ELECTRON_RENDERER_URL}/fleet-mini-player.html`)
@@ -84,9 +64,13 @@ function load(win: BrowserWindow): void {
   }
 }
 
+function stateForMini(current: MiniPlayerState): MiniPlayerState {
+  return { ...current, mode, alwaysOnTop, ...(videoSide ? { videoSide } : {}) }
+}
+
 function publish(): void {
   if (window && !window.isDestroyed()) {
-    window.webContents.send(CHANNELS.state, state ? { ...state, mode, alwaysOnTop } : null)
+    window.webContents.send(CHANNELS.state, state ? stateForMini(state) : null)
   }
 }
 
@@ -121,20 +105,13 @@ export function openMiniPlayer(next: MiniPlayerMode): void {
   mode = next
   if (window && !window.isDestroyed()) {
     if (changed) {
-      lastBar = null
       window.setBounds(boundsForMode(next))
-      if (next === 'video') {
-        followVideoWindow(window)
-      } else {
-        stopWatch?.()
-        stopWatch = null
-      }
+      placer?.setMode(next)
     }
     window.showInactive()
     publish()
     return
   }
-  lastBar = null
   const win = new BrowserWindow({
     ...boundsForMode(next),
     show: false,
@@ -145,6 +122,8 @@ export function openMiniPlayer(next: MiniPlayerMode): void {
     maximizable: false,
     fullscreenable: false,
     skipTaskbar: true,
+    // The first click on the player drags it or presses a button, even with another app in front.
+    acceptFirstMouse: true,
     hasShadow: true,
     title: 'Forca mini player',
     webPreferences: {
@@ -167,18 +146,24 @@ export function openMiniPlayer(next: MiniPlayerMode): void {
       win.showInactive()
     }
   })
+  const ownPlacer = createMiniPlacer(win, windowId(win), (side) => {
+    videoSide = side
+    publish()
+  })
+  placer = ownPlacer
   win.on('closed', () => {
-    stopWatch?.()
-    stopWatch = null
+    ownPlacer.stop()
+    if (placer === ownPlacer) {
+      placer = null
+      videoSide = null
+    }
     if (window === win) {
       window = null
       state = null
     }
     tellMain(CHANNELS.closed)
   })
-  if (next === 'video') {
-    followVideoWindow(win)
-  }
+  ownPlacer.setMode(next)
   load(win)
 }
 
@@ -243,8 +228,22 @@ export function registerMiniPlayerIpc(): void {
     }
   })
   ipcMain.handle(CHANNELS.getState, (event) =>
-    window && event.sender === window.webContents && state ? { ...state, mode, alwaysOnTop } : null
+    window && event.sender === window.webContents && state ? stateForMini(state) : null
   )
+  ipcMain.on(CHANNELS.layout, (event) => {
+    if (event.sender === mainWindow()?.webContents) {
+      placer?.layoutChanged()
+    }
+  })
+  ipcMain.on(CHANNELS.drag, (event, raw: unknown) => {
+    if (!window || event.sender !== window.webContents) {
+      return
+    }
+    const drag = parseMiniPlayerDrag(raw)
+    if (drag) {
+      placer?.drag(drag)
+    }
+  })
   ipcMain.on(CHANNELS.command, (event, raw: unknown) => {
     if (!window || event.sender !== window.webContents) {
       return

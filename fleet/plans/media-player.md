@@ -120,7 +120,7 @@ What this means for the build:
    Mac's window list (one small osascript while the bar shows video). Closing the video window
    closes the bar; closing the bar puts the video back in its page. Not done: the bar shows all
    the time, not only on hover (it is a separate window, so it cannot see the mouse over the
-   video); snapping to corners is left to Chromium's own window.
+   video). Dragging, snapping and pinning came later (FOR-466, see the decisions below).
 5. **Audio cards and two at once.** Music, podcast and Focus sound shapes; stacked cards.
    **Built (LOCAL-391, 2026-12-18), with the marked defaults.** Music (2A): square cover, and
    previous / next when the site has them (else back and forward 10 s). Podcasts (2B): back 15 s,
@@ -135,4 +135,6 @@ What this means for the build:
 ## Decisions (LOCAL-392)
 
 - Leaving something that plays opens the mini player by itself (changed 2026-12-19; it was off before). This counts for video, music and podcasts. Leaving means another page, chat, workspace or space comes to the front, or another app does. Coming back to the page closes a mini player that opened by itself; one the user opened with ⌥⇧⌘P or the card's button stays. A switch in Settings › Video › Now playing, "Open the mini player when I leave something playing", is on by default. Built in `mini-player-auto.ts` (signals) and `mini-player-auto-model.ts` (rules).
+- The video and its controls read as one player (2026-12-19, FOR-466). The bar sits flush on top of Chromium's video window (under it at the top of the screen), and its touching corners are square. The bar is the video window's child window, so dragging the video moves the bar with it. Dragging the bar, by any part that is not a slider, moves both; a press that moves less than 4 points stays a click. The video window resizes from its own edges; the bar follows its width (320 points at least; the ±10 s buttons hide below 370).
+- Dropping the player snaps it (FOR-466). Let go over Forca's left or right sidebar: it pins to the bottom of that sidebar, as wide as it, and then moves with the Forca window and the sidebar's size. When you switch to another app it stays floating in the same spot. Let go near a screen corner (within 140 points): it snaps 16 points in from that corner. Anywhere else it stays where it was dropped. The sound pill drags and snaps the same way. The next mini player opens in the same place while Forca runs. Moving or resizing the video window itself un-pins it, and a let-go after that snaps the same way. Built in `src/main/fleet/mini-player/mini-player-place.ts` and the Mac add-on `native/macos-floating-window` (Electron has no handle to Chromium's video window; the add-on moves it by its window number).
 - Starting a video pauses any other video that is playing, in any space. Music and podcasts play on. It is a switch in Settings › Video › Now playing, "Starting a video pauses the other one", on by default.

@@ -70,6 +70,8 @@ if (runtime === 'node') {
   if (process.platform === 'darwin' && process.env.ORCA_REUSE_PREPARED_NATIVE_RUNTIME !== '1') {
     ensureMacNativeAddon('macos-menu-dead-key', 'menu-dead-key.m', 'orca_menu_dead_key.node')
     ensureMacNativeAddon('macos-history-swipe', 'history-swipe-lift.m', 'orca_history_swipe.node')
+    // Forca fork: moves Chromium's video window for the mini player (fleet/plans/media-player.md).
+    ensureMacNativeAddon('macos-floating-window', 'floating-window.m', 'forca_floating_window.node')
   }
 } else {
   console.error(

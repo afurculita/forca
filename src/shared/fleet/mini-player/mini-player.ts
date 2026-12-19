@@ -18,7 +18,11 @@ export const FLEET_MINI_PLAYER_CHANNELS = {
   /** Main → mini window: a new state. */
   state: 'fleet:mini-player:state',
   /** Mini window → main: a button or key. */
-  command: 'fleet:mini-player:command'
+  command: 'fleet:mini-player:command',
+  /** Mini window → main: the mouse drags the player. */
+  drag: 'fleet:mini-player:drag',
+  /** Main window → main: a sidebar opened, closed or changed width. */
+  layout: 'fleet:mini-player:layout'
 } as const
 
 export type MiniPlayerMode = 'video' | 'audio'
@@ -57,6 +61,30 @@ export type MiniPlayerState = {
   skipSponsors: boolean | null
   /** Set by main: the mini window stays over every app. */
   alwaysOnTop: boolean
+  /** Set by main: the video sits under the bar or over it, so the joined corners go square. */
+  videoSide?: 'below' | 'above'
+}
+
+/** The mouse dragging the mini player, in screen points. */
+export type MiniPlayerDrag = { phase: 'start' | 'move' | 'end'; x: number; y: number }
+
+export function parseMiniPlayerDrag(raw: unknown): MiniPlayerDrag | null {
+  if (!isRecord(raw)) {
+    return null
+  }
+  const { phase, x, y } = raw
+  if (phase !== 'start' && phase !== 'move' && phase !== 'end') {
+    return null
+  }
+  if (
+    typeof x !== 'number' ||
+    typeof y !== 'number' ||
+    !Number.isFinite(x) ||
+    !Number.isFinite(y)
+  ) {
+    return null
+  }
+  return { phase, x, y }
 }
 
 /** What the mini player's buttons and keys ask for. */
@@ -91,6 +119,8 @@ export type FleetMiniPlayerApi = {
   getState: () => Promise<MiniPlayerState | null>
   onState: (listener: (state: MiniPlayerState | null) => void) => () => void
   command: (command: MiniPlayerCommand) => void
+  drag: (drag: MiniPlayerDrag) => void
+  layoutChanged: () => void
 }
 
 export const MINI_PLAYER_RATES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] as const
@@ -238,32 +268,15 @@ export function parseMiniPlayerState(raw: unknown): MiniPlayerState | null {
 
 export type Box = { x: number; y: number; width: number; height: number }
 
-/** The video bar's size; its width follows the video window between these. */
+/** The video bar's height, and the least width its buttons need (the ±10 s buttons hide below 370). */
 export const MINI_BAR_HEIGHT = 92
-export const MINI_BAR_MIN_WIDTH = 380
-export const MINI_BAR_MAX_WIDTH = 640
+export const MINI_BAR_MIN_WIDTH = 320
 /** The sound pill's size. */
 export const MINI_PILL_SIZE = { width: 380, height: 52 } as const
-const GAP = 6
-
-/**
- * Where the controls bar goes: right under the video window, as wide as it, centred. If the
- * screen has no room below, it goes above. It always stays inside the screen's work area.
- */
-export function barBoundsNextTo(video: Box, workArea: Box): Box {
-  const width = Math.round(Math.max(MINI_BAR_MIN_WIDTH, Math.min(MINI_BAR_MAX_WIDTH, video.width)))
-  const height = MINI_BAR_HEIGHT
-  const below = video.y + video.height + GAP
-  const fitsBelow = below + height <= workArea.y + workArea.height
-  const y = fitsBelow ? below : Math.max(workArea.y, video.y - GAP - height)
-  const centred = video.x + Math.round((video.width - width) / 2)
-  const x = Math.max(workArea.x, Math.min(workArea.x + workArea.width - width, centred))
-  return { x, y, width, height }
-}
 
 /** With no video window found: the bottom right corner, like Chromium's own video window. */
 export function barBoundsAlone(workArea: Box): Box {
-  const width = MINI_BAR_MIN_WIDTH
+  const width = 380
   return {
     x: workArea.x + workArea.width - width - 16,
     y: workArea.y + workArea.height - MINI_BAR_HEIGHT - 16,
@@ -286,11 +299,11 @@ export function pillBounds(workArea: Box): Box {
  * The video window among Forca's own on-screen windows: the biggest one at the floating level
  * that is not the mini player itself. Chromium's picture-in-picture window sits at that level.
  */
-export function pickVideoWindow(
-  windows: readonly { id: number; layer: number; bounds: Box }[],
+export function pickVideoWindow<W extends { id: number; layer: number; bounds: Box }>(
+  windows: readonly W[],
   skipIds: readonly number[]
-): Box | null {
-  let best: Box | null = null
+): W | null {
+  let best: W | null = null
   for (const window of windows) {
     if (window.layer !== 3 || skipIds.includes(window.id)) {
       continue
@@ -299,8 +312,8 @@ export function pickVideoWindow(
     if (width < 100 || height < 60) {
       continue
     }
-    if (!best || width * height > best.width * best.height) {
-      best = window.bounds
+    if (!best || width * height > best.bounds.width * best.bounds.height) {
+      best = window
     }
   }
   return best

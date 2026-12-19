@@ -16,17 +16,30 @@ body,
   background: rgb(24 24 27 / 0.94);
   color: #f4f4f5;
   border: 1px solid rgb(255 255 255 / 0.08);
-  -webkit-app-region: drag;
+  /* Dragging is done by use-mini-drag.ts, so the video window can move along. */
   user-select: none;
+}
+
+/* Joined to the video window: the corners that touch it go square. */
+[data-mini-shell][data-video-side='below'] {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+[data-mini-shell][data-video-side='above'] {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* A narrow player (pinned to a sidebar) drops the ±10 s buttons so the rest fits. */
+@media (max-width: 369px) {
+  [data-mini-skip] {
+    display: none;
+  }
 }
 
 [data-mini-shell][data-mini-player='audio'] {
   border-radius: 999px;
-}
-
-[data-mini-shell] button,
-[data-mini-shell] [role='slider'] {
-  -webkit-app-region: no-drag;
 }
 
 [data-mini-muted] {
