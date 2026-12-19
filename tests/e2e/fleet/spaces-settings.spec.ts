@@ -3,6 +3,7 @@ import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
 import { chooseOnboardingAgentSurface } from '../desktop/renderer-probes/onboarding-navigation'
 import { dismissSetupScriptPrompts } from '../workspaces/sidebar/sidebar-setup-prompt'
+import { closeSettingsTab, goToSettingsPage, openSettingsTabAt } from './settings-tab-e2e'
 
 // Forca fork only (fleet/plans/spaces-rooms.md, step 6): Settings → Spaces, the Chats & rooms
 // rows on the Chat UI page, and the onboarding Spaces step.
@@ -29,20 +30,6 @@ function savedRunDefault(page: Page): Promise<unknown> {
   )
 }
 
-async function openSettings(page: Page, pane: 'appearance' | 'chat'): Promise<void> {
-  await page.evaluate((target) => {
-    const state = window.__store!.getState()
-    state.openSettingsTarget({ pane: target, repoId: null })
-    state.openSettingsPage()
-  }, pane)
-  await expect(page.locator('[data-settings-sidebar]')).toBeVisible()
-}
-
-async function closeSettings(page: Page): Promise<void> {
-  await page.evaluate(() => window.__store!.getState().closeSettingsPage())
-  await expect(page.locator('[data-settings-sidebar]')).toHaveCount(0)
-}
-
 async function settle(page: Page, selector: string): Promise<void> {
   await page
     .locator(selector)
@@ -67,11 +54,8 @@ test('settings: Spaces turns spaces mode on and off, and sets the sleep time', a
   await expect.poll(() => spaces(orcaPage)).toMatchObject({ on: false, sleepAfter: '30m' })
   await expect(orcaPage.locator('[data-forca-space-sidebar]')).toHaveCount(0)
 
-  await openSettings(orcaPage, 'appearance')
-  await orcaPage
-    .locator('[data-settings-sidebar]')
-    .getByRole('button', { name: 'Spaces', exact: true })
-    .click()
+  await openSettingsTabAt(orcaPage, 'appearance')
+  await goToSettingsPage(orcaPage, 'Spaces')
   const list = orcaPage.locator('[data-forca-sidebar-style="list"]')
   const oneAtATime = orcaPage.locator('[data-forca-sidebar-style="spaces"]')
   await expect(list).toHaveAttribute('aria-checked', 'true')
@@ -95,24 +79,21 @@ test('settings: Spaces turns spaces mode on and off, and sets the sleep time', a
   )
   await orcaPage.screenshot({ path: '/tmp/forca-fix3-settings.png' })
 
-  await closeSettings(orcaPage)
+  await closeSettingsTab(orcaPage)
   await expect(orcaPage.locator('[data-forca-space-sidebar]')).toBeVisible()
 
   // Back to one list: today's sidebar again.
-  await openSettings(orcaPage, 'appearance')
-  await orcaPage
-    .locator('[data-settings-sidebar]')
-    .getByRole('button', { name: 'Spaces', exact: true })
-    .click()
+  await openSettingsTabAt(orcaPage, 'appearance')
+  await goToSettingsPage(orcaPage, 'Spaces')
   await list.click()
   await expect.poll(async () => (await spaces(orcaPage))?.on).toBe(false)
-  await closeSettings(orcaPage)
+  await closeSettingsTab(orcaPage)
   await expect(orcaPage.locator('[data-forca-space-sidebar]')).toHaveCount(0)
 })
 
 test('settings: Chats & rooms picks how new chats start', async ({ orcaPage }) => {
   await waitForSessionReady(orcaPage)
-  await openSettings(orcaPage, 'chat')
+  await openSettingsTabAt(orcaPage, 'chat')
   const group = orcaPage.locator('#chat-rooms')
   await group.scrollIntoViewIfNeeded()
   const runDefault = orcaPage.locator('#chat-rooms-run-default')

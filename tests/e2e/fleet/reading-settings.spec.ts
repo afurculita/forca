@@ -2,6 +2,7 @@ import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { makeShapeStub, openPage, pickInMenu, setUpShapes, shot } from './reading-shapes-e2e-setup'
 import { PAPER_TITLE, serveShapePages } from './reading-shapes-pages'
+import { closeSettingsTab, openSettingsTabAt } from './settings-tab-e2e'
 
 // Forca fork only (fleet/plans/reading-mode.md, step 4): Settings › Browser › Reading view. The AI
 // layout switch stops the model call, the reading view switch hides the 📖 and closes open views,
@@ -12,17 +13,9 @@ const SITES_KEY = 'forca.reading.sites.v1'
 const HOST = '127.0.0.1'
 
 async function openBrowserSettings(orca: Page): Promise<void> {
-  await orca.evaluate(() => {
-    const state = window.__store!.getState()
-    state.openSettingsTarget({ pane: 'browser', repoId: null })
-    state.openSettingsPage()
-  })
+  await openSettingsTabAt(orca, 'browser')
   await expect(orca.locator('#reading-enabled')).toBeVisible({ timeout: 10_000 })
   await orca.locator('#reading-sites').scrollIntoViewIfNeeded()
-}
-
-async function closeSettings(orca: Page): Promise<void> {
-  await orca.evaluate(() => window.__store!.getState().closeSettingsPage())
 }
 
 function storedSites(orca: Page): Promise<Record<string, unknown>> {
@@ -56,7 +49,7 @@ test('the reading view settings turn it and its AI layout off, and forget sites'
     // AI layout off: the view opens from the page's own text and nothing goes to the model.
     await shapingSwitch.click()
     await expect(shapingSwitch).toHaveAttribute('aria-checked', 'false')
-    await closeSettings(orcaPage)
+    await closeSettingsTab(orcaPage)
     await button.click()
     await expect(view.locator('h1')).toHaveText(PAPER_TITLE)
     await orcaPage.waitForTimeout(3500)
@@ -96,7 +89,7 @@ test('the reading view settings turn it and its AI layout off, and forget sites'
     await enabledSwitch.click()
     await expect(enabledSwitch).toHaveAttribute('aria-checked', 'false')
     await expect(shapingSwitch).toBeDisabled()
-    await closeSettings(orcaPage)
+    await closeSettingsTab(orcaPage)
     await expect(view).toHaveCount(0)
     await expect(button).toHaveCount(0)
     await orcaPage.keyboard.press('Alt+R')
@@ -108,7 +101,7 @@ test('the reading view settings turn it and its AI layout off, and forget sites'
     await enabledSwitch.click()
     await shapingSwitch.click()
     await expect(shapingSwitch).toHaveAttribute('aria-checked', 'true')
-    await closeSettings(orcaPage)
+    await closeSettingsTab(orcaPage)
     await expect(button).toHaveCount(1, { timeout: 10_000 })
     await button.click()
     await expect(view).toHaveAttribute('data-reading-planned', '', { timeout: 30_000 })

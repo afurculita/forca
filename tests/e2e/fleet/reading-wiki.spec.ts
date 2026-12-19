@@ -2,6 +2,7 @@ import { createServer, type Server, type ServerResponse } from 'node:http'
 import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { makeShapeStub, openPage, setUpShapes, shot } from './reading-shapes-e2e-setup'
+import { closeSettingsTab, openSettingsTabAt } from './settings-tab-e2e'
 
 // Forca fork only (fleet/plans/wikipedia.md, steps 1 to 5): a wiki article reads with its infobox
 // as a card, its contents pinned, footnotes and "citation needed" drawn small, and a peek card for
@@ -537,11 +538,7 @@ test('other languages, Read next and their switches in Settings', async ({ orcaP
 
     // Settings › Reading view: Read next off takes it away; previews off still lets a click show
     // a footnote.
-    await orcaPage.evaluate(() => {
-      const state = window.__store!.getState()
-      state.openSettingsTarget({ pane: 'browser', repoId: null })
-      state.openSettingsPage()
-    })
+    await openSettingsTabAt(orcaPage, 'browser')
     await orcaPage.locator('#reading-read-next').scrollIntoViewIfNeeded()
     await orcaPage.locator('#reading-read-next').getByRole('switch').click()
     await orcaPage.locator('#reading-wiki-peeks').getByRole('switch').click()
@@ -549,7 +546,7 @@ test('other languages, Read next and their switches in Settings', async ({ orcaP
       'aria-checked',
       'false'
     )
-    await orcaPage.evaluate(() => window.__store!.getState().closeSettingsPage())
+    await closeSettingsTab(orcaPage)
     await expect(view).toBeVisible()
     await expect(view.locator('[data-reading-wiki-next]')).toHaveCount(0)
     await scroller.evaluate((node) => node.scrollTo(0, 0))
@@ -558,15 +555,11 @@ test('other languages, Read next and their switches in Settings', async ({ orcaP
     await expect(orcaPage.locator('[data-reading-peek="note"]')).toContainText('Toole, Betty')
 
     // Clicking a Read next card opens that article in the tab (switch back on first).
-    await orcaPage.evaluate(() => {
-      const state = window.__store!.getState()
-      state.openSettingsTarget({ pane: 'browser', repoId: null })
-      state.openSettingsPage()
-    })
+    await openSettingsTabAt(orcaPage, 'browser')
     await orcaPage.locator('#reading-read-next').scrollIntoViewIfNeeded()
     await orcaPage.locator('#reading-read-next').getByRole('switch').click()
     await orcaPage.locator('#reading-wiki-peeks').getByRole('switch').click()
-    await orcaPage.evaluate(() => window.__store!.getState().closeSettingsPage())
+    await closeSettingsTab(orcaPage)
     await scroller.evaluate((node) => node.scrollTo(0, node.scrollHeight))
     await next.first().locator('button').click()
     await expect
