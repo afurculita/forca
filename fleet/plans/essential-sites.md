@@ -282,7 +282,21 @@ Tier 2 tools beyond these come later, one plan line each when we get there.
    for a visit (`x-seen.ts`, `nextXSeen`); a link beside opens as a normal page unless that site
    is already read in reading view. All need a signed-in check on both X web apps.
 
-5. **Reddit pack.**
+5. **Reddit pack.** Mockup: `reddit-mockups/index.html`. Chosen (user, 2026-12-18): Reddit
+   opens old or new as the person last chose (a switch in "Aa"; opening old.reddit.com counts);
+   in a thread each top comment shows and its replies fold into one line ("6 replies · 2 new");
+   pictures open in place; all four extras (dots on comments new since the last visit, Promoted
+   and suggested posts folded, app and sign-in prompts hidden, Reddit's machine translation
+   `?tl=` back to the original). Keys: j / k, Enter, n, o.
+   **Built 2026-12-18 (FOR-399, `72d99d9c9`):** Reddit joins the social engine
+   (`social/social-reddit.ts`, `social/reddit-parts/`, `social/reddit-store.ts`). Selectors
+   read from the live site, signed in: `shreddit-ad-post`, posts with a Join button whose
+   `recommendation-source` is not `subscribed_*`, `in-feed-community-recommendations`,
+   `shreddit-comment[depth][created]` with replies under `details > div`. Checked on a real
+   thread. Limits: old Reddit needs sign-in in 2026 (its `lor` sign-in wall sends Forca back to
+   new Reddit); pictures in place only on old Reddit (new Reddit's card feed already shows them);
+   no "Hide counts" (Reddit draws its numbers inside its own elements); new Reddit's feeds keep
+   Reddit's own j / k; nag selectors are guesses; the first-visit bot check is not looked at yet.
 6. **Gmail pack.**
 7. **GitHub pack** with "Open in Forca".
 8. **YouTube and Wikipedia speed extras.**
