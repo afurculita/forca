@@ -324,3 +324,28 @@ test('command box: units in =, the grey suggestion, and "Solved before" from mem
     .poll(() => orcaPage.evaluate(() => window.__store!.getState().activeView), T)
     .toBe('memory')
 })
+
+test('command box: ⌘A selects the whole message and the selection stays', async ({
+  orcaPage,
+  electronApp
+}) => {
+  await waitForSessionReady(orcaPage)
+  await turnSpacesOn(orcaPage)
+  await orcaPage.getByTestId('sidebar-start-box').click()
+  const input = orcaPage
+    .getByTestId('start-box-list')
+    .getByTestId('command-box-composer')
+    .locator('[contenteditable="true"]')
+    .first()
+  await expect(input).toBeFocused(T)
+  await orcaPage.keyboard.type('hello there world')
+  // ⌘A goes through Edit > Select All, which hands the action to the page.
+  await electronApp.evaluate(({ BrowserWindow }) => {
+    BrowserWindow.getAllWindows()[0]?.webContents.send('ui:appMenuSelectionAction', 'select-all')
+  })
+  const selected = () => orcaPage.evaluate(() => window.getSelection()?.toString() ?? '')
+  await expect.poll(selected, T).toBe('hello there world')
+  await orcaPage.waitForTimeout(300)
+  expect(await selected()).toBe('hello there world')
+  await expect(input).toBeFocused()
+})
