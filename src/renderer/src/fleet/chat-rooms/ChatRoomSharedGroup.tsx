@@ -4,7 +4,7 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { liveTabTitle } from './chat-chips-model'
-import { ChatRoomTreeRow, ROOM_TREE_ROW, roomTreeIndent } from './ChatRoomTreeRow'
+import { ChatRoomTreeRow, ROOM_ROW_INDENT, ROOM_TREE_ROW } from './ChatRoomTreeRow'
 import { roomRowDragProps, roomRowDropProps, useRoomRowDrag } from './room-row-drag-store'
 import { shareTabWithAllRooms } from './shared-tab-actions'
 import { useSharedSectionFolded, useSharedStripFold } from './shared-strip-fold-store'
@@ -63,7 +63,7 @@ export function ChatRoomSharedGroup({
         aria-expanded={!folded}
         onClick={() => useSharedStripFold.getState().toggle(foldKey)}
         className={ROOM_TREE_ROW}
-        style={{ paddingInlineStart: roomTreeIndent(0) }}
+        style={{ paddingInlineStart: ROOM_ROW_INDENT }}
       >
         <SquareStack aria-hidden className="size-3.5 shrink-0" />
         <span className="min-w-0 flex-1 truncate">
@@ -84,8 +84,7 @@ export function ChatRoomSharedGroup({
               <ChatRoomTreeRow
                 tab={tab}
                 title={liveTabTitle(tab, pages)}
-                depth={1}
-                foldedCount={0}
+                inGroup
                 isNew={false}
                 selected={selected.has(tab.id)}
                 room

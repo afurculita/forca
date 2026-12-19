@@ -36838,8 +36838,6 @@
         "new": "New since you looked",
         "openFrom": "Open something from here",
         "close": "Close",
-        "folded": "{{n}} more inside",
-        "more": "{{n}} more…",
         "moveOut": "Move this branch into a new room"
       },
       "move": {

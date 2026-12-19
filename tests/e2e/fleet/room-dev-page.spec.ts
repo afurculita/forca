@@ -98,14 +98,13 @@ test('a dev-server page the agent opens joins its room as a flat tab, next to th
     // beside the serving terminal (fleet/plans/simple-screens.md, "Tabs are flat").
     const dev = await openPage(devUrl)
     await activate(dev)
-    await expect(row(terminal)).toHaveAttribute('data-chat-room-tree-depth', '0', T)
-    await expect(row(dev)).toHaveAttribute('data-chat-room-tree-depth', '0', T)
+    await expect(row(terminal)).toBeVisible(T)
+    await expect(row(dev)).toBeVisible(T)
 
     // A local page no room terminal serves stays right under the chat.
     const loose = await openPage(outsideUrl)
     await activate(loose)
     await expect(row(loose)).toBeVisible(T)
-    await expect(row(loose)).toHaveAttribute('data-chat-room-tree-depth', '0')
     await orcaPage.screenshot({ path: '/tmp/forca-room-dev-page.png' })
   } finally {
     outside.close()

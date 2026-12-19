@@ -110,16 +110,22 @@ test('the screen changes only on purpose: focus moving inside a room never drops
   await expect(body(left)).toHaveCount(0, T)
   await expect(body(bottom)).toHaveCount(0, T)
   await expect.poll(() => savedScreen(orcaPage, worktreeId), T).toBe('own')
+  // One highlight, one meaning (FOR-454): only the row of what is on screen is lit.
+  const ownRow = orcaPage.locator(`[data-forca-workspace-open-tab="${own}"]`).first()
+  const chatGlass = orcaPage
+    .locator(`[data-forca-space-chat^="${chat.terminalId}:"] [data-forca-chat-glass]`)
+    .first()
+  await expect(ownRow).toHaveAttribute('data-forca-active-glass', 'true', T)
+  await expect(chatGlass).toHaveAttribute('data-forca-chat-glass', 'off', T)
   await orcaPage.screenshot({ path: '/tmp/forca-one-screen-own.png' })
 
   // The chat's row brings the room back, its chat on the left.
-  await orcaPage
-    .locator(`[data-forca-space-chat^="${chat.terminalId}:"] [data-forca-chat-glass]`)
-    .first()
-    .click()
+  await chatGlass.click()
   await roomShown()
   await expect(body(bottom)).toHaveCount(1)
   expect(await groupOf(orcaPage, worktreeId, chat.tabId)).toBe(left)
   await expect.poll(() => savedScreen(orcaPage, worktreeId), T).toBe('room')
+  await expect(chatGlass).toHaveAttribute('data-forca-chat-glass', 'on', T)
+  await expect(ownRow).not.toHaveAttribute('data-forca-active-glass', 'true', T)
   await orcaPage.screenshot({ path: '/tmp/forca-one-screen-room.png' })
 })

@@ -8,6 +8,7 @@ import { hasPart, placeSplitParts, type OutsideSplit } from './outside-split-mod
 import {
   isPaneOnScreen,
   screenAfterArrange,
+  screenDrawing,
   screenFromFocus,
   type Screen,
   type ScreenPanes
@@ -57,6 +58,19 @@ export function screenPanesFrom(
   }
 }
 
+/**
+ * The layout drawn while a room is on screen alone: its split, with the split's place in the real
+ * layout (dividers save their size by place). Null when the room's split is the whole layout
+ * already, or is not in it.
+ */
+export function roomAloneLayout(
+  layout: TabGroupLayoutNode | undefined,
+  panes: ChatRoomPanes
+): { layout: TabGroupLayoutNode; path: string } | null {
+  const found = findRoomSplit(layout, panes)
+  return found && found.path !== '' ? { layout: found.node, path: found.path } : null
+}
+
 /** The split the workspace's screen shows, or null. */
 export function splitOnScreen(worktreeId: string): OutsideSplit | null {
   const screen = useScreens.getState().screens[worktreeId]
@@ -92,6 +106,47 @@ export function isPaneHiddenByScreen(
 ): boolean {
   const panes = screenPanesOf(state, worktreeId)
   return !isPaneOnScreen(screenOf(state, worktreeId, panes), panes, groupId)
+}
+
+/**
+ * The tabs on screen now (fleet/plans/simple-screens.md, "One highlight style, one meaning"): the
+ * selected tab of each pane the screen draws, and each own thing a split card shows. One per part,
+ * so the sidebar lights one row per part. Empty while another workspace is on screen. `hidden`:
+ * panes the drawn layout leaves out (other rooms' own parts, a folded bottom pane).
+ */
+export function onScreenTabIds(input: {
+  state: ScreenAppState & Pick<AppState, 'activeWorktreeId'>
+  worktreeId: string
+  room: (ChatRoomPanes & { chat: ChatKey }) | null
+  screen: Screen | undefined
+  split: OutsideSplit | null
+  hidden: ReadonlySet<string>
+}): string[] {
+  const { state, worktreeId, room, split, hidden } = input
+  if (state.activeWorktreeId !== worktreeId) {
+    return []
+  }
+  const tabs = state.unifiedTabsByWorktree[worktreeId] ?? []
+  const panes = screenPanesFrom(
+    state.layoutByWorktree[worktreeId],
+    room,
+    split ? { split, groupOfTab: (tabId) => tabs.find((tab) => tab.id === tabId)?.groupId } : null
+  )
+  const screen = input.screen ?? screenFromFocus(panes, state.activeGroupIdByWorktree[worktreeId])
+  const groups = state.groupsByWorktree[worktreeId] ?? []
+  const selectedIn = (shown: (groupId: string) => boolean): string[] =>
+    groups.flatMap((group) =>
+      group.activeTabId && !hidden.has(group.id) && shown(group.id) ? [group.activeTabId] : []
+    )
+  const cards = screenDrawing(screen, panes) === 'split' ? panes.split : undefined
+  if (cards) {
+    // A card of an own thing shows that thing, whatever else its pane holds.
+    return [
+      ...selectedIn((groupId) => cards.roomPanes.includes(groupId)),
+      ...cards.tabs.map((tab) => tab.tabId)
+    ]
+  }
+  return selectedIn((groupId) => isPaneOnScreen(screen, panes, groupId))
 }
 
 /** Whether the room in the room's left pane is on screen (alone, or in a split). */
