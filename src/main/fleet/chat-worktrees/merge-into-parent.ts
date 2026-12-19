@@ -287,3 +287,51 @@ export async function previewWorktreeMerge(args: {
     conflicts
   }
 }
+
+/** Deletes a child's branch after its worktree is gone (fleet/plans/child-workspaces.md, step 4).
+ *  Without `force` it deletes only once git confirms `into` holds the branch's last commit, so a
+ *  merged child never loses work; `force` is for "Throw away", which the person confirmed. */
+export async function dropChildBranch(args: {
+  repoPath: string
+  branch: string
+  into?: string
+  force?: boolean
+}): Promise<{ dropped: boolean }> {
+  const { repoPath, branch, into, force } = args
+  if (!force) {
+    const held = into
+      ? await gitOrNull(repoPath, ['merge-base', '--is-ancestor', branch, into]).then(
+          (out) => out !== null
+        )
+      : false
+    if (!held) {
+      return { dropped: false }
+    }
+  }
+  const dropped = await runWithGitReadCacheInvalidation(() =>
+    gitOrNull(repoPath, ['branch', '-D', '--', branch])
+  )
+  return { dropped: dropped !== null }
+}
+
+/** Commits every uncommitted file in a worktree ("Commit and create PR"). */
+export async function commitAllIn(args: {
+  path: string
+  message: string
+}): Promise<{ ok: true; files: number } | { ok: false; detail: string }> {
+  const { path: cwd, message } = args
+  return runWithGitReadCacheInvalidation(() =>
+    runWithGitWorktreeOperationLock(cwd, undefined, async () => {
+      try {
+        const files = (await unsaved(cwd)).length
+        if (files > 0) {
+          await git(cwd, ['add', '-A'])
+          await git(cwd, ['commit', '-q', '-m', message])
+        }
+        return { ok: true as const, files }
+      } catch (error) {
+        return { ok: false as const, detail: errorText(error) }
+      }
+    })
+  )
+}

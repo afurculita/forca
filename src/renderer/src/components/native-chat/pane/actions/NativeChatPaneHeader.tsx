@@ -27,6 +27,7 @@ import {
   type PaneHeaderButtonId
 } from '../../../pane-header/PaneHeaderButtons'
 import { ChatRoomHeaderMenu, ChatRoomTreeButton } from '@/fleet/chat-rooms/ChatRoomHeaderControls'
+import { ChildPaneFinish } from '@/fleet/spaces/ChildPaneFinish'
 
 const HEADER_STYLE: React.CSSProperties & Record<'--orca-pane-title-bg', string> = {
   '--orca-pane-title-bg': 'var(--chat-canvas)'
@@ -119,6 +120,7 @@ export function NativeChatPaneHeader({
     >
       {/* Forca fork: in a chat room, its tree button and the chat's name (the strip is hidden). */}
       <ChatRoomTreeButton worktreeId={worktreeId} tabId={tabId} withName />
+      <ChildPaneFinish worktreeId={worktreeId} groupId={groupId} chatHeader />
       {homeOf !== null && bot ? (
         <BotHomeBanner bot={bot} note={homeNote} opensPage={sharedHost === null} />
       ) : null}

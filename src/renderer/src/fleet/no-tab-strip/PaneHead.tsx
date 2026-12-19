@@ -18,6 +18,7 @@ import { menuAtPointer, type TabRowMenuAt } from '../browser/sidebar-tabs/TabRow
 import { PaneHeadMenu } from './PaneHeadMenu'
 import { roomRowDragProps } from '../chat-rooms/room-row-drag-store'
 import { renameTargetFor, usePaneHeadRename } from './use-pane-head-rename'
+import { ChildPaneFinish } from '../spaces/ChildPaneFinish'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 
 const ICON_BUTTON =
@@ -103,6 +104,8 @@ export function PaneHead({
           canRename={renameTargetFor(tab) !== null}
         />
       ) : null}
+      {/* Inside a child workspace: "↖ parent" and its finishing button, always shown. */}
+      <ChildPaneFinish worktreeId={worktreeId} groupId={groupId} />
       {/* Upstream marks window-drag areas this way; the buttons around it stay clickable. */}
       <div
         className="h-full min-w-4 flex-1"

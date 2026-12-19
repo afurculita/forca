@@ -5,6 +5,8 @@ import path from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   clashingEdits,
+  commitAllIn,
+  dropChildBranch,
   mergeWorktreeIntoParent,
   previewWorktreeMerge,
   worktreeIsPristine
@@ -174,5 +176,37 @@ describe('previewWorktreeMerge', () => {
       ok: false,
       reason: 'nothing'
     })
+  })
+})
+
+describe('cleaning up after a child', () => {
+  it('drops a branch only once the parent holds its last commit, unless forced', async () => {
+    commit(childPath, 'b.txt', 'from the chat\n')
+    git(parentPath, 'worktree', 'remove', childPath)
+    const args = { repoPath: parentPath, branch: 'main-chat-ab12', into: 'main' }
+    expect(await dropChildBranch(args)).toEqual({ dropped: false })
+    expect(git(parentPath, 'branch', '--list', 'main-chat-ab12')).not.toBe('')
+    git(parentPath, 'merge', '-q', '--ff-only', 'main-chat-ab12')
+    expect(await dropChildBranch(args)).toEqual({ dropped: true })
+    expect(git(parentPath, 'branch', '--list', 'main-chat-ab12')).toBe('')
+  })
+
+  it('throws work away only when forced', async () => {
+    commit(childPath, 'b.txt', 'unwanted\n')
+    git(parentPath, 'worktree', 'remove', childPath)
+    expect(
+      await dropChildBranch({ repoPath: parentPath, branch: 'main-chat-ab12', force: true })
+    ).toEqual({ dropped: true })
+  })
+
+  it('commits every uncommitted file', async () => {
+    writeFileSync(path.join(childPath, 'one.txt'), 'one\n')
+    writeFileSync(path.join(childPath, 'two.txt'), 'two\n')
+    expect(await commitAllIn({ path: childPath, message: 'landing copy' })).toEqual({
+      ok: true,
+      files: 2
+    })
+    expect(git(childPath, 'log', '-1', '--format=%s')).toBe('landing copy')
+    expect(git(childPath, 'status', '--porcelain')).toBe('')
   })
 })

@@ -19,7 +19,7 @@ import { SpaceSquare } from './SpaceIcon'
 import { BRANCH_SOURCE_KEYS, canBranchChatWorktree } from '../chat-worktrees/chat-worktree-launch'
 import { openStartBoxInChild } from '../start-box/start-box-store'
 import { ChildPlacesMenu } from './ChildPlacesMenu'
-import { ChildFinishButton, ChildWordLabel } from './ChildFinish'
+import { ChildFinishButton, ChildRowMenu, ChildWordLabel } from './ChildFinish'
 import { finishFirst, type ChildStatus } from './child-finish'
 import { chatState, useChildStatuses } from './use-child-statuses'
 
@@ -185,62 +185,69 @@ function ChildRow({
   const status = statusOf(node.id)
   return (
     <div data-forca-space-child={node.id}>
-      <div
-        className={cn(
-          'group/child flex h-7 w-full min-w-0 items-center gap-1 rounded-md pe-2 text-[12.5px] text-foreground/85 hover:bg-accent/60',
-          activeId === node.id && 'bg-accent text-foreground'
-        )}
-        style={{ paddingInlineStart: 4 + depth * 14 }}
+      <ChildRowMenu
+        childId={node.id}
+        name={worktree.displayName}
+        status={status}
+        kind={status.kind ?? 'branch'}
       >
-        {hasChildren ? (
+        <div
+          className={cn(
+            'group/child flex h-7 w-full min-w-0 items-center gap-1 rounded-md pe-2 text-[12.5px] text-foreground/85 hover:bg-accent/60',
+            activeId === node.id && 'bg-accent text-foreground'
+          )}
+          style={{ paddingInlineStart: 4 + depth * 14 }}
+        >
+          {hasChildren ? (
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-label={
+                open
+                  ? t('fleet.spaces.lineage.fold', 'Hide child workspaces')
+                  : t('fleet.spaces.lineage.unfold', 'Show child workspaces')
+              }
+              onClick={() => useSpaces.getState().toggleFolded(openKey)}
+              className="flex size-4 shrink-0 items-center justify-center rounded text-muted-foreground outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
+            >
+              <ChevronRight
+                aria-hidden
+                className={cn('size-3 transition-transform', open && 'rotate-90')}
+              />
+            </button>
+          ) : (
+            <span aria-hidden className="size-4 shrink-0" />
+          )}
           <button
             type="button"
-            aria-expanded={open}
-            aria-label={
-              open
-                ? t('fleet.spaces.lineage.fold', 'Hide child workspaces')
-                : t('fleet.spaces.lineage.unfold', 'Show child workspaces')
-            }
-            onClick={() => useSpaces.getState().toggleFolded(openKey)}
-            className="flex size-4 shrink-0 items-center justify-center rounded text-muted-foreground outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
+            onClick={() => goToWorkspace(node.id)}
+            className="flex h-full min-w-0 flex-1 items-center gap-2 text-left outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
-            <ChevronRight
-              aria-hidden
-              className={cn('size-3 transition-transform', open && 'rotate-90')}
-            />
-          </button>
-        ) : (
-          <span aria-hidden className="size-4 shrink-0" />
-        )}
-        <button
-          type="button"
-          onClick={() => goToWorkspace(node.id)}
-          className="flex h-full min-w-0 flex-1 items-center gap-2 text-left outline-none focus-visible:ring-1 focus-visible:ring-ring"
-        >
-          {space && space.id !== current ? (
-            <SpaceSquare space={space} size="xs" />
-          ) : (
-            <FolderGit2 aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
-          )}
-          <span className="min-w-0 flex-1 truncate">
-            {worktree.displayName}
-            {place ? (
-              <span className="text-muted-foreground" data-forca-child-place>
-                {' · '}
-                {place}
+            {space && space.id !== current ? (
+              <SpaceSquare space={space} size="xs" />
+            ) : (
+              <FolderGit2 aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+            )}
+            <span className="min-w-0 flex-1 truncate">
+              {worktree.displayName}
+              {place ? (
+                <span className="text-muted-foreground" data-forca-child-place>
+                  {' · '}
+                  {place}
+                </span>
+              ) : null}
+            </span>
+            {hasChildren && !open ? (
+              <span className="text-[11px] text-muted-foreground tabular-nums">
+                {descendantIds(node).length}
               </span>
             ) : null}
-          </span>
-          {hasChildren && !open ? (
-            <span className="text-[11px] text-muted-foreground tabular-nums">
-              {descendantIds(node).length}
-            </span>
-          ) : null}
-          <ChildWordLabel status={status} />
-          {state ? <AgentStateDot state={state} size="sm" /> : null}
-        </button>
-        <ChildFinishButton status={status} childId={node.id} />
-      </div>
+            <ChildWordLabel status={status} />
+            {state ? <AgentStateDot state={state} size="sm" /> : null}
+          </button>
+          <ChildFinishButton status={status} childId={node.id} />
+        </div>
+      </ChildRowMenu>
       {open
         ? sortedNodes(node.children, statusOf).map((child) => (
             <ChildRow

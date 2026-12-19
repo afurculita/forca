@@ -3,10 +3,14 @@
 import { defineMethod, notShared } from '../../core'
 import {
   FleetChildStateParams,
+  FleetCommitAllParams,
+  FleetDropBranchParams,
   FleetWorktreeMergeParams
 } from '../../../../../shared/rpc-contract/fleet/fleet-worktree-merge-params'
 import { childGitStates } from '../../../../fleet/chat-worktrees/child-git-state'
 import {
+  commitAllIn,
+  dropChildBranch,
   mergeWorktreeIntoParent,
   previewWorktreeMerge,
   worktreeIsPristine
@@ -38,5 +42,18 @@ export const FLEET_WORKTREE_MERGE_METHODS = [
     ...notShared('workspace'),
     params: FleetChildStateParams,
     handler: async (request) => ({ states: await childGitStates(request.children) })
+  }),
+  // Cleaning up after a child (fleet/plans/child-workspaces.md, step 4).
+  defineMethod({
+    name: 'fleetWorktreeMerge.dropBranch',
+    ...notShared('workspace'),
+    params: FleetDropBranchParams,
+    handler: async (request) => dropChildBranch(request)
+  }),
+  defineMethod({
+    name: 'fleetWorktreeMerge.commitAll',
+    ...notShared('workspace'),
+    params: FleetCommitAllParams,
+    handler: async (request) => commitAllIn(request)
   })
 ]

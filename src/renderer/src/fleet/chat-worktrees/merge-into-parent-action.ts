@@ -5,14 +5,14 @@ import type { AppState } from '@/store/types'
 import { translate } from '@/i18n/i18n'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
-import { extractIpcErrorMessage } from '@/runtime/errors/ipc-error'
-import { runWorktreeDelete } from '@/components/sidebar/workspace-actions/deletion/delete-worktree-flow'
+import { extractIpcErrorMessage, readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import type {
   WorktreeMergePreview,
   WorktreeMergeResult
 } from '../../../../shared/fleet/chat-worktrees/worktree-merge-types'
 import { BRANCH_SOURCE_KEYS, branchSource } from './chat-worktree-launch'
 import { refreshChildStates } from '../spaces/child-state-store'
+import { removeMergedChild } from '../spaces/child-cleanup'
 
 const MERGE_TIMEOUT_MS = 120_000
 
@@ -112,12 +112,14 @@ function stopMessage(
 }
 
 /** Rebases this worktree's branch onto its parent's, then moves the parent's branch forward to it.
- *  Says the outcome in a toast; after a merge the toast offers to remove this worktree. */
+ *  Says the outcome in a toast. After a merge the child goes away by itself: its tabs close and
+ *  its worktree and branch are removed (fleet/plans/child-workspaces.md, step 4). `cleanUp: false`
+ *  keeps it (moving a chat back keeps working there). */
 export async function mergeIntoParent(
   worktreeId: string,
-  options: { offerRemove?: boolean; commitMessage?: string } = {}
+  options: { cleanUp?: boolean; commitMessage?: string } = {}
 ): Promise<boolean> {
-  const offerRemove = options.offerRemove ?? true
+  const cleanUp = options.cleanUp ?? true
   const parent = mergeParentOf(useAppStore.getState(), worktreeId)
   if (!parent) {
     return false
@@ -136,7 +138,7 @@ export async function mergeIntoParent(
       },
       { timeoutMs: MERGE_TIMEOUT_MS }
     )
-    if (!result.ok && result.reason === 'nothing' && !offerRemove) {
+    if (!result.ok && result.reason === 'nothing' && !cleanUp) {
       // Moving a chat back: the parent already has everything.
       toast.dismiss(toastId)
       return true
@@ -156,18 +158,13 @@ export async function mergeIntoParent(
             count: result.commits,
             branch: result.parentBranch
           }),
-      {
-        id: toastId,
-        ...(offerRemove
-          ? {
-              action: {
-                label: translate('fleet.chatWorktrees.removeWorktree', 'Remove worktree'),
-                onClick: () => runWorktreeDelete(worktreeId)
-              }
-            }
-          : {})
-      }
+      { id: toastId }
     )
+    if (cleanUp) {
+      await removeMergedChild(worktreeId, parent).catch((error: unknown) => {
+        toast.error(readIpcErrorDetail(error) ?? String(error))
+      })
+    }
     return true
   } catch (error) {
     toast.error(

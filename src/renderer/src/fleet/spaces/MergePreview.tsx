@@ -2,6 +2,7 @@
 // opens it: what the merge brings (commits, files, lines), and when something is in the way, the
 // one button that settles it. Enter runs the main button, Esc closes.
 import React, { useEffect, useState } from 'react'
+import { create } from 'zustand'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
 import { findKnownWorktreeById } from '@/store/slices/worktrees/listing/detected-worktree-meta'
@@ -293,31 +294,66 @@ function BlockNote({
   )
 }
 
-/** The row's Merge button, which opens the preview. */
+type PreviewNames = { child: string; parent: string; parentId: string }
+
+function namesFor(childId: string): PreviewNames {
+  const state = useAppStore.getState()
+  const parent = mergeParentOf(state, childId)
+  return {
+    child: findKnownWorktreeById(state, childId)?.displayName ?? '',
+    parent: parent?.parentName ?? '',
+    parentId: parent?.parentId ?? ''
+  }
+}
+
+/**
+ * A request to open one child's preview from elsewhere (the row's right-click menu). It carries the
+ * names read as it opens, so the button shows it without copying it into its own state.
+ */
+const useMergePreviewRequest = create<{ key: string | null; names: PreviewNames | null }>(() => ({
+  key: null,
+  names: null
+}))
+
+export function requestMergePreview(childId: string, place: 'row' | 'head'): void {
+  useMergePreviewRequest.setState({ key: `${place}:${childId}`, names: namesFor(childId) })
+}
+
+const NO_NAMES: PreviewNames = { child: '', parent: '', parentId: '' }
+
+/** The Merge button in a child row or a child's pane head, which opens the preview. */
 export function MergePreviewButton({
   childId,
   busy,
-  label
+  label,
+  place
 }: {
   childId: string
   busy: boolean
   label: string
+  place: 'row' | 'head'
 }): React.JSX.Element {
-  const [open, setOpen] = useState(false)
+  const key = `${place}:${childId}`
+  // Open while it holds names: its own click, or a request from the row's menu.
+  const [own, setOwn] = useState<PreviewNames | null>(null)
+  const asked = useMergePreviewRequest((state) => (state.key === key ? state.names : null))
+  const shown = own ?? asked
+  const open = shown !== null
+  const names = shown ?? NO_NAMES
   const loaded = useMergePreview(childId, open)
-  const [names, setNames] = useState({ child: '', parent: '', parentId: '' })
-  const onOpenChange = (next: boolean): void => {
-    if (next) {
-      // Read once as it opens: the names don't change while the preview is up.
-      const state = useAppStore.getState()
-      const parent = mergeParentOf(state, childId)
-      setNames({
-        child: findKnownWorktreeById(state, childId)?.displayName ?? '',
-        parent: parent?.parentName ?? '',
-        parentId: parent?.parentId ?? ''
-      })
+  const close = (): void => {
+    setOwn(null)
+    if (useMergePreviewRequest.getState().key === key) {
+      useMergePreviewRequest.setState({ key: null, names: null })
     }
-    setOpen(next)
+  }
+  const onOpenChange = (next: boolean): void => {
+    // Read once as it opens: the names don't change while the preview is up.
+    if (next) {
+      setOwn(namesFor(childId))
+    } else {
+      close()
+    }
   }
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
@@ -325,6 +361,7 @@ export function MergePreviewButton({
         <button
           type="button"
           data-forca-child-finish="merge"
+          data-forca-finish-place={place}
           className={cn(
             'h-5 shrink-0 rounded border border-border px-1.5 text-[11px] text-foreground/85 hover:bg-background hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none',
             busy && 'opacity-60'
@@ -348,7 +385,7 @@ export function MergePreviewButton({
           parentId={names.parentId}
           busy={busy}
           loaded={loaded}
-          close={() => setOpen(false)}
+          close={close}
         />
       </PopoverContent>
     </Popover>

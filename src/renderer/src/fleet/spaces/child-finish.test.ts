@@ -47,7 +47,12 @@ describe('childStatus', () => {
     })
     expect(childStatus({ ...base, pr: 'merged' })).toEqual({
       word: { kind: 'pr-merged' },
-      finish: null
+      finish: 'remove'
+    })
+    expect(childStatus({ ...base, pr: null, git: git(2, 3) })).toEqual({
+      word: { kind: 'commits', count: 2 },
+      finish: 'create-pr',
+      commitFirst: true
     })
   })
 

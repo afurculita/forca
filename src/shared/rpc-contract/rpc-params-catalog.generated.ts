@@ -680,6 +680,8 @@ import {
 } from './fleet/fleet-video-params'
 import {
   FleetChildStateParams,
+  FleetCommitAllParams,
+  FleetDropBranchParams,
   FleetWorktreeMergeParams
 } from './fleet/fleet-worktree-merge-params'
 import { BindableAccounts, ValidateAccountBinding } from './github/github-account-binding-params'
@@ -2203,6 +2205,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'fleetVideo.summarize': FleetVideoSummarizeParams,
   'fleetVideo.translate': FleetVideoTranslateParams,
   'fleetWorktreeMerge.childState': FleetChildStateParams,
+  'fleetWorktreeMerge.commitAll': FleetCommitAllParams,
+  'fleetWorktreeMerge.dropBranch': FleetDropBranchParams,
   'fleetWorktreeMerge.intoParent': FleetWorktreeMergeParams,
   'fleetWorktreeMerge.isPristine': FleetWorktreeMergeParams,
   'fleetWorktreeMerge.preview': FleetWorktreeMergeParams,

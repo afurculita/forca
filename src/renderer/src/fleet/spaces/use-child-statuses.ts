@@ -84,10 +84,16 @@ export function parentFinishOf(value: string | undefined): { count: number; wait
   return { count: Number(count) || 0, waiting: waiting === '1' }
 }
 
+/**
+ * Each child's word and finishing button. The sidebar list publishes the parents' chips; a child's
+ * own pane head reads just its one child and passes `publishChips: false`, so it never overwrites
+ * a parent's count with a part of it.
+ */
 export function useChildStatuses(
   ids: readonly string[],
   lineage: Lineage,
-  chatsOf: (worktreeId: string) => readonly DashboardAgentRow[]
+  chatsOf: (worktreeId: string) => readonly DashboardAgentRow[],
+  publishChips = true
 ): ReadonlyMap<string, ChildStatus> {
   const places = useKindsAndPrs(ids, lineage)
   const states = useChildStates((state) => state.states)
@@ -96,16 +102,16 @@ export function useChildStatuses(
     for (const id of ids) {
       const chats = chatsOf(id)
       const place = places.get(id) ?? { kind: 'branch' as const, pr: null }
-      map.set(
-        id,
-        childStatus({
+      map.set(id, {
+        ...childStatus({
           kind: place.kind,
           pr: place.pr,
           chat: chatState(chats),
           hasChats: chats.length > 0,
           git: states[id]
-        })
-      )
+        }),
+        kind: place.kind
+      })
     }
     return map
   }, [ids, places, states, chatsOf])
@@ -160,6 +166,9 @@ export function useChildStatuses(
   }, [ids, lineage, statuses])
   const published = useRef<readonly string[]>([])
   useEffect(() => {
+    if (!publishChips) {
+      return
+    }
     // A parent that lost its last child goes back to no chip.
     const cleared = Object.fromEntries(
       published.current.filter((id) => !(id in chips)).map((id) => [id, '0:0'])
@@ -168,6 +177,6 @@ export function useChildStatuses(
     useParentFinish.setState((current) => ({
       byParent: { ...current.byParent, ...cleared, ...chips }
     }))
-  }, [chips])
+  }, [chips, publishChips])
   return statuses
 }
