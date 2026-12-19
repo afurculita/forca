@@ -47,13 +47,12 @@ export function SpaceChatRow({
   now: number
 }): React.JSX.Element {
   const worktree = useFoundWorktree(row.tab.worktreeId)
-  // The chat you are in shows as active, the way the workspace card's agent list does.
+  // The one highlight: the chat on screen now gets its glass look from active-glass.css.
   const onScreen = useIsChatOnScreen(row.tab.worktreeId, row.activationPaneKey ?? row.paneKey)
-  // The chat you are in gets its glass look from active-glass.css.
   // A sidebar row dropped on the chat's row joins its room (FOR-450).
   const chat = (
     <ChatRowMoveInDrop worktreeId={row.tab.worktreeId} paneKey={row.paneKey}>
-      <div data-forca-chat-glass>
+      <div data-forca-chat-glass={onScreen ? 'on' : 'off'}>
         <CompactAgentRow
           agent={row}
           now={now}

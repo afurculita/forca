@@ -21,6 +21,7 @@ import { groupTabRows, sortTabRows } from './tab-tidy'
 import { useTabTidy } from './tab-tidy-store'
 import { workspaceOpenTabs } from './workspace-open-tabs'
 import { useTabAiTitles } from '../../tab-titles/use-tab-ai-titles'
+import { useOnScreenTabIds } from '../../chat-rooms/use-on-screen-tabs'
 import './active-glass.css'
 
 export type WorkspaceOpenTabRowData = {
@@ -78,6 +79,8 @@ export function useWorkspaceOpenTabs(
     ? catalog.bySpace.get(space)?.find((workspace) => workspace.id === active)
     : undefined
   const name = entry && !entry.folder ? entry.displayName : ''
+  // The one highlight: the tabs on screen now, not every pane's selected tab.
+  const onScreen = useOnScreenTabIds(active ?? '')
   // One string, so the list redraws only when a row changes.
   const json = useAppStoreFields(
     [
@@ -85,7 +88,6 @@ export function useWorkspaceOpenTabs(
       'unifiedTabsByWorktree',
       'browserTabsByWorktree',
       'tabsByWorktree',
-      'groupsByWorktree',
       'openFiles'
     ],
     (state) => {
@@ -110,7 +112,6 @@ export function useWorkspaceOpenTabs(
         }
       )
       const pages = state.browserTabsByWorktree[active]
-      const groups = state.groupsByWorktree[active] ?? []
       const view: View = {
         worktreeId: active,
         name,
@@ -126,7 +127,7 @@ export function useWorkspaceOpenTabs(
             pageId: page?.id ?? null,
             favicon: page?.faviconUrl ?? null,
             loading: page?.loading ?? false,
-            shown: groups.some((group) => group.activeTabId === tab.id),
+            shown: onScreen.has(tab.id),
             lastSeen: tabLastSeen(tab),
             url: page?.url ?? null,
             filePath:

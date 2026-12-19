@@ -73,9 +73,9 @@ test('a chat lists its views as flat rows in tab order, with no folding', async 
     // Flat rows (fleet/plans/simple-screens.md): the served page is an equal row, not nested
     // under its terminal.
     await activate(served)
-    await expect(row(served)).toHaveAttribute('data-chat-room-tree-depth', '0', T)
-    await expect(row(terminal)).toHaveAttribute('data-chat-room-tree-depth', '0')
-    await expect(row(first)).toHaveAttribute('data-chat-room-tree-depth', '0')
+    for (const id of [served, terminal, first]) {
+      await expect(row(id)).toBeVisible(T)
+    }
 
     // Two more pages from the chat. Nothing folds into "N more": every view keeps its row, in
     // the order of the panes' tabs.
@@ -84,7 +84,6 @@ test('a chat lists its views as flat rows in tab order, with no folding', async 
     for (const id of [first, third, terminal, fourth]) {
       await activate(id)
     }
-    await expect(tree.locator('[data-chat-room-tree-more]')).toHaveCount(0)
     for (const id of [terminal, first, served, third, fourth]) {
       await expect(row(id)).toBeVisible(T)
     }
@@ -557,11 +556,7 @@ test('Ask about this on a root view, then Let it act moves its tree into the cha
     T
   )
   const tree = orcaPage.locator('[data-chat-room-tree]:visible')
-  await expect(tree.locator(`[data-chat-room-tree-row="${page}"]`)).toHaveAttribute(
-    'data-chat-room-tree-depth',
-    '0',
-    T
-  )
+  await expect(tree.locator(`[data-chat-room-tree-row="${page}"]`)).toBeVisible(T)
   await expect(tree.locator(`[data-chat-room-tree-row="${terminal}"]`)).toHaveCount(0)
   const rootBox = await rootRow.boundingBox()
   const chatBox = await orcaPage

@@ -45,41 +45,16 @@ export const ROOM_TREE_ROW = cn(
   ROOM_FOCUS_RING
 )
 
-// Each level steps in this far; the first sits under the chat's own row.
-const INDENT_PX = 12
-const FIRST_INDENT_PX = 12
+// Rows sit one step in under the chat's own row; rows inside a group (Shared) one step more.
+export const ROOM_ROW_INDENT = 12
+const GROUP_ROW_INDENT = 24
 
-/** Where a row at this depth starts, for its text and for the "N more" row of its level. */
-export function roomTreeIndent(depth: number): number {
-  return FIRST_INDENT_PX + depth * INDENT_PX
-}
-
-/** The thin lines that join a row to the rows above it, one per level. */
-function TreeGuides({ depth }: { depth: number }): React.JSX.Element | null {
-  if (depth === 0) {
-    return null
-  }
-  return (
-    <>
-      {Array.from({ length: depth }, (_, level) => (
-        <span
-          key={level}
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 w-px bg-border"
-          style={{ insetInlineStart: roomTreeIndent(level) + 6 }}
-        />
-      ))}
-    </>
-  )
-}
-
-/** One view in a room's sidebar tree: icon, title, marks, and on hover +, ⇱, ✕ and "…". */
+/** One view in a chat's sidebar rows: icon, title, dots, and on hover +, ⇱, ✕ and "…". */
 export function ChatRoomTreeRow({
   tab,
   title,
   fullTitle,
-  depth,
-  foldedCount,
+  inGroup = false,
   isNew,
   selected,
   room,
@@ -90,9 +65,8 @@ export function ChatRoomTreeRow({
   title: string
   /** The tab's own title, on hover when `title` is its AI name. */
   fullTitle?: string
-  depth: number
-  /** Views folded inside this one ("+3"). */
-  foldedCount: number
+  /** A row inside a group (Shared with all rooms) steps in one more. */
+  inGroup?: boolean
   isNew: boolean
   selected: boolean
   /** In a room, + opens a page or terminal from this view. */
@@ -119,16 +93,14 @@ export function ChatRoomTreeRow({
       className="group relative flex min-w-0 items-center"
       onContextMenu={(event) => setMenuAt(menuAtPointer(event))}
     >
-      <TreeGuides depth={depth} />
       <button
         type="button"
         data-chat-room-tree-row={tab.id}
-        data-chat-room-tree-depth={depth}
         aria-current={selected ? 'true' : undefined}
         data-forca-active-glass={selected}
         onClick={onSelect}
         className={cn(ROOM_TREE_ROW, rowEndPadding(room, Boolean(onMoveOut), sound !== null))}
-        style={{ paddingInlineStart: roomTreeIndent(depth) }}
+        style={{ paddingInlineStart: inGroup ? GROUP_ROW_INDENT : ROOM_ROW_INDENT }}
       >
         <TabIcon
           worktreeId={tab.worktreeId}
@@ -140,15 +112,6 @@ export function ChatRoomTreeRow({
         <span className={cn('min-w-0 flex-1 truncate', asleep && 'opacity-60')} title={fullTitle}>
           {title}
         </span>
-        {foldedCount > 0 ? (
-          <span
-            data-chat-room-tree-folded={foldedCount}
-            title={t('fleet.chatRooms.tree.folded', '{{n}} more inside', { n: foldedCount })}
-            className="shrink-0 text-[10.5px] text-muted-foreground/80 group-hover:hidden"
-          >
-            +{foldedCount}
-          </span>
-        ) : null}
         <LeftOpenMark
           lastSeen={tabLastSeen(tab)}
           pageId={tab.contentType === 'browser' ? tab.entityId : null}

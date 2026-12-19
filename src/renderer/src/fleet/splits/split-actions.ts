@@ -8,7 +8,7 @@ import { focusTerminalTabSurface } from '@/components/terminal-pane/input/focus/
 import { requestNativeChatComposerFocus } from '@/components/native-chat/composer/focus/native-chat-composer-focus-intent'
 import type { AppState } from '@/store/types'
 import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import { isPaneHiddenByRoom } from '../chat-rooms/chat-room-fill'
+import { isPaneHiddenByScreen } from '../chat-rooms/screen-state'
 import { fleetChatRoomSplitRatio } from '../chat-rooms/chat-room-actions'
 import {
   evenSplitRatios,
@@ -77,7 +77,7 @@ function focusSplit(worktreeId: string, groupId: string): void {
 }
 
 function isShownIn(active: ActiveSplits): (groupId: string) => boolean {
-  return (groupId) => !isPaneHiddenByRoom(active.state, active.worktreeId, groupId)
+  return (groupId) => !isPaneHiddenByScreen(active.state, active.worktreeId, groupId)
 }
 
 /** Focuses the split on `side`. Always true on the workspace view, so the key never types. */

@@ -2,7 +2,7 @@ import { ArrowLeft } from 'lucide-react'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
-import { isPaneHiddenByRoom } from '../chat-room-fill'
+import { isPaneHiddenByScreen } from '../screen-state'
 import type { ChatRoomView } from '../chat-room-model'
 import { useScreens } from '../screen-store'
 import { goBackFromQuickChat } from './quick-chat-launch'
@@ -34,7 +34,7 @@ export function ChatRoomBackChip({ view }: { view: ChatRoomView }): React.JSX.El
       !isTabOnScreen(
         state,
         from,
-        (groupId) => !!screen && isPaneHiddenByRoom(state, from.worktreeId, groupId)
+        (groupId) => !!screen && isPaneHiddenByScreen(state, from.worktreeId, groupId)
       )
   )
   if (!from || !stillOpen) {
