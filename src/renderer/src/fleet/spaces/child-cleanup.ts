@@ -2,6 +2,7 @@
 // the child goes away by itself; "Throw away" removes a child Forca made; a folder or a workspace
 // that was moved under another only loses the parent link. A folder's files are never touched.
 import { toast } from 'sonner'
+import { refreshChildStates } from './child-state-store'
 import { useAppStore } from '@/store/index'
 import { translate } from '@/i18n/i18n'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
@@ -157,5 +158,7 @@ export async function commitAndCreatePr(childId: string): Promise<void> {
     )
     return
   }
+  // The row and head then say "Create PR" with the new commit, not "Commit and create PR".
+  void refreshChildStates([childId])
   openCreatePr(childId)
 }

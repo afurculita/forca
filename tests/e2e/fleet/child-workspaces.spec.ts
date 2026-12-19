@@ -151,23 +151,29 @@ test('⌃Enter in the Start box starts the task in a new child, named after it',
   await orcaPage.screenshot({ path: '/tmp/forca-child-workspaces-ctrl-enter.png' })
 })
 
+// The whole loop (step 7): "+" → type → a child from the parent's last commit → its commit →
+// "1 to merge" and "1 to finish" → preview → merge with the parent dirty in another file → gone.
 test('a child row says what it has to finish, and Merge brings it back', async ({ orcaPage }) => {
   // Making a worktree, running its setup and starting the fake Claude takes well over the default.
   test.setTimeout(150_000)
   const parentId = await setUp(orcaPage)
   const parentPath = await workspacePath(orcaPage, parentId)
+  const parentStart = head(parentPath)
   // An edit the parent has not committed stays there; the child says so when it starts.
   writeFileSync(path.join(parentPath, 'scratch.txt'), 'not committed\n')
 
   const { list } = startBoxList(orcaPage)
-  await orcaPage.getByTestId('sidebar-start-box').click()
+  await orcaPage.getByTestId('forca-new-child').click()
   const input = await startBoxInput(orcaPage)
   await expect(input).toBeFocused(T)
   await input.fill('tidy the readme wording')
   await expect(list.getByText(/^Ask Claude/).first()).toBeVisible(T)
-  await orcaPage.keyboard.press('Control+Enter')
+  await orcaPage.keyboard.press('Enter')
   await dismissSetupScriptPrompts(orcaPage)
   const child = await activeChild(orcaPage, parentId)
+  // A new branch from the parent's last commit, without the parent's loose edit.
+  expect(head(child.path)).toBe(parentStart)
+  expect(existsSync(path.join(child.path, 'scratch.txt'))).toBe(false)
   await expect(
     orcaPage.getByText(/^Started from the last commit\. \d+ edited files? stayed in /)
   ).toBeVisible(T)
@@ -406,6 +412,47 @@ test('a child can live in another repo: a new branch there, under this workspace
   await expect(row.locator('[data-forca-child-place]')).toHaveText(/site/i, T)
   expect(parentName).not.toBe('')
   await orcaPage.screenshot({ path: '/tmp/forca-child-workspaces-other-repo.png' })
+
+  // Its work is finished with a PR in its own repo, not merged here. Loose files are committed
+  // first, under the child's name, and its Checks panel opens on the Create PR flow.
+  for (const [key, value] of [
+    ['user.email', 'e2e@example.com'],
+    ['user.name', 'E2E'],
+    ['commit.gpgsign', 'false']
+  ]) {
+    execFileSync('git', ['config', key, value], { cwd: child.path })
+  }
+  writeFileSync(path.join(child.path, 'landing.md'), '# Welcome\n')
+  await orcaPage.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await expect(row.locator('[data-forca-child-word]').first()).toHaveText('Edits', T)
+  const createPr = row.locator('[data-forca-child-finish="create-pr"]').first()
+  await expect(createPr).toHaveText('Commit and create PR', T)
+  await expect(row.locator('[data-forca-child-finish="merge"]')).toHaveCount(0)
+  await createPr.click()
+  await expect
+    .poll(
+      () =>
+        execFileSync('git', ['log', '-1', '--format=%s'], { cwd: child.path }).toString().trim(),
+      T
+    )
+    .toBe('write the landing page copy')
+  await expect
+    .poll(
+      () =>
+        orcaPage.evaluate(() => {
+          const state = window.__store!.getState()
+          return `${state.activeWorktreeId}|${state.rightSidebarOpen}|${state.rightSidebarTab}`
+        }),
+      T
+    )
+    .toBe(`${child.id}|true|checks`)
+  // With the files committed, the child's own head offers plain Create PR with the count.
+  await expect(
+    orcaPage
+      .locator(`[data-forca-child-pane-finish="${child.id}"] [data-forca-child-finish="create-pr"]`)
+      .first()
+  ).toHaveText('Create PR · 1', T)
+  await orcaPage.screenshot({ path: '/tmp/forca-child-workspaces-create-pr.png' })
 })
 
 test('a child can be a folder as it is: no branch, its files untouched', async ({ orcaPage }) => {
@@ -608,4 +655,47 @@ test('the workspace menu: New child at the top, and Move under… with None', as
   await search.fill(parentName)
   await orcaPage.getByRole('option').filter({ hasText: parentName }).first().click()
   await expect.poll(() => parentOf(orcaPage, child.id), T).toBe(parentId)
+})
+
+test('Move under… makes a workspace from another repo a child; Remove from list undoes it', async ({
+  orcaPage
+}) => {
+  // Adding a second repo and reading child state takes longer than the default.
+  test.setTimeout(120_000)
+  const parentId = await setUp(orcaPage)
+  const parentName = await nameOf(orcaPage, parentId)
+  const notesRepoId = await makeSecondProject(orcaPage, 'notes')
+  const notesId = await orcaPage.evaluate(
+    (repoId) => window.__store!.getState().worktreesByRepo[repoId]?.[0]?.id ?? '',
+    notesRepoId
+  )
+  expect(notesId).not.toBe('')
+  await orcaPage.evaluate((id) => window.__store!.getState().setActiveWorktree(id), notesId)
+
+  // Right-click the other repo's workspace: Move under… → the parent.
+  await orcaPage.locator(`[data-forca-space-workspace="${notesId}"]`).first().click({
+    button: 'right'
+  })
+  await orcaPage.locator('[data-forca-menu-move-under]').click()
+  const search = orcaPage.getByPlaceholder('Search workspaces…')
+  await expect(search).toBeVisible(T)
+  await expect(orcaPage.locator('[data-forca-move-under-none]')).toHaveCount(0)
+  await search.fill(parentName)
+  await orcaPage.getByRole('option').filter({ hasText: parentName }).first().click()
+  await expect.poll(() => parentOf(orcaPage, notesId), T).toBe(parentId)
+
+  // In the parent it is a child row that names its repo. Forca did not make it, so its menu
+  // offers Remove from list, never Throw away.
+  await orcaPage.evaluate((id) => window.__store!.getState().setActiveWorktree(id), parentId)
+  const row = orcaPage.locator(`[data-forca-space-child="${notesId}"]`)
+  await expect(row).toBeVisible(T)
+  await expect(row.locator('[data-forca-child-place]')).toHaveText(/notes/i, T)
+  await orcaPage.screenshot({ path: '/tmp/forca-child-workspaces-moved-under.png' })
+  await row.click({ button: 'right' })
+  await expect(orcaPage.locator('[data-forca-child-throw-away]')).toHaveCount(0)
+  await orcaPage.locator('[data-forca-child-remove-from-list]').click()
+  await expect.poll(() => parentOf(orcaPage, notesId), T).toBe('')
+  await expect(row).toHaveCount(0, T)
+  // Only the link went: the workspace and its folder stay.
+  expect(await nameOf(orcaPage, notesId)).not.toBe('')
 })
