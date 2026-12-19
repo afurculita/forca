@@ -297,7 +297,22 @@ Tier 2 tools beyond these come later, one plan line each when we get there.
    new Reddit); pictures in place only on old Reddit (new Reddit's card feed already shows them);
    no "Hide counts" (Reddit draws its numbers inside its own elements); new Reddit's feeds keep
    Reddit's own j / k; nag selectors are guesses; the first-visit bot check is not looked at yet.
-6. **Gmail pack.**
+6. **Gmail pack.** Mockup: `gmail-mockups/index.html`. Chosen (user, 2026-12-19): calm layout;
+   unread count on the tab's sidebar row and a dot on its space; read receipts blocked with a note
+   naming the sender; extras: Gmail's ad rows folded, links in a mail open beside it, the inbox
+   waits during a Focus session's focus time. Not chosen: turning on Gmail's own keys (it changes a
+   Google account setting).
+   **Built 2026-12-19 (FOR-400, `0565c4a02`):** Gmail joins the social engine
+   (`social/social-gmail.ts`, `social/gmail-parts/`, `social/MailUnread.tsx`). Selectors read
+   from the live site, signed in: menu `div[role=navigation].aeN` (its box `.aqk` also holds the
+   mail column, so only the menu narrows), side panel `div.bAw`, rows `tr.zA`, mail text `.a3s`,
+   inbox count `.bsU`. Gmail's picture proxy keeps the real address after "#", and Electron's
+   request hook sees it: the ad blocker stops known trackers there
+   (`shared/fleet/gmail/gmail-trackers.ts`, `main/fleet/adblock/adblock-requests.ts`); the page
+   only blanks one-pixel pictures, which may load first. Checked live: calm layout, mail column, a
+   Mandrill pixel caught, the Focus cover. Limits: ad rows not seen live (none in the account; the
+   label is matched in English); the sidebar count and space dot not seen in the live app yet; the
+   network block follows the ad blocker's own switch, the "Aa" switch covers the page side.
 7. **GitHub pack** with "Open in Forca".
 8. **YouTube and Wikipedia speed extras.**
 9. **Streaming sites in WebKit** (see below).
