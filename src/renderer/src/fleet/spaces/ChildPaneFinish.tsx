@@ -13,24 +13,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { BRANCH_SOURCE_KEYS } from '../chat-worktrees/chat-worktree-launch'
 import { ChildFinishButton } from './ChildFinish'
 import { useChatRoomView } from '../chat-rooms/use-chat-room-view'
-import { useLineage } from './SpaceLineageSection'
-import { useSpaceRows } from './space-data'
-import { useChildStatuses } from './use-child-statuses'
-
-/**
- * This one child's status, read here rather than from the sidebar list: the child often lives in
- * another space, so the parent's list is not on screen to read it.
- */
-function useOwnStatus(worktreeId: string, hasParent: boolean) {
-  const lineage = useLineage()
-  const rows = useSpaceRows()
-  const ids = useMemo(() => (hasParent ? [worktreeId] : []), [worktreeId, hasParent])
-  const chatsOf = useCallback(
-    (id: string) => [...rows.values()].flat().filter((row) => row.tab.worktreeId === id),
-    [rows]
-  )
-  return useChildStatuses(ids, lineage, chatsOf, false).get(worktreeId)
-}
+import { useOwnChildStatuses } from './use-own-child-statuses'
 
 /** Panes whose chat header shows the button, so their pane head leaves it out. */
 const useChatHeadPanes = create<{ count: Record<string, number> }>(() => ({ count: {} }))
@@ -78,7 +61,8 @@ export function ChildPaneFinish({
     [parentId]
   )
   const parentName = useAppStoreFields(BRANCH_SOURCE_KEYS, pickName)
-  const status = useOwnStatus(worktreeId, first && parentId !== null)
+  const ids = useMemo(() => (first ? [worktreeId] : []), [first, worktreeId])
+  const status = useOwnChildStatuses(ids).get(worktreeId)
   if (!first || !parentId || !parentName) {
     return null
   }

@@ -13,6 +13,7 @@ import type {
 import { BRANCH_SOURCE_KEYS, branchSource } from './chat-worktree-launch'
 import { refreshChildStates } from '../spaces/child-state-store'
 import { removeMergedChild } from '../spaces/child-cleanup'
+import { finishChildTasks, type NextPhase } from '../trackers/work/task-child'
 
 const MERGE_TIMEOUT_MS = 120_000
 
@@ -111,6 +112,38 @@ function stopMessage(
   }
 }
 
+/** A merged phase's toast offers the goal's next phase, started in a child of the same parent. */
+function offerNextPhase(
+  toastId: string | number,
+  merged: string,
+  next: NextPhase | null,
+  parentId: string
+): void {
+  if (!next) {
+    return
+  }
+  toast.success(merged, {
+    id: toastId,
+    action: {
+      label: translate('fleet.childWorkspaces.startNext', 'Start next: {{key}} {{title}}', {
+        key: next.task.key,
+        title: next.task.title
+      }),
+      onClick: () => {
+        // Loaded on click: the phase starter pulls in the chat launch code.
+        void import('../trackers/sidebar/start-phase-chat').then(({ startPhaseChat }) =>
+          startPhaseChat({
+            target: next.target,
+            worktreeId: parentId,
+            ref: next.task.ref,
+            source: 'sidebar'
+          })
+        )
+      }
+    }
+  })
+}
+
 /** Rebases this worktree's branch onto its parent's, then moves the parent's branch forward to it.
  *  Says the outcome in a toast. After a merge the child goes away by itself: its tabs close and
  *  its worktree and branch are removed (fleet/plans/child-workspaces.md, step 4). `cleanUp: false`
@@ -149,7 +182,7 @@ export async function mergeIntoParent(
       toast.error(stopMessage(result, parent), { id: toastId })
       return false
     }
-    toast.success(
+    const merged =
       result.commits === 1
         ? translate('fleet.chatWorktrees.mergedOne', 'Merged 1 commit into {{branch}}.', {
             branch: result.parentBranch
@@ -157,13 +190,15 @@ export async function mergeIntoParent(
         : translate('fleet.chatWorktrees.merged', 'Merged {{count}} commits into {{branch}}.', {
             count: result.commits,
             branch: result.parentBranch
-          }),
-      { id: toastId }
-    )
+          })
+    toast.success(merged, { id: toastId })
     if (cleanUp) {
+      // The child's tasks are read before it goes; their status moves while it is removed.
+      const tasks = finishChildTasks(worktreeId, parent.parentId, 'merged').catch(() => null)
       await removeMergedChild(worktreeId, parent).catch((error: unknown) => {
         toast.error(readIpcErrorDetail(error) ?? String(error))
       })
+      offerNextPhase(toastId, merged, await tasks, parent.parentId)
     }
     return true
   } catch (error) {

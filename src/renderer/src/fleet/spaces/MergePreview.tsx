@@ -306,6 +306,9 @@ function namesFor(childId: string): PreviewNames {
   }
 }
 
+/** Where a finishing button sits: a child row, a child's pane head, or a task page's Work panel. */
+export type FinishPlace = 'row' | 'head' | 'task'
+
 /**
  * A request to open one child's preview from elsewhere (the row's right-click menu). It carries the
  * names read as it opens, so the button shows it without copying it into its own state.
@@ -315,7 +318,7 @@ const useMergePreviewRequest = create<{ key: string | null; names: PreviewNames 
   names: null
 }))
 
-export function requestMergePreview(childId: string, place: 'row' | 'head'): void {
+export function requestMergePreview(childId: string, place: FinishPlace): void {
   useMergePreviewRequest.setState({ key: `${place}:${childId}`, names: namesFor(childId) })
 }
 
@@ -331,7 +334,7 @@ export function MergePreviewButton({
   childId: string
   busy: boolean
   label: string
-  place: 'row' | 'head'
+  place: FinishPlace
 }): React.JSX.Element {
   const key = `${place}:${childId}`
   // Open while it holds names: its own click, or a request from the row's menu.

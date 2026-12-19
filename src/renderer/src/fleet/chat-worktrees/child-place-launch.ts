@@ -89,17 +89,20 @@ async function createRepoChild(repoId: string, title: string | null): Promise<st
 }
 
 /** Starts the chat in a child that lives in another repo or a folder, under the workspace it was
- *  asked in. If the child can't be made, the chat starts here, so the typed task is not lost. */
+ *  asked in. If the child can't be made, the chat starts here, so the typed task is not lost.
+ *  `title` names a new repo child; `onWorkspace` hears where the chat went before it opens. */
 export async function launchChatInChildPlace(
   launch: LaunchArgs,
-  place: Exclude<ChildPlace, { kind: 'branch' }>
+  place: Exclude<ChildPlace, { kind: 'branch' }>,
+  options: { title?: string; onWorkspace?: (worktreeId: string) => void } = {}
 ): Promise<void> {
   const parentId = launch.worktreeId
   const childId =
     place.kind === 'repo'
-      ? await createRepoChild(place.repoId, childTitleFromPrompt(launch.prompt))
+      ? await createRepoChild(place.repoId, options.title ?? childTitleFromPrompt(launch.prompt))
       : place.worktreeId
   if (!childId || childId === parentId) {
+    options.onWorkspace?.(parentId)
     launchAgentInNewTabWithOutcome(launch)
     return
   }
@@ -109,7 +112,10 @@ export async function launchChatInChildPlace(
     .assignWorktreeParent(childId, { parentWorktreeId: parentId })
     .catch(() => undefined)
   const parent = findKnownWorktreeById(useAppStore.getState(), parentId)
-  launchInChildWorkspace(launch, childId, (text) =>
-    startedFromNote(text, parent?.displayName ?? '', parent?.path ?? '')
+  launchInChildWorkspace(
+    launch,
+    childId,
+    (text) => startedFromNote(text, parent?.displayName ?? '', parent?.path ?? ''),
+    options.onWorkspace
   )
 }
