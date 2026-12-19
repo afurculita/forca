@@ -16,6 +16,7 @@ import {
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { ShareRowMenuItem } from '../../chat-rooms/ShareRowMenuItem'
 import { ShowTooRowMenuItem } from '../../chat-rooms/ShowTooRowMenuItem'
+import { BesideRowMenuItem } from '../../chat-rooms/BesideRowMenuItem'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
@@ -146,6 +147,7 @@ export function TabRowMenuItems({
     <>
       <ShareRowMenuItem worktreeId={worktreeId} tabId={tabId} onDone={onDone} />
       <ShowTooRowMenuItem worktreeId={worktreeId} tabId={tabId} onDone={onDone} />
+      <BesideRowMenuItem worktreeId={worktreeId} tabId={tabId} onDone={onDone} />
       {canSplit ? (
         <DropdownMenuItem
           onSelect={() => {

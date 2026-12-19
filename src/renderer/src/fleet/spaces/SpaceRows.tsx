@@ -9,6 +9,7 @@ import { ChatRoomTree } from '../chat-rooms/ChatRoomTree'
 import { bringChatOutOfRoomSide } from '../chat-rooms/chat-out-of-room-side'
 import { ChatRoomRootRow } from '../chat-rooms/ChatRoomRootRow'
 import { ChatRowMoveInDrop } from '../chat-rooms/RoomMoveDrops'
+import { cueSplitPartForRow } from '../chat-rooms/split-part-cue'
 import { useIsChatOnScreen } from '../chat-rooms/use-chat-on-screen'
 import { useFoundWorktree } from './space-data'
 import WorktreeContextMenu from '@/components/sidebar/workspace-actions/context-menu/WorktreeContextMenu'
@@ -24,6 +25,8 @@ export function openChat(row: DashboardAgentRow, tabId: string, paneKey: string)
   if (!bringChatOutOfRoomSide(row.tab.worktreeId, chatTab, activate)) {
     activate()
   }
+  // A room that is a part of the split on screen: the split stays and its card gets the cue.
+  cueSplitPartForRow(row.tab.worktreeId, chatTab)
 }
 
 export function SectionLabel({ children }: { children: React.ReactNode }): React.JSX.Element {

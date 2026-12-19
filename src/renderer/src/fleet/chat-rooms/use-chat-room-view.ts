@@ -15,6 +15,7 @@ import { screenDrawing, screenFromFocus } from './screen-model'
 import { screenPanesFrom } from './screen-state'
 import { useScreens } from './screen-store'
 import { pruneLayout } from './drawn-split-paths'
+import { splitCardsFor, useScreenSplit, useSplitTabPanes } from './use-split-cards'
 import { isLooseTab } from './loose-tab-model'
 import { roomRightPanes } from './room-right-panes'
 import { useRoomHiddenPanes } from './use-room-hidden-panes'
@@ -238,12 +239,28 @@ export function useChatRoomShownLayout(
     () => (hidden.size > 0 ? (pruneLayout(givenLayout, hidden) ?? givenLayout) : givenLayout),
     [hidden, givenLayout]
   )
+  // Forca fork: an outside split on screen (simple-screens.md, step 6) and its own things' panes.
+  const split = useScreenSplit(worktreeId, screen?.kind === 'split' ? screen.id : null)
+  const splitTabPanes = useSplitTabPanes(worktreeId, split)
   return useMemo(() => {
+    const roomPanes =
+      roomLeft && roomRight && roomChat
+        ? { left: roomLeft, right: roomRight, chat: roomChat }
+        : null
+    if (split) {
+      const cards = splitCardsFor({
+        layout,
+        givenLayout,
+        room: roomPanes,
+        split,
+        groupOfTab: (tabId) => splitTabPanes.get(tabId),
+        roomSide: floatLeft ? 'view' : sideOnly
+      })
+      if (cards) {
+        return cards
+      }
+    }
     const shown = (): { layout: TabGroupLayoutNode; path: string } => {
-      const roomPanes =
-        roomLeft && roomRight && roomChat
-          ? { left: roomLeft, right: roomRight, chat: roomChat }
-          : null
       const panes = screenPanesFrom(givenLayout, roomPanes)
       const drawing = screenDrawing(screen ?? screenFromFocus(panes, focused), panes)
       const fill = drawing === 'room' && roomPanes ? filledRoomLayout(layout, roomPanes) : null
@@ -288,6 +305,8 @@ export function useChatRoomShownLayout(
     floatRight,
     sideOnly,
     onlyLeft,
-    onlyRight
+    onlyRight,
+    split,
+    splitTabPanes
   ])
 }

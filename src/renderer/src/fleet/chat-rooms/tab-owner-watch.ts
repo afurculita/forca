@@ -45,6 +45,7 @@ import { bringAgentOpenedPageIntoRoom } from '../agent-drive/agent-drive-room-ru
 import { placeDevPageUnderItsTerminal } from './dev-page-parent'
 import { offerToCloseChatTabs } from '../browser/sidebar-tabs/chat-close-offer'
 import { hasStartBoxPlacement, placeNewTabFromStartBox } from '../start-box/start-box-placement'
+import { splitsE2eHook } from './outside-splits'
 
 // A link's "Open in..." menu can take a few seconds to answer; later tabs are not the chat's.
 const CLICK_CLAIM_MS = 15_000
@@ -315,8 +316,11 @@ export function registerFleetChatRoomOwners(): () => void {
   document.addEventListener('keydown', onKeyDown, true)
   if (import.meta.env.DEV || e2eConfig.exposeStore) {
     // E2E turns a chat with one tab into a room (its chip-row link shows from 2 tabs).
-    // E2E also reads which chat owns a tab, and who opened it (FOR-448).
-    Object.assign(window, { __forcaChatRooms: { setChatRoomMode, ownerOf: getChatTabOwner } })
+    // E2E also reads which chat owns a tab, and who opened it (FOR-448), and outside splits.
+    Object.assign(window, {
+      __forcaChatRooms: { setChatRoomMode, ownerOf: getChatTabOwner },
+      __forcaSplits: splitsE2eHook
+    })
   }
   return () => {
     unsubs.forEach((unsub) => unsub())

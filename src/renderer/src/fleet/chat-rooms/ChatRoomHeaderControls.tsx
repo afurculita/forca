@@ -1,11 +1,4 @@
-import {
-  ListTree,
-  Maximize2,
-  MessageSquare,
-  Minimize2,
-  MoreHorizontal,
-  PanelRightOpen
-} from 'lucide-react'
+import { ListTree, MessageSquare, MoreHorizontal, PanelRightOpen } from 'lucide-react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -25,9 +18,6 @@ import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-ag
 import { getAgentRowPrimaryText } from '../../../../shared/agent-status/presentation/agent-row-primary-text'
 import { liveTabTitle } from './chat-chips-model'
 import { setChatRoomMode } from './chat-room-actions'
-import { filledRoomLayout } from './chat-room-fill'
-import { OWN_SCREEN, toggleRoomBeside } from './screen-model'
-import { useScreens } from './screen-store'
 import type { ChatRoomView } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import { tabAgentPaneKey } from './chat-room-status'
@@ -104,7 +94,6 @@ function TreeButton({ view, withName }: { view: ChatRoomView; withName: boolean 
           <TipText label={label} shortcut={shortcut} />
         </TooltipContent>
       </Tooltip>
-      <FillButton view={view} />
       <ShowViewButton view={view} />
       {withName ? <ChatRoomName view={view} /> : null}
       <ChatRoomBackChip view={view} />
@@ -135,53 +124,6 @@ function ShowViewButton({ view }: { view: ChatRoomView }) {
           }}
         >
           <PanelRightOpen aria-hidden className="size-3" />
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent side="bottom" sideOffset={4}>
-        {label}
-      </TooltipContent>
-    </Tooltip>
-  )
-}
-
-/**
- * Fills the window with the room, or shows the person's other panes beside it again. Only when
- * the workspace has panes besides the room's two.
- */
-function FillButton({ view }: { view: ChatRoomView }) {
-  const t = useTranslate()
-  // The room alone on screen; else it sits beside the person's panes (screen-model.ts).
-  const screen = useScreens((s) => s.screens[view.worktreeId])
-  const filled = screen?.kind !== 'split'
-  const hasOthers = useAppStoreKey(
-    'layoutByWorktree',
-    (layouts) => filledRoomLayout(layouts[view.worktreeId], view) !== null
-  )
-  if (!hasOthers) {
-    return null
-  }
-  const label = filled
-    ? t('fleet.chatRooms.room.showOthers', 'Show your other panes')
-    : t('fleet.chatRooms.room.fill', 'Fill the window with this room')
-  const Icon = filled ? Minimize2 : Maximize2
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          type="button"
-          variant="pane-title"
-          size="icon-xs"
-          data-chat-room-fill={filled ? 'on' : 'off'}
-          aria-label={label}
-          aria-pressed={filled}
-          onClick={(event) => {
-            event.stopPropagation()
-            useScreens
-              .getState()
-              .setScreen(view.worktreeId, toggleRoomBeside(screen ?? OWN_SCREEN, view.chat))
-          }}
-        >
-          <Icon aria-hidden className="size-3" />
         </Button>
       </TooltipTrigger>
       <TooltipContent side="bottom" sideOffset={4}>

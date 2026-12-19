@@ -120,11 +120,6 @@ test('the quick prompt starts a new chat as a room that fills the window, and Ba
   const back = orcaPage.locator(`[data-chat-room-back="${first.active}"]`)
   await expect(back).toBeVisible(T)
   await orcaPage.screenshot({ path: '/tmp/forca-quick-chat-room.png' })
-  // The header toggle shows the other panes beside the room, and hides them again.
-  await orcaPage.locator('[data-chat-room-fill="on"]').click()
-  await expect(oldPane).toHaveCount(1)
-  await orcaPage.locator('[data-chat-room-fill="off"]').click()
-  await expect(oldPane).toHaveCount(0)
   await back.click()
   await expect.poll(async () => (await screenState(orcaPage)).active, T).toBe(first.active)
   await expect(oldPane).toHaveCount(1)

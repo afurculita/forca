@@ -1311,6 +1311,19 @@ The menu bar (tray) menu says Forca, lists the chats that need you (a click open
 | --- | --- | --- |
 | `src/renderer/src/i18n/locales/en.json` | `fleet.chatRooms.move.toChat`, `.outOfRoom` and `.dropOut` ("Move to chat…", "Move out of room", the Tabs drop hint) | Keep both sides' keys, then run `pnpm run sync:localization-catalog`. |
 
+## Outside splits (FOR-452, fleet/plans/simple-screens.md step 6)
+
+| Upstream file | Our change | On conflict |
+| --- | --- | --- |
+| `src/renderer/src/components/tab-group/TabGroupSplitNodeTree.tsx` | In `SplitNode`, right after `useSplitDivider`: `if (isCardSplit(node)) return <OutsideSplitCards node={node} renderCard={(card, path) => <SplitNode … node={card} nodePath={path} />} />`, plus the imports of `isCardSplit` (fleet/chat-rooms/drawn-split-paths.ts) and `OutsideSplitCards` | Re-add the branch before the leaf return, passing every prop on. An outside split draws its parts as separate cards with a gap; each card draws at its real place in main's layout, so a room's divider inside its card still saves. |
+| `src/renderer/src/i18n/locales/en.json` | `fleet.splits.beside.*` ("Beside (⌥-click)" and its two reasons) and `fleet.splits.edge.*` (the four screen-edge drop labels); `fleet.chatRooms.room.showOthers` and `.fill` removed with the room header's old fill button | Keep both sides' keys, then run `pnpm run sync:localization-catalog`. |
+
+## Side by side shelf (FOR-453, fleet/plans/simple-screens.md step 7)
+
+| Upstream file | Our change | On conflict |
+| --- | --- | --- |
+| `src/renderer/src/i18n/locales/en.json` | `fleet.sideBySide.*` (the shelf's heading "Side by side", "On screen now", "Bring this split back", "Unsplit" and its hint) | Keep both sides' keys, then run `pnpm run sync:localization-catalog`. |
+
 ## Computer Use helper named Forca Computer Use
 
 | Upstream file | Our change | If it conflicts |

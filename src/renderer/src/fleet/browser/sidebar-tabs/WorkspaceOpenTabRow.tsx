@@ -12,6 +12,8 @@ import { KIND_ICONS } from '../../pane-tab-kinds/PaneAllowedTabsMenu'
 import { closeChipTab } from '../../chat-rooms/chat-chips-actions'
 import { openFromView } from '../../chat-rooms/loose-tree-actions'
 import { roomRowDragProps } from '../../chat-rooms/room-row-drag-store'
+import { besideOnAltClick } from '../../chat-rooms/outside-splits'
+import { cueSplitPartForRow } from '../../chat-rooms/split-part-cue'
 import { openStartBox, useStartBox } from '../../start-box/start-box-store'
 import { TabRowMenu, TAB_ROW_BUTTON, menuAtPointer, type TabRowMenuAt } from './TabRowMenu'
 import { LeftOpenMark } from './LeftOpenMark'
@@ -76,6 +78,8 @@ export function WorkspaceOpenTabRow({
   const startBox = useStartBox((state) => state.anchor !== null)
   const show = (): void => {
     useAppStore.getState().activateTab(row.tabId, { worktreeId })
+    // A part of the split on screen: the split stays and its card gets the cue (step 7).
+    cueSplitPartForRow(worktreeId, row.tabId)
   }
   return (
     <div
@@ -88,6 +92,8 @@ export function WorkspaceOpenTabRow({
       role="button"
       tabIndex={0}
       onClick={show}
+      // ⌥-click: "Beside", a split of what is on screen and this (simple-screens.md, step 6).
+      onClickCapture={(event) => besideOnAltClick(event, worktreeId, row.tabId)}
       onContextMenu={(event) => onMenuAt(menuAtPointer(event))}
       onKeyDown={(event) => {
         if (event.key === 'Enter' || event.key === ' ') {

@@ -4,6 +4,7 @@ import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab
 import { chatRoomView, findRoomSplit, layoutLeaves, type ChatRoomPanes } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import { roomRightPanes } from './room-right-panes'
+import { hasPart, placeSplitParts, type OutsideSplit } from './outside-split-model'
 import {
   isPaneOnScreen,
   screenAfterArrange,
@@ -12,6 +13,7 @@ import {
   type ScreenPanes
 } from './screen-model'
 import { useScreens } from './screen-store'
+import { findSplit } from './split-store'
 import type { ChatKey } from './tab-owner-model'
 
 type ScreenAppState = Pick<
@@ -19,28 +21,55 @@ type ScreenAppState = Pick<
   'groupsByWorktree' | 'unifiedTabsByWorktree' | 'layoutByWorktree' | 'activeGroupIdByWorktree'
 >
 
-/** Where things sit, from a room in the room's left pane (or none) and the layout. */
+/**
+ * Where things sit, from a room in the room's left pane (or none) and the layout. With `split`
+ * (the split on screen), also the panes its cards draw; `groupOfTab` finds an own thing's pane.
+ */
 export function screenPanesFrom(
   layout: TabGroupLayoutNode | undefined,
-  room: (ChatRoomPanes & { chat: ChatKey }) | null
+  room: (ChatRoomPanes & { chat: ChatKey }) | null,
+  split?: { split: OutsideSplit; groupOfTab: (tabId: string) => string | undefined } | null
 ): ScreenPanes {
   const roomPanes = room ? [room.left, ...roomRightPanes(layout, room)] : []
   const allPanes = layout ? layoutLeaves(layout) : []
   // Drawn with the room: its split's panes; with no clean split to fill (a pane split off the
   // room's chat pane), the whole layout is drawn, so every pane is.
   const region = room ? findRoomSplit(layout, room) : null
-  return {
-    roomChat: room?.chat ?? null,
+  const roomRegion = region ? layoutLeaves(region.node) : allPanes
+  const panes: ScreenPanes = { roomChat: room?.chat ?? null, roomPanes, allPanes, roomRegion }
+  if (!split) {
+    return panes
+  }
+  const placed = placeSplitParts({
+    split: split.split,
+    roomChat: panes.roomChat,
     roomPanes,
-    allPanes,
-    roomRegion: region ? layoutLeaves(region.node) : allPanes
+    groupOfTab: split.groupOfTab
+  })
+  return {
+    ...panes,
+    split: {
+      roomPanes: placed.some((part) => part.kind === 'room') ? roomRegion : [],
+      tabs: placed.flatMap((part) =>
+        part.kind === 'tab' ? [{ tabId: part.tabId, groupId: part.groupId }] : []
+      )
+    }
   }
 }
 
+/** The split the workspace's screen shows, or null. */
+export function splitOnScreen(worktreeId: string): OutsideSplit | null {
+  const screen = useScreens.getState().screens[worktreeId]
+  return screen?.kind === 'split' ? findSplit(worktreeId, screen.id) : null
+}
+
 export function screenPanesOf(state: ScreenAppState, worktreeId: string): ScreenPanes {
+  const split = splitOnScreen(worktreeId)
+  const tabs = state.unifiedTabsByWorktree[worktreeId] ?? []
   return screenPanesFrom(
     state.layoutByWorktree[worktreeId],
-    chatRoomView(state, useChatRooms.getState(), worktreeId)
+    chatRoomView(state, useChatRooms.getState(), worktreeId),
+    split ? { split, groupOfTab: (tabId) => tabs.find((tab) => tab.id === tabId)?.groupId } : null
   )
 }
 
@@ -80,5 +109,9 @@ export function settleScreenAfterArrange(
   opts: { show: boolean; wasOnScreen: boolean }
 ): void {
   const screen = screenOf(useAppStore.getState(), worktreeId)
-  useScreens.getState().setScreen(worktreeId, screenAfterArrange(screen, chat, opts))
+  const split = splitOnScreen(worktreeId)
+  const inSplit = !!split && hasPart(split, { kind: 'room', chat })
+  useScreens
+    .getState()
+    .setScreen(worktreeId, screenAfterArrange(screen, chat, { ...opts, inSplit }))
 }
