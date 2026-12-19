@@ -4,7 +4,6 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { ChatRunMode } from '../chat-room-start-model'
-import { useChatRunDefault } from '../chat-room-start-store'
 import { startQuickChat } from './quick-chat-launch'
 import { quickChatKeyAction } from './quick-chat-model'
 import { useQuickChat } from './quick-chat-store'
@@ -41,8 +40,8 @@ function QuickChatBody({
   onDone: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const defaultMode = useChatRunDefault()
-  const [mode, setMode] = useState<ChatRunMode>(defaultMode)
+  // Every new chat starts as a room; picking Chat here changes only this one.
+  const [mode, setMode] = useState<ChatRunMode>('room')
   const [text, setText] = useState('')
   const start = (background: boolean): void => {
     onDone()

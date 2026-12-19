@@ -1,12 +1,10 @@
-import { Check, ChevronDown, LayoutPanelLeft, MessageSquare } from 'lucide-react'
+import { ChevronDown, LayoutPanelLeft, MessageSquare } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import type { NativeChatComposerControl } from '@/components/native-chat/composer/controls/NativeChatComposerToolbar'
@@ -26,8 +24,8 @@ export function chatRoomStartControls(): NativeChatComposerControl[] {
 }
 
 /**
- * "Chat ▾" or "Room ▾": how this chat runs, picked before its first message. Picking Room lays the
- * room out at once. After the first message the chat menu has "Make it a room" and the room's ⋯
+ * "Room ▾" or "Chat ▾": how this chat runs, picked before its first message. Every new chat starts
+ * as a room; picking Chat here changes only this chat. After the first message the chat menu has "Make it a room" and the room's ⋯
  * menu has "Make it a chat".
  */
 function ChatRoomStartSwitch(): React.JSX.Element | null {
@@ -35,8 +33,6 @@ function ChatRoomStartSwitch(): React.JSX.Element | null {
   const { chatTab, probe } = useChatTabRef()
   const { chat, createdAt } = useChatOfTab(chatTab)
   const started = useChatRoomStart((s) => chat !== null && s.started[chat] === true)
-  const pickedDefault = useChatRoomStart((s) => (s.runDefault?.picked ? s.runDefault.mode : null))
-  const pickRunDefault = useChatRoomStart((s) => s.pickRunDefault)
   const isRoom = useIsChatRoom(chat)
   if (!chatTab) {
     return <span ref={probe} hidden />
@@ -50,8 +46,6 @@ function ChatRoomStartSwitch(): React.JSX.Element | null {
     room: t('fleet.chatRooms.start.room', 'Room')
   }
   const Icon = isRoom ? LayoutPanelLeft : MessageSquare
-  // Until the person picks, the built-in default can change under them; a pick keeps it.
-  const isDefault = pickedDefault === mode
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -111,17 +105,6 @@ function ChatRoomStartSwitch(): React.JSX.Element | null {
             </div>
           </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          disabled={isDefault}
-          onSelect={() => pickRunDefault(mode)}
-          data-chat-room-start-default=""
-        >
-          {isDefault ? <Check aria-hidden /> : <span aria-hidden className="size-4" />}
-          {isDefault
-            ? t('fleet.chatRooms.start.isDefault', 'Your default for new chats')
-            : t('fleet.chatRooms.start.makeDefault', 'Make this my default')}
-        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )

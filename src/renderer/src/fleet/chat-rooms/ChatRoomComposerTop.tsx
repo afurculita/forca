@@ -11,11 +11,11 @@ import { makeChatRoomUndoable, undoChatRoom } from './chat-room-undo'
 import {
   countTabsBySection,
   isFreshChatTab,
-  shouldApplyRunDefault,
+  shouldStartAsRoom,
   shouldOfferRoom,
   tabCountsPhrase
 } from './chat-room-start-model'
-import { useChatRoomStart, useChatRunDefault } from './chat-room-start-store'
+import { useChatRoomStart } from './chat-room-start-store'
 import { useChatRooms, useIsChatRoom } from './chat-room-store'
 import type { ChatKey } from './tab-owner-model'
 import { useChatOpenTabIds } from './tab-owner-store'
@@ -46,7 +46,6 @@ export function ChatRoomComposerTop({
   const messageCount = composer.recallSource?.messages.length ?? 0
   const started = useChatRoomStart((s) => chat !== null && s.started[chat] === true)
   const markStarted = useChatRoomStart((s) => s.markStarted)
-  const mode = useChatRunDefault()
   const hasRoomEntry = useChatRooms(
     (s) => chat !== null && (s.rooms[chat] !== undefined || s.decided[chat] === true)
   )
@@ -58,8 +57,7 @@ export function ChatRoomComposerTop({
   useEffect(() => {
     if (
       chat === null ||
-      !shouldApplyRunDefault({
-        mode,
+      !shouldStartAsRoom({
         hasRoomEntry,
         started: started || messageCount > 0,
         fresh: isFreshChatTab(createdAt, performance.timeOrigin)
@@ -70,7 +68,7 @@ export function ChatRoomComposerTop({
     // A chat's saved messages can arrive just after its prompt box; one that gets them is not new.
     const timer = setTimeout(() => setChatRoomMode(chat, true), DEFAULT_SETTLE_MS)
     return () => clearTimeout(timer)
-  }, [chat, mode, hasRoomEntry, started, messageCount, createdAt])
+  }, [chat, hasRoomEntry, started, messageCount, createdAt])
   if (!isChatPrompt) {
     return null
   }
