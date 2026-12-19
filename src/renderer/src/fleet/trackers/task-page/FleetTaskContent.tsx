@@ -21,6 +21,7 @@ import { useFleetTaskBrowser } from './use-fleet-task-browser'
 import { forgetFleetTaskFields, useFleetTaskFields } from './use-fleet-task-fields'
 import { onFleetTaskOpenRequest, takeFleetTaskOpenRequest } from './fleet-task-open-request'
 import { onFleetTasksChanged } from '../work/fleet-task-change-events'
+import { usePageTabAddress } from '../../forca-url/page-tab/page-tab-context'
 
 const VIEW_KEY = 'forca.fleetTasks.view'
 
@@ -43,6 +44,8 @@ export function FleetTaskContent({
     return saved === 'board' || saved === 'list' ? saved : 'overview'
   })
   const { selection, show, reload } = browser
+  // In a Tasks tab the address is forca://tasks while no task is open (FOR-430).
+  usePageTabAddress(openRef ? null : 'forca://tasks')
 
   // An automatic move (or its undo) changes tasks while this page is open.
   useEffect(() => onFleetTasksChanged(reload), [reload])

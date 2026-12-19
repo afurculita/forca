@@ -8,6 +8,7 @@ import type { AutomationsPageLocalState } from './use-automations-page-local-sta
 import type { AutomationsPageStoreState } from './use-automations-page-store-state'
 import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
 import type { AutomationsPageNavigation } from './automations-page-navigation'
+import { useClosePageHere } from '@/fleet/forca-url/page-tab/page-tab-context'
 
 export function useAutomationsPageEscape({
   store,
@@ -21,7 +22,9 @@ export function useAutomationsPageEscape({
   automationName?: string
 }): AutomationPageBack {
   const t = useTranslate()
-  const { activeModal, closeAutomationsPage } = store
+  const { activeModal } = store
+  // Forca fork (FOR-430): in an Automations tab, close closes the tab.
+  const closeAutomationsPage = useClosePageHere(store.closeAutomationsPage)
   const {
     createOpen,
     deleteTarget,

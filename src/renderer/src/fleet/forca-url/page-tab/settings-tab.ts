@@ -36,36 +36,8 @@ export function openSettingsTab(): boolean {
   return true
 }
 
-/** Addresses the Settings tab wrote itself, so they are not applied back as a target. */
-const writtenAddress = new Map<string, string>()
-
-export function wroteSettingsAddress(pageId: string, url: string): boolean {
-  return writtenAddress.get(pageId) === url
-}
-
-/** Puts the section's address on the tab without loading anything. */
-export function showSettingsAddress(pageId: string, url: string): void {
-  const state = useAppStore.getState()
-  const page = Object.values(state.browserPagesByWorkspace)
-    .flat()
-    .find((entry) => entry.id === pageId)
-  if (!page || page.url === url || !forcaTabPageOf(page.url)) {
-    return
-  }
-  writtenAddress.set(pageId, url)
-  state.setBrowserPageUrl(pageId, url)
-  // Why: a URL change marks the page loading, and nothing loads under a Forca page to clear it.
-  state.updateBrowserPageState(pageId, { loading: false })
-}
-
-/** Closes the Settings tab that shows this page. */
-export function closeSettingsTab(pageId: string): void {
-  const state = useAppStore.getState()
-  const page = Object.values(state.browserPagesByWorkspace)
-    .flat()
-    .find((entry) => entry.id === pageId)
-  writtenAddress.delete(pageId)
-  if (page) {
-    state.closeBrowserTab(page.workspaceId)
-  }
-}
+export {
+  closePageTab as closeSettingsTab,
+  showPageTabAddress as showSettingsAddress,
+  wrotePageTabAddress as wroteSettingsAddress
+} from './page-tab-address'

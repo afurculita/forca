@@ -14,6 +14,7 @@ import { useRef } from 'react'
 import { getScreenSubmitShortcutLabel } from '@/lib/keyboard/screen-submit-shortcut'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import { appStoreActions } from '@/store/actions'
+import { useClosePageHere } from '@/fleet/forca-url/page-tab/page-tab-context'
 
 export function useTaskPageStoreBindings() {
   useUiLanguageRevision()
@@ -23,7 +24,8 @@ export function useTaskPageStoreBindings() {
   const setTaskResumeState = appStoreActions.setTaskResumeState
   const pageData = useAppStoreKey('taskPageData')
   const openTaskPage = appStoreActions.openTaskPage
-  const closeTaskPage = appStoreActions.closeTaskPage
+  // Forca fork (FOR-430): in a Tasks tab, close closes the tab.
+  const closeTaskPage = useClosePageHere(appStoreActions.closeTaskPage)
   const activeModal = useAppStoreKey('activeModal')
   const repos = useAppStoreKey('repos')
   const sshConnectionStates = useAppStoreKey('sshConnectionStates')

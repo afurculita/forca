@@ -57,6 +57,7 @@ import { shareSelectionActionLabel } from './presentation/skill-display-labels'
 import { SkillDeleteResultBand } from './deletion/SkillDeleteResultBand'
 import { useSkillDeleteFlow } from './deletion/use-skill-delete-flow'
 import { appStoreActions } from '@/store/actions'
+import { useClosePageHere } from '@/fleet/forca-url/page-tab/page-tab-context'
 
 const EMPTY_SKILLS: DiscoveredSkill[] = []
 const NO_FILTERS: SkillsFilterState = {
@@ -73,7 +74,8 @@ type SkillScanState = {
 
 export default function SkillsPage(): React.JSX.Element {
   const t = useTranslate()
-  const closeSkillsPage = appStoreActions.closeSkillsPage
+  // Forca fork (FOR-430): in a Skills tab, close closes the tab.
+  const closeSkillsPage = useClosePageHere(appStoreActions.closeSkillsPage)
   const pendingSkillShareId = useAppStoreKey('pendingSkillShareId')
   const clearPendingSkillShare = appStoreActions.clearPendingSkillShare
   const pendingSkillsSharedView = useAppStoreKey('pendingSkillsSharedView')

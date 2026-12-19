@@ -15,6 +15,7 @@ import { TryLinkBox } from '../settings/TryLinkBox'
 import { UnsortedRow } from '../UnsortedLinks'
 import { ArcOfferRow } from './ArcOfferRow'
 import { closeLinksPage } from './links-page-open'
+import { useClosePageHere } from '../../forca-url/page-tab/page-tab-context'
 import { groupRules, hiddenRules } from './links-page-model'
 import { LinksPageSection } from './LinksPageSection'
 import { LinksRecent, placeBook } from './LinksRecent'
@@ -66,6 +67,7 @@ function NeedsYou({
 
 export default function LinksPage(): React.JSX.Element {
   const t = useTranslate()
+  const closeHere = useClosePageHere(closeLinksPage)
   const rules = useLinkRouting((state) => state.rules)
   const spaces = useSpaceList()
   const catalog = useSpaceCatalog()
@@ -88,7 +90,7 @@ export default function LinksPage(): React.JSX.Element {
         close={{
           label: t('fleet.linkRouting.page.close', 'Close'),
           tooltip: t('fleet.linkRouting.page.close', 'Close'),
-          onClose: closeLinksPage
+          onClose: closeHere
         }}
       />
       <ArcImportDialog open={arcOpen} onOpenChange={setArcOpen} />

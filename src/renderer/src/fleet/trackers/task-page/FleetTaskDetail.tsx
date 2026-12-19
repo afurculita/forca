@@ -22,6 +22,8 @@ import { onFleetTasksChanged } from '../work/fleet-task-change-events'
 import { forgetFleetTaskFields, useFleetTaskFields } from './use-fleet-task-fields'
 import { FleetTaskSummaryButton, useFleetTaskSummary } from './FleetTaskSummary'
 import { StartChatButton } from './StartChatButton'
+import { usePageTabAddress } from '../../forca-url/page-tab/page-tab-context'
+import { formatForcaUrl } from '../../../../../shared/fleet/forca-url/forca-url-format'
 import { DecisionAnswerBox } from './DecisionAnswerBox'
 import { isOpenDecision } from '../../../../../shared/fleet/trackers/work-kinds'
 
@@ -45,6 +47,8 @@ export function FleetTaskDetail({
   const [loaded, setLoaded] = useState<{ key: string; task: FleetTask } | null>(null)
   const [failure, setFailure] = useState<{ key: string; message: string } | null>(null)
   const task = loaded?.key === refKey ? loaded.task : null
+  // In a Tasks tab the address names the open task (FOR-430).
+  usePageTabAddress(task?.key ? formatForcaUrl({ kind: 'task', key: task.key }) : null)
   const error = failure?.key === refKey ? failure.message : null
   const setTask = (next: FleetTask) => setLoaded({ key: refKey, task: next })
   const setError = (message: string | null) =>
