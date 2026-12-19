@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/dialog'
 import { runWorktreeDelete } from '@/components/sidebar/workspace-actions/deletion/delete-worktree-flow'
 import { finishCount, type ChildKind, type ChildStatus, type ChildWord } from './child-finish'
-import { MergePreviewButton, requestMergePreview } from './MergePreview'
+import { MergePreviewButton, requestMergePreview, type FinishPlace } from './MergePreview'
 import { useChildStates } from './child-state-store'
 import {
   commitAndCreatePr,
@@ -118,7 +118,7 @@ export function ChildFinishButton({
   status: ChildStatus
   childId: string
   withCount?: boolean
-  place?: 'row' | 'head'
+  place?: FinishPlace
 }): React.JSX.Element | null {
   const t = useTranslate()
   const finish = status.finish

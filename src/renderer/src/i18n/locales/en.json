@@ -37818,8 +37818,8 @@
       "goals": "Plans",
       "fewerGoals": "Show fewer",
       "allGoals": "Show all plans ({{count}})",
-      "startTitle": "Open a new chat for this phase",
-      "start": "Start",
+      "startTitle": "Open a new chat for this phase in a child workspace",
+      "start": "Start in a child",
       "startFailed": "Could not start the phase: {{error}}"
     },
     "screenshotSuggest": {
@@ -37832,8 +37832,10 @@
       "approve": "Add to message"
     },
     "taskPage": {
-      "startChatTitle": "Open a new chat for this task in this project",
-      "startChat": "Start chat"
+      "startChatTitle": "Open a new chat for this task in a child workspace",
+      "startChat": "Start in a child",
+      "openChild": "Open child",
+      "openChildTitle": "Open the child workspace already working on this task"
     },
     "memoryPage": {
       "title": "Memory",
@@ -38140,7 +38142,8 @@
         "prOpen": "PR open",
         "toMerge": "{{count}} to merge",
         "working": "Working"
-      }
+      },
+      "startNext": "Start next: {{key}} {{title}}"
     },
     "chatWorktrees": {
       "title": "Where new chats work",
