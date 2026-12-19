@@ -289,10 +289,15 @@ login? 3 commits will be lost." An empty child is removed by itself when you lea
    went in step 4. Left as they are: "Remove from Parent" when several workspaces are selected, and in the
    Source Control panel's menu; the upstream `WorktreeLineageSubMenu` code (no longer drawn); the main-process
    changes that let a chat fork into another folder (nothing calls them now).
-7. **End-to-end check.** Fleet e2e for the whole loop: "+" → type → child starts from the parent's branch →
-   commit → "1 to merge" → preview → merge with a dirty parent in other files → child gone, task Done; plus the
-   clash case, a task "Start in a child" → "Start next", a child in another repo → Create PR, and a folder child
-   → Done (its files untouched).
+7. **End-to-end check** (FOR-440, done). `tests/e2e/fleet/child-workspaces.spec.ts` and `start-phase.spec.ts`
+   cover the whole loop: "+" → type → a child from the parent's last commit (the parent's loose edit stays
+   behind) → its commit → "1 to merge" and "1 to finish" → preview → merge with the parent dirty in another
+   file → child gone; the clash case (the parent's edit in the child's file stops it, then Commit and merge);
+   a task's "Start in a child" → merge → task Done → "Start next"; a child in another repo → "Commit and
+   create PR" commits its files under its name and opens its Checks panel, and its head then reads "Create
+   PR · 1"; a folder child → Done with its files untouched; Move under… with another repo's workspace, then
+   Remove from list (only the link goes). Fixed on the way: after "Commit and create PR" nothing read the
+   child's state again, so its button still said "Commit and create PR".
 
 ## Open questions (Decide tasks)
 
