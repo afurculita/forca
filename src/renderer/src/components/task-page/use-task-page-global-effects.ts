@@ -5,6 +5,8 @@ import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyb
 import { hasVisibleOverlay } from '@/lib/overlay-interaction/visible-overlay'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { useTaskPagePreflightRetry } from './use-task-page-preflight-retry'
+// Forca fork (FOR-430): in a Tasks tab, close closes the tab.
+import { useClosePageHere } from '@/fleet/forca-url/page-tab/page-tab-context'
 
 function isTextEntryTarget(target: HTMLElement): boolean {
   return (
@@ -63,8 +65,8 @@ export function useTaskPageGlobalEffects(
   const { newLinearIssueOpen } = groups.newLinearIssue
   const { newJiraIssueOpen } = groups.newJiraIssue
   const { githubListPending } = groups.githubListing
-  const { closeTaskPage, checkLinearConnection, refreshPreflightStatus, checkJiraConnection } =
-    appStoreActions
+  const { checkLinearConnection, refreshPreflightStatus, checkJiraConnection } = appStoreActions
+  const closeTaskPage = useClosePageHere(appStoreActions.closeTaskPage)
   const githubTasksBusy = githubListPending || tasksRefreshing || tasksFiltering
   // GitHub and Linear details replace the list in-page; the Jira detail is a Sheet that owns Esc.
   const detailPageOpen =

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { normalizeBrowserTitle } from '@/store/slices/browser/pages/browser-page-records'
-import { forcaTabPageOf, forcaTabPageTitle, keepsForcaPageAddress } from './forca-page-tab'
+import {
+  forcaTabPageId,
+  forcaTabPageOf,
+  forcaTabPageTitle,
+  keepsForcaPageAddress
+} from './forca-page-tab'
 
 describe('forca page tabs', () => {
   it('reads the Settings page and section from the address', () => {
@@ -15,15 +20,45 @@ describe('forca page tabs', () => {
     })
   })
 
-  it('shows nothing for web pages and places that are not pages yet', () => {
+  it('shows nothing for web pages and places that are not tab pages', () => {
     expect(forcaTabPageOf('https://example.com')).toBeNull()
     expect(forcaTabPageOf('about:blank')).toBeNull()
-    expect(forcaTabPageOf('forca://tasks')).toBeNull()
+    expect(forcaTabPageOf('forca://activity')).toBeNull()
+    expect(forcaTabPageOf('forca://mobile')).toBeNull()
+    expect(forcaTabPageOf('forca://newtab')).toBeNull()
     expect(forcaTabPageOf('forca://nowhere-at-all')).toBeNull()
+  })
+
+  it('reads the other pages and where inside them (FOR-430)', () => {
+    expect(forcaTabPageOf('forca://tasks')).toEqual({ kind: 'tasks', key: null })
+    expect(forcaTabPageOf('forca://tasks/FOR-12')).toEqual({ kind: 'tasks', key: 'FOR-12' })
+    expect(forcaTabPageOf('forca://memory/github.com-org-repo/knowledge')).toEqual({
+      kind: 'memory',
+      project: 'github.com-org-repo',
+      tab: 'knowledge'
+    })
+    expect(forcaTabPageOf('forca://focus')).toEqual({ kind: 'focus', tab: 'now' })
+    expect(forcaTabPageOf('forca://focus/rules')).toEqual({ kind: 'focus', tab: 'rules' })
+    expect(forcaTabPageOf('forca://links')).toEqual({ kind: 'page', page: 'links' })
+    expect(forcaTabPageOf('forca://plugins')).toEqual({ kind: 'page', page: 'plugins' })
+  })
+
+  it('names one tab per page, wherever inside it', () => {
+    const id = (url: string): string | null => {
+      const page = forcaTabPageOf(url)
+      return page ? forcaTabPageId(page) : null
+    }
+    expect(id('forca://tasks')).toBe(id('forca://tasks/FOR-12'))
+    expect(id('forca://focus/time')).toBe(id('forca://focus'))
+    expect(id('forca://links')).not.toBe(id('forca://skills'))
+    expect(id('forca://settings/appearance')).toBe('settings')
   })
 
   it('keeps the page title, whatever the blank webview reports', () => {
     expect(forcaTabPageTitle('forca://settings/appearance')).toBe('Settings')
+    expect(forcaTabPageTitle('forca://tasks/FOR-12')).toBe('Tasks')
+    expect(forcaTabPageTitle('forca://automations')).toBe('Automations')
+    expect(normalizeBrowserTitle('New Tab', 'forca://focus/rules')).toBe('Focus')
     expect(normalizeBrowserTitle('New Tab', 'forca://settings')).toBe('Settings')
     expect(normalizeBrowserTitle('Example', 'https://example.com')).toBe('Example')
   })

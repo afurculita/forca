@@ -1357,3 +1357,13 @@ The menu bar (tray) menu says Forca, lists the chats that need you (a click open
 | `src/renderer/src/components/bots/bot-connector-descriptions.ts` | Import, and `manageConnectors` uses `isSettingsShown(...)` | Re-add. |
 | `src/renderer/src/components/bots/AddConnectorButton.tsx` | Import, and `inSettings` is also true inside a Settings tab (`useInsideSettingsTab()`) | Re-add; a hidden Settings tab's button must not take a handed-off setup. |
 | `src/renderer/src/components/settings/mobile/pairing/mobile-qr-auto-generate.ts` | Import, and its two Settings-open watchers use `isSettingsShown(...)` | Re-add; leaving the Settings tab drops a pending QR request. |
+
+## forca:// pages as tabs: the other pages (FOR-430, fleet/plans/forca-urls.md step 9)
+
+| Upstream file | Our change | If it conflicts |
+| --- | --- | --- |
+| `src/renderer/src/components/browser-pane/assemble-chrome/browser-page-viewport-overlays.tsx` | `isActive={isActive}` on `<ForcaPageInTab>` | Re-add the prop; pages other than Settings mount only while their tab is on screen. |
+| `src/renderer/src/components/task-page/use-task-page-store-bindings.ts` | Import, and `closeTaskPage = useClosePageHere(appStoreActions.closeTaskPage)` | Re-add; in a Tasks tab, close and Escape close the tab. |
+| `src/renderer/src/components/skills/SkillsPage.tsx` | Import, and `closeSkillsPage = useClosePageHere(appStoreActions.closeSkillsPage)` | Re-add. |
+| `src/renderer/src/components/automations/use-automations-page-escape.ts` | Import, and `closeAutomationsPage = useClosePageHere(store.closeAutomationsPage)` | Re-add. |
+| `src/renderer/src/components/plugins/PluginsPage.tsx` | Import, and `closePluginsPage = useClosePageHere(appStoreActions.closePluginsPage)` | Re-add. |

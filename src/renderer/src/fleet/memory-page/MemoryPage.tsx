@@ -12,7 +12,14 @@ import {
 } from '@/components/settings/memory/memory-settings-rpc'
 import type { AgentMemoryOverview } from '../../../../shared/agent-memory/agent-memory-overview-types'
 import type { AgentMemoryHistoryRowView } from '../../../../shared/agent-memory/agent-memory-overview-types'
-import { closeMemoryPage, type MemoryPageTab, useMemoryPageTarget } from './memory-page-open'
+import {
+  closeMemoryPage,
+  type MemoryPageTab,
+  type MemoryPageTarget,
+  useMemoryPageTarget
+} from './memory-page-open'
+import { useClosePageHere, usePageTabAddress } from '../forca-url/page-tab/page-tab-context'
+import { memoryViewLink } from './memory-page-link'
 import type {
   MemoryImportRpc,
   MemoryKnowledgeRpc,
@@ -84,6 +91,9 @@ export function MemoryPageBody({
   const synced = overview.sync.remote !== null
   const shelf =
     view.kind === 'shelf' ? (shelves.find((entry) => entry.key === view.key) ?? shelves[0]) : null
+
+  const closeHere = useClosePageHere(closeMemoryPage)
+  usePageTabAddress(memoryViewLink(view, overview.current ?? null))
 
   const main = (): React.ReactNode => {
     if (query.trim()) {
@@ -181,7 +191,7 @@ export function MemoryPageBody({
         close={{
           label: t('fleet.memoryPage.close', 'Close'),
           tooltip: t('fleet.memoryPage.close', 'Close'),
-          onClose: closeMemoryPage
+          onClose: closeHere
         }}
       />
       <div className="flex min-h-0 flex-1 overflow-hidden border-t border-border">
@@ -236,9 +246,13 @@ export function MemoryPageBody({
   )
 }
 
-export default function MemoryPage(): React.JSX.Element {
+/** `target`: the project and tab a Memory page tab opens on (FOR-430); else the last opened. */
+export default function MemoryPage({
+  target: given
+}: { target?: MemoryPageTarget } = {}): React.JSX.Element {
   const t = useTranslate()
-  const target = useMemoryPageTarget()
+  const opened = useMemoryPageTarget()
+  const target = given ?? opened
   const [loaded, setLoaded] = useState<{ seq: number; overview: AgentMemoryOverview } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const refresh = useCallback(async () => {

@@ -9,7 +9,9 @@ import { parseTaskKey, prefixesOf } from '../../../../shared/fleet/trackers/task
 import type { FleetTaskRef } from '../../../../shared/fleet/trackers/tracker-types'
 import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { formatForcaUrl } from '../../../../shared/fleet/forca-url/forca-url-format'
 import { gone, OPENED, type NavigateOutcome } from './forca-url-outcome'
+import { openPageTabAt } from './forca-url-pages'
 
 const LOCAL: RuntimeClientTarget = { kind: 'local' }
 
@@ -29,6 +31,10 @@ function openTasks(ref: FleetTaskRef | null): void {
 }
 
 export function openTasksUrl(): NavigateOutcome {
+  // In the workspace on screen, Tasks opens as a tab (FOR-430); else full window.
+  if (openPageTabAt(formatForcaUrl({ kind: 'tasks' }))) {
+    return OPENED
+  }
   openTasks(null)
   return OPENED
 }
@@ -51,32 +57,44 @@ export async function refOfTaskKey(key: string): Promise<FleetTaskRef | null> {
   return sourceId ? { adapter: 'local', sourceId, id: parsed.id } : null
 }
 
-/** Local tasks are checked first, so a deleted one says it is gone; other trackers' pages show their own errors. */
-async function taskExists(ref: FleetTaskRef): Promise<boolean> {
+/**
+ * Local tasks are checked first, so a deleted one says it is gone; other trackers' pages show their
+ * own errors. Gives the task's key when it has one, else true.
+ */
+async function taskCheck(ref: FleetTaskRef): Promise<string | boolean> {
   if (ref.adapter !== 'local') {
     return true
   }
   try {
-    await fleetTrackersClient(LOCAL).get(ref)
-    return true
+    return (await fleetTrackersClient(LOCAL).get(ref)).key ?? true
   } catch {
     return false
   }
 }
 
-export async function openTaskRef(ref: FleetTaskRef): Promise<NavigateOutcome> {
-  if (!(await taskExists(ref))) {
-    return gone('task-ref')
+/** A task with a key opens in the Tasks tab at forca://tasks/<key> (FOR-430); else full window. */
+function openTaskHere(ref: FleetTaskRef, key: string | boolean): void {
+  if (typeof key === 'string' && openPageTabAt(formatForcaUrl({ kind: 'task', key }))) {
+    return
   }
   openTasks(ref)
+}
+
+export async function openTaskRef(ref: FleetTaskRef): Promise<NavigateOutcome> {
+  const check = await taskCheck(ref)
+  if (!check) {
+    return gone('task-ref')
+  }
+  openTaskHere(ref, check)
   return OPENED
 }
 
 export async function openTaskKey(key: string): Promise<NavigateOutcome> {
   const ref = await refOfTaskKey(key).catch(() => null)
-  if (!ref || !(await taskExists(ref))) {
+  const check = ref ? await taskCheck(ref) : false
+  if (!ref || !check) {
     return gone('task')
   }
-  openTasks(ref)
+  openTaskHere(ref, check)
   return OPENED
 }

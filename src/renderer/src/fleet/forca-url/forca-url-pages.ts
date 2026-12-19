@@ -16,7 +16,10 @@ import type {
   ForcaMemoryTab,
   ForcaSimplePage
 } from '../../../../shared/fleet/forca-url/forca-url-types'
+import { formatForcaUrl } from '../../../../shared/fleet/forca-url/forca-url-format'
 import { memoryProjectWorkspace } from './forca-url-memory-project'
+import { isForcaTabSimplePage } from './page-tab/forca-page-tab'
+import { canOpenPageTab, openForcaPageTab } from './page-tab/open-page-tab'
 import { gone, OPENED, type NavigateOutcome } from './forca-url-outcome'
 
 /**
@@ -78,7 +81,24 @@ const SIMPLE_PAGE_OPEN: Record<ForcaSimplePage, (state: AppState) => void> = {
   mobile: (state) => state.openMobilePage()
 }
 
+/**
+ * Opens the page as a tab in the workspace on screen (FOR-430), leaving full-window Settings after
+ * its unsaved-changes check. False when no workspace is on screen: the page opens full window.
+ */
+export function openPageTabAt(url: string): boolean {
+  if (!canOpenPageTab()) {
+    return false
+  }
+  openPage(() => {
+    openForcaPageTab(url)
+  })
+  return true
+}
+
 export function openSimplePage(page: ForcaSimplePage): NavigateOutcome {
+  if (isForcaTabSimplePage(page) && openPageTabAt(formatForcaUrl({ kind: 'page', page }))) {
+    return OPENED
+  }
   openPage((state) => {
     // Re-opening the page in view would reset its state; it is already there.
     if (state.activeView !== page) {
@@ -89,11 +109,17 @@ export function openSimplePage(page: ForcaSimplePage): NavigateOutcome {
 }
 
 export function openFocusUrl(tab: ForcaFocusTab | null): NavigateOutcome {
+  if (openPageTabAt(formatForcaUrl({ kind: 'focus', tab }))) {
+    return OPENED
+  }
   openFocusPage(tab ?? 'now')
   return OPENED
 }
 
 export function openMemoryUrl(project: string | null, tab: ForcaMemoryTab): NavigateOutcome {
+  if (openPageTabAt(formatForcaUrl({ kind: 'memory', project, tab }))) {
+    return OPENED
+  }
   openPage((state) => {
     const workspaceId = project === null ? null : memoryProjectWorkspace(state, project)
     openMemoryPage({ workspaceId, tab })

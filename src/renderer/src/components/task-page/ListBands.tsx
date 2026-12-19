@@ -6,6 +6,8 @@ import { RailPageHeader } from '@/components/rail-page/RailPageHeader'
 import { RailPageToolbar } from '@/components/rail-page/RailPageToolbar'
 import { RailPageNotice } from '@/components/rail-page/RailPage'
 import { useTranslate } from '@/i18n/use-translate'
+// Forca fork (FOR-430): in a Tasks tab, close closes the tab.
+import { useClosePageHere } from '@/fleet/forca-url/page-tab/page-tab-context'
 
 type Props = { groups: TaskPageListBandsGroups }
 
@@ -45,7 +47,7 @@ export function TaskPageListBands({
   const t = useTranslate()
   const { taskSourceAvailabilityNotice } = groups.availabilityNotices
   const { taskSourceContextSummary } = groups.sourceDisplay
-  const { closeTaskPage } = appStoreActions
+  const closeTaskPage = useClosePageHere(appStoreActions.closeTaskPage)
   const { taskSource } = groups.sourceState
   const { taskSourceRepoContexts } = groups.taskHosts
   const { accountBackedTaskSourceHostId } = groups.sourceHosts
