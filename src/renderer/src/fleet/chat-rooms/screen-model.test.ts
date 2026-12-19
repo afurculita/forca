@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
+  CHAT_START_WINDOW_MS,
+  chatStarted,
   focusBackOnScreen,
   followRoomChat,
   freshlyVisitedTab,
@@ -255,6 +257,43 @@ describe('the tab the person just went to', () => {
     expect(freshlyVisitedTab(before, [...before, { id: 't3', groupId: 'page' }])).toBeNull()
     expect(freshlyVisitedTab([], before)).toBeNull()
     expect(freshlyVisitedTab(undefined, before)).toBeNull()
+  })
+})
+
+describe('a chat the person just started', () => {
+  const before = [{ id: 't1', groupId: 'term', lastFocusedAt: 10, contentType: 'terminal' }]
+  const chat = { id: 'c1', groupId: 'term', contentType: 'agent-session' }
+
+  it('is a new chat tab opened with focus', () => {
+    const now = [...before, { ...chat, lastFocusedAt: 20 }]
+    expect(chatStarted(new Map(), before, now, 100)).toBe('c1')
+  })
+
+  it('is a chat added without focus and focused a moment later', () => {
+    const pending = new Map<string, number>()
+    const added = [...before, chat]
+    expect(chatStarted(pending, before, added, 100)).toBeNull()
+    expect(chatStarted(pending, added, [before[0], { ...chat, lastFocusedAt: 20 }], 107)).toBe('c1')
+    expect(pending.size).toBe(0)
+  })
+
+  it('is nothing when focus comes late: a chat an agent added, opened later', () => {
+    const pending = new Map<string, number>()
+    const added = [...before, chat]
+    chatStarted(pending, before, added, 100)
+    const later = 100 + CHAT_START_WINDOW_MS + 1
+    expect(
+      chatStarted(pending, added, [before[0], { ...chat, lastFocusedAt: 20 }], later)
+    ).toBeNull()
+  })
+
+  it('is nothing for another kind, an old chat visited, or the first load', () => {
+    const page = { id: 'p1', groupId: 'term', lastFocusedAt: 20, contentType: 'browser' }
+    expect(chatStarted(new Map(), before, [...before, page], 100)).toBeNull()
+    const old = { ...chat, lastFocusedAt: 5 }
+    const visited = [before[0], { ...old, lastFocusedAt: 30 }]
+    expect(chatStarted(new Map(), [...before, old], visited, 100)).toBeNull()
+    expect(chatStarted(new Map(), undefined, [{ ...chat, lastFocusedAt: 20 }], 100)).toBeNull()
   })
 })
 

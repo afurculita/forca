@@ -6,7 +6,10 @@ import {
   workspaceKeys
 } from '../../../../shared/workspace-layout/persistence/workspace-layout-load'
 import { noteSlicedSessionPatch } from '../../../../shared/workspace-layout/persistence/workspace-layout-session-refs-cache'
-import type { LoadedWorkspaceLayout } from '../../../../shared/workspace-layout/persistence/workspace-layout-load-types'
+import type {
+  LoadedWorkspaceLayout,
+  WorkspaceLayoutLoadContext
+} from '../../../../shared/workspace-layout/persistence/workspace-layout-load-types'
 import { nameBasedLoadContext } from '../../../../shared/workspace-layout/persistence/workspace-layout-minted-ids'
 import {
   patchStoredSession,
@@ -95,7 +98,9 @@ export function replacedWorkspaces(
 export function loadPaneChange(
   hostId: WorkspaceSessionPartitionId,
   session: WorkspaceSessionState,
-  ids: PaneCommandIds
+  ids: PaneCommandIds,
+  // Forca fork: see loadPaneCommandLayout.
+  context: WorkspaceLayoutLoadContext = nameBasedLoadContext()
 ): {
   loaded: LoadedWorkspaceLayout
   sliced: boolean
@@ -105,10 +110,10 @@ export function loadPaneChange(
     (import.meta.env.MODE === 'e2e' || import.meta.env.MODE === 'test') &&
     isReplayingFullSlicedOracle()
       ? {
-          loaded: loadWorkspaceLayoutWithoutReport(hostId, session, nameBasedLoadContext()),
+          loaded: loadWorkspaceLayoutWithoutReport(hostId, session, context),
           slice: undefined
         }
-      : loadPaneCommandLayout(hostId, session, ids)
+      : loadPaneCommandLayout(hostId, session, ids, context)
   if ((import.meta.env.MODE === 'e2e' || import.meta.env.MODE === 'test') && slice !== undefined) {
     noteSliceUsedForOracle()
   }

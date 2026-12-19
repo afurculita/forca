@@ -1,5 +1,6 @@
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
+import { arrangeChatRoom } from './chat-room-actions'
 import { useChatRooms } from './chat-room-store'
 import { layoutLeaves } from './chat-room-model'
 import {
@@ -8,6 +9,7 @@ import {
   freshlyVisitedTab,
   isPaneOnScreen,
   needsWatchWithoutRoom,
+  chatStarted,
   screenAfterVisit,
   screenWithNewPanes
 } from './screen-model'
@@ -46,18 +48,26 @@ function bringFocusBack(worktreeId: string, before: string | undefined): void {
   }
 }
 
-/** A chat tab that was not there before this change: one the person just started. */
-function isNewChat(
-  previous: ScreenWatchState,
+// Chat tabs added without focus, by when: the Start box focuses its new chat a moment later.
+const pendingChats = new Map<string, number>()
+// One answer per change: the room watch and the no-room watch both ask about the same change.
+const startedByChange = new WeakMap<object, string | null>()
+
+/** The chat the person just started in this change, or null (chatStarted, screen-model.ts). */
+function startedChatIn(
   state: ScreenWatchState,
-  worktreeId: string,
-  tabId: string
-): boolean {
-  const tab = state.unifiedTabsByWorktree[worktreeId]?.find((entry) => entry.id === tabId)
-  return (
-    tab?.contentType === 'agent-session' &&
-    !(previous.unifiedTabsByWorktree[worktreeId] ?? []).some((entry) => entry.id === tabId)
-  )
+  previous: ScreenWatchState,
+  worktreeId: string
+): string | null {
+  const now = state.unifiedTabsByWorktree[worktreeId]
+  if (!now) {
+    return null
+  }
+  if (!startedByChange.has(now)) {
+    const before = previous.unifiedTabsByWorktree[worktreeId]
+    startedByChange.set(now, chatStarted(pendingChats, before, now, Date.now()))
+  }
+  return startedByChange.get(now) ?? null
 }
 
 /**
@@ -85,13 +95,15 @@ export function settleScreens(state: ScreenWatchState, previous: ScreenWatchStat
       panes,
       before ? layoutLeaves(before) : undefined
     )
+    // Asked on every change: the Start box adds its chat, then focuses it in the next change.
+    const started = startedChatIn(state, previous, worktreeId)
     const visited = freshlyVisitedTab(
       previous.unifiedTabsByWorktree[worktreeId],
       state.unifiedTabsByWorktree[worktreeId]
     )
     if (visited) {
       screen = screenAfterVisit(screen, panes, visited.groupId, visited.id, {
-        alone: isNewChat(previous, state, worktreeId, visited.id)
+        alone: started === visited.id
       })
     }
     screen = followRoomChat(screen, panes)
@@ -106,5 +118,29 @@ export function settleScreens(state: ScreenWatchState, previous: ScreenWatchStat
       // After this update settles: a visit stamped right after a focus move counts first.
       queueMicrotask(() => bringFocusBack(worktreeId, before))
     }
+  }
+}
+
+/**
+ * A chat the person starts goes to the room panes' left pane and fills the screen (FOR-463), as a
+ * click on its row does. In a workspace with no room panes yet it gets them; before, it joined
+ * the focused pane beside the person's other tabs. Only the workspace on screen: a chat started
+ * elsewhere waits until the person goes to it.
+ */
+export function layOutNewChats(
+  state: ScreenWatchState & Pick<AppState, 'activeWorktreeId'>,
+  previous: ScreenWatchState
+): void {
+  const worktreeId = state.activeWorktreeId
+  if (
+    !worktreeId ||
+    state.unifiedTabsByWorktree[worktreeId] === previous.unifiedTabsByWorktree[worktreeId]
+  ) {
+    return
+  }
+  const chatTabId = startedChatIn(state, previous, worktreeId)
+  if (chatTabId) {
+    // After this update settles: laying a room out creates panes and moves tabs.
+    queueMicrotask(() => arrangeChatRoom(worktreeId, chatTabId))
   }
 }

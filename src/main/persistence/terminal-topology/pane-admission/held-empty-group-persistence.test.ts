@@ -31,7 +31,7 @@ import {
   refileHeldLayouts,
   type PartitionHeldLayout
 } from '../../loading-store/workspace-sessions/held-layouts'
-import { applyCommandToSession } from './terminal-pane-admission'
+import { admitPaneToSession, applyCommandToSession } from './terminal-pane-admission'
 import { loadLayoutCommand } from './layout-command-slice'
 import {
   loadWholePartition,
@@ -138,6 +138,45 @@ describe('held empty groups', () => {
     expect(placed.workspace.groups.map((group) => group.id).sort()).toEqual(
       workspace.groups.map((group) => group.id).sort()
     )
+  })
+
+  // Forca fork: an agent's terminal aimed at its chat's empty right pane (FOR-463 follow-up).
+  it('take a new terminal tab aimed at them, instead of it landing in the first group', () => {
+    const { session, groupId } = sessionWithTerminals(1)
+    const created = applyCommandToSession(
+      LOCAL_EXECUTION_HOST_ID,
+      session,
+      {
+        type: 'createEmptyGroup',
+        workspace: WS,
+        groupId: 'empty-1',
+        split: { besideGroupId: groupId, direction: 'right' }
+      },
+      {}
+    )
+    const afterCreate = created.session ?? session
+    const admission = {
+      type: 'createTerminalTab',
+      workspace: WS,
+      tabId: 'tab-new',
+      leafId: leafId(9),
+      groupId: 'empty-1'
+    } as const
+    const admitted = admitPaneToSession(
+      LOCAL_EXECUTION_HOST_ID,
+      afterCreate,
+      admission,
+      created.views
+    )
+    expect(admitted.value).toBe('admitted')
+    const groups = load(admitted.session!, created.views).workspaces[WS]!.groups
+    expect(groups.find((group) => group.id === 'empty-1')?.tabOrder).toEqual(['tab-new'])
+    expect(groups.find((group) => group.id === groupId)?.tabOrder).toEqual(['tab-0'])
+
+    // Without the held views (as before), the tab falls back to the first group.
+    const blind = admitPaneToSession(LOCAL_EXECUTION_HOST_ID, afterCreate, admission)
+    const first = load(blind.session!).workspaces[WS]!.groups.find((g) => g.id === groupId)
+    expect(first?.tabOrder).toEqual(['tab-0', 'tab-new'])
   })
 
   it('drop only the held groups whose anchor another writer closed', () => {

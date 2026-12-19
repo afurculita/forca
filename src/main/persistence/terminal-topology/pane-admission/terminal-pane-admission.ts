@@ -100,7 +100,12 @@ function applyPaneMutation(
 export function admitPaneToSession(
   hostId: WorkspaceSessionPartitionId,
   session: WorkspaceSessionState,
-  admission: TerminalPaneAdmission
+  admission: TerminalPaneAdmission,
+  /**
+   * Forca fork: in-memory views absent from saved sessions. A new tab aimed at an empty split
+   * group (held only in memory) lands there instead of in the first group.
+   */
+  views?: PartitionHeldLayout
 ): PaneLayoutChange<TerminalPaneAdmissionOutcome> {
   if (
     (import.meta.env.MODE === 'e2e' || import.meta.env.MODE === 'test') &&
@@ -109,16 +114,23 @@ export function admitPaneToSession(
     return runWithSlicedOracle(
       'sliced-pane-admission',
       `${admission.type}@${admission.workspace}`,
-      () => admitPaneToSession(hostId, session, admission)
+      () => admitPaneToSession(hostId, session, admission, views)
     )
   }
   const leafId = admission.type === 'createTerminalTab' ? admission.leafId : admission.newLeafId
-  const { loaded, sliced, write } = loadPaneChange(hostId, session, {
-    workspace: admission.workspace,
-    tabIds: [admission.tabId],
-    leafIds: admission.type === 'createTerminalTab' ? [leafId] : [admission.leafId, leafId],
-    groupIds: admission.type === 'createTerminalTab' ? [admission.groupId] : undefined
-  })
+  const { loaded, sliced, write } = loadPaneChange(
+    hostId,
+    session,
+    {
+      workspace: admission.workspace,
+      tabIds: [admission.tabId],
+      leafIds: admission.type === 'createTerminalTab' ? [leafId] : [admission.leafId, leafId],
+      groupIds: admission.type === 'createTerminalTab' ? [admission.groupId] : undefined
+    },
+    admission.type === 'createTerminalTab' && admission.groupId && views
+      ? { ...nameBasedLoadContext(), ...heldLayoutLoadContext(views) }
+      : nameBasedLoadContext()
+  )
   const workspace = loaded.layout.workspaces[admission.workspace]
   if (workspace && locatePane(workspace, paneKeyOf(admission.tabId, leafId))) {
     return { value: 'exists', session: null }
