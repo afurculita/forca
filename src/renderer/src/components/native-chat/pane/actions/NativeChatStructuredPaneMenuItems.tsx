@@ -10,7 +10,6 @@ import { useShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { NativeChatProviderSessionIdMenuItem } from './NativeChatProviderSessionIdMenuItem'
 import { NativeChatCopyOrcaSessionIdMenuItem } from './NativeChatCopyOrcaSessionIdMenuItem'
 import { useStructuredChatPaneActions } from './use-structured-chat-pane-actions'
-import { ChatRoomMenuItem } from '@/fleet/chat-rooms/ChatRoomEntryPoints'
 import { chatPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
 
 export function NativeChatStructuredPaneMenuItems({
@@ -43,8 +42,6 @@ export function NativeChatStructuredPaneMenuItems({
         {t('components.native-chat.splitDown', 'Split Down')}
         <DropdownMenuShortcut>{splitShortcutLabels?.down}</DropdownMenuShortcut>
       </DropdownMenuItem>
-      {/* Forca fork: "Make it a room" or "Make it a chat". */}
-      <ChatRoomMenuItem tabId={pane.tabId} />
       {providerSessionId || resolveOrcaSessionId ? (
         <>
           <DropdownMenuSeparator />

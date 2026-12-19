@@ -19,11 +19,11 @@ import { showActivePaneAsNativeChat } from '../agents/session-fixtures/native-ch
 import { openPageFromChat } from './chat-room-e2e-setup'
 import { putBeside } from './outside-splits-e2e'
 
-// Forca fork only (fleet/plans/spaces-rooms.md, step 4): a chat starts as Chat or Room, picked in
-// the prompt box before the first message, and a chat that opened 3 tabs is offered a room once.
+// Forca fork only (fleet/plans/spaces-rooms.md, step 4): a room is the only mode for a chat. A new
+// chat starts as one, and an older chat becomes one when it comes on screen.
 
 const ROOMS_KEY = 'forca.chatRooms.rooms.v1'
-/** Where an old saved default for new chats lived; nothing reads it now. */
+/** Where an old saved Chat/Room default lived; nothing reads it now. */
 const DEFAULT_KEY = 'forca.chatRooms.runDefault.v1'
 const run = promisify(execFile)
 
@@ -70,19 +70,6 @@ function isRoom(page: Page, chat: string): Promise<boolean> {
     },
     { key: ROOMS_KEY, chat }
   )
-}
-
-/** Where every tab of a workspace sits: its pane and its place in that pane's strip. */
-function placements(page: Page, worktreeId: string): Promise<Record<string, string>> {
-  return page.evaluate((id) => {
-    const result: Record<string, string> = {}
-    for (const group of window.__store?.getState().groupsByWorktree[id] ?? []) {
-      group.tabOrder.forEach((tabId, index) => {
-        result[tabId] = `${group.id}:${index}`
-      })
-    }
-    return result
-  }, worktreeId)
 }
 
 /** How many tab groups (panes) a workspace has. */
@@ -174,7 +161,7 @@ async function openPage(
   )
 }
 
-test('a new chat starts as a room, and Chat or Room can be picked before the first message', async ({
+test('a new chat is a room, with no Chat or Room choice, before and after its first message', async ({
   orcaPage
 }) => {
   await waitForSessionReady(orcaPage)
@@ -182,55 +169,24 @@ test('a new chat starts as a room, and Chat or Room can be picked before the fir
   await waitForActivePaneHookDescriptor(orcaPage)
   await createTerminalTabFromMenu(orcaPage)
   await enableNativeChatSetting(orcaPage)
-  await showActivePaneAsNativeChat(orcaPage, 'claude', 'Claude')
-  const { tabId, paneKey, worktreeId } = await activeTerminal(orcaPage)
-  const chat = `tab:${tabId}`
-
-  // An old saved "Chat" default from before every chat started as a room no longer counts.
+  // An old saved "Chat" default from before a room was the only mode no longer counts.
   await orcaPage.evaluate(
     (key) => localStorage.setItem(key, JSON.stringify({ mode: 'chat', picked: true })),
     DEFAULT_KEY
   )
-  const trigger = orcaPage.locator('[data-chat-room-start]')
-  const folded = orcaPage.locator('[data-chat-room-folded]')
-  const empty = orcaPage.locator('[data-chat-room-cover="empty"]')
-  await expect(trigger).toBeVisible()
-  // Every new chat starts as a room: one with no message becomes a room by itself.
-  await expect(trigger).toHaveAttribute('data-chat-room-start', 'room')
+  // Read before it shows as a chat: the room it becomes moves focus as it lays out.
+  const { tabId, paneKey, worktreeId } = await activeTerminal(orcaPage)
+  const chat = `tab:${tabId}`
+  await showActivePaneAsNativeChat(orcaPage, 'claude', 'Claude')
   await expect.poll(() => isRoom(orcaPage, chat)).toBe(true)
   // A room with nothing open shows its right side, saying so, instead of folding it away.
-  await expect(empty).toHaveCount(1)
-  await expect(folded).toHaveCount(0)
-
-  const menu = orcaPage.locator('[data-chat-room-start-menu]')
-  const pick = async (name: RegExp): Promise<void> => {
-    await trigger.click()
-    await expect(menu).toBeVisible()
-    await menu.getByRole('menuitemradio', { name }).click()
-  }
+  await expect(orcaPage.locator('[data-chat-room-cover="empty"]')).toHaveCount(1)
+  await expect(orcaPage.locator('[data-chat-room-folded]')).toHaveCount(0)
   // The first terminal shares the chat's pane, so the room took a pane of its own beside it.
   await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(3)
-  await pick(/Chat/)
-  await expect.poll(() => isRoom(orcaPage, chat)).toBe(false)
-  await expect(trigger).toHaveAttribute('data-chat-room-start', 'chat')
-  await expect(folded).toHaveCount(0)
-  await expect(empty).toHaveCount(0)
-  // Back to Chat, the room's empty right side closes; the chat keeps its own pane.
-  await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(2)
+  // No switch in the prompt box: a chat is always a room.
+  await expect(orcaPage.locator('[data-chat-room-start]')).toHaveCount(0)
 
-  await trigger.click()
-  await expect(menu).toBeVisible()
-  // Let the menu's open animation finish, so the screenshot shows it fully drawn.
-  await menu.evaluate((element) =>
-    Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished))
-  )
-  await orcaPage.screenshot({ path: '/tmp/forca-step4-switch.png' })
-  await menu.getByRole('menuitemradio', { name: /Room/ }).click()
-  await expect.poll(() => isRoom(orcaPage, chat)).toBe(true)
-  await expect(trigger).toHaveAttribute('data-chat-room-start', 'room')
-  await expect(empty).toHaveCount(1)
-
-  // Once the chat has a message, the switch is gone; the room stays.
   const transcriptPath = path.join(mkdtempSync(path.join(tmpdir(), 'forca-start-')), 'chat.jsonl')
   writeFileSync(
     transcriptPath,
@@ -247,18 +203,15 @@ test('a new chat starts as a room, and Chat or Room can be picked before the fir
     transcriptPath
   })
   await expect(orcaPage.getByText('Working on it in this room.')).toBeVisible()
-  await expect(trigger).toHaveCount(0)
   expect(await isRoom(orcaPage, chat)).toBe(true)
-
-  // "Make it a chat" with nothing open on the right closes that empty side too.
-  await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(3)
+  // The room's ⋯ menu has no "Make it a chat".
   await orcaPage.locator(`[data-chat-room-menu="${chat}"]`).click()
-  await orcaPage.getByRole('menuitem', { name: 'Make it a chat' }).click()
-  await expect.poll(() => isRoom(orcaPage, chat)).toBe(false)
-  await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(2)
+  await expect(orcaPage.getByRole('menuitem', { name: 'Make it a chat' })).toHaveCount(0)
+  await orcaPage.keyboard.press('Escape')
+  await orcaPage.screenshot({ path: '/tmp/forca-room-only-new.png' })
 })
 
-test('a chat with 3 open tabs is offered a room once, and Undo turns it back', async ({
+test('a chat that already has messages becomes a room on screen, and its pages open beside it', async ({
   electronApp,
   orcaPage
 }) => {
@@ -267,13 +220,12 @@ test('a chat with 3 open tabs is offered a room once, and Undo turns it back', a
   try {
     const { tabId, terminalId, paneKey, worktreeId } = await activeTerminal(orcaPage)
     const chat = `tab:${tabId}`
-    // Pages the person opens from the chat; an agent's pages would make it a room at once.
     const asChat = { tabId, terminalId, key: chat }
-    const transcriptPath = path.join(mkdtempSync(path.join(tmpdir(), 'forca-offer-')), 'chat.jsonl')
+    const transcriptPath = path.join(mkdtempSync(path.join(tmpdir(), 'forca-old-')), 'chat.jsonl')
     writeFileSync(
       transcriptPath,
       claudeTranscriptLines({
-        sessionId: 'e2e-offer-session',
+        sessionId: 'e2e-old-session',
         userText: 'Look these up.',
         assistantText: 'I opened three pages.'
       })
@@ -282,56 +234,33 @@ test('a chat with 3 open tabs is offered a room once, and Undo turns it back', a
     await seedClaudeProviderSession(orcaPage, {
       paneKey,
       worktreeId,
-      sessionId: 'e2e-offer-session',
+      sessionId: 'e2e-old-session',
       transcriptPath
     })
     await toggleTerminalTabToChatView(orcaPage, { tabId: terminalId, worktreeId })
     await expect(orcaPage.getByText('I opened three pages.')).toBeVisible()
-    // A chat that already has messages keeps its mode under the Room default, and has no switch.
-    expect(await isRoom(orcaPage, chat)).toBe(false)
-    await expect(orcaPage.locator('[data-chat-room-start]')).toHaveCount(0)
+    // A chat with messages is a room too, once it is on screen.
+    await expect.poll(() => isRoom(orcaPage, chat)).toBe(true)
 
-    const offer = orcaPage.locator('[data-chat-room-offer]')
-    for (const name of ['one', 'two']) {
+    for (const name of ['one', 'two', 'three']) {
       await openPageFromChat(electronApp, orcaPage, worktreeId, asChat, `${base}/${name}`)
     }
     await orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), tabId)
-    await expect(orcaPage.locator('[data-chat-tab-chip]')).toHaveCount(2)
-    await expect(offer).toHaveCount(0)
-    // From 2 open tabs the chip row offers "Make it a room".
-    const chipLink = orcaPage.locator('[data-chat-room-open]:visible')
-    await expect(chipLink).toHaveText('Make it a room')
-
-    await openPageFromChat(electronApp, orcaPage, worktreeId, asChat, `${base}/three`)
-    await orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), tabId)
-    await expect(offer).toBeVisible()
-    await expect(offer).toContainText('This chat opened 3 pages. Keep them together in a room?')
-    // The offer asks; the chip row's link waits, so the action shows once.
-    await expect(chipLink).toHaveCount(0)
-    await orcaPage.screenshot({ path: '/tmp/forca-fix2-offer.png' })
-    const before = await placements(orcaPage, worktreeId)
-    const panesBefore = await groupCount(orcaPage, worktreeId)
-
-    await offer.getByRole('button', { name: 'Make it a room' }).click()
-    await expect.poll(() => isRoom(orcaPage, chat)).toBe(true)
-    const moved = orcaPage.locator('[data-chat-room-moved]')
-    await expect(moved).toContainText('Moved 3 tabs into this room')
-    await expect(offer).toHaveCount(0)
-    // The right strip keeps the order the pages were opened in.
+    // Its pages sit on the right, in the order they were opened; nothing hides behind the chat.
     await expect
       .poll(() => rightStripTitles(orcaPage, worktreeId))
       .toEqual(['Page ONE', 'Page TWO', 'Page THREE'])
-    await orcaPage.screenshot({ path: '/tmp/forca-step4-moved.png' })
+    // No chips at the chat's end and no offer to make it a room.
+    await expect(orcaPage.locator('[data-fleet-chat-tab-chips]')).toHaveCount(0)
+    await expect(orcaPage.locator('[data-chat-room-offer]')).toHaveCount(0)
 
-    await moved.getByRole('button', { name: 'Undo' }).click()
-    await expect.poll(() => isRoom(orcaPage, chat)).toBe(false)
-    await expect(moved).toHaveCount(0)
-    // Undo puts every tab back in its pane and place, and the room's side goes.
-    await expect.poll(() => placements(orcaPage, worktreeId)).toEqual(before)
-    await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(panesBefore)
-    // It asked once: back as a chat, the offer does not come again.
-    await expect(orcaPage.locator('[data-fleet-chat-tab-chips]')).toBeVisible()
-    await expect(offer).toHaveCount(0)
+    // A chat left as a plain chat by an older Forca turns back into a room while on screen.
+    await orcaPage.evaluate((key) => window.__forcaChatRooms?.setChatRoomMode(key, false), chat)
+    await expect.poll(() => isRoom(orcaPage, chat)).toBe(true)
+    await expect
+      .poll(() => rightStripTitles(orcaPage, worktreeId))
+      .toEqual(['Page ONE', 'Page TWO', 'Page THREE'])
+    await orcaPage.screenshot({ path: '/tmp/forca-room-only-old.png' })
   } finally {
     server.close()
   }
@@ -425,10 +354,10 @@ test('a new room beside a terminal pane leaves that pane alone, out of sight unt
     const ownStrip = orcaPage.locator(`[data-tab-group-strip-id="${own.pane}"]`)
     await expect(ownStrip.locator('[data-testid="sortable-tab"]')).toHaveCount(1)
 
-    // A new chat on the left starts as a room (the default).
+    // A new chat on the left is a room. Read its terminal first: the room moves focus as it lays out.
     await enableNativeChatSetting(orcaPage)
-    await showActivePaneAsNativeChat(orcaPage, 'claude', 'Claude')
     const { tabId } = await activeTerminal(orcaPage)
+    await showActivePaneAsNativeChat(orcaPage, 'claude', 'Claude')
     await expect.poll(() => isRoom(orcaPage, `tab:${tabId}`)).toBe(true)
     const { right } = await roomPanes(orcaPage, worktreeId)
 

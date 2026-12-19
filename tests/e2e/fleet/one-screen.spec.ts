@@ -59,8 +59,9 @@ test('the screen changes only on purpose: focus moving inside a room never drops
   const { worktreeId } = await waitForActivePaneHookDescriptor(orcaPage)
   await enableNativeChatSetting(orcaPage)
   await turnSpacesOn(orcaPage)
-  const chat = await makeChat(orcaPage, worktreeId, 'screen')
+  // The person's terminal first, then a chat sharing its pane (a chat is a room at once).
   await createTerminalTabFromMenu(orcaPage)
+  const chat = await makeChat(orcaPage, worktreeId, 'screen')
   const own = await orcaPage.evaluate(
     ({ id, chatTabId }) =>
       window.__store

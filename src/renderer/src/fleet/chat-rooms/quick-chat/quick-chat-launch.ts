@@ -13,7 +13,6 @@ import { createNonSecureContextUuid } from '../../../../../shared/identifiers/no
 import { liveTabTitle } from '../chat-chips-model'
 import { setChatRoomMode } from '../chat-room-actions'
 import { isPaneHiddenByScreen } from '../screen-state'
-import type { ChatRunMode } from '../chat-room-start-model'
 import { useChatRooms } from '../chat-room-store'
 import type { ChatKey } from '../tab-owner-model'
 import { chatKeyForTab } from '../tab-owner-resolve'
@@ -129,7 +128,6 @@ function whenNewChat(
 export type QuickChatStart = {
   worktreeId: string
   text: string
-  mode: ChatRunMode
   background: boolean
   /** Called with the new chat once it has its key, before its room lays out. */
   onStarted?: (chat: ChatKey, chatTabId: string) => void
@@ -145,12 +143,11 @@ function afterStart(
   tabId: string,
   from: QuickChatCameFrom | null
 ) {
-  const room = start.mode === 'room'
   // Forca fork: "Let it act" in the floating tab chat hands its tab to the new chat first.
   start.onStarted?.(chat, tabId)
   if (start.background) {
     // The room lays itself out when the person opens it (chat-room-watch).
-    useChatRooms.getState().setOn(chat, room)
+    useChatRooms.getState().setOn(chat, true)
     toast.message(
       translate('fleet.quickChat.startedInBackground', 'Started a new chat in the background'),
       {
@@ -162,11 +159,7 @@ function afterStart(
     )
     return
   }
-  if (room) {
-    setChatRoomMode(chat, true)
-  } else {
-    useChatRooms.getState().setOn(chat, false)
-  }
+  setChatRoomMode(chat, true)
   if (!from || from.tabId === tabId) {
     return
   }
@@ -225,7 +218,7 @@ function launch(start: QuickChatStart, agent: TuiAgent, from: QuickChatCameFrom 
 
 /**
  * Enter (or ⌥Enter) in the quick prompt: a new chat with the default agent, the text as its first
- * message, in the mode picked. With no text it opens an empty chat, as before.
+ * message, as a room. With no text it opens an empty chat, as before.
  */
 export function startQuickChat(start: QuickChatStart): void {
   const state = useAppStore.getState()

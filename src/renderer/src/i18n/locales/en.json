@@ -37156,23 +37156,6 @@
         "agentsCanType": "Agents can type",
         "group": "Shared with all rooms"
       },
-      "chips": {
-        "showBeside": "Show beside the chat",
-        "reopen": "Closed. Click to open it again",
-        "terminalGone": "Closed. Its terminal process has ended",
-        "cannotReopen": "Closed. This tab cannot open again",
-        "you": "you",
-        "close": "Close {{title}}",
-        "closeHint": "Close",
-        "region": "Tabs from this chat",
-        "fullCounts": "{{open}} open · {{closed}} closed",
-        "showFewer": "Show fewer",
-        "showAll": "Show all tabs",
-        "summary": "{{count}} tabs · {{open}} open",
-        "more": "+{{count}} more",
-        "openLabel": "{{title}}, open",
-        "closedLabel": "{{title}}, closed"
-      },
       "allTabs": {
         "title": "All tabs in this room",
         "search": "Find a tab in this room…",
@@ -37182,8 +37165,6 @@
       },
       "running": "Still running",
       "closeTab": "Close {{title}}",
-      "makeRoom": "Make it a room",
-      "makeChat": "Make it a chat",
       "room": {
         "hideTree": "Hide the tab tree",
         "showTree": "Show the tab tree",
@@ -37214,46 +37195,6 @@
         "terminals": "Terminals",
         "changes": "Changes",
         "files": "Files"
-      },
-      "start": {
-        "chat": "Chat",
-        "room": "Room",
-        "label": "Start as: {{mode}}",
-        "title": "Start this chat as",
-        "chatHint": "Just the chat. The tabs it opens show as chips at the end.",
-        "roomHint": "The chat on the left, the tabs it opens on the right."
-      },
-      "offer": {
-        "pages_one": "a page",
-        "pages_other": "{{count}} pages",
-        "terminals_one": "a terminal",
-        "terminals_other": "{{count}} terminals",
-        "changes_one": "a change view",
-        "changes_other": "{{count}} change views",
-        "files_one": "a file",
-        "files_other": "{{count}} files",
-        "question": "This chat opened {{tabs}}. Keep them together in a room?",
-        "decline": "Keep as chat",
-        "moved_one": "Moved {{count}} tab into this room",
-        "moved_other": "Moved {{count}} tabs into this room",
-        "undo": "Undo",
-        "dismiss": "Dismiss",
-        "pages": "{{count}} pages",
-        "terminals": "{{count}} terminals",
-        "changes": "{{count}} change views",
-        "files": "{{count}} files",
-        "moved": "Moved {{count}} tabs into this room"
-      },
-      "settings": {
-        "oneLine": "One line",
-        "fullList": "Full list",
-        "title": "Chats & rooms",
-        "offer": "Offer a room at 3 tabs",
-        "offerDescription": "Asks once, when a chat has opened 3 tabs.",
-        "searchBusy": "busy chat",
-        "chipsStyle": "List the chat's tabs at the end",
-        "chipsStyleDescription": "In a chat, the tabs it opened show under the last message.",
-        "searchChips": "chips"
       },
       "empty": {
         "title": "Nothing open yet",

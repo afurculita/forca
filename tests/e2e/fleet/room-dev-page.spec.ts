@@ -40,7 +40,7 @@ test('a dev-server page the agent opens joins its room as a flat tab, next to th
   try {
     await waitForSessionReady(orcaPage)
     await waitForActiveWorktree(orcaPage)
-    const chat = await startChat(orcaPage, 'chat')
+    const chat = await startChat(orcaPage)
     const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
     const env = {
       ...Object.fromEntries(

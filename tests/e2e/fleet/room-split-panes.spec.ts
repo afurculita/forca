@@ -29,7 +29,7 @@ test('a split room moves views between panes and closes a pane', async ({
   try {
     await waitForSessionReady(orcaPage)
     await waitForActiveWorktree(orcaPage)
-    const chat = await startChat(orcaPage, 'room')
+    const chat = await startChat(orcaPage)
     const key = `session:${chat.sessionId}`
     const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
     const env = {

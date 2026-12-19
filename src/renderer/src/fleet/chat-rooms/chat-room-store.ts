@@ -145,7 +145,3 @@ saved.connect(
   },
   (value) => useChatRooms.setState(value)
 )
-
-export function useIsChatRoom(chat: ChatKey | null): boolean {
-  return useChatRooms((s) => chat !== null && s.rooms[chat]?.on === true)
-}

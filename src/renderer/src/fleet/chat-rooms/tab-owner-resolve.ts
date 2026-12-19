@@ -142,12 +142,10 @@ const NATIVE_CHAT_PANE = '[data-structured-agent-session-overlay-tab-id]'
 const TERMINAL_CHAT_COVER = '.native-chat-pane-shell'
 const TERMINAL_PANE = '[data-terminal-tab-id]'
 const ACTIONABLE = 'a[href], button, [role="button"], [role="link"], [role="menuitem"]'
-// The chip list at a chat's end (ChatTabChips.tsx) links the tabs it opens itself.
-const CHAT_TAB_CHIPS = '[data-fleet-chat-tab-chips]'
 
 /** The tab of the chat a click landed in, when it hit a link or button there. */
 export function chatTabIdAtClick(target: Element): string | null {
-  if (!target.closest(ACTIONABLE) || target.closest(CHAT_TAB_CHIPS)) {
+  if (!target.closest(ACTIONABLE)) {
     return null
   }
   const nativePane = target.closest(NATIVE_CHAT_PANE)

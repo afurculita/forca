@@ -10,6 +10,10 @@ Decisions (user, 2026-12-13):
 - The line between the chat and the right side can be dragged.
 - A space is one project (2026-12-13). Replaced 2026-12-14: a space has its own folder plus any
   number of folders and git repos. See `fleet/plans/space-folders.md`.
+- **Decided 2026-12-19: a room is the only mode for a chat.** Every chat is a room, new or old;
+  an older chat becomes one when it comes on screen. The Chat/Room switch, "Make it a chat", the
+  offer at 3 tabs, the chips at a chat's end and the Chats & rooms settings group are gone. The
+  parts below about Chat mode are kept as history.
 - New chats start as Chat until rooms are built and checked (end of step 4). Then the default
   becomes Room (2026-12-13). Done 2026-12-14: step 4 was checked and the built-in default is now
   Room. People who picked a default keep their pick. Changed 2026-12-19: every new chat starts
@@ -137,7 +141,7 @@ Use these three words the same way everywhere (UI, settings, docs):
    - Use `setTabGroupSplitRatio`; don't build a second splitter.
 6. **Next and previous.** In a room, `⌃Tab` and `⌃⇧Tab` step through the right side's tabs.
    Outside rooms they do what they do today.
-7. **Leaving a room.** "Make it a chat" sits in the chat's ⋯ menu. The tabs stay open, and
+7. **Leaving a room.** (Removed 2026-12-19: a chat cannot leave its room.) "Make it a chat" sat in the chat's ⋯ menu. The tabs stay open, and
    the chips list them again.
 
 How to build it: use the real tab groups. Don't draw a separate view, because browser pages must
@@ -148,7 +152,7 @@ keep their webviews.
 - The right group's strip shows only the tabs owned by the chat in view.
 - When you switch rooms, the right group switches its current tab to the one that room used last.
 
-### 3. Chats (not rooms): chips at the end
+### 3. Chats (not rooms): chips at the end (removed 2026-12-19: every chat is a room)
 
 1. A list at the end of the transcript shows every tab this chat opened. That includes tabs you
    opened from it; those are marked "you".
@@ -165,7 +169,7 @@ keep their webviews.
    (2026-12-15). Clicking one shows it where it is. The chat you are in shows as active in the
    space's Chats list.
 
-### 4. Starting a chat: Chat or Room
+### 4. Starting a chat: Chat or Room (removed 2026-12-19: every chat is a room)
 
 1. **A switch in the prompt box**, next to the model picker: "Chat ▾" or "Room ▾".
    - It starts on your default, which you set in Settings. The default is Room (it was Chat until

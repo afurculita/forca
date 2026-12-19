@@ -12,7 +12,7 @@ import { selectChatRoomTab } from './chat-room-actions'
 import { roomTabSection, type ChatRoomView } from './chat-room-model'
 import { useTabRunning } from './chat-room-status'
 import { useChatRooms } from './chat-room-store'
-import { KIND_ICONS } from './ChatTabChip'
+import { KIND_ICONS } from './tab-kind-icons'
 import {
   layoutRoomMap,
   roomMapItems,

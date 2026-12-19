@@ -22,7 +22,6 @@ import { buildFleetWorkspacesSettingsSection } from '@/fleet/spaces/settings/wor
 import { buildFleetLinksSettingsSection } from '@/fleet/link-routing/settings/links-settings-search'
 import { buildFleetVideoSettingsSection } from '@/fleet/video/settings/video-settings-search'
 import { buildFleetCommandBoxSettingsSection } from '@/fleet/command-box/settings/command-box-settings-search'
-import { getChatRoomsSettingsSearchEntries } from '@/fleet/chat-rooms/settings/chat-rooms-settings-search'
 // Forca fork: Tab chat.
 import { getTabChatSettingsSearchEntries } from '@/fleet/tab-chat/settings/tab-chat-settings-search'
 
@@ -83,7 +82,6 @@ export function buildInterfaceSettingsSections(
         getChatPermissionSearchEntry(typedChatPermissions),
         ...getChatAppearanceSearchEntries(t),
         ...getChatTurnActivitySearchEntries(t),
-        ...getChatRoomsSettingsSearchEntries(t), // Forca fork: Chats & rooms.
         ...getTabChatSettingsSearchEntries(t), // Forca fork: Tab chat.
         ...getChatBehaviorSearchEntries(t).filter(
           (entry) => hostQueuesMessages || entry.targetSectionId !== 'chat-queue-follow-ups'

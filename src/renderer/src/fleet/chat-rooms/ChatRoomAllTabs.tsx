@@ -16,7 +16,7 @@ import {
 } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import { useTabRunning } from './chat-room-status'
-import { KIND_ICONS } from './ChatTabChip'
+import { KIND_ICONS } from './tab-kind-icons'
 import { ChatRoomNewButtons } from './ChatRoomNewButtons'
 import { ROOM_FOCUS_RING } from './ChatRoomHeaderControls'
 import { useRoomSectionLabels } from './use-room-section-labels'

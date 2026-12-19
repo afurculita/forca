@@ -264,15 +264,6 @@ export function setChatRoomMode(chat: ChatKey, on: boolean): void {
   }
 }
 
-/** "Make it a room" from inside a chat. */
-export function openChatAsRoom(worktreeId: string, chatTabId: string): void {
-  const tab = findTab(useAppStore.getState(), worktreeId, chatTabId)
-  const chat = tab ? chatKeyForTab(tab) : null
-  if (chat) {
-    setChatRoomMode(chat, true)
-  }
-}
-
 /** Shows a room's tab from the tree: the room comes on screen first when it is not. */
 export function selectChatRoomTab(worktreeId: string, chatTabId: string, tabId: string): void {
   const state = useAppStore.getState()

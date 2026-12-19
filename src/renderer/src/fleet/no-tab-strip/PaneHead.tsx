@@ -9,7 +9,7 @@ import { CollapsedSidebarHeaderSpacer } from '@/app-shell/chrome/CollapsedSideba
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { liveTabTitle } from '../chat-rooms/chat-chips-model'
 import { useTabRunning } from '../chat-rooms/chat-room-status'
-import { KIND_ICONS } from '../chat-rooms/ChatTabChip'
+import { KIND_ICONS } from '../chat-rooms/tab-kind-icons'
 import { closeTabWithSharedToast } from '../chat-rooms/shared-tab-close'
 import { TabIcon } from '../browser/sidebar-tabs/PageIcon'
 import { openStartBox, useStartBox } from '../start-box/start-box-store'
