@@ -51,7 +51,9 @@ function boundsForMode(next: MiniPlayerMode): Box {
 function setOnTop(win: BrowserWindow, on: boolean): void {
   // 'floating' keeps it over other apps' windows, like Chromium's own video window.
   win.setAlwaysOnTop(on, 'floating')
-  win.setVisibleOnAllWorkspaces(on, { visibleOnFullScreen: true })
+  // skipTransformProcessType: without it, Electron briefly turns Forca into a
+  // background app on the Mac, so macOS hands focus to another app (like Mail).
+  win.setVisibleOnAllWorkspaces(on, { visibleOnFullScreen: true, skipTransformProcessType: true })
 }
 
 function followVideoWindow(win: BrowserWindow): void {
