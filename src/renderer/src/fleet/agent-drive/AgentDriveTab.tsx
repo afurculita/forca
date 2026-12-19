@@ -51,7 +51,7 @@ export function FleetAgentDriveTabIcon({ drive }: { drive: AgentDrive }): React.
   )
 }
 
-/** What the tab says now, in plain words. */
+/** What the agent is doing on the page now, in plain words (the overview and spoken label). */
 export function useAgentDriveLine(drive: AgentDrive, title: string): string {
   const t = useTranslate()
   switch (drive.state) {
@@ -66,7 +66,11 @@ export function useAgentDriveLine(drive: AgentDrive, title: string): string {
   }
 }
 
-/** The tab's label while an agent drives it: "Claude · clicking", the verb sliding in. */
+/**
+ * The tab's label while an agent drives it: the page's own title, the same words as its sidebar
+ * row. Who drives it and what it is doing show on the icon (face, ring, state badge) and in the
+ * spoken label, never in place of the name (FOR-461).
+ */
 export function FleetAgentDriveTabLabel({
   drive,
   title,
@@ -80,6 +84,7 @@ export function FleetAgentDriveTabLabel({
   const line = useAgentDriveLine(drive, title)
   return (
     <span
+      data-fleet-agent-drive-label=""
       className={`${className} mr-1`}
       aria-label={t('fleet.agentDrive.tab.aria', '{{name}} is using {{title}}: {{line}}', {
         name: drive.name,
@@ -87,11 +92,7 @@ export function FleetAgentDriveTabLabel({
         line
       })}
     >
-      <span className="font-medium">{drive.name}</span>
-      <span className="opacity-60"> · </span>
-      <span key={line} className="orca-agent-drive-tick">
-        {line}
-      </span>
+      {title}
     </span>
   )
 }

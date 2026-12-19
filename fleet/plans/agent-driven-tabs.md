@@ -8,7 +8,9 @@ controls always open in a room with its chat.
 ## What it does
 
 1. **Tab (designs 1 and 2).** While an agent drives a page, its tab shows the agent's face instead
-   of the site icon, a light that runs around the tab's edge, and a live line: `Claude · clicking`.
+   of the site icon and a light that runs around the tab's edge. The tab keeps the page's title;
+   the state shows as a small badge on the icon (changed 2026-12-19 after blind study 2: a live
+   line like `Claude · clicking` in place of the title hid which page was which).
    The colour says the state:
    - working: the app's agent colour, light running;
    - needs you (the chat is blocked or waiting): amber, light running fast, "needs you";

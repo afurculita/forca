@@ -1,43 +1,57 @@
 import { createContext, useContext, useMemo } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useRoomTabAiTitles } from '../tab-titles/use-room-tab-ai-titles'
+import { liveTabTitle } from './chat-chips-model'
 import { workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
 import { isNewAgentTab } from './use-room-tree-rows'
+import {
+  roomSlotTabs,
+  roomTabSlotMap,
+  type RoomTabSlot,
+  type SlotItem
+} from './room-tab-slots-model'
 import './room-tabs.css'
-
-/** A strip slot in a room's right-side pane: the room tab it holds and whether it is new. */
-export type RoomTabSlot = { tabId: string; isNew: boolean }
 
 /** Strip slot ids (visible ids) of the room tabs in the strip drawn below. */
 export const RoomTabSlotsContext = createContext<ReadonlyMap<string, RoomTabSlot> | null>(null)
 
 /**
- * Forca fork: the slots of a room pane's tab row, so each tab can carry its room tab id and the
- * blue "new, an agent opened it" dot, like its sidebar row (fleet/plans/simple-screens.md). Null
- * outside a room's right-side pane.
+ * Forca fork: the slots of a room pane's tab row, so each tab can carry its room tab id, the blue
+ * "new, an agent opened it" dot and the name its sidebar row shows (fleet/plans/simple-screens.md,
+ * FOR-461). Null outside a room's right-side pane.
  */
 export function useRoomTabSlots(
   worktreeId: string,
   inRoomPane: boolean,
-  items: readonly { id: string; unifiedTabId: string }[]
+  items: readonly SlotItem[]
 ): ReadonlyMap<string, RoomTabSlot> | null {
   const owners = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId))
   const tabs = useAppStoreKey('unifiedTabsByWorktree', (all) => all[worktreeId])
+  const pages = useAppStoreKey('browserTabsByWorktree', (all) => all[worktreeId])
+  const roomTabs = useMemo(
+    () => (inRoomPane ? roomSlotTabs(items, tabs) : []),
+    [inRoomPane, items, tabs]
+  )
+  // The same names the sidebar rows ask for (ChatRoomTree.tsx), so a tab and its row match.
+  const names = useRoomTabAiTitles(worktreeId, roomTabs, pages, (tab) => liveTabTitle(tab, pages))
   return useMemo(() => {
     if (!inRoomPane) {
       return null
     }
-    const byId = new Map((tabs ?? []).map((tab) => [tab.id, tab]))
-    return new Map(
-      items.map((item) => {
-        const tab = byId.get(item.unifiedTabId)
-        return [item.id, { tabId: item.unifiedTabId, isNew: !!tab && isNewAgentTab(owners, tab) }]
-      })
-    )
-  }, [inRoomPane, items, owners, tabs])
+    return roomTabSlotMap(items, roomTabs, (tab) => isNewAgentTab(owners, tab), names)
+  }, [inRoomPane, items, names, owners, roomTabs])
 }
 
 /** The room tab a strip slot holds, or undefined outside a room pane. */
 export function useRoomTabSlot(slotId: string): RoomTabSlot | undefined {
   return useContext(RoomTabSlotsContext)?.get(slotId)
+}
+
+/**
+ * Forca fork: the name a room tab shows instead of its own label: the short AI name its sidebar
+ * row shows. Undefined outside a room pane or when the row shows the tab's own title.
+ */
+export function useRoomTabName(slotId: string): string | undefined {
+  return useContext(RoomTabSlotsContext)?.get(slotId)?.name
 }

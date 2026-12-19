@@ -140,4 +140,44 @@ describe('the tabs on screen now', () => {
     })
     expect(shown).toEqual(['chat', 'page', 'term', 'mine2'])
   })
+
+  it('leave out another chat’s tab selected on the right side (FOR-463)', () => {
+    // A new chat B on the left: the right pane still has chat A's page selected, but draws none
+    // of it (the side folds). Shared tabs and B's own still count.
+    const chatB = { ...room, chat: 'tab:b' as const }
+    const owners = { links: { page: { chat: 'tab:a' as const } }, shared: {} }
+    const screenB = { kind: 'room', chat: 'tab:b' } as const
+    expect(
+      onScreenTabIds({ ...base, room: chatB, screen: screenB, owners, hidden: new Set(['R2']) })
+    ).toEqual(['chat'])
+    expect(
+      onScreenTabIds({
+        ...base,
+        room: chatB,
+        screen: screenB,
+        owners: { ...owners, shared: { page: true } },
+        hidden: new Set(['R2'])
+      })
+    ).toEqual(['chat', 'page'])
+    expect(onScreenTabIds({ ...base, screen: roomA, owners })).toEqual(['chat', 'page', 'term'])
+  })
+
+  it('are only the pane of an own thing shown alone (FOR-462)', () => {
+    const twoOwn = {
+      ...state,
+      layoutByWorktree: {
+        [W]: split(split(leaf('own'), leaf('own2')), split(leaf('L'), split(leaf('R'), leaf('R2'))))
+      },
+      groupsByWorktree: {
+        [W]: [...state.groupsByWorktree[W], group('own2', 'docs', ['docs'])]
+      },
+      unifiedTabsByWorktree: { [W]: [...state.unifiedTabsByWorktree[W], tab('docs', 'own2')] }
+    }
+    const alone = { kind: 'own', shown: ['own'] } as const
+    expect(onScreenTabIds({ ...base, state: twoOwn, screen: alone })).toEqual(['mine'])
+    expect(onScreenTabIds({ ...base, state: twoOwn, screen: { kind: 'own' } })).toEqual([
+      'mine',
+      'docs'
+    ])
+  })
 })

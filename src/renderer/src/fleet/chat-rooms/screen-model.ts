@@ -4,10 +4,18 @@ import { isChatKey, type ChatKey } from './tab-owner-model'
 // The screen changes only when the person asks: a sidebar row, a chat row, a key, Back/Forward,
 // or opening something. Focus moving between panes that are both on screen never changes it.
 
-/** The person's own things: their panes, with the room's panes out of sight. */
-export type OwnScreen = { kind: 'own' }
+/**
+ * The person's own things: their panes, with the room's panes out of sight. `shown`: the own panes
+ * drawn. A click on a row in Tabs shows that thing alone (simple-screens.md, "What a click does"),
+ * so it holds that one pane; a pane the person splits off later joins it. Without it, every own
+ * pane is drawn.
+ */
+export type OwnScreen = { kind: 'own'; shown?: readonly string[] }
 
-/** One room: its parent on the left and its right side, filling the window. */
+/**
+ * The chat in the room panes' left pane, filling the window: a room (its parent on the left and its
+ * right side), or a plain chat, which shows alone while it has nothing on the right.
+ */
 export type RoomScreen = { kind: 'room'; chat: ChatKey }
 
 /**
@@ -22,7 +30,7 @@ export const OWN_SCREEN: OwnScreen = { kind: 'own' }
 
 /** Where things sit in a workspace now. */
 export type ScreenPanes = {
-  /** The room chat in the room's left pane, or null when that pane shows no room. */
+  /** The chat in the room's left pane (a room or a plain chat), or null when it shows none. */
   roomChat: ChatKey | null
   /** The room's panes: its left pane first, then every pane on its right side. */
   roomPanes: readonly string[]
@@ -57,9 +65,34 @@ export function ownPanes(panes: ScreenPanes): string[] {
   return panes.allPanes.filter((id) => !panes.roomPanes.includes(id))
 }
 
+/**
+ * The own panes an own screen draws when it names them, or null (every own pane, or not an own
+ * screen). Panes that closed or became the room's drop out; with none left, every own pane shows.
+ */
+export function ownPanesShown(screen: Screen, panes: ScreenPanes): string[] | null {
+  if (screen.kind !== 'own' || !screen.shown) {
+    return null
+  }
+  const live = screen.shown.filter(
+    (id) => panes.allPanes.includes(id) && !panes.roomPanes.includes(id)
+  )
+  return live.length > 0 ? live : null
+}
+
+/**
+ * A screen that can show something other than every pane in a workspace with no room panes: a
+ * split, or one own thing alone. The screen watch keeps following such workspaces.
+ */
+export function needsWatchWithoutRoom(screen: Screen | undefined): boolean {
+  return screen?.kind === 'split' || (screen?.kind === 'own' && !!screen.shown)
+}
+
 export function screenDrawing(screen: Screen, panes: ScreenPanes): ScreenDrawing {
   if (screen.kind === 'split') {
     return 'split'
+  }
+  if (ownPanesShown(screen, panes)) {
+    return 'own'
   }
   if (!panes.roomChat) {
     return 'all'
@@ -83,9 +116,11 @@ export function isPaneOnScreen(screen: Screen, panes: ScreenPanes, groupId: stri
   if (drawing === 'all') {
     return true
   }
-  return drawing === 'room'
-    ? (panes.roomRegion ?? panes.roomPanes).includes(groupId)
-    : !panes.roomPanes.includes(groupId)
+  if (drawing === 'room') {
+    return (panes.roomRegion ?? panes.roomPanes).includes(groupId)
+  }
+  const shown = ownPanesShown(screen, panes)
+  return shown ? shown.includes(groupId) : !panes.roomPanes.includes(groupId)
 }
 
 export function sameScreen(a: Screen, b: Screen): boolean {
@@ -98,22 +133,34 @@ export function sameScreen(a: Screen, b: Screen): boolean {
   if (a.kind === 'split' && b.kind === 'split') {
     return a.id === b.id
   }
-  return true
+  return a.kind === 'own' && b.kind === 'own' ? samePanes(a.shown, b.shown) : true
+}
+
+function samePanes(a: readonly string[] | undefined, b: readonly string[] | undefined): boolean {
+  return a === b || (!!a && !!b && a.length === b.length && a.every((id, i) => id === b[i]))
 }
 
 /**
  * The person went to a pane on purpose (a sidebar row, a chat row, a key, Back/Forward). A pane on
  * screen keeps the screen as it is. A split stays for its room's panes and its own things' tabs
- * (`tabId`, the tab they went to): another tab in an own thing's pane is not a part, so it shows
- * the person's own panes. A pane out of sight brings its side: the room for the room's panes, the
- * person's own panes for anything else.
+ * (`tabId`, the tab they went to). A pane out of sight brings its side: the room for the room's
+ * panes; for anything else, that own thing alone, across the whole screen (FOR-462). So a thing
+ * that is not a part of the split on screen (even one in a part's pane) shows alone, and so does a
+ * part of a saved split that is not on screen: the split's row on the shelf brings the split back.
  */
 export function screenAfterVisit(
   screen: Screen,
   panes: ScreenPanes,
   groupId: string,
-  tabId?: string
+  tabId?: string,
+  opts: { alone?: boolean } = {}
 ): Screen {
+  // `alone`: a chat the person just started (the Start box) takes the whole screen (FOR-463).
+  if (opts.alone) {
+    return panes.roomChat && panes.roomPanes.includes(groupId)
+      ? { kind: 'room', chat: panes.roomChat }
+      : { kind: 'own', shown: [groupId] }
+  }
   if (screen.kind === 'split' && panes.split && tabId) {
     const { roomPanes, tabs } = panes.split
     if (roomPanes.includes(groupId) || tabs.some((tab) => tab.tabId === tabId)) {
@@ -125,7 +172,27 @@ export function screenAfterVisit(
   if (panes.roomChat && panes.roomPanes.includes(groupId)) {
     return { kind: 'room', chat: panes.roomChat }
   }
-  return OWN_SCREEN
+  return panes.allPanes.includes(groupId) ? { kind: 'own', shown: [groupId] } : OWN_SCREEN
+}
+
+/**
+ * Own panes new since `before` (the layout's panes before this change) join an own screen that
+ * names its panes: the person split a pane off one on screen (a row dropped on a pane's edge), so
+ * both halves show. New room panes and the first load change nothing.
+ */
+export function screenWithNewPanes(
+  screen: Screen,
+  panes: ScreenPanes,
+  before: readonly string[] | undefined
+): Screen {
+  if (screen.kind !== 'own' || !screen.shown || !before || before.length === 0) {
+    return screen
+  }
+  const shown = screen.shown
+  const added = panes.allPanes.filter(
+    (id) => !before.includes(id) && !panes.roomPanes.includes(id) && !shown.includes(id)
+  )
+  return added.length > 0 ? { kind: 'own', shown: [...shown, ...added] } : screen
 }
 
 /** A workspace with nothing saved yet: the side the focus is on. */
@@ -218,7 +285,11 @@ function parseOne(raw: unknown): OwnScreen | RoomScreen | null {
     return null
   }
   if (raw.kind === 'own') {
-    return OWN_SCREEN
+    const shown =
+      'shown' in raw && Array.isArray(raw.shown)
+        ? raw.shown.filter((id): id is string => typeof id === 'string' && id.length > 0)
+        : []
+    return shown.length > 0 ? { kind: 'own', shown } : OWN_SCREEN
   }
   return raw.kind === 'room' && 'chat' in raw && isChatKey(raw.chat)
     ? { kind: 'room', chat: raw.chat }

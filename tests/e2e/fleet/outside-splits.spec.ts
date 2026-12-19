@@ -214,3 +214,82 @@ test('outside splits: Beside, ⌥-click and screen edges, a room part, four at m
     close()
   }
 })
+
+test('a thing that is not a part shows alone; the split stays on the shelf (FOR-462)', async ({
+  electronApp,
+  orcaPage
+}) => {
+  // Why: each part waits for main to move tabs into their own panes.
+  test.setTimeout(180_000)
+  await waitForSessionReady(orcaPage)
+  const wt = await waitForActiveWorktree(orcaPage)
+  const { terminal, close } = await agentTools(electronApp, orcaPage, wt)
+  try {
+    // The person's own things, all in one pane: db shell, staging and docs.
+    const db = await terminal('db shell', {})
+    const staging = await terminal('staging', {})
+    const docs = await terminal('docs', {})
+    const tabsRow = (id: string) => orcaPage.locator(`[data-forca-workspace-open-tab="${id}"]`)
+    await expect(tabsRow(docs)).toBeVisible(T)
+
+    // A split "staging | docs": click staging, ⌥-click docs. Docs gets a pane of its own.
+    await tabsRow(staging).click()
+    await tabsRow(docs).click({ modifiers: ['Alt'] })
+    const cards = orcaPage.locator('[data-outside-split-card]')
+    await expect(cards).toHaveCount(2, T)
+    const splitId = await splitOnScreen(orcaPage, wt)
+    expect(splitId).not.toBeNull()
+    const shelfRow = orcaPage.locator(`[data-side-by-side-row="${splitId}"]`)
+    await expect(shelfRow).toHaveAttribute('data-side-by-side-on', '', T)
+    const stagingPane = await groupOf(orcaPage, wt, staging)
+    const docsPane = await groupOf(orcaPage, wt, docs)
+    expect(await groupOf(orcaPage, wt, db)).toBe(stagingPane)
+    expect(docsPane).not.toBe(stagingPane)
+    const body = (pane: string) => orcaPage.locator(`[data-tab-group-body-id="${pane}"]`)
+
+    // db shell is not a part (it only shares staging's pane): it shows alone, across the screen.
+    await tabsRow(db).click()
+    await expect(cards).toHaveCount(0, T)
+    await expect(body(stagingPane)).toHaveCount(1, T)
+    await expect(body(docsPane)).toHaveCount(0, T)
+    await expect
+      .poll(() =>
+        orcaPage.evaluate(
+          ({ wt, pane }) =>
+            window.__store!.getState().groupsByWorktree[wt]?.find((g) => g.id === pane)
+              ?.activeTabId,
+          { wt, pane: stagingPane }
+        )
+      )
+      .toBe(db)
+    expect(await splitOnScreen(orcaPage, wt)).toBeNull()
+    // The split stays saved on the shelf, no longer highlighted. Only db shell's row is lit.
+    expect(await savedSplits(orcaPage, wt)).toEqual([
+      [
+        { kind: 'tab', tabId: staging },
+        { kind: 'tab', tabId: docs }
+      ]
+    ])
+    await expect(shelfRow).toBeVisible()
+    await expect(shelfRow).not.toHaveAttribute('data-side-by-side-on', '', T)
+    await expect(shelfRow).not.toHaveAttribute('data-forca-active-glass', 'true')
+    await expect(tabsRow(db).first()).toHaveAttribute('data-forca-active-glass', 'true', T)
+    await expect(tabsRow(docs).first()).not.toHaveAttribute('data-forca-active-glass', 'true')
+    await orcaPage.screenshot({ path: '/tmp/forca-split-not-a-part.png' })
+
+    // A part of the saved split, clicked while that split is not on screen, also shows alone.
+    await tabsRow(docs).click()
+    await expect(body(docsPane)).toHaveCount(1, T)
+    await expect(body(stagingPane)).toHaveCount(0, T)
+    await expect(cards).toHaveCount(0)
+    await expect(shelfRow).not.toHaveAttribute('data-side-by-side-on', '')
+
+    // The shelf row brings the split back, highlighted.
+    await shelfRow.click()
+    await expect(cards).toHaveCount(2, T)
+    await expect(shelfRow).toHaveAttribute('data-side-by-side-on', '', T)
+    expect(await splitOnScreen(orcaPage, wt)).toBe(splitId)
+  } finally {
+    close()
+  }
+})

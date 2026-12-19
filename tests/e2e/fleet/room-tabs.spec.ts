@@ -73,8 +73,17 @@ test("a room's things are tabs, and its sidebar rows match them", async ({
       tree
         .locator('[data-chat-room-tree-row]')
         .evaluateAll((rows) => rows.map((entry) => entry.getAttribute('data-chat-room-tree-row')))
+    const expectTabNamedLikeRow = async (id: string, title: string): Promise<void> => {
+      await expect(roomTab(strip, id)).toContainText(title, T)
+      await expect(roomTab(strip, id)).not.toContainText('·')
+      await expect(row(id)).toContainText(title, T)
+    }
     // The rows are flat and in the tab row's order.
     await expect.poll(rowIds, T).toEqual(await roomTabIds(strip))
+    // Each page tab says what its sidebar row says: the page's title, never the agent or its state
+    // ("Claude · done") in its place (FOR-461).
+    await expectTabNamedLikeRow(served, 'Page /served')
+    await expectTabNamedLikeRow(docs, 'Page /docs')
 
     // A row selects its tab; a tab lights its row. One row is lit at a time per pane.
     await row(terminal).click()
@@ -94,6 +103,7 @@ test("a room's things are tabs, and its sidebar rows match them", async ({
     await expect(selectedRoomTab(strip, docs)).toBeVisible()
     await expect.poll(async () => (await roomTabIds(strip)).at(-1), T).toBe(later)
     await expect.poll(rowIds, T).toEqual(await roomTabIds(strip))
+    await expectTabNamedLikeRow(later, 'Page /later')
     await orcaPage.screenshot({ path: '/tmp/forca-room-tabs.png' })
     // Looking at it takes the dot away from both.
     await roomTab(strip, later).click()
@@ -112,6 +122,7 @@ test("a room's things are tabs, and its sidebar rows match them", async ({
     await dragRowTo(orcaPage, row(terminal), orcaPage.locator(`[data-room-pane-drop="${bottom}"]`))
     await expect(selectedRoomTab(roomTabRow(orcaPage, bottom), terminal)).toBeVisible(T)
     await expect(tree.locator('[data-chat-room-tree-pane]')).toHaveCount(2, T)
+    await expect(tree.locator('[data-chat-room-part-break="2"]')).toHaveText('Part 2')
     await expect(
       tree.locator('[data-chat-room-tree-pane="1"] [data-chat-room-tree-row]')
     ).toHaveCount(1)

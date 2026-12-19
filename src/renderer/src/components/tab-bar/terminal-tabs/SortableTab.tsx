@@ -43,6 +43,8 @@ import {
   LazySortableTabContextMenu
 } from './sortable-tab-lazy-surfaces'
 import { ChatTaskKey } from '@/fleet/trackers/sidebar/ChatTaskKey'
+// Forca fork: a room tab shows the name its sidebar row shows (FOR-461).
+import { useRoomTabName } from '@/fleet/chat-rooms/room-tab-slots'
 
 export default function SortableTab({
   tab,
@@ -112,7 +114,10 @@ export default function SortableTab({
   const shellForIcon = tab.shellOverride
 
   // Why: with a provider icon shown, strip the agent's own leading glyph so the tab doesn't show two icons for one agent.
+  // Forca fork: in a room pane, the short AI name its sidebar row shows (FOR-461).
+  const roomName = useRoomTabName(tab.id)
   const displayTitle =
+    roomName ??
     tab.customTitle ??
     (tabAgent && !titleIsUserNamed ? stripLeadingAgentTitleDecoration(tab.title) : tab.title)
 
