@@ -148,6 +148,10 @@ export function openMiniPlayer(next: MiniPlayerMode): void {
   })
   const ownPlacer = createMiniPlacer(win, windowId(win), (side) => {
     videoSide = side
+    // Joined to the video, the bar's shadow would fall on the video as a dark strip.
+    if (!win.isDestroyed()) {
+      win.setHasShadow(side === null)
+    }
     publish()
   })
   placer = ownPlacer
