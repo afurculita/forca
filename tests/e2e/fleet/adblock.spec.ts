@@ -231,7 +231,12 @@ test('blocks, hides and runs page scripts, and the shield turns it off for a sit
     'data-adblock-level',
     'aggressive'
   )
-  await orcaPage.evaluate(() => window.__store!.getState().closeSettingsPage())
+  // Settings opens as a tab (FOR-429); Back to app closes it and shows the page again.
+  await orcaPage
+    .locator('[data-forca-page-tab="settings"]')
+    .getByRole('button', { name: /Back to app/ })
+    .first()
+    .click()
 
   await inPage(orcaPage, 'location.reload()')
   await expect
