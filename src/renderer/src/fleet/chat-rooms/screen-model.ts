@@ -250,7 +250,7 @@ export function focusBackOnScreen(
   return panes.allPanes.find((id) => isPaneOnScreen(screen, panes, id)) ?? null
 }
 
-type StampedTab = { id: string; groupId: string; lastFocusedAt?: number }
+type StampedTab = { id: string; groupId: string; lastFocusedAt?: number; contentType?: string }
 
 /**
  * The tab the person just went to: activating a tab on purpose stamps its focus time, while
@@ -278,6 +278,47 @@ export function freshlyVisitedTab(
     }
   }
   return found
+}
+
+/** How long a chat tab added without focus still counts as just started when focus comes. */
+export const CHAT_START_WINDOW_MS = 2000
+
+/**
+ * A chat the person just started (the Start box): a chat tab new in this change that is the tab
+ * they went to, or one added without focus moments before (the Start box adds the tab, then
+ * focuses it in the next change). `pending` keeps those added without focus, by when; this
+ * updates it. Null otherwise, and for a chat an agent or a restore adds without going to it.
+ */
+export function chatStarted(
+  pending: Map<string, number>,
+  before: readonly StampedTab[] | undefined,
+  now: readonly StampedTab[] | undefined,
+  at: number
+): string | null {
+  for (const [id, added] of pending) {
+    if (at - added > CHAT_START_WINDOW_MS) {
+      pending.delete(id)
+    }
+  }
+  if (!before || before.length === 0 || !now) {
+    return null
+  }
+  const isNew = (tab: StampedTab): boolean =>
+    tab.contentType === 'agent-session' && !before.some((entry) => entry.id === tab.id)
+  for (const tab of now) {
+    if (isNew(tab) && tab.lastFocusedAt === undefined) {
+      pending.set(tab.id, at)
+    }
+  }
+  const visited = freshlyVisitedTab(before, now)
+  if (!visited || visited.contentType !== 'agent-session') {
+    return null
+  }
+  if (isNew(visited) || pending.has(visited.id)) {
+    pending.delete(visited.id)
+    return visited.id
+  }
+  return null
 }
 
 function parseOne(raw: unknown): OwnScreen | RoomScreen | null {

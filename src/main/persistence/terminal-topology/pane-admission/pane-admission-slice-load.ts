@@ -140,14 +140,16 @@ export function loadPaneCommandSlice(
 export function loadPaneCommandLayout(
   hostId: WorkspaceSessionPartitionId,
   session: WorkspaceSessionState,
-  ids: PaneCommandIds
+  ids: PaneCommandIds,
+  // Forca fork: held views (empty split groups) join the load, so a new tab can target one.
+  context: WorkspaceLayoutLoadContext = nameBasedLoadContext()
 ): { loaded: LoadedWorkspaceLayout; slice?: WorkspaceSessionState } {
-  const sliced = loadPaneCommandSlice(hostId, session, ids, nameBasedLoadContext())
+  const sliced = loadPaneCommandSlice(hostId, session, ids, context)
   if (sliced) {
     return sliced
   }
   recordLayoutFallback('pane_admission.slice_fallback')
   return {
-    loaded: loadWorkspaceLayoutWithoutReport(hostId, session, nameBasedLoadContext())
+    loaded: loadWorkspaceLayoutWithoutReport(hostId, session, context)
   }
 }

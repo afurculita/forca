@@ -166,7 +166,6 @@ test('a new chat from the Start box takes the whole screen, with no stale highli
     const b = await startChat(orcaPage, wt, 'Write the release notes')
     const chatRow = (text: string) =>
       orcaPage.locator('[data-forca-space-chat]').filter({ hasText: text }).first()
-    await chatRow('Write the release notes').getByText('Write the release notes').first().click()
     const chatB = await orcaPage.evaluate(
       ({ wt, b }) =>
         window.__store!.getState().unifiedTabsByWorktree[wt]?.find((t) => t.entityId === b)?.id ??
@@ -174,6 +173,10 @@ test('a new chat from the Start box takes the whole screen, with no stale highli
       { wt, b }
     )
     expect(chatB).not.toBe('')
+    // Started, it is in the room's left pane and fills the screen before any click.
+    await expect.poll(() => groupOf(orcaPage, wt, chatB), T).toBe(left)
+    await expect(orcaPage.locator(`[data-tab-group-body-id="${ownPane}"]`)).toHaveCount(0, T)
+    await chatRow('Write the release notes').getByText('Write the release notes').first().click()
     await expect.poll(() => groupOf(orcaPage, wt, chatB), T).toBe(left)
 
     // Chat B fills the screen: no own terminal beside it, and nothing of chat A.
@@ -188,6 +191,53 @@ test('a new chat from the Start box takes the whole screen, with no stale highli
     await expect(checkoutRow).not.toHaveAttribute('data-forca-active-glass', 'true', T)
     await expect(ownRow).not.toHaveAttribute('data-forca-active-glass', 'true', T)
     await orcaPage.screenshot({ path: '/tmp/forca-one-screen-new-chat.png' })
+  } finally {
+    close()
+  }
+})
+
+test('a new chat in a workspace with no room gets its own panes and fills the screen', async ({
+  electronApp,
+  orcaPage
+}) => {
+  // Why: a chat starts in the real app, and its room panes wait on main's layout frames.
+  test.setTimeout(180_000)
+  await waitForSessionReady(orcaPage)
+  const wt = await waitForActiveWorktree(orcaPage)
+  const { terminal, close } = await agentTools(electronApp, orcaPage, wt)
+  try {
+    // Only the person's own terminal: no room panes yet.
+    const own = await terminal('own shell', {})
+    const ownPane = await groupOf(orcaPage, wt, own)
+    const hasRoomPanes = await orcaPage.evaluate(
+      (id) => !!JSON.parse(localStorage.getItem('forca.chatRooms.rooms.v1') ?? '{}')?.panes?.[id],
+      wt
+    )
+    expect(hasRoomPanes).toBe(false)
+
+    const a = await startChat(orcaPage, wt, 'Plan the onboarding emails')
+    const chatTab = await orcaPage.evaluate(
+      ({ wt, a }) =>
+        window.__store!.getState().unifiedTabsByWorktree[wt]?.find((t) => t.entityId === a)?.id ??
+        '',
+      { wt, a }
+    )
+    expect(chatTab).not.toBe('')
+
+    // The chat sits in the room's left pane, not beside the terminal, and fills the screen.
+    const { left } = await roomPanes(orcaPage, wt)
+    expect(left).not.toBe(ownPane)
+    await expect.poll(() => groupOf(orcaPage, wt, chatTab), T).toBe(left)
+    await expect.poll(() => savedScreen(orcaPage, wt), T).toBe('room')
+    const body = (pane: string) => orcaPage.locator(`[data-tab-group-body-id="${pane}"]`)
+    await expect(body(left)).toHaveCount(1, T)
+    await expect(body(ownPane)).toHaveCount(0, T)
+    // The terminal is still there, one click away: its row shows it alone.
+    const ownRow = orcaPage.locator(`[data-forca-workspace-open-tab="${own}"]`).first()
+    await ownRow.click()
+    await expect(body(ownPane)).toHaveCount(1, T)
+    await expect(body(left)).toHaveCount(0, T)
+    await orcaPage.screenshot({ path: '/tmp/forca-one-screen-new-chat-no-room.png' })
   } finally {
     close()
   }

@@ -20,7 +20,7 @@ import {
 import { useChatRooms } from './chat-room-store'
 import { trackRoomPanes } from './room-panes-watch'
 import { roomRightPanes } from './room-right-panes'
-import { settleScreens } from './screen-watch'
+import { layOutNewChats, settleScreens } from './screen-watch'
 import { registerLooseViewWatch, settleLooseView } from './room-loose-view'
 import { settleRoomTabs } from './room-tab-homes'
 import { findOwnTab } from './workspace-tabs'
@@ -159,6 +159,8 @@ function onStateChanged(state: AppState, previous: RoomWatchState): void {
   trackRoomPanes(state, previous)
   // What the screen shows changes only on purpose; focus moving between panes never changes it.
   settleScreens(state, previous)
+  // A chat the person starts fills the screen; where no room is laid out yet, it gets room panes.
+  layOutNewChats(state, previous)
   const rooms = useChatRooms.getState()
   for (const worktreeId of Object.keys(rooms.panes)) {
     const view = chatSideView(state, rooms, worktreeId)

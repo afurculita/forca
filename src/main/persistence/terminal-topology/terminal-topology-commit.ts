@@ -20,6 +20,7 @@ import {
   type TerminalPaneAdmissionOutcome
 } from './pane-admission/terminal-pane-admission'
 import { startSpan } from '../../observability/tracer'
+import { partitionHeldLayoutOf } from '../loading-store/workspace-sessions/held-layouts'
 import {
   currentWindowWriteAttribution,
   windowWriteTraceAttributes
@@ -119,7 +120,12 @@ export function admitPane(
         }
         return commitPaneChange(
           hostId,
-          admitPaneToSession(hostId, context.getSession(hostId), admission),
+          admitPaneToSession(
+            hostId,
+            context.getSession(hostId),
+            admission,
+            context.editorViews && partitionHeldLayoutOf(context.editorViews, hostId)
+          ),
           context
         )
       }
