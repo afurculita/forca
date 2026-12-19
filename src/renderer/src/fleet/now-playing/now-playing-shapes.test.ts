@@ -124,8 +124,12 @@ describe('videosToPause', () => {
 
 describe('toNowPlayingSettings', () => {
   it('pauses the other video by default and keeps a saved choice', () => {
-    expect(toNowPlayingSettings(null)).toEqual({ pauseOtherVideo: true })
-    expect(toNowPlayingSettings({ pauseOtherVideo: false })).toEqual({ pauseOtherVideo: false })
-    expect(toNowPlayingSettings({ pauseOtherVideo: 'no' })).toEqual({ pauseOtherVideo: true })
+    expect(toNowPlayingSettings(null)).toEqual({ pauseOtherVideo: true, openWhenLeaving: true })
+    expect(toNowPlayingSettings({ pauseOtherVideo: false })).toEqual({
+      pauseOtherVideo: false,
+      openWhenLeaving: true
+    })
+    expect(toNowPlayingSettings({ openWhenLeaving: false }).openWhenLeaving).toBe(false)
+    expect(toNowPlayingSettings({ pauseOtherVideo: 'no' }).pauseOtherVideo).toBe(true)
   })
 })

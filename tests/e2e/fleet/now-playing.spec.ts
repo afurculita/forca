@@ -650,3 +650,78 @@ test('starting a video pauses the other one, unless the setting is off', async (
     server.close()
   }
 })
+
+test('leaving something that plays opens the mini player, and coming back closes it', async ({
+  electronApp,
+  orcaPage
+}) => {
+  const server = await serve()
+  // Why: a headless window is never shown, so main never reports it focused. Send main's report
+  // ourselves, on the same channel, to stand for "the person is looking at Forca" or not.
+  const setWindowActive = (on: boolean): Promise<void> =>
+    electronApp.evaluate(({ BrowserWindow }, value) => {
+      for (const win of BrowserWindow.getAllWindows()) {
+        if (!win.webContents.getURL().includes('fleet-mini-player.html')) {
+          win.webContents.send('window:active-changed', value)
+        }
+      }
+    }, on)
+  const miniOpens = (): Promise<Page> =>
+    electronApp.waitForEvent('window', (page) => page.url().includes('fleet-mini-player.html'))
+  const openTab = (url: string): Promise<void> =>
+    orcaPage.evaluate((target) => {
+      const state = window.__store!.getState()
+      state.createBrowserTab(state.activeWorktreeId ?? '', target, {
+        browserRuntimeEnvironmentId: null
+      })
+    }, url)
+  try {
+    await waitForSessionReady(orcaPage)
+    await setWindowActive(true)
+    await openTab(`${base}/music`)
+    await expect
+      .poll(() => inPage(orcaPage, '/music', 'document.readyState').catch(() => null), {
+        timeout: 20_000
+      })
+      .toBe('complete')
+    await inPage(orcaPage, '/music', "document.getElementById('tone').play().then(() => true)")
+    await expect
+      .poll(async () =>
+        (await entries(orcaPage)).some(
+          (entry) => entry.title === 'Tone Fixture Song' && !entry.paused
+        )
+      )
+      .toBe(true)
+    const musicTab = await orcaPage.evaluate(() => window.__store!.getState().activeBrowserTabId)
+
+    // Another page in front: the sound pill opens by itself.
+    const opened = miniOpens()
+    await openTab(`${base}/plain`)
+    const mini = await opened
+    await expect(mini.locator('[data-mini-player="audio"]')).toContainText('Tone Fixture Song', {
+      timeout: 15_000
+    })
+
+    // Back on the music page: it closes by itself.
+    const closed = mini.waitForEvent('close')
+    await orcaPage.evaluate((id) => {
+      if (id) {
+        window.__store!.getState().setActiveBrowserTab(id)
+      }
+    }, musicTab)
+    await closed
+
+    // Leaving Forca for another app opens it too, and coming back closes it.
+    const openedAgain = miniOpens()
+    await setWindowActive(false)
+    const miniAgain = await openedAgain
+    await expect(miniAgain.locator('[data-mini-player="audio"]')).toBeVisible({ timeout: 15_000 })
+    const closedAgain = miniAgain.waitForEvent('close')
+    await setWindowActive(true)
+    await closedAgain
+  } finally {
+    await setWindowActive(false).catch(() => null)
+    await inPage(orcaPage, '/music', "document.getElementById('tone').pause()").catch(() => null)
+    server.close()
+  }
+})
