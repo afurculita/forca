@@ -38789,6 +38789,18 @@
         "redditOld": "Use old Reddit (needs sign-in)",
         "replies": "{{count}} replies",
         "oneReply": "1 reply",
+        "trackerBlocked": "Read receipt blocked",
+        "inboxWaits": "Your inbox waits until your Focus break",
+        "showInbox": "Show inbox",
+        "unreadLabel": "{{count}} unread",
+        "spaceMail": "unread mail here",
+        "toolsGmail": "Gmail tools",
+        "toolGmailLayout": "Calm layout: fold the menu, hide the side panel",
+        "toolTrackers": "Block read receipts (tracking pictures)",
+        "toolUnreadCount": "Unread count on the tab and a dot on the space",
+        "toolGmailAds": "Fold Gmail’s ads",
+        "toolGmailLinks": "Open links in a mail beside it",
+        "toolFocusInbox": "Inbox waits during a Focus session",
         "newReplies": "{{count}} new",
         "newSince": "{{count}} new since {{time}} · n jumps to the next"
       }

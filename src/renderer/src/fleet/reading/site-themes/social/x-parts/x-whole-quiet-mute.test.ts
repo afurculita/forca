@@ -24,6 +24,9 @@ const words = {
   caughtUp: 'You’re caught up · seen at {{time}}',
   replies: '{{count}} replies',
   oneReply: '1 reply',
+  trackerBlocked: 'Read receipt blocked',
+  inboxWaits: 'Your inbox waits until your Focus break',
+  showInbox: 'Show inbox',
   newReplies: '{{count}} new',
   newSince: '{{count}} new since {{time}}'
 }

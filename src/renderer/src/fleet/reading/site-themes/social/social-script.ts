@@ -4,6 +4,8 @@ import { readFacebookPage } from './social-facebook'
 import { socialInGuest } from './social-guest'
 import { readInstagramPage } from './social-instagram'
 import { readRedditPage } from './social-reddit'
+import { readGmailPage } from './social-gmail'
+import { GMAIL_PARTS } from './gmail-parts/gmail-parts'
 import {
   SOCIAL_MESSAGE_PREFIX,
   type SocialMessage,
@@ -18,14 +20,16 @@ const PARTS: Record<SocialSite, string> = {
   facebook: '[]',
   instagram: '[]',
   x: `[${X_PARTS.map((part) => part.toString()).join(',\n')}]`,
-  reddit: `[${REDDIT_PARTS.map((part) => part.toString()).join(',\n')}]`
+  reddit: `[${REDDIT_PARTS.map((part) => part.toString()).join(',\n')}]`,
+  gmail: `[${GMAIL_PARTS.map((part) => part.toString()).join(',\n')}]`
 }
 
 const READERS: Record<SocialSite, string> = {
   facebook: readFacebookPage.toString(),
   instagram: readInstagramPage.toString(),
   x: readXPage.toString(),
-  reddit: readRedditPage.toString()
+  reddit: readRedditPage.toString(),
+  gmail: readGmailPage.toString()
 }
 
 export function socialScript(options: SocialOptions): string {
@@ -50,7 +54,7 @@ export function readSocialMessage(line: string): SocialMessage | null {
   }
   const count = 'count' in value && typeof value.count === 'number' ? value.count : null
   const okCount = count !== null && Number.isInteger(count) && count >= 0 && count < 100_000
-  if ((value.type === 'folded' || value.type === 'thread') && okCount) {
+  if ((value.type === 'folded' || value.type === 'thread' || value.type === 'unread') && okCount) {
     return { type: value.type, count }
   }
   if (value.type === 'read-thread') {

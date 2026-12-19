@@ -25,6 +25,7 @@ describe('site theme table', () => {
       'discourse',
       'facebook',
       'github',
+      'gmail',
       'google',
       'hackernews',
       'instagram',
