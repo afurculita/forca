@@ -313,7 +313,29 @@ Tier 2 tools beyond these come later, one plan line each when we get there.
    Mandrill pixel caught, the Focus cover. Limits: ad rows not seen live (none in the account; the
    label is matched in English); the sidebar count and space dot not seen in the live app yet; the
    network block follows the ad blocker's own switch, the "Aa" switch covers the page side.
-7. **GitHub pack** with "Open in Forca".
+7. **GitHub pack** with "Open in Forca". Mockup: `github-mockups/index.html`. Chosen (user,
+   2026-12-19): a button in GitHub's own header that says what it does ("Open in Forca", "Review
+   in Forca", "Work on it in Forca", "Open file in Forca", "Clone to Forca"); a pull request or an
+   issue opens its worktree (made when there is none) and the GitHub page moves in as a tab, with
+   the issue or pull request waiting unsent in the new chat's box; a file tree on a repo's home
+   page; extras: pull request checks on the tab row (✓ ✗ ●) and the space dot when a check fails,
+   timeline events and bot comments folded, code links of a repo you have open the local file.
+   Not chosen: diffs without space-only changes, hiding Copilot upsells.
+   **Built 2026-12-20 (FOR-401, `0b1e83f2a`, fix `21bf735ac`):** GitHub joins the social engine
+   (`social/social-github.ts`, `social/github-parts/`, `social/github-open-action.ts`,
+   `social/github-repos.ts`); the checks mark sits beside Gmail's count (`social/MailUnread.tsx`).
+   Selectors read from the live site, signed in: repo header `[data-testid="repo-header-actions"]`,
+   pull request and issue header `[class*="prc-PageHeader-Actions"]`, file page
+   `[data-testid="raw-button"]`, checks `[data-testid="mini-status"]` with
+   `checks-progress-<state>`, timeline `[data-testid="timeline-item"]` (pull requests) and
+   `[data-testid^="timeline-row-border-"]` (issues), comments `[data-testid="comment-header"]`,
+   bots' label "Bot". The tree reads `/<owner>/<repo>/tree/HEAD/<path>` as JSON with the person's
+   sign-in. Reuses Forca's own pieces: `matchForgeLink` (repo and existing worktree),
+   `launchWorkItemDirect` (new worktree, prompt as a draft), the clone window with the address
+   filled in, `openLinkedFileInEditor`. Limits: code links open only from what people write on
+   GitHub (not yet from other apps); the file opens in the repo's own checkout, whatever branch it
+   is on; a single event does not fold (its line would take the same room); the "Bot" label is
+   matched in English; the tree is only on the home page (GitHub has its own elsewhere).
 8. **YouTube and Wikipedia speed extras.**
 9. **Streaming sites in WebKit** (see below).
 

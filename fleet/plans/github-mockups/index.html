@@ -1,0 +1,522 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>GitHub pack: choices</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 4px 0 24px;
+        font: 14px/1.5 var(--font-sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+        background: var(--background, #fff);
+        color: var(--foreground, #171717);
+      }
+      h2 {
+        font-size: 15px;
+        margin: 26px 0 2px;
+      }
+      h2:first-child {
+        margin-top: 0;
+      }
+      p.lead {
+        margin: 0 0 10px;
+        color: var(--muted-foreground, #666);
+      }
+      .row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 12px;
+      }
+      .v {
+        border: 1px solid var(--border, #e5e5e5);
+        border-radius: var(--radius, 10px);
+        padding: 16px;
+        background: var(--card, #fff);
+        color: var(--card-foreground, #171717);
+      }
+      .v h3 {
+        margin: 0 0 2px;
+        font-size: 14px;
+      }
+      .v .why {
+        margin: 0 0 10px;
+        font-size: 12.5px;
+        color: var(--muted-foreground, #666);
+      }
+      .rec {
+        display: inline-block;
+        font-size: 11px;
+        padding: 1px 7px;
+        border-radius: 99px;
+        background: var(--primary, #4f46e5);
+        color: var(--primary-foreground, #fff);
+        margin-left: 6px;
+        vertical-align: 1px;
+      }
+      .list {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 13px;
+      }
+      /* Page mocks keep GitHub's own light palette. */
+      .gh {
+        background: #fff;
+        color: #1f2328;
+        border: 1px solid #d1d9e0;
+        border-radius: 8px;
+        padding: 16px;
+        font:
+          12px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+        position: relative;
+        overflow: hidden;
+      }
+      .gh .top {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .gh .repo {
+        font-weight: 600;
+        color: #0969da;
+      }
+      .gh .sp {
+        flex: 1;
+      }
+      .gh .btn {
+        border: 1px solid #d1d9e0;
+        background: #f6f8fa;
+        border-radius: 6px;
+        padding: 2px 8px;
+        font-size: 11px;
+        white-space: nowrap;
+      }
+      .gh .btn.green {
+        background: #1f883d;
+        color: #fff;
+        border-color: #1f883d;
+      }
+      .gh .btn.forca {
+        background: #fff;
+        border-color: #6e40c9;
+        color: #6e40c9;
+        font-weight: 600;
+      }
+      .gh .muted {
+        color: #59636e;
+      }
+      .gh .line {
+        height: 7px;
+        background: #eaeef2;
+        border-radius: 4px;
+        margin: 6px 0;
+      }
+      .gh .bar {
+        margin: -16px -16px 10px;
+        padding: 6px 16px;
+        background: #f3effc;
+        color: #4b2a9a;
+        font-size: 11px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .gh .bar u {
+        color: #6e40c9;
+      }
+      .gh .menu {
+        position: absolute;
+        right: 14px;
+        top: 40px;
+        background: #fff;
+        border: 1px solid #d1d9e0;
+        border-radius: 8px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+        padding: 4px 0;
+        font-size: 11px;
+      }
+      .gh .menu div {
+        padding: 3px 12px;
+      }
+      .gh .menu div:first-child {
+        background: #f3effc;
+      }
+      .gh .split {
+        display: grid;
+        grid-template-columns: 92px 1fr;
+        gap: 10px;
+        margin-top: 8px;
+      }
+      .gh .tree {
+        border-right: 1px solid #d1d9e0;
+        padding-right: 6px;
+        font-size: 11px;
+      }
+      .gh .tree div {
+        white-space: nowrap;
+      }
+      .gh .tree .on {
+        background: #ddf4ff;
+        border-radius: 4px;
+      }
+      .gh .ev {
+        margin: 6px 0;
+        padding: 3px 8px;
+        border-left: 2px solid #d1d9e0;
+        color: #59636e;
+        font-size: 11px;
+      }
+      .gh .cmt {
+        border: 1px solid #d1d9e0;
+        border-radius: 6px;
+        padding: 6px 8px;
+        margin: 6px 0;
+      }
+      .side {
+        background: #1e1e22;
+        color: #e4e4e7;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font:
+          12px/1.6 -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+      }
+      .side .r {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .side .r .t {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .ok {
+        color: #3fb950;
+      }
+      .bad {
+        color: #f85149;
+      }
+      .run {
+        color: #d29922;
+      }
+      .dock {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .dock span {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        background: #3f3f46;
+        position: relative;
+      }
+      .dock span.dot::after {
+        content: '';
+        position: absolute;
+        top: -3px;
+        left: 8px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #f85149;
+      }
+      .diff {
+        font:
+          11px/1.5 ui-monospace,
+          Menlo,
+          monospace;
+      }
+      .diff .a {
+        background: #dafbe1;
+      }
+      .diff .d {
+        background: #ffebe9;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>1. Where "Open in Forca" shows</h2>
+    <p class="lead">
+      On a repo, a pull request, an issue or a file page. The button says what it will do. A repo
+      you don't have yet opens Forca's clone window with the address filled in; nothing clones by
+      itself.
+    </p>
+    <div class="row">
+      <div class="v">
+        <h3>A: A button in GitHub's own header <span class="rec">Recommended</span></h3>
+        <p class="why">
+          Sits next to GitHub's own buttons, so it is where you already look. Not a Forca toolbar
+          button.
+        </p>
+        <div class="gh">
+          <div class="top">
+            <span class="repo">stablyai / orca</span><span class="sp"></span
+            ><span class="btn forca">Open in Forca</span><span class="btn">Watch</span
+            ><span class="btn green">Code ▾</span>
+          </div>
+          <div class="line" style="width: 70%"></div>
+          <div class="line" style="width: 50%"></div>
+          <div class="top" style="margin-top: 10px">
+            <b>Fix tab focus #812</b><span class="sp"></span
+            ><span class="btn forca">Review in Forca</span>
+          </div>
+          <div class="top" style="margin-top: 6px">
+            <b>Crash on resume #790</b><span class="sp"></span
+            ><span class="btn forca">Work on it in Forca</span>
+          </div>
+          <div class="top" style="margin-top: 6px">
+            <span class="muted">some/new-repo</span><span class="sp"></span
+            ><span class="btn forca">Clone to Forca</span>
+          </div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>B: A quiet bar above the page</h3>
+        <p class="why">
+          One thin line at the top of the page, like an app banner. Easy to spot, but takes a line
+          on every GitHub page.
+        </p>
+        <div class="gh">
+          <div class="bar">
+            ◆ stablyai/orca is in Forca <span class="sp"></span><u>Open workspace</u> ·
+            <u>Review this PR</u>
+          </div>
+          <div class="top">
+            <span class="repo">stablyai / orca</span><span class="sp"></span
+            ><span class="btn">Watch</span><span class="btn green">Code ▾</span>
+          </div>
+          <div class="line" style="width: 70%"></div>
+          <div class="line" style="width: 50%"></div>
+          <div class="line" style="width: 60%"></div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>C: Only in ⌘K and the right-click menu</h3>
+        <p class="why">Nothing new on the page. You need to know it is there.</p>
+        <div class="gh">
+          <div class="top">
+            <span class="repo">stablyai / orca</span><span class="sp"></span
+            ><span class="btn">Watch</span><span class="btn green">Code ▾</span>
+          </div>
+          <div class="line" style="width: 70%"></div>
+          <div class="line" style="width: 50%"></div>
+          <div class="menu">
+            <div>Open stablyai/orca in Forca</div>
+            <div>Review PR #812 in Forca</div>
+            <div>Copy link</div>
+          </div>
+          <div class="line" style="width: 40%; margin-top: 40px"></div>
+        </div>
+      </div>
+    </div>
+
+    <h2>2. What a pull request or an issue opens</h2>
+    <p class="lead">
+      Forca already makes worktrees from PRs and issues. This is what one click does.
+    </p>
+    <div class="row">
+      <div class="v">
+        <h3>A: Worktree, page comes along, you start <span class="rec">Recommended</span></h3>
+        <p class="why">
+          PR: a worktree on the PR's branch (the one you have, if any). Forca switches to it, and
+          the PR page moves in as a tab. Issue: a new branch named after it, and the chat box holds
+          the issue, ready for Enter.
+        </p>
+        <div class="side">
+          <div class="r">▾ <span class="t">fix-tab-focus · PR #812</span></div>
+          <div class="r" style="padding-left: 14px">
+            ▣ <span class="t">Fix tab focus #812 (github.com)</span>
+          </div>
+          <div class="r" style="padding-left: 14px">▸ <span class="t">Terminal</span></div>
+          <div class="r" style="padding-left: 14px">
+            ✎ <span class="t">"Fix: Crash on resume #790…" (not sent)</span>
+          </div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>B: Same, and the agent starts at once</h3>
+        <p class="why">
+          Your default agent starts reviewing the PR, or starts on the issue, right away. Fastest,
+          but it costs a run each click.
+        </p>
+        <div class="side">
+          <div class="r">▾ <span class="t">fix-tab-focus · PR #812</span></div>
+          <div class="r" style="padding-left: 14px">
+            ● <span class="t">Reviewing PR #812… (Claude)</span>
+          </div>
+          <div class="r" style="padding-left: 14px">
+            ▣ <span class="t">Fix tab focus #812 (github.com)</span>
+          </div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>C: Ask each time</h3>
+        <p class="why">
+          A small menu under the button: worktree only, worktree and agent, or the main checkout.
+        </p>
+        <div class="gh">
+          <div class="top">
+            <b>Fix tab focus #812</b><span class="sp"></span
+            ><span class="btn forca">Review in Forca ▾</span>
+          </div>
+          <div class="menu" style="top: 36px">
+            <div>New worktree</div>
+            <div>New worktree + agent review</div>
+            <div>Main checkout</div>
+          </div>
+          <div class="line" style="width: 40%; margin-top: 70px"></div>
+        </div>
+      </div>
+    </div>
+
+    <h2>3. File tree beside code</h2>
+    <p class="lead">
+      GitHub shows its own tree on file pages and in "Files changed", but not on a repo's home page.
+    </p>
+    <div class="row">
+      <div class="v">
+        <h3>A: A tree on every repo page <span class="rec">Recommended</span></h3>
+        <p class="why">
+          Like Octotree. The home page gets the same tree as file pages, filled from GitHub's own
+          page data with your sign-in. Width and open folders are kept per repo.
+        </p>
+        <div class="gh">
+          <div class="top"><span class="repo">stablyai / orca</span></div>
+          <div class="split">
+            <div class="tree">
+              <div>▾ src</div>
+              <div>&nbsp;&nbsp;▸ main</div>
+              <div>&nbsp;&nbsp;▾ renderer</div>
+              <div class="on">&nbsp;&nbsp;&nbsp;&nbsp;App.tsx</div>
+              <div>▸ docs</div>
+              <div>README.md</div>
+            </div>
+            <div>
+              <b>README.md</b>
+              <div class="line" style="width: 90%"></div>
+              <div class="line" style="width: 70%"></div>
+              <div class="line" style="width: 80%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>B: GitHub's own tree, kept open</h3>
+        <p class="why">
+          No new tree. Where GitHub has one, Forca keeps it open and remembers its width.
+        </p>
+        <div class="gh">
+          <div class="top">
+            <span class="repo">stablyai / orca</span><span class="muted">/ src / App.tsx</span>
+          </div>
+          <div class="split">
+            <div class="tree">
+              <div>▾ src</div>
+              <div class="on">&nbsp;&nbsp;App.tsx</div>
+              <div>&nbsp;&nbsp;main.ts</div>
+            </div>
+            <div class="diff">
+              <div>import React…</div>
+              <div>export function App…</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>C: No tree changes</h3>
+        <p class="why">GitHub as it is.</p>
+      </div>
+    </div>
+
+    <h2>4. Extras (pick any)</h2>
+    <div class="row">
+      <div class="v">
+        <h3>PR checks on the tab row</h3>
+        <p class="why">
+          A PR's tab row shows ✓, ✗ or a running dot, read from the open page. Its space gets a red
+          dot when a check fails, like Gmail's unread dot.
+        </p>
+        <div class="side">
+          <div class="r"><span class="t">Fix tab focus #812</span><span class="bad">✗</span></div>
+          <div class="r"><span class="t">Bump electron #815</span><span class="run">●</span></div>
+          <div class="r"><span class="t">Docs: install #801</span><span class="ok">✓</span></div>
+          <div class="dock"><span></span><span class="dot"></span><span></span></div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>Fold timeline noise</h3>
+        <p class="why">
+          Like Refined GitHub. "Added label", "requested review", force-pushes and bot comments fold
+          into one line you can open.
+        </p>
+        <div class="gh">
+          <div class="cmt">
+            <b>ana</b> <span class="muted">commented</span>
+            <div class="line" style="width: 80%"></div>
+          </div>
+          <div class="ev">▸ 6 events · labels, review requests, 2 bot comments</div>
+          <div class="cmt"><b>dan</b> <span class="muted">approved</span></div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>Code links open your local file</h3>
+        <p class="why">
+          A file link of a repo you have (…/blob/main/src/App.tsx#L10) opens that file at those
+          lines in Forca's editor. "On GitHub" stays one click away.
+        </p>
+      </div>
+      <div class="v">
+        <h3>Diffs without space-only changes</h3>
+        <p class="why">
+          "Files changed" hides lines that only change spaces, as GitHub's own ?w=1 does. A note
+          says so, with a link back.
+        </p>
+        <div class="gh diff">
+          <div class="d">- return a+b</div>
+          <div class="a">+ return add(a, b)</div>
+          <div class="muted" style="font-family: inherit">3 space-only lines hidden · show</div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>Hide Copilot upsells</h3>
+        <p class="why">
+          "Try Copilot" boxes on the dashboard, in PRs and in the code view fold away. GitHub's own
+          Copilot still works for people who use it.
+        </p>
+      </div>
+    </div>
+
+    <h2>Comes with any pick</h2>
+    <div class="row">
+      <div class="v">
+        <h3>Also</h3>
+        <ul class="list">
+          <li>
+            Text size and font for READMEs, issues and comments in "Aa" (the GitHub theme already
+            does this).
+          </li>
+          <li>
+            A clone goes where Forca's Add project puts clones, and you can change the folder in the
+            clone window.
+          </li>
+          <li>✦ Ask about a PR or issue already works.</li>
+          <li>
+            Speed: Forca already opens the connection to GitHub early (step 2; first byte 619 → 50
+            ms).
+          </li>
+          <li>
+            Off in one click for GitHub from "Aa"; the tools hide themselves if GitHub changes its
+            markup.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </body>
+</html>
