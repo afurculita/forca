@@ -101,6 +101,22 @@ describe('decideAdblockRequest', () => {
     ).toBeNull()
   })
 
+  it('stops a read receipt behind Gmail’s picture proxy, and only in Gmail', () => {
+    const pixel =
+      'https://ci3.googleusercontent.com/meips/ADKq_abc=s0-d-e1-ft#https://mandrillapp.com/track/open.php?u=1'
+    const before = adblockCount(8)
+    expect(
+      decideAdblockRequest(request(pixel, 'https://mail.google.com/mail/u/0/#inbox/FM', 'image', 8))
+    ).toEqual({ redirectURL: expect.stringMatching(/^data:image\/gif/) })
+    expect(adblockCount(8)).toBe(before + 1)
+    const photo =
+      'https://ci3.googleusercontent.com/meips/ADKq_abc=s0-d-e1-ft#https://cdn.example/a.jpg'
+    expect(
+      decideAdblockRequest(request(photo, 'https://mail.google.com/mail/u/0/#inbox/FM', 'image', 8))
+    ).toBeNull()
+    expect(decideAdblockRequest(request(pixel, 'https://news.example/', 'image', 8))).toBeNull()
+  })
+
   it('starts a new page at zero', () => {
     decideAdblockRequest(request('https://ads.example/a.js', 'https://news.example/', 'script', 9))
     expect(adblockCount(9)).toBe(1)

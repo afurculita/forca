@@ -17,6 +17,9 @@ type SocialPageState = {
   folded: Record<string, number>
   /** Pages showing their folded posts until they reload ("Show them" in "Aa"). */
   showFolded: Record<string, boolean>
+  /** Page id -> unread mails in its Gmail inbox (step 6, FOR-400). */
+  unread: Record<string, number>
+  setUnread: (pageId: string, count: number) => void
   setFolded: (pageId: string, count: number) => void
   showAll: (pageId: string, on: boolean) => void
 }
@@ -24,6 +27,13 @@ type SocialPageState = {
 export const useSocialPages = create<SocialPageState>((set) => ({
   folded: {},
   showFolded: {},
+  unread: {},
+  setUnread: (pageId, count) =>
+    set((state) =>
+      (state.unread[pageId] ?? 0) === count
+        ? state
+        : { unread: { ...state.unread, [pageId]: count } }
+    ),
   setFolded: (pageId, count) =>
     set((state) =>
       state.folded[pageId] === count ? state : { folded: { ...state.folded, [pageId]: count } }
@@ -49,6 +59,8 @@ export function onSocialPageMessage(pageId: string, line: string): void {
     }
   } else if (message.type === 'seen' || message.type === 'visit') {
     useXSeen.getState().take(message)
+  } else if (message.type === 'unread') {
+    useSocialPages.getState().setUnread(pageId, message.count)
   } else if (message.type === 'reddit-visit') {
     useReddit.getState().visit(message.thread, Date.now())
   } else if (message.type === 'reddit-site') {

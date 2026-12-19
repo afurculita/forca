@@ -22,6 +22,7 @@ export const SITE_RECIPE_IDS = [
   'facebook',
   'instagram',
   'x',
+  'gmail',
   'general'
 ] as const
 
@@ -107,6 +108,9 @@ export function siteRecipeIdFor(host: string): Exclude<SiteRecipeId, 'general'> 
   }
   if (host === 'instagram.com') {
     return 'instagram'
+  }
+  if (host === 'mail.google.com') {
+    return 'gmail'
   }
   if (host === 'x.com' || host === 'twitter.com' || host === 'mobile.x.com') {
     return 'x'

@@ -38,13 +38,16 @@ export function SocialToolRows({
     facebook: t('fleet.siteTheme.social.toolsFacebook', 'Facebook tools'),
     instagram: t('fleet.siteTheme.social.toolsInstagram', 'Instagram tools'),
     x: t('fleet.siteTheme.social.toolsX', 'X tools'),
-    reddit: t('fleet.siteTheme.social.toolsReddit', 'Reddit tools')
+    reddit: t('fleet.siteTheme.social.toolsReddit', 'Reddit tools'),
+    gmail: t('fleet.siteTheme.social.toolsGmail', 'Gmail tools')
   }
   const labels: Record<SocialTool, string> = {
     hideAds:
-      site === 'x' || site === 'reddit'
-        ? t('fleet.siteTheme.social.toolPromoted', 'Fold Promoted posts')
-        : t('fleet.siteTheme.social.toolAds', 'Fold ads'),
+      site === 'gmail'
+        ? t('fleet.siteTheme.social.toolGmailAds', 'Fold Gmail’s ads')
+        : site === 'x' || site === 'reddit'
+          ? t('fleet.siteTheme.social.toolPromoted', 'Fold Promoted posts')
+          : t('fleet.siteTheme.social.toolAds', 'Fold ads'),
     hideSuggested:
       site === 'x'
         ? t('fleet.siteTheme.social.toolWhoToFollow', 'Fold “Who to follow”')
@@ -56,7 +59,13 @@ export function SocialToolRows({
           : t('fleet.siteTheme.social.toolSuggested', 'Fold Reels and Suggested'),
     hideCounts: t('fleet.siteTheme.social.toolCounts', 'Hide counts (hover shows them)'),
     followingFirst: t('fleet.siteTheme.social.toolFollowing', 'Open home on Following'),
-    layout: t('fleet.siteTheme.social.toolLayout', 'Reading layout: one calm column'),
+    layout:
+      site === 'gmail'
+        ? t(
+            'fleet.siteTheme.social.toolGmailLayout',
+            'Calm layout: fold the menu, hide the side panel'
+          )
+        : t('fleet.siteTheme.social.toolLayout', 'Reading layout: one calm column'),
     wholePost: t(
       'fleet.siteTheme.social.toolWholePost',
       'Always the whole post, in its own language'
@@ -69,7 +78,10 @@ export function SocialToolRows({
       'Fold paid-boost and one-word replies'
     ),
     mute: t('fleet.siteTheme.social.toolMute', 'Fold posts with muted words'),
-    linksBeside: t('fleet.siteTheme.social.toolLinksBeside', 'Open links beside the timeline'),
+    linksBeside:
+      site === 'gmail'
+        ? t('fleet.siteTheme.social.toolGmailLinks', 'Open links in a mail beside it')
+        : t('fleet.siteTheme.social.toolLinksBeside', 'Open links beside the timeline'),
     topFirst: t('fleet.siteTheme.social.toolTopFirst', 'Top answers first: fold the replies'),
     newMarks: t('fleet.siteTheme.social.toolNewMarks', 'Mark comments new since your last visit'),
     mediaInPlace: t(
@@ -81,7 +93,13 @@ export function SocialToolRows({
       'fleet.siteTheme.social.toolOriginalLanguage',
       'Original language, not Reddit’s translation'
     ),
-    keys: t('fleet.siteTheme.social.toolRedditKeys', 'Keys: j / k, Enter, n, o')
+    keys: t('fleet.siteTheme.social.toolRedditKeys', 'Keys: j / k, Enter, n, o'),
+    trackers: t('fleet.siteTheme.social.toolTrackers', 'Block read receipts (tracking pictures)'),
+    unreadCount: t(
+      'fleet.siteTheme.social.toolUnreadCount',
+      'Unread count on the tab and a dot on the space'
+    ),
+    focusInbox: t('fleet.siteTheme.social.toolFocusInbox', 'Inbox waits during a Focus session')
   }
   return (
     <div className="flex flex-col gap-1.5 border-t border-border/60 pt-2" data-social-tools={site}>

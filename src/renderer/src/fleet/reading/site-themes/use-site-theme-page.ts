@@ -23,6 +23,8 @@ import { socialWords } from './social/social-words'
 import { useXMuted, xMutedList } from './social/x-muted-store'
 import { useXSeen } from './social/x-seen'
 import { redditThreadOf, useReddit } from './social/reddit-store'
+import { useFocusTimeOn } from './social/gmail-focus'
+import { GMAIL_TRACKERS } from '../../../../../shared/fleet/gmail/gmail-trackers'
 import { googleScript } from './google/google-script'
 import { googleWords } from './google/google-words'
 import { bindSiteTheme } from './site-theme-binding'
@@ -80,6 +82,8 @@ export function useSiteThemePage(pageId: string, url: string): void {
   const xMuted = useXMuted((state) => state.words)
   // Reddit: old or new, and when this thread's last visit began (changes only as a visit begins).
   const redditOld = useReddit((state) => state.old)
+  // Gmail: the inbox waits during a Focus session's focus time.
+  const focusTime = useFocusTimeOn()
   const redditThread = recipeId === 'reddit' ? redditThreadOf(url) : null
   const redditSince = useReddit((state) =>
     redditThread ? (state.visits[redditThread]?.prev ?? null) : null
@@ -104,7 +108,8 @@ export function useSiteThemePage(pageId: string, url: string): void {
               : EMPTY_X_DATA,
           ...(recipeId === 'reddit'
             ? { reddit: { old: redditOld, since: redditSince, locale } }
-            : {})
+            : {}),
+          ...(recipeId === 'gmail' ? { gmail: { focus: focusTime, trackers: GMAIL_TRACKERS } } : {})
         }
       : null
   const script = options

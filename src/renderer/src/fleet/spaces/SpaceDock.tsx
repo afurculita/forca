@@ -23,6 +23,7 @@ import {
   useSeeQuietLinks
 } from '../link-routing/QuietLinkDot'
 import { usePlayingSpaces } from '../now-playing/use-playing-spaces'
+import { useMailSpaces } from '../reading/site-themes/social/MailUnread'
 import '../now-playing/now-playing.css'
 
 let pointer: { x: number; y: number } | null = null
@@ -69,6 +70,7 @@ function DockSquare({
   activity,
   links,
   playing,
+  mail,
   rows,
   spaceIds,
   digitPrefix,
@@ -85,6 +87,8 @@ function DockSquare({
   links: number
   /** Something plays in this space now (media-player.md step 3). */
   playing: boolean
+  /** A Gmail page here has unread mail (essential-sites.md step 6). */
+  mail: boolean
   rows: SpaceRows
   spaceIds: readonly string[]
 }): React.JSX.Element {
@@ -125,7 +129,8 @@ function DockSquare({
             aria-label={[
               activityLabel(t, space.name, activity),
               linksLabel,
-              playing ? t('fleet.nowPlaying.spacePlaying', 'something plays here') : ''
+              playing ? t('fleet.nowPlaying.spacePlaying', 'something plays here') : '',
+              mail ? t('fleet.siteTheme.social.spaceMail', 'unread mail here') : ''
             ]
               .filter(Boolean)
               .join(', ')}
@@ -143,6 +148,13 @@ function DockSquare({
             <SpaceSquare space={space} />
             <ActivityBadges activity={activity} />
             <QuietLinkDot count={links} />
+            {mail ? (
+              <span
+                aria-hidden
+                data-forca-space-mail
+                className="pointer-events-none absolute -top-1 left-1/2 size-[7px] -translate-x-1/2 rounded-full bg-[#d93025] ring-2 ring-worktree-sidebar"
+              />
+            ) : null}
             {playing ? (
               <span
                 data-forca-space-playing
@@ -236,6 +248,7 @@ export function SpaceDock({
   useDockClearance(dockRef)
   const links = useQuietLinkCounts()
   const playingSpaces = usePlayingSpaces()
+  const mailSpaces = useMailSpaces()
   const saved = useDock(rows)
   const preview = useDockPreview(saved)
   const spaceIds = spaces.map((space) => space.id)
@@ -293,6 +306,7 @@ export function SpaceDock({
               activity={activity.get(id) ?? NO_ACTIVITY}
               links={links.get(id) ?? 0}
               playing={playingSpaces.has(id)}
+              mail={mailSpaces.has(id)}
               rows={rows}
               spaceIds={spaceIds}
               digitPrefix={digitPrefix}

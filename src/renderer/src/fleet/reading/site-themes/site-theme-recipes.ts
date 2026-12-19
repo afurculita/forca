@@ -10,6 +10,7 @@ import { GOOGLE_TOOL_DEFAULTS } from './google/google-guest-types'
 import { socialCss } from './social/social-css'
 import { SOCIAL_TOOL_DEFAULTS, type SocialSite } from './social/social-types'
 import { xLayoutCss } from './social/x-layout-css'
+import { gmailCss } from './social/social-gmail'
 import type { SiteLook } from './site-look'
 import { discourseCss, fontRule, lobstersCss, stackExchangeCss } from './site-recipes-more'
 import {
@@ -87,6 +88,8 @@ function socialRecipe(site: SocialSite): SiteRecipe {
   const x = site === 'x'
   // Reddit keeps its text size and font rows from before its tools came (step 5, FOR-399).
   const reddit = site === 'reddit'
+  // Gmail: the text size and font of the open mail (step 6, FOR-400).
+  const gmail = site === 'gmail'
   return {
     id: site,
     supports: {
@@ -95,10 +98,10 @@ function socialRecipe(site: SocialSite): SiteRecipe {
       fold: false,
       poster: false,
       tools: true,
-      text: x || reddit
+      text: x || reddit || gmail
     },
     defaults: {
-      size: reddit ? 17 : 16,
+      size: reddit ? 17 : gmail ? 14 : 16,
       font: 'site',
       width: 'site',
       colors: 'site',
@@ -109,6 +112,9 @@ function socialRecipe(site: SocialSite): SiteRecipe {
     css: (look) => {
       const tools = { ...SOCIAL_TOOL_DEFAULTS, ...look.extras }
       const css = socialCss(site, tools)
+      if (gmail) {
+        return [gmailCss(look, tools), fontRule('.a3s', look), css].filter(Boolean).join('\n')
+      }
       if (reddit) {
         return [redditCss(look), css].filter(Boolean).join('\n')
       }
@@ -152,6 +158,7 @@ export const SITE_RECIPES: Record<SiteRecipeId, SiteRecipe> = {
     css: hackerNewsCss
   },
   reddit: socialRecipe('reddit'),
+  gmail: socialRecipe('gmail'),
   github: {
     id: 'github',
     supports: { width: false, colors: false, fold: false, poster: false, tools: false },

@@ -11,7 +11,8 @@ const COUNTS: Record<SocialSite, string> = {
   facebook: FACEBOOK_COUNT_SELECTOR,
   instagram: INSTAGRAM_COUNT_SELECTOR,
   x: X_COUNT_SELECTOR,
-  reddit: ''
+  reddit: '',
+  gmail: ''
 }
 
 const SUGGESTED_LINKS: Partial<Record<SocialSite, string>> = {
