@@ -3,6 +3,7 @@ import path from 'node:path'
 import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
+import { closeSettingsTab } from './settings-tab-e2e'
 
 // Forca fork only (fleet/plans/adblock.md, steps 1 to 6): Brave's engine blocks with a list this
 // test serves, hides elements, runs a page script before the page's own, and the shield and
@@ -231,12 +232,8 @@ test('blocks, hides and runs page scripts, and the shield turns it off for a sit
     'data-adblock-level',
     'aggressive'
   )
-  // Settings opens as a tab (FOR-429); Back to app closes it and shows the page again.
-  await orcaPage
-    .locator('[data-forca-page-tab="settings"]')
-    .getByRole('button', { name: /Back to app/ })
-    .first()
-    .click()
+  // Settings opens as a tab (FOR-429); closing it shows the page again.
+  await closeSettingsTab(orcaPage)
 
   await inPage(orcaPage, 'location.reload()')
   await expect
