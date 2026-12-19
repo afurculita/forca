@@ -74,10 +74,22 @@ Rules:
   keeps today's behavior.
 - The address bar (or pane head) shows the page's URL and follows it: picking a Settings
   section changes it to `forca://settings/<page>#<section>`.
-- **How it's hosted** is decided in the first task of phase 3. First choice: a browser tab
-  whose URL is `forca://…` shows the Forca page instead of the webview. Browser tabs already
-  have the address bar, back/forward and sidebar rows, and the new tab overlay already works
-  this way. Fallback: a new tab kind `forca-page` (touches `tab-types.ts`, an upstream file).
+- **How it's hosted (decided in FOR-428): a browser tab at `forca://…`.** The tab's webview
+  loads the blank page and the Forca page covers it, like the New Browser Tab page
+  (`ForcaPageInTab` in `browser-page-viewport-overlays.tsx`). The address is stored, saved and
+  restored as is; the title comes from the page (`normalizeBrowserTitle`), and the blank
+  webview's own address never replaces the tab's (`keepsForcaPageAddress`). A new `forca-page`
+  tab kind was dropped: by the `room` and `simulator` kinds it would touch 30 to 50 files.
+  Work left for later steps:
+  - Back/forward is the webview's own history, so it can't hold a `forca://` entry. Going
+    back from a web page to Settings needs step 11 (or the tab's `convertedFrom` link).
+  - Settings' back button and Escape still close full-window Settings; in a tab they should
+    close the tab or do nothing (step 8).
+  - Settings keeps its open section in the shared store, so two Settings views share it; one
+    Settings tab (step 8) avoids that.
+  - Browser tools (find, element picking, agent browser commands) see a blank page; turn them
+    off for these tabs as for the New Browser Tab page.
+  - The sidebar icon is the globe; give Forca pages their own icon (`PageIcon`).
 - Page components today assume they fill the window and read global store state. Each one
   needs a check that it works at pane size and next to other panes.
 
@@ -103,9 +115,11 @@ Rules:
 
 ### Phase 3: pages as tabs
 
-7. **Hosting check.** Try a Forca page inside a browser tab at `forca://…`; pick that or the
-   `forca-page` tab kind, and write the choice here.
-8. **Settings as a tab.** One tab, section URLs that follow scrolling and clicks.
+7. **Hosting check.** Done: a browser tab at `forca://…` shows the page (see "How it's
+   hosted" above). Settings works in a split pane next to a terminal.
+8. **Settings as a tab.** Done: opening Settings goes to the workspace's one Settings tab
+   (full window when no workspace is on screen); the address follows the section; back and close
+   close the tab.
 9. **The other pages as tabs.** Tasks, Memory, Links, Skills, Automations, Activity, Plugins,
    Focus.
 10. **New tab page and rail.** The new tab page becomes `forca://newtab`; rail buttons open
