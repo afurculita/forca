@@ -6,6 +6,8 @@ import { readInstagramPage } from './social-instagram'
 import { readRedditPage } from './social-reddit'
 import { readGmailPage } from './social-gmail'
 import { GMAIL_PARTS } from './gmail-parts/gmail-parts'
+import { readGithubPage } from './social-github'
+import { GITHUB_PARTS } from './github-parts/github-parts'
 import {
   SOCIAL_MESSAGE_PREFIX,
   type SocialMessage,
@@ -21,7 +23,8 @@ const PARTS: Record<SocialSite, string> = {
   instagram: '[]',
   x: `[${X_PARTS.map((part) => part.toString()).join(',\n')}]`,
   reddit: `[${REDDIT_PARTS.map((part) => part.toString()).join(',\n')}]`,
-  gmail: `[${GMAIL_PARTS.map((part) => part.toString()).join(',\n')}]`
+  gmail: `[${GMAIL_PARTS.map((part) => part.toString()).join(',\n')}]`,
+  github: `[${GITHUB_PARTS.map((part) => part.toString()).join(',\n')}]`
 }
 
 const READERS: Record<SocialSite, string> = {
@@ -29,7 +32,8 @@ const READERS: Record<SocialSite, string> = {
   instagram: readInstagramPage.toString(),
   x: readXPage.toString(),
   reddit: readRedditPage.toString(),
-  gmail: readGmailPage.toString()
+  gmail: readGmailPage.toString(),
+  github: readGithubPage.toString()
 }
 
 export function socialScript(options: SocialOptions): string {
@@ -81,5 +85,72 @@ export function readSocialMessage(line: string): SocialMessage | null {
   if (value.type === 'reddit-site' && (old === 0 || old === 1)) {
     return { type: 'reddit-site', old: old === 1 }
   }
+  if (value.type === 'checks' && 'state' in value) {
+    const state = value.state
+    if (state === 'ok' || state === 'bad' || state === 'run' || state === 'none') {
+      return { type: 'checks', state }
+    }
+  }
+  if (value.type === 'github-open') {
+    return readGithubOpen(value)
+  }
   return null
+}
+
+const GITHUB_NAME = /^[A-Za-z0-9_.-]{1,100}$/
+const GITHUB_KINDS = ['repo', 'pr', 'issue', 'file', 'clone'] as const
+
+/** "Open in Forca" from a GitHub page: names GitHub allows, a file path inside the repo. */
+function readGithubOpen(value: object): SocialMessage | null {
+  const field = (name: string): unknown => (name in value ? Reflect.get(value, name) : undefined)
+  const kind = GITHUB_KINDS.find((candidate) => candidate === field('kind'))
+  const owner = field('owner')
+  const repo = field('repo')
+  const whole = (name: string): number => {
+    const n = field(name)
+    return typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < 10_000_000 ? n : -1
+  }
+  const number = whole('number')
+  const line = whole('line')
+  const end = whole('end')
+  const path = field('path')
+  const title = field('title')
+  if (
+    !kind ||
+    typeof owner !== 'string' ||
+    typeof repo !== 'string' ||
+    !GITHUB_NAME.test(owner) ||
+    !GITHUB_NAME.test(repo) ||
+    owner === '.' ||
+    owner === '..' ||
+    repo === '.' ||
+    repo === '..' ||
+    number < 0 ||
+    line < 0 ||
+    end < 0 ||
+    typeof path !== 'string' ||
+    path.length > 500 ||
+    path.split('/').some((part) => part === '..' || part === '.') ||
+    path.startsWith('/') ||
+    typeof title !== 'string'
+  ) {
+    return null
+  }
+  if ((kind === 'pr' || kind === 'issue') && number === 0) {
+    return null
+  }
+  if (kind === 'file' && !path) {
+    return null
+  }
+  return {
+    type: 'github-open',
+    kind,
+    owner,
+    repo,
+    number,
+    path,
+    line,
+    end: Math.max(end, line),
+    title: title.slice(0, 200)
+  }
 }

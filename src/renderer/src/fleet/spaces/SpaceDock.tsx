@@ -23,7 +23,7 @@ import {
   useSeeQuietLinks
 } from '../link-routing/QuietLinkDot'
 import { usePlayingSpaces } from '../now-playing/use-playing-spaces'
-import { useMailSpaces } from '../reading/site-themes/social/MailUnread'
+import { useFailingSpaces, useMailSpaces } from '../reading/site-themes/social/MailUnread'
 import '../now-playing/now-playing.css'
 
 let pointer: { x: number; y: number } | null = null
@@ -71,6 +71,7 @@ function DockSquare({
   links,
   playing,
   mail,
+  failing,
   rows,
   spaceIds,
   digitPrefix,
@@ -89,6 +90,8 @@ function DockSquare({
   playing: boolean
   /** A Gmail page here has unread mail (essential-sites.md step 6). */
   mail: boolean
+  /** A pull request page here has a failed check (essential-sites.md step 7). */
+  failing: boolean
   rows: SpaceRows
   spaceIds: readonly string[]
 }): React.JSX.Element {
@@ -130,7 +133,8 @@ function DockSquare({
               activityLabel(t, space.name, activity),
               linksLabel,
               playing ? t('fleet.nowPlaying.spacePlaying', 'something plays here') : '',
-              mail ? t('fleet.siteTheme.social.spaceMail', 'unread mail here') : ''
+              mail ? t('fleet.siteTheme.social.spaceMail', 'unread mail here') : '',
+              failing ? t('fleet.siteTheme.social.spaceChecks', 'a check failed here') : ''
             ]
               .filter(Boolean)
               .join(', ')}
@@ -148,10 +152,11 @@ function DockSquare({
             <SpaceSquare space={space} />
             <ActivityBadges activity={activity} />
             <QuietLinkDot count={links} />
-            {mail ? (
+            {mail || failing ? (
               <span
                 aria-hidden
-                data-forca-space-mail
+                data-forca-space-mail={mail ? '' : undefined}
+                data-forca-space-checks={failing ? '' : undefined}
                 className="pointer-events-none absolute -top-1 left-1/2 size-[7px] -translate-x-1/2 rounded-full bg-[#d93025] ring-2 ring-worktree-sidebar"
               />
             ) : null}
@@ -249,6 +254,7 @@ export function SpaceDock({
   const links = useQuietLinkCounts()
   const playingSpaces = usePlayingSpaces()
   const mailSpaces = useMailSpaces()
+  const failingSpaces = useFailingSpaces()
   const saved = useDock(rows)
   const preview = useDockPreview(saved)
   const spaceIds = spaces.map((space) => space.id)
@@ -307,6 +313,7 @@ export function SpaceDock({
               links={links.get(id) ?? 0}
               playing={playingSpaces.has(id)}
               mail={mailSpaces.has(id)}
+              failing={failingSpaces.has(id)}
               rows={rows}
               spaceIds={spaceIds}
               digitPrefix={digitPrefix}

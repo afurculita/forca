@@ -39171,7 +39171,26 @@
         "toolGmailLinks": "Open links in a mail beside it",
         "toolFocusInbox": "Inbox waits during a Focus session",
         "newReplies": "{{count}} new",
-        "newSince": "{{count}} new since {{time}} · n jumps to the next"
+        "newSince": "{{count}} new since {{time}} · n jumps to the next",
+        "toolsGithub": "GitHub tools",
+        "toolOpenInForca": "“Open in Forca” on repos, pull requests, issues and files",
+        "toolFileTree": "File tree on a repo’s home page",
+        "toolChecks": "Pull request checks on the tab, and a dot on the space when one fails",
+        "toolQuietTimeline": "Fold timeline events and bot comments",
+        "toolLocalLinks": "Code links open your local file",
+        "ghOpen": "Open in Forca",
+        "ghReview": "Review in Forca",
+        "ghWork": "Work on it in Forca",
+        "ghClone": "Clone to Forca",
+        "ghOpenFile": "Open file in Forca",
+        "ghEvents": "{{count}} events",
+        "ghOneEvent": "1 event",
+        "ghBots": "{{count}} bot comments",
+        "ghOneBot": "1 bot comment",
+        "checksBad": "A check failed",
+        "checksRun": "Checks running",
+        "checksOk": "Checks passed",
+        "spaceChecks": "a check failed here"
       }
     },
     "roomStats": {

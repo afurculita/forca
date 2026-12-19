@@ -27,6 +27,15 @@ const words = {
   trackerBlocked: 'Read receipt blocked',
   inboxWaits: 'Your inbox waits until your Focus break',
   showInbox: 'Show inbox',
+  ghOpen: 'Open in Forca',
+  ghReview: 'Review in Forca',
+  ghWork: 'Work on it in Forca',
+  ghClone: 'Clone to Forca',
+  ghOpenFile: 'Open file in Forca',
+  ghEvents: '{{count}} events',
+  ghOneEvent: '1 event',
+  ghBots: '{{count}} bot comments',
+  ghOneBot: '1 bot comment',
   newReplies: '{{count}} new',
   newSince: '{{count}} new since {{time}}'
 }
