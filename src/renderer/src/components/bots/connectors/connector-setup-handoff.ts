@@ -18,7 +18,7 @@ export function handOffConnectorSetup(bot: Bot, connector: BotConnectorId): bool
   if (
     bot.hostId === LOCAL_EXECUTION_HOST_ID ||
     (connector !== 'slack' && connector !== 'linear' && connector !== 'discord') ||
-    useAppStore.getState().activeView !== 'settings' ||
+    !isSettingsShown(useAppStore.getState()) ||
     !openBotConnectorsTab(bot)
   ) {
     return false

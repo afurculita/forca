@@ -1320,3 +1320,15 @@ The menu bar (tray) menu says Forca, lists the chats that need you (a click open
 | `native/computer-use-macos/Sources/OrcaComputerUseMacOS/main.swift` | Messages and the window title say "Forca Computer Use" | Re-apply the name. |
 | `config/electron-builder.config.cjs`, `config/scripts/desktop-distribution/macos/thin-macos-fat-binaries.cjs`, `config/scripts/native-build/composition/build-native-for-platform.mjs`, `config/scripts/runtime-verification/desktop-transport/verify-computer-native.mjs`, `config/scripts/performance/macos-computer-owner/macos-computer-helper-owner-loss-benchmark.mjs` | The helper path is `Forca Computer Use.app` | Use our name in every helper path, or packaging cannot find the helper. |
 | `src/main/computer/macos-native/macos-native-provider-paths.ts`, `src/main/computer/macos-native/macos-native-provider-client.ts`, `src/main/computer/macos-permissions/macos-computer-use-permissions.ts`, `src/main/computer/macos-permissions/macos-computer-use-permission-status.ts`, `src/main/computer/computer-provider-unavailable-message.ts`, `src/cli/computer/computer.ts` | The helper path and messages say `Forca Computer Use.app`, and the fallback bundle id for a permission reset is `com.afurculita.forca.computer-use` | Use our name, or Forca cannot find the helper. |
+
+## forca:// pages as tabs: the Settings tab counts as Settings open (FOR-460, fleet/plans/forca-urls.md)
+
+| Upstream file | Our change | If it conflicts |
+| --- | --- | --- |
+| `src/renderer/src/components/sidebar/chrome/SidebarSettingsHelpMenu.tsx` | Import, `useSettingsShown()`, and `aria-current` plus a lit class on the Settings button | Re-add; the button lights while Settings is on screen. |
+| `src/renderer/src/components/app-rail/AppRail.tsx` | Import, and `settingsActive = useSettingsShown()` instead of the `activeView` check | Re-add the hook. |
+| `src/renderer/src/components/bots/bot-settings-open.ts` | Import, and `linkHost` uses `isSettingsShown(...)` | Re-add; bot links from the Settings tab stay in Settings. |
+| `src/renderer/src/components/bots/connector-setup-handoff.ts` | Import, and the handoff check uses `isSettingsShown(...)` | Re-add. |
+| `src/renderer/src/components/bots/bot-connector-descriptions.ts` | Import, and `manageConnectors` uses `isSettingsShown(...)` | Re-add. |
+| `src/renderer/src/components/bots/AddConnectorButton.tsx` | Import, and `inSettings` is also true inside a Settings tab (`useInsideSettingsTab()`) | Re-add; a hidden Settings tab's button must not take a handed-off setup. |
+| `src/renderer/src/components/settings/mobile/pairing/mobile-qr-auto-generate.ts` | Import, and its two Settings-open watchers use `isSettingsShown(...)` | Re-add; leaving the Settings tab drops a pending QR request. |

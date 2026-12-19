@@ -52,6 +52,8 @@ import { getTitlebarSidebarToggle } from '@/app-shell/chrome/titlebar-sidebar-to
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 // Forca fork: Search, Agent Dashboard and Bots on the rail.
 import { ForcaRailTools, useForcaRailToolIds } from '@/fleet/rail-tools/ForcaRailTools'
+// Forca fork: the Settings tab counts as Settings open (fleet/plans/forca-urls.md, FOR-460).
+import { useSettingsShown } from '@/fleet/forca-url/page-tab/use-settings-shown'
 
 /** Icon-only app navigation below the left titlebar; one tab stop, arrow keys move within it. */
 export function AppRail({
@@ -65,7 +67,7 @@ export function AppRail({
   const railListState = useAppStore(selectRailListState)
   const { workspacesActive, activityActive, listShowsWorkspaces, activityInbox } =
     decodeRailListState(railListState)
-  const settingsActive = useAppStoreKey('activeView', (activeView) => activeView === 'settings')
+  const settingsActive = useSettingsShown()
   const skillsPageAvailable = useAppStoreKey(
     'settings',
     (settings) => settings?.skillsPageAvailable === true

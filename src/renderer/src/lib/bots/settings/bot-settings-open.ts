@@ -16,6 +16,8 @@ import {
   readBotSettingsPlace,
   setBotSettingsPlace
 } from '@/lib/bots/settings/bot-settings-place'
+// Forca fork: the Settings tab counts as Settings open (fleet/plans/forca-urls.md, FOR-460).
+import { isSettingsShown } from '@/fleet/forca-url/page-tab/settings-shown'
 
 /** A subpage of the bot's settings, Memory on its History, or a row to light on the root; absent opens the root. */
 export type BotSettingsPlace = BotSettingsPage | 'memory-history' | BotWorkTopic
@@ -90,7 +92,7 @@ function openBotSettingsPanel(bot: Bot, place: BotSettingsPlace | undefined): bo
 
 /** The host a link opens the view in: Settings while Settings shows, else the bot's panel. */
 function linkHost(): BotSettingsHost {
-  return useAppStore.getState().activeView === 'settings' ? 'page' : 'panel'
+  return isSettingsShown(useAppStore.getState()) ? 'page' : 'panel'
 }
 
 /**
