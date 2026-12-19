@@ -215,11 +215,14 @@ export function CommandBoxComposer(): React.JSX.Element {
     return () => document.removeEventListener('focusin', onFocusIn, true)
   }, [])
 
+  // Only a new input takes the cursor. The input hands over a new handle whenever its state
+  // changes (⌘A selecting the text, say); focusing again then would drop the selection.
+  const focusOnAttach = useRef(true)
   const attach = useCallback((handle: NativeChatComposerHandle | null): void => {
-    const first = handle !== null && handleRef.current === null
     handleRef.current = handle
     attachCommandBoxComposer(handle)
-    if (first) {
+    if (handle && focusOnAttach.current) {
+      focusOnAttach.current = false
       handle.focus({ caretAtEnd: true })
     }
   }, [])
@@ -345,6 +348,7 @@ export function CommandBoxComposer(): React.JSX.Element {
       case 'clear':
         updateNativeChatComposerDraft(scopeKey, { text: '', images: [] }, 'immediate')
         handleRef.current = null
+        focusOnAttach.current = true
         setGeneration((value) => value + 1)
         return
       case 'dismiss':
