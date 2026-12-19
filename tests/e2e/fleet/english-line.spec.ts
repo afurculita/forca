@@ -10,6 +10,7 @@ import {
   waitForTerminalOutput
 } from '../terminal/layout/terminal-pane-operations'
 import { getTerminalContent } from '../terminal/layout/terminal-pane-identity'
+import { closeSettingsTab, openSettingsTabAt } from './settings-tab-e2e'
 
 // Forca fork only (fleet/plans/tab-chat.md, step 4): plain English typed at a shell prompt turns
 // into one command that waits for Enter. A fake `claude` answers; no model is called.
@@ -108,15 +109,12 @@ test('English at a shell prompt becomes a command that waits for Enter', async (
   expect(promptCount()).toBe(asked)
 
   // Settings → Chat UI → Tab chat: with English off, Enter runs an English line as typed.
-  await orcaPage.evaluate(() => {
-    const state = window.__store!.getState()
-    state.openSettingsTarget({ pane: 'chat', repoId: null })
-    state.openSettingsPage()
-  })
+  // Settings is a tab (FOR-429): it opens at the page and its own close button closes it.
+  await openSettingsTabAt(orcaPage, 'chat')
   const englishSwitch = orcaPage.locator('#tab-chat-english-line').getByRole('switch')
   await englishSwitch.click()
   await expect(englishSwitch).toHaveAttribute('aria-checked', 'false')
-  await orcaPage.evaluate(() => window.__store!.getState().closeSettingsPage())
+  await closeSettingsTab(orcaPage)
   await focusLastTerminalPane(orcaPage)
   await orcaPage.keyboard.type('zorblify the gadgets over there')
   await orcaPage.keyboard.press('Enter')

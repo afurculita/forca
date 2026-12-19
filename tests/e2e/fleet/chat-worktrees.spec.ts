@@ -13,6 +13,7 @@ import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-probes/store'
 import { dismissSetupScriptPrompts } from '../workspaces/sidebar/sidebar-setup-prompt'
+import { closeSettingsTab } from './settings-tab-e2e'
 
 // Forca fork only (fleet/plans/chat-worktrees.md, phase 1): Settings > Agents > Where new chats work.
 // "Own worktree" starts a new chat in a child worktree of the workspace it was started from.
@@ -61,7 +62,8 @@ test('Own worktree starts a new chat in a child worktree', async ({ orcaPage }) 
     .poll(() => orcaPage.evaluate(() => window.__store!.getState().settings?.chatWorkspace), T)
     .toBe('own')
   await orcaPage.screenshot({ path: '/tmp/forca-chat-worktrees-setting.png' })
-  await orcaPage.evaluate(() => window.__store!.getState().closeSettingsPage())
+  // Settings is a tab (FOR-429): its own close button closes it.
+  await closeSettingsTab(orcaPage)
   await expect(orcaPage.locator('[data-settings-sidebar]')).toHaveCount(0)
 
   // A new chat from the New tab menu opens in a new worktree, nested under this one.
