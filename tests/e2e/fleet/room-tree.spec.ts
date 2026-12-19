@@ -1,6 +1,6 @@
 import { createServer } from 'node:http'
 import path from 'node:path'
-import { expect } from '@stablyai/playwright-test'
+import { expect, type Locator, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-probes/store'
 import { turnSpacesOn } from './spaces-e2e-setup'
@@ -175,12 +175,9 @@ test("a room's right side shows a tab row of its things", async ({ electronApp, 
       chat.worktreeId
     )
     await head.locator('[data-room-view-add]').click()
-    // The header's + aims the sidebar Start box (fleet/plans/launcher-sidebar.md).
-    await orcaPage
-      .getByTestId('start-box-kinds')
-      .getByRole('button', { name: 'New Browser Tab', exact: true })
-      .first()
-      .click()
+    // The header's + opens the new-tab menu right under itself, aimed at the view on screen.
+    await expectMenuUnder(orcaPage, head.locator('[data-room-view-add]'))
+    await plusMenuItem(orcaPage, 'New Browser Tab').click()
     await expect
       .poll(
         () =>
@@ -331,12 +328,9 @@ test("a room's keys follow its tab order and history, and closing a view shows i
 
     // ⌘W in a terminal opened from the view on screen closes it and shows that view again.
     await head.locator('[data-room-view-add]').click()
-    // The header's + aims the sidebar Start box (fleet/plans/launcher-sidebar.md).
-    await orcaPage
-      .getByTestId('start-box-kinds')
-      .getByRole('button', { name: 'New Terminal', exact: true })
-      .first()
-      .click()
+    // The header's + opens the new-tab menu right under itself, aimed at the view on screen.
+    await expectMenuUnder(orcaPage, head.locator('[data-room-view-add]'))
+    await plusMenuItem(orcaPage, 'New Terminal').click()
     await expect(selectedRoomTab(head)).not.toHaveAttribute('data-room-tab', terminal, T)
     const added = (await selectedRoomTab(head).getAttribute('data-room-tab')) ?? ''
     await expect(roomTab(head, terminal)).toBeVisible(T)
@@ -647,12 +641,9 @@ test("+ › New page in a room's header opens the page inside the room", async (
     await expect(selectedRoomTab(head, served)).toBeVisible(T)
 
     await head.locator('[data-room-view-add]').click()
-    // The header's + aims the sidebar Start box (fleet/plans/launcher-sidebar.md).
-    await orcaPage
-      .getByTestId('start-box-kinds')
-      .getByRole('button', { name: 'New Browser Tab', exact: true })
-      .first()
-      .click()
+    // The header's + opens the new-tab menu right under itself, aimed at the view on screen.
+    await expectMenuUnder(orcaPage, head.locator('[data-room-view-add]'))
+    await plusMenuItem(orcaPage, 'New Browser Tab').click()
     await expect(selectedRoomTab(head, served)).toHaveCount(0, T)
     const added = (await selectedRoomTab(head).getAttribute('data-room-tab')) ?? ''
     // Still in the room's right pane, not the "Pages" pane; the chat owns it and lists it.
@@ -855,3 +846,24 @@ test("a page playing sound shows a speaker on its chat's row and its tree row", 
     server.close()
   }
 })
+
+/** An item in the open "+" menu, by its name (a row or an icon button). */
+function plusMenuItem(page: Page, name: string): Locator {
+  return page
+    .locator('[data-radix-popper-content-wrapper]:has([role="menu"])')
+    .locator(`[aria-label="${name}"], [role="menuitem"]:has-text("${name}")`)
+    .first()
+}
+
+/** The open "+" menu sits right under the button that opened it, not in the sidebar. */
+async function expectMenuUnder(page: Page, button: Locator): Promise<void> {
+  const menu = page.locator('[data-radix-popper-content-wrapper]:has([role="menu"])').first()
+  await expect(menu).toBeVisible()
+  const plus = await button.boundingBox()
+  const box = await menu.boundingBox()
+  expect(plus !== null && box !== null).toBe(true)
+  if (plus && box) {
+    expect(box.y).toBeGreaterThanOrEqual(plus.y + plus.height - 1)
+    expect(Math.abs(box.x - plus.x)).toBeLessThan(400)
+  }
+}

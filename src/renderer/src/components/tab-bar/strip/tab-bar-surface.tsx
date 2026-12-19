@@ -32,7 +32,6 @@ import { RoomSharedHead } from '@/fleet/chat-rooms/RoomSharedHead'
 import { StartBoxMenuPortal } from '@/fleet/start-box/StartBoxMenuPortal'
 import { startBoxCloseEvent, startBoxListAllowed } from '@/fleet/start-box/start-box-list'
 import { isStartBoxOpenFor } from '@/fleet/start-box/start-box-store'
-import { startBoxHidesPlusClassName } from '@/fleet/start-box/start-box-plus'
 import type { RoomSharedStrip } from '@/fleet/chat-rooms/use-room-shared-strip'
 import {
   newTabButtonHideClassName,
@@ -243,7 +242,7 @@ export function renderTabBarSurface(
                 : tabStripOverflowState.hasOverflow
                   ? 'ml-0.5'
                   : ''
-            } ${newTabButtonHideClassName(strip)} ${startBoxHidesPlusClassName(props.worktreeId)}`}
+            } ${newTabButtonHideClassName(strip)}`}
             style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
             title={t('auto.components.tab.bar.TabBar.b1a132357f', 'New tab')}
             aria-label={t('auto.components.tab.bar.TabBar.b1a132357f', 'New tab')}

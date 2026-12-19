@@ -13,6 +13,8 @@ import { setStartBoxChildPlace, setStartBoxInChild, type ChildPlace } from './st
 type StartBoxState = {
   /** The box's element; the menu opens under it. */
   anchor: HTMLElement | null
+  /** A pane's "+" that opened the box: the menu opens right under that button instead. */
+  at: HTMLElement | null
   /** The pane whose "+" menu is open under the box, or null when it is closed. */
   groupId: string | null
   /** A view picked with a row's +: new views open under it instead of the view on screen. */
@@ -44,6 +46,7 @@ function readOwnList(): boolean {
 
 export const useStartBox = create<StartBoxState>(() => ({
   anchor: null,
+  at: null,
   groupId: null,
   target: null,
   alt: false,
@@ -95,12 +98,6 @@ export function setStartBoxAnchor(anchor: HTMLElement | null): void {
   if (useStartBox.getState().anchor !== anchor) {
     useStartBox.setState({ anchor })
   }
-  // The tab bars hide their own "+" while the box is on screen (a CSS rule on this flag).
-  if (anchor && FORCA_START_BOX_IN_SIDEBAR) {
-    document.documentElement.dataset.forcaStartBox = ''
-  } else {
-    delete document.documentElement.dataset.forcaStartBox
-  }
 }
 
 /** The pane in focus: the active pane of the active workspace. */
@@ -126,8 +123,11 @@ function startBoxPaneFor(target: string | null): string | null {
   return groupId && useStartBox.getState().anchor ? groupId : null
 }
 
-/** Opens the focused pane's "+" menu under the box. False when no pane is in focus. */
-export function openStartBox(target: string | null = null): boolean {
+/**
+ * Opens the focused pane's "+" menu under the box. With `at`, a pane's own "+" button, the menu
+ * opens right under that button instead. False when no pane is in focus.
+ */
+export function openStartBox(target: string | null = null, at: HTMLElement | null = null): boolean {
   const groupId = startBoxPaneFor(target)
   if (!groupId) {
     return false
@@ -136,7 +136,7 @@ export function openStartBox(target: string | null = null): boolean {
     const active = document.activeElement
     focusBeforeOpen = active instanceof HTMLElement && active !== document.body ? active : null
   }
-  useStartBox.setState({ groupId, target, alt: false, query: '', wide: false })
+  useStartBox.setState({ groupId, target, at, alt: false, query: '', wide: false })
   setStartBoxInChild(false)
   return true
 }
@@ -157,9 +157,16 @@ export function openStartBoxInChild(place?: ChildPlace): boolean {
 
 export function closeStartBox(): void {
   setStartBoxInChild(false)
-  const { groupId, target, alt, query, wide } = useStartBox.getState()
-  if (groupId !== null || target !== null || alt || query !== '' || wide) {
-    useStartBox.setState({ groupId: null, target: null, alt: false, query: '', wide: false })
+  const { groupId, target, at, alt, query, wide } = useStartBox.getState()
+  if (groupId !== null || target !== null || at !== null || alt || query !== '' || wide) {
+    useStartBox.setState({
+      groupId: null,
+      target: null,
+      at: null,
+      alt: false,
+      query: '',
+      wide: false
+    })
   }
 }
 
