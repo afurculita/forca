@@ -1,0 +1,398 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Gmail pack: choices</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 4px 0 24px;
+        font: 14px/1.5 var(--font-sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+        background: var(--background, #fff);
+        color: var(--foreground, #171717);
+      }
+      h2 {
+        font-size: 15px;
+        margin: 26px 0 2px;
+      }
+      h2:first-child {
+        margin-top: 0;
+      }
+      p.lead {
+        margin: 0 0 10px;
+        color: var(--muted-foreground, #666);
+      }
+      .row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 12px;
+      }
+      .v {
+        border: 1px solid var(--border, #e5e5e5);
+        border-radius: var(--radius, 10px);
+        padding: 16px;
+        background: var(--card, #fff);
+        color: var(--card-foreground, #171717);
+      }
+      .v h3 {
+        margin: 0 0 2px;
+        font-size: 14px;
+      }
+      .v .why {
+        margin: 0 0 10px;
+        font-size: 12.5px;
+        color: var(--muted-foreground, #666);
+      }
+      .rec {
+        display: inline-block;
+        font-size: 11px;
+        padding: 1px 7px;
+        border-radius: 99px;
+        background: var(--primary, #4f46e5);
+        color: var(--primary-foreground, #fff);
+        margin-left: 6px;
+        vertical-align: 1px;
+      }
+      /* Page mocks keep Gmail's own light palette. */
+      .gm {
+        background: #f6f8fc;
+        color: #1f1f1f;
+        border-radius: 8px;
+        padding: 8px;
+        font-size: 12px;
+        line-height: 1.4;
+        display: flex;
+        gap: 6px;
+        min-height: 130px;
+      }
+      .gm .nav {
+        width: 64px;
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        font-size: 11px;
+        color: #444;
+      }
+      .gm .nav .on {
+        background: #d3e3fd;
+        border-radius: 99px;
+        padding: 1px 6px;
+        font-weight: 600;
+      }
+      .gm .nav .rail {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #dfe3eb;
+      }
+      .gm .main {
+        flex: 1;
+        background: #fff;
+        border-radius: 8px;
+        padding: 6px 8px;
+        min-width: 0;
+      }
+      .gm .side {
+        width: 18px;
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        align-items: center;
+        padding-top: 4px;
+      }
+      .gm .side i {
+        width: 14px;
+        height: 14px;
+        border-radius: 4px;
+        background: #dfe3eb;
+        display: block;
+      }
+      .gm .mail {
+        display: flex;
+        gap: 6px;
+        padding: 3px 0;
+        border-bottom: 1px solid #f1f3f4;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .gm .mail b {
+        width: 62px;
+        flex: none;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .gm .mail span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #5f6368;
+      }
+      .gm .mail.unread span b {
+        color: #1f1f1f;
+      }
+      .gm .ad {
+        color: #5f6368;
+        font-size: 11px;
+      }
+      .gm .ad em {
+        font-style: normal;
+        font-weight: 700;
+        color: #1f1f1f;
+      }
+      .gm .faded {
+        opacity: 0.5;
+        font-size: 11px;
+        padding: 3px 0;
+        border-bottom: 1px dashed #dadce0;
+      }
+      .gm .body {
+        font-size: 12.5px;
+        line-height: 1.55;
+        max-width: 34ch;
+      }
+      .gm .shield {
+        display: inline-block;
+        font-size: 11px;
+        color: #137333;
+        background: #e6f4ea;
+        border-radius: 99px;
+        padding: 0 7px;
+        margin-bottom: 5px;
+      }
+      .gm .search {
+        background: #e9eef6;
+        border-radius: 99px;
+        padding: 3px 10px;
+        color: #5f6368;
+        margin-bottom: 6px;
+        font-size: 11px;
+      }
+      /* Forca chrome mocks */
+      .fc {
+        background: var(--muted, #f5f5f5);
+        color: var(--foreground, #171717);
+        border-radius: 8px;
+        padding: 16px;
+        font-size: 12.5px;
+      }
+      .fc .tabrow {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 6px;
+        border-radius: 6px;
+        background: var(--background, #fff);
+        margin-bottom: 5px;
+      }
+      .fc .tabrow .t {
+        flex: 1;
+      }
+      .fc .count {
+        font-size: 11px;
+        font-weight: 600;
+        border-radius: 99px;
+        padding: 0 6px;
+        background: #d93025;
+        color: #fff;
+      }
+      .fc .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #d93025;
+        display: inline-block;
+      }
+      .fc .space {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border: 1px solid var(--border, #e5e5e5);
+        border-radius: 6px;
+        padding: 2px 8px;
+        margin-top: 4px;
+      }
+      .fc .muted {
+        color: var(--muted-foreground, #666);
+      }
+      .keys {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 4px 12px;
+        font-size: 13px;
+      }
+      kbd {
+        font-family: var(--font-mono, ui-monospace, monospace);
+        font-size: 12px;
+        border: 1px solid var(--border, #e5e5e5);
+        border-bottom-width: 2px;
+        border-radius: 4px;
+        padding: 0 5px;
+        background: var(--muted, #f5f5f5);
+        color: var(--foreground, #171717);
+      }
+      ul.list {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <p class="lead"><b>Chosen (2026-12-19):</b> 1 A (calm), 2 A (count on the tab, dot on the space), 3 A (block, and say so); extras: fold ads, links beside, inbox waits during Focus. Not Gmail's keys. Built as FOR-400.</p>
+    <h2>1. How Gmail looks</h2>
+    <p class="lead">Gmail fills the screen with side menus, an apps bar and Meet and Chat links.</p>
+    <div class="row">
+      <div class="v">
+        <h3>A: Calm <span class="rec">Recommended</span></h3>
+        <p class="why">Like Simplify Gmail. The left menu folds to icons and opens on hover. The right apps bar, Meet, Chat and the "Upgrade" bits go. An open mail reads in a comfortable column.</p>
+        <div class="gm">
+          <div class="nav"><span class="rail"></span><span class="rail"></span><span class="rail"></span></div>
+          <div class="main">
+            <div class="search">Search mail</div>
+            <div class="body"><b>Ana Pop</b><br />Hi, the slides for Monday are attached. Could you look at page 4 before the call?</div>
+          </div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>B: Light touch</h3>
+        <p class="why">Gmail's own layout stays. Only the right apps bar and the Meet and Chat links go.</p>
+        <div class="gm">
+          <div class="nav"><span class="on">Inbox 12</span><span>Starred</span><span>Sent</span><span>Drafts</span></div>
+          <div class="main">
+            <div class="mail unread"><b>Ana Pop</b><span><b>Slides for Monday</b> – Hi, the slides…</span></div>
+            <div class="mail"><b>GitHub</b><span>[forca] New issue…</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>C: As Gmail shows it</h3>
+        <p class="why">No layout change. The other tools below still work.</p>
+        <div class="gm">
+          <div class="nav"><span class="on">Inbox 12</span><span>Starred</span><span>Sent</span><span>Meet</span><span>Chat</span></div>
+          <div class="main">
+            <div class="mail unread"><b>Ana Pop</b><span><b>Slides for Monday</b> – Hi…</span></div>
+            <div class="mail"><b>GitHub</b><span>[forca] New issue…</span></div>
+          </div>
+          <div class="side"><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </div>
+
+    <h2>2. Unread mail in Forca</h2>
+    <p class="lead">Gmail only puts "Inbox (12)" in the page title. Forca can show it where you look.</p>
+    <div class="row">
+      <div class="v">
+        <h3>A: Count on the tab, dot on the space <span class="rec">Recommended</span></h3>
+        <p class="why">The tab row in the sidebar shows the count. The space with Gmail gets a small red dot, so you see new mail from another space.</p>
+        <div class="fc">
+          <div class="tabrow"><span class="t">Gmail</span><span class="count">12</span></div>
+          <div class="tabrow"><span class="t">Fix the checkout bug</span></div>
+          <span class="space"><span class="dot"></span>Personal</span> <span class="space">Work</span>
+        </div>
+      </div>
+      <div class="v">
+        <h3>B: Count on the tab only</h3>
+        <p class="why">Quieter: nothing on the space.</p>
+        <div class="fc">
+          <div class="tabrow"><span class="t">Gmail</span><span class="count">12</span></div>
+          <div class="tabrow"><span class="t">Fix the checkout bug</span></div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>C: Nothing</h3>
+        <p class="why">You only see new mail when you open Gmail.</p>
+        <div class="fc">
+          <div class="tabrow"><span class="t">Gmail</span></div>
+          <div class="tabrow"><span class="t">Fix the checkout bug</span></div>
+        </div>
+      </div>
+    </div>
+
+    <h2>3. Read receipts (tracking pixels)</h2>
+    <p class="lead">Many newsletters and sales emails hide a tiny picture that tells the sender when you opened the mail, and where.</p>
+    <div class="row">
+      <div class="v">
+        <h3>A: Block, and say so <span class="rec">Recommended</span></h3>
+        <p class="why">Like Ugly Email and PixelBlock. The tracker never loads, and the mail shows a small green note with who tried.</p>
+        <div class="gm">
+          <div class="main">
+            <span class="shield">🛡 Read receipt blocked · Mailchimp</span>
+            <div class="body"><b>Weekly digest</b><br />Here is what happened this week…</div>
+          </div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>B: Block quietly</h3>
+        <p class="why">The same blocking, with no note in the mail.</p>
+        <div class="gm">
+          <div class="main"><div class="body"><b>Weekly digest</b><br />Here is what happened this week…</div></div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>C: Don't block</h3>
+        <p class="why">Senders see when you open their mail.</p>
+        <div class="gm">
+          <div class="main"><div class="body"><b>Weekly digest</b><br />Here is what happened this week…</div></div>
+        </div>
+      </div>
+    </div>
+
+    <h2>4. Extras (pick any)</h2>
+    <p class="lead">Each one is a switch in "Aa".</p>
+    <div class="row">
+      <div class="v">
+        <h3>Fold Gmail's ads</h3>
+        <p class="why">The "Ad" rows at the top of Promotions and Social fold into a faded line, like on X.</p>
+        <div class="gm">
+          <div class="main">
+            <div class="faded">Ad folded · Open</div>
+            <div class="mail"><b>Shop</b><span>Winter sale – up to 50%…</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>Links open beside</h3>
+        <p class="why">A link in a mail opens in a split on the right, so the mail stays in view.</p>
+        <div class="fc">
+          <div class="tabrow"><span class="t">Gmail · Invoice for December</span></div>
+          <div class="tabrow"><span class="t muted">│ stripe.com/invoice/…  (beside)</span></div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>Inbox waits during Focus</h3>
+        <p class="why">Like "Inbox When Ready". In a Focus session the inbox list is covered; search, compose and open mails still work. "Show inbox" lifts it.</p>
+        <div class="gm">
+          <div class="main">
+            <div class="search">Search mail</div>
+            <div class="body" style="text-align: center; max-width: none; padding-top: 14px; color: #5f6368">
+              Inbox waits until your Focus break<br /><u>Show inbox</u>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>Gmail's keys, always on</h3>
+        <p class="why">Gmail's keyboard shortcuts are off by default. Forca turns them on once (it's Gmail's own setting) and shows a key list on <kbd>?</kbd>.</p>
+        <div class="keys">
+          <span><kbd>j</kbd> <kbd>k</kbd></span><span>next / previous mail</span>
+          <span><kbd>e</kbd></span><span>archive</span>
+          <span><kbd>r</kbd> <kbd>a</kbd></span><span>reply / reply all</span>
+          <span><kbd>/</kbd></span><span>search</span>
+        </div>
+      </div>
+    </div>
+
+    <h2>Comes with any pick</h2>
+    <div class="row">
+      <div class="v">
+        <h3>Also</h3>
+        <ul class="list">
+          <li>Text size and font for the mail you are reading, in "Aa".</li>
+          <li>✦ Ask about a thread already works (summarize, draft a reply).</li>
+          <li>Speed: Forca already opens the connection to Gmail early (step 2; first byte 625 → 474 ms).</li>
+        </ul>
+      </div>
+    </div>
+  </body>
+</html>
