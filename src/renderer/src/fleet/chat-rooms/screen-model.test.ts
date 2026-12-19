@@ -10,7 +10,6 @@ import {
   screenAfterVisit,
   screenDrawing,
   screenFromFocus,
-  toggleRoomBeside,
   type Screen,
   type ScreenPanes
 } from './screen-model'
@@ -22,13 +21,19 @@ const panes: ScreenPanes = {
   allPanes: ['term', 'L', 'R', 'B', 'page']
 }
 const roomA: Screen = { kind: 'room', chat: 'tab:a' }
-const beside: Screen = { kind: 'split', parts: [roomA, OWN_SCREEN] }
+const beside: Screen = { kind: 'split', id: 's1' }
+// The split on screen: the room's card, and the own terminal's pane.
+const splitPanes: ScreenPanes = {
+  ...panes,
+  roomRegion: ['L', 'R', 'B'],
+  split: { roomPanes: ['L', 'R', 'B'], tabs: [{ tabId: 't-term', groupId: 'term' }] }
+}
 
 describe('what the screen shows', () => {
   it('draws the room alone, the own panes alone, or everything', () => {
     expect(screenDrawing(roomA, panes)).toBe('room')
     expect(screenDrawing(OWN_SCREEN, panes)).toBe('own')
-    expect(screenDrawing(beside, panes)).toBe('all')
+    expect(screenDrawing(beside, panes)).toBe('split')
     // No room in the room's left pane: nothing to hide.
     expect(screenDrawing(roomA, { ...panes, roomChat: null })).toBe('all')
     // Nothing of the person's own: the room stays.
@@ -41,6 +46,10 @@ describe('what the screen shows', () => {
     expect(isPaneOnScreen(OWN_SCREEN, panes, 'L')).toBe(false)
     expect(isPaneOnScreen(OWN_SCREEN, panes, 'page')).toBe(true)
     expect(isPaneOnScreen(beside, panes, 'term')).toBe(true)
+    // A split draws its cards only.
+    expect(isPaneOnScreen(beside, splitPanes, 'term')).toBe(true)
+    expect(isPaneOnScreen(beside, splitPanes, 'B')).toBe(true)
+    expect(isPaneOnScreen(beside, splitPanes, 'page')).toBe(false)
   })
 
   it('counts a pane split off the room inside its split as on screen with the room', () => {
@@ -70,8 +79,15 @@ describe('going somewhere on purpose', () => {
   })
 
   it('keeps a split on screen for any of its parts', () => {
-    expect(screenAfterVisit(beside, panes, 'term')).toBe(beside)
-    expect(screenAfterVisit(beside, panes, 'L')).toBe(beside)
+    expect(screenAfterVisit(beside, splitPanes, 'term', 't-term')).toBe(beside)
+    expect(screenAfterVisit(beside, splitPanes, 'L', 'chat')).toBe(beside)
+    expect(screenAfterVisit(beside, splitPanes, 'B', 'room-tab')).toBe(beside)
+  })
+
+  it("leaves a split for a thing that is not a part, even in a part's pane", () => {
+    // Another tab in the own terminal's pane is not a part: the own panes show.
+    expect(screenAfterVisit(beside, splitPanes, 'term', 't-other')).toEqual(OWN_SCREEN)
+    expect(screenAfterVisit(beside, splitPanes, 'page', 't-page')).toEqual(OWN_SCREEN)
   })
 })
 
@@ -88,7 +104,8 @@ describe('focus that moves by itself', () => {
 
   it('leaves focus on a pane on screen alone', () => {
     expect(focusBackOnScreen(roomA, panes, 'B', 'L')).toBeNull()
-    expect(focusBackOnScreen(beside, panes, 'term', 'L')).toBeNull()
+    expect(focusBackOnScreen(beside, splitPanes, 'term', 'L')).toBeNull()
+    expect(focusBackOnScreen(beside, splitPanes, 'page', 'term')).toBe('term')
   })
 })
 
@@ -111,8 +128,17 @@ describe('a room laid out', () => {
     expect(screenAfterArrange(roomA, 'tab:a', { show: false, wasOnScreen: true })).toBe(roomA)
   })
 
-  it('keeps a split', () => {
-    expect(screenAfterArrange(beside, 'tab:a', { show: true, wasOnScreen: true })).toBe(beside)
+  it('keeps a split it is a part of, and a split an agent laid a room out under', () => {
+    const opts = { show: true, wasOnScreen: true, inSplit: true }
+    expect(screenAfterArrange(beside, 'tab:a', opts)).toBe(beside)
+    expect(screenAfterArrange(beside, 'tab:b', { show: false, wasOnScreen: false })).toBe(beside)
+  })
+
+  it('leaves a split for a room that is not a part of it', () => {
+    expect(screenAfterArrange(beside, 'tab:b', { show: true, wasOnScreen: false })).toEqual({
+      kind: 'room',
+      chat: 'tab:b'
+    })
   })
 })
 
@@ -130,11 +156,6 @@ describe('other changes', () => {
     })
     expect(followRoomChat(roomA, panes)).toBe(roomA)
     expect(followRoomChat(OWN_SCREEN, panes)).toBe(OWN_SCREEN)
-  })
-
-  it('toggles the room beside the own panes and back', () => {
-    expect(toggleRoomBeside(roomA, 'tab:a')).toEqual(beside)
-    expect(toggleRoomBeside(beside, 'tab:a')).toEqual(roomA)
   })
 })
 
@@ -168,7 +189,10 @@ describe('a saved screen', () => {
     expect(parseScreen(roomA)).toEqual(roomA)
     expect(parseScreen(beside)).toEqual(beside)
     expect(parseScreen({ kind: 'room', chat: 'nope' })).toBeNull()
-    expect(parseScreen({ kind: 'split', parts: [roomA] })).toBeNull()
+    expect(parseScreen({ kind: 'split', id: '' })).toBeNull()
+    // The old "room beside your other panes" comes back as the room.
+    expect(parseScreen({ kind: 'split', parts: [roomA, OWN_SCREEN] })).toEqual(roomA)
+    expect(parseScreen({ kind: 'split', parts: [OWN_SCREEN] })).toBeNull()
     expect(parseScreen('own')).toBeNull()
   })
 })

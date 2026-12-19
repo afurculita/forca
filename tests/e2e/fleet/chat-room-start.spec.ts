@@ -17,6 +17,7 @@ import {
 } from '../agents/session-fixtures/native-chat-transcript-fixture'
 import { showActivePaneAsNativeChat } from '../agents/session-fixtures/native-chat-view'
 import { openPageFromChat } from './chat-room-e2e-setup'
+import { putBeside } from './outside-splits-e2e'
 
 // Forca fork only (fleet/plans/spaces-rooms.md, step 4): a chat starts as Chat or Room, picked in
 // the prompt box before the first message, and a chat that opened 3 tabs is offered a room once.
@@ -437,7 +438,14 @@ test('a new room beside a terminal pane leaves that pane alone, out of sight unt
     expect(right).not.toBe(own.pane)
     await expect(orcaPage.locator('[data-chat-room-cover="empty"]')).toHaveCount(1)
     await expect(ownStrip).toHaveCount(0)
-    await orcaPage.locator('[data-chat-room-fill="on"]').click()
+    // "Beside" on the terminal puts it beside the room, as a split (simple-screens.md step 6).
+    const ownTab = await orcaPage.evaluate(
+      ({ worktreeId, pane }) =>
+        window.__store?.getState().groupsByWorktree[worktreeId]?.find((g) => g.id === pane)
+          ?.activeTabId ?? '',
+      { worktreeId, pane: own.pane }
+    )
+    await putBeside(orcaPage, worktreeId, ownTab)
     await expect(ownStrip.locator('[data-testid="sortable-tab"]')).toHaveCount(1)
     await expect
       .poll(() =>

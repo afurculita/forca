@@ -7,6 +7,7 @@ import { RootAskBars } from './RootAskBars'
 import { RoomMapLayer } from '../chat-rooms/RoomMap'
 import { RoomPaneDropZones } from '../chat-rooms/RoomPaneDropZones'
 import { PaneDropTargets } from '../no-tab-strip/PaneDropTargets'
+import { ScreenEdgeDrops } from '../chat-rooms/ScreenEdgeDrops'
 
 /**
  * Overlay seam: the floating tab chat over a pane of this workspace, while it is on screen. It
@@ -39,6 +40,8 @@ export function TabChatLayer({
       <RoomPaneDropZones worktreeId={worktreeId} />
       {/* No tab strip: sidebar rows drop into panes and onto their edges (no-tab-strip.md). */}
       <PaneDropTargets worktreeId={worktreeId} />
+      {/* Outside splits: a row dropped on an edge of the screen goes beside (simple-screens.md). */}
+      <ScreenEdgeDrops worktreeId={worktreeId} />
     </>
   )
 }

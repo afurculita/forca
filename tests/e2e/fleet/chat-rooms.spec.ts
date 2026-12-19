@@ -17,6 +17,7 @@ import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-acti
 import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
 import { enableNativeChatSetting } from '../agents/session-fixtures/native-chat-transcript-fixture'
 import { roomTabRow, selectedRoomTab } from './room-tabs-e2e'
+import { putBeside } from './outside-splits-e2e'
 
 // Forca fork only (fleet/plans/spaces-rooms.md, step 3): two chats in one workspace become rooms.
 // Switching between them swaps both sides; each keeps its own tabs and width; pages never reload.
@@ -406,7 +407,8 @@ test('a room leaves the person’s terminal in its own pane, with its strip', as
   expect(await tabGroup(orcaPage, worktreeId, terminal)).toBe(ownPane)
   const strip = orcaPage.locator(`[data-tab-group-strip-id="${ownPane}"]`)
   await expect(strip).toHaveCount(0)
-  await orcaPage.locator('[data-chat-room-fill="on"]').click()
+  // "Beside" on the terminal puts it beside the room, as a split (simple-screens.md step 6).
+  await putBeside(orcaPage, worktreeId, terminal)
   await expect(strip).toBeVisible()
   await expect(strip.locator('[data-tab-id]')).toHaveCount(1)
   await orcaPage.screenshot({ path: '/tmp/forca-fix3-left-pane.png' })
