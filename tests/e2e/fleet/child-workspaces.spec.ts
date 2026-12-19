@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { chmodSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { expect } from '@stablyai/playwright-test'
@@ -166,15 +166,86 @@ test('a child row says what it has to finish, and Merge brings it back', async (
   ).toHaveText('1 to finish', T)
   await orcaPage.screenshot({ path: '/tmp/forca-child-workspaces-to-merge.png' })
 
-  // Today's merge still stops on any parent edit (step 3 narrows that), so clear it first.
-  execFileSync('rm', ['-f', path.join(parentPath, 'scratch.txt')])
+  // Merge opens the preview. The parent's edit in another file does not stop it (step 3).
   await row.locator('[data-forca-child-finish="merge"]').first().click()
+  const preview = orcaPage.locator(`[data-forca-merge-preview="${child.id}"]`)
+  await expect(preview.locator('[data-forca-merge-counts]')).toHaveText(
+    '1 commit · 1 file · +1 −0',
+    T
+  )
+  await expect(preview.getByText('Tidy the readme', { exact: true })).toBeVisible(T)
+  await expect(preview.locator('[data-forca-merge-file="README-tidy.md"]')).toBeVisible(T)
+  await expect(preview.locator('[data-forca-merge-run="merge"]')).toBeFocused(T)
+  await orcaPage.screenshot({ path: '/tmp/forca-child-workspaces-merge-preview.png' })
+  await orcaPage.keyboard.press('Enter')
   await expect(orcaPage.getByText('Merged 1 commit into', { exact: false })).toBeVisible(T)
   expect(head(parentPath)).toBe(head(child.path))
+  expect(existsSync(path.join(parentPath, 'scratch.txt'))).toBe(true)
   await expect(row.locator('[data-forca-child-finish]')).toHaveCount(0, T)
   await expect(
     orcaPage.locator(`[data-forca-space-workspace="${parentId}"] [data-forca-parent-finish]`)
   ).toHaveCount(0, T)
+})
+
+test('the merge preview settles what is in the way: parent edits, then uncommitted files', async ({
+  orcaPage
+}) => {
+  // Making a worktree, running its setup and starting the fake Claude takes well over the default.
+  test.setTimeout(150_000)
+  const parentId = await setUp(orcaPage)
+  const parentPath = await workspacePath(orcaPage, parentId)
+  // "Commit and merge" commits as the person; the test repo needs a name to commit with.
+  for (const [key, value] of [
+    ['user.email', 'e2e@example.com'],
+    ['user.name', 'E2E'],
+    ['commit.gpgsign', 'false']
+  ]) {
+    execFileSync('git', ['config', key, value], { cwd: parentPath })
+  }
+
+  const { list } = startBoxList(orcaPage)
+  await orcaPage.getByTestId('sidebar-start-box').click()
+  const input = await startBoxInput(orcaPage)
+  await expect(input).toBeFocused(T)
+  await input.fill('write the changelog entry')
+  await expect(list.getByText(/^Ask Claude/).first()).toBeVisible(T)
+  await orcaPage.keyboard.press('Control+Enter')
+  await dismissSetupScriptPrompts(orcaPage)
+  const child = await activeChild(orcaPage, parentId)
+  const chat = orcaPage.locator('[data-native-chat-root="true"]').last()
+  await expect(chat.getByText('Stub reply.')).toHaveCount(1, T)
+
+  // The agent left its file uncommitted, and the parent has its own edit in that same file.
+  writeFileSync(path.join(child.path, 'CHANGELOG-e2e.md'), '- new entry\n')
+  writeFileSync(path.join(parentPath, 'CHANGELOG-e2e.md'), '- my draft\n')
+  await orcaPage.evaluate(() => window.dispatchEvent(new Event('focus')))
+  const row = orcaPage.locator(`[data-forca-space-child="${child.id}"]`)
+  await expect(row.locator('[data-forca-child-word]').first()).toHaveText('Edits to merge', T)
+
+  await row.locator('[data-forca-child-finish="merge"]').first().click()
+  const preview = orcaPage.locator(`[data-forca-merge-preview="${child.id}"]`)
+  await expect(preview.locator('[data-forca-merge-block="open-parent"]')).toContainText(
+    'has edits in CHANGELOG-e2e.md. Commit them first.',
+    T
+  )
+  await expect(preview.locator('[data-forca-merge-run="open-parent"]')).toHaveText(/^Open /, T)
+  await orcaPage.screenshot({ path: '/tmp/forca-child-workspaces-merge-blocked.png' })
+  await orcaPage.keyboard.press('Escape')
+  await expect(preview).toHaveCount(0, T)
+
+  // With the parent's draft gone, the one button commits the child's file and merges it.
+  execFileSync('rm', ['-f', path.join(parentPath, 'CHANGELOG-e2e.md')])
+  await row.locator('[data-forca-child-finish="merge"]').first().click()
+  await expect(preview.locator('[data-forca-merge-block="commit-and-merge"]')).toContainText(
+    'Not committed yet: CHANGELOG-e2e.md',
+    T
+  )
+  await preview.locator('[data-forca-merge-run="commit-and-merge"]').click()
+  await expect(orcaPage.getByText('Merged 1 commit into', { exact: false })).toBeVisible(T)
+  expect(head(parentPath)).toBe(head(child.path))
+  expect(
+    execFileSync('git', ['log', '-1', '--format=%s'], { cwd: parentPath }).toString().trim()
+  ).toBe('write the changelog entry')
 })
 
 test('"+" on Child workspaces opens the Start box set to a child; × starts it here', async ({

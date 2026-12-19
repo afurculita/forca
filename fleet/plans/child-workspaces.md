@@ -229,9 +229,17 @@ login? 3 commits will be lost." An empty child is removed by itself when you lea
    new child says "Started from the last commit. N edited files stayed in <parent>." Left out: the "Setting up"
    word. The setup script runs in an ordinary shell tab and nothing tells the app when it ends, so the word
    needs that signal first; it moves to step 4.
-3. **Merge preview.** In `src/main/fleet/chat-worktrees/merge-into-parent.ts`, stop on parent edits only when they
-   touch the child's files. The preview popover: title, counts, commits, file list that opens the existing diff
-   view, and the blocked states with "Commit and merge", "Ask the agent to fix it", "Open main", "Still working".
+3. **Merge preview** (FOR-436). `merge-into-parent.ts` now stops on parent edits only when they touch the
+   child's files (`clashingEdits`; an untracked folder clashes with child files inside it), and can commit the
+   child's uncommitted files first (`commitMessage`, the child's name). `fleetWorktreeMerge.preview` returns the
+   commits, files with +/− lines, the comparison the diff view needs, the child's uncommitted files, the
+   parent's edits in the way, and the clashing files (`git merge-tree`, which touches neither worktree). "Merge"
+   on a row opens `MergePreview.tsx`: title, counts, commit subjects, a file list that opens each file's diff in
+   the child, and one main button (`merge-preview-model.ts` picks it): **Still working** (greyed while the agent
+   runs; the row's button now stays, greyed, instead of hiding), **Open <parent>**, **Ask the agent to fix it**
+   (sends the rebase request to the child's chat, or starts one), **Commit and merge**, or **Merge into
+   <parent>**. Enter runs it, Esc closes. Also fixed: the first uncommitted file's name lost its first letter
+   (git's output was trimmed).
 4. **Clean up and the button inside a child.** After a merge: close the child's tabs, remove worktree and branch
    once git confirms the parent holds the last commit. Throw away; Remove from list for folders and moved-in
    workspaces (never deletes their files). Create PR and Done for the other places. The finishing button in the

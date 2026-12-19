@@ -18,9 +18,14 @@ describe('childStatus', () => {
     expect(childStatus({ ...base, git: undefined })).toEqual({ word: null, finish: null })
   })
 
-  it('a running agent hides the button; one that asked keeps it', () => {
+  it('a running agent greys the button; one that asked keeps it', () => {
     const base = { kind: 'branch' as const, hasChats: true, pr: null, git: git(2, 0) }
     expect(childStatus({ ...base, chat: 'working' })).toEqual({
+      word: { kind: 'working' },
+      finish: 'merge',
+      busy: true
+    })
+    expect(childStatus({ ...base, git: git(0, 0), chat: 'working' })).toEqual({
       word: { kind: 'working' },
       finish: null
     })
