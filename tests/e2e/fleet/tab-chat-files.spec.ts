@@ -12,6 +12,7 @@ import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
 import { dismissSetupScriptPrompts } from '../workspaces/sidebar/sidebar-setup-prompt'
+import { closeSettingsTab } from './settings-tab-e2e'
 
 // Forca fork only (fleet/plans/tab-chat.md, step 6): the floating tab chat on a file and on a
 // diff, and its Settings → Chat UI → Tab chat group. A stub stands in for `claude -p`: it logs
@@ -56,13 +57,9 @@ async function openSettings(page: Page): Promise<void> {
   await expect(page.locator('#tab-chat-enabled')).toBeVisible({ timeout: 15_000 })
 }
 
-// Why the button: Settings opens as a tab (FOR-429), and only its Back to app closes the tab.
+// Why the helper: Settings opens as a tab (FOR-429), and closeSettingsPage does not close it.
 async function closeSettings(page: Page): Promise<void> {
-  await page
-    .locator('[data-forca-page-tab="settings"]')
-    .getByRole('button', { name: /Back to app/ })
-    .first()
-    .click()
+  await closeSettingsTab(page)
   await expect(page.locator('[data-settings-sidebar]')).toHaveCount(0)
 }
 
