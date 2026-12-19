@@ -11,6 +11,7 @@ import { socialCss } from './social/social-css'
 import { SOCIAL_TOOL_DEFAULTS, type SocialSite } from './social/social-types'
 import { xLayoutCss } from './social/x-layout-css'
 import { gmailCss } from './social/social-gmail'
+import { githubTextCss, githubToolCss } from './social/social-github'
 import type { SiteLook } from './site-look'
 import { discourseCss, fontRule, lobstersCss, stackExchangeCss } from './site-recipes-more'
 import {
@@ -50,17 +51,6 @@ function redditCss(look: SiteLook): string {
     .join('\n')
 }
 
-// GitHub: issues, pull requests, discussions and READMEs all write text in .markdown-body.
-function githubCss(look: SiteLook): string {
-  return [
-    fontRule('.markdown-body', look),
-    `.markdown-body { font-size: ${look.size}px !important; line-height: 1.65 !important; }`,
-    `.markdown-body pre, .markdown-body code { font-size: ${Math.max(12, look.size - 4)}px !important; }`
-  ]
-    .filter(Boolean)
-    .join('\n')
-}
-
 const GENERAL_TEXT = 'p, li, dd, blockquote, figcaption'
 
 /** Any site: text font and size, and on request one calm palette over the whole page. */
@@ -90,6 +80,8 @@ function socialRecipe(site: SocialSite): SiteRecipe {
   const reddit = site === 'reddit'
   // Gmail: the text size and font of the open mail (step 6, FOR-400).
   const gmail = site === 'gmail'
+  // GitHub keeps the text size and font rows from before its tools came (step 7, FOR-401).
+  const github = site === 'github'
   return {
     id: site,
     supports: {
@@ -98,7 +90,7 @@ function socialRecipe(site: SocialSite): SiteRecipe {
       fold: false,
       poster: false,
       tools: true,
-      text: x || reddit || gmail
+      text: x || reddit || gmail || github
     },
     defaults: {
       size: reddit ? 17 : gmail ? 14 : 16,
@@ -117,6 +109,11 @@ function socialRecipe(site: SocialSite): SiteRecipe {
       }
       if (reddit) {
         return [redditCss(look), css].filter(Boolean).join('\n')
+      }
+      if (github) {
+        return [fontRule('.markdown-body', look), githubTextCss(look), css, githubToolCss(tools)]
+          .filter(Boolean)
+          .join('\n')
       }
       return x ? [css, xLayoutCss(look, tools.layout)].filter(Boolean).join('\n') : css
     }
@@ -159,20 +156,7 @@ export const SITE_RECIPES: Record<SiteRecipeId, SiteRecipe> = {
   },
   reddit: socialRecipe('reddit'),
   gmail: socialRecipe('gmail'),
-  github: {
-    id: 'github',
-    supports: { width: false, colors: false, fold: false, poster: false, tools: false },
-    defaults: {
-      size: 16,
-      font: 'site',
-      width: 'site',
-      colors: 'site',
-      fold: 0,
-      markPoster: false,
-      extras: {}
-    },
-    css: githubCss
-  },
+  github: socialRecipe('github'),
   lobsters: {
     id: 'lobsters',
     supports: { width: false, colors: false, fold: false, poster: false, tools: false },

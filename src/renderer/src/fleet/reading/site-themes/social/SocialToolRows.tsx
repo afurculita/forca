@@ -39,7 +39,8 @@ export function SocialToolRows({
     instagram: t('fleet.siteTheme.social.toolsInstagram', 'Instagram tools'),
     x: t('fleet.siteTheme.social.toolsX', 'X tools'),
     reddit: t('fleet.siteTheme.social.toolsReddit', 'Reddit tools'),
-    gmail: t('fleet.siteTheme.social.toolsGmail', 'Gmail tools')
+    gmail: t('fleet.siteTheme.social.toolsGmail', 'Gmail tools'),
+    github: t('fleet.siteTheme.social.toolsGithub', 'GitHub tools')
   }
   const labels: Record<SocialTool, string> = {
     hideAds:
@@ -99,7 +100,21 @@ export function SocialToolRows({
       'fleet.siteTheme.social.toolUnreadCount',
       'Unread count on the tab and a dot on the space'
     ),
-    focusInbox: t('fleet.siteTheme.social.toolFocusInbox', 'Inbox waits during a Focus session')
+    focusInbox: t('fleet.siteTheme.social.toolFocusInbox', 'Inbox waits during a Focus session'),
+    openInForca: t(
+      'fleet.siteTheme.social.toolOpenInForca',
+      '“Open in Forca” on repos, pull requests, issues and files'
+    ),
+    fileTree: t('fleet.siteTheme.social.toolFileTree', 'File tree on a repo’s home page'),
+    checks: t(
+      'fleet.siteTheme.social.toolChecks',
+      'Pull request checks on the tab, and a dot on the space when one fails'
+    ),
+    quietTimeline: t(
+      'fleet.siteTheme.social.toolQuietTimeline',
+      'Fold timeline events and bot comments'
+    ),
+    localLinks: t('fleet.siteTheme.social.toolLocalLinks', 'Code links open your local file')
   }
   return (
     <div className="flex flex-col gap-1.5 border-t border-border/60 pt-2" data-social-tools={site}>

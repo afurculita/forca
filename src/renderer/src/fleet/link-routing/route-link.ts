@@ -93,7 +93,7 @@ function agentRoute(state: AppState, url: string, isLocalPage: boolean): LinkRou
     : null
 }
 
-function forgeRepos(state: AppState): ForgeRepo[] {
+export function forgeRepos(state: AppState): ForgeRepo[] {
   return state.repos.map((repo) => ({
     id: repo.id,
     remoteKey: repo.gitRemoteIdentity?.canonicalKey ?? null,

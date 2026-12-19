@@ -24,6 +24,15 @@ export function socialWords(t: Translate): SocialWords {
     trackerBlocked: t('fleet.siteTheme.social.trackerBlocked', 'Read receipt blocked'),
     inboxWaits: t('fleet.siteTheme.social.inboxWaits', 'Your inbox waits until your Focus break'),
     showInbox: t('fleet.siteTheme.social.showInbox', 'Show inbox'),
+    ghOpen: t('fleet.siteTheme.social.ghOpen', 'Open in Forca'),
+    ghReview: t('fleet.siteTheme.social.ghReview', 'Review in Forca'),
+    ghWork: t('fleet.siteTheme.social.ghWork', 'Work on it in Forca'),
+    ghClone: t('fleet.siteTheme.social.ghClone', 'Clone to Forca'),
+    ghOpenFile: t('fleet.siteTheme.social.ghOpenFile', 'Open file in Forca'),
+    ghEvents: t('fleet.siteTheme.social.ghEvents', '{{count}} events'),
+    ghOneEvent: t('fleet.siteTheme.social.ghOneEvent', '1 event'),
+    ghBots: t('fleet.siteTheme.social.ghBots', '{{count}} bot comments'),
+    ghOneBot: t('fleet.siteTheme.social.ghOneBot', '1 bot comment'),
     newSince: t(
       'fleet.siteTheme.social.newSince',
       '{{count}} new since {{time}} · n jumps to the next'

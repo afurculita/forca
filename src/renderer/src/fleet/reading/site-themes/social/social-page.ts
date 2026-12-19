@@ -11,6 +11,8 @@ import { navigatePage } from '../../../focus/focus-site-actions'
 import { ownWorkspaceValues } from '@/lib/workspace/ownership/own-workspace-entries'
 import { useXSeen } from './x-seen'
 import { useReddit } from './reddit-store'
+import { openFromGithub } from './github-open-action'
+import type { GithubChecks } from './social-types'
 
 type SocialPageState = {
   /** Page id -> posts folded there now. */
@@ -20,6 +22,9 @@ type SocialPageState = {
   /** Page id -> unread mails in its Gmail inbox (step 6, FOR-400). */
   unread: Record<string, number>
   setUnread: (pageId: string, count: number) => void
+  /** Page id -> the checks of the pull request it shows (step 7, FOR-401); absent when none. */
+  checks: Record<string, Exclude<GithubChecks, 'none'>>
+  setChecks: (pageId: string, state: GithubChecks) => void
   setFolded: (pageId: string, count: number) => void
   showAll: (pageId: string, on: boolean) => void
 }
@@ -28,6 +33,20 @@ export const useSocialPages = create<SocialPageState>((set) => ({
   folded: {},
   showFolded: {},
   unread: {},
+  checks: {},
+  setChecks: (pageId, value) =>
+    set((state) => {
+      if ((state.checks[pageId] ?? 'none') === value) {
+        return state
+      }
+      const checks = { ...state.checks }
+      if (value === 'none') {
+        delete checks[pageId]
+      } else {
+        checks[pageId] = value
+      }
+      return { checks }
+    }),
   setUnread: (pageId, count) =>
     set((state) =>
       (state.unread[pageId] ?? 0) === count
@@ -61,6 +80,10 @@ export function onSocialPageMessage(pageId: string, line: string): void {
     useXSeen.getState().take(message)
   } else if (message.type === 'unread') {
     useSocialPages.getState().setUnread(pageId, message.count)
+  } else if (message.type === 'checks') {
+    useSocialPages.getState().setChecks(pageId, message.state)
+  } else if (message.type === 'github-open') {
+    void openFromGithub(pageId, message)
   } else if (message.type === 'reddit-visit') {
     useReddit.getState().visit(message.thread, Date.now())
   } else if (message.type === 'reddit-site') {

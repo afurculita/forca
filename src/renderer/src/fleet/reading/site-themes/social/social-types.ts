@@ -1,7 +1,7 @@
-// Forca fork: the Facebook, Instagram, X, Reddit and Gmail tools (fleet/plans/essential-sites.md, step 4,
+// Forca fork: the Facebook, Instagram, X, Reddit, Gmail and GitHub tools (fleet/plans/essential-sites.md, step 4,
 // LOCAL-398): shared names for the page script, the site files and the "Aa" rows.
 
-export const SOCIAL_SITES = ['facebook', 'instagram', 'x', 'reddit', 'gmail'] as const
+export const SOCIAL_SITES = ['facebook', 'instagram', 'x', 'reddit', 'gmail', 'github'] as const
 export type SocialSite = (typeof SOCIAL_SITES)[number]
 
 export const SOCIAL_TOOLS = [
@@ -28,7 +28,13 @@ export const SOCIAL_TOOLS = [
   // Gmail pack (fleet/plans/essential-sites.md, step 6, FOR-400).
   'trackers',
   'unreadCount',
-  'focusInbox'
+  'focusInbox',
+  // GitHub pack (fleet/plans/essential-sites.md, step 7, FOR-401).
+  'openInForca',
+  'fileTree',
+  'checks',
+  'quietTimeline',
+  'localLinks'
 ] as const
 export type SocialTool = (typeof SOCIAL_TOOLS)[number]
 
@@ -54,7 +60,12 @@ export const SOCIAL_TOOL_DEFAULTS: Record<SocialTool, boolean> = {
   keys: true,
   trackers: true,
   unreadCount: true,
-  focusInbox: true
+  focusInbox: true,
+  openInForca: true,
+  fileTree: true,
+  checks: true,
+  quietTimeline: true,
+  localLinks: true
 }
 
 /** The tools each site has: Facebook has no Following feed to open on. */
@@ -87,7 +98,8 @@ export const SOCIAL_SITE_TOOLS: Record<SocialSite, readonly SocialTool[]> = {
     'keys'
   ],
   // Gmail: "layout" is its calm layout.
-  gmail: ['layout', 'trackers', 'unreadCount', 'hideAds', 'linksBeside', 'focusInbox']
+  gmail: ['layout', 'trackers', 'unreadCount', 'hideAds', 'linksBeside', 'focusInbox'],
+  github: ['openInForca', 'fileTree', 'checks', 'quietTimeline', 'localLinks']
 }
 
 /** What a folded post was: an ad, a suggestion (people, groups, posts you do not follow), Reels. */
@@ -122,6 +134,18 @@ export type SocialWords = {
   /** Gmail: the line over a covered inbox during a Focus session. */
   inboxWaits: string
   showInbox: string
+  /** GitHub: the button on a repo, pull request, issue and file page. */
+  ghOpen: string
+  ghReview: string
+  ghWork: string
+  ghClone: string
+  ghOpenFile: string
+  /** GitHub: "{{count}} events" on a folded run of timeline events. */
+  ghEvents: string
+  ghOneEvent: string
+  /** GitHub: "{{count}} bot comments" on the same line. */
+  ghBots: string
+  ghOneBot: string
 }
 
 /** The home feed's Following switch: already on, a tab to press, or an address to go to. */
@@ -151,7 +175,21 @@ export type SocialOptions = {
   reddit?: RedditData
   /** What the Gmail tools need from Forca; absent on other sites. */
   gmail?: { focus: boolean; trackers: readonly { name: string; pattern: string }[] }
+  /** What the GitHub tools need from Forca; absent on other sites. */
+  github?: GithubData
 }
+
+/** Forca's own GitHub data: which repos are on this computer. */
+export type GithubData = {
+  /** "owner/repo", lower case, for each github.com repo added to Forca (and its fork parent). */
+  repos: string[]
+}
+
+/** What a GitHub page asks Forca to open (step 7, FOR-401). */
+export type GithubOpenKind = 'repo' | 'pr' | 'issue' | 'file' | 'clone'
+
+/** A pull request's checks, read from its page: passed, failed, running, or none here. */
+export type GithubChecks = 'ok' | 'bad' | 'run' | 'none'
 
 /** Forca's own Reddit data, kept on this computer. */
 export type RedditData = {
@@ -217,6 +255,20 @@ export type SocialMessage =
   | { type: 'reddit-site'; old: boolean }
   /** Gmail: unread mails in the inbox now. */
   | { type: 'unread'; count: number }
+  /** GitHub: open this repo, pull request, issue or file in Forca, or clone the repo. */
+  | {
+      type: 'github-open'
+      kind: GithubOpenKind
+      owner: string
+      repo: string
+      number: number
+      path: string
+      line: number
+      end: number
+      title: string
+    }
+  /** GitHub: the checks of the pull request on this page. */
+  | { type: 'checks'; state: GithubChecks }
 
 export function isSocialSite(id: string): id is SocialSite {
   return SOCIAL_SITES.some((site) => site === id)
