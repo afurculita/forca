@@ -18,6 +18,8 @@ test('@golden clears the GitHub Tasks search on the first pointer click', async 
       fetchWorkItems: async () => []
     })
     await updateSettings({
+      // Forca fork (FOR-431): this journey is about the full-window Tasks page.
+      openPagesFullScreen: true,
       experimentalAppRail: true,
       showTasksButton: true,
       defaultTaskSource: 'github',

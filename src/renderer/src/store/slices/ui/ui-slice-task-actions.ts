@@ -18,6 +18,7 @@ import { stripRepoQualifiers } from '../../../../../shared/work-items/task-query
 import { getTaskPageRepoSourceContext } from '@/lib/work-items/task-repo-source-context'
 import { getGitHubLandingQuery } from '../../../../../shared/work-items/task-github-search'
 import { resolveVisibleTaskProvider } from '../../../../../shared/work-items/task-providers'
+import { openTasksInTab } from '@/fleet/forca-url/page-tab/settings-tab-port'
 
 const LINEAR_TASK_PREFETCH_LIMIT = 36
 
@@ -91,6 +92,11 @@ export function createUiTaskActions(set: UISliceSet, get: UISliceGet): Partial<U
     openTaskPage: (requested = {}, options = {}) => {
       if (!isMainWindow()) {
         routeAppViewToMainWindow({ view: 'tasks' })
+        return
+      }
+      // Forca fork (FOR-431): "open Tasks" with nothing to show opens the Tasks tab, unless pages
+      // open full screen or no workspace is on screen.
+      if (Object.keys(requested).length === 0 && openTasksInTab()) {
         return
       }
       // Every open of a GitHub item is the user's act, even of the item already shown.

@@ -18,7 +18,7 @@ import {
   mirrorWorkspaceFromActivePage
 } from './browser-page-records'
 import '../../../../../../shared/orca-profiles/constants'
-import { ORCA_BROWSER_BLANK_URL } from '../../../../../../shared/browser/browser-blank-page'
+import { isBlankBrowserUrl } from '../../../../../../shared/browser/browser-blank-page'
 import { closeRemoteBrowserPageInOwningEnvironment } from '../hosts/browser-remote-close'
 import { releaseDocPreviewGrant } from '@/lib/browser/documents/doc-preview-grants'
 import { admitBrowserPageMount } from '@/components/browser-pane/host-guest/retention/browser-page-mount-admission'
@@ -78,7 +78,8 @@ export function createBrowserPageCreateActions(
           const shouldFocusAddressBar =
             shouldUpdateGlobalActiveSurface &&
             !page.docLocation &&
-            (page.url === 'about:blank' || page.url === ORCA_BROWSER_BLANK_URL)
+            // Forca fork (FOR-431): forca://newtab is a New Tab too.
+            isBlankBrowserUrl(page.url)
 
           return {
             browserPagesByWorkspace: {

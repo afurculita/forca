@@ -17,3 +17,20 @@ export function setSettingsTabOpener(next: () => boolean): () => void {
 export function openSettingsInTab(): boolean {
   return opener?.() ?? false
 }
+
+let tasksOpener: (() => boolean) | null = null
+
+/** FOR-431: the same for the store's bare openTaskPage(), the rail's and sidebar's "open Tasks". */
+export function setTasksTabOpener(next: () => boolean): () => void {
+  tasksOpener = next
+  return () => {
+    if (tasksOpener === next) {
+      tasksOpener = null
+    }
+  }
+}
+
+/** True when Tasks opened (or was found) as a tab; false leaves the full-window page. */
+export function openTasksInTab(): boolean {
+  return tasksOpener?.() ?? false
+}

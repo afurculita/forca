@@ -157,6 +157,8 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     showFocusButton?: boolean
     /** Forca fork: where a new agent chat works; absent means this workspace (fleet/plans/chat-worktrees.md). */
     chatWorkspace?: 'here' | 'own' | 'own-when-busy'
+    /** Forca fork: Settings, Tasks and the other Forca pages open full window, not as tabs (FOR-431). */
+    openPagesFullScreen?: boolean
   } & WslDriveRuntimeAskSetting &
   WslBridgeRemovalNoticeSetting &
   WslRuntimeRetiredNoticeSetting & {

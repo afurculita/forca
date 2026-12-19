@@ -121,7 +121,8 @@ it('keeps a pending blank tab but does not recreate a closed desktop tab from se
     store.setState(first)
     release()
     store.setState(draw())
-    expect(store.getState().browserPagesByWorkspace['a-own-page']?.[0]?.url).toBe('about:blank')
+    // Forca fork (FOR-431): a blank page's stored address is forca://newtab.
+    expect(store.getState().browserPagesByWorkspace['a-own-page']?.[0]?.url).toBe('forca://newtab')
 
     // The next server frame still lists the placement after the desktop dropped its page.
     store.setState(store.getInitialState(), true)

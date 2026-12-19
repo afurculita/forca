@@ -13,13 +13,14 @@ export function findSettingsTab(worktreeId: string): string | null {
 }
 
 /**
- * Goes to the workspace's Settings tab, or opens one. False when no workspace is on screen, so
- * Settings opens full window as before.
+ * Goes to the workspace's Settings tab, or opens one. False when no workspace is on screen or
+ * pages open full screen, so Settings opens full window.
  */
 export function openSettingsTab(): boolean {
   const state = useAppStore.getState()
   const worktreeId = state.activeWorktreeId
-  if (!worktreeId) {
+  // FOR-431: the "Open Forca pages full screen" setting keeps Settings full window.
+  if (!worktreeId || state.settings?.openPagesFullScreen === true) {
     return false
   }
   if (state.activeView !== 'terminal') {

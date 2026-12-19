@@ -1,4 +1,4 @@
-import { ORCA_BROWSER_BLANK_URL } from '../browser-blank-page'
+import { isBlankBrowserUrl, ORCA_BROWSER_BLANK_URL } from '../browser-blank-page'
 import { kagiQueryWithoutToken } from './kagi-token-query'
 import { browserFilePathToUrl, isAbsoluteFilesystemPathInput } from './browser-file-path-url'
 import { isHttpDefaultLocalHostname, isHttpDefaultLocalIpv6 } from './http-default-local-host'
@@ -254,7 +254,8 @@ export function resolveBrowserNavigationTarget(
   options: SearchUrlOptions = {}
 ): BrowserNavigationTarget | null {
   const trimmed = rawUrl.trim()
-  if (trimmed.length === 0 || trimmed === 'about:blank' || trimmed === ORCA_BROWSER_BLANK_URL) {
+  // Forca fork (FOR-431): isBlankBrowserUrl also takes forca://newtab, which loads the blank page.
+  if (trimmed.length === 0 || isBlankBrowserUrl(trimmed)) {
     return { url: ORCA_BROWSER_BLANK_URL, isSearch: false }
   }
   const localDevAddress = classifySchemeLessLocalDevAddress(trimmed)

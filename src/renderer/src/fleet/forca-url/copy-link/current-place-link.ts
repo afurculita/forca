@@ -10,7 +10,7 @@ import {
 } from '../../../../../shared/fleet/forca-url/forca-url-types'
 import { linkForTab, workspaceLink } from './tab-link'
 import { settingsSectionLink } from './settings-link'
-import { forcaTabPageOf } from '../page-tab/forca-page-tab'
+import { isForcaSchemeUrl } from '../../../../../shared/fleet/forca-url/forca-url-parse'
 
 type PlaceState = Pick<
   AppState,
@@ -39,8 +39,8 @@ function activeTabLink(state: PlaceState, worktreeId: string): string | null {
   }
   if (tab.contentType === 'browser') {
     const page = state.browserTabsByWorktree[worktreeId]?.find((entry) => entry.id === tab.entityId)
-    // A Forca page tab's address is its link too (FOR-430).
-    return page && (page.url.startsWith('http') || forcaTabPageOf(page.url)) ? page.url : null
+    // A Forca page tab's address, the new tab page's included, is its link too (FOR-430, FOR-431).
+    return page && (page.url.startsWith('http') || isForcaSchemeUrl(page.url)) ? page.url : null
   }
   const file = state.openFiles.find((entry) => entry.id === tab.entityId)
   return linkForTab(tab, file?.filePath ?? null)

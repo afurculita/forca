@@ -37294,6 +37294,11 @@
         "searchMemory": "memory",
         "lettersOnly": "Projects that show only a letter: {{count}}",
         "allHaveIcons": "Every project has an icon.",
+        "pagesFullScreen": "Open Forca pages full screen",
+        "pagesFullScreenDescription": "Settings, Tasks, Memory and the other Forca pages fill the window instead of opening as a tab.",
+        "pagesGroup": "Forca pages",
+        "searchFullScreen": "full screen",
+        "searchPageTabs": "tabs",
         "sidebarOnlyTabs": "Switch tabs from the sidebar only",
         "sidebarOnlyTabsDescription": "Panes show a slim head instead of a tab strip. Tabs are listed in the sidebar.",
         "searchTabStrip": "tab strip"

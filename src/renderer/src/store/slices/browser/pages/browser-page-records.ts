@@ -13,7 +13,7 @@ import { basename } from '@/lib/path'
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
 import { translate } from '@/i18n/i18n'
 // Forca fork: a forca:// page tab keeps its page's title (fleet/plans/forca-urls.md).
-import { forcaTabPageTitle } from '@/fleet/forca-url/page-tab/forca-page-tab'
+import { forcaTabPageTitle, newTabAddress } from '@/fleet/forca-url/page-tab/forca-page-tab'
 
 export function normalizeUrl(url: string): string {
   const trimmed = url.trim()
@@ -54,7 +54,8 @@ export function buildBrowserPage(
   docLocation?: BrowserPageDocLocation
 ): BrowserPage {
   // Override grant URLs at page creation: persistence/mobile/history/address bar read this sink and cannot use another process’s expired grant.
-  const normalizedUrl = docLocation ? ORCA_BROWSER_BLANK_URL : normalizeUrl(url)
+  // Forca fork (FOR-431): a new tab's address is forca://newtab.
+  const normalizedUrl = docLocation ? ORCA_BROWSER_BLANK_URL : newTabAddress(normalizeUrl(url))
   return {
     id: browserPageId ?? createBrowserUuid(),
     workspaceId,

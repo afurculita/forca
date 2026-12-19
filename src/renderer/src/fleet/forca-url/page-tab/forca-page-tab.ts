@@ -3,6 +3,7 @@
 // tabs"). The tab gets the address bar, a sidebar row and a place in rooms and splits for free.
 import { translate } from '@/i18n/i18n'
 import { isBlankBrowserUrl } from '../../../../../shared/browser/browser-blank-page'
+import { FORCA_NEWTAB_URL } from '../../../../../shared/fleet/forca-url/forca-newtab'
 import {
   isForcaSchemeUrl,
   parseForcaUrl
@@ -96,6 +97,11 @@ export function forcaTabPageTitle(url: string): string | null {
     case 'page':
       return SIMPLE_PAGE_TITLES[page.page]()
   }
+}
+
+/** A blank tab's stored address: forca://newtab for the blank page's other forms (FOR-431). */
+export function newTabAddress(url: string): string {
+  return isBlankBrowserUrl(url) ? FORCA_NEWTAB_URL : url
 }
 
 /**

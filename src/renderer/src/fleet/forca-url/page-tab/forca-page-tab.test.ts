@@ -4,8 +4,11 @@ import {
   forcaTabPageId,
   forcaTabPageOf,
   forcaTabPageTitle,
-  keepsForcaPageAddress
+  keepsForcaPageAddress,
+  newTabAddress
 } from './forca-page-tab'
+import { isBlankBrowserUrl } from '../../../../../shared/browser/browser-blank-page'
+import { normalizeBrowserNavigationUrl } from '../../../../../shared/browser/navigation/browser-url'
 
 describe('forca page tabs', () => {
   it('reads the Settings page and section from the address', () => {
@@ -74,5 +77,26 @@ describe('keepsForcaPageAddress', () => {
     expect(keepsForcaPageAddress('forca://settings', 'https://example.com/')).toBe(false)
     expect(keepsForcaPageAddress('https://example.com/', 'about:blank')).toBe(false)
     expect(keepsForcaPageAddress(null, 'about:blank')).toBe(false)
+  })
+})
+
+describe('the new tab page (FOR-431)', () => {
+  it('stores forca://newtab for every form of the blank page', () => {
+    expect(newTabAddress('about:blank')).toBe('forca://newtab')
+    expect(newTabAddress('data:text/html,')).toBe('forca://newtab')
+    expect(newTabAddress('forca://newtab')).toBe('forca://newtab')
+    expect(newTabAddress('https://example.com/')).toBe('https://example.com/')
+  })
+
+  it('is a blank tab that loads the blank page', () => {
+    expect(isBlankBrowserUrl('forca://newtab')).toBe(true)
+    expect(normalizeBrowserNavigationUrl('forca://newtab')).toBe('data:text/html,')
+    expect(forcaTabPageOf('forca://newtab')).toBeNull()
+    expect(normalizeBrowserTitle('', 'forca://newtab')).toBe('New Tab')
+  })
+
+  it('keeps a page tab when its webview reports blank, and lets a new tab become a page', () => {
+    expect(keepsForcaPageAddress('forca://tasks', newTabAddress('data:text/html,'))).toBe(true)
+    expect(keepsForcaPageAddress('forca://newtab', 'https://example.com/')).toBe(false)
   })
 })

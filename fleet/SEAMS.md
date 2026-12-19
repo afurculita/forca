@@ -1353,3 +1353,24 @@ The menu bar (tray) menu says Forca, lists the chats that need you (a click open
 | `src/renderer/src/components/skills/SkillsPage.tsx` | Import, and `closeSkillsPage = useClosePageHere(appStoreActions.closeSkillsPage)` | Re-add. |
 | `src/renderer/src/components/automations/use-automations-page-escape.ts` | Import, and `closeAutomationsPage = useClosePageHere(store.closeAutomationsPage)` | Re-add. |
 | `src/renderer/src/components/plugins/PluginsPage.tsx` | Import, and `closePluginsPage = useClosePageHere(appStoreActions.closePluginsPage)` | Re-add. |
+
+## forca:// new tab page and page buttons (FOR-431, fleet/plans/forca-urls.md step 10)
+
+| Upstream file | Our change | If it conflicts |
+| --- | --- | --- |
+| `src/shared/browser/browser-blank-page.ts` | Import, and `isBlankBrowserUrl` is also true for `forca://newtab` | Re-add; every "is this a New Tab" check then covers the new tab page's address. |
+| `src/shared/browser/navigation/browser-url.ts` | `resolveBrowserNavigationTarget` sends any `isBlankBrowserUrl` text to the blank page | Re-add; `forca://newtab` loads the blank page in a webview, a remote browser or a moved tab. |
+| `src/shared/browser/browser-display-title.ts` | The blank check uses `isBlankBrowserUrl` | Re-add; the new tab page is titled New Tab. |
+| `src/shared/settings/global-settings-base.ts` | `openPagesFullScreen?: boolean` | Re-add the field. |
+| `src/renderer/src/store/slices/browser/pages/browser-page-records.ts` | `buildBrowserPage` stores `newTabAddress(normalizeUrl(url))` | Re-add; a new tab's address is `forca://newtab`. |
+| `src/renderer/src/store/slices/browser/pages/browser-page-state-actions.ts` | `setBrowserPageUrl` maps the blank page to `newTabAddress(...)`; the interaction check uses `isBlankBrowserUrl` | Re-add both. |
+| `src/renderer/src/store/slices/browser/tabs/browser-tab-open-view.ts` | The New Tab address-bar focus check uses `isBlankBrowserUrl(page.url)` | Re-add. |
+| `src/renderer/src/store/slices/browser/pages/browser-page-create-actions.ts` | Same check, `isBlankBrowserUrl(page.url)` | Re-add. |
+| `src/renderer/src/store/slices/browser/history/browser-history-actions.ts` | History skips `isBlankBrowserUrl` addresses (two places) | Re-add. |
+| `src/renderer/src/components/browser-pane/assemble-chrome/browser-page-pane.tsx` | `isBlankTab = isBlankBrowserUrl(browserTab.url)` | Re-add; the New Browser Tab page shows at `forca://newtab`. |
+| `src/renderer/src/components/browser-pane/stream-remote/remote-browser-page-session.ts` | A blank address (`forca://newtab` too) opens `about:blank` on the server | Re-add. |
+| `src/renderer/src/components/app-rail/app-rail-destinations.ts` | Imports; `activateRailDestination` returns after `openRailPageAsTab(id)`; `selectCurrentRailDestination` also names the page of the tab in front | Re-add; rail buttons open and light their page tabs. |
+| `src/renderer/src/components/sidebar/chrome/SidebarTaskNavButton.tsx` | Imports; lit by `useForcaPageShown('tasks')`; click tries `openRailPageAsTab('tasks')` first | Re-add. |
+| `src/renderer/src/components/sidebar/chrome/SidebarNav.tsx` | Imports; Automations and Skills lit by `useForcaPageShown`, clicks try `openRailPageAsTab` first | Re-add. |
+| `src/renderer/src/lib/app-commands/app-command-handlers.ts` | Import, and `view.tasks` tries `openRailPageAsTab('tasks')` first | Re-add. |
+| `src/renderer/src/hooks/app-commands/workspace-shortcut-ipc-bridge.ts` | Import, and `openTasksFromShortcut` tries `openRailPageAsTab('tasks')` first | Re-add. |
