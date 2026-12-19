@@ -10,6 +10,7 @@ import { mirrorWebRuntimeTabMove } from '@/runtime/web-session-tabs-sync/placeme
 import { roomRowDropProps, useRoomRowDrag } from '../chat-rooms/room-row-drag-store'
 import { paneTakesView } from '../chat-rooms/room-panes'
 import { useChatRoomView } from '../chat-rooms/use-chat-room-view'
+import { useScreens } from '../chat-rooms/screen-store'
 import { paneDropOffer, zoneAt, type PaneDropZone } from './pane-drop-model'
 import { useSidebarOnlyTabs } from './use-sidebar-only-tabs'
 
@@ -57,7 +58,10 @@ export function PaneDropTargets({ worktreeId }: { worktreeId: string }): React.J
   const groups = useAppStoreKey('groupsByWorktree', (all) => all[worktreeId])
   const tabs = useAppStoreKey('unifiedTabsByWorktree', (all) => all[worktreeId])
   const tab = drag ? tabs?.find((entry) => entry.id === drag.tabId) : undefined
-  if (!on || room || !drag || !tab || !groups) {
+  // An outside split on screen takes rows at the screen's edges only (ScreenEdgeDrops); a chat's
+  // row never moves into a pane.
+  const split = useScreens((s) => s.screens[worktreeId]?.kind === 'split')
+  if (!on || room || split || !drag || !tab || !groups || tab.contentType === 'agent-session') {
     return null
   }
   const tabsInTabPane = (tabs ?? []).filter((entry) => entry.groupId === tab.groupId).length

@@ -6,6 +6,8 @@ import { tabGroupBodyAnchorName } from '@/components/tab-group/retained-pane/tab
 import { useChatRooms } from './chat-room-store'
 import { roomRowDropProps, useRoomRowDrag } from './room-row-drag-store'
 import { moveViewToPane, paneTakesView, useShownRoomRightPanes } from './room-panes'
+import { useChatTabOwner } from './tab-owner-store'
+import { useChatRoomView } from './use-chat-room-view'
 
 const EDGE = 8
 
@@ -27,7 +29,12 @@ export function RoomPaneDropZones({
   const tab = useAppStoreKey('unifiedTabsByWorktree', (all) =>
     drag ? all[worktreeId]?.find((entry) => entry.id === drag.tabId) : undefined
   )
-  if (!drag || !tab || sideOnly === 'chat' || panes.length < 2) {
+  // The two kinds never mix (simple-screens.md): only the room's own tabs (and shared ones) move
+  // between its parts. Anything else goes beside, as a split (ScreenEdgeDrops).
+  const owner = useChatTabOwner(worktreeId, drag?.tabId ?? '')
+  const room = useChatRoomView(worktreeId)
+  const roomsOwn = !!drag && (drag.shared || (!!room && owner?.chat === room.chat))
+  if (!drag || !tab || !roomsOwn || sideOnly === 'chat' || panes.length < 2) {
     return null
   }
   const dropPanes = panes.filter((id) => id !== tab.groupId && paneTakesView(groups ?? [], id, tab))

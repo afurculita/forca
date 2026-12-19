@@ -17,7 +17,8 @@ import { useChatRoomView, useRoomRightPanes } from './use-chat-room-view'
 import { useRoomTreeRows } from './use-room-tree-rows'
 import { useRoomRootTabId } from './use-room-root'
 import { ChatRoomSharedGroup } from './ChatRoomSharedGroup'
-import { showTooOnAltClick } from './room-show-too'
+import { roomRowAltClick } from './outside-splits'
+import { cueSplitPartForRow } from './split-part-cue'
 import { roomRowDragProps, roomRowDropProps } from './room-row-drag-store'
 import { giveSharedTabToRoom } from './shared-tab-actions'
 import { moveBranchToNewRoom } from './room-branch-actions'
@@ -69,6 +70,8 @@ export function ChatRoomTree({
 
 /** A plain chat's tab, shown where it is; a room's tab goes through the room. */
 function showChatTab(worktreeId: string, chatTabId: string, tabId: string, room: boolean): void {
+  // A row of a room in the split on screen: the split stays and the room's card gets the cue.
+  cueSplitPartForRow(worktreeId, tabId)
   if (room) {
     // A hidden view comes back when the person picks one.
     if (useChatRooms.getState().sideOnly[worktreeId] === 'chat') {
@@ -173,11 +176,9 @@ function ChatRoomTreeBody({
                 <div
                   key={tab.id}
                   {...roomRowDragProps({ worktreeId, tabId: tab.id, shared: false })}
-                  // ⌥-click on a room's row: "Show too", the tab gets its own part.
-                  onClickCapture={
-                    room
-                      ? (event) => showTooOnAltClick(event, worktreeId, chatTab.id, tab.id)
-                      : undefined
+                  // ⌥-click: "Show too" (its own part) for the room on screen, else "Beside".
+                  onClickCapture={(event) =>
+                    roomRowAltClick(event, worktreeId, chatTab.id, tab.id, room ? chat : null)
                   }
                 >
                   <ChatRoomTreeRow

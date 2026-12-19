@@ -49,7 +49,13 @@ function bringFocusBack(worktreeId: string, before: string | undefined): void {
  * lands out of sight.
  */
 export function settleScreens(state: ScreenWatchState, previous: ScreenWatchState): void {
-  for (const worktreeId of Object.keys(useChatRooms.getState().panes)) {
+  // Workspaces with room panes, and those showing a split (which may hold no room).
+  const screens = useScreens.getState().screens
+  const watched = new Set([
+    ...Object.keys(useChatRooms.getState().panes),
+    ...Object.keys(screens).filter((id) => screens[id]?.kind === 'split')
+  ])
+  for (const worktreeId of watched) {
     if (!changedFor(state, previous, worktreeId)) {
       continue
     }
@@ -60,7 +66,7 @@ export function settleScreens(state: ScreenWatchState, previous: ScreenWatchStat
       state.unifiedTabsByWorktree[worktreeId]
     )
     if (visited) {
-      screen = screenAfterVisit(screen, panes, visited.groupId)
+      screen = screenAfterVisit(screen, panes, visited.groupId, visited.id)
     }
     screen = followRoomChat(screen, panes)
     // Saved once a room is laid out; before that every pane shows anyway, and the tabs of a

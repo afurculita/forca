@@ -14,7 +14,8 @@ import { MIN_SPLIT_RATIO } from '../pane-resize/pane-split-drag-ratio'
 import { appStoreActions } from '@/store/actions'
 import { fleetChatRoomSplitRatio } from '@/fleet/chat-rooms/chat-room-actions'
 import { useChatRoomShownLayout } from '@/fleet/chat-rooms/use-chat-room-view'
-import { realSplitPath } from '@/fleet/chat-rooms/drawn-split-paths'
+import { isCardSplit, realSplitPath } from '@/fleet/chat-rooms/drawn-split-paths'
+import { OutsideSplitCards } from '@/fleet/chat-rooms/OutsideSplitCards'
 import { useSplitDivider } from '@/fleet/splits/use-split-divider'
 import { useZoomedSplitLayout } from '@/fleet/splits/use-zoomed-split'
 import { ZoomedSplitFrame } from '@/fleet/splits/ZoomedSplitFrame'
@@ -54,6 +55,31 @@ function SplitNode({
   const nodePath = realSplitPath(node) ?? drawnPath
   // Forca fork: a chat room's divider gets a tooltip and the room's 25–70% range; others even out on double-click.
   const chatRoomDivider = useSplitDivider(worktreeId, nodePath)
+
+  // Forca fork: an outside split draws its parts as cards with a gap, each at its real place.
+  if (isCardSplit(node)) {
+    return (
+      <OutsideSplitCards
+        node={node}
+        renderCard={(card, path) => (
+          <SplitNode
+            node={card}
+            nodePath={path}
+            worktreeId={worktreeId}
+            focusedGroupId={focusedGroupId}
+            isWorktreeActive={isWorktreeActive}
+            hasSplitGroups={hasSplitGroups}
+            edgesByGroupId={edgesByGroupId}
+            reservedTopRightWidth={reservedTopRightWidth}
+            touchesTopRight={touchesTopRight}
+            markdownAnnotationsEnabled={markdownAnnotationsEnabled}
+            isTabDragActive={isTabDragActive}
+            hoveredTabInsertion={hoveredTabInsertion}
+          />
+        )}
+      />
+    )
+  }
 
   if (node.type === 'leaf') {
     const edges = edgesByGroupId.get(node.groupId) ?? ALL_OUTER_EDGES

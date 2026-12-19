@@ -37191,8 +37191,6 @@
         "showTree": "Show the tab tree",
         "menu": "Room actions",
         "dividerHint": "Drag to resize. Double-click to reset.",
-        "showOthers": "Show your other panes",
-        "fill": "Fill the window with this room",
         "addBottomPane": "Add bottom pane",
         "showBottomPane": "Show bottom pane",
         "hideBottomPane": "Hide bottom pane"
@@ -38004,9 +38002,27 @@
       "placeholderWithOptions": "Pick one, or write your own answer",
       "placeholder": "Write your answer"
     },
+    "sideBySide": {
+      "title": "Side by side",
+      "onScreen": "On screen now",
+      "bringBack": "Bring this split back",
+      "unsplit": "Unsplit",
+      "unsplitHint": "Undo this split. Nothing closes."
+    },
     "splits": {
       "showAll": "Show all splits ({{count}} hidden)",
-      "dividerHint": "Drag to resize. Double-click to even out."
+      "dividerHint": "Drag to resize. Double-click to even out.",
+      "beside": {
+        "full": "A split shows up to four parts",
+        "room": "A split shows one room at a time",
+        "label": "Beside (⌥-click)"
+      },
+      "edge": {
+        "left": "Beside, on the left",
+        "right": "Beside, on the right",
+        "top": "Beside, above",
+        "bottom": "Beside, below"
+      }
     },
     "handoff": {
       "label": "Handoff note"

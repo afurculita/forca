@@ -10,16 +10,11 @@ export type OwnScreen = { kind: 'own' }
 /** One room: its parent on the left and its right side, filling the window. */
 export type RoomScreen = { kind: 'room'; chat: ChatKey }
 
-/** One part of an outside split: the person's own things, or a whole room. */
-export type SplitPart = OwnScreen | RoomScreen
-
 /**
- * An outside split: independent things side by side (simple-screens.md, "Outside rooms: a split").
- * TODO(FOR-452): real splits, made by dragging a row onto an edge of the screen, "Beside" or
- * ⌥-click, each part its own card, kept per split. Until then the one split is a room beside the
- * person's own panes (the room header's "Show your other panes"), drawn as the whole layout.
+ * An outside split on screen (simple-screens.md, "Outside rooms: a split"): `id` names one of the
+ * workspace's saved splits (outside-split-model.ts, split-store.ts). Each part is its own card.
  */
-export type SplitScreen = { kind: 'split'; parts: readonly SplitPart[] }
+export type SplitScreen = { kind: 'split'; id: string }
 
 export type Screen = OwnScreen | RoomScreen | SplitScreen
 
@@ -39,10 +34,23 @@ export type ScreenPanes = {
    * pane). Defaults to `roomPanes`.
    */
   roomRegion?: readonly string[]
+  /**
+   * The split the screen shows, when it is one: the panes its room card draws (none without a
+   * room part), and each own thing's tab with the pane its card draws.
+   */
+  split?: SplitPanes
 }
 
-/** How the layout is drawn: the room alone, the person's panes alone, or every pane. */
-export type ScreenDrawing = 'room' | 'own' | 'all'
+export type SplitPanes = {
+  roomPanes: readonly string[]
+  tabs: readonly { tabId: string; groupId: string }[]
+}
+
+/**
+ * How the layout is drawn: the room alone, the person's panes alone, every pane, or the split's
+ * cards.
+ */
+export type ScreenDrawing = 'room' | 'own' | 'all' | 'split'
 
 /** The person's panes: every pane that is not the room's. */
 export function ownPanes(panes: ScreenPanes): string[] {
@@ -50,7 +58,10 @@ export function ownPanes(panes: ScreenPanes): string[] {
 }
 
 export function screenDrawing(screen: Screen, panes: ScreenPanes): ScreenDrawing {
-  if (!panes.roomChat || screen.kind === 'split') {
+  if (screen.kind === 'split') {
+    return 'split'
+  }
+  if (!panes.roomChat) {
     return 'all'
   }
   if (screen.kind === 'room') {
@@ -62,6 +73,13 @@ export function screenDrawing(screen: Screen, panes: ScreenPanes): ScreenDrawing
 
 export function isPaneOnScreen(screen: Screen, panes: ScreenPanes, groupId: string): boolean {
   const drawing = screenDrawing(screen, panes)
+  if (drawing === 'split') {
+    // Unknown cards (a split still loading) count every pane, as before splits were drawn.
+    return panes.split
+      ? panes.split.roomPanes.includes(groupId) ||
+          panes.split.tabs.some((tab) => tab.groupId === groupId)
+      : true
+  }
   if (drawing === 'all') {
     return true
   }
@@ -78,20 +96,30 @@ export function sameScreen(a: Screen, b: Screen): boolean {
     return a.chat === b.chat
   }
   if (a.kind === 'split' && b.kind === 'split') {
-    return (
-      a.parts.length === b.parts.length && a.parts.every((part, i) => sameScreen(part, b.parts[i]))
-    )
+    return a.id === b.id
   }
   return true
 }
 
 /**
  * The person went to a pane on purpose (a sidebar row, a chat row, a key, Back/Forward). A pane on
- * screen keeps the screen as it is, a split too. A pane out of sight brings its side: the room
- * for the room's panes, the person's own panes for anything else.
+ * screen keeps the screen as it is. A split stays for its room's panes and its own things' tabs
+ * (`tabId`, the tab they went to): another tab in an own thing's pane is not a part, so it shows
+ * the person's own panes. A pane out of sight brings its side: the room for the room's panes, the
+ * person's own panes for anything else.
  */
-export function screenAfterVisit(screen: Screen, panes: ScreenPanes, groupId: string): Screen {
-  if (isPaneOnScreen(screen, panes, groupId)) {
+export function screenAfterVisit(
+  screen: Screen,
+  panes: ScreenPanes,
+  groupId: string,
+  tabId?: string
+): Screen {
+  if (screen.kind === 'split' && panes.split && tabId) {
+    const { roomPanes, tabs } = panes.split
+    if (roomPanes.includes(groupId) || tabs.some((tab) => tab.tabId === tabId)) {
+      return screen
+    }
+  } else if (isPaneOnScreen(screen, panes, groupId)) {
     return screen
   }
   if (panes.roomChat && panes.roomPanes.includes(groupId)) {
@@ -119,28 +147,21 @@ export function followRoomChat(screen: Screen, panes: ScreenPanes): Screen {
 
 /**
  * A room was laid out. `show`: the person asked for it (a chat row, "Make it a room", a row under
- * the chat), so it comes on screen; a split it is part of stays. Else (an agent) the screen stays,
- * but a chat the person was looking at stays in sight as its room.
+ * the chat), so it comes on screen; a split it is part of stays (`inSplit`). Else (an agent) the
+ * screen stays, but a chat the person was looking at stays in sight as its room.
  */
 export function screenAfterArrange(
   screen: Screen,
   chat: ChatKey,
-  opts: { show: boolean; wasOnScreen: boolean }
+  opts: { show: boolean; wasOnScreen: boolean; inSplit?: boolean }
 ): Screen {
-  if (screen.kind === 'split') {
+  if (screen.kind === 'split' && (opts.inSplit || !opts.show)) {
     return screen
   }
   if (opts.show || (opts.wasOnScreen && screen.kind === 'own')) {
     return { kind: 'room', chat }
   }
   return screen
-}
-
-/** The room header's "Show your other panes" and back. */
-export function toggleRoomBeside(screen: Screen, chat: ChatKey): Screen {
-  return screen.kind === 'split'
-    ? { kind: 'room', chat }
-    : { kind: 'split', parts: [{ kind: 'room', chat }, OWN_SCREEN] }
 }
 
 /**
@@ -192,7 +213,7 @@ export function freshlyVisitedTab(
   return found
 }
 
-function parsePart(raw: unknown): SplitPart | null {
+function parseOne(raw: unknown): OwnScreen | RoomScreen | null {
   if (typeof raw !== 'object' || raw === null || !('kind' in raw)) {
     return null
   }
@@ -204,13 +225,17 @@ function parsePart(raw: unknown): SplitPart | null {
     : null
 }
 
-/** A saved screen, or null when it is not one. */
+/**
+ * A saved screen, or null when it is not one. The old "room beside your other panes" (a split
+ * saved with its parts) comes back as the room.
+ */
 export function parseScreen(raw: unknown): Screen | null {
   if (typeof raw === 'object' && raw !== null && 'kind' in raw && raw.kind === 'split') {
-    const parts = 'parts' in raw && Array.isArray(raw.parts) ? raw.parts.map(parsePart) : []
-    return parts.length >= 2 && parts.every((part) => part !== null)
-      ? { kind: 'split', parts: parts.filter((part) => part !== null) }
-      : null
+    if ('id' in raw && typeof raw.id === 'string' && raw.id) {
+      return { kind: 'split', id: raw.id }
+    }
+    const parts = 'parts' in raw && Array.isArray(raw.parts) ? raw.parts.map(parseOne) : []
+    return parts.find((part) => part?.kind === 'room') ?? null
   }
-  return parsePart(raw)
+  return parseOne(raw)
 }

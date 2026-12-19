@@ -1,7 +1,8 @@
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useChatTabForPane } from './ChatRoomTree'
-import { roomRowDropProps, useRoomRowDrag } from './room-row-drag-store'
+import { roomRowDragProps, roomRowDropProps, useRoomRowDrag } from './room-row-drag-store'
+import { besideOnAltClick } from './outside-splits'
 import {
   canMoveTabIntoChat,
   canMoveTabOutOfRoom,
@@ -47,12 +48,21 @@ export function ChatRowMoveInDrop({
       }
     }
   )
+  // The chat's row drags onto an edge of the screen to put its room beside (outside splits),
+  // and ⌥-click on it does the same.
+  const rowDrag = chatTab
+    ? roomRowDragProps({ worktreeId, tabId: chatTab.id, shared: false })
+    : null
   return (
     <div
       data-room-move-in={chat ?? undefined}
       data-drag-active={offered ? '' : undefined}
       className={cn(offered && DROP_RING)}
+      {...rowDrag}
       {...drop}
+      onClickCapture={
+        chatTab ? (event) => besideOnAltClick(event, worktreeId, chatTab.id) : undefined
+      }
     >
       {children}
     </div>
