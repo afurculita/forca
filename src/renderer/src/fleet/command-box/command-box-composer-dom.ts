@@ -39,12 +39,17 @@ export function caretAtEnd(editor: Element | null): boolean {
 }
 
 /**
- * Submits the list's form once it shows rows. Right after a paste the list can still be reading
- * the text it was just given; Enter then waits for it a moment instead of doing nothing.
+ * Submits the list's form once it shows rows, and with text typed, once one of them is selected.
+ * Right after a paste the list can still be reading the text it was just given, and it selects no
+ * row until the file list and the web address check are ready: an Enter then says "Choose an
+ * action." Enter waits for it a moment instead.
  */
-export function submitWhenListReady(framesLeft = 30): void {
+export function submitWhenListReady(framesLeft = 90): void {
   const slot = useStartBox.getState().listSlot
-  if (slot?.querySelector('[role="option"]') || framesLeft <= 0) {
+  const ready = listField()?.value.trim()
+    ? slot?.querySelector('[role="option"][aria-selected="true"]')
+    : slot?.querySelector('[role="option"]')
+  if (ready || framesLeft <= 0) {
     listField()?.form?.requestSubmit()
     return
   }
@@ -91,8 +96,10 @@ const passedOn = new WeakSet<HTMLInputElement>()
  */
 export function passListFieldFocus(): void {
   const slot = useStartBox.getState().listSlot
-  for (const field of slot?.querySelectorAll<HTMLInputElement>('input[role="combobox"]') ?? []) {
-    if (passedOn.has(field)) {
+  for (const input of slot?.querySelectorAll<HTMLInputElement>('input[role="combobox"]') ?? []) {
+    // An agent's options panel keeps its own model search: the cursor goes there when it opens.
+    const field = startBoxSearchField(input)
+    if (!field || passedOn.has(field)) {
       continue
     }
     passedOn.add(field)
