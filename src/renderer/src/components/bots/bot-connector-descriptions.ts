@@ -3,6 +3,8 @@ import { useAppStore } from '@/store'
 import { openBotConnectorsTab } from './bot-settings-open'
 import type { BotConnector } from './bot-connectors'
 import type { Bot } from '../../../../shared/bot-types'
+// Forca fork: the Settings tab counts as Settings open (fleet/plans/forca-urls.md, FOR-460).
+import { isSettingsShown } from '@/fleet/forca-url/page-tab/settings-shown'
 
 export type BotConnectorId = BotConnector['id']
 
@@ -56,7 +58,7 @@ export function connectorDescription(id: BotConnectorId): string {
 
 /** The bot page's Connectors tab; from inside Settings, which lists them too, the dialog only closes. */
 export function manageConnectors(bot: Bot, entryKey?: string): void {
-  if (useAppStore.getState().activeView !== 'settings') {
+  if (!isSettingsShown(useAppStore.getState())) {
     openBotConnectorsTab(bot, entryKey)
   }
 }

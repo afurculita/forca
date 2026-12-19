@@ -4,6 +4,8 @@ import { LazyAddConnectorDialog } from './lazy-bot-dialogs'
 import { useConnectorSetup } from './ConnectorSetupDialogs'
 import { takeConnectorSetup, useConnectorSetupWaiting } from './connector-setup-handoff'
 import type { Bot } from '../../../../shared/bot-types'
+// Forca fork: the Settings tab counts as Settings open (fleet/plans/forca-urls.md, FOR-460).
+import { useInsideSettingsTab } from '@/fleet/forca-url/page-tab/use-settings-shown'
 
 /** Add a connector: `trigger` opens the connector list, and a pick continues in its setup dialog. */
 export function AddConnectorButton({
@@ -18,7 +20,9 @@ export function AddConnectorButton({
   // A setup started in Settings for this bot continues here, on its page.
   const handedOff = useConnectorSetupWaiting(bot)
   // Settings' own button for the bot stays mounted a moment after the page opens; it never takes it.
-  const inSettings = useAppStoreKey('activeView', (activeView) => activeView === 'settings')
+  const inSettingsPage = useAppStoreKey('activeView', (activeView) => activeView === 'settings')
+  // A Settings tab stays drawn behind the bot's page, so its own button must not take it either.
+  const inSettings = useInsideSettingsTab() || inSettingsPage
   const { start } = setup
   useEffect(() => {
     const connector = handedOff && !inSettings ? takeConnectorSetup(bot) : null

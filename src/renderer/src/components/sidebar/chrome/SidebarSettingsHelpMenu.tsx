@@ -9,6 +9,8 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { SetupMilestones } from './help-menu-controller'
 import { HelpMenu } from './HelpMenu'
 import { appStoreActions } from '@/store/actions'
+// Forca fork: the button lights while the Settings tab is on screen (fleet/plans/forca-urls.md, FOR-460).
+import { useSettingsShown } from '@/fleet/forca-url/page-tab/use-settings-shown'
 
 export function SettingsTooltipLabel(): React.JSX.Element {
   const t = useTranslate()
@@ -46,12 +48,13 @@ export function SidebarSettingsHelpMenu({
   const t = useTranslate()
   const openSettingsPage = appStoreActions.openSettingsPage
   const milestones = useSetupMilestones()
+  const settingsShown = useSettingsShown() && !projectScoped
   return (
     <div className="flex items-center gap-1">
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
-            variant="ghost"
+            variant={settingsShown ? 'secondary' : 'ghost'}
             size="icon-xs"
             type="button"
             aria-label={
@@ -59,6 +62,7 @@ export function SidebarSettingsHelpMenu({
                 ? t('sidebar.projectWindow.settingsOpensInMain', 'Settings (opens in main window)')
                 : t('auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998', 'Settings')
             }
+            aria-current={settingsShown ? 'page' : undefined}
             className="text-muted-foreground"
             onClick={openSettingsPage}
           >
