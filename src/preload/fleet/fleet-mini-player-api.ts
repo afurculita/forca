@@ -29,5 +29,7 @@ export const fleetMiniPlayerApi: FleetMiniPlayerApi = {
     ipcRenderer.on(FLEET_MINI_PLAYER_CHANNELS.state, handler)
     return () => ipcRenderer.removeListener(FLEET_MINI_PLAYER_CHANNELS.state, handler)
   },
-  command: (command) => ipcRenderer.send(FLEET_MINI_PLAYER_CHANNELS.command, command)
+  command: (command) => ipcRenderer.send(FLEET_MINI_PLAYER_CHANNELS.command, command),
+  drag: (drag) => ipcRenderer.send(FLEET_MINI_PLAYER_CHANNELS.drag, drag),
+  layoutChanged: () => ipcRenderer.send(FLEET_MINI_PLAYER_CHANNELS.layout)
 }

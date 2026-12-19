@@ -8,6 +8,7 @@ import type {
   MiniPlayerState
 } from '../../../../shared/fleet/mini-player/mini-player'
 import { miniKeyCommand } from './mini-player-keys'
+import { useMiniDrag } from './use-mini-drag'
 import { MiniSoundPill, MiniVideoBar } from './MiniPlayerParts'
 
 function send(command: MiniPlayerCommand): void {
@@ -30,6 +31,7 @@ function useMiniState(): MiniPlayerState | null {
 export function MiniPlayerApp(): React.JSX.Element | null {
   const state = useMiniState()
   const [menuOpen, setMenuOpen] = useState(false)
+  useMiniDrag()
 
   useEffect(() => {
     if (!state) {

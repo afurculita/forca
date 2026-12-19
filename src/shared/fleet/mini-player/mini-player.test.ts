@@ -2,32 +2,14 @@ import { describe, expect, it } from 'vitest'
 import {
   MINI_BAR_HEIGHT,
   barBoundsAlone,
-  barBoundsNextTo,
   parseMiniPlayerCommand,
+  parseMiniPlayerDrag,
   parseMiniPlayerState,
   pickVideoWindow,
   pillBounds
 } from './mini-player'
 
 const area = { x: 0, y: 25, width: 1440, height: 875 }
-
-describe('barBoundsNextTo', () => {
-  it('sits right under the video window, as wide as it', () => {
-    const bar = barBoundsNextTo({ x: 900, y: 500, width: 480, height: 270 }, area)
-    expect(bar).toEqual({ x: 900, y: 776, width: 480, height: MINI_BAR_HEIGHT })
-  })
-
-  it('goes above when the screen has no room below', () => {
-    const bar = barBoundsNextTo({ x: 900, y: 620, width: 480, height: 270 }, area)
-    expect(bar.y).toBe(620 - 6 - MINI_BAR_HEIGHT)
-  })
-
-  it('keeps a minimum width, centred, and stays inside the screen', () => {
-    const small = barBoundsNextTo({ x: 1300, y: 100, width: 200, height: 112 }, area)
-    expect(small.width).toBe(380)
-    expect(small.x + small.width).toBeLessThanOrEqual(1440)
-  })
-})
 
 describe('other places', () => {
   it('puts the bar alone in the bottom right and the pill top centre', () => {
@@ -45,8 +27,21 @@ describe('pickVideoWindow', () => {
       { id: 9, layer: 0, bounds: { x: 0, y: 0, width: 1440, height: 900 } },
       { id: 10, layer: 3, bounds: { x: 0, y: 0, width: 40, height: 20 } }
     ]
-    expect(pickVideoWindow(windows, [7])).toEqual(video)
+    expect(pickVideoWindow(windows, [7])).toEqual({ id: 8, layer: 3, bounds: video })
     expect(pickVideoWindow(windows.slice(2), [])).toBeNull()
+  })
+})
+
+describe('parseMiniPlayerDrag', () => {
+  it('keeps a drag step with finite numbers only', () => {
+    expect(parseMiniPlayerDrag({ phase: 'move', x: 10, y: 20 })).toEqual({
+      phase: 'move',
+      x: 10,
+      y: 20
+    })
+    expect(parseMiniPlayerDrag({ phase: 'fly', x: 10, y: 20 })).toBeNull()
+    expect(parseMiniPlayerDrag({ phase: 'end', x: Number.NaN, y: 0 })).toBeNull()
+    expect(parseMiniPlayerDrag(null)).toBeNull()
   })
 })
 
