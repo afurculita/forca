@@ -208,11 +208,12 @@ function childPromptNote(prompt: string, parentName: string): string {
 
 /** Starts the chat in a new child worktree; if that can't be made, starts it here as asked.
  *  `onWorkspace` hears where the chat went before it opens. `asked`: the person asked for a child
- *  (⌃Enter or "+" in the Start box), so a workspace that can't have one says why. */
+ *  (⌃Enter or "+" in the Start box), so a workspace that can't have one says why. `title` names the
+ *  child (a task's key and title); without it, the message's first words do. */
 export async function launchChatInOwnWorktree(
   launch: LaunchArgs,
   onWorkspace?: (worktreeId: string) => void,
-  options: { asked?: boolean } = {}
+  options: { asked?: boolean; title?: string } = {}
 ): Promise<void> {
   const source = branchSource(useAppStore.getState(), launch.worktreeId)
   if (!source && options.asked) {
@@ -224,7 +225,9 @@ export async function launchChatInOwnWorktree(
     )
   }
   const childId = source
-    ? await createChatWorktree(launch.worktreeId, { title: childTitleFromPrompt(launch.prompt) })
+    ? await createChatWorktree(launch.worktreeId, {
+        title: options.title ?? childTitleFromPrompt(launch.prompt)
+      })
     : null
   if (!childId) {
     onWorkspace?.(launch.worktreeId)

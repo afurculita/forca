@@ -59,11 +59,14 @@ function PhaseRow({
         <button
           type="button"
           data-forca-start-phase
-          title={t('fleet.sidebarWork.startTitle', 'Open a new chat for this phase')}
+          title={t(
+            'fleet.sidebarWork.startTitle',
+            'Open a new chat for this phase in a child workspace'
+          )}
           onClick={() => onStart(phase.ref)}
           className="me-1 flex shrink-0 items-center gap-0.5 rounded border border-border bg-background px-1.5 text-[10.5px] text-foreground hover:bg-muted"
         >
-          {t('fleet.sidebarWork.start', 'Start')}
+          {t('fleet.sidebarWork.start', 'Start in a child')}
           <Play className="size-2.5" />
         </button>
       ) : null}

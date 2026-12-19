@@ -12,6 +12,7 @@ import { getWorktreeOnHostFromState } from '@/store/workspaces/selection/worktre
 import { findKnownWorktreeById } from '@/store/slices/worktrees/listing/detected-worktree-meta'
 import { runWorktreeDeletesInParallel } from '@/components/sidebar/workspace-actions/deletion/worktree-delete-execution'
 import type { MergeParent } from '../chat-worktrees/merge-into-parent-action'
+import { finishChildTasks } from '../trackers/work/task-child'
 
 const MADE_KEY = 'forca.childWorkspaces.made.v1'
 const RPC_TIMEOUT_MS = 60_000
@@ -120,7 +121,12 @@ export async function finishFolderChild(childId: string): Promise<void> {
   if (tabs.length > 0) {
     useAppStore.getState().closeUnifiedTabs(tabs)
   }
+  // Its tasks are done too (step 5); read before the parent link goes.
+  const tasks = parentId
+    ? finishChildTasks(childId, parentId, 'folder-done').catch(() => null)
+    : null
   await removeFromList(childId)
+  await tasks
 }
 
 /** Opens the child's Checks panel, where its Create PR flow starts. */

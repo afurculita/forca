@@ -259,10 +259,19 @@ login? 3 commits will be lost." An empty child is removed by itself when you lea
    "Setting up" word (nothing tells the app when the setup shell command ends), and the button on a terminal
    agent's own header when tabs are not switched from the sidebar only (that upstream file is at its line
    limit).
-5. **Forca Tasks.** "Start in a child" (`src/renderer/src/fleet/trackers/sidebar/start-phase-chat.ts`, task page
-   composer `fleet-task-composer.ts`); open a live child instead of making a second; state word and Merge in
-   `FleetTaskWorkPanel.tsx`; a task in another repo's project starts its child in that repo; the status rules;
-   "Start next: <phase>" in the toast.
+5. **Forca Tasks** (FOR-438, done). "Start" on a phase and "Start chat" on a task page read **"Start in a
+   child"** (`start-phase-chat.ts`). The child is a new branch of the workspace you are in when the task's
+   project is its repo; otherwise a new branch of the task's repo, still under the workspace you are in. A
+   folder project, or a workspace that can't branch, starts the chat in the project's workspace as before.
+   The child is named "<key> <title>" and carries a link to the task (`task-child.ts`), so a second Start
+   opens it instead, and the task page's button then reads "Open child". The Work panel
+   (`FleetTaskWorkPanel.tsx`) shows a child's state word and finishing button. Status: the chat starting
+   moves the task to In progress; a merge into the repo's default-branch checkout moves it to Done; a merge
+   into any other workspace hands the task link to that parent, so it is done when the parent lands (by
+   merge, or by its PR under today's rules); a folder child's Done moves it to Done; a child in another repo
+   follows today's PR rules through its link. The merge toast then offers **"Start next: <key> <title>"**,
+   the goal's next phase that can start, as a child of the same parent. The task page's own new-workspace
+   composer (`fleet-task-composer.ts`) is unchanged: it is the "pick a place yourself" path.
 6. **Remove the old paths.** The "Parent & Children" submenu, "New Child Worktree...", the three parent items
    (folded into "Move under…"), "Nest under", the separate Work in / Continue in items, the "Remove worktree" toast button, the old names and the
    word "worktree" in these labels.

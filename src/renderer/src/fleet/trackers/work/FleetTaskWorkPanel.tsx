@@ -1,4 +1,5 @@
-// Forca fork: the workspaces working on a task, with their live agent and PR state.
+// Forca fork: the workspaces working on a task, with their live agent and PR state. A child
+// workspace also shows its state word and finishing button (fleet/plans/child-workspaces.md, 5).
 import { useMemo } from 'react'
 import { ArrowUpRight, GitPullRequest } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -12,6 +13,9 @@ import type { Worktree } from '../../../../../shared/worktree/types'
 import type { WorktreeStatus } from '../../../../../shared/worktree/row-display/worktree-status-rollup'
 import type { FleetTaskSummary } from '../../../../../shared/fleet/trackers/tracker-types'
 import { itemLinksTask, linkedFleetItems } from './fleet-task-links'
+import { ChildFinishButton, ChildWordLabel } from '../../spaces/ChildFinish'
+import { useOwnChildStatuses } from '../../spaces/use-own-child-statuses'
+import type { ChildStatus } from '../../spaces/child-finish'
 
 type Tone = 'warning' | 'success' | 'destructive' | 'secondary' | 'outline'
 
@@ -62,10 +66,13 @@ export function useTaskWorkspaces(task: Pick<FleetTaskSummary, 'ref' | 'url'>): 
 
 function WorkRow({
   worktree,
-  status
+  status,
+  child
 }: {
   worktree: Worktree
   status: WorktreeStatus | undefined
+  /** Set when the workspace is a child: its word and finishing button. */
+  child: ChildStatus | undefined
 }): React.JSX.Element {
   const repo = useAppStoreKey('repos', (repos) =>
     repos.find((candidate) => candidate.id === worktree.repoId)
@@ -75,13 +82,15 @@ function WorkRow({
   )
   const agent = agentStateLabel(status)
   return (
-    <li className="flex items-center gap-2 px-3 py-2 text-sm">
+    <li data-forca-task-work={worktree.id} className="flex items-center gap-2 px-3 py-2 text-sm">
       <span className="min-w-0 flex-1 truncate text-foreground">{worktree.displayName}</span>
       <span className="hidden max-w-40 truncate text-xs text-muted-foreground sm:block">
         {repo?.displayName}
       </span>
       {worktree.isArchived ? (
         <Badge variant="outline">Archived</Badge>
+      ) : child?.word ? (
+        <ChildWordLabel status={child} />
       ) : (
         <Badge variant={agent.tone}>{agent.label}</Badge>
       )}
@@ -90,6 +99,9 @@ function WorkRow({
           <GitPullRequest />
           {PR_LABEL[review] ?? review}
         </Badge>
+      ) : null}
+      {child && !worktree.isArchived ? (
+        <ChildFinishButton status={child} childId={worktree.id} withCount place="task" />
       ) : null}
       <Button
         variant="ghost"
@@ -112,6 +124,7 @@ export function FleetTaskWorkPanel({
   const worktrees = useTaskWorkspaces(task)
   const ids = useMemo(() => worktrees.map((worktree) => worktree.id), [worktrees])
   const statuses = useWorktreeActivityStatuses(ids)
+  const children = useOwnChildStatuses(ids)
   if (worktrees.length === 0) {
     return null
   }
@@ -120,7 +133,12 @@ export function FleetTaskWorkPanel({
       <h3 className="text-sm font-medium text-foreground">Work</h3>
       <ul className="divide-y divide-border/50 rounded-md border border-border/50">
         {worktrees.map((worktree) => (
-          <WorkRow key={worktree.id} worktree={worktree} status={statuses.get(worktree.id)} />
+          <WorkRow
+            key={worktree.id}
+            worktree={worktree}
+            status={statuses.get(worktree.id)}
+            child={children.get(worktree.id)}
+          />
         ))}
       </ul>
     </section>
