@@ -21,6 +21,9 @@ export function socialWords(t: Translate): SocialWords {
     oneReply: t('fleet.siteTheme.social.oneReply', '1 reply'),
     replies: t('fleet.siteTheme.social.replies', '{{count}} replies'),
     newReplies: t('fleet.siteTheme.social.newReplies', '{{count}} new'),
+    trackerBlocked: t('fleet.siteTheme.social.trackerBlocked', 'Read receipt blocked'),
+    inboxWaits: t('fleet.siteTheme.social.inboxWaits', 'Your inbox waits until your Focus break'),
+    showInbox: t('fleet.siteTheme.social.showInbox', 'Show inbox'),
     newSince: t(
       'fleet.siteTheme.social.newSince',
       '{{count}} new since {{time}} · n jumps to the next'

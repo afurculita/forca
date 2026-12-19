@@ -26,6 +26,7 @@ import { LeftOpenMark } from '../browser/sidebar-tabs/LeftOpenMark'
 import { tabLastSeen } from '../browser/sidebar-tabs/left-open'
 import { openStartBox, useStartBox } from '../start-box/start-box-store'
 import { PageSoundButton, usePagesSound } from './RoomPageSound'
+import { TabUnreadCount } from '../reading/site-themes/social/MailUnread'
 
 const NO_PAGES: readonly string[] = []
 
@@ -138,6 +139,7 @@ export function ChatRoomTreeRow({
         ) : null}
       </button>
       <div className="absolute end-0.5 flex items-center">
+        {tab.contentType === 'browser' ? <TabUnreadCount browserTabId={tab.entityId} /> : null}
         {tab.contentType === 'browser' ? <PageSoundButton browserTabId={tab.entityId} /> : null}
         {room && startBox ? (
           <button

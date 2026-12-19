@@ -7,6 +7,7 @@ import {
   adblockRequestType
 } from '../../../shared/fleet/adblock/adblock-types'
 import { adblockEngines } from './adblock-service'
+import { gmailProxiedTracker } from '../../../shared/fleet/gmail/gmail-trackers'
 import { readAdblockSettings } from './adblock-settings-store'
 
 const countsByGuest = new Map<number, number>()
@@ -101,6 +102,8 @@ function blockedResponse(answer: { redirect?: string | null } | null): Electron.
   return answer?.redirect?.startsWith('data:') ? { redirectURL: answer.redirect } : { cancel: true }
 }
 
+const BLANK_GIF = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='
+
 /** A cancel or a stand-in for a request the lists block; null lets it through. */
 export function decideAdblockRequest(
   details: Electron.OnBeforeRequestListenerDetails
@@ -122,6 +125,14 @@ export function decideAdblockRequest(
   const pageUrl = pageUrlOf(details)
   if (adblockOffFor(pageUrl)) {
     return null
+  }
+  // Read receipts in Gmail: its proxy keeps the tracker's address after "#", which the lists
+  // never see (fleet/plans/essential-sites.md, step 6).
+  if (details.resourceType === 'image' && pageUrl.startsWith('https://mail.google.com/')) {
+    if (gmailProxiedTracker(details.url) !== null) {
+      setCount(guestId, adblockCount(guestId) + 1)
+      return { redirectURL: BLANK_GIF }
+    }
   }
   const type = adblockRequestType(details.resourceType)
   const method = details.method ?? ''

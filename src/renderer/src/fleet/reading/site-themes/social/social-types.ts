@@ -1,7 +1,7 @@
-// Forca fork: the Facebook, Instagram, X and Reddit tools (fleet/plans/essential-sites.md, step 4,
+// Forca fork: the Facebook, Instagram, X, Reddit and Gmail tools (fleet/plans/essential-sites.md, step 4,
 // LOCAL-398): shared names for the page script, the site files and the "Aa" rows.
 
-export const SOCIAL_SITES = ['facebook', 'instagram', 'x', 'reddit'] as const
+export const SOCIAL_SITES = ['facebook', 'instagram', 'x', 'reddit', 'gmail'] as const
 export type SocialSite = (typeof SOCIAL_SITES)[number]
 
 export const SOCIAL_TOOLS = [
@@ -24,7 +24,11 @@ export const SOCIAL_TOOLS = [
   'mediaInPlace',
   'hideNags',
   'originalLanguage',
-  'keys'
+  'keys',
+  // Gmail pack (fleet/plans/essential-sites.md, step 6, FOR-400).
+  'trackers',
+  'unreadCount',
+  'focusInbox'
 ] as const
 export type SocialTool = (typeof SOCIAL_TOOLS)[number]
 
@@ -47,7 +51,10 @@ export const SOCIAL_TOOL_DEFAULTS: Record<SocialTool, boolean> = {
   mediaInPlace: true,
   hideNags: true,
   originalLanguage: true,
-  keys: true
+  keys: true,
+  trackers: true,
+  unreadCount: true,
+  focusInbox: true
 }
 
 /** The tools each site has: Facebook has no Following feed to open on. */
@@ -78,7 +85,9 @@ export const SOCIAL_SITE_TOOLS: Record<SocialSite, readonly SocialTool[]> = {
     'hideNags',
     'originalLanguage',
     'keys'
-  ]
+  ],
+  // Gmail: "layout" is its calm layout.
+  gmail: ['layout', 'trackers', 'unreadCount', 'hideAds', 'linksBeside', 'focusInbox']
 }
 
 /** What a folded post was: an ad, a suggestion (people, groups, posts you do not follow), Reels. */
@@ -108,6 +117,11 @@ export type SocialWords = {
   newReplies: string
   /** Reddit: "{{count}} new since {{time}}" over the comments. */
   newSince: string
+  /** Gmail: "Read receipt blocked", then " · <who>" when known. */
+  trackerBlocked: string
+  /** Gmail: the line over a covered inbox during a Focus session. */
+  inboxWaits: string
+  showInbox: string
 }
 
 /** The home feed's Following switch: already on, a tab to press, or an address to go to. */
@@ -135,6 +149,8 @@ export type SocialOptions = {
   x: XData
   /** What the Reddit tools need from Forca; absent on other sites. */
   reddit?: RedditData
+  /** What the Gmail tools need from Forca; absent on other sites. */
+  gmail?: { focus: boolean; trackers: readonly { name: string; pattern: string }[] }
 }
 
 /** Forca's own Reddit data, kept on this computer. */
@@ -199,6 +215,8 @@ export type SocialMessage =
   | { type: 'reddit-visit'; thread: string }
   /** Reddit: the person is on old (or back on new) Reddit; remember it. */
   | { type: 'reddit-site'; old: boolean }
+  /** Gmail: unread mails in the inbox now. */
+  | { type: 'unread'; count: number }
 
 export function isSocialSite(id: string): id is SocialSite {
   return SOCIAL_SITES.some((site) => site === id)

@@ -54,13 +54,11 @@ export function showKeptPlaylist(listId: string): void {
   }
   const { result, titles } = kept as Partial<KeptPlaylist>
   if (result && typeof result.overview === 'string' && Array.isArray(result.videos)) {
-    useVideoPlaylists
-      .getState()
-      .set(listId, {
-        state: 'ready',
-        result,
-        titles: titles && typeof titles === 'object' ? titles : {}
-      })
+    useVideoPlaylists.getState().set(listId, {
+      state: 'ready',
+      result,
+      titles: titles && typeof titles === 'object' ? titles : {}
+    })
   }
 }
 

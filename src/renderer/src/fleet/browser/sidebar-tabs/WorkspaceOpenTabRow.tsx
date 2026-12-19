@@ -19,6 +19,7 @@ import { TabRowMenu, TAB_ROW_BUTTON, menuAtPointer, type TabRowMenuAt } from './
 import { LeftOpenMark } from './LeftOpenMark'
 import { FileIcon, PageIcon } from './PageIcon'
 import { PageSoundButton } from '../../chat-rooms/RoomPageSound'
+import { TabUnreadCount } from '../../reading/site-themes/social/MailUnread'
 import type { WorkspaceOpenTabRowData } from './WorkspaceOpenTabRows'
 
 /** Indent of a row: what was opened from a view sits one step in (fleet/plans/room-tree.md). */
@@ -117,6 +118,7 @@ export function WorkspaceOpenTabRow({
       </span>
       <LeftOpenMark lastSeen={row.lastSeen} pageId={row.pageId} />
       {/* Sound bars while the page plays; a click mutes it (media-player.md step 3). */}
+      {row.pageId ? <TabUnreadCount browserTabId={row.pageId} /> : null}
       {row.pageId ? <PageSoundButton browserTabId={row.pageId} /> : null}
       {startBox ? (
         <button
