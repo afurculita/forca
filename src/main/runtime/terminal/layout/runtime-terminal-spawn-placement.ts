@@ -1,6 +1,7 @@
 import type { TerminalPanePlacement } from '#shared/workspace-layout/terminal-topology/terminal-pane-placement'
 import type { TerminalPaneSplitDirection } from '#shared/workspace-layout/terminal-tab-types'
 import type { RuntimeTerminalPresentation } from '#shared/terminal/runtime/runtime-terminal-contracts'
+import type { FleetTabOwnerIds } from '#shared/fleet/chat-rooms/tab-owner-ids'
 
 /** Use requested/first group; revealed tabs honor user names, background worker tabs keep live titles. */
 export function newTabIn(opts: {
@@ -9,12 +10,16 @@ export function newTabIn(opts: {
   title?: string
   presentation?: RuntimeTerminalPresentation
   saveTitle?: true
+  fleetOwner?: FleetTabOwnerIds
 }): {
   placement: TerminalPanePlacement
   groupId?: string
 } {
   const { viewMode, targetGroupId } = opts
-  const title = opts.presentation === 'background' && !opts.saveTitle ? undefined : opts.title
+  // Forca fork (FOR-454): an agent's terminal goes to its chat's room in the background
+  // (agent-homes.ts), but the --title the agent asked for still names the tab.
+  const title =
+    opts.presentation === 'background' && !opts.saveTitle && !opts.fleetOwner ? undefined : opts.title
   const row = {
     ...(viewMode ? { viewMode } : {}),
     ...(title ? { customTitle: title } : {})

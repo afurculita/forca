@@ -12,7 +12,7 @@ import type { AgentLaunchInputViews } from '../../../../../shared/agent-launch/c
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
 import { liveTabTitle } from '../chat-chips-model'
 import { setChatRoomMode } from '../chat-room-actions'
-import { isPaneHiddenByRoom } from '../chat-room-fill'
+import { isPaneHiddenByScreen } from '../screen-state'
 import type { ChatRunMode } from '../chat-room-start-model'
 import { useChatRooms } from '../chat-room-store'
 import type { ChatKey } from '../tab-owner-model'
@@ -171,11 +171,13 @@ function afterStart(
     return
   }
   useQuickChat.getState().setCameFrom(chat, from)
-  // After the room has laid itself out and filled the window: a chat still in view needs no "Back".
+  // After the room has laid itself out and come on screen: a chat still in view needs no "Back".
   setTimeout(() => {
     const state = useAppStore.getState()
     if (
-      !isTabOnScreen(state, from, (groupId) => isPaneHiddenByRoom(state, from.worktreeId, groupId))
+      !isTabOnScreen(state, from, (groupId) =>
+        isPaneHiddenByScreen(state, from.worktreeId, groupId)
+      )
     ) {
       leftBehindToast(chat, tabId, from)
     }

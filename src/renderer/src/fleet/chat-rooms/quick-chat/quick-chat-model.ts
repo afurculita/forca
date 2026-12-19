@@ -39,7 +39,7 @@ export function backTarget(
 
 /**
  * Whether a tab is in view: its workspace is on screen and it is the shown tab of a pane that is
- * drawn (`isHidden`: a room filling the window hides the other panes).
+ * drawn (`isHidden`: what the screen shows hides the other panes, screen-model.ts).
  */
 export function isTabOnScreen(
   state: {

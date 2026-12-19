@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useAppStore } from '@/store/index'
-import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { cn } from '@/lib/class-names'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
@@ -13,7 +13,7 @@ import { useChatRooms } from './chat-room-store'
 import type { ChatKey } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
 import { useChatOpenTabIds } from './tab-owner-store'
-import { useChatRoomView, useRoomRightPanes } from './use-chat-room-view'
+import { useOnScreenTabIds } from './use-on-screen-tabs'
 import { useRoomTreeRows } from './use-room-tree-rows'
 import { useRoomRootTabId } from './use-room-root'
 import { ChatRoomSharedGroup } from './ChatRoomSharedGroup'
@@ -24,7 +24,7 @@ import { giveSharedTabToRoom } from './shared-tab-actions'
 import { moveBranchToNewRoom } from './room-branch-actions'
 import { workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
-import { ChatRoomTreeRow, roomTreeIndent } from './ChatRoomTreeRow'
+import { ChatRoomTreeRow, ROOM_ROW_INDENT } from './ChatRoomTreeRow'
 import { StartBoxLandingRow } from '../start-box/StartBoxLandingRow'
 import { useStartBoxLanding } from '../start-box/use-start-box-landing'
 import '../browser/sidebar-tabs/active-glass.css'
@@ -102,26 +102,8 @@ function ChatRoomTreeBody({
   const ownedIds = useChatOpenTabIds(worktreeId, chat)
   const tabs = useAppStoreKey('unifiedTabsByWorktree', (all) => all[worktreeId])
   const pages = useAppStoreKey('browserTabsByWorktree', (all) => all[worktreeId])
-  const view = useChatRoomView(worktreeId)
-  const onScreen = view?.chatTabId === chatTab.id
-  const rightPanes = useRoomRightPanes(worktreeId, onScreen ? view : null)
-  // A room on screen: the tab selected in each of its right-side panes, one per pane. A plain
-  // chat: the tab in the focused pane. Joined, so the answer compares by value.
-  const selectedKey = useAppStoreFields(
-    ['activeWorktreeId', 'activeGroupIdByWorktree', 'groupsByWorktree'],
-    (state) => {
-      if (state.activeWorktreeId !== worktreeId || (room && !onScreen)) {
-        return ''
-      }
-      const paneIds = room ? rightPanes : [state.activeGroupIdByWorktree[worktreeId]]
-      return (state.groupsByWorktree[worktreeId] ?? [])
-        .filter((group) => paneIds.includes(group.id))
-        .map((group) => group.activeTabId ?? '')
-        .filter(Boolean)
-        .join('\n')
-    }
-  )
-  const selectedIds = useMemo(() => new Set(selectedKey.split('\n').filter(Boolean)), [selectedKey])
+  // The one highlight: the rows of what is on screen now, one per part (use-on-screen-tabs.ts).
+  const selectedIds = useOnScreenTabIds(worktreeId)
   const owned = useMemo(
     () =>
       ownedIds.flatMap((id) => {
@@ -185,8 +167,6 @@ function ChatRoomTreeBody({
                     tab={tab}
                     title={aiTitles[tab.id] ?? liveTabTitle(tab, pages)}
                     fullTitle={liveTabTitle(tab, pages)}
-                    depth={0}
-                    foldedCount={0}
                     isNew={tree.newIds.has(tab.id)}
                     selected={selectedIds.has(tab.id)}
                     room={room}
@@ -204,7 +184,7 @@ function ChatRoomTreeBody({
         {landing &&
         !landing.newRoom &&
         (landing.parentTabId === chatTab.id || byId.has(landing.parentTabId)) ? (
-          <StartBoxLandingRow indent={roomTreeIndent(0)} newRoom={false} />
+          <StartBoxLandingRow indent={ROOM_ROW_INDENT} newRoom={false} />
         ) : null}
       </div>
     </div>

@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
+import type {
+  Tab,
+  TabGroup,
+  TabGroupLayoutNode
+} from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { isPaneOnScreen } from './screen-model'
-import { screenPanesFrom } from './screen-state'
+import { onScreenTabIds, roomAloneLayout, screenPanesFrom } from './screen-state'
 
 const leaf = (groupId: string): TabGroupLayoutNode => ({ type: 'leaf', groupId })
 const split = (first: TabGroupLayoutNode, second: TabGroupLayoutNode): TabGroupLayoutNode => ({
@@ -29,5 +33,111 @@ describe('panes drawn with a room on screen', () => {
     )
     expect(panes.roomRegion).toEqual(['term', 'side', 'L', 'R'])
     expect(isPaneOnScreen(roomA, panes, 'side')).toBe(true)
+  })
+})
+
+describe('the layout drawn with a room on screen alone', () => {
+  const roomSplit = split(leaf('L'), leaf('R'))
+  // A terminal pane on the left, the room in the middle, a page pane on the right.
+  const layout = split(split(leaf('term'), roomSplit), leaf('page'))
+
+  it('is the room split, with its place in the real layout', () => {
+    expect(roomAloneLayout(layout, room)).toEqual({ layout: roomSplit, path: 'first.second' })
+  })
+
+  it('is null when the room is the whole layout or is missing', () => {
+    expect(roomAloneLayout(roomSplit, room)).toBeNull()
+    expect(roomAloneLayout(layout, { left: 'R', right: 'L' })).toBeNull()
+    expect(roomAloneLayout(undefined, room)).toBeNull()
+  })
+
+  it('keeps every pane of a split right side', () => {
+    const splitRoom = split(leaf('L'), split(leaf('R'), leaf('R2')))
+    expect(roomAloneLayout(split(leaf('term'), splitRoom), room)).toEqual({
+      layout: splitRoom,
+      path: 'second'
+    })
+  })
+})
+
+describe('the tabs on screen now', () => {
+  const W = 'wt-1'
+  const tab = (id: string, groupId: string): Tab => ({
+    id,
+    entityId: `e-${id}`,
+    groupId,
+    worktreeId: W,
+    contentType: 'terminal',
+    label: id,
+    customLabel: null,
+    color: null,
+    sortOrder: 0,
+    createdAt: 0
+  })
+  const group = (id: string, activeTabId: string, tabOrder: string[]): TabGroup => ({
+    id,
+    worktreeId: W,
+    activeTabId,
+    tabOrder
+  })
+  // The person's terminal pane, then the room: chat on the left, two parts on the right.
+  const state = {
+    activeWorktreeId: W,
+    layoutByWorktree: { [W]: split(leaf('own'), split(leaf('L'), split(leaf('R'), leaf('R2')))) },
+    groupsByWorktree: {
+      [W]: [
+        group('own', 'mine', ['mine', 'mine2']),
+        group('L', 'chat', ['chat']),
+        group('R', 'page', ['page']),
+        group('R2', 'term', ['term'])
+      ]
+    },
+    unifiedTabsByWorktree: {
+      [W]: [
+        tab('mine', 'own'),
+        tab('mine2', 'own'),
+        tab('chat', 'L'),
+        tab('page', 'R'),
+        tab('term', 'R2')
+      ]
+    },
+    activeGroupIdByWorktree: { [W]: 'R' }
+  }
+  const base = { state, worktreeId: W, room, split: null, hidden: new Set<string>() }
+
+  it('are the room chat and one tab per part while the room is on screen', () => {
+    expect(onScreenTabIds({ ...base, screen: roomA })).toEqual(['chat', 'page', 'term'])
+  })
+
+  it('are the person’s own tabs while their panes are on screen', () => {
+    expect(onScreenTabIds({ ...base, screen: { kind: 'own' } })).toEqual(['mine'])
+  })
+
+  it('leave out panes the drawn layout leaves out', () => {
+    expect(onScreenTabIds({ ...base, screen: roomA, hidden: new Set(['R2']) })).toEqual([
+      'chat',
+      'page'
+    ])
+  })
+
+  it('are none while another workspace is on screen', () => {
+    const other = { ...state, activeWorktreeId: 'wt-2' }
+    expect(onScreenTabIds({ ...base, state: other, screen: roomA })).toEqual([])
+  })
+
+  it('are the room’s tabs and each own thing a split card shows', () => {
+    const shown = onScreenTabIds({
+      ...base,
+      screen: { kind: 'split', id: 's1' },
+      split: {
+        id: 's1',
+        direction: 'row',
+        parts: [
+          { kind: 'tab', tabId: 'mine2' },
+          { kind: 'room', chat: 'tab:a' }
+        ]
+      }
+    })
+    expect(shown).toEqual(['chat', 'page', 'term', 'mine2'])
   })
 })

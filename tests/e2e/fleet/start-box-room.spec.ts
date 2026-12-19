@@ -104,11 +104,7 @@ test('start box in a room: row + aims it, and a dashed row shows where things la
   const beforePage = await tabIds()
   await kindChip('New Browser Tab').click()
   const page = await newId(beforePage)
-  await expect(orcaPage.locator(`[data-chat-room-tree-row="${page}"]`)).toHaveAttribute(
-    'data-chat-room-tree-depth',
-    '0',
-    T
-  )
+  await expect(orcaPage.locator(`[data-chat-room-tree-row="${page}"]`)).toBeVisible(T)
   // The dashed row goes once the box closes.
   await expect(landing).toHaveCount(0, T)
 

@@ -1,11 +1,11 @@
-import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { liveTabTitle } from './chat-chips-model'
 import { selectChatRoomTab } from './chat-room-actions'
 import { useChatRooms } from './chat-room-store'
 import { useChatTabForPane } from './ChatRoomTree'
 import { ChatRoomTreeRow } from './ChatRoomTreeRow'
 import { chatKeyForTab } from './tab-owner-resolve'
-import { useChatRoomView } from './use-chat-room-view'
+import { useOnScreenTabIds } from './use-on-screen-tabs'
 import { useRoomRootTabId } from './use-room-root'
 
 /**
@@ -27,14 +27,8 @@ export function ChatRoomRootRow({
     rootTabId ? (all[worktreeId] ?? []).find((tab) => tab.id === rootTabId) : undefined
   )
   const pages = useAppStoreKey('browserTabsByWorktree', (all) => all[worktreeId])
-  const view = useChatRoomView(worktreeId)
-  const onScreen = chatTab !== null && view?.chatTabId === chatTab.id
-  const selected = useAppStoreFields(['activeWorktreeId', 'groupsByWorktree'], (state) =>
-    onScreen && view && state.activeWorktreeId === worktreeId
-      ? (state.groupsByWorktree[worktreeId]?.find((group) => group.id === view.right)
-          ?.activeTabId ?? null) === rootTabId
-      : false
-  )
+  // The one highlight: lit while the view is on screen (use-on-screen-tabs.ts).
+  const selected = useOnScreenTabIds(worktreeId).has(rootTabId ?? '')
   if (!root || !chatTab || !chat) {
     return null
   }
@@ -50,8 +44,6 @@ export function ChatRoomRootRow({
       <ChatRoomTreeRow
         tab={root}
         title={liveTabTitle(root, pages)}
-        depth={0}
-        foldedCount={0}
         isNew={false}
         selected={selected}
         room

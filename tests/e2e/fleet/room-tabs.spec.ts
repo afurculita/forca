@@ -75,8 +75,6 @@ test("a room's things are tabs, and its sidebar rows match them", async ({
         .evaluateAll((rows) => rows.map((entry) => entry.getAttribute('data-chat-room-tree-row')))
     // The rows are flat and in the tab row's order.
     await expect.poll(rowIds, T).toEqual(await roomTabIds(strip))
-    await expect(tree.locator('[data-chat-room-tree-depth="1"]')).toHaveCount(0)
-    await expect(tree.locator('[data-chat-room-tree-more]')).toHaveCount(0)
 
     // A row selects its tab; a tab lights its row. One row is lit at a time per pane.
     await row(terminal).click()

@@ -29,6 +29,16 @@ function ownerOf(page: Page, wt: string, tabId: string) {
   })
 }
 
+/** The tab's name in the tab list. */
+function labelOf(page: Page, wt: string, tabId: string) {
+  return page.evaluate(
+    ({ wt, tabId }) =>
+      window.__store!.getState().unifiedTabsByWorktree[wt]?.find((tab) => tab.id === tabId)
+        ?.label ?? null,
+    { wt, tabId }
+  )
+}
+
 test("an agent's page and terminal go to its own room, unselected, and the screen stays", async ({
   electronApp,
   orcaPage
@@ -100,6 +110,9 @@ test("an agent's page and terminal go to its own room, unselected, and the scree
       await expect.poll(() => groupOf(orcaPage, wt, id), T).toBe(top)
       expect(await ownerOf(orcaPage, wt, id)).toMatchObject({ chat: `session:${b}`, by: 'agent' })
     }
+    // FOR-454: made in the background, the agent's terminal still keeps its --title.
+    await expect.poll(() => labelOf(orcaPage, wt, shell), T).toBe('release shell')
+    await expect.poll(() => labelOf(orcaPage, wt, tests), T).toBe('unit tests')
     // Nothing on screen changed: same focus, same tab in every pane, chat A still shown.
     await orcaPage.waitForTimeout(1_000)
     expect(await screen(orcaPage, wt)).toBe(before)
@@ -112,6 +125,9 @@ test("an agent's page and terminal go to its own room, unselected, and the scree
     for (const id of [notes, shell]) {
       const tab = orcaPage.locator(`[data-chat-room-tree-row="${id}"]`).first()
       await expect(tab).toBeVisible(T)
+      if (id === shell) {
+        await expect(tab).toContainText('release shell', T)
+      }
       await tab.click()
       await expect(selectedRoomTab(roomTabRow(orcaPage), id)).toBeVisible(T)
     }

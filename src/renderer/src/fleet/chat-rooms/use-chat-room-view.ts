@@ -2,7 +2,6 @@ import { useMemo } from 'react'
 import { useAppStoreFields, useAppStoreKey, useAppStoreKeyWhen } from '@/store/use-app-store-keys'
 import type { TabGroupWorktreeSnapshot } from '@/components/tab-group/workspace-model/useTabGroupItemProjections'
 import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import { filledRoomLayout } from './chat-room-fill'
 import {
   foldRoomSplit,
   leftPaneChat,
@@ -12,7 +11,7 @@ import {
 } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import { screenDrawing, screenFromFocus } from './screen-model'
-import { screenPanesFrom } from './screen-state'
+import { roomAloneLayout, screenPanesFrom } from './screen-state'
 import { useScreens } from './screen-store'
 import { pruneLayout } from './drawn-split-paths'
 import { splitCardsFor, useScreenSplit, useSplitTabPanes } from './use-split-cards'
@@ -263,9 +262,9 @@ export function useChatRoomShownLayout(
     const shown = (): { layout: TabGroupLayoutNode; path: string } => {
       const panes = screenPanesFrom(givenLayout, roomPanes)
       const drawing = screenDrawing(screen ?? screenFromFocus(panes, focused), panes)
-      const fill = drawing === 'room' && roomPanes ? filledRoomLayout(layout, roomPanes) : null
-      if (fill) {
-        return fill
+      const alone = drawing === 'room' && roomPanes ? roomAloneLayout(layout, roomPanes) : null
+      if (alone) {
+        return alone
       }
       if (drawing === 'own') {
         // The person's own panes alone; the room's stay in main's layout, running.

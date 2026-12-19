@@ -82,7 +82,7 @@ test('the open chat is active in the sidebar, and a page a plain chat opened sit
 
     // The chat is the one you are in: its row in the Chats list is active.
     const row = orcaPage.locator('[data-forca-space-chats] [data-forca-space-chat]')
-    await expect(row.locator('[data-focused-agent-pane="true"]')).toHaveCount(1, T)
+    await expect(row.locator('[data-forca-chat-glass="on"]')).toHaveCount(1, T)
 
     // The chat opens a page (as `orca tab create` from inside it does).
     const userDataPath = await electronApp.evaluate(({ app }) => app.getPath('userData'))
@@ -122,7 +122,7 @@ test('the open chat is active in the sidebar, and a page a plain chat opened sit
       ({ worktreeId, tabId }) => window.__store!.getState().activateTab(tabId, { worktreeId }),
       chat
     )
-    await expect(row.locator('[data-focused-agent-pane="true"]')).toHaveCount(1, T)
+    await expect(row.locator('[data-forca-chat-glass="on"]')).toHaveCount(1, T)
   } finally {
     server.close()
   }
