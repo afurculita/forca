@@ -60,8 +60,11 @@ function inList(target: EventTarget | null): HTMLElement | null {
   return target instanceof Element ? target.closest<HTMLElement>(`[${START_BOX_LIST_ATTR}]`) : null
 }
 
+/** The box's search field, not an agent options panel's model search (also a combobox). */
 export function startBoxSearchField(target: EventTarget | null): HTMLInputElement | null {
-  return target instanceof HTMLInputElement && target.getAttribute('role') === 'combobox'
+  return target instanceof HTMLInputElement &&
+    target.getAttribute('role') === 'combobox' &&
+    !isInAgentSetupInline(target)
     ? target
     : null
 }
