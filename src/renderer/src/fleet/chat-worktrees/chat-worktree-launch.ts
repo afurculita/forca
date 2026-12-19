@@ -27,6 +27,7 @@ import {
   childWorktreeName
 } from '../../../../shared/fleet/chat-worktrees/chat-workspace-choice'
 import { uncommittedFiles } from '../spaces/child-state-store'
+import { markMadeChild } from '../spaces/child-cleanup'
 
 export type LaunchArgs = Parameters<typeof launchAgentInNewTabWithOutcome>[0]
 
@@ -176,6 +177,7 @@ export async function createChatWorktree(
       { executionHostId: source.hostId, ...pickApprovedSetupHashes(confirmed) }
     )
     const childId = created.worktree.id
+    markMadeChild(childId)
     // The sidebar nests it under the workspace it came from; a failed nesting still leaves a usable worktree.
     await useAppStore
       .getState()

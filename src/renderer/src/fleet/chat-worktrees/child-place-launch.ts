@@ -18,6 +18,7 @@ import {
 } from '../../../../shared/fleet/chat-worktrees/chat-workspace-choice'
 import type { ChildPlace } from '../start-box/start-box-child'
 import { launchInChildWorkspace, type LaunchArgs } from './chat-worktree-launch'
+import { markMadeChild } from '../spaces/child-cleanup'
 
 /** The line a child elsewhere gets: where it was started from, so the agent can read that code. */
 function startedFromNote(prompt: string, parentName: string, parentPath: string): string {
@@ -76,6 +77,7 @@ async function createRepoChild(repoId: string, title: string | null): Promise<st
         undefined,
         pickApprovedSetupHashes(confirmed)
       )
+    markMadeChild(created.worktree.id)
     return created.worktree.id
   } catch (error) {
     toast.error(

@@ -89,6 +89,30 @@ function workspacePath(page: Page, id: string): Promise<string> {
 
 const head = (cwd: string) => execFileSync('git', ['rev-parse', 'HEAD'], { cwd }).toString().trim()
 
+/** The child left nothing behind: its row, its folder and its branch are gone, and the parent is
+ *  the active workspace again. */
+async function expectChildGone(
+  page: Page,
+  parentId: string,
+  parentPath: string,
+  child: ChildFacts
+): Promise<void> {
+  await expect(page.locator(`[data-forca-space-child="${child.id}"]`)).toHaveCount(0, T)
+  await expect.poll(() => existsSync(child.path), T).toBe(false)
+  await expect
+    .poll(
+      () =>
+        execFileSync('git', ['branch', '--list', child.branch], { cwd: parentPath })
+          .toString()
+          .trim(),
+      T
+    )
+    .toBe('')
+  await expect
+    .poll(() => page.evaluate(() => window.__store!.getState().activeWorktreeId ?? ''), T)
+    .toBe(parentId)
+}
+
 test('⌃Enter in the Start box starts the task in a new child, named after it', async ({
   orcaPage
 }) => {
@@ -166,6 +190,11 @@ test('a child row says what it has to finish, and Merge brings it back', async (
   ).toHaveText('1 to finish', T)
   await orcaPage.screenshot({ path: '/tmp/forca-child-workspaces-to-merge.png' })
 
+  // Inside the child, its pane head shows the way back and the same button, with the count.
+  const paneHead = orcaPage.locator(`[data-forca-child-pane-finish="${child.id}"]`).first()
+  await expect(paneHead.locator('[data-forca-child-finish="merge"]')).toHaveText('Merge · 1', T)
+  const childHead = head(child.path)
+
   // Merge opens the preview. The parent's edit in another file does not stop it (step 3).
   await row.locator('[data-forca-child-finish="merge"]').first().click()
   const preview = orcaPage.locator(`[data-forca-merge-preview="${child.id}"]`)
@@ -179,9 +208,10 @@ test('a child row says what it has to finish, and Merge brings it back', async (
   await orcaPage.screenshot({ path: '/tmp/forca-child-workspaces-merge-preview.png' })
   await orcaPage.keyboard.press('Enter')
   await expect(orcaPage.getByText('Merged 1 commit into', { exact: false })).toBeVisible(T)
-  expect(head(parentPath)).toBe(head(child.path))
+  expect(head(parentPath)).toBe(childHead)
   expect(existsSync(path.join(parentPath, 'scratch.txt'))).toBe(true)
-  await expect(row.locator('[data-forca-child-finish]')).toHaveCount(0, T)
+  // Then the child goes by itself: back in the parent, worktree and branch removed (step 4).
+  await expectChildGone(orcaPage, parentId, parentPath, child)
   await expect(
     orcaPage.locator(`[data-forca-space-workspace="${parentId}"] [data-forca-parent-finish]`)
   ).toHaveCount(0, T)
@@ -242,7 +272,7 @@ test('the merge preview settles what is in the way: parent edits, then uncommitt
   )
   await preview.locator('[data-forca-merge-run="commit-and-merge"]').click()
   await expect(orcaPage.getByText('Merged 1 commit into', { exact: false })).toBeVisible(T)
-  expect(head(parentPath)).toBe(head(child.path))
+  await expectChildGone(orcaPage, parentId, parentPath, child)
   expect(
     execFileSync('git', ['log', '-1', '--format=%s'], { cwd: parentPath }).toString().trim()
   ).toBe('write the changelog entry')
@@ -418,4 +448,86 @@ test('a child can be a folder as it is: no branch, its files untouched', async (
   const chat = orcaPage.locator('[data-native-chat-root="true"]').last()
   await expect(chat.getByText('Stub reply.')).toHaveCount(1, T)
   expect(readdirSync(folder)).toEqual(['ideas.md'])
+
+  // Its agent stopped with nothing asked: the child's own header shows Done; it closes its tabs and
+  // takes it off the list (step 4). The folder is its own space, so the parent's row is not on screen.
+  const done = orcaPage.locator(
+    `[data-forca-child-pane-finish="${folderId}"] [data-forca-child-finish="done"]`
+  )
+  await expect(done).toHaveText('Done', T)
+  await done.click()
+  await expect(done).toHaveCount(0, T)
+  await expect
+    .poll(() => orcaPage.evaluate(() => window.__store!.getState().activeWorktreeId), T)
+    .toBe(parentId)
+  await expect(orcaPage.locator(`[data-forca-space-child="${folderId}"]`)).toHaveCount(0, T)
+  await expect
+    .poll(
+      () =>
+        orcaPage.evaluate(
+          (id) => window.__store!.getState().worktreeLineageById[id]?.parentWorktreeId ?? '',
+          folderId
+        ),
+      T
+    )
+    .toBe('')
+  await expect
+    .poll(
+      () =>
+        orcaPage.evaluate(
+          (id) => (window.__store!.getState().unifiedTabsByWorktree[id] ?? []).length,
+          folderId
+        ),
+      T
+    )
+    .toBe(0)
+  expect(existsSync(folder)).toBe(true)
+  expect(readdirSync(folder)).toEqual(['ideas.md'])
+})
+
+test('Throw away removes a child Forca made, after asking once', async ({ orcaPage }) => {
+  // Making a worktree, running its setup and starting the fake Claude takes well over the default.
+  test.setTimeout(150_000)
+  const parentId = await setUp(orcaPage)
+  const parentPath = await workspacePath(orcaPage, parentId)
+  const parentHead = head(parentPath)
+  const { list } = startBoxList(orcaPage)
+  await orcaPage.getByTestId('sidebar-start-box').click()
+  const input = await startBoxInput(orcaPage)
+  await expect(input).toBeFocused(T)
+  await input.fill('try a darker sidebar')
+  await expect(list.getByText(/^Ask Claude/).first()).toBeVisible(T)
+  await orcaPage.keyboard.press('Control+Enter')
+  await dismissSetupScriptPrompts(orcaPage)
+  const child = await activeChild(orcaPage, parentId)
+  const chat = orcaPage.locator('[data-native-chat-root="true"]').last()
+  await expect(chat.getByText('Stub reply.')).toHaveCount(1, T)
+
+  // A commit the person decides they don't want.
+  writeFileSync(path.join(child.path, 'dark.css'), 'body { color: #000 }\n')
+  execFileSync('git', ['add', 'dark.css'], { cwd: child.path })
+  execFileSync(
+    'git',
+    [
+      '-c',
+      'user.email=e2e@example.com',
+      '-c',
+      'user.name=E2E',
+      '-c',
+      'commit.gpgsign=false'
+    ].concat(['commit', '-q', '-m', 'Darker sidebar']),
+    { cwd: child.path }
+  )
+  await orcaPage.evaluate(() => window.dispatchEvent(new Event('focus')))
+  const row = orcaPage.locator(`[data-forca-space-child="${child.id}"]`)
+  await expect(row.locator('[data-forca-child-word]').first()).toHaveText('1 to merge', T)
+
+  await row.locator('button').first().click({ button: 'right' })
+  await orcaPage.locator('[data-forca-child-throw-away]').click()
+  const dialog = orcaPage.locator(`[data-forca-throw-away="${child.id}"]`)
+  await expect(dialog).toContainText('1 commit will be lost.', T)
+  await dialog.locator('[data-forca-throw-away-confirm]').click()
+  await expectChildGone(orcaPage, parentId, parentPath, child)
+  // The parent never got the thrown-away commit.
+  expect(head(parentPath)).toBe(parentHead)
 })

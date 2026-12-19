@@ -6,7 +6,7 @@ import type { ChildGitState } from '../../../../shared/fleet/chat-worktrees/work
 export type ChildKind = 'branch' | 'repo' | 'folder'
 export type ChildChat = 'waiting' | 'working' | null
 export type ChildPr = 'open' | 'closed' | 'merged' | 'draft' | null
-export type ChildFinish = 'merge' | 'create-pr' | 'done'
+export type ChildFinish = 'merge' | 'create-pr' | 'done' | 'remove'
 
 export type ChildWord =
   | { kind: 'needs-you' }
@@ -24,6 +24,16 @@ export type ChildStatus = {
   finish: ChildFinish | null
   /** The agent is running: the button shows greyed ("Still working"). */
   busy?: boolean
+  /** Create PR commits the child's uncommitted files first ("Commit and create PR"). */
+  commitFirst?: boolean
+  /** Where the child lives; the rows add it so menus can tell a folder from a branch. */
+  kind?: ChildKind
+}
+
+/** The number the pane head's button shows: "Merge · 3", "Create PR · 3". */
+export function finishCount(status: ChildStatus): number | null {
+  const word = status.word
+  return word?.kind === 'to-merge' || word?.kind === 'commits' ? word.count : null
 }
 
 const NOTHING: ChildStatus = { word: null, finish: null }
@@ -41,7 +51,8 @@ function workLeft(
   }
   if (kind === 'repo') {
     if (pr === 'merged') {
-      return { word: { kind: 'pr-merged' }, finish: null }
+      // The work is in; the child's worktree can go the usual way.
+      return { word: { kind: 'pr-merged' }, finish: 'remove' }
     }
     if (pr === 'open' || pr === 'draft') {
       return { word: { kind: 'pr-open' }, finish: null }
@@ -51,17 +62,23 @@ function workLeft(
     return NOTHING
   }
   const finish: ChildFinish = kind === 'repo' ? 'create-pr' : 'merge'
+  const commitFirst = kind === 'repo' && git.edits > 0 ? { commitFirst: true } : {}
   if (git.commits > 0) {
     return {
       word:
         kind === 'repo'
           ? { kind: 'commits', count: git.commits }
           : { kind: 'to-merge', count: git.commits },
-      finish
+      finish,
+      ...commitFirst
     }
   }
   if (git.edits > 0) {
-    return { word: kind === 'repo' ? { kind: 'edits' } : { kind: 'edits-to-merge' }, finish }
+    return {
+      word: kind === 'repo' ? { kind: 'edits' } : { kind: 'edits-to-merge' },
+      finish,
+      ...commitFirst
+    }
   }
   return NOTHING
 }

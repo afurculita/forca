@@ -89,7 +89,7 @@ export async function continueChatInParent(tabId: string): Promise<boolean> {
   if (!facts || !parent || !continueInto) {
     return false
   }
-  if (!(await mergeIntoParent(facts.worktreeId, { offerRemove: false }))) {
+  if (!(await mergeIntoParent(facts.worktreeId, { cleanUp: false }))) {
     return false
   }
   // The fork says itself when it fails; this chat then stays where it is.

@@ -37718,12 +37718,15 @@
       "editStayed": "Started from the last commit. 1 edited file stayed in {{name}}.",
       "editsStayed": "Started from the last commit. {{count}} edited files stayed in {{name}}.",
       "finish": {
+        "commitCreatePr": "Commit and create PR",
         "createPr": "Create PR",
         "done": "Done",
-        "merge": "Merge"
+        "merge": "Merge",
+        "remove": "Remove"
       },
       "folderFailed": "Could not open that folder.",
       "folders": "Folder · as it is",
+      "goToParent": "Go to {{name}}",
       "inChildOf": "In a child of {{name}}",
       "inChildOfIn": "In a child of {{name}} · in {{place}}",
       "keyHint": "⌃Enter starts it in a new child workspace",
@@ -37751,9 +37754,17 @@
         "title": "Merge {{child}} into {{parent}}"
       },
       "promptNote": "You are in a child workspace of {{name}}, on its own branch. Commit your work when you finish.",
+      "removeFromList": "Remove from list",
       "startHere": "Start it here instead",
       "startedFromNote": "You were started from {{name}} ({{path}}). Read it if you need its code.",
       "startedHere": "Started here: this workspace can't have a child branch.",
+      "throwAway": {
+        "commits": "{{count}} commits will be lost.",
+        "confirm": "Throw away",
+        "edits": "Its uncommitted edits will be lost.",
+        "oneCommit": "1 commit will be lost.",
+        "title": "Throw away {{name}}?"
+      },
       "toFinish": "{{count}} to finish",
       "word": {
         "commit": "1 commit",
@@ -37790,7 +37801,6 @@
       "merging": "Merging into {{name}}…",
       "mergedOne": "Merged 1 commit into {{branch}}.",
       "merged": "Merged {{count}} commits into {{branch}}.",
-      "removeWorktree": "Remove worktree",
       "mergeFailed": "Could not merge into {{name}}.",
       "mergeChildDirty": "This worktree has edits that are not committed ({{files}}). Commit them first.",
       "mergeNothing": "Nothing to merge: this worktree has no commits that {{branch}} lacks.",
