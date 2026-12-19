@@ -56,8 +56,13 @@ async function openSettings(page: Page): Promise<void> {
   await expect(page.locator('#tab-chat-enabled')).toBeVisible({ timeout: 15_000 })
 }
 
+// Why the button: Settings opens as a tab (FOR-429), and only its Back to app closes the tab.
 async function closeSettings(page: Page): Promise<void> {
-  await page.evaluate(() => window.__store!.getState().closeSettingsPage())
+  await page
+    .locator('[data-forca-page-tab="settings"]')
+    .getByRole('button', { name: /Back to app/ })
+    .first()
+    .click()
   await expect(page.locator('[data-settings-sidebar]')).toHaveCount(0)
 }
 
