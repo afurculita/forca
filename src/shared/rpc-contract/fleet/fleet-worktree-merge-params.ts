@@ -27,3 +27,21 @@ export const FleetChildStateParams = lazyZodSchema(() =>
       .max(40)
   })
 )
+
+// `fleetWorktreeMerge.dropBranch`: a child's branch after its worktree is removed (step 4).
+export const FleetDropBranchParams = lazyZodSchema(() =>
+  z.object({
+    repoPath: z.string().min(1).max(4096),
+    branch: z.string().min(1).max(512),
+    into: z.string().min(1).max(512).optional(),
+    force: z.boolean().optional()
+  })
+)
+
+// `fleetWorktreeMerge.commitAll`: "Commit and create PR" for a child in another repo (step 4).
+export const FleetCommitAllParams = lazyZodSchema(() =>
+  z.object({
+    path: z.string().min(1).max(4096),
+    message: z.string().min(1).max(500)
+  })
+)

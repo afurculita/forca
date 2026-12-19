@@ -1011,6 +1011,8 @@
     "fleetIcons.aiPick",
     "fleetSubagentSummary.summarize",
     "fleetWorktreeMerge.childState",
+    "fleetWorktreeMerge.commitAll",
+    "fleetWorktreeMerge.dropBranch",
     "fleetWorktreeMerge.intoParent",
     "fleetWorktreeMerge.isPristine",
     "fleetWorktreeMerge.preview",

@@ -240,10 +240,25 @@ login? 3 commits will be lost." An empty child is removed by itself when you lea
    (sends the rebase request to the child's chat, or starts one), **Commit and merge**, or **Merge into
    <parent>**. Enter runs it, Esc closes. Also fixed: the first uncommitted file's name lost its first letter
    (git's output was trimmed).
-4. **Clean up and the button inside a child.** After a merge: close the child's tabs, remove worktree and branch
-   once git confirms the parent holds the last commit. Throw away; Remove from list for folders and moved-in
-   workspaces (never deletes their files). Create PR and Done for the other places. The finishing button in the
-   child's pane head.
+4. **Clean up and the button inside a child** (FOR-437). After a good merge the child goes by itself
+   (`child-cleanup.ts`, `removeMergedChild`): back to the parent, then the usual worktree removal (its tabs
+   close; its chat stays in history), then its branch, through `fleetWorktreeMerge.dropBranch`, only once git
+   confirms the parent holds the branch's last commit. The toast has no "Remove worktree" button any more.
+   Right-click on a child row: its finishing action, then **Throw away** for a child Forca made (asks once when
+   commits or edits would be lost, then removes worktree and branch), or **Remove from list** for a folder or a
+   workspace moved under this one (only the parent link goes). Forca keeps the ids of children it made
+   (`markMadeChild`), so one it didn't make, or made before this step, only ever gets "Remove from list".
+   Another repo: **Create PR** opens the child's Checks panel, where the Create PR flow starts (the composer's
+   open state is local to that panel, so it is one click more); with uncommitted files it reads **Commit and
+   create PR** and commits them first (`fleetWorktreeMerge.commitAll`, the child's name as the message); after
+   the PR merges the row offers **Remove**, the usual removal. A folder: **Done** closes its tabs and takes it
+   off the list; its files are never touched. Inside a child, its first pane head shows "↖ <parent>" and the
+   same button with the count, "Merge · 3" (`ChildPaneFinish.tsx`), always shown. On a chat it sits in the
+   chat's own header (a room's chat has no pane head); the pane head carries it for other views. It reads the child's state itself, because a
+   child in another space has no parent list on screen. A running agent greys the button. Still left out: the
+   "Setting up" word (nothing tells the app when the setup shell command ends), and the button on a terminal
+   agent's own header when tabs are not switched from the sidebar only (that upstream file is at its line
+   limit).
 5. **Forca Tasks.** "Start in a child" (`src/renderer/src/fleet/trackers/sidebar/start-phase-chat.ts`, task page
    composer `fleet-task-composer.ts`); open a live child instead of making a second; state word and Merge in
    `FleetTaskWorkPanel.tsx`; a task in another repo's project starts its child in that repo; the status rules;
