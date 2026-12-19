@@ -24,12 +24,6 @@ function spaces(page: Page): Promise<SpacesSnapshot | null> {
   })
 }
 
-function savedRunDefault(page: Page): Promise<unknown> {
-  return page.evaluate(() =>
-    JSON.parse(localStorage.getItem('forca.chatRooms.runDefault.v1') ?? 'null')
-  )
-}
-
 async function settle(page: Page, selector: string): Promise<void> {
   await page
     .locator(selector)
@@ -91,23 +85,15 @@ test('settings: Spaces turns spaces mode on and off, and sets the sleep time', a
   await expect(orcaPage.locator('[data-forca-space-sidebar]')).toHaveCount(0)
 })
 
-test('settings: Chats & rooms picks how new chats start', async ({ orcaPage }) => {
+test('settings: Chats & rooms has no choice of how new chats start', async ({ orcaPage }) => {
   await waitForSessionReady(orcaPage)
   await openSettingsTabAt(orcaPage, 'chat')
   const group = orcaPage.locator('#chat-rooms')
   await group.scrollIntoViewIfNeeded()
-  const runDefault = orcaPage.locator('#chat-rooms-run-default')
-  // Nothing picked yet: the built-in default, Room.
-  await expect(runDefault.getByRole('radio', { name: 'Room', exact: true })).toHaveAttribute(
-    'aria-checked',
-    'true'
-  )
-  expect(await savedRunDefault(orcaPage)).toBeNull()
-
-  await runDefault.getByRole('radio', { name: 'Chat', exact: true }).click()
-  await expect.poll(() => savedRunDefault(orcaPage)).toEqual({ mode: 'chat', picked: true })
-  await runDefault.getByRole('radio', { name: 'Room', exact: true }).click()
-  await expect.poll(() => savedRunDefault(orcaPage)).toEqual({ mode: 'room', picked: true })
+  // Every new chat starts as a room, so the group keeps only the offer and the chips rows.
+  await expect(orcaPage.locator('#chat-rooms-offer')).toBeVisible()
+  await expect(orcaPage.locator('#chat-rooms-run-default')).toHaveCount(0)
+  await expect(group.getByText('New chats start as')).toHaveCount(0)
 
   await group.screenshot({ path: '/tmp/forca-step6-chats-rooms.png' })
 })

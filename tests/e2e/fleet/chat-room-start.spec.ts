@@ -23,6 +23,7 @@ import { putBeside } from './outside-splits-e2e'
 // the prompt box before the first message, and a chat that opened 3 tabs is offered a room once.
 
 const ROOMS_KEY = 'forca.chatRooms.rooms.v1'
+/** Where an old saved default for new chats lived; nothing reads it now. */
 const DEFAULT_KEY = 'forca.chatRooms.runDefault.v1'
 const run = promisify(execFile)
 
@@ -185,11 +186,16 @@ test('a new chat starts as a room, and Chat or Room can be picked before the fir
   const { tabId, paneKey, worktreeId } = await activeTerminal(orcaPage)
   const chat = `tab:${tabId}`
 
+  // An old saved "Chat" default from before every chat started as a room no longer counts.
+  await orcaPage.evaluate(
+    (key) => localStorage.setItem(key, JSON.stringify({ mode: 'chat', picked: true })),
+    DEFAULT_KEY
+  )
   const trigger = orcaPage.locator('[data-chat-room-start]')
   const folded = orcaPage.locator('[data-chat-room-folded]')
   const empty = orcaPage.locator('[data-chat-room-cover="empty"]')
   await expect(trigger).toBeVisible()
-  // The built-in default is Room: a new chat with no message becomes a room by itself.
+  // Every new chat starts as a room: one with no message becomes a room by itself.
   await expect(trigger).toHaveAttribute('data-chat-room-start', 'room')
   await expect.poll(() => isRoom(orcaPage, chat)).toBe(true)
   // A room with nothing open shows its right side, saying so, instead of folding it away.
@@ -223,13 +229,6 @@ test('a new chat starts as a room, and Chat or Room can be picked before the fir
   await expect.poll(() => isRoom(orcaPage, chat)).toBe(true)
   await expect(trigger).toHaveAttribute('data-chat-room-start', 'room')
   await expect(empty).toHaveCount(1)
-
-  // "Make this my default" saves Room as the person's own pick.
-  await trigger.click()
-  await menu.locator('[data-chat-room-start-default]').click()
-  await expect
-    .poll(() => orcaPage.evaluate((key) => localStorage.getItem(key), DEFAULT_KEY))
-    .toBe(JSON.stringify({ mode: 'room', picked: true }))
 
   // Once the chat has a message, the switch is gone; the room stays.
   const transcriptPath = path.join(mkdtempSync(path.join(tmpdir(), 'forca-start-')), 'chat.jsonl')

@@ -5,15 +5,6 @@ import { isChatKey, type ChatKey } from './tab-owner-model'
 /** How a new chat starts: as a plain chat, or as a room. */
 export type ChatRunMode = 'chat' | 'room'
 
-/**
- * The default for people who never picked one. It was Chat until rooms were built and checked
- * (end of step 4 in fleet/plans/spaces-rooms.md); now it is Room. A pick is kept either way.
- */
-export const BUILT_IN_RUN_DEFAULT: ChatRunMode = 'room'
-
-/** The saved default: the mode, and whether the person picked it (a pick survives a new built-in). */
-export type ChatRunDefault = { mode: ChatRunMode; picked: boolean }
-
 /** A chat that reaches this many open tabs is offered a room once. */
 export const ROOM_OFFER_TAB_COUNT = 3
 
@@ -22,26 +13,6 @@ export type RoomOfferData = {
   off: boolean
   /** Chats that were asked already, whatever the answer. */
   asked: ChatKey[]
-}
-
-function isRunMode(value: unknown): value is ChatRunMode {
-  return value === 'chat' || value === 'room'
-}
-
-export function parseRunDefault(raw: unknown): ChatRunDefault | null {
-  if (typeof raw !== 'object' || raw === null) {
-    return null
-  }
-  const mode: unknown = Reflect.get(raw, 'mode')
-  return isRunMode(mode) ? { mode, picked: Reflect.get(raw, 'picked') === true } : null
-}
-
-/** A mode the person picked wins; otherwise the built-in default applies, even after it changes. */
-export function effectiveRunDefault(
-  saved: ChatRunDefault | null,
-  builtIn: ChatRunMode = BUILT_IN_RUN_DEFAULT
-): ChatRunMode {
-  return saved?.picked ? saved.mode : builtIn
 }
 
 export function parseRoomOffer(raw: unknown): RoomOfferData {
@@ -71,17 +42,17 @@ export function shouldOfferRoom(input: {
 }
 
 /**
- * Whether a chat that is just starting takes the default mode now. Only a chat made in this run
- * of the window and with no message yet: an older chat whose messages are still loading keeps its
- * mode. A chat with a saved room entry was decided already.
+ * Whether a chat that is just starting becomes a room now. Every new chat starts as a room, so the
+ * pages it opens show beside it. Only a chat made in this run of the window and with no message
+ * yet: an older chat whose messages are still loading keeps its mode. A chat with a saved room
+ * entry was decided already.
  */
-export function shouldApplyRunDefault(input: {
-  mode: ChatRunMode
+export function shouldStartAsRoom(input: {
   hasRoomEntry: boolean
   started: boolean
   fresh: boolean
 }): boolean {
-  return input.mode === 'room' && !input.hasRoomEntry && !input.started && input.fresh
+  return !input.hasRoomEntry && !input.started && input.fresh
 }
 
 /**

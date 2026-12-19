@@ -1,13 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { RoomTabSection } from './chat-room-model'
 import {
-  BUILT_IN_RUN_DEFAULT,
   countTabsBySection,
-  effectiveRunDefault,
   isFreshChatTab,
   parseRoomOffer,
-  parseRunDefault,
-  shouldApplyRunDefault,
+  shouldStartAsRoom,
   shouldOfferRoom,
   tabCountsPhrase
 } from './chat-room-start-model'
@@ -72,34 +69,13 @@ describe('the room offer', () => {
   })
 })
 
-describe('the default for new chats', () => {
-  it('is the built-in one until the person picks', () => {
-    expect(BUILT_IN_RUN_DEFAULT).toBe('room')
-    expect(effectiveRunDefault(null)).toBe('room')
-    expect(effectiveRunDefault(null, 'chat')).toBe('chat')
-  })
-
-  it('keeps a pick when the built-in default changes', () => {
-    expect(effectiveRunDefault({ mode: 'chat', picked: true }, 'room')).toBe('chat')
-    expect(effectiveRunDefault({ mode: 'room', picked: true }, 'chat')).toBe('room')
-    // A saved value nobody picked follows the built-in default.
-    expect(effectiveRunDefault({ mode: 'chat', picked: false }, 'room')).toBe('room')
-  })
-
-  it('reads a saved default', () => {
-    expect(parseRunDefault({ mode: 'room', picked: true })).toEqual({ mode: 'room', picked: true })
-    expect(parseRunDefault({ mode: 'room' })).toEqual({ mode: 'room', picked: false })
-    expect(parseRunDefault({ mode: 'other', picked: true })).toBeNull()
-    expect(parseRunDefault(undefined)).toBeNull()
-  })
-
+describe('how new chats start', () => {
   it('makes a room only of a new chat with no message and no choice yet', () => {
-    const base = { mode: 'room' as const, hasRoomEntry: false, started: false, fresh: true }
-    expect(shouldApplyRunDefault(base)).toBe(true)
-    expect(shouldApplyRunDefault({ ...base, mode: 'chat' })).toBe(false)
-    expect(shouldApplyRunDefault({ ...base, hasRoomEntry: true })).toBe(false)
-    expect(shouldApplyRunDefault({ ...base, started: true })).toBe(false)
-    expect(shouldApplyRunDefault({ ...base, fresh: false })).toBe(false)
+    const base = { hasRoomEntry: false, started: false, fresh: true }
+    expect(shouldStartAsRoom(base)).toBe(true)
+    expect(shouldStartAsRoom({ ...base, hasRoomEntry: true })).toBe(false)
+    expect(shouldStartAsRoom({ ...base, started: true })).toBe(false)
+    expect(shouldStartAsRoom({ ...base, fresh: false })).toBe(false)
   })
 
   it('counts a chat tab as new only when it was made in this run of the window', () => {

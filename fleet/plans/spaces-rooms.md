@@ -12,7 +12,9 @@ Decisions (user, 2026-12-13):
   number of folders and git repos. See `fleet/plans/space-folders.md`.
 - New chats start as Chat until rooms are built and checked (end of step 4). Then the default
   becomes Room (2026-12-13). Done 2026-12-14: step 4 was checked and the built-in default is now
-  Room. People who picked a default keep their pick.
+  Room. People who picked a default keep their pick. Changed 2026-12-19: every new chat starts
+  as a room, so the pages it opens show beside it. There is no saved default any more (old picks
+  are ignored); the prompt box's Chat/Room switch still changes one chat before its first message.
 - When you leave a space, its rooms' tabs go to sleep after a while (2026-12-13). See
   "Sleeping tabs" below.
 - Step 5 built 2026-12-14. Spaces mode is off by default until step 6 adds the onboarding and
@@ -300,7 +302,7 @@ filters, with tests), `SpaceTree.tsx`, `SpaceTreeRows.tsx`, `SpacesSheet.tsx` (m
   - "More options" holds Needs you, when finished chats leave Today, when tabs go to sleep,
     and Favorites (shared, or one set per space).
 - A **Chats & rooms** group, added to the existing Chat settings page (no new page):
-  - "New chats start as": Chat or Room.
+  - ~~"New chats start as": Chat or Room.~~ Removed 2026-12-19: every new chat starts as a room.
   - "Show the tab tree when a room opens".
   - "List the chat's tabs at the end": One line or Full list.
   - "Offer to turn a busy chat into a room".

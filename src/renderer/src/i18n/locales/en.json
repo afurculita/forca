@@ -37221,9 +37221,7 @@
         "label": "Start as: {{mode}}",
         "title": "Start this chat as",
         "chatHint": "Just the chat. The tabs it opens show as chips at the end.",
-        "roomHint": "The chat on the left, the tabs it opens on the right.",
-        "makeDefault": "Make this my default",
-        "isDefault": "Your default for new chats"
+        "roomHint": "The chat on the left, the tabs it opens on the right."
       },
       "offer": {
         "pages_one": "a page",
@@ -37247,15 +37245,9 @@
         "moved": "Moved {{count}} tabs into this room"
       },
       "settings": {
-        "chat": "Chat",
-        "room": "Room",
         "oneLine": "One line",
         "fullList": "Full list",
         "title": "Chats & rooms",
-        "runDefault": "New chats start as",
-        "runDefaultDescription": "A room keeps the chat on the left and opens its tabs on the right.",
-        "searchRoom": "room",
-        "searchDefault": "default",
         "offer": "Offer a room at 3 tabs",
         "offerDescription": "Asks once, when a chat has opened 3 tabs.",
         "searchBusy": "busy chat",

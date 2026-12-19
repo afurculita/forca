@@ -11,18 +11,6 @@ export const getChatRoomsSettingsTitle = (t: Translate = translate): string =>
 export const getChatRoomsSettingsEntriesByKey = createLocalizedCatalog(
   () =>
     ({
-      runDefault: {
-        targetSectionId: 'chat-rooms-run-default',
-        title: translate('fleet.chatRooms.settings.runDefault', 'New chats start as'),
-        description: translate(
-          'fleet.chatRooms.settings.runDefaultDescription',
-          'A room keeps the chat on the left and opens its tabs on the right.'
-        ),
-        keywords: [
-          ...translateSearchKeyword('fleet.chatRooms.settings.searchRoom', 'room'),
-          ...translateSearchKeyword('fleet.chatRooms.settings.searchDefault', 'default')
-        ]
-      },
       offer: {
         targetSectionId: 'chat-rooms-offer',
         title: translate('fleet.chatRooms.settings.offer', 'Offer a room at 3 tabs'),

@@ -9,7 +9,7 @@ import {
 } from '@/components/settings/form-controls/SettingsFormControls'
 import { SettingsSegmentedControl } from '@/components/settings/form-controls/SettingsSegmentedControl'
 import { matchesSettingsSearch } from '@/components/settings/search/settings-search'
-import { useChatRoomStart, useChatRunDefault } from '../chat-room-start-store'
+import { useChatRoomStart } from '../chat-room-start-store'
 import { useChatChipsStyle } from '../chat-chips-style-store'
 import {
   getChatRoomsSettingsEntriesByKey,
@@ -24,7 +24,6 @@ export function ChatRoomsSetting({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const query = useAppStoreKey('settingsSearchQuery')
-  const runDefault = useChatRunDefault()
   const offerOff = useChatRoomStart((state) => state.offer.off)
   const chipsStyle = useChatChipsStyle((state) => state.style)
   const entries = getChatRoomsSettingsEntriesByKey()
@@ -35,29 +34,6 @@ export function ChatRoomsSetting({
   }
   return (
     <SettingsGroup id="chat-rooms" title={title}>
-      <SearchableSetting
-        {...entries.runDefault}
-        id={entries.runDefault.targetSectionId}
-        forceVisible={showAll}
-        className="max-w-none"
-      >
-        <SettingsRow
-          label={entries.runDefault.title}
-          description={entries.runDefault.description}
-          control={
-            <SettingsSegmentedControl
-              size="sm"
-              ariaLabel={entries.runDefault.title}
-              value={runDefault}
-              onChange={(mode) => useChatRoomStart.getState().pickRunDefault(mode)}
-              options={[
-                { value: 'chat', label: t('fleet.chatRooms.settings.chat', 'Chat') },
-                { value: 'room', label: t('fleet.chatRooms.settings.room', 'Room') }
-              ]}
-            />
-          }
-        />
-      </SearchableSetting>
       <SearchableSetting
         {...entries.offer}
         id={entries.offer.targetSectionId}
