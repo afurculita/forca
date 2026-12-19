@@ -1,0 +1,318 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Reddit pack: choices</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 4px 0 24px;
+        font: 14px/1.5 var(--font-sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+        background: var(--background, #fff);
+        color: var(--foreground, #171717);
+      }
+      h2 {
+        font-size: 15px;
+        margin: 26px 0 2px;
+      }
+      h2:first-child {
+        margin-top: 0;
+      }
+      p.lead {
+        margin: 0 0 10px;
+        color: var(--muted-foreground, #666);
+      }
+      .row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 12px;
+      }
+      .v {
+        border: 1px solid var(--border, #e5e5e5);
+        border-radius: var(--radius, 10px);
+        padding: 16px;
+        background: var(--card, #fff);
+        color: var(--card-foreground, #171717);
+      }
+      .v h3 {
+        margin: 0 0 2px;
+        font-size: 14px;
+      }
+      .v .why {
+        margin: 0 0 10px;
+        font-size: 12.5px;
+        color: var(--muted-foreground, #666);
+      }
+      .rec {
+        display: inline-block;
+        font-size: 11px;
+        padding: 1px 7px;
+        border-radius: 99px;
+        background: var(--primary, #4f46e5);
+        color: var(--primary-foreground, #fff);
+        margin-left: 6px;
+        vertical-align: 1px;
+      }
+      /* Page mocks keep Reddit's own light palette. */
+      .rd {
+        background: #fff;
+        color: #1a1a1b;
+        border: 1px solid #edeff1;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 12.5px;
+        line-height: 1.45;
+      }
+      .rd .bar {
+        background: #f6f7f8;
+        border-radius: 6px;
+        padding: 4px 8px;
+        font-family: var(--font-mono, ui-monospace, monospace);
+        font-size: 11px;
+        color: #576f76;
+        margin-bottom: 8px;
+      }
+      .rd .meta {
+        color: #576f76;
+        font-size: 11px;
+      }
+      .rd .c {
+        border-left: 2px solid #e5ebee;
+        padding: 2px 0 2px 9px;
+        margin: 6px 0;
+      }
+      .rd .c .c {
+        margin-left: 4px;
+      }
+      .rd .fold {
+        color: #576f76;
+        font-size: 11.5px;
+        padding: 3px 8px;
+        background: #f6f7f8;
+        border-radius: 5px;
+        margin: 4px 0;
+      }
+      .rd .new {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #d93900;
+        margin-right: 5px;
+        vertical-align: 1px;
+      }
+      .rd .newbar {
+        font-size: 11.5px;
+        color: #d93900;
+        margin-bottom: 6px;
+      }
+      .rd .pill {
+        display: inline-flex;
+        border: 1px solid #ccd3d6;
+        border-radius: 99px;
+        overflow: hidden;
+        font-size: 11px;
+      }
+      .rd .pill span {
+        padding: 2px 9px;
+      }
+      .rd .pill .on {
+        background: #0045ac;
+        color: #fff;
+      }
+      .rd .post {
+        border: 1px solid #edeff1;
+        border-radius: 6px;
+        padding: 7px 9px;
+        margin: 6px 0;
+      }
+      .rd .pic {
+        height: 74px;
+        border-radius: 5px;
+        background: linear-gradient(135deg, #9bc4e2, #c8a2c8);
+        margin-top: 6px;
+      }
+      .rd .pic.big {
+        height: 110px;
+      }
+      .rd .thumb {
+        float: right;
+        width: 38px;
+        height: 30px;
+        border-radius: 4px;
+        background: linear-gradient(135deg, #9bc4e2, #c8a2c8);
+        margin-left: 8px;
+      }
+      .rd .gone {
+        color: #8a9599;
+        font-size: 11.5px;
+        border-top: 1px dashed #dfe4e6;
+        padding-top: 4px;
+        margin-top: 6px;
+      }
+      .keys {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 4px 12px;
+        font-size: 13px;
+      }
+      kbd {
+        font-family: var(--font-mono, ui-monospace, monospace);
+        font-size: 12px;
+        border: 1px solid var(--border, #e5e5e5);
+        border-bottom-width: 2px;
+        border-radius: 4px;
+        padding: 0 5px;
+        background: var(--muted, #f5f5f5);
+        color: var(--foreground, #171717);
+      }
+      ul.list {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <p class="lead"><b>Chosen (2026-12-18):</b> 1 A (remember old or new), 2 A (top answers first), 3 A (open in place), all four extras. Built as FOR-399.</p>
+    <h2>1. Old or new Reddit</h2>
+    <p class="lead">Reddit has two sites: new (reddit.com) and old (old.reddit.com). Which one should Forca open?</p>
+    <div class="row">
+      <div class="v">
+        <h3>A: Remember my last choice <span class="rec">Recommended</span></h3>
+        <p class="why">Forca opens the one you used last. A switch in "Aa" flips it, and links follow.</p>
+        <div class="rd">
+          <div class="bar">old.reddit.com/r/rust/comments/…</div>
+          Aa · Reddit site &nbsp;<span class="pill"><span>New</span><span class="on">Old</span></span>
+        </div>
+      </div>
+      <div class="v">
+        <h3>B: Always new</h3>
+        <p class="why">Old Reddit links open on the new site.</p>
+        <div class="rd"><div class="bar">reddit.com/r/rust/comments/…</div>The new site only.</div>
+      </div>
+      <div class="v">
+        <h3>C: Always old</h3>
+        <p class="why">Like the Old Reddit Redirect extension. Galleries and some pages still need the new site.</p>
+        <div class="rd"><div class="bar">old.reddit.com/r/rust/comments/…</div>The old site only.</div>
+      </div>
+    </div>
+
+    <h2>2. Long comment threads</h2>
+    <p class="lead">How Forca helps with a thread of 400 comments.</p>
+    <div class="row">
+      <div class="v">
+        <h3>A: Top answers first <span class="rec">Recommended</span></h3>
+        <p class="why">Every top-level comment shows. Its replies fold into one line, which opens with a click or Enter.</p>
+        <div class="rd">
+          <div class="c"><b>ferris_fan</b> <span class="meta">· 812 pts</span><br />The borrow checker stops being a fight once…</div>
+          <div class="fold">▸ 14 replies</div>
+          <div class="c"><b>lowlevel</b> <span class="meta">· 340 pts</span><br />For me it was lifetimes in structs.</div>
+          <div class="fold">▸ 6 replies</div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>B: Fold deep and low</h3>
+        <p class="why">Replies three levels down, and comments below 0 points, fold. The rest stays as Reddit shows it.</p>
+        <div class="rd">
+          <div class="c"><b>ferris_fan</b> <span class="meta">· 812 pts</span><br />The borrow checker stops…
+            <div class="c"><b>newbie42</b> <span class="meta">· 90 pts</span><br />Same here.
+              <div class="fold">▸ 9 more, deeper down</div>
+            </div>
+          </div>
+          <div class="fold">▸ 1 comment below 0 points</div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>C: As Reddit shows it</h3>
+        <p class="why">Nothing folds by itself. You still get the keys below and a click on the line to fold.</p>
+        <div class="rd">
+          <div class="c"><b>ferris_fan</b> <span class="meta">· 812 pts</span><br />The borrow checker…
+            <div class="c"><b>newbie42</b><br />Same here.<div class="c"><b>ferris_fan</b><br />Give it a week.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2>3. Pictures and video in the feed</h2>
+    <p class="lead">On a subreddit or the home feed.</p>
+    <div class="row">
+      <div class="v">
+        <h3>A: Open in place <span class="rec">Recommended</span></h3>
+        <p class="why">Like the Reddit Enhancement Suite. A click on the small picture opens it full width in the feed, a second click closes it. Videos stay paused until you play them.</p>
+        <div class="rd">
+          <div class="post"><b>My desk setup after 3 years</b><div class="pic big"></div></div>
+          <div class="post"><span class="thumb"></span><b>Sunset over Cluj</b><br /><span class="meta">r/romania · click to open</span></div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>B: Always open</h3>
+        <p class="why">Every picture shows full width. Easy to scroll through, but the feed gets long.</p>
+        <div class="rd">
+          <div class="post"><b>My desk setup after 3 years</b><div class="pic"></div></div>
+          <div class="post"><b>Sunset over Cluj</b><div class="pic"></div></div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>C: As Reddit shows it</h3>
+        <p class="why">No change. A picture opens on the post's own page.</p>
+        <div class="rd">
+          <div class="post"><span class="thumb"></span><b>My desk setup after 3 years</b></div>
+          <div class="post"><span class="thumb"></span><b>Sunset over Cluj</b></div>
+        </div>
+      </div>
+    </div>
+
+    <h2>4. Extras (pick any)</h2>
+    <p class="lead">Each one is a switch in "Aa". Hidden things fold into a faded line, like on X.</p>
+    <div class="row">
+      <div class="v">
+        <h3>New since your last visit</h3>
+        <p class="why">Back on a thread you read, new comments get a dot. <kbd>n</kbd> jumps to the next one.</p>
+        <div class="rd">
+          <div class="newbar">3 new since 14:20</div>
+          <div class="c"><span class="new"></span><b>late_reply</b> <span class="meta">· 2 min</span><br />Update: it worked!</div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>Hide ads and suggestions</h3>
+        <p class="why">Promoted posts, "Suggested communities" and "Because you visited" fold.</p>
+        <div class="rd">
+          <div class="post"><b>Ask r/rust: async traits yet?</b></div>
+          <div class="gone">Promoted post folded · show</div>
+        </div>
+      </div>
+      <div class="v">
+        <h3>Hide app and sign-in nags</h3>
+        <p class="why">The "Open in app" bar, "Log in to continue" boxes and blurred threads go away where Reddit allows it.</p>
+        <div class="rd"><div class="gone">"Reddit is better in the app" removed</div></div>
+      </div>
+      <div class="v">
+        <h3>Original language</h3>
+        <p class="why">Reddit auto-translates threads opened from Google (<code>?tl=ro</code>). Forca opens the original.</p>
+        <div class="rd"><div class="bar">reddit.com/r/rust/comments/…<s>?tl=ro</s></div>Original English thread.</div>
+      </div>
+    </div>
+
+    <h2>Comes with any pick</h2>
+    <div class="row">
+      <div class="v">
+        <h3>Keys</h3>
+        <div class="keys">
+          <span><kbd>j</kbd> <kbd>k</kbd></span><span>next / previous top-level comment (or post in a feed)</span>
+          <span><kbd>Enter</kbd></span><span>fold or open the replies</span>
+          <span><kbd>o</kbd></span><span>open the post's link beside the thread</span>
+          <span><kbd>.</kbd></span><span>open the picture or video in place</span>
+        </div>
+      </div>
+      <div class="v">
+        <h3>Also</h3>
+        <ul class="list">
+          <li>📖 reading view already works on Reddit threads.</li>
+          <li>Hiding vote counts works like on X: off at first, hover shows them.</li>
+          <li>Speed: check why Reddit sends Forca through its bot check on a first visit, and fix it if Forca can.</li>
+        </ul>
+      </div>
+    </div>
+  </body>
+</html>
