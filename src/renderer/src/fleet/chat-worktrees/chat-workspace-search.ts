@@ -11,7 +11,7 @@ export const getChatWorkspaceTitle = (): string =>
 export const getChatWorkspaceDescription = (): string =>
   translate(
     'fleet.chatWorktrees.description',
-    'A chat in its own worktree gets a new branch, so two agents never edit the same files. It shows under its workspace in the sidebar.'
+    'A chat in a child gets its own branch, so two agents never edit the same files. The child shows under its workspace in the sidebar.'
   )
 
 export const getChatWorkspaceSearchEntry = createLocalizedCatalog((): SettingsSearchEntry => ({

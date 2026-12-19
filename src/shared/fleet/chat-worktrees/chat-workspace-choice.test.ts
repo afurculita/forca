@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import {
   chatNeedsOwnWorktree,
   chatWorkspaceChoice,
-  chatWorktreeName,
   childTitleFromPrompt,
   childWorktreeName
 } from './chat-workspace-choice'
@@ -22,11 +21,6 @@ describe('chat workspace choice', () => {
     expect(chatNeedsOwnWorktree('own-when-busy', idle)).toBe(false)
     expect(chatNeedsOwnWorktree('own-when-busy', busy)).toBe(true)
     expect(chatNeedsOwnWorktree('own', { canBranch: false, busy: true })).toBe(false)
-  })
-
-  it('names the worktree after its source', () => {
-    expect(chatWorktreeName('forca', 'k3f9')).toBe('forca-chat-k3f9')
-    expect(chatWorktreeName('', 'k3f9')).toBe('chat-k3f9')
   })
 
   it('titles a child after the first five words of its task', () => {

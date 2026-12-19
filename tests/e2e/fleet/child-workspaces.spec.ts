@@ -531,3 +531,81 @@ test('Throw away removes a child Forca made, after asking once', async ({ orcaPa
   // The parent never got the thrown-away commit.
   expect(head(parentPath)).toBe(parentHead)
 })
+
+/** The workspace a child hangs under, or '' at the top level. */
+function parentOf(page: Page, id: string): Promise<string> {
+  return page.evaluate(
+    (childId) => window.__store!.getState().worktreeLineageById[childId]?.parentWorktreeId ?? '',
+    id
+  )
+}
+
+test('the workspace menu: New child at the top, and Move under… with None', async ({
+  orcaPage
+}) => {
+  // Making a worktree, running its setup and starting the fake Claude takes well over the default.
+  test.setTimeout(150_000)
+  const parentId = await setUp(orcaPage)
+  const parentName = await orcaPage.evaluate(
+    (id) => window.__store!.getState().getKnownWorktreeById(id)?.displayName ?? '',
+    parentId
+  )
+
+  // Right-click the workspace: New child comes first; the old "Parent & Children" submenu is gone.
+  await orcaPage.locator(`[data-forca-space-workspace="${parentId}"]`).first().click({
+    button: 'right'
+  })
+  const newChild = orcaPage.locator('[data-forca-menu-new-child]')
+  await expect(newChild).toBeVisible(T)
+  await expect(orcaPage.getByRole('menuitem').first()).toHaveText('New child')
+  await expect(orcaPage.locator('[data-forca-menu-move-under]')).toBeVisible()
+  await expect(orcaPage.getByRole('menuitem', { name: 'Parent & Children' })).toHaveCount(0)
+  await orcaPage.screenshot({ path: '/tmp/forca-child-workspaces-menu.png' })
+
+  // New child opens the Start box set to a child of this workspace.
+  await newChild.click()
+  await expect(orcaPage.getByTestId('sidebar-start-box-where')).toHaveText(
+    `In a child of ${parentName}`,
+    T
+  )
+  const input = await startBoxInput(orcaPage)
+  await expect(input).toBeFocused(T)
+  await input.fill('word the empty state')
+  await expect(
+    startBoxList(orcaPage)
+      .list.getByText(/^Ask Claude/)
+      .first()
+  ).toBeVisible(T)
+  await orcaPage.keyboard.press('Enter')
+  await dismissSetupScriptPrompts(orcaPage)
+  const child = await activeChild(orcaPage, parentId)
+  expect(child.parent).toBe(parentId)
+  expect(child.displayName).toBe('word the empty state')
+
+  // Move under… → None: the child goes to the top level.
+  const childRow = orcaPage.locator(`[data-forca-space-workspace="${child.id}"]`).first()
+  await childRow.click({ button: 'right' })
+  await expect(orcaPage.locator('[data-forca-merge-into-parent]')).toHaveText(
+    `Merge into ${parentName}`,
+    T
+  )
+  await orcaPage.locator('[data-forca-menu-move-under]').click()
+  const none = orcaPage.locator('[data-forca-move-under-none]')
+  await expect(none).toBeVisible(T)
+  await expect(orcaPage.getByPlaceholder('Search workspaces…')).toBeVisible()
+  await orcaPage.screenshot({ path: '/tmp/forca-child-workspaces-move-under.png' })
+  await none.click()
+  await expect.poll(() => parentOf(orcaPage, child.id), T).toBe('')
+
+  // Move under… → the parent: a child again. With no parent, the picker has no None row.
+  await childRow.click({ button: 'right' })
+  await expect(orcaPage.locator('[data-forca-menu-move-under]')).toBeVisible(T)
+  await expect(orcaPage.locator('[data-forca-merge-into-parent]')).toHaveCount(0)
+  await orcaPage.locator('[data-forca-menu-move-under]').click()
+  const search = orcaPage.getByPlaceholder('Search workspaces…')
+  await expect(search).toBeVisible(T)
+  await expect(none).toHaveCount(0)
+  await search.fill(parentName)
+  await orcaPage.getByRole('option').filter({ hasText: parentName }).first().click()
+  await expect.poll(() => parentOf(orcaPage, child.id), T).toBe(parentId)
+})

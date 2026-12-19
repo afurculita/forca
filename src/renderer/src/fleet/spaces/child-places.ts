@@ -30,3 +30,9 @@ export function childPlaceChoices(
       .slice(0, MAX_PLACES)
   }
 }
+
+/** The new-workspace form's "Nest under" row stays hidden: the "+" on Child workspaces and the
+ *  menu's "Move under…" make children (fleet/plans/child-workspaces.md, step 6). */
+export function forcaShowsNestUnder(): boolean {
+  return false
+}

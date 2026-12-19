@@ -324,6 +324,33 @@ export function requestMergePreview(childId: string, place: FinishPlace): void {
 
 const NO_NAMES: PreviewNames = { child: '', parent: '', parentId: '' }
 
+// How many Merge buttons of each key are on screen, so a menu can open the preview at one.
+const mountedButtons = new Map<string, number>()
+
+function trackButton(key: string): () => void {
+  mountedButtons.set(key, (mountedButtons.get(key) ?? 0) + 1)
+  return () => {
+    const left = (mountedButtons.get(key) ?? 1) - 1
+    if (left > 0) {
+      mountedButtons.set(key, left)
+    } else {
+      mountedButtons.delete(key)
+    }
+  }
+}
+
+const PLACES: readonly FinishPlace[] = ['row', 'head', 'task']
+
+/** Opens the child's preview at a Merge button on screen. False when none is. */
+export function openMergePreviewOnScreen(childId: string): boolean {
+  const place = PLACES.find((entry) => mountedButtons.has(`${entry}:${childId}`))
+  if (!place) {
+    return false
+  }
+  requestMergePreview(childId, place)
+  return true
+}
+
 /** The Merge button in a child row or a child's pane head, which opens the preview. */
 export function MergePreviewButton({
   childId,
@@ -337,6 +364,7 @@ export function MergePreviewButton({
   place: FinishPlace
 }): React.JSX.Element {
   const key = `${place}:${childId}`
+  useEffect(() => trackButton(key), [key])
   // Open while it holds names: its own click, or a request from the row's menu.
   const [own, setOwn] = useState<PreviewNames | null>(null)
   const asked = useMergePreviewRequest((state) => (state.key === key ? state.names : null))
@@ -380,6 +408,9 @@ export function MergePreviewButton({
         className="w-80"
         // The main button takes focus once the changes are read, so Enter runs it, not a file.
         onOpenAutoFocus={(event) => event.preventDefault()}
+        // A menu that asked for it hands focus back as it closes; only a click outside or Esc
+        // closes the preview.
+        onFocusOutside={(event) => event.preventDefault()}
       >
         <MergePreviewBody
           childId={childId}

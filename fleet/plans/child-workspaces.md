@@ -272,9 +272,23 @@ login? 3 commits will be lost." An empty child is removed by itself when you lea
    follows today's PR rules through its link. The merge toast then offers **"Start next: <key> <title>"**,
    the goal's next phase that can start, as a child of the same parent. The task page's own new-workspace
    composer (`fleet-task-composer.ts`) is unchanged: it is the "pick a place yourself" path.
-6. **Remove the old paths.** The "Parent & Children" submenu, "New Child Worktree...", the three parent items
-   (folded into "Move under…"), "Nest under", the separate Work in / Continue in items, the "Remove worktree" toast button, the old names and the
-   word "worktree" in these labels.
+6. **Remove the old paths** (FOR-439, done). A workspace's right-click menu starts with **New child** (the
+   Start box set to "In a child of <name>"; it switches to that workspace first), the child's finishing action
+   (**Merge into <parent>**, which opens the merge preview at a Merge button on screen, or merges at once when
+   none is; or Create PR, Done, Remove) and **Move under…** (`ChildMenuItems.tsx`). The "Parent & Children"
+   submenu, "New Child Worktree...", "Set / Change Parent Worktree...", "Remove from Parent" and "Open Parent
+   Worktree" are gone from the single-workspace menu. Move under… opens the parent picker, now titled "Move
+   <name> under…", with a **None** row at its top while the workspace has a parent (`MoveUnderNone.tsx`); it
+   is offered for folder projects too. The new-workspace form has no "Nest under" row. The chat footer's
+   folder menu keeps only Merge into <parent> and Copy folder name: "Work in its own worktree", "Work in
+   <parent>" and "Continue in <parent>" went, with the code only they used (the empty-chat registry, the
+   unused-worktree removal and its `fleetWorktreeMerge.isPristine` call, and the fork's `forkLatestInto`
+   change to upstream's fork hook). A child with no task text is named "New child" on a `child-xxxx` branch,
+   never "Chat from <name>" or `<slug>-chat-xxxx`. The setting reads "This workspace / A child / A child when
+   busy", and the merge messages say "child", not "worktree". The toast's "Remove worktree" button already
+   went in step 4. Left as they are: "Remove from Parent" when several workspaces are selected, and in the
+   Source Control panel's menu; the upstream `WorktreeLineageSubMenu` code (no longer drawn); the main-process
+   changes that let a chat fork into another folder (nothing calls them now).
 7. **End-to-end check.** Fleet e2e for the whole loop: "+" → type → child starts from the parent's branch →
    commit → "1 to merge" → preview → merge with a dirty parent in other files → child gone, task Done; plus the
    clash case, a task "Start in a child" → "Start next", a child in another repo → Create PR, and a folder child

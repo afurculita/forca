@@ -48,6 +48,8 @@ import { Trans } from 'react-i18next'
 import { i18n } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { appStoreActions } from '@/store/actions'
+// Forca fork: "Move under…" words and its None row (child-workspaces.md, step 6).
+import { MoveUnderNone, moveUnderLabels } from '@/fleet/spaces/MoveUnderNone'
 
 type WorktreeParentPickerPopoverProps = {
   open: boolean
@@ -124,6 +126,7 @@ export function WorktreeParentPickerPopover({
   onOpenChange
 }: WorktreeParentPickerPopoverProps): React.JSX.Element | null {
   const t = useTranslate()
+  const forcaLabels = moveUnderLabels(t) // Forca fork
   const worktrees = useAllWorktrees()
   const worktreeMap = useWorktreeMap()
   const repoMap = useRepoMap()
@@ -348,15 +351,13 @@ export function WorktreeParentPickerPopover({
           <span className="min-w-0 truncate">
             <Trans
               i18n={i18n}
-              defaults={t(
-                'auto.components.sidebar.WorktreeParentPickerPopover.setParentForName',
-                'Set parent for <name>{{name}}</name>'
-              )}
+              defaults={forcaLabels.title}
               values={{ name: child.displayName }}
               components={{ name: <span className="font-medium text-foreground" /> }}
             />
           </span>
         </div>
+        <MoveUnderNone child={child} onDone={() => onOpenChange(false)} />
         <Command shouldFilter={false} className="min-h-0">
           <CommandInput
             ref={inputRef}
@@ -364,18 +365,12 @@ export function WorktreeParentPickerPopover({
             onValueChange={handleSearchChange}
             onKeyDown={handleKeyDown}
             wrapperClassName="shrink-0"
-            placeholder={t(
-              'auto.components.sidebar.WorktreeParentPickerPopover.searchPlaceholder',
-              'Search worktrees...'
-            )}
+            placeholder={forcaLabels.search}
           />
           <CommandList ref={listRef} className="max-h-72 min-h-0 flex-1">
             {filtered.length === 0 ? (
               <div className="py-6 text-center text-sm text-muted-foreground">
-                {t(
-                  'auto.components.sidebar.WorktreeParentPickerPopover.empty',
-                  'No matching eligible worktrees.'
-                )}
+                {forcaLabels.empty}
               </div>
             ) : (
               <div className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>

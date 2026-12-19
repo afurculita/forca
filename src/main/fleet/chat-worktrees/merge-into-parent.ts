@@ -50,24 +50,6 @@ async function sameRepo(childPath: string, parentPath: string): Promise<boolean>
   )
 }
 
-/** True when nothing was done in the child: no edits, and no commits its parent's branch lacks.
- *  Removing such a worktree loses nothing. */
-export async function worktreeIsPristine(args: {
-  childPath: string
-  parentPath: string
-}): Promise<boolean> {
-  const { childPath, parentPath } = args
-  if (!(await sameRepo(childPath, parentPath))) {
-    return false
-  }
-  const parentBranch = await gitOrNull(parentPath, ['symbolic-ref', '--short', '-q', 'HEAD'])
-  if (!parentBranch || (await unsaved(childPath).catch(() => ['?'])).length > 0) {
-    return false
-  }
-  const ahead = await gitOrNull(childPath, ['rev-list', '--count', `${parentBranch}..HEAD`])
-  return ahead === '0'
-}
-
 /** The files the child's own commits change, from where it left the parent. */
 async function childFiles(
   childPath: string,

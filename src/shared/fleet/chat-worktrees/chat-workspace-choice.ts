@@ -36,9 +36,3 @@ export function childWorktreeName(titleSlug: string, suffix: string): string {
   const base = titleSlug.slice(0, 40).replace(/-+$/, '')
   return base ? `${base}-${suffix}` : `child-${suffix}`
 }
-
-/** A short worktree name for a chat started from `sourceName`, e.g. `forca-chat-k3f9`. */
-export function chatWorktreeName(sourceSlug: string, suffix: string): string {
-  const base = sourceSlug.slice(0, 40).replace(/-+$/, '')
-  return base ? `${base}-chat-${suffix}` : `chat-${suffix}`
-}

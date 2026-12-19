@@ -68,7 +68,7 @@ import { dispatchWasWithdrawn } from '../../../../shared/agent-session/requests/
 import { useNativeChatHostOutage } from '@/components/native-chat/host-access/use-native-chat-host-outage'
 // Forca fork: session recap strip (session-recap.md) and task cards (tasks-in-chat.md).
 import { ForcaSessionRecapStrip } from '@/fleet/session-recap/ForcaSessionRecapStrip'
-import { useChatEmptyReport, useFleetTaskRows } from '@/fleet/chat-session-hooks'
+import { useFleetTaskRows } from '@/fleet/chat-session-hooks'
 import { useNativeChatHostOutageNotice } from '@/components/native-chat/host-access/use-native-chat-host-outage-notice'
 import { useNativeChatHostSendGate } from '@/components/native-chat/host-access/use-native-chat-host-send-gate'
 import { useStructuredAgentSessionStartFailureFacts } from '@/components/native-chat/messages/notices/use-structured-agent-session-start-failure-facts'
@@ -218,7 +218,6 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   )
   useVisibleChatHostAgents(props.target, props.isVisible, props.sessionId)
   const forks = useNativeChatPaneFork(activeProps, controller, ownerWorktreeId)
-  useChatEmptyReport(props.tabId, hidePreWorkSwitchUi, forks.fork?.forkLatestInto) // Forca fork: chat-worktrees.md
   const transport = useNativeChatStructuredComposerTransport({
     props: activeProps,
     controller,

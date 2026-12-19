@@ -22,7 +22,6 @@ import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-s
 import {
   chatNeedsOwnWorktree,
   chatWorkspaceChoice,
-  chatWorktreeName,
   childTitleFromPrompt,
   childWorktreeName
 } from '../../../../shared/fleet/chat-worktrees/chat-workspace-choice'
@@ -115,7 +114,7 @@ export function wantsOwnChatWorktree(worktreeId: string): boolean {
 }
 
 /** Makes a child worktree of `worktreeId` on a new branch from its branch. Null (with a toast) on failure.
- *  `title` (the task's first words) names it; without one it is "Chat from <parent>". */
+ *  `title` (the task's first words) names it; without one it is "New child" (folder `child-xxxx`). */
 export async function createChatWorktree(
   worktreeId: string,
   options: { title?: string | null } = {}
@@ -139,14 +138,8 @@ export async function createChatWorktree(
   }
   const suffix = createNonSecureContextUuid().slice(0, 4)
   const title = options.title ?? null
-  const name = title
-    ? childWorktreeName(slugifyForWorkspaceName(title), suffix)
-    : chatWorktreeName(slugifyForWorkspaceName(source.name), suffix)
-  const displayName =
-    title ??
-    translate('fleet.chatWorktrees.displayName', 'Chat from {{name}}', {
-      name: source.name
-    })
+  const name = childWorktreeName(title ? slugifyForWorkspaceName(title) : '', suffix)
+  const displayName = title ?? translate('fleet.chatWorktrees.newChild', 'New child')
   try {
     const created = await store.createWorktree(
       source.repoId,
@@ -190,7 +183,10 @@ export async function createChatWorktree(
   } catch (error) {
     toast.error(
       readIpcErrorDetail(error) ??
-        translate('fleet.chatWorktrees.createFailed', 'Could not make a worktree for the chat.')
+        translate(
+          'fleet.chatWorktrees.createFailed',
+          'Could not make a child workspace for the chat.'
+        )
     )
     return null
   }

@@ -57,7 +57,7 @@ function wordText(word: ChildWord, t: Translate): string {
   }
 }
 
-function finishText(status: ChildStatus, t: Translate, count: number | null): string {
+export function finishText(status: ChildStatus, t: Translate, count: number | null): string {
   const label = (() => {
     switch (status.finish) {
       case 'merge':
@@ -77,7 +77,7 @@ function finishText(status: ChildStatus, t: Translate, count: number | null): st
   return count !== null ? `${label} · ${count}` : label
 }
 
-async function runFinish(status: ChildStatus, childId: string): Promise<void> {
+export async function runFinish(status: ChildStatus, childId: string): Promise<void> {
   if (status.finish === 'create-pr') {
     await (status.commitFirst ? commitAndCreatePr(childId) : Promise.resolve(openCreatePr(childId)))
   } else if (status.finish === 'done') {
