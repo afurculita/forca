@@ -31,6 +31,7 @@ const goal: FleetGoal = {
   kind: 'plan',
   projectId: null,
   featureId: null,
+  log: [],
   createdAt: '',
   updatedAt: ''
 }

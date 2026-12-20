@@ -27,8 +27,18 @@ export type FleetGoal = {
   projectId: string | null
   /** For a plan: the feature it builds. Always null for a feature. */
   featureId: string | null
+  /** Dated notes on how the goal went, oldest first. */
+  log: GoalLogEntry[]
   createdAt: string
   updatedAt: string
+}
+
+/** One note in a goal's log: what happened, when, and who wrote it. */
+export type GoalLogEntry = {
+  id: string
+  author: string
+  body: string
+  createdAt: string
 }
 
 /** Create when `id` is missing; otherwise change only the given fields. */

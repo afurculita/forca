@@ -196,12 +196,14 @@ export type TaskImportFeature = {
   key?: string
   name: string
   description?: string
+  /** Notes for the feature's log; a note already there (same text and time) is skipped. */
+  log?: TaskImportComment[]
 }
 
 export type TaskImportResult = {
   dryRun: boolean
   /** The file's features: made (or that would be made), or found in the project already. */
-  features: { name: string; created: boolean }[]
+  features: { name: string; created: boolean; log: number }[]
   /** The tasks made, or that would be made, in file order. */
   tasks: { key: string; itemKey: string | null; title: string; status: string; comments: number }[]
 }

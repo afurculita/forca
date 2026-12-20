@@ -3,10 +3,12 @@
 import { defineMethod, notShared, type RpcContext } from '../../core'
 import { noteFleetTasksChanged } from '../../../../fleet/trackers/task-change-notify'
 import {
+  FleetTrackerAddGoalLogParams,
   FleetTrackerGoalIdParams,
   FleetTrackerSaveGoalParams
 } from '../../../../../shared/rpc-contract/fleet/fleet-trackers-params'
-import { removeGoal, saveGoal } from '../../../../fleet/trackers/goals/goal-store'
+import { addGoalLog, removeGoal, saveGoal } from '../../../../fleet/trackers/goals/goal-store'
+import { author } from '../../../../fleet/trackers/local/local-task-view'
 import { isPersonRpcCaller } from '../../callers/rpc-caller-identity'
 import { fleetGoals } from '../../../../fleet/trackers/overview/fleet-overview'
 
@@ -33,5 +35,16 @@ export const FLEET_TRACKER_GOAL_METHODS = [
     ...notShared('workspace'),
     params: FleetTrackerGoalIdParams,
     handler: async ({ id }) => noteFleetTasksChanged(await removeGoal(id))
+  }),
+  defineMethod({
+    name: 'fleetTrackers.addGoalLog',
+    ...notShared('workspace'),
+    params: FleetTrackerAddGoalLogParams,
+    handler: async ({ id, bodyMarkdown, at }) => {
+      const { added } = await addGoalLog(id, [
+        { body: bodyMarkdown, author: author(), ...(at ? { at } : {}) }
+      ])
+      return noteFleetTasksChanged(added[0])
+    }
   })
 ]

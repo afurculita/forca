@@ -2,6 +2,7 @@
 import type { CommandSpec } from '../discovery/command-spec'
 import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
 import { CHAT_TASK_NOTE, FLEET_TASK_VERB_SPECS } from './fleet-tasks-verb-specs'
+import { FLEET_GOAL_SPECS } from './fleet-tasks-goal-specs'
 
 const TASK_NOTE =
   '<task> is a forca-task:/// link, as `list` and `show` print, or a Local key like FOR-12. Each project has its own key prefix (see `store`), so a key finds its project from any folder. LOCAL-12, the old form, is looked up in --source <projectId>, or else the project the command runs in.'
@@ -189,6 +190,7 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     ],
     notes: [
       'The file may be {"tasks": [...], "features": [{"key": "f1", "name": "Search", "description": "..."}]}. A task\'s "feature" names one of them by key, or a feature already in the project by name. A feature with the same name as one in the project is reused, so running a file twice makes no copies. Features are made only when the whole file is fine.',
+      'A feature may bring its log: "log": [{"body", "at", "author"}]. A note already in the feature\'s log (same text and time) is skipped, so running a file twice adds nothing.',
       'The file is a JSON list of tasks (or {"tasks": [...]}). Each task: {"title" (required), "key", "body", "status", "assignee", "labels": [...], "priority", "due": "YYYY-MM-DD", "goal", "blocked", "from", "waitsOn": [...], "createdAt", "doneAt", "updatedAt", "comments": [{"body", "at", "author"}]}.',
       'Status, priority and goal match by name or id. "key" is your own id for the item; "from" and "waitsOn" take another item\'s key, a task key like FOR-12, or a forca-task:/// link.',
       'Times are a day like 2025-03-14 or an ISO time. Without "updatedAt", a task with "createdAt" gets its latest date (created, closed or last comment) as its last change.',
@@ -218,70 +220,6 @@ export const FLEET_TASKS_COMMAND_SPECS: CommandSpec[] = [
     positionalArgs: ['task'],
     notes: [TASK_NOTE, 'Uses the agent and model chosen for branch names in Orca Settings.']
   },
-  {
-    path: ['fleet-tasks', 'goals', 'list'],
-    summary: "List a project's goals: plans, and the features they build",
-    usage:
-      'orca fleet-tasks goals list [--project <id|all>] [--kind plan|feature] [--all] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'all', 'project', 'kind'],
-    notes: [
-      'Shows the goals of the project the command runs in (or --project), plus goals for every project. --project all shows every goal.',
-      'Plans are listed under the feature they build. Done goals are hidden unless you pass --all.'
-    ]
-  },
-  {
-    path: ['fleet-tasks', 'goals', 'create'],
-    summary: 'Create a goal',
-    usage:
-      'orca fleet-tasks goals create --name <text> [--kind plan|feature] [--in <feature>] [--project <id|all>] [--description <text>] [--target <YYYY-MM-DD>] [--color <name>] [--draft] [--json]',
-    allowedFlags: [
-      ...GLOBAL_FLAGS,
-      'name',
-      'description',
-      'target',
-      'color',
-      'draft',
-      'kind',
-      'in',
-      'project'
-    ],
-    examples: [
-      'orca fleet-tasks goals create --name "Launch v2" --target 2027-01-10',
-      'orca fleet-tasks goals create --name "Search" --kind feature',
-      'orca fleet-tasks goals create --name "Search, round two" --in "Search"'
-    ],
-    notes: [
-      'A plan (the default) is one run of work with phases and approval. A feature (--kind feature) is a lasting part of the project; plans and tasks belong to it, and it never waits for approval.',
-      'The goal belongs to the project the command runs in, or --project; --project all makes it a goal for every project. --in puts a plan in a feature of its project.',
-      'A plan created from an Orca chat starts as a draft: its phases cannot start until the user approves it in the sidebar. --draft does the same from a terminal.'
-    ]
-  },
-  {
-    path: ['fleet-tasks', 'goals', 'update'],
-    summary:
-      'Rename a goal, move it to a feature or project, change its target date or color, or mark it done',
-    usage:
-      'orca fleet-tasks goals update <goal> [--name <text>] [--kind plan|feature] [--in <feature|none>] [--project <id|all>] [--description <text>] [--target <YYYY-MM-DD|none>] [--color <name|none>] [--done|--not-done] [--draft] [--json]',
-    allowedFlags: [
-      ...GLOBAL_FLAGS,
-      'goal',
-      'name',
-      'description',
-      'target',
-      'color',
-      'done',
-      'not-done',
-      'approve',
-      'draft',
-      'kind',
-      'in',
-      'project'
-    ],
-    positionalArgs: ['goal'],
-    notes: [
-      '<goal> is a goal name or id.',
-      '--draft puts a sent-back plan up for approval again and clears the note. Only the person approves a plan, in the app: --approve from a shell is refused while the plan is a draft.'
-    ]
-  },
+  ...FLEET_GOAL_SPECS,
   ...FLEET_TASK_VERB_SPECS
 ]

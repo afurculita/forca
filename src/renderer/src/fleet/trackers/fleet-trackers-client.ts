@@ -21,7 +21,11 @@ import type {
 } from '../../../../shared/fleet/trackers/tracker-types'
 import type { TaskCommits } from '../../../../shared/fleet/trackers/task-commits'
 import type { TidyReceipt } from '../../../../shared/fleet/trackers/tidy-types'
-import type { FleetGoal, FleetGoalInput } from '../../../../shared/fleet/trackers/goal-types'
+import type {
+  FleetGoal,
+  FleetGoalInput,
+  GoalLogEntry
+} from '../../../../shared/fleet/trackers/goal-types'
 import type {
   ChatWork,
   FleetOverview,
@@ -74,6 +78,8 @@ export function fleetTrackersClient(target: RuntimeClientTarget) {
     chatWork: (chatId: string) => call<ChatWork>('chatWork', { chatId }),
     saveGoal: (goal: FleetGoalInput) => call<FleetGoal>('saveGoal', { goal }),
     removeGoal: (id: string) => call<{ ok: true }>('removeGoal', { id }),
+    addGoalLog: (id: string, bodyMarkdown: string) =>
+      call<GoalLogEntry>('addGoalLog', { id, bodyMarkdown }),
     tidy: () => call<TidyReceipt[]>('tidy'),
     undoTidy: (id: string) => call<TidyReceipt>('undoTidy', { id }),
     summarize: (ref: FleetTaskRef) =>

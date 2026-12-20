@@ -88,9 +88,11 @@ function importFile(text: string): { items: unknown[]; features: unknown[] } {
 function formatImport(result: TaskImportResult): string {
   const made = result.features.filter((feature) => feature.created)
   const found = result.features.length - made.length
+  const notes = result.features.reduce((sum, feature) => sum + feature.log, 0)
   const featureLines = result.features.length
     ? [
         `${result.dryRun ? 'Features to make' : 'Features made'}: ${made.length ? made.map((f) => f.name).join(', ') : 'none'}${found ? ` (${found} already in the project)` : ''}`,
+        ...(notes ? [`${result.dryRun ? 'Log notes to add' : 'Log notes added'}: ${notes}`] : []),
         ''
       ]
     : []

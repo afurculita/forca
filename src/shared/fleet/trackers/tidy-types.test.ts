@@ -16,6 +16,7 @@ const goal = (id: string, extra: Partial<FleetGoal> = {}): FleetGoal => ({
   kind: 'plan',
   projectId: null,
   featureId: null,
+  log: [],
   createdAt: '2026-12-01T00:00:00Z',
   updatedAt: '2026-12-01T00:00:00Z',
   ...extra

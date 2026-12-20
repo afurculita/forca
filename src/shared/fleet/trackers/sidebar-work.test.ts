@@ -49,6 +49,7 @@ function goal(id: string, done = false): FleetGoal {
     kind: 'plan',
     projectId: null,
     featureId: null,
+    log: [],
     createdAt: '',
     updatedAt: ''
   }

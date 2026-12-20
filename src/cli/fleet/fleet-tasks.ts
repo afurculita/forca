@@ -27,6 +27,7 @@ import {
 } from './fleet-tasks-format'
 import type { TaskCommits } from '../../shared/fleet/trackers/task-commits'
 import { FLEET_GOAL_HANDLERS, goalsOf, planningPatchFromFlags } from './fleet-tasks-goals'
+import { FLEET_GOAL_LOG_HANDLERS } from './fleet-tasks-goal-log'
 import { resolveTaskArg } from './fleet-task-arg'
 import { statusForEvent } from '../../shared/fleet/trackers/fleet-auto-status'
 import { handoffComment } from '../../shared/fleet/trackers/phase-start'
@@ -153,6 +154,7 @@ async function printTask(
 
 export const FLEET_TASKS_HANDLERS: Record<string, CommandHandler> = {
   ...FLEET_GOAL_HANDLERS,
+  ...FLEET_GOAL_LOG_HANDLERS,
   ...FLEET_TASK_IMPORT_HANDLERS,
   ...FLEET_TASK_STORE_HANDLERS,
   ...FLEET_TASK_LIST_HANDLERS,
