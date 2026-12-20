@@ -59,6 +59,7 @@ import {
   rememberCommandBoxMessage
 } from './command-box-history'
 import { useSolvedBeforeSearch } from './command-box-solved-search'
+import { pickCommandBoxModel } from './command-box-model-pick'
 import {
   caretAtEnd,
   holdFocusInCommandBox,
@@ -226,7 +227,14 @@ export function CommandBoxComposer(): React.JSX.Element {
       handle.focus({ caretAtEnd: true })
     }
   }, [])
-  useEffect(() => () => attachCommandBoxComposer(null), [])
+  // A model picked on the chip is for this box's next send only.
+  useEffect(
+    () => () => {
+      attachCommandBoxComposer(null)
+      pickCommandBoxModel(null)
+    },
+    []
+  )
 
   const transport = useMemo(
     (): NativeChatStructuredComposerTransport => ({

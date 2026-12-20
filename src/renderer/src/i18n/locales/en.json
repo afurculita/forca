@@ -38130,7 +38130,8 @@
       "newRoomButton": "⌥ New room",
       "kinds": "Open a new view",
       "agentChip": "Default agent: {{agent}}",
-      "defaultAgent": "Default agent"
+      "defaultAgent": "Default agent",
+      "agentModelChip": "Agent and model: {{agent}} · {{model}}"
     },
     "sidebarCommands": {
       "edit": "Edit",
@@ -39328,7 +39329,8 @@
       "wide": {
         "close": "Back to the sidebar (Esc)",
         "open": "Wide box (⌘J)"
-      }
+      },
+      "modelForTask": "Model for this task"
     },
     "devPill": {
       "building": "building…",

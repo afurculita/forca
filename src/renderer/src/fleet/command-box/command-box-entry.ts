@@ -8,6 +8,7 @@ import type { AgentPickerEntry } from '../../../../shared/agent-launch/picker/ag
 import type { FleetTaskSummary } from '../../../../shared/fleet/trackers/tracker-types'
 import type { TabAgentLaunchOption } from '@/components/tab-bar/create-entry/tab-agent-launch-options'
 import { isAskAgentOption, withAskAgentRows } from '../new-tab/ask-agent-rows'
+import type { CommandBoxModelPick } from './command-box-model-pick'
 import type { CommandBoxQuery } from './command-box-query'
 import { commandBoxPlan, type CommandBoxOwnRow } from './command-box-rows'
 import type { CommandBoxChat, CommandBoxRoomTarget } from './command-box-target-model'
@@ -92,6 +93,8 @@ export type CommandBoxEntryInput = {
   menuOptions: readonly TabCreateMenuOption[]
   agentPickerEntries: readonly AgentPickerEntry[] | undefined
   terminalPending: boolean | undefined
+  /** The model the chip picked for the next send (command-box-model-pick.ts). */
+  modelPick?: CommandBoxModelPick | null
   /** The chat input is the box's text field: its "Ask" rows send what it holds. */
   composer?: boolean
   /** Chats `@`-mentioned in the message: "Send to" each, first. */
@@ -176,7 +179,8 @@ export function withCommandBoxRows(
               input.agentPickerEntries,
               taskPrompt(found[0]),
               input.terminalPending,
-              undefined
+              undefined,
+              input.modelPick ?? null
             ).slice(0, 1)
           : []
       return [...taskRows, ...start]

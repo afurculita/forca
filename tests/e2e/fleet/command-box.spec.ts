@@ -26,6 +26,17 @@ test.use({ orcaAppExtraEnv: { PATH: `${stubRoot}${path.delimiter}${process.env.P
 
 const T = { timeout: 15_000 }
 
+/** Every argument list the fake `claude` was started with. */
+function startedArgs(): string[][] {
+  if (!existsSync(stubLog)) {
+    return []
+  }
+  return readFileSync(stubLog, 'utf8')
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => (JSON.parse(line) as { args?: string[] }).args ?? [])
+}
+
 /** The first prompts the fake `claude` was started with (the text after `--`). */
 function startedPrompts(): string[] {
   if (!existsSync(stubLog)) {
@@ -348,4 +359,46 @@ test('command box: ⌘A selects the whole message and the selection stays', asyn
   await orcaPage.waitForTimeout(300)
   expect(await selected()).toBe('hello there world')
   await expect(input).toBeFocused()
+})
+
+test('command box: the agent chip picks the model for this task only', async ({ orcaPage }) => {
+  // FOR-467: a blind study found no way to run a typed task on another model.
+  test.setTimeout(120_000)
+  await waitForSessionReady(orcaPage)
+  await turnSpacesOn(orcaPage)
+  const box = orcaPage.getByTestId('sidebar-start-box')
+  const list = orcaPage.getByTestId('start-box-list')
+  const input = list.getByTestId('command-box-composer').locator('[contenteditable="true"]').first()
+  await box.click()
+  await expect(input).toBeFocused(T)
+  await orcaPage.keyboard.type('fix the flaky checkout test')
+  await expect(list.getByText(/^Ask Claude/).first()).toBeVisible(T)
+
+  // The chip names the model; its menu picks another for this task, and the text stays.
+  const chip = list.getByTestId('start-box-agent-chip')
+  await expect(chip.getByTestId('start-box-model-label')).toBeVisible(T)
+  const savedModel = await chip.getByTestId('start-box-model-label').innerText()
+  await chip.click()
+  const models = orcaPage.getByTestId('start-box-model-menu')
+  await expect(models).toBeVisible(T)
+  await models.getByRole('menuitemradio', { name: 'Fable' }).click()
+  await expect(chip.getByTestId('start-box-model-label')).toHaveText(' · Fable', T)
+  await expect(input).toBeFocused(T)
+  await expect(input).toHaveText('fix the flaky checkout test')
+  await expect(list.getByText('Ask Claude · Fable').first()).toBeVisible(T)
+  if (process.env.COMMAND_BOX_MODEL_SHOT) {
+    await orcaPage.screenshot({ path: process.env.COMMAND_BOX_MODEL_SHOT })
+  }
+
+  // Enter starts Claude on Fable with the task (the fake claude logs how it was started).
+  await orcaPage.keyboard.press('Enter')
+  await expect(box).toHaveAttribute('aria-expanded', 'false', T)
+  await expect
+    .poll(() => startedArgs().find((args) => args.includes('fix the flaky checkout test')), T)
+    .toEqual(expect.arrayContaining(['--model', 'fable']))
+
+  // The pick was for that task: the box opens on the saved model again.
+  await box.click()
+  await expect(input).toBeFocused(T)
+  await expect(chip.getByTestId('start-box-model-label')).toHaveText(savedModel, T)
 })
