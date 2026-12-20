@@ -159,7 +159,7 @@ export function NativeChatComposerWorkspace({
               : 'h-5.5 min-w-0 max-w-56 shrink justify-start'
           }
           textClassName={FOOTER_TEXT}
-          onCopy={() => void copyValue(checkout)}
+          onCopy={() => void checkoutCopy.copyText()}
         />
       ) : null}
       {checkout && !workspaceMenu && (

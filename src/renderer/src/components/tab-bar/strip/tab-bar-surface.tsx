@@ -30,7 +30,7 @@ import { PinnedHomeTabSlot } from './PinnedHomeTabSlot'
 // Forca fork: the shared section's icon starts a room pane's strip.
 import { RoomSharedHead } from '@/fleet/chat-rooms/RoomSharedHead'
 import { StartBoxMenuPortal } from '@/fleet/start-box/StartBoxMenuPortal'
-import { startBoxCloseEvent, startBoxListAllowed } from '@/fleet/start-box/start-box-list'
+import { startBoxListAllowed } from '@/fleet/start-box/start-box-list'
 import { isStartBoxOpenFor } from '@/fleet/start-box/start-box-store'
 import type { RoomSharedStrip } from '@/fleet/chat-rooms/use-room-shared-strip'
 import {
@@ -278,12 +278,9 @@ export function renderTabBarSurface(
         groupId={props.groupId}
         menuOpen={newTabMenuOpen}
         setMenuOpen={setNewTabMenuOpen}
-        onListClosed={(escape) =>
-          createMenu.handleNewTabMenuCloseAutoFocus(startBoxCloseEvent(), escape)
-        }
-        onBackgroundPick={() =>
-          createMenu.handleNewTabMenuCloseAutoFocus(startBoxCloseEvent(true), false)
-        }
+        onListClosed={() => createMenu.runPendingNewTabMenuFocusAfterClose()}
+        // ⇧Enter keeps the box open: drop the queued focus instead of running it.
+        onBackgroundPick={() => createMenu.clearPendingNewTabMenuFocusOnUnmount(null)}
         list={
           startBoxListAllowed(props.worktreeId, bot, botGroup) ? (
             <TabBarNewTabMenuContentHost
