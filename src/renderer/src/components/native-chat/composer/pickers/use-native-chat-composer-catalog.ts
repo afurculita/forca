@@ -11,6 +11,10 @@ import { withNativeChatResumeCommand } from '@/components/native-chat/composer/p
 import { withNativeChatSideChatRows } from '@/components/native-chat/composer/pickers/use-native-chat-side-chat-command'
 import type { NativeChatStructuredComposerTransport } from '@/components/native-chat/composer/submit/native-chat-structured-composer-transport'
 import { withForcaRecapRow } from '@/fleet/session-recap/use-forca-recap-command'
+import {
+  isCommandBoxSession,
+  withForcaModelRow
+} from '@/fleet/command-box/command-box-model-command'
 
 export type NativeChatComposerCatalog = {
   agentCommands: readonly SlashCommandSuggestion[]
@@ -34,6 +38,7 @@ export function useNativeChatComposerCatalog(
   const fork = structuredTransport?.fork !== undefined
   const sideChat = structuredTransport?.sideChat !== undefined
   const sideChatNotReady = structuredTransport?.sideChat?.notReadyReason ?? null
+  const forcaCommandBox = isCommandBoxSession(structuredTransport)
   const agentCommands = useMemo(() => {
     if (!structured) {
       return getVerifiedNativeChatCommands(agent)
@@ -48,8 +53,11 @@ export function useNativeChatComposerCatalog(
       accountUsage,
       fork
     )
-    return withForcaRecapRow(
-      sideChat ? withNativeChatSideChatRows(commands, sideChatNotReady) : commands
+    return withForcaModelRow(
+      withForcaRecapRow(
+        sideChat ? withNativeChatSideChatRows(commands, sideChatNotReady) : commands
+      ),
+      forcaCommandBox
     )
   }, [
     accountUsage,
@@ -58,6 +66,7 @@ export function useNativeChatComposerCatalog(
     fork,
     sideChat,
     sideChatNotReady,
+    forcaCommandBox,
     compactInstructions,
     conversationCommands,
     reported,

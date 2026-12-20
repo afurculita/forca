@@ -31,6 +31,7 @@ import { openFleetTaskPage } from '../trackers/sidebar/open-in-tasks'
 import { useCommandBoxFlag } from './command-box-flag'
 import { flatComposerText, useCommandBoxComposer } from './command-box-composer-store'
 import { askAgentPresentation } from '../new-tab/ask-agent-rows'
+import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { parseCommandBoxQuery, type CommandBoxQuery } from './command-box-query'
 import type { CommandBoxEntryOption } from './command-box-entry'
 import { shortcutsForSpace } from './web-shortcuts'
@@ -207,6 +208,19 @@ export function commandBoxPresentation(
             : row.solved.source === 'knowledge'
               ? t('fleet.commandBox.row.solvedKnowledge', 'Solved before · knowledge')
               : t('fleet.commandBox.row.solvedProject', 'Solved before · project memory'),
+        showDetail: true
+      }
+    case 'model':
+      return {
+        icon: <AgentIcon agent={row.model.agent} size={16} />,
+        label: row.model.model.label,
+        detail: row.model.current
+          ? t('fleet.commandBox.row.modelCurrent', '{{agent}} · now', {
+              agent: row.model.agentLabel
+            })
+          : t('fleet.commandBox.row.modelPick', '{{agent}} · for this task', {
+              agent: row.model.agentLabel
+            }),
         showDetail: true
       }
     case 'go':

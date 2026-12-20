@@ -19,6 +19,8 @@ describe('parseCommandBoxQuery', () => {
       mode: 'message',
       text: '/review the start box diff'
     })
+    // The box's own /model keeps its model name in the command (FOR-468).
+    expect(parse('/model fab')).toEqual({ mode: 'command', query: 'model fab' })
   })
 
   it('reads the task, run and calc sigils', () => {

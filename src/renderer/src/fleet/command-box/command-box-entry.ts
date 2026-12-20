@@ -9,6 +9,11 @@ import type { FleetTaskSummary } from '../../../../shared/fleet/trackers/tracker
 import type { TabAgentLaunchOption } from '@/components/tab-bar/create-entry/tab-agent-launch-options'
 import { isAskAgentOption, withAskAgentRows } from '../new-tab/ask-agent-rows'
 import type { CommandBoxModelPick } from './command-box-model-pick'
+import {
+  commandBoxModelRows,
+  modelCommandQuery,
+  type CommandBoxModelRow
+} from './command-box-model-command'
 import type { CommandBoxQuery } from './command-box-query'
 import { commandBoxPlan, type CommandBoxOwnRow } from './command-box-rows'
 import type { CommandBoxChat, CommandBoxRoomTarget } from './command-box-target-model'
@@ -29,6 +34,8 @@ export type CommandBoxEntryOption = {
     | { kind: 'solved'; solved: CommandBoxSolved }
     // FOR-427: a forca:// address typed in the box; `valid` is false when it names no place.
     | { kind: 'go'; url: string; valid: boolean }
+    // FOR-468: `/model` lists the agent's models; a pick is for the next send.
+    | { kind: 'model'; model: CommandBoxModelRow }
 }
 
 const MAX_TASKS = 6
@@ -95,6 +102,8 @@ export type CommandBoxEntryInput = {
   terminalPending: boolean | undefined
   /** The model the chip picked for the next send (command-box-model-pick.ts). */
   modelPick?: CommandBoxModelPick | null
+  /** The agent the chip shows (Settings' default), whose models `/model` lists. */
+  defaultAgent?: string | null
   /** The chat input is the box's text field: its "Ask" rows send what it holds. */
   composer?: boolean
   /** Chats `@`-mentioned in the message: "Send to" each, first. */
@@ -186,6 +195,18 @@ export function withCommandBoxRows(
       return [...taskRows, ...start]
     }
     case 'command': {
+      const modelName = modelCommandQuery(query.query)
+      if (modelName !== null) {
+        const entries = input.agentPickerEntries ?? []
+        const entry = entries.find((item) => item.agent === input.defaultAgent) ?? entries[0]
+        return commandBoxModelRows(entry, modelName, input.modelPick ?? null).map((model) => ({
+          kind: 'forca',
+          option: {
+            id: `forca-box:model:${model.agent}:${model.model.id}`,
+            row: { kind: 'model', model }
+          }
+        }))
+      }
       const menu = query.query
         ? findMatchingTabCreateMenuOptions(query.query, input.menuOptions)
         : [...input.menuOptions]

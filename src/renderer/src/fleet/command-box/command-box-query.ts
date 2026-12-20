@@ -135,8 +135,8 @@ export function parseCommandBoxQuery(input: CommandBoxQueryInput): CommandBoxQue
   const lead = trimmed[0]
   const rest = trimmed.slice(1)
   // Why: "/review the diff" is the agent's command with words after it, so it is sent as a
-  // message; only a lone "/word" lists commands.
-  if (lead === '/' && !/\s/.test(rest)) {
+  // message; only a lone "/word" lists commands. "/model fable" is the box's own (FOR-468).
+  if (lead === '/' && (!/\s/.test(rest) || /^model\s/i.test(rest))) {
     return { mode: 'command', query: rest }
   }
   if (lead === '#') {
