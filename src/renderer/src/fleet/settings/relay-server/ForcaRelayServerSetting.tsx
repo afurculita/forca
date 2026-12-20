@@ -2,74 +2,35 @@ import { useEffect, useId, useState } from 'react'
 import { Server } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { MobilePairingPathOption } from '@/components/mobile/pairing/MobilePairingPathOption'
 import { OrcaSignInButton } from '@/components/orca-profiles/OrcaSignInProgress'
+import { Label } from '@/components/ui/label'
 import {
-  ORCA_RELAY_SERVERS,
-  checkOwnRelayServers,
-  type RelayServerAddressError,
-  type RelayServerChoice,
-  type RelayServerState
+  checkRelayServerChoice,
+  relayServersOf,
+  sameRelayServerChoice,
+  type RelayServerField,
+  type RelayServerFieldErrors,
+  type RelayServerKind,
+  type RelayServerState,
+  type RelayServersInUse
 } from '../../../../../shared/fleet/relay-server'
-import { ORCA_NAME, hostOf, relayAddressErrorText } from './relay-server-copy'
+import { ORCA_NAME, hostOf } from './relay-server-copy'
+import { draftAfterSave, draftChoice, initialDraft } from './relay-server-draft'
+import { RelayServerFields } from './RelayServerFields'
 
 // Forca fork (LOCAL-349): Settings → Mobile, which servers Relay uses (fleet/plans/self-hosted-relay.md).
 
-type Kind = RelayServerChoice['kind']
-type FieldErrors = { signInUrl?: RelayServerAddressError; relayUrl?: RelayServerAddressError }
+const KINDS: readonly RelayServerKind[] = ['orca', 'orca-sign-in', 'own']
 
-function initialOwn(state: RelayServerState): { signInUrl: string; relayUrl: string } {
-  if (state.saved?.kind === 'own') {
-    return state.saved
+function inUseText(inUse: RelayServersInUse): string {
+  const hosts = [inUse.signInUrl, inUse.relayUrl]
+  if (inUse.kind === 'orca-sign-in') {
+    hosts.push(inUse.tokenUrl)
   }
-  return state.inUse?.kind === 'own' ? state.inUse : { signInUrl: '', relayUrl: '' }
-}
-
-function AddressField({
-  id,
-  label,
-  value,
-  placeholder,
-  error,
-  disabled,
-  onChange
-}: {
-  id: string
-  label: string
-  value: string
-  placeholder: string
-  error: string | null
-  disabled: boolean
-  onChange: (value: string) => void
-}): React.JSX.Element {
-  const errorId = `${id}-error`
-  return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id} variant="dialog-field">
-        {label}
-      </Label>
-      <Input
-        id={id}
-        value={value}
-        placeholder={placeholder}
-        disabled={disabled}
-        spellCheck={false}
-        autoComplete="off"
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
-        onChange={(event) => onChange(event.target.value)}
-      />
-      {error ? (
-        <p id={errorId} role="alert" className="text-xs text-destructive">
-          {error}
-        </p>
-      ) : null}
-    </div>
-  )
+  return hosts.map(hostOf).join(' · ')
 }
 
 export function ForcaRelayServerSetting(): React.JSX.Element | null {
@@ -78,9 +39,9 @@ export function ForcaRelayServerSetting(): React.JSX.Element | null {
   const authState = useAppStoreKey('orcaProfileAuthStatus', (status) => status?.state ?? null)
   const signedIn = authState === 'connected' || authState === 'reconnect-required'
   const [state, setState] = useState<RelayServerState | null>(null)
-  const [kind, setKind] = useState<Kind | null>(null)
-  const [own, setOwn] = useState({ signInUrl: '', relayUrl: '' })
-  const [errors, setErrors] = useState<FieldErrors>({})
+  const [kind, setKind] = useState<RelayServerKind | null>(null)
+  const [draft, setDraft] = useState({ signInUrl: '', relayUrl: '', tokenUrl: '' })
+  const [errors, setErrors] = useState<RelayServerFieldErrors>({})
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState<'saved' | 'signed-out' | null>(null)
 
@@ -92,7 +53,7 @@ export function ForcaRelayServerSetting(): React.JSX.Element | null {
       }
       setState(loaded)
       setKind(loaded.saved?.kind ?? loaded.inUse?.kind ?? null)
-      setOwn(initialOwn(loaded))
+      setDraft(initialDraft(loaded))
     })
     return () => {
       live = false
@@ -103,38 +64,27 @@ export function ForcaRelayServerSetting(): React.JSX.Element | null {
     return null
   }
   const locked = state.managed || saving
-  const target = kind === 'orca' ? ORCA_RELAY_SERVERS : kind === 'own' ? own : null
-  const serversChange =
-    target !== null &&
-    (state.inUse === null ||
-      state.inUse.signInUrl !== target.signInUrl.trim() ||
-      state.inUse.relayUrl !== target.relayUrl.trim())
-  const dirty =
-    kind !== null &&
-    (state.saved?.kind !== kind ||
-      (kind === 'own' &&
-        state.saved?.kind === 'own' &&
-        (state.saved.signInUrl !== own.signInUrl.trim() ||
-          state.saved.relayUrl !== own.relayUrl.trim())))
+  const choice = kind === null ? null : draftChoice(kind, draft)
+  // Only a new sign-in server signs out; a new relay or token service keeps the sign-in.
+  const signInChanges =
+    choice !== null &&
+    (state.inUse === null || state.inUse.signInUrl !== relayServersOf(choice).signInUrl)
+  const dirty = choice !== null && !sameRelayServerChoice(state.saved, choice)
 
-  const editOwn = (field: 'signInUrl' | 'relayUrl', value: string): void => {
-    setOwn((current) => ({ ...current, [field]: value }))
+  const editField = (field: RelayServerField, value: string): void => {
+    setDraft((current) => ({ ...current, [field]: value }))
     setErrors((current) => ({ ...current, [field]: undefined }))
     setSaved(null)
   }
 
   const save = async (): Promise<void> => {
-    if (kind === null) {
+    if (choice === null) {
       return
     }
-    let choice: RelayServerChoice = { kind: 'orca' }
-    if (kind === 'own') {
-      const checked = checkOwnRelayServers(own.signInUrl, own.relayUrl, state.allowLoopbackHttp)
-      if (!checked.ok) {
-        setErrors(checked.errors)
-        return
-      }
-      choice = checked.choice
+    const checked = checkRelayServerChoice(choice, state.allowLoopbackHttp)
+    if (!checked.ok) {
+      setErrors(checked.errors)
+      return
     }
     const api = window.api.fleet?.relayServer
     if (!api) {
@@ -143,12 +93,10 @@ export function ForcaRelayServerSetting(): React.JSX.Element | null {
     setSaving(true)
     const signedInBefore = signedIn
     try {
-      const result = await api.set(choice)
+      const result = await api.set(checked.choice)
       if (result.ok) {
         setState(result.state)
-        if (choice.kind === 'own') {
-          setOwn({ signInUrl: choice.signInUrl, relayUrl: choice.relayUrl })
-        }
+        setDraft((current) => draftAfterSave(current, checked.choice))
         setErrors({})
         setSaved(signedInBefore && result.signedOut ? 'signed-out' : 'saved')
       } else if (result.reason === 'invalid') {
@@ -162,8 +110,37 @@ export function ForcaRelayServerSetting(): React.JSX.Element | null {
     setSaving(false)
   }
 
-  const errorText = (error: RelayServerAddressError | undefined): string | null =>
-    error ? relayAddressErrorText(error, state.allowLoopbackHttp, t) : null
+  const option = (value: RelayServerKind): { title: string; description: string } => {
+    if (value === 'orca') {
+      return {
+        title: ORCA_NAME,
+        description: t(
+          'fleet.relayServer.orcaDescription',
+          '{{orca}}’s sign-in and relay servers.',
+          { orca: ORCA_NAME }
+        )
+      }
+    }
+    if (value === 'orca-sign-in') {
+      return {
+        title: t('fleet.relayServer.orcaSignInTitle', '{{orca}} sign-in, my relay', {
+          orca: ORCA_NAME
+        }),
+        description: t(
+          'fleet.relayServer.orcaSignInDescription',
+          'Sign in with {{orca}}, so its Slack, Linear and GitHub links and phone alerts work. Your phone’s traffic goes through your own relay.',
+          { orca: ORCA_NAME }
+        )
+      }
+    }
+    return {
+      title: t('fleet.relayServer.ownTitle', 'My server'),
+      description: t(
+        'fleet.relayServer.ownDescription',
+        'Your own sign-in server and relay, like Forca’s relay-auth service.'
+      )
+    }
+  }
 
   return (
     // Its own settings row, so MobilePane carries one line.
@@ -181,7 +158,7 @@ export function ForcaRelayServerSetting(): React.JSX.Element | null {
             )
           : t(
               'fleet.relayServer.description',
-              'Which servers Relay signs in with and sends your phone’s traffic through. Changing it signs you out.'
+              'Which servers Relay signs in with and sends your phone’s traffic through. Changing the sign-in server signs you out.'
             )}
       </p>
       <div
@@ -190,62 +167,33 @@ export function ForcaRelayServerSetting(): React.JSX.Element | null {
         aria-disabled={locked}
         className="overflow-hidden rounded-md border border-border"
       >
-        <MobilePairingPathOption
-          selected={kind === 'orca'}
-          tabIndex={kind === 'own' ? -1 : 0}
-          disabled={locked}
-          positionInSet={1}
-          setSize={2}
-          onSelect={() => {
-            setKind('orca')
-            setSaved(null)
-          }}
-          title={ORCA_NAME}
-          description={t(
-            'fleet.relayServer.orcaDescription',
-            '{{orca}}’s sign-in and relay servers.',
-            { orca: ORCA_NAME }
-          )}
-        />
-        <div className="border-t border-border" />
-        <MobilePairingPathOption
-          selected={kind === 'own'}
-          tabIndex={kind === 'own' ? 0 : -1}
-          disabled={locked}
-          positionInSet={2}
-          setSize={2}
-          onSelect={() => {
-            setKind('own')
-            setSaved(null)
-          }}
-          title={t('fleet.relayServer.ownTitle', 'My server')}
-          description={t(
-            'fleet.relayServer.ownDescription',
-            'Your own sign-in server and relay, like Forca’s relay-auth service.'
-          )}
-        />
-        {kind === 'own' ? (
-          <div className="space-y-3 border-t border-border/60 py-3 pl-10 pr-3">
-            <AddressField
-              id={`${fieldId}-sign-in`}
-              label={t('fleet.relayServer.signInLabel', 'Sign-in server')}
-              value={own.signInUrl}
-              placeholder={t('fleet.relayServer.signInPlaceholder', 'https://sign-in.example.com')}
-              error={errorText(errors.signInUrl)}
+        {KINDS.map((value, index) => (
+          <div key={value} className={index > 0 ? 'border-t border-border' : undefined}>
+            <MobilePairingPathOption
+              selected={kind === value}
+              tabIndex={(kind ?? 'orca') === value ? 0 : -1}
               disabled={locked}
-              onChange={(value) => editOwn('signInUrl', value)}
+              positionInSet={index + 1}
+              setSize={KINDS.length}
+              onSelect={() => {
+                setKind(value)
+                setSaved(null)
+              }}
+              {...option(value)}
             />
-            <AddressField
-              id={`${fieldId}-relay`}
-              label={t('fleet.relayServer.relayLabel', 'Relay server')}
-              value={own.relayUrl}
-              placeholder={t('fleet.relayServer.relayPlaceholder', 'https://relay.example.com')}
-              error={errorText(errors.relayUrl)}
-              disabled={locked}
-              onChange={(value) => editOwn('relayUrl', value)}
-            />
+            {kind === value && value !== 'orca' ? (
+              <RelayServerFields
+                idPrefix={fieldId}
+                kind={value}
+                draft={draft}
+                errors={errors}
+                allowLoopbackHttp={state.allowLoopbackHttp}
+                disabled={locked}
+                onChange={editField}
+              />
+            ) : null}
           </div>
-        ) : null}
+        ))}
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <p
@@ -253,7 +201,7 @@ export function ForcaRelayServerSetting(): React.JSX.Element | null {
           data-testid="relay-server-in-use"
         >
           {state.inUse
-            ? `${t('fleet.relayServer.inUse', 'In use')}: ${hostOf(state.inUse.signInUrl)} · ${hostOf(state.inUse.relayUrl)}${
+            ? `${t('fleet.relayServer.inUse', 'In use')}: ${inUseText(state.inUse)}${
                 state.source === 'launch'
                   ? ` (${t('fleet.relayServer.fromLaunch', 'from launch settings')})`
                   : ''
@@ -267,7 +215,7 @@ export function ForcaRelayServerSetting(): React.JSX.Element | null {
             onClick={() => void save()}
             data-testid="relay-server-save"
           >
-            {signedIn && serversChange
+            {signedIn && signInChanges
               ? t('fleet.relayServer.saveAndSignOut', 'Save and sign out')
               : t('fleet.relayServer.save', 'Save')}
           </Button>

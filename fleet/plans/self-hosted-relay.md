@@ -284,6 +284,29 @@ doesn't need Tailscale.
   connector service (Slack, Linear, GitHub events) is not restarted by a switch; it needs an Orca
   account anyway.
 
+## Change 2026-12-20: Orca sign-in with our relay (close to option B)
+
+- The Mac signs in with Orca again (`login.onorca.dev`, client `orca-desktop`), so Orca's
+  connector and push work. Relay traffic still goes through `relay.fork.works`, and relay tokens
+  still come from `forca-relay-auth`, which now also accepts Orca access tokens for emails on its
+  `ALLOWED_EMAILS` (it checks them with Orca's `capabilities` call; `ORCA_AUTH_URL` sets where).
+  The relay itself did not change: it still trusts only relay-auth's key.
+- Unlike option B as first written, Orca's own `relay.use` flag is not needed by relay-auth: it
+  answers `relay.use: true` itself. But the Mac still reads `relay.use` from Orca's capabilities
+  (`relay-auth-context.ts`), so the Orca account must have Relay turned on.
+- Settings → Mobile → Relay server: a third choice, "Orca sign-in, my relay" (a Relay server and
+  a Token service address). Only a new sign-in server signs you out now; a new relay or token
+  service keeps the sign-in and just restarts the relay host. `fleet/live.sh` starts in this mode.
+- Our own sign-in (option A) still works and stays as a fallback.
+
+| Part                  | Who runs it                                |
+| --------------------- | ------------------------------------------ |
+| Relay                 | Us (`relay.fork.works`)                    |
+| Relay tokens          | Us (`forca-relay-auth`, Tailscale `:8443`) |
+| Artifacts             | Us (`share.fork.works`)                    |
+| Sign-in               | Orca (`login.onorca.dev`)                  |
+| Push, connector, bots | Orca                                       |
+
 ## Incident 2026-12-18: every fork.works site down after a reboot
 
 - The server rebooted at 03:32. `tailscale serve --https=443` (the token service's Tailscale

@@ -13,15 +13,22 @@ export const ORCA_RELAY_SERVERS = {
 /** The client id our token service (fleet/relay-auth) expects. */
 export const OWN_RELAY_CLIENT_ID = 'forca-desktop'
 
+/** Where the Mac asks for relay tokens, under a token service's address. */
+export const RELAY_TOKEN_PATH = '/v1/desktop/auth/relay-token'
+
 export type RelayServerChoice =
   | { kind: 'orca' }
   | { kind: 'own'; signInUrl: string; relayUrl: string }
+  // Orca sign-in (so Orca's connector and push work) with our relay and token service
+  // (fleet/plans/forca-cloud.md, 2026-12-20). The token service accepts Orca's sign-in.
+  | { kind: 'orca-sign-in'; relayUrl: string; tokenUrl: string }
 
-export type RelayServersInUse = {
-  kind: 'orca' | 'own'
-  signInUrl: string
-  relayUrl: string
-}
+export type RelayServerKind = RelayServerChoice['kind']
+
+/** The three servers a choice points at; `tokenUrl` is the relay token service's origin. */
+export type RelayServers = { signInUrl: string; relayUrl: string; tokenUrl: string }
+
+export type RelayServersInUse = RelayServers & { kind: RelayServerKind }
 
 export type RelayServerState = {
   saved: RelayServerChoice | null
@@ -37,14 +44,14 @@ export type RelayServerState = {
 
 export type RelayServerAddressError = 'empty' | 'invalid' | 'not-https' | 'has-path'
 
+export type RelayServerField = 'signInUrl' | 'relayUrl' | 'tokenUrl'
+
+export type RelayServerFieldErrors = Partial<Record<RelayServerField, RelayServerAddressError>>
+
 export type RelayServerSetResult =
   /** `signedOut`: the servers changed, so any session was signed out. */
   | { ok: true; state: RelayServerState; signedOut: boolean }
-  | {
-      ok: false
-      reason: 'invalid'
-      errors: { signInUrl?: RelayServerAddressError; relayUrl?: RelayServerAddressError }
-    }
+  | { ok: false; reason: 'invalid'; errors: RelayServerFieldErrors }
   | { ok: false; reason: 'managed' }
 
 export type FleetRelayServerApi = {
@@ -75,40 +82,70 @@ export function checkRelayServerAddress(
   return origin ? { ok: true, origin } : { ok: false, error: 'has-path' }
 }
 
-/** Checks both addresses of an own-server choice; the cleaned origins on success. */
-export function checkOwnRelayServers(
-  signInUrl: string,
-  relayUrl: string,
+/** Checks every typed address of a choice; the choice with cleaned origins on success. */
+export function checkRelayServerChoice(
+  choice: RelayServerChoice,
   allowLoopbackHttp: boolean
-):
-  | { ok: true; choice: Extract<RelayServerChoice, { kind: 'own' }> }
-  | {
-      ok: false
-      errors: { signInUrl?: RelayServerAddressError; relayUrl?: RelayServerAddressError }
-    } {
-  const signIn = checkRelayServerAddress(signInUrl, allowLoopbackHttp)
-  const relay = checkRelayServerAddress(relayUrl, allowLoopbackHttp)
-  if (signIn.ok && relay.ok) {
-    return { ok: true, choice: { kind: 'own', signInUrl: signIn.origin, relayUrl: relay.origin } }
+): { ok: true; choice: RelayServerChoice } | { ok: false; errors: RelayServerFieldErrors } {
+  if (choice.kind === 'orca') {
+    return { ok: true, choice }
+  }
+  const errors: RelayServerFieldErrors = {}
+  const clean = (field: RelayServerField, value: string): string => {
+    const checked = checkRelayServerAddress(value, allowLoopbackHttp)
+    if (checked.ok) {
+      return checked.origin
+    }
+    errors[field] = checked.error
+    return value
+  }
+  const cleaned: RelayServerChoice =
+    choice.kind === 'own'
+      ? {
+          kind: 'own',
+          signInUrl: clean('signInUrl', choice.signInUrl),
+          relayUrl: clean('relayUrl', choice.relayUrl)
+        }
+      : {
+          kind: 'orca-sign-in',
+          relayUrl: clean('relayUrl', choice.relayUrl),
+          tokenUrl: clean('tokenUrl', choice.tokenUrl)
+        }
+  return Object.keys(errors).length > 0 ? { ok: false, errors } : { ok: true, choice: cleaned }
+}
+
+/** The servers a choice points at. */
+export function relayServersOf(choice: RelayServerChoice): RelayServers {
+  if (choice.kind === 'orca') {
+    const { signInUrl, relayUrl } = ORCA_RELAY_SERVERS
+    return { signInUrl, relayUrl, tokenUrl: signInUrl }
+  }
+  if (choice.kind === 'own') {
+    return { signInUrl: choice.signInUrl, relayUrl: choice.relayUrl, tokenUrl: choice.signInUrl }
   }
   return {
-    ok: false,
-    errors: {
-      ...(signIn.ok ? {} : { signInUrl: signIn.error }),
-      ...(relay.ok ? {} : { relayUrl: relay.error })
-    }
+    signInUrl: ORCA_RELAY_SERVERS.signInUrl,
+    relayUrl: choice.relayUrl,
+    tokenUrl: choice.tokenUrl
   }
+}
+
+/** Which choice the servers in use look like: Orca sign-in with another relay is the third one. */
+export function relayServerKindOf(servers: RelayServers): RelayServerKind {
+  if (servers.signInUrl !== ORCA_RELAY_SERVERS.signInUrl) {
+    return 'own'
+  }
+  return servers.relayUrl === ORCA_RELAY_SERVERS.relayUrl ? 'orca' : 'orca-sign-in'
 }
 
 export function sameRelayServerChoice(
   a: RelayServerChoice | null,
   b: RelayServerChoice | null
 ): boolean {
-  if (a === null || b === null) {
+  if (a === null || b === null || a.kind !== b.kind) {
     return a === b
   }
-  if (a.kind === 'orca' || b.kind === 'orca') {
-    return a.kind === b.kind
-  }
-  return a.signInUrl === b.signInUrl && a.relayUrl === b.relayUrl
+  const x = relayServersOf(a)
+  const y = relayServersOf(b)
+  return x.signInUrl === y.signInUrl && x.relayUrl === y.relayUrl && x.tokenUrl === y.tokenUrl
 }

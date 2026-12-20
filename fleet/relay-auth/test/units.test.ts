@@ -35,6 +35,22 @@ describe('config', () => {
       'http://127.0.0.1:9000'
     )
   })
+
+  it('asks login.onorca.dev about Orca tokens unless ORCA_AUTH_URL says otherwise', () => {
+    expect(loadConfig(base).orcaAuthUrl).toBe('https://login.onorca.dev')
+    expect(loadConfig({ ...base, ORCA_AUTH_URL: '' }).orcaAuthUrl).toBeNull()
+    expect(() => loadConfig({ ...base, ORCA_AUTH_URL: 'https://login.onorca.dev/' })).toThrow(
+      /ORCA_AUTH_URL/
+    )
+  })
+
+  it('reads ALLOWED_EMAILS as a lowercase list, empty by default', () => {
+    expect(loadConfig(base).allowedEmails).toEqual([])
+    expect(loadConfig({ ...base, ALLOWED_EMAILS: ' A@x.com,, b@Y.com ' }).allowedEmails).toEqual([
+      'a@x.com',
+      'b@y.com'
+    ])
+  })
 })
 
 describe('signing key', () => {
