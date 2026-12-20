@@ -13,6 +13,7 @@ import { cueSplitPartForRow } from '../chat-rooms/split-part-cue'
 import { useIsChatOnScreen } from '../chat-rooms/use-chat-on-screen'
 import { useFoundWorktree } from './space-data'
 import WorktreeContextMenu from '@/components/sidebar/workspace-actions/context-menu/WorktreeContextMenu'
+import { SIDEBAR_SECTION_LABEL } from './sidebar-look'
 
 export function openChat(row: DashboardAgentRow, tabId: string, paneKey: string): void {
   const activate = (): void => activateWorktreeAgentPane(row.tab.worktreeId, tabId, paneKey)
@@ -30,11 +31,7 @@ export function openChat(row: DashboardAgentRow, tabId: string, paneKey: string)
 }
 
 export function SectionLabel({ children }: { children: React.ReactNode }): React.JSX.Element {
-  return (
-    <div className="px-2 pt-3 pb-1 text-[10px] font-semibold tracking-wider text-muted-foreground/70 uppercase">
-      {children}
-    </div>
-  )
+  return <div className={SIDEBAR_SECTION_LABEL}>{children}</div>
 }
 
 /** A chat row: upstream's compact agent row, with the room's tree under it. Right-click opens the

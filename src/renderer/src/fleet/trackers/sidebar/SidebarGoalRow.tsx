@@ -15,7 +15,7 @@ import type { FleetTrackersClient } from '../fleet-trackers-client'
 import { GoalApprovalBox } from './GoalApprovalBox'
 import { CATEGORY_DOT } from '../task-page/FleetTaskList'
 import { goalDot } from '../task-page/use-fleet-goals'
-import { ProgressBar } from '../overview/ProgressCard'
+import { progressPercent } from '../overview/ProgressCard'
 import { openFleetGoalPage, openFleetTaskPage } from './open-in-tasks'
 
 /** "Work in Forca phase A: Work in the sidebar" reads "A · Work in the sidebar" under its goal. */
@@ -36,7 +36,7 @@ function PhaseRow({
   const t = useTranslate()
   const category = phase.status?.category
   return (
-    <div className="group/phase flex min-w-0 items-center rounded-md hover:bg-accent hover:text-accent-foreground">
+    <div className="group/phase flex h-6 min-w-0 items-center rounded-md text-foreground/85 hover:bg-accent/60 hover:text-foreground">
       <button
         type="button"
         title={phase.title}
@@ -91,9 +91,11 @@ export function SidebarGoalRow({
   const { goal, progress, line, phases, startable } = work
   const startUri = startable ? fleetTaskUri(startable.ref) : null
   const draft = isDraftGoal(goal) && !goal.done
+  // "3 of 4 phases" repeats the count; the line shows only when it says more.
+  const extra = line.includes(' · ')
   return (
-    <div className="rounded-md px-1 py-0.5" data-forca-sidebar-goal={goal.id}>
-      <div className="flex min-w-0 items-center gap-1">
+    <div className="py-0.5" data-forca-sidebar-goal={goal.id}>
+      <div className="flex h-7 min-w-0 items-center gap-1.5 rounded-md px-1.5 hover:bg-accent/60">
         <button
           type="button"
           aria-expanded={expanded}
@@ -104,7 +106,7 @@ export function SidebarGoalRow({
           }
           disabled={!phases.length}
           onClick={onToggle}
-          className="shrink-0 rounded p-0.5 text-muted-foreground hover:text-foreground disabled:opacity-0"
+          className="grid size-3.5 shrink-0 place-items-center rounded text-muted-foreground/70 hover:text-foreground disabled:invisible"
         >
           {expanded ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}
         </button>
@@ -112,9 +114,8 @@ export function SidebarGoalRow({
           type="button"
           title={t('fleet.sidebarWork.openGoal', 'Open its page')}
           onClick={() => openFleetGoalPage(goal.id)}
-          className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md px-1 text-left text-[12.5px] hover:bg-accent hover:text-accent-foreground"
+          className="flex h-full min-w-0 flex-1 items-center gap-1.5 text-left text-[12.5px] text-foreground/90 hover:text-foreground"
         >
-          <span className={cn('size-2 shrink-0 rounded-full', goalDot(goal))} />
           <span className="min-w-0 flex-1 truncate font-medium">{goal.name}</span>
           {draft ? (
             <span className="shrink-0 rounded bg-status-warning-background px-1 text-[10px] text-status-warning-text">
@@ -123,24 +124,36 @@ export function SidebarGoalRow({
                 : t('fleet.goalApproval.draftChip', 'draft')}
             </span>
           ) : null}
-          <span className="shrink-0 text-[11px] text-muted-foreground">
+          <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground/70">
             {progress.done}/{progress.total}
           </span>
         </button>
       </div>
-      <div className="ps-6 pe-1 pt-1">
-        <ProgressBar progress={progress} barClass={goalDot(goal)} />
-        <div className="truncate pt-0.5 text-[11px] text-muted-foreground" title={line}>
-          {line}
-        </div>
+      <div className="ps-[26px] pe-1.5 pb-1" title={line}>
+        <span
+          className="block h-[3px] w-full overflow-hidden rounded-full bg-foreground/10"
+          role="progressbar"
+          aria-label={line}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={progressPercent(progress)}
+        >
+          <span
+            className={cn('block h-full rounded-full', goalDot(goal))}
+            style={{ width: `${progressPercent(progress)}%` }}
+          />
+        </span>
+        {extra ? (
+          <div className="truncate pt-1 text-[11px] text-muted-foreground/70">{line}</div>
+        ) : null}
         {draft ? (
-          <div className="pt-1">
+          <div className="pt-1.5">
             <GoalApprovalBox client={client} goal={goal} compact />
           </div>
         ) : null}
       </div>
       {expanded && phases.length ? (
-        <div className="ms-5 mt-0.5 border-s border-border/60 ps-1">
+        <div className="ms-[13px] mb-1 border-s border-border/50 ps-1.5">
           {phases.map((phase) => (
             <PhaseRow
               key={fleetTaskUri(phase.ref)}
