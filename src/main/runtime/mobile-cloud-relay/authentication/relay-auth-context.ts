@@ -2,6 +2,7 @@ import type { OrcaCloudAuthConfig } from '../../../orca-profiles/cloud-auth/prof
 import { ensureActiveOrcaProfile } from '../../../orca-profiles/profile-index-store'
 import { readFreshOrcaCloudSession } from '../../../orca-profiles/cloud-session/profile-cloud-session-refresh'
 import type { RelayAuthContext } from './relay-auth-identity'
+import { usesOwnRelayTokenService } from '../../../fleet/relay-server/own-relay-entitlement'
 
 export async function readRelayAuthContext(
   authConfig: OrcaCloudAuthConfig,
@@ -28,6 +29,8 @@ export async function readRelayAuthContext(
       organizationId: cloud.activeOrgId ?? ''
     },
     accessToken: session.session.accessToken,
-    relayEntitled: session.session.capabilities.flags['relay.use'] === true
+    relayEntitled:
+      session.session.capabilities.flags['relay.use'] === true ||
+      usesOwnRelayTokenService(authConfig)
   }
 }
