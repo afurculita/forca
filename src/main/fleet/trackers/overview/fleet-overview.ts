@@ -10,7 +10,12 @@ import {
 } from '../../../../shared/fleet/trackers/overview-types'
 import type { FleetTaskSummary } from '../../../../shared/fleet/trackers/tracker-types'
 import { trackerAdapter } from '../tracker-service'
-import { assignGoalProjects, goalsNeedProjects, listGoals } from '../goals/goal-store'
+import {
+  assignGoalProjects,
+  goalsNeedProjects,
+  listGoals,
+  settleGoalFolders
+} from '../goals/goal-store'
 import { featureGoalIds, type FleetGoal } from '../../../../shared/fleet/trackers/goal-types'
 import { workProgressText } from '../../../../shared/fleet/trackers/work-kinds'
 import { chatCurrentTask } from '../../../../shared/fleet/trackers/chat-goal-tasks'
@@ -65,10 +70,14 @@ async function goalsWithProjects(
         }
       }
     }
-    const moved = await assignGoalProjects(projectsOf)
+    const moved = await assignGoalProjects(listRepos, projectsOf)
     console.log(`[fleet-trackers] gave ${moved} goals their project`)
   }
-  return listGoals()
+  const saved = await settleGoalFolders(listRepos)
+  if (saved) {
+    console.log(`[fleet-trackers] moved ${saved} goals into their project's task folder`)
+  }
+  return listGoals(listRepos)
 }
 
 /** Every goal, each with its project (given once to goals from before projects). */

@@ -11,6 +11,7 @@ import {
 import { TrackerUserError } from '../tracker-adapter'
 import { readTrackersConfig, setLocalStoreKind } from '../tracker-config-store'
 import { localTaskIdFromFileName } from './local-task-markdown'
+import { moveProjectGoals } from '../goals/goal-store'
 import {
   canUseRepoStore,
   placeFor,
@@ -90,7 +91,8 @@ const samePlace = (a: LocalTaskPlace, b: LocalTaskPlace) =>
 /**
  * Points the project at the new place. Its tasks move along when the new place has none; when
  * it already has tasks (a folder cloned with the repo, say), both sets stay where they are, and
- * switching back shows the old ones again. Nothing is ever overwritten.
+ * switching back shows the old ones again. Nothing is ever overwritten. Its goals follow the
+ * same rule (goal-store.ts `moveProjectGoals`).
  */
 export async function changeLocalStore(
   repo: Repo,
@@ -114,6 +116,7 @@ export async function changeLocalStore(
     } else {
       leftBehind = tasks.length
     }
+    await moveProjectGoals(repo.id, from, to)
   }
   await setLocalStoreKind(repo.id, kind, savedFolder)
   return { moved, leftBehind, found, folder: savedFolder }

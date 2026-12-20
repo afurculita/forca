@@ -14,6 +14,8 @@ const { runLocalImport } = await import('./local-import-run')
 const { appDataTaskStore } = await import('./local-task-stores')
 const { listGoals, saveGoal } = await import('../goals/goal-store')
 
+const noRepos = () => []
+
 beforeEach(async () => {
   home.dir = await mkdtemp(join(tmpdir(), 'import-run-'))
 })
@@ -30,6 +32,7 @@ const run = (over: Partial<Parameters<typeof runLocalImport>[0]>) =>
     dryRun: false,
     store: appDataTaskStore('avo'),
     keys: { prefix: 'AVO', old: [] },
+    listRepos: noRepos,
     ownerOf: () => null,
     author: 'me',
     ...over
@@ -37,7 +40,7 @@ const run = (over: Partial<Parameters<typeof runLocalImport>[0]>) =>
 
 describe('import with features', () => {
   it('makes the file features, then puts tasks in them; a second run reuses them', async () => {
-    await saveGoal({ name: 'Billing', kind: 'feature', projectId: 'avo' })
+    await saveGoal(noRepos, { name: 'Billing', kind: 'feature', projectId: 'avo' })
     const file = {
       features: [{ key: 'f-search', name: 'Search' }, { name: 'billing' }],
       items: [
@@ -50,11 +53,11 @@ describe('import with features', () => {
       { name: 'Search', created: true, log: 0 },
       { name: 'billing', created: false, log: 0 }
     ])
-    expect((await listGoals()).map((g) => g.name)).toEqual(['Billing'])
+    expect((await listGoals(noRepos)).map((g) => g.name)).toEqual(['Billing'])
 
     const done = await run(file)
     expect(done.tasks.map((t) => t.key)).toEqual(['AVO-1', 'AVO-2'])
-    const goals = await listGoals()
+    const goals = await listGoals(noRepos)
     const search = goals.find((g) => g.name === 'Search')
     expect(search).toMatchObject({ kind: 'feature', projectId: 'avo' })
     const tasks = await appDataTaskStore('avo').list()
@@ -62,7 +65,7 @@ describe('import with features', () => {
 
     const again = await run(file)
     expect(again.features.every((f) => !f.created)).toBe(true)
-    expect((await listGoals()).filter((g) => g.name === 'Search')).toHaveLength(1)
+    expect((await listGoals(noRepos)).filter((g) => g.name === 'Search')).toHaveLength(1)
   })
 
   it('saves nothing, features included, when a task is wrong', async () => {
@@ -72,13 +75,13 @@ describe('import with features', () => {
         items: [{ title: 'A', feature: 'Nope' }]
       })
     ).rejects.toThrow(/no feature "Nope"/)
-    expect(await listGoals()).toEqual([])
+    expect(await listGoals(noRepos)).toEqual([])
   })
 
   it('needs a goal and a feature to agree', async () => {
-    const feature = await saveGoal({ name: 'Search', kind: 'feature', projectId: 'avo' })
-    await saveGoal({ name: 'Round two', projectId: 'avo', featureId: feature.id })
-    await saveGoal({ name: 'Loose', projectId: 'avo' })
+    const feature = await saveGoal(noRepos, { name: 'Search', kind: 'feature', projectId: 'avo' })
+    await saveGoal(noRepos, { name: 'Round two', projectId: 'avo', featureId: feature.id })
+    await saveGoal(noRepos, { name: 'Loose', projectId: 'avo' })
     const result = await run({
       dryRun: true,
       items: [{ title: 'Ok', goal: 'Round two', feature: 'Search' }]
@@ -105,10 +108,10 @@ describe('import with features', () => {
     expect((await run({ ...file, dryRun: true })).features).toEqual([
       { name: 'Search', created: true, log: 2 }
     ])
-    expect(await listGoals()).toEqual([])
+    expect(await listGoals(noRepos)).toEqual([])
 
     await run(file)
-    const [search] = await listGoals()
+    const [search] = await listGoals(noRepos)
     expect(search.log.map((e) => [e.body, e.author, e.createdAt])).toEqual([
       ['Started on ranking', 'me', '2025-03-14T00:00:00.000Z'],
       ['Ranking live', 'ana', '2025-04-01T10:00:00.000Z']
@@ -116,7 +119,7 @@ describe('import with features', () => {
 
     const again = await run({ ...file, items: [{ title: 'More', feature: 'Search' }] })
     expect(again.features).toEqual([{ name: 'Search', created: false, log: 0 }])
-    expect((await listGoals())[0].log).toHaveLength(2)
+    expect((await listGoals(noRepos))[0].log).toHaveLength(2)
   })
 
   it('refuses a feature log note with a wrong date, and saves nothing', async () => {
@@ -126,6 +129,6 @@ describe('import with features', () => {
         items: [{ title: 'A' }]
       })
     ).rejects.toThrow(/Feature 1, log note 1: at "2025-02-30" is not a date/)
-    expect(await listGoals()).toEqual([])
+    expect(await listGoals(noRepos)).toEqual([])
   })
 })

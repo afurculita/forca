@@ -57,14 +57,26 @@ export function serializeLocalTaskMarkdown(task: LocalTask): string {
     updated: task.updatedAt,
     done_at: task.doneAt
   }
-  const lines = ['---', ...FRONT_MATTER_KEYS.map((key) => `${key}: ${JSON.stringify(values[key])}`)]
+  return serializeNotesFile(values, task.description, task.comments)
+}
+
+/**
+ * A file with JSON front matter, a text body and dated notes. Tasks keep their comments in it;
+ * goals keep their log (src/main/fleet/trackers/goals/goal-files.ts).
+ */
+export function serializeNotesFile(
+  front: Record<string, unknown>,
+  description: string,
+  notes: readonly LocalComment[]
+): string {
+  const lines = ['---', ...Object.entries(front).map(([key, v]) => `${key}: ${JSON.stringify(v)}`)]
   lines.push('---', '')
-  let body = `${lines.join('\n')}${escapeMarkers(task.description.replace(/\s+$/, ''))}\n`
-  if (task.comments.length > 0) {
+  let body = `${lines.join('\n')}${escapeMarkers(description.replace(/\s+$/, ''))}\n`
+  if (notes.length > 0) {
     body += `\n${COMMENTS_MARKER}\n`
-    for (const comment of task.comments) {
-      const meta = safeJson({ id: comment.id, author: comment.author, at: comment.createdAt })
-      body += `\n${COMMENT_PREFIX}${meta}${COMMENT_SUFFIX}\n${escapeMarkers(comment.body.replace(/\s+$/, ''))}\n`
+    for (const note of notes) {
+      const meta = safeJson({ id: note.id, author: note.author, at: note.createdAt })
+      body += `\n${COMMENT_PREFIX}${meta}${COMMENT_SUFFIX}\n${escapeMarkers(note.body.replace(/\s+$/, ''))}\n`
     }
   }
   return body
@@ -105,8 +117,12 @@ function asLabels(value: unknown): string[] {
     : []
 }
 
-/** Parses a task file. `fallbackId` comes from the file name when front matter has no id. */
-export function parseLocalTaskMarkdown(text: string, fallbackId: number): LocalTask {
+/** Reads a file written by `serializeNotesFile`; people may edit it by hand. */
+export function parseNotesFile(text: string): {
+  front: Record<string, unknown>
+  description: string
+  notes: LocalComment[]
+} {
   const normalized = text.replace(/\r\n/g, '\n')
   const front: Record<string, unknown> = {}
   let rest = normalized
@@ -127,8 +143,13 @@ export function parseLocalTaskMarkdown(text: string, fallbackId: number): LocalT
   const description = unescapeMarkers(
     (markerAt !== -1 ? rest.slice(0, markerAt) : rest).replace(/^\n+|\s+$/g, '')
   )
-  const comments =
-    markerAt !== -1 ? parseComments(rest.slice(markerAt + COMMENTS_MARKER.length)) : []
+  const notes = markerAt !== -1 ? parseComments(rest.slice(markerAt + COMMENTS_MARKER.length)) : []
+  return { front, description, notes }
+}
+
+/** Parses a task file. `fallbackId` comes from the file name when front matter has no id. */
+export function parseLocalTaskMarkdown(text: string, fallbackId: number): LocalTask {
+  const { front, description, notes: comments } = parseNotesFile(text)
   const id = typeof front.id === 'number' && Number.isInteger(front.id) ? front.id : fallbackId
   const now = new Date(0).toISOString()
   return {

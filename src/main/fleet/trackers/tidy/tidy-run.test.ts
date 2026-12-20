@@ -14,7 +14,7 @@ vi.mock('node:os', async (importOriginal) => {
 const fake = vi.hoisted(() => ({
   tasks: [] as FleetTaskSummary[],
   goals: [] as { id: string; name: string; kind: string; approval: string; done: boolean }[],
-  saveGoal: vi.fn(async (input: { id: string; done: boolean }) => input),
+  saveGoal: vi.fn(async (_repos: unknown, input: { id: string; done: boolean }) => input),
   update: vi.fn(async () => ({})),
   addComment: vi.fn(async () => ({}))
 }))
@@ -78,7 +78,7 @@ afterEach(async () => {
 describe('runTidy', () => {
   it('closes finished plans and sends back stale tasks, each with a receipt shown once', async () => {
     expect(await runTidy(repos, () => false, NOW)).toEqual({ plansClosed: 1, tasksReset: 1 })
-    expect(fake.saveGoal).toHaveBeenCalledWith({ id: 'g-1', done: true })
+    expect(fake.saveGoal).toHaveBeenCalledWith(repos, { id: 'g-1', done: true })
     expect(fake.update).toHaveBeenCalledWith('repo', '2', { statusId: 'todo' })
     expect(fake.addComment).toHaveBeenCalledWith('repo', '2', STALE_COMMENT)
     const receipts = await takeUnshownReceipts()
@@ -95,7 +95,7 @@ describe('runTidy', () => {
     await runTidy(repos, () => true, NOW)
     const [closed] = await takeUnshownReceipts()
     await undoTidy(repos, closed.id)
-    expect(fake.saveGoal).toHaveBeenLastCalledWith({ id: 'g-1', done: false })
+    expect(fake.saveGoal).toHaveBeenLastCalledWith(repos, { id: 'g-1', done: false })
     fake.saveGoal.mockClear()
     await runTidy(repos, () => true, NOW)
     expect(fake.saveGoal).not.toHaveBeenCalled()

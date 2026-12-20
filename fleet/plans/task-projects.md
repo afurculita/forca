@@ -29,9 +29,12 @@ New task fields, in both stores (JSON in app data, front matter in repo Markdown
 | `blocked`  | the reason text when marked blocked by hand, or none                         |
 | `waits_on` | `forca-task:///` links of tasks this one waits on (any project, any tracker) |
 
-Goals live in app data, `~/.orca/fleet-trackers/goals.json`: id, name, description, color,
-target date, done flag. A repo-stored task that names a goal this machine doesn't have shows
-"Unknown goal" and keeps the id.
+A project's goals (features and plans, with their logs) live next to its tasks, one Markdown file
+each in `<task folder>/goals/` (by default `.orca/tasks/goals/`), so git keeps them with the code
+(`src/main/fleet/trackers/goals/goal-files.ts`). Goals for every project, and goals of a project
+that keeps its tasks in app data, stay in `~/.orca/fleet-trackers/goals.json`. Goals saved there
+before this move into their project's folder the first time the goal list loads. A task that
+names a goal this machine doesn't have shows "Unknown goal" and keeps the id.
 
 "Needs you" and the live agent and PR state are never saved. They are computed in the renderer
 from Orca's own state, so they are always current.

@@ -28,7 +28,7 @@ export async function runTidy(
   const { keepOpen } = await readTidyState()
   const plans = finishedPlans(await fleetGoals(listRepos), tasks, new Set(keepOpen))
   for (const plan of plans) {
-    await saveGoal({ id: plan.id, done: true })
+    await saveGoal(listRepos, { id: plan.id, done: true })
   }
   if (plans.length) {
     await addReceipt({
@@ -68,7 +68,7 @@ export async function undoTidy(listRepos: () => Repo[], id: string): Promise<Tid
   }
   if (receipt.kind === 'plans-closed') {
     for (const plan of receipt.plans) {
-      await saveGoal({ id: plan.id, done: false }).catch(() => undefined)
+      await saveGoal(listRepos, { id: plan.id, done: false }).catch(() => undefined)
     }
   } else {
     const local = await trackerAdapter('local', listRepos)
