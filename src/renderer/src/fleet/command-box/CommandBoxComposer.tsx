@@ -3,6 +3,7 @@
 // bar's plain search field stays mounted out of sight; this input types its text into it, so the
 // list under the box searches as before, and hands it ↑↓ and Enter. A picked "Ask" row sends the
 // message from here (command-box-composer-store.ts).
+import { NativeChatPaneFileDropSurface } from '@/components/native-chat/attachments/intake/NativeChatPaneFileDropSurface'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MessageSquare, SquareTerminal, X } from 'lucide-react'
 import { useAppStore } from '@/store'
@@ -383,19 +384,22 @@ export function CommandBoxComposer(): React.JSX.Element {
       className="shrink-0 px-1.5 pt-1.5 [&_.native-chat-composer]:max-w-none"
       onKeyDownCapture={onKeyDownCapture}
     >
-      <NativeChatComposer
-        key={generation}
-        ref={attach}
-        terminalTabId={scopeKey}
-        paneKey={scopeKey}
-        draftScopeKey={scopeKey}
-        targetPtyId={null}
-        agent={agent}
-        canSend
-        structuredTransport={transport}
-        launchPrompt={launchPrompt}
-        room={mentionRoom}
-      />
+      {/* A file dropped on the box attaches to its message, as in a chat (the input alone has no drop target). */}
+      <NativeChatPaneFileDropSurface className="relative">
+        <NativeChatComposer
+          key={generation}
+          ref={attach}
+          terminalTabId={scopeKey}
+          paneKey={scopeKey}
+          draftScopeKey={scopeKey}
+          targetPtyId={null}
+          agent={agent}
+          canSend
+          structuredTransport={transport}
+          launchPrompt={launchPrompt}
+          room={mentionRoom}
+        />
+      </NativeChatPaneFileDropSurface>
       {suggestion ? (
         <div
           data-testid="command-box-ghost"

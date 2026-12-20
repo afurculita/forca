@@ -527,3 +527,39 @@ test('command box: Make default saves the chip model as the default', async ({ o
   await expect(input).toBeFocused(T)
   await expect(chip.getByTestId('start-box-model-label')).toHaveText(' · Haiku', T)
 })
+
+test('command box: a file dropped on the box attaches to its message', async ({ orcaPage }) => {
+  // A dropped file did nothing: the box's input had no drop target around it.
+  test.setTimeout(120_000)
+  await waitForSessionReady(orcaPage)
+  await turnSpacesOn(orcaPage)
+  const box = orcaPage.getByTestId('sidebar-start-box')
+  const list = orcaPage.getByTestId('start-box-list')
+  const composer = list.getByTestId('command-box-composer')
+  const input = composer.locator('[contenteditable="true"]').first()
+  await box.click()
+  await expect(input).toBeFocused(T)
+  await orcaPage.keyboard.type('look at this')
+
+  // A real drag with a file on disk, sent through Chrome's own input (page scripts cannot make one).
+  const file = path.join(stubRoot, 'notes.txt')
+  writeFileSync(file, 'hello')
+  const area = await input.boundingBox()
+  if (!area) {
+    throw new Error('The command box input has no box on screen')
+  }
+  const at = { x: area.x + area.width / 2, y: area.y + area.height / 2 }
+  const data = { items: [], files: [file], dragOperationsMask: 1 }
+  const cdp = await orcaPage.context().newCDPSession(orcaPage)
+  await cdp.send('Input.dispatchDragEvent', { type: 'dragEnter', ...at, data })
+  await cdp.send('Input.dispatchDragEvent', { type: 'dragOver', ...at, data })
+  // The box shows the chat's "Drop to attach" overlay while the file is over it.
+  await expect(composer.locator('[data-native-chat-drop-overlay="true"]')).toBeVisible(T)
+  if (process.env.COMMAND_BOX_DROP_SHOT) {
+    await orcaPage.screenshot({ path: process.env.COMMAND_BOX_DROP_SHOT })
+  }
+  await cdp.send('Input.dispatchDragEvent', { type: 'drop', ...at, data })
+  await expect(composer.locator('[data-native-chat-drop-overlay="true"]')).toHaveCount(0, T)
+  await expect(composer.getByText('notes.txt').first()).toBeVisible(T)
+  await expect(input).toContainText('look at this')
+})
