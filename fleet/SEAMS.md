@@ -1380,3 +1380,20 @@ The menu bar (tray) menu says Forca, lists the chats that need you (a click open
 | Upstream file | Our change | If it conflicts |
 | --- | --- | --- |
 | `src/renderer/src/store/slices/ui/workspace-navigation-history.ts` | Import; `goBackWorktree` / `goForwardWorktree` try `stepPlaceHistoryFirst(±1)` first; `canGoBack/ForwardWorktreeHistory` also ask `canStepPlaceHistory` | Re-add; titlebar back and forward (and their keys and mouse buttons) go through the places looked at, then upstream's workspace history. |
+
+## Command box: the Ask row's launch panel and Make default (FOR-469, fleet/plans/command-box.md)
+
+The command box's "Ask ‹agent›" rows keep their › launch panel. It opens with the box's text as
+its prompt and the box's model ticked. In the Start box its buttons read "Launch in chat" and
+"Launch in terminal" on full-width lines, and a "?" explains effort and Fast. The fork side lives in
+`src/renderer/src/fleet/new-tab/ask-agent-setup.tsx`; "Make default" in the chip's model menu is
+`src/renderer/src/fleet/command-box/command-box-model-default.ts`.
+
+| Upstream file | Change | On conflict |
+| --- | --- | --- |
+| `src/renderer/src/components/tab-bar/create-entry/TabBarCreateEntryResults.tsx` | The row map has a body: `const setupAgent = setupAgentOption(option)`, and `onUseAgent` uses `setupAgent` instead of `option.kind === 'agent'`, plus the import | Keep upstream's row props; a command box "Ask" row (kind `forca`) launches from its panel as the agent row behind it. |
+| `src/renderer/src/components/tab-bar/create-entry/TabBarCreateEntryRow.tsx` | `const agentOption = setupAgentOption(option)?.option ?? null`, plus the import | Re-apply on upstream's `agentOption` line, so "Ask" rows get the › panel. |
+| `src/renderer/src/components/agent/AgentLaunchSetupButton.tsx` | `fillAgentLaunchPrompt(entry, seed?.prompt)` after `setup.activate()` in `changeOpen`, plus the import | Keep it where the panel opens: the prompt draft must hold the text before the lazy composer mounts. |
+| `src/renderer/src/components/agent/AgentLaunchCard.tsx` | `AgentLaunchSurfaceButtons` reads `useInlineLaunchButtons()`: its names, row class and button class in the Start box, plus the `cn` and hook imports | Re-apply; outside the Start box the hook is null and upstream's buttons stay. |
+| `src/renderer/src/components/agent/AgentLaunchSetupFooter.tsx` | `<LaunchOptionTips optionRows={optionRows} />` at the end of `AgentLaunchSetupOptionBar`, plus the import | Keep the tip after the option rows. |
+| `src/renderer/src/i18n/locales/en.json` | `fleet.launchPanel.*`, `fleet.commandBox.makeDefault`, `makeDefaultFailed`; `fleet.commandBox.sigil.sum` reads "calc" | Keep the keys. |

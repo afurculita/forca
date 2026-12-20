@@ -25,7 +25,7 @@ function sigilLabel(t: Translate, mode: SigilMode): string {
     case 'run':
       return t('fleet.commandBox.sigil.run', 'run')
     case 'calc':
-      return t('fleet.commandBox.sigil.sum', 'sum')
+      return t('fleet.commandBox.sigil.sum', 'calc')
     case 'web':
       return t('fleet.commandBox.sigil.web', 'web')
   }

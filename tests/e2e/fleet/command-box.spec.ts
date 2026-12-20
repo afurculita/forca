@@ -439,3 +439,91 @@ test('command box: /model picks the model for the next send', async ({ orcaPage 
   await orcaPage.keyboard.type('fix the flaky checkout test')
   await expect(list.getByText('Ask Claude · Fable').first()).toBeVisible(T)
 })
+
+test('command box: an Ask row opens a launch panel with the task, the model and clear buttons', async ({
+  orcaPage
+}) => {
+  // FOR-469: a blind study found this panel lost the typed task, ticked no model and cut its labels.
+  test.setTimeout(120_000)
+  await waitForSessionReady(orcaPage)
+  await turnSpacesOn(orcaPage)
+  const box = orcaPage.getByTestId('sidebar-start-box')
+  const list = orcaPage.getByTestId('start-box-list')
+  const input = list.getByTestId('command-box-composer').locator('[contenteditable="true"]').first()
+  await box.click()
+  await expect(input).toBeFocused(T)
+  await orcaPage.keyboard.type('fix the flaky checkout test')
+  await expect(list.getByText(/^Ask Claude/).first()).toBeVisible(T)
+  const chipModel = (await list.getByTestId('start-box-model-label').innerText()).replace(' · ', '')
+
+  // → at the end of the text opens the selected Ask row's panel, with the task as its prompt.
+  await orcaPage.keyboard.press('ArrowRight')
+  const card = orcaPage.locator('[data-agent-launch-card]').first()
+  await expect(card).toBeVisible(T)
+  await expect(card.locator('[contenteditable="true"]').first()).toHaveText(
+    'fix the flaky checkout test',
+    T
+  )
+  await expect(card.getByRole('button', { name: 'Launch in chat' })).toBeVisible(T)
+  await expect(card.getByRole('button', { name: 'Launch in terminal' })).toBeVisible(T)
+
+  // The model button names the chip's model, and its list ticks it.
+  const modelButton = card.locator('button[aria-haspopup="dialog"]').first()
+  await expect(modelButton).toContainText(chipModel, T)
+  if (process.env.COMMAND_BOX_PANEL_SHOT) {
+    await orcaPage.screenshot({ path: process.env.COMMAND_BOX_PANEL_SHOT })
+  }
+  await modelButton.click()
+  const models = orcaPage.getByRole('dialog', { name: 'Configure Claude' })
+  await expect(models.locator('[aria-current="true"]')).toContainText(chipModel, T)
+  await expect(models.getByTestId('launch-option-tips')).toHaveAttribute('aria-label', /Effort:/, T)
+  if (process.env.COMMAND_BOX_PANEL_SHOT) {
+    await orcaPage.screenshot({
+      path: process.env.COMMAND_BOX_PANEL_SHOT.replace('.png', '-models.png')
+    })
+  }
+  await orcaPage.keyboard.press('Escape')
+
+  // Launch in terminal starts Claude with the task from the panel.
+  await card.getByRole('button', { name: 'Launch in terminal' }).click()
+  await expect
+    .poll(
+      () => startedPrompts().some((prompt) => prompt.includes('fix the flaky checkout test')),
+      T
+    )
+    .toBe(true)
+})
+
+test('command box: Make default saves the chip model as the default', async ({ orcaPage }) => {
+  // FOR-469: the chip's model menu can keep its pick for every new task.
+  test.setTimeout(120_000)
+  await waitForSessionReady(orcaPage)
+  await turnSpacesOn(orcaPage)
+  const box = orcaPage.getByTestId('sidebar-start-box')
+  const list = orcaPage.getByTestId('start-box-list')
+  const input = list.getByTestId('command-box-composer').locator('[contenteditable="true"]').first()
+  await box.click()
+  await expect(input).toBeFocused(T)
+  const chip = list.getByTestId('start-box-agent-chip')
+  await chip.click()
+  const menu = orcaPage.getByTestId('start-box-agent-menu')
+  // The saved model needs no "Make default".
+  await expect(menu.getByTestId('start-box-model-make-default')).toHaveCount(0)
+  await menu.getByRole('menuitemradio', { name: 'Haiku' }).click()
+  await expect(chip.getByTestId('start-box-model-label')).toHaveText(' · Haiku', T)
+  await chip.click()
+  await menu.getByTestId('start-box-model-make-default').click()
+
+  // Settings now holds Haiku, and a fresh box opens on it.
+  await expect
+    .poll(() =>
+      orcaPage.evaluate(
+        () => window.__store?.getState().settings?.agentLaunchChoices?.claude?.model ?? null
+      )
+    )
+    .toBe('haiku')
+  await orcaPage.keyboard.press('Escape')
+  await box.click()
+  await expect(input).toBeFocused(T)
+  await expect(chip.getByTestId('start-box-model-label')).toHaveText(' · Haiku', T)
+})
