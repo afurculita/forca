@@ -222,6 +222,7 @@ function inPage(orca: Page, pathStart: string, script: string): Promise<unknown>
 }
 
 test('the rail shows what plays; its card pauses it and a click opens the page', async ({
+  electronApp,
   orcaPage
 }) => {
   const server = await serve()
