@@ -14,10 +14,10 @@ BUILDS_DIR="${ORCA_FLEET_BUILDS:-$HOME/Developer/orca-fleet-builds}"
 MAC_BACKUPS="$BUILDS_DIR/mac-backups"
 SERVER_HOST="${ORCA_FLEET_SERVER_HOST:-root@188.40.67.182}"
 APP=/Applications/Forca.app
-# After fleet/live-cutover.sh the live build is the only Forca and this one is its fallback,
-# "Forca Backup.app": it then leaves the orca command and link handling alone, and never opens.
+# After fleet/live-cutover.sh the live build (run from source) is the only Forca. There is then no
+# Mac app to install: `mac` and `mac-rollback` stop with a note. `fleet/live-cutover.sh back` undoes it.
+# Why no fallback copy: an app on disk with the same bundle id can take over web links.
 live_only() { [ -e "$HOME/.config/forca-live/only" ]; }
-if live_only; then APP="/Applications/Forca Backup.app"; fi
 # Installs before the rename used this path; the next install removes it.
 OLD_APP=/Applications/Orca.app
 CLI_LINK=/opt/homebrew/bin/orca
@@ -69,24 +69,29 @@ swap_in_mac_app() {
   if [ -d "$OLD_APP" ]; then back_up_and_remove "$OLD_APP"; fi
   ditto "$source_app" "$APP"
   xattr -dr com.apple.quarantine "$APP" 2>/dev/null || true
-  if live_only; then
-    "$LSREGISTER" -u "$APP" 2>/dev/null || true
-  else
-    "$LSREGISTER" -f "$APP" 2>/dev/null || true
-  fi
+  "$LSREGISTER" -f "$APP" 2>/dev/null || true
   # The orca command links into the app; point it at the new path.
-  if ! live_only && [ -L "$CLI_LINK" ] && [ "$(readlink "$CLI_LINK")" != "$APP/Contents/Resources/bin/orca" ]; then
+  if [ -L "$CLI_LINK" ] && [ "$(readlink "$CLI_LINK")" != "$APP/Contents/Resources/bin/orca" ]; then
     ln -sfn "$APP/Contents/Resources/bin/orca" "$CLI_LINK"
   fi
   # Keep the three newest backups.
   ls -1t "$MAC_BACKUPS"/Orca-*.zip 2>/dev/null | tail -n +4 | while IFS= read -r old; do rm -f "$old"; done
-  if [ "${FLEET_INSTALL_NO_OPEN:-0}" = 1 ] || live_only; then
+  if [ "${FLEET_INSTALL_NO_OPEN:-0}" = 1 ]; then
     say "installed $(defaults read "$APP/Contents/Info.plist" CFBundleShortVersionString)."
   else
     say "installed $(defaults read "$APP/Contents/Info.plist" CFBundleShortVersionString). Opening Forca…"
     open "$APP"
   fi
 }
+
+case "${1:-}" in
+  mac | mac-rollback)
+    if live_only; then
+      say "Forca runs from source on this Mac (fleet/live-cutover.sh), so there is no Mac app to install. Skipped."
+      exit 0
+    fi
+    ;;
+esac
 
 case "${1:-}" in
   mac)

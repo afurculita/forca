@@ -20,8 +20,8 @@ STATE_DIR="$HOME/.config/orca-fleet"
 LOG_DIR="$HOME/Library/Logs/orca-fleet"
 LOG="$LOG_DIR/mac-updater.log"
 APP=/Applications/Forca.app
-# After fleet/live-cutover.sh, keep the fallback "Forca Backup.app" up to date instead (install.sh).
-[ -e "$HOME/.config/forca-live/only" ] && APP="/Applications/Forca Backup.app"
+# After fleet/live-cutover.sh Forca runs from source and there is no Mac app to update (install.sh).
+[ -e "$HOME/.config/forca-live/only" ] && [ "${1:-check}" = check ] && exit 0
 LABEL=com.afurculita.forca.mac-updater
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 mkdir -p "$STATE_DIR" "$LOG_DIR"
