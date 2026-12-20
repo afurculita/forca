@@ -35,6 +35,16 @@ export function setCommandBoxComposerActive(active: boolean): void {
 export type CommandBoxLaunch = (prompt: string) => boolean | void | Promise<boolean>
 
 let composer: NativeChatComposerHandle | null = null
+let clearText: (() => void) | null = null
+
+/** The box's own "empty the input" (Esc with text), for rows that leave the box open. */
+export function registerCommandBoxClear(clear: (() => void) | null): void {
+  clearText = clear
+}
+
+export function clearCommandBoxText(): void {
+  clearText?.()
+}
 let pendingLaunch: CommandBoxLaunch | null = null
 
 export function attachCommandBoxComposer(handle: NativeChatComposerHandle | null): void {
@@ -42,22 +52,22 @@ export function attachCommandBoxComposer(handle: NativeChatComposerHandle | null
 }
 
 /**
- * Puts the cursor at the end of the box's chat input; false when it is not on screen. The input's
- * own focus waits a frame, so its editable element is focused straight away as well.
+ * Puts the cursor back in the box's chat input; false when it is not on screen. Focusing its
+ * editable element brings back the input's own caret and selection (after ⌘A, the selection), so
+ * a list field that took the focus for a moment changes nothing. Only an input not drawn yet is
+ * asked to focus, with the caret at the end.
  */
 export function focusCommandBoxComposer(): boolean {
   const editable = document.querySelector<HTMLElement>(
     '[data-testid="command-box-composer"] [contenteditable="true"]'
   )
-  // Already there: the caret and any selection (⌘A) stay as they are.
-  if (editable?.contains(document.activeElement)) {
+  if (editable) {
+    if (!editable.contains(document.activeElement)) {
+      editable.focus()
+    }
     return true
   }
-  const asked = composer?.focus({ caretAtEnd: true }) ?? false
-  if (editable && !editable.contains(document.activeElement)) {
-    editable.focus()
-  }
-  return asked || editable !== null
+  return composer?.focus({ caretAtEnd: true }) ?? false
 }
 
 /**

@@ -39310,7 +39310,9 @@
         "askRoomNew": "A new chat for {{name}}",
         "solvedKnowledge": "Solved before · knowledge",
         "solvedProject": "Solved before · project memory",
-        "solvedYou": "Solved before · your memory"
+        "solvedYou": "Solved before · your memory",
+        "modelCurrent": "{{agent}} · now",
+        "modelPick": "{{agent}} · for this task"
       },
       "sigil": {
         "commands": "commands",
@@ -39330,7 +39332,8 @@
         "close": "Back to the sidebar (Esc)",
         "open": "Wide box (⌘J)"
       },
-      "modelForTask": "Model for this task"
+      "modelForTask": "Model for this task",
+      "modelCommand": "Pick the model for this task"
     },
     "devPill": {
       "building": "building…",

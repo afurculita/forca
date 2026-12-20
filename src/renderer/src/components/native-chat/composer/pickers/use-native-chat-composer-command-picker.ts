@@ -17,6 +17,11 @@ import type { NativeChatComposerRoom } from '../native-chat-composer-types'
 import type { NativeChatPickerItem } from '../../../../../../shared/native-chat/input/composer/native-chat-picker-items'
 import { isNativeChatSideChatCommand } from '../../../../../../shared/native-chat/input/commands/native-chat-side-chat-command'
 import { useForcaRecapCommand } from '@/fleet/session-recap/use-forca-recap-command'
+import { useForcaModelCommand } from '@/fleet/command-box/use-forca-model-command'
+import {
+  isCommandBoxSession as commandBoxOwnsModel,
+  MODEL_COMMAND
+} from '@/fleet/command-box/command-box-model-command'
 
 type PickerArgs = Parameters<typeof useNativeChatPickerState>[0]
 type ResumeArgs = Parameters<typeof useNativeChatResumeCommand>[0]
@@ -85,9 +90,11 @@ export function useNativeChatComposerCommandPicker(
       ),
     [agent, reported, hostSetsGoals, hostSetsInteractionMode, opensMcpPanel]
   )
+  const forcaModel = commandBoxOwnsModel(structuredTransport)
   const commandAvailable = useCallback(
-    (name: string) => mode === undefined || acceptsText(`/${name}`),
-    [mode, acceptsText]
+    (name: string) =>
+      mode === undefined || acceptsText(`/${name}`) || (forcaModel && name === MODEL_COMMAND),
+    [mode, acceptsText, forcaModel]
   )
   const onPickerDemand = pickedAgent ? pickedMenu.setOpen : structuredTransport?.setCommandsMenuOpen
   const listed = useNativeChatPickerState({
@@ -143,7 +150,10 @@ export function useNativeChatComposerCommandPicker(
     }),
     [resumeConsume, resumeIntercept, resumeMatches, sideConsume, sideIntercept, sideMatches]
   )
-  const orcaCommands = useForcaRecapCommand(orcaBase, { structuredTransport, editor, setNotice })
+  const orcaCommands = useForcaModelCommand(
+    useForcaRecapCommand(orcaBase, { structuredTransport, editor, setNotice }),
+    { structuredTransport, editor }
+  )
   return {
     picker,
     orcaCommands,

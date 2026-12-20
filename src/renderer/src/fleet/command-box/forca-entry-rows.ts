@@ -9,10 +9,15 @@ import type { TabCreateMenuOption } from '@/components/tab-bar/create-menu/tab-c
 import type { AgentPickerEntry } from '../../../../shared/agent-launch/picker/agent-launch-picker'
 import { withAskAgentRows } from '../new-tab/ask-agent-rows'
 import { withCommandBoxRows, type CommandBoxEntryOption } from './command-box-entry'
-import { noteCommandBoxPickerEntries, useCommandBoxModel } from './command-box-model-pick'
+import {
+  noteCommandBoxPickerEntries,
+  pickCommandBoxModel,
+  useCommandBoxModel
+} from './command-box-model-pick'
+import { useAppStore } from '@/store'
 import { runCommandBoxOption, useCommandBoxEntry } from './command-box-entry-row'
 import type { TabAgentLaunchOption } from '@/components/tab-bar/create-entry/tab-agent-launch-options'
-import { sendCommandBoxMessage } from './command-box-composer-store'
+import { clearCommandBoxText, sendCommandBoxMessage } from './command-box-composer-store'
 import { askInRoom, sendToChat } from './command-box-targets'
 import { stripChatMention } from './command-box-target-model'
 import { forcaGoRows, startBoxText } from './command-box-go'
@@ -28,6 +33,7 @@ export function useForcaEntryRows(
 ): ActiveOption[] {
   const commandBox = useCommandBoxEntry(query)
   const pick = useCommandBoxModel((state) => state.pick)
+  const defaultAgent = useAppStore((state) => state.settings?.defaultTuiAgent ?? null)
   // The chip's model menu reads the same entries the "Ask" rows were built from.
   useEffect(() => noteCommandBoxPickerEntries(agentPickerEntries), [agentPickerEntries])
   const go = forcaGoRows(startBoxText(query, commandBox?.query ?? null))
@@ -48,7 +54,8 @@ export function useForcaEntryRows(
         menuOptions,
         agentPickerEntries,
         terminalPending,
-        modelPick: pick
+        modelPick: pick,
+        defaultAgent
       })
     : withAsks
 }
@@ -109,6 +116,12 @@ export function runForcaRow(
       return false
     }
     entry.onDidOpenEntry?.()
+    return true
+  }
+  if (row.kind === 'model') {
+    // The box stays open, empty, for the task the model is for.
+    pickCommandBoxModel({ agent: row.model.agent, model: row.model.model.id })
+    clearCommandBoxText()
     return true
   }
   if (row.kind === 'ask') {

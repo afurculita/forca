@@ -59,7 +59,8 @@ import {
   rememberCommandBoxMessage
 } from './command-box-history'
 import { useSolvedBeforeSearch } from './command-box-solved-search'
-import { pickCommandBoxModel } from './command-box-model-pick'
+import { useCommandBoxReset } from './use-command-box-reset'
+import { noteCommandBoxSession } from './command-box-model-command'
 import {
   caretAtEnd,
   holdFocusInCommandBox,
@@ -227,17 +228,19 @@ export function CommandBoxComposer(): React.JSX.Element {
       handle.focus({ caretAtEnd: true })
     }
   }, [])
-  // A model picked on the chip is for this box's next send only.
-  useEffect(
-    () => () => {
-      attachCommandBoxComposer(null)
-      pickCommandBoxModel(null)
-    },
-    []
-  )
+  // Empties the input: a new one takes the cursor (Esc with text, a `/model` pick).
+  const clearInput = useCallback((): void => {
+    updateNativeChatComposerDraft(scopeKey, { text: '', images: [] }, 'immediate')
+    handleRef.current = null
+    focusOnAttach.current = true
+    setGeneration((value) => value + 1)
+  }, [scopeKey])
+  useCommandBoxReset(clearInput)
+  useEffect(() => () => attachCommandBoxComposer(null), [])
 
-  const transport = useMemo(
-    (): NativeChatStructuredComposerTransport => ({
+  const transport = useMemo((): NativeChatStructuredComposerTransport => {
+    noteCommandBoxSession(scopeKey)
+    return {
       capturePresentation: () => () => true,
       // Agent commands go to the agent in its first prompt, as typed.
       dispatchCommand: async () => ({ handled: false, accepted: false, error: null }),
@@ -271,9 +274,8 @@ export function CommandBoxComposer(): React.JSX.Element {
       sessionId: scopeKey,
       runtimeEnvironmentId,
       ...(runtimeEnvironmentId ? { sessionPending: true } : {})
-    }),
-    [runtimeEnvironmentId, scopeKey, worktreeId]
-  )
+    }
+  }, [runtimeEnvironmentId, scopeKey, worktreeId])
   const launchPrompt = useMemo(
     () => ({
       onEmptySubmit: () => {},
@@ -354,10 +356,7 @@ export function CommandBoxComposer(): React.JSX.Element {
         return
       }
       case 'clear':
-        updateNativeChatComposerDraft(scopeKey, { text: '', images: [] }, 'immediate')
-        handleRef.current = null
-        focusOnAttach.current = true
-        setGeneration((value) => value + 1)
+        clearInput()
         return
       case 'dismiss':
         dismissStartBox()

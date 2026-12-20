@@ -402,3 +402,40 @@ test('command box: the agent chip picks the model for this task only', async ({ 
   await expect(input).toBeFocused(T)
   await expect(chip.getByTestId('start-box-model-label')).toHaveText(savedModel, T)
 })
+
+test('command box: /model picks the model for the next send', async ({ orcaPage }) => {
+  // FOR-468: every blind-study participant tried /model and found nothing.
+  test.setTimeout(120_000)
+  await waitForSessionReady(orcaPage)
+  await turnSpacesOn(orcaPage)
+  const box = orcaPage.getByTestId('sidebar-start-box')
+  const list = orcaPage.getByTestId('start-box-list')
+  const input = list.getByTestId('command-box-composer').locator('[contenteditable="true"]').first()
+  const chipModel = list.getByTestId('start-box-agent-chip').getByTestId('start-box-model-label')
+  await box.click()
+  await expect(input).toBeFocused(T)
+
+  // "/mod" finds the command in the input's own "/" menu; picking it writes "/model ".
+  await orcaPage.keyboard.type('/mod')
+  const command = orcaPage.getByRole('option', { name: /model/i }).first()
+  await expect(command).toBeVisible(T)
+  await orcaPage.keyboard.press('Enter')
+  await expect(input).toHaveText(/^\/model\s*$/, T)
+
+  // The list shows the agent's models; typing narrows them, Enter picks the first.
+  const fable = list.getByRole('option', { name: /Fable/ }).first()
+  await expect(fable).toBeVisible(T)
+  await orcaPage.keyboard.type('fab')
+  if (process.env.COMMAND_BOX_MODEL_SHOT) {
+    await orcaPage.screenshot({ path: process.env.COMMAND_BOX_MODEL_SHOT })
+  }
+  await orcaPage.keyboard.press('Enter')
+  await expect(chipModel).toHaveText(' · Fable', T)
+  await expect(box).toHaveAttribute('aria-expanded', 'true')
+  await expect(input).toHaveText('', T)
+  await expect(input).toBeFocused(T)
+
+  // The task typed next goes to Fable.
+  await orcaPage.keyboard.type('fix the flaky checkout test')
+  await expect(list.getByText('Ask Claude · Fable').first()).toBeVisible(T)
+})
