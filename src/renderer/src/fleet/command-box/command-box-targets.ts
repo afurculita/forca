@@ -185,14 +185,17 @@ export async function sendToChat(
   return sent
 }
 
-/** "Ask in this room": into the room's chat, or a new chat that makes a room of the view. */
+/**
+ * "Ask in this room": a new chat that makes a room of the view on screen. It never sends into a
+ * chat that already exists (that chat may be busy); only a picked "Send to ‹chat›" does that.
+ */
 export function askInRoom(
   worktreeId: string,
   target: CommandBoxRoomTarget,
   prompt: string
-): boolean | Promise<boolean> {
+): boolean {
   if (target.kind === 'chat') {
-    return sendToChat(worktreeId, target, prompt)
+    return false
   }
   const tab = findTab(useAppStore.getState(), worktreeId, target.tabId)
   if (!tab) {

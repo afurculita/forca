@@ -49,9 +49,10 @@ edit and hide them. A space can add its own.
   row is "Ask ‹agent›: ‹text›". Open pages show when the text matches them.
 - **A sentence** (ends in `?`, starts with a verb like why, how, fix, add, or has four or more
   words, or has a pill or a second line) is a message. The rows are:
-  1. "Send to ‹chat›", only when a chat is @-mentioned
-  2. "Ask ‹agent›": a new room
-  3. "Ask in this room"
+  1. "Ask ‹agent›": a new room. Always first, so Enter never puts a message into a chat that
+     already exists (that chat may be busy).
+  2. "Send to ‹chat›", only when a chat is @-mentioned, and only when picked
+  3. "Ask in this room", only for a page, file or terminal with no chat yet (a new chat)
   4. "Solved before": matching memory lessons and past rooms, when it's a question
 
 ### Room context

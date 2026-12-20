@@ -214,7 +214,8 @@ test('command box: a message carries the terminal output, asks in this room, or 
     'forca-ctx-42'
   )
 
-  // The new chat can be @-mentioned: "Send to" it comes first, and Enter sends it there.
+  // The new chat can be @-mentioned: "Send to" it shows under the "Ask" rows, so Enter still
+  // starts a new chat; only picking "Send to" puts the message into the chat that exists.
   const chat = (await tabs()).find((tab) => !before.some((old) => old.id === tab.id))!
   // Back on the terminal first, so sending shows the chat.
   await orcaPage.evaluate((tabId) => {
@@ -231,10 +232,12 @@ test('command box: a message carries the terminal output, asks in this room, or 
   await orcaPage.keyboard.press('Enter')
   await expect(input).toContainText(`@${chat.label}`)
   await orcaPage.keyboard.type('also check the logs')
-  await expect(options.first()).toContainText(`Send to ${chat.label}`, T)
-  // Enter sends it to that chat. The fake `claude` never reports a running agent, so the chat
+  await expect(options.first()).toContainText('Ask Claude', T)
+  const sendTo = options.filter({ hasText: `Send to ${chat.label}` })
+  await expect(sendTo).toBeVisible(T)
+  // Picking it sends to that chat. The fake `claude` never reports a running agent, so the chat
   // can't take it here: a notice names the chat, and the message stays in the box.
-  await orcaPage.keyboard.press('Enter')
+  await sendTo.click()
   await expect(orcaPage.getByText(`${chat.label} can’t take a message right now`)).toBeVisible(T)
   await expect(input).toContainText('also check the logs')
   await expect(list).toBeVisible()
@@ -247,7 +250,7 @@ test('command box: a message carries the terminal output, asks in this room, or 
   await expect(input).toBeFocused()
   await expect(input).toContainText('also check the logs')
   await expect(list.getByTestId('command-box-context')).toBeVisible()
-  await expect(options.first()).toContainText(`Send to ${chat.label}`)
+  await expect(options.filter({ hasText: `Send to ${chat.label}` })).toBeVisible()
   if (process.env.COMMAND_BOX_WIDE_SHOT) {
     await orcaPage.screenshot({ path: process.env.COMMAND_BOX_WIDE_SHOT })
   }
