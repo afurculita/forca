@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { syncClaudeProfileSettings } from '../claude-profile-settings'
 import { mergeRuleList } from './claude-profile-permission-rules'
+import { withBlockedClaudeTools as blocked } from './claude-profile-blocked-tools'
 
 let dir = ''
 let source = ''
@@ -31,7 +32,7 @@ describe('syncing permission rules into a profile', () => {
     write(target, allow(['Read', 'Bash(ls)']))
     write(source, allow(['Read', 'Edit']))
     expect(sync()).toBe('synced')
-    expect(read(target)).toEqual(allow(['Read', 'Edit', 'Bash(ls)']))
+    expect(read(target)).toEqual(blocked(allow(['Read', 'Edit', 'Bash(ls)'])))
   })
 
   it('removes a rule the default home removed and keeps profile-only rules', () => {
@@ -40,7 +41,7 @@ describe('syncing permission rules into a profile', () => {
     write(target, allow(['Read', 'Edit', 'Bash(ls)']))
     write(source, allow(['Edit']))
     sync()
-    expect(read(target)).toEqual(allow(['Edit', 'Bash(ls)']))
+    expect(read(target)).toEqual(blocked(allow(['Edit', 'Bash(ls)'])))
   })
 
   it('keeps a rule removed in the profile removed when the default home changes another', () => {
@@ -49,14 +50,14 @@ describe('syncing permission rules into a profile', () => {
     write(target, allow(['Edit']))
     write(source, allow(['Read', 'Edit', 'Write']))
     sync()
-    expect(read(target)).toEqual(allow(['Edit', 'Write']))
+    expect(read(target)).toEqual(blocked(allow(['Edit', 'Write'])))
   })
 
   it('takes the default lists plus profile-only rules on the first sync', () => {
     write(target, { model: 'haiku', ...allow(['Bash(ls)', 'Read']) })
     write(source, allow(['Read', 'Edit']))
     sync()
-    expect(read(target)).toEqual(allow(['Read', 'Edit', 'Bash(ls)']))
+    expect(read(target)).toEqual(blocked(allow(['Read', 'Edit', 'Bash(ls)'])))
   })
 
   it('treats a record from before stored rules like a first sync', () => {
@@ -66,7 +67,7 @@ describe('syncing permission rules into a profile', () => {
     write(target, allow(['Old', 'Bash(ls)']))
     write(source, allow(['Read', 'Edit']))
     sync()
-    expect(read(target)).toEqual(allow(['Read', 'Edit', 'Old', 'Bash(ls)']))
+    expect(read(target)).toEqual(blocked(allow(['Read', 'Edit', 'Old', 'Bash(ls)'])))
   })
 
   it('merges every rule list and lets the default home win other fields', () => {
@@ -79,14 +80,16 @@ describe('syncing permission rules into a profile', () => {
       permissions: { deny: ['Bash(rm)'], additionalDirectories: ['/tmp'], defaultMode: 'auto' }
     })
     sync()
-    expect(read(target)).toEqual({
-      permissions: {
-        deny: ['Bash(rm)', 'Bash(sudo)'],
-        additionalDirectories: ['/tmp'],
-        defaultMode: 'auto',
-        ask: ['Write']
-      }
-    })
+    expect(read(target)).toEqual(
+      blocked({
+        permissions: {
+          deny: ['Bash(rm)', 'Bash(sudo)'],
+          additionalDirectories: ['/tmp'],
+          defaultMode: 'auto',
+          ask: ['Write']
+        }
+      })
+    )
   })
 
   it('drops duplicates and puts the default home’s order first', () => {
@@ -95,7 +98,7 @@ describe('syncing permission rules into a profile', () => {
     write(target, allow(['Bash(ls)', 'Bash(ls)', 'Read']))
     write(source, allow(['Edit', 'Read', 'Edit']))
     sync()
-    expect(read(target)).toEqual(allow(['Edit', 'Read', 'Bash(ls)']))
+    expect(read(target)).toEqual(blocked(allow(['Edit', 'Read', 'Bash(ls)'])))
   })
 
   it('leaves the profile copy alone when the default home did not change permissions', () => {
@@ -104,7 +107,7 @@ describe('syncing permission rules into a profile', () => {
     write(target, { model: 'opus', ...allow(['Bash(ls)', 'Read']) })
     write(source, { model: 'sonnet', ...allow(['Read']) })
     sync()
-    expect(read(target)).toEqual({ model: 'sonnet', ...allow(['Bash(ls)', 'Read']) })
+    expect(read(target)).toEqual(blocked({ model: 'sonnet', ...allow(['Bash(ls)', 'Read']) }))
   })
 
   it('keeps profile-only rules when the default home drops its permissions', () => {
@@ -113,7 +116,7 @@ describe('syncing permission rules into a profile', () => {
     write(target, { model: 'opus', ...allow(['Read', 'Bash(ls)']) })
     write(source, { model: 'opus' })
     sync()
-    expect(read(target)).toEqual({ model: 'opus', ...allow(['Bash(ls)']) })
+    expect(read(target)).toEqual(blocked({ model: 'opus', ...allow(['Bash(ls)']) }))
   })
 
   it('falls back to the default home’s value for a malformed list, without throwing', () => {
@@ -122,17 +125,17 @@ describe('syncing permission rules into a profile', () => {
     write(target, allow(['Read', 'Bash(ls)']))
     write(source, allow('Read'))
     expect(() => sync()).not.toThrow()
-    expect(read(target)).toEqual(allow('Read'))
+    expect(read(target)).toEqual(blocked(allow('Read')))
 
     write(target, allow(['Read', 7]))
     write(source, allow(['Edit']))
     sync()
-    expect(read(target)).toEqual(allow(['Edit']))
+    expect(read(target)).toEqual(blocked(allow(['Edit'])))
 
     write(target, { permissions: ['Read'] })
     write(source, allow(['Write']))
     sync()
-    expect(read(target)).toEqual(allow(['Write']))
+    expect(read(target)).toEqual(blocked(allow(['Write'])))
   })
 
   it('stores the synced rules in the record and only digests for other keys', () => {

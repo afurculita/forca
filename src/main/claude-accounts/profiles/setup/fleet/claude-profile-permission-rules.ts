@@ -1,4 +1,5 @@
 import type { ClaudeProfileRead } from '../../claude-profile-paths'
+import { withBlockedClaudeTools } from './claude-profile-blocked-tools'
 
 // Forca fork: when the default home changes `permissions`, merge its rule lists into the profile
 // copy instead of replacing them, so "always allow" rules Claude saved in the profile survive.
@@ -119,8 +120,23 @@ function syncedRules(lastSync: SettingsRead): RuleLists | undefined {
   return isObject(stored) ? readRuleLists(stored) : undefined
 }
 
-/** Runs upstream's merge, then merges the `permissions` rule lists when the default home changed them. */
+/**
+ * Runs upstream's merge, then merges the `permissions` rule lists when the default home changed
+ * them. The result always denies Claude's own publishing tools (claude-profile-blocked-tools.ts).
+ */
 export function mergeSettingsKeepingProfileRules(
+  mergeSettings: MergeSettings,
+  defaults: SettingsObject,
+  digests: Record<string, string>,
+  current: SettingsRead,
+  lastSync: SettingsRead
+): SettingsObject {
+  return withBlockedClaudeTools(
+    mergeKeepingProfileRules(mergeSettings, defaults, digests, current, lastSync)
+  )
+}
+
+function mergeKeepingProfileRules(
   mergeSettings: MergeSettings,
   defaults: SettingsObject,
   digests: Record<string, string>,

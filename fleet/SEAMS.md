@@ -623,11 +623,12 @@ from the stack. New files they add (`claude-saved-permissions.ts`,
 Each Claude account's `settings.json` takes the user's `~/.claude/settings.json` per top-level key
 before a launch. For `permissions`, the fork merges the rule lists instead of replacing them, so
 rules Claude saved in the account copy survive. The logic is in
-`src/main/claude-accounts/profiles/setup/fleet/`.
+`src/main/claude-accounts/profiles/setup/fleet/`. Every synced profile also denies Claude's own publishing tools (Artifact tools and the claude.ai Claude Docs connector), so chats share pages only as Forca Artifacts (`claude-profile-blocked-tools.ts`).
 
 | Upstream file                                                        | Our change                                                                                                                                                                                                                                                       | If it conflicts                                                                                                                                                                                                 |
 | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/main/claude-accounts/profiles/setup/claude-profile-settings.ts` | `mergeSettingsKeepingProfileRules(mergeSettings, …)` (from `./fleet/claude-profile-permission-rules`) in place of the plain `mergeSettings(…)` call; the sync record is `withSyncedRules(digests, defaults)` instead of `digests` (in the compare and the write) | Wrap upstream's merge call again and pass the record through `withSyncedRules`, with the import. If upstream changes the record format or `mergeSettings`' arguments, fix `claude-profile-permission-rules.ts`. |
+| `src/main/claude-accounts/profiles/setup/claude-profile-settings.test.ts` | Three expected profile files are wrapped in `withBlockedClaudeTools(…)` (from `./fleet/claude-profile-blocked-tools`), because every synced profile also denies Claude's publishing tools | If upstream changes these tests, wrap the expected profile file again. If a new upstream test compares a whole synced profile file, wrap it too. |
 
 ## Session recap: what a chat did, at a glance
 
