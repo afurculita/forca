@@ -9,6 +9,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
@@ -31,6 +32,7 @@ import {
   pickCommandBoxModel,
   useCommandBoxModel
 } from '../command-box/command-box-model-pick'
+import { makeCommandBoxModelDefault } from '../command-box/command-box-model-default'
 
 type RunLaunch = (row: NewTabAgentMenuRow, draft?: AgentPickerDraft) => boolean | Promise<boolean>
 
@@ -65,6 +67,9 @@ export function StartBoxAgentChip({
   const entry = commandBox ? entries.find((item) => item.agent === current.agent) : undefined
   const models = entry ? commandBoxModelChoices(entry) : []
   const shownModel = entry && models.length > 0 ? commandBoxModelFor(entry, pick) : null
+  // "Make default" shows only when this task's model is not already the one new tasks get.
+  const defaultModel = entry ? commandBoxModelFor(entry, null) : null
+  const canMakeDefault = shownModel !== null && shownModel.id !== defaultModel?.id
   const launch: RunLaunch = (row, draft) => {
     const started = runLaunch(row, draft)
     if (started !== false) {
@@ -131,6 +136,17 @@ export function StartBoxAgentChip({
                 </DropdownMenuRadioItem>
               ))}
             </DropdownMenuRadioGroup>
+            {canMakeDefault ? (
+              <DropdownMenuItem
+                {...{ [START_BOX_NO_PICK_ATTR]: '' }}
+                data-testid="start-box-model-make-default"
+                onSelect={() => void makeCommandBoxModelDefault(current.agent, shownModel.id)}
+              >
+                {t('fleet.commandBox.makeDefault', 'Make {{model}} the default', {
+                  model: shownModel.label
+                })}
+              </DropdownMenuItem>
+            ) : null}
             <DropdownMenuSeparator />
           </>
         ) : null}

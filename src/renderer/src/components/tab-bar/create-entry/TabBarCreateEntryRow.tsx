@@ -28,6 +28,7 @@ import { BrowserFavicon } from '@/components/browser-pane/describe-page/browser-
 import { AgentLaunchSetupButton } from '../../agent/AgentLaunchSetupButton'
 import type { AgentPickerDraft } from '../../../../../shared/agent-launch/picker/agent-launch-picker'
 import { askAgentPresentation, isAskAgentOption } from '@/fleet/new-tab/ask-agent-rows'
+import { setupAgentOption } from '@/fleet/new-tab/ask-agent-setup'
 import { useAgentSetupInline } from '@/fleet/start-box/agent-setup-inline'
 import { commandBoxPresentation } from '@/fleet/command-box/command-box-entry-row'
 
@@ -123,7 +124,8 @@ export function EntryActionRow({
 }): React.JSX.Element {
   const t = useTranslate()
   const presentation = getActionPresentation(option, labelOverride, t)
-  const agentOption = option.kind === 'agent' ? option.option : null
+  // Forca fork: a command box "Ask" row has the agent row's launch panel too (FOR-469).
+  const agentOption = setupAgentOption(option)?.option ?? null
   const launchDisabled = rowDisabled || (!!agentOption && tabAgentLaunchOptionDisabled(agentOption))
   const setupEntry = onUseAgent ? agentOption?.pickerEntry : undefined
   const buttonRef = useRef<HTMLButtonElement>(null)

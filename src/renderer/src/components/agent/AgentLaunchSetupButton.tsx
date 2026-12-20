@@ -2,6 +2,7 @@ import { useState, type ReactElement } from 'react'
 import { AgentLaunchSetupSubmenu } from './AgentLaunchSetupSubmenu'
 import { useTranslate } from '@/i18n/use-translate'
 import { AgentLaunchCard, preloadAgentLaunchPrompt } from './AgentLaunchCard'
+import { fillAgentLaunchPrompt } from '@/fleet/new-tab/ask-agent-setup'
 import type {
   AgentPickerDraft,
   AgentPickerEntry,
@@ -61,6 +62,8 @@ export function AgentLaunchSetupButton({
   const changeOpen = (next: boolean) => {
     if (next) {
       setup.activate()
+      // Forca fork: an "Ask" row's panel opens with the typed task as its prompt (FOR-469).
+      fillAgentLaunchPrompt(entry, seed?.prompt)
     }
     if (controlledOpen === undefined) {
       setOpen(next)

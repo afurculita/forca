@@ -15,6 +15,7 @@ import {
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import {
   commandBoxModelChoices,
+  commandBoxModelFor,
   commandBoxPickFor,
   useCommandBoxModel,
   type CommandBoxModelPick
@@ -44,17 +45,19 @@ function askAgentOptions(
       }
       // The command box's chip can pick this agent's model for the next send (FOR-467).
       const model = commandBoxPickFor(entry.agent, pick)
+      // The row's › panel ticks the model the chip shows, even when none was picked (FOR-469).
+      const shown = model ?? commandBoxModelFor(entry, pick)?.id
+      const base = agentPickerDraft(entry)
       const configured = configuredAgentPickerLaunchOption(
         option,
-        { ...agentPickerDraft(entry), prompt, ...(model ? { choices: { model } } : {}) },
+        { ...base, prompt, ...(shown ? { choices: { ...base.choices, model: shown } } : {}) },
         terminalPending
       )
-      // No pickerEntry: the row's › setup panel would launch with its own empty prompt.
+      // The › panel opens with the typed text as its prompt (fillAgentLaunchPrompt, FOR-469).
       return [
         {
           ...configured,
           id: `${ASK_ID_PREFIX}${option.agent}`,
-          pickerEntry: undefined,
           ...(model ? { preset: { model } } : {})
         }
       ]

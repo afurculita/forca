@@ -59,8 +59,8 @@ describe('withAskAgentRows', () => {
   it('launches each Ask row with the typed text as the first prompt', () => {
     const [first] = askRows(withAskAgentRows([], ENTRIES, 'fix the cookie path', false, 'search'))
     expect(first?.kind === 'agent' && first.option.setup?.prompt).toBe('fix the cookie path')
-    // Without a picker entry, the row's setup panel cannot relaunch with an empty prompt.
-    expect(first?.kind === 'agent' && first.option.pickerEntry).toBeUndefined()
+    // The row keeps its › launch panel; that panel opens with the typed text (FOR-469).
+    expect(first?.kind === 'agent' && first.option.pickerEntry?.agent).toBe('claude')
   })
 
   it('keeps files, tabs and URLs first for a single word', () => {

@@ -3,6 +3,7 @@ import { cn } from '@/lib/class-names'
 import { agentResultSetupOption } from './tab-agent-launch-options'
 import { getActiveOptionId, type ActiveOption } from './tab-create-entry-active-option'
 import type { TabEntryOption } from './tab-create-entry-classifier'
+import { setupAgentOption } from '@/fleet/new-tab/ask-agent-setup'
 import {
   EntryActionRow,
   EntryStatusRow,
@@ -69,30 +70,34 @@ export function TabBarCreateEntryResults({
           role={activeOptions.length > 0 ? 'listbox' : undefined}
         >
           {activeOptions.length > 0 ? (
-            activeOptions.map((option, index) => (
-              <EntryActionRow
-                key={getActiveOptionId(option)}
-                id={resultOptionDomId(index)}
-                option={option}
-                selected={index === activeSelectedIndex}
-                setupOpen={setupSubmenu.openId === getActiveOptionId(option)}
-                onSetupOpenChange={(open) => setupSubmenu.change(getActiveOptionId(option), open)}
-                onHover={() => setupSubmenu.hover(getActiveOptionId(option))}
-                onUseAgent={
-                  option.kind === 'agent' && option.option.pickerEntry
-                    ? (draft) =>
-                        onSubmitOption(agentResultSetupOption(option, draft, terminalPending))
-                    : undefined
-                }
-                terminalPending={terminalPending}
-                disabled={disabled || pending}
-                loading={pending && index === activeSelectedIndex}
-                onClick={() => {
-                  onClearSelectionGuidance()
-                  onSubmitOption(option)
-                }}
-              />
-            ))
+            activeOptions.map((option, index) => {
+              // Forca fork: the command box's "Ask" rows open the same launch panel (FOR-469).
+              const setupAgent = setupAgentOption(option)
+              return (
+                <EntryActionRow
+                  key={getActiveOptionId(option)}
+                  id={resultOptionDomId(index)}
+                  option={option}
+                  selected={index === activeSelectedIndex}
+                  setupOpen={setupSubmenu.openId === getActiveOptionId(option)}
+                  onSetupOpenChange={(open) => setupSubmenu.change(getActiveOptionId(option), open)}
+                  onHover={() => setupSubmenu.hover(getActiveOptionId(option))}
+                  onUseAgent={
+                    setupAgent?.option.pickerEntry
+                      ? (draft) =>
+                          onSubmitOption(agentResultSetupOption(setupAgent, draft, terminalPending))
+                      : undefined
+                  }
+                  terminalPending={terminalPending}
+                  disabled={disabled || pending}
+                  loading={pending && index === activeSelectedIndex}
+                  onClick={() => {
+                    onClearSelectionGuidance()
+                    onSubmitOption(option)
+                  }}
+                />
+              )
+            })
           ) : (
             <EntryStatusRow loading={statusLoading} message={statusMessage} />
           )}

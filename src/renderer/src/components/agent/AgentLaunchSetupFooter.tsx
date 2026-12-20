@@ -8,6 +8,7 @@ import type {
 import type { AgentPickerEdit } from '../../../../shared/agent-launch/picker/agent-launch-picker-edits'
 import { AgentLaunchSetupPermission } from './AgentLaunchSetupPermission'
 import { AgentLaunchEffortColumn } from './AgentLaunchEffortColumn'
+import { LaunchOptionTips } from '@/fleet/new-tab/ask-agent-setup'
 import type {
   AgentPickerDraft,
   AgentPickerEntry
@@ -164,6 +165,8 @@ function AgentLaunchSetupOptionBar({
           onAction={() => {}}
         />
       </div>
+      {/* Forca fork: what effort and Fast do (FOR-469). */}
+      <LaunchOptionTips optionRows={optionRows} />
     </div>
   )
 }

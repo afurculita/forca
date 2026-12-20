@@ -279,7 +279,7 @@ test('start box: an agent’s options open inside the list and launch the chosen
     .filter({ hasText: /Sonnet/ })
     .first()
     .click()
-  await panel.getByRole('button', { name: 'Launch chat' }).first().click()
+  await panel.getByRole('button', { name: 'Launch in chat' }).first().click()
   const box = orcaPage.getByTestId('sidebar-start-box')
   await expect(box).toHaveAttribute('aria-expanded', 'false', T)
   await expect.poll(tabCount, T).toBe(before + 1)

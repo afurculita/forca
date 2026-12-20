@@ -39277,7 +39277,7 @@
       "delete": "Delete {{keyword}}",
       "settings": {
         "title": "Command box",
-        "description": "The ⌘T box in the sidebar: / commands, @ mentions, # tasks, ! run, = sums, and web keywords.",
+        "description": "The ⌘T box in the sidebar: / commands, @ mentions, # tasks, ! run, = calc, and web keywords.",
         "shortcuts": "Search shortcuts",
         "shortcutsDescription": "Type a keyword and a space to search a site, like \"gh react\". A shortcut can belong to one space; there it wins over one with the same keyword.",
         "searchKeyword": "keyword",
@@ -39317,7 +39317,7 @@
       "sigil": {
         "commands": "commands",
         "run": "run",
-        "sum": "sum",
+        "sum": "calc",
         "tasks": "tasks",
         "web": "web"
       },
@@ -39333,7 +39333,9 @@
         "open": "Wide box (⌘J)"
       },
       "modelForTask": "Model for this task",
-      "modelCommand": "Pick the model for this task"
+      "modelCommand": "Pick the model for this task",
+      "makeDefault": "Make {{model}} the default",
+      "makeDefaultFailed": "Could not save the default model."
     },
     "devPill": {
       "building": "building…",
@@ -39420,6 +39422,12 @@
       "verbLink": "link",
       "verbCopyLink": "copy link",
       "verbUrl": "url"
+    },
+    "launchPanel": {
+      "launchInChat": "Launch in chat",
+      "launchInTerminal": "Launch in terminal",
+      "effortTip": "Effort: how long the model thinks before it answers. Default lets the agent choose.",
+      "fastTip": "Fast: quicker replies from the same model, at a higher cost."
     }
   },
   "projectSetup": {

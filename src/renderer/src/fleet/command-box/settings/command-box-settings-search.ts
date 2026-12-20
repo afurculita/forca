@@ -16,7 +16,7 @@ export const getCommandBoxSettingsTitle = (t: Translate = translate): string =>
 export const getCommandBoxSettingsDescription = (t: Translate = translate): string =>
   t(
     'fleet.commandBox.settings.description',
-    'The ⌘T box in the sidebar: / commands, @ mentions, # tasks, ! run, = sums, and web keywords.'
+    'The ⌘T box in the sidebar: / commands, @ mentions, # tasks, ! run, = calc, and web keywords.'
   )
 
 export const getCommandBoxSettingsEntriesByKey = createLocalizedCatalog(

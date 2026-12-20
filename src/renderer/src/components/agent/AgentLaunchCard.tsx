@@ -25,6 +25,8 @@ import {
 import { AgentLaunchModelButton } from './AgentLaunchModelButton'
 import { agentSurfaceName } from './AgentLaunchPickerTriggerLabel'
 import { terminalPendingLabel } from './launch-menu/new-tab-agent-menu-model'
+import { cn } from '@/lib/class-names'
+import { useInlineLaunchButtons } from '@/fleet/new-tab/ask-agent-setup'
 
 const loadPromptComposer = () => import('./AgentLaunchPromptComposer')
 const AgentLaunchPromptComposer = lazy(() =>
@@ -51,14 +53,19 @@ function AgentLaunchSurfaceButtons({
   const t = useTranslate()
   const platform = getShortcutPlatform()
   const sendShortcut = useAppStoreKey('settings', nativeChatSendShortcut)
+  // Forca fork: full names on full-width buttons in the narrow Start box (FOR-469).
+  const inline = useInlineLaunchButtons()
   return (
-    <div className="ml-auto flex max-w-full flex-wrap justify-end gap-1">
+    <div
+      className={cn('ml-auto flex max-w-full flex-wrap justify-end gap-1', inline?.rowClassName)}
+    >
       {agentPickerButtonOrder(entry).map((surface) => {
         const primary = surface === entry.defaultSurface
         const name =
-          surface === 'chat'
+          inline?.name(surface) ??
+          (surface === 'chat'
             ? t('agentPicker.launchChat', 'Launch chat')
-            : t('agentPicker.launchTerminal', 'Launch terminal')
+            : t('agentPicker.launchTerminal', 'Launch terminal'))
         const blocked = surface === 'terminal' && terminalBlocked
         const sends = primary ? 'send' : 'alternate'
         const binding = NATIVE_CHAT_SEND_BINDINGS[sendShortcut][sends]
@@ -72,9 +79,10 @@ function AgentLaunchSurfaceButtons({
             aria-description={blocked ? terminalPendingLabel(t) : undefined}
             disabled={disabled || blocked}
             variant={primary ? 'default' : 'ghost-muted'}
+            className={inline?.buttonClassName}
             onClick={() => onLaunch(surface)}
           >
-            {primary ? name : agentSurfaceName(surface, t)}
+            {primary || inline ? name : agentSurfaceName(surface, t)}
             <span aria-hidden="true">
               <ShortcutKeyCombo
                 keys={getNativeChatSendShortcutKeys(sendShortcut, sends)}
