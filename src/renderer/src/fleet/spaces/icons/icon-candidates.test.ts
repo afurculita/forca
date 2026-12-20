@@ -46,6 +46,27 @@ describe('rankIconFiles', () => {
     )
     expect(rankIconFiles(['static/images/logo.png', 'static/logo.png'])[0]).toBe('static/logo.png')
   })
+
+  it('ranks an Xcode app icon by its folder, not its name, with dark and tinted variants last', () => {
+    const set = 'ios/App/Images.xcassets/AppIcon.appiconset'
+    expect(
+      rankIconFiles([
+        `${set}/ios-dark.png`,
+        `${set}/ios-tinted.png`,
+        `${set}/ios-light.png`,
+        `${set}/Contents.json`,
+        'web/public/favicon.svg'
+      ])
+    ).toEqual([
+      `${set}/ios-light.png`,
+      'web/public/favicon.svg',
+      `${set}/ios-dark.png`,
+      `${set}/ios-tinted.png`
+    ])
+    expect(rankIconFiles(['android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png'])).toHaveLength(
+      1
+    )
+  })
 })
 
 describe('homepage parsing', () => {
@@ -162,6 +183,31 @@ describe('findProjectIcons', () => {
       ['ai-emoji', 'podcasts']
     ])
     expect(askedGitHub).toBe(false)
+  })
+
+  it('looks inside sub-projects and app icon sets, offering one logo per folder', async () => {
+    const appIcons = 'native/ios/App/Images.xcassets/AppIcon.appiconset'
+    const found = await findProjectIcons(
+      fakeProject({
+        'README.md': '# x',
+        'web/package.json': '{}',
+        'web/public/assets/logo.svg': 'image',
+        'web/public/icon-512.png': 'image',
+        'web/public/favicon.svg': 'image',
+        'native/ios/Pods/Images.xcassets/AppIcon.appiconset/icon.png': 'image',
+        'native/ios/App.xcodeproj/project.pbxproj': '',
+        [`${appIcons}/ios-light.png`]: 'image',
+        [`${appIcons}/ios-dark.png`]: 'image',
+        'docs/logos/logo.svg': 'image',
+        'node_modules/x/logo.svg': 'image'
+      })
+    )
+    expect(found.suggestions.map((s) => [s.kind, s.detail])).toEqual([
+      ['logo', 'web/public/assets/logo.svg'],
+      ['logo', `${appIcons}/ios-light.png`],
+      ['logo', 'web/public/icon-512.png'],
+      ['ai-icon', 'web app']
+    ])
   })
 
   it('falls back to the README website, then the avatar; a failed model call is reported, not thrown', async () => {

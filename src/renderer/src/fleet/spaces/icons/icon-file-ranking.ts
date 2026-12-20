@@ -4,6 +4,7 @@
 export const ICON_SCAN_DIRS = [
   '',
   'public',
+  'public/assets',
   'public/images',
   'public/img',
   'assets',
@@ -20,9 +21,72 @@ export const ICON_SCAN_DIRS = [
   'app',
   'src-tauri/icons',
   'branding',
+  'android/app/src/main/res/mipmap-xxxhdpi',
   'docs',
   '.github'
 ] as const
+
+/**
+ * Folders looked at inside each sub-project: a top-level folder like web/ or native/, or a folder
+ * under apps/ or packages/. Many projects keep their site and their phone app one level down.
+ */
+export const SUBPROJECT_SCAN_DIRS = [
+  '',
+  'public',
+  'public/assets',
+  'public/images',
+  'assets',
+  'assets/images',
+  'static',
+  'src/assets',
+  'resources',
+  'resources/build',
+  'src-tauri/icons',
+  'android/app/src/main/res/mipmap-xxxhdpi'
+] as const
+
+/** Folders whose sub-folders are each a sub-project. */
+export const MONOREPO_DIRS = new Set(['apps', 'packages', 'projects', 'services'])
+
+/** Top-level folders that never hold a sub-project's logo. */
+const NOT_SUBPROJECTS = new Set([
+  'node_modules',
+  'doc',
+  'test',
+  'tests',
+  '__tests__',
+  'e2e',
+  'scripts',
+  'vendor',
+  'dist',
+  'out',
+  'target',
+  'coverage',
+  'tmp',
+  'examples',
+  'fixtures',
+  'pods',
+  'deriveddata'
+])
+
+/** Root folders the root scan already covers, so they are not looked at again as sub-projects. */
+const ROOT_SCANNED = new Set(ICON_SCAN_DIRS.map((dir) => dir.split('/')[0]))
+
+/** Whether a top-level folder could be a sub-project with its own logo. */
+export function isProjectFolder(name: string): boolean {
+  return isXcodeTargetFolder(name) && !ROOT_SCANNED.has(name.toLowerCase())
+}
+
+/** Whether a folder could be an Xcode target holding an asset catalog (Capacitor's is ios/App). */
+export function isXcodeTargetFolder(name: string): boolean {
+  const lower = name.toLowerCase()
+  return (
+    !name.startsWith('.') &&
+    !NOT_SUBPROJECTS.has(lower) &&
+    lower !== 'build' &&
+    !/\.(xcodeproj|xcworkspace)$/.test(lower)
+  )
+}
 
 const EXTENSION_SCORE: Record<string, number> = {
   svg: 8,
@@ -72,8 +136,12 @@ const PENALTY_WORDS = new Set([
   'small',
   'tiny',
   'mask',
-  'outline'
+  'outline',
+  'tinted'
 ])
+
+/** App icon set variants that are not the normal icon. */
+const APP_ICON_VARIANTS = new Set(['dark', 'tinted', 'mono', 'monochrome'])
 
 function stemScore(stem: string): number | null {
   if (stem === 'logo' || stem === 'logomark' || stem === 'mark') {
@@ -81,6 +149,9 @@ function stemScore(stem: string): number | null {
   }
   if (stem === 'icon' || stem === 'app-icon' || stem === 'appicon' || stem === 'app_icon') {
     return 92
+  }
+  if (stem === 'ic_launcher' || stem === 'ic_launcher_round') {
+    return 88
   }
   if (stem === 'apple-touch-icon' || stem.startsWith('apple-touch-icon')) {
     return 80
@@ -109,6 +180,30 @@ function sizeBonus(stem: string): number {
   return pixels >= 128 ? 6 : pixels >= 64 ? 3 : -3
 }
 
+/** A folder's score; a sub-project's folder (web/public) scores like the root one (public). */
+function dirScore(dir: string): number {
+  const exact = DIR_SCORE[dir]
+  if (exact !== undefined) {
+    return exact
+  }
+  let best: string | null = null
+  for (const key of Object.keys(DIR_SCORE)) {
+    if (key && dir.endsWith(`/${key}`) && (!best || key.length > best.length)) {
+      best = key
+    }
+  }
+  return best ? (DIR_SCORE[best] ?? 0) : 0
+}
+
+/** An image in an Xcode app icon set is the app's real icon, whatever the file is called. */
+function appIconScore(stem: string, extension: string): number | null {
+  if (extension !== 'png') {
+    return null
+  }
+  const variant = stem.split(/[-_.@\s]+/).some((word) => APP_ICON_VARIANTS.has(word))
+  return 98 + EXTENSION_SCORE.png + sizeBonus(stem) - (variant ? 30 : 0)
+}
+
 /** A score for a relative path, or null when it is not a logo or icon file. */
 export function iconFileScore(relativePath: string): number | null {
   const slash = relativePath.lastIndexOf('/')
@@ -125,12 +220,15 @@ export function iconFileScore(relativePath: string): number | null {
     return null
   }
   const stem = fileName.slice(0, dot)
+  if (dir.endsWith('.appiconset')) {
+    return appIconScore(stem, extension)
+  }
   const base = stemScore(stem)
   if (base === null) {
     return null
   }
   const penalty = stem.split(/[-_.@\s]+/).some((word) => PENALTY_WORDS.has(word)) ? 30 : 0
-  const score = base + extensionScore + (DIR_SCORE[dir] ?? 0) + sizeBonus(stem) - penalty
+  const score = base + extensionScore + dirScore(dir) + sizeBonus(stem) - penalty
   return score >= 40 ? score : null
 }
 
