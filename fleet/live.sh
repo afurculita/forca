@@ -73,6 +73,9 @@ export ORCA_DEV_KEEP_TERMINALS=1
 export ORCA_CLOUD_API_URL="${ORCA_CLOUD_API_URL:-https://fleet-orca.tailfdcb79.ts.net:8443}"
 export ORCA_CLOUD_CLIENT_ID="${ORCA_CLOUD_CLIENT_ID:-forca-desktop}"
 export ORCA_RELAY_URL="${ORCA_RELAY_URL:-https://relay.fork.works}"
+# Artifacts (orca artifacts share, the Share button) go to our own server, fleet/artifacts-server;
+# Orca's share.onorca.dev does not accept our sign-in.
+export ORCA_ARTIFACTS_API_URL="${ORCA_ARTIFACTS_API_URL:-https://share.fork.works}"
 # The Dock name, and the dev app bundle's folder name (out/electron-dev/<hash>/<name>.app):
 # Forca once it is the only Forca (fleet/live-cutover.sh), Forca Dev next to the installed app.
 if [ "${FORCA_LIVE_ONLY:-}" = 1 ]; then
