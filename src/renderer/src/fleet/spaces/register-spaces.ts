@@ -14,6 +14,8 @@ import { takeForcaUrls } from '../forca-url/take-forca-urls'
 import { setSettingsTabOpener, setTasksTabOpener } from '../forca-url/page-tab/settings-tab-port'
 import { openRailPageAsTab } from '../forca-url/page-tab/open-page-tab'
 import { openSettingsTab } from '../forca-url/page-tab/settings-tab'
+import { setPlaceHistoryStepper } from '../forca-url/history/place-history-port'
+import { canStepPlaces, registerPlaceHistory, stepPlaces } from '../forca-url/history/place-history'
 import { publishTrayDigest } from '../tray/tray-digest-publish'
 
 /** What a swipe over the sidebar does: slide while it moves, change space when it lands. */
@@ -87,6 +89,8 @@ export function registerFleetSpaces(): () => void {
     // Settings opens as one tab in the workspace on screen (FOR-429).
     setSettingsTabOpener(openSettingsTab),
     setTasksTabOpener(() => openRailPageAsTab('tasks')),
+    setPlaceHistoryStepper({ step: stepPlaces, canStep: canStepPlaces }),
+    registerPlaceHistory(),
     // The menu bar menu's "Needs you" list and its clicks.
     publishTrayDigest(),
     personalOnFirstRun(),

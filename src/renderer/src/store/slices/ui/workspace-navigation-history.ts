@@ -17,6 +17,11 @@ import {
 } from './automations-page-location'
 import type { WindowOwnershipSnapshot as OwnershipSnap } from '../../../../../shared/window-ownership/window-claims'
 import { isLiveWorkspaceHistoryEntry } from './workspace-navigation-live-entry'
+// Forca fork (FOR-432): back and forward go through the places looked at first.
+import {
+  canStepPlaceHistory,
+  stepPlaceHistoryFirst
+} from '@/fleet/forca-url/history/place-history-port'
 
 // Why: bound per-session history growth; 50 keeps goBack/goForward's linear scans cheap yet is never hit in normal use.
 export const MAX_WORKSPACE_HISTORY = 50
@@ -266,11 +271,11 @@ export function rewindHistoryIndexPastView(
 }
 
 export function canGoBackWorktreeHistory(state: AppState, snap?: OwnershipSnap): boolean {
-  return findPrevLiveWorktreeHistoryIndex(state, snap) !== null
+  return canStepPlaceHistory(state, -1) || findPrevLiveWorktreeHistoryIndex(state, snap) !== null
 }
 
 export function canGoForwardWorktreeHistory(state: AppState, snap?: OwnershipSnap): boolean {
-  return findNextLiveWorktreeHistoryIndex(state, snap) !== null
+  return canStepPlaceHistory(state, 1) || findNextLiveWorktreeHistoryIndex(state, snap) !== null
 }
 
 export const createWorktreeNavHistorySlice: StateCreator<
@@ -285,8 +290,8 @@ export const createWorktreeNavHistorySlice: StateCreator<
 
   recordWorktreeVisit: (id) => set((s) => appendWorkspaceVisit(s, id) ?? s),
   recordViewVisit: (entry) => set((s) => appendHistoryEntry(s, entry)),
-  goBackWorktree: () => navigateToIndex(get, set, 'back'),
-  goForwardWorktree: () => navigateToIndex(get, set, 'forward')
+  goBackWorktree: () => stepPlaceHistoryFirst(-1) || navigateToIndex(get, set, 'back'),
+  goForwardWorktree: () => stepPlaceHistoryFirst(1) || navigateToIndex(get, set, 'forward')
 })
 
 function navigateToIndex(
