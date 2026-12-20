@@ -15,6 +15,7 @@
 # 4. Tells macOS that Forca Dev opens orca:// and web links, and that Forca.app no longer does.
 # 5. Moves the installed app aside as "/Applications/Forca Backup.app" (the daily update keeps it
 #    current), so the one Forca in Spotlight and the Dock is the live build's launcher, Forca.app.
+#    Nothing updates the backup after that (install.sh skips the Mac app); it can be deleted.
 # 6. Stops what is left of Forca Dev on orca-dev (its test terminals), so its app bundle is
 #    rebuilt with the link types, then starts it. Terminals the installed app kept running are
 #    handed over to it.
@@ -154,7 +155,11 @@ case "${1:-switch}" in
     else
       ln -sfn "$installed_app/Contents/Resources/bin/orca" "$cli_link"
     fi
-    [ -d "$installed_app" ] && "$lsregister" -f "$installed_app"
+    if [ ! -d "$installed_app" ]; then
+      say "done, but there is no Forca.app (the backup was deleted). Install one: fleet/install.sh mac"
+      exit 0
+    fi
+    "$lsregister" -f "$installed_app"
     open -a "$installed_app"
     say "done. In Forca.app: Forca menu → \"Make Forca Your Default Browser…\" if links should open there."
     ;;
