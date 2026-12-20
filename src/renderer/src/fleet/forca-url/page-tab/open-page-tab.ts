@@ -37,7 +37,7 @@ function findPageTab(worktreeId: string, url: string): { id: string; pageId: str
 const mounts = new Map<string, number>()
 const listeners = new Set<() => void>()
 
-function remountPageTab(pageId: string): void {
+export function remountPageTab(pageId: string): void {
   mounts.set(pageId, (mounts.get(pageId) ?? 0) + 1)
   for (const listener of listeners) {
     listener()

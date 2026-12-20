@@ -1373,5 +1373,10 @@ The menu bar (tray) menu says Forca, lists the chats that need you (a click open
 | `src/renderer/src/components/app-rail/app-rail-destinations.ts` | Imports; `activateRailDestination` returns after `openRailPageAsTab(id)`; `selectCurrentRailDestination` also names the page of the tab in front | Re-add; rail buttons open and light their page tabs. |
 | `src/renderer/src/components/sidebar/chrome/SidebarTaskNavButton.tsx` | Imports; lit by `useForcaPageShown('tasks')`; click tries `openRailPageAsTab('tasks')` first | Re-add. |
 | `src/renderer/src/components/sidebar/chrome/SidebarNav.tsx` | Imports; Automations and Skills lit by `useForcaPageShown`, clicks try `openRailPageAsTab` first | Re-add. |
-| `src/renderer/src/lib/app-commands/app-command-handlers.ts` | Import, and `view.tasks` tries `openRailPageAsTab('tasks')` first | Re-add. |
-| `src/renderer/src/hooks/app-commands/workspace-shortcut-ipc-bridge.ts` | Import, and `openTasksFromShortcut` tries `openRailPageAsTab('tasks')` first | Re-add. |
+| `src/renderer/src/store/slices/ui/ui-slice-task-actions.ts` | Import, and a bare `openTaskPage()` returns after `openTasksInTab()` (the port in `fleet/forca-url/page-tab/settings-tab-port.ts`) | Re-add; menus and shortcuts open Tasks as a tab. |
+
+## Back and forward by address (FOR-432, fleet/plans/forca-urls.md step 11)
+
+| Upstream file | Our change | If it conflicts |
+| --- | --- | --- |
+| `src/renderer/src/store/slices/ui/workspace-navigation-history.ts` | Import; `goBackWorktree` / `goForwardWorktree` try `stepPlaceHistoryFirst(±1)` first; `canGoBack/ForwardWorktreeHistory` also ask `canStepPlaceHistory` | Re-add; titlebar back and forward (and their keys and mouse buttons) go through the places looked at, then upstream's workspace history. |

@@ -5,11 +5,13 @@ import { currentChatRoomView, selectChatRoomTab } from './chat-room-actions'
 import { stepTabId, type ChatRoomView } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import {
-  EMPTY_ROOM_HISTORY,
-  stepRoomHistory,
-  visitRoomView,
-  type RoomHistory
-} from './room-history-model'
+  EMPTY_PLACE_HISTORY,
+  stepPlaceHistory,
+  visitPlace,
+  type Place,
+  type PlaceHistory
+} from '../forca-url/history/place-history-model'
+import { reopensFromAddress, tabAddress } from '../forca-url/history/place-history'
 import { roomRightPanes } from './room-right-panes'
 import { roomTabRows } from './room-tree-model'
 import { chatOpenTabIds, workspaceOwners, type ChatKey } from './tab-owner-model'
@@ -88,16 +90,29 @@ export function toggleFleetRoomView(): boolean {
   return true
 }
 
-/** Window only: each room's history of views looked at. */
-const histories = new Map<ChatKey, RoomHistory>()
+/**
+ * Window only: each room's history of views looked at, with each view's address (FOR-432), so a
+ * view closed since opens again from it.
+ */
+const histories = new Map<ChatKey, PlaceHistory>()
 
-// Runs only when the panes or the workspace on screen change (registerRoomHistory's keys).
+function shownPlace(state: AppState, view: ChatRoomView): Place | null {
+  const tabId = shownInRoom(state, view)
+  const tab = tabId
+    ? state.unifiedTabsByWorktree[view.worktreeId]?.find((entry) => entry.id === tabId)
+    : undefined
+  return tab
+    ? { worktreeId: view.worktreeId, tabId: tab.id, url: tabAddress(state, view.worktreeId, tab) }
+    : null
+}
+
+// Runs only when the panes, the workspace or a page's address change (registerRoomHistory's keys).
 function recordShownView(): void {
   const state = useAppStore.getState()
   const view = state.activeWorktreeId ? currentChatRoomView(state.activeWorktreeId) : null
-  const shown = view ? shownInRoom(state, view) : null
+  const shown = view ? shownPlace(state, view) : null
   if (view && shown) {
-    histories.set(view.chat, visitRoomView(histories.get(view.chat) ?? EMPTY_ROOM_HISTORY, shown))
+    histories.set(view.chat, visitPlace(histories.get(view.chat) ?? EMPTY_PLACE_HISTORY, shown))
   }
 }
 
@@ -108,24 +123,40 @@ export function stepFleetRoomHistory(direction: 1 | -1): boolean {
     return false
   }
   const state = useAppStore.getState()
-  const shown = shownInRoom(state, view)
+  const shown = shownPlace(state, view)
   const live = liveTabIds(state, view.worktreeId)
-  const start = histories.get(view.chat) ?? EMPTY_ROOM_HISTORY
-  const step = stepRoomHistory(
-    shown ? visitRoomView(start, shown) : start,
+  const start = histories.get(view.chat) ?? EMPTY_PLACE_HISTORY
+  const step = stepPlaceHistory(
+    shown ? visitPlace(start, shown) : start,
     direction,
-    (id) => id !== shown && live.has(id)
+    (place) =>
+      place.tabId !== shown?.tabId && (live.has(place.tabId) || reopensFromAddress(place.url))
   )
   if (step) {
     histories.set(view.chat, step.history)
-    selectChatRoomTab(view.worktreeId, view.chatTabId, step.tabId)
+    goToRoomPlace(view, step.place, live)
   }
   return true
 }
 
+/** Shows a view still open in the room, or opens a closed one again from its address. */
+function goToRoomPlace(view: ChatRoomView, place: Place, live: Set<string>): void {
+  if (live.has(place.tabId)) {
+    selectChatRoomTab(view.worktreeId, view.chatTabId, place.tabId)
+  } else if (place.url) {
+    const url = place.url
+    void import('../forca-url/navigate-forca-url').then(({ navigateForcaUrl }) =>
+      navigateForcaUrl(url)
+    )
+  }
+}
+
 /** Starts recording what each room shows. */
 export function registerRoomHistory(): () => void {
-  return subscribeAppStoreKeys(['groupsByWorktree', 'activeWorktreeId'], recordShownView)
+  return subscribeAppStoreKeys(
+    ['groupsByWorktree', 'activeWorktreeId', 'browserTabsByWorktree'],
+    recordShownView
+  )
 }
 
 /**
