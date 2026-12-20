@@ -8,6 +8,7 @@ import {
 } from './authorize-flow.js'
 import { AUTHORIZE_PATH, renderAuthorizePage, renderMessagePage } from './authorize-page.js'
 import type { RelayAuthConfig } from './config.js'
+import { createOrcaTokenCheck, type OrcaProfile, type OrcaTokenCheck } from './orca-token.js'
 import {
   decodeCanonicalBase64,
   readRelayTokenRequest,
@@ -32,12 +33,33 @@ type AppDeps = {
   key: SigningKey
   store: SessionStore
   now?: () => number
+  /** Tests pass their own; by default built from ORCA_AUTH_URL and ALLOWED_EMAILS. */
+  orcaTokenCheck?: OrcaTokenCheck | null
 }
+
+// The profile the Mac and the Artifacts server read, the same shape for both kinds of caller.
+type CloudSummary = OrcaProfile
+
+// Who is calling: one of our own sessions, or an Orca account on the allowed list.
+type Caller = { subject: string; cloud: CloudSummary }
+
+// Our own tokens start with these (session-store.ts); they are never sent to Orca.
+const OWN_TOKEN_PREFIXES = ['fra_', 'frr_']
 
 export function createRelayAuthHandler(deps: AppDeps) {
   const { config, key, store } = deps
   const now = deps.now ?? Date.now
   const flow = new AuthorizeFlow(config.ownerPassword, now)
+  const orcaTokenCheck =
+    deps.orcaTokenCheck !== undefined
+      ? deps.orcaTokenCheck
+      : config.orcaAuthUrl
+        ? createOrcaTokenCheck({
+            orcaAuthUrl: config.orcaAuthUrl,
+            allowedEmails: config.allowedEmails,
+            now
+          })
+        : null
 
   // One cloud profile per local Forca profile, the same id every time it signs in again.
   const cloudProfileIdFor = (localProfileId: string): string =>
@@ -46,7 +68,7 @@ export function createRelayAuthHandler(deps: AppDeps) {
       .digest('base64url')
       .slice(0, 22)}`
 
-  const cloudSummary = (session: SessionRecord) => ({
+  const cloudSummary = (session: SessionRecord): CloudSummary => ({
     cloudProfileId: session.cloudProfileId,
     userId: config.ownerId,
     email: config.ownerEmail,
@@ -73,6 +95,24 @@ export function createRelayAuthHandler(deps: AppDeps) {
       throw new HttpError(401, 'invalid_access_token')
     }
     return session
+  }
+
+  // Routes that also take an Orca access token: relay-token and capabilities.
+  const requireCaller = async (req: IncomingMessage): Promise<Caller> => {
+    const token = readBearerToken(req)
+    const session = token ? store.findByAccessToken(token) : null
+    if (session) {
+      return { subject: config.ownerId, cloud: cloudSummary(session) }
+    }
+    if (
+      !token ||
+      !orcaTokenCheck ||
+      OWN_TOKEN_PREFIXES.some((prefix) => token.startsWith(prefix))
+    ) {
+      throw new HttpError(401, 'invalid_access_token')
+    }
+    const profile = await orcaTokenCheck(token)
+    return { subject: profile.userId, cloud: profile }
   }
 
   const showAuthorize = (res: ServerResponse, url: URL): void => {
@@ -166,7 +206,7 @@ export function createRelayAuthHandler(deps: AppDeps) {
   }
 
   const relayToken = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
-    const session = requireSession(req)
+    const caller = await requireCaller(req)
     const request = readRelayTokenRequest(await readJson(req))
     if (!request) {
       throw new HttpError(400, 'invalid_relay_token_request')
@@ -181,8 +221,8 @@ export function createRelayAuthHandler(deps: AppDeps) {
     const signed = await signRelayToken({
       key,
       issuer: config.issuer,
-      subject: config.ownerId,
-      profileId: session.cloudProfileId,
+      subject: caller.subject,
+      profileId: caller.cloud.cloudProfileId,
       relayHostId: request.relayHostId,
       nowMs: now()
     })
@@ -221,9 +261,9 @@ export function createRelayAuthHandler(deps: AppDeps) {
       case '/v1/desktop/auth/relay-token':
         return await relayToken(req, res)
       case '/v1/desktop/auth/capabilities': {
-        const session = requireSession(req)
+        const caller = await requireCaller(req)
         sendJson(res, 200, {
-          cloud: cloudSummary(session),
+          cloud: caller.cloud,
           organizations: [],
           capabilities: capabilities()
         })

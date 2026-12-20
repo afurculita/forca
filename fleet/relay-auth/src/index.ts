@@ -9,9 +9,13 @@ async function main(): Promise<void> {
   const key = await loadSigningKey(config.signingKey)
   const store = new SessionStore(config.dataDir)
   const server = createRelayAuthServer({ config, key, store })
+  const orcaTokens =
+    config.orcaAuthUrl && config.allowedEmails.length > 0
+      ? `on for ${config.allowedEmails.length} email(s)`
+      : 'off'
   server.listen(config.port, () => {
     console.log(
-      `relay-auth listening on :${config.port} (issuer ${config.issuer}, key ${key.kid}, password ${config.ownerPassword ? 'on' : 'off'})`
+      `relay-auth listening on :${config.port} (issuer ${config.issuer}, key ${key.kid}, password ${config.ownerPassword ? 'on' : 'off'}, Orca tokens ${orcaTokens})`
     )
   })
   const stop = (): void => {

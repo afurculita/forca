@@ -7,11 +7,13 @@ import type { RelayServerChoice } from '../../../shared/fleet/relay-server'
 import { setSavedRelayServer } from './relay-server-choice'
 
 // Forca fork (LOCAL-349): the Settings relay server choice, kept beside the app's settings.
+// Files saved before 'orca-sign-in' existed hold 'orca' or 'own' and still read as they are.
 
 function choiceSchema() {
   return z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('orca') }),
-    z.object({ kind: z.literal('own'), signInUrl: z.string(), relayUrl: z.string() })
+    z.object({ kind: z.literal('own'), signInUrl: z.string(), relayUrl: z.string() }),
+    z.object({ kind: z.literal('orca-sign-in'), relayUrl: z.string(), tokenUrl: z.string() })
   ])
 }
 

@@ -7,6 +7,42 @@ Goal: Forca needs nothing from Orca's hosted servers (`*.onorca.dev`, `connector
 service runs on the Hetzner server, deployed with Coolify, in the Coolify project **Forca Cloud**
 (`2fu6i5f2gffftrsgev5ebuzh`, renamed from "Forca Relay" on 2026-12-20).
 
+## Change 2026-12-20: sign in with Orca again, keep our relay and share server
+
+The user approved this. Orca's connector (Slack, Linear, GitHub) needs a connector token that only
+Orca's sign-in server can make, and Orca's push needs an Orca sign-in too. So Forca signs in with
+Orca again (`login.onorca.dev`, client `orca-desktop`), and keeps our own relay and Artifacts
+server.
+
+- `fleet/relay-auth` now also accepts Orca access tokens on `relay-token` and `capabilities`. It
+  asks Orca's `POST /v1/desktop/auth/capabilities` who the token belongs to (kept 60 s by token
+  hash) and accepts it only if the email is on `ALLOWED_EMAILS` (empty refuses all Orca tokens).
+  `ORCA_AUTH_URL` (default `https://login.onorca.dev`; empty turns it off) says where Orca is.
+  Relay tokens carry the Orca user id (`sub`) and profile id (`prof`). Capabilities answer with
+  the Orca profile and our own `relay.use: true`.
+- The Artifacts server needs no change: it asks relay-auth's `capabilities`, which now answers for
+  Orca tokens too, so the owner of a share is the Orca profile id.
+- Mac: Settings → Mobile → Relay server has a third choice, "Orca sign-in, my relay" (a Relay
+  server and a Token service address). `fleet/live.sh` starts in this mode:
+  `ORCA_CLOUD_API_URL=https://login.onorca.dev`, `ORCA_CLOUD_CLIENT_ID=orca-desktop`,
+  `ORCA_CLOUD_RELAY_TOKEN_URL=https://fleet-orca.tailfdcb79.ts.net:8443/v1/desktop/auth/relay-token`,
+  `ORCA_RELAY_URL=https://relay.fork.works`, `ORCA_ARTIFACTS_API_URL=https://share.fork.works`.
+- To do on Coolify: set `ALLOWED_EMAILS` on `forca-relay-auth` to the Orca account email, then
+  redeploy it.
+- The connector rebuild (FOR-472) is dropped. Our own push gateway (FOR-471) is not needed now.
+
+| Service                           | Who runs it | Address                               |
+| --------------------------------- | ----------- | ------------------------------------- |
+| Relay (phone to Mac)              | Us          | `relay.fork.works`                    |
+| Relay tokens                      | Us          | `forca-relay-auth`, Tailscale `:8443` |
+| Artifacts (`orca artifacts`)      | Us          | `share.fork.works`                    |
+| Sign-in                           | Orca        | `login.onorca.dev`                    |
+| Phone push                        | Orca        | `push.onorca.dev`                     |
+| Connector (Slack, Linear, GitHub) | Orca        | `connector.orca.dev`                  |
+| Bots, feedback, console           | Orca        | `*.onorca.dev`                        |
+
+The sections below are the plan from before this change.
+
 ## What Forca calls today
 
 | Service                           | Orca address         | Ours                                  | State                                                       |
@@ -46,7 +82,10 @@ service runs on the Hetzner server, deployed with Coolify, in the Coolify projec
   Finder needs the address as a default in code or a saved setting, not only an env var.
 - Until then push stays on Orca's gateway, which still works (it signs in with the Mac's key).
 
-## Connector (FOR-472)
+## Connector (FOR-472) — dropped 2026-12-20
+
+We use Orca's connector with Orca's sign-in instead (see the change above). The notes stay for
+reference.
 
 - The desktop first asks the sign-in server for a connector token
   (`POST /v1/desktop/auth/connector-token`, reply `{connectorToken, expiresAt}`); relay-auth does

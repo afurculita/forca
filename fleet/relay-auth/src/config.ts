@@ -13,10 +13,30 @@ export type RelayAuthConfig = {
   ownerId: string
   ownerEmail: string
   ownerName: string
+  // Orca's sign-in server, asked about Orca access tokens. Null: Orca tokens are off.
+  orcaAuthUrl: string | null
+  // Lowercase emails whose Orca tokens we accept. Empty: every Orca token is refused.
+  allowedEmails: string[]
 }
 
 const DEFAULT_PORT = 8080
 const DEFAULT_CLIENT_ID = 'forca-desktop'
+const DEFAULT_ORCA_AUTH_URL = 'https://login.onorca.dev'
+
+function readOrcaAuthUrl(value: string | undefined): string | null {
+  if (value === undefined) {
+    return DEFAULT_ORCA_AUTH_URL
+  }
+  const trimmed = value.trim()
+  return trimmed ? canonicalOrigin(trimmed, 'ORCA_AUTH_URL') : null
+}
+
+function readEmails(value: string | undefined): string[] {
+  return (value ?? '')
+    .split(',')
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean)
+}
 
 function canonicalOrigin(value: string, name: string): string {
   let url: URL
@@ -68,6 +88,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): RelayAuthConfi
     ownerPassword: env.OWNER_PASSWORD || undefined,
     ownerId: env.OWNER_ID?.trim() || 'forca-owner',
     ownerEmail: env.OWNER_EMAIL?.trim() || 'owner@forca.local',
-    ownerName: env.OWNER_NAME?.trim() || 'Forca owner'
+    ownerName: env.OWNER_NAME?.trim() || 'Forca owner',
+    orcaAuthUrl: readOrcaAuthUrl(env.ORCA_AUTH_URL),
+    allowedEmails: readEmails(env.ALLOWED_EMAILS)
   }
 }

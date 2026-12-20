@@ -1,6 +1,7 @@
 import {
   ORCA_RELAY_SERVERS,
   OWN_RELAY_CLIENT_ID,
+  RELAY_TOKEN_PATH,
   type RelayServerChoice
 } from '../../../shared/fleet/relay-server'
 
@@ -36,14 +37,24 @@ export function withSavedRelayServer(
       kept[key] = value
     }
   }
-  const servers =
+  const choiceEnv: NodeJS.ProcessEnv =
     choice.kind === 'orca'
-      ? ORCA_RELAY_SERVERS
-      : { signInUrl: choice.signInUrl, relayUrl: choice.relayUrl, clientId: OWN_RELAY_CLIENT_ID }
-  return {
-    ...kept,
-    ORCA_CLOUD_API_URL: servers.signInUrl,
-    ORCA_CLOUD_CLIENT_ID: servers.clientId,
-    ORCA_RELAY_URL: servers.relayUrl
-  }
+      ? {
+          ORCA_CLOUD_API_URL: ORCA_RELAY_SERVERS.signInUrl,
+          ORCA_CLOUD_CLIENT_ID: ORCA_RELAY_SERVERS.clientId,
+          ORCA_RELAY_URL: ORCA_RELAY_SERVERS.relayUrl
+        }
+      : choice.kind === 'own'
+        ? {
+            ORCA_CLOUD_API_URL: choice.signInUrl,
+            ORCA_CLOUD_CLIENT_ID: OWN_RELAY_CLIENT_ID,
+            ORCA_RELAY_URL: choice.relayUrl
+          }
+        : {
+            ORCA_CLOUD_API_URL: ORCA_RELAY_SERVERS.signInUrl,
+            ORCA_CLOUD_CLIENT_ID: ORCA_RELAY_SERVERS.clientId,
+            ORCA_CLOUD_RELAY_TOKEN_URL: `${choice.tokenUrl}${RELAY_TOKEN_PATH}`,
+            ORCA_RELAY_URL: choice.relayUrl
+          }
+  return { ...kept, ...choiceEnv }
 }
