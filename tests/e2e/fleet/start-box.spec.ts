@@ -260,14 +260,6 @@ test('start box: an agent’s options open inside the list and launch the chosen
   await expect(list).toBeVisible()
   await expect(field).toHaveValue('claude')
 
-  // ← on the empty model search closes them too, and typing goes back to the search field.
-  await configure.click()
-  await expect(panel).toBeVisible(T)
-  await expect.poll(focusInPanel, T).toBe(true)
-  await orcaPage.keyboard.press('ArrowLeft')
-  await expect(panel).toBeHidden(T)
-  await expect(await startBoxInput(orcaPage)).toBeFocused(T)
-
   // A model picked in the options is the one Claude starts with; the box closes.
   const tabCount = () =>
     orcaPage.evaluate(() => {
@@ -275,16 +267,19 @@ test('start box: an agent’s options open inside the list and launch the chosen
       return (state.unifiedTabsByWorktree[state.activeWorktreeId ?? ''] ?? []).length
     })
   const before = await tabCount()
+  // Why: upstream's launcher puts the prompt first (#74580); the model sits behind its own button.
   await configure.click()
   await expect(panel).toBeVisible(T)
   await panel
-    .getByRole('option', { name: /Sonnet/ })
+    .getByRole('button', { name: /^Claude, / })
     .first()
     .click()
-  await panel
-    .getByRole('button', { name: /^Launch/ })
+  await orcaPage
+    .locator('[role="option"], [role="menuitem"], [role="menuitemradio"]')
+    .filter({ hasText: /Sonnet/ })
     .first()
     .click()
+  await panel.getByRole('button', { name: 'Launch chat' }).first().click()
   const box = orcaPage.getByTestId('sidebar-start-box')
   await expect(box).toHaveAttribute('aria-expanded', 'false', T)
   await expect.poll(tabCount, T).toBe(before + 1)
