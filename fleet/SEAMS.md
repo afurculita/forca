@@ -1123,6 +1123,15 @@ settings. A switch signs out, then starts a new relay host, so no restart is nee
 | `src/renderer/src/components/settings/mobile/MobilePane.tsx`     | `<ForcaRelayServerSetting />` (its own settings row) before the paired devices row, plus its import                                                             | Re-add the line and import; the pane is at its 400-line limit, so keep the row inside the fork component.                    |
 | `src/renderer/src/i18n/locales/en.json`                          | `fleet.relayServer.*` keys                                                                                                                                      | Keep upstream's file and add the keys back.                                                                                   |
 
+## Forca Artifacts server (fleet/artifacts-server)
+
+`orca artifacts` and the Share button talk to our own server at `https://share.fork.works`
+(`ORCA_ARTIFACTS_API_URL` in `fleet/live.sh`), because Orca's `share.onorca.dev` refuses our sign-in.
+
+| Upstream file                                 | Change                                                                                                                      | On conflict                                                                                                                            |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/main/artifacts/artifact-cloud-config.ts` | `&& !isForcaArtifactsHost(url.hostname)` in the "must use an onorca.dev, orca.dev, or loopback host" check, plus its import | Keep upstream's checks and add the host test back to the host refusal; `src/main/fleet/artifacts/artifact-api-host.test.ts` checks it. |
+
 ## Now playing: what plays in every page (fleet/plans/media-player.md, step 1, LOCAL-387)
 
 A watcher reads every page that makes sound (and paused ones now and then) and keeps title, cover,

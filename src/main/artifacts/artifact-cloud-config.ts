@@ -1,4 +1,5 @@
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+import { isForcaArtifactsHost } from '../fleet/artifacts/artifact-api-host'
 
 const PRODUCTION_ARTIFACTS_API_URL = 'https://share.onorca.dev'
 
@@ -24,7 +25,8 @@ export function resolveArtifactCloudApiUrl(
   if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback && !packaged)) {
     throw new Error('Artifact API URLs must use HTTPS; local development may use loopback HTTP.')
   }
-  if (!firstParty && !loopback) {
+  // Forca fork: our own Artifacts server (fleet/artifacts-server) is on fork.works.
+  if (!firstParty && !loopback && !isForcaArtifactsHost(url.hostname)) {
     throw new Error('Artifact API URLs must use an onorca.dev, orca.dev, or loopback host.')
   }
   if (url.username || url.password || url.search || url.hash || url.pathname !== '/') {
