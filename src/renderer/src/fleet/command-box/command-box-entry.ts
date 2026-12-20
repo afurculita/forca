@@ -130,31 +130,53 @@ function askFromComposer(rows: ActiveOption[]): ActiveOption[] {
 }
 
 /**
- * A message's rows (fleet/plans/command-box.md, "Plain text"): "Send to ‹chat›" for each chat
- * mentioned, the "Ask ‹agent›" rows (a new room), "Ask in this room", "Solved before", then the rest.
+ * A message's rows (fleet/plans/command-box.md, "Plain text"): the "Ask ‹agent›" rows (a new
+ * chat) always first, so Enter never puts a message into a chat that already exists. Then "Send to
+ * ‹chat›" for each chat @-mentioned, "Ask in this room" for a view with no chat yet, "Solved
+ * before", then the rest.
  */
-function messageRows(rows: ActiveOption[], input: CommandBoxEntryInput): ActiveOption[] {
+function messageRows(
+  rows: ActiveOption[],
+  input: CommandBoxEntryInput,
+  text: string
+): ActiveOption[] {
   const sends: ActiveOption[] = (input.sendChats ?? []).map((chat) => ({
     kind: 'forca',
     option: { id: `forca-box:send-chat:${chat.chat}`, row: { kind: 'send-chat', chat } }
   }))
   const asked = askFromComposer(rows)
-  const room: ActiveOption[] = input.room
-    ? [
-        {
-          kind: 'forca',
-          option: { id: 'forca-box:ask-room', row: { kind: 'ask-room', target: input.room } }
-        }
-      ]
-    : []
+  // Only a view with no chat: a chat on screen may be busy, and a message must not land in it.
+  const room: ActiveOption[] =
+    input.room && input.room.kind !== 'chat'
+      ? [
+          {
+            kind: 'forca',
+            option: { id: 'forca-box:ask-room', row: { kind: 'ask-room', target: input.room } }
+          }
+        ]
+      : []
   const solved: ActiveOption[] = (input.solved ?? []).map((line, index) => ({
     kind: 'forca',
     option: { id: `forca-box:solved:${index}:${line.text}`, row: { kind: 'solved', solved: line } }
   }))
   const isAsk = (row: ActiveOption): boolean =>
     row.kind === 'forca' && row.option.row.kind === 'ask'
-  const asks = asked.filter(isAsk)
-  return [...sends, ...asks, ...room, ...solved, ...asked.filter((row) => !isAsk(row))]
+  const found = asked.filter(isAsk)
+  // The entry drops its "Ask" rows when the text names an agent; a message always keeps them.
+  const asks =
+    found.length > 0
+      ? found
+      : askFromComposer(
+          withAskAgentRows(
+            [],
+            input.agentPickerEntries,
+            text,
+            input.terminalPending,
+            'search',
+            input.modelPick ?? null
+          )
+        )
+  return [...asks, ...sends, ...room, ...solved, ...asked.filter((row) => !isAsk(row))]
 }
 
 /**
@@ -213,7 +235,7 @@ export function withCommandBoxRows(
       return menu.map((option) => ({ kind: 'menu', option }))
     }
     case 'message':
-      return input.composer ? messageRows(rows, input) : rows
+      return input.composer ? messageRows(rows, input, query.text) : rows
     default:
       return input.composer ? askFromComposer(rows) : rows
   }

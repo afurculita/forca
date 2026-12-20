@@ -130,22 +130,54 @@ describe('withCommandBoxRows: a message from the chat input (step 4)', () => {
       ...input
     })
 
-  it('sends to a mentioned chat first, then asks, then asks in this room, then the rest', () => {
+  it('asks first, then sends to a mentioned chat, then asks in this room, then the rest', () => {
+    // Enter never puts a message into a chat that exists: "Ask" (a new chat) leads.
     expect(
       kinds(
         message({
           sendChats: [{ chat: 'session:a', tabId: 't-a', name: 'Fix login' }],
-          room: { kind: 'chat', chat: 'tab:r', tabId: 'r', name: 'Docs' }
+          room: { kind: 'view', tabId: 'r', name: 'Terminal 1' }
         })
       )
-    ).toEqual(['forca:send-chat', 'forca:ask', 'forca:ask-room', 'menu:terminal'])
+    ).toEqual(['forca:ask', 'forca:send-chat', 'forca:ask-room', 'menu:terminal'])
+  })
+
+  it('has no "Ask in this room" when the view on screen is a chat', () => {
+    // That chat may be busy; a message must never land in it unasked.
+    expect(
+      kinds(message({ room: { kind: 'chat', chat: 'tab:r', tabId: 'r', name: 'Docs' } }))
+    ).toEqual(['forca:ask', 'menu:terminal'])
+  })
+
+  it('keeps the "Ask" rows when the entry dropped them, so Enter starts a new chat', () => {
+    // Text that names an agent makes the entry list that agent instead of "Ask" rows.
+    const claude = {
+      agent: 'claude',
+      label: 'Claude',
+      rows: [{ kind: 'chat', agent: 'claude' }],
+      surfaces: ['chat'],
+      defaultSurface: 'chat',
+      terminal: { options: {} },
+      structured: { options: {} },
+      catalog: { origin: 'unknown' }
+    } as NonNullable<Parameters<typeof withCommandBoxRows>[1]['agentPickerEntries']>[number]
+    const rows = withCommandBoxRows([...ENTRY_ROWS], {
+      query: { mode: 'message', text: 'ask claude about the plan' },
+      tasks: [],
+      menuOptions: MENU,
+      agentPickerEntries: [claude],
+      terminalPending: undefined,
+      composer: true,
+      room: { kind: 'chat', chat: 'tab:r', tabId: 'r', name: 'Docs' }
+    })
+    expect(kinds(rows)).toEqual(['forca:ask', 'menu:terminal'])
   })
 
   it('puts "Solved before" after the room row, before the rest', () => {
     expect(
       kinds(
         message({
-          room: { kind: 'chat', chat: 'tab:r', tabId: 'r', name: 'Docs' },
+          room: { kind: 'view', tabId: 'r', name: 'Terminal 1' },
           solved: [{ text: 'Lesson: use a worktree', source: 'project' }]
         })
       )
