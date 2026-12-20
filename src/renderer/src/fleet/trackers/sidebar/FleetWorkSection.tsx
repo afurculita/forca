@@ -2,7 +2,8 @@
 // on now, what needs the user, and the goals with their phases (fleet/plans/work-in-forca.md, A).
 import { useMemo, useState } from 'react'
 import type React from 'react'
-import { ChevronDown, ChevronRight } from 'lucide-react'
+import { ChevronDown, ChevronRight, FolderGit2, MessageSquare } from 'lucide-react'
+import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { useWorktreeRuntimeTarget } from '@/runtime/rpc/targets/use-worktree-runtime-target'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
@@ -17,6 +18,12 @@ import { SidebarTaskRow } from './SidebarTaskRow'
 import { SidebarGoalRow } from './SidebarGoalRow'
 import { startPhaseChat } from './start-phase-chat'
 import { useActiveWorktree, useSidebarWork } from './use-sidebar-work'
+import {
+  SIDEBAR_COUNT,
+  SIDEBAR_GROUP_LABEL,
+  SIDEBAR_LIST,
+  SIDEBAR_SECTION_LABEL
+} from '../../spaces/sidebar-look'
 
 const OPEN_KEY = 'forca.sidebarWork.open'
 const NOW_LIMIT = 5
@@ -33,10 +40,25 @@ function readOpen(): boolean {
 
 function Label({ children, count }: { children: React.ReactNode; count?: number }) {
   return (
-    <div className="flex items-center px-2 pt-2 pb-0.5 text-[10.5px] font-medium text-muted-foreground">
+    <div className={SIDEBAR_GROUP_LABEL}>
       {children}
-      {count ? <span className="ms-1 text-muted-foreground/70">{count}</span> : null}
+      {count ? <span className={SIDEBAR_COUNT}>{count}</span> : null}
     </div>
+  )
+}
+
+/** Where the task runs, as a quiet icon at the row's end; the words are its hover text. */
+function ViaIcon({ via }: { via: 'chat' | 'workspace' }): React.JSX.Element {
+  const t = useTranslate()
+  const Icon = via === 'chat' ? MessageSquare : FolderGit2
+  const label =
+    via === 'chat'
+      ? t('fleet.sidebarWork.viaChat', 'chat')
+      : t('fleet.sidebarWork.viaWorkspace', 'workspace')
+  return (
+    <span title={label} aria-label={label} className="shrink-0 text-muted-foreground/50">
+      <Icon aria-hidden className="size-3" />
+    </span>
   )
 }
 
@@ -82,13 +104,17 @@ function WorkBody({
         type="button"
         aria-expanded={open}
         onClick={toggleOpen}
-        className="flex w-full items-center gap-1 px-2 pt-3 pb-1 text-[10px] font-semibold tracking-wider text-muted-foreground/70 uppercase hover:text-muted-foreground"
+        className={cn(SIDEBAR_SECTION_LABEL, 'group/work w-full hover:text-muted-foreground')}
       >
         {t('fleet.sidebarWork.title', 'Work')}
-        {open ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}
+        {open ? (
+          <ChevronDown className="size-3 opacity-0 transition-opacity group-hover/work:opacity-100" />
+        ) : (
+          <ChevronRight className="size-3" />
+        )}
       </button>
       {open ? (
-        <div className="px-1.5 pb-1">
+        <div className={cn(SIDEBAR_LIST, 'pb-1')}>
           {work.now.length ? (
             <>
               <Label>{t('fleet.sidebarWork.nowTitle', 'Now')}</Label>
@@ -96,11 +122,7 @@ function WorkBody({
                 <SidebarTaskRow
                   key={fleetTaskUri(task.ref)}
                   task={task}
-                  note={
-                    via === 'chat'
-                      ? t('fleet.sidebarWork.viaChat', 'chat')
-                      : t('fleet.sidebarWork.viaWorkspace', 'workspace')
-                  }
+                  note={<ViaIcon via={via} />}
                 />
               ))}
             </>
@@ -123,7 +145,7 @@ function WorkBody({
                 <button
                   type="button"
                   onClick={openFleetTasksPage}
-                  className="px-2 py-0.5 text-[11px] text-muted-foreground hover:text-foreground"
+                  className="flex h-6 items-center rounded-md px-1.5 text-[11.5px] text-muted-foreground hover:text-foreground"
                 >
                   {t('fleet.sidebarWork.more', '+{{count}} more', {
                     count: work.needsYou.length - NEEDS_YOU_LIMIT
@@ -139,7 +161,7 @@ function WorkBody({
             ({ work: goal, heading }, index) => (
               <div key={goal.goal.id}>
                 {heading ? (
-                  <p className="truncate px-2 pt-1 text-[11px] text-muted-foreground">
+                  <p className="truncate px-1.5 pt-1.5 text-[11px] text-muted-foreground/70">
                     {allGoals.find((feature) => feature.id === heading)?.name ??
                       t('fleet.sidebarWork.unknownFeature', 'Unknown feature')}
                   </p>
@@ -160,7 +182,7 @@ function WorkBody({
             <button
               type="button"
               onClick={() => setShowDone(!showDone)}
-              className="px-2 py-0.5 text-[11px] text-muted-foreground hover:text-foreground"
+              className="flex h-6 items-center rounded-md px-1.5 text-[11.5px] text-muted-foreground hover:text-foreground"
             >
               {showDone
                 ? t('fleet.sidebarWork.fewerGoals', 'Show fewer')

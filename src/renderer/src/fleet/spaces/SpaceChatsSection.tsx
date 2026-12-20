@@ -26,6 +26,7 @@ import { newChatInSpace } from './space-actions'
 import { SpaceChatRow } from './SpaceRows'
 import { splitArchived, staleArchiveKeys } from './chat-archive'
 import { useChatArchive } from './chat-archive-store'
+import { SIDEBAR_COUNT } from './sidebar-look'
 
 const lastActivityAt = (chat: DashboardAgentRow): number =>
   Math.max(chat.entry.updatedAt, chat.startedAt)
@@ -77,6 +78,11 @@ export function SpaceChatsSection({
     }
   }, [allChats, marks])
   const counts = countChats(chats)
+  // A chip that would show the same list as All, or nothing, is left out; no chips when none narrows.
+  const chips = CHAT_VIEWS.filter(
+    (option) =>
+      option === 'all' || option === view || (counts[option] > 0 && counts[option] < counts.all)
+  )
   const names = new Map(workspaces.map((workspace) => [workspace.id, workspace.displayName]))
   const workspaceName = (chat: DashboardAgentRow): string => names.get(chat.tab.worktreeId) ?? ''
   const shown = listChats(chats, view, sort, {
@@ -93,9 +99,7 @@ export function SpaceChatsSection({
       {label(
         <>
           <span>Chats</span>
-          {counts.all > 0 ? (
-            <span className="font-normal tabular-nums text-muted-foreground/60">{counts.all}</span>
-          ) : null}
+          {counts.all > 0 ? <span className={SIDEBAR_COUNT}>{counts.all}</span> : null}
           <span className="ms-auto flex items-center gap-0.5">
             <ChatSortMenu />
             <button
@@ -110,14 +114,14 @@ export function SpaceChatsSection({
           </span>
         </>
       )}
-      {counts.all > 0 ? (
+      {counts.all > 0 && chips.length > 1 ? (
         <div
           role="toolbar"
           aria-label="Filter chats"
           data-forca-space-chat-views
-          className="flex flex-wrap gap-1 px-2 pb-1"
+          className="flex flex-wrap gap-1 px-3 pt-0.5 pb-1.5"
         >
-          {CHAT_VIEWS.map((option) => (
+          {chips.map((option) => (
             <ViewChip
               key={option}
               view={option}

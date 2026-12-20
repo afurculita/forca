@@ -121,57 +121,60 @@ export function WorkspaceOpenTabRow({
       {row.pageId ? <TabChecksMark browserTabId={row.pageId} /> : null}
       {row.pageId ? <TabUnreadCount browserTabId={row.pageId} /> : null}
       {row.pageId ? <PageSoundButton browserTabId={row.pageId} /> : null}
-      {startBox ? (
+      {/* The row's buttons take no room until hover, so the row's marks sit at its right edge. */}
+      <span className="-ms-2 flex w-0 shrink-0 items-center overflow-hidden group-focus-within:ms-0 group-focus-within:w-auto group-hover:ms-0 group-hover:w-auto has-[[data-state=open]]:ms-0 has-[[data-state=open]]:w-auto">
+        {startBox ? (
+          <button
+            type="button"
+            data-forca-open-tab-add={row.tabId}
+            aria-label={t('fleet.chatRooms.tree.openFrom', 'Open something from here')}
+            onClick={(event) => {
+              event.stopPropagation()
+              show()
+              openStartBox(row.tabId)
+            }}
+            className={TAB_ROW_BUTTON}
+          >
+            <Plus className="size-3.5" />
+          </button>
+        ) : (
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                data-forca-open-tab-add={row.tabId}
+                aria-label={t('fleet.chatRooms.tree.openFrom', 'Open something from here')}
+                onClick={(event) => event.stopPropagation()}
+                className={TAB_ROW_BUTTON}
+              >
+                <Plus className="size-3.5" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="min-w-40">
+              <DropdownMenuItem onSelect={() => openFromView(worktreeId, row.tabId, 'browser')}>
+                <Globe className="size-3.5" />
+                {t('fleet.chatRooms.newPage', 'New page')}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => openFromView(worktreeId, row.tabId, 'terminal')}>
+                <SquareTerminal className="size-3.5" />
+                {t('fleet.chatRooms.newTerminal', 'New terminal')}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+        <TabRowMenu worktreeId={worktreeId} tabId={row.tabId} at={menuAt} onAtChange={onMenuAt} />
         <button
           type="button"
-          data-forca-open-tab-add={row.tabId}
-          aria-label={t('fleet.chatRooms.tree.openFrom', 'Open something from here')}
+          aria-label={t('auto.components.tab.bar.SortableTab.95db5f2f7d', 'Close tab')}
           onClick={(event) => {
             event.stopPropagation()
-            show()
-            openStartBox(row.tabId)
+            closeChipTab(worktreeId, row.tabId)
           }}
           className={TAB_ROW_BUTTON}
         >
-          <Plus className="size-3.5" />
+          <X className="size-3.5" />
         </button>
-      ) : (
-        <DropdownMenu modal={false}>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              data-forca-open-tab-add={row.tabId}
-              aria-label={t('fleet.chatRooms.tree.openFrom', 'Open something from here')}
-              onClick={(event) => event.stopPropagation()}
-              className={TAB_ROW_BUTTON}
-            >
-              <Plus className="size-3.5" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="min-w-40">
-            <DropdownMenuItem onSelect={() => openFromView(worktreeId, row.tabId, 'browser')}>
-              <Globe className="size-3.5" />
-              {t('fleet.chatRooms.newPage', 'New page')}
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => openFromView(worktreeId, row.tabId, 'terminal')}>
-              <SquareTerminal className="size-3.5" />
-              {t('fleet.chatRooms.newTerminal', 'New terminal')}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      )}
-      <TabRowMenu worktreeId={worktreeId} tabId={row.tabId} at={menuAt} onAtChange={onMenuAt} />
-      <button
-        type="button"
-        aria-label={t('auto.components.tab.bar.SortableTab.95db5f2f7d', 'Close tab')}
-        onClick={(event) => {
-          event.stopPropagation()
-          closeChipTab(worktreeId, row.tabId)
-        }}
-        className={TAB_ROW_BUTTON}
-      >
-        <X className="size-3.5" />
-      </button>
+      </span>
       {/* Last, not first: the icon of the tab on screen is the row's first child (active-glass.css). */}
       <TreeGuides depth={depth} />
     </div>

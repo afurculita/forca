@@ -24,9 +24,9 @@ export function LeftOpenMark({
     <span
       data-forca-left-open-mark
       title={`Left open: not looked at for ${age}`}
-      className="flex shrink-0 items-center gap-0.5 text-[10.5px] text-muted-foreground/80"
+      className="flex shrink-0 items-center gap-1 text-[10.5px] tabular-nums text-muted-foreground/60"
     >
-      <Clock aria-hidden className="size-3" />
+      <Clock aria-hidden className="size-2.5" />
       {age}
     </span>
   )

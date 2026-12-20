@@ -22,6 +22,8 @@ import { useTabTidy } from './tab-tidy-store'
 import { workspaceOpenTabs } from './workspace-open-tabs'
 import { useTabAiTitles } from '../../tab-titles/use-tab-ai-titles'
 import { useOnScreenTabIds } from '../../chat-rooms/use-on-screen-tabs'
+import { cn } from '@/lib/class-names'
+import { SIDEBAR_GROUP_LABEL, SIDEBAR_LIST } from '../../spaces/sidebar-look'
 import './active-glass.css'
 
 export type WorkspaceOpenTabRowData = {
@@ -197,15 +199,13 @@ export function WorkspaceOpenTabRows({
   return (
     <div data-forca-workspace-open-tabs={worktreeId}>
       {landing?.newRoom ? (
-        <div className="px-1">
+        <div className={SIDEBAR_LIST}>
           <StartBoxLandingRow indent={6} newRoom />
         </div>
       ) : null}
       {groups.map((group) => (
-        <div key={group.label ?? ''} className="flex flex-col gap-px px-1">
-          {group.label ? (
-            <div className="px-1.5 pt-1 text-[10.5px] text-muted-foreground/80">{group.label}</div>
-          ) : null}
+        <div key={group.label ?? ''} className={cn('flex flex-col gap-px', SIDEBAR_LIST)}>
+          {group.label ? <div className={SIDEBAR_GROUP_LABEL}>{group.label}</div> : null}
           {group.rows.map((row) => (
             <React.Fragment key={row.tabId}>
               {draw(row, 0)}

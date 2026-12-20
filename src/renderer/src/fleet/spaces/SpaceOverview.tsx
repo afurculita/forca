@@ -9,13 +9,10 @@ import { SpaceHead } from './SpaceHead'
 import { SpaceFoldersSection } from './SpaceFoldersSection'
 import { SpaceChildWorkspaces, SpaceLineagePath } from './SpaceLineageSection'
 import { SidebarTabsSection } from '../browser/sidebar-tabs/SidebarTabsSection'
+import { SIDEBAR_SECTION_LABEL } from './sidebar-look'
 
 function Label({ children }: { children: React.ReactNode }): React.JSX.Element {
-  return (
-    <div className="flex items-center gap-1 px-2.5 pt-3 pb-1 text-[10px] font-semibold tracking-wider text-muted-foreground/70 uppercase">
-      {children}
-    </div>
-  )
+  return <div className={SIDEBAR_SECTION_LABEL}>{children}</div>
 }
 
 const label = (children: React.ReactNode): React.ReactNode => <Label>{children}</Label>
