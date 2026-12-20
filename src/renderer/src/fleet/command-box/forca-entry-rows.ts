@@ -1,6 +1,7 @@
 // Forca fork: the fork's rows in the tab bar's "+" entry and the Start box, in one call, so the
 // upstream entry (TabBarCreateEntry.tsx) stays small: "Ask <agent>" rows from the typed text,
 // then the command box's rows for sigils and web keywords (fleet/plans/command-box.md).
+import { useEffect } from 'react'
 import { translate } from '@/i18n/i18n'
 import type { ActiveOption } from '@/components/tab-bar/create-entry/tab-create-entry-active-option'
 import type { TabEntryActionClassification } from '@/components/tab-bar/create-entry/tab-create-entry-classifier'
@@ -8,6 +9,7 @@ import type { TabCreateMenuOption } from '@/components/tab-bar/create-menu/tab-c
 import type { AgentPickerEntry } from '../../../../shared/agent-launch/picker/agent-launch-picker'
 import { withAskAgentRows } from '../new-tab/ask-agent-rows'
 import { withCommandBoxRows, type CommandBoxEntryOption } from './command-box-entry'
+import { noteCommandBoxPickerEntries, useCommandBoxModel } from './command-box-model-pick'
 import { runCommandBoxOption, useCommandBoxEntry } from './command-box-entry-row'
 import type { TabAgentLaunchOption } from '@/components/tab-bar/create-entry/tab-agent-launch-options'
 import { sendCommandBoxMessage } from './command-box-composer-store'
@@ -25,6 +27,9 @@ export function useForcaEntryRows(
   menuOptions: readonly TabCreateMenuOption[]
 ): ActiveOption[] {
   const commandBox = useCommandBoxEntry(query)
+  const pick = useCommandBoxModel((state) => state.pick)
+  // The chip's model menu reads the same entries the "Ask" rows were built from.
+  useEffect(() => noteCommandBoxPickerEntries(agentPickerEntries), [agentPickerEntries])
   const go = forcaGoRows(startBoxText(query, commandBox?.query ?? null))
   if (go) {
     return go
@@ -34,14 +39,16 @@ export function useForcaEntryRows(
     agentPickerEntries,
     query,
     terminalPending,
-    firstEntryKind
+    firstEntryKind,
+    commandBox ? pick : null
   )
   return commandBox
     ? withCommandBoxRows(withAsks, {
         ...commandBox,
         menuOptions,
         agentPickerEntries,
-        terminalPending
+        terminalPending,
+        modelPick: pick
       })
     : withAsks
 }

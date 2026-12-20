@@ -12,6 +12,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
@@ -23,6 +24,13 @@ import { START_BOX_NO_PICK_ATTR, startBoxSearchField } from './start-box-keys'
 import { useStartBox } from './start-box-store'
 import { setStartBoxDefaultAgent } from './start-box-default-agent'
 import { startBoxAgents, startBoxCurrentAgent } from './start-box-agents'
+import { useCommandBoxComposer } from '../command-box/command-box-composer-store'
+import {
+  commandBoxModelChoices,
+  commandBoxModelFor,
+  pickCommandBoxModel,
+  useCommandBoxModel
+} from '../command-box/command-box-model-pick'
 
 type RunLaunch = (row: NewTabAgentMenuRow, draft?: AgentPickerDraft) => boolean | Promise<boolean>
 
@@ -47,9 +55,16 @@ export function StartBoxAgentChip({
   const t = useTranslate()
   const agents = startBoxAgents(model)
   const current = startBoxCurrentAgent(model, agents)
+  // With the command box, the chip also shows and picks the model for the next send (FOR-467).
+  const commandBox = useCommandBoxComposer((state) => state.active)
+  const entries = useCommandBoxModel((state) => state.entries)
+  const pick = useCommandBoxModel((state) => state.pick)
   if (!current) {
     return null
   }
+  const entry = commandBox ? entries.find((item) => item.agent === current.agent) : undefined
+  const models = entry ? commandBoxModelChoices(entry) : []
+  const shownModel = entry && models.length > 0 ? commandBoxModelFor(entry, pick) : null
   const launch: RunLaunch = (row, draft) => {
     const started = runLaunch(row, draft)
     if (started !== false) {
@@ -66,13 +81,25 @@ export function StartBoxAgentChip({
           data-testid="start-box-agent-chip"
           {...{ [START_BOX_NO_PICK_ATTR]: '' }}
           data-agent={current.agent}
-          aria-label={t('fleet.startBox.agentChip', 'Default agent: {{agent}}', {
-            agent: current.label
-          })}
+          aria-label={
+            shownModel
+              ? t('fleet.startBox.agentModelChip', 'Agent and model: {{agent}} · {{model}}', {
+                  agent: current.label,
+                  model: shownModel.label
+                })
+              : t('fleet.startBox.agentChip', 'Default agent: {{agent}}', {
+                  agent: current.label
+                })
+          }
           className="flex h-6 min-w-0 items-center gap-1 rounded-md px-1.5 text-[11.5px] text-muted-foreground outline-hidden hover:bg-black/8 hover:text-foreground data-[state=open]:bg-black/8 data-[state=open]:text-foreground dark:hover:bg-white/14 dark:data-[state=open]:bg-white/14"
         >
           <AgentIcon agent={current.agent} size={13} />
-          <span className="min-w-0 truncate">{current.label}</span>
+          <span className="min-w-0 truncate">
+            {current.label}
+            {shownModel ? (
+              <span data-testid="start-box-model-label"> · {shownModel.label}</span>
+            ) : null}
+          </span>
           <ChevronDown className="size-3 shrink-0" />
         </button>
       </DropdownMenuTrigger>
@@ -87,6 +114,26 @@ export function StartBoxAgentChip({
         }}
       >
         <StartBoxRecentSetups model={model} runLaunch={launch} />
+        {shownModel ? (
+          <>
+            <DropdownMenuLabel>
+              {t('fleet.commandBox.modelForTask', 'Model for this task')}
+            </DropdownMenuLabel>
+            <DropdownMenuRadioGroup
+              {...{ [START_BOX_NO_PICK_ATTR]: '' }}
+              data-testid="start-box-model-menu"
+              value={shownModel.id}
+              onValueChange={(value) => pickCommandBoxModel({ agent: current.agent, model: value })}
+            >
+              {models.map((choice) => (
+                <DropdownMenuRadioItem key={choice.id} value={choice.id}>
+                  <span className="min-w-0 flex-1 truncate">{choice.label}</span>
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+            <DropdownMenuSeparator />
+          </>
+        ) : null}
         <DropdownMenuLabel>{t('fleet.startBox.defaultAgent', 'Default agent')}</DropdownMenuLabel>
         <DropdownMenuRadioGroup
           // Picking the default opens nothing, so the box must not note where a new view lands.

@@ -82,3 +82,20 @@ describe('withAskAgentRows', () => {
     expect(withAskAgentRows([agentRow], ENTRIES, 'codex', false, undefined)).toEqual([agentRow])
   })
 })
+
+describe('withAskAgentRows with a model picked for the next send', () => {
+  it('launches that agent on the picked model and leaves the others alone', () => {
+    const rows = askRows(
+      withAskAgentRows([], ENTRIES, 'fix the flaky test', false, undefined, {
+        agent: 'claude',
+        model: 'fable'
+      })
+    )
+    const claude = rows.find((row) => row.kind === 'agent' && row.option.agent === 'claude')
+    const codex = rows.find((row) => row.kind === 'agent' && row.option.agent === 'codex')
+    expect(claude?.kind === 'agent' && claude.option.setup?.choices).toEqual({ model: 'fable' })
+    expect(claude?.kind === 'agent' && claude.option.setup?.prompt).toBe('fix the flaky test')
+    expect(claude?.kind === 'agent' && claude.option.preset).toEqual({ model: 'fable' })
+    expect(codex?.kind === 'agent' && codex.option.setup?.choices).toEqual({})
+  })
+})

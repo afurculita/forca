@@ -12,6 +12,13 @@ import {
   agentPickerDraft,
   type AgentPickerEntry
 } from '../../../../shared/agent-launch/picker/agent-launch-picker'
+import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
+import {
+  commandBoxModelChoices,
+  commandBoxPickFor,
+  useCommandBoxModel,
+  type CommandBoxModelPick
+} from '../command-box/command-box-model-pick'
 
 // Forca: typed text in the "+" menu can start an agent chat with that text as its first prompt.
 const ASK_ID_PREFIX = 'forca-ask:'
@@ -24,7 +31,8 @@ export function isAskAgentOption(option: TabAgentLaunchOption): boolean {
 function askAgentOptions(
   entries: readonly AgentPickerEntry[],
   prompt: string,
-  terminalPending: boolean | undefined
+  terminalPending: boolean | undefined,
+  pick: CommandBoxModelPick | null
 ): TabAgentLaunchOption[] {
   return buildAgentPickerLaunchOptions(entries)
     .filter((option) => !option.disabled)
@@ -34,13 +42,22 @@ function askAgentOptions(
       if (!entry) {
         return []
       }
+      // The command box's chip can pick this agent's model for the next send (FOR-467).
+      const model = commandBoxPickFor(entry.agent, pick)
       const configured = configuredAgentPickerLaunchOption(
         option,
-        { ...agentPickerDraft(entry), prompt },
+        { ...agentPickerDraft(entry), prompt, ...(model ? { choices: { model } } : {}) },
         terminalPending
       )
       // No pickerEntry: the row's › setup panel would launch with its own empty prompt.
-      return [{ ...configured, id: `${ASK_ID_PREFIX}${option.agent}`, pickerEntry: undefined }]
+      return [
+        {
+          ...configured,
+          id: `${ASK_ID_PREFIX}${option.agent}`,
+          pickerEntry: undefined,
+          ...(model ? { preset: { model } } : {})
+        }
+      ]
     })
 }
 
@@ -54,7 +71,8 @@ export function withAskAgentRows(
   entries: readonly AgentPickerEntry[] | undefined,
   query: string,
   terminalPending: boolean | undefined,
-  firstEntryKind: string | undefined
+  firstEntryKind: string | undefined,
+  pick: CommandBoxModelPick | null = null
 ): ActiveOption[] {
   const prompt = query.trim()
   if (!prompt || !entries?.length) {
@@ -65,7 +83,7 @@ export function withAskAgentRows(
   if (!lead && rows.some((row) => row.kind === 'agent')) {
     return rows
   }
-  const asks = askAgentOptions(entries, prompt, terminalPending)
+  const asks = askAgentOptions(entries, prompt, terminalPending, pick)
     .sort(
       (left, right) =>
         Number(tabAgentLaunchOptionDisabled(left)) - Number(tabAgentLaunchOptionDisabled(right))
@@ -88,9 +106,17 @@ export function askAgentPresentation(option: TabAgentLaunchOption): {
         <AgentIcon agent={option.agent} size={16} />
       </span>
     ),
-    label: `Ask ${option.label}`,
+    // A model picked for this task shows in the row: "Ask Claude · Fable".
+    label: option.preset?.model
+      ? `Ask ${option.label} · ${pickedModelLabel(option.agent, option.preset.model)}`
+      : `Ask ${option.label}`,
     showDetail: true
   }
+}
+
+function pickedModelLabel(agent: TuiAgent, model: string): string {
+  const entry = useCommandBoxModel.getState().entries.find((item) => item.agent === agent)
+  return (entry && commandBoxModelChoices(entry).find((item) => item.id === model)?.label) ?? model
 }
 
 /** The search icon at the start of the "+" menu's search box. */
