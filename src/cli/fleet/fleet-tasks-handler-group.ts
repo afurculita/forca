@@ -24,7 +24,9 @@ export const FLEET_TASKS_HANDLER_GROUP: HandlerGroup = {
     'fleet-tasks next',
     'fleet-tasks goals list',
     'fleet-tasks goals create',
-    'fleet-tasks goals update'
+    'fleet-tasks goals update',
+    'fleet-tasks goals log list',
+    'fleet-tasks goals log add'
   ],
   load: async () => (await import('./fleet-tasks.js')).FLEET_TASKS_HANDLERS
 }

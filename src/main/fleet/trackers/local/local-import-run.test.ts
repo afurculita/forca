@@ -47,8 +47,8 @@ describe('import with features', () => {
     }
     const dry = await run({ ...file, dryRun: true })
     expect(dry.features).toEqual([
-      { name: 'Search', created: true },
-      { name: 'billing', created: false }
+      { name: 'Search', created: true, log: 0 },
+      { name: 'billing', created: false, log: 0 }
     ])
     expect((await listGoals()).map((g) => g.name)).toEqual(['Billing'])
 
@@ -87,5 +87,45 @@ describe('import with features', () => {
     await expect(
       run({ dryRun: true, items: [{ title: 'Bad', goal: 'Loose', feature: 'Search' }] })
     ).rejects.toThrow(/not a plan in feature/)
+  })
+
+  it("brings a feature's log once; a second run adds no copies", async () => {
+    const file = {
+      features: [
+        {
+          name: 'Search',
+          log: [
+            { body: 'Started on ranking', at: '2025-03-14' },
+            { body: 'Ranking live', at: '2025-04-01T10:00:00Z', author: 'ana' }
+          ]
+        }
+      ],
+      items: [{ title: 'Index words', feature: 'Search' }]
+    }
+    expect((await run({ ...file, dryRun: true })).features).toEqual([
+      { name: 'Search', created: true, log: 2 }
+    ])
+    expect(await listGoals()).toEqual([])
+
+    await run(file)
+    const [search] = await listGoals()
+    expect(search.log.map((e) => [e.body, e.author, e.createdAt])).toEqual([
+      ['Started on ranking', 'me', '2025-03-14T00:00:00.000Z'],
+      ['Ranking live', 'ana', '2025-04-01T10:00:00.000Z']
+    ])
+
+    const again = await run({ ...file, items: [{ title: 'More', feature: 'Search' }] })
+    expect(again.features).toEqual([{ name: 'Search', created: false, log: 0 }])
+    expect((await listGoals())[0].log).toHaveLength(2)
+  })
+
+  it('refuses a feature log note with a wrong date, and saves nothing', async () => {
+    await expect(
+      run({
+        features: [{ name: 'Search', log: [{ body: 'x', at: '2025-02-30' }] }],
+        items: [{ title: 'A' }]
+      })
+    ).rejects.toThrow(/Feature 1, log note 1: at "2025-02-30" is not a date/)
+    expect(await listGoals()).toEqual([])
   })
 })

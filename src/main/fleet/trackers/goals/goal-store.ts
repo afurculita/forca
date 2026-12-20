@@ -6,13 +6,15 @@ import { writeFileAtomic } from '../atomic-write'
 import { fleetTrackersDir } from '../tracker-config-store'
 import { TrackerUserError } from '../tracker-adapter'
 import { agentApprovalProblem } from './goal-approval-guard'
+import { addGoalLogNotes, normalizeGoalLog, type GoalLogNote } from './goal-log'
 import { jsonRecord } from '../../../../shared/fleet/trackers/json-record'
 import {
   GOAL_APPROVALS,
   GOAL_COLORS,
   GOAL_KINDS,
   type FleetGoal,
-  type FleetGoalInput
+  type FleetGoalInput,
+  type GoalLogEntry
 } from '../../../../shared/fleet/trackers/goal-types'
 
 /**
@@ -51,6 +53,7 @@ function normalizeGoal(value: unknown): FleetGoal | null {
     kind: GOAL_KINDS.find((known) => known === raw.kind) ?? 'plan',
     projectId: text(raw.projectId),
     featureId: raw.kind === 'feature' ? null : text(raw.featureId),
+    log: normalizeGoalLog(raw.log),
     createdAt: text(raw.createdAt) ?? epoch,
     updatedAt: text(raw.updatedAt) ?? text(raw.createdAt) ?? epoch
   }
@@ -206,6 +209,7 @@ export function saveGoal(
           : input.featureId !== undefined
             ? input.featureId
             : (existing?.featureId ?? null),
+      log: existing?.log ?? [],
       createdAt: existing?.createdAt ?? now,
       updatedAt: now
     }
@@ -233,5 +237,24 @@ export function removeGoal(id: string): Promise<{ ok: true }> {
         .map((goal) => (goal.featureId === id ? { ...goal, featureId: null } : goal))
     )
     return { ok: true as const }
+  })
+}
+
+/** Adds notes to a goal's log (`orca fleet-tasks goals log add`, the goal page, an import). */
+export function addGoalLog(
+  id: string,
+  notes: readonly GoalLogNote[]
+): Promise<{ goal: FleetGoal; added: GoalLogEntry[] }> {
+  return serialized(async () => {
+    const goals = await listGoals()
+    const existing = goals.find((goal) => goal.id === id)
+    if (!existing) {
+      throw new TrackerUserError('That goal no longer exists.')
+    }
+    const changed = addGoalLogNotes(existing, notes, new Date().toISOString())
+    if (changed.added.length) {
+      await writeGoals(goals.map((goal) => (goal.id === id ? changed.goal : goal)))
+    }
+    return changed
   })
 }

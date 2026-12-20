@@ -49,6 +49,7 @@ function goal(approval: FleetGoal['approval'] = 'approved'): FleetGoal {
     kind: 'plan',
     projectId: null,
     featureId: null,
+    log: [],
     createdAt: '',
     updatedAt: ''
   }

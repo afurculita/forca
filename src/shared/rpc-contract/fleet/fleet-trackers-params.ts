@@ -136,7 +136,17 @@ export const FleetTrackerImportParams = lazyZodSchema(() =>
         z.object({
           key: importText(128).optional(),
           name: z.string().trim().min(1).max(200),
-          description: importText(20_000).optional()
+          description: importText(20_000).optional(),
+          log: z
+            .array(
+              z.object({
+                body: z.string().trim().min(1).max(100_000),
+                at: importText(64).optional(),
+                author: importText(256).optional()
+              })
+            )
+            .max(1000)
+            .optional()
         })
       )
       .max(500)
@@ -205,6 +215,15 @@ export const FleetTrackerSaveGoalParams = lazyZodSchema(() =>
 )
 
 export const FleetTrackerGoalIdParams = lazyZodSchema(() => z.object({ id: id() }))
+
+/** A note for a goal's log; `at` keeps when it was first written. */
+export const FleetTrackerAddGoalLogParams = lazyZodSchema(() =>
+  z.object({
+    id: id(),
+    bodyMarkdown: z.string().trim().min(1).max(100_000),
+    at: isoTime().optional()
+  })
+)
 
 export const FleetTrackerScopeParams = lazyZodSchema(() =>
   z.object({ kind: z.enum(['goal', 'project']), id: id() })

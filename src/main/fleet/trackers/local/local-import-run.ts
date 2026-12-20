@@ -7,7 +7,7 @@ import type {
   TaskImportResult
 } from '../../../../shared/fleet/trackers/tracker-types'
 import { TrackerUserError } from '../tracker-adapter'
-import { listGoals, saveGoal } from '../goals/goal-store'
+import { addGoalLog, listGoals, saveGoal } from '../goals/goal-store'
 import type { LocalTask } from './local-task-model'
 import type { LocalTaskStore } from './local-task-stores'
 import { planLocalImport, type LocalImportPlan } from './local-task-import'
@@ -40,7 +40,8 @@ export async function runLocalImport(run: LocalImportRun): Promise<TaskImportRes
       run.features,
       needsGoals ? await listGoals() : [],
       run.sourceId,
-      now
+      now,
+      run.author
     )
     const plan: LocalImportPlan = planLocalImport({
       sourceId: run.sourceId,
@@ -75,8 +76,10 @@ export async function runLocalImport(run: LocalImportRun): Promise<TaskImportRes
   }
   // The new features now exist by name, so this plan links tasks to their real ids.
   const goals = needsGoals ? await listGoals() : []
-  return run.store.write((tasks) => {
-    const features = planImportFeatures(run.features, goals, run.sourceId, now)
+  let logs: ReturnType<typeof planImportFeatures>['logs'] = []
+  const saved = await run.store.write((tasks) => {
+    const features = planImportFeatures(run.features, goals, run.sourceId, now, run.author)
+    logs = features.logs
     const plan = planLocalImport({
       sourceId: run.sourceId,
       keys: run.keys,
@@ -93,4 +96,9 @@ export async function runLocalImport(run: LocalImportRun): Promise<TaskImportRes
     }
     return { save: plan.tasks, result: { ...result, tasks: plan.result } }
   })
+  // Feature logs go in once the tasks are saved, so a refused file adds no notes.
+  for (const { goalId, notes } of logs) {
+    await addGoalLog(goalId, notes)
+  }
+  return saved
 }

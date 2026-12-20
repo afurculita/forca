@@ -25,6 +25,7 @@ import { OverviewSectionList } from '../overview/OverviewSectionList'
 import { ProgressBar } from '../overview/ProgressCard'
 import { useTaskWork } from '../overview/use-task-work'
 import { GoalEditor } from './GoalEditor'
+import { GoalLog } from './GoalLog'
 import { GoalFeatureLine } from './GoalFeatureLine'
 import { GoalApprovalBox } from '../sidebar/GoalApprovalBox'
 import { isDraftGoal, isFeature } from '../../../../../shared/fleet/trackers/goal-types'
@@ -196,6 +197,7 @@ export function FleetScopePage({
             doneTitle="Done"
             onOpen={(task) => onOpen(task.ref)}
           />
+          {goal ? <GoalLog client={client} goal={goal} /> : null}
         </div>
       ) : null}
       {view === 'tree' ? (
