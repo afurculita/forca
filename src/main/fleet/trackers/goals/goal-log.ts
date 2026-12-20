@@ -1,5 +1,5 @@
 // Forca fork: a goal's log, dated notes on how a plan or feature went. Like a task's comments,
-// but for the goal itself, and kept in goals.json with it.
+// but for the goal itself, and saved with it (goal-saving.ts).
 import { jsonRecord } from '../../../../shared/fleet/trackers/json-record'
 import { laterTime } from '../../../../shared/fleet/trackers/task-time'
 import type { FleetGoal, GoalLogEntry } from '../../../../shared/fleet/trackers/goal-types'

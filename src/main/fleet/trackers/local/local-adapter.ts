@@ -227,7 +227,8 @@ export function createLocalAdapter(listRepos: () => Repo[]): TrackerAdapter {
         store: await storeFor(sourceId),
         keys,
         ownerOf,
-        author: author()
+        author: author(),
+        listRepos
       })
     },
     fields: async (sourceId) => {
