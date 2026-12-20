@@ -2,6 +2,11 @@
 
 <!-- One line per fact, newest first. Shared by every agent Orca runs. Change it with `orca memory`. -->
 
+- 2026-12-20 Lesson: Helper briefs for Forca work: copy files with 'git checkout <commit> -- <paths>' (cp is interactive here) and run vitest with '--config config/vitest.config.ts'. · from: nightly review
+- 2026-12-20 Lesson: Test page scripts for Forca in e2e: the test build adds a __name helper the page lacks, so injected scripts read empty; add a __name shim. Run long measurements detached, because Forca restarts kill the chat's shell. · from: nightly review
+- 2026-12-20 Decided: A room is the only mode for a chat: no Chat/Room switch, no 'Make it a chat', no room offer, no chips at a chat's end; an older chat becomes a room when it comes on screen · from: Claude Chat "Simple screens build"
+- 2026-12-19 Decided: Child workspaces: task Start makes a child; ⌃Enter starts a child from the Start box; a phase merged into main is Done; after a merge the child's chat closes (stays in history); a child in another repo finishes with Create PR (FOR-441–444, FOR-446) · from: Claude Chat "Child workspaces build"
+- 2026-12-19 Decided: Forca's plans and mockups stay committed in fleet/plans/; the rule against committing plans and research does not apply to Forca · from: Claude Chat "Essential websites for Forca"
 - 2026-12-19 Lesson: orca fleet-tasks show --task takes a FOR key, not a goal id. Using a goal id fails, so the goal status is not checked that way. · from: nightly review
 - 2026-12-18 Lesson: In the Start box list, a MutationObserver that cancels and re-asks for an animation frame on every change can wait forever while the list keeps redrawing; do urgent checks (like getting focus back) in the observer callback itself · from: Claude Chat "Forca command box"
 - 2026-12-18 Decided: Forca's plan notes in fleet/plans are committed to the repo; the user confirmed this is an exception to the rule against committing plans and decisions · from: Claude Chat "Now playing mini player"
