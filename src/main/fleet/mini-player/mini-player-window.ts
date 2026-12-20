@@ -181,6 +181,8 @@ function runCommand(command: MiniPlayerCommand): void {
       publish()
       return
     case 'close':
+      // Closing the mini player stops what plays; going to the page keeps it playing.
+      tellMain(CHANNELS.run, { type: 'pause' })
       closeMiniPlayer()
       return
     case 'goToPage':

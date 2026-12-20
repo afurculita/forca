@@ -271,6 +271,22 @@ test('the rail shows what plays; its card pauses it and a click opens the page',
     await expect
       .poll(() => orcaPage.evaluate(() => window.__store!.getState().activeBrowserTabId))
       .toBe(entry.tabId)
+
+    // Closing the mini player stops the sound.
+    await inTone(orcaPage, "document.getElementById('tone').play().then(() => true)")
+    await expect.poll(() => inTone(orcaPage, "document.getElementById('tone').paused")).toBe(false)
+    const reopened = electronApp.waitForEvent('window', (page) =>
+      page.url().includes('fleet-mini-player.html')
+    )
+    await orcaPage.locator('body').click({ position: { x: 5, y: 5 } })
+    await orcaPage.keyboard.press('Meta+Alt+Shift+P')
+    const again = await reopened
+    const againPill = again.locator('[data-mini-player="audio"]')
+    await expect(againPill).toBeVisible({ timeout: 15_000 })
+    const gone = again.waitForEvent('close')
+    await againPill.getByRole('button', { name: 'Close the mini player' }).click()
+    await gone
+    await expect.poll(() => inTone(orcaPage, "document.getElementById('tone').paused")).toBe(true)
   } finally {
     server.close()
   }
