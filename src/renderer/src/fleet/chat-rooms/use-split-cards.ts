@@ -45,7 +45,7 @@ export function useSplitTabPanes(
 
 /**
  * The split's cards as drawn: the room's split (its own parts inside), and each own thing's pane.
- * `roomSide`: the room shows only its chat or only its view. Null when nothing can be drawn.
+ * `roomSide`: the room shows only its chat (its tabs hidden) or only its tabs (its chat floats). Null when nothing can be drawn.
  */
 export function splitCardsFor(input: {
   layout: TabGroupLayoutNode

@@ -6,10 +6,38 @@ import {
   type ChatRoomEntry
 } from './chat-room-model'
 
+/** The tab the room showed last among `ids` (one part's tabs), or null. */
+export function lastTabAmong(
+  entry: Pick<ChatRoomEntry, 'lastTabs'> | undefined,
+  ids: readonly string[]
+): string | null {
+  return entry?.lastTabs.find((id) => ids.includes(id)) ?? null
+}
+
+/** How many parts' last tabs a room keeps. */
+const MAX_LAST_TABS = 8
+
+/**
+ * The room's last tabs once `tabId` is shown: it comes first, and the tab it replaces in the same
+ * part (`samePart`) goes.
+ */
+export function withLastTab(
+  lastTabs: readonly string[],
+  tabId: string,
+  samePart: (id: string) => boolean = () => false
+): string[] {
+  return [tabId, ...lastTabs.filter((id) => id !== tabId && !samePart(id))].slice(0, MAX_LAST_TABS)
+}
+
 /** Room off with nothing to remember: such a chat has no saved entry. */
 export function isBlankRoomEntry(entry: ChatRoomEntry): boolean {
   return (
-    !entry.on && entry.ratio === DEFAULT_ROOM_RATIO && entry.lastTabId === null && entry.treeOpen
+    !entry.on &&
+    entry.ratio === DEFAULT_ROOM_RATIO &&
+    entry.lastTabs.length === 0 &&
+    entry.treeOpen &&
+    !entry.tabsHidden &&
+    !entry.floating
   )
 }
 
@@ -53,6 +81,14 @@ function asRecord(value: unknown): Record<string, unknown> | null {
     : null
 }
 
+/** A room's last tab per part. An older entry kept one, `lastTabId`: it is read once as the first. */
+function parseLastTabs(entry: Record<string, unknown>): string[] {
+  if (Array.isArray(entry.lastTabs)) {
+    return entry.lastTabs.filter((id): id is string => typeof id === 'string' && id.length > 0)
+  }
+  return typeof entry.lastTabId === 'string' && entry.lastTabId ? [entry.lastTabId] : []
+}
+
 /** Reads saved rooms, dropping anything broken instead of failing. */
 export function parseChatRoomData(raw: unknown): ChatRoomData {
   const record = asRecord(raw)
@@ -65,8 +101,10 @@ export function parseChatRoomData(raw: unknown): ChatRoomData {
     rooms[chat] = {
       on: entry.on === true,
       ratio: clampRoomRatio(typeof entry.ratio === 'number' ? entry.ratio : DEFAULT_ROOM_RATIO),
-      lastTabId: typeof entry.lastTabId === 'string' ? entry.lastTabId : null,
+      lastTabs: parseLastTabs(entry),
       treeOpen: entry.treeOpen !== false,
+      ...(entry.tabsHidden === true ? { tabsHidden: true as const } : {}),
+      ...(entry.floating === true ? { floating: true as const } : {}),
       ...(typeof entry.worktreeId === 'string' ? { worktreeId: entry.worktreeId } : {}),
       ...(typeof entry.rootTabId === 'string' ? { rootTabId: entry.rootTabId } : {})
     }

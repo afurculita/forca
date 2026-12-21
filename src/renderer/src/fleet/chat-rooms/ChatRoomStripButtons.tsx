@@ -1,13 +1,4 @@
-import {
-  Globe,
-  LayoutGrid,
-  Maximize2,
-  Minimize2,
-  Network,
-  PanelRightClose,
-  Plus,
-  SquareTerminal
-} from 'lucide-react'
+import { Globe, LayoutGrid, Network, Plus, SquareTerminal } from 'lucide-react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -56,7 +47,6 @@ export function ChatRoomStripButtons({
 function RoomStripButtons({ view, groupId }: { view: ChatRoomView; groupId: string }) {
   const t = useTranslate()
   const { worktreeId } = view
-  const sideOnly = useChatRooms((s) => s.sideOnly[worktreeId] ?? null)
   const mapOpen = useChatRooms((s) => s.mapFor === worktreeId)
   const activeTabId = useAppStoreKey(
     'groupsByWorktree',
@@ -64,7 +54,6 @@ function RoomStripButtons({ view, groupId }: { view: ChatRoomView; groupId: stri
   )
   // The pane's active tab may be another chat's, kept in the pane but left out of the tab row.
   const shownIds = useChatSideTabIds(worktreeId, { ...view, room: true }, groupId)
-  const filled = sideOnly === 'view'
   return (
     <span data-room-strip-buttons={groupId} className="flex shrink-0 items-center gap-0.5">
       <OpenFromMenu
@@ -85,26 +74,6 @@ function RoomStripButtons({ view, groupId }: { view: ChatRoomView; groupId: stri
       >
         <Network className="size-3.5" />
       </HeadButton>
-      <HeadButton
-        data-room-view-fill={filled ? 'on' : 'off'}
-        label={
-          filled
-            ? t('fleet.chatRooms.head.unfill', 'Show the chat again')
-            : t('fleet.chatRooms.head.fill', 'Fill the room with this view')
-        }
-        onClick={() => useChatRooms.getState().setSideOnly(worktreeId, filled ? null : 'view')}
-      >
-        {filled ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
-      </HeadButton>
-      {filled ? null : (
-        <HeadButton
-          data-room-view-hide=""
-          label={t('fleet.chatRooms.head.hide', 'Hide the view')}
-          onClick={() => useChatRooms.getState().setSideOnly(worktreeId, 'chat')}
-        >
-          <PanelRightClose className="size-3.5" />
-        </HeadButton>
-      )}
     </span>
   )
 }

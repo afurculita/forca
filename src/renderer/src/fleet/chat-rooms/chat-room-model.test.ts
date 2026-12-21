@@ -26,7 +26,7 @@ import {
   stepTabId,
   type ChatRoomData
 } from './chat-room-model'
-import { parseChatRoomData, pruneChatRooms } from './chat-room-saved'
+import { lastTabAmong, parseChatRoomData, pruneChatRooms, withLastTab } from './chat-room-saved'
 import { isChatRoomSidePane, neighbourRightPane, roomRightPanes } from './room-right-panes'
 
 const W = 'wt-1'
@@ -316,6 +316,16 @@ describe('sections and search', () => {
   })
 })
 
+describe('room last tabs', () => {
+  it('keeps one last tab per part, newest first', () => {
+    const inPartR = (id: string) => ['r1', 'r2'].includes(id)
+    expect(withLastTab(['r1', 'b1'], 'r2', inPartR)).toEqual(['r2', 'b1'])
+    expect(withLastTab(['r1', 'b1'], 'b1')).toEqual(['b1', 'r1'])
+    expect(lastTabAmong({ lastTabs: ['r2', 'b1'] }, ['b0', 'b1'])).toBe('b1')
+    expect(lastTabAmong({ lastTabs: ['r2'] }, ['b0'])).toBeNull()
+  })
+})
+
 describe('parseChatRoomData', () => {
   it('keeps good entries and drops broken ones', () => {
     const parsed = parseChatRoomData({
@@ -327,10 +337,27 @@ describe('parseChatRoomData', () => {
       panes: { [W]: { left: 'L', right: 'R' }, broken: { left: 1 } }
     })
     expect(parsed).toEqual({
-      rooms: { 'tab:a': { on: true, ratio: 0.7, lastTabId: 'p', treeOpen: false } },
+      rooms: { 'tab:a': { on: true, ratio: 0.7, lastTabs: ['p'], treeOpen: false } },
       panes: { [W]: { left: 'L', right: 'R' } }
     })
     expect(parseChatRoomData(undefined)).toEqual({ rooms: {}, panes: {} })
+  })
+
+  it("keeps each room's last tab per part, hidden tabs and floating chat", () => {
+    const rooms = parseChatRoomData({
+      rooms: {
+        'session:s': { on: true, lastTabs: ['a', 3, 'b'], tabsHidden: true, floating: true },
+        'session:t': { on: true, tabsHidden: 'yes', lastTabId: 'old' }
+      }
+    }).rooms
+    expect(rooms['session:s']).toMatchObject({
+      lastTabs: ['a', 'b'],
+      tabsHidden: true,
+      floating: true
+    })
+    // An older entry's one last tab is read once; anything not exactly true is dropped.
+    expect(rooms['session:t']?.lastTabs).toEqual(['old'])
+    expect(rooms['session:t']).not.toHaveProperty('tabsHidden')
   })
 
   it('keeps the view a room started from, and drops a broken one', () => {

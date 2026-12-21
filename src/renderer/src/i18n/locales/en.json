@@ -30315,7 +30315,7 @@
       "fleetRoomBottomPane": "Show or hide the room’s bottom pane",
       "fleetRoomBack": "Back to the room’s previous view",
       "fleetRoomForward": "Forward to the room’s next view",
-      "fleetRoomToggleView": "Hide or show the room’s view",
+      "fleetRoomToggleView": "Hide or show the room’s tabs",
       "fleetRoomMap": "Show or hide the room’s map",
       "fleetDevPanel": "Dev panel"
     },
@@ -37157,6 +37157,10 @@
         "lineCount": "Shared with all {{count}} rooms",
         "line": "Shared with every room in this space",
         "closedToast": "Closed in all rooms",
+        "closeAsk": "Close this shared terminal in all rooms?",
+        "closeAskBody": "It is shared, so it closes in every room and what runs in it stops.",
+        "closeInAll": "Close in all rooms",
+        "keep": "Keep it",
         "dropHint": "Drop to share",
         "agentsCanType": "Agents can type",
         "group": "Shared with all rooms"
@@ -37210,10 +37214,8 @@
         "body": "Pages, terminals and files this chat opens show up here."
       },
       "head": {
-        "fill": "Fill the room with this view",
-        "unfill": "Show the chat again",
-        "hide": "Hide the view",
-        "showView": "Show the view",
+        "hideTabs": "Hide the room's tabs",
+        "showTabs": "Show the room's tabs",
         "map": "See the whole room as a map (⌃⌘M)"
       },
       "askAboutThis": "Ask about this…",

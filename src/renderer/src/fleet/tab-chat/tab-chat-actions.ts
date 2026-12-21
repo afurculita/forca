@@ -46,7 +46,7 @@ function activeTabChatPane(state: AppState): TabChatPane | null {
 /** The room on screen in a workspace whose chat is folded into the floating window. */
 export function floatingRoom(worktreeId: string): ChatRoomView | null {
   const view = currentChatRoomView(worktreeId)
-  return view && useTabChat.getState().floating[view.chat] ? view : null
+  return view && useChatRooms.getState().rooms[view.chat]?.floating ? view : null
 }
 
 /** ⌥Space: opens the chat over the tab on screen, or closes it; in a folded room, shrinks the
@@ -99,7 +99,7 @@ export function toggleTabChatFor(pane: TabChatPane): void {
 /** Agent: the room's chat leaves its pane and floats over the room's tabs. */
 export function foldRoomChat(view: ChatRoomView): void {
   const chat = useTabChat.getState()
-  chat.setFloating(view.chat, true)
+  useChatRooms.getState().setFloating(view.chat, true)
   chat.setMode(view.worktreeId, 'agent')
   chat.setCollapsed(view.worktreeId, false)
   chat.close()
@@ -108,7 +108,7 @@ export function foldRoomChat(view: ChatRoomView): void {
 /** ⇱: the room's chat goes back to its pane on the left. */
 export function unfoldRoomChat(view: ChatRoomView): void {
   const chat = useTabChat.getState()
-  chat.setFloating(view.chat, false)
+  useChatRooms.getState().setFloating(view.chat, false)
   chat.setMode(view.worktreeId, 'agent')
   chat.setCollapsed(view.worktreeId, false)
   chat.close()
@@ -149,8 +149,8 @@ export function startRoomAgentFor(tab: Tab, text: string): void {
       useChatRooms.getState().setLastTab(chat, tab.id)
       // The room started from this tab: it is the room's top row, the chat under it.
       useChatRooms.getState().setRoot(chat, tab.id)
+      useChatRooms.getState().setFloating(chat, true)
       const tabChat = useTabChat.getState()
-      tabChat.setFloating(chat, true)
       tabChat.setMode(tab.worktreeId, 'agent')
       tabChat.setCollapsed(tab.worktreeId, false)
       tabChat.close()

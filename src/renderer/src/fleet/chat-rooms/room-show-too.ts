@@ -48,9 +48,7 @@ export function showRoomTabToo(worktreeId: string, chatTabId: string, tabId: str
     return
   }
   useChatRooms.getState().setAllTabsFor(null)
-  if (useChatRooms.getState().sideOnly[worktreeId] === 'chat') {
-    useChatRooms.getState().setSideOnly(worktreeId, null)
-  }
+  useChatRooms.getState().setTabsHidden(chat, false)
   if (state.activeWorktreeId !== worktreeId) {
     activateAndRevealWorkspace(worktreeId)
   }

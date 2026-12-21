@@ -114,7 +114,7 @@ describe('"Move to chat…" lists the chats', () => {
 
   it('lists a terminal made a room, but not a plain terminal', () => {
     const roomed = {
-      rooms: { 'tab:shell': { on: true, ratio: 0.5, lastTabId: null, treeOpen: true } }
+      rooms: { 'tab:shell': { on: true, ratio: 0.5, lastTabs: [], treeOpen: true } }
     }
     const list = (r: Parameters<typeof moveToChatChoices>[0]['rooms']) =>
       moveToChatChoices({ tabs, owners, rooms: r, tabId: 'page', titleOf: (e) => e.id }).map(

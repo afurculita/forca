@@ -16,8 +16,15 @@ export const MAX_ROOM_RATIO = 0.7
 export type ChatRoomEntry = {
   on: boolean
   ratio: number
-  /** The right-side tab the room showed last. */
-  lastTabId: string | null
+  /**
+   * The tab the room showed last in each part, its own or a shared one, newest first: at most one
+   * per part (rooms-simplify.md rule 6).
+   */
+  lastTabs: readonly string[]
+  /** The room's tabs are hidden: only its chat shows (⌘\, the button in its header). */
+  tabsHidden?: true
+  /** The room's chat floats over its tabs instead of sitting in its pane. */
+  floating?: true
   /** Whether the room's tabs unfold under its row in the sidebar. */
   treeOpen: boolean
   /** A terminal chat's workspace, so its entry goes once its tab is gone from there. */
@@ -57,7 +64,7 @@ export const ROOM_TAB_SECTIONS: readonly RoomTabSection[] = [
 ]
 
 export function newChatRoomEntry(): ChatRoomEntry {
-  return { on: true, ratio: DEFAULT_ROOM_RATIO, lastTabId: null, treeOpen: true }
+  return { on: true, ratio: DEFAULT_ROOM_RATIO, lastTabs: [], treeOpen: true }
 }
 
 export function clampRoomRatio(ratio: number): number {

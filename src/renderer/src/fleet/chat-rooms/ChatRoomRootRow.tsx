@@ -1,7 +1,6 @@
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { liveTabTitle } from './chat-chips-model'
 import { selectChatRoomTab } from './chat-room-actions'
-import { useChatRooms } from './chat-room-store'
 import { useChatTabForPane } from './ChatRoomTree'
 import { ChatRoomTreeRow } from './ChatRoomTreeRow'
 import { chatKeyForTab } from './tab-owner-resolve'
@@ -32,13 +31,7 @@ export function ChatRoomRootRow({
   if (!root || !chatTab || !chat) {
     return null
   }
-  const show = (): void => {
-    // A hidden view comes back when the person picks one.
-    if (useChatRooms.getState().sideOnly[worktreeId] === 'chat') {
-      useChatRooms.getState().setSideOnly(worktreeId, null)
-    }
-    selectChatRoomTab(worktreeId, chatTab.id, root.id)
-  }
+  const show = (): void => selectChatRoomTab(worktreeId, chatTab.id, root.id)
   return (
     <div data-chat-room-root={root.id} data-chat-room-root-of={chat} className="[&~*]:ms-3">
       <ChatRoomTreeRow

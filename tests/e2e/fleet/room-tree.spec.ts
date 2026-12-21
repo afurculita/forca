@@ -6,7 +6,13 @@ import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-
 import { turnSpacesOn } from './spaces-e2e-setup'
 import { makeChatRoom } from './chat-room-hook'
 import { pageTabId, run, startChat, stubPathEnv, wrapperPath } from './room-tree-e2e-setup'
-import { closeSelectedRoomTab, roomTab, roomTabRow, selectedRoomTab } from './room-tabs-e2e'
+import {
+  closeSelectedRoomTab,
+  roomTab,
+  roomTabIds,
+  roomTabRow,
+  selectedRoomTab
+} from './room-tabs-e2e'
 
 // Forca fork only (fleet/plans/room-tree.md; flat since fleet/plans/simple-screens.md step 1): a
 // chat's views show in the sidebar as flat rows in the order of its tabs. Nothing folds.
@@ -198,33 +204,24 @@ test("a room's right side shows a tab row of its things", async ({ electronApp, 
       )
       .toBe(true)
 
-    // Hide: only the chat shows; its header brings the view back.
-    await head.locator('[data-room-view-hide]').click()
+    // Hide (rooms-simplify.md step 1): one button in the room's header hides its tabs and shows
+    // them again. Fill is gone: the floating chat gives a tab the whole room.
+    const hideTabs = orcaPage.locator('[data-room-tabs-toggle]')
+    await expect(head.locator('[data-room-view-hide]')).toHaveCount(0)
+    await expect(head.locator('[data-room-view-fill]')).toHaveCount(0)
+    await hideTabs.click()
     await expect(roomTabRow(orcaPage)).toHaveCount(0, T)
-    await orcaPage.locator('[data-room-view-show]').click()
+    await expect(hideTabs).toHaveAttribute('data-room-tabs-toggle', 'hidden')
+    await hideTabs.click()
     await expect(roomTabRow(orcaPage)).toBeVisible(T)
-
-    // Fill: only the view shows, so its header moves to the room's left edge (the chat pane stays
-    // mounted but out of the layout). A second press brings the chat back.
-    const headX = async () => (await roomTabRow(orcaPage).boundingBox())?.x ?? 0
-    const beside = await headX()
-    await orcaPage.locator('[data-room-view-fill]').click()
-    await expect(orcaPage.locator('[data-room-view-fill]')).toHaveAttribute(
-      'data-room-view-fill',
-      'on',
-      T
-    )
-    await expect.poll(headX, T).toBeLessThan(beside - 100)
-    await orcaPage.locator('[data-room-view-fill]').click()
-    await expect.poll(headX, T).toBe(beside)
   } finally {
     server.close()
   }
 })
 
 // fleet/plans/room-tree.md, step 5: a view the agent opens waits as a tab; ⌃Tab follows the
-// tab order; ⌃⌘[ and ⌃⌘] go back and forward; ⌘\ hides the view; closing a view shows its parent.
-test("a room's keys follow its tab order and history, and closing a view shows its parent", async ({
+// tab order; ⌃⌘[ and ⌃⌘] go back and forward; ⌘\ hides the tabs; closing a view shows its neighbour.
+test("a room's keys follow its tab order and history, and closing a view shows its neighbour", async ({
   electronApp,
   orcaPage
 }) => {
@@ -314,19 +311,27 @@ test("a room's keys follow its tab order and history, and closing a view shows i
     await press('Control+Meta+BracketRight')
     await showing(served)
 
-    // ⌘\ hides the view, and shows it again.
+    // ⌘\ hides the room's tabs, and shows them again.
     await press('Meta+Backslash')
     await expect(head).toHaveCount(0, T)
     await press('Meta+Backslash')
     await expect(head).toBeVisible(T)
     await showing(served)
 
-    // Closing the view on screen shows its parent.
+    // Closing the view on screen shows its neighbour in the tab row, not the view it was opened
+    // from (rooms-simplify.md step 1, journey 6).
+    const neighbourIds = await roomTabIds(head)
+    const neighbour =
+      neighbourIds[neighbourIds.indexOf(served) + 1] ??
+      neighbourIds[neighbourIds.indexOf(served) - 1] ??
+      ''
     await closeSelectedRoomTab(head)
     await expect(row(served)).toHaveCount(0, T)
+    await showing(neighbour)
+    await row(terminal).click()
     await showing(terminal)
 
-    // ⌘W in a terminal opened from the view on screen closes it and shows that view again.
+    // ⌘W in a terminal opened from the view on screen closes it and shows its neighbour.
     await head.locator('[data-room-view-add]').click()
     // The header's + opens the new-tab menu right under itself, aimed at the view on screen.
     await expectMenuUnder(orcaPage, head.locator('[data-room-view-add]'))
@@ -335,9 +340,12 @@ test("a room's keys follow its tab order and history, and closing a view shows i
     const added = (await selectedRoomTab(head).getAttribute('data-room-tab')) ?? ''
     await expect(roomTab(head, terminal)).toBeVisible(T)
     await orcaPage.locator('.xterm-helper-textarea').last().focus()
+    const besideIds = await roomTabIds(head)
+    const beside =
+      besideIds[besideIds.indexOf(added) + 1] ?? besideIds[besideIds.indexOf(added) - 1] ?? ''
     await orcaPage.keyboard.press('Meta+w')
     await expect(row(added)).toHaveCount(0, T)
-    await showing(terminal)
+    await showing(beside)
   } finally {
     server.close()
   }

@@ -81,7 +81,7 @@ function showEmulatorWhereItLives(worktreeId: string, tabId: string, ask: RoomAs
   if (!homeTab) {
     return false
   }
-  unhideRoomTabs(worktreeId)
+  unhideRoomTabs(worktreeId, homeTab.id)
   selectChatRoomTab(worktreeId, homeTab.id, tabId)
   return true
 }

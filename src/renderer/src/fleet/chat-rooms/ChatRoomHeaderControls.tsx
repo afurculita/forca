@@ -1,4 +1,4 @@
-import { ListTree, MoreHorizontal, PanelRightOpen } from 'lucide-react'
+import { ListTree, MoreHorizontal, PanelRightClose, PanelRightOpen } from 'lucide-react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -19,6 +19,7 @@ import { liveTabTitle } from './chat-chips-model'
 import type { ChatRoomView } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import { tabAgentPaneKey } from './chat-room-status'
+import { toggleRoomTabs } from './room-key-actions'
 import { useChatRoomView, useRoomRightPanes } from './use-chat-room-view'
 import { PaneHead } from '../no-tab-strip/PaneHead'
 import { useSidebarOnlyTabs } from '../no-tab-strip/use-sidebar-only-tabs'
@@ -92,21 +93,24 @@ function TreeButton({ view, withName }: { view: ChatRoomView; withName: boolean 
           <TipText label={label} shortcut={shortcut} />
         </TooltipContent>
       </Tooltip>
-      <ShowViewButton view={view} />
+      <RoomTabsButton view={view} />
       {withName ? <ChatRoomName view={view} /> : null}
       <ChatRoomBackChip view={view} />
     </span>
   )
 }
 
-/** With the room's view hidden (only the chat shows), brings the view back on the right. */
-function ShowViewButton({ view }: { view: ChatRoomView }) {
+/**
+ * The room's one hide button (rooms-simplify.md rule 5): its tabs hide so only the chat shows, or
+ * show again. The same as ⌘\, saved with the room, and there in an empty room too.
+ */
+function RoomTabsButton({ view }: { view: ChatRoomView }) {
   const t = useTranslate()
-  const hidden = useChatRooms((s) => s.sideOnly[view.worktreeId] === 'chat')
-  if (!hidden) {
-    return null
-  }
-  const label = t('fleet.chatRooms.head.showView', 'Show the view')
+  const hidden = useChatRooms((s) => s.rooms[view.chat]?.tabsHidden === true)
+  const shortcut = useOptionalShortcutLabel('fleet.room.toggleView')
+  const label = hidden
+    ? t('fleet.chatRooms.head.showTabs', "Show the room's tabs")
+    : t('fleet.chatRooms.head.hideTabs', "Hide the room's tabs")
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -114,18 +118,23 @@ function ShowViewButton({ view }: { view: ChatRoomView }) {
           type="button"
           variant="pane-title"
           size="icon-xs"
-          data-room-view-show=""
+          data-room-tabs-toggle={hidden ? 'hidden' : 'shown'}
           aria-label={label}
+          aria-pressed={hidden}
           onClick={(event) => {
             event.stopPropagation()
-            useChatRooms.getState().setSideOnly(view.worktreeId, null)
+            toggleRoomTabs(view.chat)
           }}
         >
-          <PanelRightOpen aria-hidden className="size-3" />
+          {hidden ? (
+            <PanelRightOpen aria-hidden className="size-3" />
+          ) : (
+            <PanelRightClose aria-hidden className="size-3" />
+          )}
         </Button>
       </TooltipTrigger>
       <TooltipContent side="bottom" sideOffset={4}>
-        {label}
+        <TipText label={label} shortcut={shortcut} />
       </TooltipContent>
     </Tooltip>
   )

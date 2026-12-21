@@ -8,6 +8,8 @@ import type { ChatRoomView } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import { roomRightPanes } from './room-right-panes'
 import { isRoomOnScreen } from './screen-state'
+import { chatKeyForTab } from './tab-owner-resolve'
+import { findTab } from './workspace-tabs'
 
 /**
  * Where a room's "+" asks for a new tab (rooms-simplify.md rule 3): the room, by its chat's tab,
@@ -20,12 +22,17 @@ export function roomAsk(view: ChatRoomView, pane: string = view.right): RoomAsk 
   return { worktreeId: view.worktreeId, chatTabId: view.chatTabId, pane }
 }
 
-/** The person asked to see something in the room: hidden tabs come back, All tabs closes. */
-export function unhideRoomTabs(worktreeId: string): void {
+/**
+ * The person asked to see something in the room of `chatTabId`: its hidden tabs come back (its own
+ * saved entry), All tabs closes.
+ */
+export function unhideRoomTabs(worktreeId: string, chatTabId: string): void {
   const rooms = useChatRooms.getState()
   rooms.setAllTabsFor(null)
-  if (rooms.sideOnly[worktreeId] === 'chat') {
-    rooms.setSideOnly(worktreeId, null)
+  const chatTab = findTab(useAppStore.getState(), worktreeId, chatTabId)
+  const chat = chatTab ? chatKeyForTab(chatTab) : null
+  if (chat) {
+    rooms.setTabsHidden(chat, false)
   }
 }
 
@@ -35,7 +42,7 @@ export function unhideRoomTabs(worktreeId: string): void {
  */
 export function inAskedRoom(ask: RoomAsk, open: (pane: string, view: ChatRoomView) => void): void {
   const { worktreeId, chatTabId } = ask
-  unhideRoomTabs(worktreeId)
+  unhideRoomTabs(worktreeId, chatTabId)
   const go = (): void => {
     const view = currentChatRoomView(worktreeId)
     if (view?.chatTabId !== chatTabId) {

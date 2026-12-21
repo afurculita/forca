@@ -192,6 +192,11 @@ test('a new chat is a room, with no Chat or Room choice, before and after its fi
   await expect(orcaPage.locator('[data-chat-room-cover="empty"]')).toHaveCount(0)
   await orcaPage.keyboard.press('Meta+Backslash')
   await expect(orcaPage.locator('[data-chat-room-cover="empty"]')).toHaveCount(1)
+  // The room header's one hide button does the same in an empty room (rooms-simplify.md step 1).
+  await orcaPage.locator('[data-room-tabs-toggle]').click()
+  await expect(orcaPage.locator('[data-chat-room-cover="empty"]')).toHaveCount(0)
+  await orcaPage.locator('[data-room-tabs-toggle]').click()
+  await expect(orcaPage.locator('[data-chat-room-cover="empty"]')).toHaveCount(1)
   // The first terminal shares the chat's pane, so the room took a pane of its own beside it.
   await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(3)
   // No switch in the prompt box: a chat is always a room.

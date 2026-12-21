@@ -10,7 +10,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { liveTabTitle } from '../chat-rooms/chat-chips-model'
 import { useTabRunning } from '../chat-rooms/chat-room-status'
 import { KIND_ICONS } from '../chat-rooms/tab-kind-icons'
-import { closeTabWithSharedToast } from '../chat-rooms/shared-tab-close'
+import { closeChipTab } from '../chat-rooms/chat-chips-actions'
 import { TabIcon } from '../browser/sidebar-tabs/PageIcon'
 import { openStartBox, useStartBox } from '../start-box/start-box-store'
 import { TabChatStripButton } from '../tab-chat/TabChatStripButton'
@@ -154,7 +154,7 @@ export function PaneHead({
           <HeadButton
             data-pane-head-close={tab.id}
             label={t('fleet.noTabStrip.close', 'Close (⌘W)')}
-            onClick={() => closeTabWithSharedToast(worktreeId, tab.id)}
+            onClick={() => closeChipTab(worktreeId, tab.id)}
           >
             <X className="size-3.5" />
           </HeadButton>

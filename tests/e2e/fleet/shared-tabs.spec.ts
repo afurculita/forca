@@ -521,6 +521,23 @@ test('agents can only read a shared terminal until the person lets them type', a
   await expect(agentsSwitch).toHaveAttribute('aria-checked', 'true')
   await line.screenshot({ path: '/tmp/forca-shared-step4-line.png' })
   await expect.poll(async () => (await send()).ok, { timeout: 10_000 }).toBe(true)
+
+  // Closing it asks first, since it closes in every room (rooms-simplify.md, journey 9).
+  const closeRow = sharedGroup(orcaPage, chatA).locator(
+    `[data-chat-room-tree-close="${terminalTabId}"]`
+  )
+  const ask = orcaPage.locator('[data-sonner-toast]', {
+    hasText: 'Close this shared terminal in all rooms?'
+  })
+  await sharedGroup(orcaPage, chatA).locator(`[data-chat-room-tree-row="${terminalTabId}"]`).hover()
+  await closeRow.click()
+  await expect(ask).toBeVisible()
+  await ask.getByRole('button', { name: 'Keep it' }).click()
+  await expect.poll(() => groupOfTab(orcaPage, worktreeId, terminalTabId)).toBe(right)
+  await sharedGroup(orcaPage, chatA).locator(`[data-chat-room-tree-row="${terminalTabId}"]`).hover()
+  await closeRow.click()
+  await ask.getByRole('button', { name: 'Close in all rooms' }).click()
+  await expect.poll(() => groupOfTab(orcaPage, worktreeId, terminalTabId)).toBeNull()
 })
 
 function groupOfTab(page: Page, worktreeId: string, tabId: string): Promise<string | null> {
@@ -871,6 +888,70 @@ test('each room keeps its own splits, and a shared terminal follows into a room 
     expect(await guests(electronApp)).toEqual(pagesBefore)
     expect(hits.get('/a1')).toBe(1)
     expect(hits.get('/b1')).toBe(1)
+  } finally {
+    server.close()
+  }
+})
+
+// rooms-simplify.md step 1 (journeys 4 and 7): each room keeps its own saved entry. Room A's
+// hidden tabs stay A's: room B shows its own, and A comes back hidden. A Shared tab selected in a
+// room is still selected when the person comes back to it.
+test('a room comes back as it was left: hidden or not, on the same shared tab', async ({
+  electronApp,
+  orcaPage
+}) => {
+  // Why: each test starts chats and rooms in the real app and waits on pages and terminals.
+  test.setTimeout(150_000)
+  await waitForSessionReady(orcaPage)
+  const hits = new Map<string, number>()
+  const { server, base } = await servePages(hits)
+  try {
+    const { worktreeId } = await waitForActivePaneHookDescriptor(orcaPage)
+    await enableNativeChatSetting(orcaPage)
+    await turnSpacesOn(orcaPage)
+    const chatA = await makeChat(orcaPage, worktreeId, 'a')
+    await createTerminalTabFromMenu(orcaPage)
+    const chatB = await makeChat(orcaPage, worktreeId, 'b')
+    await openPage(electronApp, worktreeId, chatA, `${base}/a1`)
+    await openPage(electronApp, worktreeId, chatA, `${base}/a2`)
+    await openPage(electronApp, worktreeId, chatB, `${base}/b1`)
+    await expect.poll(() => hits.get('/b1') ?? 0).toBe(1)
+    const show = (chat: Chat) =>
+      orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), chat.tabId)
+    await show(chatA)
+    await makeChatRoom(orcaPage, chatA.key)
+    await show(chatB)
+    await makeChatRoom(orcaPage, chatB.key)
+    await show(chatA)
+    const { right } = await roomPanes(orcaPage, worktreeId)
+    const head = paneHead(orcaPage, right)
+    const a1 = await pageTabId(orcaPage, worktreeId, 'Page A1')
+    const b1 = await pageTabId(orcaPage, worktreeId, 'Page B1')
+
+    // Journey 7: room A shows a Shared tab; after room B, A still shows it.
+    await pickFromRowMenu(orcaPage, roomRow(orcaPage, chatA, a1), 'share')
+    await sharedGroup(orcaPage, chatA).locator(`[data-chat-room-tree-row="${a1}"]`).click()
+    await expect(selectedRoomTab(head, a1)).toBeVisible()
+    await show(chatB)
+    await expect(selectedRoomTab(head, b1)).toBeVisible()
+    await show(chatA)
+    await expect(selectedRoomTab(head, a1)).toBeVisible()
+
+    // Journey 4: hide room A's tabs from its header. Room B is not hidden; A comes back hidden.
+    const toggle = orcaPage.locator('[data-room-tabs-toggle]')
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('data-room-tabs-toggle', 'hidden')
+    await expect(roomTabRow(orcaPage)).toHaveCount(0)
+    await show(chatB)
+    await expect(toggle).toHaveAttribute('data-room-tabs-toggle', 'shown')
+    await expect(roomTabRow(orcaPage)).toBeVisible()
+    await show(chatA)
+    await expect(toggle).toHaveAttribute('data-room-tabs-toggle', 'hidden')
+    await expect(roomTabRow(orcaPage)).toHaveCount(0)
+    // Picking one of its tabs shows them again.
+    await roomRow(orcaPage, chatA, await pageTabId(orcaPage, worktreeId, 'Page A2')).click()
+    await expect(toggle).toHaveAttribute('data-room-tabs-toggle', 'shown')
+    await expect(roomTabRow(orcaPage)).toBeVisible()
   } finally {
     server.close()
   }

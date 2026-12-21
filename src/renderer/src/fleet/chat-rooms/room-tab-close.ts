@@ -2,11 +2,13 @@ import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
-import { dispatchWorkspaceTabCommand } from '@/lib/workspace/tabs/workspace-tab-commands'
-import type { TabBarItemActions } from '@/components/tab-bar/model/use-tab-bar-item-actions'
+import { chatSideTabIds, chatSideView } from './chat-room-model'
+import { useChatRooms } from './chat-room-store'
+import { roomRightPanes } from './room-right-panes'
 import { canUndoSharedClose } from './shared-tabs-model'
 import { isSharedTab, workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
+import { findTab } from './workspace-tabs'
 
 function liveTabIds(worktreeId: string): Set<string> {
   return new Set(
@@ -83,25 +85,83 @@ function whenTabGone(worktreeId: string, unifiedTabId: string, then: () => void)
 }
 
 /**
- * The person closed a shared tab from the strip: it is gone from every room, so say so. Pages and
- * files get Undo; a closed terminal's process is gone, so it gets none.
+ * In a room, the tab the person closes is replaced by its neighbour in the same part (the next
+ * one in the tab row, else the one before), not by a hidden opener or the last tab used.
  */
-function closeShared(worktreeId: string, unifiedTabId: string, close: () => void): void {
-  const tab = (useAppStore.getState().unifiedTabsByWorktree[worktreeId] ?? []).find(
-    (item) => item.id === unifiedTabId
+function showNeighbourFirst(worktreeId: string, tabId: string): void {
+  const state = useAppStore.getState()
+  const view = chatSideView(state, useChatRooms.getState(), worktreeId)
+  const groupId = findTab(state, worktreeId, tabId)?.groupId
+  const pane = state.groupsByWorktree[worktreeId]?.find((group) => group.id === groupId)
+  if (
+    !view ||
+    !pane ||
+    pane.activeTabId !== tabId ||
+    !roomRightPanes(state.layoutByWorktree[worktreeId], view).includes(pane.id)
+  ) {
+    return
+  }
+  const owners = workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId)
+  const shown = chatSideTabIds({
+    order: pane.tabOrder,
+    links: owners.links,
+    shared: owners.shared,
+    chat: view.chat
+  })
+  const index = shown.indexOf(tabId)
+  const next = index !== -1 ? (shown[index + 1] ?? shown[index - 1]) : undefined
+  if (next) {
+    state.activateTab(next, { worktreeId })
+  }
+}
+
+/** A shared terminal closes in every room and its process ends, so the person is asked first. */
+function askBeforeClosingSharedTerminal(close: () => void): void {
+  toast.message(
+    translate('fleet.chatRooms.shared.closeAsk', 'Close this shared terminal in all rooms?'),
+    {
+      description: translate(
+        'fleet.chatRooms.shared.closeAskBody',
+        'It is shared, so it closes in every room and what runs in it stops.'
+      ),
+      duration: 10_000,
+      action: {
+        label: translate('fleet.chatRooms.shared.closeInAll', 'Close in all rooms'),
+        onClick: close
+      },
+      cancel: { label: translate('fleet.chatRooms.shared.keep', 'Keep it'), onClick: () => {} }
+    }
   )
+}
+
+/**
+ * Forca fork (rooms-simplify.md step 1): the one way a tab closes, for a row's ✕, the row menu's
+ * "Close Tab", the strip's ✕ and ⌘W (the close command's seam). In a room its neighbour shows
+ * next. A shared terminal asks first; a shared page or file closes and says so, with Undo.
+ */
+export function closeRoomTab(worktreeId: string, unifiedTabId: string, close: () => void): void {
+  const tab = findTab(useAppStore.getState(), worktreeId, unifiedTabId)
   const shared = isSharedTab(
     workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId),
     unifiedTabId
   )
-  // Counted before the close: the closed list grows a moment after the tab leaves the strip.
-  const closedBefore = (useAppStore.getState().recentlyClosedTabKindsByWorktree[worktreeId] ?? [])
-    .length
-  close()
+  const closeNow = (): void => {
+    showNeighbourFirst(worktreeId, unifiedTabId)
+    close()
+  }
   if (!tab || !shared) {
+    closeNow()
     return
   }
   const kind = tab.contentType
+  if (kind === 'terminal') {
+    askBeforeClosingSharedTerminal(closeNow)
+    return
+  }
+  // Counted before the close: the closed list grows a moment after the tab leaves the strip.
+  const closedBefore = (useAppStore.getState().recentlyClosedTabKindsByWorktree[worktreeId] ?? [])
+    .length
+  closeNow()
   whenTabGone(worktreeId, unifiedTabId, () => {
     toast.message(translate('fleet.chatRooms.shared.closedToast', 'Closed in all rooms'), {
       action: canUndoSharedClose(kind)
@@ -112,40 +172,4 @@ function closeShared(worktreeId: string, unifiedTabId: string, close: () => void
         : undefined
     })
   })
-}
-
-/**
- * Closes a tab from a sidebar row or a room's header. A shared one says "Closed in all rooms",
- * with Undo for pages and files, as the strip did.
- */
-export function closeTabWithSharedToast(worktreeId: string, tabId: string): void {
-  // The normal close command, so pages and files land in the closed list Undo and ⌘⇧T reopen.
-  closeShared(worktreeId, tabId, () =>
-    dispatchWorkspaceTabCommand({ type: 'close', target: { kind: 'tab', worktreeId, tabId } })
-  )
-}
-
-/**
- * Forca fork: the strip's close actions, with "Closed in all rooms" after the person closes a
- * shared tab. Only in a room's right pane (`active`); elsewhere the actions pass through.
- */
-export function withSharedCloseToast(
-  actions: TabBarItemActions,
-  worktreeId: string,
-  unifiedTabByVisibleId: ReadonlyMap<string, { id: string }>,
-  active: boolean
-): TabBarItemActions {
-  if (!active) {
-    return actions
-  }
-  const unifiedOf = (visibleId: string): string =>
-    unifiedTabByVisibleId.get(visibleId)?.id ?? visibleId
-  return {
-    ...actions,
-    close: (tabId) => closeShared(worktreeId, unifiedOf(tabId), () => actions.close(tabId)),
-    closeFile: (fileId) =>
-      closeShared(worktreeId, unifiedOf(fileId), () => actions.closeFile(fileId)),
-    closeBrowserTab: (tabId) =>
-      closeShared(worktreeId, unifiedOf(tabId), () => actions.closeBrowserTab(tabId))
-  }
 }

@@ -9,7 +9,6 @@ import {
   type TabChatChoice
 } from '../../../../shared/fleet/tab-chat/tab-chat-choice'
 import type { TabChatThreadTurn } from './tab-chat-attachments'
-import type { ChatKey } from '../chat-rooms/tab-owner-model'
 
 export type TabChatPane = { worktreeId: string; groupId: string }
 /** The chat open on one tab: it shows only while that tab is on screen in its pane. */
@@ -104,8 +103,6 @@ type TabChatState = TabChatPrefs & {
   open: TabChatOpen | null
   threads: Record<string, TabChatThread>
   offsets: Record<string, TabChatOffset>
-  /** Room chats folded into the floating window (step 3): their pane is left out of the layout. */
-  floating: Partial<Record<ChatKey, boolean>>
   /** Per workspace: a folded room chat shrunk to its pill. */
   collapsed: Record<string, boolean>
   /** Per workspace: which side of the window shows in a folded room. */
@@ -115,7 +112,6 @@ type TabChatState = TabChatPrefs & {
   patchThread: (tabId: string, patch: Partial<TabChatThread>) => void
   setOffset: (worktreeId: string, offset: TabChatOffset) => void
   clearThread: (tabId: string) => void
-  setFloating: (chat: ChatKey, on: boolean) => void
   setCollapsed: (worktreeId: string, on: boolean) => void
   setMode: (worktreeId: string, mode: TabChatMode) => void
   setPrefs: (patch: Partial<TabChatPrefs>) => void
@@ -132,7 +128,6 @@ export const useTabChat = create<TabChatState>((set) => ({
   open: null,
   threads: {},
   offsets: {},
-  floating: {},
   collapsed: {},
   mode: {},
   ...readPrefs(),
@@ -147,7 +142,6 @@ export const useTabChat = create<TabChatState>((set) => ({
     })),
   setOffset: (worktreeId, offset) =>
     set((state) => ({ offsets: { ...state.offsets, [worktreeId]: offset } })),
-  setFloating: (chat, on) => set((state) => ({ floating: { ...state.floating, [chat]: on } })),
   setCollapsed: (worktreeId, on) =>
     set((state) => ({ collapsed: { ...state.collapsed, [worktreeId]: on } })),
   setMode: (worktreeId, mode) => set((state) => ({ mode: { ...state.mode, [worktreeId]: mode } })),
