@@ -30,3 +30,14 @@ export function isChildEnter(event: EnterModifiers & { key: string }, mac: boole
   }
   return mac ? !event.metaKey && !event.shiftKey : event.shiftKey && !event.metaKey
 }
+
+/** How long a pick's ask still waits for its new tab once the box has closed. */
+export const CLOSED_BOX_ASK_MS = 3_000
+
+/**
+ * Until when a pick's ask waits once the box closed at `now`: its tab is on its way or never
+ * comes, so the ask must not claim a later new tab (a ⌘T or a "+").
+ */
+export function closedBoxAskUntil(now: number): number {
+  return now + CLOSED_BOX_ASK_MS
+}

@@ -17,6 +17,7 @@ import { chatKeyForTab } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
 import { findTab } from './workspace-tabs'
 import { freshToast } from './fresh-toast'
+import { dropStartBoxAsk } from '../start-box/start-box-ask'
 import { ownerHasRoom } from './room-placement-model'
 
 // Forca fork (fleet/plans/rooms-simplify.md, rule 7, step 4): one way to show a tab. Clicking a tab
@@ -130,6 +131,8 @@ export function showRoomTabResult<R extends OpenTabResult, O>(
   result: R,
   show: (result: R) => O
 ): O | { status: 'activated'; focus: null } {
+  // An open tab makes no new one: the box's pick must not claim the next new tab.
+  dropStartBoxAsk()
   const shown =
     'tabId' in result
       ? showRoomTab(result.worktreeId, result.tabId)

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { isChildEnter, startBoxPickFor } from './start-box-pick'
+import {
+  isChildEnter,
+  startBoxPickFor,
+  closedBoxAskUntil,
+  CLOSED_BOX_ASK_MS
+} from './start-box-pick'
 
 const keys = (altKey = false, metaKey = false, shiftKey = false) => ({ altKey, metaKey, shiftKey })
 
@@ -43,5 +48,12 @@ describe('isChildEnter', () => {
   it('is Ctrl+⇧+Enter elsewhere, where Ctrl+Enter sends', () => {
     expect(isChildEnter(enter({ ctrlKey: true }), false)).toBe(false)
     expect(isChildEnter(enter({ ctrlKey: true, shiftKey: true }), false)).toBe(true)
+  })
+})
+
+describe('closedBoxAskUntil', () => {
+  it('lets a pick wait only a moment for its tab once the box closed', () => {
+    expect(closedBoxAskUntil(1_000)).toBe(1_000 + CLOSED_BOX_ASK_MS)
+    expect(CLOSED_BOX_ASK_MS).toBeLessThan(15_000)
   })
 })

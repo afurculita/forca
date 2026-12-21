@@ -3,7 +3,7 @@
 import { create } from 'zustand'
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
-import { declareStartBoxTab } from '../chat-rooms/room-placement'
+import { declareStartBoxTab, settleStartBoxAsk } from './start-box-ask'
 import type { StartBoxPick } from './start-box-pick'
 import { startBoxPane } from '../chat-rooms/room-aim-panes'
 import { currentChatRoomView } from '../chat-rooms/chat-room-actions'
@@ -163,6 +163,8 @@ export function openStartBoxInChild(place?: ChildPlace): boolean {
 
 export function closeStartBox(): void {
   setStartBoxInChild(false)
+  // A pick's ask must not outlive the box and claim a later new tab.
+  settleStartBoxAsk()
   const { groupId, target, at, alt, query, wide } = useStartBox.getState()
   if (groupId !== null || target !== null || at !== null || alt || query !== '' || wide) {
     useStartBox.setState({
