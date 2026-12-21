@@ -43,6 +43,12 @@ describe('isAgentNetworkFailureText', () => {
   it('knows lost-connection errors', () => {
     expect(isAgentNetworkFailureText(ENOTFOUND)).toBe(true)
     expect(isAgentNetworkFailureText('API Error: Connection error.')).toBe(true)
+    expect(isAgentNetworkFailureText('API Error: Connection closed mid-response')).toBe(true)
+    expect(
+      isAgentNetworkFailureText(
+        'API Error: Your computer went to sleep mid-response. The response above may be incomplete.'
+      )
+    ).toBe(true)
     expect(
       isAgentNetworkFailureText('request failed: getaddrinfo EAI_AGAIN api.anthropic.com')
     ).toBe(true)

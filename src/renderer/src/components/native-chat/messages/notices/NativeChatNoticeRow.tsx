@@ -396,7 +396,7 @@ export function NativeChatNoticeRow({
           <NativeChatNetworkContinueButton onContinue={networkContinue} />
         ) : null}
       </div>
-      {networkContinue && orcaStopView.networkAutoWaiting ? <NativeChatNetworkAutoNote /> : null}
+      {networkContinue ? <NativeChatNetworkAutoNote view={orcaStopView} /> : null}
       <NativeChatSetupButton failureKind={block.failure?.kind} rowId={messageId} />
       {resolved ? null : <NativeChatNoticeAuthRecovery block={block} agentName={agentName} />}
       {details}

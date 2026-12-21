@@ -17,7 +17,7 @@ export const NATIVE_CHAT_NETWORK_CONTINUE_MAX_AGE_MS = 24 * 60 * 60 * 1000
 
 // Error codes and phrases agent CLIs print when the request never reached the API.
 const NETWORK_FAILURE_PATTERN =
-  /\b(ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ETIMEDOUT|ENETUNREACH|EHOSTUNREACH|ENETDOWN|UND_ERR_CONNECT_TIMEOUT)\b|can't reach the api server|cannot reach the api server|unable to connect to api|connection error|fetch failed|socket hang up|network is unreachable|getaddrinfo/i
+  /\b(ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ETIMEDOUT|ENETUNREACH|EHOSTUNREACH|ENETDOWN|UND_ERR_CONNECT_TIMEOUT)\b|can't reach the api server|cannot reach the api server|unable to connect to api|connection error|fetch failed|socket hang up|network is unreachable|getaddrinfo|went to sleep mid-response|connection closed mid-response/i
 
 /** True when an agent's error text says the API could not be reached at all. */
 export function isAgentNetworkFailureText(text: string): boolean {

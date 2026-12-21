@@ -23548,7 +23548,8 @@
         "explanation": "Continúa y el agente comprobará primero si su último paso terminó.",
         "usageLimitExplanation": "Pide al agente que continúe donde lo dejó. Úsalo cuando se restablezca el límite.",
         "networkExplanation": "Pide al agente que continúe donde lo dejó.",
-        "networkAutoWaiting": "Este chat continuará solo cuando vuelva la conexión a internet."
+        "networkAutoWaiting": "Este chat continuará solo cuando vuelva la conexión a internet.",
+        "networkAutoCancel": "No continuar"
       },
       "signIn": {
         "title": "Inicia sesión en {{agent}} para empezar a chatear"

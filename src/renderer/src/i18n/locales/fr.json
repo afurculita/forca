@@ -24204,7 +24204,8 @@
         "explanation": "Continuez, et l'agent vérifiera d'abord si sa dernière étape s'est terminée.",
         "usageLimitExplanation": "Demande à l’agent de reprendre là où il s’était arrêté. À utiliser une fois la limite réinitialisée.",
         "networkExplanation": "Demande à l’agent de reprendre là où il s’était arrêté.",
-        "networkAutoWaiting": "Cette discussion reprendra d’elle-même au retour de la connexion Internet."
+        "networkAutoWaiting": "Cette discussion reprendra d’elle-même au retour de la connexion Internet.",
+        "networkAutoCancel": "Ne pas reprendre"
       },
       "signIn": {
         "title": "Connectez-vous à {{agent}} pour commencer à discuter"

@@ -32,6 +32,7 @@ export type NativeChatOrcaStopView = {
   networkFailureRowId?: string | null
   /** Orca continues that turn by itself once the API answers again. */
   networkAutoWaiting?: boolean
+  cancelNetworkAutoContinue?: () => void
   continueNetworkFailure?: (hadFocus?: boolean) => void
 }
 

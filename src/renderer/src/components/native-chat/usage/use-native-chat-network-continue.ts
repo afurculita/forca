@@ -31,6 +31,8 @@ export type NativeChatNetworkContinue = {
   continueNow: (hadFocus?: boolean) => void
   /** Orca is waiting for the API to answer, then continues by itself. */
   autoWaiting: boolean
+  /** Stops the automatic continue for this turn; Continue stays. */
+  cancelAuto: () => void
   /** The turn whose Continue failed, so the composer shows the error. */
   failedTurnItemId: string | null
   clearFailure: () => void
@@ -61,6 +63,7 @@ export function useNativeChatNetworkContinue(input: {
     [structureRows, submissions, latestTurn]
   )
   const [failure, setFailure] = useState<string | null>(null)
+  const [cancelledTurn, setCancelledTurn] = useState<string | null>(null)
   // When this chat view opened: a failure more than a day older than that stays manual.
   const [openedAt] = useState(() => Date.now())
   const sending = input.pending.some((entry) => entry.phase === 'sending')
@@ -116,6 +119,7 @@ export function useNativeChatNetworkContinue(input: {
     turnItemId !== null &&
     cut !== null &&
     target.kind === 'local' &&
+    cancelledTurn !== turnItemId &&
     !autoTriedTurns.has(turnItemId) &&
     (autoContinuesByChat.get(sessionId) ?? 0) < MAX_AUTO_CONTINUES_PER_CHAT &&
     isNativeChatNetworkCutAutoContinuable(cut, openedAt)
@@ -135,10 +139,17 @@ export function useNativeChatNetworkContinue(input: {
     [continueNow]
   )
   const clearFailure = useCallback(() => setFailure(null), [])
+  const cancelAuto = useCallback(() => {
+    if (turnItemId !== null) {
+      autoTriedTurns.add(turnItemId)
+      setCancelledTurn(turnItemId)
+    }
+  }, [turnItemId])
   return {
     rowItemId: cut?.rowItemId ?? null,
     continueNow: continueFromRow,
     autoWaiting: autoAllowed,
+    cancelAuto,
     failedTurnItemId: failure !== null && failure === cut?.turnItemId ? failure : null,
     clearFailure
   }
