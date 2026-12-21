@@ -190,9 +190,10 @@ Agents use the same commands, so a chat can say "pull the tasks from yesterday's
 0. **Step 0: check the sources with real data.** Krisp is done. For Zoom, Meet and Slack, get one
    real transcript each through its API on your accounts, and note the plan limits. If a source
    cannot give transcripts on your plan, it falls back to Krisp plus file import.
-1. **Capture and store.** Calls store, all four source adapters, file import, merging of the same
-   call, Calls list, project chip, speaker naming, project settings, `orca calls` list, show,
-   import, assign, speakers, config and sources.
+1. **Capture and store.** Calls store, Krisp and file import, Calls page, project picker (a
+   project or You), speaker naming, project settings, `orca calls`. Narrowed by Alex on
+   2026-12-21: Zoom, Meet and Slack come after their real-account tests (FOR-490), together with
+   merging the same call from two sources and `orca calls sources`.
 2. **Extract, review, apply.** The extract agent, the call page, Apply to the Forca trackers
    (Local, Asana, Custom through `orca fleet-tasks`), decision files, notes and people notes to
    each target, links back. Then Orca's own trackers (GitHub, Linear, Jira) through their existing
@@ -207,3 +208,11 @@ Agents use the same commands, so a chat can say "pull the tasks from yesterday's
   15,000 words.
 - Others' action items: notes only, or "waiting on" tasks by default?
 - Should a call you mark **You** also run the `/debrief` steps by itself?
+
+## Status
+
+- **Phase 1** landed on main (`c1f80bdfed`, FOR-487, in review). Code: `src/main/fleet/calls/`,
+  `src/shared/fleet/calls/`, `src/renderer/src/fleet/calls/`, `src/cli/fleet/calls/`. The Krisp
+  watcher looks again when Forca comes back into focus (at most every 5 minutes) instead of on a
+  timer. E2E: `tests/e2e/fleet/calls-page.spec.ts`. Still to check: the live app after a restart,
+  with the real Krisp calls.
