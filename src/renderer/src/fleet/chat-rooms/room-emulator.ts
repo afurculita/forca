@@ -11,7 +11,7 @@ import { currentChatRoomView } from './chat-room-actions'
 import { inAskedRoom, roomAsk, type RoomAsk } from './chat-room-new-tab'
 import type { Placement } from './room-placement-model'
 import { declareNewTab, fitsKind, placeNow } from './room-placement'
-import { offerTabHere, showRoomTab } from './room-show'
+import { offerTabHere, showRoomTab, showTab } from './room-show'
 import { chatKeyForTab } from './tab-owner-resolve'
 import { findTab } from './workspace-tabs'
 
@@ -29,9 +29,10 @@ export function openRoomEmulator(ask: RoomAsk): void {
           existing
         )
       : null
-    if (!showWhereItLives(worktreeId, existing, placement?.offerMove ? ask : null)) {
-      useAppStore.getState().activateTab(existing, { worktreeId })
+    if (placement?.offerMove) {
+      offerTabHere(ask, existing)
     }
+    showTab(worktreeId, existing)
     return
   }
   inAskedRoom(ask, (pane, view) => {

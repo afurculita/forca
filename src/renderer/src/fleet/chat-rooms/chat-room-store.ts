@@ -8,7 +8,13 @@ import {
   type ChatRoomPanes
 } from './chat-room-model'
 import type { ChatKey } from './tab-owner-model'
-import { isBlankRoomEntry, parseChatRoomData, pruneChatRooms, withLastTab } from './chat-room-saved'
+import {
+  isBlankRoomEntry,
+  parseChatRoomData,
+  pruneChatRooms,
+  roomsWithoutTab,
+  withLastTab
+} from './chat-room-saved'
 
 const STORAGE_KEY = 'forca.chatRooms.rooms.v1'
 
@@ -27,6 +33,8 @@ type ChatRoomState = ChatRoomData & {
   /** The view the room started from: its parent, on the left with the chat floating over it. */
   setRoot: (chat: ChatKey, tabId: string | null) => void
   setPanes: (worktreeId: string, panes: ChatRoomPanes) => void
+  /** A tab closed: it leaves every room's last tabs, and stops being a room's parent. */
+  dropTab: (tabId: string) => void
   /** The chat was deleted, or its terminal closed: its entry goes. */
   forget: (chat: ChatKey) => void
   prune: (
@@ -114,6 +122,13 @@ export const useChatRooms = create<ChatRoomState>((set, get) => {
       }
       set({ panes: { ...get().panes, [worktreeId]: panes } })
       save()
+    },
+    dropTab: (tabId) => {
+      const rooms = roomsWithoutTab(get().rooms, tabId)
+      if (rooms !== get().rooms) {
+        set({ rooms })
+        save()
+      }
     },
     forget: (chat) => {
       if (!get().rooms[chat]) {

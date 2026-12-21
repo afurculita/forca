@@ -1,6 +1,7 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { closeChipTab } from './chat-chips-actions'
+import { freshToast } from './fresh-toast'
 import { setChatRoomMode } from './chat-room-actions'
 import { useChatRooms } from './chat-room-store'
 import { moveLooseTabsOutOfRoom } from './room-move'
@@ -57,21 +58,22 @@ export function askBeforeClosingRoomRoot(
   if (!chat) {
     return false
   }
-  toast.message(translate('fleet.chatRooms.root.closeAsk', 'This is the room’s parent'), {
-    id: 'room-root-close',
-    description: translate(
-      'fleet.chatRooms.root.closeAskBody',
-      'Closing it ends the room. Its chat stays.'
-    ),
-    duration: 10_000,
-    action: {
-      label: translate('fleet.chatRooms.root.closeRoom', 'Close the room'),
-      onClick: () => endRoom(worktreeId, chat, close, false)
-    },
-    cancel: {
-      label: translate('fleet.chatRooms.root.keepTabs', 'Keep its tabs in Tabs'),
-      onClick: () => endRoom(worktreeId, chat, close, true)
-    }
-  })
+  freshToast('room-root-close', () =>
+    toast.message(translate('fleet.chatRooms.root.closeAsk', 'This is the room’s parent'), {
+      description: translate(
+        'fleet.chatRooms.root.closeAskBody',
+        'Closing it ends the room. Its chat stays.'
+      ),
+      duration: 10_000,
+      action: {
+        label: translate('fleet.chatRooms.root.closeRoom', 'Close the room'),
+        onClick: () => endRoom(worktreeId, chat, close, false)
+      },
+      cancel: {
+        label: translate('fleet.chatRooms.root.keepTabs', 'Keep its tabs in Tabs'),
+        onClick: () => endRoom(worktreeId, chat, close, true)
+      }
+    })
+  )
   return true
 }
