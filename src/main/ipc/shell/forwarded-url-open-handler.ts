@@ -1,4 +1,4 @@
-import { ipcMain, shell } from 'electron'
+import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import { systemBrowserUrlForForward } from '../../ports/forwarded-url-system-browser'
 import {
@@ -18,7 +18,9 @@ export function registerForwardedUrlOpenHandler(ipc: IpcHandleRegistrar = ipcMai
         return { opened: false }
       }
       const url = target.url.toString()
-      await shell.openExternal(url)
+      // Forca: when Forca is the default browser, openExternal would loop back here (fleet/SEAMS.md).
+      const { openInSystemBrowser } = await import('../../fleet/link/system-browser')
+      await openInSystemBrowser(url)
       return { opened: true, url, movedToIpv4: target.movedToIpv4 }
     }
   )
