@@ -9,6 +9,7 @@ import {
   MAX_CLOSED_TABS_PER_WORKSPACE,
   ownerThroughTerminal,
   releaseTabOwner,
+  roomOfOwnedTab,
   setSharedAgentsCanType,
   shareTab,
   unshareTab,
@@ -230,5 +231,31 @@ describe('flat links (rooms-simplify step 6)', () => {
     expect(workspaceOwners(state, W).links).toEqual({ leaf: { chat: A, by: 'user', at: 1 } })
     state = shareTab(state, W, 'leaf', 2)
     expect(workspaceOwners(state, W).links).toEqual({})
+  })
+})
+
+describe('roomOfOwnedTab', () => {
+  const a: ChatKey = 'session:a'
+  const b: ChatKey = 'session:b'
+  let state: TabOwnersByWorkspace = {}
+  state = linkTabOwner(state, 'wt', 'page-b', { chat: b, by: 'user', at: 1 })
+  state = linkTabOwner(state, 'wt', 'page-plain', { chat: 'session:plain', by: 'user', at: 1 })
+  state = linkTabOwner(state, 'wt', 'shared', { chat: b, by: 'user', at: 1 })
+  state = shareTab(state, 'wt', 'shared', 2)
+  const owners = workspaceOwners(state, 'wt')
+  const isRoom = (chat: ChatKey): boolean => chat !== 'session:plain'
+
+  it("a room's tab lives in that room, whichever room is on screen", () => {
+    expect(roomOfOwnedTab(owners, 'page-b', isRoom, a)).toBe(b)
+  })
+
+  it('a Shared tab lives in the room on screen', () => {
+    expect(roomOfOwnedTab(owners, 'shared', isRoom, a)).toBe(a)
+    expect(roomOfOwnedTab(owners, 'shared', isRoom, null)).toBeNull()
+  })
+
+  it('a Tabs tab, or a tab of a chat that is not a room, lives in no room', () => {
+    expect(roomOfOwnedTab(owners, 'loose', isRoom, a)).toBeNull()
+    expect(roomOfOwnedTab(owners, 'page-plain', isRoom, a)).toBeNull()
   })
 })

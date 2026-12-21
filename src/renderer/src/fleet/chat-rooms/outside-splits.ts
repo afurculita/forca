@@ -23,6 +23,8 @@ import { chatKeyForTab } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
 import { findTab } from './workspace-tabs'
 import { showTooOnAltClick } from './room-show-too'
+import { roomAsk, type RoomAsk } from './chat-room-new-tab'
+import { offerTabHere, showTab } from './room-show'
 
 // Forca fork (fleet/plans/simple-screens.md, "Outside rooms: a split", build step 6): making,
 // bringing back and undoing outside splits. Only the person does these, from the sidebar (a row's
@@ -169,12 +171,23 @@ function showSplitOnScreen(worktreeId: string, split: OutsideSplit, focus: Split
 /** Shows a part alone, as a plain click on its row does. */
 function showPart(worktreeId: string, part: SplitPart, tabId: string): void {
   const chatTabId = part.kind === 'room' ? chatTabOf(worktreeId, part.chat) : null
-  if (part.kind === 'room' && chatTabId) {
+  if (part.kind === 'room' && chatTabId === tabId) {
     useChatRooms.getState().setOn(part.chat, true)
-    arrangeChatRoom(worktreeId, chatTabId, tabId === chatTabId ? {} : { select: tabId })
+    arrangeChatRoom(worktreeId, chatTabId)
     return
   }
-  useAppStore.getState().activateTab(tabId, { worktreeId })
+  showTab(worktreeId, tabId)
+}
+
+/**
+ * Rule 7 (rooms-simplify.md): "Beside" on another room's tab, while a room is on screen. One room
+ * shows at a time, so it is not refused silently: "This lives in …" offers "Move it here" and
+ * "Share with all rooms". Null for a chat's own row, or with no room to move it to.
+ */
+function besideOfferHere(worktreeId: string, tabId: string): RoomAsk | null {
+  const tab = findTab(useAppStore.getState(), worktreeId, tabId)
+  const view = currentChatRoomView(worktreeId)
+  return tab && view && !chatKeyForTab(tab) ? roomAsk(view) : null
 }
 
 export function splitBlockText(reason: SplitBlock): string {
@@ -198,9 +211,15 @@ export function putBeside(
   }
   const result = besideResult(splitOnScreen(worktreeId) ?? singleOnScreen(worktreeId), part, edge)
   switch (result.kind) {
-    case 'block':
-      toast(splitBlockText(result.reason))
+    case 'block': {
+      const here = result.reason === 'room' ? besideOfferHere(worktreeId, tabId) : null
+      if (here) {
+        offerTabHere(here, tabId)
+      } else {
+        toast(splitBlockText(result.reason))
+      }
       return result.reason
+    }
     case 'show':
       showPart(worktreeId, part, tabId)
       return null
@@ -226,12 +245,18 @@ export function putBeside(
   }
 }
 
-/** Why "Beside" on this row cannot add it now, or null (shown on the menu item). */
+/**
+ * Why "Beside" on this row cannot add it now, or null (shown on the menu item). Null too for
+ * another room's tab, which offers "Move it here" instead.
+ */
 export function besideBlockFor(worktreeId: string, tabId: string): SplitBlock | null {
   const part = rowPart(worktreeId, tabId)
   const result = part
     ? besideResult(splitOnScreen(worktreeId) ?? singleOnScreen(worktreeId), part, null)
     : null
+  if (result?.kind === 'block' && result.reason === 'room' && besideOfferHere(worktreeId, tabId)) {
+    return null
+  }
   return result?.kind === 'block' ? result.reason : null
 }
 

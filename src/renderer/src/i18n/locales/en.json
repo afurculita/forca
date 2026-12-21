@@ -37199,8 +37199,12 @@
       },
       "newPageFailed": "Could not open a new page",
       "newEmulatorFailed": "Could not open the mobile emulator",
-      "emulatorElsewhere": "The mobile emulator is already open elsewhere",
       "moveHere": "Move it here",
+      "show": {
+        "livesIn": "This lives in {{room}}",
+        "otherRoom": "another room",
+        "share": "Share with all rooms"
+      },
       "section": {
         "pages": "Pages",
         "terminals": "Terminals",

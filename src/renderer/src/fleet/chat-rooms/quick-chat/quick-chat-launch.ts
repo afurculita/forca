@@ -3,7 +3,6 @@ import { useAppStore } from '@/store/index'
 import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import type { AppState } from '@/store/types'
 import { translate } from '@/i18n/i18n'
-import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
 import { captureAgentTabLaunchContext } from '@/lib/agent-session/launch/pane/agent-tab-launch-context'
 import { resolveTerminalAgentTabShortcut } from '@/components/terminal/keyboard-shortcuts/terminal-agent-tab-shortcut'
@@ -12,6 +11,7 @@ import type { AgentLaunchInputViews } from '../../../../../shared/agent-launch/c
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
 import { liveTabTitle } from '../chat-chips-model'
 import { setChatRoomMode } from '../chat-room-actions'
+import { showTab } from '../room-show'
 import { isPaneHiddenByScreen } from '../screen-state'
 import { useChatRooms } from '../chat-room-store'
 import type { ChatKey } from '../tab-owner-model'
@@ -42,19 +42,6 @@ function tabInView(state: AppState, worktreeId: string): QuickChatCameFrom | nul
   return { worktreeId, tabId: tab.id, title }
 }
 
-/** Shows a tab again, in its own workspace. False when it has closed. */
-function showTab(target: QuickChatCameFrom): boolean {
-  const state = useAppStore.getState()
-  if (!findTab(state, target.worktreeId, target.tabId)) {
-    return false
-  }
-  if (state.activeWorktreeId !== target.worktreeId) {
-    activateAndRevealWorkspace(target.worktreeId)
-  }
-  useAppStore.getState().activateTab(target.tabId, { worktreeId: target.worktreeId })
-  return true
-}
-
 /** Where a new chat's Back button goes, or null when that place has closed. */
 export function quickChatBackTarget(chat: ChatKey, chatTabId: string): QuickChatCameFrom | null {
   const from = useQuickChat.getState().cameFrom[chat]
@@ -72,7 +59,7 @@ export function goBackFromQuickChat(chat: ChatKey, chatTabId: string): void {
   const target = quickChatBackTarget(chat, chatTabId)
   useQuickChat.getState().setCameFrom(chat, null)
   if (target) {
-    showTab(target)
+    showTab(target.worktreeId, target.tabId)
   }
 }
 
@@ -153,7 +140,7 @@ function afterStart(
       {
         action: {
           label: translate('fleet.quickChat.open', 'Open'),
-          onClick: () => showTab({ worktreeId: start.worktreeId, tabId, title: '' })
+          onClick: () => showTab(start.worktreeId, tabId)
         }
       }
     )

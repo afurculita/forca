@@ -1,6 +1,7 @@
 // Forca fork (FOR-429): Settings opens as one tab in the workspace on screen, at
 // forca://settings, and the tab's address follows the section in view (fleet/plans/forca-urls.md).
 import { activateBrowserWorkspaceTab } from '@/lib/browser/workspace/browser-workspace-tab-activation'
+import { showRoomPage } from '../../chat-rooms/room-show'
 import { useAppStore } from '@/store'
 import { forcaTabPageOf } from './forca-page-tab'
 
@@ -28,7 +29,11 @@ export function openSettingsTab(): boolean {
   }
   const existing = findSettingsTab(worktreeId)
   if (existing) {
-    if (!activateBrowserWorkspaceTab({ worktreeId, workspaceId: existing })) {
+    // A room's page shows in its room (rooms-simplify.md rule 7).
+    if (
+      !showRoomPage(worktreeId, existing) &&
+      !activateBrowserWorkspaceTab({ worktreeId, workspaceId: existing })
+    ) {
       state.setActiveBrowserTab(existing, worktreeId)
     }
     return true

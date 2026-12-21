@@ -1,13 +1,9 @@
 import { useAppStore } from '@/store/index'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
-import {
-  arrangeChatRoom,
-  currentChatRoomView,
-  moveTabsToGroup,
-  selectChatRoomTab
-} from './chat-room-actions'
+import { arrangeChatRoom, currentChatRoomView, moveTabsToGroup } from './chat-room-actions'
 import { useChatRooms } from './chat-room-store'
 import { roomPartsFor, showTooBlockFor } from './room-parts'
+import { showTab } from './room-show'
 import type { ChatKey } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
 import { findTab } from './workspace-tabs'
@@ -44,7 +40,7 @@ export function showRoomTabToo(worktreeId: string, chatTabId: string, tabId: str
   const chatTab = findTab(state, worktreeId, chatTabId)
   const chat = chatTab ? chatKeyForTab(chatTab) : null
   if (!chat || showTooBlockFor(state, worktreeId, chat, tabId)) {
-    selectChatRoomTab(worktreeId, chatTabId, tabId)
+    showTab(worktreeId, tabId)
     return
   }
   useChatRooms.getState().setAllTabsFor(null)

@@ -1,9 +1,7 @@
 import React from 'react'
 import { Clock, X } from 'lucide-react'
-import { useAppStore } from '@/store/index'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { useNow } from '@/lib/window-activity/use-now'
-import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,6 +21,7 @@ import { workspaceOwners } from '../../chat-rooms/tab-owner-model'
 import { chatKeyForTab } from '../../chat-rooms/tab-owner-resolve'
 import { liveTabTitle } from '../../chat-rooms/chat-chips-model'
 import { closeChipTab } from '../../chat-rooms/chat-chips-actions'
+import { showTab } from '../../chat-rooms/room-show'
 import { useKeepLoaded } from '../keep-loaded/keep-loaded-store'
 import { leftOpenAge, leftOpenTabs, tabLastSeen } from './left-open'
 import { terminalOrTabTitle } from './WorkspaceOpenTabRows'
@@ -143,10 +142,7 @@ export function LeftOpenReview({
     return null
   }
   const show = (row: Row): void => {
-    if (useAppStore.getState().activeWorktreeId !== row.worktreeId) {
-      activateAndRevealWorkspace(row.worktreeId)
-    }
-    useAppStore.getState().activateTab(row.tabId, { worktreeId: row.worktreeId })
+    showTab(row.worktreeId, row.tabId)
   }
   return (
     <DropdownMenu modal={false} open={open} onOpenChange={setOpen}>

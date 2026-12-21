@@ -1,6 +1,5 @@
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
-import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { setGroupRatioThroughLayoutOwner } from '@/runtime/workspace-layout/commands/tab-group-layout-owner-commands'
 import { paneAllowedKinds, paneTabKindOf, paneTakesKind } from '../pane-tab-kinds/pane-tab-kinds'
 import {
@@ -271,40 +270,6 @@ export function setChatRoomMode(chat: ChatKey, on: boolean): void {
   if (found) {
     arrangeChatRoom(found.worktreeId, found.tab.id)
   }
-}
-
-/** Shows a room's tab from the tree: the room comes on screen first when it is not. */
-export function selectChatRoomTab(worktreeId: string, chatTabId: string, tabId: string): void {
-  const state = useAppStore.getState()
-  const rooms = useChatRooms.getState()
-  rooms.setAllTabsFor(null)
-  if (state.activeWorktreeId !== worktreeId) {
-    activateAndRevealWorkspace(worktreeId)
-  }
-  const chatTab = findTab(state, worktreeId, chatTabId)
-  const chat = chatTab ? chatKeyForTab(chatTab) : null
-  if (!chat) {
-    return
-  }
-  // Picking one of its tabs shows the room's hidden tabs again.
-  rooms.setTabsHidden(chat, false)
-  const view = currentChatRoomView(worktreeId)
-  const groupId = findTab(state, worktreeId, tabId)?.groupId
-  // A tab already in one of the room's right-side panes is selected where it is.
-  if (
-    view?.chatTabId === chatTabId &&
-    groupId &&
-    roomRightPanes(state.layoutByWorktree[worktreeId], view).includes(groupId)
-  ) {
-    state.activateTab(tabId, { worktreeId })
-    return
-  }
-  // The room comes on screen (or gathers its tabs) and then shows this tab, its last-used one.
-  // Remembered as its part's last tab: where it sits, or the main right pane it moves to.
-  const parts = view ? roomRightPanes(state.layoutByWorktree[worktreeId], view) : ([] as string[])
-  const part = groupId && parts.includes(groupId) ? groupId : rooms.panes[worktreeId]?.right
-  rooms.setLastTab(chat, tabId, (id) => findTab(state, worktreeId, id)?.groupId === part)
-  arrangeChatRoom(worktreeId, chatTabId, { select: tabId })
 }
 
 /** The tree shortcut: opens or closes the tree of the room on screen. False outside a room. */

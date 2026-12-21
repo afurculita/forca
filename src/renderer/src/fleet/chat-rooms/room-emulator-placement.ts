@@ -47,19 +47,13 @@ export function pickRoomEmulatorPane(input: {
 }
 
 /**
- * Where an emulator that is already open is shown (rooms-simplify.md rule 3): where it lives, never
- * taken. `home`: the room that owns it, or the asked room for a shared one; null when it lives
- * outside any room (shown where it is). `offerMove`: asked from a room it does not live in.
+ * Whether asking for an emulator that is already open offers "Move it here" (rooms-simplify.md
+ * rule 3): asked from a room it does not live in. A shared one lives in every room.
  */
-export function emulatorHome(input: {
+export function offersMoveHere(input: {
   owner: ChatKey | null
-  ownerIsRoom: boolean
   shared: boolean
   asked: ChatKey | null
-}): { home: ChatKey | null; offerMove: boolean } {
-  const { owner, ownerIsRoom, shared, asked } = input
-  return {
-    home: shared ? asked : ownerIsRoom ? owner : null,
-    offerMove: asked !== null && !shared && owner !== asked
-  }
+}): boolean {
+  return input.asked !== null && !input.shared && input.owner !== input.asked
 }

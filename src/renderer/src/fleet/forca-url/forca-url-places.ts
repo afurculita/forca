@@ -11,6 +11,7 @@ import { targetBotLinkItem } from '@/lib/agent-session/open/bot-link-item-target
 import type { BotDeepLink } from '../../../../shared/bot-deep-link'
 import type { Tab, TabContentType } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { gone, goneQuietly, OPENED, type NavigateOutcome } from './forca-url-outcome'
+import { showRoomTab } from '../chat-rooms/room-show'
 
 type PlaceTabType = Extract<TabContentType, 'agent-session' | 'terminal'>
 type FoundTab = { worktreeId: string; tab: Tab; contentType: PlaceTabType }
@@ -33,6 +34,10 @@ function findTab(
 }
 
 function activateFound({ worktreeId, tab, contentType }: FoundTab): boolean {
+  // A room's tab shows in its room (rooms-simplify.md rule 7).
+  if (showRoomTab(worktreeId, tab.id)) {
+    return true
+  }
   const result = activateWorkspaceTabPaletteResult({
     contentType,
     entityId: tab.entityId,

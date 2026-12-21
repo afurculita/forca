@@ -11,6 +11,7 @@ import {
   isTerminalAgentQuickCommand
 } from '../../../../shared/terminal/quick-commands/terminal-quick-commands'
 import { openUrlInSplit } from '../browser/new-tab/new-tab-open'
+import { showTab } from '../chat-rooms/room-show'
 import { getTabChatTerminal } from '../tab-chat/tab-chat-terminal-registry'
 import { sendToTabRoomAgent } from '../tab-chat/hand-to-agent'
 import { fixRequestPrompt, type CommandRun } from './command-runs-model'
@@ -85,7 +86,7 @@ function unifiedTabOf(run: CommandRun) {
 export function showRunTab(run: CommandRun): void {
   const tab = unifiedTabOf(run)
   if (tab) {
-    useAppStore.getState().activateTab(tab.id, { worktreeId: run.worktreeId })
+    showTab(run.worktreeId, tab.id)
   }
 }
 

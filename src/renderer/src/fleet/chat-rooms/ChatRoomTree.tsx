@@ -1,13 +1,10 @@
 import { useMemo } from 'react'
-import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { cn } from '@/lib/class-names'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { chatTabForPane } from '../no-tab-strip/sidebar-tab-order'
 import { liveTabTitle } from './chat-chips-model'
 import { useRoomTabAiTitles } from '../tab-titles/use-room-tab-ai-titles'
-import { selectChatRoomTab } from './chat-room-actions'
 import { roomTabSection } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import type { ChatKey } from './tab-owner-model'
@@ -18,7 +15,7 @@ import { useRoomTreeRows } from './use-room-tree-rows'
 import { useRoomRootTabId } from './use-room-root'
 import { ChatRoomSharedGroup } from './ChatRoomSharedGroup'
 import { roomRowAltClick } from './outside-splits'
-import { cueSplitPartForRow } from './split-part-cue'
+import { showTab } from './room-show'
 import { roomRowDragProps, roomRowDropProps } from './room-row-drag-store'
 import { giveSharedTabToRoom } from './shared-tab-actions'
 import { workspaceOwners } from './tab-owner-model'
@@ -68,21 +65,6 @@ export function ChatRoomTree({
   ) : null
 }
 
-/** A plain chat's tab, shown where it is; a room's tab goes through the room. */
-function showChatTab(worktreeId: string, chatTabId: string, tabId: string, room: boolean): void {
-  // A row of a room in the split on screen: the split stays and the room's card gets the cue.
-  cueSplitPartForRow(worktreeId, tabId)
-  if (room) {
-    // Hidden tabs come back when the person picks one (selectChatRoomTab).
-    selectChatRoomTab(worktreeId, chatTabId, tabId)
-    return
-  }
-  if (useAppStore.getState().activeWorktreeId !== worktreeId) {
-    activateAndRevealWorkspace(worktreeId)
-  }
-  useAppStore.getState().activateTab(tabId, { worktreeId })
-}
-
 function ChatRoomTreeBody({
   worktreeId,
   chatTab,
@@ -126,7 +108,10 @@ function ChatRoomTreeBody({
   )
   // Forca fork: while the Start box is open, a dashed row shows where its new view lands.
   const landing = useStartBoxLanding(worktreeId)
-  const show = (tabId: string): void => showChatTab(worktreeId, chatTab.id, tabId, room)
+  // A row shows its tab where it lives (rooms-simplify.md rule 7).
+  const show = (tabId: string): void => {
+    showTab(worktreeId, tabId)
+  }
   // Every row drags: into a pane, onto another chat's row or onto Tabs (FOR-450).
   // A shared row dropped on the room's own rows is given to this room.
   const giveDrop = roomRowDropProps(

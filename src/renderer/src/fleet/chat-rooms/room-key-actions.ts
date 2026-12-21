@@ -1,7 +1,7 @@
 import { useAppStore } from '@/store/index'
 import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import type { AppState } from '@/store/types'
-import { currentChatRoomView, selectChatRoomTab } from './chat-room-actions'
+import { currentChatRoomView } from './chat-room-actions'
 import { stepTabId, type ChatRoomView } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import {
@@ -13,6 +13,7 @@ import {
 } from '../forca-url/history/place-history-model'
 import { reopensFromAddress, tabAddress } from '../forca-url/history/place-history'
 import { roomRightPanes } from './room-right-panes'
+import { showTab } from './room-show'
 import { roomTabRows } from './room-tree-model'
 import { chatOpenTabIds, workspaceOwners, type ChatKey } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
@@ -74,7 +75,7 @@ export function stepFleetChatRoomTab(direction: 1 | -1): boolean {
     direction
   )
   if (next) {
-    selectChatRoomTab(view.worktreeId, view.chatTabId, next)
+    showTab(view.worktreeId, next)
   }
   return true
 }
@@ -147,7 +148,7 @@ export function stepFleetRoomHistory(direction: 1 | -1): boolean {
 /** Shows a view still open in the room, or opens a closed one again from its address. */
 function goToRoomPlace(view: ChatRoomView, place: Place, live: Set<string>): void {
   if (live.has(place.tabId)) {
-    selectChatRoomTab(view.worktreeId, view.chatTabId, place.tabId)
+    showTab(view.worktreeId, place.tabId)
   } else if (place.url) {
     const url = place.url
     void import('../forca-url/navigate-forca-url').then(({ navigateForcaUrl }) =>

@@ -1,8 +1,8 @@
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { liveTabTitle } from './chat-chips-model'
-import { selectChatRoomTab } from './chat-room-actions'
 import { useChatTabForPane } from './ChatRoomTree'
 import { ChatRoomTreeRow } from './ChatRoomTreeRow'
+import { showTab } from './room-show'
 import { chatKeyForTab } from './tab-owner-resolve'
 import { useOnScreenTabIds } from './use-on-screen-tabs'
 import { useRoomRootTabId } from './use-room-root'
@@ -31,7 +31,9 @@ export function ChatRoomRootRow({
   if (!root || !chatTab || !chat) {
     return null
   }
-  const show = (): void => selectChatRoomTab(worktreeId, chatTab.id, root.id)
+  const show = (): void => {
+    showTab(worktreeId, root.id)
+  }
   return (
     <div data-chat-room-root={root.id} data-chat-room-root-of={chat} className="[&~*]:ms-3">
       <ChatRoomTreeRow
