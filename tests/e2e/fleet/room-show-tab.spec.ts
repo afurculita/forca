@@ -67,7 +67,8 @@ test("a room's tab shows in its room; Beside on another room's tab offers Move i
     await showChat('Write the release notes')
     await expect(shownChat('Write the release notes')).toHaveCount(1, T)
     await rowOf(treeA, checkout).click({ modifiers: ['Alt'] })
-    await orcaPage.getByRole('button', { name: 'Share with all rooms', exact: true }).click()
+    // The last toast is the new one; the one before may still be fading out.
+    await orcaPage.getByRole('button', { name: 'Share with all rooms', exact: true }).last().click()
     await expect(
       treeB.locator(`[data-room-shared-group] [data-chat-room-tree-row="${checkout}"]`)
     ).toBeVisible(T)

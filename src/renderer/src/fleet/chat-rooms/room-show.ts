@@ -169,6 +169,8 @@ function roomNameOf(worktreeId: string, tabId: string): string {
     : translate('fleet.chatRooms.show.otherRoom', 'another room')
 }
 
+let livesElsewhereToast: string | number | null = null
+
 /**
  * Rule 7: asked from a room (`ask`) for a tab that lives in another room, in a way that would put
  * it beside this chat. Nothing is refused silently: a toast says where it lives and offers "Move it
@@ -182,12 +184,15 @@ export function offerTabHere(ask: RoomAsk, tabId: string): void {
     return
   }
   const move = canMoveTabIntoChat(worktreeId, tabId, asked)
-  toast.message(
+  // A new toast each time: reusing one id while the last one fades out keeps its buttons moving.
+  if (livesElsewhereToast !== null) {
+    toast.dismiss(livesElsewhereToast)
+  }
+  livesElsewhereToast = toast.message(
     translate('fleet.chatRooms.show.livesIn', 'This lives in {{room}}', {
       room: roomNameOf(worktreeId, tabId)
     }),
     {
-      id: 'room-tab-lives-elsewhere',
       ...(move
         ? {
             action: {
