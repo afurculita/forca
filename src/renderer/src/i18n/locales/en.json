@@ -37161,6 +37161,12 @@
         "agentsCanType": "Agents can type",
         "group": "Shared with all rooms"
       },
+      "root": {
+        "closeAsk": "This is the room’s parent",
+        "closeAskBody": "Closing it ends the room. Its chat stays.",
+        "closeRoom": "Close the room",
+        "keepTabs": "Keep its tabs in Tabs"
+      },
       "running": "Still running",
       "room": {
         "hideTree": "Hide the tab tree",

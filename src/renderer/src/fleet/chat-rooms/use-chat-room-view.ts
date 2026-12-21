@@ -22,6 +22,7 @@ import { isChatKey, workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
 import { dropRoomChatPane } from '../tab-chat/room-float-model'
 import { useStartBox } from '../start-box/start-box-store'
+import { useRoomRootSide } from './use-room-root'
 
 /** The room on screen in a workspace, or null. Re-renders only when the answer changes. */
 export function useChatRoomView(worktreeId: string): ChatRoomView | null {
@@ -144,7 +145,9 @@ export function useFoldedChatSide(worktreeId: string): ChatSideView | null {
   const view = useChatSideView(worktreeId)
   const shownCount = useChatSideTabIds(worktreeId, view).length
   const boxAimsHere = useStartBox((state) => !!view && state.groupId === view.right)
-  return view && shownCount === 0 && !boxAimsHere ? view : null
+  // A page room's parent keeps its side open (use-room-root.ts).
+  const rootSide = useRoomRootSide(worktreeId, view?.room ? view : null)
+  return view && shownCount === 0 && !boxAimsHere && !rootSide ? view : null
 }
 
 /**
@@ -179,16 +182,30 @@ export function useChatRoomShownLayout(
   const right = folded?.right
   // The screen treats the chat on the left as the room, plain chat or not (FOR-463).
   const side = useChatSideView(worktreeId)
+  // Forca fork: a page room (rooms-simplify.md step 6b) draws its parent's pane on the left, and
+  // leaves out its right pane while that has nothing of the room's, or every part while its tabs
+  // are hidden. Its chat always floats over the parent.
+  const rootSide = useRoomRootSide(worktreeId, room)
   const roomLeft = side?.left
-  const roomRight = side?.right
+  // With the right pane left out, the room's split is found by the parent's pane.
+  const roomRight =
+    rootSide && side && rootSide.hide.includes(side.right) ? rootSide.pane : side?.right
   const roomChat = side?.chat
   // Forca fork: a room chat folded into the floating tab chat leaves its pane out.
-  const floating = useChatRooms((s) => (room ? s.rooms[room.chat]?.floating === true : false))
+  const saved = useChatRooms((s) => (room ? s.rooms[room.chat]?.floating === true : false))
+  const floating = saved || rootSide !== null
   const floatLeft = floating ? room?.left : undefined
-  const floatRight = floating ? room?.right : undefined
+  const floatRight = floating ? roomRight : undefined
   // Forca fork: the chat on screen draws only the parts that hold its tabs (rooms-simplify.md
   // step 7); the others stay in main's layout, their terminals and pages running.
-  const hidden = useRoomHiddenPanes(worktreeId, side, givenLayout)
+  const shownHidden = useRoomHiddenPanes(worktreeId, side, givenLayout)
+  const hidden = useMemo(
+    () =>
+      rootSide && rootSide.hide.length > 0
+        ? new Set([...shownHidden, ...rootSide.hide])
+        : shownHidden,
+    [rootSide, shownHidden]
+  )
   const layout = useMemo(
     () => (hidden.size > 0 ? (pruneLayout(givenLayout, hidden) ?? givenLayout) : givenLayout),
     [hidden, givenLayout]
@@ -235,7 +252,7 @@ export function useChatRoomShownLayout(
       return { layout: left && right ? foldRoomSplit(layout, { left, right }) : layout, path: '' }
     }
     const result = shown()
-    if (tabsHidden && onlyLeft && onlyRight) {
+    if (tabsHidden && onlyLeft && onlyRight && !rootSide) {
       return {
         ...result,
         layout: foldRoomSplit(result.layout, { left: onlyLeft, right: onlyRight })
@@ -262,6 +279,7 @@ export function useChatRoomShownLayout(
     tabsHidden,
     onlyLeft,
     onlyRight,
+    rootSide,
     split,
     splitTabPanes
   ])

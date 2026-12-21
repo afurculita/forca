@@ -25,12 +25,21 @@ import { tabTitle } from './tab-context-read'
  * room's chat pane is out of the layout, so this window's body carries that pane's CSS anchor:
  * the real chat view draws inside it, untouched. Quick shows quick answers about the tab instead
  * (the anchor shrinks to nothing, so the chat draws nowhere); the pill keeps the chat out of sight.
+ * In a page room (`rootPane`) it floats over the parent on the left, and stays floating: the left
+ * is the parent's, so there is no "put the chat back" (rooms-simplify.md step 6b).
  */
-export function RoomFloatWindow({ view }: { view: ChatRoomView }): React.JSX.Element {
+export function RoomFloatWindow({
+  view,
+  rootPane
+}: {
+  view: ChatRoomView
+  rootPane: string | null
+}): React.JSX.Element {
   const t = useTranslate()
+  const over = rootPane ?? view.right
   const pane = useMemo(
-    () => ({ worktreeId: view.worktreeId, groupId: view.right }),
-    [view.worktreeId, view.right]
+    () => ({ worktreeId: view.worktreeId, groupId: over }),
+    [view.worktreeId, over]
   )
   const collapsed = useTabChat((s) => s.collapsed[view.worktreeId] === true)
   const mode = useTabChat((s) => s.mode[view.worktreeId] ?? 'agent')
@@ -45,10 +54,10 @@ export function RoomFloatWindow({ view }: { view: ChatRoomView }): React.JSX.Ele
   )
   const agent = mode === 'agent' && !collapsed
   const docked = useTabChat((s) => s.layout === 'sheet')
-  const sheetTop = useBrowserChromeInset(chromeWorkspaceFor(tab), view.right, docked && !collapsed)
+  const sheetTop = useBrowserChromeInset(chromeWorkspaceFor(tab), over, docked && !collapsed)
   const { style, offset, layout } = useFrameStyle(
     view.worktreeId,
-    view.right,
+    over,
     collapsed ? {} : HUD_FLOAT_SIZE,
     collapsed,
     sheetTop
@@ -104,13 +113,15 @@ export function RoomFloatWindow({ view }: { view: ChatRoomView }): React.JSX.Ele
           onQuick={() => setMode(view.worktreeId, 'quick')}
           onAgent={() => setMode(view.worktreeId, 'agent')}
         />
-        <HeaderButton
-          data="unfold"
-          label={t('fleet.tabChat.unfold', 'Put the chat back on the left')}
-          onClick={() => unfoldRoomChat(view)}
-        >
-          <Maximize2 aria-hidden className="size-3.5" />
-        </HeaderButton>
+        {rootPane ? null : (
+          <HeaderButton
+            data="unfold"
+            label={t('fleet.tabChat.unfold', 'Put the chat back on the left')}
+            onClick={() => unfoldRoomChat(view)}
+          >
+            <Maximize2 aria-hidden className="size-3.5" />
+          </HeaderButton>
+        )}
         <DockButton
           layout={layout}
           floatLabel={t('fleet.tabChat.float', 'Float over the tab')}

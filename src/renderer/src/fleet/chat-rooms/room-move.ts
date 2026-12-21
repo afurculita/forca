@@ -20,6 +20,7 @@ import { isSharedTab, workspaceOwners, type ChatKey } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
 import { findTab } from './workspace-tabs'
+import { roomRootOf } from './room-root'
 
 // Forca fork (FOR-450, fleet/plans/simple-screens.md "Moving things into and out of a room"): the
 // person's sidebar moves (drag a row onto a chat or onto Tabs, "Move to chat…", "Move out of
@@ -242,10 +243,13 @@ export function gatherRoomTabs(worktreeId: string): void {
     chat: view.chat,
     rightPanes: roomRightPanes(state.layoutByWorktree[worktreeId], view)
   })
+  // A page room's parent goes to its root pane instead (room-root.ts), not to the right pane.
+  const root = roomRootOf(worktreeId, view.chat)
   const moves = tabs
     .filter(
       (tab) =>
         stray.includes(tab.id) &&
+        tab.id !== root &&
         paneTakesKind(groups, view.right, paneTabKindOf(tab.contentType, tab.viewMode))
     )
     .map((tab) => ({ tabId: tab.id, groupId: view.right }))

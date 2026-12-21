@@ -6,6 +6,7 @@ import { chatSideTabIds, chatSideView } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import { roomSplitAllowed, showTooBlock, type ShowTooBlock } from './room-parts-model'
 import { roomHiddenPaneIds, roomRightPanes } from './room-right-panes'
+import { roomRootPaneNow } from './room-root'
 import { workspaceOwners, type ChatKey } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
 
@@ -33,7 +34,9 @@ export function roomPartsFor(
     tabs: state.unifiedTabsByWorktree[worktreeId] ?? [],
     owners: workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId)
   })
-  const parts = roomRightPanes(layout, view).filter((id) => !hidden.includes(id))
+  // A page room's parent is its left, not a part (step 6b).
+  const rootPane = roomRootPaneNow(worktreeId, view)
+  const parts = roomRightPanes(layout, view).filter((id) => !hidden.includes(id) && id !== rootPane)
   return { left: panes.left, parts }
 }
 

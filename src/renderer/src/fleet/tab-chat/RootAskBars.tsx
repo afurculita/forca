@@ -73,11 +73,18 @@ function RootAskBar({
 }
 
 /**
- * Forca fork (fleet/plans/room-tree.md, step 6): an "Ask about this…" bar over each pane showing a
- * room's root with no chat yet, a view others were opened from. It opens the tab chat; its "Let it
+ * Forca fork (fleet/plans/room-tree.md, step 6): an "Ask about this…" bar over each drawn pane
+ * showing a room's root with no chat yet, a view others were opened from. It opens the tab chat; its "Let it
  * act" makes that agent the room's one chat.
  */
-export function RootAskBars({ worktreeId }: { worktreeId: string }): React.JSX.Element | null {
+export function RootAskBars({
+  worktreeId,
+  drawn
+}: {
+  worktreeId: string
+  /** The panes drawn now (use-drawn-panes.ts): a bar over another would fall to the top left. */
+  drawn: ReadonlySet<string>
+}): React.JSX.Element | null {
   const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set())
   const enabled = useTabChat((s) => s.enabled)
   const openTabId = useTabChat((s) => (s.open?.worktreeId === worktreeId ? s.open.tabId : null))
@@ -106,7 +113,8 @@ export function RootAskBars({ worktreeId }: { worktreeId: string }): React.JSX.E
     return null
   }
   const bars = panes.filter(
-    ({ tabId }) =>
+    ({ groupId, tabId }) =>
+      drawn.has(groupId) &&
       tabId !== openTabId &&
       !hidden.has(tabId) &&
       !owners.links[tabId] &&

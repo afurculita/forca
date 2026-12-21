@@ -19,11 +19,14 @@ import {
 import { useChatRooms } from './chat-room-store'
 import { lastTabAmong } from './chat-room-saved'
 import { roomRightPanes } from './room-right-panes'
+import { placeRoomRoot, roomRootOf } from './room-root'
 import { isPaneHiddenByScreen, isRoomOnScreen, settleScreenAfterArrange } from './screen-state'
 import { chatOpenTabIds, workspaceOwners, type ChatKey } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
-import { dropTabLikeDrag, findOwnTab, findTab, whenTabsLand } from './workspace-tabs'
+import { findOwnTab, findTab, moveTabsToGroup } from './workspace-tabs'
+
+export { moveTabsToGroup } from './workspace-tabs'
 
 /** The room on screen in a workspace right now. */
 export function currentChatRoomView(worktreeId: string): ChatRoomView | null {
@@ -44,38 +47,6 @@ export function roomTabIds(worktreeId: string, chat: ChatKey, right: string): st
   const ids = chatOpenTabIds(owners, chat).filter((id) => live.has(id))
   const group = state.groupsByWorktree[worktreeId]?.find((entry) => entry.id === right)
   return roomTabsInStripOrder(group, ids)
-}
-
-/**
- * Moves tabs to a group the way a drag does: through main, which owns the layout. Calls `done`
- * once every tab is there (or the wait runs out).
- */
-export function moveTabsToGroup(
-  worktreeId: string,
-  moves: readonly { tabId: string; groupId: string; index?: number }[],
-  done: () => void
-): void {
-  const [move, ...rest] = moves
-  if (!move) {
-    done()
-    return
-  }
-  // One at a time: moves sent together all land after the same last tab, so they come out reversed.
-  dropTabLikeDrag(worktreeId, {
-    kind: 'move',
-    tabId: move.tabId,
-    groupId: move.groupId,
-    ...(move.index === undefined ? {} : { index: move.index })
-  })
-  // Wait for the group's order too: the next move is placed after its last tab.
-  whenTabsLand(
-    (state) =>
-      findTab(state, worktreeId, move.tabId)?.groupId === move.groupId &&
-      (state.groupsByWorktree[worktreeId] ?? []).some(
-        (group) => group.id === move.groupId && group.tabOrder.includes(move.tabId)
-      ),
-    () => moveTabsToGroup(worktreeId, rest, done)
-  )
 }
 
 function livePanes(state: AppState, worktreeId: string): ChatRoomPanes | null {
@@ -100,14 +71,20 @@ export function applyRoomRatio(worktreeId: string, chat: ChatKey, panes: ChatRoo
  * and the chat focused. Called when another chat comes on screen there, so both sides swap
  * together.
  */
-export function showChatRoomSide(worktreeId: string): void {
+export function showChatRoomSide(worktreeId: string, rootPlaced = false): void {
   const view = chatSideView(useAppStore.getState(), useChatRooms.getState(), worktreeId)
   if (!view) {
+    return
+  }
+  // A page room's parent goes to its root pane first (a room saved before step 6b, or moved).
+  if (!rootPlaced && view.room) {
+    placeRoomRoot(worktreeId, view.chat, () => showChatRoomSide(worktreeId, true))
     return
   }
   const state = useAppStore.getState()
   const owners = workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId)
   const entry = useChatRooms.getState().rooms[view.chat]
+  const root = roomRootOf(worktreeId, view.chat)
   const own = roomTabIds(worktreeId, view.chat, view.right)
   // The main right pane last, so it is the one selected when the parts are drawn.
   const parts = roomRightPanes(state.layoutByWorktree[worktreeId], view)
@@ -122,10 +99,13 @@ export function showChatRoomSide(worktreeId: string): void {
       chat: view.chat
     })
     const last = lastTabAmong(entry, shown)
+    // The root pane holds every page room's parent: it shows this room's.
     const target =
-      paneId === view.right
-        ? (last ?? own.findLast((id) => shown.includes(id)) ?? shown.at(-1) ?? null)
-        : last
+      root && shown.includes(root)
+        ? root
+        : paneId === view.right
+          ? (last ?? own.findLast((id) => shown.includes(id)) ?? shown.at(-1) ?? null)
+          : last
     if (target && pane?.activeTabId !== target) {
       useAppStore.getState().activateTab(target, { worktreeId, recordFocus: false })
     }
@@ -218,6 +198,8 @@ export function arrangeChatRoom(
   const groups = useAppStore.getState().groupsByWorktree[worktreeId] ?? []
   // A tab already in any pane of the room's right side (a split there too) stays put.
   const rightPanes = roomRightPanes(useAppStore.getState().layoutByWorktree[worktreeId], panes)
+  // A page room's parent goes to its own pane on the left of the right side (placeRoomRoot).
+  const root = roomRootOf(worktreeId, chat)
   const moves = [
     ...(chatTab.groupId === left ? [] : [{ tabId: chatTabId, groupId: left }]),
     ...roomTabIds(worktreeId, chat, right)
@@ -226,13 +208,14 @@ export function arrangeChatRoom(
         // A kind the right pane refuses stays where it is instead of waiting on a move main refuses.
         return (
           tab !== undefined &&
+          id !== root &&
           !rightPanes.includes(tab.groupId) &&
           paneTakesKind(groups, right, paneTabKindOf(tab.contentType, tab.viewMode))
         )
       })
       .map((tabId) => ({ tabId, groupId: right }))
   ]
-  moveTabsToGroup(worktreeId, moves, () => {
+  const arranged = (): void => {
     settleScreenAfterArrange(worktreeId, chat, { show, wasOnScreen })
     // An agent's arranging is not the person going to the chat: no focus stamp (screen-watch.ts).
     useAppStore
@@ -240,11 +223,13 @@ export function arrangeChatRoom(
       .activateTab(chatTabId, show ? { worktreeId } : { worktreeId, recordFocus: false })
     showChatRoomSide(worktreeId)
     // A tab in another part of the room is selected there once the room is back.
-    if (select && findTab(useAppStore.getState(), worktreeId, select)?.groupId !== right) {
+    const rightNow = useChatRooms.getState().panes[worktreeId]?.right ?? right
+    if (select && findTab(useAppStore.getState(), worktreeId, select)?.groupId !== rightNow) {
       useAppStore.getState().activateTab(select, { worktreeId })
     }
     done?.()
-  })
+  }
+  moveTabsToGroup(worktreeId, moves, () => placeRoomRoot(worktreeId, chat, arranged))
 }
 
 /**
