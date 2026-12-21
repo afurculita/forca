@@ -13,7 +13,7 @@ import { useTabGroupCloseScopeCommands } from './useTabGroupCloseScopeCommands'
 import { useTabGroupActivationCommands } from './useTabGroupActivationCommands'
 import { useTabGroupCreationCommands } from './useTabGroupCreationCommands'
 import { appStoreActions } from '@/store/actions'
-import { useChatRoomStripTabs } from '@/fleet/chat-rooms/use-chat-room-view'
+import { useChatRoomStripFiles, useChatRoomStripTabs } from '@/fleet/chat-rooms/use-chat-room-view'
 
 const EMPTY_GROUPS: readonly TabGroup[] = []
 const EMPTY_BROWSER_TABS: readonly BrowserWorkspace[] = []
@@ -50,7 +50,8 @@ export function useTabGroupWorkspaceModel({
       }))
     )
   )
-  const editorItems = useAppStore(selectEditorItems)
+  // Forca fork: files too, as their own selector skips the room filter above.
+  const editorItems = useChatRoomStripFiles(useAppStore(selectEditorItems), worktreeState.groupTabs)
 
   const focusGroup = appStoreActions.focusGroup
   const makePreviewFilePermanent = appStoreActions.makePreviewFilePermanent
