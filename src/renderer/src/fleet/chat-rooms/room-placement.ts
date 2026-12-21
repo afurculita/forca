@@ -53,7 +53,7 @@ type Declared = {
 
 const declared: Declared[] = []
 
-export type DeclareOptions = { slot?: Declared['slot'] }
+export type DeclareOptions = Pick<Declared, 'slot'>
 
 /** Declares where the next new tab that `fits` goes. Returns a call that drops the ask. */
 export function declareNewTab(
@@ -219,12 +219,15 @@ export function noteClickForNewTab(target: Element): void {
   }
 }
 
-/** A pick in the sidebar Start box: where the tab it starts goes. */
-export function declareStartBoxTab(
-  worktreeId: string,
-  intent: Extract<PlaceIntent, { from: 'start-box' }>
-): void {
-  declareNewTab(worktreeId, intent, () => true, { slot: 'start-box' })
+/** Shortens the wait of every ask in `slot` to `until` (a time), or ends them all with `drop`. */
+export function settleDeclared(slot: NonNullable<Declared['slot']>, until: number | 'drop'): void {
+  if (until === 'drop') {
+    dropDeclared(slot)
+    return
+  }
+  for (const entry of declared.filter((ask) => ask.slot === slot)) {
+    entry.until = Math.min(entry.until, until)
+  }
 }
 
 /** Places a tab that already opened, by the intent it was opened with, once its strip tab is there. */
