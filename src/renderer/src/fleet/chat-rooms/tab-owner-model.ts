@@ -35,9 +35,9 @@ export type ClosedOwnedTab = {
  */
 /**
  * A shared tab. `agentsCanType`: a shared terminal takes agent input (it is read-only to agents by
- * default). `home`: the pane it left for a room without that pane; it goes back there after.
+ * default).
  */
-export type SharedTab = { at: number; from?: ChatKey; agentsCanType?: true; home?: string }
+export type SharedTab = { at: number; from?: ChatKey; agentsCanType?: true }
 
 export type WorkspaceTabOwners = {
   links: Record<string, TabOwnerLink>
@@ -290,4 +290,15 @@ export function chatOpenTabIds(owners: WorkspaceTabOwners, chat: ChatKey): strin
 
 export function chatClosedTabs(owners: WorkspaceTabOwners, chat: ChatKey): ClosedOwnedTab[] {
   return owners.closed.filter((entry) => entry.chat === chat)
+}
+
+/** Who owns which tab, as far as what a room shows goes. */
+export type RoomShowOwners = {
+  links: Readonly<Record<string, { chat: string }>>
+  shared: Readonly<Record<string, unknown>>
+}
+
+/** Whether a room shows a tab: its own, or one shared with every room. */
+export function roomShowsTab(owners: RoomShowOwners, chat: string, tabId: string): boolean {
+  return Object.hasOwn(owners.shared, tabId) || owners.links[tabId]?.chat === chat
 }

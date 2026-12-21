@@ -6,14 +6,15 @@ import { chatSideView, isChatRoomOn } from './chat-room-model'
 import { arrangeChatRoom, moveTabsToGroup, showChatRoomSide } from './chat-room-actions'
 import { useChatRooms } from './chat-room-store'
 import { useLooseTrees } from './loose-tree-store'
-import { useRoomOwnPanes } from './room-own-panes-store'
 import {
   canMoveIntoChat,
   canMoveOutOfRoom,
   moveInPane,
   moveOutTarget,
-  roomPaneIds
+  roomPaneIds,
+  strayRoomTabs
 } from './room-move-model'
+import { roomRightPanes } from './room-right-panes'
 import { isLooseTab } from './loose-tab-model'
 import { isSharedTab, workspaceOwners, type ChatKey } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
@@ -77,7 +78,7 @@ export function moveTabIntoChat(
             tabs: state.unifiedTabsByWorktree[worktreeId] ?? [],
             layout: state.layoutByWorktree[worktreeId],
             rooms: useChatRooms.getState(),
-            roomOwnPanes: useRoomOwnPanes.getState().byRoom,
+            owners: workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId),
             takesKind: (groupId) => paneTakesKind(groups, groupId, kind)
           },
           chat,
@@ -215,5 +216,40 @@ function createPaneBesideBranch(
   )
   if (!sent) {
     failed()
+  }
+}
+
+/**
+ * When a room comes on screen, its own tabs outside its right side (left in the person's panes)
+ * come to its main right pane, where the pane takes them. Its side is then picked again, so its
+ * last tab can show.
+ */
+export function gatherRoomTabs(worktreeId: string): void {
+  const state = useAppStore.getState()
+  const view = chatSideView(state, useChatRooms.getState(), worktreeId)
+  if (!view?.room) {
+    return
+  }
+  const groups = state.groupsByWorktree[worktreeId] ?? []
+  const tabs = state.unifiedTabsByWorktree[worktreeId] ?? []
+  const stray = strayRoomTabs({
+    tabs: tabs.map((tab) => ({
+      id: tab.id,
+      groupId: tab.groupId,
+      chat: paneTabKindOf(tab.contentType, tab.viewMode) === 'chat'
+    })),
+    links: workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId).links,
+    chat: view.chat,
+    rightPanes: roomRightPanes(state.layoutByWorktree[worktreeId], view)
+  })
+  const moves = tabs
+    .filter(
+      (tab) =>
+        stray.includes(tab.id) &&
+        paneTakesKind(groups, view.right, paneTabKindOf(tab.contentType, tab.viewMode))
+    )
+    .map((tab) => ({ tabId: tab.id, groupId: view.right }))
+  if (moves.length > 0) {
+    moveTabsToGroup(worktreeId, moves, () => showChatRoomSide(worktreeId))
   }
 }

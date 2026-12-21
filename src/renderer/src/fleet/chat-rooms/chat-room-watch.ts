@@ -19,11 +19,11 @@ import {
 } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import { lastTabAmong } from './chat-room-saved'
+import { dropOldRoomPartKeys } from './room-bottom-pane'
 import { trackRoomPanes } from './room-panes-watch'
 import { roomRightPanes } from './room-right-panes'
 import { layOutNewChats, settleScreens } from './screen-watch'
-import { moveLooseTabsOutOfRoom } from './room-move'
-import { settleRoomTabs } from './room-tab-homes'
+import { gatherRoomTabs, moveLooseTabsOutOfRoom } from './room-move'
 import { findOwnTab } from './workspace-tabs'
 import { chatClosedTabs, workspaceOwners, type ChatKey } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
@@ -166,7 +166,7 @@ function onStateChanged(state: AppState, previous: RoomWatchState): void {
   ) {
     return
   }
-  // Each room's own splits follow the layout first, so the views below see the right panes.
+  // A closed main right pane is replaced first, so the views below see the right panes.
   trackRoomPanes(state, previous)
   // What the screen shows changes only on purpose; focus moving between panes never changes it.
   settleScreens(state, previous)
@@ -180,11 +180,11 @@ function onStateChanged(state: AppState, previous: RoomWatchState): void {
     }
     const before = chatSideView(previous, rooms, worktreeId)
     if (before?.chat !== view.chat) {
-      // Another chat came on screen: its side follows, after this update settles; shared tabs
-      // come out of panes it leaves out, and go back to panes it shows.
+      // Another chat came on screen: its side follows, after this update settles, and its own
+      // tabs left outside its right side come in.
       queueMicrotask(() => {
         showChatRoomSide(worktreeId)
-        settleRoomTabs(worktreeId)
+        gatherRoomTabs(worktreeId)
       })
       continue
     }
@@ -265,6 +265,7 @@ function onTabsLoaded(state: AppState, previous: TabsLoadedState): void {
 
 /** Forca fork: keeps rooms laid out and swaps their sides. Started with the owner watcher. */
 export function registerFleetChatRooms(): () => void {
+  dropOldRoomPartKeys()
   let roomsBefore = roomWatchState(useAppStore.getState())
   const stop = subscribeAppStoreKeys(
     [

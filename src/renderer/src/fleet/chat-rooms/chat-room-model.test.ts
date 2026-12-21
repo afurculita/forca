@@ -171,16 +171,19 @@ describe('chatRoomRightPane', () => {
 })
 
 describe('isChatRoomSidePane', () => {
-  it("is true for the room's right pane and the panes the room made, and false elsewhere", () => {
+  it("is true for the room's right pane and parts that hold its tabs, and false elsewhere", () => {
     const withPages = [...groups, group('P', null, [])]
-    const side = (landing: string, own: Record<string, string[]> = {}) =>
-      isChatRoomSidePane({ groups: withPages, tabs, landing }, data, own)
+    const inP = [...tabs, tab('p1', 'P')]
+    const none = { links: {}, shared: {} }
+    const side = (landing: string, owners: Parameters<typeof isChatRoomSidePane>[2] = none) =>
+      isChatRoomSidePane({ groups: withPages, tabs: inP, landing }, data, owners)
     expect(side('R')).toBe(true)
     expect(side('P')).toBe(false)
-    expect(side('P', { 'tab:chatA': ['P'] })).toBe(true)
+    expect(side('P', { links: { p1: { chat: 'tab:chatA' } }, shared: {} })).toBe(true)
+    expect(side('P', { links: {}, shared: { p1: {} } })).toBe(true)
     expect(side('L')).toBe(false)
     expect(
-      isChatRoomSidePane({ groups: withPages, tabs, landing: 'R' }, { ...data, panes: {} }, {})
+      isChatRoomSidePane({ groups: withPages, tabs, landing: 'R' }, { ...data, panes: {} }, none)
     ).toBe(false)
   })
 })

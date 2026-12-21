@@ -8,6 +8,7 @@ import {
   canMoveIntoChat,
   canMoveOutOfRoom,
   moveInPane,
+  strayRoomTabs,
   moveOutTarget,
   moveToChatChoices
 } from './room-move-model'
@@ -69,7 +70,7 @@ const homeInput = {
   tabs,
   layout,
   rooms: { rooms: {}, panes: { [wt]: { left: 'L', right: 'R' } } },
-  roomOwnPanes: { 'session:a': ['B'] },
+  owners,
   takesKind: () => true
 }
 
@@ -130,16 +131,12 @@ describe('where a moved tab goes', () => {
     expect(moveInPane(homeInput, 'session:b', page)).toBe('R')
   })
 
-  it("stays when it already sits on the right side that room shows, or the room isn't laid out", () => {
+  it("stays when it already sits on the room's right side, or the room isn't laid out", () => {
     expect(moveInPane(homeInput, 'session:b', roomPage)).toBeNull()
-    expect(moveInPane(homeInput, 'session:a', tab('x', 'B'))).toBeNull()
+    // Its part then holds a tab of this room, so the room draws that part.
+    expect(moveInPane(homeInput, 'session:b', tab('x', 'B'))).toBeNull()
     const noRoom = { ...homeInput, rooms: { rooms: {}, panes: {} } }
     expect(moveInPane(noRoom, 'session:b', page)).toBeNull()
-  })
-
-  it('leaves a part only another room shows', () => {
-    // B is chat A's own part: chat B's room does not show it.
-    expect(moveInPane(homeInput, 'session:b', tab('x', 'B'))).toBe('R')
   })
 
   it("goes out of the room's panes to the person's own pane, or a new one beside the room", () => {
@@ -156,5 +153,18 @@ describe('where a moved tab goes', () => {
     expect(moveOutTarget(roomOnly, panes)).toEqual({ beside: { first: 'L', last: 'B' } })
     // No clean room split: every pane is drawn, so the tabs stay.
     expect(moveOutTarget(leaf('R'), panes)).toBeNull()
+  })
+})
+
+describe('a room gathers its own tabs', () => {
+  it("takes its own tabs from outside its right side, never chats or other rooms' tabs", () => {
+    const links = { a: { chat: 'session:a' }, b: { chat: 'session:b' }, c: { chat: 'session:a' } }
+    const tabs = [
+      { id: 'a', groupId: 'P' },
+      { id: 'b', groupId: 'P' },
+      { id: 'c', groupId: 'B' },
+      { id: 'chat', groupId: 'P', chat: true }
+    ]
+    expect(strayRoomTabs({ tabs, links, chat: 'session:a', rightPanes: ['R', 'B'] })).toEqual(['a'])
   })
 })

@@ -17,7 +17,6 @@ import {
   type AgentOwner
 } from './agent-home-model'
 import { useChatRooms } from './chat-room-store'
-import { useRoomOwnPanes } from './room-own-panes-store'
 import { workspaceOwners } from './tab-owner-model'
 import { chatKeyFromOwnerIds, findBrowserPageTab } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
@@ -43,7 +42,7 @@ function homeInput(state: AppState, worktreeId: string): Omit<AgentHomeInput, 't
     tabs: state.unifiedTabsByWorktree[worktreeId] ?? [],
     layout: state.layoutByWorktree[worktreeId],
     rooms: useChatRooms.getState(),
-    roomOwnPanes: useRoomOwnPanes.getState().byRoom
+    owners: workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId)
   }
 }
 
@@ -186,7 +185,6 @@ export function registerAgentHomes(): () => void {
       update
     ),
     useChatRooms.subscribe(update),
-    useRoomOwnPanes.subscribe(update),
     useChatTabOwners.subscribe(update)
   ]
   update()

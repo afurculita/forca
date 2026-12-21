@@ -5,8 +5,13 @@ import type {
 } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { PaneTabKind } from '../pane-tab-kinds/pane-tab-kinds'
 import { isChatRoomOn, type ChatRoomData } from './chat-room-model'
-import { hiddenRightPanes, livingChatKeys, roomRightPanes } from './room-right-panes'
-import { ownerThroughTerminal, type ChatKey, type WorkspaceTabOwners } from './tab-owner-model'
+import { roomHiddenPaneIds, roomRightPanes } from './room-right-panes'
+import {
+  ownerThroughTerminal,
+  type ChatKey,
+  type RoomShowOwners,
+  type WorkspaceTabOwners
+} from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
 
 // Forca fork (FOR-448, fleet/plans/simple-screens.md "Rules for agents"): what an agent opens is
@@ -49,15 +54,15 @@ export type AgentHomeInput = {
   tabs: readonly Tab[]
   layout: TabGroupLayoutNode | undefined
   rooms: Pick<ChatRoomData, 'rooms' | 'panes'>
-  /** Per chat key: the right-side panes only that room shows (room-own-panes-store). */
-  roomOwnPanes: Readonly<Record<string, readonly string[]>>
+  /** Who owns which tab: a room draws only the parts that hold a tab it shows. */
+  owners: RoomShowOwners
   takesKind: (groupId: string) => boolean
 }
 
 /**
  * The pane an owner's new view goes to, or null (placed as before). The workspace's room panes,
- * when laid out: the first pane of the right side this owner's room shows (not a part another
- * room made). Every room shares that side and shows only its own tabs there, so a room that is
+ * when laid out: the first pane of the right side this owner's room draws (not a part that holds
+ * only other rooms' tabs). Every room shares that side and shows only its own tabs there, so a room that is
  * not on screen just gains a tab it shows once it comes back. With no room panes yet, the pane
  * holding the owner's chat: the view waits there, unselected, beside its chat, and laying the
  * room out moves it to the right side (arrangeChatRoom).
@@ -72,13 +77,7 @@ export function agentHomeGroup(input: AgentHomeInput, owner: ChatKey): string | 
   if (panes && panes.left !== panes.right && has(panes.left) && has(panes.right)) {
     const right = roomRightPanes(layout, panes)
     const hidden = new Set(
-      hiddenRightPanes({
-        rightPanes: right,
-        mainRight: panes.right,
-        chat: owner,
-        byRoom: input.roomOwnPanes,
-        living: livingChatKeys(tabs)
-      })
+      roomHiddenPaneIds({ layout, view: { ...panes, chat: owner }, tabs, owners: input.owners })
     )
     return right.find((id) => has(id) && !hidden.has(id) && input.takesKind(id)) ?? null
   }

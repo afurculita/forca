@@ -110,10 +110,12 @@ test('a room keeps up to three parts, and brings them back when you return', asy
     const third = await groupOf(orcaPage, wt, t3)
     expect(third).not.toBe(second)
 
-    // No fourth part: four dropped on the third part's side joins that part instead.
+    // No fourth part: four dropped on the third part's side joins that part instead, and a
+    // toast says why (rooms-simplify.md step 7: a blocked action says why).
     await dragTabTo(orcaPage, roomTab(row(top), t4), bottomSideOf(orcaPage, third))
     await expect.poll(() => groupOf(orcaPage, wt, t4), T).toBe(third)
     await expect(parts).toHaveCount(3)
+    await expect(orcaPage.getByText('A room shows up to three parts')).toBeVisible(T)
 
     // Four dragged onto the second part's tab row moves there.
     await dragTabTo(orcaPage, roomTab(row(third), t4), middleOf(roomTab(row(second), t2)))

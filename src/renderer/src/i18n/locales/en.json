@@ -37232,12 +37232,14 @@
         "withView": "The part with {{title}}",
         "empty": "The empty part",
         "putBack": "Put back (its tabs join the part before)",
+        "putBackRefused": "Can’t put back: the part it joins takes no {{kinds}}. Move them first.",
         "dropHere": "Move here"
       },
       "showToo": {
         "label": "Show too (⌥-click)",
         "full": "A room shows up to three parts",
-        "alone": "It has a part of its own already"
+        "alone": "It has a part of its own already",
+        "chatSide": "A room’s tabs stay on its right side"
       }
     },
     "spaces": {

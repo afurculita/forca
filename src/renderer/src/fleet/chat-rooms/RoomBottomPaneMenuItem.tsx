@@ -1,23 +1,17 @@
 import { PanelBottom, PanelBottomClose, PanelBottomOpen } from 'lucide-react'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { DropdownMenuItem, DropdownMenuShortcut } from '@/components/ui/dropdown-menu'
 import type { ChatRoomView } from './chat-room-model'
-import { toggleRoomBottomPaneIn } from './room-bottom-pane'
-import { useRoomBottomPane } from './room-bottom-pane-store'
-import { roomBottomPaneState } from './room-right-panes'
+import { toggleRoomBottomPaneIn, useRoomBottomPaneState } from './room-bottom-pane'
 
 /**
- * Forca fork: the room ⋯ menu's bottom pane item (fleet/plans/shared-tabs.md, step 6). "Add bottom
- * pane" splits the right side down for terminals; after that it hides or shows the pane, as ⌘J does.
+ * Forca fork: the room ⋯ menu's bottom pane item. "Add bottom pane" makes a part below with a
+ * terminal; after that it hides or shows the room's lower parts, as ⌘J does.
  */
 export function RoomBottomPaneMenuItem({ view }: { view: ChatRoomView }): React.JSX.Element {
   const t = useTranslate()
-  const entry = useRoomBottomPane((s) => s.byRoom[view.chat])
-  const status = useAppStoreKey('layoutByWorktree', (layouts) =>
-    roomBottomPaneState(layouts[view.worktreeId], view, entry)
-  )
+  const status = useRoomBottomPaneState(view)
   const shortcut = useOptionalShortcutLabel('fleet.roomBottomPane')
   const Icon =
     status === 'none' ? PanelBottom : status === 'folded' ? PanelBottomOpen : PanelBottomClose

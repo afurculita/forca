@@ -45,11 +45,8 @@ function parseShared(value: unknown): SharedTab | null {
   const shared: SharedTab = isChatKey(record.from)
     ? { at: record.at, from: record.from }
     : { at: record.at }
-  const typed: SharedTab =
-    record.agentsCanType === true ? { ...shared, agentsCanType: true } : shared
-  return typeof record.home === 'string' && record.home.length > 0
-    ? { ...typed, home: record.home }
-    : typed
+  // An older `home` (the pane a shared tab once travelled back to) is dropped here.
+  return record.agentsCanType === true ? { ...shared, agentsCanType: true } : shared
 }
 
 function parseClosed(value: unknown): ClosedOwnedTab | null {

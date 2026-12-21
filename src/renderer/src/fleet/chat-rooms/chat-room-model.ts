@@ -4,7 +4,7 @@ import type {
   TabGroup,
   TabGroupLayoutNode
 } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import type { ChatKey, TabOwnerLink } from './tab-owner-model'
+import { roomShowsTab, type ChatKey, type TabOwnerLink } from './tab-owner-model'
 import { chatKeyForTab } from './tab-owner-resolve'
 
 /** How much of the width the chat takes in a room, as a share of the split. */
@@ -25,6 +25,8 @@ export type ChatRoomEntry = {
   tabsHidden?: true
   /** The room's chat floats over its tabs instead of sitting in its pane. */
   floating?: true
+  /** ⌘J hid the room's lower parts (the bottom pane); other rooms still draw them. */
+  lowerHidden?: true
   /** Whether the room's tabs unfold under its row in the sidebar. */
   treeOpen: boolean
   /** A terminal chat's workspace, so its entry goes once its tab is gone from there. */
@@ -349,7 +351,7 @@ export function chatSideTabIds(input: {
 }): string[] {
   const { order, links, shared = {}, chat } = input
   const isShared = (id: string): boolean => Object.hasOwn(shared, id)
-  const shown = order.filter((id) => isShared(id) || links[id]?.chat === chat)
+  const shown = order.filter((id) => roomShowsTab({ links, shared }, chat, id))
   return [...shown.filter(isShared), ...shown.filter((id) => !isShared(id))]
 }
 
