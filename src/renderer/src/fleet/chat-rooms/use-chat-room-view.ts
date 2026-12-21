@@ -168,8 +168,8 @@ export function useEmptyChatRoomSide(worktreeId: string): ChatSideView | null {
  * screen draws as its split alone, over the whole work area; `path` is that split's place in the
  * real layout, so its divider saves to the right split. The person's own panes draw without the
  * room's. What is not drawn stays in main's layout (terminals and pages keep running). While the plain chat on the left has nothing to
- * show on the right, the split is drawn as the chat pane alone. Other rooms' own splits, and a
- * folded bottom pane, are left out.
+ * show on the right, the split is drawn as the chat pane alone. Parts with nothing for the room on
+ * screen, and lower parts ⌘J hid, are left out (pruneLayout keeps each divider's real path).
  */
 export function useChatRoomShownLayout(
   worktreeId: string,
@@ -201,8 +201,8 @@ export function useChatRoomShownLayout(
   const floating = useChatRooms((s) => (room ? s.rooms[room.chat]?.floating === true : false))
   const floatLeft = floating ? room?.left : undefined
   const floatRight = floating ? room?.right : undefined
-  // Forca fork: the chat on screen draws only its own splits (and not its folded bottom pane);
-  // the others stay in main's layout, their terminals and pages running.
+  // Forca fork: the chat on screen draws only the parts that hold its tabs (rooms-simplify.md
+  // step 7); the others stay in main's layout, their terminals and pages running.
   const hidden = useRoomHiddenPanes(worktreeId, side, givenLayout)
   const layout = useMemo(
     () => (hidden.size > 0 ? (pruneLayout(givenLayout, hidden) ?? givenLayout) : givenLayout),

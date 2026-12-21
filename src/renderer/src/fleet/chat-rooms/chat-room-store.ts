@@ -25,6 +25,8 @@ type ChatRoomState = ChatRoomData & {
   setTabsHidden: (chat: ChatKey, hidden: boolean) => void
   /** The room's chat floats over its tabs, or goes back to its pane. Hidden tabs show again. */
   setFloating: (chat: ChatKey, on: boolean) => void
+  /** ⌘J: hides the room's lower parts, or shows them. */
+  setLowerHidden: (chat: ChatKey, hidden: boolean) => void
   setTreeOpen: (chat: ChatKey, open: boolean) => void
   /** The view the room started from: its top row, with the chat under it. */
   setRoot: (chat: ChatKey, tabId: string) => void
@@ -46,6 +48,7 @@ function sameRoomEntry(a: ChatRoomEntry, b: ChatRoomEntry): boolean {
     a.rootTabId === b.rootTabId &&
     a.tabsHidden === b.tabsHidden &&
     a.floating === b.floating &&
+    a.lowerHidden === b.lowerHidden &&
     a.lastTabs.length === b.lastTabs.length &&
     a.lastTabs.every((id, index) => id === b.lastTabs[index])
   )
@@ -106,6 +109,10 @@ export const useChatRooms = create<ChatRoomState>((set, get) => {
     setFloating: (chat, on) =>
       updateRoom(chat, ({ floating: _was, tabsHidden, ...entry }) =>
         on ? { ...entry, floating: true } : { ...entry, ...(tabsHidden ? { tabsHidden } : {}) }
+      ),
+    setLowerHidden: (chat, hidden) =>
+      updateRoom(chat, ({ lowerHidden: _was, ...entry }) =>
+        hidden ? { ...entry, lowerHidden: true } : entry
       ),
     setRoot: (chat, tabId) => updateRoom(chat, (entry) => ({ ...entry, rootTabId: tabId })),
     setTreeOpen: (chat, open) => updateRoom(chat, (entry) => ({ ...entry, treeOpen: open })),

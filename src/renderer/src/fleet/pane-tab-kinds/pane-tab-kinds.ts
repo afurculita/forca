@@ -7,7 +7,8 @@ import type {
 import { chatRoomRightPane } from '../chat-rooms/chat-room-model'
 import { isChatRoomSidePane } from '../chat-rooms/room-right-panes'
 import { useChatRooms } from '../chat-rooms/chat-room-store'
-import { useRoomOwnPanes } from '../chat-rooms/room-own-panes-store'
+import { workspaceOwners } from '../chat-rooms/tab-owner-model'
+import { useChatTabOwners } from '../chat-rooms/tab-owner-store'
 
 /** The tab kinds a split pane can be limited to. A new kind of view adds one row here and in paneTabKindOf. */
 export type PaneTabKind = 'terminal' | 'chat' | 'browser' | 'file' | 'simulator'
@@ -170,7 +171,7 @@ export function pickPaneForKind(input: {
     isChatRoomSidePane(
       { groups, tabs: input.tabs, landing },
       useChatRooms.getState(),
-      useRoomOwnPanes.getState().byRoom
+      workspaceOwners(useChatTabOwners.getState().byWorkspace, groups[0]?.worktreeId ?? '')
     )
   ) {
     return undefined

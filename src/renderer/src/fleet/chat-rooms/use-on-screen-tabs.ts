@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
-import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { onScreenTabIds } from './screen-state'
 import { useScreens } from './screen-store'
 import { useChatRooms } from './chat-room-store'
@@ -9,8 +8,6 @@ import { useRoomHiddenPanes } from './use-room-hidden-panes'
 import { useScreenSplit } from './use-split-cards'
 import { workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
-
-const EMPTY_LAYOUT: TabGroupLayoutNode = { type: 'leaf', groupId: '' }
 
 /**
  * Forca fork: the tabs on screen now in a workspace (screen-state.ts, onScreenTabIds). The one
@@ -21,7 +18,7 @@ export function useOnScreenTabIds(worktreeId: string): ReadonlySet<string> {
   const screen = useScreens((s) => s.screens[worktreeId])
   const split = useScreenSplit(worktreeId, screen?.kind === 'split' ? screen.id : null)
   const layout = useAppStoreKey('layoutByWorktree', (all) => all[worktreeId])
-  const roomHidden = useRoomHiddenPanes(worktreeId, side, layout ?? EMPTY_LAYOUT)
+  const roomHidden = useRoomHiddenPanes(worktreeId, side, layout)
   // The room's tabs hidden (⌘\): its right side is out of the layout, so its tabs are not on
   // screen and their rows must not light up (only the chat shows).
   const viewHidden = useChatRooms((s) => !!side?.room && s.rooms[side.chat]?.tabsHidden === true)

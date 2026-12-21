@@ -81,7 +81,8 @@ test('"Show too" and ⌥-click give a room tab its own part, up to three', async
     )
     expect(parts3.at(-1)).toBe(third)
 
-    // At three parts: "Show too" is disabled and says why; ⌥-click is a plain click.
+    // At three parts: "Show too" is disabled and says why; ⌥-click shows the tab where it is,
+    // and a toast says why it got no part (rooms-simplify.md step 7).
     await openMenu(t4)
     await expect(showToo(t4)).toHaveAttribute('aria-disabled', 'true')
     await expect(showToo(t4)).toContainText('A room shows up to three parts')
@@ -89,6 +90,9 @@ test('"Show too" and ⌥-click give a room tab its own part, up to three', async
     await expect(showToo(t4)).toHaveCount(0, T)
     await treeRow(t4).click({ modifiers: ['Alt'] })
     await expect(selectedRoomTab(row(top), t4)).toBeVisible(T)
+    await expect(
+      orcaPage.locator('[data-sonner-toast]').filter({ hasText: 'A room shows up to three parts' })
+    ).toBeVisible(T)
     await expect(parts).toHaveCount(3)
     expect(await groupOf(orcaPage, wt, t4)).toBe(top)
 

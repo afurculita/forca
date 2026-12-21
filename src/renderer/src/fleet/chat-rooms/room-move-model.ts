@@ -10,7 +10,7 @@ import {
   type ChatRoomData,
   type ChatRoomPanes
 } from './chat-room-model'
-import { hiddenRightPanes, livingChatKeys, roomRightPanes } from './room-right-panes'
+import { roomRightPanes } from './room-right-panes'
 import { isSharedTab, type ChatKey, type WorkspaceTabOwners } from './tab-owner-model'
 import { canHaveChatOwner, chatKeyForTab } from './tab-owner-resolve'
 
@@ -84,22 +84,11 @@ function laidOutPanes(input: AgentHomeInput): ChatRoomPanes | null {
 /**
  * Where a tab moved into `chat`'s room goes: the end of the first part of the room's right side,
  * the same place an agent's new tab goes. Null when the room is not laid out, or the tab already
- * sits on the right side that room shows.
+ * sits on the room's right side (its part then holds a tab of this room, so the room draws it).
  */
 export function moveInPane(input: AgentHomeInput, chat: ChatKey, tab: Tab): string | null {
   const panes = laidOutPanes(input)
-  if (!panes) {
-    return null
-  }
-  const right = roomRightPanes(input.layout, panes)
-  const hidden = hiddenRightPanes({
-    rightPanes: right,
-    mainRight: panes.right,
-    chat,
-    byRoom: input.roomOwnPanes,
-    living: livingChatKeys(input.tabs)
-  })
-  if (right.includes(tab.groupId) && !hidden.includes(tab.groupId)) {
+  if (!panes || roomRightPanes(input.layout, panes).includes(tab.groupId)) {
     return null
   }
   return agentHomeGroup(input, chat)
@@ -137,4 +126,21 @@ export function roomPaneIds(
   panes: ChatRoomPanes
 ): string[] {
   return [panes.left, ...roomRightPanes(layout, panes)]
+}
+
+/**
+ * A room's own tabs that sit outside its right side (chats aside: they live in the chat list).
+ * When the room comes on screen they move to its main right pane, so its tab row shows every tab
+ * its sidebar lists.
+ */
+export function strayRoomTabs(input: {
+  tabs: readonly { id: string; groupId: string; chat?: boolean }[]
+  links: Readonly<Record<string, { chat: string }>>
+  chat: string
+  rightPanes: readonly string[]
+}): string[] {
+  const { tabs, links, chat, rightPanes } = input
+  return tabs
+    .filter((tab) => !tab.chat && links[tab.id]?.chat === chat && !rightPanes.includes(tab.groupId))
+    .map((tab) => tab.id)
 }

@@ -37,7 +37,8 @@ export function isBlankRoomEntry(entry: ChatRoomEntry): boolean {
     entry.lastTabs.length === 0 &&
     entry.treeOpen &&
     !entry.tabsHidden &&
-    !entry.floating
+    !entry.floating &&
+    !entry.lowerHidden
   )
 }
 
@@ -105,6 +106,7 @@ export function parseChatRoomData(raw: unknown): ChatRoomData {
       treeOpen: entry.treeOpen !== false,
       ...(entry.tabsHidden === true ? { tabsHidden: true as const } : {}),
       ...(entry.floating === true ? { floating: true as const } : {}),
+      ...(entry.lowerHidden === true ? { lowerHidden: true as const } : {}),
       ...(typeof entry.worktreeId === 'string' ? { worktreeId: entry.worktreeId } : {}),
       ...(typeof entry.rootTabId === 'string' ? { rootTabId: entry.rootTabId } : {})
     }

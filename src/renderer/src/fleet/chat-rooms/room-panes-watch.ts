@@ -1,14 +1,10 @@
 import type { AppState } from '@/store/types'
-import { chatSideView } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
-import { useRoomOwnPanes } from './room-own-panes-store'
 import { neighbourRightPane, roomRightPanes } from './room-right-panes'
 
 /**
- * Forca fork (fleet/plans/shared-tabs.md, step 7): keeps each room's own splits as the layout
- * changes. A right-side pane that appears belongs to the chat on screen; a pane that closes is
- * forgotten. When the main right pane closes (its last tab dragged out), the pane that took its
- * place becomes the main right pane of every room.
+ * Forca fork: when the main right pane of a workspace's rooms closes (its last tab dragged out),
+ * the part that took its place becomes the main right pane of every room.
  */
 export function trackRoomPanes(
   state: AppState,
@@ -18,7 +14,6 @@ export function trackRoomPanes(
     return
   }
   const rooms = useChatRooms.getState()
-  const owned = useRoomOwnPanes.getState()
   for (const [worktreeId, panes] of Object.entries(rooms.panes)) {
     const layout = state.layoutByWorktree[worktreeId]
     const before = previous.layoutByWorktree[worktreeId]
@@ -34,19 +29,7 @@ export function trackRoomPanes(
       )
       if (next) {
         rooms.setPanes(worktreeId, { left: panes.left, right: next })
-        owned.release([next])
       }
-      continue
-    }
-    const now = roomRightPanes(layout, panes)
-    const added = now.filter((id) => id !== panes.right && !had.includes(id))
-    const gone = had.filter((id) => !now.includes(id) && !live.has(id))
-    const view = added.length > 0 ? chatSideView(state, rooms, worktreeId) : null
-    if (view) {
-      owned.claim(view.chat, added)
-    }
-    if (gone.length > 0) {
-      owned.release(gone)
     }
   }
 }

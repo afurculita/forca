@@ -46,8 +46,14 @@ const layout: TabGroupLayoutNode = {
 const chatA = tab('chatA', 'L', { contentType: 'agent-session', entityId: 'a' })
 const chatB = tab('chatB', 'L', { contentType: 'agent-session', entityId: 'b' })
 const plainTerminal = tab('term', 'P', { contentType: 'terminal' })
-const tabs = [chatA, chatB, plainTerminal]
+// Chat A's page sits in the bottom part B.
+const bottomPage = tab('bottomPage', 'B')
+const tabs = [chatA, chatB, plainTerminal, bottomPage]
 const noOwners: WorkspaceTabOwners = { links: {}, closed: [], shared: {} } as WorkspaceTabOwners
+const aOwnsBottom = {
+  links: { bottomPage: { chat: 'session:a', by: 'agent', at: 1 } },
+  shared: {}
+} as const
 
 const input = {
   worktreeId: wt,
@@ -55,8 +61,8 @@ const input = {
   tabs,
   layout,
   rooms: { rooms: {}, panes: { [wt]: { left: 'L', right: 'R' } } },
-  // Chat A made the bottom pane while it was on screen: only its room shows it.
-  roomOwnPanes: { 'session:a': ['B'] },
+  // Only chat A's room draws the bottom part: it holds A's page.
+  owners: aOwnsBottom,
   takesKind: () => true
 }
 
@@ -65,13 +71,13 @@ describe('agent views go to their own room', () => {
     expect(agentHomeGroup(input, 'session:b')).toBe('R')
   })
 
-  it('skips a part another room made, and a pane that refuses the kind', () => {
-    // The main right pane shows in every room, so another room cannot claim it.
-    const claimed = { ...input, roomOwnPanes: { 'session:a': ['R', 'B'] } }
-    expect(agentHomeGroup(claimed, 'session:b')).toBe('R')
+  it('skips a part with nothing for this room, and a pane that refuses the kind', () => {
     const refuses = { ...input, takesKind: (id: string) => id !== 'R' }
     expect(agentHomeGroup(refuses, 'session:b')).toBeNull()
-    expect(agentHomeGroup({ ...refuses, roomOwnPanes: {} }, 'session:b')).toBe('B')
+    expect(agentHomeGroup(refuses, 'session:a')).toBe('B')
+    // A shared tab in B: every room draws it.
+    const shared = { links: {}, shared: { bottomPage: { at: 1 } } }
+    expect(agentHomeGroup({ ...refuses, owners: shared }, 'session:b')).toBe('B')
   })
 
   it('waits beside its chat, unselected, while the workspace has no room panes', () => {
