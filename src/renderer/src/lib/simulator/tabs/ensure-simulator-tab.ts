@@ -24,6 +24,7 @@ import { mirroredRuntimeEnvironmentIdForWorkspace } from '@/runtime/web-session-
 import { canHoldDesktopCreatedServerTab } from '@/store/workspace-layout/frames/frame-drawn-chat-tab-placement'
 import { afterPendingTab } from '@/runtime/workspace-layout/intents/layout-owner-pending-tabs'
 import { SIMULATOR_DEFAULT_TAB_LABEL } from './simulator-tab-label'
+import { roomEmulatorPane } from '@/fleet/chat-rooms/room-emulator-placement'
 
 type EnsureSimulatorTabOptions = {
   targetGroupId?: string
@@ -136,19 +137,27 @@ export function ensureSimulatorTab(
   }
 
   const label = SIMULATOR_DEFAULT_TAB_LABEL
-  const reusableRightGroupId =
+  // Forca fork: asked for from inside a room, it opens on the room's right side, not in a new split.
+  const roomPane =
     options?.placement === 'rightSplit' && shouldSurface
+      ? roomEmulatorPane(worktreeId, sourceGroupId)
+      : null
+  const placement = roomPane ? 'activeGroup' : options?.placement
+  const reusableRightGroupId =
+    placement === 'rightSplit' && shouldSurface
       ? findReusableRightSplitGroupId(store.layoutByWorktree[worktreeId], sourceGroupId)
       : null
   // Paired-server frame groups belong to another host; use the group beside which this desktop would split.
   const serverEnvironmentId = frameDrawnServerEnvironmentId(store, worktreeId)
-  const splitDirection = serverEnvironmentId
-    ? undefined
-    : (options?.split ??
-      (options?.placement === 'rightSplit' && shouldSurface && !reusableRightGroupId
-        ? 'right'
-        : undefined))
-  const groupId = reusableRightGroupId ?? sourceGroupId
+  // Forca fork: a room pane takes the emulator in place, with no new split.
+  const splitDirection =
+    serverEnvironmentId || roomPane
+      ? undefined
+      : (options?.split ??
+        (placement === 'rightSplit' && shouldSurface && !reusableRightGroupId
+          ? 'right'
+          : undefined))
+  const groupId = roomPane ?? reusableRightGroupId ?? sourceGroupId
   const drawHere = (tabId?: string): string | null => {
     // Create directly in the split group; create-then-move can persist an intermediate state during HMR.
     const splitTab = splitDirection

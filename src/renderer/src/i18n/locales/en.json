@@ -38370,6 +38370,7 @@
       },
       "newPage": "New page",
       "newTerminal": "New terminal",
+      "newEmulator": "Mobile emulator",
       "tree": {
         "new": "New since you looked",
         "openFrom": "Open something from here",
@@ -38384,6 +38385,7 @@
         "dropOut": "Drop here to take it out of its room"
       },
       "newPageFailed": "Could not open a new page",
+      "newEmulatorFailed": "Could not open the mobile emulator",
       "section": {
         "pages": "Pages",
         "terminals": "Terminals",

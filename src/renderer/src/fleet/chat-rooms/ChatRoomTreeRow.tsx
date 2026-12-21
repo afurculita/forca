@@ -26,6 +26,8 @@ import { LeftOpenMark } from '../browser/sidebar-tabs/LeftOpenMark'
 import { tabLastSeen } from '../browser/sidebar-tabs/left-open'
 import { openStartBox, useStartBox } from '../start-box/start-box-store'
 import { PageSoundButton, usePagesSound } from './RoomPageSound'
+import { RoomEmulatorMenuItem } from './RoomEmulatorMenuItem'
+import { openRoomEmulator } from './room-emulator'
 import { TabChecksMark, TabUnreadCount } from '../reading/site-themes/social/MailUnread'
 
 const NO_PAGES: readonly string[] = []
@@ -176,6 +178,12 @@ export function ChatRoomTreeRow({
                 <SquareTerminal className="size-3.5" />
                 {t('fleet.chatRooms.newTerminal', 'New terminal')}
               </DropdownMenuItem>
+              <RoomEmulatorMenuItem
+                onSelect={() => {
+                  onSelect()
+                  openRoomEmulator(tab.worktreeId)
+                }}
+              />
             </DropdownMenuContent>
           </DropdownMenu>
         ) : null}

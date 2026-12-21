@@ -19,6 +19,8 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { newChatRoomTab } from './chat-room-new-tab'
+import { RoomEmulatorMenuItem } from './RoomEmulatorMenuItem'
+import { openRoomEmulator } from './room-emulator'
 import { openStartBox, useStartBox } from '../start-box/start-box-store'
 import { useChatRooms } from './chat-room-store'
 import { toggleRoomMap } from './room-map-actions'
@@ -189,6 +191,7 @@ function OpenFromMenu({
           <SquareTerminal className="size-3.5" />
           {t('fleet.chatRooms.newTerminal', 'New terminal')}
         </DropdownMenuItem>
+        <RoomEmulatorMenuItem onSelect={() => openRoomEmulator(worktreeId, groupId)} />
       </DropdownMenuContent>
     </DropdownMenu>
   )
