@@ -194,7 +194,10 @@ export function registerShellHandlers(
       return
     }
 
-    return shell.openExternal(parsed.toString())
+    // Forca: when Forca is the default browser, openExternal would loop back here (fleet/SEAMS.md).
+    return import('../../fleet/link/system-browser').then(({ openInSystemBrowser }) =>
+      openInSystemBrowser(parsed.toString())
+    )
   })
 
   ipc.handle('shell:openMailto', (_event, rawUrl: string) => {
