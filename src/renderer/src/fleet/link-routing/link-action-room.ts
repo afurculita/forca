@@ -4,7 +4,7 @@ import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-typ
 import { bringAgentOpenedPageIntoRoom } from '../agent-drive/agent-drive-room-rule'
 import { tabAgentState } from '../chat-rooms/chat-room-status'
 import type { ChatKey } from '../chat-rooms/tab-owner-model'
-import { whenBrowserStripTab } from '../chat-rooms/tab-owner-inherit'
+import { whenBrowserStripTab } from '../chat-rooms/workspace-tabs'
 import { chatKeyForTab } from '../chat-rooms/tab-owner-resolve'
 import { sendToTabRoomAgent } from '../tab-chat/hand-to-agent'
 import { startRoomAgentFor } from '../tab-chat/tab-chat-actions'

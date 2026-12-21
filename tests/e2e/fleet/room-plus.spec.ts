@@ -131,6 +131,39 @@ test('a room "+" opens in its room and part, and an open emulator is shown where
     await expect(treeB.locator(`[data-chat-room-tree-row="${bTerminal}"]`)).toBeVisible(T)
     await expect(treeA.locator(`[data-chat-room-tree-row="${bTerminal}"]`)).toHaveCount(0)
 
+    // Rule 3: a press in room A's chat, then room B on screen and a link in room B's chat. The page
+    // opens in room B, not in room A (the last chat pressed before).
+    const pressInChat = (session: string) =>
+      expect
+        .poll(
+          () =>
+            orcaPage.evaluate(
+              ({ wt, session }) => {
+                const id = window
+                  .__store!.getState()
+                  .unifiedTabsByWorktree[wt]?.find((t) => t.entityId === session)?.id
+                const target = document.querySelector(
+                  `[data-structured-agent-session-overlay-tab-id="${id}"] button`
+                )
+                target?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+                return target !== null
+              },
+              { wt, session }
+            ),
+          T
+        )
+        .toBe(true)
+    await showChat('Fix the checkout bug')
+    await expect(shownChat('Fix the checkout bug')).toHaveCount(1, T)
+    await pressInChat(a)
+    await showChat('Write the release notes')
+    await expect(shownChat('Write the release notes')).toHaveCount(1, T)
+    await pressInChat(b)
+    const linked = await openPage('release-link', {})
+    await expect(treeB.locator(`[data-chat-room-tree-row="${linked}"]`)).toBeVisible(T)
+    await expect(treeA.locator(`[data-chat-room-tree-row="${linked}"]`)).toHaveCount(0)
+    await expect(shownChat('Write the release notes')).toHaveCount(1, T)
+
     // Journey 3: an emulator open in room A (made on its right side, so room A owns it). Asked
     // from room B ("Go to Mobile Emulator" once one is open), it is shown in room A, not taken.
     await showChat('Fix the checkout bug')

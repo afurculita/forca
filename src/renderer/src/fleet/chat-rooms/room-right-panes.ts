@@ -123,3 +123,24 @@ export function isChatRoomSidePane(
     )
   )
 }
+
+/** Whether a pane is on a room's right side: its right pane, or another part there. */
+export function isRoomSidePane(
+  layout: TabGroupLayoutNode | undefined,
+  panes: { left: string; right: string } | null | undefined,
+  groupId: string
+): boolean {
+  return !!panes && groupId !== panes.left && roomRightPanes(layout, panes).includes(groupId)
+}
+
+/** The first pane outside the room (not its chat pane, not its right side), or null. */
+export function paneOutsideRoom(
+  layout: TabGroupLayoutNode | undefined,
+  panes: { left: string; right: string }
+): string | null {
+  if (!layout) {
+    return null
+  }
+  const room = new Set([panes.left, ...roomRightPanes(layout, panes)])
+  return layoutLeaves(layout).find((id) => !room.has(id)) ?? null
+}

@@ -4,12 +4,12 @@ import type { TabContentType } from '../../../../shared/workspace-layout/tab-gro
 import { translate } from '@/i18n/i18n'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { liveTabTitle } from './chat-chips-model'
-import { arrangeChatRoom, currentChatRoomView } from './chat-room-actions'
+import { arrangeChatRoom, currentChatRoomView, moveTabsToGroup } from './chat-room-actions'
 import { isChatRoomOn } from './chat-room-model'
 import { inAskedRoom, unhideRoomTabs, type RoomAsk } from './chat-room-new-tab'
 import { useChatRooms } from './chat-room-store'
 import { isChatTab } from './room-move-model'
-import { roomRightPanes } from './room-right-panes'
+import { isRoomSidePane, roomRightPanes } from './room-right-panes'
 import { canMoveTabIntoChat, moveTabIntoChat } from './room-move'
 import { shareTabWithAllRooms } from './shared-tab-actions'
 import { cuedPanes, cueSplitPartForRow } from './split-part-cue'
@@ -206,4 +206,33 @@ export function offerTabHere(ask: RoomAsk, tabId: string): void {
       }
     }
   )
+}
+
+/**
+ * A chat's row clicked while the chat sits hidden on a room's right side, where it could never
+ * show: it moves to the room's chat pane (through main, as a drag does), then `done` runs. False,
+ * without calling `done`, when it is not there.
+ */
+export function bringChatOutOfRoomSide(
+  worktreeId: string,
+  tabId: string,
+  done: () => void = () => {}
+): boolean {
+  const state = useAppStore.getState()
+  const tab = findTab(state, worktreeId, tabId)
+  const panes = useChatRooms.getState().panes[worktreeId]
+  if (
+    !tab ||
+    !panes ||
+    // Native chats only: a terminal on a room's right side is one of its views.
+    tab.contentType !== 'agent-session' ||
+    !isRoomSidePane(state.layoutByWorktree[worktreeId], panes, tab.groupId)
+  ) {
+    return false
+  }
+  moveTabsToGroup(worktreeId, [{ tabId: tab.id, groupId: panes.left }], () => {
+    useAppStore.getState().activateTab(tab.id, { worktreeId })
+    done()
+  })
+  return true
 }

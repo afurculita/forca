@@ -8,7 +8,6 @@ import {
   DEFAULT_ROOM_RATIO,
   canAdoptRoomPane,
   canTakeChatPane,
-  chatRoomRightPane,
   chatRoomView,
   chatSideTabIds,
   chatSideView,
@@ -139,33 +138,6 @@ describe('pickOwnSideTab', () => {
     expect(pickOwnSideTab({ ...base, previousActive: null, lastTabId: 'a1' })).toBe('a1')
     expect(pickOwnSideTab({ ...base, previousActive: null, lastTabId: 'gone' })).toBe('a3')
     expect(pickOwnSideTab({ ...base, own: [], previousActive: 'a2', lastTabId: null })).toBeNull()
-  })
-})
-
-describe('chatRoomRightPane', () => {
-  it('sends a non-chat tab bound for the left pane to the right pane', () => {
-    expect(chatRoomRightPane({ groups, tabs, landing: 'L', isChat: false }, data)).toBe('R')
-  })
-
-  it('sends it right for a plain chat in the left pane too, but not for a plain terminal', () => {
-    const plainChat = { ...tab('chatB', 'L'), viewMode: 'chat' as const }
-    const shown = [group('L', 'chatB', ['chatA', 'chatB']), groups[1]!]
-    const route = (chatB: Tab) =>
-      chatRoomRightPane(
-        { groups: shown, tabs: [tabs[0]!, chatB, tabs[2]!], landing: 'L', isChat: false },
-        data
-      )
-    expect(route(plainChat)).toBe('R')
-    expect(route(tab('chatB', 'L'))).toBeUndefined()
-    // No room panes in the workspace: upstream's placement.
-    expect(
-      chatRoomRightPane({ groups, tabs, landing: 'L', isChat: false }, { ...data, panes: {} })
-    ).toBeUndefined()
-  })
-
-  it('leaves chats and tabs bound elsewhere alone', () => {
-    expect(chatRoomRightPane({ groups, tabs, landing: 'L', isChat: true }, data)).toBeUndefined()
-    expect(chatRoomRightPane({ groups, tabs, landing: 'R', isChat: false }, data)).toBeUndefined()
   })
 })
 

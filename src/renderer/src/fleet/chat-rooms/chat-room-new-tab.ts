@@ -10,9 +10,10 @@ import { roomRightPanes } from './room-right-panes'
 import { isRoomOnScreen } from './screen-state'
 import { chatKeyForTab } from './tab-owner-resolve'
 import { findTab } from './workspace-tabs'
+import { declareNewTab, fitsKind, placeNow } from './room-placement'
 
 /**
- * Where a room's "+" asks for a new tab (rooms-simplify.md rule 3): the room, by its chat's tab,
+ * Where a room's "+" asks for a new tab (rooms-simplify.md rule 3; placed by room-placement-model): the room, by its chat's tab,
  * and the part, a pane of its right side. Every room "+" passes both; none selects a row to aim.
  */
 export type RoomAsk = { worktreeId: string; chatTabId: string; pane: string }
@@ -67,20 +68,36 @@ export function inAskedRoom(ask: RoomAsk, open: (pane: string, view: ChatRoomVie
 
 /** "+" in a room: a new page or terminal in the asked room and part, shown, as the room's own. */
 export function newChatRoomTab(ask: RoomAsk, kind: 'browser' | 'terminal'): void {
-  inAskedRoom(ask, (pane) => {
-    if (kind === 'terminal') {
-      void openNewTerminalTabInWorkspace(useAppStore.getState, ask.worktreeId, pane)
+  inAskedRoom(ask, (asked, view) => {
+    const { worktreeId } = ask
+    const { pane, blocked } = placeNow(worktreeId, {
+      from: 'room-plus',
+      chat: view.chat,
+      pane: asked,
+      kind
+    })
+    if (blocked || !pane) {
       return
     }
-    void useAppStore
-      .getState()
-      .openNewBrowserTabInActiveWorkspace(pane)
-      .catch((error: unknown) => {
-        toast.error(
-          error instanceof Error
-            ? error.message
-            : translate('fleet.chatRooms.newPageFailed', 'Could not open a new page')
-        )
-      })
+    const release = declareNewTab(
+      worktreeId,
+      { from: 'room-plus', chat: view.chat, pane, kind },
+      fitsKind(kind)
+    )
+    const made =
+      kind === 'terminal'
+        ? openNewTerminalTabInWorkspace(useAppStore.getState, worktreeId, pane)
+        : useAppStore.getState().openNewBrowserTabInActiveWorkspace(pane)
+    void made.catch((error: unknown) => {
+      release()
+      if (kind === 'terminal') {
+        return
+      }
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : translate('fleet.chatRooms.newPageFailed', 'Could not open a new page')
+      )
+    })
   })
 }

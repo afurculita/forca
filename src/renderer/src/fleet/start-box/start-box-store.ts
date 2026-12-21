@@ -3,9 +3,9 @@
 import { create } from 'zustand'
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
-import { noteStartBoxPlacement } from './start-box-placement'
+import { declareStartBoxTab } from '../chat-rooms/room-placement'
 import type { StartBoxPick } from './start-box-pick'
-import { startBoxPane } from './start-box-placement-model'
+import { startBoxPane } from '../chat-rooms/room-placement-model'
 import { currentChatRoomView } from '../chat-rooms/chat-room-actions'
 import { FORCA_START_BOX_IN_SIDEBAR } from './start-box-flag'
 import { setStartBoxChildPlace, setStartBoxInChild, type ChildPlace } from './start-box-child'
@@ -237,14 +237,14 @@ export function noteStartBoxPick({ newRoom, background = false }: StartBoxPick):
   const behind = background && shownTabId ? { groupId, tabId: shownTabId } : undefined
   backgroundPick = behind !== undefined
   if (newRoom) {
-    noteStartBoxPlacement({ worktreeId, mode: 'new-room', background: behind })
+    declareStartBoxTab(worktreeId, { from: 'start-box', aim: 'new-room', background: behind })
     return
   }
   const parent = startBoxParentTab(state, groupId, target)
   if (parent) {
-    noteStartBoxPlacement({
-      worktreeId,
-      mode: 'under',
+    declareStartBoxTab(worktreeId, {
+      from: 'start-box',
+      aim: 'under',
       parentTabId: parent.tab.id,
       background: behind
     })

@@ -2,7 +2,7 @@ import type {
   Tab,
   TabGroupLayoutNode
 } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import { agentHomeGroup, type AgentHomeInput } from './agent-home-model'
+import { roomHomePane, type RoomPaneInput } from './room-placement-model'
 import {
   findRoomSplit,
   isChatRoomOn,
@@ -75,7 +75,7 @@ export function moveToChatChoices(input: {
 }
 
 /** The workspace's room panes when they are laid out, or null. */
-function laidOutPanes(input: AgentHomeInput): ChatRoomPanes | null {
+function laidOutPanes(input: RoomPaneInput): ChatRoomPanes | null {
   const panes = input.rooms.panes[input.worktreeId]
   const has = (id: string): boolean => input.groups.some((group) => group.id === id)
   return panes && panes.left !== panes.right && has(panes.left) && has(panes.right) ? panes : null
@@ -86,12 +86,12 @@ function laidOutPanes(input: AgentHomeInput): ChatRoomPanes | null {
  * the same place an agent's new tab goes. Null when the room is not laid out, or the tab already
  * sits on the room's right side (its part then holds a tab of this room, so the room draws it).
  */
-export function moveInPane(input: AgentHomeInput, chat: ChatKey, tab: Tab): string | null {
+export function moveInPane(input: RoomPaneInput, chat: ChatKey, tab: Tab): string | null {
   const panes = laidOutPanes(input)
   if (!panes || roomRightPanes(input.layout, panes).includes(tab.groupId)) {
     return null
   }
-  return agentHomeGroup(input, chat)
+  return roomHomePane(input, chat)
 }
 
 /**
