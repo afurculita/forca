@@ -4,7 +4,7 @@ import { chatKeyForTab } from './tab-owner-resolve'
 
 /**
  * A tab no open chat owns and no room shares: it lists under Pages, outside every room. When the
- * person picks one sitting in a room's right pane, it shows there alone (room-loose-view.ts).
+ * person picks one, it shows alone: it never sits in a room's panes (room-move.ts).
  */
 export function isLooseTab(input: {
   tabId: string

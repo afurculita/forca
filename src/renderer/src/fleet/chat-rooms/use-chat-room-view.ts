@@ -15,7 +15,6 @@ import { roomAloneLayout, screenPanesFrom } from './screen-state'
 import { useScreens } from './screen-store'
 import { pruneLayout } from './drawn-split-paths'
 import { splitCardsFor, useScreenSplit, useSplitTabPanes } from './use-split-cards'
-import { isLooseTab } from './loose-tab-model'
 import { roomRightPanes } from './room-right-panes'
 import { useRoomHiddenPanes } from './use-room-hidden-panes'
 import { useShallow } from '@/store/shallow'
@@ -155,45 +154,14 @@ export function useChatRoomStripTabs(
 export function useFoldedChatSide(worktreeId: string): ChatSideView | null {
   const view = useChatSideView(worktreeId)
   const shownCount = useChatSideTabIds(worktreeId, view).length
-  const picked = useLoosePagePicked(worktreeId, view)
-  return view && !view.room && shownCount === 0 && !picked ? view : null
+  return view && !view.room && shownCount === 0 ? view : null
 }
 
-/**
- * The room on screen whose right side has nothing to show yet. Else null. A page no chat owns,
- * picked by the person, fills the room alone instead (room-loose-view.ts).
- */
+/** The room on screen whose right side has nothing to show yet. Else null. */
 export function useEmptyChatRoomSide(worktreeId: string): ChatSideView | null {
   const view = useChatSideView(worktreeId)
   const shownCount = useChatSideTabIds(worktreeId, view).length
-  const picked = useLoosePagePicked(worktreeId, view)
-  const viewOnly = useChatRooms((s) => s.sideOnly[worktreeId] === 'view')
-  return view?.room && shownCount === 0 && !(picked && viewOnly) ? view : null
-}
-
-/** The right pane is focused on a page no chat owns: the person picked it there. */
-function useLoosePagePicked(worktreeId: string, view: ChatSideView | null): boolean {
-  const right = view?.right
-  const links = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId).links)
-  const shared = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId).shared)
-  return useAppStoreFields(
-    ['groupsByWorktree', 'unifiedTabsByWorktree', 'activeGroupIdByWorktree'],
-    (state) => {
-      const active = state.groupsByWorktree[worktreeId]?.find(
-        (group) => group.id === right
-      )?.activeTabId
-      return (
-        !!active &&
-        state.activeGroupIdByWorktree[worktreeId] === right &&
-        isLooseTab({
-          tabId: active,
-          tabs: state.unifiedTabsByWorktree[worktreeId] ?? [],
-          links,
-          shared
-        })
-      )
-    }
-  )
+  return view?.room && shownCount === 0 ? view : null
 }
 
 /**
