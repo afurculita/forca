@@ -20,11 +20,12 @@ import type { ChatRoomView } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import { tabAgentPaneKey } from './chat-room-status'
 import { toggleRoomTabs } from './room-key-actions'
-import { useChatRoomView, useRoomRightPanes } from './use-chat-room-view'
+import { useChatRoomView, useFoldedChatSide, useRoomRightPanes } from './use-chat-room-view'
 import { PaneHead } from '../no-tab-strip/PaneHead'
 import { useSidebarOnlyTabs } from '../no-tab-strip/use-sidebar-only-tabs'
 import { ChatRoomBackChip } from './quick-chat/ChatRoomBackChip'
 import { RoomBottomPaneMenuItem } from './RoomBottomPaneMenuItem'
+import { ChatRoomAddMenu } from './ChatRoomAddMenu'
 import './room-chat-header.css'
 
 export const ROOM_FOCUS_RING = 'outline-none focus-visible:ring-2 focus-visible:ring-ring'
@@ -94,6 +95,7 @@ function TreeButton({ view, withName }: { view: ChatRoomView; withName: boolean 
         </TooltipContent>
       </Tooltip>
       <RoomTabsButton view={view} />
+      <ChatRoomAddMenu view={view} />
       {withName ? <ChatRoomName view={view} /> : null}
       <ChatRoomBackChip view={view} />
     </span>
@@ -102,15 +104,20 @@ function TreeButton({ view, withName }: { view: ChatRoomView; withName: boolean 
 
 /**
  * The room's one hide button (rooms-simplify.md rule 5): its tabs hide so only the chat shows, or
- * show again. The same as ⌘\, saved with the room, and there in an empty room too.
+ * show again. The same as ⌘\, saved with the room. Not there while the room has no tabs: its chat
+ * already draws alone.
  */
 function RoomTabsButton({ view }: { view: ChatRoomView }) {
   const t = useTranslate()
   const hidden = useChatRooms((s) => s.rooms[view.chat]?.tabsHidden === true)
+  const empty = useFoldedChatSide(view.worktreeId) !== null
   const shortcut = useOptionalShortcutLabel('fleet.room.toggleView')
   const label = hidden
     ? t('fleet.chatRooms.head.showTabs', "Show the room's tabs")
     : t('fleet.chatRooms.head.hideTabs', "Hide the room's tabs")
+  if (empty && !hidden) {
+    return null
+  }
   return (
     <Tooltip>
       <TooltipTrigger asChild>

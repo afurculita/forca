@@ -1,117 +1,24 @@
 import { useMemo } from 'react'
-import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { tabGroupBodyAnchorName } from '@/components/tab-group/retained-pane/tab-group-body-anchor'
 import { useChatRooms } from './chat-room-store'
-import {
-  useChatRoomView,
-  useChatSideView,
-  useEmptyChatRoomSide,
-  useFoldedChatSide
-} from './use-chat-room-view'
-import { ownPanesShown, screenDrawing, screenFromFocus } from './screen-model'
-import { screenPanesFrom } from './screen-state'
-import { useScreens } from './screen-store'
-import { ChatRoomEmptySide } from './ChatRoomEmptySide'
+import { useChatRoomView, useFoldedChatSide } from './use-chat-room-view'
 
 /**
- * Overlay seam: "Nothing open yet" for an empty room, over a room's right pane (placed by its CSS
- * anchor, like upstream's browser overlays). While the room's side is folded, a zero-size stand-in
- * carries the right pane's anchor, so pages and terminals still in that pane draw nowhere instead
- * of over the chat.
- * The same goes while the room's tabs are hidden (only the chat shows).
+ * Overlay seam: while the chat on screen draws alone (its side folded because it shows no tabs, or
+ * the room's tabs hidden), a zero-size stand-in carries the right pane's anchor, so pages and
+ * terminals still in that pane (another room's) draw nowhere instead of over the chat.
  */
 export function ChatRoomCoverLayer({
-  worktreeId,
-  isVisible
+  worktreeId
 }: {
   worktreeId: string
-  isVisible: boolean
 }): React.JSX.Element | null {
   const view = useChatRoomView(worktreeId)
   const folded = useFoldedChatSide(worktreeId)
-  const empty = useEmptyChatRoomSide(worktreeId)
-  // Hidden tabs take the right pane out of the layout; a cover anchored to it would land over
-  // the chat, so the stand-in anchor keeps it (and the pane's pages) drawing nowhere.
+  // Hidden tabs take the right pane out of the layout, the same way.
   const hidden = useChatRooms((s) => !!view && s.rooms[view.chat]?.tabsHidden === true)
-  // While the screen shows the person's own panes, the room's right pane is not drawn, so its
-  // anchor is gone and the cover would fall back to a small box at the top left.
-  const emptyLeftOut = useIsLeftOutByOwnScreen(worktreeId, empty?.right)
-  if (folded) {
-    return <FoldedSideAnchor groupId={folded.right} />
-  }
-  const hiddenRight = hidden ? (view?.right ?? empty?.right) : undefined
-  if (hiddenRight) {
-    return <FoldedSideAnchor groupId={hiddenRight} />
-  }
-  if (isVisible && empty && !emptyLeftOut) {
-    // Over the right pane, so another chat's page still in that pane stays out of sight.
-    return (
-      <AnchoredCover groupId={empty.right} kind="empty">
-        <ChatRoomEmptySide view={empty} />
-      </AnchoredCover>
-    )
-  }
-  return null
-}
-
-/**
- * Whether the screen shows the person's own panes and leaves this room pane out, the same rule
- * useChatRoomShownLayout draws by. Only then is the pane's anchor gone. A split, the room alone or
- * the whole layout all keep the pane, so the cover must still hide other rooms' pages there.
- */
-function useIsLeftOutByOwnScreen(worktreeId: string, groupId: string | undefined): boolean {
-  const side = useChatSideView(worktreeId)
-  const screen = useScreens((s) => s.screens[worktreeId])
-  return useAppStoreFields(['layoutByWorktree', 'activeGroupIdByWorktree'], (state) => {
-    if (!groupId || !side || screen?.kind === 'split') {
-      return false
-    }
-    const panes = screenPanesFrom(state.layoutByWorktree[worktreeId], {
-      left: side.left,
-      right: side.right,
-      chat: side.chat
-    })
-    const current = screen ?? screenFromFocus(panes, state.activeGroupIdByWorktree[worktreeId])
-    if (screenDrawing(current, panes) !== 'own') {
-      return false
-    }
-    const own = ownPanesShown(current, panes)
-    return own ? !own.includes(groupId) : panes.roomPanes.includes(groupId)
-  })
-}
-
-/** A cover placed over a pane's body by its CSS anchor, like upstream's browser overlays. */
-function AnchoredCover({
-  groupId,
-  kind,
-  children
-}: {
-  groupId: string
-  kind: string
-  children: React.ReactNode
-}): React.JSX.Element {
-  const anchor = tabGroupBodyAnchorName(groupId)
-  const style = useMemo<React.CSSProperties>(
-    () => ({
-      position: 'absolute',
-      positionAnchor: anchor,
-      top: `anchor(${anchor} top)`,
-      left: `anchor(${anchor} left)`,
-      width: `anchor-size(${anchor} width)`,
-      height: `anchor-size(${anchor} height)`,
-      zIndex: 30
-    }),
-    [anchor]
-  )
-  return (
-    <div
-      data-chat-room-cover={kind}
-      className="flex flex-col overflow-hidden bg-background"
-      style={style}
-    >
-      {children}
-    </div>
-  )
+  const right = folded?.right ?? (hidden ? view?.right : undefined)
+  return right ? <FoldedSideAnchor groupId={right} /> : null
 }
 
 function FoldedSideAnchor({ groupId }: { groupId: string }): React.JSX.Element {

@@ -20,7 +20,6 @@ import {
 } from './spaces-e2e-setup'
 import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-active-pane'
 import { waitForActivePanePtyId } from '../terminal/input/terminal'
-import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
 import { execInTerminal } from '../terminal/layout/terminal-pane-operations'
 import {
   claudeTranscriptLines,
@@ -28,6 +27,7 @@ import {
   seedClaudeProviderSession,
   toggleTerminalTabToChatView
 } from '../agents/session-fixtures/native-chat-transcript-fixture'
+import { newTerminalTab } from './chat-room-e2e-setup'
 
 // Forca fork only (fleet/plans/spaces-rooms.md, step 5; fleet/plans/space-folders.md): spaces mode
 // shows one space at a time (Tabs, Chats, Folders), the dock, ⌘ number, the swipe and the All sheet
@@ -495,12 +495,12 @@ test('a room page in a space you left goes to sleep and comes back; a running te
     // A terminal that keeps writing: it must never stop.
     const ticks = path.join(mkdtempSync(path.join(tmpdir(), 'forca-ticks-')), 'ticks.txt')
     await waitForActivePaneHookDescriptor(orcaPage)
-    await createTerminalTabFromMenu(orcaPage)
+    await newTerminalTab(orcaPage)
     const ptyId = await waitForActivePanePtyId(orcaPage)
     await execInTerminal(orcaPage, ptyId, `while true; do echo tick >> '${ticks}'; sleep 0.2; done`)
 
     // A chat that opened one long page, made into a room, with the page scrolled down.
-    await createTerminalTabFromMenu(orcaPage)
+    await newTerminalTab(orcaPage)
     const { paneKey, worktreeId } = await waitForActivePaneHookDescriptor(orcaPage)
     const terminalId = paneKey.split(':')[0] ?? ''
     const tabId = await orcaPage.evaluate(

@@ -13,10 +13,10 @@ import {
   plainTerminals,
   roomPanes,
   servePages,
-  type Chat
+  type Chat,
+  newTerminalTab
 } from './chat-room-e2e-setup'
 import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-active-pane'
-import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
 import { enableNativeChatSetting } from '../agents/session-fixtures/native-chat-transcript-fixture'
 import { roomTabRow, selectedRoomTab } from './room-tabs-e2e'
 import { putBeside } from './outside-splits-e2e'
@@ -75,7 +75,7 @@ test('two chat rooms in one workspace swap both sides and keep their tabs and wi
     // A chat is a room at once. Chat A starts in a new terminal, so the first terminal stays
     // outside room A, owned by no chat; it becomes chat B.
     const [first] = await plainTerminals(orcaPage, worktreeId)
-    await createTerminalTabFromMenu(orcaPage)
+    await newTerminalTab(orcaPage)
     const chatA = await makeChat(orcaPage, worktreeId, 'a')
     await openPageFromChat(electronApp, orcaPage, worktreeId, chatA, `${base}/a1`)
     await expect.poll(() => hits.get('/a1') ?? 0).toBe(1)
@@ -266,7 +266,7 @@ test('the right side shows only the chat on the left, also after a close', async
     const { worktreeId } = await waitForActivePaneHookDescriptor(orcaPage)
     await enableNativeChatSetting(orcaPage)
     const chatA = await makeChat(orcaPage, worktreeId, 'a')
-    await createTerminalTabFromMenu(orcaPage)
+    await newTerminalTab(orcaPage)
     const chatB = await makeChat(orcaPage, worktreeId, 'b')
     await openPageFromChat(electronApp, orcaPage, worktreeId, chatA, `${base}/a1`)
     await openPageFromChat(electronApp, orcaPage, worktreeId, chatA, `${base}/a2`)
@@ -281,7 +281,13 @@ test('the right side shows only the chat on the left, also after a close', async
     }
     await show(chatA)
     await makeChatRoom(orcaPage, chatA.key)
-    await expect(orcaPage.locator(`[data-chat-room-tree-button="${chatA.key}"]`)).toBeVisible()
+    // Why: an agent still driving room B's page can pull focus back to it, so switch until A shows.
+    await expect(async () => {
+      await show(chatA)
+      await expect(orcaPage.locator(`[data-chat-room-tree-button="${chatA.key}"]`)).toBeVisible({
+        timeout: 2000
+      })
+    }).toPass({ timeout: 15_000 })
     await show(chatB)
     await makeChatRoom(orcaPage, chatB.key)
     await expect(orcaPage.locator(`[data-chat-room-tree-button="${chatB.key}"]`)).toBeVisible()
@@ -326,7 +332,7 @@ test('a room leaves the person’s terminal in its own pane, with its strip', as
   const { worktreeId } = await waitForActivePaneHookDescriptor(orcaPage)
   await enableNativeChatSetting(orcaPage)
   // The person's terminal first, then a chat sharing its pane (a chat is a room at once).
-  await createTerminalTabFromMenu(orcaPage)
+  await newTerminalTab(orcaPage)
   const chat = await makeChat(orcaPage, worktreeId, 'solo')
   const terminal = await orcaPage.evaluate(
     ({ id, chatTabId }) =>
@@ -372,7 +378,7 @@ test("an empty room's head names no other chat's page, and its chat header is so
     // Chat A in a new terminal owns nothing. The first terminal, outside room A, becomes chat B,
     // a room no other chat owns, and its agent opens a page there.
     const [first] = await plainTerminals(orcaPage, worktreeId)
-    await createTerminalTabFromMenu(orcaPage)
+    await newTerminalTab(orcaPage)
     const chatA = await makeChat(orcaPage, worktreeId, 'a')
     const chatB = await makeChatFromOutside(orcaPage, worktreeId, first ?? '', 'b')
     await openPage(electronApp, worktreeId, chatB, `${base}/b1`)
@@ -381,14 +387,17 @@ test("an empty room's head names no other chat's page, and its chat header is so
     const { right } = await roomPanes(orcaPage, worktreeId)
     const b1 = await pageTabId(orcaPage, worktreeId, 'Page B1')
 
-    // Room A owns nothing; B's page stays the right pane's active tab, under "Nothing open yet".
+    // Room A owns nothing; B's page stays the right pane's active tab, but room A draws its chat
+    // alone: no right side, no tab row, and B's page drawn nowhere.
     await orcaPage.evaluate((id) => window.__store?.getState().activateTab(id), chatA.tabId)
     await expect(orcaPage.locator(`[data-chat-room-tree-button="${chatA.key}"]`)).toBeVisible()
     await expect.poll(() => shownTab(orcaPage, worktreeId, right)).toBe(b1)
-    await expect(orcaPage.locator('[data-chat-room-cover="empty"]')).toBeVisible()
-    // Its tab row is there, with none of B's tabs in it.
-    await expect(roomTabRow(orcaPage)).toHaveCount(1)
-    await expect(roomTabRow(orcaPage).locator('[data-room-tab]')).toHaveCount(0)
+    await expect(orcaPage.locator(`[data-chat-room-folded="${right}"]`)).toHaveCount(1)
+    await expect(orcaPage.locator(`[data-tab-group-body-id="${right}"]`)).toHaveCount(0)
+    await expect(roomTabRow(orcaPage)).toHaveCount(0)
+    // Nothing to hide, so no hide button; the header "+" opens the room's first tab.
+    await expect(orcaPage.locator('[data-room-tabs-toggle]')).toHaveCount(0)
+    await expect(orcaPage.locator(`[data-chat-room-add="${chatA.key}"]`)).toBeVisible()
 
     // The header with the room's name hides message text that scrolls under it.
     const headerBackground = await orcaPage

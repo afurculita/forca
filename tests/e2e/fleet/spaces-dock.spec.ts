@@ -8,7 +8,6 @@ import {
 } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { getActiveTabId, waitForSessionReady } from '../desktop/renderer-probes/store'
-import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
 import {
   activeRepo,
   bottomLeft,
@@ -18,6 +17,7 @@ import {
   shownSpace,
   turnSpacesOn
 } from './spaces-e2e-setup'
+import { newTerminalTab } from './chat-room-e2e-setup'
 
 // Forca fork only (fleet/plans/spaces-rooms.md, "Navigating many spaces"): the dock is reordered
 // by dragging, projects drop onto it from the All sheet, and a square dragged off unpins.
@@ -305,10 +305,10 @@ test('spaces dock: the hover peek shows what a project is doing and jumps to a c
     toolName: 'Bash',
     toolInput: 'pnpm test checkout'
   })
-  await createTerminalTabFromMenu(orcaPage)
+  await newTerminalTab(orcaPage)
   const waitingTab = await getActiveTabId(orcaPage)
   await reportAgent(orcaPage, 'waiting', 'Approve the schema change')
-  await createTerminalTabFromMenu(orcaPage)
+  await newTerminalTab(orcaPage)
   await reportAgent(orcaPage, 'done', 'Rename invoice fields')
   const ids = await seedProjects(orcaPage)
   // Two of the project's Local tasks are in progress, one is not.

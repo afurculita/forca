@@ -16,7 +16,7 @@ import { chatKeyForTab } from './tab-owner-resolve'
 import { useChatTabOwners } from './tab-owner-store'
 import { findTab } from './workspace-tabs'
 
-/** "Mobile emulator" in a room's "+" menus and empty side. */
+/** "Mobile emulator" in a room's "+" menus. */
 export function openRoomEmulator(ask: RoomAsk): void {
   const existing = getSimulatorTabForWorktree(ask.worktreeId)
   if (existing) {

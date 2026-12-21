@@ -125,8 +125,8 @@ export function isPaneHiddenByScreen(
  * selected tab of each pane the screen draws, and each own thing a split card shows. One per part,
  * so the sidebar lights one row per part. Empty while another workspace is on screen. `hidden`:
  * panes the drawn layout leaves out (other rooms' own parts, a folded bottom pane). `owners`: a
- * room's right side never draws another chat's tab (the strip leaves it out and the side folds or
- * says "Nothing open yet"), so such a tab selected there is not on screen (FOR-463).
+ * room's right side never draws another chat's tab (the strip leaves it out, and an empty side
+ * folds away), so such a tab selected there is not on screen (FOR-463).
  */
 export function onScreenTabIds(input: {
   state: ScreenAppState & Pick<AppState, 'activeWorktreeId'>

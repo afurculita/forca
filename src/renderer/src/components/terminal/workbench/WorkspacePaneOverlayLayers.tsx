@@ -129,7 +129,7 @@ export function WorkspacePaneOverlayLayers({
         <AiVaultSessionDropLayer worktreeId={worktreeId} enabled={isVisible} />
       )}
       {/* Forca fork: a chat room's empty state and all-tabs view, over its right pane. */}
-      <ChatRoomCoverLayer worktreeId={worktreeId} isVisible={isVisible} />
+      <ChatRoomCoverLayer worktreeId={worktreeId} />
     </>
   )
 }

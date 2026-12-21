@@ -8,7 +8,6 @@ import { expect, type ElectronApplication, type Page } from '@stablyai/playwrigh
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForSessionReady } from '../desktop/renderer-probes/store'
 import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-active-pane'
-import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
 import {
   claudeTranscriptLines,
   enableNativeChatSetting,
@@ -16,7 +15,7 @@ import {
   toggleTerminalTabToChatView
 } from '../agents/session-fixtures/native-chat-transcript-fixture'
 import { showActivePaneAsNativeChat } from '../agents/session-fixtures/native-chat-view'
-import { openPageFromChat } from './chat-room-e2e-setup'
+import { openPageFromChat, newTerminalTab } from './chat-room-e2e-setup'
 import { putBeside } from './outside-splits-e2e'
 
 // Forca fork only (fleet/plans/spaces-rooms.md, step 4): a room is the only mode for a chat. A new
@@ -167,7 +166,7 @@ test('a new chat is a room, with no Chat or Room choice, before and after its fi
   await waitForSessionReady(orcaPage)
   // A terminal made now (after the first one is up), shown as a chat with no message yet.
   await waitForActivePaneHookDescriptor(orcaPage)
-  await createTerminalTabFromMenu(orcaPage)
+  await newTerminalTab(orcaPage)
   await enableNativeChatSetting(orcaPage)
   // An old saved "Chat" default from before a room was the only mode no longer counts.
   await orcaPage.evaluate(
@@ -179,24 +178,10 @@ test('a new chat is a room, with no Chat or Room choice, before and after its fi
   const chat = `tab:${tabId}`
   await showActivePaneAsNativeChat(orcaPage, 'claude', 'Claude')
   await expect.poll(() => isRoom(orcaPage, chat)).toBe(true)
-  // A room with nothing open shows its right side, saying so, instead of folding it away.
-  await expect(orcaPage.locator('[data-chat-room-cover="empty"]')).toHaveCount(1)
-  await expect(orcaPage.locator('[data-chat-room-folded]')).toHaveCount(0)
-  // ⌘\ hides the view: the "Nothing open yet" side goes too, instead of landing over the chat.
-  await orcaPage
-    .locator('[data-native-chat-root="true"]')
-    .last()
-    .getByRole('textbox')
-    .click({ force: true })
-  await orcaPage.keyboard.press('Meta+Backslash')
-  await expect(orcaPage.locator('[data-chat-room-cover="empty"]')).toHaveCount(0)
-  await orcaPage.keyboard.press('Meta+Backslash')
-  await expect(orcaPage.locator('[data-chat-room-cover="empty"]')).toHaveCount(1)
-  // The room header's one hide button does the same in an empty room (rooms-simplify.md step 1).
-  await orcaPage.locator('[data-room-tabs-toggle]').click()
-  await expect(orcaPage.locator('[data-chat-room-cover="empty"]')).toHaveCount(0)
-  await orcaPage.locator('[data-room-tabs-toggle]').click()
-  await expect(orcaPage.locator('[data-chat-room-cover="empty"]')).toHaveCount(1)
+  // A room with nothing open draws its chat alone, with a "+" in its header and no hide button.
+  await expect(orcaPage.locator('[data-chat-room-folded]')).toHaveCount(1)
+  await expect(orcaPage.locator(`[data-chat-room-add="${chat}"]`)).toBeVisible()
+  await expect(orcaPage.locator('[data-room-tabs-toggle]')).toHaveCount(0)
   // The first terminal shares the chat's pane, so the room took a pane of its own beside it.
   await expect.poll(() => groupCount(orcaPage, worktreeId)).toBe(3)
   // No switch in the prompt box: a chat is always a room.
@@ -281,7 +266,7 @@ test('a chat that already has messages becomes a room on screen, and its pages o
   }
 })
 
-test('a new room with nothing open shows its empty right side, and its first page fills it', async ({
+test('a new room with nothing open draws its chat alone, and its header "+" opens its first page', async ({
   electronApp,
   orcaPage
 }) => {
@@ -289,7 +274,7 @@ test('a new room with nothing open shows its empty right side, and its first pag
   const { server, base } = await servePages()
   try {
     const first = await waitForActivePaneHookDescriptor(orcaPage)
-    await createTerminalTabFromMenu(orcaPage)
+    await newTerminalTab(orcaPage)
     // The chat-to-be is alone in its pane, so the room keeps that pane (a terminal beside it
     // would keep the pane and give the room its own).
     await orcaPage.evaluate(({ worktreeId, paneKey }) => {
@@ -308,22 +293,26 @@ test('a new room with nothing open shows its empty right side, and its first pag
     await expect.poll(() => isRoom(orcaPage, `tab:${tabId}`)).toBe(true)
     const { left, right } = await roomPanes(orcaPage, worktreeId)
 
-    // No tabs yet: the room is split already, and its right side says "Nothing open yet".
-    const empty = orcaPage.locator('[data-chat-room-cover="empty"]')
+    // No tabs yet: the room is split already, but no right pane is drawn; the chat fills the room.
+    const empty = orcaPage.locator(`[data-chat-room-folded="${right}"]`)
     await expect(empty).toHaveCount(1)
-    await expect(empty).toContainText('Nothing open yet')
-    await expect(orcaPage.locator('[data-chat-room-folded]')).toHaveCount(0)
+    await expect(orcaPage.locator(`[data-tab-group-body-id="${right}"]`)).toHaveCount(0)
     const full = await surfaceWidth(orcaPage, worktreeId)
-    await expect.poll(() => bodyWidth(orcaPage, right)).toBeGreaterThan(full * 0.4)
-    await expect.poll(() => bodyWidth(orcaPage, left)).toBeLessThan(full * 0.5)
+    await expect.poll(() => bodyWidth(orcaPage, left)).toBeGreaterThan(full * 0.9)
     await orcaPage.screenshot({ path: '/tmp/forca-empty-room.png' })
 
-    // The first page opens the room's right side, with the page in it.
-    await openPage(electronApp, worktreeId, tabId, `${base}/one`)
-    await expect.poll(() => rightStripTitles(orcaPage, worktreeId)).toEqual(['Page ONE'])
+    // The header "+" → New page opens the room's right side, with the page in it.
+    await orcaPage.locator(`[data-chat-room-add="tab:${tabId}"]`).click()
+    await orcaPage.getByRole('menuitem', { name: 'New page', exact: true }).click()
+    await expect.poll(() => rightStripTitles(orcaPage, worktreeId)).toHaveLength(1)
     await expect(empty).toHaveCount(0)
     await expect.poll(() => bodyWidth(orcaPage, right)).toBeGreaterThan(full * 0.4)
     await expect.poll(() => bodyWidth(orcaPage, left)).toBeLessThan(full * 0.5)
+    await expect(orcaPage.locator('[data-room-tabs-toggle]')).toHaveCount(1)
+
+    // A page the agent opens joins it there.
+    await openPage(electronApp, worktreeId, tabId, `${base}/one`)
+    await expect.poll(() => rightStripTitles(orcaPage, worktreeId)).toContain('Page ONE')
   } finally {
     server.close()
   }
@@ -338,7 +327,7 @@ test('a new room beside a terminal pane leaves that pane alone, out of sight unt
   try {
     const { worktreeId } = await waitForActivePaneHookDescriptor(orcaPage)
     // The terminal that becomes the new chat, made first so it stays in the left pane.
-    await createTerminalTabFromMenu(orcaPage)
+    await newTerminalTab(orcaPage)
     // The person's own split: a terminal (a dev server, say) in a pane on the right.
     const own = await orcaPage.evaluate((id) => {
       const state = window.__store?.getState()
@@ -376,10 +365,11 @@ test('a new room beside a terminal pane leaves that pane alone, out of sight unt
     await expect.poll(() => isRoom(orcaPage, `tab:${tabId}`)).toBe(true)
     const { right } = await roomPanes(orcaPage, worktreeId)
 
-    // The room made its own side instead of taking the terminal's pane; that side starts empty.
+    // The room made its own side instead of taking the terminal's pane; that side starts empty,
+    // so it is not drawn.
     // The room fills the window: the terminal's pane is out of sight, its terminal untouched.
     expect(right).not.toBe(own.pane)
-    await expect(orcaPage.locator('[data-chat-room-cover="empty"]')).toHaveCount(1)
+    await expect(orcaPage.locator(`[data-chat-room-folded="${right}"]`)).toHaveCount(1)
     await expect(ownStrip).toHaveCount(0)
     // "Beside" on the terminal puts it beside the room, as a split (simple-screens.md step 6).
     const ownTab = await orcaPage.evaluate(
@@ -412,7 +402,7 @@ test('a new room beside a terminal pane leaves that pane alone, out of sight unt
     // Its first page opens on the room's own right side; the terminal pane stays as it was.
     await openPage(electronApp, worktreeId, tabId, `${base}/first`)
     await expect.poll(() => rightStripTitles(orcaPage, worktreeId)).toEqual(['Page FIRST'])
-    await expect(orcaPage.locator('[data-chat-room-cover="empty"]')).toHaveCount(0)
+    await expect(orcaPage.locator('[data-chat-room-folded]')).toHaveCount(0)
     await expect.poll(() => bodyWidth(orcaPage, right)).toBeGreaterThan(100)
     await expect(ownStrip.locator('[data-testid="sortable-tab"]')).toHaveCount(1)
     expect(await bodyWidth(orcaPage, own.pane)).toBeGreaterThan(200)

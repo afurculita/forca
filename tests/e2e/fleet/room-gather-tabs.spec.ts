@@ -8,10 +8,10 @@ import {
   pageTabId,
   plainTerminals,
   roomPanes,
-  servePages
+  servePages,
+  newTerminalTab
 } from './chat-room-e2e-setup'
 import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-active-pane'
-import { createTerminalTabFromMenu } from '../terminal/layout/terminal-tab-menu'
 import { enableNativeChatSetting } from '../agents/session-fixtures/native-chat-transcript-fixture'
 
 // Forca fork only: a room's sidebar tree lists every open page its chat owns, wherever it sits.
@@ -22,6 +22,7 @@ test('a room gathers its own page from a pane outside the room when it comes on 
   electronApp,
   orcaPage
 }) => {
+  // Why: chats, a room and several terminals each wait on main's layout frames.
   test.setTimeout(180_000)
   await waitForSessionReady(orcaPage)
   const hits = new Map<string, number>()
@@ -32,9 +33,9 @@ test('a room gathers its own page from a pane outside the room when it comes on 
     // A chat is a room at once. Of three terminals, the last becomes chat A and the second chat B
     // (put beside room A, so no room owns it). The first stays in a pane outside the rooms.
     const [first] = await plainTerminals(orcaPage, worktreeId)
-    await createTerminalTabFromMenu(orcaPage)
+    await newTerminalTab(orcaPage)
     const [, second] = await plainTerminals(orcaPage, worktreeId)
-    await createTerminalTabFromMenu(orcaPage)
+    await newTerminalTab(orcaPage)
     const chatA = await makeChat(orcaPage, worktreeId, 'gather-a')
     const chatB = await makeChatFromOutside(orcaPage, worktreeId, second ?? '', 'gather-b')
     const show = (tabId: string) =>

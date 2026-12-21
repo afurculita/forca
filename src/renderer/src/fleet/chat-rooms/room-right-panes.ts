@@ -69,7 +69,8 @@ export type RoomPartsInput = {
 /**
  * The right-side parts a room leaves out: every part whose tabs are all other rooms' (none it
  * shows, its own or shared). An empty part, just made, shows in every room until something lands
- * in it. The main right pane always stays: new tabs land there, and an empty room says so there.
+ * in it. The main right pane always stays here, since new tabs land there; a room with no tabs at
+ * all folds its whole side instead (useFoldedChatSide).
  * `lowerHidden` (⌘J) leaves out its lower parts too.
  */
 export function roomHiddenPaneIds(input: RoomPartsInput & { lowerHidden?: boolean }): string[] {

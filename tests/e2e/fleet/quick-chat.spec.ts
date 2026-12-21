@@ -94,14 +94,15 @@ test('the quick prompt starts a new chat as a room that fills the window, and Ba
   await expect(prompt).toHaveCount(0)
   expect(await screenState(orcaPage)).toEqual(first)
 
-  // Enter: the new chat comes on screen as a room with nothing open yet, and a way back.
+  // Enter: the new chat comes on screen as a room with nothing open yet (its chat alone), and a
+  // way back.
   await openPrompt()
   await input.fill('second chat')
   await input.press('Enter')
   await expect.poll(async () => (await screenState(orcaPage)).chats, T).toBe(2)
   await expect.poll(async () => (await screenState(orcaPage)).active, T).not.toBe(first.active)
   const second = await screenState(orcaPage)
-  await expect(orcaPage.locator('[data-chat-room-cover="empty"]')).toBeVisible(T)
+  await expect(orcaPage.locator('[data-chat-room-folded]')).toHaveCount(1, T)
   // Both chats are rooms: the new one takes the room's panes, and the old chat is off screen.
   await expect
     .poll(
