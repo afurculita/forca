@@ -22,6 +22,8 @@ upstream's.
 | `feat(native-chat): add a copy button…`    | stablyai/orca#63142 | `comment-markdown/CommentMarkdown.tsx`, `comment-markdown-code-renderers.tsx`, `native-chat/markdown/NativeChatMarkdown.tsx`, 11 `i18n/locales/*.json` |
 | `fix(native-chat): keep tab columns…`      | stablyai/orca#63142 | same PR, follow-up commit                                                                                                                              |
 | `feat(cli): tab create --switch-worktree…` | stablyai/orca#63349 | `src/cli/browser/browser-tab.ts`, `src/cli/specs/browser-basic.ts`, `src/cli/workspaces/worktree-activate.ts`                                          |
+| `feat(native-chat): continue a chat after a lost connection` | stablyai/orca#76056 | `native-chat/usage/NativeChatInterruptedContinue.tsx`, `native-chat/messages/notices/NativeChatNoticeRow.tsx`, `native-chat/messages/notices/native-chat-orca-stop-context.ts`, 11 `i18n/locales/*.json`; new files `native-chat-network-failure-cut.ts`, `use-native-chat-network-continue.ts`, `use-agent-api-reachable.ts`, `NativeChatNetworkContinue.tsx` (+ test, fixture) |
+| `feat(native-chat): stop a pending automatic continue…` | stablyai/orca#76056 | same PR, follow-up commit; the PR also carries `NativeChatNetworkContinue.fixture.tsx` |
 
 While the PR is open and upstream changes the same code: keep upstream's code and re-apply the PR's
 diff from the PR branch (`gh pr diff <n> -R stablyai/orca`). In a locale JSON file, keep both
