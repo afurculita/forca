@@ -1,6 +1,8 @@
 # Plan: spaces, rooms, and the tabs a chat opens
 
-Status: approved 2026-12-13, nothing built yet.
+Note 2026-12-21: `rooms-simplify.md` replaces parts of this plan. Where they disagree, that plan wins.
+
+Status: approved 2026-12-13, built 2026-12-14 to 2026-12-19.
 
 Decisions (user, 2026-12-13):
 

@@ -1,5 +1,7 @@
 # Plan: shared tabs in rooms
 
+Note 2026-12-21: `rooms-simplify.md` replaces parts of this plan. Where they disagree, that plan wins.
+
 A room shows only its own tabs. Some things should be in every room of a space: the dev server
 terminal, the app's page, a file you keep open. This plan adds a shared section to each pane of a
 room. A tab dropped there shows in every room of the space, in the same pane.

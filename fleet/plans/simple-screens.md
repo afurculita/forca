@@ -1,6 +1,8 @@
 # Plan: simple screens. One thing on screen, rooms with tabs, and splits that never mix
 
-Status: proposal 2026-12-18, revised three times the same day with the owner's answers. Design
+Note 2026-12-21: `rooms-simplify.md` replaces parts of this plan. Where they disagree, that plan wins.
+
+Status: built 2026-12-18 to 2026-12-19 (FOR-447 to FOR-454). Proposal 2026-12-18, revised three times the same day with the owner's answers. Design
 only, nothing built. One part is still open: how the sidebar shows a split outside rooms.
 
 This replaces `splits-redesign.md` (rejected: it made the whole interface about splits). It also

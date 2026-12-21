@@ -1,5 +1,7 @@
 # Plan: every tab can talk — a floating chat over pages, terminals, files and changes
 
+Note 2026-12-21: `rooms-simplify.md` replaces parts of this plan. Where they disagree, that plan wins.
+
 Status: approved 2026-12-16; steps 1 and 2 being built (branch `fleet/tab-chat`). Mockups: `fleet/plans/tab-chat-mockups/index.html`.
 
 Today only the chat is "smart". A page, a terminal, a file or a diff is just a tab next to it.
