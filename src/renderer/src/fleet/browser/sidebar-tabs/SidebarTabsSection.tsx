@@ -21,11 +21,11 @@ export function SidebarTabsSection({
   label
 }: {
   space: SpaceInfo
-  /** The space's chat rows, so the list leaves chats and their tabs out. */
+  /** The space's chat rows, for the tidy and left-open menus. */
   chats: readonly DashboardAgentRow[]
   label: (children: React.ReactNode) => React.ReactNode
 }): React.JSX.Element {
-  const view = useWorkspaceOpenTabs(space.id, chats)
+  const view = useWorkspaceOpenTabs(space.id)
   const active = useAppStoreKey('activeWorktreeId', (id) => id)
   const ready = useAppStoreKey('workspaceSessionReady', (value) => value)
   React.useEffect(() => {

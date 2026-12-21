@@ -9,6 +9,7 @@ import { roomRowDragProps, roomRowDropProps, useRoomRowDrag } from './room-row-d
 import { shareTabWithAllRooms } from './shared-tab-actions'
 import { useSharedSectionFolded, useSharedStripFold } from './shared-strip-fold-store'
 import { sharedGroupTakesRow } from './shared-tabs-model'
+import type { SidebarRow } from './sidebar-model'
 import { workspaceOwners, type ChatKey } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
 
@@ -22,7 +23,7 @@ export function ChatRoomSharedGroup({
   worktreeId,
   chat,
   chatTabId,
-  selected,
+  rows,
   onSelect
 }: {
   worktreeId: string
@@ -30,12 +31,11 @@ export function ChatRoomSharedGroup({
   chat: ChatKey
   /** The chat's tab: a row's "+" opens in this room. */
   chatTabId: string
-  /** The tab selected in each pane on screen. */
-  selected: ReadonlySet<string>
+  /** The shared tabs' rows, from the sidebar model. */
+  rows: readonly SidebarRow[]
   onSelect: (tabId: string) => void
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const shared = useChatTabOwners((s) => workspaceOwners(s.byWorkspace, worktreeId).shared)
   const tabs = useAppStoreKey('unifiedTabsByWorktree', (all) => all[worktreeId])
   const pages = useAppStoreKey('browserTabsByWorktree', (all) => all[worktreeId])
   // Folding is per workspace here: the same shared tabs show under every room.
@@ -48,8 +48,12 @@ export function ChatRoomSharedGroup({
     (s) => s.drag !== null && sharedGroupTakesRow(s.drag, worktreeId, chat, links)
   )
   const list = useMemo(
-    () => (tabs ?? []).filter((tab) => Object.hasOwn(shared, tab.id)),
-    [shared, tabs]
+    () =>
+      rows.flatMap((row) => {
+        const tab = tabs?.find((entry) => entry.id === row.tabId)
+        return tab ? [{ tab, on: row.on }] : []
+      }),
+    [rows, tabs]
   )
   if (list.length === 0 && !dragIn) {
     return null
@@ -96,14 +100,14 @@ export function ChatRoomSharedGroup({
       </button>
       {folded
         ? null
-        : list.map((tab) => (
+        : list.map(({ tab, on }) => (
             <div key={tab.id} {...roomRowDragProps({ worktreeId, tabId: tab.id, shared: true })}>
               <ChatRoomTreeRow
                 tab={tab}
                 title={liveTabTitle(tab, pages)}
                 inGroup
                 isNew={false}
-                selected={selected.has(tab.id)}
+                selected={on}
                 room
                 chatTabId={chatTabId}
                 onSelect={() => onSelect(tab.id)}

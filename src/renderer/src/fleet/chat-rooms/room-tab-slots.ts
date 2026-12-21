@@ -4,7 +4,7 @@ import { useRoomTabAiTitles } from '../tab-titles/use-room-tab-ai-titles'
 import { liveTabTitle } from './chat-chips-model'
 import { workspaceOwners } from './tab-owner-model'
 import { useChatTabOwners } from './tab-owner-store'
-import { isNewAgentTab } from './use-room-tree-rows'
+import { isNewAgentTab } from './sidebar-model'
 import { useChatSideView, useRoomRightPanes } from './use-chat-room-view'
 import {
   roomSlotTabs,

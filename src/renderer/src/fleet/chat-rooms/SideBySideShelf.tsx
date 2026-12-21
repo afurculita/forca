@@ -11,8 +11,9 @@ import { useTabAiTitles } from '../tab-titles/use-tab-ai-titles'
 import { liveTabTitle } from './chat-chips-model'
 import { tabAgentPaneKey } from './chat-room-status'
 import { splitRoom, splitTabIds, type OutsideSplit, type SplitPart } from './outside-split-model'
-import { showSplit, unsplit, useWorkspaceSplits } from './outside-splits'
-import { splitRowName, tabPartName } from './side-by-side-shelf-model'
+import { showSplit, unsplit } from './outside-splits'
+import { splitRowName, tabPartName, type SidebarShelfRow } from './sidebar-model'
+import { useSidebarModel } from './use-sidebar-model'
 import { chatKeyForTab } from './tab-owner-resolve'
 import '../browser/sidebar-tabs/active-glass.css'
 
@@ -32,27 +33,23 @@ export function SideBySideShelf({
   view: View
   label: (children: React.ReactNode) => React.ReactNode
 }): React.JSX.Element | null {
-  const { splits, onScreen } = useWorkspaceSplits(view.worktreeId)
-  return splits.length > 0 ? (
-    <ShelfList view={view} splits={splits} onScreen={onScreen} label={label} />
-  ) : null
+  const { shelf } = useSidebarModel(view.worktreeId)
+  return shelf.length > 0 ? <ShelfList view={view} shelf={shelf} label={label} /> : null
 }
 
 function ShelfList({
   view,
-  splits,
-  onScreen,
+  shelf,
   label
 }: {
   view: View
-  splits: readonly OutsideSplit[]
-  onScreen: string | null
+  shelf: readonly SidebarShelfRow[]
   label: (children: React.ReactNode) => React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
   const { worktreeId } = view
   // The same names as the Tabs rows: their AI names (asked for once, by either list), else labels.
-  const partIds = new Set(splits.flatMap(splitTabIds))
+  const partIds = new Set(shelf.flatMap((row) => splitTabIds(row.split)))
   const aiTitles = useTabAiTitles(
     worktreeId,
     view.rows.filter((row) => partIds.has(row.tabId))
@@ -62,14 +59,8 @@ function ShelfList({
   return (
     <div data-side-by-side-shelf={worktreeId}>
       {label(<span>{t('fleet.sideBySide.title', 'Side by side')}</span>)}
-      {splits.map((split) => (
-        <ShelfRow
-          key={split.id}
-          worktreeId={worktreeId}
-          split={split}
-          on={split.id === onScreen}
-          tabName={tabName}
-        />
+      {shelf.map(({ split, on }) => (
+        <ShelfRow key={split.id} worktreeId={worktreeId} split={split} on={on} tabName={tabName} />
       ))}
     </div>
   )

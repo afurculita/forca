@@ -24,7 +24,7 @@ import { closeChipTab } from '../../chat-rooms/chat-chips-actions'
 import { showTab } from '../../chat-rooms/room-show'
 import { useKeepLoaded } from '../keep-loaded/keep-loaded-store'
 import { leftOpenAge, leftOpenTabs, tabLastSeen } from './left-open'
-import { terminalOrTabTitle } from './WorkspaceOpenTabRows'
+import { terminalOrTabTitle } from './open-tab-row-data'
 import { TAB_ROW_BUTTON } from './TabRowMenu'
 
 type Row = {

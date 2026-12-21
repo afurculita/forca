@@ -62,6 +62,14 @@ export function countChats(chats: readonly { state: ChatState }[]): Record<ChatV
   return counts
 }
 
+/** When a chat last did something: its newest status, else when it started. */
+export function chatLastActivityAt(chat: {
+  entry: { updatedAt: number }
+  startedAt: number
+}): number {
+  return Math.max(chat.entry.updatedAt, chat.startedAt)
+}
+
 /** 0 needs you, 1 working, 2 the rest. */
 function rank(state: ChatState): number {
   return isWaitingForYou(state) ? 0 : state === 'working' ? 1 : 2

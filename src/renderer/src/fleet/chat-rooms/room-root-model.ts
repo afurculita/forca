@@ -3,7 +3,7 @@ import type {
   TabGroup,
   TabGroupLayoutNode
 } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import type { ChatRoomData, ChatRoomPanes } from './chat-room-model'
+import type { ChatRoomEntry, ChatRoomPanes } from './chat-room-model'
 import { isRootPane } from './room-root-panes'
 import { roomRightPanes } from './room-right-panes'
 import type { ChatKey, TabOwnerLink } from './tab-owner-model'
@@ -19,7 +19,7 @@ import type { ChatKey, TabOwnerLink } from './tab-owner-model'
  * chat owns the root, and the root is open. Null for a room whose parent is its chat.
  */
 export function validRoomRoot(input: {
-  data: Pick<ChatRoomData, 'rooms'>
+  data: { rooms: Readonly<Partial<Record<ChatKey, Pick<ChatRoomEntry, 'on' | 'rootTabId'>>>> }
   chat: ChatKey
   links: Readonly<Record<string, Pick<TabOwnerLink, 'chat'>>>
   tabs: readonly Pick<Tab, 'id'>[]

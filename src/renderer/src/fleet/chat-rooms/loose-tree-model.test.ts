@@ -4,8 +4,6 @@ import {
   dropLooseTab,
   hasLooseChildren,
   looseDescendants,
-  looseTreeRows,
-  looseTrees,
   parseLooseLinks,
   takeLooseBranch,
   type LooseLinks
@@ -43,17 +41,6 @@ describe('loose trees', () => {
     // The root leaves: its children become roots of their own.
     expect(dropLooseTab(loose, 'a')).toEqual({ c: { from: 'b', at: 2 } })
     expect(dropLooseTab(loose, 'zz')).toBe(loose)
-  })
-
-  it('builds the Tabs list trees under the nearest listed ancestor', () => {
-    const loose = tree(['b', 'a'], ['c', 'b'], ['d', 'a'])
-    // `b` is not listed (a chat owns it), so `c` goes under `a`.
-    const { top, children } = looseTrees(loose, ['d', 'x', 'a', 'c'])
-    expect(top).toEqual(['x', 'a'])
-    expect(looseTreeRows(children.get('a') ?? [])).toEqual([
-      { tabId: 'c', depth: 0 },
-      { tabId: 'd', depth: 0 }
-    ])
   })
 
   it('keeps the parsed links that are well formed', () => {

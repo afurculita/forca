@@ -332,21 +332,6 @@ export function roomRowAltClick(
   besideOnAltClick(event, worktreeId, tabId)
 }
 
-/** For the "Side by side" shelf (step 7): the workspace's splits, and the one on screen. */
-export function useWorkspaceSplits(worktreeId: string): {
-  splits: readonly OutsideSplit[]
-  onScreen: string | null
-} {
-  const splits = useSplits((s) => s.byWorktree[worktreeId]) ?? NO_SPLITS
-  const onScreen = useScreens((s) => {
-    const screen = s.screens[worktreeId]
-    return screen?.kind === 'split' ? screen.id : null
-  })
-  return { splits, onScreen }
-}
-
-const NO_SPLITS: readonly OutsideSplit[] = []
-
 /** What e2e reads and drives (window.__forcaSplits, in dev and e2e builds only). */
 export const splitsE2eHook = {
   putBeside,

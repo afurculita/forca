@@ -14,9 +14,8 @@ import {
 import { reopensFromAddress, tabAddress } from '../forca-url/history/place-history'
 import { roomRightPanes } from './room-right-panes'
 import { showTab } from './room-show'
-import { roomTabRows } from './room-tree-model'
-import { chatOpenTabIds, workspaceOwners, type ChatKey } from './tab-owner-model'
-import { useChatTabOwners } from './tab-owner-store'
+import type { ChatKey } from './tab-owner-model'
+import { readRoomTabOrder } from './use-sidebar-model'
 import { isRoomOnScreen } from './screen-state'
 
 // Forca fork: a room's keys and focus (fleet/plans/room-tree.md, step 5).
@@ -43,25 +42,6 @@ function liveTabIds(state: AppState, worktreeId: string): Set<string> {
   return new Set((state.unifiedTabsByWorktree[worktreeId] ?? []).map((tab) => tab.id))
 }
 
-/**
- * The room's views in sidebar order: the Shared group first, then its tabs flat, pane by pane, in
- * each tab row's order (fleet/plans/simple-screens.md).
- */
-export function roomViewOrder(state: AppState, worktreeId: string, chat: ChatKey): string[] {
-  const owners = workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId)
-  const live = liveTabIds(state, worktreeId)
-  const shared = (state.unifiedTabsByWorktree[worktreeId] ?? [])
-    .filter((tab) => Object.hasOwn(owners.shared, tab.id))
-    .map((tab) => tab.id)
-  const panes = useChatRooms.getState().panes[worktreeId]
-  const own = roomTabRows(
-    chatOpenTabIds(owners, chat).filter((id) => live.has(id)),
-    state.groupsByWorktree[worktreeId] ?? [],
-    panes ? roomRightPanes(state.layoutByWorktree[worktreeId], panes) : []
-  )
-  return [...shared, ...own.flat()]
-}
-
 /** ⌃Tab and ⌃⇧Tab in a room step through its tabs in sidebar (and tab row) order. False outside a room. */
 export function stepFleetChatRoomTab(direction: 1 | -1): boolean {
   const view = roomOnScreen()
@@ -70,7 +50,7 @@ export function stepFleetChatRoomTab(direction: 1 | -1): boolean {
   }
   const state = useAppStore.getState()
   const next = stepTabId(
-    roomViewOrder(state, view.worktreeId, view.chat),
+    readRoomTabOrder(view.worktreeId, view.chat),
     shownInRoom(state, view),
     direction
   )
