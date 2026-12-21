@@ -20,6 +20,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { TabGroupWorktreeSnapshot } from './useTabGroupItemProjections'
 import { appStoreActions } from '@/store/actions'
 import { errorMessage } from '../../../../../shared/errors/error-message'
+import { showOpenEmulator } from '@/fleet/chat-rooms/room-emulator'
 
 export function useTabGroupCreationCommands({
   groupId,
@@ -44,7 +45,10 @@ export function useTabGroupCreationCommands({
     newSimulatorTab: worktreeState.mobileEmulatorEnabled
       ? (options?: { chooseDevice?: boolean }) => {
           if (getSimulatorTabForWorktree(worktreeId)) {
-            void ensureSimulatorTab(worktreeId, { surfacePane: true })
+            // Forca fork: shown where it lives, in its room (fleet/chat-rooms/room-emulator.ts).
+            if (!showOpenEmulator(worktreeId, groupId)) {
+              void ensureSimulatorTab(worktreeId, { surfacePane: true })
+            }
             return
           }
           void openMobileEmulatorTab(worktreeId, {

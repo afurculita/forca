@@ -148,6 +148,7 @@ function ChatRoomTreeBody({
           <ChatRoomSharedGroup
             worktreeId={worktreeId}
             chat={chat}
+            chatTabId={chatTab.id}
             selected={selectedIds}
             onSelect={show}
           />
@@ -178,6 +179,7 @@ function ChatRoomTreeBody({
                     isNew={tree.newIds.has(tab.id)}
                     selected={selectedIds.has(tab.id)}
                     room={room}
+                    chatTabId={chatTab.id}
                     onSelect={() => show(tab.id)}
                     onMoveOut={
                       room ? () => moveBranchToNewRoom(worktreeId, chat, tab.id) : undefined

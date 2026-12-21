@@ -18,7 +18,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { newChatRoomTab } from './chat-room-new-tab'
+import { newChatRoomTab, roomAsk } from './chat-room-new-tab'
 import { RoomEmulatorMenuItem } from './RoomEmulatorMenuItem'
 import { openRoomEmulator } from './room-emulator'
 import { openStartBox, useStartBox } from '../start-box/start-box-store'
@@ -68,7 +68,7 @@ function RoomStripButtons({ view, groupId }: { view: ChatRoomView; groupId: stri
   return (
     <span data-room-strip-buttons={groupId} className="flex shrink-0 items-center gap-0.5">
       <OpenFromMenu
-        worktreeId={worktreeId}
+        view={view}
         groupId={groupId}
         viewTabId={activeTabId && shownIds.includes(activeTabId) ? activeTabId : null}
       />
@@ -146,11 +146,11 @@ function AllTabsButton({ view }: { view: ChatRoomView }) {
 
 /** + : a new page or terminal in this pane, a new tab at the end of its row. */
 function OpenFromMenu({
-  worktreeId,
+  view,
   groupId,
   viewTabId
 }: {
-  worktreeId: string
+  view: ChatRoomView
   groupId: string
   viewTabId: string | null
 }) {
@@ -164,7 +164,8 @@ function OpenFromMenu({
         data-room-view-add=""
         aria-label={t('fleet.chatRooms.tree.openFrom', 'Open something from here')}
         className={ICON_BUTTON}
-        onClick={(event) => openStartBox(viewTabId, event.currentTarget)}
+        // Aimed at this part, under the view on screen in it.
+        onClick={(event) => openStartBox(viewTabId, event.currentTarget, groupId)}
       >
         <Plus className="size-3.5" />
       </button>
@@ -183,15 +184,15 @@ function OpenFromMenu({
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="min-w-40">
-        <DropdownMenuItem onSelect={() => newChatRoomTab(worktreeId, 'browser', groupId)}>
+        <DropdownMenuItem onSelect={() => newChatRoomTab(roomAsk(view, groupId), 'browser')}>
           <Globe className="size-3.5" />
           {t('fleet.chatRooms.newPage', 'New page')}
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => newChatRoomTab(worktreeId, 'terminal', groupId)}>
+        <DropdownMenuItem onSelect={() => newChatRoomTab(roomAsk(view, groupId), 'terminal')}>
           <SquareTerminal className="size-3.5" />
           {t('fleet.chatRooms.newTerminal', 'New terminal')}
         </DropdownMenuItem>
-        <RoomEmulatorMenuItem onSelect={() => openRoomEmulator(worktreeId, groupId)} />
+        <RoomEmulatorMenuItem onSelect={() => openRoomEmulator(roomAsk(view, groupId))} />
       </DropdownMenuContent>
     </DropdownMenu>
   )

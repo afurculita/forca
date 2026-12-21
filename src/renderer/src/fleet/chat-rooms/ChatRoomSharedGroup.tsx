@@ -21,12 +21,15 @@ import { useChatTabOwners } from './tab-owner-store'
 export function ChatRoomSharedGroup({
   worktreeId,
   chat,
+  chatTabId,
   selected,
   onSelect
 }: {
   worktreeId: string
   /** The room this group sits in: only its own rows can be dropped here. */
   chat: ChatKey
+  /** The chat's tab: a row's "+" opens in this room. */
+  chatTabId: string
   /** The tab selected in each pane on screen. */
   selected: ReadonlySet<string>
   onSelect: (tabId: string) => void
@@ -102,6 +105,7 @@ export function ChatRoomSharedGroup({
                 isNew={false}
                 selected={selected.has(tab.id)}
                 room
+                chatTabId={chatTabId}
                 onSelect={() => onSelect(tab.id)}
               />
             </div>

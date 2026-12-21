@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import { newChatRoomTab } from './chat-room-new-tab'
+import { inAskedRoom, newChatRoomTab, type RoomAsk } from './chat-room-new-tab'
 import { closeTabWithSharedToast } from './shared-tab-close'
 import { useTabRunning } from './chat-room-status'
 import { KIND_ICONS } from './tab-kind-icons'
@@ -61,6 +61,7 @@ export function ChatRoomTreeRow({
   isNew,
   selected,
   room,
+  chatTabId,
   onSelect,
   onMoveOut
 }: {
@@ -74,6 +75,8 @@ export function ChatRoomTreeRow({
   selected: boolean
   /** In a room, + opens a page or terminal from this view. */
   room: boolean
+  /** The chat whose room this row is in: its "+" opens there, in this row's part. */
+  chatTabId: string
   onSelect: () => void
   /** ⇱: moves this view and the views under it into a new room (room-tree step 7). */
   onMoveOut?: () => void
@@ -86,11 +89,8 @@ export function ChatRoomTreeRow({
   const sound = usePagesSound(tab.contentType === 'browser' ? [tab.entityId] : NO_PAGES)
   // Forca fork: with the sidebar Start box, + opens it aimed at this view (launcher-sidebar.md).
   const startBox = useStartBox((state) => state.anchor !== null)
-  // A new page or terminal lands on the room's right side, under the view showing there.
-  const openFrom = (kind: 'browser' | 'terminal'): void => {
-    onSelect()
-    newChatRoomTab(tab.worktreeId, kind)
-  }
+  // A new page, terminal or emulator opens in this row's room and part, shown (rooms-simplify.md).
+  const ask: RoomAsk = { worktreeId: tab.worktreeId, chatTabId, pane: tab.groupId }
   return (
     <div
       className="group relative flex min-w-0 items-center"
@@ -149,10 +149,7 @@ export function ChatRoomTreeRow({
             type="button"
             data-chat-room-tree-add={tab.id}
             aria-label={t('fleet.chatRooms.tree.openFrom', 'Open something from here')}
-            onClick={() => {
-              onSelect()
-              openStartBox(tab.id)
-            }}
+            onClick={() => inAskedRoom(ask, (pane) => openStartBox(tab.id, null, pane))}
             className={TAB_ROW_BUTTON}
           >
             <Plus className="size-3.5" />
@@ -170,20 +167,15 @@ export function ChatRoomTreeRow({
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="min-w-40">
-              <DropdownMenuItem onSelect={() => openFrom('browser')}>
+              <DropdownMenuItem onSelect={() => newChatRoomTab(ask, 'browser')}>
                 <Globe className="size-3.5" />
                 {t('fleet.chatRooms.newPage', 'New page')}
               </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => openFrom('terminal')}>
+              <DropdownMenuItem onSelect={() => newChatRoomTab(ask, 'terminal')}>
                 <SquareTerminal className="size-3.5" />
                 {t('fleet.chatRooms.newTerminal', 'New terminal')}
               </DropdownMenuItem>
-              <RoomEmulatorMenuItem
-                onSelect={() => {
-                  onSelect()
-                  openRoomEmulator(tab.worktreeId)
-                }}
-              />
+              <RoomEmulatorMenuItem onSelect={() => openRoomEmulator(ask)} />
             </DropdownMenuContent>
           </DropdownMenu>
         ) : null}

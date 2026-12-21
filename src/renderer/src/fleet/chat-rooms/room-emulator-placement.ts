@@ -5,9 +5,7 @@ import { useAppStore } from '@/store/index'
 import { chatRoomView } from './chat-room-model'
 import { useChatRooms } from './chat-room-store'
 import { roomRightPanes } from './room-right-panes'
-import { canMoveTabIntoChat, moveTabIntoChat } from './room-move'
-import { chatOpenTabIds, isSharedTab, workspaceOwners } from './tab-owner-model'
-import { useChatTabOwners } from './tab-owner-store'
+import type { ChatKey } from './tab-owner-model'
 
 /**
  * The pane a new emulator opens in when it is asked for from inside the room on screen (`from` is
@@ -49,21 +47,19 @@ export function pickRoomEmulatorPane(input: {
 }
 
 /**
- * A workspace has one emulator. When it is open outside the room on screen, it moves into the
- * room, as "Move to chat…" does. True when it moved.
+ * Where an emulator that is already open is shown (rooms-simplify.md rule 3): where it lives, never
+ * taken. `home`: the room that owns it, or the asked room for a shared one; null when it lives
+ * outside any room (shown where it is). `offerMove`: asked from a room it does not live in.
  */
-export function bringEmulatorIntoRoom(worktreeId: string, tabId: string): boolean {
-  const view = chatRoomView(useAppStore.getState(), useChatRooms.getState(), worktreeId)
-  if (!view) {
-    return false
+export function emulatorHome(input: {
+  owner: ChatKey | null
+  ownerIsRoom: boolean
+  shared: boolean
+  asked: ChatKey | null
+}): { home: ChatKey | null; offerMove: boolean } {
+  const { owner, ownerIsRoom, shared, asked } = input
+  return {
+    home: shared ? asked : ownerIsRoom ? owner : null,
+    offerMove: asked !== null && !shared && owner !== asked
   }
-  const owners = workspaceOwners(useChatTabOwners.getState().byWorkspace, worktreeId)
-  if (chatOpenTabIds(owners, view.chat).includes(tabId) || isSharedTab(owners, tabId)) {
-    return false
-  }
-  if (!canMoveTabIntoChat(worktreeId, tabId, view.chat)) {
-    return false
-  }
-  moveTabIntoChat(worktreeId, tabId, view.chat)
-  return true
 }

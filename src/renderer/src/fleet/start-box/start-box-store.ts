@@ -108,13 +108,14 @@ export function focusedGroupId(): string | null {
 }
 
 /** The pane whose "+" menu the box would open, or null when there is none or no box. */
-function startBoxPaneFor(target: string | null): string | null {
+function startBoxPaneFor(target: string | null, pane?: string): string | null {
   const state = useAppStore.getState()
   const worktreeId = state.activeWorktreeId
   const targetGroup =
-    target && worktreeId
+    pane ??
+    (target && worktreeId
       ? (state.unifiedTabsByWorktree[worktreeId] ?? []).find((tab) => tab.id === target)?.groupId
-      : undefined
+      : undefined)
   const groupId = startBoxPane({
     focused: focusedGroupId(),
     targetGroup,
@@ -125,10 +126,15 @@ function startBoxPaneFor(target: string | null): string | null {
 
 /**
  * Opens the focused pane's "+" menu under the box. With `at`, a pane's own "+" button, the menu
- * opens right under that button instead. False when no pane is in focus.
+ * opens right under that button instead. `pane`: a room's "+" names its part (rooms-simplify.md).
+ * False when no pane is in focus.
  */
-export function openStartBox(target: string | null = null, at: HTMLElement | null = null): boolean {
-  const groupId = startBoxPaneFor(target)
+export function openStartBox(
+  target: string | null = null,
+  at: HTMLElement | null = null,
+  pane?: string
+): boolean {
+  const groupId = startBoxPaneFor(target, pane)
   if (!groupId) {
     return false
   }
