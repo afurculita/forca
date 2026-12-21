@@ -3,6 +3,7 @@
 import { isAbsolute, resolve, sep } from 'node:path'
 import { defineMethod, notShared, type RpcContext } from '../../core'
 import {
+  FleetCallsReviewParams,
   FleetCallIdParams,
   FleetCallsConfigParams,
   FleetCallsImportParams,
@@ -21,7 +22,10 @@ import {
   updateCall,
   updateCallsConfig
 } from '../../../../fleet/calls/calls-store'
+import { readCallExtract, reviewCallItems } from '../../../../fleet/calls/calls-extract-store'
 import { scanKrispFolder } from '../../../../fleet/calls/krisp-scan'
+import { extractCall } from '../../../../fleet/calls/call-extract-run'
+import { applyCall } from '../../../../fleet/calls/call-apply'
 import {
   noteFleetCallsChanged,
   noteFleetCallsConfigChanged
@@ -140,5 +144,50 @@ export const FLEET_CALLS_METHODS = [
       }
       return { config }
     }
+  }),
+  defineMethod({
+    name: 'fleetCalls.extract',
+    ...notShared('workspace'),
+    params: FleetCallIdParams,
+    handler: async (params, context) => {
+      const extract = await extractCall(
+        {
+          getSettings: () => context.runtime.requireStore().getSettings(),
+          getAgentEnvironment: () => context.runtime.getCommitMessageAgentEnvironmentResolvers(),
+          listRepos: () => context.runtime.listRepos()
+        },
+        callsRoot(),
+        params.id
+      )
+      return noteFleetCallsChanged({ extract })
+    }
+  }),
+  defineMethod({
+    name: 'fleetCalls.items',
+    ...notShared('workspace'),
+    params: FleetCallIdParams,
+    handler: async (params) => ({ extract: await readCallExtract(callsRoot(), params.id) })
+  }),
+  defineMethod({
+    name: 'fleetCalls.review',
+    ...notShared('workspace'),
+    params: FleetCallsReviewParams,
+    handler: async (params) => {
+      const extract = await reviewCallItems(
+        callsRoot(),
+        params.id,
+        params.changes.map(({ itemId, ...patch }) => ({ itemId, patch }))
+      )
+      return noteFleetCallsChanged({ extract })
+    }
+  }),
+  defineMethod({
+    name: 'fleetCalls.apply',
+    ...notShared('workspace'),
+    params: FleetCallIdParams,
+    handler: async (params, context) =>
+      noteFleetCallsChanged(
+        await applyCall(callsRoot(), params.id, () => context.runtime.listRepos())
+      )
   })
 ]

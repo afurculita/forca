@@ -70,6 +70,51 @@ export const FLEET_CALLS_SPECS: CommandSpec[] = [
     examples: ['orca calls ignore 3f2a9c1d0b4e']
   },
   {
+    path: ['calls', 'extract'],
+    summary: 'Pull tasks, decisions and the rest out of a call with Claude (Sonnet), for review',
+    usage: 'orca calls extract <id> [--json]',
+    allowedFlags: [...CLI_GLOBAL_FLAGS, 'id'],
+    positionalArgs: ['id'],
+    notes: [
+      'The call needs a project or --you first (`orca calls assign`). Takes a minute or two for a long call.',
+      'Nothing is written anywhere until you keep items and run `orca calls apply`.'
+    ],
+    examples: ['orca calls extract 3f2a9c1d0b4e']
+  },
+  {
+    path: ['calls', 'items'],
+    summary: "List a call's pulled-out items, what each will do, and whether it is kept",
+    usage: 'orca calls items <id> [--json]',
+    allowedFlags: [...CLI_GLOBAL_FLAGS, 'id'],
+    positionalArgs: ['id'],
+    examples: ['orca calls items 3f2a9c1d0b4e']
+  },
+  {
+    path: ['calls', 'review'],
+    summary: 'Keep, drop or reword pulled-out items before Apply',
+    usage:
+      'orca calls review <id> [--keep <i1,i2|all>] [--drop <i3,i4|all>] [--item <i5> --text <words>] [--json]',
+    allowedFlags: [...CLI_GLOBAL_FLAGS, 'id', 'keep', 'drop', 'item', 'text'],
+    positionalArgs: ['id'],
+    notes: ['Item ids come from `orca calls items`. Applied items no longer change.'],
+    examples: [
+      'orca calls review 3f2a9c1d0b4e --keep all --drop i4',
+      'orca calls review 3f2a9c1d0b4e --item i2 --text "Send the migration plan to Dan"'
+    ]
+  },
+  {
+    path: ['calls', 'apply'],
+    summary: 'Send kept items out: tasks, task comments, decision files and the notes',
+    usage: 'orca calls apply <id> [--json]',
+    allowedFlags: [...CLI_GLOBAL_FLAGS, 'id'],
+    positionalArgs: ['id'],
+    notes: [
+      'Tasks go to the project\'s Local tracker (label "call"); decision files are written into its knowledge base and never committed.',
+      'Each item goes out once. Running it again only sends what is left.'
+    ],
+    examples: ['orca calls apply 3f2a9c1d0b4e']
+  },
+  {
     path: ['calls', 'scan'],
     summary: 'Check the Krisp folder for new calls now',
     usage: 'orca calls scan [--json]',
@@ -80,11 +125,12 @@ export const FLEET_CALLS_SPECS: CommandSpec[] = [
     path: ['calls', 'config'],
     summary: "Show or change the Krisp folder and a project's call settings",
     usage:
-      'orca calls config [--krisp on|off] [--krisp-folder <path>] [--project <name|id> [--others notes|tasks] [--decisions knowledge-base|none] [--notes calls-store|folder] [--notes-folder <path>]] [--json]',
+      'orca calls config [--krisp on|off] [--krisp-folder <path>] [--me <name>] [--project <name|id> [--others notes|tasks] [--decisions knowledge-base|none] [--notes calls-store|folder] [--notes-folder <path>]] [--json]',
     allowedFlags: [
       ...CLI_GLOBAL_FLAGS,
       'krisp',
       'krisp-folder',
+      'me',
       'project',
       'others',
       'decisions',
@@ -110,6 +156,9 @@ export const FLEET_CALLS_ROOT_HELP = [
   '  calls import              Take in a .vtt, .srt, .txt or .md transcript',
   '  calls assign              Say which project a call is about, or --you',
   '  calls speakers            Give speakers real names',
+  '  calls extract             Pull tasks and decisions out of a call',
+  '  calls review              Keep, drop or reword pulled-out items',
+  '  calls apply               Send kept items to tasks, decisions and notes',
   '  calls config              Krisp folder and per-project call settings',
   ''
 ]

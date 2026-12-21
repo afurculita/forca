@@ -622,6 +622,7 @@ import {
   FleetCallsConfigParams,
   FleetCallsImportParams,
   FleetCallsListParams,
+  FleetCallsReviewParams,
   FleetCallsUpdateParams
 } from './fleet/fleet-calls-params'
 import { FleetCommandOutputTailParams } from './fleet/fleet-command-output-params'
@@ -2152,9 +2153,13 @@ export const RPC_PARAMS_BY_METHOD = {
   'files.writeBase64Chunk': FileWriteBase64Chunk,
   'files.writeIfUnchanged': FileWriteIfUnchanged,
   'files.writeTerminalArtifact': TerminalArtifactFileWrite,
+  'fleetCalls.apply': FleetCallIdParams,
   'fleetCalls.config': FleetCallsConfigParams,
+  'fleetCalls.extract': FleetCallIdParams,
   'fleetCalls.import': FleetCallsImportParams,
+  'fleetCalls.items': FleetCallIdParams,
   'fleetCalls.list': FleetCallsListParams,
+  'fleetCalls.review': FleetCallsReviewParams,
   'fleetCalls.scan': null,
   'fleetCalls.show': FleetCallIdParams,
   'fleetCalls.update': FleetCallsUpdateParams,

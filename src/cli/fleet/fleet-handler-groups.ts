@@ -12,9 +12,16 @@ export const FLEET_HANDLER_GROUPS: readonly HandlerGroup[] = [
       'calls speakers',
       'calls ignore',
       'calls scan',
+      'calls extract',
+      'calls items',
+      'calls review',
+      'calls apply',
       'calls config'
     ],
-    load: async () => (await import('./calls/calls-commands.js')).FLEET_CALLS_HANDLERS
+    load: async () => ({
+      ...(await import('./calls/calls-commands.js')).FLEET_CALLS_HANDLERS,
+      ...(await import('./calls/calls-item-commands.js')).FLEET_CALLS_ITEM_HANDLERS
+    })
   },
   {
     name: 'fleet-settings',

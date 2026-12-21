@@ -127,11 +127,13 @@ function parseChat(segments: string[], hash: string | null): ForcaTarget | null 
 
 const CALL_ID = /^[a-f0-9]{12}$/
 
-function parseCall(segments: string[]): ForcaTarget | null {
+function parseCall(segments: string[], hash: string | null): ForcaTarget | null {
   const [callId, ...extra] = segments
-  return callId !== undefined && extra.length === 0 && CALL_ID.test(callId)
-    ? { kind: 'call', callId }
-    : null
+  if (callId === undefined || extra.length > 0 || !CALL_ID.test(callId)) {
+    return null
+  }
+  const seconds = hash ? /^t-(\d{1,6})$/.exec(hash)?.[1] : undefined
+  return { kind: 'call', callId, atMs: seconds === undefined ? null : Number(seconds) * 1000 }
 }
 
 function parseBot(text: string): ForcaTarget | null {
@@ -173,7 +175,7 @@ function parseForcaScheme(text: string): ForcaTarget | null {
     case 'chat':
       return parseChat(segments, hash)
     case 'call':
-      return parseCall(segments)
+      return parseCall(segments, hash)
     case 'bot':
       return parseBot(text)
     case 'workspace':
